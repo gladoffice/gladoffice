@@ -22,6 +22,7 @@ import { withMasters } from '../masters/derive'
 import { propagateMasters } from '../masters/masters'
 import type { ArtboardDocument, MasterPage, Page, PlaceholderRole, TextElement } from '../types'
 import { cloneElement } from '../utils/factory'
+import { uid } from '../utils/id'
 import { clonePageWithNewIds } from '../utils/resize'
 import { pictureSummary, summarize, type ElementSummary } from './element-summary'
 import type { OpRecord } from './op-common'
@@ -199,18 +200,6 @@ export function readMasters(doc: ArtboardDocument, page: unknown, limit: number)
 
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T
 
-/**
- * Adding or deleting a layout of a deck opened from PowerPoint is refused: its layouts are
- * that file's parts, which a save writes back but does not add or remove (pptx-mapping.md,
- * Saving onto the original).
- */
-function refuseOnPowerPoint(masters: MasterPage[]): void {
-  if (masters.some((m) => m.layout?.startsWith('ppt/slideLayouts/')))
-    throw new OpError(
-      "this deck's layouts are those of the PowerPoint file it came from, which keeps its own set: rename, edit or use them instead of adding or deleting one",
-    )
-}
-
 function layoutPage(masters: MasterPage[], ref: string): MasterPage {
   const pages = masters.flatMap((m) =>
     m.kind === 'layout' && m.layout ? [{ id: m.layout, name: m.name, m }] : [],
@@ -315,12 +304,13 @@ export function applyMasterOp(
       record = editMasters(doc, masters, op.ops, editing)
       break
     case 'addLayout': {
-      refuseOnPowerPoint(masters)
       const used = new Set(masters.map((m) => m.layout))
       let n = 1
       while (used.has(`custom-${n}`)) n++
       const layout = `custom-${n}`
-      const id = `glad-layout-${layout}`
+      // its own page id, never one of a layout removed before: a save onto a PowerPoint file
+      // knows its layout parts by page id (pptx-mapping.md, Saving onto the original)
+      const id = `glad-layout-${layout}-${uid()}`
       const master = masters.find((m) => m.kind === 'master')
       const source = op.copy === undefined ? undefined : layoutPage(masters, op.copy)
       // a copy keeps its connectors and animations on its own copies
@@ -357,7 +347,6 @@ export function applyMasterOp(
       break
     }
     case 'removeLayout': {
-      refuseOnPowerPoint(masters)
       const lp = layoutPage(masters, op.layout)
       const on = doc.pages.flatMap((p, i) => (p.layout === lp.layout ? [i] : []))
       if (on.length)

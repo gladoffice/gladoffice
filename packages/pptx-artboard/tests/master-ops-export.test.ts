@@ -7,14 +7,21 @@ import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import {
   createDocument,
+  createImage,
   createPage,
   createShape,
   createText,
   type ArtboardDocument,
 } from '@gladoffice/artboard/model'
 import { applyDesignOps } from '@gladoffice/artboard/agent/design-ops'
+import { clonePageWithNewIds } from '@gladoffice/artboard/utils/resize'
 import { listSlideLayouts, openPptx } from '@gladoffice/pptx-engine'
 import { exportPptx, importPptx, savePptxOnto, type PptxBase } from '../src/index'
+import {
+  newProblems,
+  validatePptx,
+  xmllintAvailable,
+} from '../../../tools/ooxml-validate/validate-pptx.mjs'
 
 const business = () =>
   new Uint8Array(
@@ -113,19 +120,11 @@ describe('master ops on export', () => {
     expect(theme.match(/<a:latin typeface="Cost \$'x"\/>/g)).toHaveLength(2)
   })
 
-  it('an opened PowerPoint file keeps layout renames and master edits over two saves, and refuses adding or deleting a layout', async () => {
+  it('an opened PowerPoint file keeps layout renames and master edits over two saves', async () => {
     const original = business()
     const { doc, source } = await importPptx(original)
     const base: PptxBase = { bytes: original, source, snapshot: structuredClone(doc) }
     const layouts = doc.masters!.filter((m) => m.kind === 'layout')
-    // its layouts are the file's parts: none is added or deleted
-    for (const op of [
-      { op: 'addLayout', name: 'Quote' },
-      { op: 'removeLayout', layout: 'Vertical Title and Text' },
-    ]) {
-      const out = applyDesignOps(doc, [op])
-      expect('failure' in out && out.failure.error).toMatch(/PowerPoint file/)
-    }
     // a rename is written into the layout's part, a name with `$&` as it is
     const renamed = run(doc, [
       { op: 'renameLayout', layout: layouts[1]!.layout!, name: 'Price $& list' },
@@ -167,6 +166,349 @@ describe('master ops on export', () => {
     const xml = opened.deck.slides.map((s) => opened.archive.readText(s.path) ?? '').join('')
     expect(xml.toUpperCase()).toContain('A1B2C3')
     expect(back.doc.pages).toHaveLength(doc.pages.length)
+  })
+
+  it('an opened PowerPoint file writes an added layout as a new part and removes a deleted one, save after save', async () => {
+    const original = business()
+    const { doc, source } = await importPptx(original)
+    const base: PptxBase = { bytes: original, source, snapshot: structuredClone(doc) }
+    const layouts = doc.masters!.filter((m) => m.kind === 'layout')
+    const unused = layouts.find((l) => !doc.pages.some((p) => p.layout === l.layout))!
+    const bar = { type: 'shape', id: 'bar', x: 0, y: 0, width: 100, height: 20, fill: '#123456' }
+    const edited = run(doc, [
+      { op: 'addLayout', name: 'Quote', placeholders: ['title', 'body'] },
+      // a shape of the new layout's own (the layout pages follow the master, page 0)
+      { op: 'editMasters', ops: [{ op: 'addElement', page: layouts.length + 1, element: bar }] },
+      { op: 'setSlideLayout', page: 0, layout: 'Quote' },
+      { op: 'addPage' },
+      { op: 'setSlideLayout', page: doc.pages.length, layout: 'Quote' },
+      { op: 'removeLayout', layout: unused.layout },
+    ])
+    const first = await savePptxOnto(edited, base)
+    const opened = await openPptx(first.bytes)
+    const parts = listSlideLayouts(opened.archive)
+    expect(parts).toHaveLength(layouts.length)
+    const quote = parts.find((l) => l.name === 'Quote')!
+    expect(quote.placeholders.map((p) => p.type)).toEqual(expect.arrayContaining(['title', 'body']))
+    expect(opened.deck.slides[0]!.layoutPath).toBe(quote.path)
+    // the new slide on it shows the layout's shape, with no copy of its own
+    const added = opened.deck.slides[doc.pages.length]!
+    expect(added.layoutPath).toBe(quote.path)
+    expect(opened.archive.readText(quote.path)!.toUpperCase()).toContain('123456')
+    expect(opened.archive.readText(added.path)!.toUpperCase()).not.toContain('123456')
+    // and so does the slide moved onto it (review r1)
+    expect(opened.archive.readText(opened.deck.slides[0]!.path)!.toUpperCase()).not.toContain(
+      '123456',
+    )
+    // the written parts pass the OOXML schemas as the original did
+    if (xmllintAvailable())
+      expect(newProblems(await validatePptx(original), await validatePptx(first.bytes))).toEqual([])
+    expect(parts.map((p) => p.path)).not.toContain(unused.layout)
+    const files = unzipSync(first.bytes)
+    const types = strFromU8(files['[Content_Types].xml']!)
+    expect(types).toContain(`"/${quote.path}"`)
+    expect(types).not.toContain(`"/${unused.layout}"`)
+    expect(Object.keys(files)).not.toContain(unused.layout)
+    // the master lists the new layout, by id and relationship, and no longer the deleted one
+    const master = strFromU8(files['ppt/slideMasters/slideMaster1.xml']!)
+    const masterRels = strFromU8(files['ppt/slideMasters/_rels/slideMaster1.xml.rels']!)
+    const file = (path: string) => path.slice(path.lastIndexOf('/') + 1)
+    expect(masterRels).toContain(file(quote.path))
+    expect(masterRels).not.toContain(`/${file(unused.layout!)}"`)
+    expect(master.match(/<p:sldLayoutId\b/g)).toHaveLength(layouts.length)
+    const back = await importPptx(first.bytes)
+    expect(back.doc.masters!.filter((m) => m.kind === 'layout').map((m) => m.name)).toContain(
+      'Quote',
+    )
+    expect(back.doc.pages[0]!.layout).toBe(quote.path)
+
+    // a second save onto the first: the new layout is that file's part now, renamed in place
+    const next: PptxBase = { bytes: first.bytes, source: first.source, snapshot: edited }
+    const renamed = run(edited, [{ op: 'renameLayout', layout: 'Quote', name: 'Pull quote' }])
+    const second = await savePptxOnto(renamed, next)
+    const again = await openPptx(second.bytes)
+    const names = listSlideLayouts(again.archive).map((l) => l.name)
+    expect(names).toHaveLength(layouts.length)
+    expect(names).toContain('Pull quote')
+    expect(names).not.toContain('Quote')
+    expect(again.deck.slides[0]!.layoutPath).toBe(quote.path)
+  })
+
+  it('a layout removed and added again between two saves is a new part, never the old one', async () => {
+    const original = business()
+    const { doc, source } = await importPptx(original)
+    const count = doc.masters!.filter((m) => m.kind === 'layout').length
+    const first = run(doc, [{ op: 'addLayout', name: 'First' }])
+    const one = await savePptxOnto(first, {
+      bytes: original,
+      source,
+      snapshot: structuredClone(doc),
+    })
+    const firstPath = listSlideLayouts((await openPptx(one.bytes)).archive).find(
+      (l) => l.name === 'First',
+    )!.path
+    // the same layout id (custom-1) again, with another name and placeholders
+    const again = run(first, [
+      { op: 'removeLayout', layout: 'First' },
+      { op: 'addLayout', name: 'Second', placeholders: ['title', 'subtitle'] },
+    ])
+    expect(again.masters!.find((m) => m.name === 'Second')!.layout).toBe('custom-1')
+    const two = await savePptxOnto(again, { bytes: one.bytes, source: one.source, snapshot: first })
+    const layouts = listSlideLayouts((await openPptx(two.bytes)).archive)
+    expect(layouts).toHaveLength(count + 1)
+    expect(layouts.map((l) => l.name)).not.toContain('First')
+    const second = layouts.find((l) => l.name === 'Second')!
+    expect(second.placeholders.map((p) => p.type)).toContain('subTitle')
+    expect(unzipSync(two.bytes)[firstPath] === undefined || second.path === firstPath).toBe(true)
+  })
+
+  it('a deleted layout is not kept for a new page that followed a slide on it (review r1)', async () => {
+    const original = business()
+    const { doc, source } = await importPptx(original)
+    const gone = doc.pages[0]!.layout!
+    // every slide deleted, one blank page on no layout, and the first slide's layout removed
+    const blank = { ...doc, pages: [createPage('#ffffff')] }
+    const edited = run(blank, [{ op: 'removeLayout', layout: gone }])
+    const { bytes } = await savePptxOnto(edited, {
+      bytes: original,
+      source,
+      snapshot: structuredClone(doc),
+    })
+    const opened = await openPptx(bytes)
+    expect(listSlideLayouts(opened.archive).map((l) => l.path)).not.toContain(gone)
+    expect(opened.deck.slides).toHaveLength(1)
+    expect(opened.deck.slides[0]!.layoutPath).not.toBe(gone)
+  })
+
+  it("an added layout's placeholder keeps the font, colour and size it differs from the master by", async () => {
+    const original = business()
+    const { doc, source } = await importPptx(original)
+    const masterTitle = doc.masters![0]!.page.elements.find(
+      (e) => e.type === 'text' && e.placeholder === 'title',
+    )!
+    const added = run(doc, [{ op: 'addLayout', name: 'Loud', placeholders: ['title'] }])
+    const page = added.masters!.find((m) => m.name === 'Loud')!.page
+    const title = page.elements.find((e) => e.type === 'text' && e.placeholder === 'title')!
+    const edited = run(added, [
+      {
+        op: 'editMasters',
+        ops: [
+          {
+            op: 'updateElement',
+            id: title.id,
+            set: {
+              fontFamily: 'Georgia',
+              color: '#c0392b',
+              fontSize: 77,
+              text: 'Find $& in a replacement',
+            },
+          },
+        ],
+      },
+    ])
+    expect(masterTitle.type === 'text' && masterTitle.fontFamily).not.toBe('Georgia')
+    const { bytes } = await savePptxOnto(edited, {
+      bytes: original,
+      source,
+      snapshot: structuredClone(doc),
+    })
+    const opened = await openPptx(bytes)
+    const loud = listSlideLayouts(opened.archive).find((l) => l.name === 'Loud')!
+    const xml = opened.archive.readText(loud.path)!
+    const lst = /<a:lstStyle>[\s\S]*?<\/a:lstStyle>/.exec(xml)?.[0] ?? ''
+    expect(lst).toContain('typeface="Georgia"')
+    expect(lst.toUpperCase()).toContain('C0392B')
+    expect(lst).toContain('sz="3850"') // 77 px = 38.5 pt (units.ts, ptFromPx)
+    // the prompt as written, `$&` and all (review r1)
+    expect(xml).toContain('Find $&amp; in a replacement')
+    if (xmllintAvailable())
+      expect(newProblems(await validatePptx(original), await validatePptx(bytes))).toEqual([])
+  })
+
+  it("an added layout's placeholder is styled against the master as the file has it (review r2)", async () => {
+    const original = business()
+    const { doc, source } = await importPptx(original)
+    const master = doc.masters![0]!
+    const title = master.page.elements.find((e) => e.type === 'text' && e.placeholder === 'title')!
+    // the master's title edited in memory (its part keeps its text styles), then a layout
+    // that copies it
+    const edited = run(doc, [
+      {
+        op: 'editMasters',
+        ops: [{ op: 'updateElement', id: title.id, set: { fontFamily: 'Georgia' } }],
+      },
+      { op: 'addLayout', name: 'Plain', placeholders: ['title'] },
+    ])
+    const { bytes } = await savePptxOnto(edited, {
+      bytes: original,
+      source,
+      snapshot: structuredClone(doc),
+    })
+    const opened = await openPptx(bytes)
+    const plain = listSlideLayouts(opened.archive).find((l) => l.name === 'Plain')!
+    expect(opened.archive.readText(plain.path)).toContain('typeface="Georgia"')
+  })
+
+  it('a slide moved between custom layouts sharing an id across saves goes on the new one (review r2)', async () => {
+    const original = business()
+    const { doc, source } = await importPptx(original)
+    const builtin = doc.pages[0]!.layout!
+    const first = run(doc, [
+      { op: 'addLayout', name: 'First' },
+      { op: 'setSlideLayout', page: 0, layout: 'First' },
+    ])
+    const one = await savePptxOnto(first, {
+      bytes: original,
+      source,
+      snapshot: structuredClone(doc),
+    })
+    const firstPath = listSlideLayouts((await openPptx(one.bytes)).archive).find(
+      (l) => l.name === 'First',
+    )!.path
+    const second = run(first, [
+      { op: 'setSlideLayout', page: 0, layout: builtin },
+      { op: 'removeLayout', layout: 'First' },
+      { op: 'addLayout', name: 'Second' },
+      { op: 'setSlideLayout', page: 0, layout: 'Second' },
+    ])
+    const two = await savePptxOnto(second, {
+      bytes: one.bytes,
+      source: one.source,
+      snapshot: first,
+    })
+    const opened = await openPptx(two.bytes)
+    const layouts = listSlideLayouts(opened.archive)
+    const secondPath = layouts.find((l) => l.name === 'Second')!.path
+    expect(opened.deck.slides[0]!.layoutPath).toBe(secondPath)
+    expect(layouts.map((l) => l.name)).not.toContain('First')
+    expect(secondPath === firstPath || !layouts.some((l) => l.path === firstPath)).toBe(true)
+  })
+
+  it("a slide with the master's shapes moved onto a new layout still shows the layout's (review r2)", async () => {
+    const original = business()
+    const { doc, source } = await importPptx(original)
+    // a master shape on every slide, saved, then a new layout with a bar of its own
+    const logo = { type: 'shape', id: 'logo', x: 10, y: 10, width: 40, height: 40, fill: '#a1b2c3' }
+    const withLogo = run(doc, [
+      { op: 'editMasters', ops: [{ op: 'addElement', page: 0, element: logo }] },
+    ])
+    const one = await savePptxOnto(withLogo, {
+      bytes: original,
+      source,
+      snapshot: structuredClone(doc),
+    })
+    const count = withLogo.masters!.length
+    const bar = { type: 'shape', id: 'bar', x: 0, y: 0, width: 100, height: 20, fill: '#123456' }
+    const moved = run(withLogo, [
+      { op: 'addLayout', name: 'Barred' },
+      { op: 'editMasters', ops: [{ op: 'addElement', page: count, element: bar }] },
+      { op: 'setSlideLayout', page: 0, layout: 'Barred' },
+    ])
+    const two = await savePptxOnto(moved, {
+      bytes: one.bytes,
+      source: one.source,
+      snapshot: withLogo,
+    })
+    const opened = await openPptx(two.bytes)
+    const slide = opened.archive.readText(opened.deck.slides[0]!.path)!.toUpperCase()
+    const layout = opened.archive.readText(opened.deck.slides[0]!.layoutPath!)!.toUpperCase()
+    // the bar shows: from the layout, or as the slide's own when the slide hides the layout's
+    expect(slide.includes('SHOWMASTERSP="0"') ? slide : layout + slide).toContain('123456')
+    if (slide.includes('SHOWMASTERSP="0"')) expect(slide).toContain('A1B2C3')
+  })
+
+  it('a slide duplicated as another moves onto an added layout keeps what only its file has', async () => {
+    const files = unzipSync(business())
+    const path = 'ppt/slides/slide2.xml'
+    // something Slides does not model, which only a copy of the slide keeps
+    files[path] = strToU8(
+      strFromU8(files[path]!).replace(
+        '</p:spTree>',
+        '<p:extLst><p:ext uri="{GLAD-KEPT}"/></p:extLst></p:spTree>',
+      ),
+    )
+    const original = zipSync(files)
+    const { doc, source } = await importPptx(original)
+    const copy = clonePageWithNewIds(structuredClone(doc.pages[1]!))
+    const pages = [...doc.pages.slice(0, 2), copy, ...doc.pages.slice(2)]
+    const edited = run({ ...doc, pages }, [
+      { op: 'addLayout', name: 'Quote', placeholders: ['title'] },
+      { op: 'setSlideLayout', page: 1, layout: 'Quote' },
+    ])
+    const { bytes } = await savePptxOnto(edited, {
+      bytes: original,
+      source,
+      snapshot: structuredClone(doc),
+    })
+    const opened = await openPptx(bytes)
+    const quote = listSlideLayouts(opened.archive).find((l) => l.name === 'Quote')!
+    expect(opened.deck.slides.slice(1, 3).map((s) => s.layoutPath)).toEqual([
+      quote.path,
+      doc.pages[1]!.layout,
+    ])
+    expect(opened.archive.readText(opened.deck.slides[2]!.path)).toContain('GLAD-KEPT')
+  })
+
+  it("a copied layout has the frame its original's title takes from the master", async () => {
+    const files = unzipSync(business())
+    const path = 'ppt/slideLayouts/slideLayout2.xml'
+    const xml = strFromU8(files[path]!)
+    const title = [...xml.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].find((m) =>
+      /<p:ph\b[^>]*type="title"/.test(m[0]),
+    )![0]
+    files[path] = strToU8(
+      xml.replace(title, () => title.replace(/<p:spPr>[\s\S]*?<\/p:spPr>/, '<p:spPr/>')),
+    )
+    const original = zipSync(files)
+    const { doc, source } = await importPptx(original)
+    const edited = run(doc, [{ op: 'addLayout', name: 'Copy', copy: path }])
+    const { bytes } = await savePptxOnto(edited, {
+      bytes: original,
+      source,
+      snapshot: structuredClone(doc),
+    })
+    const layouts = listSlideLayouts((await openPptx(bytes)).archive)
+    const frame = (name: (l: (typeof layouts)[number]) => boolean) => {
+      const { x, y, cx, cy } = layouts.find(name)!.placeholders.find((p) => p.type === 'title')!
+      return [x, y, cx, cy].map((v) => Math.round(v / 10_000))
+    }
+    expect(frame((l) => l.name === 'Copy')).toEqual(frame((l) => l.path === path))
+  })
+
+  it("an added layout's picture leaves the file with it, and an undo after the save writes both again", async () => {
+    const original = business()
+    const { doc, source } = await importPptx(original)
+    const png =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+    const added = run(doc, [{ op: 'addLayout', name: 'Photo' }])
+    const page = added.masters!.find((m) => m.name === 'Photo')!.page
+    page.elements.push(createImage({ x: 0, y: 0, width: 100, height: 100, src: png }))
+    const media = (bytes: Uint8Array) =>
+      Object.keys(unzipSync(bytes)).filter((path) => /^ppt\/media\/./.test(path))
+    const one = await savePptxOnto(added, {
+      bytes: original,
+      source,
+      snapshot: structuredClone(doc),
+    })
+    expect(media(one.bytes)).toHaveLength(media(original).length + 1)
+    const without = run(added, [{ op: 'removeLayout', layout: 'Photo' }])
+    const two = await savePptxOnto(without, {
+      bytes: one.bytes,
+      source: one.source,
+      snapshot: added,
+    })
+    expect(media(two.bytes)).toHaveLength(media(original).length)
+    const three = await savePptxOnto(added, {
+      bytes: two.bytes,
+      source: two.source,
+      snapshot: without,
+    })
+    expect(media(three.bytes)).toHaveLength(media(original).length + 1)
+    expect(listSlideLayouts((await openPptx(three.bytes)).archive).map((l) => l.name)).toContain(
+      'Photo',
+    )
+    if (xmllintAvailable())
+      expect(newProblems(await validatePptx(original), await validatePptx(three.bytes))).toEqual([])
   })
 
   it('a layout whose name holds a raw > is renamed whole', async () => {

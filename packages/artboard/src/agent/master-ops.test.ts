@@ -238,12 +238,10 @@ describe('master ops keep the rest of the deck right', () => {
       ),
     ).toMatchObject({ kind: 'delete-content', count: 10 })
     // a deleted layout takes its elements with it
-    const { doc: big } = run(blankDeck(), [
-      { op: 'addLayout', name: 'Busy' },
-      {
-        op: 'editMasters',
-        ops: ids.map((id) => ({ ...logo(id), page: 'glad-layout-custom-1-page' })),
-      },
+    const { doc: busy } = run(blankDeck(), [{ op: 'addLayout', name: 'Busy' }])
+    const page = busy.masters!.find((m) => m.name === 'Busy')!.page.id
+    const { doc: big } = run(busy, [
+      { op: 'editMasters', ops: ids.map((id) => ({ ...logo(id), page })) },
     ])
     expect(
       destructiveDesignCall('design_apply', { ops: [{ op: 'removeLayout', layout: 'Busy' }] }, big),
@@ -261,16 +259,21 @@ describe('master ops keep the rest of the deck right', () => {
     expect(loose.elements.some((e) => e.master && e.x === 1700)).toBe(true)
   })
 
-  it('a deck whose layouts are a PowerPoint file refuses adding and deleting layouts', () => {
-    const doc = blankDeck()
-    const { doc: withMasters } = run(doc, [{ op: 'addLayout', name: 'Spare' }])
-    const masters = withMasters.masters!.map((m) =>
-      m.kind === 'layout' ? { ...m, layout: `ppt/slideLayouts/slideLayout${m.layout}.xml` } : m,
+  it('a deck whose layouts are a PowerPoint file adds and deletes layouts', () => {
+    const { doc: withMasters } = run(blankDeck(), [{ op: 'addLayout', name: 'Spare' }])
+    // layout ids as an import gives them: the parts' paths (the save writes the parts)
+    const opened = {
+      ...withMasters,
+      masters: withMasters.masters!.map((m) =>
+        m.kind === 'layout' ? { ...m, layout: `ppt/slideLayouts/slideLayout${m.layout}.xml` } : m,
+      ),
+    }
+    const added = run(opened, [{ op: 'addLayout', name: 'X' }]).doc
+    expect(added.masters).toHaveLength(opened.masters.length + 1)
+    const spare = opened.masters.find((m) => m.name === 'Spare')!.layout!
+    expect(run(opened, [{ op: 'removeLayout', layout: spare }]).doc.masters).toHaveLength(
+      opened.masters.length - 1,
     )
-    const opened = { ...withMasters, masters }
-    expect(refusal(opened, [{ op: 'addLayout', name: 'X' }])).toMatch(/PowerPoint file/)
-    expect(refusal(opened, [{ op: 'removeLayout', layout: 'Spare' }])).toMatch(/PowerPoint file/)
-    expect(run(opened, [{ op: 'renameLayout', layout: 'Spare', name: 'Kept' }]).doc).toBeTruthy()
   })
 
   it("a slide put on a layout shows the layout's shapes and placeholder fonts", () => {

@@ -229,7 +229,12 @@ export function arrangeSlides(
     const after = Math.max(0, k - 1)
     // the page's layout, else the one the page before is saved on (its new one, when the
     // save moves it to another)
-    const layout = [page.layout, doc.pages[k - 1]?.layout].find((l) => l && layouts.has(l))
+    // (a blank slide takes the layout of the slide it follows, unless the deck deleted that
+    // layout: then the first layout)
+    const prev = opened.deck.slides[after]?.layoutPath
+    const layout =
+      [page.layout, doc.pages[k - 1]?.layout].find((l) => l && layouts.has(l)) ??
+      (prev && layouts.has(prev) ? undefined : [...layouts][0])
     if (layout) insertSlideWithLayout(opened, after, layout)
     else insertBlankSlide(opened, after)
     if (k === 0) moveSlide(opened, 1, 0)

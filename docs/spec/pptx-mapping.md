@@ -644,13 +644,40 @@ PowerPoint onto its own file, keeping what it cannot edit`.
 
 A layout renamed by the agent (`renameLayout`) gets its new name in its part's
 `<p:cSld name>` (written literally, whatever the name holds), on every later save too.
-The package's layouts are never added or deleted on a save, and a fresh write would lose
-what Slides does not model (document properties, charts, other masters, custom XML), so
-the agent's `addLayout` and `removeLayout` refuse a deck whose layouts are a PowerPoint
-file's (agent-editors.md, Slide masters and layouts). Acceptance
+A layout the agent added (`addLayout`; agent-editors.md, Slide masters and layouts) is
+written into the package before the slides (`writeAddedLayouts`), as the fresh export
+writes one (Slide master and layouts on export): a new `ppt/slideLayouts/slideLayoutN.xml`
+part with its shapes, its placeholders (the master's text styles, with the font, colour,
+size, weight and alignment of the placeholder's first level in its own `a:lstStyle`, all of
+them, since the save keeps the master part's text styles as the file has them whatever the
+deck's master now says) and its own background when it has one, its relationship to the first master, that master's
+relationship and `p:sldLayoutId` (the next free id of the range master and layout ids
+share) and a content type override. From there on the save goes by the part: each layout
+id that is not its part's path (`custom-<n>`) is read as that part, on this save and on
+every later one (the source map keys the part to the layout page, whose id no other added
+layout ever has; the deck as saved and the deck now are each read by their own layout
+pages, so a `custom-<n>` removed and one added since are two parts). A slide moved onto the
+new layout shows its shapes from the layout, as a new slide does, without a copy of its
+own, unless it hides the master's shapes: then it writes them all as its own. A layout the agent
+deleted (`removeLayout`) takes no slide on this save, not even a new page that follows a
+slide on it (that page goes on the first layout), and leaves the package with its
+relationship, its `p:sldLayoutId`, its content type and the pictures only it used. A fresh
+write would lose what Slides does not model (document properties, charts, other masters,
+custom XML), so it is never used for this. The parts written pass the OOXML schemas
+(`tools/ooxml-validate`, no new problem against the original). Acceptance
 (`packages/pptx-artboard/tests/master-ops-export.test.ts`): `an opened PowerPoint file
-keeps layout renames and master edits over two saves, and refuses adding or deleting a
-layout`.
+keeps layout renames and master edits over two saves`, `an opened PowerPoint file writes
+an added layout as a new part and removes a deleted one, save after save`, `a layout
+removed and added again between two saves is a new part, never the old one`, `a deleted
+layout is not kept for a new page that followed a slide on it (review r1)`, `an added
+layout's placeholder keeps the font, colour and size it differs from the master by`, `an
+added layout's placeholder is styled against the master as the file has it (review r2)`, `a
+slide moved between custom layouts sharing an id across saves goes on the new one (review
+r2)`, `a slide with the master's shapes moved onto a new layout still shows the layout's
+(review r2)`, `a slide duplicated as another moves onto an added layout keeps what only its
+file has`, `a copied layout has the frame its original's title takes from the master`, `an
+added layout's picture leaves the file with it, and an undo after the save writes both
+again`.
 
 - **Source map.** `importPptx` also returns, per page, the slide part it came from
   (`ppt/slides/slideN.xml`) and, per top-level element, the `p:cNvPr id` (spid) of its

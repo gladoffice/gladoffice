@@ -1518,7 +1518,8 @@ imported numbered paragraph reads with`, `design read tells autofit resize from 
     role once), each
     the master's placeholder of that role, else the built-in layouts' box in the master's
     body font and colour. Its layout id is `custom-<n>` (the record's `created`);
-    `setSlideLayout` and `add_slide` take it at once.
+    `setSlideLayout` and `add_slide` take it at once. Its page id (the record's `page`) is
+    its own, never that of a layout removed before, even one with the same layout id.
   - `renameLayout {layout, name}` (a name another layout has is refused);
     `removeLayout {layout}` deletes a layout no slide is on (else it is refused and names the slides; a
     deck keeps one layout). `layout` is a layout id or name, as `setSlideLayout` takes
@@ -1535,10 +1536,9 @@ imported numbered paragraph reads with`, `design read tells autofit resize from 
     edited master and layouts as real slideMaster and slideLayout parts (pptx-mapping.md,
     Slide master and layouts on export), the slides on them without copies of their
     shapes. A deck opened from PowerPoint saves onto its file: a renamed layout's name
-    goes into its part, master edits reach PowerPoint as Slide Master view's do, and its
-    layouts, being that file's parts, are never added or deleted: `addLayout` and
-    `removeLayout` refuse such a deck (its layout ids are `ppt/slideLayouts/…` paths) and
-    say to rename, edit or use them instead.
+    goes into its part, master edits reach PowerPoint as Slide Master view's do, a layout
+    `addLayout` made becomes a new layout part of that file and one `removeLayout` deleted
+    leaves it (pptx-mapping.md, Saving onto the original).
   - Acceptance (`packages/artboard/src/agent/master-ops.test.ts`): `design_read masters
 lists the master and layouts with their placeholders`, `editMasters adds a logo to the
 master and every slide shows it`, `editMasters changes the default title font and the
@@ -1555,13 +1555,13 @@ elsewhere`, `a layout id goes before a layout name, and an ambiguous name is ref
     `a document without a kind that reads as a deck has masters too`, `a layout rename keeps
 the slides as they are`, `a master read too large at once lists the pages, and a page is
 read alone`, `a slide on no layout takes the master shapes too`, `a deck whose layouts are
-a PowerPoint file refuses adding and deleting layouts`, `a rename to a name another layout
+a PowerPoint file adds and deletes layouts`, `a rename to a name another layout
 has is refused`, `Reset Background on a layout shows the master shapes again`, `editMasters
 keeps a master page an inner op replaced, and refuses form controls`;
     (`packages/pptx-artboard/tests/master-ops-export.test.ts`) `a master edited by the
 agent exports as real master and layout parts, not copies on each slide`, `an opened
-PowerPoint file keeps layout renames and master edits over two saves, and refuses adding
-or deleting a layout`, `a layout whose name holds a raw > is renamed whole`, `editing the
+PowerPoint file keeps layout renames and master edits over two saves`, `an opened PowerPoint
+file writes an added layout as a new part and removes a deleted one, save after save`, `a layout whose name holds a raw > is renamed whole`, `editing the
 master leaves slides of another master's layout as they are`; CLI
     (`packages/cli/tests/design-masters.test.ts`) `design read --masters and design apply
 master ops edit a deck's masters`.
