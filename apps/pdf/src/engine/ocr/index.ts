@@ -2,7 +2,7 @@
 /** OCR: render → recognise → invisible text layer. */
 import type { PdfDocument, Rotation } from '../pdfium/document';
 import { pageHasText } from '../pdfium/page-content';
-import { ensureFallbackFontBytes } from '../pdfium/objects';
+import { ensureFontsForText } from '../fonts/fallback';
 import { createOcrRenderer, type OcrRenderer } from './rasterClient';
 import {
   createOcrWorker,
@@ -134,17 +134,16 @@ export async function ocrPages(
       pageOnly: (error) => !!error && typeof error === 'object' && drawErrors.has(error),
       async deliver(index, outcome) {
         const page = todo[index]!;
-        if ('error' in outcome) {
-          firstError ??= outcome.error;
-          result.pagesFailed++;
-        } else {
+        try {
+          if ('error' in outcome) throw outcome.error;
           const best = outcome.value;
-          await ensureFallbackFontBytes(
+          // without a font (another script, no connection) the text needs none: glyphless.ts
+          await ensureFontsForText(
             best.words
               .filter((w) => w.confidence >= minConfidence)
               .map((w) => w.text)
               .join(' '),
-          );
+          ).catch(() => {});
           // cancelled while a font loaded: the working copy may be gone
           if (!running) return;
           result.words += addInvisibleText(
@@ -155,6 +154,9 @@ export async function ocrPages(
             minConfidence,
           );
           result.pagesProcessed++;
+        } catch (error) {
+          firstError ??= error;
+          result.pagesFailed++;
         }
         done++;
         report(page, 'page done', 1);

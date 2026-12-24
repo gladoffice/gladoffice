@@ -51,10 +51,14 @@ language download in a browser, never in the desktop app`
   in page order, the progress still reads page n of count (count of pages done), a page
   that fails to read is left without text while the others keep theirs and the closing
   message says how many could not be read (the run fails only when no page was read),
+  a word the fallback fonts cannot write (Arabic, Hebrew, Thai, Korean; or any script without a
+  connection) is added all the same, in a font without outlines that only says which
+  characters it stands for (`src/engine/ocr/glyphless.ts`), so it is found and copied,
   and Cancel (the busy overlay's, or the AI run's stop) ends every
   worker at once. Acceptance: `OCR keeps one Tesseract worker between runs and lets it go when
 idle`, `OCR recognises pages on several workers and adds the text in page order`,
-  `OCR keeps the other pages when one page fails`, `cancelling OCR ends every worker`,
+  `OCR keeps the other pages when one page fails`, `OCR adds text in scripts the fallback fonts
+lack, and a page that cannot be written fails alone`, `cancelling OCR ends every worker`,
   `the OCR dialog names the pages that could not be read` (`tests/app/pdf-agent-ocr.test.ts`), `OCR renders through the caller's renderer when given one`
   (`tests/engine/ocr-warm.test.ts`), `PDF OCR renders in the worker's copy of the open
 document` (`tests/app/page-mirror.test.ts`).
