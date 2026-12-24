@@ -134,7 +134,7 @@ export async function liveWorkbook(
   installFormatRules(runtime)
   installLineMoves(runtime)
   installHeldFormulas(runtime, lazy)
-  installUntouchedEdit(runtime)
+  installUntouchedEdit(runtime, lazy)
   installFormatControllers(runtime)
   const chrome = { openDialog() {}, closeDialog() {}, dialog: null }
   installJournalListener({

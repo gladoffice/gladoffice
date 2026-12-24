@@ -77,3 +77,32 @@ describe('a formula that throws', () => {
     expect(values(b, at)).toEqual([7, '#VALUE!', 'c', 1100, 400, '#VALUE!', 250_000])
   }, 60_000)
 })
+
+describe('a formula typed here', () => {
+  it('that fills more cells than its own does so in the file', async () => {
+    const b = await liveWorkbook(trickyBook({}, { Price: 'Ledger!$B$2:$B$5' }))
+    for (const [a1, f] of [
+      ['X8', '=B2:B5*2'],
+      ['Y2', '=Price*2'],
+      ['Z8', '=Items[Cost]'],
+      ['W2', '=B2:B5*2'],
+      ['W2', '=B2*2'],
+      ['V3', 'here'],
+      ['V2', '=B2:B5*2'],
+    ] as const)
+      await put(b, 'Ledger', a1, f)
+    const at = 'X8 X9 X11 Y2 Y3 Z8 Z9 W2 W3 V2 V3 V4'
+    const spilled = [800, 200, 400, 800, 200, 5, 4, 800, null, '#SPILL!', 'here', null]
+    expect(values(b, at)).toEqual(spilled)
+    const saved = await b.save()
+    for (const a1 of ['X8', 'Y2', 'Z8', 'V2'])
+      expect(cellXml(saved, a1), a1).toMatch(
+        new RegExp(`^<c r="${a1}" cm="1"><f t="array" ref="${a1}">[^<]+</f></c>$`),
+      )
+    expect(cellXml(saved, 'W2')).toBe('<c r="W2"><f>B2*2</f></c>')
+    const again = await liveWorkbook(saved, 'again.xlsx')
+    expect(values(again, at)).toEqual(spilled)
+    await put(again, 'Ledger', 'B2', 500)
+    expect(values(again, 'X8 X9 Y2')).toEqual([1000, 200, 1000])
+  }, 60_000)
+})

@@ -1835,10 +1835,15 @@ user's reach the print, but not with fit to pages`.
   The gateway marks an edited formula that calls a spilling function (FILTER, SORT,
   UNIQUE, SEQUENCE…) and one whose own result is a spill reference: `F2#`, `Sheet1!F2#`,
   `F2#*2` (a spill reference outside every function call). A spill reference only read
-  by a function, as in `ROWS(F2#)`, stays an ordinary formula. Acceptance
+  by a function, as in `ROWS(F2#)`, stays an ordinary formula. The text does not always tell
+  (`=B2:B5*2`, `=Price*2`, `=Items[Cost]`), so the editor also says which written formulas fill
+  more cells than their own, or would if nothing stood in the way (`spills` of a cell edit,
+  `spillFinder` in `save-actions.ts`); the CLI has only the text. Acceptance
   (`packages/xlsx-gateway/tests/formula-shift.test.ts`):
   `a formula whose result is a spill reference is marked as a dynamic array`,
-  `a spill reference inside a function call does not mark the formula`.
+  `a spill reference inside a function call does not mark the formula`;
+  (`apps/sheets/tests/formula-gate-live.test.ts`)
+  `a formula typed here that fills more cells than its own does so in the file`.
 - **Formula results in the saved file (coordinator decision after Codex review 9,
   2026-12-05; replaces the owner decision of 2026-11-13 to cache engine results):** a
   save never writes an engine-computed value into a cell's `<v>`, in the editor and in
@@ -3078,7 +3083,7 @@ saves its drawing and undoes`;
     where the whole cell goes: a move, a sort, a copied sheet, an Undo. Any other write of a
     content ends it. So a held formula that is typed or pasted again is computed, and one that is
     only confirmed (F2, Enter) is when the engine can by now, as after a name was added; the
-    name alone does not end it. An Undo that brings such a cell back takes what the user wrote there out
+    name alone does not end it. An array that is only confirmed stays held. An Undo that brings such a cell back takes what the user wrote there out
     of the journal, so the file's formula stays; a formula an Undo brings back as the file has
     it is no edit either.
   - An edit may change what a held formula reads. Its value stays, on the screen and in the file:

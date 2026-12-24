@@ -198,13 +198,21 @@ describe('formulas held to the value of the file', () => {
     await b.settle()
     // the engine still lacks this one
     await enter('E3', '=NOTINUNIVER(B2)*TaxRate', false)
+    // an array stays one
+    await enter('F1', '=B2:B4*2', false)
+    await enter('G1', '=SORT(B2:B5)', false)
     await enter('E1', '9', true)
     expect(now('P2 P3 P4 P5 E3 E1')).toEqual([100, 25, 75, 26, 42, 9])
+    expect(now('F1 F2 G1 G4')).toEqual([800, 200, 100, 400])
     expect(cellsOf(await b.save(), 1)).toMatchObject({
       P2: '=B2*Later',
       P3: '=B3*Later',
       P4: '=B4*Later',
       E3: HELD.E3,
+      F1: HELD.F1,
+      F2: HELD.F2,
+      G1: HELD.G1,
+      G4: HELD.G4,
       E1: '9',
     })
     for (let step = 0; step < 3; step += 1) await b.run('univer.command.undo')

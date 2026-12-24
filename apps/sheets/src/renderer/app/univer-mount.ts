@@ -400,7 +400,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   const cachedValueDisposable = installCachedValueFallbackInterceptor(runtime, lazyWorkbookRef)
   // A plain value's line breaks, in a wrapped cell and in the cell editor.
   const multilineTextDisposable = installMultilineText(runtime)
-  const untouchedEditDisposable = installUntouchedEdit(runtime)
+  const untouchedEditDisposable = installUntouchedEdit(runtime, lazyWorkbookRef)
   const functionCompletionDisposable = installFunctionCompletion(runtime)
   // Excel-parity number-format display: empty sections, text section,
   // _/* padding, General digit fitting, 1904 date-system serial shift.

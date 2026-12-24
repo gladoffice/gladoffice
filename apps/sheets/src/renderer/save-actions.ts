@@ -7,6 +7,7 @@
  * The shell asks for it (EditorHandle.save); the bridge applies the request
  * to the original archive, so the live workbook and its journal never change.
  */
+import { FormulaDataModel } from '@univerjs/engine-formula'
 import type { WorkbookFilterState } from '../shared/desktop-api'
 import {
   changesStructure,
@@ -52,6 +53,16 @@ export interface SaveContext {
  */
 type SaveResult = 'saved' | 'unchanged' | 'failed'
 
+/** Tells whether a formula fills more cells than its own, which a file has to say for Excel. */
+function spillFinder(runtime: UniverRuntime | null) {
+  const book = runtime?.univerAPI.getActiveWorkbook()?.getId() ?? ''
+  const filled = runtime?.univer.__getInjector().get(FormulaDataModel).getArrayFormulaRange()[book]
+  return ({ sheetId, row, column }: { sheetId: string; row: number; column: number }) => {
+    const area = filled?.[sheetId]?.[row]?.[column]
+    return !!area && (area.startRow < area.endRow || area.startColumn < area.endColumn)
+  }
+}
+
 /** The threads a save of this workbook was said to turn into notes: said again only for more. */
 const saidThreads = new WeakMap<LazyWorkbookState, number>()
 
@@ -71,10 +82,12 @@ export async function handleSave(
     }
     return 'failed'
   }
+  const spills = spillFinder(ctx.univerRef.current)
   const edits = toSaveEdits(state.editJournal).flatMap((edit) => {
     const { formula, ...rest } = edit
-    if (!formula || formula !== fileFormulaAt(state, edit.sheetId, edit.row, edit.column))
-      return [edit]
+    if (!formula) return [edit]
+    if (formula !== fileFormulaAt(state, edit.sheetId, edit.row, edit.column))
+      return [spills(edit) ? { ...edit, spills: true } : edit]
     // brought back by an undo: the file's own, with all the file has around it
     return edit.style || edit.styleReset ? [{ ...rest, writeValue: false }] : []
   })

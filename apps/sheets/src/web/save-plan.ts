@@ -109,7 +109,7 @@ export async function planWorkbookChanges(
     row: edit.row,
     column: edit.column,
     writeValue: edit.writeValue,
-    cell: { value: edit.value, formula: edit.formula },
+    cell: { value: edit.value, formula: edit.formula, spills: edit.spills },
     style: edit.style,
     rich: edit.rich,
     styleReset: edit.styleReset,

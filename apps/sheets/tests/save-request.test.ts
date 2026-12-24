@@ -55,9 +55,15 @@ describe('handleSave', () => {
       col: 0,
       note: `tc={${row}}:\nwords`,
     }))
-    const workbook = { getSheetBySheetId: () => ({ getNotes: () => live }) }
+    const workbook = { getId: () => 'b', getSheetBySheetId: () => ({ getNotes: () => live }) }
+    const injector = { get: () => ({ getArrayFormulaRange: () => ({}) }) }
     const ctx: SaveContext = {
-      univerRef: { current: { univerAPI: { getActiveWorkbook: () => workbook } } },
+      univerRef: {
+        current: {
+          univer: { __getInjector: () => injector },
+          univerAPI: { getActiveWorkbook: () => workbook },
+        },
+      },
       lazyWorkbookRef: {
         current: {
           editJournal: journal,

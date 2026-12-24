@@ -1541,7 +1541,8 @@ export async function planCellEditsToXlsx(
   }
 
   const spillEdits = edits.filter(
-    (edit) => edit.writeValue && edit.cell.formula && spillsDynamicArray(edit.cell.formula),
+    ({ writeValue, cell: { formula, spills } }) =>
+      writeValue && formula && (spills || spillsDynamicArray(formula)),
   )
   const dynamicArrayCm =
     spillEdits.length > 0 ? await ensureDynamicArrayMetadata(pkg, touchedEntries) : null
@@ -3472,7 +3473,7 @@ function serializeStyledCell(
 ): string {
   const style = styleIndex === undefined ? '' : ` s="${styleIndex}"`
   if (cell.formula) {
-    return `<c r="${address}"${style}>${formulaXml(address, cell.formula.replace(/^=/, ''), arrayRef)}</c>`
+    return `<c r="${address}"${style}>${formulaXml(address, cell.formula.replace(/^=/, ''), arrayRef ?? (cell.spills ? address : undefined))}</c>`
   }
   if (cell.value === null) {
     // A cleared cell keeps its formatting only if it keeps a style index.
