@@ -183,5 +183,6 @@
   "word-extractor": "in use when the gate started (2026-12-11)",
   "wrangler": "deploys the sites to Cloudflare; only in tools/deploy, locked with its own bun.lock (docs/spec/architecture.md)",
   "yaml": "in use when the gate started (2026-12-11)",
-  "zod": "in use when the gate started (2026-12-11)"
+  "zod": "in use when the gate started (2026-12-11)",
+  "saxes": "the Word engine's own tests read XML strictly with it (upstream's choice; tests only, 2026-12-24)"
 }

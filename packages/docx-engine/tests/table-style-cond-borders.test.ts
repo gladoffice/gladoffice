@@ -47,12 +47,12 @@ describe('conditional cell borders of a table style (docs-word-fidelity 9)', () 
     expect(odd[0].fill).toBe('ECECEC')
   })
 
-  it('a band inside rule parts its cells; first-row borders are not applied yet', async () => {
+  it('a band inside rule parts its cells and the first row takes its own borders', async () => {
     const [header, odd] = await rows(
       table([row(cellXml('H1'), cellXml('H2')), row(cellXml('a'), cellXml('b'))]),
     )
     expect(odd[0].borders?.right?.color).toBe('AAAAAA')
-    expect(header[0].borders).toBeUndefined()
+    expect(header[0].borders?.bottom?.color).toBe('FFFFFF')
   })
 
   it('a band row with its own height takes no band border', async () => {

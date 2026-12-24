@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import type { Block, GeneratedBlock, ParaFormat, Run } from '@gladoffice/docx-engine'
 import { mergeRuns, charFormatKey, revisionKey } from './generated-blocks'
+import { keptKey } from './run-kept'
 
 // ---- signatures: "did the user actually change this block?" ----
 
@@ -60,6 +61,7 @@ export function normalizedRuns(runs: Run[]): unknown[] {
           r.ptab ?? null,
           r.ruby?.xml ?? null,
           r.image?.xml ?? null,
+          ...keptKey(r),
         ],
   )
 }
@@ -124,7 +126,8 @@ export function signatureOfBlock(block: Block): string {
     pPrChange: block.pPrChangeInfo ? JSON.stringify(block.pPrChangeInfo) : null,
     blockRevision: block.blockRevision ?? null,
     // only list items carry it into the editor (to-pm.ts): it moves their numbers
-    paraMarkIns: (block.type === 'listItem' && block.paraMarkIns) || null,
+    paraMarkIns:
+      block.type === 'listItem' && block.paraMarkIns ? JSON.stringify(block.paraMarkIns) : null,
   })
 }
 

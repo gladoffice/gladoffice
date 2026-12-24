@@ -368,14 +368,20 @@ describe('whole-paragraph revision metadata', () => {
     expect(ids).toHaveLength(6)
     expect(ids).toContain('5')
     expect(new Set(ids).size).toBe(ids.length)
-    // a row the editor tracked (docs-core writes its trPr without an id)
-    const row = '<w:trPr><w:ins w:author="A" w:date="2026-12-16T00:00:00Z"/></w:trPr>'
+    // a row the editor tracked (docs-core writes its trPr with an empty id)
+    const row = '<w:trPr><w:ins w:id="" w:author="A" w:date="2026-12-16T00:00:00Z"/></w:trPr>'
     const table = generateTableModelXml({
       colWidthsTwips: [2000],
       rows: [[{ paras: ['a'] }], [{ paras: ['b'] }]],
       rawTrPrs: [row, row],
     })
-    const rowIds = [...table.matchAll(/<w:ins\b[^>]*\bw:id="(\d+)"/g)].map((m) => m[1])
+    const withRows = await saveDocx(parsed, [{ kind: 'xml', xml: table }] as never)
+    const rowsXml = await (
+      await JSZip.loadAsync(withRows)
+    )
+      .file('word/document.xml')!
+      .async('string')
+    const rowIds = [...rowsXml.matchAll(/<w:ins\b[^>]*\bw:id="(\d+)"/g)].map((m) => m[1])
     expect(rowIds).toHaveLength(2)
     expect(new Set(rowIds).size).toBe(2)
   })

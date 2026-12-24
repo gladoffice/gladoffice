@@ -56,7 +56,8 @@ export function documentPlainText(
       const mark = displayMathAlign(String(node.attrs?.omml ?? '')) ? '$$' : '$'
       return latex ? `${mark}${latex}${mark}` : String(node.attrs?.text ?? '')
     }
-    if (node.type === 'docRuby') return String(node.attrs?.base ?? '')
+    if (node.type === 'docRuby' || node.type === 'docEqLayout')
+      return String(node.attrs?.base ?? '')
     if (node.type === 'docNoteRef') return `[${numbering.label(node.attrs?.kind, node.attrs?.id)}]`
     return inline(node)
   }

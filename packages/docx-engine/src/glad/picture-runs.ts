@@ -20,7 +20,7 @@ export function onPicture(xml: string, rId: string | undefined, edit: (xml: stri
   // the same image is not the picture (blanked in place, so positions still hold)
   let seen = xml.replace(/<mc:Fallback\b[\s\S]*?<\/mc:Fallback>/g, (f) => ' '.repeat(f.length))
   for (const drawing of seen.includes('hidden="') ? topLevelDrawings(seen) : [])
-    if (isHiddenDrawing(drawing)) seen = seen.replace(drawing, ' '.repeat(drawing.length))
+    if (isHiddenDrawing(drawing)) seen = seen.replace(drawing, () => ' '.repeat(drawing.length))
   // without an id the reader opened the first `a:blip` it draws (parse.ts, extractImage): when
   // a hidden or fallback picture comes first, the paragraph's first picture is not it
   const hit = rId ? seen.search(named) : seen === xml ? -1 : seen.search(/<a:blip\b/)
@@ -84,27 +84,35 @@ export function resizeVmlPicture(xml: string, widthPx: number, heightPx: number)
   if (!shape) return xml
   const at = from + shape.index + shape[1].length
   const style = shape[2]
-    .replace(/(^|;)\s*width:[^;]*/, `$1width:${pt(widthPx)}`)
-    .replace(/(^|;)\s*height:[^;]*/, `$1height:${pt(heightPx)}`)
+    .replace(/(^|;)\s*width:[^;]*/, (_, sep) => `${sep}width:${pt(widthPx)}`)
+    .replace(/(^|;)\s*height:[^;]*/, (_, sep) => `${sep}height:${pt(heightPx)}`)
   return xml.slice(0, at) + style + xml.slice(at + shape[2].length)
 }
 
 const VML_PICTURE = /<v:imagedata\b[^>]*\br:id\s*=\s*["'][^>]*>/
 
 // v:imagedata holds the VML picture's bytes and crop; the first one with an r:id in [from, to)
-export function retargetVmlImage(xml: string, from: number, to: number, rId: string): string {
+function retargetVmlImage(xml: string, from: number, to: number, rId: string): string {
   const tag = VML_PICTURE.exec(xml.slice(from, to))
   if (!tag) return xml
   const at = from + tag.index
   const next = tag[0]
     // r:pict is a second copy of the old picture
     .replace(/\s(?:r:id|r:pict|crop(?:top|bottom|left|right))\s*=\s*(?:"[^"]*"|'[^']*')/g, '')
-    .replace(/^<v:imagedata\b/, `<v:imagedata r:id="${rId}"`)
+    .replace(/^<v:imagedata\b/, () => `<v:imagedata r:id="${rId}"`)
   return xml.slice(0, at) + next + xml.slice(at + tag[0].length)
 }
 
-/** Office 2016 SVG picture extension of a:blip */
-const SVG_BLIP_EXT_URI = '{96DAC541-7B7A-43D3-8B79-37D633B846F1}'
-/** the Office 2016 extension that puts an SVG beside a picture's raster bytes */
-export const svgBlipExt = (rId: string) =>
-  `<a:ext uri="${SVG_BLIP_EXT_URI}"><asvg:svgBlip xmlns:asvg="http://schemas.microsoft.com/office/drawing/2016/SVG/main" r:embed="${rId}"/></a:ext>`
+/**
+ * The other places that hold a picture given new bytes: a VML picture (alone, or the
+ * mc:Fallback beside the drawing, in the same run) names the new ones too, and the image layer
+ * of Word's artistic effects goes, else the old uncropped bytes would stay in the file.
+ */
+export function withoutOldPicture(xml: string, rId: string): string {
+  const blip = xml.search(/<a:blip\b/)
+  const runEnd = blip < 0 ? -1 : xml.indexOf('</w:r>', blip)
+  return retargetVmlImage(xml, Math.max(0, blip), runEnd < 0 ? xml.length : runEnd, rId).replace(
+    /<a:ext\b[^>]*>\s*<\w+:imgProps\b[\s\S]*?<\/a:ext>/,
+    '',
+  )
+}

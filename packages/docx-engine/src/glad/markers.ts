@@ -2,9 +2,15 @@
 // The markup of an original paragraph that no run of the model holds, for a rewrite of it
 // (docs/spec/docs-source-roundtrip.md, Writer hygiene).
 import { xmlSegments } from '../generate'
-import { convertibleHyperlink, SIMPLE_INLINE_FIELD_RE } from '../parse-props'
+import {
+  CITATION_FIELD_RE,
+  convertibleHyperlink,
+  FORMULA_FIELD_RE,
+  MERGE_CONTROL_FIELD_RE,
+  SIMPLE_INLINE_FIELD_RE,
+} from '../parse-props'
 import { decodeEntities } from '../parse-xml-text'
-import { CITATION_FIELD_RE } from './citation-fields'
+import { PLUGIN_CITATION_FIELD_RE } from './citation-fields'
 
 /**
  * The bookmark starts and ends of an original paragraph, as they are (a text box's are the
@@ -40,7 +46,7 @@ const FIELD_TOKEN_RE =
   /<w:fldChar\b[^>]*?\bw:fldCharType=["'](begin|separate|end)["'][^>]*>|<w:instrText\b[^>]*>([\s\S]*?)<\/w:instrText>/g
 // what the reader turns into a run or a link whatever its result (extractRuns); it drops
 // any other field whose result shows nothing
-const MODELED_FIELD_RE = /^\s*(?:XE|REF|STYLEREF|FORMCHECKBOX|FORMDROPDOWN|EQ)\b/i
+const MODELED_FIELD_RE = /^\s*(?:XE|TA|TC|REF|MERGEFIELD|STYLEREF|FORMCHECKBOX|FORMDROPDOWN|EQ)\b/i
 const SHOWN_RE = /<w:t\b[^>]*>[^<]|<w:(?:tab|br|cr|sym|noBreakHyphen|softHyphen|ptab)\b/
 const WRAPPER_RE =
   /<(\/?)w:(?:ins|del|hyperlink|smartTag|sdt|customXml|fldSimple|moveFrom|moveTo)(?=[\s>/])[^>]*?(\/?)>/g
@@ -55,7 +61,16 @@ export const modeledField = (instr: string) =>
   MODELED_FIELD_RE.test(instr) ||
   convertibleHyperlink(instr) !== null ||
   SIMPLE_INLINE_FIELD_RE.test(instr) ||
-  CITATION_FIELD_RE.test(instr)
+  PLUGIN_CITATION_FIELD_RE.test(instr)
+
+/** whether the reader makes a run of a field without a result (a mail-merge rule, a formula) */
+const readWithoutResult = (instr: string, nested: boolean) =>
+  modeledField(instr) ||
+  !instr.trim() ||
+  CITATION_FIELD_RE.test(instr) ||
+  (nested
+    ? /^\s*(?:IF|SKIPIF|NEXTIF)\b/.test(instr)
+    : MERGE_CONTROL_FIELD_RE.test(instr) || FORMULA_FIELD_RE.test(instr))
 
 /** the outermost complex fields of `xml` the reader drops: an unmodeled instruction whose
  * result shows nothing, not inside or across a revision or link (not ours to move); and the
@@ -93,7 +108,7 @@ function droppedFields(xml: string) {
       const span = xml.slice(start, end)
       if (
         start >= 0 &&
-        !modeledField(instr) &&
+        !readWithoutResult(instr, /["']begin["'][\s\S]*["']begin["']/.test(span)) &&
         !SHOWN_RE.test(span) &&
         !openAt(start) &&
         !openAt(end)
@@ -196,7 +211,7 @@ export function withMarkers(pXml: string, { starts, ends, nested }: Markers) {
 
 /** a comment's first start and last end and reference: Enter inside its text writes its
  * markers in both halves */
-export function oneMarkerPerComment(xml: string): string {
+function oneMarkerPerComment(xml: string): string {
   // a text box's VML fallback repeats its markers for readers that take that branch
   const fallbacks = [...xml.matchAll(/<mc:Fallback\b[\s\S]*?<\/mc:Fallback>/g)]
   const all = [...xml.matchAll(COMMENT_MARKER_RE)].filter(
@@ -220,4 +235,21 @@ export function oneMarkerPerComment(xml: string): string {
     cursor = m.index + m[0].length
   })
   return cursor ? out + xml.slice(cursor) : xml
+}
+
+/**
+ * The comment markers of a written body: one pair and one reference each, and no range for a
+ * comment anchored by its reference alone (LibreOffice): the reader puts it on the run before
+ * it, and the rewrite gives every comment a range.
+ */
+export function settleComments(xml: string, original: string): string {
+  const idsOf = (re: RegExp) => new Set([...original.matchAll(re)].map((m) => m[1]))
+  const ranged = idsOf(/<w:commentRange(?:Start|End)\b[^>]*?w:id="([^"]*)"/g)
+  const alone = idsOf(/<w:commentReference\b[^>]*?w:id="([^"]*)"/g)
+  for (const id of ranged) alone.delete(id)
+  if (alone.size)
+    xml = xml.replace(/<w:commentRange(?:Start|End)\b[^>]*?w:id="([^"]*)"[^>]*\/>/g, (tag, id) =>
+      alone.has(id) ? '' : tag,
+    )
+  return oneMarkerPerComment(xml)
 }

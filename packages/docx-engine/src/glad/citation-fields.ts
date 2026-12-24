@@ -12,7 +12,7 @@
 import { decodeEntities } from '../parse-xml-text'
 
 /** The instruction of a citation or bibliography field of a reference manager. */
-export const CITATION_FIELD_RE =
+export const PLUGIN_CITATION_FIELD_RE =
   /^\s*(?:ADDIN\s+)?(?:(?:ZOTERO_|CSL_)(?:ITEM|BIBL|TEMP)\b|CSL_CITATION\b|EN\.CITE\b|EN\.REFLIST\b|Mendeley\s|CITAVI|PAPERS2_|RW\.CITE)/i
 
 const TOKEN_RE =
@@ -39,10 +39,16 @@ export function citationFieldSpans(
     } else if (m[1] === 'separate') {
       if (depth === 1 && field && !field.separated) {
         field.separated = true
-        if (CITATION_FIELD_RE.test(field.instr))
+        if (PLUGIN_CITATION_FIELD_RE.test(field.instr))
           out.push({ instr: field.instr, start: field.begin, end: m.index })
       }
     } else if (depth > 0 && --depth === 0) field = null
   }
   return out
 }
+
+/** Whether a citation of `instrs` (the fields of `xml`) has no separate character here: there
+ * is no whole code to keep, so the paragraph stays as it was read. */
+export const codelessPluginCitation = (xml: string, instrs: string[]): boolean =>
+  instrs.some((instr) => PLUGIN_CITATION_FIELD_RE.test(instr)) &&
+  citationFieldSpans(xml).length === 0

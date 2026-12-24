@@ -47,7 +47,7 @@ export function replacedPictureAttrs(
   const bytes = {
     base64: image.base64,
     mime: image.mime,
-    ...(image.svg !== undefined ? { svg: svgBase64(image.svg) } : {}),
+    ...(image.svg !== undefined ? { svgBase64: svgBase64(image.svg) } : {}),
   }
   return {
     imageDataUrl: `data:${image.mime};base64,${image.base64}`,

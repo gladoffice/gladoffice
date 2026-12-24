@@ -129,7 +129,7 @@ export function blockToPmNode(
           previewText: block.previewText ?? '',
           leftOut: block.leftOut ?? null,
           imageDataUrl: block.imageDataUrl ?? null,
-          imageSvg: block.imageSvgDataUrl ?? null,
+          imageSvg: block.imageVectorUrl ?? null,
           oleProgId: block.oleProgId ?? null,
           imageWidthPx: block.imageWidthPx ?? null,
           imageHeightPx: block.imageHeightPx ?? null,

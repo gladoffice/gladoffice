@@ -48,6 +48,7 @@ import {
   renderTextboxSpec,
   runStrutHalfPoints,
   runsDeclaredFontFamily,
+  textboxLeftPx,
 } from './textbox'
 
 /**
@@ -151,7 +152,7 @@ export function cellBoxesSpec(boxes: TextboxDisplay[]): DomSpec {
     ...boxes.map((b): DomSpec => {
       const spec = renderTextboxSpec(b, { inCell: true })
       if (b.floating) return spec
-      const left = (b.offsetXEmu ?? 0) / 9525
+      const left = textboxLeftPx(b)
       const top = (b.offsetYEmu ?? 0) / 9525
       return [
         'div',

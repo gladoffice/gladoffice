@@ -836,7 +836,7 @@ export const TrackChangesExtension = Extension.create<object, TrackChangesStorag
                   ...newMiddle[i].attrs,
                   rowRevision: { kind: 'ins', author: storage.author, date: now },
                   rawTrPr:
-                    `<w:trPr><w:ins w:author="${escapeMarkup(storage.author)}"` +
+                    `<w:trPr><w:ins w:id="" w:author="${escapeMarkup(storage.author)}"` +
                     ` w:date="${now}"/></w:trPr>`,
                 })
               }
@@ -851,7 +851,7 @@ export const TrackChangesExtension = Extension.create<object, TrackChangesStorag
                       ...row.attrs,
                       rowRevision: { kind: 'del', author: storage.author, date: now },
                       rawTrPr:
-                        `<w:trPr><w:del w:author="${escapeMarkup(storage.author)}"` +
+                        `<w:trPr><w:del w:id="" w:author="${escapeMarkup(storage.author)}"` +
                         ` w:date="${now}"/></w:trPr>`,
                     },
                     row.content,

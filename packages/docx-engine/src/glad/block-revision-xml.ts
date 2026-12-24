@@ -8,13 +8,11 @@
  */
 import { splitXmlChildren } from '../generate'
 import { decodeEntities } from '../parse-xml-text'
+import type { RevisionInfo } from '../types'
 import { escapeXmlAttr } from '../xml-utils'
 
-export interface BlockRevisionMark {
+export interface BlockRevisionMark extends RevisionInfo {
   kind: 'ins' | 'del'
-  author: string
-  date?: string
-  id?: string
   /** another author's insertion this deletes: both are written */
   over?: BlockRevisionMark
 }
@@ -36,8 +34,19 @@ function markerXml(mark: BlockRevisionMark): string {
     `<w:${mark.kind} w:id="${escapeXmlAttr(mark.id ?? '0')}"` +
     ` w:author="${escapeXmlAttr(mark.author)}"` +
     (mark.date ? ` w:date="${escapeXmlAttr(mark.date)}"` : '') +
+    (mark.dateUtc ? ` w16du:dateUtc="${escapeXmlAttr(mark.dateUtc)}"` : '') +
     '/>'
   )
+}
+
+/** the revision a w:ins / w:del tag states */
+function markOf(kind: 'ins' | 'del', tag: string): BlockRevisionMark {
+  const attrs = attrsOfTag(tag)
+  const mark: BlockRevisionMark = { kind, author: attrs['w:author'] ?? '' }
+  if (attrs['w:date']) mark.date = attrs['w:date']
+  if (attrs['w16du:dateUtc']) mark.dateUtc = attrs['w16du:dateUtc']
+  if (attrs['w:id']) mark.id = attrs['w:id']
+  return mark
 }
 
 /** End of the markup at `start`: a comment, CDATA, PI or a tag (a quoted '>' is text). */
@@ -455,8 +464,8 @@ export function readTableRevision(xml: string): BlockRevision | null {
   for (const kind of ['del', 'ins'] as const) {
     const first = rows[0]?.find((c) => c.name === `w:${kind}`)
     if (!first) continue
-    const attrs = attrsOfTag(first.xml)
-    const author = attrs['w:author'] ?? ''
+    const mark = markOf(kind, first.xml)
+    const { author } = mark
     if (!rows.every((row) => row.some((c) => isMarkBy(c, kind, author)))) continue
     const plainXml = editTable(
       xml,
@@ -465,13 +474,7 @@ export function readTableRevision(xml: string): BlockRevision | null {
     )
     const under = kind === 'del' ? readTableRevision(plainXml) : null
     return {
-      mark: {
-        kind,
-        author,
-        ...(attrs['w:date'] ? { date: attrs['w:date'] } : {}),
-        ...(attrs['w:id'] ? { id: attrs['w:id'] } : {}),
-        ...(under?.mark.kind === 'ins' ? { over: under.mark } : {}),
-      },
+      mark: { ...mark, ...(under?.mark.kind === 'ins' ? { over: under.mark } : {}) },
       plainXml: under?.mark.kind === 'ins' ? under.plainXml : plainXml,
     }
   }
@@ -501,14 +504,8 @@ function readEquationRevision(xml: string): BlockRevision | null {
   const held = splitXmlChildren(inner)
   if (!held.length || held.some((c) => c.name !== 'm:oMath' && c.name !== 'm:oMathPara'))
     return null
-  const attrs = attrsOfTag(only.xml)
   return {
-    mark: {
-      kind: only.name === 'w:ins' ? 'ins' : 'del',
-      author: attrs['w:author'] ?? '',
-      ...(attrs['w:date'] ? { date: attrs['w:date'] } : {}),
-      ...(attrs['w:id'] ? { id: attrs['w:id'] } : {}),
-    },
+    mark: markOf(only.name === 'w:ins' ? 'ins' : 'del', only.xml),
     plainXml: parts.open + children.map((c) => (c === only ? inner : c.xml)).join('') + parts.close,
   }
 }
@@ -536,10 +533,7 @@ function readMarkedParagraph(xml: string): BlockRevision | null {
     .filter((c) => c.name !== 'w:pPr')
     .map((c) => c.xml)
     .join('')
-  const attrs = attrsOfTag(rPrChildren[markerIndex].xml)
-  const mark: BlockRevisionMark = { kind, author: attrs['w:author'] ?? '' }
+  const mark = markOf(kind, rPrChildren[markerIndex].xml)
   if (!allRunsWrapped(runContent, kind, mark.author)) return null
-  if (attrs['w:date']) mark.date = attrs['w:date']
-  if (attrs['w:id']) mark.id = attrs['w:id']
   return { mark, plainXml: unmarkParagraph(xml, kind, mark.author) }
 }

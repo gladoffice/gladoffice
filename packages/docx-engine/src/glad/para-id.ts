@@ -3,6 +3,7 @@
 // paragraph the editor regenerates takes the w14:paraId of the paragraph it replaces, as long as
 // no other paragraph of the saved body has that id, and a save gives every body paragraph
 // without one a new id, as Word does.
+import type JSZip from 'jszip'
 import { loadSha256Hex } from './sha256-hex'
 
 const PARA_ID = /^<w:p\b[^>]*?\sw14:paraId="([0-9A-Fa-f]{8})"/
@@ -38,7 +39,7 @@ export function paraIdKeeper(
   return (xml, docxIndex) => {
     // a table is named by its first paragraph, so a regenerated table keeps that one's id
     const at = xml.search(/<w:p[\s>/]/)
-    if (docxIndex === undefined || at < 0 || !/^<w:(p|tbl)[\s>]/.test(xml)) return xml
+    if (docxIndex === undefined || at < 0 || !/^<w:(p|tbl|sdt)[\s>]/.test(xml)) return xml
     if (PARA_ID.test(xml.slice(at))) return xml
     const id = paraIdOf(slice(docxIndex))?.toUpperCase()
     if (!id || used.has(id)) return xml
@@ -61,6 +62,29 @@ function declareW14(xml: string): string {
       attrs = attrs.replace(ignorable[0], ` mc:Ignorable="${`${listed} w14`.trim()}"`)
     return `<w:document${attrs}${close}>`
   })
+}
+
+/**
+ * Every paragraph of a written body named, as after Word's first save. The ids of paragraphs
+ * this save removed are not given again (an agent may still hold them), and Word wants an id
+ * once in the whole file, so the headers' and footers' count too.
+ */
+export async function nameParagraphs(
+  xml: string,
+  original: string,
+  zip: JSZip,
+  hfParts: readonly { xml: string }[],
+  comments: readonly { paraId?: string }[],
+): Promise<string> {
+  const stories = await Promise.all(
+    zip.file(/^word\/(?:header|footer)\d*\.xml$/).map((file) => file.async('string')),
+  )
+  return assignParaIds(xml, [
+    ...comments.flatMap((c) => (c.paraId ? [c.paraId] : [])),
+    ...[original, ...stories, ...hfParts.map((p) => p.xml)].flatMap((part) =>
+      [...part.matchAll(/\sw14:paraId="([0-9A-Fa-f]{8})"/g)].map((m) => m[1]!),
+    ),
+  ])
 }
 
 /**

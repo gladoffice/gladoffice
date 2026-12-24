@@ -3,9 +3,9 @@
 // (docs/spec/docs-source-roundtrip.md, Every field written once). The writer is not changed:
 // the check only reads, and a save that would write fewer of them in a part refuses.
 import {
-  CITATION_FIELD_RE,
   convertibleHyperlink,
   decodeEntities as decode,
+  PLUGIN_CITATION_FIELD_RE,
   SIMPLE_INLINE_FIELD_RE,
 } from '@gladoffice/docx-engine'
 import { sameBytes } from '@gladoffice/platform/same-bytes'
@@ -52,7 +52,9 @@ function keyOf(f: Open, hf: boolean): string | null {
   const link = convertibleHyperlink(instr)
   if (link) return `HYPERLINK "${link.href}"`
   const modeled =
-    BODY_MODELED.test(instr) || SIMPLE_INLINE_FIELD_RE.test(instr) || CITATION_FIELD_RE.test(instr)
+    BODY_MODELED.test(instr) ||
+    SIMPLE_INLINE_FIELD_RE.test(instr) ||
+    PLUGIN_CITATION_FIELD_RE.test(instr)
   return modeled ? null : instr
 }
 

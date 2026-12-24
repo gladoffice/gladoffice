@@ -1,0 +1,43 @@
+// SPDX-License-Identifier: Apache-2.0
+// Rows of a table, read and written from its model.
+import { xmlSegments } from '../generate'
+import type { TableCondFormat, TableModel } from '../types'
+import { firstElement } from './values'
+
+/**
+ * a row band's format for a row of this height: a row with its own w:trHeight takes no band
+ * border, as its height already holds the rule in Word (docs-word-fidelity.md, Tables)
+ */
+export const bandInRow = (band: TableCondFormat | undefined, height: number | null | undefined) =>
+  band?.borders && height != null ? { ...band, borders: undefined } : band
+
+/** the original bytes of the rows an edit left alone (`TableModel.keepRows`), by row index */
+export function keptRows(model: TableModel, originalTableXml?: string): (string | undefined)[] {
+  if (!originalTableXml || !model.keepRows?.some((k) => k !== null)) return []
+  const rows = xmlSegments(originalTableXml, 'w:tr', 0, originalTableXml.length)
+  return model.keepRows.map((k) => {
+    const seg = k === null ? undefined : rows[k]
+    return seg && originalTableXml.slice(seg.start, seg.end)
+  })
+}
+
+/** a table whose last row went with a settled revision goes too: Word reports one without rows */
+export const withoutEmptiedTables = (xml: string): string =>
+  xml.replace(/<w:tbl>(?:(?!<w:tr[\s>]|<w:tbl>)[\s\S])*?<\/w:tbl>/g, '')
+
+/** a row's w:trPrChange: it holds an older w:trPr, which an edit of the row must not land in */
+export const trPrChangeOf = (trPr: string) => firstElement(trPr, 'w:trPrChange')
+
+/**
+ * a row with fewer cells than the widest one ends early, as in Word: the missing end is grid
+ * space like w:gridAfter, not a cell to add
+ */
+export function fillShortRows(rows: TableModel['rows']): void {
+  const spans = rows.map((cells) => cells.reduce((sum, c) => sum + (c.colSpan ?? 1), 0))
+  const widest = Math.max(...spans)
+  rows.forEach((cells, i) => {
+    const missing = widest - spans[i]!
+    if (missing > 0)
+      cells.push({ paras: [], gridGap: true, ...(missing > 1 ? { colSpan: missing } : {}) })
+  })
+}

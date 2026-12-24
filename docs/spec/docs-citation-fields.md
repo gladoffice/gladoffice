@@ -24,7 +24,7 @@ code is the plugin's data; the result is formatted text the plugin wrote.
 
 Papers (`ADDIN PAPERS2_…`) and RefWorks (`ADDIN RW.CITE…`) fields are recognised the same
 way. A long code is often split over many `w:instrText` runs; the bibliography's result
-usually spans paragraphs. The engine's pattern is `CITATION_FIELD_RE`
+usually spans paragraphs. The engine's pattern is `PLUGIN_CITATION_FIELD_RE`
 (`packages/docx-engine/src/glad/citation-fields.ts`).
 
 ## What GladOffice does

@@ -802,7 +802,7 @@ Acceptance (`packages/docs-core/tests/hf-font-parity.test.ts`):
 `unlinking copies the inherited header whole, logo included, and reads the last section's first-page flag`;
 and in `packages/docx-engine/tests/hf-unlink-copy.test.ts`,
 `a section unlinked from a header with a logo gets a copy with the picture's relationship`,
-`a section unlinked from a header with a picture watermark keeps, drops or replaces it in its copy only`,
+`a section unlinked from a header with a picture watermark keeps, drops or replaces it in both parts`,
 in `apps/docs/tests/hf-sections.test.ts`,
 `a strip edited after an unlink keeps naming the part it was copied from`,
 `a chained unlink copies the part the unsaved copy came from`,

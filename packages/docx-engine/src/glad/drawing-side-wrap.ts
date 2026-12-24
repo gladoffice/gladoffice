@@ -8,7 +8,8 @@ import {
   type DrawingAnchorMeta,
 } from '../parse-drawing-geometry'
 import { EMU_PER_PX } from '../parse-xml-text'
-import type { AnchorPlacement, SectionSettings } from '../types'
+import type { SectionSettings } from '../types'
+import type { AnchorPlacement } from './model'
 
 export interface SideWrap {
   wrapSide: 'left' | 'right'

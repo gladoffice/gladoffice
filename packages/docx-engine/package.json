@@ -4,6 +4,7 @@
   "license": "Apache-2.0",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "description": "docx parsing (Block tree with docxIndex anchors), OOXML fragment generation, paragraph-patch save",
   "exports": {
     ".": "./src/index.ts",
@@ -24,13 +25,15 @@
     "@gladoffice/ooxml-repair": "*",
     "@gladoffice/pptx-engine": "*",
     "@gladoffice/zip-gate": "*",
-    "@noble/hashes": "^2.0.1",
-    "fast-xml-parser": "^5.3.4",
+    "fast-xml-parser": "^5.12.0",
     "jszip": "^3.10.1",
-    "utif2": "^4.1.0"
+    "utif2": "^4.1.0",
+    "@gladoffice/agent-core": "*",
+    "@noble/hashes": "^2.0.1"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",
+    "saxes": "^6.0.0",
     "tsx": "^4.21.0",
     "typescript": "~6.0.3",
     "vitest": "^4.1.12"

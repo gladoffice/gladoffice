@@ -163,6 +163,7 @@ function deletedText(node: PmNode): string {
     case 'docInlineMath':
       return String(attrs.text)
     case 'docRuby':
+    case 'docEqLayout':
       return String(attrs.base)
     case 'docInlineImage':
       return `[${t('ribbonPicture')}]`

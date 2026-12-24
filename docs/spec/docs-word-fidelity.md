@@ -50,7 +50,8 @@ its line`
   (`\s size` in points), like Word. A Symbol-font private-use code (`F020`-`F0FF`) maps as the
   `w:sym` element does.
 
-- A paragraph whose only field result is empty (a lone SET) is an empty line, not a chip.
+- A paragraph whose only field result is empty (a lone SET) is an empty line, not a chip. Text
+  beside a SET field is edited like any other; the field stays with the value it sets.
 
 Tests:
 
@@ -345,8 +346,9 @@ Tests:
   `the note style's hanging indent is resolved`,
   `a direct note indent wins over the style`,
   `a note style without a font takes the document default font`
-- `packages/docx-engine/tests/note-separator.test.ts`: `the separator paragraph keeps its
-style and direct spacing`, `a separator paragraph without properties takes Normal`
+- `packages/docx-engine/tests/notes.test.ts`: `reads the separator entry’s own paragraph
+spacing, not the continuation separator’s`, `a bare separator paragraph resolves through the
+defaults like any note paragraph`
 - `packages/docs-core/tests/note-style.test.ts`: `the separator line is sized by its
 paragraph: Normal with its spacing, or its direct spacing`
 - `apps/docs/tests/footnote-separator.test.ts`: `the page reserves the separator line of the
@@ -448,8 +450,8 @@ their VML twins, as Word draws them.
   never from a rounded pixel size). A drawing canvas (`wpc:wpc`) places its shapes and
   pictures at their own offset and size inside the canvas (never stretched to the canvas extent),
   over the canvas background (`wpc:bg` fill, `wpc:whole` outline); an inline canvas keeps its own
-  height in the flow. A straight line with no width (a vertical connector) is drawn as a level line
-  turned a quarter, centred on the line.
+  height in the flow. A straight line with no width (a vertical connector) is drawn down the
+  middle of a narrow band, centred on the line.
 - **Drawings in table cells.** A picture anchored in a table cell with `layoutInCell="1"` is laid
   out in the cell: its page- and margin-relative offsets measure from the cell's paragraph and
   column, not from the page. With `layoutInCell="0"` it keeps the page frame.
@@ -466,7 +468,7 @@ the mode out of the box fields`)
 page-relative X, not centred`, `a top-and-bottom picture at a page Y sits below the anchor
 paragraph's earlier lines`
 - `packages/docs-core/tests/textbox-wordart.test.ts`: `a line shape draws its own width and Word dash pattern`
-- `a vertical line in a group is drawn as a level line turned a quarter at its place`
+- `a vertical line in a group is a band around its stroke at its place`
 - `canvas children sit at their own offsets over the canvas background`
 - `an inline canvas draws its picture at the picture own size and offset`
 - `a layoutInCell picture measures its margin-relative offset from the cell`
@@ -618,15 +620,15 @@ Tests (`apps/docs/tests/paragraph-strut-size.test.ts`): `tab-only runs do not si
   rows in Word's PDF, where we drew 16 pt), two pages over the whole table. A row with its own
   `w:trHeight` takes no band border: its height already holds the rule in Word's PDFs
   (`Rec2013_023`'s and `Rec2017_006`'s at-least rows), where adding it ran each file one or
-  two pages long. The first/last
-  row and column conditions' borders are not applied yet: applied the same way they made the
-  single-row note boxes of `Rec2013_033` taller than Word's and the file one page longer
-  (2026-11-26), so their rule is open.
+  two pages long. The first/last row and column conditions' borders are drawn too, as upstream
+  does since its version of October 2026. Applied the same way they once made the single-row note
+  boxes of `Rec2013_033` taller than Word's and the file one page longer (2026-11-26), so the
+  row heights beside them stay to be checked against Word.
 
 Tests (`packages/docx-engine/tests/table-style-cond-borders.test.ts`):
 
 - `odd and even row bands border their cells`
-- `a band inside rule parts its cells; first-row borders are not applied yet`
+- `a band inside rule parts its cells and the first row takes its own borders`
 - `a band row with its own height takes no band border`
 - `a cell's own border wins over the condition`
 

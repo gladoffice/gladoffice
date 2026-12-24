@@ -44,20 +44,20 @@ const PLACEABLE_WMF_MAGIC = 0x9ac6cdd7
 const CONVERTER_SIDE_LIMIT = 8192
 const OVERSIZED_WMF_PIXEL_BUDGET = 12_000_000
 
+/** The scale and side limits of one WMF, in place of the converter's plain cap: only whole
+ *  scales keep adjacent gradient strips from acquiring antialiased seams. */
 export function wmfRasterOptions(buffer: ArrayBuffer, maxSidePx: number | undefined) {
-  if (maxSidePx === undefined || buffer.byteLength < 22) return { dpiScale: 2 }
+  const upTo = (dpiScale: number, side: number) => ({ dpiScale, maxWidth: side, maxHeight: side })
+  const whole = (dpiScale: number) => upTo(dpiScale, CONVERTER_SIDE_LIMIT)
+  if (maxSidePx === undefined || buffer.byteLength < 22) return whole(2)
   const view = new DataView(buffer)
-  if (view.getUint32(0, true) !== PLACEABLE_WMF_MAGIC) return { dpiScale: 2 }
+  if (view.getUint32(0, true) !== PLACEABLE_WMF_MAGIC) return whole(2)
 
   const width = view.getInt16(10, true) - view.getInt16(6, true)
   const height = view.getInt16(12, true) - view.getInt16(8, true)
   const longestSide = Math.max(width, height)
-  if (2 * longestSide <= CONVERTER_SIDE_LIMIT) return { dpiScale: 2 }
-
-  // Integer scales keep adjacent gradient strips from acquiring antialiased seams.
-  if (longestSide <= CONVERTER_SIDE_LIMIT && width * height <= OVERSIZED_WMF_PIXEL_BUDGET) {
-    return { dpiScale: 1 }
-  }
-  const cap = Math.min(maxSidePx, Math.floor(Math.sqrt(OVERSIZED_WMF_PIXEL_BUDGET)))
-  return { dpiScale: 1, maxWidth: cap, maxHeight: cap }
+  if (2 * longestSide <= CONVERTER_SIDE_LIMIT) return whole(2)
+  if (longestSide <= CONVERTER_SIDE_LIMIT && width * height <= OVERSIZED_WMF_PIXEL_BUDGET)
+    return whole(1)
+  return upTo(1, Math.min(maxSidePx, Math.floor(Math.sqrt(OVERSIZED_WMF_PIXEL_BUDGET))))
 }

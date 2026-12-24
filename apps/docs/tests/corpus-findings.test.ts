@@ -178,8 +178,10 @@ describe('docx corpus findings', () => {
         if (action === 'deletion') editor.commands.deleteSelection()
         else editor.commands.insertContent('X')
         const { bytes, xml } = await save()
-        expect(xml.match(/<w:moveToRangeStart w:id="3"/g)).toHaveLength(1)
-        expect(xml.match(/<w:moveToRangeEnd w:id="3"/g)).toHaveLength(1)
+        const starts = [...xml.matchAll(/<w:moveToRangeStart w:id="(\d+)"/g)].map((m) => m[1])
+        const ends = [...xml.matchAll(/<w:moveToRangeEnd w:id="(\d+)"/g)].map((m) => m[1])
+        expect(starts).toHaveLength(1)
+        expect(ends).toEqual(starts)
         const reopened = await parseDocx(bytes)
         const runs = reopened.blocks[1].runs ?? []
         expect(runs.map((run) => run.text).join('')).toBe(
@@ -696,16 +698,19 @@ describe('docx corpus findings', () => {
     expect(xml).not.toMatch(/<w:(?:ins|del)\b/)
     expect(wText(xml)).toBe('move itXbaselinemove it')
     const at = (re: RegExp) => xml.search(re)
+    // the range ends are written with ids of their own; the name pairs the two halves
+    const from = /<w:moveFromRangeStart w:id="(\d+)"/.exec(xml)?.[1]
+    const to = /<w:moveToRangeStart w:id="(\d+)"/.exec(xml)?.[1]
     const order = [
-      at(new RegExp(`<w:moveFromRangeStart w:id="0" ${by} w:name="move1"/>`)),
+      at(new RegExp(`<w:moveFromRangeStart w:id="${from}" ${by} w:name="move1"/>`)),
       at(new RegExp(`<w:moveFrom w:id="1" ${by}>`)),
       at(/<\/w:moveFrom>/),
-      at(/<w:moveFromRangeEnd w:id="0"\/>/),
+      at(new RegExp(`<w:moveFromRangeEnd w:id="${from}"/>`)),
       at(/Xbaseline/),
-      at(new RegExp(`<w:moveToRangeStart w:id="3" ${by} w:name="move1"/>`)),
+      at(new RegExp(`<w:moveToRangeStart w:id="${to}" ${by} w:name="move1"/>`)),
       at(new RegExp(`<w:moveTo w:id="4" ${by}>`)),
       at(/<\/w:moveTo>/),
-      at(/<w:moveToRangeEnd w:id="3"\/>/),
+      at(new RegExp(`<w:moveToRangeEnd w:id="${to}"/>`)),
     ]
     expect(order.every((p) => p >= 0)).toBe(true)
     expect([...order].sort((a, b) => a - b)).toEqual(order)

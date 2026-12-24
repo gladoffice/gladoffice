@@ -2,7 +2,7 @@
 // What the reader asks of a paragraph besides its text (docs/spec/docs-source-roundtrip.md).
 import { IMAGE_RUN_CHILDREN } from '../parse-props'
 import { sdtMeta } from '../parse-sdt'
-import type { TableParagraph } from '../types'
+import type { Run, TableParagraph } from '../types'
 import { childrenOf, findChild, nameOf, serializeXNode, type XNode } from '../xml-utils'
 
 /** a tracked change around content of the paragraph; one inside an equation is the equation's own */
@@ -23,7 +23,7 @@ export function paraMarkInserted(pPr: XNode | undefined): boolean {
  * or an mc:AlternateContent whose choice holds one) that has content, serialized
  * whole; `first` when it precedes the run's text.
  */
-export function unseenDrawing(rNode: XNode): { xml: string; first: boolean } | null {
+function unseenDrawing(rNode: XNode): { xml: string; first: boolean } | null {
   const kids = childrenOf(rNode).filter((c) => nameOf(c) !== 'w:rPr')
   const at = kids.findIndex((c) => {
     const name = nameOf(c) ?? ''
@@ -38,6 +38,40 @@ export function unseenDrawing(rNode: XNode): { xml: string; first: boolean } | n
   })
   if (at < 0) return null
   return { xml: serializeXNode(kids[at]!), first: at === 0 && kids.length > 1 }
+}
+
+/**
+ * The runs of one w:r, read as `run`, in the file's order. A drawing the run model does not
+ * show (a text-less shape, a chart, a floating VML shape) rides along unseen in an image run
+ * without a picture, so an edited paragraph saves it back at its position. Text and a picture
+ * in one w:r are two runs, as the editor hands them back (a save without edits keeps the
+ * paragraph).
+ */
+export function runPieces(
+  run: Run | null,
+  rNode: XNode,
+  link: Run['link'] | undefined,
+  keepDrawings: boolean,
+): Run[] {
+  // an equation object is in the run's own math (oleXml)
+  const unseen = keepDrawings && !run?.image && !run?.math ? unseenDrawing(rNode) : null
+  if (unseen) {
+    const rPr = findChild(rNode, 'w:rPr')
+    const drawing: Run = {
+      text: '',
+      ...(rPr ? { rawRPr: serializeXNode(rPr) } : {}),
+      ...(link ? { link } : {}),
+      image: { dataUrl: '', xml: unseen.xml },
+    }
+    if (!run) return [drawing]
+    return unseen.first ? [drawing, run] : [run, drawing]
+  }
+  if (!run?.image || run.text === '') return run ? [run] : []
+  const { image, ...textRun } = run
+  const pictureRun: Run = { ...textRun, text: '', image }
+  const kids = childrenOf(rNode).map((c) => nameOf(c) ?? '')
+  const pictureFirst = kids.findIndex((k) => IMAGE_RUN_CHILDREN.has(k)) < kids.indexOf('w:t')
+  return pictureFirst ? [pictureRun, textRun] : [textRun, pictureRun]
 }
 
 /** the innermost block content control around each paragraph of a cell (nested tables keep theirs) */

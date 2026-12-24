@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import { decompressionStream, streamBytes } from '@gladoffice/zip-gate'
 import { convertEmfToDataUrl, convertWmfToDataUrl } from './vendor/emf-converter/index.mjs'
+import { decodeSymbolText } from './symbol-fonts'
 import { wmfRasterOptions } from './glad/picture-guards'
 
 const EMF_MIMES = new Set(['image/emf', 'image/x-emf'])
@@ -90,6 +91,14 @@ export interface MetafileRasterOptions {
   maxSidePx?: number
 }
 
+/**
+ * Longest side of a metafile rasterized during DOCX parse. EMF device bounds
+ * can be thousands of px; uncapped, each image takes up to the converter's
+ * 8192x8192 canvas (~256 MB) and a 56-picture file holds gigabytes of PNG
+ * data URLs in the parsed model. Matches the cap already used by Slides.
+ */
+export const MAX_METAFILE_RASTER_PX = 2048
+
 export async function metafileToDataUrl(
   bytes: ArrayBuffer | Uint8Array,
   mime: string,
@@ -107,8 +116,11 @@ export async function metafileToDataUrl(
     else if (looksLikeWmf(u8)) isEmf = false
     else isEmf = EMF_MIMES.has(mime) || EMZ_MIMES.has(mime)
     const opts = {
+      dpiScale: 2,
       fontFamilyMap: FONT_FAMILY_MAP,
-      ...(isEmf ? { dpiScale: 2 } : wmfRasterOptions(buffer, raster.maxSidePx)),
+      symbolTextMap: decodeSymbolText,
+      ...(raster.maxSidePx ? { maxWidth: raster.maxSidePx, maxHeight: raster.maxSidePx } : {}),
+      ...(isEmf ? {} : wmfRasterOptions(buffer, raster.maxSidePx)),
     }
     const result = isEmf
       ? await convertEmfToDataUrl(buffer, opts)

@@ -43,7 +43,8 @@ function inlineAtomToHtml(node: PmNode): string {
     const source = inlineMathLatex(node.attrs) ?? String(node.attrs?.text ?? '')
     return source ? `<formula>${escapeHtml(source)}</formula>` : ''
   }
-  if (node.type === 'docRuby') return escapeHtml(String(node.attrs?.base ?? ''))
+  if (node.type === 'docRuby' || node.type === 'docEqLayout')
+    return escapeHtml(String(node.attrs?.base ?? ''))
   if (node.type === 'docNoteRef' && noteRefMarkup)
     return noteRefMarkup(String(node.attrs?.kind ?? 'footnote'), String(node.attrs?.id ?? ''))
   if (node.type === 'docInlineImage' && inlineImageMarkup)

@@ -1,50 +1,41 @@
 // SPDX-License-Identifier: Apache-2.0
-// Footnotes and endnotes beyond upstream's: ids in reference order, direct indents and
-// character styles (docs/spec/docs-source-roundtrip.md, docs-word-fidelity.md).
+// Footnotes and endnotes: what our page draws of them beyond upstream's reader, and ids in
+// reference order (docs/spec/docs-source-roundtrip.md, Writer hygiene).
+import type JSZip from 'jszip'
 import { parseNotesXml, type NoteKind } from '../notes'
-import type { NoteInfo, NoteRun, StyleDisplay } from '../types'
+import type { NoteInfo, NoteRun, Run } from '../types'
 import { escapeXmlAttr } from '../xml-utils'
+import { firstElement } from './values'
 
-/** character styles by id (StyleInfo subset): a note run's w:rStyle formats it */
-export type NoteCharStyles = ReadonlyMap<string, { display?: StyleDisplay }>
-
-/** direct w:ind of the first note paragraph (hanging kept as a negative first line) */
-export function noteDirectIndent(entryXml: string): NoteInfo['indent'] {
-  const pPr = /<w:pPr>[\s\S]*?<\/w:pPr>/.exec(entryXml)?.[0]
-  const ind = pPr && /<w:ind\s[^>]*\/?>/.exec(pPr)?.[0]
-  if (!ind) return undefined
-  const num = (attr: string): number | undefined => {
-    const v = new RegExp(`\\bw:${attr}="(-?\\d+)"`).exec(ind)?.[1]
-    return v === undefined ? undefined : parseInt(v, 10)
-  }
-  const left = num('left') ?? num('start')
-  const hanging = num('hanging')
-  const firstLine = hanging !== undefined ? -hanging : num('firstLine')
-  if (left === undefined && firstLine === undefined) return undefined
-  return {
-    ...(left !== undefined ? { leftTwips: left } : {}),
-    ...(firstLine !== undefined ? { firstLineTwips: firstLine } : {}),
-  }
+/** the note's display run, raised or lowered as the run it was read from */
+export function withRaise(note: NoteRun, run: Run): NoteRun {
+  const vertAlign = run.effective?.vertAlign
+  return vertAlign ? { ...note, vertAlign } : note
 }
 
-/** the run's character style fills what its own rPr leaves unset (Word: direct formatting wins) */
-export function withCharStyle(run: NoteRun, rPr: string, style: StyleDisplay): void {
-  const own = (tag: string) => new RegExp(`<w:${tag}\\b`).test(rPr)
-  if (!own('b') && style.bold) run.bold = true
-  if (!own('i') && style.italic) run.italic = true
-  if (!own('u') && style.underline) run.underline = true
-  if (!own('strike') && style.strike) run.strike = true
-  if (!own('color') && style.color && style.color !== 'auto') run.color = style.color.toUpperCase()
-  if (!own('sz') && style.sizeHalfPoints) run.sizeHalfPoints = style.sizeHalfPoints
-  if (!own('rFonts') && style.fontAscii) run.fontAscii = style.fontAscii
-  if (!own('caps') && !own('smallCaps') && style.caps && style.caps !== 'none')
-    run.caps = style.caps
+/** the paragraph's own w:ind, which wins over its style's */
+export function directIndent(pXml: string): Pick<NoteInfo, 'indent'> {
+  const ind = /<w:ind\s[^>]*>/.exec(firstElement(pXml, 'w:pPr'))?.[0]
+  const twips = (attr: string): number | undefined => {
+    const value = ind && new RegExp(`\\bw:${attr}=["'](-?\\d+)["']`).exec(ind)?.[1]
+    return value ? Number(value) : undefined
+  }
+  const leftTwips = twips('left') ?? twips('start')
+  const hanging = twips('hanging')
+  const firstLineTwips = hanging !== undefined ? -hanging : twips('firstLine')
+  if (leftTwips === undefined && firstLineTwips === undefined) return {}
+  return {
+    indent: {
+      ...(leftTwips !== undefined ? { leftTwips } : {}),
+      ...(firstLineTwips !== undefined ? { firstLineTwips } : {}),
+    },
+  }
 }
 
 /** the entry's opening tag with its w:id set to `id` */
-export function withEntryId(xml: string, entry: string, id: string): string {
+function withEntryId(xml: string, id: string): string {
   return xml.replace(
-    new RegExp(`^(<${entry}\\b[^>]*?\\bw:id=)(?:"[^"]*"|'[^']*')`),
+    /^(<w:(?:foot|end)note\b[^>]*?\bw:id=)(?:"[^"]*"|'[^']*')/,
     (_m, head: string) => `${head}"${escapeXmlAttr(id)}"`,
   )
 }
@@ -54,8 +45,7 @@ export function withEntryId(xml: string, entry: string, id: string): string {
  * id, not with the note of that id: a note inserted before older ones (and given the next
  * free id) showed an older note's text. This returns new ids that follow the references in
  * `documentXml` (unreferenced notes last), numbered after the structural entries (Word's
- * separators are -1 and 0, so notes start at 1), or null when the ids already follow them
- * (docs/spec/docs-source-roundtrip.md, Writer hygiene).
+ * separators are -1 and 0, so notes start at 1), or null when the ids already follow them.
  */
 export function noteIdsInReferenceOrder(
   kind: NoteKind,
@@ -90,16 +80,22 @@ export function noteIdsInReferenceOrder(
 }
 
 /** the notes are the part's own entries, in order and with the same text: nothing to write */
-export function notesUnchanged(kind: NoteKind, notes: NoteInfo[], originalXml: string): boolean {
+function notesUnchanged(kind: NoteKind, notes: NoteInfo[], originalXml: string): boolean {
   const entries = parseNotesXml(originalXml, kind)
   return (
     entries.length === notes.length &&
-    entries.every((e, i) => e.id === notes[i].id && e.text === notes[i].text)
+    entries.every(
+      (e, i) =>
+        e.id === notes[i].id &&
+        e.text === notes[i].text &&
+        !notes[i].origin &&
+        !notes[i].revisionsResolved?.length,
+    )
   )
 }
 
-/** Rewrite the ids of the `kind` references in `xml` (old id to new id). */
-export function renumberNoteReferences(
+/** the ids of the `kind` references in `xml` rewritten (old id to new id) */
+function renumberReferences(
   xml: string,
   kind: NoteKind,
   newIds: ReadonlyMap<string, string>,
@@ -111,4 +107,46 @@ export function renumberNoteReferences(
       return id === undefined ? whole : `${head}"${id}"`
     },
   )
+}
+
+/** the part's notes with their new ids, in the order of those */
+function renumberEntries(xml: string, kind: NoteKind, newIds: ReadonlyMap<string, string>): string {
+  const entries: { id: number; xml: string }[] = []
+  const rest = xml.replace(
+    new RegExp(`<w:${kind}\\s(?![^>]*w:type=)[^>]*[^/>]>[\\s\\S]*?</w:${kind}>`, 'g'),
+    (entry) => {
+      const id = newIds.get(/\bw:id=(["'])(.*?)\1/.exec(entry)?.[2] ?? '')
+      if (id === undefined) return entry
+      entries.push({ id: Number(id), xml: withEntryId(entry, id) })
+      return ''
+    },
+  )
+  const sorted = entries.sort((a, b) => a.id - b.id).map((e) => e.xml)
+  return rest.replace(`</w:${kind}s>`, () => `${sorted.join('')}</w:${kind}s>`)
+}
+
+/**
+ * The written notes parts once the body is final: ids follow the references, and a part whose
+ * notes did not change keeps its bytes. Returns the body with its references renumbered.
+ */
+export async function settleNotes(
+  documentXml: string,
+  parts: { kind: NoteKind; path: string; xml: string }[],
+  notesOf: Record<NoteKind, NoteInfo[] | undefined>,
+  zip: JSZip,
+): Promise<string> {
+  for (const part of parts) {
+    const { kind } = part
+    const notes = notesOf[kind] ?? []
+    const originalXml = (await zip.file(part.path)?.async('string')) ?? null
+    const newIds = noteIdsInReferenceOrder(kind, notes, documentXml, originalXml)
+    if (newIds) {
+      documentXml = renumberReferences(documentXml, kind, newIds)
+      part.xml = renumberEntries(part.xml, kind, newIds)
+    } else if (originalXml !== null && notesUnchanged(kind, notes, originalXml))
+      part.xml = originalXml
+    const declaration = /^<\?xml[^>]*\?>\s*/.exec(originalXml ?? '')?.[0]
+    if (declaration) part.xml = part.xml.replace(/^<\?xml[^>]*\?>\s*/, () => declaration)
+  }
+  return documentXml
 }

@@ -6,6 +6,9 @@
  */
 import type { MetafileRasterOptions } from '../metafile'
 
+/** metafile.ts's own, here for the same reason (tests/glad/upstream-corrections.test.ts compares them) */
+export const MAX_METAFILE_RASTER_PX = 2048
+
 export function isMetafileMime(mime: string | undefined): mime is string {
   return mime !== undefined && /^image\/(?:x-)?(?:emf|wmf|emz|wmz)$/.test(mime)
 }

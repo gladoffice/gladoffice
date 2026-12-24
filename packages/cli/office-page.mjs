@@ -119,6 +119,12 @@ const UNSHIPPED_WORKER =
   /[\\/](markdown-docx[\\/]src[\\/]markup-worker|docs[\\/]src[\\/]renderer[\\/]docx-build\.worker)\.ts$/
 
 /**
+ * Docs' parse worker holds the whole Word engine a second time. Its address throws, so
+ * parse-off-thread.ts parses on the page at once, as in a browser without workers.
+ */
+const PARSE_WORKER = /[\\/]docs[\\/]src[\\/]renderer[\\/]parse-worker\.ts$/
+
+/**
  * The page expands each face list into a rule per slice at run time (office-script-faces.ts):
  * written out here, those rules would add about 400 KB to the office-page bundle.
  */
@@ -258,6 +264,7 @@ function bundle(entry, files, format) {
           // a worker left out: the page's fetch of it fails and its jobs run on the page
           if (UNSHIPPED_WORKER.test(path))
             return `new URL(${JSON.stringify(ASSET + 'none')}, location.href)`
+          if (PARSE_WORKER.test(path)) return `new URL('none')`
           if (!/\.(ts|js|mjs)$/.test(relative))
             return `new URL(${JSON.stringify(serve(path))}, location.href)`
           const name = `worker-${basename(dirname(dirname(path)))}-${basename(path).replace(/\.ts$/, '.js')}`

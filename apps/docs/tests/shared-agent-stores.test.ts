@@ -113,7 +113,7 @@ it('adds a source, cites it and saves the bibliography in the document', async (
   const saved = await parseDocx((await f.serialize()).bytes)
   expect(saved.sources).toContainEqual(expect.objectContaining({ tag: 'Lee2026', title: 'Notes' }))
   expect(saved.internal.documentXml).toContain('(Lee, 2026)')
-  expect(saved.internal.documentXml).toContain('Lee. (2026). Notes.')
+  expect(saved.internal.documentXml.replace(/<[^>]*>/g, '')).toContain('Lee. (2026). Notes.')
   expect(await f.undo()).toBe('undone')
   expect(f.controller.sources).toHaveLength(0)
   expect(f.controller.editor.state.doc.textContent).not.toContain('Lee')

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Header and footer paragraphs that hold only pictures, read as lines of the strip
 // (docs/spec/docs-shared-agent.md, Pictures).
-import { hfDrawingImage } from '../parse'
-import type { Run } from '../types'
-import { findChild, findChildren, serializeXNode, type XNode } from '../xml-utils'
+import type { HfParagraph, Run } from '../types'
+import { childrenOf, findChild, findChildren, serializeXNode, type XNode } from '../xml-utils'
+import { hfDrawingImage } from './drawing-images'
 import { isHiddenDrawing } from './hidden-drawings'
 
 /** [start, end) of every outermost `tag` element (nested ones inside it included) */
@@ -37,7 +37,7 @@ const isParagraphAnchor = (d: string) => /relativeFrom="paragraph">\s*<wp:posOff
  * a line with its pictures as runs and `anchors`; the save writes it back from the model
  * (patch.ts) and the part's picture list leaves it out (`hfImages`).
  */
-export function isHfPictureLine(pXml: string): boolean {
+function isHfPictureLine(pXml: string): boolean {
   const drawings = pXml.match(/<w:drawing[\s>][\s\S]*?<\/w:drawing>/g) ?? []
   // a frame (w:framePr) is placed on the page, not in the line flow
   if (drawings.length === 0 || /<w:framePr[\s/>]/.test(pXml)) return false
@@ -87,7 +87,7 @@ export const isAnchorRun = (r: Run): boolean => /<wp:anchor[\s>]/.test(r.image?.
 
 /** a picture-only line's runs: every drawing kept with its XML (saved back as it was), its
  *  picture shown when the media resolved */
-export function hfPictureLineRuns(pNode: XNode, media?: Map<string, string>): Run[] {
+function pictureRuns(pNode: XNode, media?: ReadonlyMap<string, string>): Run[] {
   const runs: Run[] = []
   for (const r of findChildren(pNode, 'w:r')) {
     const rPr = findChild(r, 'w:rPr')
@@ -110,4 +110,19 @@ export function hfPictureLineRuns(pNode: XNode, media?: Map<string, string>): Ru
     }
   }
   return runs
+}
+
+/** the part's own paragraph `pNode` as a picture-only line, null when it is not one */
+export function hfPictureLine(
+  root: XNode,
+  pNode: XNode,
+  media?: ReadonlyMap<string, string>,
+): Pick<HfParagraph, 'runs' | 'anchors'> | null {
+  if (!childrenOf(root).includes(pNode) || !isHfPictureLine(serializeXNode(pNode))) return null
+  const all = pictureRuns(pNode, media)
+  const anchors = all.filter(isAnchorRun)
+  return {
+    runs: all.filter((r) => !isAnchorRun(r)),
+    ...(anchors.length ? { anchors } : {}),
+  }
 }

@@ -2,8 +2,9 @@
 // Inline SmartArt diagrams without Word's drawing part (no resolved layout to draw): each one is
 // an outlined frame of its extent holding its node texts, laid out on lines the way inline
 // pictures are, so the paragraph takes the room Word gives it (docs/spec/docs-word-fidelity.md, 1).
-import { drawingAnchorMeta } from '../parse-drawing-geometry'
-import { EMU_PER_PX } from '../parse-xml-text'
+import { drawingAnchorMeta, topLevelDrawings } from '../parse-drawing-geometry'
+import { stripTextboxes } from '../parse-props'
+import { EMU_PER_PX, plainText } from '../parse-xml-text'
 import type { DiagramDisplay, SectionSettings } from '../types'
 
 /** One inline diagram: its wp:extent in px and its node texts */
@@ -15,15 +16,16 @@ interface DiagramFrame {
 
 /**
  * SmartArt without Word's drawing part: every inline diagram of the paragraph as a frame of its
- * extent with its node texts (`textOf`), on lines at the section's text column. Null when a
- * diagram is anchored or none has a usable extent.
+ * extent with its node texts (`textOf`), on lines at the section's text column. Null when the
+ * paragraph has text of its own, a diagram is anchored or none has a usable extent.
  */
-export async function inlineDiagramFrames(
-  frags: string[],
+export async function diagramFrames(
+  xml: string,
   textOf: (frag: string) => Promise<string | null | undefined>,
   section: SectionSettings | undefined,
 ): Promise<DiagramDisplay | null> {
-  const diagrams = frags.filter((f) => f.includes('r:dm='))
+  if (plainText(stripTextboxes(xml)).trim() !== '') return null
+  const diagrams = topLevelDrawings(xml).filter((f) => f.includes('r:dm='))
   if (diagrams.length === 0 || diagrams.some((f) => drawingAnchorMeta(f).anchored)) return null
   const frames = []
   for (const frag of diagrams) {

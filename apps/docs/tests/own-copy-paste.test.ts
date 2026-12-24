@@ -569,7 +569,7 @@ describe('tokens of another copy', () => {
     selectBlocks(editor, 1, 3)
     const held = take(editor, 'copy')
     expect(held.html).toContain('Kept')
-    expect(held.html).not.toMatch(/secret|Bob|c1/)
+    expect(held.html.replace(/ data-docs-clip="\w+"/, '')).not.toMatch(/secret|Bob|c1/)
     expect(held.text.split(/\n+/)).toEqual(['Kept', 'last'])
     toEnd(editor)
     paste(editor, held)

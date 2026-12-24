@@ -2,9 +2,10 @@
 // Modified by GladOffice.
 // Text and unit primitives shared by every parse-* module: entity decoding,
 // plain-text extraction, on/off and measurement attribute readers.
-import { attrsOf, findChild, findChildren, escapeXmlText, xmlParser, type XNode } from './xml-utils'
+import { attrsOf, findChild, type XNode } from './xml-utils'
 import { resolveThemeColor } from './theme'
 import type { ThemeColors } from './types'
+import { withDropdownText } from './glad/dropdown-text'
 
 export interface RelInfo {
   target: string
@@ -15,8 +16,9 @@ export interface RelInfo {
 /** hex color value tolerance: Word/LO accept a leading '#' (tdf#57589). Anything but
  *  six hex digits is absent: the model feeds inline CSS and SVG markup. */
 export function stripHash(v: string | undefined): string | undefined {
-  const hex = v?.startsWith('#') ? v.slice(1) : v
-  return hex && /^[0-9A-Fa-f]{6}$/.test(hex) ? hex : undefined
+  const t = (v ?? '').trim()
+  const hex = t.startsWith('#') ? t.slice(1) : t
+  return /^[0-9A-Fa-f]{6}$/.test(hex) ? hex : undefined
 }
 
 /** Word reads a fractional w:line (Google Docs exports) and truncates it; garbage stays NaN */
@@ -78,42 +80,25 @@ export function onOffTagIn(xml: string, name: string): boolean | undefined {
   return !['0', 'false', 'none', 'off'].includes(raw.toLowerCase())
 }
 
-/** Legacy dropdown selection: result overrides default; both are zero-based entry indices. */
-export function dropdownResultOf(list: XNode): string | undefined {
-  const index = attrsOf(findChild(list, 'w:result') ?? findChild(list, 'w:default') ?? {})['w:val']
-  const entry = findChildren(list, 'w:listEntry')[Number(index ?? 0)]
-  return entry ? attrsOf(entry)['w:val'] : undefined
-}
+const HYPHEN_CHARS = { noBreakHyphen: '\u2011', softHyphen: '\u00ad' } as const
 
 export function plainText(xml: string): string {
+  xml = withDropdownText(xml)
   const texts: string[] = []
   // a space at cell boundaries keeps table text from gluing together
-  const re =
-    /<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>|<\/w:tc>|<w:ddList(?:\s[^>]*)?>([\s\S]*?)<\/w:ddList>|<w:fldChar\b[^>]*\bw:fldCharType=(?:"end"|'end')[^>]*>/g
+  const re = /<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>|<w:(noBreakHyphen|softHyphen)\s*\/>|<\/w:tc>/g
   let m: RegExpExecArray | null
   let pendingGap = false
-  let dropdownResult = false
   while ((m = re.exec(xml)) !== null) {
-    if (m[0].startsWith('<w:fldChar')) {
-      dropdownResult = false
-      continue
-    }
     if (m[0] === '</w:tc>') {
       pendingGap = texts.length > 0
       continue
     }
-    let text = m[1]
-    if (m[2] !== undefined) {
-      const selected = dropdownResultOf((xmlParser.parse(m[0]) as XNode[])[0])
-      dropdownResult = selected !== undefined
-      if (selected === undefined) continue
-      text = escapeXmlText(selected)
-    } else if (dropdownResult) continue // The definition supplies the result, even with cached w:t.
     if (pendingGap) {
       texts.push(' ')
       pendingGap = false
     }
-    texts.push(text)
+    texts.push(m[1] ?? HYPHEN_CHARS[m[2] as keyof typeof HYPHEN_CHARS])
   }
   return decodeEntities(texts.join(''))
 }
@@ -149,6 +134,10 @@ export function decodeEntities(text: string): string {
     },
   )
 }
+
+/** Text read off the parse tree: our parser resolves numeric references itself (xml-utils.ts,
+ * htmlEntities), so a second pass would read a literal `&#65;` as a character. */
+export const decodeNumericCharRefs = (text: string): string => text
 
 export const EMU_PER_PX = 9525
 
