@@ -906,7 +906,7 @@ The wire conventions follow the [Standard MIDI Files specification](https://midi
   Import reports include source track names and 1-based measures wherever applicable.
   A file with no supported notes opens one silent notes track. Source names exceeding
   80 characters and titles exceeding 200 characters are shortened with a report. The
-  existing score limits (64 tracks, 4096 bars per section, 256 written events per
+  existing score limits (64 tracks, 4096 bars per section, 1,024 written events per
   track/bar) are refused with a request to split the source, rather than losing notes.
   So is a file with more than 200,000 notes, before they are notated: a few megabytes of
   MIDI can carry millions of notes at about 1.2 KB of memory each (acceptance:
@@ -1022,7 +1022,8 @@ track name, measure the voice's 1-based bar in written order).
 - **Tuplets** `(p`, `(p:q`, `(p:q:r` with the standard's default q (3 for 2, 4 and 8,
   2 for 3 and 6, and 3 in compound meters or else 2 for 5, 7 and 9) become one group
   `{n, m, unit}` with `n/m = p/q` and the coarsest unit that makes the group's written
-  length a whole number of units; a group that cannot be written so, crosses a bar
+  length a whole number of units, up to 64 in the time of 64 as in the file (`music ABC
+keeps every note of a tuplet of up to 64`); a group that cannot be written so, crosses a bar
   line or is left unfinished is played at its exact times without a tuplet and
   reported (`unsupported or incomplete tuplet flattened to notation grid`).
 - **Chord symbols** (`"Am7"`, `"D/F#"`, `"N.C."`) go to the bar's `chords` at the beat
