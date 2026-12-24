@@ -2,6 +2,8 @@
 // WordArt text warp (docs/spec/editors.md, WordArt).
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
+import { flushSync, mount, unmount } from 'svelte'
+import ElementNode from '../components/canvas/ElementNode.svelte'
 import { createDocument, createText } from '../utils/factory'
 import { pageToSvg } from '../export/svg'
 import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
@@ -115,6 +117,25 @@ describe('WordArt warp', () => {
     // the bands go top to bottom
     expect(glyphs[1]!.matrix[5]).toBeLessThan(b[1]!.matrix[5])
     expect(b[1]!.matrix[5]).toBeLessThan(glyphs[7]!.matrix[5])
+  })
+
+  it('WordArt draws lowercase and capitalize as other text does, along a path and in an envelope', () => {
+    const host = document.body.appendChild(document.createElement('div'))
+    const drawn = (preset: string, textTransform: 'lowercase' | 'capitalize') => {
+      const paragraphs = [{ runs: [{ text: "don't SH" }, { text: 'out loud', color: '#ff0000' }] }]
+      const el = createText({ ...box(preset), text: "don't SHout loud", paragraphs, textTransform })
+      const app = mount(ElementNode, { target: host, props: { el } })
+      flushSync()
+      const text = [...host.querySelectorAll('svg text')].map((t) => t.textContent!)
+      void unmount(app)
+      // an envelope draws no glyph for a space
+      return text.join('').replace(/\s/g, '')
+    }
+    for (const preset of ['textArchUp', 'textInflate']) {
+      expect(drawn(preset, 'capitalize')).toBe("Don'tSHoutLoud")
+      expect(drawn(preset, 'lowercase')).toBe("don'tshoutloud")
+    }
+    host.remove()
   })
 
   it('an envelope warp exports its glyphs, each with its own transform', () => {
