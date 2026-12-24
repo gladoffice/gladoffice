@@ -83,6 +83,11 @@ function describe(r: SetupReport, remove: boolean): string {
     line('  skills', r.skills),
     `  command: ${r.command.status}${r.command.path && r.command.status !== 'absent' ? ` (${r.command.program ?? r.command.path})` : ''}`,
   ]
+  for (const { label, path, snippet } of r.agents.filter((i) => i.status === 'manual')) {
+    const left = `${label}: ${path} was left as it is, as it holds comments or an error`
+    if (remove) lines.push(`${left}: take the gladoffice entry out of ${path} yourself`)
+    else lines.push(`${left}. Add this to it yourself:`, snippet!)
+  }
   const changed = [...r.agents, ...r.browsers].some((i) =>
     ['registered', 'updated', 'removed'].includes(i.status),
   )

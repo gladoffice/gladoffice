@@ -227,8 +227,11 @@ stable version and the exact version of a prerelease`,
 - **Idempotent.** A second run changes nothing and says so per item (`unchanged`). It
   updates what an older GladOffice install wrote (`updated`) and follows the precedence
   above (`kept`).
-- **Nothing outside GladOffice's own entries.** A config file setup cannot parse is left
-  alone and its snippet is reported (`manual`), as `mcp install` does today; another
+- **Nothing outside GladOffice's own entries.** A config file setup cannot parse
+  (comments, an error) is left alone and reported (`manual`): the text report prints the file
+  and the snippet to add, with `--remove` the file to take the entry out of (`the text report
+names the file and the entry to add by hand, or to take out with --remove`,
+  `packages/cli/tests/setup.test.ts`); another
   vendor's `gladoffice` entry is `occupied` and kept without `--force`. One item that
   fails does not stop the others: setup reports every item and exits 1 if any failed.
 - **`gladoffice setup --remove`** undoes it: the MCP entries and the skill this

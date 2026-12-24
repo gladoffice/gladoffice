@@ -266,6 +266,27 @@ describe.runIf(posix)('gladoffice setup', () => {
     expect(readFileSync(gemini, 'utf-8')).toBe('{ not json')
   })
 
+  it('the text report names the file and the entry to add by hand, or to take out with --remove', async () => {
+    const m = machine(['.cursor', '.config/opencode'])
+    const cursor = join(m.home, '.cursor', 'mcp.json')
+    const opencode = join(m.home, '.config', 'opencode', 'opencode.jsonc')
+    writeFileSync(cursor, '{ // mine\n  "mcpServers": {} }')
+    writeFileSync(opencode, '// mine\n{}')
+    const { stdout } = await run(['setup'], { env: m.env })
+    const { agents } = (await run(['setup', '--json'], { env: m.env })).json().detail
+    for (const [id, file] of [
+      ['cursor', cursor],
+      ['opencode', opencode],
+    ] as const) {
+      expect(item(agents, id)).toMatchObject({ status: 'manual', path: file })
+      expect(stdout).toContain(`${file} was left as it is`)
+      expect(stdout).toContain(item(agents, id).snippet)
+    }
+    const removed = await run(['setup', '--remove'], { env: m.env })
+    expect(removed.stdout).toContain(`take the gladoffice entry out of ${cursor}`)
+    expect(removed.stdout).not.toContain('"mcpServers"')
+  })
+
   it('setup reports every item and exits 1 when one fails', async () => {
     const m = machine(['.cursor', '.gemini'], ['chrome'])
     // a folder where the config file belongs: reading it fails
