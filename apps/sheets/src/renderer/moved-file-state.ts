@@ -3,6 +3,7 @@
 // large sheet can be edited before its last part is read.
 import type { IRange } from '@univerjs/core'
 import {
+  moveFormula,
   moveLocation,
   moveRange,
   moveRule,
@@ -62,6 +63,10 @@ export const targetNow = (state: LazyWorkbookState, sheetId: string, target: str
   target.startsWith('#')
     ? movesOf(state).reduce((now, move) => targetAfter(now, nameIn(state, sheetId), move), target)
     : target
+
+/** A formula of the file that names its sheets, after everything that moved cells. */
+export const formulaNow = (state: LazyWorkbookState, formula: string): string =>
+  movesOf(state).reduce((now, move) => moveFormula(now, '', move), formula)
 
 /** The file's conditional formats or validations after everything that moved cells. */
 export function rulesNow<

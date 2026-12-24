@@ -14,6 +14,131 @@ export const cellAreaSchema = z
     endColumn: z.number().int().nonnegative(),
   })
   .strict()
+const sheetThreadReplySchema = z
+  .object({
+    id: z.string().max(64),
+    personId: z.string().max(64),
+    author: z.string().max(255),
+    dT: z.string().max(40),
+    text: z.string().max(32_767),
+  })
+  .strict()
+
+/// Threaded (modern) comment identity; the root text is the note's `text`.
+const sheetThreadSchema = z
+  .object({
+    id: z.string().max(64),
+    personId: z.string().max(64),
+    author: z.string().max(255),
+    dT: z.string().max(40),
+    done: z.boolean(),
+    replies: z.array(sheetThreadReplySchema).max(500),
+  })
+  .strict()
+
+const sheetProtectionAllowSchema = z
+  .object({
+    selectLockedCells: z.boolean(),
+    selectUnlockedCells: z.boolean(),
+    formatCells: z.boolean(),
+    formatColumns: z.boolean(),
+    formatRows: z.boolean(),
+    insertColumns: z.boolean(),
+    insertRows: z.boolean(),
+    insertHyperlinks: z.boolean(),
+    deleteColumns: z.boolean(),
+    deleteRows: z.boolean(),
+    sort: z.boolean(),
+    autoFilter: z.boolean(),
+    pivotTables: z.boolean(),
+    objects: z.boolean(),
+    scenarios: z.boolean(),
+  })
+  .strict()
+const sheetPasswordHashSchema = z.union([
+  z.object({ legacy: z.string().min(1).max(8) }).strict(),
+  z
+    .object({
+      algorithmName: z.string().min(1).max(32),
+      hashValue: z.string().max(1024),
+      saltValue: z.string().max(1024),
+      spinCount: z.number().int().nonnegative(),
+    })
+    .strict(),
+])
+/// null = no <sheetProtection> element in the worksheet.
+export const sheetProtectionSchema = z
+  .object({
+    protected: z.boolean(),
+    hasPassword: z.boolean(),
+    allow: sheetProtectionAllowSchema.optional(),
+    password: sheetPasswordHashSchema.optional(),
+  })
+  .strict()
+  .nullable()
+/// Allow-edit ranges (<protectedRanges>).
+export const protectedRangesSchema = z
+  .array(
+    z
+      .object({
+        name: z.string().min(1),
+        sqref: z.string().min(1),
+        hasPassword: z.boolean(),
+      })
+      .strict(),
+  )
+  .max(1_024)
+
+/// OOXML customFilter comparison operators; absent means "equal". Wildcard
+/// matching (contains / begins with) is encoded in the value string itself.
+const customFilterOperatorSchema = z.enum([
+  'equal',
+  'notEqual',
+  'greaterThan',
+  'greaterThanOrEqual',
+  'lessThan',
+  'lessThanOrEqual',
+])
+
+/// One filter column's criteria — shared by the save snapshot
+/// (WorkbookFilterState) and the open-time restore (WorkbookRangeResult).
+export const filterColumnStateSchema = z
+  .object({
+    /// 0-based offset from the filter range's first column, per OOXML.
+    colId: z.number().int().nonnegative().max(16_383),
+    /// What the file's <filterColumn> says when the grid has no form for it.
+    file: z.string().optional(),
+    /// Filter values are cell texts, so they share the cell's 32,767 cap.
+    values: z.array(z.string().max(32_767)).optional(),
+    blank: z.boolean().optional(),
+    customs: z
+      .object({
+        and: z.boolean().optional(),
+        filters: z
+          .array(
+            z
+              .object({
+                val: z.union([z.string().max(32_767), z.number().finite()]),
+                operator: customFilterOperatorSchema.optional(),
+              })
+              .strict(),
+          )
+          .min(1)
+          .max(2),
+      })
+      .strict()
+      .optional(),
+  })
+  .strict()
+  .refine(
+    (column) =>
+      column.file !== undefined ||
+      column.values !== undefined ||
+      column.blank !== undefined ||
+      column.customs !== undefined,
+    { message: 'A filter column needs values, a blank flag, or custom criteria.' },
+  )
+
 const worksheetMetadataSchema = z
   .object({
     id: z.string().min(1),
@@ -25,6 +150,16 @@ const worksheetMetadataSchema = z
     /// Uncompressed worksheet XML size reported by the sidecar. Optional for
     /// compatibility with an older sidecar binary.
     sourceXmlBytes: z.number().int().nonnegative().optional(),
+    /// Cells the sheet stores, those of them with a value, and the last row and
+    /// column these reach. Absent once the engine has counted enough cells.
+    storedCellCount: z.number().int().nonnegative().optional(),
+    valueCellCount: z.number().int().nonnegative().optional(),
+    valueRowCount: z.number().int().nonnegative().optional(),
+    valueColumnCount: z.number().int().nonnegative().optional(),
+    protection: z
+      .object({ sheetProtection: sheetProtectionSchema, protectedRanges: protectedRangesSchema })
+      .strict()
+      .optional(),
     columnWidths: z.array(
       z
         .object({
@@ -59,6 +194,8 @@ const worksheetMetadataSchema = z
       .strict()
       .nullable(),
     hidden: z.boolean(),
+    /// state="veryHidden": only VBA can unhide it in Excel.
+    veryHidden: z.boolean().optional(),
     tabColor: z.string().nullable(),
     showGridLines: z.boolean(),
     /// sheetView/@showFormulas — the sheet opens in formula view.
@@ -69,6 +206,12 @@ const worksheetMetadataSchema = z
     rightToLeft: z.boolean().optional(),
     /// Saved normal-view zoom percent (10-400); omitted at the 100% default.
     zoomScale: z.number().int().min(10).max(400).optional(),
+    /// sheetFormatPr/@outlineLevelRow|Col — outline depth before rows stream in.
+    outlineLevelRow: z.number().int().min(1).max(7).optional(),
+    outlineLevelCol: z.number().int().min(1).max(7).optional(),
+    /// sheetPr/outlinePr summaryBelow / summaryRight; omitted at the default (true).
+    outlineSummaryBelow: z.literal(false).optional(),
+    outlineSummaryRight: z.literal(false).optional(),
     tables: z.array(
       z
         .object({
@@ -79,6 +222,7 @@ const worksheetMetadataSchema = z
           /// autoFilter has live criteria: Excel re-ranks row stripes by
           /// visible order while a filter hides rows.
           filterActive: z.boolean().optional(),
+          filterColumns: z.array(filterColumnStateSchema).max(1_000).optional(),
           /// table/@displayName (falling back to @name) — the structured-reference token.
           name: z.string().optional(),
           /// tableColumn/@name in column order, for the formula engine's titleMap.
@@ -124,6 +268,9 @@ const worksheetMetadataSchema = z
           column: z.number().int().nonnegative(),
           author: z.string(),
           text: z.string(),
+          thread: sheetThreadSchema.extend({ text: z.string() }).optional(),
+          /// The picture the note's shape shows, a readWorkbookMedia key.
+          image: z.object({ id: z.string() }).strict().optional(),
         })
         .strict(),
     ),
@@ -343,6 +490,10 @@ export const cellStyleSchema = z
     borderDiagonal: borderEdgeSchema.optional(),
     diagonalUp: z.boolean(),
     diagonalDown: z.boolean(),
+    /// protection/@locked; sent only when the xf unlocks.
+    locked: z.boolean().optional(),
+    /// protection/@hidden; sent only when the xf hides the formula.
+    hidden: z.boolean().optional(),
   })
   .strict()
 /// c:txPr//a:defRPr shorthand shared by the chart title and data labels.
@@ -647,6 +798,7 @@ export const visualObjectSchema = z
                   bold: z.boolean().optional(),
                   italic: z.boolean().optional(),
                   underline: z.boolean().optional(),
+                  underlineStyle: z.string().optional(),
                   size: z.number().finite().optional(),
                   /// a:rPr cap — all | small (display-only; `text` keeps its casing).
                   caps: z.enum(['all', 'small']).optional(),
@@ -673,6 +825,11 @@ export const visualObjectSchema = z
       .regex(/^xl\/drawings\/[A-Za-z0-9._/-]+\.xml$/)
       .optional(),
     drawingIndex: z.number().int().nonnegative().max(10_000).optional(),
+    /// cNvPr descr (alt text), twoCellAnchor editAs (absent for other anchor
+    /// kinds), and the cNvPr hlinkClick target.
+    altText: z.string().optional(),
+    editAs: z.enum(['twoCell', 'oneCell', 'absolute']).optional(),
+    hyperlink: z.string().optional(),
   })
   .strict()
 

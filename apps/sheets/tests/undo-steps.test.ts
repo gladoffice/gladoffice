@@ -86,7 +86,7 @@ const redo = () => f.command('univer.command.redo')
 
 describe('one Undo takes the edit back and no other, one Redo brings it again', () => {
   beforeEach(async () => {
-    f = await editWorkbook(client, themed(), 0, { numfmt: true })
+    f = await editWorkbook(client, themed())
     const api = FUniver.newAPI(f.runtime.univer)
     f.runtime.univerAPI.newDataValidation = api.newDataValidation.bind(api)
     // what the reading of a file puts beside the grid

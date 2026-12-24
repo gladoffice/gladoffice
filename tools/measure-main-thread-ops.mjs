@@ -45,7 +45,7 @@ const fsUrl = (path) => `/@fs${repo}/${path}`
 const MODULES = {
   gladPackage: fsUrl('packages/artboard/src/export/glad-package.ts'),
   gladCodec: fsUrl('packages/artboard/src/export/glad-codec.ts'),
-  pptxArtboard: fsUrl('packages/pptx-artboard/src/index.ts'),
+  pptxArtboard: fsUrl('packages/pptx-artboard/src/open.ts'),
   pptxImport: fsUrl('packages/pptx-artboard/src/import.ts'),
   docxParse: fsUrl('apps/docs/src/renderer/parse-off-thread.ts'),
   docxBuild: fsUrl('apps/docs/src/renderer/docx-build-off-thread.ts'),

@@ -145,11 +145,12 @@ async function roundTrip(mods: Mods, file: string) {
     within?: string,
   ) => {
     const expected = textOf(editor.state.doc)
-    const plan = convert.pmDocToSavePlan(editor.getJSON(), parsed.blocks)
+    const json = editor.getJSON()
+    const plan = convert.pmDocToSavePlan(json, parsed.blocks)
     let out: Uint8Array
     try {
       out = await timed(engine.saveDocx(parsed, plan.saveBlocks))
-      fields?.checkFields(parsed.internal.originalBytes, out)
+      fields?.checkFields(parsed.internal.originalBytes, out, fields.heldFields(json))
     } catch (error) {
       return { problems: [`save failed: ${String((error as Error)?.message ?? error)}`] }
     }

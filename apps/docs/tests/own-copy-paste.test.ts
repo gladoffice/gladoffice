@@ -274,6 +274,157 @@ describe('cut and paste inside one document', () => {
     expect(editor.state.doc.child(1).attrs.bookmarks).toEqual(['here'])
   })
 
+  it('Docs copy and paste twice of a field without a result makes three, and Undo two again', async () => {
+    const code = 'MERGEFIELD Name'
+    const controller = await open(para(run('To ') + field(code, '')))
+    const { editor } = controller
+    const fields = () => {
+      let found = 0
+      editor.state.doc.descendants((n) => void (n.type.name === 'docXeMark' && found++))
+      return found
+    }
+    const count = async () => (await saved(controller)).xml.split(code).length - 1
+    const start = editor.state.doc.child(0).nodeSize + 1
+    const to = start + editor.state.doc.child(1).content.size
+    select(editor, start + 3, to)
+    const held = take(editor, 'copy')
+    expect(held.text).not.toMatch(/[«»\u200b]/)
+    select(editor, to)
+    for (let i = 0; i < 2; i++) {
+      act(() => editor.view.dispatch(closeHistory(editor.state.tr)))
+      paste(editor, held)
+    }
+    expect([fields(), await count()]).toEqual([3, 3])
+    act(() => editor.commands.undo())
+    expect(fields()).toBe(2)
+    act(() => editor.commands.undo())
+    expect(fields()).toBe(1)
+    // the copied HTML as another document gets it: with its token a field, without one nothing
+    const html = held.html.replace(/ data-docs-clip="[^"]*"/, '')
+    paste(editor, { html, text: held.text })
+    paste(editor, { html, text: held.text })
+    expect([fields(), await count()]).toEqual([3, 3])
+    const { content } = editor.state.doc
+    for (const token of ['', ` data-marker-clip="${'0'.repeat(32)}"`])
+      paste(editor, { html: html.replace(/ data-marker-clip="[^"]*"/, token), text: '' })
+    expect(editor.state.doc.content.eq(content)).toBe(true)
+  })
+
+  /** where `text` starts */
+  function find(editor: Editor, text: string) {
+    let at = -1
+    editor.state.doc.descendants((n, pos) => {
+      if (at < 0 && n.isTextblock && n.textContent.includes(text))
+        at = pos + 1 + n.textContent.indexOf(text)
+    })
+    return at
+  }
+  /** the paragraph saved: fields as {code|result}, deleted text in [], inserted in () */
+  const shape = async (controller: Controller) => {
+    const { xml } = await saved(controller)
+    const from = xml.indexOf('</w:p>') + 6
+    const marks: Record<string, string> = {
+      '"begin"': '{',
+      '"begin" w:dirty="true"': '{!',
+      '"begin" w:fldLock="true"': '{#',
+      '"separate"': '|',
+      '"end"': '}',
+      '</w:ins>': ')',
+      '</w:del>': ']',
+    }
+    return [
+      ...xml
+        .slice(from, xml.indexOf('</w:p>', from))
+        .matchAll(
+          /"(?:begin|separate|end)"(?: w:(?:dirty|fldLock)="true")?|<\/w:(?:ins|del)>|<w:(ins|del) |<w:(?:t|delText|instrText|delInstrText)(?: [^>]*)?>([^<]*)/g,
+        ),
+    ]
+      .map((m) => marks[m[0]] ?? (m[1] ? (m[1] === 'ins' ? '(' : '[') : m[2]!.trim()))
+      .join('')
+  }
+  const CODES = ['MERGEFIELD Name', 'REF Total \\h', 'PAGE', 'CITATION Lee24', 'DATE']
+  const DEAR = (code: string) =>
+    para(run('Dear ') + field(code, run('Smith')) + run(', keep these words, ok.'))
+
+  it.each(CODES)('Docs paste of a copied %s is a field of its own', async (code) => {
+    const controller = await open(DEAR(code))
+    const { editor } = controller
+    const at = find(editor, 'Smith')
+    select(editor, at, at + 5)
+    const held = take(editor, 'copy')
+    select(editor, find(editor, 'ok.'))
+    paste(editor, held)
+    const one = `{${code}|Smith}`
+    expect(await shape(controller)).toBe(`Dear${one}, keep these words,${one}ok.`)
+    act(() => editor.commands.undo())
+    // right beside the original, twice
+    for (let i = 0; i < 2; i++) {
+      select(editor, at + 5)
+      paste(editor, held)
+    }
+    expect(await shape(controller)).toBe(`Dear${one}${one}${one}, keep these words, ok.`)
+  })
+
+  it.each(CODES)('Docs part of a %s cut and pasted takes no text between into it', async (code) => {
+    const controller = await open(DEAR(code))
+    const { editor } = controller
+    const at = find(editor, 'Smith')
+    select(editor, at + 3, at + 5)
+    const held = take(editor, 'cut')
+    select(editor, find(editor, 'ok.'))
+    paste(editor, held)
+    expect(await shape(controller)).toBe(`Dear{${code}|Smi}, keep these words,{${code}|th}ok.`)
+  })
+
+  it.each([true, false])('Docs a drag makes a field of its own (a copy: %s)', async (copy) => {
+    const controller = await open(DEAR(CODES[0]!))
+    const { view } = controller.editor
+    const at = find(controller.editor, 'Smith')
+    const from = copy ? at : at + 3
+    select(controller.editor, from, at + 5)
+    view.dragging = { slice: view.state.selection.content(), move: !copy }
+    const pos = find(controller.editor, 'ok.')
+    vi.spyOn(view, 'posAtCoords').mockReturnValue({ pos, inside: -1 })
+    const drop = new Event('drop', { bubbles: true, cancelable: true })
+    const dataTransfer = { files: [], items: [], types: [], getData: () => '' }
+    Object.assign(drop, { dataTransfer, ctrlKey: copy, altKey: copy, clientX: 0, clientY: 0 })
+    act(() => view.dom.dispatchEvent(drop))
+    const [left, dropped] = copy ? ['Smith', 'Smith'] : ['Smi', 'th']
+    expect(await shape(controller)).toBe(
+      `Dear{MERGEFIELD Name|${left}}, keep these words,{MERGEFIELD Name|${dropped}}ok.`,
+    )
+  })
+
+  it('Docs a whole field cut and pasted, and its Undo, keep its code, flags and revisions', async () => {
+    const mark = (flag: string) => `<w:r><w:fldChar w:fldCharType="begin"${flag}/></w:r>`
+    const flagged = (flag: string) => field('DATE', run('Smith')).replace(mark(''), mark(flag))
+    const rule = field(
+      `IF </w:instrText></w:r>${field('MERGEFIELD Sex', run('«Sex»'))}<w:r><w:instrText xml:space="preserve"> = "m" "Mr" "Mrs"`,
+      run('Smith'),
+    )
+    const added = `<w:ins w:id="9" w:author="Ann">${run('mi')}</w:ins>`
+    for (const [inner, expected] of [
+      [rule, '{IF{MERGEFIELD Sex|«Sex»}= "m" "Mr" "Mrs"|Smith}'],
+      [flagged(' w:dirty="true"'), '{!DATE|Smith}'],
+      [flagged(' w:fldLock="true"'), '{#DATE|Smith}'],
+      [field('MERGEFIELD Name', run('S') + added + run('th')), '{MERGEFIELD Name|S(mi)th}'],
+    ] as const) {
+      const controller = await open(TABLE.replace(run('c1'), run('Dear ') + inner + run(' ok.')))
+      const { editor } = controller
+      const before = await shape(controller)
+      expect(before).toBe(`Dear${expected}ok.`)
+      const at = find(editor, 'Smith')
+      select(editor, at, at + 5)
+      const held = take(editor, 'cut')
+      act(() => editor.view.dispatch(closeHistory(editor.state.tr)))
+      paste(editor, held)
+      expect(await shape(controller)).toBe(before)
+      for (let i = 0; i < 2; i++) act(() => editor.commands.undo())
+      act(() => editor.commands.insertContentAt(at - 2, 'est'))
+      expect(await shape(controller)).toBe(before.replace('Dear', 'Deaestr'))
+    }
+  })
+
   it('Docs cut and paste of a chart saves the data changed before and after', async () => {
     const controller = await open(CHART)
     const { editor } = controller

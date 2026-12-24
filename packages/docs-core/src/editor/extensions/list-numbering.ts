@@ -15,12 +15,7 @@ import type {
   StyleDisplay,
   TabStop,
 } from '@gladoffice/docx-engine'
-import {
-  bulletMarkerScale,
-  computeListMarkerInfos,
-  markerTabAdvance,
-  type ListItemRef,
-} from '../numbering'
+import { computeListMarkerInfos, markerTabAdvance, type ListItemRef } from '../numbering'
 import { symbolFontCovers } from '../../font-check'
 import { darkPageColor } from '../dark-page'
 import { notExported } from '../not-exported'
@@ -112,12 +107,16 @@ function measureMarkerTwips(
 export const MARKER_NATURAL_LINE_HEIGHT =
   '--li-marker-lh:calc(var(--doc-line-factor,1.2) * 1em * var(--doc-line-mult,1))'
 
+/** text-font substitutes draw solid round bullets smaller than the Word symbol glyph
+ *  (glyph-box ratios: Symbol bullet 0.29em vs Arial 0.25em; Wingdings circle 0.58em vs Arial 0.43em) */
+const SUBSTITUTE_BULLET_SCALE: Record<string, number> = { '•': 1.25, '●': 1.35 }
+
 /** substitute glyph for a symbol-font bullet: pin a Latin font (CJK fallback draws ・) and
  *  compensate its smaller bullet; --li-marker-lh:0 keeps the scaled em box from stretching the line */
 export function substituteMarkerStyles(text: string): string[] {
   const styles = [`--li-marker-font:Arial,'Helvetica Neue',sans-serif`]
-  const scale = bulletMarkerScale(text)
-  if (scale !== 1) styles.push(`--li-marker-scale:${scale}`, '--li-marker-lh:0')
+  const scale = SUBSTITUTE_BULLET_SCALE[text]
+  if (scale) styles.push(`--li-marker-scale:${scale}`, '--li-marker-lh:0')
   return styles
 }
 

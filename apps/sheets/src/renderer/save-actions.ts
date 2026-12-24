@@ -99,14 +99,13 @@ export async function handleSave(
   const pivotCacheRefreshPaths = [...state.editJournal.pivotCacheRefresh]
   // Output-area expansion after layout growth (location ref write-back); the
   // count folds into cacheRefresh.
-  const pivotRefreshUpdates = [...state.editJournal.pivotRefreshUpdates].map(
-    ([cachePath, update]) => ({
-      cachePath,
-      sheetId: update.sheetId,
-      newOutputRef: update.newOutputRef,
-      ...(update.relayout === undefined ? {} : { relayout: update.relayout }),
-    }),
-  )
+  const pivotRefreshUpdates = [...state.editJournal.pivotRefreshUpdates].map(([path, update]) => ({
+    path,
+    cachePath: update.cachePath,
+    sheetId: update.sheetId,
+    newOutputRef: update.newOutputRef,
+    ...(update.relayout === undefined ? {} : { relayout: update.relayout }),
+  }))
   const definedNamesState = collectDefinedNamesState(ctx.univerRef.current, state)
   const workbookProtectionState =
     state.editJournal.workbookProtection.desired === null
@@ -277,8 +276,6 @@ export async function handleSave(
 /// stable substring; unmatched messages surface verbatim (English) as before.
 const SAVE_ERROR_PATTERNS = [
   ['cannot shift here', 'appStructuralShiftBlocked'],
-  ['extended (x14) data validation', 'appSaveErrX14Dv'],
-  ['Multi-select list rules', 'appSaveErrMultiSelectList'],
   ['extended conditional formatting (x14)', 'appSaveErrX14Cf'],
   ['data-bar extension format (x14)', 'appSaveErrX14Cf'],
   ['A new pivot cannot be saved together with sheet management', 'appSaveErrPivotWithSheetOps'],

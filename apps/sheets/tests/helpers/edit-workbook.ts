@@ -20,9 +20,7 @@ import { strFromU8, strToU8, zipSync } from 'fflate'
 import { vi } from 'vitest'
 import { handleSave } from '../../src/renderer/save-actions'
 import { applyDefinedNames, applyWorkbookNotes } from '../../src/renderer/univer-sync'
-import { applyConditionalRules } from '../../src/renderer/univer-sync/conditional-format'
-import { applyDataValidations } from '../../src/renderer/univer-sync/data-validation'
-import { applySheetFilter } from '../../src/renderer/univer-sync/filters'
+import { installDecorations } from '../../src/renderer/univer-sync/decorations'
 import { applyRowProperties } from '../../src/renderer/univer-sync/row-properties'
 import { journalSuppression } from '../../src/renderer/univer-state'
 import {
@@ -92,12 +90,12 @@ export function madeWorkbook(after = '', other = ''): Uint8Array {
 export const textParts = (bytes: Uint8Array): Record<string, string> =>
   Object.fromEntries(Object.entries(parts(bytes)).map(([name, data]) => [name, strFromU8(data)]))
 
-/** `rows` puts the file's row heights and hidden rows into the grid too, `numfmt` number formats. */
+/** `rows` puts the file's row heights and hidden rows into the grid too. */
 export async function editWorkbook(
   client: XlsxWorkerClient,
   bytes: Uint8Array,
   at = 0,
-  { rows = false, numfmt = false } = {},
+  { rows = false } = {},
 ) {
   const engine = await loadXlsxEngine()
   const meta = engine.open(bytes, 'test.xlsx', 'en', undefined) as WorkbookFile
@@ -110,13 +108,13 @@ export async function editWorkbook(
   }
   const read = engine.read_range(meta.sessionId, sheet.id, range) as WorkbookRangeResult
   const f = ribbonOpsFixture(true, (univer: Univer) => {
+    univer.registerPlugin(UniverSheetsNumfmtPlugin)
     univer.registerPlugin(UniverSheetsNotePlugin)
     univer.registerPlugin(UniverSheetsFilterPlugin)
     univer.registerPlugin(UniverSheetsConditionalFormattingPlugin)
     univer.registerPlugin(UniverDataValidationPlugin)
     univer.registerPlugin(UniverSheetsDataValidationPlugin)
     univer.registerPlugin(UniverSheetsTablePlugin)
-    if (numfmt) univer.registerPlugin(UniverSheetsNumfmtPlugin)
   })
   const commands = f.runtime.univer.__getInjector().get(ICommandService)
   Object.assign(f.runtime.univerAPI, {
@@ -127,6 +125,7 @@ export async function editWorkbook(
   Object.assign(state.file, {
     sessionId: '11111111-1111-4111-8111-111111111111',
     dxfStyles: meta.dxfStyles,
+    date1904: meta.date1904,
     definedNames: meta.definedNames ?? [],
   })
   Object.assign(state.file.sheets[0]!, sheet, { id: 'data' })
@@ -158,9 +157,7 @@ export async function editWorkbook(
   for (const applied of [state.appliedCfSheets, state.appliedDvSheets, state.appliedFilterSheets])
     applied.delete('data')
   if (rows) applyRowProperties(f.runtime, worksheet, state, 'data', read.rows)
-  await applyConditionalRules(worksheet, state, 'data', read.conditionalRules)
-  applyDataValidations(f.runtime, state, 'data', read.dataValidations)
-  applySheetFilter(f.runtime, worksheet, state, 'data', read.autoFilter, read.autoFilterColumns)
+  await installDecorations(f.runtime, worksheet, state, 'data', read)
   applyDefinedNames(f.runtime, state.file, state)
   applyWorkbookNotes(f.runtime, state.file)
   for (const [index, table] of sheet.tables.entries()) {

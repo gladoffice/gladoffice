@@ -14,6 +14,7 @@ import type { AiNotesAccess, NoteKind } from '@gladoffice/docs-core/ai/note-ops'
 import type { AiCommentsAccess, AiHeaderFooterAccess } from '@gladoffice/docs-core/ai/tools'
 import type { HfStore } from '@gladoffice/docs-core/ai/hf-access'
 import type { AiHfState } from '@gladoffice/docs-core/ai/protocol'
+import { fieldMarks } from '@gladoffice/docs-core/editor/field-codes'
 import { wordNow } from '@gladoffice/platform/wall-time'
 import { pictureFit } from '@gladoffice/ooxml-repair'
 import { jpegOrientation, jpegUpright } from '@gladoffice/ooxml-repair/hidden-data'
@@ -302,16 +303,16 @@ export function listFields(doc: OpenDocument): FieldSummary[] {
     type FieldMark = Editor['state']['doc']['marks'][number]
     let prev: { mark: FieldMark; end: number; field: FieldSummary } | null = null
     block.descendants((node, pos) => {
-      if (!node.isText) return true
-      const instr = node.marks.find((m) => m.type.name === 'instrField')
-      const ref = node.marks.find((m) => m.type.name === 'refField')
+      const marks = fieldMarks(node)
+      const instr = marks.find((m) => m.type.name === 'instrField')
+      const ref = marks.find((m) => m.type.name === 'refField')
       const mark = instr ?? ref
       if (!mark) return true
       // a citation's runs (docs-citation-fields.md) share a field id but not their part
       const sameField =
         prev?.mark.eq(mark) ||
         (mark.attrs.fieldId != null && prev?.mark.attrs.fieldId === mark.attrs.fieldId)
-      if (prev && prev.end === pos && sameField) {
+      if (node.isText && prev && prev.end === pos && sameField) {
         prev.field.result += node.text ?? ''
         prev.end += node.nodeSize
         return true

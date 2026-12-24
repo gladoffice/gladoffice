@@ -1,24 +1,26 @@
 // SPDX-License-Identifier: Apache-2.0
-// The fields the editor does not model, counted before and after a save
-// (docs/spec/docs-source-roundtrip.md, Every field written once). The writer is not changed:
-// the check only reads, and a save that would write fewer of them in a part refuses.
+// Does the written file have the fields the document holds? (docs/spec/docs-source-roundtrip.md,
+// Every field written once). The check only reads; a save that lost one refuses. What the person
+// deleted, the document no longer holds.
 import {
-  CITATION_FIELD_RE,
   convertibleHyperlink,
   decodeEntities as decode,
-  SIMPLE_INLINE_FIELD_RE,
+  type Run,
+  type SaveOptions,
+  type TextboxDisplay,
 } from '@gladoffice/docx-engine'
 import { sameBytes } from '@gladoffice/platform/same-bytes'
 import { strFromU8, unzipSync } from 'fflate'
+import type { PmNode } from '../convert'
+import { keptRun } from './run-kept'
 import { fieldRefusal } from './field-refusal'
 
-/** the fields the body reader turns into something the editor shows and the writer remakes */
-const BODY_MODELED = /^(?:XE|REF|STYLEREF|EQ|TOC)\b/i
 /** the header and footer reader keeps page numbers and running heads; any other field is text */
 const HF_MODELED = /^(?:PAGE|NUMPAGES|STYLEREF|DATE|TIME)\b/i
 
+/** a field's markup, and the text its result shows */
 const MARK =
-  /<(?:[\w.-]+:)?instrText\b[^>]*?(?:\/>|>([\s\S]*?)<\/(?:[\w.-]+:)?instrText>)|<(\/?)(?:[\w.-]+:)?(fldChar|fldSimple)\b((?:[^>"']|"[^"]*"|'[^']*')*)>/g
+  /<(?:[\w.-]+:)?(instrText|delInstrText|t)\b[^>]*?(?:\/>|>([\s\S]*?)<\/(?:[\w.-]+:)?\1>)|<(\/?)(?:[\w.-]+:)?(fldChar|fldSimple)\b((?:[^>"']|"[^"]*"|'[^']*')*)>/g
 
 const attr = (attrs: string, name: string) =>
   new RegExp(`(?:^|\\s)(?:[\\w.-]+:)?${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`).exec(attrs)
@@ -28,88 +30,82 @@ const valueOf = (attrs: string, name: string) => {
   return m ? decode(m[1] ?? m[2] ?? '') : undefined
 }
 
-interface Open {
+interface Field {
+  /** its instruction, `locked ` before that of a locked one; a link as its target alone */
+  code: string
+  /** the text of its result */
+  text: string
+}
+interface Open extends Field {
   simple: boolean
-  code: boolean
-  instr: string
+  /** before its separate mark: what comes is its instruction */
+  inCode: boolean
   locked: boolean
-  /** the keys of the fields ended inside it */
-  inner: string[]
 }
 
-/**
- * What a field counts as: null for one the editor models (never a locked one); a link the
- * reader folds into a link as its target, so a `w:hyperlink` to it written instead counts too.
- */
-function keyOf(f: Open, hf: boolean): string | null {
-  // white space collapsed outside quotes only: a quoted target keeps its own
-  const instr = decode(f.instr)
+const linkCode = (href: unknown) => `HYPERLINK "${String(href)}"`
+
+/** an instruction as it is compared: white space collapsed outside quotes only, as a quoted
+ * target keeps its own; without the merge fields in a rule, which the editor holds as «Name» */
+function codeKey(instr: string, locked?: boolean): string {
+  const code = instr
+    .replace(/«[^»]*»/g, '')
     .trim()
     .replace(/("[^"]*")|\s+/g, (_, quoted?: string) => quoted ?? ' ')
-  if (!instr) return null
-  if (f.locked) return `locked ${instr}`
-  if (hf) return HF_MODELED.test(instr) ? null : instr
-  const link = convertibleHyperlink(instr)
-  if (link) return `HYPERLINK "${link.href}"`
-  const modeled =
-    BODY_MODELED.test(instr) || SIMPLE_INLINE_FIELD_RE.test(instr) || CITATION_FIELD_RE.test(instr)
-  return modeled ? null : instr
+  const link = convertibleHyperlink(code)
+  return code && (locked ? 'locked ' : '') + (link ? linkCode(link.href) : code)
 }
 
-/**
- * The fields of a part the editor does not model, by `keyOf`; a field inside one it models
- * (a table of contents' page references) goes with that one.
- */
-export function unmodeledFields(xml: string, hf = false): string[] {
-  const out: string[] = []
+/** the fields of a part, in the order they end, and its text outside of them */
+export function readFields(xml: string): { fields: Field[]; loose: string } {
+  const out: Field[] = []
+  let loose = ''
   const stack: Open[] = []
-  // each field's key once, when it ends: the fields inside it go up with it, or with it go
-  const done = (f: Open, up: Open | undefined) => {
-    const key = keyOf(f, hf)
-    if (key === null) return
-    const to = up ? up.inner : out
-    for (const inner of f.inner) to.push(inner)
-    to.push(key)
+  const end = (at: number) => {
+    const { code, text, locked } = stack.splice(at, 1)[0]!
+    const key = codeKey(decode(code), locked)
+    if (key) out.push({ code: key, text })
   }
-  const end = (at: number) => done(stack.splice(at, 1)[0]!, stack[at - 1])
-  const innermost = (simple: boolean) => {
-    for (let i = stack.length - 1; i >= 0; i--) if (stack[i]!.simple === simple) return i
-    return -1
-  }
-  MARK.lastIndex = 0
-  for (let m = MARK.exec(xml); m; m = MARK.exec(xml)) {
-    const [, text, close, name, attrs = ''] = m
-    if (!name) {
+  const innermost = (simple: boolean) => stack.map((f) => f.simple).lastIndexOf(simple)
+  for (const [, name, text = '', close, field, attrs = ''] of xml.matchAll(MARK)) {
+    if (name === 't') {
+      if (!stack.length) loose += text
+      for (const f of stack) if (!f.inCode) f.text += text
+      continue
+    }
+    if (name) {
       const top = stack.at(-1)
-      if (top && !top.simple && top.code) top.instr += text ?? ''
+      if (top?.inCode) top.code += text
       continue
     }
     const locked = /^(?:true|1|on)$/.test(valueOf(attrs, 'fldLock') ?? '')
-    if (name === 'fldSimple') {
-      if (close) {
+    if (field === 'fldSimple') {
+      if (!close)
+        stack.push({
+          simple: true,
+          inCode: false,
+          code: valueOf(attrs, 'instr') ?? '',
+          locked,
+          text: '',
+        })
+      if (close || attrs.trimEnd().endsWith('/')) {
         const at = innermost(true)
         if (at >= 0) end(at)
-        continue
       }
-      const instr = valueOf(attrs, 'instr') ?? ''
-      const f: Open = { simple: true, code: false, instr, locked, inner: [] }
-      if (attrs.trimEnd().endsWith('/')) done(f, stack.at(-1))
-      else stack.push(f)
       continue
     }
-    if (close) continue
     const type = valueOf(attrs, 'fldCharType')
     const at = innermost(false)
-    if (type === 'begin') stack.push({ simple: false, code: true, instr: '', locked, inner: [] })
-    else if (type === 'separate' && at >= 0) stack[at]!.code = false
+    if (type === 'begin') stack.push({ simple: false, inCode: true, code: '', locked, text: '' })
+    else if (type === 'separate' && at >= 0) stack[at]!.inCode = false
     else if (type === 'end' && at >= 0) end(at)
   }
   // a field the part never ends counts as one
   while (stack.length) end(stack.length - 1)
-  return out
+  return { fields: out, loose }
 }
 
-/** the links a part's `w:hyperlink` elements go to (its relationships `rels`), as `keyOf` */
+/** the links a part's `w:hyperlink` elements go to (its relationships `rels`), as `codeKey` */
 function writtenLinks(xml: string, rels: string): string[] {
   const targets = new Map<string, string>()
   for (const [tag] of rels.matchAll(/<(?:[\w.-]+:)?Relationship\b[^>]*>/g))
@@ -120,19 +116,71 @@ function writtenLinks(xml: string, rels: string): string[] {
     const target =
       targets.get(valueOf(attrs!, 'id') ?? '') ?? (anchor === undefined ? undefined : '')
     if (target === undefined) return []
-    return [`HYPERLINK "${target}${anchor === undefined ? '' : `#${anchor}`}"`]
+    return [linkCode(`${target}${anchor === undefined ? '' : `#${anchor}`}`)]
   })
+}
+
+/** the codes of the fields each part's text holds in the editor, by the part's name */
+export type HeldFields = Partial<Record<string, string[]>>
+
+/** one field in several runs is those with its id, or without one those with its code */
+function codeOf(run: Partial<Run>, seen = new Set<unknown>()): string[] {
+  const ref = run.refField && `REF ${run.refField} \\h`
+  const code = run.link?.field
+    ? linkCode(run.link.href)
+    : codeKey(run.instrField ?? run.refInstr ?? ref ?? '', run.fldLock)
+  const id = run.zoteroFieldId ?? code
+  // a check box typed over goes, as in Word
+  const typedOver = /^FORMCHECKBOX\b/.test(code) && !/[☐☒]/.test(run.text ?? '')
+  if (!code || typedOver || seen.has(id)) return []
+  seen.add(id)
+  // kept as read: the fields in its code too
+  const read = run.fldCodeXml ?? run.fldXml
+  return read ? readFields(read).fields.map((f) => f.code) : [code]
+}
+
+function bodyCodes(node: PmNode, seen: Set<unknown>): string[] {
+  const { text } = node
+  const runs = (node.marks ?? []).map(({ type, attrs = {} }): Partial<Run> => {
+    if (type === 'link') return { link: attrs as unknown as Run['link'] }
+    if (!/^(?:instr|ref)Field$/.test(type)) return {}
+    const code = attrs.instr ?? `REF ${String(attrs.name)} \\h`
+    const zoteroFieldId = (attrs.fieldId as number | null) ?? undefined
+    const fldCodeXml = attrs.code as string | undefined
+    return { ...keptRun(attrs), text, instrField: String(code), fldCodeXml, zoteroFieldId }
+  })
+  const boxes = (node.attrs?.textboxes ?? []) as TextboxDisplay[]
+  runs.push(...boxes.flatMap((box) => box.paras.flatMap((para) => para.runs)))
+  return [
+    ...codeOf(keptRun(node.attrs)),
+    ...runs.flatMap((run) => codeOf(run, seen)),
+    ...(node.content ?? []).flatMap((child) => bodyCodes(child, seen)),
+  ]
+}
+
+/** what the document holds at a save with `options` */
+export function heldFields(doc: PmNode, options: SaveOptions = {}): HeldFields {
+  const notes = (list: SaveOptions['footnotes']) => {
+    const seen = new Set<unknown>()
+    return list?.flatMap((n) => (n.richParas ?? []).flat().flatMap((run) => codeOf(run, seen)))
+  }
+  return {
+    document: bodyCodes(doc, new Set()),
+    footnotes: notes(options.footnotes),
+    endnotes: notes(options.endnotes),
+  }
 }
 
 const FIELD_MARKUP = ['fldChar', 'fldSimple', 'instrText']
 const relsOf = (part: string) => part.replace(/([^/]*)$/, '_rels/$1.rels')
 
 /**
- * Refuses `written` (the writer's bytes for a save of the file `source`, as opened) when a
- * part of it holds fewer of the fields the editor does not model than the file's part of
- * that name did.
+ * Refuses `written` (the writer's bytes for a save of the file `source`, as opened) when a part
+ * has fewer of a code of the file's than the document `held` there. The editor holds the fields
+ * of a header, a footer, a comment and an edited note as their text alone: there a field is lost
+ * when that text has come to stand outside a field.
  */
-export function checkFields(source: Uint8Array, written: Uint8Array): void {
+export function checkFields(source: Uint8Array, written: Uint8Array, held: HeldFields): void {
   // the writer's unchanged-file path returns the file as it was
   if (sameBytes(source, written)) return
   const before = unzipSync(source, { filter: (f) => /\.xml$/i.test(f.name) })
@@ -148,14 +196,32 @@ export function checkFields(source: Uint8Array, written: Uint8Array): void {
   for (const [name, xml] of parts) {
     const out = text(name)
     if (out === xml) continue
-    const hf = /(?:^|\/)(?:header|footer)[^/]*\.xml$/i.test(name)
-    const left = new Map<string, number>()
-    for (const key of [...unmodeledFields(out, hf), ...writtenLinks(out, text(relsOf(name)))])
-      left.set(key, (left.get(key) ?? 0) + 1)
-    for (const key of unmodeledFields(xml, hf)) {
-      const n = left.get(key) ?? 0
-      if (n === 0) throw fieldRefusal(`${name}: ${key.slice(0, 80)}`)
-      left.set(key, n - 1)
+    const had = readFields(xml)
+    const has = readFields(out)
+    const written = [...has.fields.map((f) => f.code), ...writtenLinks(out, text(relsOf(name)))]
+    const lost = (codes: string[]) => {
+      const left = new Map<string, number>()
+      for (const code of written) left.set(code, (left.get(code) ?? 0) + 1)
+      return codes.filter((code) => {
+        const n = left.get(code) ?? 0
+        left.set(code, n - 1)
+        return n <= 0
+      })
     }
+    const codes = had.fields.map((f) => f.code)
+    const known = new Set(codes)
+    const kind = /^word\/([a-z]+)\d*\.xml$/i.exec(name)?.[1]?.toLowerCase() ?? ''
+    const gone = lost((held[kind] ?? []).filter((code) => known.has(code)))
+    if (kind !== 'document') {
+      const missing = new Set(lost(codes).filter((code) => !HF_MODELED.test(code)))
+      const times = (s: string, part: string) => s.split(part).length
+      // a field without text shows nobody its loss: a header that still has text lost it
+      const asText = ({ text }: Field) =>
+        text
+          ? times(has.loose, text) > times(had.loose, text)
+          : /^(?:header|footer)$/.test(kind) && has.loose
+      gone.push(...had.fields.filter((f) => missing.has(f.code) && asText(f)).map((f) => f.code))
+    }
+    if (gone[0]) throw fieldRefusal(`${name}: ${gone[0].slice(0, 80)}`)
   }
 }

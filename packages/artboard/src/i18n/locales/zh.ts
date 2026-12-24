@@ -293,8 +293,8 @@ export default {
   'Editable slides (.pptx)': '可编辑的演示文稿(.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
     'PowerPoint会将{count}个动画效果替换为其他效果或将其跳过',
-  'Changed charts saved without their Excel data: {count}':
-    '已修改且保存时未带Excel数据的图表：{count}',
+  'Changed charts keep only their values in Excel, without formulas or other sheets: {count}':
+    '更改过的图表在Excel中只保留数值，不含公式或其他工作表：{count}',
   'Pictures without alt text: {list}': '缺少替代文字的图片：{list}',
   'Picture|missing alt text': '图片',
   '{count} more|missing alt text': '另有{count}张',

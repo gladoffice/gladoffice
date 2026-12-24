@@ -6,7 +6,18 @@ import { repoRoot } from './build-env'
 
 const require = createRequire(import.meta.url)
 const browserBuffer = require.resolve('buffer/')
-const CFB_NO_FS = '\0gladoffice-cfb-no-fs'
+const NO_FILES = '\0gladoffice-no-files'
+/**
+ * The Node modules that only a function given a file's path uses; the page passes bytes, so
+ * they are an empty module there. By the importing file:
+ * - cfb, the compound-file reader behind encrypted Word files;
+ * - upstream's PowerPoint engine, whose `savePptxToFile` stands in one file with the save the
+ *   page uses.
+ */
+const FILE_ACCESS: [RegExp, string[]][] = [
+  [/[\\/]node_modules[\\/]cfb[\\/]/, ['fs']],
+  [/[\\/]packages[\\/]pptx-engine[\\/]src[\\/]index\.ts$/, ['node:fs', 'node:stream/promises']],
+]
 const builtins = new Set(builtinModules.flatMap((name) => [name, `node:${name}`]))
 const forbidden =
   /(?:^|[/\\])(?:ee|electron|electron-updater|electron-vite)(?:[/\\]|$)|\/src\/(?:main|preload)\//
@@ -25,10 +36,11 @@ export function webBoundary(): Plugin {
       // The dev server instead pre-bundles the bare import (optimizeDeps below):
       // an absolute path skips that step and serves CommonJS without exports.
       if (source === 'buffer') return serving ? null : browserBuffer
-      // cfb (the compound-file reader behind encrypted Word files) touches `fs` only
-      // when given a file path; the browser passes bytes, so `fs` is an empty module.
-      if (source === 'fs' && importer && /[\\/]node_modules[\\/]cfb[\\/]/.test(importer))
-        return CFB_NO_FS
+      if (
+        importer &&
+        FILE_ACCESS.some(([file, names]) => file.test(importer) && names.includes(source))
+      )
+        return NO_FILES
       if (
         builtins.has(source) ||
         source === 'electron' ||
@@ -42,7 +54,7 @@ export function webBoundary(): Plugin {
       return null
     },
     load(id) {
-      return id === CFB_NO_FS ? 'export default {}' : null
+      return id === NO_FILES ? 'export default {}' : null
     },
     moduleParsed(info) {
       if (

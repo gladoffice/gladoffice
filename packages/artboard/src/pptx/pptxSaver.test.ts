@@ -2,6 +2,7 @@
 // Saving a .pptx off the main thread (docs/spec/pptx-mapping.md, Saving onto the original).
 import { describe, expect, it, vi } from 'vitest'
 import { exportPptx, importPptx } from '@gladoffice/pptx-artboard'
+import { registerArtboardCapabilities } from '../host/capabilities'
 import { createDocument, createImage, createPage, createShape } from '../utils/factory'
 import { saveHost } from '@gladoffice/pptx-artboard/save-host'
 import { pptxSaver, type Picture, type ToSaver } from './pptxSaver'
@@ -82,5 +83,44 @@ describe('pptx saver', () => {
       () => new LocalWorker() as unknown as Worker,
     )
     expect((await missing.save(edited)).skipped).toBe(1)
+  })
+
+  it.each(['in the worker', 'on the page'])(
+    'a save whose picture could not be loaded is refused, and the next one writes the picture (%s)',
+    async (where) => {
+      const { opened, base } = await deck()
+      const loadImage = vi.fn(async (): Promise<Picture> => ({ bytes: PNG, ext: 'png' }))
+      loadImage.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      const saver = pptxSaver(base, loadImage, () =>
+        where === 'in the worker' ? (new LocalWorker() as unknown as Worker) : null,
+      )
+      const edited = structuredClone(opened)
+      edited.pages[0]!.elements.push(createImage({ src: SVG, width: 100, height: 100 }))
+      await expect(saver.save(edited)).rejects.toThrow('Failed to fetch')
+      const { bytes, skipped } = await saver.save(edited)
+      expect(skipped).toBe(0)
+      expect((await importPptx(bytes)).doc.pages[0]!.elements.map((e) => e.type)).toEqual(['image'])
+    },
+  )
+
+  it("a save whose worker failed while the page's own copy cannot load is refused, and the next save works", async () => {
+    const { opened, base } = await deck()
+    const broken = new LocalWorker()
+    broken.postMessage = (m: ToSaver) => {
+      if (m.kind === 'save') queueMicrotask(() => broken.dispatchEvent(new Event('error')))
+    }
+    // a browser keeps an import that failed as failed for as long as the page is open
+    registerArtboardCapabilities({ pptx: () => Promise.reject(new TypeError('Failed to fetch')) })
+    const workers = [broken, new LocalWorker()]
+    const saver = pptxSaver(
+      base,
+      async () => null,
+      () => workers.shift() as unknown as Worker,
+    )
+    const edited = structuredClone(opened)
+    edited.pages[0]!.elements.push(createShape({ x: 10, y: 10, width: 200, height: 100 }))
+    await expect(saver.save(edited)).rejects.toThrow('Failed to fetch')
+    const { bytes } = await saver.save(edited)
+    expect((await importPptx(bytes)).doc.pages[0]!.elements).toHaveLength(1)
   })
 })

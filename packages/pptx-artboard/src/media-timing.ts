@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Clip timing is separate from the main animation sequence; patch it without
 // serializing that sequence (docs/spec/pptx-media-timing.md).
-import { timingInsertPos } from '@gladoffice/pptx-engine'
 
 interface MediaTiming {
   spid: number
@@ -185,7 +184,7 @@ export function canonicalMediaTargetXml(bodySuffix: string, spid: number): strin
   if (!timing) return bodySuffix
   const xml = bodySuffix.slice(timing.start, timing.end)
   // a held one is not about to be removed (triggers.ts)
-  const tags = /<!--[\s\S]*?-->|<p:(spTgt(?! kept)|extLst)\b[^>]*>/g
+  const tags = /<!--[\s\S]*?-->|<p:(spTgt(?! held)|extLst)\b[^>]*>/g
   const chunks: string[] = []
   let offset = 0
   for (let m; (m = tags.exec(xml));) {
@@ -276,7 +275,8 @@ export function patchMediaTimingXml(bodySuffix: string, media: readonly MediaTim
     `<p:childTnLst>${nodes}</p:childTnLst></p:cTn></p:par>`
   const timing = slideTiming(xml)
   if (!timing) {
-    const at = timingInsertPos(xml)
+    // patchSlideXml puts it where the schema has it
+    const at = xml.lastIndexOf('</p:sld>')
     if (at < 0) return xml
     return xml.slice(0, at) + `<p:timing><p:tnLst>${root()}</p:tnLst></p:timing>` + xml.slice(at)
   }

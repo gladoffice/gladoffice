@@ -228,6 +228,7 @@ export async function planWorkbookChanges(
   // Output-area expansion from layout growth: sheetId → sheet name; the part
   // path is resolved by the gateway.
   const pivotRefreshUpdates = request.pivotRefreshUpdates.map((update) => ({
+    path: update.path,
     cachePath: update.cachePath,
     sheetName: resolveSheetName(update.sheetId),
     newOutputRef: update.newOutputRef,

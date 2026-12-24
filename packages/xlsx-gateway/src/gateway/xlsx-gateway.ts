@@ -126,11 +126,12 @@ import {
   type DefinedNamesState,
 } from './xlsx-defined-names'
 import { applyDvRules, repairLists, type DvCellArea, type DvWireRule } from './xlsx-dv'
-import { unreadRules } from '../glad/unread-parts'
+import { sharedStringTexts } from '../glad/shared-strings'
 import { joinLongTexts } from '../glad/excel-limits'
 import { sparklinesOfCopy } from '../glad/sheet-copy'
 import { moveSheetNotes } from '../glad/move-notes'
 import { dropUnnamedPeople } from '../glad/threads'
+import { dropDeleted } from '../glad/drop-deleted'
 import { applyPageSetupState, applyPrintAreas, type SheetPageSetupState } from './xlsx-page-setup'
 import {
   applyProtectedRanges,
@@ -418,6 +419,14 @@ class PackageEditor {
   write(path: string, content: string): void {
     if (this.removed.has(path)) throw new Error(`Cannot write removed entry ${path}.`)
     this.overlay.set(path, content)
+  }
+
+  /// GladOffice: the package as it is now, which later edits do not change
+  copy(): PackageEditor {
+    const copy = new PackageEditor(this.source, this.strict)
+    for (const [path, text] of this.overlay) copy.overlay.set(path, text)
+    for (const path of this.addedPaths) copy.addedPaths.add(path)
+    return copy
   }
 
   add(path: string, content: string): void {
@@ -1323,6 +1332,14 @@ export async function planCellEditsToXlsx(
     if (parts.relsXml !== null) pkg.add(relsPathFor(addition.path), parts.relsXml)
     pkg.write(addition.path, cloneXml)
   }
+  // GladOffice: a copied sheet's parts are compared with the copy before any edit, not with nothing
+  const copied = sheetPlan?.additions.some((one) => one.sourceSheetName) ? pkg.copy() : undefined
+  if (copied) {
+    const xml = await pkg.readText('xl/workbook.xml')
+    const order = [...parseSheetElements(xml), ...additions].map(({ name }) => name)
+    const plan = { ...sheetPlan!, removals: [], hiddenChanges: [], order }
+    copied.write('xl/workbook.xml', applySheetPlanToWorkbookXml(xml, plan, additions))
+  }
 
   // Formula caches can be refreshed on a sheet the user did not edit (a
   // cross-sheet dependent), so those worksheets must be loaded too.
@@ -1718,11 +1735,7 @@ export async function planCellEditsToXlsx(
     if (worksheetXml === undefined) continue
     worksheetXmls.set(
       state.sheetName,
-      applyDvRules(
-        worksheetXml,
-        state.rules,
-        unreadRules(worksheetXml, { append: state.append, remove: state.remove }),
-      ),
+      applyDvRules(worksheetXml, state.rules, { append: state.append, remove: state.remove }),
     )
   }
 
@@ -2117,6 +2130,7 @@ export async function planCellEditsToXlsx(
   }
 
   await dropUnnamedPeople(pkg, touchedEntries)
+  await dropDeleted(pkg, copied ?? source, pivotCacheRefreshPaths, structuralOps, touchedEntries)
   await pkg.assertNoCaseCollisions()
   return pkg.toPlan(touchedEntries)
 }
@@ -3617,11 +3631,7 @@ export async function readSharedStrings(source: EntrySource): Promise<readonly s
 }
 
 export function parseSharedStringsXml(xml: string): string[] {
-  return [...xml.matchAll(/<si(?:\s[^>]*)?>([\s\S]*?)<\/si>/g)].map((itemMatch) =>
-    [...(itemMatch[1] ?? '').matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)]
-      .map((textMatch) => decodeCellText(textMatch[1] ?? ''))
-      .join(''),
-  )
+  return sharedStringTexts(xml, decodeCellText)
 }
 
 /** Cell addresses outside the Excel grid cannot exist in a valid file; skip them. Exported for tests. */

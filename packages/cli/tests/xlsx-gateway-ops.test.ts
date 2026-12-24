@@ -538,16 +538,39 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
       { op: 'setDataValidation', range: 'A6', validation: null },
     ])
     expect(inBatch.code).toBe(0)
-    const removals = (inBatch.json().warnings ?? [])
-      .map((w: { message: string }) => w.message)
-      .filter((m: string) => m.includes('nothing to remove'))
-    expect(removals).toHaveLength(1)
-    expect(removals[0]).toContain('A6')
+    expect((await parts(fresh)).get('xl/worksheets/sheet1.xml')!).not.toContain('dataValidation')
     const dvDrop = await apply(out, [{ op: 'setDataValidation', range: 'B2:C4', validation: null }])
     expect(dvDrop.code).toBe(0)
     const sheet4 = (await parts(out)).get('xl/worksheets/sheet1.xml')!
     expect(sheet4).toContain('<dataValidations count="2">')
     expect(sheet4).not.toContain('sqref="B2:C4"')
+  })
+
+  it('a new validation keeps the lists that name another sheet, and a removal takes only its own', async () => {
+    const out = await book(tempDir())
+    const areas = async () => {
+      const sheet = (await parts(out)).get('xl/worksheets/sheet1.xml')!
+      return [...sheet.matchAll(/<xm:sqref>([^<]*)|<dataValidation [^>]*sqref="([^"]*)"/g)]
+        .map((m) => m[1] ?? m[2])
+        .sort()
+    }
+    const list = (range: string) => ({ kind: 'listRef', range })
+    const set = (range: string, validation: unknown) => ({
+      op: 'setDataValidation',
+      sheet: 'sales',
+      range,
+      validation,
+    })
+    const none = await apply(out, [set('B2:B9', null), { op: 'addSheet', name: 'Lists' }])
+    expect(none.json().warnings).toHaveLength(1)
+    expect(none.json().warnings[0].message).toContain('nothing to remove')
+    expect((await apply(out, [set('A2:A9', list('Lists!A1:A3'))])).code).toBe(0)
+    expect(await areas()).toEqual(['A2:A9'])
+    expect((await apply(out, [set('B2:B9', list('Lists!B1:B3'))])).code).toBe(0)
+    expect((await apply(out, [set('C2:C9', { kind: 'checkbox' })])).code).toBe(0)
+    expect(await areas()).toEqual(['A2:A9', 'B2:B9', 'C2:C9'])
+    expect((await apply(out, [set('B2:B9', null)])).json().warnings ?? []).toEqual([])
+    expect(await areas()).toEqual(['A2:A9', 'C2:C9'])
   })
 
   it('adds a chart, a picture, a shape and an Excel table', async () => {

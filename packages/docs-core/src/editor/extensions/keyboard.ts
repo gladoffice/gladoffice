@@ -11,6 +11,7 @@ import {
   paraFormatIsDefault,
   serializeMarks,
 } from '../caret-marks'
+import { keptRun } from '../convert/run-kept'
 import { insertColumnBreak, insertPageBreak } from '../page-break'
 import { moveBlocks } from '../move-block'
 
@@ -196,6 +197,10 @@ export const WordEditorShortcuts = Extension.create({
         const { $from, empty } = this.editor.state.selection
         if (!empty) return false
         const parent = $from.parent
+        // the end mark of a field over several paragraphs stays with the field's last word
+        const mark = $from.nodeAfter
+        if (keptRun(mark?.attrs).linkEnd && $from.pos + 1 === $from.end())
+          this.editor.commands.setTextSelection($from.end())
         if (!parent.isTextblock || parent.attrs.pageBreakBefore !== true) return false
         // empty block / list item: lift-out and list splits have their own semantics
         if (parent.content.size === 0 || parent.type.name === 'docListItem') return false

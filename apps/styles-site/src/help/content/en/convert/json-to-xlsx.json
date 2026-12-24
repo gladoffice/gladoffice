@@ -56,7 +56,7 @@
     },
     {
       "text": "Codes with leading zeros, which stay text.",
-      "src": ["apps/sheets/native/xlsx-engine/src/csv_import.rs numeric_value"]
+      "src": ["apps/sheets/native/xlsx-engine/src/glad/csv_import.rs numeric_value"]
     },
     {
       "text": "An array of arrays, row by row as it is.",
@@ -80,7 +80,7 @@
       "text": "Dates and other text stay text cells as written, such as `2024-01-02`. Only plain numbers become number cells.",
       "src": [
         "docs/spec/conversions.md › 6. Sheets: JSON and HTML (types are read as for CSV)",
-        "apps/sheets/native/xlsx-engine/src/csv_import.rs build_sheet numeric_value"
+        "apps/sheets/native/xlsx-engine/src/glad/csv_import.rs build_sheet numeric_value"
       ]
     }
   ],

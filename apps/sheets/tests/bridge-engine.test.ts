@@ -85,9 +85,12 @@ it('a chart sheet at a custom package path refuses cell edits and survives savin
     'xl/charts/sheet1.xml',
     'xl/charts/_rels/sheet1.xml.rels',
     'xl/drawings/drawing1.xml',
-    'xl/charts/chart1.xml',
   ])
     expect(after[part], part).toEqual(before[part])
+  // only the chart's copy of the edited cell goes
+  expect(strFromU8(after['xl/charts/chart1.xml']!)).toBe(
+    strFromU8(before['xl/charts/chart1.xml']!).replace(/<c:numCache>.*<\/c:numCache>/, ''),
+  )
   const reopened = await open(saved, 'edited.xlsx')
   const result = await client.readRange<{ cells: { value: unknown }[] }>({
     sessionId: reopened.sessionId,
@@ -406,7 +409,7 @@ it('an imported ods keeps its formulas in Excel syntax, and they recalculate', a
 
 // calamine 0.39 returns an .xls array formula for every cell of its range; written so,
 // {=A1:A3*10} over B5:B7 was an ordinary formula over a range in each cell, #VALUE! once
-// computed (src/xls_arrays.rs). A legacy array formula keeps its stored values.
+// computed (src/glad/xls_arrays.rs). A legacy array formula keeps its stored values.
 it('an imported xls keeps its array formula over its range and its repeated formulas', async () => {
   const bytes = await client.convertWorkbook(await fixture('legacy-array-formula.xls'))
   const metadata = await open(bytes, 'converted.xlsx')
