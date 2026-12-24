@@ -386,8 +386,10 @@ export default {
     'Supprime tous les objets texte et vectoriels de ces pages pour empêcher leur récupération. Le texte ne pourra plus être recherché.',
   'dialogs.applyRedactions.submit': 'Appliquer',
   'dialogs.applyRedactions.done': '{count} caviardage(s) appliqué(s).',
+  'dialogs.applyRedactions.pictures':
+    'Conversion en images, car une marque y touche autre chose que du texte simple et des lignes : page(s) {pages}',
   'dialogs.applyRedactions.elsewhere': 'Le texte caviardé figure encore dans : {places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': 'Recherche non effectuée dans : {places}',
   'dialogs.removeMetadata.signed':
     'Ce PDF porte une signature numérique. La suppression des métadonnées réécrit tout le fichier et invalide ses signatures.',
   'dialogs.createId.title': 'Nouvel ID numérique',

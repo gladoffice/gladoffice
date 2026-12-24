@@ -1,0 +1,161 @@
+// SPDX-License-Identifier: Apache-2.0
+// A page whose marks touch more than plain text and paths becomes a picture
+// (docs/spec/editors/pdf.md, What redaction and Remove metadata take out).
+import { expect, it } from 'vitest';
+import './helpers/pdfium';
+import { PdfDocument } from '@/engine/pdfium/document';
+import { unionRect } from '@/engine/pdfium/annots';
+import { addLink, readLinks, type Rect } from '@/engine/pdfium/links';
+import { placed, readPageImages, type Matrix } from '@/engine/pdfium/page-images';
+import { applyRedactions, markAreaRedaction } from '@/engine/pdfium/redact';
+import { renderPage } from '@/engine/pdfium/render';
+import { extractPageText } from '@/engine/pdfium/text';
+import { withNotes } from '@/engine/pdfium/text-places';
+import { searchPage } from '@/engine/pdfium/textsel';
+import { applyPdfOps } from '@/headless/apply';
+import { buildClassicPdf, streamBody } from './text/pdfFixtures';
+
+const PHOTO = { left: 60, bottom: 220, right: 160, top: 320 };
+
+/** How a page of 400 × 500 is drawn to stand upright once it is turned by /Rotate. */
+const UPRIGHT: Record<number, Matrix> = {
+  0: [1, 0, 0, 1, 0, 0],
+  90: [0, 1, -1, 0, 400, 0],
+  180: [-1, 0, 0, -1, 400, 500],
+  270: [0, -1, 1, 0, 0, 500],
+};
+
+/** A photo with the word "Secret" on it, "Public words" above, and the text of a form below. */
+function page(turn = 0, more = '', pixels = 8): Uint8Array {
+  return buildClassicPdf(
+    [
+      { num: 1, body: '<< /Type /Catalog /Pages 2 0 R >>' },
+      { num: 2, body: '<< /Type /Pages /Kids [3 0 R] /Count 1 /MediaBox [0 0 400 500] >>' },
+      {
+        num: 3,
+        body: `<< /Type /Page /Parent 2 0 R /Contents 4 0 R /Rotate ${turn} ${more} /Resources << /Font << /F1 6 0 R >> /XObject << /Im 5 0 R /Fm 7 0 R >> >> >>`,
+      },
+      {
+        num: 4,
+        body: streamBody(
+          '',
+          `${UPRIGHT[turn]!.join(' ')} cm q 100 0 0 100 60 220 cm /Im Do Q BT /F1 14 Tf 80 260 Td (Secret) Tj ET BT /F1 14 Tf 80 360 Td (Public words) Tj ET /Fm Do`,
+        ),
+      },
+      {
+        num: 5,
+        body: streamBody(
+          `/Type /XObject /Subtype /Image /Width ${pixels} /Height ${pixels} /ColorSpace /DeviceGray /BitsPerComponent 8`,
+          'P'.repeat(pixels * pixels),
+        ),
+      },
+      { num: 6, body: '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>' },
+      {
+        num: 7,
+        body: streamBody(
+          '/Type /XObject /Subtype /Form /BBox [0 0 400 500] /Resources << /Font << /F1 6 0 R >> >>',
+          'BT /F1 14 Tf 80 150 Td (In a form) Tj ET',
+        ),
+      },
+    ],
+    1,
+  );
+}
+
+const MARK = { left: 70, bottom: 250, right: 150, top: 280 };
+
+async function redact(doc: PdfDocument, mark: Rect) {
+  markAreaRedaction(doc, 0, mark);
+  const applied = await applyRedactions(doc);
+  const saved = await PdfDocument.open(doc.save());
+  doc.dispose();
+  return { applied, saved };
+}
+
+it.each([0, 90, 180, 270])(
+  'a page as a picture looks the same and can be searched, turned by %i degrees and cropped',
+  async (turn) => {
+    const doc = await PdfDocument.open(page(turn, '/CropBox [20 20 380 460]'));
+    const at = (rect: Rect) => placed(UPRIGHT[turn]!, rect);
+    addLink(doc, 0, at({ left: 80, bottom: 355, right: 160, top: 375 }), {
+      uri: 'https://example.com/',
+    });
+    const before = renderPage(doc, 0, { scale: 1 });
+    const places = (from: PdfDocument) =>
+      ['Public words', 'In a form'].map((text) => unionRect(searchPage(from, 0, text)[0]!.rects));
+    const found = places(doc);
+    const { applied, saved } = await redact(doc, at(MARK));
+    expect(applied).toEqual({ pages: [0], pictures: [0] });
+
+    expect(extractPageText(saved, 0)).not.toContain('Secret');
+    places(saved).forEach((rect, i) => {
+      for (const side of ['left', 'right', 'bottom', 'top'] as const)
+        expect(Math.abs(rect[side] - found[i]![side]), side).toBeLessThan(3);
+    });
+    expect(readLinks(saved, 0).map((link) => link.uri)).toEqual(['https://example.com/']);
+
+    const after = renderPage(saved, 0, { scale: 1 });
+    expect([after.width, after.height]).toEqual([before.width, before.height]);
+    let black = 0;
+    let changed = 0;
+    for (let i = 0; i < before.data.length; i += 4) {
+      const by = Math.abs(before.data[i]! - after.data[i]!);
+      if (!after.data[i]) black++;
+      else if (by > 100) changed++;
+    }
+    expect(black).toBeGreaterThan(80 * 30 * 0.95);
+    // the edges of the letters and of the black box, of 158,400 pixels
+    expect(changed).toBeLessThan(600);
+    saved.dispose();
+  },
+);
+
+it('a page as a picture has 200 dots per inch, and 300 when a picture on it is sharper', async () => {
+  const dpi = async (bytes: Uint8Array) => {
+    const { saved } = await redact(await PdfDocument.open(bytes), MARK);
+    const [picture, ...others] = readPageImages(saved, 0);
+    expect(others).toEqual([]);
+    saved.dispose();
+    return Math.round((picture!.pixels!.width / 400) * 72);
+  };
+  expect(await dpi(page())).toBe(200);
+  expect(await dpi(page(0, '', 270))).toBe(200);
+  expect(await dpi(page(0, '', 290))).toBe(300);
+});
+
+it('a mark on plain text leaves a photo elsewhere on the page as it is', async () => {
+  const doc = await PdfDocument.open(page());
+  const { applied, saved } = await redact(doc, { left: 70, bottom: 355, right: 122, top: 375 });
+  expect(applied).toEqual({ pages: [0], pictures: [] });
+  expect(extractPageText(saved, 0)).toMatch(/^Secret\s+words\s+In a form$/);
+  expect(readPageImages(saved, 0)).toMatchObject([
+    { rect: PHOTO, pixels: { width: 8, height: 8 } },
+  ]);
+  saved.dispose();
+});
+
+it('the command line and the assistant name the pages that became pictures', async () => {
+  const bytes = page();
+  const run = (op: Record<string, unknown>) =>
+    applyPdfOps(bytes, [op], { readFile: () => new Uint8Array() });
+  const told = {
+    code: 'redacted_page_became_picture',
+    message: expect.stringMatching(/^page 1 became a picture with searchable text, because /),
+  };
+  expect(await run({ op: 'pdf_redact_area', areas: [{ page: 1, rect: MARK }] })).toMatchObject({
+    ok: true,
+    warnings: [told],
+  });
+  // the word stands on the photo
+  expect(await run({ op: 'pdf_redact_text', page: 1, find: 'Secret' })).toMatchObject({
+    ok: true,
+    warnings: [told],
+  });
+  expect(await run({ op: 'pdf_redact_text', page: 1, find: 'Public' })).toMatchObject({
+    ok: true,
+    warnings: [],
+  });
+  expect(withNotes('Done.', { places: [2], pictures: [1, 3] })).toMatch(
+    /^Done\. Note: pages 1, 3 became a picture .*; .*page 2/,
+  );
+});

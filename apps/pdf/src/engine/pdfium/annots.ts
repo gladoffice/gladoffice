@@ -233,7 +233,7 @@ function readPoints(doc: PdfDocument, ptr: number, count: number): Point[] {
   return out;
 }
 
-function unionRect(rects: Rect[]): Rect {
+export function unionRect(rects: Rect[]): Rect {
   return rects.reduce(
     (acc, r) => ({
       left: Math.min(acc.left, r.left),
@@ -245,7 +245,7 @@ function unionRect(rects: Rect[]): Rect {
   );
 }
 
-function boundsOf(points: Point[], pad = 0): Rect {
+export function boundsOf(points: Point[], pad = 0): Rect {
   const xs = points.map((p) => p.x);
   const ys = points.map((p) => p.y);
   return {

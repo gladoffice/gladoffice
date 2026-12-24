@@ -377,8 +377,10 @@ export default {
     'מסיר כל אובייקט טקסט ווקטור בעמודים אלה כך שלא ניתן לשחזר דבר, במחיר אובדן האפשרות לחפש בטקסט.',
   'dialogs.applyRedactions.submit': 'החל',
   'dialogs.applyRedactions.done': '{count} השחרות הוחלו.',
+  'dialogs.applyRedactions.pictures':
+    'הומר לתמונות, כי סימון שם נוגע ביותר מטקסט רגיל וקווים: עמודים: {pages}',
   'dialogs.applyRedactions.elsewhere': 'הטקסט שהושחר עדיין מופיע ב: {places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': 'לא נערך חיפוש במקומות הבאים: {places}',
   'dialogs.removeMetadata.signed':
     'קובץ PDF זה חתום בחתימה דיגיטלית. הסרת המטא-נתונים תגרום לכתיבה מחדש של הקובץ כולו, ולכן החתימות לא יהיו תקפות עוד.',
   'dialogs.createId.title': 'זהות דיגיטלית חדשה',

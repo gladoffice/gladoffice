@@ -33,7 +33,7 @@ describe('redaction of non-page content', () => {
     doc.dispose();
     doc = await PdfDocument.open(original);
     markAreaRedaction(doc, 0, { ...rect, top: 460 });
-    applyRedactions(doc);
+    await applyRedactions(doc);
     const saved = doc.save();
     const reopened = await PdfDocument.open(saved);
     expect(readAnnotations(reopened, 0).some((a) => a.contents.includes('PRIVATE'))).toBe(false);
@@ -73,7 +73,7 @@ describe('redaction of non-page content', () => {
       value: 'True',
     });
     markTextRedaction(doc, 0, searchPage(doc, 0, 'True')[0]!.rects);
-    applyRedactions(doc);
+    await applyRedactions(doc);
     const bytes = doc.save();
     const reopened = await PdfDocument.open(bytes);
     expect(readAnnotations(reopened, 0).map((a) => a.contents)).toEqual(['KEEP_COMMENT']);
@@ -110,7 +110,7 @@ describe('redaction of non-page content', () => {
     const doc = await PdfDocument.open(bytes);
     expect(readFields(doc, 1)[0]?.value).toBe('PRIVATE_VALUE');
     markAreaRedaction(doc, 0, { left: 50, bottom: 400, right: 200, top: 430 });
-    applyRedactions(doc);
+    await applyRedactions(doc);
     const saved = doc.save();
     const reopened = await PdfDocument.open(saved);
     expect(readFields(reopened, 0)).toHaveLength(0);
@@ -150,7 +150,7 @@ describe('redaction of non-page content', () => {
     );
     const doc = await PdfDocument.open(bytes);
     markAreaRedaction(doc, 0, { left: 40, bottom: 390, right: 80, top: 430 });
-    applyRedactions(doc);
+    await applyRedactions(doc);
     const saved = doc.save();
     doc.dispose();
     const reopened = await PdfDocument.open(saved);
@@ -182,7 +182,7 @@ describe('redaction of non-page content', () => {
       { left: 20, bottom: 400, right: 80, top: 450 },
       { left: 300, bottom: 400, right: 350, top: 450 },
     ]);
-    applyRedactions(doc);
+    await applyRedactions(doc);
     const reopened = await PdfDocument.open(doc.save());
     expect(readAnnotations(reopened, 0)[0]?.contents).toBe('KEEP_GAP');
     reopened.dispose();
@@ -196,7 +196,7 @@ describe('redaction of non-page content', () => {
     doc.dispose();
     doc = await PdfDocument.open(encrypted, 'owner');
     markTextRedaction(doc, 0, searchPage(doc, 0, 'True')[0]!.rects);
-    applyRedactions(doc);
+    await applyRedactions(doc);
     const saved = doc.save({ incremental: true });
     expect(Buffer.from(saved.subarray(0, encrypted.length)).equals(Buffer.from(encrypted))).toBe(
       false,

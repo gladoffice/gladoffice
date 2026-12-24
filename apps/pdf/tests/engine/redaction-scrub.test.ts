@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // What redaction and Remove metadata take out besides the page content
 // (docs/spec/editors/pdf.md, What redaction and Remove metadata take out).
+import { zipSync, zlibSync } from 'fflate';
 import { expect, it } from 'vitest';
 import './helpers/pdfium';
 import { PdfDocument } from '@/engine/pdfium/document';
@@ -14,6 +15,8 @@ import { toLatin1 } from '@/engine/text/pdfdoc/bytes';
 import { get, readCanonicalPdf, type Value } from '@/engine/pdfdoc/compact';
 import { createSelfSignedId, signDocument, verifySignatures } from '@/engine/sign';
 import { addAttachment } from '@/engine/pdfium/attachments';
+import { encryptDocument } from '@/engine/pdfium/security';
+import { decodeFormContent } from '@/engine/text/pdfdoc/formContent';
 import { writeBookmarks } from '@/engine/pdfium/bookmarks';
 import { makeFixture } from './helpers/fixtures';
 import { applyPdfOps } from '@/headless/apply';
@@ -110,7 +113,7 @@ function thumbs(bytes: Uint8Array): boolean[] {
 it('redaction drops the thumbnail and alternate text of a redacted page and keeps the others', async () => {
   const doc = await PdfDocument.open(taggedPdf());
   markAreaRedaction(doc, 0, { left: 40, bottom: 140, right: 200, top: 170 });
-  expect(applyRedactions(doc)).toBe(1);
+  expect((await applyRedactions(doc)).pages).toHaveLength(1);
   const bytes = doc.save();
   doc.dispose();
   const saved = toLatin1(bytes);
@@ -124,7 +127,7 @@ it('redaction drops the thumbnail and alternate text of a redacted page and keep
 it("redaction scrubs every page a removed field's widgets were on", async () => {
   const doc = await PdfDocument.open(taggedPdf(true));
   markAreaRedaction(doc, 0, { left: 30, bottom: 30, right: 210, top: 80 });
-  applyRedactions(doc);
+  await applyRedactions(doc);
   const bytes = doc.save();
   doc.dispose();
   const saved = toLatin1(bytes);
@@ -148,6 +151,60 @@ it('a batch that redacts and then copies a page keeps no thumbnail of it', async
   expect(result).toMatchObject({ ok: true });
   expect(thumbs((result as { bytes: Uint8Array }).bytes)).toEqual([false, false, true]);
 });
+
+it.each([
+  ['', false, ''],
+  [' made an image', true, ''],
+  [' of a protected PDF', false, 'owner'],
+])(
+  'no original of a redacted form stays in resources the pages share%s',
+  async (_kind, rasterizePages, password) => {
+    const form = (num: number, text: string) => ({
+      num,
+      body: streamBody(
+        `/Type /XObject /Subtype /Form /BBox [0 0 300 300] /Resources << /Font << /F1 6 0 R >> >>`,
+        `BT /F1 12 Tf 20 150 Td (${text}) Tj ET`,
+      ),
+    });
+    const page = '/Type /Page /Parent 2 0 R /Resources 4 0 R';
+    // as FPDI writes the pages it takes from another PDF; the structure tree names the form too
+    const stm = '<< /S /P /Pg 3 0 R /K << /Type /MCR /Stm 10 0 R /MCID 0 >> >>';
+    const source = buildClassicPdf(
+      [
+        { num: 1, body: `<< /Type /Catalog /Pages 2 0 R /StructTreeRoot << /K ${stm} >> >>` },
+        { num: 2, body: '<< /Type /Pages /Kids [3 0 R 5 0 R] /Count 2 /MediaBox [0 0 300 300] >>' },
+        { num: 3, body: `<< ${page} /Contents 7 0 R >>` },
+        { num: 4, body: '<< /XObject << /TPL0 10 0 R /TPL1 11 0 R >> >>' },
+        { num: 5, body: `<< ${page} /Contents 8 0 R >>` },
+        { num: 6, body: FONT },
+        { num: 7, body: streamBody('', 'q /TPL0 Do Q') },
+        { num: 8, body: streamBody('', 'q /TPL1 Do Q') },
+        form(10, 'Smith Case'),
+        form(11, 'General terms'),
+      ],
+      1,
+    );
+    const doc = await PdfDocument.open(source);
+    if (password) encryptDocument(doc, { userPassword: 'user', ownerPassword: password });
+    markAreaRedaction(doc, 0, { left: 10, right: 290, bottom: 140, top: 170 });
+    await applyRedactions(doc, { rasterizePages });
+    const saved = doc.save();
+    doc.dispose();
+    const after = await PdfDocument.open(saved, password);
+    const pdf = readCanonicalPdf(after.saveWithoutSecurity());
+    const drawings = pdf.numbers.flatMap((num) => {
+      try {
+        return pdf.object(num).stream ? [decodeFormContent(pdf, pdf.object(num))] : [];
+      } catch {
+        return [];
+      }
+    });
+    expect(drawings.join()).not.toContain('Smith');
+    expect(drawings.join()).toContain('General terms');
+    expect(extractPageText(after, 1)).toContain('General terms');
+    after.dispose();
+  },
+);
 
 it('redaction drops hybrid XFA data', async () => {
   const source = buildClassicPdf(
@@ -177,7 +234,7 @@ it('redaction drops hybrid XFA data', async () => {
   );
   const doc = await PdfDocument.open(source);
   markAreaRedaction(doc, 0, { left: 20, bottom: 140, right: 260, top: 185 });
-  applyRedactions(doc);
+  await applyRedactions(doc);
   const saved = toLatin1(doc.save());
   doc.dispose();
   expect(saved).not.toContain('XFA_VALUE_SECRET');
@@ -216,7 +273,7 @@ it('rasterizing keeps unrelated annotations and honours the crop box origin', as
     contents: 'KEEP_COMMENT',
   });
   markAreaRedaction(doc, 0, { left: 105, bottom: 105, right: 180, top: 125 });
-  applyRedactions(doc, { rasterizePages: true, dpi: 72 });
+  await applyRedactions(doc, { rasterizePages: true, dpi: 72 });
   const saved = doc.save();
   doc.dispose();
   doc = await PdfDocument.open(saved);
@@ -267,12 +324,26 @@ it('remove metadata drops the XMP and rewrites a signed PDF so no revision keeps
   reopened.dispose();
 });
 
-it('remove metadata drops the XMP stream', async () => {
+it('remove metadata drops the XMP streams of the document, its pages and pictures', async () => {
   const source = buildClassicPdf(
     [
       { num: 1, body: '<< /Type /Catalog /Pages 2 0 R /Metadata 4 0 R >>' },
       { num: 2, body: '<< /Type /Pages /Kids [3 0 R] /Count 1 >>' },
-      { num: 3, body: '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 300] >>' },
+      {
+        num: 3,
+        body: '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 300] /Metadata 5 0 R /Resources << /Properties << /P << /Metadata 6 0 R >> >> /XObject << /Metadata 7 0 R >> >> >>',
+      },
+      ...[5, 6, 8].map((num) => ({
+        num,
+        body: streamBody('/Type /Metadata /Subtype /XML', '<a>XMP_AUTHOR_SECRET</a>'),
+      })),
+      {
+        num: 7,
+        body: streamBody(
+          '/Type /XObject /Subtype /Image /Width 1 /Height 1 /BitsPerComponent 8 /ColorSpace /DeviceGray /Metadata 8 0 R',
+          'x',
+        ),
+      },
       {
         num: 4,
         body: streamBody(
@@ -288,7 +359,9 @@ it('remove metadata drops the XMP stream', async () => {
   const saved = toLatin1(saveDocument(doc));
   doc.dispose();
   expect(saved).not.toContain('XMP_AUTHOR_SECRET');
-  expect(saved).not.toMatch(/\/Metadata\b/);
+  expect(saved).not.toMatch(/\/Type ?\/Metadata\b/);
+  // a picture that only has that name stays
+  expect(saved).toMatch(/\/Subtype ?\/Image/);
 });
 
 it('a redaction names every place that still holds the text', async () => {
@@ -340,6 +413,68 @@ it('a redaction names every place that still holds the text', async () => {
   expect(await applyPdfOps(source, [find, ...cleared], env)).toMatchObject({
     ok: true,
     warnings: [],
+  });
+});
+
+it.each([
+  ['plain', (xml: string) => streamBody('/Type /Metadata /Subtype /XML', xml)],
+  [
+    'compressed',
+    (xml: string) =>
+      streamBody(
+        '/Type /Metadata /Subtype /XML /Filter /FlateDecode',
+        toLatin1(zlibSync(new TextEncoder().encode(xml))),
+      ),
+  ],
+])('a redaction names the %s XMP metadata that holds the text', async (_kind, stream) => {
+  const source = buildClassicPdf(
+    [
+      { num: 1, body: '<< /Type /Catalog /Pages 2 0 R /Metadata 4 0 R >>' },
+      { num: 2, body: '<< /Type /Pages /Kids [3 0 R] /Count 1 /MediaBox [0 0 300 300] >>' },
+      {
+        num: 3,
+        body: '<< /Type /Page /Parent 2 0 R /Contents 5 0 R /Resources << /Font << /F1 6 0 R >> >> >>',
+      },
+      { num: 4, body: stream('<x:xmpmeta><dc:title>For Smith &amp; Co</dc:title></x:xmpmeta>') },
+      { num: 5, body: streamBody('', 'BT /F1 12 Tf 50 150 Td (Smith & Co) Tj ET') },
+      { num: 6, body: FONT },
+    ],
+    1,
+  );
+  const find = { op: 'pdf_redact_text', page: 1, find: 'Smith & Co' };
+  const env = { readFile: () => source };
+  expect(await applyPdfOps(source, [find], env)).toMatchObject({
+    ok: true,
+    warnings: [
+      {
+        code: 'redacted_text_elsewhere',
+        message: expect.stringContaining('still in: properties ('),
+      },
+    ],
+  });
+  expect(await applyPdfOps(source, [find, { op: 'pdf_metadata_remove' }], env)).toMatchObject({
+    ok: true,
+    warnings: [],
+  });
+});
+
+it('a redaction names the attached files it could not search', async () => {
+  const doc = await PdfDocument.open(taggedPdf());
+  const text = new TextEncoder();
+  addAttachment(doc, 'notes.txt', text.encode('Soup'));
+  addAttachment(doc, 'report.docx', zipSync({ 'word/document.xml': text.encode('Secret one') }));
+  addAttachment(doc, 'old.pdf', text.encode('%PDF-1.7 Soup'));
+  const source = doc.save();
+  doc.dispose();
+  const find = { op: 'pdf_redact_text', page: 1, find: 'Secret one' };
+  expect(await applyPdfOps(source, [find], { readFile: () => source })).toMatchObject({
+    ok: true,
+    warnings: [
+      {
+        code: 'redacted_text_elsewhere',
+        message: 'these were not searched for the redacted text: "old.pdf", "report.docx"',
+      },
+    ],
   });
 });
 

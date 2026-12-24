@@ -382,8 +382,10 @@ export default {
     'Remove todos os objetos de texto e vetoriais dessas páginas para que nada possa ser recuperado, ao custo de perder o texto pesquisável.',
   'dialogs.applyRedactions.submit': 'Aplicar',
   'dialogs.applyRedactions.done': 'Tarjamento aplicado a {count} marcação(ões).',
+  'dialogs.applyRedactions.pictures':
+    'Convertido em imagens, porque uma marcação ali atinge mais do que texto simples e linhas: página(s) {pages}',
   'dialogs.applyRedactions.elsewhere': 'O texto tarjado ainda está em: {places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': 'Não pesquisado: {places}',
   'dialogs.removeMetadata.signed':
     'Este PDF tem assinatura digital. A remoção dos metadados reescreve todo o arquivo e invalida as assinaturas.',
   'dialogs.createId.title': 'Nova ID digital',

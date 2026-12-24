@@ -8,11 +8,18 @@ import { PdfError } from '../errors';
 import { getPdfium, type Pdfium } from './module';
 import { firstInfoKey } from './metadata';
 import { free, readBytes, readF32, readUtf16, withAlloc, writeBytes } from './memory';
-import { readCanonicalPdf, rewriteCanonicalPdf, get, set } from '../pdfdoc/compact';
+import {
+  readCanonicalPdf,
+  rewriteCanonicalPdf,
+  get,
+  set,
+  type CanonicalPdf,
+  type Value,
+} from '../pdfdoc/compact';
 import { closeXrefGaps, linkInfo } from './xref';
 import { fromLatin1, toLatin1 } from '../text/pdfdoc/bytes';
 import { stringEncryptor } from '../pdfdoc/stringSecurity';
-import { scrubCopies, type Scrub } from '../pdfdoc/scrub';
+import { withoutDeleted, type Scrub } from '../pdfdoc/scrub';
 import { withCopiedFields } from '../pdfdoc/form-copy';
 import { separateCopiedFields } from '../pdfdoc/form-duplicate';
 import { removeFields } from '../pdfdoc/form-remove';
@@ -55,7 +62,8 @@ export class PdfDocument {
   private infos = new Map<number, PageInfo>();
   private fonts = new Map<string, number>();
   private redactedObjects: Set<number> | null = null;
-  private scrub: Scrub = { pages: new Set(), xfa: false, xmp: false };
+  /** What the next full save takes out besides what nothing refers to. */
+  readonly scrub: Scrub = { pages: new Set(), info: new Set() };
   private fieldTooltips = new Map<number, string>();
   private copiedFields = new Map<number, string>();
   private appearancesKept = false;
@@ -64,6 +72,10 @@ export class PdfDocument {
   private passwords = new Set<string>();
   /** By annotation object: text its font lacks, still to be drawn (undrawn-text.ts). */
   readonly undrawnText = new Map<number, UndrawnText>();
+  /** Completes the bookmarks in each full save, once one was added, moved or deleted (bookmarks.ts). */
+  finishOutline?: (bytes: Uint8Array) => Uint8Array;
+  /** The dictionary a moved bookmark had, by PDFium's handle of the new one. */
+  readonly movedBookmarks = new Map<number, Value>();
   private disposed = false;
   private formInfo: number;
 
@@ -203,6 +215,14 @@ export class PdfDocument {
     return closeXrefGaps(this.finishSave(this.write(FPDF_REMOVE_SECURITY), false));
   }
 
+  /**
+   * To copy fields from, or to see what a page draws with. What a save would take out is still in
+   * it: a copy's annotations are found by their place on the page.
+   */
+  readForCopy(): CanonicalPdf {
+    return readCanonicalPdf(this.finishSave(this.write(FPDF_REMOVE_SECURITY), false, true));
+  }
+
   private write(flags: number): Uint8Array {
     const m = this.m;
     const writer = m.PDFiumExt_OpenFileWriter();
@@ -267,7 +287,7 @@ export class PdfDocument {
     this.sources.push({ doc, pages });
   }
 
-  private finishSave(bytes: Uint8Array, incremental: boolean): Uint8Array {
+  private finishSave(bytes: Uint8Array, incremental: boolean, copying = false): Uint8Array {
     if (this.appearancesKept) {
       const at = needAppearances(bytes, incremental ? this.bufferLen : 0);
       // as long as `true`, so no object moves
@@ -276,6 +296,7 @@ export class PdfDocument {
     bytes = linkInfo(bytes, () => firstInfoKey(this));
     // a rewrite would break the signatures an incremental save keeps
     if (incremental) return bytes;
+    if (this.finishOutline) bytes = this.finishOutline(bytes);
     if (this.copiedFields.size) bytes = separateCopiedFields(bytes, this.copiedFields);
     // before added fields take their names, so a replaced page's names are free
     const added = this.sources.flatMap(({ pages }) => pages.map(([, copy]) => copy));
@@ -284,16 +305,16 @@ export class PdfDocument {
       bytes = withCopiedFields(
         bytes,
         this.sources.map(({ doc, pages }) => ({
-          source: () => readCanonicalPdf(doc.saveWithoutSecurity()),
+          source: () => doc.readForCopy(),
           pages,
         })),
       );
-    if (!this.redactedObjects && !this.fieldTooltips.size) return bytes;
+    const readable = () => readCanonicalPdf(this.write(FPDF_REMOVE_SECURITY));
+    if (!copying || this.redactedObjects)
+      bytes = withoutDeleted(bytes, this.scrub, readable, this.redactedObjects);
+    if (!this.fieldTooltips.size) return bytes;
     return rewriteCanonicalPdf(bytes, {
-      removed: this.redactedObjects ?? undefined,
       mutate: (pdf) => {
-        scrubCopies(pdf, this.scrub);
-        if (!this.fieldTooltips.size) return;
         const encrypt = stringEncryptor(pdf, [...this.passwords]);
         const numbers = new Set(pdf.numbers);
         for (const [num, text] of this.fieldTooltips) {

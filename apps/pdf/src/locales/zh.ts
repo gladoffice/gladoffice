@@ -371,8 +371,10 @@ export default {
     '删除这些页面上的所有文本和矢量对象，使内容无法恢复，代价是失去可搜索的文本。',
   'dialogs.applyRedactions.submit': '应用',
   'dialogs.applyRedactions.done': '已应用{count}处涂黑。',
+  'dialogs.applyRedactions.pictures':
+    '以下页面已转换为图像，因为其上的标记涉及纯文本和线条以外的内容：第{pages}页',
   'dialogs.applyRedactions.elsewhere': '涂黑的文字仍存在于：{places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': '未搜索：{places}',
   'dialogs.removeMetadata.signed': '此PDF已添加数字签名。删除元数据会重写整个文件，导致签名失效。',
   'dialogs.createId.title': '新建数字身份',
   'dialogs.createId.body': '创建自签名证书并保存为.p12文件。',

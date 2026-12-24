@@ -1,14 +1,35 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Redaction: mark text/areas with /Redact annotations and apply (true content removal). */
+import type { OcrWord } from '@gladoffice/ocr';
 import { PdfError } from '../errors';
 import type { PdfDocument } from './document';
-import { readF32, readF64, readUtf16, withAlloc, withUtf16, writeF32 } from './memory';
+import {
+  free,
+  readF32,
+  readI32,
+  readUtf16,
+  withAlloc,
+  withUtf16,
+  writeBytes,
+  writeF32,
+} from './memory';
 import { readAnnotRect, writeAnnotRect, type Rect } from './links';
-import { ANNOT, newAnnotName, readAnnotations, type AnnotationInfo } from './annots';
-import { withTextPage } from './text';
-import { renderPage } from './render';
-import { createImageObject, createRectObject, generateContent, insertObject } from './objects';
+import {
+  ANNOT,
+  boundsOf,
+  newAnnotName,
+  readAnnotations,
+  unionRect,
+  type AnnotationInfo,
+} from './annots';
+import { deviceToPage, rectToDevice } from './coords';
+import { renderPage, type RenderedBitmap } from './render';
+import { ocrScale } from '../ocr/raster';
+import { createRectObject, generateContent, insertObject } from './objects';
 import { visibleBox } from './pages';
+import { readPageImages } from './page-images';
+import { readLetters } from './text';
+import { intersects, leftUnder, removablePages, switchObjects, underMark } from './removable';
 
 export const FPDF_ANNOT_REDACT = 28;
 
@@ -45,13 +66,7 @@ export function markTextRedaction(
   const annot = m.EPDFPage_CreateAnnot(page, FPDF_ANNOT_REDACT);
   if (!annot) throw new PdfError('INTERNAL', 'Cannot create redaction');
   try {
-    const union = quads.reduce((a, r) => ({
-      left: Math.min(a.left, r.left),
-      bottom: Math.min(a.bottom, r.bottom),
-      right: Math.max(a.right, r.right),
-      top: Math.max(a.top, r.top),
-    }));
-    writeAnnotRect(doc, annot, union);
+    writeAnnotRect(doc, annot, unionRect(quads));
     withAlloc(m, 32, (q) => {
       for (const r of quads) {
         [r.left, r.top, r.right, r.top, r.left, r.bottom, r.right, r.bottom].forEach((v, k) =>
@@ -68,37 +83,12 @@ export function markTextRedaction(
 }
 
 /** Mark a rectangular area (page space) for redaction. */
-export function markAreaRedaction(
+export const markAreaRedaction = (
   doc: PdfDocument,
   pageIndex: number,
   rect: Rect,
   overlayText?: string,
-): number {
-  const m = doc.m;
-  const page = doc.page(pageIndex);
-  const annot = m.EPDFPage_CreateAnnot(page, FPDF_ANNOT_REDACT);
-  if (!annot) throw new PdfError('INTERNAL', 'Cannot create redaction');
-  try {
-    writeAnnotRect(doc, annot, rect);
-    withAlloc(m, 32, (q) => {
-      [
-        rect.left,
-        rect.top,
-        rect.right,
-        rect.top,
-        rect.left,
-        rect.bottom,
-        rect.right,
-        rect.bottom,
-      ].forEach((v, k) => writeF32(m, q + k * 4, v));
-      m.FPDFAnnot_AppendAttachmentPoints(annot, q);
-    });
-    applyMarkProps(doc, annot, overlayText);
-    return m.FPDFPage_GetAnnotIndex(page, annot);
-  } finally {
-    m.FPDFPage_CloseAnnot(annot);
-  }
-}
+): number => markTextRedaction(doc, pageIndex, [rect], overlayText);
 
 /** Pending redaction marks across the document. */
 export function listRedactions(doc: PdfDocument): { pageIndex: number; mark: RedactionMark }[] {
@@ -134,14 +124,8 @@ function lineBoxes(regions: Rect[]): Rect[] {
         Math.min(b.top, r.top) > Math.max(b.bottom, r.bottom) &&
         r.left - b.right < Math.max(b.top - b.bottom, r.top - r.bottom),
     );
-    if (!line) boxes.push({ ...r });
-    else
-      Object.assign(line, {
-        left: Math.min(line.left, r.left),
-        right: Math.max(line.right, r.right),
-        bottom: Math.min(line.bottom, r.bottom),
-        top: Math.max(line.top, r.top),
-      });
+    if (line) Object.assign(line, unionRect([line, r]));
+    else boxes.push({ ...r });
   }
   return boxes;
 }
@@ -153,15 +137,6 @@ export function onVisiblePage(doc: PdfDocument, pageIndex: number, rect: Rect): 
 
 export const OFF_PAGE_AREA =
   "The area lies outside the visible page: give it in native PDF points inside the page's box (pdf_pages_list).";
-
-function intersects(a: Rect, b: Rect): boolean {
-  return (
-    Math.min(a.left, a.right) < Math.max(b.left, b.right) &&
-    Math.max(a.left, a.right) > Math.min(b.left, b.right) &&
-    Math.min(a.bottom, a.top) < Math.max(b.bottom, b.top) &&
-    Math.max(a.bottom, a.top) > Math.min(b.bottom, b.top)
-  );
-}
 
 function redactionRegions(doc: PdfDocument, pageIndex: number): Rect[][] {
   const m = doc.m;
@@ -177,25 +152,21 @@ function redactionRegions(doc: PdfDocument, pageIndex: number): Rect[][] {
       const count = m.FPDFAnnot_CountAttachmentPoints(a);
       if (!count) {
         const r = readAnnotRect(doc, a);
-        regions.push({
-          left: Math.min(r.left, r.right),
-          right: Math.max(r.left, r.right),
-          bottom: Math.min(r.bottom, r.top),
-          top: Math.max(r.bottom, r.top),
-        });
+        const corners = [
+          { x: r.left, y: r.bottom },
+          { x: r.right, y: r.top },
+        ];
+        regions.push(boundsOf(corners));
       }
       withAlloc(m, 32, (q) => {
         for (let k = 0; k < count; k++) {
           if (!m.FPDFAnnot_GetAttachmentPoints(a, k, q))
             throw new PdfError('INTERNAL', 'Cannot read redaction area');
-          const xs = [0, 2, 4, 6].map((j) => readF32(m, q + j * 4));
-          const ys = [1, 3, 5, 7].map((j) => readF32(m, q + j * 4));
-          regions.push({
-            left: Math.min(...xs),
-            right: Math.max(...xs),
-            bottom: Math.min(...ys),
-            top: Math.max(...ys),
-          });
+          const corners = [0, 8, 16, 24].map((at) => ({
+            x: readF32(m, q + at),
+            y: readF32(m, q + at + 4),
+          }));
+          regions.push(boundsOf(corners));
         }
       });
     } finally {
@@ -208,71 +179,40 @@ function redactionRegions(doc: PdfDocument, pageIndex: number): Rect[][] {
 /** Derive terms from source character order, never one term per tiny quad. */
 function selectedSensitiveTerms(doc: PdfDocument, regions: Map<number, Rect[]>): Set<string> {
   const terms = new Set<string>();
-  const m = doc.m;
   let checks = 0,
     totalLength = 0;
   for (const [pageIndex, rects] of regions) {
-    withTextPage(doc, pageIndex, (tp) =>
-      withAlloc(m, 32, (ptr) => {
-        const count = m.FPDFText_CountChars(tp);
-        if (count < 0 || count > 1_000_000 || rects.length > 10_000)
-          throw new PdfError('UNSUPPORTED', 'Redaction text scope exceeds its bounded work');
-        let span = '';
-        const flush = () => {
-          const term = span.trim();
-          if (term) {
-            totalLength += term.length;
-            if (term.length > 65_536 || totalLength > 4 * 1024 * 1024 || terms.size >= 10_000)
-              throw new PdfError('UNSUPPORTED', 'Redaction text terms exceed their budget');
-            terms.add(term);
-          }
-          span = '';
-        };
-        for (let index = 0; index < count; index++) {
-          const unicode = m.FPDFText_GetUnicode(tp, index);
-          if (!unicode || unicode > 0x10ffff) {
-            flush();
-            continue;
-          }
-          const text = String.fromCodePoint(unicode),
-            whitespace = /^\s$/u.test(text);
-          let box: Rect | undefined;
-          if (whitespace) {
-            // Whitespace has no ink. Its advance box must itself be covered;
-            // nearby selected glyphs alone do not authorize bridging the gap.
-            if (m.FPDFText_GetLooseCharBox(tp, index, ptr))
-              box = {
-                left: readF32(m, ptr),
-                top: readF32(m, ptr + 4),
-                right: readF32(m, ptr + 8),
-                bottom: readF32(m, ptr + 12),
-              };
-          } else if (m.FPDFText_GetCharBox(tp, index, ptr, ptr + 8, ptr + 16, ptr + 24))
-            box = {
-              left: readF64(m, ptr),
-              right: readF64(m, ptr + 8),
-              bottom: readF64(m, ptr + 16),
-              top: readF64(m, ptr + 24),
-            };
-          const selected =
-            !!box &&
-            Object.values(box).every(Number.isFinite) &&
-            box.right > box.left &&
-            box.top > box.bottom &&
-            rects.some((rect) => {
-              if (++checks > 8_000_000)
-                throw new PdfError('UNSUPPORTED', 'Redaction geometry exceeds its bounded work');
-              if (!whitespace) return intersects(rect, box!);
-              const x = (box!.left + box!.right) / 2,
-                y = (box!.bottom + box!.top) / 2;
-              return x > rect.left && x < rect.right && y > rect.bottom && y < rect.top;
-            });
-          if (selected) span += text;
-          else flush();
-        }
-        flush();
-      }),
-    );
+    if (rects.length > 10_000)
+      throw new PdfError('UNSUPPORTED', 'Redaction text scope exceeds its bounded work');
+    let span = '';
+    const flush = () => {
+      const term = span.trim();
+      if (term) {
+        totalLength += term.length;
+        if (term.length > 65_536 || totalLength > 4 * 1024 * 1024 || terms.size >= 10_000)
+          throw new PdfError('UNSUPPORTED', 'Redaction text terms exceed their budget');
+        terms.add(term);
+      }
+      span = '';
+    };
+    for (const { text, box } of readLetters(doc, pageIndex)) {
+      const selected =
+        !!text &&
+        !!box &&
+        rects.some((rect) => {
+          if (++checks > 8_000_000)
+            throw new PdfError('UNSUPPORTED', 'Redaction geometry exceeds its bounded work');
+          if (text.trim()) return intersects(rect, box);
+          // Whitespace has no ink. Its advance box must itself be covered;
+          // nearby selected glyphs alone do not authorize bridging the gap.
+          const x = (box.left + box.right) / 2,
+            y = (box.bottom + box.top) / 2;
+          return x > rect.left && x < rect.right && y > rect.bottom && y < rect.top;
+        });
+      if (selected) span += text;
+      else flush();
+    }
+    flush();
   }
   return terms;
 }
@@ -384,8 +324,15 @@ function removeSensitiveAnnotations(
   }
 }
 
-/** Apply every pending redaction. Returns the number of pages touched. */
-export function applyRedactions(doc: PdfDocument, opts: ApplyOptions = {}): number {
+/** What applying the marks did, both by page index. */
+interface Applied {
+  pages: number[];
+  /** those that became pictures, as a mark touches what cannot surely be removed (removable.ts) */
+  pictures: number[];
+}
+
+/** Apply every pending redaction. */
+export async function applyRedactions(doc: PdfDocument, opts: ApplyOptions = {}): Promise<Applied> {
   if (
     opts.sensitiveTerms !== undefined &&
     (!Array.isArray(opts.sensitiveTerms) ||
@@ -397,7 +344,6 @@ export function applyRedactions(doc: PdfDocument, opts: ApplyOptions = {}): numb
   )
     throw new PdfError('INVALID_ARGUMENT', 'Redaction requires exact bounded sensitive text');
   const m = doc.m;
-  const touched: number[] = [];
   const regions = new Map<number, Rect[]>();
   const boxes = new Map<number, Rect[]>();
   for (let p = 0; p < doc.pageCount; p++) {
@@ -407,76 +353,149 @@ export function applyRedactions(doc: PdfDocument, opts: ApplyOptions = {}): numb
     regions.set(p, rects);
     boxes.set(p, marks.flatMap(lineBoxes));
   }
-  if (!regions.size) return 0;
+  const applied: Applied = { pages: [...regions.keys()], pictures: [] };
+  if (!regions.size) return applied;
   const terms = opts.sensitiveTerms
     ? new Set(opts.sensitiveTerms)
     : selectedSensitiveTerms(doc, regions);
+  const removable = opts.rasterizePages
+    ? new Map<number, number[]>()
+    : removablePages(doc, regions);
   removeSensitiveAnnotations(doc, regions, terms);
-  for (let p = 0; p < doc.pageCount; p++) {
-    const page = doc.page(p);
-    const n = m.FPDFPage_GetAnnotCount(page);
-    let has = false;
-    for (let i = 0; i < n && !has; i++) {
-      const a = m.FPDFPage_GetAnnot(page, i);
-      if (a) {
-        has = m.FPDFAnnot_GetSubtype(a) === FPDF_ANNOT_REDACT;
-        m.FPDFPage_CloseAnnot(a);
-      }
+  for (const [p, rects] of regions) {
+    const others = removable.get(p);
+    if (others) {
+      if (!m.EPDFPage_ApplyRedactions(doc.page(p)))
+        throw new PdfError('INTERNAL', `Redaction failed on page ${p + 1}`);
+      switchObjects(doc, others, true);
     }
-    if (!has) continue;
-    if (!m.EPDFPage_ApplyRedactions(page))
-      throw new PdfError('INTERNAL', `Redaction failed on page ${p + 1}`);
-    // PDFium leaves the space blank; the usual black box shows that something was removed
-    for (const r of boxes.get(p) ?? [])
-      insertObject(
-        doc,
-        p,
-        createRectObject(doc, r.left, r.bottom, r.right - r.left, r.top - r.bottom, {
-          fill: { r: 0, g: 0, b: 0, a: 255 },
-        }),
-      );
-    generateContent(doc, p);
-    touched.push(p);
+    const picture = !others || leftUnder(doc, p, rects);
+    const letters = picture && !opts.rasterizePages ? readLetters(doc, p) : [];
+    // PDFium leaves the space blank; the usual black box shows that something was removed. In a
+    // picture it is all that covers the content, also in the pixels that its edges run through.
+    const by = picture ? 0.5 : 0;
+    for (const r of boxes.get(p)!) {
+      const [width, height] = [r.right - r.left + 2 * by, r.top - r.bottom + 2 * by];
+      const fill = { r: 0, g: 0, b: 0, a: 255 };
+      const box = createRectObject(doc, r.left - by, r.bottom - by, width, height, { fill });
+      insertObject(doc, p, box);
+    }
+    if (!picture) {
+      generateContent(doc, p);
+      continue;
+    }
+    const size = rasterizePage(doc, p, opts.dpi ?? pictureDpi(doc, p));
+    if (opts.rasterizePages) continue;
+    applied.pictures.push(p);
+    const { addInvisibleText } = await import('../ocr/textLayer');
+    addInvisibleText(doc, p, wordsOutside(doc, p, letters, boxes.get(p)!, size), size);
   }
-  if (touched.length) doc.scrubOnSave({ pageIndices: touched, xfa: true });
-  if (opts.rasterizePages) {
-    for (const p of touched) rasterizePage(doc, p, opts.dpi ?? 200);
+  doc.scrubOnSave({ pageIndices: applied.pages, xfa: true });
+  return applied;
+}
+
+/** The words of `letters` that no mark touches, placed on a picture of the page. */
+function wordsOutside(
+  doc: PdfDocument,
+  page: number,
+  letters: ReturnType<typeof readLetters>,
+  marks: Rect[],
+  { scale }: { scale: number },
+): Omit<OcrWord, 'block' | 'line'>[] {
+  const words: Omit<OcrWord, 'block' | 'line'>[] = [];
+  let word: (typeof words)[number] | null = null;
+  for (const { text, box } of letters) {
+    // PDFium gives a line break or a control character where a word ends
+    if (text.trim() <= ' ' || !box || underMark(box, marks)) {
+      word = null;
+      continue;
+    }
+    const { left, top, width, height } = rectToDevice(doc, page, box, scale);
+    if (!word) words.push((word = { text: '', x0: left, y0: top, x1: 0, y1: 0, confidence: 100 }));
+    word.text += text;
+    word.x0 = Math.min(word.x0, left);
+    word.y0 = Math.min(word.y0, top);
+    word.x1 = Math.max(word.x1, left + width);
+    word.y1 = Math.max(word.y1, top + height);
   }
-  return touched.length;
+  return words;
+}
+
+/** Dots per inch of a page as a picture: more where a picture on it is sharper. */
+const pictureDpi = (doc: PdfDocument, page: number): number =>
+  readPageImages(doc, page).some(({ rect, pixels }) => {
+    const inches = ((rect.right - rect.left) * (rect.top - rect.bottom)) / 72 ** 2;
+    return pixels && pixels.width * pixels.height > 200 ** 2 * inches;
+  })
+    ? 300
+    : 200;
+
+/**
+ * An image object from a drawn page, copied from a document of its own: where PDFium compresses
+ * a picture it keeps a buffer of the raw size, 35 MB for a scanned page, and a copy does not.
+ */
+function compressedImage(doc: PdfDocument, { data, width, height }: RenderedBitmap): number {
+  const m = doc.m;
+  const own = m.FPDF_CreateNewDocument();
+  const sheet = m.FPDFPage_New(own, 0, 1, 1);
+  const image = m.FPDFPageObj_NewImageObj(own);
+  const source = writeBytes(m, new Uint8Array(data.buffer, data.byteOffset, data.byteLength));
+  const stored = withAlloc(m, 4, (out) => {
+    const size = m.EPDF_PNG_EncodeRGBA(source, width, height, width * 4, 1, out);
+    free(m, source);
+    const png = size && readI32(m, out);
+    const done = png && m.EPDFImageObj_SetPng(0, 0, image, png, size);
+    free(m, png);
+    return done;
+  });
+  m.FPDFPage_InsertObject(sheet, image);
+  m.FPDFPage_GenerateContent(sheet);
+  m.FPDF_ClosePage(sheet);
+  const drawing = stored && m.FPDF_NewXObjectFromPage(doc.handle, own, 0);
+  m.FPDF_CloseDocument(own);
+  if (!drawing) throw new PdfError('OUT_OF_MEMORY', 'Cannot store the picture of the page');
+  const form = m.FPDF_NewFormObjectFromXObject(drawing);
+  const copy = m.FPDFFormObj_GetObject(form, 0);
+  m.FPDFFormObj_RemoveObject(form, copy);
+  m.FPDFPageObj_Destroy(form);
+  m.FPDF_CloseXObject(drawing);
+  return copy;
 }
 
 /**
- * Replace a page's content with a single image of itself (drops all text/vectors). Its
- * annotations stay as they are: the redaction already removed the ones it touched.
+ * Replace a page's content with a single image of itself (drops all text/vectors) and take off
+ * its redaction marks. Its other annotations stay as they are: the redaction already removed the
+ * ones it touched. Returns the size of the image.
  */
-export function rasterizePage(doc: PdfDocument, pageIndex: number, dpi = 200): void {
+export function rasterizePage(
+  doc: PdfDocument,
+  pageIndex: number,
+  dpi = 200,
+): { width: number; height: number; scale: number } {
   const m = doc.m;
   const info = doc.pageInfo(pageIndex);
-  const crop = visibleBox(doc, pageIndex);
-  const bmp = renderPage(doc, pageIndex, { scale: dpi / 72, annotations: false, forms: false });
+  const scale = ocrScale(info.width, info.height, dpi);
+  const drawn = renderPage(doc, pageIndex, { scale, annotations: false, forms: false });
+  const { width, height } = drawn;
   const page = doc.page(pageIndex);
   for (let i = m.FPDFPage_CountObjects(page) - 1; i >= 0; i--) {
     const obj = m.FPDFPage_GetObject(page, i);
     if (obj && m.FPDFPage_RemoveObject(page, obj)) m.FPDFPageObj_Destroy(obj);
   }
-  const rotation = info.rotation;
-  const rgba = new Uint8Array(bmp.data.buffer, bmp.data.byteOffset, bmp.data.byteLength);
-  // The bitmap shows the page as displayed (after /Rotate). Content lives in
-  // the unrotated box, so draw the displayed image centred in that box and
-  // turn it back by the page rotation.
-  const boxW = rotation % 2 ? info.height : info.width;
-  const boxH = rotation % 2 ? info.width : info.height;
-  const img = createImageObject(
-    doc,
-    pageIndex,
-    { rgba, width: bmp.width, height: bmp.height },
-    crop.left + (boxW - info.width) / 2,
-    crop.bottom + (boxH - info.height) / 2,
-    info.width,
-    info.height,
-    rotation * 90,
-  );
+  m.EPDFPage_ApplyRedactions(page);
+  const img = compressedImage(doc, drawn);
+  // The picture shows the page as displayed, after /Rotate and the crop box; its unit square
+  // goes between the corners that this has in the page's own space. It is a hair smaller, as a
+  // corner that is rounded up would stretch the picture to the next row of pixels.
+  const corner = (x: number, y: number) => deviceToPage(doc, pageIndex, x, y, scale);
+  const [origin, right, up] = [corner(0, height), corner(width, height), corner(0, 0)];
+  const across = [right.x - origin.x, right.y - origin.y] as const;
+  const along = [up.x - origin.x, up.y - origin.y] as const;
+  m.FPDFPageObj_Transform(img, 0.99998, 0, 0, 0.99998, 0.00001, 0.00001);
+  m.FPDFPageObj_Transform(img, ...across, ...along, origin.x, origin.y);
+  m.FPDFPageObj_TransformClipPath(img, ...across, ...along, origin.x, origin.y);
   insertObject(doc, pageIndex, img);
   generateContent(doc, pageIndex);
   doc.releasePage(pageIndex);
+  return { width, height, scale };
 }

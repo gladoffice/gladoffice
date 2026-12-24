@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Adapted from the imported PDF editor browser suite (cb677b18).
 import { expect, test } from '@playwright/test'
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { extractPageText, pageTextObjectFonts } from '../../apps/pdf/src/engine/pdfium/text'
+import { buildClassicPdf, streamBody } from '../../apps/pdf/tests/engine/text/pdfFixtures'
 import { fallbackFileApis } from './helpers'
 import {
   dragPdf,
@@ -48,6 +49,45 @@ test('pdf edits existing text in place and saves', async ({ page }, info) => {
   await expect(saved.frame.locator('[data-testid^="pdf-editor-run-"]').first()).toContainText(
     'the fox',
   )
+})
+
+// docs/spec/pdf-reading-ui.md, Edit-mode keys and text commands
+test('a word an input method still composes is kept when its page scrolls away', async ({
+  page,
+  browserName,
+}, info) => {
+  test.skip(browserName !== 'chromium', "Chrome's protocol composes the word")
+  const pages = [10, 11, 12, 13, 14, 15]
+  const path = info.outputPath('pages.pdf')
+  writeFileSync(
+    path,
+    buildClassicPdf(
+      [
+        { num: 1, body: '<< /Type /Catalog /Pages 2 0 R >>' },
+        {
+          num: 2,
+          body: `<< /Type /Pages /Kids [${pages.map((n) => `${n} 0 R`).join(' ')}] /Count 6 /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> >>`,
+        },
+        { num: 3, body: '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>' },
+        { num: 4, body: streamBody('', 'BT /F1 24 Tf 72 700 Td (Hello) Tj ET') },
+        ...pages.map((num) => ({ num, body: '<< /Type /Page /Parent 2 0 R /Contents 4 0 R >>' })),
+      ],
+      1,
+    ),
+  )
+  const frame = await openPdf(page, path)
+  await frame.getByTestId('tab-edit').click()
+  const run = frame.getByTestId('edit-overlay-0').locator('[data-testid^="pdf-editor-run-"]')
+  await run.click()
+  await page.keyboard.press('End')
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Input.imeSetComposition', { text: 'xyz', selectionStart: 3, selectionEnd: 3 })
+  await expect(run).toHaveText('Helloxyz')
+  const stage = frame.getByTestId('page-stage')
+  await stage.evaluate((el) => el.scrollTo(0, el.scrollHeight))
+  await expect(frame.getByTestId('edit-overlay-0')).toHaveCount(0)
+  const saved = await saveAndReopenPdf(page, info, 'composed.pdf')
+  await inspectPdf(saved.bytes, (doc) => expect(extractPageText(doc, 0)).toContain('Helloxyz'))
 })
 
 // docs/spec/fonts.md, PDF editor: the shared picker, and a subset of the GladOffice face.

@@ -380,8 +380,10 @@ export default {
     'Xóa mọi đối tượng văn bản và vectơ trên các trang đó để không thể khôi phục gì, đổi lại không còn văn bản tìm kiếm được.',
   'dialogs.applyRedactions.submit': 'Áp dụng',
   'dialogs.applyRedactions.done': 'Đã áp dụng {count} vùng che giấu.',
+  'dialogs.applyRedactions.pictures':
+    'Đã chuyển thành hình ảnh vì có vùng đánh dấu ở đó chạm tới nhiều thứ hơn văn bản thuần và đường kẻ: trang {pages}',
   'dialogs.applyRedactions.elsewhere': 'Văn bản đã che giấu vẫn còn trong: {places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': 'Chưa được tìm kiếm: {places}',
   'dialogs.removeMetadata.signed':
     'Tệp PDF này đã được ký số. Việc xóa siêu dữ liệu sẽ ghi lại toàn bộ tệp, khiến các chữ ký không còn hợp lệ.',
   'dialogs.createId.title': 'ID số mới',

@@ -66,7 +66,7 @@ it.each([false, true])(
       rect: { left: 50, bottom: 200, right: 200, top: 230 },
     });
     markTextRedaction(doc, 0, characterQuads(doc, 'True'));
-    applyRedactions(doc, explicit ? { sensitiveTerms: ['True'] } : {});
+    await applyRedactions(doc, explicit ? { sensitiveTerms: ['True'] } : {});
     expect(await contents(doc)).toEqual(['Keep this note']);
     const reopened = await PdfDocument.open(doc.save());
     expect(readFields(reopened, 0)).toEqual([
@@ -82,7 +82,7 @@ it('groups only geometrically selected whitespace into a complete phrase', async
   note(doc, 'One True is selected');
   note(doc, 'One is an unrelated partial phrase', 350);
   markTextRedaction(doc, 0, searchPage(doc, 0, 'One True')[0]!.rects);
-  applyRedactions(doc);
+  await applyRedactions(doc);
   expect(await contents(doc)).toEqual(['One is an unrelated partial phrase']);
   doc.dispose();
 });
@@ -92,7 +92,7 @@ it('keeps disconnected selected spans separate instead of leaking either sensiti
   note(doc, 'Doc', 350);
   note(doc, 'True stays unrelated', 400);
   markTextRedaction(doc, 0, [...characterQuads(doc, 'One'), ...characterQuads(doc, 'Doc')]);
-  applyRedactions(doc);
+  await applyRedactions(doc);
   expect(await contents(doc)).toEqual(['True stays unrelated']);
   doc.dispose();
 });
@@ -102,7 +102,7 @@ it('does not bridge unselected whitespace between separate character-quad groups
   note(doc, 'True', 350);
   note(doc, 'Keep this note', 400);
   markTextRedaction(doc, 0, [...characterQuads(doc, 'One'), ...characterQuads(doc, 'True')]);
-  applyRedactions(doc);
+  await applyRedactions(doc);
   expect(await contents(doc)).toEqual(['Keep this note']);
   doc.dispose();
 });
@@ -119,7 +119,7 @@ it('uses full Unicode spans rather than matching every selected accented charact
   note(doc, 'café');
   note(doc, 'c and é are unrelated individually', 350);
   markTextRedaction(doc, 0, characterQuads(doc, 'café'));
-  applyRedactions(doc);
+  await applyRedactions(doc);
   expect(await contents(doc)).toEqual(['c and é are unrelated individually']);
   doc.dispose();
 });
@@ -149,7 +149,7 @@ it('keeps a multi-codepoint ToUnicode ligature together without removing a parti
   note(doc, 'fi');
   note(doc, 'f is unrelated', 350);
   markTextRedaction(doc, 0, characterQuads(doc, 'fi'));
-  applyRedactions(doc);
+  await applyRedactions(doc);
   expect(await contents(doc)).toEqual(['f is unrelated']);
   doc.dispose();
 });
@@ -164,7 +164,7 @@ it('preserves deliberate single-character scope and geometric annotation removal
     contents: 'Geometrically covered',
   });
   markTextRedaction(doc, 0, quads);
-  applyRedactions(doc);
+  await applyRedactions(doc);
   expect(await contents(doc)).toEqual(['Keep this note']);
   doc.dispose();
 });
@@ -173,7 +173,7 @@ it('rejects invalid explicit term overrides before changing pending marks or unr
   note(doc, 'Keep this note');
   markTextRedaction(doc, 0, characterQuads(doc, 'True'));
   const bytes = doc.save();
-  expect(() => applyRedactions(doc, { sensitiveTerms: [] })).toThrow();
+  await expect(applyRedactions(doc, { sensitiveTerms: [] })).rejects.toThrow();
   expect(doc.save()).toEqual(bytes);
   doc.dispose();
 });

@@ -381,8 +381,10 @@ export default {
     'Odstraní všechny textové a vektorové objekty na těchto stránkách, aby nebylo možné nic obnovit, na úkor prohledávatelného textu.',
   'dialogs.applyRedactions.submit': 'Použít',
   'dialogs.applyRedactions.done': 'Začerněno oblastí: {count}.',
+  'dialogs.applyRedactions.pictures':
+    'Převedeno na obrázky, protože označení tam zasahuje i do něčeho jiného než prostého textu a čar: strany: {pages}',
   'dialogs.applyRedactions.elsewhere': 'Začerněný text se stále nachází zde: {places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': 'Neprohledáno: {places}',
   'dialogs.removeMetadata.signed':
     'Tento soubor PDF je digitálně podepsaný. Odebráním metadat se přepíše celý soubor a jeho podpisy přestanou platit.',
   'dialogs.createId.title': 'Nové digitální ID',
