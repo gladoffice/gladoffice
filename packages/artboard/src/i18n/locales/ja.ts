@@ -1550,6 +1550,11 @@ export default {
   Calligraphy: 'カリグラフィー',
   Decorative: '装飾',
   // ── export notices (docs/spec/fonts.md, Exports)
+  'This text is too long for a QR code': 'このテキストはQRコードには長すぎます',
+  'A chart holds at most 1,000 categories and 255 series':
+    '1つのグラフに含められるのは、カテゴリ1,000件と系列255件までです',
+  'Left out or reset, as the .glad format cannot hold them (values): {count}':
+    '.glad形式で保持できないため、省略またはリセットした値：{count}',
   'Exported. Not embedded, so other devices may show another font: {fonts}':
     'エクスポートしました。埋め込まれていないため、他のデバイスでは別のフォントで表示される場合があります: {fonts}',
   'Exported. Text in {fonts} is part of the page image, not selectable text':

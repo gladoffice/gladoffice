@@ -1551,6 +1551,11 @@ export default {
   Calligraphy: 'Thư pháp',
   Decorative: 'Trang trí',
   // ── export notices (docs/spec/fonts.md, Exports)
+  'This text is too long for a QR code': 'Văn bản này quá dài đối với mã QR',
+  'A chart holds at most 1,000 categories and 255 series':
+    'Một biểu đồ chứa tối đa 1.000 danh mục và 255 chuỗi dữ liệu',
+  'Left out or reset, as the .glad format cannot hold them (values): {count}':
+    'Giá trị bị bỏ qua hoặc đặt lại vì định dạng .glad không thể chứa: {count}',
   'Exported. Not embedded, so other devices may show another font: {fonts}':
     'Đã xuất. Chưa nhúng phông chữ, nên thiết bị khác có thể hiển thị phông chữ khác: {fonts}',
   'Exported. Text in {fonts} is part of the page image, not selectable text':

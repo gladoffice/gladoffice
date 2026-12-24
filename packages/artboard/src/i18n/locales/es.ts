@@ -1562,6 +1562,11 @@ export default {
   Calligraphy: 'Caligráfica',
   Decorative: 'Decorativa',
   // ── export notices (docs/spec/fonts.md, Exports)
+  'This text is too long for a QR code': 'Este texto es demasiado largo para un código QR',
+  'A chart holds at most 1,000 categories and 255 series':
+    'Un gráfico admite como máximo 1000 categorías y 255 series',
+  'Left out or reset, as the .glad format cannot hold them (values): {count}':
+    'Valores omitidos o restablecidos porque el formato .glad no puede contenerlos: {count}',
   'Exported. Not embedded, so other devices may show another font: {fonts}':
     'Exportado. Estas fuentes no se incrustaron y pueden verse sustituidas en otros dispositivos: {fonts}',
   'Exported. Text in {fonts} is part of the page image, not selectable text':
