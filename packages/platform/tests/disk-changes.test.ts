@@ -208,6 +208,38 @@ describe('a file changed on disk', () => {
     }
   })
 
+  it('read slowly but steadily opens as it is on disk, and from its copy once the drive falls silent', async () => {
+    const { id } = await open()
+    start()
+    disk = 'tuesday'
+    // past 3 s in all, but never 3 s without an answer
+    let bytesAfter = 2500
+    const { getFile } = handle
+    const later = <T>(ms: number, value: T) =>
+      new Promise<T>((resolve) => setTimeout(() => resolve(value), ms))
+    const slowly = (blob: Blob): Blob => {
+      const { slice, arrayBuffer } = blob
+      blob.slice = (...range) => slowly(slice.apply(blob, range))
+      blob.arrayBuffer = async () => later(bytesAfter, await arrayBuffer.call(blob))
+      return blob
+    }
+    handle.getFile = async () => later(2500, slowly(await getFile.call(handle)) as File)
+    const recent = async () => {
+      const file = platform.files.get(id, { ask: true })
+      await vi.advanceTimersByTimeAsync(20_000)
+      return new TextDecoder().decode((await file)?.bytes)
+    }
+    vi.useFakeTimers()
+    try {
+      expect(await recent()).toBe('tuesday')
+      disk = 'wednesday'
+      bytesAfter = 60_000
+      expect(await recent()).toBe('tuesday')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('a file deleted meanwhile is written again', async () => {
     const opened = await open()
     disk = undefined

@@ -3028,8 +3028,11 @@ folder that is gone says so`).
       the stored copy follows it. Where reading it would ask, the stored copy opens and the
       check above protects the file. So it does for a file that is gone or was emptied (a save
       picker empties the file it is given): the copy may be the only one left. A network drive or
-      a cloud folder that does not answer is given 3 s, then the stored copy opens too; the last
-      session's files are read together, so several such files are waited for once. Only the read
+      a cloud folder that does not answer is given 3 s, then the stored copy opens too. A file
+      the person opens from Recent files is read in pieces of 1 to 8 MB, each given those 3 s, so a
+      large one on a slow drive that does answer opens as it is on disk, however long it takes. The last
+      session's files (and a package folder) have 3 s in all, as the tabs wait for them; they are
+      read together, so several such files are waited for once. Only the read
       for the version Replace keeps has no limit. Opening a changed file that a tab already shows (a double
       click, a pick, Recent files) opens it again in that tab's place when the tab has no
       unsaved changes, and else keeps them and says so (`changedOnDiskOpen`). When storage refuses that

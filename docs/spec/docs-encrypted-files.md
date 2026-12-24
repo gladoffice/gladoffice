@@ -38,7 +38,10 @@ The decrypted package then opens exactly as an unencrypted one (format check, ma
 detection, parse). The password itself is never stored: the editor keeps only the
 derived intermediate key and the source's key encryptor in memory, for the life of
 the tab. The CFB reader (`cfb`) and the hash code load only when an encrypted file
-is opened.
+is opened. `cfb` makes each stream number by number, which held the page for 1.6 to 2 s at
+40 MB, so `docx-crypto` follows the package's sectors itself and gives `cfb` the file with
+those sectors empty; a package under 4096 bytes and a file it cannot follow go to `cfb` whole.
+The segments, on opening and on saving, give the page back every 64.
 
 ## Saving
 
@@ -147,6 +150,11 @@ Acceptance criteria:
 - `render and convert --to pdf draw an encrypted xlsx and pptx, with no decrypted copy on disk`
 - `an encrypted xlsx or pptx without --password, with a wrong one or named as the other is refused`
 - `telling an encrypted docx from a ZIP reads only the first 8 bytes of a ZIP`
+- `cfb reads the compound file without the package, whose 40 MB it held the page for`,
+  `gives the page back between the segments of a large package`,
+  `reads a package in scattered sectors, and one whose chain is cut or a ring is damaged`,
+  `reads and encrypts a Node Buffer, whose memory holds other bytes too`
+  (`packages/docs-core/tests/docx-crypto.test.ts`)
 - `decrypts an agile-encrypted docx made by msoffcrypto-tool`
 - `hashes the password a step at a time: other tasks run meanwhile`
 - `decrypts a standard-encrypted docx`

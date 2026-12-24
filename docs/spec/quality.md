@@ -1609,6 +1609,14 @@ load`). The shell loads it on first use (the image editor's
   keeps using it (its original bytes too), so a move would need a copy of its own first,
   which costs what the clone costs.
 
+  **A stored copy is not copied once more** (2026-12-24, `packages/platform/src/platform.ts`): a
+  copy of half an hour of sound (345 MB) holds the page for about 0.4 s. Bytes just read from disk
+  and IndexedDB's own clone belong to nobody else, so opening, reading a stored or recovery copy
+  and exporting hand them on, and a save makes one snapshot. IndexedDB's clone itself still holds
+  the page, about 1 s at that size to store and 0.7 s to read: only a worker that stores and
+  reads could take it off the page. Acceptance: `opens and reads a file without one more copy of
+its bytes`, `a save makes one snapshot of the bytes` (`packages/platform/tests/platform.test.ts`).
+
 The work is the same code the page ran: the same bytes, the same document, the same
 errors. A worker's error comes back with its name and message, so the user sees the same
 message as before ("Not a valid .glad design file: …", the import's and the save's own
