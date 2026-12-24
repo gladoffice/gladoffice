@@ -719,10 +719,13 @@ it('Markdown export maps Word styles to quotes, fences, inline code and emphasis
         ],
       },
       p('Zitat', 'Localized quote'),
+      p('Src', 'if x:'),
+      p('Src', '    y()'),
     ],
   }
   const styles = new Map([
     ['Zitat', { styleId: 'Zitat', name: 'Quote', type: 'paragraph' as const }],
+    ['Src', { styleId: 'Src', name: 'Source Code', type: 'paragraph' as const }],
   ])
   const source = {
     id: 'save-as',
@@ -736,7 +739,7 @@ it('Markdown export maps Word styles to quotes, fences, inline code and emphasis
   if (!result.ok) throw new Error('Export failed')
   expect(result.markdown).toBe(
     '> First quoted\n>\n> Second quoted\n\nBetween\n\n```\nline 1\nline 2\n```\n\n' +
-      '`code` *em* **strong** zitat\n\n> Localized quote\n',
+      '`code` *em* **strong** zitat\n\n> Localized quote\n\n```\nif x:\n    y()\n```\n',
   )
 })
 

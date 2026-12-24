@@ -6,6 +6,7 @@ import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
 import { readImageBytes } from '../web/image-bytes'
 import { builtInStyleId, type StyleMap } from './style-gallery'
 import { escapeMarkup } from '@gladoffice/platform/escape'
+import { isCodeStyle } from '@gladoffice/docs-core/code-paragraph'
 import { shownHeadingLevel } from '@gladoffice/docs-core/editor/headings'
 import { notesHtml, type ExportNote } from '@gladoffice/docs-core/export-content'
 import { hasWords, isWritten, type LeftOut } from './page-words'
@@ -471,7 +472,9 @@ function serializeContent(root: HTMLElement, opts: ContentOptions, book: boolean
   const win = root.ownerDocument.defaultView
   if (!win) return ''
   const styleElement = (el: Element) => {
-    const id = builtInStyleId(el.getAttribute('data-style'), opts.styles)
+    const style = el.getAttribute('data-style')
+    const code = isCodeStyle(style, opts.styles)
+    const id = code ? 'HTMLPreformatted' : builtInStyleId(style, opts.styles)
     const element = id ? STYLE_ELEMENTS[id] : undefined
     return element && element.from === el.tagName.toLowerCase() ? element : undefined
   }

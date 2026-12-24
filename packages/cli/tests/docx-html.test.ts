@@ -21,6 +21,22 @@ it('links Word endnotes to their lowercase Roman labels in HTML', async () => {
   expect(html).toContain('Cell with a footnote<sup id="ref-6"><a href="#note-6">6</a></sup>')
 })
 
+it('a fenced block of Markdown comes back from Word as it was, indentation too', async () => {
+  const at = (name: string) => join(dir, name)
+  const dir = tempDir()
+  const code = 'def f():\n    if a < b:\n\n        return "x"'
+  writeFileSync(at('in.md'), `Before\n\n\`\`\`python\n${code}\n\`\`\`\n\nAfter\n`)
+  for (const [from, to] of [
+    ['in.md', 'a.docx'],
+    ['a.docx', 'out.md'],
+  ] as const)
+    expect(
+      (await run(['convert', at(from), '--to', to.split('.')[1]!, '--out', at(to)])).code,
+    ).toBe(0)
+  // Word has no place for the language
+  expect(readFileSync(at('out.md'), 'utf8')).toBe(`Before\n\n\`\`\`\n${code}\n\`\`\`\n\nAfter\n`)
+})
+
 /** The notes fixture with note 1's mark deleted by Track Changes, note 3's hidden, and hidden text. */
 function reviewed(): string {
   const zip = unzipSync(

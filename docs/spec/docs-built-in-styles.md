@@ -105,6 +105,17 @@ Save As HTML is the Markdown export as a page, so the Markdown rows hold for bot
 | Book Title                                  | —              | `cite` (Export HTML only)       |
 | Title, Subtitle, Caption                    | —              | `p class="title"` etc. (Export) |
 
+Code paragraphs (2026-12-24): every export and the assistant's reads ask `isCodeParagraph`
+(`@gladoffice/docs-core/code-paragraph`). It knows the Code style, the code styles of other
+programs by their name (Pandoc's Source Code, LibreOffice's Preformatted Text, Code, Code Block …;
+the whole name, so that Unit Code is none) and the look the assistant's `<pre>` has. The
+consecutive paragraphs of a code style are the lines of one block, with their indentation; a
+paragraph with the assistant's look is a block of its own. Word has no place for a fence's
+language, so it does not come back. A code paragraph the assistant writes anew keeps the look of
+its style. Acceptance: `packages/docs-core/tests/code-paragraph.test.ts` and
+`a fenced block of Markdown comes back from Word as it was, indentation too`
+(`packages/cli/tests/docx-html.test.ts`).
+
 Markdown import gives a block quote's paragraphs the Quote style, a code block
 the Code style and inline code the Inline Code style, keeping the direct
 formatting the Markdown session draws them with (left bar and indent for a quote,

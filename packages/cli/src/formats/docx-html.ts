@@ -95,7 +95,7 @@ export function documentHtml(
     return !empty
   })
   const html = doc.mods.protocol
-    .blocksToHtml(shown as PmNode[], { inlineImage, block })
+    .blocksToHtml(shown as PmNode[], { inlineImage, block, styles })
     // the protocol escapes & < > in formula text but not quotes, which would end the attribute
     .replace(
       /<formula>([\s\S]*?)<\/formula>/g,

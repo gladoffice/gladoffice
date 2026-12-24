@@ -34,7 +34,6 @@ export {
 } from './protocol/context'
 export type { AiHfState, CommentAnchor } from './protocol/context'
 export {
-  CODE_BLOCK_PRESET,
   QUOTE_BLOCK_PRESET,
   findNumId,
   parseHtmlFragment,
@@ -344,6 +343,7 @@ export function inheritBlockFormatting(
       anchor,
       first,
       equations: templates[j].equations,
+      styles,
     })
   })
 }

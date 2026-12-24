@@ -11,6 +11,7 @@
  * set for tables, whose cells only ever reach the model as plain text.
  */
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
+import { isCodeParagraph, isCodeStyle, type StyleNames } from '../code-paragraph'
 import { inlineToRuns, pmTableToModel, type PmMark, type PmNode } from '../editor/convert'
 import { inlineMathLatex } from '../editor/equation'
 import { headingLevelOf, type HeadingStyles } from '../editor/headings'
@@ -118,7 +119,7 @@ export function sameBlockRole(
 export function inheritFrom(
   old: ProseMirrorNode,
   next: PmNode,
-  opts: { anchor: boolean; first: boolean; equations: ProseMirrorNode[] },
+  opts: { anchor: boolean; first: boolean; equations: ProseMirrorNode[]; styles?: StyleNames },
 ): PmNode {
   const attrs: Record<string, unknown> = {}
   for (const key of INHERITED_PARA_ATTRS) {
@@ -130,7 +131,10 @@ export function inheritFrom(
     if (value != null) attrs[key] = value
   }
   const own = next.attrs ?? {}
+  const styledCode = isCodeStyle(old.attrs.styleId, opts.styles) && isCodeParagraph(own)
   for (const [key, value] of Object.entries(own)) {
+    // code that stays code keeps the look of its style
+    if (styledCode && (key === 'shadingFill' || key === 'borders')) continue
     // blockNode() always emits these as null / true; they are not model choices
     if ((key === 'docxIndex' || key === 'styleId') && value === null) continue
     if (key === 'aiChanged') continue

@@ -253,6 +253,17 @@ describe('replace_blocks keeps the replaced blocks formatting (issue #175)', () 
     expect(textStyle(quote)).toMatchObject({ ...BODY_STYLE, color: '666666' })
   })
 
+  it('a rewritten paragraph of a code style keeps the look of its style', async () => {
+    const { editor } = await createEditor([para('x = 1', { styleId: 'HTMLPreformatted' }, {}, 0)])
+    await replaceBlocks(editor, 0, 0, '<pre>x = 2</pre>')
+    const [pre] = blocks(editor)
+    expect(pre.attrs).toMatchObject({
+      styleId: 'HTMLPreformatted',
+      shadingFill: null,
+      borders: null,
+    })
+  })
+
   it('the run style comes from the run with the most text, not the first run', async () => {
     const { editor } = await createEditor([
       {

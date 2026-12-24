@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { t } from '@gladoffice/docs-core/i18n/locale'
+import { isCodeParagraph, isCodeStyle } from '@gladoffice/docs-core/code-paragraph'
 import {
   exportContent,
   type DocumentNotes,
@@ -677,11 +678,7 @@ function exportBlock(
       content: codeContent(node, options),
     }
   }
-  if (
-    !metadata &&
-    node.type === 'docParagraph' &&
-    builtInStyleId(node.attrs?.styleId, options.styles) === 'HTMLPreformatted'
-  )
+  if (!metadata && node.type === 'docParagraph' && isCodeParagraph(node.attrs, options.styles))
     return { type: 'codeBlock', content: codeContent(node, options) }
   // a block outside the LaTeX subset opened as its `$$…$$` source (markdown-docx docx.ts): a
   // formula for as long as its text is one and no more
@@ -853,7 +850,8 @@ function markdownTree(
     }
     const parent = stack.at(-1)?.node ?? root
     const leaf = exportBlock(node, diagnostics, String(index), options)
-    const styledCode = !metadata && leaf.type === 'codeBlock'
+    const styledCode =
+      !metadata && leaf.type === 'codeBlock' && isCodeStyle(node.attrs?.styleId, options.styles)
     if (metadata?.group && lastGroup === metadata.group && lastLeaf) {
       if (metadata.gap) lastLeaf.content!.push({ type: 'text', text: metadata.gap })
       lastLeaf.content!.push(...(leaf.type === 'image' ? [leaf] : (leaf.content ?? [])))
