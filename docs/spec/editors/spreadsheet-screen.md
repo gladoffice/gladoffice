@@ -81,6 +81,15 @@ the format of its neighbour, not the colour a rule shows`.
 - Acceptance (unit, `apps/sheets/tests/table-filter-notice.test.ts`): `a filter of a file's table
 that cannot be changed says so where it is seen`.
 
+### Statistics in the status bar
+
+- Selected numbers show Average, Count and Sum, or whichever statistics are ticked in the status
+  bar's menu. Univer shows all but Count only when it is told how many of the cells are numbers, so
+  the ticks choose among what it would show and never take a value from it; until 2026-12-24 the
+  number was withheld unless Numerical Count was ticked, and only Count appeared.
+- Acceptance (unit, `apps/sheets/tests/status-bar-stats.test.ts`): `three numbers show the ticked
+statistics, whichever they are`.
+
 ### A new PivotTable
 
 - Refresh, Edit PivotTable, slicers and timelines work on what the file held when it was opened, so
@@ -92,4 +101,4 @@ that cannot be changed says so where it is seen`.
 `e2e/web/sheets-screen.spec.ts`: `Page Break Preview shows the pages of a landscape file and
 follows a filter`, `Find and Replace All find an accent stored as its own character`, `Paste
 says that the browser refuses the clipboard, and pastes nothing`, `a sheet renamed quickly at its
-tab is not left in a drag`.
+tab is not left in a drag`, `selected numbers show Average, Count and Sum in the status bar`.

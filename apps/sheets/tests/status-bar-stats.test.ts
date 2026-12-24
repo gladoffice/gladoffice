@@ -1,13 +1,16 @@
+import { FUNCTION_NAMES_MATH, FUNCTION_NAMES_STATISTICAL } from '@univerjs/engine-formula'
+import { StatusBarService } from '@univerjs/sheets-ui'
 import { describe, expect, it } from 'vitest'
 
 import {
   DEFAULT_STATUS_BAR_FUNCS,
-  filterStatusBarState,
+  installStatusBarStatsFilter,
   readStatusBarFuncs,
   STATUS_BAR_STATS_STORAGE_KEY,
   toggleStatusBarFunc,
   writeStatusBarFuncs,
 } from '../src/renderer/status-bar-stats'
+import type { UniverRuntime } from '../src/renderer/univer-state'
 
 function memoryStorage(initial: Record<string, string> = {}) {
   const map = new Map(Object.entries(initial))
@@ -48,19 +51,39 @@ describe('status bar statistics preference', () => {
     expect(readStatusBarFuncs(storage)).toEqual(['COUNT', 'MAX'])
   })
 
-  it('filters upstream values to the ticked functions and keeps the pattern', () => {
-    const state = {
+  // Univer shows Sum, Average, Min and Max only when it is told the two counts
+  it('three numbers show the ticked statistics, whichever they are', () => {
+    const service = new StatusBarService()
+    let ticked = [...DEFAULT_STATUS_BAR_FUNCS]
+    const filter = installStatusBarStatsFilter(
+      { univer: { __getInjector: () => ({ get: () => service }) } } as unknown as UniverRuntime,
+      () => ticked,
+    )
+    const shown = () => service.getState()?.values.map(({ func, value }) => [func, value])
+    service.setState({
       values: [
-        { func: 'COUNTA', value: 3 },
-        { func: 'SUM', value: 6 },
-        { func: 'MIN', value: 1 },
+        { func: FUNCTION_NAMES_MATH.SUM, value: 6 },
+        { func: FUNCTION_NAMES_STATISTICAL.MAX, value: 3 },
+        { func: FUNCTION_NAMES_STATISTICAL.MIN, value: 1 },
+        { func: FUNCTION_NAMES_STATISTICAL.COUNTA, value: 3 },
+        { func: FUNCTION_NAMES_STATISTICAL.COUNT, value: 3 },
+        { func: FUNCTION_NAMES_STATISTICAL.AVERAGE, value: 2 },
       ],
       pattern: '0.00',
-    }
-    expect(filterStatusBarState(state, ['SUM'])).toEqual({
-      values: [{ func: 'SUM', value: 6 }],
-      pattern: '0.00',
     })
-    expect(filterStatusBarState(null, ['SUM'])).toBeNull()
+    expect(shown()).toEqual([
+      ['SUM', 6],
+      ['COUNTA', 3],
+      ['AVERAGE', 2],
+    ])
+    expect(service.getState()?.pattern).toBe('0.00')
+    ticked = ['MIN']
+    filter.refresh()
+    expect(shown()).toEqual([['MIN', 1]])
+    ticked = []
+    filter.refresh()
+    expect(shown()).toEqual([])
+    service.setState(null)
+    expect(shown()).toEqual([])
   })
 })

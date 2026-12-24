@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Sheets on screen (docs/spec/editors/spreadsheet-screen.md): Find with accents, Page Break
-// Preview of a landscape file, and Paste where the browser refuses the clipboard.
+// Preview of a landscape file, the statistics, and Paste where the browser refuses the clipboard.
 import { expect, test } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 import JSZip from 'jszip'
 import { allowClipboard, clipboardTestOptions, editor, fallbackFileApis, openFile } from './helpers'
-import { api, newSheet, select } from './sheets-nightly-helpers'
+import { api, fill, newSheet, select } from './sheets-nightly-helpers'
 
 test.use(clipboardTestOptions)
 
@@ -118,6 +118,14 @@ test('a sheet renamed quickly at its tab is not left in a drag', async ({ page }
   await expect.poll(() => longPresses.evaluate(({ count }) => count)).toBe(2)
   await expect(tab).toHaveText('Costs')
   await expect(tab).not.toHaveCSS('position', 'fixed')
+})
+
+test('selected numbers show Average, Count and Sum in the status bar', async ({ page }) => {
+  const frame = await newSheet(page)
+  await fill(frame, 'A1', [[1], [2], [3]])
+  await select(frame, 'A1:A3')
+  for (const text of ['Average: 2', 'Count: 3', 'Sum: 6'])
+    await expect(frame.getByText(text, { exact: true })).toBeVisible()
 })
 
 test('Paste says that the browser refuses the clipboard, and pastes nothing', async ({
