@@ -25,6 +25,8 @@ export default {
   'Paste data': 'Daten einfügen',
   'No table on the clipboard': 'Keine Tabelle in der Zwischenablage',
   // ── canvas
+  'Cells left empty, as they hold no number: {count}':
+    'Leer gelassene Zellen, da sie keine Zahl enthalten: {count}',
   'Your page is empty': 'Ihre Seite ist leer',
   'Press T for text, R for a rectangle — or drop an image here':
     'Drücken Sie T für Text, R für ein Rechteck — oder ziehen Sie ein Bild hierher',

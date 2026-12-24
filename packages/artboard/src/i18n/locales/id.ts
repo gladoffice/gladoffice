@@ -25,6 +25,8 @@ export default {
   'Paste data': 'Tempel data',
   'No table on the clipboard': 'Tidak ada tabel di papan klip',
   // ── canvas
+  'Cells left empty, as they hold no number: {count}':
+    'Sel yang dibiarkan kosong karena tidak berisi angka: {count}',
   'Your page is empty': 'Halaman Anda kosong',
   'Press T for text, R for a rectangle — or drop an image here':
     'Tekan T untuk teks, R untuk persegi panjang — atau letakkan gambar di sini',

@@ -25,6 +25,7 @@ export default {
   'Paste data': 'הדבקת נתונים',
   'No table on the clipboard': 'אין טבלה בלוח ההעתקה',
   // ── canvas
+  'Cells left empty, as they hold no number: {count}': 'תאים שנותרו ריקים כי אין בהם מספר: {count}',
   'Your page is empty': 'העמוד שלך ריק',
   'Press T for text, R for a rectangle — or drop an image here':
     'לחץ T לטקסט, R למלבן — או גרור תמונה לכאן',

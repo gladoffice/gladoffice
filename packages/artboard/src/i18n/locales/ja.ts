@@ -25,6 +25,7 @@ export default {
   'Paste data': 'データを貼り付け',
   'No table on the clipboard': 'クリップボードに表が見つかりません',
   // ── canvas
+  'Cells left empty, as they hold no number: {count}': '数値がないため空欄にしたセル：{count}',
   'Your page is empty': 'このページは空です',
   'Press T for text, R for a rectangle — or drop an image here':
     'Tキーでテキスト、Rキーで長方形を追加できます。画像をここにドロップしても追加できます',

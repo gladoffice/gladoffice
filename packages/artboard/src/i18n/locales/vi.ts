@@ -25,6 +25,7 @@ export default {
   'Paste data': 'Dán dữ liệu',
   'No table on the clipboard': 'Không có bảng nào trong bộ nhớ tạm',
   // ── canvas
+  'Cells left empty, as they hold no number: {count}': 'Ô được để trống vì không chứa số: {count}',
   'Your page is empty': 'Trang của bạn đang trống',
   'Press T for text, R for a rectangle — or drop an image here':
     'Nhấn T để thêm văn bản, R để thêm hình chữ nhật — hoặc thả hình ảnh vào đây',

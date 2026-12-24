@@ -53,6 +53,8 @@ export const en = {
   // ── paste a table and chart data (docs/spec/conversions.md, Slides and Design)
   'Paste data': 'Paste data',
   'No table on the clipboard': 'No table on the clipboard',
+  'Cells left empty, as they hold no number: {count}':
+    'Cells left empty, as they hold no number: {count}',
   // ── canvas
   'Your page is empty': 'Your page is empty',
   'Press T for text, R for a rectangle — or drop an image here':

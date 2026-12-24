@@ -25,6 +25,8 @@ export default {
   'Paste data': 'วางข้อมูล',
   'No table on the clipboard': 'ไม่มีตารางในคลิปบอร์ด',
   // ── canvas
+  'Cells left empty, as they hold no number: {count}':
+    'เซลล์ที่เว้นว่างไว้เพราะไม่มีตัวเลข: {count}',
   'Your page is empty': 'หน้าของคุณยังว่างอยู่',
   'Press T for text, R for a rectangle — or drop an image here':
     'กด T เพื่อใส่ข้อความ กด R เพื่อสร้างสี่เหลี่ยมผืนผ้า — หรือวางรูปภาพที่นี่',

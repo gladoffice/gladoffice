@@ -597,7 +597,12 @@ exports as an HTML page`.
   `navigator.clipboard.read` (else `readText`); without permission it says to press
   Ctrl/⌘+V, whose paste event needs none. A grid smaller than two by two, or a clipboard
   with no table, leaves the data as it is and says "No table on the clipboard"; a single
-  value pasted into a field stays in that field.
+  value pasted into a field stays in that field. Numbers, typed ones too, are read as the
+  Region writes them (shell.md, Numbers in chart tables), a scatter chart's x values too;
+  cells with a text that is no number are left empty and counted in a message. A scatter
+  chart's row without an x keeps its values in the data sheet and is drawn nowhere: not on the
+  canvas, in the .pptx or in any other export; when no row has a readable x, the points stand
+  at 1 to n, as in Excel.
 
 As built (2026-11-12):
 
@@ -634,6 +639,7 @@ Acceptance (`packages/artboard/src/export/handouts.test.ts`, `images.test.ts`,
 - `an HTML table and TSV text paste as a table element`
 - `text pasted inside a text box stays text`
 - `Paste data fills the chart grid from TSV and from an HTML table`
+- `Paste data reads the numbers as the Region writes them`
 
 E2E (`e2e/web/slides-conversions.spec.ts`, as built: `slides-convert.spec.ts` already holds
 the office converter's Slides tests): `a deck exports handouts as a Word file`, `a deck
@@ -1433,7 +1439,8 @@ and XML parse, EPUB layout, MOBI header, CSV rows, archive entries, the music fi
 `.gladmusic` with all its bars). Markdown and Word → EPUB embed a picture that is a file
 beside the source (as Markdown → Word does) by handing it to the EPUB writer as a `data:`
 URL; a picture that cannot be read (missing, remote, outside the allowed roots) is left out
-with its alt text and a `pictures_dropped` warning naming it. Word → HTML and EPUB keep a
+with its alt text and a `pictures_dropped` warning naming it, in the Word file too. A file
+is found by either Unicode form of its name (a folder copied from a Mac). Word → HTML and EPUB keep a
 picture that shares its paragraph with text (a picture and its caption, as LibreOffice and
 Word write them) in its place, with its Alt Text; Word → Markdown, which has no picture form,
 counts it in `skipped.images` and warns `images_dropped`, as for a picture of its own (td-cli,

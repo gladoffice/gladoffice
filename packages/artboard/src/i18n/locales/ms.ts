@@ -25,6 +25,8 @@ export default {
   'Paste data': 'Tampal data',
   'No table on the clipboard': 'Tiada jadual pada papan keratan',
   // ── canvas
+  'Cells left empty, as they hold no number: {count}':
+    'Sel yang dibiarkan kosong kerana tidak mengandungi nombor: {count}',
   'Your page is empty': 'Halaman anda kosong',
   'Press T for text, R for a rectangle — or drop an image here':
     'Tekan T untuk teks, R untuk segi empat tepat — atau lepaskan imej di sini',

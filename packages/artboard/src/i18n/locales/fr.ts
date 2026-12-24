@@ -25,6 +25,8 @@ export default {
   'Paste data': 'Coller les données',
   'No table on the clipboard': 'Aucun tableau dans le presse-papiers',
   // ── canvas
+  'Cells left empty, as they hold no number: {count}':
+    'Cellules laissées vides, faute de nombre : {count}',
   'Your page is empty': 'Votre page est vide',
   'Press T for text, R for a rectangle — or drop an image here':
     'Appuyez sur T pour du texte, R pour un rectangle — ou déposez une image ici',
