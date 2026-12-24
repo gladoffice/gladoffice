@@ -133,7 +133,9 @@ async function pack(url: string): Promise<{ base64: string; packed: PackedMedia 
  * The document's JSON as the reader keeps it, so that a file opens as it was written: `notes`
  * learns what the reader would reset. A document it would refuse is written as it is, with the
  * refusal in `notes`: a save never fails with the person's work only in the editor
- * (docs/spec/editors/design.md, Resets are named).
+ * (docs/spec/editors/design.md, Resets are named). A library picture's address, `asset:<file>`,
+ * passes as a picture and stays: the command line finds the file when it opens the design
+ * (docs/spec/ai.md, Template pictures).
  */
 function readableObject(doc: ArtboardDocument, notes = newNotes()): Record<string, unknown> {
   const copyOf = (d: ArtboardDocument) => gladDocumentFromWorker(gladDocumentForWorker(d))
@@ -143,9 +145,16 @@ function readableObject(doc: ArtboardDocument, notes = newNotes()): Record<strin
     forEachDocumentElement(copy, (el) => el.type === 'text' && normalizeText(el))
     const object = documentObject(copy)
     const resets: string[] = []
-    const read = parseGladModel(copyOf(object as never), { notes: { resets } })
+    const picture = 'data:image/png;base64,'
+    const checked = mapStrings(copyOf(object as never), (text) =>
+      text.startsWith('asset:') ? picture + text : text,
+    )
+    const read = documentObject(parseGladModel(checked, { notes: { resets } }))
     notes.resets?.push(...resets)
-    return resets.length ? documentObject(read) : object
+    if (!resets.length) return object
+    return mapStrings(read, (text) =>
+      text.startsWith(`${picture}asset:`) ? text.slice(picture.length) : text,
+    ) as Record<string, unknown>
   } catch (error) {
     notes.resets?.push(error instanceof Error ? error.message : String(error))
     return documentObject(doc)

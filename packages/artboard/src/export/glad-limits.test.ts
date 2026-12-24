@@ -6,7 +6,7 @@ import { applyDesignOps, designOpCatalogBody } from '../agent/design-ops'
 import { registerFlyThroughOps } from '../agent/fly-through-ops'
 import { registerVideoOps } from '../agent/video-ops'
 import type { ArtboardDocument, ChartElement, DocKind, TextElement } from '../types'
-import { createDocument } from '../utils/factory'
+import { createDocument, createImage } from '../utils/factory'
 import { gladEntries, readGladEntries } from './glad-codec'
 import { ELEMENT_FIELDS } from './glad-fields'
 import { LIMITS } from './glad-limits'
@@ -252,6 +252,18 @@ describe('a save', () => {
     }
     const pages = [{ ...doc.pages[0]!, elements: [tidied] }]
     expect(await leftOut({ ...doc, pages } as ArtboardDocument)).toEqual([])
+  })
+
+  it("keeps a library picture's address, also when it resets something else", async () => {
+    const picture = createImage({ src: 'asset:scene.webp' })
+    for (const columnGap of [20, 2001]) {
+      const pages = [{ ...doc.pages[0]!, elements: [{ ...text, columnGap }, picture] }]
+      const resets: string[] = []
+      const entries = await gladEntries({ ...doc, pages }, undefined, { resets })
+      expect(resets).toHaveLength(columnGap > 2000 ? 1 : 0)
+      const written = [...entries.values()].map((bytes) => new TextDecoder().decode(bytes))
+      expect(written.join('')).toContain('"asset:scene.webp"')
+    }
   })
 
   it('of a document its reader refuses is still written, and says why', async () => {
