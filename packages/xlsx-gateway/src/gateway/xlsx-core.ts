@@ -19,6 +19,7 @@ import type {
   WorkbookStyleEdit,
   WorkbookVisualEdit,
 } from '../shared/edit-schemas'
+import * as numfmt from 'numfmt'
 import { spillsDynamicArray, withFutureFunctionMarkers } from './future-functions'
 import { decodeXlsxEscapes, encodeXlsxEscapes } from './xlsx-escapes'
 import { MINIMAL_STYLESHEET_XML } from './xlsx-default-styles'
@@ -35,6 +36,7 @@ import {
 } from './xlsx-drawing-add'
 import { applyTableAdditions, type TableArea } from './xlsx-table-add'
 import { applyTableEdits, type TableEdit } from './xlsx-table-edit'
+import { columnNameText, renameColumnsInFormula } from './xlsx-table-headers'
 import type { PivotFilterDef } from '../domain/pivot-filters'
 import {
   applyPivotAdditions,
@@ -56,7 +58,12 @@ import {
   withoutSpans,
 } from '@gladoffice/ooxml-repair/opc'
 import { PartNames } from './xlsx-part-names'
-import { editOpenTag, insertWorkbookChild, workbookElements } from './xlsx-workbook-xml'
+import {
+  editDefinedNameBodies,
+  editOpenTag,
+  insertWorkbookChild,
+  workbookElements,
+} from './xlsx-workbook-xml'
 import type {
   ParsedRelationship,
   SheetAllocation,
@@ -142,8 +149,11 @@ import {
 } from './xlsx-hyperlinks'
 import {
   applyStructuralOps,
+  editFormulaLocations,
   inferWorksheetAddresses,
   isShiftingOp,
+  listTableColumns,
+  parseTablePart,
   shiftChartReferences,
   shiftCrossSheetFormulas,
   shiftOwnTableFormulas,
@@ -1301,47 +1311,23 @@ export async function planCellEditsToXlsx(
     )
   }
   // Columns inserted inside a table got generated names during the structural
-  // pass. Excel requires each header cell to spell its column's name, so
-  // reconcile against the final cell content: adopt a header the same save
-  // wrote (unique-ified the way Excel does), or write the generated name into
-  // a still-empty header cell.
+  // pass. Excel requires each header cell to spell its column's name: write it into a
+  // still-empty header cell (syncTableHeaders takes the header the same save wrote).
   if (pendingTableColumnSyncs.length > 0) {
     const sharedStrings = await readSharedStrings(pkg)
     for (const sync of pendingTableColumnSyncs) {
       let worksheetXml = worksheetXmls.get(sync.sheetName)
       if (worksheetXml === undefined) continue
-      let tableXml = await pkg.readText(sync.partPath)
-      const names = new Set<string>()
-      for (const match of tableXml.matchAll(/<tableColumn\b[^>]*?\bname="([^"]*)"/g)) {
-        names.add(decodeXmlText(match[1] ?? '').toLowerCase())
-      }
       for (const insertion of sync.insertions) {
         if (insertion.headerRow === null) continue
         for (const column of insertion.columns) {
           const address = toA1Address(insertion.headerRow, column.column)
           const header = readHeaderCellText(worksheetXml, address, sharedStrings)
-          if (header.kind === 'blank') {
-            worksheetXml = writeHeaderCellText(worksheetXml, address, column.name)
-            continue
-          }
-          if (header.kind !== 'text') continue
-          const unique = uniqueTableColumnName(header.text, names, column.name)
-          // A non-string header (number/boolean) only adopts its text form
-          // when unique as-is — the stored value is never rewritten.
-          if (!header.plain && unique !== header.text) continue
-          if (unique.toLowerCase() !== column.name.toLowerCase()) {
-            names.delete(column.name.toLowerCase())
-            names.add(unique.toLowerCase())
-            tableXml = renameTableColumn(tableXml, column.id, unique)
-          }
-          if (header.plain && unique !== header.text) {
-            worksheetXml = writeHeaderCellText(worksheetXml, address, unique)
-          }
+          if (header.kind !== 'blank') continue
+          worksheetXml = writeHeaderCellText(worksheetXml, address, column.name)
         }
       }
       worksheetXmls.set(sync.sheetName, worksheetXml)
-      pkg.write(sync.partPath, tableXml)
-      touchedEntries.add(sync.partPath)
     }
   }
 
@@ -1519,6 +1505,26 @@ export async function planCellEditsToXlsx(
     await applyTableAdditions(pkg, resolvedTables, touchedEntries)
   }
 
+  const columnRenames = new Map<string, Map<string, string>>()
+  for (const sheetName of cellMutationSheets) {
+    const written = [fillsBySheet.get(sheetName) ?? [], editsBySheet.get(sheetName) ?? []] as const
+    const path = worksheetPaths.get(sheetName)
+    if (path) await syncTableHeaders(pkg, path, ...written, columnRenames, touchedEntries)
+  }
+  if (columnRenames.size > 0) {
+    for (const path of [...sheetParts, ...addedSheetPaths, ...(await partsNamedBy(pkg, 'table'))]) {
+      // a part too large to load stops the save only when it may name a column
+      if (!(await pkg.canPatch(path)) && !(await pkg.containsText(path, '['))) continue
+      const xml = await pkg.readText(path)
+      const renamed = editFormulaLocations(xml, (text, kind) =>
+        kind === 'location' ? text : renameColumnsInFormula(text, columnRenames),
+      )
+      if (renamed === xml) continue
+      pkg.write(path, renamed)
+      touchedEntries.add(path)
+    }
+  }
+
   // New sparklines also run on the flushed worksheet XML (extLst is the
   // worksheet's last element, after tableParts).
   if (sparklineAdditions.length > 0) {
@@ -1568,6 +1574,11 @@ export async function planCellEditsToXlsx(
 
   if (definedNamesState !== null) {
     workbookXml = applyDefinedNamesState(workbookXml, definedNamesState)
+  }
+  if (columnRenames.size > 0) {
+    workbookXml = editDefinedNameBodies(workbookXml, (formula) =>
+      renameColumnsInFormula(formula, columnRenames),
+    )
   }
 
   if (workbookProtectionState !== null) {
@@ -2598,10 +2609,68 @@ function uniqueTableColumnName(text: string, taken: Set<string>, ownName: string
   }
 }
 
+/// Excel keeps a table's header cell and its column's name one text, and repairs a file where
+/// they differ: an edited header names its column, as text, unique, and never empty.
+async function syncTableHeaders(
+  pkg: PackageEditor,
+  worksheetPath: string,
+  fills: readonly BulkConstantFill[],
+  edits: readonly CellEdit[],
+  renames: Map<string, Map<string, string>>,
+  touched: Set<string>,
+): Promise<void> {
+  for (const [partPath, tableName] of await tablesOnSheet(pkg, worksheetPath)) {
+    let tableXml = await pkg.readText(partPath)
+    const { headerRows, startRow: row, startColumn } = parseTablePart(tableXml)
+    const cells = edits.filter((edit) => edit.writeValue && edit.row === row)
+    const spans = fills.filter((fill) => fill.startRow <= row && row <= fill.endRow)
+    if (headerRows === 0 || cells.length + spans.length === 0) continue
+    const sharedStrings = await readSharedStrings(pkg)
+    const columns = listTableColumns(tableXml).map(({ id, name }, index) => {
+      const at = startColumn + index
+      const edited =
+        cells.some((edit) => edit.column === at) ||
+        spans.some((fill) => fill.startColumn <= at && at <= fill.endColumn)
+      return { id, at, edited, name: decodeXlsxEscapes(name) }
+    })
+    const taken = new Set(columns.filter((c) => !c.edited).map((c) => c.name.toLowerCase()))
+    for (const { id, at, name } of columns.filter((column) => column.edited)) {
+      const address = toA1Address(row, at)
+      const worksheetXml = await pkg.readText(worksheetPath)
+      const header = readHeaderCellText(worksheetXml, address, sharedStrings)
+      // a formula's result is not known here: the cell and the name stay
+      if (header.kind === 'opaque') {
+        taken.add(name.toLowerCase())
+        continue
+      }
+      const shown = header.kind === 'text' ? header : { text: '', plain: false }
+      let { text } = shown
+      const pattern = cells.find((edit) => edit.column === at)?.style?.numberFormat
+      if (pattern && text !== '' && Number.isFinite(Number(text)) && !shown.plain) {
+        text = numfmt.format(pattern, Number(text), { throws: false })
+      }
+      for (let n = 1; text === ''; n += 1) if (!taken.has(`column${n}`)) text = `Column${n}`
+      const unique = uniqueTableColumnName(text, taken, '')
+      taken.add(unique.toLowerCase())
+      if (!shown.plain || unique !== shown.text) {
+        pkg.write(worksheetPath, writeHeaderCellText(worksheetXml, address, unique))
+        touched.add(worksheetPath)
+      }
+      if (unique === name) continue
+      tableXml = renameTableColumn(tableXml, id, unique)
+      const key = tableName.toLowerCase()
+      renames.set(key, (renames.get(key) ?? new Map()).set(name.toLowerCase(), unique))
+    }
+    pkg.write(partPath, tableXml)
+    touched.add(partPath)
+  }
+}
+
 function renameTableColumn(tableXml: string, id: number, name: string): string {
   return tableXml.replace(
     new RegExp(`(<tableColumn\\b[^>]*?\\bid="${id}"[^>]*?\\bname=")[^"]*(")`),
-    (_m, prefix: string, suffix: string) => `${prefix}${escapeXmlAttribute(name)}${suffix}`,
+    (_m, prefix: string, suffix: string) =>
+      `${prefix}${escapeXmlAttribute(columnNameText(name))}${suffix}`,
   )
 }
 
