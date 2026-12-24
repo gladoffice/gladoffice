@@ -5193,7 +5193,7 @@ fully transparent pixels` (`apps/pdf/tests/engine/convert.test.ts`).
     file's EXIF goes into a saved JPEG, WebP, PNG or PSD, its XMP into those and a TIFF, its
     IPTC into a JPEG, TIFF or PSD (a PSD's own XMP, our texts and paper, joins the carried
     one), and the text tags and resolution of a TIFF and the resolution of a PSD into their own
-    format, with a PSD's grid, global light and pixel shape. A PSD's layer colours, partial locks
+    format, the dots per inch of a PNG and of a JPEG into theirs, with a PSD's grid, global light and pixel shape. A PSD's layer colours, partial locks
     and empty layers stay too. Every Save of a tab carries from the file the tab opened, not from what its last
     Save wrote. The picture is saved upright, so the EXIF and XMP orientation is
     set to 1 (the command line turns a PNG as its EXIF says); the thumbnails in them are

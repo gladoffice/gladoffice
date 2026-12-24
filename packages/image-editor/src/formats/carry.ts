@@ -22,6 +22,8 @@ interface Parts {
   icc?: Uint8Array | undefined
   /** the browser converted the samples to sRGB from the file's profile */
   converted?: boolean
+  /** dots to a unit as the file has them: a PNG's pHYs, or the unit and dots of a JPEG's JFIF */
+  density?: Uint8Array | undefined
   /** a TIFF's own tags */
   tags?: Tag[]
   /** a PSD's settings of the whole document */
@@ -164,6 +166,7 @@ function partsOf(b: Uint8Array, raw: boolean): Parts {
       xmp: bodies(0xe1, XMP_ID)[0],
       iptc: resourcesIn(photoshop, 0, photoshop.length).get(IPTC),
       converted: jpegParts(b, 0xe2, ICC_ID).length > 0,
+      density: text(b, 6, 10) === 'JFIF' ? b.subarray(13, 18) : undefined,
     }
   }
   const chunks = webpChunks(b)?.list
@@ -205,9 +208,10 @@ function partsOf(b: Uint8Array, raw: boolean): Parts {
   }
 }
 
-function jpegWith(b: Uint8Array, { exif, xmp, iptc, icc }: Parts): Uint8Array {
+function jpegWith(b: Uint8Array, { exif, xmp, iptc, icc, density }: Parts): Uint8Array {
   const list = jpegSegments(b)?.list
   if (!list) return b
+  if (density?.length === 5 && text(b, 6, 10) === 'JFIF') b.set(density, 13)
   // a segment holds at most 65,533 bytes; a longer EXIF, XMP or IPTC does not fit a JPEG
   const segment = (marker: number, ...body: Uint8Array[]) => {
     const length = body.reduce((n, p) => n + p.length, 2)
@@ -411,7 +415,7 @@ function withParts(bytes: Uint8Array, parts: Parts, fromPng: boolean): Uint8Arra
   const icc = parts.icc && isRgbProfile(parts.icc) ? parts.icc : undefined
   const exif = parts.exif && uprightExif(parts.exif, !!parts.converted)
   const xmp = parts.xmp && uprightXmp(parts.xmp)
-  const { iptc, settings, tags = [] } = parts
+  const { iptc, settings, density, tags = [] } = parts
   if (tiffAt(bytes, 0)) {
     if (xmp) tags.push([XMP_TAG, 1, xmp])
     if (iptc) tags.push([IPTC_TAG, 7, iptc])
@@ -423,15 +427,16 @@ function withParts(bytes: Uint8Array, parts: Parts, fromPng: boolean): Uint8Arra
       ? psdWith(bytes, { exif, xmp, iptc, icc, settings: settings ?? [] })
       : bytes
   if (!isPng(bytes)) {
-    if (!webpChunks(bytes))
-      return exif || xmp || iptc || icc ? jpegWith(bytes, { exif, xmp, iptc, icc }) : bytes
+    if (!webpChunks(bytes)) return jpegWith(bytes, { exif, xmp, iptc, icc, density })
     return exif || xmp || icc ? webpWith(bytes, { exif, xmp, icc }) : bytes
   }
-  if (!exif && !xmp && !icc) return bytes
+  const dots = density?.length === 9 && density
+  if (!exif && !xmp && !icc && !dots) return bytes
   // an encoder's own sRGB chunk would contradict the profile
   const plain = icc ? withPngChunks(bytes, new Uint8Array(), new Set(['sRGB'])) : bytes
   return withChunksAfterHead(plain, [
     ...(icc ? [pngChunk('iCCP', concat([ascii('ICC\0\0'), zlibSync(icc)]))] : []),
+    ...(dots ? [pngChunk('pHYs', dots)] : []),
     ...(exif ? [pngChunk('eXIf', exif)] : []),
     // a PNG's own text chunks are carried whole already (withPngInfo)
     ...(xmp && !fromPng
