@@ -22,8 +22,48 @@ describe('formula syntax', () => {
       '=Table1[[#This Row],[Price]]',
       '=A1%',
       '={1,2;3,4}',
+      '=SUM({1;2},A1)&";"',
+      "='a;b'!A1",
+      '=SUM(Table1[a;b])',
     ])
       expect(formulaSyntaxError(ok), ok).toBeUndefined()
+  })
+
+  it('refuses a ";" between arguments, which a file never holds, with the way to write it', async () => {
+    for (const bad of ['=SUM(C2;C5)', '=IF(A1;{1;2};3)', '=IF(A1=";";1,2)'])
+      expect(formulaSyntaxError(bad), bad).toMatch(/";" between arguments.*with ","/)
+    const dir = tempDir()
+    const book = await makeWorkbook(dir)
+    const before = readFileSync(book)
+    const ops = join(dir, 'ops.json')
+    for (const op of [
+      { op: 'setFormula', address: 'C2', formula: '=SUM(B2;B3)' },
+      { op: 'setCell', address: 'C2', value: '=SUM(B2;B3)' },
+      { op: 'addDefinedName', name: 'Both', ref: 'SUM(Sales!B2;Sales!B3)' },
+      {
+        op: 'setDataValidation',
+        range: 'B2:B3',
+        validation: { kind: 'formula', formula: '=AND(B2>1;B2<5)' },
+      },
+      ...[
+        { kind: 'formula', formula: '=AND(B2>1;B2<5)', format: { bold: true } },
+        { kind: 'dataBar', max: { type: 'formula', value: '=MAX(B2;B3)' } },
+        {
+          kind: 'iconSet',
+          icons: '3Arrows',
+          thresholds: [
+            { type: 'percent', value: 33 },
+            { type: 'formula', value: '=MAX(B2;B3)' },
+          ],
+        },
+      ].map((rule) => ({ op: 'addConditionalFormat', range: 'B2:B3', rule })),
+    ]) {
+      writeFileSync(ops, JSON.stringify([op]))
+      const r = (await run(['sheet', 'apply', book, '--ops', ops, '--json'])).json()
+      expect(r, op.op).toMatchObject({ status: 'error', code: 'op_rejected' })
+      expect(r.message).toContain('";" between arguments')
+    }
+    expect(readFileSync(book).equals(before)).toBe(true)
   })
 
   it('refuses an unparseable formula and writes nothing, in ops, cells and new workbooks', async () => {

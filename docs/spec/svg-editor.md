@@ -116,16 +116,29 @@ right-click`.
   `request('save')` on Mod+S, exports through `context.exportFile`, and opens a derived
   document (an imported Lottie file) through `context.openNew`.
 - **A large drawing opens in steps** (2026-12-23), so the window answers between them: the
-  markup is parsed once and imported in one task (about 1 s of work for 17,000 paths, still
-  to be split), the page gets a turn before the editor mounts, and the canvas first
-  draws at most 100 layers of each list (the drawing's, a group's), then half as many more a
-  turn until every list is whole (`CanvasStage/first-draw.svelte.ts`). From then on, and in a
-  drawing without a longer list, every change draws at once. The model, the Layers panel,
-  saving and exports have every layer from the start; the drawing ends the same. Acceptance:
-  `a long layer list is drawn in steps, in order, then whole`, `a layer added after the first
-draw shows at once` (`CanvasStage.first-draw.test.ts`), `the import parses the markup once`
-  (`io/svg-file.test.ts`); E2E (`e2e/web/large-open.spec.ts`): `a large SVG opens whole in the
-SVG Vector editor and as a picture`.
+  markup is parsed once (one task, the browser's own parser) and imported element by element
+  in 12 ms slices (`readSvgFileInSlices`: one generator, which the CLI, the agent and Code mode
+  run at once as `readSvgFile`, so the model is the same; it needs the DOM and measures text and
+  kept markup in the page, so it cannot run in a worker). The editor mounts once the whole
+  drawing is read: until then the tab is loading, with nothing to edit, undo or save. A tab
+  closed meanwhile stops the reading (`EditorContext.closed`) and shows no notice. Kept markup is
+  measured in one hidden, unanimated copy per file, so two files opened together do not disturb each
+  other. The canvas then first draws 500 layers of the whole drawing,
+  whatever groups they are in, then half as many more a turn, in drawing order, until it is whole
+  (`CanvasStage/first-draw.svelte.ts`). A layer added meanwhile, and every change after it or
+  in a smaller drawing, draws at once. The model, the Layers panel, undo, saving and exports have
+  every layer from the first step; the drawing ends the same. A file saved by this editor is
+  checked against its model (`markupDiffers`) in one task, not split. Acceptance:
+  `a long layer list: drawn in steps, in order, then whole`, `many short groups: drawn in steps,
+in order, then whole`, `an edit and its undo during the first draw show at once, and the rest
+still comes`, `a layer added after the first draw shows at once`
+  (`CanvasStage.first-draw.test.ts`), `the import parses the markup once`, `a file read in slices
+is the same drawing, two at once too, and the page gets turns` (`io/svg-file.test.ts`), `a file
+still being read has no editor yet, and none that shows a part of it`, `a tab closed while its file is read stops the
+reading and shows no notice` (`mount.test.ts`), `two drawings imported in turn are each mounted once,
+still, and one stopped leaves none` (`utils/svg-measure.test.ts`); E2E
+  (`e2e/web/large-open.spec.ts`): `a large SVG opens whole in the SVG Vector editor and as a
+picture`, `large SVGs opened together, one closed while it loads, open whole`.
 - **State:** all editor state is per instance (several SVG tabs at once), created by
   `mountEditor` and released by `dispose()`: no module-level stores, window listeners or
   timers outlive a tab.
@@ -294,6 +307,16 @@ recolours: the merged model keeps both`. Every animated sample, library asset an
   to the inch: `in`, `cm`, `mm`, `pt`, `pc`), so a drawing of `width="100mm"` keeps its
   look. Acceptance (`io/svg-import.test.ts`): `width and height in physical units become
 CSS px when there is no viewBox` (test depth, 2026-11-19).
+  **A save writes the root's own size back** (2026-12-24): its `width` and `height` as they
+  were written, units and percentages included, and none where the file had none; a size of 0
+  is not kept. The `viewBox` is the artboard; a root that had none gets one where its size is
+  fixed (px or a physical unit), and the artboard's px as its size too unless it gave both sides. A resized artboard scales the lengths, each side by its own
+  factor (a percentage stays), so undoing the resize gives the first size again; a root with
+  neither a `viewBox` nor a fixed size then gets the artboard's px. The model keeps them in
+  `preserved.rootAttributes`, where `viewBox` is the artboard they were written for (two
+  numbers in place of four when the file had none); older versions read past them. The CLI,
+  Code mode and SVG exports write the same; frames for PNG, video and PDF, and of an
+  animated drawing in a Design video (`artwork.test.ts`), have the artboard's px. Acceptance: `io/svg-save-keeps.test.ts`, `a Save keeps the root's own size`.
 - **Import safety** (2026-11-23 audit of opened files; owner decisions 2026-11-23 and
   2026-11-24). Everything an opened, pasted or library SVG brings that reaches the canvas
   (markup the editor keeps as it is, `<defs>`, kept attributes, the metadata model's
@@ -317,8 +340,14 @@ frame onto the page`). Dropping them is no stripping: no notice;
     fragment (`#id`), on `<image>`/`<feImage>`/`<img>` also an embedded picture
     (`data:image/…`, `blob:`) or a path next to the file, on `<a>` also an `http(s):` or
     `mailto:` link (it loads nothing until clicked); a `url(…)` in any value only a
-    fragment or an embedded picture. A modelled `<image>` from another site loses its
-    address;
+    fragment or an embedded picture. A modelled `<image>` from another
+    site (or with a `file:` or root path) shows nothing and keeps its address as inert data
+    (`data-gladoffice-href` in the layer's `attrs`), which the canvas, previews and rendered
+    frames never have as an `href`; a saved file, an exported SVG and Code mode's text do,
+    and `svg_read` reports it; kept markup loses an attribute of that name
+    (2026-12-24, `io/svg-save-keeps.test.ts`: `a Save keeps a web picture's address`). An
+    `<image>` in a `<pattern>`, a `<symbol>` or other kept markup still loses it, with the
+    notice below;
   - SMIL stays (`<animate>`, `<animateTransform>`, `<animateMotion>`, `<mpath>`,
     `<set>`), except an animation of `href`, `xlink:href`, `src`, `style` or an event
     attribute, or one whose `values`/`to`/`from`/`by` hold `javascript:` or a remote

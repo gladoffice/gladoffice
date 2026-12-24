@@ -11,6 +11,7 @@
   } from '../../slides/review'
   import { getEditorConfig } from '../config'
   import { copiesPrompt } from '../../host/ai-mode'
+  import { toastWithUndo } from '../actions'
   import { toast } from '../overlays.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { locale } from '../../i18n/locale.svelte'
@@ -42,11 +43,11 @@
         toast(spelling ? t('Spelling checked. Nothing to fix.') : t('Nothing to translate.'))
         return
       }
-      toast(
+      toastWithUndo(
         spelling
           ? t('Spelling checked. Paragraphs changed: {count}.', { count: result.changed })
           : t('Slide translated. Paragraphs changed: {count}.', { count: result.changed }),
-        { action: { label: t('Undo'), onClick: () => editor.undo() }, duration: 10_000 },
+        10_000,
       )
     } finally {
       busy = false

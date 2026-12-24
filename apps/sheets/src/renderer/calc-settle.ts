@@ -3,12 +3,56 @@
 // open (quality.md, Budgets).
 import { ICommandService, LifecycleService, LifecycleStages } from '@univerjs/core'
 
-import { calculateNow, START_MUTATION } from './calc-options'
-import type { UniverRuntime } from './univer-state'
+import {
+  awaitsResults,
+  awaitsStart,
+  calculateNow,
+  calculationEnded,
+  START_MUTATION,
+} from './calc-options'
+import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 
-const NOTIFICATION_MUTATION = 'formula.mutation.set-formula-calculation-notification'
-/// FormulaExecutedStateType.STOP_EXECUTION (@univerjs/engine-formula)
-const STOP_EXECUTION = 1
+/// How long an export waits for the recalculation.
+const SETTLE_MS = 30_000
+/// An edit's own calculation begins within this; a full one, many times as long, is asked for
+/// only without it.
+const START_MS = 1000
+
+/** `applied`, or false when it takes longer than an export waits. */
+export async function inSettleTime(applied: Promise<boolean>): Promise<boolean> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const late = new Promise<false>((resolve) => {
+    timer = setTimeout(() => resolve(false), SETTLE_MS)
+  })
+  try {
+    return await Promise.race([applied, late])
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+/**
+ * Waits until the edits made so far, and during the wait, have their results (spreadsheet.md,
+ * An edit's results); false when that takes longer than an export waits.
+ */
+export async function settleEdits(
+  runtime: UniverRuntime,
+  state: LazyWorkbookState | null,
+): Promise<boolean> {
+  const since = Date.now()
+  let asked = since
+  while (awaitsResults(runtime, state)) {
+    const now = Date.now()
+    if (now - since > SETTLE_MS) return false
+    if (!awaitsStart(runtime)) asked = now
+    else if (now - asked > START_MS) {
+      asked = now
+      calculateNow(runtime)
+    }
+    await new Promise((resolve) => setTimeout(resolve, 20))
+  }
+  return true
+}
 
 /**
  * Calculate Now, resolved once its results are in the cells (conversions.md, Formula results
@@ -32,12 +76,7 @@ export async function calculateNowApplied(runtime: UniverRuntime): Promise<void>
           (command.params as { forceCalculation?: boolean } | undefined)?.forceCalculation === true
         return
       }
-      if (command.id !== NOTIFICATION_MUTATION || !forced) return
-      const state = (command.params as { functionsExecutedState?: number } | undefined)
-        ?.functionsExecutedState
-      // Univer reports a stop twice, the second time after the restart has begun
-      if (state === undefined || state === STOP_EXECUTION) return
-      // the engine applies the results to the cells before it sends this notification
+      if (!forced || !calculationEnded(command)) return
       listener.dispose()
       resolve()
     })

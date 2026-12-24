@@ -30,6 +30,7 @@ afterEach(async () => {
   documentStore.getState().close();
   document.body.replaceChildren();
   vi.useRealTimers();
+  vi.unstubAllGlobals();
 });
 
 function render() {
@@ -96,12 +97,13 @@ it('PDF Find searches real text again after query, option and document changes',
     bytes: new Uint8Array(readFileSync('tests/fixtures/subset-fonts.pdf')),
   });
   vi.useFakeTimers();
+  // fake timers do not hold message tasks: without this the search ends at any time
+  vi.stubGlobal('scheduler', { yield: async () => {} });
   const view = render();
   const input = view.getByTestId('find-input');
   // the debounce, then the search's page-by-page steps to its end
   const search = async () => {
     await vi.advanceTimersByTimeAsync(150);
-    await vi.runAllTimersAsync();
     flushSync();
   };
   flushSync(() => fireEvent.input(input, { target: { value: 'FOX' } }));
@@ -137,14 +139,21 @@ it('PDF Find shows no count while a search has found nothing yet', async () => {
     bytes: new Uint8Array(readFileSync('tests/fixtures/subset-fonts.pdf')),
   });
   vi.useFakeTimers();
+  // the search stays between two pages until the test lets it go on
+  let goOn!: () => void;
+  const held = new Promise<void>((resolve) => (goOn = resolve));
+  const yielded = vi.fn(() => held);
+  vi.stubGlobal('scheduler', { yield: yielded });
   const view = render();
   const input = view.getByTestId('find-input');
   flushSync(() => fireEvent.input(input, { target: { value: 'zebra' } }));
   // the debounce has passed and the search runs: no verdict yet
   await vi.advanceTimersByTimeAsync(150);
   flushSync();
+  expect(yielded).toHaveBeenCalled();
   expect(view.getByTestId('find-count')).toHaveTextContent(/^$/);
-  await vi.runAllTimersAsync();
+  goOn();
+  await vi.advanceTimersByTimeAsync(0);
   flushSync();
   expect(view.getByTestId('find-count')).toHaveTextContent('No matches');
 });

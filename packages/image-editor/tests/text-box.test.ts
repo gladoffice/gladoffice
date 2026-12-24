@@ -111,6 +111,18 @@ describe('the text box', () => {
     expect($('[data-pe-text]')).toBeNull()
   })
 
+  it('a tap on the picture commits the word a phone keyboard still composes', async () => {
+    const { $, doc, area } = await openBox('Summer ')
+    await fireEvent.compositionStart(area)
+    // the word at the end of the text, as the keyboard writes it: no compositionend yet
+    ;(area.querySelector('span')!.firstChild as Text).data = 'Summer party'
+    await fireEvent.input(area, { isComposing: true, data: 'party' })
+    const at = { clientX: 60, clientY: 60, button: 0, pointerId: 1, pointerType: 'touch' }
+    await fireEvent.pointerDown($('[data-pe-canvas]')!, { ...at, buttons: 1 })
+    await waitFor(() => expect(doc.layers).toHaveLength(2), { timeout: 5000 })
+    expect(doc.layers[1]!.text?.spec.value).toBe('Summer party')
+  })
+
   it('a font or size change applies to the open box', async () => {
     const { $, area } = await openBox()
     const size = $<HTMLInputElement>('[data-pe-font-size]')!
@@ -134,7 +146,8 @@ describe('the text box', () => {
     const { $, doc, area } = await openBox()
     await fireEvent.click($('[data-pe-text-style="italic"]')!)
     await waitFor(() => expect(area.innerHTML).toContain('italic'))
-    await fireEvent.keyDown(area, { key: 'z', ctrlKey: true })
+    // a Russian Z, by its place
+    await fireEvent.keyDown(area, { key: 'я', code: 'KeyZ', ctrlKey: true })
     expect(area.innerHTML).not.toContain('italic')
     expect(textOf(area)).toBe('Hello')
     await fireEvent.keyDown(area, { key: 'z', ctrlKey: true, shiftKey: true })

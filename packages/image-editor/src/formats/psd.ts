@@ -64,6 +64,28 @@ function place(image: PixelData, left: number, top: number, width: number, heigh
   return out
 }
 
+/** whether a layer's image shows anything outside the picture, which `place` cuts off */
+function reachesOutside(image: PixelData, left: number, top: number, w: number, h: number) {
+  if (left >= 0 && top >= 0 && left + image.width <= w && top + image.height <= h) return false
+  for (let y = 0, a = 3; y < image.height; y++)
+    for (let x = 0; x < image.width; x++, a += 4)
+      if (image.data[a] && (x < -left || y < -top || x >= w - left || y >= h - top)) return true
+  return false
+}
+
+/** Blend If set on a layer: a range that is not the whole 0 to 255 */
+const blendsIf = (r: NonNullable<PsdLayer['blendingRanges']>) =>
+  [
+    r.compositeGrayBlendSource,
+    r.compositeGraphBlendDestinationRange,
+    ...r.ranges.flatMap((x) => [x.sourceRange, x.destRange]),
+  ].some((range) => range.join() !== '0,0,255,255')
+
+/** a mask's density under 100 % or a feather, which Photoshop applies as it draws */
+const softens = (m: NonNullable<PsdLayer['mask']>) =>
+  Math.min(m.userMaskDensity ?? 1, m.vectorMaskDensity ?? 1) < 1 ||
+  !!(m.userMaskFeather || m.vectorMaskFeather)
+
 /** our blend modes as PSD names them */
 const BLENDS: Record<BlendMode | 'passThrough', PsdBlend> = {
   normal: 'normal',
@@ -146,6 +168,9 @@ export function decodePsd(file: Uint8Array): {
       if (effectsLost(layer.effects, !layer.children && !layer.adjustment)) loses.add('effects')
       if (layer.blendMode && !FROM_PSD.has(layer.blendMode)) loses.add('blends')
       if (layer.clipping) loses.add('masks')
+      if ((layer.fillOpacity ?? 1) < 1) loses.add('fill')
+      if (layer.blendingRanges && blendsIf(layer.blendingRanges)) loses.add('blendIf')
+      if (layer.mask && softens(layer.mask)) loses.add('maskEdges')
       const data: LayerData = {
         name: layer.name ?? '',
         visible: !layer.hidden,
@@ -184,6 +209,10 @@ export function decodePsd(file: Uint8Array): {
         // a vector shape layer (Layer model › Shape layers); without pixels it is drawn
         shapeFromPsd(layer, data, width, height)
         if (layer.vectorMask && !data.shape) loses.add('masks')
+        // a shape keeps its whole outline, so only its drawing is cut
+        const { imageData: image, left = 0, top = 0 } = layer
+        if (image && !data.shape && reachesOutside(image, left, top, width, height))
+          loses.add('outside')
         if (!data.pixels.width) continue
       } else {
         // a fill layer (a colour, gradient or pattern over the whole picture) has no pixels

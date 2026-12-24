@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
-import type { Schema } from '@tiptap/pm/model'
-import type { Transaction } from '@tiptap/pm/state'
+import type { Node as PmDocNode, Schema } from '@tiptap/pm/model'
+import { EditorState, type Transaction } from '@tiptap/pm/state'
+import type { Step } from '@tiptap/pm/transform'
+import { recordedChanges, UNTRACKED_NOTE } from './held-marks'
 import { isTrackedDeleted } from './doc-utils'
 import { styleOpDefs, type AiStyleAccess } from './style-ops'
 import { fieldOpDefs } from './field-ops'
@@ -126,6 +128,12 @@ export interface Op {
   [key: string]: unknown
 }
 
+/** text outside the body that findReplace does not change, named for the model */
+export interface FindPlace {
+  name: string
+  text: string
+}
+
 export interface OpContext {
   /** numbering context so converted list items join real docx numbering on save */
   numIds?: { bullet: string | null; ordered: string | null } | null
@@ -158,6 +166,8 @@ export interface OpContext {
   contentWidthPx?: (blockIndex: number) => number | null
   /** the opened file's w14:paraId by docxIndex, for { id } targets (docs/spec/agent-editors.md, Docs block ids) */
   paraIdOf?: ParaIdLookup
+  /** headers, footers, notes and comments, for findReplace over the whole document */
+  outsideBody?: () => FindPlace[]
 }
 
 export interface OpResult {
@@ -644,6 +654,21 @@ export function deletedBlockCount(editor: Editor, given: unknown, paraIdOf?: Par
   return deleted.size
 }
 
+type Edit = { name: string; before: PmDocNode; steps: Step[] }
+
+/** The recorder runs once, over the whole call; run on each op alone it tells which ones it covers. */
+function reportUnrecorded(editor: Editor, edits: Edit[], reports: string[]): void {
+  if (edits.length < 2 || !editor.storage.trackChanges?.enabled) return
+  const plugins = editor.state.plugins.filter((plugin) => plugin.spec.appendTransaction)
+  const missed = edits.filter(({ before, steps }) => {
+    const state = EditorState.create({ doc: before, plugins })
+    const tr = state.tr
+    for (const step of steps) tr.step(step)
+    return recordedChanges(state.applyTransaction(tr).state.doc) === recordedChanges(before)
+  })
+  if (missed.length) reports.push(`${missed.map(({ name }) => name).join(', ')}: ${UNTRACKED_NOTE}`)
+}
+
 export function executeOps(editor: Editor, given: unknown, ctx: OpContext = {}): ExecuteOutcome {
   const ops = canonicalDocOps(given)
   if (!Array.isArray(ops) || ops.length === 0) return failure('ops must be a non-empty array')
@@ -685,6 +710,7 @@ export function executeOps(editor: Editor, given: unknown, ctx: OpContext = {}):
   const cells = ctx.selection ? ctx.selection.cells : editor.state.selection.ranges.length > 1
   const results: OpResult[] = []
   const reports: string[] = []
+  const edits: Edit[] = []
   try {
     for (const [op, def] of planned) {
       // selection positions mapped through the steps applied so far
@@ -694,9 +720,12 @@ export function executeOps(editor: Editor, given: unknown, ctx: OpContext = {}):
         cells,
       }
       const before = tr.doc
+      const done = tr.steps.length
       const resolved = withIdIndexes(op, tr.doc, ctx.paraIdOf)
       const result = def.apply(resolved, { tr, schema, sel, ctx, editor })
       results.push(result)
+      if (tr.steps.length > done)
+        edits.push({ name: `op #${ops.indexOf(op)} ${op.op}`, before, steps: tr.steps.slice(done) })
       if (result.report && ctx.source !== 'ui')
         reports.push(`op #${ops.indexOf(op)} ${op.op}: ${result.report}`)
       else if (op.target !== undefined && ctx.source !== 'ui') {
@@ -719,12 +748,14 @@ export function executeOps(editor: Editor, given: unknown, ctx: OpContext = {}):
       storage.enabled = true
       storage.author = ctx.track.author
       try {
+        reportUnrecorded(editor, edits, reports)
         editor.view.dispatch(tr)
       } finally {
         storage.enabled = prev.enabled
         storage.author = prev.author
       }
     } else {
+      if (ctx.source !== 'ui') reportUnrecorded(editor, edits, reports)
       editor.view.dispatch(tr)
     }
   }

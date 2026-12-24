@@ -46,7 +46,15 @@ export function artworkClock(svgText: string): ArtworkClock | null {
     if (!loop) return Math.min(Math.max(0, ms), duration)
     return ((ms % duration) + duration) % duration
   }
-  return { duration, loop, frameAt: (ms) => exportStaticSvg(project, moment(ms)) }
+  // a frame has the artboard's px: a percentage gives an image drawn on a canvas no size
+  const { preserved } = project
+  const frames = preserved
+    ? {
+        ...project,
+        preserved: { ...preserved, rootAttributes: { ...preserved.rootAttributes, viewBox: '' } },
+      }
+    : project
+  return { duration, loop, frameAt: (ms) => exportStaticSvg(frames, moment(ms)) }
 }
 
 /** A Lottie animation as an SVG editor file, with what the import left out. Throws on a file that is not Lottie. */

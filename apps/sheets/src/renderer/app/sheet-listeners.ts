@@ -26,6 +26,7 @@ import type { SheetsChrome } from '../../chrome/store.svelte'
 import {
   DOCS_NORMAL_EDITOR_UNIT_ID_KEY,
   DOCS_FORMULA_BAR_EDITOR_UNIT_ID_KEY,
+  IUndoRedoService,
   type IRange,
 } from '@univerjs/core'
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
@@ -132,6 +133,15 @@ export function installJournalListener(deps: JournalListenerDeps) {
     sparklineDisposablesRef,
     sparklineTimerRef,
   } = deps
+  /** the step an Undo or Redo is in, or else the newest one, still on top of the history */
+  const topStep = () => runtime.univer.__getInjector().get(IUndoRedoService).pitchTopUndoElement()
+  /** the Undo that brings deleted rows or columns back; its next cell write fills them */
+  let restoring: { step: unknown; filled: boolean; unmark: () => void } | undefined
+  const restore = () => (restoring?.step === topStep() ? restoring : undefined)
+  const reportMark = (state: LazyWorkbookState) => {
+    restore()?.unmark()
+    setPendingEdits(journalSize(state.editJournal))
+  }
   return runtime.univerAPI.addEvent(runtime.univerAPI.Event.CommandExecuted, (event) => {
     if (journalSuppression.active) return
     // The formula engine re-applies cached results with these execution
@@ -308,7 +318,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
       const noteSheetId = (params as { sheetId?: string }).sheetId ?? params.subUnitId
       if (noteSheetId) {
         recordNoteChange(state.editJournal, noteSheetId)
-        setPendingEdits(journalSize(state.editJournal))
+        reportMark(state)
       }
       return
     }
@@ -392,18 +402,18 @@ export function installJournalListener(deps: JournalListenerDeps) {
     }
     if (FILTER_MUTATIONS.has(event.id)) {
       recordFilterChange(state.editJournal, params.subUnitId)
-      setPendingEdits(journalSize(state.editJournal))
+      reportMark(state)
       return
     }
     if (CF_MUTATIONS.has(event.id)) {
       recordCfChange(state.editJournal, params.subUnitId)
-      setPendingEdits(journalSize(state.editJournal))
+      reportMark(state)
       return
     }
     if (DV_MUTATIONS.has(event.id)) {
       if (params.subUnitId) {
         recordDvChange(state.editJournal, params.subUnitId)
-        setPendingEdits(journalSize(state.editJournal))
+        reportMark(state)
       }
       return
     }
@@ -477,7 +487,16 @@ export function installJournalListener(deps: JournalListenerDeps) {
           ?.getSheetBySheetId(structuralSheetId)
           ?.getSheetName() ??
         state.file.sheets.find((sheet) => sheet.id === structuralSheetId)?.name
-      recordStructuralOp(state.editJournal, structuralSheetId, structuralOp, structuralSheetName)
+      const step = topStep()
+      const unmark = recordStructuralOp(
+        state.editJournal,
+        structuralSheetId,
+        structuralOp,
+        structuralSheetName,
+        step?.undoMutations.some((mutation) => mutation.params === params),
+      )
+      unmark?.()
+      restoring = unmark && { step, filled: false, unmark }
       // File visuals shift on-screen too (the save shifts the file's own
       // anchors and c:f refs independently); keeping the in-memory copy in
       // the new space keeps the preview and the live data sync honest.
@@ -560,6 +579,14 @@ export function installJournalListener(deps: JournalListenerDeps) {
       (event.params as { __splitChunk__?: boolean } | undefined)?.__splitChunk__ &&
       chunkOptions?.onlyLocal
     ) {
+      return
+    }
+    // the journal has the edits of the deleted lines back; their other cells are the file's
+    const filling = event.id === SET_RANGE_VALUES_MUTATION ? restore() : undefined
+    if (filling?.filled === false) {
+      filling.filled = true
+      const bounds = cellValueBounds(params.cellValue)
+      if (bounds) queueChartDataSync(params.subUnitId, bounds)
       return
     }
     const recorded =

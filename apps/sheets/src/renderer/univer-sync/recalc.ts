@@ -244,8 +244,9 @@ async function runFormulaRecalc(
     // The in-flight import that rejected this run may itself be superseded
     // (its success is discarded under the generation guard), so a busy pass
     // must re-queue or the workbook keeps cached values after the edit.
-    if (busy) {
-      setTimeout(() => {
+    if (busy && !state.recalc.timer) {
+      state.recalc.timer = setTimeout(() => {
+        state.recalc.timer = null
         if (lazyWorkbookRef.current !== state) return
         queueFormulaRecalc(runtime, lazyWorkbookRef, setMessage)
       }, RECALC_BUSY_RETRY_MS)

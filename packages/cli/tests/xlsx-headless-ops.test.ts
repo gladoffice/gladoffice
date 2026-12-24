@@ -60,6 +60,16 @@ it('sheet apply splits text to columns', async () => {
   expect([grid.get('A3')?.value, grid.get('C3')?.value]).toEqual(['d', 'e'])
 })
 
+it('sheet apply splits a long identifier whole', async () => {
+  const id = '12345678901234567890'
+  const file = await book(tempDir(), [[`Card,${id}`]])
+  const result = await apply(file, [
+    { op: 'textToColumns', sheet: 'table', range: 'A1:A1', delimiter: 'comma' },
+  ])
+  expect(result.code, result.stdout).toBe(0)
+  expect((await cells(file, SHEET)).get('B1')?.value).toBe(id)
+})
+
 it('sheet apply groups, ungroups and collapses rows and columns', async () => {
   const file = await book(tempDir(), [
     [1, 2, 3],

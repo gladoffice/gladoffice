@@ -212,7 +212,9 @@
                           {/each}
                         </span>
                       {/if}
-                      {#if system === 'windows'}
+                      {#if system === 'linux'}
+                        <small class="install-note">{t('installAppImageNote')}</small>
+                      {:else if system === 'windows'}
                         <small class="install-note">{t('installWindowsNote')}</small>
                       {/if}
                     </div>

@@ -354,4 +354,79 @@ describe('artboard render', () => {
     editor.undo()
     expect(titleText()).toContain('After')
   })
+
+  it('a restore never takes back what the person did after the snapshot', async () => {
+    const setup = async () => {
+      const doc = createDocument({ name: 'Deck', width: 1920, height: 1080 })
+      doc.kind = 'deck'
+      doc.pages[0]!.elements = [
+        Object.assign(createText({ text: 'Before', fontSize: 96, y: 100 }), { id: 'title' }),
+      ]
+      editor.loadDoc(doc)
+      const agent = createArtboardAgentSurface()
+      value(await agent.beginRun({ runId: 'p', attachmentIds: [] }))
+      const call = async (name: string, input: Record<string, unknown>) =>
+        value(await agent.execute({ runId: 'p', call: { id: name, name, input } }))
+      return {
+        snapshot: () => call('design_check', { snapshot: true }),
+        fix: (text: string) =>
+          call('design_apply', { ops: [{ op: 'setText', id: 'title', text }] }),
+        restore: async () =>
+          JSON.parse((await call('design_check', { restore: true })).output) as unknown,
+      }
+    }
+    const addSlide = () =>
+      editor.mapDocument((d) => void d.pages.push({ ...createPage(), name: 'Mine' }))
+    const mine = () => editor.doc.pages.some((page) => page.name === 'Mine')
+
+    // before, between and after the run's two steps
+    for (const at of [0, 1, 2]) {
+      const run = await setup()
+      await run.snapshot()
+      if (at === 0) addSlide()
+      await run.fix('One')
+      if (at === 1) addSlide()
+      await run.fix('Two')
+      if (at === 2) addSlide()
+      const now = editor.doc
+      expect(await run.restore()).toEqual({ restored: false, reason: 'edited' })
+      expect(editor.doc).toBe(now)
+      expect(mine()).toBe(true)
+    }
+
+    // the person undid a step of the run, and put their own in its place
+    const undone = await setup()
+    await undone.snapshot()
+    await undone.fix('One')
+    editor.undo()
+    addSlide()
+    expect(await undone.restore()).toEqual({ restored: false, reason: 'edited' })
+    expect(mine()).toBe(true)
+
+    // the person is typing: their words are in no history step yet
+    const typing = await setup()
+    await typing.snapshot()
+    await typing.fix('One')
+    editor.beginGesture()
+    editor.mapDocument((d) => void (d.pages[0]!.name = 'Typed'))
+    expect(await typing.restore()).toEqual({ restored: false, reason: 'edited' })
+    expect(editor.doc.pages[0]!.name).toBe('Typed')
+    editor.endGesture()
+
+    // fixes that changed nothing are no edit of the person's
+    const idle = await setup()
+    await idle.snapshot()
+    await idle.fix('Before')
+    expect(await idle.restore()).toEqual({ restored: false, reason: 'unchanged' })
+
+    // what the person did before the snapshot is part of it
+    const earlier = await setup()
+    await earlier.fix('One')
+    addSlide()
+    await earlier.snapshot()
+    await earlier.fix('Two')
+    expect(await earlier.restore()).toMatchObject({ restored: true })
+    expect(mine()).toBe(true)
+    expect(JSON.stringify(editor.doc.pages[0])).toContain('One')
+  })
 })

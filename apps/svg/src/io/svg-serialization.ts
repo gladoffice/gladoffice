@@ -7,6 +7,7 @@ import { drawnMarkers, markerColor, markerMarkup } from '../model/markers'
 import { isIdentityTransform } from '../model/geometry'
 import {
   SWATCH_ATTR,
+  WEB_ADDRESS,
   isGradient,
   type GradientPaint,
   type Paint,
@@ -502,6 +503,8 @@ function mergeAttributes(
   const merged: Attributes = { ...mapped }
   for (const [name, value] of Object.entries(node.attrs ?? {})) {
     if (name === 'id' || name === 'class' || merged[name] !== undefined) continue
+    // a picture put in the web picture's place
+    if (name === WEB_ADDRESS && merged.href) continue
     merged[name] = value
   }
   const id = context.elementIds.get(node.id)
@@ -509,6 +512,13 @@ function mergeAttributes(
   if (options.hidden) merged.display = 'none'
   return serializeAttributes(merged)
 }
+
+/**
+ * SVG text to write to a file, with each web picture's address as its `href`. Everything else
+ * (previews, frames) keeps the address under its inert name: what is drawn requests nothing.
+ */
+export const withWebAddresses = (svg: string): string =>
+  svg.replaceAll(` ${WEB_ADDRESS}="`, ' href="')
 
 function element(tag: string, attributes: string, inner: string): string {
   return inner === '' ? `<${tag}${attributes}/>` : `<${tag}${attributes}>${inner}</${tag}>`
@@ -732,7 +742,7 @@ export function serializeNodeElement(
           context,
           {
             ...common,
-            href: node.href,
+            href: node.href || (node.attrs?.[WEB_ADDRESS] ? undefined : ''),
             x: coordinate(offsetX),
             y: coordinate(offsetY),
             width: formatSvgNumber(node.width),
@@ -763,9 +773,39 @@ export function backgroundRect(project: Pick<Project, 'width' | 'height' | 'back
 }
 
 /**
+ * The root's size: the opened file's own width and height, scaled with the artboard
+ * (docs/spec/svg-editor.md, Imported size); else, and for a frame to draw, the artboard's.
+ */
+function rootSize(project: Project, kept?: Record<string, string>): Attributes {
+  const n = formatSvgNumber
+  const { width, height } = project
+  const artboard = {
+    width: n(width),
+    height: n(height),
+    viewBox: `0 0 ${n(width)} ${n(height)}`,
+  }
+  const [h0 = 0, w0 = 0, ...origin] = (kept?.viewBox ?? '').split(' ').map(Number).reverse()
+  if (!(w0 > 0 && h0 > 0)) return artboard
+  const same = n(w0) === artboard.width && n(h0) === artboard.height
+  if (!origin.length)
+    return same && kept?.width && kept.height
+      ? { width: kept.width, height: kept.height, viewBox: undefined }
+      : artboard
+  const scaled = (value: string | undefined, by: number) =>
+    same || value?.endsWith('%')
+      ? value
+      : value?.replace(/^\+?[\d.]+(e[-+]?\d+)?/i, (length) => n(Number(length) * by))
+  return {
+    width: scaled(kept?.width, width / w0),
+    height: scaled(kept?.height, height / h0),
+    viewBox: artboard.viewBox,
+  }
+}
+
+/**
  * `metadata` is trusted markup written first inside the root (the GladOffice project model),
  * the info's Dublin Core right after it (@gladoffice/gladformat/metadata-dc). The artboard background is drawn below
- * the content unless `background` is false.
+ * the content unless `background` is false (a frame to draw, which has the artboard's size).
  */
 export function serializeSvgRoot(
   project: Project,
@@ -777,13 +817,11 @@ export function serializeSvgRoot(
   const preserved = project.preserved
   const attributes: Attributes = {
     xmlns: 'http://www.w3.org/2000/svg',
-    width: formatSvgNumber(project.width),
-    height: formatSvgNumber(project.height),
-    viewBox: `0 0 ${formatSvgNumber(project.width)} ${formatSvgNumber(project.height)}`,
+    ...rootSize(project, background ? preserved?.rootAttributes : undefined),
     'data-name': project.name,
   }
   for (const [name, value] of Object.entries(preserved?.rootAttributes ?? {})) {
-    if (attributes[name] !== undefined) continue
+    if (name in attributes) continue
     attributes[name] = value
   }
   const head = preserved?.head.join('') ?? ''

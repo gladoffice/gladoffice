@@ -9,18 +9,20 @@
     addScene,
     clickFormatBackground,
     deletePageWithUndo,
+    toastWithUndo,
     insertElements,
     newPageAfter,
     pickBackgroundPicture,
   } from '../actions'
   import { newComment } from '../canvas/contextMenu'
-  import { showContextMenu, toast } from '../overlays.svelte'
+  import { showContextMenu } from '../overlays.svelte'
   import { sectionRanges } from '../../sections/sections'
   import { copiedSlides } from '../../store/slideClipboard'
   import { createImage } from '../../utils/factory'
   import PageThumbnail from '../canvas/PageThumbnail.svelte'
   import { pageShot } from '../../fly-through/shot'
   import { isComposing } from '@gladoffice/ui/composing'
+  import { letterKey } from '@gladoffice/ui/letter-key'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import Popover from '../ui/Popover.svelte'
   import LayoutGrid from '../pickers/LayoutGrid.svelte'
@@ -222,7 +224,7 @@
     if (!indexes.length || indexes.length >= editor.doc.pages.length) return
     if (indexes.length === 1) return deletePageWithUndo(indexes[0]!)
     editor.deletePages(indexes)
-    toast(t('Slides deleted'), { action: { label: t('Undo'), onClick: () => editor.undo() } })
+    toastWithUndo(t('Slides deleted'))
   }
 
   // the rail moves with ↑/↓ and keeps the current slide in view; Ctrl+C, X and V copy,
@@ -230,7 +232,7 @@
   let rail = $state<HTMLDivElement>()
   const railKey = (e: KeyboardEvent) => {
     const mod = e.ctrlKey || e.metaKey
-    const key = e.key.toLowerCase()
+    const key = letterKey(e)
     if (mod && !e.altKey && (key === 'c' || key === 'x' || key === 'v')) {
       // the master and its layouts are not copied, cut or pasted
       if (editor.masterView) return

@@ -3,6 +3,7 @@
 import { readAt } from '@gladoffice/platform/file-zip'
 import { PACKAGE_LIMITS } from '../limits'
 import { noteInput } from '../open-files'
+import { noteRead } from '../read-files'
 import { basename, extname } from 'node:path'
 import { officeKind } from '@gladoffice/ooxml-repair'
 import {
@@ -17,7 +18,7 @@ import {
 import { assertOfficeInput, withOpen } from '../sniff'
 import { flagString } from '../args'
 import { realizedPath, resolveInputPath, writeChecked } from '../fs'
-import { inPlaceOutput } from '../in-place-output'
+import { assertOfficeOut, inPlaceOutput } from '../in-place-output'
 import type { CommandDef } from '../registry'
 import { CliError, EXIT } from '../result'
 
@@ -50,6 +51,7 @@ function opened(args: Args, ctx: Ctx, clean = false) {
         { reason: 'resource_limit', suggestion: 'reduce the file size before cleaning it' },
       )
     const bytes = clean ? readAt(fd, 0, size) : undefined
+    if (bytes) noteRead(path, bytes)
     assertOfficeInput(path, extname(path).slice(1).toLowerCase(), kind, {
       source: bytes ?? fd,
       size,
@@ -147,6 +149,7 @@ export const clean: CommandDef['run'] = async (args, ctx) => {
   refusePdf(args, ctx)
   const categories = chosen(flagString(args, 'remove'))
   const { path, kind, bytes, parts } = opened(args, ctx, true)
+  assertOfficeOut(args, kind, path)
   const output = inPlaceOutput(args, ctx, path)
   const present = new Set(inspectHiddenParts(parts, kind).map((f) => f.category))
   const removed = categories.filter((c) => present.has(c))

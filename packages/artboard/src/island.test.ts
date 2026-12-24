@@ -39,7 +39,15 @@ vi.mock('./host/capabilities', async (original) => ({
   pptx: boot.loadPptx,
   templates: boot.loadTemplates,
 }))
-vi.mock('./mount', () => ({ mountEditor: boot.mountEditor }))
+vi.mock('./mount', () => ({
+  mountEditor: boot.mountEditor,
+  ConverterUnavailable: class extends Error {},
+}))
+const office = vi.hoisted(() => ({ convert: vi.fn() }))
+vi.mock('@gladoffice/office-convert', async (original) => ({
+  ...(await original<object>()),
+  convert: office.convert,
+}))
 
 const { askAi, mountEditor } = await import('./island')
 const request = { system: 'system', text: 'text' }
@@ -111,4 +119,15 @@ it("mountEditor warms the file's worker while the editor boots", async () => {
     expect(boot.warmGladWorker).toHaveBeenCalledTimes(warm === boot.warmGladWorker ? 1 : 0)
     vi.clearAllMocks()
   }
+})
+
+it('a .ppt with a password says so in words', async () => {
+  const { ConvertRefusedError } = await import('@gladoffice/office-convert')
+  office.convert.mockRejectedValue(new ConvertRefusedError('needsPassword'))
+  boot.loadTemplates.mockResolvedValue({ templateLibrary: {} })
+  await mountEditor({} as HTMLElement, { lang: 'en' } as EditorContext)
+  const { convertToPptx } = boot.mountEditor.mock.lastCall![1]
+  await expect(convertToPptx(new Uint8Array(1), 'ppt', {})).rejects.toThrow(
+    /protected with a password/,
+  )
 })

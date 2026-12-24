@@ -82,10 +82,7 @@ describe('rows and columns at the selection on an opened file', () => {
     ])
     await undo(f)
     expect(values(f, 'A2:C2')).toEqual([[4, 5, 6]])
-    expect(toSaveStructuralOps(f.state.editJournal).at(-1)).toMatchObject({
-      kind: 'insert-rows',
-      index: 1,
-    })
+    expect(toSaveStructuralOps(f.state.editJournal)).toEqual([])
   })
 
   it('insert-col-here inserts left of the active column, journals it and undoes', async () => {
@@ -117,13 +114,8 @@ describe('rows and columns at the selection on an opened file', () => {
     ])
     await undo(f)
     expect(values(f, 'A1:C1')).toEqual([[1, 2, 3]])
-    // the journal replays the delete and its undo: the saved column is back
-    expect(toSaveStructuralOps(f.state.editJournal).at(-1)).toEqual({
-      sheetId: 'data',
-      kind: 'insert-cols',
-      index: 2,
-      count: 1,
-    })
+    // nothing left to replay: the saved column is the file's own
+    expect(toSaveStructuralOps(f.state.editJournal)).toEqual([])
   })
 
   it('delete-col-here refuses a column a formula depends on entirely and changes nothing', async () => {

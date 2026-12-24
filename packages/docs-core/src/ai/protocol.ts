@@ -9,6 +9,7 @@ import {
   inheritFrom,
   inheritTableFormatting,
   sameBlockRole,
+  withoutHeldMarks,
 } from './inherit-formatting'
 import { withHeadingStyles } from './heading-style'
 import { TRACK_IGNORE } from '../editor/revisions'
@@ -268,6 +269,15 @@ function revisionDate(): string {
   return new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')
 }
 
+/** a block that is wholly this author's pending insertion: marked as one, or all its text is */
+function insertedBy(node: ProseMirrorNode, author: string): boolean {
+  const { kind, author: by } = node.attrs.blockRevision ?? {}
+  if (kind === 'ins' && by === author) return true
+  const own = (child: ProseMirrorNode) =>
+    child.marks.some((m) => m.type.name === 'ins' && m.attrs.author === author)
+  return node.isTextblock && node.childCount > 0 && node.children.every(own)
+}
+
 /** blocks whose content ins/del marks can fully represent (tracked replace) */
 const TRACKABLE_TYPES = new Set(['docParagraph', 'docHeading', 'docListItem'])
 
@@ -365,10 +375,8 @@ export function replaceBlockRange(
   if (parsed.length === 0) return false
   // a tracked rewrite keeps the old blocks (struck through) next to the new
   // ones, so the anchors stay with the old blocks until the user accepts
-  const nodes = withHeadingStyles(
-    editor,
-    inheritBlockFormatting(editor, startIndex, endIndex, parsed, !track),
-  )
+  const styled = inheritBlockFormatting(editor, startIndex, endIndex, parsed, !track)
+  const nodes = withHeadingStyles(editor, track ? styled.map(withoutHeldMarks) : styled)
   const { from, to } = blockRangePositions(editor, startIndex, endIndex)
   const pmNodes = nodes.map((n) => editor.schema.nodeFromJSON(n))
 
@@ -388,14 +396,18 @@ export function replaceBlockRange(
     const inserted = tracked.reduce((size, n) => size + n.nodeSize, 0)
     const tr = editor.state.tr
     tr.setMeta(TRACK_IGNORE, true)
-    if (editor.state.doc.textBetween(from, to, '\n').trim() === '') {
-      // nothing to strike through (blank paragraphs): replace outright
+    if (editor.state.doc.textBetween(from, to, '\n', '\ufffc').trim() === '') {
+      // nothing to strike through (blank paragraphs, no picture or note): replace outright
       tr.replaceWith(from, to, tracked)
       tr.addMark(from, from + inserted, ins.create({ author: track.author, date }))
     } else {
       tr.insert(to, tracked)
       tr.addMark(to, to + inserted, ins.create({ author: track.author, date }))
-      tr.addMark(from, to, del.create({ author: track.author, date }))
+      // text someone else deleted already stays their deletion
+      editor.state.doc.nodesBetween(from, to, (node, pos) => {
+        if (node.isInline && !del.isInSet(node.marks))
+          tr.addMark(pos, pos + node.nodeSize, del.create({ author: track.author, date }))
+      })
     }
     editor.view.dispatch(tr)
     return true
@@ -404,7 +416,8 @@ export function replaceBlockRange(
     const date = revisionDate()
     const oldNodes: ProseMirrorNode[] = []
     editor.state.doc.nodesBetween(from, to, (node, _pos, parent) => {
-      if (parent === editor.state.doc) {
+      // the author's own pending insertion goes for good: struck through, a rejection would keep it
+      if (parent === editor.state.doc && !insertedBy(node, track.author)) {
         oldNodes.push(
           node.type.create(
             {

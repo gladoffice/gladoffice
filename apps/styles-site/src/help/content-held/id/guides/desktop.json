@@ -10,7 +10,7 @@
       "steps": [
         {
           "title": "Unduh",
-          "text": "Tekan **Unduhan & penyimpanan** di bilah atas. Kolom desktop menawarkan penginstal untuk Windows dan dua unduhan untuk Linux, AppImage dan `.deb`, dengan sistem Anda di urutan pertama."
+          "text": "Tekan **Unduhan & penyimpanan** di bilah atas. Kolom desktop menawarkan penginstal untuk Windows dan dua unduhan untuk Linux, `.deb` untuk Debian dan Ubuntu serta AppImage untuk sistem lain, dengan sistem Anda di urutan pertama."
         },
         {
           "title": "Di Windows",
@@ -18,7 +18,7 @@
         },
         {
           "title": "Di Linux",
-          "text": "Pasang `.deb` dengan penginstal perangkat lunak Anda, atau jalankan `sudo apt install ./GladOffice-linux-amd64.deb` di folder tempat Anda mengunduhnya. Paket ini menambahkan repositori paket GladOffice agar pembaru sistem menjaga aplikasi tetap mutakhir; jika ditanya lebih dulu, Anda boleh menolak. AppImage tidak perlu dipasang: jadikan file dapat dieksekusi lalu jalankan."
+          "text": "Pasang `.deb` dengan penginstal perangkat lunak Anda, atau jalankan `sudo apt install ./GladOffice-linux-amd64.deb` di folder tempat Anda mengunduhnya. Paket ini menambahkan repositori paket GladOffice agar pembaru sistem menjaga aplikasi tetap mutakhir; jika ditanya lebih dulu, Anda boleh menolak. AppImage tidak perlu dipasang: izinkan file dijalankan sebagai program di properti file, atau dengan `chmod +x GladOffice-linux-x86_64.AppImage`, lalu buka."
         }
       ],
       "list": [

@@ -49,8 +49,9 @@ describe('speech worker protocol', () => {
       (reply) => replies.push(reply),
     )
     await handle(speak(1, 'one two. three.', true))
-    expect(replies.map((r) => r.type)).toEqual(['result', 'done'])
-    const reply = replies[0]!
+    // each chunk is told as it is made: a long speech is not silent (agent-rpc.md, Long calls)
+    expect(replies.map((r) => r.type)).toEqual(['spoken', 'spoken', 'result', 'done'])
+    const reply = replies[2]!
     if (reply.type !== 'result') throw new Error('no result')
     expect(reply.result.words.map((w) => w.text)).toEqual(['one', 'two.', 'three.'])
     expect(new TextDecoder().decode(reply.result.wav.subarray(0, 4))).toBe('RIFF')

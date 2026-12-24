@@ -124,6 +124,7 @@ import {
 import { installFormulaNullResultFix } from '../formula-null-result'
 import { installNumberFormatFix } from '../numfmt-fix'
 import { installRegionTyping } from '../region-typing'
+import { provideRegionPaste } from '../region-paste-loader'
 import { installIfsEmptySetFix } from '../ifs-empty-set'
 import { installCriteriaCompareCacheFix } from '../criteria-compare-cache'
 import { installRateFallback } from '../rate-function'
@@ -139,7 +140,8 @@ import { lastSurvivingScreenLine, netAxisDelta, screenToFile } from '../view-tra
 import { installPictureTransfer } from '../picture-paste'
 import { installWheelZoomSteps } from '../wheel-zoom'
 import { runtimeLifecycle, steadyAfterFirstDraw } from '../steady'
-import { isManualCalculation, onCalculationModeChange } from '../calc-options'
+import { isManualCalculation, onCalculationModeChange, watchEdits } from '../calc-options'
+import { watchEntries } from '../cell-entry'
 import { clearVisualSelection } from '../visual-state'
 import { installJournalListener, installStructuralListener } from './sheet-listeners'
 import { dateTextKind } from './date-text-kind'
@@ -278,6 +280,8 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   // the grid is sized to the data, so a blank sheet stops scrolling a few
   // columns past its last cell; this extends it ahead of the viewport
   const gridGrowthDispose = installGridGrowth(runtime)
+  watchEdits(runtime)
+  watchEntries(runtime)
   // the ribbon's Calculation Options echo follows the AI's mode changes too
   const calcModeDispose = onCalculationModeChange(runtime, setCalcManual)
   // a font the grid measured before it loaded: measure and draw again (fonts.md, Sheets)
@@ -413,10 +417,9 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
     runtime,
     () => lazyWorkbookRef.current?.file.date1904 === true,
   )
-  const regionTypingDisposable = installRegionTyping(
-    runtime,
-    () => lazyWorkbookRef.current?.file.date1904 === true,
-  )
+  const date1904 = () => lazyWorkbookRef.current?.file.date1904 === true
+  const regionTypingDisposable = installRegionTyping(runtime, date1904)
+  provideRegionPaste(runtime, date1904, setMessage)
   const errorAlignDisposable = installErrorValueAlignment(runtime)
   // CELL("filename") resolves the session's file.
   const cellFilenameDisposable = installCellFilenameFunction(
@@ -720,22 +723,26 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
       (request) => void closeSaveRef.current(request?.background === true),
     ) ?? (() => undefined)
   const gridHost = document.getElementById('univer-container')
-  const disposePictureTransfer = gridHost
-    ? installPictureTransfer(gridHost, {
-        isCellEditing: () => editingCellRef.current,
-        cellAtPoint: (x, y) => cellAtClientPoint(runtime, x, y),
-        insert: (file, anchor) => handleInsertPictureFile(visualContext(), file, anchor),
-      })
-    : () => undefined
-  const disposeWheelZoom = gridHost
-    ? installWheelZoomSteps(gridHost, {
-        isCellEditing: () => editingCellRef.current,
-        getZoom: () => runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()?.getZoom(),
-        setZoom: (zoom) => {
-          runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()?.zoom(zoom)
-        },
-      })
-    : () => undefined
+  const disposePictureTransfer =
+    gridHost &&
+    installPictureTransfer(gridHost, {
+      isCellEditing: () => editingCellRef.current,
+      cellAtPoint: (x, y) => cellAtClientPoint(runtime, x, y),
+      insert: (file, anchor) => handleInsertPictureFile(visualContext(), file, anchor),
+    })
+  const disposeWheelZoom =
+    gridHost &&
+    installWheelZoomSteps(gridHost, {
+      isCellEditing: () => editingCellRef.current,
+      getZoom: () => runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()?.getZoom(),
+      setZoom: (zoom) => {
+        runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()?.zoom(zoom)
+      },
+    })
+  if (gridHost && navigator.maxTouchPoints)
+    void import('../touch-scroll')
+      .then((m) => runtime.univer.onDispose(m.installTouchScroll(runtime, gridHost)))
+      .catch(() => undefined)
   let selectionAskRaf: number | null = null
   let selectionAskSettleRaf: number | null = null
   let selectionAskSettling = false
@@ -750,6 +757,8 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
     }
   }
   const onSelectionPointerDown = (event: PointerEvent): void => {
+    // a finger's press handed on again (touch-scroll.ts) began here already
+    if (!event.isTrusted) return
     if (event.button !== 0 || gridHost?.classList.contains('sheet-shape-drawing')) return
     setAiSelectionAskAnchor(null)
     selectionDragRef.current = {
@@ -936,8 +945,8 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
     selectionDisposable.dispose()
     formatEchoDisposable.dispose()
     clickDisposable.dispose()
-    disposePictureTransfer()
-    disposeWheelZoom()
+    disposePictureTransfer?.()
+    disposeWheelZoom?.()
     gridHost?.removeEventListener('pointerdown', onSelectionPointerDown, true)
     window.removeEventListener('pointermove', onSelectionPointerMove, true)
     window.removeEventListener('pointerup', finishSelectionPointer, true)

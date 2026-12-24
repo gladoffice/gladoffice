@@ -1783,7 +1783,35 @@ sheet's text box keeps editing; a plain Enter commits` (`e2e/web/sheets-shape-te
 tab rename; Enter does` (`apps/web/tests/components/tab-keys.test.ts`), `Sheets Ask AI keeps the
 instruction while an input method commits it, and sends it on Enter`
   (`apps/sheets/tests/ai-mark-failure.test.ts`), `a read of the event's own composition state is
-refused` (`tools/tests/check-composing.test.mjs`).
+refused` (`tools/tests/check-composing.test.mjs`). The AI panel's Escape (it stops a run) and the
+  rename fields of Audio's labels, the image editor's layers, the 3D outliner and Music's title
+  ask it too.
+- **Shortcut letters** follow the keyboard layout: a key handler asks `letterKey`
+  (`@gladoffice/ui/letter-key`), never `event.code` alone (AZERTY's A is on the `KeyQ` place) nor
+  `event.key` alone (a Russian S types `ы`). A Latin letter is itself, so AZERTY and Dvorak
+  keep their own places; accented letters and the marks `, . ; : ' " ? ! < >`, which those
+  layouts have among the letters, are never a letter. A key that types another script (Russian, Greek, Arabic, Hebrew), and
+  one macOS turns into a sign with Option, is the letter of its place. The shell, Docs, Design,
+  Slides, SVG, Music, Audio, 3D, the image editor, the PDF editor's Ctrl shortcuts and the video
+  timeline's S read their letters through it. A key an input
+  method converts with (`Process`, or any key while it composes) is no letter, so it opens, saves
+  and prints nothing. Docs matches its other shortcuts the same way (`shortcutCode`,
+  `@gladoffice/docs-core/commands`): `+ = - / [ ]` by the sign the layout types (German has `-` on
+  the US slash key and `+` on the bracket's), the digits it uses and all other keys by their place,
+  and a place that types a letter is never a sign (Dvorak's V is on the full stop). On a Hebrew
+  layout the W place, and on a Greek one the Q place, type punctuation, so those two have no
+  letter there. Acceptance: `a shortcut letter is the one the layout types, on AZERTY and Dvorak
+too`, `a layout without Latin letters, and Option on macOS, give the letter by its place`, `a key
+an input method converts with is no letter` (`packages/ui/tests/letter-key.test.ts`), `Ctrl+S, Ctrl+O and
+Ctrl+P work on a layout without Latin letters, by the letter on Dvorak`, `Ctrl+O, P and S of an
+input method that converts leave the shell alone` (`apps/web/tests/shell-keys.test.ts`), `a Docs
+shortcut is the letter or the sign the layout types, else the place of the key`
+  (`packages/docs-core/tests/commands.test.ts`), `Docs %s is not the shortcut of its US key` and `Docs letter keys
+follow the layout: AZERTY Ctrl+A and Dvorak Ctrl+; keep the paragraph formatting`
+  (`apps/docs/tests/coverage-a1-shortcuts.test.ts`), `a Russian layout selects all, cuts, undoes
+and saves by the place of the key` (`packages/artboard/src/components/shortcuts-keys.test.ts`),
+  `Docs keeps the paragraph formatting on AZERTY Ctrl+A, and Ctrl+S saves on a Russian layout`
+  (`e2e/web/shortcut-letters.spec.ts`).
 - **Form errors** are announced and named: a field is `aria-invalid` only while its error
   is visible (an empty field that is merely incomplete shows none), and then
   `aria-describedby` points at the error text (`role="alert"`), as in the PDF editor's
@@ -1825,10 +1853,10 @@ where the browser has it`, `yieldToMain falls back to a new task without schedul
   (`packages/platform/tests/yield-to-main.test.ts`). Long computing of our own is a generator
   that yields between small steps: `inSlices` (`@gladoffice/platform/slices`) runs it on a page
   in 12 ms slices, each a task of its own, and `atOnce` where nothing waits (the CLI, a
-  worker). Users: the first template search, 7z, zip and WOFF2 in the viewers, the WAV reader,
+  worker). Users: the first template search, the SVG import, 7z, zip and WOFF2 in the viewers, the WAV reader,
   the audio mix and the first waveform, the password hash of encrypted Word files, the pages of
-  an HTML export. The last step of a design's export is one long call, so it runs in the
-  `.glad` worker, or on the page where there is none: the zip of an HTML, Astro or SVG export
+  an HTML export, a sheet's CSV, TSV and JSON (spreadsheet.md). The last step of a design's
+  export is one long call, so it runs in the `.glad` worker, or on the page where there is none: the zip of an HTML, Astro or SVG export
   and the Office repair of a PowerPoint file (`packages/artboard/src/export/glad-package.ts`);
   a PowerPoint export yields after each slide. Acceptance: `an export's zip and the Office
 repair run in the .glad worker, byte for byte as on the page`, `an export whose worker stops is
@@ -1836,7 +1864,7 @@ refused, one whose worker cannot load is made on the page`
   (`packages/artboard/src/export/glad-off-thread.test.ts`), `an HTML export leaves the page
 free between its pages` (`packages/artboard/src/export/html/bundle-slices.test.ts`), `a
 PowerPoint export yields after each slide` (`packages/pptx-artboard/tests/export-yields.test.ts`). Acceptance: `inSlices lets other tasks run
-between slices and returns the result`, `inSlices stops at the next slice once aborted`
+between slices and returns the result`, `inSlices stops at the next slice once aborted, and the steps clean up`
   (`packages/platform/tests/slices.test.ts`).
 - **Feedback paints before heavy work.** A long action sets its busy state or progress,
   then awaits `nextPaint()` (same module: a task after the next animation frame, or 100 ms
@@ -2172,7 +2200,10 @@ drafts of its own.
 - **Crash or kill.** No `beforeunload` work is needed: the tab list (`shell.session`)
   and the copies are already stored. On the next start each tab comes back, unsaved
   when its copy differs from its saved file; copies no tab claims are offered in one
-  notice. At most the last 15 s of edits are lost (more in the cases below).
+  notice. At most the last 15 s of edits are lost (more in the cases below). A recording
+  under way (Audio, a video's Voice lane, a screen recording) lives in memory only until it
+  stops and is in the document: a crash or kill loses all of it. Closing or reloading asks
+  first (shell.md, Long actions).
 - **Deferred captures.** A background capture waits while it would interrupt the user:
   Sheets while a cell is being edited or a pointer is down, Slides only while a pointer is
   down (a drag), Docs while a header, footer or text box is edited in place, Image while a

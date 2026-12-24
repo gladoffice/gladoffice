@@ -105,6 +105,7 @@ function fixture({
     writeFileSync(join(parent, 'LICENSE.electron.txt'), 'Synthetic Electron licence\n')
     writeFileSync(join(parent, 'LICENSES.chromium.html'), '<p>Synthetic Chromium licences</p>\n')
     writeFileSync(join(parent, 'THIRD-PARTY-JS-NOTICES.txt'), 'Synthetic main-process notices\n')
+    writeFileSync(join(parent, 'APPIMAGE-NOTICES.txt'), 'Synthetic AppImage notices\n')
   }
   nativeLicenseMutation?.({ nativeLicensesDirectory, packagedNativeLicenses, root })
   licenseMutation?.({ licensesDirectory, packagedLicenses, root })

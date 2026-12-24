@@ -29,6 +29,7 @@ export function txnDetail(r: TxnResult): Record<string, unknown> {
     op: rec.op.op,
     ...(rec.slideId ? { slide: rec.slideId } : {}),
     ...(rec.created?.length ? { created: rec.created } : {}),
+    ...(rec.remaining ? { remaining: rec.remaining } : {}),
   }))
   return {
     applied: r.applied,

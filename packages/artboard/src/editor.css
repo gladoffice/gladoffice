@@ -15,6 +15,8 @@
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+  /* Safari's own picture menu would open with ours under a held finger */
+  -webkit-touch-callout: none;
 }
 
 /* The reset (reset.css) sets opacity 1 on every button and field, above the suite's disabled

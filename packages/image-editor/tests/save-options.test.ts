@@ -258,6 +258,16 @@ describe('save options', () => {
     ).toEqual([300, 40])
   })
 
+  it('a still GIF with a second layer saves as one picture, until a Frame delay is chosen', async () => {
+    const still = [layer(blank(8, 4)), layer(blank(8, 4))]
+    const frames = async (options?: SaveOptions) =>
+      delaysOf(await bytesOf(await encodeLayers(still, 8, 4, 'image/gif', options))).length
+    expect(await frames()).toBe(1)
+    // the options kept from a Save As with one layer, when the card had no Frame delay
+    expect(await frames({ colors: 64, dither: true })).toBe(1)
+    expect(await frames({ colors: 64, delay: 100 })).toBe(2)
+  })
+
   it('a compressed TIFF reads back identical and is smaller', () => {
     // large enough for several strips and for LZW to fill and clear its table
     const p = photo(300, 260)
@@ -375,6 +385,8 @@ describe('save options', () => {
     // a still GIF has no timing; a new animation has the delay without Use original timing
     const still = show({ type: 'image/gif', start: { colors: 256 }, frames: 1 })
     expect(still.$('[data-pe-save-delay]')).toBeNull()
+    await fireEvent.click(still.$('[data-pe-quality-ok]')!)
+    expect(still.answers).toEqual([{ colors: 256, dither: false }])
     still.unmount()
     const fresh = show({
       type: 'image/gif',

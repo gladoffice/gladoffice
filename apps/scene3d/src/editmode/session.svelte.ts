@@ -7,6 +7,7 @@
  * module the first time edit mode is entered.
  */
 import { IS_MAC } from '@gladoffice/i18n'
+import { letterKey } from '@gladoffice/ui/letter-key'
 import type { SceneController } from '../controller.svelte'
 import type { Key } from '../i18n'
 import {
@@ -537,7 +538,7 @@ export class EditSession {
   /** a key in the editor; true when edit mode used it */
   keydown(event: KeyboardEvent): boolean {
     const mod = IS_MAC ? event.metaKey : event.ctrlKey
-    const key = event.key.toLowerCase()
+    const key = letterKey(event)
     const take = (fn: () => unknown) => {
       event.preventDefault()
       void fn()

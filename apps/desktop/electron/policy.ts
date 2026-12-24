@@ -3,7 +3,7 @@
 // (docs/spec/desktop-electron.md, Security model).
 import { APP_HOST } from './serve'
 
-const APP_ORIGIN = `app://${APP_HOST}`
+export const APP_ORIGIN = `app://${APP_HOST}`
 
 /** An address on the app's own origin: the origin itself or any URL of it. */
 function isAppUrl(url: string): boolean {
@@ -18,7 +18,13 @@ function isAppUrl(url: string): boolean {
 /** A download the page itself made (`downloadFile`'s object URL), never an embed's. */
 export const isAppDownload = (url: string) => url.startsWith(`blob:${APP_ORIGIN}/`)
 
-const PERMISSIONS = new Set(['clipboard-sanitized-write', 'fullscreen', 'local-fonts', 'media'])
+const PERMISSIONS = new Set([
+  'clipboard-sanitized-write',
+  'fullscreen',
+  'local-fonts',
+  'media',
+  'screen-wake-lock',
+])
 
 /**
  * Whether the page at `url` (Electron hands over an origin or the frame's full URL) gets

@@ -74,6 +74,19 @@ function setup(keyTarget?: HTMLElement) {
 
 // the whole editor mounts in each test: generous on a loaded machine
 describe('standard commands', { timeout: 30_000 }, () => {
+  it('a Russian layout selects all, cuts and undoes by the place of the key', () => {
+    const { editor, key, order } = setup()
+    const before = order()
+    key({ key: 'ф', code: 'KeyA', ctrlKey: true })
+    expect(editor.selection.selectedIds).toEqual(['a', 'b'])
+    key({ key: 'ч', code: 'KeyX', ctrlKey: true })
+    expect(order()).toEqual(['hidden', 'locked'])
+    key({ key: 'я', code: 'KeyZ', ctrlKey: true })
+    expect(order()).toEqual(before)
+    key({ key: 'т', code: 'KeyN' })
+    expect(editor.tool.active).toBe('node')
+  })
+
   it('Ctrl+] and Ctrl+Shift+[ change the stacking order', () => {
     const { editor, key, order } = setup()
     editor.selection.select(['a'])

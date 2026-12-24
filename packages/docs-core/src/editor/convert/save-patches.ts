@@ -92,7 +92,7 @@ export function imageFromProtectedAttrs(node: PmNode): NewImage | null {
 /** cloned XML must not repeat the anchor's bookmark/comment ids */
 export function stripAnchorMarkers(xml: string): string {
   return xml.replace(
-    /<w:(?:bookmarkStart|bookmarkEnd|commentRangeStart|commentRangeEnd|commentReference)\b[^>]*\/>/g,
+    /<w:(?:bookmarkStart|bookmarkEnd|commentRangeStart|commentRangeEnd|commentReference|footnoteReference|endnoteReference)\b[^>]*\/>/g,
     '',
   )
 }

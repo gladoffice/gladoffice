@@ -15,6 +15,8 @@ export interface ToastData {
   action?: { label: string; onClick: () => void }
   /** how long it shows, in ms, instead of its kind's time */
   duration?: number
+  /** true once its action no longer fits, which closes it; read in an effect */
+  stale?: () => boolean
 }
 
 /** An error toast's Copy error details button (docs/spec/quality.md, Bug reports): the editor
@@ -55,7 +57,7 @@ export function showToast(
   text: string,
   kind: ToastData['kind'] = 'success',
   error?: unknown,
-  more: Pick<ToastData, 'action' | 'duration'> = {},
+  more: Pick<ToastData, 'action' | 'duration' | 'stale'> = {},
 ): void {
   const toast = { text, kind, error, ...more }
   if (emit) return emit(toast)

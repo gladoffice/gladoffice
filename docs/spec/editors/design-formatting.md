@@ -70,10 +70,12 @@ replace across the slides` (E2E).
   (`ShapeElement.path`, absolute M, L, C, Q and Z in the 0 0 100 100 viewBox; arcs become
   curves) with a handle on every vertex. Dragging a vertex moves it with the curve
   handles that touch it (a closed outline's start and end move together); Esc, Enter or
-  a click elsewhere ends, one undo step; Undo ends it too, and every later edit is its
+  a click elsewhere ends, one undo step; Undo ends it too and takes back what was changed
+  in it, never the step before (Crop too), and every later edit is its
   own undo step again (so is an edit after a drag the system cancelled). PowerPoint: the
   path saves as custom geometry. Acceptance: `undo during Edit Points closes its gesture,
-so later edits are undo steps`, `a drag cancelled before it moved still ends, so its
+so later edits are undo steps`, `undo during Edit Points or Crop takes back only what was
+changed there`, `a drag cancelled before it moved still ends, so its
 gesture closes`.
 - **Set as Default Shape:** `ArtboardDocument.defaultShape` keeps the shape's fill,
   outline and shadow; shapes inserted afterwards take them. PowerPoint: the theme's
@@ -86,7 +88,13 @@ gesture closes`.
   Numbered list, Link, Select All. Menu items never take the focus, so the text keeps its
   selection. Paste reads the clipboard; where the browser refuses, a toast names the
   paste key.
-- **Acceptance:** `context menus follow PowerPoint's order, and text has its own` (E2E),
+- **By touch:** a finger held still for 500 ms opens the menu, as a right click does
+  (`@gladoffice/ui/long-press`; Safari on iPhone and iPad sends no `contextmenu`). A move of
+  10 px or more (from there a finger drags), a second finger, the pen tools and text being edited (there the
+  browser's own long press selects) open none.
+- **Acceptance:** `a finger held still on the canvas opens its context menu`,
+  `a held finger that shakes moves nothing, and a slide after the menu moves nothing`
+  (`canvas-gestures.test.ts`), `context menus follow PowerPoint's order, and text has its own` (E2E),
   `edit points moves a vertex with its curve handles`, `edit points saves as custom
 geometry`, `set as default shape styles the shapes inserted after it`, `the default
 shape round-trips through PowerPoint`, `the slide background menu follows PowerPoint's`,

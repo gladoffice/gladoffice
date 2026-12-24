@@ -267,3 +267,18 @@ it('a save that ends while the dialog is open keeps the categories as the user t
   expect(boxes(dialog).map((box) => box.checked)).toEqual([true])
   expect(f.inspect).toHaveBeenCalledOnce()
 })
+
+it('a document with a password says that it cannot be inspected', async () => {
+  const { readFileSync } = await import('node:fs')
+  const { resolve } = await import('node:path')
+  const book = resolve(import.meta.dirname, '../../../../e2e/fixtures/protected/book.xlsx')
+  const bytes = new Uint8Array(readFileSync(book))
+  f.capture.mockResolvedValueOnce({ id: 'report', name: 'Report.xlsx', bytes })
+  f.tabs = [{ id: 't1', kind: 'sheets', title: 'Report.xlsx', editRev: 3, file: f.captured }]
+  component = mount(HiddenDataDialog, { target: document.body })
+  ui.inspectDocument = 't1'
+  flushSync()
+  await vi.waitFor(() => expect(f.notify).toHaveBeenCalled())
+  expect(f.notify.mock.calls[0]![0]()).toMatch(/protected with a password/)
+  expect(f.inspect).not.toHaveBeenCalled()
+})

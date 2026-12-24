@@ -9,8 +9,8 @@
 # commit is not in main; `deploy` waits for the owner's approval (the Environment
 # `production`), verifies the attestation and every file, deploys exactly that tarball to
 # Cloudflare (docs/deploy-cloudflare.md, steps 6 and 8) and checks the live sites against the
-# manifest; `publish` then attaches the manifest and the build's third-party notices to the
-# release, so only a live build has them; `npm` publishes the CLI package (`gladoffice`) that
+# manifest; `publish` then attaches the manifest, the build's hashed files and its third-party
+# notices to the release, so only a live build has them; `npm` publishes the CLI package (`gladoffice`) that
 # `build` packed, with npm trusted publishing (decision 2026-12-21), after its platform
 # packages (`@gladoffice/cli-<os>-<arch>`, the native addon), which `cli-native` built and
 # packed on their own runners (cli-native.yml); `cli-provenance` attests those tarballs
@@ -321,6 +321,7 @@ jobs:
           sparse-checkout: |
             /package.json
             /tools/release-manifest.mjs
+            /tools/ci/keep-earlier-releases.sh
             /tools/smoke-deploy.mjs
             /packages/templates/scripts/shards.mjs
             /tools/deploy/package.json
@@ -366,41 +367,17 @@ jobs:
           set -euo pipefail
           tar -xzf gladoffice-web.tar.gz
           node tools/release-manifest.mjs --check . --manifest gladoffice-web-manifest.txt
-      # A Pages upload replaces the site's files, and step 6 of docs/deploy-cloudflare.md asks to
-      # keep the previous release's content pages (a window open on it still asks for them):
-      # the files of the newest other release's manifest that this build does not write are
-      # fetched from the live site, checked against that attested manifest's hashes and put
-      # into the folder before the upload. Only a build that went live has its manifest on its
-      # release (publish, below), so the newest release with one is the live build; one
-      # release back, and none to carry on a first release.
-      - name: Keep the previous release's content pages
+      # A deploy replaces the sites' files, and a window of an earlier release still asks for its
+      # own: the hashed files under dist/assets/ of the last ten releases that went live, and the
+      # live release's content pages (step 6 of docs/deploy-cloudflare.md), are put into the
+      # folders, each checked against its release's attested manifest (docs/RELEASE.md, Files of
+      # earlier releases)
+      - name: Keep the files of earlier releases
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: |
-          set -euo pipefail
-          # a failed lookup stops the job (set -e on each assignment): read as "no previous
-          # release", it would drop the live release's pages
-          previous=""
-          tags=$(gh release list --limit 30 --json tagName --jq '[.[].tagName | select(startswith("v") and . != env.GITHUB_REF_NAME)] | .[]')
-          for tag in $tags; do
-            assets=$(gh release view "$tag" --json assets --jq '.assets[].name')
-            if grep -qx gladoffice-web-manifest.txt <<< "$assets"; then
-              previous=$tag
-              break
-            fi
-          done
-          if [ -z "$previous" ]; then
-            echo "no previous release with a web manifest: no content pages to keep"
-            exit 0
-          fi
-          echo "the live build is $previous"
-          mkdir previous
-          gh release download "$previous" --pattern gladoffice-web-manifest.txt --dir previous
-          gh attestation verify previous/gladoffice-web-manifest.txt --repo "$GITHUB_REPOSITORY" \
-            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release-web.yml"
-          node tools/release-manifest.mjs --carry-over previous/gladoffice-web-manifest.txt --folder dist-usercontent
+        run: bash tools/ci/keep-earlier-releases.sh "$GITHUB_REF_NAME"
       # docs/deploy-cloudflare.md: the asset sites first, each in the order step 6 gives (the
       # main site points at them), then the four Workers in the order of the root deploy
       # script (step 8). A Pages project is named gladoffice-<subdomain>; `--branch main` makes the
@@ -438,7 +415,9 @@ jobs:
               https://img0.gladoffice.com/ https://img1.gladoffice.com/ https://img2.gladoffice.com/ \
               https://font0.gladoffice.com/ https://font1.gladoffice.com/ https://thumb0.gladoffice.com/ \
               https://preview0.gladoffice.com/ https://usercontent.gladoffice.com/ \
-              --manifest gladoffice-web-manifest.txt; then
+              --manifest gladoffice-web-manifest.txt &&
+              # the app's files again, those of earlier releases among them
+              node tools/release-manifest.mjs --check https://gladoffice.com/ --manifest gladoffice-kept-manifest.txt; then
               exit 0
             fi
             [ "$attempt" = 3 ] || sleep 30
@@ -481,7 +460,7 @@ jobs:
           name: gladoffice-web
       # the repository keeps no copy of the notices: the release carries those its build
       # shipped, taken from the attested tarball and checked against the manifest's hash
-      - name: Attach the manifest and the third-party notices to the release
+      - name: Attach the manifest, the hashed files and the third-party notices to the release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -491,7 +470,9 @@ jobs:
         run: |
           set -euo pipefail
           notices=dist/licenses/THIRD-PARTY-NOTICES.txt
-          tar -xzf gladoffice-web.tar.gz "$notices"
+          # dist/assets: what later deploys keep on the site for this release's windows
+          tar -xzf gladoffice-web.tar.gz "$notices" dist/assets
+          tar -czf gladoffice-web-assets.tar.gz dist/assets
           grep -E "^[0-9a-f]{64}  $notices\$" gladoffice-web-manifest.txt | sha256sum --check --strict
           cp "$notices" THIRD-PARTY-NOTICES.txt
           notes=""
@@ -502,7 +483,7 @@ jobs:
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 \
             || gh release create "$GITHUB_REF_NAME" --latest=false --title "GladOffice $GITHUB_REF_NAME" --notes "$notes" \
             || gh release view "$GITHUB_REF_NAME" >/dev/null
-          gh release upload "$GITHUB_REF_NAME" gladoffice-web-manifest.txt THIRD-PARTY-NOTICES.txt --clobber
+          gh release upload "$GITHUB_REF_NAME" gladoffice-web-manifest.txt gladoffice-web-assets.tar.gz THIRD-PARTY-NOTICES.txt --clobber
   # The CLI package goes to npm only once the web release it belongs to is live, as the
   # attested tarball of this run, never a new pack. npm trusts this workflow file in the
   # Environment `npm` (its trusted publisher; docs/RELEASE.md, The npm package): no token is

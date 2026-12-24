@@ -26,6 +26,8 @@ export interface VideoDialogOptions {
   /** the finished video; the dialog closes once this returns or resolves */
   onVideo: (bytes: Uint8Array, mimeType: string, extension: string) => void | Promise<void>
   onClose: () => void
+  /** the export runs, or ended with the file saved */
+  onBusy?: (running: boolean) => void
   /** the formats offered at a size for a part of `seconds` (tests pass their own) */
   formats?: (width: number, height: number, seconds: number) => Promise<ExportFormat[]>
   /** renders and writes the video (tests pass their own); `exportVideo` of `./encode` by default */
@@ -61,6 +63,7 @@ export function openVideoDialog(options: VideoDialogOptions): { close: () => voi
       onVideo: options.onVideo,
       formats: options.formats ?? probe,
       exportVideo: options.exportVideo ?? encode,
+      onBusy: options.onBusy,
       onClose: close,
     },
   })

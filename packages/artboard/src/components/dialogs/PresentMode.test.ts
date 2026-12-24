@@ -130,4 +130,38 @@ describe('present mode', () => {
     flushSync()
     void unmount(app)
   })
+
+  it('the screen stays on while a show runs, and again when its page is back in sight', async () => {
+    const release = vi.fn(async () => undefined)
+    const request = vi.fn(async () => ({ release }))
+    Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request } })
+    let hidden = false
+    const spy = vi.spyOn(document, 'hidden', 'get').mockImplementation(() => hidden)
+    const seen = (now: boolean) => {
+      hidden = !now
+      document.dispatchEvent(new Event('visibilitychange'))
+    }
+    try {
+      editor.loadDoc({ ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const })
+      ui.presenting = true
+      const app = mount(PresentMode, {
+        target: document.body.appendChild(document.createElement('div')),
+      })
+      flushSync()
+      expect(request.mock.calls).toEqual([['screen']])
+      seen(false)
+      expect(request).toHaveBeenCalledTimes(1)
+      seen(true)
+      expect(request).toHaveBeenCalledTimes(2)
+      await vi.waitFor(() => expect(request.mock.results).toHaveLength(2))
+      void unmount(app)
+      // also a lock granted only after the show has ended is given back
+      await vi.waitFor(() => expect(release).toHaveBeenCalled())
+      seen(true)
+      expect(request).toHaveBeenCalledTimes(2)
+    } finally {
+      spy.mockRestore()
+      Reflect.deleteProperty(navigator, 'wakeLock')
+    }
+  })
 })

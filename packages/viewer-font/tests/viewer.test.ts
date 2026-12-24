@@ -99,6 +99,37 @@ test('a font shows its info, its glyphs and saves as TTF and WOFF2', async () =>
   handle.dispose()
 })
 
+test('the section tabs and the glyphs take the arrow keys, each one Tab stop', async () => {
+  const sfnt = new Uint8Array(await decompress(woff2))
+  const handle = await opened('Mono.ttf', sfnt, 'font/ttf')
+  const key = async (name: string) => {
+    document.activeElement!.dispatchEvent(
+      new KeyboardEvent('keydown', { key: name, bubbles: true }),
+    )
+    await settle()
+    return document.activeElement!
+  }
+  const stops = (what: string) => container.querySelectorAll(`${what}[tabindex="0"]`)
+  ;(stops('[role="tab"]')[0] as HTMLElement).focus()
+  expect((await key('End')).textContent).toBe('Glyphs')
+  ;(document.activeElement as HTMLElement).click()
+  await settle()
+  expect(stops('[role="tab"]')).toHaveLength(1)
+  expect(stops('.vf-glyph')).toHaveLength(1)
+  // jsdom has no layout: one glyph a row, the headings between them are passed over
+  ;(stops('.vf-glyph')[0] as HTMLElement).focus()
+  const glyphs = () => [...container.querySelectorAll('.vf-glyph')]
+  const [one, two, three] = glyphs().map((el) => el.getAttribute('aria-label'))
+  const label = (el: Element) => el.getAttribute('aria-label')
+  expect(label(document.activeElement!)).toBe(one)
+  expect(label(await key('ArrowUp'))).toBe(one)
+  expect(label(await key('ArrowRight'))).toBe(two)
+  expect(label(await key('ArrowDown'))).toBe(three)
+  expect(label(await key('ArrowLeft'))).toBe(two)
+  expect(stops('.vf-glyph')).toHaveLength(1)
+  handle.dispose()
+})
+
 test('a font collection opens as its first face and saves that face', async () => {
   const sfnt = new Uint8Array(await decompress(woff2))
   const handle = await opened('Pair.ttc', collectionOf([sfnt, sfnt]), 'font/collection')

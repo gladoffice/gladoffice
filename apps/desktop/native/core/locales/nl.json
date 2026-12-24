@@ -10,5 +10,8 @@
   "localWarning": "Sta alleen een adres toe dat je zelf hebt ingevoerd, bijvoorbeeld dat van een lokale server voor AI-modellen.",
   "permissionTitle": "Deze actie van de agent toestaan?",
   "permissionLead": "Een lokale AI-agent vraagt om toestemming:",
-  "projectFolder": "GladOffice gebruikt je persoonlijke map niet, en ook geen mappen daarboven of verborgen mappen. Kies in plaats daarvan een projectmap."
+  "projectFolder": "GladOffice gebruikt je persoonlijke map niet, en ook geen mappen daarboven of verborgen mappen. Kies in plaats daarvan een projectmap.",
+  "pageStopped": "GladOffice is meerdere keren vastgelopen. Wil je proberen de app opnieuw te openen?",
+  "tryAgain": "Opnieuw proberen",
+  "close": "Sluiten"
 }

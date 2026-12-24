@@ -529,6 +529,8 @@ export default {
   installMarkOffline: 'Po instalaci funguje offline',
   installMarkOnUse: 'Při prvním použití se stáhne, poté funguje offline',
   installWithSize: 'Nainstalovat (asi {size})',
+  installAppImageNote:
+    'AppImage: nejdřív ve vlastnostech souboru povolte jeho spouštění jako programu.',
   installWindowsNote:
     'Zatím nepodepsáno: pokud Windows zobrazí upozornění, zvolte Další informace › Přesto spustit.',
   installMetered: 'Toto připojení může být zpoplatněno podle objemu dat. Stáhnout nyní asi {size}?',
@@ -593,12 +595,14 @@ export default {
   appUpdatesCurrent: 'GladOffice je aktuální.',
   appUpdatesFailed: 'Aktualizace se nepodařilo vyhledat. Zkontrolujte připojení a zkuste to znovu.',
   appUpdatesAvailable: 'Je k dispozici GladOffice {version}.',
+  appUpdatesCannotReplace:
+    'Je k dispozici GladOffice {version}. GladOffice tady nemůže nahradit svůj vlastní soubor, stáhněte si proto novou verzi.',
   appUpdatesInstall: 'Stáhnout a nainstalovat',
   appUpdatesDownload: 'Stáhnout',
   appUpdatesSystemUpdater:
     'Je k dispozici GladOffice {version}. Aktualizujte jej pomocí správce aktualizací v systému.',
   appUpdatesDownloading: 'Stahuje se GladOffice {version}…',
-  appUpdatesReady: 'GladOffice {version} se nainstaluje při příštím spuštění GladOffice.',
+  appUpdatesReady: 'GladOffice {version} se nainstaluje, až GladOffice zavřete.',
   appUpdatesSetting: 'Aktualizace',
   appUpdatesMode_auto: 'Vyhledávat a instalovat automaticky',
   appUpdatesMode_notify: 'Vyhledávat a upozornit',

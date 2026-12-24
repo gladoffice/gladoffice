@@ -205,6 +205,15 @@ export const SETS = [
       tail: ' satisfies Record<keyof typeof en, string>\n',
     },
   })),
+  // why a file does not open (docs-encrypted-files.md)
+  {
+    en: 'packages/ui/src/open-errors/en.ts',
+    dir: 'packages/ui/src/open-errors',
+    newFile: {
+      head: "// SPDX-License-Identifier: Apache-2.0\nimport type { en } from './en'\n\nexport default ",
+      tail: ' satisfies Record<keyof typeof en, string>\n',
+    },
+  },
   { en: 'apps/audio/src/locales/en.ts', dir: 'apps/audio/src/locales' },
   {
     en: 'apps/audio/src/sound-library/locales/en.ts',

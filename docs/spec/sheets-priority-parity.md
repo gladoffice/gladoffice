@@ -41,6 +41,8 @@ only the values there are: a blank is not a zero`, `averages numbers only; count
 non-empty value, as COUNTA does`, `matches labels literally: wildcards and comparison
 signs are just text`, `keeps a number label apart from the same digits as text`, `adds
 up several source areas`, `keeps the values through the save and a reopen`.
+- Text to Columns reads each field as if it were typed, by the Region (`1.234` is 1234 in
+  Germany). Acceptance: `reads each field by the Region`.
 - Text to Columns rejects a multi-column selection without changing cells.
 - Text to Columns writes exactly the fields each row splits into: the cell right of
   the last field, a formula there and a blank row's neighbours stay as they were; a

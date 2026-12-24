@@ -40,18 +40,6 @@ export function activeSheetTarget(runtime: UniverRuntime | null | undefined): Sh
   return { sheet: workbook?.getActiveSheet(), range: workbook?.getActiveRange() }
 }
 
-export interface ActiveCellEditor {
-  isCellEditing(): boolean
-  endEditingAsync(save?: boolean): Promise<boolean>
-}
-
-export async function commitActiveCellEditor(
-  editor: ActiveCellEditor | null | undefined,
-): Promise<boolean> {
-  if (!editor?.isCellEditing()) return true
-  return editor.endEditingAsync(true)
-}
-
 /// Column intervals (inclusive) of one row whose cells fed a wrap measure.
 export type WrapMeasureCoverage = Array<readonly [number, number]>
 

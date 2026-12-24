@@ -56,6 +56,73 @@ Acceptance:
 - `a citation copied and pasted inside the editor keeps its code`
   (`apps/docs/tests/citation-fields.test.ts`)
 
+**Own copies.** What a document cuts or copies comes back whole when it is pasted into the
+same document: equations, text boxes, charts, tables of contents, tables with their widths
+and borders, footnotes and endnotes, comments, bookmarks, fields, index entries, phonetic
+guides, tracked changes. The HTML still supplies none of it. The editor keeps the copied
+slice in memory (`copies` in `math-clipboard.ts`, one per editor, never stored) and the
+copied HTML carries only a random token, `data-docs-clip`. A paste puts the kept slice in
+place of what the HTML parsed to when the token is the one of the editor's latest copy and
+the text of both is the same. Any other token (forged, of an older copy, of the document
+opened before, of another editor) gives nothing, and the HTML is read under the rules
+above. A paste in another editor of the page, such as a header, leaves nothing to a later paste
+in the body. Paste as plain text and Keep Text Only take the text only.
+
+The HTML and plain text a copy gives to other programs leave out what is marked as deleted
+(text, blocks and table rows) with its author; the kept slice still has it. A copy of deleted
+text alone gives it as plain text. An insertion keeps its author's name in the HTML, from which
+a paste in another document makes a tracked insertion.
+
+A pasted block is a new block, with new revision ids. After a cut, notes, comments and
+bookmarks keep their names, so a cut footnote or comment survives its paste. What the
+document still holds when the paste arrives (after a copy, a second paste, or a cut that
+Track Changes only marked) is not held twice:
+
+- a footnote, endnote or comment (with its replies) is copied under a new id, as in Word; its
+  body joins the list with its mark, and Undo and Redo take it out and back, as last edited;
+- a bookmark or content control stays with the original.
+
+A comment over several paragraphs is copied only with both its ends. A table pasted with the
+caret in another table goes into that table's cells.
+
+A protected block (equation, text box, chart, table of contents) remembers the opened block
+it comes from (`copyOf`) and saves from that block's XML, with the changes made to it. When
+the opened block is gone from the document, the pasted one takes its place, a chart's changed
+data included. A pasted block stands outside a content control over several blocks, which
+stays well formed around the blocks that stay. Pasted note marks are numbered again in
+document order, which Track Changes does not record.
+
+Known limits:
+
+- a chart copied from an opened file shares the original's data part: data changed in the
+  copy, while the original is still there, is not saved;
+- content controls inside the cells of a pasted table are lost; their text stays;
+- a pasted table keeps its text, merged cells and column widths, but gets the default borders
+  in place of its table-level ones.
+
+Acceptance (`apps/docs/tests/own-copy-paste.test.ts`):
+
+- `Docs cut and paste keeps a <kind>` for each kind above
+- `Docs cut and paste of a chart saves the data changed before and after`
+- `Docs cut and paste of part of a paragraph keeps its footnote and renumbers`
+- `Docs cut and paste of a picture between text keeps it`
+- `Docs paste of a copied footnote makes a note of its own, and Undo takes it back`
+- `Docs paste of commented text makes a comment of its own`
+- `Docs cut and paste of a pasted copy keeps the note and comment changed in it`
+- `Docs paste of a copied comment brings its replies, each under its own id`
+- `Docs paste of one end of a commented range makes no comment`
+- `Docs paste of one word leaves the content control with the original`
+- `Docs paste of a copied note under Track Changes marks no other note`
+- `Docs paste of a copied table inside another table leaves that one whole`
+- `Docs paste of a copy leaves the bookmark and revision ids with the original`
+- `Docs saves the text changed in a pasted copy of a text box, and leaves the original`
+- `Docs keeps a control over several blocks well formed when a block is moved or copied`
+- `Docs paste restores nothing from a forged or stale token`
+- `Docs paste takes nothing from a copy whose text was changed outside`
+- `Docs paste in a header leaves no copy to a later paste in the body`
+- `Docs copy leaves tracked deletions out of what other programs get`
+- `Docs paste restores nothing from the document opened before`
+
 A pasted horizontal rule (`span[data-inline-rule]`) keeps only its typed properties:
 colour as six hex digits, thickness, width and alignment as positive numbers. Its
 run XML is never read from the clipboard; the rule's VML `o:hr` rectangle is built
@@ -119,6 +186,17 @@ are left to the parse rules above. When a paste turned pictures into links, a no
 says "Pictures from other sites were pasted as links." Finding (2026-10-15): the
 document itself never loaded them (clipboard HTML is parsed in an inert document and
 only the schema's attributes reach the page), but they vanished without a word.
+
+**Word's pictures.** Word copies a picture as its bitmap beside HTML that names a temporary
+file of its own (`file:`), which no page can read. HTML of nothing but such pictures pastes
+the bitmap, on an empty line too (`apps/docs/tests/paste-word-picture.test.ts`: `a picture
+copied from Word pastes on a line with "<text>"`). Known limit: in HTML of text and pictures
+together the pictures are lost, as the clipboard holds no bitmap for them.
+
+**Paste buttons.** Paste in the ribbon and in the right-click menu read the clipboard, which a
+browser may refuse and the desktop app always does. They then say which keys paste, as those
+need no permission (`apps/docs/tests/paste-word-picture.test.ts`: `the ribbon’s Paste names the
+paste keys when the clipboard may not be read`).
 
 **Text fields.** A table cell inside a nested table, a chart's title and labels, a
 table of contents' title and page numbers, a field's text and other cells edited in

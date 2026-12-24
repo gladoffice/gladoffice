@@ -5,8 +5,6 @@
 import { expect, test, type FrameLocator } from '@playwright/test'
 import { api, fill, newSheet, ribbonControl, select, selection } from './sheets-nightly-helpers'
 
-test.skip(({ browserName }) => browserName !== 'chromium', 'panel wiring is engine-neutral')
-
 /** The find service's current match, as A1 notation (null without one). */
 const currentMatch = (frame: FrameLocator) =>
   frame.locator('body').evaluate(() => {

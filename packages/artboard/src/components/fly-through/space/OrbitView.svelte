@@ -30,6 +30,7 @@
   import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
   import { SceneView, type GizmoMode, type OnTransform } from '@gladoffice/scene3d-core/view'
   import { t } from '../../../i18n'
+  import { letterKey } from '@gladoffice/ui/letter-key'
   import { flyThroughStops, type FlyThroughTarget } from '../../../fly-through/edit'
   import { slideFace } from '../../../fly-through/slide-faces'
   import { BODY_MAPS } from '../../../fly-through/space/bodies/maps'
@@ -114,7 +115,7 @@
   function keydown(e: KeyboardEvent) {
     if (e.key === 'Escape' && !selection) return
     // Undo and redo reach the editor, so a gizmo drag can be taken back from the orbit view.
-    if ((e.ctrlKey || e.metaKey) && ['z', 'y'].includes(e.key.toLowerCase())) return
+    if ((e.ctrlKey || e.metaKey) && ['z', 'y'].includes(letterKey(e))) return
     e.stopPropagation()
     if (e.key === 'Escape') {
       e.preventDefault()

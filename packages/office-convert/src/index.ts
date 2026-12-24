@@ -15,6 +15,8 @@
  * `ConverterUnavailableError`, which callers show as a message, not a failure.
  */
 
+import { needsPassword } from '@gladoffice/platform/compound-file'
+import { openErrorText } from '@gladoffice/ui/open-errors'
 import { untilAborted } from '@gladoffice/platform/worker-task'
 import { pageRunner } from './frame'
 // on use, as the desktop app alone has the bridge
@@ -56,6 +58,31 @@ export class ConverterUnavailableError extends Error {
     this.name = 'ConverterUnavailableError'
   }
 }
+
+/**
+ * What the person can do something about: the converter is not downloaded and there is no
+ * connection, or the file has a password. The reasons are keys of `open-errors`.
+ */
+export class ConvertRefusedError extends Error {
+  constructor(
+    readonly reason: 'converterOffline' | 'needsPassword',
+    options?: ErrorOptions,
+  ) {
+    super(
+      reason === 'needsPassword'
+        ? 'The file is protected with a password.'
+        : 'The office format converter could not be downloaded.',
+      options,
+    )
+    this.name = 'ConvertRefusedError'
+  }
+}
+
+/** A refusal in the user's language, any other error as it is. */
+export const refusalIn = async (lang: string, error: unknown): Promise<unknown> =>
+  error instanceof ConvertRefusedError
+    ? new Error(await openErrorText(lang, error.reason), { cause: error })
+    : error
 
 /** LibreOffice modules, and the formats each one reads and writes. */
 export type ConvertModule = 'writer' | 'impress' | 'calc'
@@ -150,7 +177,7 @@ let manifest: Promise<Manifest | null> | null = null
 
 const defaultRunner = pageRunner()
 
-/** The deployed modules, read once per page; a request that failed is made again next time. */
+/** The deployed modules, read once per page; a request that failed is refused, made again next time. */
 async function deployed(base: string): Promise<Manifest | null> {
   const pending = (manifest ??= fetch(new URL(MANIFEST_URL, base)).then((response) => {
     if (response.status === 404) return null
@@ -159,9 +186,9 @@ async function deployed(base: string): Promise<Manifest | null> {
   }))
   try {
     return await pending
-  } catch {
+  } catch (error) {
     if (manifest === pending) manifest = null
-    return null
+    throw new ConvertRefusedError('converterOffline', { cause: error })
   }
 }
 
@@ -197,7 +224,11 @@ export async function available(
   env: Env = {},
 ): Promise<boolean> {
   if (!canConvert(from, to)) return false
-  return (await nativeConverter(env)) !== null || !((await prepare(from, to, env)) instanceof Error)
+  if ((await nativeConverter(env)) !== null) return true
+  return prepare(from, to, env).then(
+    (ready) => !(ready instanceof Error),
+    () => false,
+  )
 }
 
 /**
@@ -214,7 +245,8 @@ export async function convert(
   env: Env = {},
 ): Promise<ConvertResult> {
   const { onProgress } = options
-  if (!onProgress) return convertOnce(bytes, from, to, options, env)
+  if (!onProgress)
+    return convertOnce(bytes, from, to, options, env).catch((error) => refused(error, bytes))
   // LibreOffice says nothing while it converts, and a save gives up on an editor after 120 s
   // without progress (apps/web save.ts) where the converter allows 180 s
   let last: Parameters<typeof onProgress> | undefined
@@ -227,12 +259,24 @@ export async function convert(
       { ...options, onProgress: (...report) => onProgress(...(last = report)) },
       env,
     )
+  } catch (error) {
+    // a frame that could not load said nothing at all
+    return refused(error, bytes, last?.[0] ?? 'download')
   } finally {
     clearInterval(heartbeat)
   }
 }
 
 const HEARTBEAT_MS = 10_000
+
+/** A failed conversion's own error, or the reason a person can act on. */
+function refused(error: unknown, bytes: Uint8Array, phase?: string): never {
+  const own = error instanceof ConverterUnavailableError || error instanceof ConvertRefusedError
+  if (own || (error as Error | null)?.name === 'AbortError') throw error
+  if (phase === 'download' && navigator.onLine === false)
+    throw new ConvertRefusedError('converterOffline', { cause: error })
+  throw needsPassword(bytes) ? new ConvertRefusedError('needsPassword', { cause: error }) : error
+}
 
 async function convertOnce(
   bytes: Uint8Array,

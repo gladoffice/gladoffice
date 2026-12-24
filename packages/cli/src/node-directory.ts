@@ -19,6 +19,7 @@ import {
 } from 'node:fs'
 import { join } from 'node:path'
 import type { PackageDirectory } from '@gladoffice/platform/package-folder'
+import { noteRead } from './read-files'
 import { CliError, EXIT } from './result'
 
 /**
@@ -108,7 +109,9 @@ export function nodeDirectory(
         throw new Error(`${rel(name)} is larger than the ${max} bytes a document may hold`)
       // the look above names the file; the handle decides what is read
       try {
-        return readRegularFile(abs, max)
+        const bytes = readRegularFile(abs, max)
+        noteRead(abs, bytes)
+        return bytes
       } catch (error) {
         throw new Error(`${rel(name)}: ${(error as Error).message.replace(abs, 'it')}`, {
           cause: error,

@@ -771,6 +771,9 @@ describe('setCalculationMode, calculate and goalSeek', () => {
     data.getRange('A1').setValue(5)
     await new Promise((resolve) => setTimeout(resolve, 400))
     expect(total.getRange('A1').getValue()).toBe(4)
+    // an edit after the manual one needs a read first (agent-rpc.md, Places)
+    const read = { id: 'read', name: 'read_range', input: { range: 'A1' } }
+    value(await f.surface.execute({ runId: 'run', call: read }))
     value(await f.execute(run([{ op: 'calculate' }])))
     await vi.waitFor(() => expect(total.getRange('A1').getValue()).toBe(10))
     await f.end()

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The workbook as an HTML page (docs/spec/conversions.md, 6. Sheets: JSON and HTML): the
-// visible sheets' cells as the CSV export writes them, in the page the editor's Export HTML
-// writes. Node has no grid layout, so the tables carry no merges or cell formats.
+// visible sheets' cells as the CSV export writes them, hidden rows and columns left out, in
+// the page the editor's Export HTML writes. Node has no grid layout, so the tables carry no merges or cell formats.
 import { parseCsv } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import {
   VALUES_TABLE_CSS,
@@ -28,6 +28,7 @@ export async function workbookToHtml(
     const { text, warnings: sheetWarnings } = await sheetToCsv(path, {
       sheet: name,
       formatted: true,
+      visibleOnly: true,
     })
     for (const warning of sheetWarnings ?? []) warnings.set(warning.code, warning)
     // the leading empty line keeps a first cell that reads "sep=;" from being taken for

@@ -13,7 +13,7 @@ import { basename, join } from 'node:path'
 import { z } from 'zod'
 import { absolutePath, assertAllowed, writeOutput } from '../fs'
 import { CliError, EXIT, jsonError, toJsonError, type JsonError } from '../result'
-import { runJson, type McpContext, type Outcome } from './run'
+import { inTurn, runJson, type McpContext, type Outcome } from './run'
 import type { ZodShape } from './tools'
 import { LAYOUT_VARIANTS } from '@gladoffice/pipelines/slides/outline'
 
@@ -275,9 +275,9 @@ export const DECK_TOOLS: DeckTool[] = [
       if (check.error) {
         return { error: { ...check.error, detail: { ...check.error.detail, kept: false } } }
       }
-      const replaced = await runJson(
-        ['slides', 'replace', pptx, '--slide', String(index), '--spec', pageFile(dir, index)],
-        ctx,
+      const argv = ['slides', 'replace', pptx, '--slide', String(index)]
+      const replaced = await inTurn(pptx, ctx, () =>
+        runJson([...argv, '--spec', pageFile(dir, index)], ctx),
       )
       if (replaced.error) return replaced
       return {

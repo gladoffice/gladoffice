@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Whole-paragraph tracked insertions and deletions in the form Word writes them:
+ * Whole paragraphs and tables tracked as inserted or deleted, in the form Word writes them:
  * every run wrapped in w:ins / w:del (deleted text as w:delText) plus a marker on
- * the paragraph mark (w:pPr/w:rPr/w:ins|w:del). A w:ins / w:del element wrapped
- * around a whole w:p is not valid WordprocessingML; Word reports the file as
- * damaged and LibreOffice drops the paragraph without a revision.
+ * the paragraph mark (w:pPr/w:rPr/w:ins|w:del) and on each table row
+ * (w:trPr/w:ins|w:del). A w:ins / w:del element wrapped around a whole w:p or w:tbl is not valid WordprocessingML; Word reports the file as
+ * damaged and LibreOffice drops the content without a revision.
  */
 import { splitXmlChildren } from './generate'
 import { decodeEntities } from './parse-xml-text'
@@ -211,9 +211,14 @@ function markParagraphMark(pInner: string, mark: BlockRevisionMark): string {
     const rPrIndex = pPrChildren.findIndex((c) => c.name === 'w:rPr')
     if (rPrIndex >= 0) {
       const rPr = splitElement(pPrChildren[rPrIndex].xml)
+      const held = splitXmlChildren(rPr?.inner ?? '')
+      // a mark someone else already tracks this way stays theirs; w:ins comes before w:del
+      if (held.some((c) => c.name === `w:${mark.kind}`)) return pInner
+      held.splice(held[0]?.name === 'w:ins' ? 1 : 0, 0, { name: '', xml: marker })
+      const inner = held.map((c) => c.xml).join('')
       pPrChildren[rPrIndex] = {
         name: 'w:rPr',
-        xml: rPr ? `${rPr.open}${marker}${rPr.inner}${rPr.close}` : `<w:rPr>${marker}</w:rPr>`,
+        xml: rPr ? rPr.open + inner + rPr.close : `<w:rPr>${inner}</w:rPr>`,
       }
     } else {
       // w:rPr comes before w:sectPr and w:pPrChange
@@ -229,8 +234,7 @@ function markParagraphMark(pInner: string, mark: BlockRevisionMark): string {
 
 /**
  * Write a whole paragraph as tracked inserted or deleted, Word's way. Returns
- * null for anything that is not a single w:p element (tables keep the caller's
- * own handling). The paragraph mark keeps mark.id; given nextId, each run wrapper
+ * null for anything that is not a single w:p element (a table: tableRevisionXml). The paragraph mark keeps mark.id; given nextId, each run wrapper
  * takes a fresh id from it (revision ids are unique within the part).
  */
 export function paragraphRevisionXml(
@@ -246,6 +250,53 @@ export function paragraphRevisionXml(
   const parts = splitElement(xml)
   if (!parts) return null
   return parts.open + markParagraphMark(wrapRuns(parts.inner, mark, nextId), mark) + parts.close
+}
+
+/** what holds a table's rows, cells and their paragraphs, at any depth */
+const TABLE_PARTS = new Set(['w:tbl', 'w:tr', 'w:tc', 'w:sdt', 'w:sdtContent', 'w:customXml'])
+
+/** The table with `row` applied to the content of each row and `paragraph` to each paragraph. */
+function editTable(
+  xml: string,
+  row: (inner: string) => string,
+  paragraph: (xml: string) => string,
+): string {
+  const parts = splitElement(xml)
+  if (!parts) return xml
+  const inner = splitXmlChildren(parts.inner)
+    .map((child) => {
+      if (child.name === 'w:p') return paragraph(child.xml)
+      return TABLE_PARTS.has(child.name) ? editTable(child.xml, row, paragraph) : child.xml
+    })
+    .join('')
+  return parts.open + (/^<w:tr[\s>]/.test(parts.open) ? row(inner) : inner) + parts.close
+}
+
+/** Write a whole table as tracked inserted or deleted, Word's way. */
+export function tableRevisionXml(
+  xml: string,
+  mark: BlockRevisionMark,
+  nextId: () => string,
+): string {
+  const markRow = (inner: string) => {
+    const children = splitXmlChildren(inner)
+    const at = children.findIndex((c) => c.name === 'w:trPr')
+    const props = at < 0 ? [] : splitXmlChildren(splitElement(children[at]!.xml)?.inner ?? '')
+    if (props.some((c) => c.name === `w:${mark.kind}`)) return inner
+    // schema order: the row's own properties, w:ins, w:del, w:trPrChange
+    const later = props.findIndex((c) => c.name === 'w:trPrChange' || c.name === 'w:del')
+    const marker = { name: '', xml: markerXml({ ...mark, id: nextId() }) }
+    props.splice(later < 0 ? props.length : later, 0, marker)
+    const trPr = { name: 'w:trPr', xml: `<w:trPr>${props.map((c) => c.xml).join('')}</w:trPr>` }
+    if (at < 0) children.splice(children[0]?.name === 'w:tblPrEx' ? 1 : 0, 0, trPr)
+    else children[at] = trPr
+    return children.map((c) => c.xml).join('')
+  }
+  return editTable(
+    xml,
+    markRow,
+    (p) => paragraphRevisionXml(p, { ...mark, id: nextId() }, nextId) ?? p,
+  )
 }
 
 /**
@@ -290,15 +341,16 @@ export function splitSdtShell(xml: string): { head: string; inner: string; tail:
 }
 
 /**
- * A block's XML without its whole-block revision: a table's w:ins / w:del wrapper or
- * Word's paragraph form, found inside any content-control tags the block carries.
+ * A block's XML without its whole-block revision: Word's paragraph or table form, or the
+ * w:ins / w:del around a table that GladOffice wrote before dev.5, found inside any content-control tags the block carries.
  */
 export function unwrapBlockRevision(xml: string): string {
   const { head, inner, tail } = splitSdtShell(xml)
   const kind = /^<w:(ins|del)[\s>]/.exec(inner)?.[1]
   const parts = kind && inner.endsWith(`</w:${kind}>`) ? splitElement(inner) : null
   if (parts) return head + parts.inner + tail
-  return head + (readParagraphRevision(inner)?.plainXml ?? inner) + tail
+  const read = readParagraphRevision(inner) ?? readTableRevision(inner)
+  return head + (read?.plainXml ?? inner) + tail
 }
 
 /** Attribute values of a raw tag, references decoded (escaped again on write). */
@@ -326,32 +378,99 @@ function allRunsWrapped(innerXml: string, kind: 'ins' | 'del', author: string): 
   })
 }
 
-function unwrapRuns(innerXml: string, kind: 'ins' | 'del'): string {
+/** The author's marks of this kind: another reviewer's in the same table stay theirs. */
+const isMarkBy = (el: { name: string; xml: string }, kind: 'ins' | 'del', author: string) =>
+  el.name === `w:${kind}` && (attrsOfTag(el.xml)['w:author'] ?? '') === author
+
+function unwrapRuns(innerXml: string, kind: 'ins' | 'del', author: string): string {
   return splitXmlChildren(innerXml)
     .map((child) => {
       const parts = splitElement(child.xml)
-      if (child.name === `w:${kind}`) {
+      if (isMarkBy(child, kind, author)) {
         if (!parts) return ''
         const inner = splitXmlChildren(parts.inner)
           .map((run) =>
             run.name === 'w:r' && kind === 'del' ? renameRunText(run.xml, false) : run.xml,
           )
           .join('')
-        return unwrapRuns(inner, kind)
+        return unwrapRuns(inner, kind, author)
       }
       if (
         parts &&
         (child.name === 'w:ins' || child.name === 'w:del' || RUN_CONTAINERS.has(child.name))
       )
-        return parts.open + unwrapRuns(parts.inner, kind) + parts.close
+        return parts.open + unwrapRuns(parts.inner, kind, author) + parts.close
       return child.xml
     })
     .join('')
 }
 
-interface ParagraphRevision {
+/** The content with `edit` applied to what its `name` child holds; a child left empty goes. */
+const editChild = (innerXml: string, name: string, edit: (inner: string) => string): string =>
+  splitXmlChildren(innerXml)
+    .map((child) => {
+      const parts = child.name === name ? splitElement(child.xml) : null
+      const inner = parts && edit(parts.inner)
+      return parts ? inner && parts.open + inner + parts.close : child.xml
+    })
+    .join('')
+
+/** The paragraph without the author's marks of this kind on its runs and its paragraph mark. */
+function unmarkParagraph(xml: string, kind: 'ins' | 'del', author: string): string {
+  const parts = splitElement(xml)
+  if (!parts) return xml
+  const inner = editChild(parts.inner, 'w:pPr', (pPr) =>
+    editChild(pPr, 'w:rPr', (rPr) => withoutMarks(rPr, kind, author)),
+  )
+  return parts.open + unwrapRuns(inner, kind, author) + parts.close
+}
+
+const withoutMarks = (innerXml: string, kind: 'ins' | 'del', author: string): string =>
+  splitXmlChildren(innerXml)
+    .map((c) => (isMarkBy(c, kind, author) ? '' : c.xml))
+    .join('')
+
+interface BlockRevision {
   mark: BlockRevisionMark
   plainXml: string
+}
+
+const rowsOf = (innerXml: string): string[] =>
+  splitXmlChildren(innerXml).flatMap(({ name, xml }) => {
+    const inner = name === 'w:tr' || TABLE_PARTS.has(name) ? splitElement(xml)?.inner : undefined
+    return inner === undefined ? [] : name === 'w:tr' ? [inner] : rowsOf(inner)
+  })
+
+/** A table whose every row one author inserted, or deleted: the revision, and the table without it. */
+export function readTableRevision(xml: string): BlockRevision | null {
+  if (!/^<w:tbl[\s>]/.test(xml) || !/<w:(?:ins|del)\s[^>]*\/>/.test(xml)) return null
+  const rows = rowsOf(splitElement(xml)?.inner ?? '').map((row) =>
+    splitXmlChildren(
+      splitElement(splitXmlChildren(row).find((c) => c.name === 'w:trPr')?.xml ?? '')?.inner ?? '',
+    ),
+  )
+  // an inserted table that was deleted later is a deletion of rows still marked inserted
+  for (const kind of ['del', 'ins'] as const) {
+    const first = rows[0]?.find((c) => c.name === `w:${kind}`)
+    if (!first) continue
+    const attrs = attrsOfTag(first.xml)
+    const author = attrs['w:author'] ?? ''
+    if (!rows.every((row) => row.some((c) => isMarkBy(c, kind, author)))) continue
+    return {
+      mark: {
+        kind,
+        author,
+        ...(attrs['w:date'] ? { date: attrs['w:date'] } : {}),
+        ...(attrs['w:id'] ? { id: attrs['w:id'] } : {}),
+      },
+      plainXml: editTable(
+        xml,
+        (row) => editChild(row, 'w:trPr', (trPr) => withoutMarks(trPr, kind, author)),
+        (p) => unmarkParagraph(p, kind, author),
+      ),
+    }
+  }
+  return null
 }
 
 /**
@@ -359,13 +478,13 @@ interface ParagraphRevision {
  * whose only content is a tracked equation, which the editor holds as a block. Returns
  * the revision and the paragraph without it, else null.
  */
-export function readParagraphRevision(xml: string): ParagraphRevision | null {
+export function readParagraphRevision(xml: string): BlockRevision | null {
   return readMarkedParagraph(xml) ?? readEquationRevision(xml)
 }
 
 /** One w:ins or w:del with equations alone in it, and nothing else but properties and range
  * markers; the paragraph mark is not tracked, and stays so. */
-function readEquationRevision(xml: string): ParagraphRevision | null {
+function readEquationRevision(xml: string): BlockRevision | null {
   if (!xml.includes('<m:oMath') || !/^<w:p[\s>]/.test(xml)) return null
   const parts = splitElement(xml)
   if (!parts) return null
@@ -390,7 +509,7 @@ function readEquationRevision(xml: string): ParagraphRevision | null {
 }
 
 /** The paragraph mark carries w:ins / w:del and every run is wrapped in the same kind. */
-function readMarkedParagraph(xml: string): ParagraphRevision | null {
+function readMarkedParagraph(xml: string): BlockRevision | null {
   if (!/^<w:p[\s>]/.test(xml)) return null
   const parts = splitElement(xml)
   if (!parts) return null
@@ -399,8 +518,8 @@ function readMarkedParagraph(xml: string): ParagraphRevision | null {
   const pPrParts = pPr ? splitElement(pPr.xml) : null
   if (!pPrParts) return null
   const pPrChildren = splitXmlChildren(pPrParts.inner)
-  const rPrIndex = pPrChildren.findIndex((c) => c.name === 'w:rPr')
-  const rPrParts = rPrIndex >= 0 ? splitElement(pPrChildren[rPrIndex].xml) : null
+  const rPr = pPrChildren.find((c) => c.name === 'w:rPr')
+  const rPrParts = rPr ? splitElement(rPr.xml) : null
   if (!rPrParts) return null
   const rPrChildren = splitXmlChildren(rPrParts.inner)
   const markerIndex = rPrChildren.findIndex((c) => c.name === 'w:ins' || c.name === 'w:del')
@@ -417,20 +536,5 @@ function readMarkedParagraph(xml: string): ParagraphRevision | null {
   if (!allRunsWrapped(runContent, kind, mark.author)) return null
   if (attrs['w:date']) mark.date = attrs['w:date']
   if (attrs['w:id']) mark.id = attrs['w:id']
-
-  const rPrRest = rPrChildren.filter((_, i) => i !== markerIndex)
-  const newPPrChildren = pPrChildren
-    .map((c, i) =>
-      i !== rPrIndex
-        ? c.xml
-        : rPrRest.length > 0
-          ? rPrParts.open + rPrRest.map((r) => r.xml).join('') + rPrParts.close
-          : '',
-    )
-    .join('')
-  const pPrXml = newPPrChildren ? pPrParts.open + newPPrChildren + pPrParts.close : ''
-  const plainInner = children
-    .map((c) => (c.name === 'w:pPr' ? pPrXml : unwrapRuns(c.xml, kind)))
-    .join('')
-  return { mark, plainXml: parts.open + plainInner + parts.close }
+  return { mark, plainXml: unmarkParagraph(xml, kind, mark.author) }
 }

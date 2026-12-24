@@ -4,7 +4,9 @@
 // box that keeps its options.
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { pickColor } from './color-field'
-import { editor, fallbackFileApis } from './helpers'
+import { allowClipboard, clipboardTestOptions, editor, fallbackFileApis } from './helpers'
+
+test.use(clipboardTestOptions)
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -67,8 +69,8 @@ test('select, move, undo: the outline comes back with the pixels', async ({ page
 })
 
 test('a cut selection pastes back in the same place', async ({ page, context, browserName }) => {
-  test.skip(browserName !== 'chromium', 'clipboard permissions are granted in Chromium only')
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  test.skip(browserName === 'webkit', "Linux WebKit's clipboard cannot be read")
+  await allowClipboard(context)
   const { root, canvas } = await open(page)
   await page.keyboard.press('m')
   await drag(page, canvas, [0.25, 0.25], [0.35, 0.4])

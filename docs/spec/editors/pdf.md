@@ -145,7 +145,26 @@ copy and closing stops the worker` (`tests/app/page-mirror.test.ts`).
   filling, flattening, sandboxed scripts, password protection, digital and visual
   signatures, CJK font loading, page layout and the remaining imported browser flows
   are exercised through the shell's file lifecycle. Scripted forms run only after the
-  user enables scripts. A failed CJK font fetch preserves the original text.
+  user enables scripts. A number typed with a decimal comma counts as one in Acrobat's own
+  calculations (`AFSimple_Calculate`), `AFMakeNumber` and range checks: with both marks the last one is the decimal
+  mark (1.234,56 and 1,234.56); a mark that repeats groups thousands (1.234.567); a lone comma is
+  decimal (12,50) unless exactly three digits follow it (1,234), which are thousands. In a
+  field whose number format has a decimal comma (`AFNumber_Format` style 2 or 3) 1,234 is decimal
+  too. Spaces of any kind and apostrophes between groups of three, a currency before or after the
+  amount and a percent sign are left out (CHF 1'234.50, 12,50 €; 50 % is 50), and a hyphen, minus
+  sign (U+2212) or en dash before the amount or right after it makes it negative. A written script's
+  `getField(…).value` and `event.value` are such a number only in a field whose format has a
+  decimal comma; elsewhere a plain 1234.5 is a number and anything else is the typed text, and a
+  validation script gets the typed text. In a total a text without a digit counts as 0, as in PDF.js.
+  Digits that are no one amount (12.05.2024, 3 x 4, an amount in brackets) leave the total empty
+  rather than count as 0. Other viewers differ (from the date PDF.js takes 12.05; in MuPDF neither
+  text gives a total), and what Acrobat does with either has not been checked. A lone full stop is always decimal, as
+  calculated results are written with one
+  (`a decimal comma counts as one, and a comma that groups thousands does not`, `an
+amount is read with its currency, percent sign, spaces, apostrophes and minus`, `event.value is a
+number in a field whose format has a decimal comma`, `reads the decimal comma from the format of a
+field`, `apps/pdf/tests/engine/formScripts.test.ts`). A
+  failed CJK font fetch preserves the original text.
   Downloaded font programs are hash-validated and persist across editor disposal and
   page reload through injected durable storage. Storage refusal may fall back to a
   network load; corrupted cached programs are discarded before retrying.
@@ -220,6 +239,32 @@ copy and closing stops the worker` (`tests/app/page-mirror.test.ts`).
   - `the last requested language wins when an earlier locale loads more slowly`
   - `switching back to the current language cancels a pending locale load`
 
+### Page work keeps the page and its form right (audit, 2026-12-24)
+
+- **Crop** measures its margins on what the page shows: its crop box, else its media box, own
+  or inherited from the page tree, unrotated (`getPageBoxes`). Remove crop gives the whole
+  media box back.
+- **Added pages** (Insert, Combine, Replace) bring their form fields and comments whole. The
+  fields of a second copy of a form get names of their own, so two filled copies keep two
+  people's answers (pdf-page-tools.md, Form fields in added pages).
+- **Delete** (also Replace) takes the form fields only the deleted pages showed out of the
+  file, with what was typed in them (`form-remove.ts`); a field with a widget on another page
+  stays, and so does one that never had a widget. The save is a full rewrite that keeps only
+  what the file still refers to, so its bytes hold no deleted value; the form's XFA data,
+  which repeats every value, goes too. Undo brings the page and its fields back. A signed
+  PDF is saved as a new revision to keep its signatures, so its earlier revision still holds
+  the deleted pages and their values.
+- **Properties**: a title or an author set on a PDF that had no Info dictionary is kept by the
+  save, incremental and encrypted ones too (`linkInfo`: PDFium leaves the new dictionary out of
+  the trailer).
+- **Tests** (`apps/pdf/tests/engine/pages.test.ts`): `crops a rotated page that inherits its
+boxes from the page tree`; (`pages-merge-forms.test.ts`): `deleted pages take the values of
+their form fields out of the file`, `a deleted page leaves the fields of its duplicate and of a
+protected PDF whole`, `replacing a page of a form keeps the new field’s name when the old one is
+gone`; (`apps/pdf/tests/app/runDocumentOp.test.ts`): `a deleted page takes its form values out of
+the file, and Undo brings them back`; (`metadata.test.ts`): `keeps the Info set on a PDF that had
+none`.
+
 ### What redaction and Remove metadata take out (review, 2026-12-16)
 
 A privacy command's result must not hold what the user asked to remove, in any copy the
@@ -236,6 +281,17 @@ command line (pdf-agent.md).
   `/NeedsRendering`), so a hybrid form keeps only its AcroForm fields, which redaction
   cleans. A command-line batch continues from that save after each redaction op, so a later
   op that copies a page takes no thumbnail or alternate text along.
+- **Elsewhere**: a redaction removes nothing from the bookmarks, the document properties
+  (title, author, subject, keywords and custom ones), the attached files or other text on the
+  pages, but says where the redacted text still stands (`findTextPlaces`): bookmarks,
+  properties, attachments and the pages by number, never the text itself. The app says it in
+  the toast after Apply, the assistant in the tool's answer, the command line and MCP once for
+  the finished batch as the warning `redacted_text_elsewhere`. It looks for each redacted run
+  of text from two characters on, whatever its case and spacing, and for a title or property of
+  four characters or more that stands whole inside a longer redacted run. **No message does not
+  prove the text is gone**: a part of a redacted line that stands elsewhere among other words,
+  the XMP metadata, text inside an attached Word file or PDF (an attached file is read as plain
+  UTF-8 text, up to 32 MB) and text in pictures are not found.
 - **Areas** must overlap the page's visible area (its crop box, inherited from the page
   tree when the page has none, clipped to the media box: `visibleBox`, in native PDF
   points): an area of `pdf_redact_area` outside it is refused, not counted as applied.
@@ -253,16 +309,18 @@ command line (pdf-agent.md).
   under Remove document metadata while it is ticked; the assistant's and the command
   line's `pdf_metadata_remove`, and `pdf_compress` with `removeMetadata`, refuse a signed
   source, as redaction does.
-- **Tests** (`apps/pdf/tests/engine/redaction-scrub.test.ts`): `redaction drops the
-thumbnail and alternate text of a redacted page and keeps the others`, `redaction scrubs
-every page a removed field's widgets were on`, `a batch that redacts and then copies a page
-keeps no thumbnail of it`, `redaction drops hybrid XFA data`, `rasterizing keeps unrelated annotations and honours the crop box
-origin`, `an area outside the crop box is refused`, `remove metadata drops the XMP and
-rewrites a signed PDF so no revision keeps the old Info`, `remove metadata drops the XMP
-stream`; command line (`apps/pdf/tests/app/pdf-headless-redact.test.ts`): `pdf apply refuses
-metadata removal on a signed source`, `pdf apply refuses an area outside the visible page`;
-  assistant (`apps/pdf/tests/app/pdf-agent-redaction-area.test.ts`): `PDF agent refuses
-metadata removal on a signed source`, `PDF agent refuses an area outside the visible page`.
+- **Tests** (`apps/pdf/tests/engine/redaction-scrub.test.ts`): `redaction drops the thumbnail
+and alternate text of a redacted page and keeps the others`, `redaction scrubs every page a
+removed field's widgets were on`, `a batch that redacts and then copies a page keeps no
+thumbnail of it`, `redaction drops hybrid XFA data`, `a redaction names every place that still
+holds the text`, `an attachment without a file does not stop a redaction`, `rasterizing keeps
+unrelated annotations and honours the crop box origin`, `an area outside the crop box is
+refused`, `remove metadata drops the XMP and rewrites a signed PDF so no revision keeps the
+old Info`, `remove metadata drops the XMP stream`; command line
+  (`apps/pdf/tests/app/pdf-headless-redact.test.ts`): `pdf apply refuses metadata removal on a
+signed source`, `pdf apply refuses an area outside the visible page`; assistant
+  (`apps/pdf/tests/app/pdf-agent-redaction-area.test.ts`): `PDF agent refuses metadata removal
+on a signed source`, `PDF agent refuses an area outside the visible page`.
 
 ### PDF ribbon and adding pages (owner decisions, 2026-11-02)
 
@@ -354,6 +412,13 @@ extraction gets the shell's "file is ready" prompt; a save that fails for any re
 than the user closing the picker shows an error toast, never nothing (Extract images too).
 Escape, a click elsewhere or any edit of the document clears it. Select's tooltip says "Select text and pictures to
 copy".
+
+**Cut while editing.** Ctrl/⌘+X removes only what reached the clipboard. A picture chosen on
+its own is written there as PNG first, and stays, with an error toast, when that is refused;
+beside chosen text, or with other pictures, it stays: the clipboard holds the text, or one
+picture. Acceptance (`tests/app/cov-edit-text-keys.test.ts`): `Ctrl+X on a picture writes it
+to the clipboard before it goes, and keeps it when refused`, `Ctrl+X on text and a picture
+together cuts the text and keeps the picture`.
 
 **Scanned PDFs.** When none of the first pages (up to five) has text and at least one
 has a picture, a bar above the pages says the PDF looks scanned and offers Recognize

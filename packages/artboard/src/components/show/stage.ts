@@ -11,6 +11,7 @@ import { buildTimeline, pageContext, type Step, type Timeline } from '../../anim
 import type { createSoundPlayer } from '../../sound/player'
 import { stepSounds } from '../../sound/sounds'
 import type { ArtboardDocument, EffectSound, Page } from '../../types'
+import { safeLinkUrl, slideStep } from '../../utils/links'
 
 /** shows started (a `random` transition differs from show to show) and the Mute choice */
 export const showSession = { count: 0, muted: false }
@@ -27,6 +28,46 @@ export type ShowStep = {
   nav: 'forward' | 'back'
   /** the click builds played on it */
   clicks: number
+}
+
+/** where a show is and how it moves, for `followLink` */
+interface ShowPlace {
+  pages: Page[]
+  index: number
+  nextIndex: number
+  prevIndex: number
+  moves: { first(): void; last(): void }
+  /** `linked`: the element whose link to a chosen slide this is */
+  go(i: number, how: ShowStep['nav'], linked?: Element): void
+}
+
+/**
+ * Follows the link under a click in a show (docs/spec/editors/design-editing.md, Slide links);
+ * false where there is none to follow. A click into a number input is the input's.
+ */
+export function followLink(at: Element, show: ShowPlace): boolean {
+  if (at.closest('[data-show-input]')) return true
+  const linked = at.closest('[data-link-page],[data-link-url],[data-link-show]')
+  if (!linked) return false
+  // a slide step goes where the keys would
+  const step = slideStep(linked.getAttribute('data-link-show'))
+  if (step) {
+    if (step === 'first' || step === 'last') show.moves[step]()
+    else if (step === 'next' && show.nextIndex !== show.index) show.go(show.nextIndex, 'forward')
+    else if (step === 'previous' && show.prevIndex !== show.index) show.go(show.prevIndex, 'back')
+    return true
+  }
+  const target = linked.getAttribute('data-link-page')
+  if (target) {
+    const i = show.pages.findIndex((p) => p.id === target)
+    // a link to a deleted page is ignored
+    if (i >= 0) show.go(i, 'forward', linked)
+    return i >= 0
+  }
+  const url = safeLinkUrl(linked.getAttribute('data-link-url'))
+  // only the window that was clicked may open one (presenter view has two)
+  if (url) at.ownerDocument.defaultView?.open(url, '_blank', 'noopener')
+  return linked.hasAttribute('data-link-url')
 }
 
 /**

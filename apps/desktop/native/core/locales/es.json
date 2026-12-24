@@ -10,5 +10,8 @@
   "localWarning": "Permite solo direcciones que hayas introducido tú, como la de un servidor local de modelos de IA.",
   "permissionTitle": "¿Permitir esta acción del agente?",
   "permissionLead": "Un agente de IA local pide permiso:",
-  "projectFolder": "GladOffice no usa tu carpeta personal, ninguna carpeta que la contenga ni carpetas ocultas. Elige una carpeta de proyecto."
+  "projectFolder": "GladOffice no usa tu carpeta personal, ninguna carpeta que la contenga ni carpetas ocultas. Elige una carpeta de proyecto.",
+  "pageStopped": "GladOffice ha dejado de funcionar varias veces. ¿Quieres intentar abrirlo de nuevo?",
+  "tryAgain": "Reintentar",
+  "close": "Cerrar"
 }

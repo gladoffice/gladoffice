@@ -370,6 +370,8 @@ describe('the exported deck', () => {
     const video = window.document.querySelector('video')!
     expect(video.playbackRate).toBe(2)
     expect(video.defaultPlaybackRate).toBe(2)
+    // the pitch follows the speed, as in the video export
+    expect(video.preservesPitch).toBe(false)
     // the parser mutes a player with the attribute (jsdom only reflects it)
     expect(video.defaultMuted).toBe(true)
     // started from rest (the player puts a clip back at 0), it goes on from the offset

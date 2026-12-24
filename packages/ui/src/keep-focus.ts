@@ -40,3 +40,88 @@ export async function refocusMoved(button: HTMLButtonElement, up: boolean): Prom
   const other = up ? button.nextElementSibling : button.previousElementSibling
   ;((button.disabled ? other : button) as HTMLElement | null)?.focus()
 }
+
+const TABBABLE =
+  'button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), a[href], [contenteditable]:not([contenteditable="false"]), [tabindex]:not([tabindex="-1"])'
+
+/** What Tab stops on inside `root`, in order: nothing hidden, and only a group's picked radio. */
+export function tabStops(root: HTMLElement): HTMLElement[] {
+  // in document order (jsdom lists a selector list's matches group by group)
+  return [...root.querySelectorAll<HTMLElement>('*')].filter(
+    (el) =>
+      el.matches(TABBABLE) &&
+      el.tabIndex >= 0 &&
+      !el.matches('input[type="radio"]:not(:checked)') &&
+      // jsdom has no checkVisibility
+      el.checkVisibility?.({ visibilityProperty: true }) !== false,
+  )
+}
+
+/**
+ * A control that its own press removes, moves or turns off (Undo at the last step, a deleted
+ * bookmark, the last page's Next) drops the keyboard focus on the page's body. While this is
+ * on, the control itself gets the focus back when it only moved, else the next one left in
+ * `root`, or the one before (docs/spec/accessibility.md, Keyboard, Escape). Only the
+ * keyboard's focus is kept: after a mouse press a later Space must run nothing. With `home`,
+ * which holds no such command, the focus goes there, a mouse's too. An open modal dialog keeps
+ * the focus of its own controls. Returns the teardown, so it fits an attachment.
+ */
+export function keepFocus(root: HTMLElement, home?: HTMLElement): () => void {
+  const document = root.ownerDocument
+  let last: HTMLElement | null = null
+  let scope = root
+  let order: HTMLElement[] = []
+  let key: KeyboardEvent | null = null
+  const usable = (el: HTMLElement) =>
+    // jsdom has no checkVisibility
+    el.isConnected && !el.matches(':disabled') && el.checkVisibility?.() !== false
+  const into = (event: Event): void => {
+    const target = event.target as HTMLElement
+    key = event.type === 'keydown' ? (event as KeyboardEvent) : null
+    if (target === last) return
+    last = home || event.type === 'keydown' || target.matches(':focus-visible') ? target : null
+    if (!last) return
+    scope = target.closest<HTMLElement>('[aria-modal="true"]') ?? root
+    order = tabStops(scope)
+  }
+  const pressed = (): void => {
+    if (!home) last = null
+  }
+  const observer = new MutationObserver((records) => {
+    const active = document.activeElement
+    if (!last || (active && active !== document.body && active !== last)) return
+    const lost = last
+    if (
+      !records.some(
+        (r) => r.target === lost || [...r.removedNodes].some((node) => node.contains(lost)),
+      ) ||
+      (active === lost && usable(lost))
+    )
+      return
+    // a menu that closes on Tab: the browser moves the focus on from where the menu was
+    if (key?.key === 'Tab' && !key.defaultPrevented) {
+      last = null
+      return
+    }
+    const at = order.indexOf(lost)
+    const near = [...order.slice(at + 1), ...order.slice(0, Math.max(0, at)).reverse()]
+    const next = [lost, ...(home && scope === root ? [home] : near), scope].find(usable)
+    last = null
+    next?.focus({ preventScroll: true })
+  })
+  root.addEventListener('focusin', into)
+  root.addEventListener('keydown', into, true)
+  document.addEventListener('pointerdown', pressed, true)
+  observer.observe(root, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['disabled'],
+  })
+  return () => {
+    root.removeEventListener('focusin', into)
+    root.removeEventListener('keydown', into, true)
+    document.removeEventListener('pointerdown', pressed, true)
+    observer.disconnect()
+  }
+}

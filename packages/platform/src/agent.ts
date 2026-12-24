@@ -115,6 +115,8 @@ export interface AgentContext {
 }
 export interface InspectRequest {
   selectionId?: string
+  /** An outside AI reads: its places are kept apart (agent-rpc.md, Places). */
+  outside?: boolean
 }
 export interface RunRequest {
   runId: string

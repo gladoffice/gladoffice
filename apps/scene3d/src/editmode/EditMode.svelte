@@ -19,6 +19,7 @@
     Trash2,
   } from 'lucide'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import { menuRowsKey } from '@gladoffice/ui/svelte/menu'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import NumberField from '../NumberField.svelte'
   import { platformShortcuts } from '@gladoffice/i18n'
@@ -57,6 +58,8 @@
     { id: 'flat', icon: Square },
   ]
   const deletes: ToolId[] = ['deleteVertex', 'deleteEdge', 'deleteFace', 'dissolve']
+  /** what had the focus when the Delete menu opened: its button, or the view after X */
+  let opener: Element | null = null
   const tip = (key: Key, shortcut?: string) =>
     shortcut ? `${c.t(key)} (${platformShortcuts(shortcut, uiLang(c.lang))})` : c.t(key)
   const isNumber = (p: Param): p is Extract<Param, { step: number }> => 'step' in p
@@ -131,7 +134,21 @@
         onclick={() => (s.deleting = !s.deleting)}><Icon icon={Trash2} size={16} /></button
       >
       {#if s.deleting}
-        <div class="s3-edit-menu" role="menu" aria-label={c.t('meshDelete')}>
+        <div
+          class="s3-edit-menu"
+          role="menu"
+          tabindex="-1"
+          aria-label={c.t('meshDelete')}
+          onkeydown={(event) =>
+            menuRowsKey(event, (refocus) => {
+              s.deleting = false
+              if (refocus) (opener as HTMLElement | null)?.focus()
+            })}
+          {@attach (node) => {
+            opener = document.activeElement
+            node.querySelector('button')?.focus()
+          }}
+        >
           {#each deletes as id (id)}
             <button type="button" role="menuitem" onclick={() => s.use(id)}
               >{c.t(TOOLS[id].label)}</button

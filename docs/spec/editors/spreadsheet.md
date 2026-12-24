@@ -673,27 +673,51 @@ last column (XFD) are LET names, not a column range`.
   writes it, or not at all:
   - a number: `-`, digits with the region's group separator only between groups of three
     (`1.234,5`, never `192.168.1.1` or `1.5` in Germany), the region's decimal separator, an
-    exponent; a typed one may end in `%`. A space-like group separator accepts any space, the
-    Swiss `’` also `'`. `+`, a leading `0` (`007`) and integers past 15 digits are not read;
+    exponent; a typed one may end in `%`, also after a space (`12,5 %`), and may begin with `+`
+    unless spaces group it (`+33 123 456` is a telephone number). A space-like group separator accepts any space, the
+    Swiss `’` also `'`. A CSV's `+`, a leading `0` (`007`) and integers past 15 digits are not read;
   - a date: day, month and year in the order of the region's short date, split by `.`, `/` or
     `-` (`9.3.2016`, `09/03/16`), or year first with four digits (`2016-03-09`; day before month only where the short date
     has it so, `yyyy-dd-mm` in Kyrgyzstan); two-digit
     years are 1930–2029; the cell takes the region's short date (format 14). A typed date may
-    leave out the year (`9.3`, `9/3` in Britain: this year, format `d-mmm`), and may end in a
+    leave out the year (`9.3`, `9/3` in Britain: this year, format `d-mmm`) or the day (`1/2024`:
+    the first of the month, format `m/yyyy`), and may end in a
     24-hour time after a space (`9.3.2016 14:30`; seconds are kept in the value, as Excel
     keeps them): the cell takes the region's short date with `hh:mm`, which Save writes as
-    format 22.
+    format 22;
+  - typed only, in every region, en-US too (Univer reads none of them): an amount with a
+    currency sign or code before or after it (`$5.50`, `5,50 €`; the cell takes the sign in
+    its format, `#,##0.00 "€"`), a number in brackets as a negative one (`(1,234)`, shown in
+    brackets), the two as an accounting format draws them (`$ (1,234.50)`, `-   5,50 €`), and
+    hours over 24 (`25:30`, `25:30:15`: format `[h]:mm`, `[h]:mm:ss`). Letters count as a sign only when they are a currency's (`CHF`, `kr`, `zł`).
 
-  Typing (`apps/sheets/src/renderer/region-typing.ts`; not in en-US, where Univer's own
-  reading stays): the cell editor and the formula bar show a number with the region's decimal
-  separator (`1,5`, a percent `150,5%`), and Enter reads the text with `regionValue` before
-  Univer does. A text the reader declines that holds a digit and `.`, `,` or `/` stays text,
-  as Univer would read it as en-US; anything else (`TRUE`, `14:30`, `5 %`) goes on to
+  Typing (`apps/sheets/src/renderer/region-typing.ts`; in en-US only the amounts above, the
+  rest stays Univer's own reading): the cell editor and the formula bar show a number with the
+  region's decimal separator (`1,5`, a percent `150,5%`), and Enter reads the text with
+  `regionValue` before Univer does. A text the reader declines that holds a digit and `.`, `,` or `/` stays text,
+  as Univer would read it as en-US, unless it names a month (`May 5, 2024`); anything else (`TRUE`, `14:30`, `5 %`) goes on to
   Univer (a typed `007` or `+49` becomes 7 or 49, as in Excel and in en-US). A cell, row or
   column formatted as Text is left to Univer (which, as in en-US, checks the cell's own
   format only); rich text Univer keeps as text (a superscript `10²`, a link, two paragraphs)
   is left to it; formulas keep en-US syntax (`=1.5*2`); a date in a
   1904 date system workbook is 1,462 days less.
+
+  Text that arrives in other ways is read as if it were typed, by the same
+  `regionTypedCell`:
+  - a paste from outside, plain text or HTML (`region-paste.ts`). A number format that
+    Excel's HTML names is used, but outside en-US not where the cell's text has a digit and
+    `.`, `,` or `/`, as Univer would read it as en-US. A cell or column formatted as Text keeps
+    the text, Paste Values keeps the cell's own format, and one
+    Undo restores everything. Cells copied inside GladOffice keep their values and types;
+  - the fields of Text to Columns, on the ribbon and in the agent's op;
+  - a text that Find and Replace leaves, in loaded and unloaded cells; a number stays a
+    number. These two also read what only Univer reads of typing (`1,234` and `12%` in en-US,
+    `12:30`), by `typedText` (`text-to-columns.ts`).
+
+  Acceptance: `a column pasted in Germany is read as Germany writes it`, `cells copied inside
+GladOffice keep their values` (`apps/sheets/tests/region-paste.test.ts`), `reads each field
+by the Region` (`text-to-columns.test.ts`), `an unloaded cell is read by the Region`,
+  `letters that grow in lower case do not shift the replacement` (`lazy-find.test.ts`).
 
   CSV (the engine's `open_csv`, the app and `convert` alike; not in en-US): the delimiter is
   found by the CSV delimiter rule below. Each field, quoted or not (a comma CSV quotes
@@ -704,7 +728,8 @@ last column (XFD) are LET names, not a column range`.
   A JSON table is read as before. Data › From Text/CSV reads the same way into the open
   sheet: the same delimiter rule, and each field goes
   through `regionValue`; a date takes the region's short date (1,462 days less in a 1904
-  date system workbook).
+  date system workbook). In every region, en-US too, a field that is no number (spaces around
+  one do not count) is written as text, so `02134` and a 20-digit number keep every digit.
 
   The edit journal keeps what these reads give: a text value stays text after the window
   reloads, in fallback recalculation and on Save (`007`, `1.5`). A format taken off a cell
@@ -1010,7 +1035,11 @@ a delimited warning` and the same for conditional formatting, a validation rule 
       conversion was cancelled." in the interface language. Where the converter cannot
       run (not deployed, the page not cross-origin isolated) the file opens through the
       engine's calamine converter as before (values, formulas, date formats) as a new
-      xlsx copy, without an error, and `.xls` and `.ods` are not offered for saving.
+      xlsx copy, without an error, and `.xls` and `.ods` are not offered for saving. A
+      converter that is only not downloaded yet, with no connection, fails the opening and
+      says so (architecture.md, The converter): bare values would lose the formatting without
+      a word. Acceptance: `an xls whose converter cannot download says so and never opens as
+bare values` (`apps/sheets/tests/web-bridge.test.ts`).
       `.xlsb` always goes through calamine into a new copy (LibreOffice has no xlsb
       filter here). `.numbers` opens only through the converter, always as a new xlsx
       copy ([viewers.md](../viewers.md), More formats). A dock attachment converts the same
@@ -1358,6 +1387,37 @@ passes the strict metadata check`.
       `File › Export TSV shows its status and paints it before the sheet is read`,
       `File › Export HTML shows its status and paints it before the sheet is read`,
       `Save As CSV, TSV or JSON shows its status and paints it before the sheet is read`.
+    - The sheet is read for CSV, TSV and JSON in slices (quality.md, Long tasks yield), so the
+      window answers meanwhile: nearly all the time is the grid's own reading of each shown
+      cell, which only the page can do. A change to the workbook between two slices (an edit,
+      a formula's result) starts the read again, then in one go; the tab stays unsaved, as the
+      edit came after the save began. Before each read an edit's results are waited for (An
+      edit's results, below). Acceptance (unit, `apps/sheets/tests/csv-save-live.test.ts`): `a
+long sheet is read in slices, and an edit made meanwhile is in the text whole`, `a row
+inserted while a save reads leaves every other field as the file has it`, `a value set
+meanwhile is in the CSV and the JSON with the results it gives`, `a row inserted meanwhile
+leaves no formula without its result`, `an edit while the first one calculates is waited for
+too`, `Manual calculation writes the results the sheet shows`, `results that do not come in
+30 seconds refuse the file`.
+    - **An edit's results.** The formulas calculate only some 100 ms after an edit, and an
+      inserted row empties those it moves until then. The sheet counts, from its start, the
+      edits Univer calculates after and those a calculation has ended with (`watchEdits`), and
+      while one is uncalculated, in Automatic calculation, a save or export as CSV, TSV or
+      JSON, Print, Export PDF and Export HTML wait for the results (`settleEdits`): the edit's
+      own calculation, and a full one, which takes seconds with many formulas, only when none
+      begins within a second. A workbook over 50,000 cells is calculated by the engine
+      (`univer-sync/recalc.ts`): with an edit made, its run is waited for too (until
+      2026-12-24 a value entered just before was there with the old results), and again after
+      an edit made during the wait, under the status each shows as it starts. Print pressed again opens no second dialog. Without the
+      results within 30 seconds each stops with its usual failure message and writes or prints
+      nothing. With no such edit nothing recalculates; Manual calculation gives the results the
+      sheet shows. An agent's PDF has its own rule (conversions.md, Formula results are
+      settled). Acceptance (unit, `apps/sheets/tests/csv-save-live.test.ts`): `a value entered
+just before a save, an export or Print is there with its results`, `an edit waits for its own
+calculation, and a full one runs only when none begins`, `a large workbook's edit waits for the
+engine that calculates it`, `a change of format has
+no results to wait for`, `Print and Export HTML stop when the results do not come in 30
+seconds`.
     - Export PDF, Print, Export CSV, Export TSV and Export HTML asked for while the
       workbook is still loading in full (the full load a small workbook starts at open,
       or Load entire workbook) wait for that load and then run; meanwhile the status says
@@ -1369,6 +1429,24 @@ passes the strict metadata check`.
 it waits, then runs once the load ends`, `an export with no full load running runs
 at once (and refuses with its own message)`, `a workbook replaced during the wait
 drops the export`.
+    - **An open cell edit.** Print, Export PDF, Export CSV, Export TSV and Export HTML first
+      enter the cell still being edited, as Save does; until 2026-12-24 the typed value was
+      missing from the page or the file. An edit that cannot be entered stops the export or the
+      save, and so does a value the cell's validation refuses at Stop, once its dialog shows:
+      Univer reports such an edit as entered and takes the value back later, when the rule
+      reads a cell or a formula, so the refused value went out. A value entered with Enter just
+      before is waited for as well (`cell-entry.ts` keeps the answers from the sheet's start).
+      The save is called off without a message of its own, as the dialog gives the reason. The
+      rule's answer is waited for 30 seconds at most, and not in Manual calculation, where it may never come. An export through the workspace control leaves a person's open edit
+      alone. Acceptance (unit, `apps/sheets/tests/csv-export.test.ts`):
+      `a cell still being edited is entered before Print and every export`,
+      `an edit that cannot be entered stops the export`; (`apps/sheets/tests/edit-refused.test.ts`)
+      `a value its rule refuses late is not entered`, `a value entered with Enter and refused late
+stops a save at once after it, not a later one`, `in Manual calculation a rule that gets no
+result holds nothing up`; (E2E, `e2e/web/sheets-data-validation.spec.ts`) `an open entry its rule
+refuses stops the export, though the limit is in a cell`; (E2E,
+      `e2e/web/sheets-output.spec.ts`) `a value typed but not entered is in the print and in an
+export, with its formula`.
     - An export through the workspace control and an AI's or a batch's Save As CSV, TSV
       or JSON (`agent: true`; conversions.md 10.3) never refuse a partly loaded workbook:
       they start the full load when none runs (Load entire workbook, `fullLoad` in the
@@ -1407,13 +1485,54 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
       Text no embedded face can draw, rotated or vertical text, and text in charts
       stays in the picture.
     - Print and Export PDF lay out at most 50,000 cells (`MAX_PRINT_CELLS` in
-      `print-html.ts`, summed over the print areas, or the used range without one): the
+      `print-html.ts`, summed over the print areas, or the used range without one, hidden rows
+      and columns left out): the
       layout is one HTML string and the PDF export a picture per page, so the limit
       guards memory. A larger range prints nothing and the status names both numbers
       ("The print range has 51,000 cells; Print and Export PDF lay out at most 50,000. Set
       a smaller print area on the Page Layout tab."); nothing is cut silently. Acceptance
       (unit, `apps/sheets/tests/print-cells.test.ts`):
       `a print range over 50,000 cells is refused with its cell count`.
+    - **Hidden rows and columns on paper.** Print, Export PDF and Export HTML leave out
+      hidden rows and columns and the rows a filter hides, as Excel does (they went out as
+      ordinary ones until 2026-12-24, salaries in a hidden column included): no cell, no
+      heading letter or number, no height or width in the pages and the fit-to-page
+      scale. A hidden title row does not repeat. A merge spans the rows and columns that
+      are left and keeps its text when its first row or column is hidden. A chart or picture
+      over hidden rows or columns shrinks by them, and does not print when nothing else is
+      under it; it is measured again before each print, as a filter resizes none until the next
+      scroll (`ribbon-layout-page-setup.test.ts`, `charts are measured again before a print, as a
+filter resizes none`); a picture then reads its bytes again and the print waits for them, 15
+      seconds at most (`print-visuals.test.ts`, `a print waits for a picture that is still loading,
+but not for ever`). A picture set to move but not size with the cells shrinks too, unlike in
+      Excel: the engine does not read that setting yet. A print area of hidden cells alone gets no page; with nothing left, Print
+      says there is nothing to print, and Export HTML writes the sheet's heading without a
+      table. The 50,000-cell limit counts only the cells that print, for Export HTML too. Export CSV, Export TSV and
+      Save As CSV, TSV or JSON keep hidden rows and columns, as Excel's CSV does: they carry
+      the sheet's data, not its page. The CLI and MCP follow the same rule (conversions.md,
+      Export HTML). `apps/sheets/src/renderer/print-lines.ts`. Acceptance (unit,
+      `apps/sheets/tests/print-hidden.test.ts`):
+      `hidden rows and columns stay out of Print, Export PDF and Export HTML`,
+      `rows a filter hides stay out of the print`,
+      `headings name the rows and columns that print, and hidden title rows do not repeat`,
+      `a merge spans the rows and columns that print and keeps its text`,
+      `a hidden area prints no page, and a sheet hidden whole prints nothing`,
+      `fit to page counts the rows and columns that print`,
+      `only the cells that print count against the limit of 50,000`,
+      `a chart shrinks by the hidden rows and columns under it and goes with them`,
+      `text in a hidden row or column adds no column for its run-on`.
+    - **Manual page breaks on paper.** Print, Export PDF and the AI's printed render start a
+      page at each manual page break, across and down: the file's, moved with the rows and
+      columns inserted or removed since, and those of Page Layout › Breaks (they showed in
+      Page Break Preview only until 2026-12-24). The break counts for the first printed row
+      or column from it on, so one on a hidden row still breaks; one before or after the
+      print area, or at its first row, adds no blank page. While the sheet is fitted to
+      pages the manual breaks are ignored, as in Excel. Acceptance (unit,
+      `apps/sheets/tests/print-pages.test.ts`): `a manual page break starts a page, down and
+across`, `a manual page break outside the printed rows adds no page`, `a manual page break on
+a hidden row starts the page at the next row that prints`;
+      (`apps/sheets/tests/ribbon-layout-page-setup.test.ts`) `the file's page breaks and the
+user's reach the print, but not with fit to pages`.
     - The print layout keeps Excel's cell geometry (checked against Excel 2024's PDFs of
       `fixtures/sheets/02` and `03`, 2026-11-03): every column is exactly its sheet
       width (the table is as wide as its columns, so long text never widens a column);
@@ -2242,6 +2361,32 @@ reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gatew
     `a cell edit drops the calculation chain with an absolute relationship target`,
     `a cell edit drops a mis-cased calculation chain` and
     `an edited save of a byte-order-marked workbook sets fullCalcOnLoad`.
+- **Undo of deleted rows and columns (2026-12-24):** the save replays the session's row and
+  column operations on the original file, so an Undo recorded as an insert would write
+  blank lines and lose what the file had there. Undo always reverses the newest row or
+  column operation, and whatever was recorded after it has been undone too: the list of
+  operations is cut back to just before it (`edit-journal-structure.ts`), after a check
+  that the Undo is its exact inverse; if not, the Undo is recorded as an operation. So the
+  save writes the file as if nothing had been deleted, with its charts, pictures, links,
+  row heights and tables. What the session had changed on those lines before the delete
+  (cells, fills, links, page breaks), the places of pictures, the references of charts and
+  which sheets count as having changed rules, notes or filters are again as they were; the
+  other cells an undo step writes, as after an AI batch, are recorded like any edit. Rows
+  or columns inserted by hand where some were deleted are blank ones. Acceptance:
+  `random edits with a height, undone and redone: the save writes what the grid shows`, the
+  same `with a merge` (seeded, `undo-random.test.ts`); in `undo-delete-save.test.ts`
+  `a delete that was undone leaves every part of the saved file as it was` (rows and
+  columns, seven real workbooks, also with a save in between), `what was edited on the
+deleted lines before the delete is back after Undo, and nothing else`, `a file's chart and picture stand where they stood
+after the Undo`, `merged cells and a size set after the delete do not keep the Undo from
+giving the lines back`, `Redo deletes the lines again, and Undo brings them back once
+more`, `rows inserted by hand where rows were deleted stay blank rows`, `one Undo of a batch
+that wrote cells and then deleted rows takes the cells back too`, `a picture added this
+session stands where it stood, whatever was inserted and undone meanwhile`, `rules and notes
+that a delete moved count as unchanged after its Undo, and as changed when they were`; in
+  the whole app
+  `a deleted row brought back by Undo saves the charts and the sheet as they were`
+  (`e2e/web/sheets-undo-delete.spec.ts`).
 - **Pasted HTML (2026-10-15):** a paste requests nothing from another origin, whatever
   headers the host serves. Univer reads clipboard HTML in an inert document, but its grid
   converter then puts the HTML's `<style>` into the live page to read the rules, and an
@@ -2348,6 +2493,18 @@ paints the next selection` (E2E).
   exists before Univer starts. The React controller (`App.tsx`) then publishes a state
   snapshot to a `$state` store and renders only what stays React into slots of the
   frame.
+- **Touch.** On a device with a touch screen one finger dragged over the cells scrolls the
+  grid (`touch-scroll.ts`, loaded once the grid stands; Univer's desktop grid would select);
+  a tap selects a cell, and a press held still for 500 ms selects as the finger moves on. The
+  fill handle, the scroll bars and the headers keep their own drags, and a mouse and a pen
+  work as before. Scrolling does not glide on after the finger lifts, and two fingers do not
+  zoom (the status bar's zoom does). Acceptance (`apps/sheets/tests/touch-scroll.test.ts`): `a
+one-finger drag scrolls the grid and selects nothing`, `a tap reaches Univer as one press
+where the finger came down`, `a finger held still selects as it moves on`, `Android's own long
+press, which may come first, selects too`, `a second finger,
+or a press the system takes, changes nothing`, `the fill handle, the scroll bars, the
+headers, a mouse and a pen keep their drags`; E2E (`e2e/web/phone-touch.spec.ts`) `Sheets: a
+finger scrolls the grid, and a tap selects a cell`.
 - **Floating panels.** The chart Format pane and Select Data, Find and Replace, the
   slicer and timeline panels, and the Watch Window are Svelte too
   (`src/chrome/panels/`). They render after the frame's `<main>`, where the React
@@ -2393,6 +2550,10 @@ paints the next selection` (E2E).
     in the status bar. Tests: `Find opens on the first request, before its code has
 loaded`, `Find opens at once after the sheet opens`, `Sheets first open excludes Find and
 Replace`;
+  - the Region's reading of a paste from outside (`region-paste.ts`) and Text to Columns,
+    fetched while idle after the opening. A paste made before that waits for it; if it cannot
+    load, the status bar says so and nothing is pasted, as the numbers would be read wrongly.
+    Test: `Sheets first open excludes the reader of a paste and Text to Columns`;
   - the EMF and WMF picture converter, when a workbook or page header holds such a
     picture;
   - the workbook visuals (`WorkbookVisuals.tsx`: charts, pictures, shapes, text boxes,
@@ -2407,7 +2568,8 @@ chart loads the visuals code and shows the chart`;
   - Insert › Shapes: the gallery's shape library and the draw mode with the shared preset
     geometry, when the gallery first opens and when the first shape is drawn (on-use
     parts, `onUseAfterOpen`). Test: `shapes gallery inserts the picked rectangle on click,
-saves its drawing and undoes`.
+saves its drawing and undoes`;
+  - scrolling with a finger, on a device with a touch screen (Touch, above).
 
   A ribbon command or shortcut that opens a lazy dialog shows the dialog's dimmed
   backdrop at once, marked `aria-busy` with the progress cursor, until the card appears;
@@ -2416,11 +2578,14 @@ saves its drawing and undoes`.
   import, the save plan and the repair: a worker's chunks are named only in its own
   code), so a prefetched Sheets still opens them offline. The build
   computes Univer's three CJK character classes (`cjk-regex`) once instead of shipping
-  the Unicode tables they are derived from (`apps/web/config/cjk-regex.ts`). The size of
+  the Unicode tables they are derived from (`apps/web/config/cjk-regex.ts`), and leaves out
+  the language detection (`franc-min`) Univer runs on every text only to hyphenate, which
+  no text of a workbook does (`apps/web/config/franc-min.ts`). The size of
   the first open is a budget (`quality.md`, Budgets). Acceptance:
   `Sheets loads the dictionaries of the UI language on demand`,
   `a lazy Sheets dialog shows a busy backdrop until its card loads`,
   `precomputed CJK character classes match cjk-regex`,
+  `the build leaves out the language detection of Univer`,
   `Sheets first open stays within its Brotli budget`.
 
 - **Strings.** The chrome reuses the Sheets dictionaries (`zh` defines the key set, 21
@@ -2508,9 +2673,9 @@ saves its drawing and undoes`.
   `a recalculation keeps the caret and the help of a formula edited in the formula bar`,
   `an outside write to the cell being edited is kept when the edit ends`,
   `an existing formula opens help from the formula bar after language changes`.
-- **Function suggestions.** The list shown while a function name is typed takes Tab, Enter
-  and the arrows from the moment it shows. Univer listened only after the browser had drawn
-  it, so on a slow computer Tab entered `=SUM` as it stood (#NAME?) and moved to the next
+- **Function suggestions.** The list shown while a function name is typed takes Tab, the
+  arrows and, for a row they chose, Enter from the moment it shows. Univer listened
+  only after the browser had drawn it, so on a slow computer Tab entered `=SUM` as it stood (#NAME?) and moved to the next
   cell; the same patch closes that gap (2026-12-22; E2E, `sheets-formulas.spec.ts`:
   `Tab accepts a function from the moment the list shows it`). The list follows the text
   300 ms after the last key. It takes keys only while the formula and the caret are still
@@ -2520,9 +2685,18 @@ leave a formula typed on past its suggestions as it is`).
   Until the list has followed the last key, Tab after a typed function name puts in the first
   row the list would show for it (`function-completion.ts`), as Excel does; before, `=SUM` and a
   quick Tab gave #NAME?. A constant (`TRUE`), a name the workbook defines and a reference stay
-  as typed, and after Escape Tab enters the text. Enter is not changed: it enters the formula
-  until the list shows (2026-12-23; `Tab completes the function just typed, before the list has
-followed the last key`).
+  as typed, and after Escape Tab enters the text (2026-12-23; `Tab completes
+the function just typed, before the list has followed the last key`).
+  Enter enters the formula and moves on, also while the list shows, as in Excel: it accepts a
+  row only when the up or down arrow has chosen one in that list (down, then up, chooses the
+  first). Before, `=TRUE`, a pause and Enter gave `=TRUE(`, and a defined name `Price` the
+  function PRICE. Tab accepts the first row, or the one chosen; a click accepts its row;
+  Escape closes the list and keeps the text; the list stays closed until the formula or the
+  caret changes (Shift+Enter or the end of a composition just before opened it again). A new list starts at
+  its first row again (2026-12-23; `Enter enters the formula while the suggestions show, unless the arrows chose
+one`; `Suggestions in the formula bar, by mouse and during an IME composition`). The 300 ms
+  stay: until the list shows, Tab keeps `=TRUE` or a defined name as typed, and with the list
+  it accepts the first row, so a faster list would change those quick entries.
 - **Language and theme.** The chrome reads the language from its store; the island
   runtime's `gladoffice-lang-changed` event updates it in the same frame as the React
   dictionaries. Colours come from the tokens, so the theme switch needs no code.
@@ -2531,7 +2705,8 @@ followed the last key`).
   keyboard moved it to: a new sheet's first selection, set up to a third of a second after
   the sheet could be used, took it from File, and the next Enter went to the cell
   (2026-12-23; `editor-focus-guard.test.ts`: `Sheets cell focus leaves a control of the
-chrome the focus that the keyboard moved there`; E2E, `a11y-keyboard.spec.ts`: `sheets:
+chrome the focus that the keyboard moved there`, `Sheets cell focus leaves a ribbon tab the focus
+that an arrow key moved there`; E2E, `a11y-keyboard.spec.ts`: `sheets:
 Escape closes the File menu and the focus returns to File`). Explicitly returning to the grid still permits
   normal cell editing. A focused grid takes typing at once, also right after its file opened
   (E2E: `text typed right after the frame was inert reaches the cell`).

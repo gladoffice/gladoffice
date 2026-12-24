@@ -7,6 +7,7 @@
    */
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { menuAt } from '@gladoffice/ui/menu-position'
+  import { focusFirstRow, menuRowsKey } from '@gladoffice/ui/svelte/menu'
   import { closeOnEscape, installPopoverDismiss } from '@gladoffice/ui/popover-dismiss'
   import { Layers, Maximize, Moon, Sun, ZoomIn, ZoomOut } from 'lucide'
   import { ZOOM_STEP, type CadController } from './controller.svelte'
@@ -24,6 +25,7 @@
   $effect(() => {
     if (!open || !panel || !item) return
     const close = () => (open = false)
+    focusFirstRow(item)
     const stopDismiss = installPopoverDismiss(close, { inside: () => [panel, trigger] })
     // on the button too: a click leaves the focus there, not in the menu
     const stopEscape = closeOnEscape(item, () => {
@@ -83,7 +85,9 @@
       class="gladoffice-menu ca-layers"
       role="menu"
       aria-label={t('layers')}
+      tabindex="-1"
       data-cad-layer-list
+      onkeydown={(event) => menuRowsKey(event, () => (open = false))}
       {@attach belowButton}
     >
       {#each view.drawing.layers as layer, index (index)}

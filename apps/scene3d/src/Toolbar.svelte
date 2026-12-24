@@ -127,6 +127,7 @@
         onVideo: async (bytes, mimeType, extension) => {
           await c.exportPicture(bytes, mimeType, extension)
         },
+        onBusy: c.onBusy,
         onClose: () => {
           own?.dispose()
           exporting = false

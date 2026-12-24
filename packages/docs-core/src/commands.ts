@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { isComposing } from '@gladoffice/ui/composing'
+import { letterKey } from '@gladoffice/ui/letter-key'
 import { t, type StringKey } from './i18n/locale'
 
 export interface DocsShortcut {
@@ -20,6 +21,29 @@ export interface DocsCommand {
   run(): void | boolean | Promise<void | boolean>
 }
 
+const SIGNS: Record<string, string> = {
+  '+': 'Equal',
+  '=': 'Equal',
+  '-': 'Minus',
+  '/': 'Slash',
+  '[': 'BracketLeft',
+  ']': 'BracketRight',
+}
+
+/**
+ * The US key a shortcut means (docs/spec/quality.md, Shortcut letters): of the letter or the
+ * sign the layout types, else the place of the key; empty for no shortcut key.
+ */
+export function shortcutCode(event: KeyboardEvent): string {
+  const letter = letterKey(event)
+  if (/^[a-z]$/.test(letter)) return `Key${letter.toUpperCase()}`
+  const place = event.code ?? ''
+  // the digits Docs has shortcuts for stay digits: Czech types + on the 1
+  if (/^Digit[0-35]$/.test(place)) return place
+  // a letter's place that types a sign, such as Colemak's semicolon on P, is not that letter
+  return SIGNS[letter] ?? (letter === 'process' || place.startsWith('Key') ? '' : place)
+}
+
 function matches(event: KeyboardEvent, shortcut: DocsShortcut): boolean {
   const modifier =
     shortcut.modifier === 'mod'
@@ -29,9 +53,10 @@ function matches(event: KeyboardEvent, shortcut: DocsShortcut): boolean {
         : !event.metaKey && !event.ctrlKey
   return (
     modifier &&
-    event.code === shortcut.code &&
+    shortcutCode(event) === shortcut.code &&
     event.altKey === !!shortcut.alt &&
-    event.shiftKey === !!shortcut.shift
+    // German, Spanish and French type the slash itself with Shift
+    (event.shiftKey === !!shortcut.shift || event.key === '/')
   )
 }
 
