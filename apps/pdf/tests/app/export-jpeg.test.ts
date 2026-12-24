@@ -16,7 +16,7 @@ const encoder = vi.hoisted(() => ({
   calls: [] as { width: number; height: number; quality: number }[],
   available: true,
 }));
-vi.mock('@/app/document/jpegEncoder', () => ({
+vi.mock('@/engine/text/util/jpegEncoder', () => ({
   encodeJpegInBrowser: async (
     _rgba: Uint8Array,
     width: number,

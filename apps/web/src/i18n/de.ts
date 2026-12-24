@@ -312,8 +312,6 @@ export default {
   removeRecoveryFailed: 'Die Wiederherstellungskopie konnte nicht entfernt werden: {error}',
   unsupportedType:
     '„{name}“ ist kein unterstützter Dateityp. Öffnen Sie DOCX, XLSX, PPTX, PDF, Markdown oder HTML.',
-  newerRecovery:
-    'Eine neuere lokale Wiederherstellungskopie von „{name}“ ist verfügbar. Wiederherstellen?',
   openNamedFailed: '„{name}“ konnte nicht geöffnet werden: {error}',
   compositionOpened: '„{name}“ als neues Video geöffnet.',
   compositionLeftOut: '„{name}“ als neues Video geöffnet. Ausgelassen: {items}',
@@ -538,6 +536,8 @@ export default {
   installMarkOffline: 'Funktioniert nach der Installation offline',
   installMarkOnUse: 'Wird bei der ersten Nutzung heruntergeladen, funktioniert danach offline',
   installWithSize: 'Installieren (ca. {size})',
+  installAppImageNote:
+    'AppImage: Erlaube zuerst in den Dateieigenschaften die Ausführung als Programm.',
   installWindowsNote:
     'Noch nicht signiert: Wenn Windows warnt, wähle Weitere Informationen › Trotzdem ausführen.',
   installMetered:
@@ -609,12 +609,14 @@ export default {
   appUpdatesFailed:
     'Die Suche nach Updates ist fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.',
   appUpdatesAvailable: 'GladOffice {version} ist verfügbar.',
+  appUpdatesCannotReplace:
+    'GladOffice {version} ist verfügbar. GladOffice kann seine eigene Datei hier nicht ersetzen, lade daher die neue Version herunter.',
   appUpdatesInstall: 'Herunterladen und installieren',
   appUpdatesDownload: 'Herunterladen',
   appUpdatesSystemUpdater:
     'GladOffice {version} ist verfügbar. Aktualisiere es mit der Aktualisierungsverwaltung deines Systems.',
   appUpdatesDownloading: 'GladOffice {version} wird heruntergeladen…',
-  appUpdatesReady: 'GladOffice {version} wird beim nächsten Start von GladOffice installiert.',
+  appUpdatesReady: 'GladOffice {version} wird installiert, wenn du GladOffice schließt.',
   appUpdatesSetting: 'Updates',
   appUpdatesMode_auto: 'Automatisch suchen und installieren',
   appUpdatesMode_notify: 'Suchen und mich benachrichtigen',

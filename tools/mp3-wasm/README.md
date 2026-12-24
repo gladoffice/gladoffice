@@ -3,18 +3,17 @@
 # Music MP3 WASM
 
 The Apache-2.0 wrapper pins the unmodified Apache-2.0 `rusty_mp3` 1.0.5 crate.
-Only CBR is exposed, mono or stereo. `encode_mp3` takes the bitrate in kbit/s as its fourth
-argument (the Audio editor's Save As choice, owner decision #34, 2026-11-14); 0, which a
-caller passing only three arguments gives, is 192 kbit/s, the Music export's rate. Its
-fifth argument is the channel count: 1 is mono, any other (0 from a caller passing four
-arguments) stereo, so an MP3 written back into itself stays mono (owner decision,
+Only CBR is exposed, mono or stereo. `open_mp3` takes the bitrate in kbit/s
+(the Audio editor's Save As choice, owner decision #34, 2026-11-14); 0 is 192 kbit/s, the
+Music export's rate. `push_mp3` takes the channel count: 1 is mono, any other stereo, so an MP3 written back into itself stays mono (owner decision,
 2026-12-18; docs/spec/audio.md, Bitrate). The sample rate is any of the nine MPEG-1, 2 and
 2.5 Layer III rates (8, 11.025, 12, 16, 22.05, 24, 32, 44.1 and 48 kHz), and it chooses the
 MPEG version; rusty_mp3 snaps the bitrate to that version's table, so MPEG-2 and 2.5 files
 stop at 160 kbit/s (192 asked is 160) and start at 8.
-`encode_mp3` takes over the `alloc_pcm` buffer it is given and frees it (`encode_owned`, no
-second copy of the samples, so a long sound fits the 4 GiB memory twice as long); the host
-calls `free_pcm` only on a buffer it never handed over (2026-12-17).
+The host fills one `alloc_pcm` buffer again for every piece of the sound and gives it to
+`push_mp3`; `finish_mp3` returns the file. One block of WebAssembly memory is at most 2 GiB, so
+the whole sound at once stopped at 93 minutes of 48 kHz stereo (2026-12-24). Nothing is freed:
+each file has a WebAssembly instance of its own.
 The Rust crate has no runtime or build dependencies of its own. The desktop app links it
 natively and calls `encode` (`apps/desktop/native/core/src/native/mp3.rs`;
 docs/spec/native-compute.md, MP3 encoding); the C-ABI functions exist only in the
@@ -43,7 +42,9 @@ every MPEG rate, same rustc (`RUSTUP_TOOLCHAIN=1.94.0`), still without wasm-opt:
 8.0.1 decodes its mono MPEG-2 and 2.5 files to their exact lengths (50 samples at 8 kHz,
 1,103 at 11.025 kHz, 576 at 24 kHz, 16,001 at 16 kHz, 22,050 at 22.05 kHz). The 2026-12-22
 build with the `Xing` name (below), same rustc: 142,187 / 59,314 bytes; its files differ from
-the earlier build's only in the tag's name and the tag's CRC.
+the earlier build's only in the tag's name and the tag's CRC. The 2026-12-24 build that takes
+the sound in pieces, same rustc: 142,158 / 59,267 bytes, its files byte for byte the earlier
+build's (0 to 1,000,000 samples, mono and stereo).
 The web notice generator includes the pinned crate's full license and the Rust
 standard library inventory. On a clean build machine, run the Rust test command
 first to fetch the locked source for the

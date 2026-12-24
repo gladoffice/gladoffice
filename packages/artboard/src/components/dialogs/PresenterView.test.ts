@@ -192,11 +192,19 @@ describe('presenter view plays the show', () => {
     const win = presenterWindow()
     // jsdom has no media playback: record which window's clip was told to play, and its sound
     const plays: { where: string; muted: boolean }[] = []
+    const playing = new Set<HTMLMediaElement>()
+    vi.spyOn(HTMLMediaElement.prototype, 'paused', 'get').mockImplementation(function (
+      this: HTMLMediaElement,
+    ) {
+      return !playing.has(this)
+    })
     vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(function (
       this: HTMLMediaElement,
     ) {
       const where = this.ownerDocument === win.document ? 'presenter' : 'audience'
       plays.push({ where, muted: this.muted })
+      playing.add(this)
+      this.dispatchEvent(new Event('play'))
       return Promise.resolve()
     })
     const app = await start(win)
@@ -210,6 +218,181 @@ describe('presenter view plays the show', () => {
       { where: 'audience', muted: false },
       { where: 'presenter', muted: true },
     ])
+    void unmount(app)
+  })
+
+  /** a deck whose first slide holds one clip, with a player's state (jsdom plays nothing) */
+  const clipDeck = (animation?: object) => {
+    const doc = deck()
+    doc.pages[0]!.elements = [
+      {
+        ...createShape({ id: 'clip' }),
+        type: 'media',
+        kind: 'video',
+        src: 'data:video/mp4;base64,AAAA',
+        mimeType: 'video/mp4',
+        animation,
+      } as unknown as MediaElement,
+    ]
+    editor.loadDoc(doc)
+    const states = new WeakMap<HTMLMediaElement, { paused: boolean; at: number; ended: boolean }>()
+    const of = (el: HTMLMediaElement) => {
+      if (!states.has(el)) states.set(el, { paused: true, at: 0, ended: false })
+      return states.get(el)!
+    }
+    const says = (el: HTMLMediaElement, type: string) =>
+      setTimeout(() => el.dispatchEvent(new Event(type)))
+    const proto = HTMLMediaElement.prototype
+    const refused = { sound: false }
+    vi.spyOn(proto, 'paused', 'get').mockImplementation(function (this: HTMLMediaElement) {
+      return of(this).paused
+    })
+    vi.spyOn(proto, 'ended', 'get').mockImplementation(function (this: HTMLMediaElement) {
+      return of(this).ended
+    })
+    vi.spyOn(proto, 'currentTime', 'get').mockImplementation(function (this: HTMLMediaElement) {
+      return of(this).at
+    })
+    vi.spyOn(proto, 'currentTime', 'set').mockImplementation(function (this: HTMLMediaElement, at) {
+      of(this).at = at
+      says(this, 'seeked')
+    })
+    vi.spyOn(proto, 'play').mockImplementation(function (this: HTMLMediaElement) {
+      if (refused.sound && !this.muted)
+        return Promise.reject(new DOMException('no click yet', 'NotAllowedError'))
+      if (of(this).paused) says(this, 'play')
+      of(this).paused = false
+      return Promise.resolve()
+    })
+    vi.spyOn(proto, 'pause').mockImplementation(function (this: HTMLMediaElement) {
+      if (!of(this).paused) says(this, 'pause')
+      of(this).paused = true
+    })
+    return { of, says, refused }
+  }
+  const later = () => new Promise((r) => setTimeout(r, 30))
+  const theirClip = () => document.querySelector<HTMLVideoElement>('[data-audience-slide] video')!
+  const myClip = (win: Window) =>
+    win.document.querySelector<HTMLVideoElement>('[data-presenter-slide] video')!
+
+  // docs/spec/editors/presentation.md, Presenter view, Clips
+  it("play, pause and a jump in the presenter window reach the audience's clip", async () => {
+    clipDeck()
+    const win = presenterWindow()
+    const app = await start(win)
+    void myClip(win).play()
+    await later()
+    expect(theirClip().paused).toBe(false)
+    expect(theirClip().muted).toBe(false)
+    myClip(win).currentTime = 12
+    await later()
+    expect(theirClip().currentTime).toBe(12)
+    expect(theirClip().paused).toBe(false)
+    myClip(win).pause()
+    await later()
+    expect(theirClip().paused).toBe(true)
+    expect(theirClip().currentTime).toBe(12)
+    void unmount(app)
+  })
+
+  it("the audience's player moves the presenter's copy, which never stops it at its end", async () => {
+    const { of, says } = clipDeck()
+    const win = presenterWindow()
+    const app = await start(win)
+    void theirClip().play()
+    theirClip().currentTime = 5
+    await later()
+    expect(myClip(win).paused).toBe(false)
+    expect(myClip(win).currentTime).toBe(5)
+    // the presenter's copy, a little ahead, ends first
+    Object.assign(of(myClip(win)), { at: 9.1, ended: true, paused: true })
+    of(theirClip()).at = 9
+    says(myClip(win), 'pause')
+    await later()
+    expect(theirClip().paused).toBe(false)
+    void unmount(app)
+  })
+
+  it('a presenter window opened late takes the clip as it is', async () => {
+    clipDeck({ effect: 'play', duration: 0, delay: 0, trigger: 'auto', order: 0 })
+    const first = presenterWindow()
+    const app = await start(first)
+    await later()
+    // it starts by itself, in both windows
+    expect([theirClip().paused, myClip(first).paused]).toEqual([false, false])
+    theirClip().currentTime = 8
+    theirClip().pause()
+    first.dispatchEvent(new Event('pagehide'))
+    flushSync()
+    const again = presenterWindow()
+    vi.spyOn(window, 'open').mockReturnValue(again)
+    document.querySelector<HTMLButtonElement>('[data-open-presenter]')!.click()
+    flushSync()
+    await later()
+    for (const clip of [theirClip(), myClip(again)])
+      expect([clip.paused, clip.currentTime]).toEqual([true, 8])
+    void unmount(app)
+  })
+
+  it('a presenter window out of sight leaves the clip playing and catches up in sight', async () => {
+    const { of, says } = clipDeck()
+    const win = presenterWindow()
+    const app = await start(win)
+    void theirClip().play()
+    await later()
+    // Chromium pauses the silent copy of a hidden window
+    Object.defineProperty(win.document, 'hidden', { configurable: true, value: true })
+    of(myClip(win)).paused = true
+    says(myClip(win), 'pause')
+    await later()
+    expect(theirClip().paused).toBe(false)
+    of(theirClip()).at = 20
+    Object.defineProperty(win.document, 'hidden', { configurable: true, value: false })
+    void myClip(win).play()
+    await later()
+    for (const clip of [theirClip(), myClip(win)])
+      expect([clip.paused, clip.currentTime]).toEqual([false, 20])
+    // in sight, a pause there is the presenter's again
+    myClip(win).pause()
+    await later()
+    expect(theirClip().paused).toBe(true)
+    void unmount(app)
+  })
+
+  it("a presenter's copy that starts late never moves the audience's back", async () => {
+    const { of } = clipDeck()
+    const win = presenterWindow()
+    const app = await start(win)
+    void theirClip().play()
+    theirClip().addEventListener('play', () => (of(theirClip()).at = 2))
+    await later()
+    expect(myClip(win).paused).toBe(false)
+    expect(theirClip().currentTime).toBe(2)
+    void unmount(app)
+  })
+
+  it('a playback speed chosen in one window is taken in the other', async () => {
+    const { says } = clipDeck()
+    const win = presenterWindow()
+    const app = await start(win)
+    myClip(win).playbackRate = 1.5
+    says(myClip(win), 'ratechange')
+    await later()
+    expect(theirClip().playbackRate).toBe(1.5)
+    void unmount(app)
+  })
+
+  it('a clip refused sound starts without it until a click on the page', async () => {
+    const { refused } = clipDeck()
+    refused.sound = true
+    const win = presenterWindow()
+    const app = await start(win)
+    void myClip(win).play()
+    await later()
+    expect([theirClip().paused, theirClip().muted]).toEqual([false, true])
+    document.querySelector<HTMLElement>('[data-audience-slide]')!.click()
+    expect(theirClip().muted).toBe(false)
+    expect(myClip(win).muted).toBe(true)
     void unmount(app)
   })
 

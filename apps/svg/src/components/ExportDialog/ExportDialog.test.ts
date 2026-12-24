@@ -111,11 +111,13 @@ function textProject(): Project {
 
 function open(project: Project, documentName: string | null = 'Logo') {
   const exportFile = vi.fn(async () => true)
+  const onBusy = vi.fn()
   const editor = new Editor({
     host: {
       request: () => undefined,
       pickFile: async () => null,
       exportFile,
+      onBusy,
       documentName: () => documentName ?? undefined,
     },
   })
@@ -134,7 +136,7 @@ function open(project: Project, documentName: string | null = 'Logo') {
     )
   const filename = () =>
     view.container.querySelector<HTMLInputElement>('.export-filename-field input')!.value
-  return { ...view, editor, exportFile, tab, status, button, filename }
+  return { ...view, editor, exportFile, onBusy, tab, status, button, filename }
 }
 
 /** Loaded machines make the lazily loaded exporters slow to arrive. */
@@ -389,6 +391,19 @@ describe('ExportDialog', () => {
     },
     SLOW,
   )
+
+  it('the tab is busy while a video is written', async () => {
+    const dialog = open(animatedProject())
+    await fireEvent.click(dialog.tab('Video (MP4)'))
+    await fireEvent.click(
+      dialog.container.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!,
+    )
+    await vi.waitFor(() => expect(fakes.settle).not.toBeNull())
+    expect(dialog.onBusy.mock.calls).toEqual([['Preparing…']])
+    fakes.settle!('done')
+    await vi.waitFor(() => expect(dialog.onBusy).toHaveBeenLastCalledWith(null))
+    expect(dialog.exportFile).toHaveBeenCalledOnce()
+  })
 
   it('saves an export through the shell', async () => {
     const exportFile = vi.fn(async () => true)

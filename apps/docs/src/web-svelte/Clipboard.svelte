@@ -9,6 +9,7 @@
   import type { PainterState } from '../renderer/format-painter'
   import { keepDocumentFocus } from '../renderer/ribbon-focus'
   import { docsDialogs } from './docs-dialogs'
+  import { sayPasteKeys } from './paste-keys'
   import Icon from './ClipboardIcon.svelte'
   import { isComposing } from '@gladoffice/ui/composing'
 
@@ -81,7 +82,11 @@
   })
   function paste(mode?: PasteMode) {
     onOpen(false)
-    if (editable) void pasteFromClipboard(editor, mode)
+    if (editable)
+      void pasteFromClipboard(editor, mode, undefined, () => {
+        editor.commands.focus()
+        sayPasteKeys(lang)
+      })
   }
   function clipboard(action: 'cut' | 'copy') {
     if (!hasDoc || editor.isDestroyed || (action === 'cut' && !editable)) return

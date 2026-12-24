@@ -365,7 +365,10 @@ export function createMusicAgentSurface(
         isError: true,
         summary: rejected,
       }
-    if (stretches(ops)) await loadStretchRhythm()
+    if (stretches(ops)) {
+      await loadStretchRhythm()
+      run.assertPlaces()
+    }
     const before = controller.doc
     // hum to score: an attached take, heard in Record melody's Worker (music/hum.md); with
     // other ops it is refused for that first, as the command line refuses it
@@ -529,6 +532,13 @@ export function createMusicAgentSurface(
             }
           : entry,
       ),
+    places: {
+      now: () => controller.revision,
+      used: (call) => call.name === 'music_apply',
+      shown: /^music_read$/,
+      words: 'bar and note numbers',
+      read: 'music_read',
+    },
     selection: () => {
       const selected = controller.selected()
       return selected.length ? selected : null

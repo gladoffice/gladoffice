@@ -83,13 +83,14 @@
     {
       "glyph": "layout-grid",
       "title": "Organise and decorate pages",
-      "text": "Delete, extract, replace, rotate, crop and reverse pages; split a PDF into several files; scale every page to a paper size; print several pages per sheet (N-up) or cut each page into a grid. Add headers and footers, page numbers, Bates numbering, a watermark or a background, and select and remove them again later.",
+      "text": "Delete, extract, replace, rotate, crop and reverse pages; split a PDF into several files; scale every page to a paper size; print several pages per sheet (N-up) or cut each page into a grid. Add headers and footers, page numbers, Bates numbering, a watermark or a background, and select and remove them again later. **Undo** takes back up to 20 of these steps.",
       "src": [
         "docs/spec/editors/pdf.md › PDF ribbon and adding pages (Pages)",
         "docs/spec/pdf-page-tools.md",
         "apps/pdf/src/locales/en.json ribbon.layout, ribbon.hints",
         "docs/spec/editors/pdf.md › PDF ribbon and adding pages (Decorate)",
-        "docs/spec/pdf-decoration-groups.md"
+        "docs/spec/pdf-decoration-groups.md",
+        "docs/spec/editors/pdf.md › Undo"
       ]
     },
     {

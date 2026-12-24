@@ -337,8 +337,26 @@ export function createArtboardAgentSurface(
   const marks = options.annotate ?? annotations
   const piece = options.piece
   const runs = new Map<string, RunSteps>()
+  /** the running call's: asked again as it commits, a picture or a template may have loaded */
+  let assertPlaces = () => {}
   /** the document a review round may put back, by run (design_check snapshot and restore) */
-  const snapshots = new Map<string, ArtboardDocument>()
+  const snapshots = new Map<string, () => ArtboardDocument | null>()
+  /**
+   * The document as it is now, given back only while every history step since is the run's
+   * own: a restore must never take away what the person did meanwhile.
+   */
+  const snapshot = (runId: string) => {
+    const doc = store.documentNow
+    const tip = store.past.at(-1)
+    const branches = store.branches
+    const steps = runs.get(runId)?.steps ?? 0
+    return () => {
+      const at = store.past.length - 1 - ((runs.get(runId)?.steps ?? 0) - steps)
+      const own = at >= -1 && store.past[at] === tip && store.branches === branches
+      // words being typed are in no history step yet
+      return own && !store.gestureChanged() ? doc : null
+    }
+  }
   /** the document as the last template taken whole left it: its text is sample text */
   let sampleDoc: ArtboardDocument | undefined
 
@@ -389,6 +407,7 @@ export function createArtboardAgentSurface(
     const past = store.past
     const branches = store.branches
     const previous = runs.get(runId)
+    assertPlaces()
     if (!change()) return false
     if (whole) store.opened++
     // the AI's change landed: sent annotations are done (docs/spec/ai.md, Annotate for AI)
@@ -510,6 +529,19 @@ export function createArtboardAgentSurface(
           : []),
       ].join('\n'),
     editable: () => !store.masterView,
+    places: {
+      // without a website's generated pages, which the store makes by itself
+      now: () => store.documentNow.pages.map((page) => page.id).join(),
+      // a template or a rewrite takes the place of pages the agent has not seen
+      used: (call) =>
+        /^(write_\w+|apply_template)$/.test(call.name) ||
+        /"(?:page|after|duplicate)":"?\d+"?[,}]|"page:\d|"op":"movePage"/.test(
+          JSON.stringify(canonicalDesignInput(call.name, call.input)),
+        ),
+      shown: /^(design_read|design_check|render)$/,
+      words: 'page numbers',
+      read: 'design_read',
+    },
     selection: () => {
       const page = store.page
       if (!page || store.masterView) return null
@@ -587,6 +619,7 @@ export function createArtboardAgentSurface(
       )
     },
     async execute(call, run) {
+      assertPlaces = run.assertPlaces
       const input = canonicalDesignInput(call.name, call.input)
       const edited = (output: unknown, summary: string): ToolExecution => ({
         output: json(withEmptyPages(output)),
@@ -836,15 +869,19 @@ export function createArtboardAgentSurface(
         case 'design_check': {
           // the dock's review inputs (docs/spec/agent-editors.md, Design critic)
           if (input.restore === true) {
-            const saved = snapshots.get(run.id)
-            if (!saved) return { output: json({ restored: false }), summary: 'Nothing to restore' }
+            const refused = (reason?: 'edited' | 'unchanged') => ({
+              output: json({ restored: false, reason }),
+              summary: 'Nothing to restore',
+            })
+            const version = snapshots.get(run.id)
+            const saved = version?.()
+            if (!saved) return refused(version && 'edited')
             if (store.masterView)
               throw new AgentSurfaceError('forbidden', 'Close Slide Master view before restoring.')
-            if (!edit(run.id, () => install(saved)))
-              return { output: json({ restored: false }), summary: 'Nothing to restore' }
+            if (!edit(run.id, () => install(saved))) return refused('unchanged')
             return edited({ restored: true }, 'Kept the version before the review round')
           }
-          if (input.snapshot === true) snapshots.set(run.id, store.documentNow)
+          if (input.snapshot === true) snapshots.set(run.id, snapshot(run.id))
           // the document before the run's first change is the user's too
           const first = runs.get(run.id)?.first ?? store.documentNow
           return designCheck(

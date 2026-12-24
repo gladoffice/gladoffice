@@ -14,6 +14,7 @@ import { textRange } from '@/engine/pdfium/textsel';
 import { formActions, formStore } from '@/app/forms/formActions';
 import { convertActions } from '@/app/convert/convertActions';
 import { selectedImage } from '@/app/view/image-selection';
+import { letterKey } from '@gladoffice/ui/letter-key';
 
 export function listenKeyboardShortcuts() {
   // Open, Save and Save As belong to the host shell, which catches their shortcuts first.
@@ -52,12 +53,12 @@ export function listenKeyboardShortcuts() {
       }
       return;
     }
-    if (mod && e.key.toLowerCase() === 'p' && hasDoc) {
+    if (mod && letterKey(e) === 'p' && hasDoc) {
       e.preventDefault();
       uiStore.getState().openDialog('print');
     } else if (
       mod &&
-      e.key.toLowerCase() === 'z' &&
+      letterKey(e) === 'z' &&
       hasDoc &&
       view.tool !== 'edit' &&
       view.tool !== 'addText' &&
@@ -67,7 +68,7 @@ export function listenKeyboardShortcuts() {
       void (e.shiftKey ? redoEditorOp() : undoEditorOp());
     } else if (
       mod &&
-      e.key.toLowerCase() === 'y' &&
+      letterKey(e) === 'y' &&
       hasDoc &&
       view.tool !== 'edit' &&
       view.tool !== 'addText' &&
@@ -97,12 +98,12 @@ export function listenKeyboardShortcuts() {
     } else if (mod && !e.altKey && e.key === '0' && hasDoc) {
       e.preventDefault();
       view.setZoomMode('fit-page');
-    } else if (mod && e.key.toLowerCase() === 'f' && hasDoc) {
+    } else if (mod && letterKey(e) === 'f' && hasDoc) {
       e.preventDefault();
       annotationStore.getState().setFindOpen(true);
     } else if (
       mod &&
-      e.key.toLowerCase() === 'c' &&
+      letterKey(e) === 'c' &&
       hasDoc &&
       !isEditable(e.target) &&
       view.tool !== 'edit'
@@ -142,8 +143,11 @@ export function listenKeyboardShortcuts() {
         else if (annot.textSelection) annot.setTextSelection(null);
         else if (annot.imageSelection) annot.setImageSelection(null);
         else if (view.tool !== 'hand') view.setTool('hand');
-      } else if (e.key === 'h') view.setTool('hand');
-      else if (e.key === 'v') view.setTool('select');
+      } else if (!e.altKey && !e.shiftKey) {
+        const letter = letterKey(e);
+        if (letter === 'h') view.setTool('hand');
+        else if (letter === 'v') view.setTool('select');
+      }
     }
   };
   window.addEventListener('keydown', onKey);

@@ -313,8 +313,6 @@ export default {
   removeRecoveryFailed: 'Impossible de supprimer la copie de récupération : {error}',
   unsupportedType:
     '« {name} » n’est pas un type de fichier pris en charge. Ouvrez un fichier DOCX, XLSX, PPTX, PDF, Markdown ou HTML.',
-  newerRecovery:
-    'Une copie de récupération locale plus récente de « {name} » est disponible. La restaurer ?',
   openNamedFailed: 'Impossible d’ouvrir « {name} » : {error}',
   compositionOpened: '« {name} » ouvert comme nouvelle vidéo.',
   compositionLeftOut: '« {name} » ouvert comme nouvelle vidéo. Omis : {items}',
@@ -536,6 +534,8 @@ export default {
   installMarkOffline: 'Fonctionne hors ligne après l’installation',
   installMarkOnUse: 'Téléchargé à la première utilisation, puis fonctionne hors ligne',
   installWithSize: 'Installer (environ {size})',
+  installAppImageNote:
+    'AppImage : autorisez d’abord son exécution comme programme dans les propriétés du fichier.',
   installWindowsNote:
     'Pas encore signé : si Windows affiche un avertissement, choisissez Informations complémentaires › Exécuter quand même.',
   installMetered:
@@ -607,12 +607,14 @@ export default {
   appUpdatesFailed:
     'Impossible de rechercher les mises à jour. Vérifiez la connexion et réessayez.',
   appUpdatesAvailable: 'GladOffice {version} est disponible.',
+  appUpdatesCannotReplace:
+    'GladOffice {version} est disponible. GladOffice ne peut pas remplacer son propre fichier ici : téléchargez la nouvelle version.',
   appUpdatesInstall: 'Télécharger et installer',
   appUpdatesDownload: 'Télécharger',
   appUpdatesSystemUpdater:
     'GladOffice {version} est disponible. Mettez-le à jour avec le gestionnaire de mises à jour de votre système.',
   appUpdatesDownloading: 'Téléchargement de GladOffice {version}…',
-  appUpdatesReady: 'GladOffice {version} s’installera au prochain démarrage de GladOffice.',
+  appUpdatesReady: 'GladOffice {version} s’installera à la fermeture de GladOffice.',
   appUpdatesSetting: 'Mises à jour',
   appUpdatesMode_auto: 'Rechercher et installer automatiquement',
   appUpdatesMode_notify: 'Rechercher et me prévenir',

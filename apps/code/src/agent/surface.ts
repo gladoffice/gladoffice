@@ -11,7 +11,7 @@ import {
 } from '@gladoffice/platform/agent-surface'
 import type { Params } from '@gladoffice/i18n'
 import { en, translate, type CodeKey } from '../strings'
-import { applyTextOps, type TextFile } from './text-ops'
+import { applyTextOps, namesLines, type TextFile } from './text-ops'
 import { textTools } from './tools'
 
 /** Deleting this many lines in one batch is confirmed. */
@@ -280,6 +280,13 @@ export function createTextAgentSurface(
     editable: () => {
       const live = options.view()
       return !!live && !live.state.readOnly
+    },
+    places: {
+      now: () => options.view()?.state.doc,
+      used: (call) => call.name === 'text_apply' && namesLines(call.input.ops),
+      shown: /^text_read$/,
+      words: 'line numbers',
+      read: 'text_read',
     },
     selection: () => {
       const live = options.view()

@@ -16,7 +16,7 @@ const threeOpening = new RegExp(
   [
     /\/node_modules\/three\/build\//,
     /\/node_modules\/three\/examples\/jsm\/(?:loaders\/(?:GLTF|OBJ|STL)Loader|controls\/OrbitControls|utils\/(?:BufferGeometry|Skeleton)Utils)\.js$/,
-    /\/packages\/scene3d-core\/src\/io\/(?:load|gltf|obj|pictures|dispose|rest|stats|save)\.ts$/,
+    /\/packages\/scene3d-core\/src\/io\/(?:load|gltf|obj|stl|pictures|dispose|rest|stats|save)\.ts$/,
     /\/packages\/scene3d-core\/src\/view\/(?:scene-view|pick|rig)\.ts$/,
     // usage.ts with doc.ts, which imports it: alone it was a chunk that read the animation
     // model's SCENE_CLIP from this one at load while this one imported it (build 35: an image

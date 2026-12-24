@@ -24,10 +24,14 @@ vi.mock('@gladoffice/platform', async (original) => ({
 }))
 vi.mock('../src/lib/theme.svelte', () => ({ theme: { choice: 'light', effective: 'light' } }))
 vi.mock('../src/lib/notices.svelte', () => ({ notify: f.notify }))
-let confirmAnswer: boolean | undefined = true
+let confirmAnswer: boolean | 'other' | undefined = true
 vi.mock('../src/lib/dialogs.svelte', () => ({
   askConfirm: vi.fn(async () => confirmAnswer),
-  askConfirmAnswer: vi.fn(async () => confirmAnswer),
+  askConfirmAnswer: vi.fn(async (text: { other?: { pick(): void } }) => {
+    if (confirmAnswer !== 'other') return confirmAnswer
+    text.other?.pick()
+    return false
+  }),
   askClose: vi.fn(async () => 'discard'),
   askGesture: vi.fn(),
   askSaveGesture: vi.fn(),
@@ -128,7 +132,7 @@ async function loadShell() {
 /** Mount a tab whose editor serializes whatever `content()` returns. */
 async function mount(
   tab: import('../src/lib/workspace.svelte').Tab,
-  serialized: () => OfficeFile,
+  serialized: () => OfficeFile | Promise<OfficeFile>,
 ): Promise<EditorContext> {
   let context!: EditorContext
   await workspace.mountInPage(tab, document.createElement('div'), async () => ({
@@ -187,11 +191,14 @@ beforeEach(async () => {
 afterEach(() => {
   // A tab left open keeps its real timers (a recovery copy 3 s after the last input), and the
   // platform mock points at the next test's storage: closed, it writes nothing there.
-  for (const shell of loaded.splice(0))
+  for (const shell of loaded.splice(0)) {
     for (const tab of shell.workspace.tabs) {
       tab.closed = true
       clearTimeout(tab.autosaveTimer)
     }
+    // its listeners stay on the window: it has nothing left to ask about on leaving
+    shell.workspace.tabs = []
+  }
   // a test that failed between useFakeTimers and useRealTimers must not leave them to the next
   vi.useRealTimers()
   endShellTimers()
@@ -211,12 +218,12 @@ it.each([
   let resume!: () => void
   const waiting = new Promise<void>((resolve) => (resume = resolve))
   const getFile = platform.files.get.bind(platform.files)
-  const read = vi.spyOn(platform.files, 'get').mockImplementation(async (id) => {
+  const read = vi.spyOn(platform.files, 'get').mockImplementation(async (id, options) => {
     await waiting
-    return getFile(id)
+    return getFile(id, options)
   })
   const restoring = workspace.restoreSession('report-tab')
-  await vi.waitFor(() => expect(read).toHaveBeenCalledWith('report'))
+  await vi.waitFor(() => expect(read).toHaveBeenCalledWith('report', expect.anything()))
   // Home is already visible while the file is loading; choosing it still counts.
   expect(workspace.workspace.active).toBe('home')
   workspace.activate('home', updateRoute)
@@ -239,13 +246,13 @@ it("open_check finds a tab still restoring by its saved session's path", async (
   let resume!: () => void
   const waiting = new Promise<void>((resolve) => (resume = resolve))
   const getFile = platform.files.get.bind(platform.files)
-  const read = vi.spyOn(platform.files, 'get').mockImplementation(async (id) => {
+  const read = vi.spyOn(platform.files, 'get').mockImplementation(async (id, options) => {
     await waiting
-    return getFile(id)
+    return getFile(id, options)
   })
   const { openTabPaths } = await import('../src/lib/workspace/state.svelte')
   const restoring = workspace.restoreSession('report-tab')
-  await vi.waitFor(() => expect(read).toHaveBeenCalledWith('report'))
+  await vi.waitFor(() => expect(read).toHaveBeenCalledWith('report', expect.anything()))
   expect(workspace.workspace.tabs).toEqual([])
   const report = { tabId: 'report-tab', title: 'Report.docx', path: '/home/u/Report.docx' }
   expect(openTabPaths()).toEqual([{ ...report, dirty: true }])
@@ -564,6 +571,7 @@ it.each([
         value: { id: 'report', file: officeFile('report', 'Data.xls', 'a,b'), accessedAt: 1 },
       },
     ])
+    disk = 'a,b'
     await platform.autosave.put(officeFile('report', 'Data.xlsx', 'workbook'))
     await reload([...session])
     if (from === 'the notice') {
@@ -695,6 +703,21 @@ it.each([
   },
 )
 
+it.each([
+  ['image', 'Photo.jpg', undefined, true],
+  ['scene3d', 'Chair.glb', undefined, true],
+  ['image', 'Photo.jpg', 'known', false],
+  ['docs', 'Report.docx', undefined, false],
+] as const)(
+  'a picture or 3D model restored from an older copy without its base asks where to save (%s %s, base %s)',
+  async (kind, name, base, asks) => {
+    const { restoredFrom } = await import('../src/lib/workspace/save')
+    const tab = workspace.createTab(kind, officeFile('own', name, 'original'))
+    restoredFrom(tab, { ...officeFile('own', name, 'edited'), ...(base ? { base } : {}) })
+    expect(tab.saveAsFirst).toBe(asks)
+  },
+)
+
 it('the next recovery copy of a tab that saves as a new file keeps that mark', async () => {
   await platform.autosave.put({
     ...officeFile('report', 'Report.docx', 'unchecked work'),
@@ -740,9 +763,9 @@ it('a restored import keeps the file it was imported from', async () => {
   ])
 })
 
-it('a declined recovery copy is not restored after a reload', async () => {
+it('a discarded recovery copy is not restored after a reload', async () => {
   await platform.autosave.put(officeFile('report', 'Report.docx', 'declined work'))
-  confirmAnswer = false
+  confirmAnswer = 'other'
   try {
     await workspace.openFile((await platform.files.get('report'))!)
   } finally {
@@ -769,9 +792,12 @@ it('a recovery copy accepted when its file opens keeps that file as the tab’s 
   expect(tab.named).toBe(true)
 })
 
-it('a recovery question a newer question replaced keeps the copy', async () => {
+it.each([
+  ['Cancel, × or Escape', false],
+  ['a newer question', undefined],
+])('a recovery question closed by %s keeps the copy and asks again', async (_, answer) => {
   await platform.autosave.put(officeFile('report', 'Report.docx', 'unanswered work'))
-  confirmAnswer = undefined
+  confirmAnswer = answer
   try {
     await workspace.openFile((await platform.files.get('report'))!)
   } finally {
@@ -779,6 +805,9 @@ it('a recovery question a newer question replaced keeps the copy', async () => {
   }
   expect(workspace.workspace.tabs).toHaveLength(0)
   expect(text(await platform.autosave.get('report'))).toBe('unanswered work')
+  // opened again and restored this time
+  const tab = await workspace.openFile((await platform.files.get('report'))!)
+  expect(text(tab!.recoveryFile)).toBe('unanswered work')
 })
 
 it('two different files with the same name, time and size open in two tabs', async () => {
@@ -989,6 +1018,170 @@ it('the leave-page warning stays on for an edit no recovery copy holds, also onc
   content = 'typed more'
   context.onDirty(true)
   expect(leave()).toBe(true)
+})
+
+it('a reload whose recovery copy fails stops and asks, and never leaves unasked', async () => {
+  const { askConfirm } = await import('../src/lib/dialogs.svelte')
+  const asked = vi.mocked(askConfirm)
+  workspace.startWorkspace()
+  const tab = workspace.createTab('docs', (await platform.files.get('report'))!)
+  let stored = false
+  const context = await mount(tab, () => {
+    if (!stored) throw new TypeError('Failed to fetch dynamically imported module')
+    return officeFile('report', 'Report.docx', 'typed')
+  })
+  context.onDirty(true)
+  asked.mockClear()
+  confirmAnswer = false
+  try {
+    expect(await workspace.readyToReload()).toBe(false)
+    expect(asked).toHaveBeenCalledOnce()
+    expect(asked.mock.calls[0]![0].message).toBe('reloadLosesWork Report.docx')
+    // the page stays, and leaving it still asks
+    const leave = () => {
+      const event = new Event('beforeunload', { cancelable: true })
+      window.dispatchEvent(event)
+      return event.defaultPrevented
+    }
+    expect(leave()).toBe(true)
+    // agreed to: the browser asks no second time, unless another edit came
+    confirmAnswer = true
+    expect(await workspace.readyToReload()).toBe(true)
+    expect(leave()).toBe(false)
+    context.onDirty(true)
+    expect(leave()).toBe(true)
+    // a copy that was written asks nothing
+    asked.mockClear()
+    stored = true
+    expect(await workspace.readyToReload()).toBe(true)
+    expect(asked).not.toHaveBeenCalled()
+  } finally {
+    confirmAnswer = true
+  }
+})
+
+it('an empty new tab without a recovery copy comes back after a reload', async () => {
+  await workspace.restoreSession('home')
+  const blank = { width: 1080, height: 1080, name: 'Untitled poster' }
+  const tab = workspace.createTab('design', undefined, undefined, true, undefined, blank)
+  expect(tab.docId).toBeUndefined()
+  expect(await workspace.readyToReload()).toBe(true)
+  await loadShell()
+  // the address names the tab that was in front
+  await workspace.restoreSession(tab.id)
+  const [back] = workspace.workspace.tabs
+  expect([back?.id, back?.kind, back?.title, back?.dirty]).toEqual([
+    tab.id,
+    'design',
+    'Untitled poster',
+    false,
+  ])
+  expect(back?.blank).toEqual(blank)
+  expect(workspace.workspace.active).toBe(tab.id)
+  // once: closed by the reader, it does not return with the next session
+  await new Promise((resolve) => setTimeout(resolve, 400))
+  await loadShell()
+  await workspace.restoreSession('home')
+  expect(workspace.workspace.tabs).toHaveLength(0)
+})
+
+/** what a Reload the reader answers with Cancel asked, one `act` under way meanwhile */
+async function askedByReload(act?: () => Promise<void>): Promise<string[]> {
+  const { askConfirm } = await import('../src/lib/dialogs.svelte')
+  const asked = vi.mocked(askConfirm)
+  asked.mockClear()
+  confirmAnswer = false
+  try {
+    const ready = workspace.readyToReload()
+    await act?.()
+    await ready
+    return asked.mock.calls.map(([{ message }]) => message)
+  } finally {
+    confirmAnswer = true
+  }
+}
+
+/** a document whose editor finishes each capture when the test says */
+async function slowTab() {
+  const captures: ((content: string) => void)[] = []
+  const tab = workspace.createTab('docs', (await platform.files.get('report'))!)
+  const context = await mount(
+    tab,
+    () =>
+      new Promise<OfficeFile>((resolve) =>
+        captures.push((content) => resolve(officeFile('report', 'Report.docx', content))),
+      ),
+  )
+  const capture = async (n: number, content: string) => {
+    await vi.waitFor(() => expect(captures).toHaveLength(n))
+    captures[n - 1]!(content)
+  }
+  return { tab, context, capture }
+}
+
+it('Reload copies again what was edited while a copy was made, and asks nothing', async () => {
+  const { tab, context, capture } = await slowTab()
+  context.onEdit!(1)
+  void workspace.autosave(tab)
+  context.onEdit!(2)
+  expect(
+    await askedByReload(async () => {
+      await capture(1, 'first')
+      context.onEdit!(3)
+      await capture(2, 'all of it')
+    }),
+  ).toEqual([])
+  expect(text(await platform.autosave.get('report'))).toBe('all of it')
+})
+
+it('Reload lets a running save finish, and asks nothing', async () => {
+  const { tab, context, capture } = await slowTab()
+  context.onDirty(true)
+  const saving = workspace.saveTab(tab)
+  expect(await askedByReload(() => capture(1, 'typed'))).toEqual([])
+  await saving
+  expect(tab.dirty).toBe(false)
+})
+
+it('a new tab made from a file or from pictures, with no copy yet, is never reloaded away unasked', async () => {
+  await workspace.restoreSession('home')
+  const seeded = workspace.createTab('docs', officeFile('seed-1', 'Piece.docx', 'seed'))
+  seeded.seedFromFile()
+  expect(workspace.reloadRisksWork()).toBe(true)
+  // its editor is not up: no copy can be made
+  expect(await askedByReload()).toEqual(['reloadLosesWork Piece.docx'])
+  await mount(seeded, () => officeFile('seed-1', 'Piece.docx', 'seed'))
+  expect(await askedByReload()).toEqual([])
+  expect(workspace.reloadRisksWork()).toBe(false)
+  const pictures = workspace.createTab('pdf')
+  pictures.sources = [officeFile('a', 'a.png', 'a')]
+  expect(workspace.reloadRisksWork()).toBe(true)
+})
+
+it('the empty tab survives a session save while the reload waits for the new worker', async () => {
+  await workspace.restoreSession('home')
+  const empty = workspace.createTab('design')
+  expect(await workspace.readyToReload()).toBe(true)
+  workspace.activate('home')
+  await new Promise((resolve) => setTimeout(resolve, 400))
+  await loadShell()
+  await workspace.restoreSession('home')
+  expect(workspace.workspace.tabs.map((tab) => tab.id)).toEqual([empty.id])
+})
+
+it("each edit asks for its editor's save and recovery code, an open file does not", async () => {
+  const { prefetchEditor } = await import('../src/prefetch')
+  const forWork = () => vi.mocked(prefetchEditor).mock.calls.filter(([, part]) => part === 'work')
+  vi.mocked(prefetchEditor).mockClear()
+  const tab = workspace.createTab('docs', (await platform.files.get('report'))!)
+  const context = await mount(tab, () => officeFile('report', 'Report.docx', 'typed'))
+  expect(forWork()).toEqual([])
+  context.onDirty(true)
+  context.onDirty(true)
+  expect(forWork()).toEqual([
+    ['docs', 'work'],
+    ['docs', 'work'],
+  ])
 })
 
 it('typing keeps the recovery copy waiting', async () => {

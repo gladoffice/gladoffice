@@ -7,14 +7,26 @@
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
   import { protectActions } from '@/app/protect/protectActions';
+  import { placesText } from '@/engine/pdfium/text-places';
+  const PLACES = {
+    bookmarks: 'panels.bookmarks',
+    properties: 'dialogs.properties.title',
+    attachments: 'panels.attachments',
+  } as const;
   let { onClose }: { onClose: () => void } = $props();
   const done = whileMounted(() => onClose());
   const count = protectActions.redactionCount();
   let rasterize = $state(false);
   const submit = async () => {
-    const ok = await protectActions.applyRedactions(rasterize);
-    if (!ok) return;
-    showToast(t('dialogs.applyRedactions.done', { count }), 'success');
+    const places = await protectActions.applyRedactions(rasterize);
+    if (!places) return;
+    const message = t('dialogs.applyRedactions.done', { count });
+    if (places.length) {
+      const left = placesText(places, (place) =>
+        typeof place === 'number' ? t('view.pageLabel', { page: place }) : t(PLACES[place]),
+      );
+      showToast(`${message} ${t('dialogs.applyRedactions.elsewhere', { places: left })}`, 'info');
+    } else showToast(message, 'success');
     done();
   };
 </script>

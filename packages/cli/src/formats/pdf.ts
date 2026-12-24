@@ -295,7 +295,11 @@ export const PDF_CONVERT_WARNING_CODES = [
 ] as const
 
 /** the warning codes `pdf apply` gives from the PDF editor's headless ops (apps/pdf/src/headless/apply.ts) */
-export const PDF_APPLY_WARNING_CODES = ['form_scripts_not_run', 'no_form_fields'] as const
+export const PDF_APPLY_WARNING_CODES = [
+  'form_scripts_not_run',
+  'no_form_fields',
+  'redacted_text_elsewhere',
+] as const
 
 const OCR_ROUTE =
   'OCR reads such pages unless --ocr-lang is none; give the document its languages with --ocr-lang (see `guide pdf ocr`)'

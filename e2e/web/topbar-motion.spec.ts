@@ -1,15 +1,48 @@
 // SPDX-License-Identifier: Apache-2.0
 // Shared header-menu motion (docs/spec/shell.md, Language menu).
-import { expect, test, type Locator } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 
 const easing = 'cubic-bezier(0.24, 0.22, 0.015, 1.56)'
 
-async function finish(popup: Locator): Promise<void> {
-  await popup.evaluate((element) => {
-    for (const animation of [...element.getAnimations(), ...element.parentElement!.getAnimations()])
-      animation.finish()
+type Held = Window & { __hold(end?: boolean): void; __content?: string }
+
+/**
+ * Holds the menu's transitions at their start in the microtask after the change that starts
+ * them. No frame is drawn before that, so a late one (a busy machine; headless WebKit always)
+ * cannot end the 0.2 s motion unseen. Without JavaScript no observer runs: `toggle` does it.
+ */
+async function holdMotion(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const held = window as unknown as Held
+    held.__hold = (end) => {
+      const list = document.querySelector<HTMLElement>('.language-list')!
+      const menu = list.parentElement as HTMLDetailsElement
+      for (const animation of menu.getAnimations({ subtree: true })) {
+        const { target, pseudoElement } = animation.effect as KeyframeEffect
+        if (target !== menu && target !== list) continue
+        // an opening disclosure held at its start would hide its content
+        if (end || (pseudoElement && menu.open)) animation.finish()
+        else animation.pause()
+      }
+      // read here: WebKit lists no transition of `::details-content`, so none is held
+      held.__content = getComputedStyle(menu, '::details-content').contentVisibility
+    }
+    new MutationObserver(() => held.__hold()).observe(document, {
+      attributeFilter: ['open', 'hidden'],
+      subtree: true,
+    })
   })
 }
+
+async function toggle(popup: Locator): Promise<void> {
+  await popup.evaluate((list) => {
+    const menu = list.parentElement as HTMLDetailsElement
+    menu.open = !menu.open
+    ;(window as unknown as Held).__hold()
+  })
+}
+
+const finish = (page: Page) => page.evaluate(() => (window as unknown as Held).__hold(true))
 
 /** The popup's style at `time` ms into its motion; `hold` keeps it there until finish(). */
 async function sample(popup: Locator, time: number, hold = false) {
@@ -48,55 +81,18 @@ for (const { subject, path, javaScriptEnabled } of [
   test.describe(subject, () => {
     test.use({ javaScriptEnabled })
 
-    test(`the ${subject} opens and closes with the shared pop transition`, async ({
-      page,
-      browserName,
-    }) => {
-      // Checked by hand in Safari (TODO.md, owner checks).
-      test.skip(
-        browserName === 'webkit',
-        'headless WebKit on Linux draws its first frame after the 0.2 s transition has ended',
-      )
+    test(`the ${subject} opens and closes with the shared pop transition`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'no-preference' })
-      // Under load one long frame can still end the 0.2 s transition before transitionrun
-      // pauses it (Chromium, cold start); slow the page's animation clock there so it cannot.
-      // Every check below sets currentTime itself, so the rate changes nothing it measures.
-      if (browserName === 'chromium') {
-        const cdp = await page.context().newCDPSession(page)
-        await cdp.send('Animation.enable')
-        await cdp.send('Animation.setPlaybackRate', { playbackRate: 0.05 })
-      }
       await page.goto(path)
-      // Home draws its template strip shortly after load; a long frame then could end the
-      // 0.2 s transition before transitionrun is dispatched, so open the menu after it.
+      // the app is up: it replaces the menu of the static first paint
       if (path === '/')
         await expect(page.locator('.templates-section [data-strip-row]').first()).toBeVisible()
       const button = page.locator('.language-button')
       const popup = page.locator('.language-list')
-      // Pause the real CSS transitions as they start so their frames can be inspected
-      // independently of machine load, including the native disclosure's exit.
-      await page.evaluate(() => {
-        document.addEventListener('transitionrun', (event) => {
-          if (
-            !(event.target instanceof HTMLElement) ||
-            !event.target.matches('.language-list, .language-menu')
-          )
-            return
-          for (const animation of event.target.getAnimations()) animation.pause()
-        })
-      })
+      await holdMotion(page)
       if (javaScriptEnabled) await button.press('ArrowDown')
-      // With JavaScript off the page runs no listener of the test, so the 0.2 s transition
-      // could end before it is seen (Firefox): open the disclosure as Enter does and pause
-      // its transition in one call. The reduced-motion test opens it with Enter.
-      else
-        await button.evaluate((summary) => {
-          summary.closest('details')!.open = true
-          const list = summary.parentElement!.querySelector<HTMLElement>('.language-list')!
-          void getComputedStyle(list).opacity
-          for (const animation of [...list.getAnimations(), ...list.parentElement!.getAnimations()])
-            animation.pause()
-        })
+      // the reduced-motion test opens and closes it with Enter
+      else await toggle(popup)
       await expect(popup).toBeVisible()
       expect(
         await popup.evaluate((element) => {
@@ -125,16 +121,17 @@ for (const { subject, path, javaScriptEnabled } of [
       expect(originX).toBeCloseTo(start.width / 2, 1)
       expect(originY).toBe(0)
       expect((await sample(popup, 100)).scale).toBeGreaterThan(1)
-      await finish(popup)
+      await finish(page)
       const opened = await sample(popup, 200)
       expect(opened.opacity).toBe(1)
       expect(opened.scale).toBe(1)
 
       // A browser that cannot transition display (Firefox 153) closes the menu at once.
-      const exitMotion = await popup.evaluate((element) => {
+      const exitMotion = await page.evaluate(() => {
         const probe = document.createElement('div')
         probe.style.transition = 'display 1s allow-discrete'
-        element.parentElement!.append(probe)
+        // not in the disclosure: WebKit plays the menu's entrance again when a child joins it
+        document.body.append(probe)
         void getComputedStyle(probe).display
         probe.style.display = 'none'
         const running = probe.getAnimations().length > 0
@@ -142,7 +139,10 @@ for (const { subject, path, javaScriptEnabled } of [
         return running
       })
       if (javaScriptEnabled) await page.keyboard.press('Escape')
-      else await button.press('Enter')
+      else {
+        await button.focus()
+        await toggle(popup)
+      }
       if (!exitMotion) {
         await expect(popup).toBeHidden()
         expect(await popup.evaluate((element) => getComputedStyle(element).display)).toBe('none')
@@ -164,14 +164,9 @@ for (const { subject, path, javaScriptEnabled } of [
         .evaluate((item: HTMLElement) => item.focus())
       await expect(button).toBeFocused()
       if (path !== '/') {
-        expect(
-          await popup.evaluate(
-            (element) =>
-              getComputedStyle(element.parentElement!, '::details-content').contentVisibility,
-          ),
-        ).toBe('visible')
+        expect(await page.evaluate(() => (window as unknown as Held).__content)).toBe('visible')
       }
-      await finish(popup)
+      await finish(page)
       await expect(popup).toBeHidden()
       expect(await popup.evaluate((element) => getComputedStyle(element).display)).toBe('none')
       await expect(button).toBeFocused()

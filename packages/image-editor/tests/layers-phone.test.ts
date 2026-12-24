@@ -79,8 +79,10 @@ describe('layers', () => {
     const field = $<HTMLInputElement>('[data-pe-layer-rename]')!
     expect(field.value).toBe('Layer 2')
     expect(document.activeElement).toBe(field)
-    // Escape keeps the old name
+    // Escape keeps the old name; an input method's own Escape is not that
     field.value = 'Sky'
+    await fireEvent.keyDown(field, { key: 'Escape', isComposing: true })
+    expect($('[data-pe-layer-rename]')).toBe(field)
     await fireEvent.keyDown(field, { key: 'Escape' })
     expect($('[data-pe-layer-rename]')).toBeNull()
     expect(doc.layers[1]!.name).toBe('Layer 2')

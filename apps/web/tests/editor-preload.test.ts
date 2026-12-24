@@ -331,6 +331,44 @@ it("a worker's modules chunk goes wherever its worker goes, its lazy parts too",
   }
 })
 
+// docs/spec/shell.md, The first edit of a document: it and the installed app fetch `editors`
+it('Docs, Slides and Design keep the embedded-font code of their saves, outside the opening', async () => {
+  const { editorSources } = await import('../config/build-env')
+  const { editorPreload } = await import('../config/editor-preload')
+  const { bundle, chunks } = bundleFor(editorSources)
+  const lazy = (name: string, module: string, dynamicImports: string[] = []) => {
+    const fileName = `assets/${name}.js`
+    const modules = { [`/repo/${module}`]: {} }
+    const chunk = { type: 'chunk', fileName, modules, imports: [], dynamicImports, code: '' }
+    bundle[fileName] = chunk as unknown as OutputChunk
+    chunks.push(bundle[fileName] as OutputChunk)
+    return fileName
+  }
+  const code = lazy('embed-E', 'packages/fonts/src/embed/index.ts')
+  const docs = lazy('font-embed-save-D', 'apps/docs/src/renderer/font-embed-save.ts', [code])
+  const pptx = lazy('embed-fonts-P', 'packages/artboard/src/pptx/embed-fonts.ts')
+  const board = lazy('embedding-B', 'packages/artboard/src/fonts/embedding.ts', [code, pptx])
+  const kept = {
+    docs: [docs, code],
+    slides: [board, pptx, code],
+    design: [board, pptx, code],
+  }
+  ;(bundle['assets/docs.js'] as OutputChunk).dynamicImports.push(docs)
+  // the design island's own import() is its opening: the editor, which loads these on use
+  const editor = lazy('editor-A', 'packages/artboard/src/mount.ts', [board])
+  for (const island of ['slides', 'design'])
+    (bundle[`assets/${island}.js`] as OutputChunk).dynamicImports.push(editor)
+  const preload = editorPreload(bundle, chunks, [], (message) => {
+    throw new Error(message)
+  })
+  const lists = JSON.parse(preload.source) as Record<string, Record<string, string[]>>
+  for (const [kind, files] of Object.entries(kept))
+    for (const file of files) {
+      expect(lists.editors![kind], `${kind} ${file}`).toContain(file)
+      expect(lists.opening![kind], `${kind} ${file}`).not.toContain(file)
+    }
+})
+
 // docs/spec/audio.md, Budgets
 it("an Audio opened once online keeps Save's write guard, the label strip and the encode Worker's own parts offline", async () => {
   vi.resetModules()

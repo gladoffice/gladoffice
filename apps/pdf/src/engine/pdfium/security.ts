@@ -63,9 +63,12 @@ export function readPermissions(doc: PdfDocument): Permissions {
 
 /** What the user may do: everything with the owner password, else the document's flags. */
 export function userPermissions(doc: PdfDocument) {
-  if (isOwnerUnlocked(doc)) return { modify: true, copy: true, annotate: true, fillForms: true };
-  const { modify, copy, annotate, fillForms } = readPermissions(doc);
-  return { modify, copy, annotate, fillForms };
+  if (isOwnerUnlocked(doc))
+    return { modify: true, copy: true, annotate: true, fillForms: true, assemble: true };
+  const { modify, copy, annotate, fillForms, assemble } = readPermissions(doc);
+  // whoever may change the document may assemble it; revision 2 leaves that bit set for everyone
+  const mayAssemble = assemble && doc.m.FPDF_GetSecurityHandlerRevision(doc.handle) >= 3;
+  return { modify, copy, annotate, fillForms, assemble: modify || mayAssemble };
 }
 
 /** Keeps the code callers already map ('UNSUPPORTED'); the editor recognises the class to say why. */

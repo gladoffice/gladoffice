@@ -4,6 +4,7 @@
   import { transitionAnimation } from '../../animation/keyframes'
   import { artboardPlayer, type Player } from '../../animation/player'
   import { livePieces } from '../../animation/pieces'
+  import type { Step } from '../../animation/timeline'
   import { documentSeed } from '../../animation/random'
   import type { MotionLevel } from '../../animation/reduce'
   import { provideShowMedia } from '../../media/playing.svelte'
@@ -11,6 +12,7 @@
   import { pageHeight } from '../../utils/pages'
   import PageRenderer from '../canvas/PageRenderer.svelte'
   import { showTimeline, type ShowStep } from './stage'
+  import type { ShowClips } from './show-clips'
   import { slidesOf } from '../../fly-through/slides'
   import type FlyThroughShow from './FlyThroughShow.svelte'
   import { fillToCss } from '../../utils/fills'
@@ -27,6 +29,7 @@
     show,
     scale,
     silent = false,
+    clips,
     onplayed,
     children,
   }: {
@@ -37,6 +40,8 @@
     scale: number
     /** its clips play without sound (another window has the sound) */
     silent?: boolean
+    /** its clips and the other window's play as one */
+    clips?: ShowClips
     /** the page's automatic steps have played */
     onplayed?: () => void
     children?: Snippet
@@ -46,7 +51,15 @@
     get muted() {
       return silent
     },
+    join: (id, player) => clips?.join(id, player),
   })
+  /** the silent window's timeline commands no clip: its copies follow the other window's */
+  const timeline = () => {
+    const all = showTimeline(step.doc, page, motion)
+    if (!silent) return all
+    const still = (steps: Step[]) => steps.map((s) => (s.kind === 'media' ? { ...s, id: '' } : s))
+    return { ...all, auto: still(all.auto), clicks: all.clicks.map(still) }
+  }
   // light fields play live at the show's level (docs/spec/editors/design-objects.md, Light fields)
   provideLiveLightFields(() => motion)
   const page = $derived(step.doc.pages[step.index]!)
@@ -86,7 +99,7 @@
     const el = node
     if (!el) return
     return untrack(() => {
-      const p = artboardPlayer(el, showTimeline(step.doc, page, motion), livePieces)
+      const p = artboardPlayer(el, timeline(), livePieces)
       let stopped = false
       player = p
       if (step.nav === 'back') {

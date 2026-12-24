@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
-  import { onDestroy } from 'svelte'
+  import { onDestroy, untrack } from 'svelte'
   import {
     HIGHLIGHTER_ALPHA,
     nextInkId,
@@ -33,6 +33,8 @@
   let overlay = $state<HTMLDivElement>()
   let anchors = $state<Map<number, InkPoint>>(new Map())
   let live = $state<InkStroke | null>(null)
+  /** what the eraser drag has passed over: hidden now, removed in one change at its end */
+  let hidden = $state.raw<ReadonlySet<string>>(new Set())
   let gesture: {
     pointer: number
     tool: Exclude<InkTool, 'select'>
@@ -40,7 +42,6 @@
     color: string
     width: number
     points: InkPoint[]
-    erased: Set<string>
   } | null = null
   let disposed = false
   const zoomFactor = $derived(zoom / 100)
@@ -85,13 +86,15 @@
     const pointer = gesture?.pointer
     gesture = null
     live = null
+    if (hidden.size && !disposed) onRemove([...hidden])
+    hidden = new Set()
     if (pointer !== undefined && overlay?.hasPointerCapture?.(pointer))
       overlay.releasePointerCapture(pointer)
   }
   $effect(() => {
     void tool
     void zoom
-    cancel()
+    untrack(cancel)
   })
   $effect(() => {
     void zoomFactor
@@ -120,24 +123,21 @@
   }
   function erase(at: InkPoint) {
     if (!gesture) return
-    const hits: string[] = []
+    const hits = new Set(hidden)
     for (const annotation of annotations) {
-      if (gesture.erased.has(annotation.id)) continue
+      if (hits.has(annotation.id)) continue
       const position = anchors.get(annotation.anchorIndex)
       if (!position) continue
       const relative = { x: at.x - position.x, y: at.y - position.y }
       if (annotation.stroke) {
-        if (strokeHitTest(annotation.stroke, relative, 6)) hits.push(annotation.id)
+        if (strokeHitTest(annotation.stroke, relative, 6)) hits.add(annotation.id)
       } else if (annotation.image) {
         const { offsetXPx: x, offsetYPx: y, widthPx: w, heightPx: h } = annotation.image
         if (relative.x >= x && relative.x <= x + w && relative.y >= y && relative.y <= y + h)
-          hits.push(annotation.id)
+          hits.add(annotation.id)
       }
     }
-    if (hits.length) {
-      for (const id of hits) gesture.erased.add(id)
-      onRemove(hits)
-    }
+    if (hits.size > hidden.size) hidden = hits
   }
   function start(event: PointerEvent) {
     if (disposed || tool === 'select' || event.button !== 0 || gesture) return
@@ -150,7 +150,6 @@
       color,
       width,
       points: [point(event)],
-      erased: new Set(),
     }
     if (tool === 'eraser') erase(gesture.points[0])
     else live = { tool, color, width, points: [...gesture.points] }
@@ -228,7 +227,9 @@
 >
   <svg class="ink-svg" aria-hidden="true">
     {#each annotations as annotation (annotation.id)}
-      {@const position = anchors.get(annotation.anchorIndex)}
+      {@const position = hidden.has(annotation.id)
+        ? undefined
+        : anchors.get(annotation.anchorIndex)}
       {#if position && annotation.stroke}
         {@render stroke(annotation.stroke, position)}
       {:else if position && annotation.image?.dataUrl}

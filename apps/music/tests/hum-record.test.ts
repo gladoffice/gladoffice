@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, unmount } from 'svelte'
-import { newScore } from '@gladoffice/music-core'
+import { newScore, serialize } from '@gladoffice/music-core'
+import type { EditorContext } from '@gladoffice/platform'
+import { mountEditor } from '../src'
 import HumRecord from '../src/hum/HumRecord.svelte'
 import { MusicController } from '../src/controller.svelte'
 import { en, translate, type MusicKey } from '../src/strings'
@@ -118,6 +120,43 @@ it('Record melody inserts as one undo step', async () => {
   expect(controller.doc).toBe(before)
   expect(controller.canUndo).toBe(false)
   unmount(app)
+})
+
+it('the tab is busy from the start of a take until its melody is in the song or dropped', async () => {
+  startHumTake.mockResolvedValue(fakeTake(sung([67, 69, 71, 72])))
+  const onBusy = vi.fn()
+  const handle = await mountEditor(document.body.appendChild(document.createElement('div')), {
+    file: {
+      id: 'song',
+      name: 'song.gladmusic',
+      bytes: serialize(newScore()),
+      mimeType: '',
+      lastModified: 1,
+    },
+    lang: 'en',
+    platform: { files: {}, dialogs: {} },
+    onDirty: vi.fn(),
+    onTitle: vi.fn(),
+    onBusy,
+  } as unknown as EditorContext)
+  const recording = async () => {
+    click('.music-record-melody')
+    await vi.waitFor(() => expect(onBusy).toHaveBeenLastCalledWith('Record melody'), 20_000)
+  }
+  await recording()
+  click('.music-hum-stop')
+  await vi.waitFor(
+    () =>
+      expect(document.querySelector<HTMLButtonElement>('.music-hum-insert')?.disabled).toBe(false),
+    { timeout: 20_000 },
+  )
+  expect(onBusy.mock.calls).toEqual([['Record melody']])
+  click('.music-hum-insert')
+  expect(onBusy).toHaveBeenLastCalledWith(null)
+  await recording()
+  click('.music-hum [data-close]')
+  expect(onBusy).toHaveBeenLastCalledWith(null)
+  handle.dispose()
 })
 
 it('Record melody never opens the microphone for a score it cannot edit', async () => {

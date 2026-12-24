@@ -9,6 +9,9 @@ dist-img/
 dist-img[0-9]*/
 dist-music/
 /dist-packages/
+# tools/ci/keep-earlier-releases.sh, run for a deploy by hand
+/earlier/
+/gladoffice-kept-manifest.txt
 release/
 *.log
 .DS_Store
@@ -121,6 +124,7 @@ packages/templates/.render/
 /apps/svg/src/i18n/trace/zh-TW.ts
 /packages/ui/src/command-search/locales/zh-TW.ts
 /packages/ui/src/doc-info-strings/locales/zh-TW.ts
+/packages/ui/src/open-errors/zh-TW.ts
 /packages/ui/src/ai-mark-locales/zh-TW.ts
 /packages/ui/src/latex-errors/locales/zh-TW.ts
 /packages/ui/src/command-search/aliases/artboard/zh-TW.ts

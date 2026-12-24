@@ -61,11 +61,13 @@ export function packageSources() {
 
 // electron-builder installs the app in /opt and links /usr/bin/gladoffice from its postinst
 const executable = 'opt/GladOffice/gladoffice'
-// beside the native pair: Electron's and Chromium's licences and the main process's npm packages
+// beside the native pair: Electron's and Chromium's licences, the main process's npm packages
+// and the AppImage's own parts, as both Linux packages hold the same unpacked app
 const electronLicenses = [
   'LICENSE.electron.txt',
   'LICENSES.chromium.html',
   'THIRD-PARTY-JS-NOTICES.txt',
+  'APPIMAGE-NOTICES.txt',
 ]
 const mimeResource = `usr/share/mime/packages/${LINUX_APP_ID}.xml`
 const licenseDestination = 'usr/share/doc/gladoffice/licenses'

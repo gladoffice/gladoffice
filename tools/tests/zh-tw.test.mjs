@@ -109,6 +109,21 @@ test("overrides replace OpenCC's phrase", () => {
   assert.equal(toTraditional('循环播放', ui), '循環播放')
   assert.equal(toTraditional('另存为新PDF', ui), '另存為新PDF')
   assert.equal(toTraditional('切换域代码', ui), '切換功能變數代碼')
+  // sentences of the dictionaries where the word means the app
+  for (const text of [
+    '可能在其他应用中修改过',
+    '由哪个应用创建',
+    '应用和编辑器',
+    '应用的离线文件',
+    '在应用窗口中',
+    '系统的“应用”设置',
+    '应用才会联系',
+    '允许第三方应用',
+    '播放器和应用可能无法播放',
+    '应用放置按钮',
+    '应用会向此电脑',
+  ])
+    assert.match(toTraditional(text, ui), /應用程式/, text)
   // every override changes what OpenCC alone would write, shields a phrase from
   // another override that it contains or overlaps (save picture as from save as), or
   // restores OpenCC's word in some files; otherwise it is dead weight

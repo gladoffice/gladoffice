@@ -19,12 +19,17 @@ export const provideSlotHints = () => setContext(SLOT_HINTS, true)
 export const slotHints = (): boolean => getContext(SLOT_HINTS) === true
 
 const SHOW = Symbol('artboard-media-show')
+interface ShowMedia {
+  readonly muted: boolean
+  /** a clip's player comes on, one of the show's copies of it; returns its leaving */
+  join?(id: string, player: HTMLMediaElement): (() => void) | undefined
+}
 /**
  * pages a presenter view's windows play: their clips play as in the show, without sound
  * in the presenter's window while the audience's has it (docs/spec/editors.md, Presenter view)
  */
-export const provideShowMedia = (show: { readonly muted: boolean }) => setContext(SHOW, show)
-export const showMedia = (): { readonly muted: boolean } | undefined => getContext(SHOW)
+export const provideShowMedia = (show: ShowMedia) => setContext(SHOW, show)
+export const showMedia = (): ShowMedia | undefined => getContext(SHOW)
 
 /** the players on the canvas, by element id */
 export const players = new Map<string, HTMLMediaElement>()

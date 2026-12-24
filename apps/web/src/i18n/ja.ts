@@ -309,7 +309,6 @@ export default {
   removeRecoveryFailed: '復元用コピーを削除できませんでした: {error}',
   unsupportedType:
     '「{name}」は対応していないファイル形式です。DOCX、XLSX、PPTX、PDF、Markdown、HTMLを開いてください。',
-  newerRecovery: '「{name}」の新しいローカル復元用コピーがあります。復元しますか？',
   openNamedFailed: '「{name}」を開けませんでした: {error}',
   compositionOpened: '「{name}」を新しいビデオとして開きました。',
   compositionLeftOut: '「{name}」を新しいビデオとして開きました。省略：{items}',
@@ -532,6 +531,8 @@ export default {
   installMarkOffline: 'インストール後はオフラインで使えます',
   installMarkOnUse: '初回使用時にダウンロードし、以降はオフラインで使えます',
   installWithSize: 'インストール（約{size}）',
+  installAppImageNote:
+    'AppImage：先にファイルのプロパティで、プログラムとしての実行を許可してください。',
   installWindowsNote: '未署名です。Windowsが警告を表示したら、「詳細情報」 › 「実行」を選びます。',
   installMetered:
     'この接続ではデータ通信料がかかる場合があります。今すぐ約{size}をダウンロードしますか？',
@@ -594,12 +595,14 @@ export default {
   appUpdatesCurrent: 'GladOfficeは最新の状態です。',
   appUpdatesFailed: '更新を確認できませんでした。接続を確認して、もう一度お試しください。',
   appUpdatesAvailable: 'GladOffice {version}を利用できます。',
+  appUpdatesCannotReplace:
+    'GladOffice {version}を利用できます。この場所ではGladOfficeが自身のファイルを置き換えられないため、新しいバージョンをダウンロードしてください。',
   appUpdatesInstall: 'ダウンロードしてインストール',
   appUpdatesDownload: 'ダウンロード',
   appUpdatesSystemUpdater:
     'GladOffice {version}を利用できます。システムのソフトウェア更新ツールで更新してください。',
   appUpdatesDownloading: 'GladOffice {version}をダウンロードしています…',
-  appUpdatesReady: 'GladOffice {version}は、次回GladOfficeを起動したときにインストールされます。',
+  appUpdatesReady: 'GladOffice {version}は、GladOfficeを閉じるとインストールされます。',
   appUpdatesSetting: '更新',
   appUpdatesMode_auto: '自動的に確認してインストール',
   appUpdatesMode_notify: '確認して通知',

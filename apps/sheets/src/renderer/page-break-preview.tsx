@@ -10,6 +10,7 @@
  */
 import type { PageSetupJournalState } from './edit-journal'
 import { t } from './i18n/locale'
+import { regionPaperSize } from './paper-sizes'
 import type { LazyWorkbookState, UniverRuntime, UniverWorksheet } from './univer-state'
 import { fileToScreen } from './view-transform'
 
@@ -45,7 +46,7 @@ export function printablePagePt(pageSetup: PageSetupJournalState): {
   width: number
   height: number
 } {
-  const paper = PAPER_INCHES[pageSetup.paperSize ?? 9] ?? PAPER_INCHES[9]!
+  const paper = PAPER_INCHES[pageSetup.paperSize ?? regionPaperSize()] ?? PAPER_INCHES[9]!
   const margins = MARGIN_PRESETS[pageSetup.margins ?? 'normal']
   const landscape = pageSetup.orientation === 'landscape'
   const width = (landscape ? paper.height : paper.width) - margins.left - margins.right
@@ -145,20 +146,25 @@ export function installPageBreakPreview(
     MAX_EXTENT_COLUMNS,
   )
   const page = printablePagePt(pageSetup)
+  // hidden lines, a filter's too, take no room on paper (print-lines.ts)
+  const grid = worksheet.getSheet()
+  const heightOf = (row: number) => (grid.getRowVisible(row) ? worksheet.getRowHeight(row) : 0)
+  const widthOf = (column: number) =>
+    grid.getColVisible(column) ? worksheet.getColumnWidth(column) : 0
   let contentWidthPt = 0
   for (let column = 0; column < columns; column += 1) {
-    contentWidthPt += worksheet.getColumnWidth(column) * 0.75
+    contentWidthPt += widthOf(column) * 0.75
   }
   const scale = effectiveScale(pageSetup, contentWidthPt, page.width)
   const rowBoundaries = computePageBoundaries(
-    (index) => worksheet.getRowHeight(index),
+    heightOf,
     rows,
     page.height,
     scale,
     breaks.rowBreaks,
   ).slice(0, MAX_BOUNDARY_LINES)
   const colBoundaries = computePageBoundaries(
-    (index) => worksheet.getColumnWidth(index),
+    widthOf,
     columns,
     page.width,
     scale,

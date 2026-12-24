@@ -27,11 +27,15 @@ export type PlatformErrorCode =
   | 'newer-package'
   | 'newer-file'
   | 'unchecked-target'
+  /** the file is not as last read or written here: a save asks first (shell.md, Saving) */
+  | 'changed-on-disk'
   | 'other-kind'
   /** a desktop save refused: the replaced file's permissions could not be kept (Windows) */
   | 'permissions-not-kept'
   /** a desktop save refused: another program holds the file (Windows) */
   | 'file-in-use'
+  /** a save refused: the file's drive or folder is not there */
+  | 'folder-missing'
 
 export class PlatformError extends Error {
   readonly code: PlatformErrorCode
@@ -73,6 +77,10 @@ export class UnsupportedCapabilityError extends PlatformError {
 export function isPlatformCancellation(error: unknown): boolean {
   return error instanceof PlatformCancelledError || errorName(error) === 'AbortError'
 }
+
+/** A Save refused, as another program changed the file (docs/spec/shell.md, A file changed on disk). */
+export const isChangedOnDisk = (error: unknown): error is PlatformError =>
+  (error as { code?: unknown } | null)?.code === 'changed-on-disk'
 
 export function platformError(error: unknown, operation: string): PlatformError {
   if (error instanceof PlatformError) return error

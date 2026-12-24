@@ -10,12 +10,24 @@
  * do.) Recalc requests we issue ourselves either carry `forceCalculation`
  * (Calculate Now) or set `allowNext` (Calculate Sheet).
  */
-import { CustomCommandExecutionError, ICommandService, type ICellData } from '@univerjs/core'
+import {
+  CommandType,
+  CustomCommandExecutionError,
+  ICommandService,
+  type ICellData,
+} from '@univerjs/core'
+import { IActiveDirtyManagerService } from '@univerjs/engine-formula'
 
-import type { UniverRuntime, UniverWorksheet } from './univer-state'
+import type { LazyWorkbookState, UniverRuntime, UniverWorksheet } from './univer-state'
 
 export const START_MUTATION = 'formula.mutation.set-formula-calculation-start'
+const STOP_MUTATION = 'formula.mutation.set-formula-calculation-stop'
+const NOTIFICATION_MUTATION = 'formula.mutation.set-formula-calculation-notification'
+/// FormulaExecutedStateType.STOP_EXECUTION (@univerjs/engine-formula)
+const STOP_EXECUTION = 1
 const SET_RANGE_VALUES = 'sheet.mutation.set-range-values'
+/// Univer calculates nothing after these, though they write cells
+const FORMAT_TRIGGER = /^sheet\.command\.(set-style|set-border|clear-selection-format)$/
 const STRUCTURAL_COMMAND = /^sheet\.command\.(insert|remove|delete|move)-/
 
 interface CalcState {
@@ -105,6 +117,56 @@ export function onCalculationModeChange(
 /// calculation mode is workbook state here, not editor state.
 export function resetCalculationMode(runtime: UniverRuntime | null): void {
   if (runtime) setManualCalculation(runtime, false)
+}
+
+/// Whether `command` tells that a calculation ended; its results are in the cells by then.
+/// Univer reports a stop twice, the second time after the restart has begun.
+export function calculationEnded(command: { id: string; params?: object }): boolean {
+  if (command.id !== NOTIFICATION_MUTATION) return false
+  const state = (command.params as { functionsExecutedState?: number } | undefined)
+    ?.functionsExecutedState
+  return state !== undefined && state !== STOP_EXECUTION
+}
+
+/// Per runtime: the edits made, and how many of them the last calculation started and the
+/// last one ended had seen. An edit during a calculation comes too late for it.
+const editCounts = new WeakMap<UniverRuntime, { made: number; started: number; ended: number }>()
+
+/** Counts the edits Univer calculates after, from the sheet's start (`awaitsResults`). */
+export function watchEdits(runtime: UniverRuntime): void {
+  const count = { made: 0, started: 0, ended: 0 }
+  editCounts.set(runtime, count)
+  const injector = runtime.univer.__getInjector()
+  const calculating = injector.get(IActiveDirtyManagerService)
+  injector.get(ICommandService).onCommandExecuted((command, options) => {
+    if (command.id === START_MUTATION) count.started = count.made
+    // given up; what restarts it starts again after this
+    else if (command.id === STOP_MUTATION) count.started = count.ended
+    else if (calculationEnded(command)) count.ended = count.started
+    // the results themselves are local
+    else if (command.type === CommandType.MUTATION && !options?.onlyLocal) {
+      const { trigger } = (command.params ?? {}) as { trigger?: string }
+      if (calculating.get(command.id) && !FORMAT_TRIGGER.test(trigger ?? '')) count.made += 1
+    }
+  })
+}
+
+/**
+ * Whether an edit's results are still to come: Univer calculates some 100 ms after it, the
+ * engine of a large workbook (`state`, univer-sync/recalc.ts) after 600 ms.
+ */
+export function awaitsResults(runtime: UniverRuntime, state: LazyWorkbookState | null): boolean {
+  const { timer = null, running = false } = state?.recalc ?? {}
+  if ((timer || running) && state!.editJournal.cells.size > 0) return true
+  const count = editCounts.get(runtime)
+  if (!count || count.ended === count.made) return false
+  return !isManualCalculation(runtime) && hasFormulas(runtime)
+}
+
+/** Whether an edit waits for a calculation that has not begun. */
+export function awaitsStart(runtime: UniverRuntime): boolean {
+  const count = editCounts.get(runtime)
+  return count !== undefined && count.started !== count.made
 }
 
 export function calculateNow(runtime: UniverRuntime): void {

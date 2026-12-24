@@ -116,6 +116,7 @@ export async function mountEditor(
   controller.lang = context.lang
   controller.title = base(name)
   controller.exportFile = (file) => context.exportFile(file)
+  controller.onBusy = (running) => context.onBusy?.(running ? controller.t('renderWorking') : null)
   // a file with parts a save leaves out is never saved over unasked; a linked tab's model goes
   // back into its design, which asking where would cut it from (scene3d.md, Saving and opening)
   const notKept = original ? (doc.rest?.notKept ?? []) : []

@@ -610,7 +610,9 @@ export function addPicture(
   // 4) <p:pic> fragment
   const id = nextCNvPrId(slide)
   const name = opts.name ?? `Picture ${id}`
-  const descrAttr = opts.descr ? ` descr="${escapeXmlAttr(opts.descr)}"` : ''
+  // a reader turns a line break written as such in an attribute into a space
+  const descr = escapeXmlAttr(opts.descr ?? '').replace(/\r\n?|\n/g, '&#10;')
+  const descrAttr = descr ? ` descr="${descr}"` : ''
   const xml =
     `<p:pic><p:nvPicPr><p:cNvPr id="${id}" name="${escapeXmlAttr(name)}"${descrAttr}>${creationIdXml()}</p:cNvPr>` +
     '<p:cNvPicPr/><p:nvPr/></p:nvPicPr>' +

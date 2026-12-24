@@ -328,9 +328,14 @@ describe('music editor interaction fixes', () => {
 
   it('Ctrl or Command A selects every bar', async () => {
     const { key, host } = await open()
-    for (const options of [{ ctrlKey: true }, { metaKey: true }]) {
+    for (const [name, options] of [
+      ['a', { ctrlKey: true }],
+      ['a', { metaKey: true }],
+      // a Russian layout, by the key's place
+      ['ф', { ctrlKey: true, code: 'KeyA' }],
+    ] as const) {
       key('Escape')
-      const event = key('a', options)
+      const event = key(name, options)
       expect(event.defaultPrevented).toBe(true)
       expect(
         [...host.querySelectorAll('.music-bar-number')].map((b) => b.getAttribute('aria-pressed')),
@@ -1030,8 +1035,13 @@ describe('music editor interaction fixes', () => {
     flushSync()
     const field = host.querySelector<HTMLInputElement>('input.music-title-field')!
     expect(field.value).toBe(before)
-    // Escape keeps the old title
+    // Escape keeps the old title; an input method's own Escape is not that
     field.value = 'Gone'
+    field.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', isComposing: true, bubbles: true }),
+    )
+    flushSync()
+    expect(host.querySelector('input.music-title-field')).toBe(field)
     field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
     flushSync()
     expect(controller.doc.meta.title).toBe(before)

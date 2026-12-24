@@ -13,7 +13,7 @@
 
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { createForeign } from '../model/factories'
-import type { ForeignNode, SvgRect } from '../model/types'
+import { WEB_ADDRESS, type ForeignNode, type SvgRect } from '../model/types'
 
 export const SVG_NAMESPACE = 'http://www.w3.org/2000/svg'
 const XMLNS_NAMESPACE = 'http://www.w3.org/2000/xmlns/'
@@ -180,6 +180,10 @@ export function isSafeImageHref(value: string): boolean {
   return url === '' || url.startsWith('#') || SAFE_IMAGE_URL.test(url) || RELATIVE_PATH.test(url)
 }
 
+/** The address of a picture on another site or on this computer, kept as `WEB_ADDRESS`. */
+export const isWebAddress = (value: string): boolean =>
+  /^(https?:|file:|[a-z]:|[/\\])/.test(compact(value)) && !isUnsafeAttribute(WEB_ADDRESS, value)
+
 /** The address an attribute `name` of element `tag` may hold. */
 function isSafeUrl(value: string, tag: string | undefined): boolean {
   const url = compact(value)
@@ -298,6 +302,8 @@ function hasForeignObjectAncestor(element: Element): boolean {
 /** Whether `element` keeps attribute `attribute`. */
 function keepsAttribute(element: Element, attribute: Attr): boolean {
   const tag = element.localName
+  // the name of a modelled picture's address: a written file would have it as a second href
+  if (attribute.name.toLowerCase() === WEB_ADDRESS) return false
   if (element.namespaceURI === XHTML_NAMESPACE) {
     const name = attribute.name.toLowerCase()
     const allowed =
@@ -365,15 +371,17 @@ export function canvasMarkup(markup: string): string {
   return holder.innerHTML
 }
 
-/** An element measuring needs: drawn SVG (no `<metadata>`) or a foreign label's HTML. */
+/** An element measuring needs: drawn SVG (no `<metadata>`, no SMIL) or a foreign label's HTML. */
 const isDrawn = (element: Element) =>
   element.namespaceURI === XHTML_NAMESPACE ||
-  (element.namespaceURI === SVG_NAMESPACE && element.localName !== 'metadata')
+  (element.namespaceURI === SVG_NAMESPACE &&
+    element.localName !== 'metadata' &&
+    !ANIMATION_ELEMENTS.has(element.localName))
 
 /**
  * A copy of the source document safe to mount in the live page for measuring
- * (`utils/svg-measure.ts`): every element the allowlist refuses, every `<metadata>` and
- * every other namespace's element (kept RDF, another program's own) becomes an empty
+ * (`utils/svg-measure.ts`): every element the allowlist refuses, every `<metadata>`,
+ * SMIL animation and other namespace's element (kept RDF, another program's own) becomes an empty
  * `<g>`, so child indices keep matching the source, and every refused attribute goes.
  */
 export function neutralizeForMount(element: Element, inForeignObject = false): void {
@@ -455,6 +463,31 @@ export function collectRootAttributes(root: Element): Record<string, string> {
     attributes[attribute.name] = attribute.value
   }
   return attributes
+}
+
+/** A root width or height that needs no viewBox to draw the artboard at its size. */
+const FIXED_LENGTH = /^\+?[\d.]+(px|in|cm|mm|pt|pc)?$/i
+
+/**
+ * The root's own `width` and `height`, and in `viewBox` the artboard they were written for,
+ * which the export scales them from (docs/spec/svg-editor.md, Imported size). Two numbers in
+ * place of four: the file has no viewBox and its size does not give one.
+ */
+export function rootSizeAttributes(
+  root: Element,
+  size: { width: number; height: number },
+): Record<string, string> {
+  const own = ['width', 'height'].flatMap((name) => {
+    const value = root.getAttribute(name)?.trim() ?? ''
+    return Number.parseFloat(value) > 0 ? [[name, value] as const] : []
+  })
+  const boxed =
+    root.hasAttribute('viewBox') ||
+    (own.length === 2 && own.every(([, value]) => FIXED_LENGTH.test(value)))
+  return {
+    ...Object.fromEntries(own),
+    viewBox: `${boxed ? '0 0 ' : ''}${size.width} ${size.height}`,
+  }
 }
 
 function containsScript(element: Element): boolean {

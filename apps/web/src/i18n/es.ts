@@ -312,7 +312,6 @@ export default {
   removeRecoveryFailed: 'No se pudo eliminar la copia de recuperación: {error}',
   unsupportedType:
     '«{name}» no es un tipo de archivo compatible. Abre DOCX, XLSX, PPTX, PDF, Markdown o HTML.',
-  newerRecovery: 'Hay una copia de recuperación local más reciente de «{name}». ¿Restaurarla?',
   openNamedFailed: 'No se pudo abrir «{name}»: {error}',
   compositionOpened: '«{name}» abierto como vídeo nuevo.',
   compositionLeftOut: '«{name}» abierto como vídeo nuevo. Omitido: {items}',
@@ -535,6 +534,8 @@ export default {
   installMarkOffline: 'Funciona sin conexión tras la instalación',
   installMarkOnUse: 'Se descarga en el primer uso y después funciona sin conexión',
   installWithSize: 'Instalar (unos {size})',
+  installAppImageNote:
+    'AppImage: primero permite en las propiedades del archivo que se ejecute como programa.',
   installWindowsNote:
     'Aún sin firmar: si Windows muestra una advertencia, elige Más información › Ejecutar de todas formas.',
   installMetered: 'Esta conexión puede generar cargos por datos. ¿Descargar unos {size} ahora?',
@@ -603,12 +604,14 @@ export default {
   appUpdatesFailed:
     'No se pudo comprobar si hay actualizaciones. Comprueba la conexión e inténtalo de nuevo.',
   appUpdatesAvailable: 'GladOffice {version} está disponible.',
+  appUpdatesCannotReplace:
+    'GladOffice {version} está disponible. Aquí GladOffice no puede reemplazar su propio archivo, así que descarga la versión nueva.',
   appUpdatesInstall: 'Descargar e instalar',
   appUpdatesDownload: 'Descargar',
   appUpdatesSystemUpdater:
     'GladOffice {version} está disponible. Actualízalo con el actualizador de software de tu sistema.',
   appUpdatesDownloading: 'Descargando GladOffice {version}…',
-  appUpdatesReady: 'GladOffice {version} se instalará la próxima vez que inicies GladOffice.',
+  appUpdatesReady: 'GladOffice {version} se instalará cuando cierres GladOffice.',
   appUpdatesSetting: 'Actualizaciones',
   appUpdatesMode_auto: 'Buscar e instalar automáticamente',
   appUpdatesMode_notify: 'Buscar y avisarme',

@@ -128,9 +128,9 @@ it('a transient HTTP failure does not prevent retrying office conversion', async
   const run = vi.fn<Runner['run']>(async (_base, job) => ({ bytes: job.bytes, format: job.to }))
   const env = { base: 'https://gladoffice.com/', isolated: true, runner: { run } }
   const input = new Uint8Array([1, 2, 3])
-  await expect(convert(input, 'doc', 'docx', {}, env)).rejects.toBeInstanceOf(
-    ConverterUnavailableError,
-  )
+  await expect(convert(input, 'doc', 'docx', {}, env)).rejects.toMatchObject({
+    reason: 'converterOffline',
+  })
   expect((await convert(input, 'doc', 'docx', {}, env)).format).toBe('docx')
   expect(await available('docx', 'odt', env)).toBe(true)
   expect(fetch).toHaveBeenCalledTimes(2)

@@ -162,7 +162,7 @@ it('PDF Insert refuses a document that forbids changes, before any file is conve
   const convertToPdf = vi.fn(async () => makeFixture('two-pages'));
   const openNew = vi.fn(() => true);
   setPlatform(platform({ convertToPdf, openNew }));
-  const bytes = await noCopyPdf(PERMISSION.MODIFY);
+  const bytes = await noCopyPdf(PERMISSION.MODIFY | PERMISSION.ASSEMBLE);
   await documentStore.getState().openBytes({ name: 'locked.pdf', bytes });
   const before = documentStore.getState().file!.bytes;
   const toasts = recordToasts();

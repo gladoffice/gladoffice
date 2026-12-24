@@ -62,8 +62,12 @@ export interface SessionTab {
   /** its next Save asks where (`Tab.saveAsFirst`): a newer file's tab opens its recovery copy */
   saveAsFirst?: boolean
 }
+/** A new tab with nothing in it and no recovery copy yet, made again after a reload. */
+type EmptyTab = Pick<Tab, 'id' | 'kind' | 'title' | 'blank' | 'template' | 'templateLang'>
 interface SavedSession {
   tabs: SessionTab[]
+  /** kept for the next load only, when the shell reloads the page itself */
+  empty?: EmptyTab[]
   active: string
 }
 
@@ -193,6 +197,14 @@ export class Tab {
    * report): it has no own `file`, so its first Save asks where, starting from this one.
    */
   seed?: OfficeFile
+  /**
+   * The bytes on disk its unsaved work was made on, where they are not `file`'s (a version
+   * Restore opened, a recovery copy of an earlier file: null); a Save may replace only these
+   * unasked (docs/spec/shell.md, A file changed on disk).
+   */
+  base?: Promise<Uint8Array | null> | undefined
+  /** those bytes' digest once counted, for its recovery copies (`OfficeFile.base`) */
+  baseDigest?: string | undefined
   /** the seed is a restored recovery copy: the start it was made from is gone (shell.md, Restore) */
   seedIsRecovery = false
   frame?: HTMLIFrameElement
@@ -400,7 +412,14 @@ export const linkedTabs = () => import('../linked-tabs.svelte')
 
 export const findTab = (id: string) => workspace.tabs.find((tab) => tab.id === id)
 export const activeTab = () => findTab(workspace.active)
-export const hasUnsavedWork = () => workspace.tabs.some((tab) => tab.dirty)
+/** a tab with unsaved changes, or whose running action (a recording) leaving would stop */
+export const hasUnsavedWork = () => workspace.tabs.some((tab) => tab.dirty || !!tab.busy)
+
+/** A new tab made from a file or from pictures that only its first recovery copy keeps. */
+const uncopiedStart = (tab: Tab) => !tab.recoveryFile && !tab.file && !!(tab.seed ?? tab.sources)
+
+/** Whether a reload that asks nothing could lose something: then it is offered instead. */
+export const reloadRisksWork = () => hasUnsavedWork() || workspace.tabs.some(uncopiedStart)
 
 /** the saved session's tabs while `restoreSession` runs */
 let restoringTabs: SessionTab[] = []
@@ -500,9 +519,23 @@ function lockFiles(): void {
   )
 }
 
+/** The new tabs with nothing in them and no recovery copy yet, which a reload brings back. */
+const emptyTabs = (): EmptyTab[] =>
+  workspace.tabs
+    .filter((tab) => !tab.docId && !tab.dirty && !tab.sources)
+    .map(({ id, kind, title, blank, template, templateLang }) => ({
+      id,
+      kind,
+      title,
+      ...(blank ? { blank } : {}),
+      ...(template ? { template } : {}),
+      ...(templateLang ? { templateLang } : {}),
+    }))
+
 function saveSession(): Promise<void> {
   clearTimeout(sessionTimer)
   lockFiles()
+  const empty = reloading ? emptyTabs() : []
   const session: SavedSession = {
     tabs: workspace.tabs
       .filter((tab) => tab.docId)
@@ -518,6 +551,7 @@ function saveSession(): Promise<void> {
         ...(tab.saveAsFirst ? { saveAsFirst: true } : {}),
       })),
     active: workspace.active,
+    ...(empty.length ? { empty } : {}),
   }
   return platform.settings
     .set('shell.session', session)
@@ -535,20 +569,52 @@ export function scheduleSession(): void {
 // Set once the reader has confirmed a reload and its recovery copies are written, so the
 // browser does not ask again for what those copies hold.
 let reloading = false
+/** the edits the reader agreed to lose with a reload: each tab's revision */
+const givenUp = new WeakMap<Tab, number>()
 
 /** Capture unsaved work before a reload the reader has confirmed. */
 export async function prepareReload(): Promise<void> {
-  await Promise.allSettled(workspace.tabs.filter((tab) => tab.dirty).map(autosave))
+  await Promise.allSettled(
+    workspace.tabs.filter((tab) => tab.dirty || uncopiedStart(tab)).map(autosave),
+  )
+  reloading = true
   // A new document joins the session only once its first recovery copy exists.
   if (restoreFinished) await saveSession()
-  reloading = true
+}
+
+/** How long a Reload waits for running saves, during which no recovery copy is made. */
+const SAVES_WAIT_MS = 10_000
+
+/**
+ * Prepare a reload and say whether it may go: an edit no recovery copy holds is lost only when
+ * the reader agrees (docs/spec/architecture.md, Unsaved work is never reloaded silently).
+ */
+export async function readyToReload(): Promise<boolean> {
+  const until = Date.now() + SAVES_WAIT_MS
+  while (workspace.tabs.some((tab) => tab.saveRunning) && Date.now() < until)
+    await new Promise((resolve) => setTimeout(resolve, 100))
+  const uncopied = () => workspace.tabs.filter((tab) => unsavedEdit(tab) || uncopiedStart(tab))
+  await prepareReload()
+  // a copy already being made, or an edit since, left some behind: once more
+  if (uncopied().length) await prepareReload()
+  const lost = uncopied()
+  if (!lost.length) return true
+  const revisions = lost.map((tab) => tab.editRev)
+  const agreed = await askConfirm({
+    title: t('reload'),
+    message: t('reloadLosesWork', { names: lost.map((tab) => tab.title).join(', ') }),
+    confirm: t('reload'),
+  })
+  if (agreed) lost.forEach((tab, i) => givenUp.set(tab, revisions[i]!))
+  else reloading = false
+  return agreed
 }
 
 export async function confirmReload(): Promise<boolean> {
-  return (
-    !hasUnsavedWork() ||
-    askConfirm({ title: t('reload'), message: t('reloadConfirm'), confirm: t('reload') })
-  )
+  if (!hasUnsavedWork()) return true
+  const message = workspace.tabs.flatMap((tab) => tab.busy ?? [])
+  if (workspace.tabs.some((tab) => tab.dirty)) message.push(t('reloadConfirm'))
+  return askConfirm({ title: t('reload'), message: message.join(' '), confirm: t('reload') })
 }
 
 /** Window-level listeners: editor handshakes, autosave cadence and leave-page protection. */
@@ -562,7 +628,8 @@ export function startWorkspace(): void {
   window.addEventListener('beforeunload', (event) => {
     // after a confirmed reload only an edit no recovery copy holds still asks: the page can
     // stay editable while the reload waits (for the newest service worker)
-    if (reloading ? workspace.tabs.some(unsavedEdit) : hasUnsavedWork()) {
+    const asks = (tab: Tab) => unsavedEdit(tab) && givenUp.get(tab) !== tab.editRev
+    if (reloading ? workspace.tabs.some(asks) : hasUnsavedWork()) {
       event.preventDefault()
       event.returnValue = ''
     }
@@ -710,13 +777,25 @@ export async function restoreSession(startupRoute: string): Promise<void> {
     )
     let recovered = 0
     const missing: string[] = []
-    for (const stored of session.tabs) {
+    const read = async (stored: SessionTab) => {
       // a tab an older version saved under a renamed kind id (shell.md, Stored data)
       const saved = { ...stored, kind: currentKind(stored.kind) }
-      if (!editorKinds.includes(saved.kind)) continue
+      if (!editorKinds.includes(saved.kind)) return undefined
       const ownId = saved.ownId ?? saved.fileId
-      const original = await platform.files.get(ownId)
       const recovery = await platform.autosave.get(saved.fileId)
+      // without unsaved work, as it is on disk now (shell.md, A file changed on disk)
+      const disk = !recovery && !saved.dirty
+      const original = await platform.files.get(ownId, { disk, quick: true })
+      return { saved, ownId, recovery, original }
+    }
+    // read together, so that files on a drive that does not answer are waited for once
+    const reads = session.tabs.map(read)
+    // one that fails ends the loop below at its turn
+    for (const reading of reads) reading.catch(() => {})
+    for (const reading of reads) {
+      const found = await reading
+      if (!found) continue
+      const { saved, ownId, recovery, original } = found
       const file = recovery ?? original
       if (!file) {
         // still on disk, where only the user's click may read it (shell.md, Notices)
@@ -729,6 +808,17 @@ export async function restoreSession(startupRoute: string): Promise<void> {
       tab.restoredFrom = saved.restoredFrom
       if (dirty) recovered += 1
     }
+    for (const { blank, template, templateLang, ...tab } of session.empty ?? [])
+      if (editorKinds.includes(tab.kind))
+        createTab(
+          tab.kind,
+          undefined,
+          { ...tab, fileId: '', dirty: false },
+          false,
+          template,
+          blank,
+          templateLang,
+        )
     const unclaimed: Parameters<typeof offerRecovery>[0] = []
     for (const recovery of await platform.autosave.list()) {
       if (workspace.tabs.some((tab) => tab.docId === recovery.id)) continue

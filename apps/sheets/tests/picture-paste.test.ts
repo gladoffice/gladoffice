@@ -1,7 +1,9 @@
-import { describe, expect, it } from 'vitest'
+// @vitest-environment jsdom
+import { describe, expect, it, vi } from 'vitest'
 
 import {
   fitPictureFrame,
+  installPictureTransfer,
   pickTransferImage,
   pictureFileProblem,
   pointInRect,
@@ -62,6 +64,38 @@ describe('pickTransferImage', () => {
   it('reports an image during drag-over even before the file is readable', () => {
     expect(transferHasImage(transfer([imageItem('image/jpeg', false)]))).toBe(true)
     expect(pickTransferImage(transfer([imageItem('image/jpeg', false)]))).toBeNull()
+  })
+})
+
+describe('pictures dropped on the grid', () => {
+  it('the grid is a file drop zone for the pictures it inserts, each at its own cell, also while a cell is edited', () => {
+    const grid = document.createElement('div')
+    const insert = vi.fn()
+    let editing = false
+    const dispose = installPictureTransfer(grid, {
+      isCellEditing: () => editing,
+      cellAtPoint: () => ({ row: 4, column: 2 }),
+      insert,
+    })
+    expect(grid.getAttribute('data-file-drop')).toBe('image/png image/jpeg image/gif')
+    const drop = (...names: string[]) => {
+      const files = names.map((name) => new File(['x'], name, { type: 'image/png' }))
+      const event = new Event('drop', { cancelable: true })
+      Object.assign(event, { dataTransfer: { files } })
+      grid.dispatchEvent(event)
+      // left alone, the browser would open the file in place of the app
+      expect(event.defaultPrevented).toBe(true)
+    }
+    drop('a.png', 'b.png')
+    expect(insert.mock.calls.map(([file, at]) => [file.name, at])).toEqual([
+      ['a.png', { row: 4, column: 2 }],
+      ['b.png', { row: 5, column: 3 }],
+    ])
+    editing = true
+    drop('c.png')
+    expect(insert).toHaveBeenCalledTimes(3)
+    dispose()
+    expect(grid.hasAttribute('data-file-drop')).toBe(false)
   })
 })
 

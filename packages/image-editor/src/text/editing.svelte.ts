@@ -43,6 +43,8 @@ export class TextEditing {
   typing = $state.raw<StylePatch | null>(null)
   /** set by the box: draws the runs again and puts the selection back */
   redraw: () => void = () => {}
+  /** set by the box: takes the word an input method still composes, before the box closes */
+  takeComposed: () => void = () => {}
 
   private readonly steps: Adjustments<Snapshot>
   private last: { kind: Kind; time: number } = { kind: 'other', time: -Infinity }
@@ -64,13 +66,18 @@ export class TextEditing {
   }
   /** the style typed at the caret: the character before it (or the first selected one), and the pending style */
   caretStyle(): RunStyle {
-    const at = this.from < this.to ? styleAt(this.runs, this.from + 1, this.base) : styleAt(this.runs, this.from, this.base)
+    const at =
+      this.from < this.to
+        ? styleAt(this.runs, this.from + 1, this.base)
+        : styleAt(this.runs, this.from, this.base)
     return { ...at, ...this.typing }
   }
   /** what the options bar shows: the selected characters' common style, else the caret's */
   shown: MixedStyle = $derived.by(() => {
     void [this.runs, this.from, this.to, this.typing, this.base]
-    return this.from < this.to ? rangeStyle(this.runs, this.from, this.to, this.base) : this.caretStyle()
+    return this.from < this.to
+      ? rangeStyle(this.runs, this.from, this.to, this.base)
+      : this.caretStyle()
   })
   /** the style of the box's end (the caret's height of an empty box or an empty last line) */
   endStyle(): RunStyle {
@@ -92,7 +99,10 @@ export class TextEditing {
   /** [from, to) replaced by `text`, which takes the caret's style; the caret goes after it */
   replace(from: number, to: number, text: string, kind: Kind = 'type'): void {
     if (from === to && !text) return
-    const style = from < to ? styleAt(this.runs, from + 1, this.base) : { ...styleAt(this.runs, from, this.base) }
+    const style =
+      from < to
+        ? styleAt(this.runs, from + 1, this.base)
+        : { ...styleAt(this.runs, from, this.base) }
     // the pending typing style applies where it was set
     const typed = this.typing && from === this.from ? { ...style, ...this.typing } : style
     if (!this.runs.length) this.base = typed

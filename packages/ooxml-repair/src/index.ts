@@ -15,6 +15,7 @@ import {
 import { fileFormulas } from './formulas'
 import { repairPackageParts, type Kind } from './package'
 import { assertOfficeZip } from './office-zip'
+import { SIGNATURE_PART } from './has-signature'
 import { entryTimes, zipDirectory, type Entry } from './zip'
 import { parse, serialize, type El } from './xml'
 import { decompressionStream, streamBytes } from '@gladoffice/zip-gate'
@@ -195,7 +196,8 @@ function nativeInflate(): Inflate | null {
 /**
  * A whole package repaired: the same bytes when nothing needed a fix, else the package
  * rebuilt with the changed parts (every other part's content unchanged, entries in order).
- * WebP and AVIF pictures become PNG or JPEG when a decoder is at hand.
+ * WebP and AVIF pictures become PNG or JPEG when a decoder is at hand. A digital signature is
+ * dropped: it is over the content before the edit, so Office would call it broken.
  * Original Office bytes pass the input gate before repair.
  */
 export async function repairPackage(
@@ -208,12 +210,18 @@ export async function repairPackage(
   const { unzipSync, zipSync } = await import('fflate')
   let xml: Record<string, Uint8Array>
   const names: string[] = []
+  let signed = false
   const inflate = options.inflate === undefined ? nativeInflate() : options.inflate
   const directory = inflate ? zipDirectory(bytes) : new Map<string, Entry>()
   const large: Entry[] = []
   try {
     xml = unzipSync(bytes, {
       filter: (f) => {
+        // the package rules drop the relationship and content types of a part that is gone
+        if (SIGNATURE_PART.test(f.name)) {
+          signed = true
+          return false
+        }
         names.push(f.name)
         if (!/\.(xml|rels)$/i.test(f.name)) return false
         const entry = directory.get(f.name)
@@ -241,7 +249,7 @@ export async function repairPackage(
   const parts: Parts = {}
   for (const n of names) parts[n] = xml[n] ?? new Uint8Array(0)
   const changed = REPAIR[kind](parts)
-  if (Object.keys(changed).length === 0 && written.size === 0) return bytes
+  if (!signed && Object.keys(changed).length === 0 && written.size === 0) return bytes
   all ??= unzipSync(bytes)
   const times = entryTimes(bytes)
   const fallback = times.values().next().value ?? new Date(1980, 0, 1)

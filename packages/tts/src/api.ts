@@ -64,6 +64,8 @@ export interface SpeakOptions {
   signal?: AbortSignal
   /** download progress while the files are fetched (first use only) */
   onDownload?: (progress: DownloadProgress) => void
+  /** `speakAll`: another chunk was made */
+  onSpoken?: () => void
 }
 
 /**

@@ -2,7 +2,7 @@
 import type { EditorContext } from '@gladoffice/platform'
 import { openContentPreview } from '@gladoffice/ui/content-preview'
 import { msg } from '../i18n'
-import { readSvgFile, serializeSvgFile } from '../io/svg-file'
+import { readSvgFileInSlices, serializeSvgFile } from '../io/svg-file'
 import type { Project } from '../model/types'
 import type { Command } from '../store/commands'
 import type { Editor, EditorMode } from '../store/editor.svelte'
@@ -23,15 +23,15 @@ function resetView(editor: Editor, mode: EditorMode): void {
  * Loads the tab's file: saved by this editor, it opens as it was; any other SVG is imported.
  * When its markup differs from the editor's model, the model opens and a notice offers the
  * markup instead, as one undoable step (docs/spec/svg-editor.md, When the markup and the
- * model disagree).
+ * model disagree). The editor has no part of the drawing until all of it is read.
  */
-export function openSvgText(
+export async function openSvgText(
   editor: Editor,
   text: string,
   fileName: string,
-  context: Pick<EditorContext, 'onSaveAsFirst' | 'onImportReport' | 'onNewerFormat'>,
-): void {
-  const opened = readSvgFile(text, fileName)
+  context: Pick<EditorContext, 'onSaveAsFirst' | 'onImportReport' | 'onNewerFormat' | 'closed'>,
+): Promise<void> {
+  const opened = await readSvgFileInSlices(text, fileName, context.closed)
   editor.document.replaceProject(opened.project, true)
   resetView(editor, opened.fromMetadata ? defaultModeForProject(opened.project) : 'design')
   // a newer GladOffice's drawing is never saved over (svg-editor.md, Model version)

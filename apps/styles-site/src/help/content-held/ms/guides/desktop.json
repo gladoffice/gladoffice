@@ -10,7 +10,7 @@
       "steps": [
         {
           "title": "Muat turun",
-          "text": "Tekan **Muat turun dan storan** pada bar atas. Lajur desktop menawarkan pemasang untuk Windows dan dua muat turun untuk Linux, AppImage dan `.deb`, dengan sistem anda disenaraikan dahulu."
+          "text": "Tekan **Muat turun dan storan** pada bar atas. Lajur desktop menawarkan pemasang untuk Windows dan dua muat turun untuk Linux, `.deb` untuk Debian dan Ubuntu serta AppImage untuk sistem lain, dengan sistem anda disenaraikan dahulu."
         },
         {
           "title": "Pada Windows",
@@ -18,7 +18,7 @@
         },
         {
           "title": "Pada Linux",
-          "text": "Pasang `.deb` dengan pemasang perisian anda, atau jalankan `sudo apt install ./GladOffice-linux-amd64.deb` dalam folder tempat anda memuat turunnya. Pakej ini menambah repositori pakej GladOffice supaya pengemas kini sistem memastikan apl sentiasa terkini; jika ditanya terlebih dahulu, anda boleh menolak. AppImage tidak perlu dipasang: jadikan fail itu boleh dilaksanakan dan mulakannya."
+          "text": "Pasang `.deb` dengan pemasang perisian anda, atau jalankan `sudo apt install ./GladOffice-linux-amd64.deb` dalam folder tempat anda memuat turunnya. Pakej ini menambah repositori pakej GladOffice supaya pengemas kini sistem memastikan apl sentiasa terkini; jika ditanya terlebih dahulu, anda boleh menolak. AppImage tidak perlu dipasang: benarkan ia dijalankan sebagai program dalam sifat fail, atau dengan `chmod +x GladOffice-linux-x86_64.AppImage`, kemudian buka fail itu."
         }
       ],
       "list": [

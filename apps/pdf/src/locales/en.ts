@@ -251,6 +251,9 @@ export const en = {
   'dialogs.extract.separate': 'Save each page as a separate file (ZIP)',
   'dialogs.extract.remove': 'Delete the pages from this document after extracting',
   'dialogs.extract.submit': 'Extract…',
+  'dialogs.extract.notCopied': 'Not copied from the original: {parts}',
+  'dialogs.extract.pageLabels': 'Page labels',
+  'dialogs.extract.tags': 'Tags',
   'dialogs.replace.title': 'Replace pages',
   'dialogs.replace.file': 'Replacement file',
   'dialogs.replace.submit': 'Replace',
@@ -378,6 +381,7 @@ export const en = {
     'Removes every text and vector object on those pages so nothing can be recovered, at the cost of searchable text.',
   'dialogs.applyRedactions.submit': 'Apply',
   'dialogs.applyRedactions.done': '{count} redaction(s) applied.',
+  'dialogs.applyRedactions.elsewhere': 'The redacted text is still in: {places}',
   'dialogs.removeMetadata.signed':
     'This PDF is digitally signed. Removing its metadata rewrites the whole file, so its signatures will no longer be valid.',
   'dialogs.createId.title': 'New digital ID',

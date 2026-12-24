@@ -143,8 +143,12 @@ export interface WorkbookExportPdfRequest {
   evenPages?: PdfPageVariant | undefined
 }
 
-/// A PDF request; `formulasPending`: the recalculation had not finished in the export's wait.
-export type PdfExportRequest = WorkbookExportPdfRequest & { formulasPending?: boolean }
+/// A PDF request; `formulasPending`: the recalculation had not finished in the export's wait;
+/// `visualsMissing`: a chart, picture or shape was not ready and is left out.
+export type PdfExportRequest = WorkbookExportPdfRequest & {
+  formulasPending?: boolean
+  visualsMissing?: boolean
+}
 
 /// `substitutedFonts`: the families written in a metric-compatible substitute, as
 /// their bytes could not be embedded (docs/spec/fonts.md, Exports).
@@ -221,7 +225,7 @@ export interface DesktopApi {
   /// recovery copy); reply via reportCloseSaveResult.
   onCloseSaveRequest(callback: (request?: { background?: boolean }) => void): () => void
   /// `reason`: why the save failed, for the shell's notice (a refused recovery copy says why)
-  reportCloseSaveResult(ok: boolean, reason?: string): void
+  reportCloseSaveResult(ok: boolean, reason?: string | null): void
   /// Is a shell-queued workbook path still waiting to be opened? (The shell's
   /// 'open' nudge loop can time out on slow cold starts; the renderer pulls.)
   hasQueuedWorkbook(): Promise<boolean>

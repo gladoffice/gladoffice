@@ -35,6 +35,7 @@
   import { focusFirstRow } from '@gladoffice/ui/svelte/menu'
   import ShortcutsButton from '@gladoffice/ui/svelte/ShortcutsButton.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import { letterKey } from '@gladoffice/ui/letter-key'
   import LibraryButton from '@gladoffice/ui/svelte/LibraryButton.svelte'
   import MenuBar, { type MenuBarMenu, type MenuBarRow } from '@gladoffice/ui/svelte/MenuBar.svelte'
   import ToolbarOverflow, { type ToolbarGroup } from '@gladoffice/ui/svelte/ToolbarOverflow.svelte'
@@ -181,7 +182,7 @@
     // Space on a focused button presses it (the browser's own click)
     if (event.key === ' ' && target.closest('button')) return
     const mod = IS_MAC ? event.metaKey : event.ctrlKey
-    const key = event.key.toLowerCase()
+    const key = letterKey(event)
     const run = (fn: () => void) => {
       event.preventDefault()
       fn()
@@ -372,6 +373,7 @@
   const record = () => ({
     label: c.recording ? t('stopRecording') : t('record'),
     command: 'toolbar.record',
+    disabled: c.recordWaits,
     run: () => void c.toggleRecord(),
   })
   const zooms = [
@@ -497,6 +499,7 @@
     aria-label={record().label}
     title={record().label}
     aria-pressed={c.recording}
+    aria-disabled={c.recordWaits || undefined}
     onclick={record().run}><Icon icon={Circle} size={16} /></button
   >
   {#if c.recording}

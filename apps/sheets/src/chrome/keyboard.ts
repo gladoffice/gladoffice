@@ -10,6 +10,7 @@ import { isModalOpen, resolveGlobalShortcut } from '../renderer/global-shortcuts
 import { isChromeShortcut } from '../renderer/chrome-key-route'
 import type { SheetsChrome } from './store.svelte'
 import { IS_MAC } from '@gladoffice/i18n'
+import { isComposing } from '@gladoffice/ui/composing'
 
 const isAutoSumKey = (event: KeyboardEvent): boolean =>
   event.code === 'Equal' && event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey
@@ -24,6 +25,7 @@ const isAutoSumKey = (event: KeyboardEvent): boolean =>
 export function installKeyboard(chrome: SheetsChrome, inApp = false): () => void {
   /** runs the app's shortcut for this key; false when it has none here */
   const runShortcut = (event: KeyboardEvent): boolean => {
+    if (isComposing(event)) return false
     const action = resolveGlobalShortcut(event, {
       isMac: IS_MAC,
       modalOpen: isModalOpen(),

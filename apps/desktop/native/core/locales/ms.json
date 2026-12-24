@@ -10,5 +10,8 @@
   "localWarning": "Benarkan alamat yang anda masukkan sendiri sahaja, seperti alamat pelayan model AI setempat.",
   "permissionTitle": "Benarkan ejen melakukan tindakan ini?",
   "permissionLead": "Ejen AI setempat meminta izin:",
-  "projectFolder": "GladOffice tidak menggunakan folder utama anda, folder pada aras di atasnya atau folder tersembunyi. Pilih folder projek."
+  "projectFolder": "GladOffice tidak menggunakan folder utama anda, folder pada aras di atasnya atau folder tersembunyi. Pilih folder projek.",
+  "pageStopped": "GladOffice telah berhenti berfungsi beberapa kali. Cuba buka semula?",
+  "tryAgain": "Cuba lagi",
+  "close": "Tutup"
 }

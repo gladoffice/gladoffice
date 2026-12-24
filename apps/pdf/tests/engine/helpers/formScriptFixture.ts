@@ -6,6 +6,7 @@ interface ScriptFieldSpec {
   value?: string;
   calculate?: string;
   validate?: string;
+  format?: string;
   /** Page-space rectangle [x1 y1 x2 y2]; defaults to a stacked layout. */
   rect?: [number, number, number, number];
 }
@@ -30,6 +31,7 @@ export function formScriptPdf(fields: ScriptFieldSpec[], order?: string[]): Uint
       const aa = [
         f.calculate ? `/C ${js(f.calculate)}` : '',
         f.validate ? `/V ${js(f.validate)}` : '',
+        f.format ? `/F ${js(f.format)}` : '',
       ]
         .filter(Boolean)
         .join(' ');

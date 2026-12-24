@@ -98,7 +98,9 @@ formula keeps the grid's last result").
   unsaveable (recovery and Save As failed).
 - Deleting rows or columns is refused before it applies when a formula outside the
   deleted span references only that span (the save cannot rewrite it to `#REF!` yet).
-  Formulas inside the deleted span go with it and do not count.
+  Formulas inside the deleted span go with it and do not count. The rows a filter hides stay
+  when the rows around them are deleted, so formulas that read only those do not count either,
+  and the refusal names the cell of the formula, in the status line too (2026-12-24).
 - `formatRange` alignment maps to the grid's own values (`right` is the facade's
   `normal`); a null alignment clears it.
 - `formatRange` and `setHyperlink` change only the style, as the ribbon does: a formula
@@ -204,7 +206,8 @@ answer "not available headless … use the GladOffice app".
   algorithm (`dedupeRows`) runs on the CLI's snapshot.
 - **textToColumns** `{sheetId, range (one column), delimiter, custom?, treatConsecutiveAsOne?}`
   runs the ribbon's corrected split command (`text-to-columns.ts`) addressed to the op's sheet;
-  fields overwrite the cells to the right. **insertCells** / **deleteCells**
+  fields overwrite the cells to the right and are read by the Region, as if typed.
+  **insertCells** / **deleteCells**
   `{sheetId, range, shift}` run Univer's range-shift commands as Home › Insert/Delete Cells
   does (the op's sheet becomes active first; they journal as a move-range, like a drag-move). All three carry the
   App's command gates (the full load with live formulas; range shifts refuse pivot sheets), and
@@ -284,8 +287,8 @@ editor's Data tools (`data-tools-actions.ts`) use too.
 
 - **textToColumns** expands into one `setRange` per cell of the column that holds the
   delimiter, read from the workbook as the batch has left it: the fields overwrite the cells to
-  the right, numeric fields are numbers, empty fields clear their cell, and a cell without the
-  delimiter or with a formula is left alone (`splitFields`, the editor split's rules).
+  the right, numeric fields are numbers (an integer past 15 digits stays text, whole), empty
+  fields clear their cell, and a cell without the delimiter or with a formula is left alone (`splitFields`, the editor split's rules).
 - **subtotal** expands into `insertRows` for every total row (top to bottom, at their final
   places), then each total row's label (`<value> Total`, `Grand Total`), its
   `=SUBTOTAL(9|3|1,$C$a:$C$b)` formulas and bold, as `insertSubtotals` writes them; the batch's
@@ -864,6 +867,7 @@ editable and the shell host can read run attachments.
 - `addTable over the sheet auto-filter is refused with the workbook unchanged`
 - `setFilter over a table and criteria on a table's filter are refused`
 - `formulas inside the deleted rows do not block the deletion`
+- `rows a filter hides stay, so formulas that read only them do not block the deletion`
 - `a batch that would be refused is not asked about`
 - `the dock prompt asks for the destructive change before preparing it`
 - `reads a range past the data extent as its part inside, not as an error`

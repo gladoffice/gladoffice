@@ -10,6 +10,7 @@ use std::path::Path;
 use serde::Serialize;
 
 use crate::folder::{Folder, Kind};
+use crate::grants::FOLDER_MISSING;
 use crate::Grants;
 
 #[derive(Serialize)]
@@ -25,7 +26,10 @@ pub struct Entry {
 /// folder is listed with a `limit`; the folder picked for Save As, the user's own, without.
 pub fn list_dir(grants: &Grants, path: String, limit: Option<usize>) -> Result<Vec<Entry>, String> {
     let resolved = grants.check_folder(&path)?;
-    let folder = Folder::open_checked(&resolved).map_err(|error| format!("Cannot list {path}: {error}"))?;
+    let folder = Folder::open_checked(&resolved).map_err(|error| {
+        let start = if error.kind() == std::io::ErrorKind::NotFound { FOLDER_MISSING } else { "" };
+        format!("{start}Cannot list {path}: {error}")
+    })?;
     entries_of(&folder, limit)
 }
 
@@ -413,8 +417,9 @@ mod tests {
         std::fs::create_dir_all(outside.join("old")).unwrap();
         let grants = Grants::default();
         grants.grant_folder(&package.to_string_lossy());
-        let media = grants.check_folder(&package.join("media").to_string_lossy()).unwrap();
         // the walk taken where openat2 is missing or blocked
+        #[cfg(not(target_os = "macos"))]
+        let media = grants.check_folder(&package.join("media").to_string_lossy()).unwrap();
         #[cfg(not(target_os = "macos"))]
         let walk = |path: &Path| crate::folder::open_walking(path);
         #[cfg(not(target_os = "macos"))]

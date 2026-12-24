@@ -338,7 +338,8 @@ template's own design`.
   Slide (the next layout), Duplicate, Delete; Add Section; Reset Slide; Format
   Background (the page toolbar's popover), Change Background Image (a picture file,
   stretched); Hide or Show; New Comment. Ctrl/⌘+C, X, V work with the rail focused. A
-  copied slide is shared with the app's other editor frames (`BroadcastChannel`), so it
+  copied slide is shared with the app's other editor frames, also with one opened later
+  (Copied elements and the clipboard, below), so it
   pastes into another deck, scaled to that deck's size with new ids. Paste (and Ctrl/⌘+V)
   uses the destination theme: the pasted slide takes the background and background
   picture of the slide it lands after, and the background graphics of its layout here
@@ -956,6 +957,32 @@ is not cancelled`, `a keyboard paste right after a middle release is not cancell
 middle press inside an editable is not guarded`; E2E (`e2e/web/middle-paste.spec.ts`,
 Chromium): `Design: a middle-button drag pans and the paste it triggers adds nothing`,
 `Design: Ctrl+V after a middle-button pan still pastes text`.
+
+### Copied elements and the clipboard (Design, Website & App, Slides, Whiteboard)
+
+Copied elements and slides stay in the app (`store/shared-copy.ts`): in the frame's memory,
+sent to the app's other frames and tabs over a same-origin `BroadcastChannel`, given by the
+frame that made it to a frame that opens later, and, under a million characters, kept in the
+tab's `sessionStorage`, so a cut survives closing the document it came from. The system clipboard
+gets the copy's id (`application/x-gladoffice-elements`) and the elements' plain text, never
+their data: no page or program can bring elements in through the clipboard.
+
+A paste takes the copied elements only when the clipboard carries that copy's id, or no more
+than its text where a browser drops the id; anything newer pastes as itself, and an unknown
+id pastes the text beside it. Copy with nothing selected changes nothing. Paste in the
+right-click menu reads the system clipboard and goes the same way; where reading is refused
+(always in the desktop app), it pastes the editor's own copy, else says which keys paste.
+
+**Acceptance** (`components/canvas/clipboard.test.ts`): `text copied in another program after
+an element pastes as that text`, `a copied element pastes as the element, also when only its
+text reached the clipboard`, `Ctrl+C with nothing selected leaves the clipboard and the last
+copy alone`, `a mark that names no copy of ours pastes the text beside it, never an older
+copy`, `Paste in the menu reads the system clipboard, and where it may not, takes our own
+copy`, `Paste in the menu names the keys when it may read nothing and nothing was copied
+here`; (`store/shared-copy.test.ts`): `elements paste into a tab opened after the copy, and still once the first is closed`,
+`a copy too large for the session store reaches a tab opened later from the open one`,
+`slides copied before the other deck is opened paste there`; E2E
+(`e2e/web/slides-paste.spec.ts`): `words copied elsewhere after a box paste as words`.
 
 ### Canvas clipboard keys in Safari (Design, Website & App, Slides, Whiteboard)
 

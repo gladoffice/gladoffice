@@ -124,6 +124,30 @@ it('a page kind that cannot open its file fails with the editor reason and leave
   expect(document.querySelector('.hidden-editor')).toBeNull()
 })
 
+it('a file with a password fails with that reason instead of an unseen prompt', async () => {
+  const { readFileSync } = await import('node:fs')
+  const { join } = await import('node:path')
+  const fixture = '../../../packages/docs-core/tests/fixtures/encrypted/agile.docx'
+  const bytes = new Uint8Array(readFileSync(join(import.meta.dirname, fixture)))
+  const file = { ...source('Budget.xlsx'), bytes }
+  await expect(openHidden(file, 'sheets', { lang: 'en' })).rejects.toMatchObject({
+    reason: 'failed',
+    message: expect.stringMatching(/protected with a password/),
+  })
+  expect(document.querySelector('iframe')).toBeNull()
+
+  // a message that holds a protected attachment is not one itself
+  const mountEditor = vi.fn(async () => {
+    throw new Error('the viewer read it')
+  })
+  await expect(
+    openHidden({ ...file, name: 'Payroll.msg' }, 'email', {
+      lang: 'en',
+      pageEditor: async () => ({ mountEditor }),
+    }),
+  ).rejects.toMatchObject({ message: 'the viewer read it' })
+})
+
 it('an island kind mounts in a hidden frame and talks only to its caller', async () => {
   const opening = openHidden(source('Data.xlsx'), 'sheets', { lang: 'fr', retryMs: 5 })
   const frame = await vi.waitFor(() => {

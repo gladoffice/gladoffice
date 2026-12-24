@@ -262,6 +262,14 @@ async function readPicture(path: string, env: PdfApplyEnv) {
   return checkedPicture(image, path);
 }
 
+/** Go on from the saved bytes: copied fields become fields of their own only there. */
+export async function reopenSaved(state: PdfApplyState, env: PdfApplyEnv): Promise<void> {
+  const { doc } = state;
+  state.doc = await PdfDocument.open(saveDocument(doc), env.password);
+  doc.dispose();
+  state.edited = true;
+}
+
 /** The page tools beyond rotate, delete and reorder. */
 export async function runPageTool(
   operation: PdfPageOperation,
@@ -277,10 +285,7 @@ export async function runPageTool(
       return `inserted ${plural(operation.count, 'blank page')} before page ${operation.index + 1}`;
     case 'duplicate':
       await duplicatePages(doc, operation.indices);
-      // the copied fields become fields of their own only in the saved bytes
-      state.doc = await PdfDocument.open(saveDocument(doc), env.password);
-      doc.dispose();
-      state.edited = true;
+      await reopenSaved(state, env);
       return `duplicated ${plural(operation.indices.length, 'page')}`;
     case 'resize':
       scalePagesToPaper(doc, operation.size);

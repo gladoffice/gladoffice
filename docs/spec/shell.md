@@ -2258,6 +2258,13 @@ piece in place and opens it in the Music editor`.
       place and a restart reads it from disk. A save follows the same rule (Notices, A save while browser
       storage is full; one function, `replaceCopy`).
       Importing a backup stops with the message instead.
+    - **Storage refused.** A browser that gives no storage at all (site data blocked, a private
+      window, a damaged profile, a disk too full to open the database) opens files the same way, with its own reason in the notice
+      (`a browser that refuses its storage still opens files`,
+      `packages/platform/tests/recent-files.test.ts`; `a file opens, is edited and saved in place`,
+      `apps/web/tests/storage-refused.test.ts`; `e2e/web/halfway.spec.ts`). One that fails
+      the write but still reads refuses the file, as a restart could bring back an older copy it
+      holds (`another storage failure still refuses the file`).
     - **A limit on the kept copies** (decision 2026-12-22): about 1 GB in all (`COPY_LIMIT`),
       counted from the records' sizes, never from the browser's storage estimate, which may
       say anything. When a new copy takes the total over it, copies go, the least recently
@@ -2271,7 +2278,7 @@ piece in place and opens it in the Music editor`.
         its handle, with the permission already granted; nothing asks for it in the background.
         The file must be what the copy holds: the same size and, in a browser, not changed after
         the copy was stored (the record's `storedAt`; opening the copy again changes only
-        `accessedAt`). The desktop app compares sizes only, as its handles tell no date. A
+        `accessedAt`; opening the file as another program left it stores a new one). The desktop app compares sizes only, as its handles tell no date. A
         folder document must still have its `mimetype` file; its size is not comparable.
         So a file with no handle keeps its copy (one opened or downloaded in Firefox or Safari;
         a browser never says that a download arrived), and so does one whose handle would have
@@ -2490,12 +2497,17 @@ in the interface language` (`e2e/web/site-pages.spec.ts`).
   then leaves a drop to it only when every dropped file is of those types, and any other
   drop opens as before. Docs' page is such a zone for the pictures it inserts at the drop
   point (PNG, JPEG, GIF, WebP; editors.md, Docs); a document dropped on it still opens in
-  its own tab. Acceptance:
+  its own tab. The Sheets grid is one for PNG, JPEG and GIF, at the cell under the pointer,
+  several pictures one row and column further each (each opened in a tab until 2026-12-24).
+  Acceptance:
   `shell drop overlay lets a drop reach a file drop zone`
   (`apps/web/tests/components/drop-overlay.test.ts`), `the island runtime leaves a drop
 on a file drop zone to the zone, a typed zone only its types` (`apps/web/tests/editor-runtime-drop-zone.test.ts`),
   `a picture dropped on a Docs page is inserted where it lands; a document dropped there opens
-in its own tab` (`e2e/web/docs-picture-drop.spec.ts`).
+in its own tab` (`e2e/web/docs-picture-drop.spec.ts`), `the grid is a file drop zone for the
+pictures it inserts, each at its own cell, also while a cell is edited`
+  (`apps/sheets/tests/picture-paste.test.ts`), `a picture dropped on the grid lands in the sheet;
+a workbook dropped there opens in its own tab` (`e2e/web/sheets-output.spec.ts`).
 
 - The shell fetches an editor's code when a tab of that editor opens (Files, Opening),
   and its likely parts once it has mounted (No editor before the first
@@ -2553,6 +2565,23 @@ hex for the first time offline`), and in the same chunk the look at an `.html` o
     and mobile app shells (`platform.app`) serve every file from their own bundle and
     prefetch nothing, neither this preload nor an editor's likely parts (coordinator
     note, 2026-11-10).
+    - **The first edit of a document** (decision 2026-12-24) asks for its editor's offline
+      list (`editor-preload.json` → `editors`: what the installed app keeps, with the code of a
+      recovery copy and Save, a document's embedded fonts included) at once, low priority, without the 10 s idle, on an
+      unmetered connection; if part of it fails to load, an edit 10 s later or more asks again.
+      It leaves out the AVIF encoder (0.97 MB of Image's 1.32 MB) and the AAC encoder. Those,
+      and what no list has (BMP, ICO), come from the host's kept
+      files when a save needs them after a release. So work begun in this window can be saved and recovered whatever is
+      released afterwards; in a browser without a service worker the HTTP cache holds the
+      files. A window that opens an editor only after a release finds that code on the host,
+      which keeps the files of the last ten releases (docs/RELEASE.md, Files of earlier
+      releases): the idle preload therefore stores openings alone.
+    - Acceptance: `the first edit fetches the open editor's save and recovery code at once, unless
+metered` and `the save code that failed to load is asked for again by a later edit, once at a
+time, without the AVIF encoder` (`apps/web/tests/prefetch.test.ts`), `each edit asks for its
+editor's save and recovery code, an open file does not` (`apps/web/tests/workspace-recovery.test.ts`); E2E, for every editor of the
+      registry that holds work, `after a release, work begun in a <kind> window is recovered and
+saved` (`e2e/web/stale-chunk.spec.ts`).
     - Measured 2026-11-10 against next without it (production build, Chromium, cold
       cache, CPU 2x, 40 ms RTT, median of 3 alternating runs, load average 3 to 26):
       Home on a first visit, idle 15 s after load, 2.56 → 6.45 MB Brotli (editor code
@@ -2683,7 +2712,7 @@ timer` (`apps/web/tests/prefetch.test.ts`), `an opened editor
 fetches its likely parts once it has mounted`
     (`apps/web/tests/workspace-opening-progress.test.ts`), `records editor use when a tab
 is created, not when a session restores one` (`apps/web/tests/workspace-tabs.test.ts`),
-    (E2E, `e2e/web/prefetch.spec.ts`, Chromium) `a first visit idle 10 s on Home fetches
+    (E2E, `e2e/web/prefetch.spec.ts`; the third in Chromium only) `a first visit idle 10 s on Home fetches
 the Docs, PDF and artboard openings and not Sheets`, `Home with Save-Data fetches no
 editor code while idle`, `opening an editor during the idle preload gets its files
 first`, `the installed app on a metered connection prefetches the editor used before`,
@@ -2965,6 +2994,51 @@ front tab only`, `a kept save is dropped when the editor could not open in time`
     the tab unsaved. Test in Docs, Design, Image, Audio, Music, Code & Text, SVG Vector and
     3D: `an edit made while a save writes keeps the tab unsaved`
   - With the File System Access API, the file is written in place.
+  - **A file changed on disk** (2026-12-24). No Save replaces a file that is not as this tab last
+    read or wrote it, unless the person says so: Ctrl/⌘S, the save in a close question, an
+    agent's, a package folder's, on the web and in the desktop app.
+    - The check is one place, `packages/platform/src/write-guard.ts` (`folder-changes.ts` for a
+      package folder), once the write permission is granted and right before the write. It
+      compares the size, then the bytes in pieces of 4 MB up to the first that differs, with
+      `SaveOptions.base`: the bytes the tab last read or wrote. Never a date: a sync changes it,
+      a copy keeps it, and the desktop app's handles tell none. Opening a file costs
+      nothing more, and no further copy of it is held in memory. An unchanged file is read once per Save,
+      however large; one of another size is not read at all.
+    - Its own writes never raise the question: a file that already holds the bytes being saved
+      passes (a save written though it was reported as failed), and so does one a sync wrote
+      again unchanged. A file no longer there is written anew. A folder's text entries that
+      differ only in their line ends are the same.
+    - The question names the file, with **Replace**, **Save As** (the primary button, so Enter
+      never replaces) and **Cancel**. Save As opens the picker on that button's own click; if
+      the browser no longer counts it, "ready to save" asks for another (above). After Replace
+      the version history also keeps what was replaced (version-history.md). An agent gets the
+      error `stale` with the reason instead of a question, and nothing is written.
+    - A file whose drive or folder is gone (unplugged, offline, renamed) is said to be so
+      (`folder-missing`, `errorFolderMissing`), never to be unreadable for its version. In the
+      desktop app the native check tells it, and only of a path that was granted (`a granted file
+whose folder is gone says so`, `apps/desktop/native/core/src/grants.rs`; `a Save to a drive or
+folder that is gone says so`).
+    - A recovery copy carries the digest of the file its edits were made on (`OfficeFile.base`).
+      A tab restored from it on any other file asks at its next Save. The digest is counted
+      ahead, as the file opens (which a second pick needs anyway) and after each save, in a
+      worker from 1 MB on, so no recovery copy waits for it; a copy written before it is
+      counted goes without, and the stored copy then counts as the file.
+    - What a tab opens is the file as it is on disk now, where it can be read without a
+      prompt: from Recent files, and as a tab without unsaved work comes back after a restart;
+      the stored copy follows it. Where reading it would ask, the stored copy opens and the
+      check above protects the file. So it does for a file that is gone or was emptied (a save
+      picker empties the file it is given): the copy may be the only one left. A network drive or
+      a cloud folder that does not answer is given 3 s, then the stored copy opens too; the last
+      session's files are read together, so several such files are waited for once. Only the read
+      for the version Replace keeps has no limit. Opening a changed file that a tab already shows (a double
+      click, a pick, Recent files) opens it again in that tab's place when the tab has no
+      unsaved changes, and else keeps them and says so (`changedOnDiskOpen`). When storage refuses that
+      look, the tab shows as it is (`a file opened again shows its tab when storage refuses the
+look for a change`).
+    - Tests: `packages/platform/tests/disk-changes.test.ts` (`a file changed on disk`, `a package
+folder changed on disk`), `apps/web/tests/disk-changes.test.ts`, `shell: the question about a
+file changed on disk answers Replace, Save As or nothing`
+      (`apps/web/tests/components/dialog-frame.test.ts`), `e2e/web/disk-changes.spec.ts`.
   - A save whose destination the user picked (Save As, or a Save the picker had to place: a
     file with no handle) onto a file already known under another id (another tab shows it,
     or a recent file) makes the saving tab's id the one that writes that file: the other id
@@ -3085,7 +3159,10 @@ has a recovery copy` (`e2e/web/save-over-original.spec.ts`). A copy that lacks w
       (`saveAsFirst`): a sound's WAV copy without the tags of its MP3, FLAC or Opus (audio.md,
       Recovery; `a restored sound saves over its file only when its copy kept the tags`), or
       the workbook of a JSON, CSV or TSV file (conversions.md, 6; spreadsheet.md, CSV and TSV
-      Save; `a text file restored from a workbook copy is never saved over unasked`). The session keeps the tab's own file's id beside the recovery copy's when an
+      Save; `a text file restored from a workbook copy is never saved over unasked`), or an image
+      or 3D copy without a `base`, which 1.0.0-alpha.0.dev.4 and older wrote: it does not say
+      whether its file held parts a save leaves out (`a picture or 3D model restored from an older
+copy without its base asks where to save`). The session keeps the tab's own file's id beside the recovery copy's when an
       editor gave the document a new id (an import: `Song.mid` as `Song.gladmusic`), so the
       restored tab keeps its source. Removing a recovery copy compares it with the one this tab
       wrote or opened (`autosave.remove(id, own)`), so another window's newer copy under the same
@@ -3374,10 +3451,14 @@ removes that copy`.
     them (each only if no window rewrote it since). Dismissing the notice keeps them for
     the next start. Test: `recovery copies no tab claims are offered in one notice,
 to restore or discard`.
-  - Declining a newer recovery copy when opening a file removes that copy (unless
-    another window replaced it meanwhile), so a reload opens the saved file. Test:
-    `a declined recovery copy is not restored after a reload`.
-  - Opening a file that a tab already shows switches to that tab: the same platform
+  - Opening a file that has a recovery copy asks, with Restore, Discard and Cancel. Only
+    **Discard** removes the copy (unless another window replaced it meanwhile) and opens the
+    saved file, also after a reload. Cancel, × and Escape open nothing, as edits made in the
+    file would replace the copy, and keep it: opening the file asks again, and the next start
+    offers it in the notice above. Tests: `a discarded recovery copy is not restored after a
+reload`, `a recovery question closed by Cancel, × or Escape keeps the copy and asks again`.
+  - Opening a file that a tab already shows switches to that tab (one changed on disk since:
+    Saving, A file changed on disk): the same platform
     file, or, when the browser gives no file handle, the same name, time, size and
     content. Name, time and size alone never make two files one. A save that asked where
     (Save As, or a Save the picker placed) and an outside tool's save drop that
@@ -3584,7 +3665,15 @@ is cancelled. A click never seems to do nothing. In every editor and in the shel
   tab reports it while it runs (`EditorContext.onBusy`, a sentence in the user's language
   saying what closing stops; null when it ends); closing that tab first asks in the shell's
   confirm dialog: title "Close {name}", that sentence, **Close anyway** and Cancel, which
-  keeps the tab and the action. A close an AI asked for with `discard` does not ask. A
+  keeps the tab and the action. Reloading or closing the page asks too, as for unsaved
+  changes (`beforeunload`), as do the update's Reload, with that sentence, and the desktop
+  window's close, with the tab's own question (`a recording under way asks before the page or
+the window closes`, `apps/web/tests/close-window.test.ts`). Reported, in the words the
+  editor already shows: a recording until its take is in the document (Audio, a design's
+  screen recording, a video's Voice lane, Music's Record melody)
+  and an export from the design editors' and SVG Vector's Export dialogs, Docs' PDF and page
+  images, Sheets' PDF, a PDF's page operations and conversions, a 3D model's video, Music's
+  exports; an export stays busy until its file is saved. A close an AI asked for with `discard` does not ask. A
   reloaded editor starts with nothing running.
 - **One more click, made plain.** When the work outlasted the browser's user activation
   and the browser needs a fresh click to choose where a file goes, the shell's "Your file
@@ -3696,18 +3785,22 @@ note stays as written`, `a plain notice leaves after 7 s; one asked to stay wait
   Notices raised together
   (the warnings of one import, the alerts of one form script) are one toast, one notice
   per line. A toast may carry one action button (the artboard's Undo): the toast then
-  takes the pointer, the button runs the action and closes the toast. A success toast
+  takes the pointer, the button runs the action and closes the toast. An Undo takes back only
+  the change its toast tells of: the toast goes as soon as anything else is changed or undone
+  (`stale`, `toastWithUndo`). A success toast
   shows for 2 s, an info or error one for 4 s, an error with Copy error details for 8 s
   and one with an action for 5 s; a caller may ask for longer (the artboard's missing
   pictures notice, 8 s; spelling's Undo, 10 s). Tests: `the first toast loads the host, which then shows it`, `an error toast is an alert and
 the others are a status`, `a toast shows in the top layer`, `a toast over a modal dialog sits
 inside it, so its button works, and outlives it`, `a toast waits while the keyboard focus is on
 it, then gives the focus back`, `a toast's action button runs
-its action and closes the toast`, `notices raised together are one toast, one per line`
+its action and closes the toast`, `a toast whose Undo would take back a later change goes at
+once, and its button does nothing`, `notices raised together are one toast, one per line`
   (`packages/ui/tests/toast-host.test.ts`); `PDF toasts go through the shared toast`
   (`apps/pdf/tests/app/shared-toast.test.ts`), `SVG toasts go through the shared toast`
   (`apps/svg/src/components/shared-toast.test.ts`), `artboard toasts go through the
-shared toast` (`packages/artboard/src/components/overlays.test.ts`).
+shared toast` (`packages/artboard/src/components/overlays.test.ts`), `a deletion's toast goes once
+Undo would take back something else` (`actions.test.ts`).
 - **Editor toasts wrap.** The shared toast wraps a long message onto more lines instead
   of cutting it off, and stays inside the window with 16 px to spare on each side (a
   390 px phone included). Test: `a long toast wraps and stays inside the window`
@@ -3799,7 +3892,8 @@ keep their own controls in the top bar.
   and another tab's change. The region brings:
   - **the default paper**: Letter in the Letter regions (US, CA, MX, PH, LR, MM, PR, CL,
     CO, VE, GT, CR, PA, DO), A4 elsewhere (`paperForRegion`), for a new Docs document, a
-    Word section without a page size (docs-word-fidelity.md, 4) and a score PDF
+    Word section without a page size (docs-word-fidelity.md, 4), a sheet without a paper size
+    (editors/spreadsheet.md, Paper of a sheet that names none) and a score PDF
     (music/interchange.md, Score PDF and image). Design, Slides and the PDF editor's
     picture pages keep their own paper choices. The CLI has no Region: Word files stay A4
     and a score PDF takes its locale's paper.
@@ -3808,7 +3902,7 @@ keep their own controls in the top bar.
     gallery's papers (`PAPER_SIZES`: Letter, Legal, Executive, A3, A4, A5, B4 and B5 (JIS),
     Tabloid, Statement, the envelopes; `gladoffice.docs.defaultPaper` = the paper's key).
     A chosen paper takes the Region's place for a new Docs document and a Word section
-    without a page size (`defaultPaper()`); the score PDF, Design, Slides, the PDF editor
+    without a page size (`defaultPaper()`); Sheets, the score PDF, Design, Slides, the PDF editor
     and the CLI keep their rules.
   - **dates and numbers in Sheets** (editors/spreadsheet.md, Region formats): Excel's
     region-dependent built-in formats are shown, and typed numbers, dates and CSV files
@@ -4017,7 +4111,9 @@ null, "macos": null }`; null = not yet). The web app goes live before any deskto
   and with none shipped the Desktop column is hidden. The dialog asks no other site
   which releases exist (AGENTS.md, No third-party requests at runtime): the file is part
   of the build, so a system appears with the next web deploy after its release. Linux
-  offers two links, AppImage and .deb. Each link opens that release's download in a new
+  offers two links, .deb first (Debian and Ubuntu) and AppImage, with a short note under them
+  that the AppImage must be allowed to run as a program (`installAppImageNote`), as a
+  downloaded file is not. Each link opens that release's download in a new
   tab (`target="_blank" rel="noopener noreferrer"`):
   `https://github.com/gladoffice/gladoffice/releases/download/<tag>/<asset>`, so a later
   release without that system's packages never breaks it; the app it installs updates
@@ -5130,7 +5226,7 @@ programmatically refocuses its own input. In Sheets, a selection the grid sets o
 the File menu or its trigger while the user's last press was there, on a ribbon button whose
 menu that press opened (the Number format list flashed and was gone, 2026-12-23; `Sheets cell
 focus leaves an open ribbon menu the focus until a row is picked`), and on any control of the
-ribbon or status bar that Tab, F6 or the shell's hand-over gave it; a press anywhere else, a
+ribbon or status bar that Tab, F6, an arrow key or the shell's hand-over gave it; a press anywhere else, a
 cell or a menu's row included, and a Ctrl/⌘ chord on File (handed to the grid, editors.md, Sheets chrome) give
 the grid its focus back (`apps/sheets/src/web/editor-focus-guard.ts`; editor-focus-guard.test.ts).
 The grid never takes the focus from another window or the shell, but it takes it for the rest
@@ -5481,8 +5577,12 @@ header row sets the opacity in one undo step`.
   chunk's CSS: the first family piece drawn in a document puts it in that document's head,
   once, before every other stylesheet (`menuBarStyles`, `packages/ui/src/menu-bar-styles.ts`),
   so the Office and Artboard editors, which load the File menu but draw none of these
-  pieces, load none of it. Acceptance: `the menu bar's stylesheet goes into the document
-once, first, when a piece is drawn` (`packages/ui/tests/menu-bar.test.ts`).
+  pieces, load none of it. WebKit applies such a stylesheet late (below), when the buttons
+  are already drawn, so the menu, toolbar and library buttons have no transition: with SVG
+  Vector's blanket 150 ms colour fade they faded in from the browser's own grey on open.
+  Their hover changes at once in every editor of the family. Acceptance: `the menu bar's
+stylesheet goes into the document once, first, when a piece is drawn`, `the family's
+buttons never fade in from the browser's own colours` (`packages/ui/tests/menu-bar.test.ts`).
 - Each editor keeps its kind colour (`--accent`, or `--tool-accent` where the editor uses
   `--accent` for something else); colours come only from the theme tokens, light and dark;
   the row mirrors in right-to-left languages.

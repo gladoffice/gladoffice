@@ -10,7 +10,7 @@
       "steps": [
         {
           "title": "다운로드",
-          "text": "상단 표시줄의 **다운로드 및 저장 공간**을 누릅니다. 데스크톱 열에는 Windows 설치 프로그램과 Linux용 다운로드 두 가지(AppImage와 `.deb`)가 있으며, 사용 중인 시스템이 먼저 표시됩니다."
+          "text": "상단 표시줄의 **다운로드 및 저장 공간**을 누릅니다. 데스크톱 열에는 Windows 설치 프로그램과 Linux용 다운로드 두 가지(Debian과 Ubuntu용 `.deb`, 그 밖의 시스템용 AppImage)가 있으며, 사용 중인 시스템이 먼저 표시됩니다."
         },
         {
           "title": "Windows에서",
@@ -18,7 +18,7 @@
         },
         {
           "title": "Linux에서",
-          "text": "`.deb`는 소프트웨어 설치 프로그램으로 설치하거나, 다운로드한 폴더에서 `sudo apt install ./GladOffice-linux-amd64.deb`를 실행합니다. 설치하면 GladOffice 패키지 저장소가 추가되어 시스템 업데이트 도구가 앱을 최신 상태로 유지합니다. 먼저 묻는 경우에는 거절할 수 있습니다. AppImage는 설치할 필요가 없습니다. 파일에 실행 권한을 주고 실행하세요."
+          "text": "`.deb`는 소프트웨어 설치 프로그램으로 설치하거나, 다운로드한 폴더에서 `sudo apt install ./GladOffice-linux-amd64.deb`를 실행합니다. 설치하면 GladOffice 패키지 저장소가 추가되어 시스템 업데이트 도구가 앱을 최신 상태로 유지합니다. 먼저 묻는 경우에는 거절할 수 있습니다. AppImage는 설치할 필요가 없습니다. 파일 속성에서 프로그램으로 실행할 수 있도록 허용하거나 `chmod +x GladOffice-linux-x86_64.AppImage` 명령을 실행한 다음 여세요."
         }
       ],
       "list": [

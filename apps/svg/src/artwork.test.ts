@@ -54,6 +54,20 @@ describe('artwork entry', () => {
     expect(clock.frameAt(3000)).toBe(clock.frameAt(1000))
   })
 
+  it("frames have the artboard's px, whatever size the file has", () => {
+    const project = animated()
+    const { width, height } = project
+    const rootAttributes = { width: '100%', height: '50mm', viewBox: `0 0 ${width} ${height}` }
+    const file = serializeSvgFile({
+      ...project,
+      preserved: { rootAttributes, head: [], defs: '' },
+    })
+    expect(file).toContain('width="100%" height="50mm"')
+    const frame = artworkClock(file)!.frameAt(250)
+    expect(frame).toContain(` width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"`)
+    expect(frame).toBe(exportStaticSvg(project, 250))
+  })
+
   it("artworkClock is null for an svg without the editor's metadata", () => {
     expect(
       artworkClock(

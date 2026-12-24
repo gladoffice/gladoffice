@@ -103,6 +103,28 @@ describe('document operations pipeline', () => {
     expect(historyStore.getState().past).toHaveLength(history + 1);
   });
 
+  it('a deleted page takes its form values out of the file, and Undo brings them back', async () => {
+    await documentStore
+      .getState()
+      .openBytes({ name: 'two.pdf', bytes: await makeFixture('two-pages') });
+    await runDocumentOp('field', (doc) => {
+      createField(doc, 1, {
+        type: FIELD.TEXTFIELD,
+        name: 'Salary',
+        value: 'SECRET-5000',
+        rect: { left: 10, bottom: 10, right: 100, top: 30 },
+      });
+    });
+    const holds = () =>
+      Buffer.from(documentStore.getState().file!.bytes).includes('SECRET-5000', 0, 'latin1');
+    expect(holds()).toBe(true);
+    expect(await pageActions.delete([1])).toBe(true);
+    expect(holds()).toBe(false);
+    expect(await undoDocumentOp()).toBe(true);
+    expect(holds()).toBe(true);
+    expect(readFields(documentStore.getState().doc!, 1)[0]!.value).toBe('SECRET-5000');
+  });
+
   it('PDF document reads never run under another busy overlay or clear it', async () => {
     for (const busy of ['nup', 'print', 'toOffice']) {
       uiStore.getState().setBusy(busy);

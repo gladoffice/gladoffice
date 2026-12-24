@@ -6,11 +6,10 @@ import type { SvgRect } from '../model/types'
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg'
 
 /**
- * The source document mounted for measuring, kept between calls so one import
- * mounts it once. A single slot is enough (imports run one document at a time) and,
- * unlike a map keyed by document, it cannot leave hidden hosts in `document.body`.
+ * The source documents mounted for measuring, each kept between calls so its import mounts
+ * it once: two files opened together are imported in turns. Each import releases its own.
  */
-let mounted: { source: Document; host: SVGSVGElement; root: Element } | null = null
+const mounted = new Map<Document, { host: SVGSVGElement; root: Element }>()
 
 function createHost(): SVGSVGElement {
   const host = document.createElementNS(SVG_NAMESPACE, 'svg')
@@ -58,8 +57,9 @@ function elementAtPath(root: Element, path: number[]): Element | null {
  * `<metadata>` or other namespace's element, which measuring does not need.
  */
 function mountedRootFor(source: Document): Element | null {
-  if (mounted?.source === source && mounted.root.isConnected) return mounted.root
-  releaseMarkupMeasurements()
+  const kept = mounted.get(source)
+  if (kept?.root.isConnected) return kept.root
+  releaseMarkupMeasurements(source)
   const host = createHost()
   const clone = source.documentElement.cloneNode(true) as Element
   neutralizeForMount(clone)
@@ -69,14 +69,17 @@ function mountedRootFor(source: Document): Element | null {
     host.remove()
     return null
   }
-  mounted = { source, host, root }
+  // an import in slices measures over many frames, always the drawing at time 0; SMIL is left out
+  // of the copy, as browsers ignore a pause before its clock starts (jsdom has no getAnimations)
+  for (const animation of host.getAnimations?.({ subtree: true }) ?? []) animation.pause()
+  mounted.set(source, { host, root })
   return root
 }
 
-/** Drops the mounted source document; call it once an import is finished. */
-export function releaseMarkupMeasurements(): void {
-  mounted?.host.remove()
-  mounted = null
+/** Drops a mounted source document; call it once its import is finished or stopped. */
+export function releaseMarkupMeasurements(source: Document): void {
+  mounted.get(source)?.host.remove()
+  mounted.delete(source)
 }
 
 function measureInDocument(element: Element): SvgRect | null {

@@ -6,13 +6,16 @@
  */
 import { PdfError } from '../errors';
 import { getPdfium, type Pdfium } from './module';
+import { firstInfoKey } from './metadata';
 import { free, readBytes, readF32, readUtf16, withAlloc, writeBytes } from './memory';
-import { rewriteCanonicalPdf, get, set } from '../pdfdoc/compact';
-import { closeXrefGaps } from './xref';
+import { readCanonicalPdf, rewriteCanonicalPdf, get, set } from '../pdfdoc/compact';
+import { closeXrefGaps, linkInfo } from './xref';
 import { fromLatin1, toLatin1 } from '../text/pdfdoc/bytes';
 import { stringEncryptor } from '../pdfdoc/stringSecurity';
 import { scrubCopies, type Scrub } from '../pdfdoc/scrub';
+import { withCopiedFields } from '../pdfdoc/form-copy';
 import { separateCopiedFields } from '../pdfdoc/form-duplicate';
+import { removeFields } from '../pdfdoc/form-remove';
 import type { UndrawnText } from './undrawn-text';
 
 export type Rotation = 0 | 1 | 2 | 3;
@@ -56,6 +59,8 @@ export class PdfDocument {
   private fieldTooltips = new Map<number, string>();
   private copiedFields = new Map<number, string>();
   private appearancesKept = false;
+  private deletedWidgets = new Set<number>();
+  private sources: { doc: PdfDocument; pages: [number, number][] }[] = [];
   private passwords = new Set<string>();
   /** By annotation object: text its font lacks, still to be drawn (undrawn-text.ts). */
   readonly undrawnText = new Map<number, UndrawnText>();
@@ -248,15 +253,41 @@ export class PdfDocument {
     for (const [num, name] of names) this.copiedFields.set(num, name);
   }
 
+  /** Drop the fields of deleted pages' `widgets`, with their values, at each full save. */
+  dropWidgets(widgets: Iterable<number>): void {
+    for (const num of widgets) if (num > 0) this.deletedWidgets.add(num);
+  }
+
+  /**
+   * Keep a PDF whose `pages` were copied into this one (each with its copy, by object number)
+   * open until this one closes: PDFium's copies of fields and pop-ups still refer to its
+   * objects. Each full save then copies the fields they belong to.
+   */
+  keepSource(doc: PdfDocument, pages: [number, number][]): void {
+    this.sources.push({ doc, pages });
+  }
+
   private finishSave(bytes: Uint8Array, incremental: boolean): Uint8Array {
     if (this.appearancesKept) {
       const at = needAppearances(bytes, incremental ? this.bufferLen : 0);
       // as long as `true`, so no object moves
       if (at > 0) bytes.set(fromLatin1('null'), at);
     }
-    // never in an incremental save: the rewrite would break the signatures it keeps
-    if (this.copiedFields.size && !incremental)
-      bytes = separateCopiedFields(bytes, this.copiedFields);
+    bytes = linkInfo(bytes, () => firstInfoKey(this));
+    // a rewrite would break the signatures an incremental save keeps
+    if (incremental) return bytes;
+    if (this.copiedFields.size) bytes = separateCopiedFields(bytes, this.copiedFields);
+    // before added fields take their names, so a replaced page's names are free
+    const added = this.sources.flatMap(({ pages }) => pages.map(([, copy]) => copy));
+    if (this.deletedWidgets.size) bytes = removeFields(bytes, this.deletedWidgets, added);
+    if (this.sources.length)
+      bytes = withCopiedFields(
+        bytes,
+        this.sources.map(({ doc, pages }) => ({
+          source: () => readCanonicalPdf(doc.saveWithoutSecurity()),
+          pages,
+        })),
+      );
     if (!this.redactedObjects && !this.fieldTooltips.size) return bytes;
     return rewriteCanonicalPdf(bytes, {
       removed: this.redactedObjects ?? undefined,
@@ -327,6 +358,8 @@ export class PdfDocument {
     for (const font of this.fonts.values()) this.m.FPDFFont_Close(font);
     this.fonts.clear();
     this.m.FPDF_CloseDocument(this.handle);
+    for (const { doc } of this.sources) doc.dispose();
+    this.sources = [];
     free(this.m, this.bufferPtr);
     this.bufferPtr = 0;
   }

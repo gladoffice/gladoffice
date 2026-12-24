@@ -7,18 +7,13 @@
  * (decoders.ts).
  */
 import {
-  DoubleSide,
-  Group,
   LoadingManager,
-  Mesh,
-  MeshStandardMaterial,
   Texture,
   type AnimationClip,
   type Object3D,
   type WebGLRenderer,
 } from 'three'
 import { GLTFLoader, type GLTFParser } from 'three/examples/jsm/loaders/GLTFLoader.js'
-import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js'
 import {
   ModelError,
   dataBytes,
@@ -31,9 +26,10 @@ import {
   outsideFiles,
   requires,
 } from './gltf'
-import { MAX_TEXT_TRIANGLES, readObj } from './obj'
+import { readObj } from './obj'
 import { filePicture, pictureTexture, readPictures } from './pictures'
 import { leaveOutExtensions, restOf, type ModelRest } from './rest'
+import { readStl } from './stl'
 
 export interface LoadedModel {
   object: Object3D
@@ -48,10 +44,6 @@ export interface LoadedModel {
 /** a transparent 1 × 1 PNG, in place of a picture the model names outside itself */
 const BLANK =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='
-
-/** the surface of a model without materials (STL): a neutral grey, lit from both sides */
-const plain = () =>
-  new MeshStandardMaterial({ color: 0xb0b0b0, roughness: 0.6, metalness: 0, side: DoubleSide })
 
 export interface LoadOptions {
   /** the view's renderer, for KTX2 textures; without it they are left blank and named */
@@ -69,40 +61,21 @@ export async function loadModel(
   options: LoadOptions = {},
 ): Promise<LoadedModel> {
   const ext = /\.([^.]+)$/.exec(name)?.[1]?.toLowerCase()
-  if (!withinLimits(bytes, ext)) throw new ModelError('unreadable')
-  const buffer = bytes.slice().buffer
   try {
-    if (ext === 'stl') {
-      const geometry = new STLLoader().parse(buffer)
-      const material = plain()
-      if (geometry.hasAttribute('color')) material.vertexColors = true
-      return {
-        object: new Group().add(new Mesh(geometry, material)),
-        missing: [],
-        animations: [],
-      }
-    }
+    if (ext === 'stl') return { ...readStl(bytes), animations: [] }
     if (ext === 'obj') return { ...readObj(bytes), animations: [] }
   } catch {
     throw new ModelError('unreadable')
   }
-  return loadGltf(bytes, buffer, options)
+  if (!withinLimits(bytes)) throw new ModelError('unreadable')
+  return loadGltf(bytes, bytes.slice().buffer, options)
 }
 
 /** nodes a glTF may have: the scene document's own limit (LIMITS.nodes) */
 const MAX_MODEL_NODES = 10_000
 
-/**
- * Whether a model file is small enough to hand to three.js, judged without reading it: an
- * ASCII STL's facets counted, a glTF's nodes counted from its JSON (readObj counts an OBJ's).
- */
-function withinLimits(bytes: Uint8Array, ext: string | undefined): boolean {
-  if (ext === 'stl' && !binaryStl(bytes)) {
-    let triangles = 0
-    for (const _ of new TextDecoder().decode(bytes).matchAll(/\bfacet\b/g))
-      if (++triangles > MAX_TEXT_TRIANGLES) return false
-  }
-  if (ext === 'stl' || ext === 'obj') return true
+/** Whether a glTF is small enough to hand to three.js: its nodes counted from its JSON. */
+function withinLimits(bytes: Uint8Array): boolean {
   try {
     const nodes = (gltfJson(bytes) as { nodes?: unknown }).nodes
     return !Array.isArray(nodes) || nodes.length <= MAX_MODEL_NODES
@@ -111,12 +84,6 @@ function withinLimits(bytes: Uint8Array, ext: string | undefined): boolean {
     return true
   }
 }
-
-/** a binary STL: its triangle count matches its length */
-const binaryStl = (bytes: Uint8Array) =>
-  bytes.length >= 84 &&
-  84 + 50 * new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(80, true) ===
-    bytes.length
 
 /**
  * in place of three's KTX2 reader where nothing transcodes: each KTX2 texture blank, its

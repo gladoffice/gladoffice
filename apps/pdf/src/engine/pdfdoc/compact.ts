@@ -145,6 +145,22 @@ export function resolveValue(pdf: CanonicalPdf, value: Value | undefined): Value
   return value;
 }
 
+/** The object numbers of the pages in the page tree. */
+export function pageNumbers(pdf: CanonicalPdf): Set<number> {
+  const pages = new Set<number>();
+  const seen = new Set<number>();
+  const visit = (node: Value | undefined): void => {
+    if (node?.kind !== 'ref' || seen.has(node.num)) return;
+    seen.add(node.num);
+    const kids = resolveValue(pdf, get(pdf.object(node.num).value, 'Kids'));
+    if (kids?.kind === 'array') kids.items.forEach(visit);
+    else pages.add(node.num);
+  };
+  const root = resolveValue(pdf, get(pdf.trailer, 'Root'));
+  if (root) visit(get(root, 'Pages'));
+  return pages;
+}
+
 export type Ref = Extract<Value, { kind: 'ref' }>;
 
 /** A rewrite can also add objects; they are written only when something refers to them. */
@@ -198,7 +214,9 @@ function parseCanonical(bytes: Uint8Array) {
     const cached = parsed.get(num);
     if (cached) return cached;
     const entry = offsets.get(num);
-    if (!entry || entry.offset <= 0 || parsing.has(num)) fail();
+    // ISO 32000-1 7.3.10: a reference to an object the file does not have is null
+    if (!entry) return { value: { kind: 'atom', raw: 'null' }, gen: 0 };
+    if (entry.offset <= 0 || parsing.has(num)) fail();
     parsing.add(num);
     const r = new Reader(src, entry.offset);
     if (r.integer() !== num || r.integer() !== entry.gen) fail();
@@ -257,7 +275,9 @@ export function rewriteCanonicalPdf(
     if (value.kind === 'atom') return value.raw;
     if (value.kind === 'ref') {
       if (removed.has(value.num)) return null;
-      if ((added.get(value.num) ?? offsets.get(value.num))?.gen !== value.gen) fail();
+      const entry = added.get(value.num) ?? offsets.get(value.num);
+      if (!entry) return 'null';
+      if (entry.gen !== value.gen) fail();
       needed.add(value.num);
       return `${value.num} ${value.gen} R`;
     }

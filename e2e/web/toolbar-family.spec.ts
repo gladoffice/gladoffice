@@ -17,16 +17,18 @@ type Look = Record<string, Record<string, string>>
 const BUTTON = ['height', 'padding-inline-start', 'padding-inline-end', 'border-top-width']
 const BOX = ['border-top-left-radius', 'font-size', 'font-family', 'font-weight']
 const PAINT = ['color', 'background-color']
+// a fade would show the browser's own button grey until the family's sheet has settled
+const STILL = ['transition-property']
 const PANEL = ['padding-top', 'padding-inline-start', 'border-top-width', 'border-top-color']
 const PANEL_MORE = ['min-width', 'max-width', 'box-shadow', 'margin-top']
 const ROW = ['padding-top', 'padding-inline-start', 'min-height', 'border-top-left-radius']
 const TOOL = ['width', 'height', 'padding-top', 'border-top-width']
 
 const READ = {
-  button: [...BUTTON, ...BOX, ...PAINT],
+  button: [...BUTTON, ...BOX, ...PAINT, ...STILL],
   menu: [...PANEL, ...PANEL_MORE, ...BOX, ...PAINT],
   row: [...ROW, 'font-size', ...PAINT],
-  tool: [...TOOL, 'border-top-left-radius', ...PAINT],
+  tool: [...TOOL, 'border-top-left-radius', ...PAINT, ...STILL],
 }
 
 /** a drawing with one layer for the CAD viewer, the viewer checked here: its row has
@@ -150,6 +152,7 @@ for (const at of looks)
           'border-top-left-radius': '6px',
           'font-size': '13px',
           'background-color': 'rgba(0, 0, 0, 0)',
+          'transition-property': 'none',
         })
         expect(svg.menu).toMatchObject({
           'padding-top': '4px',
@@ -166,6 +169,7 @@ for (const at of looks)
         expect(svg.tool).toMatchObject({
           'border-top-width': '0px',
           'border-top-left-radius': '6px',
+          'transition-property': 'none',
         })
         return
       }
