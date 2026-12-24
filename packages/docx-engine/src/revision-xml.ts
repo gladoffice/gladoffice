@@ -288,10 +288,13 @@ function revertPropChange(els: El[], xml: string, change: El): Edit[] {
     c.selfClosing && /^w:(?:ins|del|moveFrom|moveTo|cellIns|cellDel|cellMerge)$/.test(c.name)
   const kids = children(els, holder)
   if (kids.some(isMarker)) {
-    return [
-      ...kids.filter((c) => !isMarker(c)).map(remove),
-      { start: holder.innerEnd, end: holder.innerEnd, text: oldInner },
-    ]
+    const kept = kids.filter((c) => !isMarker(c)).map(remove)
+    // only a paragraph mark's properties follow the markers. With the holder's tag, as an insertion
+    // where the first child starts would be swallowed by that child's removal
+    if (holderName === 'w:rPr')
+      return [...kept, { start: holder.innerEnd, end: holder.innerEnd, text: oldInner }]
+    const tag = xml.slice(holder.start, holder.innerStart)
+    return [...kept, { start: holder.start, end: holder.innerStart, text: tag + oldInner }]
   }
   if (!oldInner.trim() && holderName !== 'w:tblPr' && holderName !== 'w:tblGrid')
     return [remove(holder)]

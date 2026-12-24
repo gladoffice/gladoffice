@@ -8,7 +8,7 @@ import { withoutWatermark } from '../../src/glad/hf-part'
 import { splitXmlChildren } from '../../src/generate'
 import * as metafile from '../../src/metafile'
 import { parseSdtBlock } from '../../src/parse-sdt'
-import { applyTrackedChangesXml } from '../../src/revision-xml'
+import { applyTrackedChangesXml, resolvePropChangeXml } from '../../src/revision-xml'
 import { buildDocx } from '../helpers/build-docx'
 
 const p = (text: string) => `<w:p><w:r><w:t>${text}</w:t></w:r></w:p>`
@@ -220,4 +220,22 @@ it('the mark of a cell paragraph moved here says so, an inserted one does not', 
   const ann = { author: 'Ann', date: '2026-01-01T00:00:00Z', id: '7' }
   const marks = parsed.blocks[0]!.table!.rows[0]!.map((c) => c.richParas![0]!.paraMarkIns)
   expect(marks).toEqual([{ ...ann, move: '' }, ann])
+})
+
+it('rejecting a property change keeps the old properties in front of a marker that stays', () => {
+  const by = 'w:id="1" w:author="A"'
+  const shade = '<w:shd w:val="clear" w:fill="FF0000"/>'
+  for (const now of ['', shade]) {
+    const change = `<w:tcPrChange ${by}><w:tcPr><w:noWrap/></w:tcPr></w:tcPrChange>`
+    const cell = `<w:tcPr>${now}<w:cellIns ${by}/>${change}</w:tcPr>`
+    expect(resolvePropChangeXml(cell, 'w:tcPrChange', 'reject')).toBe(
+      `<w:tcPr><w:noWrap/><w:cellIns ${by}/></w:tcPr>`,
+    )
+  }
+  // both settled at once: the old properties do not go with the marker
+  const change = `<w:trPrChange ${by}><w:trPr><w:tblHeader/></w:trPr></w:trPrChange>`
+  for (const now of ['', '<w:cantSplit/>']) {
+    const row = `<w:tbl><w:tr><w:trPr>${now}<w:del ${by}/>${change}</w:trPr><w:tc/></w:tr></w:tbl>`
+    expect(applyTrackedChangesXml(row, 'reject').xml).toContain('<w:trPr><w:tblHeader/></w:trPr>')
+  }
 })
