@@ -1916,7 +1916,9 @@ ids differed from the ids `slides read` shows. Decisions (agent Alpha pack, 2026
   default the chart's own 10 pt) with design_apply's names, plus the chart text's `color`
   and `fontFamily` (a deck on a dark ground needs light chart text). The engine writes the text
   size, colour and typeface as the chart space's `c:txPr` (`ChartStyleOptions`
-  `defaultTextPt`, `defaultTextColor`, `fontFamily`), and a `setChart` rebuild keeps them.
+  `defaultTextPt`, `defaultTextColor`, `fontFamily`), and a `setChart` rebuild keeps them, as it does whatever an earlier `setChart`
+  set: the chart is read again from its part after each edit. Acceptance
+  (`packages/pptx-engine/tests/glad/chart-text.test.ts`): `a second edit in a session keeps the first`.
 - **Bars and columns** (trial, 2026-12-11). `addChart` `kind: "bar"` is PowerPoint's and
   the design chart's bar chart: horizontal bars. `kind: "column"` draws vertical columns, and
   `barDir: "col"` keeps a `bar` upright. The page spec's `bar` stays columns (it passes

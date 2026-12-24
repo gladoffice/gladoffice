@@ -52,4 +52,39 @@ describe('chart text options', () => {
       fontFamily: 'Georgia',
     })
   })
+
+  it.each([
+    { title: 'T' },
+    { kind: 'line' as const },
+    { legendPos: 'r' as const },
+    { dataLabels: true },
+    { gapWidthPct: 33 },
+    { valAxisTitle: 'V' },
+    { categories: ['q', 'r'] },
+    { series: [{ name: 'x', values: [30, 40] }] },
+    { pointColors: { 0: { 0: '#FF0000' } } },
+  ])('a second edit in a session keeps the first, %o', async (first) => {
+    const edited = async (reopen: boolean) => {
+      let opened = await openPptx(await createBlankPptx())
+      addChart(opened, 0, {
+        kind: 'bar',
+        categories: ['a', 'b'],
+        series: [{ name: 's', values: [1, 2] }],
+        offset: { x: 0, y: 0, cx: 914400, cy: 914400 },
+      })
+      const chart = () => {
+        const el = opened.deck.slides[0]!.elements.at(-1)!
+        if (el.type !== 'chart') throw new Error(el.type)
+        return el
+      }
+      const plain = structuredClone(chart().chart)
+      expect(editChartElement(opened, 0, chart().id, first)).toBe(true)
+      expect(chart().chart).not.toEqual(plain)
+      if (reopen) opened = await openPptx(await savePptx(opened))
+      expect(editChartElement(opened, 0, chart().id, { defaultTextPt: 20 })).toBe(true)
+      opened = await openPptx(await savePptx(opened))
+      return chart().chart
+    }
+    expect(await edited(false)).toEqual(await edited(true))
+  })
 })

@@ -303,6 +303,7 @@
 
 ### Changed
 
+- `slides apply` (MCP `slides_apply`) `setChart`: a second one in the same batch keeps what the first set (title, legend, labels, colours, kind); it went back to the chart as the file had it.
 - `guide slides <group>` (MCP `guide`) shows the ops its catalogue lists and no other; it also showed `addModel3d`, `insertSlidePptx`, `pasteElements` and `setAnimations`, which only the app uses, marked `not-ai-callable`.
 - `docs read` (MCP `docs_read`) marks a tracked move in a caption or another field paragraph as it does elsewhere, `[-…-]` where the text was and `[+…+]` where it is; it ran the two together.
 - `setup` prints the file and the entry to add when an agent's config holds comments or an error, and with `--remove` the file to take it out of; the text said only `Cursor manual`.

@@ -2,7 +2,7 @@
 import { Buffer } from 'buffer'
 import type { ChartModel } from '../chart'
 import * as engine from '../index'
-import type { Slide, SlideElement } from '../types'
+import type { ChartElement, Slide, SlideElement } from '../types'
 import { escapeXmlAttr } from '../xml-utils'
 import { chartBook, chartPartOf, putChartBook } from './chart-book'
 
@@ -45,13 +45,10 @@ function withChartText(xml: string, text: ChartText): string {
   )
 }
 
-const elementById = (elements: SlideElement[], id: string): SlideElement | undefined => {
-  for (const el of elements) {
-    const found = el.id === id ? el : el.type === 'group' && elementById(el.children, id)
-    if (found) return found
-  }
-  return undefined
-}
+const chartsOf = (elements: SlideElement[]): ChartElement[] =>
+  elements.flatMap((el) =>
+    el.type === 'chart' ? [el] : el.type === 'group' ? chartsOf(el.children) : [],
+  )
 
 /** The XML of a chart's frame, on the slide or in the top-level group `groupId` */
 function frameXml(slide: Slide, el: SlideElement, groupId?: string): string {
@@ -59,19 +56,22 @@ function frameXml(slide: Slide, el: SlideElement, groupId?: string): string {
   return (member && engine.groupMemberXml(member.grp, member.chain)) ?? el.anchor.originalXml
 }
 
-/** The text goes into the part and into the model, which the engine read before it was there */
+/** The text goes into the part, and the model becomes what the part says: the next edit starts there */
 function writeChartText(
   { archive }: engine.OpenedPptx,
   slide: Slide,
+  el: ChartElement,
   frame: string,
-  model: ChartModel,
   text: ChartText,
 ): void {
   const path = chartPartOf(archive, slide.path, frame)
   const xml = path && archive.readText(path)
   if (!xml) return
   archive.entries.set(path, Buffer.from(withChartText(xml, text), 'utf8'))
-  for (const [key, value] of Object.entries(text)) if (value) Object.assign(model, { [key]: value })
+  const charts = chartsOf(slide.elements)
+  archive.entries.set(slide.path, Buffer.from(engine.patchSlideXml(slide), 'utf8'))
+  const read = chartsOf(engine.parseSlideFromArchive(archive, slide.path)?.elements ?? [])
+  if (read.length === charts.length) el.chart = read[charts.indexOf(el)]!.chart
 }
 
 export const buildChartSpaceXml = (opts: NewChartOptions): string =>
@@ -83,10 +83,10 @@ export function addChart(
   { defaultTextPt, defaultTextColor, fontFamily, ...opts }: NewChartOptions,
 ): ReturnType<typeof engine.addChart> {
   const added = engine.addChart(opened, slideIndex, opts)
-  const el = added && elementById(added.slide.elements, added.elementId)
-  if (el?.type !== 'chart') return added
+  const el = added && chartsOf(added.slide.elements).find((c) => c.id === added.elementId)
+  if (!el) return added
   const text = { defaultTextPt, defaultTextColor, fontFamily }
-  writeChartText(opened, added!.slide, el.anchor.originalXml, el.chart, text)
+  writeChartText(opened, added!.slide, el, el.anchor.originalXml, text)
   return added
 }
 
@@ -100,8 +100,8 @@ export function editChartElement(
   groupId?: string,
 ): boolean {
   const slide = opened.deck.slides[slideIndex]
-  const el = slide && elementById(slide.elements, elementId)
-  if (el?.type !== 'chart') return false
+  const el = slide && chartsOf(slide.elements).find((c) => c.id === elementId)
+  if (!el) return false
   const text = chartTextOf({ defaultTextPt, defaultTextColor, fontFamily }, el.chart)
   const { archive } = opened
   const was = chartPartOf(archive, slide!.path, frameXml(slide!, el, groupId))
@@ -111,6 +111,6 @@ export function editChartElement(
   const now = chartPartOf(archive, slide!.path, frame)
   if (book && now)
     putChartBook(opened, now, book, !patch.categories && !patch.series && !patch.switchRowCol)
-  writeChartText(opened, slide!, frame, el.chart, text)
+  writeChartText(opened, slide!, el, frame, text)
   return true
 }
