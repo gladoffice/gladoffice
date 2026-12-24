@@ -1315,7 +1315,8 @@ opens as a `.pptx` or `.xlsx`), the CLI and MCP:
   `.docm`), so the package never decodes back to a template. Both read `[Content_Types].xml`
   by local name, so a prefixed `ct:Override` counts. The other way (2026-12-24), a `.docx`
   converts to `dotx` and a `.docm` to `dotm` with its macros (`documentAsTemplate`: only the
-  main part's content type changes, as Docs' Save as type writes them); `dotx` is a target of
+  main part's content type changes, as Docs' Save as type writes them; a main part typed only by
+  the Default for `.xml` takes an Override of its own); `dotx` is a target of
   the docx, so a `.docm` or `.gladdoc` reaches it too, without macros. A `.potm` or
   `.ppsm` converts to `pptm`, its macros kept. Acceptance
   (`packages/cli/tests/macros.test.ts`): `convert docx to dotx and docm to dotm types the
