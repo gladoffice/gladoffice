@@ -21,6 +21,7 @@ export default defineConfig({
     },
   },
   test: {
+    globalSetup: ['../../tools/vitest-temp.mjs'],
     include: ['tests/**/*.test.ts'],
   },
 })
