@@ -799,8 +799,9 @@ export function createWorkspaceControl(
         if (signal?.aborted) throw new ControlError('stale', 'The request was canceled.')
       }
       const reply = await surface.execute({ runId: run.runId, call }, progressOptions(onProgress))
-      if (!reply.ok && (reply.code === 'disposed' || reply.code === 'timeout'))
-        held.delete(target.id)
+      if (!reply.ok && reply.code === 'disposed') held.delete(target.id)
+      // the editor ends the run once its slow tool is done: the answer does not wait for that
+      if (!reply.ok && reply.code === 'timeout') void endRun(target.id)
       const result = unwrap(reply)
       // only a call that changed the document is an outside edit (git-folder.md, AI edits)
       if (bridge && result.mutated) host.outsideEdit?.(target.id, call.name)

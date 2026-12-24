@@ -967,6 +967,27 @@ describe('workspace control', () => {
     expect(b.execute).toHaveBeenCalledTimes(1)
   })
 
+  it('a call that ran out of time ends its run, so the tab is free once the slow tool is done', async () => {
+    const { host, surfaces } = setup()
+    const bridge = createWorkspaceControl(host, { caller: 'bridge' })
+    const b = surfaces.get('b')!
+    vi.mocked(b.execute).mockResolvedValueOnce({ ok: false, code: 'timeout', message: 'Late.' })
+    // the editor's run ends when its slow tool does: the answer does not wait for it
+    const endRun = vi.mocked(b.endRun).getMockImplementation()!
+    let ended!: () => void
+    vi.mocked(b.endRun).mockImplementationOnce(
+      (request) => new Promise((done) => (ended = () => done(endRun(request)))),
+    )
+    const call = { tabId: 'b', tool: 'append', input: {} }
+    expect(await bridge.call('tab_execute', call)).toMatchObject({ ok: false, code: 'timeout' })
+    const runId = vi.mocked(b.beginRun).mock.calls[0]![0].runId
+    expect(b.endRun).toHaveBeenCalledWith({ runId })
+    expect(await bridge.call('tab_execute', call)).toMatchObject({ ok: false, code: 'busy' })
+    ended()
+    value(await bridge.call('tab_execute', call))
+    expect(b.beginRun).toHaveBeenCalledTimes(3)
+  })
+
   it("control runs another tab's tools inside one run and ends it with the caller", async () => {
     const { host, surfaces } = setup()
     const dock = createWorkspaceControl(host, { caller: 'dock', tabId: 'a' })

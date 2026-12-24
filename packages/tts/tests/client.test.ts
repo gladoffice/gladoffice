@@ -82,12 +82,15 @@ describe('speech client', () => {
     vi.stubGlobal('Worker', FakeWorker)
     FakeWorker.all = []
     const { speech } = await import('../src/client')
-    const pending = speech.speakAll({ text: 'hi', lang: 'en' })
+    const onSpoken = vi.fn()
+    const pending = speech.speakAll({ text: 'hi', lang: 'en' }, { onSpoken })
     await vi.waitFor(() => expect(FakeWorker.all[0]?.sent).toHaveLength(1))
     const worker = FakeWorker.all[0]!
     const sent = worker.sent[0]!
     if (sent.type !== 'speak') throw new Error('not a request')
     expect(sent.whole).toBe(true)
+    worker.reply({ type: 'spoken', id: sent.id })
+    await vi.waitFor(() => expect(onSpoken).toHaveBeenCalledOnce())
     const wav = new Uint8Array([82, 73, 70, 70])
     worker.reply({
       type: 'result',

@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // The in-app agent's speech (docs/spec/tts.md, 9): why a `tts` op is refused.
 import { expect, it, vi } from 'vitest'
-import type { SpeechAvailability } from '@gladoffice/tts'
+import type { SpeechAvailability, SpeechEngine, SpeechResult } from '@gladoffice/tts'
 
 const availability = vi.hoisted(() => vi.fn<() => Promise<SpeechAvailability>>())
-vi.mock('@gladoffice/tts/client', () => ({ speech: { availability } }))
+const speakAll = vi.hoisted(() => vi.fn<SpeechEngine['speakAll']>())
+vi.mock('@gladoffice/tts/client', () => ({ speech: { availability, speakAll } }))
 
 import { agentSpeech } from '../src/agent-speech'
 
@@ -15,4 +16,16 @@ it('a file list that cannot be fetched is refused as a failed download', async (
   )
   availability.mockResolvedValueOnce({ state: 'missing' })
   await expect(agentSpeech({ text: 'hi' })).rejects.toThrow('not available in this build')
+})
+
+it('a long speech reports each chunk to the run, so the call does not time out', async () => {
+  availability.mockResolvedValueOnce({ state: 'ready', bytes: 1 })
+  speakAll.mockImplementationOnce(async (_request, options) => {
+    options?.onSpoken?.()
+    options?.onSpoken?.()
+    return {} as SpeechResult
+  })
+  const progress = vi.fn()
+  await agentSpeech({ text: 'hi' }, { signal: new AbortController().signal, progress })
+  expect(progress.mock.calls).toEqual([[{ done: 1 }], [{ done: 2 }]])
 })

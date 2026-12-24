@@ -8,7 +8,7 @@ import type { SpeakRequest, SpeechResult } from '@gladoffice/tts'
 
 export async function agentSpeech(
   request: SpeakRequest,
-  signal?: AbortSignal,
+  run?: { signal: AbortSignal; progress?(progress: { done: number }): void },
 ): Promise<SpeechResult> {
   const { speech } = await import('@gladoffice/tts/client')
   const found = await speech.availability().catch(() => {
@@ -19,5 +19,10 @@ export async function agentSpeech(
     throw new Error(
       'the speech files are not downloaded: Insert speech… or Generate narration… downloads them once',
     )
-  return speech.speakAll(request, signal ? { signal } : {})
+  // each chunk is reported: a call that is silent for 30 seconds is given up (agent-rpc.md, Long calls)
+  let done = 0
+  return speech.speakAll(
+    request,
+    run ? { signal: run.signal, onSpoken: () => run.progress?.({ done: ++done }) } : {},
+  )
 }

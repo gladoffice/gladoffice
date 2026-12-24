@@ -228,7 +228,7 @@ export function createAudioAgentSurface(
       ops,
       (file) => loadAttachment(controller, run, readAttachment, file),
       async (request) =>
-        (await import('@gladoffice/tts-ui/agent-speech')).agentSpeech(request, run.signal),
+        (await import('@gladoffice/tts-ui/agent-speech')).agentSpeech(request, run),
     )
     if ('failure' in result)
       return {

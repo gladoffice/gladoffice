@@ -220,7 +220,10 @@ Docs writer, exporting a long deck. One mechanism keeps them alive (decided
   that keeps reporting lives on and one that goes silent fails with `timeout` 30
   seconds after its last report. A hard cap (`maxMs`, 10 minutes from the request;
   30 minutes for the Docs `write_document`, owner decision 2026-10-17) ends any request
-  however often it reports (`timeout`, "The editor did not finish in time.").
+  however often it reports (`timeout`, "The editor did not finish in time."). The workspace
+  control ends its run in that tab with the timeout, so the tab is free again as soon as the
+  editor's slow tool is done (`a call that ran out of time ends its run, so the tab is free
+once the slow tool is done`).
 - **Waiting on the user** is not work: from a report with `waiting: true` until the
   next report without it, the cap's clock stands still (the 30-second deadline still
   applies, so the editor keeps reporting). Waiting on the user must never throw away
