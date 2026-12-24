@@ -198,13 +198,47 @@ function smallCaps(piece: Piece, lang?: string): Piece[] {
 }
 
 /** Each node wrapped in a span that hides it. */
-function hideText(nodes: readonly Text[]): void {
+export function hideText(nodes: readonly Text[]): void {
   for (const node of nodes) {
     const span = node.ownerDocument.createElement('span')
     span.setAttribute('style', HIDDEN_TEXT)
     node.replaceWith(span)
     span.append(node)
   }
+}
+
+/**
+ * The texts that show on `page` and are not among the nodes `readWords` read: a chart's or an
+ * equation's, turned ones, those with a letter no face draws. They are in the page picture
+ * only, where neither search nor copy finds them. A transparent text counts: a gradient fill
+ * shows through it.
+ */
+export function pictureTexts(page: HTMLElement, read: ReadonlySet<Text>): string[] {
+  const doc = page.ownerDocument
+  const view = doc.defaultView!
+  const origin = page.getBoundingClientRect()
+  const range = doc.createRange()
+  const out: string[] = []
+  const walker = doc.createTreeWalker(page, NodeFilter.SHOW_TEXT)
+  for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
+    const element = node.parentElement
+    if (read.has(node) || !element || !/[\p{L}\p{N}]/u.test(node.data)) continue
+    if (view.getComputedStyle(element).visibility !== 'visible') continue
+    let shown = true
+    for (let e: Element | null = element; shown && e && e !== page; e = e.parentElement)
+      shown = view.getComputedStyle(e).opacity !== '0'
+    if (!shown) continue
+    const clip = clipOf(element, page, view, origin)
+    range.selectNodeContents(node)
+    const onPage = Array.from(range.getClientRects()).some(
+      ({ left, top, width, height }) =>
+        width > 0 &&
+        height > 0 &&
+        showsOnPage({ x: left - origin.left, top: top - origin.top, width, height }, clip, origin),
+    )
+    if (onPage) out.push(node.data.replace(/\s+/g, ' ').trim())
+  }
+  return out
 }
 
 /**

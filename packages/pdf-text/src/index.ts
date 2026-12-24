@@ -18,7 +18,9 @@ export {
 } from './subset'
 export {
   HIDDEN_TEXT,
+  hideText,
   keepUndrawnInPicture,
+  pictureTexts,
   readWords,
   type FaceChooser,
   type FaceLoader,

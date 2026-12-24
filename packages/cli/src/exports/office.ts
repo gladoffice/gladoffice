@@ -25,6 +25,7 @@ import { loadPdfium } from '../formats/pdf'
 import { runPageExport } from '../formats/headless-export'
 import { bundledFontsDir, hostedFontsDir, officePageFiles } from '../resources'
 import { CliError, EXIT, type Warning, unavailable, BROWSER_INSTALL_HINT } from '../result'
+import { pictureTextNote } from '../text-in-picture'
 import { markupFlag, OFFICE_PDF_EDITOR } from './office-routes'
 import type { ExportCall, Produced } from './types'
 
@@ -61,6 +62,8 @@ export interface OfficePdf {
   bytes: Uint8Array
   /** the alerts the editor showed while opening or exporting */
   notes: string[]
+  /** a document's texts that are in the page pictures only */
+  pictureTexts?: string[]
   /** a workbook's: the sheets printed, in order */
   sheets?: string[]
 }
@@ -94,6 +97,7 @@ export async function officePdf(
   const { made, bytes } = await pagePdf<{
     bytes: number
     notes: string[]
+    pictureTexts?: string[]
     parts?: number[]
     printed?: string[]
   }>(
@@ -105,9 +109,10 @@ export async function officePdf(
     ctx,
     { ...(opts.onProgress ? { onProgress: opts.onProgress } : {}), stallMs: OPEN_WAIT_MS },
   )
-  if (!made.parts) return { bytes, notes: made.notes }
+  const { notes, pictureTexts = [] } = made
+  if (!made.parts) return { bytes, notes, pictureTexts }
   const joined = made.parts.length === 1 ? bytes : await joinPdfs(bytes, made.parts)
-  return { bytes: joined, notes: made.notes, sheets: made.printed ?? [] }
+  return { bytes: joined, notes, sheets: made.printed ?? [] }
 }
 
 /**
@@ -289,6 +294,8 @@ export async function produce(call: ExportCall): Promise<Produced> {
   })
   for (const warning of noteWarnings(made.notes)) call.ctx.warn(warning)
   if (call.to === 'zip') return pageImages(call.input, made.bytes)
+  const inPicture = pictureTextNote(made.pictureTexts ?? [])
+  if (inPicture) call.ctx.warn({ code: 'text_in_picture', message: inPicture })
   return {
     bytes: made.bytes,
     detail: {
@@ -300,4 +307,4 @@ export async function produce(call: ExportCall): Promise<Produced> {
 }
 
 /** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
-export const OFFICE_EXPORT_WARNING_CODES = ['editor_notice'] as const
+export const OFFICE_EXPORT_WARNING_CODES = ['editor_notice', 'text_in_picture'] as const

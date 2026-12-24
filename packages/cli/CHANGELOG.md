@@ -319,6 +319,7 @@
 
 ### Changed
 
+- `convert` of a design, a deck or a `.docx` to PDF warns with `text_in_picture` and names the words that show on a page and that search and copy do not find, such as those of a chart; `text_layer: true` alone read as if all text could be found.
 - `convert` of an `.svg` to PDF names the characters it leaves out (`pdf_export`), and says that some are missing only when some are.
 - `convert --region US` (MCP `convert`'s `region`) reads a CSV as the United States write it: `12/31/2026` is a date and `"1,234.56"` a number. Without a region they stay text, as before.
 - MCP `sheet_read`: `cols` takes column letters (`A,C,E:G`), as `--cols` does; its schema asked for a number, so no call could use it.

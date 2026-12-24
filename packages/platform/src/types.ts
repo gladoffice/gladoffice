@@ -621,12 +621,13 @@ export interface EditorHandle {
    * `settings` are a dialog export's options (Batch convert; conversions.md 10.7): the
    * editor takes what fits its format and its defaults (`exportSettingsFor`) for the rest.
    * `notices`: what the caller should know about the file (a workbook's formulas still
-   * calculating when its PDF was laid out).
+   * calculating when its PDF was laid out). `pictureTexts`: the texts of a PDF that are in its
+   * page pictures only, where search does not find them.
    */
   exportAs?(
     format: string,
     options?: AgentCallOptions & { settings?: ExportSettings },
-  ): Promise<OfficeFile & { infoDropped?: string[]; notices?: string[] }>
+  ): Promise<OfficeFile & { infoDropped?: string[]; notices?: string[]; pictureTexts?: string[] }>
 }
 
 export interface OpenOptions {

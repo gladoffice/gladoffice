@@ -55,7 +55,7 @@ async function exportPreviewPdf(
   try {
     const { renderSheets } = await import('../web/pdf-export/render')
     const fonts = ctx.editor ? documentFonts(ctx.editor) : []
-    const { bytes, substituted } = await renderSheets(
+    const { bytes, substituted, pictureTexts } = await renderSheets(
       sheets,
       isCurrent,
       fonts,
@@ -77,7 +77,7 @@ async function exportPreviewPdf(
       return false
     }
     if (take) {
-      take(bytes)
+      take(bytes, pictureTexts)
       return true
     }
     const ok = await ctx.host.exportFile({ name, bytes, mimeType: 'application/pdf' })

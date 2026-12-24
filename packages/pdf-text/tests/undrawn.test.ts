@@ -2,14 +2,42 @@
 // @vitest-environment jsdom
 // Characters no face draws stay in the page picture on their own (src/words.ts,
 // `keepUndrawnInPicture`), so the rest of their text node is still real text.
-import { afterEach, describe, expect, it } from 'vitest'
-import { keepUndrawnInPicture } from '../src'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { keepUndrawnInPicture, pictureTexts, readWords } from '../src'
+import { layOut, localLoader } from './helpers'
 
-afterEach(() => document.body.replaceChildren())
+afterEach(() => {
+  vi.restoreAllMocks()
+  document.body.replaceChildren()
+})
 
 /** draws Latin, CJK and the punctuation around them; no emoji */
 const drawable = (codePoint: number) =>
   codePoint < 0x2000 || (codePoint >= 0x3000 && codePoint < 0xa000)
+
+describe('pictureTexts', () => {
+  it('lists the words that show and are in the page picture only', async () => {
+    layOut()
+    const at = (y: number, style = '') =>
+      `data-rect="0,${y},300,12" style="color: rgb(0, 0, 0); font-size: 10px; ${style}"`
+    document.body.innerHTML =
+      `<div data-rect="0,0,400,100" style="overflow-x: visible; overflow-y: visible">` +
+      `<p ${at(0)}>Read</p><svg data-rect="0,20,300,12"><text ${at(20)}>North 12</text></svg>` +
+      `<p ${at(40)}>สวัสดี and Latin</p><p ${at(60, 'opacity: 0')}>Unseen</p>` +
+      `<p ${at(60, 'visibility: hidden')}>Hidden</p><p ${at(60)}>•</p><p ${at(200)}>Off</p></div>`
+    const page = document.body.firstElementChild as HTMLElement
+    const face = { url: '/LiberationSans-Regular.ttf', bold: false, italic: false }
+    let left: string[] = []
+    const words = await readWords(
+      page,
+      () => [face],
+      localLoader,
+      (nodes) => (left = pictureTexts(page, new Set(nodes))),
+    )
+    expect(words.map((word) => word.text)).toEqual(['Read', '•'])
+    expect(left).toEqual(['North 12', 'สวัสดี and Latin'])
+  })
+})
 
 describe('keepUndrawnInPicture', () => {
   it('wraps only the characters no face draws, a whole emoji at a time', () => {
