@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 /** One texture element per page from the texture item (docs/spec/stylepick.md 5.8.7). */
 import type { ArtboardDocument, CanvasElement, Page } from '@gladoffice/artboard/model'
+import { sampleId } from '@gladoffice/artboard/utils/sample'
 import { fnv1a } from '../hash'
 import { textureTile } from '../items/texture'
 import type { WriteCtx } from './text'
 
 /**
  * Removes the page's top-level textures and inserts the style's one above the leading grounds,
- * with a fixed id; a page whose texture the user set is left as it is, and masters get none.
+ * with a sample's fixed id; a page whose texture the user set is left as it is, and masters get none.
  * Whether the page now has the style's texture (none included).
  */
 export function writeTexture(
@@ -26,7 +27,7 @@ export function writeTexture(
   let at = 0
   while (page.elements[at]?.deco === 'ground') at++
   const texture = {
-    id: `${page.id}-texture`,
+    id: '',
     type: 'shape',
     deco: 'texture',
     shapeId: 'rect',
@@ -41,6 +42,7 @@ export function writeTexture(
     strokeWidth: 0,
     fillImage: { src: tile.src, mode: 'tile', tile: tile.tile },
   } as CanvasElement
+  texture.id = sampleId(texture, `${page.id}-texture`)
   page.elements.splice(at, 0, texture)
   return true
 }

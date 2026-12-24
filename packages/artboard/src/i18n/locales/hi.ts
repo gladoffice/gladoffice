@@ -1577,12 +1577,8 @@ export default {
   'Keeps your content': 'आपकी सामग्री बनी रहती है',
   'Use the template’s sample content': 'टेम्पलेट की नमूना सामग्री इस्तेमाल करें',
   'Replaces every slide': 'हर स्लाइड को बदल देता है',
-  'Template applied. Moved to the notes: {count}.':
-    'टेम्पलेट लागू किया गया। नोट्स में ले जाया गया: {count}।',
   'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'टेम्पलेट लागू किया गया। बिना फ़्रेम वाली इमेज या ऑब्जेक्ट, अपने आकार में रखे गए: {count}।',
-  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
-    'टेम्पलेट लागू किया गया। नोट्स में ले जाया गया: {notes}। अपने आकार में रखी गई इमेज या ऑब्जेक्ट: {placed}।',
   'Apply to every page': 'हर पेज पर लागू करें',
   'Apply to this page': 'इस पेज पर लागू करें',
   'Template applied. Text with no place in it is on new pages: {count}.':

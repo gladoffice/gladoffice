@@ -1580,12 +1580,8 @@ export default {
   'Keeps your content': 'Behält Ihre Inhalte',
   'Use the template’s sample content': 'Beispielinhalte der Vorlage verwenden',
   'Replaces every slide': 'Ersetzt alle Folien',
-  'Template applied. Moved to the notes: {count}.':
-    'Vorlage angewendet. In die Notizen verschoben: {count}.',
   'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'Vorlage angewendet. Bilder oder Objekte ohne Rahmen, in ihrer Größe beibehalten: {count}.',
-  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
-    'Vorlage angewendet. In die Notizen verschoben: {notes}. Bilder oder Objekte in ihrer Größe beibehalten: {placed}.',
   'Apply to every page': 'Auf alle Seiten anwenden',
   'Apply to this page': 'Auf diese Seite anwenden',
   'Template applied. Text with no place in it is on new pages: {count}.':
