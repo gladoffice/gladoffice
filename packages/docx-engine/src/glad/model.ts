@@ -74,11 +74,12 @@ declare module '../types' {
   }
 
   interface Run {
+    /** a field without a result, whole as read: the run has no text and stands in an index
+     * entry's slot (an empty `xeTerm`), its instruction in `instrField` */
+    fldXml?: string
     /** A citation's or an unmodeled field's code as read, from its begin run through its
      * separate run (citation-fields.ts); written back in place of a code made from `instrField` */
     fldCodeXml?: string
-    /** what the reader shows for a field without a result, as `text`; never written */
-    fldStandIn?: string
     /** read from a w:fldSimple with these other attributes (w:fldLock...), written back as one */
     fldSimple?: string
     /** an inline content control (w:sdt in a paragraph) around this run, written back around

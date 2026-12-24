@@ -2,8 +2,8 @@
 // What the run reader (extractRuns) keeps of a field whose instruction the model does not
 // know, or whose code is a plugin's: the code as read (Run.fldCodeXml), so an edit of its
 // result writes the field back (docs/spec/docs-citation-fields.md).
-import { RESULT_FORMAT_SKIP } from '../parse'
-import { NO_FIELD_RESULT } from '../parse-props'
+import { REF_INSTR_RE, RESULT_FORMAT_SKIP } from '../parse'
+import { MERGEFIELD_INSTR_RE, NO_FIELD_RESULT, SIMPLE_INLINE_FIELD_RE } from '../parse-props'
 import type { Run } from '../types'
 import {
   attrsOf,
@@ -23,7 +23,8 @@ const SEPARATE = '<w:r><w:fldChar w:fldCharType="separate"/></w:r>'
  * run per child, in order; null for any other run */
 export function fieldCharParts(node: XNode): XNode[] | null {
   const kids = childrenOf(node)
-  if (kids.filter((k) => nameOf(k) === 'w:fldChar').length < 2) return null
+  const chars = kids.filter((k) => nameOf(k) === 'w:fldChar').length
+  if (chars < 2 && !(chars && kids.some((k) => nameOf(k) === 'w:t'))) return null
   const rPr = kids.filter((k) => nameOf(k) === 'w:rPr')
   return kids
     .filter((k) => nameOf(k) !== 'w:rPr')
@@ -39,20 +40,6 @@ export function heldAsHfField(instr: string, code: string, result: string): bool
   if (!HF_FIELD_RE.test(instr) || /<w:t[\s>]/.test(code)) return false
   const shown = result.split('</w:r>').filter((run) => /<w:t[\s>]/.test(run))
   return new Set(shown.map((run) => /<w:rPr>[\s\S]*?<\/w:rPr>/.exec(run)?.[0])).size < 2
-}
-
-/** a field's result `cached`, or what the page shows when the file holds none */
-export const resultOr = (cached: string, standIn: string): Pick<Run, 'text' | 'fldStandIn'> =>
-  cached ? { text: cached } : { text: standIn, fldStandIn: standIn }
-
-/** the text of a result run without what the reader made up for it: the file gets only what
- * the file had or the user typed */
-export function ownText({ text, fldStandIn }: Run): string {
-  if (!fldStandIn) return text
-  // half a merge field's name, as formatting cuts it, is still made up
-  if (text === fldStandIn || (fldStandIn.startsWith('«') && fldStandIn.includes(text))) return ''
-  if (text.startsWith(fldStandIn)) return text.slice(fldStandIn.length)
-  return text.endsWith(fldStandIn) ? text.slice(0, -fldStandIn.length) : text
 }
 
 /** the code, begin through separate, of the field whose runs `nodes` are; `closed` gives a
@@ -75,6 +62,27 @@ function codeOf(nodes: XNode[], closed = false): string | null {
 export function keptCode(nodes: XNode[]): Pick<Run, 'fldCodeXml'> {
   const code = codeOf(nodes)
   return code ? { fldCodeXml: code } : {}
+}
+
+/** fields that show something without a result, or that the reader makes something else of */
+const SHOWN_WITHOUT_RESULT = /^\s*(?:HYPERLINK|FORMCHECKBOX|FORMDROPDOWN|EQ)\b/i
+
+/** a field without a result (`cached`: its result runs), which has no words: one marker, written
+ * back as read; null for any other */
+export function emptyField(instr: string, nodes: XNode[], cached: Run[]): Run | null {
+  if (cached.some((r) => r.text || r.image || r.math)) return null
+  const simple = nameOf(nodes[0]!) === 'w:fldSimple'
+  if (!simple && (SHOWN_WITHOUT_RESULT.test(instr) || !codeOf(nodes, true))) return null
+  const fldXml = nodes.map(serializeXNode).join('')
+  return { text: '', xeTerm: '', instrField: instr.trim(), fldXml }
+}
+
+/** what the page shows for a field without a result, which is no text; '' for any other run */
+export function emptyFieldLabel({ fldXml, instrField = '' }: Partial<Run>): string {
+  const merge = fldXml && MERGEFIELD_INSTR_RE.exec(instrField)
+  if (merge) return `«${merge[1] ?? merge[2]}»`
+  const ref = fldXml && REF_INSTR_RE.exec(instrField)
+  return ref ? (ref[1] ?? ref[2]!) : ''
 }
 
 /** a SET without its bookmark in its result: Word does not draw it, and it goes back as read */
@@ -118,6 +126,15 @@ export function openFieldRuns(
   ]
 }
 
+/** a result in which one run is a tracked deletion and another is not: one run cannot hold it, so
+ * a table cell shows its runs as text, and the save that would write them so is refused
+ * (field-check.ts); in the body such a paragraph is not edited */
+export function partlyDeleted(instr: string, revs: Set<Pick<Run, 'del'> | undefined>): boolean {
+  if (revs.size < 2 || SIMPLE_INLINE_FIELD_RE.test(instr)) return false
+  const deleted = [...revs].filter((rev) => rev?.del).length
+  return deleted > 0 && deleted < revs.size
+}
+
 /** a w:fldSimple's attributes but its instruction (w:fldLock...), as read */
 export const fldSimpleAttrs = (node: XNode): string =>
   Object.entries(attrsOf(node))
@@ -140,7 +157,7 @@ export function otherSimpleField(
     ...Object.fromEntries(
       Object.entries(cached[0] ?? {}).filter(([k]) => !RESULT_FORMAT_SKIP.has(k)),
     ),
-    ...resultOr(cached.map((r) => r.text).join(''), ' '),
+    text: cached.map((r) => r.text).join('') || ' ',
     instrField: instr.trim(),
     fldSimple: fldSimpleAttrs(node),
     ...(dirty ? { fldDirty: true } : {}),

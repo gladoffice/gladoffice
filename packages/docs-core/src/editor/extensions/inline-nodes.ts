@@ -20,8 +20,13 @@ import { withHtmlInertAttributes } from '../html-inert'
 import { hexColor } from '../text-color'
 import { noteMarkText } from '../../note-format'
 import { t } from '../../i18n/locale'
-import { displayMathAlign, type EqLayout, type TextboxListMarker } from '@gladoffice/docx-engine'
-import { KEPT_ATTR } from '../convert/run-kept'
+import {
+  displayMathAlign,
+  emptyFieldLabel,
+  type EqLayout,
+  type TextboxListMarker,
+} from '@gladoffice/docx-engine'
+import { KEPT_ATTR, keptRun } from '../convert/run-kept'
 import {
   INLINE_RULE_CLASS,
   inlineRuleDecls,
@@ -150,7 +155,12 @@ export const DocXeMark = Node.create({
   },
   renderHTML({ node }) {
     // another invisible field or a range's end in an index entry's place
-    if (!node.attrs.term) return ['span', { class: 'doc-kept-mark' }]
+    if (!node.attrs.term) {
+      const label = emptyFieldLabel(keptRun(node.attrs))
+      return label
+        ? ['span', { 'data-field-label': label, title: String(keptRun(node.attrs).instrField) }]
+        : ['span', { class: 'doc-kept-mark' }]
+    }
     return [
       'span',
       {
@@ -856,6 +866,7 @@ export const textboxSubExtensions = withHtmlInertAttributes([
   CtrlCheckboxMark,
   InlineSdtMark,
   DocPtabMark,
+  DocXeMark,
   CheckboxToggleExtension,
   TextStyleMark,
   FormatOffClearExtension,

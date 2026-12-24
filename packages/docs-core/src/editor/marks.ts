@@ -291,7 +291,8 @@ export const RefFieldMark = Mark.create({
   addAttributes() {
     // instr: the original instruction with its switches (null = plain REF name \h); dirty: Word recomputes on open
     const instr = { default: null }
-    return { name: { default: '' }, instr, dirty: { default: false }, kept: KEPT_ATTR }
+    const fieldId = { default: null, rendered: false }
+    return { name: { default: '' }, instr, dirty: { default: false }, fieldId, kept: KEPT_ATTR }
   },
   parseHTML() {
     return [{ tag: 'span[data-ref-field]' }]

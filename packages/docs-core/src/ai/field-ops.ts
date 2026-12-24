@@ -4,6 +4,8 @@ import type { Mark, Node as PmNode } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
 import type { Op, OpDef, OpResult, RunEnv, Target, TopBlock } from './ops'
 import { toBase26Letters, toRoman } from '@gladoffice/i18n/numbering'
+import { emptyFieldLabel } from '@gladoffice/docx-engine'
+import { keptRun } from '../editor/convert/run-kept'
 import { posAfterText } from './after-text'
 
 /**
@@ -482,17 +484,30 @@ interface FieldRun {
   ref: Mark | undefined
 }
 
+/** the mark the result of a field without one gets */
+export function emptyFieldMark(node: PmNode): Mark | null {
+  const { fldXml, instrField = '' } = keptRun(node.attrs)
+  if (!fldXml) return null
+  const { refField, instrField: field } = node.type.schema.marks
+  const name = /^\s*REF\b/.test(instrField) && emptyFieldLabel({ fldXml, instrField })
+  return name
+    ? refField!.create({ name, instr: ` ${instrField} ` })
+    : field!.create({ instr: instrField })
+}
+
 /** one entry per field: adjacent text nodes carrying an equal field mark are the same field */
 function fieldRuns(doc: PmNode): FieldRun[] {
   const out: FieldRun[] = []
   doc.descendants((node, pos) => {
-    if (!node.isText) return true
-    const instr = markOf(node, 'instrField')
-    const ref = markOf(node, 'refField')
+    const empty = emptyFieldMark(node)
+    if (!node.isText && !empty) return true
+    const marks = empty ? empty.addToSet([...inheritedMarks(doc, pos), ...node.marks]) : node.marks
+    const instr = marks.find((m) => m.type.name === 'instrField')
+    const ref = marks.find((m) => m.type.name === 'refField')
     const mark = instr ?? ref
     if (!mark) return true
     const prev = out[out.length - 1]
-    if (prev && prev.end === pos && (prev.instr ?? prev.ref)!.eq(mark)) {
+    if (prev && !empty && prev.end === pos && (prev.instr ?? prev.ref)!.eq(mark)) {
       prev.end += node.nodeSize
       prev.text += node.text ?? ''
       prev.split = true
@@ -501,7 +516,7 @@ function fieldRuns(doc: PmNode): FieldRun[] {
         pos,
         end: pos + node.nodeSize,
         text: node.text ?? '',
-        marks: node.marks,
+        marks,
         split: false,
         instr,
         ref,
@@ -527,6 +542,7 @@ function runUpdateFields(op: Op, env: RunEnv, h: FieldOpHelpers, now = new Date(
         : m,
     )
   const rewrite = (run: FieldRun, value: string, dirty: boolean | null) => {
+    if (!value && !run.text) return
     const text = value || ' '
     const from = tr.mapping.map(run.pos)
     const to = tr.mapping.map(run.end)

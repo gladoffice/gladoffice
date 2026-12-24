@@ -5,8 +5,18 @@ import type { Run } from '@gladoffice/docx-engine'
 
 const KEPT = {
   /** the invisible fields and range ends in an index entry's slot (`xeTerm`) */
-  marker: ['taInstr', 'taRuns', 'tcInstr', 'linkBegin', 'linkEnd', 'rangeMark', 'fldLock'],
-  field: ['fldLock', 'fldBookmarkText', 'fldStandIn'],
+  marker: [
+    'taInstr',
+    'taRuns',
+    'tcInstr',
+    'linkBegin',
+    'linkEnd',
+    'rangeMark',
+    'fldLock',
+    'instrField',
+    'fldXml',
+  ],
+  field: ['fldLock', 'fldBookmarkText'],
   noteRef: ['rawRPr', 'noteRef', 'noteMark'],
   math: ['math'],
   /** a MathType equation number: a protected field drawn as its cached label */
@@ -46,9 +56,7 @@ export const keptLink = (attrs: Attrs): Partial<NonNullable<Run['link']>> =>
 /** what tells two runs' kept fields apart, for the merging and the dirty check */
 export function keptKey(run: Run): unknown[] {
   return [
-    ...[...KEPT.marker, ...KEPT.label, 'fldBookmarkText' as const, 'fldStandIn' as const].map(
-      (key) => run[key] ?? null,
-    ),
+    ...[...KEPT.marker, ...KEPT.label, 'fldBookmarkText' as const].map((key) => run[key] ?? null),
     run.link ? LINK.map((key) => run.link?.[key] ?? null) : null,
     run.eqLayout ?? null,
   ]

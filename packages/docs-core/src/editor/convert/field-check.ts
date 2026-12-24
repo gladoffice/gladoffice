@@ -13,6 +13,8 @@ import {
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import { sameBytes } from '@gladoffice/platform/same-bytes'
 import { strFromU8, unzipSync } from 'fflate'
+import type { PmNode } from '../convert'
+import { keptRun } from './run-kept'
 import { fieldRefusal } from './field-refusal'
 
 /** the fields the readers of the body and the notes turn into something the editor shows and the
@@ -21,8 +23,9 @@ const MODELED = /^(?:XE|REF|STYLEREF|EQ|TOC)\b/i
 /** the header and footer reader keeps page numbers and running heads; any other field is text */
 const HF_MODELED = /^(?:PAGE|NUMPAGES|STYLEREF|DATE|TIME)\b/i
 
+/** a field's markup, and the tracked deletions, which one with a part of its result in one tells */
 const MARK =
-  /<(?:[\w.-]+:)?instrText\b[^>]*?(?:\/>|>([\s\S]*?)<\/(?:[\w.-]+:)?instrText>)|<(\/?)(?:[\w.-]+:)?(fldChar|fldSimple)\b((?:[^>"']|"[^"]*"|'[^']*')*)>/g
+  /<(?:[\w.-]+:)?del\b(?:[^>"']|"[^"]*"|'[^']*')*(?<!\/)>|<(?:[\w.-]+:)?instrText\b[^>]*?(?:\/>|>([\s\S]*?)<\/(?:[\w.-]+:)?instrText>)|<(\/?)(?:[\w.-]+:)?(fldChar|fldSimple)\b((?:[^>"']|"[^"]*"|'[^']*')*)>/g
 
 const attr = (attrs: string, name: string) =>
   new RegExp(`(?:^|\\s)(?:[\\w.-]+:)?${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`).exec(attrs)
@@ -32,8 +35,9 @@ const valueOf = (attrs: string, name: string) => {
   return m ? decode(m[1] ?? m[2] ?? '') : undefined
 }
 
-/** where a field stands: the body, a header or footer, or another part (notes, comments) */
-export type FieldPlace = 'body' | 'hf' | 'other'
+/** where a field stands: the body, a header or footer, or another part (notes, comments); 'all'
+ * counts every field by its code */
+export type FieldPlace = 'body' | 'hf' | 'other' | 'all'
 
 const BEGIN = '<w:fldChar w:fldCharType="begin"/>'
 const SEPARATE = '<w:fldChar w:fldCharType="separate"/>'
@@ -55,11 +59,9 @@ interface Open {
  * reader folds into a link as its target, so a `w:hyperlink` to it written instead counts too.
  */
 function keyOf(f: Open, place: FieldPlace): string | null {
-  // white space collapsed outside quotes only: a quoted target keeps its own
-  const instr = decode(f.instr)
-    .trim()
-    .replace(/("[^"]*")|\s+/g, (_, quoted?: string) => quoted ?? ' ')
+  const instr = codeKey(decode(f.instr))
   if (!instr) return null
+  if (place === 'all') return instr
   if (f.locked) return `locked ${instr}`
   if (place === 'hf') return HF_MODELED.test(instr) ? null : instr
   const link = convertibleHyperlink(instr)
@@ -96,10 +98,12 @@ export function unmodeledFields(xml: string, place: FieldPlace = 'body'): string
   }
   MARK.lastIndex = 0
   for (let m = MARK.exec(xml); m; m = MARK.exec(xml)) {
-    const [, text, close, name, attrs = ''] = m
+    const [mark, text, close, name, attrs = ''] = m
     if (!name) {
       const top = stack.at(-1)
-      if (top && !top.simple && top.code) {
+      if (/^<(?:[\w.-]+:)?del\b/.test(mark)) {
+        if (top) top.xml += '<w:del>'
+      } else if (top && !top.simple && top.code) {
         top.instr += text ?? ''
         top.xml += `<w:instrText>${text ?? ''}</w:instrText>`
       }
@@ -154,15 +158,50 @@ function placeOf(part: string): FieldPlace {
   return /(?:^|\/)(?:footnotes|endnotes|comments)[^/]*\.xml$/i.test(part) ? 'other' : 'body'
 }
 
+/** an instruction as it is compared: white space collapsed outside quotes only, as a quoted
+ * target keeps its own */
+const codeKey = (instr: string) =>
+  instr.trim().replace(/("[^"]*")|\s+/g, (_, quoted?: string) => quoted ?? ' ')
+
+/** the code without the merge fields in a rule, which stand in it as «Name» in the editor */
+const ownCode = (instr: string) => codeKey(instr.replace(/«[^»]*»/g, ''))
+
+/** the code of each field the body of an editor document holds: a field without a result is a node
+ * of its own, one formatted in part is the runs with its id */
+export function heldFields(node: PmNode, seen = new Set<unknown>()): string[] {
+  const { instrField } = keptRun(node.attrs)
+  const own = (node.marks ?? []).flatMap(({ type, attrs = {} }) => {
+    // a form field's box is its text: typed over, the field goes, as in Word
+    if (!/^(?:instr|ref)Field$/.test(type) || attrs.beginXml || seen.has(attrs.fieldId)) return []
+    if (attrs.fieldId) seen.add(attrs.fieldId)
+    else return []
+    return [String(attrs.instr ?? `REF ${String(attrs.name)} \\h`)]
+  })
+  return [
+    ...[...own, ...(instrField ? [instrField] : [])].map(ownCode).filter(Boolean),
+    ...(node.content ?? []).flatMap((child) => heldFields(child, seen)),
+  ]
+}
+
+/** how many fields of each code the XML has, a tracked deletion's too */
+function countCodes(xml: string): Map<string, number> {
+  const counts = new Map<string, number>()
+  for (const field of unmodeledFields(xml.replaceAll('delInstrText', 'instrText'), 'all')) {
+    const key = ownCode(field)
+    counts.set(key, (counts.get(key) ?? 0) + 1)
+  }
+  return counts
+}
+
 const FIELD_MARKUP = ['fldChar', 'fldSimple', 'instrText']
 const relsOf = (part: string) => part.replace(/([^/]*)$/, '_rels/$1.rels')
 
 /**
  * Refuses `written` (the writer's bytes for a save of the file `source`, as opened) when a
  * part of it holds fewer of the fields the editor does not model than the file's part of
- * that name did.
+ * that name did, or the body fewer of the file's codes than the document `held` at the save.
  */
-export function checkFields(source: Uint8Array, written: Uint8Array): void {
+export function checkFields(source: Uint8Array, written: Uint8Array, held: string[]): void {
   // the writer's unchanged-file path returns the file as it was
   if (sameBytes(source, written)) return
   const before = unzipSync(source, { filter: (f) => /\.xml$/i.test(f.name) })
@@ -178,6 +217,16 @@ export function checkFields(source: Uint8Array, written: Uint8Array): void {
   for (const [name, xml] of parts) {
     const out = text(name)
     if (out === xml) continue
+    if (held.length && /^word\/document\d*\.xml$/i.test(name)) {
+      const had = countCodes(xml)
+      const has = countCodes(out)
+      for (const code of held) {
+        if (!had.has(code)) continue
+        const n = has.get(code) ?? 0
+        if (n === 0) throw fieldRefusal(`${name}: ${code.slice(0, 80)}`)
+        has.set(code, n - 1)
+      }
+    }
     const place = placeOf(name)
     const left = new Map<string, number>()
     for (const key of [...unmodeledFields(out, place), ...writtenLinks(out, text(relsOf(name)))])
