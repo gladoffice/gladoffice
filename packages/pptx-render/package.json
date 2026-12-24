@@ -4,6 +4,7 @@
   "license": "Apache-2.0",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "description": "pptx high-fidelity render layer: EMU->px coordinate system, data-driven RenderTree (shapes/pictures/fills/strokes + text layout via opentype.js metrics). Konva adapter is a thin layer on top.",
   "exports": {
     ".": "./src/glad/index.ts",

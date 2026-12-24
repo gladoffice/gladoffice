@@ -4,6 +4,7 @@
   "license": "Apache-2.0",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "description": "pptx parsing (Slide element tree with byte anchors + inheritance resolution), OOXML fragment generation, element-patch save",
   "exports": {
     ".": "./src/glad/index.ts",
