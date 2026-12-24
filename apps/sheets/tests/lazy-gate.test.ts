@@ -35,6 +35,7 @@ function lazyState(overrides: Record<string, unknown> = {}): LazyWorkbookState {
       structuralOps: new Map(),
       sheets: { added: new Map(), removed: new Set() },
       visualAdds: [],
+      pivotAdds: [],
       tableAdds: [],
     },
     loadedRanges: new Map(),
@@ -145,6 +146,7 @@ describe('lazyGateError', () => {
         structuralOps: new Map(),
         sheets: { added: new Set(), removed: new Set() },
         visualAdds: [],
+        pivotAdds: [],
         tableAdds: [
           {
             sheetId: 'sh1',
@@ -276,6 +278,7 @@ describe('lazyGateError', () => {
         structuralOps: new Map(),
         sheets: { added: new Set(['new1']), removed: new Set() },
         visualAdds: [],
+        pivotAdds: [],
         tableAdds: [],
       },
     })

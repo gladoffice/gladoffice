@@ -22,6 +22,7 @@ import {
   pivotSourceSheetName,
 } from '../univer-state'
 import { recordRangeMove } from '../range-move'
+import { pivotAreas } from '../sheet-pivots'
 import { renameChartRefsForSheet } from '../workbook-ops'
 import type { SheetsChrome } from '../../chrome/store.svelte'
 import {
@@ -776,12 +777,13 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
         (event.params as { subUnitId?: string } | undefined)?.subUnitId ??
         runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()?.getSheetId()
       const sheet = state.file.sheets.find((candidate) => candidate.id === subUnitId)
-      if (sheet && sheet.pivotRanges.length > 0) {
+      if (subUnitId !== undefined && pivotAreas(state, subUnitId).length > 0) {
         event.cancel = true
         setMessage(t('appPivotSheetNoStructural'))
         return
       }
-      // The save refuses shifts on a sheet a file PivotTable reads its data from.
+      // The save refuses shifts on a sheet a file's PivotTable reads its data from, and a new
+      // one's area does not move with them.
       if (
         sheet &&
         /^sheet\.command\.(insert|remove)-(row|col)/.test(event.id) &&
@@ -845,7 +847,7 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
         (event.id === MOVE_RANGE_COMMAND ||
           event.id === MOVE_ROWS_COMMAND ||
           RANGE_SHIFT_COMMAND_PATTERN.test(event.id)) &&
-        state.file.sheets.find((candidate) => candidate.id === subUnitId)?.pivotRanges.length
+        pivotAreas(state, subUnitId ?? '').length > 0
       ) {
         event.cancel = true
         setMessage(t('appPivotSheetNoMove'))
@@ -927,7 +929,7 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
       // streamed source; the insert-sheet handler below aliases the copy
       // to its source so the rest streams in like any other sheet.
       const sheet = subUnitId === undefined ? undefined : lazySheetMeta(state, subUnitId)
-      if (sheet && sheet.pivotRanges.length > 0) {
+      if (sheet && pivotAreas(state, sheet.id).length > 0) {
         event.cancel = true
         setMessage(t('appPivotSheetNoDuplicate'))
         return

@@ -4,6 +4,7 @@
 import { parsePivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { t } from '../src/renderer/i18n/locale'
 import type { PivotFieldPicker, SlicerUiState } from '../src/renderer/panel-models'
 import {
   handleCreateSlicer,
@@ -164,15 +165,14 @@ describe.each([
     expect(pivotEditInitial(ctx)).not.toBeNull()
   })
 
-  it('a slicer follows a new PivotTable that an inserted row moved', async () => {
-    const { id, members } = slicer()
-    expect(await f.runOps([{ op: 'insert_rows', sheetId: 'data', row: 1, count: 1 }])).not.toBe(
-      false,
-    )
-    await settle()
-    expect(cells('F5:G5')[0]![1], messages.join()).toBe(15)
-    handleSlicerToggle(ctx, id, members[0]!.member)
-    expect(cells('F3:G5').map((row) => row[1] ?? null)).toEqual([12, 12, null])
-    expect(await saved()).toEqual([{ at: 'F2:G4', source: 'Data!A2:C6', rows: [['West']] }])
+  it("rows do not move and the sheet is not copied under a new PivotTable, as under a file's", async () => {
+    f.messages.length = 0
+    await f.command('sheet.command.insert-row-after')
+    await f.command('sheet.command.copy-sheet')
+    expect(f.messages).toEqual([t('appPivotSheetNoStructural'), t('appPivotSheetNoDuplicate')])
+    const outcome = await f.runOps([{ op: 'insert_rows', sheetId: 'data', row: 1, count: 1 }])
+    expect(outcome.ok).toBe(false)
+    expect(cells('F4:G4')[0]![1]).toBe(15)
+    expect(await saved()).toEqual([{ at: 'F1:G4', source: 'Data!A1:C5', rows: [['East', 'West']] }])
   })
 })

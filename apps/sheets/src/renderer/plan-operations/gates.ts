@@ -17,6 +17,7 @@ import {
 import { MAX_PATCH_ENTRY_BYTES } from '../../shared/desktop-api'
 import { type StringKey, t } from '../i18n/locale'
 import { type PivotEditContext, findPivotAt, pivotEditTarget } from '../pivot-actions'
+import { pivotAreas } from '../sheet-pivots'
 import { type LazyWorkbookState, pivotSourceSheetName, type UniverRuntime } from '../univer-state'
 
 /** A find_replace over cells an earlier op in the batch writes. Its per-cell
@@ -172,7 +173,7 @@ export function lazyGateFailure(
   }
   if (
     (operation.op === 'insert_cells' || operation.op === 'delete_cells') &&
-    state.file.sheets.find((sheet) => sheet.id === sheetId)?.pivotRanges.length
+    pivotAreas(state, sheetId).length > 0
   ) {
     return {
       reason: `${operation.op} is blocked on a sheet with a PivotTable: shifting cells would desync the pivot output.`,
@@ -190,11 +191,11 @@ export function lazyGateFailure(
       }
   }
   if (PIVOT_GATED_OPS.has(operation.op)) {
-    const sheetMeta = state.file.sheets.find((sheet) => sheet.id === sheetId)
-    if (sheetMeta && sheetMeta.pivotRanges.length > 0) {
+    if (pivotAreas(state, sheetId).length > 0) {
+      const name = state.file.sheets.find((sheet) => sheet.id === sheetId)?.name ?? sheetId
       return {
         reason:
-          `Sheet "${sheetMeta.name}" contains a PivotTable — row/column inserts, deletions, and merges ` +
+          `Sheet "${name}" contains a PivotTable — row/column inserts, deletions, and merges ` +
           'are blocked there because a shift would desync the baked pivot output. ' +
           'Make the change on a sheet without pivot tables.',
         messageKey: 'appPivotSheetNoStructural',
