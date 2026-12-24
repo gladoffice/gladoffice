@@ -112,6 +112,8 @@ interface HistoryEntry {
   /** Revision this entry leads to, and the one undoing it returns to. */
   revision: number
   previousRevision: number
+  /** the layers selected before the step */
+  selected: NodeId[]
 }
 
 class DocumentState {
@@ -184,6 +186,7 @@ class DocumentState {
           undoProject: previous.undoProject,
           revision,
           previousRevision: previous.previousRevision,
+          selected: previous.selected,
         },
       ]
     } else {
@@ -196,6 +199,7 @@ class DocumentState {
           undoProject,
           revision,
           previousRevision: this.historyRevision,
+          selected: this.#editor.selection.selectedIds,
         },
       ]
     }
@@ -214,6 +218,12 @@ class DocumentState {
     this.#redoStack = [...this.#redoStack, entry]
     this.project = entry.undoProject
     this.historyRevision = entry.previousRevision
+    const [now, then] = [entry.after.nodes, entry.undoProject.nodes]
+    // grouped, deleted, duplicated…: what is selected now may be gone or no longer meant
+    if (Object.keys({ ...now, ...then }).some((id) => !now[id] || !then[id])) {
+      this.#editor.selection.selectedIds = entry.selected
+      if (entry.selected.length > 0) this.#editor.selection.selectedBoneId = null
+    }
     this.#editor.keepViewState(entry.after)
     this.#changed()
   }
