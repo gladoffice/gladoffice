@@ -277,6 +277,7 @@ export default {
   lossMotion: 'de video van de bewegende foto',
   lossHdr:
     'Bij het opslaan wordt de HDR-gainmap weggelaten, waardoor de foto op een HDR-scherm minder helder lijkt.',
+  restoredFlat: 'Hersteld uit een herstelkopie. Deze aanpassingslagen zijn nu pixels: {layers}',
   lossColors:
     'Kleuren buiten sRGB zijn geconverteerd naar sRGB; bij het opslaan worden de geconverteerde kleuren weggeschreven.',
 } satisfies Record<keyof typeof en, string>

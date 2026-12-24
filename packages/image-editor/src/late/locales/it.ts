@@ -276,6 +276,8 @@ export default {
   lossMotion: 'il video della foto in movimento',
   lossHdr:
     'Il salvataggio omette la mappa di guadagno HDR, quindi la foto appare meno luminosa su uno schermo HDR.',
+  restoredFlat:
+    'Ripristinato da una copia di ripristino. Questi livelli di regolazione ora sono pixel: {layers}',
   lossColors:
     'I colori fuori da sRGB sono stati convertiti in sRGB; il salvataggio scrive i colori convertiti.',
 } satisfies Record<keyof typeof en, string>
