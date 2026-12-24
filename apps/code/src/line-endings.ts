@@ -3,7 +3,8 @@
 // CodeMirror's default splitter breaks lines at a lone CR too and joins them with LF, so
 // an edit anywhere would rewrite every lone CR; an explicit separator splits only on the
 // file's ending, and inserted text takes that ending.
-import { EditorState, type Extension } from '@codemirror/state'
+import { invertedEffects } from '@codemirror/commands'
+import { EditorState, StateEffect, type Compartment, type Extension } from '@codemirror/state'
 
 export type LineEnding = 'LF' | 'CRLF'
 
@@ -51,4 +52,23 @@ const sameEnding = EditorState.transactionFilter.of((tr) => {
 export const lineEndingExtension = (ending: LineEnding): Extension => [
   EditorState.lineSeparator.of(separatorOf(ending)),
   sameEnding,
+]
+
+export const endingIn = (state: EditorState): LineEnding =>
+  state.lineBreak === '\r\n' ? 'CRLF' : 'LF'
+
+/** the person's choice of another ending: one undo step (`endingHistory`) */
+export const setEnding = StateEffect.define<LineEnding>()
+
+/** the ending is a setting, not text, so CodeMirror's history needs to be told of it */
+export const endingHistory = (separator: Compartment): Extension => [
+  EditorState.transactionExtender.of((tr) => {
+    const chosen = tr.effects.find((effect) => effect.is(setEnding))
+    return chosen ? { effects: separator.reconfigure(lineEndingExtension(chosen.value)) } : null
+  }),
+  invertedEffects.of((tr) =>
+    tr.effects.some((effect) => effect.is(setEnding))
+      ? [setEnding.of(endingIn(tr.startState))]
+      : [],
+  ),
 ]

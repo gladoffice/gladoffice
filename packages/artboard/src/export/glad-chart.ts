@@ -5,6 +5,7 @@
 import { CHART_MARKERS, CHART_STYLE_RANGES, type ChartElement } from '../types'
 import { isFontFamilyName, isPlainColor } from '../text/runs'
 import { CHART_PALETTES } from '../chart/data'
+import { LIMITS } from './glad-limits'
 
 const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
 const CHART_MARKER_SET = new Set<string>(CHART_MARKERS)
@@ -17,10 +18,10 @@ const PALETTE_NAMES = new Set(Object.keys(CHART_PALETTES))
 /** Keep a chart's data in shape: strings, finite numbers or null, colours, known options. */
 export function sanitizeChart(el: ChartElement) {
   const c = el.chart as unknown as Record<string, unknown>
-  const str = (v: unknown, max = 500) => (typeof v === 'string' ? v.slice(0, max) : '')
+  const str = (v: unknown) => (typeof v === 'string' ? v.slice(0, LIMITS.name) : '')
   const color = (v: unknown) => (isPlainColor(v) ? v : undefined)
-  const categories = (c.categories as unknown[]).slice(0, 1000).map((v) => str(v))
-  const series = (c.series as unknown[]).slice(0, 255).flatMap((raw) => {
+  const categories = (c.categories as unknown[]).slice(0, LIMITS.chartCategories).map(str)
+  const series = (c.series as unknown[]).slice(0, LIMITS.chartSeries).flatMap((raw) => {
     if (!raw || typeof raw !== 'object') return []
     const s = raw as Record<string, unknown>
     const values = categories.map((_, i) => {

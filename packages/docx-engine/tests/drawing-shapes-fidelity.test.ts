@@ -127,7 +127,7 @@ describe('line width and dash', () => {
     const box = doc.blocks[0].textboxes?.[0]
     expect(box?.prst).toBe('line')
     expect(box?.borderColor).toBe('000000')
-    expect(box?.lineWidthPx).toBe(13.33)
+    expect(box?.borderWidthPx).toBeCloseTo(13.33, 1)
     expect(box?.lineDash).toBe('lgDash')
     // the 1px box grows to hold the stroke, centred on the line, drawn level
     expect(box?.heightPx).toBe(16)
@@ -143,7 +143,7 @@ const lineWsp = (x: number, y: number, cx: number, cy: number, xfrmAttrs = ''): 
   '<a:ln w="19050"><a:solidFill><a:srgbClr val="4F81BD"/></a:solidFill></a:ln></wps:spPr><wps:bodyPr/></wps:wsp>'
 
 describe('groups and canvases', () => {
-  it('a vertical line in a group is drawn as a level line turned a quarter at its place', async () => {
+  it('a vertical line in a group is a band around its stroke at its place', async () => {
     // tdf118693: zero-width connectors in a wpg group were boxes 0px wide
     const group =
       '<w:r><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="2" ' +
@@ -159,13 +159,13 @@ describe('groups and canvases', () => {
     const doc = await parseDocx(await buildDocx({ bodyXml: `<w:p>${group}</w:p>` }))
     const box = doc.blocks[0].textboxes?.find((b) => b.prst === 'line')
     expect(box).toBeDefined()
-    expect(box!.widthPx).toBe(100)
-    expect(box!.heightPx).toBe(12)
-    expect(box!.rotDeg).toBe(90)
+    expect(box!.lineVert).toBe(true)
+    expect(box!.widthPx).toBe(12)
+    expect(box!.heightPx).toBe(100)
     expect(box!.lineDiag).toBeUndefined()
-    // centred on the line: x 100 + 50 - 50, y 0 + 50 - 6 (px)
-    expect(box!.offsetXEmu).toBe(100 * 9525)
-    expect(box!.offsetYEmu).toBe(44 * 9525)
+    // the stroke's own place: x 100 + 50, y 0 (px)
+    expect(box!.offsetXEmu).toBe(150 * 9525)
+    expect(box!.offsetYEmu ?? 0).toBe(0)
   })
 
   it('canvas children sit at their own offsets over the canvas background', async () => {

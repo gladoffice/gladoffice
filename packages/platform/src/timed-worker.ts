@@ -60,6 +60,8 @@ export type ServeHandle<Request, Response> = (
 export interface RunOptions {
   /** the time limit once the worker has loaded; left out, the call has none */
   timeoutMs?: number
+  /** what a worker that is still loading has on top of it (0: one clock); left out, 60 s */
+  loadMs?: number
   /** buffers in the request to move to the worker instead of copying */
   transfer?: Transferable[]
   /** hears each value the handler reports */
@@ -122,7 +124,7 @@ export function createTimedWorker<Request, Response>(
 ): TimedWorker<Request, Response> {
   let worker: WorkerLike | null = null
   let ready = false
-  /** no worker here, or it failed to load: everything runs inline from now on */
+  /** no worker here, or it failed to load: calls run inline, until one fails there too */
   let inlineOnly = false
   let disposed = false
   let nextId = 0
@@ -150,8 +152,8 @@ export function createTimedWorker<Request, Response>(
   /** the clock of call `id`: the load allowance until the worker is ready, then its limit */
   const clock = (id: number, entry: Pending) => {
     clearTimeout(entry.timer)
-    const limit = entry.options.timeoutMs
-    const ms = ready ? limit : (limit ?? 0) + LOAD_ALLOWANCE_MS
+    const { timeoutMs: limit, loadMs = LOAD_ALLOWANCE_MS } = entry.options
+    const ms = ready ? limit : (limit ?? 0) + loadMs
     entry.timer = ms === undefined || !Number.isFinite(ms) ? undefined : expire(id, ms)
   }
   const expire = (id: number, ms: number) =>
@@ -169,8 +171,16 @@ export function createTimedWorker<Request, Response>(
     progress: (value) => progress?.(value),
     transfer: () => {},
   })
-  const runInline = async (request: Request, call: RunOptions): Promise<Response> =>
-    options.inline(request, context(call.progress))
+  const runInline = async (request: Request, call: RunOptions): Promise<Response> => {
+    try {
+      return await options.inline(request, context(call.progress))
+    } catch (error) {
+      // the connection may have been gone for both: a new worker asks the network again, while
+      // the page keeps an import() that failed as failed
+      inlineOnly = false
+      throw error
+    }
+  }
 
   const start = (warming = false): WorkerLike | null => {
     if (worker) return worker
@@ -192,7 +202,7 @@ export function createTimedWorker<Request, Response>(
       if ('ready' in reply) {
         ready = true
         // the calls posted while it loaded: their clocks start now
-        for (const [id, entry] of pending) clock(id, entry)
+        for (const [id, entry] of pending) if (entry.options.loadMs !== 0) clock(id, entry)
         return
       }
       if ('progress' in reply) {

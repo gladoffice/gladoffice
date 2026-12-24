@@ -5,7 +5,7 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import { createDocument, createMedia, createShape } from '@gladoffice/artboard/model'
-import { openPptx, patchSlideTimingXml } from '@gladoffice/pptx-engine'
+import { openPptx, patchSlideTimingXml, patchSlideXml } from '@gladoffice/pptx-engine'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { exportPptx, importPptx, savePptxOnto } from '../src/index'
 import { patchMediaTimingXml } from '../src/media-timing'
@@ -64,12 +64,14 @@ describe.each([
     const opened = await openPptx(await powerPointDeck(slideExt))
     const slide = opened.deck.slides[0]!
     const spid = 2
+    // the slide as it is saved, which has its parts in order
+    const written = (bodySuffix: string) => order(patchSlideXml({ ...slide, bodySuffix }))
     const anim = patchSlideTimingXml(slide.bodySuffix, [
       { spid, effect: 'fade', trigger: 'onClick', durationMs: 500, delayMs: 0 },
     ])
-    expect(order(anim)).toBe(expected(slideExt))
+    expect(written(anim)).toBe(expected(slideExt))
     const loop = patchMediaTimingXml(slide.bodySuffix, [{ spid, kind: 'video', loop: true }])
-    expect(order(loop)).toBe(expected(slideExt))
+    expect(written(loop)).toBe(expected(slideExt))
   })
 
   it('a looping video and a fade animation added to a PowerPoint slide save schema-valid', async () => {

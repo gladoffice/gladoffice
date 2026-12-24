@@ -9,14 +9,13 @@ import { NodeSelection } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
 import { t } from '../../i18n/locale'
 import {
-  ommlFragmentsOf,
-  ommlToMathML,
   patchMathTokens,
   type FieldDisplay,
   type FormulaDisplay,
   type TableModel,
   type TextboxDisplay,
 } from '@gladoffice/docx-engine'
+import { ommlFragmentsOf, ommlToMathML } from '@gladoffice/math-latex'
 import { dropActiveSubEditor, notifySubEditorState, setActiveSubEditor } from '../active-editor'
 import { inlineToRuns, runsToInline, textboxParaSignature, type PmNode as PmJson } from '../convert'
 import { formulaLatex, inlineMathML } from '../equation'

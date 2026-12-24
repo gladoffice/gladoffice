@@ -12,7 +12,7 @@ import {
 import type { CanvasElement } from '../types'
 import { createDocument, createImage } from '../utils/factory'
 import { GLADOFFICE_MIME } from './formats'
-import type { GladReadNotes } from './glad-files'
+import { newNotes, type GladReadNotes } from './glad-files'
 
 const picture =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
@@ -227,9 +227,11 @@ it('writeGlad on the page only posts to the worker', async () => {
   doc.pages[0]!.elements = [createImage({ src: picture })]
   const digest = vi.spyOn(crypto.subtle, 'digest')
   const reply = new Uint8Array([42])
-  const { posted } = page(() => reply)
+  const { posted } = page(() => ({ bytes: reply, resets: ['name: was reset'] }))
 
-  expect(await writeGlad(doc)).toEqual(reply)
+  const notes = newNotes()
+  expect(await writeGlad(doc, undefined, notes)).toEqual(reply)
+  expect(notes.resets).toEqual(['name: was reset'])
   expect(posted).toHaveBeenCalledExactlyOnceWith({
     id: expect.any(Number),
     request: expect.objectContaining({ op: 'write' }),

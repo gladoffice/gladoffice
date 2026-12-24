@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import type { Block, TableCell, TableModel, TextboxDisplay } from '@gladoffice/docx-engine'
+import {
+  effectiveCellBorders,
+  effectiveCellFill,
+  type Block,
+  type TableCell,
+  type TableModel,
+  type TextboxDisplay,
+} from '@gladoffice/docx-engine'
 import { borderDrawnPx, collapsedEdgePx } from '../border-metrics'
 import type { PmNode, PmDocOptions, RunDefaults } from '../convert'
 import {
@@ -130,7 +137,7 @@ export function blockToPmNode(
           previewText: block.previewText ?? '',
           leftOut: block.leftOut ?? null,
           imageDataUrl: block.imageDataUrl ?? null,
-          imageSvg: block.imageSvgDataUrl ?? null,
+          imageSvg: block.imageVectorUrl ?? null,
           oleProgId: block.oleProgId ?? null,
           imageWidthPx: block.imageWidthPx ?? null,
           imageHeightPx: block.imageHeightPx ?? null,
@@ -219,8 +226,9 @@ export function collapsedCellBw(
   index: number,
 ): { l?: number; r?: number } | null {
   const cell = row[index]
-  const l = collapsedEdgePx(cell.borders?.left, row[index - 1]?.borders?.right)
-  const r = collapsedEdgePx(cell.borders?.right, row[index + 1]?.borders?.left)
+  const own = effectiveCellBorders(cell)
+  const l = collapsedEdgePx(own?.left, effectiveCellBorders(row[index - 1] ?? {})?.right)
+  const r = collapsedEdgePx(own?.right, effectiveCellBorders(row[index + 1] ?? {})?.left)
   if (l === undefined && r === undefined) return null
   return { ...(l !== undefined ? { l } : {}), ...(r !== undefined ? { r } : {}) }
 }
@@ -244,9 +252,10 @@ export function cellClipTwips(
   const padTop = cell.cellMarTwips?.top ?? model.cellMarTwips?.top ?? 0
   const padBottom = cell.cellMarTwips?.bottom ?? model.cellMarTwips?.bottom ?? 0
   // collapsed borders straddle the row edges: half of each eats into the row height
-  const bTop = cell.borders?.top ?? (rowIndex === 0 ? model.borders?.top : model.borders?.insideH)
+  const lines = effectiveCellBorders(cell)
+  const bTop = lines?.top ?? (rowIndex === 0 ? model.borders?.top : model.borders?.insideH)
   const bBottom =
-    cell.borders?.bottom ??
+    lines?.bottom ??
     (last === model.rows.length - 1 ? model.borders?.bottom : model.borders?.insideH)
   const borderTwips = Math.round(((cellBorderPx(bTop) + cellBorderPx(bBottom)) / 2) * 15)
   return Math.max(0, h - padTop - padBottom - borderTwips)
@@ -303,7 +312,8 @@ export function tableModelToPmNode(
     ? model.colWidthsTwips.map((width) => Math.max(1, Math.round(width / 15)))
     : model.colWidthsPct?.map((width) => Math.max(24, Math.round(width * 6.24)))
   const hasHeaderRow =
-    model.rows.length > 1 && model.rows[0].every((cell) => cell.bold || cell.fill !== undefined)
+    model.rows.length > 1 &&
+    model.rows[0].every((cell) => cell.bold || effectiveCellFill(cell) !== undefined)
   // w:tblpPr tables taller than any single page cannot float: Word flows/splits
   // them across pages, while the zero-flow-height float model collapses the
   // whole document to one page (137-row glossary, LO batch2 sample 0219).
@@ -376,6 +386,8 @@ export function tableModelToPmNode(
       tblAutoFit: model.autoFit ?? (model.autoLayout ? 'contents' : 'fixed'),
       tblAutoFitEdited: false,
       tblFixedLayout: model.fixedLayout ?? false,
+      tblDrawFixed: model.drawFixed ?? false,
+      bordersFromStyle: model.bordersFromStyle ?? false,
       // w:tblpPr supersedes w:tblInd: a float keeps only the legacy cell-margin hang
       indentTwips:
         tblFloat && !(legacyIndent && marginHungFloat(model)) ? null : (model.indentTwips ?? null),
@@ -423,11 +435,13 @@ export function tableModelToPmNode(
               noWrapSpill: cell.noWrapSpill ?? false,
               tcPrEdited: false,
               fill: cell.fill ?? null,
+              styleFill: cell.styleFill ?? null,
               color: cell.styleColor ?? null,
               bold: cell.styleBold ?? false,
               align: cell.align ?? null,
               vAlign: cell.vAlign ?? null,
               borders: cell.borders ?? null,
+              styleBorders: cell.styleBorders ?? null,
               collapsedBw: collapsedCellBw(row, cellIndex),
               rawTcPr: cell.rawTcPr ?? null,
               cellRevision: cell.cellRevision ?? null,
@@ -463,11 +477,16 @@ function cellContentNodes(cell: TableCell): PmNode[] {
         : null
     const cellSdt =
       'control' in paragraph && paragraph.control ? JSON.stringify(paragraph.control) : null
+    const commentEnds = {
+      ...('commentStarts' in paragraph ? { commentStarts: paragraph.commentStarts } : {}),
+      ...('commentEnds' in paragraph ? { commentEnds: paragraph.commentEnds } : {}),
+    }
     return list
       ? {
           type: 'docListItem',
           attrs: {
             ...formatAttrs(paragraph, paragraph.runs),
+            ...commentEnds,
             markHidden,
             cellSource: pi,
             cellSdt,
@@ -483,6 +502,7 @@ function cellContentNodes(cell: TableCell): PmNode[] {
           type: 'docParagraph',
           attrs: {
             ...formatAttrs(paragraph, paragraph.runs),
+            ...commentEnds,
             markHidden,
             styleId,
             cellSource: pi,

@@ -103,7 +103,7 @@ export function imageFromProtectedAttrs(node: PmNode): NewImage | null {
   asDrawn(image, node.attrs!)
   // an SVG picture keeps its SVG beside the PNG (docs-insert-ui.md, SVG pictures)
   const svg = /^data:image\/svg\+xml;base64,(.+)$/.exec(String(node.attrs?.imageSvg ?? ''))
-  if (svg) image.svg = svg[1]
+  if (svg) image.svgBase64 = svg[1]
   return image
 }
 
@@ -220,23 +220,20 @@ export function imagePatchOf(node: PmNode, original: Block): ImageBlockPatch | n
   if (flipV !== (original.imageFlipV ?? false)) patch.flipV = flipV
   const posH = (node.attrs?.imagePosH as ImageBlockPatch['posH'] | null) ?? null
   const posV = (node.attrs?.imagePosV as ImageBlockPatch['posV'] | null) ?? null
+  // null in the attributes, undefined in the block
+  const rebased =
+    node.attrs.imageRelH != original.imageRelH || node.attrs.imageRelV != original.imageRelV
   if (
     posH &&
     posV &&
-    (posH !== (original.imagePosH ?? null) || posV !== (original.imagePosV ?? null))
+    (rebased || posH !== (original.imagePosH ?? null) || posV !== (original.imagePosV ?? null))
   ) {
     patch.posH = posH
     patch.posV = posV
   }
   // applyImageWrap, which only runs when wrap is in the patch, writes the position pair, an
   // offset the file has no place for and one that counts from another base
-  if (
-    patch.posH ||
-    (patch.posOffsetX !== undefined && original.imageOffsetXEmu == null) ||
-    // null in the attributes, undefined in the block
-    node.attrs.imageRelH != original.imageRelH ||
-    node.attrs.imageRelV != original.imageRelV
-  )
+  if (patch.posH || (patch.posOffsetX !== undefined && original.imageOffsetXEmu == null) || rebased)
     patch.wrap ??= wrap
   return Object.keys(patch).length > 0 ? patch : null
 }

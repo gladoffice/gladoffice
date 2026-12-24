@@ -9,7 +9,7 @@ import { protectActions } from '@/app/protect/protectActions';
 import { documentStore } from '@/app/stores/documentStore';
 import type { Rect } from '@/engine/pdfium/links';
 import { OFF_PAGE_AREA, onVisiblePage } from '@/engine/pdfium/redact';
-import { withPlaces } from '@/engine/pdfium/text-places';
+import { withNotes } from '@/engine/pdfium/text-places';
 import { edited, pageIndex, validRect, type PdfOpDefinition } from './ops';
 import { PdfAgentFailure } from './page-executor';
 import {
@@ -40,10 +40,10 @@ export const PDF_REDACTION_OPS: readonly PdfOpDefinition[] = [
       const open = documentStore.getState().doc;
       if (open && areas.some((area) => !onVisiblePage(open, area.index, area.rect)))
         throw new PdfAgentFailure('invalid', OFF_PAGE_AREA);
-      const places = await protectActions.applyRedactions(false, context.guard, areas);
+      const redacted = await protectActions.applyRedactions(false, context.guard, areas);
       return edited(
-        !!places,
-        withPlaces(`Redacted ${areas.length} area${areas.length === 1 ? '' : 's'}.`, places),
+        !!redacted,
+        withNotes(`Redacted ${areas.length} area${areas.length === 1 ? '' : 's'}.`, redacted),
       );
     },
   },
@@ -55,13 +55,13 @@ export const PDF_REDACTION_OPS: readonly PdfOpDefinition[] = [
       refuseSigned();
       const count = protectActions.redactionCount();
       if (!count) throw new PdfAgentFailure('invalid', 'There are no pending redaction marks.');
-      const places = await protectActions.applyRedactions(
+      const redacted = await protectActions.applyRedactions(
         input.rasterizePages === true,
         context.guard,
       );
       return edited(
-        !!places,
-        withPlaces(`Applied ${count} redaction mark${count === 1 ? '' : 's'}.`, places),
+        !!redacted,
+        withNotes(`Applied ${count} redaction mark${count === 1 ? '' : 's'}.`, redacted),
       );
     },
   },

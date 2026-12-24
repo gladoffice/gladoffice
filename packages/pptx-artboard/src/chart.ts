@@ -2,7 +2,13 @@
 // Editable charts (docs/spec/editors.md, Charts): the artboard's chart data as the
 // engine's ChartModel, drawn by pptx-render's chart layout as SVG, so the editor, the
 // exports and PowerPoint agree.
-import { CHART_PALETTES, comboLayout, type ChartData } from '@gladoffice/artboard/model'
+import {
+  CHART_PALETTES,
+  comboLayout,
+  uid,
+  type ChartData,
+  type ChartElement,
+} from '@gladoffice/artboard/model'
 import type { ChartModel, EmuRect, NewChartKind, NewChartOptions } from '@gladoffice/pptx-engine'
 import {
   buildChartNode,
@@ -32,6 +38,23 @@ const lineFamily = (type: ChartData['type']) =>
 const flatBars = (data: ChartData) =>
   (data.type === 'column' || data.type === 'bar' || data.type === 'combo') && !data.threeD
 
+/** a scatter chart's x values; null where a category is blank or a text */
+const xValues = (data: ChartData) =>
+  data.categories.map((c) => (c.trim() && Number.isFinite(+c) ? +c : null))
+
+/**
+ * A series' values as they are drawn: none for a scatter chart's point without an x, which
+ * the layout and the .pptx writer would each put somewhere of their own. With no x at all
+ * both count the points 1 to n, as Excel does.
+ */
+function drawnValues(data: ChartData, values: (number | null)[]): (number | null)[] {
+  const xs = data.type === 'scatter' ? xValues(data) : []
+  const someX = xs.some((x) => x !== null)
+  return values.map((v, i) =>
+    v == null || !Number.isFinite(v) || (someX && xs[i] === null) ? null : v,
+  )
+}
+
 /** The engine's model of a chart: what pptx-render lays out and the PPTX parser returns. */
 export function chartModel(data: ChartData): ChartModel {
   const pie = data.type === 'pie' || data.type === 'doughnut'
@@ -46,10 +69,10 @@ export function chartModel(data: ChartData): ChartModel {
   }
   const series = (pie ? data.series.slice(0, 1) : data.series).map((s) => ({
     name: s.name,
-    values: s.values.map((v) => (v == null || !Number.isFinite(v) ? null : v)),
+    values: drawnValues(data, s.values),
     ...(hex(s.color) ? { color: hex(s.color) } : {}),
     ...(s.pointColors?.some(hex) ? { pointColors: s.pointColors.map((c) => hex(c)) } : {}),
-    ...(scatter ? { xValues: data.categories.map((c) => (Number.isFinite(+c) ? +c : null)) } : {}),
+    ...(scatter ? { xValues: xValues(data) } : {}),
     ...(lineFamily(data.type) ? lineStyle : {}),
   }))
   // a combo: each series columns or a line, on the primary or the secondary axis
@@ -96,7 +119,10 @@ export function chartModel(data: ChartData): ChartModel {
     series,
     ...(data.legend !== 'none' ? { legendPos: LEGEND[data.legend] } : {}),
     ...(data.dataLabels ? { dataLabels: true } : {}),
-    ...(data.title ? { title: data.title } : {}),
+    // 1.2 times the chart's text, as saved designs have it; the engine's own default is 18 pt
+    ...(data.title
+      ? { title: data.title, titlePt: 1.2 * (data.fontSize ? data.fontSize / PX_PER_PT : 10) }
+      : {}),
     ...(data.type === 'doughnut' ? { holePct: 50 } : {}),
     ...(scatter ? { scatterStyle: 'lineMarker' } : {}),
     ...(data.type === 'radar' ? { radarStyle: 'marker' as const } : {}),
@@ -278,8 +304,7 @@ export function chartRepresentable(m: ChartModel): boolean {
   if (m.holePct && (m.holePct !== 50 || m.series.length > 1)) return false
   if (m.dataLabelCatName || m.dataLabelSeparator !== undefined || m.valAxis2?.numFmt) return false
   // labels outside the slices: the editable model draws them inside
-  if (m.kind === 'pie' && (m.dataLabelPos === 'outEnd' || m.dataLabelPos === 'bestFit'))
-    return false
+  if (m.kind === 'pie' && (m.pieLabelPos === 'outEnd' || m.pieLabelPos === 'bestFit')) return false
   if (m.valAxis?.max !== undefined) return false
   if (!['bar', 'line', 'area', 'pie', 'scatter', 'radar'].includes(m.kind)) return false
   if (m.ofPie || m.area3D || m.stock || m.sunburst || m.categoryGroups?.length) return false
@@ -435,7 +460,7 @@ export function chartOptions(data: ChartData, offset: EmuRect): NewChartOptions 
     ...(bars ? { barDir: data.type === 'bar' ? ('bar' as const) : ('col' as const) } : {}),
     ...(data.title ? { title: data.title } : {}),
     categories: [...data.categories],
-    series: series.map((s) => ({ name: s.name, values: s.values as number[] })),
+    series: series.map((s) => ({ name: s.name, values: drawnValues(data, s.values) as number[] })),
     offset,
     legendPos: data.legend === 'none' ? 'none' : LEGEND[data.legend],
     ...(data.dataLabels ? { dataLabels: true } : {}),
@@ -575,3 +600,15 @@ export function comboXml(xml: string, data: ChartData): string {
   const spPr = /(<c:spPr>(?:(?!<c:ser>)[\s\S])*?<\/c:spPr>)\s*$/.exec(tail)?.[1] ?? ''
   return xml.slice(0, start) + plot + spPr + xml.slice(end)
 }
+
+const MARK = 'com.gladoffice.pptx'
+/** What an imported chart element carries: every copy has it too, on any page or in any deck */
+export const fileChartMark = () => ({ [MARK]: { chart: uid() } })
+export const chartMark = (el: ChartElement): unknown =>
+  (el.extensions?.[MARK] as { chart?: unknown } | undefined)?.chart
+
+/** Gives the chart of `el`, written as the part `chart`, its workbook (./chart-books). False when
+ * it came from a file and has a new one with only its values. */
+export type ChartBooks = (el: ChartElement, chart: string) => boolean
+/** Without the file a chart came from, its workbook is not at hand. */
+export const noChartBooks: ChartBooks = (el) => chartMark(el) === undefined

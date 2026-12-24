@@ -19,10 +19,19 @@ import {
 } from '@gladoffice/platform/package-entries'
 import { packPackage, unpackPackage, type PackageFiles } from '@gladoffice/platform/package-folder'
 import type { ArtboardDocument } from '../types'
+import { normalizeText } from '../text/runs'
+import { forEachDocumentElement } from '../utils/pages'
 import { GLADOFFICE_MIME } from './formats'
 import { documentObject, parseGladModel } from './gladoffice-file'
 import { assemblePackage, nestApp, newNotes, packageJson, type GladReadNotes } from './glad-files'
-import { isOpaque, isPoster, opaqueElement, type OpaqueJson } from './glad-unknown'
+import {
+  gladDocumentForWorker,
+  gladDocumentFromWorker,
+  isOpaque,
+  isPoster,
+  opaqueElement,
+  type OpaqueJson,
+} from './glad-unknown'
 import { GLAD_DOC_KINDS } from './glad-schema'
 import { docFontsOf } from './glad-fonts'
 import type { EmbedFace, FontEmbedSetting } from '@gladoffice/platform/font-embed'
@@ -120,18 +129,51 @@ async function pack(url: string): Promise<{ base64: string; packed: PackedMedia 
   }
 }
 
+/**
+ * The document's JSON as the reader keeps it, so that a file opens as it was written: `notes`
+ * learns what the reader would reset. A document it would refuse is written as it is, with the
+ * refusal in `notes`: a save never fails with the person's work only in the editor
+ * (docs/spec/editors/design.md, Resets are named). A library picture's address, `asset:<file>`,
+ * passes as a picture and stays: the command line finds the file when it opens the design
+ * (docs/spec/ai.md, Template pictures).
+ */
+function readableObject(doc: ArtboardDocument, notes = newNotes()): Record<string, unknown> {
+  const copyOf = (d: ArtboardDocument) => gladDocumentFromWorker(gladDocumentForWorker(d))
+  try {
+    const copy = copyOf(doc)
+    // what the reader tidies in a text (a run's weight equal to its text's) is no loss to tell
+    forEachDocumentElement(copy, (el) => el.type === 'text' && normalizeText(el))
+    const object = documentObject(copy)
+    const resets: string[] = []
+    const picture = 'data:image/png;base64,'
+    const checked = mapStrings(copyOf(object as never), (text) =>
+      text.startsWith('asset:') ? picture + text : text,
+    )
+    const read = documentObject(parseGladModel(checked, { notes: { resets } }))
+    notes.resets?.push(...resets)
+    if (!resets.length) return object
+    return mapStrings(read, (text) =>
+      text.startsWith(`${picture}asset:`) ? text.slice(picture.length) : text,
+    ) as Record<string, unknown>
+  } catch (error) {
+    notes.resets?.push(error instanceof Error ? error.message : String(error))
+    return documentObject(doc)
+  }
+}
+
 /** The entries of the document's package: `mimetype`, `kind` when it has one, its
  * `document.json` and every embedded file once under `media/`. `cache` (one per document)
- * spares unchanged media. */
+ * spares unchanged media; `notes` learns what the file cannot hold (`readableObject`). */
 export async function gladEntries(
   doc: ArtboardDocument,
   cache?: GladMediaCache,
+  notes?: GladReadNotes,
 ): Promise<PackageFiles> {
   const encode = (text: string) => new TextEncoder().encode(text)
   const entries: PackageFiles = new Map([['mimetype', encode(GLADOFFICE_MIME)]])
   if (typeof doc.kind === 'string' && (GLAD_DOC_KINDS as readonly string[]).includes(doc.kind))
     entries.set('kind', encode(doc.kind))
-  const object = documentObject(doc)
+  const object = readableObject(doc, notes)
   const urls = new Set<string>()
   mapStrings(
     object,
@@ -173,12 +215,13 @@ export function gladJsonEntries(doc: ArtboardDocument): Map<string, string> {
   return packageJson(nestApp(documentObject(doc)))
 }
 
-/** The document as a `.glad` package; `cache` (one per document) spares unchanged media. */
+/** The document as a `.glad` package; `cache` and `notes` as `gladEntries` takes them. */
 export async function writeGlad(
   doc: ArtboardDocument,
   cache?: GladMediaCache,
+  notes?: GladReadNotes,
 ): Promise<Uint8Array> {
-  return packPackage(await gladEntries(doc, cache))
+  return packPackage(await gladEntries(doc, cache, notes))
 }
 
 /**

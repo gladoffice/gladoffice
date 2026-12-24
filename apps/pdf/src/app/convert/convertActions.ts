@@ -116,7 +116,7 @@ export const convertActions = {
     target: OfficeTarget,
     dest: { deliver?: Deliver; onProgress?: ExportProgress } = {},
   ): Promise<boolean> {
-    const source = captureCopySource();
+    const source = await captureCopySource();
     if (!source) return false;
     // An unencrypted copy: the converter never needs the document password.
     const bytes = await readDocument('toOffice', (doc) => doc.saveWithoutSecurity());
@@ -159,7 +159,7 @@ export const convertActions = {
     /** JPEG or nothing: no PNG when the browser cannot encode JPEG */
     requireJpeg?: boolean;
   }): Promise<boolean> {
-    const source = captureCopySource();
+    const source = await captureCopySource();
     if (!source) return false;
     const files = await readDocument('toImages', async (doc) => {
       const out: Record<string, Uint8Array> = {};
@@ -201,14 +201,14 @@ export const convertActions = {
   },
 
   async text(pages?: number[]): Promise<string | null> {
-    const source = captureCopySource();
+    const source = await captureCopySource();
     if (!source) return null;
     const text = await readDocument('text', (doc) => documentText(doc, pages));
     return source.isCurrent() ? text : null;
   },
 
   async toText(pages?: number[], deliver: Deliver = saveAs): Promise<boolean> {
-    const source = captureCopySource();
+    const source = await captureCopySource();
     if (!source) return false;
     const text = await readDocument('text', (doc) => documentText(doc, pages));
     if (text === null || !source.isCurrent()) return false;
@@ -217,7 +217,7 @@ export const convertActions = {
 
   async extractImages(pages?: number[], options?: ExtractImagesOptions): Promise<boolean> {
     try {
-      const source = captureCopySource();
+      const source = await captureCopySource();
       if (!source) return saveFailed();
       const images = await readDocument('extractImages', (doc) =>
         extractImages(
@@ -245,7 +245,7 @@ export const convertActions = {
   /** Save one image object (Select tool › Save image as…), in its own format. */
   async saveImage(pageIndex: number, objectIndex: number): Promise<boolean> {
     try {
-      const source = captureCopySource();
+      const source = await captureCopySource();
       if (!source) return saveFailed();
       const [img] =
         (await readDocument('extractImages', (doc) =>

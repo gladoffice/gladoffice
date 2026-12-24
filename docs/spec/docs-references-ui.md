@@ -20,7 +20,9 @@ stop, and lists what the instruction names: the heading levels of `\o` and the s
 (for a name the file has no style of, as a localised Word writes it, the headings of that level);
 missing headings or fields show the existing translated messages without mutation.
 Footnote and endnote insertion dispatch their existing callbacks. Citations use the
-engine formatter, and bibliography insertion retains its heading and source order.
+engine formatter. A bibliography keeps its heading and lists the sources by author, then year, in the
+order of the Region's language, as Sheets sorts texts (`textOrder`); a style that numbers its citations
+lists them by number. One already in the document is never sorted again.
 
 Create Source preserves all five source types, required trimmed title, author, year,
 publisher/journal/site name and the optional website address. Tags remain unique

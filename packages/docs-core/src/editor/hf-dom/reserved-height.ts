@@ -47,7 +47,12 @@ export function hfWithoutPageMarks(value: HeaderFooter): HeaderFooter {
     .map((p) =>
       p.cells
         ? p
-        : { ...p, runs: p.runs.map((r) => ({ ...r, text: strip(r.text) })).filter((r) => r.text) },
+        : {
+            ...p,
+            runs: p.runs
+              .map((r) => ({ ...r, text: strip(r.text) }))
+              .filter((r) => r.text || r.image),
+          },
     )
     // dedicated page-number paragraphs go away entirely; table rows and user-typed blank lines stay
     .filter((p, i) => p.cells != null || p.runs.length > 0 || value.paras![i].runs.length === 0)
@@ -56,7 +61,8 @@ export function hfWithoutPageMarks(value: HeaderFooter): HeaderFooter {
       [...p.runs, ...(p.cells?.flatMap((c) => c.paras.flat()) ?? [])].map((r) => r.text).join(''),
     )
     .join('')
-  if (!text) return { ...value, text: '', paras: undefined, pageNumber: false }
+  if (!text && !paras.some((p) => p.runs.some((r) => r.image)))
+    return { ...value, text: '', paras: undefined, pageNumber: false }
   return { ...value, text, paras, pageNumber: false }
 }
 

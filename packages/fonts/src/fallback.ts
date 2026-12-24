@@ -24,9 +24,15 @@ export function fallbackFamilies(family: string, text: string): string[] {
   return info ? fallbacksFor(info.subsets, text) : []
 }
 
+/** A family's name quoted for a `font-family` list. */
+export const cssFamily = (family: string): string => `'${family.replaceAll("'", "\\'")}'`
+
+/** The `font-family` list of an exported page's menu and tokens. */
+export const webStack = (family: string): string => `${cssFamily(family)}, system-ui, sans-serif`
+
 /** The CSS `font-family` list a run in `family` draws with. */
 export function fontStack(family: string): string {
-  const own = `'${family}'`
+  const own = cssFamily(family)
   if (!HOSTED[family]) return `${own}, sans-serif`
   const rest = FALLBACK_ORDER.filter((f) => f !== family).map((f) => `'${f}'`)
   return [own, ...rest, 'sans-serif'].join(', ')

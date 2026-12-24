@@ -43,6 +43,7 @@ import type {
 import { movePage } from '../utils/arrange'
 import { setShowLoop } from '../utils/pages'
 import { resolveKind } from '../export/html/kind'
+import { LIMITS } from '../export/glad-limits'
 import {
   copyBackground,
   hideBackgroundGraphics,
@@ -59,7 +60,7 @@ import {
   pageRef,
   picture,
   pictureOf,
-  styleValue,
+  fontName,
   texture,
   textureOf,
   type OpContext,
@@ -285,8 +286,8 @@ export const SLIDE_OP_SCHEMAS = {
         .record(z.string(), themeColor)
         .optional()
         .describe('"#rrggbb" for any of dk1 lt1 dk2 lt2 accent1–accent6 hlink folHlink'),
-      majorFont: styleValue.optional().describe('heading font family'),
-      minorFont: styleValue.optional().describe('body font family'),
+      majorFont: fontName.optional().describe('heading font family'),
+      minorFont: fontName.optional().describe('body font family'),
     })
     .describe(
       "Apply a theme to the whole document: colours equal to the old theme's slots and text in its fonts take the new ones",
@@ -324,11 +325,15 @@ export const SLIDE_OP_SCHEMAS = {
     .object({
       op: z.literal('addSection'),
       page: pageRef.describe('its first slide: a 0-based index or id'),
-      name: z.string().min(1),
+      name: z.string().min(1).max(LIMITS.name),
     })
     .describe('Start a section at a slide. Returns its id'),
   renameSection: z
-    .object({ op: z.literal('renameSection'), id: z.string(), name: z.string().min(1) })
+    .object({
+      op: z.literal('renameSection'),
+      id: z.string(),
+      name: z.string().min(1).max(LIMITS.name),
+    })
     .describe('Rename a section'),
   removeSection: z
     .object({
