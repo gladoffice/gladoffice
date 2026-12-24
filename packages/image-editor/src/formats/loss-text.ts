@@ -27,6 +27,12 @@ const WORDS: Record<Exclude<Loss, 'colors' | 'hdr'>, LateKey> = {
   motion: 'lossMotion',
 }
 
+/** which adjustment layers a recovery copy brought back as pixels (Recovery copies) */
+export async function flattenedText(names: readonly string[], lang: string): Promise<string> {
+  const list = new Intl.ListFormat(lang, { type: 'conjunction' }).format(names)
+  return (await lateTexts(lang))('restoredFlat').replace('{layers}', () => list)
+}
+
 /** `asks`: the first Save asks where to save (not in a linked tab) */
 export async function lossText(
   loses: readonly Loss[],

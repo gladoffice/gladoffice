@@ -43,3 +43,12 @@ export function composedText(text: string): {
     },
   }
 }
+
+/** Where `find` stands in `text`, however the accents of either are stored. */
+export function findComposed(text: string, find: string, matchCase = true) {
+  const whole = composedText(text)
+  const wanted = find.normalize('NFC').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return [...whole.text.matchAll(new RegExp(wanted, matchCase ? 'g' : 'gi'))].flatMap(
+    (m) => (m[0] && whole.range(m.index, m.index + m[0].length)) || [],
+  )
+}

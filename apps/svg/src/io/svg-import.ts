@@ -827,7 +827,12 @@ export function* importSvgSteps(
   if (stylesheet.kept.length > 0) {
     // `@keyframes` and the other rules stay; nothing in them may load (Import safety)
     const sheet = sanitizeCss(context.keptCss)
-    if (sheet.stripped) preservation.scriptStripped = true
+    if (sheet.stripped)
+      pushWarning(
+        warnings,
+        'Parts of the stylesheet that load from outside the file, such as a linked font, were removed.',
+        'io.svg.cssStripped',
+      )
     const css = sheet.css
     preservation.head.push(`<style>${css.replaceAll('&', '&amp;').replaceAll('<', '&lt;')}</style>`)
   }

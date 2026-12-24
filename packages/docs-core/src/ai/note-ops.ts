@@ -4,7 +4,7 @@ import type { Editor } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
 import type { NoteInfo, NoteRun } from '@gladoffice/docx-engine'
-import { foldCase } from '../editor/find'
+import { findComposed } from '@gladoffice/platform/composed-text'
 import { posAfterText } from './after-text'
 
 export type NoteKind = 'footnote' | 'endnote'
@@ -26,26 +26,12 @@ export interface AiNotesAccess {
   protectedMarkBlock?(kind: NoteKind, id: string): number | null
 }
 
-/** every occurrence of `find` in `text`, honouring matchCase */
-function occurrences(text: string, find: string, matchCase: boolean): number[] {
-  const hay = matchCase ? text : foldCase(text)
-  const needle = matchCase ? find : foldCase(find)
-  const out: number[] = []
-  let at = hay.indexOf(needle)
-  while (at !== -1) {
-    out.push(at)
-    at = hay.indexOf(needle, at + needle.length)
-  }
-  return out
-}
-
 function replaceAll(text: string, find: string, replace: string, matchCase: boolean): string {
-  const hits = occurrences(text, find, matchCase)
   let out = ''
   let cursor = 0
-  for (const at of hits) {
-    out += text.slice(cursor, at) + replace
-    cursor = at + find.length
+  for (const { start, end } of findComposed(text, find, matchCase)) {
+    out += text.slice(cursor, start) + replace
+    cursor = end
   }
   return out + text.slice(cursor)
 }
@@ -56,9 +42,8 @@ function replaceAll(text: string, find: string, replace: string, matchCase: bool
  */
 function replaceInRuns(runs: NoteRun[], find: string, replace: string, matchCase: boolean): number {
   const joined = runs.map((r) => r.text).join('')
-  const hits = occurrences(joined, find, matchCase)
-  for (const at of [...hits].reverse()) {
-    const end = at + find.length
+  const hits = findComposed(joined, find, matchCase)
+  for (const { start: at, end } of [...hits].reverse()) {
     let offset = 0
     let first = -1
     for (let i = 0; i < runs.length; i++) {
@@ -91,7 +76,7 @@ export function editNoteText(
   replace: string,
   matchCase = true,
 ): { note: NoteInfo; count: number } {
-  const count = occurrences(note.text, find, matchCase).length
+  const count = findComposed(note.text, find, matchCase).length
   if (count === 0) return { note, count }
   const next: NoteInfo = { ...note, text: replaceAll(note.text, find, replace, matchCase) }
   // runs are per paragraph: a match or replacement crossing a paragraph break cannot be patched in them

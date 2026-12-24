@@ -52,8 +52,16 @@ async function openOnDisk(page: Page, name: string, bytes: Uint8Array) {
 async function onDisk(page: Page, name: string): Promise<Buffer | null> {
   const bytes = await page.evaluate(async (name) => {
     const root = await navigator.storage.getDirectory()
-    const handle = await root.getFileHandle(name).catch(() => null)
-    return handle && [...new Uint8Array(await (await handle.getFile()).arrayBuffer())]
+    for (;;) {
+      const handle = await root.getFileHandle(name).catch(() => null)
+      if (!handle) return null
+      try {
+        return [...new Uint8Array(await (await handle.getFile()).arrayBuffer())]
+      } catch (error) {
+        // a file the save replaces between its handle and its read: looks again
+        if ((error as Error).name !== 'NotReadableError') throw error
+      }
+    }
   }, name)
   return bytes && Buffer.from(bytes)
 }
@@ -231,6 +239,24 @@ test('a layered photo comes back with its layers after a reload and saves over i
   expect(saved.equals(photo)).toBe(false)
   expect([saved[0], saved[1], saved.includes('Kamera')]).toEqual([0xff, 0xd8, true])
   expect(await onDisk(page, 'picked-photo.jpeg'), 'no save picker').toBeNull()
+})
+
+test('a restored picture says once which adjustment layer came back as pixels', async ({
+  page,
+}) => {
+  await openOnDisk(page, 'photo.jpeg', await cameraPhoto(page))
+  const opened = await editor(page, 'image')
+  await opened.locator('[data-pe-new-adjustment]').click()
+  await opened.locator('[data-pe-adjustment-desaturate]').click()
+  await expect(opened.locator('[data-pe-layer]')).toHaveCount(2)
+  await expect.poll(() => recoveryBytes(page, 'photo.jpeg')).not.toBeNull()
+
+  await page.reload()
+  const image = await editor(page, 'image')
+  await expect(image.locator('.pe-notice')).toHaveText(
+    'Restored from a recovery copy. These adjustment layers are now pixels: Desaturate',
+  )
+  await expect(image.locator('[data-pe-layer]')).toHaveCount(2)
 })
 
 async function editAndSave(page: Page, name: string, json: string) {

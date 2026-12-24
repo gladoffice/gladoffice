@@ -564,6 +564,13 @@ describe("PDF's idle part", () => {
     expect(nodeView).not.toMatch(/^import[^\n]*chart-svg/m)
   })
 
+  it("the agent's field ops are in Docs' idle chunk, never in its first open", () => {
+    expect(sharedLibraryChunk('/repo/packages/docs-core/src/ai/field-ops.ts')).toBe('docs-text')
+    expect(readFileSync(resolve(repo, 'packages/docs-core/src/ai/ops.ts'), 'utf8')).not.toMatch(
+      /^import (?!type )[^\n]*from '[^']*\/(?:field-ops|more-ops)'/m,
+    )
+  })
+
   it('Docs reads a paste in the idle chunk, never in its first open', () => {
     for (const file of [
       'apps/docs/src/renderer/paste-html.ts',

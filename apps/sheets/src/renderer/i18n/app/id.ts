@@ -291,6 +291,10 @@ export const id = {
     'Rumus direkam — akan disimpan ke file, tetapi hasil di layar mungkin tidak lengkap karena buku kerja besar ini dimuat sebagian secara streaming.',
   appFormulaTooExpensive:
     'Rumus ini mengevaluasi rentang besar per elemen — perhitungannya akan membekukan aplikasi, jadi dibatalkan. Persempit rentang yang dirujuk lalu coba lagi.',
+  appMergeCleared:
+    'Penggabungan hanya mempertahankan nilai pertama. {count, plural, other {# sel}} dikosongkan. Urungkan untuk mengembalikan nilainya.',
+  appMergeClearedNoUndo:
+    'Penggabungan hanya mempertahankan nilai pertama. {count, plural, other {# sel}} dikosongkan. Operasi ini terlalu besar untuk diurungkan.',
   appPivotSheetNoStructural: 'Lembar ini berisi PivotTable — perubahan struktur belum didukung.',
   appPivotSourceNoStructural:
     'PivotTable membaca datanya dari lembar ini — baris, kolom, dan sel tidak dapat disisipkan atau dihapus di sini. Ubah nilai langsung di tempat, atau kerjakan salinannya di lembar lain.',

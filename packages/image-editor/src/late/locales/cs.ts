@@ -276,5 +276,6 @@ export default {
   lossComps: 'kompozice vrstev',
   lossMotion: 'video pohyblivé fotografie',
   lossHdr: 'Uložení vynechá mapu zisku HDR, takže fotografie na obrazovce HDR vypadá méně jasně.',
+  restoredFlat: 'Obnoveno z kopie pro obnovení. Tyto korekční vrstvy jsou nyní pixely: {layers}',
   lossColors: 'Barvy mimo sRGB byly převedeny do sRGB; při uložení se zapíšou převedené barvy.',
 } satisfies Record<keyof typeof en, string>

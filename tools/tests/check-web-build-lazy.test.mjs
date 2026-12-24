@@ -309,6 +309,7 @@ test('the image editor chunks in the built graph: context in the first open, lon
         `${src}editor/long-actions.ts`,
         `${src}editor/modal-answer.ts`,
         `${src}editor/on-use.ts`,
+        `${src}packs/on-use.ts`,
         `${src}paste.ts`,
         `${src}cutout.ts`,
         `${src}formats/PdfPage.svelte?svelte&type=style&lang.css`,

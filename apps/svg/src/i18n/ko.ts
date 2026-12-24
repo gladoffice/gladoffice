@@ -545,7 +545,11 @@ export default {
     '편집기에서 모델링할 수 없는 요소 {count}개를 외부 레이어로 보존했습니다.',
   'io.svg.definitionHoisted': '정의 {count}개를 <defs>로 옮겼습니다.',
   'io.svg.cssUnsupported': '지원되지 않는 CSS 규칙을 스타일시트로 유지했습니다: {selectors}.',
+  'io.svg.cssStripped':
+    '스타일시트에서 연결된 글꼴처럼 파일 외부에서 불러오는 부분을 제거했습니다.',
   'io.svg.scriptStripped': '가져온 마크업에서 스크립트와 이벤트 핸들러를 제거했습니다.',
+  'io.svg.nestedTooDeep':
+    '이 그림은 열 수 없습니다: 그룹이 {levels}단계를 넘게 중첩되어 있습니다. 그림을 만든 앱에서 일부 그룹을 해제하세요.',
   'io.svg.linkedPictures':
     '연결된 이미지 {count}개는 불러오지 않아 빈 상태로 표시됩니다. 주소는 파일에 남아 있습니다.',
   'io.svg.scriptPreserved':

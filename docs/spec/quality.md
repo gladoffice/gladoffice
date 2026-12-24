@@ -948,6 +948,9 @@ none of the parts it loads on use` (`tools/tests/check-web-build.test.mjs`).
     `docs-text` imports it statically, so it comes with that chunk while idle and is in the
     offline copy. The opening reads single parts with `readDocxPartBase64`, which is in
     `zip-load.ts` for this reason (2026-12-22);
+  - the worker that reads Markdown and HTML (`markup-worker` with `marked`), which starts with
+    a paste or such a file (`docsWorkers`, `apps/web/src/kind-build-rules.ts`);
+  - the agent's field ops (docs-shared-agent.md, List numbering, Laziness and budget);
   - the ribbon tabs but Home, the dialogs and the side panels but Find (editors.md, Docs,
     First open), which the idle preload fetches for an open Docs tab (shell.md);
   - React, which only the editors written in it load: its own chunk (`react` in
@@ -1626,9 +1629,17 @@ load`). The shell loads it on first use (the image editor's
   **A stored copy is not copied once more** (2026-12-24, `packages/platform/src/platform.ts`): a
   copy of half an hour of sound (345 MB) holds the page for about 0.4 s. Bytes just read from disk
   and IndexedDB's own clone belong to nobody else, so opening, reading a stored or recovery copy
-  and exporting hand them on, and a save makes one snapshot. IndexedDB's clone itself still holds
-  the page, about 1 s at that size to store and 0.7 s to read: only a worker that stores and
-  reads could take it off the page. Acceptance: `opens and reads a file without one more copy of
+  and exporting hand them on, and a save makes one snapshot. IndexedDB's own clone
+  held the page for about 1 s at that size to store and 0.7 s to read, so more than 8 MiB of bytes
+  is stored and read in parts of 8 MiB, each in its own task (`packages/platform/src/storage.ts`):
+  the value holds `{ parts: length }` in place of its bytes, and the parts lie in the same store
+  under the array keys `[key, offset]`, which no list of keys or values shows. All of it is one
+  transaction, so a page closed half-way keeps the older copy whole. Values stored before are read
+  as they are; the database's version is the same, but an older build cannot read a copy in parts.
+  Acceptance: `stores and reads a large file in parts, one short task each, as one value`, `a
+large file whose buffer is given away while it is stored is not stored`
+  (`packages/platform/tests/storage.test.ts`), `a file over 8 MiB is stored in parts and opens
+whole after a restart` (`e2e/web/recent-files.spec.ts`), `opens and reads a file without one more copy of
 its bytes`, `a save makes one snapshot of the bytes` (`packages/platform/tests/platform.test.ts`).
 
 The work is the same code the page ran: the same bytes, the same document, the same

@@ -69,11 +69,14 @@ unknown-file routing, the shell's own text checks (`kindForFile` for a textual M
 Save As's own-extension rule) take UTF-8 and UTF-16 with a BOM only.
 
 - `TextEncodingName` is `utf-8`, `utf-16le`, `utf-16be`, `gb18030`, `big5`, `shift_jis`,
-  `euc-kr` or `windows-1252`. The UI names them UTF-8, UTF-16 LE, UTF-16 BE, GBK
-  (GB18030), Big5, Shift-JIS, EUC-KR and Western (Windows-1252); these names are not
-  translated.
+  `euc-jp`, `euc-kr`, the Windows code pages 1250 to 1258 and 874, `iso-8859-2` or `koi8-r`.
+  `TEXT_ENCODING_LABELS` is the one table of them: what the UI calls each (Western
+  (Windows-1252), Cyrillic (Windows-1251); not translated) and the pickers' order
+  (`every encoding offered reads and writes back the text of its languages`).
 - `decodeText(bytes, preferred?)` tries, in order: a BOM; strict UTF-8; UTF-16 without a
-  BOM (NUL bytes almost only at even or only at odd offsets, and the text decodes); then
+  BOM (NUL bytes almost only at even or only at odd offsets, or, for Chinese, Japanese and
+  Korean, which have few, over nine tenths of the first 64 KiB everyday characters in one byte
+  order and an eighth with a byte that is not ASCII; and the text decodes); then
   binary is refused (a NUL anywhere, or more than a few C0 control bytes other than tab,
   LF, CR, FF and ESC); then the legacy encodings are scored on the first MiB and the best
   one decodes the whole file. The scoring is the one Sheets used for CSV, moved here
@@ -92,9 +95,10 @@ Save As's own-extension rule) take UTF-8 and UTF-16 with a BOM only.
   letter it is worth its byte, inside a word half a byte more, alone half. UTF-16 comes last: any
   two ASCII letters are also one of its ideographs, and `&` or `'` beside a letter one of its
   dingbats, so it wins only over readings that are not text. A whole UTF-8 sequence hardly ever
-  occurs by chance, so a UTF-8 file cut inside a character stays UTF-8. Central European,
-  Cyrillic and Greek code pages are not offered: such a file opens as Western, which keeps every
-  byte, sign and column, never as East Asian text. A text of two or three characters can still
+  occurs by chance, so a UTF-8 file cut inside a character stays UTF-8. The other
+  code pages are not guessed, only offered: a Central European, Cyrillic or Greek file opens as
+  Western, which keeps every byte, sign and column, never as East Asian text, and _Reopen with
+  encoding_ reads it. A text of two or three characters can still
   be read wrong. Sheets' CSV import calls the same function
   (`packages/xlsx-gateway/src/glad/csv-import.ts`); the scorer in the engine's own
   `gateway/csv-import.ts` is upstream's and nothing of ours calls it. As built: there is no
@@ -106,7 +110,12 @@ Save As's own-extension rule) take UTF-8 and UTF-16 with a BOM only.
   commands keep editing UTF-8 only (they write UTF-8) and refuse other encodings, as
   before. Docs' Markdown, text and HTML sessions read legacy files through the same
   reader and write UTF-8 when the encoding cannot hold an edit.
-- `decodeTextAs(bytes, encoding)` reads the bytes in a named encoding (never fatal).
+- `decodeTextAs(bytes, encoding)` reads the bytes in a named encoding (never fatal). A reading
+  in which some bytes are not valid in the encoding is `lossy`: each shows as U+FFFD, and a
+  save of the edited text loses it. Code & Text (`invalidBytes`, in the status line) and Docs'
+  text formats (the `invalid-bytes` warning) then say so at opening, and the first Save is a
+  Save As (`onSaveAsFirst`; shell.md, A file that must not be saved over), so the original
+  stays. No byte is mapped to a private character. The CLI refuses such a file.
 - `encodeText(text, encoding, bom)` writes every encoding. The legacy ones go through a
   reverse table built once per encoding from `TextDecoder` (no encoder library); it
   returns `null` when the text has a character the encoding cannot hold. GB18030 also
@@ -170,7 +179,9 @@ open as Western`, `… files open in their own encoding, whatever the UI languag
 open as Western, never as East Asian text`, `small Western files with quotes and & keep their
 encoding`, `a UTF-8 file cut inside a character stays UTF-8`
 - `the preferred encoding breaks a tie between legacy encodings`
-- `UTF-16 without a BOM is detected in both byte orders`
+- `UTF-16 without a BOM is detected in both byte orders`, `long Chinese, Japanese and Korean
+UTF-16 without a BOM is detected in both byte orders`, `binary that is even in length and holds
+letters or Chinese is not read as UTF-16`
 - `binary bytes are still refused`
 - `a legacy encoding writes back the bytes it read`
 - `a character the encoding cannot hold makes encodeText return null`
@@ -193,11 +204,15 @@ Acceptance (`apps/code/tests/encoding.test.ts`):
 - `a recovery copy keeps the chosen save encoding after a reload`
 - `text the chosen encoding cannot hold is in a UTF-8 recovery copy, which keeps the choice`
 - `a file's own charset parameter is not a save encoding the user chose`
+- `a file with a byte that is not UTF-8 says so, and its first Save asks where`; in Docs `a text
+file with a byte that is not UTF-8 says so, and its first Save asks where`
+  (`apps/docs/tests/native-derived-document.test.ts`)
 
 Acceptance (`apps/sheets/tests/csv-import.test.ts`, existing tests keep passing):
 `CSV import detects legacy encodings through the platform's detector`.
 
-E2E (`e2e/web/code-encoding.spec.ts`): `a GBK text file opens readable and the status bar
+E2E (`e2e/web/code-encoding.spec.ts`): `a Windows-1251 file is read with Reopen with encoding
+and saved back in it`, `a GBK text file opens readable and the status bar
 pickers change the encoding and the line endings`.
 
 ## 2. Unknown files
@@ -1671,9 +1686,14 @@ pages (`print-pages.ts`). Nothing is re-implemented in the CLI.
     the WOFF2 into it (`@gladoffice/fonts/woff2`, once per process).
   - Files `dist/` already ships beside the bundle (the xlsx engine's WebAssembly, PDFium,
     the font subsetter) are not copied again.
-  - Lazy parts of the editors (KaTeX for equations, three.js for 3D pictures' posters, the
-    image editor) stay separate chunks, read only for a document that needs them. The
-    ribbon stays: it is part of the editor's mount the export runs.
+  - No image editor, cut-out dialog or library searches (2026-12-24, 1.9 MB with their
+    workers, brushes and papers): Docs and Sheets import them only when a person picks Edit
+    picture or Remove background, or an agent searches the picture and SVG libraries, and the
+    page has neither. An import of one on the page fails with the module's name. A document's
+    pictures are read and drawn without them.
+  - Lazy parts of the editors (KaTeX for equations, three.js for 3D pictures' posters) stay
+    separate chunks, read only for a document that needs them. The ribbon stays: it is part of
+    the editor's mount the export runs.
 - The CLI answers the page's requests from disk: the input file, the editor's own files
   (workers, WebAssembly, the metric-compatible TrueType faces the PDF embeds, the
   subsetter) and the GladOffice fonts (`/fonts/<family>/<file>` from
@@ -1819,12 +1839,13 @@ module per editor importing shared chunks`, `office pages leave out pdf.js, othe
 hyphenation, the Markdown worker and the .gladdoc and .gladsheet codecs` (the CLI decodes a `.gladdoc` to docx and a `.gladsheet` to xlsx before the page opens it), `the Sheets engine worker on the office page is the engine without its save tasks` (the page opens an xlsx and exports its PDF: the CSV open, the save plan and the Office compatibility repair that Sheets runs in its engine worker are modules that refuse there; the hash and the part-name repair the opening asks for, `part-case-task.ts`, stay), `office pages leave out the Docs .docx save worker and save serialization` (the
 page never saves a .docx; were a build asked for, its fetch of the worker fails and the build
 runs on the page, as with the Markdown worker; the save's serialization, `doc-bytes.ts`, is a
-module that refuses there), `office pages ship each metric-compatible face once, as
-WOFF2`, `a TrueType face the PDF asks for is unpacked from its WOFF2`, `office pages stay
-within 22.1 MB` (21 MB until 2026-11-25; owner decision: +13 KB from Document properties
+module that refuses there), `office pages leave out the image editor, the cut-out dialog and
+the library searches`, `office pages ship each metric-compatible face once, as WOFF2`, `a TrueType face the PDF asks for is unpacked from its WOFF2`, `office pages stay
+within 22.5 MB` (21 MB until 2026-11-25; owner decision: +13 KB from Document properties
 Info (doc-info read/write), which the page may need for PDF metadata; stubbing risks
 silently dropping Info; npm download size impact negligible. 22.1 MB since 2026-12-06, owner
-decision: the md/html/txt → pdf layout page, about 570 KB. Further growth must first find
+decision: the md/html/txt → pdf layout page, about 570 KB. 22.5 MB since 2026-12-15: the
+brush engine; measured 20.6 MB since 2026-12-24, without the image editor. Further growth must first find
 savings, not another raise).
 
 #### SVG drawings (`exports/svg-routes.ts`; agent Alpha pack, 2026-11-18)
@@ -1852,7 +1873,7 @@ PDFium the CLI configures, and `@gladoffice/pdf/html-pdf`):
   picture, as in the app. Without a browser: `unavailable`. The page module (about
   570 KB: html2canvas, DOMPurify, marked and PDFium's script) counts in the office pages'
   budget, raised for it from 21.5 to 22.1 MB (owner decision, 2026-12-06; `office pages stay
-within 22.1 MB`, `office-page.test.ts`).
+within 22.5 MB`, `office-page.test.ts`).
 - pictures (`.png`, `.jpg`, `.jpeg`, `.webp`, `.gif`, `.psd`, `.tif`, `.tiff`, `.tga`, `.bmp`)
   → `pdf`: Images → PDF (`imagesToPdf`) with Batch convert's start values (one page the size
   of the picture). A JPEG is not coded again (EXIF orientation applied), and only one PDFium

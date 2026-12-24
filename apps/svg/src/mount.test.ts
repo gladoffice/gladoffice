@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
 import { serializeSvgFile, readSvgFile } from './io/svg-file'
 import { createDefaultProject, createRect } from './model/factories'
+import { MAX_LEVELS } from './model/levels'
 import type { Project } from './model/types'
 import { Editor as SvgEditor } from './store/editor.svelte'
 import { mountEditor } from './index'
@@ -76,6 +77,17 @@ describe('opening', () => {
     // unedited, it saves as the bytes it was opened from
     expect((await handle!.save())!.bytes).toBe(ctx.file!.bytes)
     handle!.dispose()
+    host.remove()
+  })
+
+  it('groups nested 2,000 deep are refused with a sentence', async () => {
+    const host = document.body.appendChild(document.createElement('div'))
+    const nested = `${'<g>'.repeat(2_000)}${'</g>'.repeat(2_000)}</svg>`
+    await expect(
+      mountEditor(host, context(svgFile(SOURCE.replace('</svg>', nested)))),
+    ).rejects.toThrow(
+      `This drawing cannot be opened: its groups are nested more than ${MAX_LEVELS} levels`,
+    )
     host.remove()
   })
 

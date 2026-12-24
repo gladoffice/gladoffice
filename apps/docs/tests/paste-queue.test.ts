@@ -339,8 +339,10 @@ it(
       arrive()
       expect(await last, steps.join()).toBe(text())
       for (const word of pasted) expect(text().split(word), steps.join()).toHaveLength(2)
-      for (const [bytes, before] of saves)
-        for (const word of before) expect(await bytes, steps.join()).toContain(word)
+      for (const [written, before] of saves) {
+        const words = await written
+        for (const word of before) expect(words, steps.join()).toContain(word)
+      }
     }
   },
 )

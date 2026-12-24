@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import type { Node as PmDocNode } from '@tiptap/pm/model'
 import { generateTocFieldXml, type TocEntry } from '@gladoffice/docx-engine'
+import { findComposed } from '@gladoffice/platform/composed-text'
 import { isEastAsianFontName } from '../../font-list'
 import { isTrackedDeleted } from '../doc-utils'
 import { headingStyleIdFor } from '../heading-style'
@@ -393,7 +394,7 @@ export function textMatches(
   needle: string,
   matchCase: boolean,
   blockDeleted: boolean,
-): Array<{ offset: number; marks: PmDocNode['marks']; struck: boolean }> {
+): Array<{ offset: number; end: number; marks: PmDocNode['marks']; struck: boolean }> {
   // one character per position: text as-is, any other inline node a separator
   let hay = ''
   const runs: Array<{ offset: number; end: number; marks: PmDocNode['marks']; struck: boolean }> =
@@ -411,18 +412,12 @@ export function textMatches(
       hay += '\u0000'.repeat(child.nodeSize)
     }
   })
-  const source = matchCase ? hay : foldCase(hay)
-  const wanted = matchCase ? needle : foldCase(needle)
-  const out: Array<{ offset: number; marks: PmDocNode['marks']; struck: boolean }> = []
-  let at = source.indexOf(wanted)
-  while (at !== -1) {
-    const end = at + wanted.length
-    const touched = runs.filter((r) => r.offset < end && r.end > at)
+  return findComposed(hay, needle, matchCase).flatMap(({ start, end }) => {
+    const touched = runs.filter((r) => r.offset < end && r.end > start)
     const first = touched[0]
-    if (first) out.push({ offset: at, marks: first.marks, struck: touched.some((r) => r.struck) })
-    at = source.indexOf(wanted, end)
-  }
-  return out
+    if (!first) return []
+    return [{ offset: start, end, marks: first.marks, struck: touched.some((r) => r.struck) }]
+  })
 }
 
 export function runSetMatchedFont(op: Op, env: RunEnv): OpResult {
@@ -447,7 +442,7 @@ export function runSetMatchedFont(op: Op, env: RunEnv): OpResult {
       const deleted = isTrackedDeleted(b.node) || isTrackedDeleted(p.node)
       for (const match of textMatches(p.node, text, matchCase, deleted)) {
         const from = contentFrom + match.offset
-        const to = from + text.length
+        const to = contentFrom + match.end
         if (match.struck) {
           skippedDeleted++
         } else if (insideClip(b, from, to)) {

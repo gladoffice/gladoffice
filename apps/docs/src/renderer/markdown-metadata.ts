@@ -7,6 +7,8 @@ import { htmlInert } from '@gladoffice/docs-core/editor/html-inert'
  * markdown-files.ts, so Docs' opening names them without loading the Markdown import.
  */
 export const FILE_TOO_LARGE = 'file-too-large'
+/** bytes not valid in the file's encoding, read as U+FFFD: the first Save asks where */
+export const INVALID_BYTES = 'invalid-bytes'
 export const FILE_TOO_COMPLEX = 'file-too-complex'
 
 /** Syntax containers flattened by the DOCX editing model, retained in document order. */
@@ -72,14 +74,10 @@ export const MarkdownMetadata = Extension.create({
         'docProtected',
         'docTable',
         'docTableCell',
+        'docTableHeader',
       ],
       // pasted HTML never supplies Markdown metadata (html-inert.ts)
       attributes: htmlInert({ markdown: { default: null, rendered: false } }),
-    },
-    {
-      // a line end of the source inside a paragraph, not a break of the text
-      types: ['hardBreak'],
-      attributes: htmlInert({ markdownSoft: { default: null, rendered: false } }),
     },
   ],
   addExtensions: () => [MarkdownCode, MarkdownImage, MarkdownFormula],
