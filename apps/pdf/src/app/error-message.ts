@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { t } from '@/app/i18n.svelte';
+import { isPdfError } from '@/engine/errors';
 import { CopyNotAllowedError } from '@/engine/pdfium/security';
 import { FallbackFontError } from '@/engine/fonts/fallback';
 
@@ -14,6 +15,7 @@ export function errorMessage(error: unknown): string {
     return t(
       error.reason === 'download' ? 'dialogs.error.fontDownload' : 'dialogs.error.fontCoverage',
     );
+  if (isPdfError(error, 'OUT_OF_MEMORY')) return t('dialogs.error.tooLarge');
   console.error(error);
   return t('dialogs.error.unexpected');
 }

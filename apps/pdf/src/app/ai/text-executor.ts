@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { AgentToolDef } from '@gladoffice/platform';
 import { redactExactText } from '@/engine/pdfdoc/page-tools-redaction';
-import { findTextPlaces, type TextPlace } from '@/engine/pdfium/text-places';
+import { findTextPlaces, type Redacted } from '@/engine/pdfium/text-places';
 import { PdfError } from '@/engine/errors';
-import { runBytesOp, type DocumentOpGuard } from '@/app/document/runDocumentOp';
+import { readDocument, runBytesOp, type DocumentOpGuard } from '@/app/document/runDocumentOp';
 import { documentStore } from '@/app/stores/documentStore';
 import { ensureFontsForText } from '@/engine/fonts/fallback';
 import { openForEditing, readPage, serialize } from '@/engine/text/session';
 import { EditTextCommand } from '@/engine/text/commands/EditTextCommand';
+import { encodeJpegInBrowser as encodeJpeg } from '@/engine/text/util/jpegEncoder';
 import { PdfAgentFailure } from './page-executor';
 
 export const PDF_TEXT_TOOLS: readonly AgentToolDef[] = [
@@ -178,15 +179,20 @@ export function executePdfTextOperation(
 export async function executePdfRedaction(
   operations: PdfTextOperation[],
   guard: DocumentOpGuard & { assertCurrent(): void },
-): Promise<TextPlace[] | null> {
+): Promise<Redacted | null> {
   const { password } = documentStore.getState();
+  const pictures = new Set<number>();
+  const removed = new Set<string | number>();
   const ok = await runBytesOp(
     'redactApply',
     async (bytes) => {
       try {
         let output = bytes;
-        for (const operation of operations) {
-          output = await redactExactText(output, operation.index, operation.find, password);
+        for (const { index, find } of operations) {
+          const done = await redactExactText(output, index, find, password, encodeJpeg);
+          output = done.bytes;
+          if (done.picture) pictures.add(index + 1);
+          for (const what of done.removed) removed.add(what);
           guard.assertCurrent();
         }
         return output;
@@ -199,9 +205,8 @@ export async function executePdfRedaction(
     },
     guard,
   );
+  const found = operations.map((operation) => operation.find);
   if (!ok) return null;
-  return findTextPlaces(
-    documentStore.getState().doc!,
-    operations.map((operation) => operation.find),
-  );
+  const places = await readDocument('redactApply', (doc) => findTextPlaces(doc, found));
+  return places && { places, pictures: [...pictures], removed: [...removed] };
 }
