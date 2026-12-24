@@ -24,8 +24,8 @@ interface Parts {
   converted?: boolean
   /** a TIFF's own tags */
   tags?: Tag[]
-  /** a PSD's resolution resource */
-  resolution?: Uint8Array | undefined
+  /** a PSD's settings of the whole document */
+  settings?: [number, Uint8Array][]
 }
 
 const ascii = (s: string) => Uint8Array.from(s, (c) => c.charCodeAt(0))
@@ -42,7 +42,10 @@ const TIFF_SIZES = [282, 283, 296]
 const [XMP_TAG, IPTC_TAG, ICC_TAG] = [700, 33723, 34675]
 
 /** Photoshop's image resources, in a PSD and in a JPEG's APP13 */
-const [RESOLUTION, IPTC, ICC, PSD_EXIF, PSD_XMP] = [1005, 1028, 1039, 1058, 1060]
+const [IPTC, ICC, PSD_EXIF, PSD_XMP] = [1028, 1039, 1058, 1060]
+/** the grid and guides; a PSD's settings: its resolution, light angle and altitude, and pixel shape */
+const GRID = 1032
+const PSD_SETTINGS = [1005, 1037, 1049, 1064, GRID]
 
 /**
  * the EXIF block for an upright picture, without its thumbnail (the picture before the edit);
@@ -142,7 +145,13 @@ function partsOf(b: Uint8Array, raw: boolean): Parts {
       xmp: all.get(PSD_XMP),
       iptc: all.get(IPTC),
       icc: all.get(ICC),
-      resolution: all.get(RESOLUTION),
+      settings: PSD_SETTINGS.flatMap((id): [number, Uint8Array][] => {
+        const data = all.get(id)
+        // the grid without the guides, whose places an edit moves
+        return data
+          ? [[id, id === GRID ? concat([data.subarray(0, 12), new Uint8Array(4)]) : data]]
+          : []
+      }),
     }
   }
   if (jpegSegments(b)) {
@@ -311,7 +320,7 @@ function tiffWith(b: Uint8Array, tags: Tag[]): Uint8Array {
 }
 
 /** our own PSD with the parts among its image resources; its own XMP (psd-text.ts) goes into the carried */
-function psdWith(b: Uint8Array, { exif, xmp, iptc, icc, resolution }: Parts): Uint8Array {
+function psdWith(b: Uint8Array, { exif, xmp, iptc, icc, settings = [] }: Parts): Uint8Array {
   const { start, end, all } = psdResources(b)
   const own = all.get(PSD_XMP)
   const [ours] =
@@ -324,7 +333,7 @@ function psdWith(b: Uint8Array, { exif, xmp, iptc, icc, resolution }: Parts): Ui
     packet = joined === xml ? own : new TextEncoder().encode(joined)
   }
   for (const [id, data] of [
-    [RESOLUTION, resolution],
+    ...settings,
     [IPTC, iptc],
     [ICC, icc],
     [PSD_EXIF, exif],
@@ -402,7 +411,7 @@ function withParts(bytes: Uint8Array, parts: Parts, fromPng: boolean): Uint8Arra
   const icc = parts.icc && isRgbProfile(parts.icc) ? parts.icc : undefined
   const exif = parts.exif && uprightExif(parts.exif, !!parts.converted)
   const xmp = parts.xmp && uprightXmp(parts.xmp)
-  const { iptc, resolution, tags = [] } = parts
+  const { iptc, settings, tags = [] } = parts
   if (tiffAt(bytes, 0)) {
     if (xmp) tags.push([XMP_TAG, 1, xmp])
     if (iptc) tags.push([IPTC_TAG, 7, iptc])
@@ -410,8 +419,8 @@ function withParts(bytes: Uint8Array, parts: Parts, fromPng: boolean): Uint8Arra
     return tags.length ? tiffWith(bytes, tags) : bytes
   }
   if (isPsd(bytes))
-    return exif || xmp || iptc || icc || resolution
-      ? psdWith(bytes, { exif, xmp, iptc, icc, resolution })
+    return exif || xmp || iptc || icc || settings?.length
+      ? psdWith(bytes, { exif, xmp, iptc, icc, settings: settings ?? [] })
       : bytes
   if (!isPng(bytes)) {
     if (!webpChunks(bytes))

@@ -173,18 +173,28 @@ export function decodePsd(file: Uint8Array): {
   if (savedPaths?.length || workPath) loses.add('paths')
   if (layerComps?.list.length) loses.add('comps')
   let ids = 0
+  let empty = 0
   const walk = (list: PsdLayer[], parent: number | undefined) => {
     for (const layer of list) {
       if (layer.placedLayer) loses.add('smartObjects')
       if (layer.blendMode && !FROM_PSD.has(layer.blendMode)) loses.add('blends')
       if (layer.clipping) loses.add('masks')
       const kept: Partial<PsdLayer> = {}
-      const { effects } = layer
+      const { effects, knockout, layerColor, artboard } = layer
       if (effects) {
         kept.effects = effects
         if (effectsPatterned(effects)) loses.add('effects')
         else if (effectsUndrawn(effects, !layer.children && !layer.adjustment))
           undrawn.add('effects')
+      }
+      if (knockout) {
+        kept.knockout = true
+        undrawn.add('knockout')
+      }
+      if (layerColor && layerColor !== 'none') kept.layerColor = layerColor
+      if (artboard) {
+        Object.assign(kept, { artboard, page: `${width}x${height}` })
+        undrawn.add('artboards')
       }
       if ((layer.fillOpacity ?? 1) < 1) {
         kept.fillOpacity = layer.fillOpacity!
@@ -223,6 +233,7 @@ export function decodePsd(file: Uint8Array): {
       const lock = layer.protected
       if (lock && (lock.all || (lock.transparency && lock.composite && lock.position)))
         data.locked = true
+      else if (lock && Object.values(lock).some(Boolean)) kept.protected = lock
       if (layer.children) {
         data.id = ++ids
         data.kind = 'group'
@@ -234,9 +245,13 @@ export function decodePsd(file: Uint8Array): {
         data.psd = layer.adjustment
         if (drawnInPart(layer.adjustment)) undrawn.add('adjustmentParts')
         if (blend && blend !== 'normal' && blend !== 'passThrough') data.blend = blend
-      } else if (layer.imageData || layer.vectorMask) {
+      } else if (layer.imageData || layer.vectorMask || !layer.vectorFill) {
         if (layer.imageData)
           data.pixels = place(layer.imageData, layer.left ?? 0, layer.top ?? 0, width, height)
+        else if (!layer.vectorMask) {
+          data.pixels = blank(width, height)
+          empty++
+        }
         if (blend && blend !== 'normal' && blend !== 'passThrough') data.blend = blend
         const style = styleFromPsd(layer.effects)
         if (style) data.style = style
@@ -254,7 +269,7 @@ export function decodePsd(file: Uint8Array): {
         if (!data.pixels.width) continue
       } else {
         // a fill layer (a colour, gradient or pattern over the whole picture) has no pixels
-        if (layer.vectorFill) loses.add('adjustments')
+        loses.add('adjustments')
         continue
       }
       if (Object.keys(kept).length) data.psdKept = kept
@@ -262,8 +277,8 @@ export function decodePsd(file: Uint8Array): {
     }
   }
   walk(psd.children ?? [], undefined)
-  if (!layers.length && psd.imageData)
-    layers.push({
+  if (layers.length === empty && psd.imageData)
+    layers.splice(0, empty, {
       name: 'Background',
       visible: true,
       opacity: 1,
@@ -316,7 +331,14 @@ export function encodePsd(
   let selected: number | undefined
   const textRecords = new Map<number, TextRecord>()
   for (const [i, layer] of layers.entries()) {
-    const { effects, text, adjustment: _, ...kept } = (layer.psdKept ?? {}) as PsdLayer
+    const {
+      effects,
+      text,
+      artboard,
+      page,
+      adjustment: _,
+      ...kept
+    } = (layer.psdKept ?? {}) as PsdLayer & { page?: string }
     const out: PsdLayer =
       layer.kind === 'group' && layer.id !== undefined
         ? groupOf(layer.id)
@@ -332,6 +354,8 @@ export function encodePsd(
     })
     const styled = layer.kind ? effects : effectsToPsd(layer.style, effects)
     if (styled && Object.keys(styled).length) out.effects = styled
+    // a cropped or resized picture has the boards elsewhere
+    if (artboard && page === `${width}x${height}`) out.artboard = artboard
     if (layer.active) selected = i + 1
     if (layer.locked) out.protected = { transparency: true, composite: true, position: true }
     if (layer.kind === 'group') {

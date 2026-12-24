@@ -178,6 +178,67 @@ describe('type layers', () => {
   })
 })
 
+describe('the layers and the document', () => {
+  it('a colour label, knockout, a lock in part and an empty layer stay', async () => {
+    const { before, after, now, opened } = await resaved([
+      pixels({ layerColor: 'red', knockout: true, protected: { transparency: true } }),
+      { name: 'Retouch', opacity: 0.5 },
+    ])
+    expect(after).toMatchObject({ layerColor: 'red', knockout: true })
+    expect(after.protected).toEqual(before.protected)
+    expect(now.children![1]!.name).toBe('Retouch')
+    expect(opened.undrawn).toEqual(['knockout'])
+  })
+
+  it("the editor's own lock and unlock win over the file's", async () => {
+    const lock = { transparency: true, composite: true, position: true }
+    const open = await resaved([pixels({ protected: lock })], ([l]) => delete l!.locked)
+    expect(open.after.protected?.position ?? false).toBe(false)
+    const shut = await resaved(
+      [pixels({ protected: { transparency: true } })],
+      ([l]) => (l!.locked = true),
+    )
+    expect(shut.after.protected).toMatchObject(lock)
+  })
+
+  it('an artboard stays while the picture keeps its size', async () => {
+    const artboard = { rect: { top: 0, left: 0, bottom: 20, right: 20 }, presetName: 'iPhone' }
+    const board = { name: 'Board', children: [pixels({})], artboard }
+    const { before, after, opened } = await resaved([board])
+    expect(before.artboard).toBeDefined()
+    expect(after.artboard).toEqual(before.artboard)
+    expect(opened.undrawn).toEqual(['artboards'])
+    const smaller = solid(20, 20, [1, 2, 3, 255])
+    const cropped = encodePsd(
+      opened.layers.map((l) => ({ ...l, pixels: smaller })),
+      20,
+      20,
+      smaller,
+    )
+    expect(readPsd(cropped, { useImageData: true }).children![0]!.artboard).toBeUndefined()
+  })
+
+  it('the light, the grid and the pixel shape stay, the guides do not', async () => {
+    const { was, now, opened } = await resaved([pixels({})], undefined, {
+      imageResources: {
+        globalAngle: 45,
+        globalAltitude: 60,
+        pixelAspectRatio: { aspect: 1.5 },
+        gridAndGuidesInformation: {
+          grid: { horizontal: 200, vertical: 100 },
+          guides: [{ location: 2, direction: 'vertical' }],
+        },
+      },
+    })
+    const [a, b] = [was.imageResources!, now.imageResources!]
+    expect([b.globalAngle, b.globalAltitude]).toEqual([45, 60])
+    expect(b.pixelAspectRatio).toEqual(a.pixelAspectRatio)
+    expect(b.gridAndGuidesInformation!.grid).toEqual(a.gridAndGuidesInformation!.grid)
+    expect(b.gridAndGuidesInformation!.guides ?? []).toEqual([])
+    expect(opened.loses).toEqual(['guides'])
+  })
+})
+
 describe('adjustment layers', () => {
   const channel = { a: 315, b: 345, c: 15, d: 45, hue: 40, saturation: 20, lightness: 0 }
   const stop = (color: { r: number; g: number; b: number }, location: number) => ({

@@ -5193,7 +5193,8 @@ fully transparent pixels` (`apps/pdf/tests/engine/convert.test.ts`).
     file's EXIF goes into a saved JPEG, WebP, PNG or PSD, its XMP into those and a TIFF, its
     IPTC into a JPEG, TIFF or PSD (a PSD's own XMP, our texts and paper, joins the carried
     one), and the text tags and resolution of a TIFF and the resolution of a PSD into their own
-    format. Every Save of a tab carries from the file the tab opened, not from what its last
+    format, with a PSD's grid, global light and pixel shape. A PSD's layer colours, partial locks
+    and empty layers stay too. Every Save of a tab carries from the file the tab opened, not from what its last
     Save wrote. The picture is saved upright, so the EXIF and XMP orientation is
     set to 1 (the command line turns a PNG as its EXIF says); the thumbnails in them are
     removed, since they show the picture before the edit
@@ -5223,7 +5224,9 @@ fully transparent pixels` (`apps/pdf/tests/engine/convert.test.ts`).
     except a batch that only sets a PNG's Info. It does not warn of that batch, nor of a
     picture inserted into another.
   - **Kept, not drawn:** a PSD layer's Fill opacity and Blend If and its mask's density and
-    feather. The picture shows without them, as we do not draw them, and a save as PSD writes
+    feather, a layer's knockout, effects we do not draw, settings of adjustment layers ours have no
+    place for, and artboards (these only while the picture keeps the size it was opened at). The
+    picture shows without them, as we do not draw them, and a save as PSD writes
     them back as they were read (`Layer.psdKept`); a layer that another is merged into loses its
     Fill opacity and Blend If, so that the result stays as shown. The notice names them
     (`lossUndrawn`), and the first Save does not ask for them; `image read` warns with the same

@@ -30,6 +30,8 @@ export type Loss =
   | 'outside'
   | 'adjustments'
   | 'adjustmentParts'
+  | 'knockout'
+  | 'artboards'
   | 'guides'
   | 'channels'
   | 'paths'
