@@ -839,6 +839,7 @@ export default {
   Letter: 'Letter',
   'Black and white': 'काला और सफ़ेद',
   'Print hidden slides': 'छिपी हुई स्लाइड प्रिंट करें',
+  'Include hidden slides': 'छिपी हुई स्लाइड शामिल करें',
   'Frame slides': 'स्लाइड पर फ़्रेम लगाएँ',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     'असली टेक्स्ट वाला PDF सहेजने के लिए, प्रिंटर के रूप में “PDF के रूप में सहेजें” चुनें।',

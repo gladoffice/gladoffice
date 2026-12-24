@@ -837,6 +837,7 @@ export default {
   Letter: 'Letter',
   'Black and white': 'Černobíle',
   'Print hidden slides': 'Tisknout skryté snímky',
+  'Include hidden slides': 'Zahrnout skryté snímky',
   'Frame slides': 'Orámovat snímky',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     'Chcete-li uložit PDF se skutečným textem, zvolte jako tiskárnu „Uložit jako PDF“.',

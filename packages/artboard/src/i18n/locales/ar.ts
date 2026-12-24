@@ -833,6 +833,7 @@ export default {
   Letter: 'Letter',
   'Black and white': 'أبيض وأسود',
   'Print hidden slides': 'طباعة الشرائح المخفية',
+  'Include hidden slides': 'تضمين الشرائح المخفية',
   'Frame slides': 'إضافة إطار للشرائح',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     'لحفظ ملف PDF بنص حقيقي، اختر “حفظ بتنسيق PDF” كطابعة.',

@@ -828,6 +828,7 @@ export default {
   Letter: '信纸',
   'Black and white': '黑白',
   'Print hidden slides': '打印隐藏的幻灯片',
+  'Include hidden slides': '包含隐藏的幻灯片',
   'Frame slides': '幻灯片加框',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     '要保存带真实文本的PDF，请选择“另存为PDF”作为打印机。',

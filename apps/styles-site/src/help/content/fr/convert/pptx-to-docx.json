@@ -44,7 +44,7 @@
       "text": "Les notes sont du texte brut, sans gras, listes ni autre mise en forme."
     },
     {
-      "text": "Les diapositives masquées sont incluses. Animations et vidéos apparaissent comme images fixes."
+      "text": "Les diapositives masquées sont exclues, sauf si vous activez « Inclure les diapositives masquées ». Animations et vidéos apparaissent comme images fixes."
     },
     {
       "text": "Toute la présentation est exportée : impossible de choisir une plage ou plusieurs diapositives par ligne."

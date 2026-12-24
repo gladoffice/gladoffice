@@ -835,6 +835,7 @@ export default {
   Letter: '레터',
   'Black and white': '흑백',
   'Print hidden slides': '숨겨진 슬라이드 인쇄',
+  'Include hidden slides': '숨겨진 슬라이드 포함',
   'Frame slides': '슬라이드 테두리',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     '실제 텍스트가 포함된 PDF로 저장하려면 프린터로 “PDF로 저장”을 선택하세요.',

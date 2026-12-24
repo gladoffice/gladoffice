@@ -843,6 +843,7 @@ export default {
   Letter: 'Lettre US',
   'Black and white': 'Noir et blanc',
   'Print hidden slides': 'Imprimer les diapositives masquées',
+  'Include hidden slides': 'Inclure les diapositives masquées',
   'Frame slides': 'Encadrer les diapositives',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     'Pour enregistrer un PDF avec du vrai texte, choisissez « Enregistrer au format PDF » comme imprimante.',

@@ -841,6 +841,7 @@ export default {
   Letter: 'Lettera',
   'Black and white': 'Bianco e nero',
   'Print hidden slides': 'Stampa diapositive nascoste',
+  'Include hidden slides': 'Includi diapositive nascoste',
   'Frame slides': 'Cornice alle diapositive',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     'Per salvare un PDF con testo reale, scegli “Salva come PDF” come stampante.',

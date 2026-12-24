@@ -44,7 +44,7 @@
       "text": "Referentennotizen werden als reiner Text übernommen, ohne Fettdruck, Listen oder andere Formatierung."
     },
     {
-      "text": "Ausgeblendete Folien sind enthalten. Animationen und Videos erscheinen als Standbild."
+      "text": "Ausgeblendete Folien werden ausgelassen, sofern Sie nicht „Ausgeblendete Folien einschließen“ aktivieren. Animationen und Videos erscheinen als Standbild."
     },
     {
       "text": "Die ganze Präsentation wird exportiert: Sie können weder einen Folienbereich noch mehrere Folien pro Zeile wählen."

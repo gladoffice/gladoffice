@@ -843,6 +843,7 @@ export default {
   Letter: 'Carta',
   'Black and white': 'Preto e branco',
   'Print hidden slides': 'Imprimir slides ocultos',
+  'Include hidden slides': 'Incluir slides ocultos',
   'Frame slides': 'Emoldurar slides',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     'Para salvar um PDF com texto real, escolha “Salvar como PDF” como impressora.',

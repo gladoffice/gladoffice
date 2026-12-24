@@ -839,6 +839,7 @@ export default {
   Letter: 'Letter',
   'Black and white': 'Чёрно-белый',
   'Print hidden slides': 'Печатать скрытые слайды',
+  'Include hidden slides': 'Включить скрытые слайды',
   'Frame slides': 'Рамка вокруг слайдов',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     'Чтобы сохранить PDF с настоящим текстом, выберите «Сохранить как PDF» в качестве принтера.',

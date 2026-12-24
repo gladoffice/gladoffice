@@ -844,6 +844,7 @@ export default {
   Letter: 'Carta',
   'Black and white': 'Blanco y negro',
   'Print hidden slides': 'Imprimir diapositivas ocultas',
+  'Include hidden slides': 'Incluir diapositivas ocultas',
   'Frame slides': 'Enmarcar diapositivas',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     'Para guardar un PDF con texto real, elige “Guardar como PDF” como impresora.',

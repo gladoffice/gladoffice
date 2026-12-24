@@ -831,6 +831,7 @@ export default {
   Letter: 'Letter',
   'Black and white': 'שחור-לבן',
   'Print hidden slides': 'הדפסת שקופיות מוסתרות',
+  'Include hidden slides': 'הכללת שקופיות מוסתרות',
   'Frame slides': 'מסגרת לשקופיות',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     'כדי לשמור PDF עם טקסט אמיתי, בחרו “שמירה כ-PDF” כמדפסת.',

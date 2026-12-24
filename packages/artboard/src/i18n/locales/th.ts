@@ -832,6 +832,7 @@ export default {
   Letter: 'Letter',
   'Black and white': 'ขาวดำ',
   'Print hidden slides': 'พิมพ์สไลด์ที่ซ่อนอยู่',
+  'Include hidden slides': 'รวมสไลด์ที่ซ่อนอยู่',
   'Frame slides': 'ใส่กรอบสไลด์',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     'หากต้องการบันทึก PDF ที่มีข้อความจริง ให้เลือก “บันทึกเป็น PDF” เป็นเครื่องพิมพ์',

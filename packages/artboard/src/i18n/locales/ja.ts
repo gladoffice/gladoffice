@@ -835,6 +835,7 @@ export default {
   Letter: 'レター',
   'Black and white': '白黒',
   'Print hidden slides': '非表示スライドを印刷',
+  'Include hidden slides': '非表示スライドを含める',
   'Frame slides': 'スライドを枠で囲む',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     'テキスト付きのPDFとして保存するには、プリンターとして「PDFに保存」を選択してください。',

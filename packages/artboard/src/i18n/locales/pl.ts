@@ -840,6 +840,7 @@ export default {
   Letter: 'Letter',
   'Black and white': 'Czarno-biały',
   'Print hidden slides': 'Drukuj ukryte slajdy',
+  'Include hidden slides': 'Uwzględnij ukryte slajdy',
   'Frame slides': 'Obramuj slajdy',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     'Aby zapisać plik PDF z prawdziwym tekstem, wybierz „Zapisz jako PDF” jako drukarkę.',
