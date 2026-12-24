@@ -466,6 +466,8 @@ export default {
   errorNotAPackage: '‘{name}’ 폴더는 GladOffice 문서 폴더가 아닙니다.',
   errorPermissionsNotKept: '이 파일의 권한을 유지할 수 없습니다. 다른 이름으로 저장하세요.',
   errorFileInUse: '다른 프로그램에서 파일을 사용 중입니다. 다시 시도하세요.',
+  replaceFolderConfirm: '이 폴더에 {name}이(가) 이미 있습니다. 바꾸시겠습니까?',
+  replaceFolder: '바꾸기',
   starFile: '“{name}”에 별표 표시',
   unstarFile: '“{name}”의 별표 해제',
   removeRecent: '목록에서 “{name}” 제거',

@@ -447,6 +447,8 @@ export default {
   errorNotAPackage: '“{name}”不是GladOffice文档文件夹。',
   errorPermissionsNotKept: '无法保留此文件的权限。请换个文件名保存。',
   errorFileInUse: '其他程序正在使用此文件。请重试。',
+  replaceFolderConfirm: '此文件夹中已存在{name}。要替换吗？',
+  replaceFolder: '替换',
   starFile: '为“{name}”加星标',
   unstarFile: '移除“{name}”的星标',
   removeRecent: '从列表中移除“{name}”',

@@ -471,6 +471,8 @@ export default {
   errorNotAPackage: '„{name}“ není složka dokumentu GladOffice.',
   errorPermissionsNotKept: 'Oprávnění tohoto souboru nelze zachovat – uložte ho pod jiným názvem.',
   errorFileInUse: 'Soubor používá jiný program – zkuste to znovu.',
+  replaceFolderConfirm: '„{name}“ už v této složce existuje. Nahradit?',
+  replaceFolder: 'Nahradit',
   starFile: 'Označit „{name}“ hvězdičkou',
   unstarFile: 'Odebrat hvězdičku u „{name}“',
   removeRecent: 'Odebrat „{name}“ ze seznamu',

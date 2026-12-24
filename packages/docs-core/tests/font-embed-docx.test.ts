@@ -4,7 +4,14 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
-import { deobfuscateOdttf, isSfnt, parseDocx, parseFontTable } from '@gladoffice/docx-engine'
+import {
+  buildBlankDocx,
+  deobfuscateOdttf,
+  isSfnt,
+  parseDocx,
+  parseFontTable,
+  saveDocx,
+} from '@gladoffice/docx-engine'
 import type { EmbedFace, FontEmbedSetting } from '@gladoffice/platform/font-embed'
 import { validateOoxml, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { embedDocxFonts, obfuscateOdttf, readDocxFontEmbedding } from '../src/font-embed/docx'
@@ -314,4 +321,30 @@ describe('embedDocxFonts', () => {
       expect(sliceProblems.filter((p) => p.part !== 'word/theme/theme1.xml')).toEqual([])
     },
   )
+})
+
+describe('a new document saved with its settings edited', () => {
+  it('a new docx saved with Used slices and Mirror margins keeps mode 15 and one settings part', async () => {
+    // both writers reuse the blank document's settings part (docs-word-fidelity.md, 17;
+    // review P3 of fix/font-embed-office-b37)
+    const blank = await buildBlankDocx()
+    const edited = await saveDocx(await parseDocx(blank), [{ kind: 'original', docxIndex: 0 }], {
+      mirrorMargins: true,
+    })
+    const slices: FontEmbedSetting = { embed: true, scope: 'slices', families: null }
+    const saved = await embedDocxFonts(edited, [face('Carlito', 'regular', REGULAR)], slices)
+    expect(readDocxFontEmbedding(saved).setting).toMatchObject({ embed: true, scope: 'slices' })
+    const parts = unzipSync(saved)
+    const settings = text(parts, 'word/settings.xml')
+    expect(settings).toMatch(/<w:compatSetting w:name="compatibilityMode"[^>]* w:val="15"\/>/)
+    expect(settings).toMatch(/<w:mirrorMargins\/>/)
+    expect(settings).toMatch(/<w:embedTrueTypeFonts\/>/)
+    const rels = text(parts, 'word/_rels/document.xml.rels')
+    expect(rels.match(/relationships\/settings"/g)).toHaveLength(1)
+    const types = text(parts, '[Content_Types].xml')
+    expect(types.match(/PartName="\/word\/settings\.xml"/g)).toHaveLength(1)
+    expect(Object.keys(parts).filter((name) => /settings/i.test(name))).toEqual([
+      'word/settings.xml',
+    ])
+  })
 })

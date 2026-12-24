@@ -34,6 +34,7 @@ const f = vi.hoisted(() => ({
     get: vi.fn(async () => undefined),
   },
   askSaveFormat: vi.fn(),
+  askConfirm: vi.fn(),
   notify: vi.fn(),
 }))
 vi.mock('@gladoffice/platform', async (original) => ({
@@ -47,6 +48,7 @@ vi.mock('../src/lib/dialogs.svelte', () => ({
   askGesture: vi.fn(),
   askSaveGesture: vi.fn(),
   askSaveFormat: f.askSaveFormat,
+  askConfirm: f.askConfirm,
 }))
 vi.mock('../src/lib/ui.svelte', () => ({ ui: {} }))
 vi.mock('../src/i18n/runtime.svelte', () => ({ t: (key: string) => key, currentLang: () => 'en' }))
@@ -338,6 +340,31 @@ it('a linked Audio tab’s Save As in its project drops the link: its next Save 
     { ...phases, saveAs: false },
   )
   expect(toHost).not.toContainEqual(expect.objectContaining({ type: 'linked-save' }))
+})
+
+it('a folder Save As asks the user before writing into an existing package folder it was not given', async () => {
+  // docs/spec/gladdoc.md, Folder form: the platform resolves the picked folder, the shell asks
+  const tab = await mounted()
+  const folder: SaveFormat = {
+    id: 'gladdoc_folder',
+    extensions: ['gladdoc'],
+    mimeType: 'application/vnd.gladoffice.document+zip',
+    folder: true,
+  }
+  tab.saveFormats = [...formats, folder]
+  f.askSaveFormat.mockResolvedValueOnce(folder)
+  const answers: boolean[] = []
+  f.files.save.mockImplementationOnce(async (file: unknown, options?: unknown) => {
+    const { replaceFolder } = options as { replaceFolder: (name: string) => Promise<boolean> }
+    answers.push(await replaceFolder('Report.gladdoc'))
+    return file
+  })
+  f.askConfirm.mockResolvedValueOnce(false)
+  await workspace.saveTab(tab, true)
+  expect(f.askConfirm).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ message: 'replaceFolderConfirm', confirm: 'replaceFolder' }),
+  )
+  expect(answers).toEqual([false])
 })
 
 /** an Audio project's formats: a flat sound first, then the project as a file and a folder */

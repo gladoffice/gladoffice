@@ -491,6 +491,11 @@ export async function mountEditor(
       }
     },
     saveFormats: () => formats,
+    detached() {
+      // unsaved as a converted file is, until a Save writes it (`saved` clears it)
+      converted = true
+      props.unsaved = true
+    },
     saved(file) {
       // only this editor's own capture marks a revision saved; bytes it did not capture (an
       // outside agent's write rebuilt by the shell) take the name and mark nothing saved

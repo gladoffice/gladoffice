@@ -478,6 +478,8 @@ export default {
   errorPermissionsNotKept:
     'De toegangsrechten van dit bestand kunnen niet behouden blijven. Sla het onder een andere naam op.',
   errorFileInUse: 'Een ander programma gebruikt dit bestand. Probeer het opnieuw.',
+  replaceFolderConfirm: '{name} bestaat al in deze map. Vervangen?',
+  replaceFolder: 'Vervangen',
   starFile: '‘{name}’ een ster geven',
   unstarFile: 'De ster van ‘{name}’ verwijderen',
   removeRecent: '‘{name}’ uit de lijst verwijderen',

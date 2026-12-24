@@ -471,6 +471,8 @@ export default {
   errorNotAPackage: '“{name}” bukan folder dokumen GladOffice.',
   errorPermissionsNotKept: 'Izin file ini tidak dapat dipertahankan — simpan dengan nama lain.',
   errorFileInUse: 'File sedang digunakan oleh program lain — coba lagi.',
+  replaceFolderConfirm: '{name} sudah ada dalam folder ini. Ganti?',
+  replaceFolder: 'Ganti',
   starFile: 'Beri bintang pada “{name}”',
   unstarFile: 'Hapus bintang dari “{name}”',
   removeRecent: 'Hapus “{name}” dari daftar',

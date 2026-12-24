@@ -477,6 +477,8 @@ export default {
   errorPermissionsNotKept:
     'Impossible de conserver les autorisations de ce fichier. Enregistrez-le sous un autre nom.',
   errorFileInUse: 'Un autre programme utilise ce fichier. Réessayez.',
+  replaceFolderConfirm: '{name} existe déjà dans ce dossier. Le remplacer ?',
+  replaceFolder: 'Remplacer',
   errorNotAPackage: '« {name} » n’est pas un dossier de document GladOffice.',
   starFile: 'Marquer « {name} » d’une étoile',
   unstarFile: 'Retirer l’étoile de « {name} »',

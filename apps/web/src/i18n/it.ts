@@ -474,6 +474,8 @@ export default {
   errorPermissionsNotKept:
     'Impossibile mantenere i permessi di questo file. Salvalo con un altro nome.',
   errorFileInUse: 'Il file è in uso da un altro programma. Riprova.',
+  replaceFolderConfirm: '{name} esiste già in questa cartella. Vuoi sostituirlo?',
+  replaceFolder: 'Sostituisci',
   starFile: 'Contrassegna «{name}» con una stella',
   unstarFile: 'Rimuovi la stella da «{name}»',
   removeRecent: 'Rimuovi «{name}» dall’elenco',

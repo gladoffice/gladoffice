@@ -530,6 +530,7 @@ export async function mountInPage(
       if (message.type === 'front') return front.set(message.front)
       if (message.type === 'linked-save' || message.type === 'linked-undo')
         void linkBridge().then((bridge) => bridge.receive(message))
+      else if (message.type === 'detached') handle?.detached?.()
       else if (message.type === 'capture-dropped') captures.drop(message.requestId)
       else if (message.type === 'stop-recovery-copy') handle?.stopRecoveryCopy?.()
       else if (message.type === 'serialize') {

@@ -233,6 +233,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       void linkBridge().then((bridge) => bridge.receive(data))
       return
     }
+    if (data.type === 'detached') return handle?.detached?.()
     if (
       files?.receive(data) ||
       agentHost?.receive(data) ||

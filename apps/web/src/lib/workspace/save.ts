@@ -24,6 +24,7 @@ import { hasSignature } from '@gladoffice/ooxml-repair/has-signature'
 import {
   type SaveFontsChoice,
   askChangedOnDisk,
+  askConfirm,
   askGesture,
   askSaveFormat,
   askSaveGesture,
@@ -690,7 +691,17 @@ export async function saveTab(
           ...(replace ? { replace } : {}),
           ...(target ? { extensions: target.extensions } : {}),
           // a package written as a folder (docs/spec/gladdoc.md, Folder form)
-          ...(target?.folder ? { folder: true } : {}),
+          ...(target?.folder
+            ? {
+                folder: true,
+                // the picked folder holds a package of that name: asked, as a file picker asks
+                replaceFolder: (name: string) =>
+                  askConfirm({
+                    message: t('replaceFolderConfirm', { name }),
+                    confirm: t('replaceFolder'),
+                  }),
+              }
+            : {}),
           ...(git && !copy ? { onEntries: (written) => (entries = written) } : {}),
           // a copy's dialog starts beside the tab's own file (docs/spec/desktop.md)
           ...(copy ? { startFrom: tab.file?.id ?? file.id } : {}),

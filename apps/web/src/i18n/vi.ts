@@ -468,6 +468,8 @@ export default {
   errorNotAPackage: '“{name}” không phải là thư mục tài liệu GladOffice.',
   errorPermissionsNotKept: 'Không thể giữ nguyên quyền của tệp này. Hãy lưu dưới tên khác.',
   errorFileInUse: 'Tệp đang được chương trình khác sử dụng. Hãy thử lại.',
+  replaceFolderConfirm: '{name} đã tồn tại trong thư mục này. Thay thế mục đó?',
+  replaceFolder: 'Thay thế',
   starFile: 'Gắn dấu sao cho “{name}”',
   unstarFile: 'Bỏ dấu sao khỏi “{name}”',
   removeRecent: 'Xóa “{name}” khỏi danh sách',

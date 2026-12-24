@@ -462,6 +462,8 @@ export default {
   errorNotAPackage: '“{name}” ไม่ใช่โฟลเดอร์เอกสาร GladOffice',
   errorPermissionsNotKept: 'รักษาสิทธิ์เดิมของไฟล์นี้ไม่ได้ — โปรดบันทึกด้วยชื่ออื่น',
   errorFileInUse: 'โปรแกรมอื่นกำลังใช้ไฟล์นี้อยู่ — โปรดลองอีกครั้ง',
+  replaceFolderConfirm: 'มี {name} อยู่ในโฟลเดอร์นี้แล้ว ต้องการแทนที่หรือไม่?',
+  replaceFolder: 'แทนที่',
   starFile: 'ติดดาว “{name}”',
   unstarFile: 'นำดาวออกจาก “{name}”',
   removeRecent: 'นำ “{name}” ออกจากรายการ',

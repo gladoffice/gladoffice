@@ -86,14 +86,15 @@ const picture = (bytes: number[]): OfficeFile => ({
 async function mount(tab: Tab, content: () => OfficeFile) {
   let context!: EditorContext
   const undo = vi.fn(() => true)
+  const detached = vi.fn()
   await workspace.mountInPage(tab, document.createElement('div'), async () => ({
     mountEditor: async (_container: HTMLElement, given: EditorContext): Promise<EditorHandle> => {
       context = given
-      return { save: async () => content(), undo, dispose: vi.fn() }
+      return { save: async () => content(), undo, detached, dispose: vi.fn() }
     },
   }))
   expect(tab.mounted).toBe(true)
-  return { context, undo }
+  return { context, undo, detached }
 }
 
 /** the host (Docs) and its picture in a linked Image tab */
@@ -262,6 +263,18 @@ it('closing a host with an unsaved linked tab asks first', async () => {
   await workspace.closeTab(host)
   expect(workspace.findTab(host.id)).toBeUndefined()
   await vi.waitFor(() => expect(tab.link).toBeUndefined())
+})
+
+it('closing the host tells its linked tab it is detached', async () => {
+  // a picture saved into its host is clean in its editor; once the host closes it exists
+  // nowhere, so the editor must show it unsaved (image-editor.md, Linked tab)
+  const { host, tab, edit, editor } = await linked(async () => 'saved')
+  edit([1])
+  expect(await workspace.saveTab(tab)).toBe(true)
+  expect(editor.detached).not.toHaveBeenCalled()
+  await workspace.closeTab(host)
+  await vi.waitFor(() => expect(editor.detached).toHaveBeenCalledTimes(1))
+  expect(tab.dirty).toBe(true)
 })
 
 it('a linked 3D model opens in the 3D editor, not the viewer, and its notices name the 3D model', async () => {

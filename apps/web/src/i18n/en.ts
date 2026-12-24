@@ -417,6 +417,8 @@ export const en = {
   errorPermissionsNotKept: "This file's permissions can't be kept — save under another name.",
   // a desktop save on Windows refused: another program holds the file (a sharing violation)
   errorFileInUse: 'The file is in use by another program — try again.',
+  replaceFolderConfirm: '{name} already exists in this folder. Replace it?',
+  replaceFolder: 'Replace',
   languageSaveFailed: 'This browser does not allow saving the language choice.',
   recoveryAvailable: 'A local recovery copy of “{name}” is available.',
   recoveryAvailableMany: 'Unsaved work from an earlier session: {n} documents.',

@@ -130,6 +130,8 @@ export type ShellToEditor =
   | { type: 'linked-save'; requestId: string; linkId: string; file: OfficeFile }
   /** Undo in the notice after a linked tab's save: the editor's own Undo */
   | { type: 'linked-undo' }
+  /** the host of this linked tab closed (`EditorHandle.detached`) */
+  | { type: 'detached' }
   | { type: 'focus' }
   /** the user renamed the tab: the name's stem (docs/spec/shell.md, Header › Tabs › Names) */
   | { type: 'rename'; name: string }

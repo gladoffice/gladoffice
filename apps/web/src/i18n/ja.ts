@@ -473,6 +473,8 @@ export default {
   errorNotAPackage: '「{name}」はGladOffice文書フォルダーではありません。',
   errorPermissionsNotKept: 'このファイルのアクセス権を維持できません。別の名前で保存してください。',
   errorFileInUse: '別のプログラムがこのファイルを使用しています。もう一度お試しください。',
+  replaceFolderConfirm: 'このフォルダーにはすでに{name}があります。置き換えますか？',
+  replaceFolder: '置き換える',
   starFile: '「{name}」にスターを付ける',
   unstarFile: '「{name}」のスターを外す',
   removeRecent: '「{name}」をリストから削除',

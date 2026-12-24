@@ -472,6 +472,8 @@ export default {
   errorPermissionsNotKept:
     'Не удалось сохранить разрешения файла — сохраните его под другим именем.',
   errorFileInUse: 'Файл используется другой программой — повторите попытку.',
+  replaceFolderConfirm: 'В этой папке уже есть «{name}». Заменить?',
+  replaceFolder: 'Заменить',
   starFile: 'Отметить «{name}» звёздочкой',
   unstarFile: 'Убрать звёздочку у «{name}»',
   removeRecent: 'Убрать «{name}» из списка',

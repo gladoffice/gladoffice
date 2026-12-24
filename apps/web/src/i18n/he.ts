@@ -458,6 +458,8 @@ export default {
   errorNotAPackage: 'התיקייה "{name}" אינה תיקיית מסמך GladOffice.',
   errorPermissionsNotKept: 'לא ניתן לשמור על ההרשאות של הקובץ הזה. יש לשמור אותו בשם אחר.',
   errorFileInUse: 'הקובץ נמצא בשימוש של תוכנה אחרת. יש לנסות שוב.',
+  replaceFolderConfirm: '״{name}״ כבר קיים בתיקייה זו. להחליף אותו?',
+  replaceFolder: 'החלפה',
   starFile: 'סימון „{name}” בכוכב',
   unstarFile: 'הסרת הכוכב מ-„{name}”',
   removeRecent: 'הסרת „{name}” מהרשימה',

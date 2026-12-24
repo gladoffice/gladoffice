@@ -471,6 +471,8 @@ export default {
   errorNotAPackage: '„{name}” nie jest folderem dokumentu GladOffice.',
   errorPermissionsNotKept: 'Nie można zachować uprawnień tego pliku. Zapisz go pod inną nazwą.',
   errorFileInUse: 'Inny program używa tego pliku. Spróbuj ponownie.',
+  replaceFolderConfirm: '„{name}” już istnieje w tym folderze. Czy go zastąpić?',
+  replaceFolder: 'Zastąp',
   starFile: 'Oznacz „{name}” gwiazdką',
   unstarFile: 'Usuń gwiazdkę z „{name}”',
   removeRecent: 'Usuń „{name}” z listy',

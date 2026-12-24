@@ -362,6 +362,33 @@ describe('package folders', () => {
     )
   })
 
+  it('a folder save asks before writing into an existing package it was not given', async () => {
+    const documents = new MemoryDirectory('Documents')
+    const report = await documents.directory('Report.gladdoc', true)
+    await report.write('mimetype', strToU8(DOC))
+    await report.write('content.gdt', strToU8('original'))
+    const asked: string[] = []
+    const answer = (yes: boolean) => async (name: string) => (asked.push(name), yes)
+    // No, or nobody to ask: cancelled, nothing written
+    await expect(
+      prepareSaveFolder(documents, 'Report.gladdoc', DOC, answer(false)),
+    ).rejects.toMatchObject({ name: 'PlatformCancelledError' })
+    await expect(prepareSaveFolder(documents, 'Report.gladdoc', DOC)).rejects.toMatchObject({
+      name: 'PlatformCancelledError',
+    })
+    expect(asked).toEqual(['Report.gladdoc'])
+    expect(report.writes).toEqual(['mimetype', 'content.gdt'])
+    // Yes: that package
+    expect(await prepareSaveFolder(documents, 'Report.gladdoc', DOC, answer(true))).toBe(report)
+    // never asked for the package folder picked itself, an empty one, or one made now
+    asked.length = 0
+    expect(await prepareSaveFolder(report, 'Report.gladdoc', DOC, answer(false))).toBe(report)
+    await documents.directory('Empty.gladdoc', true)
+    await prepareSaveFolder(documents, 'Empty.gladdoc', DOC, answer(false))
+    await prepareSaveFolder(documents, 'New.gladdoc', DOC, answer(false))
+    expect(asked).toEqual([])
+  })
+
   it('a folder the document no longer uses keeps a subfolder that holds only dot-files', async () => {
     const dir = new MemoryDirectory()
     await writePackageFolder(
@@ -995,8 +1022,9 @@ describe('package folders', () => {
     await writePackageFolder(lower, doc({ 'parts/a.gdt': 'lower' }))
     const upper = await projects.directory('Report.gladdoc', true)
     await writePackageFolder(upper, doc({ 'parts/a.gdt': 'upper' }))
-    expect(await prepareSaveFolder(projects, 'Report.gladdoc', DOC)).toBe(upper)
-    expect(await prepareSaveFolder(projects, 'report.gladdoc', DOC)).toBe(lower)
+    const yes = async () => true
+    expect(await prepareSaveFolder(projects, 'Report.gladdoc', DOC, yes)).toBe(upper)
+    expect(await prepareSaveFolder(projects, 'report.gladdoc', DOC, yes)).toBe(lower)
     // several folded matches and none exact: refused
     await expect(prepareSaveFolder(projects, 'REPORT.gladdoc', DOC)).rejects.toThrow(
       /not a GladOffice document folder/,

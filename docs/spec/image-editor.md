@@ -5099,7 +5099,12 @@ Save writes back into the host document (shell.md, Linked tabs).
 - The host tab shows a notice after each save ("Image updated from its editing tab",
   with Undo).
 - **The host is closed:** the linked tab says so once ("<document> was closed: Save will
-  ask for a file"), drops the link and becomes an ordinary unsaved Image tab.
+  ask for a file"), drops the link and becomes an ordinary unsaved Image tab. The shell
+  tells the editor (`{ type: 'detached' }`, `EditorHandle.detached`), so a picture saved into
+  its host just before shows unsaved too and its Save is enabled (decision 2026-12-08;
+  `a detached picture is unsaved and its Save is enabled`,
+  `packages/image-editor/tests/capture.test.ts`; `closing the host tells its linked tab it is detached`,
+  `apps/web/tests/linked-tabs.test.ts`).
 - **The picture is gone** (deleted, or its slide or page): Save says "The picture is no
   longer in <document>" and offers Save As; undoing the deletion in the host makes Save
   work again (the link is to the element's id, not its position). Docs pictures have no

@@ -471,6 +471,8 @@ export default {
   errorNotAPackage: '“{name}” bukan folder dokumen GladOffice.',
   errorPermissionsNotKept: 'Keizinan fail ini tidak dapat dikekalkan. Simpan dengan nama lain.',
   errorFileInUse: 'Fail sedang digunakan oleh program lain. Cuba lagi.',
+  replaceFolderConfirm: '{name} sudah wujud dalam folder ini. Gantikan?',
+  replaceFolder: 'Gantikan',
   starFile: 'Tandakan “{name}” dengan bintang',
   unstarFile: 'Alih keluar bintang daripada “{name}”',
   removeRecent: 'Alih keluar “{name}” daripada senarai',

@@ -479,6 +479,8 @@ export default {
   errorPermissionsNotKept:
     'Die Dateiberechtigungen lassen sich nicht beibehalten. Speichern Sie die Datei unter einem anderen Namen.',
   errorFileInUse: 'Ein anderes Programm verwendet die Datei. Versuchen Sie es erneut.',
+  replaceFolderConfirm: '{name} ist in diesem Ordner bereits vorhanden. Ersetzen?',
+  replaceFolder: 'Ersetzen',
   starFile: '„{name}“ mit einem Stern markieren',
   unstarFile: 'Stern von „{name}“ entfernen',
   removeRecent: '„{name}“ aus der Liste entfernen',

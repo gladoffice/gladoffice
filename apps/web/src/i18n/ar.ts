@@ -461,6 +461,8 @@ export default {
   errorNotAPackage: '«{name}» ليس مجلد مستند GladOffice.',
   errorPermissionsNotKept: 'لا يمكن الاحتفاظ بأذونات هذا الملف. احفظه باسم آخر.',
   errorFileInUse: 'الملف قيد الاستخدام في برنامج آخر. حاول مجددًا.',
+  replaceFolderConfirm: 'يوجد «{name}» بالفعل في هذا المجلد. هل تريد استبداله؟',
+  replaceFolder: 'استبدال',
   starFile: 'تمييز «{name}» بنجمة',
   unstarFile: 'إزالة النجمة من «{name}»',
   removeRecent: 'إزالة «{name}» من القائمة',

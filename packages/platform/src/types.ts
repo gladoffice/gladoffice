@@ -9,11 +9,12 @@ import type {
   NavigateTarget,
 } from './agent'
 import type { ExportSettings } from './export-settings'
-import type { RangeReader } from './write-guard'
 import type { FontEmbedSetting, FontEmbedState } from './font-embed'
 import type { DirectoryHandleLike } from './directory-handle'
 import type { NewerFormat } from './newer-format'
 import type { FrontSignal } from './front'
+import type { BrowserFileHandle, RecentFile } from './storage-types'
+export type * from './storage-types'
 export type EditorKind =
   | 'docs'
   | 'sheets'
@@ -536,6 +537,11 @@ export interface EditorHandle {
    */
   saved?(file: OfficeFile, rev?: number): void
   /**
+   * The tab's link to its host was dropped (the host closed): what it last saved into the host
+   * exists nowhere now, so the editor shows unsaved until a Save (shell.md, Linked tabs).
+   */
+  detached?(): void
+  /**
    * The extensions the editor's own compare takes (Docs' Compare, PDF's Compare): Version
    * history offers Compare for a version of one of these (docs/spec/version-history.md).
    */
@@ -629,6 +635,12 @@ export interface SaveOptions {
    * ring (docs/spec/shell.md, Saving shows on the tab).
    */
   onPick?(): void
+  /**
+   * A folder Save As resolved to an existing package folder `name` inside the folder the
+   * user picked: true writes into it; false, or no such callback, cancels the save
+   * (docs/spec/gladdoc.md, Folder form).
+   */
+  replaceFolder?(name: string): Promise<boolean>
   /** The target is known and the bytes are about to be written (or downloaded). */
   onWrite?(): void
   /**
@@ -910,99 +922,4 @@ export interface PlatformKeychain {
   set(name: string, secret: string): Promise<void>
   /** Removing an entry that does not exist succeeds. */
   delete(name: string): Promise<void>
-}
-
-/** Structural subset: browsers without File System Access still compile and run this package. */
-export interface BrowserFileHandle {
-  readonly name: string
-  getFile(): Promise<File>
-  /** Chromium: delete the file */
-  remove?(): Promise<void>
-  /**
-   * the desktop app: the file read by ranges without transferring it whole, undefined when
-   * it is not there (what a save checks before writing over it)
-   */
-  ranges?(): Promise<RangeReader | undefined>
-  isSameEntry?(other: unknown): Promise<boolean>
-  /** the platform never reads this document back (Android's saved documents) */
-  readonly writeOnly?: true
-  /** the picker made this file in the save that picked it (Android's document picker) */
-  readonly created?: true
-  queryPermission?(options: { mode: 'read' | 'readwrite' }): Promise<PermissionState>
-  requestPermission?(options: { mode: 'read' | 'readwrite' }): Promise<PermissionState>
-  createWritable(): Promise<{
-    write(bytes: Uint8Array<ArrayBuffer>): Promise<void>
-    close(): Promise<void>
-    abort?(reason?: unknown): Promise<void>
-  }>
-}
-
-export interface PickerType {
-  description?: string
-  accept: Record<string, string[]>
-}
-export interface BrowserPickers {
-  showOpenFilePicker?(options: {
-    multiple: boolean
-    types?: PickerType[]
-  }): Promise<BrowserFileHandle[]>
-  showSaveFilePicker?(options: {
-    suggestedName: string
-    types?: PickerType[]
-    /** The desktop app: the path of the file a Save As started from, where the dialog starts */
-    currentPath?: string
-  }): Promise<BrowserFileHandle>
-  /** Chromium and the desktop app: a folder for a package's folder form (gladdoc.md) */
-  showDirectoryPicker?(options: { mode: 'readwrite' }): Promise<DirectoryHandleLike>
-}
-
-export interface StoredFile {
-  id: string
-  file: OfficeFile
-  accessedAt: number
-}
-/** A stored file as Recent files list it: all but its bytes (docs/spec/shell.md, Recent files) */
-export interface RecentFile extends Omit<OfficeFile, 'bytes'> {
-  size: number
-  /** when it was last opened or saved */
-  accessedAt: number
-  /** when its copy was stored; opening the copy again leaves it */
-  storedAt?: number
-  /** its first bytes, which tell a design's or an unknown file's kind */
-  head: Uint8Array
-  /** its copy is not stored: it opens from disk, through its handle */
-  away?: true
-}
-export interface StoredHandle {
-  id: string
-  /** a file's, or a package folder's (docs/spec/gladdoc.md, Folder form) */
-  handle: BrowserFileHandle | DirectoryHandleLike
-}
-export type StoreName = 'files' | 'handles' | 'autosaves' | 'settings'
-export interface StorageMutation {
-  store: StoreName
-  key: string
-  value?: unknown
-  delete?: boolean
-  ifFileEquals?: OfficeFile
-}
-/** Injectable storage contract used by unit tests; browser default is durable IndexedDB. */
-export interface PlatformStorage {
-  get<T>(store: StoreName, key: string): Promise<T | undefined>
-  /** every value, or those whose key starts with `prefix` */
-  all<T>(store: StoreName, prefix?: string): Promise<T[]>
-  /** every key, without reading a value */
-  keys(store: StoreName): Promise<string[]>
-  write(mutations: StorageMutation[]): Promise<void>
-  /**
-   * Read `read.key` of `read.store` and every key of each store in `keysOf` (one at least), then
-   * write the mutations `plan` makes of them (in those stores only), all in one read-write
-   * transaction. `plan` runs synchronously inside the transaction; if it throws, nothing is
-   * written.
-   */
-  update<T>(
-    read: { store: StoreName; key: string },
-    keysOf: StoreName[],
-    plan: (value: T | undefined, ...keys: string[][]) => StorageMutation[],
-  ): Promise<void>
 }

@@ -467,6 +467,8 @@ export default {
   errorPermissionsNotKept:
     'इस फ़ाइल की अनुमतियाँ बरकरार नहीं रखी जा सकतीं। इसे दूसरे नाम से सहेजें।',
   errorFileInUse: 'कोई दूसरा प्रोग्राम इस फ़ाइल का उपयोग कर रहा है। फिर कोशिश करें।',
+  replaceFolderConfirm: 'इस फ़ोल्डर में {name} पहले से मौजूद है। इसे बदलें?',
+  replaceFolder: 'बदलें',
   starFile: '“{name}” पर स्टार लगाएँ',
   unstarFile: '“{name}” से स्टार हटाएँ',
   removeRecent: '“{name}” को सूची से हटाएँ',

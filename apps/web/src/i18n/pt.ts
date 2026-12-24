@@ -476,6 +476,8 @@ export default {
   errorPermissionsNotKept:
     'Não é possível manter as permissões deste arquivo. Salve com outro nome.',
   errorFileInUse: 'Outro programa está usando o arquivo. Tente novamente.',
+  replaceFolderConfirm: '{name} já existe nesta pasta. Substituir?',
+  replaceFolder: 'Substituir',
   starFile: 'Marcar “{name}” com estrela',
   unstarFile: 'Remover a estrela de “{name}”',
   removeRecent: 'Remover “{name}” da lista',
