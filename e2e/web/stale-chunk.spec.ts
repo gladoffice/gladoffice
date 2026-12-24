@@ -12,14 +12,15 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { createServer, type Server } from 'node:http'
 import { extname, join, resolve, sep } from 'node:path'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page, type TestInfo } from '@playwright/test'
+import { isViewer } from '../../apps/web/src/file-kind'
+import { homeCardRegistry } from '../../apps/web/src/shell-registry'
 import { headersForPath, parseStaticHeaders } from '../../apps/web/config/static-headers'
 import {
   dropFile,
   editor,
   fallbackFileApis,
   lanePort,
-  recoveryBytes,
   repoRoot,
   savedSession,
   saveDownload,
@@ -269,61 +270,100 @@ test('a lazy chunk that throws while it runs neither reloads nor offers a reload
   ).toBeNull()
 })
 
-/** a new picture with a second layer: an edit whose code does not load the encoder */
-async function newPicture(page: Page) {
-  await page.locator('.create-card.image').click()
-  const root = await editor(page, 'image')
-  await root.locator('[data-pe-new-layer]').click()
-  await expect(page.locator('.tab.is-dirty')).toHaveCount(2)
-}
+/** the kinds that hold work, each with the address of a new one (a viewer only converts) */
+const editable = homeCardRegistry
+  .filter(({ kind }, i, all) => !isViewer(kind) && all.findIndex((c) => c.kind === kind) === i)
+  .map(({ kind, newTypes }) => ({ kind, type: newTypes[0]![0] }))
 
 /**
- * A visitor who used the Image editor before comes back after a release. The last visit
- * ended before the picture encoder was fetched, so the host no longer has it and no cache
- * does; the old worker still answers with the old shell. An unsaved note from that visit keeps
- * the shell from reloading by itself at the first missing chunk.
+ * What the first edit asks for (src/prefetch.ts, `work`): every file `editor-preload.json` lists
+ * for `kind` but the encoders of rare formats; none for a kind switched off in this build.
  */
-async function pictureAfterRelease(page: Page) {
-  page.on('dialog', (dialog) => void dialog.accept())
-  unreachable = /\/assets\/codec-[^/]+\.js$/
-  await controlledShell(page)
-  await dropFile(page, 'draft.md', Buffer.from('# Draft\n'), 'text/markdown')
-  const code = await editor(page, 'code')
-  await code.locator('.cm-line').last().click()
-  await page.keyboard.type(' unsaved')
-  await expect.poll(async () => (await savedSession(page)).tabs.length).toBe(1)
-  await page.getByRole('button', { name: 'GladOffice home' }).click()
-  await newPicture(page)
+const saveCode = (page: Page, kind: string): Promise<string[]> =>
+  page.evaluate(async (kind) => {
+    const { editors } = await (await fetch('editor-preload.json')).json()
+    const files: string[] = editors[kind] ?? []
+    return files.filter((file) => !/\/(?:avif_enc|fdk_aac)-/.test(file))
+  }, kind)
+
+/** whether the browser's caches hold every one of `files` */
+const stored = (page: Page, files: string[]) =>
+  page.evaluate(async (files) => {
+    for (const file of files)
+      if (!(await caches.match(new URL(file, document.baseURI)))) return false
+    return true
+  }, files)
+
+/**
+ * The host drops every file of the window's release. The work still gets its recovery copy and
+ * is saved, from the stored files alone and with no reload.
+ */
+async function savedAfterRelease(page: Page, testInfo: TestInfo, kind: string) {
+  const loads = reloads(page)
   release = { kind: 'renamed' }
-  unreachable = undefined
-  await page.goto('about:blank')
-  await page.goto('/')
-  await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
-  await page.getByRole('button', { name: 'GladOffice home' }).click()
-  await newPicture(page)
+  await expect
+    .poll(async () => (await savedSession(page)).tabs.map((tab) => tab.kind), { timeout: 60_000 })
+    .toEqual([kind])
+  const { bytes } = await saveDownload(page, testInfo, 'kept')
+  // a new text file is empty
+  if (kind !== 'code') expect(bytes.length).toBeGreaterThan(0)
+  expect(loads.count).toBe(-1)
 }
 
-test('a picture made in a window of the previous release comes back after Reload', async ({
-  page,
-}) => {
-  test.slow()
-  await pictureAfterRelease(page)
-  const loads = reloads(page)
-  await expect(notice(page)).toBeVisible()
-  await page.locator('#notices').getByRole('button', { name: 'Reload', exact: true }).click()
-  await page.locator('#confirm-dialog button[value="confirm"]').click()
-  await expect.poll(() => loads.count).toBe(0)
-  await expect(page.locator('.tab.is-dirty')).toHaveCount(2)
-  expect(await recoveryBytes(page, 'Untitled.png')).not.toBeNull()
-})
+for (const { kind, type } of editable)
+  test(`after a release, work begun in a ${kind} window is recovered and saved`, async ({
+    page,
+  }, testInfo) => {
+    test.slow()
+    await controlledShell(page)
+    const files = await saveCode(page, kind)
+    test.skip(!files.length, `${kind} is not in this build`)
+    await page.goto(`/#/new/${type}`)
+    await editor(page, kind)
+    // as the first edit does (the picture test below makes a real one)
+    await page.evaluate(async (files) => {
+      for (const file of files) await (await fetch(file)).arrayBuffer()
+    }, files)
+    await expect.poll(() => stored(page, files)).toBe(true)
+    await savedAfterRelease(page, testInfo, kind)
+  })
 
-test('a picture made in a window of the previous release can be saved', async ({
+test("a picture's first edit stores its save code, which a release then cannot take away", async ({
   page,
 }, testInfo) => {
   test.slow()
-  await pictureAfterRelease(page)
-  // a save that fails starts no download
-  page.setDefaultTimeout(20_000)
-  const { bytes } = await saveDownload(page, testInfo, 'drawing.png', 'png')
-  expect(bytes.subarray(1, 4).toString('latin1')).toBe('PNG')
+  await controlledShell(page)
+  await page.locator('.create-card.image').click()
+  const root = await editor(page, 'image')
+  const files = await saveCode(page, 'image')
+  expect(await stored(page, files)).toBe(false)
+  await root.locator('[data-pe-new-layer]').click()
+  await expect.poll(() => stored(page, files), { timeout: 60_000 }).toBe(true)
+  await savedAfterRelease(page, testInfo, 'image')
+})
+
+test('Reload with a recovery copy that cannot be made asks, and the work stays', async ({
+  page,
+}) => {
+  test.slow()
+  await controlledShell(page)
+  // neither the last visit nor this one got the encoder, and the host has it no more
+  unreachable = /\/assets\/codec-[^/]+\.js$/
+  await page.locator('.create-card.image').click()
+  const root = await editor(page, 'image')
+  await root.locator('[data-pe-new-layer]').click()
+  await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
+  release = { kind: 'renamed' }
+  const loads = reloads(page)
+  await expect(notice(page)).toBeVisible({ timeout: 60_000 })
+  await page.locator('#notices').getByRole('button', { name: 'Reload', exact: true }).click()
+  await page.locator('#confirm-dialog button[value="confirm"]').click()
+  const lost = page.locator('#confirm-dialog', { hasText: 'No recovery copy' })
+  await expect(lost).toBeVisible({ timeout: 60_000 })
+  await lost.getByRole('button', { name: 'Cancel', exact: true }).click()
+  await expect(lost).toBeHidden()
+  // the offer stays
+  await expect(notice(page)).toBeVisible()
+  expect(loads.count).toBe(-1)
+  await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
 })
