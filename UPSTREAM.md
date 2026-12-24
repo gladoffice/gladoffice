@@ -47,7 +47,7 @@ would say so.
 Each engine has a line of vendor commits: upstream's package alone at one commit, after a few
 mechanical rules (`vendorText` in `tools/upstream.mjs`: the package scope, our type checker and
 TypeScript version, the `Buffer` import where the code runs in a browser, a temp folder for the
-tests, and the notice in a file the rules changed). They are parents of our own commits, so git
+tests, the names the PowerPoint engine writes into people's files, and the notice in a file the rules changed). They are parents of our own commits, so git
 merges from the right base in any full clone. **Merge a branch that holds one with a merge
 commit; a rebase, a squash or a cherry-pick loses it.** If that happened, run `update` with the
 commit in the table above again (`init` if the engine has no vendor commit left).
@@ -64,8 +64,8 @@ git log --oneline <commit in the table>..upstream/main -- packages/<engine>   # 
 node tools/upstream.mjs update <engine> <new upstream commit>
 ```
 
-The command takes only a commit of `upstream/main` that is newer than the last one. It writes the
-vendor commit, merges it and prints the conflict places. Then:
+The command takes only a commit of `upstream/main` that is newer than the last one, or the last one
+again after a change of `vendorText`'s rules. It writes the vendor commit, merges it and prints the conflict places. Then:
 
 1. Resolve them: read why each side changed the line, and use the order above.
 2. `bun install --lockfile-only` if a `package.json` changed; check a new dependency's licence and
@@ -140,15 +140,16 @@ Per engine: file, why, and the test that fails without it.
 ### pptx-engine
 
 The package's entry is `src/glad/index.ts`: upstream's functions, with ours around those that
-open, save, delete a slide or a comment, write a chart or write an animation. Beside them stand chart builds
+open, save, delete a slide or a comment, write a chart, an animation or a narration. Beside them stand chart builds
 by category and series (`chart-build.ts`), a chart's text (`chart-text.ts`), the workbook a changed
 chart keeps (`chart-book.ts`, `chart-cells.ts`), links to a deleted
 slide (`slide-links.ts`), the authors of deleted comments (`comment-authors.ts`), the check of
-each changed slide before a save (`save-check.ts`).
+each changed part before a save (`save-check.ts`).
 
 - `src/zip.ts`: attributes in one spelling when a part is read, our zip limits, the checksum for a
   browser. Tests: `tests/glad/quotes.test.ts`, `tests/glad/single-quoted-attributes.test.ts`,
-  `tests/glad/zip-limits.test.ts`, `tests/glad/browser-boundary.test.ts`.
+  `tests/glad/zip-limits.test.ts`, `tests/glad/browser-boundary.test.ts`. GenOffice's names for its
+  SmartArt are read as ours (`src/glad/diagram-ids.ts`). Test: `tests/glad/diagram-ids.test.ts`.
 - `src/parse.ts`, `src/placeholder.ts`: the parser that keeps a master's tree for every slide. Test:
   `tests/glad/parse-memo.test.ts`. In `parse.ts` also a SmartArt node filled with a picture. Test:
   `packages/pptx-artboard/tests/smartart.test.ts`.
@@ -186,6 +187,7 @@ our words in upstream's prompt files, and its test names each one whose place up
 - `src/ops/insert-ops.ts`: the chart's text, legend and labels for `addChart`. Test:
   `tests/glad/ops.test.ts`.
 - `src/ops/slide-ops.ts`: `resolveLayoutPath` is exported. Test: `tests/glad/layout-ops.test.ts`.
+- `src/ops/table-ops.ts`: `resolveChart` is exported. Test: `tests/glad/ops.test.ts`.
 - `tests/op-docs-sync.test.ts`: our three layout ops have their headings in our guide.
 - `tests/connector-group-follow.test.ts`: attributes in double quotes, as in pptx-engine.
 
@@ -193,8 +195,8 @@ our words in upstream's prompt files, and its test names each one whose place up
 
 The entry is `src/glad/index.ts`: `src/glad/chart.ts` stands around upstream's chart layout.
 
-- `src/build-chart.ts`: `dashArray` is exported, a label's own separator, and no more x labels of a
-  scatter chart than fit. Test: `tests/glad/chart.test.ts`.
+- `src/build-chart.ts`: `dashArray` is exported, a label's own separator, no more x labels of a
+  scatter chart than fit, and room for a line's legend key beside the plot. Test: `tests/glad/chart.test.ts`.
 - `src/build-slide.ts`: `show="false"` hides a slide. Test: `tests/glad/hidden-slide.test.ts`.
 - `src/preset-geometry.ts`: the rounded callout as one outline. Test: `tests/glad/callout.test.ts`.
 - `src/render-tree.ts`: a marker's symbol, and the line and marker of a legend key. Test:

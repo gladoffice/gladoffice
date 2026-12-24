@@ -31,7 +31,7 @@ const BROWSER = new Set(['pptx-engine', 'pptx-ops', 'pptx-render', 'xlsx-gateway
 /** the engines entered through src/glad/index.ts, which has ours around upstream's */
 const OUR_ENTRY = ['zip-gate', 'pptx-engine', 'pptx-render']
 /**
- * imports in upstream's files that lead to ours: the files, upstream's module, ours
+ * names in upstream's files that ours stand in for, most of them imports: the files, theirs, ours
  * @type {[RegExp, RegExp, string][]}
  */
 const STAND_INS = [
@@ -42,6 +42,14 @@ const STAND_INS = [
     /^packages\/pptx-ops\/src\/ops\/[^/]+\.ts$/,
     /'@gladoffice\/docx-engine\/math'/g,
     "'../glad/math'",
+  ],
+  // names that end up in people's files; src/glad/diagram-ids.ts and the extension's own id
+  // keep the files GenOffice wrote readable
+  [/^packages\/pptx-(?:engine|ops)\//, /urn:genoffice\/officeart/g, 'urn:gladoffice/officeart'],
+  [
+    /^packages\/pptx-engine\//,
+    /http:\/\/genspark\.ai\/office\/drawing\/2026\/main/g,
+    'urn:gladoffice/drawing/original-picture',
   ],
 ]
 const THEIR_ENTRY = new RegExp(`(\\.\\./(?:${OUR_ENTRY.join('|')})/src/)index\\.ts`, 'g')
@@ -217,9 +225,12 @@ export function update(cwd, engine, ref) {
   const last = vendorCommit(cwd, engine)
   if (!last) throw new Error(`${engine} has no vendor commit: run init first`)
   // an older commit would take upstream's later fixes away without a conflict
-  if (upstream === last.upstream || !isAncestor(cwd, last.upstream, upstream))
-    throw new Error(`${ref} is not newer than ${engine}'s ${last.upstream.slice(0, 10)}`)
+  const older = new Error(`${ref} is not newer than ${engine}'s ${last.upstream.slice(0, 10)}`)
+  if (!isAncestor(cwd, last.upstream, upstream)) throw older
   const commit = writeVendorCommit(cwd, engine, upstream, last.commit)
+  // the same commit again brings only what a new rule of vendorText changes
+  if (upstream === last.upstream && !run(cwd, ['diff', '--quiet', last.commit, commit]).status)
+    throw older
   const message = `Upstream: ${engine} to GenOffice ${upstream.slice(0, 10)}`
   // renames off: a similar file elsewhere in the repository must not take an engine's change
   const merge = ['merge', '--no-ff', '--no-commit', '-X', 'no-renames', '-m', message, commit]

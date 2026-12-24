@@ -68,6 +68,49 @@ describe('chart legends', () => {
   })
 })
 
+describe('a legend beside the plot', () => {
+  const data = (kind: ChartModel['kind'], more: Partial<ChartModel> = {}): ChartModel => ({
+    kind,
+    categories: ['A', 'B', 'C'],
+    series: ['Revenue of the north', 'Costs'].map((name, i) => ({
+      name,
+      values: [1, 2 + i, 3],
+      ...(kind === 'scatter' ? { xValues: [1, 2, 3] } : {}),
+    })),
+    ...more,
+  })
+  const combo = data('bar')
+  combo.series[1]!.plotKind = 'line'
+
+  it.each([
+    ['line', data('line')],
+    ['column', data('bar')],
+    ['column and line', combo],
+    ['area', data('area')],
+    ['scatter', data('scatter', { scatterStyle: 'lineMarker' })],
+    ['radar', data('radar')],
+  ])('of a %s chart ends inside the frame', (_name, model) => {
+    // upstream lays a scatter and a radar chart out for a legend at the right only
+    const sides = ['scatter', 'radar'].includes(model.kind)
+      ? (['r'] as const)
+      : (['r', 'tr', 'l'] as const)
+    for (const legendPos of sides) {
+      const node = draw({ ...model, legendPos })!
+      for (const { name } of model.series) {
+        const label = node.labels.find((l) => l.text === name)!
+        const width = metrics.measure(name!, {
+          fontFamily: '',
+          fontSizePx: label.fontSizePx,
+          bold: !!label.bold,
+          italic: false,
+        })
+        expect(label.x + width).toBeLessThanOrEqual(box.w)
+        expect(label.x).toBeGreaterThanOrEqual(0)
+      }
+    }
+  })
+})
+
 describe('scatter charts', () => {
   const scatter = (more: Partial<ChartModel['series'][number]> = {}): ChartModel => ({
     kind: 'scatter',

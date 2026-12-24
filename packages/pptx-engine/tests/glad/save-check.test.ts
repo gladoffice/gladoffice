@@ -1,8 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 // The save reads a slide again whoever rewrote its part, though upstream's code does not say so.
-import { readFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
-import { materializeSlide, openPptx, reparseDeck, savePptx, type OpenedPptx } from '../../src/glad'
+import {
+  materializeSlide,
+  openPptx,
+  reparseDeck,
+  savePptx,
+  savePptxToFile,
+  type OpenedPptx,
+} from '../../src/glad'
 
 const deck = () =>
   openPptx(readFileSync(new URL('../fixtures/01_standard_business.pptx', import.meta.url)))
@@ -33,5 +43,33 @@ describe('the save check', () => {
     const bad = await deck()
     renumber(bad, '9 & 1')
     await expect(savePptx(reparseDeck(bad))).rejects.toThrow(/damaged XML/)
+  })
+
+  it('also when it is written to a file, which is then not touched', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'save-check-'))
+    try {
+      const bad = await deck()
+      renumber(bad, '9 & 1')
+      const file = join(dir, 'a.pptx')
+      await expect(savePptxToFile(bad, file)).rejects.toThrow(/damaged XML/)
+      expect(existsSync(file)).toBe(false)
+    } finally {
+      rmSync(dir, { recursive: true })
+    }
+  })
+
+  it('every other part that was written is checked too; one damaged in the file is let through', async () => {
+    const write = (opened: OpenedPptx, path: string, xml: string) =>
+      opened.archive.entries.set(path, new Uint8Array(Buffer.from(xml)))
+    const bad = await deck()
+    write(bad, 'ppt/diagrams/data1.xml', '<dgm:dataModel><dgm:pt></dgm:dataModel>')
+    await expect(savePptx(bad)).rejects.toThrow(/damaged XML in ppt\/diagrams\/data1\.xml/)
+    write(bad, 'ppt/diagrams/data1.xml', '<dgm:dataModel/>')
+    const saved = await savePptx(bad)
+
+    const zip = await JSZip.loadAsync(saved)
+    zip.file('ppt/diagrams/data1.xml', '<dgm:dataModel>')
+    const damaged = await openPptx(await zip.generateAsync({ type: 'uint8array' }))
+    await expect(savePptx(damaged)).resolves.toBeInstanceOf(Uint8Array)
   })
 })

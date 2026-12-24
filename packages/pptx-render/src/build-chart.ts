@@ -1029,7 +1029,7 @@ function buildChartNodeInner(
   // legends keep the same column width for positioning but reserve no plot space.
   const legendColW =
     legendItems.length && (legendPos === 'r' || legendPos === 'l' || legendPos === 'tr')
-      ? legendSizePx * 0.5 +
+      ? legendSizePx * (model.series.some((s) => serKind(s) === 'line') ? 2.25 : 0.5) +
         4 +
         Math.max(
           ...legendItems.map((t) =>

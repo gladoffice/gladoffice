@@ -9,6 +9,7 @@ import { Buffer } from 'buffer'
  * unmodified entries are written back byte-for-byte (handled by the patch layer).
  * This module only handles reading and metadata.
  */
+import { ownDiagramIds } from './glad/diagram-ids'
 import { plainAttributes } from './glad/quotes'
 import JSZip from 'jszip'
 import { assertZipInflatesWithinLimits } from '@gladoffice/zip-gate'
@@ -263,7 +264,7 @@ function isXmlPart(name: string): boolean {
 /** Only re-encodes when a prefix actually changed, so untouched parts stay byte-identical. */
 function canonicalXmlBytes(bytes: Uint8Array): Uint8Array {
   const text = Buffer.from(bytes).toString('utf8')
-  const fixed = canonicalizeNsPrefixes(text)
+  const fixed = ownDiagramIds(canonicalizeNsPrefixes(text))
   return fixed === text ? bytes : new Uint8Array(Buffer.from(fixed, 'utf8'))
 }
 

@@ -3,6 +3,7 @@ import {
   addChart,
   addElement,
   createBlankPptx,
+  groupElements,
   type GroupElement,
   openPptx,
   type OpenedPptx,
@@ -73,6 +74,43 @@ describe('our additions to the ops', () => {
     const r = edit({ categories: ['D'] }, { group: group.id }, member)
     expect(r.failures ?? []).toEqual([])
     expect(r.records![0]!.warning).toBeUndefined()
+  })
+
+  it('setChart sets the text of a chart in a group, and a later edit keeps it', async () => {
+    const deck = await openPptx(await createBlankPptx())
+    const ids = [1, 2].map(
+      () =>
+        addChart(deck, 0, {
+          kind: 'bar',
+          categories: ['A'],
+          series: [{ name: 'S', values: [1] }],
+          offset,
+        })!.elementId,
+    )
+    const group = groupElements(deck, 0, ids)!.groupId
+    const edit = (patch: object) => {
+      const el = (deck.deck.slides[0]!.elements.at(-1) as GroupElement).children[0]!.id
+      const op = { op: 'setChart', target: { slide: 0, el }, group, patch }
+      expect(runTxn(deck, { ops: [op] }).applied).toBe(true)
+      return [...deck.archive.entries]
+        .filter(([path]) => /charts\/chart\d+\.xml$/.test(path))
+        .map(([path]) => deck.archive.readText(path)!)
+        .filter((xml) => xml.includes('sz="2000"') && xml.includes('val="112233"')).length
+    }
+    expect(edit({ fontSize: 20, color: '#112233' })).toBe(1)
+    expect(edit({ title: 'T' })).toBe(1)
+  })
+
+  it('says that a waterfall and its like take no chart text', () => {
+    const waterfall = { ...chart, kind: 'waterfall' }
+    expect(run({ ...waterfall, fontSize: 16 }).failures![0]!.error).toMatch(/"fontSize".*waterfall/)
+    expect(run(waterfall).applied).toBe(true)
+    const el = opened.deck.slides[0]!.elements.at(-1)!.id
+    const edit = (patch: object) => run({ op: 'setChart', target: { slide: 0, el }, patch })
+    expect(edit({ color: '#112233', fontFamily: 'Arial' }).failures![0]!.error).toMatch(
+      /"color", "fontFamily".*waterfall/,
+    )
+    expect(edit({ title: 'T' }).applied).toBe(true)
   })
 
   it('refuses a venn of more than four groups instead of dropping the rest', () => {

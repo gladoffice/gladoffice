@@ -465,7 +465,7 @@ register({
   },
 })
 
-function resolveChart(
+export function resolveChart(
   ctx: OpContext,
   op: Op,
 ): { index: number; slide: Slide; el: SlideElement; groupId?: string } {

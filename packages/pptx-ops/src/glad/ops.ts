@@ -2,6 +2,7 @@
 // What our ops do beyond upstream's: each is upstream's op with a step before or after it.
 import {
   getSlideNotes,
+  isChartexKind,
   replacedChartWorkbooks,
   type HeaderFooterOptions,
   type Slide,
@@ -17,6 +18,7 @@ import {
   register,
   resolveSlide,
 } from '../ops/registry'
+import { resolveChart } from '../ops/table-ops'
 import { chartPatch, chartTextFields } from './chart-fields'
 import './layout-ops'
 
@@ -42,10 +44,20 @@ const withKind = (op: Op): Op =>
       ? { ...op, barDir: 'bar' }
       : op
 
+/** A chart of the 2014 extension has its text in another form, which nothing here writes */
+function refuseChartText(opName: string, fields: object, kind: unknown): void {
+  const text = ['fontSize', 'color', 'fontFamily'].filter((f) => f in fields)
+  if (text.length && isChartexKind(kind as string))
+    throw new GuidedError(
+      `op "${opName}": ${text.map((f) => `"${f}"`).join(', ')} cannot be set on a ${String(kind)} chart; leave it out.`,
+    )
+}
+
 extend('addChart', (theirs) => ({
   validate(op, ctx) {
     theirs.validate(withKind(op), ctx)
     chartTextFields(op, 'addChart')
+    refuseChartText('addChart', op, op.kind)
   },
   apply(op, ctx) {
     return { ...theirs.apply(withKind(op), ctx), op }
@@ -56,7 +68,12 @@ const WORKBOOK_REPLACED =
   "the chart's Excel data were replaced by a new workbook with only its values: the old workbook (its formulas, other sheets or link) could not take the new data"
 
 extend('setChart', (theirs) => ({
-  validate: (op, ctx) => theirs.validate({ ...op, patch: chartPatch(op) }, ctx),
+  validate(op, ctx) {
+    theirs.validate({ ...op, patch: chartPatch(op) }, ctx)
+    const { el } = resolveChart(ctx, op)
+    const patch = op.patch as Record<string, unknown>
+    if (el.type === 'chart') refuseChartText('setChart', patch, patch.kind ?? el.chart.kind)
+  },
   apply(op, ctx) {
     const before = replacedChartWorkbooks(ctx.opened)
     const record = { ...theirs.apply({ ...op, patch: chartPatch(op) }, ctx), op, after: op.patch }
