@@ -11,16 +11,18 @@ import {
   validateSheetName,
   type SheetEditPlan,
 } from '../gateway/xlsx-sheets'
-import { moveFormulaLocations } from './formula-locations'
+import { editFormulaLocations, moveFormulaLocations } from './formula-locations'
 import { moveFormula, type Move } from './move-references'
 import { REMOVED_SHEET } from './sheet-positions'
 import {
   FORMULA_PARTS,
   mayReferenceSheet,
   partsNamedBy,
+  tablesOnSheet,
   worksheetPartPaths,
   type SavePackage,
 } from './save-parts'
+import { editTableReferences } from './table-references'
 import { editDefinedNameBodies, workbookElements } from './xlsx-workbook-xml'
 
 /// Never a legal sheet name ('?'): a temporary name cannot meet a real one.
@@ -135,11 +137,13 @@ export async function applySheetRenames(
 }
 
 /// What still reads a deleted sheet reads #REF!, as in Excel: the formulas of `paths` and the
-/// names of the workbook, whose text comes back. `sheets` is the tab order with the deleted ones.
+/// names of the workbook, whose text comes back. `sheets` is the tab order with the deleted ones,
+/// `removed` their parts: their tables go with them.
 export async function forgetSheets(
   pkg: SavePackage,
   removals: readonly string[],
   sheets: readonly string[],
+  removed: readonly string[],
   paths: readonly string[],
   workbookXml: string,
   touchedEntries: Set<string>,
@@ -150,15 +154,24 @@ export async function forgetSheets(
     sheets: sheets.filter((name) => !removals.slice(0, index).includes(name)),
   }))
   if (moves.length === 0) return workbookXml
+  const tables = new Set<string>()
+  for (const path of removed)
+    for (const name of (await tablesOnSheet(pkg, path)).values()) tables.add(name.toLowerCase())
+  const forget = (formula: string) =>
+    editTableReferences(formula, (table) => (tables.has(table.toLowerCase()) ? '#REF!' : undefined))
   for (const path of paths) {
     if (!(await pkg.canPatch(path))) continue
     const xml = await pkg.readText(path)
-    const edited = moves.reduce((text, move) => moveFormulaLocations(text, '', move), xml)
+    let edited = moves.reduce((text, move) => moveFormulaLocations(text, '', move), xml)
+    if (tables.size > 0)
+      edited = editFormulaLocations(edited, (text, kind) =>
+        kind === 'location' ? text : forget(text),
+      )
     if (edited === xml) continue
     pkg.write(path, edited)
     touchedEntries.add(path)
   }
   return editDefinedNameBodies(workbookXml, (formula) =>
-    moves.reduce((text, move) => moveFormula(text, '', move), formula),
+    forget(moves.reduce((text, move) => moveFormula(text, '', move), formula)),
   )
 }

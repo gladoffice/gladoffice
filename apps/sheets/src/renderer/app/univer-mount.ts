@@ -77,6 +77,7 @@ import { installSupportedFunctionProbe } from '../function-registry-probe'
 import { installCellFilenameFunction } from '../cell-function'
 import { installFormatRules } from '../format-rules'
 import { installFormulaLexerFix } from '../formula-lexer-fix'
+import { installTableReferences } from '../table-references'
 import { installErrorValueAlignment } from '../error-value-align'
 import { installCellWriteRule } from '../cell-write-rule'
 import { installMultilineText } from '../multiline-text'
@@ -125,7 +126,7 @@ import {
   installInvalidDataMarkerSuppression,
   installStopAlertTitle,
 } from '../data-validation-marker'
-import { installFormulaNullResultFix } from '../formula-null-result'
+import { installFormulaResults } from '../formula-null-result'
 import { installNumberFormatFix } from '../numfmt-fix'
 import { installRegionTyping } from '../region-typing'
 import { installValidationDates } from '../validation-dates'
@@ -464,6 +465,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   // Escaped quotes ("") no longer shift lexer indices and silently
   // rewrite committed formulas.
   const formulaLexerFixDisposable = installFormulaLexerFix(runtime)
+  installTableReferences(runtime, lazyWorkbookRef)
   const lineMovesDisposable = installLineMoves(runtime)
   // Renaming a sheet to a case variant of itself is not a duplicate.
   const sheetRenameFixDisposable = installSheetRenameFix()
@@ -522,7 +524,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   const cfDisplayKeyDisposable = installCfDisplayKeyCompare(runtime)
   // Empty-value formula results (IFERROR/IF/CHOOSE over blank refs)
   // display as 0 like Excel.
-  const nullResultDisposable = installFormulaNullResultFix(runtime)
+  installFormulaResults(runtime, lazyWorkbookRef)
   // Copy/cut load their selection into the lazy window first so streamed
   // workbooks don't serialize blanks for never-viewed rows.
   const copyMaterializeDisposable = installCopyMaterialize(runtime, lazyWorkbookRef, setMessage)
@@ -928,7 +930,6 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
     formatPainterDisposable.dispose()
     cfFormulaFoldDisposable.dispose()
     cfDisplayKeyDisposable.dispose()
-    nullResultDisposable.dispose()
     copyMaterializeDisposable.dispose()
     statusBarFileStatsDisposable.dispose()
     statusBarStatsFilterRef.current?.dispose()

@@ -150,6 +150,18 @@ describe('installCachedValueFallbackInterceptor', () => {
     expect(handler({ v: '#NAME?' }, at(0, 1), passthrough)).toMatchObject({ v: 7 })
   })
 
+  it('keeps computed errors after a change on another sheet, or its deletion', () => {
+    const edited = makeState({ '0:0': 42 })
+    edited.editJournal.cells.set('sheet-2', new Map([['9:9', { hasValue: true }]]))
+    const shifted = makeState({ '0:0': 42 })
+    shifted.editJournal.structuralOps.set('sheet-2', [{ kind: 'remove-rows' }])
+    const removed = makeState({ '0:0': 42 })
+    removed.editJournal.sheets.removed.add('sheet-2')
+    const divide = { v: '#REF!' }
+    for (const current of [edited, shifted, removed])
+      expect(captureInterceptor({ current }).handler(divide, at(0, 0), passthrough)).toBe(divide)
+  })
+
   it('keeps a genuine arithmetic #VALUE! instead of the stale cache', () => {
     // Excel recalculates (D23+D24+D25)/3 over comma-decimal text to #VALUE!;
     // the file's cached number predates the corruption and must not win.

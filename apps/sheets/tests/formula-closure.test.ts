@@ -83,6 +83,12 @@ describe('containsUnresolvedNames', () => {
     expect(containsUnresolvedNames('CONCAT("[1]",A1)')).toBe(false)
   })
 
+  it('flags an array read by its first cell, not an error or a text', () => {
+    expect(containsUnresolvedNames('SUM(G1#)')).toBe(true)
+    expect(containsUnresolvedNames('SUM(Data!$G$1#*2)')).toBe(true)
+    expect(containsUnresolvedNames('IF(A1=#N/A,"G1#",-#DIV/0!)')).toBe(false)
+  })
+
   it('knows deleted references, and the names it is told', () => {
     expect(containsUnresolvedNames("IF(#REF!>'My data'!#REF!,Data!#REF!,1E5)")).toBe(false)
     const known = (name: string) => name.toLowerCase() === 'rate'

@@ -26,7 +26,7 @@ import {
 } from './edit-journal'
 import type { FormatFault } from './format-rules'
 import { fileFormulaAt } from './file-cells'
-import { heldFormulas } from './overtaken-values'
+import { heldCells } from './held-cells'
 import { t } from './i18n/locale'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import {
@@ -206,7 +206,7 @@ export async function handleSave(
       // the second phase needs the first phase's output as a session of its own
       ...(splitSave ? { reopen: true } : {}),
       edits,
-      heldCells: heldFormulas(ctx.univerRef.current, state).current,
+      heldCells: heldCells(ctx.univerRef.current, state),
       bulkConstantFills,
       structuralOps,
       chartEdits,

@@ -24,7 +24,8 @@ type FileCell =
 
 function sheetXml(cells: Record<string, FileCell>, tail = '') {
   const rows = new Map<number, string>()
-  for (const [address, given] of Object.entries(cells)) {
+  // a row has its cells in order, all in columns of one letter
+  for (const [address, given] of Object.entries(cells).sort(([a], [b]) => (a < b ? -1 : 1))) {
     const row = Number(/\d+/.exec(address)![0])
     const cell = typeof given === 'string' ? { rich: '<t>' + given + '</t>' } : given
     let xml: string

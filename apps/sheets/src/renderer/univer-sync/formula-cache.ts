@@ -5,6 +5,7 @@ import { functionDate } from '@univerjs/engine-formula'
 import { usesLocaleDependentFunction, containsUnresolvedNames } from '../formula-closure'
 import { extractFunctionNames } from '@gladoffice/sheets-core/formula-functions'
 import { offsetFormula } from '@gladoffice/xlsx-gateway/glad/move-references'
+import { withoutTables } from '../table-references'
 
 /// #ERROR! is not Excel's: it is IronCalc's parse/evaluation failure, and a
 /// file that carries it was polluted by an earlier save of that failure.
@@ -117,6 +118,9 @@ export function setSupportedFunctionProbe(probe: SupportedFunctionProbe | null):
   keepsCacheMemo.clear()
 }
 
+export const engineHasFunction = (name: string): boolean =>
+  supportedFunctionProbe?.supports(name.toUpperCase()) ?? false
+
 /// True when the formula calls a function the engine lacks. Recalculating
 /// such a formula yields #NAME? — or, when the author wrapped the call in
 /// IFERROR/ISERROR/IFNA/IFS/CHOOSE, the fallback literal (0, "") in place of
@@ -144,7 +148,7 @@ export function engineLacksFormula(formula: string): boolean {
     formula.includes('__xludf.') ||
     callsOutsideSource(formula) ||
     usesLocaleDependentFunction(formula) ||
-    containsUnresolvedNames(formula, engineKnowsName) ||
+    containsUnresolvedNames(withoutTables(formula), engineKnowsName) ||
     (probe !== null && registryReady && callsUnsupportedFunction(formula, probe))
   if (registryReady) keepsCacheMemo.set(formula, lacks)
   else keepsCacheMemo.delete(formula)

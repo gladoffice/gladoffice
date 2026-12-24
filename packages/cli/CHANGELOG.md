@@ -307,6 +307,8 @@
 
 ### Changed
 
+- `sheet apply` (MCP `sheet_apply`) `deleteSheet` takes a sheet that formulas, names or rules elsewhere read, by its cells or by a table on it: they read `#REF!` afterwards, as in Excel. It refused; a chart or PivotTable with its data there still does.
+- A formula with `Table[@Column]` is written as `Table[[#This Row],[Column]]`, the form a file has; as typed, Excel calls the file damaged.
 - `sheet apply` (MCP `sheet_apply`) `removeDuplicates`, `copyRange` with `filterColumn`, `subtotal` and `setFilterCriteria` read the results of formulas as the local engine computes them, or refuse the op and name the cells it cannot compute, as `sortRange` does for its key and `addPivot` for its source; they read an empty value, so rows that differ were removed or hidden.
 - `sheet apply` `mergeCells` keeps the first value of the range and clears the other cells, as the app does, with a warning that names them; their values stayed in the file under the merge and still counted in sums.
 - `sheet check` (MCP `sheet_check`) reports a formula as `formula_not_evaluated` when it calls a function the local engine lacks or refers over several sheets or into another workbook, also inside `IFERROR` and the like; it took the engine's answer for the result.

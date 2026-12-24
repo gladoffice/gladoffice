@@ -14,6 +14,7 @@ import { ERROR_TYPE_SET, ErrorType } from '@univerjs/engine-formula'
 import { INTERCEPTOR_POINT, SheetInterceptorService } from '@univerjs/sheets'
 import { moveOf } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 
+import { changesStructure } from './edit-journal'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 
 /**
@@ -61,23 +62,23 @@ export function installCachedValueFallbackInterceptor(
       const state = lazyWorkbookRef.current
       if (!state) return next(cell)
       const sheetId = location.subUnitId
-      const { arrivals, cells, structuralOps } = state.editJournal
+      const { arrivals, cells, sheets, structuralOps } = state.editJournal
       // The recorded places are stale once cells moved; user overwrites own
       // the cell.
       const moved = structuralOps.get(sheetId)?.some((op) => moveOf(op, sheetId))
       if (moved || arrivals.has(sheetId)) return next(cell)
       const key = `${location.row}:${location.col}`
-      const edits = cells.get(sheetId)
-      // Style-only journal entries (hasValue false) don't change any input.
-      if (edits?.get(key)?.hasValue) return next(cell)
-      // Once the sheet has user content edits, a computed error (#DIV/0!,
-      // #N/A, ...) may be the true result of the new inputs — keep it.
+      if (cells.get(sheetId)?.get(key)?.hasValue) return next(cell)
+      // Once content has changed, on this sheet or another, a computed error
+      // (#DIV/0!, #REF!, ...) may be the true result of the new inputs.
       // #NAME? still falls back: the engine cannot evaluate that formula
       // under any inputs, so the file's value remains the best display.
-      if (value !== ErrorType.NAME && edits) {
-        for (const entry of edits.values()) {
-          if (entry.hasValue) return next(cell)
-        }
+      if (value !== ErrorType.NAME) {
+        if (sheets.removed.size > 0 || [...structuralOps.values()].some(changesStructure))
+          return next(cell)
+        // Style-only journal entries (hasValue false) don't change any input.
+        for (const edits of cells.values())
+          for (const entry of edits.values()) if (entry.hasValue) return next(cell)
       }
       const cached = state.cachedFormulaValues.get(sheetId)?.get(key)
       if (cached === undefined || cached === value) return next(cell)

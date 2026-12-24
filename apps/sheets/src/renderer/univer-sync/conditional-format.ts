@@ -13,6 +13,7 @@ import {
   type ThresholdReader,
   THRESHOLD_RANGE_CELL_CAP,
 } from '../cf-thresholds'
+import { resolveDvListSource } from '@gladoffice/sheets-core/data-validation'
 import { iconSetConfigs, type CfValueConfig } from '@gladoffice/sheets-core/cf-scale-rules'
 import { formatInFile, formatInGrid } from '@gladoffice/xlsx-gateway/glad/format-origin'
 import type {
@@ -242,7 +243,9 @@ function thresholdReader(state: LazyWorkbookState, sheetId: string): ThresholdRe
   const sheetByName = (name: string | null) =>
     name === null
       ? state.file.sheets.find((entry) => entry.id === sheetId)
-      : state.file.sheets.find((entry) => entry.name.toLowerCase() === name.toLowerCase())
+      : state.file.sheets.find(
+          (entry) => entry.name.toLowerCase() === name.replaceAll("''", "'").toLowerCase(),
+        )
   return {
     async readValues(sheetName, range) {
       const sheet = sheetByName(sheetName)
@@ -264,23 +267,7 @@ function thresholdReader(state: LazyWorkbookState, sheetId: string): ThresholdRe
         state.file.definedNames.find((entry) => entry.name.toLowerCase() === lower)?.formula ?? null
       )
     },
-    tableColumn(tableName, columnName) {
-      for (const sheet of state.file.sheets) {
-        const table = sheet.tables.find((entry) => entry.name === tableName)
-        if (!table) continue
-        const columnIndex = table.columns?.indexOf(columnName) ?? -1
-        if (columnIndex < 0) return null
-        const column = table.range.startColumn + columnIndex
-        const startRow = table.range.startRow + table.headerRowCount
-        const endRow = table.range.endRow - (table.totalsRowCount ?? 0)
-        if (endRow < startRow) return null
-        return {
-          sheetName: sheet.name,
-          range: { startRow, endRow, startColumn: column, endColumn: column },
-        }
-      }
-      return null
-    },
+    cellsOf: (reference) => resolveDvListSource(reference, state.file),
   }
 }
 

@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import { besideCustomViews, placeSheetChild } from '../glad/sheet-children'
 import { syncTableHeaders } from '../glad/table-headers'
+import { withStoredRows } from '../glad/table-references'
 import { Buffer } from 'buffer'
 import {
   basename,
@@ -103,7 +104,6 @@ import {
   chartReferencesSheet,
   classifyRemovedSheetRels,
   definedNamesReferenceSheet,
-  definedNamesUseToken,
   nextFreeRelationshipIds,
   maxSheetIdInWorkbook,
   parseSheetElements,
@@ -2293,6 +2293,7 @@ async function applySheetPlanToPackage(
     pkg,
     [...plan.removals, ...(plan.passing ?? []).map(({ name }) => name)],
     originalNames,
+    [...removalPaths.values()],
     [...survivingWorksheetPaths, ...(await partsNamedBy(pkg, 'table'))],
     workbookXml,
     touchedEntries,
@@ -2361,23 +2362,13 @@ async function applySheetPlanToPackage(
         }
       }
       const needle = `${name}[`
-      const needleLower = needle.toLowerCase()
       for (const path of survivingWorksheetPaths) {
-        const referenced = (await pkg.canPatch(path))
-          ? (await pkg.readText(path)).toLowerCase().includes(needleLower)
-          : await pkg.containsText(path, needle)
-        if (referenced) {
+        // the others read #REF! by now (forgetSheets)
+        if (!(await pkg.canPatch(path)) && (await pkg.containsText(path, needle))) {
           throw new SheetEditError(
             `Another sheet's formulas use table "${name}" on "${removal}" — deleting it is not allowed.`,
           )
         }
-      }
-      // Defined names scoped to a removed sheet die with it (matching the
-      // sheet-name check above), so only surviving names can block.
-      if (definedNamesUseToken(workbookXml, needle, removedLocalIds)) {
-        throw new SheetEditError(
-          `A workbook defined name uses table "${name}" on "${removal}" — deleting it is not allowed.`,
-        )
       }
     }
   }
@@ -3545,7 +3536,7 @@ function lettersToColumn(letters: string): number {
 }
 
 function formulaXml(address: string, formula: string, arrayRef?: string): string {
-  const text = escapeXmlText(withFutureFunctionMarkers(joinLongTexts(formula)))
+  const text = escapeXmlText(withFutureFunctionMarkers(withStoredRows(joinLongTexts(formula))))
   // An existing array extent wins over the spill heuristic, which can only
   // guess the master's own address.
   const ref = arrayRef ?? (spillsDynamicArray(formula) ? address : undefined)

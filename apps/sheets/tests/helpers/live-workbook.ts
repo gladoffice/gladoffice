@@ -40,7 +40,7 @@ import { installDateFunctions } from '../../src/renderer/formula-functions'
 import { installFormatRules } from '../../src/renderer/format-rules'
 import { installLineMoves } from '../../src/renderer/line-moves'
 import { installFormulaLexerFix } from '../../src/renderer/formula-lexer-fix'
-import { installFormulaNullResultFix } from '../../src/renderer/formula-null-result'
+import { installFormulaResults } from '../../src/renderer/formula-null-result'
 import {
   FORMULA_STREAM_HOLD_MS,
   installFormulaStreamHold,
@@ -51,6 +51,8 @@ import { installSupportedFunctionProbe } from '../../src/renderer/function-regis
 import { installNumberFormatFix } from '../../src/renderer/numfmt-fix'
 import { handleSave } from '../../src/renderer/save-actions'
 import { disposeUniver } from '../../src/renderer/univer-dispose'
+import { onCalculationModeChange } from '../../src/renderer/calc-options'
+import { installTableReferences } from '../../src/renderer/table-references'
 import { readSheetRangeMapped } from '../../src/renderer/univer-sync'
 import {
   installJournalSuppressionUndoFilter,
@@ -129,6 +131,7 @@ export async function liveWorkbook(
   const runtime = { univer, univerAPI } as unknown as UniverRuntime
   const ref = <T>(current: T) => ({ current })
   const lazy = ref<LazyWorkbookState | null>(null)
+  onCalculationModeChange(runtime, () => {})
   installFormulaStreamHold(runtime)
   installSupportedFunctionProbe(runtime)
   installCachedValueFallbackInterceptor(runtime, lazy)
@@ -138,7 +141,8 @@ export async function liveWorkbook(
     indexedFormulaText(lazy.current, sheet, row, column),
   )
   installFormulaLexerFix(runtime)
-  installFormulaNullResultFix(runtime)
+  installTableReferences(runtime, lazy)
+  installFormulaResults(runtime, lazy)
   installFormatRules(runtime)
   installLineMoves(runtime)
   installHeldFormulas(runtime, lazy)
