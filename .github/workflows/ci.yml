@@ -184,11 +184,12 @@ jobs:
       - name: Check shortcuts are in Mac notation
         run: bun run check:shortcut-notation
 
-      # A workspace imports another only through its package exports, never by a relative
-      # path out of its own folder (tools/check-imports.mjs, docs/spec/architecture.md).
+      # Our changes to GenOffice's engines stay the lines UPSTREAM.md lists, so its updates merge.
       - name: Engines keep to their record of upstream
         run: bun run check:upstream
 
+      # A workspace imports another only through its package exports, never by a relative
+      # path out of its own folder (tools/check-imports.mjs, docs/spec/architecture.md).
       - name: Check imports between workspaces
         run: bun run check:imports
 
