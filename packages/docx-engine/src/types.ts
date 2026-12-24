@@ -1795,7 +1795,7 @@ export interface Block {
       ilvl?: number
     }
   }
-  /** Top-level block insertion/deletion wrapper (w:ins/w:del around w:p or w:tbl). */
+  /** A whole table, picture or equation inserted or deleted; text has it on its runs and mark. */
   blockRevision?: { kind: 'ins' | 'del' } & RevisionInfo
   /** Tracked deletion of the paragraph mark (w:pPr/w:rPr/w:del): Word joins the paragraph into the next one. */
   paraMarkDel?: RevisionInfo
@@ -2026,8 +2026,6 @@ export interface GeneratedBlock {
   /** the tracked changes of the paragraph mark as edited; null: none, absent: as in rawPPr */
   paraMarkIns?: RevisionInfo | null
   paraMarkDel?: RevisionInfo | null
-  /** Used by editor dirty detection; SaveBlock carries the actual wrapper metadata. */
-  blockRevision?: ({ kind: 'ins' | 'del' } & RevisionInfo) | null
 }
 
 /** display-only formatting a paragraph style contributes (for on-screen fidelity) */

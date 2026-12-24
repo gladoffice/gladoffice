@@ -192,11 +192,6 @@ export function revGroupsOf(doc: PmNode): RevItem[] {
   const items: RevItem[] = []
   doc.descendants((node, pos) => {
     if (node.isTextblock) {
-      if (node.attrs.blockRevision?.kind === 'del') {
-        const text = `${node.children.map(deletedText).join('')}¶`
-        items.push({ kind: 'del', from: pos + 1, to: pos + node.nodeSize + 1, text })
-        return false
-      }
       if (node.attrs?.pPrChange) {
         items.push({ kind: 'fmt', from: pos + 1, to: pos + 1, text: t('editorFormatRevision') })
       }

@@ -10,6 +10,7 @@ import {
   rejectCurrentRevision,
 } from '@gladoffice/docs-core/editor/revisions'
 import type { Editor } from '@tiptap/core'
+import { Fragment, Slice } from '@tiptap/pm/model'
 import { describe, expect, it } from 'vitest'
 import { after, editAndSave, run, saved } from './helpers/checked-save'
 
@@ -167,18 +168,13 @@ describe('a Word file with tracked text and paragraph marks', () => {
     for (let seed = 1; seed <= 40; seed++) {
       const items = randomFile(seed, false)
       const marks = (editor: Editor) =>
-        editor.state.doc.children.map((node) => [
-          node.attrs.paraMarkIns,
-          node.attrs.paraMarkDel,
-          node.attrs.blockRevision?.author,
-        ])
+        editor.state.doc.children.map((node) => [node.attrs.paraMarkIns, node.attrs.paraMarkDel])
       let before: unknown
       const { xml } = saved(
         await editAndSave(body(items), (editor) => {
           before = marks(editor)
           editor.state.doc.forEach((node, pos) => {
-            if (!node.attrs.blockRevision)
-              editor.view.dispatch(editor.state.tr.insertText('Z', pos + 1))
+            if (node.isTextblock) editor.view.dispatch(editor.state.tr.insertText('Z', pos + 1))
           })
         }),
       )
@@ -286,17 +282,46 @@ describe('a paragraph mark', () => {
   })
 })
 
-// The recorder still infers splits and joins (step 2 of the model turns these into plain tests)
-describe('random edits while tracking', () => {
-  const START =
-    `<w:p>${run('abcd')}</w:p>` +
-    `<w:p><w:pPr><w:jc w:val="center"/></w:pPr>${run('efgh')}</w:p>` +
-    `<w:p>${run('ijkl')}</w:p>`
+describe('random edits while tracking', { timeout: 60_000 }, () => {
+  const SEEDS = 15
+  const by = 'w:id="9" w:author="Bob" w:date="2026-12-01T00:00:00Z"'
+  const p = (content: string, pPr = '') => `<w:p><w:pPr>${pPr}</w:pPr>${content}</w:p>`
+  const named = (name: string, text: string) =>
+    `<w:bookmarkStart w:id="5" w:name="${name}"/>${run(text)}<w:bookmarkEnd w:id="5"/>`
+  const STARTS: Record<string, string> = {
+    paragraphs: p(run('abcd')) + p(run('efgh'), PROPS.centred) + p(run('ijkl')),
+    'a heading, a list and a bookmark':
+      p(run('head'), '<w:pStyle w:val="Heading1"/>') +
+      p(run('item'), PROPS.item) +
+      p(named('here', 'mark'), PROPS.item) +
+      p('') +
+      p(run('last'), '<w:keepNext/><w:pageBreakBefore/>'),
+    'a section and a table':
+      p(run('one'), PROPS.centred + '<w:sectPr><w:pgSz w:w="15840" w:h="12240"/></w:sectPr>') +
+      p(run('two')) +
+      TABLE +
+      p(run('three'), PROPS.right),
+    'the changes of another author':
+      p(`<w:ins ${by}>${run('new')}</w:ins>`, `${PROPS.right}<w:rPr><w:ins ${by}/></w:rPr>`) +
+      p(`${run('ab')}<w:del ${by}>${run('gone').replace(/w:t(?=[ >])/g, 'w:delText')}</w:del>`) +
+      p(run('cut'), `${PROPS.centred}<w:rPr><w:del ${by}/></w:rPr>`) +
+      p(run('last')),
+  }
   const press = (editor: Editor, key: string) => {
     const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
-    const { selection } = editor.state
-    if (!editor.view.someProp('handleKeyDown', (handle) => handle(editor.view, event)))
-      if (!selection.empty) editor.commands.deleteSelection()
+    const { selection, tr } = editor.state
+    if (editor.view.someProp('handleKeyDown', (handle) => handle(editor.view, event))) return
+    // what a browser does itself
+    const { $from, from } = selection
+    if (!selection.empty) editor.commands.deleteSelection()
+    else if (key === 'Backspace' && $from.nodeBefore)
+      editor.view.dispatch(tr.delete(from - 1, from))
+    else if (key === 'Delete' && $from.nodeAfter) editor.view.dispatch(tr.delete(from, from + 1))
+  }
+  const paste = (editor: Editor) => {
+    const { schema, tr } = editor.state
+    const lines = ['P', 'Q'].map((s) => schema.nodes.docParagraph!.create(null, schema.text(s)))
+    editor.view.dispatch(tr.replaceSelection(new Slice(Fragment.from(lines), 1, 1)))
   }
   const edit = (editor: Editor, seed: number, count: number) => {
     const random = randomOf(seed)
@@ -305,43 +330,114 @@ describe('random edits while tracking', () => {
       const place = () => {
         const { doc } = editor.state
         let at = 0
-        while (!doc.resolve(at).parent.inlineContent) at = 1 + random(doc.content.size - 1)
+        // the marks of a cell's paragraphs are not saved yet
+        while (doc.resolve(at).depth !== 1 || !doc.resolve(at).parent.inlineContent)
+          at = 1 + random(doc.content.size - 1)
         return at
       }
       const [a, b] = [place(), place()]
       const from = Math.min(a, b)
       editor.commands.setTextSelection({ from, to: random(2) ? Math.max(a, b) : from })
-      const action = random(4)
+      const action = random(6)
       if (action === 0) editor.view.dispatch(editor.state.tr.insertText('X'))
-      else if (action < 3) press(editor, action === 1 ? 'Enter' : 'Backspace')
+      else if (action < 4) press(editor, ['Enter', 'Backspace', 'Delete'][action - 1]!)
+      else if (action === 4) paste(editor)
       else editor.commands.updateAttributes('docParagraph', { align: 'right' })
     }
   }
+  /** without what stays with a paragraph's end or its text when it is joined, which an edit without
+   *  tracking loses: the original it saves over, its section break and its bookmarks */
+  const content = (editor: Editor) =>
+    JSON.parse(
+      JSON.stringify(editor.getJSON(), (key, value) =>
+        ['docxIndex', 'sectionBreak', 'bookmarks'].includes(key) ? null : value,
+      ),
+    ).content
+  /** what a reader sees, which a saved file gives back */
+  const look = (editor: Editor) =>
+    editor.state.doc.children.map(({ type, attrs, textContent }) => [
+      type.isTextblock,
+      textContent,
+      // a new list item without a style is saved in Word's own
+      attrs.styleId === 'ListParagraph' ? null : (attrs.styleId ?? null),
+      ...['numId', 'align', 'keepNext', 'pageBreakBefore', 'sectionBreak', 'bookmarks'].map(
+        (attr) => attrs[attr] ?? null,
+      ),
+    ])
 
-  it.fails('Reject All gives the document itself', async () => {
-    for (let seed = 1; seed <= 60; seed++)
-      await editAndSave(START, (editor) => {
-        const { doc } = editor.state
-        editor.storage.trackChanges.enabled = true
-        edit(editor, seed, 1 + (seed % 4))
-        rejectAllRevisions(editor)
-        expect(editor.state.doc.toJSON(), `#${seed}`).toEqual(doc.toJSON())
-      })
-  })
+  for (const [name, start] of Object.entries(STARTS)) {
+    it(`Reject All gives the document itself, and Undo too: ${name}`, async () => {
+      for (let seed = 1; seed <= SEEDS; seed++) {
+        let want: unknown
+        await editAndSave(start, (editor) => {
+          rejectAllRevisions(editor)
+          want = editor.getJSON()
+        })
+        await editAndSave(start, (editor) => {
+          const { doc } = editor.state
+          editor.storage.trackChanges.enabled = true
+          edit(editor, seed, 1 + (seed % 4))
+          rejectAllRevisions(editor)
+          expect(editor.getJSON(), `#${seed}`).toEqual(want)
+          while (editor.commands.undo());
+          expect(editor.state.doc.eq(doc), `#${seed}: undone`).toBe(true)
+        })
+      }
+    })
 
-  it.fails('Accept All gives what the edit gives without tracking', async () => {
-    for (let seed = 1; seed <= 60; seed++) {
-      let plain: unknown
-      await editAndSave(START, (editor) => {
-        edit(editor, seed, 1)
-        plain = editor.state.doc.toJSON()
-      })
-      await editAndSave(START, (editor) => {
-        editor.storage.trackChanges.enabled = true
-        edit(editor, seed, 1)
-        acceptAllRevisions(editor)
-        expect(editor.state.doc.toJSON(), `#${seed}`).toEqual(plain)
-      })
-    }
-  })
+    // without tracking, a key takes text another author deleted; with it, it steps over that
+    if (name === 'the changes of another author') continue
+    // an Enter at the end of a heading or a list goes on as body text; over a selection, with
+    // tracking, the empty paragraph keeps the look of the deleted end instead
+    const settledContent = (editor: Editor) =>
+      content(editor).map((node: { content?: unknown }) =>
+        node.content || !name.includes('heading') ? node : 'empty',
+      )
+    it(`Accept All gives what the edit gives without tracking: ${name}`, async () => {
+      for (let seed = 1; seed <= SEEDS; seed++) {
+        let plain: unknown
+        await editAndSave(start, (editor) => {
+          edit(editor, seed, 1)
+          acceptAllRevisions(editor)
+          plain = settledContent(editor)
+        })
+        await editAndSave(start, (editor) => {
+          editor.storage.trackChanges.enabled = true
+          edit(editor, seed, 1)
+          acceptAllRevisions(editor)
+          expect(settledContent(editor), `#${seed}`).toEqual(plain)
+        })
+      }
+    })
+  }
+
+  for (const [name, start] of Object.entries(STARTS))
+    it(`the saved file settles as the document does: ${name}`, async () => {
+      for (let seed = 1; seed <= SEEDS / 3; seed++) {
+        let emptied = false
+        const tracked = (editor: Editor) => {
+          editor.storage.trackChanges.enabled = true
+          edit(editor, seed, 1 + (seed % 4))
+          editor.state.doc.forEach(({ attrs, content }) => {
+            emptied ||= attrs.sectionBreak && !content.size
+          })
+        }
+        const { xml } = saved(await editAndSave(start, tracked))
+        // a section's empty last paragraph reopens as a block that holds no changes yet
+        if (emptied) continue
+        for (const settle of [acceptAllRevisions, rejectAllRevisions]) {
+          let live: unknown
+          await editAndSave(start, (editor) => {
+            tracked(editor)
+            settle(editor)
+            live = look(editor)
+          })
+          const again = await editAndSave(xml.slice('<w:body>'.length), (editor) => {
+            settle(editor)
+            expect(look(editor), `#${seed} ${xml}`).toEqual(live)
+          })
+          expect(saved(again).xml, `#${seed}`).not.toMatch(/<w:(?:ins|del|pPrChange)\b/)
+        }
+      }
+    })
 })

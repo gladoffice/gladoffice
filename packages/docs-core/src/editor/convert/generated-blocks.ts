@@ -184,7 +184,6 @@ export function pmNodeToGeneratedBlock(node: PmNode): GeneratedBlock {
   }
   if (node.type === 'docHeading') {
     const pPrChange = node.attrs?.pPrChange as string | null | undefined
-    const blockRevision = node.attrs?.blockRevision as GeneratedBlock['blockRevision']
     return {
       type: 'heading',
       level: Number(node.attrs?.level) || 1,
@@ -198,7 +197,6 @@ export function pmNodeToGeneratedBlock(node: PmNode): GeneratedBlock {
       runs,
       ...(sdtShell ? { sdtShell } : {}),
       ...(pPrChange !== undefined ? { pPrChange: pPrChange ?? null } : {}),
-      ...(blockRevision !== undefined ? { blockRevision: blockRevision ?? null } : {}),
       ...marks,
     }
   }
@@ -206,7 +204,6 @@ export function pmNodeToGeneratedBlock(node: PmNode): GeneratedBlock {
     const numId = node.attrs?.numId as string | null
     if (numId) {
       const pPrChange = node.attrs?.pPrChange as string | null | undefined
-      const blockRevision = node.attrs?.blockRevision as GeneratedBlock['blockRevision']
       return {
         type: 'listItem',
         styleId: (node.attrs?.styleId as string) ?? undefined,
@@ -223,7 +220,6 @@ export function pmNodeToGeneratedBlock(node: PmNode): GeneratedBlock {
         runs,
         ...(sdtShell ? { sdtShell } : {}),
         ...(pPrChange !== undefined ? { pPrChange: pPrChange ?? null } : {}),
-        ...(blockRevision !== undefined ? { blockRevision: blockRevision ?? null } : {}),
         ...marks,
       }
     }
@@ -241,7 +237,6 @@ export function pmNodeToGeneratedBlock(node: PmNode): GeneratedBlock {
   }
   // pPrChange: propagate to GeneratedBlock so applyRawPPr can strip it when accepted
   const pPrChange = node.attrs?.pPrChange as string | null | undefined
-  const blockRevision = node.attrs?.blockRevision as GeneratedBlock['blockRevision']
   return {
     type: 'paragraph',
     styleId: (node.attrs?.styleId as string) ?? undefined,
@@ -254,7 +249,6 @@ export function pmNodeToGeneratedBlock(node: PmNode): GeneratedBlock {
     ...(sdtShell ? { sdtShell } : {}),
     // carry pPrChange through: null means "user accepted/rejected, strip from rawPPr"
     ...(pPrChange !== undefined ? { pPrChange: pPrChange ?? null } : {}),
-    ...(blockRevision !== undefined ? { blockRevision: blockRevision ?? null } : {}),
     ...marks,
   }
 }

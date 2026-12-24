@@ -56,7 +56,6 @@ export function blockToPmNode(
           // shell like a paragraph, or regenerating it drops the control's opening tags
           sdtShell: block.sdtShell ? JSON.stringify(block.sdtShell) : null,
           ...trackedAttrs(block),
-          blockRevision: block.blockRevision ?? null,
           ...(block.rawPPr?.includes('<w:sectPr') && { sectionBreak: true }),
           ...formatAttrs(block.format, block.runs),
         },
@@ -78,7 +77,6 @@ export function blockToPmNode(
           commentEnds: block.commentEnds ?? null,
           sdtShell: block.sdtShell ? JSON.stringify(block.sdtShell) : null,
           ...trackedAttrs(block),
-          blockRevision: block.blockRevision ?? null,
           ...(block.rawPPr?.includes('<w:sectPr') && { sectionBreak: true }),
           ...formatAttrs(block.format, block.runs),
         },
@@ -97,7 +95,6 @@ export function blockToPmNode(
           commentEnds: block.commentEnds ?? null,
           sdtShell: block.sdtShell ? JSON.stringify(block.sdtShell) : null,
           ...trackedAttrs(block),
-          blockRevision: block.blockRevision ?? null,
           ...(block.rawPPr?.includes('<w:sectPr') && { sectionBreak: true }),
           ...formatAttrs(block.format, block.runs),
         },

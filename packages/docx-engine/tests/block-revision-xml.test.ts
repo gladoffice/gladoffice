@@ -107,10 +107,10 @@ const REFERENCED_AUTHOR_P =
 async function typeOneCharAndSave(): Promise<string> {
   const parsed = await parseDocx(await buildDocx({ bodyXml: REFERENCED_AUTHOR_P }))
   const block = parsed.blocks[0]
-  if (block.type !== 'paragraph' || !block.blockRevision) throw new Error('expected a revision')
+  if (block.type !== 'paragraph' || !block.paraMarkIns) throw new Error('expected a revision')
   const runs = block.runs!.map((r) => ({ ...r, text: `${r.text}x` }))
   const saved = await saveDocx(parsed, [
-    { kind: 'generated', block: { type: 'paragraph', runs }, revision: block.blockRevision },
+    { kind: 'generated', block: { type: 'paragraph', runs, paraMarkIns: block.paraMarkIns } },
   ])
   return (await JSZip.loadAsync(saved)).file('word/document.xml')!.async('string')
 }
@@ -129,13 +129,10 @@ describe('whole-paragraph revision attributes on save', () => {
     expect(xml).not.toContain('&amp;#233;')
   })
 
-  it('a rewritten whole-paragraph revision gives its runs ids apart from the paragraph mark', async () => {
+  it('a rewritten whole-paragraph revision keeps the ids of its runs and its paragraph mark', async () => {
     const xml = await typeOneCharAndSave()
     const ids = [...xml.matchAll(/<w:(?:ins|del)\b[^>]*\bw:id="([^"]*)"/g)].map((m) => m[1])
-    expect(ids.length).toBeGreaterThanOrEqual(2)
-    expect(ids[0]).toBe('7')
-    expect(new Set(ids).size).toBe(ids.length)
-    expect(Number(ids[1])).toBeGreaterThan(8)
+    expect(ids).toEqual(['7', '8'])
   })
 
   it('a rewritten deleted paragraph with comments keeps one deletion around its runs', () => {

@@ -2,6 +2,7 @@
 // The fields tracked changes record and restore, and the snapshots of them
 // (revisions.ts re-exports what other modules import).
 import type { RevisionInfo } from '@gladoffice/docx-engine'
+import { escapeMarkup } from '@gladoffice/platform/escape'
 import type { Node as PmNode } from '@tiptap/pm/model'
 
 /** transactions carrying this meta are never recorded as revisions */
@@ -49,6 +50,8 @@ export const TEXT_STYLE_FIELDS = [
 ] as const
 
 export const PARAGRAPH_NODE_TYPES = new Set(['docParagraph', 'docHeading', 'docListItem'])
+export const isParagraph = (node: PmNode): boolean => PARAGRAPH_NODE_TYPES.has(node.type.name)
+
 export const PARAGRAPH_FORMAT_FIELDS = [
   'align',
   'lineSpacing',
@@ -60,13 +63,37 @@ export const PARAGRAPH_FORMAT_FIELDS = [
   'spaceBefore',
   'spaceAfter',
   'pageBreakBefore',
+  'keepNext',
+  'keepLines',
+  'widowControl',
+  'suppressLineNumbers',
+  'contextualSpacing',
   'shadingFill',
   'borders',
+  'borderLines',
   'tabStops',
   'dropCap',
   'bidi',
 ] as const
 export const PARAGRAPH_STRUCTURE_FIELDS = ['styleId', 'level', 'kind', 'numId', 'ilvl'] as const
+/** what stands at a paragraph's ends: a join keeps those of both */
+export const PARAGRAPH_ANCHORS = [
+  'bookmarks',
+  'hiddenBookmarks',
+  'commentStarts',
+  'commentEnds',
+] as const
+
+/** fields the editor holds as JSON text */
+const JSON_FIELDS = new Set<string>(['borderLines', 'tabStops', 'dropCap'])
+
+function parsed(json: string): unknown {
+  try {
+    return JSON.parse(json)
+  } catch {
+    return undefined
+  }
+}
 
 interface ParagraphSnapshot {
   type: string
@@ -78,9 +105,13 @@ interface ParagraphSnapshot {
   ilvl: unknown
 }
 
+/** as the file's own record gives them: what is not set is left out, lists are lists */
 export function paragraphSnapshot(node: PmNode): ParagraphSnapshot {
   const format: Record<string, unknown> = {}
-  for (const field of PARAGRAPH_FORMAT_FIELDS) format[field] = node.attrs[field] ?? null
+  for (const field of PARAGRAPH_FORMAT_FIELDS) {
+    const value = node.attrs[field]
+    if (value != null) format[field] = JSON_FIELDS.has(field) ? parsed(value) : value
+  }
   return {
     type: node.type.name,
     format,
@@ -98,6 +129,21 @@ export function paragraphPropertiesChanged(before: PmNode, after: PmNode): boole
     (field) => (before.attrs[field] ?? null) !== (after.attrs[field] ?? null),
   )
 }
+
+export function joinedAnchors(first: PmNode, last: PmNode): Record<string, string[] | null> {
+  return Object.fromEntries(
+    PARAGRAPH_ANCHORS.map((name) => {
+      const both = new Set<string>([...(first.attrs[name] ?? []), ...(last.attrs[name] ?? [])])
+      return [name, both.size ? [...both] : null]
+    }),
+  )
+}
+
+/** the marker of a tracked row, for its raw trPr */
+export const trackMarker = (
+  kind: 'ins' | 'del',
+  { author, date }: { author: string; date: string },
+): string => `<w:${kind} w:author="${escapeMarkup(author)}" w:date="${date}"/>`
 
 /** strip a tracked-change marker element from raw trPr/tcPr bytes; empty container → null */
 export function stripTrackMarker(
@@ -120,6 +166,28 @@ export function markRevision(
 ): RevisionInfo | null {
   const raw = node.attrs?.[kind === 'ins' ? 'paraMarkIns' : 'paraMarkDel']
   return raw ? (JSON.parse(String(raw)) as RevisionInfo) : null
+}
+
+/**
+ * The blocks of a copy or an export, whose deleted content is gone: a paragraph whose mark is
+ * deleted too goes on in the next one, whose properties stay (docs-word-fidelity.md, 10).
+ */
+export function joinDeletedMarks<
+  T extends { attrs?: Record<string, unknown> | null; type?: unknown },
+>(blocks: readonly T[], isEmpty: (block: T) => boolean, join: (first: T, next: T) => T): T[] {
+  const nameOf = ({ type }: T) =>
+    typeof type === 'string' ? type : (type as { name: string }).name
+  const out: T[] = []
+  let open: T | null = null
+  for (const block of blocks) {
+    const paragraph = block.type != null && PARAGRAPH_NODE_TYPES.has(nameOf(block))
+    if (open && !paragraph && !isEmpty(open)) out.push(open)
+    const whole: T = open && paragraph ? join(open, block) : block
+    open = paragraph && block.attrs?.paraMarkDel ? whole : null
+    if (!open) out.push(whole)
+  }
+  if (open && !isEmpty(open)) out.push(open)
+  return out
 }
 
 export function formatSnapshot(node: PmNode): Record<string, unknown> {

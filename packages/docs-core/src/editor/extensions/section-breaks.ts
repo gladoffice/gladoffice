@@ -12,6 +12,7 @@ export const SectionBreakKeeper = Extension.create({
   // after Track Changes, which sets the paragraphs of a tracked join apart again
   priority: 50,
   addProseMirrorPlugins() {
+    const { storage } = this.editor
     return [
       new Plugin({
         appendTransaction(transactions, _old, state) {
@@ -26,7 +27,8 @@ export const SectionBreakKeeper = Extension.create({
             if (settled || !(step instanceof ReplaceStep)) return
             const { content, openStart, openEnd } = step.slice
             // the ends a split puts in are new: only the last paragraph keeps the old one
-            if (openStart && openEnd && docBefore.resolve(step.from).depth === 1)
+            const recorded = storage.trackChanges?.enabled
+            if (!recorded && openStart && openEnd && docBefore.resolve(step.from).depth === 1)
               for (let n = 0, at = step.from - 1; n < content.childCount - 1; n++) {
                 at += content.child(n).nodeSize
                 const end = mapping.slice(i + 1).mapResult(at - 1, -1)

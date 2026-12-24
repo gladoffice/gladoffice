@@ -187,7 +187,7 @@ describe('AI edits merged into the revision model', () => {
     editor.destroy()
   })
 
-  it('tracks structural AI replacement containing a table as block revisions', async () => {
+  it('tracks structural AI replacement containing a table: the table as a block, the text on its runs and marks', async () => {
     const { editor } = await createEditor(false)
     await executeTool(
       editor,
@@ -211,11 +211,10 @@ describe('AI edits merged into the revision model', () => {
     expect(exec.isError).toBeFalsy()
     expect(editor.state.doc.textContent).toContain('Some text.')
     expect(collectRevisions(editor.state.doc).map((revision) => revision.kind)).toEqual([
+      'del',
       'blockDel',
-      'blockDel',
-      'blockIns',
+      'ins',
     ])
-    expect(inlineMarks(editor.getJSON() as PmNode).every(([, ins, del]) => !ins && !del)).toBe(true)
     applyRevisionsBy(editor, TRACK.author, 'accept')
     expect(editor.state.doc.textContent).not.toContain('Some text.')
     expect(editor.state.doc.textContent).toContain('Replacement text.')

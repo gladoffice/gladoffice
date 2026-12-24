@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import JSZip from 'jszip'
-import { readParagraphRevision, readTableRevision } from './block-revision-xml'
+import {
+  paragraphRevisionXml,
+  readParagraphRevision,
+  readTableRevision,
+} from './block-revision-xml'
 import type { JSZipObject } from 'jszip'
 import { LAZY_MEDIA_PLACEHOLDER_BYTES, lazyMediaHashOf, lazyMediaUrl } from './lazy-media'
 import { parseCustGeom } from '@gladoffice/pptx-engine/custgeom'
@@ -884,6 +888,7 @@ async function buildBlock(
   xml: string,
   ctx: BuildContext,
   zoteroField?: ZoteroFieldParagraph,
+  asRuns = false,
 ): Promise<Block> {
   const base = { id: `b${index}`, docxIndex: index, originalXml: xml }
 
@@ -894,13 +899,6 @@ async function buildBlock(
       (entry) => entry.name === 'w:p' || entry.name === 'w:tbl',
     )
     if (child) {
-      // wrapper offsets keep sectionAt on the right section for the inner block
-      const inner = await buildBlock(
-        { name: child.name, start: el.start, end: el.end },
-        index,
-        child.xml,
-        ctx,
-      )
       let revisionAttrs: Record<string, string> = {}
       try {
         const parsed = xmlParser.parse(xml) as XNode[]
@@ -909,22 +907,34 @@ async function buildBlock(
       } catch {
         /* malformed wrapper remains a protected passthrough */
       }
-      inner.originalXml = xml
-      inner.blockRevision = {
-        kind: el.name === 'w:ins' ? 'ins' : 'del',
+      const mark = {
+        kind: el.name === 'w:ins' ? ('ins' as const) : ('del' as const),
         author: revisionAttrs['w:author'] ?? '',
         ...(revisionAttrs['w:date'] ? { date: revisionAttrs['w:date'] } : {}),
         ...(revisionAttrs['w:id'] ? { id: revisionAttrs['w:id'] } : {}),
       }
+      const paragraph = paragraphRevisionXml(child.xml, mark)
+      // wrapper offsets keep sectionAt on the right section for the inner block
+      const inner = await buildBlock(
+        { name: child.name, start: el.start, end: el.end },
+        index,
+        paragraph ?? child.xml,
+        ctx,
+      )
+      inner.originalXml = xml
+      if (!paragraph) inner.blockRevision = mark
       return inner
     }
   }
 
-  if (el.name === 'w:p' || el.name === 'w:tbl') {
-    // a whole paragraph or table inserted or deleted, in Word's form: its runs and rows marked
+  if (!asRuns && (el.name === 'w:p' || el.name === 'w:tbl')) {
+    // a whole picture, equation or table inserted or deleted, in Word's form: its runs and rows
+    // marked. Text keeps the change on its runs and its paragraph mark.
     const revised = el.name === 'w:p' ? readParagraphRevision(xml) : readTableRevision(xml)
     if (revised) {
       const inner = await buildBlock(el, index, revised.plainXml, ctx, zoteroField)
+      if (inner.runs && ['paragraph', 'heading', 'listItem'].includes(inner.type))
+        return buildBlock(el, index, xml, ctx, zoteroField, true)
       inner.originalXml = xml
       inner.blockRevision = revised.mark
       return inner

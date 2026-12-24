@@ -9,6 +9,7 @@ import {
 } from '@gladoffice/docs-core/editor/revisions'
 import type { Editor } from '@tiptap/core'
 import { Fragment, Slice } from '@tiptap/pm/model'
+import { CellSelection } from '@tiptap/pm/tables'
 import { describe, expect, it } from 'vitest'
 import { after, editAndSave, run, saved } from './helpers/checked-save'
 
@@ -84,13 +85,16 @@ describe("a deletion of another author's pending block", () => {
   const changes = (editor: Editor) =>
     collectRevisions(editor.state.doc).map((r) => `${r.kind} ${r.author}`)
 
-  for (const [name, block] of Object.entries({ table: INSERTED, paragraph: PARAGRAPH }))
+  for (const [name, block, struck, pending] of [
+    ['table', INSERTED, 'blockDel Me', 'blockIns Bob'],
+    ['paragraph', PARAGRAPH, 'both Me', 'ins Bob'],
+  ] as const)
     it(`marks the ${name}, and rejecting it leaves the insertion pending`, async () => {
       const body = p('First') + block + p('Tail', '<w:jc w:val="center"/>')
       const { xml } = saved(
         await editAndSave(body, (editor) => {
           deleteSecond(editor)
-          expect(changes(editor)).toEqual(['blockDel Me'])
+          expect(changes(editor)).toEqual([struck])
         }),
       )
       expect(xml).toMatch(/<w:ins [^>]*w:author="Bob"/)
@@ -100,7 +104,7 @@ describe("a deletion of another author's pending block", () => {
           deleteSecond(editor)
           editor.commands.setTextSelection(after(editor, 'First') + 3)
           rejectCurrentRevision(editor)
-          expect(changes(editor)).toEqual(['blockIns Bob'])
+          expect(changes(editor)).toEqual([pending])
         }),
       )
       expect(back.xml).toMatch(/<w:ins [^>]*w:author="Bob"/)
@@ -214,30 +218,27 @@ describe('Enter while tracking', () => {
     expect(rejected.xml).toContain('<w:jc w:val="center"/>')
   })
 
-  it('inside a paragraph loses and repeats no text', async () => {
-    const { xml, rejected } = await outcomes(BODY, (editor) => {
+  it('inside a paragraph records the new mark', async () => {
+    const { xml, accepted, rejected } = await outcomes(BODY, (editor) => {
       caret(editor, 'Beta')
       press(editor, 'Enter')
     })
-    expect(xml).not.toMatch(/<w:(?:ins|del)\b/)
-    expect(rejected.lines).toEqual(['Alpha one.', 'Beta', ' two.', 'Tail'])
+    expect(xml.match(/<w:(?:ins|del)\b/g)).toEqual(['<w:ins'])
+    expect(accepted.lines).toEqual(['Alpha one.', 'Beta', ' two.', 'Tail'])
+    expect(rejected.lines).toEqual(BEFORE)
   })
 
-  it('inside, at the start and at the end of a list item loses no text on Reject All', async () => {
+  it('inside, at the start and at the end of a list item leaves the item on Reject All', async () => {
     const item = (text: string) =>
       p(text, '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>')
     const body = item('Item one') + item('Item two') + p('Tail')
-    for (const [offset, left] of [
-      [4, ['Item', ' one', 'Item two', 'Tail']],
-      [0, ['Item one', 'Item two', 'Tail']],
-      [8, ['Item one', 'Item two', 'Tail']],
-    ] as const) {
+    for (const offset of [0, 4, 8]) {
       const { rejected, xml } = await outcomes(body, (editor) => {
         caret(editor, 'Item one', offset)
         press(editor, 'Enter')
       })
       expect(xml).not.toContain('<w:del')
-      expect(rejected.lines, String(offset)).toEqual(left)
+      expect(rejected.lines, String(offset)).toEqual(['Item one', 'Item two', 'Tail'])
     }
   })
 
@@ -312,24 +313,26 @@ describe('a deletion over paragraphs while tracking', () => {
       })
   })
 
-  it('Backspace at the start of a paragraph of the file joins nothing', async () => {
-    const { xml, rejected } = await outcomes(BODY, (editor) => {
+  it('Backspace at the start of a paragraph strikes the mark before it', async () => {
+    const { xml, accepted, rejected } = await outcomes(BODY, (editor) => {
       caret(editor, 'Beta', 0)
       press(editor, 'Backspace')
       expect(editor.state.selection.from).toBe(after(editor, 'Alpha one.'))
     })
-    expect(xml).not.toMatch(/<w:(?:ins|del)\b/)
+    expect(xml).toMatch(/<w:rPr><w:del [^>]*\/><\/w:rPr>/)
+    expect(accepted.lines).toEqual(['Alpha one.Beta two.', 'Tail'])
     expect(rejected.lines).toEqual(BEFORE)
+    expect(rejected.xml).toContain('<w:jc w:val="center"/>')
   })
 
-  it('strikes the text once and keeps the paragraphs apart', async () => {
+  it('strikes the text and the mark between, and the paragraphs stay on show', async () => {
     const { xml, accepted, rejected } = await outcomes(BODY, (editor) => {
       select(editor, 'one', 'Beta')
       press(editor, 'Backspace')
       expect(lines(editor)).toEqual(BEFORE)
     })
     expect(xml.match(/<w:delText/g)).toHaveLength(2)
-    expect(accepted.lines).toEqual(['Alpha ', ' two.', 'Tail'])
+    expect(accepted.lines).toEqual(['Alpha  two.', 'Tail'])
     expect(rejected.lines).toEqual(BEFORE)
     expect(rejected.xml.match(/<w:jc w:val="center"\/>/g)).toHaveLength(1)
   })
@@ -340,7 +343,7 @@ describe('a deletion over paragraphs while tracking', () => {
       press(editor, 'Backspace')
       expect(lines(editor)).toEqual(BEFORE)
     })
-    expect(accepted.lines).toEqual(['Alpha ', 'il'])
+    expect(accepted.lines).toEqual(['Alpha il'])
     expect(rejected.lines).toEqual(BEFORE)
   })
 
@@ -361,7 +364,7 @@ describe('a deletion over paragraphs while tracking', () => {
         'new',
       )
     })
-    expect(accepted.lines).toEqual(['Alpha new', ' two.', 'Tail'])
+    expect(accepted.lines).toEqual(['Alpha new two.', 'Tail'])
     expect(rejected.lines).toEqual(BEFORE)
   })
 
@@ -379,6 +382,29 @@ describe('a deletion over paragraphs while tracking', () => {
     expect(rejected.lines).toEqual(['Cell oneCell two', 'Tail'])
   })
 
+  it('of the text of several selected cells is recorded in each', async () => {
+    const cell = (content: string) =>
+      `<w:tc><w:tcPr><w:tcW w:w="2000" w:type="dxa"/></w:tcPr>${content}</w:tc>`
+    const body = `<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="2000"/><w:gridCol w:w="2000"/><w:gridCol w:w="2000"/></w:tblGrid><w:tr>${cell(p('one') + p('more'))}${cell(p('two'))}${cell(p('three'))}</w:tr></w:tbl>${p('Tail')}`
+    const { xml, accepted, rejected } = await outcomes(body, (editor) => {
+      const at = (text: string) => {
+        const $pos = editor.state.doc.resolve(after(editor, text))
+        return $pos.before($pos.depth - 1)
+      }
+      const cells = CellSelection.create(editor.state.doc, at('one'), at('two'))
+      editor.view.dispatch(editor.state.tr.setSelection(cells))
+      press(editor, 'Delete')
+      expect(lines(editor)).toEqual(['onemoretwothree', 'Tail'])
+    })
+    expect(xml.match(/<w:delText[^>]*>[^<]*/g)?.map((s) => s.replace(/.*>/, ''))).toEqual([
+      'one',
+      'more',
+      'two',
+    ])
+    expect(accepted.lines).toEqual(['three', 'Tail'])
+    expect(rejected.lines).toEqual(['onemoretwothree', 'Tail'])
+  })
+
   it('is undone in one step', async () => {
     await editAndSave(BODY, (editor) => {
       track(editor)
@@ -392,6 +418,24 @@ describe('a deletion over paragraphs while tracking', () => {
 })
 
 describe('Backspace behind struck text', () => {
+  it('and Delete before it step over a struck paragraph mark, then take the next character', async () => {
+    for (const [key, left] of [
+      ['Backspace', ['Alpha oneBeta two.', 'Tail']],
+      ['Delete', ['Alpha one.eta two.', 'Tail']],
+    ] as const) {
+      const { accepted, rejected } = await outcomes(BODY, (editor) => {
+        caret(editor, key === 'Delete' ? 'Alpha one.' : 'Beta', key === 'Delete' ? undefined : 0)
+        press(editor, key)
+        if (press(editor, key)) return
+        // between two live characters the browser deletes itself
+        const at = editor.state.selection.from
+        editor.view.dispatch(editor.state.tr.delete(at - 1, at))
+      })
+      expect(accepted.lines, key).toEqual(left)
+      expect(rejected.lines, key).toEqual(BEFORE)
+    }
+  })
+
   it('deletes a whole emoji, and Reject All puts it back', async () => {
     const family = '👨‍👩‍👧'
     const { xml, accepted, rejected } = await outcomes(p(`Hi 👍🏽${family}x`), (editor) => {

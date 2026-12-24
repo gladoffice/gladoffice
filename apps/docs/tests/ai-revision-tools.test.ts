@@ -71,7 +71,10 @@ function createEditor(): Editor {
           },
           text('Centered now.'),
         ),
-        para({ blockRevision: { kind: 'ins', ...CAROL } }, text('Whole new paragraph.')),
+        para(
+          { paraMarkIns: JSON.stringify(CAROL) },
+          text('Whole new paragraph.', { type: 'ins', attrs: CAROL }),
+        ),
       ],
     },
   })

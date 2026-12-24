@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* Whole-paragraph revisions and deleted paragraph marks in the Markup views
+/* Revisions of whole blocks and of paragraph marks in the Markup views
    (docs/spec/docs-word-fidelity.md, 10); loaded right after styles.css. */
 
-/* All Markup: an inserted or deleted paragraph looks like inserted or deleted text */
+/* All Markup: an inserted or deleted table, picture or equation looks like inserted or deleted text */
 .doc-block-ins {
   color: var(--docs-paper-rev-ink);
   text-decoration: underline;

@@ -499,8 +499,8 @@ export const ParaMarkDelExtension = Extension.create({
         build(doc) {
           const decos: Decoration[] = []
           doc.forEach((node, offset) => {
-            // a whole paragraph (or table) inserted or deleted: the views show or hide it
-            // like its text (docs-word-fidelity.md, 10)
+            // a whole table, picture or equation inserted or deleted: the views show or hide
+            // it like text (docs-word-fidelity.md, 10)
             const block = (node.attrs?.blockRevision as { kind?: string } | null)?.kind
             if (block === 'del' || block === 'ins') {
               decos.push(

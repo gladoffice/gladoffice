@@ -135,8 +135,6 @@ export const anchorAttrs = {
   paraMarkDel: { default: null as string | null },
   /** the same for a tracked insertion; a mark moved away or here has `move` as well */
   paraMarkIns: { default: null as string | null },
-  /** top-level insertion/deletion revision ({kind,author,date?}) */
-  blockRevision: { default: null as Record<string, string> | null },
   /** JSON marks snapshot for an empty block's caret (Word's pilcrow
       formatting): stamped while the caret holds stored marks in an empty
       block, restored as storedMarks when the caret re-enters bare — arrow

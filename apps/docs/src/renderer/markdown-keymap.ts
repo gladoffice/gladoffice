@@ -28,7 +28,6 @@ function freshAttrs(node: PmNode) {
     'commentStarts',
     'commentEnds',
     'sdtShell',
-    'blockRevision',
     'pPrChange',
     'paraMarkDel',
     'paraMarkIns',
