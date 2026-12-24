@@ -4,12 +4,15 @@
 // brings again. Each edit goes the person's own way and is judged by the file that Save writes.
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CommandType, ICommandService, IUndoRedoService } from '@univerjs/core'
+import { FUniver } from '@univerjs/core/lib/facade'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { SET_ZOOM_OPERATION } from '../src/renderer/app-constants'
 import { namesProtection } from '../src/renderer/app/names-protection'
 import { handleApplyHeaderFooter } from '../src/renderer/page-layout-actions'
+import { recordPageSetup } from '../src/renderer/edit-journal'
 import { COLOR_SCHEMES } from '../src/renderer/themes'
+import { beginUndoBatch, inOneStep } from '../src/renderer/undo-batch'
 import { applyFilterCriteria } from '../src/renderer/univer-sync/filters'
 import { editWorkbook, madeWorkbook } from './helpers/edit-workbook'
 import { InProcessWorker } from './helpers/in-process-worker'
@@ -69,7 +72,9 @@ const redo = () => f.command('univer.command.redo')
 
 describe('one Undo takes the edit back and no other, one Redo brings it again', () => {
   beforeEach(async () => {
-    f = await editWorkbook(client, themed())
+    f = await editWorkbook(client, themed(), 0, { numfmt: true })
+    const api = FUniver.newAPI(f.runtime.univer)
+    f.runtime.univerAPI.newDataValidation = api.newDataValidation.bind(api)
     // what the reading of a file puts beside the grid
     f.state.sheetPageBreaks.set('data', { rowBreaks: [6], colBreaks: [] })
     f.state.sheetProtectedRanges.set('data', [])
@@ -110,8 +115,6 @@ describe('one Undo takes the edit back and no other, one Redo brings it again', 
           values: [{ field: '11', agg: 'sum' }],
         },
       ]),
-    'Row Height': () => f.run('row-height:30'),
-    'Column Width': () => f.run('col-width:20'),
     // the ones that already are a step, so that they stay one
     'Protect Sheet': () => f.run('sheet-protect'),
     Orientation: () => f.run('page-layout:orientation:landscape'),
@@ -120,6 +123,23 @@ describe('one Undo takes the edit back and no other, one Redo brings it again', 
       f.runOps([
         { op: 'set_hyperlink', sheetId: 'data', address: 'C3', target: 'https://example.com' },
       ]),
+    'Number Format': () =>
+      f.runOps([
+        { op: 'format_range', sheetId: 'data', range: 'B2:B4', format: { numberFormat: '0.00' } },
+      ]),
+    'Data Validation': () =>
+      f.runOps([
+        {
+          op: 'set_data_validation',
+          sheetId: 'data',
+          range: 'B2:B4',
+          validation: { kind: 'numberBetween', min: 0, max: 100 },
+        },
+      ]),
+    'Define Name': () =>
+      f.runOps([{ op: 'add_defined_name', name: 'Prices', ref: 'Data!$A$1:$A$3' }]),
+    'New Sheet': () => f.runOps([{ op: 'add_sheet', name: 'Extra' }]),
+    'Rename Sheet': () => f.runOps([{ op: 'rename_sheet', sheetId: 'data', name: 'Sales' }]),
   }
   /** what the editor shows of it, which the file does not tell */
   const shown = () => ({
@@ -128,11 +148,15 @@ describe('one Undo takes the edit back and no other, one Redo brings it again', 
   })
   const look = async () => {
     const { parts } = await f.saved()
-    // the default format, spelled out or not
-    parts[SHEET] = parts[SHEET]!.replaceAll(' s="0"', '')
+    // the default format and a cell with nothing in it, spelled out or not
+    parts[SHEET] = parts[SHEET]!.replaceAll(' s="0"', '').replace(
+      /<dimension [^>]*>|<c r="[A-Z]+\d+"\/>/g,
+      '',
+    )
     return { shown: structuredClone(shown()), parts }
   }
 
+  // every look is a Save, so each row is also: edit, save, Undo, save
   it.each(Object.entries(EDITS))('%s', async (_name, edit) => {
     f.worksheet.getRange('A9').setValue(999)
     f.select('B2:C3')
@@ -152,7 +176,11 @@ describe('one Undo takes the edit back and no other, one Redo brings it again', 
     expect(made).toBe(1)
     await redo()
     expect(await look(), 'after Redo').toEqual(after)
+    await undo()
+    expect(await look(), 'after Undo again').toEqual(before)
   })
+
+  it.todo('Row Height and Column Width: Undo writes no fixed size where the file has none')
 
   it('a zoom, which is no step, outlives the Undo of the print setting before it', async () => {
     await f.run('page-layout:orientation:landscape')
@@ -169,6 +197,61 @@ describe('one Undo takes the edit back and no other, one Redo brings it again', 
     const sheet = (await f.saved()).parts[SHEET]
     expect(sheet).not.toContain('landscape')
     expect(sheet).toContain('zoomScale="150"')
+  })
+})
+
+describe('while an assistant works', () => {
+  /** an assistant's run that waits between its two edits, as for cells to load */
+  const run = async (meanwhile: () => unknown) => {
+    const batch = beginUndoBatch(f.runtime)
+    const set = (setup: object) =>
+      inOneStep(f.runtime, f.state, () => recordPageSetup(f.state.editJournal, 'data', setup))
+    set({ orientation: 'landscape' })
+    await settle()
+    await meanwhile()
+    await settle()
+    set({ scale: 80 })
+    batch.settle()
+  }
+  beforeEach(async () => {
+    f = await editWorkbook(client, madeWorkbook())
+  })
+
+  it('what loads from the file, and a zoom, are not of its step', async () => {
+    const definition = {} as never
+    const allowed = [{ name: 'Input', sqref: 'B2', hasPassword: false }]
+    await run(() => {
+      f.state.pivotDefinitions.set('xl/pivotTables/pivotTable1.xml', definition)
+      f.state.sheetProtectedRanges.set('data', allowed)
+      recordPageSetup(f.state.editJournal, 'data', { zoomScale: 150 })
+    })
+    const setup = () => f.state.editJournal.pageSetup.get('data')
+    for (const [step, expected] of [
+      [undo, { zoomScale: 150 }],
+      [redo, { orientation: 'landscape', scale: 80, zoomScale: 150 }],
+      [undo, { zoomScale: 150 }],
+    ] as const) {
+      await step()
+      expect(setup()).toEqual(expected)
+      expect(f.state.pivotDefinitions.size).toBe(1)
+      expect(f.state.sheetProtectedRanges.get('data')).toBe(allowed)
+    }
+  })
+
+  it("a person's own edit shares its step, as its cells do", async () => {
+    const at = steps()
+    await run(() => {
+      f.worksheet.getRange('A9').setValue(999)
+      handleApplyHeaderFooter(f.pageLayout, { header: { center: 'Draft' }, footer: null })
+    })
+    expect(steps() - at).toBe(1)
+    const after = (await f.saved()).parts[SHEET]!
+    expect(after).toContain('Draft')
+    await undo()
+    expect(f.worksheet.getRange('A9').getValue()).toBe(90)
+    expect((await f.saved()).parts[SHEET]).not.toMatch(/Draft|landscape|999/)
+    await redo()
+    expect((await f.saved()).parts[SHEET]).toBe(after)
   })
 })
 

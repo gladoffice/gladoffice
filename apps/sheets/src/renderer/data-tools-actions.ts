@@ -41,7 +41,7 @@ import {
   removeStructuralOp,
   type StructuralJournalOp,
 } from './edit-journal'
-import { beginUndoBatch } from './undo-batch'
+import { beginUndoBatch, inOneStep } from './undo-batch'
 import { resolveGoToRef, type GoToNameEntry } from './goto'
 import { getLang, t } from './i18n/locale'
 import { regionCsvCell } from './region-typing'
@@ -809,13 +809,15 @@ export function handleFormatAsTable(ctx: DataToolsContext, style: string): void 
     }
   }
   try {
-    applyAiTableAdd(runtime, state, {
-      op: 'add_table',
-      sheetId,
-      range: `${columnLabel(startColumn)}${startRow + 1}:${columnLabel(endColumn)}${endRow + 1}`,
-      style,
-      bandedRows: true,
-    })
+    inOneStep(runtime, state, () =>
+      applyAiTableAdd(runtime, state, {
+        op: 'add_table',
+        sheetId,
+        range: `${columnLabel(startColumn)}${startRow + 1}:${columnLabel(endColumn)}${endRow + 1}`,
+        style,
+        bandedRows: true,
+      }),
+    )
     ctx.setPendingEdits(journalSize(state.editJournal))
     ctx.setMessage(t('appTableCreated'))
   } catch (error: unknown) {
