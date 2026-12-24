@@ -177,7 +177,8 @@ video sizes`.
       either window's player reach the other; a copy that ends leaves the other its own end, and
       one that starts late never moves the other back. While both play, the presenter's silent
       copy is brought back when it has drifted 0.3 s from the audience's (looked at every 5 s);
-      the audience's is never moved for that. A copy the browser pauses because its
+      the audience's is never moved for that, nor when the presenter's copy of a looping clip
+      starts again. A copy the browser pauses because its
       window is minimised or covered (Chromium, a silent clip) stops alone, and catches up with
       the other when it plays again. The
       timeline's Play, Pause and Stop command the audience's copy, which the presenter's

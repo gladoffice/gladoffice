@@ -429,6 +429,7 @@ export const es = {
   appSelectTargetCellFirst: 'Selecciona primero la celda de destino.',
   appConsolidateBadRef: 'Referencia no válida: {ref}.',
   appNoSheetNamed: 'No hay ninguna hoja llamada "{name}".',
+  appSheetNameChanged: 'Excel no admite ese nombre de hoja. Ahora se llama «{name}».',
   appConsolidateEmptySources: 'Las áreas de origen están vacías.',
   appConsolidateOverlap:
     'El área de salida se superpone con un área de origen — elige otra celda de destino.',
@@ -624,6 +625,14 @@ export const es = {
   appSavingAs: 'Guardando como {format}…',
   appThreadsBecameNotes:
     'Los hilos de comentarios editados se guardaron como notas, sin las fechas ni la marca «resuelto»: {count}',
+  appFormulaTooLong:
+    'Excel admite como máximo 8192 caracteres en una fórmula. Esta no se introdujo.',
+  appCellTextCut:
+    'Excel admite como máximo 32.767 caracteres en una celda. El texto se cortó ahí y se omitieron los formatos que tenía dentro.',
+  appHfTooLong:
+    'Las partes izquierda, central y derecha pueden contener en total 255 caracteres, incluidos sus códigos de campo. Acorta una de ellas.',
+  appSaveErrAt:
+    'No se guardó el libro porque un archivo de Excel no puede contener lo que hay en {place}. Cámbialo o deshazlo y vuelve a guardar.',
   appSaveFailed: 'No se puede guardar el libro.',
   appCfRuleUnsaveable:
     'Esta regla de formato condicional no se puede guardar en xlsx — usa otro tipo de regla.',

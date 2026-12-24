@@ -7,6 +7,7 @@
 import type { Lang } from '@gladoffice/i18n'
 import type { Key } from './i18n'
 import { formatCombo, type KeyRow, type Section } from './keys'
+import './late/words'
 
 /** the sections of the shortcuts list, in order, with their headings */
 export const SECTIONS: readonly { id: Section; name: Key }[] = [

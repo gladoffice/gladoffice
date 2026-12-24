@@ -293,6 +293,7 @@ export function inlineToRuns(content: PmNode[]): Run[] {
           kind: (node.attrs?.kind as 'footnote' | 'endnote') ?? 'footnote',
           id: String(node.attrs?.id ?? ''),
           ...(node.attrs?.mark != null ? { mark: String(node.attrs.mark) } : {}),
+          ...(node.attrs?.hidden ? { hidden: true } : {}),
         },
       })
       continue
