@@ -240,9 +240,11 @@ function tagAfter(node: Node, sheet: string, move: Move): string | null {
     }, tag)
   }
   if (local === 'brk') {
+    const axis = parent?.local === 'rowBreaks' ? 'row' : 'column'
+    if (!('axis' in move) || move.axis !== axis) return tag
     const id = Number(attributesOf(tag).get('id'))
     const goes = cellMover(sheet, move)
-    const to = parent?.local === 'rowBreaks' ? goes(id, 0)?.row : goes(0, id)?.column
+    const to = axis === 'row' ? goes(id, 0)?.row : goes(0, id)?.column
     if (to === id) return tag
     return to ? setAttribute(tag, 'id', String(to)) : null
   }
