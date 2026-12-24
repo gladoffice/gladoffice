@@ -6,7 +6,7 @@ import { refreshDataBindings } from '@gladoffice/docs-core/docx-data-binding'
 import { openPptx } from '@gladoffice/pptx-engine'
 import { flagString } from '../args'
 import { csvInfo } from '../formats/csv'
-import { withDocxPassword } from '../formats/docx-password'
+import { withOfficePassword } from '../formats/docx-password'
 import { pdfInfo } from '../formats/pdf'
 import { workbookSummary } from '../formats/xlsx'
 import { extension, readInput, resolveInput } from '../fs'
@@ -54,7 +54,7 @@ async function describe(
 ): Promise<Description> {
   switch (ext) {
     case 'docx':
-      return withDocxPassword(path, password, () => describeDocx(path))
+      return withOfficePassword(path, password, () => describeDocx(path))
     case 'pptx':
       return describePptx(path)
     case 'xlsx':

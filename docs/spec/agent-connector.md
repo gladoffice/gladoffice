@@ -504,6 +504,10 @@ required parameter is the invalid_argument envelope`, `packages/cli/tests/mcp-pa
   gets `output_exists` and the first file stays. Test in
   `packages/cli/tests/write-scope.test.ts`:
   - `of two concurrent creators of one file, one writes it and the other is refused`
+- **A folder that refuses the write.** An output, or a folder made for it, that the system
+  refuses (read-only folder or drive, no permission) fails with `not_writable` (exit 2), naming
+  the file asked for (`an output in a read-only folder is refused by its own name, not a temporary
+one`, `packages/cli/tests/fs-out.test.ts`).
 - **A file changed since it was read** (2026-12-24). No write replaces a file the command read
   that another program has changed or deleted since: a second command, Word, a sync. The app does
   the same for its Save (shell.md, Saving). `read-files.ts` keeps the hash of the bytes each
@@ -557,7 +561,7 @@ a `CliError` takes its exit code from it, so a code never sits under two):
 | Exit    | Codes                                                                                                                                                                                                                                                                                                                               |
 | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1 usage | `unknown_command`, `unknown_option`, `unknown_parameter`, `missing_argument`, `invalid_argument`, `invalid_json`, `invalid_usage`, `unknown_op`, `unknown_field`, `op_rejected`, `unresolved_placeholder`, `target_not_found`, `out_of_range`, `sheet_not_found`, `unsupported`, `file_open_in_app`, `live_refused`, `setup_failed` |
-| 2 file  | `file_not_found`, `invalid_file`, `newer_format`, `output_exists`, `outside_allowed_roots`, `resource_limit`, `stale`                                                                                                                                                                                                               |
+| 2 file  | `file_not_found`, `invalid_file`, `newer_format`, `output_exists`, `outside_allowed_roots`, `resource_limit`, `stale`, `not_writable`                                                                                                                                                                                               |
 
 `newer_format` is a file made with a newer GladOffice: a newer major version of its format
 (docs/format/README.md, Versions and extensions), from any reader (`.glad`, `.gladdoc`,

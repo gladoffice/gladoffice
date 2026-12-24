@@ -7,7 +7,15 @@ export const infoCommand: CommandDef = {
   summary: 'Print metadata and a structure summary of a document.',
   usage: 'info <file> [--password <pw>]',
   options: [
-    { name: 'password', value: 'pw', description: 'password for an encrypted PDF or .docx' },
+    {
+      name: 'password',
+      value: 'pw',
+      description: 'password for an encrypted PDF, .docx, .xlsx or .pptx',
+    },
   ],
-  run: (args, ctx) => import('./info-run').then((m) => m.run(args, ctx)),
+  run: async (args, ctx) => {
+    const { withInputPassword } = await import('../formats/docx-password')
+    const { run } = await import('./info-run')
+    return withInputPassword(args, ctx, () => run(args, ctx))
+  },
 }

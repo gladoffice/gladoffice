@@ -2,7 +2,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { t } from '@/web-svelte/reactive';
-  import { FIELD, type FormField } from '@/engine/pdfium/forms';
+  import { FIELD, FIELD_FLAG, type FormField } from '@/engine/pdfium/forms';
   import { signatureFieldMatches } from '@/engine/pdfium/visual-signatures';
   import { documentStore } from '@/app/stores/documentStore';
   import { viewStore } from '@/app/stores/viewStore';
@@ -170,8 +170,9 @@
         onSignField?.(current);
     }}
   ></button>
-{:else if field.type === FIELD.TEXTFIELD}
-  {#if field.flags & (1 << 12)}
+{:else if field.type === FIELD.TEXTFIELD || (field.type === FIELD.COMBOBOX && field.flags & FIELD_FLAG.EDIT)}
+  {@const choices = field.options && `choices-${pageIndex}-${field.index}`}
+  {#if !choices && field.flags & (1 << 12)}
     <textarea
       bind:this={control}
       {...fillProps}
@@ -186,7 +187,8 @@
     <input
       bind:this={control}
       {...fillProps}
-      type={field.flags & (1 << 13) ? 'password' : 'text'}
+      type={!choices && field.flags & (1 << 13) ? 'password' : 'text'}
+      list={choices}
       class="control padded"
       style={`${style}; ${font}`}
       defaultValue={field.value}
@@ -197,6 +199,13 @@
       }}
       onkeydown={(e) => e.key === 'Enter' && !isComposing(e) && e.currentTarget.blur()}
     />
+    {#if choices}
+      <datalist id={choices}>
+        {#each field.options ?? [] as o (o.label)}
+          <option value={o.label}></option>
+        {/each}
+      </datalist>
+    {/if}
   {/if}
 {:else if field.type === FIELD.CHECKBOX || field.type === FIELD.RADIOBUTTON}
   <button

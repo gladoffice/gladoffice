@@ -11,7 +11,12 @@ vi.mock('@gladoffice/platform', async (original) => ({
   ...(await original<object>()),
   platform: {
     settings: { get: vi.fn(async (_key: string, fallback: unknown) => fallback), set: vi.fn() },
-    autosave: { put: vi.fn(), remove: vi.fn(), get: vi.fn(), list: vi.fn(async () => []) },
+    autosave: {
+      put: vi.fn(),
+      remove: vi.fn(),
+      get: vi.fn(async (): Promise<unknown> => undefined),
+      list: vi.fn(async () => []),
+    },
     files: { save: vi.fn(), recent: vi.fn(async () => []), get: vi.fn(async () => undefined) },
   },
 }))

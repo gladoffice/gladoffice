@@ -62,7 +62,7 @@ function readText(root, file) {
 const STRING = String.raw`('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|${'`'}(?:\\.|[^${'`'}\\])*${'`'})`
 /** `test('…'`, `it.each([…])('…'`, `test.describe('…'`: the modifiers and the title */
 const TITLE = new RegExp(
-  String.raw`^[ \t]*(?:test|it|describe)\b((?:\s*\.\s*\w+)*)(?:<[^>(]*>)?\s*\((?:[\s\S]*?\)\s*\()??\s*` +
+  String.raw`^[ \t]*(?:test|it|describe)\b((?:\s*\.\s*\w+)*)(?:<[^>(]*>)?\s*\((?!\s*[a-z]\w*,)(?:[\s\S]*?\)\s*\()??\s*` +
     STRING,
   'gm',
 )

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** XFDF import/export of form field values. */
 import type { PdfDocument } from '../pdfium/document';
-import { allFields, FIELD, setFieldValue } from '../pdfium/forms';
+import { allFields, FIELD, setFieldValue, storedValue } from '../pdfium/forms';
 import { escapeMarkup } from '@gladoffice/platform/escape';
 
 export function exportXfdf(doc: PdfDocument, fileName = ''): string {
@@ -24,7 +24,7 @@ export function exportXfdf(doc: PdfDocument, fileName = ''): string {
     let value: string;
     if (field.type === FIELD.CHECKBOX || field.type === FIELD.RADIOBUTTON)
       value = field.checked ? field.exportValue || 'Yes' : 'Off';
-    else value = field.value;
+    else value = storedValue(field);
     lines.push(`    <field name="${escapeMarkup(field.name)}">`);
     for (const v of field.type === FIELD.LISTBOX ? value.split('\n').filter(Boolean) : [value]) {
       lines.push(`      <value>${escapeMarkup(v)}</value>`);
@@ -64,7 +64,7 @@ export function importXfdf(doc: PdfDocument, xml: string): XfdfImportResult {
       } else if (field.type === FIELD.LISTBOX) {
         setFieldValue(doc, pageIndex, field.index, vals);
       } else if (field.type !== FIELD.PUSHBUTTON && field.type !== FIELD.SIGNATURE) {
-        setFieldValue(doc, pageIndex, field.index, first);
+        setFieldValue(doc, pageIndex, field.index, first, field.type === FIELD.COMBOBOX);
       }
       result.applied++;
     }

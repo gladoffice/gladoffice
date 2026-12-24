@@ -50,6 +50,10 @@
 
 ### Added
 
+- `--password` for an encrypted `.xlsx` or `.pptx`: `sheet read|apply|check`, `slides read|apply|audit|replace`, `info`, `convert`, `export` and `render` (MCP `password` in `sheet_read`, `sheet_apply`, `sheet_check`, `slides_read`, `slides_apply`, `slides_audit` and `slides_replace`); an edit keeps the password, a converted file has none.
+- `sheet read --stats` (MCP `sheet_read.stats`) and `info` say `hidden: true` for each hidden sheet of the list.
+- The new error code `not_writable` (exit 2): the output's folder or drive refuses the write; it was `conversion_failed` with the name of a temporary file.
+- The warning `track_changes_on`: `docs apply` (MCP `docs_apply`) without `--track` edited a document that has Track Changes switched on, so its edits are not recorded as tracked changes.
 - Design op `setLink` and a run's `href` take PowerPoint's Last Slide Viewed and End Show, which a .pptx import now keeps: `{show: "last-viewed" | "end"}`, `show:last-viewed`, `show:end`.
 - The warning `open_in_office`: the written file has the lock file of Word, Excel, PowerPoint (`~$…`) or LibreOffice (`.~lock.…#`) beside it, so it is probably open there in its older version.
 - The new error code `stale` (exit 2): an edit is not written over a file that another program or command changed or deleted since this one read it, package folders included; it was overwritten without a word. The MCP server runs the edits of one file one after another, so parallel calls all succeed; one that waited behind an edit has the new warning `edited_meanwhile`, as its block, row or slide numbers may be from before it, and one the client cancelled while it waited writes nothing (docs/spec/agent-connector.md, A file changed since it was read).

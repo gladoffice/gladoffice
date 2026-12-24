@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copied slides (docs/spec/editors.md, Slides rail): kept in this frame and shared with
 // the other editor frames of the app (same origin), so a slide pastes into another deck.
+import { sharedCopy } from '@gladoffice/platform/shared-copy'
 import { layoutsOf } from '../layouts/layouts'
 import { masterGraphicsFor } from '../masters/masters'
 import { cloneElements } from '../utils/factory'
 import { clonePageWithNewIds, resizePageContent } from '../utils/resize'
-import { sharedCopy } from './shared-copy'
 import type { ArtboardDocument, Page, SlideLayout } from '../types'
 
 interface CopiedSlides {

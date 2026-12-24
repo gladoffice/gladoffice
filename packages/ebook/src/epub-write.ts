@@ -80,7 +80,11 @@ function opf(book: Book, now: Date): string {
     `<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>`,
     `<item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>`,
     ...book.chapters.map((c, i) => {
-      const props = /<svg[\s>]/i.test(c.xhtml) ? ' properties="svg"' : ''
+      const used = [
+        /<math[\s>]/i.test(c.xhtml) && 'mathml',
+        /<svg[\s>]/i.test(c.xhtml) && 'svg',
+      ].filter(Boolean)
+      const props = used.length ? ` properties="${used.join(' ')}"` : ''
       return `<item id="c${i + 1}" href="${x(c.href)}" media-type="application/xhtml+xml"${props}/>`
     }),
     ...files.map((f, i) => {

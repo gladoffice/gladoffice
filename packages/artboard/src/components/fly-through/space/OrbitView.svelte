@@ -123,7 +123,7 @@
       return
     }
     if (e.ctrlKey || e.metaKey || e.altKey) return
-    const tool = modes.find(({ key }) => key === e.key.toUpperCase())
+    const tool = modes.find(({ key }) => key === letterKey(e).toUpperCase())
     if (tool && !(selection?.kind === 'camera' && tool.mode === 'scale')) {
       e.preventDefault()
       mode = tool.mode

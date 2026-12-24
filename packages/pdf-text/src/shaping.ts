@@ -116,3 +116,50 @@ export function shapeText(font: Font, text: string, direction: Direction): Shape
   })
   return { glyphs, advance: x, unitsPerEm: font.unitsPerEm }
 }
+
+const hex = (value: number) => value.toString(16).padStart(4, '0')
+
+/** A CMap uses at most 100 entries per section (PDF 1.7, 9.10.3). */
+function cmap(name: string, type: number, entries: string[], operator: string): string {
+  const sections: string[] = []
+  for (let at = 0; at < entries.length; at += 100) {
+    const chunk = entries.slice(at, at + 100)
+    sections.push(`${chunk.length} begin${operator}\n${chunk.join('\n')}\nend${operator}`)
+  }
+  return `/CIDInit /ProcSet findresource begin
+12 dict begin begincmap
+/CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> def
+/CMapName /${name} def /CMapType ${type} def
+1 begincodespacerange <0000> <ffff> endcodespacerange
+${sections.join('\n')}
+endcmap CMapName currentdict /CMap defineresource pop end end`
+}
+
+/**
+ * PDF character codes identify (glyph, Unicode) pairs, not just glyph IDs: Arabic
+ * fonts can reuse one undotted outline for several letters.
+ */
+export class GlyphCodes {
+  /** The first has code 1. */
+  readonly entries: { id: number; text: string }[] = []
+  private codes = new Map<string, string>()
+
+  /** The code of glyph `id` drawn for `text`, as hexadecimal digits. */
+  code(id: number, text: string): string {
+    const key = `${id}:${text}`
+    let code = this.codes.get(key)
+    if (!code) this.codes.set(key, (code = hex(this.entries.push({ id, text }))))
+    return code
+  }
+
+  encoding(): string {
+    const entries = this.entries.map(({ id }, i) => `<${hex(i + 1)}> ${id}`)
+    return cmap('GladOfficeGlyphs', 1, entries, 'cidchar')
+  }
+
+  toUnicode(): string {
+    const unicode = (text: string) => text.split('').map((c) => hex(c.charCodeAt(0)))
+    const entries = this.entries.map(({ text }, i) => `<${hex(i + 1)}> <${unicode(text).join('')}>`)
+    return cmap('GladOfficeUnicode', 2, entries, 'bfchar')
+  }
+}

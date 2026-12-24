@@ -289,8 +289,8 @@ export const videoOnUse = /* @__PURE__ */ viewerOnUse(
 )
 export const archiveOnUse = /* @__PURE__ */ viewerOnUse(
   'viewer-archive',
-  'the readers of ZIP, 7z, gzip and tar, the reader view and Save As ZIP',
-  /\/node_modules\/fflate\//,
+  'the readers of ZIP, 7z, gzip and tar, the legacy text encodings of ZIP names, the reader view and Save As ZIP',
+  /\/node_modules\/fflate\/|\/packages\/platform\/src\/text-legacy/,
 )
 export const fontOnUse = /* @__PURE__ */ viewerOnUse(
   'viewer-font',

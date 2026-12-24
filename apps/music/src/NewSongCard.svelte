@@ -3,6 +3,7 @@
   import { untrack } from 'svelte'
   import { fittingStyles, type AccompanimentStyleId } from '@gladoffice/music-core'
   import type { Params } from '@gladoffice/i18n'
+  import { letterKey } from '@gladoffice/ui/letter-key'
   import { plainClick } from '@gladoffice/ui/plain-click'
   import type { MusicController } from './controller.svelte'
   import { translate, type MusicKey, type MusicStrings } from './strings'
@@ -55,7 +56,8 @@
     section.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus({ preventScroll: true })
     // Escape closes the card; A–G, as the card says, closes it and writes on the score
     const escape = (event: KeyboardEvent) => {
-      const letter = /^[a-g]$/i.test(event.key) && !event.ctrlKey && !event.metaKey
+      const letter =
+        /^[a-g]$/.test(letterKey(event)) && !event.ctrlKey && !event.metaKey && !event.altKey
       if (event.key !== 'Escape' && !letter) return
       event.preventDefault()
       event.stopPropagation()

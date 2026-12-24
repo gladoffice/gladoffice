@@ -23,6 +23,7 @@ import {
 } from '@gladoffice/gladsheet'
 import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import { writeOutput } from '../fs'
+import { withOfficePassword } from './docx-password'
 import {
   isPackagePath,
   packageError,
@@ -131,14 +132,16 @@ export async function writeComputed(
  * The workbook engine reads files: `fn` gets the input's xlsx path, the file itself or, for a
  * `.gladsheet`, a decoded copy named like it in a temporary folder removed afterwards;
  * `computed` gives the copy its formulas' results (what a reader of cached values needs).
+ * An encrypted workbook is read with `password` and the files `fn` writes keep it.
  */
 export async function withSheetFile<T>(
   abs: string,
   fn: (xlsx: string, gladsheet?: GladsheetSource) => Promise<T>,
-  options: { computed?: boolean } = {},
+  options: { computed?: boolean; password?: string } = {},
 ): Promise<T> {
   const gladsheet = await readGladsheet(abs)
-  if (!gladsheet) return fn(abs)
+  if (!gladsheet)
+    return withOfficePassword(abs, options.password, () => fn(abs), { family: 'xlsx', keep: true })
   return withTempDir(async (dir) => {
     const copy = join(dir, `${workbookName(abs)}.xlsx`)
     const xlsx = gladsheetXlsx(gladsheet, abs)

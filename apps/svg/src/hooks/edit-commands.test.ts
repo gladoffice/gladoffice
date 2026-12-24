@@ -47,7 +47,7 @@ describe('Edit commands', { timeout: 30_000 }, () => {
     }
   })
 
-  it('Copy then Paste adds copies with new ids, 10 units further each time', () => {
+  it('Copy then Paste adds copies with new ids, 10 units further each time', async () => {
     const { editor, menu, key, project } = mountApp()
     editor.selection.select(['a', 'b'])
     flushSync()
@@ -55,6 +55,7 @@ describe('Edit commands', { timeout: 30_000 }, () => {
     // copying changes nothing
     expect(project().rootIds).toEqual(['a', 'b'])
     menu('Edit', 'Paste')
+    await vi.waitFor(() => expect(project().rootIds).toHaveLength(4))
     const first = editor.selection.selectedIds
     expect(first).toHaveLength(2)
     expect(first).not.toContain('a')
@@ -79,7 +80,7 @@ describe('Edit commands', { timeout: 30_000 }, () => {
     expect(project().nodes[third!]!.transform).toMatchObject({ x: 110, y: 110 })
   })
 
-  it('Cut, Delete and Select All from the Edit menu', () => {
+  it('Cut, Delete and Select All from the Edit menu', async () => {
     const { editor, menu, project } = mountApp()
     menu('Edit', 'Select All')
     expect(editor.selection.selectedIds).toEqual(['a', 'b'])
@@ -87,7 +88,7 @@ describe('Edit commands', { timeout: 30_000 }, () => {
     menu('Edit', 'Cut')
     expect(project().rootIds).toEqual(['b'])
     menu('Edit', 'Paste')
-    expect(project().rootIds).toHaveLength(2)
+    await vi.waitFor(() => expect(project().rootIds).toHaveLength(2))
     editor.selection.select(['b'])
     menu('Edit', 'Delete')
     expect(project().nodes.b).toBeUndefined()

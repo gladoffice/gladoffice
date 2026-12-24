@@ -990,3 +990,15 @@ describe('package validity', () => {
     expect(await part(out, 'xl/worksheets/sheet2.xml')).toMatch(/<t[^>]*>hello<\/t>/)
   })
 })
+
+it('sheet read --stats and info mark the hidden sheets', async () => {
+  const book = join(__dirname, '../../../fixtures/sheets/07-multi-sheets-hidden-tabs.xlsx')
+  const stats = await run(['sheet', 'read', book, '--stats', '--json'])
+  const info = await run(['info', book, '--json'])
+  for (const sheets of [stats.json().detail.stats.sheets, info.json().detail.sheets]) {
+    const hidden = (sheets as { name: string; hidden?: boolean }[]).filter((s) => 'hidden' in s)
+    expect(hidden.length).toBeGreaterThan(0)
+    expect(hidden.length).toBeLessThan(sheets.length)
+    expect(hidden.every((s) => s.hidden === true)).toBe(true)
+  }
+})

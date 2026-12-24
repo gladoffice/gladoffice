@@ -1,6 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { copyFileSync, existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  chmodSync,
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { describe, expect, it, afterAll } from 'vitest'
@@ -95,3 +103,27 @@ describe('resolveOutput', () => {
     expect(resolveOutput('out.pptx', ctx, { fallback: input })).toBe(join(dir, 'out.pptx'))
   })
 })
+
+// Windows ignores a folder's mode, and root writes anywhere
+it.skipIf(process.platform === 'win32' || process.getuid?.() === 0)(
+  'an output in a read-only folder is refused by its own name, not a temporary one',
+  async () => {
+    const dir = tempDir('gladoffice-readonly-')
+    const csv = join(dir, 'a.csv')
+    writeFileSync(csv, 'a,b\n1,2\n')
+    const folder = join(dir, 'locked')
+    mkdirSync(folder)
+    chmodSync(folder, 0o555)
+    try {
+      for (const out of [join(folder, 'a.xlsx'), join(folder, 'new', 'a.xlsx')]) {
+        const r = await run(['convert', csv, '--to', 'xlsx', '--out', out, '--json'])
+        expect(r.code).toBe(EXIT.file)
+        expect(r.json()).toMatchObject({ code: 'not_writable' })
+        expect(r.json().message).toContain(out)
+        expect(r.json().message).not.toContain('.tmp')
+      }
+    } finally {
+      chmodSync(folder, 0o755)
+    }
+  },
+)

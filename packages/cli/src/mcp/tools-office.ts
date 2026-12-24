@@ -381,6 +381,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       'formats',
       'delimiter',
       'decimal',
+      'password',
     ],
   },
   {
@@ -407,6 +408,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         typed: 'sheets-ops',
         description: 'JSON array of workbook DSL ops',
       },
+      'password',
       'dry-run',
       'out',
       'force',
@@ -420,6 +422,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     description:
       'Consistency checks on an .xlsx: formula errors, formulas not evaluated, missing sheet references, broken defined names, chart references, number overflow, columns mixing numbers and text, numbers stored as text; on a .gladsheet first its files (a merge conflict marker with file and line, rows and formulas to review after a git merge); one finding per issue.',
     positionals: [{ key: 'file', description: 'path of the .xlsx' }],
+    options: ['password'],
   },
   {
     name: 'slides_read',
@@ -429,7 +432,14 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     description:
       'Structure of a .pptx: slides s_<n> with their elements e_* (kind, text preview, EMU geometry), tables and with full the whole text and speaker notes. The ids are what slides_apply ops target and return (created). layouts lists the layouts for addSlideWithLayout and, with their paths, the layouts and masters whose elements ops edit through target.part.',
     positionals: [{ key: 'file', description: 'path of the .pptx' }],
-    options: ['slide', 'full', 'layouts', 'max-chars', { key: 'units', choices: READ_UNITS }],
+    options: [
+      'slide',
+      'full',
+      'layouts',
+      'max-chars',
+      { key: 'units', choices: READ_UNITS },
+      'password',
+    ],
   },
   {
     name: 'slides_apply',
@@ -448,6 +458,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         description: 'JSON array of ops; target is { "slide": <index|"s_n">, "el"?: "e_*" }',
         required: true,
       },
+      'password',
       'dry-run',
       'out',
       'force',
@@ -464,6 +475,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     positionals: [{ key: 'file', description: 'path of the .pptx' }],
     options: [
       'slide',
+      'password',
       {
         key: 'brief',
         description:
@@ -496,6 +508,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         description: 'path of the one-page spec file',
         required: true,
       },
+      'password',
       { key: 'outline_file', option: 'outline' },
       'dry-run',
       'out',

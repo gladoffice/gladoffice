@@ -1042,7 +1042,11 @@ export type FieldRun = Pick<
   | 'link'
   | 'styleId'
   | 'math'
+  | 'del'
 >
+
+/** A hidden (w:vanish) or moved-away piece of a text, and the text right before it. */
+export type LeftOutText = { text: string; before: string; hidden: boolean }
 
 /** Display/edit model for a protected field paragraph. */
 export interface FieldDisplay {
@@ -1622,6 +1626,8 @@ export interface Block {
   label?: string
   /** plain-text preview for protected blocks */
   previewText?: string
+  /** what an export leaves out of the block's text, which keeps it: a save writes it back */
+  leftOut?: LeftOutText[]
   /** data URL for inline display (type === 'image', or the packaged OLE preview on passthrough) */
   imageDataUrl?: string
   /** the picture's Office 2016 `asvg:svgBlip` as an SVG data URL (type === 'image'); imageDataUrl is its fallback */

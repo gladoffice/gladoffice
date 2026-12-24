@@ -748,8 +748,9 @@ export const kindBuild = {
     onUseAfterOpen: [
       libraryAgentTools,
       {
-        module: /\/apps\/pdf\/src\/app\/components\/dialogs\/SignDialog\.svelte$/,
-        why: 'the Sign and Certify dialog with its Select (shell.md, Selects are our own), out of the first open but there offline',
+        module:
+          /\/apps\/pdf\/src\/(?:app\/components\/dialogs\/SignDialog\.svelte|engine\/pdfium\/missing-text\.ts)$/,
+        why: 'the Sign and Certify dialog with its Select (shell.md, Selects are our own) and the text a field’s font lacks (editors/pdf.md, Text in any script), out of the first open but there offline',
       },
       {
         module:

@@ -205,16 +205,17 @@ test('a command that stays quiet fails and is killed with its children, and its 
   const write = process.stderr.write
   process.stderr.write = (chunk) => (errors.push(String(chunk)), true)
   try {
-    const sleeper = `node -e "console.log('started'); setInterval(() => {}, 1000)"`
-    // the shell starts the node child, which never ends: unless the whole group is killed,
-    // the pipes stay open and runCommand never resolves
+    const sleeper = `node -e "console.log('started'); setTimeout(() => {}, 60_000)"`
+    // the shell starts the node child, which ends by itself only after a minute, in case this
+    // test is killed: unless the whole group is killed, the pipes stay open and runCommand
+    // waits for it
     assert.equal(await runCommand(`${sleeper} && echo never`, { quietMs: 500 }), false)
   } finally {
     process.stderr.write = write
   }
   const text = errors.join('')
   assert.match(text, /no output for 1 s; its processes:/)
-  if (process.platform !== 'win32') assert.match(text, /setInterval/)
+  if (process.platform !== 'win32') assert.match(text, /setTimeout/)
 })
 
 test('a quiet command stuck in a busy loop prints the JavaScript stack it is in', async (t) => {
@@ -223,7 +224,7 @@ test('a quiet command stuck in a busy loop prints the JavaScript stack it is in'
   const write = process.stderr.write
   process.stderr.write = (chunk) => (errors.push(String(chunk)), true)
   try {
-    const busy = `node -e "function spinsForever() { for (;;) {} } console.log('started'); spinsForever()"`
+    const busy = `node -e "function spinsForever() { const end = Date.now() + 60_000; while (Date.now() < end) {} } console.log('started'); spinsForever()"`
     assert.equal(await runCommand(busy, { quietMs: 500 }), false)
   } finally {
     process.stderr.write = write

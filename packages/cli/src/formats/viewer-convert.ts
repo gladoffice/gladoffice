@@ -221,7 +221,7 @@ async function toEpub(
   ctx: CommandContext,
 ): Promise<Converted> {
   // the EPUB embeds only data: and blob: pictures: files beside the source become data URLs
-  const { inlineLocalImages } = await import('./markdown')
+  const { inlineLocalImages, renderMathInHtml } = await import('./markdown')
   const images = async (html: string) => {
     const inlined = await inlineLocalImages(html, { file: input, ctx })
     if (inlined.dropped.length)
@@ -240,12 +240,14 @@ async function toEpub(
   ])
   const language = (text: string) => documentLanguage(text, 'en').lang
   if (from === 'docx') {
-    const { openDocument, closeDocument, documentHtml, notesHtml } = await import('./docx')
+    const { openDocument, closeDocument, documentHtml, notesHtml, warnHiddenText } =
+      await import('./docx')
     const doc = await openDocument(readInput(input))
     let html: string
     try {
       const exported = documentHtml(doc, { notes: 'html', images: true })
-      html = exported.html + notesHtml(exported.notes)
+      html = await renderMathInHtml(exported.html + notesHtml(exported.notes))
+      warnHiddenText(doc, ctx.warn)
     } finally {
       closeDocument(doc)
     }
@@ -271,5 +273,6 @@ async function toEpub(
 export const VIEWER_CONVERT_WARNING_CODES = [
   'entries_skipped',
   'faces_dropped',
+  'formatting_dropped',
   'pictures_dropped',
 ] as const

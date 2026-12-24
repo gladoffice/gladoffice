@@ -11,6 +11,7 @@ import { runnable } from '@gladoffice/artboard/code/model'
 import { forEachElement } from '@gladoffice/artboard/utils/pages'
 import { elementShown } from '@gladoffice/artboard/video/model'
 import { exportSettingsFor, type VideoQuality } from '@gladoffice/platform/export-settings'
+import { shownPages } from '@gladoffice/artboard/export/print'
 import { exportVideo } from '@gladoffice/artboard/export/video/index'
 import { planAudio } from '@gladoffice/artboard/export/video/audio-plan'
 import { frameCount, outputSize, planVideo } from '@gladoffice/artboard/export/video/plan'
@@ -27,7 +28,7 @@ interface MotionOptions {
   fps: number
   /** the seconds each page shows (the dialog's Seconds per page) */
   perPage?: number
-  /** `--pages`: the page indexes asked (headless-export.ts), else every page */
+  /** `--pages`: the page indexes asked (headless-export.ts), else every page but the hidden ones */
   pages?: number[]
   /** the frame's short side in px, or the page's size; an animated picture's default is the dialog's width */
   resolution?: number | 'page'
@@ -44,7 +45,7 @@ interface MotionOptions {
 async function exportMotion(doc: ArtboardDocument, o: MotionOptions) {
   startExport()
   const picture = o.format !== 'mp4' && o.format !== 'webm'
-  const pages = o.pages ?? doc.pages.map((_, i) => i)
+  const pages = o.pages ?? shownPages(doc)
   const perPage = o.perPage ? o.perPage * 1000 : PER_PAGE_MS
   const plan = planVideo(doc, { pages, perPage })
   const defaults = motionDefaults(doc, plan, planAudio)

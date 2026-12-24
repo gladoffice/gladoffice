@@ -221,11 +221,21 @@ export async function withOpenWorkbook<T>(
   })
 }
 
-interface SheetSummary {
+export interface SheetSummary {
   name: string
   rows: number
   columns: number
+  /** given only for a hidden sheet */
+  hidden?: true
 }
+
+export const sheetList = (wb: OpenedWorkbook): SheetSummary[] =>
+  wb.sheets.map((s) => ({
+    name: s.name,
+    rows: s.rowCount,
+    columns: s.columnCount,
+    ...(s.hidden ? { hidden: true } : {}),
+  }))
 
 interface WorkbookSummary {
   sheets: SheetSummary[]
@@ -235,7 +245,7 @@ interface WorkbookSummary {
 
 export async function workbookSummary(path: string): Promise<WorkbookSummary> {
   return withOpenWorkbook(path, async (_client, wb) => ({
-    sheets: wb.sheets.map((s) => ({ name: s.name, rows: s.rowCount, columns: s.columnCount })),
+    sheets: sheetList(wb),
     definedNames: wb.definedNames?.length ?? 0,
     activeSheet: wb.sheets[wb.activeTab]?.name ?? null,
   }))

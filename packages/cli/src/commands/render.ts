@@ -14,7 +14,11 @@ export const renderCommand: CommandDef = {
     'render <file.pdf|.pptx|.glad|.docx|.xlsx> --out <dir> [--page n] [--time ms | --every ms | --around ms [--step ms] [--span ms]] [--run-code] [--scale n] [--grid [--cols n] [--tile px]] [--rulers [--ruler-grid]] [--password <pw>] [--markup all|none]',
   options: [
     { name: 'out', value: 'dir', description: 'directory for the PNGs (<stem>-NN.png; required)' },
-    { name: 'password', value: 'pw', description: 'password for an encrypted .docx' },
+    {
+      name: 'password',
+      value: 'pw',
+      description: 'password for an encrypted .docx, .xlsx or .pptx',
+    },
     {
       name: 'markup',
       value: 'all|none',

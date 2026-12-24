@@ -74,6 +74,37 @@ test('a deck exports handouts as a Word file', async ({ page }, testInfo) => {
   expect(new DataView(png.buffer, png.byteOffset).getUint32(16)).toBe(960)
 })
 
+test('hidden slides stay out of a deck’s handouts and pictures until asked for', async ({
+  page,
+}, testInfo) => {
+  const doc = deck()
+  doc.pages[1]!.hidden = true
+  doc.pages[1]!.notes = 'Do not show this.'
+  const frame = await open(page, 'Review.glad', doc, 'slides')
+  const handouts = async () =>
+    strFromU8(
+      unzipSync((await exportAs(page, frame, 'Handouts (Word)', testInfo)).bytes)[
+        'word/document.xml'
+      ]!,
+    )
+  const xml = await handouts()
+  expect(xml).toContain('Slide 3')
+  expect(xml).not.toMatch(/Slide 2|Do not show this/)
+  const file = await exportAs(page, frame, 'PNG', testInfo, true)
+  expect(Object.keys(unzipSync(file.bytes))).toHaveLength(2)
+  // the switch is Print's, for this export only
+  await frame.locator('.gladoffice-file-menu-trigger').click()
+  await frame.getByRole('menuitem', { name: /^Export / }).click()
+  const dialog = frame.getByRole('dialog', { name: 'Export', exact: true })
+  await dialog.getByTitle('Export as Handouts (Word)', { exact: true }).click()
+  await dialog.locator('label', { hasText: 'Include hidden slides' }).click()
+  const next = page.waitForEvent('download', { timeout: 60_000 })
+  await dialog.getByRole('button', { name: 'Export', exact: true }).click()
+  const all = unzipSync(await readFile((await (await next).path())!))
+  expect(strFromU8(all['word/document.xml']!)).toContain('Do not show this')
+  expect(await handouts()).not.toContain('Do not show this')
+})
+
 test('a deck exports all pages as a ZIP of PNG files', async ({ page }, testInfo) => {
   const frame = await open(page, 'Review.glad', deck(), 'slides')
   const file = await exportAs(page, frame, 'PNG', testInfo, true)

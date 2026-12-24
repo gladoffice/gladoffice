@@ -401,7 +401,11 @@ test('a release passes the release gate first and is smoke-tested before it is a
     /smoke-deploy\.mjs --main http:\/\/127\.0\.0\.1:4174\/ --only app-loads,files-open/,
   )
   assert.match(pkg, /\n\s+node apps\/desktop\/scripts\/launch-check\.mjs \/usr\/bin\/gladoffice\n/)
-  for (const step of ['smoke-deploy.mjs', 'launch-check.mjs']) {
+  assert.match(
+    stepOf(pkg, 'Smoke the AppImage'),
+    /launch-check\.mjs release-assets\/GladOffice-linux-x86_64\.AppImage$/m,
+  )
+  for (const step of ['smoke-deploy.mjs', 'launch-check.mjs', 'Smoke the AppImage']) {
     before(pkg, 'release-assets.mjs', step)
     before(pkg, step, 'name: gladoffice-desktop-${{ runner.os }}')
   }
