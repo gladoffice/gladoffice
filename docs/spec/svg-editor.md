@@ -124,21 +124,27 @@ right-click`.
   closed meanwhile stops the reading (`EditorContext.closed`) and shows no notice. Kept markup is
   measured in one hidden, unanimated copy per file, so two files opened together do not disturb each
   other. The canvas then first draws 500 layers of the whole drawing,
-  whatever groups they are in, then half as many more a turn, in drawing order, until it is whole
+  whatever groups they are in, then in drawing order, until it is whole, as many more a turn as the
+  time the last one took lets fit in 100 ms: 250 at least, half as many again as the last at most
   (`CanvasStage/first-draw.svelte.ts`). A layer added meanwhile, and every change after it or
   in a smaller drawing, draws at once. The model, the Layers panel, undo, saving and exports have
   every layer from the first step; the drawing ends the same. A file saved by this editor is
   checked against its model (`markupDiffers`) in one task, not split. Acceptance:
   `a long layer list: drawn in steps, in order, then whole`, `many short groups: drawn in steps,
 in order, then whole`, `an edit and its undo during the first draw show at once, and the rest
-still comes`, `a layer added after the first draw shows at once`
-  (`CanvasStage.first-draw.test.ts`), `the import parses the markup once`, `a file read in slices
+still comes`, `a turn that took long is not followed by a larger one`, `a layer added after the
+first draw shows at once` (`CanvasStage.first-draw.test.ts`), `the import parses the markup once`, `a file read in slices
 is the same drawing, two at once too, and the page gets turns` (`io/svg-file.test.ts`), `a file
 still being read has no editor yet, and none that shows a part of it`, `a tab closed while its file is read stops the
 reading and shows no notice` (`mount.test.ts`), `two drawings imported in turn are each mounted once,
 still, and one stopped leaves none` (`utils/svg-measure.test.ts`); E2E
   (`e2e/web/large-open.spec.ts`): `a large SVG opens whole in the SVG Vector editor and as a
 picture`, `large SVGs opened together, one closed while it loads, open whole`.
+- **Deep nesting:** the import, the canvas and the exports recurse, so markup nested more than 500
+  levels deep (the root and the shape counted) is refused with a sentence, in the app, Code mode, the
+  assistant and the CLI. A file this editor saved opens from its model, without that limit. Tests:
+  `groups nested as deep as an import reads open and save, one more is refused with a sentence`
+  (`io/svg-file.test.ts`), `groups nested 2,000 deep are refused with a sentence` (`mount.test.ts`).
 - **State:** all editor state is per instance (several SVG tabs at once), created by
   `mountEditor` and released by `dispose()`: no module-level stores, window listeners or
   timers outlive a tab.
