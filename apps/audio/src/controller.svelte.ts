@@ -601,7 +601,7 @@ export class AudioController {
   /**
    * An effect on the selection (or the whole track), one undo step: its op on a copy of
    * the part in a Worker, with its step, its share done and Cancel (docs/spec/audio.md,
-   * Long actions). False when it failed or was cancelled.
+   * Long actions). False when it failed, was cancelled or its track changed meanwhile.
    */
   async applyEffect(effect: Effect, values: number[]): Promise<boolean> {
     // at the cursor, not on a range: quick, on the page
@@ -617,6 +617,8 @@ export class AudioController {
     this.stop()
     this.message = ''
     const op = effectOp(effect, values)
+    const clips = () => this.doc.tracks.find((t) => t.id === track)?.clips
+    const before = clips()
     try {
       const out = await this.runTask(
         () => this.t('applyingEffect', { effect: this.t(effect.id) }),
@@ -631,6 +633,11 @@ export class AudioController {
             { signal, progress },
           ),
       )
+      // Undo, Cut or Paste meanwhile: the result fits no part of the track any more
+      if (clips() !== before) {
+        this.message = this.t('effectOutdated', { effect: this.t(effect.id) })
+        return false
+      }
       this.doc.replace(track, a, b, out)
       this.#changed()
       this.select({ track, start: a, end: a + (out[0]?.length ?? 0) })
