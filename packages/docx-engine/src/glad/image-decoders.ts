@@ -4,7 +4,7 @@
  * (quality.md, Budgets). The MIME checks are the decoders' own, kept light here so
  * that a check does not pull the decoder in (`tests/lazy-image-decoders.test.ts`).
  */
-import type { MetafileRasterOptions } from './metafile'
+import type { MetafileRasterOptions } from '../metafile'
 
 export function isMetafileMime(mime: string | undefined): mime is string {
   return mime !== undefined && /^image\/(?:x-)?(?:emf|wmf|emz|wmz)$/.test(mime)
@@ -19,9 +19,9 @@ export async function metafileToDataUrl(
   mime: string,
   raster?: MetafileRasterOptions,
 ): Promise<string | null> {
-  return (await import('./metafile')).metafileToDataUrl(bytes, mime, raster)
+  return (await import('../metafile')).metafileToDataUrl(bytes, mime, raster)
 }
 
 export async function tiffToDataUrlAsync(bytes: ArrayBuffer | Uint8Array): Promise<string | null> {
-  return (await import('./tiff')).tiffToDataUrlAsync(bytes)
+  return (await import('../tiff')).tiffToDataUrlAsync(bytes)
 }

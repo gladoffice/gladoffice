@@ -1,17 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import JSZip from 'jszip'
-import { readParagraphRevision, readTableRevision } from './block-revision-xml'
 import type { JSZipObject } from 'jszip'
 import { LAZY_MEDIA_PLACEHOLDER_BYTES, lazyMediaHashOf, lazyMediaUrl } from './lazy-media'
 import { parseCustGeom } from '@gladoffice/pptx-engine/custgeom'
 import { parseChartPartXml } from './chart'
 import { findInkRuns, stripInkRuns } from './ink'
-import { isMetafileMime, isTiffMime, metafileToDataUrl, tiffToDataUrlAsync } from './image-decoders'
-import { displayMathAlign, ommlFragmentsOf, ommlToMathML } from './math'
-import { firstElement, modeledField, RUN_PICTURES, splitXmlChildren } from './generate'
-import { canRewriteHfPara, hfPartParagraphs } from './hf-paragraphs'
-import { NOTE_PART_PATH, noteSeparatorPara, parseNotesXml, type NoteCharStyles } from './notes'
+import { splitXmlChildren } from './generate'
+import { NOTE_PART_PATH, noteSeparatorPara, parseNotesXml } from './notes'
 import { scanBody, type BodyElement } from './scan'
 import {
   hfReferenceRId,
@@ -30,13 +26,6 @@ import { DEFAULT_THEME_COLORS, THEME_PART_PATH, readThemeColors, readThemeFonts 
 import { PAGE_MARK, TOTAL_PAGES_MARK } from './types'
 import { assertZipWithinLimits, loadDocxZip } from './zip-load'
 import { altChunkToDocx, hasAltChunkHtmlConverter } from './alt-chunk'
-import { isHiddenDrawing, stripHiddenDrawings } from './hidden-drawings'
-import {
-  canvasBackgroundBox,
-  cellAnchoredRuns,
-  scaleGroupChildBox,
-  turnVerticalLine,
-} from './drawing-canvas'
 import type {
   Block,
   ChartDisplay,
@@ -74,7 +63,6 @@ import type {
   TableStyleDisplay,
   TableBorders,
   TableCell,
-  TableParagraph,
   TableModel,
   TextboxDisplay,
   TextboxParaDisplay,
@@ -112,15 +100,11 @@ import {
   normalizeImageZOrders,
 } from './parse-block-passes'
 import { eqFieldToOmml } from './eq-field'
-import { inlineComputedFieldResults } from './computed-fields'
-import { placeAnchoredDrawing, sideWrapOf } from './drawing-side-wrap'
-import { layoutDiagramFrames } from './diagram-frames'
 import {
   applyTocEntryNumbers,
   fieldDisplayOf,
   fieldLabel,
   fieldStackAfter,
-  leftOutText,
   markInsideFieldCode,
   tagAttr,
   tocLevelOf,
@@ -225,7 +209,6 @@ import {
 } from './parse-package'
 import { parseSdtBlock, sdtMeta, sdtTableXml, splitSdtParts } from './parse-sdt'
 import { sdtCheckboxControl } from './checkbox-control'
-import { hasLinkedPictures, isLinkedTarget, LINKED_PICTURE_PLACEHOLDER } from './linked-picture'
 import { parseStyles, runBorderOf } from './parse-styles'
 import {
   VML_PICT_RID_RE,
@@ -247,6 +230,48 @@ import {
   type VmlGroupScale,
   type VmlOrigin,
 } from './parse-vml'
+import { ommlFragmentsOf, ommlToMathML } from '@gladoffice/math-latex'
+import { readParagraphRevision, readTableRevision } from './glad/block-revision-xml'
+import { inlineComputedFieldResults } from './glad/computed-fields'
+import { inlineDiagramFrames } from './glad/diagram-frames'
+import {
+  canvasBackgroundBox,
+  cellAnchoredRuns,
+  scaleGroupChildBox,
+  turnVerticalLine,
+} from './glad/drawing-canvas'
+import { placeAnchoredDrawing, sideWrapOf } from './glad/drawing-side-wrap'
+import { canRewriteHfPara, hfPartParagraphs } from './glad/hf-paragraphs'
+import {
+  hfPictureLineRanges,
+  hfPictureLineRuns,
+  isAnchorRun,
+  isHfPictureLine,
+} from './glad/hf-picture-lines'
+import { isHiddenDrawing, stripHiddenDrawings } from './glad/hidden-drawings'
+import {
+  isMetafileMime,
+  isTiffMime,
+  metafileToDataUrl,
+  tiffToDataUrlAsync,
+} from './glad/image-decoders'
+import { leftOutText } from './glad/left-out-text'
+import {
+  hasLinkedPictures,
+  isLinkedTarget,
+  LINKED_PICTURE_PLACEHOLDER,
+} from './glad/linked-picture'
+import { modeledField } from './glad/markers'
+import { displayMathAlign } from './glad/math'
+import type { NoteCharStyles } from './glad/notes'
+import {
+  cellParaControls,
+  paraMarkInserted,
+  tracksEquations,
+  unseenDrawing,
+} from './glad/paragraph-parts'
+import { RUN_PICTURES } from './glad/picture-runs'
+import { firstElement } from './glad/values'
 
 export { resolveMainDocumentPath } from './parse-package'
 export { styleRunFormat } from './parse-styles'
@@ -871,13 +896,6 @@ async function expandAltChunk(
   }
 }
 
-/** a tracked change around content of the paragraph; one inside an equation is the equation's own */
-function tracksEquations(xml: string): boolean {
-  const around = xml.replace(/<m:oMath(?=[\s>])[\s\S]*?<\/m:oMath>/g, '')
-  // a paragraph mark's own w:ins or w:del is empty
-  return /<w:(?:ins|del|moveFrom|moveTo)\s(?:[^>]*[^/>])?>/.test(around)
-}
-
 async function buildBlock(
   el: BodyElement,
   index: number,
@@ -1409,7 +1427,11 @@ async function buildBlock(
         ? null
         : ((await extractDiagramDrawing(detect, ctx)) ??
           (strayText === ''
-            ? await inlineDiagramFrames(frags, ctx, ctx.sectionAt?.(el.start))
+            ? await inlineDiagramFrames(
+                frags,
+                (frag) => extractDiagramText(frag, ctx),
+                ctx.sectionAt?.(el.start),
+              )
             : null))
       // the diagram may share its paragraph with other anchored drawings
       // (photos, gallery shapes): extract those too, each at its own anchor,
@@ -4578,28 +4600,6 @@ function extractRuns(
   return mergeRuns(runs)
 }
 
-/**
- * The drawing child of a single-drawing run part (w:drawing, w:pict, w:object,
- * or an mc:AlternateContent whose choice holds one) that has content, serialized
- * whole; `first` when it precedes the run's text.
- */
-function unseenDrawing(rNode: XNode): { xml: string; first: boolean } | null {
-  const kids = childrenOf(rNode).filter((c) => nameOf(c) !== 'w:rPr')
-  const at = kids.findIndex((c) => {
-    const name = nameOf(c) ?? ''
-    // an empty w:pict (Word leaves them beside symbols) holds nothing to keep
-    if (name !== 'mc:AlternateContent')
-      return IMAGE_RUN_CHILDREN.has(name) && childrenOf(c).length > 0
-    const choice = findChild(c, 'mc:Choice')
-    return (
-      !!choice &&
-      ['w:drawing', 'w:pict', 'w:object'].some((tag) => findChild(choice, tag) !== undefined)
-    )
-  })
-  if (at < 0) return null
-  return { xml: serializeXNode(kids[at]!), first: at === 0 && kids.length > 1 }
-}
-
 /** Word probe (2026-09-03): a literal newline inside w:t renders as one space
  *  (never a line break); without xml:space="preserve" in scope Word also drops
  *  the element's leading/trailing whitespace and shows a literal tab as a space */
@@ -5675,47 +5675,6 @@ function hasDeepChildOutside(node: XNode, names: Set<string>, skip?: Set<string>
   return false
 }
 
-/** An inserted or moved-here paragraph mark: the paragraph did not exist before (Original view). */
-function paraMarkInserted(pPr: XNode | undefined): boolean {
-  const pRPr = pPr ? findChild(pPr, 'w:rPr') : undefined
-  return !!pRPr && !!(findChild(pRPr, 'w:ins') ?? findChild(pRPr, 'w:moveTo'))
-}
-
-/** the innermost block content control around each paragraph of a cell (nested tables keep theirs) */
-function cellParaControls(tc: XNode): Map<XNode, NonNullable<TableParagraph['control']>> {
-  const out = new Map<XNode, NonNullable<TableParagraph['control']>>()
-  let groups = 0
-  const visit = (node: XNode, control?: NonNullable<TableParagraph['control']>): void => {
-    // text nodes (indentation) have no element name
-    const kids = childrenOf(node).filter((child) => nameOf(child) !== undefined)
-    kids.forEach((child, i) => {
-      const name = nameOf(child)
-      if (name === 'w:p') {
-        // where Enter's new paragraphs go (generate.ts, patchCellXml)
-        if (control)
-          out.set(child, {
-            ...control,
-            ...(i === 0 ? { first: true as const } : {}),
-            ...(i === kids.length - 1 ? { last: true as const } : {}),
-          })
-      } else if (name === 'w:sdt') {
-        const content = findChild(child, 'w:sdtContent')
-        if (!content) return
-        const sdtPr = findChild(child, 'w:sdtPr')
-        const prXml = sdtPr ? serializeXNode(sdtPr) : ''
-        const { alias, tag } = sdtMeta(prXml)
-        visit(content, {
-          alias: alias || tag,
-          group: groups++,
-          ...(prXml.includes('<w15:repeatingSectionItem') ? { item: true as const } : {}),
-        })
-      }
-    })
-  }
-  visit(tc)
-  return out
-}
-
 function extractCell(tc: XNode, ctx: BuildContext, depth: number, docOffset?: number): TableCell {
   const cell: TableCell = { paras: [] }
   const richParas: NonNullable<TableCell['richParas']> = []
@@ -5982,7 +5941,7 @@ async function hfImages(zip: JSZip, partPath: string, partXml: string): Promise<
   // runs (hfTableRowParagraphs); floating ones still position through this
   // part-level list
   const tbls = hfTblRanges(partXml)
-  const lines = hfPictureLineRanges(partXml)
+  const lines = hfPictureLineRanges(partXml, tbls)
   const onCellRun = (at: number) => tbls.some(([s, e]) => at > s && at < e)
   // a picture line's pictures, floating ones too, are its runs
   const onLine = (at: number) => lines.some(([s, e]) => at > s && at < e)
@@ -6342,79 +6301,6 @@ function hfTblRanges(xml: string): Array<[number, number]> {
   return out
 }
 
-/** [start, end) of every outermost `tag` element (nested ones inside it included) */
-function outerRanges(xml: string, tag: string): Array<[number, number]> {
-  const out: Array<[number, number]> = []
-  const re = new RegExp(`<${tag}[\\s>]|</${tag}>`, 'g')
-  let depth = 0
-  let start = 0
-  for (let m = re.exec(xml); m; m = re.exec(xml)) {
-    if (m[0].startsWith('</')) {
-      if (depth > 0 && --depth === 0) out.push([start, m.index + m[0].length])
-    } else {
-      if (depth === 0) start = m.index
-      depth++
-    }
-  }
-  return out
-}
-
-/** what a picture-only line may hold besides its inline pictures (docs-shared-agent.md, Pictures) */
-const PICTURE_LINE_REST =
-  /<\/?w:(?:p|r|proofErr|bookmarkStart|bookmarkEnd|permStart|permEnd|lastRenderedPageBreak)(?:\s[^>]*)?\/?>/g
-
-/** a floating picture the strip's editor can draw: placed by an offset from its paragraph (only
- *  wp:positionV of an anchor names that base) */
-const isParagraphAnchor = (d: string) => /relativeFrom="paragraph">\s*<wp:posOffset>/.test(d)
-
-/**
- * A header/footer paragraph that holds only DrawingML pictures, in line or floating from the
- * paragraph: no text, tab, field, revision, shape or VML picture. The strip model takes it as
- * a line with its pictures as runs and `anchors`; the save writes it back from the model
- * (patch.ts) and the part's picture list leaves it out (`hfImages`).
- */
-export function isHfPictureLine(pXml: string): boolean {
-  const drawings = pXml.match(/<w:drawing[\s>][\s\S]*?<\/w:drawing>/g) ?? []
-  // a frame (w:framePr) is placed on the page, not in the line flow
-  if (drawings.length === 0 || /<w:framePr[\s/>]/.test(pXml)) return false
-  for (const d of drawings) {
-    if (!(/<wp:inline[\s>]/.test(d) || isParagraphAnchor(d))) return false
-    if (!/<a:blip[\s>]/.test(d) || isHiddenDrawing(d)) return false
-    if (/<(?:wps|wpg|wpc|c|dgm|mc):/.test(d)) return false
-  }
-  const rest = pXml
-    .replace(/<w:drawing[\s>][\s\S]*?<\/w:drawing>/g, '')
-    .replace(/<w:pPr[\s>][\s\S]*?<\/w:pPr>|<w:pPr\/>/g, '')
-    .replace(/<w:rPr[\s>][\s\S]*?<\/w:rPr>|<w:rPr\/>/g, '')
-    .replace(PICTURE_LINE_REST, '')
-  return rest.trim() === ''
-}
-
-/** the part's picture-only paragraphs that are its own children: hfParagraphs takes only those
- *  as lines, so one inside a table, text box, content control or revision wrapper stays a part
- *  picture */
-function hfPictureLineRanges(xml: string): Array<[number, number]> {
-  const inside = [
-    ...hfTblRanges(xml),
-    ...[
-      'w:txbxContent',
-      'w:sdt',
-      'w:customXml',
-      'w:ins',
-      'w:del',
-      'w:moveTo',
-      'w:moveFrom',
-    ].flatMap((tag) => outerRanges(xml, tag)),
-  ]
-  const out: Array<[number, number]> = []
-  for (const m of xml.matchAll(/<w:p[\s>][\s\S]*?<\/w:p>/g)) {
-    const at = m.index!
-    if (inside.some(([s, e]) => at > s && at < e)) continue
-    if (isHfPictureLine(m[0])) out.push([at, at + m[0].length])
-  }
-  return out
-}
-
 /** px from the margin to the text column of the table cell holding offset `at`:
  *  w:tblInd plus the grid columns of the cells before it in its row (the
  *  border sits a cell margin left of the text, which cancels the cell's own
@@ -6465,7 +6351,8 @@ async function hfTableMedia(
 ): Promise<Map<string, string> | undefined> {
   if (!partXml.includes('<a:blip') && !partXml.includes('<v:imagedata')) return undefined
   // tables and picture-only lines: their pictures are runs of the strip model
-  const ranges = [...hfTblRanges(partXml), ...hfPictureLineRanges(partXml)]
+  const tables = hfTblRanges(partXml)
+  const ranges = [...tables, ...hfPictureLineRanges(partXml, tables)]
   if (ranges.length === 0) return undefined
   const rels = await parseRels(zip, partPath.replace(/([^/]+)$/, '_rels/$1.rels'))
   const out = new Map<string, string>()
@@ -7110,36 +6997,6 @@ function hfParagraphs(
   // empty paragraphs stay, even when the whole part is blank: Word lays them
   // out and their height pushes the body when it exceeds the margin
   return out
-}
-
-/** a picture line's floating picture (`HfParagraph.anchors`) */
-export const isAnchorRun = (r: Run): boolean => /<wp:anchor[\s>]/.test(r.image?.xml ?? '')
-
-/** a picture-only line's runs: every drawing kept with its XML (saved back as it was), its
- *  picture shown when the media resolved */
-function hfPictureLineRuns(pNode: XNode, media?: Map<string, string>): Run[] {
-  const runs: Run[] = []
-  for (const r of findChildren(pNode, 'w:r')) {
-    const rPr = findChild(r, 'w:rPr')
-    for (const drawing of findChildren(r, 'w:drawing')) {
-      const xml = serializeXNode(drawing)
-      const rId = /<a:blip[^>]*r:(?:embed|link)\s*=\s*["']([^"']+)["']/.exec(xml)?.[1]
-      const dataUrl = (rId && media?.get(rId)) || ''
-      const { widthPx, heightPx, crop } = hfDrawingImage(xml, dataUrl)
-      runs.push({
-        text: '',
-        ...(rPr ? { rawRPr: serializeXNode(rPr) } : {}),
-        image: {
-          dataUrl,
-          xml,
-          ...(widthPx !== undefined ? { widthPx } : {}),
-          ...(heightPx !== undefined ? { heightPx } : {}),
-          ...(crop ? { crop } : {}),
-        },
-      })
-    }
-  }
-  return runs
 }
 
 type HfRawCell = {
@@ -8278,37 +8135,6 @@ async function extractDiagramText(xml: string, ctx: BuildContext): Promise<strin
   // isolated points (no tree info) keep file order
   for (const [id, t] of ptTexts) if (!seen.has(id)) texts.push(t)
   return texts.length > 0 ? texts.join('\n') : null
-}
-
-/**
- * SmartArt without Word's drawing part: every inline diagram of the paragraph as a frame of its
- * extent with its node texts, on lines at the section's text column (diagram-frames.ts). Null
- * when a diagram is anchored or none has a usable extent.
- */
-async function inlineDiagramFrames(
-  frags: string[],
-  ctx: BuildContext,
-  section: SectionSettings | undefined,
-): Promise<DiagramDisplay | null> {
-  const diagrams = frags.filter((f) => f.includes('r:dm='))
-  if (diagrams.length === 0 || diagrams.some((f) => drawingAnchorMeta(f).anchored)) return null
-  const frames = []
-  for (const frag of diagrams) {
-    const extent = /<wp:extent[^>]*\/?>/.exec(frag)?.[0] ?? ''
-    const cx = parseInt(/\bcx\s*=\s*["'](\d+)["']/.exec(extent)?.[1] ?? '', 10)
-    const cy = parseInt(/\bcy\s*=\s*["'](\d+)["']/.exec(extent)?.[1] ?? '', 10)
-    if (!(cx > 0) || !(cy > 0)) return null
-    const text = await extractDiagramText(frag, ctx)
-    frames.push({
-      wPx: Math.round(cx / EMU_PER_PX),
-      hPx: Math.round(cy / EMU_PER_PX),
-      texts: text ? text.split('\n') : [],
-    })
-  }
-  const columnPx = section
-    ? (section.pageWidth - section.marginLeft - section.marginRight) / 15
-    : Infinity
-  return layoutDiagramFrames(frames, columnPx)
 }
 
 /**

@@ -2,43 +2,19 @@
 // Modified by GladOffice.
 import JSZip from 'jszip'
 import {
-  paragraphRevisionXml,
-  readParagraphRevision,
-  splitSdtShell,
-  tableRevisionXml,
-  type BlockRevisionMark,
-} from './block-revision-xml'
-import { assignParaIds, paraIdKeeper } from './para-id'
-import { loadSha256Hex } from './sha256-hex'
-import {
   applyImageWrap,
-  bookmarkMarkers,
   generateParagraphXml,
   generateTableModelXml,
-  COMMENT_MARKER_RE,
-  commentKeys,
-  EMPTY_SDT,
-  firstElement,
   inlineRunsXml,
-  lostMarkers,
   mergePPrFormat,
-  nextRevisionId,
-  onPicture,
   patchTextboxContents,
-  raiseRevisionIds,
-  startRevisionIds,
   splitXmlChildren,
-  type TextboxParaPatch,
-  withMarkers,
 } from './generate'
 import {
   NOTE_CONTENT_TYPE,
   NOTE_PART_PATH,
   NOTE_REL_TYPE,
   buildNotesXml,
-  noteIdsInReferenceOrder,
-  notesUnchanged,
-  renumberNoteReferences,
   rootAttributes,
   type NoteKind,
 } from './notes'
@@ -56,7 +32,6 @@ import {
   type DocumentPass,
   type ParseExtras,
 } from './parse'
-import { hfPartParagraphs, withHiddenRuns, withoutStaleBindings } from './hf-paragraphs'
 import { rawPPrOf } from './parse-props'
 import { cleanupDocxOwnedResources } from './resource-cleanup'
 import { loadDocxZip } from './zip-load'
@@ -138,6 +113,36 @@ import {
   CUSTOM_PROPERTIES_REL_TYPE,
   patchZoteroDocumentDataXml,
 } from './zotero-doc-props'
+import {
+  paragraphRevisionXml,
+  readParagraphRevision,
+  splitSdtShell,
+  tableRevisionXml,
+  type BlockRevisionMark,
+} from './glad/block-revision-xml'
+import { hfTextboxPatches } from './glad/hf-boxes'
+import { hfPartParagraphs, withHiddenRuns, withoutStaleBindings } from './glad/hf-paragraphs'
+import {
+  bytesHash,
+  docPrIdAllocator,
+  loadHash,
+  mediaHash,
+  nextRevisionId,
+  raiseRevisionIds,
+  startRevisionIds,
+  usedDocPrIds,
+} from './glad/ids'
+import {
+  bookmarkMarkers,
+  commentKeys,
+  lostMarkers,
+  oneMarkerPerComment,
+  withMarkers,
+} from './glad/markers'
+import { noteIdsInReferenceOrder, notesUnchanged, renumberNoteReferences } from './glad/notes'
+import { assignParaIds, paraIdKeeper } from './glad/para-id'
+import { onPicture, retargetVmlImage, svgBlipExt } from './glad/picture-runs'
+import { EMPTY_SDT, firstElement } from './glad/values'
 
 /**
  * Relationship attributes are read quote-agnostically and with any spacing
@@ -164,13 +169,6 @@ const DRAWING_DOCPR_ID = /<wp:docPr\s[^>]*?\bid\s*=\s*(["'])(\d+)\1/g
 
 /** w:id of a bookmark endpoint, either quote style */
 const BOOKMARK_ID = /<w:bookmark(?:Start|End)\s[^>]*?\bid\s*=\s*(["'])(\d+)\1/g
-
-/** wp:docPr/@id of a new picture or chart: from its bytes, in [DOCPR_ID_MIN, DOCPR_ID_MAX] */
-const DOCPR_ID_MIN = 10000
-/** a signed 32-bit int: LibreOffice and older Word read the id as one */
-const DOCPR_ID_MAX = 0x7fffffff
-/** the parts besides the body that hold drawings */
-const STORY_PART = /^word\/(?:(?:header|footer)\d*|footnotes|endnotes|comments)\.xml$/
 
 /**
  * CT_Settings child sequence (ECMA-376 17.15.1.78), in schema order. The type is
@@ -621,11 +619,6 @@ const IMAGE_EXT: Record<NewImage['mime'] | 'image/svg+xml', string> = {
   'image/gif': 'gif',
   'image/svg+xml': 'svg',
 }
-/** Office 2016 SVG picture extension of a:blip */
-const SVG_BLIP_EXT_URI = '{96DAC541-7B7A-43D3-8B79-37D633B846F1}'
-/** the Office 2016 extension that puts an SVG beside a picture's raster bytes */
-const svgBlipExt = (rId: string) =>
-  `<a:ext uri="${SVG_BLIP_EXT_URI}"><asvg:svgBlip xmlns:asvg="http://schemas.microsoft.com/office/drawing/2016/SVG/main" r:embed="${rId}"/></a:ext>`
 
 const EMU_PER_PX = 9525
 
@@ -657,6 +650,27 @@ export async function findChartWorkbookPath(
       if (target) return resolveRelationshipTargetPath(chartPath, target)
     }
     return null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Read the raw base64 bytes of a zip part from a docx file.
+ * Returns null if the part doesn't exist.
+ */
+export async function readDocxPartBase64(
+  docxBytes: Uint8Array,
+  path: string,
+): Promise<string | null> {
+  try {
+    const zip = await loadDocxZip(docxBytes)
+    const file = zip.file(path)
+    if (!file) return null
+    const bytes = await file.async('uint8array')
+    let binary = ''
+    for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i])
+    return btoa(binary)
   } catch {
     return null
   }
@@ -835,7 +849,7 @@ export async function saveDocx(
   const mediaRelByContent = new Map<string, string>()
   const mediaPathByContent = new Map<string, string>()
   // new drawings take ids from their bytes, clear of every id the story parts hold
-  const docPrId = docPrIdAllocator(await usedDocPrIds(zip, docPath, documentXml))
+  const docPrId = docPrIdAllocator(await usedDocPrIds(zip, docPath, documentXml, DRAWING_DOCPR_ID))
   await loadHash()
   /**
    * Land image bytes as a media part (no relationship), named by their hash so that two
@@ -2237,34 +2251,6 @@ function xmlTagEnd(xml: string, start: number): number {
   return xml.length
 }
 
-/** a comment's first start and last end and reference: Enter inside its text writes its
- * markers in both halves */
-function oneMarkerPerComment(xml: string): string {
-  // a text box's VML fallback repeats its markers for readers that take that branch
-  const fallbacks = [...xml.matchAll(/<mc:Fallback\b[\s\S]*?<\/mc:Fallback>/g)]
-  const all = [...xml.matchAll(COMMENT_MARKER_RE)].filter(
-    (m) => !fallbacks.some((f) => m.index > f.index && m.index < f.index + f[0].length),
-  )
-  const keyOf = (m: RegExpMatchArray) => `${m[1] ?? m[2]}:${/\bw:id=(["'])(.*?)\1/.exec(m[0])?.[2]}`
-  // the first start, the last end and reference of each comment
-  const kept = new Map<string, number>()
-  all.forEach((m, i) => {
-    if (!m[1]?.startsWith('Start') || !kept.has(keyOf(m))) kept.set(keyOf(m), i)
-  })
-  // a range missing one of its ends (paragraphs joined) goes; its reference stays
-  const unpaired = (key: string) =>
-    !key.startsWith('Reference') &&
-    !kept.has(key.replace(/^(Start|End)/, (k) => (k === 'Start' ? 'End' : 'Start')))
-  let out = ''
-  let cursor = 0
-  all.forEach((m, i) => {
-    if (kept.get(keyOf(m)) === i && !unpaired(keyOf(m))) return
-    out += xml.slice(cursor, m.index)
-    cursor = m.index + m[0].length
-  })
-  return cursor ? out + xml.slice(cursor) : xml
-}
-
 function removeDeletedCommentMarkers(xml: string, liveIds: Set<string>): string {
   let out = ''
   let cursor = 0
@@ -2318,52 +2304,6 @@ function withWatermarkNs(openTag: string): string {
     if (!out.includes(ns.split('=')[0] + '=')) out = out.replace(/>$/, ` ${ns}>`)
   }
   return out
-}
-
-function hfBoxesByIndex(paras: HfParagraph[]): Map<number, HfParagraph[]> {
-  const boxes = new Map<number, HfParagraph[]>()
-  for (const para of paras) {
-    if (para.txbxIndex === undefined) continue
-    const group = boxes.get(para.txbxIndex)
-    if (group) group.push(para)
-    else boxes.set(para.txbxIndex, [para])
-  }
-  return boxes
-}
-
-function hfTextboxPatches(
-  edited: HfParagraph[],
-  original: HfParagraph[],
-): Array<Array<TextboxParaPatch | null> | undefined> | null {
-  const originals = hfBoxesByIndex(original)
-  const byIndex: Array<Array<TextboxParaPatch | null> | undefined> = []
-  for (const [index, paras] of hfBoxesByIndex(edited)) {
-    const before = originals.get(index)
-    if (!before) return null
-    if (before[0]!.locked) continue
-    const patches = paras.map((p, i) => {
-      if (
-        p.align === before[i]?.align &&
-        JSON.stringify(p.runs) === JSON.stringify(before[i]?.runs)
-      )
-        return null
-      const runs = p.runs.flatMap((run) => {
-        if (!run.text.includes(PAGE_MARK) && !run.text.includes(TOTAL_PAGES_MARK)) return [run]
-        return run.text
-          .split(/([\uE000\uE001])/)
-          .filter(Boolean)
-          .map((text) => {
-            if (text === PAGE_MARK || text === TOTAL_PAGES_MARK) {
-              return { ...run, text: '1', instrField: text === PAGE_MARK ? 'PAGE' : 'NUMPAGES' }
-            }
-            return { ...run, text }
-          })
-      })
-      return { runs, ...(p.align !== before[i]?.align ? { align: p.align ?? null } : {}) }
-    })
-    if (patches.length !== before.length || patches.some(Boolean)) byIndex[index] = patches
-  }
-  return byIndex
 }
 
 const R_NS = ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'
@@ -2934,61 +2874,6 @@ function maxRelId(relsXml: string | null): number {
   return max
 }
 
-/** SHA-256 as hex, loaded by the first save that writes new parts (not at Docs' opening) */
-let sha256Hex: ((bytes: Uint8Array) => string) | undefined
-
-async function loadHash(): Promise<void> {
-  sha256Hex ??= await loadSha256Hex()
-}
-
-/** SHA-256 of bytes as hex (after loadHash) */
-function bytesHash(bytes: Uint8Array): string {
-  return sha256Hex!(bytes)
-}
-
-/** SHA-256 of base64-encoded bytes as hex */
-function mediaHash(base64: string): string {
-  return bytesHash(Uint8Array.from(atob(base64.replace(/\s+/g, '')), (c) => c.charCodeAt(0)))
-}
-
-/**
- * wp:docPr/@id values the document's story parts already use (the body, headers, footers,
- * notes, comments). Word wants them unique across the document; quote-agnostic, since a
- * writer that single-quotes its attributes still owns those ids.
- */
-async function usedDocPrIds(
-  zip: JSZip,
-  docPath: string,
-  documentXml: string,
-): Promise<Set<number>> {
-  const used = new Set<number>()
-  const read = (xml: string) => {
-    for (const m of xml.matchAll(DRAWING_DOCPR_ID)) used.add(parseInt(m[2], 10))
-  }
-  read(documentXml)
-  for (const [name, entry] of Object.entries(zip.files)) {
-    if (entry.dir || name === docPath || !STORY_PART.test(name)) continue
-    read(await entry.async('string'))
-  }
-  return used
-}
-
-/**
- * Ids for new drawings: taken from a hash of what the drawing shows (in DOCPR_ID_MIN to
- * DOCPR_ID_MAX), the next free one when that is taken, so that two edits adding different
- * pictures do not both take the same id the way a counter does (docs-source-roundtrip.md,
- * Writer hygiene).
- */
-function docPrIdAllocator(used: Set<number>): (hashHex: string) => number {
-  const span = DOCPR_ID_MAX - DOCPR_ID_MIN + 1
-  return (hashHex) => {
-    let id = DOCPR_ID_MIN + (parseInt(hashHex.slice(0, 8), 16) % span)
-    while (used.has(id)) id = id === DOCPR_ID_MAX ? DOCPR_ID_MIN : id + 1
-    used.add(id)
-    return id
-  }
-}
-
 /**
  * Allocator handing out w:bookmarkStart/@w:id values for one save, seeded above
  * every id the part already holds. w:id is unique within the part, so a rebuilt
@@ -3054,18 +2939,4 @@ function retargetImageBlip(xml: string, rId: string, svgRId?: string): string {
         },
       )
   )
-}
-
-const VML_PICTURE = /<v:imagedata\b[^>]*\br:id\s*=\s*["'][^>]*>/
-
-// v:imagedata holds the VML picture's bytes and crop; the first one with an r:id in [from, to)
-function retargetVmlImage(xml: string, from: number, to: number, rId: string): string {
-  const tag = VML_PICTURE.exec(xml.slice(from, to))
-  if (!tag) return xml
-  const at = from + tag.index
-  const next = tag[0]
-    // r:pict is a second copy of the old picture
-    .replace(/\s(?:r:id|r:pict|crop(?:top|bottom|left|right))\s*=\s*(?:"[^"]*"|'[^']*')/g, '')
-    .replace(/^<v:imagedata\b/, `<v:imagedata r:id="${rId}"`)
-  return xml.slice(0, at) + next + xml.slice(at + tag[0].length)
 }

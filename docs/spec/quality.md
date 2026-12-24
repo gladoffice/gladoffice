@@ -939,14 +939,14 @@ chart parts enter the opening`).
 none of the parts it loads on use` (`tools/tests/check-web-build.test.mjs`).
   What Docs loads only on use, outside its first open:
   - the EMF/WMF and TIFF picture decoders, on both the main thread and the parse
-    worker, for a document that has such pictures (`docx-engine/src/image-decoders.ts`).
+    worker, for a document that has such pictures (`docx-engine/src/glad/image-decoders.ts`).
     Acceptance: `a document without EMF, WMF or TIFF pictures does not load the decoders`
     (`packages/docx-engine/tests/lazy-image-decoders.test.ts`);
   - the engine's save (`docx-engine/src/patch.ts`), which the page needs only when the save
     worker cannot start, and for Markdown and HTML files: `renderer/doc-bytes.ts` in
     `docs-text` imports it statically, so it comes with that chunk while idle and is in the
-    offline copy. The opening reads single parts with `readDocxPartBase64`, which is in
-    `zip-load.ts` for this reason (2026-12-22);
+    offline copy. The opening reads single parts with `docxPartBase64`, which is in
+    `glad/read-part.ts` for this reason (2026-12-22);
   - the ribbon tabs but Home, the dialogs and the side panels but Find (editors.md, Docs,
     First open), which the idle preload fetches for an open Docs tab (shell.md);
   - React, which only the editors written in it load: its own chunk (`react` in

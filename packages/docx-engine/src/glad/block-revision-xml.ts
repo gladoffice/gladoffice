@@ -6,9 +6,9 @@
  * (w:trPr/w:ins|w:del). A w:ins / w:del element wrapped around a whole w:p or w:tbl is not valid WordprocessingML; Word reports the file as
  * damaged and LibreOffice drops the content without a revision.
  */
-import { splitXmlChildren } from './generate'
-import { decodeEntities } from './parse-xml-text'
-import { escapeXmlAttr } from './xml-utils'
+import { splitXmlChildren } from '../generate'
+import { decodeEntities } from '../parse-xml-text'
+import { escapeXmlAttr } from '../xml-utils'
 
 export interface BlockRevisionMark {
   kind: 'ins' | 'del'

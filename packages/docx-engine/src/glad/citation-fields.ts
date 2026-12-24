@@ -9,7 +9,7 @@
  * writes them back.
  */
 
-import { decodeEntities } from './parse-xml-text'
+import { decodeEntities } from '../parse-xml-text'
 
 /** The instruction of a citation or bibliography field of a reference manager. */
 export const CITATION_FIELD_RE =
@@ -23,7 +23,9 @@ const TOKEN_RE =
  * paragraph), in document order: its own instruction joined across its w:instrText runs
  * (nested fields left out) and the offsets of its begin and separate characters.
  */
-export function citationFieldSpans(xml: string): Array<{ instr: string; start: number; end: number }> {
+export function citationFieldSpans(
+  xml: string,
+): Array<{ instr: string; start: number; end: number }> {
   const out: Array<{ instr: string; start: number; end: number }> = []
   let depth = 0
   let field: { instr: string; begin: number; separated: boolean } | null = null

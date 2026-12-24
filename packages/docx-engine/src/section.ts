@@ -8,7 +8,7 @@ import type {
   NoteProps,
   LineNumbering,
 } from './types'
-import { firstElement } from './generate'
+import { firstElement } from './glad/values'
 import { onOffTagIn } from './parse-xml-text'
 
 /** A section without w:pgSz: A4 portrait unless the parse was given a paper (docs-word-fidelity.md, 4), 1-inch margins */

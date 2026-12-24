@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Drawing canvases (wpc:wpc), vertical lines and cell-anchored pictures, as Word draws them
 // (spec docs-word-fidelity 7).
-import { colorNodeHex, type DrawingAnchorMeta } from './parse-drawing-geometry'
-import { EMU_PER_PX } from './parse-xml-text'
-import type { Run, TextboxDisplay, ThemeColors } from './types'
-import { attrsOf, findChild, type XNode } from './xml-utils'
+import { colorNodeHex, type DrawingAnchorMeta } from '../parse-drawing-geometry'
+import { EMU_PER_PX } from '../parse-xml-text'
+import type { Run, TextboxDisplay, ThemeColors } from '../types'
+import { attrsOf, findChild, type XNode } from '../xml-utils'
 
 const emuToPx = (emu: number): number => Math.round((emu / EMU_PER_PX) * 100) / 100
 

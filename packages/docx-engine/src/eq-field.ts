@@ -3,7 +3,7 @@
 // Legacy EQ field instructions (`EQ \f(a,b)`, `EQ \a \al (x,y)` ...) laid out
 // as OMML so the math renderer draws them; Word computes these fields live and
 // stores no cached result, so without this the field shows nothing.
-import { firstElement } from './generate'
+import { firstElement } from './glad/values'
 import { decodeEntities } from './parse-xml-text'
 import { escapeXmlAttr, escapeXmlText } from './xml-utils'
 

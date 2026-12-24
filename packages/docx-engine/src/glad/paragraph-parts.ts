@@ -1,0 +1,76 @@
+// SPDX-License-Identifier: Apache-2.0
+// What the reader asks of a paragraph besides its text (docs/spec/docs-source-roundtrip.md).
+import { IMAGE_RUN_CHILDREN } from '../parse-props'
+import { sdtMeta } from '../parse-sdt'
+import type { TableParagraph } from '../types'
+import { childrenOf, findChild, nameOf, serializeXNode, type XNode } from '../xml-utils'
+
+/** a tracked change around content of the paragraph; one inside an equation is the equation's own */
+export function tracksEquations(xml: string): boolean {
+  const around = xml.replace(/<m:oMath(?=[\s>])[\s\S]*?<\/m:oMath>/g, '')
+  // a paragraph mark's own w:ins or w:del is empty
+  return /<w:(?:ins|del|moveFrom|moveTo)\s(?:[^>]*[^/>])?>/.test(around)
+}
+
+/** An inserted or moved-here paragraph mark: the paragraph did not exist before (Original view). */
+export function paraMarkInserted(pPr: XNode | undefined): boolean {
+  const pRPr = pPr ? findChild(pPr, 'w:rPr') : undefined
+  return !!pRPr && !!(findChild(pRPr, 'w:ins') ?? findChild(pRPr, 'w:moveTo'))
+}
+
+/**
+ * The drawing child of a single-drawing run part (w:drawing, w:pict, w:object,
+ * or an mc:AlternateContent whose choice holds one) that has content, serialized
+ * whole; `first` when it precedes the run's text.
+ */
+export function unseenDrawing(rNode: XNode): { xml: string; first: boolean } | null {
+  const kids = childrenOf(rNode).filter((c) => nameOf(c) !== 'w:rPr')
+  const at = kids.findIndex((c) => {
+    const name = nameOf(c) ?? ''
+    // an empty w:pict (Word leaves them beside symbols) holds nothing to keep
+    if (name !== 'mc:AlternateContent')
+      return IMAGE_RUN_CHILDREN.has(name) && childrenOf(c).length > 0
+    const choice = findChild(c, 'mc:Choice')
+    return (
+      !!choice &&
+      ['w:drawing', 'w:pict', 'w:object'].some((tag) => findChild(choice, tag) !== undefined)
+    )
+  })
+  if (at < 0) return null
+  return { xml: serializeXNode(kids[at]!), first: at === 0 && kids.length > 1 }
+}
+
+/** the innermost block content control around each paragraph of a cell (nested tables keep theirs) */
+export function cellParaControls(tc: XNode): Map<XNode, NonNullable<TableParagraph['control']>> {
+  const out = new Map<XNode, NonNullable<TableParagraph['control']>>()
+  let groups = 0
+  const visit = (node: XNode, control?: NonNullable<TableParagraph['control']>): void => {
+    // text nodes (indentation) have no element name
+    const kids = childrenOf(node).filter((child) => nameOf(child) !== undefined)
+    kids.forEach((child, i) => {
+      const name = nameOf(child)
+      if (name === 'w:p') {
+        // where Enter's new paragraphs go (generate.ts, patchCellXml)
+        if (control)
+          out.set(child, {
+            ...control,
+            ...(i === 0 ? { first: true as const } : {}),
+            ...(i === kids.length - 1 ? { last: true as const } : {}),
+          })
+      } else if (name === 'w:sdt') {
+        const content = findChild(child, 'w:sdtContent')
+        if (!content) return
+        const sdtPr = findChild(child, 'w:sdtPr')
+        const prXml = sdtPr ? serializeXNode(sdtPr) : ''
+        const { alias, tag } = sdtMeta(prXml)
+        visit(content, {
+          alias: alias || tag,
+          group: groups++,
+          ...(prXml.includes('<w15:repeatingSectionItem') ? { item: true as const } : {}),
+        })
+      }
+    })
+  }
+  visit(tc)
+  return out
+}

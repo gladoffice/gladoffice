@@ -67,7 +67,7 @@ import {
 import type { MarkdownDiagnostic } from '../renderer/markdown-files'
 import { FILE_TOO_COMPLEX, FILE_TOO_LARGE } from '../renderer/markdown-metadata'
 import { MARKUP_LIMITS } from '@gladoffice/markdown-docx/off-thread'
-import { readDocxPartBase64 } from '@gladoffice/docx-engine'
+import { docxPartBase64 } from '@gladoffice/docx-engine'
 import { setDocsAltChunkHtmlConverter } from '../renderer/parse-off-thread'
 import { isCompoundFile, isEncryptedPackage } from '@gladoffice/platform/compound-file'
 import { refusalIn } from '@gladoffice/office-convert'
@@ -334,7 +334,7 @@ export async function mountEditor(
     const macros =
       !!editingBytes?.length &&
       (isDocsFamily(sourceFormat) || isDocsLegacy(sourceFormat) || sourceFormat === 'gladdoc') &&
-      !!(await readDocxPartBase64(editingBytes, 'word/vbaProject.bin'))
+      !!(await docxPartBase64(editingBytes, 'word/vbaProject.bin'))
     const previousWeb = document.documentElement.dataset.gladofficeWeb
     document.documentElement.dataset.gladofficeWeb = 'true'
     cleanups.push(() => {

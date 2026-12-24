@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Drawings Word does not show: wp:docPr hidden="1" (spec docs-word-fidelity 7).
-import { topLevelDrawings } from './parse-drawing-geometry'
+import { topLevelDrawings } from '../parse-drawing-geometry'
 
 const HIDDEN_DOCPR_RE = /<wp:docPr\b[^>]*\shidden="(?:1|true)"/
 

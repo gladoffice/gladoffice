@@ -1,16 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
-import {
-  mathParagraphXml,
-  mathTokensOf,
-  ommlFragmentsOf,
-  ommlToMathML,
-  parseDocx,
-  patchMathTokens,
-  saveDocx,
-} from '../src/index'
-import { ommlToLatex } from '@gladoffice/math-latex'
+import { mathParagraphXml, mathTokensOf, parseDocx, patchMathTokens, saveDocx } from '../src/index'
+import { ommlFragmentsOf, ommlToLatex, ommlToMathML } from '@gladoffice/math-latex'
 import { latexToOmml } from '@gladoffice/math-latex/parse'
 import { buildDocx } from './helpers/build-docx'
 

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+export * from './glad/index'
 export * from './types'
 export {
   deobfuscateOdttf,
@@ -11,29 +12,20 @@ export {
 export { decodeEntities } from './parse-xml-text'
 export { sdtCheckboxGlyphs, sdtCheckboxIsChecked } from './checkbox-control'
 export {
-  drawingRunImage,
-  hfDrawingImage,
-  isAnchorRun,
   parseDocx,
   reconcileGridColumns,
   styleRunFormat,
-  type DocumentPass,
   type ParseExtras,
   type ParseOptions,
 } from './parse'
-export {
-  assertZipInflatesWithinLimits,
-  assertZipWithinLimits,
-  DOCX_ZIP_LIMITS,
-  readDocxPartBase64,
-} from './zip-load'
-export { LINKED_PICTURE_PLACEHOLDER } from './linked-picture'
+export { assertZipInflatesWithinLimits, assertZipWithinLimits, DOCX_ZIP_LIMITS } from './zip-load'
 export { LAZY_MEDIA_SCHEME, isLazyMediaPart, lazyMediaUrl, parseLazyMediaUrl } from './lazy-media'
 export { setAltChunkHtmlConverter, type AltChunkHtmlConverter } from './alt-chunk'
 export { tocLevelOf } from './parse-fields'
 export {
   saveDocx,
   findChartWorkbookPath,
+  readDocxPartBase64,
   type SaveBlock,
   type SaveOptions,
   type StyleUpsert,
@@ -61,13 +53,10 @@ export {
   mergePPrFormat,
   setPPrChange,
   stripPPrChange,
-  firstElement,
   patchFieldParagraphXml,
-  onPicture,
   patchImageParagraphXml,
   patchMathTokens,
   patchTableCellTexts,
-  raiseRevisionIds,
   patchTextboxHeights,
   patchTextboxParas,
   patchTextboxSizes,
@@ -100,17 +89,13 @@ export {
   type ChartSeriesPatch,
 } from './chart'
 export {
-  displayMathAlign,
+  latexToOmml,
   mathParagraphXml,
   mathTokensOf,
   ommlFragmentsOf,
+  ommlToLatex,
   ommlToMathML,
 } from './math'
-export {
-  paragraphRevisionXml,
-  readParagraphRevision,
-  unwrapBlockRevision,
-} from './block-revision-xml'
 export { scanBody, type BodyElement, type BodyScan } from './scan'
 export {
   BLANK_BULLET_NUM_ID,
@@ -169,8 +154,6 @@ export {
 } from './ink'
 export { bibliographyLine, citationText, parseSourcesXml } from './sources'
 export { parseZoteroDocumentDataXml, patchZoteroDocumentDataXml } from './zotero-doc-props'
-export { CITATION_FIELD_RE } from './citation-fields'
-export { convertibleHyperlink, SIMPLE_INLINE_FIELD_RE, themedRFonts } from './parse-props'
 export { readThemeColors, readThemeFonts } from './theme'
 export {
   DEFAULT_SPIN_COUNT,
@@ -200,4 +183,3 @@ export {
 } from './list-markers'
 
 export { previewFontSettings } from './font-settings'
-export { paraIdOf } from './para-id'

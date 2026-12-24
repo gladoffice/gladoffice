@@ -13,7 +13,7 @@ import {
   type XNode,
 } from './xml-utils'
 import { EMU_PER_PX, decodeEntities, onOffOf, plainText, stripHash } from './parse-xml-text'
-import { CITATION_FIELD_RE, citationFieldSpans } from './citation-fields'
+import { CITATION_FIELD_RE, citationFieldSpans } from './glad/citation-fields'
 import type {
   Block,
   CellBorders,

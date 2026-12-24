@@ -8,7 +8,7 @@ import {
   splitSdtShell,
   tableRevisionXml,
   unwrapBlockRevision,
-} from '../src/block-revision-xml'
+} from '../src/glad/block-revision-xml'
 import { generateTableModelXml, parseDocx, saveDocx } from '../src/index'
 import { buildDocx } from './helpers/build-docx'
 

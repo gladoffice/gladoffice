@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // The paragraphs of a header or footer part between its model and its bytes
 // (docs/spec/docs-source-roundtrip.md, Save fidelity).
-import { firstElement, RUN_PICTURES, splitXmlChildren } from './generate'
-import { hfContentFromXml } from './parse'
-import type { HfParagraph, InlineSdt, Run } from './types'
-import { isWatermarkChild } from './watermark'
+import { splitXmlChildren } from '../generate'
+import { hfContentFromXml } from '../parse'
+import type { HfParagraph, InlineSdt, Run } from '../types'
+import { isWatermarkChild } from '../watermark'
+import { RUN_PICTURES } from './picture-runs'
+import { firstElement } from './values'
 
 type Range = { start: number; end: number }
 

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Fields whose visible result Word computes itself (docs/spec/docs-word-fidelity.md, 2):
 // SET shows nothing, SYMBOL shows one character. Display only: the source XML is untouched.
-import { firstElement } from './generate'
-import { decodeEntities } from './parse-xml-text'
-import { decodeSymbolChar, isSymbolFont } from './symbol-fonts'
-import { escapeXmlAttr, escapeXmlText } from './xml-utils'
+import { decodeEntities } from '../parse-xml-text'
+import { decodeSymbolChar, isSymbolFont } from '../symbol-fonts'
+import { escapeXmlAttr, escapeXmlText } from '../xml-utils'
+import { firstElement } from './values'
 
 const COMPUTED_RE =
   /<w:instrText[^>]*>\s*\\?(?:SET|SYMBOL)\b|<w:fldSimple\b[^>]*\bw:instr="\s*\\?(?:SET|SYMBOL)\b/i

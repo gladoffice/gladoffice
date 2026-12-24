@@ -6,9 +6,9 @@ import {
   EMU_PER_TWIP,
   MIN_WRAP_SLIVER_EMU,
   type DrawingAnchorMeta,
-} from './parse-drawing-geometry'
-import { EMU_PER_PX } from './parse-xml-text'
-import type { AnchorPlacement, SectionSettings } from './types'
+} from '../parse-drawing-geometry'
+import { EMU_PER_PX } from '../parse-xml-text'
+import type { AnchorPlacement, SectionSettings } from '../types'
 
 export interface SideWrap {
   wrapSide: 'left' | 'right'

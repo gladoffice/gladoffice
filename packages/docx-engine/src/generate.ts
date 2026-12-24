@@ -14,12 +14,18 @@ import type {
   TableCell,
   TableModel,
 } from './types'
-import { CITATION_FIELD_RE } from './citation-fields'
-import { convertibleHyperlink, rawPPrOf, SIMPLE_INLINE_FIELD_RE } from './parse-props'
-import { decodeEntities } from './parse-xml-text'
-import { isHiddenDrawing } from './hidden-drawings'
-import { topLevelDrawings } from './parse-drawing-geometry'
+import { rawPPrOf } from './parse-props'
 import { escapeXmlAttr, escapeXmlText } from './xml-utils'
+import { keptRevisionId, nextRevisionId } from './glad/ids'
+import {
+  bookmarkMarkers,
+  commentKeys,
+  lostMarkers,
+  withMarkers,
+  type Markers,
+} from './glad/markers'
+import { resizeVmlPicture } from './glad/picture-runs'
+import { EMPTY_SDT, firstElement, oneOf, wholeNumber } from './glad/values'
 
 export interface GenerateContext {
   /** heading level -> styleId existing in the original styles.xml */
@@ -59,93 +65,6 @@ export interface ImagePatch {
   /** mirror flips; false removes the attribute; undefined keeps */
   flipH?: boolean
   flipV?: boolean
-}
-
-export const RUN_PICTURES = new Set(['w:drawing', 'w:pict', 'w:object', 'mc:AlternateContent'])
-// a block content control with nothing in it (its properties stop at their own end)
-export const EMPTY_SDT =
-  /<w:sdt(?:\s[^>]*)?>\s*<w:sdtPr\b(?:(?!<\/w:sdtPr>)[\s\S])*<\/w:sdtPr>\s*(?:<w:sdtEndPr\s*\/>|<w:sdtEndPr>(?:(?!<\/w:sdtEndPr>)[\s\S])*<\/w:sdtEndPr>)?\s*<w:sdtContent>\s*<\/w:sdtContent>\s*<\/w:sdt>/
-
-/**
- * `edit` applied to the run holding the picture `rId` (the one the editor opened). Without an
- * id: to the run of the first picture the reader draws when a hidden drawing or a fallback
- * comes before it, else to the whole paragraph, whose first picture is then the one opened.
- */
-export function onPicture(xml: string, rId: string | undefined, edit: (xml: string) => string) {
-  // the reader opens only VML pictures by id (parse.ts), so a DrawingML picture reusing the
-  // relationship is never the one opened
-  const named = new RegExp(`<v:imagedata\\b[^>]*\\br:id\\s*=\\s*["']${rId}["']`)
-  // the reader never opens a fallback or a hidden drawing (parse.ts, detect), so one naming
-  // the same image is not the picture (blanked in place, so positions still hold)
-  let seen = xml.replace(/<mc:Fallback\b[\s\S]*?<\/mc:Fallback>/g, (f) => ' '.repeat(f.length))
-  for (const drawing of seen.includes('hidden="') ? topLevelDrawings(seen) : [])
-    if (isHiddenDrawing(drawing)) seen = seen.replace(drawing, ' '.repeat(drawing.length))
-  // without an id the reader opened the first `a:blip` it draws (parse.ts, extractImage): when
-  // a hidden or fallback picture comes first, the paragraph's first picture is not it
-  const hit = rId ? seen.search(named) : seen === xml ? -1 : seen.search(/<a:blip\b/)
-  const at = !rId || hit >= 0 ? hit : xml.search(named)
-  const [start, end] = at < 0 ? [-1, -1] : outerRunAt(xml, at)
-  if (end < 0) return edit(xml)
-  // a run with several pictures: only the one holding `rId` (its fallback inside it)
-  const head = /^<w:r\b[^>]*>/.exec(xml.slice(start))![0].length + start
-  let from = head
-  const pictures = splitXmlChildren(xml.slice(head, end)).flatMap((kid) => {
-    const kidAt = xml.indexOf(kid.xml, from)
-    from = kidAt + kid.xml.length
-    return RUN_PICTURES.has(kid.name) ? [[kidAt, from] as const] : []
-  })
-  const own = pictures.length > 1 ? pictures.find(([s, e]) => s <= at && at < e) : undefined
-  const [s, e] = own ?? [start, end]
-  return xml.slice(0, s) + edit(xml.slice(s, e)) + xml.slice(e)
-}
-
-// the paragraph-level run around `at` (start of `<w:r`, start of its `</w:r>`): a text box in
-// that run holds runs of its own, so the nearest `<w:r>` before `at` need not be it
-function outerRunAt(xml: string, at: number): [number, number] {
-  let depth = 0
-  let start = -1
-  for (const m of xml.matchAll(/<w:r(?=[\s>/])[^>]*?(\/?)>|<\/w:r>/g)) {
-    if (m[0] === '</w:r>') {
-      if (--depth === 0 && start <= at && at < m.index) return [start, m.index]
-    } else if (!m[1] && depth++ === 0) start = m.index
-  }
-  return [-1, -1]
-}
-
-/**
- * A VML picture keeps its size in its shape's style: a VML-only picture's, or the mc:Fallback
- * beside the drawing whose wp:extent was resized (older Word draws that one), never another
- * picture's VML in the same paragraph.
- */
-function resizeVmlPicture(xml: string, widthPx: number, heightPx: number): string {
-  let [from, to] = [0, xml.length]
-  const extent = xml.search(/<wp:extent\b/)
-  if (extent >= 0) {
-    const choiceEnd = xml.indexOf('</mc:Choice>', extent)
-    const fallback =
-      choiceEnd < 0 || xml.slice(extent, choiceEnd).includes('</w:r>')
-        ? null
-        : /^<\/mc:Choice>\s*<mc:Fallback\b[^>]*>/.exec(xml.slice(choiceEnd))
-    if (!fallback) return xml
-    from = choiceEnd + fallback[0].length
-    to = xml.indexOf('</mc:Fallback>', from)
-    if (to < 0) return xml
-  }
-  const pt = (px: number) => `${Math.round(px * 75) / 100}pt`
-  // the v:shape (or v:rect) holding the picture's v:imagedata
-  const range = xml.slice(from, to)
-  const data = range.search(/<v:imagedata\b/)
-  const shape = [
-    ...range
-      .slice(0, data < 0 ? range.length : data)
-      .matchAll(/(<v:(?:shape|rect)\b[^>]*\bstyle=")([^"]*)/g),
-  ].at(-1)
-  if (!shape) return xml
-  const at = from + shape.index + shape[1].length
-  const style = shape[2]
-    .replace(/(^|;)\s*width:[^;]*/, `$1width:${pt(widthPx)}`)
-    .replace(/(^|;)\s*height:[^;]*/, `$1height:${pt(heightPx)}`)
-  return xml.slice(0, at) + style + xml.slice(at + shape[2].length)
 }
 
 /**
@@ -636,18 +555,8 @@ export function patchMathTokens(xml: string, tokens: readonly string[]): string 
 
 // ---- table cell text patching ----
 
-/**
- * The first whole `tag` element, '' without one. A tracked change (w:pPrChange, w:rPrChange,
- * w:tcPrChange, w:tblPrChange, w:trPrChange) nests an older copy of its own parent, whose
- * closing tag must not end the outer element.
- */
-export function firstElement(xml: string, tag: string): string {
-  const seg = xmlSegments(xml, tag, 0, xml.length)[0]
-  return seg ? xml.slice(seg.start, seg.end) : ''
-}
-
 /** top-level segments of `tag` between [from, to), depth-aware for nesting */
-function xmlSegments(
+export function xmlSegments(
   xml: string,
   tag: string,
   from: number,
@@ -693,194 +602,6 @@ function xmlSegments(
     }
   }
   return segs
-}
-
-/**
- * The bookmark starts and ends of an original paragraph, as they are (a text box's are the
- * box's), for a rewrite of it: its ids stay, so a bookmark that ends in another paragraph
- * stays paired. A start whose name `keep` refuses goes, with its end here.
- */
-export function bookmarkMarkers(pXml: string, keep: (name: string) => boolean = () => true) {
-  const own = pXml.replace(TEXTBOX_RE, '')
-  const dropped = new Set<string>()
-  const names = new Set<string>()
-  let starts = ''
-  let ends = ''
-  for (const [xml, kind] of own.matchAll(/<w:bookmark(Start|End)\b[^>]*\/>/g)) {
-    const id = /\bw:id=(["'])(.*?)\1/.exec(xml)?.[2] ?? ''
-    if (kind === 'End') {
-      if (!dropped.has(id)) ends += xml
-      continue
-    }
-    const name = decodeEntities(/\bw:name=(["'])(.*?)\1/.exec(xml)?.[2] ?? '')
-    if (keep(name)) {
-      names.add(name)
-      starts += xml
-    } else dropped.add(id)
-  }
-  return { starts, ends, names }
-}
-
-const TEXTBOX_RE = /<w:txbxContent\b[\s\S]*?<\/w:txbxContent>/g
-// a reference is a run of its own: only its properties beside it, never past its run's end
-export const COMMENT_MARKER_RE =
-  /<w:commentRange(Start|End)\b[^>]*?(?:\/>|>\s*<\/w:commentRange(?:Start|End)>)|<w:r\b[^>]*>\s*(?:<w:rPr\b[^>]*\/>|<w:rPr\b[^>]*>(?:(?!<\/w:r>)[\s\S])*?<\/w:rPr>)?\s*<w:comment(Reference)\b[^>]*\/>\s*<\/w:r>/g
-const FIELD_TOKEN_RE =
-  /<w:fldChar\b[^>]*?\bw:fldCharType=["'](begin|separate|end)["'][^>]*>|<w:instrText\b[^>]*>([\s\S]*?)<\/w:instrText>/g
-// what the reader turns into a run or a link whatever its result (extractRuns); it drops
-// any other field whose result shows nothing
-const MODELED_FIELD_RE = /^\s*(?:XE|REF|STYLEREF|FORMCHECKBOX|FORMDROPDOWN|EQ)\b/i
-const SHOWN_RE = /<w:t\b[^>]*>[^<]|<w:(?:tab|br|cr|sym|noBreakHyphen|softHyphen|ptab)\b/
-const WRAPPER_RE =
-  /<(\/?)w:(?:ins|del|hyperlink|smartTag|sdt|customXml|fldSimple|moveFrom|moveTo)(?=[\s>/])[^>]*?(\/?)>/g
-const idOf = (xml: string) => /\bw:id=(["'])(.*?)\1/.exec(xml)?.[2] ?? ''
-
-/** `kind:id` of every comment marker of `xml` */
-export const commentKeys = (xml: string) =>
-  new Set([...xml.matchAll(COMMENT_MARKER_RE)].map((m) => `${m[1] ?? m[2]}:${idOf(m[0])}`))
-
-/** whether the reader turns a field with instruction `instr` into something of its own */
-export const modeledField = (instr: string) =>
-  MODELED_FIELD_RE.test(instr) ||
-  convertibleHyperlink(instr) !== null ||
-  SIMPLE_INLINE_FIELD_RE.test(instr) ||
-  CITATION_FIELD_RE.test(instr)
-
-/** the outermost complex fields of `xml` the reader drops: an unmodeled instruction whose
- * result shows nothing, not inside or across a revision or link (not ours to move); and the
- * runs of a field begun in an earlier paragraph, which the reader skips: its code and
- * separate (`code`, for the paragraph's start) and its end (with `out`, for its end) */
-function droppedFields(xml: string) {
-  const wrappers = [...xml.matchAll(WRAPPER_RE)]
-  const openAt = (at: number) =>
-    wrappers.reduce((n, w) => n + (w.index >= at || w[2] ? 0 : w[1] ? -1 : 1), 0)
-  const runStart = (at: number) =>
-    Math.max(xml.lastIndexOf('<w:r>', at), xml.lastIndexOf('<w:r ', at))
-  let out = ''
-  let code = ''
-  let closes = ''
-  let depth = 0
-  let start = 0
-  let instr = ''
-  for (const m of xml.matchAll(FIELD_TOKEN_RE)) {
-    // code, separate or end of a field begun in an earlier paragraph
-    const at = depth === 0 ? runStart(m.index) : -1
-    const run = at >= 0 && !openAt(at) ? xml.slice(at, xml.indexOf('</w:r>', m.index) + 6) : ''
-    if (!m[1]) {
-      if (depth === 1) instr += decodeEntities(m[2] ?? '')
-      code += run
-    } else if (m[1] === 'separate' && depth === 0) {
-      code += run
-    } else if (m[1] === 'end' && depth === 0) {
-      closes += run
-    } else if (m[1] === 'begin') {
-      if (depth++ > 0) continue
-      start = runStart(m.index)
-      instr = ''
-    } else if (m[1] === 'end' && depth > 0 && --depth === 0) {
-      const end = xml.indexOf('</w:r>', m.index) + '</w:r>'.length
-      const span = xml.slice(start, end)
-      if (
-        start >= 0 &&
-        !modeledField(instr) &&
-        !SHOWN_RE.test(span) &&
-        !openAt(start) &&
-        !openAt(end)
-      )
-        out += span
-    }
-  }
-  return { out: out + closes, code }
-}
-
-/**
- * What a rewrite of an original paragraph (`original`) does not write of it: the markers of
- * a comment no run of the model holds (`carried`: a range over paragraphs or cells, or around
- * no text) and not written (`written`, commentKeys), and the fields the reader drops. The
- * starts go after the rewrite's properties, the ends at its end (withMarkers).
- */
-export function lostMarkers(
-  original: string,
-  written: ReadonlySet<string>,
-  carried: ReadonlySet<string>,
-) {
-  if (!/<w:comment|<w:fldChar|<w:instrText|<w:sdt[\s>]/.test(original))
-    return { starts: '', ends: '' }
-  const own = original.replace(TEXTBOX_RE, '')
-  let starts = ''
-  // a control with nothing in it (or only such controls) holds no run to carry it: it goes to
-  // the end of the paragraph, or of the control it was nested in
-  const controls: { start: number; end: number; parent?: number }[] = []
-  const open: number[] = []
-  for (const m of own.matchAll(/<w:sdt[\s>]|<\/w:sdt>/g)) {
-    if (m[0] !== '</w:sdt>') {
-      controls.push({ start: m.index, end: -1, parent: open.at(-1) })
-      open.push(controls.length - 1)
-    } else if (open.length) controls[open.pop()!]!.end = m.index + m[0].length
-  }
-  const xmlOf = (c: (typeof controls)[number]) => own.slice(c.start, c.end)
-  const holdsNothing = (c: (typeof controls)[number]) =>
-    c.end > 0 &&
-    !xmlOf(c)
-      .replace(
-        /<w:sdtPr>[\s\S]*?<\/w:sdtPr>|<w:sdtEndPr\s*\/>|<w:sdtEndPr>[\s\S]*?<\/w:sdtEndPr>/g,
-        '',
-      )
-      .replace(/<\/?w:sdt(?:Content)?(?:\s[^>]*)?\/?>|\s/g, '')
-  let ends = ''
-  const nested: { id: string; xml: string }[] = []
-  for (const c of controls) {
-    const parent = c.parent === undefined ? undefined : controls[c.parent]!
-    if (!holdsNothing(c) || (parent && holdsNothing(parent))) continue
-    if (!parent) ends += xmlOf(c)
-    else {
-      const id = /^<w:sdt\b[^>]*>\s*<w:sdtPr>(?:(?!<\/w:sdtPr>)[\s\S])*?<w:id w:val="([^"]*)"/.exec(
-        xmlOf(parent),
-      )?.[1]
-      if (id !== undefined) nested.push({ id, xml: xmlOf(c) })
-    }
-  }
-  for (const m of own.matchAll(COMMENT_MARKER_RE)) {
-    const id = idOf(m[0])
-    if (carried.has(id) || written.has(`${m[1] ?? m[2]}:${id}`)) continue
-    if (m[1] === 'Start') starts += m[0]
-    else ends += m[0]
-  }
-  const fields = droppedFields(own)
-  return { starts: fields.code + starts, ends: fields.out + ends, nested }
-}
-
-type Markers = { starts: string; ends: string; nested?: { id: string; xml: string }[] }
-
-/**
- * a paragraph with `starts` after its properties, `ends` at its end and each `nested` at the
- * end of its control (by w:id; one whose control is not written goes)
- */
-export function withMarkers(pXml: string, { starts, ends, nested }: Markers) {
-  for (const { id, xml } of nested ?? []) {
-    const at = pXml.indexOf(`<w:id w:val="${id}"/>`)
-    const sdt = Math.max(pXml.lastIndexOf('<w:sdt>', at), pXml.lastIndexOf('<w:sdt ', at))
-    if (at < 0 || sdt < 0) continue
-    let depth = 0
-    const tags = /<w:sdt[\s>]|<\/w:sdt>/g
-    tags.lastIndex = sdt
-    for (let m = tags.exec(pXml); m; m = tags.exec(pXml)) {
-      depth += m[0] === '</w:sdt>' ? -1 : 1
-      if (depth) continue
-      const close = pXml.lastIndexOf('</w:sdtContent>', m.index)
-      pXml = pXml.slice(0, close) + xml + pXml.slice(close)
-      break
-    }
-  }
-  if (!starts && !ends) return pXml
-  // Word's empty paragraph
-  if (/^<w:p\b[^>]*\/>$/.test(pXml)) pXml = `${pXml.slice(0, -2)}></w:p>`
-  const open = /^<w:p\b[^>]*>/.exec(pXml)?.[0]
-  if (!open || !pXml.endsWith('</w:p>')) return pXml
-  const pPr = pXml.startsWith('<w:pPr', open.length)
-    ? (xmlSegments(pXml, 'w:pPr', open.length, pXml.length)[0]?.end ?? open.length)
-    : open.length
-  return pXml.slice(0, pPr) + starts + pXml.slice(pPr, -'</w:p>'.length) + ends + '</w:p>'
 }
 
 /**
@@ -1862,21 +1583,6 @@ function formatPPrChildren(format: ParaFormat | undefined): PPrChild[] {
     out.push({ name: 'w:rPr', xml: `<w:rPr><w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr>` })
   }
   return out
-}
-
-/** a model number as a whole XML attribute value (0 when it is not a finite number) */
-function wholeNumber(value: unknown): number {
-  const n = Math.round(Number(value))
-  return Number.isFinite(n) ? n : 0
-}
-
-/** an enumerated attribute value, or the fallback when the model holds anything else */
-function oneOf<T extends string, F extends string | null>(
-  value: unknown,
-  allowed: readonly T[],
-  fallback: F,
-): T | F {
-  return allowed.includes(value as T) ? (value as T) : fallback
 }
 
 /** positioned paragraph frame (P19): w:framePr with absolute x/y, Word's attribute order */
@@ -3077,18 +2783,6 @@ export function inlineRunsXml(runs: Run[]): string {
  * pass null where no relationship allocation is possible (textbox patches) —
  * links without an existing rId then degrade to plain runs.
  */
-// One sequence of new revision ids for every paragraph, never lowered: a sequence per paragraph
-// gave two paragraphs of one save the same ids. A save raises it above its part's w:ids first.
-let revisionIdSeq = 9000
-export const nextRevisionId = (): string => String(++revisionIdSeq)
-export function raiseRevisionIds(above: number): void {
-  revisionIdSeq = Math.max(revisionIdSeq, above)
-}
-// a kept id is written once per save: a revision written in two parts (both sides of a
-// control's edge, a paragraph split inside it) takes a new id for the second
-const keptRevisionIds = new Set<string>()
-export const startRevisionIds = (): void => keptRevisionIds.clear()
-
 function runsXml(
   input: Run[],
   allocate: ((href: string) => string) | null,
@@ -3282,11 +2976,8 @@ function runsXml(
     ` w:author="${escapeXmlAttr(info.author)}"` +
     (info.date ? ` w:date="${escapeXmlAttr(info.date)}"` : '')
 
-  const revOpen = (tag: string, info: { author: string; date?: string; id?: string }) => {
-    const id = info.id !== undefined && keptRevisionIds.has(info.id) ? undefined : info.id
-    if (id !== undefined) keptRevisionIds.add(id)
-    return `<${tag}${revAttrs({ ...info, id })}>`
-  }
+  const revOpen = (tag: string, info: { author: string; date?: string; id?: string }) =>
+    `<${tag}${revAttrs({ ...info, id: keptRevisionId(info.id) })}>`
   // `depth` controls of the runs are open around [from, to)
   const emitRevisions = (from: number, to: number, depth: number) => {
     let g = from
