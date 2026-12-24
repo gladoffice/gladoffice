@@ -9,7 +9,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { toSavePageSetupStates } from '../src/renderer/edit-journal'
 import { t } from '../src/renderer/i18n/locale'
 import { handleRibbonCommand } from '../src/renderer/ribbon-actions'
-import { handlePageLayoutCommand, sheetPrintPayload } from '../src/renderer/page-layout-actions'
+import {
+  handleExportPdf,
+  handlePageLayoutCommand,
+  handlePrint,
+  sheetPrintPayload,
+} from '../src/renderer/page-layout-actions'
 import { setInstalledVisualFrames } from '../src/renderer/visual-state'
 import { ribbonOpsFixture, settle } from './ribbon-ops-harness'
 
@@ -242,6 +247,32 @@ it('charts are measured again before a print, as a filter resizes none', async (
     setInstalledVisualFrames('data', [])
   }
 })
+
+it('a chart that is not ready is said to be missing from Print and Export PDF, unless it is outside the print area', async () => {
+  const f = fixture()
+  f.sheet().getRange('A1').setValue(1)
+  const anchor = { fromRow: 0, fromColumn: 4, toRow: 9, toColumn: 8 }
+  Object.assign(f.state.file, { visuals: [{ id: 'v1', sheetId: 'data', kind: 'chart', anchor }] })
+  const exportPdf = vi.fn(async (_request: { visualsMissing?: boolean }) => ({
+    canceled: false,
+    path: 'a.pdf',
+  }))
+  vi.stubGlobal('desktopApi', { exportPdf, printWorkbook: async () => ({ ok: true }) })
+  try {
+    await handleExportPdf(f.pageLayout, f.sheet())
+    expect(f.messages.at(-1)).toBe(
+      `${t('appPdfExported', { path: 'a.pdf' })} ${t('appVisualsNotReady')}`,
+    )
+    expect(exportPdf.mock.lastCall![0].visualsMissing).toBe(true)
+    await handlePrint(f.pageLayout, f.sheet())
+    expect(f.messages.at(-1)).toBe(`${t('appPrintSent')} ${t('appVisualsNotReady')}`)
+    f.state.editJournal.pageSetup.set('data', { printArea: 'A1:B4' })
+    await handleExportPdf(f.pageLayout, f.sheet())
+    expect(f.messages.at(-1)).toBe(t('appPdfExported', { path: 'a.pdf' }))
+  } finally {
+    vi.unstubAllGlobals()
+  }
+}, 30_000)
 
 describe('Page Layout page breaks on an opened file', () => {
   it("the file's page breaks and the user's reach the print, but not with fit to pages", async () => {

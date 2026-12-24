@@ -5,7 +5,6 @@ import {
   normalizeText,
   NUMBER_STYLES,
   safeLinkUrl,
-  slideStep,
   warpDrawn,
   warpGlyphwise,
   type NumberStyle,
@@ -15,6 +14,7 @@ import {
 } from '@gladoffice/artboard/model'
 import type { Paragraph, TextBody, TextRun as PptxRun } from '@gladoffice/pptx-engine'
 import type { RenderTextLayout } from '@gladoffice/pptx-render'
+import { stepOfAction } from './show-links'
 import { EMU_PER_PX } from './units'
 import { DATE_FIELD_TYPE, type SlideContext, css, note, round } from './import-context'
 
@@ -75,13 +75,11 @@ function runHref(target: string | undefined, pageIds: string[]): string {
     const page = pageIds[Number(slide[1])]
     return page ? `page:${page}` : ''
   }
-  // PowerPoint's first, last, next and previous slide actions are slide steps
-  const action = /^action:(\w+)slide$/.exec(target)
-  if (action) {
-    const step = slideStep(action[1])
+  // PowerPoint's show actions are slide steps
+  if (target.startsWith('action:')) {
+    const step = stepOfAction(target.slice(7))
     return step ? `show:${step}` : ''
   }
-  if (target.startsWith('action:')) return ''
   return safeLinkUrl(target) ?? ''
 }
 

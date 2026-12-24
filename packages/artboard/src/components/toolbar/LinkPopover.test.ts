@@ -55,6 +55,16 @@ describe('LinkPopover', () => {
     expect(editor.doc.pages[0].elements[0]!.link).toEqual({ show: 'next' })
   })
 
+  it('the Link popover names an End Show link a PowerPoint file brought', async () => {
+    const doc = { ...createDocument({ width: 400, height: 300 }), kind: 'deck' as const }
+    const c = createText({ id: 'c', link: { show: 'end' } })
+    doc.pages[0].elements = [c]
+    editor.loadDoc(doc)
+    render(LinkPopover, { els: [c], ids: ['c'] })
+    await fireEvent.click(document.querySelector('button[aria-label="Link"]') as HTMLButtonElement)
+    expect(document.querySelector('[role="combobox"]')!.textContent).toContain('End Show')
+  })
+
   it('keys of an input method neither apply the address nor close the popover', async () => {
     render(LinkPopover, { els: [a], ids: ['a'] })
     await fireEvent.click(document.querySelector('button[aria-label="Link"]') as HTMLButtonElement)

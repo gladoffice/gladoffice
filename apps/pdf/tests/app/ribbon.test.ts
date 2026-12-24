@@ -77,12 +77,15 @@ describe('Ribbon', () => {
     const source = { name: 'source.pdf', bytes: await makeFixture('two-pages') };
     await documentStore.getState().openBytes(source);
     const needs = {
-      modify: [
+      assemble: [
         'ribbon.layout.insert',
         'ribbon.layout.delete',
         'ribbon.layout.replace',
         'ribbon.layout.rotate',
+      ],
+      modify: [
         'ribbon.layout.crop',
+        'ribbon.layout.pageSize',
         'ribbon.layout.headerFooter',
         'ribbon.bates.title',
         'ribbon.layout.pageNumbers',
@@ -94,7 +97,9 @@ describe('Ribbon', () => {
     /** the buttons that are off */
     const off = () => {
       flushSync();
-      return [...needs.modify, ...needs.copy].filter((id) => command(id).disabled);
+      return [...needs.assemble, ...needs.modify, ...needs.copy].filter(
+        (id) => command(id).disabled,
+      );
     };
     const openWith = async (permissions: number) => {
       await documentStore.getState().openBytes(source);
@@ -117,11 +122,13 @@ describe('Ribbon', () => {
     expect(off()).toEqual([]);
     uiStore.setState({ busy: null });
     await openWith(PERMISSION.COPY);
-    expect(off()).toEqual(needs.modify);
+    expect(off()).toEqual([...needs.assemble, ...needs.modify]);
+    await openWith(PERMISSION.ASSEMBLE);
+    expect(off()).toEqual([...needs.modify, ...needs.copy]);
     await openWith(PERMISSION.MODIFY);
     expect(off()).toEqual(needs.copy);
     await openWith(0);
-    expect(off()).toEqual([...needs.modify, ...needs.copy]);
+    expect(off()).toEqual([...needs.assemble, ...needs.modify, ...needs.copy]);
     viewStore.setState({ tab: 'home' });
     expect(homeOff()).toEqual(['home-insert', 'home-rotate', 'home-delete']);
     documentStore.getState().close();

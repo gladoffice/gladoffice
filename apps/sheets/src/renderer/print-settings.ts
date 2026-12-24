@@ -9,6 +9,7 @@
 import { columnLabel, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { WorkbookPagePrintSettings } from '../shared/desktop-api'
 import type { HeaderFooterParts, PageSetupJournalState, StructuralJournalOp } from './edit-journal'
+import { regionPaperSize } from './paper-sizes'
 import { fileRangeToScreenRange, fileToScreen } from './view-transform'
 
 export interface PrintMargins {
@@ -196,7 +197,7 @@ export function resolveEffectivePageSetup(
       : null
   return {
     orientation: journal.orientation ?? file?.orientation ?? 'portrait',
-    paperSize: journal.paperSize ?? file?.paperSize ?? 9,
+    paperSize: journal.paperSize ?? file?.paperSize ?? regionPaperSize(),
     scale: journal.scale ?? file?.scale ?? 100,
     fitToWidth,
     fitToHeight,

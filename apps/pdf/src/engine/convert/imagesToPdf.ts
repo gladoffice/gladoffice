@@ -5,7 +5,7 @@ import { A4, LETTER, createBlankDocument } from '../pdfium/create';
 import { insertBlankPage } from '../pdfium/pages';
 import { createImageObject, generateContent, insertObject } from '../pdfium/objects';
 import { PdfError } from '../errors';
-import { jpegOrientation, orientationMatrix, swapsSides } from './orientation';
+import { orientationMatrix, swapsSides } from './orientation';
 
 export interface ImageInput {
   name?: string;
@@ -79,8 +79,10 @@ export function jpegSize(
   return null;
 }
 
+type SeenImage = ImageInput & { orientation: number };
+
 /** The picture as it is seen: a JPEG turned by its EXIF orientation (1 when none). */
-function upright(image: ImageInput): ImageInput & { orientation: number } {
+function upright(image: ImageInput, jpegOrientation: (jpeg: Uint8Array) => number): SeenImage {
   const size = image.jpeg && jpegSize(image.jpeg);
   if (!image.jpeg || !size) return { ...image, orientation: 1 };
   const orientation = jpegOrientation(image.jpeg);
@@ -110,10 +112,14 @@ export async function imagesToPdf(
   opts: ImagesToPdfOptions = {},
 ): Promise<Uint8Array> {
   if (!images.length) throw new PdfError('INVALID_ARGUMENT', 'No images');
-  const first = pageSizeFor(upright(images[0]!), opts);
+  const { jpegOrientation, stripJpegMetadata } = await import('@gladoffice/ooxml-repair/jpeg');
+  const seen = images.map((i) =>
+    upright(i.jpeg ? { ...i, jpeg: stripJpegMetadata(i.jpeg) } : i, jpegOrientation),
+  );
+  const first = pageSizeFor(seen[0]!, opts);
   const doc = await PdfDocument.open(await createBlankDocument(1, first));
   try {
-    images.map(upright).forEach((image, i) => {
+    seen.forEach((image, i) => {
       const size = i === 0 ? first : pageSizeFor(image, opts);
       if (i > 0) insertBlankPage(doc, i, size);
       let x = 0;
@@ -162,7 +168,7 @@ export async function imagesToPdf(
 function orientedJpeg(
   doc: PdfDocument,
   pageIndex: number,
-  image: ImageInput & { orientation: number },
+  image: SeenImage,
   x: number,
   y: number,
   w: number,

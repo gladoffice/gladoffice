@@ -27,6 +27,7 @@ import {
 } from '../fs'
 import { runApplyBatch } from '../batch'
 import { opSuggestion, PAGE_IMAGE_SESSION } from '../op-errors'
+import { jpegOrientation, stripJpegMetadata } from '@gladoffice/ooxml-repair/jpeg'
 import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import { previewChars } from '../preview'
 import type { CommandContext, CommandDef } from '../registry'
@@ -386,12 +387,19 @@ function pdfPictures(ctx: CommandContext) {
         return { rgba: new Uint8Array(png.data), width: png.width, height: png.height }
       }
       const pixels = await codec((b) => b.decode(bytes, basename(abs)))
+      // a JPEG goes into the PDF as it is, as the app embeds it; one its Exif turns is coded
+      // again as it is seen, since PDF viewers ignore Exif
+      const jpeg =
+        kind === 'webp'
+          ? undefined
+          : jpegOrientation(bytes) === 1
+            ? stripJpegMetadata(bytes)
+            : await codec((b) => b.encode(pixels, 'image/jpeg', 95))
       return {
         rgba: new Uint8Array(pixels.data.buffer, pixels.data.byteOffset, pixels.data.length),
         width: pixels.width,
         height: pixels.height,
-        // a JPEG goes into the PDF as it is, as the app embeds it
-        ...(kind === 'webp' ? {} : { jpeg: bytes }),
+        ...(jpeg ? { jpeg } : {}),
       }
     },
     /** pdf_compress's JPEG encoder, as the app's canvas encodes */

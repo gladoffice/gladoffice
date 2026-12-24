@@ -320,6 +320,16 @@ it('a save that ends while the changed file is opened again leaves the tab as it
   expect(textOf(tab.file)).toBe('mine')
 })
 
+it('a file opened again shows its tab when storage refuses the look for a change', async () => {
+  const tab = await pick()
+  const recall = vi.spyOn(files, 'recall').mockRejectedValue(new Error('denied'))
+  expect(await pick()).toBe(tab)
+  recall.mockRestore()
+  disk['report.txt'] = 'tuesday'
+  vi.spyOn(files, 'get').mockRejectedValue(new Error('denied'))
+  expect(await pick()).toBe(tab)
+})
+
 it('files on a drive that does not answer are waited for together, and open as last stored', async () => {
   disk = { 'a.txt': 'a', 'b.txt': 'b', 'c.txt': 'c' }
   const opened = await files.openHandles(Object.keys(disk).map(handleOf) as never)

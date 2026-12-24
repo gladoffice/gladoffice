@@ -69,6 +69,9 @@ export default defineConfig({
           '../../packages/ooxml-repair/src/doc-info-op.ts',
         ),
         '@gladoffice/ooxml-repair/doc-info': local('../../packages/ooxml-repair/src/doc-info.ts'),
+        '@gladoffice/ooxml-repair/old-content': local(
+          '../../packages/ooxml-repair/src/old-content.ts',
+        ),
         '@gladoffice/ooxml-repair/opc': local('../../packages/ooxml-repair/src/opc.ts'),
         '@gladoffice/ooxml-repair/xml': local('../../packages/ooxml-repair/src/xml.ts'),
         '@gladoffice/ooxml-repair/jpeg': local(

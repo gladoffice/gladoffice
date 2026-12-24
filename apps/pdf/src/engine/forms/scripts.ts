@@ -15,8 +15,8 @@ import { get, readCanonicalPdf, type CanonicalPdf, type Value } from '../pdfdoc/
 import {
   FIELD,
   readFields,
-  refreshFieldAppearance,
   setFieldValue,
+  storedValue,
   type FieldType,
   type FormField,
 } from '../pdfium/forms';
@@ -105,7 +105,13 @@ export function readFormScripts(doc: PdfDocument): FormScripts {
         if (object <= 0) continue;
         let entry = fields.get(object);
         if (!entry) {
-          entry = { object, name: field.name, type: field.type, value: field.value, widgets: [] };
+          entry = {
+            object,
+            name: field.name,
+            type: field.type,
+            value: storedValue(field),
+            widgets: [],
+          };
           const calculate = fieldScript(doc, annot, AACTION.CALCULATE);
           const validate = fieldScript(doc, annot, AACTION.VALIDATE);
           if (calculate) entry.calculate = calculate;
@@ -172,12 +178,10 @@ function proposedValue(
     : String(value);
 }
 
-/** Set a field's value on its first widget and refresh the appearance of all its widgets. */
 function writeField(doc: PdfDocument, field: ScriptedField, value: string): void {
-  const [first, ...rest] = field.widgets;
+  const [first] = field.widgets;
   if (!first) return;
-  setFieldValue(doc, first.pageIndex, first.index, value);
-  for (const w of rest) refreshFieldAppearance(doc, w.pageIndex, w.index);
+  setFieldValue(doc, first.pageIndex, first.index, value, field.type === FIELD.COMBOBOX);
   field.value = value;
 }
 

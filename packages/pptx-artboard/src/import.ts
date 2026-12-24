@@ -45,7 +45,7 @@ import { readCustomShows } from './custom-shows'
 import { readShowAnimation, readShowLoop } from './show-props'
 import { EMU_PER_PX } from './units'
 import { partPath } from '@gladoffice/platform/part-path'
-import { readComments } from './comments'
+import { readComments, threadedComments } from './comments'
 import {
   readEmbeddedFontFiles,
   readEmbeddedFonts,
@@ -362,6 +362,8 @@ async function importDeck(
       page.comments = comments
       from.comments = refs
     }
+    for (let n = threadedComments(archive, slide.path); n > 0; n--)
+      note(ctx, 'comment.threaded', 'lost')
     // what the deck brings was set by hand in PowerPoint: a style leaves it
     markImported(page)
     return page

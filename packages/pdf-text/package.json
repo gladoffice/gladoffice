@@ -9,6 +9,7 @@
     ".": "./src/index.ts",
     "./subset": "./src/subset.ts",
     "./faces": "./src/faces.ts",
+    "./shaping": "./src/shaping.ts",
     "./page-svg": "./src/page-svg.ts"
   },
   "scripts": {

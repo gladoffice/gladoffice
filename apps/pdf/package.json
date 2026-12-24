@@ -33,6 +33,7 @@
     "@gladoffice/heavy-files": "*",
     "@gladoffice/i18n": "*",
     "@gladoffice/ocr": "*",
+    "@gladoffice/ooxml-repair": "*",
     "@gladoffice/pdf-text": "*",
     "@gladoffice/pdf2docx": "*",
     "@gladoffice/platform": "*",

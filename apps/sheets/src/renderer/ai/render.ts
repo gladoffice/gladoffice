@@ -228,7 +228,7 @@ async function printedPages(
         ? `the first ${MAX_RENDER_PAGES} of ${pages.length} printed pages`
         : `${pages.length} printed page(s)`
     return {
-      output: `Rendered ${shown} of ${range ? `${range} on ` : ''}sheet "${name}".`,
+      output: `Rendered ${shown} of ${range ? `${range} on ` : ''}sheet "${name}".${payload.visualsMissing ? ' Some charts or pictures were not ready and are missing; render again.' : ''}`,
       summary: 'Rendered the print layout',
       images,
     }
