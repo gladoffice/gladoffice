@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { placeSheetChild } from '../glad/sheet-children'
-
 /// Writes a declarative filter snapshot into worksheet XML: the
 /// `<autoFilter>` element (with per-column value / custom criteria) plus row
 /// visibility inside the filter's row span. Unsupported criteria fail closed.
@@ -10,6 +8,7 @@ import { placeSheetChild } from '../glad/sheet-children'
 /// see `applyTableFilterState` and `applyRowVisibilityState`.
 
 import { applyRowAttributes } from '../glad/batched-ops'
+import { placeSheetChild } from '../glad/sheet-children'
 
 export class FilterEditError extends Error {}
 

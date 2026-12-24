@@ -2845,13 +2845,16 @@ saves its drawing and undoes`;
   the range is split (B3:B5 moved out of B2:B9 to F3 leaves `B2 F3:F5 B6:B9`), and the cells it
   covers lose theirs, as in Excel
   (`takes along the part of a rule whose cells move, and drops the part a block covers`). A table
-  wholly inside goes along with its filter and its sort, also one made in the same session; of a
-  table the block takes only a part of nothing moves but the cells. A drag that would lay a table
-  over another is refused at once, and by the save. The journal keeps the move as one operation
+  wholly inside goes along with its filter and its sort, also one made in the same session, and so
+  does the sheet's own filter; of one the block takes only a part of nothing moves but the cells.
+  A drag that touches the sheet's own filter is an edit of that filter: the save writes it and the
+  rows it hides as the screen has them. A drag that would lay a table over another or over that
+  filter is refused at once, and by the save; what overlapped before it, as a filter inside its
+  table does, refuses none. The journal keeps the move as one operation
   in order with the others, and an Undo takes it out again (a block dragged there and back by
   hand is two moves). The save moves the cells, the links (a link the block covered goes), every
-  reference of the chart parts and the names the editor cannot hold; print areas, print titles,
-  the sheet's own filter in the file and page breaks stay where they were. Both sides ask the
+  reference of the chart parts and the names the editor cannot hold; print areas, print titles
+  and page breaks stay where they were. Both sides ask the
   same function (`move-references.ts`). A block moved to another sheet takes its cells, formats
   and links along; its rules go, and its notes and a table stay on the old sheet. Acceptance
   (`moved-block-save.test.ts`):
@@ -2865,8 +2868,13 @@ saves its drawing and undoes`;
   (`line-moves.test.ts`: such a move is no edit of the rules and notes)
   `a dragged block takes its rules and notes along in the file, and Undo leaves nothing to save`;
   (`table-drag.test.ts`) `Undo and Redo take the table back and forth`,
-  `a part of a table leaves it where it is`,
-  `a table made in the same session goes along, and none lands on another`;
+  `a part of a table leaves it where it is, with its filter`,
+  `a table made in the same session goes along, and none lands on another`,
+  `a column inserted in it stays in its place, and formulas go on reading it by name`,
+  `the filter of the sheet goes along with a block that holds it, on the screen and in the file`,
+  `the filter of the sheet takes in the rows of a block laid over its end, on the screen and in the file`,
+  `the filter of the sheet switched on inside a table keeps no drag from the sheet, and goes along with that table`,
+  `the filter of the sheet and a table are not laid over each other, and go along together`;
   (`table-headers.test.ts`, a table on a dragged block)
   `goes along with its filter and its sort, and keeps its columns`,
   `is refused where another table stands`,

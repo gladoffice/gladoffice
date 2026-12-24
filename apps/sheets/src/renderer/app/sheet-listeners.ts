@@ -21,7 +21,6 @@ import {
 } from '../univer-state'
 import { CELLS_MOVED_MUTATION, type CellsMovedParams } from '../formula-moves'
 import { recordCellsMoved, sheetNamesOf } from '../range-move'
-import { laysTableOnTable } from '../line-moves'
 import { renameChartRefsForSheet } from '../workbook-ops'
 import type { SheetsChrome } from '../../chrome/store.svelte'
 import {
@@ -99,7 +98,7 @@ import {
 } from '../app-constants'
 import { cellMoveOf, recordCellMove } from '../cell-moves'
 import { holdsArrayResults } from '../held-formulas'
-import { onlyFollows } from '../line-moves'
+import { laysTableOnTable, onlyFollows } from '../line-moves'
 import { sharedFormulaResolverFor } from '../shared-formula-journal'
 import { mapFilterRange, mapProtectedRanges } from '../moved-file-state'
 import { shiftPinnedCells } from '../formula-closure'
@@ -374,7 +373,9 @@ export function installJournalListener(deps: JournalListenerDeps) {
       return
     }
     if (FILTER_MUTATIONS.has(event.id)) {
-      if (!onlyFollows(params)) recordFilterChange(state.editJournal, params.subUnitId)
+      // a table's filter is never edited, and goes along with its table
+      if (!onlyFollows(params) && state.filterOrigins.get(params.subUnitId)?.origin !== 'table')
+        recordFilterChange(state.editJournal, params.subUnitId)
       if (pageBreakLayersRef.current.has(params.subUnitId)) installPageBreakLayers(params.subUnitId)
       setPendingEdits(journalSize(state.editJournal))
       return

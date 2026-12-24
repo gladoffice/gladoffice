@@ -56,8 +56,8 @@ const CELLS = new Map<string, { at: string; move: MoveRef }>([
   ['table', { at: 'ref', move: (...args) => moveRange(...args) ?? args[0] }],
 ])
 
-/** What cells that move by themselves leave where it is: the editor sends the merges, and keeps
- *  the filter and the page breaks. */
+/** What cells that move by themselves leave where it is: the editor sends the merges and the
+ *  sheet's own filter, and keeps the page breaks. */
 const BY_THEMSELVES = new Set<Move['kind']>(['block', 'insert-cells', 'delete-cells', 'sort'])
 const NOT_WITH_CELLS = new Set(['mergeCells', 'autoFilter', 'dimension', 'rowBreaks', 'colBreaks'])
 

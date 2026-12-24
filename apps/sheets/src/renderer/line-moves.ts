@@ -9,8 +9,11 @@ import {
   IUniverInstanceService,
   toDisposable,
   Tools,
+  CommandType,
+  ICommandService,
   UniverInstanceType,
   type ICommandInfo,
+  type IMutation,
   type IMutationInfo,
   type Injector,
   type IRange,
@@ -34,11 +37,7 @@ import {
   UpdateRuleType,
 } from '@univerjs/data-validation'
 import { SheetDataValidationModel } from '@univerjs/sheets-data-validation'
-import {
-  AddSheetTableMutation,
-  DeleteSheetTableMutation,
-  TableManager,
-} from '@univerjs/preset-sheets-table'
+import { TableManager } from '@univerjs/preset-sheets-table'
 import { areasOverlap } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
 import { shiftCellArea } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import type { Move } from '@gladoffice/xlsx-gateway/glad/move-references'
@@ -191,33 +190,53 @@ function onlyDeletedNotes(undos: readonly IMutationInfo[], hidden: (row: number)
   }
 }
 
+/** Moves a table with everything it holds. Univer's own range change takes a shift to the side for
+ *  columns added and removed. */
+const MoveTableMutation: IMutation<{ unitId: string; tableId: string; range: IRange }> = {
+  id: 'sheet.mutation.move-table',
+  type: CommandType.MUTATION,
+  handler: (accessor, { unitId, tableId, range }) => {
+    const manager = accessor.get(TableManager)
+    const table = manager.getTableById(unitId, tableId)
+    if (!table) return false
+    const at = { unitId, subUnitId: table.getSubunitId(), tableId }
+    const oldRange = table.getRange()
+    table.setRange(range)
+    manager['_tableRangeChanged$'].next({ ...at, range, oldRange })
+    return true
+  },
+}
+
 /** Univer's tables stay where they are when cells move by themselves; in the file one goes along
  *  whose cells all go, on its sheet. */
 function moveTables(injector: Injector, unitId: string, known: GridMove | undefined) {
-  const { op, sheetId: subUnitId = '' } = known ?? {}
+  const { op, sheetId = '' } = known ?? {}
   if (!op || op.kind === 'remove-sheet' || !injector.has(TableManager)) return []
-  const tables = injector.get(TableManager).getTablesBySubunitId(unitId, subUnitId)
+  const tables = injector.get(TableManager).getTablesBySubunitId(unitId, sheetId)
   return tables.map((table) => {
-    const { id: tableId, name, range, columns, options: more, filters } = table.toJSON()
-    const header = columns.map((column) => column.displayName)
-    const options = { ...more, columns, filters: filters.tableColumnFilterList }
-    const at = { unitId, subUnitId, tableId }
-    const area = shiftCellArea(range, [op])!
-    const stays = area.startRow === range.startRow && area.startColumn === range.startColumn
-    const put = (range: IRange): IMutationInfo[] => [
-      { id: DeleteSheetTableMutation.id, params: at },
-      { id: AddSheetTableMutation.id, params: { ...at, name, header, range, options } },
-    ]
-    return { area, redos: stays ? [] : put(area), undos: stays ? [] : put(range) }
+    const was = table.getRange()
+    const area = shiftCellArea(was, [op])!
+    const stays = area.startRow === was.startRow && area.startColumn === was.startColumn
+    const at = { unitId, tableId: table.getId() }
+    const put = (range: IRange): IMutationInfo[] =>
+      stays ? [] : [{ id: MoveTableMutation.id, params: { ...at, range } }]
+    return { was, area, redos: put(area), undos: put(was) }
   })
 }
 
-/** Whether a dragged block would lay a table over another, which no file can hold. */
-export function laysTableOnTable(runtime: UniverRuntime, info: ICommandInfo) {
-  const unitId = runtime.univerAPI.getActiveWorkbook()!.getId()
-  const injector = runtime.univer.__getInjector()
-  const tables = moveTables(injector, unitId, gridMoveOf(info, undefined, injector))
-  return tables.some((a, at) => tables.slice(at + 1).some((b) => areasOverlap(a.area, b.area)))
+/** Whether a dragged block would lay a table over another or the sheet's filter, which no file can
+ *  hold; one that already stands there, as a filter does in its table, may. */
+export function laysTableOnTable({ univer, univerAPI }: UniverRuntime, info: ICommandInfo) {
+  const workbook = univerAPI.getActiveWorkbook()!
+  const injector = univer.__getInjector()
+  const known = gridMoveOf(info, undefined, injector)
+  const places = moveTables(injector, workbook.getId(), known)
+  if (!known?.op || known.op.kind === 'remove-sheet' || places.length === 0) return false
+  const was = workbook.getSheetBySheetId(known.sheetId)?.getFilter()?.getRange().getRange()
+  if (was) places.push({ was, area: shiftCellArea(was, [known.op])!, redos: [], undos: [] })
+  return places.some((a, at) =>
+    places.slice(at + 1).some((b) => areasOverlap(a.area, b.area) && !areasOverlap(a.was, b.was)),
+  )
 }
 
 const isRule = ({ id }: IMutationInfo): boolean => CF_MUTATIONS.has(id) || DV_MUTATIONS.has(id)
@@ -295,8 +314,11 @@ export function installLineMoves(runtime: UniverRuntime): { dispose(): void } {
       preUndos: others(result.preUndos),
       undos: [...others(result.undos), ...rules.undos],
     }
+    // a filter after a drag is an edit of it: other rows may be hidden
+    const dragged = moves.some(({ kind }) => kind === 'block')
     for (const mutation of Object.values(all).flat())
-      if (isMark(mutation)) followers.add(mutation.params as object)
+      if (isMark(mutation) && !(dragged && FILTER_MUTATIONS.has(mutation.id)))
+        followers.add(mutation.params as object)
     return all
   }
 
@@ -307,7 +329,9 @@ export function installLineMoves(runtime: UniverRuntime): { dispose(): void } {
     references.registerRangeFormula = () => toDisposable(() => {})
     references.registerFormula = () => toDisposable(() => {})
   }
+  const command = injector.get(ICommandService).registerCommand(MoveTableMutation)
   return toDisposable(() => {
+    command.dispose()
     listener.dispose()
     interceptors.onCommandExecute = own
   })
