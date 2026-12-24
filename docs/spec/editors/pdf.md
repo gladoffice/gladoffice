@@ -530,8 +530,8 @@ command line (pdf-agent.md).
     - An area mark covers exactly the area. Unseen letters that are not over print (chart or cell text cut off at an edge, white text) go where it
       touches them, and do not hinder marks on other text.
     - A layer at about 0.2 opacity counts as visible.
-  - All phrases of one request are marked before any is applied, as the page of the first can become a picture without text; when one is refused,
-    nothing is changed.
+  - All phrases of one request, and all text and area redactions that follow one another in a batch, are marked before any is applied, as the
+    page of the first can become a picture without text; when one is refused, nothing is changed.
   - Letters are read from the drawing (`readLetters`), never from an `/ActualText`, as PDFium puts all the words of one where the
     first text it stands for is.
   - **A form field or note goes whole** when a mark touches it, or when it holds the marked words as whole words, on any page

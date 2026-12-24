@@ -179,7 +179,10 @@ function redactionRegions(doc: PdfDocument, pageIndex: number): Rect[][] {
 }
 
 /** Derive terms from source character order, never one term per tiny quad. */
-function selectedSensitiveTerms(doc: PdfDocument, regions: Map<number, Rect[]>): Set<string> {
+export function selectedSensitiveTerms(
+  doc: PdfDocument,
+  regions: Map<number, Rect[]>,
+): Set<string> {
   const terms = new Set<string>();
   let checks = 0,
     totalLength = 0;

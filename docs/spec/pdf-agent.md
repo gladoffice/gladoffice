@@ -572,11 +572,13 @@ extract over its own input given as --out`), and returns its actual path as `out
   source is saved incrementally, as in the app. Reorder and
   reverse move the pages inside an encrypted source, as the app does (`an assemble-only PDF takes
 page moves and refuses text edits`, `apps/pdf/tests/engine/headless-edits.test.ts`).
-- **Redaction** (P3). A file has no pending marks of the user's, so each op is one step:
+- **Redaction** (P3). A file has no pending marks of the user's, so `pdf_redact_text` and `pdf_redact_area`
+  ops that follow one another are marked first and applied together before the next other op, in strict and
+  best-effort mode: the first could make a page a picture without text, on which the phrase of the second is never found.
+  A refusal names the op whose target it was. Each op is one step:
   `pdf_redact_text {page, find} | {targets}` runs `redactExactTexts`, which marks all targets,
   applies them once, refuses when any character outside the phrases would move or go, and
-  reopens its result to check that (on a page that became a picture nothing can move); `pdf_redact_area {areas}` marks the areas and applies them
-  (`applyRedactions`); `pdf_redactions_apply {rasterizePages?}` applies the
+  reopens its result to check that (on a page that became a picture nothing can move); `pdf_redact_area {areas}` marks the areas for the same run; `pdf_redactions_apply {rasterizePages?}` applies the
   Redact marks already saved in the file (drawn in the editor and saved, or by another
   program) and refuses when there are none. Text and area redaction refuse a file with saved
   marks (apply them first), as the app refuses pending marks. Every applied redaction, in the
@@ -592,10 +594,13 @@ page moves and refuses text edits`, `apps/pdf/tests/engine/headless-edits.test.t
   warning `redacted_fields_and_notes` names the fields, and the pages of the notes. A phrase `pdf_redact_text` cannot find names itself and
   the page and says why: not in the page's text, in the value of a named form field (a filled
   value is not page text: flatten the form first, `pdf_fields_flatten`, or redact the field's
-  area, `pdf_redact_area`), with a letter that does not show, or on a scan (redact the area), or found more than once (give more of the text around it). Tests
+  area, `pdf_redact_area`), with a letter that does not show, or on a scan (redact the area), or found more than once (give more of the text around it). On a page without text that holds a picture
+  the answer, the assistant's too, is that the page is a picture whose text cannot be searched, never that
+  the phrase is not there: it may stand there to read. Tests
   (`apps/pdf/tests/engine/page-tools-redaction.test.ts`): `exact text redaction leaves a black
 box where the text was`, `exact text redaction names a phrase it cannot find, and a form
-field that holds it`. All three need the modify and
+field that holds it`, `the redaction ops that follow one another in a batch are marked before one makes the page a
+picture`, `a text looked for on a page that is a picture is never said to be gone` (`redaction-picture.test.ts`). All three need the modify and
   copy permissions, as the in-app tools do, and refuse a signed source (a signature with
   contents: `countSignatures`; a blank signature field signs nothing): removing content
   rewrites the file and breaks the signatures. An area outside the page's crop box is
