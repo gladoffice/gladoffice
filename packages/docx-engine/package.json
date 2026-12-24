@@ -11,7 +11,8 @@
     "./metafile": "./src/metafile.ts",
     "./tiff": "./src/tiff.ts",
     "./zip-splice": "./src/zip-splice.ts",
-    "./lazy-media": "./src/lazy-media.ts"
+    "./lazy-media": "./src/lazy-media.ts",
+    "./doc-properties": "./src/doc-properties.ts"
   },
   "scripts": {
     "typecheck": "node ../../tools/tsgo.mjs --noEmit",
