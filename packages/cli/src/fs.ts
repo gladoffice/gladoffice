@@ -33,7 +33,7 @@ import {
 import { GLAD_MIMETYPE } from '@gladoffice/platform/zip-head'
 import { assertPackageWithinLimits } from './limits'
 import { assertOfficeInput, folderMimetype, packageForm, type OfficeFamily } from './sniff'
-import { assertNotOpen, noteInput, type OwnTab } from './open-files'
+import { assertNotOpen, noteInput, type OwnTab, warnSignatureRemoved } from './open-files'
 import { CliError, EXIT, type ErrorHints } from './result'
 import { assertWritable } from './write-guard'
 
@@ -240,6 +240,8 @@ async function officeRepaired(abs: string, bytes: Uint8Array | string) {
   const { officeKind, repairPackage } = await import('@gladoffice/ooxml-repair')
   const kind = officeKind(abs)
   if (!kind) return bytes
+  if ((await import('@gladoffice/ooxml-repair/has-signature')).hasSignature(bytes))
+    warnSignatureRemoved(abs)
   const { pictureConverter } = await import('./formats/picture-convert')
   const pictures = pictureConverter()
   try {

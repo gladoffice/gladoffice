@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url'
 import Dialogs from '../../src/components/Dialogs.svelte'
 import {
   askBridgeApproval,
+  askChangedOnDisk,
   askClose,
   askConfirm,
   askGesture,
@@ -117,6 +118,28 @@ it('shell: a confirm message that opens overflowing is a tab stop, and one that 
   expect(target.querySelector('#confirm-message')).toBe(message)
   expect(message.hasAttribute('tabindex')).toBe(false)
   dialogs.confirm?.answer(true)
+})
+
+it('shell: the question about a file changed on disk answers Replace, Save As or nothing', async () => {
+  const target = document.body.appendChild(document.createElement('div'))
+  component = mount(Dialogs, { target })
+  flushSync()
+  const dialog = target.querySelector<HTMLDialogElement>('#confirm-dialog')!
+  const answer = async (value: string) => {
+    const asked = askChangedOnDisk('Plan.docx')
+    flushSync()
+    expect(dialog.querySelector('#confirm-message')!.textContent).toContain('“Plan.docx”')
+    const labels = [...dialog.querySelectorAll('.gladoffice-dialog-actions button')].map((button) =>
+      button.textContent!.trim(),
+    )
+    expect(labels).toEqual(['Cancel', 'Replace', 'Save As'])
+    dialog.returnValue = value
+    dialog.dispatchEvent(new Event('close'))
+    return asked
+  }
+  expect(await answer('other')).toBe('replace')
+  expect(await answer('confirm')).toBe('save-as')
+  expect(await answer('cancel')).toBeUndefined()
 })
 
 it('shell: the save dialog names the file, Save file runs the save and closing it cancels', async () => {

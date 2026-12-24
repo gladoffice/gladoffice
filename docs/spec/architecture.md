@@ -602,6 +602,14 @@ read is read by fflate`.
     an `Override` for a missing part is removed; a relationship whose internal target
     does not exist is dropped when its source part does not reference its id; a
     repeated relationship id is renamed.
+  - digital signature (2026-12-24): its parts (`_xmlsignatures/`, or .NET's
+    `package/services/digital-signature/`), their relationship and their content types are left
+    out, as the signature is over the content before the edit
+    ([conversions.md](conversions.md), 11, A signed file). The signature of a VBA project is
+    another one and stays with the project. Acceptance
+    (`packages/ooxml-repair/tests/signature.test.ts`): `a saved docx keeps no part,
+relationship or content type of its signature` (also xlsx and pptx), `a package without a
+signature keeps its bytes, and only an Office package has one`.
   - text with leading or trailing spaces (`w:t`, `w:delText`, `w:instrText`, `x:t`)
     gets `xml:space="preserve"`.
   - formulas in Excel's file form (2026-11-03; Excel refuses a workbook that stores a

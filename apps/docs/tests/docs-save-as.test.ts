@@ -9,6 +9,7 @@ import { blocksToPmDoc, pmDocOptions } from '@gladoffice/docs-core/editor/conver
 import type { JSONContent } from '@tiptap/core'
 import { buildKitchenSinkDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { validateDocsFamily } from '../src/web/docs-formats'
+import { zipSync } from 'fflate'
 import { docsSaveFormats, encodeDocsAs, legacyMacrosFirst, savedName } from '../src/web/save-as'
 
 const mainType = {
@@ -131,6 +132,27 @@ it('Docs save formats add the macros caution to the converter and text types of 
   expect(caution(listed('docx', false))).toEqual([])
 })
 
+it('a signed document saved as another Word type keeps nothing of its signature', async () => {
+  // docs/spec/conversions.md, 11, A signed file: nobody edited it, so nothing repaired it before
+  const zip = await JSZip.loadAsync(await withMacros('docm'))
+  const rels = await zip.file('_rels/.rels')!.async('string')
+  zip.file(
+    '_rels/.rels',
+    rels.replace(
+      '</Relationships>',
+      '<Relationship Id="rIdSig" Type="http://schemas.openxmlformats.org/package/2006/relationships/digital-signature/origin" Target="_xmlsignatures/origin.sigs"/></Relationships>',
+    ),
+  )
+  zip.file('_xmlsignatures/origin.sigs', new Uint8Array())
+  const signed = await zip.generateAsync({ type: 'uint8array' })
+  for (const target of ['docx', 'dotm'] as const) {
+    const { bytes } = await encodeDocsAs(target, { title: 'x', docx: async () => signed })
+    const saved = await JSZip.loadAsync(bytes)
+    expect(Object.keys(saved.files).filter((name) => name.startsWith('_xmlsig'))).toEqual([])
+    expect(await saved.file('_rels/.rels')!.async('string')).not.toContain('digital-signature')
+  }
+})
+
 it('a legacy file with macros never saves over itself without the macros caution', () => {
   // docs/spec/conversions.md, 11, A legacy file with macros: the converted docx has no VBA
   // project, so Save would write the doc back without it
@@ -156,6 +178,14 @@ it('a legacy file with macros never saves over itself without the macros caution
   const plain = doc(['WordDocument'])
   expect(legacyMacrosFirst(plain as never, 'doc')).toBe(false)
   expect(plain.onSaveAsFirst).not.toHaveBeenCalled()
+  // an .odt with a Basic module goes the same way
+  const odt = doc([])
+  odt.file.bytes = zipSync({
+    'Basic/Standard/Module1.xml': new Uint8Array([1]),
+    'META-INF/manifest.xml': new Uint8Array([1]),
+  })
+  expect(legacyMacrosFirst(odt as never, 'odt')).toBe(true)
+  expect(odt.onSaveAsFirst).toHaveBeenCalledOnce()
   // only a legacy format: a Word package says its own macros (vbaProject.bin)
   expect(legacyMacrosFirst(doc(['_VBA_PROJECT']) as never, 'docx')).toBe(false)
 })

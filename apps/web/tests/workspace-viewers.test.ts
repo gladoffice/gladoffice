@@ -59,7 +59,12 @@ vi.mock('../src/prefetch', () => ({
 }))
 
 /** the save's phase reports to the tab (docs/spec/shell.md, Saving shows on the tab) */
-const phases = { onPick: expect.any(Function), onWrite: expect.any(Function) }
+const phases = {
+  onPick: expect.any(Function),
+  onWrite: expect.any(Function),
+  // the file as the tab read it (docs/spec/shell.md, A file changed on disk)
+  base: expect.any(Uint8Array),
+}
 let workspace: typeof import('../src/lib/workspace.svelte')
 const formats: SaveFormat[] = [
   { id: 'epub', extensions: ['epub'], mimeType: 'application/epub+zip' },

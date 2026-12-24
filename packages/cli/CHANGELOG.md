@@ -50,6 +50,7 @@
 
 ### Added
 
+- A digitally signed `.docx`, `.xlsx` or `.pptx` is written without its signature, which the change ends, with the new warning `signature_removed`; the broken signature stayed in the file.
 - `create --type docx --from x.html` reads the formulas of our own HTML exports (`data-latex`) and MathML that carries its LaTeX as Word equations; the new warning `formulas_as_text` counts the formulas that stay text.
 - `convert x.docx --to txt` writes equations as `$LaTeX$` (`$$LaTeX$$` for a display equation); it dropped them.
 - Pictures: the new warnings `content_not_kept` (what the file holds that a written file does not keep) and `colors_converted` (colours outside sRGB were converted). A JPEG, WebP, PNG or PSD written from an opened file keeps its EXIF and XMP (upright, without the thumbnail), a JPEG, TIFF or PSD its IPTC, a TIFF from a TIFF its text tags and resolution, a PSD from a PSD its resolution, a PNG from a PNG its gamma and primaries, and an RGB colour profile goes with samples that were not converted. A PNG whose EXIF turns it opens upright.
@@ -291,6 +292,7 @@
 
 ### Changed
 
+- `convert` of an `.xls` or `.ods` with macros says `macros_removed`; it dropped them without a word.
 - `docs apply` `replacePicture` takes the same `url` as `insertImage`: a local path, a data: URL or an http(s) URL.
 - `image apply` `bucket`: `x` and `y` are at least 0 (a point inside the picture), now in the schema too.
 - `svg apply` `traceImage`: `colors` lists at most 254 colours, as Trace image's palette holds.
