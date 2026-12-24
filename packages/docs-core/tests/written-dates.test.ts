@@ -2,6 +2,7 @@
 // The dates Docs writes follow the document's language, not the computer's
 // (docs/spec/docs-shared-agent.md, set_header_footer; docs/spec/shell.md, Region).
 import { Editor } from '@tiptap/core'
+import { wordNow } from '@gladoffice/platform/wall-time'
 import type { SectionInfo } from '@gladoffice/docx-engine'
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import { evaluateIf, formatFieldDate } from '../src/ai/field-ops'
@@ -11,6 +12,7 @@ import { executeOps } from '../src/ai/ops'
 import { COVER_PRESETS } from '../src/editor/cover-pages'
 import { editorExtensions } from '../src/editor/extensions'
 import type { HfSectionState } from '../src/editor/hf-sections'
+import { selectRevisions } from '../src/ai/revision-ops'
 import { setModuleLang } from '../src/i18n/locale'
 
 beforeAll(() => loadMoreOps())
@@ -103,3 +105,29 @@ it("a cover page's date is of the year its presets show", () => {
   expect(texts.filter((text) => text.includes('24'))).not.toEqual([])
   for (const text of texts) if (/\p{Nd}/u.test(text)) expect(text).toContain('2026')
 })
+
+it.each(['America/Los_Angeles', 'Europe/Berlin', 'Asia/Tokyo'])(
+  "a change is before a moment by the writer's clock (%s)",
+  (zone) => {
+    const { TZ } = process.env
+    process.env.TZ = zone
+    const editor = paragraph()
+    try {
+      // made at 18:00Z; Word keeps the clock's time, with a Z it does not mean
+      vi.setSystemTime(Date.UTC(2026, 11, 24, 18))
+      const ins = editor.schema.marks.ins!.create({ author: 'A', date: wordNow() })
+      editor.view.dispatch(editor.state.tr.insert(1, editor.schema.text('new', [ins])))
+      const picked = (before: string) => 'entries' in selectRevisions(editor.state.doc, { before })
+      expect(picked('2026-12-24T16:00:00Z')).toBe(false)
+      expect(picked('2026-12-24T19:00:00Z')).toBe(true)
+      // a day begins at the writer's midnight
+      const day = new Date().getDate()
+      expect(picked(`2026-12-${day}`)).toBe(false)
+      expect(picked(`2026-12-${day + 1}`)).toBe(true)
+    } finally {
+      editor.destroy()
+      if (TZ === undefined) delete process.env.TZ
+      else process.env.TZ = TZ
+    }
+  },
+)

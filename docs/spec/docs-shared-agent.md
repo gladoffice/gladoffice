@@ -575,6 +575,9 @@ From the MCP test pass of 2026-10-28 (Docs and document conversions):
   formatting the cell has: `setTableCell with tracking records the old and the new text`.
   Without tracking it refuses a cell whose replaced text carries a comment or a tracked
   change: `setTableCell without tracking refuses a cell with someone's tracked change`.
+- `before` picks changes by the writer's clock, which `w:date` keeps with a `Z` it does not mean:
+  a moment with a zone is turned into it, a day alone begins at midnight:
+  `a change is before a moment by the writer's clock`.
 - An edit made while tracking that leaves no tracked change (headers and footers, notes,
   page setup, styles, pictures…) says in its answer that it was applied directly. This is
   measured on the document before and after, not kept as a list of ops:
