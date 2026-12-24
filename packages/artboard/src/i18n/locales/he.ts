@@ -1517,6 +1517,8 @@ export default {
   'The AI reply had no HTML file.': 'תגובת ה-AI לא כללה קובץ HTML.',
   Gray: 'אפור',
   'Dark red': 'אדום כהה',
+  'The image could not be edited. Check your connection and try again.':
+    'לא ניתן לערוך את התמונה. יש לבדוק את החיבור ולנסות שוב.',
   'Could not draw the equation': 'לא ניתן היה לצייר את המשוואה',
   Hue: 'גוון',
   'Saturation {s}%, brightness {v}%': 'רוויה {s}%, בהירות {v}%',

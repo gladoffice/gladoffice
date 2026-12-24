@@ -138,6 +138,9 @@ setAnimation start an effect by a click on another element` (`agent/surface-ops.
   command; Sheets uses its visual journal and undo stack. Cancel changes nothing.
   Sheets saves the replacement PNG in the selected picture's drawing relationship,
   preserving its anchor, crop, transforms and other pictures sharing the source.
+- **Code that cannot load** (offline before its first use), here or for Edit image: a toast
+  says so and the editor's keys work again (`Remove background or Edit image whose code cannot
+load says so and gives the keys back`, `RemoveBackgroundDialog.test.ts`).
 - **The dialog:** a segmented choice at the top, **One-click remove** (the default) and
   **By color**; the original picture on the left and the result on a checkerboard on the
   right; Apply and Cancel. Apply replaces the picture with the transparent PNG (one undo
