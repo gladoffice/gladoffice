@@ -646,12 +646,9 @@ export function freeSignatureName(doc: PdfDocument): string {
 export function resetFields(doc: PdfDocument): void {
   for (const { pageIndex, field } of allFields(doc)) {
     if (field.type === FIELD.PUSHBUTTON || field.type === FIELD.SIGNATURE) continue;
-    setFieldValue(
-      doc,
-      pageIndex,
-      field.index,
-      field.type === FIELD.CHECKBOX || field.type === FIELD.RADIOBUTTON ? false : '',
-    );
+    const check = field.type === FIELD.CHECKBOX || field.type === FIELD.RADIOBUTTON;
+    const empty = check ? false : field.type === FIELD.LISTBOX ? [] : '';
+    setFieldValue(doc, pageIndex, field.index, empty);
   }
 }
 
