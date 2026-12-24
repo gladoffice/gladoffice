@@ -72,7 +72,7 @@ describe('an imported SVG keeps no frame, script or remote load', () => {
       `<svg ${SVG} xmlns:xlink="http://www.w3.org/1999/xlink"><defs><linearGradient id="g"/></defs>` +
         `<g onload="alert(1)" ONCLICK="alert(2)"><use href="https://x.example/s.svg#a"/>` +
         `<use xlink:href="data:image/svg+xml,&lt;svg/&gt;"/><a href="java&#9;script:alert(3)"><path d="M0 0"/></a>` +
-        `<image href="https://x.example/p.png" width="1" height="1" xml:base="https://x.example/"/>` +
+        `<image href="data:text/html,x.example" width="1" height="1" xml:base="https://x.example/"/>` +
         `<feImage href="//x.example/i.png"/><path d="M0 0" fill="url(https://x.example/#g)"/>` +
         `<path d="M0 0" style="fill:url('https://x.example/p.png');stroke:red"/></g>` +
         `<foreignObject><div ${XHTML} onmouseover="alert(4)" style="background:url(https://x.example/b.png)">t</div></foreignObject></svg>`,

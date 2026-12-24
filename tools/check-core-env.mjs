@@ -137,6 +137,8 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/ui/scroll-into-view',
   // whether a key is an input method's: one expression, no imports and no globals
   '@gladoffice/ui/composing',
+  // the letter a shortcut means: one function over the event, no globals
+  '@gladoffice/ui/letter-key',
   // colour conversions and swatch data, no imports and no globals (style-never's hue families)
   '@gladoffice/ui/swatches',
   '@gladoffice/ui/shape-clip',

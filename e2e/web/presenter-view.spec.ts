@@ -5,7 +5,10 @@
 // and the next-slide preview stays still. Audio is counted, not heard:
 // AudioBufferSourceNode.start is wrapped in each window.
 import { expect, test, type Page } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { createDocument, createPage, createShape } from '../../packages/artboard/src/utils/factory'
+import { createMedia } from '../../packages/artboard/src/media/media'
 import type { ArtboardDocument, ElementAnimation } from '../../packages/artboard/src/types'
 import {
   dropFile,
@@ -13,6 +16,7 @@ import {
   endShowFromPresenter,
   fallbackFileApis,
   openPresenterView,
+  repoRoot,
 } from './helpers'
 import { GLAD_MIME, gladBytes } from './glad-file'
 
@@ -73,7 +77,7 @@ const countSounds = () => {
 const starts = (page: Page) =>
   page.evaluate(() => (window as unknown as { __soundStarts?: number }).__soundStarts ?? 0)
 
-async function open(page: Page) {
+async function open(page: Page, doc = deck()) {
   await fallbackFileApis(page)
   // every frame of the app counts into the top window
   await page.addInitScript(() => {
@@ -86,7 +90,6 @@ async function open(page: Page) {
     }
   })
   await page.goto('/')
-  const doc = deck()
   await dropFile(page, `${doc.name}.glad`, gladBytes(doc), GLAD_MIME)
   return editor(page, 'slides')
 }
@@ -193,6 +196,59 @@ test('a blocked pop-up leaves Open presenter view on the page', async ({ page, c
   await expect(button).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(slide).toHaveCount(0)
+})
+
+test('links in the presenter window move the show and open the web', async ({ page, context }) => {
+  await context.route('https://example.com/**', (route) => route.fulfill({ body: 'The site' }))
+  const doc = deck()
+  const box = { y: 200, width: 400, height: 300, fill: '#336699' }
+  doc.pages[0]!.elements = [
+    { ...createShape({ id: 'slide', x: 200, ...box }), link: { page: doc.pages[1]!.id } },
+    { ...createShape({ id: 'site', x: 900, ...box }), link: { url: 'https://example.com/' } },
+  ]
+  const frame = await open(page, doc)
+  const opened = context.waitForEvent('page')
+  await openPresenterView(frame)
+  const popup = await opened
+  const mine = popup.locator('[data-presenter-slide]')
+  const site = context.waitForEvent('page')
+  await mine.locator('[data-el-id="site"]').click()
+  await expect((await site).locator('body')).toHaveText('The site')
+  await (await site).close()
+  await expect(frame.locator('[data-audience-slide]')).toHaveAttribute('data-index', '0')
+  await mine.locator('[data-el-id="slide"]').click()
+  await expect(frame.locator('[data-audience-slide]')).toHaveAttribute('data-index', '1')
+  await expect(mine.locator('[data-el-id="rise"]')).toHaveCount(1)
+})
+
+test("a clip played in the presenter window plays on the audience's page", async ({
+  page,
+  context,
+}) => {
+  const doc = deck()
+  const bytes = readFileSync(resolve(repoRoot, 'fixtures/generated/clip.webm'))
+  const src = `data:video/webm;base64,${bytes.toString('base64')}`
+  doc.pages[0]!.elements = [
+    {
+      ...createMedia({ kind: 'video', src, mimeType: 'video/webm', width: 640, height: 360 }),
+      loop: true,
+    },
+  ]
+  const frame = await open(page, doc)
+  const opened = context.waitForEvent('page')
+  await openPresenterView(frame)
+  const popup = await opened
+  const mine = popup.locator('[data-presenter-slide] video')
+  const theirs = frame.locator('[data-audience-slide] video')
+  const at = (v: HTMLVideoElement) => (v.paused ? 0 : v.currentTime)
+  await expect(theirs).toHaveJSProperty('paused', true)
+  await mine.evaluate((v: HTMLVideoElement) => v.play())
+  await expect.poll(() => theirs.evaluate(at)).toBeGreaterThan(0)
+  await mine.evaluate((v: HTMLVideoElement) => v.pause())
+  await expect(theirs).toHaveJSProperty('paused', true)
+  // and the other way round
+  await theirs.evaluate((v: HTMLVideoElement) => v.play())
+  await expect.poll(() => mine.evaluate(at)).toBeGreaterThan(0)
 })
 
 test('the next-slide preview stays still', async ({ page, context }) => {

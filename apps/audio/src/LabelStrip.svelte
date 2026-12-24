@@ -2,6 +2,7 @@
 <script lang="ts">
   import { tick } from 'svelte'
   import type { Label } from '@gladoffice/audio-core'
+  import { isComposing } from '@gladoffice/ui/composing'
   import type { AudioController } from './controller.svelte'
 
   /**
@@ -89,6 +90,7 @@
             bind:this={field}
             onkeydown={(event) => {
               event.stopPropagation()
+              if (isComposing(event)) return
               if (event.key === 'Enter') void done(label, true)
               else if (event.key === 'Escape') void done(label, false)
             }}

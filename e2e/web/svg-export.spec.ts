@@ -509,3 +509,32 @@ test('an SVG exports its fonts with each scope', async ({ page }, testInfo) => {
   await dialog.getByRole('tab', { name: 'Static SVG', exact: true }).click()
   await expect(scope('Used characters')).toBeChecked()
 })
+
+test('a picture from the web is requested by nothing drawn, and an exported SVG keeps its address', async ({
+  page,
+}, testInfo) => {
+  const requests: string[] = []
+  page.on('request', (request) => {
+    if (request.url().includes('x.example')) requests.push(request.url())
+  })
+  await page.goto('/')
+  const address = 'href="https://x.example/a.png"'
+  const drawing =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="60mm" height="40mm" viewBox="0 0 120 80">' +
+    `<rect width="30" height="30" fill="#3276cd"/><image ${address} width="50" height="50"/></svg>`
+  await dropFile(page, 'web.svg', Buffer.from(drawing), 'image/svg+xml')
+  const svg = await editor(page, 'svg')
+  await svg.getByRole('button', { name: 'Export…', exact: true }).first().click()
+  const dialog = svg.getByRole('dialog', { name: 'Export' })
+  for (const tab of ['Static SVG', 'Optimized SVG']) {
+    await dialog.getByRole('tab', { name: tab, exact: true }).click()
+    const preview = dialog.locator('iframe')
+    // the drawing is in the preview, its picture's address under a name nothing loads
+    await expect(preview).toHaveAttribute('srcdoc', /data-gladoffice-href="https:\/\/x\.example/)
+    await expect(preview).not.toHaveAttribute('srcdoc', / href="https:/)
+    const file = (await exportAs(page, dialog, tab, testInfo)).bytes.toString('utf8')
+    expect(file).toContain(` ${address}`)
+    expect(file).toContain('width="60mm"')
+  }
+  expect(requests).toEqual([])
+})

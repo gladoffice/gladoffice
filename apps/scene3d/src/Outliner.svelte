@@ -14,10 +14,12 @@
   } from 'lucide'
   import { IS_MAC } from '@gladoffice/i18n'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import { isComposing } from '@gladoffice/ui/composing'
   import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view'
   import type { DropPlace, SceneController } from './controller.svelte'
   import type { NodeKind, SceneNode } from './core'
   import Menu, { type MenuEntry } from './Menu.svelte'
+  import { longPress } from '@gladoffice/ui/long-press'
 
   /**
    * The outliner (docs/spec/scene3d.md, The editor › Outliner): the scene's tree with an icon
@@ -82,37 +84,23 @@
     c.click(id, (IS_MAC ? event.metaKey : event.ctrlKey) || event.shiftKey)
   }
 
-  /* a touch held still for 500 ms opens the row menu, as a right click does: a phone has no
-     right click, and iOS sends no contextmenu for a long press */
-  const LONG_PRESS = 500
-  let press: { timer: ReturnType<typeof setTimeout>; x: number; y: number } | null = null
+  let pressEnd = () => {}
   let longPressed = false
   function pressStart(event: PointerEvent, id: string) {
-    pressEnd()
     longPressed = false
-    if (event.pointerType !== 'touch') return
-    const at = { x: event.clientX, y: event.clientY }
-    press = {
-      ...at,
-      timer: setTimeout(() => {
-        press = null
-        longPressed = true
-        openMenu(id, at)
-      }, LONG_PRESS),
-    }
+    pressEnd = longPress(event, () => {
+      longPressed = true
+      openMenu(id, { x: event.clientX, y: event.clientY })
+    })
   }
-  function pressMove(event: PointerEvent) {
-    if (press && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 10) pressEnd()
-  }
-  function pressEnd() {
-    if (press) clearTimeout(press.timer)
-    press = null
-  }
-  $effect(() => pressEnd)
+  $effect(() => () => pressEnd())
 
   function rowKey(event: KeyboardEvent, node: SceneNode) {
     // keys typed in the row's rename field are the field's (Space, arrows)
     if (event.target !== event.currentTarget) return
+    if (event.altKey || event.ctrlKey || event.metaKey) return
+    const rtl = getComputedStyle(event.currentTarget as HTMLElement).direction === 'rtl'
+    const [inward, outward] = rtl ? ['ArrowLeft', 'ArrowRight'] : ['ArrowRight', 'ArrowLeft']
     const rows = [...(tree?.querySelectorAll<HTMLElement>('[role="treeitem"]') ?? [])]
     const at = rows.indexOf(event.currentTarget as HTMLElement)
     const go = (index: number) => {
@@ -121,13 +109,24 @@
     }
     if (event.key === 'ArrowDown') go(at + 1)
     else if (event.key === 'ArrowUp') go(at - 1)
-    else if (event.key === 'ArrowRight' && node.children.length && collapsed.has(node.id)) {
+    else if (event.key === inward && node.children.length && collapsed.has(node.id)) {
       event.preventDefault()
       toggle(node.id)
-    } else if (event.key === 'ArrowLeft' && node.children.length && !collapsed.has(node.id)) {
+    } else if (event.key === outward && node.children.length && !collapsed.has(node.id)) {
       event.preventDefault()
       toggle(node.id)
-    } else if (event.key === 'Enter' || event.key === ' ') {
+    } else if (event.key === inward && node.children.length) go(at + 1)
+    else if (event.key === outward) {
+      const level = (row: HTMLElement) => Number(row.getAttribute('aria-level'))
+      event.preventDefault()
+      rows
+        .slice(0, at)
+        .reverse()
+        .find((row) => level(row) < level(rows[at]!))
+        ?.focus()
+    } else if (event.key === 'Home') go(0)
+    else if (event.key === 'End') go(rows.length - 1)
+    else if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
       c.click(node.id, event.shiftKey)
     } else if (event.key === 'F2') {
@@ -193,15 +192,19 @@
   }
 
   function renameKey(event: KeyboardEvent, id: string) {
+    if (isComposing(event)) return
     const input = event.currentTarget as HTMLInputElement
+    const row = input.closest<HTMLElement>('[role="treeitem"]')
     if (event.key === 'Enter') {
       event.preventDefault()
       c.renaming = null
+      row?.focus()
       void c.rename(id, input.value)
     } else if (event.key === 'Escape') {
       event.preventDefault()
       event.stopPropagation()
       c.renaming = null
+      row?.focus()
     }
   }
 
@@ -231,9 +234,6 @@
       data-id={node.id}
       onclick={(event) => rowClick(event, node.id)}
       onpointerdown={(event) => pressStart(event, node.id)}
-      onpointermove={pressMove}
-      onpointerup={pressEnd}
-      onpointercancel={pressEnd}
       ondblclick={() => (c.renaming = node.id)}
       onkeydown={(event) => rowKey(event, node)}
       oncontextmenu={(event) => {

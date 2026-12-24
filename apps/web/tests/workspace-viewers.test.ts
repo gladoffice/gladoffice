@@ -59,7 +59,12 @@ vi.mock('../src/prefetch', () => ({
 }))
 
 /** the save's phase reports to the tab (docs/spec/shell.md, Saving shows on the tab) */
-const phases = { onPick: expect.any(Function), onWrite: expect.any(Function) }
+const phases = {
+  onPick: expect.any(Function),
+  onWrite: expect.any(Function),
+  // the file as the tab read it (docs/spec/shell.md, A file changed on disk)
+  base: expect.any(Uint8Array),
+}
 let workspace: typeof import('../src/lib/workspace.svelte')
 const formats: SaveFormat[] = [
   { id: 'epub', extensions: ['epub'], mimeType: 'application/epub+zip' },
@@ -112,6 +117,24 @@ afterEach(async () => {
     await workspace.closeTab(tab)
   }
   vi.unstubAllGlobals()
+})
+
+it('closing a tab while its editor mounts tells the editor, whose refusal is no failure', async () => {
+  const tab = workspace.createTab('ebook', book)
+  let mounting = () => {}
+  const started = new Promise<void>((resolve) => (mounting = resolve))
+  const opening = workspace.mountInPage(tab, document.createElement('div'), async () => ({
+    mountEditor: (_container: HTMLElement, { closed }: EditorContext) =>
+      new Promise<EditorHandle>((_, reject) => {
+        closed!.addEventListener('abort', () => reject(closed!.reason))
+        mounting()
+      }),
+  }))
+  await started
+  await workspace.closeTab(tab)
+  await opening
+  expect(tab.failure).toBeUndefined()
+  expect(tab.mounted).toBe(false)
 })
 
 it("a viewer's Save As keeps the tab on the original file", async () => {

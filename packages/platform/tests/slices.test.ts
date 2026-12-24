@@ -28,13 +28,24 @@ it('inSlices lets other tasks run between slices and returns the result', async 
   expect(at.some((n) => n > 0 && n < 20)).toBe(true)
 })
 
-it('inSlices stops at the next slice once aborted', async () => {
+it('inSlices stops at the next slice once aborted, and the steps clean up', async () => {
   const seen: number[] = []
   const abort = new AbortController()
-  const run = inSlices(work(1000, seen), abort.signal)
-  setTimeout(() => abort.abort(new Error('stopped')), 0)
+  let cleaned = false
+  function* steps() {
+    try {
+      return yield* work(1000, seen)
+    } finally {
+      cleaned = true
+    }
+  }
+  const run = inSlices(steps(), abort.signal)
+  // once it has started: before that there is nothing to clean up
+  const stop = () => (seen.length ? abort.abort(new Error('stopped')) : setTimeout(stop, 0))
+  stop()
   await expect(run).rejects.toThrow('stopped')
   expect(seen.length).toBeLessThan(1000)
+  expect(cleaned).toBe(true)
 })
 
 it('atOnce runs every step in one go', () => {

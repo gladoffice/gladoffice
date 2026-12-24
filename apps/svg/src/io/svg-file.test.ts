@@ -1,9 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it, vi } from 'vitest'
 import { bone, group, makeProject, rect } from '../bones/testing'
+import { PERSON } from '../library/testing'
 import { createDefaultProject, createRect } from '../model/factories'
 import type { Project } from '../model/types'
-import { GLADOFFICE_SVG_NAMESPACE, readSvgFile, serializeSvgFile } from './svg-file'
+import {
+  GLADOFFICE_SVG_NAMESPACE,
+  readSvgFile,
+  readSvgFileInSlices,
+  serializeSvgFile,
+} from './svg-file'
 
 /** the saved metadata block, so the rest is the artwork */
 const ARTWORK_METADATA =
@@ -163,6 +169,34 @@ describe('SVG file format', () => {
     )
     expect(parsed).toHaveBeenCalledTimes(1)
     parsed.mockRestore()
+  })
+
+  it('a file read in slices is the same drawing, two at once too, and the page gets turns', async () => {
+    const drawing = (size: number) =>
+      '<svg xmlns="http://www.w3.org/2000/svg"><style>.a{fill:#123456}</style>' +
+      `<g><g><rect class="a" width="${size}" height="4"/><circle r="2"/></g><use href="#x"/></g>` +
+      '<clipPath id="c"><rect width="1" height="1"/></clipPath><g clip-path="url(#c)"/></svg>'
+    const files = [drawing(4), drawing(5), serializeSvgFile(createDefaultProject()), PERSON]
+    const model = ({ project, warnings }: ReturnType<typeof readSvgFile>) =>
+      JSON.stringify([{ ...project, id: '' }, warnings])
+    const expected = files.map((text) => model(readSvgFile(text, 'a.svg')))
+    // every step takes a whole slice
+    let now = 0
+    const clock = vi.spyOn(performance, 'now').mockImplementation(() => (now += 100))
+    let reading = true
+    let turns = 0
+    const turn = () => {
+      turns++
+      if (reading) setTimeout(turn)
+    }
+    setTimeout(turn)
+    const opened = await Promise.all(files.map((text) => readSvgFileInSlices(text, 'a.svg')))
+    reading = false
+    clock.mockRestore()
+    expect(opened.map(model)).toEqual(expected)
+    expect(turns).toBeGreaterThan(1)
+    // the copies mounted for measuring are gone
+    expect(document.querySelector('svg')).toBeNull()
   })
 
   it('markup that is not well formed is refused', () => {

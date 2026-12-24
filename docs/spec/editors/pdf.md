@@ -145,7 +145,26 @@ copy and closing stops the worker` (`tests/app/page-mirror.test.ts`).
   filling, flattening, sandboxed scripts, password protection, digital and visual
   signatures, CJK font loading, page layout and the remaining imported browser flows
   are exercised through the shell's file lifecycle. Scripted forms run only after the
-  user enables scripts. A failed CJK font fetch preserves the original text.
+  user enables scripts. A number typed with a decimal comma counts as one in Acrobat's own
+  calculations (`AFSimple_Calculate`), `AFMakeNumber` and range checks: with both marks the last one is the decimal
+  mark (1.234,56 and 1,234.56); a mark that repeats groups thousands (1.234.567); a lone comma is
+  decimal (12,50) unless exactly three digits follow it (1,234), which are thousands. In a
+  field whose number format has a decimal comma (`AFNumber_Format` style 2 or 3) 1,234 is decimal
+  too. Spaces of any kind and apostrophes between groups of three, a currency before or after the
+  amount and a percent sign are left out (CHF 1'234.50, 12,50 €; 50 % is 50), and a hyphen, minus
+  sign (U+2212) or en dash before the amount or right after it makes it negative. A written script's
+  `getField(…).value` and `event.value` are such a number only in a field whose format has a
+  decimal comma; elsewhere a plain 1234.5 is a number and anything else is the typed text, and a
+  validation script gets the typed text. In a total a text without a digit counts as 0, as in PDF.js.
+  Digits that are no one amount (12.05.2024, 3 x 4, an amount in brackets) leave the total empty
+  rather than count as 0. Other viewers differ (from the date PDF.js takes 12.05; in MuPDF neither
+  text gives a total), and what Acrobat does with either has not been checked. A lone full stop is always decimal, as
+  calculated results are written with one
+  (`a decimal comma counts as one, and a comma that groups thousands does not`, `an
+amount is read with its currency, percent sign, spaces, apostrophes and minus`, `event.value is a
+number in a field whose format has a decimal comma`, `reads the decimal comma from the format of a
+field`, `apps/pdf/tests/engine/formScripts.test.ts`). A
+  failed CJK font fetch preserves the original text.
   Downloaded font programs are hash-validated and persist across editor disposal and
   page reload through injected durable storage. Storage refusal may fall back to a
   network load; corrupted cached programs are discarded before retrying.

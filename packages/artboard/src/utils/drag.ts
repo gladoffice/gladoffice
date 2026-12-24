@@ -6,6 +6,7 @@ interface DragHandlers {
   onMove: (dx: number, dy: number, e: PointerEvent) => void
   /** moved=false means it was just a click */
   onEnd?: (moved: boolean, e: PointerEvent) => void
+  /** px before the drag starts (3; 0: at once); a finger's is at least 10, as it shakes */
   threshold?: number
 }
 
@@ -21,10 +22,14 @@ export function cancelAllDrags() {
  * Track a drag on window from a pointerdown. Deltas are in
  * client px from the drag origin. Touch/pen/mouse via pointer events.
  */
-export function startDrag(downEvent: { clientX: number; clientY: number }, h: DragHandlers) {
+export function startDrag(
+  downEvent: { clientX: number; clientY: number; pointerType?: string },
+  h: DragHandlers,
+) {
   const startX = downEvent.clientX
   const startY = downEvent.clientY
-  const threshold = h.threshold ?? 3
+  const finger = downEvent.pointerType === 'touch' && h.threshold !== 0
+  const threshold = finger ? 10 : (h.threshold ?? 3)
   let started = false
   let last: PointerEvent | null = null
 

@@ -42,6 +42,33 @@ it('a typed value is read as the Region writes it', () => {
   expect(regionTypedCell(typed, undefined, false)).toBe(typed)
 })
 
+it('money, brackets and hours over 24 are numbers in every region', () => {
+  const typed = (v: string, date1904 = false) => regionTypedCell({ v }, undefined, date1904)
+  expect(typed('-$1,234.50')).toEqual({
+    v: -1234.5,
+    t: NUMBER,
+    s: { n: { pattern: '$#,##0.00' } },
+  })
+  expect(typed('(1,234)')).toMatchObject({ v: -1234, t: NUMBER })
+  // a duration has no date to move in a 1904 workbook
+  expect(typed('25:30', true)).toMatchObject({ v: 1.0625, s: { n: { pattern: '[h]:mm' } } })
+  const kept = [{ v: '1.5' }, { v: '14:30' }, { v: '$ab' }]
+  for (const cell of kept) expect(regionTypedCell(cell, undefined, false)).toBe(cell)
+  useRegionFormats('GB')
+  expect(typed('£5.50')).toMatchObject({ v: 5.5, t: NUMBER })
+  useRegionFormats('DE')
+  expect(typed('5,50 €')).toMatchObject({ v: 5.5, t: NUMBER })
+})
+
+it('a month in words is no en-US date: Univer reads it', () => {
+  useRegionFormats('GB')
+  const typed = { v: 'May 5, 2024' }
+  expect(regionTypedCell(typed, undefined, false)).toBe(typed)
+  // a weekday's name does not say which number is the month
+  const v = 'Mon 3/4/2024'
+  expect(regionTypedCell({ v }, undefined, false)).toEqual({ v, t: CellValueType.FORCE_STRING })
+})
+
 it('styled rich text is left to Univer', () => {
   useRegionFormats('DE')
   const body = (extra: object) => ({ p: { body: { dataStream: '102\r\n', ...extra } } }) as never
@@ -115,8 +142,23 @@ it('Data From Text/CSV reads by the Region', () => {
   ])
 
   useRegionFormats(undefined)
-  expect(csvImportValues('1.5,1,5,9.3.2016,007\n', csv, false)).toEqual([
-    [{ v: 1.5 }, { v: 1 }, { v: 5 }, { v: '9.3.2016' }, { v: '007' }],
+  // codes and long numbers stay text in every region: the grid would make them numbers
+  expect(csvImportValues(`1.5,1,5,9.3.2016,02134,${id}\n`, csv, false)).toEqual([
+    [
+      { v: 1.5 },
+      { v: 1 },
+      { v: 5 },
+      { v: '9.3.2016', t: STRING },
+      { v: '02134', t: STRING },
+      { v: id, t: STRING },
+    ],
+  ])
+})
+
+it('From Text/CSV reads a number with a space beside it, and no TRUE', () => {
+  expect(csvImportValues('a, 12,TRUE\n', csv, false)?.[0]?.slice(1)).toEqual([
+    { v: 12 },
+    { v: 'TRUE', t: CellValueType.STRING },
   ])
 })
 
@@ -126,7 +168,10 @@ it('From Text/CSV parses a semicolon file once', () => {
   const parseCsvAuto = vi.fn(csv.parseCsvAuto)
   const read = { ...csv, parseCsv, parseCsvAuto }
   expect(csvImportValues('a;b\n1;2\n', read, false)).toEqual([
-    [{ v: 'a' }, { v: 'b' }],
+    [
+      { v: 'a', t: CellValueType.STRING },
+      { v: 'b', t: CellValueType.STRING },
+    ],
     [{ v: 1 }, { v: 2 }],
   ])
   expect(parseCsvAuto).toHaveBeenCalledOnce()

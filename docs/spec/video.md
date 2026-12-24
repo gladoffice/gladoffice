@@ -715,9 +715,17 @@ dimmed`.
     the take and the muted preview start together at the playhead) and `onRecordStop()`;
     the timeline then plays the preview from there with `timeline.play({ muted: true })`
     (no clips, effect sounds or media sound) and pauses it.
-    Stop (or Esc) adds the take at the playhead, named "Voice recording"; a denied
+    Stop (or Esc, or the microphone disappearing: `a microphone that disappears ends the
+recording and adds the take`) adds the take at the playhead, named "Voice recording"; a denied
     permission, no microphone or an empty take is said inline. While recording, a click
-    outside does not close the popover.
+    outside does not close the popover. A take the lane refuses (over 50 MB) says why and is
+    offered as a file of its own bytes ("Voice recording.webm"; `a recording over 50 MB says so and
+is offered as a file`). When the save is cancelled or fails, a dialog offers **Save** again beside
+    **Delete**; closing the dialog drops the take too (`a refused recording is offered again after
+Cancel or a failed save, until it is deleted`). A screen recording the design cannot take is offered the same way
+    (`a recording too large for the design is offered as a file, and the tab is busy until
+then`). From the count-in's end until the take is added, offered or dropped the tab is busy
+    (shell.md, Long actions; `the tab is busy while a take records, until it is added or dropped`).
   - Voice: **Generate narration from text…** (below Upload audio, `data-voice-narration`;
     docs/spec/tts.md, 7) closes the popover and opens the speech dialog
     (`@gladoffice/tts-ui`, loaded only on this click, as is `@gladoffice/tts`). Its

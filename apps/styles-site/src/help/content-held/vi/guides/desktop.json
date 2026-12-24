@@ -10,7 +10,7 @@
       "steps": [
         {
           "title": "Tải xuống",
-          "text": "Nhấn **Tải xuống và lưu trữ** trên thanh trên cùng. Cột máy tính có một trình cài đặt cho Windows và hai bản tải cho Linux, gồm AppImage và `.deb`, hệ điều hành của bạn đứng trước."
+          "text": "Nhấn **Tải xuống và lưu trữ** trên thanh trên cùng. Cột máy tính có một trình cài đặt cho Windows và hai bản tải cho Linux, gồm gói `.deb` cho Debian và Ubuntu cùng tệp AppImage cho các hệ thống khác; hệ điều hành của bạn đứng trước."
         },
         {
           "title": "Trên Windows",
@@ -18,7 +18,7 @@
         },
         {
           "title": "Trên Linux",
-          "text": "Cài gói `.deb` bằng trình cài đặt phần mềm, hoặc chạy `sudo apt install ./GladOffice-linux-amd64.deb` trong thư mục đã tải về. Gói này thêm kho gói của GladOffice để trình cập nhật của hệ thống giữ cho ứng dụng luôn mới; nếu được hỏi trước, bạn có thể từ chối. AppImage không cần cài đặt: cấp quyền thực thi cho tệp rồi chạy."
+          "text": "Cài gói `.deb` bằng trình cài đặt phần mềm, hoặc chạy `sudo apt install ./GladOffice-linux-amd64.deb` trong thư mục đã tải về. Gói này thêm kho gói của GladOffice để trình cập nhật của hệ thống giữ cho ứng dụng luôn mới; nếu được hỏi trước, bạn có thể từ chối. AppImage không cần cài đặt: hãy cho phép chạy tệp như một chương trình trong thuộc tính tệp, hoặc bằng lệnh `chmod +x GladOffice-linux-x86_64.AppImage`, rồi mở tệp."
         }
       ],
       "list": [

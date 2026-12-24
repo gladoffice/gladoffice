@@ -724,6 +724,59 @@ describe('audio agent', () => {
     expect(await savedSeconds(h)).toBe(2)
   })
 
+  it('seconds after a manual edit are refused until the agent reads again', async () => {
+    const h = await open()
+    const agent = h.agent!
+    await agent.beginRun({ runId: 'r1', attachmentIds: [] })
+    const cut = { ops: [{ op: 'delete', from: 0, to: 0.5 }] }
+    const apply = () =>
+      agent.execute({ runId: 'r1', call: { id: 'c', name: 'audio_apply', input: cut } })
+    // the run's own edits never count
+    expect(await apply()).toMatchObject({ ok: true })
+    expect(await apply()).toMatchObject({ ok: true })
+    // the person takes the last cut back: what stood at 0 s is at 0.5 s now
+    expect(h.undo!()).toBe(true)
+    const refused = await apply()
+    expect(refused).toMatchObject({ ok: false, code: 'stale' })
+    expect(!refused.ok && refused.message).toContain('audio_read')
+    expect(await savedSeconds(h)).toBe(1.5)
+    await call(agent, 'audio_read')
+    expect(await apply()).toMatchObject({ ok: true })
+    expect(await savedSeconds(h)).toBe(1)
+  })
+
+  it('an edit still working when its run ends, or when the person edits, changes nothing', async () => {
+    const h = await open()
+    const agent = h.agent!
+    const speak = async () => {
+      let spoken!: () => void
+      const line = await speech.speakAll()
+      speech.speakAll.mockClear()
+      speech.speakAll.mockImplementationOnce(
+        () => new Promise((resolve) => (spoken = () => resolve(line))),
+      )
+      const input = { ops: [{ op: 'tts', text: 'Hello.', at: 1 }] }
+      const working = agent.execute({ runId: 'r1', call: { id: 'c', name: 'audio_apply', input } })
+      await vi.waitFor(() => expect(speech.speakAll).toHaveBeenCalled())
+      return { working, spoken }
+    }
+    await agent.beginRun({ runId: 'r1', attachmentIds: [] })
+    await call(agent, 'audio_apply', { ops: [{ op: 'delete', from: 0, to: 0.5 }] })
+    const edited = await speak()
+    expect(h.undo!()).toBe(true)
+    edited.spoken()
+    expect(await edited.working).toMatchObject({ ok: false, code: 'stale' })
+    expect(await savedSeconds(h)).toBe(2)
+    // a timeout or Stop ends the run while the speech is made
+    await call(agent, 'audio_read')
+    const late = await speak()
+    const ended = agent.endRun({ runId: 'r1' })
+    late.spoken()
+    expect(await late.working).toMatchObject({ ok: false, code: 'stale' })
+    await ended
+    expect(await savedSeconds(h)).toBe(2)
+  })
+
   it("audio_apply speaks text through the editor's undo", async () => {
     const h = await open()
     const agent = h.agent!

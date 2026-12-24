@@ -362,17 +362,29 @@ footnotes in its fill`
 
 ## 6. OMML equations
 
-- **Display or inline.** An `m:oMathPara` is a display equation, and so is a paragraph
-  whose only content is a bare `m:oMath`. A bare `m:oMath` next to any text of its
-  paragraph, even a space, is inline: it flows with that text. An `m:oMathPara` in a
-  paragraph with text of its own (sentence, Shift+Enter, equation) is an atom of that
-  paragraph, so the text is shown, read, exported and kept by an edit. The atom is drawn on a
-  line of its own, in display size, and keeps its `m:oMathPara` when the paragraph, the
+- **Display or inline.** An `m:oMathPara` is a display equation, and so is a paragraph whose
+  only content is a bare `m:oMath`. A bare `m:oMath` next to any text of its paragraph, even a
+  space, is inline: it flows with that text. For a whole paragraph this follows every edit, as
+  in Word (a math zone that fills its paragraph is a display one: Murray Sargent, "The Math
+  Paragraph"): the one equation left after Accept or Reject, or once the text beside it is
+  deleted, is drawn as a display equation at once, without the paragraph's first-line or
+  hanging indent, and text typed beside it makes it inline again. Only the drawing changes (a
+  decoration of the line-factor plugin): the file keeps its bare `m:oMath`. While an input
+  method composes, the drawing waits for the end of the composition. Several bare equations
+  left together, such as a tracked one and the one that replaces it, stay inline on one line
+  (Word merges adjacent math zones; how it draws a tracked pair is not verified), and so does
+  an equation left alone in a list item, beside its marker; reopened, untracked ones are
+  display equation blocks. Gap: Word also draws an equation alone between two line breaks as a
+  display one; here it is inline.
+- **Display equations in a paragraph.** An `m:oMathPara` in a paragraph with text of its own
+  (sentence, Shift+Enter, equation) is an atom of that paragraph, so the text is shown, read,
+  exported and kept by an edit. The atom is drawn on a line of its own, in display size and in
+  the font of a display equation block, and keeps its `m:oMathPara` when the paragraph, the
   equation or an AI rewrite around it is saved; an edited paragraph writes one `m:oMathPara`
   for each equation of a wrapper that held several. An AI rewrite matches equations by their
   LaTeX, each old one once and in order, so the same equation inline and on a line of its own
-  stays both. What stands around an equation (a tracked
-  change, a comment, a content control, a link) stays: docs-source-roundtrip.md, Writer hygiene.
+  stays both. What stands around an equation (a tracked change, a comment, a content control, a
+  link) stays: docs-source-roundtrip.md, Writer hygiene.
 - **Alignment.** A display equation is placed by `m:oMathParaPr/m:jc`: `left` and
   `right` as given, `center` and `centerGroup` (the default) centred; the paragraph's own
   `w:jc` does not move it.
@@ -390,12 +402,18 @@ Tests:
 - `apps/docs/tests/math-display-align.test.ts`:
   `a display equation is drawn at its m:jc alignment`,
   `a display equation beside text is drawn as display math at its m:jc alignment`,
-  `a display equation inside a table cell is drawn as math`
+  `a display equation inside a table cell is drawn as math`,
+  `the bare equation left after Accept or Reject is a display equation at once`,
+  `a bare equation is inline while text stands beside it, and a display one without`,
+  `a bare equation left alone in a list item stays inline, beside its marker`,
+  `a bare equation alone in a table cell is a display equation`,
+  `a display equation in a paragraph has the font of a display equation block`
 - `apps/docs/tests/svelte-insert.test.ts`: `re-editing a display equation beside text keeps its
 m:oMathPara`
 - `apps/docs/tests/ai-formula.test.ts`: `an AI rewrite of the text beside a display equation keeps
 its m:oMathPara`, `an AI rewrite keeps the same equation inline and on a line of its own apart`
-- `e2e/web/docs-display-equations.spec.ts`: `a display equation beside text takes a line of its own`
+- `e2e/web/docs-display-equations.spec.ts`: `a display equation beside text takes a line of its own`,
+  `an equation left alone in an indented paragraph is centred on one line`
 
 ## 7. Drawing shapes
 

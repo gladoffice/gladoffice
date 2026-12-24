@@ -113,6 +113,27 @@ it('Sheets cell focus leaves a control of the chrome the focus that the keyboard
   expect(document.activeElement).toBe(input)
 })
 
+it('Sheets cell focus leaves a ribbon tab the focus that an arrow key moved there', () => {
+  // The start-up sync, after ArrowRight went from the Home tab to Insert (tab-keys.ts)
+  const { service, input } = selectionService()
+  vi.spyOn(document, 'hasFocus').mockReturnValue(true)
+  cleanup.push(installEditorFocusGuard())
+  const header = document.body.appendChild(document.createElement('header'))
+  header.className = 'excel-header'
+  const home = header.appendChild(document.createElement('button'))
+  const insert = header.appendChild(document.createElement('button'))
+  home.focus()
+  press(home, 'keydown', { key: 'ArrowRight' })
+  insert.focus()
+  service.focus()
+  expect(document.activeElement).toBe(insert)
+  // an arrow in the grid keeps the cell's focus the grid's
+  input.focus()
+  press(input, 'keydown', { key: 'ArrowRight' })
+  service.focus()
+  expect(document.activeElement).toBe(input)
+})
+
 it('Sheets cell focus leaves an open ribbon menu the focus until a row is picked', () => {
   // The start-up sync, a moment after a press opened the Number format list: the list closes
   // when the focus goes elsewhere, so it flashed and was gone

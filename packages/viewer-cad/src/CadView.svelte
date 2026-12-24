@@ -3,7 +3,7 @@
   /**
    * The drawing (docs/spec/viewers.md, CAD drawing › View): every layer as SVG on the
    * chosen ground, fitted to the tab; the wheel and a pinch zoom about the pointer, a drag
-   * pans, `0` fits. Unticked layers are hidden in place, without drawing again.
+   * and the arrow keys pan, `0` fits. Unticked layers are hidden in place, without drawing again.
    */
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { GROUNDS, hex } from './colors'
@@ -82,11 +82,20 @@
     pointers.delete(event.pointerId)
   }
 
+  /** how far an arrow key moves the view, in px */
+  const PAN_STEP = 40
+
   function onKeyDown(event: KeyboardEvent) {
     if (event.key === '0' && !event.ctrlKey && !event.metaKey && !event.altKey) {
       event.preventDefault()
       view.fit()
     }
+    const way = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[
+      event.key
+    ]
+    if (!way || event.ctrlKey || event.metaKey || event.altKey) return
+    event.preventDefault()
+    view.panBy(way[0]! * PAN_STEP, way[1]! * PAN_STEP)
   }
 </script>
 

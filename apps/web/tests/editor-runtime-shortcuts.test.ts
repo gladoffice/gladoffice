@@ -89,6 +89,15 @@ it('Ctrl+S, Ctrl+Shift+S and Ctrl+O in a frame ask the shell to save, save as an
   await vi.waitFor(() => expect(commands()).toEqual(['save', 'save-as', 'open']))
 })
 
+it('the same keys work in a frame on a layout without Latin letters', async () => {
+  expect(press('ы', { code: 'KeyS' }).defaultPrevented).toBe(true)
+  press('Ы', { code: 'KeyS', shiftKey: true })
+  press('щ', { code: 'KeyO' })
+  await vi.waitFor(() => expect(commands()).toEqual(['save', 'save-as', 'open']))
+  press('з', { code: 'KeyP' })
+  expect(print).toHaveBeenCalledTimes(1)
+})
+
 it('Ctrl+K in a frame opens the shell palette unless the editor took the key', async () => {
   press('k', {}, true)
   await settle()

@@ -322,6 +322,9 @@ it('Enter sends, Shift+Enter and composition do not, and Escape stops', async ()
   expect(session.send).toHaveBeenCalledTimes(1)
   session.emit({ status: 'running' })
   flushSync()
+  // an Escape that cancels an input method's candidates is the input method's
+  fireEvent.keyDown(input, { key: 'Escape', isComposing: true })
+  expect(session.stop).not.toHaveBeenCalled()
   fireEvent.keyDown(input, { key: 'Escape' })
   expect(session.stop).toHaveBeenCalledTimes(1)
   // focus on the Stop button (or anywhere in the panel) stops too

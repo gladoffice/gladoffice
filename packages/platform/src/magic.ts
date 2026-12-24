@@ -15,7 +15,13 @@ export interface MagicFormat {
 }
 
 import { at, u16, u32, zipNames } from './zip-names'
-import { CFB, hasStream, isCompoundFile } from './compound-file'
+import {
+  CFB,
+  ENCRYPTED_PACKAGE,
+  hasStream,
+  isCompoundFile,
+  isEncryptedPackage,
+} from './compound-file'
 
 export { zipNames }
 
@@ -177,14 +183,7 @@ function zipFormat(bytes: Uint8Array): MagicFormat {
   return format('zip', 'ZIP')
 }
 
-/** The stream a password-encrypted Office package (MS-OFFCRYPTO) keeps its bytes in. */
-export const ENCRYPTED_PACKAGE = 'EncryptedPackage'
-
-export { isCompoundFile }
-
-/** A compound file with an EncryptedPackage stream: a password-encrypted Office package. */
-export const isEncryptedPackage = (bytes: Uint8Array): boolean =>
-  isCompoundFile(bytes) && hasStream(bytes, ENCRYPTED_PACKAGE)
+export { ENCRYPTED_PACKAGE, isCompoundFile, isEncryptedPackage }
 
 function cfbFormat(bytes: Uint8Array): MagicFormat {
   const contains = (text: string) => hasStream(bytes, text)

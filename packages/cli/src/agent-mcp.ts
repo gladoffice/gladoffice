@@ -291,7 +291,8 @@ function followLinks(file: string): string {
   return cur
 }
 
-function jsoncTwin(file: string): string {
+/** the .jsonc an agent reads in place of its .json */
+export function jsoncTwin(file: string): string {
   return file.replace(/\.json$/, '.jsonc')
 }
 

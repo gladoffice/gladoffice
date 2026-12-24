@@ -21,9 +21,12 @@
   }
 </script>
 
+<!-- a scrolling region takes focus so the keys scroll it (WCAG 2.1.1) -->
+<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <div
   class="vn-notebook"
   role="document"
+  tabindex="0"
   aria-label={strings.notebook}
   data-notebook
   {@attach outputFrames}
@@ -58,6 +61,10 @@
     font: var(--text-xs) / 1.6 var(--font-mono);
     text-align: right;
     padding-top: var(--space-2);
+  }
+  .vn-notebook:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
   }
   .vn-notebook :global(pre),
   .vn-notebook :global(code) {

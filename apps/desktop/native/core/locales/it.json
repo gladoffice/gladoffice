@@ -10,5 +10,8 @@
   "localWarning": "Consenti la connessione solo a un indirizzo che hai inserito tu, come quello di un server locale per modelli AI.",
   "permissionTitle": "Consentire questa azione dell’agente?",
   "permissionLead": "Un agente AI locale chiede l’autorizzazione:",
-  "projectFolder": "GladOffice non usa la tua cartella home, le cartelle che la contengono o le cartelle nascoste. Scegli invece una cartella di progetto."
+  "projectFolder": "GladOffice non usa la tua cartella home, le cartelle che la contengono o le cartelle nascoste. Scegli invece una cartella di progetto.",
+  "pageStopped": "GladOffice ha smesso di funzionare più volte. Vuoi provare a riaprirlo?",
+  "tryAgain": "Riprova",
+  "close": "Chiudi"
 }

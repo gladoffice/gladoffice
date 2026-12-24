@@ -15,6 +15,8 @@
     type HiddenItem,
     type HiddenItemField,
   } from '@gladoffice/ooxml-repair/hidden-data'
+  import { isProtectedPackage } from '@gladoffice/platform/compound-file'
+  import { openErrorText } from '@gladoffice/ui/open-errors'
   import { currentLang, t } from '../i18n/runtime.svelte'
   import type { ShellKey } from '../i18n/en'
   import { messageForError } from '../lib/error-message'
@@ -98,7 +100,10 @@
   async function inspect(open: Tab): Promise<HiddenFinding[]> {
     const kind = hiddenDataKind(open)
     if (!kind) return []
-    return inspectHiddenData((await captureTab(open)).bytes, kind)
+    const file = await captureTab(open)
+    if (isProtectedPackage(file))
+      throw new Error(await openErrorText(currentLang(), 'needsPassword'))
+    return inspectHiddenData(file.bytes, kind)
   }
 
   function close(): void {

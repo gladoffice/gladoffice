@@ -95,6 +95,29 @@ const firstNote = (doc: Awaited<ReturnType<typeof parseMusicFile>>) =>
   doc.sections.find((s) => s.id === 'a')!.bars[0]!.notes.melody![0]!.pitch
 
 describe('music agent surface', () => {
+  it('bar numbers after a manual edit are refused until the agent reads again', async () => {
+    const { handle, agent, value, run, score } = await open()
+    const bars = async () => (await score()).sections.find((s) => s.id === 'a')!.bars.length
+    const before = await bars()
+    await run('empty', [
+      { name: 'music_apply', input: { ops: [{ op: 'addBar', section: 'a', at: 1 }] } },
+    ])
+    value(await agent.inspect({}))
+    value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
+    // the person takes the empty bar back: bar 1 holds their music now
+    expect(handle.undo!()).toBe(true)
+    const input = { ops: [{ op: 'deleteBar', section: 'a', bar: 1 }] }
+    const apply = () => agent.execute({ runId: 'r', call: { id: 'c', name: 'music_apply', input } })
+    const refused = await apply()
+    expect(refused).toMatchObject({ ok: false, code: 'stale' })
+    expect(!refused.ok && refused.message).toContain('music_read')
+    expect(await bars()).toBe(before)
+    value(await agent.execute({ runId: 'r', call: { id: 'd', name: 'music_read', input: {} } }))
+    expect(value(await apply()).mutated).toBe(true)
+    // the run's own edits never count
+    expect(value(await apply()).mutated).toBe(true)
+  })
+
   // the dock shows step summaries as given: what changed and where, not op names
   it('music step summaries say what changed in plain words, in the interface language', async () => {
     const { handle, run } = await open()
@@ -649,6 +672,9 @@ describe('music agent surface', () => {
       )
       expect(await handle.undo!()).toBe(true)
       const before = await score()
+      // read again, so only what was allowed is out of date (agent-rpc.md, Places)
+      const read = { id: 'read', name: 'music_read', input: {} }
+      value(await agent.execute({ runId: 'hum', call: read }))
       const result = value(
         await agent.execute({
           runId: 'hum',

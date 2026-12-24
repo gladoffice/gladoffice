@@ -44,9 +44,9 @@ import {
   activeTab,
   ai,
   confirmReload,
-  hasUnsavedWork,
   localVersionsSettled,
-  prepareReload,
+  readyToReload,
+  reloadRisksWork,
   openFromSystem,
   restoreSession,
   startWorkspace,
@@ -173,7 +173,7 @@ else {
     void import('./icon-motion')
     void serviceWorker().then(({ registerServiceWorker }) =>
       registerServiceWorker(
-        (apply) =>
+        function offer(apply: () => void) {
           notify(
             () => t('updateReady'),
             false,
@@ -181,12 +181,15 @@ else {
               label: () => t('reload'),
               run: () => {
                 void confirmReload().then(async (yes) => {
-                  if (yes) await prepareReload().then(apply)
+                  if (!yes) return
+                  if (await readyToReload()) apply()
+                  else offer(apply)
                 })
               },
             },
             { key: 'new-release' },
-          ),
+          )
+        },
         (error) =>
           notify(
             () =>
@@ -247,9 +250,7 @@ else {
   // (docs/spec/architecture.md, A release removes the previous release's lazy chunks).
   // The recovery copies come after the worker's takeover, so they hold edits made meanwhile.
   const reloadNow = () =>
-    void prepareReload()
-      .catch(() => undefined)
-      .then(() => location.reload())
+    void readyToReload().then((yes) => (yes ? location.reload() : offerReload()))
   // loaded after the first paint, as a rule long before a stale chunk; if its own load fails,
   // the reload goes on as when the takeover gives up
   const takeNewestWorker = () => serviceWorker().then((module) => module.takeNewestWorker())
@@ -257,10 +258,24 @@ else {
     void takeNewestWorker()
       .catch(() => undefined)
       .then(reloadNow)
+  const offerReload = () =>
+    notify(
+      () => t('newVersionReload'),
+      false,
+      {
+        label: () => t('reload'),
+        run: () => {
+          void confirmReload().then((yes) => {
+            if (yes) reloadForNewRelease()
+          })
+        },
+      },
+      { key: 'new-release' },
+    )
   const onStaleChunk = staleChunkHandler({
     build: `${version} ${new URL(import.meta.url).pathname}`,
     storage: sessionStore(),
-    dirty: hasUnsavedWork,
+    dirty: reloadRisksWork,
     online: () => navigator.onLine,
     // past the service worker (it leaves a URL with a query to the network) and any cache
     release: () =>
@@ -271,20 +286,7 @@ else {
         .catch(() => undefined),
     takeOver: () => takeNewestWorker(),
     reload: reloadNow,
-    offer: () =>
-      notify(
-        () => t('newVersionReload'),
-        false,
-        {
-          label: () => t('reload'),
-          run: () => {
-            void confirmReload().then((yes) => {
-              if (yes) reloadForNewRelease()
-            })
-          },
-        },
-        { key: 'new-release' },
-      ),
+    offer: offerReload,
   })
   watchFailedChunks(window, () => void onStaleChunk())
   window.addEventListener(STALE_BUILD_EVENT, onStaleChunk)

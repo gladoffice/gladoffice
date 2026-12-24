@@ -109,6 +109,8 @@ export class SceneController {
   editModeUi = $state.raw<Component<{ session: EditSession }> | null>(null)
   /** the shell's export (`EditorContext.exportFile`) */
   exportFile: (file: OfficeFile) => Promise<boolean> = async () => false
+  /** a video export runs, or ended (`EditorContext.onBusy`) */
+  onBusy: (running: boolean) => void = () => {}
 
   /* ---------- the timeline (scene3d.md, Phase 2: animation › Timeline) ---------- */
   /** the panel under the viewport is shown */

@@ -270,7 +270,7 @@
     }
   }
   function panelKeydown(event: KeyboardEvent) {
-    if (event.key !== 'Escape' || event.defaultPrevented) return
+    if (event.key !== 'Escape' || event.defaultPrevented || isComposing(event)) return
     if (snapshot.queuePreparing || ['preparing', 'running'].includes(snapshot.session.status)) {
       event.preventDefault()
       void model.stop()

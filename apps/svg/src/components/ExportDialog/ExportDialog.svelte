@@ -25,6 +25,7 @@
     type OptimizeOptions,
   } from '../../io/svg-optimize-options'
   import { hasOwnScript } from '../../io/svg-script'
+  import { withWebAddresses } from '../../io/svg-serialization'
   import {
     prepareSvgText,
     readTextMode,
@@ -186,6 +187,11 @@
   let backgroundMode = $state<BackgroundMode>('project')
   let customBackground = $state(untrack(() => project.background))
   let busy = $state(false)
+  $effect(() => {
+    if (!busy) return
+    editor.host.onBusy?.(t('export.preparing'))
+    return () => editor.host.onBusy?.(null)
+  })
   let fps = $state(untrack(() => project.fps))
   /** The frame export in progress: the footer shows it with Cancel. */
   let progress = $state<{ frame: number; total: number; realtime: boolean } | null>(null)
@@ -376,9 +382,11 @@
   const contents = $derived(contentsWith(svgText))
   /** The SVG as saved or copied: with the chosen fonts or outlines, waited for. */
   async function finalContents(): Promise<string> {
-    const prepared = svgFormat ? svgTextFor(textMode) : null
-    if (format === 'optimized-svg') return optimizedFor((await prepared) ?? undefined)
-    return prepared ? contentsWith(await prepared) : contents
+    if (!svgFormat) return contents
+    const text = (await svgTextFor(textMode)) ?? undefined
+    return withWebAddresses(
+      format === 'optimized-svg' ? await optimizedFor(text) : contentsWith(text),
+    )
   }
   /** Raster frames carry the embedded fonts: an SVG drawn as an image sees no page fonts. */
   const rasterText = () => textFor('embed') ?? Promise.resolve(undefined)

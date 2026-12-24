@@ -153,8 +153,9 @@ test.describe('install', () => {
         await expect(link).toHaveAttribute('rel', 'noopener noreferrer')
       }
     if (shippedForLinux.includes('linux')) {
-      await expect(dialog.getByRole('link', { name: 'Linux AppImage' })).toBeVisible()
-      await expect(dialog.getByRole('link', { name: 'Linux .deb' })).toBeVisible()
+      const linux = dialog.locator('.install-system[data-system="linux"]')
+      await expect(linux.locator('a')).toHaveText(['.deb', 'AppImage'])
+      await expect(linux.locator('.install-note')).toContainText('allow it to run as a program')
     }
     await expect(dialog.locator('.install-system button:disabled')).toHaveCount(0)
 

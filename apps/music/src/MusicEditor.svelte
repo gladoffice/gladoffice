@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { plainClick } from '@gladoffice/ui/plain-click'
+  import { letterKey } from '@gladoffice/ui/letter-key'
   import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import { normalizeLang, platformShortcuts, type Params } from '@gladoffice/i18n'
   import { onDestroy, untrack } from 'svelte'
@@ -612,8 +613,9 @@
     if (event.key === 'Escape' && editor.querySelector('.music-popover:popover-open')) return
     const mod = event.ctrlKey || event.metaKey
     const key = event.key
+    const typed = letterKey(event)
     // Select all: every bar, never the page's text
-    if (mod && !event.altKey && !event.shiftKey && key.toLowerCase() === 'a') {
+    if (mod && !event.altKey && !event.shiftKey && typed === 'a') {
       event.preventDefault()
       const last = displayBars(controller.doc).length - 1
       selectBars(0, false, false)
@@ -621,9 +623,9 @@
       return
     }
     // Firefox and WebKit need an editable target to dispatch native clipboard events.
-    if (editable && currentBar && mod && ['c', 'x', 'v'].includes(key.toLowerCase())) {
+    if (editable && currentBar && mod && ['c', 'x', 'v'].includes(typed)) {
       // Ctrl/⌘+Shift+V pastes as new bars (Clipboard › Paste as new bars)
-      pasteAsBars = key.toLowerCase() === 'v' && event.shiftKey
+      pasteAsBars = typed === 'v' && event.shiftKey
       clipboardTarget.value = ' '
       clipboardTarget.focus({ preventScroll: true })
       clipboardTarget.select()
@@ -686,8 +688,7 @@
           break
         }
       }
-    } else if ((key === 's' || key === 'S') && markTarget)
-      runMarks(toggleSlur(markTarget), 'slurNeedsTwo')
+    } else if (typed === 's' && markTarget) runMarks(toggleSlur(markTarget), 'slurNeedsTwo')
     else if ((key === '<' || key === '>') && markTarget)
       runMarks(setHairpin(markTarget, key === '<' ? 'cresc' : 'dim'), 'editRefused')
     else if (key === ' ') togglePlay()
@@ -741,7 +742,7 @@
    */
   function historyKeydown(event: KeyboardEvent): void {
     if (event.defaultPrevented || event.altKey || !(event.ctrlKey || event.metaKey)) return
-    const key = event.key.toLowerCase()
+    const key = letterKey(event)
     const redo = key === 'y' || (key === 'z' && event.shiftKey)
     if (key !== 'z' && !redo) return
     if (!editor?.isConnected || editor.checkVisibility?.() === false) return

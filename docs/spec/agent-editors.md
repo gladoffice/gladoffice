@@ -939,7 +939,9 @@ Docs: [docs-shared-agent.md](docs-shared-agent.md), Browser adapter mount;
   stay with the mount's save path. Its step summary, which the dock shows as given, is
   in the interface language and says what changed where ("Inserted 3 lines at line 12",
   "Deleted …", "Changed …"), as are the read and render summaries (`text step summaries
-say which lines changed, in the interface language`).
+say which lines changed, in the interface language`). Ops by line number are refused once the
+  user typed, until the agent reads again ([agent-rpc.md](agent-rpc.md), Places; the artboard's
+  page indexes, Sheets' addresses and PDF's page numbers alike).
 - `text_diff {}` returns the unified diff from the file as it is on disk now to the open
   text (the shared `textDiff`; editors/code-text.md, Compare), or says the file has none on
   disk. The MCP `text_diff {file, from}` diffs two files with the same function.
@@ -2248,7 +2250,11 @@ with the GladOffice fonts' own advances`, `packages/cli/tests/font-layouter.test
   within a fifth of the page's short side of a text, at most 8, each 1280 px on its long side
   with its issues boxed and numbered (`views` in the result lists them); `snapshot: true` keeps the document as it
   is now for the run; `restore: true` puts that snapshot back as one step of the run (an
-  edit: refused in Slide Master view; `restored: false` when there is none). Acceptance
+  edit: refused in Slide Master view; `restored: false` when there is none, and when a history
+  step since the snapshot is not the run's own or the person is in the middle of an edit: a
+  restore never takes away what the person did, `reason: edited`; fixes that changed nothing give
+  `reason: unchanged`; `a restore never takes back what the person did
+after the snapshot`). Acceptance
   (`packages/artboard/src/agent/render.test.ts`): `design_check with a brief lists the facts
 and draws a contact sheet first`, `design_check views draw pages with findings or lines near
 text`, `design_check restores the run's snapshot as one undoable

@@ -153,3 +153,43 @@ it('the time counts only while the user is not choosing: a question or a native 
   await vi.advanceTimersByTimeAsync(200)
   expect(result.closed).toBe(true)
 })
+
+it('a recording under way asks before the page or the window closes', async () => {
+  const tab = workspace.createTab('audio')
+  let context: EditorContext | undefined
+  await workspace.mountInPage(tab, document.createElement('div'), async () => ({
+    mountEditor: async (_container: HTMLElement, ctx: EditorContext) => {
+      context = ctx
+      return { save: vi.fn(), dispose: vi.fn() }
+    },
+  }))
+  workspace.startWorkspace()
+  const leave = () => {
+    const event = new Event('beforeunload', { cancelable: true })
+    window.dispatchEvent(event)
+    return event.defaultPrevented
+  }
+  expect(leave()).toBe(false)
+  context!.onBusy!('Recording…')
+  expect(leave()).toBe(true)
+  // the update's Reload says what it would stop
+  void workspace.confirmReload()
+  expect(shown.confirm?.message).toBe('Recording…')
+  shown.confirm!.answer(false)
+  await vi.advanceTimersByTimeAsync(200)
+
+  const kept = closing()
+  await vi.advanceTimersByTimeAsync(200)
+  expect(shown.confirm?.message).toBe('Recording…')
+  shown.confirm!.answer(false)
+  await vi.advanceTimersByTimeAsync(200)
+  expect(kept.closed).toBe(false)
+  expect(workspace.workspace.tabs).toContain(tab)
+
+  const closed = closing()
+  await vi.advanceTimersByTimeAsync(200)
+  shown.confirm!.answer(true)
+  await vi.advanceTimersByTimeAsync(200)
+  expect(closed.closed).toBe(true)
+  expect(leave()).toBe(false)
+})

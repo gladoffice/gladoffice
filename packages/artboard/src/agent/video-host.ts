@@ -26,11 +26,12 @@ const renderPiece = (id: string, score?: string) =>
  */
 export async function videoContext(
   ops: readonly unknown[],
-  { signal }: { signal: AbortSignal },
+  run: { signal: AbortSignal; progress?(progress: { done: number }): void },
   piece: (id: string, score?: string) => Promise<ResolvedAudio> = renderPiece,
   doc?: Pick<ArtboardDocument, 'audio' | 'pages'>,
   file?: (reference: string) => Promise<ResolvedAudio>,
 ): Promise<Required<Pick<OpContext, 'audio' | 'speech'>> | { failure: OpFailure } | 'stopped'> {
+  const { signal } = run
   const audio = new Map<string, ResolvedAudio>()
   for (const request of audioRequests(ops)) {
     const failure = (error: string) => ({
@@ -67,7 +68,7 @@ export async function videoContext(
     for (const { index, key, request } of requests) {
       if (speech.has(key)) continue
       try {
-        speech.set(key, await agentSpeech(request, signal))
+        speech.set(key, await agentSpeech(request, run))
       } catch (error) {
         if (signal.aborted) return 'stopped'
         return {

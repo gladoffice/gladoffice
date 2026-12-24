@@ -31,6 +31,7 @@ import {
   type VoiceNo,
 } from '@gladoffice/music-core'
 import type { OpFailure } from '@gladoffice/platform/op-catalog'
+import { letterKey } from '@gladoffice/ui/letter-key'
 import type { Address } from './controller.svelte'
 
 type Op = Record<string, unknown>
@@ -805,6 +806,7 @@ type EntryAction =
 
 interface KeyLike {
   key: string
+  code?: string
   shiftKey?: boolean
   ctrlKey?: boolean
   metaKey?: boolean
@@ -830,7 +832,7 @@ export function entryAction(event: KeyLike): EntryAction | undefined {
   if (mod || event.altKey) return undefined
   if (key === 'ArrowLeft' || key === 'ArrowRight')
     return { kind: 'move', by: key === 'ArrowLeft' ? -1 : 1, extend: !!event.shiftKey }
-  const lower = key.length === 1 ? key.toLowerCase() : ''
+  const lower = letterKey(event)
   if (lower in LETTER_KEYS)
     return { kind: 'letter', letter: LETTER_KEYS[lower]!, chord: !!event.shiftKey }
   if (key in DURATION_KEYS) return { kind: 'duration', base: DURATION_KEYS[key]! }

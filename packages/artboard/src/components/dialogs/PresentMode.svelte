@@ -14,7 +14,6 @@
     showStart,
     stepShown,
   } from '../../utils/pages'
-  import { safeLinkUrl, slideStep } from '../../utils/links'
   import { resolveKind } from '../../export/html/kind'
   import { sectionRanges } from '../../sections/sections'
   import { ANIMATION_CSS, transitionAnimation } from '../../animation/keyframes'
@@ -40,7 +39,8 @@
   import InkLayer from '../show/InkLayer.svelte'
   import { ShowTools, showMove } from '../show/tools.svelte'
   import { ShowWheel } from '../show/wheel'
-  import { showSession, showSounds, showTimeline } from '../show/stage'
+  import { keepAwake } from '../show/wake-lock'
+  import { followLink, showSession, showSounds, showTimeline } from '../show/stage'
   import ShowToolButtons from '../show/ShowToolButtons.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { ui } from '../uiState.svelte'
@@ -127,6 +127,7 @@
   let clickAt = 0
   let shownTimeline: Timeline | null = null
   $effect(() => () => sounds.close())
+  $effect(keepAwake)
   // the page shown and the next are readied in idle time, not the whole deck at the start
   // (docs/spec/sound-effects.md, Ready before they play)
   $effect(() => {
@@ -227,7 +228,7 @@
     index = next
   }
   /** follow a zoom: into its slide (or its section's first), coming back when it returns */
-  const zoomInto = (i: number, zoom: HTMLElement) => {
+  const zoomInto = (i: number, zoom: Element) => {
     const range = sectionRanges(doc).find(
       (r) => r.section.id === zoom.getAttribute('data-zoom-section'),
     )
@@ -497,32 +498,10 @@
     // a blanked screen comes back on a click; the pen and the laser never turn pages
     if (tools.screen !== 'none') return void (tools.screen = 'none')
     if (tools.tool !== 'arrow') return
-    // a click into a number input on the slide is the input's
-    if ((e.target as Element).closest?.('[data-show-input]')) return
-    const linked = (e.target as HTMLElement).closest?.(
-      '[data-link-page],[data-link-url],[data-link-show]',
-    )
-    const target = linked?.getAttribute('data-link-page')
-    const url = linked?.getAttribute('data-link-url')
-    // a slide step goes where the keys would (design-editing.md, Slide links)
-    const step = slideStep(linked?.getAttribute('data-link-show'))
-    if (step) {
-      if (step === 'first') moves.first()
-      else if (step === 'last') moves.last()
-      else if (step === 'next' && nextIndex !== index) go(nextIndex, 'forward')
-      else if (step === 'previous' && prevIndex !== index) go(prevIndex, 'back')
-      return
-    }
-    if (target) {
-      const i = doc.pages.findIndex((p) => p.id === target)
-      // a link to a deleted page is ignored
-      if (i >= 0 && linked?.hasAttribute('data-zoom')) return zoomInto(i, linked as HTMLElement)
-      if (i >= 0) return go(i, 'forward')
-    } else if (url) {
-      const safe = safeLinkUrl(url)
-      if (safe) window.open(safe, '_blank', 'noopener')
-      return
-    }
+    const place = { pages: doc.pages, index, nextIndex, prevIndex, moves }
+    const follow = (i: number, how: Nav, linked?: Element) =>
+      linked?.hasAttribute('data-zoom') ? zoomInto(i, linked) : go(i, how)
+    if (followLink(e.target as Element, { ...place, go: follow })) return
     // another stop's board in view, where the slide has no element, flies there; Previous
     // comes back along the boards visited (docs/spec/fly-through.md, 11.4)
     if (flyThroughShow && !(e.target as Element).closest?.('[data-el-id]')) {

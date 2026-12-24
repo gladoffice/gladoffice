@@ -72,6 +72,7 @@
     fontScopes.set(editor.doc.id, scope)
   }
   let exporting = $state(false)
+  $effect(() => (exporting ? config.onBusy?.(t('Exporting…')) : undefined))
   let progress = $state<string | null>(null)
   /** why the last export failed, shown in the dialog until the next try */
   let failure = $state<string | null>(null)

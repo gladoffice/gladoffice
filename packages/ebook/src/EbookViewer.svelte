@@ -10,6 +10,7 @@
   import { onMount, untrack } from 'svelte'
   import { whileFront, type FrontSignal } from '@gladoffice/platform/front'
   import { isComposing } from '@gladoffice/ui/composing'
+  import { tabListKeydown } from '@gladoffice/ui/tab-keys'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import type { FoliateBook, FoliateTocItem } from './foliate'
   import { listenersRun, relayLinks, type LinkRelay } from './frame-relay'
@@ -125,13 +126,16 @@
   }
 
   function onKey(event: KeyboardEvent) {
-    if (!view || event.altKey || event.ctrlKey || event.metaKey) return
+    // the panel's tab list took the arrow keys
+    if (!view || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
     // Escape closes the side panel and the appearance: on a phone they lie over the page
     if (event.key === 'Escape' && !isComposing(event) && (panel || appearanceOpen)) {
       event.preventDefault()
+      // back to the button that opened it, whose arrow keys turn the pages too
+      const opener = shell.querySelector<HTMLElement>('.eb-bar [aria-expanded="true"]')
       panel = null
       appearanceOpen = false
-      shell.focus()
+      opener?.focus()
       return
     }
     const target = event.target as HTMLElement | null
@@ -268,7 +272,14 @@
       // page's links and focus (frame-relay.ts)
       pages.set(index, doc)
       if (listenersRun(doc)) relays.delete(index)
-      else relays.set(index, relayLinks(doc))
+      else {
+        relays.set(index, relayLinks(doc))
+        // refocus sends the focus back to the start: Tab passes the page by, or it never gets on
+        ;(doc.defaultView?.frameElement as HTMLElement | null | undefined)?.setAttribute(
+          'tabindex',
+          '-1',
+        )
+      }
     })
     const pages = new Map<number, Document>()
     const relays = new Map<number, LinkRelay>()
@@ -460,13 +471,25 @@
   <div class="eb-main">
     {#if panel}
       <aside class="eb-panel" id={panelId} aria-label={t('sidePanel')}>
-        <div class="eb-tabs" role="tablist">
+        <div
+          class="eb-tabs"
+          role="tablist"
+          tabindex="-1"
+          aria-label={t('sidePanel')}
+          onkeydown={(event) =>
+            tabListKeydown(
+              event,
+              [...event.currentTarget.querySelectorAll<HTMLElement>('[role="tab"]')],
+              getComputedStyle(event.currentTarget).direction === 'rtl',
+            )}
+        >
           {#each ['contents', 'bookmarks', 'notes'] as const as tab (tab)}
             <button
               type="button"
               role="tab"
               class="eb-tab"
               aria-selected={panel === tab}
+              tabindex={panel === tab ? 0 : -1}
               onclick={() => (panel = tab)}>{t(tab)}</button
             >
           {/each}

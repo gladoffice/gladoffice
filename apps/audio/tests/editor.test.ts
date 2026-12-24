@@ -992,6 +992,17 @@ describe('audio editor usability', () => {
     expect(button('Cut').disabled).toBe(false)
   })
 
+  it('a Russian layout selects all, cuts and undoes by the place of the key', async () => {
+    await open(wavFile())
+    press('ф', { ctrlKey: true, code: 'KeyA' })
+    expect(button('Cut').disabled).toBe(false)
+    expect(button('Undo').disabled).toBe(true)
+    press('ч', { ctrlKey: true, code: 'KeyX' })
+    expect(button('Undo').disabled).toBe(false)
+    press('я', { ctrlKey: true, code: 'KeyZ' })
+    expect(button('Undo').disabled).toBe(true)
+  })
+
   it('Space presses a focused button and Play/Pause keeps the focus', async () => {
     const ctx = await open(wavFile())
     press('a', { ctrlKey: true })
