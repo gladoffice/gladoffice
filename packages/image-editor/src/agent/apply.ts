@@ -34,6 +34,7 @@ import {
 } from '../selection'
 import { ellipseMask, feather } from '../selection-shapes'
 import { nearColor } from './near-color'
+import { batchStep } from './batch-step'
 import { canvasSize, type Anchor } from '../size/canvas'
 import { imageSize, ofRatio, type Ratio } from '../size/resize'
 import { turnImage } from '../size/turn'
@@ -136,7 +137,6 @@ type ApplyResult =
   { summary: string[]; changed: boolean; warnings?: ApplyWarning[] } | { failure: OpFailure }
 
 /** shown before a batch's name in the History panel: "AI: Levels" */
-const AI_PREFIX = 'AI' // M: move to the dictionary
 
 type Raw = Record<string, unknown>
 
@@ -982,16 +982,10 @@ export async function applyImageOps(
   const warnings: ApplyWarning[] = []
   try {
     index = 0
-    const step = await doc.group(
-      labelOf(defs[0]!, ops[0] as Raw, env),
-      async () => {
-        for (; index < ops.length; index++)
-          summary.push(
-            await run(doc, defs[index]!, ops[index] as Raw, env, (w) => warnings.push(w)),
-          )
-      },
-      AI_PREFIX,
-    )
+    const step = await batchStep(doc, labelOf(defs[0]!, ops[0] as Raw, env), async () => {
+      for (; index < ops.length; index++)
+        summary.push(await run(doc, defs[index]!, ops[index] as Raw, env, (w) => warnings.push(w)))
+    })
     return { summary, changed: !!step, ...(warnings.length ? { warnings } : {}) }
   } catch (err) {
     if (err instanceof OpError) return failure(err)
