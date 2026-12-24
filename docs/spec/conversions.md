@@ -1752,8 +1752,11 @@ editor behind, so its grid draws nothing`, `an editor still opening is asked aga
   results in the saved file; every `create` and `sheet apply` that changes values) prints
   and renders its results; a stored value is kept, and a workbook with array formulas, one
   the engine cannot load or one the save cannot rewrite goes as it is (build-26 coordinator
-  decision, 2026-12-05). Test (`packages/cli/tests/office-export.test.ts`):
-  `a workbook saved without formula values goes to the editor with the engine values`.
+  decision, 2026-12-05). A formula the engine cannot compute, one `IFERROR` hides too, and
+  every formula that rests on it stay without a value, never with a wrong one (2026-12-24).
+  Test (`packages/cli/tests/office-export.test.ts`):
+  `a workbook saved without formula values goes to the editor with the engine values`,
+  `a formula the engine cannot compute, and what rests on it, prints without a value`.
 - **Which sheets (trial, 2026-12-11).** A workbook's PDF holds every visible sheet in tab
   order, each laid out by its own page setup, as Excel's Print › Entire workbook does;
   `--sheet <name>` (MCP `sheet`) prints that sheet alone, a hidden one too. A name the
