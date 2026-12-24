@@ -56,6 +56,7 @@ interface Writer {
   images: Map<string, DrawnImage | null>
   notes: Set<string>
   textFamilies: Set<string>
+  leftOut: Set<string>
   patternCount: number
 }
 
@@ -90,6 +91,7 @@ export async function exportPdf(
     images: new Map(),
     notes: new Set(),
     textFamilies: new Set(),
+    leftOut: new Set(),
     patternCount: 0,
   }
   const { a, b, c, d, e, f } = pageMatrix
@@ -120,6 +122,8 @@ export async function exportPdf(
           ? { key: 'export.pdf.textFont', vars: { fonts: [...w.textFamilies].sort().join(', ') } }
           : { key: `export.pdf.${note}` },
       )
+  if (w.leftOut.size)
+    notices.push({ key: 'export.pdf.leftOut', vars: { characters: [...w.leftOut].join(' ') } })
   return { bytes: await pdf.save(), notices }
 }
 
@@ -320,10 +324,12 @@ async function drawText(w: Writer, node: TextNode, opacity: number): Promise<voi
     font = await w.pdf.embedFont(key)
     w.fonts.set(key, font)
   }
-  // characters WinAnsi cannot write are left out
-  const text = [...node.text]
-    .filter((char) => font.getCharacterSet().includes(char.codePointAt(0)!))
-    .join('')
+  // characters WinAnsi cannot write are left out, those that show named
+  const drawn = new Set(font.getCharacterSet())
+  let text = ''
+  for (const char of node.text)
+    if (drawn.has(char.codePointAt(0)!)) text += char
+    else if (/[^\p{C}\p{Z}]/u.test(char)) w.leftOut.add(char)
   if (!text) return
   const paint =
     node.fill.kind === 'solid'

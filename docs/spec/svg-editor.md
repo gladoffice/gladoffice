@@ -1398,6 +1398,8 @@ same bytes as the dialog`.
   each kind is said once (a notice in the app, a result warning with code `pdf_export` in
   the CLI): `export.pdf.keptMarkup` (clip paths, masks, filters and other kept SVG markup
   are left out), `export.pdf.textFont` (text in {fonts} is drawn in Helvetica),
+  `export.pdf.leftOut` (names the characters left out, once each, and is there only when a
+  character that shows was),
   `export.pdf.pictures` (pictures other than PNG and JPEG are left out),
   `export.pdf.stopOpacity` (gradient stop transparency is drawn opaque). The PDF tab has
   the file name only (no scale or background: the page is the artboard and its ground);

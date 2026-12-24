@@ -364,7 +364,8 @@ export const en = {
   'export.pdf': 'PDF',
   'export.pdf.keptMarkup':
     'Clip paths, masks, filters and other kept SVG markup are left out of the PDF.',
-  'export.pdf.textFont': 'Text in {fonts} is drawn in Helvetica; characters it lacks are left out.',
+  'export.pdf.textFont': 'Text in {fonts} is drawn in Helvetica.',
+  'export.pdf.leftOut': 'Characters Helvetica does not have are left out: {characters}',
   'export.pdf.pictures': 'Pictures other than PNG and JPEG are left out of the PDF.',
   'export.pdf.stopOpacity': 'Gradient stop transparency is drawn opaque in the PDF.',
   'export.png.outputSize': '{width}×{height} px',
