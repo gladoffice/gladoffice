@@ -263,7 +263,7 @@ async function mergeSourcesIntoCurrent(
                   rangeType: 2,
                 },
               ],
-              width: width.width,
+              value: width.width,
             })
           }
           for (const rowHeight of imported.rowHeights) {

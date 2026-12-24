@@ -817,7 +817,7 @@ listener reads the active sheet's layout for each value change, and none is read
 after the active sheet is removed in the middle of an Undo: a value change after a removal
 threw there, the Undo stopped half way and Undo run left the first merged sheet behind
 (full E2E pass, 2026-11-18). Acceptance: `a merge's undo removes its sheets only after
-clearing them all` (`apps/sheets/tests/shared-agent-merge.test.ts`); E2E `the dock merges
+clearing them all`, `a sheet with set column widths arrives with them` (`apps/sheets/tests/shared-agent-merge.test.ts`); E2E `the dock merges
 attached spreadsheets into the open workbook` (`e2e/web/agent-dock.spec.ts`).
 
 The manifest lists the tool, and the system prompt its guidance (call it first,
