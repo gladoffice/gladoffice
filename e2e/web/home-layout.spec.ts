@@ -275,7 +275,14 @@ async function crossMenuGap(page: Page, button: Locator, menu: Locator): Promise
   await button.hover()
   await expect(menu).toBeVisible()
   // Finish the card's lift before measuring the gap, then use real pointer movement.
-  await page.waitForTimeout(180)
+  await button.evaluate((element) =>
+    Promise.allSettled(
+      document
+        .getAnimations()
+        .filter(({ effect }) => (effect as KeyframeEffect).target?.contains(element))
+        .map((animation) => animation.finished),
+    ),
+  )
   const start = (await button.boundingBox())!
   const end = (await menu.boundingBox())!
   expect(end.y - start.y - start.height).toBeGreaterThanOrEqual(0)

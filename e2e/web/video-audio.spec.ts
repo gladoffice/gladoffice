@@ -172,7 +172,8 @@ test.describe('Record', () => {
     await expect.poll(total).toBe(1)
     await expect(menu.locator('[data-voice-time]')).toBeVisible({ timeout: 10_000 })
     await expect(menu.locator('[data-voice-level]')).toBeVisible()
-    await page.waitForTimeout(1200)
+    // at least a second is recorded
+    await expect(menu.locator('[data-voice-time]')).toHaveText(/0:0[1-9]/)
     await menu.locator('[data-voice-stop]').click()
     await expect(menu).toHaveCount(0, { timeout: 20_000 })
     await expect(voice.locator('[data-clip]')).toHaveCount(1)
