@@ -88,6 +88,17 @@ describe('w:framePr paragraph frames', () => {
     expect(styles.some((s) => s.startsWith('float:'))).toBe(false)
   })
 
+  it('a frame at the right or in the middle is placed in its section, not on a wider canvas', () => {
+    const styles = (xAlign: 'right' | 'center') =>
+      paraFrameCss({ wTwips: 1200, xTwips: 0, yTwips: 0, wrap: 'around', xAlign }, null).styles
+    expect(styles('right')).toContain(
+      'margin-right:max(0px,calc(100% - var(--doc-content-w,100%)))',
+    )
+    expect(styles('center')).toContain(
+      'left:calc(max(0px,calc(100% - var(--doc-content-w,100%)))/-2)',
+    )
+  })
+
   it('maps the three sideways flows to writing modes', () => {
     expect(textFlowCss('tbRl')).toEqual(['writing-mode:vertical-rl'])
     expect(textFlowCss('tbRlV')).toEqual(['writing-mode:vertical-rl', 'text-orientation:sideways'])

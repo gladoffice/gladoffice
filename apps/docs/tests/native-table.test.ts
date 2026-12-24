@@ -562,6 +562,8 @@ describe('native editable tables', () => {
     )
     spec = specOf()
     expect(spec[1].style).toContain('margin-left:auto')
+    // it ends at its section's text column, where the canvas is wider
+    expect(spec[1].style).toContain('margin-right:max(0px,calc(100% - var(--doc-content-w,100%)))')
     expect(spec[1].style).not.toContain('96.7px')
     editor.destroy()
   })

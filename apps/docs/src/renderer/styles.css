@@ -6523,7 +6523,8 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
   float: right;
   width: fit-content;
   max-width: 60%;
-  margin: 0 0 0 12px;
+  /* ends at its section's text column where the canvas is wider (PAST_SECTION, para-frame.ts) */
+  margin: 0 max(0px, calc(100% - var(--doc-content-w, 100%))) 0 12px;
   /* above the following positioned paragraphs, so a click on the picture selects it */
   z-index: 1;
 }
@@ -6540,7 +6541,13 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
 
 .doc-table.doc-table-float-right {
   float: right;
-  margin: 2px 0 6px 12px;
+  margin: 2px max(0px, calc(100% - var(--doc-content-w, 100%))) 6px 12px;
+}
+
+/* takes its inline `left`: only where sections differ in width, as a positioned table is
+   the containing block of the boxes anchored in its cells */
+.doc-page .doc-col-block.doc-table-centered {
+  position: relative;
 }
 
 /* floating table with an over-page row: the engine flows it so the row page-breaks */

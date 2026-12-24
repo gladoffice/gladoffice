@@ -570,7 +570,24 @@ describe('sectionWidthSpecs — differing-width sections wrap at their own conte
     expect(sectionWidthSpecs(blocks, secsList, sectionGeoms(secsList))).toEqual([])
   })
 
-  it('every block wraps at its own section width; tables get vars only; floats are skipped', () => {
+  it('a float has the room and the place of its section, never a width', () => {
+    const secsList = [
+      sec({}),
+      sec({ pageWidth: 16838, pageHeight: 11906, orientation: 'landscape' }),
+    ]
+    const float = el()
+    const blocks = [
+      block(0, 100, { section: 0, el: float, floated: true }),
+      block(100, 100, { section: 1, el: el() }),
+    ]
+    const [spec] = sectionWidthSpecs(blocks, secsList, sectionGeoms(secsList))
+    expect(spec.el).toBe(float)
+    expect(spec.contentWPx).toBeCloseTo(((11906 - 2880) / 1440) * 96, 1)
+    expect(spec.pageDx).toBeCloseTo(((16838 - 11906) / 1440 / 2) * 96, 1)
+    expect(spec.widthPx).toBeUndefined()
+  })
+
+  it('every block wraps at its own section width; tables get vars only', () => {
     const landscape = sec({
       pageWidth: 16838,
       pageHeight: 11906,
@@ -586,7 +603,6 @@ describe('sectionWidthSpecs — differing-width sections wrap at their own conte
       block(0, 100, { section: 0, el: el() }),
       block(100, 100, { section: 1, el: para }),
       block(200, 100, { section: 1, el: table }),
-      block(300, 100, { section: 1, el: el(), floated: true }),
       block(400, 100, { section: 2, el: el() }),
     ]
     const specs = sectionWidthSpecs(blocks, secsList, sectionGeoms(secsList))
@@ -3571,7 +3587,11 @@ describe('computeSectionedSlicesF2 — multi-column flow', () => {
       260,
       out,
     )
-    expect(out.colWrapRequests).toContainEqual({ blockTop: 180, headWidthPx: 100, tailWidthPx: 300 })
+    expect(out.colWrapRequests).toContainEqual({
+      blockTop: 180,
+      headWidthPx: 100,
+      tailWidthPx: 300,
+    })
   })
 
   it('a region opened on a shorter host page is bounded by the host capacity (prod-sas 043)', () => {

@@ -477,9 +477,9 @@ export function blockInlineExtraPx(el: HTMLElement): number {
  * that disagrees needs both its own wrap width and an x offset back onto its
  * own left margin — otherwise every later page keeps the cover's margin-less
  * text column. Every block gets an explicit width (not just the differing
- * sections'): preview clones render into per-section wrap widths, so any
- * container-relative block would reflow there. Tables keep their inline min()
- * width and get the section geometry via --doc-content-w / --doc-margin-* instead.
+ * sections'), as the canvas and every preview clone are as wide as the widest
+ * section needs. Tables and floats keep their own width and get the section
+ * geometry via --doc-content-w / --doc-margin-* instead.
  * Pages narrower than the shared paper (the widest section) are centered on it
  * like Word: their blocks carry that page offset as pageDx.
  */
@@ -505,7 +505,7 @@ export function sectionWidthSpecs(
   if (canvasW === undefined || !geoms.some((_, i) => differsAt(i))) return []
   const specs: ColumnBlockPlacement[] = []
   for (const b of blocks) {
-    if (!b.el || b.floated) continue
+    if (!b.el) continue
     const si = Math.max(0, Math.min(b.section ?? 0, geoms.length - 1))
     const w = geoms[si]?.contentWidth
     if (w === undefined) continue
@@ -521,9 +521,9 @@ export function sectionWidthSpecs(
       marginLeftPx: set ? twipsToPx(set.marginLeft) : 0,
       marginRightPx: set ? twipsToPx(set.marginRight) : 0,
     }
-    // blocks with an own inline width (tables, textboxes) size themselves;
+    // floats and blocks with an own inline width (tables, textboxes) size themselves;
     // paragraphs get the section width minus their indent margins
-    if (!isTableBlock(b.el) && !b.el.style.width) {
+    if (!b.floated && !isTableBlock(b.el) && !b.el.style.width) {
       const cs = getComputedStyle(b.el)
       spec.widthPx = w - (parseFloat(cs.marginLeft) || 0) - (parseFloat(cs.marginRight) || 0)
     }

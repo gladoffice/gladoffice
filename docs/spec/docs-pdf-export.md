@@ -57,6 +57,16 @@ export waits or renders hides it until the export ends (Progress above).
   orientations keep them in one file. Margins, columns, headers and footers (with
   their page numbers and first/even variants), notes, tables, images, shapes,
   watermarks and borders appear as laid out in the preview.
+- **Every word stands on one sheet, once.** The pages are measured on the editor's canvas,
+  whose column is as wide as the widest section needs, and each sheet shows a window of a
+  copy of the document. The copy is therefore laid out at the canvas's column width on every
+  sheet, whatever the width of the sheet's own section: laid out at the section's width, a
+  box that stood beside a float on the canvas dropped below it, and the lines after it slid
+  out of every window (until 2026-12-24 a portrait page next to a landscape one could lose
+  its last paragraphs). A block that ends at the right or stands in the middle takes its
+  place from its own section's text column (`--doc-content-w`), on the canvas and on the
+  sheet: floats, frames and tables at the right, centred frames and tables. Outside Print
+  Layout the blocks carry no section width, and a sheet's copy has its section's.
 - Every sheet paints the document's page colour, including `w:background` in an
   opened DOCX, in both the preview and the PDF copy. Text-relative page borders
   measure `w:space` in points (at most 31) to the border's inner edge. A header
@@ -414,6 +424,15 @@ Browser (`e2e/web/docs-pdf-export.spec.ts`, Chromium):
 Browser (`e2e/web/docs-print.spec.ts`, Chromium):
 
 - `Docs preview browser keeps rich page content, exports a PDF and prints`
+
+Every word on one sheet, once: `Docs prints every word once in a document of two page
+widths: …` (`e2e/web/docs-print-text.spec.ts`, five small documents: a text box beside a
+hanging picture; a picture, a frame and a floating table at the right; a right-aligned table
+over a page), `Docs preview lays every sheet out at the width the pages were measured at`
+(`apps/docs/tests/svelte-pagination-preview.test.ts`) and `a float has the room and the place
+of its section, never a width` (`apps/docs/tests/pagination.test.ts`). The same reader goes
+over a corpus of real files with `tools/docs-fidelity/print-text.mjs` (its README, Printed
+text).
 
 ## Bookmarks
 

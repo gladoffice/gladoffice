@@ -12,6 +12,9 @@ export function textFlowCss(dir: TextFlowDirection | null | undefined): string[]
 
 const pt = (twips: number) => `${(twips / 20).toFixed(2)}pt`
 
+/** What the canvas leaves at the right of a section narrower than its widest one */
+export const PAST_SECTION = 'max(0px,calc(100% - var(--doc-content-w,100%)))'
+
 /**
  * Inline styles + classes for a w:framePr paragraph. The frame is a fixed-width
  * box floated at its horizontal position (page-anchored x is measured from the
@@ -50,7 +53,9 @@ export function paraFrameCss(
       styles.push(`margin-${side === 'left' ? 'right' : 'left'}:${pt(frame.hSpaceTwips)}`)
   }
   if (frame.xAlign === 'center') {
-    styles.push('margin-left:auto', 'margin-right:auto')
+    styles.push('margin-left:auto', 'margin-right:auto', `left:calc(${PAST_SECTION}/-2)`)
+  } else if (side === 'right') {
+    styles.push(`margin-right:${PAST_SECTION}`)
   } else if (!frame.xAlign) {
     const x = pt(frame.xTwips)
     styles.push(

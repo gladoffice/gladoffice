@@ -1,0 +1,155 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * In the Docs editor's frame with the print preview open: the words of the document that no
+ * sheet shows, shows cut, or that several sheets show. The preview is what Print and Export PDF
+ * write. Self-contained, as `frame.evaluate(readPrintedText)` sends its source.
+ *
+ * Every sheet holds a clone of the document behind a window, so a word is known by its block
+ * and its place in it, and is on a sheet when most of its box lies inside the window.
+ */
+export function readPrintedText() {
+  /** drawn by the editor or again on each page: no part of the document's text */
+  const CHROME =
+    '.page-gap, .page-gap-inline, .page-float-host, .page-repeat-header, .page-float-carry, ' +
+    '.page-hf, .page-margin-annotations, .doc-protected-label, .doc-sectbreak-label, ' +
+    '.doc-field-pagebreak, .doc-move-handle, .img-resize-handle, .doc-formula-edit, ' +
+    '.ProseMirror-widget, .katex-mathml, script, style'
+  const styles = new Map()
+  const styleOf = (el) => {
+    let style = styles.get(el)
+    if (!style) {
+      const cs = getComputedStyle(el)
+      style = {
+        absolute: cs.position === 'absolute' || cs.position === 'fixed',
+        holds: cs.position !== 'static' || cs.transform !== 'none',
+        clips: cs.overflowY !== 'visible' || cs.overflowX !== 'visible',
+        hidden: cs.visibility !== 'visible' || cs.opacity === '0' || cs.display === 'none',
+      }
+      styles.set(el, style)
+    }
+    return style
+  }
+  const cross = (a, b) => ({
+    left: Math.max(a.left, b.left),
+    top: Math.max(a.top, b.top),
+    right: Math.min(a.right, b.right),
+    bottom: Math.min(a.bottom, b.bottom),
+  })
+  const EVERYWHERE = { left: -1e9, top: -1e9, right: 1e9, bottom: 1e9 }
+  /** what the overflow of the elements from `el` up to `root` leaves to see */
+  const windowOf = (el, root) => {
+    let box = EVERYWHERE
+    let escaped = false
+    for (let e = el; e && e !== root; e = e.parentElement) {
+      const style = styleOf(e)
+      if (escaped && style.holds) escaped = false
+      if (style.clips && !escaped) box = cross(box, e.getBoundingClientRect())
+      if (style.absolute) escaped = true
+    }
+    return box
+  }
+  /** calls `each(n, word, share, node)` for the words of `block`, with the share of its box to see */
+  const eachWord = (block, root, near, each) => {
+    const range = document.createRange()
+    const walker = document.createTreeWalker(
+      block,
+      NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT,
+      (node) =>
+        node.nodeType === 1 && node.matches(CHROME)
+          ? NodeFilter.FILTER_REJECT
+          : NodeFilter.FILTER_ACCEPT,
+    )
+    const windows = new Map()
+    let n = 0
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (node.nodeType !== 3) continue
+      const parent = node.parentElement
+      for (const match of node.nodeValue.matchAll(/\S+/g)) {
+        const at = n++
+        if (styleOf(parent).hidden) continue
+        range.setStart(node, match.index)
+        range.setEnd(node, match.index + match[0].length)
+        const rect = range.getClientRects()[0]
+        if (!rect || rect.width < 0.5 || rect.height < 0.5) continue
+        if (near && (rect.bottom < near.top || rect.top > near.bottom)) continue
+        if (!windows.has(parent)) windows.set(parent, windowOf(parent, root))
+        const seen = cross(rect, windows.get(parent))
+        const share = seen.right <= seen.left ? 0 : (seen.bottom - seen.top) / rect.height
+        each(at, match[0], Math.max(0, share))
+      }
+    }
+  }
+  const blocksOf = (content) => {
+    const seen = new Map()
+    return [...content.children].flatMap((block) => {
+      if (block.matches(CHROME) || block.matches('.pv-prune-spacer')) return []
+      const idx = block.getAttribute('data-idx')
+      const name = `${block.localName}:${idx ?? block.textContent}`
+      const nth = seen.get(name) ?? 0
+      seen.set(name, nth + 1)
+      return [{ block, key: `${name}:${nth}` }]
+    })
+  }
+
+  // the Print dialog keeps the preview hidden behind it: only text hidden on its sheet is gone
+  const preview = document.querySelector('.pagination-preview')
+  const { visibility } = preview.style
+  preview.style.visibility = 'visible'
+
+  const editor = document.querySelector('.editor-scroll .tiptap')
+  /** block and place → the sheets that show the word, and the best share shown */
+  const words = new Map()
+  for (const { block, key } of blocksOf(editor))
+    eachWord(block, editor, null, (n, text, share) => {
+      if (share >= 0.5) words.set(`${key}#${n}`, { text, block: key, on: [], share: 0 })
+    })
+
+  const sheets = [...preview.querySelectorAll('.pv-page')]
+  sheets.forEach((sheet, page) => {
+    const paper = sheet.getBoundingClientRect()
+    for (const content of sheet.querySelectorAll('.pv-content')) {
+      const clip = content.closest('.pv-clip')
+      const repeated = !!clip.nextElementSibling?.matches('.pv-clip')
+      for (const { block, key } of blocksOf(content)) {
+        const box = block.getBoundingClientRect()
+        const outside = box.bottom < paper.top || box.top > paper.bottom
+        if (outside && !block.querySelector('.doc-textbox, .doc-img-wrap')) continue
+        eachWord(block, sheet, paper, (n, text, share) => {
+          const word = words.get(`${key}#${n}`)
+          if (!word || word.text !== text) return
+          word.share = Math.max(word.share, share)
+          if (share >= 0.5 && !repeated && word.on.at(-1) !== page + 1) word.on.push(page + 1)
+        })
+      }
+    }
+  })
+  preview.style.visibility = visibility
+
+  /** the words in a row, as one text with its block */
+  const joined = (list) => {
+    const out = []
+    for (const { block, text, on, place, share } of list) {
+      const last = out.at(-1)
+      if (last?.block === block && last.place === place - 1 && String(last.on) === String(on))
+        Object.assign(last, { text: `${last.text} ${text}`, place, words: last.words + 1 })
+      else out.push({ block, text, on, place, words: 1, share: Math.round(share * 100) / 100 })
+    }
+    return out
+  }
+  const list = [...words.values()].map((word, place) => ({ ...word, place }))
+  // the lines just before a word that is on no sheet say where it is missing
+  const pageBefore = (place) => list.slice(0, place).findLast((w) => w.on.length)?.on[0] ?? 0
+  const notes = editor.querySelectorAll('sup.doc-note-ref[data-note-kind="footnote"]').length
+  return {
+    pages: sheets.length,
+    words: list.length,
+    missing: joined(list.filter((w) => !w.on.length)).map((m) => ({
+      ...m,
+      after: pageBefore(m.place),
+    })),
+    cut: joined(list.filter((w) => w.on.length && w.share < 0.75)),
+    doubled: joined(list.filter((w) => w.on.length > 1)),
+    notes,
+    notesPrinted: preview.querySelectorAll('.pv-footnotes .pv-footnote').length,
+  }
+}
