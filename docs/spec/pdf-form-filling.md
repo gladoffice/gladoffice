@@ -8,7 +8,9 @@ there is no additional document, history, or pending-value store.
 
 Outside the app, `gladoffice pdf read` lists the fields and `pdf apply` fills, resets and
 flattens them with the same engine functions ([pdf-agent.md](pdf-agent.md#command-line-and-mcp));
-form scripts do not run there.
+form scripts do not run there. Reset empties every field, read-only ones too; a default value in the
+file (`/DV`) is not read (`Reset empties a form that has lists of several choices, filled, empty or
+read-only`, `apps/pdf/tests/engine/headless-form-fields.test.ts`).
 
 Navigation uses page order then widget annotation order. Read-only fields,
 unknown fields and push buttons are excluded. Widgets sharing a fully qualified
