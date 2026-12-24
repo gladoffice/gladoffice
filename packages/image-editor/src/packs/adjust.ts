@@ -5,12 +5,13 @@
 import HistoryPanel from '../HistoryPanelLazy.svelte'
 import type { PictureDoc } from '../doc'
 import type { CommandDef, Pack, CommandSurface, ToolContext } from '../tools/context'
+import { onUse } from './load'
 
 /** runs the adjustment `id` of the registry on the active layer: its dialog, or at once */
 const runAdjustment =
   (id: string) =>
   async (ctx: ToolContext, surface?: CommandSurface): Promise<void> =>
-    (await import('../adjust/session.svelte')).openAdjustment(ctx, id, surface)
+    (await (await onUse()).adjustments()).openAdjustment(ctx, id, surface)
 
 /**
  * why the auto adjustments cannot run on the active layer (the disabled row's tooltip, a
@@ -39,7 +40,7 @@ const autoOnly = {
 const runAuto =
   (kind: 'autoTone' | 'autoColor') =>
   async (ctx: ToolContext, surface?: CommandSurface): Promise<void> =>
-    (await import('../adjust/session.svelte')).autoLevels(ctx, kind, surface)
+    (await (await onUse()).adjustments()).autoLevels(ctx, kind, surface)
 
 const commands: CommandDef[] = [
   // Photoshop's keys for them (docs/spec/image-editor.md, Auto adjustments)
@@ -66,7 +67,7 @@ const commands: CommandDef[] = [
     dialog: true,
     ...autoOnly,
     run: async (ctx, surface) =>
-      (await import('../adjust/session.svelte')).openAutoEnhance(ctx, surface),
+      (await (await onUse()).adjustments()).openAutoEnhance(ctx, surface),
   },
   {
     id: 'brightnessContrast',

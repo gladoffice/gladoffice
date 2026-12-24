@@ -9,7 +9,7 @@
         "packages/audio-core/src/ops-sound.ts",
         "packages/audio-core/src/op-notes.ts"
       ],
-      "pattern": "^  (?!properties)([a-zA-Z]+): \\{",
+      "pattern": "^  (?!properties|name:)([a-zA-Z]+): \\{",
       "flags": "m",
       "prefix": "op.",
       "min": 24

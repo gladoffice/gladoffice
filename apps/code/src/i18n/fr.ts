@@ -55,6 +55,8 @@ export default {
   reopenWithEncoding: 'Rouvrir avec l’encodage',
   saveWithEncoding: 'Enregistrer avec l’encodage',
   lineEndingPicker: 'Fins de ligne',
+  invalidBytes:
+    'Certains octets ne sont pas du texte {encoding} et s’affichent sous la forme �. Le premier enregistrement demande l’emplacement, l’original reste donc tel quel.',
   notInEncoding:
     'Non enregistré : certains caractères ne sont pas représentables en {encoding}. Choisissez un autre encodage dans « Enregistrer avec l’encodage ».',
   convertFailed: 'Non enregistré en {format} : {reason}',

@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/editors/spreadsheet.md, Moved blocks: a table dragged whole goes along on the
 // screen and in the file; a part of one stays, and no table lands on another.
-import { afterAll, afterEach, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { TableManager } from '@univerjs/preset-sheets-table'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
-import { editWorkbook } from './helpers/edit-workbook'
+import { editWorkbook, madeWorkbook } from './helpers/edit-workbook'
 import { InProcessWorker } from './helpers/in-process-worker'
 import { withTable } from './helpers/table-workbook'
 
@@ -35,7 +36,7 @@ const onScreen = () =>
         endRow - startRow + 1,
         endColumn - startColumn + 1,
       )
-      const names = table.toJSON().columns.map((column) => column.displayName)
+      const names = table.getTableInfo().columns.map((column) => column.displayName)
       return `${area.getA1Notation()} ${names.join()}`
     })
 const saved = async () => {
@@ -109,5 +110,61 @@ describe('a table dragged on its sheet', () => {
     expect(f.state.editJournal.tableAdds[0]!.area).toMatchObject({ startRow: 0, startColumn: 5 })
     await f.runtime.univerAPI.executeCommand('univer.command.redo')
     expect((await saved()).tables[1]).toEqual(['H5:H7', 'H5:H7', 'Region'])
+  })
+
+  it('a column inserted in it stays in its place, and formulas go on reading it by name', async () => {
+    f = await editWorkbook(client, withTable())
+    f.worksheet.getRange('F1:G3').setValues([
+      ['Region', 'Sum'],
+      ['North', 4],
+      ['South', 5],
+    ])
+    await f.runOps([{ op: 'add_table', sheetId: 'data', range: 'F1:G3', name: 'Regions' }] as never)
+    f.worksheet.insertColumnsBefore(6, 1)
+    f.worksheet.getRange('A20').setValue({ f: '=SUM(Regions[Sum])' })
+    const reads = (sum: number) =>
+      vi.waitFor(() => expect(f.worksheet.getRange('A20').getValue()).toBe(sum), 5000)
+    await reads(9)
+    const columns = onScreen()[1]!.split(' ').slice(1).join(' ')
+    expect(columns).toMatch(/^Region,.*,Sum$/)
+
+    await drag('F1:H3', 'F12:H14')
+    expect(onScreen()[1]).toBe(`F12:H14 ${columns}`)
+    f.worksheet.getRange('H13').setValue(6)
+    await reads(11)
+    await f.runtime.univerAPI.executeCommand('univer.command.undo')
+    await f.runtime.univerAPI.executeCommand('univer.command.undo')
+    expect(onScreen()[1]).toBe(`F1:H3 ${columns}`)
+    await reads(9)
+  })
+})
+
+describe('the filter of the sheet', () => {
+  const filter = (ref: string, sort: string, by: string) =>
+    `<autoFilter ref="${ref}"><filterColumn colId="1"><top10 val="3"/></filterColumn><sortState ref="${sort}"><sortCondition ref="${by}"/></sortState></autoFilter>`
+  const inFile = async () => /<autoFilter.*<\/autoFilter>/.exec((await saved()).sheet)?.[0]
+  const [whole, own] = ['A1:D10', filter('A1:D10', 'A2:D10', 'B2:B10')]
+
+  it.each([
+    [
+      'goes along with a block that holds it',
+      whole,
+      'F1:I10',
+      filter('F1:I10', 'F2:I10', 'G2:G10'),
+    ],
+    ['also over its own cells', whole, 'B3:E12', filter('B3:E12', 'B4:E12', 'C4:C12')],
+    ['stays when its header does', 'A2:D10', 'F2:I10', own],
+    ['stays when a block covers it', 'F1:I10', whole, own],
+  ])('%s, on the screen and in the file', async (_title, from, to, expected) => {
+    f = await editWorkbook(client, madeWorkbook(own))
+    await drag(from, to)
+    const history = (id: string) => f.runtime.univerAPI.executeCommand(`univer.command.${id}`)
+    const onScreen = () => f.worksheet.getFilter()!.getRange().getA1Notation()
+    await history('undo')
+    expect(onScreen()).toBe(whole)
+    expect(await inFile()).toBe(own)
+    await history('redo')
+    expect(expected).toContain(`<autoFilter ref="${onScreen()}">`)
+    expect(await inFile()).toBe(expected)
   })
 })

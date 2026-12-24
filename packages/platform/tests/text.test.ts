@@ -6,6 +6,9 @@ import {
   encodeText as encodeUnicodeText,
   isTextFile as isUnicodeTextFile,
   LEGACY_ENCODING_BY_LANG,
+  TEXT_ENCODING_LABELS,
+  TEXT_ENCODINGS,
+  type TextEncodingName,
 } from '../src/text'
 import { decodeText, detectLegacyEncoding, encodeText, isTextFile } from '../src/text-legacy'
 
@@ -164,6 +167,36 @@ describe('text files', () => {
     })
   })
 
+  it('long Chinese, Japanese and Korean UTF-16 without a BOM is detected in both byte orders', () => {
+    const texts = [
+      '他一共说了三次：“今天天气很好，我们去公园吧。”她回答：“好啊——不过要早点回来……”\r\n',
+      '　第一章　一九八四年の春、東京の人口はとても多いです。システムの設定を開きます。\r\n',
+      '회의는 내일 오전 열 시에 시작합니다. 자료를 가져오세요.\n',
+      '一二三',
+    ]
+    for (const line of texts)
+      for (const text of [line, line.repeat(400), `name${line.repeat(400)}`])
+        for (const encoding of ['utf-16le', 'utf-16be'] as const)
+          expect(decodeText(encodeText(text, encoding, false)), `${encoding}: ${line}`).toEqual({
+            text,
+            encoding,
+            bom: false,
+          })
+  })
+
+  it('binary that is even in length and holds letters or Chinese is not read as UTF-16', () => {
+    const strings = (text: string) =>
+      Uint8Array.from([...new TextEncoder().encode(text.repeat(50))].concat(0, 0))
+    expect(decodeText(strings('render\0update\0onclose\0value\0'))).toBeNull()
+    expect(decodeText(strings('打开\0保存\0关闭文件\0'))).toBeNull()
+    const gbk = encodeText('打开文件\0保存\0', 'gb18030', false)!
+    expect(
+      decodeText(Uint8Array.from({ length: 6000 }, (_, at) => gbk[at % gbk.length]!)),
+    ).toBeNull()
+    const letters = Uint8Array.from({ length: 4000 }, (_, at) => (at % 97 === 0 ? 1 : 0x61))
+    expect(decodeText(letters)).toBeNull()
+  })
+
   it('GB18030 text with only a few four-byte characters is not read as UTF-16', () => {
     for (const text of ['😀', '😀🎉', 'ok 👍', '🌍🚀✨', '✨', '☀']) {
       const encoded = encodeText(text, 'gb18030', false)!
@@ -190,6 +223,32 @@ describe('text files', () => {
     }
   })
 
+  it('every encoding offered reads and writes back the text of its languages', () => {
+    const texts: Partial<Record<TextEncodingName, string>> = {
+      'windows-1250': 'Příliš žluťoučký kůň – „Zażółć gęślą jaźń”',
+      'windows-1251': 'Привет, „мир“ – їжак № 5',
+      'windows-1253': 'Άνοιγμα αρχείου – Καλημέρα',
+      'windows-1254': 'İstanbul’da ığdır şöför',
+      'windows-1255': 'שלום עולם – ₪5',
+      'windows-1256': 'مرحبا بالعالم، گچ',
+      'windows-1257': 'Ąžuolas, šķūnis, õhtu',
+      // Vietnamese as the code page holds it: a tone mark is a character of its own
+      'windows-1258': 'Đươ\u0300ng phô\u0301',
+      'windows-874': 'สวัสดีชาวโลก',
+      'iso-8859-2': 'Žluťoučký kůň, jaźń',
+      'koi8-r': 'Привет, мир',
+      'euc-jp': 'これは日本語、ｶﾅ',
+    }
+    for (const encoding of TEXT_ENCODINGS) {
+      expect(TEXT_ENCODING_LABELS[encoding]).toBeTruthy()
+      const text = texts[encoding] ?? 'plain'
+      const encoded = encodeText(text, encoding, false)
+      expect(encoded, encoding).not.toBeNull()
+      expect(decodeTextAs(encoded!, encoding).text, encoding).toBe(text)
+    }
+    expect(Object.keys(texts).filter((name) => !TEXT_ENCODINGS.some((e) => e === name))).toEqual([])
+  })
+
   it('a character the encoding cannot hold makes encodeText return null', () => {
     expect(encodeText('한국어', 'windows-1252', false)).toBeNull()
     expect(encodeText('emoji 😀', 'shift_jis', false)).toBeNull()
@@ -209,7 +268,14 @@ describe('text files', () => {
 
   it('decodeTextAs reads the bytes in the named encoding and never fails', () => {
     expect(decodeTextAs(bytes(0x63, 0x61, 0x66, 0xe9), 'windows-1252').text).toBe('café')
-    expect(decodeTextAs(bytes(0x63, 0x61, 0x66, 0xe9), 'utf-8').text).toBe('caf\ufffd')
+    expect(decodeTextAs(bytes(0x63, 0x61, 0x66, 0xe9), 'utf-8')).toEqual({
+      text: 'caf\ufffd',
+      encoding: 'utf-8',
+      bom: false,
+      lossy: true,
+    })
+    // a U+FFFD the file itself holds loses nothing
+    expect(decodeTextAs(bytes(0xef, 0xbf, 0xbd), 'utf-8').lossy).toBeUndefined()
     expect(decodeTextAs(bytes(0xef, 0xbb, 0xbf, 0x41), 'utf-8')).toEqual({
       text: 'A',
       encoding: 'utf-8',

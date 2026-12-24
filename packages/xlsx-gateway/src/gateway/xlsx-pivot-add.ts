@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import { elementMarkup, readRelationships } from '@gladoffice/ooxml-repair/opc'
 import { appendToWorkbookChild, workbookElements } from '../glad/xlsx-workbook-xml'
+import { CELL_TEXT_MAX, cutText, longTextAttribute } from '../glad/excel-limits'
 import { isTrueBooleanCell } from './xlsx-escapes'
 import { ensureRelationshipNamespace } from './xlsx-namespace'
 import { columnLabel } from '../domain/cell-address'
@@ -734,8 +735,10 @@ export function buildCacheDefinitionXml(
       const sharedItems =
         items.length === 0
           ? '<sharedItems/>'
-          : `<sharedItems count="${items.length}">` +
-            items.map((item) => `<s v="${escapeAttribute(item)}"/>`).join('') +
+          : `<sharedItems count="${items.length}"${longTextAttribute(items)}>` +
+            items
+              .map((item) => `<s v="${escapeAttribute(cutText(item, CELL_TEXT_MAX))}"/>`)
+              .join('') +
             '</sharedItems>'
       return `<cacheField name="${escapeAttribute(name)}" numFmtId="0">${sharedItems}</cacheField>`
     })

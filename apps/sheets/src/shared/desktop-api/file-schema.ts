@@ -109,7 +109,7 @@ export const filterColumnStateSchema = z
     /// What the file's <filterColumn> says when the grid has no form for it.
     file: z.string().optional(),
     /// Filter values are cell texts, so they share the cell's 32,767 cap.
-    values: z.array(z.string().max(32_767)).max(10_000).optional(),
+    values: z.array(z.string().max(32_767)).optional(),
     blank: z.boolean().optional(),
     customs: z
       .object({

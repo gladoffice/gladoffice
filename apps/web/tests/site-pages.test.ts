@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto'
 import { resolve } from 'node:path'
 import { htmlDir, htmlLang, LANGS, type Lang } from '@gladoffice/i18n'
 import { JSDOM, type DOMWindow } from 'jsdom'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { render } from 'svelte/server'
 import { loadShellComponents } from '../config/topbar-renderer'
 import {
@@ -1153,8 +1153,7 @@ describe('site pages', () => {
     summary.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }))
     expect(menu.open).toBe(true)
     menu.dispatchEvent(Object.assign(new Event('pointerleave'), { pointerType: 'mouse' }))
-    await new Promise((resolve) => dom.window.setTimeout(resolve, 280))
-    expect(menu.open).toBe(false)
+    await vi.waitFor(() => expect(menu.open).toBe(false))
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }))
     summary.focus()
     expect(menu.open).toBe(true)

@@ -6,6 +6,7 @@
 /// Highlight styles intern as new dxf entries in the stylesheet.
 import { placeSheetChild } from '../glad/sheet-children'
 import { escapeAttribute, escapeElementText } from '@gladoffice/ooxml-repair/opc'
+import { joinLongTexts } from '../glad/excel-limits'
 import { onOtherCells } from '../glad/linked-rules'
 import { parseRange } from '../domain/cell-address'
 import { areasOverlap } from '../domain/pivot-layout'
@@ -388,7 +389,8 @@ function highlightRule(
   const value = rule.value
   const operator = typeof rule.operator === 'string' ? rule.operator : undefined
   const element = (attrs: string, formulas: readonly string[] = []): string => {
-    const body = formulas.map((formula) => `<formula>${escapeXmlText(formula)}</formula>`).join('')
+    const texts = formulas.map((formula) => escapeXmlText(joinLongTexts(formula)))
+    const body = texts.map((text) => `<formula>${text}</formula>`).join('')
     return body === '' ? `<cfRule ${attrs}/>` : `<cfRule ${attrs}>${body}</cfRule>`
   }
   switch (subType) {

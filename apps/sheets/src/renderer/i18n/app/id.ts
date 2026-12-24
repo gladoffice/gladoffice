@@ -405,6 +405,7 @@ export const id = {
   appSelectTargetCellFirst: 'Pilih sel target dahulu.',
   appConsolidateBadRef: 'Referensi tidak valid: {ref}.',
   appNoSheetNamed: 'Tidak ada lembar bernama "{name}".',
+  appSheetNameChanged: 'Excel tidak menerima nama lembar tersebut. Namanya sekarang “{name}”.',
   appConsolidateEmptySources: 'Area sumber kosong semua.',
   appConsolidateOverlap: 'Area keluaran tumpang-tindih dengan area sumber — pilih sel target lain.',
   appConsolidateWriteFailed: 'Tidak dapat menulis hasil konsolidasi.',
@@ -590,6 +591,14 @@ export const id = {
   appSavingAs: 'Menyimpan sebagai {format}…',
   appThreadsBecameNotes:
     'Utas komentar yang diedit disimpan sebagai catatan, tanpa tanggal dan tanda “terselesaikan”: {count}',
+  appFormulaTooLong:
+    'Excel menerima paling banyak 8.192 karakter dalam rumus. Rumus ini tidak dimasukkan.',
+  appCellTextCut:
+    'Excel menampung paling banyak 32.767 karakter dalam satu sel. Teks dipotong di situ, dan format di dalamnya tidak disertakan.',
+  appHfTooLong:
+    'Bagian kiri, tengah, dan kanan dapat memuat total 255 karakter, termasuk kode bidangnya. Persingkat salah satunya.',
+  appSaveErrAt:
+    'Buku kerja tidak disimpan karena file Excel tidak dapat memuat isi di {place}. Ubah atau urungkan isinya, lalu simpan lagi.',
   appSaveFailed: 'Tidak dapat menyimpan buku kerja.',
   appCfRuleUnsaveable:
     'Aturan pemformatan bersyarat ini tidak dapat disimpan ke xlsx — gunakan jenis aturan lain.',

@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Move } from '../src/glad/move-references'
 import { moveSheetParts } from '../src/glad/move-sheet'
+import { shiftDefinedNames } from '../src/gateway/xlsx-structure'
 
 const sheet = (around: string, before = '') =>
   `<worksheet xmlns:x14="x">${before}<sheetData><row r="1"><c r="A1"><f>A9</f></c></row></sheetData>${around}</worksheet>`
@@ -36,7 +37,7 @@ const drag = (from: number, count: number, before: number): Move => ({
   count,
   before,
 })
-const block: Move = {
+const block: Extract<Move, { kind: 'block' }> = {
   kind: 'block',
   sheet: 'Data',
   from: { startRow: 1, endRow: 3, startColumn: 0, endColumn: 1 },
@@ -199,13 +200,13 @@ describe('dragged rows and blocks', () => {
     expect(after(rows + columns, change('delete', 'row', 0))).toBe(rows.replace('4', '3') + columns)
   })
 
-  it('a block takes its links, ranges, rules and sparkline along; merges, filter and breaks stay', () => {
+  it('a block takes its links, ranges, rules and sparkline along; merges and breaks stay', () => {
     const element = (ref: string, link = ref) =>
       `<hyperlinks><hyperlink ref="${link}" display="d"/></hyperlinks>` +
       `<ignoredErrors><ignoredError sqref="${ref}"/></ignoredErrors>` +
       cf(ref, `${ref}=1`)
     const stay =
-      '<autoFilter ref="A2:B4"/><mergeCells count="1"><mergeCell ref="A2:B2"/></mergeCells>' +
+      '<mergeCells count="1"><mergeCell ref="A2:B2"/></mergeCells>' +
       '<rowBreaks count="1"><brk id="2"/></rowBreaks>'
     expect(after(stay + element('A2'), block)).toBe(stay + element('E2'))
     // what stood where the block lands is overwritten
@@ -226,5 +227,25 @@ describe('a filter', () => {
   it('goes with its header row', () => {
     expect(after(filter('B2:E9', 0), change('delete', 'row', 1))).toBe('')
     expect(after(filter('B2:E9', 0), change('delete', 'row', 2))).toBe(filter('B2:E8', 0))
+  })
+
+  it('goes along with a block that holds it, and stays under any other', () => {
+    expect(after(filter('A2:B4', 1), block)).toBe(filter('E2:F4', 1))
+    expect(after(filter('A1:B4', 1), block)).toBe(filter('A1:B4', 1))
+    expect(after(filter('E2:F4', 1), block)).toBe(filter('E2:F4', 1))
+  })
+
+  it('and its hidden name agree on where it stands; the print area stays', () => {
+    const names = (filter: string) =>
+      `<workbook><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Data!${filter}</definedName><definedName name="_xlnm.Print_Area" localSheetId="0">Data!$A$2:$B$4</definedName></definedNames></workbook>`
+    const op = {
+      kind: 'move-range',
+      from: block.from,
+      to: { startRow: 1, endRow: 3, startColumn: 4, endColumn: 5 },
+    } as const
+    const moved = (filter: string) => shiftDefinedNames(names(filter), 'Data', [op])
+    expect(moved('$A$2:$B$4')).toBe(names('$E$2:$F$4'))
+    expect(moved('$A$1:$B$4')).toBe(names('$A$1:$B$4'))
+    expect(moved('$E$2:$F$4')).toBe(names('$E$2:$F$4'))
   })
 })
