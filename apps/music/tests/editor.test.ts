@@ -1030,8 +1030,13 @@ describe('music editor interaction fixes', () => {
     flushSync()
     const field = host.querySelector<HTMLInputElement>('input.music-title-field')!
     expect(field.value).toBe(before)
-    // Escape keeps the old title
+    // Escape keeps the old title; an input method's own Escape is not that
     field.value = 'Gone'
+    field.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', isComposing: true, bubbles: true }),
+    )
+    flushSync()
+    expect(host.querySelector('input.music-title-field')).toBe(field)
     field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
     flushSync()
     expect(controller.doc.meta.title).toBe(before)

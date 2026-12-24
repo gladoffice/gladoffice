@@ -14,6 +14,7 @@
   } from 'lucide'
   import { IS_MAC } from '@gladoffice/i18n'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import { isComposing } from '@gladoffice/ui/composing'
   import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view'
   import type { DropPlace, SceneController } from './controller.svelte'
   import type { NodeKind, SceneNode } from './core'
@@ -193,6 +194,7 @@
   }
 
   function renameKey(event: KeyboardEvent, id: string) {
+    if (isComposing(event)) return
     const input = event.currentTarget as HTMLInputElement
     if (event.key === 'Enter') {
       event.preventDefault()

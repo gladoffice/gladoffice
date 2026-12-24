@@ -1,5 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { isComposing } from '@gladoffice/ui/composing'
+
   /**
    * A layer's name in the Layers lists (docs/spec/image-editor.md, Layer model › Rename): a
    * button that chooses the layer; a double-click turns it into a text field, and Enter or
@@ -48,6 +50,7 @@
     aria-label={name}
     onkeydown={(e) => {
       e.stopPropagation()
+      if (isComposing(e)) return
       if (e.key === 'Enter') finish(true)
       else if (e.key === 'Escape') finish(false)
     }}
@@ -55,7 +58,9 @@
     data-pe-layer-rename
   />
 {:else}
-  <button type="button" class="pe-layer-name" aria-pressed={pressed} {onclick} ondblclick={start}>{name}</button>
+  <button type="button" class="pe-layer-name" aria-pressed={pressed} {onclick} ondblclick={start}
+    >{name}</button
+  >
 {/if}
 
 <style>

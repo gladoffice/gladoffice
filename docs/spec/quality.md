@@ -1783,7 +1783,9 @@ sheet's text box keeps editing; a plain Enter commits` (`e2e/web/sheets-shape-te
 tab rename; Enter does` (`apps/web/tests/components/tab-keys.test.ts`), `Sheets Ask AI keeps the
 instruction while an input method commits it, and sends it on Enter`
   (`apps/sheets/tests/ai-mark-failure.test.ts`), `a read of the event's own composition state is
-refused` (`tools/tests/check-composing.test.mjs`).
+refused` (`tools/tests/check-composing.test.mjs`). The AI panel's Escape (it stops a run) and the
+  rename fields of Audio's labels, the image editor's layers, the 3D outliner and Music's title
+  ask it too.
 - **Form errors** are announced and named: a field is `aria-invalid` only while its error
   is visible (an empty field that is merely incomplete shows none), and then
   `aria-describedby` points at the error text (`role="alert"`), as in the PDF editor's

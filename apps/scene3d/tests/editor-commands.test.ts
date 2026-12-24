@@ -358,6 +358,12 @@ describe('the outliner', () => {
     key('F2', { target: row('b')! })
     input = row('b')!.querySelector<HTMLInputElement>('input.s3-rename')!
     input.value = 'Nope'
+    // an input method's own Escape does not end the rename
+    input.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', isComposing: true, bubbles: true }),
+    )
+    flushSync()
+    expect(row('b')!.querySelector('input')).toBe(input)
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
     flushSync()
     expect(row('b')!.querySelector('input')).toBeNull()
