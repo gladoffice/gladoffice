@@ -551,6 +551,7 @@ export const en = {
   appPdfExportFailed: 'Unable to export the PDF.',
   appPrintPreparing: 'Preparing to print…',
   appPrintSent: 'Sent to the printer.',
+  appVisualsNotReady: 'Some charts or pictures were not ready and are missing; try again.',
   appPrintCanceled: 'Printing canceled.',
   appPrintFailed: 'Unable to print.',
   appPrintNeedsFullLoad:

@@ -62,6 +62,9 @@ export async function settleVisualNodes(
   }
 }
 
+/// False for a picture that prints as its loading box.
+export const visualReady = (visual: PrintVisual): boolean => !visual.html.includes(LOADING.slice(1))
+
 export function snapshotPrintVisuals(
   doc: Document,
   frames: readonly InstalledVisualFrame[],

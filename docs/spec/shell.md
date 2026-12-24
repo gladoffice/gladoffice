@@ -2497,12 +2497,17 @@ in the interface language` (`e2e/web/site-pages.spec.ts`).
   then leaves a drop to it only when every dropped file is of those types, and any other
   drop opens as before. Docs' page is such a zone for the pictures it inserts at the drop
   point (PNG, JPEG, GIF, WebP; editors.md, Docs); a document dropped on it still opens in
-  its own tab. Acceptance:
+  its own tab. The Sheets grid is one for PNG, JPEG and GIF, at the cell under the pointer,
+  several pictures one row and column further each (each opened in a tab until 2026-12-24).
+  Acceptance:
   `shell drop overlay lets a drop reach a file drop zone`
   (`apps/web/tests/components/drop-overlay.test.ts`), `the island runtime leaves a drop
 on a file drop zone to the zone, a typed zone only its types` (`apps/web/tests/editor-runtime-drop-zone.test.ts`),
   `a picture dropped on a Docs page is inserted where it lands; a document dropped there opens
-in its own tab` (`e2e/web/docs-picture-drop.spec.ts`).
+in its own tab` (`e2e/web/docs-picture-drop.spec.ts`), `the grid is a file drop zone for the
+pictures it inserts, each at its own cell, also while a cell is edited`
+  (`apps/sheets/tests/picture-paste.test.ts`), `a picture dropped on the grid lands in the sheet;
+a workbook dropped there opens in its own tab` (`e2e/web/sheets-output.spec.ts`).
 
 - The shell fetches an editor's code when a tab of that editor opens (Files, Opening),
   and its likely parts once it has mounted (No editor before the first
@@ -3887,7 +3892,8 @@ keep their own controls in the top bar.
   and another tab's change. The region brings:
   - **the default paper**: Letter in the Letter regions (US, CA, MX, PH, LR, MM, PR, CL,
     CO, VE, GT, CR, PA, DO), A4 elsewhere (`paperForRegion`), for a new Docs document, a
-    Word section without a page size (docs-word-fidelity.md, 4) and a score PDF
+    Word section without a page size (docs-word-fidelity.md, 4), a sheet without a paper size
+    (editors/spreadsheet.md, Paper of a sheet that names none) and a score PDF
     (music/interchange.md, Score PDF and image). Design, Slides and the PDF editor's
     picture pages keep their own paper choices. The CLI has no Region: Word files stay A4
     and a score PDF takes its locale's paper.
@@ -3896,7 +3902,7 @@ keep their own controls in the top bar.
     gallery's papers (`PAPER_SIZES`: Letter, Legal, Executive, A3, A4, A5, B4 and B5 (JIS),
     Tabloid, Statement, the envelopes; `gladoffice.docs.defaultPaper` = the paper's key).
     A chosen paper takes the Region's place for a new Docs document and a Word section
-    without a page size (`defaultPaper()`); the score PDF, Design, Slides, the PDF editor
+    without a page size (`defaultPaper()`); Sheets, the score PDF, Design, Slides, the PDF editor
     and the CLI keep their rules.
   - **dates and numbers in Sheets** (editors/spreadsheet.md, Region formats): Excel's
     region-dependent built-in formats are shown, and typed numbers, dates and CSV files

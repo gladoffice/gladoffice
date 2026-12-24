@@ -784,9 +784,10 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
                 column: columnLabel(range.startColumn),
                 count: range.endColumn - range.startColumn + 1,
               }
-          if (structuralDeleteFormulaErrorSync(state, uiWorkbook, removeOp)) {
+          const refused = structuralDeleteFormulaErrorSync(state, uiWorkbook, removeOp)
+          if (refused) {
             event.cancel = true
-            setMessage(t('appDeleteSpanFormulas'))
+            setMessage(`${t('appDeleteSpanFormulas')} (${refused.cell})`)
             return
           }
         }
