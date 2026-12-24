@@ -670,6 +670,8 @@ export default {
   // English until translated (docs/format/gladaudio.md)
   saveFormat_gladaudio: 'GladOffice 오디오 프로젝트 (.gladaudio)',
   saveFormat_gladaudio_folder: 'GladOffice 오디오 프로젝트 폴더 (.gladaudio)',
+  saveFormat_gladimage: 'GladOffice 레이어 이미지 (.gladimage)',
+  saveFormat_gladimage_folder: 'GladOffice 레이어 이미지 폴더 (.gladimage)',
   errorNewerPackage:
     '더 최신 버전의 GladOffice에서 만든 파일입니다: “{name}”. 다른 폴더에 저장하세요.',
   errorNewerFile:

@@ -3066,6 +3066,27 @@
       "status": "covered"
     },
     {
+      "id": "save.gladimage",
+      "label": "gladimage",
+      "surface": "file",
+      "defined": "packages/image-editor/src/save-formats.ts",
+      "tests": [
+        "packages/image-editor/tests/gladimage-editor.test.ts › Save As .gladimage keeps every layer and the active one"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "save.gladimage_folder",
+      "label": "gladimage_folder",
+      "surface": "file",
+      "defined": "packages/image-editor/src/save-formats.ts",
+      "tests": [
+        "packages/image-editor/tests/gladimage-editor.test.ts › Save As offers .gladimage as a file and as a folder",
+        "packages/image-editor/tests/gladimage-editor.test.ts › a folder save owns the layer files image.json names and refuses a missing one"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "save.psd",
       "label": "psd",
       "surface": "file",

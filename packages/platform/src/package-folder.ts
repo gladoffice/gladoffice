@@ -31,13 +31,7 @@ import {
   type PackageListing,
 } from './package-entries'
 import { packageFormat } from './package-formats'
-import {
-  GLAD_MIMETYPE,
-  GLADAUDIO_MIMETYPE,
-  GLADDOC_MIMETYPE,
-  GLADSHEET_MIMETYPE,
-  storedMimetype,
-} from './zip-head'
+import { FOLDER_PACKAGES, GLADAUDIO_MIMETYPE, storedMimetype } from './zip-head'
 
 /** A package's entries by their `/` path, `mimetype` first. */
 export type PackageFiles = Map<string, Uint8Array>
@@ -410,7 +404,7 @@ function filesOf(node: Found, prefix = '', out = new Map<string, Found>()): Map<
 }
 
 /** the manifests a package's reader starts from: written after every file they name */
-const MANIFESTS = ['document.json', 'workbook.json']
+const MANIFESTS = ['document.json', 'workbook.json', 'image.json']
 
 /** `mimetype` first, the manifests last, the rest by name */
 function writeOrder(files: PackageFiles): string[] {
@@ -956,9 +950,6 @@ export async function openPackageFolder(
   for (const path of paths) files.set(path, await read(path))
   return sortedEntries(files)
 }
-
-/** The packages whose folder form opens (docs/spec/gladdoc.md, Folder form). */
-const FOLDER_PACKAGES = [GLADDOC_MIMETYPE, GLADSHEET_MIMETYPE, GLAD_MIMETYPE, GLADAUDIO_MIMETYPE]
 
 /** The CRLF text entries of each folder handle as it was last read or written. */
 const lineEndsRead = new WeakMap<object, Set<string>>()

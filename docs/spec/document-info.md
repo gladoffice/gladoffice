@@ -227,9 +227,11 @@ apply` and `image apply` run the op on the document like any other; `pdf apply` 
   `pngTextDamaged`), so a new file is never broken by, and never silently drops, an old chunk. `image apply` rewrites only the text chunks (every
   other byte kept, an animated PNG too) when the input and the output are PNG, at least one
   `setDocumentInfo` applied, no pixel op applied and no `--colors` was given; anything else
-  is encoded in the output's format. The other
+  is encoded in the output's format. A `.gladimage` keeps it as `info` in its `image.json`
+  (gladimage.md). The other
   formats save without Info (no metadata writer); the info stays with the open picture, and
-  `image apply` refuses the op for any output but a PNG (image-editor.md, Formats, Info).
+  `image apply` refuses the op for any output but a PNG or a `.gladimage` (image-editor.md,
+  Formats, Info).
 - **Queued edits.** A Docs run from the edit queue changes only its captured targets, so it
   refuses `setDocumentInfo`; a run stopped before the Info is stored stores none (Docs and
   Sheets check the run again right before storing, after the Info has loaded).

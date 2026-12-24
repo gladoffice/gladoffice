@@ -666,6 +666,8 @@ export default {
   // English until translated (docs/format/gladaudio.md)
   saveFormat_gladaudio: 'โปรเจกต์เสียง GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'โฟลเดอร์โปรเจกต์เสียง GladOffice (.gladaudio)',
+  saveFormat_gladimage: 'รูปภาพแบบมีเลเยอร์ของ GladOffice (.gladimage)',
+  saveFormat_gladimage_folder: 'โฟลเดอร์รูปภาพแบบมีเลเยอร์ของ GladOffice (.gladimage)',
   errorNewerPackage: '{name} สร้างด้วย GladOffice รุ่นที่ใหม่กว่า ให้บันทึกในโฟลเดอร์อื่น',
   errorNewerFile: '{name} สร้างด้วย GladOffice รุ่นที่ใหม่กว่า ให้บันทึกโดยใช้ชื่ออื่น',
   errorOtherKind: '{name} มีเอกสาร GladOffice คนละชนิด ให้เลือกชื่ออื่น',

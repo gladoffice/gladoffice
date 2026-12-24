@@ -379,6 +379,7 @@
         "colors": "value",
         "dither": "switch",
         "dry-run": "switch",
+        "folder": "switch",
         "force": "switch",
         "lossless": "switch",
         "mode": "value",
@@ -33843,6 +33844,9 @@
         "file": {
           "required": true,
           "type": "string"
+        },
+        "folder": {
+          "type": "boolean"
         },
         "force": {
           "type": "boolean"

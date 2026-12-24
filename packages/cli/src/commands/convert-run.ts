@@ -175,7 +175,13 @@ async function convertFile(
       fonts: { embedded: embedded.embedded, kept: embedded.kept },
     }
   }
-  if (bytes) await writeChecked(written, bytes)
+  // a .gladimage's folder form (docs/spec/gladimage.md, Folder form)
+  if (bytes && to === 'gladimage' && form() === 'folder')
+    result.detail = {
+      ...result.detail,
+      gladimage: await (await import('../formats/image-file')).writeGladImageFolder(written, bytes),
+    }
+  else if (bytes) await writeChecked(written, bytes)
   return { output: written, detail: result.detail }
 }
 

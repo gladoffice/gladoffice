@@ -679,6 +679,26 @@ it.each([
 )
 
 it.each([
+  ['Beach.jpg', 'Beach.gladimage', true],
+  ['Beach.gladimage', 'Beach.gladimage', false],
+  ['Beach.jpg', 'Beach.jpg', false],
+] as const)(
+  'a picture restored from a .gladimage copy is never saved over its photo unasked (%s from %s)',
+  async (own, copy, asks) => {
+    await storage.write([
+      {
+        store: 'files',
+        key: 'beach',
+        value: { id: 'beach', file: officeFile('beach', own, 'photo'), accessedAt: 1 },
+      },
+    ])
+    await platform.autosave.put(officeFile('beach', copy, 'edited'))
+    await reload([{ id: 'p', kind: 'image', fileId: 'beach', dirty: true }])
+    expect(workspace.workspace.tabs[0]!.saveAsFirst).toBe(asks)
+  },
+)
+
+it.each([
   ['sheets', 'People.json', 'People.xlsx', true],
   ['code', 'People.json', 'People.json', false],
   ['sheets', 'People.csv', 'People.xlsx', true],

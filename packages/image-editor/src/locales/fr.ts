@@ -354,7 +354,8 @@ export default {
   scaledDown:
     'Cette image ({width} × {height} px) a été ouverte réduite à {scaledWidth} × {scaledHeight} px, la plus grande taille modifiable ici ; l’enregistrement écrit l’image réduite.',
   truncated: 'Ce fichier est endommagé : une partie de l’image est manquante.',
-  savedFlat: 'Enregistré en une seule image aplatie : seul un fichier PSD conserve les calques.',
+  savedFlat:
+    'Enregistré en une seule image aplatie : seul un fichier PSD ou .gladimage conserve les calques.',
   rawNoPreview: 'Ce fichier RAW d’appareil photo ne contient aucune image d’aperçu à ouvrir.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Conversion par lot',

@@ -356,7 +356,8 @@ export default {
   scaledDown:
     'Esta imagem ({width} × {height} px) foi aberta reduzida para {scaledWidth} × {scaledHeight} px, o maior tamanho que pode ser editado aqui; ao salvar, a imagem menor é gravada.',
   truncated: 'Este arquivo está danificado: falta uma parte da imagem.',
-  savedFlat: 'Salvo como uma única imagem achatada: somente um arquivo PSD mantém as camadas.',
+  savedFlat:
+    'Salvo como uma única imagem achatada: somente um arquivo PSD ou .gladimage mantém as camadas.',
   rawNoPreview: 'Este arquivo RAW da câmera não tem imagem de pré-visualização para abrir.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Conversão em lote',

@@ -19,6 +19,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [git-folder.md](git-folder.md)                 | Git folders (desktop): a folder's history in git, package folders, generated messages, notes, AI commits          |
 | [editors.md](editors.md)                       | Each editor category: scope, sources, acceptance (index; parts in `editors/`)                                     |
 | [gladdoc.md](gladdoc.md)                       | `.gladdoc`: the git-friendly Docs format, its codec package, Docs Save As, folder form, CLI and MCP               |
+| [gladimage.md](gladimage.md)                   | `.gladimage`: the image editor's git-friendly layered format (PNG per layer + JSON), its codec, CLI and MCP       |
 | [gladsheet.md](gladsheet.md)                   | `.gladsheet`: the git-friendly Sheets format, its codec, the merge check, Save As, CLI and MCP                    |
 | [music.md](music.md)                           | The music editor: score model, `.gladmusic`, ops, synthesizer, editor (index; parts in `music/`)                  |
 | [image-editor.md](image-editor.md)             | The image editor: layers, tools, patch, Edit image, the Image kind                                                |

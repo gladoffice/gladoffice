@@ -163,12 +163,14 @@ const isNamed = (file: OfficeFile, ext: string) => file.name.toLowerCase().endsW
 
 /**
  * Whether the recovery copy lacks what the tab's own file holds, so a plain Save would write
- * less over it: a sound's WAV without the tags its MP3, FLAC or Opus has, or the workbook of a
- * JSON, CSV or TSV file, which no longer knows the file's own values, nor the rows that did not
- * fit a sheet (docs/spec/shell.md, Restore).
+ * less over it: a sound's WAV without the tags its MP3, FLAC or Opus has, a layered picture's
+ * `.gladimage` without its photo's EXIF, profile and save options, or the workbook of a JSON,
+ * CSV or TSV file, which no longer knows the file's own values, nor the rows that did not fit a
+ * sheet (docs/spec/shell.md, Restore).
  */
 const lacksOwn = (own: OfficeFile, copy: OfficeFile): boolean =>
   (isNamed(copy, '.wav') && !isNamed(own, '.wav') && !copy.keepsTags) ||
+  (isNamed(copy, '.gladimage') && !isNamed(own, '.gladimage')) ||
   ['.json', '.csv', '.tsv'].some((ext) => isNamed(own, ext) && !isNamed(copy, ext))
 
 /**

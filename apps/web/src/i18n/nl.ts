@@ -696,6 +696,8 @@ export default {
   // English until translated (docs/format/gladaudio.md)
   saveFormat_gladaudio: 'GladOffice-audioproject (.gladaudio)',
   saveFormat_gladaudio_folder: 'GladOffice-audioprojectmap (.gladaudio)',
+  saveFormat_gladimage: 'GladOffice-afbeelding met lagen (.gladimage)',
+  saveFormat_gladimage_folder: 'GladOffice-map voor afbeelding met lagen (.gladimage)',
   errorNewerPackage:
     '‘{name}’ is gemaakt met een nieuwere versie van GladOffice. Sla het op in een andere map.',
   errorNewerFile:

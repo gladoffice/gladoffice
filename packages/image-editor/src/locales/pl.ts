@@ -355,7 +355,8 @@ export default {
   scaledDown:
     'Ten obraz ({width} × {height} px) został otwarty pomniejszony do {scaledWidth} × {scaledHeight} px, czyli największego rozmiaru, jaki można tutaj edytować; po zapisaniu powstanie mniejszy obraz.',
   truncated: 'Ten plik jest uszkodzony: brakuje części obrazu.',
-  savedFlat: 'Zapisano jako jeden spłaszczony obraz: tylko plik PSD zachowuje warstwy.',
+  savedFlat:
+    'Zapisano jako jeden spłaszczony obraz: tylko plik PSD lub .gladimage zachowuje warstwy.',
   rawNoPreview: 'Ten plik RAW z aparatu nie zawiera podglądu do otwarcia.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Konwersja zbiorcza',

@@ -353,7 +353,8 @@ export default {
   scaledDown:
     'この画像({width}×{height}px)は、ここで編集できる最大サイズの{scaledWidth}×{scaledHeight}pxに縮小して開きました。保存すると縮小後の画像が書き込まれます。',
   truncated: 'このファイルは破損しています。画像の一部が欠けています。',
-  savedFlat: '1枚の統合画像として保存しました。レイヤーを保持できるのはPSDファイルだけです。',
+  savedFlat:
+    '1枚の統合画像として保存しました。レイヤーを保持できるのはPSDまたは.gladimageファイルだけです。',
   rawNoPreview: 'このカメラRAWファイルには、開けるプレビュー画像がありません。',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: '一括変換',

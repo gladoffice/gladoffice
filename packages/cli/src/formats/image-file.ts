@@ -11,15 +11,18 @@
  * app's (src/formats/save-options.ts).
  */
 import { createHash } from 'node:crypto'
-import { mkdirSync, readFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, extname, join } from 'node:path'
 import { PNG } from 'pngjs'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { extension, readInput, writeOutput } from '../fs'
 import type { CommandContext } from '../registry'
-import { CliError, EXIT } from '../result'
+import { readFolderInput, writePackage } from '../package-folder'
+import { CliError, EXIT, newerFormatError } from '../result'
 import { avifWasmPath } from '../resources'
+import { packageForm } from '../sniff'
+import { isGladimagePackage } from '@gladoffice/platform/zip-head'
 import type { Decoded, LayerData } from '@gladoffice/image-editor/codec'
 import { animated } from '@gladoffice/image-editor/formats/animated'
 import type { Loss } from '@gladoffice/image-editor/formats/losses'
@@ -28,7 +31,8 @@ import type { PictureDoc } from '@gladoffice/image-editor/doc'
 import type { Pixels } from '@gladoffice/image-editor/pixels'
 import type { PictureBrowser } from './image-browser'
 
-type PictureFormat = 'png' | 'psd' | 'tiff' | 'tga' | 'gif' | 'jpeg' | 'webp' | 'bmp' | 'avif'
+type PictureFormat =
+  'png' | 'psd' | 'gladimage' | 'tiff' | 'tga' | 'gif' | 'jpeg' | 'webp' | 'bmp' | 'avif'
 type Writable = PictureFormat
 
 /** what each output extension is written as */
@@ -41,15 +45,17 @@ export const WRITES: Readonly<Record<string, Writable>> = {
   tif: 'tiff',
   tiff: 'tiff',
   psd: 'psd',
+  gladimage: 'gladimage',
   tga: 'tga',
   bmp: 'bmp',
   avif: 'avif',
 }
 /** the formats read without a browser */
-const PLAIN = new Set<PictureFormat>(['png', 'psd', 'tiff', 'tga', 'gif'])
+const PLAIN = new Set<PictureFormat>(['png', 'psd', 'gladimage', 'tiff', 'tga', 'gif'])
 const NAMES: Record<PictureFormat, string> = {
   png: 'PNG',
   psd: 'PSD',
+  gladimage: '.gladimage',
   tiff: 'TIFF',
   tga: 'TGA',
   gif: 'GIF',
@@ -60,11 +66,22 @@ const NAMES: Record<PictureFormat, string> = {
 }
 export const formatName = (format: PictureFormat): string => NAMES[format]
 
+/** the formats with room for the opened file's EXIF, XMP and profile (image-editor formats/carry.ts) */
+const CARRIES = new Set<PictureFormat>(['png', 'jpeg', 'webp', 'tiff', 'psd'])
+
 const text = (bytes: Uint8Array, from: number, to: number) =>
   String.fromCharCode(...bytes.subarray(from, to))
 
+const isFolder = (path: string) => !!statSync(path, { throwIfNoEntry: false })?.isDirectory()
+
+/** a picture's bytes; none for a folder (a .gladimage folder is read entry by entry) */
+export const pictureInput = (path: string): Uint8Array =>
+  isFolder(path) ? new Uint8Array() : readInput(path)
+
 /** the format of a file's bytes (TGA, which has no signature, by its extension); a name when it is none we read */
 function sniffPicture(bytes: Uint8Array, path: string): PictureFormat | { unreadable: string } {
+  if (bytes.length ? isGladimagePackage(bytes) : packageForm(path, 'gladimage') === 'folder')
+    return 'gladimage'
   if (bytes[0] === 0x89 && text(bytes, 1, 4) === 'PNG') return 'png'
   if (text(bytes, 0, 4) === '8BPS') return 'psd'
   if (text(bytes, 0, 4) === 'II*\0' || text(bytes, 0, 4) === 'MM\0*') return 'tiff'
@@ -89,6 +106,8 @@ interface LoadedPicture {
   animation?: string
   /** what the file holds that a save drops or changes */
   loses: readonly Loss[]
+  /** a .gladimage of a newer minor version, never written back over */
+  newer?: true
 }
 
 /** what a save drops, as the app's notice names it (image-editor late strings, `loss…`) */
@@ -147,7 +166,7 @@ export async function loadPicture(
   browser: PictureBrowser,
   ctx: CommandContext,
   /** the file already read: every attempt of a run opens the same bytes */
-  bytes: Uint8Array = readInput(path),
+  bytes: Uint8Array = pictureInput(path),
   /** scaled down to the editor's largest side, as the app opens it; false keeps every pixel */
   fit = true,
 ): Promise<LoadedPicture> {
@@ -156,7 +175,7 @@ export async function loadPicture(
     throw new CliError(EXIT.usage, `cannot read ${format.unreadable} pictures here`, undefined, {
       reason: 'unsupported',
       suggestion:
-        'open the picture in the GladOffice app (Image tab); the command line reads PNG, JPEG, WebP, GIF, TIFF, PSD, TGA, BMP and AVIF',
+        'open the picture in the GladOffice app (Image tab); the command line reads PNG, JPEG, WebP, GIF, TIFF, PSD, .gladimage, TGA, BMP and AVIF',
     })
   const [{ docFrom, MAX_SIDE }, { fitLayersToEditor, fitToEditor }, { blank }] = await Promise.all([
     import('@gladoffice/image-editor/doc'),
@@ -167,6 +186,8 @@ export async function loadPicture(
   let pixels: Pixels
   /** the paper a PSD was painted on (a PNG's is read with its Info below) */
   let paper: Decoded['paper']
+  let info: Decoded['info']
+  let newer: true | undefined
   // what is told by the bytes; a PNG's samples are used as stored here and keep its profile
   const { lossesOf } = await import('@gladoffice/image-editor/formats/losses')
   const loses: Loss[] = lossesOf(bytes)
@@ -206,6 +227,16 @@ export async function loadPicture(
         if (!gif) throw new Error('no frame')
         if (gif.layers.length > 1) animation = `an animated GIF of ${gif.layers.length} frames`
         pixels = gif.layers[0]!.pixels
+      } else if (format === 'gladimage') {
+        const { gladimageFolderFormat, readGladImage, unpackGladImage } =
+          await import('@gladoffice/image-editor/formats/gladimage')
+        const picture = readGladImage(
+          bytes.length
+            ? unpackGladImage(bytes)
+            : await readFolderInput(path, gladimageFolderFormat),
+        )
+        ;({ layers, paper, info, newer } = picture)
+        pixels = blank(picture.width, picture.height)
       } else {
         const psd = (await import('@gladoffice/image-editor/formats/psd')).decodePsd(bytes)
         layers = psd.layers
@@ -219,6 +250,8 @@ export async function loadPicture(
         pixels = blank(psd.width, psd.height)
       }
     } catch (err) {
+      const made = newerFormatError(err)
+      if (made) throw made
       throw new CliError(
         EXIT.file,
         `${basename(path)}: not a readable ${NAMES[format]} picture (${(err as Error).message})`,
@@ -249,7 +282,6 @@ export async function loadPicture(
       suggestion: 'a file written from it has the smaller size',
     })
   // a PNG's Info and paper, from its text chunks (image-editor.md, Formats › Info)
-  let info: Decoded['info']
   if (format === 'png') {
     const { readPngInfo, readPngPaper } = await import('@gladoffice/image-editor/formats/png-info')
     info = readPngInfo(bytes)
@@ -273,6 +305,7 @@ export async function loadPicture(
     bytes,
     ...(pixels.width !== width ? { scaled: true as const } : {}),
     ...(animation ? { animation } : {}),
+    ...(newer ? { newer } : {}),
     loses,
   }
 }
@@ -356,7 +389,7 @@ export async function encodePicture(
   source: Uint8Array,
 ): Promise<Uint8Array> {
   const bytes = await encoded(doc, target, flags, browser, source)
-  if (target === 'gif' || target === 'tga' || target === 'bmp' || target === 'avif') return bytes
+  if (!CARRIES.has(target)) return bytes
   return (await import('@gladoffice/image-editor/formats/carry')).carried(bytes, source, true)
 }
 
@@ -415,6 +448,12 @@ async function encoded(
       return psdBytes(doc, flat)
     case 'avif':
       return avifFile(flat, flags.quality ?? AVIF_START)
+    case 'gladimage': {
+      const { gladImageEntries, packGladImage } =
+        await import('@gladoffice/image-editor/formats/gladimage')
+      const { width, height, paper, info } = doc
+      return packGladImage(gladImageEntries({ width, height, layers: layerData(doc), paper, info }))
+    }
   }
 }
 
@@ -450,18 +489,28 @@ export async function qualityStart(): Promise<number> {
     .quality!
 }
 
+/**
+ * A .gladimage's bytes written as its folder form (docs/spec/gladimage.md, Folder form): only
+ * the entries that changed, and only the layer files the previous one named are removed.
+ */
+export async function writeGladImageFolder(
+  output: string,
+  zip: Uint8Array,
+): Promise<Record<string, unknown>> {
+  const { gladimageFolderFormat, packGladImage, unpackGladImage } =
+    await import('@gladoffice/image-editor/formats/gladimage')
+  return writePackage(output, unpackGladImage(zip), 'folder', packGladImage, gladimageFolderFormat)
+}
+
 export function pngBytes(p: Pixels): Uint8Array {
   const png = new PNG({ width: p.width, height: p.height })
   png.data = Buffer.from(p.data.buffer, p.data.byteOffset, p.data.length)
   return new Uint8Array(PNG.sync.write(png))
 }
 
-async function psdBytes(doc: PictureDoc, flat: Pixels): Promise<Uint8Array> {
-  const [{ encodePsd }, { forPsd }] = await Promise.all([
-    import('@gladoffice/image-editor/formats/psd'),
-    import('@gladoffice/image-editor/layers/psd'),
-  ])
-  const layers: LayerData[] = doc.layers.map((l, i) => ({
+/** the doc's layers as a layered file holds them (PSD, .gladimage) */
+function layerData(doc: PictureDoc): LayerData[] {
+  return doc.layers.map((l, i) => ({
     id: l.id,
     name: l.name,
     visible: l.visible,
@@ -476,11 +525,30 @@ async function psdBytes(doc: PictureDoc, flat: Pixels): Promise<Uint8Array> {
     ...(l.style ? { style: l.style } : {}),
     ...(l.shape ? { shape: l.shape } : {}),
     ...(l.text ? { text: l.text } : {}),
-    ...(l.mask ? { mask: { visible: l.mask.visible, pixels: l.mask.pixels } } : {}),
+    ...(l.outside ? { outside: l.outside } : {}),
+    ...(l.mask
+      ? {
+          mask: {
+            visible: l.mask.visible,
+            pixels: l.mask.pixels,
+            ...(l.mask.outside ? { outside: l.mask.outside } : {}),
+          },
+        }
+      : {}),
+    ...(l.delay !== undefined ? { delay: l.delay } : {}),
+    ...(l.anim ? { anim: l.anim } : {}),
+    ...(l.key ? { key: l.key } : {}),
     ...(i === doc.active ? { active: true as const } : {}),
   }))
+}
+
+async function psdBytes(doc: PictureDoc, flat: Pixels): Promise<Uint8Array> {
+  const [{ encodePsd }, { forPsd }] = await Promise.all([
+    import('@gladoffice/image-editor/formats/psd'),
+    import('@gladoffice/image-editor/layers/psd'),
+  ])
   return encodePsd(
-    await forPsd(layers, doc.width, doc.height),
+    await forPsd(layerData(doc), doc.width, doc.height),
     doc.width,
     doc.height,
     flat,

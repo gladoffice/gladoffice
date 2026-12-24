@@ -352,7 +352,8 @@ export default {
   scaledDown:
     '이 이미지({width} × {height} px)는 여기서 편집할 수 있는 최대 크기인 {scaledWidth} × {scaledHeight} px로 축소되어 열렸습니다. 저장하면 축소된 이미지가 저장됩니다.',
   truncated: '이 파일이 손상되었습니다. 이미지의 일부가 없습니다.',
-  savedFlat: '하나의 병합된 이미지로 저장되었습니다. 레이어는 PSD 파일에만 유지됩니다.',
+  savedFlat:
+    '하나의 병합된 이미지로 저장되었습니다. 레이어는 PSD 또는 .gladimage 파일에만 유지됩니다.',
   rawNoPreview: '이 카메라 RAW 파일에는 열 수 있는 미리 보기 이미지가 없습니다.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: '일괄 변환',

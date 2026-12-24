@@ -3707,7 +3707,7 @@ VP8L stream of the picture's size`, `the save options card shows each format's o
 an indexed PNG`, `an animated GIF keeps its frame timing through Save As`, `lossless WebP
 decodes to the same pixels and a Deflate TIFF opens again`.
 - **Flat formats** (usability review, 2026-11-13): after a layered image is saved to any
-  format but PSD (or as an animation, whose frames are its layers), the notice says once a tab: "Saved as one flat image: only a PSD file keeps
+  format but PSD or `.gladimage` (or as an animation, whose frames are its layers), the notice says once a tab: "Saved as one flat image: only a PSD or .gladimage file keeps
   the layers." A still GIF says it too (`tests/save-dialogs.test.ts`: `a still GIF saved with a
 second layer says so too`).
 - **Image size…** (Image menu): width and height in pixels, percent, and Keep proportions
@@ -5074,7 +5074,7 @@ only selection ops writes nothing back, so an animated GIF keeps its frames`, `i
 refuses to write an edited animation over itself, naming its frames`, `image apply sets an
 APNG's Info in place beside selections, keeping its frames`).
   - **Out:** the file's own format, or `--out` by its extension: PNG, JPEG, WebP, GIF,
-    TIFF, PSD (the layers), TGA, BMP, AVIF. AVIF is written without a browser: by the
+    TIFF, PSD (the layers), `.gladimage` (the layers; [gladimage.md](gladimage.md)), TGA, BMP, AVIF. AVIF is written without a browser: by the
     desktop app's native encoder (rav1e, all cores) when the CLI's platform package loads
     (`encodeAvif`; native-compute.md, The command line), else by the app's own WebAssembly
     encoder (`avifBytes`, src/formats/avif-encode.ts: jSquash's single-threaded libavif
@@ -5094,7 +5094,8 @@ convert write AVIF with the app encoder`). The app's save options (Save options 
     without `--ops` writes the picture in the new format (a PSD flattened to PNG, a WebP
     from the library to JPEG); without `--out` an empty batch is refused (nothing to do).
     `gladoffice convert` has the same routes (`exports/image-routes.ts`): png, jpg, jpeg,
-    webp, gif, psd, tif, tiff, tga, bmp, avif → png, jpg, webp, gif, psd, tif, tga, bmp, avif, with
+    webp, gif, psd, gladimage, tif, tiff, tga, bmp, avif → png, jpg, webp, gif, psd, gladimage, tif,
+    tga, bmp, avif, with
     `--quality`, `--colors`, `--dither` and `--lossless`.
   - **Preview:** every `image read` writes the flattened picture as a PNG an agent can
     open (`previewOf` above: at most 1024 px on the longer side, transparency over the
@@ -5107,7 +5108,7 @@ convert write AVIF with the app encoder`). The app's save options (Save options 
     names that section.
   - **Descriptions:** the `image_read` and `image_apply` tool descriptions, `gladoffice help
 image` and the skill's `image.md` name no other formats or options than these. `convert --to` lists
-    the picture routes as one phrase (`png/jpg/webp/gif/psd/tif/tga/bmp→each other`, the
+    the picture routes as one phrase (`png/jpg/webp/gif/psd/gladimage/tif/tga/bmp/avif→each other`, the
     area's `brief`), and sources with the same targets share one entry.
 - **Active layer in the file** (decision, 2026-11-18, capability audit b-5): a PSD saved by
   the app or the CLI keeps the active layer as Photoshop's selected layer (image resource
@@ -5345,6 +5346,9 @@ saves back into its host`, `a wide-gamut photo says its colours are converted an
 place`; (`packages/cli/tests/image-losses.test.ts`): `image apply never writes a multi-page
 TIFF or a 16-bit PNG over itself`, `image apply warns of content only where the written file
 lacks it`, `image apply turns a PNG as its EXIF says`, `image apply keeps a PNG's colour profile, gamma and EXIF`.
+- **`.gladimage`** (2026-11-24, Beta): the git-friendly layered format, a ZIP or an
+  identical folder of one PNG per layer and a JSON layer stack ([gladimage.md](gladimage.md)),
+  in Save As, the recovery copy of a layered picture, the CLI and MCP.
 - **Never a wrong label** (2026-11-12): a format is offered for saving only where it can
   really be written. Safari's canvas cannot encode WebP (it hands back PNG data), so there
   WebP is not offered and a .webp file saves as PNG beside it, counted as unsaved, as for

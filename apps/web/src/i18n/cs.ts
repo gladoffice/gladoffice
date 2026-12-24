@@ -684,6 +684,8 @@ export default {
   // English until translated (docs/format/gladaudio.md)
   saveFormat_gladaudio: 'Zvukový projekt GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'Složka zvukového projektu GladOffice (.gladaudio)',
+  saveFormat_gladimage: 'Vrstvený obrázek GladOffice (.gladimage)',
+  saveFormat_gladimage_folder: 'Složka vrstveného obrázku GladOffice (.gladimage)',
   errorNewerPackage: '„{name}“ pochází z novější verze GladOffice. Uložte projekt do jiné složky.',
   errorNewerFile: '„{name}“ pochází z novější verze GladOffice. Uložte soubor pod jiným názvem.',
   errorOtherKind: '„{name}“ obsahuje jiný typ dokumentu GladOffice. Zvolte jiný název.',

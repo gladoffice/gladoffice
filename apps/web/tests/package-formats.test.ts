@@ -79,6 +79,7 @@ describe("the shell's package formats", () => {
     expect(Object.keys(PACKAGE_FORMATS).sort()).toEqual([
       'application/vnd.gladoffice.design+zip',
       'application/vnd.gladoffice.document+zip',
+      'application/vnd.gladoffice.image+zip',
       'application/vnd.gladoffice.spreadsheet+zip',
     ])
   })

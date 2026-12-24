@@ -352,7 +352,7 @@ export default {
   scaledDown:
     'Hình ảnh này ({width} × {height} px) được mở ở dạng thu nhỏ còn {scaledWidth} × {scaledHeight} px, kích thước lớn nhất có thể chỉnh sửa tại đây; khi lưu, hình ảnh nhỏ hơn sẽ được ghi.',
   truncated: 'Tệp này bị hỏng: thiếu một phần của hình ảnh.',
-  savedFlat: 'Đã lưu thành một hình ảnh phẳng: chỉ tệp PSD mới giữ được các lớp.',
+  savedFlat: 'Đã lưu thành một hình ảnh phẳng: chỉ tệp PSD hoặc .gladimage mới giữ được các lớp.',
   rawNoPreview: 'Tệp RAW của máy ảnh này không có ảnh xem trước để mở.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Chuyển đổi hàng loạt',

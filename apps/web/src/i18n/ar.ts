@@ -667,6 +667,8 @@ export default {
   // English until translated (docs/format/gladaudio.md)
   saveFormat_gladaudio: 'مشروع صوتي من GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'مجلد مشروع صوتي من GladOffice (.gladaudio)',
+  saveFormat_gladimage: 'صورة GladOffice بطبقات (.gladimage)',
+  saveFormat_gladimage_folder: 'مجلد صورة GladOffice بطبقات (.gladimage)',
   errorNewerPackage: 'أُنشئ «{name}» بإصدار أحدث من GladOffice. احفظه في مجلد آخر.',
   errorNewerFile: 'أُنشئ «{name}» بإصدار أحدث من GladOffice. احفظه باسم آخر.',
   errorOtherKind: 'يحتوي «{name}» على مستند GladOffice من نوع آخر. اختر اسمًا آخر.',

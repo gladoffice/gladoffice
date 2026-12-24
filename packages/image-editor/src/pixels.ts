@@ -79,6 +79,8 @@ export interface Layer {
   locked?: boolean
   /** its pixels past the canvas edges, never changed in place (src/outside.ts; Pixels outside the canvas) */
   outside?: Outside | undefined
+  /** its id in a .gladimage, kept from open to save (src/layer-keys.ts) */
+  key?: string
 }
 
 /**

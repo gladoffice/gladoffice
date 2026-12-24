@@ -1,0 +1,126 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# `.gladimage`: the image editor's git-friendly layered format
+
+Decided 2026-11-24 (Beta; TODO.md, Image editor git-friendly layered folder). A layered
+picture saved so git can track it: one PNG per layer and mask plus a JSON layer stack, in the
+spirit of OpenRaster, under the same rules as `.gladdoc` and `.gladsheet` ([gladdoc.md](gladdoc.md)):
+a ZIP or an identical folder, pretty stable JSON, media by hash. It keeps everything the
+image editor's layer model has ([image-editor.md](image-editor.md), Full image editor ›
+Layer model): groups, blend modes, opacity, masks, adjustment layers with their values,
+text and shape sources, layer styles, locks, frame delays, the Frames group and the pixels
+outside the canvas; and the picture's paper and Info. It does not keep an opened photo's EXIF,
+XMP, colour profile or save options.
+
+## Entries
+
+| Entry                | What                                                                                                                    |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `mimetype`           | `application/vnd.gladoffice.image+zip`, first and stored in the ZIP form                                                |
+| `image.json`         | the picture: format version, size and the layer stack                                                                   |
+| `media/<sha256>.png` | one 8-bit RGBA PNG of the picture's size per layer pixels and per mask, and one of each one's pixels outside the canvas |
+
+- **`image.json`**: `{ "format": "gladimage", "schema": 1, "info", "width", "height", "paper",
+"layers" }`, the envelope of the other formats (docs/format/README.md, Versions and
+  extensions; `minor` only when above 0); `info` (document-info.md, Image) and `paper` (a
+  paper's id) only when set.
+  `layers` is the stack **top first** (as the Layers panel shows it); a group holds its
+  layers in its own `layers`, so no ids are needed for nesting. Each layer has `id`, `name`,
+  `visible`, `opacity` (0–1) and, when it has pixels, `pixels` (the media path); then, only
+  when set: `outside` (`{ "x", "y", "pixels" }`: the box holding its pixels past the canvas,
+  from the canvas's top left; image-editor.md, Pixels outside the canvas), `mask`
+  (`{ "pixels", "outside", "visible" }`), `kind` (`group` or `adjustment`), `blend`,
+  `adjustment` (`{ "id", "values" }`), `text`, `shape`, `style`, `locked`, `folded`,
+  `delay`, `anim`, `active`. Keys are written in that order, two-space indent, one array
+  element per line (`stableJson`, `@gladoffice/gladformat`).
+- **Layer ids:** six characters of `.gladsheet`'s id alphabet (`freshId`,
+  `@gladoffice/gladformat/ids`). A layer keeps its id from open to save (`Layer.key`; the
+  editor puts the ids on the document when it writes a `.gladimage`, `src/layer-keys.ts`),
+  so a git diff names the same layer the same way. A layer without one, and a copy whose
+  source below it holds the same id (Duplicate), gets a new id derived from its place and
+  name, so a picture saved twice for the first time gets the same ids both times. An undo
+  of a layer change may take an id off a layer; the next save derives it again.
+- **Media by hash:** a PNG's name is the first 16 hex digits of the SHA-256 of its bytes
+  (`media/<sha256-16>.png`, the `.glad` rule), so an unchanged layer keeps
+  its file and two identical layers share one. A group and an adjustment layer have no
+  pixels entry. The PNGs are written by our own encoder (deterministic); a PNG saved by
+  another program is read when it is 8-bit RGB or RGBA, not interlaced, of the picture's
+  size.
+- **Folder form:** the same entries as files in a folder named `Name.gladimage/` (its
+  `mimetype` file says what it is, as for `.gladdoc`). The CLI reads both forms; it writes
+  the folder form with `--folder`, when the output path ends in a separator or already is a
+  folder (so `image apply` on a folder edits it in place), else the ZIP form. A folder is
+  written as the editor's folder save writes it (`writePackage` with
+  `gladimageFolderFormat`): only changed entries, a layer file no longer named removed,
+  anything else in the folder left alone.
+
+## Reading
+
+`readGladImage` refuses, with a sentence naming the entry: a missing or wrong `mimetype`, a
+missing or unparsable `image.json`, another `format`, a size outside 1–8192 px a side or
+50 megapixels (the largest picture any engine edits; one larger than this device's limit opens
+scaled down, as a PSD does), a layer whose media entry is missing or is not
+`media/<16 hex>.png`, a field that holds the wrong kind of value or that this version does not
+know (a save would drop it), or a PNG it cannot read or of another size. A PNG is unpacked to at
+most the bytes its size needs, and all layers together to 4 GiB. Pixels outside the canvas
+are cut to the editor's reach. A text layer's box takes its CSS from our own code, never from
+the file.
+
+**Versions.** A newer major version is refused as every format's is ("made with a newer version
+of GladOffice"; the CLI's `newer_format`). A newer minor version opens without the fields this
+version does not know: the first Save asks where to save, `image apply` needs `--out`, and
+nothing writes over or removes the entries of a folder a newer version made, nor of one whose
+`image.json` cannot be read.
+
+## Where it is used
+
+- **Core:** `packages/image-editor/src/formats/gladimage.ts`
+  (`@gladoffice/image-editor/formats/gladimage`): `gladImageEntries(picture)`,
+  `packGladImage(entries)`, `unpackGladImage(zip)`, `readGladImage(entries)`, over the layer
+  model's `LayerData` (`src/codec.ts`); plain JavaScript, so the CLI uses it in Node.
+- **CLI and MCP:** `gladoffice convert in.psd out.gladimage` (and every picture the CLI
+  reads), `gladoffice image read|apply` on a `.gladimage` (ZIP or folder), and back to any
+  picture format; MCP's `convert` and `image_*` tools take the same paths.
+- **In the editor:** the Image kind opens `.gladimage` (a file, or its folder, which the shell
+  reads as the package's ZIP: `FOLDER_PACKAGES` in `@gladoffice/platform`), by its stored
+  `mimetype`, whatever its name; the file pickers offer it. Save As lists "GladOffice Layered
+  Image (.gladimage)" and, where the platform writes folders, "GladOffice Layered Image
+  Folder (.gladimage)" (`saveFormat_gladimage`, `saveFormat_gladimage_folder`). Both are
+  read and written in the formats worker (`decode-gladimage`, `encode-gladimage`), like PSD.
+  The folder save asks `gladimageFolderFormat` (the shell's `PACKAGE_FORMATS`): the picture
+  owns `mimetype`, `image.json` and the layer files image.json names, so a save removes a
+  layer file no longer named and leaves anything else in the folder alone; a stack whose
+  named layer file is missing is refused. A layered picture saved in it says nothing about
+  flattening (it keeps its layers, as PSD).
+- **Recovery:** the recovery copy of a layered picture whose file's type does not keep the
+  layers is a `.gladimage` (a PNG with layers is restored with its layers), named after it. One
+  that cannot be written (past a package's limits) falls back to the file's own type. A plain Save of the
+  restored tab writes its own file's format, without the options card, and asks where first, as
+  the copy has no EXIF, colour profile or save options of the photo (shell.md, Restore).
+- **Left (Beta):** E2E of the editor's open, Save As (file and folder) and restore; on the
+  desktop, opening a `.gladimage` or its folder with a double click and the git folder's
+  `.gitattributes` lines ([git-folder.md](git-folder.md)); a page and schema in `docs/format/`.
+
+## Acceptance
+
+`a layered picture survives a .gladimage round trip`, `identical layers share one media
+file and the bytes are the same on every save`, `image.json is stable pretty JSON, top
+first, groups nested`, `a .gladimage with a missing layer file is refused with its entry`,
+`a layer PNG saved by another program is read`, `a layer keeps its id across saves; a
+duplicate and a new layer get their own`, `pixels outside the canvas survive the round trip, a
+layer’s and a mask’s, cut to the reach`, `the paper and the Info survive the round trip`, `a newer
+major version is refused as every format’s, a newer minor opens and is named`, `a folder of a
+newer version owns nothing, so no save writes over or removes its files`, `a file with a wrong
+size, value or layer file is refused before its pixels are read`, `a text box takes its CSS from
+us, never from the file` (`packages/image-editor/tests/gladimage.test.ts`);
+`convert writes and reads a .gladimage, ZIP and folder`, `the CLI writes a .gladimage
+folder: convert --folder, and apply in place`, `a .gladimage folder of a newer version is never
+written over`, `the Info and pixels outside the canvas go into a .gladimage and come back`
+(`packages/cli/tests/gladimage.test.ts`);
+`a .gladimage opens with its layers`, `Save As .gladimage keeps every layer and the active
+one`, `Save As offers .gladimage as a file and as a folder`, `a layered picture's recovery copy is
+a .gladimage, a Save its own format`, `a plain Save of a tab restored from its .gladimage copy
+writes the own format, no card`, `a recovery copy that no .gladimage can hold is the file’s own
+type`, `a folder save owns the layer
+files image.json names and refuses a missing one`
+(`packages/image-editor/tests/gladimage-editor.test.ts`).

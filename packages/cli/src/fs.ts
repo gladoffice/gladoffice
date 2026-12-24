@@ -179,6 +179,8 @@ export function resolveInput(
     ((office === 'xlsx' || office === 'any') && packageForm(abs, 'gladsheet') === 'folder') ||
     // a `.gladaudio` folder is a project wherever a file is (docs/format/gladaudio.md)
     packageForm(abs, 'gladaudio') === 'folder' ||
+    // and a `.gladimage` folder a picture (docs/spec/gladimage.md)
+    packageForm(abs, 'gladimage') === 'folder' ||
     isGladFolder(abs)
   if (folder) {
     noteInput(realizedPath(abs))

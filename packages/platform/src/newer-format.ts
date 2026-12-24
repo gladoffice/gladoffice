@@ -24,6 +24,7 @@ const NOUNS: Record<string, string> = {
   gladsheet: 'workbook',
   gladmusic: 'song',
   gladaudio: 'audio project',
+  gladimage: 'layered image',
   'glad-svg': 'drawing',
   'glad-scene3d': '3D scene',
 }

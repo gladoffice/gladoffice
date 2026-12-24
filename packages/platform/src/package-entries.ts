@@ -6,7 +6,7 @@
  * lists, and its own format says that (`PackageFormat`, from the shell's one table of them,
  * `setPackageFormats`). No imports but the media types, so a checker loads nothing more with it.
  */
-import { GLAD_MIMETYPE, GLADDOC_MIMETYPE, GLADSHEET_MIMETYPE } from './zip-head'
+import { GLAD_MIMETYPE, GLADDOC_MIMETYPE, GLADIMAGE_MIMETYPE, GLADSHEET_MIMETYPE } from './zip-head'
 
 /** A package's limits: entry count, bytes of one entry, bytes in all (zip-gate's shape). */
 export interface FolderLimits {
@@ -34,6 +34,12 @@ export const FOLDER_LIMITS: Readonly<Record<string, FolderLimits>> = {
     maxTotalBytes: 512 * 1024 ** 2,
   },
   [GLAD_MIMETYPE]: { maxParts: 20_000, maxPartBytes: 1024 ** 3, maxTotalBytes: 2 * 1024 ** 3 },
+  // read as its ZIP form, within the codec's (zip-gate's `DEFAULT_ZIP_LIMITS`, as .gladdoc)
+  [GLADIMAGE_MIMETYPE]: {
+    maxParts: 10_000,
+    maxPartBytes: 256 * 1024 ** 2,
+    maxTotalBytes: 512 * 1024 ** 2,
+  },
 }
 
 /** A medium: `media/<16 hex>.<ext>`, named by its bytes' hash, so the same name holds the same
@@ -47,6 +53,8 @@ export const PACKAGE_ENTRY: Readonly<Record<string, RegExp>> = {
   [GLADSHEET_MIMETYPE]:
     /^(?:mimetype|workbook\.json|names\.txt|media\.txt|sheets\/[a-km-z2-9]{6}\.gst|styles\/[0-9a-f]{6,64}\.txt|cache\/[a-km-z2-9]{6}\.tsv)$|^(?:marks|parts|media)\//,
   [GLAD_MIMETYPE]: /^(?:mimetype|kind|document\.json|pages\/[^/]+\.json)$/,
+  // its media are those image.json names (`later`, formats/gladimage.ts in the image editor)
+  [GLADIMAGE_MIMETYPE]: /^(?:mimetype|image\.json|media\/[0-9a-f]{16}\.png)$/,
 }
 
 /**

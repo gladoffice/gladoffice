@@ -493,7 +493,7 @@ function pruneEmpty(folders: Iterable<string>, root: string): void {
 const fold = foldName
 
 /** the manifests a package's reader starts from: written after every file they name */
-const MANIFESTS = ['document.json', 'workbook.json']
+const MANIFESTS = ['document.json', 'workbook.json', 'image.json']
 
 /** `mimetype` first, the manifests last, the rest by name (as the app's folder save) */
 function writeOrder(names: Iterable<string>): string[] {

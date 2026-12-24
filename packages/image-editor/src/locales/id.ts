@@ -353,7 +353,8 @@ export default {
   scaledDown:
     'Gambar ini ({width} × {height} px) dibuka setelah diperkecil menjadi {scaledWidth} × {scaledHeight} px, ukuran terbesar yang dapat diedit di sini; penyimpanan akan menulis gambar yang lebih kecil.',
   truncated: 'File ini rusak: sebagian gambar hilang.',
-  savedFlat: 'Disimpan sebagai satu gambar datar: hanya file PSD yang mempertahankan lapisan.',
+  savedFlat:
+    'Disimpan sebagai satu gambar datar: hanya file PSD atau .gladimage yang mempertahankan lapisan.',
   rawNoPreview: 'File RAW kamera ini tidak memiliki gambar pratinjau untuk dibuka.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Konversi massal',

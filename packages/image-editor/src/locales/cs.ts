@@ -353,7 +353,8 @@ export default {
   scaledDown:
     'Tento obrázek ({width} × {height} px) byl otevřen zmenšený na {scaledWidth} × {scaledHeight} px, což je největší velikost, kterou lze zde upravovat; uložením se zapíše menší obrázek.',
   truncated: 'Tento soubor je poškozený: část obrázku chybí.',
-  savedFlat: 'Uloženo jako jeden sloučený obrázek: vrstvy zachovává jen soubor PSD.',
+  savedFlat:
+    'Uloženo jako jeden sloučený obrázek: vrstvy zachová pouze soubor PSD nebo .gladimage.',
   rawNoPreview: 'Tento soubor RAW z fotoaparátu neobsahuje náhledový obrázek k otevření.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Hromadný převod',

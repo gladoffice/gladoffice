@@ -801,6 +801,7 @@ export function docFrom(decoded: Decoded, background: string): PictureDoc {
         'text',
         'shape',
         'outside',
+        'key',
       ] as const)
         if (layer[key] !== undefined) Object.assign(made, { [key]: layer[key] })
       if (layer.mask) made.mask = { ...makeLayer(layer.mask.pixels, ''), ...layer.mask }

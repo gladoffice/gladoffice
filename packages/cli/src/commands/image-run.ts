@@ -15,15 +15,7 @@ import { basename, join } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { runApplyBatch } from '../batch'
 import { RESEND, type OpFailure } from '../op-errors'
-import {
-  createsFile,
-  extension,
-  readInput,
-  resolveInput,
-  resolveOutput,
-  sameFile,
-  writeChecked,
-} from '../fs'
+import { createsFile, extension, resolveInput, resolveOutput, sameFile, writeChecked } from '../fs'
 import { INFO_OP } from '@gladoffice/gladformat/metadata-op'
 import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
@@ -35,14 +27,17 @@ import {
   formatName,
   loadPicture,
   notKept,
+  pictureInput,
   previewPath,
   qualityStart,
   savedAs,
   saveFlags,
   warnLosses,
+  writeGladImageFolder,
   writePreview,
   WRITES,
 } from '../formats/image-file'
+import { outputForm } from '../package-folder'
 import { pictureBrowser } from '../formats/image-browser'
 import type { Pixels } from '@gladoffice/image-editor/pixels'
 import { cutoutModelDir, denoiseModelDir, pictureLibrary } from '../resources'
@@ -210,17 +205,17 @@ async function apply(
       loses: [],
     }
   }
-  const source = creating ? new Uint8Array() : readInput(path)
-  const { doc, format, scaled, animation, loses } = await load()
+  const source = creating ? new Uint8Array() : pictureInput(path)
+  const { doc, format, scaled, animation, loses, newer } = await load()
   const target = wanted ?? format
   const flags = saveFlags(args, target)
-  // the Info is written into a PNG only (image-editor.md, Formats › Info): refused before
-  // anything runs or is written for any other output
+  // the Info is written into a PNG or .gladimage only (image-editor.md, Formats › Info): refused
+  // before anything runs or is written for any other output
   const infoOps = ops.filter((op) => (op as { op?: unknown } | null)?.op === INFO_OP)
-  if (infoOps.length && target !== 'png')
+  if (infoOps.length && target !== 'png' && target !== 'gladimage')
     throw new CliError(
       EXIT.usage,
-      `setDocumentInfo: a ${formatName(target)} file holds no Info here; only a PNG does`,
+      `setDocumentInfo: a ${formatName(target)} file holds no Info here; only a PNG or .gladimage does`,
       undefined,
       {
         reason: 'invalid_argument',
@@ -306,7 +301,7 @@ async function apply(
         (f) => (f.code === 'unavailable' ? APP_ONLY : suggestion(f)),
       )
   const saved = savedAs(target, flags, await qualityStart())
-  const detail = {
+  const detail: Record<string, unknown> = {
     ops: ops.length,
     ...aliasedDetail(aliased),
     records: result.summary,
@@ -353,6 +348,10 @@ async function apply(
     force: flagBool(args, 'force'),
     fresh: out !== undefined,
   })
+  // a .gladimage folder (an existing one, --folder or a path ending in a separator) is
+  // written as one (docs/spec/gladimage.md, Folder form)
+  const folder =
+    target === 'gladimage' && outputForm(out ?? '', output, flagBool(args, 'folder')) === 'folder'
   if (animation && !infoOnly && sameFile(output, path))
     throw new CliError(
       EXIT.usage,
@@ -366,7 +365,7 @@ async function apply(
     )
   // nor over a file that holds more than a save keeps (image-editor.md, What a file holds
   // beside the picture)
-  const dropped = notKept(loses)
+  const dropped = newer ? 'what a newer GladOffice added' : notKept(loses)
   if (dropped && out === undefined && !infoOnly)
     throw new CliError(
       EXIT.usage,
@@ -385,18 +384,14 @@ async function apply(
       undefined,
       { reason: 'invalid_argument', suggestion: 'add --out <file>' },
     )
-  await writeChecked(
-    output,
-    infoOnly
-      ? (await import('@gladoffice/image-editor/formats/png-info')).withPngInfo(
-          source,
-          picture.info,
-        )
-      : await encodePicture(picture, target, flags, browser, source),
-  )
+  const bytes = infoOnly
+    ? (await import('@gladoffice/image-editor/formats/png-info')).withPngInfo(source, picture.info)
+    : await encodePicture(picture, target, flags, browser, source)
+  if (folder) detail.gladimage = await writeGladImageFolder(output, bytes)
+  else await writeChecked(output, bytes)
   const what = ops.length ? `applied ${applied} op(s) to` : 'wrote'
   return done({
-    summary: `${what} ${basename(output)} (${saved.format as string}, ${picture.width} × ${picture.height} px${target === 'psd' ? `, ${picture.layers.length} layer(s)` : ''})`,
+    summary: `${what} ${basename(output)} (${saved.format as string}, ${picture.width} × ${picture.height} px${target === 'psd' || target === 'gladimage' ? `, ${picture.layers.length} layer(s)` : ''})`,
     outputPath: output,
     detail: {
       ...detail,

@@ -676,6 +676,8 @@ export default {
   // English until translated (docs/format/gladaudio.md)
   saveFormat_gladaudio: 'GladOffice ऑडियो प्रोजेक्ट (.gladaudio)',
   saveFormat_gladaudio_folder: 'GladOffice ऑडियो प्रोजेक्ट फ़ोल्डर (.gladaudio)',
+  saveFormat_gladimage: 'GladOffice लेयर वाली इमेज (.gladimage)',
+  saveFormat_gladimage_folder: 'GladOffice लेयर वाली इमेज का फ़ोल्डर (.gladimage)',
   errorNewerPackage:
     '{name} को GladOffice के इससे नए संस्करण में बनाया गया था। इसे किसी दूसरे फ़ोल्डर में सहेजें।',
   errorNewerFile:

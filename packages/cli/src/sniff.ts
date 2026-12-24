@@ -19,7 +19,9 @@ import { GLADDOC_MIMETYPE, isGladdocZip } from '@gladoffice/gladdoc/sniff'
 import { GLADSHEET_MIMETYPE, isGladsheetZip } from '@gladoffice/gladsheet/sniff'
 import {
   GLADAUDIO_MIMETYPE,
+  GLADIMAGE_MIMETYPE,
   isGladaudioPackage,
+  isGladimagePackage,
   isGladPackage,
 } from '@gladoffice/platform/zip-head'
 import { isCompoundFile, isEncryptedPackage } from '@gladoffice/platform/magic'
@@ -216,11 +218,12 @@ const GIT_PACKAGES = {
   gladdoc: { mimetype: GLADDOC_MIMETYPE, isZip: isGladdocZip },
   gladsheet: { mimetype: GLADSHEET_MIMETYPE, isZip: isGladsheetZip },
   gladaudio: { mimetype: GLADAUDIO_MIMETYPE, isZip: isGladaudioPackage },
+  gladimage: { mimetype: GLADIMAGE_MIMETYPE, isZip: isGladimagePackage },
 }
 
 /**
- * Whether `path` is a `.gladdoc`, `.gladsheet` or `.gladaudio` (`kind`), whatever its name: a folder by
- * its `mimetype` file, a file by its stored `mimetype` entry.
+ * Whether `path` is a `.gladdoc`, `.gladsheet`, `.gladaudio` or `.gladimage` (`kind`),
+ * whatever its name: a folder by its `mimetype` file, a file by its stored `mimetype` entry.
  */
 export function packageForm(
   path: string,
