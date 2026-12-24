@@ -5,6 +5,7 @@
 // Each filter, and the dialog they share, loads when its menu row is first chosen;
 // Ctrl/⌘+Alt+F (the editor's key) repeats the last one applied.
 import type { CommandDef, CommandSurface, Pack, ToolContext } from '../tools/context'
+import { onUse } from './load'
 
 const kebab = (id: string): string => id.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)
 
@@ -15,7 +16,7 @@ const filter = (id: CommandDef['name']): CommandDef => ({
   menu: 'filter',
   dialog: true,
   run: async (ctx, surface) => {
-    const { loadFilter, openFilter } = await import('../filters/filter')
+    const { loadFilter, openFilter } = await (await onUse()).filter()
     openFilter(ctx, await loadFilter(kebab(id)), surface)
   },
 })
@@ -24,7 +25,7 @@ const filter = (id: CommandDef['name']): CommandDef => ({
 const applyAtOnce =
   (name: string) =>
   async (ctx: ToolContext, surface?: CommandSurface): Promise<void> => {
-    const { filterLayer, loadFilter } = await import('../filters/filter')
+    const { filterLayer, loadFilter } = await (await onUse()).filter()
     const def = await loadFilter(name)
     await filterLayer(ctx, def, def.defaults(), surface)
   }
@@ -38,7 +39,7 @@ const commands: CommandDef[] = [
     menu: 'filter',
     dialog: true,
     run: async (ctx, surface) =>
-      (await import('../photo/blur-background-command')).blurBackground(ctx, surface),
+      (await (await onUse()).blurBackground()).blurBackground(ctx, surface),
   },
   filter('unsharpMask'),
   filter('addNoise'),

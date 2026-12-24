@@ -4,10 +4,44 @@
 // size apart along the smoothed path, the size scaled by the pen's pressure, limited by
 // the selection. Each pixel's coverage is the most any dab gave it; `paint` hears of every
 // rise, so a stroke never paints a pixel twice over.
-import { dabRadius, dabsTo, Smoother } from '../../paint'
+import { Smoother } from '../../paint'
 import type { ToolPointer } from '../context'
 
 type Box = [number, number, number, number]
+
+/** dab radius for a size and a pen pressure (0–1; 1 for a mouse): DYNAMICS's Pressure › Size (../../stroke.ts), linear from 20 % */
+export function dabRadius(size: number, pressure = 1): number {
+  return Math.max(0.5, (size / 2) * (0.2 + 0.8 * Math.min(1, Math.max(0, pressure))))
+}
+
+/**
+ * The dabs from `last` (x, y, radius; null: a new run, one dab at the point) to (x, y) with
+ * radius `r`, `share` of the smaller radius apart; returns the last dab, the next run's start.
+ */
+export function dabsTo(
+  last: [number, number, number] | null,
+  x: number,
+  y: number,
+  r: number,
+  share: number,
+  dab: (x: number, y: number, r: number) => void,
+): [number, number, number] {
+  if (!last) {
+    dab(x, y, r)
+    return [x, y, r]
+  }
+  const [lx, ly, lr] = last
+  const dist = Math.hypot(x - lx, y - ly)
+  const spacing = Math.max(1, Math.min(lr, r) * share)
+  const steps = Math.floor(dist / spacing)
+  for (let s = 1; s <= steps; s++) {
+    const t = (s * spacing) / dist
+    dab(lx + (x - lx) * t, ly + (y - ly) * t, lr + (r - lr) * t)
+  }
+  if (!steps) return last
+  const t = (steps * spacing) / dist
+  return [lx + (x - lx) * t, ly + (y - ly) * t, lr + (r - lr) * t]
+}
 
 /** what a stroke reads of the editor: the picture's size and selection, the brush (a ToolContext has them) */
 interface DabsContext {
