@@ -12,6 +12,7 @@ export interface SourceBlock extends JSONContent {
 }
 
 const DEFINITION = /^ {0,3}(\[.+?\]):/
+const DEFINITIONS = new RegExp(DEFINITION, 'gm')
 
 /**
  * Notes on `nodes` where they stand in `text`, the source `tokens` were made from; `read` has the
@@ -165,6 +166,8 @@ export function writeBlocks(
     // the editor keeps a line to write on after the last block
     while (root && at.length > 1 && isEmpty(nodes[at.length - 1]) && !at.at(-1)!.same) at.pop()
     const written = new Set<number>()
+    const end = blocks.length - 1
+    const gapAfter = (i: number) => (i === -1 ? blocks[0]?.lead : blocks[i]?.gap) ?? ''
     let out = ''
     let afterList = false
     at.forEach(({ i, same }, j) => {
@@ -176,9 +179,19 @@ export function writeBlocks(
       const asIs = same ? asRead(block!.raw!, kept || !afterList || list, followed) : undefined
       const text = list ? writeItem(parent, j, blocks, i, asIs) : (asIs ?? write(node, block))
       const afterText = nodes[j - 1]?.type === 'paragraph' && !isEmpty(nodes[j - 1])
+      const parted = [before, i - 1].filter(
+        (each) =>
+          !kept && each !== end && !written.has(each) && gapAfter(each).search(DEFINITIONS) >= 0,
+      )
       let gap = '\n\n'
-      if (!j || kept) {
-        gap = (kept && (j ? blocks[before]!.gap : block.lead)) || ''
+      if (parted.length) {
+        for (const each of parted) {
+          gap += `${gapAfter(each).trim()}\n\n`
+          written.add(each)
+        }
+        if (!out) gap = gap.slice(2)
+      } else if (!j || kept) {
+        gap = kept ? gapAfter(before) : ''
         if (kept) written.add(before)
         // an item without text does not end a paragraph
         if (
@@ -196,7 +209,6 @@ export function writeBlocks(
       out += text
       if (text) afterList = /List$/.test(node.type!)
     })
-    const end = blocks.length - 1
     if (end >= 0 && at.at(-1)?.i === end) {
       written.add(end)
       out += root ? blocks[end]!.gap : blocks[end]!.gap!.trimEnd()
@@ -297,11 +309,13 @@ export function writeBlocks(
   }
 
   let out = children(document, was)
+  const uses = (text: string, label: string) =>
+    text.replace(DEFINITIONS, '').toLowerCase().includes(label.toLowerCase())
+  const read = (was?.content ?? []).map((block) => block.raw).join('\n')
+  // a definition goes with the last link to it, not one that had none: a comment is written as one
   for (const text of lost)
     if (
-      [...text.matchAll(/^ {0,3}(\[.+?\]):/gm)].some(([, label]) =>
-        out.toLowerCase().includes(label!.toLowerCase()),
-      )
+      [...text.matchAll(DEFINITIONS)].some(([, label]) => uses(out, label!) || !uses(read, label!))
     )
       out = `${out.trimEnd()}\n\n${text.trim()}\n`
   return out

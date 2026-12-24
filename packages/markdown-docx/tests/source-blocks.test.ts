@@ -203,6 +203,19 @@ describe('the source text of blocks', () => {
     )
   })
 
+  it('a definition stays where it is, and goes only with the last link to it', async () => {
+    const file = 'A\n\n[//]: # (one)\n\nB [r]\n\n[r]: x\n[//]: # (two)\n\nC\n'
+    const added = (at: number) => edited(file, (blocks) => blocks.splice(at, 0, paragraph('new')))
+    expect(await added(0)).toBe(`new\n\n${file}`)
+    expect(await added(1)).toBe(file.replace('B', 'new\n\nB'))
+    expect(await added(2)).toBe(file.replace('C', 'new\n\nC'))
+    expect(await added(3)).toBe(`${file}\nnew\n`)
+    expect(await edited(file, (blocks) => blocks.shift())).toBe(file.slice(3))
+    expect(await edited(file, (blocks) => blocks.pop())).toBe(file.slice(0, -3))
+    expect(await edited('a [r]\n\nb\n\n[r]: x\n', (blocks) => blocks.shift())).toBe('b\n\n[r]: x\n')
+    expect(await edited('b\n\na [r]\n\n[r]: x\n', (blocks) => blocks.pop())).toBe('b\n')
+  })
+
   it('the items of a numbered list keep counting', async () => {
     const item = (text: string) => ({ type: 'listItem', content: [paragraph(text)] })
     const insert = (blocks: JSONContent[]) => blocks[0]!.content!.splice(1, 0, item('new'))
