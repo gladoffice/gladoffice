@@ -2,7 +2,7 @@
 // The opened CSV or TSV's own text for the cells nobody changed (docs/spec/editors/
 // spreadsheet.md, CSV and TSV Save). Loaded on the save that needs it.
 import { CellValueType, type ICellData } from '@univerjs/core'
-import { isNumericCell, parseCsv } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import { isNumericCell, parseCsv } from '@gladoffice/xlsx-gateway/glad/csv-import'
 import { regionCsvFormats } from '@gladoffice/sheets-core/region-formats'
 import type { CellMove } from './edit-journal'
 import { regionCsvCell } from './region-typing'

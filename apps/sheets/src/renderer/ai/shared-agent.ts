@@ -28,7 +28,7 @@ import {
 } from '@gladoffice/platform/agent-surface'
 import type { ApplyOutcome, ChangePlan } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { proposeOperations, type PlanContext } from '../plan-operations'
-import { applyChangePlan, precheckStructuralDeletes, type OpExecutorContext } from '../op-executor'
+import { applyChangePlan, type OpExecutorContext } from '../op-executor'
 import { planStillMatches } from '../lazy-plan'
 import { cellValueBounds, lazyWorkbookCellReader, measureImage } from '../univer-sync'
 import { journalSize } from '../edit-journal'
@@ -222,7 +222,7 @@ export function createSheetsAgentSurface(
   }
   /** Whether propose_operations would refuse the batch before changing anything:
    * the dock asks only about a batch that would apply (docs/spec/sheets-agent.md). */
-  async function refusedBeforeApply(input: Record<string, unknown>): Promise<boolean> {
+  function refusedBeforeApply(input: Record<string, unknown>): boolean {
     const parsed = z.array(workbookOperationSchema).safeParse(input.operations)
     if (!parsed.success || parsed.data.length === 0) return true
     const checked = proposeOperations(
@@ -235,11 +235,7 @@ export function createSheetsAgentSurface(
       parsed.data,
       'Check',
     )
-    if (!checked.ok) return true
-    const ctx = options.executorContext()
-    if (!ctx) return false
-    const ops = checked.plan.structuralChanges.map((change) => change.op)
-    return (await precheckStructuralDeletes(ctx.state, ctx.workbook, ops)) !== null
+    return !checked.ok
   }
 
   function tools(): AgentToolCapability[] {
@@ -263,7 +259,7 @@ export function createSheetsAgentSurface(
                   return null
                 }
                 const input = { ...given, operations }
-                return (await refusedBeforeApply(input))
+                return refusedBeforeApply(input)
                   ? null
                   : destructiveOperations(input, options.readers())
               },

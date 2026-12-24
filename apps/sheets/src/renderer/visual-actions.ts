@@ -622,6 +622,7 @@ export async function insertAiChartVisual(
     sheetName: target.getSheetName(),
     chartType: op.chartType,
     dataRange: op.dataRange,
+    columns: op.columns,
     title: op.title,
     anchorCell: op.anchorCell,
     values,

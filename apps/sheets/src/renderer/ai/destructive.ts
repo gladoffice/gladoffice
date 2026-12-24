@@ -54,6 +54,7 @@ function writtenRange(op: Operation): RangeBounds | null {
     case 'fill_range':
       return parseRange(String(op.target))
     case 'copy_range':
+    case 'move_range':
       return copyTargetBounds(op as unknown as CopyRangeOperation)
     default:
       return null

@@ -52,6 +52,7 @@ import {
   recordHyperlinkEdit,
 } from '../edit-journal'
 import { refreshPivotTables } from '../pivot-actions'
+import { holdsVisuals } from '../univer-state'
 import { lazyGateFailure, editPivotTarget, tableOverlapping } from '../plan-operations'
 import {
   absRangeRef,
@@ -169,6 +170,8 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     const copy = workbook.duplicateSheet(sheetById(op.sheetId))
     run.markApplied()
     if (op.name) copy.setName(op.name)
+    if (holdsVisuals(state, op.sheetId))
+      notices.push(`duplicate_sheet: ${t('appDuplicateVisuals')}`)
   } else if (op.op === 'set_sheet_hidden') {
     if (op.hidden) sheetById(op.sheetId).hideSheet()
     else sheetById(op.sheetId).showSheet()

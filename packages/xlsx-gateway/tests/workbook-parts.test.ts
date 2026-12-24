@@ -5,9 +5,9 @@
 // formula results, by namespace-resolved ids and exact relationship types.
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
-import { NonCanonicalPart } from '../src/gateway/canonical-xml'
-import { formulaResultsRemoved } from '../src/gateway/formula-results'
-import { workbookParts } from '../src/gateway/workbook-parts'
+import { NonCanonicalPart } from '../src/glad/canonical-xml'
+import { formulaResultsRemoved } from '../src/glad/formula-results'
+import { workbookParts } from '../src/glad/workbook-parts'
 import {
   createBufferEntrySource,
   planCellEditsToXlsx,

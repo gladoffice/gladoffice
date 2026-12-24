@@ -137,7 +137,10 @@ export const CHART_DESIGN: RibbonTab = {
           disabled: (c) => !canEditChart(c),
         }),
         large('appSwitchRowColumn', 'appSwitchRowColumnDetail', '⇄', 'chart-switch-row-col', {
-          disabled: (c) => !canEditChart(c) || (c.s.selectedChart?.categoryCount ?? 0) === 0,
+          disabled: (c) =>
+            !canEditChart(c) ||
+            c.s.selectedChart?.seriesFixed === true ||
+            (c.s.selectedChart?.categoryCount ?? 0) === 0,
         }),
         large('appFormatPane', 'appFormatPaneDetail', '🎨', 'chart-format-pane', {
           disabled: (c) => !canEditChart(c),

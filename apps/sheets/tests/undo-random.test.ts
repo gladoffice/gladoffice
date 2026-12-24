@@ -21,7 +21,7 @@ async function open() {
     dispose = () => {}
     f.dispose()
   }
-  // its formula on Data!A1 would refuse to let that row or column go
+  // its formula on Data!A1 would become #REF! with that row or column
   f.sheet('total').getRange('A1').clear()
   const file = Array.from({ length: ROWS }, (_, r) =>
     Array.from({ length: COLUMNS }, (_, c) => `f${r}.${c}`),

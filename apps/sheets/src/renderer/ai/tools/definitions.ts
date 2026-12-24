@@ -247,7 +247,7 @@ export const WORKBOOK_TOOLS: AgentToolDef[] = [
       '{op:"setCell",sheetId,address,value} | {op:"setFormula",sheetId,address,formula(starts with =)} | ' +
       '{op:"clearCell",sheetId,address} | {op:"renameSheet",sheetId,name}. ' +
       'Field definitions for the remaining operations live in the guides — read guide <topic> before using them: ' +
-      'writing(setRange/fillRange/copyRange/convertToValues/clearRange/findReplace) | formatting(formatRange/applyCellStyle/setTheme) | ' +
+      'writing(setRange/fillRange/copyRange/moveRange/convertToValues/clearRange/findReplace) | formatting(formatRange/applyCellStyle/setTheme) | ' +
       'layout(sortRange/mergeCells/unmergeCells/setRowHeight/setColWidth/autofitRowHeight/autofitColWidth/setRowsHidden/setColsHidden/groupRows/groupCols/setFreeze/setPageSetup) | ' +
       'structure(insertRows/deleteRows/insertCols/deleteCols/insertCells/deleteCells/addSheet/deleteSheet/' +
       'duplicateSheet/setSheetHidden/moveSheet/protectSheet/protectWorkbook/setAllowEditRanges/setTabColor) | ' +
@@ -257,7 +257,7 @@ export const WORKBOOK_TOOLS: AgentToolDef[] = [
       'data(setHyperlink/setFilter/clearFilter/setFilterCriteria/addConditionalFormat/' +
       'clearConditionalFormats/setDataValidation/setNote/addDefinedName/deleteDefinedName/removeDuplicates/textToColumns/subtotal/goalSeek/setCalculationMode/calculate/setDocumentInfo, the last alone in its batch). ' +
       'Limits: structural operations (row/column/cell insert-delete, subtotal, sheet add/delete/duplicate/move/hide) cannot share a batch with other classes; at most 2000 expanded cell changes — ' +
-      'except the range-level bulk ops fillRange / copyRange / convertToValues / clearRange / findReplace / sortRange / formatRange, which handle up to 200,000 cells in one op ' +
+      'except the range-level bulk ops fillRange / copyRange / moveRange / convertToValues / clearRange / findReplace / sortRange / formatRange, which take up to 200,000 cells each ' +
       '(use fillRange to fill a formula or pattern down a whole column instead of huge setRange batches, ' +
       'copyRange to duplicate a large block once (its paste/transpose fields are Paste Special), convertToValues to freeze formulas into their computed values); ' +
       'sheetId must be an id returned by get_workbook_context.',
