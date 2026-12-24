@@ -171,3 +171,28 @@ index cfb7aab19afe6af4baf6b15570a13e60ea7fc98c..5676b6da299e0a2d3d4b070355b3990c
  			if (_isFocus && !(docSelectionRenderService === null || docSelectionRenderService === void 0 ? void 0 : docSelectionRenderService.isFocusing)) focus();
  		};
  		if (_isFocus) {
+@@ -4351,20 +4376,11 @@ const FormulaEditor = forwardRef((props, ref) => {
+ 	const handleFunctionSelect = (res) => {
+ 		if (res) {
+ 			const selections = editor === null || editor === void 0 ? void 0 : editor.getSelectionRanges();
+-			if (selections && selections.length === 1) {
+-				const range = selections[0];
+-				if (range.collapsed) {
+-					const offset = res.offset;
+-					setTimeout(() => {
+-						editor === null || editor === void 0 || editor.setSelectionRanges([{
+-							startOffset: range.startOffset - offset,
+-							endOffset: range.endOffset - offset
+-						}]);
+-					}, 30);
+-				}
+-			}
++			// Modified by GladOffice: the caret comes with the text; 30 ms later, the keys typed in
++			// between stood inside the function's name
++			const caret = selections && selections.length === 1 && selections[0].collapsed ? selections[0].startOffset - res.offset : void 0;
+ 			focus();
+-			highlight(`=${res.text}`);
++			highlight(`=${res.text}`, true, false, caret === void 0 ? void 0 : [{ startOffset: caret, endOffset: caret, collapsed: true }]);
+ 		}
+ 	};
+ 	const handleMouseUp = () => {

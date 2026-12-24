@@ -111,6 +111,12 @@ export async function sanitizeHtml(
   })
 }
 
+// The ring of a page that scrolls, which the content page makes a Tab stop
+// (apps/web/config/usercontent.ts): the app's CSS cannot see a focus inside the frame
+const FOCUS_CSS =
+  'html:focus{outline:0}html:focus-visible::after{content:"";position:fixed;inset:0;' +
+  'border:2px solid Highlight;pointer-events:none}'
+
 /**
  * The page a sandboxed frame shows: its own policy loads nothing from outside, runs no
  * script and allows inline styles and data pictures only.
@@ -121,7 +127,7 @@ export function bodyDocument(html: string, css = ''): string {
   return (
     '<!doctype html><meta charset="utf-8">' +
     `<meta http-equiv="Content-Security-Policy" content="${policy}">` +
-    (css ? `<style>${css}</style>` : '') +
+    `<style>${FOCUS_CSS}${css}</style>` +
     html
   )
 }

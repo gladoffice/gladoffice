@@ -240,3 +240,46 @@ test('Docs paste options remember the default and dismiss with Escape', async ({
     'true',
   )
 })
+
+test('Docs paste from Word keeps its pictures and cell borders', async ({ page }) => {
+  const { frame, content, dialog } = await openPasteSpecial(page, true)
+  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
+  await expect(dialog).toHaveCount(0)
+  await content.evaluate((element) => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 24
+    canvas.height = 12
+    canvas.getContext('2d')!.fillRect(0, 0, 24, 12)
+    const hex = [...atob(canvas.toDataURL('image/png').split(',')[1]!)]
+      .map((c) => c.charCodeAt(0).toString(16).padStart(2, '0'))
+      .join('')
+    const picture = `{\\*\\shppict{\\pict\\picscalex200\\picscaley200\\picwgoal360\\pichgoal180\\pngblip\\bliptag7 ${hex}}}{\\nonshppict{\\pict\\wmetafile8 0100}}`
+    const img = '<img width=48 height=24 src="file:///C:/Temp/msohtmlclip1/01/clip_image001.png">'
+    const data = new DataTransfer()
+    data.setData(
+      'text/html',
+      `<p class=MsoNormal>Word ${img} text</p><table class=MsoTableGrid><tr><td style="border:solid #C00000 1.0pt">${img}</td></tr></table>`,
+    )
+    data.setData('text/rtf', `{\\rtf1 Word ${picture} text ${picture}}`)
+    data.setData('text/plain', 'Word text')
+    const event = new ClipboardEvent('paste', { bubbles: true, cancelable: true })
+    // Firefox drops the data a script gives a paste event
+    Object.defineProperty(event, 'clipboardData', { value: data })
+    element.dispatchEvent(event)
+  })
+  const pictures = content.locator('img[src^="data:image/png"]')
+  await expect(pictures).toHaveCount(2)
+  await expect(content.locator('td img')).toHaveCount(1)
+  await expect
+    .poll(() =>
+      pictures.evaluateAll((all) =>
+        all.map((image) => [(image as HTMLImageElement).naturalWidth, image.clientWidth]),
+      ),
+    )
+    .toEqual([
+      [24, 48],
+      [24, 48],
+    ])
+  await expect(content.locator('td')).toHaveCSS('border-top-color', 'rgb(192, 0, 0)')
+  await expect(frame.getByText('Some images are missing', { exact: false })).toHaveCount(0)
+})

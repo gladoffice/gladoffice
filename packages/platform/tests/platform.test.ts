@@ -12,7 +12,7 @@ import {
   UnsupportedCapabilityError,
 } from '../src/errors'
 import { equalFileContent } from '../src/storage'
-import { MemoryStorage } from './memory-storage'
+import { CloningStorage, MemoryStorage } from './memory-storage'
 import { mimeTypeForName, pickerTypes, safeDownloadName } from '../src/browser'
 import type { BrowserFileHandle, OfficeFile, StoredFile } from '../src/types'
 
@@ -652,8 +652,41 @@ describe('browser platform', () => {
     expect(await storage.get('handles', gone.id)).toBeUndefined()
   })
 
+  it('opens and reads a file without one more copy of its bytes', async () => {
+    const { platform, storage } = fixture()
+    const { handle } = mockHandle()
+    const stored = async (id: string) => (await storage.get<StoredFile>('files', id))!.file.bytes
+    const dropped = await platform.files.fromFile(browserFile())
+    const [picked] = await platform.files.openHandles([handle])
+    for (const opened of [dropped, picked!]) {
+      // this storage hands out what it holds, where IndexedDB hands out a clone
+      expect(opened.bytes).toBe(await stored(opened.id))
+      expect((await platform.files.get(opened.id))!.bytes).toBe(await stored(opened.id))
+    }
+    await platform.autosave.put(dropped)
+    const kept = (await storage.get<OfficeFile>('autosaves', dropped.id))!.bytes
+    // a recovery copy is a snapshot of bytes the editor goes on changing
+    expect(kept).not.toBe(dropped.bytes)
+    expect((await platform.autosave.get(dropped.id))!.bytes).toBe(kept)
+    expect((await platform.autosave.list())[0]!.bytes).toBe(kept)
+  })
+
+  it('a save makes one snapshot of the bytes', async () => {
+    const { platform, storage, download } = fixture()
+    const { handle, writer } = mockHandle()
+    const [opened] = await platform.files.openHandles([handle])
+    const saved = await platform.files.save({ ...opened!, bytes: new Uint8Array([1, 2]) })
+    expect(writer.write.mock.calls[0]![0]).toBe(saved.bytes)
+    expect(platform.files.lastSaveResult(saved.id)!.file.bytes).toBe(saved.bytes)
+    expect((await storage.get<StoredFile>('files', saved.id))!.file.bytes).toBe(saved.bytes)
+    const input = file()
+    const downloaded = await platform.files.save(input)
+    expect(downloaded.bytes).not.toBe(input.bytes)
+    expect(download.mock.calls[0]![0].bytes).toBe(downloaded.bytes)
+  })
+
   it('preserves original binary bytes and isolates caller mutations', async () => {
-    const { platform } = fixture()
+    const platform = createPlatform({ storage: new CloningStorage(), pickers: () => ({}) })
     const imported = await platform.files.fromFile(browserFile())
     expect(imported.bytes).toEqual(new Uint8Array(bytes))
     expect(imported.mimeType).toContain('wordprocessingml')

@@ -591,8 +591,8 @@ describe('find_replace expansion', () => {
       reader({ A1: 'Apple pie', A2: 'APPLE apple', A3: 42, A4: 'banana' }),
     )
     expect(ops).toEqual([
-      { op: 'set_cell', sheetId: 's', address: 'A1', value: 'pear pie' },
-      { op: 'set_cell', sheetId: 's', address: 'A2', value: 'pear pear' },
+      { op: 'set_cell', sheetId: 's', address: 'A1', value: 'pear pie', typed: true },
+      { op: 'set_cell', sheetId: 's', address: 'A2', value: 'pear pear', typed: true },
     ])
   })
 
@@ -610,7 +610,9 @@ describe('find_replace expansion', () => {
       ],
       reader({ A1: 'Apple', A2: 'apple' }),
     )
-    expect(caseOps).toEqual([{ op: 'set_cell', sheetId: 's', address: 'A1', value: 'Pear' }])
+    expect(caseOps).toEqual([
+      { op: 'set_cell', sheetId: 's', address: 'A1', value: 'Pear', typed: true },
+    ])
     const wholeOps = expandToPrimitiveOps(
       [
         {
@@ -624,7 +626,9 @@ describe('find_replace expansion', () => {
       ],
       reader({ A1: 'apple', A2: 'apple pie' }),
     )
-    expect(wholeOps).toEqual([{ op: 'set_cell', sheetId: 's', address: 'A1', value: 'pear' }])
+    expect(wholeOps).toEqual([
+      { op: 'set_cell', sheetId: 's', address: 'A1', value: 'pear', typed: true },
+    ])
   })
 
   it('wholeCell ignores surrounding spaces like the find dialog', () => {
@@ -641,7 +645,9 @@ describe('find_replace expansion', () => {
       ],
       reader({ A1: '  apple  ', A2: 'apple pie' }),
     )
-    expect(ops).toEqual([{ op: 'set_cell', sheetId: 's', address: 'A1', value: 'pear' }])
+    expect(ops).toEqual([
+      { op: 'set_cell', sheetId: 's', address: 'A1', value: 'pear', typed: true },
+    ])
   })
 
   it('keeps a literal $ in the replacement and skips formula cells', () => {
@@ -657,7 +663,9 @@ describe('find_replace expansion', () => {
       ],
       (address) => (address === 'A1' ? { value: 'x marks' } : { value: 'x', formula: '=X1' }),
     )
-    expect(ops).toEqual([{ op: 'set_cell', sheetId: 's', address: 'A1', value: '$& marks' }])
+    expect(ops).toEqual([
+      { op: 'set_cell', sheetId: 's', address: 'A1', value: '$& marks', typed: true },
+    ])
   })
 
   it('requires a reader and rejects oversized ranges', () => {

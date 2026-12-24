@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 /** Range-level convert-to-values, find/replace and sort ops (op-executor.ts). */
+import type { ICellData } from '@univerjs/core'
 import { parseRange, formatAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { computeSortedRowOrder } from '@gladoffice/xlsx-gateway/domain/sort-range'
 import { sortKeyOffsets, sortKeys } from '@gladoffice/xlsx-gateway/domain/sort-keys'
 import { replaceOccurrences } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import { changesStructure } from '../edit-journal'
 import { indexedFormulaText } from '../formula-view'
+import { typedCellAt } from '../text-to-columns'
 import { applyRangeInLoadedChunks } from '../univer-sync'
 import type { PlannedOp, OpRun } from './types'
 import { awaitFormulaResults, guardedChunk, richCellText } from './range-chunks'
@@ -104,7 +106,8 @@ export async function executeFindReplace(
   run: OpRun,
 ): Promise<void> {
   const { ctx, sheetById } = run
-  const { runtime, lazyWorkbookRef, setMessage } = ctx
+  const { runtime, state, lazyWorkbookRef, setMessage } = ctx
+  const date1904 = state.file.date1904 === true
   // Range-level replace (>MAX_EXPANDED_CELL_OPS cells): scan loaded
   // chunks and rewrite only the matching text cells with a sparse
   // object-matrix write (one command per chunk). Formula cells and
@@ -134,7 +137,7 @@ export async function executeFindReplace(
       // text, like copy_range, so they still participate.
       const rawCells = chunkRange.getCellDatas()
       const formulas = chunkRange.getFormulas()
-      const updates: Record<number, Record<number, { v: string; f: null; si: null; p?: null }>> = {}
+      const updates: Record<number, Record<number, ICellData>> = {}
       let touched = 0
       for (let row = chunk.startRow; row <= chunk.endRow; row += 1) {
         for (let column = chunk.startColumn; column <= chunk.endColumn; column += 1) {
@@ -155,9 +158,12 @@ export async function executeFindReplace(
           if (next === null || next === value) continue
           // rich-text matches must clear the document, or setValues
           // merges and the old rich text keeps rendering
-          ;(updates[row] ??= {})[column] = isRich
-            ? { v: next, f: null, si: null, p: null }
-            : { v: next, f: null, si: null }
+          ;(updates[row] ??= {})[column] = {
+            ...typedCellAt(targetSheet, row, column, next, date1904),
+            f: null,
+            si: null,
+            ...(isRich && { p: null }),
+          }
           touched += 1
         }
       }

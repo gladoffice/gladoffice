@@ -38,7 +38,10 @@ The decrypted package then opens exactly as an unencrypted one (format check, ma
 detection, parse). The password itself is never stored: the editor keeps only the
 derived intermediate key and the source's key encryptor in memory, for the life of
 the tab. The CFB reader (`cfb`) and the hash code load only when an encrypted file
-is opened.
+is opened. `cfb` makes each stream number by number, which held the page for 1.6 to 2 s at
+40 MB, so `docx-crypto` follows the package's sectors itself and gives `cfb` the file with
+those sectors empty; a package under 4096 bytes and a file it cannot follow go to `cfb` whole.
+The segments, on opening and on saving, give the page back every 64.
 
 ## Saving
 
@@ -113,23 +116,31 @@ asking, and LibreOffice opens those. The words of this section and the last are
 ## CLI and MCP
 
 The code is store-free in `@gladoffice/docs-core/docx-crypto`; the Docs app and the CLI
-both call it. `docs read|apply|check`, `sheet read|apply|check`,
-`slides read|apply|audit|replace`, `info`, `convert`, `export` and `render` take
-`--password <pw>` for an encrypted Word, Excel or PowerPoint file (the MCP tools of the same
-names, but `export`, take `password`), as they do for a PDF:
+both call it. Every command that reads a Word, Excel or PowerPoint file takes `--password <pw>`
+for an encrypted one: `docs read|apply|check`, `sheet read|apply|check`,
+`slides read|apply|audit|replace`, `info`, `convert`, `export`, `render`, `merge`, `inspect`
+and `clean` (the MCP tools of the same names take `password`), as they do for a PDF. One
+function opens the file for all of them (`officePackage`, `packages/cli/src/formats/docx-password.ts`):
 
 - Without `--password` an encrypted file is refused (`missing_argument`, "pass
   --password <pw>"); a wrong password is `invalid_argument`; another scheme is
   `unsupported`, a damaged package or a file of another kind than its name says
-  `invalid_file`. Excel's own password is asked for too (`--password VelvetSweatshop`).
-  `merge`, `inspect` and `clean` take no password.
+  `invalid_file`. A file no password opens is `unsupported` without `--password` too.
+- A workbook under Excel's own password opens without `--password`, as in the app, and with
+  another one (a batch gives one password for all its files); an edit keeps it.
 - An edit keeps the encryption, with `--out` too: the edited package is encrypted under the
-  same password, as the app's save is. `--out` to a `.gladdoc` or `.gladsheet` writes it
+  same password, as the app's save is. So are a `clean`ed file and every file `merge` fills
+  from an encrypted template, with `--split` too. `--out` to a `.gladdoc` or `.gladsheet` writes it
   unencrypted.
+- The password is in no result, error or audit log entry.
 - The decrypted package stays in memory, the copies a conversion or a workbook edit makes on
-  the way included; nothing decrypted is written to disk except the output asked for, and a
-  converted file has no password. The decrypted bytes
-  belong to that one request: a concurrent MCP call on the same path reads the file as it is.
+  the way included; nothing decrypted is written to disk except the output asked for. A
+  converted file has no password, and the result of `convert` (and of `export`, which runs it)
+  says so: `detail.password_removed` and the warning `password_removed`, but not for Excel's own
+  password. A `convert` refused for its password makes no folder.
+- `export` without `--to` lists the formats of an encrypted file without its password, with
+  `detail.encrypted` and `--password <pw>` in each command line; a wrong password is refused.
+- The decrypted bytes belong to that one request: a concurrent MCP call on the same path reads the file as it is.
 - Telling an encrypted Office file from an ordinary one reads the file's first 8 bytes; only an
   OLE compound file is read further.
 
@@ -146,7 +157,20 @@ Acceptance criteria:
 - `info and convert read an encrypted xlsx, xlsm and pptx with --password`
 - `render and convert --to pdf draw an encrypted xlsx and pptx, with no decrypted copy on disk`
 - `an encrypted xlsx or pptx without --password, with a wrong one or named as the other is refused`
+- `inspect and clean open an encrypted file with --password, and clean keeps it encrypted`
+- `merge fills an encrypted docx, pptx and xlsx template, and each file it writes is encrypted`
+- `a workbook under Excel's own password opens without --password and keeps it`
+- `the commands that take a password never say it and leave no decrypted copy on disk`
+- `a refused convert of an encrypted file makes no folder`
+- `export without --to says the file is encrypted, and refuses a wrong password`
+- `a file converted from an encrypted one says that it has no password`
+- `MCP export, inspect, clean and merge take password`
 - `telling an encrypted docx from a ZIP reads only the first 8 bytes of a ZIP`
+- `cfb reads the compound file without the package, whose 40 MB it held the page for`,
+  `gives the page back between the segments of a large package`,
+  `reads a package in scattered sectors, and one whose chain is cut or a ring is damaged`,
+  `reads and encrypts a Node Buffer, whose memory holds other bytes too`
+  (`packages/docs-core/tests/docx-crypto.test.ts`)
 - `decrypts an agile-encrypted docx made by msoffcrypto-tool`
 - `hashes the password a step at a time: other tasks run meanwhile`
 - `decrypts a standard-encrypted docx`

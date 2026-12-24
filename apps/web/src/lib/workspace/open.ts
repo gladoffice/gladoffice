@@ -24,7 +24,7 @@ import { historyStep } from '../history-queue'
 import { settingsClosed, ui } from '../ui.svelte'
 import { hasRecoveryChanges } from '../../recovery'
 import { messageForError } from '../error-message'
-import { notify } from '../notices.svelte'
+import { dismiss, notify } from '../notices.svelte'
 import { askConfirmAnswer } from '../dialogs.svelte'
 import { notifyNotKept, refreshRecent } from './recent'
 import { routeFile } from '../../route-file'
@@ -197,8 +197,10 @@ export async function openFile(
   }
 }
 
-/** the recent files being read, so a double click opens a file once */
-const readingRecent = new Set<string>()
+/** the recent files being read, so a double click opens a file once, and each one's notice */
+const readingRecent = new Map<string, () => void>()
+/** a file read for longer than this says that it is opening */
+const SLOW_OPEN_MS = 1000
 
 /** Open a file of the recent list, whose bytes are read only now (shell.md, Recent files). */
 export async function openRecent(
@@ -206,13 +208,36 @@ export async function openRecent(
   /** Open with: this editor, from now on for its format */
   kind?: EditorKind,
 ): Promise<void> {
-  if (readingRecent.has(id)) return
-  readingRecent.add(id)
+  if (readingRecent.has(id)) return readingRecent.get(id)!()
+  const { active } = workspace
+  const stop = new AbortController()
+  const givenUp = new Promise<'given up'>((resolve) => {
+    stop.signal.onabort = () => resolve('given up')
+  })
+  const key = `opening:${id}`
+  let slow = false
+  const say = () => {
+    if (!slow) return
+    const text = () => `${name}: ${t('statusOpening')}`
+    const cancel = { label: () => t('cancel'), run: () => stop.abort() }
+    notify(text, false, cancel, { key })
+  }
+  readingRecent.set(id, say)
+  const timer = setTimeout(() => {
+    slow = true
+    say()
+  }, SLOW_OPEN_MS)
   try {
-    const file = await platform.files.get(id, { ask: true })
+    const read = platform.files.get(id, { ask: true, signal: stop.signal })
+    const file = await Promise.race([read, givenUp]).finally(() => {
+      clearTimeout(timer)
+      if (slow) dismiss(key)
+    })
+    if (file === 'given up') return
     if (!file) await refreshRecent()
     else if (kind) await openFileWith(file, kind)
-    else await openFile(file)
+    // whoever went to another tab meanwhile stays there
+    else await openFile(file, { background: slow && workspace.active !== active })
   } catch (error) {
     notify(() => t('openNamedFailed', { name, error: messageForError(error) }), error)
   } finally {

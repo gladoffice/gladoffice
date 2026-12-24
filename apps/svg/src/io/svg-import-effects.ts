@@ -6,7 +6,8 @@
 import { clampBlur, isBlendMode, normalizeShadow } from '../model/effects'
 import { isMarkerKind, MARKER_ATTRIBUTE } from '../model/markers'
 import type { DropShadow, SceneNode } from '../model/types'
-import { isSvgElement } from './svg-preserve'
+import { elementIds, idsIn, renameCssIds, renameNodeIds } from './render-ids'
+import { isSvgElement, preserveDefinition } from './svg-preserve'
 import { parseColor, URL_REFERENCE, type ImportContext } from './svg-import-style'
 
 type Effects = { blur?: number; shadow?: DropShadow }
@@ -88,25 +89,17 @@ export function effectsOfFilter(filter: Element): Effects | null {
   return { ...(blur > 0 ? { blur: clampBlur(blur) } : {}), shadow }
 }
 
-const ANY_URL = /url\(\s*["']?#([^\s"')]+)["']?\s*\)/gi
-
-/** How many elements of the document point at `#id` (by `url(#id)` or `href="#id"`). */
+/** How many elements of the document name `id`. */
 function referenceCount(root: Element, id: string): number {
   let count = 0
   for (const element of Array.from(root.getElementsByTagName('*'))) {
-    const refers = Array.from(element.attributes).some(
-      (attribute) =>
-        attribute.value === `#${id}` ||
-        Array.from(attribute.value.matchAll(ANY_URL)).some((match) => match[1] === id),
-    )
-    if (refers) count += 1
+    if (elementIds(element).used.has(id)) count += 1
   }
   return count
 }
 
 /**
- * Turns every layer's `filter="url(#id)"` that maps exactly into `blur` and `shadow`, and
- * drops a `<filter>` from the definitions to keep once every reference was taken over.
+ * Turns every layer's `filter="url(#id)"` that maps exactly into `blur` and `shadow`.
  * Runs before the definitions are preserved.
  */
 export function mapImportedFilters(context: ImportContext): void {
@@ -116,25 +109,18 @@ export function mapImportedFilters(context: ImportContext): void {
     if (id && isSvgElement(definition, 'filter')) filters.set(id, definition)
   }
   if (filters.size === 0) return
-  const mapped = new Map<string, number>()
   for (const [nodeId, node] of Object.entries(context.nodes)) {
     const id = node.attrs?.filter?.trim().match(URL_REFERENCE)?.[1]
     const filter = id ? filters.get(id) : undefined
     const effects = filter ? effectsOfFilter(filter) : null
-    if (!id || !effects) continue
+    if (!filter || !effects) continue
     const { filter: _kept, ...attrs } = node.attrs!
     const next = { ...node, ...effects } as SceneNode
     if (Object.keys(attrs).length > 0) next.attrs = attrs
     else delete next.attrs
     context.nodes[nodeId] = next
-    mapped.set(id, (mapped.get(id) ?? 0) + 1)
+    context.takenOver.add(filter)
   }
-  const root = context.preservation.root
-  context.definitions = context.definitions.filter((definition) => {
-    const id = definition.getAttribute('id') ?? ''
-    const count = mapped.get(id)
-    return count === undefined || filters.get(id) !== definition || referenceCount(root, id) > count
-  })
 }
 
 const CLIP_SHAPES = new Set(['rect', 'circle', 'ellipse', 'polygon', 'polyline', 'path'])
@@ -181,7 +167,6 @@ export function mapImportedClips(
     groups.set(id, [...(groups.get(id) ?? []), nodeId])
   }
   const root = context.preservation.root
-  const taken = new Set<Element>()
   for (const [id, nodeIds] of groups) {
     const clipPath = clips.get(id)!
     const shape = clipShapeElement(clipPath)
@@ -200,9 +185,8 @@ export function mapImportedClips(
       else delete next.attrs
       context.nodes[nodeId] = next
     }
-    taken.add(clipPath)
+    context.takenOver.add(clipPath)
   }
-  context.definitions = context.definitions.filter((definition) => !taken.has(definition))
 }
 
 /**
@@ -223,9 +207,8 @@ export function mapImportedBlends(context: ImportContext): void {
 
 /**
  * A `marker-start` or `marker-end` that names a marker this editor wrote (it carries
- * `data-gladoffice-marker`) becomes the layer's marker (docs/spec/svg-effects.md, Markers);
- * the `<marker>` leaves the definitions once every reference was taken over. Markers from
- * other tools stay verbatim.
+ * `data-gladoffice-marker`) becomes the layer's marker (docs/spec/svg-effects.md, Markers).
+ * Markers from other tools stay verbatim.
  */
 export function mapImportedMarkers(context: ImportContext): void {
   const markers = new Map<string, Element>()
@@ -239,7 +222,6 @@ export function mapImportedMarkers(context: ImportContext): void {
       markers.set(id, definition)
   }
   if (markers.size === 0) return
-  const mapped = new Map<string, number>()
   for (const [nodeId, node] of Object.entries(context.nodes)) {
     if (node.type !== 'line' && node.type !== 'path' && node.type !== 'polygon') continue
     let next: SceneNode = node
@@ -249,18 +231,43 @@ export function mapImportedMarkers(context: ImportContext): void {
     ] as const) {
       const id = next.attrs?.[attribute]?.trim().match(URL_REFERENCE)?.[1]
       const marker = id ? markers.get(id) : undefined
-      if (!id || !marker) continue
+      if (!marker) continue
       const { [attribute]: _kept, ...attrs } = next.attrs!
       next = { ...next, [field]: marker.getAttribute(MARKER_ATTRIBUTE), attrs } as SceneNode
       if (Object.keys(attrs).length === 0) delete next.attrs
-      mapped.set(id, (mapped.get(id) ?? 0) + 1)
+      context.takenOver.add(marker)
     }
     context.nodes[nodeId] = next
   }
-  const root = context.preservation.root
-  context.definitions = context.definitions.filter((definition) => {
-    const id = definition.getAttribute('id') ?? ''
-    const count = mapped.get(id)
-    return count === undefined || markers.get(id) !== definition || referenceCount(root, id) > count
-  })
+}
+
+/**
+ * Definitions are serialised once the whole tree is known: a gradient, filter, clip or
+ * marker the model took over is dropped here unless something kept as it is still names it
+ * (a mask, a pattern, kept markup, the kept stylesheet); an unreferenced one is preserved
+ * like any other definition.
+ */
+export function finalizeDefinitions(context: ImportContext): void {
+  const { definitions, takenOver } = context
+  for (const definition of definitions)
+    if (
+      context.mappedGradients.has(definition) &&
+      context.usedGradients.has(definition.getAttribute('id') ?? '')
+    )
+      takenOver.add(definition)
+  let named = new Set<string>()
+  if (takenOver.size > 0) {
+    named = idsIn((rename) => {
+      renameCssIds(context.keptCss, rename)
+      for (const node of Object.values(context.nodes)) renameNodeIds(node, rename)
+    }).used
+    const elements = definitions
+      .filter((definition) => !takenOver.has(definition))
+      .flatMap((definition) => [definition, ...Array.from(definition.getElementsByTagName('*'))])
+    for (const element of [context.preservation.root, ...elements])
+      for (const id of elementIds(element).used) named.add(id)
+  }
+  for (const definition of definitions)
+    if (!takenOver.has(definition) || named.has(definition.getAttribute('id') ?? ''))
+      preserveDefinition(context.preservation, definition)
 }

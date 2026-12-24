@@ -79,6 +79,8 @@ export interface CellChange {
   readonly address: string
   readonly before: CellState
   readonly after: CellState
+  /** the text is read as if it were typed (find_replace) */
+  readonly typed?: true
 }
 
 export interface SheetRename {

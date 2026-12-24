@@ -449,7 +449,7 @@ export function connect(tab: Tab): void {
       tab.sheetsEngines = pageSheetsEngines(tab.frame.contentWindow)
       watchActivity(tab.frame.contentWindow)
       // and a recovery copy waits for it to rest (docs/spec/quality.md, Recovery copies)
-      watchInput(tab.frame.contentWindow)
+      watchInput(tab.frame.contentWindow, () => (tab.touched = true))
     }
   } catch {
     /* a frame of another origin: its activity is not seen */

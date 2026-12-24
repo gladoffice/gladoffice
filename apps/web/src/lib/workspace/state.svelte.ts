@@ -26,7 +26,7 @@ import { historyStep } from '../history-queue'
 import { RecoveryQueue, hasRecoveryChanges } from '../../recovery'
 import type { EditorToShell, ShellToEditor } from '../../protocol'
 import type { WorkspaceAgentMount } from '../../workspace-agent'
-import { autosave, autosaveWhenIdle, restoredFrom, saveTab, unsavedEdit } from './save'
+import { autosave, autosaveWhenIdle, copyHidden, restoredFrom, saveTab, unsavedEdit } from './save'
 import { watchInput } from '../../idle'
 import { prefetchEditor } from '../../prefetch'
 import {
@@ -196,6 +196,10 @@ export class Tab {
   editRev = $state(0)
   /** the revision the tab's own file holds; -1: the document exists in no file yet */
   savedRev = $state(0)
+  /** pressed or typed in since its last recovery copy: an edit still open is in no revision yet */
+  touched = false
+  /** after a slow copy, no other before this time (`performance.now()`) */
+  copyRestsUntil = 0
   closed = false
   closing = false
   recovery = new RecoveryQueue(() => this.send({ type: 'stop-recovery-copy' }))
@@ -631,9 +635,12 @@ export function startWorkspace(): void {
     }
   })
   // Editors report each edit, so a tab with none since its last copy is not serialized
-  // again (docs/spec/quality.md, Data safety); a hidden page still captures every one.
+  // again (docs/spec/quality.md, Data safety); a hidden page also captures one touched since.
   // Each capture waits for input to rest, as an edit's does.
-  watchInput(window)
+  watchInput(window, () => {
+    const tab = activeTab()
+    if (tab && !tab.frame) tab.touched = true
+  })
   window.setInterval(() => {
     for (const tab of workspace.tabs)
       if (unsavedEdit(tab)) autosaveWhenIdle(tab, () => unsavedEdit(tab))
@@ -676,7 +683,7 @@ export function startWorkspace(): void {
     if (tab && kind) void openWith(tab, kind)
   })
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) for (const tab of workspace.tabs) if (tab.dirty) void autosave(tab)
+    if (document.hidden) for (const tab of workspace.tabs) void copyHidden(tab)
   })
 }
 

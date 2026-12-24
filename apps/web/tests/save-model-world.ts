@@ -568,6 +568,8 @@ export class Process {
         .digest()
       return new Uint8Array(hash).buffer
     })
+    // the pause after a slow copy goes by the played time, not by how busy this machine is
+    vi.spyOn(performance, 'now').mockImplementation(() => this.now)
     vi.stubGlobal(
       '$state',
       Object.assign((value: unknown) => value, { raw: (value: unknown) => value }),

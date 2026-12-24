@@ -554,6 +554,8 @@ export default {
   'io.svg.cssUnsupported':
     'Le regole CSS non supportate sono state conservate come foglio di stile: {selectors}.',
   'io.svg.scriptStripped': 'Script e gestori di eventi sono stati rimossi dal markup importato.',
+  'io.svg.linkedPictures':
+    'Le immagini collegate non vengono caricate e appaiono vuote ({count}). I loro indirizzi restano nel file.',
   'io.svg.scriptPreserved':
     'Un elemento <script> a livello radice è stato conservato nell’intestazione del documento; non viene eseguito nell’editor.',
   'io.svg.scriptSaved': 'Lo script del file viene salvato insieme a esso.',

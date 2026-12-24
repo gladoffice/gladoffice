@@ -14,6 +14,7 @@ import {
 } from '@gladoffice/docs-core/editor/image-drop'
 import { linkRemotePictures } from '@gladoffice/ui/pasted-html'
 import { cleanPastedHtml, htmlFallbackText } from './paste-html-cleanup'
+import { withRtfPictures } from '@gladoffice/docs-core/editor/paste-word'
 import { pasteTextSlice, singleCellPasteText } from '@gladoffice/docs-core/editor/paste-text'
 import {
   beginForeignPaste,
@@ -42,7 +43,7 @@ import {
 import { setActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
 import { commentAnchors } from '@gladoffice/docs-core/editor/comments'
 import { copyBody, reconcileDeleted, reconcileDeletedNotes } from './review-actions'
-import { ownCopy } from '@gladoffice/docs-core/editor/math-clipboard'
+import { moveBookmarks, ownCopy } from '@gladoffice/docs-core/editor/math-clipboard'
 import { renumber } from '@gladoffice/docs-core/ai/note-ops'
 import { TRACK_IGNORE } from '@gladoffice/docs-core/editor/revisions'
 import { NodeSelection } from '@tiptap/pm/state'
@@ -61,6 +62,8 @@ interface DocumentEditorLate {
   readonly isProtected: boolean
 }
 
+const NOTHING_READ = { source: '', html: '', missing: 0 }
+
 /** Paste this document's own copy: whole blocks take the place of an empty paragraph. */
 function pasteOwn(view: EditorView, { content, openStart, openEnd }: PmSlice): boolean {
   const { tr, doc, selection } = view.state
@@ -72,6 +75,7 @@ function pasteOwn(view: EditorView, { content, openStart, openEnd }: PmSlice): b
   if (empty && doc.type.validContent(content))
     tr.replaceWith(from.before(1), from.after(1), content)
   else tr.replaceSelection(new PmSlice(content, openStart, openEnd))
+  moveBookmarks(tr, content, tr.mapping.map(selection.from, -1))
   let notes = false
   content.descendants((node) => void (notes ||= node.type.name === 'docNoteRef'))
   view.dispatch(tr.scrollIntoView().setMeta('paste', true).setMeta('uiEvent', 'paste'))
@@ -106,6 +110,12 @@ export function createDocumentEditor(
   const { host, t } = st
   /** what this document copied itself, when the paste in hand names it */
   let own: PmSlice | null = null
+  /** the HTML of the paste in hand, with the pictures its RTF holds */
+  let read = NOTHING_READ
+  const readPasted = (source: string, rtf = '') => {
+    if (read.source !== source) read = { source, ...withRtfPictures(source, rtf) }
+    return read
+  }
   const editor = new Editor({
     // tiptap's stylesheet ships as apps/docs/src/renderer/tiptap.css (Trusted Types)
     injectCSS: false,
@@ -153,9 +163,11 @@ export function createDocumentEditor(
         },
         // Word/web HTML cleanup: strip mso comments and <o:p>, unwrap <li><p>x</p></li>
         // (docListItem is an inline container; block-level p would shatter the list)
-        transformPastedHTML: (html) => {
+        transformPastedHTML: (source) => {
+          const { html, missing } = readPasted(source)
           const pictures = linkRemotePictures(html)
           panels.linkedPictures = pictures.linked
+          panels.missingPictures = missing
           return cleanPastedHtml(html, pictures)
         },
         // plain-text paste takes the insertion point's formatting like typing
@@ -166,13 +178,16 @@ export function createDocumentEditor(
           drop: noteDrop,
           paste: (_view, event) => {
             panels.linkedPictures = 0
-            const html = event.clipboardData?.getData('text/html') ?? ''
+            panels.missingPictures = 0
+            read = NOTHING_READ
+            const of = (type: string) => event.clipboardData?.getData(type) ?? ''
+            const { html } = readPasted(of('text/html'), of('text/rtf'))
             const armed = beginForeignPaste(html)
             stashPastePayload(
               armed
                 ? {
                     html,
-                    text: event.clipboardData?.getData('text/plain') ?? '',
+                    text: of('text/plain'),
                     mode: defaultPasteMode(),
                   }
                 : null,
@@ -230,7 +245,9 @@ export function createDocumentEditor(
           const data = event.clipboardData
           if (!data) return false
           if (own && slice === own) return pasteOwn(view, slice)
-          const html = data.getData('text/html')
+          const { html } = readPasted(data.getData('text/html'))
+          read = NOTHING_READ
+          if (!html) panels.missingPictures = 0
           // text-mode foreign paste (default setting or chip choice): the whole
           // payload goes down the plain-text lane, formatting like typing
           if (takeTextReroute()) {

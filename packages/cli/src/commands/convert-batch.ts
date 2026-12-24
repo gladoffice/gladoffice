@@ -223,7 +223,7 @@ async function batch(
     async ({ input, to, out }): Promise<Outcome> => {
       ctx.log(`${++started} of ${jobs.length}: ${basename(input)}`)
       try {
-        const file = resolveInput(input, ctx, 'any', flagString(args, 'password'))
+        const file = resolveInput(input, ctx, 'any')
         return { done: await runner.convert(file, to!, out!, args, ctx) }
       } catch (error) {
         return {

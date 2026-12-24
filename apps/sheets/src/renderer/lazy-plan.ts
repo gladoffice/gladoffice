@@ -77,6 +77,7 @@ export function buildLazyChangePlan(
         address: operation.address,
         before: readCell(operation.address, operation.sheetId),
         after: { value: operation.value },
+        ...('typed' in operation && { typed: operation.typed }),
       })
     } else if (operation.op === 'set_formula') {
       cellChanges.push({

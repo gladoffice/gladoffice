@@ -546,6 +546,8 @@ export default {
   'io.svg.cssUnsupported': '未対応のCSSルールをスタイルシートとして保持しました：{selectors}。',
   'io.svg.scriptStripped':
     'インポートしたマークアップからスクリプトとイベントハンドラーを削除しました。',
+  'io.svg.linkedPictures':
+    'リンクされた画像{count}個は読み込まれず、空白で表示されます。アドレスはファイルに残ります。',
   'io.svg.scriptPreserved':
     'ルートレベルの<script>要素をドキュメントのヘッダーに保持しました。エディターでは実行されません。',
   'io.svg.scriptSaved': 'ファイル自身のスクリプトは一緒に保存されます。',
