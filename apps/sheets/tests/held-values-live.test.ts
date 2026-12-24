@@ -137,6 +137,23 @@ describe('formulas held to the value of the file', () => {
     ])
   }, 60_000)
 
+  it('of a copied sheet are those of its source', async () => {
+    const b = await after({ kind: 'insert', axis: 'row', sheet: 'Ledger', at: 6, count: 1 })
+    await b.run('sheet.command.copy-sheet', b.at('Ledger'))
+    const sheet = b.runtime.univerAPI.getActiveWorkbook()!.getSheets()[1]!.getSheetName()
+    expect(b.cell(sheet, 'E2')).toBe('=SUM(Items[Cost]) → 15')
+    for (const edit of [
+      { kind: 'insert', axis: 'row', sheet, at: 0, count: 1 },
+      { kind: 'sort', sheet, box: { r0: 2, c0: 0, r1: 5, c1: 2 }, rows: [3, 5, 4, 2] },
+      { kind: 'fill', sheet, box: { r0: 2, c0: 4, r1: 3, c1: 4 } },
+    ] as const)
+      expect(await perform(b, edit)).toBe(true)
+    expect(cellsOf(await b.save(), 4)).toMatchObject({
+      E3: HELD.E2,
+      E4: '=SUM(Items[Cost])',
+    })
+  }, 60_000)
+
   it('of an array are not sorted apart', async () => {
     const b = await after()
     const sorted = (column: number) =>

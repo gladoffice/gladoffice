@@ -10,10 +10,10 @@ import {
   type Move,
 } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { isCellMove, moveOf, type CellMoveOp } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
-import type { EditJournal, StructuralJournalOp } from './edit-journal'
+import { resolveDuplicateSource, type EditJournal, type StructuralJournalOp } from './edit-journal'
 import { givers, inverseOf, timeOf } from './edit-journal-moves'
 import { movesNow, nameNow } from './moved-file-state'
-import { lazyFileSheetId, lazySheetMeta, type LazyWorkbookState } from './univer-state'
+import { lazySheetMeta, type LazyWorkbookState } from './univer-state'
 import { fileToScreen, type Place } from './view-transform'
 
 /** A cell of the file: its sheet, or a copy of that sheet, its place there, and what its formula
@@ -161,8 +161,8 @@ export function fileFormulaAt(
     ? fileCellFinder(state.editJournal, sheetId)(row, column)
     : { sheetId, row, column, way: new Map() }
   if (!cell) return undefined
-  const texts = state.formulaText.get(lazyFileSheetId(state, cell.sheetId))
-  const text = texts?.get(`${cell.row}:${cell.column}`)
+  const source = resolveDuplicateSource(state.editJournal, cell.sheetId)
+  const text = source && state.formulaText.get(source)?.get(`${cell.row}:${cell.column}`)
   return text && moved ? formulaMover(state)(text, cell) : text
 }
 
