@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { unzipSync } from 'fflate'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { jpegMetadata, jpegOrientation } from '@gladoffice/ooxml-repair/jpeg'
 import { dataUrlBytes, toBase64 } from '@gladoffice/platform/base64'
 import { createMedia } from '../media/media'
@@ -27,7 +27,6 @@ const design = () => {
   d.pages.push(page)
   return d
 }
-afterEach(() => vi.unstubAllGlobals())
 
 const clean = (jpeg: Uint8Array) => {
   expect(jpegMetadata(jpeg)).toBeNull()
@@ -90,38 +89,6 @@ describe('camera data in exports', () => {
       expect(out).toContain('<title>é</title>')
       clean(dataUrlBytes(/href="([^"]+)"/.exec(out)![1]!))
     }
-  })
-
-  /** the pictures of the design's PowerPoint export */
-  const slidePictures = async () => {
-    const { toPptx } = await import('./pptx-file')
-    const doc = design()
-    const { bytes, lost } = await toPptx(doc)
-    expect(lost).toEqual([])
-    // the person's own document keeps its photo
-    expect(JSON.stringify(doc)).toContain(SRC)
-    const files = unzipSync(bytes)
-    const names = Object.keys(files).filter((name) => /^ppt\/media\/.*\.jpe?g$/.test(name))
-    expect(names.length).toBeGreaterThan(0)
-    return names.map((name) => files[name]!)
-  }
-
-  it('a PowerPoint export carries its photos without it', { timeout: 60_000 }, async () => {
-    for (const photo of await slidePictures()) clean(photo)
-  })
-
-  it('a photo the camera turned is drawn upright in a PowerPoint export', async () => {
-    expect(jpegOrientation(PHOTO)).toBeGreaterThan(1)
-    const drawn = Uint8Array.from([0xff, 0xd8, 0xff, 0xd9])
-    vi.stubGlobal('createImageBitmap', async () => ({ width: 1, height: 2, close() {} }))
-    vi.stubGlobal(
-      'OffscreenCanvas',
-      class {
-        getContext = () => ({ drawImage() {}, getImageData: () => ({ data: [0, 0, 0, 255] }) })
-        convertToBlob = async () => ({ arrayBuffer: async () => drawn.slice().buffer })
-      },
-    )
-    for (const photo of await slidePictures()) expect([...photo]).toEqual([...drawn])
   })
 
   it('a single HTML file and an SVG do too', { timeout: 60_000 }, async () => {

@@ -52,7 +52,7 @@ export async function toPptx(source: ArtboardDocument) {
 }
 
 /** A photo the camera turned, drawn upright: not every reader applies its Exif orientation. */
-async function upright(picture: Picture): Promise<Picture> {
+export async function upright(picture: Picture): Promise<Picture> {
   if (picture?.ext !== 'jpg') return picture
   const { jpegOrientation } = await import('@gladoffice/ooxml-repair/jpeg')
   if (jpegOrientation(picture.bytes) === 1) return picture

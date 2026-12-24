@@ -67,8 +67,11 @@ again upright, at quality 95. The person's own document and photo keep everythin
 the exported copy is cut. PNG and PDF exports of a design are drawn anew and never had it.
 A PowerPoint export of a design or of a deck in our own format (`toPptx`: the app, the CLI and
 MCP) cuts it too, and draws a JPEG its Exif orientation turns upright, as not every reader
-applies it. A deck opened from PowerPoint is written onto its own file, by Save and by Export,
-and keeps its pictures byte for byte; Inspect document covers them.
+applies it: that photo is coded again, at quality 92. A deck opened from PowerPoint is written
+onto its own file, by Save and by Export, and keeps its own pictures byte for byte (Inspect
+document covers them); a photo or video added to it is cut, and turned, the same way. So is one an
+op of `slides apply` or `create --type pptx` puts in; with no local browser to draw it, a turned
+photo keeps its orientation. A slide pasted from another deck keeps its pictures as they are.
 
 A Word document's HTML (one file, website folder, Save As, the CLI's), EPUB and Markdown copies
 cut it too (`stripPicturesIn`, on the text that holds the pictures as data URLs), and so do Code
@@ -231,9 +234,11 @@ changed save drops the thumbnail, the title lists and the folder path, a plain o
 as last saved` and `inspect names a workbook's folder path and clean removes it`
 (`packages/cli/tests/hidden-data.test.ts`).
 
-Pictures and videos in exports: `packages/artboard/src/export/picture-metadata.test.ts` (`a
-PowerPoint export carries its photos without it`, `a photo the camera turned is drawn upright in a
-PowerPoint export`); `a deck opened from PowerPoint exports PowerPoint onto its own file, keeping
+Pictures and videos in exports: `packages/artboard/src/export/picture-metadata.test.ts`,
+`picture-metadata-pptx.test.ts` (`a PowerPoint export carries its photos without it`, `a photo the camera turned is drawn upright in a
+PowerPoint export`, `a photo added to a deck opened from PowerPoint loses it, the deck’s own keep
+theirs`); `slides apply adds a photo without its camera data, upright where a browser draws it`
+(`packages/cli/tests/picture-exif.test.ts`); `a deck opened from PowerPoint exports PowerPoint onto its own file, keeping
 what it cannot edit` (`packages/artboard/src/mount.test.ts`);
 `packages/ooxml-repair/tests/video-metadata.test.ts`; `a photo's camera
 data stays out of the PDF, its orientation does not` (`apps/pdf/tests/engine/convert.test.ts`);

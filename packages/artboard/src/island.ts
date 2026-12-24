@@ -11,7 +11,7 @@ import { isCompositionFile, isPptx } from './export/formats'
 import { warmGladWorker } from './export/glad-worker'
 import type { SemanticAsk } from './export/semantic'
 import { pptx, templates } from './host/capabilities'
-import { loadPicture, officeRepaired, toPptx, withStills } from './export/pptx-file'
+import { loadPicture, officeRepaired, toPptx, upright, withStills } from './export/pptx-file'
 import type { ArtboardEditorContext, ArtboardEditorHandle, PptxImport } from './mount'
 
 export async function mountEditor(
@@ -115,12 +115,23 @@ async function fromPptx(
   // the deck's own fonts, before anything draws (and before the missing-font list)
   await registerDeckFonts(fonts)
   // each save writes onto the previous one, in a worker so a large deck does not freeze
-  const saver = pptxSaver({ bytes, source, snapshot: doc }, loadPicture, createPptxSaveWorker)
+  // the deck's own pictures stay as they are; one added since loses its camera data
+  // (docs/spec/office-hidden-data.md)
+  let original = doc
+  let own: Set<string> | undefined
+  const picture = async (src: string) => {
+    const loaded = await loadPicture(src)
+    return own?.has(src) ? loaded : upright(loaded)
+  }
+  const saver = pptxSaver({ bytes, source, snapshot: doc }, picture, createPptxSaveWorker)
   return {
     doc,
-    loaded: (loaded) => saver.loaded(loaded),
+    loaded: (loaded) => saver.loaded((original = loaded)),
     save: async (current) => {
-      const saved = await saver.save(await withStills(current))
+      const { stringsOf, stripPictures } = await import('./export/picture-metadata')
+      const deck = structuredClone(await withStills(current))
+      await stripPictures(deck, (own ??= stringsOf(original)))
+      const saved = await saver.save(deck)
       return { ...saved, bytes: await officeRepaired(saved.bytes) }
     },
     report: {

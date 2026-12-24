@@ -1,17 +1,27 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/architecture.md, Office compatibility on save, pictures: with no local browser to
-// draw it, an Exif-rotated JPEG goes in tagged upright and turned by its drawing.
+// draw it, an Exif-rotated JPEG goes in tagged upright and turned by its drawing. And
+// docs/spec/office-hidden-data.md: a photo an op puts into a deck goes without its camera data.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import JSZip from 'jszip'
 import { expect, it, vi } from 'vitest'
 import { jpegOrientation } from '@gladoffice/ooxml-repair/hidden-data'
+import { jpegMetadata } from '@gladoffice/ooxml-repair/jpeg'
 import { run, tempDir } from './helpers'
+import { REPO, applyOk, businessDeck } from './slides-ops-helpers'
 
+/** what the local browser draws; null without one */
+const drawn = vi.hoisted(() => ({ jpeg: null as Uint8Array | null }))
 vi.mock('../src/formats/picture-convert', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../src/formats/picture-convert')>()),
   // what it does without a browser: the bytes as they came
   officePicture: async (bytes: Uint8Array) => bytes,
+  pictureConverter: () => ({
+    convert: async () => drawn.jpeg,
+    close: async () => {},
+    missed: () => null,
+  }),
 }))
 
 /** a JPEG header stored 800 x 400 with Exif orientation `orientation`; no pixels are decoded */
@@ -46,4 +56,51 @@ it('docs insertPicture without a browser turns an Exif-rotated JPEG by its drawi
   const xml = await zip.file('word/document.xml')!.async('string')
   expect(xml).toContain('<wp:extent cx="1828800" cy="914400"/>')
   expect(xml).toMatch(/<a:xfrm rot="5400000">/)
+}, 120_000)
+
+it('slides apply adds a photo without its camera data, upright where a browser draws it', async () => {
+  const photo = await (
+    await JSZip.loadAsync(
+      readFileSync(join(REPO, 'packages/ooxml-repair/tests/fixtures/hidden-data.docx')),
+    )
+  )
+    .file('word/media/photo.jpg')!
+    .async('nodebuffer')
+  expect(jpegMetadata(photo)?.kinds).toContain('GPS')
+  const base64 = photo.toString('base64')
+  const upright = Uint8Array.from([0xff, 0xd8, 0xff, 0xd9])
+  const offset = { x: '1in', y: '1in', cx: '2in', cy: '2in' }
+  for (const jpeg of [null, upright]) {
+    drawn.jpeg = jpeg
+    const { dir, file } = businessDeck()
+    writeFileSync(join(dir, 'photo.jpg'), photo)
+    writeFileSync(
+      join(dir, 'art.svg'),
+      `<svg xmlns="http://www.w3.org/2000/svg"><image href="data:image/jpeg;base64,${base64}"/></svg>`,
+    )
+    const before = new Set(Object.keys((await JSZip.loadAsync(readFileSync(file))).files))
+    const target = { slide: 1 }
+    for (const op of [
+      { op: 'addPicture', target, bytes: join(dir, 'photo.jpg'), offset },
+      { op: 'addPicture', target, bytes: `data:image/jpeg;base64,${base64}`, offset },
+      { op: 'addPicture', target, bytes: base64, ext: 'jpg', offset },
+      { op: 'setBackground', target, kind: 'image', source: { bytes: join(dir, 'photo.jpg') } },
+      { op: 'addPicture', target, bytes: join(dir, 'art.svg'), offset },
+    ])
+      await applyOk(file, [op])
+    const zip = await JSZip.loadAsync(readFileSync(file))
+    const added = Object.keys(zip.files).filter(
+      (n) => /^ppt\/media\/.+\./.test(n) && !before.has(n),
+    )
+    const jpegs = added.filter((n) => /\.jpe?g$/.test(n))
+    expect(jpegs.length).toBeGreaterThan(0)
+    for (const name of jpegs) {
+      const bytes = await zip.file(name)!.async('uint8array')
+      expect(jpegMetadata(bytes)).toBeNull()
+      expect(jpegOrientation(bytes)).toBe(jpeg ? 1 : jpegOrientation(photo))
+    }
+    const art = await zip.file(added.find((n) => n.endsWith('.svg'))!)!.async('string')
+    const inner = /base64,([^"]+)/.exec(art)![1]!
+    expect(jpegMetadata(new Uint8Array(Buffer.from(inner, 'base64')))).toBeNull()
+  }
 }, 120_000)

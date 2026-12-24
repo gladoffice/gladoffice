@@ -5,8 +5,16 @@ import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
 
 const VIDEO = /^data:video\/(?:mp4|quicktime|x-m4v)(?:;[^,]*)?;base64,/i
 
-/** Cut the metadata of every picture, MP4 and MOV the document holds as a data URL, in place. */
-export async function stripPictures(doc: object): Promise<void> {
+/** Every string in a document, its pictures' data URLs among them. */
+export function stringsOf(node: unknown, found = new Set<string>()): Set<string> {
+  if (typeof node === 'string') found.add(node)
+  else if (node && typeof node === 'object')
+    for (const v of Object.values(node)) stringsOf(v, found)
+  return found
+}
+
+/** Cut the metadata of every picture, MP4 and MOV data URL of the document but `keep`, in place. */
+export async function stripPictures(doc: object, keep?: ReadonlySet<string>): Promise<void> {
   const { stripPictureUrl } = await import('@gladoffice/ooxml-repair/picture')
   const { stripVideoMetadata } = await import('@gladoffice/ooxml-repair/video')
   const strip = (src: string): string => {
@@ -25,7 +33,7 @@ export async function stripPictures(doc: object): Promise<void> {
     for (const [key, value] of Object.entries(node)) {
       if (value && typeof value === 'object') visit(value as Record<string, unknown>)
       if (typeof value !== 'string' || !value.startsWith('data:')) continue
-      if (!done.has(value)) done.set(value, strip(value))
+      if (!done.has(value)) done.set(value, keep?.has(value) ? value : strip(value))
       node[key] = done.get(value)
     }
   }
