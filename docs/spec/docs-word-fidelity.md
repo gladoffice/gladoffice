@@ -685,6 +685,26 @@ change were accepted (No Markup likewise; Original as if every change were rejec
   own lines. One whose text is all deleted as well leaves no trace (`RP045`).
 - Approximation: the joined line keeps each part's own run formatting and takes the flow's
   paragraph spacing; Word gives the joined paragraph the properties of the last paragraph mark.
+- **Paragraph marks.** Word tracks a paragraph's mark, which is its **end**, apart from its text:
+  Enter inserts a mark, joining two paragraphs deletes the first one's. Docs holds the inserted and
+  the deleted mark of a paragraph (`paraMarkIns`, `paraMarkDel`: author, date, id; both at once when
+  one author inserted and another deleted it), in the body for every paragraph, heading and list
+  item, in a table cell only the inserted mark of a list item.
+  - A change in the list covers text and the mark after it when one author made both alike; a mark
+    alone is a change of its own. For agents a mark reads as `¶`.
+  - Accept and Reject settle the text first, then the marks from the last to the first. A mark that
+    goes (a deletion accepted, an insertion rejected) joins its paragraph with the next: the text of
+    both, the bookmarks and comment ends of both, type and properties of the **last**, as Word. Where no
+    paragraph follows (before a table, at the very end) an empty paragraph goes and another stays.
+    A section break in the mark stays. Settled marks leave the saved file.
+  - Text alone never takes its paragraph along: rejecting text typed into an empty paragraph leaves
+    the empty paragraph. A tracked rewrite by an agent marks the paragraphs it adds and strikes,
+    so Word leaves no empty ones either.
+  - A move (`w:moveFrom`, `w:moveTo`) is a deletion and an insertion of the moved text and mark; live
+    text beside a moved phrase stays.
+  - A split leaves the tracked change with the last part, whose mark is the old one.
+  - Original shows a paragraph with an inserted mark joined with the next, as the final views show
+    a deleted one.
 - **Splits and joins while tracking.** No text is recorded twice or lost. Enter at the start or
   the end of a paragraph inserts a new paragraph (`w:ins`); Reject takes it out, whatever format
   it was given since. Enter inside one splits it, and the split itself is not a change: Reject
@@ -696,12 +716,13 @@ change were accepted (No Markup likewise; Original as if every change were rejec
   file was opened joins again for good. The paragraphs of a table cell stay apart likewise when
   text goes with the deletion; Enter there is not a change. A deletion from text into a table cell,
   out of one or between two cells is refused: no revision can hold it. Word records each of these as an
-  inserted or deleted paragraph mark; that model is still to come.
+  inserted or deleted paragraph mark; the recorder does not yet (the two expected failures of
+  `tracked-model.test.ts`).
 - **An input method** (Chinese, Japanese, Korean) that types over a selection across paragraphs is
   recorded at the end of its composition as ordinary typing over it is: the selected text struck,
   the typed text inserted, and one Undo brings the text back.
 - **Accept All and Reject All** say so when the body still holds tracked changes that Docs cannot
-  settle: inserted or deleted marks of ordinary paragraphs, table, row, cell and section property
+  settle: tracked marks of paragraphs in table cells, table, row, cell and section property
   changes, and changes inside protected blocks. They stay in the file as written.
 - **Two authors on the same content.** Deleting a block another author's pending change inserted
   marks it deleted and keeps that insertion under the deletion, in the file too (a table's rows
@@ -715,14 +736,9 @@ change were accepted (No Markup likewise; Original as if every change were rejec
   inserted paragraph) has no number (`tdf149711`: Item 1, 2, 3, 4 in Original); text moved
   into an item that was already there keeps its number. A table row or cell the view hides
   takes no number, the print layout's balloon view (All Markup in Print Layout, which hides
-  deleted rows and cells) included. Accept and Accept All take in the inserted mark of the
-  paragraphs an accepted insertion touches (every one for Accept All), so the item is numbered
-  in Original at once, and the save drops the mark's `w:ins` or `w:moveTo` (a body list item
-  keeps its other paragraph property bytes; a table row holding one is rewritten). An
-  inserted mark counts as a change of its own for Accept All, which is enabled when it is the
-  only one; Accept (one change) does not reach a mark-only insertion. A paragraph inside a
-  table cell reads its inserted or moved-here mark
-  like a body paragraph. A moved text run shows once in every view but All Markup
+  deleted rows and cells) included. An item whose inserted mark is accepted is numbered
+  in Original at once, and the save drops the mark's `w:ins` or `w:moveTo` (a body paragraph
+  keeps its other property bytes; a table row holding one is rewritten). A moved text run shows once in every view but All Markup
   (redline-move).
 - In Original a tracked format change (`rPrChange`) shows its previous formatting: a
   property the old run properties name takes the old value, one they do not name takes the
@@ -736,6 +752,15 @@ change were accepted (No Markup likewise; Original as if every change were rejec
 
 Tests:
 
+- `apps/docs/tests/tracked-model.test.ts`: `a Word file with tracked text and paragraph marks`
+  (seeded random files: `Accept All gives what Word gives, and so does the saved file`, the same for
+  Reject All, `accepting one change after another ends like settling all`, …), `a paragraph mark`
+  (`is listed with the text it follows as one change, else as one of its own`, `that goes with a section
+break in it leaves the break`, `a moved phrase goes without the live text beside it`, …), and as expected
+  failures until the recorder follows: `random edits while tracking`
+- `packages/docx-engine/tests/block-revision-xml.test.ts`: `the tracked changes of a paragraph mark`
+- `apps/docs/tests/ai-track-revisions.test.ts`: `revision marks are saved as w:ins / w:del so Word can
+accept/reject them`
 - `apps/docs/tests/tracked-splits.test.ts`: `Enter while tracking` (`at the end of a paragraph,
 then typing, keeps the paragraph once`, `inside a paragraph loses and repeats no text`, `then
 Backspace joins the paragraph again, with no change left`, …) and `a deletion over paragraphs
@@ -753,7 +778,7 @@ table, and rejecting it leaves the insertion pending`, the same for a paragraph,
 marks no paragraph after it as reformatted`); `apps/docs/tests/revisions.test.ts`: `changes by two
 authors on the same content`
 - `apps/docs/tests/revisions-left.test.ts`: `accept all says all when the file keeps no change`, `accept
-all names what stays: paragraph marks, table and cell properties`, the same for reject
+all names what stays: marks in a cell, table and cell properties`, the same for reject
 - `apps/docs/tests/tracked-random-edits.test.ts`: seeded random edits of plain paragraphs, a list,
   sections and another author's changes, each rejected, accepted, undone, saved and reopened
 - `packages/docs-core/tests/word-fidelity-render.test.ts`: `a whole-paragraph revision and a

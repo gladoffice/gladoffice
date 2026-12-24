@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
-import { TextSelection } from '@tiptap/pm/state'
+import { TextSelection, type Transaction } from '@tiptap/pm/state'
 import type { PmNode } from '../editor/convert'
 import {
   currentEquations,
@@ -270,6 +270,22 @@ function revisionDate(): string {
   return new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')
 }
 
+/** Track the marks of the top-level paragraphs in [from, to); a mark tracked so stays its author's. */
+function markParagraphs(
+  tr: Transaction,
+  from: number,
+  to: number,
+  kind: 'ins' | 'del',
+  { author }: AiTrack,
+  date: string,
+): void {
+  const attr = kind === 'ins' ? 'paraMarkIns' : 'paraMarkDel'
+  tr.doc.forEach((node, pos) => {
+    if (pos >= from && pos < to && TRACKABLE_TYPES.has(node.type.name) && !node.attrs[attr])
+      tr.setNodeMarkup(pos, undefined, { ...node.attrs, [attr]: JSON.stringify({ author, date }) })
+  })
+}
+
 /** a block that is wholly this author's pending insertion: marked as one, or all its text is */
 function insertedBy(node: ProseMirrorNode, author: string): boolean {
   const { kind, author: by } = node.attrs.blockRevision ?? {}
@@ -398,17 +414,21 @@ export function replaceBlockRange(
     const tr = editor.state.tr
     tr.setMeta(TRACK_IGNORE, true)
     if (editor.state.doc.textBetween(from, to, '\n', '\ufffc').trim() === '') {
-      // nothing to strike through (blank paragraphs, no picture or note): replace outright
+      // nothing to strike through (blank paragraphs, no picture or note): replace outright,
+      // the last one in the place of what was there
       tr.replaceWith(from, to, tracked)
       tr.addMark(from, from + inserted, ins.create({ author: track.author, date }))
+      markParagraphs(tr, from, from + inserted - tracked.at(-1)!.nodeSize, 'ins', track, date)
     } else {
       tr.insert(to, tracked)
       tr.addMark(to, to + inserted, ins.create({ author: track.author, date }))
+      markParagraphs(tr, to, to + inserted, 'ins', track, date)
       // text someone else deleted already stays their deletion
       editor.state.doc.nodesBetween(from, to, (node, pos) => {
         if (node.isInline && !del.isInSet(node.marks))
           tr.addMark(pos, pos + node.nodeSize, del.create({ author: track.author, date }))
       })
+      markParagraphs(tr, from, to, 'del', track, date)
     }
     editor.view.dispatch(tr)
     return true
@@ -508,6 +528,7 @@ export function insertBlocksAfter(
       }
       offset += node.nodeSize
     }
+    markParagraphs(tr, to, offset, 'ins', track, date)
     tr.setMeta(TRACK_IGNORE, true)
   }
   editor.view.dispatch(tr)

@@ -42,7 +42,7 @@ const BALLOON_ICON_X = 30
 const BALLOON_STACK_GAP = 2
 
 const REV_SELECTOR =
-  '.doc-ins, .doc-del, .has-move-from, .has-move-to, .has-rpr-change, .has-ppr-change, ' +
+  '.doc-ins, .doc-del, .has-rpr-change, .has-ppr-change, ' +
   'tr.row-rev-ins, tr.row-rev-del, td.cell-rev-ins, th.cell-rev-ins, td.cell-rev-del, th.cell-rev-del'
 
 const SVG_NS = 'http://www.w3.org/2000/svg'

@@ -9,6 +9,7 @@ import { revisionDisplayState } from '../marks'
 import { borderMergeFlags, type ParaBorderAttrs } from '../para-border-merge'
 import { appendsAtEnd, touchedTopLevelBlocks } from '../touched-blocks'
 import { blockDecorationPlugin } from '../local-edit'
+import { markRevision } from '../revision-fields'
 
 /**
  * Plugin state for inline decorations that are a pure function of each text
@@ -478,36 +479,6 @@ export const SdtExtension = Extension.create({
   },
 })
 
-// ---- move revision rendering extension ----
-
-const moveRevisionPluginKey = new PluginKey('moveRevision')
-
-export const MoveRevisionExtension = Extension.create({
-  name: 'moveRevision',
-  addProseMirrorPlugins() {
-    return [
-      blockDecorationPlugin({
-        key: moveRevisionPluginKey,
-        build(doc) {
-          const decos: Decoration[] = []
-          doc.forEach((node, offset) => {
-            const rev = node.attrs?.moveRevision as string | null
-            if (!rev) return
-            decos.push(
-              Decoration.node(offset, offset + node.nodeSize, {
-                'data-move-revision': rev,
-                class: rev === 'from' ? 'has-move-from' : 'has-move-to',
-              }),
-            )
-          })
-          return decos
-        },
-        needsRecompute: (node) => !!node.attrs?.moveRevision,
-      }),
-    ]
-  },
-})
-
 // ---- deleted paragraph mark (w:pPr/w:rPr/w:del) collapse extension ----
 
 const paraMarkDelPluginKey = new PluginKey('paraMarkDel')
@@ -517,6 +488,7 @@ const paraMarkDelPluginKey = new PluginKey('paraMarkDel')
  * deleted leaves no trace in Word's balloon and final views; collapse it so
  * pagination matches. A paragraph that keeps visible text joins the next one in
  * the final views (Simple and No Markup), which the stylesheet lays out inline.
+ * Original shows an inserted mark and inserted text the same way.
  */
 export const ParaMarkDelExtension = Extension.create({
   name: 'paraMarkDel',
@@ -536,20 +508,23 @@ export const ParaMarkDelExtension = Extension.create({
               )
               return
             }
-            if (!node.attrs?.paraMarkDel) return
-            let visible = false
-            node.forEach((child) => {
-              if (!child.marks.some((m) => m.type.name === 'del')) visible = true
-            })
-            decos.push(
-              Decoration.node(offset, offset + node.nodeSize, {
-                class: visible ? 'doc-para-mark-del' : 'doc-para-mark-del doc-para-del-collapse',
-              }),
-            )
+            for (const kind of ['ins', 'del'] as const) {
+              if (!markRevision(node, kind)) continue
+              const visible = node.children.some(
+                (child) => !child.marks.some((m) => m.type.name === kind),
+              )
+              const name = `doc-para-mark-${kind}`
+              decos.push(
+                Decoration.node(offset, offset + node.nodeSize, {
+                  class: visible ? name : `${name} doc-para-${kind}-collapse`,
+                }),
+              )
+            }
           })
           return decos
         },
-        needsRecompute: (node) => !!node.attrs?.paraMarkDel || !!node.attrs?.blockRevision,
+        needsRecompute: (node) =>
+          !!(node.attrs.paraMarkIns || node.attrs.paraMarkDel || node.attrs.blockRevision),
       }),
     ]
   },

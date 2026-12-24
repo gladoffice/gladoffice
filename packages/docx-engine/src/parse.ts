@@ -2185,19 +2185,8 @@ function buildTextParagraph(
 
   // --- deleted paragraph mark (w:pPr/w:rPr/w:del); a mark moved away leaves
   // its old place like a deleted one (rawPPr keeps the w:moveFrom for save) ---
-  let paraMarkDel: Block['paraMarkDel']
-  let paraMarkIns: Block['paraMarkIns']
-  {
-    const pRPr = pPr ? findChild(pPr, 'w:rPr') : undefined
-    if (paraMarkInserted(pPr)) paraMarkIns = true
-    const delEl = pRPr ? (findChild(pRPr, 'w:del') ?? findChild(pRPr, 'w:moveFrom')) : undefined
-    if (delEl) {
-      const a = attrsOf(delEl)
-      paraMarkDel = { author: a['w:author'] ?? '' }
-      if (a['w:date']) paraMarkDel.date = a['w:date']
-      if (a['w:id']) paraMarkDel.id = a['w:id']
-    }
-  }
+  const paraMarkDel = paraMarkRevision(pPr, 'w:del', 'w:moveFrom')
+  const paraMarkIns = paraMarkRevision(pPr, 'w:ins', 'w:moveTo')
 
   // list item?
   const listRef = listRefOf(ctx, pPr, styleId)
@@ -5675,10 +5664,22 @@ function hasDeepChildOutside(node: XNode, names: Set<string>, skip?: Set<string>
   return false
 }
 
-/** An inserted or moved-here paragraph mark: the paragraph did not exist before (Original view). */
-function paraMarkInserted(pPr: XNode | undefined): boolean {
+/** The tracked insertion or deletion of a paragraph mark, or its half of a move. */
+function paraMarkRevision(
+  pPr: XNode | undefined,
+  tag: string,
+  moveTag: string,
+): RevisionInfo | undefined {
   const pRPr = pPr ? findChild(pPr, 'w:rPr') : undefined
-  return !!pRPr && !!(findChild(pRPr, 'w:ins') ?? findChild(pRPr, 'w:moveTo'))
+  const el = pRPr ? (findChild(pRPr, tag) ?? findChild(pRPr, moveTag)) : undefined
+  if (!el) return undefined
+  const a = attrsOf(el)
+  return {
+    author: a['w:author'] ?? '',
+    ...(a['w:date'] ? { date: a['w:date'] } : {}),
+    ...(a['w:id'] ? { id: a['w:id'] } : {}),
+    ...(nameOf(el) === moveTag ? { move: {} } : {}),
+  }
 }
 
 /** the innermost block content control around each paragraph of a cell (nested tables keep theirs) */
@@ -5867,6 +5868,7 @@ function extractCell(tc: XNode, ctx: BuildContext, depth: number, docOffset?: nu
     const emptySz = markSized ? emptyParaSizeHalfPoints(p, pPr, spaceOnly) : undefined
     const emptyFont = markSized ? emptyParaMarkFont(p, pPr, ctx.themeFonts, spaceOnly) : undefined
     const markSz = cellRef ? emptyParaSizeHalfPoints(p, pPr, true) : undefined
+    const paraMarkIns = paraMarkRevision(pPr, 'w:ins', 'w:moveTo')
     richParas.push({
       ...format,
       // Word aligns a display equation by its m:jc, never by the paragraph's w:jc
@@ -5876,7 +5878,7 @@ function extractCell(tc: XNode, ctx: BuildContext, depth: number, docOffset?: nu
       ...(emptyFont ? { emptyRunFontFamily: emptyFont } : {}),
       ...(markSz ? { markSizeHalfPoints: markSz } : {}),
       ...(list ? { list } : {}),
-      ...(paraMarkInserted(pPr) ? { paraMarkIns: true as const } : {}),
+      ...(paraMarkIns ? { paraMarkIns } : {}),
       ...(controls.has(block) ? { control: controls.get(block)! } : {}),
       runs,
     })

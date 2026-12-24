@@ -154,11 +154,31 @@ it('a whole-paragraph revision and a deleted paragraph mark are marked for the M
       runs: [{ text: 'New.' }],
       blockRevision: { kind: 'ins', author: 'A' },
     } as Block,
+    {
+      type: 'paragraph',
+      docxIndex: 5,
+      runs: [{ text: 'Split.' }],
+      paraMarkIns: { author: 'A' },
+    } as Block,
+    {
+      type: 'paragraph',
+      docxIndex: 6,
+      runs: [{ text: 'Typed.', ins: { author: 'A' } }],
+      paraMarkIns: { author: 'B' },
+    } as Block,
   ])
   const paras = [...dom.querySelectorAll('p')]
   expect(
-    paras.map((p) => p.className.match(/doc-block-\w+|doc-para-mark-del/g)?.join(' ') ?? ''),
-  ).toEqual(['', 'doc-block-del', 'doc-para-mark-del', '', 'doc-block-ins'])
+    paras.map((p) => p.className.match(/doc-(?:block|para)-[\w-]+/g)?.join(' ') ?? ''),
+  ).toEqual([
+    '',
+    'doc-block-del',
+    'doc-para-mark-del',
+    '',
+    'doc-block-ins',
+    'doc-para-mark-ins',
+    'doc-para-mark-ins doc-para-ins-collapse',
+  ])
 })
 
 it('a text box with tracked changes shows its text in the box editor', () => {

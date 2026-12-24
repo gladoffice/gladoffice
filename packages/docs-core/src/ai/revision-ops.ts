@@ -127,6 +127,13 @@ function paragraphFormatChange(doc: PmNode, r: RevisionRange): string | undefine
   return pairs.length ? pairs.join('; ') : undefined
 }
 
+/** the text of a change, with ¶ for a paragraph mark it takes in */
+function textOf(doc: PmNode, r: RevisionRange): string {
+  const text = doc.textBetween(r.from, r.to, '\n', ' ').replace(/\s+/g, ' ').trim()
+  const $from = doc.resolve(r.from)
+  return $from.parent.isTextblock && r.to > $from.end() ? `${text}¶` : text
+}
+
 /** Every pending tracked change with a positional id and enough context to pick it. */
 export function listRevisionEntries(doc: PmNode): RevisionEntry[] {
   return collectRevisions(doc).map((r, i) => {
@@ -144,7 +151,7 @@ export function listRevisionEntries(doc: PmNode): RevisionEntry[] {
       author: r.author || 'unknown',
       ...(r.date ? { date: r.date } : {}),
       blockIndex: blockIndexOfPos(doc, r.from),
-      text: doc.textBetween(r.from, r.to, '\n', ' ').replace(/\s+/g, ' ').trim(),
+      text: textOf(doc, r),
       ...(change ? { change } : {}),
       from: r.from,
       to: r.to,

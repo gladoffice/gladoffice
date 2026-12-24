@@ -31,7 +31,7 @@ function freshAttrs(node: PmNode) {
     'blockRevision',
     'pPrChange',
     'paraMarkDel',
-    'moveRevision',
+    'paraMarkIns',
   ])
     if (key in attrs) attrs[key] = null
   return attrs

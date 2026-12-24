@@ -5,6 +5,7 @@ import {
   firstElement,
   mergePPrFormat,
   parseLazyMediaUrl,
+  setMarkRevisions,
   setPPrChange,
   stripPPrChange,
   symbolGlyph,
@@ -23,7 +24,7 @@ import { parseGlowAttr, parseTextEffectAttr } from '../text-effects'
 import type { PmMark, PmNode } from '../convert'
 import { WRAPPER_MARKS } from './to-pm-inline'
 import { indentSame, normalizedFormat } from './signatures'
-import { stripTrackMarker } from '../revision-fields'
+import { markRevision } from '../revision-fields'
 
 /**
  * High-fidelity pPr passthrough for in-place paragraph edits: text-only edits
@@ -51,7 +52,7 @@ export function applyRawPPr(generated: GeneratedBlock, original: Block): void {
       return
     let built = mergePPrFormat('', generated.format, original.format)
     if (generated.pPrChange) built = setPPrChange(built, generated.pPrChange)
-    generated.rawPPr = built
+    generated.rawPPr = setMarkRevisions(built, generated)
     return
   }
   if (!structureSame) {
@@ -71,18 +72,7 @@ export function applyRawPPr(generated: GeneratedBlock, original: Block): void {
   } else if (generated.pPrChange) {
     rawPPr = setPPrChange(rawPPr, generated.pPrChange)
   }
-  // only list items carry the mark into the editor (to-pm.ts), so only theirs can be accepted
-  if (original.type === 'listItem' && original.paraMarkIns && !generated.paraMarkIns)
-    rawPPr = stripParaMarkIns(rawPPr)
-  generated.rawPPr = rawPPr
-}
-
-/** an accepted inserted or moved-here paragraph mark: the marker leaves the mark's w:rPr */
-function stripParaMarkIns(rawPPr: string): string {
-  return rawPPr.replace(
-    /<w:rPr>[\s\S]*?<\/w:rPr>/,
-    (rPr) => stripTrackMarker(stripTrackMarker(rPr, 'w:ins', 'w:rPr'), 'w:moveTo', 'w:rPr') ?? '',
-  )
+  generated.rawPPr = setMarkRevisions(rawPPr, generated)
 }
 
 const PAGINATION_FLAG_KEYS = [
@@ -188,6 +178,10 @@ export function pmNodeToGeneratedBlock(node: PmNode): GeneratedBlock {
         }
       })()
     : undefined
+  const marks = {
+    paraMarkIns: markRevision(node, 'ins'),
+    paraMarkDel: markRevision(node, 'del'),
+  }
   if (node.type === 'docHeading') {
     const pPrChange = node.attrs?.pPrChange as string | null | undefined
     const blockRevision = node.attrs?.blockRevision as GeneratedBlock['blockRevision']
@@ -205,6 +199,7 @@ export function pmNodeToGeneratedBlock(node: PmNode): GeneratedBlock {
       ...(sdtShell ? { sdtShell } : {}),
       ...(pPrChange !== undefined ? { pPrChange: pPrChange ?? null } : {}),
       ...(blockRevision !== undefined ? { blockRevision: blockRevision ?? null } : {}),
+      ...marks,
     }
   }
   if (node.type === 'docListItem') {
@@ -229,7 +224,7 @@ export function pmNodeToGeneratedBlock(node: PmNode): GeneratedBlock {
         ...(sdtShell ? { sdtShell } : {}),
         ...(pPrChange !== undefined ? { pPrChange: pPrChange ?? null } : {}),
         ...(blockRevision !== undefined ? { blockRevision: blockRevision ?? null } : {}),
-        ...(node.attrs?.paraMarkIns ? { paraMarkIns: true as const } : {}),
+        ...marks,
       }
     }
     // list item without a docx numbering id degrades to a plain paragraph with marker
@@ -260,6 +255,7 @@ export function pmNodeToGeneratedBlock(node: PmNode): GeneratedBlock {
     // carry pPrChange through: null means "user accepted/rejected, strip from rawPPr"
     ...(pPrChange !== undefined ? { pPrChange: pPrChange ?? null } : {}),
     ...(blockRevision !== undefined ? { blockRevision: blockRevision ?? null } : {}),
+    ...marks,
   }
 }
 

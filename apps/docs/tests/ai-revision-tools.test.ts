@@ -211,12 +211,17 @@ describe('accept_changes / reject_changes tools', () => {
         type: 'doc',
         content: [
           para({}, text('Stays.')),
-          para({}, text('no author', { type: 'ins', attrs: { author: '' } })),
+          para(
+            { paraMarkIns: JSON.stringify({ author: '' }) },
+            text('no author', { type: 'ins', attrs: { author: '' } }),
+          ),
         ],
       },
     })
     liveEditors.push(editor)
-    expect(listRevisionEntries(editor.state.doc)[0]!.author).toBe('unknown')
+    expect(listRevisionEntries(editor.state.doc)).toMatchObject([
+      { author: 'unknown', text: 'no author¶' },
+    ])
     const r = await executeTool(
       editor,
       { id: 't', name: 'reject_changes', input: { author: 'unknown' } },
