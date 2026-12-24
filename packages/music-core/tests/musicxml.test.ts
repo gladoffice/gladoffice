@@ -129,6 +129,26 @@ describe('MusicXML', () => {
     expect(back.doc.sections[0]!.bars[0]!.chords).toEqual(chords)
   })
 
+  it('music MusicXML moves a transposing part’s chord symbols to concert pitch with its notes', async () => {
+    const harmony = (root: string, more: string) =>
+      `<harmony><root><root-step>${root}</root-step></root>${more}</harmony>`
+    const { doc } = await importMusicXml(
+      score(
+        `<measure number="1"><attributes><divisions>12</divisions><key><fifths>-1</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><transpose><chromatic>-2</chromatic></transpose></attributes>${harmony('F', '<kind>major</kind>')}${note().repeat(2)}${harmony('C', '<kind>dominant</kind><bass><bass-step>E</bass-step></bass>')}${note().repeat(2)}</measure>` +
+          // a part an octave down keeps its symbols as written
+          `<measure number="2"><attributes><transpose><chromatic>0</chromatic><octave-change>-1</octave-change></transpose></attributes>${harmony('G', '<root/><kind>none</kind>')}${note().repeat(2)}<harmony><root><root-step>G</root-step><root-alter>1</root-alter></root><kind>minor</kind></harmony>${note().repeat(2)}</measure>`,
+      ),
+    )
+    const chords = (d: MusicDoc) => d.sections[0]!.bars.map((b) => b.chords!.map((c) => c.symbol))
+    // written F major for a B-flat clarinet is E-flat major sounding
+    expect(doc.global.key).toBe('Eb major')
+    expect(chords(doc)).toEqual([
+      ['Eb', 'Bb7/D'],
+      ['N.C.', 'G#m'],
+    ])
+    expect(chords((await importMusicXml(exportMusicXml(doc).text)).doc)).toEqual(chords(doc))
+  })
+
   it('music MusicXML drops what the file cannot hold instead of failing its own schema', async () => {
     const half = (step: string, extra = '') =>
       `<note><pitch><step>${step}</step><octave>4</octave></pitch><duration>24</duration><type>half</type>${extra}</note>`
