@@ -5,14 +5,17 @@ import { attr, children, make, setAttr, touch, walk, type El } from '../xml'
 import { found, named, type Handler } from './common'
 import { removeEl, textOf, unwrap, type Pkg } from './pkg'
 
-/** The parts with document content: the main part and its headers, footers and notes. */
-function contentParts(pkg: Pkg, withComments = false): string[] {
+/**
+ * The parts with document content: the main part and its headers, footers and notes; `all`: the
+ * comments too, and the style and list definitions, which hold tracked changes of their own.
+ */
+function contentParts(pkg: Pkg, all = false): string[] {
   const types = ['header', 'footer', 'footnotes', 'endnotes', 'glossaryDocument']
-  if (withComments) types.push('comments')
+  if (all) types.push('comments', 'styles', 'numbering')
   return [pkg.main, ...types.flatMap((t) => pkg.targets(pkg.main, t))].filter((p) => pkg.has(p))
 }
-const roots = (pkg: Pkg, withComments = false) =>
-  contentParts(pkg, withComments)
+const roots = (pkg: Pkg, all = false) =>
+  contentParts(pkg, all)
     .map((p) => pkg.xml(p))
     .filter((r): r is El => !!r)
 
@@ -78,7 +81,7 @@ export const wordComments: Handler = {
 }
 
 const PROPERTY_MARKS = new Set(['w:rPr', 'w:trPr', 'w:numPr', 'w:pPr'])
-const MARKS = /^w:(\w+PrChange|tblGridChange|numberingChange|cellIns|cellMerge)$/
+const MARKS = /^w:(\w+Pr(Ex)?Change|tblGridChange|numberingChange|cellIns|cellMerge)$/
 const RANGES =
   /^w:(moveFrom|moveTo|customXmlIns|customXmlDel|customXmlMoveFrom|customXmlMoveTo)Range(Start|End)$/
 const isRevision = (el: El) =>
