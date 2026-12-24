@@ -5,6 +5,7 @@ import type { Editor as TiptapEditor, JSONContent, MarkdownToken } from '@tiptap
 import type { marked } from 'marked'
 import { holdsEscapedPipe, matchHtmlCode, writtenHtmlCode } from './html-code'
 import { writeAddresses } from './markdown-address'
+import { keepSource, withSource, writeBlocks, writeProven, type SourceBlock } from './source-blocks'
 import {
   decodeAttr,
   decodeReferences,
@@ -30,20 +31,43 @@ type MarkWriter = (type: string, mark?: { attrs?: JSONContent['attrs'] }, mode?:
  * Markdown into JSON needs none, so it also runs in a worker.
  */
 async function modules() {
-  const [core, starter, table, list, image, math, markdown, { Lexer, Marked }] = await Promise.all([
-    import('@tiptap/core'),
-    import('@tiptap/starter-kit'),
-    import('@tiptap/extension-table'),
-    import('@tiptap/extension-list'),
-    import('@tiptap/extension-image'),
-    import('@tiptap/extension-mathematics'),
-    import('@tiptap/markdown'),
-    import('marked'),
-  ])
+  const [core, starter, table, list, image, math, markdown, { Lexer, Marked, Tokenizer }] =
+    await Promise.all([
+      import('@tiptap/core'),
+      import('@tiptap/starter-kit'),
+      import('@tiptap/extension-table'),
+      import('@tiptap/extension-list'),
+      import('@tiptap/extension-image'),
+      import('@tiptap/extension-mathematics'),
+      import('@tiptap/markdown'),
+      import('marked'),
+    ])
+  const tableReader = table.Table.config.markdownTokenizer!
+  const tableStart = tableReader.start as (src: string) => number
+  // marked asks at each paragraph, and the search goes through all the rest of the file
+  let formulas = false
+  // marked gives no token for a definition whose label is taken: it gets one no link can have
+  let repeated = 0
+  const reader = new Marked({
+    tokenizer: {
+      def(src) {
+        const token = Tokenizer.prototype.def.call(this, src)
+        if (token && this.lexer.tokens.links[token.tag]) token.tag += `\n${repeated++}`
+        return token
+      },
+    },
+  })
   const extensions = [
-    starter.StarterKit.configure({ link: { openOnClick: false }, underline: false }),
+    starter.StarterKit.configure({ underline: false, orderedList: false }),
+    // lists as marked reads them: upstream's readers split a wrapped task and indent code more
+    list.OrderedList.extend({ markdownTokenizer: null as never }),
     table.TableKit.configure({ table: false }),
     table.Table.extend({
+      markdownTokenizer: {
+        ...tableReader,
+        // asked at each paragraph: upstream splits all the rest of the file for two lines
+        start: (src: string) => tableStart(src.split('\n', 2).join('\n')),
+      },
       renderMarkdown: (node, helpers) =>
         table.renderTableToMarkdown(forTableRows(node), {
           ...helpers,
@@ -51,7 +75,7 @@ async function modules() {
             escapePipes(helpers.renderChildren(nodes, separator)),
         }),
     }),
-    list.TaskList,
+    list.TaskList.extend({ markdownTokenizer: null as never }),
     list.TaskItem.configure({ nested: true }),
     image.Image.extend({
       parseMarkdown: (token, helpers) =>
@@ -69,7 +93,7 @@ async function modules() {
       markdownTokenizer: {
         name: 'blockMath',
         level: 'block',
-        start: blockMathStart,
+        start: (src: string) => (formulas ? blockMathStart(src) : -1),
         tokenize: (src: string) => mathToken('blockMath', matchBlockMath(src)),
       },
     }),
@@ -107,9 +131,14 @@ async function modules() {
           escapeMarkdownSyntax(text: string): string
           encodeTextForMarkdown(text: string, node: JSONContent, parent?: JSONContent): string
           renderNodesWithMarkBoundaries(nodes: JSONContent[], ...rest: unknown[]): string
+          parse(markdown: string): JSONContent
+          parseTokens(tokens: MarkdownToken[], ...rest: unknown[]): JSONContent[]
           parseInlineTokens(tokens: MarkdownToken[]): JSONContent[]
           applyMarkToContent(type: string, content: JSONContent[], attrs?: object): JSONContent[]
           renderNodeToMarkdown(node: JSONContent, parent?: JSONContent, ...rest: unknown[]): string
+          parseToken(token: MarkdownToken, ...rest: unknown[]): JSONContent | JSONContent[] | null
+          parseListToken(token: MarkdownToken): JSONContent[]
+          parseTokenWithHandlers(token: MarkdownToken): JSONContent
           getMarkOpening: MarkWriter
           getMarkClosing: MarkWriter
         }
@@ -119,8 +148,8 @@ async function modules() {
         manager.parseInlineTokens = (tokens) =>
           parseInline(
             tokens.map((token) =>
-              token.type === 'text'
-                ? { ...token, type: 'escape', text: decodeReferences(token.text ?? '') }
+              token.type === 'text' || token.type === 'checkbox'
+                ? { ...token, type: 'escape', text: decodeReferences(token.text ?? token.raw!) }
                 : token.type === 'link'
                   ? { ...token, href: decodeAttr(token.href), title: decodeAttr(token.title) }
                   : token,
@@ -132,6 +161,53 @@ async function modules() {
           applyMark(type, content, attrs).map((node) =>
             type === 'link' && node.type === 'image' ? { ...node, marks: [{ type, attrs }] } : node,
           )
+        // upstream drops a fence with a space before it
+        const parseToken = manager.parseToken.bind(manager)
+        manager.parseToken = (token, ...rest) => {
+          const made = parseToken(token.type === 'code' ? { ...token, raw: '```' } : token, ...rest)
+          read.push([made ?? []].flat())
+          return made
+        }
+        // the nodes of each token in the running parseTokens, and the text of its first call
+        let read: JSONContent[][] = []
+        let whole: string | undefined
+        const parse = manager.parse.bind(manager)
+        let definitions: string[] = []
+        manager.parse = (markdown) => {
+          definitions = []
+          formulas = markdown.includes('$$')
+          const document = parse((whole = markdown))
+          return { ...document, reads: document.content, definitions }
+        }
+        const parseTokens = manager.parseTokens.bind(manager)
+        manager.parseTokens = (tokens, ...rest) => {
+          const [outer, text] = [read, whole ?? tokens.map((token) => token.raw).join('')]
+          read = []
+          whole = undefined
+          const nodes = parseTokens(tokens, ...rest)
+          keepSource(nodes, read, tokens, text)
+          for (const { type, raw } of tokens) if (type === 'def') definitions.push(raw!.trim())
+          read = outer
+          return nodes
+        }
+        // tasks go into lists of their own, by the box marked found: it knows no empty one
+        manager.parseListToken = ({ ordered, start, ...token }) => {
+          const items = token.items ?? []
+          const boxes = items.map((item) => takeBox(item, ordered))
+          // upstream's numbered list leaves the marks of a tight item's text as they are written
+          const list = manager.parseTokenWithHandlers(token)
+          if (ordered) return [{ ...list, type: 'orderedList', attrs: { start } }]
+          const lists: SourceBlock[] = []
+          list.content?.forEach((item: SourceBlock, i) => {
+            const checked = boxes[i]
+            const type = checked === undefined ? 'bulletList' : 'taskList'
+            if (lists.at(-1)?.type !== type) lists.push({ type, raw: '', content: [] })
+            if (checked !== undefined) Object.assign(item, { type: 'taskItem', attrs: { checked } })
+            lists.at(-1)!.content!.push(item)
+            lists.at(-1)!.raw += `${item.raw}${item.gap}`
+          })
+          return lists
+        }
         // a link is written in two halves, each from the mark
         for (const half of ['getMarkOpening', 'getMarkClosing'] as const) {
           const write = manager[half].bind(manager)
@@ -146,9 +222,6 @@ async function modules() {
         const renderNode = manager.renderNodeToMarkdown.bind(manager)
         manager.renderNodeToMarkdown = (node, parent, ...rest) => {
           const written = renderNode(node, parent, ...rest)
-          const first = node.content?.[0]
-          if (/^(?:list|task)Item$/.test(node.type ?? '') && first?.type === 'paragraph')
-            return indentLines(written, manager.renderNodeToMarkdown(first, node))
           // a table cell holds no blocks
           return node.type === 'paragraph' && !/^table/.test(parent?.type ?? '')
             ? escapeLineStarts(written)
@@ -210,7 +283,7 @@ async function modules() {
         }
       },
       // its own marked: the shared one would keep the tokenizers of every editor made
-    }).configure({ marked: new Marked() as unknown as typeof marked }),
+    }).configure({ marked: reader as unknown as typeof marked }),
   ]
   return { Editor: core.Editor, extensions }
 }
@@ -221,14 +294,31 @@ const escapePipes = (markdown: string) =>
     slashes.length % 2 ? pipe : `${slashes}\\|`,
   )
 
-/** an item with the later lines of its first paragraph under its text: upstream indents only the blocks after it */
-function indentLines(item: string, paragraph: string): string {
-  const count = paragraph.split('\n').length
-  const indent = item.replace(/^(\S+ )[^]*$/, '$1').replace(/./g, ' ')
-  return item
-    .split('\n')
-    .map((line, i) => (i && i < count ? indent + line : line))
-    .join('\n')
+/** Takes the box off a list item's text: whether it is checked, or undefined without one. */
+function takeBox(item: MarkdownToken, ordered?: boolean): boolean | undefined {
+  const tokens = item.tokens!
+  const tight = tokens[0]?.type === 'checkbox' && tokens.shift()
+  const first = tokens[0]
+  // so upstream reads the blocks of the item together; it would take a lone picture out of its paragraph
+  const lone = (token: MarkdownToken) =>
+    !ordered && /^image$/.test(token.tokens?.map((t) => t.type).join() ?? '')
+  for (const token of tokens) if (token.type === 'text' && !lone(token)) token.type = 'paragraph'
+  const box = tight || (first?.tokens?.[0]?.type === 'checkbox' && first.tokens.shift())
+  if (box && ordered) {
+    // a numbered item is no task: its box is text
+    first!.tokens!.unshift(box)
+    if (tight) first!.raw = box.raw! + first!.raw
+  } else if (box) {
+    if (!tight) first!.raw = first!.raw!.slice(box.raw!.length)
+    return !!item.checked
+  }
+  const empty = !ordered && /^\s*[-*+]\s+\[([ xX])\][ \t]*(?:\n|$)/.exec(item.raw!)
+  const text = first?.tokens?.[0]
+  if (!empty || text?.type !== 'text') return
+  text.text = text.text!.replace(/^...\s*/, '')
+  if (!text.text) first!.tokens!.shift()
+  first!.raw = first!.raw!.replace(/^...\s*/, '')
+  return empty[1] !== ' '
 }
 
 /** the address and title after a link's or picture's brackets */
@@ -301,6 +391,16 @@ export async function withEditor<T>(
   } finally {
     editor.destroy()
   }
+}
+
+/** The editor's document as Markdown, with the source of what is still as it was read in `was`. */
+export const writtenMarkdown = (editor: TiptapEditor, was?: SourceBlock): string => {
+  const manager = editor.markdown!
+  const leaf = (node: JSONContent) => manager.renderNodeToMarkdown(node)
+  if (!was) return writeBlocks(editor.getJSON(), undefined, leaf)
+  // cut into nodes as the editor cuts the document
+  const read = withSource(editor.schema.nodeFromJSON(was).toJSON(), was)
+  return writeProven(editor.getJSON(), read, leaf, (text) => manager.parse(text))
 }
 
 /** Shared Markdown syntax tree for browser editors that preserve format metadata. */
