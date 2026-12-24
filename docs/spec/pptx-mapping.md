@@ -604,6 +604,21 @@ layout`.
   text is one group; a table is one table; a chart is one picture). Each element in a
   top-level PowerPoint group, in nested groups too, also gets the spid it has in its group
   (`children`); a child a save wrote again maps to the shapes it became.
+- **Shapes that share an id.** A file may give several shapes of a slide one id (pandoc does).
+  Import and save then see each with an id of its own (`shape-ids.ts`): the first in document
+  order keeps it, since animations, connectors and comments name that one; each other gets a
+  free id, children of groups too, and so on masters and layouts. The two branches of a
+  markup-compatibility block are one shape. The save writes the new ids only on a slide that
+  it writes; on the others the Office repair of the finished file separates them. The command line and MCP server use the same
+  function before they list or edit, so `slides read`, `slides audit` and `slides apply` name every
+  shape apart. Acceptance (`packages/pptx-artboard/tests/shape-ids.test.ts`): `moving or deleting
+shape %i of three with one id leaves the others`, `a slide nobody edited keeps its bytes, and an
+edited one has no shared id left`, `a second save, onto the first, still finds each shape`,
+  `animations and connectors stay with the first of the shapes`, `a child of a group with the id of
+another shape is changed alone`, `both branches of a markup-compatibility block keep one id between
+them`, `a master shape is moved or deleted alone`; (`packages/cli/tests/slides-shared-ids.test.ts`)
+  `slides read names each of the shapes that share an id, and apply changes the named one`,
+  `a dry run and a refused batch write nothing`, `a layout's shapes too`, `the audit names the same shapes`.
 - **Snapshot.** The editor keeps the document as loaded (after the store normalised it)
   and compares pages and top-level elements with a canonical deep equality (key order
   and undefined keys do not matter), so an edit that is undone counts as unchanged.

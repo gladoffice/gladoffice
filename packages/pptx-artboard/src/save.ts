@@ -41,6 +41,7 @@ import {
 import { dropOldContentFrom } from '@gladoffice/ooxml-repair/old-content'
 import type { PptxSource } from './import'
 import { writeComments } from './comments'
+import { slideOfOwnIds } from './shape-ids'
 import { writeTheme } from './theme'
 import { writeDefaultShape } from './defaults'
 import { writeGuides } from './guides'
@@ -148,6 +149,8 @@ export async function savePptxOnto(
       if (from.comments) entry.comments = from.comments
       continue
     }
+    // `from` names its shapes by the ids the import gave them
+    slideOfOwnIds(opened, index)
 
     // which elements stay as they are, and which the user changed, added or removed
     const oldById = new Map(old.elements.map((e) => [e.id, e]))

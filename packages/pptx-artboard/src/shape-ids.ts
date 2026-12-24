@@ -1,0 +1,76 @@
+// SPDX-License-Identifier: Apache-2.0
+// Shapes of one slide that share an id (docs/spec/pptx-mapping.md, Saving onto the original).
+import {
+  materializeSlide,
+  parseMasterPart,
+  patchSlideXml,
+  type OpenedPptx,
+  type Slide,
+} from '@gladoffice/pptx-engine'
+
+/** A shape's id, past the quoted attributes before it (ink's `p14:cNvPr` too), and the ends of
+ * a markup-compatibility block. An OLE object's preview is no shape of the slide. */
+const TOKENS =
+  /<!--[\s\S]*?-->|<p:oleObj\b[^>]*\/>|<p:oleObj\b[\s\S]*?<\/p:oleObj>|<(\/?)mc:AlternateContent\b[^>]*>|(<(?:p|p14):cNvPr(?:\s+[\w:]+\s*=\s*(?:"[^"]*"|'[^']*'))*?\s+id\s*=\s*["'])(\d+)/g
+/** the largest shape id PowerPoint opens without a repair */
+const MAX_ID = 0x7fffffff
+
+/**
+ * Gives every shape of `slide` whose id an earlier one has an id of its own, in document order:
+ * import and save find a shape by its id, and so agree on which it is. The first keeps the id,
+ * which animations, connectors and comments name. True when an id changed.
+ */
+function separateIds(slide: Slide): boolean {
+  const seen = new Set<number>()
+  let taken: Set<number> | undefined
+  let last = 0
+  const free = () => {
+    if (!taken) {
+      const named = slide.originalXml.matchAll(/\b(?:id|spid)\s*=\s*["'](\d+)["']/g)
+      taken = new Set([...named].map((m) => Number(m[1])).filter((id) => id <= MAX_ID))
+      for (const id of taken) last = Math.max(last, id)
+    }
+    do last = last >= MAX_ID ? 2 : last + 1
+    while (taken.has(last))
+    taken.add(last)
+    return last
+  }
+  let changed = false
+  for (const { anchor } of slide.elements) {
+    // a markup-compatibility block is one shape, written once for each kind of reader
+    let depth = 0
+    const inBlock = new Map<number, number>()
+    anchor.originalXml = anchor.originalXml.replace(
+      TOKENS,
+      (token, close?: string, head?: string, digits?: string) => {
+        if (close !== undefined) {
+          depth += close ? -1 : 1
+          if (!depth) inBlock.clear()
+        }
+        if (head === undefined) return token
+        const id = Number(digits)
+        const own = inBlock.get(id) ?? (seen.has(id) ? free() : id)
+        seen.add(own)
+        if (depth) inBlock.set(id, own)
+        if (own === id) return token
+        changed = true
+        return head + own
+      },
+    )
+  }
+  return changed
+}
+
+/** Slide `index`, each of its shapes with an id of its own. */
+export function slideOfOwnIds(opened: OpenedPptx, index: number): Slide {
+  const slide = opened.deck.slides[index]!
+  return (separateIds(slide) && materializeSlide(opened, index)) || slide
+}
+
+/** `parseMasterPart` of a master or layout, each of its shapes with an id of its own. */
+export function masterOfOwnIds(archive: OpenedPptx['archive'], path: string): Slide | null {
+  const part = parseMasterPart(archive, path)
+  if (!part || !separateIds(part)) return part
+  archive.entries.set(path, new TextEncoder().encode(patchSlideXml(part)))
+  return parseMasterPart(archive, path)
+}

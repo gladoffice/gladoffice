@@ -33,6 +33,7 @@ const INVALID: ErrorHints = { reason: 'invalid_argument' }
 import { imageSize } from './image-size'
 import { readImageSource } from './image-source'
 import { assertPdfExportable, loadPdfium } from './pdf'
+import { ownIds } from './pptx'
 
 /**
  * The app measures text with the system fonts it indexes at startup; the CLI
@@ -405,7 +406,7 @@ export async function replaceSlideFromSpec(
 }
 
 export function auditDeckBytes(bytes: Uint8Array, only?: number): Promise<DeckAuditPage[]> {
-  return auditDeck(bytes, { metrics, ...(only === undefined ? {} : { only }) })
+  return auditDeck(bytes, { metrics, prepare: ownIds, ...(only === undefined ? {} : { only }) })
 }
 
 /**

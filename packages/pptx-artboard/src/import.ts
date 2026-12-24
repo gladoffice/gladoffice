@@ -20,7 +20,6 @@ import {
   getElementLink,
   listMasterParts,
   listSlideLayouts,
-  parseMasterPart,
   type SlideLayoutInfo,
   getSections,
   getSlideAdvanceTime,
@@ -36,6 +35,7 @@ import { assertXmlPartsWithinLimit } from '@gladoffice/platform/zip-parts'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { yieldToMain } from '@gladoffice/platform/yield-to-main'
 import { readMediaTiming } from './media-timing'
+import { masterOfOwnIds, slideOfOwnIds } from './shape-ids'
 import { readTransitionSound } from './sounds'
 import { compatReasons } from './compat'
 import { tableStyleContext } from './table-styles'
@@ -371,8 +371,8 @@ async function importDeck(
   // one slide at a time, the page given back in between (presentation.md, Opening
   // PowerPoint files): a large deck is no single long task
   doc.pages = []
-  for (const [index, slide] of deck.slides.entries()) {
-    doc.pages.push(importSlide(slide, index))
+  for (const index of deck.slides.keys()) {
+    doc.pages.push(importSlide(slideOfOwnIds(opened, index), index))
     opts.progress?.(index + 1, deck.slides.length)
     await yieldToMain()
   }
@@ -389,7 +389,7 @@ async function importDeck(
   const masterReport = new Map<string, ImportReportItem>()
   source.masters = {}
   const masters = group.flatMap((part): MasterPage[] => {
-    const partSlide = parseMasterPart(archive, part.partPath)
+    const partSlide = masterOfOwnIds(archive, part.partPath)
     if (!partSlide) return []
     const byId = new Map<string, SlideElement>()
     indexElements(partSlide.elements, byId)
