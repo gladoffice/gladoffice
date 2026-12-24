@@ -47,7 +47,7 @@
     {
       "glyph": "layout-grid",
       "title": "Porządkowanie i ozdabianie stron",
-      "text": "Usuwaj, wyodrębniaj, zastępuj, obracaj i kadruj strony lub odwracaj ich kolejność. Podziel PDF na kilka plików, dopasuj wszystkie strony do formatu papieru, drukuj kilka stron na arkuszu (N-up) lub podziel każdą stronę według siatki. Dodaj nagłówki i stopki, numery stron, numerację Batesa, znak wodny lub tło. Każdy z tych elementów można później zaznaczyć i usunąć."
+      "text": "Usuwaj, wyodrębniaj, zastępuj, obracaj i kadruj strony lub odwracaj ich kolejność. Podziel PDF na kilka plików, dopasuj wszystkie strony do formatu papieru, drukuj kilka stron na arkuszu (N-up) lub podziel każdą stronę według siatki. Dodaj nagłówki i stopki, numery stron, numerację Batesa, znak wodny lub tło. Każdy z tych elementów można później zaznaczyć i usunąć. Polecenie **Cofnij** pozwala wycofać maksymalnie 20 z tych operacji."
     },
     {
       "glyph": "scan-text",

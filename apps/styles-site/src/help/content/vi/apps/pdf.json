@@ -47,7 +47,7 @@
     {
       "glyph": "layout-grid",
       "title": "Sắp xếp và trang trí trang",
-      "text": "Xóa, trích xuất, thay thế, xoay, cắt cúp hoặc đảo thứ tự trang. Tách PDF thành nhiều tệp; chỉnh mọi trang theo một khổ giấy; in nhiều trang trên một tờ (N-up) hoặc cắt mỗi trang theo lưới. Thêm đầu trang, chân trang, số trang, số Bates, hình mờ hoặc nền; sau đó có thể chọn và xóa chúng."
+      "text": "Xóa, trích xuất, thay thế, xoay, cắt cúp hoặc đảo thứ tự trang. Tách PDF thành nhiều tệp; chỉnh mọi trang theo một khổ giấy; in nhiều trang trên một tờ (N-up) hoặc cắt mỗi trang theo lưới. Thêm đầu trang, chân trang, số trang, số Bates, hình mờ hoặc nền; sau đó có thể chọn và xóa chúng. **Hoàn tác** có thể lùi lại tối đa 20 bước trong số này."
     },
     {
       "glyph": "scan-text",

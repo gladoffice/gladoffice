@@ -47,7 +47,7 @@
     {
       "glyph": "layout-grid",
       "title": "Seiten verwalten und gestalten",
-      "text": "Löschen, extrahieren, ersetzen, drehen und beschneiden Sie Seiten oder kehren Sie ihre Reihenfolge um. Teilen Sie ein PDF in mehrere Dateien, skalieren Sie alle Seiten auf ein Papierformat, drucken Sie mehrere Seiten pro Blatt (N-up) oder teilen Sie jede Seite in ein Raster. Fügen Sie Kopf- und Fußzeilen, Seitenzahlen, Bates-Nummerierung, Wasserzeichen oder einen Hintergrund hinzu. Sie können diese später wieder auswählen und entfernen."
+      "text": "Löschen, extrahieren, ersetzen, drehen und beschneiden Sie Seiten oder kehren Sie ihre Reihenfolge um. Teilen Sie ein PDF in mehrere Dateien, skalieren Sie alle Seiten auf ein Papierformat, drucken Sie mehrere Seiten pro Blatt (N-up) oder teilen Sie jede Seite in ein Raster. Fügen Sie Kopf- und Fußzeilen, Seitenzahlen, Bates-Nummerierung, Wasserzeichen oder einen Hintergrund hinzu. Sie können diese später wieder auswählen und entfernen. Mit **Rückgängig** lassen sich bis zu 20 dieser Schritte zurücknehmen."
     },
     {
       "glyph": "scan-text",
