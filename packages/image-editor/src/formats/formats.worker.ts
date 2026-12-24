@@ -59,8 +59,9 @@ export type LayeredReply = {
   paper?: PaperId
   /** what a PSD holds that a save drops */
   loses?: Loss[]
-  /** a recovery copy's `Decoded.own` and `chosen` */
+  /** a recovery copy's `Decoded.own`, `flattened` and `chosen` */
   own?: Uint8Array
+  flattened?: OwnParts['flattened']
   chosen?: OwnParts['chosen']
 } & From
 
@@ -135,7 +136,7 @@ export async function answer(request: FormatRequest): Promise<FormatReply> {
       const psd = (await import('./psd')).decodePsd(request.bytes)
       own?.timing.forEach((timing, i) => psd.layers[i] && Object.assign(psd.layers[i], timing))
       const file = await fittedLayers(psd)
-      return own ? { ...file, own: own.file, chosen: own.chosen } : file
+      return own ? { ...file, own: own.file, chosen: own.chosen, flattened: own.flattened } : file
     }
     case 'decode-gif': {
       const frames = (await import('./gif-frames')).gifFrames(request.bytes)
