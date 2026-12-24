@@ -50,6 +50,10 @@ assistant (`editor/place.ts`):
   table.
 - A block goes in at the caret: between the halves of a paragraph, before one the caret starts,
   in the place of an empty one. Floating objects and charts go after the whole paragraph.
+- It stays on the page and in the section of the caret. A page break belongs to the start of its
+  paragraph and a section's end to the end of its own, so a block between them splits the
+  paragraph: the first half keeps the break, the last ends the section. A paragraph that holds
+  only one of the two is not empty.
 - The caret then stands in text after what was inserted (after a new block with no paragraph
   behind it, in a new empty one), so the next letter never replaces it.
 - The assistant's insertions at a place it names leave the person's caret where it is.
@@ -61,8 +65,11 @@ assistant (`editor/place.ts`):
 page of the caret: its section and its kind (first page, odd or even), or on the header or footer
 that is open. As in Word, what is linked to the previous section is written in the section it
 shows, the first one when none has a header or footer of its own. A page number is a line of its
-own above what the header or footer holds; another place moves that line. Nothing else in it is
-changed.
+own above what the header or footer holds. Where a line has a number already ("Page 1 of 5",
+"- 1 -", a number beside a logo), the place moves that line as it is; a number in a table, in a
+text box or at a tab stays, and the new one joins it. Remove Page Numbers takes the numbers out
+and a line only when it held nothing else: a line with a picture and a text box stay. Nothing
+else is changed.
 
 Blank Page preserves its existing top-level operation. In the middle of content,
 it creates an empty paragraph with `pageBreakBefore`, then places the second page
