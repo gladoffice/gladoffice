@@ -141,15 +141,21 @@ count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`
       finishes is a later revision, and an operation or undo it overtakes gives way to it.
     - **One after the other** (`app/document/turns.ts`): an operation now lasts many tasks, so
       other requests arrive while it is open. An operation, an undo or a redo holds the document
-      until it is through. A Save asked for meanwhile waits and has its result; an undo or redo
+      until it is through. A Save asked for meanwhile waits and has its result, however long that
+      takes (it tells the shell that it is waiting); an undo or redo
       waits for another one; everything else that needs the document (a second operation, print,
       export, an assistant's operation) is refused as busy, under the overlay. A recovery copy
       does not wait: it is the document before the operation, whose change is a later revision.
       A Save asked for first is written without the operation, which stays unsaved. Bytes that no
       operation made (those of a finished save, which the document is opened from again, and edit
       mode's repairs) go in only when no operation, print or export is open, and never when the
-      document has changed since: an operation begun while they are being opened keeps its
-      document. Closing the tab asks while the overlay shows, as before.
+      document has changed since; they hold the document too while they are opened, which is one
+      task in the browser. Closing the tab asks while the overlay shows, as before.
+    - **Typed text is never refused.** The overlay leaves the focus where it is, so a form
+      field, a text box, a note, a reply, a property or a bookmark's name can be left while the
+      document is busy. Its text waits for its turn, one after the other, and a Save asked for
+      after it has it. It goes to the field or mark it was typed for, on whichever page that is by
+      then, and nowhere when that is deleted or another file is open.
     - A worker that fails, cannot start or gives no answer for 60 s, its loading included (a
       browser short of memory can end one without a word), leaves the clean-up to the page, from
       a new write: it is never skipped. After one that gave no answer, the page finishes the later
@@ -171,14 +177,19 @@ page, and is moved there`, `a worker that dies leaves the clean-up to the page, 
 worker that never answers is given a minute, and later saves stay on the page`, `a clean-up short of
 memory is an error, never the bytes with what was deleted`, `a save that the page cannot finish
 either fails, and hands over nothing`, `a Save pressed while a page is deleted waits for that and is
-without the page`, `a page deleted while a Save is finished, written or taken over stays deleted,
-and unsaved`, `a save is taken over once the operation, print or export that was running is
+without the page`, `a page deleted while a Save is finished or written stays deleted, and unsaved`,
+    `a save being taken over holds the document: a deletion is refused, an Undo and a Save wait`, `a
+save is taken over once the operation, print or export that was running is
 through`, `random saves, undos, edits and closings during an operation lose nothing and save what
 was there`, `a page deleted from a file protected in the same
 session is in no object of the save`, `a Save does not wait behind a recovery copy, which stops
 when it is told to`, `an edit made while an undo waits for its worker is kept, and the undo gives
 way`, `random edits, saves, undos, edits during a save and dead workers save what was there`
-    (`tests/app/finish-off-page.test.ts`); `PDF: an edit made while a save is finished is a later
+    (`tests/app/finish-off-page.test.ts`); `text left in a field, a text box, a reply or a field
+property during an operation is kept, and saved`, `text left while pages are deleted goes where its
+field or mark went, never into another`, `text left during a print or an operation that is given up
+is kept`, `text left as another file is opened goes nowhere`, `a bookmark renamed during an
+operation has its new name` (`tests/app/typed-while-busy.test.ts`); `PDF: an edit made while a save is finished is a later
 revision, and the save still holds` (`tests/app/pdf-host-lifecycle.test.ts`).
   - Acceptance of the copy that is drawn: `the PDFium mirror renders, searches and rasterizes a copy opened from
 bytes` (`tests/engine/pdfium-mirror.test.ts`); `PDF pages are drawn on the page thread

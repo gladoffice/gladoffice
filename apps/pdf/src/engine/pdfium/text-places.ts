@@ -18,9 +18,9 @@ import { extractPageText } from './text';
 
 const PARTS = ['bookmarks', 'properties', 'attachments'] as const;
 /** A number is a one-based page. */
-export type Place = (typeof PARTS)[number] | number;
+type Place = (typeof PARTS)[number] | number;
 /** Where the text still stands, or what was not surely read (of an attached file, its name). */
-export type TextPlace = Place | { unsearched: Place; file?: string };
+type TextPlace = Place | { unsearched: Place; file?: string };
 /** What a person is told about a redaction. */
 export interface Redacted {
   places: readonly TextPlace[];

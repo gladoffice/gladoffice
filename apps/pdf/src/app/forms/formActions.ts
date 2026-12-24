@@ -27,7 +27,7 @@ import {
   runDocumentOp,
   type DocumentOpGuard,
 } from '@/app/document/runDocumentOp';
-import { restoring, settleRestores } from '@/app/document/turns';
+import { commitTypedInto, typedCommit } from '@/app/document/turns';
 import {
   commitFieldValue,
   hasFormScripts,
@@ -118,16 +118,15 @@ interface FormFillResult {
   status: 'complete' | 'missing' | 'rejected' | 'stale' | 'unavailable';
   missing: LogicalField[];
 }
-let pendingFieldCommit: Promise<boolean> | null = null;
 let fillingRequest = 0;
 
 /**
- * Ends the field edit in progress and waits for every field commit; false when one was
- * refused. Synchronous `true` with nothing to wait for, so a save that follows starts in
+ * Ends the field edit in progress and waits for every commit of typed text; false when one
+ * was refused. Synchronous `true` with nothing to wait for, so a save that follows starts in
  * the same task.
  */
 export function settleFieldCommits(): Promise<boolean> | true {
-  const pending = pendingFieldCommit;
+  const pending = typedCommit();
   if (!pending && !formFieldFocus.active()) return true;
   return (async () => {
     const accepted = await formFieldFocus.commitActive();
@@ -314,50 +313,33 @@ export const formActions = {
     patch: FieldPatch,
     guard: DocumentOpGuard = {},
   ): Promise<boolean> {
-    if (patch.name !== undefined) {
-      const sel = formStore.getState().selected;
-      if (sel && sel.pageIndex === pageIndex && sel.index === index)
-        formStore.getState().select({ ...sel, name: patch.name });
-    }
-    return runDocumentOp(
-      'field',
-      (doc) => {
-        // A tooltip edit rewrites the file, which would invalidate its signatures.
-        if (patch.alternateName !== undefined && isSigned(doc))
-          throw new UserFacingError(t('forms.tooltipSigned'));
-        updateField(doc, pageIndex, index, patch);
-      },
-      guard,
-    );
+    return commitTypedInto(pageFields, pageIndex, index, (page, at) => {
+      if (patch.name !== undefined) {
+        const sel = formStore.getState().selected;
+        if (sel && sel.pageIndex === page && sel.index === at)
+          formStore.getState().select({ ...sel, name: patch.name });
+      }
+      return runDocumentOp(
+        'field',
+        (doc) => {
+          // A tooltip edit rewrites the file, which would invalidate its signatures.
+          if (patch.alternateName !== undefined && isSigned(doc))
+            throw new UserFacingError(t('forms.tooltipSigned'));
+          updateField(doc, page, at, patch);
+        },
+        guard,
+      );
+    });
   },
-  /**
-   * One field commit at a time: a commit made while another is saving waits for it
-   * instead of being refused (and its text reset) by the busy document pipeline.
-   */
   setValue(
     pageIndex: number,
     index: number,
     value: string | boolean | string[],
     guard: DocumentOpGuard = {},
   ): Promise<boolean> {
-    const { sourceGeneration } = documentStore.getState();
-    const previous = pendingFieldCommit;
-    const work = (async () => {
-      if (previous) await previous.catch(() => false);
-      // asked again after each wait: an Undo queued meanwhile may have taken the document
-      while (restoring()) await settleRestores();
-      if (documentStore.getState().sourceGeneration !== sourceGeneration) return false;
-      return applyFieldValue(pageIndex, index, value, guard);
-    })();
-    pendingFieldCommit = work;
-    void work
-      .finally(() => {
-        if (pendingFieldCommit === work) pendingFieldCommit = null;
-      })
-      .catch(() => {
-        /* The caller receives committed-acknowledgement errors. */
-      });
-    return work;
+    return commitTypedInto(pageFields, pageIndex, index, (page, at) =>
+      applyFieldValue(page, at, value, guard),
+    );
   },
   fillProgress() {
     const { doc, loading } = documentStore.getState();

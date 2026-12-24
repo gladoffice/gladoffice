@@ -60,7 +60,7 @@ export type ServeHandle<Request, Response> = (
 export interface RunOptions {
   /** the time limit once the worker has loaded; left out, the call has none */
   timeoutMs?: number
-  /** what a worker that is still loading has on top of it; left out, 60 s */
+  /** what a worker that is still loading has on top of it (0: one clock); left out, 60 s */
   loadMs?: number
   /** buffers in the request to move to the worker instead of copying */
   transfer?: Transferable[]
@@ -194,7 +194,7 @@ export function createTimedWorker<Request, Response>(
       if ('ready' in reply) {
         ready = true
         // the calls posted while it loaded: their clocks start now
-        for (const [id, entry] of pending) clock(id, entry)
+        for (const [id, entry] of pending) if (entry.options.loadMs !== 0) clock(id, entry)
         return
       }
       if ('progress' in reply) {

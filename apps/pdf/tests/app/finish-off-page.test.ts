@@ -41,8 +41,18 @@ import { rawEdit, readPage } from '@/engine/text/session';
 let plan: 'finish' | 'die' | 'wait' = 'finish';
 let posted: { size: number; moved: boolean }[] = [];
 let waiting: (() => void)[] = [];
-let loads = true;
+let loads: 'at once' | 'late' | 'never' = 'at once';
 const made: FakeWorker[] = [];
+
+const memory = vi.hoisted(() => ({ short: false }));
+vi.mock('@/engine/text/pdfdoc/formContent', async (original) => {
+  const real = await original<typeof import('@/engine/text/pdfdoc/formContent')>();
+  const decodeFormContent: typeof real.decodeFormContent = (...args) => {
+    if (memory.short) throw new RangeError('Array buffer allocation failed');
+    return real.decodeFormContent(...args);
+  };
+  return { ...real, decodeFormContent };
+});
 
 vi.mock('@/app/App.svelte', () => ({ default: () => ({}) }));
 let handle: PdfEditorHandle | undefined;
@@ -53,7 +63,10 @@ class FakeWorker {
   stopped = false;
   constructor() {
     made.push(this);
-    if (loads) queueMicrotask(() => this.answer({ ready: true }));
+    if (loads === 'at once') queueMicrotask(() => this.load());
+  }
+  load() {
+    this.answer({ ready: true });
   }
   private answer(reply: { value?: Uint8Array; [key: string]: unknown }, transfer?: Transferable[]) {
     if (this.stopped) return;
@@ -86,7 +99,8 @@ beforeEach(() => {
   plan = 'finish';
   posted = [];
   waiting = [];
-  loads = true;
+  loads = 'at once';
+  memory.short = false;
   vi.stubGlobal('Worker', FakeWorker);
 });
 afterEach(() => {
@@ -183,7 +197,15 @@ it('a worker that dies leaves the clean-up to the page, never out', async () => 
   doc.dispose();
 });
 
-it('a clean-up short of memory is an error, never the bytes with what was deleted', () => {
+it('a clean-up short of memory is an error, never the bytes with what was deleted', async () => {
+  const doc = await PdfDocument.open(large());
+  deletePages(doc, [1]);
+  // while the drawings are read, whose errors otherwise say that the file is not readable
+  memory.short = true;
+  expect(() => saveDocument(doc)).toThrow('Array buffer allocation failed');
+  memory.short = false;
+  doc.dispose();
+
   const failing = (message: string) => ({
     pages: new Set<number>(),
     get info(): Set<string> {
@@ -356,19 +378,27 @@ const deleteSecond = () => pageActions.delete([1]);
 it('a Save pressed while a page is deleted waits for that and is without the page', async () => {
   await mountLarge();
   const op = await begin(deleteSecond);
-  const saving = handle!.save();
-  await tasks();
+  // the shell gives up a save that says nothing for two minutes
+  const onProgress = vi.fn();
+  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+  const saving = handle!.save({ onProgress });
+  await vi.advanceTimersByTimeAsync(119_000);
+  expect(onProgress.mock.calls.length).toBeGreaterThan(1);
   op.end();
   expect(await op.done).toBe(true);
   const file = await saving;
+  const told = onProgress.mock.calls.length;
+  await vi.advanceTimersByTimeAsync(119_000);
+  expect(onProgress).toHaveBeenCalledTimes(told);
+  vi.useRealTimers();
   expect((await contentsOf(file.bytes)).map(([text]) => text)).toEqual(['Page0', 'Page2', 'Page3']);
   written(file);
   await vi.waitFor(() => expect(dirty()).toBe(false));
   expect(now()).toHaveLength(3);
 });
 
-it('a page deleted while a Save is finished, written or taken over stays deleted, and unsaved', async () => {
-  for (const when of ['finished', 'written', 'taken over'] as const) {
+it('a page deleted while a Save is finished or written stays deleted, and unsaved', async () => {
+  for (const when of ['finished', 'written'] as const) {
     await mountLarge();
     // turned, so the save has something to take over
     expect(await pageActions.rotate([0], 1)).toBe(true);
@@ -386,16 +416,8 @@ it('a page deleted while a Save is finished, written or taken over stays deleted
       written(file);
     } else {
       file = await handle!.save();
-      if (when === 'written') {
-        op = await begin(deleteSecond);
-        written(file);
-      } else {
-        const { held, release } = holdOpen();
-        written(file);
-        await vi.waitFor(() => expect(held).toHaveBeenCalled());
-        op = await begin(deleteSecond);
-        release();
-      }
+      op = await begin(deleteSecond);
+      written(file);
     }
     await tasks();
     op.end();
@@ -408,6 +430,24 @@ it('a page deleted while a Save is finished, written or taken over stays deleted
     expect(now(), when).toHaveLength(4);
     flushSync(() => handle!.dispose());
   }
+});
+
+it('a save being taken over holds the document: a deletion is refused, an Undo and a Save wait', async () => {
+  await mountLarge();
+  expect(await pageActions.rotate([0], 1)).toBe(true);
+  const file = await handle!.save();
+  const { held, release } = holdOpen();
+  written(file);
+  await vi.waitFor(() => expect(held).toHaveBeenCalled());
+  expect(await deleteSecond()).toBe(false);
+  const undone = undoEditorOp();
+  const saving = handle!.save();
+  await tasks();
+  release();
+  expect(await undone).toBe(true);
+  expect(now().map(([, turn]) => turn)).toEqual([0, 0, 0, 0]);
+  expect((await contentsOf((await saving).bytes))[0]).toEqual(['Page0', 0]);
+  expect(dirty()).toBe(true);
 });
 
 it('a save is taken over once the operation, print or export that was running is through', async () => {
@@ -468,10 +508,13 @@ it('random saves, undos, edits and closings during an operation lose nothing and
     let file: OfficeFile | undefined;
     let expected: State = after as State;
     if (during === 4) {
-      // the save before the operation: written, or being taken over, when that starts
+      // the save before the operation: written, or taken over, when that starts
       file = await handle!.save();
       saved = before;
-      if (random(2)) written(file);
+      if (random(2)) {
+        written(file);
+        await tasks();
+      }
       count.late++;
     }
     const op = await begin(run);
@@ -534,8 +577,8 @@ it('random saves, undos, edits and closings during an operation lose nothing and
 }, 120_000);
 
 // last: from then on the module leaves every save to the page
-it.each([true, false])(
-  'a worker that never answers is given a minute, and later saves stay on the page (it loads: %s)',
+it.each(['at once', 'late', 'never'] as const)(
+  'a worker that never answers is given a minute, and later saves stay on the page (it loads %s)',
   async (does) => {
     vi.resetModules();
     const { finishedSave: fresh } = await import('@/app/document/finishedSave');
@@ -548,7 +591,9 @@ it.each([true, false])(
       let through = false;
       const saving = fresh(() => rawDocument(doc)).finally(() => (through = true));
       while (!posted.length) await vi.advanceTimersByTimeAsync(1);
-      await vi.advanceTimersByTimeAsync(59_000);
+      await vi.advanceTimersByTimeAsync(50_000);
+      if (does === 'late') made.at(-1)!.load();
+      await vi.advanceTimersByTimeAsync(9_000);
       expect(through).toBe(false);
       await vi.advanceTimersByTimeAsync(2_000);
       for (const saved of [await saving, await fresh(() => rawDocument(doc))]) {
