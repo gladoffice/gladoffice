@@ -662,6 +662,10 @@ older kinds stay valid.
   choices and is written right when a rule of its sheet changes. Where its choices are ones Excel
   cannot hold, the grid keeps them, and a save leaves only the rule's messages there and says at
   which sheet and cells; it never refuses.
+- **A list of several choices for a cell (2026-12-24).** Excel has none, so the panel no longer
+  offers Univer's Dropdown-Multiple. One that a recovery copy or an older workbook holds keeps
+  working in the grid; the save and the recovery copy write it as an ordinary list, and the save
+  names its sheet and cells. Up to dev.4 both refused the whole workbook because of it.
 - One model, `packages/sheets-core/src/data-validation.ts` (`dvRuleModel`), turns the op
   into the Univer rule the editor installs and the CLI hands the gateway, whose save writes
   it (`xlsx-dv.ts`), so the two write the same file: a list as a comma list and a
@@ -712,9 +716,11 @@ version saved it, by its choices`.
 - `apps/sheets/tests/validation-list-save.test.ts › a list typed in the panel is saved as the
 choices Excel offers, without a second formula`, `choices Excel cannot hold leave the messages
 alone`, `a list an older version saved as JSON opens with its own choices`, `names the lists whose
-choices the file does not hold, with their sheet and cells`.
+choices the file does not hold, with their sheet and cells`, `a list of several choices for a cell
+is saved as an ordinary one, and named`.
 - `apps/sheets/tests/validation-limits.test.ts › the panel's own list counts as Excel does; one
-without choices or with a comma in one is not stored`.
+without choices or with a comma in one is not stored`, `the panel offers no list of several choices
+for a cell, which Excel has not`.
 - `apps/sheets/tests/data-validation-limit.test.ts › a limit in a cell refuses a value past it`.
 - `packages/cli/tests/xlsx-gateway-ops.test.ts › writes the Data Validation dialog:
 operators, text length, input message and error alert`, `writes a data-validation date in a

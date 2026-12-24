@@ -91,6 +91,16 @@ it("the panel's own list counts as Excel does; one without choices or with a com
   expect(says().success).toBe(false)
 })
 
+it('the panel offers no list of several choices for a cell, which Excel has not', () => {
+  const { injector } = panel()
+  const registry = injector.get(DataValidatorRegistryService)
+  const offered = registry.getValidatorsByScope('sheet')!.map(({ id }) => id)
+  expect(offered).toContain('list')
+  expect(offered).not.toContain('listMultiple')
+  // one that is there already is still shown and edited
+  expect(registry.getValidatorItem('listMultiple')).toBeDefined()
+})
+
 it('of a message over the limit its beginning is kept, and the panel says so', () => {
   const { injector, stored, write } = panel()
   write({ showErrorMessage: true, error: 'e'.repeat(300), promptTitle: 't'.repeat(40) })

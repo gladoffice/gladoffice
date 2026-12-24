@@ -44,6 +44,11 @@ export function installValidationLimits(injector: Injector): void {
     }
   }
 
+  // the panel's list of types; Excel has no list of several choices for a cell
+  const byScope = registry.getValidatorsByScope.bind(registry)
+  registry.getValidatorsByScope = (scope) =>
+    byScope(scope)?.filter(({ id }) => id !== DataValidationType.LIST_MULTIPLE)
+
   injector.get(ICommandService).beforeCommandExecuted(({ id, params }) => {
     if (id !== UpdateSheetDataValidationOptionsCommand.id) return
     const { options } = params as { options: IDataValidationRuleOptions }

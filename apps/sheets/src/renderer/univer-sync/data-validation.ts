@@ -113,14 +113,22 @@ export function dvListLosses(
   states: readonly WorkbookDvState[],
 ): string[] {
   const left: string[] = []
+  const single: string[] = []
   for (const { sheetId, rules } of states) {
     const sheet = runtime?.univerAPI.getActiveWorkbook()?.getSheetBySheetId(sheetId)
     if (!sheet) continue
     for (const { ranges, rule } of rules) {
-      if (rule.type !== 'list' || dvListText(String(rule.formula1 ?? '')) !== null) continue
+      const multiple = rule.type === 'listMultiple'
+      if (rule.type !== 'list' && !multiple) continue
+      const held = dvListText(String(rule.formula1 ?? '')) !== null
+      if (held && !multiple) continue
       const cells = ranges.map((range) => sheet.getRange(range).getA1Notation())
-      left.push(`${sheet.getSheetName()}!${cells.join(',')}`)
+      const places = held ? single : left
+      places.push(`${sheet.getSheetName()}!${cells.join(',')}`)
     }
   }
-  return left.length ? [t('appDvListLeftOut', { places: left.join(', ') })] : []
+  return [
+    ...(left.length ? [t('appDvListLeftOut', { places: left.join(', ') })] : []),
+    ...(single.length ? [t('appDvMultipleSaved', { places: single.join(', ') })] : []),
+  ]
 }

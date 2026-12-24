@@ -38,7 +38,12 @@ async function saved(choices: string[], rule: Record<string, unknown> = {}) {
   const [formula1, formula2] = ['formula1', 'formula2'].map(
     (name) => entry.querySelector(name)?.textContent,
   )
-  return { type: entry.getAttribute('type'), prompt: entry.getAttribute('prompt'), formula1, formula2 }
+  return {
+    type: entry.getAttribute('type'),
+    prompt: entry.getAttribute('prompt'),
+    formula1,
+    formula2,
+  }
 }
 
 const opened = (formula: string) =>
@@ -84,15 +89,27 @@ it('a list an older version saved as JSON opens with its own choices', () => {
   expect(opened('"[a], b"')).toBe('[a],b')
 })
 
-it('names the lists whose choices the file does not hold, with their sheet and cells', () => {
+/** What the save says of a list on A2:A9. */
+function losses(formula1: string, type = 'list') {
   const { runtime, dispose } = parityWorkbook({}, true, { validation: true })
   ends.push(dispose)
   const area = { startRow: 1, endRow: 8, startColumn: 0, endColumn: 0 }
-  const losses = (formula1: string) =>
-    dvListLosses(runtime, [
-      { sheetId: 'sheet-1', rules: [{ ranges: [area], rule: { type: 'list', formula1 } }] },
-    ])
+  return dvListLosses(runtime, [
+    { sheetId: 'sheet-1', rules: [{ ranges: [area], rule: { type, formula1 } }] },
+  ])
+}
+
+it('names the lists whose choices the file does not hold, with their sheet and cells', () => {
   expect(losses('["Pen","Ink"]')).toEqual([])
   expect(losses('=$C$1:$C$3')).toEqual([])
   expect(losses('["Smith, John"]')).toEqual([expect.stringContaining('Data!A2:A9')])
+})
+
+it('a list of several choices for a cell is saved as an ordinary one, and named', async () => {
+  expect(await saved(['Pen', 'Ink'], { type: 'listMultiple' })).toMatchObject({
+    type: 'list',
+    formula1: '"Pen,Ink"',
+  })
+  expect(losses('["Pen","Ink"]', 'listMultiple')).toEqual([expect.stringContaining('Data!A2:A9')])
+  expect(losses('["Smith, John"]', 'listMultiple')).toEqual(losses('["Smith, John"]'))
 })

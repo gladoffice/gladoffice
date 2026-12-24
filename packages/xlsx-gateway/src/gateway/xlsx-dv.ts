@@ -193,12 +193,6 @@ function prepareRule(wireRule: DvWireRule): PreparedRule {
   }
   let rule = wireRule.rule
   let rawType = String(rule.type ?? '')
-  if (rawType === 'listMultiple') {
-    throw new DvEditError(
-      'Multi-select list rules are Univer-only and cannot be saved to xlsx — ' +
-        'delete the rule before saving.',
-    )
-  }
   if (rawType === 'checkbox') {
     // Checkbox is Univer-only; degrade to a two-value list so Excel keeps the
     // constraint. The default 1/0 pair round-trips back to a checkbox on load.
@@ -215,12 +209,13 @@ function prepareRule(wireRule: DvWireRule): PreparedRule {
     }
     rawType = 'list'
   }
-  if (rawType === 'list') {
-    // Univer's second formula is the choices' colours, which Excel has not. Choices Excel
-    // cannot hold leave the rule's messages alone (docs/spec/sheets-agent.md, Data validation)
+  if (rawType === 'list' || rawType === 'listMultiple') {
+    // Excel has neither several choices for a cell nor their colours, Univer's second formula.
+    // Choices Excel cannot hold leave the rule's messages alone (docs/spec/sheets-agent.md,
+    // Data validation)
     const formula1 = dvListText(String(rule.formula1 ?? ''))
     rule = { ...rule, formula1, formula2: undefined }
-    if (!formula1) rawType = 'any'
+    rawType = formula1 ? 'list' : 'any'
   }
   // 'any' is the read-side mapping of OOXML type="none" (no constraint, just
   // messages); it round-trips back to the default, attribute-less form.
