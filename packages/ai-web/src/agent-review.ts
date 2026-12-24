@@ -182,6 +182,13 @@ const comparison = (brief: string, defects: string) =>
     'Which is the better design for them: pages that use their frame, a clear main element, nothing clipped or crossing text, no leftovers, the facts the user gave? Answer with one letter, A or B.',
   ].join('\n\n')
 
+/** Why design_check did not restore, by its reason. */
+const NOT_RESTORED: Readonly<Record<string, string>> = {
+  edited:
+    'the user edited the document meanwhile, and the version before them does not hold those edits',
+  unchanged: 'they changed nothing',
+}
+
 /** The loop's `review` hook for an editor with `design_check` and `render`. */
 export function createDocumentReview(options: DocumentReviewOptions) {
   let sequence = 0
@@ -254,10 +261,11 @@ export function createDocumentReview(options: DocumentReviewOptions) {
         previous = before.sheet
         return `Round ${before.round}'s fixes were kept (${why}).`
       }
-      const restored = parsed((await run('design_check', { restore: true }))?.output)?.restored
+      const { restored, reason } =
+        parsed((await run('design_check', { restore: true }))?.output) ?? {}
       const result = `Round ${before.round}'s fixes ${tie ? 'were no better' : 'made it worse'} (${why}),`
       if (restored) return `${result} so the app restored the version before them.`
-      return `${result} but they stay: ${restored === false ? 'the user edited the document meanwhile, and the version before them does not hold those edits' : 'the version before them could not be restored'}.`
+      return `${result} but they stay: ${NOT_RESTORED[String(reason)] ?? 'the version before them could not be restored'}.`
     }
     options.onStep?.(step)
     const settled = pending ? await settle() : ''

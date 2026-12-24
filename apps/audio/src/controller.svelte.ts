@@ -186,13 +186,12 @@ export class AudioController {
   }
 
   /** the ops' view of the selection, the clipboard and the noise profile */
-  #env(load?: AudioOpEnv['load'], speak?: AudioOpEnv['speak']): AudioOpEnv {
+  #env(host: Partial<AudioOpEnv> = {}): AudioOpEnv {
     return {
       selection: { ...this.selection },
       ...(this.clipboard ? { clipboard: this.clipboard } : {}),
       ...(this.noiseProfile ? { noiseProfile: this.noiseProfile } : {}),
-      ...(load ? { load } : {}),
-      ...(speak ? { speak } : {}),
+      ...host,
     }
   }
 
@@ -220,18 +219,14 @@ export class AudioController {
    * A batch of ops (docs/spec/audio.md, AI): one undo step, or nothing and the failing
    * op's index. The agent edits through this, as the effects do.
    */
-  async apply(
-    ops: readonly unknown[],
-    load?: AudioOpEnv['load'],
-    speak?: AudioOpEnv['speak'],
-  ): Promise<AudioOpsResult> {
+  async apply(ops: readonly unknown[], host?: Partial<AudioOpEnv>): Promise<AudioOpsResult> {
     this.stop()
     this.busy = true
     this.message = ''
     try {
       // "Working…" shows before the work holds the page (docs/spec/shell.md, Long actions)
       await nextPaint()
-      return this.#took(await applyAudioOps(this.doc, ops, this.#env(load, speak)))
+      return this.#took(await applyAudioOps(this.doc, ops, this.#env(host)))
     } finally {
       this.busy = false
     }

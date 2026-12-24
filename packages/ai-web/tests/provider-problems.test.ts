@@ -34,7 +34,8 @@ describe('provider failures are classified by status and body', () => {
     [403, '', 'key'],
     [429, '', 'rate-limit'],
     [404, '<html>Not Found</html>', 'not-found'],
-    // OpenRouter: no provider of the model takes tools, or pictures
+    // OpenRouter: a model it does not serve; no provider of the model takes tools, or pictures
+    [404, '{"error":{"message":"No endpoints found for acme/nova-2:free.","code":404}}', 'model'],
     [
       404,
       '{"error":{"message":"No endpoints found that support tool use. To learn more about provider routing, visit: https://openrouter.ai/docs/provider-routing","code":404}}',

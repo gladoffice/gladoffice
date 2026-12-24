@@ -2252,7 +2252,8 @@ with the GladOffice fonts' own advances`, `packages/cli/tests/font-layouter.test
   is now for the run; `restore: true` puts that snapshot back as one step of the run (an
   edit: refused in Slide Master view; `restored: false` when there is none, and when a history
   step since the snapshot is not the run's own or the person is in the middle of an edit: a
-  restore never takes away what the person did; `a restore never takes back what the person did
+  restore never takes away what the person did, `reason: edited`; fixes that changed nothing give
+  `reason: unchanged`; `a restore never takes back what the person did
 after the snapshot`). Acceptance
   (`packages/artboard/src/agent/render.test.ts`): `design_check with a brief lists the facts
 and draws a contact sheet first`, `design_check views draw pages with findings or lines near

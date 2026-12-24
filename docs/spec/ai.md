@@ -825,7 +825,8 @@ output limit goes back to the model to split`). It is never a provider error.
   Anthropic's "credit balance is too low": its text asks the user to check their plan and
   balance, where before it was `bad-request` and sent them to the model ID; live check
   2026-11-07), `not-found` (404 on a custom endpoint: the base
-  URL is wrong), `model` (a 400, 404 or 422 whose body talks about the model, or a 404
+  URL is wrong), `model` (a 400, 404 or 422 whose body talks about the model, OpenRouter's
+  404 "No endpoints found for …", or a 404
   from a fixed provider), `too-large` (413, or a 400 about the context length or request
   size), `bad-request` (any other 4xx, and OpenRouter's 404 "No endpoints found that support
   tool use" or "… image input": the address is right, the model takes no tools or pictures),
@@ -1412,7 +1413,8 @@ unchanged`.
     without that model, a named defect or its answer the earlier version stays. A restore is said in the Review step's
     output and, when another round follows, in its message. When the person edited the document
     since the snapshot, nothing is restored and the fixes stay, and the same places say so and
-    why (`a restore the editor refuses is said as it is`).
+    why (`a restore the editor refuses is said as it is`), as they do when the fixes changed
+    nothing (`design_check` gives the `reason`: `edited` or `unchanged`).
   - **Collisions are defects** (2026-11-10; models named `design_check`'s overlaps in their
     Review line and left them: an FAQ's text overlap, résumé sections twice on the 1080×1080
     canvas). A round whose check lists an `overlap` or `crossing` says each is a defect to fix

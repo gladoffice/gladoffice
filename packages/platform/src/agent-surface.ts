@@ -52,7 +52,10 @@ export interface AgentSurfaceRun<S> {
    * item (page, image), not per percent; outside a tool call it does nothing.
    */
   progress(progress: AgentProgress): void
-  /** Refuses the call as `stale` when its places moved: again after a wait, before it commits. */
+  /**
+   * Refuses the call as `stale` when its run ended or its places moved: again after a wait,
+   * before it commits.
+   */
   assertPlaces(): void
 }
 
@@ -139,6 +142,8 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
   type ActiveRun = AgentSurfaceRun<S> & {
     controller: AbortController
     reporter?: ((progress: AgentProgress) => void) | undefined
+    /** calls refused because the document was edited */
+    refused: number
   }
   let active: ActiveRun | null = null
   const selections = new Map<string, S>()
@@ -159,9 +164,16 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
   }
   const closed = () => fail<never>('disposed', 'The editor was closed.')
   const places = host.places
-  /** The places as the model last saw them: its context, a read or its own edit. */
-  let seen: { at: unknown } | undefined
-  const moved = () => !!places && !!seen && !Object.is(places.now(), seen.at)
+  /**
+   * The places as each caller's model last saw them (its context, a read or its own edit): the
+   * app's own assistant and an outside AI each know only what they read themselves.
+   */
+  const seen: { own?: { at: unknown }; outside?: { at: unknown } } = {}
+  const caller = (outside: boolean | undefined) => (outside ? 'outside' : 'own')
+  const moved = (who: 'own' | 'outside') =>
+    !!places && !!seen[who] && !Object.is(places.now(), seen[who].at)
+  /** The outside AI's runs, for whose undo counts as whose. */
+  const outsideRuns = new Set<string>()
 
   return {
     captureSelection(selection) {
@@ -183,7 +195,7 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
     abortRun() {
       active?.controller.abort()
     },
-    async inspect({ selectionId }) {
+    async inspect({ selectionId, outside }) {
       if (disposed) return closed()
       try {
         let id: string | null
@@ -211,8 +223,8 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
           document: await host.document(selection),
           selection: id && selection !== null ? { id, summary: host.summarize(selection) } : null,
         }
-        // during a run the dock may look for itself: the model sees only its own reads
-        if (!active) seen = { at }
+        // during its run the dock may look for itself: the model sees only its own reads
+        if (active?.outside !== !!outside) seen[caller(outside)] = { at }
         return ok(context)
       } catch (error) {
         return failure(error)
@@ -239,8 +251,10 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
           }
         },
         assertPlaces() {},
+        refused: 0,
       }
       active = run
+      if (run.outside) outsideRuns.add(runId)
       return ok(null)
     },
     execute({ runId, call }, options) {
@@ -265,22 +279,27 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
             })
           // calls are serialized: the run's reports belong to this call until it settles
           run.reporter = options?.onProgress
+          const who = caller(run.outside)
           const at = places?.now()
           let fresh = true
           run.assertPlaces = () => {
-            fresh = !moved()
-            if (!fresh && entry.effect === 'edit' && places!.used(call))
-              throw new AgentSurfaceError(
-                'stale',
-                `The user edited the document since you last read it, so its ${places!.words} may have moved. Nothing was changed; read it again (${places!.read}), then edit.${run.selection === null ? '' : ' The selection of the request may have moved too: find it by its content.'}`,
-              )
+            if (run.signal.aborted) throw new AgentSurfaceError('stale', 'The run was stopped.')
+            fresh = !moved(who)
+            if (fresh || entry.effect !== 'edit' || !places!.used(call)) return
+            // a person who keeps typing would keep the model reading, one paid request after another
+            throw new AgentSurfaceError(
+              'stale',
+              ++run.refused > 2
+                ? 'The user is still editing the document, so nothing was changed. Stop here: say what is done and what is left, and that the user can ask again when they have finished editing.'
+                : `The document was edited since you last read it, so its ${places!.words} may have moved. Nothing was changed; read it again (${places!.read}), then edit.${run.selection === null ? '' : ' The selection of the request may have moved too: find it by its content.'}`,
+            )
           }
           run.assertPlaces()
           const result = await host.execute(structuredClone(call), run)
           // an edit of the run's own moves the places it knows; one made over the person's
           // unseen change does not show that change
           if (result.mutated ? fresh : !result.isError && places?.shown.test(call.name))
-            seen = { at: result.mutated ? places?.now() : at }
+            seen[who] = { at: result.mutated ? places?.now() : at }
           return ok(bounded(result))
         } catch (error) {
           return failure(error)
@@ -307,10 +326,11 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
       if (active) return fail('busy', 'Wait for the AI run to finish.')
       return serialized(async () => {
         try {
-          const fresh = !moved()
+          const who = caller(outsideRuns.has(runId))
+          const fresh = !moved(who)
           const status = await host.undoRun(runId)
           // taking the run back is no edit of the person's, but it shows none either
-          if (status === 'undone' && fresh) seen = { at: places?.now() }
+          if (status === 'undone' && fresh) seen[who] = { at: places?.now() }
           return ok(status)
         } catch (error) {
           return failure<UndoStatus>(error)
@@ -329,7 +349,7 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
         if (!entry?.destructive || call.inputError || (entry.effect === 'edit' && !editable()))
           return ok(null)
         // execute refuses it: nothing to ask about
-        if (moved() && places!.used(call)) return ok(null)
+        if (moved(caller(run?.outside)) && places!.used(call)) return ok(null)
         return ok(await entry.destructive(structuredClone(call.input), runId))
       } catch {
         // an edit the predicate cannot judge fails closed: the dock asks the user

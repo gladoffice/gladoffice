@@ -530,7 +530,8 @@ export function createArtboardAgentSurface(
       ].join('\n'),
     editable: () => !store.masterView,
     places: {
-      now: () => (store.masterView?.slides ?? store.doc.pages).map((page) => page.id).join(),
+      // without a website's generated pages, which the store makes by itself
+      now: () => store.documentNow.pages.map((page) => page.id).join(),
       // a template or a rewrite takes the place of pages the agent has not seen
       used: (call) =>
         /^(write_\w+|apply_template)$/.test(call.name) ||
@@ -868,12 +869,16 @@ export function createArtboardAgentSurface(
         case 'design_check': {
           // the dock's review inputs (docs/spec/agent-editors.md, Design critic)
           if (input.restore === true) {
-            const saved = snapshots.get(run.id)?.()
-            if (!saved) return { output: json({ restored: false }), summary: 'Nothing to restore' }
+            const refused = (reason?: 'edited' | 'unchanged') => ({
+              output: json({ restored: false, reason }),
+              summary: 'Nothing to restore',
+            })
+            const version = snapshots.get(run.id)
+            const saved = version?.()
+            if (!saved) return refused(version && 'edited')
             if (store.masterView)
               throw new AgentSurfaceError('forbidden', 'Close Slide Master view before restoring.')
-            if (!edit(run.id, () => install(saved)))
-              return { output: json({ restored: false }), summary: 'Nothing to restore' }
+            if (!edit(run.id, () => install(saved))) return refused('unchanged')
             return edited({ restored: true }, 'Kept the version before the review round')
           }
           if (input.snapshot === true) snapshots.set(run.id, snapshot(run.id))

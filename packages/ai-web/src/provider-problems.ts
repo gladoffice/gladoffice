@@ -68,7 +68,8 @@ export function providerProblemOf(message: string): ProviderProblem | null {
 
 const TOO_LARGE =
   /context|too (large|long|many tokens)|maximum (context|length|input)|token limit|exceeds?|payload|request entity/
-const MODEL = /model/
+/** OpenRouter says "No endpoints found for <model>" */
+const MODEL = /model|no endpoints found for/
 /** an account with no balance, credit or quota left (DeepSeek, OpenRouter, Anthropic, OpenAI) */
 const BALANCE =
   /insufficient[ _](balance|credits?|funds|quota)|credit balance|exceeded your current quota/

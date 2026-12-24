@@ -153,7 +153,13 @@ nothing the model does not know:
 - An edit that names no place (text found by its words, an element by its id) still runs,
   but it does not show the model what the person changed: places stay refused.
 - The dock's `inspect` during a run (its own look at the context) does not clear it.
-- A tool that waits (a picture, a template) asks again with `run.assertPlaces()` as it commits.
+- The app's own assistant and an outside AI are told apart (`outside` in `inspect` and
+  `beginRun`): what one read or edited, the other has not seen.
+- A tool that waits (a picture, a template, speech) asks again with `run.assertPlaces()` as it
+  commits; it refuses a run that ended meanwhile (Stop, a timeout) as well.
+- From the third refusal of a run the message no longer says to read again: it says that the
+  user is still editing and asks the model to stop and say what is done and what is left. A
+  person who keeps typing would otherwise keep the model going, one paid request after another.
 - A call that will be refused is not asked about (`assess` answers null).
 
 | Editor      | Changes when                           | Calls that name a place                                                         |
@@ -162,7 +168,11 @@ nothing the model does not know:
 | Artboard    | pages are added, removed or moved      | ops with a page index, `movePage`; `write_…` and `apply_template` (whole pages) |
 | Sheets      | the person makes any undoable step     | `propose_operations`                                                            |
 | PDF         | the person makes a step of the history | edits with page numbers                                                         |
+| Music       | the score changes                      | `music_apply`                                                                   |
+| Audio       | the tracks or labels change            | `audio_apply`                                                                   |
 
+A website's generated pages, which the store makes by itself, are not counted (`a website's
+generated pages are no edit of the user's`, `packages/artboard/src/agent/surface.test.ts`).
 Docs has its own check of block indexes ([docs-shared-agent.md](docs-shared-agent.md), Edits by
 block index).
 
@@ -178,6 +188,11 @@ block index).
   (`apps/sheets/tests/shared-agent.test.ts`)
 - `page numbers after a manual edit are refused until the agent reads again`
   (`apps/pdf/tests/app/pdf-agent-document.test.ts`)
+- `bar numbers after a manual edit are refused until the agent reads again`
+  (`apps/music/tests/surface.test.ts`)
+- `seconds after a manual edit are refused until the agent reads again`, `an edit still working
+when its run ends, or when the person edits, changes nothing`
+  (`apps/audio/tests/agent.test.ts`)
 
 ## RPC
 

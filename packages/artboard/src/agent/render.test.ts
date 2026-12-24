@@ -389,7 +389,7 @@ describe('artboard render', () => {
       await run.fix('Two')
       if (at === 2) addSlide()
       const now = editor.doc
-      expect(await run.restore()).toEqual({ restored: false })
+      expect(await run.restore()).toEqual({ restored: false, reason: 'edited' })
       expect(editor.doc).toBe(now)
       expect(mine()).toBe(true)
     }
@@ -400,7 +400,7 @@ describe('artboard render', () => {
     await undone.fix('One')
     editor.undo()
     addSlide()
-    expect(await undone.restore()).toEqual({ restored: false })
+    expect(await undone.restore()).toEqual({ restored: false, reason: 'edited' })
     expect(mine()).toBe(true)
 
     // the person is typing: their words are in no history step yet
@@ -409,9 +409,15 @@ describe('artboard render', () => {
     await typing.fix('One')
     editor.beginGesture()
     editor.mapDocument((d) => void (d.pages[0]!.name = 'Typed'))
-    expect(await typing.restore()).toEqual({ restored: false })
+    expect(await typing.restore()).toEqual({ restored: false, reason: 'edited' })
     expect(editor.doc.pages[0]!.name).toBe('Typed')
     editor.endGesture()
+
+    // fixes that changed nothing are no edit of the person's
+    const idle = await setup()
+    await idle.snapshot()
+    await idle.fix('Before')
+    expect(await idle.restore()).toEqual({ restored: false, reason: 'unchanged' })
 
     // what the person did before the snapshot is part of it
     const earlier = await setup()

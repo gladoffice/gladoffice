@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Reply } from '@gladoffice/platform'
 import { editor } from '../store/editorStore.svelte'
 import type { ArtboardDocument, CanvasElement, ShapeElement, TextElement } from '../types'
@@ -526,6 +526,7 @@ describe('artboard agent surface', () => {
     const second = editor.doc.pages[1]!.id
     editor.mapDocument((d) => void d.pages.unshift(createPage()))
     const now = editor.doc
+    const messages: string[] = []
     for (const [name, input] of [
       ['design_apply', { ops: [{ op: 'deleteSlide', page: 1 }] }],
       ['design_apply', { ops: [{ op: 'addPage', after: 1 }] }],
@@ -537,8 +538,9 @@ describe('artboard agent surface', () => {
     ] as const) {
       const refused = await run.call(name, input)
       expect(refused).toMatchObject({ ok: false, code: 'stale' })
-      expect(!refused.ok && refused.message).toContain('design_read')
+      messages.push(refused.ok ? '' : refused.message)
     }
+    expect(messages[0]).toContain('design_read')
     expect(editor.doc).toBe(now)
     // an id still names its page
     expect(
@@ -551,6 +553,24 @@ describe('artboard agent surface', () => {
       value: { mutated: true },
     })
     expect(editor.doc.pages.find((p) => p.id === second)!.notes).toBe('Second')
+    await run.end()
+  })
+
+  it("a website's generated pages are no edit of the user's", async () => {
+    const doc = design()
+    doc.kind = 'site'
+    doc.pages.push(createPage())
+    const { begin } = open(doc)
+    const run = await begin('site')
+    const on = await run.call('design_apply', {
+      ops: [{ op: 'setSiteSettings', standardPages: { article: true, lists: true } }],
+    })
+    expect(on).toMatchObject({ ok: true, value: { mutated: true } })
+    // made after the edit that switched them on
+    await vi.waitFor(() => expect(editor.doc.pages.length).toBeGreaterThan(2), { timeout: 20_000 })
+    expect(
+      await run.call('design_apply', { ops: [{ op: 'setPage', page: 1, role: 'about' }] }),
+    ).toMatchObject({ ok: true })
     await run.end()
   })
 

@@ -749,9 +749,10 @@ export function createWorkspaceControl(
       const target = tab(input.tabId)
       const surface = await surfaceOf(target, signal)
       return unwrap(
-        await surface.inspect(
-          input.selectionId !== undefined ? { selectionId: input.selectionId as string } : {},
-        ),
+        await surface.inspect({
+          ...(input.selectionId !== undefined ? { selectionId: input.selectionId as string } : {}),
+          ...(bridge ? { outside: true } : {}),
+        }),
       )
     },
     async tab_execute(input, signal, onProgress, confirm) {

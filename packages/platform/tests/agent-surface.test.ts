@@ -325,6 +325,45 @@ describe('places', () => {
     expect(await again('typed')).toMatchObject({ ok: false, code: 'stale' })
     await run('read')
     expect(await again('undone')).toMatchObject({ ok: true })
+
+    // the third refusal of a run: a person who keeps typing must not keep the model going
+    const messages: string[] = []
+    for (let i = 0; i < 3; i++) {
+      typed()
+      const reply = await run('set', { line: 1 })
+      messages.push(reply.ok ? '' : reply.message)
+      await run('read')
+    }
+    expect(messages.map((text) => /read it again/.test(text))).toEqual([true, true, false])
+    expect(messages[2]).toMatch(/still editing.*Stop here/)
+
+    // a call that waited after its run ended commits nothing
+    loaded = undefined as typeof loaded
+    const late = run('set', { slow: true })
+    await vi.waitFor(() => expect(loaded).toBeDefined())
+    const ended = surface.endRun({ runId: 'r' })
+    const kept = lines
+    loaded!()
+    expect(await late).toMatchObject({ ok: false, code: 'stale' })
+    await ended
+    expect(lines).toBe(kept)
+
+    // what the app's own assistant sees and edits is not seen by an outside agent, nor the reverse
+    const outside = async (runId: string) => {
+      await surface.beginRun({ runId, attachmentIds: [], outside: true })
+      const reply = await surface.execute({ runId, call: call('set', { line: 1 }) })
+      await surface.endRun({ runId })
+      return reply
+    }
+    await surface.inspect({ outside: true })
+    expect(await outside('o1')).toMatchObject({ ok: true })
+    await surface.inspect({})
+    await surface.beginRun({ runId: 'own', attachmentIds: [] })
+    await surface.execute({ runId: 'own', call: call('set', { line: 1 }) })
+    await surface.endRun({ runId: 'own' })
+    expect(await outside('o2')).toMatchObject({ ok: false, code: 'stale' })
+    await surface.inspect({ outside: true })
+    expect(await outside('o3')).toMatchObject({ ok: true })
   })
 })
 

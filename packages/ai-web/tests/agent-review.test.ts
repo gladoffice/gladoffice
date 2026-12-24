@@ -239,21 +239,29 @@ describe('design review in the dock', () => {
     expect(steps.some((step) => /restored/i.test(step.execution?.output ?? ''))).toBe(true)
   })
 
-  it('a restore the editor refuses is said as it is', async () => {
+  it.each([
+    ['edited', 'the user edited the document meanwhile'],
+    ['unchanged', 'they changed nothing'],
+    [undefined, 'could not be restored'],
+  ])('a restore the editor refuses is said as it is (%s)', async (reason, why) => {
     const answers = checks(measured(m(1, 1, 0)), measured(m(1, 2, 1)), measured(m(1, 1, 0)))
     const { review, steps } = setup(
       {
         design_check: (call) =>
-          call.input.restore ? { output: '{"restored":false}', summary: '' } : answers(call),
+          call.input.restore
+            ? { output: JSON.stringify({ restored: false, reason }), summary: '' }
+            : answers(call),
       },
       false,
     )
     await review(1)
     const second = await review(2)
-    for (const text of [second?.text, steps.at(-1)?.execution?.output])
+    for (const text of [second?.text, steps.at(-1)?.execution?.output]) {
       expect(text).toContain(
         "Round 1's fixes made it worse (badness 2 before, 5 after), but they stay",
       )
+      expect(text).toContain(why)
+    }
   })
 
   it('a round whose fixes lower the badness is kept', async () => {

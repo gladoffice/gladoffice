@@ -255,6 +255,7 @@ describe('Code & Text agent surface', () => {
     const text = () => view.state.doc.toString()
     const line2 = { op: 'replaceLines', from: 2, to: 2, text: 'TWO' }
     typed('MINE\n')
+    const messages: string[] = []
     for (const op of [
       line2,
       { op: 'insert', line: 2, text: 'x' },
@@ -263,8 +264,9 @@ describe('Code & Text agent surface', () => {
     ]) {
       const refused = await call('text_apply', { ops: [op] })
       expect(refused).toMatchObject({ ok: false, code: 'stale' })
-      expect(!refused.ok && refused.message).toContain('text_read')
+      messages.push(refused.ok ? '' : refused.message)
     }
+    expect(messages[0]).toContain('text_read')
     // text found by its words is where it is; it does not count as reading
     value(
       await call('text_apply', { ops: [{ op: 'replaceText', find: 'three', replace: 'THREE' }] }),
