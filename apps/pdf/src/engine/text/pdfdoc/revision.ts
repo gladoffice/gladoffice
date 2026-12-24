@@ -40,7 +40,8 @@ export function plainObject(body: string): Uint8Array {
  */
 export function appendRevision(pdf: RawPdf, objects: RevisionObject[]): Uint8Array | null {
   if (objects.length === 0) return pdf.bytes;
-  if (pdf.startXref < 0) return null;
+  // the objects of a protected file would have to be encrypted
+  if (pdf.startXref < 0 || pdf.encrypted) return null;
 
   const sorted = [...objects].sort((a, b) => a.num - b.num);
   for (let i = 1; i < sorted.length; i += 1) {
@@ -81,7 +82,10 @@ export function appendRevision(pdf: RawPdf, objects: RevisionObject[]): Uint8Arr
     sorted[sorted.length - 1].num + 1,
     xrefStreamNum >= 0 ? xrefStreamNum + 1 : 0,
   );
-  const idPart = pdf.trailerId ? ` /ID ${pdf.trailerId}` : '';
+  // Many readers look for these in the newest trailer alone.
+  const carried =
+    (pdf.trailerInfo ? ` /Info ${pdf.trailerInfo}` : '') +
+    (pdf.trailerId ? ` /ID ${pdf.trailerId}` : '');
 
   if (xrefStreamNum < 0) {
     const xrefAt = at;
@@ -95,7 +99,7 @@ export function appendRevision(pdf: RawPdf, objects: RevisionObject[]): Uint8Arr
     }
     table +=
       `trailer\n<< /Size ${size} /Root ${pdf.rootNum} 0 R ` +
-      `/Prev ${pdf.startXref}${idPart} >>\n` +
+      `/Prev ${pdf.startXref}${carried} >>\n` +
       `startxref\n${xrefAt}\n%%EOF\n`;
     parts.push(fromLatin1(table));
     return concatBytes(parts);
@@ -128,7 +132,7 @@ export function appendRevision(pdf: RawPdf, objects: RevisionObject[]): Uint8Arr
   });
   const dict =
     `<< /Type /XRef /W [1 4 2] /Index [${index.join(' ')}] ` +
-    `/Size ${size} /Root ${pdf.rootNum} 0 R /Prev ${pdf.startXref}${idPart} >>`;
+    `/Size ${size} /Root ${pdf.rootNum} 0 R /Prev ${pdf.startXref}${carried} >>`;
   const xrefBody = streamObject(dict, data);
   const header = fromLatin1(`${xrefStreamNum} 0 obj\n`);
   parts.push(header, xrefBody, fromLatin1('\nendobj\n'));

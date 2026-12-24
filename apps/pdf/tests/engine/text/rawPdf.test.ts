@@ -86,12 +86,79 @@ describe('RawPdf.parse', () => {
   });
 
   it('takes the last definition of an object, so an appended revision wins', async () => {
-    const base = toLatin1(singleContentPdf());
-    const updated = fromLatin1(
-      `${base}\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R /Marker true >>\nendobj\n`,
+    const base = (await RawPdf.parse(singleContentPdf()))!;
+    const body = fromLatin1('<< /Type /Catalog /Pages 2 0 R /Marker true >>');
+    const updated = appendRevision(base, [{ num: 1, body }])!;
+    // without the chain too
+    const lost = toLatin1(updated).replace(/startxref\n\d+(?=\n%%EOF\n$)/, 'startxref\n7');
+    for (const bytes of [updated, fromLatin1(lost)])
+      expect((await RawPdf.parse(bytes))?.objectBody(1)).toContain('/Marker true');
+  });
+
+  it('has no object that a later revision freed, and one put to use again', async () => {
+    const add = (file: string, objects: string, table: string) => {
+      const prev = /startxref\n(\d+)\n%%EOF\s*$/.exec(file)![1];
+      const at = file.length + 1 + objects.length;
+      const place = String(file.length + 1).padStart(10, '0');
+      return `${file}\n${objects}xref\n${table.replace('AT', place)}trailer\n<< /Size 6 /Root 1 0 R /Prev ${prev} >>\nstartxref\n${at}\n%%EOF`;
+    };
+    const freed = add(toLatin1(singleContentPdf()), '', '5 1\n0000000000 00001 f \n');
+    const again = add(freed, '5 1 obj\n<< /New true >>\nendobj\n', '5 1\nAT 00001 n \n');
+    const [without, renewed] = await Promise.all(
+      [freed, again].map((file) => RawPdf.parse(fromLatin1(file))),
     );
-    const pdf = await RawPdf.parse(updated);
-    expect(pdf?.objectBody(1)).toContain('/Marker true');
+    expect(without!.hasObject(5)).toBe(false);
+    expect([without!.hasObject(4), without!.highestObjectNumber]).toEqual([true, 5]);
+    expect([renewed!.generationOf(5), renewed!.objectBody(5)!.trim()]).toEqual([
+      1,
+      '<< /New true >>',
+    ]);
+  });
+
+  it("reads a hybrid file's hidden objects from the stream its table names", async () => {
+    const offsets: number[] = [0];
+    let file = '%PDF-1.7\n';
+    const page = '<< /Type /Page /Parent 2 0 R >>';
+    [
+      '<< /Type /Catalog /Pages 2 0 R >>',
+      '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      // an older page, which the stream's entry replaces
+      '<< /Type /Page /Parent 2 0 R /Old true >>',
+      streamBody('/Type /ObjStm /N 1 /First 4', `3 0 ${page}`),
+      streamBody('/Type /XRef /W [1 2 1] /Index [3 1] /Size 6', '\x02\x00\x04\x00'),
+    ].forEach((body, i) => {
+      offsets.push(file.length);
+      file += `${i + 1} 0 obj\n${body}\nendobj\n`;
+    });
+    const rows = offsets.map((at, i) =>
+      i % 3 ? `${String(at).padStart(10, '0')} 00000 n \n` : '0000000000 65535 f \n',
+    );
+    const at = file.length;
+    file += `xref\n0 6\n${rows.join('')}trailer\n<< /Size 6 /Root 1 0 R /XRefStm ${offsets[5]} >>\nstartxref\n${at}\n%%EOF`;
+    const pdf = await RawPdf.parse(fromLatin1(file));
+    expect(pdf!.objectBody(3)!.trim()).toBe(page);
+    expect(pdf!.pageNumbers()).toEqual([3]);
+    expect(pdf!.usesXrefStream).toBe(false);
+  });
+
+  it('keeps the object that holds the length of a cross-reference stream', async () => {
+    const objects = [
+      { num: 1, body: '<< /Type /Catalog /Pages 2 0 R >>' },
+      { num: 2, body: '<< /Type /Pages /Kids [] /Count 0 >>' },
+      { num: 3, body: '35' },
+    ];
+    const file = toLatin1(buildXrefStreamPdf(objects, 1)).replace(/\/Length \d+/, '/Length 3 0 R');
+    const pdf = await RawPdf.parse(fromLatin1(file));
+    expect(pdf!.objectBody(3)!.trim()).toBe('35');
+  });
+
+  it('finds every object of a file with an entry that leads nowhere', async () => {
+    const wrong = toLatin1(singleContentPdf()).replace(
+      /\d{10}(?= 00000 n \ntrailer)/,
+      '0000000012',
+    );
+    const pdf = await RawPdf.parse(fromLatin1(wrong));
+    expect(pdf!.objectBody(5)).toContain('/BaseFont /Helvetica');
   });
 
   it('does not mistake a longer object number for a shorter one', async () => {
