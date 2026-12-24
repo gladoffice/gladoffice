@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { strFromU8, unzipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
-import { blankXlsxBuffer, decodeCsvBuffer } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import { blankXlsxBuffer, decodeCsvBuffer } from '@gladoffice/xlsx-gateway/glad/csv-import'
 import { XlsxEngineClient } from '../src/formats/xlsx-engine'
 import { run, tempDir } from './helpers'
 

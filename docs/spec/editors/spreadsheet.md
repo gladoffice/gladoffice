@@ -745,7 +745,7 @@ saves the file's format`, `a format taken off a cell in a formatted column saves
   **CSV delimiter (owner decision, 2026-12-08).** One rule, in every region, written once per
   engine and kept in step by one case table that both test suites read
   (`packages/xlsx-gateway/tests/fixtures/csv-delimiters.json`): `csvDelimiter`
-  (`@gladoffice/xlsx-gateway/gateway/csv-import`; Data › From Text/CSV, the CLI) and the
+  (`@gladoffice/xlsx-gateway/glad/csv-import`; Data › From Text/CSV, the CLI) and the
   engine's `resolve` (`csv_import.rs`; every opened CSV). It looks at the first 20 non-blank
   lines (of the first 64 Ki characters; a lone CR ends a line too) and counts only characters
   outside quotes, the lines of a quoted field that spans several counting as one record:

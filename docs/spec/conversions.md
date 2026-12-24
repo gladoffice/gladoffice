@@ -63,7 +63,7 @@ only that. `@gladoffice/platform/text-legacy` has the full `decodeText`, `encode
 encoding loads it with a dynamic `import()` only when a file is not UTF-8 or UTF-16 with a
 BOM, or a save is in a legacy encoding: Code & Text's mount and Save, Docs' Markdown, text
 and HTML sessions, and the unknown-file text step. Sheets' CSV import
-(`packages/xlsx-gateway/src/gateway/csv-import.ts`) imports it statically: it is already
+(`packages/xlsx-gateway/src/glad/csv-import.ts`) imports it statically: it is already
 loaded only when a CSV is opened or imported, never in Sheets' first open. Outside the
 unknown-file routing, the shell's own text checks (`kindForFile` for a textual MIME type,
 Save As's own-extension rule) take UTF-8 and UTF-16 with a BOM only.
@@ -90,11 +90,9 @@ Save As's own-extension rule) take UTF-8 and UTF-16 with a BOM only.
   the US Census county file) opened as Chinese, whatever the UI language (2026-11-19,
   found by the Sheets corpus). An emoji or dingbat (U+1F000–U+1FAFF, U+2600–U+27BF) scores above two of any other
   character: GB18030 writes it in four bytes, which UTF-16 reads as two rare ideographs, and
-  a GB18030 file holding little more than an emoji opened as UTF-16 LE (2026-12-09). Sheets' CSV import calls the same function; the duplicate is deleted
-  (`apps/sheets/src/shared/csv-charset.ts` and the scorer in
-  `packages/xlsx-gateway/src/gateway/csv-import.ts`, an engine file already marked
-  `Modified by GladOffice.`; when the gateway cannot import the platform package without
-  a cycle, it keeps a thin copy and the reason is recorded here). As built: there is no
+  a GB18030 file holding little more than an emoji opened as UTF-16 LE (2026-12-09). Sheets' CSV import calls the same function
+  (`packages/xlsx-gateway/src/glad/csv-import.ts`); the scorer in the engine's own `gateway/csv-import.ts` is upstream's
+  and nothing of ours calls it. As built: there is no
   cycle; the gateway imports `@gladoffice/platform/text-legacy` (a subpath with no browser-only
   code, so the CLI bundles it too) and `decodeCsvBuffer` is a thin wrapper that still
   decodes bytes the reader calls binary, with the best-scoring encoding.

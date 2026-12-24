@@ -16,7 +16,7 @@ import {
   qualifierMatches,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import { readXmlTags } from '@gladoffice/platform/xml-tag'
-import { isNumericCell } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import { isNumericCell } from '@gladoffice/xlsx-gateway/glad/csv-import'
 import { excerpt, PLACEHOLDER, textWidthPx, type IssueDraft } from '../check'
 
 export const SHEET_CHECKS = [

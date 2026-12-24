@@ -8,7 +8,7 @@ import {
   parseCsv,
   parseCsvAuto,
   type CsvChoice,
-} from '@gladoffice/xlsx-gateway/gateway/csv-import'
+} from '@gladoffice/xlsx-gateway/glad/csv-import'
 import { regionCsvFormats } from '@gladoffice/sheets-core/region-formats'
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import {

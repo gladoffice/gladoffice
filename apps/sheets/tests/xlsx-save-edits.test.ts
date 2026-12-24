@@ -10,7 +10,7 @@ import {
   toA1Address,
   type CellEdit,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
-import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/glad/csv-import'
 import { createEditJournal, recordSetRangeValues, toSaveEdits } from '../src/renderer/edit-journal'
 import { buildEditFixture } from './fixture-builder'
 

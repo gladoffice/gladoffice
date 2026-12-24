@@ -3,7 +3,7 @@
 /** The desktop bridge contract: its wire schemas live in desktop-api/. */
 import type { z } from 'zod'
 import type { PivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
-import type { CsvChoice } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import type { CsvChoice } from '@gladoffice/xlsx-gateway/glad/csv-import'
 import type { AiPanelPrefs } from '@gladoffice/ui'
 import type {
   workbookFileSchema,

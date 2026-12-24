@@ -5,31 +5,114 @@
 /// (leading zeros survive). The converted file is a fresh workbook.
 
 import JSZip from 'jszip'
-import { Buffer } from 'buffer'
 
 import { encodeXlsxEscapes } from './xlsx-escapes'
 import { DEFAULT_THEME_XML } from './xlsx-default-theme'
 import { MINIMAL_STYLESHEET_XML } from './xlsx-default-styles'
 import { validateSheetName } from './xlsx-sheets'
-import { decodeText, detectLegacyEncoding } from '@gladoffice/platform/text-legacy'
-import { decodeTextAs } from '@gladoffice/platform/text'
+
+const DELIMITERS = [',', ';', '\t'] as const
 
 /** Excel's sheet bounds; anything past them cannot land in a workbook anyway. */
 export const MAX_CSV_ROWS = 1_048_576
 export const MAX_CSV_COLS = 16_384
 
+// Excel writes CSV in the system's legacy charset, not UTF-8 (GBK on Chinese
+// Windows, Shift_JIS on Japanese), so decoding everything as UTF-8 turns every
+// non-ASCII cell into replacement characters.
+const LEGACY_CHARSETS = ['gb18030', 'shift_jis', 'big5', 'euc-kr', 'windows-1252'] as const
+
+function decode(bytes: Uint8Array, charset: string, fatal = false): string | null {
+  try {
+    return new TextDecoder(charset, { fatal }).decode(bytes)
+  } catch {
+    return null
+  }
+}
+
+/** how plausible a decoding is: CJK/ASCII good, replacement chars and control bytes bad */
+function score(text: string): number {
+  let value = 0
+  for (const character of text) {
+    const code = character.codePointAt(0) ?? 0
+    if (character === '�') value -= 20
+    else if (code < 0x20 && character !== '\n' && character !== '\r' && character !== '\t')
+      value -= 10
+    else if (code < 0x7f) value += 1
+    // half-width katakana is the signature of double-byte text misread as
+    // Shift_JIS, and near-absent from real spreadsheets — never a good sign
+    else if (code >= 0xff61 && code <= 0xff9f) value -= 2
+    else if (
+      (code >= 0x3000 && code <= 0x9fff) || // CJK punctuation, kana, unified ideographs
+      (code >= 0xac00 && code <= 0xd7af) || // hangul
+      (code >= 0xff00 && code <= 0xffef) // full-width forms
+    )
+      value += 2
+  }
+  return value
+}
+
 /**
- * Decodes CSV bytes with the platform's text reader (BOM, strict UTF-8, UTF-16 without
- * a BOM, then the legacy encodings Excel writes, scored). `preferred` (from the UI
- * language) breaks the ties those encodings produce: GBK and Shift_JIS both decode the
- * same bytes to plausible-looking but different CJK. Bytes the reader calls binary are
- * still decoded, with the most plausible encoding.
+ * Decodes CSV bytes: BOM, then strict UTF-8, then the legacy charsets Excel
+ * writes. `preferred` (from the UI language) breaks the ties those charsets
+ * produce — GBK and Shift_JIS both decode the same bytes to plausible-looking
+ * but different CJK.
  */
+/**
+ * UTF-16 without a BOM (Excel writes it; editors strip it): NUL bytes then
+ * interleave the text, which strict UTF-8 accepts — so this must run before
+ * the UTF-8 attempt or the NULs survive as garbage. NUL bytes never occur in
+ * UTF-8/legacy CSV text (GBK/Shift_JIS trail bytes exclude 0x00), so any
+ * meaningful NUL presence means UTF-16, with the NUL-heavy side picking the
+ * byte order (ties go LE, Excel's order).
+ */
+function sniffUtf16WithoutBom(bytes: Uint8Array): 'utf-16le' | 'utf-16be' | null {
+  const sample = bytes.subarray(0, Math.min(bytes.length, 1024))
+  let pairs = 0
+  let evenNul = 0
+  let oddNul = 0
+  for (let i = 0; i + 1 < sample.length; i += 2) {
+    pairs += 1
+    if (sample[i] === 0) evenNul += 1
+    if (sample[i + 1] === 0) oddNul += 1
+  }
+  if (pairs < 2) return null
+  if ((evenNul + oddNul) / (pairs * 2) < 0.05) return null
+  return oddNul >= evenNul ? 'utf-16le' : 'utf-16be'
+}
+
 export function decodeCsvBuffer(bytes: Uint8Array, preferred?: string): string {
-  return (
-    decodeText(bytes, preferred)?.text ??
-    decodeTextAs(bytes, detectLegacyEncoding(bytes, preferred)).text
-  )
+  if (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) {
+    return decode(bytes.subarray(3), 'utf-8') ?? ''
+  }
+  if (bytes[0] === 0xff && bytes[1] === 0xfe) return decode(bytes.subarray(2), 'utf-16le') ?? ''
+  if (bytes[0] === 0xfe && bytes[1] === 0xff) return decode(bytes.subarray(2), 'utf-16be') ?? ''
+  const bomless = sniffUtf16WithoutBom(bytes)
+  if (bomless) return decode(bytes, bomless) ?? ''
+
+  const utf8 = decode(bytes, 'utf-8', true)
+  if (utf8 !== null) return utf8
+
+  let best = decode(bytes, 'utf-8') ?? ''
+  let bestScore = score(best)
+  // UTF-16 whose text is almost all non-ASCII carries almost no NUL bytes, so the
+  // sniffer above declines it; those bytes also fail strict UTF-8. Try both byte
+  // orders first and let the scorer pick, then fall back to the legacy charsets.
+  const utf16 = ['utf-16le', 'utf-16be'] as const
+  const candidates = preferred ? [preferred, ...LEGACY_CHARSETS] : LEGACY_CHARSETS
+  // UTF-16 whose text is almost entirely non-ASCII (a CJK-only column) carries
+  // almost no NUL bytes, so the ratio gate above declines it. Those bytes also
+  // fail strict UTF-8, so try both byte orders here and let the scorer pick.
+  for (const charset of [...utf16, ...candidates]) {
+    const candidate = decode(bytes, charset)
+    if (candidate === null) continue
+    const candidateScore = score(candidate)
+    if (candidateScore > bestScore) {
+      best = candidate
+      bestScore = candidateScore
+    }
+  }
+  return best
 }
 
 /// Excel's own hint line: a first line of exactly `sep=<char>` names the
@@ -43,105 +126,49 @@ export function splitSepDeclaration(text: string): { text: string; delimiter?: s
   return { text: text.slice(match[0].length), delimiter: match[1]! }
 }
 
-/** The CLI's `--delimiter` names; `auto` (none) is the delimiter rule. */
-export const DELIMITER_CHOICES = { comma: ',', semicolon: ';', tab: '\t' } as const
-/** The CLI's `--decimal` names; `auto` (none) is the Region's decimal. */
-export const DECIMAL_CHOICES = { point: '.', comma: ',' } as const
-
-/** A CSV open chosen by hand (spreadsheet.md, CSV delimiter and CSV decimal separator). */
-export interface CsvChoice {
-  delimiter?: string | undefined
-  decimal?: string | undefined
-}
-
-/**
- * What the delimiter rule found; an ambiguous file's other reading is `alternative`, and
- * `commaDecimals` a semicolon file whose commas read as decimals where the region's do not.
- */
-export interface CsvDelimiter {
-  delimiter: string
-  ambiguous: boolean
-  alternative?: string
-  commaDecimals?: true
-}
-
-const isDigit = (character: string | undefined): boolean =>
-  character !== undefined && character >= '0' && character <= '9'
-
-/// The delimiter rule without the prose guard (docs/spec/editors/spreadsheet.md, CSV
-/// delimiter), as the engine's `sniff` in csv_import.rs; the shared case table keeps them in step.
-function sniff(input: string, decimalComma: boolean): CsvDelimiter {
+/// Counts delimiter occurrences outside quotes over the first lines and
+/// picks the most frequent one; ties favor the comma. A `sep=` line wins.
+export function sniffDelimiter(input: string): string {
   const { text, delimiter } = splitSepDeclaration(input)
-  // a declared semicolon still looks for comma decimals
-  if (delimiter !== undefined && delimiter !== ';') return { delimiter, ambiguous: false }
-  const lines = text
+  if (delimiter !== undefined) return delimiter
+  const sample = text
     .slice(0, 64 * 1024)
-    // a lone CR ends a row too, as in parseCsv
-    .split(/\r\n?|\n/)
-    .filter((line) => line !== '')
+    .split(/\r?\n/)
     .slice(0, 20)
-  let tabLines = 0
-  let semicolonLines = 0
-  let commaLines = 0
-  let digitCommas = true
-  let manyCommas = false
-  let records = 0
-  // Quote state carries across lines: a quoted field may span line breaks, its delimiters
-  // never count, and its lines are one record.
+  const counts = new Map<string, number>(DELIMITERS.map((d) => [d, 0]))
+  // Quote state carries across lines: a quoted field may span line breaks,
+  // and delimiters inside it must never be counted.
   let quoted = false
-  let tabs = 0
-  let semicolons = 0
-  let commas = 0
-  const endRecord = () => {
-    if (commas > 1) manyCommas = true
-    if (tabs > 0) tabLines += 1
-    if (semicolons > 0) semicolonLines += 1
-    if (commas > 0) commaLines += 1
-    records += 1
-    tabs = semicolons = commas = 0
-  }
-  for (const [at, line] of lines.entries()) {
+  for (const line of sample) {
     for (let index = 0; index < line.length; index += 1) {
       const character = line[index]
+      if (character === undefined) continue
       if (character === '"') {
         // An escaped quote ("") stays inside the quoted field; only a lone
         // quote toggles quoting, mirroring parseCsv below.
-        if (quoted && line[index + 1] === '"') index += 1
-        else quoted = !quoted
-      } else if (quoted) continue
-      else if (character === '\t') tabs += 1
-      else if (character === ';') semicolons += 1
-      else if (character === ',') {
-        commas += 1
-        if (!isDigit(line[index - 1]) || !isDigit(line[index + 1])) digitCommas = false
+        if (quoted && line[index + 1] === '"') {
+          index += 1
+        } else {
+          quoted = !quoted
+        }
+      } else if (!quoted && counts.has(character)) {
+        counts.set(character, (counts.get(character) ?? 0) + 1)
       }
     }
-    if (!quoted || at === lines.length - 1) endRecord()
   }
-  const onMostLines = (count: number) => count > 0 && count * 2 >= records && count >= commaLines
-  // a point region reads `1,5;2,25` as text: the open offers comma decimals
-  const offer = !decimalComma && commaLines > 0 && digitCommas
-  const semicolon: CsvDelimiter = {
-    delimiter: ';',
-    ambiguous: false,
-    ...(offer ? { commaDecimals: true as const } : {}),
+  let best: string = DELIMITERS[0]
+  let bestCount = -1
+  for (const delimiter of DELIMITERS) {
+    const count = counts.get(delimiter) ?? 0
+    if (count > bestCount) {
+      best = delimiter
+      bestCount = count
+    }
   }
-  if (delimiter !== undefined) return semicolon
-  if (onMostLines(tabLines)) return { delimiter: '\t', ambiguous: false }
-  if (onMostLines(semicolonLines)) return semicolon
-  // only where the decimal is a comma can the other reading hold numbers; Excel's list
-  // separator there keeps one column of decimals
-  if (decimalComma && commaLines > 0 && digitCommas && !manyCommas)
-    return { delimiter: ';', ambiguous: true, alternative: ',' }
-  return { delimiter: ',', ambiguous: false }
+  return best
 }
 
-/// The delimiter rule before the prose guard; `decimalComma`: the region's decimal is a comma.
-export function sniffDelimiter(input: string, decimalComma = false): string {
-  return sniff(input, decimalComma).delimiter
-}
-
-/// `keepBreaks`: a CR in a quoted field stays, where a cell takes every line break as LF.
+/// GladOffice: `keepBreaks`: a CR in a quoted field stays.
 export function parseCsv(
   input: string,
   delimiter = sniffDelimiter(input),
@@ -235,15 +262,7 @@ function columnLabel(column: number): string {
   return label
 }
 
-/**
- * Text cells go to `sharedStrings` (each distinct text once, in order of first use) and
- * the cell holds its index: inline strings would grow a sheet of a few hundred thousand
- * rows past the engine's 64 MiB part limit.
- */
-export function buildWorksheetXml(
-  rows: readonly (readonly string[])[],
-  sharedStrings: Map<string, number> = new Map(),
-): string {
+export function buildWorksheetXml(rows: readonly (readonly string[])[]): string {
   const lines: string[] = []
   let maxColumns = 1
   rows.forEach((row, rowIndex) => {
@@ -252,16 +271,11 @@ export function buildWorksheetXml(
       if (value === '') return
       maxColumns = Math.max(maxColumns, columnIndex + 1)
       const reference = `${columnLabel(columnIndex)}${rowIndex + 1}`
-      if (isNumericCell(value)) {
-        cells.push(`<c r="${reference}"><v>${Number(value)}</v></c>`)
-        return
-      }
-      let index = sharedStrings.get(value)
-      if (index === undefined) {
-        index = sharedStrings.size
-        sharedStrings.set(value, index)
-      }
-      cells.push(`<c r="${reference}" t="s"><v>${index}</v></c>`)
+      cells.push(
+        isNumericCell(value)
+          ? `<c r="${reference}"><v>${Number(value)}</v></c>`
+          : `<c r="${reference}" t="inlineStr"><is><t xml:space="preserve">${escapeXml(encodeXlsxEscapes(value))}</t></is></c>`,
+      )
     })
     if (cells.length > 0) lines.push(`<row r="${rowIndex + 1}">${cells.join('')}</row>`)
   })
@@ -273,20 +287,8 @@ export function buildWorksheetXml(
   )
 }
 
-/** the shared strings part for the texts `buildWorksheetXml` collected, in index order */
-export function buildSharedStringsXml(sharedStrings: ReadonlyMap<string, number>): string {
-  const items: string[] = []
-  for (const text of sharedStrings.keys())
-    items.push(`<si><t xml:space="preserve">${escapeXml(encodeXlsxEscapes(text))}</t></si>`)
-  return (
-    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
-    '<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
-    `count="${items.length}" uniqueCount="${items.length}">${items.join('')}</sst>`
-  )
-}
-
 export async function csvToXlsxBuffer(csvText: string, sheetName = 'Sheet1'): Promise<Buffer> {
-  const { rows } = parseCsvAuto(csvText)
+  const rows = parseCsv(csvText, resolveImportDelimiter(csvText))
   if (rows.length === 0) throw new Error('The CSV file has no data rows.')
   return xlsxBufferFromRows(rows, sheetName)
 }
@@ -302,7 +304,7 @@ export async function csvToXlsxBufferForOpen(
   sheetName = 'Sheet1',
   delimiter?: string,
 ): Promise<{ buffer: Buffer; empty: boolean }> {
-  const rows = delimiter === undefined ? parseCsvAuto(csvText).rows : parseCsv(csvText, delimiter)
+  const rows = parseCsv(csvText, delimiter ?? resolveImportDelimiter(csvText))
   return { buffer: await xlsxBufferFromRows(rows, sheetName), empty: rows.length === 0 }
 }
 
@@ -319,46 +321,16 @@ export async function csvToXlsxBufferForOpen(
  * `;`/tab table must not collapse just because its first line is a title).
  * A `sep=` line is Excel's own declaration and skips the guard.
  */
-export function resolveImportDelimiter(csvText: string, decimalComma = false): string {
-  return csvDelimiter(csvText, decimalComma).delimiter
-}
-
-/**
- * The CSV delimiter rule with its prose guard (docs/spec/editors/spreadsheet.md, CSV
- * delimiter), as the engine's `resolve`: what every CSV reader outside the engine calls.
- */
-export function csvDelimiter(csvText: string, decimalComma = false): CsvDelimiter {
-  return resolveDelimiter(csvText, decimalComma).delimiter
-}
-
-/** The rows under the delimiter rule: the prose guard's own parse when it made one. */
-export function parseCsvAuto(
-  csvText: string,
-  decimalComma = false,
-): { rows: string[][]; delimiter: CsvDelimiter } {
-  const { delimiter, rows } = resolveDelimiter(csvText, decimalComma)
-  return { rows: rows ?? parseCsv(csvText, delimiter.delimiter), delimiter }
-}
-
-function resolveDelimiter(
-  csvText: string,
-  decimalComma: boolean,
-): { delimiter: CsvDelimiter; rows?: string[][] } {
-  const sniffed = sniff(csvText, decimalComma)
-  const { delimiter } = sniffed
-  if (
-    sniffed.ambiguous ||
-    delimiter === ',' ||
-    splitSepDeclaration(csvText).delimiter !== undefined
-  )
-    return { delimiter: sniffed }
-  const rows = parseCsv(csvText, delimiter)
-  if (rows.length === 0 || rows[0]!.length !== 1 || bodyRowsAgreeOnWidth(rows.slice(1)))
-    return { delimiter: sniffed, rows }
-  const commaRows = parseCsv(csvText, ',')
-  if (commaRows.every((row) => row.length === 1))
-    return { delimiter: { delimiter: ',', ambiguous: false }, rows: commaRows }
-  return { delimiter: sniffed, rows }
+export function resolveImportDelimiter(csvText: string): string {
+  const declared = splitSepDeclaration(csvText).delimiter
+  if (declared !== undefined) return declared
+  const sniffed = sniffDelimiter(csvText)
+  if (sniffed === ',') return sniffed
+  const sniffedRows = parseCsv(csvText, sniffed)
+  if (sniffedRows.length === 0 || sniffedRows[0]!.length !== 1) return sniffed
+  if (bodyRowsAgreeOnWidth(sniffedRows.slice(1))) return sniffed
+  if (parseCsv(csvText, ',').every((row) => row.length === 1)) return ','
+  return sniffed
 }
 
 const TABLE_WIDTH_AGREEMENT = 0.6
@@ -374,29 +346,22 @@ function bodyRowsAgreeOnWidth(rows: readonly (readonly string[])[]): boolean {
 /**
  * xlsx from the app's OWN comma-serialized sheet grid (AI create_document):
  * unlike the import path above, the delimiter is fixed to comma — cell text
- * may legitimately hold more semicolons/tabs than commas (the caller's grid
- * need not quote them), and sniffing would then split the wrong columns — and an
+ * may legitimately hold more semicolons/tabs than commas (csvField quotes
+ * neither), and sniffing would then split the wrong columns — and an
  * all-empty grid becomes a valid blank workbook instead of an import error.
  */
 export async function sheetCsvToXlsxBuffer(csvText: string, sheetName = 'Sheet1'): Promise<Buffer> {
   return xlsxBufferFromRows(parseCsv(csvText, ','), sheetName)
 }
 
-/**
- * minimal empty workbook: the backing file for a "new blank spreadsheet" tab; `shortDateStyle`
- * adds a second cell style, format 14, for the dates a region's CSV import reads
- */
-export async function blankXlsxBuffer(
-  sheetName = 'Sheet1',
-  shortDateStyle = false,
-): Promise<Buffer> {
-  return xlsxBufferFromRows([], sheetName, shortDateStyle)
+/** minimal empty workbook: the backing file for a "new blank spreadsheet" tab */
+export async function blankXlsxBuffer(sheetName = 'Sheet1'): Promise<Buffer> {
+  return xlsxBufferFromRows([], sheetName)
 }
 
 async function xlsxBufferFromRows(
   rows: readonly (readonly string[])[],
   sheetName: string,
-  shortDateStyle = false,
 ): Promise<Buffer> {
   validateSheetName(sheetName)
   const zip = new JSZip()
@@ -410,7 +375,6 @@ async function xlsxBufferFromRows(
       '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
       '<Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>' +
       '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
-      '<Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>' +
       '</Types>',
   )
   zip.file(
@@ -433,21 +397,10 @@ async function xlsxBufferFromRows(
       '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
       '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="theme/theme1.xml"/>' +
       '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
-      '<Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/>' +
       '</Relationships>',
   )
   zip.file('xl/theme/theme1.xml', DEFAULT_THEME_XML)
-  zip.file(
-    'xl/styles.xml',
-    shortDateStyle
-      ? MINIMAL_STYLESHEET_XML.replace(
-          /<cellXfs count="1">(.*?)<\/cellXfs>/,
-          '<cellXfs count="2">$1<xf numFmtId="14" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>',
-        )
-      : MINIMAL_STYLESHEET_XML,
-  )
-  const sharedStrings = new Map<string, number>()
-  zip.file('xl/worksheets/sheet1.xml', buildWorksheetXml(rows, sharedStrings))
-  zip.file('xl/sharedStrings.xml', buildSharedStringsXml(sharedStrings))
-  return Buffer.from(await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' }))
+  zip.file('xl/styles.xml', MINIMAL_STYLESHEET_XML)
+  zip.file('xl/worksheets/sheet1.xml', buildWorksheetXml(rows))
+  return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' })
 }

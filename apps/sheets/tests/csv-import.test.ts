@@ -16,7 +16,7 @@ import {
   resolveImportDelimiter,
   sniffDelimiter,
   splitSepDeclaration,
-} from '@gladoffice/xlsx-gateway/gateway/csv-import'
+} from '@gladoffice/xlsx-gateway/glad/csv-import'
 import { LEGACY_ENCODING_BY_LANG } from '@gladoffice/platform/text'
 import { decodeText, detectLegacyEncoding, encodeText } from '@gladoffice/platform/text-legacy'
 
