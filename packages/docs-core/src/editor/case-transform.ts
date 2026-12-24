@@ -131,15 +131,18 @@ export function rewriteCase(
   return changed
 }
 
-/** rewrite every text run in the selection, keeping its marks */
-export function applyCase(editor: Editor, mode: CaseMode): boolean {
+/**
+ * Rewrite every text run in the selection, keeping its marks. `main` is the document's editor,
+ * which alone knows the document's language, when `editor` is a text box's or a header's.
+ */
+export function applyCase(editor: Editor, mode: CaseMode, main = editor): boolean {
   const { from, to } = editor.state.selection
   if (from === to) return false
   return editor
     .chain()
     .focus()
     .command(({ state, tr }) => {
-      rewriteCase(tr, state.doc, from, to, mode, editor.storage)
+      rewriteCase(tr, state.doc, from, to, mode, main.storage)
       // Restore the range: without this, replacing the leading run pushes the
       // anchor to its end and the next Shift+F3 only sees the tail of the
       // phrase. Every rewrite happened inside the selection, so the document's

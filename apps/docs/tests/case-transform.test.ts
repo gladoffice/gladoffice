@@ -5,6 +5,8 @@ import { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { applyCase, nextCaseMode, transformCase } from '@gladoffice/docs-core/editor/case-transform'
+import { mountHfEditor } from '@gladoffice/docs-core/editor/hf-editor'
+import { createDocsAgentSurface } from '../src/renderer/ai/agent-surface'
 
 describe('transformCase', () => {
   it('toggles the case of every cased letter', () => {
@@ -31,6 +33,56 @@ describe('transformCase', () => {
     expect(nextCaseMode('hello')).toBe('upper')
     expect(nextCaseMode('HELLO')).toBe('title')
     expect(nextCaseMode('Hello')).toBe('lower')
+  })
+})
+
+describe("the document's language", () => {
+  const turkish = (text: string) => {
+    const editor = new Editor({
+      element: document.createElement('div'),
+      extensions: editorExtensions,
+      content: {
+        type: 'doc',
+        content: [{ type: 'docParagraph', content: [{ type: 'text', text }] }],
+      },
+    })
+    // as file-load.ts sets it for a Word file whose w:rPrDefault says tr-TR
+    editor.storage.listNumbering.docDefaults = { lang: 'tr-TR' }
+    return editor
+  }
+
+  it("the in-app assistant's Change Case follows it", async () => {
+    const editor = turkish('istanbul')
+    const { surface } = createDocsAgentSurface({
+      getEditor: () => editor,
+      getSourceGeneration: () => 1,
+      editable: () => true,
+      getNumIds: () => ({ bullet: null, ordered: null }),
+    } as never)
+    await surface.inspect({})
+    await surface.beginRun({ runId: 'r', attachmentIds: [] })
+    const ops = [{ op: 'changeCase', target: { blockIndexes: [0] }, mode: 'upper' }]
+    await surface.execute({ runId: 'r', call: { id: 't', name: 'apply_ops', input: { ops } } })
+    expect(editor.state.doc.textContent).toBe('İSTANBUL')
+    editor.destroy()
+  })
+
+  it('a text box or a header, an editor of its own, follows it too', () => {
+    const main = turkish('ana metin')
+    const header = mountHfEditor(document.createElement('div'), {
+      value: { text: 'istanbul', pageNumber: false },
+      pageNo: '1',
+      pageTotal: '1',
+      spellcheck: false,
+      onCommit: () => {},
+      onExit: () => {},
+    })
+    const sub = header.editor as Editor
+    sub.commands.selectAll()
+    applyCase(sub, 'upper', main)
+    expect(sub.state.doc.textContent).toBe('İSTANBUL')
+    header.discard()
+    main.destroy()
   })
 })
 
