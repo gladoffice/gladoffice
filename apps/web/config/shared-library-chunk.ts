@@ -102,7 +102,7 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (codeLayer.test(path)) return 'code-layer'
   // Music's Transpose dialog with the stretchRhythm engine, on first use (config/shared-helpers.ts)
   if (musicNoteValues.test(path)) return 'music-note-values'
-  // PDF's idle part: the font subsetter with the PDFium worker's client (config/shared-helpers.ts)
+  // PDF's idle part: the page-side clients of its two workers (config/shared-helpers.ts)
   if (pdfIdle.test(path)) return 'pdf-idle'
   // pdf-text with the page pictures Docs' and Sheets' PDF exports share (config/shared-helpers.ts)
   if (pdfText.test(path)) return 'pdf-text'

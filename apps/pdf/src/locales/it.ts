@@ -222,6 +222,8 @@ export default {
   'dialogs.error.unsupportedSecurity': '"{name}" utilizza un gestore di sicurezza non supportato.',
   'dialogs.error.outOfMemory':
     '"{name}" è troppo grande per essere aperto con la memoria disponibile. Chiudi le altre schede e riprova.',
+  'dialogs.error.tooLarge':
+    'Il risultato sarebbe troppo grande per essere salvato, quindi non è stato modificato nulla. Dividi il PDF e riprova con le sue parti.',
   'dialogs.error.unexpected': "Impossibile completare l'operazione. Riprova.",
   'dialogs.error.copyNotAllowed':
     'I permessi di questo PDF non consentono di copiarne le pagine senza la password del proprietario.',
@@ -383,8 +385,11 @@ export default {
     'Rimuove tutti gli oggetti di testo e vettoriali da quelle pagine in modo che nulla possa essere recuperato, a scapito del testo ricercabile.',
   'dialogs.applyRedactions.submit': 'Applica',
   'dialogs.applyRedactions.done': '{count} oscuramento/i applicato/i.',
+  'dialogs.applyRedactions.pictures':
+    'Conversione in immagini, perché lì un segno tocca altro oltre a testo semplice e linee: pagine: {pages}',
+  'dialogs.applyRedactions.removed': 'Rimossi anche campi del modulo e commenti: {items}',
   'dialogs.applyRedactions.elsewhere': 'Il testo oscurato è ancora presente in: {places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': 'Ricerca non eseguita in: {places}',
   'dialogs.removeMetadata.signed':
     'Questo PDF è firmato digitalmente. La rimozione dei metadati riscrive l’intero file e invalida le firme.',
   'dialogs.createId.title': 'Nuovo ID digitale',

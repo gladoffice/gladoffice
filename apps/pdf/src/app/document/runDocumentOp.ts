@@ -21,20 +21,13 @@ import {
   settleTextEdits,
   unrecordedEditBase,
 } from '@/app/editor/editorSession';
-import { saveDocument } from './saveDocument';
+import type { RawSave } from '@/engine/pdfdoc/finish-save';
+import { finishedSave } from './finishedSave';
+import { rawDocument } from './saveDocument';
+import { blocked, holdDocument, restoring } from './turns';
 import { errorMessage } from '@/app/error-message';
 
-let running = false;
-
-/**
- * Another operation owns the document: one of ours, or an overlay that does not
- * hold `running` (N-up, split, print, conversion). A pending font load is waited
- * out instead, by `currentDocumentBytes`.
- */
-export function blocked(): boolean {
-  const busy = uiStore.getState().busy;
-  return running || (!!busy && busy !== 'textFonts');
-}
+export { blocked };
 
 /** Thrown by an operation to abandon it quietly (nothing changes, no error dialog). */
 export class DocumentOpCancelled extends Error {
@@ -56,7 +49,7 @@ export type { DocumentOpGuard };
 
 interface DocumentOpOptions extends DocumentOpGuard {
   /** Custom serialisation (e.g. dropping encryption). */
-  save?: (doc: PdfDocument) => Uint8Array;
+  save?: (doc: PdfDocument) => RawSave;
   /** Password to reopen the result with: undefined keeps the current one, null clears it. */
   password?: string | null;
   /** Whether to commit the result; false keeps the current bytes and commits nothing. */
@@ -140,7 +133,7 @@ async function commitOp(
   password?: string | null,
 ): Promise<boolean> {
   if (blocked()) return false;
-  running = true;
+  const release = holdDocument();
   try {
     return await withBusy(label, async () => {
       // edits typed before the operation land first: they are not a change during it
@@ -181,7 +174,7 @@ async function commitOp(
       uiStore.getState().showError(t('dialogs.error.title'), errorMessage(e));
     return false;
   } finally {
-    running = false;
+    release();
   }
 }
 
@@ -201,7 +194,7 @@ export function runDocumentOp(
         await op(doc);
         await drawUndrawnText(doc);
         assertCurrent();
-        const after = opts.save ? opts.save(doc) : saveDocument(doc);
+        const after = await finishedSave(() => (opts.save ?? rawDocument)(doc));
         return !opts.keep || opts.keep(before, after) ? after : before;
       } finally {
         doc.dispose();
@@ -220,21 +213,6 @@ export function runBytesOp(
   return commitOp(label, opts, (before) => op(before));
 }
 
-/** The running undo or redo, until it is through. */
-let restoring: Promise<void> | null = null;
-
-/**
- * Waits for the running undo or redo and those queued behind it. After a text edit one
- * takes many tasks (the page's streams are read again), so the next key or a save can
- * arrive meanwhile. Synchronous `null` with nothing to wait for, as `settleFieldCommits`.
- */
-export function settleRestores(): Promise<void> | null {
-  if (!restoring) return null;
-  return (async () => {
-    while (restoring) await restoring;
-  })();
-}
-
 /**
  * Restore the state before the newest `steps` undo (or redo) snapshots in one
  * replacement, when `matches` accepts them. Runs after a running restore; ignored while
@@ -246,11 +224,9 @@ async function restoreSnapshot(
   steps = 1,
   matches: (entries: readonly Snapshot[]) => boolean = () => true,
 ): Promise<boolean> {
-  while (restoring) await restoring;
-  if (running || uiStore.getState().busy) return false;
-  running = true;
-  let through!: () => void;
-  restoring = new Promise((resolve) => (through = resolve));
+  while (restoring()) await restoring();
+  if (uiStore.getState().busy) return false;
+  const release = holdDocument();
   try {
     const stack = () => {
       const history = historyStore.getState();
@@ -260,12 +236,15 @@ async function restoreSnapshot(
     if (!steps || tail.length !== steps || !matches(tail)) return false;
     // Edits undone in edit mode come back with Redo after this step is redone.
     const redone = direction === 'undo' && steps === 1 ? await redoneEditBytes() : null;
+    // an edit made while the current bytes are finished is in no snapshot: the restore gives way
+    const assertCurrent = captureDocumentOp({});
     const current = await currentDocumentBytes();
     if (!current) return false;
     // each entry holds the password that opens its bytes: a protect, a password change or
     // removing security changes it, so the restored bytes open with their own
     const currentPassword = documentStore.getState().password;
     const unchanged = () => {
+      assertCurrent();
       const now = stack();
       if (tail.some((entry, index) => now[now.length - steps + index] !== entry))
         throw new DocumentOpCancelled();
@@ -297,9 +276,7 @@ async function restoreSnapshot(
     if (error instanceof DocumentOpCancelled) return false;
     throw error;
   } finally {
-    running = false;
-    restoring = null;
-    through();
+    release();
   }
 }
 
@@ -318,8 +295,8 @@ export function redoDocumentOp(): Promise<boolean> {
 
 /** Edit mode consumes its current command stack before the older document entries. */
 export async function undoEditorOp(): Promise<boolean> {
-  while (restoring) await restoring;
-  if (running || uiStore.getState().busy) return false;
+  while (restoring()) await restoring();
+  if (uiStore.getState().busy) return false;
   if (isEditorAttached() && editorStore.history.canUndo) {
     editorStore.undo();
     return true;
@@ -328,8 +305,8 @@ export async function undoEditorOp(): Promise<boolean> {
 }
 
 export async function redoEditorOp(): Promise<boolean> {
-  while (restoring) await restoring;
-  if (running || uiStore.getState().busy) return false;
+  while (restoring()) await restoring();
+  if (uiStore.getState().busy) return false;
   if (isEditorAttached() && editorStore.history.canRedo) {
     editorStore.redo();
     return true;
@@ -337,10 +314,10 @@ export async function redoEditorOp(): Promise<boolean> {
   return redoDocumentOp();
 }
 
-/** Read-only computation over the current document (editor changes flushed first). */
+/** Read-only computation over the current document and its bytes (editor changes flushed first). */
 export async function readDocument<T>(
   label: string,
-  fn: (doc: PdfDocument) => Promise<T> | T,
+  fn: (doc: PdfDocument, bytes: Uint8Array) => Promise<T> | T,
 ): Promise<T | null> {
   // never under another operation's overlay, which its end would clear
   if (blocked()) return null;
@@ -367,7 +344,7 @@ export async function readDocument<T>(
     try {
       const bytes = await currentDocumentBytes();
       if (!bytes || !isCurrent()) return null;
-      const result = await fn(doc);
+      const result = await fn(doc, bytes);
       return isCurrent() ? result : null;
     } catch (error) {
       // Disposal during an asynchronous encoder may throw from the old document.
