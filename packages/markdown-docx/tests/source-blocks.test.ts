@@ -79,6 +79,33 @@ describe('the source text of blocks', () => {
       expect(await edited(markdown, () => {})).toBe(markdown)
   })
 
+  it('the texts of the blocks join up to the file, whatever marked takes for its own', async () => {
+    for (const quote of [
+      '> - point\nwrapped by hand\n> - second',
+      '> - a\nlazy\n> - b\nlazy\n> - c\nlazy\n> - d',
+      '> Ann wrote:\n>\n> > can we meet\non Tuesday?\n> yes',
+      'a\n\n[//]: # (one)\n[//]: # (two)\nb\n\n[//]: # (three)',
+    ]) {
+      const file = `Intro\n\n${quote}\n\nMiddle\n`
+      expect(await edited(file, (blocks) => change(blocks, 'Intro', 'Intros'))).toBe(
+        file.replace('Intro', 'Intros'),
+      )
+    }
+    let seed = 7
+    const next = (n: number) => (seed = (seed * 48271) % 2147483647) % n
+    const lines =
+      '> - a|> b|lazy|- c|  - d|  > e|> > f|> 1. g||||x \\| y|--\\|--|a \\| b|    i|\t- t|```|> ```|# h|>|- > q|[r]: x|***|$$|- [ ] k|-|e  '
+        .split(/(?<!\\)\|/)
+        .map((line) => line.replace(/\\/g, ''))
+    for (let i = 0; i < 500; i++) {
+      const file = Array.from({ length: 3 + next(8) }, () => lines[next(lines.length)]).join('\n')
+      const job = (await runMarkupJob({ op: 'tiptap', markdown: file })) as MarkdownRead | null
+      const blocks = job?.source?.content ?? []
+      const joined = blocks.map(({ lead = '', raw, gap }) => `${lead}${raw}${gap}`).join('')
+      if (job) expect(joined, file).toBe(file)
+    }
+  }, 60_000)
+
   it('one changed word changes its line only', async () => {
     for (const [word, line, changed] of [
       ['one', '* one', '* ONE'],

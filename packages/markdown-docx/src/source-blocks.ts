@@ -11,9 +11,12 @@ export interface SourceBlock extends JSONContent {
   content?: SourceBlock[]
 }
 
+const DEFINITION = /^ {0,3}(\[.+?\]):/
+
 /**
  * Notes on `nodes` where they stand in `text`, the source `tokens` were made from; `read` has the
- * nodes of each token but blank space, whose further lines are empty paragraphs.
+ * nodes of each token but blank space, whose further lines are empty paragraphs. The texts join up
+ * to `text`, or there are none.
  */
 export function keepSource(
   nodes: SourceBlock[],
@@ -21,28 +24,47 @@ export function keepSource(
   tokens: MarkdownToken[],
   text: string,
 ): void {
-  let [from, at, last, k] = [0, 0, -1, 0]
-  const gapTo = (end: number) => {
-    const gap = text.slice(from, end)
-    if (last >= 0) nodes[last]!.gap = gap
-    else if (nodes[0]) nodes[0].lead = gap
+  // a list has the length of its items: a token can be read as several
+  const lengths = new Map(nodes.map((node) => [node, node.raw?.length ?? 0]))
+  for (const node of nodes) Object.assign(node, { lead: '', raw: '', gap: '' })
+  let [at, end, k] = [0, 0, 0]
+  let last: SourceBlock | undefined
+  const cut = (to: number) => {
+    // marked goes on after the length of a raw, and that of a quote with lazy lines is longer than
+    // its text: a block starts a line
+    const inLine = to < text.length && text[to] !== '\n' && text[to - 1] !== '\n'
+    const part = text.slice(at, Math.max(at, inLine ? text.lastIndexOf('\n', to) + 1 : to))
+    at += part.length
+    return part
   }
-  for (const node of nodes) Object.assign(node, { raw: node.raw ?? '', gap: '' })
+  const rest = (to: number) => {
+    const part = cut(to)
+    if (last) last.gap += part
+    else if (nodes[0]) nodes[0].lead += part
+  }
   for (const token of tokens) {
+    const line = token.raw!.split('\n', 1)[0]!
+    // marked leaves out a definition with the label of another
+    if (DEFINITION.test(text.slice(end)))
+      while (end < text.length && !text.startsWith(line, end))
+        end = text.indexOf('\n', end) + 1 || text.length
+    rest(end)
+    const start = end
+    end += token.raw!.length
     const own = token.type === 'space' ? [] : read[k++]!
-    for (const node of own.length ? own : [undefined]) {
-      // several nodes of one token are lists, which have their text from their items
-      const raw = (own.length > 1 ? node!.raw! : token.raw!).replace(/\n\s*$/, '')
-      const start = text.indexOf(raw, at)
-      at = start + raw.length
-      if (!node) continue
-      gapTo(start)
-      last = nodes.indexOf(node, last + 1)
-      node.raw = raw
-      from = at
-    }
+    let to = start
+    own.forEach((node, i) => {
+      to += lengths.get(node) ?? 0
+      const part = cut(i === own.length - 1 ? end : to)
+      node.raw = part.replace(/\n\s*$/, '')
+      node.gap = part.slice(node.raw.length)
+      last = node
+    })
+    rest(end)
   }
-  gapTo(text.length)
+  if (DEFINITION.test(text.slice(end))) rest(text.length)
+  const joined = nodes.map(({ lead, raw, gap }) => `${lead}${raw}${gap}`).join('')
+  if (joined !== text) for (const node of nodes) node.raw = undefined
 }
 
 /** The source texts of a parsed document alone, in its shape. */
