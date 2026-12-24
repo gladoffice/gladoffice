@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { isAbsolute, relative, sep } from 'node:path'
+import type { PluginContext } from 'rollup'
 import type { Plugin } from 'vite'
 import { repoRoot } from './build-env'
 
@@ -14,6 +15,14 @@ export const workerStaticImports: Record<string, string[]> = {}
 
 /** the chunks each worker chunk loads with `import()` */
 export const workerDynamicImports: Record<string, string[]> = {}
+
+/** the modules each worker module loads with `import()` */
+export const workerModuleImports: Record<string, string[]> = {}
+
+/** the modules `id` loads with `import()`, as `moduleProvenance` names them */
+export function lazyImports(context: PluginContext, id: string): string[] {
+  return (context.getModuleInfo(id)?.dynamicallyImportedIds ?? []).map(moduleProvenance)
+}
 
 /**
  * A worker script with every chunk it imports statically: what starting it downloads. A
@@ -44,6 +53,8 @@ export function captureWorkerGraph(): Plugin {
         workerModuleGraph[`worker:${entry.fileName}`] = Object.keys(entry.modules).map(
           moduleProvenance,
         )
+        for (const id of Object.keys(entry.modules))
+          workerModuleImports[moduleProvenance(id)] = lazyImports(this, id)
         workerImportGraph[`worker:${entry.fileName}`] = [...entry.imports, ...entry.dynamicImports]
         workerStaticImports[`worker:${entry.fileName}`] = [...entry.imports]
         workerDynamicImports[`worker:${entry.fileName}`] = [...entry.dynamicImports]

@@ -993,8 +993,15 @@ way keeps its bytes until it is edited`.
   with the first save, so a deck only read never loads it. Pictures are drawn by the
   page on request (SVG and WebP become PNG; a worker has no `Image`). Where workers are
   missing, or the worker fails, saves run on the page from the base the page also
-  keeps. Acceptance: `saves in the worker and falls back to the page when it fails`
-  (unit), and every Slides save E2E runs through the worker. The page sends a plain copy of
+  keeps. Where the page's own code does not load either, as with the connection gone, that
+  save is refused and the next one starts a new worker: a browser asks the network again for
+  a worker, never for an `import()` that failed once, nor for a file such an import shares. So
+  the steps after it, the Office repair and the document properties, run in the `.glad` worker,
+  whose modules are its own. Acceptance: `saves in the worker and
+falls back to the page when it fails`, `a save whose worker failed while the page's own copy
+cannot load is refused, and the next save works` (unit), `a save that lost the connection
+before its code came says so, keeps the work, and saves it once back`
+  (`e2e/web/bad-networks.spec.ts`), and every Slides save E2E runs through the worker. The page sends a plain copy of
   the document made in one step (`plainCopy`): the same data as a JSON copy, but never the
   JSON text, which took over a second for a deck with tens of MB of pictures. Acceptance:
   `a Slides open and save copy the deck without writing it as JSON` (`mount.test.ts`), `a

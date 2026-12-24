@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The page's side of the .pptx save worker (docs/spec/pptx-mapping.md, Saving onto the
 // original): a long save no longer freezes the editor. Where workers are missing, or the
-// worker fails, it saves on the page.
+// worker fails, it saves on the page; where that fails too, the next save asks for a worker again.
 import { pptx, type PptxBase } from '../host/capabilities'
 import type { ArtboardDocument } from '../types'
 
@@ -49,10 +49,17 @@ export function pptxSaver(
   const pending = new Map<number, Job>()
   let next = 0
 
+  // with the connection gone neither the worker nor the page's code loads, and a browser keeps a
+  // failed import() failed while the page is open: only a new worker asks the network again
+  const saveOnPage = (doc: ArtboardDocument) =>
+    page.save(doc).catch((error) => {
+      if (worker === null) worker = undefined
+      throw error
+    })
   const fail = () => {
     worker?.terminate()
     worker = null
-    for (const job of pending.values()) page.save(job.doc).then(job.resolve, job.reject)
+    for (const job of pending.values()) saveOnPage(job.doc).then(job.resolve, job.reject)
     pending.clear()
   }
   const start = (): Worker | null => {
@@ -86,7 +93,7 @@ export function pptxSaver(
     save: (doc) => {
       if (worker === undefined) worker = start()
       const w = worker
-      if (!w) return page.save(doc)
+      if (!w) return saveOnPage(doc)
       return new Promise((resolve, reject) => {
         const id = next++
         pending.set(id, { doc, resolve, reject })

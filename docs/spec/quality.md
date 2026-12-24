@@ -1671,7 +1671,9 @@ new object, as before, so undo history starts the same way. Where there is no Wo
 CLI, Node tests, a worker that fails to load) the same function runs inline; a call whose
 buffers were moved to a worker that did not load is refused instead, and its caller, who has
 the input, runs it (`a call whose buffers went with a worker that never loaded is refused,
-not run inline`, `packages/platform/tests/timed-worker.test.ts`). A `.glad`
+not run inline`, `packages/platform/tests/timed-worker.test.ts`). When the inline run fails too,
+as with the connection gone, the next call tries a worker again (`asks for a worker again when
+neither it nor the inline copy could run, as with the connection gone`, the same file). A `.glad`
 read under 2 MiB runs on the page: the worker's start would cost more than the read. A
 `.pptx` of any size goes to the worker (a 65 KB deck in a built preview: wall time about
 even, main-thread time 1.7–2.0 s inline, 1.0 s with the worker). The editor starts the

@@ -109,13 +109,13 @@ describe('pptx saver', () => {
     broken.postMessage = (m: ToSaver) => {
       if (m.kind === 'save') queueMicrotask(() => broken.dispatchEvent(new Event('error')))
     }
-    const load = vi.fn().mockRejectedValueOnce(new TypeError('Failed to fetch'))
-    load.mockImplementation(() => import('@gladoffice/pptx-artboard'))
-    registerArtboardCapabilities({ pptx: load })
+    // a browser keeps an import that failed as failed for as long as the page is open
+    registerArtboardCapabilities({ pptx: () => Promise.reject(new TypeError('Failed to fetch')) })
+    const workers = [broken, new LocalWorker()]
     const saver = pptxSaver(
       base,
       async () => null,
-      () => broken as unknown as Worker,
+      () => workers.shift() as unknown as Worker,
     )
     const edited = structuredClone(opened)
     edited.pages[0]!.elements.push(createShape({ x: 10, y: 10, width: 200, height: 100 }))
