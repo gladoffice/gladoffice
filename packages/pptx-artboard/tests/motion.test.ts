@@ -750,7 +750,8 @@ describe('animations started by a click on an object (docs/spec/pptx-mapping.md,
 })
 
 describe("PowerPoint's Zoom, preset 53 (docs/spec/pptx-mapping.md, Animations)", () => {
-  it('a Zoom stays a Zoom when another shape of its slide is written again', async () => {
+  /** a title that fades in, and two shapes with PowerPoint's Zoom, in and out */
+  async function zooms() {
     const doc = createDocument({ width: 1920, height: 1080 })
     const title = createText({ text: 'Title', x: 100, y: 100, width: 600, height: 100 })
     title.animation = fx('fade', { trigger: 'click', order: 1 })
@@ -767,12 +768,36 @@ describe("PowerPoint's Zoom, preset 53 (docs/spec/pptx-mapping.md, Animations)",
     zip[part] = strToU8(xml)
     const bytes = zipSync(zip)
     const { doc: opened, source } = await importPptx(bytes)
-    const effects = (d: typeof doc) => d.pages[0]!.elements.map((e) => e.animation?.effect)
+    return { bytes, opened, source }
+  }
+
+  it('a Zoom stays a Zoom when another shape of its slide is written again', async () => {
+    const { bytes, opened, source } = await zooms()
+    const effects = (d: typeof opened) => d.pages[0]!.elements.map((e) => e.animation?.effect)
     expect(effects(opened)).toEqual(['fade', 'zoom', 'zoom-out'])
     const base: PptxBase = { bytes, source, snapshot: structuredClone(opened) }
-    ;(opened.pages[0]!.elements[0] as TextElement).text = 'Another title'
+    const title = opened.pages[0]!.elements[0] as TextElement
+    title.text = 'Another title'
+    // typed text alone leaves the slide's timing as it was
+    expect((await savePptxOnto(opened, base)).notice).toEqual([])
+    title.color = '#123456'
     const saved = await savePptxOnto(opened, base)
     expect(effects((await importPptx(saved.bytes)).doc)).toEqual(['fade', 'zoom', 'zoom-out'])
+    // the save says which presets it wrote as another effect; the next one has none left
+    const notice = (element: string) => ({ page: 0, kind: 'animation-effect', element })
+    expect(saved.notice).toEqual([notice('zoom'), notice('zoom-out')])
+    const next = { bytes: saved.bytes, source: saved.source, snapshot: structuredClone(opened) }
+    title.color = '#654321'
+    expect((await savePptxOnto(opened, next)).notice).toEqual([])
+  })
+
+  it('a save names no replaced preset that the user took off or left on an untouched slide', async () => {
+    const { bytes, opened, source } = await zooms()
+    const base: PptxBase = { bytes, source, snapshot: structuredClone(opened) }
+    opened.pages[0]!.notes = 'Only the notes'
+    expect((await savePptxOnto(opened, base)).notice).toEqual([])
+    for (const el of opened.pages[0]!.elements.slice(1)) delete el.animation
+    expect((await savePptxOnto(opened, base)).notice).toEqual([])
   })
 })
 

@@ -3,6 +3,7 @@
 // the original): untouched slides and elements keep their bytes; only what changed is
 // rewritten, through the same writers as the export.
 import {
+  effectsOf,
   pageContext,
   sectionRanges,
   type ArtboardDocument,
@@ -12,6 +13,7 @@ import {
 import {
   deleteElement,
   elementSpid,
+  getSlideAnimations,
   listSlideLayouts,
   openPptx,
   reparseDeck,
@@ -40,6 +42,7 @@ import {
 } from './export'
 import { dropOldContentFrom } from '@gladoffice/ooxml-repair/old-content'
 import type { PptxSource } from './import'
+import { nearestEffect } from './nearest-effect'
 import { writeComments } from './comments'
 import { writeTheme } from './theme'
 import { writeDefaultShape } from './defaults'
@@ -49,6 +52,7 @@ import { writeShowAnimation, writeShowLoop } from './show-props'
 import { emu } from './units'
 import {
   canonicalMediaTargetXml,
+  normalizedTimingXml,
   patchMediaTimingXml,
   readMediaTiming,
   retargetMediaTiming,
@@ -157,6 +161,15 @@ export async function savePptxOnto(
         m,
       ]),
     )
+    // read before a shape written again takes its effects out of the timing
+    const { bodySuffix } = opened.deck.slides[index]!
+    const inexact = getSlideAnimations({
+      ...opened.deck.slides[index]!,
+      bodySuffix: normalizedTimingXml(bodySuffix),
+    }).flatMap((a) => {
+      const effect = nearestEffect(a)
+      return effect ? [{ spid: a.spid, effect }] : []
+    })
     // Change Layout: the slide goes on the page's new layout, and its placeholders that
     // would take their look or place from it are written again as the page has them
     const relaid =
@@ -382,8 +395,9 @@ export async function savePptxOnto(
         // flattened children included, as a fresh export does
         const again = kept.has(e.id) ? [] : rewritten.filter((w) => w.top === e.id)
         if (again.length) return again.flatMap((w) => animatedOf(w.spid, w.el))
+        // one written flattened in an earlier save is several shapes: its effects are on each
         const spids = map[e.id]
-        const own = Array.isArray(spids) && spids[0] != null ? animatedOf(spids[0], e) : []
+        const own = Array.isArray(spids) ? spids.flatMap((spid) => animatedOf(spid, e)) : []
         return e.type === 'group' && kept.has(e.id) ? own.concat(inKept(e.children)) : own
       })
       const targets = page.elements.flatMap((e) =>
@@ -395,6 +409,19 @@ export async function savePptxOnto(
         notice.push({ page: index, kind: 'animation-effect', element: effect }),
       )
       writeTiming(opened, index, [...camera, ...animated], notice)
+      // a preset we do not have is now the effect it plays as: the save says so
+      const replacedIn = (els: CanvasElement[]) => {
+        for (const el of els) {
+          const was = [from.elements[el.id], from.children?.[el.id]].flat()
+          for (const effect of new Set(
+            inexact.flatMap((a) => (was.includes(a.spid) ? a.effect : [])),
+          ))
+            if (effectsOf(el).some((a) => a.effect === effect))
+              notice.push({ page: index, kind: 'animation-effect', element: effect })
+          if (el.type === 'group') replacedIn(el.children)
+        }
+      }
+      if (inexact.length) replacedIn(page.elements)
     }
     // Replacing a clip must not reset unmodeled playback settings such as mute.
     const retarget = (el: CanvasElement, before: unknown, after: unknown) => {
