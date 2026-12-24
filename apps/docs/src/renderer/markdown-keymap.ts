@@ -28,10 +28,9 @@ function freshAttrs(node: PmNode) {
     'commentStarts',
     'commentEnds',
     'sdtShell',
-    'blockRevision',
     'pPrChange',
     'paraMarkDel',
-    'moveRevision',
+    'paraMarkIns',
   ])
     if (key in attrs) attrs[key] = null
   return attrs

@@ -10,6 +10,7 @@
  */
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { inlineMathLatex } from './equation'
+import { joinDeletedMarks } from './revision-fields'
 import { getText, getTextSerializersFromSchema } from '@tiptap/core'
 import { DOMSerializer, Fragment, Slice, type Mark, type Node as PmNode } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
@@ -74,27 +75,40 @@ export function heldField(el: HTMLElement): HeldField['field'] | null {
   return entry && 'field' in entry && typeof entry.field?.instr === 'string' ? entry.field : null
 }
 
-/** `fn` gives null for a node to leave out. */
-function mapNodes(fragment: Fragment, fn: (node: PmNode) => PmNode | null): Fragment {
+/** `fn` gives null for a node to leave out; `join` what is left of the nodes beside one another. */
+function mapNodes(
+  fragment: Fragment,
+  fn: (node: PmNode) => PmNode | null,
+  join = (nodes: PmNode[]) => nodes,
+): Fragment {
   const out: PmNode[] = []
   fragment.forEach((node) => {
-    const mapped = fn(node.content.size ? node.copy(mapNodes(node.content, fn)) : node)
+    const mapped = fn(node.content.size ? node.copy(mapNodes(node.content, fn, join)) : node)
     if (mapped) out.push(mapped)
   })
-  return Fragment.from(out)
+  return Fragment.from(join(out))
 }
 
 /** What other programs get of a copy: no text or block that is marked as deleted. */
 const withoutDeleted = (fragment: Fragment) =>
-  mapNodes(fragment, (node) => {
-    const { blockRevision, rowRevision } = node.attrs
-    const deleted =
-      node.marks.some((mark) => mark.type.name === 'del') ||
-      blockRevision?.kind === 'del' ||
-      rowRevision?.kind === 'del' ||
-      (node.type.spec.tableRole === 'table' && !node.childCount)
-    return deleted ? null : node
-  })
+  mapNodes(
+    fragment,
+    (node) => {
+      const { blockRevision, rowRevision } = node.attrs
+      const deleted =
+        node.marks.some((mark) => mark.type.name === 'del') ||
+        blockRevision?.kind === 'del' ||
+        rowRevision?.kind === 'del' ||
+        (node.type.spec.tableRole === 'table' && !node.childCount)
+      return deleted ? null : node
+    },
+    (nodes) =>
+      joinDeletedMarks(
+        nodes,
+        (node) => !node.childCount,
+        (first, next) => next.copy(first.content.append(next.content)),
+      ),
+  )
 
 /** clipboardTextSerializer: '' leaves a copy without deletions to Tiptap's own. */
 export function copiedText({ content }: Slice, view: EditorView): string {
