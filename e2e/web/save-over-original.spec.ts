@@ -19,8 +19,7 @@ test.skip(({ browserName }) => browserName !== 'chromium', 'only Chromium has th
 
 const enc = (text: string) => new TextEncoder().encode(text)
 // our encoder's file (packages/audio-core/tests/mp3-native.test.ts), not made here: its import.meta
-// rules out a static import, and import() fails in a run where another spec imports its
-// `../model` statically, as Playwright compiles a file once per run, to CommonJS or ES module
+// rules out a static import
 const monoMp3 = readFileSync(
   join(__dirname, '../../packages/audio-core/tests/fixtures/tone-1s-mono-22050-64.mp3'),
 )
@@ -59,7 +58,9 @@ async function onDisk(page: Page, name: string): Promise<Buffer | null> {
   return bytes && Buffer.from(bytes)
 }
 
-const dirty = (page: Page) => page.locator('.tab[aria-selected="true"] .dirty-dot')
+// a running Save shows its ring in the dot's place: hidden only once the file is written too
+const dirty = (page: Page) =>
+  page.locator('.tab[aria-selected="true"]').locator('.dirty-dot, .tab-saving')
 
 /** Reverses the open sound and waits for its recovery copy, a WAV whatever the file is. */
 async function reverse(page: Page, copy: string) {

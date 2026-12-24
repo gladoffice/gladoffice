@@ -597,13 +597,11 @@ belongs to the shared panel. The factory supplies this behavior but is not mount
 
 From the MCP test pass of 2026-10-28 (Docs and document conversions):
 
-- A tracked whole-block deletion is a block deletion: the Track Changes recorder never
-  compares a deleted (or moved) block with the block that slid into its place, so no
-  formatting change is recorded instead. A whole inserted or deleted paragraph is saved
+- A tracked deletion of a whole paragraph or block is recorded as that, never as a formatting
+  change of the one that slid into its place (docs-word-fidelity.md, 10, Recording). A whole inserted or deleted paragraph is saved
   as Word writes it (each run in `w:ins` / `w:del`, deleted text as `w:delText`, the
   paragraph mark marked in `w:pPr/w:rPr`), never as a `w:del` around a `w:p`, which Word
-  reports as damaged and LibreOffice drops. The parser reads that form back as one block
-  revision. A whole inserted or deleted table carries the mark on every row
+  reports as damaged and LibreOffice drops. It reads back on the runs and the mark. A whole inserted or deleted table carries the mark on every row
   (`w:trPr/w:ins`, `w:del`) and on its paragraphs and runs, which is Word's form; a wrapper
   around `w:tbl` is only read, from older files. A table all of whose rows one author
   inserted (or deleted) reads back as one block revision. Another reviewer's marks inside

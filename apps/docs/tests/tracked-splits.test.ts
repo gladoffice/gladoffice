@@ -3,12 +3,16 @@
 // Splits and joins while tracking): real docxIndex values, saved, reopened and settled.
 import {
   acceptAllRevisions,
+  acceptCurrentRevision,
+  applyRevisionsBy,
   collectRevisions,
   rejectAllRevisions,
   rejectCurrentRevision,
 } from '@gladoffice/docs-core/editor/revisions'
 import type { Editor } from '@tiptap/core'
 import { Fragment, Slice } from '@tiptap/pm/model'
+import { Plugin } from '@tiptap/pm/state'
+import { CellSelection } from '@tiptap/pm/tables'
 import { describe, expect, it } from 'vitest'
 import { after, editAndSave, run, saved } from './helpers/checked-save'
 
@@ -66,6 +70,200 @@ async function outcomes(body: string, edit: (editor: Editor) => void) {
   }
 }
 
+describe("a paragraph with another author's pending format", () => {
+  const first = '<w:jc w:val="right"/>'
+  const change = `<w:pPrChange w:id="4" w:author="Bob" w:date="2026-12-01T00:00:00Z"><w:pPr>${first}</w:pPr></w:pPrChange>`
+  const FORMATS = {
+    heading: '<w:pStyle w:val="Heading1"/>',
+    alignment: '<w:jc w:val="center"/>',
+    list: '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>',
+  }
+  const EDITS: Record<string, (editor: Editor) => void> = {
+    'a join with the one before': (editor) => {
+      editor.commands.setTextSelection({
+        from: after(editor, 'Before'),
+        to: after(editor, 'Bobs', 0),
+      })
+      editor.commands.deleteSelection()
+    },
+    'a paste of paragraphs': (editor) => {
+      caret(editor, 'Bobs', 2)
+      paste(editor, 'P', 'Q')
+    },
+  }
+  const paragraphs = (editor: Editor) =>
+    editor.state.doc.children.map(({ type, attrs, textContent }) => [
+      type.name,
+      attrs.align,
+      attrs.pPrChange,
+      textContent,
+    ])
+  for (const [name, pPr] of Object.entries(FORMATS)) {
+    const body = p('Before') + p('Bobs', pPr + change) + p('Tail')
+    for (const [what, edit] of Object.entries(EDITS))
+      it(`keeps Bob's ${name} and his record of it through ${what}`, async () => {
+        const { xml } = saved(
+          await editAndSave(body, (editor) => {
+            const before = paragraphs(editor)
+            track(editor)
+            edit(editor)
+            applyRevisionsBy(editor, 'Me', 'reject')
+            expect(paragraphs(editor)).toEqual(before)
+            edit(editor)
+          }),
+        )
+        expect(xml.match(/<w:pPrChange [^>]*>.*?<\/w:pPrChange>/g)).toEqual([change])
+        expect(xml).toContain(pPr)
+      })
+
+    it(`with Bob's ${name}, given another format, has one record: the last author's, of the first properties`, async () => {
+      const { xml } = saved(
+        await editAndSave(body, (editor) => {
+          track(editor)
+          caret(editor, 'Bobs', 2)
+          const type = editor.state.selection.$from.parent.type.name
+          editor.commands.updateAttributes(type, { align: 'both' })
+        }),
+      )
+      const records = xml.match(/<w:pPrChange [^>]*>.*?<\/w:pPrChange>/g)
+      expect(records).toHaveLength(1)
+      expect(records![0]).toContain('w:author="Me"')
+      expect(records![0]).toContain(`<w:pPr>${first}</w:pPr>`)
+      await editAndSave(xml.slice('<w:body>'.length), (editor) => {
+        rejectAllRevisions(editor)
+        expect(paragraphs(editor)[1]).toEqual(['docParagraph', 'right', null, 'Bobs'])
+      })
+    })
+  }
+})
+
+describe('formatted text', () => {
+  const by = (id: number) => `w:id="${id}" w:author="Bob" w:date="2026-12-01T00:00:00Z"`
+  const styled = (text: string, rPr = '<w:b/>') =>
+    run(text).replace('<w:r>', `<w:r><w:rPr>${rPr}</w:rPr>`)
+  const struck = (xml: string) =>
+    `<w:del ${by(1)}>${xml.replace(/w:t(?=[ >])/g, 'w:delText')}</w:del>`
+  const changes = (editor: Editor) => {
+    const { doc } = editor.state
+    return collectRevisions(doc).map(
+      (r) => `${r.kind} ${r.author} ${doc.textBetween(r.from, r.to)}`,
+    )
+  }
+  const marked = `<w:p><w:pPr><w:rPr><w:ins ${by(3)}/></w:rPr></w:pPr><w:ins ${by(4)}>${run('new')}</w:ins></w:p>`
+  const centred = `<w:p><w:pPr><w:jc w:val="center"/><w:pPrChange ${by(5)}><w:pPr/></w:pPrChange></w:pPr>${run('Two')}</w:p>`
+
+  for (const [name, title, settle, left] of [
+    ['Accept All', struck(styled('Title')), acceptAllRevisions, ['', 'new', 'Two']],
+    ['Reject All', `<w:ins ${by(1)}>${styled('Title')}</w:ins>`, rejectAllRevisions, ['', 'Two']],
+  ] as const)
+    it(`that ${name} takes out of a selected paragraph leaves no change behind`, async () => {
+      const { xml } = saved(
+        await editAndSave(`<w:p>${title}</w:p>${marked}${centred}`, (editor) => {
+          track(editor)
+          select(editor, 'Title', 'Title')
+          // whatever a plugin appends to it is part of it
+          const appendTransaction: Plugin['spec']['appendTransaction'] = (trs, _old, { tr }) =>
+            trs.some((t) => t.getMeta('trackIgnore'))
+              ? tr.setNodeAttribute(0, 'keepNext', true)
+              : null
+          editor.registerPlugin(new Plugin({ appendTransaction }))
+          settle(editor)
+          expect(lines(editor)).toEqual(left)
+          expect(changes(editor)).toEqual([])
+        }),
+      )
+      expect(xml).not.toMatch(/<w:(?:ins|del|pPrChange)\b/)
+    })
+
+  it('selected when Undo goes back to an empty paragraph leaves no change behind', async () => {
+    await editAndSave(`<w:p>${styled('One')}</w:p><w:p/>${marked}`, (editor) => {
+      track(editor)
+      const before = changes(editor)
+      editor.commands.setTextSelection(6)
+      press(editor, 'Enter')
+      select(editor, 'One', 'One')
+      editor.view.dispatch(editor.state.tr.insertText('x'))
+      expect(changes(editor)).not.toEqual(before)
+      while (editor.commands.undo());
+      expect(changes(editor)).toEqual(before)
+    })
+  })
+
+  it('is listed apart from its insertion or deletion, and settled with it or alone', async () => {
+    const body = p('One two three') + `<w:p><w:ins ${by(1)}>${run('Bob wrote')}</w:ins></w:p>`
+    const edited = (editor: Editor) => {
+      track(editor)
+      select(editor, 'two', 'two')
+      editor.commands.toggleMark('bold')
+      editor.commands.deleteSelection()
+      select(editor, 'wrote', 'wrote')
+      editor.commands.toggleMark('bold')
+      expect(changes(editor)).toEqual([
+        'del Me two',
+        'rPrChange Me two',
+        'ins Bob Bob wrote',
+        'rPrChange Me wrote',
+      ])
+    }
+    const { accepted, rejected } = await outcomes(body, edited)
+    expect([accepted.lines, rejected.lines]).toEqual([
+      ['One  three', 'Bob wrote'],
+      ['One two three', ''],
+    ])
+    expect(accepted.xml).toMatch(/<w:b\/>.*wrote/)
+    expect(rejected.xml).not.toContain('<w:b/>')
+    await editAndSave(body, (editor) => {
+      edited(editor)
+      caret(editor, 'two', 1)
+      rejectCurrentRevision(editor)
+      expect(changes(editor)[0]).toBe('rPrChange Me two')
+      acceptCurrentRevision(editor)
+      expect(changes(editor)).toEqual(['ins Bob Bob wrote', 'rPrChange Me wrote'])
+    })
+  })
+
+  it('with a line break, and with a Chinese font, goes back whole', async () => {
+    const font = '<w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:eastAsia="SimSun"/>'
+    const record = `<w:rPrChange ${by(2)}><w:rPr>${font}</w:rPr></w:rPrChange>`
+    const broken = styled('two', font).replace('</w:t>', '</w:t><w:br/>')
+    const body = (rPr: string) => `<w:p>${broken}</w:p><w:p>${styled('Three', rPr)}</w:p>`
+    let want: unknown
+    await editAndSave(body(font), (editor) => {
+      want = editor.getJSON().content
+    })
+    await editAndSave(body(font.replace('SimSun', 'KaiTi') + record), (editor) => {
+      track(editor)
+      const range = { from: 1, to: 5 }
+      editor.commands.setTextSelection(range)
+      editor.commands.toggleMark('bold')
+      const kaiti = { font: 'KaiTi', eastAsiaFont: 'KaiTi', eaSlotEmpty: false }
+      editor.commands.updateAttributes('docTextStyle', kaiti)
+      expect(collectRevisions(editor.state.doc)[0]).toMatchObject({ ...range, kind: 'rPrChange' })
+      rejectAllRevisions(editor)
+      expect(editor.getJSON().content).toEqual(want)
+    })
+  })
+
+  it('takes back every property when its new format is rejected', async () => {
+    const own =
+      '<w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:szCs w:val="30"/><w:lang w:val="fr-FR"/>'
+    const reformatted = `<w:b/><w:lang w:val="de-DE"/><w:rPrChange ${by(2)}><w:rPr>${own}</w:rPr></w:rPrChange>`
+    const { xml } = saved(
+      await editAndSave(
+        `<w:p>${styled('One two', own)}</w:p><w:p>${styled('Three', reformatted)}</w:p>`,
+        (editor) => {
+          track(editor)
+          select(editor, 'two', 'two')
+          editor.commands.toggleMark('bold')
+          rejectAllRevisions(editor)
+        },
+      ),
+    )
+    const formats = xml.match(/<w:rPr>.*?<\/w:rPr>/g)!
+    expect([...new Set(formats)]).toEqual([`<w:rPr>${own}</w:rPr>`])
+  })
+})
+
 describe("a deletion of another author's pending block", () => {
   const cell = (text: string) =>
     `<w:tc><w:tcPr><w:tcW w:w="900" w:type="dxa"/></w:tcPr>${p(text)}</w:tc>`
@@ -84,13 +282,16 @@ describe("a deletion of another author's pending block", () => {
   const changes = (editor: Editor) =>
     collectRevisions(editor.state.doc).map((r) => `${r.kind} ${r.author}`)
 
-  for (const [name, block] of Object.entries({ table: INSERTED, paragraph: PARAGRAPH }))
+  for (const [name, block, struck, pending] of [
+    ['table', INSERTED, 'blockDel Me', 'blockIns Bob'],
+    ['paragraph', PARAGRAPH, 'both Me', 'ins Bob'],
+  ] as const)
     it(`marks the ${name}, and rejecting it leaves the insertion pending`, async () => {
       const body = p('First') + block + p('Tail', '<w:jc w:val="center"/>')
       const { xml } = saved(
         await editAndSave(body, (editor) => {
           deleteSecond(editor)
-          expect(changes(editor)).toEqual(['blockDel Me'])
+          expect(changes(editor)).toEqual([struck])
         }),
       )
       expect(xml).toMatch(/<w:ins [^>]*w:author="Bob"/)
@@ -100,7 +301,7 @@ describe("a deletion of another author's pending block", () => {
           deleteSecond(editor)
           editor.commands.setTextSelection(after(editor, 'First') + 3)
           rejectCurrentRevision(editor)
-          expect(changes(editor)).toEqual(['blockIns Bob'])
+          expect(changes(editor)).toEqual([pending])
         }),
       )
       expect(back.xml).toMatch(/<w:ins [^>]*w:author="Bob"/)
@@ -214,30 +415,27 @@ describe('Enter while tracking', () => {
     expect(rejected.xml).toContain('<w:jc w:val="center"/>')
   })
 
-  it('inside a paragraph loses and repeats no text', async () => {
-    const { xml, rejected } = await outcomes(BODY, (editor) => {
+  it('inside a paragraph records the new mark', async () => {
+    const { xml, accepted, rejected } = await outcomes(BODY, (editor) => {
       caret(editor, 'Beta')
       press(editor, 'Enter')
     })
-    expect(xml).not.toMatch(/<w:(?:ins|del)\b/)
-    expect(rejected.lines).toEqual(['Alpha one.', 'Beta', ' two.', 'Tail'])
+    expect(xml.match(/<w:(?:ins|del)\b/g)).toEqual(['<w:ins'])
+    expect(accepted.lines).toEqual(['Alpha one.', 'Beta', ' two.', 'Tail'])
+    expect(rejected.lines).toEqual(BEFORE)
   })
 
-  it('inside, at the start and at the end of a list item loses no text on Reject All', async () => {
+  it('inside, at the start and at the end of a list item leaves the item on Reject All', async () => {
     const item = (text: string) =>
       p(text, '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>')
     const body = item('Item one') + item('Item two') + p('Tail')
-    for (const [offset, left] of [
-      [4, ['Item', ' one', 'Item two', 'Tail']],
-      [0, ['Item one', 'Item two', 'Tail']],
-      [8, ['Item one', 'Item two', 'Tail']],
-    ] as const) {
+    for (const offset of [0, 4, 8]) {
       const { rejected, xml } = await outcomes(body, (editor) => {
         caret(editor, 'Item one', offset)
         press(editor, 'Enter')
       })
       expect(xml).not.toContain('<w:del')
-      expect(rejected.lines, String(offset)).toEqual(left)
+      expect(rejected.lines, String(offset)).toEqual(['Item one', 'Item two', 'Tail'])
     }
   })
 
@@ -312,24 +510,26 @@ describe('a deletion over paragraphs while tracking', () => {
       })
   })
 
-  it('Backspace at the start of a paragraph of the file joins nothing', async () => {
-    const { xml, rejected } = await outcomes(BODY, (editor) => {
+  it('Backspace at the start of a paragraph strikes the mark before it', async () => {
+    const { xml, accepted, rejected } = await outcomes(BODY, (editor) => {
       caret(editor, 'Beta', 0)
       press(editor, 'Backspace')
       expect(editor.state.selection.from).toBe(after(editor, 'Alpha one.'))
     })
-    expect(xml).not.toMatch(/<w:(?:ins|del)\b/)
+    expect(xml).toMatch(/<w:rPr><w:del [^>]*\/><\/w:rPr>/)
+    expect(accepted.lines).toEqual(['Alpha one.Beta two.', 'Tail'])
     expect(rejected.lines).toEqual(BEFORE)
+    expect(rejected.xml).toContain('<w:jc w:val="center"/>')
   })
 
-  it('strikes the text once and keeps the paragraphs apart', async () => {
+  it('strikes the text and the mark between, and the paragraphs stay on show', async () => {
     const { xml, accepted, rejected } = await outcomes(BODY, (editor) => {
       select(editor, 'one', 'Beta')
       press(editor, 'Backspace')
       expect(lines(editor)).toEqual(BEFORE)
     })
     expect(xml.match(/<w:delText/g)).toHaveLength(2)
-    expect(accepted.lines).toEqual(['Alpha ', ' two.', 'Tail'])
+    expect(accepted.lines).toEqual(['Alpha  two.', 'Tail'])
     expect(rejected.lines).toEqual(BEFORE)
     expect(rejected.xml.match(/<w:jc w:val="center"\/>/g)).toHaveLength(1)
   })
@@ -340,7 +540,7 @@ describe('a deletion over paragraphs while tracking', () => {
       press(editor, 'Backspace')
       expect(lines(editor)).toEqual(BEFORE)
     })
-    expect(accepted.lines).toEqual(['Alpha ', 'il'])
+    expect(accepted.lines).toEqual(['Alpha il'])
     expect(rejected.lines).toEqual(BEFORE)
   })
 
@@ -361,7 +561,7 @@ describe('a deletion over paragraphs while tracking', () => {
         'new',
       )
     })
-    expect(accepted.lines).toEqual(['Alpha new', ' two.', 'Tail'])
+    expect(accepted.lines).toEqual(['Alpha new two.', 'Tail'])
     expect(rejected.lines).toEqual(BEFORE)
   })
 
@@ -379,6 +579,29 @@ describe('a deletion over paragraphs while tracking', () => {
     expect(rejected.lines).toEqual(['Cell oneCell two', 'Tail'])
   })
 
+  it('of the text of several selected cells is recorded in each', async () => {
+    const cell = (content: string) =>
+      `<w:tc><w:tcPr><w:tcW w:w="2000" w:type="dxa"/></w:tcPr>${content}</w:tc>`
+    const body = `<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="2000"/><w:gridCol w:w="2000"/><w:gridCol w:w="2000"/></w:tblGrid><w:tr>${cell(p('one') + p('more'))}${cell(p('two'))}${cell(p('three'))}</w:tr></w:tbl>${p('Tail')}`
+    const { xml, accepted, rejected } = await outcomes(body, (editor) => {
+      const at = (text: string) => {
+        const $pos = editor.state.doc.resolve(after(editor, text))
+        return $pos.before($pos.depth - 1)
+      }
+      const cells = CellSelection.create(editor.state.doc, at('one'), at('two'))
+      editor.view.dispatch(editor.state.tr.setSelection(cells))
+      press(editor, 'Delete')
+      expect(lines(editor)).toEqual(['onemoretwothree', 'Tail'])
+    })
+    expect(xml.match(/<w:delText[^>]*>[^<]*/g)?.map((s) => s.replace(/.*>/, ''))).toEqual([
+      'one',
+      'more',
+      'two',
+    ])
+    expect(accepted.lines).toEqual(['three', 'Tail'])
+    expect(rejected.lines).toEqual(['onemoretwothree', 'Tail'])
+  })
+
   it('is undone in one step', async () => {
     await editAndSave(BODY, (editor) => {
       track(editor)
@@ -392,6 +615,24 @@ describe('a deletion over paragraphs while tracking', () => {
 })
 
 describe('Backspace behind struck text', () => {
+  it('and Delete before it step over a struck paragraph mark, then take the next character', async () => {
+    for (const [key, left] of [
+      ['Backspace', ['Alpha oneBeta two.', 'Tail']],
+      ['Delete', ['Alpha one.eta two.', 'Tail']],
+    ] as const) {
+      const { accepted, rejected } = await outcomes(BODY, (editor) => {
+        caret(editor, key === 'Delete' ? 'Alpha one.' : 'Beta', key === 'Delete' ? undefined : 0)
+        press(editor, key)
+        if (press(editor, key)) return
+        // between two live characters the browser deletes itself
+        const at = editor.state.selection.from
+        editor.view.dispatch(editor.state.tr.delete(at - 1, at))
+      })
+      expect(accepted.lines, key).toEqual(left)
+      expect(rejected.lines, key).toEqual(BEFORE)
+    }
+  })
+
   it('deletes a whole emoji, and Reject All puts it back', async () => {
     const family = '👨‍👩‍👧'
     const { xml, accepted, rejected } = await outcomes(p(`Hi 👍🏽${family}x`), (editor) => {

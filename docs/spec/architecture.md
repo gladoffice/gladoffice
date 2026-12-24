@@ -1096,7 +1096,20 @@ chunk goes wherever its worker goes, its lazy parts too`.
 be searched again offline`). It also precaches its own registration and takeover module
   (`apps/web/src/service-worker.ts`, loaded after first paint): a page whose release was
   replaced while the worker was never cached on use can still take the newest worker over,
-  not reload into the old release. The shelf still executes only after first paint;
+  not reload into the old release. What else the shell and an editor frame's bootstrap can load
+  late, it precaches too: the build follows their import()s, stops at the editors (their own
+  lists hold their parts) and lists the files (`apps/web/config/late-shell.ts`), so the first
+  save to a picked file, a file with a password, a toast or Settings works offline without
+  having been used online. `LEFT_OUT` there names, each with its reason, what is not
+  precached: AI, the libraries, conversions, the package-folder formats, what an editor's
+  list holds, and command search, which works offline from the start only in Sheets and Audio. A
+  chunk several import()s share is left out only when all of them are. Another language's texts are not either: the worker keeps the ones shown, and
+  English stands in. A late part over 40 KB that neither `LEFT_OUT` nor `KEPT_LARGE` names
+  fails the build. Acceptance (`apps/web/tests/late-shell.test.ts`):
+  `what the shell can load late is precached, up to the editors, other languages and the parts left out`,
+  `a large late part that neither list names fails the build`,
+  `a chunk several import()s share is left out only when all of them are`; (E2E, `e2e/web/offline.spec.ts`)
+  `the first save to a picked file works offline in Docs`. The shelf still executes only after first paint;
   template documents and images remain cached on use. It caches editor chunks after first use (it
   answers with the network response as its bytes arrive and stores the copy meanwhile,
   so the shell's download progress moves: `answers a build file before its cached
@@ -2457,8 +2470,9 @@ commit}}` (`files`: how many it holds; `commit`: the commit of `gladoffice/asset
       `GLADOFFICE_ASSETS_CLONE`) in place of the links; a fetch then leaves the group alone.
       `bun run assets:save templates` mirrors the sources back into the clone, deletions
       too; it refuses when that would undo a change of the clone (uncommitted, or committed
-      since the edit began), unless `--replace`. After the commit there, `bun run assets:pack
---snapshot templates` refuses unless the clone is clean and equal, rebuilds the index,
+      since the edit began), or when the clone holds the group and the checkout has no record
+      of the commit its edit began from, unless `--replace`. After the commit there, `bun run
+assets:pack --snapshot templates` refuses unless the clone is clean and equal, rebuilds the index,
       compares the picture names with those of the pack pinned before (Pictures site), writes
       the pack, pins it and replaces the copies with links. `music` is the same; until its first
       `save` the clone holds no file of it, and `edit` copies from the store.

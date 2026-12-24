@@ -44,12 +44,15 @@ const write =
  * the show page's: the app cannot see a key pressed in the frame, so the page tells it of F6,
  * the way out of the editor (docs/spec/accessibility.md, No trap; @gladoffice/ui/region-keys).
  * After the write: document.open takes the page's listeners off. What scrolls is a Tab stop,
- * so the keys scroll it (What only scrolls is a Tab stop); a page that fits its frame is none
+ * so the keys scroll it (What only scrolls is a Tab stop); a page that fits its frame is none.
+ * Not in Firefox, where the page of a frame takes Tab and the keys scroll it anyway: with a
+ * tabindex on the root of a page without links, Shift+Tab never leaves it
  */
 const showPage =
   `function (data) { (${write})(data); addEventListener('keydown', function (event) {` +
   " if (event.key !== 'F6' || event.altKey || event.metaKey) return; event.preventDefault();" +
   " parent.postMessage({ type: 'gladoffice-content-leave' }, '*') });" +
+  " if (navigator.userAgent.includes('Firefox/')) return;" +
   ' var root = document.documentElement; function stop() {' +
   ' if (root.scrollHeight > root.clientHeight || root.scrollWidth > root.clientWidth) root.tabIndex = 0;' +
   " else root.removeAttribute('tabindex') }" +

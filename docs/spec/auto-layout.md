@@ -731,8 +731,9 @@ its words whole`. Korean text (`:lang(ko)`) uses `word-break: keep-all` at every
   with `overflow-wrap: anywhere` for a word too long to fit on its own.
 - **Nav**: a group with `collapse` at a breakpoint is drawn there as
   `<details class="al-menu">` with a `<summary>` menu button (`aria-label`: "Menu" in the
-  document's language) listing its link children; its own children are hidden at that
-  breakpoint. The menu needs no script; a few lines close an open
+  document's language) listing its link children, an external one opening in a new tab as in the nav (`an external
+link in the collapsed menu opens in a new tab, as in the nav`); its own children are hidden at
+  that breakpoint. The menu needs no script; a few lines close an open
   menu on Esc and return the focus to its button. Owner findings, 2026-11-03:
   - _Colours_: the panel is the ground the nav's links are drawn on (the shape under its first
     link, else the page's colour) and the links keep their colour; in each scheme a pair under

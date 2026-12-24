@@ -23,14 +23,21 @@ it('an export leaves out hidden text and what Track Changes deleted, rows and ta
       line(text('Kept '), text('SECRET', hidden), text('GONE', del), text('end')),
       { type: 'docTable', content: [row('Row A'), row('Row B', rowDel)] },
       { type: 'docTable', content: [row('Row C', rowDel)] },
-      { ...line(text('Block')), attrs: { blockRevision: { kind: 'del' } } },
+      { type: 'docProtected', attrs: { blockRevision: { kind: 'del' } } },
+      { ...line(text('Gone', del)), attrs: { paraMarkDel: '{}' } },
+      { ...line(text('Joined ')), attrs: { paraMarkDel: '{}' } },
+      line(text('text')),
     ],
   }
   expect(readerContent(doc)).toEqual({
     type: 'doc',
-    content: [line(text('Kept '), text('end')), { type: 'docTable', content: [row('Row A')] }],
+    content: [
+      line(text('Kept '), text('end')),
+      { type: 'docTable', content: [row('Row A')] },
+      line(text('Joined '), text('text')),
+    ],
   })
-  expect(documentPlainText(doc).text).toBe('Kept end\nRow A\n')
+  expect(documentPlainText(doc).text).toBe('Kept end\nRow A\nJoined text\n')
   expect(hasHiddenText(doc)).toBe(true)
   expect(hasHiddenText({ type: 'doc', content: [line(text('Kept'), text('GONE', del))] })).toBe(
     false,

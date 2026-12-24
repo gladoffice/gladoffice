@@ -18,7 +18,12 @@ export async function startRecording(
   onLevel: (level: number) => void,
   signal?: AbortSignal,
 ): Promise<Recording> {
-  const stream = await openMicrophone()
+  // the browser's voice processing takes a held note for noise and turns it down
+  const stream = await openMicrophone({
+    echoCancellation: false,
+    noiseSuppression: false,
+    autoGainControl: false,
+  })
   // the editor closed while the browser asked: the microphone is released, nothing records
   if (signal?.aborted) {
     releaseMicrophone(stream)

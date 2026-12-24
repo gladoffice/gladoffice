@@ -399,6 +399,7 @@ export default {
   Starts: 'เริ่ม',
   'With the page': 'พร้อมกับหน้า',
   'On click': 'เมื่อคลิก',
+  'On click of {name}': 'เมื่อคลิก {name}',
   Duration: 'ระยะเวลา',
   Delay: 'หน่วงเวลา',
   Preview: 'ตัวอย่าง',

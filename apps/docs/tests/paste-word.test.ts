@@ -189,6 +189,7 @@ it('a header names the pictures a Word paste leaves out', async () => {
   })
   strip.editor.view.pasteHTML(word(p(`Before ${img(1)}`)), new Event('paste') as ClipboardEvent)
   expect(strip.editor.getText()).toContain('Before')
+  await vi.waitUntil(() => said.length, 15000)
   expect(said).toEqual([expect.stringMatching(/^Some images are missing/)])
   strip.discard()
 })

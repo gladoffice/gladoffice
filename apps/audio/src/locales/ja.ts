@@ -90,6 +90,7 @@ export default {
   transport: '再生',
   microphoneBlocked:
     'ブラウザーによってマイクがブロックされました。アドレスバーでこのサイトのマイクを許可してから、もう一度「録音」を押してください。',
+  recordingNotKept: '録音は保持されませんでした。',
   savedAsWav:
     'このブラウザーでは{format}ファイルを保存できないため、音声は{name}として保存されます。',
   damaged: '{name}は空か、破損しています。',

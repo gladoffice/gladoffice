@@ -43,7 +43,7 @@ afterEach(() => {
   for (const editor of liveEditors.splice(0)) editor.destroy()
 })
 
-/** 0 live | 1 fully del-marked | 2 live + del tail | 3 blockRevision del */
+/** 0 live | 1 fully del-marked | 2 live + del tail | 3 deleted with its mark */
 function createEditor(): Editor {
   const editor = new Editor({
     element: document.createElement('div'),
@@ -55,8 +55,8 @@ function createEditor(): Editor {
         para(delText('Old reference 74.')),
         para(text('New text '), delText('old tail')),
         {
-          ...para(text('Old block reference 75.')),
-          attrs: { docxIndex: null, blockRevision: { kind: 'del', ...REV } },
+          ...para(delText('Old block reference 75.')),
+          attrs: { docxIndex: null, paraMarkDel: JSON.stringify(REV) },
         },
       ],
     },

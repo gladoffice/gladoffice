@@ -15,6 +15,8 @@ import {
   setup,
   sine,
   soundFile,
+  sources,
+  ui,
 } from './harness'
 
 setup()
@@ -56,6 +58,20 @@ describe('audio Effects dialog', () => {
     expect(peak(out!, 0, 3900)).toBeCloseTo(0.2, 2)
     click('quick.undo')
     expect(peak((await saved())[0]!, 4000, 12000)).toBeCloseTo(0.2, 2)
+  })
+
+  it('Cancel before a Preview is ready leaves it silent', async () => {
+    await withSound(sine(440, 1, 0.2))
+    const working = () => ui.host.querySelector('.au-status')
+    for (const cancel of [true, false]) {
+      await effectDialog('effect.gain')
+      click('dialog.effect.preview')
+      expect(working()).not.toBeNull()
+      if (cancel) click('dialog.effect.cancel')
+      await expect.poll(working, { timeout: 10000 }).toBeNull()
+      // the Preview that was not cancelled plays
+      expect(sources).toHaveLength(cancel ? 0 : 1)
+    }
   })
 
   it('Normalize brings the whole track to the peak asked, Undo restores the original peak', async () => {

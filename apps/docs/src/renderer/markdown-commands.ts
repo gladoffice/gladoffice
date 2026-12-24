@@ -143,7 +143,7 @@ function copiedBlock(node: PmNode, ids: Map<string, string>): PmNode {
     'blockRevision',
     'pPrChange',
     'paraMarkDel',
-    'moveRevision',
+    'paraMarkIns',
   ]) {
     if (key in attrs) attrs[key] = null
   }

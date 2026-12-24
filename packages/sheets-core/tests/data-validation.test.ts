@@ -1,6 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { dvRuleModel, dvRuleSummary, fileDvRuleModel } from '../src/data-validation'
+import {
+  dvRuleModel,
+  dvRuleSummary,
+  fileDvRuleModel,
+  iso1904,
+  serial1904,
+} from '../src/data-validation'
+
+describe('iso1904', () => {
+  it('reads back what serial1904 writes, and leaves other text as it is', () => {
+    for (const iso of ['1904-01-01', '2026-01-01', '2026-12-31 12:00:07', '9999-12-31'])
+      expect(iso1904(serial1904(iso))).toBe(iso)
+    for (const text of ['', ' ', '=B1', '2026-01-01', '-1', '1e9']) expect(iso1904(text)).toBe(text)
+  })
+})
 
 describe('fileDvRuleModel', () => {
   it('reads a literal list "1,0" as the dropdown the file holds, with its messages', () => {

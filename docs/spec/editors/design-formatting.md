@@ -448,6 +448,9 @@ through saves`.
   Transform (text toolbar) offers PowerPoint's warp gallery, each warp previewed by its
   lines, and No Transform. `<a:prstTxWarp>` imports and exports both ways; a warped box
   keeps its size.
+- **Letter case.** Warped text shows uppercase, lowercase and capitalize as other text does, on
+  the canvas and in the SVG export (`WordArt draws lowercase and capitalize as other text does,
+along a path and in an envelope`, `warp.test.ts`).
 - **Acceptance:** `twelve WordArt styles combine fill, outline and shadow in theme
 colours`, `a WordArt style restyles the whole box`, `a WordArt outline and shadow
 round-trip through PowerPoint`, `arches, circles and waves draw along their path`,

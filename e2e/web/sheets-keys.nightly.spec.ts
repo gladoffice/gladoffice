@@ -4,7 +4,10 @@
 // through the grid's debug API. Not in WebKit: the Excel key set differs per platform
 // (Univer reads Cmd as Ctrl on a Mac, sheets-focus.spec.ts).
 import { expect, test } from '@playwright/test'
+import { allowClipboard, clipboardTestOptions } from './helpers'
 import { api, fill, newSheet, select, selection } from './sheets-nightly-helpers'
+
+test.use(clipboardTestOptions)
 
 test.skip(({ browserName }) => browserName === 'webkit', 'Univer reads Cmd as Ctrl there')
 
@@ -199,7 +202,7 @@ test('Sheets Shift+F2 opens the note editor on the active cell', async ({ page }
 })
 
 test('Sheets Ctrl+Shift+V pastes the copied values only', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await allowClipboard(context)
   const frame = await newSheet(page)
   await fill(frame, 'A1', [[2]])
   await api(

@@ -50,6 +50,12 @@ const powershell = (script: string) =>
     { encoding: 'utf8' },
   ).trim()
 
+// none left, or one that ends by itself meanwhile, is no error
+const endApps = () =>
+  powershell(
+    'Get-Process gladoffice -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; exit 0',
+  )
+
 /** the window's title after its first character's code, which survives the console's code page */
 const title = (app: ChildProcess) =>
   powershell(
@@ -92,7 +98,7 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => {
   // the installer's own start of the app is no child of this test
-  powershell('Get-Process gladoffice -ErrorAction SilentlyContinue | Stop-Process -Force')
+  endApps()
   for (const child of started) child.kill()
   await rm(folder, { recursive: true, force: true, maxRetries: 20, retryDelay: 500 })
 })
@@ -173,7 +179,7 @@ test('the installer closes an app with nothing unsaved the normal way, and opens
   expect(await ended(second), 'the app quit by itself').toBe(0)
   const running = () => powershell('@(Get-Process gladoffice -ErrorAction SilentlyContinue).Count')
   await expect.poll(running, { timeout: 60_000 }).not.toBe('0')
-  powershell('Get-Process gladoffice | Stop-Process -Force')
+  endApps()
 
   // the uninstaller copies itself away and returns before it has finished
   const third = await open()

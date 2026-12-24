@@ -14,8 +14,7 @@ import type { ElementLink } from './types-link'
 export * from './types-link'
 import type { Extensible } from './types-extensions'
 import type { FontsDoc, InfoDoc } from './types-fonts'
-import type { SfxId } from '@gladoffice/music-core/sfx-ids'
-import type { DocMotion, FilmSettings, PageCamera } from './types-motion'
+import type { DocMotion, EffectSound, FilmSettings, PageCamera } from './types-motion'
 export type * from './types-motion'
 import type { DesignStates, PageDecor, PlateMarks } from './types-style'
 import type { Grainy } from './textures/grain'
@@ -368,6 +367,11 @@ export interface ElementAnimation {
   trigger: 'auto' | 'click' | 'loop' | 'hover' | 'scroll'
   /** play order on the page (ascending) */
   order: number
+  /**
+   * with `click`: the id of the element on the same page a click on which starts it, not any
+   * click (docs/spec/editors/design-slide-tools.md, Effects started by a click on an object)
+   */
+  clickOn?: string
   /** effect `path`: SVG path data (M, L, C, Z) in page px from the element's position */
   path?: string
   /** a text box's effect plays paragraph by paragraph (PowerPoint's Sequence › By Paragraph) */
@@ -389,18 +393,6 @@ export interface ElementAnimation {
   at?: number
   /** the sound it plays when it starts (docs/spec/sound-effects.md); automatic and click steps only */
   sound?: EffectSound
-}
-
-/**
- * A sound an effect or a page's transition plays (docs/spec/sound-effects.md): a built-in
- * sound's id (`@gladoffice/music-core/sfx`), or one an opened file brought, kept as it came
- */
-export type EffectSound = SfxId | ImportedSound
-
-/** a sound from an opened file: its file name and its bytes as a `data:audio/…;base64,` URL */
-export interface ImportedSound {
-  name: string
-  src: string
 }
 
 /** PowerPoint's slide transitions the show plays (`random` picks one each time) */

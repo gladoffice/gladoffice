@@ -401,6 +401,7 @@ export default {
   Starts: 'Dimulai',
   'With the page': 'Bersama halaman',
   'On click': 'Saat diklik',
+  'On click of {name}': 'Saat {name} diklik',
   Duration: 'Durasi',
   Delay: 'Jeda',
   Preview: 'Pratinjau',

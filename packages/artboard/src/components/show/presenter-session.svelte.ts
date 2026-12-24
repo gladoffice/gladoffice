@@ -22,10 +22,12 @@ import { ShowWheel } from './wheel'
 import { ShowClips } from './show-clips'
 import { showEscapeDown, showEscapeUp } from './escape-lock'
 import {
+  firedSteps,
   followLink,
   showSession,
   showSounds,
   showTimeline,
+  triggerAt,
   zoomReturn,
   type ShowStep,
   type ZoomReturn,
@@ -172,6 +174,7 @@ export class PresenterSession {
     if (to === this.show.index) return
     this.show.nav = how
     this.show.clicks = 0
+    this.show.fired = []
     this.show.zoomed = zoomed
     this.#lastViewed = this.show.index
     this.show.index = to
@@ -189,7 +192,10 @@ export class PresenterSession {
     } else if (this.nextIndex !== this.show.index) this.go(this.nextIndex, 'forward')
   }
   end = () => this.#end(this.show.index)
-  /** a click on the slide in either window: its link, as in Present, unless a tool is up */
+  /**
+   * a click on the slide in either window, unless a tool is up: its link, as in Present, else
+   * the effects a click on its element starts, in both windows
+   */
   follow = (e: MouseEvent) => {
     if (this.tools.tool !== 'arrow') return
     const { prevIndex, moves } = this
@@ -201,7 +207,13 @@ export class PresenterSession {
       if (back) this.#returns = [...this.#returns, back]
       this.go(i, how, linked?.hasAttribute('data-zoom'))
     }
-    followLink(e.target as Element, { ...place, moves, go })
+    const at = e.target as Element
+    if (followLink(at, { ...place, moves, go })) return
+    const on = triggerAt(at, this.timeline)
+    if (on === null) return
+    const fired = [...(this.show.fired ?? []), on]
+    this.#effects.steps(firedSteps(this.timeline, fired, fired.length - 1))
+    this.show.fired = fired
   }
 
   /** what each of the keys' moves does; the wheel's steps are two of them */

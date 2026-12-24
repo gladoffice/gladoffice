@@ -3,7 +3,7 @@
 import type { DOMOutputSpec, Node as PmNode } from '@tiptap/pm/model'
 import { textAlignDecl } from '../text-effects'
 import { htmlSpanAttr } from '../html-inert'
-import { pastedCellBorders } from '../paste-word'
+import { pasteReader } from '../paste-source'
 import { hexColor } from '../text-color'
 import type { TableModel } from '@gladoffice/docx-engine'
 import {
@@ -21,7 +21,7 @@ export const tableCellAttrs = {
   vAlign: { default: null as string | null },
   borders: {
     default: null as Record<string, unknown> | null,
-    parseHTML: pastedCellBorders,
+    parseHTML: (cell: HTMLElement) => pasteReader.cellBorders(cell),
   },
   rawTcPr: { default: null as string | null },
   /** tcPr w:cellIns/w:cellDel cell revision ({kind, author, ...} | null) */
