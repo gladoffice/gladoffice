@@ -69,7 +69,7 @@ export const formatVersion =
  * of them (`playback`, below).
  */
 export const editorHelpers =
-  /\/(?:packages\/(?:ui\/src\/(?:editable-target|toast-bus|styles-once|ai-mark-load|optional-load|svelte\/(?:lazy-part|reactive-strings)\.svelte)|platform\/src\/(?:escape|base64|lazy-agent-surface)|i18n\/src\/lazy-strings))\.ts$/
+  /\/(?:packages\/(?:ui\/src\/(?:editable-target|toast-bus|styles-once|ai-mark-load|optional-load|svelte\/(?:lazy-part|reactive-strings)\.svelte)|platform\/src\/(?:escape|base64|lazy-agent-surface)|i18n\/src\/lazy-strings|ooxml-repair\/src\/main-part))\.ts$/
 
 /**
  * The playback report the tab's control reads (`@gladoffice/platform/playback`, about 0.4 KB

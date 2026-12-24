@@ -12,8 +12,11 @@ export const OFFICE_PDF_EDITOR = { docx: 'docs', xlsx: 'sheets' } as const
 
 export const OFFICE_EXPORTS: ExportArea = {
   name: 'office',
-  routes: { docx: ['pdf'], xlsx: ['pdf'] },
-  notes: ['docx,xlsx → pdf (the Docs or Sheets Export PDF, in a local Chrome)'],
+  routes: { docx: ['pdf', 'zip'], xlsx: ['pdf'] },
+  notes: [
+    'docx,xlsx → pdf (the Docs or Sheets Export PDF, in a local Chrome)',
+    'docx → zip (Export Pages as Images: a PNG per page of that PDF, 192 dpi)',
+  ],
   load: () => import('./office'),
 }
 

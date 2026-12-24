@@ -53,6 +53,10 @@
 - `convert drawing.svg --to jpg|tif|bmp` (MCP `convert`, `export`): a frame in the picture formats Save As offers, with `--time`, `--width`, `--height`, `--scale`, `--background` and, for JPEG, `--quality`; a local Chrome draws it.
 - `slides read` (MCP `slides_read`) gives a shape's preset geometry as `kind` (`ellipse`, `roundRect`), the word `addElement` takes.
 - `convert`, `create` and `sheet read` (MCP `sheet_read`) of a CSV with bytes that are not valid in its encoding give the new warning `invalid_bytes`; each such byte becomes U+FFFD, as before. `sheet read` also gives `csv_truncated`, as `convert` does.
+- `convert report.docx --to zip` (MCP `convert`): Docs' Export Pages as Images, a PNG per page at 192 dpi.
+- `convert clip.glad --to remotion` (MCP `convert`, `export`): a video as the app's Remotion project, `<name>-remotion.zip`; `detail.lossy` names the motion it leaves out.
+- `convert` writes Word templates: `.docx` (also `.docm` and `.gladdoc`, without macros) to `.dotx`, and `.docm` to `.dotm` with its macros; `.potm` and `.ppsm` to `.pptm`, macros kept.
+- `pdf apply` (MCP `pdf_apply`) makes, changes and deletes form fields: `pdf_field_create` (text, checkbox, radio, dropdown, list, empty signature field), `pdf_field_update` (name, tooltip, choices, flags, rectangle, font size, colours) and `pdf_field_delete`, the in-app assistant's ops.
 - A cell's text over 32,767 characters, a CSV's field in `convert` or `create`, is cut there with the new warning `cell_text_cut`; the `.xlsx` held it whole, which Excel calls damaged.
 - `--password` for an encrypted file in `merge`, `inspect` and `clean`, and MCP `password` in `merge`, `inspect`, `clean` and `export`; what `merge` and `clean` write is encrypted under the same password. A workbook under Excel's own password, which Excel opens without asking, opens without `--password` in every command and keeps it.
 - `convert` of an encrypted file (and `export`, which runs it) says that what it wrote has no password: `detail.password_removed` and the warning `password_removed`. `export` without `--to` says `detail.encrypted` and puts `--password <pw>` in each command line.

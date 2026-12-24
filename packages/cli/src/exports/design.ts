@@ -99,6 +99,7 @@ async function produceFile(call: ExportCall): Promise<Produced> {
   if (to === 'glad') return projectFile(call)
   if (to === 'handouts') return handouts(call)
   if (to === 'astro') return astro(call)
+  if (to === 'remotion') return remotion(call)
   if (to === 'srt' || to === 'vtt') return subtitles(call, to)
   throw new CliError(EXIT.usage, `cannot export .${call.from} to .${to}`, undefined, {
     reason: 'unsupported',
@@ -319,11 +320,7 @@ async function html({ input, output, args, ctx }: ExportCall): Promise<Produced>
     { format, exact: flagBool(args, 'exact') },
   )
   warnFonts(ctx, fonts)
-  if (made.missingFonts.length)
-    ctx.warn({
-      code: 'fonts_not_embedded',
-      message: `not embedded, so other devices may show another font: ${made.missingFonts.join(', ')}`,
-    })
+  warnNotEmbedded(ctx, made.missingFonts)
   let written = output
   if (format === 'folder' && /\.html?$/i.test(output)) {
     written = output.replace(/\.html?$/i, '-html.zip')
@@ -354,11 +351,7 @@ async function svg({ input, output, args, ctx }: ExportCall): Promise<Produced> 
     missingFonts: string[]
   }>(input, ctx, 'gladofficeExportSvg', {}, pages(args))
   warnFonts(ctx, fonts)
-  if (made.missingFonts.length)
-    ctx.warn({
-      code: 'fonts_not_embedded',
-      message: `not embedded, so other devices may show another font: ${made.missingFonts.join(', ')}`,
-    })
+  warnNotEmbedded(ctx, made.missingFonts)
   let written = output
   if (made.pages > 1 && /\.svg$/i.test(output)) {
     written = output.replace(/\.svg$/i, '-svg.zip')
@@ -522,15 +515,41 @@ async function astro(call: ExportCall): Promise<Produced> {
     { name: basename(input).replace(/\.[^.]+$/, '') },
   )
   warnFonts(ctx, fonts)
-  if (made.missingFonts.length)
-    ctx.warn({
-      code: 'fonts_not_embedded',
-      message: `not embedded, so other devices may show another font: ${made.missingFonts.join(', ')}`,
-    })
+  warnNotEmbedded(ctx, made.missingFonts)
   return {
     bytes,
     ...(written !== call.output ? { output: written } : {}),
     detail: { format: 'Astro project (zip)', kind, fonts },
+  }
+}
+
+/** a Video document as a Remotion project (docs/spec/video.md, 13) */
+async function remotion(call: ExportCall): Promise<Produced> {
+  const { input, ctx } = call
+  const kind = resolveKind(await openDesign(input))
+  if (kind !== 'video')
+    throw new CliError(
+      EXIT.usage,
+      `a ${kind} cannot be exported as a Remotion project: videos can`,
+      undefined,
+      { reason: 'unsupported', suggestion: 'export it with --to hyperframes or --to mp4' },
+    )
+  const written = dialogName(call, 'zip')
+  const { bytes, made, fonts } = await headlessExport<{
+    bytes: number
+    missingFonts: string[]
+    leftOut: { name: string; what: string }[]
+  }>(input, ctx, 'gladofficeExportRemotion', {})
+  warnFonts(ctx, fonts)
+  warnNotEmbedded(ctx, made.missingFonts)
+  return {
+    bytes,
+    ...(written !== call.output ? { output: written } : {}),
+    detail: {
+      format: 'Remotion project (zip)',
+      fonts,
+      ...(made.leftOut.length ? { lossy: made.leftOut } : {}),
+    },
   }
 }
 
@@ -549,6 +568,14 @@ async function hyperframes(call: ExportCall): Promise<Produced> {
       ...(made.lossy.length ? { lossy: made.lossy } : {}),
     },
   }
+}
+
+function warnNotEmbedded(ctx: CommandContext, families: string[]): void {
+  if (families.length)
+    ctx.warn({
+      code: 'fonts_not_embedded',
+      message: `not embedded, so other devices may show another font: ${families.join(', ')}`,
+    })
 }
 
 function warnFonts(ctx: CommandContext, fonts: FontReport): void {
