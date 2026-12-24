@@ -88,12 +88,14 @@ export function setNameDefinitions(definitions: ReadonlyMap<string, string>): vo
   keepsCacheMemo.clear()
 }
 
-/// The engine reads a relative reference in a name from A1, not from the cell that uses the name.
+/// The engine reads a relative reference in a name from A1, not from the cell that uses the name,
+/// nor one to the sheet that does (`!$A$1`).
 function engineKnowsName(name: string): boolean {
   const formula = nameDefinitions.get(name.toLowerCase())
   return (
     formula !== undefined &&
     offsetFormula(formula, 1, 1) === formula &&
+    !/(?<![\p{L}\d_'])!/u.test(formula) &&
     !engineLacksFormula(formula)
   )
 }

@@ -307,13 +307,9 @@ function wrapTreeBuilder(lexer: LexerTreeBuilder): () => void {
             getValueByName(unitId: string, name: string) {
               readNow = true
               const found = names.getValueByName(unitId, name)
-              if (found) used.add(found.name)
-              return (
-                found && {
-                  ...found,
-                  formulaOrRefString: expandTables(found.formulaOrRefString, used),
-                }
-              )
+              if (!found) return null
+              used.add(found.name)
+              return { ...found, formulaOrRefString: expandTables(found.formulaOrRefString, used) }
             },
           } as never),
       )

@@ -102,6 +102,7 @@ describe('engineLacksFormula with the engine registry probe', () => {
         ['loop', 'Loop+1'],
         // read from the cell that uses the name, which the engine does not
         ['above', 'Sheet1!A1'],
+        ['here', 'CELL("filename",!$A$1)'],
         ['elsewhere', '[1]Sheet1!$A$1'],
         ['costs', 'Items[Cost]'],
         ['missing', 'FOOBARFN($A$1)'],
@@ -109,7 +110,7 @@ describe('engineLacksFormula with the engine registry probe', () => {
     )
     for (const formula of ['A1*TaxRate', 'SUM(TAXRATE, 1)', 'Total - 1'])
       expect(engineLacksFormula(formula)).toBe(false)
-    for (const name of ['Loop', 'Above', 'Elsewhere', 'Costs', 'Missing', 'Unknown'])
+    for (const name of ['Loop', 'Above', 'Here', 'Elsewhere', 'Costs', 'Missing', 'Unknown'])
       expect(engineLacksFormula(`1+${name}`)).toBe(true)
     setNameDefinitions(new Map())
     expect(engineLacksFormula('A1*TaxRate')).toBe(true)
