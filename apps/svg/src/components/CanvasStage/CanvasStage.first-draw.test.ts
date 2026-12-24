@@ -79,6 +79,23 @@ describe('first draw', () => {
     expect(drawn()).toEqual([...all, 'new'])
   })
 
+  it('a turn that took long is not followed by a larger one', async () => {
+    const { drawn, all } = open(1, 1_000, 1_000)
+    const seen: number[] = []
+    // the clock is read before and after each turn: every turn seems to take a second
+    const clock = vi
+      .spyOn(performance, 'now')
+      .mockImplementation(() => 1_000 * seen.push(drawn().length))
+    try {
+      await vi.waitFor(() => expect(drawn()).toHaveLength(all.length), slow)
+    } finally {
+      clock.mockRestore()
+    }
+    expect(seen[0]).toBe(500)
+    const added = seen.slice(1).map((count, index) => count - seen[index]!)
+    expect(Math.max(...added)).toBeLessThanOrEqual(250)
+  })
+
   it('a short drawing is drawn at once', () => {
     expect(open(1, 200, 200).drawn()).toHaveLength(401)
   })
