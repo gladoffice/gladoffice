@@ -27,6 +27,10 @@ const CHARS: Record<string, string> = {
 }
 const BREAKS: Record<string, string> = { page: '\f', column: '\v' }
 
+/** the spaces of a field's code, which the writer may write otherwise than the file */
+const CODE_SPACE = 'code '
+const codeKey = (char: string) => (/\s/.test(char) ? CODE_SPACE : `code${char}`)
+
 /** the pieces of a paragraph's XML in order; written out again they are the same bytes */
 function itemsOf(xml: string): Item[] {
   const items: Item[] = []
@@ -45,8 +49,8 @@ function itemsOf(xml: string): Item[] {
       const to = all ? tag.length : tag.search(/[ \t\r\n]*$/)
       for (const c of tag.matchAll(/&[^;]+;|[^]/gu)) {
         const char = decodeEntities(c[0])
-        const shown = code ? /\S/.test(char) : c.index >= from && c.index < to
-        add(c[0], shown ? (code ? 'code' : 'char') + char : '')
+        if (code) add(c[0], codeKey(char))
+        else add(c[0], c.index >= from && c.index < to ? `char${char}` : '')
       }
       continue
     }
@@ -79,7 +83,7 @@ function itemsOf(xml: string): Item[] {
       if (name !== 'w:fldSimple') continue
       // the same pieces as the complex field the writer makes of it, with no bytes of their own
       add('', 'w:fldCharbegin')
-      for (const char of attrs['w:instr']!.replace(/\s/g, '')) add('', `code${char}`)
+      for (const char of attrs['w:instr']!) add('', codeKey(char))
       add('', 'w:fldCharseparate')
       continue
     }
@@ -155,6 +159,9 @@ const kindOf = (item: Item) => item.key
 const lookOf = ({ key, xml, path }: Item) =>
   [key, /^(?:char|code)/.test(key) ? '' : xml, ...path.map(frameKey)].join('\n')
 const keyed = (items: readonly Item[]) => items.filter(kindOf)
+/** what both sides must have */
+const objects = (items: readonly Item[]) =>
+  items.filter((item) => item.key && !item.mark && item.key !== CODE_SPACE)
 
 /** the frames of the original beside the writer's, outermost first */
 function framePairs(own: readonly Frame[], was: readonly Frame[]): { own?: Frame; was?: Frame }[] {
@@ -214,12 +221,16 @@ export function mergeParagraph(
   const read = new Set(wasOf.values())
   if (
     written(own) !== inner ||
-    keyed(was).some((item) => !item.mark && !read.has(item)) ||
+    objects(was).some((item) => !read.has(item)) ||
     own.some(
       (item) => (item.key.startsWith('char') && !wasOf.has(item)) || item.xml.startsWith('<w:pPr'),
     )
   )
     return null
+  const readFrames = new Set([...wasOf.keys()].flatMap((item) => item.path))
+  for (const item of own)
+    if (item.key === CODE_SPACE && !wasOf.has(item) && readFrames.has(item.path.at(-1)!))
+      item.key = ''
   const isOf = pairs(keyed(was), keyed(is), lookOf)
   let [a, b] = [0, 0]
   for (const [from, to] of [...isOf, []]) {
@@ -258,6 +269,8 @@ export function mergeParagraph(
   let fresh: Item[] = []
   let cursor = 0
   let last: Item | undefined
+  // a simple field cannot begin or end inside itself
+  let parted = false
   const upTo = (next: Item | undefined) => {
     const to = next ? own.indexOf(next, cursor) : own.length
     const between = own.slice(cursor, to)
@@ -275,6 +288,8 @@ export function mergeParagraph(
         best = by
         if (mine === last && by.shared && first < 0) withLast = i + 1
       }
+      if (item.key.startsWith('w:fldChar'))
+        parted ||= best.path.some((frame) => frame.name === 'w:fldSimple')
       return { ...item, path: best.path }
     })
     fresh = []
@@ -296,29 +311,20 @@ export function mergeParagraph(
     out.push({ ...next, xml, path: next.xml ? pathBy(next, item, next).path : next.path })
   }
   const ownOf = new Map([...wasOf].map(([mine, from]) => [isOf.get(from), mine]))
-  // the spaces of a field's code count for nothing above: they are new where the code round them is
-  const inNewCode = (at: number) => {
-    const code = is[at]!.path.at(-1)
-    if (!code?.name.endsWith('nstrText')) return false
-    const beside = [-1, 1].flatMap((step) => {
-      let i = at
-      while (is[i]?.path.at(-1) === code && !is[i]!.key) i += step
-      return is[i]?.path.at(-1) === code ? [is[i]!] : []
-    })
-    return beside.length > 0 && !beside.some((item) => ownOf.has(item))
-  }
-  is.forEach((item, i) => {
+  const before = new Set(isOf.values())
+  for (const item of is)
     if (ownOf.has(item)) upTo(ownOf.get(item))
     else if (item.mark ? !ownMarks.has(item.mark) && !wasMarks.has(item.mark) : item.key)
-      fresh.push(item)
-    else if (inNewCode(i)) fresh.push(item)
-  })
+      if (!before.has(item)) fresh.push(item)
   upTo(undefined)
+  if (parted) return null
 
   // a run, a link or a tracked change whose text went goes too, and a field without its begin; a
   // range's end in it stays
   const alive = new Set(out.flatMap((item) => (item.key || item.mark ? item.path : [])))
-  const dead = new Set(lost.flatMap((item) => item.path.filter((frame) => !alive.has(frame))))
+  const dead = new Set(
+    own.flatMap((item) => (item.key ? item.path.filter((frame) => !alive.has(frame)) : [])),
+  )
   for (const { xml, key, path } of lost)
     if (!xml && key === 'w:fldCharbegin') dead.add(path.at(-1)!)
   // a space that has come to the edge of its w:t shows only so
@@ -337,7 +343,6 @@ export function mergeParagraph(
     }),
   )
   if (result === null) return null
-  const objects = (items: readonly Item[]) => items.filter((item) => item.key && !item.mark)
   const unread = (items: readonly Item[]) =>
     objects(items).filter((item) => !wasOf.has(item)).length
   const [has, wants] = [objects(itemsOf(result)), objects(is)]

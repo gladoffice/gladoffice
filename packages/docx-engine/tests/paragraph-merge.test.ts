@@ -130,6 +130,28 @@ describe('an edited paragraph keeps its original XML', () => {
     expect(mergeParagraph(own, was!, now!)).toBe(own.replace('<w:t>Ann', '<w:t>Anne'))
   })
 
+  it('a simple field that other text parts is not merged', () => {
+    const own = p('<w:fldSimple w:instr=" AUTHOR "><w:r><w:t>Anne</w:t></w:r></w:fldSimple>')
+    const [an, ne] = ['An', 'ne'].map((s) => field(' AUTHOR ', r(s)))
+    expect(mergeParagraph(own, p(field(' AUTHOR ', r('Anne'))), p(an + r('x') + ne))).toBeNull()
+  })
+
+  it('a field deleted with Track Changes, or put in a link, keeps the spaces of its code', () => {
+    const was = p(r('a ') + field(' REF Total \\h ', r('9')) + r(' b'))
+    const own = was.replace('<w:p>', `<w:p>${PROOF}`)
+    const inside = field(' REF Total \\h ', r('9'))
+    const deleted = inside.replace(/w:(t|instrText)\b/g, (_, name) =>
+      name === 't' ? 'w:delText' : 'w:delInstrText',
+    )
+    for (const now of [
+      `<w:del w:id="1" w:author="A">${deleted}</w:del>`,
+      `<w:hyperlink r:id="rId9">${inside}</w:hyperlink>`,
+    ])
+      expect(mergeParagraph(own, was, p(r('a ') + now + r(' b')))).toMatch(
+        /nstrText[^>]*> REF Total \\h </,
+      )
+  })
+
   it('a link kept as a field: a letter typed in it goes in, a link taken away is not merged', () => {
     const own = p(field(' HYPERLINK "https://a.example" ', r('site')))
     const link = (s: string) => p(`<w:hyperlink r:id="rId9">${r(s)}</w:hyperlink>`)
