@@ -90,7 +90,9 @@ without asking here too, is saved under it again, and no notice speaks
 of a password that nobody set. `docx-crypto` alone knows that password (`unaskedPassword`,
 `openUnasked`). A file that no password opens (rights management, an unknown
 encryption) is refused before any prompt, in Docs too, and the prompt forgets the password as
-it closes. Inspect document on a protected file says that the file is protected with a password.
+it closes. Inspect document on a protected file says that the file is protected with a password; a
+workbook under Excel's own is inspected, and Remove writes it under that password again
+(`apps/web/tests/components/hidden-data-dialog.test.ts`).
 
 A protected `.xltx`, `.xltm`, `.potx`, `.potm` or `.ppsm` asks for its password and opens as a new
 document, as an unprotected one does (a `.dotx` opens in Docs as the template it is, with or

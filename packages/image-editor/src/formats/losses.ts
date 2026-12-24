@@ -106,7 +106,7 @@ function webp(b: Uint8Array): Loss[] {
 }
 
 /** whether a WebP's picture, or a frame of its animation, is lossless */
-const losslessWebp = (b: Uint8Array): boolean =>
+export const losslessWebp = (b: Uint8Array): boolean =>
   !!webpChunks(b)?.list.some(
     // a frame's own chunks start after its 16 bytes of place and time
     (c) =>

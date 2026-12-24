@@ -3010,7 +3010,8 @@ front tab only`, `a kept save is dropped when the editor could not open in time`
       differ only in their line ends are the same.
     - The question names the file, with **Replace**, **Save As** (the primary button, so Enter
       never replaces) and **Cancel**. Save As opens the picker on that button's own click; if
-      the browser no longer counts it, "ready to save" asks for another (above). After Replace
+      the browser no longer counts it, "ready to save" asks for another (above), and closes when
+      the AI run that waits for it is stopped (`dialog-frame.test.ts`). After Replace
       the version history also keeps what was replaced (version-history.md). An agent gets the
       error `stale` with the reason instead of a question, and nothing is written.
     - A file whose drive or folder is gone (unplugged, offline, renamed) is said to be so

@@ -213,7 +213,7 @@ async function apply(
   const source = creating ? new Uint8Array() : readInput(path)
   const { doc, format, scaled, animation, loses } = await load()
   const target = wanted ?? format
-  const flags = saveFlags(args, target)
+  const flags = saveFlags(args, target, source)
   // the Info is written into a PNG only (image-editor.md, Formats › Info): refused before
   // anything runs or is written for any other output
   const infoOps = ops.filter((op) => (op as { op?: unknown } | null)?.op === INFO_OP)
