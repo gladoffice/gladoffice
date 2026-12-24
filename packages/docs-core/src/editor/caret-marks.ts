@@ -39,21 +39,21 @@ export const clearFormatting = (editor: Editor): boolean =>
     .run()
 
 /**
- * Put `text` in the place of [from, to) without a loss of what is on it: it takes the marks of
- * the first text there that is no tracked change, and every comment on any part of it.
+ * Put `text` in the place of [from, to): it takes the format of the first text there, a link, a
+ * field or a tracked change that is on all of it, and every comment on any part of it.
  */
 export function replaceText(tr: Transaction, from: number, to: number, text: string): Transaction {
   const { comment, ins, del } = tr.doc.type.schema.marks
-  const tracked = (marks: readonly Mark[]) => marks.some(({ type }) => type === ins || type === del)
-  let marks: readonly Mark[] | undefined
-  const ids = new Set<string>()
+  const texts: Array<readonly Mark[]> = []
   tr.doc.nodesBetween(from, to, (node) => {
-    if (!node.isText) return
-    if (!marks || (tracked(marks) && !tracked(node.marks))) marks = node.marks
-    const held = comment?.isInSet(node.marks)?.attrs.ids ?? ''
-    for (const id of String(held).split(' ')) if (id) ids.add(id)
+    if (node.isText) texts.push(node.marks)
   })
-  marks ??= []
+  const ids = new Set(texts.flatMap((on) => comment?.isInSet(on)?.attrs.ids.split(' ') ?? []))
+  let marks: readonly Mark[] = (texts[0] ?? []).filter((mark) => {
+    // two authors' deletions side by side are still deleted text
+    const held = mark.type === ins || mark.type === del ? mark.type : mark
+    return FORMAT_MARKS.has(mark.type.name) || texts.every((on) => held.isInSet(on))
+  })
   if (ids.size) marks = comment!.create({ ids: [...ids].join(' ') }).addToSet(marks)
   return tr.setStoredMarks(marks).insertText(text, from, to)
 }
