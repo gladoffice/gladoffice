@@ -2,6 +2,7 @@
 // The desktop app's native MP3 encoder (docs/spec/native-compute.md, MP3 encoding): its call,
 // and the WebAssembly's file it must equal byte for byte (apps/desktop/native/core/src/
 // native/mp3.rs reads the same fixture). UPDATE_FIXTURES=1 rewrites it after a change of the encoder.
+import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 import { NATIVE_MP3_FRAMES, encodeAudio, nativeMp3 } from '../src/encoders/encode'
@@ -33,6 +34,15 @@ describe('native MP3', () => {
     const encoded = await encodeMp3({ left: tone(22050)[0], sampleRate: 22050 }, wasm, 64)
     if (process.env.UPDATE_FIXTURES) writeFileSync(file, encoded)
     expect(Buffer.from(encoded).equals(readFileSync(file))).toBe(true)
+  })
+
+  it('a sound of more than one piece is the file the encoder made of it in one block', async () => {
+    const [left, right] = tone(300_000)
+    const file = await encodeMp3({ left, right, sampleRate: 44100 }, wasm, 128)
+    // the SHA-256 of the 2026-12-22 encoder's file, which took all samples at once
+    expect(createHash('sha256').update(file).digest('hex')).toBe(
+      '7170b82f09fef198f154ff050f0aacea06fa64a451aaf769de07b998cd4b0226',
+    )
   })
 
   it('the call carries the stereo samples interleaved, the rate and the bitrate', async () => {

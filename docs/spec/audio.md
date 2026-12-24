@@ -38,8 +38,11 @@ hover they take the accent hover colour, never the plain buttons' hover grey. Ti
   decoder trimmed it, fully or in part (an MP3 stream-copied out of an MP4, whose Lavf tag
   Firefox trims only by the decoder's 529 samples), and it is never cut again.
   The decoder is asked for the rate the file's header names (`sniffRate`), else 48 kHz. An
-  `.aac` (ADTS) names it in its first frame; 24 kHz and less there may be the core of an
-  HE-AAC that plays at twice the rate, so it opens at 48 kHz, which loses nothing. An M4A above
+  `.aac` (ADTS) or `.mp3` names it in its first frame that another follows at its length, as a
+  recorded stream starts inside a frame, whose bytes can read as a header by chance. An AAC's
+  24 kHz and less, there and in an M4A's sample entry, may be the core of an
+  HE-AAC that plays at twice the rate, so it opens at 48 kHz, which loses nothing; `info` gives
+  both rates (`core_sample_rate`). An M4A above
   65,535 Hz has 0 in its sample entry and gives its track's timescale. Acceptance
   (`packages/audio-core/tests/misc.test.ts`): `an AAC file (ADTS) gives its own rate, never a
 chance match further in`, `an M4A above 65,535 Hz gives the rate its track counts time in`.

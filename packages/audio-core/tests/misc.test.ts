@@ -54,26 +54,32 @@ describe('peaks, resampling and the header sniffer', () => {
     const one = [new Float32Array(100)]
     expect(sniffRate(writeWav(one, 22050))).toBe(22050)
     expect(sniffRate(encodeFlacFile(one, 44100))).toBe(44100)
-    const mp3 = new Uint8Array(64)
+    // MPEG 1 layer III, 128 kbit/s, 48 kHz: frames of 384 bytes, after a 2-byte ID3 tag
+    const mp3 = new Uint8Array(12 + 2 * 384)
     mp3.set([0x49, 0x44, 0x33, 4, 0, 0, 0, 0, 0, 2], 0)
-    mp3.set([0xff, 0xfb, 0x94, 0x64], 12) // MPEG 1 layer III, 48 kHz
+    for (const at of [12, 12 + 384]) mp3.set([0xff, 0xfb, 0x94, 0x64], at)
     expect(sniffRate(mp3)).toBe(48000)
     expect(sniffRate(new Uint8Array(64))).toBeUndefined()
   })
   it('an AAC file (ADTS) gives its own rate, never a chance match further in', () => {
-    const adts = (index: number, id3 = false) => {
-      const b = new Uint8Array(64)
-      const at = id3 ? 12 : 0
-      if (id3) b.set([0x49, 0x44, 0x33, 4, 0, 0, 0, 0, 0, 2], 0)
-      b.set([0xff, 0xf1, 0x40 | (index << 2), 0x40, 0x28, 0x3f, 0xfc], at)
-      b.set([0xff, 0xf3, 0x80, 0xc0], 30) // reads as an MP3 frame of 22.05 kHz
+    /** three ADTS frames of 40 bytes, each with bytes that read as an MP3's 22.05 kHz header */
+    const adts = (index: number) => {
+      const b = new Uint8Array(120)
+      for (let at = 0; at < 120; at += 40) {
+        b.set([0xff, 0xf1, 0x40 | (index << 2), 0x40, 40 >> 3, 0x1f, 0xfc], at)
+        b.set([0xff, 0xf3, 0x80, 0xc0], at + 20)
+      }
       return b
     }
     expect(sniffRate(adts(4))).toBe(44100)
-    expect(sniffRate(adts(3, true))).toBe(48000)
     expect(sniffRate(adts(0))).toBe(96000)
+    const id3 = Uint8Array.of(0x49, 0x44, 0x33, 4, 0, 0, 0, 0, 0, 2, 0, 0)
+    expect(sniffRate(Uint8Array.from([...id3, ...adts(3)]))).toBe(48000)
+    // a recorded stream starts in the middle of a frame
+    expect(sniffRate(adts(3).subarray(15))).toBe(48000)
     // 24 kHz and less may be the core of an HE-AAC that plays at twice the rate
     expect(sniffRate(adts(6))).toBeUndefined()
+    expect(sniffRate(adts(6), true)).toBe(24000)
   })
   it('an M4A above 65,535 Hz gives the rate its track counts time in', () => {
     // ISO 14496-12: a sample entry's rate is 16.16 fixed point, so 96 kHz is written as 0
@@ -90,6 +96,9 @@ describe('peaks, resampling and the header sniffer', () => {
     expect(sniffRate(m4a(44100, 44100))).toBe(44100)
     expect(sniffRate(m4a(0, 96000))).toBe(96000)
     expect(sniffRate(m4a(0, 600))).toBeUndefined()
+    // an HE-AAC's entry may hold its core's rate, half the sound's
+    expect(sniffRate(m4a(24000, 48000))).toBeUndefined()
+    expect(sniffRate(m4a(24000, 48000), true)).toBe(24000)
   })
   it("an MP3's bitrate is its first frame's, or its Xing average", () => {
     const frame = (header: number[], at = 0) => {
