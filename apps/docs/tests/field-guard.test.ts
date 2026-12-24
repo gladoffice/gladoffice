@@ -604,7 +604,9 @@ describe('edits that keep every field save (review round 4)', () => {
       )
     for (const inner of [link, long(see), long(link)])
       expect(await typedAt(table([[inner, run('x')]]), 'ee ', 0)).toMatch(/\|sZee ?Table 3 ?there/)
-    expect(await typedAt(`<w:p>${link}</w:p>`, 'ee ', 0)).toContain('|sZee Table 3 there}/')
+    // a paragraph of the body keeps the field too, as in the file
+    const kept = await typedAt(`<w:p>${link}</w:p>`, 'ee ', 0)
+    expect(kept).toContain('|sZee{REF x \\h|Table 3}there}/')
   })
 
   const enter = (e: Editor) => {

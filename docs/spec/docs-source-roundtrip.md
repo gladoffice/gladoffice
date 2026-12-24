@@ -662,7 +662,7 @@ Known limits (accepted, 2026-12-07):
   paragraphs takes the field's begin along; once accepted, the end is left alone, which Word and
   the reader pass over. One of its last paragraph takes the end along; once accepted outside
   GladOffice, the begin is left alone.
-- A field within the result of a link, or of a field over several paragraphs of a cell, is
+- In a cell, a field within the result of a link, or of a field over several paragraphs, is
   written as its text once its paragraph is edited.
 - Text typed beside a field in a note or comment stands before it, and the field's own result is
   empty until Word updates it.
