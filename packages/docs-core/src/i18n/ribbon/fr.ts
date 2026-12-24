@@ -626,6 +626,8 @@ export const fr = {
     'Aucun titre (Titre 1-6) dans le document, impossible de générer une table des matières.',
   ribbonTocNotFound:
     "Aucun champ de table des matières à mettre à jour ; insérez-en une d'abord avec le bouton « Table des matières ».",
+  ribbonTocFieldUnread:
+    'La table n’a pas été mise à jour : le signet ou les niveaux indiqués par son champ sont illisibles.',
   ribbonTocFieldLabel: 'Champ de table des matières',
   ribbonIndexFieldLabel: "Champ d'index",
   ribbonFootnote: 'Insérer une note de bas de page',

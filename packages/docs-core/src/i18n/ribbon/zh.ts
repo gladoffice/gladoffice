@@ -629,6 +629,7 @@ export const zh = {
   ribbonTocUpdateTip: '更新目录，使条目与当前标题一致',
   ribbonTocNoHeadings: '文档中没有标题(标题1-6)，无法生成目录。',
   ribbonTocNotFound: '未找到可更新的目录域，请先通过“目录”按钮插入目录。',
+  ribbonTocFieldUnread: '目录未更新：无法读取其域中指定的书签或级别。',
   ribbonTocFieldLabel: '目录域',
   ribbonIndexFieldLabel: '索引域',
   ribbonFootnote: '插入脚注',

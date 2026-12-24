@@ -620,6 +620,8 @@ export const id = {
   ribbonTocNoHeadings: 'Tidak ada judul (Judul 1-6) di dokumen, daftar isi tidak dapat dibuat.',
   ribbonTocNotFound:
     'Tidak ditemukan bidang daftar isi untuk diperbarui; sisipkan dahulu dengan tombol "Daftar Isi".',
+  ribbonTocFieldUnread:
+    'Daftar isi tidak diperbarui: markah atau tingkat yang disebut bidangnya tidak dapat dibaca.',
   ribbonTocFieldLabel: 'Bidang daftar isi',
   ribbonIndexFieldLabel: 'Bidang indeks',
   ribbonFootnote: 'Sisipkan Catatan Kaki',

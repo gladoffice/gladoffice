@@ -616,6 +616,8 @@ export const he = {
   ribbonTocUpdateTip: 'עדכן את תוכן העניינים כך שיתאים לכותרות הנוכחיות',
   ribbonTocNoHeadings: 'אין כותרות (כותרת 1-6) במסמך, לא ניתן ליצור תוכן עניינים.',
   ribbonTocNotFound: 'אין שדה תוכן עניינים לעדכון; הוסף אחד תחילה באמצעות לחצן "תוכן עניינים".',
+  ribbonTocFieldUnread:
+    'תוכן העניינים לא עודכן: לא ניתן היה לקרוא את הסימניה או את הרמות שהשדה שלו מציין.',
   ribbonTocFieldLabel: 'שדה תוכן עניינים',
   ribbonIndexFieldLabel: 'שדה אינדקס',
   ribbonFootnote: 'הוסף הערת שוליים',
