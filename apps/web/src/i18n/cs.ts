@@ -309,7 +309,6 @@ export default {
   removeRecoveryFailed: 'Kopii pro obnovení se nepodařilo odstranit: {error}',
   unsupportedType:
     '„{name}“ není podporovaný typ souboru. Otevřete DOCX, XLSX, PPTX, PDF, Markdown nebo HTML.',
-  newerRecovery: 'K dispozici je novější místní kopie pro obnovení „{name}“. Obnovit ji?',
   openNamedFailed: '„{name}“ se nepodařilo otevřít: {error}',
   compositionOpened: 'Soubor „{name}“ byl otevřen jako nové video.',
   compositionLeftOut: 'Soubor „{name}“ byl otevřen jako nové video. Vynecháno: {items}',

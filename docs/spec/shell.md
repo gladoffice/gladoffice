@@ -3008,6 +3008,11 @@ front tab only`, `a kept save is dropped when the editor could not open in time`
       the browser no longer counts it, "ready to save" asks for another (above). After Replace
       the version history also keeps what was replaced (version-history.md). An agent gets the
       error `stale` with the reason instead of a question, and nothing is written.
+    - A file whose drive or folder is gone (unplugged, offline, renamed) is said to be so
+      (`folder-missing`, `errorFolderMissing`), never to be unreadable for its version. In the
+      desktop app the native check tells it, and only of a path that was granted (`a granted file
+whose folder is gone says so`, `apps/desktop/native/core/src/grants.rs`; `a Save to a drive or
+folder that is gone says so`).
     - A recovery copy carries the digest of the file its edits were made on (`OfficeFile.base`).
       A tab restored from it on any other file asks at its next Save. The digest is counted
       ahead, as the file opens (which a second pick needs anyway) and after each save, in a
@@ -3022,7 +3027,9 @@ front tab only`, `a kept save is dropped when the editor could not open in time`
       session's files are read together, so several such files are waited for once. Only the read
       for the version Replace keeps has no limit. Opening a changed file that a tab already shows (a double
       click, a pick, Recent files) opens it again in that tab's place when the tab has no
-      unsaved changes, and else keeps them and says so (`changedOnDiskOpen`).
+      unsaved changes, and else keeps them and says so (`changedOnDiskOpen`). When storage refuses that
+      look, the tab shows as it is (`a file opened again shows its tab when storage refuses the
+look for a change`).
     - Tests: `packages/platform/tests/disk-changes.test.ts` (`a file changed on disk`, `a package
 folder changed on disk`), `apps/web/tests/disk-changes.test.ts`, `shell: the question about a
 file changed on disk answers Replace, Save As or nothing`
@@ -3147,7 +3154,10 @@ has a recovery copy` (`e2e/web/save-over-original.spec.ts`). A copy that lacks w
       (`saveAsFirst`): a sound's WAV copy without the tags of its MP3, FLAC or Opus (audio.md,
       Recovery; `a restored sound saves over its file only when its copy kept the tags`), or
       the workbook of a JSON, CSV or TSV file (conversions.md, 6; spreadsheet.md, CSV and TSV
-      Save; `a text file restored from a workbook copy is never saved over unasked`). The session keeps the tab's own file's id beside the recovery copy's when an
+      Save; `a text file restored from a workbook copy is never saved over unasked`), or an image
+      or 3D copy without a `base`, which 1.0.0-alpha.0.dev.4 and older wrote: it does not say
+      whether its file held parts a save leaves out (`a picture or 3D model restored from an older
+copy without its base asks where to save`). The session keeps the tab's own file's id beside the recovery copy's when an
       editor gave the document a new id (an import: `Song.mid` as `Song.gladmusic`), so the
       restored tab keeps its source. Removing a recovery copy compares it with the one this tab
       wrote or opened (`autosave.remove(id, own)`), so another window's newer copy under the same
@@ -3436,9 +3446,12 @@ removes that copy`.
     them (each only if no window rewrote it since). Dismissing the notice keeps them for
     the next start. Test: `recovery copies no tab claims are offered in one notice,
 to restore or discard`.
-  - Declining a newer recovery copy when opening a file removes that copy (unless
-    another window replaced it meanwhile), so a reload opens the saved file. Test:
-    `a declined recovery copy is not restored after a reload`.
+  - Opening a file that has a recovery copy asks, with Restore, Discard and Cancel. Only
+    **Discard** removes the copy (unless another window replaced it meanwhile) and opens the
+    saved file, also after a reload. Cancel, × and Escape open nothing, as edits made in the
+    file would replace the copy, and keep it: opening the file asks again, and the next start
+    offers it in the notice above. Tests: `a discarded recovery copy is not restored after a
+reload`, `a recovery question closed by Cancel, × or Escape keeps the copy and asks again`.
   - Opening a file that a tab already shows switches to that tab (one changed on disk since:
     Saving, A file changed on disk): the same platform
     file, or, when the browser gives no file handle, the same name, time, size and

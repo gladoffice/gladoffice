@@ -130,7 +130,8 @@ export async function openFile(
   }
   const existing = await findOpenTab(file)
   if (existing && (!chosen || existing.kind === chosen)) {
-    const changed = await changedUnder(existing, file)
+    // storage that refuses the look tells nothing: a Save still checks the file itself
+    const changed = await changedUnder(existing, file).catch(() => undefined)
     if (changed && !existing.dirty) {
       const { kind, chosen: asChosen } = existing
       const fresh = await reopenTab(existing, kind, changed, false, { front: show })
@@ -161,9 +162,11 @@ export async function openFile(
       return undefined
     })
     if (hasRecoveryChanges(file, recovery)) {
+      let discard = false
       const recover = await askConfirmAnswer({
-        message: t('newerRecovery', { name: file.name }),
+        message: t('recoveryAvailable', { name: file.name }),
         confirm: t('restore'),
+        other: { label: t('discardRecovery'), pick: () => (discard = true) },
       })
       if (recover) {
         // the file stays the tab's own; the editor shows the copy (shell.md, Save state)
@@ -178,9 +181,10 @@ export async function openFile(
         restored.named = true
         return restored
       }
-      // a question a newer one replaced was never answered: nothing opens and the copy stays
-      if (recover === undefined) return
-      // declined: the copy goes, unless another window has replaced it meanwhile
+      // closed or replaced by a newer question: nothing opens, as edits in the file would
+      // replace the copy, and opening the file asks again
+      if (!discard) return
+      // the copy goes, unless another window has replaced it meanwhile
       await platform.autosave.remove(file.id, recovery)
     }
     const tab = createTab(kind, file, undefined, show)
