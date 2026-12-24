@@ -7,7 +7,7 @@ import type { LegacyEncodingName } from '../src/text'
 
 const HINTS = [undefined, 'gb18030', 'big5', 'shift_jis', 'euc-kr'] as const
 
-/** The bytes of a single-byte code page, those GladOffice does not offer included. */
+/** The bytes of a single-byte code page, undefined bytes left out. */
 function singleByte(text: string, codePage: string): Uint8Array {
   const table = new Map<string, number>()
   for (let byte = 0; byte < 256; byte++)
@@ -71,8 +71,8 @@ const EAST_ASIAN: Record<string, [LegacyEncodingName, string[]]> = {
   Korean: ['euc-kr', ['파일을 열고 저장합니다.', '서울특별시', '김민수', '포르투갈과 핀란드']],
 }
 
-// GladOffice has no Central European, Cyrillic or Greek code page. Western keeps every byte
-// and every ASCII sign, so such a CSV keeps its columns; an East Asian reading would not.
+// Central European, Cyrillic and Greek code pages are read only when chosen. Western keeps every
+// byte and every ASCII sign, so such a CSV keeps its columns; an East Asian reading would not.
 const OTHER = {
   Czech: ['windows-1250', ['Příliš žluťoučký kůň', 'Česká republika', 'Plzeň', 'Otevřít soubor']],
   Polish: ['windows-1250', ['Otwórz w przeglądarce', 'Włochy', 'Słowacja', 'Zażółć gęślą jaźń']],

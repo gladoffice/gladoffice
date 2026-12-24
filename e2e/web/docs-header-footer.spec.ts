@@ -151,7 +151,6 @@ test('distance boxes hand focus on: Tab reaches the next box and a body click le
     .locator('.page-wrap')
     .first()
     .click({ position: { x: 200, y: 400 } })
-  await page.waitForTimeout(250)
   await expect(frame.locator('.page-hf-editor')).toHaveCount(0)
   await expect(content).toBeFocused()
   const saved = await saveDownload(page, testInfo, 'header-distances.docx')

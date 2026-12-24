@@ -88,7 +88,8 @@ clicked, in any order, while the other clicks go on through the slide.
 - **Model:** `ElementAnimation.clickOn`, the id of an element of the same page, on an effect with
   trigger `click`. With another trigger it means nothing. An element that is deleted, hidden or not
   on the page leaves a plain click step, so the effect can still be played; an ungrouped one hands
-  it to its first child, as it does effects that play with it.
+  it to its largest visible child, the upper of two as large (a button's label may cover it), and
+  effects that play with it to its first.
 - **Playing** (Present and both windows of presenter view): each such element has click groups of
   its own, by `order` as the slide's are (`Timeline.triggers`). A click on it plays its next
   group, and after the last its first again; it turns no page and uses up no click of the slide.
@@ -110,7 +111,7 @@ clicked, in any order, while the other clicks go on through the slide.
 it`, `effects started by a click on an element stay out of every other timeline`
   `a click while the answer still fades out shows it again for good`, `each object's motion path
 starts where the shape stands` (`animation/triggers.test.ts`); `effects a click on the group
-started start by a click on its first child` (`utils/ungroup.test.ts`); in a browser,
+started start by a click on its largest child, the upper of two` (`utils/ungroup.test.ts`); in a browser,
   `e2e/web/slides-triggers.spec.ts`; `a click on an object plays its effects in turn and turns no
 page` (`PresentMode.test.ts`); `a click on an object plays its effect in both windows`
   (`PresenterView.controls.test.ts`); `an effect started by a click on an object is listed with

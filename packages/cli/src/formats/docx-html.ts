@@ -1,14 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 // The Word document as HTML and Markdown for export and preview, and filling it from HTML (docx.ts).
-import {
-  hasHiddenText,
-  keptLines,
-  noteMarker,
-  noteNumbering,
-  noteRefHtml,
-  type ExportNote,
-} from '@gladoffice/docs-core/export-content'
+import { exportContent, type ExportNote } from '@gladoffice/docs-core/export-content'
+import type { PmNode } from '@gladoffice/docs-core/editor/convert'
+import type { FormulaDisplay } from '@gladoffice/docx-engine'
 import { CliError, EXIT, type Warning } from '../result'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import type { OpenDocument } from './docx'
@@ -20,17 +15,8 @@ interface ExportHtml {
   skipped: { images: number; fields: number }
   /** formulas whose LaTeX was not recoverable; emitted as their token text */
   formulasAsText: number
+  /** the notes, whose marks notesInHtml or notesMarkdown writes */
   notes: ExportNote[]
-}
-
-interface ExportHtmlOptions {
-  /**
-   * Reference marks: "html" writes linked superscripts, "markers" writes a plain
-   * placeholder (noteMarker) that survives the HTML → Markdown step.
-   */
-  notes?: 'html' | 'markers'
-  /** pictures as data: URLs (an HTML file); otherwise they are counted in skipped.images */
-  images?: boolean
 }
 
 /**
@@ -40,15 +26,20 @@ interface ExportHtmlOptions {
  * math node, a picture, the field's visible text, or nothing, and inline
  * <formula> tags take the markdown editor's math markup.
  */
-export function documentHtml(doc: OpenDocument, opts: ExportHtmlOptions = {}): ExportHtml {
-  const top = doc.editor.state.doc
-  const parts: string[] = []
+export function documentHtml(
+  doc: OpenDocument,
+  warn: (warning: Warning) => void,
+  /** pictures as data: URLs (an HTML file); otherwise they are counted in skipped.images */
+  opts: { images?: boolean } = {},
+): ExportHtml {
+  const { document, notes, hidden } = exportContent(
+    doc.editor.getJSON(),
+    { footnote: doc.side.footnotes, endnote: doc.side.endnotes },
+    doc.parsed.blocks,
+  )
+  if (hidden) warnHiddenText(warn)
   const skipped = { images: 0, fields: 0 }
   let formulasAsText = 0
-  const { footnotes: footnote, endnotes: endnote } = doc.side
-  const numbering = noteNumbering({ footnote, endnote })
-  const noteRef = (kind: string, id: string): string =>
-    (opts.notes === 'markers' ? noteMarker : noteRefHtml)(numbering.label(kind, id))
   // a picture inside a paragraph (with its text, or a rule): a data: picture in an HTML
   // file, otherwise counted as dropped, as a picture of its own is
   const inlineImage = (attrs: Record<string, unknown>): string => {
@@ -68,74 +59,51 @@ export function documentHtml(doc: OpenDocument, opts: ExportHtmlOptions = {}): E
       '>'
     )
   }
-  let runStart = -1
-  const flush = (end: number) => {
-    if (runStart >= 0)
-      parts.push(
-        doc.mods.protocol.serializeRangeToHtml(doc.editor, runStart, end, null, {
-          noteRef: opts.notes ? noteRef : undefined,
-          inlineImage,
-          reader: true,
-        }),
-      )
-    runStart = -1
-  }
-  top.forEach((node, _offset, index) => {
-    if (node.type.name !== 'docProtected') {
-      if (runStart < 0) runStart = index
-      return
-    }
-    flush(index - 1)
-    // pending tracked deletions are dropped, as serializeRangeToHtml drops them
-    if (doc.mods.protocol.isTrackedDeleted(node)) return
-    const formula = node.attrs.formulaDisplay as { tokens?: string[]; latex?: string } | null
-    const picture = node.attrs.imageDataUrl as string | null
-    if (formula?.latex || formula?.tokens?.length) {
-      for (const each of doc.mods.equation.equationsOf(formula)) {
-        const latex = formulaLatexOf(each)
-        if (latex) {
-          parts.push(`<div data-type="block-math" data-latex="${escapeMarkup(latex)}"></div>`)
-        } else {
-          formulasAsText++
-          parts.push(`<p>${escapeMarkup((each.tokens ?? []).join(' '))}</p>`)
-        }
+  const block = ({ attrs = {} }: { attrs?: Record<string, unknown> }): string => {
+    if (attrs.blockType === 'image') {
+      const picture = String(attrs.imageDataUrl ?? '')
+      if (!opts.images || !picture.startsWith('data:image/')) {
+        skipped.images++
+        return ''
       }
-    } else if (node.attrs.blockType === 'image') {
-      if (opts.images && picture?.startsWith('data:image/')) {
-        const width = Number(node.attrs.imageWidthPx) || 0
-        const height = Number(node.attrs.imageHeightPx) || 0
-        const alt = String(node.attrs.previewText ?? '')
-        parts.push(
-          `<p><img src="${escapeMarkup(picture)}" alt="${escapeMarkup(alt)}"` +
-            (width && height
-              ? ` width="${Math.round(width)}" height="${Math.round(height)}"`
-              : '') +
-            '></p>',
-        )
-      } else skipped.images++
-    } else {
-      const preview = keptLines({ attrs: node.attrs }).join(' ')
-      if (preview) parts.push(`<p>${escapeMarkup(preview)}</p>`)
-      else skipped.fields++
+      const width = Number(attrs.imageWidthPx) || 0
+      const height = Number(attrs.imageHeightPx) || 0
+      const alt = String(attrs.previewText ?? '')
+      return (
+        `<p><img src="${escapeMarkup(picture)}" alt="${escapeMarkup(alt)}"` +
+        (width && height ? ` width="${Math.round(width)}" height="${Math.round(height)}"` : '') +
+        '></p>'
+      )
     }
+    return doc.mods.equation
+      .equationsOf(attrs.formulaDisplay as FormulaDisplay)
+      .map((each) => {
+        const latex = formulaLatexOf(each)
+        if (latex) return `<div data-type="block-math" data-latex="${escapeMarkup(latex)}"></div>`
+        formulasAsText++
+        return `<p>${escapeMarkup((each.tokens ?? []).join(' '))}</p>`
+      })
+      .join('\n')
+  }
+  const shown = document.content!.filter((node) => {
+    const empty = node.attrs?.kept && !node.content
+    if (empty) skipped.fields++
+    return !empty
   })
-  flush(top.childCount - 1)
-  const html = parts
-    .join('\n')
+  const html = doc.mods.protocol
+    .blocksToHtml(shown as PmNode[], { inlineImage, block })
     // the protocol escapes & < > in formula text but not quotes, which would end the attribute
     .replace(
       /<formula>([\s\S]*?)<\/formula>/g,
       (_m, latex: string) =>
         `<span data-type="inline-math" data-latex="${latex.replace(/"/g, '&quot;')}"></span>`,
     )
-  return { html, skipped, formulasAsText, notes: opts.notes ? numbering.list() : [] }
+  return { html, skipped, formulasAsText, notes }
 }
 
 /** Says that an export left out text Word hides. */
-export function warnHiddenText(doc: OpenDocument, warn: (warning: Warning) => void): void {
-  if (hasHiddenText(doc.editor.getJSON()))
-    warn({ code: 'formatting_dropped', message: 'hidden text is left out' })
-}
+export const warnHiddenText = (warn: (warning: Warning) => void): void =>
+  warn({ code: 'formatting_dropped', message: 'hidden text is left out' })
 
 /** Replaces the whole body with a restricted-HTML fragment (the create_document contract). */
 export function fillFromHtml(

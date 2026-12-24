@@ -265,6 +265,25 @@ describe('music clefs (owner decision #5)', () => {
     host.remove()
   })
 
+  it('music layout: a bar is wide enough for the accidentals of its chords', () => {
+    const doc = newScore()
+    doc.tracks = doc.tracks.filter((t) => t.kind === 'notes')
+    const dense = Array.from({ length: 16 }, (_, i) => {
+      const pitch = 60 + (i % 2)
+      return q(pitch, { dur: { base: 16 }, chord: [pitch + 3, pitch + 7, pitch + 10] })
+    })
+    const simple = Array.from({ length: 4 }, () => q(60))
+    doc.sections[0]!.bars = [dense, simple, simple].map((melody) => ({ notes: { melody } }))
+    const host = document.createElement('div')
+    for (const { spec } of layoutScore(doc, 1000, false))
+      for (const drawn of drawSystem(host, spec))
+        for (const { box } of drawn.staves.flatMap((s) => s.events))
+          expect(box.x + box.w).toBeLessThanOrEqual(drawn.x + drawn.width)
+    // no accidentals: as wide as the notes' values make it
+    doc.sections[0]!.bars = [{ notes: { melody: simple } }]
+    expect(layoutScore(doc, 2000, false)[0]!.spec.bars[0]!.width).toBe(28 + 4 * 36 + 44 + 28)
+  })
+
   it('music layout: changing the first syllable of a system changes the previous system’s key when its joining changes', () => {
     const split = (next: string) => {
       const doc = newScore()

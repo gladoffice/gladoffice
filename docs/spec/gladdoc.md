@@ -121,7 +121,10 @@ that holds them already counts as written; any other is refused`, both writers).
     failed) leaves files the folder's manifest may not own. Those named by their bytes stop no
     later save; one with another name (a new `text/footnotes.gdt`, a `.glad` page no
     `document.json` lists) is refused with "save under another name" when a save needs its
-    path, and a sheet or page its reader finds unlisted refuses every save until it is gone (`a save run again after one that stopped is refused over what it wrote, and leaves no
+    path, and a sheet or page its reader finds unlisted refuses every save until it is gone. The
+    app's notice names that file, not one of the package's own, and says to save under another
+    name or to move it out of the folder; nothing removes it unasked (`a file an interrupted save
+left is named, with what to do about it`, `packages/platform/tests/package-folder.test.ts`) (`a save run again after one that stopped is refused over what it wrote, and leaves no
 marker`, `unpack run again after a save that stopped is refused: save under another name`).
   - **Plan.** Before anything is written it refuses, with "save under another name": a save
     that needs a file to become a folder or a folder a file (`a file that becomes a folder is

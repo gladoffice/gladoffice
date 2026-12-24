@@ -5,6 +5,9 @@
  * the untouched clips and buffers, so an undo step holds the old track list, never a copy
  * of the samples; only an effect allocates, and only for its selection.
  */
+import { cut } from '@gladoffice/gladformat/metadata'
+import { OpError } from '@gladoffice/platform/op-catalog'
+import { LIMITS } from './project-fields'
 import { remap } from './resample'
 import type { ProjectMeta } from './project-meta'
 
@@ -265,7 +268,7 @@ export class AudioDoc {
 
   /** a track with its defaults; ids are unique within a document (t1, t2…), so a file reads the same each time */
   static newTrack(name: string, clips: readonly Clip[] = [], id = 't1'): Track {
-    return { id, name, clips, volume: 1, mute: false, solo: false }
+    return { id, name: cut(name, LIMITS.trackName), clips, volume: 1, mute: false, solo: false }
   }
 
   get tracks(): readonly Track[] {
@@ -330,6 +333,7 @@ export class AudioDoc {
     meta: ProjectMeta = this.#meta,
   ): void {
     if (this.readOnly) throw new Error(READ_ONLY)
+    this.#checkLimits(tracks, labels)
     this.#undo.push(this.state)
     this.#redo = []
     // a change of what the file holds is a sound edit, whatever made it (One save rule)
@@ -337,6 +341,28 @@ export class AudioDoc {
     this.#tracks = tracks
     this.#labels = labels
     this.#meta = meta
+  }
+
+  /**
+   * refuses an edit past what a project holds (docs/format/gladaudio.md, Limits), so its Save
+   * never has to; a sound opened past a limit takes every edit that adds nothing to it
+   */
+  #checkLimits(tracks: readonly Track[], labels: readonly Label[]): void {
+    const clips = (list: readonly Track[]) => list.reduce((n, t) => n + t.clips.length, 0)
+    const sounds = (list: readonly Track[]) =>
+      new Set(list.flatMap((t) => t.clips.map((c) => c.source)).filter((s) => !isSilent(s))).size
+    const hours = (list: readonly Track[]) =>
+      list.reduce((last, t) => Math.max(last, lastEnd(t.clips)), 0) / this.sampleRate / 3600
+    const check = (now: number, before: number, most: number, what: string) => {
+      if (now > most && now > before)
+        throw new OpError(`a project holds no more than ${most} ${what}`, 'out_of_range')
+    }
+    check(labels.length, this.#labels.length, LIMITS.labels, 'labels')
+    if (tracks === this.#tracks) return
+    check(tracks.length, this.#tracks.length, LIMITS.tracks, 'tracks')
+    check(clips(tracks), clips(this.#tracks), LIMITS.clips, 'clips')
+    check(sounds(tracks), sounds(this.#tracks), LIMITS.sources, 'separate sounds')
+    check(hours(tracks), hours(this.#tracks), LIMITS.timelineSeconds / 3600, 'hours of sound')
   }
 
   /** one undo step: the project's tags replaced */

@@ -11,7 +11,7 @@ import {
   readRelationships,
   withoutSpans,
 } from '@gladoffice/ooxml-repair/opc'
-import { nextFreeRelationshipId } from './xlsx-sheets'
+import { nextFreeRelationshipIds } from './xlsx-sheets'
 
 export { ensureRelationshipNamespace } from './xlsx-namespace'
 
@@ -40,63 +40,60 @@ export function applyHyperlinkEdits(
   relsXml: string | null,
   edits: readonly HyperlinkEdit[],
 ): HyperlinkPatch {
-  let xml = worksheetXml
-  let rels = relsXml
-  let relsChanged = false
+  // one pass over each part: a sheet may gain thousands of links in one save
+  const targets = new Map(edits.map((edit) => [toA1(edit.row, edit.column), edit.target]))
+  const unused = new Set<string>()
+  let xml = worksheetXml.replace(
+    /<hyperlink\b[^>]*?\bref="([^"]+)"[^>]*\/>/g,
+    (element, ref: string) => {
+      if (!targets.has(ref)) return element
+      const relId = /\br:id="([^"]+)"/.exec(element)?.[1]
+      if (relId !== undefined) unused.add(relId)
+      return ''
+    },
+  )
+  for (const [, relId] of xml.matchAll(/<hyperlink\b[^>]*?\br:id="([^"]+)"/g)) unused.delete(relId!)
 
-  const relIdsInUse = (): Set<string> => {
-    const used = new Set<string>()
-    for (const element of xml.matchAll(/<hyperlink\b[^>]*?\br:id="([^"]+)"/g)) {
-      if (element[1]) used.add(element[1])
-    }
-    return used
-  }
-  const dropUnusedRel = (relId: string): void => {
-    if (rels === null || relIdsInUse().has(relId)) return
+  let rels = relsXml
+  if (rels !== null && unused.size > 0) {
     // read as XML and removed by span (@gladoffice/ooxml-repair/opc): either quote, any
     // prefix, an end tag; a commented copy is never the one removed
-    const next = withoutSpans(
+    rels = withoutSpans(
       rels,
-      readRelationships(rels).filter((rel) => rel.id === relId),
+      readRelationships(rels).filter(({ id }) => id !== undefined && unused.has(id)),
     )
-    if (next !== rels) {
-      rels = next
-      relsChanged = true
-    }
   }
-  const allocateRel = (target: string): string => {
-    if (rels === null) {
-      rels = EMPTY_RELATIONSHIPS
-      relsChanged = true
-    }
-    const relId = nextFreeRelationshipId(rels)
+  const external = [...targets].flatMap(([ref, target]) =>
+    target === null || target.startsWith('#') ? [] : [{ ref, target }],
+  )
+  const relIds = new Map<string, string>()
+  if (external.length > 0) {
+    rels ??= EMPTY_RELATIONSHIPS
+    nextFreeRelationshipIds(rels, external.length).forEach((id, index) =>
+      relIds.set(external[index]!.ref, id),
+    )
     // inside the root with its prefix, a self-closing root opened
-    rels = addRelationship(rels, { id: relId, type: HYPERLINK_REL_TYPE, target, external: true })
-    relsChanged = true
-    return relId
+    rels = addRelationship(
+      rels,
+      ...external.map(({ ref, target }) => ({
+        id: relIds.get(ref)!,
+        type: HYPERLINK_REL_TYPE,
+        target,
+        external: true,
+      })),
+    )
   }
-
-  for (const edit of edits) {
-    const ref = toA1(edit.row, edit.column)
-    const existingPattern = new RegExp(`<hyperlink\\b[^>]*?\\bref="${ref}"[^>]*/>`)
-    const existing = existingPattern.exec(xml)?.[0]
-    const existingRelId =
-      existing === undefined ? undefined : /\br:id="([^"]+)"/.exec(existing)?.[1]
-    if (existing !== undefined) {
-      xml = xml.replace(existingPattern, '')
-    }
-    if (existingRelId !== undefined) dropUnusedRel(existingRelId)
-    if (edit.target === null) continue
-
-    const element = edit.target.startsWith('#')
-      ? `<hyperlink ref="${ref}" location="${escapeXmlAttribute(edit.target.slice(1))}"/>`
-      : `<hyperlink ref="${ref}" r:id="${allocateRel(edit.target)}"/>`
-    xml = insertHyperlinkElement(xml, element)
-  }
+  const elements = [...targets].map(([ref, target]) => {
+    if (target === null) return ''
+    return target.startsWith('#')
+      ? `<hyperlink ref="${ref}" location="${escapeXmlAttribute(target.slice(1))}"/>`
+      : `<hyperlink ref="${ref}" r:id="${relIds.get(ref)}"/>`
+  })
+  xml = insertHyperlinkElement(xml, elements.join(''))
 
   // An emptied section must go — Excel repairs `<hyperlinks/>` with no children.
   xml = xml.replace(/<hyperlinks>\s*<\/hyperlinks>/, '')
-  return { worksheetXml: xml, relsXml: rels, relsChanged }
+  return { worksheetXml: xml, relsXml: rels, relsChanged: rels !== relsXml }
 }
 
 function insertHyperlinkElement(xml: string, element: string): string {
