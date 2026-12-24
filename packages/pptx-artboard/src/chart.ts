@@ -96,7 +96,7 @@ export function chartModel(data: ChartData): ChartModel {
     series,
     ...(data.legend !== 'none' ? { legendPos: LEGEND[data.legend] } : {}),
     ...(data.dataLabels ? { dataLabels: true } : {}),
-    // PowerPoint's own size without one: 1.2 times the chart's text
+    // 1.2 times the chart's text, as saved designs have it; the engine's own default is 18 pt
     ...(data.title
       ? { title: data.title, titlePt: 1.2 * (data.fontSize ? data.fontSize / PX_PER_PT : 10) }
       : {}),
