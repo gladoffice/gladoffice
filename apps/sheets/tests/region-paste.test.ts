@@ -188,9 +188,9 @@ const excelRow = (...cells: [text: string, format: string][]) =>
   `</style><table><tr>${cells.map(([text], i) => `<td class="x${i}">${text}</td>`).join('')}</tr></table></html>`
 
 it("cells of Excel's Text columns stay text and keep the format", async () => {
-  const texts = ['1.10', '1/2', '007', '1234', 'Apfel']
+  const texts = ['1.10', '1/2', '007', 'TRUE', '=1+2', 'Apfel']
   const html = excelRow(...texts.map((text): [string, string] => [text, '"\\@"']))
-  const addresses = ['B2', 'C2', 'D2', 'E2', 'F2']
+  const addresses = ['B2', 'C2', 'D2', 'E2', 'F2', 'G2']
   for (const region of [undefined, 'DE']) {
     const g = await grid(region)
     g.sheet.getRange('C2').setNumberFormat('0.00')
@@ -205,6 +205,49 @@ it("cells of Excel's Text columns stay text and keep the format", async () => {
     await g.pasteAs('B2', html, PREDEFINED_HOOK_NAME_PASTE.SPECIAL_PASTE_VALUE)
     expect(addresses.map((address) => g.raw(address)?.v)).toEqual(texts)
     expect(g.sheet.getRange('C2').getNumberFormat()).toBe('0.00')
+    // All except borders leaves nothing of the way the format came
+    await g.pasteAs('B4', html, PREDEFINED_HOOK_NAME_PASTE.SPECIAL_PASTE_BESIDES_BORDER)
+    expect(g.raw('B4')).toMatchObject({ v: '1.10' })
+    expect(g.raw('B4')?.custom ?? null).toBeNull()
+    await g.pasteAs('B6', html, PREDEFINED_HOOK_NAME_PASTE.SPECIAL_PASTE_FORMAT)
+    expect(['B6', 'C6', 'G6'].map((at) => g.sheet.getRange(at).getNumberFormat())).toEqual([
+      '@',
+      '@',
+      '@',
+    ])
+    expect(g.raw('C6')?.v ?? null).toBeNull()
+  }
+})
+
+it('a text in a column formatted as Text stays text, whatever it looks like', async () => {
+  const g = await grid('DE')
+  g.sheet.setColumnDefaultStyle(1, { n: { pattern: '@' } })
+  g.sheet.getRange('B3').setFormula('=1+1')
+  await g.paste('B2', 'TRUE\n=1+2\n1.10\n')
+  const cells = ['TRUE', '=1+2', '1.10'].map((v) => ({ v, t: CellValueType.STRING }))
+  expect(['B2', 'B3', 'B4'].map(g.raw)).toMatchObject(cells)
+  expect(g.raw('B3')?.f ?? null).toBeNull()
+  await g.paste('B5', 'TRUE')
+  expect(g.raw('B5')).toMatchObject({ v: 'TRUE', t: CellValueType.STRING })
+})
+
+it("a date with hyphens is read in the Region's order, or its Excel format's", async () => {
+  for (const region of ['IN', 'NL', 'DE']) {
+    const g = await grid(region)
+    const dayFirst = '"dd\\-mm\\-yyyy"'
+    await g.paste(
+      'B2',
+      '',
+      excelRow(
+        ['01-05-2024', dayFirst],
+        ['25-05-2024', dayFirst],
+        ['01-05-2024', 'General'],
+        ['05-01-2024', '"mm\\-dd\\-yyyy"'],
+      ),
+    )
+    const cells = ['B2', 'C2', 'D2', 'E2']
+    expect(cells.map((at) => g.raw(at)?.v)).toEqual([45413, 45437, 45413, 45413])
+    expect(['B2', 'E2'].map(g.shown)).toEqual(['01-05-2024', '05-01-2024'])
   }
 })
 

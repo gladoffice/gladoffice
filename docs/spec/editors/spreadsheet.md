@@ -695,11 +695,13 @@ last column (XFD) are LET names, not a column range`.
   Typing (`apps/sheets/src/renderer/region-typing.ts`; in en-US only the amounts above, the
   rest stays Univer's own reading): the cell editor and the formula bar show a number with the
   region's decimal separator (`1,5`, a percent `150,5%`), and Enter reads the text with
-  `regionValue` before Univer does. A text the reader declines that holds a digit and `.`, `,` or `/` stays text,
-  as Univer would read it as en-US, unless it names a month (`May 5, 2024`); anything else (`TRUE`, `14:30`, `5 %`) goes on to
-  Univer (a typed `007` or `+49` becomes 7 or 49, as in Excel and in en-US). In every
+  `regionValue` before Univer does. Of the texts the reader declines, Univer's en-US reader gets only those every
+  region reads alike (`sameEverywhere`): digits alone, with a sign, an exponent or a percent
+  (`007`, `5 %`), a time (`14:30`), a month with its four-digit year (`2024-05`), and a month in
+  words (`May 5, 2024`; not with two short numbers, `24 May 05`, where the region's date starts
+  with the year). Whatever else Univer would read (`1.5`, `01-05-24` in Japan, `1 5 2024`) stays text (a typed `007` or `+49` becomes 7 or 49, as in Excel and in en-US). In every
   region a text for a cell that shows the Text format, its own or its row's or column's, stays
-  that text (`1.10`, `1/2`, `007`); `regionTypedCell` holds this rule for typing, a paste, Text
+  that text (`1.10`, `1/2`, `007`, `TRUE`, `=1+2`, as in Excel); `regionTypedCell` holds this rule for typing, a paste, Text
   to Columns, Replace and the agent alike; rich text Univer keeps as text (a superscript `10²`, a link, two paragraphs)
   is left to it; formulas keep en-US syntax (`=1.5*2`); a date in a
   1904 date system workbook is 1,462 days less.
@@ -707,10 +709,10 @@ last column (XFD) are LET names, not a column range`.
   Text that arrives in other ways is read as if it were typed, by the same
   `regionTypedCell`:
   - a paste from outside, plain text or HTML (`region-paste.ts`). A number format that
-    Excel's HTML names is used; outside en-US, where the cell's text has a digit and `.`, `,`
-    or `/`, which Univer would read as en-US, only when the format draws the number read as
-    that text (`1,5 kg`). A cell of an Excel Text column stays text and brings the Text format
-    (Paste Values: only to a cell without a number format). A cell or column formatted as Text keeps
+    Excel's HTML names is used; outside en-US, where not every region reads the cell's text
+    alike, only when the format draws the number read as that text (`1,5 kg`); a date is read in
+    the Region's order, else in its format's (`mm-dd-yyyy`). A cell of an Excel Text column stays text and brings the Text format
+    (Paste Values: only to a cell without a number format; Paste Formats: the format alone). A cell or column formatted as Text keeps
     the text, Paste Values keeps the cell's own format, and one
     Undo restores everything. Cells copied inside GladOffice keep their values and types;
   - the fields of Text to Columns, on the ribbon and in the agent's op;
@@ -721,7 +723,9 @@ last column (XFD) are LET names, not a column range`.
 
   Acceptance: `a column pasted in Germany is read as Germany writes it`, `cells copied inside
 GladOffice keep their values`, `cells of Excel's Text columns stay text and keep the format`,
-  `a number Excel's format draws in the Region keeps that format` (`apps/sheets/tests/region-paste.test.ts`), `reads each field
+  `a number Excel's format draws in the Region keeps that format`,
+  `a text in a column formatted as Text stays text, whatever it looks like`, `a date with hyphens
+is read in the Region's order, or its Excel format's` (`apps/sheets/tests/region-paste.test.ts`), `reads each field
 by the Region` (`text-to-columns.test.ts`), `an unloaded cell is read by the Region`,
   `an unloaded cell formatted as Text stays text`,
   `letters that grow in lower case do not shift the replacement` (`lazy-find.test.ts`),
@@ -847,7 +851,8 @@ auto|point|comma` for csv→xlsx (MCP `convert`'s `decimal`) and `sheet --decima
 numbers and dates as it writes them`, `Mexico reads a decimal point`, `en-US reads nothing`,
   `a typed date may end in a time`;
   (`apps/sheets/tests/region-typing.test.ts`) `a typed value is read as the Region writes it`,
-  `a text typed into a column formatted as Text stays text`,
+  `a text typed into a column formatted as Text stays text`, `no region reads a date or a number
+in the order or marks of another`,
   `the editor shows a number with the Region's decimal separator`, `styled rich text is left
 to Univer`,
   `Data From Text/CSV reads by the Region`; (`apps/sheets/tests/edit-journal.test.ts`)
