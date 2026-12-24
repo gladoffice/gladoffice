@@ -601,8 +601,6 @@ export const vi = {
   appSaveFailed: 'Không thể lưu sổ làm việc.',
   appCfRuleUnsaveable:
     'Quy tắc định dạng có điều kiện này không thể lưu vào xlsx — hãy chuyển sang loại quy tắc khác.',
-  appSaveErrMultiSelectList:
-    'Xác thực danh sách đa lựa chọn không thể lưu vào xlsx — hãy xóa quy tắc trước khi lưu.',
   appSaveErrX14Cf: 'Vùng này có định dạng có điều kiện mở rộng (x14) và chưa thể sửa đổi.',
   appSaveErrPivotWithSheetOps:
     'PivotTable mới tạo không thể lưu cùng lúc với các thay đổi quản lý trang tính — hãy lưu PivotTable trước.',

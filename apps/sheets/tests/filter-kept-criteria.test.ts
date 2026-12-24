@@ -228,6 +228,30 @@ it('rows of a colour, icon or unknown criterion show once a filter changes, and 
   )
 })
 
+it.each([
+  ['colour', '<colorFilter dxfId="0"/>'],
+  ['icon', '<iconFilter iconSet="3Arrows" iconId="1"/>'],
+])(
+  'a %s criterion replaced or cleared is saved as the file wrote it after Undo',
+  async (_name, criterion) => {
+    const own = `<filterColumn colId="0">${criterion}</filterColumn>`
+    await open(own + LOW + SORT, 3, 4)
+    const file = { filter: filter(own + LOW + SORT), hidden: [3, 4] }
+    only('A', 20)
+    const replaced = await saved()
+    expect(replaced.filter).toBe(filter(values(0, 20) + LOW + SORT))
+    await undo()
+    expect(await saved()).toEqual(file)
+    await f.command('univer.command.redo')
+    expect(await saved()).toEqual(replaced)
+    await undo()
+    applyFilterCriteria(f.worksheet, 'A', null)
+    expect((await saved()).filter).toBe(filter(LOW + SORT))
+    await undo()
+    expect(await saved()).toEqual(file)
+  },
+)
+
 const group = (parts: string) => `<filters><dateGroupItem ${parts}/></filters>`
 it.each([
   ['a top 10', '<top10 val="3" filterVal="80"/>', [8, 9, 10]],

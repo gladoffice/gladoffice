@@ -636,8 +636,6 @@ export const pl = {
   appSaveFailed: 'Nie można zapisać skoroszytu.',
   appCfRuleUnsaveable:
     'Tej reguły formatowania warunkowego nie można zapisać w xlsx — użyj innego typu reguły.',
-  appSaveErrMultiSelectList:
-    'Poprawności danych z listą wielokrotnego wyboru nie można zapisać w xlsx — usuń regułę przed zapisaniem.',
   appSaveErrX14Cf:
     'Ten zakres ma rozszerzone (x14) formatowanie warunkowe i na razie nie można go zmieniać.',
   appSaveErrPivotWithSheetOps:

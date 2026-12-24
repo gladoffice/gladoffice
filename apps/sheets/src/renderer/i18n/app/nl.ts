@@ -643,8 +643,6 @@ export const nl = {
   appSaveFailed: 'Kan de werkmap niet opslaan.',
   appCfRuleUnsaveable:
     'Deze regel voor voorwaardelijke opmaak kan niet in xlsx worden opgeslagen — gebruik een ander regeltype.',
-  appSaveErrMultiSelectList:
-    'Validatie met een meerkeuzelijst kan niet in xlsx worden opgeslagen — verwijder de regel voordat u opslaat.',
   appSaveErrX14Cf:
     'Dit bereik heeft uitgebreide (x14) voorwaardelijke opmaak en kan voorlopig niet worden gewijzigd.',
   appSaveErrPivotWithSheetOps:

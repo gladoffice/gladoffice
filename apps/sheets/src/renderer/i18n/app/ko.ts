@@ -616,8 +616,6 @@ export const ko = {
   appSaveFailed: '통합 문서를 저장할 수 없습니다.',
   appCfRuleUnsaveable:
     '이 조건부 서식 규칙은 xlsx로 저장할 수 없습니다 — 다른 규칙 유형을 사용하십시오.',
-  appSaveErrMultiSelectList:
-    '다중 선택 목록 유효성 검사는 xlsx로 저장할 수 없습니다 — 저장하기 전에 해당 규칙을 삭제하십시오.',
   appSaveErrX14Cf: '이 영역에는 확장(x14) 조건부 서식이 있어 당분간 수정할 수 없습니다.',
   appSaveErrPivotWithSheetOps:
     '새로 만든 피벗 테이블은 시트 관리 변경과 함께 저장할 수 없습니다 — 먼저 피벗 테이블을 저장하십시오.',

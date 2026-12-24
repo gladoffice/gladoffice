@@ -613,8 +613,6 @@ export const ms = {
   appSaveFailed: 'Tidak dapat menyimpan buku kerja.',
   appCfRuleUnsaveable:
     'Peraturan pemformatan bersyarat ini tidak boleh disimpan ke xlsx — gunakan jenis peraturan lain.',
-  appSaveErrMultiSelectList:
-    'Pengesahihan senarai berbilang pilihan tidak boleh disimpan ke xlsx — padamkan peraturan itu sebelum menyimpan.',
   appSaveErrX14Cf:
     'Julat ini mempunyai pemformatan bersyarat lanjutan (x14) dan buat masa ini tidak boleh diubah.',
   appSaveErrPivotWithSheetOps:

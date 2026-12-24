@@ -646,8 +646,6 @@ export const es = {
   appSaveFailed: 'No se puede guardar el libro.',
   appCfRuleUnsaveable:
     'Esta regla de formato condicional no se puede guardar en xlsx — usa otro tipo de regla.',
-  appSaveErrMultiSelectList:
-    'La validación de lista de selección múltiple no se puede guardar en xlsx — elimina la regla antes de guardar.',
   appSaveErrX14Cf:
     'Este rango tiene formato condicional extendido (x14) y por ahora no se puede modificar.',
   appSaveErrPivotWithSheetOps:

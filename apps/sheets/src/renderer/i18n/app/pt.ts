@@ -650,8 +650,6 @@ export const pt = {
   appSaveFailed: 'Não foi possível salvar a pasta de trabalho.',
   appCfRuleUnsaveable:
     'Esta regra de formatação condicional não pode ser salva em xlsx — use outro tipo de regra.',
-  appSaveErrMultiSelectList:
-    'A validação de lista de seleção múltipla não pode ser salva em xlsx — exclua a regra antes de salvar.',
   appSaveErrX14Cf:
     'Este intervalo tem formatação condicional estendida (x14) e por enquanto não pode ser modificado.',
   appSaveErrPivotWithSheetOps:

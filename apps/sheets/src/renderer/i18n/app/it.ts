@@ -645,8 +645,6 @@ export const it = {
   appSaveFailed: 'Impossibile salvare la cartella di lavoro.',
   appCfRuleUnsaveable:
     'Questa regola di formattazione condizionale non può essere salvata in xlsx — usa un altro tipo di regola.',
-  appSaveErrMultiSelectList:
-    'La convalida con elenco a selezione multipla non può essere salvata in xlsx — elimina la regola prima di salvare.',
   appSaveErrX14Cf:
     'Questo intervallo ha una formattazione condizionale estesa (x14) e per ora non può essere modificato.',
   appSaveErrPivotWithSheetOps:
