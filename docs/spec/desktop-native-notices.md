@@ -99,6 +99,10 @@ and the deb inspector requires it. The texts come from the toolset's 1.2.1 relea
 runtime and libraries are byte for byte those of 1.0.3, which carries no licence files. A new
 `toolsets.appimage` needs the file made again.
 
+The app needs none of the six to start: Electron 45 names only libnotify, for notifications, and
+our own binaries name none (2026-12-24). electron-builder has no option to leave them out; it copies
+the whole folder of its toolset, or of the one `APPIMAGE_TOOLS_PATH` names.
+
 ## ONNX Runtime and ort
 
 Native AI inference ([native-compute.md](native-compute.md), ONNX Runtime; owner,

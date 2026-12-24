@@ -1009,7 +1009,10 @@ com.gladoffice.GladOffice.desktop`, the Linux app id: desktop.md, The Linux app 
   `electron-userland/electron-builder-binaries` at build time and checks the SHA-256 it pins,
   as it does its other tools. The payload is compressed with zstd. The launcher (`AppRun`), the
   desktop file, the embedded blockmap and the feed keep their form, so electron-updater
-  updates it as before. `verify-appimage.mjs`, which `package.mjs` runs, fails a build whose
+  updates it as before. `AppRun` tests `unshare -Ur true` and starts the app with `--no-sandbox`
+  where that fails, as it does where user namespaces are off: an AppImage's `chrome-sandbox`
+  cannot be setuid root, and Chromium would end at once. Tried by hand on 2026-12-24 in an
+  Ubuntu 24.04 root without libfuse2 (404.3 MiB, stand-in web build). `verify-appimage.mjs`, which `package.mjs` runs, fails a build whose
   runtime is not static. The licences of the runtime and of the libraries the toolset puts in
   `usr/lib` are in `resources/licenses/APPIMAGE-NOTICES.txt` (in the `.deb` too, as both hold
   the same app). Acceptance (`verify-appimage.test.mjs`): `an AppImage with a static runtime
