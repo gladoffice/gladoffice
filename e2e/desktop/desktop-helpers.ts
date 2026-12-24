@@ -98,10 +98,15 @@ export async function homeReady(page: Page): Promise<void> {
 /** Closed, the first run's question stays unanswered (desktop-electron.md, First run). */
 export async function closeUpdateQuestion(page: Page): Promise<void> {
   const question = page.locator('#update-setting-prompt[open]')
-  await question
-    .waitFor({ timeout: 10_000 })
-    .then(() => question.locator('[data-close]').click())
-    .catch(() => undefined)
+  const close = () =>
+    question
+      .locator('[data-close]')
+      .click()
+      .catch(() => undefined)
+  await question.waitFor({ timeout: 10_000 }).then(close, () => undefined)
+  // on a slow machine it opens after the wait, or the page answers no click for as long: then
+  // it is closed when it is in an action's way
+  await page.addLocatorHandler(question, close)
 }
 
 /** `file` opened from Home through the stubbed open dialog, in Code & Text */
