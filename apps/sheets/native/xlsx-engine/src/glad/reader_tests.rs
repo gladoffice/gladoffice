@@ -600,20 +600,9 @@ fn a_filters_unshown_criteria_come_as_the_file_writes_them() {
     let result = sessions
         .read_range(&metadata.session_id, "sheet-1", &range)
         .unwrap();
-    let kept: Vec<_> = result
-        .auto_filter_file_criteria
-        .iter()
-        .map(|criterion| (criterion.col_id, criterion.file.as_str()))
-        .collect();
     assert_eq!(
-        kept,
-        [
-            (
-                0,
-                r#"<filters blank="1"><filter val="R&amp;D"/><dateGroupItem year="2026" dateTimeGrouping="year"/></filters>"#
-            ),
-            (3, r#"<top10 val="3" filterVal="81"/>"#),
-        ]
+        result.auto_filter_xml,
+        r#"<filterColumn colId="0"><filters blank="1"><filter val="R&amp;D"/><dateGroupItem year="2026" dateTimeGrouping="year"/></filters></filterColumn><filterColumn colId="1"><filters><filter val="kept"/></filters></filterColumn><filterColumn colId="2" hiddenButton="1"/><filterColumn colId="3"><top10 val="3" filterVal="81"/></filterColumn></autoFilter>"#
     );
     let shown: Vec<_> = result
         .auto_filter_columns

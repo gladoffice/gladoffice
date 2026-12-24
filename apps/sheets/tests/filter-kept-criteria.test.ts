@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/editors/spreadsheet.md, Filters: a criterion of the file the grid has no form for
-// (date groups, top 10, colours, icons) stays with its column until the person sets or clears it.
-import { ICommandService, sequenceExecute } from '@univerjs/core'
+// (date groups, top 10, colours, icons) stays with its column until the person sets or clears it,
+// and hides a row only when its own test says no to the cell. Column A holds 20 to 100: January 20
+// to April 9, 1900.
+import { CellValueType, ICommandService, sequenceExecute } from '@univerjs/core'
 import { getMoveRangeCommandMutations } from '@univerjs/preset-sheets-core'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { afterAll, afterEach, expect, it } from 'vitest'
@@ -19,9 +21,12 @@ let f: Awaited<ReturnType<typeof editWorkbook>>
 afterEach(() => f.dispose())
 
 const SHEET = 'xl/worksheets/sheet1.xml'
+/** February 1900: rows 4 to 6 */
 const DATES =
-  '<filterColumn colId="0"><filters><dateGroupItem year="2026" month="5" dateTimeGrouping="month"/></filters></filterColumn>'
-const TOP = '<filterColumn colId="2"><top10 val="3" filterVal="81"/></filterColumn>'
+  '<filterColumn colId="0"><filters><dateGroupItem year="1900" month="2" dateTimeGrouping="month"/></filters></filterColumn>'
+const NOT_FEBRUARY = [2, 3, 7, 8, 9, 10]
+/** the four lowest, 22 to 52: rows 2 to 5 */
+const LOW = '<filterColumn colId="2"><top10 top="0" val="4" filterVal="52"/></filterColumn>'
 const SORT = '<sortState ref="A2:D10"><sortCondition ref="B2:B10"/></sortState>'
 const values = (colId: number, value: number) =>
   `<filterColumn colId="${colId}"><filters><filter val="${value}"/></filters></filterColumn>`
@@ -62,19 +67,19 @@ const saved = async () => {
 }
 
 it('a date group, a top 10 and the sort stay when another column is filtered', async () => {
-  await open(DATES + TOP + SORT)
-  only('B', 21, 31)
+  await open(DATES + LOW + SORT, 6, ...NOT_FEBRUARY)
+  only('B', 31, 51)
   const { filter: xml, hidden } = await saved()
   expect(xml).toBe(
     filter(
-      `${DATES}<filterColumn colId="1"><filters><filter val="21"/><filter val="31"/></filters></filterColumn>${TOP}${SORT}`,
+      `${DATES}<filterColumn colId="1"><filters><filter val="31"/><filter val="51"/></filters></filterColumn>${LOW}${SORT}`,
     ),
   )
-  expect(hidden).toEqual([4, 5, 6, 7, 8, 9, 10])
+  expect(hidden).toEqual([2, 3, 4, 6, 7, 8, 9, 10])
 })
 
 it('the rows a date group hides stay hidden in the file as on the screen', async () => {
-  await open(DATES, 2, 3)
+  await open(DATES, ...NOT_FEBRUARY)
   only('B', 21, 41, 51)
   expect((await saved()).hidden).toEqual([2, 3, 6, 7, 8, 9, 10])
 })
@@ -91,19 +96,22 @@ it('a criterion set on the column of a date group takes its place and shows its 
 })
 
 it('all criteria cleared are gone with the rows they hid, and Undo brings both back', async () => {
-  await open(DATES + TOP + SORT, 3, 4)
+  await open(DATES + LOW + SORT, 6, ...NOT_FEBRUARY)
   await clearAll()
   expect(onScreen()).toEqual([])
   expect(await saved()).toEqual({ filter: filter(SORT), hidden: [] })
   await undo()
-  expect(onScreen()).toEqual([3, 4])
-  expect(await saved()).toEqual({ filter: filter(DATES + TOP + SORT), hidden: [3, 4] })
+  const hidden = [2, 3, 6, 7, 8, 9, 10]
+  expect(onScreen()).toEqual(hidden)
+  expect(await saved()).toEqual({ filter: filter(DATES + LOW + SORT), hidden })
 })
 
 it('another column cleared leaves the date group and its rows', async () => {
-  await open(DATES + values(1, 21), 3, 4)
+  await open(DATES + values(1, 51), 4, 6, ...NOT_FEBRUARY)
+  only('B', 51, 61, 71)
+  expect(onScreen()).toEqual([2, 3, 4, 7, 8, 9, 10])
   applyFilterCriteria(f.worksheet, 'B', null)
-  expect(await saved()).toEqual({ filter: filter(DATES), hidden: [3, 4] })
+  expect(await saved()).toEqual({ filter: filter(DATES), hidden: NOT_FEBRUARY })
 })
 
 it('a filter taken off goes with all its criteria', async () => {
@@ -114,14 +122,14 @@ it('a filter taken off goes with all its criteria', async () => {
 })
 
 it('a filter taken off and set again over the same cells starts without the old criteria', async () => {
-  await open(DATES + TOP + SORT, 3, 4)
+  await open(DATES + LOW + SORT, 3, 4)
   f.worksheet.getFilter()!.remove()
   f.worksheet.getRange('A1:D10').createFilter()
   expect(await saved()).toEqual({ filter: filter(SORT), hidden: [] })
 })
 
 it('a filter set over other cells starts without the old criteria', async () => {
-  await open(DATES + TOP)
+  await open(DATES + LOW)
   f.worksheet.getFilter()!.remove()
   f.worksheet.getRange('B1:D8').createFilter()
   only('B', 21)
@@ -129,29 +137,32 @@ it('a filter set over other cells starts without the old criteria', async () => 
 })
 
 it('kept criteria move with their columns', async () => {
-  await open(DATES + TOP)
+  await open(DATES + LOW)
   f.worksheet.insertColumnsBefore(1, 1)
   only('A', 20)
   expect((await saved()).filter).toBe(
-    `<autoFilter ref="A1:E10">${values(0, 20)}${TOP.replace('"2"', '"3"')}</autoFilter>`,
+    `<autoFilter ref="A1:E10">${values(0, 20)}${LOW.replace('"2"', '"3"')}</autoFilter>`,
   )
 })
 
 it('a dragged filter takes them along with the rows they hide, and Undo brings it all back', async () => {
   const COLOUR = '<filterColumn colId="3"><colorFilter dxfId="0"/></filterColumn>'
-  const all = DATES + TOP + COLOUR
-  await open(all, 3, 4)
+  const all = DATES + LOW + COLOUR
+  await open(all, 6, ...NOT_FEBRUARY)
   await drag('A1:D10', 'B13:E22')
-  const moved = { filter: `<autoFilter ref="B13:E22">${all}</autoFilter>`, hidden: [15, 16] }
+  const moved = {
+    filter: `<autoFilter ref="B13:E22">${all}</autoFilter>`,
+    hidden: [14, 15, 18, 19, 20, 21, 22],
+  }
   expect(await saved()).toEqual(moved)
   await undo()
-  expect(await saved()).toEqual({ filter: filter(all), hidden: [3, 4] })
+  expect(await saved()).toEqual({ filter: filter(all), hidden: [2, 3, 6, 7, 8, 9, 10] })
   await f.command('univer.command.redo')
   expect(await saved()).toEqual(moved)
 })
 
 it('a cell dragged inside the filter leaves its criteria, its sort and the rows they hide', async () => {
-  await open(TOP + SORT, 3, 4)
+  await open(LOW + SORT, 3, 4)
   const own = await saved()
   await drag('C5', 'D6')
   expect(await saved()).toEqual(own)
@@ -160,35 +171,113 @@ it('a cell dragged inside the filter leaves its criteria, its sort and the rows 
 })
 
 it('a row hidden by hand stays hidden when a filter is dragged across it', async () => {
-  await open(DATES, 3, 4)
+  await open(DATES, ...NOT_FEBRUARY)
   f.worksheet.hideRows(11, 1)
   await drag('A1:D10', 'A15:D24')
-  expect((await saved()).hidden).toEqual([12, 17, 18])
+  expect((await saved()).hidden).toEqual([12, 16, 17, 21, 22, 23, 24])
 })
 
 it('a row hidden by hand stays hidden when its filter is taken off or loses its header', async () => {
-  await open(DATES, 3, 4)
-  f.worksheet.hideRows(6, 1)
+  await open(DATES, ...NOT_FEBRUARY)
+  f.worksheet.hideRows(4, 1)
   f.worksheet.getFilter()!.remove()
-  expect(await saved()).toEqual({ filter: undefined, hidden: [7] })
+  expect(await saved()).toEqual({ filter: undefined, hidden: [5] })
   await undo()
-  expect(await saved()).toEqual({ filter: filter(DATES), hidden: [3, 4, 7] })
+  expect(await saved()).toEqual({ filter: filter(DATES), hidden: [2, 3, 5, 7, 8, 9, 10] })
   f.worksheet.deleteRows(0, 1)
-  expect(await saved()).toEqual({ filter: undefined, hidden: [6] })
+  expect(await saved()).toEqual({ filter: undefined, hidden: [4] })
 })
 
-it('a row shown keeps showing after its cell was edited or got another number format', async () => {
-  await open(DATES + '<filterColumn colId="3"><colorFilter dxfId="0"/></filterColumn>', 3, 4)
-  f.worksheet.getRange('D6').setValue(999)
+it('a cell changed while another column hides its row is asked again, its number format is not', async () => {
+  await open(DATES, ...NOT_FEBRUARY)
+  only('B', 51)
+  f.worksheet.getRange('A4').setValue(100)
+  f.worksheet.getRange('A7').setValue(45)
   f.worksheet.getRange('A5:A10').setNumberFormat('0.00')
-  only('B', 21, 41, 51, 61)
-  expect((await saved()).hidden).toEqual([3, 4, 7, 8, 9, 10])
   applyFilterCriteria(f.worksheet, 'B', null)
-  expect((await saved()).hidden).toEqual([3, 4])
+  expect((await saved()).hidden).toEqual([2, 3, 4, 8, 9, 10])
+})
+
+it('rows of a colour, icon or unknown criterion show once a filter changes, and it stays in the file', async () => {
+  const others =
+    '<filterColumn colId="0"><colorFilter dxfId="0"/></filterColumn><filterColumn colId="2"><iconFilter iconSet="3Arrows" iconId="1"/></filterColumn><filterColumn colId="3"><extLst><ext uri="{1}"/></extLst></filterColumn>'
+  await open(others, 3, 4)
+  expect(onScreen()).toEqual([3, 4])
+  only('B', 21, 31, 41)
+  const { filter: xml, hidden } = await saved()
+  expect(hidden).toEqual([5, 6, 7, 8, 9, 10])
+  expect(xml).toBe(
+    filter(
+      others.replace(
+        '<filterColumn colId="2">',
+        (next) =>
+          `<filterColumn colId="1"><filters><filter val="21"/><filter val="31"/><filter val="41"/></filters></filterColumn>${next}`,
+      ),
+    ),
+  )
+})
+
+const group = (parts: string) => `<filters><dateGroupItem ${parts}/></filters>`
+it.each([
+  ['a top 10', '<top10 val="3" filterVal="80"/>', [8, 9, 10]],
+  ['above average', '<dynamicFilter type="aboveAverage" val="60"/>', [7, 8, 9, 10]],
+  ['below average', '<dynamicFilter type="belowAverage" val="60"/>', [2, 3, 4, 5]],
+  ['a span of days', '<dynamicFilter type="thisWeek" val="40" maxVal="60"/>', [4, 5]],
+  ['a month', '<dynamicFilter type="M4"/>', [10]],
+  ['a quarter', '<dynamicFilter type="Q1"/>', [2, 3, 4, 5, 6, 7, 8, 9]],
+  [
+    'two groups',
+    "<filters><dateGroupItem year='1900' month='4'/><dateGroupItem year='1900' month='1' day='30'/></filters>",
+    [3, 10],
+  ],
+  [
+    'an average the file does not hold',
+    '<dynamicFilter type="aboveAverage"/>',
+    [2, 3, 4, 5, 6, 7, 8, 9, 10],
+  ],
+])('%s of the file asks each cell', async (_name, criterion, shown) => {
+  await open(`<filterColumn colId="0">${criterion}</filterColumn>`)
+  await f.command('sheet.command.re-calc-filter')
+  expect(onScreen()).toEqual([2, 3, 4, 5, 6, 7, 8, 9, 10].filter((row) => !shown.includes(row)))
+})
+
+it('a date group reads times, blanks, texts and numbers as Excel does', async () => {
+  const listed = '<filter val="1.50"/><filter val="n/a"/>'
+  const day = 'year="1900" month="2" day="9"'
+  await open(
+    `<filterColumn colId="0">${group(day).replace('<filters>', () => `<filters blank="1">${listed}`)}</filterColumn>`,
+  )
+  const text = { v: '1900-02-09', t: CellValueType.STRING }
+  const column = [40.75, 41, 1.5, 15, 'n/a', text, 39.999]
+  column.forEach((value, at) => f.worksheet.getRange(at + 1, 0).setValue(value))
+  f.worksheet.getRange('A2:A8').setNumberFormat('yyyy-mm-dd')
+  f.worksheet.getRange('A9').clearContent()
+  await f.command('sheet.command.re-calc-filter')
+  expect(onScreen()).toEqual([3, 5, 7, 8, 10])
+  f.dispose()
+  await open(`<filterColumn colId="0">${group(`${day} hour="18"`)}</filterColumn>`)
+  f.worksheet.getRange('A3').setValue(40.75)
+  await f.command('sheet.command.re-calc-filter')
+  expect(onScreen()).toEqual([2, 4, 5, 6, 7, 8, 9, 10])
+})
+
+it('a date group counts from 1904 in a workbook that does', async () => {
+  const files = unzipSync(
+    madeWorkbook(
+      filter(`<filterColumn colId="0">${group('year="1904" month="2"')}</filterColumn>`),
+    ),
+  )
+  const book = strFromU8(files['xl/workbook.xml']!)
+  files['xl/workbook.xml'] = strToU8(
+    book.replace('<sheets>', () => '<workbookPr date1904="1"/><sheets>'),
+  )
+  f = await editWorkbook(client, zipSync(files), 0, { rows: true })
+  await f.command('sheet.command.re-calc-filter')
+  expect(onScreen()).toEqual([2, 3, 6, 7, 8, 9, 10])
 })
 
 it('a filter cut and pasted elsewhere hides the same rows there', async () => {
-  await open(DATES, 3, 4)
+  await open(DATES, ...NOT_FEBRUARY)
   const ids = { unitId: f.workbook.getId(), subUnitId: 'data' }
   const injector = f.runtime.univer.__getInjector()
   const { redos } = injector.invoke((accessor) =>
@@ -202,7 +291,7 @@ it('a filter cut and pasted elsewhere hides the same rows there', async () => {
     }),
   )!
   sequenceExecute(redos, injector.get(ICommandService))
-  expect((await saved()).hidden).toEqual([15, 16])
+  expect((await saved()).hidden).toEqual([14, 15, 19, 20, 21, 22])
 })
 
 it('a hidden button of a column stays hidden, filtered or not', async () => {

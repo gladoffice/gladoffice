@@ -580,8 +580,8 @@ pub struct RangeResult {
     /// The autoFilter's live per-column criteria (filterColumn children);
     /// empty when the filter has no criteria.
     pub auto_filter_columns: Vec<FilterColumnCriteria>,
-    #[serde(skip_serializing_if = "Vec::is_empty")]
-    pub auto_filter_file_criteria: Vec<crate::glad::file_criteria::FileCriterion>,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub auto_filter_xml: String,
     pub data_validations: Vec<DataValidationRule>,
     pub sheet_protection: Option<SheetProtectionInfo>,
     /// Manual page breaks (0-based index of the row/column after the break).

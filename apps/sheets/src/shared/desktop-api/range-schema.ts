@@ -71,7 +71,7 @@ export const workbookRangeResultSchema = z
     /// The autoFilter's live per-column criteria; sheet-wide, complete-only,
     /// empty when the filter has none (or the sheet has no filter).
     autoFilterColumns: z.array(filterColumnStateSchema).max(1_000),
-    autoFilterFileCriteria: z.array(filterColumnStateSchema).max(1_000).optional(),
+    autoFilterXml: z.string().optional(),
     dataValidations: z
       .array(
         z

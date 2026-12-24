@@ -99,7 +99,6 @@ import {
 } from '../app-constants'
 import { cellMoveOf, recordCellMove } from '../cell-moves'
 import { laysTableOnTable, onlyFollows } from '../line-moves'
-import { learnFileCriteria } from '../univer-sync/filters'
 import { sharedFormulaResolverFor } from '../shared-formula-journal'
 import { mapFilterRange, mapProtectedRanges } from '../moved-file-state'
 import { shiftPinnedCells } from '../formula-closure'
@@ -844,8 +843,6 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
         event.cancel = true
         setMessage(t('appTableFilterNoEdit'))
       }
-      const sheet = runtime.univerAPI.getActiveWorkbook()?.getSheetBySheetId(subUnitId ?? '')
-      if (isFilter && sheet) learnFileCriteria(runtime.univer.__getInjector(), sheet.getSheet())
       return
     }
     if (event.id === AUTO_FILL_COMMAND && !state.flags.preloadComplete) {

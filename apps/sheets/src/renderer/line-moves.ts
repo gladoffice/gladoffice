@@ -59,7 +59,6 @@ import {
   NOTE_MUTATIONS,
 } from './app-constants'
 import type { UniverRuntime } from './univer-state'
-import { learnFileCriteria } from './univer-sync/filters'
 
 /** The parameters of the mutations that only follow rows or columns: Undo and Redo run the
  *  same objects again. */
@@ -378,7 +377,6 @@ export function installLineMoves(runtime: UniverRuntime): { dispose(): void } {
     const nameOf = (sheetId: string | undefined) =>
       sheets.find((sheet) => sheet.getSheetId() === sheetId)?.getName() ?? ''
     const move = moveOfCommand(info, asked ?? workbook.getActiveSheet().getSheetId(), nameOf)
-    if (move !== undefined) for (const sheet of sheets) learnFileCriteria(injector, sheet)
     const result = own(info)
     if (move === undefined) return result
     const rules: Mutations = { redos: [], undos: [] }

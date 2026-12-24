@@ -23,10 +23,7 @@ export async function installDecorations(
   }
   // a filter of the file on a sheet changed before it was read stays the file's only
   if (!changesStructure(state.editJournal.structuralOps.get(sheetId)))
-    applySheetFilter(runtime, worksheet, state, sheetId, result.autoFilter, [
-      ...result.autoFilterColumns,
-      ...(result.autoFilterFileCriteria ?? []),
-    ])
+    applySheetFilter(runtime, worksheet, state, sheetId, result)
   applyDataValidations(runtime, state, sheetId, result.dataValidations)
   state.decorationsPendingSheets.delete(sheetId)
 }

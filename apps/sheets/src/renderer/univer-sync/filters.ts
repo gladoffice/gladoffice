@@ -5,7 +5,6 @@ import {
   type IRange,
   type Worksheet,
   BooleanNumber,
-  extractPureTextFromCell,
   RANGE_TYPE,
   Rectangle,
 } from '@univerjs/core'
@@ -26,40 +25,20 @@ import {
   type LazyWorkbookState,
   journalSuppression,
 } from '../univer-state'
+import { type FileFilterColumn, fileCriteria } from './file-criteria'
 import { forEachRowRun } from './row-properties'
-
-/// `file` is a criterion the grid has no form for, as the file writes it: it stays with its
-/// column, through Undo and moved columns too, until another one takes its place.
-type FilterColumn = IFilterColumn & { file?: string }
 
 const filterModelOf = (injector: Injector, sheet: Worksheet) =>
   injector.has(SheetsFilterService)
     ? injector.get(SheetsFilterService).getFilterModel(sheet.getUnitId(), sheet.getSheetId())
     : null
 
-/// Called before a filter changes or moves: the file's own criteria let through what their columns
-/// show in the rows visible now, and what they let through before, as another column may hide it.
-export function learnFileCriteria(injector: Injector, sheet: Worksheet): void {
-  const model = filterModelOf(injector, sheet)
-  for (const [col, column] of model?.getAllFilterColumns() ?? []) {
-    const criteria = column.getColumnData() as FilterColumn
-    if (criteria.file === undefined) continue
-    const { startRow, endRow } = model!.getRange()
-    const texts = new Set(criteria.filters?.filters)
-    for (let row = startRow + 1; row <= endRow; row += 1)
-      if (!model!.isRowFiltered(row)) texts.add(extractPureTextFromCell(sheet.getCell(row, col)))
-    const blank = texts.has('') ? { blank: true as const } : {}
-    model!.setCriteria(col, { ...criteria, filters: { ...blank, filters: [...texts] } }, false)
-  }
-}
-
 export function applySheetFilter(
   runtime: UniverRuntime,
   worksheet: UniverWorksheet,
   state: LazyWorkbookState,
   sheetId: string,
-  autoFilter: WorkbookRangeResult['autoFilter'],
-  autoFilterColumns: WorkbookRangeResult['autoFilterColumns'],
+  { autoFilter, autoFilterColumns, autoFilterXml }: WorkbookRangeResult,
 ): void {
   if (state.appliedFilterSheets.has(sheetId)) return
   const sheet = state.file.sheets.find((candidate) => candidate.id === sheetId)
@@ -89,8 +68,9 @@ export function applySheetFilter(
         area.endColumn - area.startColumn + 1,
       )
       .createFilter()
-    if (autoFilter && autoFilterColumns.length > 0) {
-      restoreFilterCriteria(runtime, worksheet, state, sheetId, range, autoFilterColumns)
+    const columns = [...autoFilterColumns, ...fileCriteria(autoFilterXml)]
+    if (autoFilter && columns.length > 0) {
+      restoreFilterCriteria(runtime, worksheet, state, sheetId, range, columns)
     }
   } catch {
     // A pre-existing filter is fine.
@@ -147,9 +127,11 @@ function restoreFilterCriteria(
       }
     }
     if (!filters && !customFilters) continue
-    const criteria: FilterColumn = {
+    const criteria: FileFilterColumn = {
       colId: col,
-      ...(column.file === undefined ? {} : { file: column.file }),
+      ...(column.file === undefined
+        ? {}
+        : { file: column.file, date1904: state.file.date1904 === true }),
       ...(filters === undefined ? {} : { filters }),
       ...(customFilters === undefined ? {} : { customFilters }),
     }
@@ -290,7 +272,7 @@ export function collectFilterStates(
     }
     const columns: NonNullable<WorkbookFilterState['filter']>['columns'] = []
     for (let column = range.startColumn; column <= range.endColumn; column += 1) {
-      const criteria = filter.getColumnFilterCriteria(column) as FilterColumn | null
+      const criteria = filter.getColumnFilterCriteria(column) as FileFilterColumn | null
       if (!criteria) continue
       if (criteria.file !== undefined) {
         columns.push({ colId: column - range.startColumn, file: criteria.file })

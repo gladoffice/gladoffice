@@ -8,7 +8,6 @@ pub(crate) mod convert_formula;
 pub mod csv_import;
 pub(crate) mod display_forms;
 pub(crate) mod entry_scan;
-pub(crate) mod file_criteria;
 pub(crate) mod import_guard;
 pub mod memory_files;
 pub(crate) mod part_stream;

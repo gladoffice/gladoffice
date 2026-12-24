@@ -124,6 +124,7 @@ export async function editWorkbook(
   Object.assign(state.file, {
     sessionId: '11111111-1111-4111-8111-111111111111',
     dxfStyles: meta.dxfStyles,
+    date1904: meta.date1904,
     definedNames: meta.definedNames ?? [],
   })
   Object.assign(state.file.sheets[0]!, sheet, { id: 'data' })

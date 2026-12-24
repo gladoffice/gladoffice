@@ -2796,16 +2796,20 @@ saves its drawing and undoes`;
 - **Filters.** The grid shows a filter's values and conditions. A criterion of the file it has no
   form for (date groups, top 10, dynamic, colour and icon ones) stays in the grid's filter as the file
   writes it, with its column. Setting or clearing that column's filter, clearing the whole filter or
-  taking it off removes it, and Undo brings it back; until then every save writes it. When the
-  filter is about to change or move, such a criterion lets through what its column shows in the rows
-  visible then, and what it let through before, so after a change a
-  colour or icon criterion treats two equal values alike until Excel applies the filter again. Rows a
-  filter hides show again once none of its criteria hides them, on the screen and in the file; a row
-  hidden by hand stays hidden when the filter changes, moves, is taken off or goes with its header. The
-  sort and the hidden buttons are kept by the save, while a filter covers the same cells
-  (`keepFilterParts`), so not when it is dragged elsewhere: one taken off and set again over the same cells has them back, though neither
-  hides a row. A table's filter cannot be changed in the editor. Acceptance:
-  `filter-kept-criteria.test.ts`; Rust: `a_filters_unshown_criteria_come_as_the_file_writes_them`.
+  taking it off removes it, and Undo brings it back; until then every save writes it. The rows the
+  file hides stand until a filter is set, cleared, applied again or moved; from then on each
+  column's test is asked of the cell's present value, and a row is hidden when one says no
+  (`file-criteria.ts`). A date group, a month and a quarter compare the parts of the date (from 1904
+  where the workbook counts so), and listed numbers are compared as numbers. Top 10, averages and
+  spans such as this week keep the limits the file holds: a changed cell or another column does not
+  count them again, and neither does applying the filter again. Rows hidden by a colour, icon or
+  unknown criterion are shown at that first change, while the criterion stays in the file, where
+  Excel applies it again. A row hidden by hand stays hidden when the filter changes, moves, is taken
+  off or goes with its header. The sort and the hidden buttons are kept by the save, while a filter
+  covers the same cells (`keepFilterParts`), so not when it is dragged elsewhere: one taken off and
+  set again over the same cells has them back, though neither hides a row. A table's filter cannot
+  be changed in the editor. Acceptance: `filter-kept-criteria.test.ts`; Rust:
+  `a_filters_unshown_criteria_come_as_the_file_writes_them`.
 - **What moves with rows and columns.** A conditional format, validation, note, filter or
   name of the file stays the file's until the user edits it: rows or columns inserted, deleted
   or dragged are no edit of it. The save moves the file's own (its formulas, Excel 2010 rules,

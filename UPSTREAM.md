@@ -258,8 +258,8 @@ are `src/glad/*_tests.rs`; "reader tests" below means `src/glad/reader_tests.rs`
   string share its text and runs; fields for chart sheets and for the average rules. Reader tests.
 - `src/workbook.rs`: a shared string is cut to Excel's limit and its runs spell its text
   (`src/glad/shared_text.rs`); only the names the save cannot copy block a sheet's copy. Reader tests.
-- `src/worksheet.rs`, `src/lib.rs`, `src/types.rs`: the filter criteria the grid has no form for, as the
-  file writes them (`src/glad/file_criteria.rs`). Reader tests.
+- `src/worksheet.rs`, `src/lib.rs`, `src/types.rs`: what stands inside the sheet's `<autoFilter>`,
+  for the criteria the grid has no form for (`file-criteria.ts` in the editor). Reader tests.
 - `src/worksheet.rs`: page breaks of a saved custom view are not the sheet's; an empty logical value is
   none; ISO dates; the average rules' attributes; `#`, `@` and LET names as Excel shows them
   (`src/glad/display_forms.rs`). Reader tests.

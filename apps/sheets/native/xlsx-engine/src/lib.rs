@@ -1089,7 +1089,7 @@ impl WorkbookSession {
         let conditional_rules = decorations.conditional_rules.clone();
         let auto_filter = decorations.auto_filter;
         let auto_filter_columns = decorations.auto_filter_columns.clone();
-        let auto_filter_file_criteria = decorations.auto_filter_file_criteria.clone();
+        let auto_filter_xml = decorations.auto_filter_xml.clone();
         let data_validations = decorations.data_validations.clone();
         let file_protection = decorations
             .protection
@@ -1154,7 +1154,7 @@ impl WorkbookSession {
             conditional_rules,
             auto_filter,
             auto_filter_columns,
-            auto_filter_file_criteria,
+            auto_filter_xml,
             data_validations,
             sheet_protection,
             row_breaks,
@@ -1263,7 +1263,7 @@ struct SheetDecorations {
     conditional_rules: Vec<ConditionalRule>,
     auto_filter: Option<MergedRange>,
     auto_filter_columns: Vec<FilterColumnCriteria>,
-    auto_filter_file_criteria: Vec<glad::file_criteria::FileCriterion>,
+    auto_filter_xml: String,
     data_validations: Vec<DataValidationRule>,
     row_breaks: Vec<usize>,
     col_breaks: Vec<usize>,

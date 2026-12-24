@@ -188,7 +188,7 @@ fn index_worksheet_xml<R: std::io::BufRead>(
     let mut auto_filter_captured = false;
     let mut in_auto_filter = false;
     let mut filter_column: Option<FilterColumnCriteria> = None;
-    let mut file_criteria = glad::file_criteria::FileCriteria::default();
+    let mut auto_filter_xml = quick_xml::Writer::new(Vec::new());
     let mut row_breaks: Vec<usize> = Vec::new();
     let mut col_breaks: Vec<usize> = Vec::new();
     let mut in_row_breaks = false;
@@ -248,7 +248,7 @@ fn index_worksheet_xml<R: std::io::BufRead>(
             }
         }
         if in_auto_filter {
-            file_criteria.read(&reader, &event)?;
+            auto_filter_xml.write_event(event.borrow())?;
         }
         match event {
             Event::Start(element) | Event::Empty(element)
@@ -1156,7 +1156,7 @@ fn index_worksheet_xml<R: std::io::BufRead>(
         conditional_rules,
         auto_filter,
         auto_filter_columns,
-        auto_filter_file_criteria: file_criteria.found,
+        auto_filter_xml: String::from_utf8(auto_filter_xml.into_inner()).unwrap_or_default(),
         data_validations,
         row_breaks,
         col_breaks,
