@@ -36,7 +36,7 @@ function unpackedApps(dir) {
   return readdirSync(dir)
     .filter((name) => /-unpacked$|^mac/.test(name) && lstatSync(join(dir, name)).isDirectory())
     .flatMap((name) => {
-      const bundle = join(dir, name, 'GladOffice.app')
+      const bundle = join(dir, name, 'gladoffice.app')
       if (existsSync(bundle)) return [[name, bundle, join(bundle, 'Contents/Resources')]]
       return existsSync(join(dir, name, 'resources'))
         ? [[name, join(dir, name), join(dir, name, 'resources')]]

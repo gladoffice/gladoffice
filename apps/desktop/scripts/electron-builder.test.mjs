@@ -147,6 +147,9 @@ test('the fuses turn off running as Node and load the app only from its checked 
     enableEmbeddedAsarIntegrityValidation: true,
     onlyLoadAppFromAsar: true,
     grantFileProtocolExtraPrivileges: false,
+    // the fuses break the signature Electron's arm64 build comes with, and macOS kills such an
+    // app at its start: an unsigned build is signed ad hoc again
+    resetAdHocDarwinSignature: true,
   })
   assert.equal(base.asar, true)
 })
