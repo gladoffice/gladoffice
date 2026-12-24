@@ -24,7 +24,12 @@ import {
   sceneLength,
   VIDEO_MAX,
 } from '../../video/model'
-import { MAX_KEYFRAMES, keyframesParam, type Keyframe } from '../../animation/effects/keyframes'
+import {
+  KEYFRAME_REST,
+  MAX_KEYFRAMES,
+  keyframesParam,
+  type Keyframe,
+} from '../../animation/effects/keyframes'
 import type { ClipTime } from './clips'
 
 export { clipsOf, resolveClipTimes, type ClipTime } from './clips'
@@ -194,8 +199,7 @@ const MOTION_PROPS = new Set([
 type Grade = Partial<Pick<Keyframe, 'blur' | 'brightness' | 'saturate'>>
 type Clip = Partial<Pick<Keyframe, 'inset' | 'round'>>
 
-/** the fields a `filter` or `clip-path` value may set, at rest */
-const FILTER_REST = { blur: 0, brightness: 1, saturate: 1 }
+/** the fields a `clip-path` value may set, at rest */
 const CLIP_REST = { inset: [0, 0, 0, 0], round: 0 }
 
 /** a number or a % as a factor; an empty argument is 1 */
@@ -263,13 +267,15 @@ function clipOf(value: string, box: { width: number; height: number }): Clip | n
 }
 
 /**
- * The keyframes that hold a filter or clip value get the fields another keyframe names and
- * theirs leaves out at rest, as CSS reads a value that leaves them out
+ * The keyframes that hold a transform, filter or clip value get the fields another keyframe's
+ * names and theirs leaves out at rest, as CSS reads a value that leaves them out; a field the
+ * keyframe has already (its transform's, or its own `translate`, `scale` or `rotate`) stays
  */
 function fillRest(parts: Map<Keyframe, Record<string, unknown>>, rest: Record<string, unknown>) {
   const named = new Set([...parts.values()].flatMap((p) => Object.keys(p)))
   for (const [k, p] of parts)
     for (const key of named) {
+      if (k[key as keyof Keyframe] !== undefined) continue
       const v = p[key] ?? rest[key]
       Object.assign(k, { [key]: Array.isArray(v) ? [...v] : v })
     }
@@ -285,6 +291,7 @@ export function cssKeyframes(
 ): { list: Keyframe[]; unsupported: string[] } {
   const unsupported = new Set<string>()
   const list: Keyframe[] = []
+  const moves = new Map<Keyframe, Move>()
   const grades = new Map<Keyframe, Grade>()
   const clips = new Map<Keyframe, Clip>()
   for (const f of [...frames].sort((a, b) => a.offset - b.offset)) {
@@ -299,7 +306,7 @@ export function cssKeyframes(
         if (Number.isFinite(n)) k.opacity = Math.min(1, Math.max(0, n))
       } else if (prop === 'transform') {
         const move = parseTransform(value, box)
-        if (move) Object.assign(k, move)
+        if (move) moves.set(Object.assign(k, move), move)
         else unsupported.add('transform')
       } else if (prop === 'translate') {
         const [x = '0', y = '0'] = value.trim().split(/\s+/)
@@ -328,7 +335,8 @@ export function cssKeyframes(
     }
     list.push(k)
   }
-  fillRest(grades, FILTER_REST)
+  fillRest(moves, KEYFRAME_REST)
+  fillRest(grades, KEYFRAME_REST)
   fillRest(clips, CLIP_REST)
   return { list, unsupported: [...unsupported] }
 }

@@ -206,7 +206,30 @@ describe('reading a HyperFrames composition', () => {
       { offset: 0, skewX: -20, blur: 8, inset: [0, 50, 0, 50] },
       // px of the box: top and bottom of its height, right and left of its width
       { offset: 0.5, blur: 4, inset: [10, 10, 30, 0] },
-      { offset: 1, blur: 0, inset: [0, 0, 0, 0] },
+      { offset: 1, skewX: 0, blur: 0, inset: [0, 0, 0, 0] },
+    ])
+  })
+
+  it('a transform that leaves out a function another keyframe names has it at rest there', () => {
+    const { list, unsupported } = cssKeyframes(
+      [
+        { offset: 0, style: { transform: 'translate3d(100%, 0, 0) skewX(-30deg)' } },
+        // no transform here: the values pass through
+        { offset: 0.3, style: { opacity: '1' } },
+        { offset: 0.6, style: { transform: 'skewX(20deg)' } },
+        // a property of its own beside the transform stays
+        { offset: 0.8, style: { transform: 'none', translate: '5px 6px' } },
+        { offset: 1, style: { transform: 'none' } },
+      ],
+      { width: 200, height: 100 },
+    )
+    expect(unsupported).toEqual([])
+    expect(list).toEqual([
+      { offset: 0, x: 200, y: 0, skewX: -30 },
+      { offset: 0.3, opacity: 1 },
+      { offset: 0.6, x: 0, y: 0, skewX: 20 },
+      { offset: 0.8, x: 5, y: 6, skewX: 0 },
+      { offset: 1, x: 0, y: 0, skewX: 0 },
     ])
   })
 
