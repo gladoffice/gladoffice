@@ -124,6 +124,8 @@ export interface ApplyEnv {
   filter?(name: string, values: FilterValues, src: Pixels): Promise<Pixels>
   /** why an op of this need cannot run here (the catalogue's reason without it) */
   unavailable?(need: Need): string
+  /** throws when the batch may not begin any more; nothing else changes the picture while it runs */
+  ready?(): void
 }
 
 /** what an op did that the caller may not expect */
@@ -957,15 +959,11 @@ export async function applyImageOps(
     }
   const defs: OpDef[] = []
   let index = 0
-  const failure = (err: OpError): ApplyResult => ({
-    failure: {
-      index,
-      op: String((ops[index] as Raw | null)?.op ?? '?'),
-      error: err.message,
-      reason: err.reason,
-      ...err.extra,
-    },
-  })
+  const failure = (err: unknown): ApplyResult => {
+    if (!(err instanceof OpError)) throw err
+    const op = String((ops[index] as Raw | null)?.op ?? '?')
+    return { failure: { index, op, error: err.message, reason: err.reason, ...err.extra } }
+  }
   try {
     for (; index < ops.length; index++) {
       const def = validateOp(ops[index])
@@ -975,8 +973,7 @@ export async function applyImageOps(
       defs.push(def)
     }
   } catch (err) {
-    if (err instanceof OpError) return failure(err)
-    throw err
+    return failure(err)
   }
   const summary: string[] = []
   const warnings: ApplyWarning[] = []
@@ -985,6 +982,7 @@ export async function applyImageOps(
     const step = await doc.group(
       labelOf(defs[0]!, ops[0] as Raw, env),
       async () => {
+        env.ready?.()
         for (; index < ops.length; index++)
           summary.push(
             await run(doc, defs[index]!, ops[index] as Raw, env, (w) => warnings.push(w)),
@@ -994,7 +992,6 @@ export async function applyImageOps(
     )
     return { summary, changed: !!step, ...(warnings.length ? { warnings } : {}) }
   } catch (err) {
-    if (err instanceof OpError) return failure(err)
-    throw err
+    return failure(err)
   }
 }

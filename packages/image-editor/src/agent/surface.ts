@@ -228,7 +228,9 @@ export function createPictureAgentSurface(
     let result: Awaited<ReturnType<typeof applyImageOps>>
     try {
       const late = await lateTexts(host.lang?.() ?? 'en')
-      result = await run.commit(() => applyImageOps(doc, ops, { ...env(run), late }))
+      result = await run.commit(() =>
+        applyImageOps(doc, ops, { ...env(run), late, ready: run.check }),
+      )
     } finally {
       host.busy?.(false)
     }
