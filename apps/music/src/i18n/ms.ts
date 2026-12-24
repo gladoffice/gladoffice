@@ -20,6 +20,7 @@ export default {
   exportOgg: 'Ogg (Opus)…',
   exportM4a: 'M4A (AAC)…',
   exportFlac: 'FLAC (tanpa kehilangan)…',
+  exportStems: 'Stem, satu fail bagi setiap trek…',
   exportPdf: 'Skor PDF…',
   exportSvg: 'Imej skor (SVG)…',
   exportPng: 'Imej skor (PNG)…',

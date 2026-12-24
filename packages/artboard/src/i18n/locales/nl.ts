@@ -3460,32 +3460,32 @@ export default {
   'No city or country called {name} in the map data':
     'De kaartgegevens bevatten geen stad of land met de naam {name}',
   // ── speech to text (docs/spec/stt.md, 4)
-  'Transcribe speech…': 'Transcribe speech…',
-  'Transcribe speech': 'Transcribe speech',
-  Transcribe: 'Transcribe',
-  'Detect automatically': 'Detect automatically',
+  'Transcribe speech…': 'Spraak transcriberen…',
+  'Transcribe speech': 'Spraak transcriberen',
+  Transcribe: 'Transcriberen',
+  'Detect automatically': 'Automatisch detecteren',
   Model: 'Model',
-  'Standard ({size})': 'Standard ({size})',
-  'Better, slower ({size})': 'Better, slower ({size})',
+  'Standard ({size})': 'Standaard ({size})',
+  'Better, slower ({size})': 'Beter, langzamer ({size})',
   'Speech to text is not available in this build.':
-    'Speech to text is not available in this build.',
-  'All speech': 'All speech',
-  'Closing this tab stops the transcription.': 'Closing this tab stops the transcription.',
+    'Spraak-naar-tekst is niet beschikbaar in deze build.',
+  'All speech': 'Alle spraak',
+  'Closing this tab stops the transcription.': 'Als je dit tabblad sluit, stopt de transcriptie.',
   'The video changed while its speech was transcribed. Replace the captions anyway?':
-    'The video changed while its speech was transcribed. Replace the captions anyway?',
+    'De video is gewijzigd terwijl de spraak werd getranscribeerd. De ondertitels toch vervangen?',
   'Replace the captions under this clip with the transcript?':
-    'Replace the captions under this clip with the transcript?',
+    'De ondertitels onder deze clip vervangen door de transcriptie?',
   'The sound to transcribe is longer than an hour.':
-    'The sound to transcribe is longer than an hour.',
-  'The speech stays on this device.': 'The speech stays on this device.',
-  'Downloading the speech model… {percent}%': 'Downloading the speech model… {percent}%',
-  'Transcribing… {percent}%': 'Transcribing… {percent}%',
-  'The speech could not be transcribed.': 'The speech could not be transcribed.',
-  'No speech was heard in this video.': 'No speech was heard in this video.',
+    'Het geluid om te transcriberen duurt langer dan een uur.',
+  'The speech stays on this device.': 'De spraak blijft op dit apparaat.',
+  'Downloading the speech model… {percent}%': 'Spraakmodel downloaden… {percent}%',
+  'Transcribing… {percent}%': 'Transcriberen… {percent}%',
+  'The speech could not be transcribed.': 'De spraak kan niet worden getranscribeerd.',
+  'No speech was heard in this video.': 'Er is geen spraak gehoord in deze video.',
   'Replace the captions of this video with the transcript?':
-    'Replace the captions of this video with the transcript?',
+    'De ondertitels van deze video vervangen door de transcriptie?',
   '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}':
-    '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}',
+    '{count, plural, one {# ondertitel getranscribeerd} other {# ondertitels getranscribeerd}}',
   'These fonts aren’t available here and will be replaced: {fonts}':
     'Deze lettertypen zijn hier niet beschikbaar en worden vervangen: {fonts}',
   'a similar font': 'een vergelijkbaar lettertype',

@@ -3421,32 +3421,31 @@ export default {
   'No city or country called {name} in the map data':
     'Không có thành phố hay quốc gia nào tên là {name} trong dữ liệu bản đồ',
   // ── speech to text (docs/spec/stt.md, 4)
-  'Transcribe speech…': 'Transcribe speech…',
-  'Transcribe speech': 'Transcribe speech',
-  Transcribe: 'Transcribe',
-  'Detect automatically': 'Detect automatically',
-  Model: 'Model',
-  'Standard ({size})': 'Standard ({size})',
-  'Better, slower ({size})': 'Better, slower ({size})',
+  'Transcribe speech…': 'Chép lời nói…',
+  'Transcribe speech': 'Chép lời nói',
+  Transcribe: 'Chép lời',
+  'Detect automatically': 'Tự động phát hiện',
+  Model: 'Mô hình',
+  'Standard ({size})': 'Tiêu chuẩn ({size})',
+  'Better, slower ({size})': 'Tốt hơn, chậm hơn ({size})',
   'Speech to text is not available in this build.':
-    'Speech to text is not available in this build.',
-  'All speech': 'All speech',
-  'Closing this tab stops the transcription.': 'Closing this tab stops the transcription.',
+    'Tính năng chuyển giọng nói thành văn bản không có trong bản dựng này.',
+  'All speech': 'Toàn bộ lời nói',
+  'Closing this tab stops the transcription.': 'Đóng tab này sẽ dừng việc chép lời.',
   'The video changed while its speech was transcribed. Replace the captions anyway?':
-    'The video changed while its speech was transcribed. Replace the captions anyway?',
+    'Video đã thay đổi trong khi đang chép lời. Vẫn thay thế phụ đề?',
   'Replace the captions under this clip with the transcript?':
-    'Replace the captions under this clip with the transcript?',
-  'The sound to transcribe is longer than an hour.':
-    'The sound to transcribe is longer than an hour.',
-  'The speech stays on this device.': 'The speech stays on this device.',
-  'Downloading the speech model… {percent}%': 'Downloading the speech model… {percent}%',
-  'Transcribing… {percent}%': 'Transcribing… {percent}%',
-  'The speech could not be transcribed.': 'The speech could not be transcribed.',
-  'No speech was heard in this video.': 'No speech was heard in this video.',
+    'Thay phụ đề bên dưới clip này bằng bản chép lời?',
+  'The sound to transcribe is longer than an hour.': 'Âm thanh cần chép lời dài hơn một giờ.',
+  'The speech stays on this device.': 'Lời nói được giữ lại trên thiết bị này.',
+  'Downloading the speech model… {percent}%': 'Đang tải xuống mô hình giọng nói… {percent}%',
+  'Transcribing… {percent}%': 'Đang chép lời… {percent}%',
+  'The speech could not be transcribed.': 'Không thể chép lại lời nói.',
+  'No speech was heard in this video.': 'Không nghe thấy lời nói nào trong video này.',
   'Replace the captions of this video with the transcript?':
-    'Replace the captions of this video with the transcript?',
+    'Thay phụ đề của video này bằng bản chép lời?',
   '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}':
-    '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}',
+    '{count, plural, other {Đã chép # phụ đề}}',
   'These fonts aren’t available here and will be replaced: {fonts}':
     'Các phông chữ này không có ở đây và sẽ được thay thế: {fonts}',
   'a similar font': 'một phông chữ tương tự',

@@ -63,4 +63,13 @@ export default {
   refDetectTempo: 'Tempo van de opname bepalen',
   refRemove: 'Verwijderen',
   refFailed: 'De referentieopname kon niet worden gebruikt: {reason}',
+  stemsTitle: 'Stems exporteren',
+  stemsFormat: 'Indeling',
+  stemsMuted: 'Gedempte sporen opnemen',
+  stemsNote:
+    'Een ZIP-bestand met één bestand per spoor, allemaal even lang. De mastercompressor en -limiter worden weggelaten, zodat de stems opnieuw kunnen worden gemixt.',
+  stemsTooBig:
+    'de stems zouden ongeveer {gb} GB in beslag nemen en hun ZIP-bestand kan 2 GB bevatten. MP3 is kleiner, en de opdrachtregel van GladOffice schrijft elke stem als afzonderlijk bestand',
+  stemsLowered:
+    'Een spoor was te luid voor het bestand, dus alle stems zijn {db} dB zachter gemaakt.',
 } satisfies Record<keyof typeof en, string>

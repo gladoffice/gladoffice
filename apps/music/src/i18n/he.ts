@@ -19,6 +19,7 @@ export default {
   exportOgg: 'Ogg (Opus)…',
   exportM4a: 'M4A (AAC)…',
   exportFlac: 'FLAC (ללא אובדן)…',
+  exportStems: 'Stems, קובץ לכל רצועה…',
   exportPdf: 'פרטיטורה ב־PDF…',
   exportSvg: 'תמונת הפרטיטורה (SVG)…',
   exportPng: 'תמונת הפרטיטורה (PNG)…',

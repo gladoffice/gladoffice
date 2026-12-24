@@ -120,5 +120,6 @@ export default {
   projectErrorMissing: '“{name}” não está mais na pasta.',
   projectErrorOther: 'Não foi possível concluir a operação: {error}',
   // English until translated (the shell's errorChangedOnDisk)
-  projectChangedOnDisk: '“{name}” was changed on disk by another program since it was opened here.',
+  projectChangedOnDisk:
+    '“{name}” foi alterado no disco por outro programa desde que foi aberto aqui.',
 } satisfies CodeStrings

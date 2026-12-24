@@ -113,7 +113,7 @@ export default {
   builtOnSpeech:
     'Kokoro, CMUdict, jieba และ pypinyin (การแปลงข้อความเป็นเสียงพูดแบบออฟไลน์; ข้อมูลที่ใช้ฝึกเสียงภาษาจีนของ Kokoro ได้รับใบอนุญาตจาก LongMaoData).',
   builtOnSpeechToText:
-    'Whisper, Silero VAD and OpenCC (offline speech to text; OpenAI trained Whisper on 680,000 hours of audio and transcripts collected from the internet, which it has not published);',
+    'Whisper, Silero VAD และ OpenCC (การแปลงเสียงพูดเป็นข้อความแบบออฟไลน์; OpenAI ฝึก Whisper ด้วยเสียงและบทถอดความ 680,000 ชั่วโมงที่รวบรวมจากอินเทอร์เน็ต ซึ่งไม่ได้เผยแพร่);',
   enginesText:
     'สัญญาอนุญาตและเครดิตของส่วนประกอบเหล่านี้อยู่ใน{notices} ส่วนคำขอบคุณเพิ่มเติมอยู่ใน{notice}',
   mtxText:

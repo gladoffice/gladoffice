@@ -117,5 +117,5 @@ export default {
   projectErrorMissing: '״{name}״ כבר אינו בתיקייה.',
   projectErrorOther: 'הפעולה נכשלה: {error}',
   // English until translated (the shell's errorChangedOnDisk)
-  projectChangedOnDisk: '“{name}” was changed on disk by another program since it was opened here.',
+  projectChangedOnDisk: 'תוכנה אחרת שינתה את “{name}” בדיסק מאז שנפתח כאן.',
 } satisfies CodeStrings

@@ -3476,32 +3476,33 @@ export default {
   'No city or country called {name} in the map data':
     'Die Kartendaten enthalten weder eine Stadt noch ein Land namens {name}',
   // ── speech to text (docs/spec/stt.md, 4)
-  'Transcribe speech…': 'Transcribe speech…',
-  'Transcribe speech': 'Transcribe speech',
-  Transcribe: 'Transcribe',
-  'Detect automatically': 'Detect automatically',
-  Model: 'Model',
+  'Transcribe speech…': 'Sprache transkribieren…',
+  'Transcribe speech': 'Sprache transkribieren',
+  Transcribe: 'Transkribieren',
+  'Detect automatically': 'Automatisch erkennen',
+  Model: 'Modell',
   'Standard ({size})': 'Standard ({size})',
-  'Better, slower ({size})': 'Better, slower ({size})',
+  'Better, slower ({size})': 'Besser, langsamer ({size})',
   'Speech to text is not available in this build.':
-    'Speech to text is not available in this build.',
-  'All speech': 'All speech',
-  'Closing this tab stops the transcription.': 'Closing this tab stops the transcription.',
+    'Die Spracherkennung ist in dieser Version nicht verfügbar.',
+  'All speech': 'Gesamte Sprache',
+  'Closing this tab stops the transcription.':
+    'Wenn Sie diesen Tab schließen, wird die Transkription abgebrochen.',
   'The video changed while its speech was transcribed. Replace the captions anyway?':
-    'The video changed while its speech was transcribed. Replace the captions anyway?',
+    'Das Video wurde während der Transkription geändert. Untertitel trotzdem ersetzen?',
   'Replace the captions under this clip with the transcript?':
-    'Replace the captions under this clip with the transcript?',
+    'Untertitel unter diesem Clip durch das Transkript ersetzen?',
   'The sound to transcribe is longer than an hour.':
-    'The sound to transcribe is longer than an hour.',
-  'The speech stays on this device.': 'The speech stays on this device.',
-  'Downloading the speech model… {percent}%': 'Downloading the speech model… {percent}%',
-  'Transcribing… {percent}%': 'Transcribing… {percent}%',
-  'The speech could not be transcribed.': 'The speech could not be transcribed.',
-  'No speech was heard in this video.': 'No speech was heard in this video.',
+    'Der zu transkribierende Ton ist länger als eine Stunde.',
+  'The speech stays on this device.': 'Die Sprachaufnahme bleibt auf diesem Gerät.',
+  'Downloading the speech model… {percent}%': 'Sprachmodell wird heruntergeladen… {percent} %',
+  'Transcribing… {percent}%': 'Wird transkribiert… {percent} %',
+  'The speech could not be transcribed.': 'Die Sprache konnte nicht transkribiert werden.',
+  'No speech was heard in this video.': 'In diesem Video wurde keine Sprache erkannt.',
   'Replace the captions of this video with the transcript?':
-    'Replace the captions of this video with the transcript?',
+    'Untertitel dieses Videos durch das Transkript ersetzen?',
   '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}':
-    '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}',
+    '{count, plural, one {# Untertitel transkribiert} other {# Untertitel transkribiert}}',
   'These fonts aren’t available here and will be replaced: {fonts}':
     'Diese Schriftarten sind hier nicht verfügbar und werden ersetzt: {fonts}',
   'a similar font': 'eine ähnliche Schriftart',

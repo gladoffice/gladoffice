@@ -21,6 +21,7 @@ export default {
   exportOgg: 'Ogg (Opus)…',
   exportM4a: 'M4A (AAC)…',
   exportFlac: 'FLAC (sem perdas)…',
+  exportStems: 'Stems, um arquivo por faixa…',
   exportPdf: 'Partitura em PDF…',
   exportSvg: 'Imagem da partitura (SVG)…',
   exportPng: 'Imagem da partitura (PNG)…',

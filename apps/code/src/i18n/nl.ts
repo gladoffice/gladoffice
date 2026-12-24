@@ -120,5 +120,6 @@ export default {
   projectErrorMissing: '‘{name}’ staat niet meer in de map.',
   projectErrorOther: 'Dat is niet gelukt: {error}',
   // English until translated (the shell's errorChangedOnDisk)
-  projectChangedOnDisk: '“{name}” was changed on disk by another program since it was opened here.',
+  projectChangedOnDisk:
+    '“{name}” is op de schijf gewijzigd door een ander programma sinds het hier is geopend.',
 } satisfies CodeStrings

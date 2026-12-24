@@ -3467,32 +3467,32 @@ export default {
   'No city or country called {name} in the map data':
     'Tiada bandar atau negara bernama {name} dalam data peta',
   // ── speech to text (docs/spec/stt.md, 4)
-  'Transcribe speech…': 'Transcribe speech…',
-  'Transcribe speech': 'Transcribe speech',
-  Transcribe: 'Transcribe',
-  'Detect automatically': 'Detect automatically',
+  'Transcribe speech…': 'Transkripsikan pertuturan…',
+  'Transcribe speech': 'Transkripsikan pertuturan',
+  Transcribe: 'Transkripsikan',
+  'Detect automatically': 'Kesan secara automatik',
   Model: 'Model',
   'Standard ({size})': 'Standard ({size})',
-  'Better, slower ({size})': 'Better, slower ({size})',
+  'Better, slower ({size})': 'Lebih baik, lebih perlahan ({size})',
   'Speech to text is not available in this build.':
-    'Speech to text is not available in this build.',
-  'All speech': 'All speech',
-  'Closing this tab stops the transcription.': 'Closing this tab stops the transcription.',
+    'Pertuturan kepada teks tidak tersedia dalam binaan ini.',
+  'All speech': 'Semua pertuturan',
+  'Closing this tab stops the transcription.': 'Menutup tab ini akan menghentikan transkripsi.',
   'The video changed while its speech was transcribed. Replace the captions anyway?':
-    'The video changed while its speech was transcribed. Replace the captions anyway?',
+    'Video berubah semasa pertuturannya ditranskripsikan. Gantikan sari kata juga?',
   'Replace the captions under this clip with the transcript?':
-    'Replace the captions under this clip with the transcript?',
+    'Gantikan sari kata di bawah klip ini dengan transkrip?',
   'The sound to transcribe is longer than an hour.':
-    'The sound to transcribe is longer than an hour.',
-  'The speech stays on this device.': 'The speech stays on this device.',
-  'Downloading the speech model… {percent}%': 'Downloading the speech model… {percent}%',
-  'Transcribing… {percent}%': 'Transcribing… {percent}%',
-  'The speech could not be transcribed.': 'The speech could not be transcribed.',
-  'No speech was heard in this video.': 'No speech was heard in this video.',
+    'Bunyi yang hendak ditranskripsikan lebih panjang daripada satu jam.',
+  'The speech stays on this device.': 'Pertuturan kekal pada peranti ini.',
+  'Downloading the speech model… {percent}%': 'Memuat turun model pertuturan… {percent}%',
+  'Transcribing… {percent}%': 'Mentranskripsikan… {percent}%',
+  'The speech could not be transcribed.': 'Pertuturan tidak dapat ditranskripsikan.',
+  'No speech was heard in this video.': 'Tiada pertuturan dikesan dalam video ini.',
   'Replace the captions of this video with the transcript?':
-    'Replace the captions of this video with the transcript?',
+    'Gantikan sari kata video ini dengan transkrip?',
   '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}':
-    '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}',
+    '{count, plural, other {# sari kata ditranskripsikan}}',
   'These fonts aren’t available here and will be replaced: {fonts}':
     'Fon ini tidak tersedia di sini dan akan diganti: {fonts}',
   'a similar font': 'fon yang serupa',

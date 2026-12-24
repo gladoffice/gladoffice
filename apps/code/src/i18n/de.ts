@@ -122,5 +122,6 @@ export default {
   projectErrorMissing: '„{name}“ befindet sich nicht mehr im Ordner.',
   projectErrorOther: 'Vorgang fehlgeschlagen: {error}',
   // English until translated (the shell's errorChangedOnDisk)
-  projectChangedOnDisk: '“{name}” was changed on disk by another program since it was opened here.',
+  projectChangedOnDisk:
+    '„{name}“ wurde seit dem Öffnen von einem anderen Programm auf dem Datenträger geändert.',
 } satisfies CodeStrings

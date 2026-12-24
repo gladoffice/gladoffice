@@ -118,5 +118,5 @@ export default {
   projectErrorMissing: 'لم يعد «{name}» موجودًا في المجلد.',
   projectErrorOther: 'لم تنجح العملية: {error}',
   // English until translated (the shell's errorChangedOnDisk)
-  projectChangedOnDisk: '“{name}” was changed on disk by another program since it was opened here.',
+  projectChangedOnDisk: 'غيّر برنامج آخر الملف “{name}” على القرص منذ فتحه هنا.',
 } satisfies CodeStrings

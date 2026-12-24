@@ -115,7 +115,7 @@ export default {
   builtOnSpeech:
     'Kokoro, CMUdict, jieba et pypinyin (synthèse vocale hors ligne ; les données d’entraînement des voix chinoises de Kokoro ont été concédées sous licence par LongMaoData) ;',
   builtOnSpeechToText:
-    'Whisper, Silero VAD and OpenCC (offline speech to text; OpenAI trained Whisper on 680,000 hours of audio and transcripts collected from the internet, which it has not published);',
+    'Whisper, Silero VAD et OpenCC (reconnaissance vocale hors ligne ; OpenAI a entraîné Whisper sur 680 000 heures d’audio et de transcriptions collectées sur Internet, qu’elle n’a pas publiées) ;',
   enginesText:
     'Leurs licences et crédits figurent dans {notices} ; d’autres remerciements figurent dans {notice}.',
   mtxText:

@@ -117,5 +117,6 @@ export default {
   projectErrorMissing: '“{name}” không còn trong thư mục.',
   projectErrorOther: 'Không thực hiện được: {error}',
   // English until translated (the shell's errorChangedOnDisk)
-  projectChangedOnDisk: '“{name}” was changed on disk by another program since it was opened here.',
+  projectChangedOnDisk:
+    '“{name}” đã bị một chương trình khác thay đổi trên đĩa kể từ khi được mở ở đây.',
 } satisfies CodeStrings

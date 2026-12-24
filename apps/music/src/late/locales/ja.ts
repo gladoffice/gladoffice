@@ -61,4 +61,13 @@ export default {
   refDetectTempo: '録音からテンポを検出',
   refRemove: '削除',
   refFailed: '参照音声を使用できませんでした：{reason}',
+  stemsTitle: 'ステムをエクスポート',
+  stemsFormat: '形式',
+  stemsMuted: 'ミュートしたトラックを含める',
+  stemsNote:
+    'トラックごとに1ファイルを収めたZIPで、長さはすべて同じです。マスターのコンプレッサーとリミッターは適用されないため、ステムをミックスし直せます。',
+  stemsTooBig:
+    'ステムは約{gb} GBになりますが、ZIPに収められるのは2 GBまでです。MP3ならサイズが小さくなります。また、GladOfficeのコマンドラインでは各ステムを個別のファイルとして書き出せます',
+  stemsLowered:
+    'トラックの音量がファイルに対して大きすぎたため、すべてのステムを{db} dB下げました。',
 } satisfies Record<keyof typeof en, string>

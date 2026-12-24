@@ -119,5 +119,6 @@ export default {
   projectErrorMissing: '“{name}” अब फ़ोल्डर में नहीं है।',
   projectErrorOther: 'काम नहीं हुआ: {error}',
   // English until translated (the shell's errorChangedOnDisk)
-  projectChangedOnDisk: '“{name}” was changed on disk by another program since it was opened here.',
+  projectChangedOnDisk:
+    'यहाँ खोले जाने के बाद “{name}” को किसी दूसरे प्रोग्राम ने डिस्क पर बदल दिया है।',
 } satisfies CodeStrings

@@ -19,6 +19,7 @@ export default {
   exportOgg: 'Ogg (Opus)…',
   exportM4a: 'M4A (AAC)…',
   exportFlac: 'FLAC (بدون فقدان)…',
+  exportStems: 'المسارات المنفصلة (Stems)، ملف لكل مسار…',
   exportPdf: 'مدونة PDF…',
   exportSvg: 'صورة المدونة (SVG)…',
   exportPng: 'صورة المدونة (PNG)…',

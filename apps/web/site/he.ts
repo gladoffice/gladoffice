@@ -109,7 +109,7 @@ export default {
   builtOnSpeech:
     'Kokoro, CMUdict, jieba וכן pypinyin (המרת טקסט לדיבור במצב לא מקוון; נתוני האימון של הקולות הסיניים של Kokoro נרכשו ברישיון מאת LongMaoData).',
   builtOnSpeechToText:
-    'Whisper, Silero VAD and OpenCC (offline speech to text; OpenAI trained Whisper on 680,000 hours of audio and transcripts collected from the internet, which it has not published);',
+    'Whisper, Silero VAD ו-OpenCC (המרת דיבור לטקסט במצב לא מקוון; OpenAI אימנה את Whisper על 680,000 שעות של שמע ותמלולים שנאספו מהאינטרנט, ולא פרסמה אותם);',
   enginesText:
     'הרישיונות והקרדיטים שלהם נמצאים במסמך “{notices}”; דברי תודה נוספים נמצאים במסמך “{notice}”.',
   mtxText:

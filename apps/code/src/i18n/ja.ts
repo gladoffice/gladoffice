@@ -119,5 +119,6 @@ export default {
   projectErrorMissing: '「{name}」はフォルダー内にもうありません。',
   projectErrorOther: '処理に失敗しました：{error}',
   // English until translated (the shell's errorChangedOnDisk)
-  projectChangedOnDisk: '“{name}” was changed on disk by another program since it was opened here.',
+  projectChangedOnDisk:
+    '「{name}」は、ここで開いた後に別のプログラムによってディスク上で変更されました。',
 } satisfies CodeStrings

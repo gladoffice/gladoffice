@@ -115,7 +115,7 @@ export default {
   builtOnSpeech:
     'Kokoro、CMUdict、jieba、pypinyin（オフラインのテキスト読み上げ。Kokoroの中国語音声の学習データはLongMaoDataからライセンスを受けたもの）；',
   builtOnSpeechToText:
-    'Whisper, Silero VAD and OpenCC (offline speech to text; OpenAI trained Whisper on 680,000 hours of audio and transcripts collected from the internet, which it has not published);',
+    'Whisper、Silero VAD、OpenCC（オフラインの音声テキスト変換。OpenAIはインターネットから収集した68万時間分の音声と書き起こしでWhisperを学習させましたが、そのデータは公開していません）；',
   enginesText: '各ライセンスとクレジットは{notices}に、その他の謝辞は{notice}に記載されています。',
   mtxText:
     'MicroType Express（MTX）デコーダーはMPL-2.0で提供されます。ソースコードはリポジトリ内の{mtx}にあります。',

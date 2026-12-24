@@ -64,4 +64,12 @@ export default {
   refDetectTempo: 'Tempo der Aufnahme erkennen',
   refRemove: 'Entfernen',
   refFailed: 'Die Referenzaufnahme konnte nicht verwendet werden: {reason}',
+  stemsTitle: 'Stems exportieren',
+  stemsFormat: 'Format',
+  stemsMuted: 'Stummgeschaltete Spuren einschließen',
+  stemsNote:
+    'Eine ZIP-Datei mit einer Datei pro Spur, alle gleich lang. Master-Kompressor und -Limiter werden ausgelassen, damit die Stems neu abgemischt werden können.',
+  stemsTooBig:
+    'die Stems würden etwa {gb} GB belegen, ihre ZIP-Datei kann aber nur 2 GB fassen. MP3 ist kleiner, und die GladOffice-Befehlszeile schreibt jeden Stem als eigene Datei',
+  stemsLowered: 'Eine Spur war zu laut für ihre Datei, daher sind alle Stems um {db} dB leiser.',
 } satisfies Record<keyof typeof en, string>

@@ -120,5 +120,6 @@ export default {
   projectErrorMissing: 'Файла «{name}» больше нет в папке.',
   projectErrorOther: 'Не удалось выполнить операцию: {error}',
   // English until translated (the shell's errorChangedOnDisk)
-  projectChangedOnDisk: '“{name}” was changed on disk by another program since it was opened here.',
+  projectChangedOnDisk:
+    'Файл «{name}» изменён на диске другой программой после того, как был открыт здесь.',
 } satisfies CodeStrings

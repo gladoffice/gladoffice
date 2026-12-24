@@ -119,5 +119,5 @@ export default {
   projectErrorMissing: '“{name}” tiada lagi dalam folder.',
   projectErrorOther: 'Tindakan tidak berjaya: {error}',
   // English until translated (the shell's errorChangedOnDisk)
-  projectChangedOnDisk: '“{name}” was changed on disk by another program since it was opened here.',
+  projectChangedOnDisk: '“{name}” telah diubah pada cakera oleh program lain sejak dibuka di sini.',
 } satisfies CodeStrings

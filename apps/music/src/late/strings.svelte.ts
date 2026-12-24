@@ -6,12 +6,12 @@
  * language but English is fetched when first needed; a label shown before it arrived follows.
  */
 import { reactiveStrings } from '@gladoffice/ui/svelte/reactive-strings'
-import { en, pendingEn } from './locales/en'
+import { en } from './locales/en'
 
-type Strings = Record<keyof typeof en | keyof typeof pendingEn, string>
+type Strings = Record<keyof typeof en, string>
 
 /** a late string in UI language `code` (English until that language arrives) */
 export const { text: lateText } = reactiveStrings<Strings>(
-  { ...en, ...pendingEn },
+  en,
   import.meta.glob<{ default: Strings }>(['./locales/*.ts', '!./locales/en.ts']),
 )

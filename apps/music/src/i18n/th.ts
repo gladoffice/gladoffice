@@ -19,6 +19,7 @@ export default {
   exportOgg: 'Ogg (Opus)…',
   exportM4a: 'M4A (AAC)…',
   exportFlac: 'FLAC (ไม่สูญเสียคุณภาพ)…',
+  exportStems: 'สเต็ม หนึ่งไฟล์ต่อแทร็ก…',
   exportPdf: 'โน้ตเพลง PDF…',
   exportSvg: 'ภาพโน้ตเพลง (SVG)…',
   exportPng: 'ภาพโน้ตเพลง (PNG)…',

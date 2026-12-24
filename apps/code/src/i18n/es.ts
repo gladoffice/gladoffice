@@ -119,5 +119,5 @@ export default {
   projectErrorMissing: '«{name}» ya no está en la carpeta.',
   projectErrorOther: 'No se pudo completar la operación: {error}',
   // English until translated (the shell's errorChangedOnDisk)
-  projectChangedOnDisk: '“{name}” was changed on disk by another program since it was opened here.',
+  projectChangedOnDisk: 'Otro programa modificó “{name}” en el disco desde que se abrió aquí.',
 } satisfies CodeStrings

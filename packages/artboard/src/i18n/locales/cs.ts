@@ -3430,32 +3430,31 @@ export default {
   'No city or country called {name} in the map data':
     'V mapových datech není město ani země s názvem „{name}“',
   // ── speech to text (docs/spec/stt.md, 4)
-  'Transcribe speech…': 'Transcribe speech…',
-  'Transcribe speech': 'Transcribe speech',
-  Transcribe: 'Transcribe',
-  'Detect automatically': 'Detect automatically',
+  'Transcribe speech…': 'Přepsat řeč…',
+  'Transcribe speech': 'Přepsat řeč',
+  Transcribe: 'Přepsat',
+  'Detect automatically': 'Rozpoznat automaticky',
   Model: 'Model',
-  'Standard ({size})': 'Standard ({size})',
-  'Better, slower ({size})': 'Better, slower ({size})',
+  'Standard ({size})': 'Standardní ({size})',
+  'Better, slower ({size})': 'Lepší, pomalejší ({size})',
   'Speech to text is not available in this build.':
-    'Speech to text is not available in this build.',
-  'All speech': 'All speech',
-  'Closing this tab stops the transcription.': 'Closing this tab stops the transcription.',
+    'Převod řeči na text není v tomto sestavení k dispozici.',
+  'All speech': 'Veškerá řeč',
+  'Closing this tab stops the transcription.': 'Zavřením této karty se přepis zastaví.',
   'The video changed while its speech was transcribed. Replace the captions anyway?':
-    'The video changed while its speech was transcribed. Replace the captions anyway?',
+    'Video se během přepisu řeči změnilo. Přesto nahradit titulky?',
   'Replace the captions under this clip with the transcript?':
-    'Replace the captions under this clip with the transcript?',
-  'The sound to transcribe is longer than an hour.':
-    'The sound to transcribe is longer than an hour.',
-  'The speech stays on this device.': 'The speech stays on this device.',
-  'Downloading the speech model… {percent}%': 'Downloading the speech model… {percent}%',
-  'Transcribing… {percent}%': 'Transcribing… {percent}%',
-  'The speech could not be transcribed.': 'The speech could not be transcribed.',
-  'No speech was heard in this video.': 'No speech was heard in this video.',
+    'Nahradit titulky pod tímto klipem přepisem?',
+  'The sound to transcribe is longer than an hour.': 'Zvuk k přepisu je delší než hodina.',
+  'The speech stays on this device.': 'Řeč zůstává v tomto zařízení.',
+  'Downloading the speech model… {percent}%': 'Stahování řečového modelu… {percent} %',
+  'Transcribing… {percent}%': 'Přepisování… {percent} %',
+  'The speech could not be transcribed.': 'Řeč se nepodařilo přepsat.',
+  'No speech was heard in this video.': 'V tomto videu nebyla rozpoznána žádná řeč.',
   'Replace the captions of this video with the transcript?':
-    'Replace the captions of this video with the transcript?',
+    'Nahradit titulky tohoto videa přepisem?',
   '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}':
-    '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}',
+    '{count, plural, one {Přepsán # titulek} few {Přepsány # titulky} many {Přepsáno # titulku} other {Přepsáno # titulků}}',
   'These fonts aren’t available here and will be replaced: {fonts}':
     'Tato písma zde nejsou dostupná a budou nahrazena: {fonts}',
   'a similar font': 'podobné písmo',

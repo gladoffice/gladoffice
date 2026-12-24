@@ -114,7 +114,7 @@ export default {
   builtOnSpeech:
     'Kokoro, CMUdict, jieba a pypinyin (offline převod textu na řeč; trénovací data čínských hlasů Kokoro byla licencována od LongMaoData).',
   builtOnSpeechToText:
-    'Whisper, Silero VAD and OpenCC (offline speech to text; OpenAI trained Whisper on 680,000 hours of audio and transcripts collected from the internet, which it has not published);',
+    'Whisper, Silero VAD a OpenCC (offline převod řeči na text; OpenAI trénovala Whisper na 680 000 hodinách zvuku a přepisů shromážděných z internetu, které nezveřejnila);',
   enginesText:
     'Jejich licence a autorské údaje jsou v dokumentu {notices}; další poděkování jsou v dokumentu {notice}.',
   mtxText:

@@ -3414,32 +3414,31 @@ export default {
   'No city or country called {name} in the map data':
     '지도 데이터에 이름이 “{name}”인 도시나 국가가 없습니다',
   // ── speech to text (docs/spec/stt.md, 4)
-  'Transcribe speech…': 'Transcribe speech…',
-  'Transcribe speech': 'Transcribe speech',
-  Transcribe: 'Transcribe',
-  'Detect automatically': 'Detect automatically',
-  Model: 'Model',
-  'Standard ({size})': 'Standard ({size})',
-  'Better, slower ({size})': 'Better, slower ({size})',
+  'Transcribe speech…': '음성 받아쓰기…',
+  'Transcribe speech': '음성 받아쓰기',
+  Transcribe: '받아쓰기',
+  'Detect automatically': '자동 감지',
+  Model: '모델',
+  'Standard ({size})': '표준({size})',
+  'Better, slower ({size})': '더 정확하지만 느림({size})',
   'Speech to text is not available in this build.':
-    'Speech to text is not available in this build.',
-  'All speech': 'All speech',
-  'Closing this tab stops the transcription.': 'Closing this tab stops the transcription.',
+    '이 빌드에서는 음성 텍스트 변환을 사용할 수 없습니다.',
+  'All speech': '모든 음성',
+  'Closing this tab stops the transcription.': '이 탭을 닫으면 받아쓰기가 중지됩니다.',
   'The video changed while its speech was transcribed. Replace the captions anyway?':
-    'The video changed while its speech was transcribed. Replace the captions anyway?',
+    '음성을 받아쓰는 동안 비디오가 변경되었습니다. 그래도 자막을 바꾸시겠습니까?',
   'Replace the captions under this clip with the transcript?':
-    'Replace the captions under this clip with the transcript?',
-  'The sound to transcribe is longer than an hour.':
-    'The sound to transcribe is longer than an hour.',
-  'The speech stays on this device.': 'The speech stays on this device.',
-  'Downloading the speech model… {percent}%': 'Downloading the speech model… {percent}%',
-  'Transcribing… {percent}%': 'Transcribing… {percent}%',
-  'The speech could not be transcribed.': 'The speech could not be transcribed.',
-  'No speech was heard in this video.': 'No speech was heard in this video.',
+    '이 클립 아래의 자막을 받아쓴 내용으로 바꾸시겠습니까?',
+  'The sound to transcribe is longer than an hour.': '받아쓸 소리가 1시간보다 깁니다.',
+  'The speech stays on this device.': '음성은 이 장치를 벗어나지 않습니다.',
+  'Downloading the speech model… {percent}%': '음성 모델 다운로드 중… {percent}%',
+  'Transcribing… {percent}%': '받아쓰는 중… {percent}%',
+  'The speech could not be transcribed.': '음성을 받아쓰지 못했습니다.',
+  'No speech was heard in this video.': '이 비디오에서 음성이 감지되지 않았습니다.',
   'Replace the captions of this video with the transcript?':
-    'Replace the captions of this video with the transcript?',
+    '이 비디오의 자막을 받아쓴 내용으로 바꾸시겠습니까?',
   '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}':
-    '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}',
+    '{count, plural, other {자막 #개를 받아썼습니다}}',
   'These fonts aren’t available here and will be replaced: {fonts}':
     '다음 글꼴은 여기에서 사용할 수 없어 대체됩니다: {fonts}',
   'a similar font': '비슷한 글꼴',

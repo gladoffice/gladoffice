@@ -21,6 +21,7 @@ export default {
   exportOgg: 'Ogg (Opus)…',
   exportM4a: 'M4A (AAC)…',
   exportFlac: 'FLAC (bezeztrátový)…',
+  exportStems: 'Stemy, jeden soubor na stopu…',
   exportPdf: 'Partitura ve formátu PDF…',
   exportSvg: 'Obrázek partitury (SVG)…',
   exportPng: 'Obrázek partitury (PNG)…',

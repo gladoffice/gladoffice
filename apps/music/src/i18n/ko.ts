@@ -19,6 +19,7 @@ export default {
   exportOgg: 'Ogg (Opus)…',
   exportM4a: 'M4A (AAC)…',
   exportFlac: 'FLAC(무손실)…',
+  exportStems: '스템(트랙마다 파일 하나)…',
   exportPdf: 'PDF 악보…',
   exportSvg: '악보 이미지(SVG)…',
   exportPng: '악보 이미지(PNG)…',

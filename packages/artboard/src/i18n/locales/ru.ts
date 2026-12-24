@@ -3446,32 +3446,30 @@ export default {
   'No city or country called {name} in the map data':
     'В данных карты нет города или страны с названием «{name}»',
   // ── speech to text (docs/spec/stt.md, 4)
-  'Transcribe speech…': 'Transcribe speech…',
-  'Transcribe speech': 'Transcribe speech',
-  Transcribe: 'Transcribe',
-  'Detect automatically': 'Detect automatically',
-  Model: 'Model',
-  'Standard ({size})': 'Standard ({size})',
-  'Better, slower ({size})': 'Better, slower ({size})',
-  'Speech to text is not available in this build.':
-    'Speech to text is not available in this build.',
-  'All speech': 'All speech',
-  'Closing this tab stops the transcription.': 'Closing this tab stops the transcription.',
+  'Transcribe speech…': 'Расшифровать речь…',
+  'Transcribe speech': 'Расшифровка речи',
+  Transcribe: 'Расшифровать',
+  'Detect automatically': 'Определять автоматически',
+  Model: 'Модель',
+  'Standard ({size})': 'Стандартная ({size})',
+  'Better, slower ({size})': 'Лучше, но медленнее ({size})',
+  'Speech to text is not available in this build.': 'Распознавание речи недоступно в этой сборке.',
+  'All speech': 'Вся речь',
+  'Closing this tab stops the transcription.': 'Если закрыть эту вкладку, расшифровка остановится.',
   'The video changed while its speech was transcribed. Replace the captions anyway?':
-    'The video changed while its speech was transcribed. Replace the captions anyway?',
+    'Пока речь расшифровывалась, видео изменилось. Всё равно заменить субтитры?',
   'Replace the captions under this clip with the transcript?':
-    'Replace the captions under this clip with the transcript?',
-  'The sound to transcribe is longer than an hour.':
-    'The sound to transcribe is longer than an hour.',
-  'The speech stays on this device.': 'The speech stays on this device.',
-  'Downloading the speech model… {percent}%': 'Downloading the speech model… {percent}%',
-  'Transcribing… {percent}%': 'Transcribing… {percent}%',
-  'The speech could not be transcribed.': 'The speech could not be transcribed.',
-  'No speech was heard in this video.': 'No speech was heard in this video.',
+    'Заменить субтитры под этим клипом расшифровкой?',
+  'The sound to transcribe is longer than an hour.': 'Звук для расшифровки длиннее часа.',
+  'The speech stays on this device.': 'Речь не покидает это устройство.',
+  'Downloading the speech model… {percent}%': 'Скачивание речевой модели… {percent}%',
+  'Transcribing… {percent}%': 'Расшифровка… {percent}%',
+  'The speech could not be transcribed.': 'Не удалось расшифровать речь.',
+  'No speech was heard in this video.': 'В этом видео не слышно речи.',
   'Replace the captions of this video with the transcript?':
-    'Replace the captions of this video with the transcript?',
+    'Заменить субтитры этого видео расшифровкой?',
   '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}':
-    '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}',
+    '{count, plural, one {Расшифрован # субтитр} few {Расшифровано # субтитра} many {Расшифровано # субтитров} other {Расшифровано # субтитра}}',
   'These fonts aren’t available here and will be replaced: {fonts}':
     'Эти шрифты здесь недоступны и будут заменены: {fonts}',
   'a similar font': 'похожий шрифт',

@@ -63,10 +63,6 @@ export const en = {
   refDetectTempo: 'Detect tempo from the recording',
   refRemove: 'Remove',
   refFailed: 'The reference audio could not be used: {reason}',
-}
-
-/** English strings still waiting for their translations; each moves to `en` with them. */
-export const pendingEn = {
   // File › Export › Stems (docs/spec/music/interchange.md, Stems)
   stemsTitle: 'Export stems',
   stemsFormat: 'Format',

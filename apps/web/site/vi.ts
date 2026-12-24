@@ -116,7 +116,7 @@ export default {
   builtOnSpeech:
     'Kokoro, CMUdict, jieba và pypinyin (chuyển văn bản thành giọng nói ngoại tuyến; dữ liệu huấn luyện cho các giọng tiếng Trung của Kokoro được cấp phép từ LongMaoData).',
   builtOnSpeechToText:
-    'Whisper, Silero VAD and OpenCC (offline speech to text; OpenAI trained Whisper on 680,000 hours of audio and transcripts collected from the internet, which it has not published);',
+    'Whisper, Silero VAD và OpenCC (chuyển giọng nói thành văn bản ngoại tuyến; OpenAI đã huấn luyện Whisper trên 680.000 giờ âm thanh và bản chép lời thu thập từ internet, dữ liệu mà họ chưa công bố);',
   enginesText:
     'Giấy phép và thông tin ghi công của các thành phần này có trong {notices}; các lời cảm ơn bổ sung có trong {notice}.',
   mtxText:

@@ -3418,32 +3418,31 @@ export default {
   'No city or country called {name} in the map data':
     'マップデータに「{name}」という都市や国はありません',
   // ── speech to text (docs/spec/stt.md, 4)
-  'Transcribe speech…': 'Transcribe speech…',
-  'Transcribe speech': 'Transcribe speech',
-  Transcribe: 'Transcribe',
-  'Detect automatically': 'Detect automatically',
-  Model: 'Model',
-  'Standard ({size})': 'Standard ({size})',
-  'Better, slower ({size})': 'Better, slower ({size})',
+  'Transcribe speech…': '音声を文字起こし…',
+  'Transcribe speech': '音声を文字起こし',
+  Transcribe: '文字起こし',
+  'Detect automatically': '自動検出',
+  Model: 'モデル',
+  'Standard ({size})': '標準({size})',
+  'Better, slower ({size})': '高精度、低速({size})',
   'Speech to text is not available in this build.':
-    'Speech to text is not available in this build.',
-  'All speech': 'All speech',
-  'Closing this tab stops the transcription.': 'Closing this tab stops the transcription.',
+    'このビルドでは音声テキスト変換を利用できません。',
+  'All speech': 'すべての音声',
+  'Closing this tab stops the transcription.': 'このタブを閉じると文字起こしが中止されます。',
   'The video changed while its speech was transcribed. Replace the captions anyway?':
-    'The video changed while its speech was transcribed. Replace the captions anyway?',
+    '文字起こし中にビデオが変更されました。それでも字幕を置き換えますか?',
   'Replace the captions under this clip with the transcript?':
-    'Replace the captions under this clip with the transcript?',
-  'The sound to transcribe is longer than an hour.':
-    'The sound to transcribe is longer than an hour.',
-  'The speech stays on this device.': 'The speech stays on this device.',
-  'Downloading the speech model… {percent}%': 'Downloading the speech model… {percent}%',
-  'Transcribing… {percent}%': 'Transcribing… {percent}%',
-  'The speech could not be transcribed.': 'The speech could not be transcribed.',
-  'No speech was heard in this video.': 'No speech was heard in this video.',
+    'このクリップの下の字幕を文字起こしの結果に置き換えますか?',
+  'The sound to transcribe is longer than an hour.': '文字起こしする音声が1時間を超えています。',
+  'The speech stays on this device.': '音声はこのデバイスの外に送信されません。',
+  'Downloading the speech model… {percent}%': '音声モデルをダウンロードしています… {percent}%',
+  'Transcribing… {percent}%': '文字起こししています… {percent}%',
+  'The speech could not be transcribed.': '音声を文字起こしできませんでした。',
+  'No speech was heard in this video.': 'このビデオでは音声が検出されませんでした。',
   'Replace the captions of this video with the transcript?':
-    'Replace the captions of this video with the transcript?',
+    'このビデオの字幕を文字起こしの結果に置き換えますか?',
   '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}':
-    '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}',
+    '{count, plural, other {#件の字幕を文字起こししました}}',
   'These fonts aren’t available here and will be replaced: {fonts}':
     '次のフォントはここでは使用できないため、置き換えられます：{fonts}',
   'a similar font': '似たフォント',

@@ -119,5 +119,5 @@ export default {
   projectErrorMissing: '„{name}“ už ve složce není.',
   projectErrorOther: 'Operace se nezdařila: {error}',
   // English until translated (the shell's errorChangedOnDisk)
-  projectChangedOnDisk: '“{name}” was changed on disk by another program since it was opened here.',
+  projectChangedOnDisk: 'Soubor „{name}“ od otevření zde změnil na disku jiný program.',
 } satisfies CodeStrings

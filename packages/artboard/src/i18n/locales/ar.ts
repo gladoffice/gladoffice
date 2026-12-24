@@ -3372,32 +3372,30 @@ export default {
   'No city or country called {name} in the map data':
     'لا توجد في بيانات الخريطة مدينة أو دولة باسم {name}',
   // ── speech to text (docs/spec/stt.md, 4)
-  'Transcribe speech…': 'Transcribe speech…',
-  'Transcribe speech': 'Transcribe speech',
-  Transcribe: 'Transcribe',
-  'Detect automatically': 'Detect automatically',
-  Model: 'Model',
-  'Standard ({size})': 'Standard ({size})',
-  'Better, slower ({size})': 'Better, slower ({size})',
-  'Speech to text is not available in this build.':
-    'Speech to text is not available in this build.',
-  'All speech': 'All speech',
-  'Closing this tab stops the transcription.': 'Closing this tab stops the transcription.',
+  'Transcribe speech…': 'نسخ الكلام إلى نص…',
+  'Transcribe speech': 'نسخ الكلام إلى نص',
+  Transcribe: 'نسخ',
+  'Detect automatically': 'اكتشاف تلقائي',
+  Model: 'النموذج',
+  'Standard ({size})': 'قياسي ({size})',
+  'Better, slower ({size})': 'أفضل وأبطأ ({size})',
+  'Speech to text is not available in this build.': 'تحويل الكلام إلى نص غير متوفر في هذا الإصدار.',
+  'All speech': 'كل الكلام',
+  'Closing this tab stops the transcription.': 'يؤدي إغلاق علامة التبويب هذه إلى إيقاف النسخ.',
   'The video changed while its speech was transcribed. Replace the captions anyway?':
-    'The video changed while its speech was transcribed. Replace the captions anyway?',
+    'تغيّر الفيديو أثناء نسخ الكلام. هل تريد استبدال الترجمات على أي حال؟',
   'Replace the captions under this clip with the transcript?':
-    'Replace the captions under this clip with the transcript?',
-  'The sound to transcribe is longer than an hour.':
-    'The sound to transcribe is longer than an hour.',
-  'The speech stays on this device.': 'The speech stays on this device.',
-  'Downloading the speech model… {percent}%': 'Downloading the speech model… {percent}%',
-  'Transcribing… {percent}%': 'Transcribing… {percent}%',
-  'The speech could not be transcribed.': 'The speech could not be transcribed.',
-  'No speech was heard in this video.': 'No speech was heard in this video.',
+    'هل تريد استبدال الترجمات الموجودة تحت هذا المقطع بالنص المنسوخ؟',
+  'The sound to transcribe is longer than an hour.': 'الصوت المراد نسخه أطول من ساعة.',
+  'The speech stays on this device.': 'يبقى الكلام على هذا الجهاز.',
+  'Downloading the speech model… {percent}%': 'جارٍ تنزيل نموذج الكلام… {percent}%',
+  'Transcribing… {percent}%': 'جارٍ النسخ… {percent}%',
+  'The speech could not be transcribed.': 'تعذّر نسخ الكلام.',
+  'No speech was heard in this video.': 'لم يُسمع أي كلام في هذا الفيديو.',
   'Replace the captions of this video with the transcript?':
-    'Replace the captions of this video with the transcript?',
+    'هل تريد استبدال ترجمات هذا الفيديو بالنص المنسوخ؟',
   '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}':
-    '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}',
+    '{count, plural, zero {لم تُنسخ أي ترجمة (#)} one {تم نسخ ترجمة واحدة (#)} two {تم نسخ ترجمتين (#)} few {تم نسخ # ترجمات} many {تم نسخ # ترجمة} other {تم نسخ # ترجمة}}',
   'These fonts aren’t available here and will be replaced: {fonts}':
     'هذه الخطوط غير متاحة هنا وسيتم استبدالها: {fonts}',
   'a similar font': 'خط مشابه',

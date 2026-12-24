@@ -115,5 +115,5 @@ export default {
   projectErrorMissing: '“{name}”已不在文件夹中。',
   projectErrorOther: '操作失败：{error}',
   // English until translated (the shell's errorChangedOnDisk)
-  projectChangedOnDisk: '“{name}” was changed on disk by another program since it was opened here.',
+  projectChangedOnDisk: '“{name}”在此打开后，已在磁盘上被其他程序更改。',
 } satisfies CodeStrings

@@ -62,4 +62,12 @@ export default {
   refDetectTempo: '녹음에서 템포 감지',
   refRemove: '삭제',
   refFailed: '참조 오디오를 사용할 수 없습니다: {reason}',
+  stemsTitle: '스템 내보내기',
+  stemsFormat: '형식',
+  stemsMuted: '음소거된 트랙 포함',
+  stemsNote:
+    '트랙마다 파일 하나가 들어 있는 ZIP이며 길이는 모두 같습니다. 스템을 다시 믹싱할 수 있도록 마스터 컴프레서와 리미터는 적용하지 않습니다.',
+  stemsTooBig:
+    '스템은 약 {gb} GB가 되는데 ZIP에는 2 GB까지만 담을 수 있습니다. MP3는 더 작으며, GladOffice 명령줄에서는 각 스템을 개별 파일로 저장합니다',
+  stemsLowered: '트랙의 음량이 파일에 담기에는 너무 커서 모든 스템을 {db} dB 낮췄습니다.',
 } satisfies Record<keyof typeof en, string>

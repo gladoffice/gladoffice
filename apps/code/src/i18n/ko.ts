@@ -119,5 +119,5 @@ export default {
   projectErrorMissing: '“{name}”이(가) 폴더에 더 이상 없습니다.',
   projectErrorOther: '실패했습니다: {error}',
   // English until translated (the shell's errorChangedOnDisk)
-  projectChangedOnDisk: '“{name}” was changed on disk by another program since it was opened here.',
+  projectChangedOnDisk: '“{name}”은(는) 여기에서 연 이후 다른 프로그램이 디스크에서 변경했습니다.',
 } satisfies CodeStrings
