@@ -2612,26 +2612,34 @@ saves its drawing and undoes`;
   (E2E, `sheets-keys.nightly.spec.ts`).
   A note follows its cell when a block is moved, a range sorted, or rows, columns or cells
   inserted or deleted, and is saved there with its author; the file's own comments never
-  move by themselves, so any of these saves the sheet's notes again. A threaded comment
+  move by themselves, so any of these saves the sheet's notes again. While no note of the
+  sheet is new or edited, the save changes only the cell and the box's place of each one, so
+  their fonts, box sizes and which are always shown stay; a new or edited note writes the
+  sheet's notes anew, as plain text in default boxes. A threaded comment
   keeps its thread and replies at the note's cell. Acceptance
   (`moved-block-save.test.ts`, `collect-note-states-author.test.ts`, `xlsx-notes.test.ts`):
   `notes of a moved block are saved where they moved, over the notes that were there, and back with Undo`,
   `notes of a moved block are saved with the row a sort or an inserted row gave them`,
   `keeps the author of a file note that moved, edited or not`,
-  `a thread and its replies follow the cell of its note`.
+  `a thread and its replies follow the cell of its note`,
+  `notes that only moved keep their fonts, their box and that they are shown`,
+  `a removed note goes with its box and leaves the other one as it was`.
 - **Moved blocks.** What belongs to a block of cells follows it when it is moved on its
   sheet (a drag, a cut and paste, cells inserted or deleted), on the screen, in the file and
   back with Undo: its links, the chart ranges and names wholly inside it, its notes, data
   validation and conditional formats. A range only partly inside stays, and so does a chart
   that reads cells the block covers. The journal keeps the move as one `move-range`
-  operation in order with inserted and deleted rows, and an Undo takes it out again; the
+  operation in order with inserted and deleted rows, and an Undo takes it out again (a block
+  dragged there and back by hand is two moves); the
   moved cells and formulas are cell edits. The save moves the links (a link the block
   covered goes), every reference of the chart parts and the names the editor cannot hold;
   print areas, print titles and filters stay where they were. One rule serves both sides
-  (`xlsx-move-range.ts`). A block moved to another sheet takes only its cells, notes and
-  formats along. Acceptance (`moved-block-save.test.ts`):
+  (`xlsx-move-range.ts`). A block moved to another sheet takes only its cells and
+  formats along; its notes stay on the old sheet. Acceptance (`moved-block-save.test.ts`):
   `links and chart ranges of a moved block follow it on the screen and come back with Undo`,
   `links and chart ranges of a moved block Undo brings back what the block covered, and leaves the chart that reads it alone`,
+  `links and chart ranges of a moved block Undo of a deleted row and then of the move brings back both charts and the covered links`,
+  `links and chart ranges of a moved block moved back by hand: the covered link stays gone, as the block took its place`,
   `links and chart ranges of a moved block are saved as one move, in order with the inserted rows`,
   `a moved block in the file takes its links along, over the links that were there`,
   `a moved block in the file takes along the chart ranges and names wholly inside it`;
