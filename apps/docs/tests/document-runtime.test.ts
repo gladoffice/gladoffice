@@ -243,7 +243,7 @@ it('Docs saved adoption preserves undo and accumulated OOXML patches across repe
   flushSync()
   controller.editor.commands.insertContent('Saved body')
   expect(controller.sections.length, controller.status).toBe(1)
-  controller.ribbonActions.onHeader({ text: 'Saved header' })
+  controller.commitHfAt(0, 'header', 'default', { text: 'Saved header' })
   expect(controller.shownHeader?.text).toBe('Saved header')
   controller.ribbonActions.onSection({ ...controller.section!, marginLeft: 2200 })
   controller.upsertStyleDef({

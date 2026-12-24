@@ -39,6 +39,9 @@ import {
   type SectionGeom,
   measureBlocks,
   footnoteMarks,
+  hfVariantOf,
+  offsetsInBlock,
+  sectionFirstPages,
   liveSections,
   type SliceOutputs,
   assignSections,
@@ -902,6 +905,46 @@ export function createDocumentLayout(
     })
   })
 
+  /** the measured block of the caret, and its element now */
+  const caretBlock = () => {
+    const { $head: head } = editor.state.selection
+    const el = editor.view.nodeDOM(head.depth > 0 ? head.before(1) : head.pos)
+    if (!(el instanceof HTMLElement)) return null
+    // a fresh layout decoration redraws the node, so the measured element may be
+    // the block's previous DOM: fall back to its data-idx identity
+    const { idx } = el.dataset
+    const block = pageLayoutRef.current?.blocks.find(
+      (b) => b.el === el || (idx !== undefined && String(b.docxIndex) === idx),
+    )
+    return block ? { block, el } : null
+  }
+
+  /** the section and the kind of the header and footer on the page of the caret */
+  const caretHf = (): { section: number; variant: HfView; pageIdx?: number } => {
+    const layout = pageLayoutRef.current
+    const at = caretBlock()
+    if (!layout || !at) {
+      const active = st.sections[st.activeSection]?.lastBlockIndex
+      const section = hf.hfSections.findIndex((s) => s.lastBlockIndex === active)
+      return { section: Math.max(0, section), variant: 'default' }
+    }
+    const { slices } = layout
+    const sections = layout.sections as SectionInfo[]
+    let top = at.el.getBoundingClientRect().top
+    try {
+      top = editor.view.coordsAtPos(editor.state.selection.head).top
+    } catch {
+      // an object without a caret position: its top
+    }
+    const [offset] = offsetsInBlock(at.el, [top], st.zoom / 100)
+    const pageIdx = pageAt(slices, at.block.top + (at.block.spaceBeforePx ?? 0) + offset! + 1) - 1
+    const { section } = slices[pageIdx]!
+    const titlePg = sections.length > 1 ? sections[section]?.titlePg : st.titlePg
+    const first = sectionFirstPages(slices)[pageIdx]!
+    const pageNo = pageNumbers(slices, sections)[pageIdx]!
+    return { section, variant: hfVariantOf(titlePg, first, st.evenOddHf, pageNo), pageIdx }
+  }
+
   $effect(() => {
     void [editor, st.sections, st.mirrorMargins]
     return untrack(() => {
@@ -915,20 +958,11 @@ export function createDocumentLayout(
         setActiveSection(sectionIndexAtBlock(editor.state.doc, st.sections, topIndex))
         if (!st.mirrorMargins) return
         const layout = pageLayoutRef.current
-        const el = headPosition.depth > 0 ? editor.view.nodeDOM(headPosition.before(1)) : null
-        // a fresh layout decoration redraws the node, so the measured element may be
-        // the block's previous DOM: fall back to its data-idx identity
-        const idx = el instanceof HTMLElement ? el.dataset.idx : undefined
-        const block =
-          layout && el
-            ? layout.blocks.find(
-                (b) => b.el === el || (idx !== undefined && String(b.docxIndex) === idx),
-              )
-            : undefined
+        const at = caretBlock()
         setCaretPageNo(
-          block && layout
+          at && layout
             ? (pageNumbers(layout.slices, layout.sections as SectionInfo[])[
-                pageAt(layout.slices, block.top + 1) - 1
+                pageAt(layout.slices, at.block.top + 1) - 1
               ] ?? 1)
             : 1,
         )
@@ -953,6 +987,7 @@ export function createDocumentLayout(
       return noteNo
     },
     notesInOrder,
+    caretHf,
     get gridPitchPt() {
       return gridPitchPt
     },

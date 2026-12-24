@@ -590,18 +590,21 @@ export function footnoteMarks(el: HTMLElement): HTMLElement[] {
   ).filter((mark) => !mark.closest('.page-gap, .page-float-host, .page-repeat-header'))
 }
 
-/** In-block virtual offsets of the block's footnote markers (document order),
- *  same space as lineBoxes offsets (in-block inline gaps subtracted). */
-export function noteRefOffsets(el: HTMLElement, zoomFactor: number): number[] {
+/** In-block virtual offsets of screen `tops`, same space as lineBoxes offsets (in-block inline
+ *  gaps subtracted) */
+export function offsetsInBlock(el: HTMLElement, tops: number[], zoomFactor: number): number[] {
   const gaps = Array.from(el.querySelectorAll('.page-gap-inline')).map((g) =>
     g.getBoundingClientRect(),
   )
   const gapAbove = (top: number) => gaps.reduce((s, g) => (g.top <= top ? s + g.height : s), 0)
   const elTop = el.getBoundingClientRect().top
-  return footnoteMarks(el).map((mark) => {
-    const { top } = mark.getBoundingClientRect()
-    return (top - elTop - gapAbove(top)) / zoomFactor
-  })
+  return tops.map((top) => (top - elTop - gapAbove(top)) / zoomFactor)
+}
+
+/** In-block virtual offsets of the block's footnote markers (document order) */
+export function noteRefOffsets(el: HTMLElement, zoomFactor: number): number[] {
+  const tops = footnoteMarks(el).map((mark) => mark.getBoundingClientRect().top)
+  return offsetsInBlock(el, tops, zoomFactor)
 }
 
 function textAfter(el: HTMLElement, b: Element): boolean {

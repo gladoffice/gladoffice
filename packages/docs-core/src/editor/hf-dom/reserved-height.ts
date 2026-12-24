@@ -29,6 +29,29 @@ export function hfHasPageField(value: HeaderFooter | null | undefined): boolean 
   )
 }
 
+const parasText = (paras: HfParagraph[]) =>
+  paras
+    .flatMap((p) => [...p.runs, ...(p.cells?.flatMap((c) => c.paras.flat()) ?? [])])
+    .map((r) => r.text)
+    .join('')
+
+/** Page Number: a line of its own above what the strip holds, in the place of one that is there
+ *  (docs-insert-ui.md, Headers and footers) */
+export function hfWithPageNumber(
+  value: HeaderFooter | null,
+  images: HfImage[] | undefined,
+  align: 'left' | 'center' | 'right',
+): HeaderFooter {
+  const held = value && hfHasVisibleContent(value, images) ? value : { text: '' }
+  const old = hfUsesLegacyHash(held) ? '#' : PAGE_MARK
+  const lines = held.paras ?? (held.text ? [{ align: 'center', runs: [{ text: held.text }] }] : [])
+  const paras: HfParagraph[] = [
+    { align, runs: [{ text: PAGE_MARK }] },
+    ...lines.filter((p) => p.cells || parasText([p]).trim() !== old),
+  ]
+  return { ...value, text: parasText(paras), paras, pageNumber: true }
+}
+
 /** Remove Page Numbers: strip PAGE_MARK fields (legacy parts: only the first user-typed '#'), keeping literal '#' text and rich formatting.
  *  Layout-table rows (`cells`) pass through untouched: they are display-only and saving keeps
  *  the part's original w:tbl bytes, so a table-held PAGE field cannot be removed. */
@@ -51,11 +74,7 @@ export function hfWithoutPageMarks(value: HeaderFooter): HeaderFooter {
     )
     // dedicated page-number paragraphs go away entirely; table rows and user-typed blank lines stay
     .filter((p, i) => p.cells != null || p.runs.length > 0 || value.paras![i].runs.length === 0)
-  const text = paras
-    .map((p) =>
-      [...p.runs, ...(p.cells?.flatMap((c) => c.paras.flat()) ?? [])].map((r) => r.text).join(''),
-    )
-    .join('')
+  const text = parasText(paras)
   if (!text) return { ...value, text: '', paras: undefined, pageNumber: false }
   return { ...value, text, paras, pageNumber: false }
 }

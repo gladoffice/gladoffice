@@ -6,13 +6,11 @@ import type {
   ThemeFonts,
   ThemeColors,
   SourceInfo,
-  HeaderFooter,
 } from '@gladoffice/docx-engine'
 import { addReferenceSource } from '@gladoffice/docs-core/editor/references'
 import type { ListDialogKind } from './list-dialog-model'
 import type { TableDialogKind, TablePropertiesTab } from './table-dialog-values'
 import { editableOrToast, ensureCaretInTable } from '@gladoffice/docs-core/editor/table-ops'
-import type { HfAction } from './header-footer-ui'
 import {
   deleteCommentAtCaret as deleteCommentAtCaretImpl,
   deleteAllComments as deleteAllCommentsImpl,
@@ -31,7 +29,6 @@ import type { DocumentStylesAgent } from './document-styles-agent.svelte'
 import type { DocumentState } from './document-state.svelte'
 import type { DocumentActions } from './document-actions.svelte'
 import type { DocumentLayout } from './document-layout.svelte'
-import type { DocumentHf } from './document-hf.svelte'
 import type { DocumentEvents } from './document-events.svelte'
 
 /**
@@ -46,7 +43,6 @@ export function createDocumentRibbonActions(
   st: DocumentState,
   actions: DocumentActions,
   layout: DocumentLayout,
-  hf: DocumentHf,
   events: DocumentEvents,
 ) {
   const { setListRecentsEpoch, setListDialog } = sect
@@ -107,8 +103,7 @@ export function createDocumentRibbonActions(
     compareWithFile,
     cancelNewComment,
   } = actions
-  const { commitHfAt } = hf
-  const { onHfAction, openHfEditor } = events
+  const { onHfAction } = events
   const ribbonActions = $derived({
     allocateNumId: (kind: 'bullet' | 'ordered') => sect.allocateListNumId(kind),
     createListDef: (levels: CustomNumberingLevel[]) => {
@@ -259,13 +254,9 @@ export function createDocumentRibbonActions(
     onAiPreset: (presetId: string) => {
       launchAgent('send-preset', { presetId })
     },
-    onHeader: (next: HeaderFooter) => commitHfAt(0, 'header', st.headerAreaView, next),
     onPageNumFormat: sect.openPgNumModal,
     onInsertField: sect.insertField,
-    onFooter: (next: HeaderFooter) =>
-      commitHfAt(hf.lastSectionIdx, 'footer', st.footerAreaView, next),
-    onHfAction: (action: HfAction) => onHfAction(action),
-    onHfEdit: (kind: 'header' | 'footer') => openHfEditor(kind),
+    onHfAction,
     onShowMarks: setShowMarks,
     onShowRuler: setShowRuler,
     onShowNav: setShowNav,

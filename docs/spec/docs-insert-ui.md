@@ -54,6 +54,13 @@ assistant (`editor/place.ts`):
   behind it, in a new empty one), so the next letter never replaces it.
 - The assistant's insertions at a place it names leave the person's caret where it is.
 
+**Headers and footers.** Edit, Remove, the page number places and Remove Page Numbers act on the
+page of the caret: its section and its kind (first page, odd or even), or on the header or footer
+that is open. As in Word, what is linked to the previous section is written in the section it
+shows, the first one when none has a header or footer of its own. A page number is a line of its
+own above what the header or footer holds; another place moves that line. Nothing else in it is
+changed.
+
 Blank Page preserves its existing top-level operation. In the middle of content,
 it creates an empty paragraph with `pageBreakBefore`, then places the second page
 boundary on the following paragraph; a following table uses an empty break spacer
@@ -73,9 +80,9 @@ underscore) first, then letters, marks, digits or underscores.
 Acceptance tests:
 
 - `insert-beside-selection.test.ts` (Place)
+- `hf-at-caret.test.ts` (Headers and footers)
 - `Docs Svelte Insert covers pages tables illustrations text links comments headers and symbols`
 - `Docs Svelte Insert applies and removes Drop Cap with undo and redo`
-- `Docs Svelte Insert removes page fields while retaining header and footer text`
 - `Docs Svelte Insert inserts every symbol into the active editor with undo`
 - `Docs Svelte Insert routes fields headers and comments with live permissions`
 - `Docs Svelte Insert keeps all menu nodes and focus across 21 languages`
