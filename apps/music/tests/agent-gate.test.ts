@@ -31,7 +31,7 @@ agentGateContract('Music', () => {
       name: 'music_apply',
       input: { ops: [{ op: 'setMeta', description: `AI ${n}` }] },
     }),
-    fails: {
+    fails: () => ({
       name: 'music_apply',
       input: {
         ops: [
@@ -39,7 +39,7 @@ agentGateContract('Music', () => {
           { op: 'removePart', part: 'none' },
         ],
       },
-    },
+    }),
     read: { name: 'music_read', input: {} },
     idle: {
       'the caret': () => controller.step(1),

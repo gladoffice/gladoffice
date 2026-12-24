@@ -47,7 +47,7 @@ agentGateContract('Audio', () => {
       name: 'audio_apply',
       input: { ops: [{ op: 'addLabel', at: 1, to: 1.1, text: `ai ${n}` }] },
     }),
-    fails: {
+    fails: () => ({
       name: 'audio_apply',
       input: {
         ops: [
@@ -55,7 +55,7 @@ agentGateContract('Audio', () => {
           { op: 'setTrack', track: 'none', volume: 1 },
         ],
       },
-    },
+    }),
     read: { name: 'audio_read', input: {} },
     idle: {
       selection: () =>

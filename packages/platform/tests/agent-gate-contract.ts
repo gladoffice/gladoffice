@@ -35,7 +35,9 @@ interface GateDocument {
   /** The AI's edits of every other kind, each after the ones it needs: Undo takes back the last. */
   steps?: Record<string, (() => GateCall)[]>
   /** An edit whose second part fails after the first was made, which is taken back. */
-  fails?: GateCall
+  fails?: () => GateCall
+  /** The document held that first part for a moment, and the shell was told. */
+  failsLate?: true
   /** The AI's edits that something follows by itself, while they run or late. */
   effects?: Record<
     string,
@@ -218,10 +220,12 @@ export function agentGateContract(
       await t.look()
       await t.begin()
       const before = await t.content()
-      expect(value(await t.call(t.fails, 1)).isError).toBe(true)
+      const told = t.shell()
+      expect(value(await t.call(t.fails(), 1)).isError).toBe(true)
       expect(await t.content()).toEqual(before)
+      if (t.failsLate) expect(t.shell()).toBeGreaterThan(told)
       done(await t.call(t.edit(1), 2))
-      await t.call(t.fails, 3)
+      await t.call(t.fails(), 3)
       const words = await t.person(1)
       const refused = await t.call(t.edit(2), 4)
       expect(refused.ok ? '' : refused.message).toContain(words)

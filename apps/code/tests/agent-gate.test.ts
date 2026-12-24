@@ -51,7 +51,7 @@ agentGateContract('Code & Text', async () => {
       name: 'text_apply',
       input: { ops: [{ op: 'insert', line: 1, text: `ai ${n}` }] },
     }),
-    fails: {
+    fails: () => ({
       name: 'text_apply',
       input: {
         ops: [
@@ -59,7 +59,7 @@ agentGateContract('Code & Text', async () => {
           { op: 'replace', find: 'none of this', with: 'x' },
         ],
       },
-    },
+    }),
     read: { name: 'text_read', input: {} },
     idle: {
       selection: () => view.dispatch({ selection: { anchor: 2 } }),

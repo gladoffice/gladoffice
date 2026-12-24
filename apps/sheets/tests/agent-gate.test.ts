@@ -211,10 +211,14 @@ agentGateContract('Sheets', () => {
       'the protection of a sheet': [step('protect_sheet', { protected: true })],
       'the protection of the workbook': [step('protect_workbook', { protected: true })],
     },
-    fails: propose(
-      { op: 'add_table', sheetId: 'data', range: 'E12:F14', name: 'Sales' },
-      { op: 'set_filter_criteria', sheetId: 'data', column: 'E', values: ['a'] },
-    ),
+    fails() {
+      whole()
+      return propose(
+        { op: 'add_table', sheetId: 'data', range: 'E12:F14', name: 'Sales' },
+        { op: 'set_filter_criteria', sheetId: 'data', column: 'E', values: ['a'] },
+      )
+    },
+    failsLate: true,
     effects: {
       "a chart's copy of the cells it shows": {
         call: propose(operation('setCell', 'J2', { value: 50 })),

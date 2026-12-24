@@ -34,7 +34,7 @@ agentGateContract('SVG', () => {
       name: 'svg_apply',
       input: { ops: [{ op: 'addRect', x: n, y: n, width: 20, height: 10 }] },
     }),
-    fails: {
+    fails: () => ({
       name: 'svg_apply',
       input: {
         ops: [
@@ -42,7 +42,7 @@ agentGateContract('SVG', () => {
           { op: 'delete', ids: ['none'] },
         ],
       },
-    },
+    }),
     read: { name: 'svg_read', input: {} },
     idle: {
       selection: () => editor.selection.select(editor.document.project.rootIds.slice(0, 1)),

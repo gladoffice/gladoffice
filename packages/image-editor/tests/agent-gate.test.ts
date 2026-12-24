@@ -50,7 +50,7 @@ agentGateContract('Image', () => {
       name: 'image_apply',
       input: { ops: [{ op: 'renameLayer', layer: 0, name: `AI ${n}` }] },
     }),
-    fails: {
+    fails: () => ({
       name: 'image_apply',
       input: {
         ops: [
@@ -58,7 +58,7 @@ agentGateContract('Image', () => {
           { op: 'renameLayer', layer: 9, name: 'x' },
         ],
       },
-    },
+    }),
     read: { name: 'image_read', input: {} },
     idle: { 'the active layer': () => void (doc.active = 0) },
     dispose: () => surface.dispose(),
