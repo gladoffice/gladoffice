@@ -352,6 +352,8 @@
 
   function deleteKeyframes(ids: string[]) {
     if (ids.length === 0) return
+    // a focused keyframe goes, and the editor's keys would go with it
+    dock?.focus({ preventScroll: true })
     editor.document.execute(RemoveKeyframesCommand(ids))
     editor.timeline.clearKeyframes()
     contextMenu = null

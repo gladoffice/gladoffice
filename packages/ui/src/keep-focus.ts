@@ -63,7 +63,8 @@ export function tabStops(root: HTMLElement): HTMLElement[] {
  * on, the control itself gets the focus back when it only moved, else the next one left in
  * `root`, or the one before (docs/spec/accessibility.md, Keyboard, Escape). Only the
  * keyboard's focus is kept: after a mouse press a later Space must run nothing. With `home`,
- * which holds no such command, the focus goes there, a mouse's too. An open modal dialog keeps
+ * which holds no such command, the focus goes there, a mouse's too; a `root` beside its `home`
+ * is a list: the same control of the row after or before comes first. An open modal dialog keeps
  * the focus of its own controls. Returns the teardown, so it fits an attachment.
  */
 export function keepFocus(root: HTMLElement, home?: HTMLElement): () => void {
@@ -105,7 +106,9 @@ export function keepFocus(root: HTMLElement, home?: HTMLElement): () => void {
     }
     const at = order.indexOf(lost)
     const near = [...order.slice(at + 1), ...order.slice(0, Math.max(0, at)).reverse()]
-    const next = [lost, ...(home && scope === root ? [home] : near), scope].find(usable)
+    const rows = near.filter((el) => el.classList[0] === lost.classList[0])
+    const kept = !home || scope !== root ? near : [...(root.contains(home) ? [] : rows), home]
+    const next = [lost, ...kept, scope].find(usable)
     last = null
     next?.focus({ preventScroll: true })
   })

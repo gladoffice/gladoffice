@@ -15,6 +15,7 @@
   import MotionMenu from './MotionMenu.svelte'
   import { boneEntries, boneParts } from './tree'
   import { isComposing } from '@gladoffice/ui/composing'
+  import { keepFocus } from '@gladoffice/ui/keep-focus'
 
   /**
    * The Bones tab (docs/spec/svg-bones.md, Editing): the bone tree with rename, reparent by
@@ -124,7 +125,14 @@
   }
 </script>
 
-<div class="layers-panel bones-panel">
+<div
+  class="layers-panel bones-panel"
+  {@attach (list) =>
+    keepFocus(
+      list,
+      list.closest('.gladoffice-svg')?.querySelector<HTMLElement>('.canvas-viewport') ?? undefined,
+    )}
+>
   {#if entries.length === 0}
     <div class="empty-panel">
       <span>{t('bones.empty')}</span>
