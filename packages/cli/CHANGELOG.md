@@ -61,6 +61,7 @@
 
 ### Added
 
+- `docs apply` `setCoverPage` names the fields it was not given, whose sample text stays on the cover; `""` leaves such a line out.
 - The new warning `text_in_picture`: `convert` of a design, a deck or a `.docx` to PDF names the words that show on a page and that search and copy do not find, such as those of a chart; `text_layer: true` alone read as if all text could be found.
 - `sheet read` (MCP `sheet_read`) and `convert` of a workbook to csv, tsv or json give the warning `formula_not_evaluated` when formulas have no result, as a count and the reason; only `detail.not_evaluated` said so.
 - `slides read` (MCP `slides_read`) lists a SmartArt diagram's items, each with the `node` and the `id` that `editSmartArtNode` takes, and whether all of the diagram can be edited or its text only (`diagram: { edit: "all" | "text", items }`); and the deck's custom shows, whose `id` a `setAction` link names (`customShows`).
