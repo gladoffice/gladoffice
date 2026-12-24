@@ -13,6 +13,34 @@ vi.mock('./utils/file-operations', async (original) => ({
 }))
 
 describe('an .ai opened from Home or dropped', () => {
+  it('a drawing made after a failed import saves again and exports after its first save', async () => {
+    const { ReplaceProjectCommand } = await import('./utils/file-operations')
+    const { createBlankProject } = await import('./model/factories')
+    let draw!: () => void
+    vi.mocked(openVectorFile).mockImplementationOnce(async (editor) => {
+      draw = () =>
+        editor.document.execute(ReplaceProjectCommand({ ...createBlankProject(), width: 123 }))
+      return 'io.vector.locked'
+    })
+    const host = document.body.appendChild(document.createElement('div'))
+    const handle = await mountEditor(host, {
+      file: { id: 'a', name: 'logo.ai', bytes: new Uint8Array(5), mimeType: '', lastModified: 1 },
+      lang: 'en',
+      platform: {} as EditorContext['platform'],
+      onDirty: vi.fn(),
+      onTitle: vi.fn(),
+      request: vi.fn(),
+      exportFile: vi.fn(async () => true),
+    } satisfies EditorContext)
+    await expect(handle.save()).rejects.toThrow(/password/)
+    draw()
+    handle.saved!(await handle.save())
+    for (const file of [await handle.save(), await handle.exportAs!('optimized')])
+      expect(new TextDecoder().decode(file.bytes)).toContain('width="123"')
+    handle.dispose()
+    host.remove()
+  })
+
   it('Save and export wait for the import, and fail when it fails', async () => {
     const { ReplaceProjectCommand } = await import('./utils/file-operations')
     const { createBlankProject } = await import('./model/factories')

@@ -143,6 +143,8 @@ export async function mountEditor(
   const imported = async () => {
     const failure = await importing
     if (failure && !editor.document.isDirty()) throw new Error(editor.t(failure))
+    // for good: a save makes the drawing clean again
+    importing = undefined
   }
 
   // The agent surface exists only for a shell-minted mount session; it loads when the dock

@@ -1934,7 +1934,9 @@ gets the note `io.vector.simplified`.
   `an .ai the shell opens keeps what was drawn meanwhile and opens every page in a tab`
   (`utils/vector-import.test.ts`), `the pages asked for are the ones converted`
   (`io/vector-file.test.ts`), `an .ai opens as a new drawing that saves as .svg, never over
-the .ai`, `Save and export wait for the import, and fail when it fails` (`mount-ai.test.ts`), `routes Logo.ai to svg` (`apps/web/tests/file-kind.test.ts`);
+the .ai`, `Save and export wait for the import, and fail when it fails`,
+  `a drawing made after a failed import saves again and exports after its first save`
+  (`mount-ai.test.ts`), `routes Logo.ai to svg` (`apps/web/tests/file-kind.test.ts`);
   assistant: `replaces the drawing with the page asked for, keeping its name; later ops edit
 it`, `a file it cannot read, a missing page or no reader is a message, and nothing
 changes` (`agent/vector-op.test.ts`), `importVector replaces the drawing with a page of an
