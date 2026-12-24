@@ -2555,7 +2555,7 @@ hex for the first time offline`), and in the same chunk the look at an `.html` o
     note, 2026-11-10).
     - **The first edit of a document** (decision 2026-12-24) asks for its editor's offline
       list (`editor-preload.json` → `editors`: what the installed app keeps, with the code of a
-      recovery copy, Save and Save As) at once, low priority, without the 10 s idle, on an
+      recovery copy, Save and Save As, embedded fonts included) at once, low priority, without the 10 s idle, on an
       unmetered connection. So work begun in this window can be saved and recovered whatever is
       released afterwards; in a browser without a service worker the HTTP cache holds the
       files. A window that opens an editor only after a release finds that code on the host,
@@ -2565,7 +2565,8 @@ hex for the first time offline`), and in the same chunk the look at an `.html` o
 metered` (`apps/web/tests/prefetch.test.ts`), `a tab's first edit asks for its editor's save and
 recovery code, once` (`apps/web/tests/workspace-recovery.test.ts`); E2E, for every editor of the
       registry that holds work, `after a release, work begun in a <kind> window is recovered and
-saved` (`e2e/web/stale-chunk.spec.ts`).
+saved`, and `a picture's first edit stores its save code, which a release then cannot take
+away` (`e2e/web/stale-chunk.spec.ts`).
     - Measured 2026-11-10 against next without it (production build, Chromium, cold
       cache, CPU 2x, 40 ms RTT, median of 3 alternating runs, load average 3 to 26):
       Home on a first visit, idle 15 s after load, 2.56 → 6.45 MB Brotli (editor code

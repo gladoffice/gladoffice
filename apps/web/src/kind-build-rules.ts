@@ -143,6 +143,13 @@ export const libraryAgentTools: AfterOpenRule = {
   why: "the agent's picture_search and svg_asset_search, with the library picture or SVG asset an insert names (agent-editors.md, Library pictures and SVG assets in Docs and PDF; library-tools.ts), so a first offline call finds them",
 }
 
+/** embedded fonts, in the save of Docs, Slides and Design (`onUseAfterOpen`; font-embedding.md) */
+const fontEmbedding: AfterOpenRule = {
+  module:
+    /\/packages\/fonts\/src\/(?:FontEmbedList\.svelte|embed\/index\.ts)$|\/apps\/docs\/src\/renderer\/font-embed-save\.ts$|\/packages\/artboard\/src\/(?:fonts\/embedding|pptx\/embed-fonts)\.ts$/,
+  why: "Save As' Embed fonts row, and what every Save and recovery copy of a document with embedded fonts loads, which fails without it",
+}
+
 /**
  * the artboard editor's parts that load when first shown (`onUseAfterOpen`;
  * docs/spec/editors/design.md, First open; packages/artboard/src/components/lazy-parts.ts)
@@ -157,6 +164,7 @@ export const artboardOnUse: AfterOpenRule[] = [
     module: /\/packages\/artboard\/src\/export\/glad-package\.ts$/,
     why: 'the .glad worker every .glad and .pptx save goes through',
   },
+  fontEmbedding,
   colorField,
 ]
 
@@ -204,7 +212,7 @@ export const imageOnUse: AfterOpenRule[] = [
   },
   {
     module:
-      /\/packages\/image-editor\/src\/(?:size\/fit-editor|text\/commit|layers\/(?:psd|composite)|formats\/(?:loss-text|save-options|ask-options|avif-native))\.ts$/,
+      /\/packages\/image-editor\/src\/(?:size\/fit-editor|text\/commit|layers\/(?:psd|composite)|formats\/(?:loss-text|save-options|ask-options|avif-native))\.ts$|\/packages\/image-editor\/src\/formats\/Notice\.svelte$/,
     why: "a layered picture's fit to the editor's size, its text layers' fonts, a PSD's adjustment layers and their flattening (codec.ts, layered), the notice of what it does not keep, Save As' options card and AVIF's page side (the desktop's native encoder or the formats Worker's), so a PSD opens and a JPEG, WebP or AVIF saves for the first time offline",
   },
   colorField,
@@ -513,5 +521,6 @@ export const docsOnUse: AfterOpenRule[] = [
     why: "a .docx with a 3D picture: the open pass and the stale poster check (docs-model3d.md, Laziness and budgets), so one opens for the first time offline; three.js, which only a stale poster's drawing loads, stays out",
   },
   libraryAgentTools,
+  fontEmbedding,
   colorField,
 ]
