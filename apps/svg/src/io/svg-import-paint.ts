@@ -3,7 +3,7 @@
  * Opening a plain SVG: the gradients the model can hold, and each shape's fill and stroke in
  * its own coordinates (docs/spec/svg-editor.md, Source coordinates).
  */
-import { clamp, shiftPaint } from '../model/geometry'
+import { shiftPaint } from '../model/geometry'
 import { SWATCH_ATTR, type Paint, type Vec2 } from '../model/types'
 import {
   GRADIENT_ATTRIBUTES,
@@ -14,7 +14,7 @@ import {
   hasOnlyAttributes,
   inlineDeclarations,
   normalizeColor,
-  numeric,
+  opacityOf,
   parseColor,
   parseOffset,
   pushWarning,
@@ -59,10 +59,7 @@ function readGradient(element: Element, context: ImportContext): boolean {
     stops.push({
       offset: parseOffset(child.getAttribute('offset')),
       color: normalizeColor(colorValue, context.warnings, `gradient #${id}`),
-      opacity:
-        opacityValue === null || opacityValue === undefined
-          ? 1
-          : clamp(numeric(opacityValue, 1, context.warnings, `gradient #${id} stop-opacity`)),
+      opacity: opacityOf(opacityValue, context.warnings, `gradient #${id} stop-opacity`),
       ...(child.hasAttribute(SWATCH_ATTR) ? { swatch: child.getAttribute(SWATCH_ATTR)! } : {}),
     })
   }

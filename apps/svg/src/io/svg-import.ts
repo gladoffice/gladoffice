@@ -82,7 +82,6 @@ import {
   exportedTransform,
   transformFromMatrix,
   lengthValue,
-  numeric,
   preservedPaint,
   inlineDeclarations,
   elementDeclarations,
@@ -583,8 +582,21 @@ function* importElement(
     const d = element.getAttribute('d') ?? ''
     node = createPath({ ...common, d, ...placed({ x: 0, y: 0 }, () => pathBounds(d)) })
   } else if (tag === 'text') {
-    const x = numeric(element.getAttribute('x'), 0, context.warnings, '<text> x')
-    const y = numeric(element.getAttribute('y'), 0, context.warnings, '<text> y')
+    // x and y may list a place for each letter: the first is the text's
+    const place = (name: 'x' | 'y') =>
+      lengthValue(
+        element
+          .getAttribute(name)
+          ?.trim()
+          .split(/[\s,]+/)[0] ?? null,
+        0,
+        { ...context.viewport, fontSize: style.fontSize },
+        name,
+        context.warnings,
+        `<text> ${name}`,
+      )
+    const x = place('x')
+    const y = place('y')
     const text = simpleTextContent(element)
     const estimatedWidth = text.length * style.fontSize * 0.6
     const startX =

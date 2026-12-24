@@ -1141,6 +1141,11 @@ against the viewport`).
     the same way: a percentage of the viewport's width (x lengths), height (y lengths) or
     normalised diagonal (`r`), so a `width="100%"` background stays full size
     (`io/svg-import.test.ts` › `a shape sized in percent keeps the viewport's size`).
+    A `<text>`'s `x` and `y` too (`em` of its own size; of a list, the first). A
+    `font-size` in `%`, `em` or `ex` is of the parent's size, in `pt` and the like it is
+    converted, and an `opacity` or `stop-opacity` may be a percentage
+    (`io/svg-import.test.ts` › `text sizes and places read their units`, `an opacity in percent
+is read as one`).
   - **Cascade** (every property the importer reads): presentation attribute < stylesheet
     rule < inline `style` < stylesheet `!important` < inline `!important`; in one block
     comments are dropped and of duplicates the last wins unless an earlier one is
@@ -1168,7 +1173,7 @@ refused as for its own`).
     the layers below write resets (`stroke="none"`, `stroke-dasharray="none"`) that block a
     `<use>`'s stroke and an inherited dash animation (Codex r1–r2 of fix/svg-stroke). A
     `rem` width is of 16 px whatever the root's font size, an `em` one of the font size as
-    the importer reads it (a percentage font size is taken as a number), and an inline
+    the importer reads it (a named size such as `larger` is ignored with a warning), and an inline
     custom property loses its `!important` on save (Codex r2–r3).
   - Acceptance (`io/svg-kept-stroke.test.ts`): `an unedited save writes the stroke parts as
 for a black stroke`, `an edit of other things keeps the kept paint and the parts`, `an edit
