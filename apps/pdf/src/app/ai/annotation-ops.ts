@@ -96,6 +96,9 @@ const create = (pageIndex: number, spec: AnnotationSpec): AnnotationEdit => ({
 });
 
 /** The one named, unlocked annotation on a page that is not a widget, link, popup or redaction mark. */
+/** the text may not change; moving, restyling and deleting stay allowed (ISO 32000, 12.5.3) */
+const FLAG_LOCKED_CONTENTS = 512;
+
 function editable(doc: PdfDocument, index: number, name: unknown) {
   const matches = readAnnotations(doc, index).filter((item) => item.name === name);
   if (
@@ -470,7 +473,11 @@ export const PDF_ANNOTATION_OPS: readonly AnnotationOp[] = [
         throw new PdfAgentFailure('invalid', 'Give fill or clearFill, not both.');
       if (input.translate !== undefined && input.rect !== undefined)
         throw new PdfAgentFailure('invalid', 'Give translate or rect, not both.');
-      if (input.contents !== undefined) patch.contents = input.contents as string;
+      if (input.contents !== undefined) {
+        if (target.flags & FLAG_LOCKED_CONTENTS)
+          throw new PdfAgentFailure('invalid', "The annotation's text is locked.");
+        patch.contents = input.contents as string;
+      }
       if (input.translate !== undefined)
         patch.translate = { ...(input.translate as { dx: number; dy: number }) };
       if (input.rect !== undefined) patch.rect = validRect(input.rect as Rect);

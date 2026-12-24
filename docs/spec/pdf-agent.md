@@ -148,7 +148,9 @@ without a callout line draws its fill and keeps its border in the text colour`;
   `apps/pdf/tests/app/pdf-agent-markup.test.ts`: `PDF agent changes a callout's stroke
 colour through the annotation command`);
   `pdf_annotation_remove` deletes one named, unlocked annotation that is not a
-  form widget, link, popup or redaction mark. `pdf_annotation_update` changes
+  form widget, link, popup or redaction mark. An annotation whose contents are locked keeps
+  its text and may be moved, restyled and deleted (`PDF agent keeps the text of an annotation
+whose contents are locked, and may move it`). `pdf_annotation_update` changes
   such an annotation as the annotation properties panel does
   (`annotationActions.update`): stroke `color` (not on notes, stamps and text boxes without a callout line), `fill`
   or `clearFill` (rectangles, ellipses, polygons, lines and text boxes), `width`
