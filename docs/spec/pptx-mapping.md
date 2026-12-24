@@ -571,12 +571,12 @@ writes for every video, is no trigger`.
   lists them, so the ids are PowerPoint's own as LibreOffice's preset table records them
   (`oox/source/ppt/commontimenodecontext.cxx`, ids only); the reference recordings in
   PowerPoint confirm them (TODO.md).
-- **Exact** (85): Appear, Fly In, Fade, Wipe, Zoom, Split (`barn-door`, its four subtypes
+- **Exact** (85): Appear, Fly In, Fade, Wipe, Basic Zoom, Split (`barn-door`, its four subtypes
   as `axis` and `inward`; motion/effects.md, 2.4), Wheel (`wheel`, subtype = `spokes`,
   written with its `wheel(n)` filter), Box, Circle, Diamond and Plus opening
   out (`iris` with `shape` rectangle, circle, diamond or cross; closing in, subtype 16,
   plays opening out: approx, and is written back as 16); Grow/Shrink, Spin, Pulse, Teeter;
-  Disappear, Fly Out, Fade, Wipe, Zoom (exit); every motion path (its path data is played
+  Disappear, Fly Out, Fade, Wipe, Basic Zoom (exit); every motion path (its path data is played
   as written). A Split is written with its subtype and that direction's `barn(…)` filter,
   an iris from the centre as its shape's preset with its filter (the engine's one-filter
   entrance); an iris off the centre stays a zoom (approx).
