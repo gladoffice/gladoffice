@@ -111,10 +111,11 @@ describe.each([
   ['16-data-validation.xlsx', 0],
   ['23-comments-hyperlinks.xlsx', 0],
 ])('%s, sheet %i', (name, at) => {
-  // the second place covers cells with rules, and a note
+  // the second place covers cells with rules, and a note; the last block takes parts of rules
   it.each([
     ['B1:C60', 'T5:U64'],
     ['C1:C60', 'A1:A60'],
+    ['A3:C5', 'B8:D10'],
   ])(
     'a dragged block takes its rules and notes along in the file, and Undo leaves nothing to save: %s to %s',
     async (from, to) => {

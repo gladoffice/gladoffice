@@ -2782,8 +2782,12 @@ saves its drawing and undoes`;
 - **Moved blocks.** What belongs to a block of cells follows it when it is moved on its
   sheet (a drag, a cut and paste, cells inserted or deleted), on the screen, in the file and
   back with Undo: its links, the chart ranges and names wholly inside it, its notes, data
-  validation and conditional formats. A range only partly inside stays, and so does a chart
-  that reads cells the block covers. The journal keeps the move as one `move-range`
+  validation and conditional formats. A reference in a formula or a name to a range only partly
+  inside stays, and so does a chart that reads cells the block covers. Rules belong to cells: of
+  a validation or conditional format the block takes only a part of, that part goes along and
+  the range is split (B3:B5 moved out of B2:B9 to F3 leaves `B2 F3:F5 B6:B9`), and the cells it
+  covers lose theirs, as in Excel
+  (`takes along the part of a rule whose cells move, and drops the part a block covers`). The journal keeps the move as one `move-range`
   operation in order with inserted and deleted rows, and an Undo takes it out again (a block
   dragged there and back by hand is two moves); the
   moved cells and formulas are cell edits. The save moves the links (a link the block
