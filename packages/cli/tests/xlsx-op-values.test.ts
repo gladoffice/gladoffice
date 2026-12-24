@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// Ops that read a formula's value on a file without stored results (docs/spec/sheets-agent.md, Formula values headless).
+// Ops that read a formula's value on a file without stored results, and the merge's cleared
+// cells (docs/spec/sheets-agent.md, Formula values headless).
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
@@ -88,4 +89,20 @@ it('an op that cannot have a value of a formula is refused and writes nothing', 
   expect(moved.code).toBe(1)
   expect(moved.json().message).toMatch(/send this op in a later batch/)
   expect((await cells(file, SHEET)).get('A4')).toEqual({ value: 'apple' })
+})
+
+it('mergeCells keeps the first value, clears the others and names them', async () => {
+  const { sheet, warnings } = await applied(await book(tempDir(), rows), [
+    { op: 'mergeCells', range: 'A2:B3' },
+  ])
+  expect(sheet.get('A2')).toEqual({ value: 'pear' })
+  for (const address of ['B2', 'A3', 'B3']) expect(sheet.get(address)?.value ?? null).toBeNull()
+  expect(warnings).toContain('A2:B3 keeps the first value only; cleared B2, A3, B3')
+  // an empty corner takes the value, and nothing is lost
+  const one = await applied(await book(tempDir(), [['a'], [null, 4]]), [
+    { op: 'mergeCells', range: 'A2:B2' },
+  ])
+  expect(one.sheet.get('A2')).toEqual({ value: 4 })
+  expect(one.sheet.get('B2')?.value ?? null).toBeNull()
+  expect(one.warnings).not.toContain('mergeCells')
 })

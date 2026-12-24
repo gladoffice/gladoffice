@@ -258,6 +258,54 @@ export async function expandFormulaSort(
   }
 }
 
+/**
+ * Merge as the grid does it: the merged cell shows the first value of the range and the
+ * others are cleared. Left in the file they would stay out of sight and still count in sums.
+ */
+export function expandMerge(
+  op: NormalizedOp,
+  current: WorkbookSnapshot,
+  warnings: string[],
+): NormalizedOp[] {
+  const parsed = workbookOperationSchema.safeParse(toEngineSheetOp(op))
+  if (!parsed.success || parsed.data.op !== 'merge_cells') return [op]
+  const { sheetId, range } = parsed.data
+  const bounds = parseRange(range)
+  const cells = current.sheets.find((s) => s.id === sheetId)?.cells ?? {}
+  const filled = Object.entries(cells)
+    .map(([address, cell]) => ({ address, cell, ...parseAddress(address) }))
+    .filter(
+      ({ cell, row, column }) =>
+        (cell.formula || (cell.value !== null && cell.value !== '')) &&
+        row >= bounds.startRow &&
+        row <= bounds.endRow &&
+        column >= bounds.startColumn &&
+        column <= bounds.endColumn,
+    )
+    .sort((a, b) => a.row - b.row || a.column - b.column)
+  const [first] = filled
+  const corner = formatAddress(bounds.startRow, bounds.startColumn)
+  const cleared = filled.filter(({ address }) => address !== corner)
+  if (!first || !cleared.length) return [op]
+  const at = { sheetId, __index: op.__index }
+  const lost = cleared.filter((c) => c !== first).map((c) => c.address)
+  if (lost.length)
+    warnings.push(
+      `ops[${op.__index}] (mergeCells): ${range} keeps the first value only; cleared ${lost.slice(0, 5).join(', ')}${lost.length > 5 ? ` and ${lost.length - 5} more` : ''}`,
+    )
+  return [
+    op,
+    ...(first.address === corner
+      ? []
+      : [
+          first.cell.formula
+            ? { op: 'setFormula', address: corner, formula: first.cell.formula, ...at }
+            : { op: 'setCell', address: corner, value: first.cell.value, ...at },
+        ]),
+    ...cleared.map(({ address }) => ({ op: 'clearRange', range: `${address}:${address}`, ...at })),
+  ]
+}
+
 export function idByName_(idByName: Map<string, string>, id: string): string {
   return [...idByName].find(([, v]) => v === id)?.[0] ?? id
 }

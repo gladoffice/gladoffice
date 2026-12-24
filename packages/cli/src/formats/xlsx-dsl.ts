@@ -56,6 +56,7 @@ import {
   chartOverFormulas,
   expandConvertToValues,
   expandFormulaSort,
+  expandMerge,
   idByName_,
   mergePlans,
   type NormalizedOp,
@@ -426,7 +427,9 @@ export async function runWorkbookDsl(
               ? expandTextToColumns(normalized, adapter.getSnapshot())
               : normalized.op === 'subtotal'
                 ? expandSubtotal(normalized, valued!)
-                : [normalized]
+                : normalized.op === 'mergeCells'
+                  ? expandMerge(normalized, adapter.getSnapshot(), convertWarnings)
+                  : [normalized]
     const labelsBefore = labels.length
     for (const op of expanded) {
       ops.push(op)
@@ -550,6 +553,8 @@ export async function runWorkbookDsl(
         bindPendingLinks(ops as BatchOp[], live, position)
       }
     }
+    // the cells a merge clears are its warning, not steps of the plan
+    if (normalized.op === 'mergeCells') labels.splice(labelsBefore + 1)
     // a sort expanded into cell writes is still one sort in the plan
     if (normalized.op === 'sortRange' && expanded[0] !== normalized) {
       labels.splice(
