@@ -105,6 +105,19 @@ describe('Export video dialog', () => {
     expect(onBusy.mock.calls).toEqual([[true], [false]])
   })
 
+  it('the tab is busy until the video is saved', async () => {
+    const { el, onBusy, onVideo, settle } = setup(async (_s, _p, r) => video(r))
+    let saved!: () => void
+    onVideo.mockReturnValueOnce(new Promise<void>((done) => (saved = done)))
+    await settle()
+    el<HTMLButtonElement>('video-start').click()
+    await vi.waitFor(() => expect(onVideo).toHaveBeenCalledOnce())
+    await settle()
+    expect(onBusy.mock.calls).toEqual([[true]])
+    saved()
+    await vi.waitFor(() => expect(onBusy.mock.calls).toEqual([[true], [false]]))
+  })
+
   it('exports the chosen size, rate, part and format and hands the bytes over', async () => {
     const exportVideo = vi.fn(async (_s: RenderSource, _p: FramePlayer, r: VideoRequest) =>
       video(r),

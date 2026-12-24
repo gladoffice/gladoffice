@@ -11,6 +11,7 @@ import { CLIP_REFUSALS, clipFromSound } from '../../video/clips'
 import { addAudioClip } from '../../video/ops'
 import { loadPieceTempos } from '../../video/piece-tempo'
 import type { EditorConfig } from '../config'
+import { offerRecording } from '../offer-recording'
 import { toast } from '../overlays.svelte'
 import { timeline } from './state.svelte'
 
@@ -53,7 +54,9 @@ export function addClipMenu(
       ...(host.openLibrary
         ? { onLibrary: () => host.openLibrary!('sounds', { insert: true }) }
         : {}),
-      onRefused: host.saveExport,
+      onRefused: async (take, name) => {
+        if (host.saveExport) await offerRecording(host.saveExport, take, name)
+      },
       onBusy: host.onBusy,
       add: (clip) => void withTempo(clip).then(add),
       onRecordStart: (from) => {

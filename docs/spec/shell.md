@@ -2259,9 +2259,10 @@ piece in place and opens it in the Music editor`.
       storage is full; one function, `replaceCopy`).
       Importing a backup stops with the message instead.
     - **Storage refused.** A browser that gives no storage at all (site data blocked, a private
-      window, a damaged profile) opens files the same way, with its own reason in the notice
+      window, a damaged profile, a disk too full to open the database) opens files the same way, with its own reason in the notice
       (`a browser that refuses its storage still opens files`,
-      `packages/platform/tests/recent-files.test.ts`; `e2e/web/halfway.spec.ts`). One that fails
+      `packages/platform/tests/recent-files.test.ts`; `a file opens, is edited and saved in place`,
+      `apps/web/tests/storage-refused.test.ts`; `e2e/web/halfway.spec.ts`). One that fails
       the write but still reads refuses the file, as a restart could bring back an older copy it
       holds (`another storage failure still refuses the file`).
     - **A limit on the kept copies** (decision 2026-12-22): about 1 GB in all (`COPY_LIMIT`),
@@ -3598,7 +3599,7 @@ the window closes`, `apps/web/tests/close-window.test.ts`). Reported, in the wor
   screen recording, a video's Voice lane, Music's Record melody)
   and an export from the design editors' and SVG Vector's Export dialogs, Docs' PDF and page
   images, Sheets' PDF, a PDF's page operations and conversions, a 3D model's video, Music's
-  exports. A close an AI asked for with `discard` does not ask. A
+  exports; an export stays busy until its file is saved. A close an AI asked for with `discard` does not ask. A
   reloaded editor starts with nothing running.
 - **One more click, made plain.** When the work outlasted the browser's user activation
   and the browser needs a fresh click to choose where a file goes, the shell's "Your file

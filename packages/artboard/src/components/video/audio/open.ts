@@ -19,7 +19,7 @@ interface AddClipOptions {
   /** Voice: the recording stopped (or was abandoned) */
   onRecordStop?: () => void
   /** a recording the video cannot take, offered as a file (the host's save) */
-  onRefused?: (take: Blob, name: string) => Promise<boolean>
+  onRefused?: (take: Blob, name: string) => Promise<void>
   /** a recording runs, in words, until the function given back (the host's) */
   onBusy?: (message: string) => () => void
   /** Sound effects: open the sound effects library to insert (the host's; absent without it) */

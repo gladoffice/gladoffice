@@ -305,6 +305,13 @@ describe('browser storage is full', () => {
       },
       'permission-denied',
     ],
+    [
+      'a disk too full to open the database',
+      () => {
+        throw new DOMException('full', 'QuotaExceededError')
+      },
+      'quota-exceeded',
+    ],
   ])('a browser that refuses its storage still opens files (%s)', async (_, refuse, code) => {
     const { state, handle } = disk('12345')
     const platform = createPlatform({

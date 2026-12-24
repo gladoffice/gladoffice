@@ -15,8 +15,6 @@ export interface VoiceTake {
   stop(): void
   /** the input's level now, 0 to 1 */
   level(): number
-  /** the bytes recorded so far */
-  size(): number
   /** the recorded audio once stopped; null when nothing was recorded */
   done: Promise<Blob | null>
 }
@@ -73,7 +71,6 @@ export function recordVoice(stream: MediaStream): VoiceTake {
       if (recorder.state !== 'inactive') recorder.stop()
     },
     level,
-    size: () => chunks.reduce((sum, chunk) => sum + chunk.size, 0),
     done,
   }
 }

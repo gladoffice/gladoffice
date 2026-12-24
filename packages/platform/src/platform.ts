@@ -277,19 +277,19 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       for (const { file } of opened) kept(file.id)
     } catch (cause) {
       const reason = platformError(cause, 'Keep a copy')
-      if (reason.code !== 'quota-exceeded') {
-        // one that still reads may hold an older copy, which a restart would open as the file
-        const reads = await storage.get('files', opened[0]!.file.id).then(
-          () => true,
-          () => false,
-        )
-        if (reads) throw cause
+      const reads = await storage.get('files', opened[0]!.file.id).then(
+        () => true,
+        () => false,
+      )
+      if (!reads) {
         for (const { file } of opened) {
           unkept.set(file.id, reason)
           unstoredHandles.add(file.id)
         }
         return
       }
+      // storage that still reads may hold an older copy, which a restart would open as the file
+      if (reason.code !== 'quota-exceeded') throw cause
       if (opened.length > 1) {
         for (const entry of opened) await keepOpened([entry])
         return

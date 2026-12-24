@@ -15,7 +15,6 @@ const mic = vi.hoisted(() => ({
   stop: vi.fn(),
   released: vi.fn(),
   blob: null as Blob | null,
-  size: 0,
   /** the recorder stops by itself: its microphone is gone */
   lost: () => {},
 }))
@@ -30,7 +29,6 @@ vi.mock('./record', () => ({
     mic.lost = () => finish(mic.blob)
     return {
       level: () => 0.5,
-      size: () => mic.size,
       stop: () => {
         mic.stop()
         finish(mic.blob)
@@ -141,7 +139,7 @@ it('Record counts in 3-2-1, records, and Stop puts a Voice recording of its leng
 /** the Voice menu at 3000 ms, recording past its count-in */
 async function recording(
   extra: {
-    onRefused?: (take: Blob, name: string) => Promise<boolean>
+    onRefused?: (take: Blob, name: string) => Promise<void>
     onBusy?: (message: string) => () => void
   } = {},
 ) {
@@ -189,19 +187,14 @@ it('the tab is busy while a take records, until it is added or dropped', async (
   expect(ended).toHaveBeenCalledTimes(2)
 })
 
-it('a recording over 50 MB says so while it records and is offered as a file', async () => {
+it('a recording over 50 MB says so and is offered as a file', async () => {
   const ended = vi.fn()
   const onRefused = vi.fn(async (_take: Blob, _name: string) => {
     expect(ended).not.toHaveBeenCalled()
-    return true
   })
   const { menu, add, onclose } = await recording({ onRefused, onBusy: () => ended })
-  mic.size = 50 * 1024 * 1024 + 1
-  mic.blob = new Blob([new Uint8Array(mic.size)], { type: 'audio/webm' })
+  mic.blob = new Blob([new Uint8Array(50 * 1024 * 1024 + 1)], { type: 'audio/webm' })
   try {
-    await vi.waitFor(() =>
-      expect(menu.getByRole('alert').textContent).toBe('An audio clip can be at most 50 MB.'),
-    )
     await fireEvent.click(menu.container.querySelector('[data-voice-stop]')!)
     await vi.waitFor(() => expect(onRefused).toHaveBeenCalledOnce())
     expect(onRefused).toHaveBeenCalledWith(mic.blob, 'Voice recording.webm')
@@ -210,7 +203,6 @@ it('a recording over 50 MB says so while it records and is offered as a file', a
     expect(onclose).not.toHaveBeenCalled()
     expect(menu.getByRole('alert').textContent).toBe('An audio clip can be at most 50 MB.')
   } finally {
-    mic.size = 0
     menu.unmount()
   }
 })

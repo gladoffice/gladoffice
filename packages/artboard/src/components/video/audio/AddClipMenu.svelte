@@ -22,7 +22,7 @@
     type ClipResult,
   } from '../../../video/clips'
   import { CLIP_MAX_BYTES, videoLength } from '../../../video/model'
-  import { toast } from '../../overlays.svelte'
+  import { overlays, toast } from '../../overlays.svelte'
   import { ui } from '../../uiState.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
@@ -66,7 +66,7 @@
     /** the recording stopped */
     onRecordStop?: () => void
     /** a recording the video cannot take, offered as a file */
-    onRefused?: (take: Blob, name: string) => Promise<boolean>
+    onRefused?: (take: Blob, name: string) => Promise<void>
     /** a recording runs, in words, until the function given back */
     onBusy?: (message: string) => () => void
     /** Sound effects: open the host's sound effects library to insert (none without it) */
@@ -226,7 +226,6 @@
     const tick = () => {
       if (!takeNow) return
       level = takeNow.level()
-      if (takeNow.size() > CLIP_MAX_BYTES) error = t(CLIP_REFUSALS['too-big'])
       elapsed = performance.now() - since
       frame = requestAnimationFrame(tick)
     }
@@ -266,9 +265,7 @@
     }
     if (!take(made)) {
       const ext = /mp4/.test(blob.type) ? 'm4a' : /ogg/.test(blob.type) ? 'ogg' : 'webm'
-      await onRefused?.(blob, `${name}.${ext}`).catch((e: unknown) => {
-        error = t('Export failed: {error}', { error: e instanceof Error ? e.message : String(e) })
-      })
+      await onRefused?.(blob, `${name}.${ext}`)
     }
     rec = { state: 'idle' }
   }
@@ -319,6 +316,8 @@
     const opener = document.activeElement as HTMLElement | null
     panel.querySelector<HTMLElement>('button, input')?.focus({ preventScroll: true })
     const onKey = (e: KeyboardEvent) => {
+      // the dialog that offers a refused take again has the keys
+      if (overlays.dialog) return
       if (e.key === 'Escape') {
         e.stopPropagation()
         e.preventDefault()

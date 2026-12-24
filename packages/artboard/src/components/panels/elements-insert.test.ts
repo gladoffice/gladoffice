@@ -13,6 +13,7 @@ import { editor } from '../../store/editorStore.svelte'
 import type { ArtboardDocument, ImageElement, TextElement } from '../../types'
 import { createDocument, createPage, createText } from '../../utils/factory'
 import { loadLazyParts } from '../lazy-parts'
+import { finishDialog, overlays } from '../overlays.svelte'
 import { ui } from '../uiState.svelte'
 
 beforeAll(() => loadLazyParts(), 60_000)
@@ -281,6 +282,29 @@ it('a recording too large for the design is offered as a file, and the tab is bu
   given(true)
   await vi.waitFor(() => expect(onBusy).toHaveBeenLastCalledWith(null))
   expect(elements()).toHaveLength(0)
+})
+
+it('a refused recording is offered again after Cancel or a failed save, until it is deleted', async () => {
+  const exportFile = vi
+    .fn(async (_file: OfficeFile) => false)
+    .mockRejectedValueOnce(new Error('disk full'))
+  const onBusy = vi.fn()
+  const { button } = await open(createDocument({ width: 1920, height: 1080 }), {
+    exportFile,
+    onBusy,
+  })
+  button('panel.elements.Screen recording')!.click()
+  await vi.waitFor(() => expect(onBusy).toHaveBeenLastCalledWith('Recording'))
+  recording.finish(new File(['webm'], 'Huge.webm', { type: 'video/webm' }))
+  for (const offers of [1, 2]) {
+    await vi.waitFor(() => expect(overlays.dialog?.message).toBe('Huge.webm'))
+    expect(exportFile).toHaveBeenCalledTimes(offers)
+    expect(onBusy).toHaveBeenLastCalledWith('Recording')
+    finishDialog(offers === 1 ? 'save' : 'delete')
+  }
+  await vi.waitFor(() => expect(onBusy).toHaveBeenLastCalledWith(null))
+  expect(exportFile).toHaveBeenCalledTimes(2)
+  expect(overlays.dialog).toBeNull()
 })
 
 it('a recording that stops with nothing recorded inserts nothing', async () => {

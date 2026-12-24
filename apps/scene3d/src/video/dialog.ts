@@ -26,7 +26,7 @@ export interface VideoDialogOptions {
   /** the finished video; the dialog closes once this returns or resolves */
   onVideo: (bytes: Uint8Array, mimeType: string, extension: string) => void | Promise<void>
   onClose: () => void
-  /** the export runs, or ended */
+  /** the export runs, or ended with the file saved */
   onBusy?: (running: boolean) => void
   /** the formats offered at a size for a part of `seconds` (tests pass their own) */
   formats?: (width: number, height: number, seconds: number) => Promise<ExportFormat[]>
@@ -46,7 +46,6 @@ const encode = async (source: RenderSource, player: FramePlayer, request: VideoR
   )
 
 export function openVideoDialog(options: VideoDialogOptions): { close: () => void } {
-  const run = options.exportVideo ?? encode
   let open = true
   const close = () => {
     if (!open) return
@@ -63,10 +62,8 @@ export function openVideoDialog(options: VideoDialogOptions): { close: () => voi
       fps: options.fps ?? 30,
       onVideo: options.onVideo,
       formats: options.formats ?? probe,
-      exportVideo: (...args) => {
-        options.onBusy?.(true)
-        return run(...args).finally(() => options.onBusy?.(false))
-      },
+      exportVideo: options.exportVideo ?? encode,
+      onBusy: options.onBusy,
       onClose: close,
     },
   })

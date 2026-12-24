@@ -90,7 +90,7 @@ export class AudioController {
   /** writes each range label's file through the shell's export (the mount sets it) */
   exportLabels: (() => Promise<void>) | undefined
   /** a take starts, or ends as a track or as its own bytes, `failed` to decode (the mount's) */
-  onTake: ((recording: boolean, failed?: Blob) => void) | undefined
+  onTake: ((recording: boolean, failed?: Blob) => void | Promise<void>) | undefined
   player = new Player()
   /** the shell's library opener (EditorContext.openLibrary), when the host has one */
   openLibrary: EditorContext['openLibrary']
@@ -99,8 +99,8 @@ export class AudioController {
   #recording: Recording | undefined
   /** aborted when the editor closes: a microphone request still pending then never records */
   #closed = new AbortController()
-  /** Record was pressed and the microphone request has not settled */
-  #starting = false
+  /** the microphone request has not settled, or the last take is not in the document or saved */
+  recordWaits = $state(false)
   #clock: ReturnType<typeof setInterval> | undefined
   #frame = 0
   #mix = new HeardMix()
@@ -940,16 +940,19 @@ export class AudioController {
       const recording = this.#recording
       this.#recording = undefined
       this.recording = false
+      this.recordWaits = true
       clearInterval(this.#clock)
       const take = await recording.stop()
       const channels = await this.#load(take, false)
       if (channels) this.#recorded(channels)
-      return this.onTake?.(false, channels ? undefined : take)
+      await this.onTake?.(false, channels ? undefined : take)
+      this.recordWaits = false
+      return
     }
     // a second Record while the browser still asks for the microphone does nothing: one
     // request, one recorder, which Stop or the editor's close then ends
-    if (this.#starting) return
-    this.#starting = true
+    if (this.recordWaits) return
+    this.recordWaits = true
     this.stop()
     this.message = ''
     try {
@@ -957,7 +960,7 @@ export class AudioController {
       // decoder that cannot load at Stop
       await import('./decode')
     } catch (error) {
-      this.#starting = false
+      this.recordWaits = false
       this.message = error instanceof Error ? error.message : String(error)
       return
     }
@@ -970,7 +973,7 @@ export class AudioController {
         if (this.#recording === recording && !this.#closed.signal.aborted)
           return this.toggleRecord()
       })
-      this.#starting = false
+      this.recordWaits = false
       this.recording = true
       this.onTake?.(true)
       this.#recordStart = performance.now()
@@ -978,7 +981,7 @@ export class AudioController {
       recording.meter(this.#front)
       this.#tickClock()
     } catch (error) {
-      this.#starting = false
+      this.recordWaits = false
       if (this.#closed.signal.aborted) return
       // the user or the page's settings said no: say where to allow it
       const blocked = error instanceof DOMException && error.name === 'NotAllowedError'

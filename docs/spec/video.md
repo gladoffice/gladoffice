@@ -718,10 +718,11 @@ dimmed`.
     Stop (or Esc, or the microphone disappearing: `a microphone that disappears ends the
 recording and adds the take`) adds the take at the playhead, named "Voice recording"; a denied
     permission, no microphone or an empty take is said inline. While recording, a click
-    outside does not close the popover. Past 50 MB the popover says while recording that a clip
-    can be at most 50 MB; a take the lane refuses is offered as a file of its own bytes
-    ("Voice recording.webm"), never dropped (`a recording over 50 MB says so while it records and
-is offered as a file`). A screen recording the design cannot take is offered the same way
+    outside does not close the popover. A take the lane refuses (over 50 MB) says why and is
+    offered as a file of its own bytes ("Voice recording.webm"; `a recording over 50 MB says so and
+is offered as a file`). When the save is cancelled or fails, a dialog offers **Save** again beside
+    **Delete**; closing the dialog drops the take too (`a refused recording is offered again after
+Cancel or a failed save, until it is deleted`). A screen recording the design cannot take is offered the same way
     (`a recording too large for the design is offered as a file, and the tab is busy until
 then`). From the count-in's end until the take is added, offered or dropped the tab is busy
     (shell.md, Long actions; `the tab is busy while a take records, until it is added or dropped`).

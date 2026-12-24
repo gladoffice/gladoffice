@@ -128,7 +128,11 @@ export async function openFile(
       t('looksLike', { name: file.name, format: sniffed.label, app: t(`label_${kind}`) }),
     )
   try {
-    const recovery = await platform.autosave.get(file.id)
+    // storage that refused the file's copy can refuse this read too: there is no recovery copy
+    const recovery = await platform.autosave.get(file.id).catch((error: unknown) => {
+      if (!platform.files.notKept?.(opened.id)) throw error
+      return undefined
+    })
     if (hasRecoveryChanges(file, recovery)) {
       const recover = await askConfirmAnswer({
         message: t('newerRecovery', { name: file.name }),

@@ -211,16 +211,26 @@ describe('saves that must not be lost', () => {
     stubMicrophone(take)
     const onBusy = vi.fn()
     await open(soundFile([ramp(1), ramp(1)]), { onBusy })
+    let saved = (_: boolean) => {}
+    vi.mocked(ui.ctx.exportFile).mockReturnValueOnce(new Promise((done) => (saved = done)))
     click('toolbar.record')
     await vi.waitFor(() => expect(onBusy).toHaveBeenCalledWith('Recording…'))
     click('toolbar.record')
     await vi.waitFor(() => expect(ui.ctx.exportFile).toHaveBeenCalled())
     flushSync()
+    expect(ui.host.querySelector('[role="alert"]')?.textContent).toContain('damaged')
+    // until the take is saved the tab is busy and Record waits
+    const record = ui.host.querySelector('[data-command="toolbar.record"]')!
+    expect(record.getAttribute('aria-disabled')).toBe('true')
+    click('toolbar.record')
+    expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalledOnce()
+    expect(onBusy).toHaveBeenLastCalledWith('Recording…')
+    saved(true)
+    await vi.waitFor(() => expect(record.getAttribute('aria-disabled')).toBeNull())
     const [kept] = vi.mocked(ui.ctx.exportFile).mock.calls[0]!
     expect(kept).toMatchObject({ name: 'Recording 1.wav', mimeType: 'audio/wav', bytes: take })
     expect(onBusy).toHaveBeenLastCalledWith(null)
     expect(ui.host.querySelectorAll('.au-track')).toHaveLength(1)
-    expect(ui.host.querySelector('[role="alert"]')?.textContent).toContain('damaged')
     // the take is lost if it cannot be saved either: said, never silent
     vi.mocked(ui.ctx.exportFile).mockRejectedValueOnce(new Error('The disk is full'))
     click('toolbar.record')

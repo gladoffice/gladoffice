@@ -262,6 +262,7 @@ async function mount({
   const onReverted = vi.fn()
   const onSaveAsFirst = vi.fn()
   const onBusy = vi.fn()
+  const exportFile = vi.fn()
   const open = vi.fn(async () => [book('A.xlsx'), book('B.xlsx')])
   const confirm = vi.fn(async () => false)
   const bridge = await createSheetsBridge(
@@ -277,7 +278,7 @@ async function mount({
       onOpenedAsCopy,
       onSaveAsFirst,
       onBusy,
-      exportFile: vi.fn(),
+      exportFile,
     } as never,
     {
       converter: async () => converter,
@@ -313,6 +314,7 @@ async function mount({
     onReverted,
     onSaveAsFirst,
     onBusy,
+    exportFile,
     confirm,
     requests,
     splitSave: () => {
@@ -591,8 +593,8 @@ describe('saving through the shell', () => {
   })
 })
 
-it('the tab is busy while a PDF is rendered, also when it fails', async () => {
-  const { bridge, api, onBusy } = await mount()
+it('the tab is busy until a PDF is saved, also when it fails', async () => {
+  const { bridge, api, onBusy, exportFile } = await mount()
   let fail = (_: Error) => {}
   vi.mocked(pagesToPdf).mockReturnValueOnce(new Promise((_, reject) => (fail = reject)))
   const exporting = api.exportPdf({ fileName: 'Book.pdf', html: '' })
@@ -601,6 +603,15 @@ it('the tab is busy while a PDF is rendered, also when it fails', async () => {
   await vi.waitFor(() => expect(pagesToPdf).toHaveBeenCalled())
   fail(new Error('no fonts'))
   await expect(exporting).rejects.toThrow('no fonts')
+  expect(onBusy).toHaveBeenLastCalledWith(null)
+  vi.mocked(pagesToPdf).mockResolvedValueOnce({ bytes: new Uint8Array([1]), substituted: [] })
+  let save = (_: boolean) => {}
+  exportFile.mockReturnValueOnce(new Promise((done) => (save = done)))
+  const saving = api.exportPdf({ fileName: 'Book.pdf', html: '' })
+  await vi.waitFor(() => expect(exportFile).toHaveBeenCalledOnce())
+  expect(onBusy).toHaveBeenLastCalledWith('Rendering the PDF…')
+  save(true)
+  await expect(saving).resolves.toMatchObject({ canceled: false })
   expect(onBusy).toHaveBeenLastCalledWith(null)
   bridge.dispose()
 })

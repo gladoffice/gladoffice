@@ -18,7 +18,8 @@
   import { resolveKind } from '../../export/html/kind'
   import { isVideo } from '../../video/model'
   import { ui } from '../uiState.svelte'
-  import { errorToast, toast } from '../overlays.svelte'
+  import { toast } from '../overlays.svelte'
+  import { offerRecording } from '../offer-recording'
   import IconsSection from './IconsSection.svelte'
   import ShapeGrid from '../pickers/ShapeGrid.svelte'
   import InsertTableDialog from './InsertTableDialog.svelte'
@@ -158,12 +159,7 @@
       if (ui.recording !== recording) return
       ui.recording = null
       // one the design cannot take (too large, as a rule) is offered as a file
-      if (file && !(await addMedia(file))) await saveExport(file, file.name)
-    } catch (err) {
-      errorToast(
-        t('Export failed: {error}', { error: err instanceof Error ? err.message : String(err) }),
-        err,
-      )
+      if (file && !(await addMedia(file))) await offerRecording(saveExport, file, file.name)
     } finally {
       ended?.()
     }

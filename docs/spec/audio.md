@@ -521,7 +521,8 @@ disappears ends the recording and keeps the take`). A recorder that cannot start
   microphone was given releases it (`a recording that cannot start releases the microphone`). A take that does not decode is offered as
   a download of its own bytes (`EditorContext.exportFile`, "Recording 1.webm", the extension by the
   recorder's type), with
-  the decoder's message: a take is never lost to its decoding (area review, 2026-12-17).
+  the decoder's message: a take is never lost to its decoding (area review, 2026-12-17). Until it
+  is a track or saved the tab stays busy and Record waits.
   Acceptance (`apps/audio/tests/save-safety.test.ts`): `the tab is busy while recording`, `a
 take that does not decode is offered as a download`.
 - **Tracks**: Add track, Import audio into a track, remove, volume, mute, solo, and
