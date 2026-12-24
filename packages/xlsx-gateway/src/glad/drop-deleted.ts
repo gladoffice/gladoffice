@@ -17,16 +17,16 @@ const STRING_ITEM = /<!--[\s\S]*?-->|<((?:\w+:)?)si\b(?:[^>]*\/>|[^>]*>[\s\S]*?<
 const PREFIXED_ATTRIBUTE = /\s[\w.-]+:[\w.-]+\s*=\s*["']([^"']*)/g
 const HEADER_PICTURE = /<headerFooter\b[\s\S]*&amp;G/i
 
-const relationshipsAt = async (reader: WorkbookReader, path: string | undefined) =>
-  path === undefined ? [] : relationshipsOf(reader, path)
+const relationshipsAt = async (reader: WorkbookReader, path?: string, known = reader) =>
+  path === undefined ? [] : relationshipsOf(reader, path, known)
 
 /** The parts the relationships lead to from the package's root (`''`), each with its kind. */
-async function reachable(reader: WorkbookReader): Promise<Map<string, string>> {
+async function reachable(reader: WorkbookReader, known = reader): Promise<Map<string, string>> {
   const names = new PartNames(await reader.paths())
   const found = new Map([['', '']])
   // a Map's iteration goes on over what is added to it
   for (const owner of found.keys())
-    for (const rel of await relationshipsAt(reader, names.find(relsPathFor(owner)))) {
+    for (const rel of await relationshipsAt(reader, names.find(relsPathFor(owner)), known)) {
       const part = rel.external ? undefined : names.target(owner, rel.target)
       if (part !== undefined && !found.has(part)) found.set(part, relType(rel.type))
     }
@@ -61,7 +61,7 @@ export async function dropDeleted(
   }
   const readable = async (part: string) =>
     !(await source.has(part)) || (await source.canPatch?.(part)) !== false
-  const before = await reachable(source)
+  const before = await reachable(source, pkg)
   const names = new PartNames(await source.paths())
   // only a save that writes values takes cells away
   const values = pkg.strict !== false
@@ -103,12 +103,16 @@ export async function dropDeleted(
   }
 
   const after = await reachable(pkg)
-  const lost = [...before.keys()].filter((part) => !after.has(part))
-  for (const path of lost.flatMap((part) => [part, names.find(relsPathFor(part))]))
-    if (path !== undefined && (await pkg.has(path))) pkg.remove(path)
-  const types = await pkg.readText('[Content_Types].xml')
-  const kept = lost.length === 0 ? types : removePartOverrides(types, lost, await source.paths())
-  if (kept !== types) write('[Content_Types].xml', kept)
+  const lost: string[] = []
+  for (const part of before.keys())
+    for (const path of after.has(part) ? [] : [part, names.find(relsPathFor(part))])
+      if (path !== undefined && (await pkg.has(path))) lost.push(path)
+  for (const path of lost) pkg.remove(path)
+  if (lost.length > 0) {
+    const types = await pkg.readText('[Content_Types].xml')
+    const kept = removePartOverrides(types, lost, await source.paths())
+    if (kept !== types) write('[Content_Types].xml', kept)
+  }
 
   for (const cache of refreshedPivots)
     for (const rel of await relationshipsAt(pkg, names.find(relsPathFor(cache)))) {
