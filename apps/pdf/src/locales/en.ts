@@ -221,6 +221,8 @@ export const en = {
   'dialogs.error.unsupportedSecurity': '"{name}" uses a security handler that is not supported.',
   'dialogs.error.outOfMemory':
     '"{name}" is too large to open with the memory available. Close other tabs and try again.',
+  'dialogs.error.tooLarge':
+    'The result would be too large to save, so nothing was changed. Split the PDF and try again with each part.',
   'dialogs.error.unexpected': 'This could not be completed. Try again.',
   'dialogs.error.copyNotAllowed':
     "This PDF's permissions don't allow copying its pages without the owner password.",
@@ -381,7 +383,11 @@ export const en = {
     'Removes every text and vector object on those pages so nothing can be recovered, at the cost of searchable text.',
   'dialogs.applyRedactions.submit': 'Apply',
   'dialogs.applyRedactions.done': '{count} redaction(s) applied.',
+  'dialogs.applyRedactions.pictures':
+    'Converted to images, because a mark there touches more than plain text and lines: page {pages}',
+  'dialogs.applyRedactions.removed': 'Form fields and comments also removed: {items}',
   'dialogs.applyRedactions.elsewhere': 'The redacted text is still in: {places}',
+  'dialogs.applyRedactions.unsearched': 'Not searched: {places}',
   'dialogs.removeMetadata.signed':
     'This PDF is digitally signed. Removing its metadata rewrites the whole file, so its signatures will no longer be valid.',
   'dialogs.createId.title': 'New digital ID',

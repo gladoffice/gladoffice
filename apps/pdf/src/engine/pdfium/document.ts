@@ -7,15 +7,11 @@
 import { PdfError } from '../errors';
 import { getPdfium, type Pdfium } from './module';
 import { firstInfoKey } from './metadata';
-import { free, readBytes, readF32, readUtf16, withAlloc, writeBytes } from './memory';
-import { readCanonicalPdf, rewriteCanonicalPdf, get, set } from '../pdfdoc/compact';
-import { closeXrefGaps, linkInfo } from './xref';
-import { fromLatin1, toLatin1 } from '../text/pdfdoc/bytes';
-import { stringEncryptor } from '../pdfdoc/stringSecurity';
-import { scrubCopies, type Scrub } from '../pdfdoc/scrub';
-import { withCopiedFields } from '../pdfdoc/form-copy';
-import { separateCopiedFields } from '../pdfdoc/form-duplicate';
-import { removeFields } from '../pdfdoc/form-remove';
+import { free, readF32, readUtf16, withAlloc, writeBytes } from './memory';
+import { FULL, INCREMENTAL, WITHOUT_SECURITY, writeDocument } from './write';
+import { readCanonicalPdf, type CanonicalPdf, type Value } from '../pdfdoc/compact';
+import { finishSave, needAppearances, needsReadable, type RawSave } from '../pdfdoc/finish-save';
+import type { Scrub } from '../pdfdoc/scrub';
 import type { UndrawnText } from './undrawn-text';
 
 export type Rotation = 0 | 1 | 2 | 3;
@@ -33,29 +29,21 @@ export interface PageInfo {
 interface SaveOptions {
   /** Append an incremental update instead of rewriting the whole file. */
   incremental?: boolean;
+  /** A full rewrite that also drops encryption (after `EPDF_RemoveEncryption`). */
+  withoutSecurity?: boolean;
 }
-
-/** FPDF_SaveAsCopy flags. */
-const FPDF_INCREMENTAL = 1;
-const FPDF_NO_INCREMENTAL = 2;
-const FPDF_REMOVE_SECURITY = 3;
 
 /** FPDF_GetLastError codes. */
 const FPDF_ERR_PASSWORD = 4;
 const FPDF_ERR_SECURITY = 5;
-
-/** Where the value of a set `/NeedAppearances` is, as PDFium writes it from `start` on, or -1. */
-function needAppearances(bytes: Uint8Array, start: number): number {
-  const found = /\/NeedAppearances (?=true[/>])/.exec(toLatin1(bytes.subarray(start)));
-  return found ? start + found.index + found[0].length : -1;
-}
 
 export class PdfDocument {
   private pages = new Map<number, number>();
   private infos = new Map<number, PageInfo>();
   private fonts = new Map<string, number>();
   private redactedObjects: Set<number> | null = null;
-  private scrub: Scrub = { pages: new Set(), xfa: false, xmp: false };
+  /** What the next full save takes out besides what nothing refers to. */
+  readonly scrub: Scrub = { pages: new Set(), info: new Set() };
   private fieldTooltips = new Map<number, string>();
   private copiedFields = new Map<number, string>();
   private appearancesKept = false;
@@ -64,6 +52,10 @@ export class PdfDocument {
   private passwords = new Set<string>();
   /** By annotation object: text its font lacks, still to be drawn (undrawn-text.ts). */
   readonly undrawnText = new Map<number, UndrawnText>();
+  /** What completes the bookmarks in each full save, once one was added, moved or deleted (bookmarks.ts). */
+  outlineStyles?: () => (Value | undefined)[];
+  /** The dictionary a moved bookmark had, by PDFium's handle of the new one. */
+  readonly movedBookmarks = new Map<number, Value>();
   private disposed = false;
   private formInfo: number;
 
@@ -187,36 +179,59 @@ export class PdfDocument {
 
   /** Serialise the document. Incremental saves append a new revision. */
   save(options: SaveOptions = {}): Uint8Array {
-    this.assertAlive();
+    return finishSave(this.rawSave(options));
+  }
+
+  /** The part of `save` that needs PDFium; `finishSave` does the rest, in a worker too. */
+  rawSave(options: SaveOptions = {}): RawSave {
     // A tooltip needs a full rewrite; never break the signatures an incremental save keeps.
     if (options.incremental && this.fieldTooltips.size)
       throw new PdfError('UNSUPPORTED', 'A field tooltip cannot change in a signed document');
-    const incremental = !!options.incremental && !this.redactedObjects;
-    const bytes = this.write(incremental ? FPDF_INCREMENTAL : FPDF_NO_INCREMENTAL);
-    const done = this.finishSave(bytes, incremental);
-    return incremental ? done : closeXrefGaps(done);
+    if (options.withoutSecurity) return this.raw(WITHOUT_SECURITY);
+    return this.raw(options.incremental && !this.redactedObjects ? INCREMENTAL : FULL);
   }
 
-  /** Full rewrite that also drops encryption (after `EPDF_RemoveEncryption`). */
   saveWithoutSecurity(): Uint8Array {
+    return this.save({ withoutSecurity: true });
+  }
+
+  /**
+   * To copy fields from, or to see what a page draws with. What a save would take out is still in
+   * it: a copy's annotations are found by their place on the page.
+   */
+  readForCopy(): CanonicalPdf {
+    return readCanonicalPdf(finishSave(this.raw(WITHOUT_SECURITY, true)));
+  }
+
+  private raw(flags: number, copying = false): RawSave {
     this.assertAlive();
-    return closeXrefGaps(this.finishSave(this.write(FPDF_REMOVE_SECURITY), false));
+    const bytes = this.write(flags);
+    const raw: RawSave = {
+      bytes,
+      copying,
+      scrub: this.scrub,
+      keepAppearances: this.appearancesKept,
+      infoKey: firstInfoKey(this),
+    };
+    if (flags === INCREMENTAL) return { ...raw, appendedAt: this.bufferLen };
+    return {
+      ...raw,
+      ...(needsReadable(bytes, this.scrub) ? { readable: this.write(WITHOUT_SECURITY) } : {}),
+      removed: this.redactedObjects,
+      outline: this.outlineStyles?.(),
+      copiedFields: this.copiedFields,
+      deletedWidgets: this.deletedWidgets,
+      sources: this.sources.map(({ doc, pages }) => ({
+        raw: doc.raw(WITHOUT_SECURITY, true),
+        pages,
+      })),
+      tooltips: this.fieldTooltips,
+      passwords: [...this.passwords],
+    };
   }
 
   private write(flags: number): Uint8Array {
-    const m = this.m;
-    const writer = m.PDFiumExt_OpenFileWriter();
-    try {
-      if (!m.FPDF_SaveAsCopy(this.handle, writer, flags))
-        throw new PdfError('SAVE', 'PDFium could not serialise the document');
-      const size = m.PDFiumExt_GetFileWriterSize(writer);
-      return withAlloc(m, size, (out) => {
-        m.PDFiumExt_GetFileWriterData(writer, out, size);
-        return readBytes(m, out, size);
-      });
-    } finally {
-      m.PDFiumExt_CloseFileWriter(writer);
-    }
+    return writeDocument(this.m, this.handle, flags, this.bufferLen);
   }
 
   /**
@@ -226,8 +241,7 @@ export class PdfDocument {
   keepAppearances(): boolean {
     if (this.appearancesKept) return false;
     // an incremental save writes the form's dictionary again, uncompressed
-    return (this.appearancesKept =
-      needAppearances(this.write(FPDF_INCREMENTAL), this.bufferLen) > 0);
+    return (this.appearancesKept = needAppearances(this.write(INCREMENTAL), this.bufferLen) > 0);
   }
 
   get isDisposed(): boolean {
@@ -265,56 +279,6 @@ export class PdfDocument {
    */
   keepSource(doc: PdfDocument, pages: [number, number][]): void {
     this.sources.push({ doc, pages });
-  }
-
-  private finishSave(bytes: Uint8Array, incremental: boolean): Uint8Array {
-    if (this.appearancesKept) {
-      const at = needAppearances(bytes, incremental ? this.bufferLen : 0);
-      // as long as `true`, so no object moves
-      if (at > 0) bytes.set(fromLatin1('null'), at);
-    }
-    bytes = linkInfo(bytes, () => firstInfoKey(this));
-    // a rewrite would break the signatures an incremental save keeps
-    if (incremental) return bytes;
-    if (this.copiedFields.size) bytes = separateCopiedFields(bytes, this.copiedFields);
-    // before added fields take their names, so a replaced page's names are free
-    const added = this.sources.flatMap(({ pages }) => pages.map(([, copy]) => copy));
-    if (this.deletedWidgets.size) bytes = removeFields(bytes, this.deletedWidgets, added);
-    if (this.sources.length)
-      bytes = withCopiedFields(
-        bytes,
-        this.sources.map(({ doc, pages }) => ({
-          source: () => readCanonicalPdf(doc.saveWithoutSecurity()),
-          pages,
-        })),
-      );
-    if (!this.redactedObjects && !this.fieldTooltips.size) return bytes;
-    return rewriteCanonicalPdf(bytes, {
-      removed: this.redactedObjects ?? undefined,
-      mutate: (pdf) => {
-        scrubCopies(pdf, this.scrub);
-        if (!this.fieldTooltips.size) return;
-        const encrypt = stringEncryptor(pdf, [...this.passwords]);
-        const numbers = new Set(pdf.numbers);
-        for (const [num, text] of this.fieldTooltips) {
-          if (!numbers.has(num) || this.redactedObjects?.has(num)) continue;
-          const field = pdf.object(num);
-          set(field.value, 'TU', encrypt(text, num, field.gen));
-        }
-        for (const num of pdf.numbers) {
-          const object = pdf.object(num).value;
-          const parent = get(object, 'Parent');
-          const subtype = get(object, 'Subtype');
-          if (
-            subtype?.kind === 'atom' &&
-            subtype.raw === '/Widget' &&
-            parent?.kind === 'ref' &&
-            this.fieldTooltips.has(parent.num)
-          )
-            set(object, 'TU', undefined);
-        }
-      },
-    });
   }
 
   /** Redactions always rewrite, dropping old revisions and unreachable objects. */

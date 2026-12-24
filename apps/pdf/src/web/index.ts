@@ -27,8 +27,8 @@ import { settleFieldCommits } from '@/app/forms/formActions';
 import { createCjkPreferences, installCjkPreferences } from '@/app/preferences/cjk-region';
 import { currentDocumentBytes, editorStore, isEditorAttached } from '@/app/editor/editorSession';
 import { isSigned } from '@/app/document/saveDocument';
-import { isFocusInContentEditable } from '@/engine/text/util/dom';
-import { redoEditorOp, settleRestores, undoEditorOp } from '@/app/document/runDocumentOp';
+import { redoEditorOp, undoEditorOp } from '@/app/document/runDocumentOp';
+import { adoptBytes, ahead } from '@/app/document/turns';
 import { configurePdfium, getPdfium } from '@/engine/pdfium/module';
 import { createBlankDocument } from '@/engine/pdfium/create';
 import { getPlatform, setPlatform } from '@/platform';
@@ -188,6 +188,7 @@ export async function mountEditor(
       context.onBusy?.(busy && busy !== 'textFonts' ? t('status.working') : null);
   });
 
+  let recoveryStop: AbortController | undefined;
   let userSaveGeneration = 0;
   let lastSaved:
     | {
@@ -243,17 +244,16 @@ export async function mountEditor(
     // A signed one adopts its incremental update, which restarts the editor history.
     const dropsEditorHistory = isEditorAttached() && editorStore.history.canUndo;
     // The asynchronous reopen validates again immediately before installation.
-    void state
-      .replaceBytes(receipt.bytes, undefined, () => {
-        if (
-          disposed ||
-          getPlatform() !== platform ||
-          changes !== receipt.changes ||
-          userSaveGeneration !== receipt.generation
-        )
-          throw cancelled();
-        adopting = true;
-      })
+    void adoptBytes(receipt.bytes, () => {
+      if (
+        disposed ||
+        getPlatform() !== platform ||
+        changes !== receipt.changes ||
+        userSaveGeneration !== receipt.generation
+      )
+        throw cancelled();
+      adopting = true;
+    })
       .then((installed) => {
         if (
           !installed ||
@@ -327,16 +327,19 @@ export async function mountEditor(
       const generation = background ? userSaveGeneration : ++userSaveGeneration;
       const opened = documentStore.getState().sourceGeneration;
       if (!background) {
-        // The shell takes Ctrl+S before the editor's own handler: end the text edit in
-        // progress first, as that handler does, so what the edit commits on blur is saved.
-        if (isFocusInContentEditable()) (document.activeElement as HTMLElement | null)?.blur();
-        // an Undo pressed before the save is in the saved file
-        const restored = settleRestores();
-        if (restored) await restored;
-        // A form field commits on blur through the async document pipeline, which
-        // replaces the document; save what it leaves.
-        const settled = settleFieldCommits();
-        if (settled !== true && !(await settled)) throw cancelled();
+        // text recognition can take longer than the shell waits for a stalled save
+        const waiting = setInterval(() => options?.onProgress?.(), 10_000);
+        try {
+          // The text being typed (the shell takes Ctrl+S before the editor's own handler), a page
+          // operation or an Undo asked for before the save is in the saved file.
+          for (let first; (first = ahead('save'));) await first;
+          const settled = settleFieldCommits();
+          // a refused value has its message on the screen; nothing else keeps the save back
+          if (settled !== true && !(await settled) && uiStore.getState().errorDialog)
+            throw cancelled();
+        } finally {
+          clearInterval(waiting);
+        }
       }
       const before = documentStore.getState();
       if (
@@ -350,7 +353,7 @@ export async function mountEditor(
         throw cancelled();
       if (before.doc && !(await warning.beforeSave(background ? 'recovery' : 'user')))
         throw cancelled();
-      let target = documentStore.getState();
+      const target = documentStore.getState();
       if (
         disposed ||
         target.loading ||
@@ -359,59 +362,43 @@ export async function mountEditor(
         (!background && generation !== userSaveGeneration)
       )
         throw cancelled();
-      for (let attempt = 1; ; attempt++) {
-        const revision = revisionToken();
-        const startedChanges = changes;
-        // Unopened password/error cases preserve their exact original bytes.
-        const bytes = target.doc
-          ? await currentDocumentBytes()
-          : context.file
-            ? context.file.bytes.slice()
-            : await createBlankDocument();
-        const current = documentStore.getState();
-        if (
-          disposed ||
-          getPlatform() !== platform ||
-          current.loading ||
-          current.sourceGeneration !== target.sourceGeneration ||
-          current.doc?.isDisposed ||
-          (!background && generation !== userSaveGeneration)
-        )
-          throw cancelled();
-        if (
-          current.doc !== target.doc ||
-          revisionToken() !== revision ||
-          changes !== startedChanges
-        ) {
-          // An edit landed while serializing: try once more, then report a failure
-          // (the shell ignores an AbortError, so a user save would vanish silently).
-          if (attempt < 2) {
-            target = current;
-            continue;
-          }
-          if (background) throw cancelled();
-          throw new Error(t('app.saveFailed'));
-        }
-        if (!bytes) throw new Error(t('app.saveFailed'));
-        if (!background)
-          lastSaved = {
-            bytes: bytes.slice(),
-            changes,
-            sourceGeneration: current.sourceGeneration,
-            document: current.doc,
-            generation,
-          };
-        return {
-          id: identity.id,
-          name: target.file?.name ?? identity.name ?? 'Untitled.pdf',
+      if (background) recoveryStop = new AbortController();
+      // what the bytes hold: an edit made while they are finished is a later revision
+      let read = { changes, document: target.doc };
+      const onRead = () => {
+        read = { changes, document: documentStore.getState().doc };
+      };
+      // Unopened password/error cases preserve their exact original bytes.
+      const bytes = target.doc
+        ? await currentDocumentBytes(onRead, background ? recoveryStop?.signal : undefined)
+        : context.file
+          ? context.file.bytes.slice()
+          : await createBlankDocument();
+      if (
+        disposed ||
+        getPlatform() !== platform ||
+        documentStore.getState().sourceGeneration !== target.sourceGeneration ||
+        (!background && generation !== userSaveGeneration)
+      )
+        throw cancelled();
+      if (!bytes) throw new Error(t('app.saveFailed'));
+      if (!background)
+        lastSaved = {
+          ...read,
           bytes: bytes.slice(),
-          mimeType: 'application/pdf',
-          lastModified: Date.now(),
-          // read with the revision token before the bytes were awaited, and unchanged since
-          rev: startedChanges,
+          sourceGeneration: target.sourceGeneration,
+          generation,
         };
-      }
+      return {
+        id: identity.id,
+        name: target.file?.name ?? identity.name ?? 'Untitled.pdf',
+        bytes: bytes.slice(),
+        mimeType: 'application/pdf',
+        lastModified: Date.now(),
+        rev: read.changes,
+      };
     },
+    stopRecoveryCopy: () => recoveryStop?.abort(),
     // Version history's Compare with current (docs/spec/version-history.md): the Compare
     // dialog with the version chosen in place of a picked file
     compareExtensions: () => ['pdf'],
