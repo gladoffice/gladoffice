@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import JSZip from 'jszip'
-import { dropOldContent } from '@gladoffice/ooxml-repair/old-content'
 import {
   paragraphRevisionXml,
   readParagraphRevision,
@@ -2165,6 +2164,7 @@ export async function saveDocx(
   }
   await cleanupDocxOwnedResources(out, docPath)
   if (scrubPersonalInfo) await scrubPersonalMetadata(out)
+  const { dropOldContent } = await import('@gladoffice/ooxml-repair/old-content')
   await dropOldContent(
     {
       read: async (name) => out.file(name)?.async('string'),
