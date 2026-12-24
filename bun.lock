@@ -1772,6 +1772,7 @@
   },
   "patchedDependencies": {
     "playwright@1.62.1": "patches/playwright@1.62.1.patch",
+    "@univerjs/sheets@0.25.1": "patches/@univerjs%2Fsheets@0.25.1.patch",
     "@univerjs/sheets-formula-ui@0.25.1": "patches/@univerjs%2Fsheets-formula-ui@0.25.1.patch",
     "@univerjs/sheets-data-validation-ui@0.25.1": "patches/@univerjs%2Fsheets-data-validation-ui@0.25.1.patch",
     "@univerjs/sheets-find-replace@0.25.1": "patches/@univerjs%2Fsheets-find-replace@0.25.1.patch",
