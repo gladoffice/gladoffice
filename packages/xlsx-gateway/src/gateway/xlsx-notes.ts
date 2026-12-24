@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { placeSheetChild } from '../glad/sheet-children'
 import { Buffer } from 'buffer'
 /// Legacy-comment (note) writer: replaces a worksheet's full comment set —
 /// the comments part, the note shapes of the VML drawing Excel needs to show
@@ -397,20 +398,12 @@ async function removeContentTypeOverride(
 }
 
 /// CT_Worksheet order: legacyDrawing follows drawing and precedes these.
-const AFTER_LEGACY_DRAWING =
-  /<legacyDrawingHF\b|<picture\b|<oleObjects\b|<controls\b|<webPublishItems\b|<tableParts\b|<extLst\b/
 
 function ensureLegacyDrawingElement(worksheetXml: string, rid: string): string {
   if (/<legacyDrawing\b/.test(worksheetXml)) return worksheetXml
   worksheetXml = ensureRelationshipNamespace(worksheetXml)
   const element = `<legacyDrawing r:id="${rid}"/>`
-  const anchor = AFTER_LEGACY_DRAWING.exec(worksheetXml)
-  if (anchor) {
-    return worksheetXml.slice(0, anchor.index) + element + worksheetXml.slice(anchor.index)
-  }
-  const end = worksheetXml.lastIndexOf('</worksheet>')
-  if (end === -1) throw new NoteEditError('Worksheet has no closing element.')
-  return worksheetXml.slice(0, end) + element + worksheetXml.slice(end)
+  return placeSheetChild(worksheetXml, 'legacyDrawing', element)
 }
 
 /// Replaces the worksheet's whole comment set (empty list removes it).

@@ -2172,6 +2172,14 @@ stale cache sidecar converts without values`; (`packages/cli/tests/xlsx-write-on
     for a sheet with extended (x14) rules, a new rule that names another sheet is written in
     the plain form, and the edited note of a thread leaves the thread as it is
     (`refuses to replace rules it could not show, and keeps them when rules are added`).
+    Order of a sheet's elements: Excel repairs a sheet part whose elements stand in another
+    order than the schema's, so one function (`placeSheetChild`, `src/glad/sheet-children.ts`)
+    puts every new one in its place among the sheet's own. An element of the same name inside
+    a data bar's rule or a saved custom view is never taken for the sheet's, and page setup and
+    filter edits leave the views as they are
+    (`goes to its place, a data bar and a saved view stay as they are`). Every sheet the
+    gateway's and the editor's tests save is checked for that order
+    (`packages/xlsx-gateway/tests/sheet-order.ts`).
     One part-name lookup serves every caller (worksheet and chart
     lookups, the parts a deleted sheet takes with it and those another part keeps): a
     target resolves to the stored entry of that name, an exact spelling before one in
@@ -2662,7 +2670,8 @@ saves its drawing and undoes`;
   sheet is new or edited, the save changes only the cell and the box's place of each one, so
   their fonts, box sizes and which are always shown stay; a new or edited note writes the
   sheet's notes anew, as plain text in default boxes. A threaded comment
-  keeps its thread and replies at the note's cell, and goes with a deleted note. Acceptance
+  keeps its thread and replies at the note's cell, and goes with a deleted note, as Excel
+  deletes a comment with all its replies; the note's text shows them before. Acceptance
   (`moved-block-save.test.ts`, `collect-note-states-author.test.ts`, `xlsx-notes.test.ts`):
   `notes of a moved block are saved where they moved, over the notes that were there, and back with Undo`,
   `notes of a moved block are saved with the row a sort or an inserted row gave them`,

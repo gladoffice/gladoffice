@@ -21,7 +21,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `2490e20db8`    | open          |
 | pptx-ops     | `2490e20db8`    | open          |
 | pptx-render  | `2490e20db8`    | open          |
-| xlsx-gateway | `6f20ab6380`    | 5225          |
+| xlsx-gateway | `6f20ab6380`    | 5431          |
 | docx-engine  | `2490e20db8`    | open          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
@@ -175,6 +175,11 @@ comments, any order of attributes. Upstream's patterns miss those files or write
 - `src/gateway/xlsx-dv.ts` (`plainForm`), `src/gateway/xlsx-threaded-comments.ts`: until our reader shows
   extended validation rules and threads, a save neither drops nor rewrites them
   (`src/glad/unread-parts.ts`; goes with the Rust engine's update). Test: `tests/unread-parts.test.ts`.
+- The writers of links, validation, conditional formats, notes, drawings, page setup, merges, filters,
+  the dimension and `src/gateway/xlsx-sparkline.ts`: a new element is placed by `src/glad/sheet-children.ts`,
+  not before the first tag of a list found anywhere in the text. Test: `tests/sheet-children.test.ts`.
+- `vitest.config.ts`: checks the order of the elements of every sheet a test saves
+  (`tests/sheet-order.ts`).
 - `src/gateway/xlsx-styles.ts`: distributed alignment. `src/gateway/xlsx-theme.ts`: a `$` in a theme's
   name is text.
 - `src/gateway/csv-import.ts`: `sep=` before a CR alone; a CR in a quoted field can stay. Test:
