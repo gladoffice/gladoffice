@@ -55,6 +55,33 @@ it('a scatter point without a readable x is drawn neither on screen nor in the .
   expect(el.chart.series[0]!.values).toEqual([10, 20, 30, 40, 50])
 })
 
+it('a scatter chart with no readable x counts its points 1 to n, on screen and in the .pptx', async () => {
+  // columns switched to Scatter keep their texts; a new sheet may have no x at all
+  for (const categories of [
+    ['Category 1', 'Jan', 'x'],
+    ['', '', ' '],
+  ]) {
+    const doc = createDocument({ name: 'Chart', width: 1920, height: 1080 })
+    const el = createChart({ type: 'scatter' })
+    el.chart.categories = categories
+    el.chart.series = [{ name: 'Y', values: [10, 20, 30] }]
+    const drawn = (chart: typeof el.chart) => chartToSvg(chart, 900, 600, new HeuristicMetrics())
+    expect(drawn(el.chart)).toBe(drawn({ ...el.chart, categories: ['1', '2', '3'] }))
+
+    doc.pages[0]!.elements.push(el)
+    const { bytes } = await exportPptx(doc)
+    const xml = strFromU8(unzipSync(bytes)['ppt/charts/chart1.xml']!)
+    const cache = (tag: string) =>
+      [...xml.match(new RegExp(`<c:${tag}>.*?</c:${tag}>`, 's'))![0].matchAll(/<c:v>(\d+)/g)].map(
+        (m) => m[1],
+      )
+    expect([cache('xVal'), cache('yVal')]).toEqual([
+      ['1', '2', '3'],
+      ['10', '20', '30'],
+    ])
+  }
+})
+
 describe('Office chart fidelity', () => {
   const bytes = new Uint8Array(
     readFileSync(new URL('../../../fixtures/slides/05-charts.pptx', import.meta.url)),

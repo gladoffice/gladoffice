@@ -593,7 +593,8 @@ exports as an HTML page`.
   Region writes them (shell.md, Numbers in chart tables), a scatter chart's x values too;
   cells with a text that is no number are left empty and counted in a message. A scatter
   chart's row without an x keeps its values in the data sheet and is drawn nowhere: not on the
-  canvas, in the .pptx or in any other export.
+  canvas, in the .pptx or in any other export; when no row has a readable x, the points stand
+  at 1 to n, as in Excel.
 
 As built (2026-11-12):
 

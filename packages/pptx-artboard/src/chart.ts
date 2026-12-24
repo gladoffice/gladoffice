@@ -38,11 +38,15 @@ const xValues = (data: ChartData) =>
 
 /**
  * A series' values as they are drawn: none for a scatter chart's point without an x, which
- * the layout and the .pptx writer would each put somewhere of their own.
+ * the layout and the .pptx writer would each put somewhere of their own. With no x at all
+ * both count the points 1 to n, as Excel does.
  */
 function drawnValues(data: ChartData, values: (number | null)[]): (number | null)[] {
-  const xs = data.type === 'scatter' ? xValues(data) : undefined
-  return values.map((v, i) => (v == null || !Number.isFinite(v) || xs?.[i] === null ? null : v))
+  const xs = data.type === 'scatter' ? xValues(data) : []
+  const someX = xs.some((x) => x !== null)
+  return values.map((v, i) =>
+    v == null || !Number.isFinite(v) || (someX && xs[i] === null) ? null : v,
+  )
 }
 
 /** The engine's model of a chart: what pptx-render lays out and the PPTX parser returns. */
