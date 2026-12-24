@@ -888,7 +888,7 @@ async function buildBlock(
   xml: string,
   ctx: BuildContext,
   zoteroField?: ZoteroFieldParagraph,
-  asRuns = false,
+  plainXml?: string,
 ): Promise<Block> {
   const base = { id: `b${index}`, docxIndex: index, originalXml: xml }
 
@@ -927,14 +927,14 @@ async function buildBlock(
     }
   }
 
-  if (!asRuns && (el.name === 'w:p' || el.name === 'w:tbl')) {
+  if (plainXml === undefined && (el.name === 'w:p' || el.name === 'w:tbl')) {
     // a whole picture, equation or table inserted or deleted, in Word's form: its runs and rows
     // marked. Text keeps the change on its runs and its paragraph mark.
     const revised = el.name === 'w:p' ? readParagraphRevision(xml) : readTableRevision(xml)
     if (revised) {
       const inner = await buildBlock(el, index, revised.plainXml, ctx, zoteroField)
       if (inner.runs && ['paragraph', 'heading', 'listItem'].includes(inner.type))
-        return buildBlock(el, index, xml, ctx, zoteroField, true)
+        return buildBlock(el, index, xml, ctx, zoteroField, revised.plainXml)
       inner.originalXml = xml
       inner.blockRevision = revised.mark
       return inner
@@ -1021,11 +1021,13 @@ async function buildBlock(
   // from the save options; hide them from detection so an annotated text
   // paragraph stays an editable paragraph instead of a protected drawing.
   // Drawings Word hides (wp:docPr hidden) are not drawn either.
+  // Deleted words are words here: a picture beside them is no picture alone.
+  const read = plainXml ?? xml
   const detect = stripHiddenDrawings(
     stripInkRuns(
-      xml.includes('<mc:Fallback')
-        ? xml.replace(/<mc:Fallback[^>]*>[\s\S]*?<\/mc:Fallback>/g, '')
-        : xml,
+      read.includes('<mc:Fallback')
+        ? read.replace(/<mc:Fallback[^>]*>[\s\S]*?<\/mc:Fallback>/g, '')
+        : read,
     ),
   )
 
