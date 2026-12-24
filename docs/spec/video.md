@@ -974,7 +974,9 @@ sounds.ts`), a video element's own sound staying on its clip.
 - **Mix**: each source read once (`export/video/audio-read.ts`): decoded with
   `decodeAudioData`, built-in sounds rendered by `@gladoffice/music-core/sfx`, synthesized
   clips (section 1) by `@gladoffice/audio-core/sound-clip` (each distinct sound once), at 48 kHz
-  stereo (resampled with `@gladoffice/audio-core`); then mixed (`export/video/audio-mix.ts`):
+  stereo (resampled with `@gladoffice/audio-core`; a surround sound mixed down by its `remap`,
+  audio.md, Formats, so the centre channel's speech is heard as in the preview: `a 5.1 sound is
+mixed down with its centre, usually the speech`, `export/video/audio-mix.test.ts`); then mixed (`export/video/audio-mix.ts`):
   gains and linear fades applied, the sum soft-limited at 0 dBFS, cut at the video's end.
   The mix is pure maths that imports only types, so the encoder chunk the SVG editor's
   video export also loads (`@gladoffice/artboard/video-encoder`) carries neither the sound
@@ -2583,7 +2585,10 @@ edge stops at the scene end while its source goes on is cut by the scene`). **Sp
   export decodes the clip's frames from `offset` at `rate` (WebCodecs; a clip that cannot
   be decoded shows its poster, with the notice); the audio plan plays its sound from
   `offset`, with the volume and fades, resampled for the rate (pitch follows the speed,
-  as in simple editors; no time-stretching in this step) and silent when muted. The
+  as in simple editors; no time-stretching in this step) and silent when muted. The players of
+  the preview, the canvas and the HTML export are told so (`preservesPitch` false), since a
+  browser keeps the pitch by itself: `a clip at another speed plays with the speed's pitch, as
+the export writes it` (`components/video/PreviewStage-sounds.test.ts`). The
   HyperFrames export writes `data-media-start`, `data-playback-rate`, `data-volume`,
   `data-fade-in`/`-out` and `muted`/`data-has-audio`; its import reads them back.
 - **AI and CLI.** `design read` shows a media element's clip (offset, rate, muted, fades)
