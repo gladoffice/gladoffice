@@ -13,6 +13,7 @@
  * (values as displayed, no styles) so the clipboard never carries blanks
  * for cells the file has.
  */
+import { lazySheetScreenExtent } from './file-cells'
 import { CellValueType } from '@univerjs/core'
 import { ISheetClipboardService } from '@univerjs/sheets-ui'
 
@@ -23,12 +24,7 @@ import { clipboardField } from './clipboard-tsv'
 import { getLang, t } from './i18n/locale'
 import { formatNumber } from './i18n/numbers'
 import { ensureLazyRangeLoaded, readCopySourceDirect, type RawCopyCell } from './univer-sync'
-import {
-  lazySheetMeta,
-  lazySheetScreenExtent,
-  type LazyWorkbookState,
-  type UniverRuntime,
-} from './univer-state'
+import { lazySheetMeta, type LazyWorkbookState, type UniverRuntime } from './univer-state'
 
 /// A selection this size loads as one resident window (the same budget the
 /// full-load offer uses); Univer then copies styles and all.

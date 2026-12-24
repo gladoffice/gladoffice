@@ -88,7 +88,7 @@ function relocate<T>(
 }
 
 /** The move that takes `move` back, as far as one does. */
-function inverseOf(move: Move): Move | undefined {
+export function inverseOf(move: Move): Move | undefined {
   switch (move.kind) {
     case 'insert':
     case 'delete':
@@ -228,6 +228,7 @@ function spreadFills(journal: EditJournal, sheetId: string): () => void {
  *  one sheet to another needs the order between them. A copied sheet shares the operations. */
 const recordedAt = new WeakMap<StructuralJournalOp, number>()
 let recorded = 0
+export const timeOf = (op: StructuralJournalOp): number => recordedAt.get(op) ?? 0
 
 /** Takes one operation out of the list, by identity. */
 export function removeStructuralOp(
@@ -300,7 +301,7 @@ export function recordMovedCells(
 
 /** The sheet each block was cut out of. A copy made of it afterwards has the operation too: it
  *  loses the cells, but nobody gets them twice. */
-function givers(journal: EditJournal): ReadonlyMap<StructuralJournalOp, string> {
+export function givers(journal: EditJournal): ReadonlyMap<StructuralJournalOp, string> {
   const from = new Map<StructuralJournalOp, string>()
   for (const [sheetId, ops] of journal.structuralOps)
     for (const op of ops) if (!from.has(op)) from.set(op, sheetId)
@@ -329,7 +330,7 @@ export function replayedSheets(journal: EditJournal): ReadonlySet<string> {
 export const operationsOf = (journal: EditJournal, sheets: Iterable<string>) =>
   [...sheets]
     .flatMap((sheetId) => (journal.structuralOps.get(sheetId) ?? []).map((op) => ({ sheetId, op })))
-    .sort((a, b) => (recordedAt.get(a.op) ?? 0) - (recordedAt.get(b.op) ?? 0))
+    .sort((a, b) => timeOf(a.op) - timeOf(b.op))
 
 /** What the save replays: the same with the sheets that get the cells of a block. */
 export function toSaveStructuralOps(journal: EditJournal): WorkbookStructuralOp[] {

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { createEditJournal } from '../src/renderer/edit-journal'
 import { traceWorkbookDependents, traceWorkbookPrecedents } from '../src/renderer/ai/formula-audit'
 import type { WorkbookReadContext } from '../src/renderer/ai/workbook-readers'
 
@@ -137,7 +138,7 @@ describe('traceWorkbookDependents: lazy workbook', () => {
             sessionId: 'session-1',
             sheets: [{ id: 'sh1', name: 'Data', rowCount: 5, columnCount: 3 }],
           },
-          editJournal: { cells: journalCells, structuralOps },
+          editJournal: { ...createEditJournal(), cells: journalCells, structuralOps },
         },
       },
       adapterRef: { current: { getSnapshot: () => ({ revision: 0, sheets: [] }) } },
@@ -215,6 +216,9 @@ describe('traceWorkbookDependents: lazy workbook', () => {
     const sheet2 = { getSheetId: () => 'sh2', getSheetName: () => 'Renamed' }
     // Session-added sheet reusing the renamed sheet's old name
     const sheet3 = { getSheetId: () => 'sh3', getSheetName: () => 'Old' }
+    const journal = createEditJournal()
+    journal.sheets.renamed.set('sh2', 'Renamed')
+    journal.sheets.added.set('sh3', { name: 'Old' })
     const ctx = {
       univerRef: {
         current: {
@@ -236,7 +240,7 @@ describe('traceWorkbookDependents: lazy workbook', () => {
               { id: 'sh2', name: 'Old', rowCount: 5, columnCount: 3 },
             ],
           },
-          editJournal: { cells: new Map(), structuralOps: new Map() },
+          editJournal: journal,
         },
       },
       adapterRef: { current: { getSnapshot: () => ({ revision: 0, sheets: [] }) } },
@@ -282,7 +286,7 @@ describe('traceWorkbookPrecedents: lazy workbook with structural ops', () => {
             sessionId: 'session-1',
             sheets: [{ id: 'sh1', name: 'Data', rowCount: 5, columnCount: 3 }],
           },
-          editJournal: { cells: new Map(), structuralOps: ops },
+          editJournal: { ...createEditJournal(), cells: new Map(), structuralOps: ops },
         },
       },
       adapterRef: { current: { getSnapshot: () => ({ revision: 0, sheets: [] }) } },

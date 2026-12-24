@@ -10,6 +10,7 @@ import { trickyBook } from './helpers/formula-book'
 import {
   apply,
   differences,
+  misread,
   readBook,
   strayLooks,
   type Book,
@@ -195,8 +196,11 @@ describe('a run of edits saves every formula and value where it belongs', () => 
           log.push(JSON.stringify(edit))
         }
         await b.settle()
+        const [shown, read] = [b.formulasShown(), await b.formulasRead()]
         const saved = readBook(await b.save())
         expect(differences(past.at(-1)!, saved), log.join('\n')).toEqual([])
+        expect(misread(saved, shown), 'on screen ' + log.join('\n')).toEqual([])
+        expect(misread(saved, read), 'read again ' + log.join('\n')).toEqual([])
       }, 60_000)
 })
 

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { createEditJournal } from '../src/renderer/edit-journal'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { readCopySourceDirect } from '../src/renderer/univer-sync'
@@ -45,7 +46,12 @@ function state(): LazyWorkbookState {
     filterOrigins: new Map(),
     showFormulaSheets: new Set(),
     formulaMode: false,
-    editJournal: { cells: new Map(), structuralOps: new Map(), bulkConstantFills: new Map() },
+    editJournal: {
+      ...createEditJournal(),
+      cells: new Map(),
+      structuralOps: new Map(),
+      bulkConstantFills: new Map(),
+    },
     flags: { preloadComplete: false },
     closure: { status: 'idle', pinned: new Map() },
     formulaText: new Map(),
@@ -81,12 +87,15 @@ describe('readCopySourceDirect: journal semantics', () => {
     expect(result?.[0]?.[0]?.s).toMatchObject({ bl: 1 })
   })
 
-  it('refuses file-space formula text once structural edits shifted coordinates', async () => {
+  it('carries the formula as it reads after rows and columns moved', async () => {
     const workbook = state()
-    workbook.editJournal.structuralOps.set('s1', [{ kind: 'insert-rows', index: 50, count: 1 }])
-    const result = await readCopySourceDirect({ current: workbook }, 's1', bounds, noMessage)
-    expect(result?.[0]?.[0]?.v).toBe(7)
-    expect(result?.[0]?.[0]?.fileFormula).toBeNull()
+    workbook.editJournal.structuralOps.set('s1', [
+      { kind: 'insert-rows', index: 0, count: 2 },
+      { kind: 'insert-cols', index: 1, count: 1 },
+    ])
+    const third = { ...bounds, startRow: 2, endRow: 2 }
+    const result = await readCopySourceDirect({ current: workbook }, 's1', third, noMessage)
+    expect(result?.[0]?.[0]).toMatchObject({ v: 7, fileFormula: '=C3*2' })
   })
 
   it('honors a journaled style reset over the file xf', async () => {

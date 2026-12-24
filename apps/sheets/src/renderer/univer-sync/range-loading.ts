@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { lazySheetScreenExtent } from '../file-cells'
 import { keepActiveSheet } from '../sheet-focus'
 import type { IRange, ICellData } from '@univerjs/core'
 import type { WorkbookFile, WorkbookRangeResult } from '../../shared/desktop-api'
 import { t, getLang } from '../i18n/locale'
 import { formatNumber } from '../i18n/numbers'
 import { mapProtectedRanges, targetNow } from '../moved-file-state'
-import { changesStructure } from '../edit-journal'
 import {
   type LazyWorkbookState,
   type UniverWorksheet,
@@ -14,7 +14,6 @@ import {
   loadAutoHeightSuppression,
   type UniverRuntime,
   lazySheetMeta,
-  lazySheetScreenExtent,
 } from '../univer-state'
 import { resolveDefaultRowHeightPt } from './load'
 import { degradeCostlyFormulas, loadVisibleRange } from './lazy-window'
@@ -518,14 +517,11 @@ export async function loadRange(
       }
     }
     const result = mapped.raw
-    const hasStructuralOps = changesStructure(state.editJournal.structuralOps.get(sheetId))
     // Every mode needs formulaText for the formula bar: formulaMode for
     // cache-only (defined-name) cells, value mode because streamed cells
     // carry no `f` in the grid at all — without the harvest a formula cell
-    // shows only its cached value. Harvest from screen.cells — raw holds
-    // only the last batch of an over-cap read — except under structural
-    // ops, where the store must stay in file coordinates.
-    storeFormulaText(state, sheetId, hasStructuralOps ? result.cells : mapped.screen.cells)
+    // shows only its cached value.
+    storeFormulaText(state, sheetId, result.cells)
     recordHyperlinks(state, sheetId, mapped.screen.hyperlinks)
     keepActiveSheet(worksheet, () => {
       applyRowProperties(runtime, worksheet, state, sheetId, mapped.screen.rows)

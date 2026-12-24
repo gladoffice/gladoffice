@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { createEditJournal } from '../src/renderer/edit-journal'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { IRange } from '@univerjs/core'
 import {
@@ -251,6 +252,7 @@ function state(overrides: FakeOverrides): LazyWorkbookState {
     showFormulaSheets: new Set(),
     formulaMode: false,
     editJournal: {
+      ...createEditJournal(),
       cells: overrides.journalCells ?? new Map(),
       structuralOps: new Map(),
     },

@@ -1,4 +1,5 @@
 import { CellValueType } from '@univerjs/core'
+import { createEditJournal } from '../src/renderer/edit-journal'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -36,7 +37,7 @@ function captureInterceptor(lazyWorkbookRef: { current: unknown }): Interceptor 
 
 function makeState(cached: Record<string, string | number | boolean>) {
   return {
-    editJournal: { structuralOps: new Map(), cells: new Map() },
+    editJournal: { ...createEditJournal(), structuralOps: new Map(), cells: new Map() },
     cachedFormulaValues: new Map([['sheet-1', new Map(Object.entries(cached))]]),
   }
 }

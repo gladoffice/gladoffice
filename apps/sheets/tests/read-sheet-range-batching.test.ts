@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { createEditJournal } from '../src/renderer/edit-journal'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { readSheetRangeMapped } from '../src/renderer/univer-sync'
@@ -39,7 +40,7 @@ function state(): LazyWorkbookState {
     filterOrigins: new Map(),
     showFormulaSheets: new Set(),
     formulaMode: false,
-    editJournal: { cells: new Map(), structuralOps: new Map() },
+    editJournal: { ...createEditJournal(), cells: new Map(), structuralOps: new Map() },
     flags: { preloadComplete: false },
     closure: { status: 'idle', pinned: new Map() },
     formulaText: new Map(),

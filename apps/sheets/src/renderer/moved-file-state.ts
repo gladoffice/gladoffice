@@ -12,7 +12,11 @@ import {
   type Move,
   type Rule,
 } from '@gladoffice/xlsx-gateway/glad/move-references'
-import { moveExactRanges, moveOf } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
+import {
+  moveExactRanges,
+  moveOf,
+  REMOVED_SHEET,
+} from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { StructuralJournalOp } from './edit-journal'
 import { operationsOf } from './edit-journal-moves'
@@ -43,27 +47,53 @@ export function mapFilterRange<Origin extends { readonly range: IRange }>(
   return ref ? { ...origin, range: { ...parseRange(ref) } } : origin
 }
 
-const nameIn = ({ file }: LazyWorkbookState, id: string) =>
-  file.sheets.find((sheet) => sheet.id === id)?.name ?? ''
-
-/** The sheet `own` and everything of the session that moved cells, in the names the file has: ''
- *  for a sheet of the session, whose moves only its own rules follow. */
-export const movesFor = (state: LazyWorkbookState, own: string) => {
-  const { sheets, structuralOps } = state.editJournal
-  const nameOf = (id: string) =>
-    nameIn(state, id) || (id === own ? '' : (sheets.added.get(id)?.name ?? ''))
-  return {
-    sheet: nameIn(state, own),
-    moves: operationsOf(state.editJournal, structuralOps.keys()).flatMap(
-      ({ sheetId, op }): Move | [] => {
-        const sheet = nameIn(state, sheetId)
-        if (!sheet && sheetId !== own) return []
-        const leaves = op.kind === 'move-range' && op.toSheet !== undefined
-        return moveOf(leaves ? { ...op, toSheet: nameOf(op.toSheet!) } : op, sheet) ?? []
-      },
-    ),
-  }
+/** The name the sheet has now; one that is deleted has a name no other can get. */
+export function nameNow({ file, editJournal }: LazyWorkbookState, id: string): string {
+  const { added, removed, renamed } = editJournal.sheets
+  if (removed.has(id)) return `${REMOVED_SHEET}${id}`
+  const own = renamed.get(id) ?? added.get(id)?.name
+  return own ?? file.sheets.find((sheet) => sheet.id === id)?.name ?? ''
 }
+
+interface MoveNow {
+  readonly move: Move
+  readonly op?: StructuralJournalOp
+  readonly sheetId?: string
+}
+
+/** Everything of the session that changes what the file's formulas say, in the order of the save:
+ *  the names come first, so every move has the names of now. */
+export function movesNow(state: LazyWorkbookState): MoveNow[] {
+  const { editJournal, file } = state
+  const { sheets, structuralOps } = editJournal
+  const renames = file.sheets.filter(({ id, name }) => nameNow(state, id) !== name)
+  const spare = (at: number) => `GladOffice?rename?${at}`
+  // by a name nobody has, as two sheets can have changed names
+  const names = [
+    ...renames.map(({ name }, at) => ({ sheet: name, newName: spare(at) })),
+    ...renames.map(({ id }, at) => ({ sheet: spare(at), newName: nameNow(state, id) })),
+  ]
+  const gone = file.sheets.filter(({ id }) => sheets.removed.has(id))
+  const tabs = file.sheets.map(({ id }) => nameNow(state, id))
+  return [
+    ...names.map((name) => ({ move: { kind: 'rename' as const, ...name } })),
+    ...operationsOf(editJournal, structuralOps.keys()).flatMap(({ sheetId, op }) => {
+      const leaves = op.kind === 'move-range' && op.toSheet !== undefined
+      const named = leaves ? { ...op, toSheet: nameNow(state, op.toSheet!) } : op
+      const move = moveOf(named, nameNow(state, sheetId))
+      return move ? [{ move, op, sheetId }] : []
+    }),
+    ...gone.map(({ id }) => ({
+      move: { kind: 'remove-sheet' as const, sheet: nameNow(state, id), sheets: tabs },
+    })),
+  ]
+}
+
+/** The sheet `own` and those moves, in the names of now. */
+export const movesFor = (state: LazyWorkbookState, own: string) => ({
+  sheet: nameNow(state, own),
+  moves: movesNow(state).map(({ move }) => move),
+})
 
 /** What a link of the sheet `home` opens after `move`: a place of this workbook starts with `#`. */
 export const targetAfter = <Target extends string | null>(
@@ -76,8 +106,8 @@ export const targetAfter = <Target extends string | null>(
 /** What a link of the file opens now. */
 export const targetNow = (state: LazyWorkbookState, sheetId: string, target: string): string =>
   target.startsWith('#')
-    ? movesFor(state, sheetId).moves.reduce(
-        (now, move) => targetAfter(now, nameIn(state, sheetId), move),
+    ? movesNow(state).reduce(
+        (now, { move }) => targetAfter(now, nameNow(state, sheetId), move),
         target,
       )
     : target

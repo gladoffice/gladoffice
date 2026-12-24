@@ -88,8 +88,10 @@ const UNIVER_VERTICAL: Record<number, WorkbookStyleEdit['verticalAlignment']> = 
 export const NO_FILL_STYLE: { readonly rgb: '' } = { rgb: '' }
 
 /// What a cell only shows and what is its own beneath: a table's stripes, a pivot's bands and a
-/// shrunken text are drawn as the cell's style, which a fill or a paste then carries on.
+/// shrunken text are drawn as the cell's style, which a fill or a paste then carries on. Univer
+/// drops the style keys it does not know, so this rides as the colour of a line that is off.
 type Paint = Record<string, readonly [shown: unknown, own: unknown]>
+const PAINT = 'bbl'
 
 export function painted(shown: object, own: object | null | undefined): object {
   const was = (own ?? {}) as Record<string, unknown>
@@ -100,16 +102,27 @@ export function painted(shown: object, own: object | null | undefined): object {
     ? shown
     : {
         ...shown,
-        paint: {
-          ...(was.paint as Paint | undefined),
-          ...Object.fromEntries(paint.map(([key, now]) => [key, [now, was[key] ?? null]])),
+        [PAINT]: {
+          s: 0,
+          cl: {
+            rgb: JSON.stringify({
+              ...paintOf(was),
+              ...Object.fromEntries(paint.map(([key, now]) => [key, [now, was[key] ?? null]])),
+            }),
+          },
         },
       }
 }
 
-function unpainted({ paint, ...style }: Record<string, unknown>): Record<string, unknown> {
-  for (const [key, [shown, own]] of Object.entries((paint ?? {}) as Paint))
-    if (JSON.stringify(style[key]) === JSON.stringify(shown)) style[key] = own
+function paintOf(style: Record<string, unknown>): Paint {
+  const { cl } = (style[PAINT] ?? {}) as { cl?: { rgb?: string } }
+  return cl?.rgb?.startsWith('{') ? (JSON.parse(cl.rgb) as Paint) : {}
+}
+
+function unpainted(shown: Record<string, unknown>): Record<string, unknown> {
+  const style = { ...shown }
+  for (const [key, [drawn, own]] of Object.entries(paintOf(shown)))
+    if (JSON.stringify(style[key]) === JSON.stringify(drawn)) style[key] = own
   return style
 }
 

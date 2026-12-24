@@ -31,7 +31,8 @@ import {
   installStructuralListener,
 } from '../../src/renderer/app/sheet-listeners'
 import { installCellWriteRule } from '../../src/renderer/cell-write-rule'
-import type { JournalEntry } from '../../src/renderer/edit-journal'
+import { journalCellContentAt, type JournalEntry } from '../../src/renderer/edit-journal'
+import { lazySheetScreenExtent } from '../../src/renderer/file-cells'
 import { installCachedValueFallbackInterceptor } from '../../src/renderer/formula-cached-fallback'
 import { installFormulaExcelFixes } from '../../src/renderer/formula-excel-fixes'
 import { installDateFunctions } from '../../src/renderer/formula-functions'
@@ -48,8 +49,10 @@ import { installSupportedFunctionProbe } from '../../src/renderer/function-regis
 import { installNumberFormatFix } from '../../src/renderer/numfmt-fix'
 import { handleSave } from '../../src/renderer/save-actions'
 import { disposeUniver } from '../../src/renderer/univer-dispose'
+import { readSheetRangeMapped } from '../../src/renderer/univer-sync'
 import {
   installJournalSuppressionUndoFilter,
+  lazySheetMeta,
   type LazyWorkbookState,
   type UniverRuntime,
 } from '../../src/renderer/univer-state'
@@ -224,6 +227,42 @@ export async function liveWorkbook(bytes: Uint8Array, name = 'book.xlsx') {
       const formula = range.getFormula()
       const value = range.getCellData()?.v ?? null
       return formula ? `${formula} → ${value}` : value
+    },
+    /** Every formula of the grid. */
+    formulasShown: () =>
+      book.getSheets().flatMap((worksheet) => {
+        const sheet = worksheet.getSheetName()
+        const id = worksheet.getSheetId()
+        const found: { sheet: string; row: number; column: number; formula: string }[] = []
+        worksheet
+          .getSheet()
+          .getCellMatrix()
+          .forValue((row, column) => {
+            const formula =
+              worksheet.getRange(row, column).getFormula() ||
+              indexedFormulaText(lazy.current, id, row, column)
+            if (formula) found.push({ sheet, row, column, formula })
+          })
+        return found
+      }),
+    /** Every formula as who asks the file and the journal for it is told. */
+    async formulasRead() {
+      const state = lazy.current!
+      const sheets = book.getSheets().map(async (worksheet) => {
+        const id = worksheet.getSheetId()
+        const sheet = worksheet.getSheetName()
+        const cells = [...(state.editJournal.cells.get(id)?.values() ?? [])]
+        const { rows, columns } = lazySheetScreenExtent(state, id)!
+        const all = { startRow: 0, endRow: rows - 1, startColumn: 0, endColumn: columns - 1 }
+        const file = await readSheetRangeMapped(state, id, all, lazySheetMeta(state, id)!)
+        return [
+          ...cells,
+          ...file!.screen.cells.filter(
+            ({ row, column }) => !journalCellContentAt(state.editJournal, id, row, column).found,
+          ),
+        ].flatMap(({ row, column, formula }) => (formula ? [{ sheet, row, column, formula }] : []))
+      })
+      return (await Promise.all(sheets)).flat()
     },
     run: (id: string, params?: object) => univerAPI.executeCommand(id, params),
     at: (sheetName: string) => ({

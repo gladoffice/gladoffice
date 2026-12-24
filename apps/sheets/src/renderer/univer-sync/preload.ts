@@ -11,6 +11,7 @@ import {
   mapRangeResultToScreen,
   netAxisDelta,
 } from '../view-transform'
+import { placeByLines } from '../file-cells'
 import type { UniverRuntime, LazyWorkbookState } from '../univer-state'
 import { isManualCalculation } from '../calc-options'
 import { requestFullRecalcAfterStream } from '../formula-stream-hold'
@@ -144,7 +145,8 @@ async function preloadEntireWorkbookInner(
       const ops = state.editJournal.structuralOps.get(sheetId) ?? []
       const screenRange = ops.length === 0 ? range : fileRangeToScreenRange(ops, range)
       if (screenRange === null) continue
-      const screen = ops.length === 0 ? result : mapRangeResultToScreen(ops, result)
+      const place = placeByLines(state, sheetId)
+      const screen = place ? mapRangeResultToScreen(ops, result, place) : result
       if (state.formulaMode) recordCachedFormulaValues(state, sheetId, screen.cells)
       // Value mode installs cached results (like loadRange): live formulas
       // belong to the sidecar there, and a formula install would detach them
@@ -177,8 +179,7 @@ async function preloadEntireWorkbookInner(
       // Every mode needs formulaText for the formula bar (see loadRange):
       // value-mode cells install cached results with no `f` in the grid, and
       // after the preload declares full loadedRanges no later viewport load
-      // will harvest it. File coordinates, like loadRange under ops (screen
-      // equals result here when no ops exist).
+      // will harvest it.
       storeFormulaText(state, sheetId, result.cells)
       recordHyperlinks(state, sheetId, screen.hyperlinks)
       keepActiveSheet(worksheet, () => {

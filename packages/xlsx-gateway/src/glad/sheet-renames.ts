@@ -13,6 +13,7 @@ import {
 } from '../gateway/xlsx-sheets'
 import { moveFormulaLocations } from './formula-locations'
 import { moveFormula, type Move } from './move-references'
+import { REMOVED_SHEET } from './sheet-positions'
 import {
   FORMULA_PARTS,
   mayReferenceSheet,
@@ -24,10 +25,6 @@ import { editDefinedNameBodies, workbookElements } from './xlsx-workbook-xml'
 
 /// Never a legal sheet name ('?'): a temporary name cannot meet a real one.
 const RENAME_TEMPORARY = 'GladOffice?rename?'
-
-/// The same for a sheet this save deletes after its cells moved to another one: by then a new
-/// or renamed sheet may have its name. The plan renames it so and removes it by this name.
-export const REMOVED_SHEET = 'GladOffice?removed?'
 
 /// Excel resolves sheet names without regard to letter case: two tabs may not share one.
 export function assertDistinctSheetNames(names: readonly string[]): void {

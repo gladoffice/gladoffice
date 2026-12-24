@@ -186,8 +186,8 @@ export type StructuralJournalOp =
       readonly collapsed?: boolean
     }
 
-/// Whether ops moved the sheet's rows, columns or merges away from the file's: cells that
-/// moved by themselves are in the journal, so the file's other cells are where they were.
+/// Whether ops moved the sheet's rows, columns or merges away from the file's; whether cells
+/// moved by themselves is hasMovedCells (file-cells.ts).
 export const changesStructure = (ops: readonly StructuralJournalOp[] | undefined): boolean =>
   ops?.some((op) => !isCellMove(op)) ?? false
 

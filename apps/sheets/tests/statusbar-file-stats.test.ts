@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createEditJournal } from '../src/renderer/edit-journal'
 import { IStatusBarService } from '@univerjs/sheets-ui'
 import { SheetsSelectionsService } from '@univerjs/sheets'
 
@@ -67,7 +68,7 @@ function harness(opts: { hiddenRows?: Set<number>; selections?: unknown[] } = {}
   const state = {
     formulaMode: false,
     file: { sheets: [{ id: 's1', rowCount: 10, columnCount: 1 }] },
-    editJournal: { structuralOps: new Map() },
+    editJournal: { ...createEditJournal(), structuralOps: new Map() },
   }
   const aggregate = vi.fn(async (_sheetId: string, b: typeof bounds) => ({
     ok: true as const,

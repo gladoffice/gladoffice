@@ -437,6 +437,36 @@ export function differences(expected: Book, actual: Book): string[] {
   })
 }
 
+/** Whose formulas are not those of the saved file at the same places, as lines to read. */
+export function misread(
+  saved: Book,
+  formulas: Iterable<{ sheet: string; row: number; column: number; formula: string }>,
+): string[] {
+  const say = (formula: Formula) =>
+    show({ parts: formula.parts }).replaceAll(/_xl(?:fn|ws|pm)\.|\s/g, '')
+  const have = new Map(
+    [...formulas].map(({ sheet, row, column, formula }) => [
+      `${sheet}!${letters(column)}${row + 1}`,
+      say({ parts: parse(formula.replace(/^=/, ''), sheet) }),
+    ]),
+  )
+  const want = new Map(
+    [...saved.grids].flatMap(([sheet, rows]) =>
+      rows.flatMap((row, r) =>
+        row.flatMap((id, c): [string, string][] => {
+          const formula = saved.formulas.get(id)
+          return formula ? [[`${sheet}!${letters(c)}${r + 1}`, say(formula)]] : []
+        }),
+      ),
+    ),
+  )
+  return [...new Set([...want.keys(), ...have.keys()])].flatMap((at) =>
+    want.get(at) === have.get(at)
+      ? []
+      : [`${at}: ${want.get(at) ?? 'nothing'} -> ${have.get(at) ?? 'nothing'}`],
+  )
+}
+
 /** The cells that do not look the way the cell that went there looked in the file. */
 export function strayLooks(expected: Book, actual: Book): string[] {
   return [...actual.grids].flatMap(([sheet, rows]) =>

@@ -53,8 +53,8 @@ export async function perform(b: Live, edit: Edit): Promise<boolean> {
       return b.run('sheet.command.move-rows', {
         ...at,
         range: taken,
-        fromRange: lines(edit.from, 1, 'row'),
-        toRange: lines(edit.before, 1, 'row'),
+        fromRange: taken,
+        toRange: lines(edit.before, edit.count, 'row'),
       })
     }
     case 'insert-cells':

@@ -10,14 +10,11 @@
  */
 import { formatAddress, parseAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { CellScalar } from '@gladoffice/xlsx-gateway/domain/workbook.types'
-import {
-  qualifierMatches,
-  type StructuralOp,
-} from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
+import { qualifierMatches } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
+import { hasMovedCells, lazySheetScreenExtent, placeByLines } from '../file-cells'
 import { containsUnresolvedNames, parseFormulaReferences } from '../formula-closure'
-import { lazySheetScreenExtent } from '../univer-state'
 import { readSheetRangeMapped } from '../univer-sync'
-import { fileRangeToScreenRange, fileToScreen } from '../view-transform'
+import { placeCells } from '../view-transform'
 import type {
   TraceCellSample,
   TraceDependentInfo,
@@ -37,20 +34,6 @@ const AXIS_MAX = 9_999_999
 interface SheetInfo {
   readonly id: string
   readonly name: string
-  /** original file sheet name — differs from name after a session rename;
-   * fromFile formulas still qualify refs with this name until save */
-  readonly fileName?: string | undefined
-}
-
-/** Whether a formula's sheet qualifier resolves to this sheet. File formulas
- * can only reference sheets that existed in the file — a session-added sheet
- * (no fileName) must never match them, even if it reuses a renamed sheet's
- * old name. */
-function qualifierHitsSheet(qualifier: string, sheet: SheetInfo, fromFile: boolean): boolean {
-  if (fromFile) {
-    return sheet.fileName !== undefined && qualifierMatches(qualifier, sheet.fileName)
-  }
-  return qualifierMatches(qualifier, sheet.name)
 }
 
 interface RectBounds {
@@ -70,7 +53,6 @@ function listSheets(ctx: WorkbookReadContext): { sheets: SheetInfo[]; activeId: 
       sheets: workbook.getSheets().map((sheet) => ({
         id: sheet.getSheetId(),
         name: sheet.getSheetName(),
-        fileName: state.file.sheets.find((meta) => meta.id === sheet.getSheetId())?.name,
       })),
       activeId: active.getSheetId(),
     }
@@ -197,24 +179,21 @@ async function sampleCells(
   return samples
 }
 
-/** One cell with its provenance: file formulas keep their reference text in
- * FILE coordinates until save rewrites them, so callers must map refs of
- * fromFile formulas through the sheet's journaled structural ops. */
 async function readAuditCell(
   ctx: WorkbookReadContext,
   sheetId: string,
   row: number,
   column: number,
-): Promise<{ value: CellScalar; formula?: string | undefined; fromFile: boolean } | undefined> {
+): Promise<{ value: CellScalar; formula?: string | undefined } | undefined> {
   const state = ctx.lazyWorkbookRef.current
   if (!state) {
     const sheet = ctx.adapterRef.current.getSnapshot().sheets.find((entry) => entry.id === sheetId)
     const cell = sheet?.cells[formatAddress(row, column)]
-    return cell ? { value: cell.value, formula: cell.formula, fromFile: false } : undefined
+    return cell ? { value: cell.value, formula: cell.formula } : undefined
   }
   for (const entry of state.editJournal.cells.get(sheetId)?.values() ?? []) {
     if (!entry.hasValue || entry.row !== row || entry.column !== column) continue
-    return { value: entry.value, formula: entry.formula, fromFile: false }
+    return { value: entry.value, formula: entry.formula }
   }
   const meta = state.file.sheets.find((entry) => entry.id === sheetId)
   if (!meta) return undefined
@@ -226,7 +205,7 @@ async function readAuditCell(
       meta,
     )
     const cell = mapped?.screen.cells.find((entry) => entry.row === row && entry.column === column)
-    return cell ? { value: cell.value, formula: cell.formula, fromFile: true } : undefined
+    return cell ? { value: cell.value, formula: cell.formula } : undefined
   } catch {
     return undefined
   }
@@ -256,16 +235,13 @@ export async function traceWorkbookPrecedents(
   if (!cell?.formula) {
     return { refs: [], value: cell?.value ?? null }
   }
-  const state = ctx.lazyWorkbookRef.current
   const references = parseFormulaReferences(cell.formula)
   const refs: TraceRefInfo[] = []
   for (const reference of references.slice(0, MAX_REFS)) {
     const targetSheet =
       reference.qualifier === undefined
         ? sheet
-        : resolved.sheets.find((entry) =>
-            qualifierHitsSheet(reference.qualifier!, entry, cell.fromFile),
-          )
+        : resolved.sheets.find((entry) => qualifierMatches(reference.qualifier!, entry.name))
     if (!targetSheet) {
       refs.push({
         label: `${reference.qualifier}!…`,
@@ -277,42 +253,12 @@ export async function traceWorkbookPrecedents(
       continue
     }
     const token = reference.token
-    // File formulas keep refs in file coordinates until save; map them
-    // through the referenced sheet's journaled structural ops
-    const refOps = cell.fromFile ? (state?.editJournal.structuralOps.get(targetSheet.id) ?? []) : []
-    let bounds: RectBounds
-    if (refOps.length > 0) {
-      const meta = state?.file.sheets.find((entry) => entry.id === targetSheet.id)
-      const fileRect: RectBounds = {
-        startRow: Math.max(token.startRow ?? 0, 0),
-        endRow: Math.max(token.endRow ?? Math.max((meta?.rowCount ?? 1) - 1, 0), 0),
-        startColumn: Math.max(token.startColumn ?? 0, 0),
-        endColumn: Math.max(token.endColumn ?? Math.max((meta?.columnCount ?? 1) - 1, 0), 0),
-      }
-      const mapped = fileRangeToScreenRange(refOps, fileRect)
-      // Range fully deleted this session — nothing left to sample
-      if (!mapped) continue
-      // Whole-axis references re-open to the screen extent so lines inserted
-      // on that axis stay covered
-      const screenExtent = sheetExtent(ctx, targetSheet.id)
-      bounds = {
-        startRow: token.startRow === null ? 0 : Math.max(mapped.startRow, 0),
-        endRow:
-          token.endRow === null ? Math.max(screenExtent.rows - 1, 0) : Math.max(mapped.endRow, 0),
-        startColumn: token.startColumn === null ? 0 : Math.max(mapped.startColumn, 0),
-        endColumn:
-          token.endColumn === null
-            ? Math.max(screenExtent.columns - 1, 0)
-            : Math.max(mapped.endColumn, 0),
-      }
-    } else {
-      const extent = sheetExtent(ctx, targetSheet.id)
-      bounds = {
-        startRow: Math.max(token.startRow ?? 0, 0),
-        endRow: Math.max(token.endRow ?? Math.max(extent.rows - 1, 0), 0),
-        startColumn: Math.max(token.startColumn ?? 0, 0),
-        endColumn: Math.max(token.endColumn ?? Math.max(extent.columns - 1, 0), 0),
-      }
+    const extent = sheetExtent(ctx, targetSheet.id)
+    const bounds: RectBounds = {
+      startRow: Math.max(token.startRow ?? 0, 0),
+      endRow: Math.max(token.endRow ?? Math.max(extent.rows - 1, 0), 0),
+      startColumn: Math.max(token.startColumn ?? 0, 0),
+      endColumn: Math.max(token.endColumn ?? Math.max(extent.columns - 1, 0), 0),
     }
     if (bounds.endRow < bounds.startRow || bounds.endColumn < bounds.startColumn) continue
     const cellCount =
@@ -341,8 +287,6 @@ interface SheetFormulaCell {
   readonly column: number
   readonly formula: string
   readonly value: CellScalar
-  /** formula text still in file coordinates (see readAuditCell) */
-  readonly fromFile: boolean
 }
 
 async function collectSheetFormulas(
@@ -363,7 +307,6 @@ async function collectSheetFormulas(
         column: point.column,
         formula: cell.formula,
         value: backfillFormulaValue(ctx, sheet.id, address, cell.value, cell.formula),
-        fromFile: false,
       })
     }
     return { cells, complete: true }
@@ -380,30 +323,35 @@ async function collectSheetFormulas(
       column: entry.column,
       formula: entry.formula,
       value: backfillFormulaValue(ctx, sheet.id, address, entry.value, entry.formula),
-      fromFile: false,
     })
   }
   const meta = state.file.sheets.find((entry) => entry.id === sheet.id)
   if (!meta) return { cells, complete: true }
-  let result
-  try {
-    result = await window.desktopApi.readWorkbookFormulas({
+  const readFile = async () => {
+    if (hasMovedCells(state.editJournal, sheet.id)) {
+      const { rows, columns } = sheetExtent(ctx, sheet.id)
+      const all = { startRow: 0, endRow: rows - 1, startColumn: 0, endColumn: columns - 1 }
+      const mapped = await readSheetRangeMapped(state, sheet.id, all, meta)
+      return { cells: mapped?.screen.cells ?? [], complete: true }
+    }
+    const result = await window.desktopApi.readWorkbookFormulas({
       sessionId: state.file.sessionId,
       sheetId: sheet.id,
     })
+    const place = placeByLines(state, sheet.id)
+    return {
+      cells: place ? placeCells(result.cells, place) : result.cells,
+      complete: result.indexingComplete && !result.truncated,
+    }
+  }
+  try {
+    const file = await readFile()
+    for (const { row, column, formula, value } of file.cells)
+      if (formula && !shadowed.has(`${row}:${column}`)) cells.push({ row, column, formula, value })
+    return { cells, complete: file.complete }
   } catch {
     return { cells, complete: false }
   }
-  const ops = state.editJournal.structuralOps.get(sheet.id) ?? []
-  for (const cell of result.cells) {
-    if (!cell.formula) continue
-    const row = fileToScreen(ops, 'row', cell.row)
-    const column = fileToScreen(ops, 'column', cell.column)
-    if (row === null || column === null) continue
-    if (shadowed.has(`${row}:${column}`)) continue
-    cells.push({ row, column, formula: cell.formula, value: cell.value, fromFile: true })
-  }
-  return { cells, complete: result.indexingComplete && !result.truncated }
 }
 
 export async function traceWorkbookDependents(
@@ -431,9 +379,6 @@ export async function traceWorkbookDependents(
     }
   }
   const target = parseAddress(address)
-  // File formulas keep refs in the target sheet's FILE coordinates until
-  // save; map those refs through the target sheet's structural ops
-  const targetOps = ctx.lazyWorkbookRef.current?.editJournal.structuralOps.get(targetSheet.id) ?? []
   const dependents: TraceDependentInfo[] = []
   const incompleteSheets: string[] = []
   let truncated = false
@@ -445,14 +390,7 @@ export async function traceWorkbookDependents(
         continue
       }
       if (
-        !formulaReadsTarget(
-          cell.formula,
-          sheet.id === targetSheet.id,
-          // undefined = file formulas cannot reference this (session-added) sheet
-          cell.fromFile ? targetSheet.fileName : targetSheet.name,
-          target,
-          cell.fromFile ? targetOps : [],
-        )
+        !formulaReadsTarget(cell.formula, sheet.id === targetSheet.id, targetSheet.name, target)
       ) {
         continue
       }
@@ -475,34 +413,21 @@ export async function traceWorkbookDependents(
 function formulaReadsTarget(
   formula: string,
   onTargetSheet: boolean,
-  targetSheetName: string | undefined,
+  targetSheetName: string,
   target: { row: number; column: number },
-  refOps: readonly StructuralOp[],
 ): boolean {
   for (const reference of parseFormulaReferences(formula)) {
     const hitsTargetSheet =
       reference.qualifier === undefined
         ? onTargetSheet
-        : targetSheetName !== undefined && qualifierMatches(reference.qualifier, targetSheetName)
+        : qualifierMatches(reference.qualifier, targetSheetName)
     if (!hitsTargetSheet) continue
     const { token } = reference
-    let rect: RectBounds = {
+    const rect: RectBounds = {
       startRow: token.startRow ?? 0,
       endRow: token.endRow ?? AXIS_MAX,
       startColumn: token.startColumn ?? 0,
       endColumn: token.endColumn ?? AXIS_MAX,
-    }
-    if (refOps.length > 0) {
-      const mapped = fileRangeToScreenRange(refOps, rect)
-      if (!mapped) continue
-      // Whole-axis references stay whole-axis: an insert on the open axis
-      // must not push inserted lines outside the ref (A:A covers new rows)
-      rect = {
-        startRow: token.startRow === null ? 0 : mapped.startRow,
-        endRow: token.endRow === null ? AXIS_MAX : mapped.endRow,
-        startColumn: token.startColumn === null ? 0 : mapped.startColumn,
-        endColumn: token.endColumn === null ? AXIS_MAX : mapped.endColumn,
-      }
     }
     if (
       rect.startRow <= target.row &&

@@ -1,9 +1,10 @@
+import { lazySheetScreenExtent } from '../src/renderer/file-cells'
+import { createEditJournal } from '../src/renderer/edit-journal'
 import { describe, expect, it } from 'vitest'
 
 import {
   lazyFileSheetId,
   lazySheetMeta,
-  lazySheetScreenExtent,
   type LazyWorkbookState,
 } from '../src/renderer/univer-state'
 
@@ -12,6 +13,7 @@ function state(aliases: Array<[string, string]>): LazyWorkbookState {
     file: { sheets: [{ id: 'file-a', rowCount: 1200, columnCount: 120 }] },
     streamAliases: new Map(aliases),
     editJournal: {
+      ...createEditJournal(),
       structuralOps: new Map([['dup-2', [{ kind: 'insert-rows', index: 0, count: 5 }]]]),
     },
   } as unknown as LazyWorkbookState

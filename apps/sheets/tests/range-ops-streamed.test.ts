@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { createEditJournal } from '../src/renderer/edit-journal'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { parseAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
@@ -79,6 +80,7 @@ function valueModeState(formulaText = new Map<string, string>()): LazyWorkbookSt
     flags: { preloadComplete: true },
     file: { sheets: [{ id: 's1', name: 'Sheet1', rowCount: 100, columnCount: 10 }] },
     editJournal: {
+      ...createEditJournal(),
       cells: new Map(),
       structuralOps: new Map(),
       bulkConstantFills: new Map(),

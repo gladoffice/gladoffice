@@ -167,8 +167,6 @@ function moveValidations(
   return { redos, undos }
 }
 
-/** moves of names, which take no cell along */
-const NAMING = new Set<Move['kind']>(['rename', 'rename-name', 'remove-sheet'])
 const isRule = ({ id }: IMutationInfo): boolean => CF_MUTATIONS.has(id) || DV_MUTATIONS.has(id)
 const isMark = (info: IMutationInfo): boolean =>
   isRule(info) ||
@@ -208,8 +206,8 @@ export function installLineMoves(runtime: UniverRuntime): { dispose(): void } {
       current = undefined
     }
     const workbook = instances.getCurrentUnitOfType<Workbook>(UniverInstanceType.UNIVER_SHEET)
-    const cellsGo = known?.moves.some(({ kind }) => !NAMING.has(kind))
-    if (!workbook || !known || !cellsGo) return result
+    // the save has no operation for a new name of cells, so the rules that say it keep the old
+    if (!workbook || !known?.moves.some(({ kind }) => kind !== 'rename-name')) return result
     const unitId = workbook.getUnitId()
     const moves = [...known.moves]
     const rules: Mutations = { redos: [], undos: [] }

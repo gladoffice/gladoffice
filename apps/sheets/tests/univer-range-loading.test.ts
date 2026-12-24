@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { createEditJournal } from '../src/renderer/edit-journal'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
@@ -262,6 +263,7 @@ function streamedState(options: {
     hiddenFileRows: new Map(),
     hiddenRowsCoveredThrough: new Map(),
     editJournal: {
+      ...createEditJournal(),
       structuralOps: new Map(options.ops ? [['sheet-1', options.ops]] : []),
       cells: new Map(
         options.journalCells
