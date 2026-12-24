@@ -2,6 +2,7 @@
 import { Extension } from '@tiptap/core'
 import { Plugin, TextSelection } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
+import { isComposing } from '@gladoffice/ui/composing'
 
 /**
  * Keep the caret a mouse press places when that press also focuses the editor.
@@ -35,6 +36,23 @@ export const PressSelectionSync = Extension.create({
     }
     return [
       new Plugin({
+        // A busy browser runs a waiting key before the `selectionchange` of the click it follows:
+        // Backspace would then delete at the old caret. The state takes the browser's selection
+        // first, on the window, as Docs' own shortcuts listen there too; and at the release, as
+        // a redraw before that `selectionchange` would put the old caret back on the page.
+        view(view) {
+          const { domObserver } = view as unknown as { domObserver: { flush(): void } }
+          const read = (event: Event) => {
+            if (!view.composing && !isComposing(event)) domObserver.flush()
+          }
+          const types = ['mouseup', 'keydown', 'beforeinput', 'paste', 'cut', 'copy']
+          for (const type of types) window.addEventListener(type, read, true)
+          return {
+            destroy() {
+              for (const type of types) window.removeEventListener(type, read, true)
+            },
+          }
+        },
         props: {
           handleDOMEvents: {
             focus() {
