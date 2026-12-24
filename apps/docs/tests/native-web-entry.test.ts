@@ -145,6 +145,8 @@ beforeEach(() => {
     'fetch',
     vi.fn(async (input: RequestInfo | URL) => {
       const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+      // a build without the converter
+      if (url.endsWith('/convert/manifest.json')) return new Response(null, { status: 404 })
       const blob = sourceUrls.get(url)
       if (!blob) throw new Error(`Unexpected request from the Docs entry: ${url}`)
       const bytes = await new Promise<ArrayBuffer>((resolve, reject) => {

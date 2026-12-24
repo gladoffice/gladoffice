@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-/// <reference path="./env.d.ts" />
 // What Docs, Sheets and Slides say about a file they cannot open yet: it has a password, or
 // its converter was never downloaded (docs/spec/docs-encrypted-files.md). One lazy dictionary.
 import type { Params } from '@gladoffice/i18n'

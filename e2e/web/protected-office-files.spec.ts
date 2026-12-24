@@ -15,6 +15,8 @@ import {
   saveDownload,
 } from './helpers'
 
+// context.route sees no request a service worker makes in Firefox and WebKit
+test.use({ serviceWorkers: 'block' })
 test.slow()
 
 // the fixtures' password (e2e/fixtures/protected/README.md)
