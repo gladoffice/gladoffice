@@ -331,6 +331,63 @@ describe('a file changed on disk', () => {
   })
 })
 
+describe('a package folder on a slow drive, opened from Recent files', () => {
+  const DOC = 'application/vnd.gladoffice.document+zip'
+  const packed = (body: string) =>
+    packPackage(
+      new Map([
+        ['mimetype', strToU8(DOC)],
+        ['document.json', strToU8('{"parts":[{"file":"body.gdt"}]}')],
+        ['body.gdt', strToU8(body)],
+      ]),
+    )
+  /** the folder changed after it was opened, each answer of its drive `every` ms late */
+  const changed = async (every: number, silent = Infinity) => {
+    const folder = fsaHandle('Report.gladdoc')
+    const dir = fsaDirectory(folder)
+    await writePackageFolder(dir, unpackPackage(packed('monday')))
+    const [opened] = await platform.files.openHandles([folder])
+    start()
+    await dir.write('body.gdt', strToU8('tuesday'))
+    let asked = 0
+    const { getFileHandle } = folder
+    folder.getFileHandle = async (...args) => {
+      await new Promise((resolve) => setTimeout(resolve, asked++ < silent ? every : 1e9))
+      return getFileHandle(...args)
+    }
+    return { id: opened!.id, asked: () => asked }
+  }
+  const body = (file?: OfficeFile) =>
+    file && new TextDecoder().decode(unpackPackage(file.bytes).get('body.gdt'))
+  const recent = async (id: string, signal?: AbortSignal) => {
+    let open = true
+    const file = platform.files
+      .get(id, { ask: true, ...(signal ? { signal } : {}) })
+      .finally(() => (open = false))
+    // the folder code loads in real time, so the clock runs until the file is there
+    while (open) await vi.advanceTimersByTimeAsync(100)
+    return body(await file)
+  }
+  beforeEach(() => void vi.useFakeTimers())
+  afterEach(() => void vi.useRealTimers())
+
+  it('a folder that keeps answering opens as it is on disk, however long it takes', async () => {
+    expect(await recent((await changed(2900)).id)).toBe('tuesday')
+  })
+
+  it('a folder that stops answering opens from its copy', async () => {
+    expect(await recent((await changed(100, 3)).id)).toBe('monday')
+  })
+
+  it('a folder given up is read no further', async () => {
+    const { id, asked } = await changed(1000)
+    const giveUp = new AbortController()
+    setTimeout(() => giveUp.abort(), 1500)
+    expect(await recent(id, giveUp.signal)).toBeUndefined()
+    expect(asked()).toBeLessThan(4)
+  })
+})
+
 describe('a package folder changed on disk', () => {
   const DOC = 'application/vnd.gladoffice.document+zip'
   const zip = (body: string) =>

@@ -1730,6 +1730,22 @@ whole after a restart` (`e2e/web/recent-files.spec.ts`), `opens and reads a file
 its bytes`, `a save makes one snapshot of the bytes`, `a file over 4 MiB is saved and
 kept for recovery without a copy of its bytes` (`packages/platform/tests/platform.test.ts`).
 
+- **Opening a package folder** (`setFolderWork`, `@gladoffice/platform/package-formats`;
+  `apps/web/src/folder-work.ts`; every format's folder form, and a folder looked at again as its
+  tab or recent file opens): the page reads the files, the worker says which the package owns (it
+  asks the page for the text it reads, over a port), packs them into the ZIP form and compares two
+  packages. Longest time the page was held in Chromium on a busy machine, before and after
+  (2026-12-25): the open of a 0.7 MB workbook of 14 entries 0.9 to 1.2 s and 19 ms, of an 18 MB
+  document of 706 entries 0.3 to 0.5 s and 14 to 79 ms, of an 11 MB design 0.3 to 0.4 s and 8 ms;
+  the compare 0.2 to 0.7 s and 9 to 180 ms (the copy of both packages to the worker). The files' bytes are moved to the worker, so when it cannot
+  load the folder is read again and packed on the page; a listing that fails is made again on the
+  page, whose error has its own class. The writes of a folder save still run on the page.
+  Acceptance: `a folder is listed, packed and compared in the worker with the answers of the page`,
+  `a file that cannot be read ends the listing instead of waiting for it`, `a folder is listed on
+the page when the worker cannot load, and its entries are asked for again`
+  (`apps/web/tests/folder-work.test.ts`), `a folder whose worker fails is read again and packed on
+the page` (`packages/platform/tests/platform-folders.test.ts`).
+
 The work is the same code the page ran: the same bytes, the same document, the same
 errors. A worker's error comes back with its name and message, so the user sees the same
 message as before ("Not a valid .glad design file: …", the import's and the save's own

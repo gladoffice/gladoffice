@@ -65,6 +65,7 @@
     "./zip-names": "./src/zip-names.ts",
     "./zip-head": "./src/zip-head.ts",
     "./package-folder": "./src/package-folder.ts",
+    "./folder-changes": "./src/folder-changes.ts",
     "./folder-writes": "./src/folder-writes.ts",
     "./audio-package": "./src/audio-package.ts",
     "./write-guard": "./src/write-guard.ts",
