@@ -70,7 +70,7 @@ export default {
   'ribbon.convert.toPowerPoint': 'Do PowerPointu',
   'ribbon.convert.toImages': 'Do obrázků',
   'ribbon.convert.toText': 'Do textu',
-  'ribbon.convert.ocr': 'Recognize text',
+  'ribbon.convert.ocr': 'Rozpoznat text',
   'ribbon.convert.extractImages': 'Extrahovat obrázky',
   'ribbon.convert.extractText': 'Extrahovat text',
   'ribbon.review.highlight': 'Zvýraznit',
@@ -221,6 +221,8 @@ export default {
   'dialogs.error.unsupportedSecurity': '„{name}“ používá nepodporovaný bezpečnostní modul.',
   'dialogs.error.outOfMemory':
     'Soubor „{name}“ je příliš velký pro otevření s dostupnou pamětí. Zavřete ostatní karty a zkuste to znovu.',
+  'dialogs.error.tooLarge':
+    'Výsledek by byl na uložení příliš velký, proto se nic nezměnilo. Rozdělte PDF a zkuste to znovu s jeho částmi.',
   'dialogs.error.unexpected': 'Tuto akci se nepodařilo dokončit. Zkuste to znovu.',
   'dialogs.error.copyNotAllowed':
     'Oprávnění tohoto souboru PDF neumožňují kopírovat jeho stránky bez hesla vlastníka.',
@@ -381,8 +383,11 @@ export default {
     'Odstraní všechny textové a vektorové objekty na těchto stránkách, aby nebylo možné nic obnovit, na úkor prohledávatelného textu.',
   'dialogs.applyRedactions.submit': 'Použít',
   'dialogs.applyRedactions.done': 'Začerněno oblastí: {count}.',
+  'dialogs.applyRedactions.pictures':
+    'Převedeno na obrázky, protože bylo nutné odstranit skrytý text nebo něco víc než prostý text a čáry (příkaz Rozpoznat text v nich opět umožní hledat): strany: {pages}',
+  'dialogs.applyRedactions.removed': 'Odstraněna byla také pole formuláře a komentáře: {items}',
   'dialogs.applyRedactions.elsewhere': 'Začerněný text se stále nachází zde: {places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': 'Neprohledáno: {places}',
   'dialogs.removeMetadata.signed':
     'Tento soubor PDF je digitálně podepsaný. Odebráním metadat se přepíše celý soubor a jeho podpisy přestanou platit.',
   'dialogs.createId.title': 'Nové digitální ID',
@@ -667,6 +672,8 @@ export default {
   'protect.certifyHint': 'Certifikovat dokument a omezit pozdější změny.',
   'protect.redactTextHint': 'Přetažením přes text jej označíte k začernění.',
   'protect.redactAreaHint': 'Přetažením vytvořte rámeček a označte oblast k začernění.',
+  'protect.redactScan':
+    'Text na této stránce je skrytý nebo leží pod obrázkem, takže zde nelze použít Označit text. Použijte Označit oblast a nakreslete přes slova rámeček.',
   'signatures.none': 'Tento dokument neobsahuje žádné digitální podpisy.',
   'signatures.status.valid': 'Podpis je platný',
   'signatures.status.modified': 'Dokument byl po podepsání změněn',

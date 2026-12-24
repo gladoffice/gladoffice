@@ -71,7 +71,7 @@ export default {
   'ribbon.convert.toPowerPoint': 'Ke PowerPoint',
   'ribbon.convert.toImages': 'Ke gambar',
   'ribbon.convert.toText': 'Ke teks',
-  'ribbon.convert.ocr': 'Recognize text',
+  'ribbon.convert.ocr': 'Kenali teks',
   'ribbon.convert.extractImages': 'Ekstrak gambar',
   'ribbon.convert.extractText': 'Ekstrak teks',
   'ribbon.review.highlight': 'Sorot',
@@ -223,6 +223,8 @@ export default {
     '"{name}" menggunakan penangan keamanan yang tidak didukung.',
   'dialogs.error.outOfMemory':
     '"{name}" terlalu besar untuk dibuka dengan memori yang tersedia. Tutup tab lain lalu coba lagi.',
+  'dialogs.error.tooLarge':
+    'Hasilnya akan terlalu besar untuk disimpan, jadi tidak ada yang diubah. Pisahkan PDF, lalu coba lagi dengan bagian-bagiannya.',
   'dialogs.error.unexpected': 'Tindakan ini tidak dapat diselesaikan. Coba lagi.',
   'dialogs.error.copyNotAllowed':
     'Pengaturan izin pada PDF ini tidak memperbolehkan penyalinan halaman tanpa kata sandi pemilik.',
@@ -383,8 +385,11 @@ export default {
     'Menghapus semua objek teks dan vektor di halaman tersebut agar tidak ada yang dapat dipulihkan, dengan konsekuensi teks tidak lagi dapat dicari.',
   'dialogs.applyRedactions.submit': 'Terapkan',
   'dialogs.applyRedactions.done': '{count} penyensoran diterapkan.',
+  'dialogs.applyRedactions.pictures':
+    'Diubah menjadi gambar, karena ada teks tersembunyi atau lebih dari teks biasa dan garis yang harus dihapus (Kenali teks membuatnya dapat dicari lagi): halaman {pages}',
+  'dialogs.applyRedactions.removed': 'Bidang formulir dan komentar yang juga dihapus: {items}',
   'dialogs.applyRedactions.elsewhere': 'Teks yang disensor masih ada di: {places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': 'Tidak dicari: {places}',
   'dialogs.removeMetadata.signed':
     'PDF ini telah ditandatangani secara digital. Menghapus metadata akan menulis ulang seluruh file sehingga tanda tangannya tidak lagi valid.',
   'dialogs.createId.title': 'ID digital baru',
@@ -672,6 +677,8 @@ export default {
   'protect.certifyHint': 'Sertifikasi dokumen dan batasi perubahan selanjutnya.',
   'protect.redactTextHint': 'Seret pada teks untuk menandainya agar disensor.',
   'protect.redactAreaHint': 'Seret kotak untuk menandai area yang akan disensor.',
+  'protect.redactScan':
+    'Teks di halaman ini tersembunyi atau berada di bawah gambar, sehingga Tandai teks tidak dapat digunakan di sini. Gunakan Tandai area dan gambar kotak di atas kata-katanya.',
   'signatures.none': 'Dokumen ini tidak memiliki tanda tangan digital.',
   'signatures.status.valid': 'Tanda tangan valid',
   'signatures.status.modified': 'Dokumen berubah setelah ditandatangani',
