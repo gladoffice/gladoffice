@@ -18,9 +18,9 @@ The commit above is the clone. The engine packages have moved on since; each has
 | html2docx    | `6f20ab6380`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 136           |
-| pptx-engine  | `6f20ab6380`    | 144           |
+| pptx-engine  | `6f20ab6380`    | 149           |
 | pptx-ops     | `6f20ab6380`    | 19            |
-| pptx-render  | `6f20ab6380`    | 23            |
+| pptx-render  | `6f20ab6380`    | 24            |
 | xlsx-gateway | `2490e20db8`    | open          |
 | docx-engine  | `2490e20db8`    | open          |
 
@@ -165,12 +165,15 @@ each changed slide before a save (`save-check.ts`).
   and the legend of flat horizontal bars, reversed only beside the plot. Tests:
   `tests/chart-series-legend.test.ts`, where upstream reverses it everywhere, and
   `packages/pptx-render/tests/glad/chart.test.ts`.
+- `src/chart-insert.ts`: a chart whose workbook is an `.xlsb` or `.xlsm` gets an `.xlsx` of its own when
+  its data changes. Test: `tests/glad/deleted-content.test.ts`.
 - `src/insert.ts`: a picture already in the deck keeps its part's extension. Test:
   `tests/glad/picture-ext.test.ts`.
 - `src/xml-utils.ts`: a line break in an attribute. Test: `packages/pptx-artboard/tests/save.test.ts`.
 - `tests/embedded-fonts.test.ts`, `tests/clipboard-quoted-rid.test.ts`, `tests/ole-insert.test.ts`: a part
   is read with its attributes in double quotes (`src/zip.ts`).
-- `package.json`: @noble/hashes and fflate stand in for Node's crypto and zlib; esbuild for our tests.
+- `package.json`: @noble/hashes and fflate stand in for Node's crypto and zlib; esbuild for our tests;
+  `sideEffects`, so a bundle leaves out what it does not use.
 
 ### pptx-ops
 
@@ -195,5 +198,5 @@ The entry is `src/glad/index.ts`: `src/glad/chart.ts` stands around upstream's c
 - `src/preset-geometry.ts`: the rounded callout as one outline. Test: `tests/glad/callout.test.ts`.
 - `src/render-tree.ts`: a marker's symbol, and the line and marker of a legend key. Test:
   `tests/glad/chart.test.ts`.
-- `package.json`: `image-dpi` is exported, for packages/docs-core and the CLI. `tsconfig.json`: no `baseUrl`,
+- `package.json`: `image-dpi` is exported, for packages/docs-core and the CLI; `sideEffects`, as in pptx-engine. `tsconfig.json`: no `baseUrl`,
   which our TypeScript refuses.
