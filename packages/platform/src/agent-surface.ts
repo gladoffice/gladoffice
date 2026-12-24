@@ -20,6 +20,7 @@ import type {
   ToolExecution,
   UndoStatus,
 } from './agent'
+import { COMPARED, type DocumentEdits } from './document-edits'
 
 /**
  * The sentence every editor's agent prompt carries about files (docs/spec/ai.md, Undo
@@ -62,12 +63,6 @@ export interface AgentSurfaceRun<S> {
   commit<T>(write: () => T): T
 }
 
-/**
- * The document's content as named identities, compared one by one with `Object.is`; `also` is
- * what `changes` needs besides, and is never compared.
- */
-export type AgentContent = Readonly<Record<string, unknown>>
-
 export interface AgentSurfaceHost<S> {
   domain: AgentDomain
   /** Trusted application text for the model, never document content (may load data, such as a style brief). */
@@ -80,16 +75,14 @@ export interface AgentSurfaceHost<S> {
   /** Whether the document can be edited now; true when omitted. */
   editable?(): boolean
   /**
-   * The document's content now (docs/spec/agent-rpc.md, Places): other identities after every
-   * change of it, the same ones for what is nobody's edit (selection, layout, autosave,
-   * recalculation, a late result of an edit already made).
+   * The counter the editor's mount tells the shell by (docs/spec/agent-rpc.md, Places), with
+   * every change so far in it: a change an effect reports is flushed first.
    */
-  now(): AgentContent
-  /**
-   * Every place that changed between two `now()`, with a short text where there is one; null
-   * when the editor cannot say. Without it: `changedValues` of `also`, or of the parts.
-   */
-  changes?(before: AgentContent, now: AgentContent): string | null
+  edits(): DocumentEdits
+  /** For changes told as `COMPARED`: the content, which nothing changes in place. */
+  content?(): unknown
+  /** The words of what differs between two `content()`; `changedValues` when omitted. */
+  changes?(before: unknown, now: unknown): string
   /** The live selection, captured by value; null when nothing is selected. */
   selection(): S | null
   summarize(selection: S): string
@@ -132,12 +125,10 @@ function failure<T>(error: unknown): Reply<T> {
 }
 
 /** What a caller knows once it read in a document whose changes were not named: no state of it. */
-const LOST: AgentContent = {}
+const LOST: Look = { count: -1 }
 
-const same = (a: object, b: object) => {
-  const [was, is] = [a, b].map((all) => Object.entries(all).filter(([part]) => part !== 'also'))
-  return was!.length === is!.length && was!.every(([, part], at) => Object.is(part, is![at]![1]))
-}
+const same = (a: readonly unknown[], b: readonly unknown[]) =>
+  a.length === b.length && a.every((part, at) => part === b[at])
 
 /**
  * `changes` for a document made of parts in order (blocks, lines), each another identity once
@@ -200,26 +191,10 @@ export function changedValues(before: unknown, now: unknown, path = ''): string 
   return path && text.length > MAX_WORDS ? `${path}: in many places\n` : text
 }
 
-/**
- * `changes` for an editor with a history: `also` holds a number for the oldest state it kept and
- * each step since, `place` says where one wrote. null for another `doc`, and once all the caller
- * knew is forgotten.
- */
-export function changedSteps<T extends object>(
-  { doc, also }: AgentContent,
-  now: AgentContent,
-  place: (step: T) => string,
-): string | null {
-  const [was, is] = [also, now.also] as (T | number)[][]
-  const last = was!.map((step) => is!.includes(step)).lastIndexOf(true)
-  if (doc !== now.doc || last < 0) return null
-  const steps = [...was!.slice(last + 1), ...is!.filter((step) => !was!.includes(step))]
-  return steps.map((step) => (typeof step === 'number' ? '' : `${place(step)}\n`)).join('')
-}
-
-/** The content as a caller's model last saw it. */
+/** The document as a caller's model last saw it: after `count` changes. */
 interface Look {
-  at: AgentContent
+  count: number
+  content?: unknown
 }
 /** One caller: the app's own assistant, or one workspace control (an outside AI, another tab). */
 interface Reader {
@@ -249,9 +224,9 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
     controller: AbortController
     reporter?: ((progress: AgentProgress) => void) | undefined
     reader: Reader
-    /** refusals since the run's last edit, each after another change, and the content then */
+    /** refusals since the run's last edit, each after another change, and the count then */
     refused: number
-    refusedAt?: AgentContent | undefined
+    refusedAt?: number | undefined
   }
   let active: ActiveRun | null = null
   const selections = new Map<string, S>()
@@ -287,52 +262,60 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
   /** What the model that wrote a call of `turn` knew; a call without a turn is a turn of its own. */
   const lookOf = ({ look, next }: Reader, turn: string | undefined) =>
     next && (turn === undefined || next.turn !== turn) ? next : look
-  /** The caller's own change took the content from `before` to `at`. */
-  const moveOn = (before: AgentContent, at: AgentContent, looks: (Look | undefined)[]) => {
-    for (const look of looks) if (look && same(look.at, before)) look.at = at
+  const count = () => host.edits().count
+  const lookNow = (): Look => ({ count: count(), content: host.content?.() })
+  /** The caller's own change took the document from `before` to `now`. */
+  const moveOn = (before: number, now: Look, looks: (Look | undefined)[]) => {
+    for (const look of looks) if (look?.count === before) Object.assign(look, now)
   }
   /**
    * What changed since the caller's last answer; `told`: the words name every place of it, or
    * there is nothing to tell. `whole`: the answer shows the whole document.
    */
-  const news = ({ look, next }: Reader, now: AgentContent, whole = false) => {
+  const news = ({ look, next }: Reader, now: Look, whole = false) => {
     const known = next ?? look
-    if (!known || same(known.at, now)) return { words: '', told: true }
+    if (!known || known.count === now.count) return { words: '', told: true }
+    const places = known.count < 0 ? null : host.edits().since(known.count)
     let changes: string | null = null
     try {
-      const was = known.at
-      if (was !== LOST)
-        changes = host.changes
-          ? host.changes(was, now)
-          : changedValues(was.also ?? was, now.also ?? now)
+      if (places)
+        changes = [
+          ...new Set(places),
+          host.content ? (host.changes ?? changedValues)(known.content, now.content) : '',
+        ]
+          .filter((place) => place !== COMPARED)
+          .join('\n')
+          .trim()
     } catch {
       /* The model is told that something changed. */
     }
-    const told = !!changes && changes.length <= MAX_CHANGES
+    const told = changes !== null && changes.length <= MAX_CHANGES
     const said = told
-      ? `:\n${changes}`
+      ? changes
+        ? `:\n${changes}`
+        : ', and changed it back.'
       : whole
-        ? '.'
-        : '. What changed cannot be listed here. Before you edit, look at the whole document again (tab_inspect); without that tool, stop here and ask the user to send the request again.'
+        ? '. What changed cannot be named. If the document below is cut, read the parts of it you are about to change before you edit them.'
+        : '. What changed cannot be named. Before you edit, look at the whole document again (tab_inspect); without that tool, stop here and ask the user to send the request again.'
     const words = `The document changed since you last looked at it: the user, or another AI, edited it${said}\n\n`
     return { words, told }
   }
   const refusal = (run: ActiveRun, turn: string | undefined, shown: boolean) => {
-    const now = host.now()
+    const now = lookNow()
     const { reader } = run
     if (!reader.look && !reader.next)
       return 'You have not looked at the document yet, so nothing was changed. Read it, then edit.'
     const { words, told } = news(reader, now)
     // a person who keeps typing would keep the model going, one paid request after another
-    if (words && !(told && run.refusedAt && same(run.refusedAt, now))) run.refused++
-    run.refusedAt = now
+    if (words && !(told && run.refusedAt === now.count)) run.refused++
+    run.refusedAt = now.count
     if (run.refused > 2) {
       run.refused = 0
       return STILL_EDITING
     }
     // an outside client may send the calls of one turn one after another, unmarked
     const counts = told && shown && turn !== undefined
-    if (counts) reader.next = { at: now, turn }
+    if (counts) reader.next = { ...now, turn }
     if (!told) return `${words}Nothing was changed.`
     return `${words}Nothing was changed. ${counts ? 'Fit your edit to the document as it is now, then send it again' : 'Read the document again, then edit'}.${run.selection === null ? '' : ' The selection of the request may have moved too: find it by its content.'}`
   }
@@ -373,7 +356,7 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
           id = capture(selection)
         }
         const entries = catalog(selection)
-        const at = host.now()
+        const at = lookNow()
         const reader = readerOf(request)
         const context: AgentContext = {
           manifest: {
@@ -388,7 +371,7 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
             (request.unseen ? '' : news(reader, at, true).words) + (await host.document(selection)),
           selection: id && selection !== null ? { id, summary: host.summarize(selection) } : null,
         }
-        if (!request.unseen) reader.next = { at, turn: undefined }
+        if (!request.unseen) reader.next = { ...at, turn: undefined }
         return ok(context)
       } catch (error) {
         return failure(error)
@@ -432,7 +415,7 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
       const turn = turnOf(runId, call)
       // read as the call arrives: an answer given while it waits was not known to its writer
       const given = lookOf(reader, turn)
-      if (given && !(reader.look && same(reader.look.at, given.at))) reader.look = given
+      if (given && reader.look?.count !== given.count) reader.look = given
       const { look } = reader
       return serialized(async (): Promise<Reply<ToolExecution>> => {
         if (disposed) return closed()
@@ -453,18 +436,18 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
           // calls are serialized: the run's reports belong to this call until it settles
           run.reporter = options?.onProgress
           let refused: AgentSurfaceError | undefined
-          const before = look?.at
+          const before = look?.count
           // what this call may write over: what its writer saw, then what it left there itself
           let mine = before
           let committed = false
           run.check = () => {
             if (run.signal.aborted) throw new AgentSurfaceError('stale', 'The run was stopped.')
-            if (mine && same(mine, host.now())) return
+            if (mine === count()) return
             throw (refused = new AgentSurfaceError('stale', refusal(run, turn, shown)))
           }
           run.commit = (write) => {
             run.check()
-            const wrote = () => void (mine = host.now())
+            const wrote = () => void (mine = count())
             const result = write()
             if (result instanceof Promise) return result.finally(wrote) as typeof result
             wrote()
@@ -474,19 +457,19 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
           const reads = entry.effect === 'read'
           const shown = call.turn !== 'app'
           if (!reads) run.check()
-          const at = host.now()
+          const at = lookNow()
           const result = await host.execute(structuredClone(call), run)
           // whatever the tool made of a refusal, its words reach the model
           if (refused) throw refused
           // after a write that waited and failed, what differs may be the person's
-          if ((committed || (result.mutated && !result.isError)) && before && mine) {
-            moveOn(before, mine, [look, reader.look, reader.next])
+          if ((committed || (result.mutated && !result.isError)) && before !== undefined) {
+            moveOn(before, { ...lookNow(), count: mine! }, [look, reader.look, reader.next])
             run.refused = 0
             run.refusedAt = undefined
           }
           if (!reads || result.mutated || result.isError || !shown) return ok(bounded(result))
           const { words, told } = news(reader, at)
-          reader.next = { at: told ? at : LOST, turn }
+          reader.next = { ...(told ? at : LOST), turn }
           return ok(bounded({ ...result, output: words + result.output }))
         } catch (error) {
           return failure(error)
@@ -513,11 +496,11 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
       if (active) return fail('busy', 'Wait for the AI run to finish.')
       return serialized(async () => {
         try {
-          const before = host.now()
+          const before = count()
           const status = await host.undoRun(runId)
           // taking the run back is no edit of the person's, but it shows none either
           const reader = readerOfRun.get(runId)
-          if (status === 'undone') moveOn(before, host.now(), [reader?.look, reader?.next])
+          if (status === 'undone') moveOn(before, lookNow(), [reader?.look, reader?.next])
           return ok(status)
         } catch (error) {
           return failure<UndoStatus>(error)
@@ -537,7 +520,7 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
           return ok(null)
         // execute refuses it: nothing to ask about
         const look = run && lookOf(run.reader, turnOf(runId, call))
-        if (run && entry.effect === 'edit' && !(look && same(look.at, host.now()))) return ok(null)
+        if (run && entry.effect === 'edit' && look?.count !== count()) return ok(null)
         return ok(await entry.destructive(structuredClone(call.input), runId))
       } catch {
         // an edit the predicate cannot judge fails closed: the dock asks the user

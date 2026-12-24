@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { AgentLoop, type AgentTransport } from '@gladoffice/agent-core'
 import type { AgentContext, AgentSurface, Reply, ToolExecution } from '@gladoffice/platform'
 import { createAgentSurface } from '@gladoffice/platform/agent-surface'
+import { COMPARED, documentEdits } from '@gladoffice/platform/document-edits'
 import { EDITOR_TIMEOUT_OUTPUT, createSurfaceAgentSkill } from '../src/agent-skill'
 const context: AgentContext = {
   document: 'untrusted document',
@@ -108,6 +109,11 @@ describe('surface-backed agent skill', () => {
 
   it('a run refused after the user typed is told what changed and goes on', async () => {
     let lines = ['one', 'two']
+    const edits = documentEdits({ onDirty() {} })
+    const write = (now: string[]) => {
+      lines = now
+      edits.changed(COMPARED)
+    }
     const tool = (name: string) => ({ name, description: name, inputSchema: { type: 'object' } })
     const surface = createAgentSurface<string>({
       domain: 'text',
@@ -116,15 +122,14 @@ describe('surface-backed agent skill', () => {
         { tool: tool('read'), effect: 'read' },
         { tool: tool('edit'), effect: 'edit' },
       ],
-      now: () => ({ lines }),
+      edits: () => edits,
+      content: () => lines,
       selection: () => null,
       summarize: () => '',
       document: () => lines.join('\n'),
       execute(call, run) {
         if (call.name === 'read') return { output: lines.join('\n'), summary: 'Read' }
-        run.commit(() => {
-          lines = lines.map((line, at) => (at === call.input.line ? 'TWO' : line))
-        })
+        run.commit(() => write(lines.map((line, at) => (at === call.input.line ? 'TWO' : line))))
         return { output: 'ok', summary: 'Edited', mutated: true }
       },
       undoRun: () => 'gone',
@@ -141,7 +146,7 @@ describe('surface-backed agent skill', () => {
         results.push(last)
         queueMicrotask(() => {
           if (results.length === 1) {
-            lines = ['MINE', ...lines]
+            write(['MINE', ...lines])
             call('edit', { line: 1 })
           } else if (last.includes('MINE')) call('edit', { line: 2 })
           else cb.onDelta('Done.')

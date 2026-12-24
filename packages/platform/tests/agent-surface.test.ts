@@ -2,10 +2,23 @@
 import { describe, expect, it } from 'vitest'
 import { AgentSurfaceError, createAgentSurface, SAVE_THROUGH_WORKSPACE } from '../src/agent-surface'
 import type { AgentToolCapability, UndoStatus } from '../src/agent'
+import { COMPARED, documentEdits } from '../src/document-edits'
 
 /** A tiny editor: a list of lines with an undo stack of whole states. */
 function editor() {
-  const doc = { lines: ['a', 'b'], selected: null as string | null, readOnly: false }
+  const edits = documentEdits({ onDirty() {} })
+  let lines = ['a', 'b']
+  const doc = {
+    get lines() {
+      return lines
+    },
+    set lines(now) {
+      lines = now
+      edits.changed(COMPARED)
+    },
+    selected: null as string | null,
+    readOnly: false,
+  }
   const past: string[][] = []
   const runs = new Map<string, { steps: number; top: string[] }>()
   const tools: AgentToolCapability[] = [
@@ -31,7 +44,8 @@ function editor() {
     // A selection run gets no 'explode' tool.
     tools: (selection) => (selection ? tools.filter((t) => t.tool.name !== 'explode') : tools),
     editable: () => !doc.readOnly,
-    now: () => ({ lines: doc.lines }),
+    edits: () => edits,
+    content: () => doc.lines,
     selection: () => doc.selected,
     summarize: (selection) => `Selected ${selection}`,
     document: () => doc.lines.join('\n'),

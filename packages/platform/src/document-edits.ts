@@ -65,7 +65,7 @@ export function documentEdits(
     replaced: () => add(null),
     since(from) {
       const made = count - from
-      const named = places.slice(-made).filter((place) => place !== null)
+      const named = places.slice(places.length - made).filter((place) => place !== null)
       return made <= places.length && named.length === made ? named : null
     },
     tell,

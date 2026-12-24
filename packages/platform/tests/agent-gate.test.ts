@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // The one gate every tool call takes (docs/spec/agent-rpc.md, Places), on a text of lines.
 import { describe, expect, it, vi } from 'vitest'
-import { changedParts, changedSteps, changedValues, createAgentSurface } from '../src/agent-surface'
+import { changedParts, changedValues, createAgentSurface } from '../src/agent-surface'
 import type { AgentToolCapability } from '../src/agent'
+import { COMPARED, documentEdits } from '../src/document-edits'
 
 const spliced = <T>(all: readonly T[], at: number, count: number, ...put: T[]): readonly T[] => [
   ...all.slice(0, at),
@@ -13,8 +14,16 @@ const numbered = (lines: readonly string[]) => lines.map((line, i) => `${i + 1}:
 
 /** Lines a person types in and AIs write by number; `slow` waits until `release`. */
 function text(options: { names?: boolean; swallows?: boolean } = {}) {
+  const edits = documentEdits({ onEdit() {}, onDirty() {} })
+  let lines: readonly string[] = ['one', 'two', 'three']
   const st = {
-    lines: ['one', 'two', 'three'] as readonly string[],
+    get lines() {
+      return lines
+    },
+    set lines(now) {
+      lines = now
+      edits.changed(options.names === false ? null : COMPARED)
+    },
     selected: null as string | null,
     /** what the person does while a call with `meanwhile` waits */
     person: () => {},
@@ -30,9 +39,9 @@ function text(options: { names?: boolean; swallows?: boolean } = {}) {
     domain: 'text',
     systemPrompt: () => '',
     tools: () => [tool('read', 'read'), tool('set', 'edit'), tool('none', 'edit')],
-    now: () => ({ lines: st.lines }),
-    changes: (_before, { lines }) =>
-      options.names === false ? null : numbered(lines as string[]).join('\n'),
+    edits: () => edits,
+    content: () => lines,
+    changes: (before, now) => (before === now ? '' : numbered(now as string[]).join('\n')),
     selection: () => st.selected,
     summarize: (s) => s,
     document: () => numbered(st.lines).join('\n'),
@@ -90,7 +99,7 @@ function text(options: { names?: boolean; swallows?: boolean } = {}) {
     waiting.splice(0).forEach((go) => go())
   }
   const set = (line: number, word: string) => ({ line, text: word })
-  return { st, wrote, surface, call, type, release, set }
+  return { st, edits, wrote, surface, call, type, release, set }
 }
 /** An app's own run that has read the document. */
 async function own(options?: Parameters<typeof text>[0]) {
@@ -141,13 +150,15 @@ describe('the gate of a tool call', () => {
     t.type(0, 'typed')
     const refused = await t.call('r', 'set', t.set(1, 'x'), 1)
     expect(refused).toContain('look at the whole document again (tab_inspect)')
-    expect(await t.call('r', 'read', { lines: [2, 3] }, 2)).toContain('cannot be listed')
+    expect(await t.call('r', 'read', { lines: [2, 3] }, 2)).toContain('cannot be named')
     expect(await t.call('r', 'set', t.set(1, 'x'), 3)).toMatch(/^stale/)
     // taken back: the look before it is right again, what the read showed is not
     t.st.lines = before
     expect(await t.call('r', 'set', t.set(1, 'x'), 4)).toMatch(/^stale/)
     const context = await t.surface.inspect({})
-    expect(context.ok && context.value.document).toMatch(/edited it\.\n\n1: one/)
+    expect(context.ok && context.value.document).toMatch(
+      /cannot be named\. If [^]*cut[^]*\n\n1: one/,
+    )
     expect(await t.call('r', 'set', t.set(1, 'x'), 5)).toBe('done')
   })
 
@@ -157,8 +168,37 @@ describe('the gate of a tool call', () => {
     const refused = await t.call('r', 'set', t.set(1, 'x'), 1)
     expect(refused).toContain('look at the whole document again')
     expect(refused.length).toBeLessThan(500)
-    expect(await t.call('r', 'read', { lines: [2, 3] }, 2)).toContain('cannot be listed')
+    expect(await t.call('r', 'read', { lines: [2, 3] }, 2)).toContain('cannot be named')
     expect(await t.call('r', 'set', t.set(1, 'x'), 3)).toMatch(/^stale/)
+  })
+
+  it('a change the person takes back is told, and closes the gate once', async () => {
+    const t = await own()
+    const before = t.st.lines
+    for (const read of [true, false]) {
+      t.type(0, 'typed')
+      t.st.lines = before
+      if (read) expect(await t.call('r', 'read', {}, 1)).toContain('and changed it back.')
+      else
+        expect(await t.call('r', 'set', t.set(1, 'one'), 3)).toMatch(/^stale: [^]*changed it back/)
+      expect(await t.call('r', 'set', t.set(1, 'one'), 4)).toBe('done')
+      t.st.lines = before
+      await t.call('r', 'read', {}, 5)
+    }
+  })
+
+  it("what is saved and nobody's closes nothing, and hides no change made with it", async () => {
+    const t = await own()
+    const late = () => t.edits.nobody('3D poster')
+    late()
+    expect(await t.call('r', 'set', t.set(1, 'x'), 1)).toBe('done')
+    for (const turn of [2, 4]) {
+      if (turn === 2) late()
+      t.type(0, 'typed')
+      if (turn === 4) late()
+      expect(await t.call('r', 'set', t.set(1, 'x'), turn)).toMatch(/^stale: [^]*1: typed/)
+      expect(await t.call('r', 'set', t.set(1, 'x'), turn + 1)).toBe('done')
+    }
   })
 
   it('a read of another part, and the context, say what changed too', async () => {
@@ -415,20 +455,33 @@ it('changedValues names the path of all that differs, with its value now', () =>
   expect(changedValues(rows(0), rows(1))).toBe('/rows: in many places\n/other: 1\n')
 })
 
-it('changedSteps names each step that went or came, and nothing once the history forgot', () => {
-  const [a, b, c, d] = ['a', 'b', 'c', 'd'].map((name) => ({ name }))
-  const doc = {}
-  const words = (before: unknown[], now: unknown[], other: object = doc) =>
-    changedSteps(
-      { doc, also: before },
-      { doc: other, also: now },
-      ({ name }: { name: string }) => name,
-    )
-  expect(words([0], [0, a, b])).toBe('a\nb\n')
-  expect(words([0, a, b], [0, a, c])).toBe('b\nc\n')
-  expect(words([0, a, b], [1, b, c, d])).toBe('c\nd\n')
-  expect(words([0, a, b], [2, c, d])).toBeNull()
-  expect(words([0, a], [0, a, b], {})).toBeNull()
+it('documentEdits counts for the shell what it counts for the AI, and names each place', () => {
+  const told: number[] = []
+  const edits = documentEdits({ onEdit: (rev) => told.push(rev), onDirty() {} }, 1)
+  edits.tell()
+  edits.changed('A1')
+  edits.nobody('sheet zoom')
+  edits.changed('B2')
+  expect(told).toEqual([1, 2, 3, 4])
+  expect([edits.rev, edits.count]).toEqual([4, 2])
+  expect(edits.since(2)).toEqual([])
+  expect(edits.since(1)).toEqual(['B2'])
+  expect(edits.since(0)).toEqual(['A1', 'B2'])
+  edits.changed(null)
+  expect(edits.since(1)).toBeNull()
+  expect(edits.since(3)).toEqual([])
+  // another document: nothing to save, and nothing known of it
+  edits.replaced()
+  expect([edits.rev, edits.since(3)]).toEqual([5, null])
+  const from = edits.count
+  for (let i = 0; i < 1000; i++) edits.changed(`${i}`)
+  expect(edits.since(from)).toHaveLength(1000)
+  edits.changed('one more')
+  expect(edits.since(from)).toBeNull()
+  // a host from before `onEdit`
+  const dirty = vi.fn()
+  documentEdits({ onDirty: dirty }).changed('A1')
+  expect(dirty.mock.calls).toEqual([[true]])
 })
 
 it('nothing the person did is lost without having been told, in random order', async () => {
