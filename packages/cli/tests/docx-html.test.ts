@@ -53,10 +53,120 @@ function reviewed(): string {
     '>Plain cell</w:t></w:r><w:r><w:rPr><w:vanish/></w:rPr><w:t>HIDDENCELL</w:t></w:r>',
   )
   zip['word/document.xml'] = strToU8(xml)
+  xml = strFromU8(zip['word/footnotes.xml']!)
+  swap(
+    'supplier’s calorific value.</w:t></w:r>',
+    'supplier’s calorific value.</w:t></w:r><w:r><w:rPr><w:vanish/></w:rPr><w:t>HIDDENNOTE</w:t></w:r>',
+  )
+  zip['word/footnotes.xml'] = strToU8(xml)
   const path = join(tempDir(), 'reviewed.docx')
   writeFileSync(path, zipSync(zip))
   return path
 }
+
+/** The notes fixture with marks where the editor keeps a block whole, in code and in a citation. */
+function markedEverywhere(): string {
+  const zip = unzipSync(
+    readFileSync(join(__dirname, '../../../fixtures/docs/12-footnotes-endnotes.docx')),
+  )
+  const text = (words: string) => `<w:r><w:t xml:space="preserve">${words}</w:t></w:r>`
+  const mark = (id: number) => `<w:r><w:footnoteReference w:id="${id}"/></w:r>`
+  const start = (id: number, name: string) =>
+    `<w:bookmarkStart w:id="${id}" w:name="${name}"/><w:bookmarkEnd w:id="${id}"/>`
+  const link = (name: string) =>
+    `<w:hyperlink w:anchor="${name}">${text(`to ${name} `)}</w:hyperlink>`
+  const field = (code: string, result: string) => {
+    const char = (type: string) => `<w:r><w:fldChar w:fldCharType="${type}"/></w:r>`
+    const instr = `<w:r><w:instrText xml:space="preserve"> ${code} </w:instrText></w:r>`
+    return char('begin') + instr + char('separate') + result + char('end')
+  }
+  const box =
+    '<w:r><w:pict xmlns:v="urn:schemas-microsoft-com:vml"><v:shape style="width:120pt;height:60pt">' +
+    `<v:textbox><w:txbxContent><w:p>${text('Boxed')}${mark(6)}</w:p></w:txbxContent></v:textbox></v:shape></w:pict></w:r>`
+  const added = [
+    text('Figure ') +
+      field('SEQ Figure', text('1')) +
+      start(901, '_Ref1') +
+      text(' site') +
+      mark(5),
+    box,
+    '<w:pPr><w:shd w:val="clear" w:color="auto" w:fill="F5F5F5"/></w:pPr>' + text('Said') + mark(6),
+    text('As ') +
+      field('ADDIN ZOTERO_ITEM CSL_CITATION {}', text('(Doe') + mark(4) + text(' 2020)')) +
+      text(' end'),
+    text('See https://example.com/a') + mark(4),
+    text('News!') + mark(4) + text(' [x](y)'),
+    link('_Toc1') + link('_Ref1') + link('_Tab1'),
+    start(902, '_Toc1') + start(903, '_Hlk1') + text('Target'),
+  ]
+  const xml = strFromU8(zip['word/document.xml']!)
+  const body = /<w:body>/.exec(xml)!
+  const at = body.index + body[0].length
+  zip['word/document.xml'] = strToU8(
+    xml.slice(0, at) +
+      added.map((para) => `<w:p>${para}</w:p>`).join('') +
+      xml.slice(at).replace('<w:tbl>', `${start(904, '_Tab1')}<w:tbl>`),
+  )
+  const path = join(tempDir(), 'marked.docx')
+  writeFileSync(path, zipSync(zip))
+  return path
+}
+
+const NOTE = {
+  complaints: 'Customer complaints are counted per delivery',
+  table: 'A footnote referenced from inside a table cell',
+  agency: 'Agency costs include the agency margin',
+}
+
+it('Word to Markdown and text keep the notes marked in a caption, a text box and a citation', async () => {
+  const input = markedEverywhere()
+  const out = join(tempDir(), 'marked.md')
+  expect((await run(['convert', input, '--to', 'md', '--out', out])).code).toBe(0)
+  const markdown = readFileSync(out, 'utf8')
+  const text = await plainText(input)
+  for (const [written, mark, list] of [
+    [markdown, (n: number) => `[^${n}]`, (n: number) => `[^${n}]: `],
+    [text, (n: number) => `[${n}]`, (n: number) => `[${n}] `],
+  ] as const) {
+    expect(written).toContain(`Figure 1 site${mark(1)}\n`)
+    expect(written).toContain(`Boxed${mark(2)}\n`)
+    expect(written).toContain(`As (Doe 2020)${mark(3)} end\n`)
+    expect(written).toContain(list(1) + NOTE.complaints)
+    expect(written).toContain(list(2) + NOTE.table)
+    expect(written).toContain(list(3) + NOTE.agency)
+    expect(written).not.toMatch(/data-note/)
+  }
+  expect(markdown).toContain('See <https://example.com/a>[^3]')
+  expect(markdown).toContain('News![^3] \\[x\\](y)')
+})
+
+it.each(['html', 'epub'])(
+  'Word to %s links every note mark, one id a note, and links to internal bookmarks arrive',
+  async (to) => {
+    const out = join(tempDir(), `marked.${to}`)
+    expect((await run(['convert', markedEverywhere(), '--to', to, '--out', out])).code).toBe(0)
+    const bytes = readFileSync(out)
+    const parts =
+      to === 'html'
+        ? [bytes.toString('utf8')]
+        : Object.entries(unzipSync(bytes))
+            .filter(([name]) => name.endsWith('.xhtml') && !name.endsWith('nav.xhtml'))
+            .map(([, part]) => strFromU8(part))
+    const html = parts.join('')
+    const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((match) => match[1]!)
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const name of ['_Toc1', '_Ref1', '_Tab1']) {
+      expect(ids).toContain(name)
+      expect(html).toMatch(new RegExp(`href="[^"#]*#${name}"`))
+    }
+    expect(ids).not.toContain('_Hlk1')
+    for (const n of [1, 2, 3]) expect(ids).toContain(`ref-${n}`)
+    // cited in the citation and after the address, which it does not join
+    expect(html.match(/href="[^"]*#note-3"/g)!.length).toBeGreaterThan(1)
+    for (const words of Object.values(NOTE)) expect(html).toContain(words)
+    expect(html).not.toMatch(/data-note/)
+  },
+)
 
 const plainText = async (docx: string): Promise<string> => {
   const out = join(tempDir(), 'out.txt')
@@ -112,6 +222,7 @@ it.each(['html', 'md', 'txt', 'epub'])(
     expect(text).toContain('Nested cell')
     expect(text).not.toContain('HIDDEN')
     expect(text).not.toContain('Output figures are net of rejects')
+    expect(text).not.toContain('Group Reporting Manual')
     expect(text).toContain('Energy includes electricity')
     expect(result.json().warnings).toContainEqual(
       expect.objectContaining({
