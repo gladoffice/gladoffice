@@ -5,6 +5,7 @@
 import {
   acceptAllRevisions,
   acceptCurrentRevision,
+  applyRevisionsBy,
   collectRevisions,
   rejectAllRevisions,
   rejectCurrentRevision,
@@ -303,7 +304,10 @@ describe('random edits while tracking', { timeout: 60_000 }, () => {
   const struck = (xml: string) => `<w:del ${by}>${xml.replace(/w:t(?=[ >])/g, 'w:delText')}</w:del>`
   const STARTS: Record<string, string> = {
     paragraphs:
-      p(run('abcd')) + p(run('ef') + bold('gh'), PROPS.centred) + p(bold('ij')) + p(run('kl')),
+      p(run('abcd')) +
+      p(run('ef') + bold('gh'), PROPS.centred) +
+      p(bold('ij')) +
+      p(run('k\n').replace('\n', '</w:t><w:br/><w:t>') + run('l')),
     'a heading, a list and a bookmark':
       p(run('head'), '<w:pStyle w:val="Heading1"/>') +
       p(run('item'), PROPS.item) +
@@ -340,9 +344,9 @@ describe('random edits while tracking', { timeout: 60_000 }, () => {
     const lines = ['P', 'Q'].map((s) => schema.nodes.docParagraph!.create(null, schema.text(s)))
     editor.view.dispatch(tr.replaceSelection(new Slice(Fragment.from(lines), 1, 1)))
   }
-  const edit = (editor: Editor, seed: number, count: number) => {
+  const edit = (editor: Editor, seed: number, count: number, author = 'Me', actions = 7) => {
     const random = randomOf(seed)
-    editor.storage.trackChanges.author = 'Me'
+    editor.storage.trackChanges.author = author
     for (let left = count; left > 0; left--) {
       const place = () => {
         const { doc } = editor.state
@@ -355,7 +359,7 @@ describe('random edits while tracking', { timeout: 60_000 }, () => {
       const [a, b] = [place(), place()]
       const from = Math.min(a, b)
       editor.commands.setTextSelection({ from, to: random(2) ? Math.max(a, b) : from })
-      const action = random(7)
+      const action = random(actions)
       if (action === 0) editor.view.dispatch(editor.state.tr.insertText('X'))
       else if (action < 4) press(editor, ['Enter', 'Backspace', 'Delete'][action - 1]!)
       else if (action === 4) paste(editor)
@@ -427,6 +431,27 @@ describe('random edits while tracking', { timeout: 60_000 }, () => {
           expect(whole(editor.state.doc), `#${seed}: undone`).toEqual(whole(doc))
         })
       }
+    })
+
+    it(`two authors, one after the other: ${name}`, async () => {
+      for (let seed = 1; seed <= SEEDS; seed++)
+        await editAndSave(start, (editor) => {
+          rejectAllRevisions(editor)
+          const original = whole(editor.state.doc)
+          editor.storage.trackChanges.enabled = true
+          edit(editor, seed, 1 + (seed % 3), 'Bob')
+          const { state } = editor
+          // a new format takes the place of Bob's in his record; Backspace takes a list item's
+          if (!name.includes('list')) {
+            edit(editor, seed + 900, 1 + (seed % 4), 'Me', 5)
+            applyRevisionsBy(editor, 'Me', 'reject')
+            expect(whole(editor.state.doc), `#${seed}: mine rejected`).toEqual(whole(state.doc))
+            editor.view.updateState(state)
+          }
+          edit(editor, seed + 900, 1 + (seed % 4))
+          rejectAllRevisions(editor)
+          expect(whole(editor.state.doc), `#${seed}: all rejected`).toEqual(original)
+        })
     })
 
     it(`settling is no edit, whichever change is selected: ${name}`, async () => {

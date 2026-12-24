@@ -16,6 +16,7 @@ import {
   PARAGRAPH_STRUCTURE_FIELDS,
   paragraphPropertiesChanged,
   paragraphSnapshot,
+  takesFormat,
   isIgnored,
   TRACK_IGNORE,
   trackMarker,
@@ -132,8 +133,15 @@ function keptBy(edit: TrackedEdit, after: PmNode) {
   /** of the old document, what an ignored step took; of the new one, what it put in */
   const taken: Range[] = []
   let given: Range[] = []
+  /** the old marks whose paragraphs the edit gave other properties itself, not by a join or a paste */
+  const restyled = new Set<number>()
   for (const tracked of edit.steps) {
-    if (restyles(tracked.step) || restylesBlock(tracked)) continue
+    if (restyles(tracked.step) || restylesBlock(tracked)) {
+      const mark = (tracked.step as ReplaceAroundStep).to - 1
+      const range = kept.find(({ at, size }) => at <= mark && mark < at + size)
+      if (range && !tracked.ignored) restyled.add(range.old + mark - range.at)
+      continue
+    }
     const map = tracked.step.getMap()
     const cuts: Range[] = []
     given = given.map(({ from, to }) => ({ from: map.map(from, 1), to: map.map(to, -1) }))
@@ -160,7 +168,12 @@ function keptBy(edit: TrackedEdit, after: PmNode) {
       return out
     })
   }
-  return { kept: edit.composed ? readAgain(kept, edit.before, after) : kept, taken, given }
+  return {
+    kept: edit.composed ? readAgain(kept, edit.before, after) : kept,
+    taken,
+    given,
+    restyled,
+  }
 }
 
 /** The same text at both ends of a stretch that was replaced within one paragraph was read again. */
@@ -262,7 +275,7 @@ export function recordChanges(
   edit: TrackedEdit,
   { author, date }: Reviewer,
 ): Transaction | null {
-  const { kept, taken, given } = keptBy(edit, state.doc)
+  const { kept, taken, given, restyled } = keptBy(edit, state.doc)
   const flows = touched(edit.before, state.doc, kept)
   if (!flows) return null
   const tr = state.tr.setMeta(TRACK_IGNORE, true)
@@ -545,6 +558,13 @@ export function recordChanges(
     // put in by an ignored step
     if (!old) return now.node
     const itself = opensAsBefore(now, old) && cameFrom(now.pos) === old.pos
+    const held = old.node.attrs.pPrChange ? JSON.parse(old.node.attrs.pPrChange) : null
+    // one record a paragraph: a join or a paste must not overwrite another author's
+    if (held && held.author !== author && !itself && !restyled.has(old.pos))
+      return {
+        type: old.node.type,
+        attrs: { ...old.node.attrs, ...anchors, aiChanged: attrs.aiChanged },
+      }
     if (inCell && !itself) return paragraph.some((item) => struck.has(item)) ? old.node : now.node
     const pick = (from: Attrs, names: string[]) =>
       Object.fromEntries(names.map((name) => [name, from[name]]))
@@ -556,15 +576,13 @@ export function recordChanges(
     }
     if (now.own) return next
     const result = type.create(next.attrs)
-    const held = old.node.attrs.pPrChange as string | null
-    const changed = paragraphPropertiesChanged(old.node, result)
-    if (!held && changed) next.attrs.pPrChange = json({ old: paragraphSnapshot(old.node) })
-    else if (held && changed) {
-      const { author: by, old: first } = JSON.parse(held)
-      const back =
-        by === author && JSON.stringify(first) === JSON.stringify(paragraphSnapshot(result))
-      next.attrs.pPrChange = back ? null : held
-    }
+    if (!paragraphPropertiesChanged(old.node, result)) return next
+    // the last author's, with the properties before the first change
+    const record = held
+      ? { ...held, author, date, id: undefined }
+      : { old: paragraphSnapshot(old.node) }
+    const back = JSON.stringify(record.old) === JSON.stringify(paragraphSnapshot(result))
+    next.attrs.pPrChange = back ? null : json(record)
     return next
   }
 
@@ -584,7 +602,7 @@ export function recordChanges(
     for (const mark of source.node.marks)
       if ((mark.type === ins || mark.type === del) && !mark.type.isInSet(node.marks))
         tr.addMark(pos, to, mark)
-    if (!match || !node.isText || stretch(match.pos)?.read) return
+    if (!match || !takesFormat(node) || stretch(match.pos)?.read) return
     const old = formatSnapshot(match.node)
     const [was, is] = [old, formatSnapshot(node)].map((format) => JSON.stringify(format))
     if (was === is) return

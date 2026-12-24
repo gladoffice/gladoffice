@@ -7,6 +7,7 @@ import type { Node as PmNode } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
 import { renumberAfterLoss } from '../ai/note-ops'
 import {
+  EAST_ASIAN_FIELDS,
   isParagraph,
   joinedAnchors,
   markRevision,
@@ -14,6 +15,7 @@ import {
   PARAGRAPH_STRUCTURE_FIELDS,
   type RevisionRange,
   stripTrackMarker,
+  takesFormat,
   TEXT_STYLE_FIELDS,
   TRACK_IGNORE,
 } from './revision-fields'
@@ -151,7 +153,7 @@ export function applyRevisions(
       // accept = keep the current format; reject = restore the pre-revision modeled format subset.
       // Both clear the rprChange mark and the file's own record in rawRPr (takes effect on save)
       state.doc.nodesBetween(r.from, r.to, (node, pos) => {
-        if (!node.isText) return
+        if (!takesFormat(node)) return
         const from = Math.max(pos, r.from)
         const to = Math.min(pos + node.nodeSize, r.to)
         const rpr = node.marks.find((m) => m.type.name === 'rprChange')
@@ -170,7 +172,10 @@ export function applyRevisions(
           if (tsType) {
             const baseAttrs = ts ? { ...ts.attrs } : {}
             const nextAttrs: Record<string, unknown> = { ...baseAttrs }
-            for (const field of TEXT_STYLE_FIELDS) nextAttrs[field] = old[field] ?? null
+            for (const field of [...TEXT_STYLE_FIELDS, ...EAST_ASIAN_FIELDS])
+              nextAttrs[field] = old[field] ?? null
+            // a file's record gives it as `font`
+            if (/ w:eastAsia=/.test(record?.[1] ?? '')) nextAttrs.eastAsiaFont = old.font ?? null
             // what the model has no field for (a language) is as the file's record says, or
             // was never changed; the save writes the fields over it
             nextAttrs.rawRPr = record ? (record[1] ?? null) : raw

@@ -4,6 +4,7 @@
 import {
   acceptAllRevisions,
   acceptCurrentRevision,
+  applyRevisionsBy,
   collectRevisions,
   rejectAllRevisions,
   rejectCurrentRevision,
@@ -68,6 +69,73 @@ async function outcomes(body: string, edit: (editor: Editor) => void) {
     rejected: await settled(rejectAllRevisions),
   }
 }
+
+describe("a paragraph with another author's pending format", () => {
+  const first = '<w:jc w:val="right"/>'
+  const change = `<w:pPrChange w:id="4" w:author="Bob" w:date="2026-12-01T00:00:00Z"><w:pPr>${first}</w:pPr></w:pPrChange>`
+  const FORMATS = {
+    heading: '<w:pStyle w:val="Heading1"/>',
+    alignment: '<w:jc w:val="center"/>',
+    list: '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>',
+  }
+  const EDITS: Record<string, (editor: Editor) => void> = {
+    'a join with the one before': (editor) => {
+      editor.commands.setTextSelection({
+        from: after(editor, 'Before'),
+        to: after(editor, 'Bobs', 0),
+      })
+      editor.commands.deleteSelection()
+    },
+    'a paste of paragraphs': (editor) => {
+      caret(editor, 'Bobs', 2)
+      paste(editor, 'P', 'Q')
+    },
+  }
+  const paragraphs = (editor: Editor) =>
+    editor.state.doc.children.map(({ type, attrs, textContent }) => [
+      type.name,
+      attrs.align,
+      attrs.pPrChange,
+      textContent,
+    ])
+  for (const [name, pPr] of Object.entries(FORMATS)) {
+    const body = p('Before') + p('Bobs', pPr + change) + p('Tail')
+    for (const [what, edit] of Object.entries(EDITS))
+      it(`keeps Bob's ${name} and his record of it through ${what}`, async () => {
+        const { xml } = saved(
+          await editAndSave(body, (editor) => {
+            const before = paragraphs(editor)
+            track(editor)
+            edit(editor)
+            applyRevisionsBy(editor, 'Me', 'reject')
+            expect(paragraphs(editor)).toEqual(before)
+            edit(editor)
+          }),
+        )
+        expect(xml.match(/<w:pPrChange [^>]*>.*?<\/w:pPrChange>/g)).toEqual([change])
+        expect(xml).toContain(pPr)
+      })
+
+    it(`with Bob's ${name}, given another format, has one record: the last author's, of the first properties`, async () => {
+      const { xml } = saved(
+        await editAndSave(body, (editor) => {
+          track(editor)
+          caret(editor, 'Bobs', 2)
+          const type = editor.state.selection.$from.parent.type.name
+          editor.commands.updateAttributes(type, { align: 'both' })
+        }),
+      )
+      const records = xml.match(/<w:pPrChange [^>]*>.*?<\/w:pPrChange>/g)
+      expect(records).toHaveLength(1)
+      expect(records![0]).toContain('w:author="Me"')
+      expect(records![0]).toContain(`<w:pPr>${first}</w:pPr>`)
+      await editAndSave(xml.slice('<w:body>'.length), (editor) => {
+        rejectAllRevisions(editor)
+        expect(paragraphs(editor)[1]).toEqual(['docParagraph', 'right', null, 'Bobs'])
+      })
+    })
+  }
+})
 
 describe('formatted text', () => {
   const by = (id: number) => `w:id="${id}" w:author="Bob" w:date="2026-12-01T00:00:00Z"`
@@ -151,6 +219,28 @@ describe('formatted text', () => {
       expect(changes(editor)[0]).toBe('rPrChange Me two')
       acceptCurrentRevision(editor)
       expect(changes(editor)).toEqual(['ins Bob Bob wrote', 'rPrChange Me wrote'])
+    })
+  })
+
+  it('with a line break, and with a Chinese font, goes back whole', async () => {
+    const font = '<w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:eastAsia="SimSun"/>'
+    const record = `<w:rPrChange ${by(2)}><w:rPr>${font}</w:rPr></w:rPrChange>`
+    const broken = styled('two', font).replace('</w:t>', '</w:t><w:br/>')
+    const body = (rPr: string) => `<w:p>${broken}</w:p><w:p>${styled('Three', rPr)}</w:p>`
+    let want: unknown
+    await editAndSave(body(font), (editor) => {
+      want = editor.getJSON().content
+    })
+    await editAndSave(body(font.replace('SimSun', 'KaiTi') + record), (editor) => {
+      track(editor)
+      const range = { from: 1, to: 5 }
+      editor.commands.setTextSelection(range)
+      editor.commands.toggleMark('bold')
+      const kaiti = { font: 'KaiTi', eastAsiaFont: 'KaiTi', eaSlotEmpty: false }
+      editor.commands.updateAttributes('docTextStyle', kaiti)
+      expect(collectRevisions(editor.state.doc)[0]).toMatchObject({ ...range, kind: 'rPrChange' })
+      rejectAllRevisions(editor)
+      expect(editor.getJSON().content).toEqual(want)
     })
   })
 

@@ -22,6 +22,7 @@ import {
   isParagraph,
   markRevision,
   type RevisionRange,
+  takesFormat,
   TRACK_IGNORE,
 } from './revision-fields'
 import { applyRevisions } from './settle-revisions'
@@ -146,7 +147,7 @@ export function collectRevisions(doc: PmNode): RevisionRange[] {
         node.marks.find((m) => m.type.name === name)?.attrs as RevisionInfo | undefined
       const [ins, del, rpr] = [info('ins'), info('del'), info('rprChange')]
       if (ins || del) addContent(pos, pos + node.nodeSize, ins, del)
-      if (rpr && node.isText) add(pos, pos + node.nodeSize, 'rPrChange', rpr)
+      if (rpr && takesFormat(node)) add(pos, pos + node.nodeSize, 'rPrChange', rpr)
     })
     const [ins, del] = [markRevision(block, 'ins'), markRevision(block, 'del')]
     const end = start + block.nodeSize

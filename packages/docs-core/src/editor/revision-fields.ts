@@ -56,6 +56,12 @@ export const TEXT_STYLE_FIELDS = [
   'styleId',
 ] as const
 
+/** the font of Chinese, Japanese and Korean text, which `font` gives to a reader as well */
+export const EAST_ASIAN_FIELDS = ['eastAsiaFont', 'eaSlotEmpty'] as const
+
+/** text, or a line break, which has a run's format too */
+export const takesFormat = (node: PmNode): boolean => node.isText || node.type.name === 'hardBreak'
+
 export const PARAGRAPH_NODE_TYPES = new Set(['docParagraph', 'docHeading', 'docListItem'])
 export const isParagraph = (node: PmNode): boolean => PARAGRAPH_NODE_TYPES.has(node.type.name)
 
@@ -205,7 +211,7 @@ export function formatSnapshot(node: PmNode): Record<string, unknown> {
     underline: node.marks.some((m) => m.type.name === 'underline'),
     strike: node.marks.some((m) => m.type.name === 'strike'),
   }
-  for (const field of TEXT_STYLE_FIELDS) {
+  for (const field of [...TEXT_STYLE_FIELDS, ...EAST_ASIAN_FIELDS]) {
     const value = textStyle?.attrs[field]
     if (value !== null && value !== undefined) snapshot[field] = value
   }
