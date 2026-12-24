@@ -112,6 +112,45 @@ describe('a PowerPoint equation box', () => {
     expect(slide).toContain(EQUATION)
   })
 
+  it('a renamed, linked and unlinked equation box stays an equation, in both branches', async () => {
+    const { doc, saved, slide } = await edited((el) => {
+      el.name = 'Speed & "time" $1'
+      el.link = { url: 'https://example.com/maths' }
+      el.x += 40
+    })
+    // the engine gives the first shape of an edited slide's block a creationId as it saves
+    const boxes = (xml: string) =>
+      xml
+        .match(/<p:cNvPr id="40".*?<\/?p:cNvSpPr/g)!
+        .map((s) => s.replace(/<a:extLst>.*?<\/a:extLst>/, ''))
+    expect(saved.notice).toEqual([])
+    expect(slide).toContain(MATH)
+    const [choice, fallback] = boxes(slide)
+    expect(choice).toContain('name="Speed &amp; &quot;time&quot; $1"')
+    expect(choice).toMatch(/<a:hlinkClick\b[^>]*r:id="rId\d+"/)
+    expect(fallback).toBe(choice)
+    expect(frames(slide)).toEqual(Array(2).fill(FRAME.replace('914400', `${914400 + 40 * 6350}`)))
+    if (xmllintAvailable()) expect(await validatePptx(saved.bytes)).toEqual([])
+    const read = (await importPptx(saved.bytes)).doc.pages[0]!.elements
+    expect(read.find((e) => e.name === 'Speed & "time" $1')?.link).toEqual({
+      url: 'https://example.com/maths',
+    })
+
+    const next = structuredClone(doc)
+    delete next.pages[0]!.elements.find((e) => e.link)!.link
+    const again = await savePptxOnto(next, {
+      bytes: saved.bytes,
+      source: saved.source,
+      snapshot: doc,
+    })
+    const zip = unzipSync(again.bytes)
+    const later = strFromU8(zip[SLIDE]!)
+    expect(again.notice).toEqual([])
+    expect(later).toContain(MATH)
+    expect(boxes(later).join()).not.toContain('hlinkClick')
+    expect(strFromU8(zip[RELS]!)).not.toContain('example.com/maths')
+  })
+
   it('an equation box changed in more is written as its picture, and the save says so', async () => {
     const { saved, slide } = await edited((el) => (el.opacity = 0.5))
     expect(slide).not.toContain('m:oMath')

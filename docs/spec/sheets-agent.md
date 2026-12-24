@@ -628,7 +628,10 @@ older kinds stay valid.
   the grid and the save that serial in a 1904-dated workbook (1,462 less), so Excel and the
   grid check the date asked. A date typed in the Data Validation panel is stored as that
   serial too, where Univer would store text it reads in the 1900 system; a serial the panel
-  gives back stays as it is, and so does a formula. The bound, `value2` and calendar-date checks (the
+  gives back stays as it is, and so does a formula. The panel shows such a serial as its date,
+  in the rule's name and fields (`validation-panel-dates.test.ts`). Univer 0.25.1 names a date
+  rule's fields by a key it never registers, so the editor registers them: without that the
+  panel has no field for a date, in any workbook. The bound, `value2` and calendar-date checks (the
   shorthands' too) are in the op's schema, so `sheet apply`, which does not expand this
   op, refuses them as the dock does. A file's rule is installed with the OOXML defaults
   Excel leaves out (`toUniverDvRule`): no operator is `between` and no error style is Stop,

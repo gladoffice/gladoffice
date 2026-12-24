@@ -714,7 +714,8 @@ its old workbook, and the save says so`). A shape that holds a PowerPoint equati
      equation in the Choice and a picture of it in the Fallback) is patched the same way
      when only its frame or animations changed: the frame moves in both branches, the
      equation keeps its bytes (`a moved, resized or turned equation box stays an equation,
-its frame changed in both branches`). Any other change (fill, opacity, outline) writes the
+its frame changed in both branches`), and so are its name and its link (`a renamed, linked
+and unlinked equation box stays an equation, in both branches`). Any other change (fill, opacity, outline) writes the
      box again as its picture, and the save's notice counts it as an element PowerPoint did
      not get (`an equation box changed in more is written as its picture, and the save says
 so`), as it does a copy of the box, on its slide or another (`a copied equation box is a

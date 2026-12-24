@@ -82,12 +82,13 @@ import {
   hasMissingPicture,
   hasSmartArt,
   hasWorkbook,
+  labelEquation,
   loadModel3dFrames,
   moveFrame,
   patchGroup,
   same,
   typedTextXml,
-  unframed,
+  unlabelled,
 } from './save-elements'
 
 export { type PptxBase } from './save-slides'
@@ -237,16 +238,18 @@ export async function savePptxOnto(
       if (was && mapped && same(el, was)) kept.add(el.id)
       // a picture or chart only moved, resized or turned, or a group only moved or turned,
       // keeps its original (a chart's workbook, an OLE object, an SVG), as does a shape
-      // that holds an equation: its frame is patched in place
+      // that holds an equation: its frame, name and link are patched in place
       else if (
         was &&
         Array.isArray(mapped) &&
         mapped.length === 1 &&
         (frameOnly(el, was) ||
           (el.type !== 'group' &&
-            same(unframed(el), unframed(was)) &&
+            same(unlabelled(el), unlabelled(was)) &&
             hasEquation(findBySpid(opened, index, mapped[0]!)?.anchor.originalXml)))
       ) {
+        if (!same([el.name, el.link], [was.name, was.link]))
+          labelEquation(opened, index, mapped[0]!, doc, [el, was])
         const live = findBySpid(opened, index, mapped[0]!)
         if (live) {
           if (moveFrame(live, el, was)) opened.deck.slides[index]!.structureDirty = true

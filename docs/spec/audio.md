@@ -548,8 +548,11 @@ disappears ends the recording and keeps the take`). A recorder that cannot start
   a take the document cannot take, as a read-only project of a newer minor or one too long for
   memory, with its message, and Record works again
   (`a take recorded in a read-only project is offered as a file`, project.test.ts; `a take that
-cannot be added is offered as a download, and Record works again`). Until it
-  is a track or saved the tab stays busy and Record waits.
+cannot be added is offered as a download, and Record works again`). When the download is
+  dismissed, by the user or by another save prompt that takes its place, or cannot be written,
+  the editor says that the recording was not kept, and why (`says that a take is not kept when
+its download is dismissed`, `… fails`). Until it
+  is a track, saved or said to be lost the tab stays busy and Record waits.
   Acceptance (`apps/audio/tests/save-safety.test.ts`): `the tab is busy while recording`, `a
 take that does not decode is offered as a download`.
 - **Tracks**: Add track, Import audio into a track, remove, volume, mute, solo, and
