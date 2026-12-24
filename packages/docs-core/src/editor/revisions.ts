@@ -605,6 +605,16 @@ export const TrackChangesExtension = Extension.create<object, TrackChangesStorag
         key: new PluginKey('trackChangesRecorder'),
         props: {
           handleDOMEvents: {
+            // ProseMirror deletes a selection over paragraphs here on its own, and Undo would
+            // take that and the typed text apart: as part of the composition they are one change
+            compositionstart: (view) => {
+              const { selection, tr } = view.state
+              const { $from, $to, empty } = selection
+              if (!storage.enabled || view.composing || empty || $from.sameParent($to)) return false
+              const { input } = view as unknown as { input: { compositionID: number } }
+              view.dispatch(tr.deleteSelection().setMeta('composition', input.compositionID))
+              return false
+            },
             // PM keeps the doc in sync during composition and often dispatches
             // nothing at compositionend; poke a transaction to flush pendingIme
             compositionend: (view) => {
