@@ -175,6 +175,7 @@ import { applyPropertyChanges, type PropertyChanges } from './doc-properties'
 import { patchHfPicturesXml } from './run-picture'
 import type { BlockRevisionMark } from './glad/block-revision-xml'
 import { passOnSave, withoutOldContent } from './glad/document-pass'
+import { writeCommentTimes } from './glad/comment-times'
 import { dropUnreachable } from './glad/unreachable'
 import { hfPartCopy, hfPartXml, withoutWatermark } from './glad/hf-part'
 import { loadHash, mediaPathFor, settleDrawingIds } from './glad/ids'
@@ -2052,7 +2053,7 @@ export async function saveDocx(
     // part already exists
     const needExt =
       zip.file(commentsExtPath) !== null ||
-      withParaIds.some((c) => c.parentId !== undefined || c.done !== undefined)
+      withParaIds.some((c) => c.parentId !== undefined || c.done !== undefined || c.dateUtc)
     if (needExt) {
       commentsExtXml = buildCommentsExtendedXml(withParaIds)
       if (!zip.file(commentsExtPath)) {
@@ -3182,6 +3183,7 @@ export async function saveDocx(
       : undefined,
   )
   await cleanStoryMoveRanges(out, docPath)
+  if (options.comments) await writeCommentTimes(out, relsPath, options.comments)
   await dropUnreachable(zip, out, docPath)
   if (removedStyleIds.length > 0) {
     for (const [name, entry] of Object.entries(out.files)) {

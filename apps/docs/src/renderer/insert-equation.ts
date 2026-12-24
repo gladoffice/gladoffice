@@ -4,6 +4,8 @@ import type { Editor } from '@tiptap/core'
 import { latexToMathML } from '@gladoffice/math-latex/parse'
 import type { StringKey } from '@gladoffice/docs-core/i18n/locale'
 import { equationBlockJson, inlineEquationNodeJson } from '@gladoffice/docs-core/editor/equation'
+import { cellOf, insertBlock, insertInline } from '@gladoffice/docs-core/editor/place'
+
 /** Built-in equation library (the common preset set for the "Insert Equation" dropdown) */
 export const BUILTIN_EQUATIONS: Array<{ nameKey: StringKey; latex: string }> = [
   { nameKey: 'appEqCircleArea', latex: 'A = \\pi r^2' },
@@ -37,18 +39,20 @@ export const BUILTIN_EQUATIONS: Array<{ nameKey: StringKey; latex: string }> = [
   },
 ]
 
-/** Build an equation block from LaTeX and insert it (protected block, genXml goes through the save path) */
+/** Build an equation block from LaTeX and insert it (protected block, genXml goes through the
+ *  save path); a table cell holds it in a line */
 export function insertEquationFromLatex(editor: Editor, latex: string): void {
   if (!editor.schema.nodes.docProtected) return
   if (editor.isDestroyed || !editor.isEditable) return
-  editor.chain().focus().insertContent(equationBlockJson(latex)).run()
+  if (cellOf(editor.state)) insertInlineEquationFromLatex(editor, latex)
+  else insertBlock(editor, equationBlockJson(latex))
 }
 
 /** Insert an inline equation at the cursor that flows with the text */
 export function insertInlineEquationFromLatex(editor: Editor, latex: string): void {
   if (!editor.schema.nodes.docInlineMath) return
   if (editor.isDestroyed || !editor.isEditable) return
-  editor.chain().focus().insertContent(inlineEquationNodeJson(latex)).run()
+  insertInline(editor, inlineEquationNodeJson(latex))
 }
 
 /** Equation re-edit target (inline = inline node; block = standalone protected equation block) */

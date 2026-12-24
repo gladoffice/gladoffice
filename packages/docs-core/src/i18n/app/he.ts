@@ -53,7 +53,6 @@ export const he = {
   appNewFailed: 'יצירת המסמך נכשלה: {error}',
   appSaveFailed: 'השמירה נכשלה: {error}',
   appSectionBreakInserted: 'הוסף מעבר מקטע ({type})',
-  appSectionBreakPending: 'הוסף מעבר מקטע; המקטע החדש ייכנס לתוקף לאחר השמירה',
   appBreakNextPage: 'עמוד הבא',
   appBreakContinuous: 'רציף',
   appBreakEvenPage: 'עמוד זוגי',

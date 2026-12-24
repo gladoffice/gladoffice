@@ -93,7 +93,7 @@ Pretty JSON, two-space indent, one array element per line.
 | `info`       | no  | the document's metadata: the common metadata of every GladOffice format ([README.md](README.md), Common metadata), see [Info](#info) |
 | `wrap`       | no  | `true` (the default) when the writer put a long paragraph one sentence per line; a reader accepts both |
 | `parts`      | yes | the package parts the codec reads, and where each one is (below) |
-| `relTypes`   | no  | short relationship names to their type URIs, for the names a reader does not know (`officeDocument`, `styles`, `numbering`, `settings`, `webSettings`, `fontTable`, `theme`, `comments`, `commentsExtended`, `footnotes`, `endnotes`, `header`, `footer`, `hyperlink`, `image`, `core-properties` and `extended-properties` are known) |
+| `relTypes`   | no  | short relationship names to their type URIs, for the names a reader does not know (`officeDocument`, `styles`, `numbering`, `settings`, `webSettings`, `fontTable`, `theme`, `comments`, `commentsExtended`, `commentsIds`, `commentsExtensible`, `footnotes`, `endnotes`, `header`, `footer`, `hyperlink`, `image`, `core-properties` and `extended-properties` are known) |
 | `extensions` | no  | data of other programs, kept verbatim and never interpreted (reverse domain keys) |
 
 An entry of `parts`:
@@ -368,6 +368,10 @@ These change the bytes, not the document:
    `parts/word/commentsIds.xml` each `w16cid:paraId` that named a comment's last paragraph
    names the comment by its id instead, and the reader writes the paragraph's id back (a
    value that names no comment stays as it is).
+   Where `commentsIds.xml` and `commentsExtensible.xml` say no more than the true time of
+   each comment, as Docs writes them (the durable id is the paragraph's id), the time is the
+   comment's `w16du:dateUtc` and the two parts are left out; the reader makes them again. The
+   comments' root names `w16du` in `mc:Ignorable`, for a reader that leaves the time there.
 8. `[Content_Types].xml` is sorted; Defaults for media and Overrides for known parts are
    added where missing.
 9. The XML declaration is rewritten, comments and processing instructions in XML parts are

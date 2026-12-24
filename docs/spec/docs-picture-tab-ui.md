@@ -185,7 +185,8 @@ it on the page when the text above grows. Dragged, it counts from the column and
 goes with the text; the column is the text column of the paragraph it is dropped beside, in a
 section of several columns too. What Word writes when an aligned picture is dragged was not checked.
 Set in line with text or given a gallery place, a picture gives up its offset and the base it counted
-from together (`NO_OWN_PLACE`). Not yet: a block's page-edge or margin X in a later text column, a
+from together (`NO_OWN_PLACE`). A picture aligned in the margin stays there when only its text wrap
+or stacking changes, and when its place in the gallery is pressed again. Not yet: a block's page-edge or margin X in a later text column, a
 block's vertical alignment in the page or the margin (its centre and bottom), and the bases the parse
 does not hand on (`character`, `leftMargin`, `rightMargin`, `insideMargin`, `outsideMargin`), which
 are drawn from the column.
@@ -201,6 +202,7 @@ Acceptance (`apps/docs/tests/block-picture-frame.test.ts`):
 - `a dragged picture block with a base of its own for each axis is copied where it is`
 - `a locked picture block aligned in the margin is dragged from where it is drawn`
 - `a picture placed from the page, then <change>, forgets the page`
+- `a picture aligned in the margin stays there through <change>`
 - `a text box aligned <side>, drawn at <x>, is dragged from there`
 - `a new picture saves the place it is dragged to`
 - E2E (`e2e/web/docs-picture-select.spec.ts`): `Docs a picture block dragged out of an indented

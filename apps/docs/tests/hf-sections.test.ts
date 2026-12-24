@@ -346,7 +346,7 @@ describe('Link to Previous', () => {
 
 describe('writers compose from the live maps, not a snapshot', () => {
   it('two commits computed from one snapshot both land when merged functionally', () => {
-    const s = threeSections()
+    const s = { ...threeSections(), edits: { '30:footer': hf('own') } }
     // both targets are decided on the same snapshot (one React render)…
     const a = hfCommitTarget(s, 0, 'header', 'default')!
     const b = hfCommitTarget(s, 2, 'footer', 'default')!
