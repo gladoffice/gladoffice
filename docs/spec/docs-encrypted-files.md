@@ -131,9 +131,13 @@ function opens the file for all of them (`officePackage`, `packages/cli/src/form
   unencrypted.
 - The password is in no result, error or audit log entry.
 - The decrypted package stays in memory, the copies a conversion or a workbook edit makes on
-  the way included; nothing decrypted is written to disk except the output asked for, and a
-  converted file has no password. The decrypted bytes
-  belong to that one request: a concurrent MCP call on the same path reads the file as it is.
+  the way included; nothing decrypted is written to disk except the output asked for. A
+  converted file has no password, and the result of `convert` (and of `export`, which runs it)
+  says so: `detail.password_removed` and the warning `password_removed`, but not for Excel's own
+  password. A `convert` refused for its password makes no folder.
+- `export` without `--to` lists the formats of an encrypted file without its password, with
+  `detail.encrypted` and `--password <pw>` in each command line; a wrong password is refused.
+- The decrypted bytes belong to that one request: a concurrent MCP call on the same path reads the file as it is.
 - Telling an encrypted Office file from an ordinary one reads the file's first 8 bytes; only an
   OLE compound file is read further.
 
@@ -154,6 +158,9 @@ Acceptance criteria:
 - `merge fills an encrypted docx, pptx and xlsx template, and each file it writes is encrypted`
 - `a workbook under Excel's own password opens without --password and keeps it`
 - `the commands that take a password never say it and leave no decrypted copy on disk`
+- `a refused convert of an encrypted file makes no folder`
+- `export without --to says the file is encrypted, and refuses a wrong password`
+- `a file converted from an encrypted one says that it has no password`
 - `MCP export, inspect, clean and merge take password`
 - `telling an encrypted docx from a ZIP reads only the first 8 bytes of a ZIP`
 - `decrypts an agile-encrypted docx made by msoffcrypto-tool`
