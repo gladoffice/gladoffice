@@ -307,6 +307,10 @@ export const ar = {
   appDvNeedsIndexed:
     'يتطلب تحرير التحقق من صحة البيانات فهرسة الورقة بالكامل أولاً — أعد المحاولة لاحقًا.',
   appPivotSheetNoDuplicate: 'تحتوي هذه الورقة على جدول محوري — تكرارها غير مدعوم بعد.',
+  appDuplicateObjects:
+    'تحتوي هذه الورقة على مقسمات طريقة العرض أو عناصر تحكم نموذج أو كائنات مضمنة أو جدول محمّل من استعلام — تكرارها غير مدعوم بعد.',
+  appDuplicateVisuals:
+    'ستعرض النسخة مخططاتها وصورها وأشكالها بعد حفظ المصنف وفتحه من جديد، كما هي في الملف الآن.',
   appDuplicateScopedNames:
     'تحتوي هذه الورقة على أسماء معرفة على مستوى الورقة — تكرارها غير مدعوم بعد.',
   appMoveRowsColsUnsaved:
@@ -550,6 +554,8 @@ export const ar = {
   appSavingEdits: 'جارٍ حفظ {count} من التعديلات…',
   appSaved: 'تم الحفظ.',
   appSavingAs: 'جارٍ الحفظ بتنسيق {format}…',
+  appThreadsBecameNotes:
+    'تم حفظ سلاسل التعليقات المعدّلة كملاحظات، دون التواريخ وعلامة «تم الحل»: {count}',
   appSaveFailed: 'يتعذر حفظ المصنف.',
   appCfRuleUnsaveable: 'لا يمكن حفظ قاعدة التنسيق الشرطي هذه في xlsx — استخدم نوع قاعدة آخر.',
   appSaveErrX14Dv:

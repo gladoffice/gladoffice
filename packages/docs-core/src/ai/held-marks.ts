@@ -11,11 +11,10 @@ export const REVISION_ATTRS = [
   'pPrChange',
   'paraMarkDel',
   'paraMarkIns',
-  'moveRevision',
 ]
 export const REVISION_MARKS = new Set(['ins', 'del', 'rprChange'])
 
-/** the author in a revision attr: an object, its JSON, or a word without one (moveRevision) */
+/** the author in a revision attr: an object or its JSON */
 function authorOf(value: unknown): string {
   try {
     const info: unknown = typeof value === 'string' ? JSON.parse(value) : value

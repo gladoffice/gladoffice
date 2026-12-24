@@ -122,6 +122,10 @@ describe('the edge of the grid', () => {
       SHEET,
     )
     expect(xml).toContain('<cols><col min="4" max="16384" width="9"/></cols>')
+    const one = sheet('', '', '<cols><col min="2" max="2" width="9"/></cols>')
+    expect(
+      applyStructuralOps(one, [{ kind: 'remove-cols', index: 1, count: 1 }], 'Data'),
+    ).not.toContain('<cols')
     expect(xml).toContain('<mergeCells count="1"><mergeCell ref="B5:XFD5"/></mergeCells>')
   })
 

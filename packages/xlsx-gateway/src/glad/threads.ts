@@ -34,28 +34,61 @@ const lines = (text: string) =>
  *  reader gives LF and leaves the escapes. */
 export const sameWords = (one: string, other: string) => lines(one) === lines(other)
 
+/** The workbook's lists of people; Excel writes one. */
 async function people(pkg: Pick<MutableNotePackage, 'has' | 'readText'>) {
-  if (!(await pkg.has(WORKBOOK_RELS))) return null
-  const rel = readRelationships(await pkg.readText(WORKBOOK_RELS)).find(
-    (one) => one.type === PERSON_TYPE,
-  )
-  const path = rel && resolveRelTarget('xl/workbook.xml', rel.target)
-  if (!path || !(await pkg.has(path))) return null
-  const xml = await pkg.readText(path)
-  return { rel, path, xml, list: xmlElements(xml, NAMESPACES, ['personList', 'person']) }
+  const lists = []
+  const rels = (await pkg.has(WORKBOOK_RELS)) ? await pkg.readText(WORKBOOK_RELS) : ''
+  for (const rel of readRelationships(rels)) {
+    const path = rel.type === PERSON_TYPE && resolveRelTarget('xl/workbook.xml', rel.target)
+    if (!path || !(await pkg.has(path))) continue
+    const xml = await pkg.readText(path)
+    lists.push({ rel, path, xml, list: xmlElements(xml, NAMESPACES, ['personList', 'person']) })
+  }
+  return lists
 }
 
-/** What an edited mirror says, without the notice in front of the thread's first comment. */
-function withoutNotice(edited: string, mirror: string, first: string): string {
-  const at = lines(mirror).indexOf(`\n    ${lines(first)}`)
-  const notice = lines(mirror).slice(0, at + 5)
-  return at >= 0 && edited.startsWith(notice) ? edited.slice(notice.length) : edited
+/** By package, the author of a copied thread's note → the one of the thread it was copied from:
+ *  the editor knows a copied sheet's notes by those. */
+const copies = new WeakMap<object, Map<string, string>>()
+export function rememberThreadCopies(pkg: object, ids: ReadonlyMap<string, string>): void {
+  const known = copies.get(pkg) ?? new Map<string, string>()
+  for (const [from, to] of ids) known.set(`tc=${to}`, known.get(`tc=${from}`) ?? `tc=${from}`)
+  copies.set(pkg, known)
+}
+
+interface Remark {
+  readonly text: string
+  readonly writer: string
+}
+
+/** What an edited mirror says as an ordinary note: without the notice, and with a writer's name
+ *  before a reply only where its words are exactly theirs, and signed only with the first
+ *  comment's words whole. Between the replies the mirror has "Reply:", in the language of the
+ *  Excel that wrote it. */
+function asNote(edited: string, mirror: string, root: Remark, replies: readonly Remark[]) {
+  const whole = lines(mirror)
+  const start = whole.indexOf(`\n    ${lines(root.text)}`) + 5
+  if (start < 5) return { author: '', text: edited }
+  const told = edited.startsWith(whole.slice(0, start)) ? edited.slice(start) : edited
+  const mark = /^\n[^\n]+\n {4}/.exec(whole.slice(start + lines(root.text).length))?.[0]
+  const [first = '', ...rest] = mark ? told.split(mark) : [told]
+  const left = [...replies]
+  const said = rest.map((text) => {
+    const theirs = replies.filter((reply) => sameWords(reply.text, text))
+    const sure =
+      new Set(theirs.map(({ writer }) => writer)).size === 1 ||
+      theirs.length === rest.filter((other) => sameWords(other, text)).length
+    const at = sure ? left.findIndex((reply) => sameWords(reply.text, text)) : -1
+    const writer = at < 0 ? '' : left.splice(at, 1)[0]!.writer
+    return writer ? `\n${writer}: ${text}` : mark + text
+  })
+  return { author: sameWords(first, root.text) ? root.writer : '', text: first + said.join('') }
 }
 
 /// Makes a sheet's notes say what becomes of its threads, before upstream's writer looks at
 /// them by cell: an untouched thread goes to its note's cell with its replies; an edited one
-/// becomes an ordinary note of its author, since a thread's words are signed and nobody else
-/// may change them; any other note on a thread's cell stands in its place.
+/// becomes an ordinary note, since a thread's words are signed and nobody else may change them;
+/// any other note on a thread's cell stands in its place.
 export async function settleThreads(
   pkg: MutableNotePackage,
   path: string,
@@ -71,44 +104,34 @@ export async function settleThreads(
     threads.filter((one) => !one.attributes.has('parentId')).map((one) => [rootOf(one), one]),
   )
   const names = new Map(
-    (await people(pkg))?.list.map(({ attributes }) => [
-      attributes.get('id'),
-      attributes.get('displayName') ?? '',
-    ]),
+    (await people(pkg))
+      .flatMap(({ list }) => list)
+      .map(({ attributes }) => [attributes.get('id'), attributes.get('displayName') ?? '']),
   )
-  const writerOf = (author: string) =>
-    names.get(roots.get(author)?.attributes.get('personId')) ?? ''
+  const remark = ({ text, attributes }: XmlElementSpan): Remark => ({
+    text,
+    writer: names.get(attributes.get('personId')) ?? '',
+  })
   const mirrors = [...legacy].filter(([, entry]) => roots.has(entry.author))
-  const plain = new Set([...legacy.values()].map(({ author, text }) => `${author}\n${lines(text)}`))
+  const left = new Set(mirrors.map(([, entry]) => entry))
   const cells = new Map<string, string>()
 
   const settled = notes.map((note): SheetNote => {
     if (note.thread !== undefined) return note
-    const ref = cellRef(note)
-    if (!note.author.startsWith('tc=')) {
-      const here = legacy.get(ref)?.author ?? ''
-      // upstream's callers name the thread's own author: an edit of theirs, which it writes
-      const own = note.author !== '' && note.author === writerOf(here)
-      return own && !plain.has(`${note.author}\n${lines(note.text)}`)
-        ? note
-        : { ...note, thread: null }
-    }
-    const find = (test: (entry: LegacyCommentEntry, at: string) => boolean) =>
-      mirrors.find(([at, entry]) => !cells.has(entry.author) && test(entry, at))?.[1]
-    const same = (entry: LegacyCommentEntry) => sameWords(entry.text, note.text)
-    // the threads of a sheet copied in this save have new ids, which the editor cannot know
-    const mirror =
-      find((entry) => entry.author === note.author) ??
-      find((entry, at) => at === ref && same(entry)) ??
-      find(same) ??
-      find((_entry, at) => at === ref)
-    if (!mirror) return note
-    if (same(mirror)) {
-      cells.set(mirror.author, ref)
+    const mirror = [...left].find(({ author }) =>
+      [author, copies.get(pkg)?.get(author)].includes(note.author),
+    )
+    if (!mirror) return { ...note, thread: null }
+    left.delete(mirror)
+    if (sameWords(mirror.text, note.text)) {
+      cells.set(mirror.author, cellRef(note))
       return { ...note, ...mirror }
     }
-    const text = withoutNotice(note.text, mirror.text, roots.get(mirror.author)!.text)
-    return { ...note, author: writerOf(mirror.author), text, thread: null }
+    const replies = threads.filter(
+      (one) => one.attributes.has('parentId') && rootOf(one) === mirror.author,
+    )
+    const root = remark(roots.get(mirror.author)!)
+    return { ...note, ...asNote(note.text, mirror.text, root, replies.map(remark)), thread: null }
   })
 
   for (const [, entry] of mirrors) {
@@ -142,8 +165,6 @@ export async function dropUnnamedPeople(
 ): Promise<void> {
   const changed = [...touchedEntries, ...pkg.removedPaths()]
   if (!changed.some((path) => /threadedcomment/i.test(path))) return
-  const persons = await people(pkg)
-  if (!persons) return
   const types = await pkg.readText(CONTENT_TYPES)
   const parts = new PartNames(await pkg.paths())
   const named = new Set<string>()
@@ -152,15 +173,19 @@ export async function dropUnnamedPeople(
     const xml = path === undefined ? '' : await pkg.readText(path)
     for (const [, id] of xml.matchAll(/person[iI]d\s*=\s*["']([^"']*)/g)) named.add(id!)
   }
-  const gone = persons.list.filter(({ attributes }) => !named.has(attributes.get('id') ?? ''))
-  if (gone.length === 0) return
-  if (gone.length < persons.list.length) {
-    pkg.write(persons.path, withoutSpans(persons.xml, gone))
-    touchedEntries.add(persons.path)
-    return
+  for (const { rel, path, xml, list } of await people(pkg)) {
+    const gone = list.filter(({ attributes }) => !named.has(attributes.get('id') ?? ''))
+    if (gone.length === 0) continue
+    touchedEntries.add(path)
+    if (gone.length < list.length) {
+      pkg.write(path, withoutSpans(xml, gone))
+      continue
+    }
+    pkg.remove(path)
+    const rels = await pkg.readText(WORKBOOK_RELS)
+    const own = readRelationships(rels).filter((one) => one.id === rel.id)
+    pkg.write(WORKBOOK_RELS, withoutSpans(rels, own))
+    pkg.write(CONTENT_TYPES, removePartOverride(await pkg.readText(CONTENT_TYPES), path))
+    touchedEntries.add(WORKBOOK_RELS).add(CONTENT_TYPES)
   }
-  pkg.remove(persons.path)
-  pkg.write(WORKBOOK_RELS, withoutSpans(await pkg.readText(WORKBOOK_RELS), [persons.rel!]))
-  pkg.write(CONTENT_TYPES, removePartOverride(types, persons.path))
-  touchedEntries.add(persons.path).add(WORKBOOK_RELS).add(CONTENT_TYPES)
 }

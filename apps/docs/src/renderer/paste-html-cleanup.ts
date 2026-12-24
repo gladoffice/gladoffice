@@ -15,7 +15,9 @@ export function cleanPastedHtml(
 ): string {
   const cleaned = unwrapSingleCellTable(
     pictures.html
-      .replace(/<!--\[if[\s\S]*?<!\[endif\]-->/g, '')
+      // within one comment: Word's `<![if !vml]>` before a shown picture is a whole comment
+      // of its own once a parser has written the HTML again
+      .replace(/<!--\[if(?:(?!-->)[\s\S])*?<!\[endif\]-->/g, '')
       .replace(/<o:p>[\s\S]*?<\/o:p>/g, '')
       .replace(/<li([^>]*)>\s*<p[^>]*>([\s\S]*?)<\/p>\s*<\/li>/g, '<li$1>$2</li>'),
   )

@@ -2,7 +2,8 @@
 // Why an old file does not open: no connection to download the converter, or a password
 // (docs/spec/architecture.md, The converter).
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { available, convert, resetConverter, type Runner } from '../src'
+import { isInputError } from '@gladoffice/platform/error-report'
+import { available, convert, refusalIn, resetConverter, type Runner } from '../src'
 
 const base = 'https://gladoffice.com/'
 afterEach(() => {
@@ -42,10 +43,10 @@ describe('a refused conversion', () => {
         throw new TypeError('Failed to fetch')
       }),
     )
-    expect(await open(xls(0xe1), vi.fn())).toMatchObject({
-      name: 'ConvertRefusedError',
-      reason: 'converterOffline',
-    })
+    const refusal = await open(xls(0xe1), vi.fn())
+    expect(refusal).toMatchObject({ name: 'ConvertRefusedError', reason: 'converterOffline' })
+    // told in the user's language, and never offered for a bug report
+    expect(isInputError(await refusalIn('de', refusal))).toBe(true)
     expect(await available('xls', 'xlsx', { base, isolated: true, native: null })).toBe(false)
   })
 

@@ -64,10 +64,13 @@ describe('decodeCsvBuffer', () => {
     expect(decodeCsvBuffer(shiftJisBytes(jp), 'shift_jis')).toBe(jp)
   })
 
-  it('uses the preferred charset to break GBK/Shift_JIS ties', () => {
-    // these bytes decode to plausible CJK under both, so the UI language decides
-    expect(decodeCsvBuffer(shiftJisBytes(jp))).not.toBe(jp)
-    expect(decodeCsvBuffer(gbkBytes(rows), 'gb18030')).toBe(rows)
+  it('tells GBK from Shift_JIS by the bytes, and a tie by the preferred charset', () => {
+    expect(decodeCsvBuffer(shiftJisBytes(jp))).toBe(jp)
+    expect(decodeCsvBuffer(gbkBytes(rows))).toBe(rows)
+    // both characters are everyday ones in GBK and in Big5
+    const tie = gbkBytes('东京,37\n')
+    expect(decodeCsvBuffer(tie, 'gb18030')).toBe('东京,37\n')
+    expect(decodeCsvBuffer(tie, 'big5')).not.toBe('东京,37\n')
   })
 
   it('picks the charset from the first MiB and decodes the whole file with it', () => {

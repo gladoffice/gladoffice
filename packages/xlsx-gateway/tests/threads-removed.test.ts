@@ -259,6 +259,21 @@ describe('a deleted threaded comment', () => {
     const none = await save({ plan: { removals: ['Other'] }, notes: [DAN] })
     expect(none[PERSONS]).toBeUndefined()
     expect(holding(none, 'person')).toEqual([])
+    const second = 'xl/persons/person1.xml'
+    const both = await save({
+      notes: [DAN, KEPT],
+      change: (files) => {
+        files[second] = files[PERSONS]!
+        files[PERSONS] = files[PERSONS]!.replace(/<person .*?\/>/, () => '')
+        files['xl/_rels/workbook.xml.rels'] = files['xl/_rels/workbook.xml.rels']!.replace(
+          '</Relationships>',
+          () =>
+            `<Relationship Id="rId9" Type="${MICROSOFT}/person" Target="persons/person1.xml"/></Relationships>`,
+        )
+      },
+    })
+    expect(holding(both, 'Ada')).toEqual([])
+    expect(both[second]).toContain('Bob')
   })
 
   it('gives its cell to a note written there anew, under the name of who wrote it', async () => {
@@ -270,14 +285,55 @@ describe('a deleted threaded comment', () => {
 })
 
 describe('an edited threaded comment', () => {
-  it('becomes an ordinary note of its author with the new words, as nobody else may write in a thread', async () => {
+  it('becomes an ordinary note, as nobody else may write in a thread', async () => {
     const text = MARKED.text.replace('TOKENROOT', () => 'corrected')
     const parts = await save({ notes: [{ ...MARKED, text }, DAN, KEPT] })
     expect(holding(parts, 'TOKENROOT')).toEqual([])
-    expect(parts[COMMENTS]).toContain('>corrected\nReply:\n    TOKENREPLY</t>')
-    expect(authorOf(parts[COMMENTS]!, 'A2')).toBe('Ada')
+    expect(parts[COMMENTS]).toContain('>corrected\nBob: TOKENREPLY</t>')
+    // the first comment's words are not Ada's any more
+    expect(authorOf(parts[COMMENTS]!, 'A2')).toBe('')
     expect(refs(parts[THREADED], 'threadedComment')).toEqual(['C5'])
     expect(holding(parts, EVE)).toEqual([])
+  })
+
+  // the words between the comments are in the language of the Excel that wrote them
+  const long = (first: string, ...replies: string[]) =>
+    mirror(first, ...replies).replaceAll('Reply:', () => 'Antwort:')
+  const LONG: Entry = { ref: 'A2', author: `tc=${guid('1')}`, text: long('first', 'yes', 'no') }
+  const saveLong = async (text: string, replies = ['yes', 'no']) => {
+    const change = (files: Record<string, string>) => {
+      files[COMMENTS] = commentsPart([{ ...LONG, text: long('first', ...replies) }])
+      files[THREADED] =
+        `<ThreadedComments xmlns="${THREADS}">` +
+        thread('A2', guid('1'), ADA, 'first') +
+        thread('A2', guid('2'), BOB, replies[0]!, guid('1')) +
+        `${thread('A2', guid('3'), CY, replies[1]!, guid('1'))}</ThreadedComments>`
+    }
+    const xml = (await save({ change, notes: [{ ...note(LONG), text }] }))[COMMENTS]!
+    return [authorOf(xml, 'A2'), /<t[^>]*>([^<]*)<\/t>/.exec(xml)![1]]
+  }
+
+  it.each([
+    ['one reworded', ['first', 'maybe', 'no'], 'Ada', 'first\nAntwort:\n    maybe\nCy: no'],
+    ['reordered', ['first', 'no', 'yes'], 'Ada', 'first\nCy: no\nBob: yes'],
+    ['one taken out', ['first', 'no'], 'Ada', 'first\nCy: no'],
+    ['one out and one new', ['first', 'no', 'new'], 'Ada', 'first\nCy: no\nAntwort:\n    new'],
+    ['one twice', ['first', 'yes', 'yes'], 'Ada', 'first\nBob: yes\nAntwort:\n    yes'],
+    ['the first reworded', ['at first', 'yes', 'no'], '', 'at first\nBob: yes\nCy: no'],
+  ])('names a writer only before exactly their words: %s', async (_what, said, author, text) => {
+    expect(await saveLong(long(said[0]!, ...said.slice(1)))).toEqual([author, text])
+  })
+
+  it('gives no name to words of two people when one of them is gone', async () => {
+    const same = ['yes', 'yes']
+    expect(await saveLong(long('first', 'yes'), same)).toEqual(['Ada', 'first\nAntwort:\n    yes'])
+    expect(await saveLong(long('new', ...same), same)).toEqual(['', 'new\nBob: yes\nCy: yes'])
+  })
+
+  it('is read without the notice too, and new words hold no name', async () => {
+    const plain = LONG.text.slice(LONG.text.indexOf('first'))
+    expect(await saveLong(plain)).toEqual(['Ada', 'first\nBob: yes\nCy: no'])
+    expect(await saveLong('not at first')).toEqual(['', 'not at first'])
   })
 })
 
@@ -310,9 +366,56 @@ describe('threads that stay', () => {
     const id = authorOf(parts[legacy]!, 'C5')!.slice(3)
     expect(holding(parts, id)).toContain(own.find((path) => path !== THREADED))
   })
+
+  it('are known in a copied sheet by the thread they were copied from, where rows moved too', async () => {
+    const twins = [
+      { ref: 'A2', author: `tc=${guid('1')}`, text: mirror('ok', 'fine') },
+      { ref: 'A3', author: `tc=${guid('3')}`, text: mirror('ok', 'fine') },
+    ]
+    const change = (files: Record<string, string>) => {
+      files[COMMENTS] = commentsPart(twins)
+      files['xl/drawings/vmlDrawing1.vml'] = vmlPart(twins)
+      files[THREADED] =
+        `<ThreadedComments xmlns="${THREADS}">` +
+        thread('A2', guid('1'), ADA, 'ok') +
+        thread('A2', guid('2'), BOB, 'fine', guid('1')) +
+        thread('A3', guid('3'), CY, 'ok') +
+        `${thread('A3', guid('5'), EVE, 'fine', guid('3'))}</ThreadedComments>`
+    }
+    const plan = { additions: [{ name: 'Copy', sourceSheetName: 'Data' }] }
+    const [ada, cy] = twins.map(note) as [SheetNote, SheetNote]
+    // a row above them; the second one, now at the cell the notes were sorted from, was edited
+    const parts = await save({
+      change,
+      plan,
+      sheetName: 'Copy',
+      notes: [
+        { ...cy, row: 1 },
+        { ...ada, row: 3, text: `${ada.text}!` },
+      ],
+    })
+    const rels = parts['xl/worksheets/_rels/sheet3.xml.rels'] ?? Object.keys(parts).join()
+    const part = (folder: string) => `xl/${new RegExp(`${folder}\\d+\\.xml`).exec(rels)?.[0]}`
+    const threads = parts[part('threadedComments/threadedComment')]!
+    expect(
+      [...threads.matchAll(/ref="(\w+)"[^>]*personId="([^"]*)"/g)].map((m) => m.slice(1)),
+    ).toEqual([
+      ['A2', CY],
+      ['A2', EVE],
+    ])
+    const legacy = parts[part('comments')]!
+    expect(legacy).toContain('>ok\nReply:\n    fine!</t>')
+    expect(authorOf(legacy, 'A4')).toBe('Ada')
+  })
 })
 
 describe('notes', () => {
+  it('leave no name of a deleted writer in the list, and the others keep their places', async () => {
+    const parts = await save({ notes: [MARKED, KEPT] })
+    expect(holding(parts, 'Dan')).toEqual([])
+    expect(authorOf(parts[COMMENTS]!, 'C5')).toBe(KEPT.author)
+  })
+
   it("are looked for in the drawing their sheet names, not in the header pictures'", async () => {
     const RELS = 'xl/worksheets/_rels/sheet1.xml.rels'
     const header = '<xml xmlns:v="urn:v"><v:shape id="LH"></v:shape></xml>'

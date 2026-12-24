@@ -176,6 +176,8 @@ while the dialog is open keeps the categories as the user ticked them`.
   (owner decision, 2026-12-06; pdf-agent.md, Command line and MCP: Hidden data). A `--remove`
   list that names no category is a usage error.
   An unknown id is a usage error naming the valid ones. MCP `clean`.
+- Both take `--password <pw>` for an encrypted file; a cleaned one stays encrypted
+  (docs-encrypted-files.md, CLI and MCP).
 - The MCP server's instructions and the agent skill (`skills/gladoffice/`: `SKILL.md` and `files.md`)
   tell an agent to run `inspect` before a file is shared and `clean` with the user's choice.
 

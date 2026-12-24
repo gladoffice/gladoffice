@@ -91,6 +91,20 @@ describe('end markers', () => {
     expect(project.nodes.p!.attrs?.['marker-end']).toBe('url(#m)')
   })
 
+  it('an arrowhead of this editor on a currentColor line stays as it was written', () => {
+    const plain = exportStaticSvg(drawing(arrowLine({ markerEnd: 'arrow' })))
+    const document = parse(
+      exportStaticSvg(
+        importSvg(plain.replace(' stroke="#cc0000" stroke-width="3"', ' stroke="currentColor"'))
+          .project,
+      ),
+    )
+    const line = document.querySelector('line')!
+    expect(line.getAttribute('stroke')).toBe('currentColor')
+    const id = /url\(#([^)]+)\)/.exec(line.getAttribute('marker-end') ?? '')?.[1]
+    expect(document.getElementById(id ?? '')?.localName).toBe('marker')
+  })
+
   it('the Lottie export warns once about markers', () => {
     const second = { ...arrowLine({ markerEnd: 'bar' }), id: 'second' } as SceneNode
     const { warningMessages } = exportLottie(drawing(arrowLine({ markerEnd: 'arrow' }), second))

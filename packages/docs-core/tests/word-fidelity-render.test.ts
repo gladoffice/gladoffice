@@ -134,13 +134,18 @@ it('a chart draws its chart-space fill and title colour', () => {
   )
 })
 
-it('a whole-paragraph revision and a deleted paragraph mark are marked for the Markup views', () => {
-  // 22-accept-across: "Two." is deleted with its mark (a block deletion); "Four." keeps its
-  // text but loses its mark, so the final views join it to "Five eight."
-  const del = { kind: 'del', author: 'A' } as const
+it('deleted and inserted paragraph marks are marked for the Markup views', () => {
+  // 22-accept-across: "Two." is deleted with its mark; "Four." keeps its text but loses its
+  // mark, so the final views join it to "Five eight."
+  const by = { author: 'A' }
   const dom = render([
     { type: 'paragraph', docxIndex: 0, runs: [{ text: 'One.' }] } as Block,
-    { type: 'paragraph', docxIndex: 1, runs: [{ text: 'Two.' }], blockRevision: del } as Block,
+    {
+      type: 'paragraph',
+      docxIndex: 1,
+      runs: [{ text: 'Two.', del: by }],
+      paraMarkDel: by,
+    } as Block,
     {
       type: 'paragraph',
       docxIndex: 2,
@@ -151,14 +156,34 @@ it('a whole-paragraph revision and a deleted paragraph mark are marked for the M
     {
       type: 'paragraph',
       docxIndex: 4,
-      runs: [{ text: 'New.' }],
-      blockRevision: { kind: 'ins', author: 'A' },
+      runs: [{ text: 'New.', ins: by }],
+      paraMarkIns: by,
+    } as Block,
+    {
+      type: 'paragraph',
+      docxIndex: 5,
+      runs: [{ text: 'Split.' }],
+      paraMarkIns: { author: 'A' },
+    } as Block,
+    {
+      type: 'paragraph',
+      docxIndex: 6,
+      runs: [{ text: 'Typed.', ins: { author: 'A' } }],
+      paraMarkIns: { author: 'B' },
     } as Block,
   ])
   const paras = [...dom.querySelectorAll('p')]
   expect(
-    paras.map((p) => p.className.match(/doc-block-\w+|doc-para-mark-del/g)?.join(' ') ?? ''),
-  ).toEqual(['', 'doc-block-del', 'doc-para-mark-del', '', 'doc-block-ins'])
+    paras.map((p) => p.className.match(/doc-(?:block|para)-[\w-]+/g)?.join(' ') ?? ''),
+  ).toEqual([
+    '',
+    'doc-para-mark-del doc-para-del-collapse',
+    'doc-para-mark-del',
+    '',
+    'doc-para-mark-ins doc-para-ins-collapse',
+    'doc-para-mark-ins',
+    'doc-para-mark-ins doc-para-ins-collapse',
+  ])
 })
 
 it('a text box with tracked changes shows its text in the box editor', () => {

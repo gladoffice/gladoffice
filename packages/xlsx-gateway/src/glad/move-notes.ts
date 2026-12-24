@@ -115,7 +115,9 @@ async function moveNotes(
   const xml = await pkg.readText(commentsPath)
   const under = (...path: string[]) =>
     xmlElements(xml, SPREADSHEETML_NAMESPACES, ['comments', ...path])
-  const authors = under('authors', 'author').map((author) => decodeXlsxEscapes(author.text))
+  const writers = under('authors', 'author')
+  const authors = writers.map((author) => decodeXlsxEscapes(author.text))
+  const signed = new Set<string>()
   const left = [...notes]
   // a comment holds more than its text in a strict file: where its box stands
   const texts = under('commentList', 'comment', 'text')
@@ -127,6 +129,7 @@ async function moveNotes(
     const note = left.find((one) => one.author === author && sameWords(one.text, text))
     if (!note) return { start, end, text: '' }
     left.splice(left.indexOf(note), 1)
+    signed.add(author)
     moved.set(attributes.get('ref') ?? '', note)
     const open = setAttribute(xml.slice(start, contentStart), 'ref', cellRef(note))
     return { start, end: contentStart, text: open }
@@ -150,7 +153,13 @@ async function moveNotes(
       })
   })
   if (left.length > 0 || boxes !== notes.length) return false
-  pkg.write(commentsPath, spliceSpans(xml, comments))
+  // the name of a deleted note's writer goes too; its place in the list stays, as the others count
+  const names = writers.flatMap(({ start, end }, at) =>
+    signed.has(authors[at]!) || comments.every(({ text }) => text !== '')
+      ? []
+      : [{ start, end, text: xml.slice(start, end).replace(/>[^<]*</, () => '><') }],
+  )
+  pkg.write(commentsPath, spliceSpans(xml, [...names, ...comments]))
   pkg.write(vmlPath, vml)
   return true
 }

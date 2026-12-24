@@ -564,6 +564,21 @@ describe("PDF's idle part", () => {
     expect(nodeView).not.toMatch(/^import[^\n]*chart-svg/m)
   })
 
+  it('Docs reads a paste in the idle chunk, never in its first open', () => {
+    for (const file of [
+      'apps/docs/src/renderer/paste-html.ts',
+      'apps/docs/src/renderer/paste-html-cleanup.ts',
+      'packages/docs-core/src/editor/paste-word.ts',
+      'packages/docs-core/src/editor/own-copy.ts',
+      'packages/docs-core/src/i18n/strings-paste.ts',
+    ])
+      expect(sharedLibraryChunk(`/repo/${file}`), file).toBe('docs-text')
+    for (const file of ['renderer/paste-queue', 'renderer/document-editor.svelte'])
+      expect(readFileSync(resolve(repo, `apps/docs/src/${file}.ts`), 'utf8')).not.toMatch(
+        /^import (?!type )[^\n]*from '[^']*paste-(?:html|word|web-html|text)'/m,
+      )
+  })
+
   it('Docs loads the text-file session with the chart drawing, only for text files', () => {
     for (const file of ['markdown-session', 'text-format-adapter'])
       expect(sharedLibraryChunk(`/repo/apps/docs/src/web/${file}.ts`)).toBe('docs-text')

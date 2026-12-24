@@ -128,6 +128,15 @@ describe('labels', () => {
     expect(new DataView(bytes.buffer).getUint32(4, true)).toBe(bytes.length - 8)
   })
 
+  it('a label an older sound editor wrote in Windows-1252 reads as it was typed', () => {
+    const bytes = withWavLabels(writeWav([ramp(RATE)], RATE), [
+      { id: 'l1', at: 100, end: 100, text: 'Gr__e' },
+    ])
+    const at = bytes.lastIndexOf('_'.charCodeAt(0))
+    bytes.set([0xf6, 0xdf], at - 1)
+    expect(readWavLabels(bytes).map((l) => l.text)).toEqual(['Größe'])
+  })
+
   it('each range label becomes a part of the mix named by its place and text', async () => {
     const d = doc()
     await applyAudioOps(d, [

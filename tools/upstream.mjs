@@ -134,6 +134,7 @@ function writeVendorCommit(cwd, engine, upstream, parent) {
   const index = entries.map((entry) => {
     const [meta, path] = entry.split('\t')
     const [mode, , blob] = meta.split(' ')
+    /** @type {any} a Buffer, by the encoding asked for */
     const bytes = git(cwd, ['cat-file', 'blob', blob], { encoding: 'buffer' })
     if (bytes.includes(0)) return `${mode} ${blob}\t${path}`
     const source = bytes.toString('utf8')
@@ -266,6 +267,7 @@ export function check(cwd, engines = ENGINES) {
   return { problems, report }
 }
 
+/** @param {string[]} args */
 function main([command, engine, ref, ...rest]) {
   const cwd = git(process.cwd(), ['rev-parse', '--show-toplevel']).trim()
   if (command === 'check' && !engine) {

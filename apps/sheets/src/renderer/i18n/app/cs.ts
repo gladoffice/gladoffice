@@ -323,6 +323,10 @@ export const cs = {
     'Úprava ověření dat vyžaduje nejprve úplné indexování tohoto listu — zkuste to za chvíli znovu.',
   appPivotSheetNoDuplicate:
     'Tento list obsahuje kontingenční tabulku — jeho duplikování zatím není podporováno.',
+  appDuplicateObjects:
+    'Tento list obsahuje průřezy, ovládací prvky formuláře, vložené objekty nebo tabulku načtenou z dotazu — jeho duplikování zatím není podporováno.',
+  appDuplicateVisuals:
+    'Kopie zobrazí své grafy, obrázky a obrazce po uložení a opětovném otevření sešitu, a to v podobě, v jaké jsou nyní v souboru.',
   appDuplicateScopedNames:
     'Tento list má definované názvy s oborem listu — jeho duplikování zatím není podporováno.',
   appMoveRowsColsUnsaved:
@@ -586,6 +590,8 @@ export const cs = {
   appSavingEdits: 'Ukládání úprav: {count}…',
   appSaved: 'Uloženo.',
   appSavingAs: 'Ukládání jako {format}…',
+  appThreadsBecameNotes:
+    'Upravená vlákna komentářů byla uložena jako poznámky, bez dat a značky „vyřešeno“: {count}',
   appSaveFailed: 'Sešit nelze uložit.',
   appCfRuleUnsaveable:
     'Toto pravidlo podmíněného formátování nelze uložit do xlsx — přepněte na jiný typ pravidla.',

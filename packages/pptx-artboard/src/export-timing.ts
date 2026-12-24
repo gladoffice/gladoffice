@@ -15,6 +15,7 @@ import {
 } from '@gladoffice/artboard/model'
 import {
   elementSpid,
+  patchSlideTimingXml,
   setSlideAnimations,
   setSlideTransition,
   type OpenedPptx,
@@ -22,7 +23,8 @@ import {
   type SlideElement,
 } from '@gladoffice/pptx-engine'
 import { NATIVE_TRANSITIONS, P14, P15 } from './transitions'
-import { patchMediaTimingXml, readMediaTiming } from './media-timing'
+import { normalizedTimingXml, patchMediaTimingXml, readMediaTiming } from './media-timing'
+import { splitTriggers, withoutTriggers } from './triggers'
 import { writeEffectSounds, writeTransitionSound } from './sounds'
 import { EMU_PER_PX } from './units'
 import type { ExportNotice } from './export-paint'
@@ -177,13 +179,19 @@ function slidePath(path: string, width: number, height: number): string {
 /**
  * The page's timeline as PowerPoint's main sequence. Artboard delays count from the
  * start of the step before in the same group, as the engine's `withPrev` delays do (it
- * writes PowerPoint's starts from the click, or the slide, itself).
+ * writes PowerPoint's starts from the click, or the slide, itself). The effects a click on
+ * an object starts come last, object by object (`triggers`, with their click groups).
  */
 function timing(
   animated: Animated[],
   note: (effect: string) => void,
   size: { width: number; height: number },
-): { anims: SlideAnimation[]; sounds: (EffectSound | undefined)[] } {
+  spidOf: SpidOf,
+): {
+  anims: SlideAnimation[]
+  sounds: (EffectSound | undefined)[]
+  triggers: { spid: number; groups: number }[]
+} {
   // what PowerPoint has: effects with a preset that play with the slide or on a click
   // (loops, hover and scroll steps are left out, and listed in the notice)
   const played = animated.filter(({ animation: a }) => {
@@ -191,14 +199,22 @@ function timing(
     if (!ok) note(a.effect)
     return ok
   })
-  const sorted = played
-    .map((item, index) => ({ ...item, index }))
-    .sort(
-      (a, b) =>
-        (a.animation.trigger === 'click' ? 1 : 0) - (b.animation.trigger === 'click' ? 1 : 0) ||
-        a.animation.order - b.animation.order ||
-        a.index - b.index,
-    )
+  /** the shape whose click starts an effect; one that is gone leaves a plain click step */
+  const startedBy = ({ trigger, clickOn }: ElementAnimation) =>
+    trigger === 'click' && clickOn !== undefined ? spidOf(clickOn) : undefined
+  const items = played.map((item, index) => ({ ...item, index, on: startedBy(item.animation) }))
+  const starters = [
+    ...new Set(
+      [...items]
+        .sort((a, b) => a.animation.order - b.animation.order || a.index - b.index)
+        .flatMap((i) => i.on ?? []),
+    ),
+  ]
+  const rank = ({ on, animation }: (typeof items)[number]) =>
+    on !== undefined ? 2 + starters.indexOf(on) : animation.trigger === 'click' ? 1 : 0
+  const sorted = items.sort(
+    (a, b) => rank(a) - rank(b) || a.animation.order - b.animation.order || a.index - b.index,
+  )
   const out: SlideAnimation[] = []
   /** the sound of each effect written, by its place in `out` (its first part only) */
   const sounds = new Map<SlideAnimation, EffectSound>()
@@ -207,10 +223,13 @@ function timing(
   let group: string | null = null
   /** the effect written last: a group's one step comes again for each of its children */
   let last: ElementAnimation | null = null
-  for (const { spid, animation, media, paragraphs, chart, box } of sorted) {
-    const key = animation.trigger === 'click' ? `click ${animation.order}` : 'auto'
+  /** where each object's effects begin in `out` */
+  const begins: { spid: number; at: number }[] = []
+  for (const { spid, animation, media, paragraphs, chart, box, on } of sorted) {
+    const key = animation.trigger === 'click' ? `click ${on ?? ''} ${animation.order}` : 'auto'
     const first = key !== group
     if (first) out.push(...pending.splice(0))
+    if (on !== undefined && begins.at(-1)?.spid !== on) begins.push({ spid: on, at: out.length })
     group = key
     // a group's step on its next child plays with the one before, not its delay later
     const again = animation === last
@@ -279,18 +298,29 @@ function timing(
       })
   }
   out.push(...pending)
-  return { anims: out, sounds: out.map((a) => sounds.get(a)) }
+  const triggers = begins.map(({ spid, at }, i) => ({
+    spid,
+    groups: out.slice(at, begins[i + 1]?.at).filter((a) => a.trigger === 'onClick').length,
+  }))
+  return { anims: out, sounds: out.map((a) => sounds.get(a)), triggers }
 }
 
 /** PowerPoint's three transition speeds, nearest to the duration */
 const speed = (ms: number) => (ms <= 600 ? 'fast' : ms <= 875 ? 'med' : 'slow')
 
-/** The slide's main sequence from these animated shapes (an empty list clears it). */
+/** the shape an element was written as, its first when it is several */
+type SpidOf = (id: string) => number | undefined
+
+/**
+ * The slide's main sequence, and those that clicks on objects start, from these animated
+ * shapes (an empty list clears them). Held sequences (triggers.ts) stay as they are.
+ */
 export function writeTiming(
   opened: OpenedPptx,
   index: number,
   animated: Animated[],
   notice: ExportNotice[],
+  spidOf: SpidOf,
 ): void {
   const slide = opened.deck.slides[index]!
   const targets = new Set<number>()
@@ -305,20 +335,27 @@ export function writeTiming(
   const media = readMediaTiming(slide.bodySuffix, { preserveXml: true }).filter((m) =>
     targets.has(m.spid),
   )
-  const { anims, sounds } = timing(
+  const { anims, sounds, triggers } = timing(
     animated,
     (effect) => notice.push({ page: index, kind: 'animation-effect', element: effect }),
     {
       width: opened.deck.size.cx / EMU_PER_PX,
       height: opened.deck.size.cy / EMU_PER_PX,
     },
+    spidOf,
   )
-  setSlideAnimations(slide, anims)
+  const body = normalizedTimingXml(slide.bodySuffix)
+  const rest = withoutTriggers(body)
+  if (triggers.length || rest !== body) {
+    slide.bodySuffix = patchSlideTimingXml(rest, anims)
+    slide.structureDirty = true
+  } else setSlideAnimations(slide, anims)
   // The engine can rebuild unfamiliar timing roots; clip loops still belong to
   // their surviving shapes even when that rebuild replaces the original tree.
   slide.bodySuffix = patchMediaTimingXml(slide.bodySuffix, media)
   // the effects' sounds, in the engine's effect order (docs/spec/sound-effects.md)
   writeEffectSounds(opened, slide, sounds)
+  if (triggers.length) slide.bodySuffix = splitTriggers(slide.bodySuffix, triggers)
 }
 
 /** PowerPoint's move for each side a page comes from */

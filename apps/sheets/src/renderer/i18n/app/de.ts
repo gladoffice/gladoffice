@@ -340,6 +340,10 @@ export const de = {
     'Das Bearbeiten der Datenüberprüfung erfordert, dass dieses Blatt zuerst vollständig indiziert ist — versuchen Sie es gleich noch einmal.',
   appPivotSheetNoDuplicate:
     'Dieses Blatt enthält eine PivotTable — sein Duplizieren wird noch nicht unterstützt.',
+  appDuplicateObjects:
+    'Dieses Blatt enthält Datenschnitte, Formularsteuerelemente, eingebettete Objekte oder eine aus einer Abfrage geladene Tabelle — das Duplizieren wird noch nicht unterstützt.',
+  appDuplicateVisuals:
+    'Die Kopie zeigt ihre Diagramme, Bilder und Formen erst, nachdem die Arbeitsmappe gespeichert und erneut geöffnet wurde, und zwar so, wie sie jetzt in der Datei sind.',
   appDuplicateScopedNames:
     'Dieses Blatt enthält blattbezogene definierte Namen — das Duplizieren wird noch nicht unterstützt.',
   appMoveRowsColsUnsaved:
@@ -622,6 +626,8 @@ export const de = {
   appSavingEdits: '{count} Bearbeitung(en) werden gespeichert…',
   appSaved: 'Gespeichert.',
   appSavingAs: 'Wird als {format} gespeichert…',
+  appThreadsBecameNotes:
+    'Bearbeitete Kommentarthreads wurden als Notizen gespeichert, ohne Datumsangaben und die Markierung „Erledigt“: {count}',
   appSaveFailed: 'Die Arbeitsmappe kann nicht gespeichert werden.',
   appCfRuleUnsaveable:
     'Diese Regel für bedingte Formatierung kann nicht in xlsx gespeichert werden — verwenden Sie einen anderen Regeltyp.',

@@ -63,7 +63,6 @@ export const editorStrings = defineStrings({
     editorCoverBadge: 'Badge',
     editorCoverFacet: 'Facet',
     editorCoverAnnual: 'Annual Report',
-    editorPastedRemotePictures: 'Images from other sites were pasted as links.',
   },
   ja: {
     editorFootnote: '脚注',
@@ -121,7 +120,6 @@ export const editorStrings = defineStrings({
     editorCoverBadge: 'バッジ',
     editorCoverFacet: 'ファセット',
     editorCoverAnnual: '年次報告書',
-    editorPastedRemotePictures: '他のサイトの画像をリンクとして貼り付けました。',
   },
   ko: {
     editorFootnote: '각주',
@@ -179,7 +177,6 @@ export const editorStrings = defineStrings({
     editorCoverBadge: '배지',
     editorCoverFacet: '패싯',
     editorCoverAnnual: '연차 보고서',
-    editorPastedRemotePictures: '다른 사이트의 이미지를 링크로 붙여 넣었습니다.',
   },
   fr: {
     editorFootnote: 'Note de bas de page',
@@ -237,7 +234,6 @@ export const editorStrings = defineStrings({
     editorCoverBadge: 'Badge',
     editorCoverFacet: 'Facette',
     editorCoverAnnual: 'Rapport annuel',
-    editorPastedRemotePictures: 'Les images d’autres sites ont été collées sous forme de liens.',
   },
   de: {
     editorFootnote: 'Fußnote',
@@ -295,7 +291,6 @@ export const editorStrings = defineStrings({
     editorCoverBadge: 'Abzeichen',
     editorCoverFacet: 'Facette',
     editorCoverAnnual: 'Jahresbericht',
-    editorPastedRemotePictures: 'Bilder von anderen Websites wurden als Links eingefügt.',
   },
   es: {
     editorFootnote: 'Nota al pie',
@@ -353,7 +348,6 @@ export const editorStrings = defineStrings({
     editorCoverBadge: 'Insignia',
     editorCoverFacet: 'Faceta',
     editorCoverAnnual: 'Informe anual',
-    editorPastedRemotePictures: 'Las imágenes de otros sitios se pegaron como vínculos.',
   },
   th: {
     editorFootnote: 'เชิงอรรถ',
@@ -411,7 +405,6 @@ export const editorStrings = defineStrings({
     editorCoverBadge: 'ตราสัญลักษณ์',
     editorCoverFacet: 'ฟาเซ็ต',
     editorCoverAnnual: 'รายงานประจำปี',
-    editorPastedRemotePictures: 'วางรูปภาพจากเว็บไซต์อื่นเป็นลิงก์แล้ว',
   },
   id: {
     editorFootnote: 'Catatan kaki',
@@ -469,7 +462,6 @@ export const editorStrings = defineStrings({
     editorCoverBadge: 'Lencana',
     editorCoverFacet: 'Faset',
     editorCoverAnnual: 'Laporan Tahunan',
-    editorPastedRemotePictures: 'Gambar dari situs lain telah ditempel sebagai tautan.',
   },
   ru: {
     editorFootnote: 'Сноска',
@@ -527,7 +519,6 @@ export const editorStrings = defineStrings({
     editorCoverBadge: 'Эмблема',
     editorCoverFacet: 'Грань',
     editorCoverAnnual: 'Годовой отчет',
-    editorPastedRemotePictures: 'Изображения с других сайтов вставлены как ссылки.',
   },
   ar: {
     editorFootnote: 'حاشية سفلية',
@@ -585,7 +576,6 @@ export const editorStrings = defineStrings({
     editorCoverBadge: 'شارة',
     editorCoverFacet: 'أوجه',
     editorCoverAnnual: 'التقرير السنوي',
-    editorPastedRemotePictures: 'تم لصق الصور من مواقع أخرى كارتباطات.',
   },
   pt: {
     editorFootnote: 'Nota de rodapé',
@@ -643,7 +633,6 @@ export const editorStrings = defineStrings({
     editorCoverBadge: 'Emblema',
     editorCoverFacet: 'Faceta',
     editorCoverAnnual: 'Relatório anual',
-    editorPastedRemotePictures: 'As imagens de outros sites foram coladas como links.',
   },
   it: {
     editorFootnote: 'Nota a piè di pagina',
@@ -701,7 +690,6 @@ export const editorStrings = defineStrings({
     editorCoverBadge: 'Badge',
     editorCoverFacet: 'Sfaccettatura',
     editorCoverAnnual: 'Relazione annuale',
-    editorPastedRemotePictures: 'Le immagini di altri siti sono state incollate come collegamenti.',
   },
   pl: {
     editorFootnote: 'Przypis dolny',
@@ -759,7 +747,6 @@ export const editorStrings = defineStrings({
     editorCoverBadge: 'Odznaka',
     editorCoverFacet: 'Faseta',
     editorCoverAnnual: 'Raport roczny',
-    editorPastedRemotePictures: 'Obrazy z innych witryn wklejono jako łącza.',
   },
   cs: {
     editorFootnote: 'Poznámka pod čarou',
@@ -817,7 +804,6 @@ export const editorStrings = defineStrings({
     editorCoverBadge: 'Odznak',
     editorCoverFacet: 'Faseta',
     editorCoverAnnual: 'Výroční zpráva',
-    editorPastedRemotePictures: 'Obrázky z jiných webů byly vloženy jako odkazy.',
   },
   nl: {
     editorFootnote: 'Voetnoot',
@@ -875,7 +861,6 @@ export const editorStrings = defineStrings({
     editorCoverBadge: 'Badge',
     editorCoverFacet: 'Facet',
     editorCoverAnnual: 'Jaarverslag',
-    editorPastedRemotePictures: 'Afbeeldingen van andere websites zijn als koppelingen geplakt.',
   },
   ms: {
     editorFootnote: 'Nota kaki',
@@ -933,7 +918,6 @@ export const editorStrings = defineStrings({
     editorCoverBadge: 'Lencana',
     editorCoverFacet: 'Faset',
     editorCoverAnnual: 'Laporan Tahunan',
-    editorPastedRemotePictures: 'Imej dari laman web lain telah ditampal sebagai pautan.',
   },
   he: {
     editorFootnote: 'הערת שוליים',
@@ -991,7 +975,6 @@ export const editorStrings = defineStrings({
     editorCoverBadge: 'תג',
     editorCoverFacet: 'פאה',
     editorCoverAnnual: 'דוח שנתי',
-    editorPastedRemotePictures: 'תמונות מאתרים אחרים הודבקו כקישורים.',
   },
   hi: {
     editorFootnote: 'फ़ुटनोट',
@@ -1049,7 +1032,6 @@ export const editorStrings = defineStrings({
     editorCoverBadge: 'बैज',
     editorCoverFacet: 'फ़ेसेट',
     editorCoverAnnual: 'वार्षिक रिपोर्ट',
-    editorPastedRemotePictures: 'दूसरी वेबसाइटों की इमेज लिंक के रूप में चिपकाई गईं।',
   },
   'zh-TW': zhTW,
   vi: {
@@ -1108,6 +1090,5 @@ export const editorStrings = defineStrings({
     editorCoverBadge: 'Huy hiệu',
     editorCoverFacet: 'Vát cạnh',
     editorCoverAnnual: 'Báo cáo thường niên',
-    editorPastedRemotePictures: 'Hình ảnh từ các trang web khác đã được dán dưới dạng liên kết.',
   },
 })

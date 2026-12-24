@@ -40,11 +40,14 @@
   import { ShowWheel } from '../show/wheel'
   import { keepAwake } from '../show/wake-lock'
   import {
+    firedSteps,
     followLink,
     showSession,
     showSounds,
     showTimeline,
+    triggerAt,
     zoomReturn,
+    ZOOM_MS,
     type ZoomReturn,
   } from '../show/stage'
   import ShowToolButtons from '../show/ShowToolButtons.svelte'
@@ -131,6 +134,8 @@
   const { steps: soundSteps, quiet } = showSounds(sounds, motion, () => soundByKey)
   /** the click group the next forward plays */
   let clickAt = 0
+  /** the elements clicked on this visit that start effects of their own */
+  let fired: string[] = []
   let shownTimeline: Timeline | null = null
   $effect(() => () => sounds.close())
   $effect(keepAwake)
@@ -431,6 +436,7 @@
       quiet()
       shownTimeline = timeline
       clickAt = 0
+      fired = []
       // the page's own sound as it appears going forward (also without a transition)
       if (nav === 'forward') sounds.play(page.transitionSound)
       // Morph: the elements both slides have travel from the old slide's places
@@ -505,6 +511,13 @@
     const follow = (i: number, how: Nav, linked?: Element) =>
       linked?.hasAttribute('data-zoom') ? zoomInto(i, linked) : go(i, how)
     if (followLink(e.target as Element, { ...place, go: follow })) return
+    const on = shownTimeline && triggerAt(e.target as Element, shownTimeline)
+    if (shownTimeline && on !== null) {
+      fired.push(on)
+      const steps = firedSteps(shownTimeline, fired, fired.length - 1)
+      player?.run(steps)
+      return soundSteps(steps)
+    }
     // another stop's board in view, where the slide has no element, flies there; Previous
     // comes back along the boards visited (docs/spec/fly-through.md, 11.4)
     if (flyThroughShow && !(e.target as Element).closest?.('[data-el-id]')) {
@@ -561,7 +574,7 @@
         style:height="{ph * scale}px"
         style:visibility={flyThroughPlanes && flyThroughMoving ? 'hidden' : undefined}
         style:animation={zooming && !flyThroughPlanes
-          ? transitionAnimation('zoom', 700, transitionMotion)
+          ? transitionAnimation('zoom', ZOOM_MS, transitionMotion)
           : page.transition &&
               !flyThroughPlanes &&
               nav === 'forward' &&

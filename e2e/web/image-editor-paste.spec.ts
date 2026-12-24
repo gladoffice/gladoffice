@@ -6,12 +6,14 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { pickColor } from './color-field'
 import { allowClipboard, clipboardTestOptions, editor, fallbackFileApis } from './helpers'
+import { carryPictures } from './helpers/clipboard'
 
 test.use(clipboardTestOptions)
 
 test.beforeEach(async ({ page, context, browserName }) => {
   test.skip(browserName === 'webkit', "Linux WebKit's clipboard cannot be read")
   await allowClipboard(context)
+  await carryPictures(page)
   await fallbackFileApis(page)
 })
 

@@ -12,6 +12,7 @@ import {
   clampMarginDrag,
   cssLengthToTwips,
   indentMarkerPositions,
+  paragraphIndents,
   snapIndentTwips,
   type BodyBounds,
   type ParagraphIndents,
@@ -115,6 +116,25 @@ describe('indent marker math', () => {
       applyIndentDrag('left', { left: 0, right: 0, firstLine: 0 }, 3360, cell, 12240).attrs,
     ).toEqual({ indentLeft: 360 })
   })
+})
+
+it('the ruler shows the style’s first-line indent beside a lone equation', () => {
+  const host = document.body.appendChild(document.createElement('div'))
+  host.innerHTML =
+    '<style>.doc-page p.body { text-indent: 24px } .doc-math-alone { text-indent: 0 !important }</style>' +
+    '<div class="doc-page"><p class="body doc-math-alone"></p></div>'
+  const line = host.querySelector('p')!
+  const editor = {
+    isActive: () => false,
+    getAttributes: () => ({}),
+    state: { selection: { $from: { depth: 1, before: () => 0 } } },
+    view: { nodeDOM: () => line },
+  } as unknown as Editor
+  const before = host.innerHTML
+  expect(getComputedStyle(line).textIndent).toMatch(/^0/)
+  expect(paragraphIndents(editor).firstLine).toBe(360)
+  expect(host.innerHTML).toBe(before)
+  host.remove()
 })
 
 describe('clampMarginDrag', () => {

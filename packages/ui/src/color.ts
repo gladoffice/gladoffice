@@ -4,7 +4,7 @@
  * and the CSS names) to channels and back, and the pickers' HSV. The design module's OKLCH
  * maths stays in packages/stylepick.
  */
-import { CSS_COLORS } from './css-colors'
+import { CSS_COLORS } from '@gladoffice/ui/css-colors'
 
 /** Channels 0-255, alpha 0-1. */
 export interface Rgba {

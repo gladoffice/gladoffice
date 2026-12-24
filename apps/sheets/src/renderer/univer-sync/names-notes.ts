@@ -223,9 +223,25 @@ export function collectNoteStates(
       if (comment && comment.author && note.note.startsWith(`${comment.author}:\n`)) {
         return { ...cell, author: comment.author, text: note.note.slice(comment.author.length + 2) }
       }
-      return { ...cell, author: '', text: note.note }
+      // the line that names a thread is no name of a person: without it the note is still
+      // that thread's, and the save says who wrote which words (threads.ts in the gateway)
+      const thread = fromFile.get(note.id ?? '')?.author
+      return { ...cell, author: thread?.startsWith('tc=') ? thread : '', text: note.note }
     })
     noteStates.push({ sheetId, notes })
   }
   return noteStates
+}
+
+/** How many threaded comments (their note's author is `tc={id}`) a save turns into ordinary
+ *  notes, as their words were edited. */
+export function editedThreads(
+  file: Pick<WorkbookFile, 'sheets'>,
+  noteStates: readonly WorkbookNoteState[],
+): number {
+  const inFile = (author: string, text: string) =>
+    file.sheets.some(({ comments }) => comments.some((c) => c.author === author && c.text === text))
+  return noteStates
+    .flatMap(({ notes }) => notes)
+    .filter(({ author, text }) => author.startsWith('tc=') && !inFile(author, text)).length
 }

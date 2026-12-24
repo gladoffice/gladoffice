@@ -68,6 +68,34 @@ test('the rotate handle shows the rotate cursor', async ({ page }) => {
   expect(cursor).toContain('url(')
 })
 
+test('a second finger during a handle drag changes nothing', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'two fingers need the DevTools protocol')
+  const root = await newDrawing(page)
+  await draw(page, root, 'rect', [0.1, 0.1], [0.3, 0.3])
+  await draw(page, root, 'rect', [0.6, 0.6], [0.8, 0.8])
+  const shapes = root.locator('[data-node-type="rect"]')
+  await expect(shapes).toHaveCount(2)
+  const place = await shapes.first().getAttribute('transform')
+  const second = shapes.nth(1).locator('rect')
+  const width = await number(second, 'width')
+  const [hx, hy] = await centre(root.locator('.shape-handle[data-shape-handle="rect-size"]'))
+  const [x, y] = await at(root, [0.2, 0.2])
+  const cdp = await page.context().newCDPSession(page)
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', ...points: Point[]) =>
+    cdp.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: points.map(([px, py], id) => ({ x: px, y: py, id })),
+    })
+  await touch('touchStart', [hx, hy])
+  await touch('touchStart', [hx, hy], [x, y])
+  for (const step of [10, 20, 30])
+    await touch('touchMove', [hx + step, hy + step], [x + step, y + step])
+  await touch('touchEnd')
+  await expect.poll(() => number(second, 'width')).toBeGreaterThan(width)
+  expect(await shapes.first().getAttribute('transform')).toBe(place)
+  await expect(root.locator('.shape-handle[data-shape-handle="rect-size"]')).toHaveCount(1)
+})
+
 test("a rectangle's size and corner handles resize and round it", async ({ page }) => {
   const root = await newDrawing(page)
   await draw(page, root, 'rect', [0.3, 0.3], [0.6, 0.6])

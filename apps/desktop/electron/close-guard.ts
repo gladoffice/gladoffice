@@ -19,11 +19,13 @@ export class CloseGuard {
   /**
    * 'pass' closes now; 'first' is held, tells the page and starts the fallback; 'held' is
    * a later request (Alt+F4 twice), held too: the page's own close destroys the window,
-   * which asks nothing.
+   * which asks nothing. 'ask', for an installer, tells the page and starts no fallback: a page
+   * behind the print dialog is only busy, and the installer waits or gives up.
    */
-  request(): 'pass' | 'first' | 'held' {
+  request(forInstaller = false): 'pass' | 'first' | 'held' | 'ask' {
     if (!this.armed) return 'pass'
     if (this.closing) return 'held'
+    if (forInstaller) return 'ask'
     this.closing = true
     return 'first'
   }

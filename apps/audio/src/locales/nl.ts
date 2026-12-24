@@ -90,6 +90,7 @@ export default {
   transport: 'Afspelen',
   microphoneBlocked:
     'De browser heeft de microfoon geblokkeerd. Sta de microfoon voor deze site toe in de adresbalk en druk dan opnieuw op Opnemen.',
+  recordingNotKept: 'De opname is niet bewaard.',
   savedAsWav:
     'Deze browser kan geen {format}-bestanden opslaan; de audio wordt opgeslagen als {name}.',
   damaged: '{name} is leeg of beschadigd.',

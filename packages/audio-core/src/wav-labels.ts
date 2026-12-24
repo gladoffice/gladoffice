@@ -8,7 +8,15 @@
 import type { Label } from './model'
 
 const tag = (bytes: Uint8Array, at: number) => String.fromCharCode(...bytes.subarray(at, at + 4))
-const utf8 = new TextDecoder()
+const utf8 = new TextDecoder('utf-8', { fatal: true })
+/** a label's text: older sound editors write one byte a letter */
+const decode = (bytes: Uint8Array) => {
+  try {
+    return utf8.decode(bytes)
+  } catch {
+    return new TextDecoder('windows-1252').decode(bytes)
+  }
+}
 
 /** the labels a WAV file holds, in time order; none when it has no cue points */
 export function readWavLabels(bytes: Uint8Array): Label[] {
@@ -35,7 +43,7 @@ export function readWavLabels(bytes: Uint8Array): Label[] {
         const raw = bytes.subarray(body + 4, end)
         const zero = raw.indexOf(0)
         if (id === 'labl' || !texts.has(name))
-          texts.set(name, utf8.decode(zero < 0 ? raw : raw.subarray(0, zero)))
+          texts.set(name, decode(zero < 0 ? raw : raw.subarray(0, zero)))
       } else if (inList && id === 'ltxt' && end - body >= 8) {
         lengths.set(view.getUint32(body, true), view.getUint32(body + 4, true))
       }

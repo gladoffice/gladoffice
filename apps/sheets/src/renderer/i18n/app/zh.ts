@@ -282,6 +282,9 @@ export const zh = {
   appAutofillStreaming: '暂不允许向仍在流式加载的区域自动填充。',
   appDvNeedsIndexed: '编辑数据验证需要该工作表先完成索引——稍后再试。',
   appPivotSheetNoDuplicate: '该工作表含数据透视表——暂不支持复制该表。',
+  appDuplicateObjects: '该工作表含切片器、表单控件、嵌入对象或从查询加载的表格——暂不支持复制该表。',
+  appDuplicateVisuals:
+    '保存工作簿并重新打开后，副本会显示其图表、图片和形状，内容与文件中现有的一致。',
   appDuplicateScopedNames: '该工作表含表级定义名称——暂不支持复制该表。',
   appMoveRowsColsUnsaved: '整列移动暂时无法保存到导入的工作簿——整行移动已支持。',
   // Preview / apply / undo
@@ -522,6 +525,7 @@ export const zh = {
   appSavingEdits: '正在保存{count}处编辑…',
   appSaved: '已保存。',
   appSavingAs: '正在保存为{format}…',
+  appThreadsBecameNotes: '已编辑的批注串已另存为备注，不含日期和“已解决”标记：{count}',
   appSaveFailed: '无法保存工作簿。',
   appCfRuleUnsaveable: '这种条件格式规则无法保存到xlsx——请换用其他规则类型。',
   appSaveErrX14Dv: '这个工作表带有扩展(x14)数据验证，暂不支持编辑它的验证规则。',

@@ -16,12 +16,12 @@ The commit above is the clone. The engine packages have moved on since; each has
 | zip-gate     | `6f20ab6380`    | 6             |
 | font-metrics | `6f20ab6380`    | 14            |
 | html2docx    | `6f20ab6380`    | 229           |
-| file-parse   | `6f20ab6380`    | 6             |
+| file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 136           |
 | pptx-engine  | `2490e20db8`    | open          |
 | pptx-ops     | `2490e20db8`    | open          |
 | pptx-render  | `2490e20db8`    | open          |
-| xlsx-gateway | `6f20ab6380`    | 5545          |
+| xlsx-gateway | `6f20ab6380`    | 5585          |
 | docx-engine  | `2490e20db8`    | open          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
@@ -105,9 +105,10 @@ Per engine: file, why, and the test that fails without it.
 ### file-parse
 
 - `src/docx.ts`: one call before the scan. `src/glad/other-text.ts` writes equations, symbols, form
-  dropdowns, WordArt, note numbers, chart titles and SmartArt into the parts as `w:t`, as the AI
-  panel reads Word attachments with it (`packages/ai-web/src/agent-attachments-office.ts`). Test:
-  `tests/glad/other-text.test.ts`.
+  dropdowns and check boxes, WordArt, note numbers, chart titles and SmartArt into the parts as
+  `w:t`, as the AI panel reads Word attachments with it
+  (`packages/ai-web/src/agent-attachments-office.ts`). Test: `tests/glad/other-text.test.ts`.
+- `package.json`: the two packages it uses for them, i18n (note numbers) and math-latex.
 - `tests/docx-text-light.test.ts`: a Wingdings symbol reads as the sign it shows, not as its
   private-use code.
 
@@ -174,6 +175,8 @@ comments, any order of attributes. Upstream's patterns miss those files or write
 - `src/gateway/xlsx-notes.ts`: notes follow moved cells (`src/glad/move-notes.ts`), threads go or become
   notes before upstream's writer sees them (`src/glad/threads.ts`); the notes' own drawing beside a
   header's; strict files; XML reader. Test: `tests/threads-removed.test.ts`.
+- `tests/threaded-comments-sync.test.ts`: a note without a thread's id is an ordinary note, never an
+  edit in its writer's name.
 - `src/gateway/xlsx-drawing-add.ts`, `src/gateway/xlsx-drawing-edit.ts`: a shape's text and a picture's
   source (`src/glad/shape-content.ts`); XML reader. Tests: `tests/xlsx-drawing-shape-edit.test.ts`,
   `tests/picture-replacement.test.ts`.

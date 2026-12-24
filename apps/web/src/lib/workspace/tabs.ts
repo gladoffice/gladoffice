@@ -26,21 +26,14 @@ import {
   linkedTabs,
   moveTab,
   requests,
+  restoredTab,
   scheduleSession,
   workspace,
 } from './state.svelte'
 import type { SaveTypeChoice } from '@gladoffice/ui/file-menu-host'
 import type { ShellToEditor } from '../../protocol'
 import { askClose, askConfirm } from '../dialogs.svelte'
-import {
-  autosave,
-  captureTab,
-  noteBase,
-  recoveryCopy,
-  removeOwnRecovery,
-  restoredFrom,
-  saveTab,
-} from './save'
+import { autosave, captureTab, noteBase, recoveryCopy, removeOwnRecovery, saveTab } from './save'
 import { contentDigest } from './editor'
 import { copyTitle, fileNameFor, renamedTitle, stemOf } from '../../doc-name'
 import { currentLang, t } from '../../i18n/runtime.svelte'
@@ -383,17 +376,21 @@ export async function openWith(tab: Tab, kind: EditorKind, front = false): Promi
  * Home's Open with on a recent file: the file in the chosen editor of its format, which
  * the format opens in from now on; a file already open in a tab reopens in its place.
  */
-export async function openFileWith(file: OfficeFile, kind: EditorKind): Promise<void> {
+export async function openFileWith(
+  file: OfficeFile,
+  kind: EditorKind,
+  options: { background?: boolean } = {},
+): Promise<void> {
   const choice = editorChoiceFor(file.name)
   if (!choice?.editors.includes(kind)) return
   const open = workspace.tabs.find((tab) => tab.file?.id === file.id)
   if (open) {
-    if (open.kind === kind) await openFile(file, { kind })
-    else await openWith(open, kind, true)
+    if (open.kind === kind) await openFile(file, { kind, ...options })
+    else await openWith(open, kind, !options.background)
     return
   }
   rememberEditor(choice, kind)
-  await openFile(file)
+  await openFile(file, options)
 }
 
 /**
@@ -528,17 +525,23 @@ export const closeAllTabs = (): Promise<void> => closeTabs([...workspace.tabs])
 
 /** Close a tab that failed to start and open the same file again. */
 export function retryTab(tab: Tab): void {
-  const { file, seed, recoveryFile, kind, template, templateLang } = tab
-  const dirty = tab.dirty
+  const { file, seed, recoveryFile, kind, template, templateLang, title, dirty, renamed } = tab
   // its editor never showed the recovery copy, so nothing is lost: the copy opens again
   void closeTab(tab, recoveryFile ? { keepRecovery: true } : {}).then(() => {
     if (findTab(tab.id)) return
+    if (recoveryFile) {
+      const saved = {
+        id: crypto.randomUUID(),
+        kind,
+        fileId: recoveryFile.id,
+        title,
+        dirty,
+        renamed,
+      }
+      return void restoredTab(kind, file, recoveryFile, saved, true)
+    }
     const next = createTab(kind, file ?? seed, undefined, true, template, tab.blank, templateLang)
     if (!file) next.seedFromFile()
-    if (recoveryFile) {
-      restoredFrom(next, recoveryFile)
-      next.dirty = dirty
-    }
   })
 }
 
@@ -641,6 +644,7 @@ function armLoading(tab: Tab): void {
     tab.failure = true
     tab.saveOnMount = undefined
     tab.failureLimit = false
+    tab.failureInput = false
     tab.failureStack = undefined
     tab.failureMessage = undefined
   }, 15_000)

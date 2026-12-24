@@ -20,6 +20,8 @@
   "trustedDependencies": [],
   "patchedDependencies": {
     "fflate@0.8.3": "patches/fflate@0.8.3.patch",
+    "rollup@4.62.2": "patches/rollup@4.62.2.patch",
+    "playwright@1.62.1": "patches/playwright@1.62.1.patch",
     "@univerjs/sheets-note-ui@0.25.1": "patches/@univerjs%2Fsheets-note-ui@0.25.1.patch",
     "@univerjs/sheets-ui@0.25.1": "patches/@univerjs%2Fsheets-ui@0.25.1.patch",
     "@univerjs/sheets-formula-ui@0.25.1": "patches/@univerjs%2Fsheets-formula-ui@0.25.1.patch",
@@ -31,7 +33,7 @@
     "format": "node tools/format-changed.mjs --write",
     "format:check": "node tools/format-changed.mjs --check",
     "check:theme-colors": "node tools/check-theme-colors.mjs",
-    "gen:conversions": "bun tools/gen-conversions.ts",
+    "gen:conversions": "bun --define import.meta.glob:Object tools/gen-conversions.ts",
     "gen:glad-fields": "bun tools/gen-glad-fields.ts && prettier --write packages/artboard/src/export/glad-fields.ts packages/artboard/src/export/glad-nested-fields.ts",
     "gen:glad-schema": "bun tools/gen-glad-schema.ts && prettier --write packages/artboard/src/export/glad-schema.json",
     "gen:gladmusic-schema": "bun tools/gen-gladmusic-schema.ts && prettier --write packages/music-core/src/file-schema.json",

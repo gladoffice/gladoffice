@@ -37,11 +37,17 @@ async function inspect(page: Page, kind: IslandKind): Promise<string[]> {
  * Opens the fixture, checks the categories it must still hold after the editor's own save,
  * ticks `extra` besides the defaults, removes them, and inspects the reopened tab again.
  */
-async function inspectAndRemove(page: Page, kind: IslandKind, ext: string, extra: string) {
+async function inspectAndRemove(
+  page: Page,
+  kind: IslandKind,
+  ext: string,
+  extra: string,
+  file = fixture(ext),
+) {
   // the editor opens twice (docs/testing/e2e.md, Timing in tests)
   test.slow()
   await page.goto('/')
-  await openFile(page, fixture(ext))
+  await openFile(page, file)
   const found = await inspect(page, kind)
   expect(found).toContain('properties')
   expect(found).toContain(extra)
@@ -76,6 +82,13 @@ test('Docs inspects and removes hidden data', async ({ page }) => {
 
 test('Sheets inspects and removes hidden data', async ({ page }) => {
   await inspectAndRemove(page, 'sheets', 'xlsx', 'comments')
+})
+
+test("Sheets inspects a workbook under Excel's own password, and again after Remove", async ({
+  page,
+}) => {
+  const file = join(repoRoot, 'e2e/fixtures/protected/excel-own-hidden-data.xlsx')
+  await inspectAndRemove(page, 'sheets', 'xlsx', 'comments', file)
 })
 
 test('Slides inspects and removes hidden data', async ({ page }) => {

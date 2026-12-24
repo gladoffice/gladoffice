@@ -400,6 +400,7 @@ export default {
   Starts: 'البدء',
   'With the page': 'مع الصفحة',
   'On click': 'عند النقر',
+  'On click of {name}': 'عند النقر على {name}',
   Duration: 'المدة',
   Delay: 'التأخير',
   Preview: 'معاينة',

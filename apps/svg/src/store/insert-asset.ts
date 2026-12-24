@@ -9,6 +9,7 @@ import { readSvgFile } from '../io/svg-file'
 import { createGroup } from '../model/factories'
 import type { NodeId, Project, SceneNode } from '../model/types'
 import { AddSnapshotCommand, cloneSnapshot } from './editor-actions'
+import { sourceOf } from './brought-content'
 import type { ClipboardSnapshot, Editor } from './editor.svelte'
 
 /** an inserted asset is at most this share of the artboard, so it fits on it */
@@ -64,7 +65,12 @@ function assetSnapshot(
   })
   // fresh ids, so an asset inserted twice or sharing an id with the drawing stays apart
   return cloneSnapshot(
-    { roots: [group.id], nodes: { ...nodes, [group.id]: group }, parents: { [group.id]: null } },
+    {
+      roots: [group.id],
+      nodes: { ...nodes, [group.id]: group },
+      parents: { [group.id]: null },
+      source: sourceOf(asset, Object.values(nodes)),
+    },
     0,
     '',
   )

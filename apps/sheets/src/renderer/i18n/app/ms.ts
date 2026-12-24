@@ -319,6 +319,10 @@ export const ms = {
   appDvNeedsIndexed:
     'Mengedit pengesahihan data memerlukan helaian ini diindeks sepenuhnya dahulu — cuba lagi sebentar.',
   appPivotSheetNoDuplicate: 'Helaian ini mengandungi Jadual Pangsi — penduaannya belum disokong.',
+  appDuplicateObjects:
+    'Helaian ini mengandungi penghiris, kawalan borang, objek terbenam atau jadual yang dimuatkan daripada pertanyaan — penduaannya belum disokong.',
+  appDuplicateVisuals:
+    'Salinan akan memaparkan carta, gambar dan bentuknya selepas buku kerja disimpan dan dibuka semula, seperti yang terdapat dalam fail sekarang.',
   appDuplicateScopedNames:
     'Helaian ini mempunyai nama tertakrif berskop helaian — penduaan belum disokong.',
   appMoveRowsColsUnsaved:
@@ -581,6 +585,8 @@ export const ms = {
   appSavingEdits: 'Menyimpan {count} suntingan…',
   appSaved: 'Disimpan.',
   appSavingAs: 'Menyimpan sebagai {format}…',
+  appThreadsBecameNotes:
+    'Bebenang komen yang disunting disimpan sebagai nota, tanpa tarikh dan tanda “diselesaikan”: {count}',
   appSaveFailed: 'Tidak dapat menyimpan buku kerja.',
   appCfRuleUnsaveable:
     'Peraturan pemformatan bersyarat ini tidak boleh disimpan ke xlsx — gunakan jenis peraturan lain.',

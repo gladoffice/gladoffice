@@ -339,7 +339,10 @@ describe('audio editor', () => {
       expect(navigator.mediaDevices.getUserMedia).not.toHaveBeenCalled()
       button('Record').click()
       await vi.waitFor(() => expect(host.querySelector('meter')).not.toBeNull())
-      expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalledWith({ audio: true })
+      // no voice processing: it takes a held note for noise and turns it down
+      expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalledWith({
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+      })
       button('Stop recording').click()
       await vi.waitFor(() => expect(host.querySelectorAll('.au-track')).toHaveLength(2))
       expect(stopTrack).toHaveBeenCalled()
