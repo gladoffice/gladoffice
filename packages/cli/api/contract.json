@@ -671,6 +671,7 @@
     "restart_required": 3,
     "setup_failed": 1,
     "sheet_not_found": 1,
+    "stale": 2,
     "target_not_found": 1,
     "unavailable": 4,
     "unknown_command": 1,

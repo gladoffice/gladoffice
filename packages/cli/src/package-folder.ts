@@ -48,6 +48,7 @@ import { DEFAULT_ZIP_LIMITS, type ZipLimits } from '@gladoffice/zip-gate'
 import { assertNotOpen, scopeEnv } from './open-files'
 import { assertAllowed, readInput, realizedPath, writeChecked, writeOutput } from './fs'
 import { nodeDirectory } from './node-directory'
+import { assertFolderUnchanged, noteRead } from './read-files'
 import { CliError, EXIT } from './result'
 import { assertWritable } from './write-guard'
 import type { PackageForm } from './sniff'
@@ -234,8 +235,10 @@ function readEntry(root: string, path: string, cap: number): { data: Uint8Array;
     if (got > cap) throw notPackage(root, `${path} grew past the ${cap} bytes left for it`)
     if (got !== opened.size) throw changed(path)
     const { dev, ino, size, mtimeMs } = opened
+    const data = new Uint8Array(buf.buffer, buf.byteOffset, got)
+    noteRead(path, data)
     return {
-      data: new Uint8Array(buf.buffer, buf.byteOffset, got),
+      data,
       stamp: { dev, ino, size, mtimeMs },
     }
   } finally {
@@ -624,6 +627,7 @@ export async function writePackageFolder(
   // an audio project's: only what GladOffice owns (the platform's writer, as the app's),
   // under the folder's real path; each write and removal checked for a link as it happens
   if (packageMimetype(entries) === GLADAUDIO_MIMETYPE) {
+    assertFolderUnchanged(root)
     const { written, removed } = await writeAudioFolder(nodeDirectory(root, writeOutput), entries)
     return { written, removed }
   }
@@ -737,8 +741,9 @@ export async function writePackageFolder(
   )
   if (reason) throw notPackage(root, `its reader would refuse it as the save leaves it (${reason})`)
 
-  // the folder is not re-checked between the plan and the writes: another program changing
-  // it during a save is out of scope (docs/spec/gladdoc.md, Known limits)
+  // the last look before the writes: past it, another program changing the folder is out of
+  // scope (docs/spec/gladdoc.md, Known limits)
+  assertFolderUnchanged(root)
   // a full disk leaves the folder as it was, as the app's writer (`STAGED_COPY`): the new
   // files, then a copy of each replacing file beside it, and only then the replacements
   const written: string[] = []

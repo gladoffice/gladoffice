@@ -5,6 +5,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { delimiter, join } from 'node:path'
 import { runCli } from '../cli'
+import { absolutePath, realizedPath } from '../fs'
 import { jsonError, type JsonError, type JsonOk } from '../result'
 import type { FileStore } from './files'
 import type { InlineFile } from './tools'
@@ -98,6 +99,24 @@ export async function runJson(argv: string[], ctx: McpContext): Promise<Outcome>
     }
   }
   return parsed.status === 'error' ? { error: parsed } : { ok: parsed }
+}
+
+/** the last call that writes each file, by real path */
+const turns = new Map<string, Promise<unknown>>()
+
+/**
+ * `run` once every earlier call that writes the file at `path` has ended, so that parallel
+ * edits of one file each start from what the one before wrote.
+ */
+export async function inTurn<T>(path: string, ctx: McpContext, run: () => Promise<T>): Promise<T> {
+  const key = realizedPath(absolutePath(path, ctx))
+  const turn = (turns.get(key) ?? Promise.resolve()).then(run, run)
+  turns.set(key, turn)
+  try {
+    return await turn
+  } finally {
+    if (turns.get(key) === turn) turns.delete(key)
+  }
 }
 
 /** Runs `argv` with every inline file written to the scratch dir and passed as `--<option> <path>`; the files are removed afterwards. */

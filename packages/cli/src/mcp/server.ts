@@ -18,6 +18,7 @@ import {
   createContext,
   disposeContext,
   imageBlocks,
+  inTurn,
   runJson,
   runWithInline,
   throttled,
@@ -390,10 +391,11 @@ export async function createMcpServer(
                       .catch(() => undefined),
                 ),
               }
-        const outcome = await withWrites(
-          () => runTool(tool, { ...(args as Record<string, unknown>) }, call),
-          written,
-        )
+        const outcome = await withWrites(() => {
+          const run = () => runTool(tool, { ...(args as Record<string, unknown>) }, call)
+          const target = editedFile(tool, args as Record<string, unknown>)
+          return target === undefined ? run() : inTurn(target, ctx, run)
+        }, written)
         return toResult(outcome, {
           written,
           name: tool.name,
@@ -451,6 +453,14 @@ export async function createMcpServer(
     )
   }
   return server
+}
+
+/** The one file a call writes: `out`, else the file it edits in place. */
+function editedFile(tool: ResolvedTool, args: Record<string, unknown>): string | undefined {
+  // without `out` these write a new file beside their input
+  const besides = tool.command === 'convert' || tool.command === 'export'
+  const target = tool.readOnly ? undefined : (args.out ?? (besides ? undefined : args.file))
+  return typeof target === 'string' && target ? target : undefined
 }
 
 async function runTool(

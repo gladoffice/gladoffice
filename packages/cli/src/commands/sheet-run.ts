@@ -19,6 +19,7 @@ import { patchToStyleEdit, runWorkbookDsl, type DslOutcome } from '../formats/xl
 import type { CellFormatPatch } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import { hasGatewayPayloads, type GatewayPayloads } from '../formats/xlsx-gateway-ops'
 import { readInput, resolveInput, resolveOutput } from '../fs'
+import { noteRead } from '../read-files'
 import {
   docInfoFailures,
   docInfoPatch,
@@ -320,6 +321,7 @@ async function applyOps(
   const { path } = input
   const { ops, aliased } = await canonicalOps(readJsonList(spec, '--ops', ctx), 'sheets')
   const source = readFileSync(input.xlsx)
+  noteRead(input.xlsx, source)
   const mode = batchMode(args)
   const { outcome: r, failures, applied } = await runBatch(source, ops, mode, args, ctx, input.xlsx)
   const info = docInfoPatch(ops)
@@ -546,6 +548,7 @@ async function applyCells(
     )
   }
   const source = readFileSync(input.xlsx)
+  noteRead(input.xlsx, source)
   const { written: r, gladsheet } = await writeSheet(
     input,
     output,

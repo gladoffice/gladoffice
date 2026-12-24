@@ -41,6 +41,7 @@ Branch on `code`, do what `suggestion` says, then resend the batch: a strict app
 - `output_exists` (exit 2): Another `--out`, or `--force` if the user asked to replace
 - `outside_allowed_roots` (exit 2): Stay inside `GLADOFFICE_ALLOWED_ROOTS`; do not try another location
 - `resource_limit` (exit 2): The package has too many or too large parts, an implausible compression ratio or an entry path that escapes the archive; `detail` names the entry and the limit. Do not retry; tell the user
+- `stale` (exit 2): Another program or call changed or deleted the file after this one read it, and nothing was written: read the file again and repeat the edit on what it holds now
 - `conversion_failed` (exit 3): The file could not be processed: retry once; if it fails again tell the user which file
 - `restart_required` (exit 3): gladoffice was updated while the MCP server ran: tell the user to restart the MCP server (or the harness), then call again
 - `unavailable` (exit 4): Not in this installation: `detail.needs` says what is missing (`browser`: a local Chrome, Chromium or Edge, see `detail.install_hint`; `app`: run it in the open tab with `live_tab_execute` when `detail.run_in` says so; `model`; `library:<name>`: use the user's own files). Tell the user what is missing; do not retry as is

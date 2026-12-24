@@ -3,6 +3,7 @@
 import { readAt } from '@gladoffice/platform/file-zip'
 import { PACKAGE_LIMITS } from '../limits'
 import { noteInput } from '../open-files'
+import { noteRead } from '../read-files'
 import { basename, extname } from 'node:path'
 import { officeKind } from '@gladoffice/ooxml-repair'
 import {
@@ -50,6 +51,7 @@ function opened(args: Args, ctx: Ctx, clean = false) {
         { reason: 'resource_limit', suggestion: 'reduce the file size before cleaning it' },
       )
     const bytes = clean ? readAt(fd, 0, size) : undefined
+    if (bytes) noteRead(path, bytes)
     assertOfficeInput(path, extname(path).slice(1).toLowerCase(), kind, {
       source: bytes ?? fd,
       size,

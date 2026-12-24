@@ -50,6 +50,7 @@
 
 ### Added
 
+- The new error code `stale` (exit 2): an edit is not written over a file that another program or command changed or deleted since this one read it, package folders included; it was overwritten without a word. The MCP server runs the edits of one file one after another, so parallel calls all succeed (docs/spec/agent-connector.md, A file changed since it was read).
 - `create --type docx --from x.html` reads the formulas of our own HTML exports (`data-latex`) and MathML that carries its LaTeX as Word equations; the new warning `formulas_as_text` counts the formulas that stay text.
 - `convert x.docx --to txt` writes equations as `$LaTeX$` (`$$LaTeX$$` for a display equation); it dropped them.
 - Pictures: the new warnings `content_not_kept` (what the file holds that a written file does not keep) and `colors_converted` (colours outside sRGB were converted). A JPEG, WebP, PNG or PSD written from an opened file keeps its EXIF and XMP (upright, without the thumbnail), a JPEG, TIFF or PSD its IPTC, a TIFF from a TIFF its text tags and resolution, a PSD from a PSD its resolution, a PNG from a PNG its gamma and primaries, and an RGB colour profile goes with samples that were not converted. A PNG whose EXIF turns it opens upright.
