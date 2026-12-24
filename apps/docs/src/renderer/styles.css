@@ -6405,6 +6405,11 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
   white-space: pre-wrap;
 }
 
+/* a field without a result: its label, which is not text */
+[data-field-label]::before {
+  content: attr(data-field-label);
+}
+
 .doc-ref-field:hover {
   background: var(--docs-paper-field-bg);
 }

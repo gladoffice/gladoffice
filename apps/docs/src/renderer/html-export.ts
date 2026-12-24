@@ -579,7 +579,9 @@ function bookDecls(decls: string[], parentCs: CSSStyleDeclaration): string[] {
     })
 }
 
-const isLeftOut = (el: Element) => hasClass(el, SKIP_CLASSES) && !hasClass(el, KEEP_WIDGET_CLASSES)
+const isLeftOut = (el: Element) =>
+  (hasClass(el, SKIP_CLASSES) && !hasClass(el, KEEP_WIDGET_CLASSES)) ||
+  el.hasAttribute('data-field-label')
 
 const PARAGRAPH = 'p, h1, h2, h3, h4, h5, h6, .doc-li'
 

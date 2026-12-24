@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Fields without a result (docs/spec/docs-source-roundtrip.md, Fields without a result): the
 // page shows a label, the text holds nothing, and the file gets neither.
-import { NO_FIELD_RESULT, parseDocx } from '@gladoffice/docx-engine'
+import { parseDocx } from '@gladoffice/docx-engine'
 import { loadMoreOps } from '@gladoffice/docs-core/ai/more-op-catalog'
 import { executeOps } from '@gladoffice/docs-core/ai/ops'
 import { buildDocumentContext } from '@gladoffice/docs-core/ai/protocol/context'
@@ -13,7 +13,7 @@ import {
   setFieldInstr,
 } from '@gladoffice/docs-core/editor/field-codes'
 import { instrFieldRanges } from '@gladoffice/docs-core/editor/layout-field-decos'
-import { makeGapHfEl } from '@gladoffice/docs-core/editor/hf-dom'
+import { applyHfText, hfEditText } from '@gladoffice/docs-core/editor/hf-text'
 import { collectHeadings } from '@gladoffice/docs-core/editor/headings'
 import { renderTextboxSpec } from '@gladoffice/docs-core/editor/protected-render'
 import { readerContent } from '@gladoffice/docs-core/export-content'
@@ -24,11 +24,17 @@ import { DOMSerializer } from '@tiptap/pm/model'
 import type { Node as PM } from '@tiptap/pm/model'
 import { TextSelection } from '@tiptap/pm/state'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { buildStandaloneHtml } from '../src/renderer/html-export'
 import { appendNoteRuns } from '../src/renderer/note-dom'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { after, editAndSave, finisher, run, saved } from './helpers/checked-save'
 
 beforeAll(() => loadMoreOps())
+const NO_FIELD_RESULT = '\u200b'
+const textIn = (node: PmNode): string =>
+  (node.text ?? '') + (node.content ?? []).map(textIn).join('')
+const labelsIn = (el: HTMLElement) =>
+  [...el.querySelectorAll('[data-field-label]')].map((e) => e.getAttribute('data-field-label'))
 const isEmptyField = (n: PM) => n.type.name === 'docXeMark' && !!n.attrs.kept?.fldXml
 
 const p = (inner: string) => `<w:p>${inner}</w:p>`
@@ -280,17 +286,21 @@ it('the same character in the text of a file, or in a result, is written back', 
   expect(textOf(xml)).toBe(textOf(body).replace('Lead', 'Lead!'))
 })
 
+const RATE = `<w:bookmarkStart w:id="3" w:name="Rate"/>${run('5%')}<w:bookmarkEnd w:id="3"/>`
+
 describe('what a field without a result reads as', () => {
   const heading = '<w:pPr><w:pStyle w:val="Heading1"/></w:pPr>'
   const body =
     p(heading + run('To ') + field('MERGEFIELD Name')) +
-    p(run('See ') + field('REF Total') + field('DATE'))
+    p(run('See ') + field('REF Total') + field('DATE')) +
+    // a SET that Word has run shows nothing either
+    p(run('Set ') + field('SET Rate "5%"', RATE))
 
   it('nothing, to a reader; its label, on the page', async () => {
     await editAndSave(body, (e) => {
       const { doc } = e.state
       const outside = {
-        reader: JSON.stringify(readerContent(e.getJSON() as PmNode)),
+        reader: textIn(readerContent(e.getJSON() as PmNode)),
         words: documentTextForWordCount(doc),
         html: serializeRangeToHtml(e, 0, doc.childCount - 1),
         outline: buildDocumentContext(e),
@@ -298,29 +308,42 @@ describe('what a field without a result reads as', () => {
       }
       for (const text of Object.values(outside)) {
         expect(text).toContain('To')
-        expect(text).not.toMatch(/[«»\u200b]/)
+        expect(text).not.toMatch(/[«»\u200b]|5%/)
       }
-      const labels = [...e.view.dom.querySelectorAll('.doc-field-result')]
-      expect(labels.map((el) => el.textContent)).toEqual(['«Name»', 'Total', ''])
-      expect(
-        [...e.view.dom.querySelectorAll('.doc-field-cached')].map((el) => el.textContent),
-      ).toEqual([NO_FIELD_RESULT, NO_FIELD_RESULT, NO_FIELD_RESULT])
+      expect(labelsIn(e.view.dom)).toEqual(['«Name»', 'Total'])
+      expect(e.view.dom.textContent).not.toMatch(/[«»\u200b]/)
+      expect(buildStandaloneHtml(e.view.dom, { title: 'T' })).not.toMatch(/data-field-label|«|5%/)
     })
   })
 
-  it('its label in a header, which is no text of the header', () => {
-    const runs = [{ text: 'To ' }, { text: NO_FIELD_RESULT, instrField: 'MERGEFIELD Name' }]
-    const value = { text: 'To ', pageNumber: false, paras: [{ runs }] }
-    const el = makeGapHfEl({ kind: 'header', value, pageNo: 1, pageTotal: 1 })
-    expect(el.textContent).toBe('To «Name»')
+  it('a SET that has run keeps its bookmark when its paragraph is edited', async () => {
+    const { xml } = saved(
+      await editAndSave(p(run('Set ') + field('SET Rate "5%"', RATE)), (e) => type(e, '!', 5)),
+    )
+    expect(xml).toMatch(/Set !.*SET Rate "5%".*w:name="Rate"\/>.*5%.*<w:bookmarkEnd/)
+    expect(xml).not.toContain('\u200b')
+  })
+
+  it('a date in a header, in its place when the text beside it is edited', async () => {
+    const headerXml = p(run('On ') + field('DATE \\@ "yyyy"'))
+    const parsed = await parseDocx(await buildDocx({ bodyXml: p(run('x')), headerXml }))
+    const value = { text: '', paras: parsed.headerParas! }
+    expect(hfEditText(value)).toBe('On {DATE}')
+    const { runs } = applyHfText(value, 'Printed on {DATE}').paras![0]!
+    expect(runs.map((r) => [r.instrField, !!r.text])).toEqual([
+      [undefined, true],
+      ['DATE \\@ "yyyy"', true],
+    ])
   })
 
   it('its label in a text box and in a note, which is no text of either', async () => {
-    const empty = { text: NO_FIELD_RESULT, instrField: 'MERGEFIELD Name' }
-    const spec = renderTextboxSpec({ paras: [{ runs: [{ text: 'To ' }, empty] }] })
+    const { blocks } = await parseDocx(
+      await buildDocx({ bodyXml: p(run('To ') + field('MERGEFIELD Name')) }),
+    )
+    const spec = renderTextboxSpec({ paras: [{ runs: blocks[0]!.runs! }] })
     const box = DOMSerializer.renderSpec(document, spec as never).dom as HTMLElement
     expect(box.textContent).toBe('To ')
-    expect(box.querySelector('[data-field-label]')?.getAttribute('data-field-label')).toBe('«Name»')
+    expect(labelsIn(box)).toEqual(['«Name»'])
     const { footnotes } = await parseDocx(
       await buildDocx({
         bodyXml: p(run('Text') + '<w:r><w:footnoteReference w:id="1"/></w:r>'),

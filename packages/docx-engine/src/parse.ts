@@ -375,6 +375,7 @@ import { passOnOpen, type DocumentPass } from './glad/document-pass'
 import {
   dropdownField,
   emptyField,
+  emptyFieldLabel,
   MARKER,
   fieldCharParts,
   fldSimpleAttrs,
@@ -9369,7 +9370,7 @@ function noteParagraphReader(ctx: BuildContext): NoteParagraphReader {
     const base = resolveRunProps(undefined, eff, rctx)
     const runs = pNode
       ? extractRuns(pNode, ctx)
-          .filter((r) => r.text && !r.image)
+          .filter((r) => (r.text || emptyFieldLabel(r)) && !r.image)
           .map((r) => withRaise(noteRunOf(r, r.effective ?? base), r))
       : []
     const sp = effectiveSpacingTwips(eff, rctx.compat)

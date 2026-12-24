@@ -69,6 +69,8 @@ declare module '../notes' {
 
 declare module '../types' {
   interface NoteRun {
+    /** drawn in place of the text a field without a result does not have (display only) */
+    label?: string
     /** raised or lowered by the run or its character style (display only) */
     vertAlign?: 'superscript' | 'subscript'
   }

@@ -158,7 +158,14 @@ export const DocXeMark = Node.create({
     if (!node.attrs.term) {
       const label = emptyFieldLabel(keptRun(node.attrs))
       return label
-        ? ['span', { 'data-field-label': label, title: String(keptRun(node.attrs).instrField) }]
+        ? [
+            'span',
+            {
+              'data-field-label': label,
+              class: 'doc-ref-field',
+              title: String(keptRun(node.attrs).instrField),
+            },
+          ]
         : ['span', { class: 'doc-kept-mark' }]
     }
     return [
