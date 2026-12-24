@@ -629,23 +629,40 @@ menu; there is no page API for more).
 
 - **Checker.** The preload's `spelling(word)` answers synchronously through `webFrame`: `null`
   for a word the checker accepts (or a word over 100 characters), else Chromium's
-  suggestions, an empty list when it has none. Windows and macOS use the system's checker.
+  suggestions, an empty list when it has none. macOS uses the system's checker.
+  Windows does too for the languages it has proofing for, but `webFrame` does not see that
+  checker (electron issue 28684, closed as not planned): it accepts every word, or, with a
+  second language that Hunspell checks, refuses correct words of the first. So on Windows the
+  page draws no line of its own, and the only one is Chromium's, in the editor with the focus.
+  Known limits there: text boxes never have a line, headers and footers only while they are
+  edited; with only system-checked languages the menu's entries (Spelling Language too) never show; with a mix
+  they can show on a correct word.
   Linux uses Chromium's Hunspell dictionaries from our own font site (Linux dictionaries,
   below): the language in use (at first the app language's, Chromium's own choice) is held
   until the no-network switch is read and the request guard is on (`resume()`), then
   downloaded once into the profile, and every tab checks again when it is ready
-  (`spellcheck-dictionary-initialized` sends `spelling-changed`); until then, or when it
-  cannot arrive (offline, the no-network switch), every word is accepted and nothing is
-  marked. Every session Chromium makes starts loading the
+  (`spellcheck-dictionary-initialized` sends `spelling-changed`); until then every word is
+  accepted and nothing is marked, in the other languages in use either. A language whose
+  dictionary cannot arrive (offline, the no-network switch) is dropped for this run when
+  another is left (`spellcheck-dictionary-download-failure`), and tried again at the next
+  start. Every session Chromium makes starts loading the
   app language's Hunspell dictionary at once, and on Linux downloads it (seen 2026-12-13): the
   default session is set up first thing when the app is ready, and the sessions that show no
   page (offline downloads, updates) get no spelling language at all
   (`a session that shows no page loads no dictionary`).
 - **Commands** (`electron/spell.ts`, served by the main process; an editor frame may call
-  them): `spell_languages` answers `{ active, available }`, both empty on macOS (whose
-  checker picks the language itself and ignores the setter);
+  them): `spell_languages` answers `{ active, available, words }`, the first two empty on
+  macOS (whose checker picks the language itself and ignores the setter); `words` are the
+  user's added words, which `webFrame.isWordMisspelled` goes on refusing (seen 2026-12-23,
+  Electron 45.7.0), so the page accepts them itself, in every tab and after a restart;
   `spell_set_languages { languages }` (at most 32 codes) keeps only available ones, sets them
-  when any is left and answers like `spell_languages`, and sets nothing on macOS;
+  when any is left and answers the languages, and sets nothing on macOS.
+  The choice is kept in `spelling.json` in the config folder. Clear all data deletes it as its last
+  step, after removing the added words and setting the app's language again. Each
+  start sets it again, or without one the language in use: the sessions without spelling save
+  their empty list in the same profile and, with it, that spelling is off, and Electron then
+  restores the app's language but not the switch, so a chosen language was gone and nothing was
+  marked (seen 2026-12-23);
   `spell_add_word { word }` adds the trimmed word (1 to 100 characters) to the session's
   dictionary. The dictionary download URL is our own site on every system: Windows also
   falls back to a Hunspell download for a language the system has no proofing for, from the
@@ -658,7 +675,11 @@ menu; there is no page API for more).
   row); the text beside the body is read whole. A block's inline runs are read as one text,
   so a word split by formatting is one word. Words come from `Intl.Segmenter`; each distinct
   word is asked once, until a word is added or the languages change; the word at the caret is
-  left alone while it is typed; at most 2,000 words are marked. The lines follow Review ›
+  left alone while it is typed; at most 2,000 words are marked. Chromium marks the words of an
+  editor with the focus too, and does not take its line back when a language is added: while
+  ours are drawn its line is hidden (`::spelling-error` under `[data-own-spelling]`), so no word
+  has two (seen 2026-12-23 in the packaged app; under Playwright Chromium draws none, so only a
+  run with real input shows it). On Windows ours are not drawn and Chromium's stays (Checker). The lines follow Review ›
   Spelling and the large-document switch, and redraw 120 ms after an edit, a scroll, a
   resize or a caret move. UI labels (`[spellcheck="false"]` other than an editor,
   `[aria-hidden="true"]`) are skipped.
@@ -687,15 +708,24 @@ menu; there is no page API for more).
 Acceptance: `electron/spell.test.ts` (`Linux offers and sets the languages our own dictionaries serve, keeping the one in use`,
 `Hunspell dictionaries come from our own site only, on Windows as on Linux`, `macOS offers
 no language menu, as its checker picks the language itself`, `only available spelling
-languages are set`, `Add to Dictionary adds the trimmed word`, `a word added or a language
+languages are set`, `the chosen languages come back at the next start, whatever Chromium
+kept`, `spelling is turned on again at each start, though no language was ever chosen`,
+`a language whose dictionary cannot be downloaded is dropped until the next start`, `Clear all
+data forgets the added words and goes back to the app's language`,
+`Add to Dictionary adds the trimmed word`, `a word added or a language
 set tells every open tab to check again`: the main process sends `spelling-changed`, and each
 tab clears its cached answers and draws again),
 `apps/docs/tests/desktop-spelling.test.ts` (`misspelled words in body, header and text box
 text get the spelling highlight`, `the word at the caret is not marked while it is typed`,
 `only blocks near the window are read`, `no spelling marks without the desktop checker`, `a suggestion replaces the word as one
-undoable edit`, `the spelling entries lead the context menu with Add to Dictionary and the
+undoable edit`, `a word added to the dictionary loses its line, though the checker still
+refuses it`, `our lines replace Chromium's, but on Windows only Chromium's shows`, `the spelling entries lead the context menu with Add to Dictionary and the
 languages`), `e2e/desktop/spell.spec.ts` (`spelling on Linux: the commands offer the hosted
-languages and set one`), `tools/tests/spell-dicts.test.mjs` (`each language's newest
+languages and set one`, `a misspelled word gets a red line and a suggestion, with a dictionary
+from our own site only`, `a language whose dictionary cannot arrive leaves the others
+checking`, `Clear all data forgets the added words and the chosen languages`, `a restart marks
+words though no language was ever chosen`, `a second spelling language checks too, and both work offline once
+downloaded`: the published dictionaries, the painted line and Chromium's net log), `tools/tests/spell-dicts.test.mjs` (`each language's newest
 dictionary is served, without the test language`), `tools/tests/check-web-build-packs.test.mjs`
 (`the spelling dictionaries are checked on the first font site`), the web notices' test
 (`the spelling dictionaries' licences are listed with their sources`).

@@ -201,6 +201,7 @@ function mainWindow(): BrowserWindow {
 }
 
 const windowState = () => join(app.getPath('userData'), 'window-state.json')
+const spellingFile = () => join(app.getPath('userData'), 'spelling.json')
 
 function caller(event: IpcMainEvent | IpcMainInvokeEvent): Caller {
   const frame = event.senderFrame
@@ -585,6 +586,7 @@ function serveCommands(
       await offline?.setNoNetwork(false)
       spellingNetwork(session.defaultSession, true)
       updating.forget(join(getAppCacheDir(), UPDATER_CACHE))
+      await spelling.forget(app.getLocale())
     },
     quickbar_settings: () => quickbar?.settings(),
     quickbar_set_shortcut: (shortcut: string | null) => quickbar?.setShortcut(shortcut),
@@ -659,7 +661,7 @@ if (!app.requestSingleInstanceLock()) {
     .whenReady()
     .then(async () => {
       // before any other session is made: each starts loading a dictionary at once (spell.ts)
-      const spelling = spellCommands(session.defaultSession, process.platform, () =>
+      const spelling = spellCommands(session.defaultSession, process.platform, spellingFile(), () =>
         send('spelling-changed', null),
       )
       protocol.handle('app', (request) => serveApp(folders.app, CSP, request))
@@ -674,6 +676,9 @@ if (!app.requestSingleInstanceLock()) {
       // a dictionary that arrives after the tabs asked: their answers were "accepted"
       session.defaultSession.on('spellcheck-dictionary-initialized', () =>
         send('spelling-changed', null),
+      )
+      session.defaultSession.on('spellcheck-dictionary-download-failure', (_, language) =>
+        spelling.downloadFailed(language),
       )
       spelling.resume()
       // the page has its own menus and shortcuts: Electron's default menu would add Reload and
