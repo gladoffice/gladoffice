@@ -40,9 +40,14 @@ function table(name: string) {
   return t
 }
 
+/** The place of a child `name` in `container`: alternatives of one another, of which there is one
+ * at most (a solid and a gradient fill), have the same. */
+export const slotOf = (container: string, name: string): number | string =>
+  table(container)?.get(name) ?? name
+
 /** Put `el`'s children in schema order; a child the table does not know stays after its
  * preceding sibling. Returns true when it moved something. */
-function order(el: El): boolean {
+export function order(el: El): boolean {
   const ranks = table(el.name)
   if (!ranks) return false
   const els = children(el)
@@ -178,8 +183,13 @@ function gridXml(tbl: El): string {
 export function shapeIds(root: El, prefix: 'p' | 'xdr'): void {
   const nv = /^(p|xdr):nv(Sp|Pic|GrpSp|CxnSp|GraphicFrame)Pr$/
   const nextId = idAllocator(ids(root, `${prefix}:cNvPr`))
+  // the two branches of a markup-compatibility block are one shape, so Office gives them one id
+  const fallbacks = walk(root).filter((el) => el.name === 'mc:Fallback')
+  const again = new Set(fallbacks.flatMap((el) => walk(el)))
   for (const el of walk(root)) {
     if (!nv.test(el.name) || !el.name.startsWith(prefix + ':')) continue
+    const label = again.has(el) && child(el, `${prefix}:cNvPr`)
+    if (label && attr(label, 'id')) continue
     nextId(ensure(el, `${prefix}:cNvPr`, `<${prefix}:cNvPr/>`, true), 'Shape')
   }
   // a picture needs its spPr (it may be empty)

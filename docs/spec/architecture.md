@@ -584,13 +584,14 @@ read is read by fflate`.
     (`a:xfrm` from `wp:extent`, a `rect` preset) gets them, as in the file the owner's
     Word accepted; duplicate or missing `wp:docPr` ids are renumbered across the
     document's parts (the first use keeps its id). PowerPoint and Excel shapes without
-    `p:cNvPr` / `xdr:cNvPr`, or with a repeated id within their part, get a new id;
-    a picture without `spPr` gets an empty one.
+    `p:cNvPr` / `xdr:cNvPr`, or with a repeated id within their part, get a new id, but a
+    shape and its `mc:Fallback` share one id on purpose and keep it (`leaves a shape's
+fallback the id of the shape`); a picture without `spPr` gets an empty one.
   - child order of the property containers Office validates strictly (`w:pPr`,
     `w:rPr`, `w:sectPr`, `w:tblPr`, `w:trPr`, `w:tcPr`, `w:tblBorders`, `w:tcBorders`,
     `w:pBdr`, `w:numPr`, `w:lvl`, `wp:inline`, `wp:anchor`, `pic:pic`, `pic:nvPicPr`,
     `a:spPr` and every `*:spPr`, `a:bodyPr`, `a:pPr`/`a:lvlNpPr`, `a:rPr`/`a:defRPr`/
-    `a:endParaRPr`, `p:sp`, `p:pic`, `x:worksheet`, `x:sheetPr`, `x:row`, `x:c`). The
+    `a:endParaRPr`, `a:ln`, `a:effectLst`, `a:tcPr`, `p:sp`, `p:pic`, `x:worksheet`, `x:sheetPr`, `x:row`, `x:c`). The
     order table (`src/order.json`, about 3 KB) is generated from the ISO/IEC 29500-4
     Transitional schemas by `packages/ooxml-repair/tools/gen-order.mjs` and committed;
     a child the table does not know (an extension) stays after its predecessor.

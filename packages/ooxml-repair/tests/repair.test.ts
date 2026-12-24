@@ -355,6 +355,13 @@ describe('repairPptx and repairXlsx', () => {
     expect(out).toContain('<p:spPr><a:xfrm/><a:ln/></p:spPr>')
   })
 
+  it("leaves a shape's fallback the id of the shape", () => {
+    const pic = (id: number, name: string) =>
+      `<p:pic><p:nvPicPr><p:cNvPr id="${id}" name="${name}"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:spPr/></p:pic>`
+    const slide = `<p:sld ${P} ${A} xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><p:cSld><p:spTree><mc:AlternateContent><mc:Choice Requires="p14">${pic(6, 'Ink')}</mc:Choice><mc:Fallback>${pic(6, 'Ink')}</mc:Fallback></mc:AlternateContent></p:spTree></p:cSld></p:sld>`
+    expect(repairPptx({ 'ppt/slides/slide1.xml': strToU8(slide) })).toEqual({})
+  })
+
   it('puts worksheet children in order (default namespace)', () => {
     const sheet = `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData/><mergeCells count="1"><mergeCell ref="A1:B1"/></mergeCells><cols><col min="1" max="1" width="9"/></cols></worksheet>`
     const out = text(
