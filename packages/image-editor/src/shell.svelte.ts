@@ -315,8 +315,13 @@ export async function mountEditor(
       { ...decoded.scaled, scaledWidth: decoded.pixels.width, scaledHeight: decoded.pixels.height },
     ])
   if (decoded?.truncated) notes.push(['truncated'])
-  if (notes.length || loses.length) void sayOnce(notes, loses)
-  async function sayOnce(notes: [Key, Params?][], loses: readonly Loss[] = []) {
+  const flattened = decoded?.flattened ?? []
+  if (notes.length || loses.length || flattened.length) void sayOnce(notes, loses, flattened)
+  async function sayOnce(
+    notes: [Key, Params?][],
+    loses: readonly Loss[] = [],
+    flattened: readonly string[] = [],
+  ) {
     await new Promise((resolve) => setTimeout(resolve, 0))
     const code = uiLang(props.lang)
     const strings = await stringsFor(code)
@@ -325,6 +330,8 @@ export async function mountEditor(
       const { lossText } = await import('./formats/loss-text')
       parts.push(await lossText(loses, code, !context.linked))
     }
+    if (flattened.length)
+      parts.push(await (await import('./formats/loss-text')).flattenedText(flattened, code))
     const message = parts.join(' ')
     const { default: Notice } = await import('./formats/Notice.svelte')
     props.editor?.openDialog(Notice, { message })
