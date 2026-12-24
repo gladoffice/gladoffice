@@ -67,7 +67,7 @@ async function attachedPdf(context: PdfOpContext, index: number) {
 export const PDF_PAGE_FILE_OPS: readonly PdfOpDefinition[] = [
   {
     tool: PDF_PAGES_INSERT_FILE_TOOL,
-    needs: ['modify'],
+    needs: ['assemble'],
     effect: 'source-edit',
     attachments: true,
     async execute(input, context) {
@@ -88,7 +88,7 @@ export const PDF_PAGE_FILE_OPS: readonly PdfOpDefinition[] = [
   },
   {
     tool: PDF_PAGES_REPLACE_TOOL,
-    needs: ['modify'],
+    needs: ['assemble'],
     effect: 'source-edit',
     attachments: true,
     async execute(input, context) {

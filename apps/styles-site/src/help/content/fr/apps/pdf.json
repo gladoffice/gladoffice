@@ -131,7 +131,7 @@
     },
     {
       "q": "Le caviardage est-il sûr ?",
-      "a": "Oui. Le caviardage retire du fichier les textes et images sous le rectangle noir au lieu de simplement les couvrir. Vérifiez-le en recherchant les mots retirés dans le PDF enregistré."
+      "a": "Oui. Le caviardage retire du fichier les textes et images sous le rectangle noir au lieu de simplement les couvrir. Vérifiez-le en recherchant les mots retirés dans le PDF enregistré. Une trace peut subsister : une police intégrée au PDF conserve le dessin de toutes les lettres qu’elle contenait au départ. Une personne qui examine le fichier peut donc voir quelles lettres le texte retiré utilisait, mais pas les mots."
     },
     {
       "q": "La commande Signer produit-elle une signature numérique ?",

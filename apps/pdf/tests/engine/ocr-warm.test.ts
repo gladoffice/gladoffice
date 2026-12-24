@@ -65,7 +65,7 @@ afterEach(() => {
 
 async function scannedPage(): Promise<PdfDocument> {
   const doc = await PdfDocument.open(await makeFixture('text'));
-  rasterizePage(doc, 0, 72);
+  await rasterizePage(doc, 0, 72);
   return doc;
 }
 

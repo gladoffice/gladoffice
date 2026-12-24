@@ -220,6 +220,8 @@ export default {
   'dialogs.error.unsupportedSecurity': '“{name}” يستخدم معالج حماية غير مدعوم.',
   'dialogs.error.outOfMemory':
     '“{name}” كبير جدًا بحيث لا يمكن فتحه بالذاكرة المتاحة. أغلق علامات التبويب الأخرى وحاول مرة أخرى.',
+  'dialogs.error.tooLarge':
+    'ستكون النتيجة أكبر من أن تُحفظ، لذلك لم يتغير شيء. قسّم ملف PDF ثم أعد المحاولة مع كل جزء على حدة.',
   'dialogs.error.unexpected': 'تعذّر إكمال هذه العملية. حاول مرة أخرى.',
   'dialogs.error.copyNotAllowed': 'لا تسمح أذونات ملف PDF هذا بنسخ صفحاته من دون كلمة مرور المالك.',
   'dialogs.error.copyDetails': 'الإبلاغ على GitHub',
@@ -378,8 +380,11 @@ export default {
     'يزيل كل كائن نصي ومتجهي في تلك الصفحات حتى لا يمكن استرداد أي شيء، على حساب إمكانية البحث في النص.',
   'dialogs.applyRedactions.submit': 'تطبيق',
   'dialogs.applyRedactions.done': 'تم تطبيق {count} علامة حجب.',
+  'dialogs.applyRedactions.pictures':
+    'تم التحويل إلى صور لأن علامة هناك تمس أكثر من النص العادي والخطوط: الصفحات: {pages}',
+  'dialogs.applyRedactions.removed': 'أُزيلت أيضًا حقول النماذج والتعليقات: {items}',
   'dialogs.applyRedactions.elsewhere': 'لا يزال النص المحجوب موجودًا في: {places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': 'لم يتم البحث في: {places}',
   'dialogs.removeMetadata.signed':
     'ملف PDF هذا موقّع رقميًا. تؤدي إزالة بياناته الوصفية إلى إعادة كتابة الملف بالكامل، فتصبح توقيعاته غير صالحة.',
   'dialogs.createId.title': 'هوية رقمية جديدة',

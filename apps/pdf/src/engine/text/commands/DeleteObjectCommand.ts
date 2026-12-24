@@ -15,6 +15,8 @@ import {
 interface CapturedPtr {
   ptr: number;
   containerPtr: number;
+  /** Its place in the page's object list, -1 when it is inside a form. */
+  index: number;
 }
 
 export class DeleteObjectCommand implements Command {
@@ -43,16 +45,18 @@ export class DeleteObjectCommand implements Command {
       this.removedRun = run;
       const memberPtrs = collectMemberPtrs(run);
       const containerByPtr = collectContainersByPtr(run);
-      const seen = new Set<number>();
-      this.cachedPtrs = [];
-      for (const ptr of memberPtrs) {
-        if (!ptr || seen.has(ptr)) continue;
-        seen.add(ptr);
-        this.cachedPtrs.push({
+      const m = doc.module;
+      const objects = Array.from({ length: m.FPDFPage_CountObjects(page.pagePtr) }, (_, i) =>
+        m.FPDFPage_GetObject(page.pagePtr, i),
+      );
+      this.cachedPtrs = [...new Set(memberPtrs)]
+        .filter((ptr) => ptr)
+        .map((ptr) => ({
           ptr,
           containerPtr: containerByPtr.get(ptr) ?? run.containerPtr,
-        });
-      }
+          index: objects.indexOf(ptr),
+        }))
+        .sort((a, b) => a.index - b.index);
     }
     removeMemberPtrs(
       doc.module,
@@ -73,11 +77,13 @@ export class DeleteObjectCommand implements Command {
     const formMod = m as unknown as {
       FPDFFormObj_InsertObject?: (form: number, obj: number) => boolean;
     };
-    // Re-insert every captured sub-object.
-    for (const { ptr, containerPtr } of this.cachedPtrs) {
+    // Re-insert every captured sub-object, the lowest first, so each index holds again.
+    for (const { ptr, containerPtr, index } of this.cachedPtrs) {
       if (!ptr) continue;
       try {
-        if (containerPtr && formMod.FPDFFormObj_InsertObject) {
+        if (index >= 0) {
+          m.FPDFPage_InsertObjectAtIndex(page.pagePtr, ptr, index);
+        } else if (containerPtr && formMod.FPDFFormObj_InsertObject) {
           formMod.FPDFFormObj_InsertObject(containerPtr, ptr);
         } else {
           m.FPDFPage_InsertObject(page.pagePtr, ptr);
@@ -93,5 +99,9 @@ export class DeleteObjectCommand implements Command {
     }
     page.markDirty();
     page.markNeedsGenerate();
+  }
+
+  revertedExactly(): boolean {
+    return this.cachedPtrs.every(({ index }) => index >= 0);
   }
 }

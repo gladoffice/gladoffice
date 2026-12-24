@@ -200,15 +200,32 @@ export function ensurePageRead(pageIndex: number): void {
   }
 }
 
-/** Serialise the current document through the editor when it is attached. */
+/** What a box reads while an input method composes a word in it, and the box's edit. */
+let composed: { text: string; edit(text: string): void } | null = null;
+let composedIn: unknown = null;
+export const setComposed = (word: typeof composed): void => {
+  composed = word;
+  composedIn = documentStore.getState().doc;
+};
+
+/** Land the word being composed as it stands: the input method goes on, and its end is the next edit. */
+export function commitComposition(): void {
+  const word = composed;
+  composed = null;
+  // another document may have the same run ids
+  if (word && composedIn === documentStore.getState().doc) word.edit(word.text);
+}
+
 /** Waits until text edits held for a font have landed; false when one was dropped. */
 export async function settleTextEdits(): Promise<boolean> {
+  commitComposition();
   for (let pending = pendingTextEdits; pending; pending = pendingTextEdits) {
     if (!(await pending)) return false;
   }
   return true;
 }
 
+/** Serialise the current document through the editor when it is attached. */
 export async function currentDocumentBytes(): Promise<Uint8Array | null> {
   const expectedDocument = documentStore.getState().doc;
   if (!(await settleTextEdits())) return null;
