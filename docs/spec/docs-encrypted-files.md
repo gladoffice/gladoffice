@@ -81,13 +81,15 @@ Only a file named as an Office package is taken for a protected one: a `.msg` wi
 attachment or an `.xls` that embeds one holds the same stream name and opens as ever. A
 workbook under Excel's own password (`VelvetSweatshop`: Excel opens it without asking) opens
 without asking here too, is saved under it again, and no notice speaks
-of a password that nobody set. A file that no password opens (rights management, an unknown
+of a password that nobody set. `docx-crypto` alone knows that password (`unaskedPassword`,
+`openUnasked`). A file that no password opens (rights management, an unknown
 encryption) is refused before any prompt, in Docs too, and the prompt forgets the password as
 it closes. A protected `.xltx`, `.xltm`, `.potx`, `.potm` or `.ppsm`, which would open as a new
 document, and Inspect document on a protected file say that the file is protected with a password.
 
 Nobody sees a hidden editor (Batch convert, Office files to PDF), so there every encrypted
-file, a Word one too, fails at once and says that it is protected with a password.
+file, a Word one too, fails at once and says that it is protected with a password; a workbook
+under Excel's own password is converted as any other.
 
 ## Old formats
 
@@ -152,6 +154,9 @@ Acceptance criteria:
   (`apps/docs/tests/protected-file.test.ts`)
 - `a file with a password fails with that reason instead of an unseen prompt`
   (`apps/web/tests/hidden-editor.test.ts`)
+- `a workbook under Excel's own password opens unseen, as the package inside`
+  (`apps/web/tests/hidden-editor.test.ts`),
+  `a template under Excel's own password opens as any other` (`apps/web/tests/templates.test.ts`)
 - `a template with a password says so` (`apps/web/tests/templates.test.ts`),
   `a document with a password says that it cannot be inspected`
   (`apps/web/tests/components/hidden-data-dialog.test.ts`),

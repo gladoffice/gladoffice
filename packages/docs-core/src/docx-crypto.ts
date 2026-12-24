@@ -414,6 +414,22 @@ function writeContainer(source: CFB.CFB$Container, info: Uint8Array, pkg: Uint8A
 }
 
 /**
+ * The password to try before anybody is asked: Excel's own, of workbooks that open there
+ * without a question (MS-OFFCRYPTO 2.4.2.3).
+ */
+export const unaskedPassword = (name: string): string | undefined =>
+  /\.xl\w+$/i.test(name) ? 'VelvetSweatshop' : undefined
+
+/** An encrypted `file` with the package inside, when it opens without a question. */
+export async function openUnasked<T extends { name: string; bytes: Uint8Array }>(
+  file: T,
+): Promise<T | undefined> {
+  const password = unaskedPassword(file.name)
+  const opened = password && (await decryptDocx(file.bytes, password).catch(() => undefined))
+  return opened ? { ...file, bytes: opened.plain } : undefined
+}
+
+/**
  * Decrypt an encrypted Word file. Throws DocxCryptoError: `wrong-password` (ask
  * again), `unsupported` (another scheme) or `damaged`. Without a password a file that has
  * one is `wrong-password`, so `unsupported` is known before anybody is asked.

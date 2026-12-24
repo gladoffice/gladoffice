@@ -53,7 +53,12 @@ export const isTemplate = (name: string) => extension(name) in TEMPLATES
 export async function fromTemplate(file: OfficeFile): Promise<OfficeFile> {
   const template = TEMPLATES[extension(file.name)]
   if (!template) return file
-  if (isProtectedPackage(file)) throw new Error(await openErrorText(currentLang(), 'needsPassword'))
+  if (isProtectedPackage(file)) {
+    const { openUnasked } = await import('@gladoffice/docs-core/docx-crypto')
+    const opened = await openUnasked(file)
+    if (!opened) throw new Error(await openErrorText(currentLang(), 'needsPassword'))
+    file = opened
+  }
   const [{ unzipSync, zipSync, strFromU8, strToU8 }, { assertZipInflatesWithinLimits }] =
     await Promise.all([import('fflate'), import('@gladoffice/zip-gate')])
   // the engines' zip bomb limits, before anything is inflated in memory

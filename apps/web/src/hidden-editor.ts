@@ -135,7 +135,13 @@ export async function openHidden(
   const { signal } = options
   if (signal?.aborted) throw aborted()
   // nobody sees a password prompt here
-  if (isProtectedPackage(file)) throw failed(await openErrorText(options.lang, 'needsPassword'))
+  if (isProtectedPackage(file)) {
+    const { openUnasked } = await import('@gladoffice/docs-core/docx-crypto')
+    const opened = await openUnasked(file)
+    if (!opened) throw failed(await openErrorText(options.lang, 'needsPassword'))
+    file = opened
+    if (signal?.aborted) throw aborted()
+  }
   const notes: string[] = []
   // every running step rejects at once on abort or dispose
   const running = new Set<(error: unknown) => void>()

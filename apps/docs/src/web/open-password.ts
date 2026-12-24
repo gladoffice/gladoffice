@@ -3,7 +3,12 @@
 // the editor mounts (docs/spec/docs-encrypted-files.md).
 import { flushSync, mount, unmount } from 'svelte'
 import type { OfficeFile } from '@gladoffice/platform'
-import { decryptDocx, DocxCryptoError, type DecryptedDocx } from '@gladoffice/docs-core/docx-crypto'
+import {
+  decryptDocx,
+  DocxCryptoError,
+  unaskedPassword,
+  type DecryptedDocx,
+} from '@gladoffice/docs-core/docx-crypto'
 import type { Lang } from '@gladoffice/i18n'
 import { translate } from '@gladoffice/docs-core/i18n/locale'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
@@ -99,9 +104,6 @@ function askOpenPassword<T>(
   }
 }
 
-/** Excel's own password, of workbooks that open there without asking (MS-OFFCRYPTO 2.4.2.3) */
-const EXCEL_OWN = 'VelvetSweatshop'
-
 /**
  * Ask for `file`'s password and decrypt it; `failure` says why it cannot be decrypted at all.
  * `showing` hears when the prompt is there: not for a workbook under Excel's own password, nor
@@ -125,9 +127,8 @@ export const decryptAsked = (
   }
   let prompt: OpenPasswordPrompt<DecryptedDocx> | undefined
   let closed = false
-  const unasked = /\.xl\w+$/i.test(file.name) ? EXCEL_OWN : undefined
   return {
-    result: attempt(unasked, WRONG_PASSWORD).then((opened) => {
+    result: attempt(unaskedPassword(file.name), WRONG_PASSWORD).then((opened) => {
       if (opened !== WRONG_PASSWORD) return opened
       if (closed) return null
       prompt = askOpenPassword(container, file.name, lang, attempt)

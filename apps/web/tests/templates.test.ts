@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
@@ -39,6 +40,15 @@ describe('templates open as new documents', () => {
     const bytes = new Uint8Array(readFileSync(book))
     const file = { id: 'a', name: 'Budget.xltx', bytes, mimeType: '', lastModified: 1 }
     await expect(fromTemplate(file)).rejects.toThrow(/protected with a password/)
+  })
+
+  it("a template under Excel's own password opens as any other", async () => {
+    const book = resolve(__dirname, '../../../e2e/fixtures/protected/excel-own.xlsx')
+    const bytes = new Uint8Array(readFileSync(book))
+    const file = { id: 'a', name: 'Budget.xltx', bytes, mimeType: '', lastModified: 1 }
+    const doc = await fromTemplate(file)
+    expect(doc.name).toBe('Budget.xlsx')
+    expect(Object.keys(unzipSync(doc.bytes))).toContain('xl/workbook.xml')
   })
 
   it('a template whose part inflates past its declared size is refused before unzipping', async () => {
