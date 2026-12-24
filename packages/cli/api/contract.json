@@ -663,6 +663,7 @@
     "live_unavailable": 4,
     "missing_argument": 1,
     "newer_format": 2,
+    "not_writable": 2,
     "op_rejected": 1,
     "out_of_range": 1,
     "output_exists": 2,

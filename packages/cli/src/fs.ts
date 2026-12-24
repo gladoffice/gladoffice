@@ -267,6 +267,17 @@ async function officeRepaired(abs: string, bytes: Uint8Array | string) {
   }
 }
 
+/** A refused write as an error on the file asked for; the system's names the temporary one. */
+function writeRefused(err: unknown, abs: string): unknown {
+  if (!['EACCES', 'EPERM', 'EROFS'].includes((err as NodeJS.ErrnoException).code ?? '')) return err
+  return new CliError(
+    EXIT.file,
+    `cannot write ${abs}: its folder is read-only or not yours to write to`,
+    undefined,
+    { reason: 'not_writable', suggestion: 'choose an --out path in a folder you can write to' },
+  )
+}
+
 /**
  * Same-directory temp file + rename: an interrupted `apply` leaves the old
  * file or the new one, never a truncated one. A file the command read is replaced only
@@ -308,7 +319,7 @@ export function writeOutput(
     } else replaceWith(tmp, abs, mode)
   } catch (err) {
     rmSync(tmp, { force: true })
-    throw err
+    throw writeRefused(err, asked)
   }
   // written once, the file is this command's own: a second write replaces it
   scope?.creates.delete(asked)
@@ -357,7 +368,7 @@ function replaceWith(tmp: string, abs: string, mode: number | undefined): void {
 export interface OutputOptions {
   /** used when `spec` is absent (edit in place, derived name) */
   fallback?: string
-  /** the user passed --force: overwrite an existing output, write a GUI-open file */
+  /** the user passed --force: overwrite an existing output (never a file open in the app) */
   force?: boolean
   /** Refuse an existing output unless forced. 'required' always needs a new path. */
   fresh?: boolean | 'required'
@@ -391,7 +402,11 @@ export function resolveOutput(
   if (opts.fresh && !opts.force && exists) throw outputExists(abs)
   // checked again when the bytes are written (writeOutput): nothing may have appeared there
   if (!exists && !opts.force) writes.getStore()?.creates.add(abs)
-  mkdirSync(dirname(abs), { recursive: true })
+  try {
+    mkdirSync(dirname(abs), { recursive: true })
+  } catch (err) {
+    throw writeRefused(err, abs)
+  }
   return abs
 }
 
