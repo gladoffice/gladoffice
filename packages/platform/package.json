@@ -68,6 +68,7 @@
     "./region-settings": "./src/region-settings.ts",
     "./motion-level": "./src/motion-level.ts",
     "./playback": "./src/playback.ts",
+    "./with-beat": "./src/with-beat.ts",
     "./yield-to-main": "./src/yield-to-main.ts",
     "./slices": "./src/slices.ts",
     "./worker-task": "./src/worker-task.ts",

@@ -26,7 +26,7 @@ import {
 } from '@gladoffice/audio-core/recovery-source'
 import { soundInfo, tagLoss } from '@gladoffice/audio-core/tags-file'
 import { inSlices } from '@gladoffice/platform/slices'
-import { withBeat } from './alive'
+import { withBeat } from '@gladoffice/platform/with-beat'
 import type { AudioController } from './controller.svelte'
 import { encode } from './encode/save'
 import type { FormatId } from './formats'
