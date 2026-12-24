@@ -5,6 +5,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { pickColor } from './color-field'
 import { allowClipboard, clipboardTestOptions, editor, fallbackFileApis } from './helpers'
+import { carryPictures } from './helpers/clipboard'
 
 test.use(clipboardTestOptions)
 
@@ -71,6 +72,7 @@ test('select, move, undo: the outline comes back with the pixels', async ({ page
 test('a cut selection pastes back in the same place', async ({ page, context, browserName }) => {
   test.skip(browserName === 'webkit', "Linux WebKit's clipboard cannot be read")
   await allowClipboard(context)
+  await carryPictures(page)
   const { root, canvas } = await open(page)
   await page.keyboard.press('m')
   await drag(page, canvas, [0.25, 0.25], [0.35, 0.4])
