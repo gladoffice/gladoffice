@@ -1052,6 +1052,17 @@ chunk goes wherever its worker goes, its lazy parts too`.
      once), so Docs' editor extension list held an undefined extension once on CI.
      Acceptance (`packages/docs-core/tests/extensions-load-order.test.ts`):
      `no module the editor extensions come from sits in an import cycle`.
+  10. A chunk an editor can reach, by any chain of imports and import()s, never loads the
+      shell's chunk: `apps/web/src/main.ts` would start a second shell inside the editor's
+      frame. Rollup 4.62.2 grouped so on 2026-12-24 (Docs' picture tools, the document
+      library and Export in Design loaded the shell): it noted an import() only for the first
+      importer it met, so a part several editors load kept the promise "already loaded" after
+      another importer had broken it, and joined modules of the shell alone.
+      `patches/rollup@4.62.2.patch` notes every importer; a new Rollup version needs the patch
+      again unless its `analyzeModuleGraph` does so itself. `shellInEditorErrors` in
+      `tools/check-web-build/graph.mjs` fails a build that breaks the rule and prints the
+      chain. Acceptance (`tools/tests/check-web-build.test.mjs`):
+      `no chunk an editor can reach loads the shell's start`.
 - **Compressed sizes.** `gladoffice-build.json` records, for every `.js`, `.css`, `.wasm`,
   `.html`, `.json` and `.svg` file the build hashes into its version (not the style site),
   the raw size, the gzip size at level 9 and the Brotli size at quality 11 (`sizes`), which
@@ -1473,7 +1484,10 @@ content origin`, `packages/ui/tests/content-frame-ready.test.ts`). All but `embe
         preview kept the text without the diagram, 2026-12-18). Once the page has said so,
         a later ready from the frame is still answered (a frame that reloads by itself) but
         no longer makes new content wait: what the page shows may post its own ready (an
-        embed snippet) and never say shown. A frame whose load finished without a ready (the
+        embed snippet) and never say shown. Once its content shows, `show` also sends
+        `gladoffice-content-leave` when F6 is pressed in it (accessibility.md, No trap): no
+        other key, and nothing of the content; the app takes it from a `show` frame only, as an
+        embed's own scripts could send it too. A frame whose load finished without a ready (the
         content origin unreachable, an error page) is loaded again on new content. Tests in
         `packages/ui/tests/content-frame-ready.test.ts`:
         `new content waits until the page took the last, then loads the page again`,

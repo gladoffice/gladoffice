@@ -7,7 +7,11 @@ import { fileURLToPath } from 'node:url'
 import * as CFB from 'cfb'
 import { strFromU8, unzipSync } from 'fflate'
 import { describe, expect, it, vi } from 'vitest'
+import { nextTask } from '@gladoffice/platform/yield-to-main'
 import { decryptDocx, DocxCryptoError, isEncryptedPackage } from '../src/docx-crypto'
+
+vi.mock('cfb', { spy: true })
+vi.mock('@gladoffice/platform/yield-to-main', { spy: true })
 
 // the fixtures' password, set before the product became GladOffice
 const PASSWORD = 'GladOffice pässwörd 1'
@@ -166,6 +170,81 @@ describe('encrypted Word files', () => {
       }
     }
   }, 60_000)
+
+  it('cfb reads the compound file without the package, whose 40 MB it held the page for', async () => {
+    const { encrypt } = await decryptDocx(fixture('agile.docx'), PASSWORD)
+    const plain = new Uint8Array(200_000).fill(7)
+    const saved = await encrypt(plain)
+    vi.mocked(CFB.read).mockClear()
+    const opened = await decryptDocx(saved, PASSWORD)
+    const container = vi.mocked(CFB.read).mock.results[0]!.value as CFB.CFB$Container
+    expect(CFB.find(container, '/EncryptedPackage')!.content).toHaveLength(0)
+    expect(opened.plain).toEqual(plain)
+    expect((await decryptDocx(await opened.encrypt(plain), PASSWORD)).plain).toEqual(plain)
+  })
+
+  it('gives the page back between the segments of a large package', async () => {
+    const { encrypt } = await decryptDocx(fixture('agile.docx'), PASSWORD)
+    // WebCrypto calls since the last new task: thousands in a row are one long task
+    let calls = 0
+    let most = 0
+    const count = () => void (most = Math.max(most, ++calls))
+    const subtle = { encrypt: crypto.subtle.encrypt, decrypt: crypto.subtle.decrypt }
+    const spies = (['encrypt', 'decrypt'] as const).map((name) =>
+      vi.spyOn(crypto.subtle, name).mockImplementation((...args) => {
+        count()
+        return subtle[name].apply(crypto.subtle, args)
+      }),
+    )
+    const task = vi.mocked(nextTask).getMockImplementation()
+    vi.mocked(nextTask).mockImplementation(() => {
+      calls = 0
+      return new Promise((resolve) => setImmediate(resolve))
+    })
+    const saved = await encrypt(new Uint8Array(2 ** 20))
+    expect(most).toBeLessThan(100)
+    calls = most = 0
+    await decryptDocx(saved, PASSWORD)
+    // each segment takes two
+    expect(most).toBeLessThan(200)
+    for (const spy of spies) spy.mockRestore()
+    vi.mocked(nextTask).mockImplementation(task!)
+  })
+
+  it('reads a package in scattered sectors, and one whose chain is cut or a ring is damaged', async () => {
+    const { encrypt } = await decryptDocx(fixture('agile.docx'), PASSWORD)
+    const plain = crypto.getRandomValues(new Uint8Array(20_000))
+    const saved = await encrypt(plain)
+    const view = new DataView(saved.buffer)
+    const place = (sector: number) => (sector + 1) * 512
+    const fat = place(view.getInt32(76, true))
+    const start = CFB.find(CFB.read(saved, { type: 'array' }), '/EncryptedPackage')!.start!
+    const chain = (from: number, to: number) => view.setInt32(fat + from * 4, to, true)
+    // the third and the sixth sector change places
+    const third = saved.slice(place(start + 2), place(start + 3))
+    saved.copyWithin(place(start + 2), place(start + 5), place(start + 6))
+    saved.set(third, place(start + 5))
+    chain(start + 1, start + 5)
+    chain(start + 5, start + 3)
+    chain(start + 4, start + 2)
+    chain(start + 2, start + 6)
+    expect((await decryptDocx(saved, PASSWORD)).plain).toEqual(plain)
+    for (const end of [-2, start]) {
+      chain(start + 4, end)
+      expect(await failure(decryptDocx(saved, PASSWORD))).toBe('damaged')
+    }
+  })
+
+  it('reads and encrypts a Node Buffer, whose memory holds other bytes too', async () => {
+    const pooled = (bytes: Uint8Array) => {
+      const pool = Buffer.alloc(bytes.length + 100, 0xee)
+      pool.set(bytes, 60)
+      return pool.subarray(60, 60 + bytes.length)
+    }
+    const { plain, encrypt } = await decryptDocx(pooled(fixture('agile.docx')), PASSWORD)
+    expect(await firstText(plain)).toBe('Agile secret text.')
+    expect((await decryptDocx(await encrypt(pooled(plain)), PASSWORD)).plain).toEqual(plain)
+  })
 
   it('keeps the other compound-file streams when re-encrypting', async () => {
     const bytes = fixture('agile.docx')

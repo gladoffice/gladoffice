@@ -29,6 +29,8 @@ let afterLstat: { suffix: string; run: () => void } | undefined
 let afterStat: { suffix: string; skip?: number; run: () => void } | undefined
 /** The next write of these contents fills the disk: two bytes land, then ENOSPC. */
 let fullAt: string | undefined
+/** The writes of `fullAt` that still succeed first. */
+let fullSkip = 0
 
 vi.mock('node:fs', async (importOriginal) => {
   const real = await importOriginal<typeof import('node:fs')>()
@@ -72,7 +74,7 @@ vi.mock('node:fs', async (importOriginal) => {
   const writeFileSync = ((path: fs.PathOrFileDescriptor, data: unknown, options?: unknown) => {
     const write = real.writeFileSync as (p: unknown, d: unknown, o?: unknown) => void
     const text = ArrayBuffer.isView(data) ? new TextDecoder().decode(data) : String(data)
-    if (fullAt === undefined || text !== fullAt) return write(path, data, options)
+    if (fullAt === undefined || text !== fullAt || fullSkip-- > 0) return write(path, data, options)
     fullAt = undefined
     write(path, text.slice(0, 2), options)
     throw Object.assign(new Error('ENOSPC: no space left on device'), { code: 'ENOSPC' })
@@ -101,6 +103,7 @@ afterEach(() => {
   afterLstat = undefined
   afterStat = undefined
   fullAt = undefined
+  fullSkip = 0
 })
 
 describe.skipIf(process.platform === 'win32')('package folders that change underway', () => {
@@ -177,6 +180,30 @@ describe.skipIf(process.platform === 'win32')('package folders that change under
     await expect(writePackageFolder(dir, next, undefined, everyFile)).rejects.toThrow(/ENOSPC/)
     expect(fs.readdirSync(dir).sort()).toEqual(['a.txt', 'mimetype', 'z.txt'])
     expect(readPackageFolder(dir)).toEqual(before)
+  })
+
+  it('a save that stops while it replaces files leaves the folder as it was, and goes through later', async () => {
+    const dir = join(tempDir(), 'doc.gladdoc')
+    const before = new Map([
+      ['mimetype', bytes('m')],
+      ['a.txt', bytes('a')],
+      ['z.txt', bytes('z')],
+    ])
+    await writePackageFolder(dir, before)
+    const next = new Map([
+      ...before,
+      ['a.txt', bytes('A')],
+      ['new/n.txt', bytes('n')],
+      ['z.txt', bytes('Z')],
+    ])
+    // the copy of z.txt is written; z.txt itself is not, and a.txt is replaced by then
+    fullAt = 'Z'
+    fullSkip = 1
+    await expect(writePackageFolder(dir, next, undefined, everyFile)).rejects.toThrow(/ENOSPC/)
+    expect(fs.readdirSync(dir).sort()).toEqual(['a.txt', 'mimetype', 'z.txt'])
+    expect(readPackageFolder(dir)).toEqual(before)
+    await writePackageFolder(dir, next, undefined, everyFile)
+    expect(readPackageFolder(dir)).toEqual(next)
   })
 
   it('a file that grows while it is read is refused, never cut', () => {

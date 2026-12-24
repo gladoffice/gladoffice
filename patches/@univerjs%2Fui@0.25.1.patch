@@ -1,0 +1,14 @@
+diff --git a/lib/es/index.js b/lib/es/index.js
+index 6c1e55d..3dde0bd 100644
+--- a/lib/es/index.js
++++ b/lib/es/index.js
+@@ -6482,7 +6482,8 @@ let BrowserClipboardService = class BrowserClipboardService extends Disposable {
+ 	async read() {
+ 		if (!this.supportClipboard) throw new Error("[BrowserClipboardService] read() is not supported on this platform.");
+ 		try {
+-			return navigator.clipboard.read();
++			// Modified by GladOffice: awaited, so a refusal reaches the catch below and is said
++			return await navigator.clipboard.read();
+ 		} catch (e) {
+ 			this._logService.error("[BrowserClipboardService]", e);
+ 			this._showClipboardAuthenticationNotification();

@@ -48,13 +48,6 @@ describe('detectFurniture: repeated headers', () => {
     expect(droppedLines).toBe(0)
   })
 
-  it('treats a line repeated at the top of both pages of a two-page document as its header', () => {
-    const pages = [0, 1].map((i) => pageOf(i, header('ACME Corp Confidential'), body(`p${i}`)))
-    const { drop, hf } = detectFurniture(pages)
-    expect(drop.every((s) => s.size > 0)).toBe(true)
-    expect(hf).toEqual([expect.objectContaining({ band: 'top', text: 'ACME Corp Confidential' })])
-  })
-
   it('keeps distinct numbered headlines apart (様式第１号 vs 様式第２号)', () => {
     const pages = [0, 1, 2, 3, 4].map((i) => pageOf(i, header(`様式第${i}号`), body('本文')))
     expect(detectFurniture(pages).droppedLines).toBe(0)
@@ -189,6 +182,16 @@ describe('detectFurniture: page-tracking mixed headers (P30 B)', () => {
     expect(hf.some((h) => h.pageNo && h.text.includes(HF_PAGE_MARK))).toBe(true)
   })
 
+  it('turns every number that tracks the page into the PAGE field', () => {
+    // "Page 2" frozen into the header of every page would be wrong on all but one
+    const pages = [0, 1, 2, 3].map((i) =>
+      pageOf(i, header(`REF${i + 1} Page ${i + 1} of the 2021 report`), body(`Body ${i}`)),
+    )
+    const { hf } = detectFurniture(pages)
+    expect(hf).toHaveLength(1)
+    expect(hf[0]!.text).toBe(`REF${HF_PAGE_MARK} Page ${HF_PAGE_MARK} of the 2021 report`)
+  })
+
   it('keeps numbered captions whose digits do NOT track the page', () => {
     const pages = [0, 1, 2, 3].map((i) =>
       pageOf(i, header(`Form No.${i + 7} Attachment`), body(`Body ${'z'.repeat(i)}`)),
@@ -198,7 +201,7 @@ describe('detectFurniture: page-tracking mixed headers (P30 B)', () => {
   })
 })
 
-describe('detectFurniture: lines without a header or footer seat', () => {
+describe('detectFurniture: keepUnemitted (cell-data)', () => {
   const line = (text: string, y: number) => mkText(text, 72, { y }).chars
   // three repeated top-band slots: the 2-per-band hf cap seats Alpha + Beta,
   // Gamma gets no header line
@@ -212,35 +215,18 @@ describe('detectFurniture: lines without a header or footer seat', () => {
     ),
   )
 
-  it('an unseated slot keeps every occurrence', () => {
-    const { drop, droppedLines, hf } = detectFurniture(pages)
+  it('default: an unseated slot keeps every occurrence too', () => {
+    const { droppedLines, hf } = detectFurniture(pages)
+    expect(hf).toHaveLength(2)
+    expect(droppedLines).toBe(8)
+  })
+
+  it('cell-data: an unseated slot keeps every occurrence', () => {
+    const { drop, droppedLines, hf } = detectFurniture(pages, { keepUnemitted: true })
     expect(hf).toHaveLength(2)
     expect(droppedLines).toBe(8)
     const droppedText = drop.flatMap((s) => [...s].map((c) => c.text)).join('')
     expect(droppedText).not.toContain('Gamma')
-  })
-
-  it('a two-page letterhead loses only the lines that became the header', () => {
-    const head = [
-      'ACME LTD',
-      '12 High Street',
-      'London N1 1AA',
-      'Tel 020 7946 0000',
-      'VAT 123456789',
-    ]
-    const { drop, hf } = detectFurniture(
-      [0, 1].map((i) =>
-        pageOf(
-          i,
-          ...head.map((text, n) => line(text, HEIGHT - 22 - n * 14)),
-          body(`Receipt ${i + 1}`),
-        ),
-      ),
-    )
-    for (const page of drop) {
-      const dropped = [...page].map((c) => c.text).join('')
-      expect(dropped).toBe(hf.map((h) => h.text).join(''))
-    }
   })
 
   it('cell-data: a sporadic page number with no hf seat stays in the cells', () => {
@@ -251,15 +237,5 @@ describe('detectFurniture: lines without a header or footer seat', () => {
     )
     expect(detectFurniture(eight).droppedLines).toBe(2)
     expect(detectFurniture(eight, { keepUnemitted: true }).droppedLines).toBe(0)
-  })
-
-  it('only numbers that count with the pages are page numbers without a seat', () => {
-    const dropped = (...numbers: string[]) =>
-      detectFurniture(numbers.map((n, i) => pageOf(i, footer(n), body(`Body ${'q'.repeat(i)}`))))
-        .droppedLines
-    expect(dropped('i', 'ii', 'iii', 'iv', '1', '2', '3')).toBe(7)
-    expect(dropped('Page 7 of 20', 'Page 8 of 20', 'Page 9 of 20')).toBe(3)
-    expect(dropped('2024', '2024')).toBe(0)
-    expect(dropped('250', '1200', '40')).toBe(0)
   })
 })

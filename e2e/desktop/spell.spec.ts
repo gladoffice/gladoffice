@@ -12,8 +12,6 @@ import { editor } from '../web/helpers'
 import { launchApp, type Launched } from './electron'
 import { homeReady, invoke } from './desktop-helpers'
 
-test.skip(process.platform !== 'linux', 'Windows and macOS check with the system dictionaries')
-
 const ENGLISH = 'https://font0.gladoffice.com/dict/en-us-10-2.bdic'
 const GERMAN = 'https://font0.gladoffice.com/dict/de-de-3-0.bdic'
 // the app language picks the first dictionary
@@ -23,6 +21,8 @@ let folder: string
 let letter: string
 
 test.beforeEach(async () => {
+  const system = test.info().title.startsWith('on Windows') ? 'win32' : 'linux'
+  test.skip(process.platform !== system, 'Windows and macOS check with the system dictionaries')
   folder = await mkdtemp(join(tmpdir(), 'gladoffice-spell-'))
   letter = join(folder, 'letter.docx')
   const lines = ['We recieve the parcel.', 'The gladwerk letter.', 'Straßenbahn and Straßenbanh.']
@@ -30,7 +30,9 @@ test.beforeEach(async () => {
   await writeFile(letter, await buildDocx({ bodyXml }))
 })
 
-test.afterEach(() => rm(folder, { recursive: true, force: true }))
+test.afterEach(async () => {
+  if (folder) await rm(folder, { recursive: true, force: true })
+})
 
 /**
  * Nothing looks for an update, and the first start's question does not cover the letter. It opens
@@ -293,6 +295,42 @@ test('a second spelling language checks too, and both work offline once download
     } finally {
       await next.close()
     }
+  } finally {
+    await launched.close()
+  }
+})
+
+test('on Windows the languages can be changed on a right word', async () => {
+  const launched = await launchApp([LANG], [letter])
+  try {
+    const { page } = launched
+    const { content, menu } = await letterIn(launched)
+    await noUpdates(launched)
+    await rightClick(launched, content, 'parcel')
+    const more = menu.getByRole('menuitem', { name: 'Spelling Language', exact: true })
+    await more.focus()
+    await more.press('ArrowRight')
+    await menu.getByRole('menuitemcheckbox', { name: 'German (Germany)', exact: true }).click()
+    await expect
+      .poll(() => invoke(page, 'spell_languages'))
+      .toMatchObject({ ok: { active: ['en-US', 'de-DE'] } })
+
+    // no assertion: what the page is told with a language Windows checks and one Hunspell checks
+    // decides whether the menu's corrections can be trusted there (desktop-electron.md, Checker)
+    const told = (word: string) =>
+      page.evaluate(
+        (word) =>
+          (
+            window as unknown as { gladofficeDesktop: { spelling(w: string): string[] | null } }
+          ).gladofficeDesktop.spelling(word),
+        word,
+      )
+    await expect
+      .poll(() => told('Straßenbanh'), { timeout: 60_000 })
+      .not.toBeNull()
+      .catch(() => console.log('Windows, en-US and de-DE: the German dictionary did not answer'))
+    for (const word of ['parcel', 'recieve', 'Straßenbahn', 'Straßenbanh'])
+      console.log(`Windows, en-US and de-DE: ${word} -> ${JSON.stringify(await told(word))}`)
   } finally {
     await launched.close()
   }

@@ -65,7 +65,7 @@
       "text": "Running headers and footers, the lines that repeat on every page, stay on each slide as text.",
       "src": [
         "docs/spec/conversions.md › 8 (Running headers in PDF → Office: PowerPoint keeps them on every slide)",
-        "packages/pdf2docx/tests/convert-pages.test.ts a PDF page’s running header stays on its slide in PowerPoint"
+        "packages/pdf2docx/tests/glad/convert-pages.test.ts a PDF page’s running header stays on its slide in PowerPoint"
       ]
     }
   ],

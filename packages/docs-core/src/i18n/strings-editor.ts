@@ -64,6 +64,8 @@ export const editorStrings = defineStrings({
     editorCoverFacet: 'Facet',
     editorCoverAnnual: 'Annual Report',
     editorPastedRemotePictures: 'Images from other sites were pasted as links.',
+    editorPastedMissingPictures:
+      'Some images are missing: the clipboard did not hold them for this page. Paste with the keyboard, copy each image on its own, or open the original file.',
   },
   ja: {
     editorFootnote: '脚注',
@@ -122,6 +124,8 @@ export const editorStrings = defineStrings({
     editorCoverFacet: 'ファセット',
     editorCoverAnnual: '年次報告書',
     editorPastedRemotePictures: '他のサイトの画像をリンクとして貼り付けました。',
+    editorPastedMissingPictures:
+      '一部の画像がありません。クリップボードからこのページに渡されませんでした。キーボードで貼り付けるか、画像を1つずつコピーするか、元のファイルを開いてください。',
   },
   ko: {
     editorFootnote: '각주',
@@ -180,6 +184,8 @@ export const editorStrings = defineStrings({
     editorCoverFacet: '패싯',
     editorCoverAnnual: '연차 보고서',
     editorPastedRemotePictures: '다른 사이트의 이미지를 링크로 붙여 넣었습니다.',
+    editorPastedMissingPictures:
+      '일부 이미지가 빠졌습니다. 클립보드가 이 페이지에 해당 이미지를 넘겨주지 않았습니다. 키보드로 붙여 넣거나, 이미지를 하나씩 복사하거나, 원본 파일을 여세요.',
   },
   fr: {
     editorFootnote: 'Note de bas de page',
@@ -238,6 +244,8 @@ export const editorStrings = defineStrings({
     editorCoverFacet: 'Facette',
     editorCoverAnnual: 'Rapport annuel',
     editorPastedRemotePictures: 'Les images d’autres sites ont été collées sous forme de liens.',
+    editorPastedMissingPictures:
+      'Certaines images manquent : le presse-papiers ne les a pas fournies à cette page. Collez avec le clavier, copiez chaque image séparément ou ouvrez le fichier d’origine.',
   },
   de: {
     editorFootnote: 'Fußnote',
@@ -296,6 +304,8 @@ export const editorStrings = defineStrings({
     editorCoverFacet: 'Facette',
     editorCoverAnnual: 'Jahresbericht',
     editorPastedRemotePictures: 'Bilder von anderen Websites wurden als Links eingefügt.',
+    editorPastedMissingPictures:
+      'Einige Bilder fehlen: Die Zwischenablage hat sie dieser Seite nicht bereitgestellt. Fügen Sie mit der Tastatur ein, kopieren Sie jedes Bild einzeln oder öffnen Sie die Originaldatei.',
   },
   es: {
     editorFootnote: 'Nota al pie',
@@ -354,6 +364,8 @@ export const editorStrings = defineStrings({
     editorCoverFacet: 'Faceta',
     editorCoverAnnual: 'Informe anual',
     editorPastedRemotePictures: 'Las imágenes de otros sitios se pegaron como vínculos.',
+    editorPastedMissingPictures:
+      'Faltan algunas imágenes: el portapapeles no se las entregó a esta página. Pega con el teclado, copia cada imagen por separado o abre el archivo original.',
   },
   th: {
     editorFootnote: 'เชิงอรรถ',
@@ -412,6 +424,8 @@ export const editorStrings = defineStrings({
     editorCoverFacet: 'ฟาเซ็ต',
     editorCoverAnnual: 'รายงานประจำปี',
     editorPastedRemotePictures: 'วางรูปภาพจากเว็บไซต์อื่นเป็นลิงก์แล้ว',
+    editorPastedMissingPictures:
+      'รูปภาพบางรูปขาดหายไป: คลิปบอร์ดไม่ได้ส่งรูปเหล่านั้นให้หน้านี้ โปรดวางด้วยแป้นพิมพ์ คัดลอกทีละรูป หรือเปิดไฟล์ต้นฉบับ',
   },
   id: {
     editorFootnote: 'Catatan kaki',
@@ -470,6 +484,8 @@ export const editorStrings = defineStrings({
     editorCoverFacet: 'Faset',
     editorCoverAnnual: 'Laporan Tahunan',
     editorPastedRemotePictures: 'Gambar dari situs lain telah ditempel sebagai tautan.',
+    editorPastedMissingPictures:
+      'Sebagian gambar tidak ada: papan klip tidak memberikannya kepada halaman ini. Tempel dengan keyboard, salin setiap gambar satu per satu, atau buka file aslinya.',
   },
   ru: {
     editorFootnote: 'Сноска',
@@ -528,6 +544,8 @@ export const editorStrings = defineStrings({
     editorCoverFacet: 'Грань',
     editorCoverAnnual: 'Годовой отчет',
     editorPastedRemotePictures: 'Изображения с других сайтов вставлены как ссылки.',
+    editorPastedMissingPictures:
+      'Некоторых изображений не хватает: буфер обмена не передал их этой странице. Вставьте с помощью клавиатуры, скопируйте каждое изображение по отдельности или откройте исходный файл.',
   },
   ar: {
     editorFootnote: 'حاشية سفلية',
@@ -586,6 +604,8 @@ export const editorStrings = defineStrings({
     editorCoverFacet: 'أوجه',
     editorCoverAnnual: 'التقرير السنوي',
     editorPastedRemotePictures: 'تم لصق الصور من مواقع أخرى كارتباطات.',
+    editorPastedMissingPictures:
+      'بعض الصور مفقودة: لم تقدّمها الحافظة إلى هذه الصفحة. الصق باستخدام لوحة المفاتيح، أو انسخ كل صورة على حدة، أو افتح الملف الأصلي.',
   },
   pt: {
     editorFootnote: 'Nota de rodapé',
@@ -644,6 +664,8 @@ export const editorStrings = defineStrings({
     editorCoverFacet: 'Faceta',
     editorCoverAnnual: 'Relatório anual',
     editorPastedRemotePictures: 'As imagens de outros sites foram coladas como links.',
+    editorPastedMissingPictures:
+      'Algumas imagens estão faltando: a área de transferência não as entregou a esta página. Cole pelo teclado, copie uma imagem de cada vez ou abra o arquivo original.',
   },
   it: {
     editorFootnote: 'Nota a piè di pagina',
@@ -702,6 +724,8 @@ export const editorStrings = defineStrings({
     editorCoverFacet: 'Sfaccettatura',
     editorCoverAnnual: 'Relazione annuale',
     editorPastedRemotePictures: 'Le immagini di altri siti sono state incollate come collegamenti.',
+    editorPastedMissingPictures:
+      'Mancano alcune immagini: gli appunti non le hanno fornite a questa pagina. Incolla con la tastiera, copia le immagini una alla volta o apri il file originale.',
   },
   pl: {
     editorFootnote: 'Przypis dolny',
@@ -760,6 +784,8 @@ export const editorStrings = defineStrings({
     editorCoverFacet: 'Faseta',
     editorCoverAnnual: 'Raport roczny',
     editorPastedRemotePictures: 'Obrazy z innych witryn wklejono jako łącza.',
+    editorPastedMissingPictures:
+      'Brakuje niektórych obrazów: schowek nie przekazał ich tej stronie. Wklej za pomocą klawiatury, skopiuj każdy obraz osobno lub otwórz oryginalny plik.',
   },
   cs: {
     editorFootnote: 'Poznámka pod čarou',
@@ -818,6 +844,8 @@ export const editorStrings = defineStrings({
     editorCoverFacet: 'Faseta',
     editorCoverAnnual: 'Výroční zpráva',
     editorPastedRemotePictures: 'Obrázky z jiných webů byly vloženy jako odkazy.',
+    editorPastedMissingPictures:
+      'Některé obrázky chybí: schránka je této stránce nepředala. Vložte pomocí klávesnice, zkopírujte každý obrázek zvlášť, nebo otevřete původní soubor.',
   },
   nl: {
     editorFootnote: 'Voetnoot',
@@ -876,6 +904,8 @@ export const editorStrings = defineStrings({
     editorCoverFacet: 'Facet',
     editorCoverAnnual: 'Jaarverslag',
     editorPastedRemotePictures: 'Afbeeldingen van andere websites zijn als koppelingen geplakt.',
+    editorPastedMissingPictures:
+      'Sommige afbeeldingen ontbreken: het klembord heeft ze niet aan deze pagina doorgegeven. Plak met het toetsenbord, kopieer elke afbeelding apart of open het originele bestand.',
   },
   ms: {
     editorFootnote: 'Nota kaki',
@@ -934,6 +964,8 @@ export const editorStrings = defineStrings({
     editorCoverFacet: 'Faset',
     editorCoverAnnual: 'Laporan Tahunan',
     editorPastedRemotePictures: 'Imej dari laman web lain telah ditampal sebagai pautan.',
+    editorPastedMissingPictures:
+      'Sesetengah imej tiada: papan keratan tidak memberikannya kepada halaman ini. Tampal dengan papan kekunci, salin setiap imej satu demi satu, atau buka fail asal.',
   },
   he: {
     editorFootnote: 'הערת שוליים',
@@ -992,6 +1024,8 @@ export const editorStrings = defineStrings({
     editorCoverFacet: 'פאה',
     editorCoverAnnual: 'דוח שנתי',
     editorPastedRemotePictures: 'תמונות מאתרים אחרים הודבקו כקישורים.',
+    editorPastedMissingPictures:
+      'חלק מהתמונות חסרות: הלוח לא מסר אותן לדף הזה. אפשר להדביק באמצעות המקלדת, להעתיק כל תמונה בנפרד או לפתוח את הקובץ המקורי.',
   },
   hi: {
     editorFootnote: 'फ़ुटनोट',
@@ -1050,6 +1084,8 @@ export const editorStrings = defineStrings({
     editorCoverFacet: 'फ़ेसेट',
     editorCoverAnnual: 'वार्षिक रिपोर्ट',
     editorPastedRemotePictures: 'दूसरी वेबसाइटों की इमेज लिंक के रूप में चिपकाई गईं।',
+    editorPastedMissingPictures:
+      'कुछ इमेज छूट गई हैं: क्लिपबोर्ड ने वे इस पेज को नहीं दीं। कीबोर्ड से पेस्ट करें, हर इमेज को अलग से कॉपी करें, या मूल फ़ाइल खोलें।',
   },
   'zh-TW': zhTW,
   vi: {
@@ -1109,5 +1145,7 @@ export const editorStrings = defineStrings({
     editorCoverFacet: 'Vát cạnh',
     editorCoverAnnual: 'Báo cáo thường niên',
     editorPastedRemotePictures: 'Hình ảnh từ các trang web khác đã được dán dưới dạng liên kết.',
+    editorPastedMissingPictures:
+      'Thiếu một số hình ảnh: bảng tạm không cung cấp chúng cho trang này. Hãy dán bằng bàn phím, sao chép từng hình ảnh một, hoặc mở tệp gốc.',
   },
 })

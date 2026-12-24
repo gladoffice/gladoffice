@@ -3,7 +3,9 @@
 // document… in Docs, Sheets and Slides lists what the next save would carry; Remove reopens
 // the tab on the cleaned file, unsaved. Chromium.
 import { expect, test, type Page } from '@playwright/test'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { decryptDocx } from '../../packages/docs-core/src/docx-crypto'
 import {
   chooseFileCommand,
   editor,
@@ -37,11 +39,17 @@ async function inspect(page: Page, kind: IslandKind): Promise<string[]> {
  * Opens the fixture, checks the categories it must still hold after the editor's own save,
  * ticks `extra` besides the defaults, removes them, and inspects the reopened tab again.
  */
-async function inspectAndRemove(page: Page, kind: IslandKind, ext: string, extra: string) {
+async function inspectAndRemove(
+  page: Page,
+  kind: IslandKind,
+  ext: string,
+  extra: string,
+  file = fixture(ext),
+) {
   // the editor opens twice (docs/testing/e2e.md, Timing in tests)
   test.slow()
   await page.goto('/')
-  await openFile(page, fixture(ext))
+  await openFile(page, file)
   const found = await inspect(page, kind)
   expect(found).toContain('properties')
   expect(found).toContain(extra)
@@ -76,6 +84,16 @@ test('Docs inspects and removes hidden data', async ({ page }) => {
 
 test('Sheets inspects and removes hidden data', async ({ page }) => {
   await inspectAndRemove(page, 'sheets', 'xlsx', 'comments')
+})
+
+test("Sheets inspects a workbook under Excel's own password, and again after Remove", async ({
+  page,
+}, testInfo) => {
+  const own = readFileSync(join(repoRoot, 'e2e/fixtures/protected/excel-own.xlsx'))
+  const { encrypt } = await decryptDocx(new Uint8Array(own), 'VelvetSweatshop')
+  const file = testInfo.outputPath('hidden-data.xlsx')
+  writeFileSync(file, await encrypt(new Uint8Array(readFileSync(fixture('xlsx')))))
+  await inspectAndRemove(page, 'sheets', 'xlsx', 'comments', file)
 })
 
 test('Slides inspects and removes hidden data', async ({ page }) => {

@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // Copied layers that reach another drawing (docs/spec/svg-editor.md, Standard commands).
-import { beforeEach, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { group, makeProject, rect } from '../bones/testing'
 import type { BoneNode } from '../bones/types'
+import { importSvg } from '../io/svg-import'
+import { exportStaticSvg } from '../io/svg-export'
+import { serializeSvgFile } from '../io/svg-file'
 
 /** an editor's own modules: what a tab opened now holds */
 async function tab(...nodes: BoneNode[]) {
@@ -44,4 +47,127 @@ it('a layer copied out of a group pastes on top of a drawing without that group'
   const { rootIds, nodes } = other.project()
   expect(rootIds).toEqual(['own', other.editor.selection.selectedIds[0]])
   expect(Object.keys(nodes)).toHaveLength(2)
+})
+
+describe('the definitions kept from a file go with the layers that use them', () => {
+  const SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 90">'
+  const dots = (color: string) =>
+    `<pattern id="dots" width="4" height="4"><use href="#dot"/></pattern><circle id="dot" r="1" fill="${color}"/>`
+  const drawing = (color: string) =>
+    `${SVG}<defs>${dots(color)}<pattern id="unused" width="9" height="9"/></defs><rect id="a" width="50" height="50" fill="url(#dots)"/></svg>`
+
+  async function open(markup: string) {
+    const opened = await tab()
+    opened.editor.document.replaceProject(importSvg(markup).project, true)
+    /** the colour of the dots the last layer is filled with */
+    const painted = () => {
+      const written = new DOMParser().parseFromString(
+        exportStaticSvg(opened.project()),
+        'image/svg+xml',
+      )
+      const at = (reference: string | null | undefined) =>
+        written.getElementById(/#([^)]+)/.exec(reference ?? '')?.[1] ?? '')
+      const pattern = at(written.documentElement.lastElementChild?.getAttribute('fill'))
+      return at(pattern?.firstElementChild?.getAttribute('href'))?.getAttribute('fill')
+    }
+    return { ...opened, painted, defs: () => opened.project().preserved?.defs ?? '' }
+  }
+
+  async function copyFrom(markup: string) {
+    const source = await open(markup)
+    source.editor.selection.select(source.project().rootIds)
+    source.copySelection(source.editor)
+    return source
+  }
+
+  it('a pattern fill pastes into another drawing with what the pattern uses, once', async () => {
+    await copyFrom(drawing('red'))
+    const other = await open(`${SVG}</svg>`)
+    await vi.waitFor(() => expect(other.hasClipboardContent()).toBe(true))
+    other.pasteClipboard(other.editor)
+    expect(other.painted()).toBe('red')
+    expect(other.defs()).not.toContain('unused')
+    const once = other.defs()
+    other.pasteClipboard(other.editor)
+    expect(other.defs()).toBe(once)
+    other.editor.document.undo()
+    other.editor.document.undo()
+    expect(other.defs()).toBe('')
+  })
+
+  it('a name the drawing uses for another definition is changed on the pasted one', async () => {
+    await copyFrom(drawing('red'))
+    const other = await open(drawing('blue'))
+    await vi.waitFor(() => expect(other.hasClipboardContent()).toBe(true))
+    expect(other.painted()).toBe('blue')
+    other.pasteClipboard(other.editor)
+    expect(other.painted()).toBe('red')
+    const once = other.defs()
+    other.pasteClipboard(other.editor)
+    expect(other.defs()).toBe(once)
+    // the drawing's own layer keeps its own pattern
+    const [own] = other.project().rootIds
+    expect(other.project().nodes[own!]!.attrs?.fill).toBe('url(#dots)')
+  })
+
+  it('a motion path and an animated paint come along, renamed with what names them', async () => {
+    const moving = (d: string, color: string) =>
+      `${SVG}<defs><path id="track" d="${d}"/><pattern id="p" width="2" height="2"><circle r="1" fill="${color}"/></pattern></defs>` +
+      '<circle r="4" fill="red"><animate attributeName="fill" values="url(#p);red" dur="1s"/>' +
+      '<animateMotion dur="2s"><mpath href="#track"/></animateMotion></circle></svg>'
+    await copyFrom(moving('M0 0L50 50', 'red'))
+    const empty = await open(`${SVG}</svg>`)
+    await vi.waitFor(() => expect(empty.hasClipboardContent()).toBe(true))
+    empty.pasteClipboard(empty.editor)
+    expect(empty.defs()).toContain('id="track"')
+    expect(empty.defs()).toContain('id="p"')
+    const other = await open(moving('M9 9L1 1', 'blue'))
+    await vi.waitFor(() => expect(other.hasClipboardContent()).toBe(true))
+    other.pasteClipboard(other.editor)
+    const pasted = other.project().nodes[other.editor.selection.selectedIds[0]!]!.preservedChildren
+    expect(pasted).toContain('href="#track_2"')
+    expect(pasted).toContain('values="url(#p_2);red"')
+    expect(other.defs()).toMatch(/id="track_2"[^>]*M0 0L50 50|M0 0L50 50[^>]*id="track_2"/)
+  })
+
+  it('a renamed animation is still the one the next waits for', async () => {
+    const chain = (r: number) =>
+      `${SVG}<defs><symbol id="s"><circle r="${r}"><animate id="one" attributeName="r" to="3" dur="1s"/>` +
+      '<animate attributeName="r" to="1" begin="0.5s; one.end+0.2s" dur="1s"/></circle></symbol></defs>' +
+      '<use href="#s"/></svg>'
+    await copyFrom(chain(1))
+    const other = await open(chain(2))
+    await vi.waitFor(() => expect(other.hasClipboardContent()).toBe(true))
+    other.pasteClipboard(other.editor)
+    expect(other.defs()).toContain('id="one_2"')
+    expect(other.defs()).toContain('begin="0.5s; one_2.end+0.2s"')
+  })
+
+  it('attributes of other programs bring their namespace, so the saved drawing opens again', async () => {
+    const labelled = (uri: string) =>
+      `<svg xmlns="http://www.w3.org/2000/svg" xmlns:ink="${uri}" viewBox="0 0 90 90">` +
+      '<g ink:label="L"><rect width="9" height="9" ink:kind="a"/></g></svg>'
+    await copyFrom(labelled('urn:one'))
+    for (const target of [`${SVG}</svg>`, labelled('urn:one'), labelled('urn:two')]) {
+      const other = await open(target)
+      await vi.waitFor(() => expect(other.hasClipboardContent()).toBe(true))
+      other.pasteClipboard(other.editor)
+      const file = serializeSvgFile(other.project())
+      const again = new DOMParser().parseFromString(file, 'image/svg+xml')
+      expect(again.querySelector('parsererror')).toBeNull()
+      const pasted = again.documentElement.lastElementChild!
+      expect(pasted.getAttributeNS('urn:one', 'label')).toBe('L')
+      expect(pasted.firstElementChild!.getAttributeNS('urn:one', 'kind')).toBe('a')
+      other.editor.document.undo()
+      expect(exportStaticSvg(other.project())).toBe(exportStaticSvg(importSvg(target).project))
+    }
+  })
+
+  it('a paste into the drawing they came from adds none', async () => {
+    const source = await copyFrom(drawing('red'))
+    const before = source.defs()
+    source.pasteClipboard(source.editor)
+    expect(source.defs()).toBe(before)
+    expect(source.painted()).toBe('red')
+  })
 })

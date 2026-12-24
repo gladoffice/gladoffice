@@ -146,6 +146,12 @@ export function contentFrame(page: ContentPage, message: Record<string, unknown>
         phases.set(frame, 'shown')
         if (loadWhenShown) load()
         loadWhenShown = false
+      } else if (type === 'gladoffice-content-leave' && page === 'show') {
+        // F6 pressed in the page, as if on the frame: the shell moves the focus. Only from the
+        // page that runs no script of its content
+        frame.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'F6', bubbles: true, cancelable: true }),
+        )
       }
     })
     // a load that ends before a ready (in either order, the ready still counts) failed or is

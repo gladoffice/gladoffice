@@ -29,7 +29,12 @@ export type ShowStep = {
   nav: 'forward' | 'back'
   /** the click builds played on it */
   clicks: number
+  /** a followed zoom brought it: it zooms in instead of its own transition */
+  zoomed?: boolean
 }
+
+/** the ms a followed zoom takes into its slide */
+export const ZOOM_MS = 700
 
 /** where a show is and how it moves, for `followLink` */
 interface ShowPlace {

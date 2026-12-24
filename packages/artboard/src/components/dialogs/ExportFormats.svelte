@@ -34,6 +34,7 @@
   <button
     type="button"
     title={t('Export as {format}', { format: t(f.title) })}
+    aria-pressed={selected}
     data-export-format={f.id}
     data-command={f.id === 'docx' ? 'dialog.export.docx' : `export.${f.id}`}
     onclick={() => onPick(f.id)}

@@ -112,7 +112,7 @@ async function check(
   password: string | undefined,
   ctx: CommandContext,
 ): Promise<CommandResult> {
-  const path = resolveInput(file, ctx, 'xlsx', password)
+  const path = resolveInput(file, ctx, 'xlsx')
   // a .gladsheet is checked as a package first (a merge left a conflict marker or moved rows
   // on both branches): its errors come alone, as its workbook cannot be decoded until they
   // are fixed; its other issues come before the workbook's
@@ -141,7 +141,7 @@ async function read(
   ctx: CommandContext,
 ): Promise<CommandResult> {
   const password = flagString(args, 'password')
-  const path = resolveInput(file, ctx, 'xlsx', password)
+  const path = resolveInput(file, ctx, 'xlsx')
   const where = readWhere(flagString(args, 'where'))
   const stats = flagBool(args, 'stats')
   const options = {
@@ -242,7 +242,7 @@ async function apply(
   ctx: CommandContext,
 ): Promise<CommandResult> {
   const password = flagString(args, 'password')
-  const path = resolveInput(file, ctx, 'xlsx', password)
+  const path = resolveInput(file, ctx, 'xlsx')
   assertOfficeOut(args, 'xlsx', path, 'gladsheet')
   const cellsSpec = flagString(args, 'cells')
   const opsSpec = flagString(args, 'ops')

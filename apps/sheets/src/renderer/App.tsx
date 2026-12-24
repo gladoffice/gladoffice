@@ -572,7 +572,7 @@ export function App({
     return pageBreakPreview(pageBreakPreviewDeps()).refreshPageBreakPreview()
   }
   function togglePageBreakPreview(): void {
-    return pageBreakPreview(pageBreakPreviewDeps()).togglePageBreakPreview()
+    void pageBreakPreview(pageBreakPreviewDeps()).togglePageBreakPreview()
   }
   function ribbonDispatchDeps(): RibbonDispatchDeps {
     return {

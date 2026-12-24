@@ -252,7 +252,8 @@ jobs:
             [[ $(xprop -root _NET_SUPPORTING_WM_CHECK) == *"window id"* ]]
             GLADOFFICE_E2E_DISPLAY="$DISPLAY" bunx playwright test -c e2e/desktop/playwright.config.ts --project=electron'
       # start, the page's isolation and worker, codecs, the drop path, the window buttons and
-      # the system's fonts and GPU on this system, a deck and a video exported to MP4, and the
+      # the system's fonts and GPU on this system, a deck and a video exported to MP4, the spelling
+      # languages on Windows (its test records what a mixed choice answers), and the
       # package's native libraries at work (Tests, Test matrix by system; native-compute.md, In
       # the packaged app); the log ends with what this system's Chromium encodes
       - name: Desktop smoke and OS checks
@@ -263,7 +264,7 @@ jobs:
           GLADOFFICE_PACKAGED_RESOURCES: .cache/desktop-out/${{ runner.os == 'Windows' && 'win-unpacked/resources' || 'mac-arm64/gladoffice.app/Contents/Resources' }}
         run: |
           trap 'cat "$GLADOFFICE_PROBE_OUT"' EXIT
-          bunx playwright test -c e2e/desktop/playwright.config.ts --project=electron probe.spec.ts mp4.spec.ts native.spec.ts
+          bunx playwright test -c e2e/desktop/playwright.config.ts --project=electron probe.spec.ts mp4.spec.ts native.spec.ts spell.spec.ts
       # electron-builder's per-user installer, silent, then its uninstaller, which copies
       # itself away and returns before it has finished; between them the file associations in
       # the real registry and a file opened as a double-click opens it
@@ -333,6 +334,15 @@ jobs:
           Assert-Equal '.gladdoc after the uninstall' (Read-Class '.gladdoc') 'Other.Document'
           Assert-Equal '.gladmusic after the uninstall' (Read-Class '.gladmusic') $null
           Assert-Equal 'the Convert entry after the uninstall' (Read-Class $menu) $null
+      # the same installer over an open GladOffice, with and without unsaved work
+      # (docs/spec/desktop-electron.md, Updates, An installer over the open app); it installs and
+      # uninstalls for itself, so the step above starts from a clean account
+      - name: Windows installer over an open GladOffice
+        if: runner.os == 'Windows'
+        shell: bash
+        env:
+          GLADOFFICE_SETUP: desktop-assets\GladOffice-windows-x64-setup.exe
+        run: bunx playwright test -c e2e/desktop/playwright.config.ts --project=electron windows-installer.spec.ts
       # The Microsoft Store's MSIX as the release packs it (docs/spec/desktop.md, Microsoft
       # Store package); developer mode then registers the unsigned layout, which checks the
       # manifest as an install does, and removes it again.

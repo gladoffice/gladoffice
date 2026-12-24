@@ -251,11 +251,11 @@ export function sniffFormat(path: string): OfficeFamily | 'pdf' | 'glad' | undef
 
 /** Whether `path` is an encrypted Office package: its first 8 bytes tell a ZIP apart, so only
  * a compound file is read whole. */
-export const isEncryptedFile = (path: string): boolean =>
-  withOpen(
-    path,
-    (fd, size) => isCompoundFile(headOf(fd, 8)) && isEncryptedPackage(readAt(fd, 0, size)),
-  ) === true
+export const isEncryptedFile = (path: string): boolean => withOpen(path, isEncryptedAt) === true
+
+/** isEncryptedFile for a file already open. */
+export const isEncryptedAt = (fd: number, size: number): boolean =>
+  isCompoundFile(headOf(fd, 8)) && isEncryptedPackage(readAt(fd, 0, size))
 
 /**
  * Refuses an Office input that is broken or of another kind than `expected` (the command's)
@@ -267,20 +267,12 @@ export function assertOfficeInput(
   ext: string,
   expected?: OfficeFamily,
   opened?: { source: ZipSource; size: number; parts?: Record<string, Buffer> },
-  password?: string,
 ): void {
   const named = FAMILY[ext]
   const want = expected ?? named
   if (!want) return
-  // an encrypted file is read with its password (formats/docx-password.ts), as a PDF is
-  if (!opened && isEncryptedFile(path)) {
-    if (password !== undefined) return
-    throw new CliError(EXIT.usage, `${basename(path)} is an encrypted .${want}`, undefined, {
-      reason: 'missing_argument',
-      suggestion:
-        'pass --password <pw>, or save it without a password in Office first when the command takes none',
-    })
-  }
+  // an encrypted file's kind and password are formats/docx-password.ts's to check
+  if (!opened && isEncryptedFile(path)) return
   // a .gladdoc under any name is a Word document to the docs commands (formats/gladdoc.ts),
   // a .gladsheet a workbook to the sheet commands (formats/gladsheet.ts)
   if (!opened && want === 'docx' && packageForm(path, 'gladdoc')) return

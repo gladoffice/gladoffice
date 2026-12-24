@@ -45,6 +45,7 @@
     showSounds,
     showTimeline,
     zoomReturn,
+    ZOOM_MS,
     type ZoomReturn,
   } from '../show/stage'
   import ShowToolButtons from '../show/ShowToolButtons.svelte'
@@ -561,7 +562,7 @@
         style:height="{ph * scale}px"
         style:visibility={flyThroughPlanes && flyThroughMoving ? 'hidden' : undefined}
         style:animation={zooming && !flyThroughPlanes
-          ? transitionAnimation('zoom', 700, transitionMotion)
+          ? transitionAnimation('zoom', ZOOM_MS, transitionMotion)
           : page.transition &&
               !flyThroughPlanes &&
               nav === 'forward' &&

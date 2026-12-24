@@ -390,6 +390,7 @@ web build on Linux, as that build needs all the memory GitHub's macOS runner has
   maximises no window), and on Windows and macOS the smoke and
   OS checks (`probe.spec.ts`: start, isolation and the module worker, codecs, the drop
   path, the window buttons, fonts and GPU; `mp4.spec.ts`: a deck and a video exported to MP4;
+  `spell.spec.ts`: the spelling languages, on Windows only;
   `native.spec.ts`: the package's native libraries, docs/spec/native-compute.md, In the
   packaged app;
   the OS-integration specs join them as they are written; the step's log ends with the probe's
@@ -398,7 +399,9 @@ web build on Linux, as that build needs all the memory GitHub's macOS runner has
   and uninstalled, with the registry read in between: another program's `.docx` default
   stays, GladOffice is under Open with and has its own formats, the Convert entry is there, a
   `.gladmusic` file opened as a double-click opens it starts the app with that file, and the
-  uninstall leaves other programs' defaults, one set after the install included. A packaged
+  uninstall leaves other programs' defaults, one set after the install included; then
+  `windows-installer.spec.ts` runs the installer over an open GladOffice, with unsaved work and
+  without (docs/spec/desktop-electron.md, An installer over the open app). A packaged
   app quits on Playwright's debugging switches, so the specs drive the development build.
   The unsigned macOS app itself is started once by `launch-check.mjs`, as `package.mjs` starts
   the Linux one. Start the macOS run by hand; no release and no other run waits for it:
