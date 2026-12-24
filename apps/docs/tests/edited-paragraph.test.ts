@@ -1,0 +1,214 @@
+// SPDX-License-Identifier: Apache-2.0
+// docs/spec/docs-source-roundtrip.md, An edited paragraph: every kind of edit, done in the editor
+// and saved as the app saves, leaves the rest of the paragraph's XML as it was.
+import { parseDocx } from '@gladoffice/docx-engine'
+import { pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
+import { applyCase } from '@gladoffice/docs-core/editor/case-transform'
+import { acceptAllRevisions, rejectAllRevisions } from '@gladoffice/docs-core/editor/revisions'
+import type { Editor } from '@tiptap/core'
+import { describe, expect, it } from 'vitest'
+import { after, editAndSave, run, saved } from './helpers/checked-save'
+
+const own = (s: string) => `<w:r w:rsidR="00AA0001"><w:t xml:space="preserve">${s}</w:t></w:r>`
+const part = (type: string) => `<w:r><w:fldChar w:fldCharType="${type}"/></w:r>`
+const PROOF = ['<w:proofErr w:type="spellStart"/>', '<w:proofErr w:type="spellEnd"/>']
+const MARK = ['<w:bookmarkStart w:id="4" w:name="place"/>', '<w:bookmarkEnd w:id="4"/>']
+const PERM = ['<w:permStart w:id="8" w:edGrp="everyone"/>', '<w:permEnd w:id="8"/>']
+const DELETED =
+  '<w:del w:id="21" w:author="Ann" w:date="2026-01-01T00:00:00Z"><w:r w:rsidR="00AA0002"><w:delText xml:space="preserve">gone </w:delText></w:r></w:del>'
+const INSERTED = `<w:ins w:id="22" w:author="Ann" w:date="2026-01-01T00:00:00Z">${own('new ')}</w:ins>`
+const FIELD =
+  part('begin') +
+  '<w:r><w:instrText xml:space="preserve"> MERGEFIELD Name </w:instrText></w:r>' +
+  part('separate') +
+  own('Smith') +
+  part('end')
+
+/** one paragraph with one of each thing the runs do not hold, and the text round it */
+const RICH =
+  '<w:p w:rsidR="00AA0009"><w:pPr><w:spacing w:after="60"/></w:pPr>' +
+  own('Dear ') +
+  PROOF[0] +
+  own('Annn') +
+  PROOF[1] +
+  own(' and ') +
+  MARK[0] +
+  own('all') +
+  MARK[1] +
+  own(' of ') +
+  PERM[0] +
+  own('you') +
+  PERM[1] +
+  own(', ') +
+  FIELD +
+  own(' tail') +
+  '</w:p>'
+const BODY = `${RICH}<w:p>${run('Next')}</w:p>`
+
+const select = (editor: Editor, from: string, to = from) =>
+  editor.commands.setTextSelection({ from: after(editor, from, 0), to: after(editor, to) })
+const bold = (editor: Editor, text: string) => {
+  select(editor, text)
+  editor.commands.setMark('bold')
+}
+const track = (editor: Editor) => {
+  editor.storage.trackChanges.enabled = true
+  editor.storage.trackChanges.author = 'Me'
+}
+/** the bodies of the paragraphs, without the ids a save gives out */
+const body = (xml: string) => xml.replace(/ w14:paraId="[^"]*"/g, '').replace('<w:body>', '')
+const save = async (act: (editor: Editor) => void, bodyXml = BODY) =>
+  body(saved(await editAndSave(bodyXml, (editor) => void act(editor))).xml)
+const swap = (from: string, to: string, whole = BODY) => {
+  expect(whole).toContain(from)
+  return whole.replace(from, to)
+}
+
+describe('an edited paragraph keeps its original XML', () => {
+  it('typing', async () => {
+    const xml = await save((e) => e.commands.insertContentAt(after(e, 'all'), 'l'))
+    expect(xml).toBe(swap('>all<', '>alll<'))
+  })
+
+  it('formatting only', async () => {
+    const xml = await save((e) => bold(e, 'you'))
+    expect(xml).toBe(
+      swap(own('you'), run('you').replace('<w:r>', '<w:r><w:rPr><w:b/><w:bCs/></w:rPr>')),
+    )
+  })
+
+  it('a change of case', async () => {
+    const xml = await save((e) => void (select(e, 'you'), applyCase(e, 'upper')))
+    expect(xml).toBe(swap('>you<', '>YOU<'))
+  })
+
+  it('a field result with several looks keeps them', async () => {
+    const two = `<w:p>${own('To ')}${swap(own('Smith'), own('Sm') + own('ith').replace('<w:t', '<w:rPr><w:i/></w:rPr><w:t'), FIELD)}${own('!')}</w:p>`
+    const xml = await save((e) => e.commands.insertContentAt(after(e, 'To '), 'x '), two)
+    expect(xml).toBe(swap('>To <', '>To x <', two))
+  })
+
+  it('a moved range keeps its ids', async () => {
+    const at = 'w:author="Ann" w:date="2026-01-01T00:00:00Z"'
+    const moved = `<w:p>${own('Say ')}<w:moveFromRangeStart w:id="31" ${at} w:name="move1"/><w:moveFrom w:id="32" ${at}>${own('this')}</w:moveFrom><w:moveFromRangeEnd w:id="31"/>${own(' again')}</w:p><w:p><w:moveToRangeStart w:id="33" ${at} w:name="move1"/><w:moveTo w:id="34" ${at}>${own('this')}</w:moveTo><w:moveToRangeEnd w:id="33"/></w:p>`
+    const xml = await save((e) => e.commands.insertContentAt(after(e, ' again'), '!'), moved)
+    expect(xml).toBe(swap('> again<', '> again!<', moved))
+  })
+
+  describe('what the person deleted is not in the file', () => {
+    it.each([
+      ['a word with proofing marks', 'Annn', 'Annn', ['Annn'], []],
+      // the document still has the bookmark, which other text may name
+      ['the text of a bookmark', 'all', 'all', ['>all<'], MARK],
+      ['from before a bookmark into a permission range', 'and', 'yo', ['and', 'all', '>yo'], PERM],
+      [
+        'a field with the text beside it',
+        'you',
+        ' tail',
+        ['you', 'Smith', 'MERGEFIELD', 'fldChar', 'tail'],
+        PERM,
+      ],
+    ])('%s', async (_, from, to, gone, stay) => {
+      const xml = await save((e) => void (select(e, from, to), e.commands.deleteSelection()))
+      for (const piece of gone) expect(xml).not.toContain(piece)
+      for (const piece of stay) expect(xml).toContain(piece)
+      expect(xml).toContain('w:rsidR="00AA0009"')
+    })
+  })
+
+  const tracked = `<w:p>${own('One ')}${DELETED}${PROOF[0]}${INSERTED}${PROOF[1]}${own('two')}</w:p>`
+  it('typing beside the tracked changes of another person', async () => {
+    const xml = await save((e) => e.commands.insertContentAt(after(e, 'two'), '!'), tracked)
+    expect(xml).toBe(swap('>two<', '>two!<', tracked))
+  })
+  it('Accept All', async () => {
+    const xml = await save((e) => acceptAllRevisions(e), tracked)
+    expect(xml).toBe(swap(INSERTED, run('new '), swap(DELETED, '', tracked)))
+  })
+  it('Reject All', async () => {
+    const xml = await save((e) => rejectAllRevisions(e), tracked)
+    expect(xml).not.toContain('new ')
+    expect(
+      xml
+        .match(/<w:t [^>]*>[^<]*/g)!
+        .map((t) => t.split('>')[1])
+        .join(''),
+    ).toBe('One gone two')
+    expect(xml).not.toMatch(/<w:(?:ins|del|delText)\b/)
+  })
+  it('a tracked deletion marks the text and takes nothing out', async () => {
+    const xml = await save((e) => {
+      track(e)
+      select(e, 'and', 'you')
+      e.commands.deleteSelection()
+    })
+    for (const piece of [...PROOF, ...MARK, ...PERM, 'w:author="Me"']) expect(xml).toContain(piece)
+    expect(
+      xml
+        .match(/<w:delText[^>]*>[^<]*/g)!
+        .map((t) => t.split('>')[1])
+        .join(''),
+    ).toBe('and all of you')
+  })
+
+  it('Enter: the first half is the original, the second a new paragraph', async () => {
+    const xml = await save((e) => {
+      e.commands.setTextSelection(after(e, ' of '))
+      e.commands.splitBlock()
+    })
+    const [first, second] = xml.split('</w:p>') as [string, string]
+    expect(first).toContain(PROOF.join(own('Annn')))
+    expect(second).toContain('MERGEFIELD')
+    for (const id of [...MARK, ...PERM]) expect(xml.split(id)).toHaveLength(2)
+    expect(first + second).toContain('Smith')
+  })
+  it('joined paragraphs: the first keeps its markup', async () => {
+    const xml = await save((e) => {
+      e.commands.setTextSelection(after(e, 'Next', 0))
+      e.commands.joinBackward()
+    })
+    expect(xml).toBe(`${RICH.replace(' tail', ' tailNext')}`)
+  })
+  it('the paragraph properties alone', async () => {
+    const xml = await save(
+      (e) =>
+        void (select(e, 'you'), e.commands.updateAttributes('docParagraph', { align: 'center' })),
+    )
+    expect(xml).toBe(
+      swap('<w:spacing w:after="60"/>', '<w:spacing w:after="60"/><w:jc w:val="center"/>'),
+    )
+  })
+
+  it.each(['undo after the save', 'save after the undo'])(
+    '%s: the file is the original again',
+    async (order) => {
+      let first: PmNode | undefined
+      const outcome = await editAndSave(BODY, (e, parsed) => {
+        const before = JSON.stringify(e.getJSON())
+        bold(e, 'you')
+        if (order === 'undo after the save') {
+          const edited = JSON.stringify(e.getJSON())
+          first = e.getJSON() as PmNode
+          expect(pmDocToSavePlan(first, parsed.blocks).saveBlocks[0]!.kind).toBe('generated')
+          // a save changes the bytes it writes, never the open document
+          expect(JSON.stringify(e.getJSON())).toBe(edited)
+        }
+        e.commands.undo()
+        expect(JSON.stringify(e.getJSON())).toBe(before)
+      })
+      expect(body(saved(outcome).xml)).toBe(BODY)
+    },
+  )
+
+  it('a second save of the reopened file changes nothing more', async () => {
+    const bytes = saved(
+      await editAndSave(BODY, (e) => void e.commands.insertContentAt(after(e, 'all'), 'l')),
+    ).bytes
+    expect((await parseDocx(bytes)).blocks[0]!.runs!.map((r) => r.text).join('')).toContain('alll')
+    const again = await editAndSave(
+      bytes,
+      (e) => void e.commands.insertContentAt(after(e, 'alll'), '.'),
+    )
+    expect(body(saved(again).xml)).toBe(swap('>all<', '>alll.<'))
+  })
+})

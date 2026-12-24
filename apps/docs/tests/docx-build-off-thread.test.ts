@@ -126,6 +126,25 @@ it("the Docs save build in a worker writes the page's bytes", async () => {
   expect((await parseDocx(saved)).internal.documentXml).toContain('Edited paragraph 3')
 })
 
+it('an edited paragraph keeps its original XML through the save worker', async () => {
+  const request = await requestFor()
+  const { blocks, internal } = request.parsed
+  const pmJson = blocksToPmDoc(blocks)
+  const edited = pmJson.content!.find((node) => node.content?.[0]?.text)!.content![0]!
+  const old = edited.text!
+  edited.text = `Typed ${old}`
+  const { saveBlocks } = pmDocToSavePlan(pmJson, blocks)
+  const { buildDocxOffThread } = await onPage()
+  const { bytes } = await buildDocxOffThread({ ...request, pmJson, saveBlocks })
+  expect(FakeWorker.instances[0]!.requests).toHaveLength(1)
+  // a save gives paragraphs their ids, and the root the namespace of these
+  const body = (xml: string) =>
+    xml.slice(xml.indexOf('<w:body')).replace(/ w14:paraId="[^"]*"/g, '')
+  expect(body((await parseDocx(bytes)).internal.documentXml)).toBe(
+    body(internal.documentXml).replace(`>${old}<`, `>Typed ${old}<`),
+  )
+})
+
 it('the parsed document goes to the save worker once', async () => {
   const request = await requestFor(await runDocxBuild(await requestFor()))
   expect(await runDocxBuild(request)).toBe(request.parsed.internal.originalBytes)

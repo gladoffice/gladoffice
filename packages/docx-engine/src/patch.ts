@@ -486,7 +486,7 @@ function rehomeLostPermMarkers(
 /** Body content in final editor order (hidden trailing elements are appended automatically). */
 export type SaveBlock = (
   | { kind: 'original'; docxIndex: number }
-  | { kind: 'generated'; block: GeneratedBlock; docxIndex?: number }
+  | { kind: 'generated'; block: GeneratedBlock; docxIndex?: number; opened?: GeneratedBlock }
   /** self-contained OOXML fragment created by the editor (e.g. a new table);
    *  docxIndex marks the source block (kept when a section-break paragraph is
    *  rewritten, used to inject per-section header references); replaceImage

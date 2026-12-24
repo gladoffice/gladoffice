@@ -1,0 +1,157 @@
+// SPDX-License-Identifier: Apache-2.0
+// docs/spec/docs-source-roundtrip.md, An edited paragraph
+import { describe, expect, it } from 'vitest'
+import { mergeParagraph } from '../src/glad/paragraph-merge'
+
+const p = (inner: string, pPr = '') => `<w:p>${pPr}${inner}</w:p>`
+const r = (text: string, rPr = '') =>
+  `<w:r>${rPr && `<w:rPr>${rPr}</w:rPr>`}<w:t xml:space="preserve">${text}</w:t></w:r>`
+const del = (text: string) =>
+  `<w:del w:id="7" w:author="Ann"><w:r><w:delText xml:space="preserve">${text}</w:delText></w:r></w:del>`
+const field = (code: string, result: string) =>
+  `<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve">${code}</w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r>${result}<w:r><w:fldChar w:fldCharType="end"/></w:r>`
+const mark = (id: string, name: string) => [
+  `<w:bookmarkStart w:id="${id}" w:name="${name}"/>`,
+  `<w:bookmarkEnd w:id="${id}"/>`,
+]
+const [a, z] = mark('3', 'here')
+const PROOF = '<w:proofErr w:type="spellStart"/>'
+
+describe('an edited paragraph keeps its original XML', () => {
+  it('nothing edited: the same bytes', () => {
+    const own = `<w:p w:rsidR="001">  <w:pPr><w:jc w:val="center"/></w:pPr>${PROOF}<w:r w:rsidRPr="002"><w:t> A&amp;b </w:t><w:br/></w:r></w:p>`
+    const was = `<w:p><w:r><w:t xml:space="preserve">A&amp;b</w:t><w:br/></w:r></w:p>`
+    expect(mergeParagraph(own, was, was)).toBe(own)
+  })
+
+  it('a typed letter goes in, and every other byte stays', () => {
+    const own = `<w:p w:rsidR="001">${PROOF}<w:r w:rsidRPr="002"><w:t>Dear</w:t></w:r>${a}${r(' Ann')}${z}</w:p>`
+    const out = mergeParagraph(own, p(a + r('Dear Ann') + z), p(a + r('Dear Anne') + z))
+    expect(out).toBe(own.replace(' Ann<', ' Anne<'))
+  })
+
+  it('a space typed at the end of a run is written as one that shows', () => {
+    const own = p('<w:r><w:t>Dear</w:t></w:r>')
+    expect(mergeParagraph(own, p(r('Dear')), p(r('Dear ')))).toBe(p(r('Dear ')))
+  })
+
+  it('formatting only: text and what stands in it stay, the look changes', () => {
+    const own = p(
+      `<w:r w:rsidR="9"><w:t>one</w:t></w:r>${a}${PROOF}<w:r w:rsidR="9"><w:t>two</w:t></w:r>${z}`,
+    )
+    const out = mergeParagraph(own, p(a + r('onetwo') + z), p(a + r('onetwo', '<w:b/>') + z))
+    expect(out).toBe(p(`${r('one', '<w:b/>')}${a}${PROOF}${r('two', '<w:b/>')}${z}`))
+  })
+
+  it('a change of case is text in place of text', () => {
+    const own = p(`${PROOF}<w:r w:rsidR="9"><w:t>dear</w:t></w:r>`)
+    const out = mergeParagraph(own, p(r('dear')), p(r('DEAR')))
+    expect(out).toBe(p(`${PROOF}<w:r w:rsidR="9"><w:t>DEAR</w:t></w:r>`))
+  })
+
+  describe('deleted text never stays in the bytes', () => {
+    const beside: Record<string, [string, string, string]> = {
+      'a bookmark': [a!, '', z!],
+      'a permission range': [
+        '<w:permStart w:id="5" w:edGrp="everyone"/>',
+        '',
+        '<w:permEnd w:id="5"/>',
+      ],
+      'a proofing mark': [PROOF, PROOF, '<w:proofErr w:type="spellEnd"/>'],
+      'a field begun in an earlier paragraph': [
+        '<w:r><w:fldChar w:fldCharType="separate"/></w:r>',
+        '',
+        '<w:r><w:fldChar w:fldCharType="end"/></w:r>',
+      ],
+      'an object the reader does not know': ['', '<w:r><w:unknown w:val="1"/></w:r>', ''],
+    }
+    for (const [name, [open, inside, close]] of Object.entries(beside))
+      it(`beside ${name}`, () => {
+        const own = p(
+          `<w:r><w:t>Keep</w:t></w:r>${open}<w:r><w:t>sec</w:t></w:r>${inside}<w:r><w:t>ret</w:t></w:r>${close}`,
+        )
+        const out = mergeParagraph(own, p(r('Keepsecret')), p(r('Keep')))!
+        expect(out).toBe(p(`<w:r><w:t>Keep</w:t></w:r>${open}${close}`))
+      })
+
+    it('in a comment, whose range and mark go with the last of its text', () => {
+      const c = [
+        '<w:commentRangeStart w:id="1"/>',
+        '<w:commentRangeEnd w:id="1"/><w:r><w:commentReference w:id="1"/></w:r>',
+      ]
+      const own = p(`${r('Keep')}${c[0]}${r('secret')}${c[1]}`)
+      expect(mergeParagraph(own, own, p(r('Keep')))).toBe(p(r('Keep')))
+    })
+
+    it('in a field: the whole field', () => {
+      const own = p(
+        `${r('Keep ')}<w:fldSimple w:instr=" AUTHOR "><w:r><w:t>Ann</w:t></w:r></w:fldSimple>`,
+      )
+      const was = p(r('Keep ') + field(' AUTHOR ', r('Ann')))
+      expect(mergeParagraph(own, was, p(r('Keep ')))).toBe(p(r('Keep ')))
+    })
+
+    it('Accept All: the tracked deletion goes, Reject All: its text is text again', () => {
+      const own = p(`${PROOF}${r('Keep')}${del('secret')}${a}${r('.')}${z}`)
+      const was = p(`${a}${r('Keep')}${del('secret')}${r('.')}${z}`)
+      expect(mergeParagraph(own, was, p(`${a}${r('Keep.')}${z}`))).toBe(
+        p(`${PROOF}${r('Keep')}${a}${r('.')}${z}`),
+      )
+      expect(mergeParagraph(own, was, p(`${a}${r('Keepsecret.')}${z}`))).toBe(
+        p(`${PROOF}${r('Keep')}${r('secret')}${a}${r('.')}${z}`),
+      )
+    })
+  })
+
+  it('a tracked deletion is not one: the text stays, marked', () => {
+    const own = p(`${r('Keep')}${a}<w:r w:rsidR="9"><w:t>text</w:t></w:r>${z}`)
+    const out = mergeParagraph(own, p(a + r('Keeptext') + z), p(a + r('Keep') + del('text') + z))
+    expect(out).toBe(p(`${r('Keep')}${a}${del('text')}${z}`))
+  })
+
+  it('a simple field stays one when its result is edited', () => {
+    const own = p(
+      '<w:fldSimple w:instr=" AUTHOR "><w:r><w:rPr><w:noProof/></w:rPr><w:t>Ann</w:t></w:r></w:fldSimple>',
+    )
+    const [was, now] = ['Ann', 'Anne'].map((s) => p(field(' AUTHOR ', r(s, '<w:noProof/>'))))
+    expect(mergeParagraph(own, was!, now!)).toBe(own.replace('<w:t>Ann', '<w:t>Anne'))
+  })
+
+  it('a link kept as a field: a letter typed in it goes in, a link taken away is not merged', () => {
+    const own = p(field(' HYPERLINK "https://a.example" ', r('site')))
+    const link = (s: string) => p(`<w:hyperlink r:id="rId9">${r(s)}</w:hyperlink>`)
+    expect(mergeParagraph(own, link('site'), link('sites'))).toBe(own.replace('site<', 'sites<'))
+    expect(mergeParagraph(own, link('site'), p(r('site')))).toBeNull()
+    expect(mergeParagraph(own, link('site'), p(''))).toBeNull()
+  })
+
+  it('the paragraph properties change alone', () => {
+    const own = p(
+      `${PROOF}<w:r w:rsidR="9"><w:t>text</w:t></w:r>`,
+      '<w:pPr><w:jc w:val="left"/></w:pPr>',
+    )
+    const now = p(r('text'), '<w:pPr><w:jc w:val="right"/></w:pPr>')
+    expect(mergeParagraph(own, p(r('text'), '<w:pPr><w:jc w:val="left"/></w:pPr>'), now)).toBe(
+      own.replace('left', 'right'),
+    )
+    // written once, whatever stands before them
+    const was = p(r('text'), '<w:pPr><w:jc w:val="left"/></w:pPr>')
+    expect(mergeParagraph(own.replace('<w:pPr>', '\n  <w:pPr>'), was, now)).toBe(
+      own.replace('left', 'right'),
+    )
+    expect(mergeParagraph(own.replace('<w:pPr>', '<!-- x --><w:pPr>'), was, now)).toBeNull()
+  })
+
+  it('another picture, and a new size of the same one, take the place of the old bytes', () => {
+    const pic = (cx: number) => `<w:r><w:drawing><wp:extent cx="${cx}"/></w:drawing></w:r>`
+    const own = p(`${PROOF}${r('A')}${pic(1)}${r('B')}`)
+    expect(mergeParagraph(own, p(r('A') + pic(1) + r('B')), p(r('A') + pic(2) + r('B')))).toBe(
+      own.replace('cx="1"', 'cx="2"'),
+    )
+  })
+
+  it('an original that is not the paragraph opened is not merged', () => {
+    expect(mergeParagraph(p(r('one two')), p(r('one')), p(r('one!')))).toBeNull()
+    expect(mergeParagraph(p(r('one')), p(r('one two')), p(r('one two!')))).toBeNull()
+  })
+})

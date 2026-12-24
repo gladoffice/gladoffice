@@ -319,6 +319,34 @@ Acceptance:
 - `turning off widow control survives saving and reopening`
 - `clearing an explicit false paragraph flag survives saving and reopening`
 
+## An edited paragraph
+
+An edited paragraph of the body is its original XML with the edit in it. The run writer
+writes the paragraph twice, as it was opened and as it is now, and only what differs between
+those two is changed in the original (`packages/docx-engine/src/glad/paragraph-merge.ts`).
+Nothing asks what kind of markup a thing is: what the writer does not write is the same in
+both, so it is never an edit and stays where it was, with every run, `w:rsid`, proofing mark
+and range beside it. The save plan hands over the paragraph as opened, made only for an edited
+one; an unedited paragraph costs nothing.
+
+- **Text that changes its look keeps its place.** Formatting, Accept, Reject and a tracked
+  deletion change what is round a character, not the character: marks between the characters stay.
+- **Deleted text goes, and what stood unseen inside it** (a proofing mark, an object the reader
+  does not know). The ends of a range and the parts of a field begun in another paragraph stay,
+  as their other end is elsewhere. A bookmark or a comment goes when the document no longer has it.
+- **Typed text** goes in place of the text it replaces, or into the run beside it with the
+  same look.
+- **The paragraph's own properties** are written as before, and only when they changed.
+- **When the original cannot be told piece by piece from the paragraph as opened** (an XML
+  comment before its properties, `xml:space` on the part's root), or the edit cuts a
+  control or a simple field in two, or deletes from a link the file has as a field, the paragraph
+  is written as a whole (Writer hygiene).
+- **Not merged:** the second half of a paragraph split by Enter is a new paragraph; the first
+  keeps the original. Joined paragraphs keep the original of the first.
+
+Tests: `packages/docx-engine/tests/paragraph-merge.test.ts`,
+`apps/docs/tests/edited-paragraph.test.ts`.
+
 ## Writer hygiene
 
 What a save writes beside the edit itself, so that a `.docx` kept in version control
