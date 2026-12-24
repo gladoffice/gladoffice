@@ -700,7 +700,7 @@ it.each([
       ...(keepsTags ? { keepsTags } : {}),
     })
     await reload([{ id: 'a', kind: 'audio', fileId: 'talk', dirty: true }])
-    expect(workspace.workspace.tabs[0]!.saveAsFirst).toBe(asks)
+    expect(!!workspace.workspace.tabs[0]!.asks?.saveAsFirst).toBe(asks)
   },
 )
 
@@ -721,7 +721,7 @@ it.each([
     ])
     await platform.autosave.put(officeFile('people', copy, 'edited'))
     await reload([{ id: 'p', kind, fileId: 'people', dirty: true }])
-    expect(workspace.workspace.tabs[0]!.saveAsFirst).toBe(asks)
+    expect(!!workspace.workspace.tabs[0]!.asks?.saveAsFirst).toBe(asks)
   },
 )
 
@@ -736,7 +736,7 @@ it.each([
     const { restoredFrom } = await import('../src/lib/workspace/save')
     const tab = workspace.createTab(kind, officeFile('own', name, 'original'))
     restoredFrom(tab, { ...officeFile('own', name, 'edited'), ...(base ? { base } : {}) })
-    expect(tab.saveAsFirst).toBe(asks)
+    expect(!!tab.asks?.saveAsFirst).toBe(asks)
   },
 )
 
@@ -850,7 +850,7 @@ it('a crash while a copy becomes a document of its own leaves one', async () => 
 it('Try again on a text file with a Word copy opens the copy as a document of its own', async () => {
   await wordCopy()
   const tab = workspace.createTab('docs', (await platform.files.get('n'))!)
-  tab.recoveryFile = await platform.autosave.get('n')
+  tab.copy = { file: (await platform.autosave.get('n'))!, rev: tab.editRev }
   workspace.retryTab(tab)
   await vi.waitFor(() => expect(workspace.workspace.tabs[0]?.title).toBe('Notes.docx'))
   expect(workspace.workspace.tabs[0]!.file).toBeUndefined()
@@ -887,7 +887,7 @@ it.each(['discard', 'restore'] as const)(
       answer === 'discard' ? ['word, edited'] : ['word', 'word, edited'],
     )
     // its newer edit still counts as in no copy
-    expect(tab.editRev).toBeGreaterThan(tab.copiedRev)
+    expect(tab.editRev).toBeGreaterThan(tab.copy!.rev)
     // saved, it takes no place of the file's
     vi.spyOn(platform.files, 'save').mockImplementation(async (file) => file)
     expect(await workspace.saveTab(tab)).toBe(true)
@@ -951,7 +951,7 @@ it('a recovery copy accepted when its file opens keeps that file as the tab’s 
   const tab = (await workspace.openFile((await platform.files.get('report'))!))!
   // the editor shows the copy; the file stays the tab's own (shell.md, Save state)
   expect(text(tab.file)).toBe('v0')
-  expect(text(tab.recoveryFile)).toBe('recovered work')
+  expect(text(tab.copy?.file)).toBe('recovered work')
   expect(tab.dirty).toBe(true)
   expect(tab.named).toBe(true)
 })
@@ -971,7 +971,7 @@ it.each([
   expect(text(await platform.autosave.get('report'))).toBe('unanswered work')
   // opened again and restored this time
   const tab = await workspace.openFile((await platform.files.get('report'))!)
-  expect(text(tab!.recoveryFile)).toBe('unanswered work')
+  expect(text(tab!.copy?.file)).toBe('unanswered work')
 })
 
 it('two different files with the same name, time and size open in two tabs', async () => {
@@ -1668,7 +1668,7 @@ it('a copy that is a document of its own never chooses the format of a plain Sav
   vi.spyOn(platform.files, 'save').mockImplementation(async (file) => file)
   context.onDirty(true)
   await workspace.autosave(tab)
-  expect(tab.recoveryFile?.name).toBe('take.gladaudio')
+  expect(tab.copy?.file.name).toBe('take.gladaudio')
   expect(await workspace.saveTab(tab)).toBe(true)
   expect(asked).toEqual([[undefined, undefined]])
 })
@@ -1930,8 +1930,10 @@ it('a failed Save As record never lets Save write the source', async () => {
   context.onDirty(true)
   expect(await workspace.saveTab(tab, true)).toBe(true)
   expect([elsewhere, disk]).toEqual(['v1', 'v0'])
-  expect(tab.saveAsFirst).toBe(true)
+  expect(tab.asks?.saveAsFirst).toBe(true)
   pickers = {}
+  // a reload forgets what only the window knew
+  f.platform = platform = createPlatform({ storage, pickers: () => pickers })
   expect(await reloadAndSave('v2')).toMatchObject({ saveAs: true })
   expect(disk).toBe('v0')
 })

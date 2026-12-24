@@ -107,7 +107,7 @@ Google project; a 5 MiB web upload limit if browsers cannot resume uploads.
   the same folder, the Drive parent kept in the record); adopt rules unchanged.
   `savedRev` moves only after Drive answers 200 with the new `headRevisionId`.
   Recovery copies remain local and keep working offline; a recovery copy is removed only
-  when `copiedRev <= savedRev`, as today.
+  when `copy.rev <= savedRev`, as today.
 
 ## 2. Sign-in
 
