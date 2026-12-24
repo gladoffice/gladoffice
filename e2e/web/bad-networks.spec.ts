@@ -30,6 +30,7 @@ import {
   closeActive,
   converterManifest,
   dropFile,
+  editableKinds,
   editor,
   emulateConnection,
   fallbackFileApis,
@@ -37,6 +38,8 @@ import {
   openFile,
   recoveryBytes,
   repoRoot,
+  saveDownload,
+  savedSession,
   sparseBuild,
   sparseNoPictures,
   testDist as dist,
@@ -213,10 +216,11 @@ async function cutLora(page: Page) {
 }
 
 /** what an opened editor of `kind` fetches while idle, its save's code first */
-const likelyFiles = (kind: string): string[] =>
+const listed = (list: 'editors' | 'likely' | 'save', kind: string): string[] =>
   built
-    ? (JSON.parse(readFileSync(join(dist, 'editor-preload.json'), 'utf8')).likely[kind] ?? [])
+    ? (JSON.parse(readFileSync(join(dist, 'editor-preload.json'), 'utf8'))[list][kind] ?? [])
     : []
+const likelyFiles = (kind: string) => listed('likely', kind)
 
 const activeTab = (page: Page) => page.locator('.tab[aria-selected="true"]')
 
@@ -242,9 +246,9 @@ test.describe('the connection lost after a document has opened', () => {
     const parts = Object.entries(unzipSync(bytes)).filter(([name]) => name.endsWith('.xml'))
     return parts.map(([, part]) => strFromU8(part)).join()
   }
-  /** Opened on a metered line, which fetches the likely parts alone; then the line drops. */
+  /** The line drops once the browser has what a save of `kind` runs. */
   async function lostOnceFetched(page: Page, kind: string) {
-    const files = likelyFiles(kind)
+    const files = listed('save', kind)
     expect(files.length).toBeGreaterThan(0)
     const missing = () =>
       page.evaluate(async (files) => {
@@ -271,7 +275,6 @@ test.describe('the connection lost after a document has opened', () => {
   test('an .xlsx edited for the first time offline has a recovery copy and saves', async ({
     page,
   }) => {
-    await emulateConnection(page, { saveData: true })
     await controlledShell(page)
     const frame = await openSheet(page, workbook)
     await lostOnceFetched(page, 'sheets')
@@ -279,7 +282,7 @@ test.describe('the connection lost after a document has opened', () => {
     await keptAndSaved(page, 'compatibility-basic.xlsx', 'Typed offline')
   })
 
-  test('a .docx edited for the first time offline has a recovery copy and saves', async ({
+  test('a .docx edited on a metered line has a recovery copy and saves once the line is gone', async ({
     page,
   }) => {
     await emulateConnection(page, { saveData: true })
@@ -288,12 +291,49 @@ test.describe('the connection lost after a document has opened', () => {
     await dropFile(page, 'letter.docx', bytes, DOCX_MIME)
     const text = (await editor(page, 'docs')).locator('.editor-scroll .tiptap').first()
     await expect(text).toHaveText('Dear Ann')
-    await lostOnceFetched(page, 'docs')
     await text.click()
+    await page.keyboard.type('Typed online ')
+    await expect(text).toContainText('Typed online')
+    await lostOnceFetched(page, 'docs')
     await page.keyboard.type('Typed offline ')
     await expect(text).toContainText('Typed offline')
     await keptAndSaved(page, 'letter.docx', 'Typed offline')
   })
+
+  for (const { kind, type } of editableKinds)
+    test(`a new ${kind} document whose recovery copy lost the connection saves once it is back`, async ({
+      page,
+    }, testInfo) => {
+      test.skip(!listed('editors', kind).length, `${kind} is not in this build`)
+      // metered: nothing but the recovery copy, soon after the opening, asks for its code
+      await emulateConnection(page, { saveData: true })
+      await controlledShell(page)
+      const files = listed('save', kind)
+      const code = (url: URL) => files.includes(below(`${main}/`, url) ?? '')
+      net.hold = [code]
+      await page.goto(`/#/new/${type}`)
+      await editor(page, kind)
+      const kept = async () => (await savedSession(page)).tabs.map((tab) => tab.kind)
+      // a new document whose copy needs none of these files has it at once
+      const askedOrKept = async () => net.sendingNow(code, 0) || (await kept()).includes(kind)
+      await expect.poll(askedOrKept, { timeout: 60_000 }).toBe(true)
+      net.goDown()
+      const answer = () =>
+        page.evaluate(
+          (file) =>
+            fetch(file).then(
+              () => 'here',
+              () => 'lost',
+            ),
+          `${main}/nothing.json`,
+        )
+      await expect.poll(answer).toBe('lost')
+      net.up()
+      const { bytes } = await saveDownload(page, testInfo, 'kept')
+      // a new text file is empty
+      if (kind !== 'code') expect(bytes.length).toBeGreaterThan(0)
+      await expect.poll(kept, { timeout: 60_000 }).toEqual([kind])
+    })
 
   test('a workbook whose save lost the connection before its code came saves once it is back', async ({
     page,

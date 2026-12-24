@@ -154,7 +154,7 @@ it("the build fails on a part of a kind's save that its offline copy leaves out"
   })
 })
 
-it('what a save runs is fetched while idle on any connection, before the other likely parts', async () => {
+it('what a save runs is fetched while idle, before the other likely parts', async () => {
   vi.resetModules()
   const { editorSources } = await import('../config/build-env')
   const { workerImportGraph, workerModuleGraph } = await import('../config/capture-worker-graph')
@@ -195,6 +195,8 @@ it('what a save runs is fetched while idle on any connection, before the other l
   const lists = JSON.parse(source) as Record<string, Record<string, string[]>>
   const save = ['assets/fonts-F.js', 'assets/repair-R.js', 'assets/repair-W.wasm']
   expect(lists.likely!.docs!.slice(0, 3)).toEqual(save)
+  // a metered connection fetches these alone, with the first edit
+  expect(lists.save!.docs).toEqual(save)
   expect(lists.likely!.docs).toContain('assets/menu-M.js')
   // the opening's own files stay there, the parts no save runs stay on use
   expect(lists.likely!.docs).not.toContain('assets/docs.js')

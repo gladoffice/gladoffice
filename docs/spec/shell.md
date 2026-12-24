@@ -2567,8 +2567,9 @@ hex for the first time offline`), and in the same chunk the look at an `.html` o
     note, 2026-11-10).
     - **The first edit of a document** (decision 2026-12-24) asks for its editor's offline
       list (`editor-preload.json` → `editors`: what the installed app keeps, with the code of a
-      recovery copy and Save, a document's embedded fonts included) at once, low priority, without the 10 s idle, on an
-      unmetered connection; if part of it fails to load, an edit 10 s later or more asks again.
+      recovery copy and Save, a document's embedded fonts included) at once, low priority, without the 10 s idle; if
+      part of it fails to load, an edit 10 s later or more asks again. On a metered connection it
+      asks for what a Save and a recovery copy run alone (`save` in `editor-preload.json`).
       It leaves out the AVIF encoder (0.97 MB of Image's 1.32 MB) and the AAC encoder. Those,
       and what no list has (BMP, ICO), come from the host's kept
       files when a save needs them after a release. So work begun in this window can be saved and recovered whatever is
@@ -2576,8 +2577,8 @@ hex for the first time offline`), and in the same chunk the look at an `.html` o
       files. A window that opens an editor only after a release finds that code on the host,
       which keeps the files of the last ten releases (docs/RELEASE.md, Files of earlier
       releases): the idle preload therefore stores openings alone.
-    - Acceptance: `the first edit fetches the open editor's save and recovery code at once, unless
-metered` and `the save code that failed to load is asked for again by a later edit, once at a
+    - Acceptance: `an opened editor's save code is fetched while idle, on a metered connection with
+the first edit and nothing else` and `the save code that failed to load is asked for again by a later edit, once at a
 time, without the AVIF encoder` (`apps/web/tests/prefetch.test.ts`), `each edit asks for its
 editor's save and recovery code, an open file does not` (`apps/web/tests/workspace-recovery.test.ts`); E2E, for every editor of the
       registry that holds work, `after a release, work begun in a <kind> window is recovered and
@@ -2649,12 +2650,21 @@ kind's save that its offline copy leaves out`,
 macros left out`, the same
       file; E2E `a .pptx opens, presents and saves with a new picture for the first time
 offline`, `e2e/web/offline.spec.ts`).
-    - Those files are the first of the opened editor's likely parts, so on any connection a
-      document opened online gets its recovery copy and saves when the connection is lost
-      before its first edit (`what a save runs is fetched while idle on any connection, before
-the other likely parts`, the same file; E2E `an .xlsx edited for the first time offline has a
-recovery copy and saves` and the same for a .docx, `e2e/web/bad-networks.spec.ts`).
-    - A connection lost before they came refuses the save, and the next one asks again: a
+    - Those files are the first of the opened editor's likely parts, so a document opened
+      online gets its recovery copy and saves when the connection is lost before its first
+      edit; on a metered connection they come with the first edit (`what a save runs is
+fetched while idle, before the other likely parts`, the same file; E2E `an .xlsx edited for
+the first time offline has a recovery copy and saves`, `a .docx edited on a metered line has a
+recovery copy and saves once the line is gone`, `e2e/web/bad-networks.spec.ts`).
+    - A connection lost before they came refuses the save, and the next one asks again. On the
+      page, once an editor has mounted, an `import()` starts only when its files have been
+      read: a browser keeps a failed one as failed until the page is loaded again, also under
+      another address when a file it imports was the one missing (Chromium, Firefox and WebKit,
+      2026-12-24). The build puts this around Vite's own helper, so it holds for every lazy
+      part (`apps/web/config/whole-imports.ts`; `a part whose %s does not arrive is not
+imported, and loads once the connection is back`, `apps/web/tests/whole-imports.test.ts`; E2E,
+      for every editor of the registry that holds work, `a new <kind> document whose recovery
+copy lost the connection saves once it is back`). A
       worker that could not load a part is replaced once it has no other call (`a worker that
 could not load a part of its code is replaced for the next call, as it keeps the failed
 import`, `packages/platform/tests/timed-worker.test.ts`; the same in Image's
@@ -2662,8 +2672,7 @@ import`, `packages/platform/tests/timed-worker.test.ts`; the same in Image's
       worker holds the open workbooks, runs the task in a worker of its own (`a save whose code
 could not load in the engine worker is written in a worker of its own`,
       `apps/sheets/tests/web-bridge.test.ts`; E2E `a workbook whose save lost the connection
-before its code came saves once it is back`). A part that failed on the page itself stays
-      failed until the page is loaded again.
+before its code came saves once it is back`).
     - Design and Website & App run in the Slides editor and share its opening, but an open
       design's on-use parts are its own (`the idle preload fetches an open design's own
 on-use parts, not Slides'`, `apps/web/tests/prefetch.test.ts`).

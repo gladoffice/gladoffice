@@ -362,8 +362,10 @@ export function editorPreload(
         if (!files.includes(worker) && code.includes(`"./${worker.split('/').pop()}"`))
           files.push(worker)
     }
-  // What a Save and a recovery copy run (`saveCode`) comes first of the likely parts, on any
-  // connection, whichever rule keeps it: a part missing when the connection is lost refuses them.
+  // What a Save and a recovery copy run (`saveCode`) comes first of the likely parts, whichever
+  // rule keeps it: a part missing when the connection is lost refuses them. On a metered
+  // connection they wait for the first edit (`save`).
+  const saveAssets: Record<string, string[]> = {}
   for (const [kind, parts] of Object.entries(saves(editorAssets))) {
     const files = [...parts].flatMap((part) =>
       part.startsWith('worker:') ? workerScriptFiles(part.slice(7)) : [...chunksFor(bundle, part)],
@@ -374,6 +376,7 @@ export function editorPreload(
       (file) => editorAssets[kind]!.includes(file) && !openingAssets[kind]!.includes(file),
     )
     if (late.length) likelyAssets[kind] = [...new Set([...late, ...(likelyAssets[kind] ?? [])])]
+    saveAssets[kind] = late
     if (onUseAssets[kind])
       onUseAssets[kind] = onUseAssets[kind].filter((file) => !late.includes(file))
   }
@@ -401,6 +404,7 @@ export function editorPreload(
       likely: likelyAssets,
       // what an open editor loads on first use, fetched first by the idle preload
       onUse: onUseAssets,
+      save: saveAssets,
       sizes,
     }),
     // What an opening reads before its download: its own files and their sizes alone. The
