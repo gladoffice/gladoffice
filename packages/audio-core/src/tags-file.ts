@@ -3,7 +3,7 @@
  * A sound file's own tags (docs/format/gladaudio.md, The project's tags; docs/spec/audio.md,
  * Tags). `readSoundTags` reads them back into a document's `meta` when the file opens, and
  * strictly: WAV `LIST INFO`, FLAC Vorbis comments, the comment packet of an Ogg Opus or
- * Vorbis (assembled across pages) and an ID3v2.3 or 2.4 tag before an MP3. A damaged or
+ * Vorbis (assembled across pages), an ID3v2.3 or 2.4 tag before an MP3 and an M4A's `ilst`. A damaged or
  * ambiguous tag, or a file whose kind of tags this version does not read, is reported
  * unreadable, never as no tags: an encode over the file would lose them. `soundInfo` adds
  * which files have their Info edited: only a WAV or a FLAC, whose Info is written by
@@ -72,7 +72,7 @@ interface Read {
 const emptyRead = (): Read => ({ found: [], ids: [], items: [], chunks: [], lost: [] })
 
 /** tags an edit makes wrong or that only name a program: left out without a word */
-const LEFT_OUT = new Set(['TSSE', 'TLEN', 'ENCODER', 'ISFT'])
+const LEFT_OUT = new Set(['TSSE', 'TLEN', 'ENCODER', 'ISFT', '©too', 'iTunSMPB'])
 
 /** why a tag is not read; thrown and caught inside this module */
 class TagError extends Error {}
@@ -616,20 +616,51 @@ function id3Read(b: Uint8Array): Read {
 
 // ── M4A ────────────────────────────────────────────────────────────────
 
-/** an M4A's tags are not read: one that may hold some (a udta or meta box) is unreadable */
-function m4aRead(b: Uint8Array): Read {
-  for (let at = 0; at + 8 <= b.length;) {
-    let size = be(b, at)
-    const type = ascii(b, at + 4)
-    if (size === 1) size = at + 16 <= b.length ? be(b, at + 8) * 2 ** 32 + be(b, at + 12) : 0
-    else if (size === 0) size = b.length - at
-    if (size < 8 || at + size > b.length) fail('an M4A box runs past the file')
-    const inside = () => new TextDecoder('latin1').decode(b.subarray(at + 8, at + size))
-    if (type === 'meta' || type === 'udta' || (type === 'moov' && /udta|meta|ilst/.test(inside())))
-      fail('its M4A tags are not read')
+/** the MP4 boxes from `from` to `end`; only the file's last may leave its size open */
+function mp4Boxes(b: Uint8Array, from: number, end: number) {
+  const boxes: { id: string; body: number; end: number }[] = []
+  for (let at = from; at + 8 <= end;) {
+    const long = be(b, at) === 1
+    const body = at + (long ? 16 : 8)
+    const size = long
+      ? be(b, at + 8) * 2 ** 32 + be(b, at + 12)
+      : be(b, at) || (from ? 0 : end - at)
+    if (size < body - at || at + size > end) fail('an M4A box runs past the file')
+    boxes.push({ id: ascii(b, at + 4), body, end: at + size })
     at += size
   }
-  return emptyRead()
+  return boxes
+}
+
+/** an M4A's `ilst` items we map; its others, its cover and its chapters only by name */
+function m4aRead(b: Uint8Array): Read {
+  const read = emptyRead()
+  const inside = (box = { body: 0, end: 0 }) => mp4Boxes(b, box.body, box.end)
+  const top = mp4Boxes(b, 0, b.length)
+  const movie = top.find((box) => box.id === 'moov')
+  const moov = inside(movie)
+  if ([...top, ...moov].some((box) => box.id === 'meta') || top.some((box) => box.id === 'udta'))
+    fail('its M4A tags are not where this version reads them')
+  const udta = moov.find((box) => box.id === 'udta')
+  const names: Record<string, string> = { covr: 'cover', chpl: 'chapters' }
+  for (const box of inside(udta)) {
+    if (!['meta', 'free', 'skip'].includes(box.id)) read.ids.push(names[box.id] ?? box.id)
+    if (box.id !== 'meta') continue
+    // QuickTime's has no version before its boxes
+    const from = box.body + (ascii(b, box.body + 4) === 'hdlr' ? 0 : 4)
+    for (const item of inside(mp4Boxes(b, from, box.end).find((list) => list.id === 'ilst'))) {
+      const parts = inside(item)
+      const value = (id: string, skip: number) =>
+        parts.filter((p) => p.id === id).map((p) => decodeText(b.subarray(p.body + skip, p.end)))
+      const id = item.id === '----' ? (value('name', 4)[0] ?? item.id) : item.id
+      if (TAG_IDS.mp4.includes(id)) read.found.push([id, value('data', 8).join('; ')])
+      else if (!LEFT_OUT.has(id)) read.ids.push(names[id] ?? id)
+    }
+  }
+  // or in a track of their own
+  const tracks = new TextDecoder('latin1').decode(b.subarray(movie?.body, movie?.end ?? 0))
+  if (/tref[^]{4}chap/.test(tracks) && !read.ids.includes('chapters')) read.ids.push('chapters')
+  return read
 }
 
 // ── the file ───────────────────────────────────────────────────────────
@@ -659,7 +690,7 @@ export function readSoundTags(given: Uint8Array): SoundTagsRead {
     if (head === 'fLaC') return done(flacRead(bytes), 'vorbis')
     if (head === 'OggS') return done(oggRead(bytes), 'vorbis')
     if (ascii(bytes, 0, 3) === 'ID3' || isMpegFrame(bytes)) return done(id3Read(bytes), 'id3')
-    if (ascii(bytes, 4) === 'ftyp') return done(m4aRead(bytes), 'id3')
+    if (ascii(bytes, 4) === 'ftyp') return done(m4aRead(bytes), 'mp4')
     return fail('the tags of this file type are not read')
   } catch (err) {
     return { unreadable: err instanceof TagError ? err.message : 'its tags are damaged' }

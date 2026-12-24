@@ -15,7 +15,7 @@ export type SoundTags = ProjectMeta
 
 /** a format's tags in the order written: its tag id and the text, empty ones left out */
 type Items = [id: string, value: string][]
-export type Kind = 'wav' | 'vorbis' | 'id3'
+export type Kind = 'wav' | 'vorbis' | 'id3' | 'mp4'
 
 /**
  * Each format's tag ids for title, artist, composer, lyricist, description, keywords, rights,
@@ -35,6 +35,8 @@ export const TAG_IDS: Record<Kind, readonly string[]> = {
     'DATE',
   ],
   id3: ['TIT2', 'TPE1', 'TCOM', 'TEXT', 'COMM', '', 'TCOP', 'TALB', 'TDRC'],
+  // read, never written
+  mp4: ['©nam', '©ART', '©wrt', '', '©cmt', '', 'cprt', '©alb', '©day'],
 }
 
 /** The README's mapping (docs/format/README.md, In other formats) in each format's tag ids. */

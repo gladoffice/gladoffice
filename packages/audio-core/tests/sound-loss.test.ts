@@ -134,6 +134,14 @@ describe('a WAV of another program', () => {
     expect(chunksOf(out.bytes)['id3 ']).toEqual(enc('ID3 old'))
   })
 
+  it('tags that do not read are named in every file written from it', () => {
+    const source = grown(wav, info('INAM', 'A'), info('INAM', 'B'))
+    for (const bytes of [wav, mp3])
+      expect(writeSoundInfo(bytes, {}, { toSource: false, source }).dropped).toEqual([
+        'any tags of the original (it has two LIST INFO chunks)',
+      ])
+  })
+
   it("a cue point's note beside its label is named, never dropped without a word", () => {
     const labelled = withWavLabels(wav, [{ id: 'l1', at: 1, end: 1, text: 'Hit' }])
     expect(tagLoss(labelled)).toBeUndefined()
@@ -184,5 +192,47 @@ describe('the channel layout', () => {
     // a WAV that names no layout gets none made up
     const plain = writeWav(channels(6), 48000)
     expect(writeSoundInfo(plain, {}, { toSource: true, source: plain }).bytes).toEqual(plain)
+  })
+})
+
+describe('an M4A of another program', () => {
+  it('its title, artist and album are read, and what another format cannot take is named', () => {
+    const source = tagged()
+    const read = soundInfo(source)
+    expect(read.meta).toEqual({
+      title: 'Song',
+      authors: [{ name: 'Ann', role: 'artist' }],
+      album: 'Alb',
+    })
+    expect(read.locked).toBeTruthy()
+    const out = writeSoundInfo(mp3, read.meta, { toSource: false, source })
+    expect(readSoundTags(out.bytes).meta).toEqual(read.meta)
+    expect(out.dropped).toEqual(['cover', 'trkn', 'chapters'])
+  })
+
+  it('an M4A written from it holds none of them, and names every one', () => {
+    const source = tagged()
+    const out = writeSoundInfo(m4a(), soundInfo(source).meta, { toSource: false, source })
+    expect(out.dropped).toEqual([
+      'title',
+      'authors: Ann (artist)',
+      'album',
+      'cover',
+      'trkn',
+      'chapters',
+    ])
+    expect(out.bytes).toEqual(m4a())
+  })
+
+  it('chapters in a track of their own are named', () => {
+    const plain = m4a()
+    const size = new DataView(plain.buffer).getUint32(28)
+    const trak = box('trak', box('tref', box('chap', be(2))))
+    const source = cat(
+      plain.subarray(0, 28),
+      box('moov', plain.subarray(36, 28 + size), trak),
+      plain.subarray(28 + size),
+    )
+    expect(writeSoundInfo(m4a(), {}, { toSource: false, source }).dropped).toEqual(['chapters'])
   })
 })

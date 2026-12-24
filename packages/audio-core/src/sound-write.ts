@@ -193,7 +193,7 @@ const cannotHold = (fields: string[]) =>
  * InfoNotWritten names them before anything is written. `source`: the opened file the sound
  * came from; a FLAC written from a FLAC carries its pictures (cover art), cue sheet and
  * application blocks, a WAV from a WAV its own chunks, and a file with the source's kind of tags its tags we do not
- * map, byte for byte; a WAV or a FLAC keeps the channel layout. The tags not carried
+ * map, byte for byte; a WAV or a FLAC keeps the channel layout. The tags not carried or not read
  * are named in `dropped`. `held`: the Info the file written holds, what a document records as saved.
  */
 export function writeSoundInfo(
@@ -210,6 +210,7 @@ export function writeSoundInfo(
   const items = same ? [...read.kept!.items] : []
   const chunks = same ? read.kept!.chunks : []
   if (read?.kept) dropped.push(...read.lost, ...(same ? [] : read.kept.ids))
+  else if (read) dropped.push(`any tags of the original (${read.unreadable})`)
   if (source && (kind === 'wav' || kind === 'flac')) {
     const at = read?.kept?.ids.indexOf(MASK_COMMENT) ?? -1
     const comment = at < 0 ? '' : ascii(read!.kept!.items[at]!, 5 + MASK_COMMENT.length, 10)
