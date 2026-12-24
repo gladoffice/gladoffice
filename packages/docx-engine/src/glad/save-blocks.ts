@@ -6,6 +6,7 @@ import { generateParagraphXml, splitXmlChildren, type GenerateContext } from '..
 import { removeHfReference, type SaveBlock } from '../patch'
 import { hfReferenceTags, hfReferenceType, injectIntoSectPr } from '../section'
 import type { SdtShell } from '../types'
+import { escapeXmlAttr } from '../xml-utils'
 import {
   paragraphRevisionXml,
   readParagraphRevision,
@@ -14,7 +15,7 @@ import {
   type BlockRevisionMark,
 } from './block-revision-xml'
 import { revisionIdKeeper } from './ids'
-import { bookmarkMarkers, commentKeys, lostMarkers, withMarkers } from './markers'
+import { lostMarkers, withMarkers } from './markers'
 import { paraIdKeeper } from './para-id'
 
 type Element = { start: number; end: number }
@@ -47,8 +48,9 @@ export function paragraphWriter(
     // at its ends, so one that ends in another paragraph stays paired; only a bookmark name new
     // to it is written anew
     const names = new Set([...(block.bookmarks ?? []), ...(block.hiddenBookmarks ?? [])])
-    const marks = bookmarkMarkers(original, (name) => names.has(name))
-    const fresh = (list?: string[]) => list?.filter((name) => !marks.names.has(name))
+    const own = lostMarkers(original, '').starts
+    const fresh = (list?: string[]) =>
+      list?.filter((name) => !own.includes(` w:name="${escapeXmlAttr(name)}"`))
     const xml = generateParagraphXml(
       {
         ...block,
@@ -57,12 +59,7 @@ export function paragraphWriter(
       },
       ctx,
     )
-    const lost = lostMarkers(original, commentKeys(xml), carried)
-    return withMarkers(xml, {
-      ...lost,
-      starts: marks.starts + lost.starts,
-      ends: marks.ends + lost.ends,
-    })
+    return withMarkers(xml, lostMarkers(original, xml, { names, carried }))
   }
 }
 
