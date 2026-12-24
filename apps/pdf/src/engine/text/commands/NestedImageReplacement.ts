@@ -10,6 +10,7 @@ import { composeAffine, imageMatrixBounds, invertAffine } from '../model/affine'
 import { readCanonicalPdf, get, set, type Value, type CanonicalPdf } from '../../pdfdoc/compact';
 import { concatBytes, fromLatin1, toLatin1 } from '../pdfdoc/bytes';
 import { withAlloc, readF32 } from '../../pdfium/memory';
+import { WITHOUT_SECURITY, writeDocument } from '../../pdfium/write';
 import { decodeFormContent } from '../pdfdoc/formContent';
 import { parseOps, tokenize, type ContentOp } from '../pdfdoc/contentOps';
 
@@ -88,7 +89,8 @@ export class NestedImageReplacement {
     this.index = children(m, page.pagePtr, true).indexOf(this.original);
     // Flush only already-pending edits. This does not publish or clear dirty state.
     page.flushGenerate(m);
-    const bytes = snapshot(doc);
+    // only this private snapshot is unencrypted; the live document keeps its security
+    const bytes = writeDocument(doc.module, doc.docPtr, WITHOUT_SECURITY);
     const pdf = readCanonicalPdf(bytes);
     const pageNumber = m.EPDFPage_GetObjectNumber(page.pagePtr);
     const rewritten = replacementPage(m, pdf, pageNumber, path, pixels, matrix);
@@ -274,30 +276,6 @@ function invertChecked(matrix: Affine): Affine {
   if (!Number.isFinite(determinant) || Math.abs(determinant) < 1e-12) fail();
   return invertAffine(matrix);
 }
-function snapshot(doc: EditorDocument): Uint8Array {
-  const m = doc.module,
-    writer = m.PDFiumExt_OpenFileWriter();
-  try {
-    // Only this private snapshot is unencrypted; the live document keeps security.
-    if (!m.FPDF_SaveAsCopy(doc.docPtr, writer, 3)) fail();
-    const size = m.PDFiumExt_GetFileWriterSize(writer),
-      pointer = m.pdfium.wasmExports.malloc(size);
-    try {
-      m.PDFiumExt_GetFileWriterData(writer, pointer, size);
-      return heap(m).slice(pointer, pointer + size);
-    } finally {
-      m.pdfium.wasmExports.free(pointer);
-    }
-  } finally {
-    m.PDFiumExt_CloseFileWriter(writer);
-  }
-}
-function heap(m: WrappedPdfiumModule): Uint8Array {
-  return new Uint8Array(
-    (m.pdfium.wasmExports as unknown as { memory: WebAssembly.Memory }).memory.buffer,
-  );
-}
-
 function replacementPage(
   m: WrappedPdfiumModule,
   pdf: CanonicalPdf,

@@ -7,7 +7,8 @@
 import { PdfError } from '../errors';
 import { getPdfium, type Pdfium } from './module';
 import { firstInfoKey } from './metadata';
-import { free, readBytes, readF32, readUtf16, withAlloc, writeBytes } from './memory';
+import { free, readF32, readUtf16, withAlloc, writeBytes } from './memory';
+import { FULL, INCREMENTAL, WITHOUT_SECURITY, writeDocument } from './write';
 import {
   readCanonicalPdf,
   rewriteCanonicalPdf,
@@ -41,11 +42,6 @@ interface SaveOptions {
   /** Append an incremental update instead of rewriting the whole file. */
   incremental?: boolean;
 }
-
-/** FPDF_SaveAsCopy flags. */
-const FPDF_INCREMENTAL = 1;
-const FPDF_NO_INCREMENTAL = 2;
-const FPDF_REMOVE_SECURITY = 3;
 
 /** FPDF_GetLastError codes. */
 const FPDF_ERR_PASSWORD = 4;
@@ -204,15 +200,16 @@ export class PdfDocument {
     if (options.incremental && this.fieldTooltips.size)
       throw new PdfError('UNSUPPORTED', 'A field tooltip cannot change in a signed document');
     const incremental = !!options.incremental && !this.redactedObjects;
-    const bytes = this.write(incremental ? FPDF_INCREMENTAL : FPDF_NO_INCREMENTAL);
+    const bytes = this.write(incremental ? INCREMENTAL : FULL);
     const done = this.finishSave(bytes, incremental);
-    return incremental ? done : closeXrefGaps(done);
+    // the undo history keeps it: no view of a larger buffer
+    return incremental ? done.slice() : closeXrefGaps(done);
   }
 
   /** Full rewrite that also drops encryption (after `EPDF_RemoveEncryption`). */
   saveWithoutSecurity(): Uint8Array {
     this.assertAlive();
-    return closeXrefGaps(this.finishSave(this.write(FPDF_REMOVE_SECURITY), false));
+    return closeXrefGaps(this.finishSave(this.write(WITHOUT_SECURITY), false));
   }
 
   /**
@@ -220,23 +217,11 @@ export class PdfDocument {
    * it: a copy's annotations are found by their place on the page.
    */
   readForCopy(): CanonicalPdf {
-    return readCanonicalPdf(this.finishSave(this.write(FPDF_REMOVE_SECURITY), false, true));
+    return readCanonicalPdf(this.finishSave(this.write(WITHOUT_SECURITY), false, true));
   }
 
   private write(flags: number): Uint8Array {
-    const m = this.m;
-    const writer = m.PDFiumExt_OpenFileWriter();
-    try {
-      if (!m.FPDF_SaveAsCopy(this.handle, writer, flags))
-        throw new PdfError('SAVE', 'PDFium could not serialise the document');
-      const size = m.PDFiumExt_GetFileWriterSize(writer);
-      return withAlloc(m, size, (out) => {
-        m.PDFiumExt_GetFileWriterData(writer, out, size);
-        return readBytes(m, out, size);
-      });
-    } finally {
-      m.PDFiumExt_CloseFileWriter(writer);
-    }
+    return writeDocument(this.m, this.handle, flags, this.bufferLen);
   }
 
   /**
@@ -246,8 +231,7 @@ export class PdfDocument {
   keepAppearances(): boolean {
     if (this.appearancesKept) return false;
     // an incremental save writes the form's dictionary again, uncompressed
-    return (this.appearancesKept =
-      needAppearances(this.write(FPDF_INCREMENTAL), this.bufferLen) > 0);
+    return (this.appearancesKept = needAppearances(this.write(INCREMENTAL), this.bufferLen) > 0);
   }
 
   get isDisposed(): boolean {
@@ -309,7 +293,7 @@ export class PdfDocument {
           pages,
         })),
       );
-    const readable = () => readCanonicalPdf(this.write(FPDF_REMOVE_SECURITY));
+    const readable = () => readCanonicalPdf(this.write(WITHOUT_SECURITY));
     if (!copying || this.redactedObjects)
       bytes = withoutDeleted(bytes, this.scrub, readable, this.redactedObjects);
     if (!this.fieldTooltips.size) return bytes;

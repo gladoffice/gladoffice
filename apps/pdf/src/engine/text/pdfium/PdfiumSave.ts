@@ -4,15 +4,8 @@
 import type { EditorDocument } from '@/engine/text/model/EditorDocument';
 import { readCanonicalPdf } from '@/engine/pdfdoc/compact';
 import { withoutDeleted } from '@/engine/pdfdoc/scrub';
+import { FULL, INCREMENTAL, WITHOUT_SECURITY, writeDocument } from '@/engine/pdfium/write';
 import { closeXrefGaps } from '@/engine/pdfium/xref';
-
-/** `FPDF_SaveAsCopy` flags. */
-const FPDF_INCREMENTAL = 1;
-const FPDF_REMOVE_SECURITY = 3;
-
-interface SaveFlagsModule {
-  FPDF_SaveAsCopy?: (doc: number, writer: number, flags: number) => boolean;
-}
 
 interface SerializeOptions {
   // Append a revision instead of rewriting: the only way a signature stays
@@ -44,7 +37,7 @@ export class PdfiumSave {
       );
     }
 
-    if (options.incremental) return PdfiumSave.write(doc, FPDF_INCREMENTAL);
+    if (options.incremental) return PdfiumSave.write(doc, INCREMENTAL).slice();
     const edited = new Map(
       doc.regeneratedPages().map((index) => {
         const page = doc.page(index).pagePtr;
@@ -54,45 +47,17 @@ export class PdfiumSave {
         return [m.EPDFDoc_GetPageObjectNumberByIndex(doc.docPtr, index), new Set(marked)];
       }),
     );
-    const readable = () => readCanonicalPdf(PdfiumSave.write(doc, FPDF_REMOVE_SECURITY));
+    const readable = () => readCanonicalPdf(PdfiumSave.write(doc, WITHOUT_SECURITY));
     return closeXrefGaps(
       withoutDeleted(
-        PdfiumSave.write(doc),
+        PdfiumSave.write(doc, FULL),
         { pages: new Set(), info: new Set(), edited },
         readable,
       ),
     );
   }
 
-  private static write(doc: EditorDocument, flags?: number): Uint8Array {
-    const m = doc.module;
-    const writerPtr = m.PDFiumExt_OpenFileWriter();
-    try {
-      // The writer the shim hands back is the FPDF_FILEWRITE the flagged
-      // entry point expects, so incremental mode needs no extra plumbing.
-      const withFlags = (m as unknown as SaveFlagsModule).FPDF_SaveAsCopy;
-      if (flags && typeof withFlags === 'function') {
-        withFlags(doc.docPtr, writerPtr, flags);
-      } else {
-        m.PDFiumExt_SaveAsCopy(doc.docPtr, writerPtr);
-      }
-      const size = m.PDFiumExt_GetFileWriterSize(writerPtr);
-      const outBuf = m.pdfium.wasmExports.malloc(size);
-      try {
-        m.PDFiumExt_GetFileWriterData(writerPtr, outBuf, size);
-        const view = new Uint8Array(size);
-        const heap = new Uint8Array(
-          (m.pdfium.wasmExports as unknown as { memory: WebAssembly.Memory }).memory.buffer,
-          outBuf,
-          size,
-        );
-        view.set(heap);
-        return view;
-      } finally {
-        m.pdfium.wasmExports.free(outBuf);
-      }
-    } finally {
-      m.PDFiumExt_CloseFileWriter(writerPtr);
-    }
+  private static write(doc: EditorDocument, flags: number): Uint8Array {
+    return writeDocument(doc.module, doc.docPtr, flags, doc.hostDocument?.sourceLength);
   }
 }
