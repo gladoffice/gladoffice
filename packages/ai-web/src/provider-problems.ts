@@ -87,6 +87,8 @@ export function classifyStatus(
   if (status === 429 || status === 402) return 'rate-limit'
   if (status === 413) return 'too-large'
   if (status >= 500) return 'server'
+  // OpenRouter: the address is right, but no provider of the model takes tools or pictures
+  if (status === 404 && text.includes('no endpoints found that support')) return 'bad-request'
   if (status === 404) return fixedEndpoint || MODEL.test(text) ? 'model' : 'not-found'
   if (status === 400 || status === 422) {
     if (BALANCE.test(text)) return 'rate-limit'

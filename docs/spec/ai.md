@@ -827,14 +827,19 @@ output limit goes back to the model to split`). It is never a provider error.
   2026-11-07), `not-found` (404 on a custom endpoint: the base
   URL is wrong), `model` (a 400, 404 or 422 whose body talks about the model, or a 404
   from a fixed provider), `too-large` (413, or a 400 about the context length or request
-  size), `bad-request` (any other 4xx), `server` (5xx: try again), `unreachable` (no
+  size), `bad-request` (any other 4xx, and OpenRouter's 404 "No endpoints found that support
+  tool use" or "… image input": the address is right, the model takes no tools or pictures),
+  `server` (5xx: try again), `unreachable` (no
   answer at all), `connection-lost` (the stream broke off) and `invalid-response`. The
   body of a failed response is read (at most 8 KB) only to classify it; its text is
   never shown or passed on. Each problem has one fixed English message (the transport's
   error) and one localized text (`providerProblemText`, the settings dictionaries'
   `problem_*` keys) that the dock and Test connection show
   (`provider failures are classified by status and body`, `an account out of balance is
-the rate limit or quota, not a refused request`).
+the rate limit or quota, not a refused request`). An error sent inside a stream, after its
+  HTTP 200, is classified alike by the status it carries (OpenRouter) or its name (Anthropic's
+  `overloaded_error`, OpenAI's `rate_limit_exceeded`); one with neither is `invalid-response`
+  (`an error sent inside a stream says what went wrong`).
 - **Stream progress.** While an answer shows no text yet, the stream reports what it is
   doing, once per change: `thinking` (Anthropic thinking blocks, Gemini thought parts,
   DeepSeek `reasoning_content`) or `tool-input` with the tool's name. The transport
