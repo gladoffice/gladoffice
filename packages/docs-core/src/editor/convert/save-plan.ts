@@ -17,7 +17,7 @@ import {
   unwrapBlockRevision,
   type Block,
   type ChartDisplay,
-  type ChartPatch,
+  type ChartEdit,
   type CommentInfo,
   type FieldDisplay,
   type ImageWrap,
@@ -59,6 +59,7 @@ import {
   formulaXmlPatch,
 } from './save-patches'
 import { applyRawPPr, pmNodeToGeneratedBlock, mergeRuns } from './generated-blocks'
+import { blockToPmNode } from './to-pm'
 import { PARAGRAPH_ANCHORS } from '../revision-fields'
 import { signatureOfBlock, signatureOfGenerated } from './signatures'
 import { normalizeZoteroFieldParts } from './zotero-fields'
@@ -75,7 +76,7 @@ export interface SavePlan {
    * Chart data edits. These patch the chart's own zip part, not the body
    * paragraph, which stays byte-identical. See chartPartPatches.
    */
-  chartPatches: Array<{ partPath: string; patch: ChartPatch }>
+  chartPatches: ChartEdit[]
   /**
    * docxIndex of an original block -> its index in saveBlocks. Ink
    * annotations anchor by docxIndex and the engine wants finalBlocks indexes.
@@ -153,6 +154,13 @@ export function pmDocToSavePlan(
   let step = steps.next()
   while (!step.done) step = steps.next()
   return step.value
+}
+
+/** the block as it was opened, by the way an edited one takes: the save compares the two */
+function openedBlock(original: Block) {
+  const opened = pmNodeToGeneratedBlock(blockToPmNode(original))
+  applyRawPPr(opened, original)
+  return opened
 }
 
 /** Build the same plan, giving other tasks time between top-level blocks. */
@@ -301,7 +309,8 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
   >()
 
   const saveBlocks: SaveBlock[] = []
-  const chartPatches: Array<{ partPath: string; patch: ChartPatch }> = []
+  const chartPatches: ChartEdit[] = []
+  const chartCopies: (Partial<ChartEdit> & { at: number; partPath: string })[] = []
   const saveBlockIndexByDocx = new Map<number, number>()
   let changedCount = 0
   const usedIndexes = new Set<number>()
@@ -404,9 +413,11 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
             ? tableTextsPatchFromModel(model, original, runsOnly)
             : null
         let unpatched = false
+        // the table as it was opened, by the way an edited one takes: the save compares the two
+        const opened = () => pmTableToModel(blockToPmNode(original))
         const patched =
           tableTexts && tableTexts !== 'regenerate' && baseXml
-            ? patchTableCellTexts(baseXml, tableTexts, original.table, () => (unpatched = true))
+            ? patchTableCellTexts(baseXml, tableTexts, opened(), () => (unpatched = true))
             : null
         if (patched !== null && !unpatched) {
           changedCount++
@@ -492,8 +503,11 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
         const fieldText = fieldTextPatch(node, original)
         const formulaXml = formulaXmlPatch(node, original)
         // chart data edits live in the chart's own part; the body block stays original
-        const chartPatch = copy ? null : chartPatchOf(node, original)
-        if (chartPatch) {
+        const chartPatch = chartPatchOf(node, original)
+        if (copy && original.chartDisplay) {
+          const { partPath } = original.chartDisplay
+          chartCopies.push({ at: saveBlocks.length, partPath, patch: chartPatch?.patch })
+        } else if (chartPatch) {
           changedCount++
           chartPatches.push(chartPatch)
         }
@@ -816,7 +830,7 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
       pushBlock({
         kind: 'generated',
         block: generated,
-        ...(replacesOriginal ? { docxIndex: idx! } : {}),
+        ...(replacesOriginal ? { docxIndex: idx!, opened: openedBlock(original!) } : {}),
       })
     }
   }
@@ -832,6 +846,12 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
   for (const node of doc.content ?? []) {
     planNode(node)
     yield
+  }
+  // a copy goes on naming the original's chart part while both show the same numbers
+  for (const { at, partPath, patch } of chartCopies) {
+    const block = saveBlocks[at]
+    if (block?.kind === 'xml' && (patch || chartPatches.some((edit) => edit.partPath === partPath)))
+      block.chart = { partPath, patch: patch ?? {} }
   }
 
   const attachShell = (emit: { at: number; idx: number }, side: 'open' | 'close') => {

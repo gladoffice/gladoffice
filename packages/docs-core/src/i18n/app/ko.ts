@@ -57,7 +57,6 @@ export const ko = {
   appSaveFailed: '저장 실패: {error}',
   // Section breaks
   appSectionBreakInserted: '구역 나누기를 삽입했습니다({type})',
-  appSectionBreakPending: '구역 나누기를 삽입했습니다. 새 구역은 저장 후 적용됩니다',
   appBreakNextPage: '다음 페이지부터',
   appBreakContinuous: '이어서',
   appBreakEvenPage: '짝수 페이지부터',

@@ -6,6 +6,7 @@ import { parseDocx, saveDocx, type TextboxDisplay } from '@gladoffice/docx-engin
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { editAndSave, saved } from './helpers/checked-save'
 
 const TXBX_CONTENT =
   '<w:txbxContent>' +
@@ -245,6 +246,32 @@ describe('text box rich-text edit and save', () => {
     } finally {
       editor.destroy()
     }
+  })
+
+  it('an edited paragraph of a text box keeps its original XML, and what is deleted goes', async () => {
+    const box = (...words: string[]) =>
+      '<w:txbxContent><w:p w:rsidR="00AA0001"><w:pPr><w:ind w:left="60"/></w:pPr>' +
+      '<w:bookmarkStart w:id="4" w:name="place"/><w:proofErr w:type="spellStart"/>' +
+      words.map((word) => `<w:r w:rsidR="00AA0002"><w:t>${word}</w:t></w:r>`).join('') +
+      '<w:proofErr w:type="spellEnd"/><w:bookmarkEnd w:id="4"/></w:p></w:txbxContent>'
+    const saveWith = async (edit: (sub: Editor) => void) => {
+      const body = TEXTBOX_PARAGRAPH.replaceAll(TXBX_CONTENT, box('One', 'Two'))
+      const outcome = await editAndSave(body, (editor) => {
+        edit(
+          editor.view.dom.querySelector<HTMLElement & { editor: Editor }>('.doc-textbox-editor')!
+            .editor,
+        )
+        window.dispatchEvent(new Event('ai-docs-commit-tables'))
+      })
+      return saved(outcome).xml.replace(/ w14:paraId="[^"]*"/g, '')
+    }
+    const both = (xml: string) => TEXTBOX_PARAGRAPH.replaceAll(TXBX_CONTENT, xml)
+    expect(await saveWith((sub) => sub.commands.insertContentAt(7, 'X'))).toContain(
+      both(box('One', 'TwoX')),
+    )
+    expect(await saveWith((sub) => sub.commands.deleteRange({ from: 1, to: 4 }))).toContain(
+      both(box('Two')),
+    )
   })
 
   it('sub-editor edits commit into the model on the pre-save broadcast', async () => {

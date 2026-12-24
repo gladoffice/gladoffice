@@ -127,6 +127,11 @@ declare module '../types' {
     sourcePart?: string
   }
 
+  interface CommentInfo {
+    /** the true time of the comment (commentsExtensible.xml); `date` is the writer's clock time */
+    dateUtc?: string
+  }
+
   interface NoteInfo {
     /** what an export leaves out of the text, as Block.leftOut */
     leftOut?: LeftOutText[]

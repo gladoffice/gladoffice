@@ -9,7 +9,7 @@
 import type { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
 import { nextNoteId, type CommentInfo, type NoteInfo } from '@gladoffice/docx-engine'
-import { wordNow } from '@gladoffice/platform/wall-time'
+import { wordTimes } from '@gladoffice/platform/wall-time'
 import { currentDocGeneration } from './file-actions'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import { parseDocxOffThread } from './parse-off-thread'
@@ -33,6 +33,7 @@ import {
 } from '@gladoffice/docs-core/editor/compare'
 import { pendingCommentPluginKey } from '@gladoffice/docs-core/editor/extensions'
 import type { InkAnnotation } from '@gladoffice/docs-core/editor/ink'
+import { besideSelection } from '@gladoffice/docs-core/editor/place'
 import { renumber } from '@gladoffice/docs-core/ai/note-ops'
 import {
   TRACK_IGNORE,
@@ -142,17 +143,14 @@ export function submitNote(ctx: ReviewContext, text: string): void {
     ctx.editor
       .chain()
       .focus()
-      .insertContent({
-        type: 'docNoteRef',
-        attrs: { kind, id: newId, num: list.length + 1 },
-      } as never)
+      .command(besideSelection)
+      .insertContent({ type: 'docNoteRef', attrs: { kind, id: newId, num: 1 } })
+      // the mark can land above marks that are already in the body
+      .command(({ tr }) => {
+        renumber(tr, kind)
+        return true
+      })
       .run()
-    // the mark lands at the caret, which can be above marks that are already
-    // in the body, so the `num` it was given is only the append order: rewrite
-    // every mark of this kind in document order before anything reads it
-    const tr = ctx.editor.state.tr
-    renumber(tr, kind)
-    if (tr.docChanged) ctx.editor.view.dispatch(tr)
   }
   ctx.setNotesDirty(true)
 }
@@ -225,8 +223,8 @@ export function submitNewComment(ctx: ReviewContext, text: string): void {
     ctx.setCommentComposing(false)
     return
   }
-  const now = wordNow()
-  ctx.setComments((prev) => [...prev, { id, author: 'User', date: now, text }])
+  const times = wordTimes()
+  ctx.setComments((prev) => [...prev, { id, author: 'User', ...times, text }])
   ctx.setCommentsDirty(true)
   ctx.setCommentComposing(false)
   ctx.dirtyRef.current = true
@@ -244,10 +242,10 @@ export function addCommentAt(
   if (!ctx.editor) return null
   const id = nextCommentId(ctx.comments)
   if (!addCommentToRange(ctx.editor, range.from, range.to, id)) return null
-  const now = wordNow()
+  const times = wordTimes()
   ctx.setComments((prev) => [
     ...prev,
-    { id, author, date: now, text, ...(initials ? { initials } : {}) },
+    { id, author, ...times, text, ...(initials ? { initials } : {}) },
   ])
   ctx.setCommentsDirty(true)
   ctx.dirtyRef.current = true
@@ -268,8 +266,8 @@ export function replyToComment(
     ctx.setStatus(t('appCommentAnchorGone'))
     return false
   }
-  const now = wordNow()
-  ctx.setComments((prev) => [...prev, { id, author, date: now, text, parentId }])
+  const times = wordTimes()
+  ctx.setComments((prev) => [...prev, { id, author, ...times, text, parentId }])
   ctx.setCommentsDirty(true)
   ctx.dirtyRef.current = true
   ctx.setStatus(t('appCommentReplied'))

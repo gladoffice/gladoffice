@@ -306,6 +306,11 @@ document through its editor, which puts the selection back with it`
 - **Place.** Footnotes sit inside the text area, at its bottom: the separator row and the
   entries end at the bottom margin line, on every page, the document's last page included.
   The separator is Word's: a black rule 2 in long (clamped to the column).
+- **Which notes.** A page carries the footnotes whose marks stand on it now, with the numbers
+  the marks show: a note inserted, moved or deleted since the file was read counts at once, on
+  the canvas, in Print Preview and in the PDF. The endnotes, and the notes at the last page's
+  bottom, are those whose marks stand in the text, in the order of the marks
+  (`renderer/note-marks.ts`).
 - **Separator line.** A page with footnotes reserves the separator entry's paragraph
   (`w:footnote w:type="separator"` in footnotes.xml) above them: one line in its style
   (Normal when it names none) with its spacing, its direct `w:spacing` winning. Word writes
@@ -354,6 +359,9 @@ paragraph: Normal with its spacing, or its direct spacing`
 - `apps/docs/tests/footnote-separator.test.ts`: `the page reserves the separator line of the
 document, not a fixed strip`, `consecutive empty body paragraphs move when the first
 cannot fit above footnotes`
+- `apps/docs/tests/document-runtime.test.ts`:
+  `the pages carry the footnotes whose marks stand in the text now`,
+  `a <kind> leaves the foot of the page with its mark, and comes back with it`
 - `apps/docs/tests/note-indent.test.ts`: `a note entry draws its hanging indent`,
   `an empty note entry keeps its line`
 - `apps/docs/tests/last-page-footnotes.test.ts`:
@@ -492,6 +500,10 @@ paragraph's earlier lines`
   a line below it).
 - The chart-space fill (`c:chartSpace/c:spPr` solid fill, theme colours and `lumMod`/`lumOff`
   applied) fills the chart area, and the title takes its text colour.
+- A chart of the 2014 extension read from a file (waterfall, funnel, treemap, sunburst, box and
+  whisker, histogram, Pareto, map) is shown only: the save cannot write new data into its part,
+  so a double-click opens nothing to edit and `edit_chart` refuses with the reason. One just
+  inserted can be edited until the document is opened again.
 
 Not yet: 3-D charts (`c:bar3DChart`, `c:view3D`) draw as 2-D; a lone anchored chart without
 text keeps its flow place; series and axis text colours inside the plot.
@@ -506,6 +518,8 @@ paragraph text floats to its column side`, `an inline chart is left-aligned unle
 paragraph is centred or right-aligned`, `a chart draws its chart-space fill and title colour`
 - `apps/docs/tests/chart-caption-render.test.ts`: `text before an inline chart stays on the
 chart's line, before the plot`
+- `apps/docs/tests/ai-chart-tools.test.ts`: `a chart of the 2014 extension in the file offers no
+data to edit, and edit_chart says why`
 
 ## 9. Multi-column sections, floating tables and table rows
 

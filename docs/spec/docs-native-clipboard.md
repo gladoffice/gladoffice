@@ -117,10 +117,12 @@ first block to its last in the order they now have, with what stands between the
 controls whose blocks were mixed are saved one inside the other. Pasted note marks are numbered
 again in document order, which Track Changes does not record.
 
+A copied chart names the original's data part while both show the same data. Once one of them
+is changed, the save gives the copy a chart part, workbook, style and colours of its own
+(`glad/chart-copy.ts` in the engine); its pictures and a linked workbook stay shared.
+
 Known limits:
 
-- a chart copied from an opened file shares the original's data part: data changed in the
-  copy, while the original is still there, is not saved;
 - controls around whole paragraphs in the cells of a copied table stay with the original; the copy
   has their text;
 - a copy made by dragging with Ctrl held shares the original's notes, comments and bookmarks;
@@ -132,7 +134,8 @@ Known limits:
   or none where it has none) and column direction, but without its indent (`w:tblInd`): in a
   document of an older Word version the editor holds it shifted by the cell margin.
 
-Acceptance (`apps/docs/tests/own-copy-paste.test.ts`):
+Acceptance (`packages/docs-core/tests/chart-copy.test.ts` for a copied chart's data,
+`apps/docs/tests/own-copy-paste.test.ts` for the rest):
 
 - `Docs cut and paste keeps a <kind>` for each kind above
 - `Docs cut and paste keeps a bookmark when its text alone is cut`
