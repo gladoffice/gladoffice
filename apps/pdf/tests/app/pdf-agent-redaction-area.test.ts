@@ -5,8 +5,10 @@ import { makeFixture } from '../engine/helpers/fixtures';
 import type { PdfAgentSurface } from '@/app/ai/agent-surface';
 import { protectActions } from '@/app/protect/protectActions';
 import { documentStore } from '@/app/stores/documentStore';
+import { runDocumentOp } from '@/app/document/runDocumentOp';
 import { historyStore } from '@/app/stores/historyStore';
 import { listRedactions } from '@/engine/pdfium/redact';
+import { writeMetadata } from '@/engine/pdfium/metadata';
 import { extractPageText } from '@/engine/pdfium/text';
 import { searchPage } from '@/engine/pdfium/textsel';
 import { createSelfSignedId, signDocument } from '@/engine/sign';
@@ -170,4 +172,20 @@ it('PDF agent refuses an area outside the visible page', async () => {
   expect(reply).toMatchObject({ ok: false, code: 'invalid' });
   expect(!reply!.ok && reply!.message).toMatch(/outside the visible page/);
   expect(documentStore.getState().file!.bytes).toBe(before);
+});
+
+it('PDF agent is told where the redacted text still stands', async () => {
+  agent = await openAgent(await textPdf());
+  await runDocumentOp('metadata', (doc) => writeMetadata(doc, { title: 'Page one' }));
+  const rect = around(0, 'Page one');
+  for (const [name, input] of [
+    ['pdf_redact_area', { areas: [{ page: 1, rect }] }],
+    ['pdf_redact_text', { page: 1, find: 'Page one' }],
+    ['pdf_redactions_apply', {}],
+  ] as const) {
+    if (name === 'pdf_redactions_apply') await protectActions.markArea(0, rect);
+    const [result] = await send(agent, name, [call(name, input)]);
+    expect(JSON.stringify(result)).toContain('still in: properties (');
+    await agent.undoRun({ runId: name });
+  }
 });
