@@ -369,6 +369,20 @@ describe('effects started by a click on an object in PowerPoint', () => {
   })
 })
 
+it('a fresh export makes a group in a group the object to click on, by its first shape', async () => {
+  const doc = quiz()
+  const page = doc.pages[0]!
+  groupElements(page, ['q1', 'title'], 'inner')
+  groupElements(page, ['inner', 'q2'], 'outer')
+  for (const a of effectsOf(page.elements.find((e) => e.id === 'a1')!)) a.clickOn = 'inner'
+  const { bytes, notice } = await exportPptx(doc)
+  await valid(bytes)
+  expect(notice).toEqual([])
+  expect(sequences(slide(bytes))).toHaveLength(2)
+  const { doc: again } = await importPptx(bytes)
+  expect(played(again).a1).toEqual(PLAYED.a1)
+})
+
 /** what a save says when effects of a kept sequence are not in it */
 const TOLD = { page: 0, kind: 'animation-effect', element: 'trigger' }
 
