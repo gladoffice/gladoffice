@@ -45,6 +45,8 @@ vi.mock('@/engine/convert/office', () => ({
 const ORIGINAL = new Uint8Array(readFileSync('tests/fixtures/subset-fonts.pdf'));
 const NOTICE =
   'Saved as a new revision of the signed PDF. Text and image edits made before saving can no longer be undone.';
+const KEEPS =
+  'A signed PDF is only added to: what you deleted since it was signed is still in the file.';
 
 let handle: PdfEditorHandle | undefined;
 afterEach(() => {
@@ -244,9 +246,18 @@ it('PDF Save of a signed document appends an incremental update, restarts the te
   expect(await text(file.bytes)).toContain('lazy cat');
   await waitFor(() => expect(documentStore.getState().doc === document).toBe(false));
   expect(documentStore.getState().dirty).toBe(false);
-  expect(toasts.map((toast) => toast.text)).toEqual([NOTICE]);
+  expect(toasts.map((toast) => toast.text)).toEqual([`${NOTICE} ${KEEPS}`]);
   await waitFor(() => expect(isEditorAttached()).toBe(true));
   expect(editorStore.history.canUndo).toBe(false);
+});
+
+it('PDF Save of a signed document says that what was deleted stays in the file, without text history too', async () => {
+  await open(await signed());
+  const document = documentStore.getState().doc;
+  expect(await pageActions.rotate([0], 1)).toBe(true);
+  await save();
+  await waitFor(() => expect(toasts.map((toast) => toast.text)).toEqual([KEEPS]));
+  expect(documentStore.getState().doc === document).toBe(false);
 });
 
 it('PDF Save of a signed document without text history shows no notice', async () => {

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, expect, it, vi } from 'vitest'
 import { Editor, type JSONContent } from '@tiptap/core'
+import { NodeSelection, type Transaction } from '@tiptap/pm/state'
 import { encodeText, decodeText } from '@gladoffice/platform'
 import { parseMarkdown } from '@gladoffice/markdown-docx'
 import { parseInlineFragment, serializeRangeToHtml } from '@gladoffice/docs-core/ai/protocol'
@@ -242,6 +243,48 @@ it('Markdown block formulas outside the subset open as source and save', async (
     type: 'blockMath',
     attrs: { latex: '\\ce{H2O}' },
   })
+})
+
+it('Markdown block formulas save as one only while their text still is one', async () => {
+  const text = 'A\n\n$$\\ce{H2O}$$\n\n$$\\ce{CO2}$$\n\nB\n'
+  const edited = async (edit: (tr: Transaction) => void) => {
+    const view = await open(text)
+    const { tr, doc } = view.editor.state
+    expect(doc.textBetween(4, 16)).toBe('$$\\ce{H2O}$$')
+    edit(tr)
+    view.editor.view.dispatch(tr)
+    const { markdown } = await view.save()
+    view.editor.commands.undo()
+    expect((await view.save()).markdown).toBe(text)
+    return markdown
+  }
+  const edits: [(tr: Transaction) => void, string][] = [
+    [(tr) => tr.insertText('_3', 13), 'A\n\n$$\n\\ce{H2O_3}\n$$\n\n$$\\ce{CO2}$$\n\nB\n'],
+    [(tr) => tr.insertText(' ', 16), text],
+    [(tr) => tr.insertText('A sentence.', 4, 16), 'A\n\nA sentence.\n\n$$\\ce{CO2}$$\n\nB\n'],
+    [(tr) => tr.insertText('Not $x$', 4, 16), 'A\n\nNot \\$x\\$\n\n$$\\ce{CO2}$$\n\nB\n'],
+    [(tr) => tr.insertText('Pay $5', 4, 16), 'A\n\nPay $5\n\n$$\\ce{CO2}$$\n\nB\n'],
+    [(tr) => tr.delete(4, 16), 'A\n\n\n\n$$\\ce{CO2}$$\n\nB\n'],
+    [(tr) => tr.delete(6, 14), 'A\n\n\\$\\$\\$\\$\n\n$$\\ce{CO2}$$\n\nB\n'],
+    [(tr) => tr.split(10), 'A\n\n\\$\\$\\\\ce{\n\nH2O}\\$\\$\n\n$$\\ce{CO2}$$\n\nB\n'],
+    [(tr) => tr.join(3), 'A\\$\\$\\\\ce{H2O}\\$\\$\n\n$$\\ce{CO2}$$\n\nB\n'],
+    [(tr) => tr.join(17), 'A\n\n\\$\\$\\\\ce{H2O}\\$\\$\\$\\$\\\\ce{CO2}\\$\\$\n\nB\n'],
+  ]
+  const saved: string[] = []
+  for (const [edit] of edits) saved.push(await edited(edit))
+  expect(saved).toEqual(edits.map(([, expected]) => expected))
+  // an equation of the model, selected and typed over
+  const equation = await open('A\n\n$$\ny^2\n$$\n')
+  const { tr, doc } = equation.editor.state
+  expect(doc.child(1).attrs.formulaDisplay).toBeTruthy()
+  equation.editor.view.dispatch(
+    tr.setSelection(NodeSelection.create(doc, 3)).insertText('A sentence.'),
+  )
+  expect((await equation.save()).markdown).toBe('A\n\nA sentence.\n')
+  // a formula of several lines
+  const lines = await open('A\n\n$$\n\\ce{H2O}\n\\ce{CO2}\n$$\n')
+  lines.editor.view.dispatch(lines.editor.state.tr.insertText('_3', 13))
+  expect((await lines.save()).markdown).toBe('A\n\n$$\n\\ce{H2O_3}\n\\ce{CO2}\n$$\n')
 })
 
 it('Markdown inline formulas outside the subset open as source and save as formulas', async () => {

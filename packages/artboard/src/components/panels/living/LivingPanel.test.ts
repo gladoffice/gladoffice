@@ -49,16 +49,29 @@ vi.mock('./pixels', () => ({
 // packing draws on a canvas: each packing gives a new data URL here
 let packed = 0
 // the subject the cut-out finds: none here unless a test sets one, or a failure
-const subject = vi.hoisted(() => ({ mask: null as Uint8ClampedArray | null, fail: false }))
+const subject = vi.hoisted(() => ({
+  mask: null as Uint8ClampedArray | null,
+  fail: false,
+  /** the model's download, when a test holds it */
+  wait: null as Promise<void> | null,
+  asked: 0,
+}))
+/** the data of the masks packed last */
+let packedData: Uint8ClampedArray | undefined
 vi.mock('@gladoffice/cutout/subject', () => ({
   findSubject: async () => {
+    subject.asked++
+    await subject.wait
     if (subject.fail) throw new Error('model missing')
     return subject.mask ?? new Uint8ClampedArray(16)
   },
 }))
 vi.mock('@gladoffice/living-photo/brush', async (load) => ({
   ...(await load<typeof import('@gladoffice/living-photo/brush')>()),
-  packMasks: async () => `data:image/png;base64,${btoa(`masks ${++packed}`)}`,
+  packMasks: async (masks: { data: Uint8ClampedArray }) => {
+    packedData = masks.data
+    return `data:image/png;base64,${btoa(`masks ${++packed}`)}`
+  },
   unpackMasks: async () => {
     const data = new Uint8ClampedArray(64)
     for (let i = 3; i < 64; i += 4) data[i] = 255
@@ -247,6 +260,36 @@ describe('the Living Photo panel', () => {
     await vi.waitFor(() => expect(editor.past.length).toBe(before + 1))
     expect(lastToast()).toBeNull()
     expect(session.masks!.data[(3 * 4 + 1) * 4 + 2]).toBe(255)
+  })
+
+  it('Freeze subject keeps to its picture when another one is chosen during the download', async () => {
+    openDoc({ living: sea() })
+    editor.addElements([
+      createImage({
+        id: 'q',
+        src: PHOTO,
+        living: { ...sea(), masks: 'data:image/png;base64,cQ==' },
+      }),
+    ])
+    let arrive = () => {}
+    subject.wait = new Promise((resolve) => (arrive = resolve))
+    subject.mask = new Uint8ClampedArray(16).fill(255)
+    const other = () => editor.page.elements.find((e) => e.id === 'q') as ImageElement
+    const asked = subject.asked
+    try {
+      const frozen = session.freezeSubject(picture())
+      await vi.waitFor(() => expect(subject.asked).toBe(asked + 1))
+      await session.load(other())
+      arrive()
+      expect(await frozen).toBe(true)
+      // the first picture's own masks, with the subject frozen
+      expect(packedData!.some((v, i) => i % 4 === 2 && v > 0)).toBe(true)
+      expect(living()!.masks).toBeDefined()
+      expect(other().living!.masks).toBe('data:image/png;base64,cQ==')
+      expect(session.masks!.data.some((v, i) => i % 4 === 2 && v > 0)).toBe(false)
+    } finally {
+      subject.wait = subject.mask = null
+    }
   })
 
   it('the loop length and the seed are the step and the seed', async () => {

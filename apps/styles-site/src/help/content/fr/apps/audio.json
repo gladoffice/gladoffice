@@ -127,6 +127,10 @@
     {
       "q": "Faut-il une clé de fournisseur d’IA pour insérer une voix ?",
       "a": "Non. Le modèle vocal fait partie de GladOffice et s’exécute sur votre appareil. Insérer une voix n’envoie jamais votre texte ailleurs. Cet outil est indépendant de l’assistant IA, qui nécessite votre propre clé de fournisseur et reste masqué tant que vous n’en avez pas configuré."
+    },
+    {
+      "q": "Un projet audio GladOffice contient-il encore les passages que j’ai coupés ?",
+      "a": "Oui. Un projet .gladaudio conserve en entier chaque son dont il lit encore un passage : les passages coupés s’y trouvent donc aussi, et toute personne à qui vous donnez le projet pourrait les récupérer. Pour ne partager que ce qu’on entend, choisissez **Fichier › Enregistrer sous** puis WAV ou MP3 : ce fichier contient le mixage final, sans ces passages."
     }
   ],
   "related": ["apps/music", "apps/video", "apps/movie"]

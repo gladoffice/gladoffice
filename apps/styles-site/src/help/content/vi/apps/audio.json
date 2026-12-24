@@ -127,6 +127,10 @@
     {
       "q": "Chèn giọng nói có cần khóa của nhà cung cấp AI không?",
       "a": "Không. Mô hình giọng nói có sẵn trong GladOffice và chạy trên thiết bị của bạn. Chèn giọng nói không gửi văn bản đi đâu. Tính năng này tách biệt với trợ lý AI, vốn cần khóa của nhà cung cấp do bạn chọn và chỉ xuất hiện sau khi được cấu hình."
+    },
+    {
+      "q": "Dự án âm thanh GladOffice có còn giữ những phần tôi đã cắt bỏ không?",
+      "a": "Có. Dự án .gladaudio giữ nguyên toàn bộ mọi âm thanh mà nó vẫn còn phát một phần, nên những phần bạn đã cắt cũng nằm trong đó, và bất kỳ ai nhận được dự án đều có thể lấy lại. Để chỉ chia sẻ những gì nghe được, hãy chọn **Tệp › Lưu dưới dạng** rồi chọn WAV hoặc MP3: tệp đó chứa bản phối hoàn chỉnh, không có các phần ấy."
     }
   ],
   "related": ["apps/music", "apps/video", "apps/movie"]

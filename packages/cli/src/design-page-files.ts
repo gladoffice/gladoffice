@@ -15,6 +15,7 @@ import {
   pagesZip,
   svgExport,
 } from '@gladoffice/artboard/export/dialog-exports'
+import { exportRemotion } from '@gladoffice/artboard/export/remotion/index'
 import { pptxDocument } from '@gladoffice/artboard/export/pptx-pages'
 import { toPptx } from '@gladoffice/artboard/export/pptx-file'
 import { resolveKind } from '@gladoffice/artboard/export/html/kind'
@@ -147,9 +148,23 @@ async function exportAstroFile(doc: ArtboardDocument, o: { name: string }) {
   return { bytes: await keep(out.blob), missingFonts: missing }
 }
 
+/** A video as a Remotion project (a ZIP): what it leaves out, the fonts it does not carry. */
+async function exportRemotionFile(doc: ArtboardDocument) {
+  begin()
+  exportProgress(0, 1)
+  const { blob, leftOut, missingFonts } = await exportRemotion(doc)
+  exportProgress(1, 1)
+  return {
+    bytes: await keep(blob),
+    missingFonts,
+    leftOut: leftOut.map(({ name, what }) => ({ name, what })),
+  }
+}
+
 Object.assign(globalThis, {
   gladofficeExportHandouts: exportHandoutsFile,
   gladofficeExportAstro: exportAstroFile,
+  gladofficeExportRemotion: exportRemotionFile,
   gladofficeExportPdf: exportPdfFile,
   gladofficeExportPictures: exportPictures,
   gladofficeExportPptx: exportPptxFile,

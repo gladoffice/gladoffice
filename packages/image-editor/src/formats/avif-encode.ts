@@ -9,8 +9,17 @@ import type { Pixels } from '../pixels'
 let module: Promise<AVIFModule | undefined> | undefined
 
 /** AVIF bytes of `p` at `quality` (0–100); `wasmBinary` where it cannot be fetched (tests) */
-export async function avifBytes(p: Pixels, quality = 80, wasmBinary?: Uint8Array): Promise<Uint8Array> {
-  module ??= factory({ noInitialRun: true, ...(wasmBinary ? { wasmBinary } : {}) })
+export async function avifBytes(
+  p: Pixels,
+  quality = 80,
+  wasmBinary?: Uint8Array,
+): Promise<Uint8Array> {
+  module ??= factory({ noInitialRun: true, ...(wasmBinary ? { wasmBinary } : {}) }).catch(
+    (error: unknown) => {
+      module = undefined // a failed download is tried again at the next export
+      throw error
+    },
+  )
   const encoder = await module
   if (!encoder) throw new Error('the AVIF encoder did not load')
   const out = encoder.encode(

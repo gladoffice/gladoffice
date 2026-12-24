@@ -59,6 +59,8 @@ export type LayeredReply = {
   paper?: PaperId
   /** what a PSD holds that a save drops */
   loses?: Loss[]
+  /** what it holds that is kept, but not drawn */
+  undrawn?: Loss[]
   /** a recovery copy's `Decoded.own`, `flattened` and `chosen` */
   own?: Uint8Array
   flattened?: OwnParts['flattened']

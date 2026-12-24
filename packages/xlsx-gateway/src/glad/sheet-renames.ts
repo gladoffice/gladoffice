@@ -11,7 +11,13 @@ import {
   validateSheetName,
   type SheetEditPlan,
 } from '../gateway/xlsx-sheets'
-import { mayReferenceSheet, partsNamedBy, worksheetPartPaths, type SavePackage } from './save-parts'
+import {
+  FORMULA_PARTS,
+  mayReferenceSheet,
+  partsNamedBy,
+  worksheetPartPaths,
+  type SavePackage,
+} from './save-parts'
 import { workbookElements } from './xlsx-workbook-xml'
 
 /// Never a legal sheet name ('?'): a temporary name cannot meet a real one.
@@ -95,8 +101,8 @@ export async function applySheetRenames(
   for (const path of await partsNamedBy(pkg, 'chart')) {
     if (!sheetParts.has(path)) await update(path, renameSheetReferencesInChart)
   }
-  // a table's calculated column and totals formulas
-  for (const path of await partsNamedBy(pkg, 'table')) {
+  // a table's calculated column and totals formulas, a linked text box, a control's cells
+  for (const path of await partsNamedBy(pkg, ...FORMULA_PARTS.slice(1))) {
     if (!sheetParts.has(path)) await update(path, renameSheetReferencesInWorksheet)
   }
   for (const path of await partsNamedBy(pkg, 'pivotCacheDefinition')) {

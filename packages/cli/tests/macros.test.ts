@@ -124,7 +124,7 @@ describe('macro-enabled files in gladoffice convert', () => {
     expect(glad.detail).toMatchObject({ format: 'glad', pages: 5 })
   })
 
-  it('convert ppsm and potm to pptx and glad drops the macros with a warning', async () => {
+  it('convert ppsm and potm to pptx and glad drops the macros with a warning, pptm keeps them', async () => {
     const dir = tempDir()
     for (const ext of ['ppsm', 'potm'] as const) {
       const source = withMacros(BUSINESS_DECK, ext, dir, ext)
@@ -133,6 +133,10 @@ describe('macro-enabled files in gladoffice convert', () => {
       expect(hasVba(pptx)).toBe(false)
       expect(contentTypes(pptx)).toContain('presentationml.presentation.main+xml')
       expect(contentTypes(pptx)).not.toMatch(/macroEnabled|slideshow|template|vbaProject/)
+      const pptm = join(dir, `${ext}.pptm`)
+      saysNothing(await convert(source, pptm))
+      expect(hasVba(pptm)).toBe(true)
+      expect(contentTypes(pptm)).toContain('ms-powerpoint.presentation.macroEnabled.main+xml')
       const glad = await convert(source, join(dir, `${ext}.glad`))
       saysRemoved(glad)
       expect(glad.detail).toMatchObject({ format: 'glad', pages: 5 })
@@ -192,6 +196,32 @@ describe('Office templates in gladoffice convert', () => {
       `${OOXML}.wordprocessingml.document.main+xml`,
     )
     expect(contentTypes(join(dir, 'round.docx'))).not.toContain('template')
+  })
+})
+
+describe('Word templates as convert targets', () => {
+  it('convert docx to dotx and docm to dotm types the document as the template, its macros kept', async () => {
+    const dir = tempDir()
+    const dotx = join(dir, 'letter.dotx')
+    saysNothing(await convert(DOCX, dotx))
+    expect(contentTypes(dotx)).toContain('wordprocessingml.template.main+xml')
+    expect(contentTypes(dotx)).not.toContain('wordprocessingml.document.main+xml')
+    // every other part is the document's own; a folder's own zip entry is no part
+    const others = (path: string) =>
+      Object.fromEntries(
+        Object.entries(parts(path)).filter(([name]) => !/^\[Content_Types\]|\/$/.test(name)),
+      )
+    expect(others(dotx)).toEqual(others(DOCX))
+
+    const docm = withMacros(DOCX, 'docm', dir, 'report')
+    const dotm = join(dir, 'report.dotm')
+    saysNothing(await convert(docm, dotm))
+    expect(hasVba(dotm)).toBe(true)
+    expect(contentTypes(dotm)).toContain('ms-word.template.macroEnabledTemplate.main+xml')
+    const plain = join(dir, 'report.dotx')
+    saysRemoved(await convert(docm, plain))
+    expect(hasVba(plain)).toBe(false)
+    expect(contentTypes(plain)).toContain('wordprocessingml.template.main+xml')
   })
 })
 
