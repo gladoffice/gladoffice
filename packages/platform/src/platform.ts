@@ -724,8 +724,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     const read = ask ? readAnswering(stored.handle, id, signal) : readHandle(stored.handle, id)
     const file = await (quick && !ask ? within(DISK_WAIT_MS, read) : read).catch(() => undefined)
     if (!file?.bytes.length || (await sameFileContent(file, copy))) return undefined
-    // a save has taken the id elsewhere meanwhile
-    if (handles.get(id) !== live) return undefined
+    if (signal?.aborted || handles.get(id) !== live) return undefined
     await keepOpened([{ file, handle: stored }])
     handles.set(id, stored.handle)
     return officeFile(file)
@@ -738,8 +737,9 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
    */
   async function storedFile(
     id: string,
-    { ask = false, disk = ask, quick = ask, signal }: Parameters<Platform['files']['get']>[1] = {},
+    options: Parameters<Platform['files']['get']>[1] = {},
   ): Promise<OfficeFile | undefined> {
+    const { ask = false, disk = ask, quick = ask, signal } = options
     const live = handles.get(id)
     const entry = await storage.get<StoredFile>('files', id)
     if (ask && savedElsewhere.has(id)) {
@@ -750,6 +750,9 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     if (entry) {
       const changed = disk ? await changedFile(id, entry.file, quick, ask, signal) : undefined
       if (changed) return changed
+      if (signal?.aborted) return undefined
+      // another opening or a save has set the file's handle meanwhile: `entry` may be out of date
+      if (disk && handles.get(id) !== live) return storedFile(id, options)
       const own = ask && ((await storage.get<StoredHandle>('handles', id))?.handle ?? null)
       if (own !== false && handles.get(id) === live) handles.set(id, own)
       await recents.correct(entry)
