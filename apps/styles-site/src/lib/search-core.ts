@@ -38,7 +38,7 @@ export function matches(entries: readonly Entry[], query: string, synonyms?: Exp
     scored.push([score, entry])
   }
   const exact = scored
-    .sort((a, b) => a[0] - b[0] || a[1][1].localeCompare(b[1][1]))
+    .sort((a, b) => a[0] - b[0] || a[1][1].localeCompare(b[1][1], 'en'))
     .map(([, entry]) => entry)
   if (!synonyms || synonyms.empty) return exact
   const slots = synonyms.slots(query)
@@ -58,7 +58,7 @@ export function matches(entries: readonly Entry[], query: string, synonyms?: Exp
           !found.has(entry) &&
           alternatives.every((list) => list.some((w) => w && entry[2].includes(w))),
       )
-      .sort((a, b) => a[1].localeCompare(b[1])),
+      .sort((a, b) => a[1].localeCompare(b[1], 'en')),
   ]
 }
 

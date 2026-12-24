@@ -342,6 +342,7 @@ export const workbookVisualAddSchema = z
                 name: captionSchema,
                 categories: z.array(chartCategorySchema).max(1_000),
                 values: z.array(z.number().finite()).max(1_000),
+                blanks: z.array(z.number().int().min(0)).optional(),
                 valuesRef: z.string().max(512).optional(),
                 categoriesRef: z.string().max(512).optional(),
                 color: hexColorSchema.optional(),

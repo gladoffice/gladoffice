@@ -76,10 +76,14 @@ export function subsetter(wasm: WasmSource): Subsetter {
   let chain: Promise<unknown> = Promise.resolve()
   return {
     subset(font, text, options = {}) {
-      hb ??= wasm()
+      const ready = (hb ??= wasm()
         .then((bytes) => WebAssembly.instantiate(bytes))
         .then(({ instance }) => instance.exports as unknown as HbSubset)
-      const run = chain.then(async () => cut(await hb!, font, text, options))
+        .catch((error) => {
+          hb = null // a failed download is tried again at the next font
+          throw error
+        }))
+      const run = chain.then(async () => cut(await ready, font, text, options))
       chain = run.catch(() => undefined)
       return run
     },

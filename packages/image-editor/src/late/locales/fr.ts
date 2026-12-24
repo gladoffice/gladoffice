@@ -257,6 +257,7 @@ export default {
   lossAsks:
     'Au premier enregistrement, l’emplacement vous est demandé, pour que l’original puisse rester tel quel.',
   lossPages: 'les autres pages',
+  lossDrawings: 'les dessins propres à chaque taille de l’icône',
   lossFrames: 'l’animation',
   lossLayers: 'les calques Photoshop',
   lossBits: 'la profondeur de plus de 8 bits par couche',
@@ -271,11 +272,19 @@ export default {
   lossMaskEdges: 'la densité et le contour progressif des masques',
   lossOutside: 'les parties de calques hors de l’image',
   lossAdjustments: 'certains calques de réglage et de remplissage',
+  lossAdjustmentParts: 'certains réglages des calques de réglage',
+  lossKnockout: 'la défonce',
+  lossArtboards: 'les plans de travail',
+  lossArtboardsMoved:
+    'Recadrer, faire pivoter, retourner ou redimensionner l’image supprime les plans de travail.',
   lossGuides: 'les repères',
   lossChannels: 'les couches alpha',
   lossPaths: 'les tracés enregistrés',
   lossComps: 'les compositions de calques',
+  lossGeo: 'la position sur la carte (GeoTIFF)',
   lossMotion: 'la vidéo de la photo animée',
+  lossUndrawn:
+    'L’image s’affiche sans ces éléments, mais l’enregistrement en PSD les conserve : {items}.',
   lossHdr:
     'L’enregistrement omet la carte de gain HDR ; la photo paraît donc moins lumineuse sur un écran HDR.',
   restoredFlat:

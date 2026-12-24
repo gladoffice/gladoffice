@@ -936,13 +936,15 @@ has `custom`: then the page is left as it is). With `kind !== 'none'`, one eleme
 index i = the number of leading top-level `deco: 'ground'` elements:
 
 ```ts
-{ id: `${page.id}-texture`, type: 'shape', deco: 'texture', shapeId: 'rect', x: 0, y: 0,
+{ id: sampleId(texture, `${page.id}-texture`), type: 'shape', deco: 'texture', shapeId: 'rect', x: 0, y: 0,
   width: doc.width, height: page.height ?? doc.height, rotation: 0, opacity: 1, locked: true,
   fill: 'transparent', strokeWidth: 0, fillImage: { src, mode: 'tile', tile } }
 ```
 
 `{src, tile}` = `textureTile(values, c(values.role), seed)` (`src/items/texture.ts`), seed = FNV-1a of
-the option id. The fixed id and index make the result independent of what the page had.
+the option id. The fixed id and index make the result independent of what the page had. It is a
+sample's id ([template-semantics.md](template-semantics.md), Samples), as are the ids of the
+ornament boxes of 5.8.13: the texture is the style's, and another template takes it away.
 
 #### 5.8.8 Motion
 

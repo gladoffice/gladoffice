@@ -98,7 +98,7 @@ describe('Copied elements and the clipboard', () => {
     expect(elements()).toHaveLength(2)
   })
 
-  it('Paste in the menu reads the system clipboard, and in the desktop app, which may not, takes our own copy', async () => {
+  it('Paste in the menu reads the system clipboard, and in an app that may not, takes our own copy', async () => {
     await openEditor([box('a')])
     copy('a')
     const blob = { text: async () => 'From Word' }

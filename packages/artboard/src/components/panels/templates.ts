@@ -12,7 +12,8 @@ import { toastWithUndo } from '../actions'
 import { errorToast, missingPictures, toast } from '../overlays.svelte'
 import { copyPages } from '../../utils/resize'
 import { resolveKind } from '../../export/html/kind'
-import { holdsContent, keepInTemplate, takeTemplate } from '../../utils/take-template'
+import { sampleId } from '../../utils/sample'
+import { holdsContent, keepInTemplate, putKept, takeTemplate } from '../../utils/take-template'
 import { docKindFor, kindFamily } from '../../utils/pages'
 import { docFromTemplate } from '../../utils/factory'
 import { templateApplied, templateMusicFor } from '../../utils/template-sound'
@@ -61,7 +62,8 @@ function applyTemplate(template: Template, mode: 'page' | 'add' | 'design') {
     editor.setPageIndex(0)
   } else {
     // template pages with fresh ids (links follow), re-laid-out for the open design's size
-    editor.insertPages(copyPages(template, editor.doc), editor.pageIndex, mode === 'page')
+    const pages = copyPages(template, editor.doc, sampleId)
+    editor.insertPages(pages, editor.pageIndex, mode === 'page')
   }
 }
 
@@ -113,7 +115,7 @@ async function keepContent(template: Template, only?: number, openNew?: OpenNew,
   const before = editor.doc
   editor.mapDocument((d) => {
     if (only === undefined) keepInTemplate(d, result.pages, template.id)
-    else d.pages.splice(only, 1, ...result.pages)
+    else putKept(d, result.pages, only)
   })
   // the whole design was replaced (not the same again): its kind's fit
   if (only === undefined && editor.doc !== before) editor.opened++
@@ -141,7 +143,7 @@ export async function restoreDesign(library: TemplateLibrary | undefined): Promi
 }
 
 /** what applying a template did, for its toast */
-function appliedMessage(moved: number, placed: number, added: number): string {
+function appliedMessage({ placed, added }: { placed: number; added: number }): string {
   if (added && placed)
     return t(
       'Template applied. Text with no place in it is on new pages: {pages}. Images or objects kept at their size: {placed}.',
@@ -151,12 +153,6 @@ function appliedMessage(moved: number, placed: number, added: number): string {
     return t('Template applied. Text with no place in it is on new pages: {count}.', {
       count: added,
     })
-  if (moved && placed)
-    return t(
-      'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.',
-      { notes: moved, placed },
-    )
-  if (moved) return t('Template applied. Moved to the notes: {count}.', { count: moved })
   if (placed)
     return t('Template applied. Images or objects with no frame, kept at their size: {count}.', {
       count: placed,
@@ -198,10 +194,7 @@ export async function useTemplate(
       openNew,
     )
     if (!result) return false
-    toastWithUndo(
-      appliedMessage(result.moved, result.placed, result.added),
-      result.moved || result.placed ? 8000 : undefined,
-    )
+    toastWithUndo(appliedMessage(result), result.placed ? 8000 : undefined)
     return true
   }
   // the file taken by another window while the template loaded: never applied here
@@ -258,7 +251,7 @@ export async function layoutFrom(shown: Template, n: number): Promise<boolean> {
   endGestures(editor)
   const result = await keepContent(template, at, undefined, n)
   if (!result) return false
-  toastWithUndo(appliedMessage(result.moved, result.placed, result.added))
+  toastWithUndo(appliedMessage(result))
   return true
 }
 
@@ -287,6 +280,10 @@ export async function previewPage(
   n: number,
 ): Promise<Page | null> {
   if (!previewsContent(doc, index, template.category)) return null
-  const { layoutPage } = await import('../../keep/template-page')
-  return layoutPage(doc, template, n, index)?.pages[0] ?? null
+  const [{ layoutPage }, { keepFitted }] = await Promise.all([
+    import('../../keep/template-page'),
+    import('../../keep/measure'),
+  ])
+  const kept = await keepFitted((measurer) => layoutPage(doc, template, n, index, measurer))
+  return kept?.pages[0] ?? null
 }

@@ -2,6 +2,8 @@
 /// Excel headers and footers as Chromium print templates, for print-html.ts.
 
 import { escapeMarkup } from '@gladoffice/platform/escape'
+import { writtenDate } from '@gladoffice/platform/region'
+import { regionFormats } from '@gladoffice/sheets-core/region-formats'
 
 import type { HeaderFooterParts } from './edit-journal'
 import type { PrintMargins } from './print-settings'
@@ -134,10 +136,10 @@ export function renderHeaderFooterHtml(
         html += '<span class="totalPages"></span>'
         break
       case 'D':
-        literal += now.toLocaleDateString()
+        literal += writtenDate(now, {}, regionFormats().locale)
         break
       case 'T':
-        literal += now.toLocaleTimeString()
+        literal += writtenDate(now, { timeStyle: 'medium' }, regionFormats().locale)
         break
       case 'F':
         literal += fileName

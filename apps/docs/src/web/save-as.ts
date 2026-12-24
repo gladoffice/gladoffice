@@ -65,10 +65,11 @@ const fontFormats = new Set<DocsFormat>(['docx', 'docm', 'dotx', 'dotm', 'gladdo
 /**
  * A doc's VBA project never reaches the converter's docx, so its first Save is a Save As and
  * every type says the macros go (docs/spec/conversions.md, 11, A legacy file with macros).
+ * `lost`: opening it already lost something, which the file still has until it is saved over.
  */
-export function legacyMacrosFirst(context: EditorContext, source: DocsFormat): boolean {
+export function legacyMacrosFirst(context: EditorContext, source: DocsFormat, lost = false) {
   const found = !!context.file && isDocsLegacy(source) && hasLegacyMacros(context.file.bytes)
-  if (found) context.onSaveAsFirst?.()
+  if (found || lost) context.onSaveAsFirst?.()
   return found
 }
 
@@ -88,7 +89,7 @@ export function docsSaveFormats(
     .filter((format) => !isDocsLegacy(format) || format === source || options.canExport?.(format))
     .flatMap((format): SaveFormat[] => {
       const notice =
-        format === source
+        format === source && !isDocsLegacy(source)
           ? undefined
           : textFormats.has(format)
             ? 'lossy'

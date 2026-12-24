@@ -490,7 +490,11 @@ colour and size and undo brings the text back`.
   axis) multiplies the sizes, as before, and what is left (a turn, a flip, an uneven scale,
   a skew) becomes the text's transform about its anchor, so a Photoshop file with a scaled,
   turned or flipped type layer opens as an editable text drawn where it was. A picture scaled down on opening scales its texts' sources
-  with it. Acceptance (`tests/text-edit.test.ts`): `a committed text keeps its source on its
+  with it. A text opened from a PSD goes back as the type layer it was, also when it was moved,
+  scaled or turned (`textOverPsd`): it holds what the editor has no setting for (tracking, leading,
+  justification, caps, strikethrough, baseline shift, horizontal scale, paragraph spacing,
+  anti-aliasing, the font's own face). Once its text or style is changed, or the picture is resized,
+  it is saved as the editor draws it, without them. Acceptance (`tests/text-edit.test.ts`): `a committed text keeps its source on its
 layer`, `a click with the Text tool on a text layer reopens its text and settings`,
   `editing a text redraws its layer in one undo step that brings back the old text`, `Escape
 or an empty text leaves the text layer as it was`, `a moved text reopens where it is now`,
@@ -2289,7 +2293,10 @@ makes sense, and has its shortcut in the tooltip and the shortcuts list.
   below) to what is under it in its group, through its own mask, at its opacity. Double-click
   opens its dialog again with its values; changing them is one undo step.
 - **PSD:** blend modes, masks, groups and the adjustment layers that PSD has (the ones
-  ag-psd reads and writes) are kept both ways; the others are written as their result on
+  ag-psd reads and writes) are kept both ways, and one opened from a PSD goes back as it was read
+  with only what was changed since: Hue/Saturation's colour ranges and Colorize, a gradient map's
+  middle colours, a photo filter's Lab colour, Use Legacy. Where these change the look, the notice
+  says that they are not shown. The others are written as their result on
   a pixel layer. The flattened picture is always written. Other formats save the visible
   result, as before. Known limit (owner decision, 2026-12-17): that pixel layer is
   drawn over what it was made from, so where the picture under such an adjustment is partly
@@ -2491,10 +2498,13 @@ when a layer first gets a style or a file with styles opens.
   thumbnails show the layer's own pixels.
 - **Files:** PSD keeps the four effects both ways as Photoshop layer effects (ag-psd's
   `effects`: `dropShadow`, `stroke`, `outerGlow` and `solidFill`, the first of each, with
-  the fields above; other fields as Photoshop's defaults), the layer's pixels unbaked and
-  the flattened picture with the effects drawn. Other effects a PSD has (inner shadow,
-  bevel, satin, gradient and pattern overlays…) are not read: Photoshop draws them, we do
-  not, and they are lost on save (as before). Every other format saves the visible result.
+  the fields above; for a new effect other fields as Photoshop's defaults), the layer's pixels
+  unbaked and the flattened picture with the effects drawn. An opened layer's or group's effects go
+  back as they were read, with only what was changed since (`effectsToPsd`): choke, noise, blend
+  mode, global light, effects that are switched off and those we do not draw (inner shadow, bevel,
+  satin, gradient overlay, a second one of a kind) stay, and the notice names those not drawn. An
+  angle set here no longer follows the global light. A shown effect with a pattern is still lost, and
+  named. Every other format saves the visible result.
 - **Agent:** `layerStyle {layer?, dropShadow?, stroke?, outerGlow?, colorOverlay?, remove?}`
   (group `layer`): each effect given is set (fields left out keep the layer's current values
   or the defaults above; `{}` turns it on with them), `remove` lists effects to take off; one
@@ -3521,7 +3531,9 @@ such a file is first opened or saved; the first bytes decide, not the name.
 format`. Acceptance: `Save As ICO writes the icon and leaves the picture and
 its tab as they were`. **BMP out:** 32-bit BGRA
   (`BITMAPV4HEADER`), uncompressed. Our own code (`formats/ico.ts`, `formats/bmp.ts`); a BMP
-  or ICO file now saves in its own format.
+  or ICO file now saves in its own format, an ICO with the sizes it had, and the larger ones a
+  picture enlarged since has, up to 256 px (its own drawing for each size is not kept: the notice
+  says so). Acceptance: `an icon enlarged since it was opened also gets the sizes it now has`.
 - **GIF in as frames:** an animated GIF opens with each frame as a layer (the frames
   composed, so each layer is the full picture at that moment), bottom first, through
   `gifuct-js` (MIT, about 6 KB) in the format worker, in a Frames group (Animation, below),
@@ -5189,11 +5201,15 @@ fully transparent pixels` (`apps/pdf/tests/engine/convert.test.ts`).
     file's EXIF goes into a saved JPEG, WebP, PNG or PSD, its XMP into those and a TIFF, its
     IPTC into a JPEG, TIFF or PSD (a PSD's own XMP, our texts and paper, joins the carried
     one), and the text tags and resolution of a TIFF and the resolution of a PSD into their own
-    format. Every Save of a tab carries from the file the tab opened, not from what its last
+    format, the dots per inch of a PNG and of a JPEG into theirs, with a PSD's grid, global light and pixel shape. A PSD's layer colours, partial locks
+    and empty layers stay too. Every Save of a tab carries from the file the tab opened, not from what its last
     Save wrote. The picture is saved upright, so the EXIF and XMP orientation is
     set to 1 (the command line turns a PNG as its EXIF says); the thumbnails in them are
     removed, since they show the picture before the edit
-    (a cropped-out face would stay in the file), and so is what the XMP says of a motion
+    (a cropped-out face would stay in the file), and so is what else in the XMP repeats the
+    picture's content: the words of Photoshop's type layers (`photoshop:TextLayers`), its log of
+    the edits, and the documents and files placed in it (who made the picture and its rights
+    stay). So is what the XMP says of a motion
     photo's video and a gain map, which are not in the saved file. Where the browser converted
     the pixels by a profile, the EXIF says sRGB.
   - **Colour profile:** where our reader hands on the samples as stored (TIFF, PSD, and the
@@ -5205,9 +5221,10 @@ fully transparent pixels` (`apps/pdf/tests/engine/convert.test.ts`).
     screenshots are such files, and a save dialog on each would teach people to ignore it. The
     same for a photo with an HDR gain map, as most new Android phones take them.
   - **Not kept** (`lossesOf`, `src/formats/losses.ts`; a PSD's from `decodePsd`): the other
-    pages of a TIFF (its reduced copies and masks do not count), its Photoshop layers, an
+    pages of a TIFF (its reduced copies and masks do not count), the other drawings of an ICO, its Photoshop layers, an
     animated AVIF's frames (it opens as a still), more than 8 bits a channel, CMYK colours,
-    the EXIF and XMP of an AVIF, the EXIF of a TIFF, a motion photo's video, and a PSD's smart
+    the EXIF and XMP of an AVIF, the EXIF of a TIFF, a GeoTIFF's position on the map (a cut or
+    turned picture would lie elsewhere), a motion photo's video, and a PSD's smart
     objects, layer effects we do not draw, blend modes we do not have, clipping and vector
     masks, a vector mask's density and feather, the Blend If of a file that is not RGB, what a layer shows outside the
     picture (not a shape layer's, whose outline is kept whole), adjustment and fill layers we do
@@ -5219,27 +5236,46 @@ fully transparent pixels` (`apps/pdf/tests/engine/convert.test.ts`).
     except a batch that only sets a PNG's Info. It does not warn of that batch, nor of a
     picture inserted into another.
   - **Kept, not drawn:** a PSD layer's Fill opacity and Blend If and its mask's density and
-    feather. The picture shows without them, as we do not draw them, and a save as PSD writes
+    feather, a layer's knockout, effects we do not draw, settings of adjustment layers ours have no
+    place for, and artboards. What holds places is kept only until the picture is cropped, turned,
+    flipped or resized: that one step (`PictureDoc.resize`) marks it (`moved`), undo takes the mark
+    back, and a picture that opens scaled down loses its artboards at once. The notice says so, and
+    the command line names them as not kept (`image apply` without `--out` refuses). An effect
+    taken off a layer takes every shown one of its kind along, and an adjustment layer whose
+    file values would not give what the editor shows is written as ours. The
+    picture shows without them, as we do not draw them, and a save as PSD writes
     them back as they were read (`Layer.psdKept`); a layer that another is merged into loses its
-    Fill opacity and Blend If, so that the result stays as shown. The notice does not name them;
-    the command line warns of them where it writes another format than PSD.
+    Fill opacity and Blend If, so that the result stays as shown. The notice names them
+    (`lossUndrawn`), and the first Save does not ask for them; `image read` warns with the same
+    sentence (`content_not_shown`), and `image apply` and `convert` name them among what is not
+    kept where they write another format than PSD. The app and the command line take the words from
+    one place, the late strings `loss…` in English.
   - Acceptance (`tests/losses.test.ts`): `a multi-page TIFF, an animated AVIF, 16 bits and
 AVIF metadata are named`, `a motion photo and an HDR gain map are named`, `a TIFF's reduced copy is no page`, `a PSD names what it loses, and
 our own PSD nothing`, `a PSD keeps Fill opacity, Blend If, mask density and feather as they
 were`, `a layer merged into one with Fill opacity is saved as it was shown`, `a PSD names the
-Blend If and mask edges it cannot keep, and parts outside`, `a wide-gamut profile is named, sRGB is not`; (`tests/carry.test.ts`):
+Blend If and mask edges it cannot keep, and parts outside`, `a GeoTIFF is named`, `an icon of
+several drawings is named and its sizes are told`, `a wide-gamut profile is named, sRGB is not`; (`tests/psd-kept.test.ts`): a PSD's effects,
+    type layers, structure and adjustment layers `go back as they were read`, and `a changed setting
+changes only itself`, `an artboard stays until the picture is turned, flipped or cut, and comes
+back on undo`, `an effect taken off takes every shown one of its kind with it`, `a channel mixer
+no longer monochrome is saved as the editor shows it`; (`tests/carry.test.ts`): `a PNG and a JPEG keep their dots per inch`,
     `EXIF and XMP go into JPEG, WebP and PNG upright and without thumbnails`, `a TIFF keeps
 its text tags, XMP and RGB profile`, `a PSD keeps its RGB profile`, `a profile the browser
 already applied is not written`, `a PSD keeps its resolution, XMP, EXIF and IPTC beside the
 editor's own XMP`, `a JPEG keeps its IPTC, without Photoshop's other data`, `a TIFF keeps its
 resolution in the saved file's byte order`, `XMP and EXIF say nothing of parts and colours the
-saved file has not`, `the browser's own sRGB profile gives way to the carried one`;
-    (`tests/open-notices.test.ts`): `every Save of the tab carries what the opened file held,
+saved file has not`, `XMP keeps who made the picture and no words or pictures of its
+layers`, `a PNG saved as PNG keeps its other texts and the same of its XMP`, `the browser's own sRGB profile gives way to the carried one`;
+    (`tests/open-notices.test.ts`): `a PSD says what it keeps though the picture shows without it, and
+saves in place`, `every Save of the tab carries what the opened file held,
 not what the last Save wrote` (and `tests/save-bytes.test.ts`: `a save fails where the opened file's EXIF and profile cannot be carried`), `a photo with an HDR gain map says so and saves in place, a
 motion photo asks`, `a file with content a save
 drops says so and asks where its first Save goes`, `a linked tab says what a save drops and
 saves back into its host`, `a wide-gamut photo says its colours are converted and saves in
-place`; (`packages/cli/tests/image-losses.test.ts`): `image apply never writes a multi-page
+place`; (`packages/cli/tests/image-losses.test.ts`): `image read says what a PSD keeps though no picture shows
+it, as the app does`, `image apply names the artboards a turn takes, and does not turn them in
+place`, `image apply does not turn artboards in place when a later op is rejected`, `image apply never writes a multi-page
 TIFF or a 16-bit PNG over itself`, `image apply warns of content only where the written file
 lacks it`, `image apply keeps a PSD's Fill opacity in place, and warns where another format shows
 none`, `image apply turns a PNG as its EXIF says`, `image apply keeps a PNG's colour profile, gamma and EXIF`.

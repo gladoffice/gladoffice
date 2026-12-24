@@ -8,6 +8,7 @@
   import { ui } from '../uiState.svelte'
   import { linkHost } from '../../media/link-host'
   import { imageEditor } from '../../host/capabilities'
+  import { errorToast } from '../overlays.svelte'
 
   /**
    * Picture Tools › Remove Background (docs/spec/editors.md, Remove Background): the shared
@@ -45,11 +46,17 @@
               return null
             })
         : openRemoveBackground(options)
-    void edited.then((result) => {
-      if (closed.signal.aborted) return
-      if (result) editor.updateElements([picture.id], { src: result.dataUrl })
-      ui.dialog = null
-    })
+    void edited
+      .then((result) => {
+        if (closed.signal.aborted) return
+        if (result) editor.updateElements([picture.id], { src: result.dataUrl })
+        ui.dialog = null
+      })
+      .catch((error) => {
+        if (closed.signal.aborted) return
+        ui.dialog = null
+        errorToast(t('The image could not be edited. Check your connection and try again.'), error)
+      })
     return () => closed.abort()
   })
 </script>

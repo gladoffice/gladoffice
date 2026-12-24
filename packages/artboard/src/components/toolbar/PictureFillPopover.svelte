@@ -17,9 +17,9 @@
   const image = $derived(els[0]?.fillImage)
   let input = $state<HTMLInputElement>()
 
-  const setImage = (next: BackgroundImage | undefined, transient = false) =>
+  const setImage = (next: BackgroundImage | undefined, transient = false, targets = ids) =>
     editor.updateElements(
-      ids,
+      targets,
       (el) => {
         if (el.type !== 'shape') return
         // a picture replaces a hand-drawn fill
@@ -32,25 +32,31 @@
     )
 
   async function pick(file: File | undefined) {
+    // the selection can change while the file is read
+    const targets = ids
+    const old = image
     const src = await readPicture(file)
     if (!src) return
     // a new picture fills the shape (Fill); a replaced one keeps its mode
-    const mode = image?.mode ?? 'fill'
-    setImage({
+    const mode = old?.mode ?? 'fill'
+    const next: BackgroundImage = {
       src,
       mode,
       ...(mode === 'tile' ? { tile: await naturalTile(src) } : {}),
-      ...(image?.transparency ? { transparency: image.transparency } : {}),
-    })
+      ...(old?.transparency ? { transparency: old.transparency } : {}),
+    }
+    setImage(next, false, targets)
   }
 
   async function setMode(mode: BackgroundImage['mode']) {
     if (!image || image.mode === mode) return
+    const targets = ids
+    const old = image
     const tile = mode === 'tile' ? (image.tile ?? (await naturalTile(image.src))) : undefined
-    const next: BackgroundImage = { ...image, mode }
+    const next: BackgroundImage = { ...old, mode }
     if (tile) next.tile = tile
     else delete next.tile
-    setImage(next)
+    setImage(next, false, targets)
   }
 
   const BUTTON = 'artboard-tool-btn button'

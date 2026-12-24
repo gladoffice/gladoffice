@@ -64,7 +64,7 @@ export interface Layer {
   /** a text layer's source, kept while the picture is open (Text stays editable) */
   text?: TextSource
   /** a shape layer's source: its pixels are drawn from it (Layer model › Shape layers) */
-  shape?: ShapeSource
+  shape?: ShapeSource | undefined
   /** a frame's delay in ms (an animation's frame, or a GIF opened with its frames), written back by GIF out */
   delay?: number
   /**
@@ -78,9 +78,10 @@ export interface Layer {
   locked?: boolean
   /**
    * what a PSD says of the layer (or, on a mask, of the mask) that is not drawn here: Fill
-   * opacity, Blend If, a mask's density and feather, as ag-psd has them, written back unchanged
+   * opacity, Blend If, a mask's density and feather, as ag-psd has them, written back unchanged.
+   * `moved` once the picture was cropped, turned or resized: what holds places is no longer true
    */
-  psdKept?: Readonly<Record<string, unknown>>
+  psdKept?: Readonly<Record<string, unknown>> | undefined
 }
 
 /**

@@ -34,7 +34,7 @@ export function postsOf(doc: Pick<ArtboardDocument, 'pages'>): (Page & { post: P
     .filter(
       (p): p is Page & { post: PagePost } => p.role === 'article' && !!p.post && !p.post.draft,
     )
-    .sort((a, b) => b.post.date.localeCompare(a.post.date))
+    .sort((a, b) => b.post.date.localeCompare(a.post.date, 'en'))
 }
 
 /** the categories and the tags the posts name, each in first-seen order */

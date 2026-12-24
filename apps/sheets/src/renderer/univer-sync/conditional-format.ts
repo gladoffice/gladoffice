@@ -20,6 +20,7 @@ import type {
   WorkbookCellStyle,
 } from '../../shared/desktop-api'
 import { isSheetRemoved } from '../edit-journal'
+import { rulesNow } from '../moved-file-state'
 import {
   type UniverRuntime,
   type LazyWorkbookState,
@@ -111,7 +112,7 @@ export async function applyConditionalRules(
   sheetId: string,
   rules: WorkbookRangeResult['conditionalRules'],
 ): Promise<void> {
-  if (rules.length === 0 || state.appliedCfSheets.has(sheetId)) return
+  if (state.appliedCfSheets.has(sheetId)) return
   state.appliedCfSheets.add(sheetId)
   // Lower xlsx priority number = higher precedence; Univer's addRule
   // unshifts, so the rule added LAST sits first and wins conflicts — add in
@@ -135,7 +136,7 @@ export async function applyConditionalRules(
   }
   journalSuppression.active = true
   try {
-    for (const rule of prepared) {
+    for (const rule of rulesNow(state, sheetId, 'format', prepared)) {
       try {
         const built = buildConditionalRule(worksheet, state.file.dxfStyles, rule)
         if (built) worksheet.addConditionalFormattingRule(built)

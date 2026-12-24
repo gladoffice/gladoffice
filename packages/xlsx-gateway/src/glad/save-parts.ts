@@ -9,6 +9,7 @@ import {
   readOverrides,
   withoutSpans,
 } from '@gladoffice/ooxml-repair/opc'
+import { parseRange } from '../domain/cell-address'
 import { relsPathFor, resolveRelTarget } from '../gateway/xlsx-drawing-add'
 import type { EntrySource } from '../gateway/xlsx-gateway'
 import { normalizeOoxmlPartPrefix } from '../gateway/xlsx-namespace'
@@ -22,7 +23,10 @@ import {
   type ParsedRelationship,
   type SheetElement,
 } from '../gateway/xlsx-sheets'
+import type { StructuralOp } from '../gateway/xlsx-structure'
 import { canonicalKind, canonicalPart, NonCanonicalPart, packagePart } from './canonical-xml'
+import { moveRange } from './move-references'
+import { areaText, moveOf } from './sheet-positions'
 import {
   FormulaResultsError,
   STORED_TWICE,
@@ -136,6 +140,57 @@ const parsedRelationships = new WeakMap<
   Map<string, { readonly text: string; readonly rels: ParsedRelationship[] }>
 >()
 
+/// The parts of Office's `kinds` a worksheet's relationships name (all without one), as stored.
+export async function partsOfSheet(
+  pkg: SavePackage,
+  worksheetPath: string | undefined,
+  ...kinds: string[]
+): Promise<Set<string>> {
+  const out = new Set<string>()
+  if (worksheetPath === undefined) return out
+  const names = new PartNames(await pkg.paths())
+  const relsPath = names.find(relsPathFor(worksheetPath))
+  for (const rel of relsPath === undefined ? [] : await relationshipsOf(pkg, relsPath)) {
+    const kind = officeRelationshipKind(rel.type)
+    if (rel.external || (kinds.length > 0 && !kinds.includes(kind ?? ''))) continue
+    const part = names.target(worksheetPath, rel.target)
+    if (part !== undefined) out.add(part)
+  }
+  return out
+}
+
+/// A pivot table goes with the cells it is written in and keeps its size, which its fields
+/// decide: Excel writes it anew when it is refreshed.
+export async function movePivots(
+  pkg: SavePackage,
+  worksheetPath: string,
+  ops: readonly StructuralOp[],
+  touched: Set<string>,
+): Promise<void> {
+  for (const path of await partsOfSheet(pkg, worksheetPath, 'pivotTable')) {
+    const xml = await pkg.readText(path)
+    const moved = ops.reduce((text, op) => {
+      const move = moveOf(op, '')
+      const ref = /<location\b[^>]*\bref="([^"]+)"/.exec(text)?.[1]
+      const start = ref && move && moveRange(ref, '', move)
+      if (!start || start === ref) return text
+      const [was, now] = [parseRange(ref), parseRange(start)]
+      const area = {
+        ...now,
+        endRow: now.startRow + was.endRow - was.startRow,
+        endColumn: now.startColumn + was.endColumn - was.startColumn,
+      }
+      return text.replace(
+        /(<location\b[^>]*\bref=")[^"]+/,
+        (_, open: string) => open + areaText(area),
+      )
+    }, xml)
+    if (moved === xml) continue
+    pkg.write(path, moved)
+    touched.add(path)
+  }
+}
+
 /// The tables a worksheet's relationships name (stored part → table name), wherever and in
 /// whatever capitals the table parts are stored.
 export async function tablesOnSheet(
@@ -143,15 +198,9 @@ export async function tablesOnSheet(
   worksheetPath: string | undefined,
 ): Promise<Map<string, string>> {
   const out = new Map<string, string>()
-  if (worksheetPath === undefined) return out
-  const names = new PartNames(await pkg.paths())
-  const relsPath = names.find(relsPathFor(worksheetPath))
-  if (relsPath === undefined) return out
-  for (const rel of await relationshipsOf(pkg, relsPath)) {
-    if (rel.external || officeRelationshipKind(rel.type) !== 'table') continue
-    const part = names.target(worksheetPath, rel.target)
-    const name = part === undefined ? undefined : tableDisplayName(await pkg.readText(part))
-    if (part !== undefined && name !== undefined) out.set(part, name)
+  for (const part of await partsOfSheet(pkg, worksheetPath, 'table')) {
+    const name = tableDisplayName(await pkg.readText(part))
+    if (name !== undefined) out.set(part, name)
   }
   return out
 }
@@ -216,8 +265,16 @@ export async function worksheetPartPaths(reader: WorkbookReader): Promise<Set<st
   )
 }
 
-/// Every part a relationship of Office's `kind` names from any relationships part, as stored.
-export async function partsNamedBy(pkg: SavePackage, kind: string): Promise<Set<string>> {
+const CHART_EX = 'http://schemas.microsoft.com/office/2014/relationships/chartEx'
+/// The kinds of parts beside the sheets that hold formulas; a linked text box is a drawing's.
+export const FORMULA_PARTS = ['chart', CHART_EX, 'table', 'drawing', 'ctrlProp']
+
+/// Every part a relationship of Office's `kinds` (or of a full type) names from any
+/// relationships part, as stored.
+export async function partsNamedBy(
+  pkg: SavePackage,
+  ...kinds: readonly string[]
+): Promise<Set<string>> {
   const paths = await pkg.paths()
   const names = new PartNames(paths)
   const named = new Set<string>()
@@ -225,7 +282,7 @@ export async function partsNamedBy(pkg: SavePackage, kind: string): Promise<Set<
     if (!/(^|\/)_rels\/[^/]*\.rels$/i.test(relsPath)) continue
     const owner = names.find(partPathForRels(relsPath)) ?? partPathForRels(relsPath)
     for (const rel of await relationshipsOf(pkg, relsPath)) {
-      if (rel.external || officeRelationshipKind(rel.type) !== kind) continue
+      if (rel.external || !kinds.includes(officeRelationshipKind(rel.type) ?? rel.type)) continue
       const path = names.target(owner, rel.target)
       if (path !== undefined) named.add(path)
     }
