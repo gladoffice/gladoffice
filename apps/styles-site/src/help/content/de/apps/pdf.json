@@ -131,7 +131,7 @@
     },
     {
       "q": "Ist Schwärzen sicher?",
-      "a": "Ja. Schwärzen entfernt Text und Bilder unter dem schwarzen Kasten aus der Datei selbst, statt sie nur zu verdecken. Sie können das prüfen, indem Sie im gespeicherten PDF nach den entfernten Wörtern suchen."
+      "a": "Ja. Schwärzen entfernt Text und Bilder unter dem schwarzen Kasten aus der Datei selbst, statt sie nur zu verdecken. Sie können das prüfen, indem Sie im gespeicherten PDF nach den entfernten Wörtern suchen. Eine Spur kann bleiben: Eine Schriftart im PDF behält die Formen aller Buchstaben, mit denen sie geliefert wurde. Wer die Datei untersucht, kann daher möglicherweise sehen, welche Buchstaben der entfernte Text verwendet hat, aber nicht die Wörter."
     },
     {
       "q": "Ist eine mit „Unterschreiben“ eingefügte Unterschrift eine digitale Signatur?",

@@ -16,6 +16,10 @@ export { isViewBox, paintAccent } from './generated-icon'
 // encode non-ASCII payloads (URLs with accents, CJK names…) as UTF-8
 qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8']
 
+/** the most bytes of text a QR code holds at error correction M */
+const QR_BYTES = 2331
+export const fitsQr = (text: string) => qrcode.stringToBytes(text).length <= QR_BYTES
+
 /** QR modules as one SVG path (1 unit per module, 2-module quiet zone) */
 export function qrSrc(g: GeneratedQr): string {
   const qr = qrcode(0, 'M')

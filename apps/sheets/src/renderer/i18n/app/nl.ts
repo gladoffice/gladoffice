@@ -1338,6 +1338,11 @@ export const nl = {
     'Na het opslaan zou de uitgepakte werkmap de browserlimiet van 256 MiB overschrijden en niet meer kunnen worden geopend.',
   appSaveOverPartLimit:
     'Na het opslaan zou de werkmap de browserlimiet van 10.000 onderdelen overschrijden en niet meer kunnen worden geopend.',
+  appCsvSavedUtf8: 'Opgeslagen als UTF-8, omdat sommige tekens niet voorkomen in {encoding}.',
+  appInvalidBytes:
+    'Sommige bytes zijn geen {encoding}-tekst en worden als � weergegeven. Bij de eerste keer opslaan wordt gevraagd waar, zodat het origineel blijft zoals het is.',
+  appRecoveryTextCut:
+    'De herstelkopie bewaart slechts 32.767 tekens van een cel. Sla het bestand op om de hele tekst te behouden.',
   appCsvOpenedDecimal: 'Het bestand is geopend met komma’s als decimaaltekens.',
   appCsvOpenSeparators: 'Opnieuw openen met komma’s als scheidingstekens',
   appCsvReopenAsk: 'Het bestand opnieuw openen? De wijzigingen sinds het openen gaan verloren.',

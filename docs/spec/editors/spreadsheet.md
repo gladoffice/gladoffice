@@ -27,7 +27,8 @@ Part of [editors.md](../editors.md).
   an untouched cell must not lose text. Where it becomes an `.xlsx`, whose cells hold no
   more, the repair that ends every save cuts it at 32,767 characters (architecture.md, Office
   compatibility on save); the app says so until a save that said it is written, the
-  CLI warns `cell_text_cut`.
+  CLI warns `cell_text_cut`. A CSV's recovery copy is such an `.xlsx` and is cut as well: the
+  first one says so, and that a save keeps the whole text.
   An edited cell saves the cut text it shows.
   Acceptance (Rust): `oversized_shared_strings_are_cut_to_excels_cell_limit`,
   `cells_naming_one_shared_string_share_its_text_and_runs`,
@@ -300,7 +301,9 @@ the formula plugin`, `Univer's own dispose still leaves the progress timer that 
   - `VLOOKUP` of an empty lookup value with column index 0 (errors.xlsx) answers `#N/A` in
     Excel, `#REF!` in Univer; `VAR.P` over a hidden-row `AGGREGATE` (functions-excel-2010.xlsx
     M22) differs from Excel in the 16th digit, visible only to `ROUND(…,12)`.
-  - IronCalc (the CLI and the recalculation overlay) still answers `#VALUE!` for 3D
+  - IronCalc (the CLI and the recalculation overlay) counts `TODAY` and `NOW` in the computer's
+    time zone (`today_and_now_are_in_the_given_time_zone`, `recalc.rs`).
+  - IronCalc still answers `#VALUE!` for 3D
     references and for `OFFSET` with a negative height or width, `#REF!` for `INDIRECT`
     of a defined name and for a quoted reference to another workbook (the file's
     external-link cache is not used, so `IFERROR(…,0)` over it answers 0), and computes
@@ -727,6 +730,13 @@ last column (XFD) are LET names, not a column range`.
     come from `Intl`; Excel's one-letter `a/p` shows `a` or `p` in every region, as in Excel;
     a long date keeps the words `Intl` writes around it, an era too (`ค.ศ.` in Thailand);
   - the Format Cells dialog's preview shows its sample as the grid does;
+  - Sort (the ribbon, the menu, the assistant's `sortRange`) and `GROUPBY` have one order of texts: the
+    region's language, digits by their number (`item 2` before `item 10`)
+    (`@gladoffice/xlsx-gateway/glad/text-order`, set by `useRegionFormats`): `follows the Region's
+language`, `sort orders text as the assistant does, in the Region's language`, `GROUPBY orders its
+keys as Sort does`, `texts sort in the Region's language, in English without one`. The CLI's and the
+    MCP server's `sortRange` takes the computer's region, whatever ran before in the process: `sortRange
+keeps the computer's order after a conversion's region and after a DOM`;
   - `convert xlsx→csv --formatted` writes a formula the file stores without a value by its
     format, as the grid shows it (without `--formatted` the CLI writes values: conversions.md,
     Workbook to CSV values). One MCP server takes conversions that use a region one at a time, so each
@@ -743,8 +753,9 @@ last column (XFD) are LET names, not a column range`.
     taken into account).
 
   **Typed values and CSV files (phase 3).** One strict reader,
-  `@gladoffice/sheets-core/region-input` (`regionValue`), reads a whole text as the region
-  writes it, or not at all:
+  `@gladoffice/sheets-core/region-input` (`regionValue`; its numbers and money are
+  `@gladoffice/platform/region-number`, which the chart tables share), reads a whole text as
+  the region writes it, or not at all:
   - a number: `-`, digits with the region's group separator only between groups of three
     (`1.234,5`, never `192.168.1.1` or `1.5` in Germany), the region's decimal separator, an
     exponent; where the region writes them (India, Bangladesh, Nepal), a typed one may have groups
@@ -1039,14 +1050,27 @@ without a change never changes the cell`, `an edit in the cell editor`;
 typing, Ctrl+Enter and Replace All`.
   - **CSV and TSV Save** (owner decision, 2026-10-27). Opening either keeps its
     id, name and file handle. Save and Ctrl/Command+S write that format through the
-    shell, in place wherever XLSX can save in place. Reuse Export CSV/TSV: active
-    sheet display values, comma for CSV or tab for TSV, UTF-8 BOM, CRLF rows and the
-    existing quoting rules. The full-load and text-size limits are those of Export.
+    shell, in place wherever XLSX can save in place. Reuse Export CSV/TSV: the active
+    sheet's display values, with Export's full-load and text-size limits.
+    - **As the file is written** (2026-12-24; `csvForm` in `csv-source.ts`, `web/text-save.ts`).
+      A save in the file's own format, Save As under another name and an outside agent's save
+      too, keeps its separator, its `sep=` line, its line end (the first one in the file, for
+      every row), whether a line end closes it, its encoding and its byte-order mark. An edited
+      field is quoted where its own was without need, a new row's where the last row's is, and
+      every field where the file quotes all. A short row stays short, and blank last rows and columns stay. An edited
+      number takes the decimal the file was opened with; where that is not the Region's, a formatted
+      number is written in full and a date as ISO 8601, as the format would draw the Region's marks.
+      Text the encoding cannot hold is saved as UTF-8 with a byte-order mark, and a notice says
+      so. A file of plain ASCII states no encoding: with its first other character it is saved
+      with a byte-order mark, as Excel reads it wrong without one; a UTF-8 file that already
+      held such characters without a mark stays without one. An export, a save in another format, and the copy of a file larger than a sheet are
+      written as Export writes: the Region's separator or the tab, UTF-8 with a byte-order mark
+      and CR LF.
     - **Never less than the file had.** A cell nobody changed is written as the file had it
       (`1.50`, `1e5`, `2024-01-05`, a CR LF inside quotes): the tab hands its opened text to the
       writer. A cell is untouched exactly when it equals the cell its field opens as (value, type,
       rich text, number format, no formula), made by the load's own `constantCell`
-      (`csv-source.ts`). Not when the file was opened with another decimal than the save writes.
+      (`csv-source.ts`), read with the file's decimal.
       A cell keeps its text where it goes: the edit journal lists the rows and columns inserted,
       deleted and moved and the rows sorted since the file opened (`cell-moves.ts`), which gives
       the field to compare with. The list only chooses that field, so an entry it lacks costs the
@@ -1057,10 +1081,8 @@ typing, Ctrl+Enter and Replace All`.
       the column's width: a General number in full (15 significant digits, whole numbers whole),
       no `####` and no `*x` fill. Text comes from `cellText` (JSON too): the value, line breaks
       included, or the rich text as it shows.
-    - What an untouched file does not get back: quotes a field did not need, LF row ends (written
-      as CR LF), a `sep=` line, and rows of unequal length or blank last rows and columns, since
-      the sheet's used range is written as a rectangle.
-    - A file with more rows or columns than a sheet holds makes the first Save a Save As
+    - A file with more rows or columns than a sheet holds, or with bytes that are not valid in its
+      encoding (said at opening; conversions.md, Text encodings), makes the first Save a Save As
       (shell.md, A file that must not be saved over); an outside agent's `document_save` of it is
       refused, as for JSON (conversions.md, 6). So does a tab restored from its recovery copy, a
       workbook that knows neither the file's own texts nor the rows left out.
@@ -1069,9 +1091,12 @@ edited`, `a file keeps its own delimiter rules: TSV, and a new row and column`, 
 keeps its text, its line breaks and its whole number`, `any mix of inserts, deletes, moves, sorts
 and edits writes each cell as its own field`, `a wrapped cell with line breaks saves its
 text: moved, edited, or a formula result`, `random files come back byte for byte, and
-one edit changes one field`; (E2E, `sheets-csv-save.spec.ts`) `CSV Save keeps the text of cells
+one edit changes one field`, the group `a saved CSV is written as its file is`;
+      (`web-bridge.test.ts`) `a saved CSV keeps its encoding and byte-order mark, and says when it
+cannot`, `a CSV of plain ASCII gets a byte-order mark with its first other character`; (E2E, `sheets-csv-save.spec.ts`) `CSV Save keeps the text of cells
 whose row was sorted or whose neighbour was deleted`; (`web-bridge.test.ts`) `a CSV with
-more rows than a sheet holds is never saved over unasked`.
+more rows than a sheet holds is never saved over unasked`, `a CSV with bytes that are no text
+says so and is never saved over unasked`.
     - A single sheet containing plain values saves without a warning. More than
       one sheet, formulas, cell/row/column styles or number formats, merges, notes,
       charts/pictures/shapes, conditional formatting, validation, tables, filters,

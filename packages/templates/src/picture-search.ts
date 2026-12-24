@@ -362,7 +362,7 @@ export function searchPictures(
         b.matched - a.matched ||
         b.score - a.score ||
         off(a.entry) - off(b.entry) ||
-        a.entry.name.localeCompare(b.entry.name),
+        a.entry.name.localeCompare(b.entry.name, 'en'),
     )
     .slice(0, options.n)
     .map(({ entry }) => ({

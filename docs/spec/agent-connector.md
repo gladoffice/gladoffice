@@ -416,8 +416,7 @@ The skill says, in its Working in the open app section (`live.md`) and its error
 
 - install with `gladoffice setup` (or the connector from `gladoffice.com/connector`),
   not `mcp install`;
-- before editing a file the user may have open, check `live_status` / `gladoffice live
-status`; on `file_open_in_app`, connect and edit the tab with the live tools, then
+- `live_status` names no files, and every write is checked; on `file_open_in_app`, connect and edit the tab with the live tools, then
   save with `live save` to the same path, or ask the user to close the tab;
 - on `open_in_app_unsaved`, read the tab, not the file;
 - files the user opened in the browser by hand are not detected: when the user says a
@@ -577,7 +576,7 @@ envelope with its findings, not an error.
 
 ### API version and features
 
-- **`api`** is an integer, 1 since 2026-11-19, kept apart from the package version
+- **`api`** is an integer, 1 since 2026-11-19, 2 since 2026-12-24, kept apart from the package version
   (`API_VERSION`, `packages/cli/src/api-version.ts`). It goes up with every breaking
   change to tools, parameters, ops, fields, error or issue codes and result shapes.
 - **`features`**: `{ svg, model3d, video, browser, libraries: { templates, pictures,
@@ -624,7 +623,7 @@ decision 1, 2026-11-19; the review's proposal, accepted):
 
 The op names and fields an agent writes in `*_apply` are part of the public API from Alpha.
 Canonical op names use camelCase, with the existing `pdf_`-prefixed PDF names as the
-exception. The former Music and Sheets snake_case op names remain aliases at API version 1.
+exception. The former Music and Sheets snake_case op names remain aliases.
 They change only by adding: a new name for an op or a field is an alias the old name keeps
 working beside, read the same way by the CLI, the MCP server, the in-app agent and
 `live_tab_execute` (one `normalizeOps`, [agent-editors.md](agent-editors.md#op-aliases-and-unknown-fields-every-_apply)).

@@ -14,6 +14,7 @@ import {
 import { installGridGrowth } from '../grid-growth'
 import { installFontLoadRedraw, redrawGrid } from '../font-load-redraw'
 import { installRestBehind } from '../rest-behind'
+import { installSortOrder } from '../sort-order'
 import { drawOnChange } from '../draw-on-change'
 import { installMutationFontLoads } from '../mutation-fonts'
 import { installJournalSuppressionUndoFilter, installLoadAutoHeightGate } from '../univer-state'
@@ -270,6 +271,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   installLightCanvas(runtime)
   loadSnapshotIntoUniver(runtime, initialWorkbook, 'new-workbook', 'Untitled')
   univerRef.current = runtime
+  installSortOrder(runtime)
   // the Format Painter, the fill handle, find and replace and the drawing menus work from
   // the first click: Univer's Steady stage follows the first draw (steady.ts)
   steadyAfterFirstDraw(runtimeLifecycle(runtime))

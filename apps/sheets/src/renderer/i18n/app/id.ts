@@ -1304,6 +1304,12 @@ export const id = {
     'Jika disimpan, buku kerja akan melampaui batas peramban sebesar 256 MiB setelah diekstrak sehingga tidak dapat dibuka kembali.',
   appSaveOverPartLimit:
     'Jika disimpan, buku kerja akan melampaui batas 10.000 bagian di peramban sehingga tidak dapat dibuka kembali.',
+  appCsvSavedUtf8:
+    'Disimpan sebagai UTF-8 karena beberapa karakter tidak dapat ditulis dalam pengodean {encoding}.',
+  appInvalidBytes:
+    'Beberapa byte bukan teks {encoding} dan ditampilkan sebagai �. Penyimpanan pertama akan menanyakan lokasinya, sehingga file asli tetap seperti semula.',
+  appRecoveryTextCut:
+    'Salinan pemulihan hanya menyimpan 32.767 karakter dari satu sel. Simpan file untuk mempertahankan seluruh teks.',
   appCsvOpenedDecimal: 'File dibuka dengan koma sebagai tanda desimal.',
   appCsvOpenSeparators: 'Buka dengan koma sebagai pemisah',
   appCsvReopenAsk: 'Buka kembali file ini? Perubahan yang Anda buat sejak file dibuka akan hilang.',

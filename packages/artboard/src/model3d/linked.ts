@@ -42,7 +42,7 @@ export function openLinkedModel3d(openLinked: OpenLinked, id: string): void {
       // only a GLB comes back into the element
       if (!glbJson(saved.bytes)) return 'saved'
       const src = bytesToDataUrl(saved.bytes, MODEL3D_MIME)
-      editor.mapDocument((doc) => {
+      editor.mapApart((doc) => {
         for (const page of doc.pages) {
           const target = findElement(page, id)
           if (target?.type !== 'model3d') continue

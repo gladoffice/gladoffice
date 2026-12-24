@@ -10,7 +10,8 @@
   } from '../../types'
   import { t } from '../../i18n'
   import { ICON_WEIGHT_LABELS, iconMarkup } from '../../icons/library'
-  import { refreshGenerated } from '../../utils/generated'
+  import { fitsQr, refreshGenerated } from '../../utils/generated'
+  import { toast } from '../overlays.svelte'
   import ColorPickerPopover from '../pickers/ColorPickerPopover.svelte'
   import GestureSlider from '../ui/GestureSlider.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
@@ -23,9 +24,9 @@
 
   const g = $derived(el.generated!)
 
-  const edit = (patch: Partial<GeneratedImage>, transient = false) =>
+  const edit = (patch: Partial<GeneratedImage>, transient = false, id = el.id) =>
     editor.updateElements(
-      [el.id],
+      [id],
       (d) => {
         if (d.type !== 'image' || !d.generated) return
         d.generated = { ...d.generated, ...patch } as GeneratedImage
@@ -41,8 +42,10 @@
   /** a Phosphor icon in another weight: its geometry is loaded, then one undo step */
   const setWeight = async (weight: IconWeight) => {
     if (g.kind !== 'icon') return
+    // the selection can change before the geometry arrives
+    const { id } = el
     const geometry = await iconMarkup('phosphor', g.name, weight)
-    if (geometry) edit({ weight, ...geometry })
+    if (geometry) edit({ weight, ...geometry }, false, id)
   }
 
   const qrText = $derived(g.kind === 'qr' ? g.text : '')
@@ -51,7 +54,8 @@
 
   const commit = () => {
     const next = draft.trim()
-    if (next && next !== qrText) edit({ text: next })
+    if (!fitsQr(next)) toast(t('This text is too long for a QR code'))
+    else if (next && next !== qrText) edit({ text: next })
     else draft = qrText
   }
 </script>

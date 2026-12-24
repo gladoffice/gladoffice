@@ -21,7 +21,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `2490e20db8`    | open          |
 | pptx-ops     | `2490e20db8`    | open          |
 | pptx-render  | `2490e20db8`    | open          |
-| xlsx-gateway | `6f20ab6380`    | 6756          |
+| xlsx-gateway | `6f20ab6380`    | 6769          |
 | docx-engine  | `2490e20db8`    | open          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
@@ -147,7 +147,12 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   `src/shared/edit-schemas.ts`: the ops of our app, CLI and MCP and their messages
   (docs/spec/sheets-agent.md). `protect_sheet` takes no password and `add_image` no `placement`, which
   nothing of ours carries out yet. Tests: apps/sheets/tests, packages/cli/tests/xlsx-dsl.test.ts.
-- `src/domain/sort-range.ts`: more than one sort key. Test: `tests/sort-range.test.ts`.
+- `src/domain/sort-range.ts`: more than one sort key; texts in the Region's order
+  (`src/glad/text-order.ts`), and the comparator is exported for the grid's own Sort. Test:
+  `tests/sort-range.test.ts`. The package list of `src/gateway/xlsx-gateway.ts` (`inventoryXlsx`) has a
+  fixed order (`check:locale-calls`).
+- `src/domain/pivot-grouping.ts`: a date kept as text is read in the Region's order of day and month
+  (`src/glad/short-date-text.ts`). Test: `tests/pivot-region-dates.test.ts`.
 - `src/domain/formula-shift.ts`: one reader of references (`src/glad/sheet-references.ts`); a range's
   far end stops at the edge of the grid, as in Excel. Test: `tests/formula-shift.test.ts`, where
   upstream expects `#REF!`.

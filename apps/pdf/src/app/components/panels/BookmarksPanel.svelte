@@ -16,6 +16,7 @@
   import Icon from '@gladoffice/ui/svelte/Icon.svelte';
   import { t } from '@/web-svelte/reactive';
   import { readBookmarks, type Bookmark } from '@/engine/pdfium/bookmarks';
+  import { commitTyped, typedCommit } from '@/app/document/turns';
   import { documentStore } from '@/app/stores/documentStore';
   import { viewStore } from '@/app/stores/viewStore';
   import { bookmarkActions } from '@/app/navigation/bookmark-actions';
@@ -102,12 +103,13 @@
 
   // the panel shows `next`, and moves the selection to `select`, only once the PDF holds it:
   // a refused write leaves the file's outline and the selection as they were
-  const commit = (next: Bookmark[], select: Path | null = selected) => {
-    void bookmarkActions.write(next).then((written) => {
-      if (!written) return;
+  const commit = async (next: Bookmark[], select: Path | null = selected, typing = false) => {
+    const written = await bookmarkActions.write(next, { typing });
+    if (written) {
       list = next;
       selected = select;
-    });
+    }
+    return written;
   };
 
   const add = () => {
@@ -133,10 +135,13 @@
     commit(next, null);
   };
   const rename = (path: Path, title: string) => {
-    const next = clone(list);
-    const node = at(next, path);
-    if (node) node.title = title || node.title;
-    commit(next);
+    void commitTyped(async () => {
+      // the panel may be closed by now
+      const next = readBookmarks(documentStore.getState().doc!);
+      const node = at(next, path);
+      if (node && title) node.title = title;
+      return commit(next, selected, true);
+    });
   };
   const retarget = () => {
     if (!selected) return;
@@ -272,7 +277,11 @@
         title={t(button.key)}
         aria-label={t(button.key)}
         data-command={`bookmarks.${button.key.slice('panels.bookmark'.length)}`}
-        onclick={button.action}
+        onclick={async () => {
+          // the click left a name being typed: the button changes the outline that has it
+          if (typedCommit()) await typedCommit();
+          button.action();
+        }}
         disabled={button.disabled}
         class="tool"><Icon icon={button.icon} size={14} /></button
       >

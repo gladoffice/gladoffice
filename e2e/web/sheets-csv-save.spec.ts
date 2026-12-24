@@ -46,9 +46,9 @@ test('CSV and TSV Save writes edited values without a warning', async ({ page },
     await editA1(page, frame, 'edited')
     const saved = await downloadBytes(page, info, () => fileMenuItem(page, SAVE_ITEM))
     expect(saved.name).toBe(`Values.${format}`)
-    expect([...saved.bytes.subarray(0, 3)]).toEqual([239, 187, 191])
+    // LF and no byte-order mark, as the file
     expect(saved.bytes.toString('utf8')).toBe(
-      format === 'csv' ? '\ufeffedited,count\r\nold,2\r\n' : '\ufeffedited\tcount\r\nold\t2\r\n',
+      format === 'csv' ? 'edited,count\nold,2\n' : 'edited\tcount\nold\t2\n',
     )
     await expect(frame.getByRole('dialog')).toHaveCount(0)
     await closeActive(page)
@@ -108,7 +108,7 @@ test('a cell keeps its text and line breaks through Enter without typing, Ctrl+E
   await replaceAll.click()
   await expect.poll(() => cell(frame, 'B2')).toBe('X1\nl2')
   const saved = await downloadBytes(page, info, () => fileMenuItem(page, SAVE_ITEM))
-  expect(saved.bytes.toString('utf8')).toBe('\ufeffid,note\r\n007,"X1\nl2"\r\n007,\r\n')
+  expect(saved.bytes.toString('utf8')).toBe('id,note\n007,"X1\nl2"\n007,\n')
 })
 
 test('CSV Save keeps the text of cells whose row was sorted or whose neighbour was deleted', async ({
@@ -125,7 +125,20 @@ test('CSV Save keeps the text of cells whose row was sorted or whose neighbour w
   await frame.getByRole('option', { name: 'Sort A → Z' }).click()
   await expect.poll(() => cell(frame, 'A1')).toBe(1.5)
   const saved = await downloadBytes(page, info, () => fileMenuItem(page, SAVE_ITEM))
-  expect(saved.bytes.toString('utf8')).toBe('\ufeff1.50,a\r\n2.00,b\r\n3.0,c\r\n')
+  expect(saved.bytes.toString('utf8')).toBe('1.50,a\n2.00,b\n3.0,c\n')
+})
+
+test('CSV Save keeps the separator, the quotes, the short rows and the encoding of the file', async ({
+  page,
+}, info) => {
+  const path = info.outputPath('Orte.csv')
+  const lines = ['"Stadt";"Land";"Straße"', '"Köln";"DE";"Große Straße"', '"Zürich"', '']
+  await writeFile(path, lines.join('\n'), 'latin1')
+  const frame = await openSheet(page, path)
+  await expect.poll(() => cell(frame, 'A3')).toBe('Zürich')
+  await editA1(page, frame, 'Ort')
+  const saved = await downloadBytes(page, info, () => fileMenuItem(page, SAVE_ITEM))
+  expect(saved.bytes.toString('latin1')).toBe(lines.join('\n').replace('Stadt', 'Ort'))
 })
 
 test('CSV Save warns, cancels and saves formula results', async ({ page }, info) => {
@@ -150,7 +163,7 @@ test('CSV Save warns, cancels and saves formula results', async ({ page }, info)
   const saved = await downloadBytes(page, info, () =>
     dialog.getByRole('button', { name: 'Save as CSV', exact: true }).click(),
   )
-  expect(saved.bytes.toString('utf8')).toBe('\ufeff3,count\r\nold,2\r\n')
+  expect(saved.bytes.toString('utf8')).toBe('3,count\nold,2\n')
 })
 
 test('CSV Save can switch to xlsx and remember keeping CSV', async ({ page }, info) => {

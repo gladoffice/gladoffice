@@ -9,6 +9,7 @@ import { mimeTypeForName, type AgentCallOptions, type OfficeFile } from '@gladof
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface';
 import { exportSettingsFor, type ExportSettings } from '@gladoffice/platform/export-settings';
 import { convertActions, type Deliver } from '@/app/convert/convertActions';
+import { typedCommit, typedIn } from '@/app/document/turns';
 import { documentStore } from '@/app/stores/documentStore';
 import { uiStore } from '@/app/stores/uiStore';
 import { viewStore } from '@/app/stores/viewStore';
@@ -24,7 +25,7 @@ export async function exportPdfAs(
   if (!PDF_EXPORT_FORMATS.some((entry) => entry.id === format))
     throw new AgentSurfaceError('unsupported', `A PDF does not export as ${format}.`);
   // the actions refuse to start under another operation's busy overlay
-  if (uiStore.getState().busy)
+  if ((typedCommit() && !(await typedIn())) || uiStore.getState().busy)
     throw new AgentSurfaceError('busy', 'The PDF editor is busy with another operation.');
   let file: OfficeFile | undefined;
   const deliver: Deliver = async (name, bytes) => {

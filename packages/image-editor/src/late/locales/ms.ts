@@ -257,6 +257,7 @@ export default {
   lossAsks:
     'Simpanan pertama akan bertanya tempat untuk menyimpan, supaya fail asal boleh kekal seperti sedia ada.',
   lossPages: 'halaman lain',
+  lossDrawings: 'lukisan berasingan bagi setiap saiz ikon',
   lossFrames: 'animasi',
   lossLayers: 'lapisan Photoshop',
   lossBits: 'lebih daripada 8 bit setiap saluran',
@@ -271,11 +272,19 @@ export default {
   lossMaskEdges: 'ketumpatan dan kelembutan tepi topeng',
   lossOutside: 'bahagian lapisan di luar gambar',
   lossAdjustments: 'sesetengah lapisan pelarasan dan isian',
+  lossAdjustmentParts: 'sesetengah tetapan lapisan pelarasan',
+  lossKnockout: 'kalah mati (knockout)',
+  lossArtboards: 'papan seni',
+  lossArtboardsMoved:
+    'Memangkas, memutar, membalikkan atau mengubah saiz imej akan mengalih keluar papan seni.',
   lossGuides: 'garis panduan',
   lossChannels: 'saluran alfa',
   lossPaths: 'laluan tersimpan',
   lossComps: 'komposisi lapisan',
+  lossGeo: 'kedudukan pada peta (GeoTIFF)',
   lossMotion: 'video foto bergerak',
+  lossUndrawn:
+    'Gambar dipaparkan tanpa perkara berikut, tetapi menyimpan sebagai PSD mengekalkannya: {items}.',
   lossHdr:
     'Penyimpanan tidak menyertakan peta gandaan HDR, jadi foto kelihatan kurang terang pada skrin HDR.',
   restoredFlat:

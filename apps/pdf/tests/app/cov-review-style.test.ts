@@ -236,8 +236,8 @@ it("annotation properties change a callout's fill and stroke; a text box has no 
   expect(rgbToHex(callout!.color)).toBe('#00b050');
   const bytes = new TextDecoder('latin1').decode(documentStore.getState().file!.bytes);
   // /C is what PDFium and Acrobat fill a FreeText with; /DA keeps the text colour
-  expect(bytes).toMatch(/\/C\[ 1 1 0\]/);
-  expect(bytes).toMatch(/\/DA\([\d. ]+ RG 0 0 \.50196081 rg /);
+  expect(bytes).toMatch(/\/C ?\[ ?1 1 0\]/);
+  expect(bytes).toMatch(/\/DA ?\([\d. ]+ RG 0 0 \.50196081 rg /);
 
   await annotationActions.create(0, {
     subtype: ANNOT.FREETEXT,

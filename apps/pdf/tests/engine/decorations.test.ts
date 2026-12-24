@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readFileSync } from 'node:fs';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { applyPdfOps } from '@/headless/apply';
 import { createBlankDocument } from '@/engine/pdfium/create';
 import { encryptDocument, PERMISSION } from '@/engine/pdfium/security';
@@ -47,6 +47,15 @@ describe('decorations', () => {
       expect((await apply(await protectedPdf(PERMISSION.MODIFY), 'view')).ok).toBe(true);
     },
   );
+
+  it("writes {date} and {time} in the Region's format with Gregorian years", () => {
+    vi.stubGlobal('localStorage', { getItem: () => 'TH' });
+    const date = new Date(2026, 11, 24, 9, 34, 5);
+    expect(expandMacros('{date} {time} {year}', { page: 1, total: 1, date })).toBe(
+      '24/12/2026 09:34:05 2026',
+    );
+    vi.unstubAllGlobals();
+  });
 
   it('limits implicit and explicit page selections across decoration operations', async () => {
     const bytes = await createBlankDocument(1001);

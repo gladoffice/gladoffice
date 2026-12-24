@@ -168,6 +168,10 @@ export const artboardOnUse: AfterOpenRule[] = [
     module: /\/packages\/artboard\/src\/export\/glad-package\.ts$/,
     why: 'the .glad worker every .glad and .pptx save goes through',
   },
+  {
+    module: /\/packages\/artboard\/src\/export\/picture-metadata\.ts$/,
+    why: "what cuts the camera data of a photo's PowerPoint save and export, which fail without it",
+  },
   fontEmbedding,
   colorField,
 ]

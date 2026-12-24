@@ -5,6 +5,8 @@ export default {
   'app.untitled': 'Chưa đặt tên.pdf',
   'app.largeFile': '"{name}" là tệp lớn ({size} MB). Việc mở và chỉnh sửa có thể chậm.',
   'app.saveFailed': 'Không thể lưu PDF. Các chỉnh sửa của bạn vẫn đang mở.',
+  'app.signedSaveKeeps':
+    'PDF đã ký chỉ được ghi thêm vào: những gì bạn đã xóa sau khi ký vẫn còn trong tệp.',
   'app.signedSaveUndo':
     'Đã lưu thành bản sửa đổi mới của PDF đã ký số. Không thể hoàn tác các chỉnh sửa văn bản và hình ảnh đã thực hiện trước khi lưu nữa.',
   'welcome.open': 'Mở PDF',
@@ -70,7 +72,7 @@ export default {
   'ribbon.convert.toPowerPoint': 'Sang PowerPoint',
   'ribbon.convert.toImages': 'Sang hình ảnh',
   'ribbon.convert.toText': 'Sang văn bản',
-  'ribbon.convert.ocr': 'Recognize text',
+  'ribbon.convert.ocr': 'Nhận dạng văn bản',
   'ribbon.convert.extractImages': 'Trích xuất hình ảnh',
   'ribbon.convert.extractText': 'Trích xuất văn bản',
   'ribbon.review.highlight': 'Đánh dấu nổi bật',
@@ -221,6 +223,8 @@ export default {
   'dialogs.error.unsupportedSecurity': '"{name}" dùng trình xử lý bảo mật không được hỗ trợ.',
   'dialogs.error.outOfMemory':
     '"{name}" quá lớn để mở với bộ nhớ hiện có. Hãy đóng các thẻ khác và thử lại.',
+  'dialogs.error.tooLarge':
+    'Kết quả sẽ quá lớn để lưu nên chưa có gì thay đổi. Hãy tách PDF rồi thử lại với từng phần.',
   'dialogs.error.unexpected': 'Không thể hoàn tất thao tác. Hãy thử lại.',
   'dialogs.error.copyNotAllowed':
     'Quyền của tệp PDF này không cho phép sao chép các trang nếu không có mật khẩu chủ sở hữu.',
@@ -380,8 +384,11 @@ export default {
     'Xóa mọi đối tượng văn bản và vectơ trên các trang đó để không thể khôi phục gì, đổi lại không còn văn bản tìm kiếm được.',
   'dialogs.applyRedactions.submit': 'Áp dụng',
   'dialogs.applyRedactions.done': 'Đã áp dụng {count} vùng che giấu.',
+  'dialogs.applyRedactions.pictures':
+    'Đã chuyển thành hình ảnh vì phải xóa văn bản ẩn hoặc nhiều thứ hơn văn bản thuần và đường kẻ (Nhận dạng văn bản giúp tìm kiếm được trở lại): trang {pages}',
+  'dialogs.applyRedactions.removed': 'Các trường biểu mẫu và nhận xét cũng đã bị xóa: {items}',
   'dialogs.applyRedactions.elsewhere': 'Văn bản đã che giấu vẫn còn trong: {places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': 'Chưa được tìm kiếm: {places}',
   'dialogs.removeMetadata.signed':
     'Tệp PDF này đã được ký số. Việc xóa siêu dữ liệu sẽ ghi lại toàn bộ tệp, khiến các chữ ký không còn hợp lệ.',
   'dialogs.createId.title': 'ID số mới',
@@ -663,6 +670,8 @@ export default {
   'protect.certifyHint': 'Chứng nhận tài liệu và hạn chế các thay đổi về sau.',
   'protect.redactTextHint': 'Kéo qua văn bản để đánh dấu che giấu.',
   'protect.redactAreaHint': 'Kéo một khung để đánh dấu vùng cần che giấu.',
+  'protect.redactScan':
+    'Văn bản trên trang này bị ẩn hoặc nằm dưới một hình ảnh nên không thể dùng Đánh dấu văn bản ở đây. Hãy dùng Đánh dấu vùng và vẽ một khung lên các từ.',
   'signatures.none': 'Tài liệu này không có chữ ký số.',
   'signatures.status.valid': 'Chữ ký hợp lệ',
   'signatures.status.modified': 'Tài liệu đã thay đổi sau khi ký',

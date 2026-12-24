@@ -551,7 +551,14 @@ Undo brings it back`.
   in sight.
 - Shapes: rectangle, ellipse, line, polygon, path (pen and node editing), text, image,
   groups; fill (solid, linear or radial gradient), stroke, opacity, transforms; align; layers with
-  lock and hide; undo and redo per tab. A disabled Add node (Node tool) says how to add a
+  lock and hide; undo and redo per tab, after which layers and keys that are gone are no longer
+  selected (`store/history.test.ts`: `undo and redo leave no layer selected that is gone`; Undo of a step that added or removed layers,
+  such as Group, Ungroup, Delete or Duplicate, selects what was selected before it: `undo of a step
+that added or removed layers selects what was selected before it`), nor the points of a
+  path that has more or fewer; undo and redo never make a step, so with the Node tool a shape they
+  leave selected becomes a path only when it or the tool is chosen again
+  (`hooks/node-tool.test.ts`: `undo and redo drop the selected points of a path whose points
+changed`, `undo with the Node tool makes no step, so Redo brings every layer back`). A disabled Add node (Node tool) says how to add a
   point: "Double-click the path to add a point".
 - **Shape handles** (owner decision, 2026-12-04; Inkscape's rectangle and ellipse handles):
   when exactly one rectangle or ellipse is selected, with the Select tool and with the Node
@@ -818,7 +825,10 @@ for a batch or a guide that needs it`.
   (`application/x-gladoffice-svg-layers`) through Design's own `markCopy`, and a paste takes the
   layers only while it holds that id or nothing; anything copied elsewhere since wins. Where the
   clipboard could not be marked, the layers paste. The menu's Paste follows Design's rule where
-  it may not read the clipboard: it names the keys, and only the apps paste the layers.
+  it may not read the clipboard: it names the keys, and only the apps paste the layers. In the
+  desktop app, which reads it for that click, Paste is on with nothing copied here
+  (`MenuBar.svelte.test.ts`: `Paste waits for a copy made here, but in the desktop app, which may
+read the clipboard`).
   Acceptance (`store/clipboard.test.ts`): `layers cut in a
 drawing that is closed paste into another, 10 units further each time`, `a layer copied out
 of a group pastes on top of a drawing without that group`, `a pattern fill pastes into another
@@ -890,7 +900,7 @@ another drawing with their pattern`.
   - `a picture dropped on the canvas is placed at the drop point`
   - `Ctrl+V pastes a picture when no shapes are copied`
   - `a picture copied elsewhere after shapes pastes as the picture, also in another drawing`
-  - `shapes paste where the clipboard could not be marked, and in the desktop app from the menu`
+  - `shapes paste where the clipboard could not be marked, and in an app that may not read it from the menu`
   - `Edit › Paste names the keys where the clipboard may not be read, and pastes no older shapes`
   - `a picture that cannot be read shows a toast`
 - **Context menu:** a right-click on a layer row or on a shape on the canvas opens the same
@@ -1546,6 +1556,9 @@ never name the tracing library or any other tracer.
   beside them; **Find the best settings** (with Ignore background › Subject it scores only
   the subject, `scores only the subject when Ignore background is Subject`); Cancel and Trace. A settings change re-traces
   after a short pause. Cancel (button, ×, Escape, scrim) terminates the worker at once.
+  A worker that cannot load says that the trace failed, also when its error comes before the
+  first request (`a trace worker that cannot load is told before the first request`,
+  `packages/trace-wasm/tests/client-error.test.ts`).
   When the picture is larger than the Quality limit, the dialog says it traces a scaled
   copy (`trace.scaled`). Above the node warning limit it says so before Trace
   (`trace.manyNodes`).

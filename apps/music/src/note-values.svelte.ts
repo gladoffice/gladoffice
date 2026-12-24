@@ -16,7 +16,7 @@ import type { BarSpan } from './suggest'
  */
 export function stretchOps(spans: BarSpan[], factor: 2 | 0.5): Record<string, unknown>[] {
   const unique = [...new Map(spans.map((s) => [`${s.section}:${s.bar}`, s])).values()]
-  unique.sort((a, b) => a.section.localeCompare(b.section) || b.bar - a.bar)
+  unique.sort((a, b) => a.section.localeCompare(b.section, 'en') || b.bar - a.bar)
   const op = { op: 'stretchRhythm', factor }
   return unique.length ? unique.map((span) => ({ ...op, ...span })) : [op]
 }

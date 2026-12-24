@@ -30,6 +30,8 @@ export type TextOpened<T = unknown> = CsvOpenResult<T> & {
   sha256: string
   /** a JSON file that a save of its table would write less over (json-table.ts, jsonSavesWhole) */
   partialJson?: true
+  /** the encoding in which some of its bytes are not valid: a save loses them */
+  invalidBytes?: string
 }
 /** A repaired package; `textCut`: a cell's text over Excel's limit was cut in it. */
 export type Repaired = { bytes: Uint8Array; textCut: boolean }
@@ -76,12 +78,13 @@ export const sheetsTasks = {
     raw: Uint8Array,
     options: TextOpenOptions,
   ): Promise<TextOpened | null> {
-    const { blankXlsxBuffer, decodeCsvBuffer } =
-      await import('@gladoffice/xlsx-gateway/glad/csv-import')
+    const { blankXlsxBuffer, decodeCsv } = await import('@gladoffice/xlsx-gateway/glad/csv-import')
+    const { TEXT_ENCODING_LABELS } = await import('@gladoffice/platform/text')
     const { regionCsvMarks, regionFormats, useRegionFormats } =
       await import('@gladoffice/sheets-core/region-formats')
     useRegionFormats(options.region)
-    let text: string | null = decodeCsvBuffer(raw, options.charset)
+    const source = decodeCsv(raw, options.charset)
+    let text: string | null = source.text
     let partialJson = false
     if (options.kind === 'json') {
       const { jsonSavesWhole, jsonTableCsv } = await import('@gladoffice/sheets-core/json-table')
@@ -107,6 +110,7 @@ export const sheetsTasks = {
       ...opened,
       sha256: await contentDigest(opened.bytes),
       ...(partialJson ? { partialJson } : {}),
+      ...(source.lossy ? { invalidBytes: TEXT_ENCODING_LABELS[source.encoding] } : {}),
     }
   },
   digest: (_context: EngineTaskContext, bytes: Uint8Array) => contentDigest(bytes),

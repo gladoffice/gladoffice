@@ -156,7 +156,7 @@ const NOTES: Record<string, string> = {
   deleteTable:
     'turns the table back into a plain range (cells and formats stay); refused while a formula, defined name or pivot reads it by name',
   sortRange:
-    'The first key (byColumn and order) is primary. Later keys in thenBy break ties. Exact ties keep their original order. Entire rows in the selected range move together. hasHeader keeps the first row in place; formulas that stay in their own row (a row total =SUM(B2:D2)) move with their rows, one that refers to another row of the block is refused',
+    'The first key (byColumn and order) is primary. Later keys in thenBy break ties. Exact ties keep their original order. Entire rows in the selected range move together. hasHeader keeps the first row in place; formulas that stay in their own row (a row total =SUM(B2:D2)) move with their rows, one that refers to another row of the block is refused. Texts follow the language of this computer\'s region, "item 2" before "item 10"',
   removeDuplicates: 'keeps each first row (columns: which decide); kept rows move up as values',
   textToColumns:
     'splits one column at the delimiter into the cells to its right (overwritten); numeric fields become numbers',

@@ -39,12 +39,15 @@ page with fields`). Acceptance (Chromium, `e2e/web/bulk-create-alignment.spec.ts
   the bars of a mode (Slide Master view, Find, the pen, Annotate) and the colour picker in
   its popover. While one loads nothing shows (a popover that opened empty is placed again
   once its content arrives); a failed load is reported as an error toast and can be tried
-  again. Once loaded, a part stays mounted,
-  so a dialog keeps its choices between openings as before. They are among the artboard
+  again; a dialog or show that cannot load is closed, so the shortcuts work on. Once loaded,
+  a part stays mounted, so a dialog keeps its choices between openings as before
+  (Background music, Document properties and Site settings start anew each time). They are among the artboard
   editor's on-use parts, which the idle preload fetches for an open tab (shell.md, Idle
   preload of the main editors). Acceptance: `a lazy part loads once when first shown and
 stays mounted`, `a failed load is reported and tried again`
-  (`packages/artboard/src/components/LazyPart.test.ts`), `no first-open artboard module
+  (`packages/artboard/src/components/LazyPart.test.ts`), `the resize dialog closes again
+when its code cannot load, and the shortcuts work`, `a show whose code cannot load ends, and
+the shortcuts work` (`dialog-load-failure.test.ts`), `no first-open artboard module
 imports a lazy part statically` (`packages/artboard/src/components/lazy-parts.test.ts`).
 - **Storage:** documents are files (`.glad`), with recovery like every other editor.
   The imported editor's own IndexedDB "My designs" store is removed.
@@ -1056,7 +1059,23 @@ notice with nothing to list` (`apps/web/tests/import-report.test.ts`: the strip'
   ("pages/intro.json: elements[0].fontSize: "huge" was reset to 24"; `resetsOf`, a
   comparison of the document before and after the checks, written in the file's shape), and
   `gladoffice design check` and the MCP `design_check` report each as a warning. A file
-  GladOffice wrote resets nothing. Acceptance: `the reader names each value it resets or
+  GladOffice wrote resets nothing: `writeGlad` runs the reader's checks on what it is about
+  to write (`readableObject`), writes the document as they leave it, and tells what they reset
+  or dropped (`notes.resets`): the app in a toast on the save or export ("Left out or reset,
+  as the .glad format cannot hold them (values): 2"; a recovery copy says nothing, the next
+  save does; an export an agent asks for has it among its notices), the CLI and MCP with the warning `value_reset`. A document the reader would
+  refuse (a width that is no number) is written as it is, and the reader's sentence is told
+  the same way: a save never fails with the person's work only in the editor. A library
+  picture's address (`asset:<file>`, [ai.md](../ai.md), Template pictures) is written as it is. The ops and the editor's fields take the reader's own limits (`LIMITS`,
+  `glad-limits.ts`; `isFontFamilyName`; `safeLinkUrl`), so a value past one is refused where it
+  is given; still open are the editor's fields for a chart's title, categories and names (500
+  characters in the file). Acceptance (`glad-limits.test.ts`): `an op takes no value
+the file does not keep` (every op at each limit of its schema and one past it), `a chart takes
+1,000 categories and 255 series, and refuses one more`, `a save names what the file cannot
+hold and writes a file that opens`, `a save says nothing of what is only tidied: a style equal
+to its text, an empty list`, `a save of a document its reader refuses is still
+written, and says why`, `a save keeps a library picture's address, also when it resets something
+else`. Acceptance: `the reader names each value it resets or
 drops in its notes`, and `read(write(doc)) equals doc for templates of every kind` with no
   reset.
 - **The published JSON Schema** (`gladSchema()`, `/schema/glad.json` and
@@ -1163,9 +1182,10 @@ text model of Design, Website & App and Slides (PPTX text runs map onto it).
     context menu shows.
   - Inside the box, Ctrl/⌘+Z, Ctrl/⌘+Y and Ctrl/⌘+Shift+Z (and the browser's own Edit ›
     Undo and Redo) step through the session in order: the typing since the last style
-    command is one step, each style command another. The browser's text history is not
+    command is one step, each style command another (a slider's whole drag is one). The browser's text history is not
     used, as it knows only the typing. Each step restores the box's text, runs and selection.
-  - An edit session, including its style commands, is one undo step once it ends; one that
+  - An edit session, including its style commands, is one undo step once it ends (Steps and
+    sessions); one that
     leaves the document as it was (`a composition cancelled with Escape leaves no undo step`)
     is none.
 - **Rendering and exports:** the canvas, thumbnails, PNG/JPG, PDF and HTML export use the
@@ -1201,3 +1221,51 @@ phone keyboard still composes is kept when a tap ends the text edit`
     (`e2e/web/slides-text.spec.ts`), `Ctrl+P opens the Print dialog from a text field too,
 never the browser print`
   - `a link or highlight every run shares stays on the runs`
+
+### Steps and sessions
+
+What is one undo step in Design, Slides, Video and Website & App (`store/steps.svelte.ts`):
+
+- **Every edit is a step.** A gesture (a drag, a slider, a colour being dragged) is one. A change
+  sent as part of a gesture (`transient`) with no gesture open is a step of its own: a click on a
+  swatch, a typed HEX value, the eyedropper.
+- **A session** is the editing of a text or table cell, a crop, Edit Points or typing speaker
+  notes. It lasts until Esc, a click elsewhere, the notes losing the focus, another selection,
+  another page chosen or Slide Master view, and what it changed is then one step. A slider, the
+  colour picker or an arrow key used in it never ends it. An emptied text box goes in the step
+  that emptied it.
+- **An edit beside it**, of anything else, is a step of its own and leaves the session open; what
+  the session changed before it is a step too, and Undo in the box no longer goes back past it.
+- **A page command** (a page added, deleted, moved or duplicated) ends the session first, as its own
+  step. The page on show stays on show; when the AI removes it, the session on it ends.
+  Acceptance: `%s ends the session first, each its own step`, `that removes another slide leaves the
+text open on its slide`, `that removes the slide being typed on ends the session`.
+- **What lands late** (a picture file read, a linked tab's save) is a step of its own, also in a
+  drag. Acceptance: `a linked change that lands during a drag is its own step`.
+- **Cancel** in a crop gives back what was there when it began; saved meanwhile, the document is
+  unsaved again. Acceptance: `a crop saved while open and then cancelled is unsaved`.
+- **Undo** in a session with no step of its own left takes back the last step of the document and
+  ends the session; typing notes after it begins a new one. During a drag it takes back the drag so
+  far, and the drag goes on. Undo and Redo show the page they brought back, or the one page they
+  changed.
+- **What is no edit** (the name the tab gives, the font setting, folded sections) is no step, and
+  stays through Undo and Redo. Acceptance: `Undo and Redo keep the new name, the font setting and
+folded sections`, `a new name during a text session is no part of its step`, `Slide Master view
+closed with no edit keeps the new name`.
+- **Save** reads the document with the words typed so far and changes neither it nor the session.
+- **The AI's edit** is a step of its own, in a session and in a drag, which both go on after it. A
+  text it changed is drawn again in the open box. Undo run ends the session, takes back the run alone, and answers
+  `not-latest` once the person changed something after it, words still being typed included.
+- **Acceptance** (`store/sessions.test.ts`): `a colour picked with a click on a swatch, or typed as
+HEX, is one undo step`, `a pixel picture put in an empty frame is one undo step`, `%s ends the text
+session, and later edits are their own steps`, `another page ends a crop and Edit Points as steps
+too`, `an emptied text box goes in the step that emptied it`, `a slider or the colour picker pressed
+during a text session leaves it open`, `speaker notes: other edits stay out, and typing after an undo
+is one step`, `are steps of their own, a drag one of them, and the session goes on`, `Undo in the box
+never takes back what came beside it with the typing`, `a late part of an earlier step joins it while
+a text is typed`, `is its own step, and Undo run takes back that alone`, `Undo run never takes back
+words typed after it`, `during a drag is its own step too`, `redraws the text being typed when it
+changed it; once it removed it, later edits are steps`, `is the page it changed, when that is one other
+page`; `random edits, sessions, drags, AI edits and saves: every undo gives back the document before`
+  (`store/sessions-random.test.ts`); in a browser `a swatch click is one undo step`, `typing, then
+another slide and a new shape: Undo takes back one at a time` (`e2e/web/slides-undo.spec.ts`)

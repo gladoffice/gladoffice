@@ -5,6 +5,8 @@ export default {
   'app.untitled': 'بدون عنوان.pdf',
   'app.largeFile': '“{name}” ملف كبير ({size} ميغابايت). قد يكون فتحه وتحريره بطيئًا.',
   'app.saveFailed': 'تعذّر حفظ ملف PDF. لا تزال تعديلاتك مفتوحة.',
+  'app.signedSaveKeeps':
+    'لا يقبل ملف PDF الموقّع إلا الإضافة إليه: ما حذفته منذ توقيعه لا يزال في الملف.',
   'app.signedSaveUndo':
     'تم الحفظ كمراجعة جديدة لملف PDF الموقّع. لم يعد بالإمكان التراجع عن تعديلات النصوص والصور التي أُجريت قبل الحفظ.',
   'welcome.open': 'فتح PDF',
@@ -70,7 +72,7 @@ export default {
   'ribbon.convert.toPowerPoint': 'إلى PowerPoint',
   'ribbon.convert.toImages': 'إلى صور',
   'ribbon.convert.toText': 'إلى نص',
-  'ribbon.convert.ocr': 'Recognize text',
+  'ribbon.convert.ocr': 'التعرف على النص',
   'ribbon.convert.extractImages': 'استخراج الصور',
   'ribbon.convert.extractText': 'استخراج النص',
   'ribbon.review.highlight': 'تمييز',
@@ -220,6 +222,8 @@ export default {
   'dialogs.error.unsupportedSecurity': '“{name}” يستخدم معالج حماية غير مدعوم.',
   'dialogs.error.outOfMemory':
     '“{name}” كبير جدًا بحيث لا يمكن فتحه بالذاكرة المتاحة. أغلق علامات التبويب الأخرى وحاول مرة أخرى.',
+  'dialogs.error.tooLarge':
+    'ستكون النتيجة أكبر من أن تُحفظ، لذلك لم يتغير شيء. قسّم ملف PDF ثم أعد المحاولة مع كل جزء على حدة.',
   'dialogs.error.unexpected': 'تعذّر إكمال هذه العملية. حاول مرة أخرى.',
   'dialogs.error.copyNotAllowed': 'لا تسمح أذونات ملف PDF هذا بنسخ صفحاته من دون كلمة مرور المالك.',
   'dialogs.error.copyDetails': 'الإبلاغ على GitHub',
@@ -378,8 +382,11 @@ export default {
     'يزيل كل كائن نصي ومتجهي في تلك الصفحات حتى لا يمكن استرداد أي شيء، على حساب إمكانية البحث في النص.',
   'dialogs.applyRedactions.submit': 'تطبيق',
   'dialogs.applyRedactions.done': 'تم تطبيق {count} علامة حجب.',
+  'dialogs.applyRedactions.pictures':
+    'تم التحويل إلى صور لأنه كان لا بد من إزالة نص مخفي أو أكثر من النص العادي والخطوط (يجعلها «التعرف على النص» قابلة للبحث مرة أخرى): الصفحات: {pages}',
+  'dialogs.applyRedactions.removed': 'أُزيلت أيضًا حقول النماذج والتعليقات: {items}',
   'dialogs.applyRedactions.elsewhere': 'لا يزال النص المحجوب موجودًا في: {places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': 'لم يتم البحث في: {places}',
   'dialogs.removeMetadata.signed':
     'ملف PDF هذا موقّع رقميًا. تؤدي إزالة بياناته الوصفية إلى إعادة كتابة الملف بالكامل، فتصبح توقيعاته غير صالحة.',
   'dialogs.createId.title': 'هوية رقمية جديدة',
@@ -656,6 +663,8 @@ export default {
   'protect.certifyHint': 'اعتمد المستند وقيّد التغييرات اللاحقة.',
   'protect.redactTextHint': 'اسحب فوق النص لتحديده للحجب.',
   'protect.redactAreaHint': 'اسحب مربعًا لتحديد منطقة للحجب.',
+  'protect.redactScan':
+    'النص في هذه الصفحة مخفي أو يقع تحت صورة، لذا لا يمكن استخدام «تحديد النص» هنا. استخدم «تحديد منطقة» وارسم مربعًا فوق الكلمات.',
   'signatures.none': 'لا يحتوي هذا المستند على توقيعات رقمية.',
   'signatures.status.valid': 'التوقيع صالح',
   'signatures.status.modified': 'تم تغيير المستند بعد التوقيع',

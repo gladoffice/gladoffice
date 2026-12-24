@@ -18,7 +18,7 @@ import {
   pageRef,
   relayIn,
   stackIndex,
-  styleValue,
+  fontName,
   type OpRecord,
 } from './op-common'
 
@@ -87,7 +87,7 @@ const FIELDS = {
     .max(100)
     .refine((list) => new Set(list).size === list.length, 'the options must be unique')
     .describe("a select's options, in order"),
-  fontFamily: styleValue,
+  fontFamily: fontName,
   fontSize: z.number().min(6).max(600).describe('px'),
   fontWeight: z.number().int().min(1).max(1000).describe('CSS weight units'),
   color: color.describe("the text's colour (a checkbox's and a radio's accent)"),

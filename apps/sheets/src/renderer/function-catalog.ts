@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { FunctionType, type IFunctionInfo } from '@univerjs/engine-formula'
 import { IDescriptionService } from '@univerjs/sheets-formula'
 
@@ -97,5 +99,5 @@ export function buildFunctionCatalog(
   for (const spec of fallback) {
     if (!byName.has(spec.name)) byName.set(spec.name, spec)
   }
-  return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name))
+  return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name, 'en'))
 }

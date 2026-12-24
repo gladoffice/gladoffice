@@ -10,12 +10,48 @@ import type { Lyric, Syllabic } from './model'
 /** One note's share of a phrase: a syllable, or `hold` (the note continues a melisma). */
 export type LyricStep = { text: string; syllabic?: Syllabic; extend?: true } | { hold: true }
 
+/** The most characters one syllable keeps (the file's limit). */
+export const MAX_LYRIC_TEXT = 40
+const LONG_RUN = new RegExp(`[^\\s_-]{${MAX_LYRIC_TEXT + 1},}`, 'g')
+/** Between two characters, punctuation and combining marks kept with the character they belong to. */
+const CHARACTERS = /(?<=[^\p{Ps}\p{Pi}])(?=[^\p{M}\p{Pe}\p{Pf}\p{Po}])/u
+
+/**
+ * A run too long for one note (a line of Chinese, Japanese or Thai, written without spaces) with
+ * spaces put in: one character a note, or as few more as the `notes` left for it need.
+ */
+function spread(text: string, notes: number): string {
+  const runs = text.match(LONG_RUN)?.length ?? 0
+  if (!runs) return text
+  const others = steps(text).length - runs
+  const share = Math.max(1, Math.floor((notes - others) / runs))
+  return text.replace(LONG_RUN, (run) => {
+    const parts = run.split(CHARACTERS).flatMap((part) => part.match(/.{1,20}/gsu)!)
+    const size = Math.ceil(parts.length / share)
+    const out: string[] = []
+    let taken = size
+    for (const part of parts) {
+      const joined = (out.at(-1) ?? '') + part
+      if (taken < size && joined.length <= MAX_LYRIC_TEXT) out[out.length - 1] = joined
+      else {
+        out.push(part)
+        taken = 0
+      }
+      taken++
+    }
+    return out.join(' ')
+  })
+}
+
 /**
  * "Twin-kle twin-kle lit-tle star__" → Twin(begin) kle(end) … star(extend), hold, hold.
  * An underscore stands alone ("star _ _") or ends a syllable ("star__"); each one is
- * one note more.
+ * one note more. `notes` is how many notes there are for the text (`spread`).
  */
-export function splitLyrics(text: string): LyricStep[] {
+export const splitLyrics = (text: string, notes = Infinity): LyricStep[] =>
+  steps(spread(text, notes))
+
+function steps(text: string): LyricStep[] {
   const out: LyricStep[] = []
   const hold = () => {
     const last = [...out]

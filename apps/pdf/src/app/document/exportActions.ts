@@ -9,15 +9,20 @@ import { readImageObjectPixels } from '@/engine/text/util/imagePixels';
 import { encodeRgbaAsPng } from '@/engine/text/util/externalImageEdit';
 import { getPlatform, IMAGE_FILTER } from '@/platform';
 import { readDocument } from './runDocumentOp';
+import { typedCommit, typedIn } from './turns';
 
 /**
  * Bind derived output to its source (the open document unless given) and recheck
  * live copy permission before delivery. `revision` pins the one a panel rendered.
  */
-export function captureCopySource(expected?: PdfDocument, revision?: number) {
+export async function captureCopySource(expected?: PdfDocument, revision?: number) {
+  const asked = documentStore.getState();
+  if (expected && (asked.doc !== expected || asked.revision !== (revision ?? asked.revision)))
+    return null;
+  if (typedCommit() && !(await typedIn())) return null;
   const state = documentStore.getState();
-  const doc = expected ?? state.doc;
-  if (!doc || (revision !== undefined && state.revision !== revision)) return null;
+  const { doc } = state;
+  if (!doc) return null;
   const isCurrent = () => {
     const current = documentStore.getState();
     return (
@@ -40,10 +45,10 @@ export async function exportAttachment(
   attachment: Attachment,
   revision: number,
 ): Promise<boolean> {
-  const source = captureCopySource(doc, revision);
-  if (!source) return false;
   const target = { ...attachment };
-  const bytes = await readDocument('extractAttachment', () => {
+  const source = await captureCopySource(doc, revision);
+  if (!source) return false;
+  const bytes = await readDocument('extractAttachment', (doc) => {
     if (!source.isCurrent()) return null;
     const current = listAttachments(doc).find((item) => item.index === target.index);
     if (
@@ -72,8 +77,8 @@ export async function exportSelectedImage(): Promise<boolean> {
   const doc = editorStore.document;
   const host = doc?.hostDocument;
   if (!doc || doc.disposed || !host) return false;
-  const source = captureCopySource(host);
   const id = editorStore.selection.value.imageIds[0];
+  const source = await captureCopySource(host);
   if (!source || !id) return false;
   for (const page of doc.loadedPages()) {
     const image = page.findImage(id);

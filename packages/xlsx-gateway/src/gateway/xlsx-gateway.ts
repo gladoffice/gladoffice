@@ -817,7 +817,7 @@ export async function inventoryXlsx(buffer: Buffer): Promise<readonly PackageEnt
     }
     entries.push({ path, size: bytes.length, sha256: sha256(Buffer.from(bytes)) })
   }
-  return entries.sort((left, right) => left.path.localeCompare(right.path))
+  return entries.sort((left, right) => left.path.localeCompare(right.path, 'en'))
 }
 
 export async function applyPlanToXlsx(

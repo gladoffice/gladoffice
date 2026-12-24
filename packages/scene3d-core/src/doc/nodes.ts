@@ -185,7 +185,26 @@ export function setLight(light: Light, props: Partial<LightProps>) {
   if (props.penumbra !== undefined && spot.isSpotLight) spot.penumbra = props.penumbra
 }
 
-const round = (n: number) => Math.round(n * 1e4) / 1e4
+const KEPT =
+  'intensity castShadow distance angle penumbra near far fov left right top bottom'.split(' ')
+/** what puts a light's or camera's properties back as they are now, unrounded */
+export function keepProps(o: Light | Camera): () => void {
+  const live = o as Object3D & Record<string, unknown> & Partial<Light & PerspectiveCamera>
+  const kept = Object.fromEntries(KEPT.filter((key) => key in o).map((key) => [key, live[key]]))
+  const color = live.color?.clone()
+  const data = { ...o.userData }
+  return () => {
+    Object.assign(o, kept, { userData: { ...data } })
+    if (color) live.color!.copy(color)
+    live.updateProjectionMatrix?.()
+  }
+}
+
+/** `given` without the values as they are described: sent back, they are no change */
+export const changed = <T extends object>(given: T, described: T): T =>
+  Object.fromEntries(Object.entries(given).filter(([k, v]) => v !== described[k as keyof T])) as T
+
+const shown = (n: number) => Math.round(n * 1e4) / 1e4
 
 export function lightProps(light: Light): LightProps {
   const spot = light as SpotLight
@@ -193,10 +212,10 @@ export function lightProps(light: Light): LightProps {
   return {
     light: type,
     color: `#${light.color.getHexString()}`,
-    intensity: round(light.intensity),
-    range: round(spot.distance ?? 0),
-    angle: spot.isSpotLight ? round(MathUtils.radToDeg(spot.angle)) : LIGHT_DEFAULTS[type].angle,
-    penumbra: spot.isSpotLight ? round(spot.penumbra) : LIGHT_DEFAULTS[type].penumbra,
+    intensity: shown(light.intensity),
+    range: shown(spot.distance ?? 0),
+    angle: spot.isSpotLight ? shown(MathUtils.radToDeg(spot.angle)) : LIGHT_DEFAULTS[type].angle,
+    penumbra: spot.isSpotLight ? shown(spot.penumbra) : LIGHT_DEFAULTS[type].penumbra,
     castShadow: light.castShadow,
   }
 }
@@ -237,7 +256,8 @@ export function setCamera(camera: Camera, props: Partial<CameraProps>) {
   c.updateProjectionMatrix()
 }
 
-export function cameraProps(camera: Camera): CameraProps {
+/** the camera's properties as shown, or with `round` given otherwise (the identity: exact) */
+export function cameraProps(camera: Camera, round = shown): CameraProps {
   const c = camera as PerspectiveCamera & OrthographicCamera
   const ortho = cameraType(camera) === 'orthographic'
   return {

@@ -25,6 +25,8 @@ export default {
   'Paste data': 'لصق البيانات',
   'No table on the clipboard': 'لا يوجد جدول في الحافظة',
   // ── canvas
+  'Cells left empty, as they hold no number: {count}':
+    'الخلايا التي تُركت فارغة لأنها لا تحتوي على رقم: {count}',
   'Your page is empty': 'صفحتك فارغة',
   'Press T for text, R for a rectangle — or drop an image here':
     'اضغط T لإضافة نص أو R لإضافة مستطيل — أو أفلت صورة هنا',
@@ -1519,6 +1521,8 @@ export default {
   'The AI reply had no HTML file.': 'لم يتضمن ردّ الذكاء الاصطناعي ملف HTML.',
   Gray: 'رمادي',
   'Dark red': 'أحمر داكن',
+  'The image could not be edited. Check your connection and try again.':
+    'تعذّر تحرير الصورة. تحقّق من الاتصال وحاول مجددًا.',
   'Could not draw the equation': 'تعذّر رسم المعادلة',
   Hue: 'تدرج اللون',
   'Saturation {s}%, brightness {v}%': 'التشبع {s}%، السطوع {v}%',
@@ -1548,6 +1552,14 @@ export default {
   Calligraphy: 'كاليغرافيا',
   Decorative: 'زخرفي',
   // ── export notices (docs/spec/fonts.md, Exports)
+  'This text is too long for a QR code': 'هذا النص أطول مما يتسع له رمز QR',
+  'A chart holds at most 1,000 categories and 255 series':
+    'يتسع المخطط لـ 1,000 فئة و255 سلسلة على الأكثر',
+  'Pages scaled to fit slides of 1 to 56 inches':
+    'تم تغيير حجم الصفحات لتلائم شرائح من 1 إلى 56 بوصة',
+  'A PowerPoint chart holds at most 255 series': 'يتسع مخطط PowerPoint لـ 255 سلسلة على الأكثر',
+  'Left out or reset, as the .glad format cannot hold them (values): {count}':
+    'قيم أُسقطت أو أعيد تعيينها لأن تنسيق .glad لا يمكنه حفظها: {count}',
   'Exported. Not embedded, so other devices may show another font: {fonts}':
     'تم التصدير. الخط غير مضمَّن، لذا قد تعرض الأجهزة الأخرى خطًا مختلفًا: {fonts}',
   'Exported. Text in {fonts} is part of the page image, not selectable text':
@@ -1568,11 +1580,8 @@ export default {
   'Keeps your content': 'يحتفظ بمحتواك',
   'Use the template’s sample content': 'استخدام المحتوى النموذجي للقالب',
   'Replaces every slide': 'يستبدل كل الشرائح',
-  'Template applied. Moved to the notes: {count}.': 'تم تطبيق القالب. نُقل إلى الملاحظات: {count}.',
   'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'تم تطبيق القالب. صور أو عناصر بلا إطار، أُبقي على حجمها: {count}.',
-  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
-    'تم تطبيق القالب. نُقل إلى الملاحظات: {notes}. صور أو عناصر أُبقي على حجمها: {placed}.',
   'Apply to every page': 'تطبيق على كل الصفحات',
   'Apply to this page': 'تطبيق على هذه الصفحة',
   'Template applied. Text with no place in it is on new pages: {count}.':
