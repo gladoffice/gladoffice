@@ -12,7 +12,7 @@ import {
   type Area,
   type Move,
 } from '../src/glad/move-references'
-import { columnLabel } from '../src/domain/cell-address'
+import { columnIndex, columnLabel } from '../src/domain/cell-address'
 
 const S = 'Data'
 const lines =
@@ -58,6 +58,25 @@ describe('moveFormula', () => {
     expect(on('Data!A5+A5', move, '')).toBe('Data!A7+A5')
     expect(on('SUM(Data!A1 : Data!A5)', move, 'Other')).toBe('SUM(Data!A1 : Data!A7)')
     expect(on('SUM(B10:A2)', move)).toBe('SUM(A2:B12)')
+  })
+
+  it('reads a range written with spaces or trimmed as one range', () => {
+    expect(on('SUM(A1 : A10)+SUM(A1: $B$10)', deleteRows(1))).toBe('SUM(A1 : A9)+SUM(A1: $B$9)')
+    expect(on('SUM(Data!A1 : A10)', deleteRows(1), 'Other')).toBe('SUM(Data!A1 : A9)')
+    expect(on('SUM(A5:.A10)+SUM(A5.:A10)+SUM(A5.:.A10)', deleteRows(5, 2))).toBe(
+      'SUM(A5:.A8)+SUM(A5.:A8)+SUM(A5.:.A8)',
+    )
+    expect(on('A5:INDEX(B:B,5)+INDEX(A:A,3):A9', insertRows(2))).toBe(
+      'A6:INDEX(B:B,5)+INDEX(A:A,3):A10',
+    )
+  })
+
+  it('reads a sheet name in any script, vowel signs and all', () => {
+    for (const sheet of ['销售', 'Año', 'น้ำตาล', 'ที่', 'बिक्री', 'Ημερ']) {
+      const move = { ...insertRows(2), sheet }
+      expect(on(`${sheet}!A5+A5`, move, 'Other')).toBe(`${sheet}!A6+A5`)
+      expect(offsetFormula(`${sheet}!A5+[1]${sheet}!A5`, 1, 0)).toBe(`${sheet}!A6+[1]${sheet}!A6`)
+    }
   })
 
   it('leaves table columns, other workbooks and sheet spans, and reads on behind them', () => {
@@ -146,9 +165,22 @@ describe('moveFormula', () => {
   })
 
   it('writes #REF! for what stood on a removed sheet', () => {
-    const removed: Move = { kind: 'remove-sheet', sheet: S }
+    const removed: Move = { kind: 'remove-sheet', sheet: S, sheets: ['Jan', S, 'Feb', 'My Mar'] }
     expect(on('Data!A1+SUM(Data!B2:Data!B9)+A1+"Data!A1"', removed, 'Other')).toBe(
       '#REF!+SUM(#REF!)+A1+"Data!A1"',
+    )
+    expect(on('Data!Rate*2+Data!#REF!+Rate+Other!Rate', removed, 'Other')).toBe(
+      '#REF!*2+#REF!+Rate+Other!Rate',
+    )
+    // the end of a span moves inwards, in the order of the sheets
+    expect(on("SUM('Data:My Mar'!B2)+SUM(jan:data!B2)+SUM(Jan:Feb!B2)", removed, 'Other')).toBe(
+      "SUM('Feb:My Mar'!B2)+SUM(jan!B2)+SUM(Jan:Feb!B2)",
+    )
+    expect(on('SUM(Data:Feb!B2)+SUM(Feb:Data!B2)', removed, 'Other')).toBe(
+      'SUM(Feb!B2)+SUM(Feb!B2)',
+    )
+    expect(on('SUM(Data:Data!B2)+SUM(Data:Gone!B2)', removed, 'Other')).toBe(
+      'SUM(#REF!)+SUM(#REF!)',
     )
     expect(moveRange('A1:B2', S, removed)).toBeNull()
     expect(moveRange('A1:B2', 'Other', removed)).toBe('A1:B2')
@@ -174,7 +206,32 @@ describe('moveFormula', () => {
     expect(on('[0]!Rate', name)).toBe('[0]!Tax')
     expect(on('[0]!Rate', { ...name, sheet: S })).toBe('[0]!Rate')
     expect(on('Rate+Data!Rate', { ...name, sheet: S }, 'Other')).toBe('Rate+Data!Tax')
-    expect(on('Rate(1)+1.5E3+A$1', name)).toBe('Tax(1)+1.5E3+A$1')
+    expect(on('SUM(Rate:Mar!A1)+Items[5" pipe]+Rate+Items[5" pipe]', name)).toBe(
+      'SUM(Rate:Mar!A1)+Items[5" pipe]+Tax+Items[5" pipe]',
+    )
+  })
+
+  it('renames no function, cell, column, error or part of a longer name with a name', () => {
+    const named = (name: string, more = {}): Move => ({
+      kind: 'rename-name',
+      sheet: '',
+      name,
+      newName: 'New',
+      ...more,
+    })
+    expect(on('DATE(2024,1,1)+Date', named('Date'))).toBe('DATE(2024,1,1)+New')
+    expect(on('RATE (12,-100,1000)+Rate', named('Rate'))).toBe('RATE (12,-100,1000)+New')
+    // a name that holds a LAMBDA is called like a function
+    expect(on('Area(2)+Area', named('Area', { lambda: true }))).toBe('New(2)+New')
+    expect(on('a*B5+A$1+SUM(A:A)+SUM($A:A)+$A$1+A1', named('a'))).toBe(
+      'New*B5+A$1+SUM(A:A)+SUM($A:A)+$A$1+A1',
+    )
+    expect(on('IF(A1=#N/A,1.5E3,2)+N(1)+n', named('N'))).toBe('IF(A1=#N/A,1.5E3,2)+N(1)+New')
+    expect(on('IF(A1=#N/A,1,a)', named('A'))).toBe('IF(A1=#N/A,1,New)')
+    expect(on('दर_मूल्य*2+मूल्य+อัตรา', named('मूल्य'))).toBe('दर_मूल्य*2+New+อัตรา')
+    expect(on('Rate.x+x.Rate+Rate?+\\Rate+_xlpm.Rate', named('Rate'))).toBe(
+      'Rate.x+x.Rate+Rate?+\\Rate+_xlpm.Rate',
+    )
   })
 })
 
@@ -194,33 +251,78 @@ describe('moveRange, moveRanges, moveRule and moveLocation', () => {
 
   it('writes the formulas of a rule for the first cell that is left', () => {
     const rule = { ranges: 'A2:G16', formulas: ['$D2="Done"', '$K$1>$D2', 'Other!$A2'] }
-    expect(moveRule(rule, S, deleteRows(2))).toEqual({
-      ranges: 'A2:G15',
-      formulas: ['$D2="Done"', '$K$1>$D2', 'Other!$A3'],
-    })
-    expect(moveRule(rule, S, insertRows(5))).toEqual({ ...rule, ranges: 'A2:G17' })
-    expect(moveRule(rule, S, insertRows(1))).toEqual({
-      ranges: 'A3:G17',
-      formulas: ['$D3="Done"', '$K$2>$D3', 'Other!$A2'],
-    })
-    expect(moveRule({ ranges: 'A2:A3 C5:C9', formulas: ['B2'] }, S, deleteRows(2, 2))).toEqual({
-      ranges: 'C3:C7',
-      formulas: ['D3'],
-    })
-    expect(moveRule(rule, S, deleteRows(1, 30))).toBeNull()
-    expect(moveRule({ ranges: 'A2:A5', formulas: ['$D2'] }, S, rows(4, 1, 2))).toEqual({
-      ranges: 'A2:A5',
-      formulas: ['$D2'],
-    })
-    const down = block(area(2, 3, 0, 1), 20, 0)
-    expect(moveRule({ ranges: 'A2:A3 A5', formulas: ['$D2+B2'] }, S, down)).toEqual({
-      ranges: 'A20:A21 A5',
-      formulas: ['$D2+B20'],
-    })
-    expect(moveRule(rule, S, { kind: 'rename', sheet: 'Other', newName: 'New' })).toEqual({
-      ...rule,
-      formulas: ['$D2="Done"', '$K$1>$D2', 'New!$A2'],
-    })
+    expect(moveRule(rule, S, deleteRows(2))).toEqual([
+      { ranges: 'A2:G15', formulas: ['$D2="Done"', '$K$1>$D2', 'Other!$A3'] },
+    ])
+    expect(moveRule({ ranges: 'A2:G16', formulas: ['$D2="Done"'] }, S, insertRows(5))).toEqual([
+      { ranges: 'A2:G17', formulas: ['$D2="Done"'] },
+    ])
+    expect(moveRule(rule, S, insertRows(1))).toEqual([
+      { ranges: 'A3:G17', formulas: ['$D3="Done"', '$K$2>$D3', 'Other!$A2'] },
+    ])
+    expect(moveRule({ ranges: 'A2:A3 C5:C9', formulas: ['B2'] }, S, deleteRows(2, 2))).toEqual([
+      { ranges: 'C3:C7', formulas: ['D3'] },
+    ])
+    expect(moveRule(rule, S, deleteRows(1, 30))).toEqual([])
+    expect(moveRule({ ranges: 'A2:A5', formulas: ['$D2'] }, S, rows(4, 1, 2))).toEqual([
+      { ranges: 'A2:A5', formulas: ['$D2'] },
+    ])
+    expect(moveRule(rule, S, { kind: 'rename', sheet: 'Other', newName: 'New' })).toEqual([
+      { ...rule, formulas: ['$D2="Done"', '$K$1>$D2', 'New!$A2'] },
+    ])
+    const plain = { ranges: 'A1:A9  C3', formulas: [] }
+    expect(moveRule(plain, S, insertRows(20))).toEqual([plain])
+  })
+
+  it('splits a rule where its cells come to read differently', () => {
+    const above = { ranges: 'A2:A16', formulas: ['A2<>A1'] }
+    expect(moveRule(above, S, deleteRows(2))).toEqual([
+      { ranges: 'A2', formulas: ['A2<>#REF!'] },
+      { ranges: 'A3:A15', formulas: ['A3<>A2'] },
+    ])
+    // the row that was first reads past the new one; the new one goes with the row above it
+    expect(moveRule(above, S, insertRows(2))).toEqual([
+      { ranges: 'A3', formulas: ['A3<>A1'] },
+      { ranges: 'A4:A17', formulas: ['A4<>A3'] },
+    ])
+    expect(moveRule(above, S, insertRows(8))).toEqual([
+      { ranges: 'A2:A8 A10:A17', formulas: ['A2<>A1'] },
+      { ranges: 'A9', formulas: ['A9<>A7'] },
+    ])
+    const done = { ranges: 'A2:G16', formulas: ['$D2="Done"'] }
+    expect(moveRule(done, S, block(area(2, 2, 3, 3), 1, 8))).toEqual([
+      { ranges: 'A2:G2', formulas: ['$I1="Done"'] },
+      { ranges: 'A3:G16', formulas: ['$D3="Done"'] },
+    ])
+    expect(moveRule(done, S, block(area(2, 16, 3, 3), 2, 8))).toEqual([
+      { ranges: 'A2:G16', formulas: ['$I2="Done"'] },
+    ])
+    expect(moveRule({ ranges: 'A2:A16', formulas: ['Other!$A2'] }, S, insertRows(5))).toEqual([
+      { ranges: 'A2:A5', formulas: ['Other!$A2'] },
+      { ranges: 'A6:A17', formulas: ['Other!$A5'] },
+    ])
+    expect(
+      moveRule({ ranges: 'A2:A3 A5', formulas: ['$D2+B2'] }, S, block(area(2, 3, 0, 1), 20, 0)),
+    ).toEqual([
+      { ranges: 'A20:A21', formulas: ['$D2+B20'] },
+      { ranges: 'A5', formulas: ['$D5+B5'] },
+    ])
+    // an end that a deletion cut short stands still while the cells go on
+    expect(moveRule({ ranges: 'A1:A50', formulas: ['SUM(B1:B10)'] }, S, deleteRows(21, 9))).toEqual(
+      [
+        { ranges: 'A1:A11 A21:A41', formulas: ['SUM(B1:B10)'] },
+        { ranges: 'A12:A20', formulas: ['SUM(B12:B$20)'] },
+      ],
+    )
+  })
+
+  it('reads past the first row and column from the other end of the sheet, as rules do', () => {
+    const all = { ranges: 'A1:A1048576', formulas: ['A1<>A1048576'] }
+    expect(moveRule(all, S, insertRows(5))).toEqual([
+      { ranges: 'A1:A5 A7:A1048576', formulas: ['A1<>A1048576'] },
+      { ranges: 'A6', formulas: ['A6<>A4'] },
+    ])
+    expect(moveRule(all, 'Other', insertRows(5))).toEqual([all])
   })
 
   it('moves the place a link opens and keeps the text when that is deleted', () => {
@@ -251,6 +353,9 @@ describe('offsetFormula', () => {
     )
     expect(offsetFormula(`Items['# A1]+"[1]Data!A1"+Items[A1]+A1`, 1, 0)).toBe(
       `Items['# A1]+"[1]Data!A1"+Items[A1]+A2`,
+    )
+    expect(offsetFormula(`Items[5" x]+[1]Data!A1+Items[5" x]`, 1, 0)).toBe(
+      `Items[5" x]+[1]Data!A2+Items[5" x]`,
     )
     expect(offsetFormula('SUM(Data!A1:Data!A3)', 1, 0)).toBe('SUM(Data!A2:Data!A4)')
     expect(offsetFormula('SUM(A$5:A7)', -4, 0)).toBe('SUM(A3:A$5)')
@@ -515,27 +620,108 @@ describe('against a grid of labelled cells', () => {
     expect(torn).toBeGreaterThan(10)
   })
 
-  it('a rule that reads its own row still does, whichever lines go', () => {
-    for (let run = 0; run < 800; run++) {
+  /** Every cell of the ranges, with the first cell of the first one, which formulas are for. */
+  const cellsIn = (ranges: string) => {
+    const boxes = ranges.split(' ').map((ref) => read(ref, S)!)
+    const cells = boxes.flatMap((box) => {
+      const found: [row: number, column: number][] = []
+      for (let r = box.startRow; r <= box.endRow; r++)
+        for (let c = box.startColumn; c <= box.endColumn; c++) found.push([r, c])
+      return found
+    })
+    return { cells, first: boxes[0]! }
+  }
+  const address = (row: number, column: number, marks = random(4)) =>
+    `${marks & 1 ? '$' : ''}${columnLabel(column)}${marks & 2 ? '$' : ''}${row + 1}`
+  const someRef = (box: Area, home: string) => {
+    const row = box.startRow + random(9) - 4
+    const column = box.startColumn + random(7) - 3
+    const at = address(Math.max(0, row), Math.max(0, column))
+    const last = address(Math.max(0, row) + random(6), Math.max(0, column) + random(3))
+    const sheet = names[random(2)]!
+    const prefix = sheet === home && random(3) ? '' : sheet === S ? 'Data!' : "'Year 1'!"
+    return random(2) ? prefix + at : `SUM(${prefix}${at}:${last})`
+  }
+  // a mark only says what a copy does; what a cell of the rule reads is the same without it
+  const bare = (formula: string) => formula.replaceAll('$', '')
+  /** What the cell so far from the first one of a rule reads: the sheet goes round. */
+  const inRule = (formula: string, rows: number, columns: number) =>
+    formula.replace(
+      /(\$?)([A-Z]{1,3})(\$?)(\d+)(?::(\$?)([A-Z]{1,3})(\$?)(\d+))?/g,
+      (_, ...part: (string | undefined)[]) => {
+        const go = (line: number, by: number, limit: number) => (line + by + limit) % limit
+        const ends = [0, 4]
+          .filter((at) => part[at + 1] !== undefined)
+          .map((at) => ({
+            column: go(columnIndex(part[at + 1]!), part[at] ? 0 : columns, 16_384),
+            row: go(Number(part[at + 3]) - 1, part[at + 2] ? 0 : rows, 1_048_576),
+          }))
+        const box = [Math.min, Math.max].map((pick) =>
+          address(pick(...ends.map((e) => e.row)), pick(...ends.map((e) => e.column)), 0),
+        )
+        return ends.length === 1 ? box[0]! : box.join(':')
+      },
+    )
+
+  it('every cell of a rule keeps the formula it had, as if it stood in the cell', () => {
+    let split = 0
+    for (let run = 0; run < Number(process.env['RULE_RUNS'] ?? 800); run++) {
       seed = run * 15485863 + 1
-      const book = new Map(names.map((name) => [name, grid()]))
-      const [startRow, endRow] = some(14, 8)
+      const sheet = names[random(2)]!
+      const boxes = random(3) ? [someArea()] : [someArea(), someArea()]
+      const [one, two] = boxes
+      // a new cell in two overlapping ranges could go with either
+      if (
+        two &&
+        one!.startRow <= two.endRow &&
+        two.startRow <= one!.endRow &&
+        one!.startColumn <= two.endColumn &&
+        two.startColumn <= one!.endColumn
+      )
+        boxes.pop()
+      const ranges = boxes
+        .map((a) => `${address(a.startRow, a.startColumn, 0)}:${address(a.endRow, a.endColumn, 0)}`)
+        .join(' ')
+      const formulas = [
+        `${someRef(boxes[0]!, sheet)}>${someRef(boxes[0]!, sheet)}`,
+        ...(random(2) ? [someRef(boxes[0]!, sheet)] : []),
+      ]
       const move = someMove()
-      // whole rows: only then does every cell keep its row
-      if (!('axis' in move) || move.axis !== 'row' || !('at' in move || 'from' in move)) continue
-      const rule = { ranges: `A${startRow + 1}:C${endRow + 1}`, formulas: [`E${startRow + 1}>1`] }
-      const after = perform(book, move)
-      const next = moveRule(rule, move.sheet, move)
-      const column = (cells: Grid, r: number) => cells[r]![4]!
-      const before = book.get(move.sheet)!
-      const now = after.get(move.sheet)!
-      if (next === null) {
-        for (let r = startRow; r <= endRow; r++)
-          expect(now.some((row) => row[4] === column(before, r))).toBe(false)
-        continue
+      const next = moveRule({ ranges, formulas }, sheet, move)
+      const say = `${sheet} ${ranges} ${formulas.join('; ')}\n${JSON.stringify(move)}\n${JSON.stringify(next)}`
+      const now = new Map<string, string[]>()
+      for (const rule of next) {
+        const { cells, first } = cellsIn(rule.ranges)
+        for (const [row, column] of cells) {
+          const read = rule.formulas.map((formula) =>
+            inRule(formula, row - first.startRow, column - first.startColumn),
+          )
+          const same = now.get(`${row}:${column}`)
+          if (same) expect(read, say).toEqual(same)
+          now.set(`${row}:${column}`, read)
+        }
       }
-      const box = read(next.ranges, 'Data')!
-      expect(next.formulas, JSON.stringify(move)).toEqual([`E${box.startRow + 1}>1`])
+      const left = moveRanges(ranges, sheet, move)
+      const places = left === null ? [] : cellsIn(left).cells.map((cell) => cell.join(':'))
+      expect([...now.keys()].sort(), say).toEqual([...new Set(places)].sort())
+      if (next.length > 1) split++
+      const { cells, first } = cellsIn(ranges)
+      const go = cellMover(sheet, move)
+      for (const [row, column] of cells) {
+        const to = move.kind === 'sort' ? { sheet, row, column } : go(row, column)
+        const read = to?.sheet === sheet ? now.get(`${to.row}:${to.column}`) : undefined
+        if (!read) continue
+        const own = formulas.map((formula) =>
+          offsetFormula(formula, row - first.startRow, column - first.startColumn),
+        )
+        // past the first row or column a rule reads from the other end of the sheet
+        if (own.some((formula) => formula.includes('#REF!'))) continue
+        // two lines over the edge, written for a first cell there, are spelled like all lines
+        if (/A\d+:XFD\d+|[A-Z]1:[A-Z]+1048576/.test(next.map((r) => r.formulas).join())) continue
+        const wanted = own.map((formula) => bare(moveFormula(formula, sheet, move)))
+        expect(read, `${row}:${column} of ${say}`).toEqual(wanted)
+      }
     }
+    expect(split).toBeGreaterThan(100)
   })
 })
