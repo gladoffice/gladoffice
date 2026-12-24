@@ -739,7 +739,13 @@ added later). The shared code is `packages/cli/src/batch.ts`.
   `--best-effort`, `--stop-on-error`, `--isolation`).
   - strict: a rejected op writes nothing; the error lists every rejected op (below).
   - best-effort: every op that can apply does, the file is written, the answer is
-    `status: "partial"` with the rejected ops.
+    `status: "partial"` with the rejected ops. In `image` and `audio` it stops at the first
+    rejected op, as their ops act on what the ones before them left (the selection, the active
+    layer, the selected track and range, the clipboard, every time after a cut): the ops before
+    it are written, `failures` names it alone, `batch.skipped` counts the ops after it, which
+    were not run, and `retry.indexes` lists it and them. The other domains' ops name their
+    targets. The in-app Image and Audio assistants have no such mode: a batch with a rejected
+    op changes nothing there.
   - Any mode where no op applied is an error, and nothing is written.
 - **One shape.** Every rejected op is an entry of `detail.failures`:
   `{ index, op, code, message, usage?, did_you_mean?, field?, valid_range?, available?,
@@ -759,12 +765,7 @@ supported?, needs?, run_in? }` (`index` is the op's place in the batch as sent, 
   rest (the same pass best-effort makes), so ids created earlier in the batch exist for
   later ops. An op that depends on a rejected one (it targets an id the rejected op
   would have created, or an index it would have shifted) is reported with its own code
-  (usually `target_not_found` or `out_of_range`); fixing the first op fixes it. In
-  best-effort, an op that acts on something a rejected op was to leave it, without naming
-  it, is rejected too (`op_rejected`, its message names the op it depends on), until another
-  op sets that again: the selection and the active layer of an image, the selected track and
-  range and the clipboard of a sound (`packages/cli/src/carried.ts`). An op of an unknown
-  name may have been any of them. The other domains' ops name their targets. Checks
+  (usually `target_not_found` or `out_of_range`); fixing the first op fixes it. Checks
   that judge the whole batch (a design left invalid, a mix of sheet ops that cannot share
   a batch) stay one batch-level error. A strict batch still writes nothing.
 - **Suggestions.** A rejection's `suggestion` names the real ways on: fix op N (and the
@@ -786,11 +787,9 @@ apply domain, CLI and MCP; the modes' details per domain in `batch-modes.test.ts
 - `every MCP apply tool takes ops_file and mode`
 - `ops and ops_file together are refused before anything runs`
 - `a rejection suggests best-effort instead of resending the whole batch`
-- in `packages/cli/tests/carried.test.ts`: `a fill after a refused selection does not paint the
-whole layer`, `an op without a layer does not fall on the layer below a refused new one`,
-  `a delete after a refused select keeps the sound`, `a paste after a refused copy does not
-paste the copy before it`, `a refused op that carries nothing stops no other`, `strict lists
-only the ops at fault`
+- in `packages/cli/tests/batch-in-order.test.ts`: `a refused selection stops the batch, so the
+fill after it does not paint the whole layer`, `the ops after a refused cut, which moves every
+later time, do not run`, `a refused first op writes nothing`, `strict lists every op at fault`
 
 ## Op aliases and unknown fields (every `*_apply`)
 
