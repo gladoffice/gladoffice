@@ -37,7 +37,10 @@ async function grid(region: string | undefined, date1904 = false) {
   useRegionFormats(region)
   const { runtime, sheet } = await openedCsv('x,y\n')
   const injector = runtime.univer.__getInjector()
-  injector.get(SheetsNumfmtCellContentController).setNumfmtLocal(regionFormats().locale)
+  // as load.ts sets it
+  injector
+    .get<{ setNumfmtLocal(locale: string): void }>(SheetsNumfmtCellContentController as never)
+    .setNumfmtLocal(regionFormats().locale)
   let copied = { text: '', html: '' }
   const clipboard = new (SheetClipboardService as unknown as AnyClass)(
     { error() {}, log() {} },
