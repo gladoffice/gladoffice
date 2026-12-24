@@ -100,9 +100,9 @@ describe('revision entries', () => {
   it('read_revisions shows ids so the model can target them', async () => {
     const editor = createEditor()
     const r = await executeTool(editor, { id: 't', name: 'read_revisions', input: {} }, NUM_IDS)
+    expect(r.output).toBe(buildRevisionsContext(editor))
     expect(r.output).toContain('- r2 | block 1 | deleted by Carol on 2026-03-01: "gone words"')
     expect(r.output).toContain('(align: left → center)')
-    expect(buildRevisionsContext(editor)).toContain('ids are positional')
   })
 
   it('an empty selection names what is pending', () => {
@@ -114,7 +114,7 @@ describe('revision entries', () => {
     })
     const unknown = selectRevisions(createEditor().state.doc, { ids: ['r9'] })
     expect(unknown).toEqual({
-      error: expect.stringContaining('unknown revision id(s) r9; valid ids are r1–r5'),
+      error: expect.stringContaining('unknown revision id(s) r9; call read_revisions'),
     })
   })
 })

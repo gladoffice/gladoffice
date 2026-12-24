@@ -4,7 +4,7 @@ import type { Editor } from '@tiptap/core'
 import type { CommentInfo } from '@gladoffice/docx-engine'
 import type { RevisionRange } from '../../editor/revisions'
 import { countWords } from '../../word-count'
-import { blockNumber, isNumbered } from '../block-numbers'
+import { blockNumber } from '../block-numbers'
 import { isTrackedDeleted, liveText } from '../doc-utils'
 import { runPicturesIn } from '../../editor/run-picture'
 import { pageSetupContextLines, type AiSectionState } from '../page-setup'
@@ -223,7 +223,7 @@ export function buildRevisionsContext(editor: Editor): string {
     const change = rev.change ? ` (${rev.change})` : ''
     return `- ${rev.id} | block ${blockNumber(editor.state.doc, rev.blockIndex)} | ${REVISION_KIND_LABEL[rev.kind]} by ${rev.author || 'unknown'}${date}${change}${excerpt}`
   })
-  const header = `Tracked revisions (${revisions.length} pending; deleted text shows what will disappear on accept; ${isNumbered(editor.state.doc) ? 'an id stays with its change' : 'ids are positional and renumber after every edit'}):`
+  const header = `Tracked revisions (${revisions.length} pending; deleted text shows what will disappear on accept):`
   const overflow =
     revisions.length > shown.length
       ? [`…and ${revisions.length - shown.length} more revision(s) not listed.`]

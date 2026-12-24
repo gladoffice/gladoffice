@@ -180,7 +180,7 @@ export interface OpResult {
   skippedDeleted?: number
   detail?: string
   /** for the model only (English): what an op without a target made, in place of the changed blocks */
-  report?: string
+  report?: string | (() => string)
 }
 
 export interface ExecuteOutcome {
@@ -729,7 +729,9 @@ export function executeOps(editor: Editor, given: unknown, ctx: OpContext = {}):
       if (tr.steps.length > done)
         edits.push({ name: `op #${ops.indexOf(op)} ${op.op}`, before, steps: tr.steps.slice(done) })
       if (result.report && ctx.source !== 'ui')
-        reports.push(`op #${ops.indexOf(op)} ${op.op}: ${result.report}`)
+        reports.push(
+          `op #${ops.indexOf(op)} ${op.op}: ${typeof result.report === 'string' ? result.report : result.report()}`,
+        )
       else if (op.target !== undefined && ctx.source !== 'ui') {
         const line = changedBlocksLine(before, tr.doc)
         if (line) reports.push(`op #${ops.indexOf(op)} ${op.op} changed blocks ${line}`)

@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
-import { changeIds, isNumbered } from './block-numbers'
+import { changeIds } from './block-numbers'
 import {
   applyRevisions,
   collectRevisions,
@@ -240,7 +240,7 @@ export function selectRevisions(
     const unknown = sel.ids.filter((id) => !known.has(id))
     if (unknown.length)
       return {
-        error: `unknown revision id(s) ${unknown.join(', ')}; ${isNumbered(doc) ? 'the change is gone or was altered; call read_revisions' : `valid ids are r1–r${all.length} (call read_revisions after every edit, ids are positional)`}`,
+        error: `unknown revision id(s) ${unknown.join(', ')}; call read_revisions for the ids there are now`,
       }
   }
   const beforeMs = sel.before ? Date.parse(sel.before) : null

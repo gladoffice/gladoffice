@@ -93,7 +93,7 @@ export function summarize(results: OpResult[]): string {
 }
 
 /** Ops that change only how blocks look: a long batch of them reads "Formatted …". */
-export const FORMAT_OPS = new Set([
+const FORMAT_OPS = new Set([
   'setFont',
   'setMatchedFont',
   'setParagraphFormat',

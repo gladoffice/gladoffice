@@ -3,6 +3,7 @@
 // and Remove Current Cover Page, through the gallery's own blocks (editor/cover-pages.ts).
 // Loaded on use with the other more-ops (more-op-catalog.ts): the gallery stays out of first open.
 import type { MoreOpRun } from './more-op-catalog'
+import { numbersOf } from './block-numbers'
 import { validateShape } from './ops/validate'
 import {
   COVER_PRESETS,
@@ -72,7 +73,6 @@ export const COVER_PAGE_RUN: MoreOpRun = {
   },
   apply(op, env) {
     const found = COVER_PRESETS.find((preset) => preset.id === op.preset)
-    const before = env.tr.doc.childCount
     if (!setCoverPageTr(env.tr, found ? withTexts(found, op) : null))
       throw new Error('setCoverPage: the document has no gallery cover page to remove')
     const cover = coverPageRange(env.tr.doc)
@@ -80,11 +80,12 @@ export const COVER_PAGE_RUN: MoreOpRun = {
     env.tr.doc.forEach((node, pos) => {
       if (cover && pos >= cover.from && pos < cover.to) blocks++
     })
-    const moved = env.tr.doc.childCount - before
-    const shift = `the blocks after it moved by ${moved > 0 ? '+' : ''}${moved}`
-    const report = found
-      ? `the "${found.id}" cover is blocks 0-${blocks - 1} (${blocks - 1} cover paragraphs, then a page break); ${shift}`
-      : `removed the cover page; ${shift}`
+    const indexes = [...Array(blocks).keys()]
+    // told once the new blocks have their numbers
+    const report = () =>
+      found
+        ? `the "${found.id}" cover is blocks ${numbersOf(env.tr.doc, indexes)} (${blocks - 1} cover paragraphs, then a page break)`
+        : 'removed the cover page'
     return { op: op.op, matched: 1, changed: 1, skippedProtected: 0, report }
   },
 }

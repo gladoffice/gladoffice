@@ -173,9 +173,8 @@ nothing the model does not know:
 
 A website's generated pages, which the store makes by itself, are not counted (`a website's
 generated pages are no edit of the user's`, `packages/artboard/src/agent/surface.test.ts`).
-Docs names its blocks by numbers that stay, so nothing moves there
-([docs-shared-agent.md](docs-shared-agent.md), Block numbers); the `reader` that `document()` is
-given tells it whose look a context is.
+Docs has its own check of block indexes ([docs-shared-agent.md](docs-shared-agent.md), Edits by
+block index).
 
 - `an edit by a place the person moved is refused until the model reads, also after a wait`
   (`packages/platform/tests/agent-surface.test.ts`)

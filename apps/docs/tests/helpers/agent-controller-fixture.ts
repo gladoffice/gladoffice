@@ -9,7 +9,7 @@ import { parseDocx } from '@gladoffice/docx-engine'
 import { runtimeRoot } from '../document-runtime-harness.svelte'
 import { createDocumentController } from '../../src/renderer/document-controller.svelte'
 import { currentDocGeneration } from '../../src/renderer/file-actions'
-import { createDocsAgentSurface } from '../../src/renderer/ai/agent-surface'
+import { createDocsAgentSurface, type DocsAgentOptions } from '../../src/renderer/ai/agent-surface'
 import { testHost } from './docs-host'
 
 /**
@@ -40,7 +40,10 @@ const PARAGRAPHS: JSONContent[] = ['Alpha source.', 'Beta source.', 'Manual area
 )
 
 /** `input`: the paragraphs to start from, or a docx of fixtures/docs to open */
-export async function fixture(input: JSONContent[] | string = PARAGRAPHS) {
+export async function fixture(
+  input: JSONContent[] | string = PARAGRAPHS,
+  options: Partial<DocsAgentOptions> = {},
+) {
   // an AI run never saves or exports the document
   const save = vi.fn()
   const api = testHost({
@@ -87,6 +90,7 @@ export async function fixture(input: JSONContent[] | string = PARAGRAPHS) {
     editable: () => !controller.isProtected && !controller.readMode,
     getNumIds: () => ({ bullet: null, ordered: null }),
     stores,
+    ...options,
   })
   disposals.push(() => adapter.dispose())
   value(await adapter.surface.beginRun({ runId: 'run', attachmentIds: [] }))

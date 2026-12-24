@@ -141,253 +141,25 @@ describe('Docs shared agent surface', () => {
     expect(f.text(1)).toBe('Beta original.')
   })
 
-  // docs/spec/docs-shared-agent.md, Block numbers
-  it('a block keeps its number while the user types, adds and moves blocks around it', async () => {
+  // docs/spec/docs-shared-agent.md, Edits by block index
+  it('an edit by block index after the user changed the blocks is refused until the model reads again', async () => {
     const f = fixture()
     await f.inspect()
     await f.begin()
-    for (let i = 0; i < 6; i++) {
-      f.editor.commands.insertContentAt(0, paragraph(`Typed ${i}.`))
-      f.editor.commands.insertContentAt(f.editor.state.doc.content.size - 1, ' more')
-      value(await f.replace(1, `Beta ${i}.`))
-    }
-    expect(f.text(7)).toBe('Beta 5.')
-    expect(f.text(8)).toBe(`Manual area.${' more'.repeat(6)}`)
-    // Enter in front of the paragraph pushes it down
-    const { doc, tr } = f.editor.state
-    f.editor.view.dispatch(tr.split(doc.resolve(0).posAtIndex(7) + 1))
-    value(await f.replace(1, 'Beta again.'))
-    expect([f.text(7), f.text(8)]).toEqual(['', 'Beta again.'])
-    const { output } = value(await f.call('find_text', { query: 'Beta again' }))
-    expect(output).toContain('- block 1, ')
-    const list = value(await f.call('get_document_context', {})).output
-    expect(list).toMatch(/\n0\|p\|Alpha original\.\n\d+\|p\|\n1\|p\|Beta again\.\n2\|p\|Manual/)
-  })
-
-  it('two calls of one turn: an added or removed block shifts no number of the second', async () => {
-    const f = fixture()
-    await f.inspect()
-    await f.begin()
-    const two = { startBlockIndex: 0, endBlockIndex: 0, html: '<p>One.</p><p>Two.</p>' }
-    const [first, second] = [f.call('replace_blocks', two), f.replace(2, 'Third.')]
-    expect(value(await first).output).toContain('New block indexes, in order: 3.')
-    value(await second)
-    const texts = () => f.editor.state.doc.children.map((node) => node.textContent)
-    expect(texts()).toEqual(['One.', 'Two.', 'Beta original.', 'Third.'])
-    // in one batch too, and a new block goes by the number the answer gave it
-    const ops = [
-      { op: 'deleteBlocks', target: { blockIndexes: [0] } },
-      { op: 'moveBlocks', blockIndexes: [2], afterBlockIndex: -1 },
-      { op: 'findReplace', find: 'Beta', replace: 'B', target: { blockIndexes: [1] } },
-      { op: 'findReplace', find: 'Two', replace: 'T', target: { blockIndexes: [3] } },
-    ]
-    value(await f.call('apply_ops', { ops }))
-    expect(texts()).toEqual(['Third.', 'T.', 'B original.'])
-    value(await f.replace(2, 'Third again.'))
-    expect(texts()[0]).toBe('Third again.')
-  })
-
-  it('a block the user changed inside is refused until the model reads that block, a deleted one for good', async () => {
-    const f = fixture()
-    await f.inspect()
-    await f.begin()
-    f.editor.commands.insertContentAt(1, 'New: ')
-    f.editor.commands.insertContentAt(0, paragraph('Typed.'))
-    const refused = await f.replace(0, 'Overwrites the user.')
+    value(await f.replace(0, 'AI first.'))
+    // the run's own edits never count as a change by the user
+    value(await f.replace(1, 'AI second.'))
+    // the user inserts a paragraph at the top: block 1 is now another paragraph
+    f.editor.commands.insertContentAt(0, paragraph('Typed by the user.'))
+    const refused = await f.replace(1, 'Overwrites the wrong block.')
     expect(refused).toMatchObject({ ok: false, code: 'stale' })
-    expect(!refused.ok && refused.message).toContain('Block 0 changed')
-    // an insertion after it, and any other block, need no reading
-    value(await f.call('insert_content', { afterBlockIndex: 0, html: '<p>After.</p>' }))
-    value(await f.replace(1, 'Beta.'))
-    // a block the user added is not known either, alone or inside a range
-    expect(await f.replace(3, 'Typed over.')).toMatchObject({ ok: false, code: 'stale' })
-    value(await f.call('read_blocks', { startBlockIndex: 0, endBlockIndex: 0 }))
-    value(await f.replace(0, 'Alpha.'))
-    f.editor.commands.deleteRange({ from: 0, to: f.editor.state.doc.child(0).nodeSize })
-    f.editor.commands.deleteRange({ from: 0, to: f.editor.state.doc.child(0).nodeSize })
-    const gone = await f.replace(0, 'Lost.')
-    expect(!gone.ok && gone.message).toContain('Block 0 is no longer in the document')
-    expect(f.editor.state.doc.children.map((node) => node.textContent)).toEqual([
-      'After.',
-      'Beta.',
-      'Manual area.',
-    ])
-  })
-
-  it('the third change of the user that refuses a call asks the model to stop, an edit between starts anew', async () => {
-    const f = fixture()
-    await f.inspect()
-    await f.begin()
-    const refused = async () => {
-      const reply = await f.replace(0, 'Lost.')
-      return !reply.ok && reply.message.includes('still editing') ? 'stop' : reply.ok
-    }
-    const type = () => f.editor.commands.insertContentAt(1, 'x')
-    type()
-    // several calls of one turn meet the same change
-    expect([await refused(), await refused(), await refused()]).toEqual([false, false, false])
-    type()
-    expect(await refused()).toBe(false)
-    value(await f.replace(1, 'Beta.'))
-    for (const answer of [false, false, 'stop']) {
-      type()
-      expect(await refused()).toBe(answer)
-    }
-  })
-
-  it('a changed block counts as read only where it was shown whole', async () => {
-    const f = fixture()
-    await f.inspect()
-    const change = () => f.editor.commands.insertContentAt(1, 'New words. '.repeat(3000))
-    change()
-    // the next message's context lists the start of a long block only
-    await f.inspect()
-    await f.begin()
-    expect(await f.replace(0, 'Lost.')).toMatchObject({ ok: false, code: 'stale' })
-    // how it looks and where it stands need no reading
-    const ops = [
-      { op: 'setParagraphFormat', target: { blockIndexes: [0] }, align: 'center' },
-      { op: 'moveBlocks', blockIndexes: [0], afterBlockIndex: 1 },
-    ]
-    value(await f.call('apply_ops', { ops }))
-    const page = (offset: number) =>
-      f.call('read_blocks', { startBlockIndex: 0, endBlockIndex: 0, offset })
-    const first = value(await page(0))
-    expect(first.output).toContain('call read_blocks again with offset=24000')
-    expect(await f.replace(0, 'Lost.')).toMatchObject({ ok: false, code: 'stale' })
-    value(await page(24_000))
-    value(await f.replace(0, 'Rewritten.'))
-    expect(f.text(1)).toBe('Rewritten.')
-  })
-
-  it("an outside AI does not know what only the app's assistant was shown", async () => {
-    const f = fixture()
-    value(await f.surface.inspect({ outside: true }))
-    f.editor.commands.insertContentAt(1, 'New: ')
-    // the dock looks for the app's own assistant
-    await f.inspect()
-    value(await f.surface.beginRun({ runId: 'run-1', attachmentIds: [], outside: true }))
-    expect(await f.replace(0, 'Lost.')).toMatchObject({ ok: false, code: 'stale' })
-    value(await f.replace(1, 'Beta.'))
-    await f.end()
-    // what it wrote in one run it knows in the next
-    value(await f.surface.beginRun({ runId: 'run-2', attachmentIds: [], outside: true }))
-    value(await f.replace(1, 'Beta again.', 'run-2'))
-    await f.end('run-2')
-    await f.begin(undefined, 'run-3')
-    value(await f.replace(0, 'Alpha.', 'run-3'))
-  })
-
-  it('a table row number is refused after the user added a row to that table', async () => {
-    const f = fixture()
-    const cell = (text: string) => ({
-      type: 'docTableCell',
-      content: [text ? paragraph(text) : { type: 'docParagraph' }],
-    })
-    const row = (text: string) => ({ type: 'docTableRow', content: [cell(text), cell('')] })
-    f.editor.commands.setContent({
-      type: 'doc',
-      content: [{ type: 'docTable', content: [row('One'), row('Two')] }, paragraph('After.')],
-    })
-    await f.inspect()
-    await f.begin()
-    f.editor.view.dispatch(f.editor.state.tr.insert(1, f.editor.schema.nodeFromJSON(row(''))))
-    const target = { nodeType: 'table' }
-    const set = { ops: [{ op: 'setTableCell', target, row: 1, col: 0, text: 'Second' }] }
-    expect(await f.call('apply_ops', set)).toMatchObject({ ok: false, code: 'stale' })
-    value(await f.replace(1, 'Below.'))
-    value(await f.call('read_blocks', { startBlockIndex: 0, endBlockIndex: 0 }))
-    value(await f.call('apply_ops', set))
-    expect(f.editor.state.doc.firstChild!.child(1).textContent).toBe('Second')
-  })
-
-  it('a 3D model the app draws again is the same block, another model is not', async () => {
-    const f = fixture()
-    const model = (src: string, posterOf: string) => ({ model3d: { src, posterOf } })
-    const attrs = { blockType: 'image', ...model('data:a', '') }
-    f.editor.commands.insertContentAt(0, { type: 'docProtected', attrs })
-    await f.inspect()
-    await f.begin()
-    const set = (name: string, value: unknown) =>
-      f.editor.view.dispatch(f.editor.state.tr.setNodeAttribute(0, name, value))
-    set('model3d', model('data:a', 'front').model3d)
-    set('imageDataUrl', 'data:image/png;base64,AQID')
-    const ops = [{ op: 'deleteBlocks', target: { blockIndexes: [0] } }]
-    const remove = () => f.call('apply_ops', { ops, dryRun: true })
-    value(await remove())
-    set('model3d', model('data:b', 'front').model3d)
-    expect(await remove()).toMatchObject({ ok: false, code: 'stale' })
-  })
-
-  it('a tracked change keeps its id while others are accepted, a changed one is refused', async () => {
-    const f = fixture()
-    const ins = (text: string) => ({
-      type: 'docParagraph',
-      content: [
-        { type: 'text', text, marks: [{ type: 'ins', attrs: { author: 'Carol', date: '' } }] },
-      ],
-    })
-    f.editor.commands.setContent({
-      type: 'doc',
-      content: ['First', 'Second', 'Third', 'Fourth'].map(ins),
-    })
-    await f.inspect()
-    await f.begin()
-    value(await f.call('read_revisions', {}))
-    // the user accepts the first and writes in the last
-    f.editor.view.dispatch(f.editor.state.tr.removeMark(0, 7, f.editor.schema.marks.ins))
-    f.editor.commands.insertContentAt(f.editor.state.doc.content.size - 3, 'x')
-    const texts = () => f.editor.state.doc.children.map((node) => node.textContent)
-    // two calls of one turn
-    const calls = [
-      f.call('reject_changes', { ids: ['r2'] }),
-      f.call('accept_changes', { ids: ['r3'] }),
-    ]
-    for (const reply of await Promise.all(calls)) expect(value(reply).isError).toBeFalsy()
-    expect(texts()).toEqual(['First', 'Third', 'Fourxth'])
-    for (const id of ['r1', 'r4']) {
-      const refused = value(await f.call('reject_changes', { ids: [id] }))
-      expect(refused).toMatchObject({ isError: true, mutated: false })
-      expect(refused.output).toContain('call read_revisions')
-    }
-    expect(value(await f.call('read_revisions', {})).output).not.toMatch(/- r[1-4] /)
-  })
-
-  it('find_text, setLink and add_comment count the same matches, without tracked deletions', async () => {
-    const f = fixture()
-    const text = (value: string, del = false) => ({
-      type: 'text',
-      text: value,
-      ...(del ? { marks: [{ type: 'del', attrs: { author: 'Carol', date: '' } }] } : {}),
-    })
-    f.editor.commands.setContent({
-      type: 'doc',
-      content: [
-        {
-          type: 'docParagraph',
-          content: [
-            text('cost ', true),
-            text('cost of the co'),
-            { ...text('st'), marks: [{ type: 'bold' }] },
-          ],
-        },
-      ],
-    })
-    await f.inspect()
-    await f.begin()
-    const { output } = value(await f.call('find_text', { query: 'cost' }))
-    expect(output.match(/offset .*?:/g)).toEqual([
-      'offset 0, tracked deletion:',
-      'offset 5, occurrence 1:',
-      'offset 17, occurrence 2:',
-    ])
-    const op = { op: 'setLink', url: 'https://example.com', text: 'cost', occurrence: 2 }
-    value(await f.call('apply_ops', { ops: [{ ...op, target: { blockIndexes: [0] } }] }))
-    const linked: string[] = []
-    f.editor.state.doc.descendants((node) => {
-      if (node.marks.some((mark) => mark.type.name === 'link')) linked.push(node.text!)
-    })
-    expect(linked).toEqual(['co', 'st'])
+    expect(!refused.ok && refused.message).toContain('read')
+    expect(f.text(1)).toBe('AI first.')
+    // reading the blocks again allows the edit
+    value(await f.call('read_blocks', { startBlockIndex: 0, endBlockIndex: 3 }))
+    value(await f.replace(1, 'AI second, again.'))
+    expect(f.text(0)).toBe('Typed by the user.')
+    expect(f.text(2)).toBe('AI second, again.')
   })
 
   it('marks deleting many blocks and rewriting the whole document for the dock to confirm', async () => {
@@ -1156,29 +928,29 @@ describe('library pictures and SVG assets (agent-editors.md)', () => {
     expect(f.editor.state.doc.child(1).attrs.imageSvg).toBeFalsy()
   })
 
-  it('a paragraph typed while the library picture loads does not change which picture is replaced', async () => {
-    // review r6 P1: a paragraph goes in before the picture, block 3, meanwhile
+  it('a block edited while the library picture loads is never the one replaced', async () => {
+    // review r6 P1: replace block 1 by name, a paragraph goes in before it meanwhile
     const f = fixture()
     await f.begin()
-    value(await f.call('insert_picture', { asset: 'star', afterBlockIndex: 0 }))
+    value(await f.call('insert_picture', { name: 'lake.png', afterBlockIndex: 0 }))
     let release!: () => void
     library.gate = new Promise((done) => (release = done))
-    const pending = f.call('replace_picture', { blockIndex: 3, name: 'lake.png' })
+    const pending = f.call('replace_picture', { blockIndex: 1, name: 'lake.png' })
     await Promise.resolve()
     f.editor.commands.insertContentAt(0, paragraph('Typed meanwhile'))
+    const typed = f.editor.state.doc
     release()
     library.gate = undefined
-    expect(value(await pending).mutated).toBe(true)
-    expect(f.text(0)).toBe('Typed meanwhile')
-    expect(f.editor.state.doc.child(2).attrs.imageSvg).toBeFalsy()
+    expect(await pending).toMatchObject({ ok: false, code: 'stale' })
+    expect(f.editor.state.doc).toBe(typed)
   })
 
-  it('two pictures swapped while the library picture loads: the named one is replaced', async () => {
-    // review r7 P1: both blocks have empty text
+  it('two pictures swapped while the library picture loads: nothing replaced', async () => {
+    // review r7 P1: both blocks have empty text, so only the whole document tells them apart
     const f = fixture()
     await f.begin()
-    value(await f.call('insert_picture', { asset: 'star', afterBlockIndex: 0, altText: 'A' }))
-    value(await f.call('insert_picture', { asset: 'star', afterBlockIndex: 3, altText: 'B' }))
+    value(await f.call('insert_picture', { name: 'lake.png', afterBlockIndex: 0, altText: 'A' }))
+    value(await f.call('insert_picture', { name: 'lake.png', afterBlockIndex: 3, altText: 'B' }))
     let release!: () => void
     library.gate = new Promise((done) => (release = done))
     const pending = f.call('replace_picture', { blockIndex: 3, name: 'lake.png' })
@@ -1195,9 +967,8 @@ describe('library pictures and SVG assets (agent-editors.md)', () => {
     expect(swapped.child(1).attrs.genImage.altText).toBe('B')
     release()
     library.gate = undefined
-    expect(value(await pending).mutated).toBe(true)
-    expect(f.editor.state.doc.child(1)).toBe(swapped.child(1))
-    expect(f.editor.state.doc.child(2).attrs.imageSvg).toBeFalsy()
+    expect(await pending).toMatchObject({ ok: false, code: 'stale' })
+    expect(f.editor.state.doc).toBe(swapped)
   })
 
   it('an unknown library name or asset id is refused with the search tool to use', async () => {

@@ -5,7 +5,7 @@ import type { Mark } from '@tiptap/pm/model'
 import type { ChartDisplay, NewChart, NoteInfo } from '@gladoffice/docx-engine'
 import type { AgentToolCall } from '../../shared/ipc'
 import { t } from '../../i18n/locale'
-import { blockNumber, isNumbered } from '../block-numbers'
+import { blockNumber } from '../block-numbers'
 import { executeOps } from '../ops'
 import { validateFontFields } from '../ops/validate'
 import type { HfTextStyle } from '../../editor/hf-text'
@@ -87,10 +87,6 @@ import {
  */
 
 const READ_MAX_CHARS = 24_000
-/** What an edit says of the blocks' indexes where they count from the top (block-numbers.ts). */
-const shifted = (editor: Editor, note: string): string =>
-  isNumbered(editor.state.doc) ? '' : ` ${note}`
-const SHIFTED = 'Block indexes have changed; use get_document_context if needed.'
 
 export function executeSyncTool(
   editor: Editor,
@@ -181,7 +177,7 @@ export function executeSyncTool(
         // the blank template's single empty paragraph gets replaced
         replaceBlockRange(editor, 0, count - 1, nodes, track)
         return {
-          output: `Inserted ${nodes.length} block(s) (the document was empty).${shifted(editor, SHIFTED)}`,
+          output: `Inserted ${nodes.length} block(s) (the document was empty).`,
           mutated: true,
           summary: t('aiSumInsertedParagraphs', { count: nodes.length }),
         }
@@ -194,7 +190,7 @@ export function executeSyncTool(
       // -1 hits blockRangePositions' 0/0 default, i.e. insert at doc start
       insertBlocksAfter(editor, after, nodes, track)
       return {
-        output: `Inserted ${nodes.length} block(s) after block ${blockNumber(editor.state.doc, after)}.${shifted(editor, 'Subsequent block indexes have shifted; use get_document_context if needed.')}`,
+        output: `Inserted ${nodes.length} block(s) after block ${blockNumber(editor.state.doc, after)}.`,
         mutated: true,
         summary: placeSummary(
           editor.state.doc,
@@ -233,7 +229,7 @@ export function executeSyncTool(
       const replaced = [range.start, range.end].map((i) => blockNumber(editor.state.doc, i))
       replaceBlockRange(editor, range.start, range.end, nodes, track)
       return {
-        output: `Replaced blocks ${replaced.join('-')} with ${nodes.length} block(s); the new blocks kept the replaced blocks' formatting.${shifted(editor, SHIFTED)}`,
+        output: `Replaced blocks ${replaced.join('-')} with ${nodes.length} block(s); the new blocks kept the replaced blocks' formatting.`,
         mutated: true,
         summary,
       }
@@ -819,7 +815,7 @@ export function executeSyncTool(
       if (error) return fail(summary, error)
       const { doc } = editor.state
       return {
-        output: `Inserted a ${type} section break after block ${blockNumber(doc, Number(after))}; the break is block ${blockNumber(doc, Number(after) + 1)}${isNumbered(doc) ? '' : ' and later indexes shifted by one'}. Sections now:\n${pageSetup
+        output: `Inserted a ${type} section break after block ${blockNumber(doc, Number(after))}; the break is block ${blockNumber(doc, Number(after) + 1)}. Sections now:\n${pageSetup
           .list()
           .map((s) => `- ${sectionWithBlocks(s, doc)}`)
           .join('\n')}`,
@@ -851,7 +847,7 @@ export function executeSyncTool(
       const done = withTrackRecorder(editor, track, () => runBreakCommand(editor, kind))
       if (!done) return fail(summary, `a ${kind} break cannot be placed there`)
       return {
-        output: `Inserted a ${kind} break in block ${blockNumber(editor.state.doc, index)}${afterText === undefined ? ' at its end' : ` after "${clipExcerpt(afterText)}"`}.${kind === 'page' ? ` A page break splits the paragraph${shifted(editor, 'and later block indexes may have shifted')}.` : ''}`,
+        output: `Inserted a ${kind} break in block ${blockNumber(editor.state.doc, index)}${afterText === undefined ? ' at its end' : ` after "${clipExcerpt(afterText)}"`}.${kind === 'page' ? ' A page break splits the paragraph.' : ''}`,
         mutated: true,
         summary,
       }
@@ -908,7 +904,7 @@ export function executeSyncTool(
       if ('error' in built) return fail(summary, built.error)
       editor.chain().insertContentAt(at.pos, built.node).run()
       return {
-        output: `Inserted a ${built.widthPx}x${built.heightPx}px text box after block ${blockNumber(editor.state.doc, at.after)} (it is block ${blockNumber(editor.state.doc, at.after + 1)}${isNumbered(editor.state.doc) ? '' : '; later indexes shifted by one'}).`,
+        output: `Inserted a ${built.widthPx}x${built.heightPx}px text box after block ${blockNumber(editor.state.doc, at.after)} (it is block ${blockNumber(editor.state.doc, at.after + 1)}).`,
         mutated: true,
         summary,
       }

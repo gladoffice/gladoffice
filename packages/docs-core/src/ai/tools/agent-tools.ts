@@ -18,8 +18,7 @@ const revisionSelectorSchema: AgentToolDef['inputSchema'] = {
     ids: {
       type: 'array',
       items: { type: 'string' },
-      description:
-        'revision ids from read_revisions (r1, r2, …); positional, so re-read after any edit',
+      description: 'revision ids from read_revisions (r1, r2, …)',
     },
     author: { type: 'string', description: 'only changes by this author (case-insensitive)' },
     type: {

@@ -627,17 +627,15 @@ export function runMoveBlocks(op: Op, env: RunEnv): OpResult {
       if (node.type.name === 'docProtected' || !wantsAiMark(ctx)) return node
       return node.type.create({ ...node.attrs, aiChanged: true }, node.content, node.marks)
     })
-  const rest = blocks.filter((b) => !movedSet.has(b.index))
-  let insertAt = 0
-  if (afterBlockIndex >= 0) {
-    insertAt = rest.findIndex((b) => b.index === afterBlockIndex) + 1
+  // only the moved blocks are touched, so Track Changes marks no other
+  const after = blocks[afterBlockIndex]
+  const done = tr.steps.length
+  tr.insert(after ? after.pos + after.node.nodeSize : 0, moved)
+  for (const { index, pos, node } of blocks) {
+    if (!movedSet.has(index)) continue
+    const from = tr.mapping.slice(done).map(pos, 1)
+    tr.delete(from, from + node.nodeSize)
   }
-  const children = [
-    ...rest.slice(0, insertAt).map((b) => b.node),
-    ...moved,
-    ...rest.slice(insertAt).map((b) => b.node),
-  ]
-  tr.replaceWith(0, tr.doc.content.size, children)
   return { op: 'moveBlocks', matched: moved.length, changed: moved.length, skippedProtected: 0 }
 }
 

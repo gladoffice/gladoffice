@@ -4,6 +4,7 @@ import type { Editor } from '@tiptap/core'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import type { AgentToolCall } from '../../shared/ipc'
 import { t } from '../../i18n/locale'
+import { blockAt } from '../block-numbers'
 import type { SelectionScope } from '../protocol'
 import { isBlankDocument } from '../protocol/context'
 import type { WritePosition } from '../doc-writer'
@@ -161,13 +162,9 @@ export function resolveWritePosition(
 ): { position: WritePosition } | { error: string } {
   const afterRaw = input.afterBlockIndex
   if (afterRaw !== undefined && afterRaw !== null) {
-    if (
-      !Number.isInteger(afterRaw) ||
-      Number(afterRaw) < -1 ||
-      Number(afterRaw) >= editor.state.doc.childCount
-    )
-      return { error: rangeError(editor) }
-    return { position: { kind: 'after', index: Number(afterRaw) } }
+    const index = Number.isInteger(afterRaw) ? blockAt(editor.state.doc, Number(afterRaw)) : -1
+    if (index < 0 && afterRaw !== -1) return { error: rangeError(editor) }
+    return { position: { kind: 'after', index } }
   }
   if (isBlankDocument(editor) || input.replaceDocument === true)
     return { position: { kind: 'whole' } }

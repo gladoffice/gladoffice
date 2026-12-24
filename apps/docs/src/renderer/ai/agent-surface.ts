@@ -29,7 +29,6 @@ import {
   buildDocContext,
   getSelectionScope,
   parseHtmlFragment,
-  serializeRangeToHtml,
   type AiTrack,
   type NumIds,
   type SelectionScope,
@@ -69,12 +68,12 @@ import type { DocsAgentStorePort } from './store-access'
 import {
   atIndexes,
   blockNumber,
-  blockNumbers,
   carryNumbers,
   isNumbered,
+  newNumbers,
   numberBlocks,
 } from '@gladoffice/docs-core/ai/block-numbers'
-import { remap, SeenBlocks, whileActive, withinBatch } from './agent-steps'
+import { remap, whileActive, withinBatch } from './agent-steps'
 import { GUIDE_TOOL } from '@gladoffice/platform/op-catalog'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { DOCS_RENDER, type DocsPagePreview } from './render-tool'
@@ -101,20 +100,16 @@ import {
  */
 type ToolsModule = typeof import('@gladoffice/docs-core/ai/tools')
 let tools: ToolsModule | undefined
-/** Runs a tool with each block number as the index the block has as the tool starts. */
 const executeTool = (
-  ...[editor, call, ...rest]: Parameters<ToolsModule['executeTool']>
+  ...args: Parameters<ToolsModule['executeTool']>
 ):
   | ReturnType<ToolsModule['executeTool']>
-  | Promise<Awaited<ReturnType<ToolsModule['executeTool']>>> => {
-  if (!tools)
-    return import('@gladoffice/docs-core/ai/tools').then((loaded) => {
-      tools = loaded
-      return executeTool(editor, call, ...rest)
-    })
-  const input = atIndexes(call.input, editor.state.doc)
-  return tools.executeTool(editor, { ...call, input }, ...rest)
-}
+  | Promise<Awaited<ReturnType<ToolsModule['executeTool']>>> =>
+  tools
+    ? tools.executeTool(...args)
+    : import('@gladoffice/docs-core/ai/tools').then((loaded) =>
+        (tools = loaded).executeTool(...args),
+      )
 
 export interface DocsAgentReads {
   references?: ReferenceStores
@@ -170,10 +165,17 @@ interface RunEdits {
   doc?: ProseMirrorNode
   depth?: number
   stores?: DocsStoreSnapshot
-  /** The user's changes that refused a call since the run's last edit, and the document then. */
-  refused: number
-  refusedAt?: ProseMirrorNode
+  /** The blocks as the model last saw them (`blockTexts`): its context, a read or its own edit. */
+  seen?: string
 }
+/** Each top-level block's kind and text: what a block index addresses. */
+function blockTexts(doc: ProseMirrorNode): string {
+  const blocks: string[] = []
+  doc.forEach((node) => blocks.push(`${node.type.name}:${node.textContent}`))
+  return blocks.join('\u0001')
+}
+/** A call that addresses blocks by index (startBlockIndex, afterBlockIndex, blockIndexes…). */
+const BY_INDEX = /"\w*[bB]lockIndex(?:es)?"\s*:/
 const READS = new Set([
   'get_document_context',
   'read_blocks',
@@ -324,8 +326,8 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
   /** Only the active run needs position mapping; ended runs retain their undo data. */
   let activeEdits: RunEdits | undefined
   let ownEdit = false
-  /** What the app's own assistant and an outside AI each know of the blocks. */
-  let known: { own?: SeenBlocks; outside?: SeenBlocks } = {}
+  /** The blocks the last document context showed the model. */
+  let contextSeen: string | undefined
   const follow = ({ transaction, appendedTransactions = [] }: EditorEvents['transaction']) => {
     for (const tr of [transaction, ...appendedTransactions])
       if (tr.docChanged) {
@@ -352,7 +354,6 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
       generation = nextGeneration
       source++
       runs.clear()
-      known = {}
       activeEdits = undefined
       // Tool calls in flight belong to the old document.
       abortActive()
@@ -365,11 +366,6 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
     if (!isNumbered(editor.state.doc)) numberBlocks(editor.state.doc)
     return source
   }
-  const sectionEnds = () =>
-    (reads().pageSetup?.list() ?? [])
-      .slice(0, -1)
-      .map((section) => blockNumber(editor.state.doc, section.lastBlock))
-  const seeAll = () => new SeenBlocks(editor.state.doc, sectionEnds())
   const reads = (): DocsAgentReads => options.stores?.read() ?? options.getReads?.() ?? {}
   const live = (captured: Captured | null): Captured => {
     const now = current()
@@ -392,7 +388,12 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
             ? {
                 destructive: (input: Record<string, unknown>) => {
                   current() // follows a replaced editor first
-                  return destructive(atIndexes(input, editor.state.doc), editor, available.extras)
+                  try {
+                    input = atIndexes(input, editor.state.doc)
+                  } catch {
+                    return null // a block that is gone: the call is refused
+                  }
+                  return destructive(input, editor, available.extras)
                 },
               }
             : {}),
@@ -483,12 +484,11 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
         ...(start.ranges ? { ranges: start.ranges.map((range) => ({ ...range })) } : {}),
         events: 0,
         undoSteps: 0,
-        refused: 0,
+        ...(contextSeen === undefined ? {} : { seen: contextSeen }),
       }
       runs.set(run.id, edits)
     }
     activeEdits = edits
-    const reader = run.outside ? 'outside' : 'own'
     const gate = () => {
       if (current() !== edits.source)
         throw new AgentSurfaceError('stale', 'The document was replaced.')
@@ -551,13 +551,7 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
         available.notes,
       )
       gate()
-      if (!execution.isError) {
-        const { doc } = editor.state
-        const seen = (known[reader] ??= seeAll())
-        if (call.name === 'read_blocks') seen.read(doc, call.input, execution.output)
-        else seen.shown(doc, execution.output)
-        if (call.name === 'get_document_context') seen.sections = sectionEnds()
-      }
+      edits.seen = blockTexts(editor.state.doc)
       return { ...execution, mutated: false }
     }
     if (!editable()) throw new AgentSurfaceError('forbidden', 'The document is read-only.')
@@ -599,7 +593,25 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
       if (!execution) throw new AgentSurfaceError('stale', 'The run was stopped.')
       return { ...execution, mutated: false }
     }
+    // The user typed or inserted blocks since the model last saw them: an index may now
+    // name another paragraph, or the edit would overwrite the user's words.
+    if (
+      edits.seen !== undefined &&
+      BY_INDEX.test(JSON.stringify(call.input)) &&
+      blockTexts(editor.state.doc) !== edits.seen
+    )
+      throw new AgentSurfaceError(
+        'stale',
+        'The document changed since you last read it (the user edited it during the run), so block indexes may point elsewhere. Nothing was changed; read the blocks again (read_blocks or find_text), then edit.',
+      )
+    /** the document the block indexes were checked against */
+    const checked = editor.state.doc
     const picture = call.name === 'insert_picture' || call.name === 'replace_picture'
+    // and the document's edits outside its body (page setup, notes…): a picture call waits
+    // for a download, so it is checked against both (review r8)
+    const indexed = BY_INDEX.test(JSON.stringify(call.input))
+    const storesChecked =
+      indexed && (picture || call.name === 'set_watermark') ? options.stores?.capture() : undefined
     // a library picture or SVG asset in place of an attachment (agent-editors.md)
     const source = picture ? pictureSource(call.name, call.input) : 'url'
     if (typeof source === 'object') throw new AgentSurfaceError('invalid', source.error)
@@ -642,20 +654,20 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
         throw new AgentSurfaceError('invalid', 'The attachment is not a supported image.')
       call = { ...call, input: { ...call.input, [imageField]: resolved.dataUrl } }
     }
-    // after any download: what the numbers name is looked up as the edit starts
-    const ends = sectionEnds()
-    const refusal = known[reader]?.refusal(call.input, editor.state.doc, edits.scope, ends)
-    if (refusal) {
-      // a person who keeps typing there would keep the model reading, one paid request after another
-      if (edits.refusedAt !== editor.state.doc) edits.refused++
-      edits.refusedAt = editor.state.doc
+    // an index named before a download (library picture, attachment) still names the same
+    // block only when the document did not change meanwhile (review r6)
+    if (
+      indexed &&
+      // any change at all, pictures swapped included (their texts are empty; review r7)
+      ((editor.state.doc !== checked && !editor.state.doc.eq(checked)) ||
+        // page setup, notes, styles… changed meanwhile (review r8)
+        (!!storesChecked &&
+          storesChanged({ before: storesChecked, after: options.stores!.capture() })))
+    )
       throw new AgentSurfaceError(
         'stale',
-        edits.refused > 2
-          ? 'The user is still editing this part, so nothing was changed. Stop here: say what is done and what is left, and that the user can ask again when they have finished editing.'
-          : refusal,
+        'The document changed while the picture loaded, so block indexes may point elsewhere. Nothing was changed; read the blocks again, then edit.',
       )
-    }
     const before = editor.state.doc
     // Canonical schema/tool execution on a detached editor: failed or late
     // asynchronous preparation never touches the user's document or history.
@@ -707,7 +719,7 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
                   ? options.getWriter?.({
                       runId: run.id,
                       attachmentIds: run.attachmentIds,
-                      input: atIndexes(structuredClone(call.input), before),
+                      input: structuredClone(call.input),
                       progress: run.progress,
                     })
                   : undefined,
@@ -776,7 +788,7 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
         closeHistory(tr)
         edits.events++
       }
-      // the new blocks' numbers as the tool's answer gives them
+      // the numbers the tool's answer gives
       if (tr.doc.childCount === stage.state.doc.childCount) numberBlocks(tr.doc, stage.state.doc)
       // The run's scope grows over text this edit inserts at its edges.
       ownEdit = true
@@ -793,20 +805,13 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
       )
         edits.scope = getSelectionScope(stage)
       edits.doc = editor.state.doc
-      const { doc } = editor.state
-      edits.refused = 0
-      if (known[reader]) known[reader].edited(before, doc, ends, sectionEnds())
-      else known[reader] = seeAll()
+      edits.seen = blockTexts(editor.state.doc)
       const depth = undoDepth(editor.state)
       // A new event can lower the depth when ProseMirror prunes older events.
       if (!joins || depth !== edits.depth) edits.undoSteps++
       edits.depth = depth
       if (options.stores) edits.stores = options.stores.capture()
-      const old = new Set(blockNumbers(before))
-      const added = blockNumbers(doc).filter((number) => !old.has(number))
-      const output = added.length
-        ? `${execution.output}\nNew block indexes, in order: ${added[1] && added.every((n, i) => n === added[0]! + i) ? `${added[0]}-${added.at(-1)}` : added.join(', ')}. The other blocks keep theirs.`
-        : execution.output
+      const output = execution.output + newNumbers(before, editor.state.doc)
       return { ...execution, output, mutated: true }
     } finally {
       stage.destroy()
@@ -828,10 +833,11 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
         ? batch.summary
         : editor.state.doc.textBetween(scope.from!, scope.to!, '\n', ' ').slice(0, 2000)
     },
-    document(captured, reader) {
+    document(captured) {
       const { scope, batch } = live(captured)
+      contextSeen = blockTexts(editor.state.doc)
       const available = reads()
-      const context = [
+      return [
         batch?.context ?? '',
         buildDocContext(
           editor,
@@ -856,16 +862,6 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
         .filter(Boolean)
         .join('\n\n')
         .slice(0, 64_000)
-      if (!reader) return context
-      const { doc } = editor.state
-      const seen = (known[reader] ??= seeAll())
-      // a cut context ends inside a line
-      seen.shown(doc, context.length < 64_000 ? context : context.replace(/.*$/, ''))
-      const { startIndex, endIndex, isRange } = scope
-      if (isRange && context.includes(serializeRangeToHtml(editor, startIndex, endIndex)))
-        seen.saw(doc, blockNumber(doc, startIndex), blockNumber(doc, endIndex))
-      seen.sections = sectionEnds()
-      return context
     },
     execute,
     endRun(runId) {
@@ -932,14 +928,15 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
       )
       const live = liveItems(resolved)
       const number = (index: number) => blockNumber(editor.state.doc, index)
-      const queued = live.map((item) => ({
-        ...item,
-        target: {
+      const queued = live.map((item) => {
+        const { startIndex, endIndex } = item.target
+        const target = {
           ...item.target,
-          startIndex: number(item.target.startIndex),
-          endIndex: number(item.target.endIndex),
-        },
-      }))
+          startIndex: number(startIndex),
+          endIndex: number(endIndex),
+        }
+        return { ...item, target }
+      })
       if (!queued.length) return fail('stale', 'Every queued target was removed.')
       const offsets = [0]
       editor.state.doc.forEach((node) => offsets.push(offsets.at(-1)! + node.nodeSize))
