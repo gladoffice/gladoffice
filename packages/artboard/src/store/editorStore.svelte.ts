@@ -223,6 +223,7 @@ class EditorStore extends Steps {
   loadDoc(doc: ArtboardDocument) {
     this.opened++
     this.gestureStart = null
+    this.outsideChanges = []
     this.masterView = null
     this.doc = keepResults(doc, () => this.mapDocument(() => {}, { noHistory: true }))
     this.schemePreview = null
@@ -321,7 +322,7 @@ class EditorStore extends Steps {
       JSON.stringify([closed.pages, closed.masters, closed.show]) !==
       JSON.stringify([view.slides, view.masters, view.before.show])
     this.masterView = null
-    this.doc = changed ? closed : view.before
+    this.doc = changed ? closed : this.upToDate(view.before)
     this.past = changed ? [...view.past, view.before].slice(-HISTORY_LIMIT) : view.past
     this.future = view.future
     if (changed) {
@@ -346,7 +347,7 @@ class EditorStore extends Steps {
     this.clearTextHistory()
     const at = this.doc === base ? this.past.length : this.past.indexOf(base)
     if (at < 0) return false
-    const amend = (doc: ArtboardDocument) => produce(doc, fn)
+    const amend = (doc: ArtboardDocument) => produce(this.upToDate(doc), fn)
     this.past = [...this.past.slice(0, at), ...this.past.slice(at).map(amend)]
     this.future = this.future.map(amend)
     // a new stamp: the shell counts the change as a revision, also while the document is
@@ -955,15 +956,26 @@ class EditorStore extends Steps {
       this.doc.pages.findIndex((p) => p.id === current),
     )
   }
+
+  /**
+   * A change that is no edit (the tab's name, the font setting, folded sections): no undo
+   * step, and every state of the history takes it as it comes back.
+   */
+  outside(fn: (doc: ArtboardDocument) => void) {
+    const view = this.masterView
+    const slides = view ? [view.before, ...view.past, ...view.future] : []
+    this.outsideChanges.push({ fn, states: new WeakSet([...this.states(), ...slides]) })
+    const start = this.gestureStart
+    this.#mutate(fn, { noHistory: true })
+    // else the open gesture would hold this change as its own
+    if (start && this.gestureStart === start) this.gestureStart = produce(start, fn)
+  }
+
   /** fold or unfold one section (`id`) or every section in the rail */
   collapseSections(collapsed: boolean, id?: string) {
-    this.#mutate(
-      (d) => {
-        for (const s of d.sections ?? [])
-          if (!id || s.id === id) s.collapsed = collapsed || undefined
-      },
-      { noHistory: true },
-    )
+    this.outside((d) => {
+      for (const s of d.sections ?? []) if (!id || s.id === id) s.collapsed = collapsed || undefined
+    })
   }
 
   /** Rehearse Timings kept: each page's time (ms), by page id; one undo step */

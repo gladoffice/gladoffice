@@ -1221,6 +1221,10 @@ What is one undo step in Design, Slides, Video and Website & App (`store/steps.s
   ends the session; typing notes after it begins a new one. During a drag it takes back the drag so
   far, and the drag goes on. Undo and Redo show the page they brought back, or the one page they
   changed.
+- **What is no edit** (the name the tab gives, the font setting, folded sections) is no step, and
+  stays through Undo and Redo. Acceptance: `Undo and Redo keep the new name, the font setting and
+folded sections`, `a new name during a text session is no part of its step`, `Slide Master view
+closed with no edit keeps the new name`.
 - **Save** reads the document with the words typed so far and changes neither it nor the session.
 - **The AI's edit** is a step of its own, in a session and in a drag, which both go on after it. A
   text it changed is drawn again in the open box. Undo run takes back the run alone, and answers

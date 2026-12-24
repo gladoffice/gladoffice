@@ -4,14 +4,15 @@
 // Steps and sessions).
 import { flushSync } from 'svelte'
 import { fireEvent, render } from '@testing-library/svelte'
-import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createArtboardAgentSurface } from '../agent/surface'
 import { placePixelPicture } from '../components/canvas/placeholders'
 import NotesPane from '../components/panels/NotesPane.svelte'
 import ColorPicker from '../components/pickers/ColorPicker.svelte'
 import GestureSlider from '../components/ui/GestureSlider.svelte'
-import { stubBrowser } from '../components/test-editor'
+import { closeEditor, openEditor, stubBrowser } from '../components/test-editor'
 import { styleText } from '../components/toolbar/textStyle'
+import { setFontEmbedSetting } from '../fonts/embedding'
 import { createDocument, createImage, createShape, createText } from '../utils/factory'
 import type { CanvasElement, ImageElement, ShapeElement, TextElement } from '../types'
 import { editor, findElement } from './editorStore.svelte'
@@ -49,6 +50,7 @@ describe('every edit is a step', () => {
   it('a colour picked with a click on a swatch, or typed as HEX, is one undo step', async () => {
     const { container } = render(ColorPicker, {
       value: '#336699',
+      allowGradient: false,
       onChange: (fill) => editor.setPageBackground(fill, { transient: true }),
     })
     const start = editor.page.background
@@ -151,8 +153,8 @@ describe('a session ends as one step', () => {
     for (const value of [500, 600, 700]) await fireEvent.input(slider, { target: { value } })
     await fireEvent.pointerUp(slider)
     await fireEvent.change(slider)
-    const picker = render(ColorPicker, { value: '#336699', onChange: () => {} }).container
-    await press(picker.querySelector('.swatch')!)
+    const props = { value: '#336699', allowGradient: false, onChange: () => {} }
+    await press(render(ColorPicker, props).container.querySelector('.swatch')!)
     type('Hello you all')
     // inside: the typing, the whole drag and the first typing, one by one
     const weight = () => find<TextElement>('text')!.fontWeight
@@ -302,6 +304,51 @@ describe('an AI edit during a session', () => {
     move(13)
     editor.stopTextEdit()
     expect(steps() - removed).toBe(2)
+  })
+})
+
+describe('what is no edit', () => {
+  it('Undo and Redo keep the new name, the font setting and folded sections', async () => {
+    const onTitle = vi.fn()
+    const { handle } = await openEditor([createShape({ id: 'box' })], { context: { onTitle } })
+    editor.addSection('Intro')
+    move(12)
+    editor.undo()
+    handle.rename!('New name')
+    setFontEmbedSetting(editor, { embed: true, scope: 'font', families: null })
+    editor.collapseSections(true)
+    const kept = () => [editor.doc.name, !!editor.doc.fonts, editor.doc.sections?.[0]?.collapsed]
+    editor.redo()
+    flushSync()
+    expect(kept()).toEqual(['New name', true, true])
+    editor.undo()
+    editor.undo()
+    flushSync()
+    expect(kept()).toEqual(['New name', true, undefined])
+    expect(onTitle.mock.lastCall![0]).toBe('New name')
+    // a name an edit gave is undone like any edit
+    editor.mapDocument((doc) => void (doc.name = 'By the AI'))
+    editor.undo()
+    expect(editor.doc.name).toBe('New name')
+    editor.redo()
+    expect(editor.doc.name).toBe('By the AI')
+    closeEditor()
+  })
+
+  it('a new name during a text session is no part of its step', () => {
+    editor.startTextEdit('text')
+    type('Hello there')
+    editor.outside((doc) => void (doc.name = 'New name'))
+    editor.undo()
+    editor.stopTextEdit()
+    expect([text(), editor.doc.name, steps()]).toEqual(['Hello', 'New name', 1])
+  })
+
+  it('Slide Master view closed with no edit keeps the new name', () => {
+    editor.enterMasterView()
+    editor.outside((doc) => void (doc.name = 'New name'))
+    editor.closeMasterView()
+    expect([editor.doc.name, steps()]).toEqual(['New name', 1])
   })
 })
 

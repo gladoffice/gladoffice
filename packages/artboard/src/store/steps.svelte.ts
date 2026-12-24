@@ -96,7 +96,7 @@ export class Steps {
     const step = (redo ? this.#textRedo : this.#textUndo).pop()
     if (!step) return false
     ;(redo ? this.#textUndo : this.#textRedo).push(this.textStep())
-    this.doc = step.doc
+    this.doc = this.upToDate(step.doc)
     this.textSelection = step.selection
     this.#joins = null
     this.dirty = true
@@ -167,7 +167,27 @@ export class Steps {
     if (now !== was) this.textRevision++
   }
 
-  #restore(doc: ArtboardDocument) {
+  /** the changes made outside the history, and the states there were then */
+  protected outsideChanges: {
+    fn: (doc: ArtboardDocument) => void
+    states: WeakSet<ArtboardDocument>
+  }[] = []
+
+  /** the states there are now, which a change outside the history reaches as they come back */
+  protected states(): ArtboardDocument[] {
+    const text = [...this.#textUndo, ...this.#textRedo].map((step) => step.doc)
+    return [...this.past, ...this.future, ...text]
+  }
+
+  protected upToDate(state: ArtboardDocument): ArtboardDocument {
+    return this.outsideChanges.reduce(
+      (doc, { fn, states }) => (states.has(state) ? produce(doc, fn) : doc),
+      state,
+    )
+  }
+
+  #restore(state: ArtboardDocument) {
+    const doc = this.upToDate(state)
     // a drag goes on from here, a session ends
     this.gestureStart = this.gestureStart && !this.session ? doc : null
     // a page an undo or redo brings back is shown again (Redo after an AI run's Undo run
