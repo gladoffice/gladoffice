@@ -271,7 +271,7 @@ export interface FindOptions {
 function findPattern(find: string, { regex, matchCase }: FindOptions): RegExp {
   try {
     return new RegExp(
-      regex ? find : find.replace(/[$()*+./?[\\\]^{|}-]/g, '\\$&'),
+      regex ? find : find.replace(/[$()*+./?[\\\]^{|}]/g, '\\$&'),
       matchCase ? 'gu' : 'giu',
     )
   } catch (error) {

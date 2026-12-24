@@ -167,6 +167,12 @@ describe('edits', () => {
     expect(findText(doc, '')).toEqual([])
   })
 
+  it('finds text with signs a pattern reads', () => {
+    const doc = srt('1\n00:00:01,000 --> 00:00:03,000\nwell-known (a/b) $5.0 [x] {y} \\ ^|*+?\n')
+    for (const find of ['well-known', '(a/b)', '$5.0', '[x]', '{y}', '\\', '^|*+?'])
+      expect(findText(doc, find), find).toEqual([1])
+  })
+
   it('replaces outside markup only', () => {
     const doc = srt('1\n00:00:01,000 --> 00:00:03,000\n<b>b or B</b> and i\n')
     const plain = replaceText(doc, 'b', 'c')
