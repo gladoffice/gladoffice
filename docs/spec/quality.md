@@ -297,6 +297,10 @@ copies the browser's error`, `apps/web/tests/components/error-report-ui.test.ts`
   `apps/docs/tests/file-export-load-failure.test.ts`; Sheets' Page Layout, Print and Export
   as PDF, `a Page Layout command, Print or Export as PDF whose code fails to load says why`,
   `apps/sheets/tests/page-layout-load.test.ts`).
+- **Late results.** What a person chose for one element goes into that element, also when
+  another one is selected before it arrives (a library picture, an icon's weight, a shape's
+  picture fill: `packages/artboard/src/components/toolbar/late-picture.test.ts` and
+  `picture-fill.test.ts`; Living Photo's Fill and Freeze subject: `LivingPanel.test.ts`).
 - **Templates stop after 30 s without bytes.** The template JSON and its translation
   shard have a 30 s quiet limit, including a request that never sends headers. A failed
   translation keeps the original language, as usual. Each non-empty body chunk restarts
