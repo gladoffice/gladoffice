@@ -241,6 +241,44 @@ it('a table copied from Word keeps the content controls in its cells', async () 
   expect(table).not.toMatch(/evil|w:val="77"/)
 })
 
+const control = (more: string, body: string) => `<w:Sdt ${more}>${body}</w:Sdt>`
+const plcHdr = 'ShowingPlcHdr="t" Title="Date"'
+const sdt = (pr: string, content: string) =>
+  `<w:sdt><w:sdtPr>${pr}</w:sdtPr><w:sdtContent>${content}</w:sdtContent></w:sdt>`
+const run = (words: string) => `<w:r><w:t xml:space="preserve">${words}</w:t></w:r>`
+const DATE = sdt('<w:alias w:val="Date"/><w:showingPlcHdr/>', run('Click or tap here.'))
+it.each([
+  // Word breaks the lines of its HTML at 80 characters
+  [
+    'a placeholder on two lines',
+    p(`Due ${control(plcHdr, 'Click or\r\ntap here.')}`),
+    run('Due ') + DATE,
+  ],
+  [
+    'a placeholder round its paragraph',
+    control(plcHdr, `\r\n${p('Click or tap here.')}\r\n`),
+    DATE,
+  ],
+  [
+    'a control inside another',
+    p(control('Title="A"', `x ${control('Title="B"', 'y')} z`)),
+    sdt('<w:alias w:val="A"/>', run('x ') + sdt('<w:alias w:val="B"/>', run('y')) + run(' z')),
+  ],
+  [
+    'a table of contents',
+    control('SdtDocPart="t" DocPartType="Table of Contents" ID="9"', p('Contents') + p('Intro')),
+    `${run('Contents')}</w:p><w:p>${run('Intro')}`,
+  ],
+])('Word’s content controls: %s', async (_, html, saved) => {
+  const { controller, paste } = await open()
+  paste(word(html))
+  const { bytes } = await controller.serializeDocument({ embedFonts: false })
+  const xml = strFromU8(unzipSync(bytes)['word/document.xml']!)
+  expect(xml.replace(/<w:([rp])Pr>.*?<\/w:\1Pr>/g, '').replace(/<w:p [^>]*>/g, '<w:p>')).toContain(
+    `<w:p>${saved}</w:p>`,
+  )
+})
+
 it('Keep Text Only names no missing pictures', async () => {
   const { paste, pictures } = await open()
   setDefaultPasteMode('text')

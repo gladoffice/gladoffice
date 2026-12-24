@@ -127,10 +127,12 @@ export function withRtfPictures(html: string, rtf: string): { html: string; miss
 
 // apart from the keys an opened file's controls count up from 0
 let pastedControls = 0
+const madeControls = new WeakMap<Element, Record<string, unknown>>()
 
 /**
  * The content control Word's `<w:Sdt Title SdtTag Text ShowingPlcHdr>` names, as a new one:
- * its title and tag, whether it holds plain text and whether it shows its placeholder.
+ * its title and tag, whether it holds plain text and whether it shows its placeholder, inside
+ * the one around it. An unnamed one round what Word generated (a table of contents) is left out.
  */
 export function pastedControl(el: HTMLElement): Record<string, unknown> | false {
   if (el.localName !== 'w:sdt') return false
@@ -140,12 +142,18 @@ export function pastedControl(el: HTMLElement): Record<string, unknown> | false 
     const value = el.getAttribute(name)?.replace(/[\p{Cc}\ufffe\uffff]/gu, '')
     return value ? `<w:${tag} w:val="${escapeMarkup(value)}"/>` : ''
   }
+  const names = named('alias', 'title') + named('tag', 'sdttag')
+  if (!names && has('sdtdocpart')) return false
   const pr =
-    named('alias', 'title') +
-    named('tag', 'sdttag') +
-    (has('showingplchdr') ? '<w:showingPlcHdr/>' : '') +
-    (has('text') ? '<w:text/>' : '')
-  return { key: --pastedControls, pr: `<w:sdtPr>${pr}</w:sdtPr>`, text: el.textContent }
+    names + (has('showingplchdr') ? '<w:showingPlcHdr/>' : '') + (has('text') ? '<w:text/>' : '')
+  // the save keeps the placeholder while the text is this one, which the paste collapses
+  const text = el.textContent.replace(/[ \t\r\n\f]+/g, ' ').replace(/^ | $/g, '')
+  let outer = el.parentElement
+  while (outer && !madeControls.has(outer)) outer = outer.parentElement
+  const parent = outer && madeControls.get(outer)
+  const control = { key: --pastedControls, pr: `<w:sdtPr>${pr}</w:sdtPr>`, text, parent }
+  madeControls.set(el, control)
+  return control
 }
 
 const SIDES = ['top', 'right', 'bottom', 'left'] as const

@@ -229,8 +229,9 @@ the table's own borders, stay as they were.
 **Word's content controls.** Word's HTML names a control by an element of its own
 (`<w:Sdt Title SdtTag Text ShowingPlcHdr>`), in a table cell or in other text. The paste makes a
 new control from it around the same text, with its title, its tag, whether it holds plain text
-only and whether it shows its placeholder. No XML and no id is read from the clipboard, and what
-kind of list, date or checkbox it was is not kept.
+only and whether it shows its placeholder; a control inside another stays inside it. A control
+without title and tag round what Word generated, such as a table of contents, is not made. No XML
+and no id is read from the clipboard, and what kind of list, date or checkbox it was is not kept.
 
 Acceptance (`apps/docs/tests/paste-word.test.ts`, `paste-word-picture.test.ts`):
 
@@ -250,6 +251,7 @@ Acceptance (`apps/docs/tests/paste-word.test.ts`, `paste-word-picture.test.ts`):
 - `text between Word pictures survives beside a picture from another site`
 - `a table copied from Word keeps the borders of its cells`
 - `a table copied from Word keeps the content controls in its cells`
+- `Word’s content controls: <case>`
 - E2E (`e2e/web/docs-clipboard.spec.ts`): `Docs paste from Word keeps its pictures and cell
 borders`, `Docs a header takes the picture of a paste from Word`
 
