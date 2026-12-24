@@ -1061,16 +1061,16 @@ notice with nothing to list` (`apps/web/tests/import-report.test.ts`: the strip'
   or dropped (`notes.resets`): the app in a toast on the save or export ("Left out or reset,
   as the .glad format cannot hold them (values): 2"; a recovery copy says nothing, the next
   save does; an export an agent asks for has it among its notices), the CLI and MCP with the warning `value_reset`. A document the reader would
-  refuse (a width that is no number) is not written: the save fails with the reader's
-  sentence. The ops and the editor's fields take the reader's own limits (`LIMITS`,
+  refuse (a width that is no number) is written as it is, and the reader's sentence is told
+  the same way: a save never fails with the person's work only in the editor. The ops and the editor's fields take the reader's own limits (`LIMITS`,
   `glad-limits.ts`; `isFontFamilyName`; `safeLinkUrl`), so a value past one is refused where it
   is given; still open are the editor's fields for a chart's title, categories and names (500
   characters in the file). Acceptance (`glad-limits.test.ts`): `an op takes no value
 the file does not keep` (every op at each limit of its schema and one past it), `a chart takes
 1,000 categories and 255 series, and refuses one more`, `a save names what the file cannot
 hold and writes a file that opens`, `a save says nothing of what is only tidied: a style equal
-to its text, an empty list`, `a save of a document its reader refuses says why and
-writes nothing`. Acceptance: `the reader names each value it resets or
+to its text, an empty list`, `a save of a document its reader refuses is still
+written, and says why`. Acceptance: `the reader names each value it resets or
 drops in its notes`, and `read(write(doc)) equals doc for templates of every kind` with no
   reset.
 - **The published JSON Schema** (`gladSchema()`, `/schema/glad.json` and

@@ -131,19 +131,25 @@ async function pack(url: string): Promise<{ base64: string; packed: PackedMedia 
 
 /**
  * The document's JSON as the reader keeps it, so that a file opens as it was written: `notes`
- * learns what the reader would reset, and a document it would refuse throws its sentence
- * instead of a file that does not open (docs/spec/editors/design.md, Resets are named).
+ * learns what the reader would reset. A document it would refuse is written as it is, with the
+ * refusal in `notes`: a save never fails with the person's work only in the editor
+ * (docs/spec/editors/design.md, Resets are named).
  */
 function readableObject(doc: ArtboardDocument, notes = newNotes()): Record<string, unknown> {
   const copyOf = (d: ArtboardDocument) => gladDocumentFromWorker(gladDocumentForWorker(d))
-  const copy = copyOf(doc)
-  // what the reader tidies in a text (a run's weight equal to its text's) is no loss to tell
-  forEachDocumentElement(copy, (el) => el.type === 'text' && normalizeText(el))
-  const object = documentObject(copy)
-  const resets: string[] = []
-  const read = parseGladModel(copyOf(object as never), { notes: { resets } })
-  notes.resets?.push(...resets)
-  return resets.length ? documentObject(read) : object
+  try {
+    const copy = copyOf(doc)
+    // what the reader tidies in a text (a run's weight equal to its text's) is no loss to tell
+    forEachDocumentElement(copy, (el) => el.type === 'text' && normalizeText(el))
+    const object = documentObject(copy)
+    const resets: string[] = []
+    const read = parseGladModel(copyOf(object as never), { notes: { resets } })
+    notes.resets?.push(...resets)
+    return resets.length ? documentObject(read) : object
+  } catch (error) {
+    notes.resets?.push(error instanceof Error ? error.message : String(error))
+    return documentObject(doc)
+  }
 }
 
 /** The entries of the document's package: `mimetype`, `kind` when it has one, its

@@ -254,8 +254,12 @@ describe('a save', () => {
     expect(await leftOut({ ...doc, pages } as ArtboardDocument)).toEqual([])
   })
 
-  it('of a document its reader refuses says why and writes nothing', async () => {
+  it('of a document its reader refuses is still written, and says why', async () => {
     const pages = [{ ...doc.pages[0]!, elements: [{ ...text, width: Number.NaN }] }]
-    await expect(gladEntries({ ...doc, pages })).rejects.toThrow('page 1, element "text"')
+    const resets: string[] = []
+    const entries = await gladEntries({ ...doc, pages }, undefined, { resets })
+    expect(resets).toEqual([expect.stringContaining('page 1, element "text"')])
+    const written = [...entries.values()].map((bytes) => new TextDecoder().decode(bytes)).join('')
+    expect(written).toContain(text.text)
   })
 })
