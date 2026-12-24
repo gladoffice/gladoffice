@@ -8,11 +8,13 @@
  */
 import type { Author } from '@gladoffice/gladformat/metadata'
 import type { ProjectMeta } from './project-meta'
-import { channelMask, MASK_COMMENT, wavFrames, withChannelMask } from './channel-mask'
+import { channelMask, MASK_COMMENT, soundFrames, withChannelMask } from './channel-mask'
+import { chapterComments, chapterFrames, type Marked } from './chapters'
 import type { AudioDoc } from './model'
-import { commentItem, withTags } from './tags'
+import { commentItem, plainBytes, withTags } from './tags'
 import { sniffCodec } from './sniff'
 import {
+  CUE_SHEET,
   flacCarried,
   GROUPS,
   groupValue,
@@ -194,11 +196,15 @@ const swapped = (from: HowWritten['from']) =>
     ),
   )
 
-/** `source`: the file written from; `from`: the document mixed */
+/**
+ * `source`: the file written from; `from`: the document mixed; `marked`: the document whose labels
+ * are the file's chapters (a WAV's cue points are written before, wav-labels.ts)
+ */
 export interface HowWritten {
   toSource: boolean
   source?: Uint8Array
   from?: Pick<AudioDoc, 'channelCount' | 'sampleRate' | 'tracks'>
+  marked?: Marked
 }
 
 /**
@@ -215,7 +221,7 @@ export interface HowWritten {
 export function writeSoundInfo(
   bytes: Uint8Array,
   meta: ProjectMeta,
-  { toSource, source, from }: HowWritten,
+  { toSource, source, from, marked }: HowWritten,
 ): { bytes: Uint8Array; dropped: string[]; held: ProjectMeta } {
   const kind = soundKind(bytes)
   const { kept, dropped } = fitFields(meta, kind)
@@ -224,7 +230,7 @@ export function writeSoundInfo(
   const read = source ? readSoundTags(source) : undefined
   const same = kind && kind !== 'm4a' && read?.kept?.kind === TAG_KIND[kind]
   const items = same ? [...read.kept!.items] : []
-  const chunks = same ? read.kept!.chunks : []
+  let chunks = same ? read.kept!.chunks : []
   if (read?.kept) dropped.push(...read.lost, ...(same ? [] : read.kept.ids))
   else if (read) dropped.push(`any tags of the original (${read.unreadable})`)
   // a lossy file saved into itself was mixed down when it was made
@@ -243,11 +249,32 @@ export function writeSoundInfo(
       items.push(commentItem(MASK_COMMENT, `0x${mask.toString(16).toUpperCase().padStart(4, '0')}`))
   }
   if (toSource && dropped.length) throw new InfoNotWritten(cannotHold(dropped))
-  // loops, the time of day and beats are carried as they were: named, never a refusal
-  const placed = chunks.map((c) => ascii(c, 0)).filter((id) => /smpl|bext|acid/.test(id))
-  if (placed.length && (wavFrames(source!) !== wavFrames(bytes) || swapped(from)))
-    dropped.push(`new places for its ${placed.join(', ')} chunks`)
-  const blocks = source && kind === 'flac' ? flacCarried(source) : []
+  // the places in the sound, which its edits moved: what has none now is left out and named, but
+  // never a refusal
+  if (marked) {
+    const chapters = read?.chapters ?? []
+    const { frames, left } = chapterFrames(marked, kind === 'mp3' ? chapters : [])
+    if (kind === 'mp3') items.push(...frames)
+    else if (kind === 'flac' || kind === 'ogg') items.push(...chapterComments(marked))
+    else if (kind !== 'wav' && marked.labels.length) dropped.push('labels')
+    const unkept = kind === 'mp3' ? left : chapters.flatMap((c) => c.more ?? [])
+    dropped.push(...new Set(unkept.map((frame) => `CHAP ${ascii(frame, 0)}`)))
+  }
+  let blocks = source && kind === 'flac' ? flacCarried(source) : []
+  if (
+    (chunks.length || blocks.length) &&
+    (soundFrames(plainBytes(source!)) !== soundFrames(bytes) || swapped(from))
+  ) {
+    // loops and a cue sheet would name other places of the sound
+    const isLoops = (c: Uint8Array) => ascii(c, 0) === 'smpl'
+    if (chunks.some(isLoops)) dropped.push('smpl')
+    chunks = chunks.filter((c) => !isLoops(c))
+    if (blocks.some((b) => b.type === CUE_SHEET)) dropped.push('CUESHEET')
+    blocks = blocks.filter((b) => b.type !== CUE_SHEET)
+    // the time of day and beats say other things too, so they are carried, and named
+    const placed = chunks.map((c) => ascii(c, 0)).filter((id) => /bext|acid/.test(id))
+    if (placed.length) dropped.push(`new places for its ${placed.join(', ')} chunks`)
+  }
   // a new encode given no Info holds none (its encoder writes no tags)
   if (!Object.keys(kept).length && !blocks.length && !items.length && !chunks.length)
     return { bytes, dropped, held: {} }

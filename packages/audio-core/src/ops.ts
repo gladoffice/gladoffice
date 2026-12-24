@@ -33,12 +33,14 @@ import {
   removeSilence,
   reverse,
 } from './effects'
+import { goneLabels } from './label-moves'
 import { mix } from './mix'
 import {
   AudioDoc,
   type Channels,
   type Clipboard,
   isSilent,
+  type Label,
   READ_ONLY,
   type TrackPatch,
 } from './model'
@@ -352,6 +354,9 @@ function fileOf(state: State, op: AudioOp): Channels {
   return channels
 }
 
+/** the effects that play the range at another speed, so the labels in it move by its share */
+export const isStretch = (op: string): boolean => op === 'tempo' || op === 'speed'
+
 /** an effect on the range, one result of any length in its place; the range is selected */
 function effect(
   state: State,
@@ -362,7 +367,7 @@ function effect(
   const { doc } = state
   const { id, a, b, implied } = rangeOf(state, op)
   const out = fn(doc.renderTrack(id, a, b), doc.sampleRate)
-  doc.replace(id, a, b, out)
+  doc.replace(id, a, b, out, isStretch(op.op))
   const length = out[0]?.length ?? 0
   state.selection = { track: id, start: a, end: a + length }
   return `${label} ${span(a, b, doc.sampleRate)} of ${nameOf(doc, id)}${implied}`
@@ -511,7 +516,7 @@ function applyOne(state: State, op: AudioOp): string {
         doc.renderTrack(id, at - length, at),
         doc.renderTrack(id, at, at + length),
       )
-      doc.replace(id, at - length, at + length, blended)
+      doc.replace(id, at - length, at + length, blended, true)
       state.selection = { track: id, start: at - length, end: at }
       return `crossfaded ${nameOf(doc, id)} at ${seconds(at, rate)} s over ${seconds(length, rate)} s`
     }
@@ -710,6 +715,15 @@ function failure(index: number, raw: unknown, err: OpError): { failure: OpFailur
   return { failure: { index, op: name, error: err.message, reason: err.reason, ...err.extra } }
 }
 
+/** what an op's record says of the labels that went with their sound */
+const goneNote = (gone: readonly Label[]): string =>
+  gone.length
+    ? `; ${gone.length} label(s) went with their sound: ${gone
+        .slice(0, 5)
+        .map((l) => `"${l.text}"`)
+        .join(', ')}${gone.length > 5 ? '…' : ''}`
+    : ''
+
 /**
  * Runs a batch whose code and files are loaded (`applyAudioOps` loads them). Atomic: the
  * first rejected op comes back with its index and nothing changes; otherwise the document
@@ -738,10 +752,18 @@ export function applyAudioOpsSync(
     normalization: [],
   }
   const summary: string[] = []
+  const gone: Label[] = []
   const before = doc.length
   for (let index = 0; index < rawOps.length; index++) {
     try {
-      summary.push(applyOne(state, parseAudioOp(rawOps[index])))
+      const labels = scratch.labels
+      const record = applyOne(state, parseAudioOp(rawOps[index]))
+      // an op can edit more than once (a paste over a range), so by the labels, not the last edit
+      const lost = isLabelOp(String((rawOps[index] as { op?: unknown }).op))
+        ? []
+        : goneLabels(labels, scratch.labels)
+      gone.push(...lost)
+      summary.push(record + goneNote(lost))
     } catch (err) {
       if (!(err instanceof OpError)) throw err
       return failure(index, rawOps[index], err)
@@ -749,7 +771,10 @@ export function applyAudioOpsSync(
   }
   const changed =
     scratch.tracks !== doc.tracks || scratch.labels !== doc.labels || scratch.meta !== doc.meta
-  if (changed) doc.commit(scratch.tracks, scratch.labels, scratch.meta)
+  if (changed) {
+    doc.commit(scratch.tracks, scratch.labels, scratch.meta)
+    doc.labelsGone = gone
+  }
   // any op of a sound-changing kind ran, a no-op too: a save encodes (faithfully)
   if (rawOps.some((op) => soundOp(op, doc.labelsHeld))) doc.soundEdited = true
   const after = doc.length

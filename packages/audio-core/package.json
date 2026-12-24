@@ -24,6 +24,7 @@
     "./wav": "./src/wav.ts",
     "./fft": "./src/fft.ts",
     "./wav-labels": "./src/wav-labels.ts",
+    "./chapters": "./src/chapters.ts",
     "./label-parts": "./src/label-parts.ts",
     "./sound-clip": "./src/sound-clip.ts",
     "./synth-clip": "./src/synth-clip.ts",

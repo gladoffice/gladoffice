@@ -52,8 +52,11 @@ function pickFile(): Promise<File | null> {
 
 const base = (name: string) => name.replace(/\.[^.]+$/, '')
 
-/** only a WAV keeps labels, as cue points (docs/spec/audio.md, Labels) */
-const holdsLabels = (encoding: EncodingId | undefined) => !!encoding?.startsWith('wav')
+/**
+ * a label alone is saved into a WAV and a FLAC; an MP3 or an Ogg keeps labels too, but is never
+ * encoded again for them alone (docs/spec/audio.md, Labels)
+ */
+const holdsLabels = (encoding: EncodingId | undefined) => /^(?:wav|flac)/.test(encoding ?? '')
 
 type TagParts = (typeof import('./sound-info'))['soundInfoParts']
 let tagParts: TagParts | undefined
@@ -131,6 +134,8 @@ export async function mountEditor(
   let onDisk = false
   // the Info the sound file on disk holds, as read
   let diskMeta: AudioDoc['meta'] = {}
+  // the labels it holds
+  let diskLabels: AudioDoc['labels'] = []
   // the sound file's actual encoding, sniffed from its bytes (soundEncoding): what a plain
   // Save keeps and encodes into, never the one its name says
   let sourceEncoding: EncodingId | undefined
@@ -195,12 +200,13 @@ export async function mountEditor(
     const file = original
     // the decoder and the tag reader load together, out of the first open (loadTagParts;
     // docs/spec/audio.md, Budgets)
-    const [decoded, { soundInfo, soundEncoding, recoverySource }] = await Promise.all([
+    const [decoded, parts] = await Promise.all([
       opening(file, async (signal, decoding) =>
         (await import('./decode')).decodeAudio(file.bytes, { signal, decoding }),
       ),
       loadTagParts(),
     ])
+    const { chapterLabels, soundInfo, soundEncoding, recoverySource } = parts
     bits = decoded.bits
     codec = decoded.codec
     const kept = recoverySource(file.bytes)
@@ -227,12 +233,17 @@ export async function mountEditor(
     const tags = soundInfo(restored?.head ?? bytes)
     const meta = restored?.meta ?? tags.meta
     sourceEncoding = soundEncoding(bytes)
-    if (decoded.labels || Object.keys(meta ?? {}).length)
-      doc = new AudioDoc(doc.sampleRate, doc.channelCount, doc.tracks, decoded.labels, meta)
+    // a WAV's cue points or a compressed file's chapters; a restored tab's are in its WAV copy
+    const chapters = restored ? undefined : tags.chapters
+    const labels =
+      decoded.labels ?? (chapters && chapterLabels(chapters, doc.sampleRate, doc.length))
+    if (labels || Object.keys(meta ?? {}).length)
+      doc = new AudioDoc(doc.sampleRate, doc.channelCount, doc.tracks, labels, meta)
     if (tags.locked) doc.infoLocked = tags.locked
     doc.labelsHeld = holdsLabels(sourceEncoding)
     onDisk = true
     diskMeta = doc.meta
+    diskLabels = doc.labels
   } else
     doc = new AudioDoc(48000, 2, [AudioDoc.newTrack(text(strings, lang, 'trackName', { n: 1 }))])
 
@@ -293,8 +304,10 @@ export async function mountEditor(
   }
   /** the toolbar note naming the fields a file written could not hold, or '' */
   const droppedNote = (dropped: Iterable<string>) => {
-    const fields = [...new Set(dropped)]
-    return fields.length ? controller.t('infoDropped', { fields: fields.join(', ') }) : ''
+    const fields = new Set(dropped)
+    const labels = fields.delete('labels') ? controller.t('labelsNotKept') : ''
+    const info = fields.size ? controller.t('infoDropped', { fields: [...fields].join(', ') }) : ''
+    return [info, labels].filter(Boolean).join(' ')
   }
 
   const props = $state({
@@ -328,6 +341,18 @@ export async function mountEditor(
       )
         return
       current = now
+      const { labelsGone } = doc
+      if (labelsGone.length)
+        controller.inform(
+          controller.t('labelsGone', {
+            count: labelsGone.length,
+            names:
+              labelsGone
+                .slice(0, 3)
+                .map((l) => l.text)
+                .join(', ') + (labelsGone.length > 3 ? '…' : ''),
+          }),
+        )
       rev += 1
       tell()
     },
@@ -509,6 +534,7 @@ export async function mountEditor(
         source: ownSource(),
         tagSource: tagSource(),
         diskMeta,
+        diskLabels,
         tagged,
       },
     )
@@ -645,6 +671,7 @@ export async function mountEditor(
         // the file as it is: the Info it does not hold is named again, derived from what it
         // holds (diskMeta, read back), so every Save says what the file lacks (review r12)
         const lacking = onDisk ? tags().unheld(doc.meta, diskMeta) : []
+        if (onDisk && !tags().sameLabels(doc.labels, diskLabels)) lacking.push('labels')
         const note = options?.background ? '' : droppedNote(lacking)
         return {
           ...original,
@@ -703,7 +730,6 @@ export async function mountEditor(
         })
       // a recovery copy is never adopted as the saved file
       if (!options?.background) handOut(bytes, mixed)
-      const wav = writing === 'wav' || writing === 'wav24'
       const project = isProjectFormat(writing)
       const mimeType = FORMATS.find((f) => f.id === writing)!.mimeType
       const file = {
@@ -722,8 +748,6 @@ export async function mountEditor(
       // the Info fields left out, in the user's language for the shell and Batch Convert
       const note = options?.background ? '' : droppedNote(dropped)
       if (note) notices.push(note)
-      if (!wav && !project && doc.labels.length && !options?.background)
-        notices.push(controller.t('labelsNotKept'))
       if (chosen && writing === foreign)
         notices.unshift(
           controller.t('cannotWrite', {
@@ -783,6 +807,7 @@ export async function mountEditor(
         doc.labelsHeld = holdsLabels(sourceEncoding)
         doc.soundEdited = doc.soundDiffers(doc, mixed.state)
         if (before?.bytes !== file.bytes) {
+          diskLabels = held.chapters || sourceEncoding?.startsWith('wav') ? mixed.state.labels : []
           doc.infoLocked = held.locked
           doc.infoCheck = held.locked ? undefined : checkInfo
         }

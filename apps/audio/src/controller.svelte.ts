@@ -16,6 +16,7 @@ import {
 import {
   applyAudioOps,
   applyAudioOpsSync,
+  isStretch,
   prepareAudioOps,
   type AudioOpEnv,
   type AudioOpModules,
@@ -632,7 +633,7 @@ export class AudioController {
         this.message = this.t('effectOutdated', { effect: this.t(effect.id) })
         return false
       }
-      this.doc.replace(track, a, b, out)
+      this.doc.replace(track, a, b, out, isStretch(op.op))
       this.#changed()
       this.select({ track, start: a, end: a + (out[0]?.length ?? 0) })
       return true

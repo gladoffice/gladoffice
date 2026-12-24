@@ -19,6 +19,7 @@ import {
   type AudioRenderFormat,
   type OpenedAudio,
 } from '../formats/audio'
+import { sameLabels } from '@gladoffice/audio-core/chapters'
 import type { SoundTags } from '@gladoffice/audio-core/tags'
 import { AudioDoc, mp3Kbps } from '@gladoffice/audio-core'
 import {
@@ -259,6 +260,7 @@ async function apply(
   const tracks = doc.tracks.map((t) => t.id)
   // the Info as opened: unchanged, a kept file's bytes are written as they were
   const openedInfo = JSON.stringify(doc.meta)
+  const openedLabels = doc.labels
   const quiet = flagBool(args, 'quiet')
   // the ops of the run that applied, for the counts by name
   let ran: unknown[] = []
@@ -470,6 +472,12 @@ async function apply(
       throw refuse(`its tags cannot hold ${unfit.join('; ')} as asked, so nothing was written`)
   }
   if (plan.route === 'keep' && bytes) {
+    if (!sameLabels(now.labels, openedLabels))
+      warnings.push({
+        code: 'info_dropped',
+        message: `a .${asked} file is not encoded again for its labels alone, so it was written without their changes`,
+        suggestion: 'give --out x.wav, x.flac or x.gladaudio to keep the labels',
+      })
     await writeChecked(dest.path, bytes)
     return done({
       summary: `applied ${applied} op(s) to ${basename(output)}, its bytes as they were${summaryTail}`,

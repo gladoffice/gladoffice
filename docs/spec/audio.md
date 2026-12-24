@@ -218,7 +218,7 @@ label and sound of the document, the sounds kept as the bytes they were imported
   One save rule) goes by **op kind**: a plain Save (no format chosen; an AI's save and a
   recovery copy too) with no sound-changing op since the file was opened or saved
   (`doc.soundEdited`; only `setDocumentInfo`, `select` and `copy` leave it, and a change the
-  file does not hold: a track's name or colour, and labels in any file but a WAV; Acceptance
+  file does not hold: a track's name or colour, and labels in any file but a WAV or a FLAC; Acceptance
   `packages/audio-core/tests/labels.test.ts`: `a label or a track name alone is no sound
 edit for a file that holds no labels`; `apps/audio/tests/save-safety.test.ts`: `a label or a
 track name alone keeps an MP3 as it is`), no Info change
@@ -848,8 +848,13 @@ Volume envelope apply from the Effects menu`; E2E (`e2e/web/audio-effects-more.s
 Audit row A4. The document has **labels** besides its tracks: each a point (`end` equal to
 `at`) or a range on the timeline, in frames, with a text and an id unique in the document
 (`l1`, `l2`…), kept in time order (`AudioDoc.labels`). They belong to the timeline, not to a
-track, and stay where they are when the sound is edited (a cut does not move them; the agent
-moves them with `setLabel`). Labels are part of the undo history: an undo step holds the
+track. **In a document of one track they move with the sound** (`src/label-moves.ts`), as they mark
+places in it: a cut moves what follows it, cuts a range to what is left, and takes the labels
+whose sound it takes; sound put in moves what follows, and makes a range around it longer; a change of speed
+or tempo moves the labels inside it by its share. Inside a stretch that came back shorter in a way nothing
+tells (Remove silence) no place is known, so its labels go too. The notice line, or the op's record for an
+agent, names the labels that went (`labelsGone`); undo brings them back. Beside another track they stay where they are, as
+that track's sound does. Labels are part of the undo history: an undo step holds the
 track list and the labels, both shared by reference, and the document is dirty when either
 changed since the save.
 
@@ -876,15 +881,19 @@ changed since the save.
   and a range's length (`ltxt`, purpose `rgn `), the way sound editors that keep markers in
   a WAV write them; opening a WAV with cue points shows them as labels (a cue point without
   a text is "Marker n"; a text that is not UTF-8 is read as Windows-1252, as older sound
-  editors wrote it; the reader loads only when the file has a `cue ` chunk). FLAC, MP3,
-  M4A and Ogg do not keep them: Save or Save As in one of those with labels in the document
-  carries the notice "Labels are kept only in WAV files; this file was saved without them."
+  editors wrote it; the reader loads only when the file has a `cue ` chunk). An MP3, a FLAC and an Ogg keep them as
+  **chapters** (`src/chapters.ts`), read back as labels: ID3v2.4 `CHAP` frames under one `CTOC` (a point lasts up
+  to the next label, as a chapter needs an end; a chapter's picture and link stay with the label of the same
+  text), Vorbis comments `CHAPTER001` and `CHAPTER001NAME` (and our `CHAPTER001END` for a range). So the places in the file are
+  always those of the sound in it: a cut needs no rule of its own for each format. An M4A does not
+  hold them, and the save names them. A label alone changes no byte of an MP3 or an Ogg, whose sound would lose
+  quality: that save says that the labels as they are now are not in the file (`labelsNotKept`).
   The multitrack project file (`.gladaudio`, Project file) keeps them too.
 - **Agent, CLI and MCP** (group `labels`): `addLabel` (`text`; `at`, `to` in seconds, default
   the selection), `setLabel` (`label`; `text`, `at`, `to`: a moved range keeps its length
   unless `to` is given) and `removeLabel` (`label`); a time past the sound, `to` before `at`
   or an unknown id is refused naming the field. `audio_read` lists them (`labels`: `id`,
-  `from`, `to`, `text`). `audio apply` writes a WAV with its labels; `audio render --labels`
+  `from`, `to`, `text`). `audio apply` writes a WAV, FLAC or MP3 with its labels; `audio render --labels`
   (MCP `labels: true`) writes one file per range label in the format asked, named after
   `--out` with the label ("song.flac" → "song 01 Intro.flac" beside it). The in-app agent and
   a live bridge run Export label ranges as `document_export` with format `labels` (the
@@ -894,10 +903,15 @@ changed since the save.
 Acceptance: `packages/audio-core/tests/labels.test.ts`: `label ops add, move, rename and remove
 labels as one undo step each batch`, `labels round-trip through a WAV as cue points with texts
 and range lengths`, `a label an older sound editor wrote in Windows-1252 reads as it was typed`,
-`each range label becomes a part of the mix named by its place and text`;
+`each range label becomes a part of the mix named by its place and text`, `a cut moves what follows it, cuts a range
+to what is left, and takes a label whose sound it takes`, `a change of speed moves the labels inside it by its share`, `silence
+removed from its middle takes the labels in it, whose place nothing says`, `beside another track they stay: its sound does`;
+`packages/audio-core/tests/sound-loss.test.ts`: `an MP3 and a FLAC keep the labels as chapters, a point up to the next
+one in an MP3`, `a chapter's picture stays with the label of its text, and is named where none took it`; `apps/audio/tests/save-safety.test.ts`: `an MP3's
+chapters are its labels, and a sound edit saves them where they are now`; `packages/cli/tests/audio.test.ts`: `a cut in a FLAC with chapters moves them, and names the one that went with its sound`;
 `apps/audio/tests/labels.test.ts`: `Add label names the selection and Enter keeps the text
-typed; a click selects its range`, `a WAV opens with its labels and saves them back; another
-format says it leaves them out`, `Export label ranges writes a ZIP of one WAV per range
+typed; a click selects its range`, `a WAV opens with its labels and saves them back, a FLAC keeps
+them as chapters`, `a cut moves the labels, and one that goes with its sound is named until Undo brings it back`, `Export label ranges writes a ZIP of one WAV per range
 label`, `the agent's export offers labels once a range label exists and writes the same ZIP`; `packages/cli/tests/audio.test.ts`: `audio_apply adds labels a WAV keeps, and
 audio_render writes a file per label range`; E2E (`e2e/web/audio-effects-more.spec.ts`): `a
 label added at the selection is renamed, saved in the WAV and exported as a range`.

@@ -6,6 +6,7 @@
  * of the samples; only an effect allocates, and only for its selection.
  */
 import { OpError } from '@gladoffice/platform/op-catalog'
+import { goneLabels, movedLabels, type Moved } from './label-moves'
 import { firstChars, LIMITS } from './project-fields'
 import { remap } from './resample'
 import type { ProjectMeta } from './project-meta'
@@ -93,7 +94,7 @@ export interface Clipboard {
 
 /**
  * A label on the document's timeline (docs/spec/audio.md, More effects › Labels): a point
- * (`end === at`) or a range, in frames; labels do not move with edits to the tracks.
+ * (`end === at`) or a range, in frames; an edit of the only track moves them (`movedLabels`).
  */
 export interface Label {
   /** unique within the document: l1, l2… */
@@ -227,8 +228,13 @@ export class AudioDoc {
    * editor and the CLI clear it when they write the sound.
    */
   soundEdited = false
-  /** the sound file keeps labels (a WAV's cue points); in any other a label is no sound edit */
+  /**
+   * a label alone is a sound edit: the file keeps labels, and is written again without a loss (a
+   * WAV, a FLAC; docs/format/gladaudio.md, One save rule)
+   */
   labelsHeld = true
+  /** the labels that the last edit took out with their sound (`movedLabels`) */
+  labelsGone: readonly Label[] = []
 
   /** whether two states differ in what the sound file holds: no track names or colours */
   soundDiffers(a: Pick<Snapshot, 'tracks' | 'labels'>, b: Pick<Snapshot, 'tracks' | 'labels'>) {
@@ -342,6 +348,7 @@ export class AudioDoc {
     this.#checkLimits(tracks, labels)
     this.#undo.push(this.state)
     this.#redo = []
+    this.labelsGone = []
     // a change of what the file holds is a sound edit, whatever made it (One save rule)
     if (this.soundDiffers({ tracks, labels }, this)) this.soundEdited = true
     this.#tracks = tracks
@@ -391,8 +398,18 @@ export class AudioDoc {
     return `l${n}`
   }
 
-  #withClips(id: string, clips: readonly Clip[]): void {
-    this.commit(this.#tracks.map((t) => (t.id === id ? { ...t, clips } : t)))
+  /**
+   * `moves`: what the edit did to the timeline, for the labels. Beside another track they stay: its
+   * sound does, and a label is of the timeline, not of a track.
+   */
+  #withClips(id: string, clips: readonly Clip[], ...moves: Moved[]): void {
+    const before = this.#labels
+    const labels = this.#tracks.length > 1 ? before : moves.reduce(movedLabels, before)
+    this.commit(
+      this.#tracks.map((t) => (t.id === id ? { ...t, clips } : t)),
+      labels,
+    )
+    this.labelsGone = goneLabels(before, labels)
   }
 
   /** the current state and up to `count - 1` before it, the latest last */
@@ -419,6 +436,7 @@ export class AudioDoc {
   #restore(state: Snapshot): void {
     // an undo or redo back to the saved sound is no sound edit (the same rule as `dirty`)
     this.soundEdited = this.soundDiffers(state, this.#saved)
+    this.labelsGone = []
     this.#tracks = state.tracks
     this.#labels = state.labels
     this.#meta = state.meta
@@ -444,17 +462,35 @@ export class AudioDoc {
 
   paste(id: string, at: number, clip: Clipboard): void {
     const placed = clip.clips.map((c) => ({ ...c, at: c.at + at }))
-    this.#withClips(id, [...opened(this.track(id).clips, at, clip.length), ...placed])
+    this.#withClips(id, [...opened(this.track(id).clips, at, clip.length), ...placed], {
+      from: at,
+      to: at,
+      length: clip.length,
+    })
+  }
+
+  /** `to`, or Infinity where nothing of the track follows it */
+  #allAfter(id: string, to: number): number {
+    return to >= this.trackEnd(id) ? Infinity : to
   }
 
   /** Delete: the range goes and what follows moves up */
   remove(id: string, from: number, to: number): void {
-    this.#withClips(id, without(this.track(id).clips, from, to, true))
+    this.#withClips(id, without(this.track(id).clips, from, to, true), {
+      from,
+      to: this.#allAfter(id, to),
+      length: 0,
+    })
   }
 
   /** keep only [from, to), moved to the start */
   trim(id: string, from: number, to: number): void {
-    this.#withClips(id, this.copy(id, from, to).clips)
+    this.#withClips(
+      id,
+      this.copy(id, from, to).clips,
+      ...(to < this.trackEnd(id) ? [{ from: to, to: Infinity, length: 0 }] : []),
+      { from: 0, to: from, length: 0 },
+    )
   }
 
   split(id: string, at: number): void {
@@ -469,7 +505,12 @@ export class AudioDoc {
 
   /** the track ends at `frames`: the sound past it cut, or silence added up to it */
   setTrackLength(id: string, frames: number): void {
-    this.#withClips(id, clipsTo(this.track(id).clips, frames))
+    const cut = { from: frames, to: Infinity, length: 0 }
+    this.#withClips(
+      id,
+      clipsTo(this.track(id).clips, frames),
+      ...(frames < this.trackEnd(id) ? [cut] : []),
+    )
   }
 
   /** new samples at `at` (an import, a join at the end, a recording) */
@@ -483,12 +524,12 @@ export class AudioDoc {
     this.replace(id, from, to, fn(this.renderTrack(id, from, to)))
   }
 
-  /** [from, to) replaced by these samples, of any length */
-  replace(id: string, from: number, to: number, channels: Channels): void {
+  /** [from, to) replaced by these samples, of any length; `stretched`: at another speed */
+  replace(id: string, from: number, to: number, channels: Channels, stretched = false): void {
     const length = channels[0]?.length ?? 0
     const clips = opened(without(this.track(id).clips, from, to, true), from, length)
     if (length) clips.push({ source: channels, offset: 0, length, at: from })
-    this.#withClips(id, clips)
+    this.#withClips(id, clips, { from, to, length, stretched })
   }
 
   /** new samples mixed on top at `at`: nothing moves (overlapping clips sum in renderClips) */

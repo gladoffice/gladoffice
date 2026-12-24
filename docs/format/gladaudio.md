@@ -329,10 +329,9 @@ FLAC's APPLICATION, CUESHEET and PICTURE blocks (cover art) are carried, byte fo
 their order and after the new VORBIS_COMMENT, into every FLAC its document is saved as: an
 Info edit or a sound edit saved into it, the editor's Save As and exports, `audio apply` with
 or without `--out`, and `audio render` (CLI and MCP `audio_render`), so such a FLAC keeps its
-Info editable. A cue sheet is kept as it was even after a sound edit that moves the audio
-under it (a trim, a cut): a stale cue sheet can be fixed in a cue tool, a dropped one would
-be lost without a word. An APPLICATION block that describes the old audio (another program's
-markers or analysis) goes stale the same way, and is kept for the same reason. Tags
+Info editable. A cue sheet is left out, and named, once a sound edit moved the audio
+under it (Carried places). An APPLICATION block that describes the old audio (another program's
+markers or analysis) goes stale the same way, but nothing says that it holds places, so it is kept. Tags
 read but not editable stay the document's `meta`: they are carried into every save and export
 (never replaced by none) and only locked for editing; the `meta` is empty only when the tags are
 unreadable (an Ogg's, MP3's or M4A's are "shown as read, not checked"), `infoLocked` says why, and
@@ -366,7 +365,7 @@ changes nothing (`setTrack` with `pan: 0`), sets the document's `soundEdited`, a
 track list or labels; an undo or redo sets it unless it comes back to the saved tracks and
 labels. What a sound file does not hold is no sound edit (area review, 2026-12-17): a track's
 name or colour (`setTrack` with only those), and, in a document whose file holds no labels
-(`AudioDoc.labelsHeld` false: any file but a WAV), the label ops and a change of the labels.
+(`AudioDoc.labelsHeld` false: any file but a WAV or a FLAC), the label ops and a change of the labels.
 Adding a label to an MP3 and saving keeps the file's bytes and says `labelsNotKept`. An encoding option is the CLI's `--bits`, a bitrate chosen in Save As or an export, and
 in the editor any chosen format (Save As, an export: that format's own encoding; a 24-bit WAV
 is a 24-bit WAV). The destination of a **plain Save** (the editor) or an apply without `--out`
@@ -399,23 +398,24 @@ map are carried byte for byte into a file written with the same kind of tags: un
 frames into the new ID3v2.4 tag (an ID3v2.3 frame with its size made synchsafe), unknown
 Vorbis comments into the new comment list (FLAC and Ogg Opus; a FLAC's picture, cue sheet and
 application blocks as before), unknown `LIST INFO` items into the new `LIST INFO`, and a WAV's
-other chunks into a WAV, as a FLAC's cue sheet is even when an edit moved the sound under it;
+other chunks into a WAV (but see Carried places);
 only filler, and the peaks and checksum of the old sound (`PEAK`, `levl`, `MD5 `), are left
 out without a word. The reader
-names what it read but cannot carry: an ID3 frame with flags set, an ID3v2.3-only frame, an
-ID3v2.3 tag's chapters (`CHAP`, `CTOC`: the frames inside have v2.3 sizes), a second value of a
+names what it read but cannot carry: an ID3 frame with flags set, an ID3v2.3-only frame, a
+damaged chapter, a second table of chapters, a second value of a
 mapped field, the note of a WAV's cue point that has a label too. Such tags refuse an encode in place, as unreadable ones do (Save
 becomes Save As; an Info edit is refused); into another file, or a file with another kind of
-tags, every tag not carried is named in `infoDropped` (an M4A's cover and chapters too, also in an M4A
-written from it), and tags that could not be read are named as such. **The channel layout is
+tags, every tag not carried is named in `infoDropped` (an M4A's cover too, also in an M4A
+written from it, and the labels in any M4A), and tags that could not be read are named as such. **The channel layout is
 kept**: a WAV of more than two channels written from a file that names their speakers (a
 `WAVE_FORMAT_EXTENSIBLE` mask, a FLAC's channel count or its
 `WAVEFORMATEXTENSIBLE_CHANNEL_MASK`) is `WAVE_FORMAT_EXTENSIBLE` with that mask, a FLAC gets the
 comment; a file that names none gets none made up. **What a lossy format's mix loses** is named
 there too: more than two channels, a rate above 48 kHz; not when the lossy file is saved into
-itself. **Carried places**: when an edit moved the sound or changed its length, the `smpl`,
-`bext` and `acid` chunks carried with their old places are named (`new places for its smpl
-chunks`), which refuses no save. A label range's file follows the same rule as a render. The editor's Save says which tags make it a
+itself. **Carried places**: labels, a WAV's cue points and the chapters of the other formats, are written where
+the edit moved them (audio.md, Labels). Where an edit moved the sound or changed its length, a place it cannot follow is left out
+and named: a WAV's loops (`smpl`) and a FLAC's cue sheet. `bext` and `acid` hold more than a place (the origin, the
+tempo): they are carried and named (`new places for its acid chunks`). None of this refuses a save. A label range's file follows the same rule as a render. The editor's Save says which tags make it a
 Save As (`infoNotWritten`) before the picker opens, and nothing for a coding not written here. Acceptance
 (`packages/audio-core/tests/sound-loss.test.ts`): `its loops, broadcast data and other chunks go
 into a WAV encoded from it, byte for byte`, `a WAV with a channel mask keeps it in a WAV and in
