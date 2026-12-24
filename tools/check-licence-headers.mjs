@@ -18,7 +18,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-import { ENGINES, vendorCommit } from './upstream.mjs'
+import { ENGINES, folderOf, vendorCommit } from './upstream.mjs'
 
 /** The GenOffice clone base (UPSTREAM.md): its commit in this repository's history, then the
  * upstream commit with the same tree, for a checkout that has the `upstream` remote. */
@@ -162,7 +162,7 @@ export function check(cwd, bases = BASES) {
   for (const engine of ENGINES) {
     const vendor = vendorCommit(cwd, engine)
     if (!vendor) continue
-    const ours = files.filter((path) => path.startsWith(`packages/${engine}/`))
+    const ours = files.filter((path) => path.startsWith(folderOf(engine)))
     for (const path of ours) baseTexts.delete(path)
     for (const [path, text] of readBase(cwd, vendor.commit, ours)) baseTexts.set(path, text)
   }
