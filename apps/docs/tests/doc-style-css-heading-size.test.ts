@@ -56,7 +56,7 @@ it('present empty run defaults keep the 10pt fallback', async () => {
   expect(docStyleCss(parsed)).toContain('font-size:10pt')
 })
 
-it('document defaults without run properties are Times New Roman 10pt, their paragraph defaults kept', async () => {
+it("document defaults without run properties are Word's own, Aptos 12pt, their paragraph defaults kept", async () => {
   const parsed = await parseDocx(
     await buildDocx({
       bodyXml: '<w:p><w:r><w:t>Text</w:t></w:r></w:p>',
@@ -65,8 +65,8 @@ it('document defaults without run properties are Times New Roman 10pt, their par
     }),
   )
   expect(parsed.docDefaults).toMatchObject({
-    sizeHalfPoints: 20,
-    asciiFont: 'Times New Roman',
+    sizeHalfPoints: 24,
+    asciiFont: 'Aptos',
     spaceAfterTwips: 0,
   })
   expect(parsed.docDefaults?.lineRawTwips).toBeUndefined()
