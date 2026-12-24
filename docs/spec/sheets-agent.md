@@ -212,7 +212,7 @@ answer "not available headless … use the GladOffice app".
   `setFilterCriteria`) takes the local engine's result, the batch's edits applied
   (`withFormulaValues`); the file's stored results are not read. The op is refused, the cells
   named, where the engine gives an error, where the formula holds what the engine cannot
-  compute, as `sheet check` finds it (`dropBeyondEngine`: `=IFERROR(AGGREGATE(…),0)` is 0 there, and `=C2*2` over it 0 too),
+  compute, as `sheet check` finds it (`countedResults`: `=IFERROR(AGGREGATE(…),0)` is 0 there, and `=C2*2` over it 0 too),
   or where the batch has moved rows, columns or sheets; it never reads an empty value. A filter
   takes an error as a value like any other. `sortRange` keys, pivots, charts and
   `convertToValues` leave out the same formulas (`computedValues`). Acceptance (`packages/cli/tests/xlsx-op-values.test.ts`):

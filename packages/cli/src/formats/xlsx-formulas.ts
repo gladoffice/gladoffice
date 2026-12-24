@@ -10,9 +10,11 @@ import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { extractFunctionNames } from '@gladoffice/sheets-core/formula-functions'
 import { XlsxEngineClient } from './xlsx-engine'
 import { CliError, EXIT } from '../result'
+import { formulaReads, type Read } from './xlsx-formula-reads'
 import {
   type Scalar,
   INDEXING_DEADLINE_MS,
+  type OpenedWorkbook,
   type RecalcResult,
   withSidecar,
   withOpenWorkbook,
@@ -256,39 +258,28 @@ export async function computeFormulaCells(
   // the workbook opens once for every sheet
   await withOpenWorkbook(path, async (client, wb) => {
     if ((await arrayFormulaCells(client, wb)).length) return
-    const read: ReadResult[] = []
-    for (const [sheet, cells] of cellsBySheet) {
-      const wanted = new Set(cells.map((c) => `${c.row}|${c.column}`))
-      const results = new Map<string, { isError: boolean; formatted: string } | undefined>()
-      out.set(sheet, results)
-      let found: RecalcResult['cells']
-      try {
-        found = await recalcCellsAt(client, path, sheet, cells)
-      } catch (error) {
-        // a workbook the formula engine cannot load: its formulas stay not evaluated
-        if (/Formula engine import failed/.test(String(error))) return
-        throw error
-      }
-      for (const cell of found) {
-        const key = `${cell.row}|${cell.column}`
-        if (!wanted.has(key)) continue
-        const { row, column, formatted } = cell
-        const drop = () => results.set(key, undefined)
-        if (isEngineGap(formatted)) drop()
-        else {
-          results.set(key, { isError: cell.isError === true, formatted })
-          read.push({ sheet, row, column, formatted, drop })
-        }
-      }
+    let counted: Awaited<ReturnType<typeof countedResults>>
+    try {
+      counted = await countedResults(client, path, wb, await workbookFormulas(client, wb))
+    } catch (error) {
+      // a workbook the formula engine cannot load: its formulas stay not evaluated
+      if (/Formula engine import failed/.test(String(error))) return
+      throw error
     }
-    await dropBeyondEngine(client, path, await workbookFormulas(client, wb), read)
+    for (const [sheet, cells] of cellsBySheet)
+      out.set(
+        sheet,
+        new Map(
+          cells.map(({ row, column }) => {
+            const cell = counted.get(cellAt({ sheet, row, column }))
+            const result = cell && { isError: cell.isError === true, formatted: cell.formatted }
+            return [`${row}|${column}`, result]
+          }),
+        ),
+      )
   })
   return out
 }
-
-/** A reference over several sheets (`Jan:Mar!A1`) or into another workbook, which the engine cannot read. */
-const UNREAD_REFERENCE =
-  /'[^'!]*[:[][^'!]*'!|\[\d+\][^!\s(),]*!|(?<![!\p{L}\p{N}_.$])[\p{L}_][\p{L}\p{N}_.]*:[\p{L}_][\p{L}\p{N}_.]*!/u
 
 interface CellAt {
   sheet: string
@@ -296,12 +287,12 @@ interface CellAt {
   column: number
 }
 type RecalcEdit = CellAt & { input: string }
-/** A result to check: as the engine shows it, and what takes it back. */
-type ReadResult = CellAt & { formatted: string; drop: () => void }
+
+export const cellAt = ({ sheet, row, column }: CellAt) => `${sheet.toLowerCase()}|${row}|${column}`
 
 async function workbookFormulas(
   client: XlsxEngineClient,
-  wb: { sessionId: string; sheets: readonly { id: string; name: string }[] },
+  wb: OpenedWorkbook,
 ): Promise<(CellAt & { formula: string })[]> {
   const out: (CellAt & { formula: string })[] = []
   for (const sheet of wb.sheets)
@@ -310,71 +301,88 @@ async function workbookFormulas(
   return out
 }
 
-/** A number of each sign, which no result is by chance, and an error, which a condition passes on. */
-const PROBES = ['987654321.5', '-987654321.5', '=NA()']
-
-/**
- * Drops the results that rest on a formula the engine cannot compute, whatever it answers:
- * `IFERROR` and the like make a plain value of a function it lacks or a reference it cannot
- * read. A function is unknown to it when `=NAME()` in a free row answers `#NAME?`; a result
- * rests on such a formula when it moves with what stands in the formula's cell. `formulas` are
- * the whole workbook's, `edits` what the results were read with.
- */
-export async function dropBeyondEngine(
+/** The functions the engine lacks: `=NAME()` in a free row answers `#NAME?`. */
+async function missingFunctions(
   client: XlsxEngineClient,
   path: string,
-  formulas: readonly (CellAt & { formula: string })[],
-  read: readonly ReadResult[],
-  edits: readonly RecalcEdit[] = [],
-): Promise<void> {
-  if (!read.length) return
-  const names = [...new Set(formulas.flatMap(({ formula }) => extractFunctionNames(formula)))]
-  const sheet = formulas[0]?.sheet ?? ''
+  sheet: string,
+  names: readonly string[],
+): Promise<Set<string>> {
+  if (!names.length) return new Set()
   const row = 1_048_575
   const range = { startRow: row, endRow: row, startColumn: 0, endColumn: names.length - 1 }
-  const calls = names.map((name, column) => ({ sheet, row, column, input: `=${name}()` }))
-  const { cells } = names.length
-    ? ((await client.recalcCells({
-        path,
-        edits: calls,
-        reads: [{ sheet, range }],
-      })) as RecalcResult)
-    : { cells: [] }
-  const missing = new Set(
+  const edits = names.map((name, column) => ({ sheet, row, column, input: `=${name}()` }))
+  const reads = [{ sheet, range }]
+  const { cells } = (await client.recalcCells({ path, edits, reads })) as RecalcResult
+  return new Set(
     cells.flatMap((c) => (c.formatted === UNKNOWN_FUNCTION_RESULT ? names[c.column]! : [])),
   )
-  const gaps = formulas.filter(
-    ({ formula }) =>
-      UNREAD_REFERENCE.test(formula.replace(/"(?:[^"]|"")*"/g, '""')) ||
-      extractFunctionNames(formula).some((name) => missing.has(name)),
-  )
-  if (!gaps.length) return
-  const at = (cell: CellAt) => `${cell.sheet}|${cell.row}|${cell.column}`
-  const gapKeys = new Set(gaps.map(at))
-  // each request carries every edit: more than one takes cannot be probed, so nothing is trusted
-  const probed = edits.length + gaps.length <= RECALC_EDIT_CAP
-  let left = read.filter((cell) => {
-    if (probed && !gapKeys.has(at(cell))) return true
-    cell.drop()
-    return false
+}
+
+/**
+ * The engine's results that count, by `cellAt`: those that rest on no cell it cannot compute,
+ * whatever it answers, as `IFERROR` and the like make a plain value of one. It cannot compute a
+ * formula that it does not parse, that has a function it lacks or a reference it cannot read
+ * (formulaReads), or that reads such a cell, straight or through others. `formulas` are the whole
+ * workbook's, the `edits` applied.
+ */
+export async function countedResults(
+  client: XlsxEngineClient,
+  path: string,
+  wb: OpenedWorkbook,
+  formulas: readonly (CellAt & { formula: string })[],
+  edits: readonly RecalcEdit[] = [],
+): Promise<Map<string, RecalcResult['cells'][number]>> {
+  const results = new Map<string, RecalcResult['cells'][number]>()
+  if (!formulas.length) return results
+  for (const { name } of wb.sheets) {
+    const own = formulas.filter((cell) => cell.sheet === name)
+    for (const cell of await recalcCellsAt(client, path, name, own, edits))
+      if (!isEngineGap(cell.formatted)) results.set(cellAt({ ...cell, sheet: name }), cell)
+  }
+  const names = [...new Set(formulas.flatMap(({ formula }) => extractFunctionNames(formula)))]
+  const missing = await missingFunctions(client, path, formulas[0]!.sheet, names)
+
+  // the cells without a result that counts: a byte for each row, by sheet and column
+  const rows = 1 + formulas.reduce((most, { row }) => Math.max(most, row), 0)
+  const gaps = new Map<string, Map<number, Uint8Array>>()
+  const drop = (cell: CellAt) => {
+    results.delete(cellAt(cell))
+    const sheet = cell.sheet.toLowerCase()
+    const columns = gaps.get(sheet) ?? new Map<number, Uint8Array>()
+    const marks = columns.get(cell.column) ?? new Uint8Array(rows)
+    marks[cell.row] = 1
+    gaps.set(sheet, columns.set(cell.column, marks))
+  }
+  const holdsGap = (read: Read) => {
+    if (read === 'any') return gaps.size > 0
+    const { startRow, endRow, startColumn, endColumn } = read.area
+    return [...(gaps.get(read.sheet) ?? [])].some(
+      ([column, marks]) =>
+        column >= startColumn &&
+        column <= endColumn &&
+        marks.subarray(startRow, endRow + 1).includes(1),
+    )
+  }
+  const readsOf = formulaReads(wb)
+  let left = formulas.flatMap((cell) => {
+    const computed =
+      results.has(cellAt(cell)) &&
+      !extractFunctionNames(cell.formula).some((name) => missing.has(name))
+    const reads = computed ? readsOf(cell.formula, cell.sheet) : undefined
+    if (!reads) drop(cell)
+    return reads ? [{ ...cell, reads }] : []
   })
-  for (const input of PROBES) {
-    const all = [
-      ...edits.filter((edit) => !gapKeys.has(at(edit))),
-      ...gaps.map((gap) => ({ sheet: gap.sheet, row: gap.row, column: gap.column, input })),
-    ]
-    const now = new Map<string, string>()
-    for (const name of new Set(left.map((cell) => cell.sheet))) {
-      const own = left.filter((cell) => cell.sheet === name)
-      for (const cell of await recalcCellsAt(client, path, name, own, all))
-        now.set(at(cell), cell.formatted)
-    }
-    left = left.filter((cell) => {
-      if (now.get(at(cell)) === cell.formatted) return true
-      cell.drop()
-      return false
+  // until a round finds no more, each the other way round: a chain runs down a sheet or up
+  for (let before = gaps.size ? Infinity : left.length; left.length < before;) {
+    before = left.length
+    left = left.reverse().filter((cell) => {
+      const rests = cell.reads.some(holdsGap)
+      if (rests) drop(cell)
+      return !rests
     })
   }
+  return results
 }
 
 /** A result that says the engine could not compute the formula, not what the formula gives. */
@@ -451,8 +459,6 @@ export function boundingBox(cells: readonly { row: number; column: number }[]): 
 
 /** The sidecar rejects a recalc read above this many cells per request (recalc.rs MAX_RECALC_READ_CELLS). */
 export const RECALC_CELL_CAP = 20_000
-/** The edits it takes in one request (MAX_RECALC_EDITS). */
-const RECALC_EDIT_CAP = 10_000
 
 /** Splits a rectangle into row (and, for very wide ranges, column) bands that each fit the cap. */
 export function recalcBands(bounds: Bounds, cap = RECALC_CELL_CAP): Bounds[] {
@@ -564,18 +570,19 @@ export async function computedValues(
         { arrayFormulas: arrays },
         { reason: 'unsupported' },
       )
-    const read: ReadResult[] = []
+    const counted = await countedResults(client, path, wb, await workbookFormulas(client, wb))
     for (const cell of await recalcRange(client, path, sheet, bounds)) {
       const { row, column, formatted, isFormula } = cell
-      const key = `${row}|${column}`
-      out.set(key, {
-        value: cell.number ?? (formatted === '' ? null : formatted),
-        isError: cell.isError === true,
-      })
-      const drop = () => out.set(key, { value: UNKNOWN_FUNCTION_RESULT, isError: true })
-      if (isFormula) read.push({ sheet, row, column, formatted, drop })
+      out.set(
+        `${row}|${column}`,
+        isFormula && !counted.has(cellAt({ sheet, row, column }))
+          ? { value: UNKNOWN_FUNCTION_RESULT, isError: true }
+          : {
+              value: cell.number ?? (formatted === '' ? null : formatted),
+              isError: cell.isError === true,
+            },
+      )
     }
-    await dropBeyondEngine(client, path, await workbookFormulas(client, wb), read)
   })
   return out
 }

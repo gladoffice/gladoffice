@@ -689,11 +689,11 @@ it('sheet check does not take the result of a formula that reads one the engine 
     issues: { code: string; path: string; context?: string }[]
   }
   const of = (code: string) => issues.filter((i) => i.code === code)
-  expect(of('formula_not_evaluated').map((i) => i.context)).toEqual(['B1, C1, D1'])
+  expect(of('formula_not_evaluated').map((i) => i.context)).toEqual(['B1, C1, D1, F1'])
   expect(of('formula_error').map((i) => i.path)).toEqual(['table!E1'])
 })
 
-it('sheet check reads only the cells of formulas without a stored result', async () => {
+it('sheet check reads runs of adjacent cells, never the rectangle around them', async () => {
   const { rowRuns } = await import('../src/formats/xlsx-formulas')
   expect(
     rowRuns([

@@ -10,7 +10,13 @@ import {
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { WorkbookSnapshot } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { type RecalcResult, withOpenWorkbook } from './xlsx'
-import { arrayFormulaCells, dropBeyondEngine, isEngineGap, recalcBands } from './xlsx-formulas'
+import {
+  arrayFormulaCells,
+  cellAt,
+  countedResults,
+  isEngineGap,
+  recalcBands,
+} from './xlsx-formulas'
 import { editedCells } from './xlsx-gateway-ops'
 
 interface BatchState {
@@ -61,12 +67,12 @@ export async function engineResults(
           formula ? [{ sheet: name, ...parseAddress(address), formula }] : [],
         ),
       )
-    const read = cells.flatMap((c, i) => {
-      const drop = () => void (cells[i] = { ...c, isError: true, formatted: '#NAME?' })
-      return c.isFormula ? [{ ...c, sheet, drop }] : []
-    })
-    await dropBeyondEngine(client, sourcePath!, formulas, read, edits)
-    return cells
+    const counted = await countedResults(client, sourcePath!, wb, formulas, edits)
+    return cells.map((c) =>
+      c.isFormula && !counted.has(cellAt({ ...c, sheet }))
+        ? { ...c, isError: true, formatted: '#NAME?' }
+        : c,
+    )
   })
   return new Map(results.map((c) => [formatAddress(c.row, c.column), c]))
 }
