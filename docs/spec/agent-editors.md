@@ -1929,6 +1929,11 @@ series: [{name, values}]}`), and a picture that is a clip or a 3D model says so
   (`media: "video" | "audio" | "model3d"`). Acceptance: `slides read --full gives chart
 data` (same file), `slides read --full says which pictures are clips or 3D models`
   (`packages/cli/tests/slides-ops-media.test.ts`).
+- **`slides read`** lists what the SmartArt ops and `setAction` name: a diagram's items
+  (`diagram: {edit: "all" | "text", items: [{node, id?, text, children?}]}`) and the deck's
+  `customShows` (`[{id, name, slideIndexes}]`, when it has any). Acceptance: `slides read lists
+a diagram's items as editSmartArtNode names them` (`packages/cli/tests/slides-ops-tables.test.ts`),
+  `slides read lists the custom shows an action links to` (same file).
 - **`setChart`** is a documented op of the table group with a validated patch: `kind`,
   `barDir`, `categories`, `series`, `title`, `colorScheme`, `legend`, `dataLabels`,
   `fontSize`, `color`, `fontFamily`, `gridlines`, `catAxisTitle`, `valAxisTitle`, `gapWidthPct`, `holeSizePct`,

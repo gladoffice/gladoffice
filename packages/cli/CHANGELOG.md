@@ -50,6 +50,7 @@
 
 ### Added
 
+- `slides read` (MCP `slides_read`) lists a SmartArt diagram's items, each with the `node` and the `id` that `editSmartArtNode` takes, and whether all of the diagram can be edited or its text only (`diagram: { edit: "all" | "text", items }`); and the deck's custom shows, whose `id` a `setAction` link names (`customShows`).
 - `slides apply` (MCP `slides_apply`) on a real SmartArt diagram: `convertToSmartArt` makes one of a text box, `editSmartArtNode` adds, moves, renames and deletes its items, `setSmartArtLayout`, `setSmartArtDirection`, `setSmartArtBranch`, `setSmartArtColors` and `setSmartArtStyle` change it, `resetSmartArt` takes its formatting off and `convertSmartArt` turns it into shapes or text; `addSmartArt` with `real: true` writes one. Also `rerouteConnectors`, `mergeShapes`, `setAction`, `setTableCellTextDirection` and `setTableCellMargins`.
 - `--password` for an encrypted file in `merge`, `inspect` and `clean`, and MCP `password` in `merge`, `inspect`, `clean` and `export`; what `merge` and `clean` write is encrypted under the same password. A workbook under Excel's own password, which Excel opens without asking, opens without `--password` in every command and keeps it.
 - `convert` of an encrypted file (and `export`, which runs it) says that what it wrote has no password: `detail.password_removed` and the warning `password_removed`. `export` without `--to` says `detail.encrypted` and puts `--password <pw>` in each command line.
