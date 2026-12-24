@@ -2452,9 +2452,9 @@ saves its drawing and undoes`.
   `a recalculation keeps the caret and the help of a formula edited in the formula bar`,
   `an outside write to the cell being edited is kept when the edit ends`,
   `an existing formula opens help from the formula bar after language changes`.
-- **Function suggestions.** The list shown while a function name is typed takes Tab, Enter
-  and the arrows from the moment it shows. Univer listened only after the browser had drawn
-  it, so on a slow computer Tab entered `=SUM` as it stood (#NAME?) and moved to the next
+- **Function suggestions.** The list shown while a function name is typed takes Tab, the
+  arrows and, for a row they chose, Enter from the moment it shows. Univer listened
+  only after the browser had drawn it, so on a slow computer Tab entered `=SUM` as it stood (#NAME?) and moved to the next
   cell; the same patch closes that gap (2026-12-22; E2E, `sheets-formulas.spec.ts`:
   `Tab accepts a function from the moment the list shows it`). The list follows the text
   300 ms after the last key. It takes keys only while the formula and the caret are still
@@ -2464,9 +2464,18 @@ leave a formula typed on past its suggestions as it is`).
   Until the list has followed the last key, Tab after a typed function name puts in the first
   row the list would show for it (`function-completion.ts`), as Excel does; before, `=SUM` and a
   quick Tab gave #NAME?. A constant (`TRUE`), a name the workbook defines and a reference stay
-  as typed, and after Escape Tab enters the text. Enter is not changed: it enters the formula
-  until the list shows (2026-12-23; `Tab completes the function just typed, before the list has
-followed the last key`).
+  as typed, and after Escape Tab enters the text (2026-12-23; `Tab completes
+the function just typed, before the list has followed the last key`).
+  Enter enters the formula and moves on, also while the list shows, as in Excel: it accepts a
+  row only when the up or down arrow has chosen one in that list (down, then up, chooses the
+  first). Before, `=TRUE`, a pause and Enter gave `=TRUE(`, and a defined name `Price` the
+  function PRICE. Tab accepts the first row, or the one chosen; a click accepts its row;
+  Escape closes the list and keeps the text; the list stays closed until the formula or the
+  caret changes (Shift+Enter or the end of a composition just before opened it again). A new list starts at
+  its first row again (2026-12-23; `Enter enters the formula while the suggestions show, unless the arrows chose
+one`; `Suggestions in the formula bar, by mouse and during an IME composition`). The 300 ms
+  stay: until the list shows, Tab keeps `=TRUE` or a defined name as typed, and with the list
+  it accepts the first row, so a faster list would change those quick entries.
 - **Language and theme.** The chrome reads the language from its store; the island
   runtime's `gladoffice-lang-changed` event updates it in the same frame as the React
   dictionaries. Colours come from the tokens, so the theme switch needs no code.
