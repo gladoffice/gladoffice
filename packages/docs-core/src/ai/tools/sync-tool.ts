@@ -11,7 +11,7 @@ import { validateFontFields } from '../ops/validate'
 import type { HfTextStyle } from '../../editor/hf-text'
 import { hfPictureInput } from '../hf-access'
 import { findText, textOutsideBody } from '../find-tool'
-import { rewriteRefusal } from '../held-marks'
+import { rewriteRefusal, selectionRefusal } from '../held-marks'
 import { BREAK_KINDS, runBreakCommand, type BreakKind } from '../break-tool'
 import { setDesign } from '../design-tool'
 import { setTrackChanges } from '../track-mode'
@@ -282,6 +282,8 @@ export function executeSyncTool(
         for (const m of n.marks ?? []) marks = schema.markFromJSON(m).addToSet(marks)
         return schema.text(n.text ?? '', marks)
       })
+      const refusal = track ? null : selectionRefusal(doc, range.from, range.to, nodes)
+      if (refusal) return fail(t('aiSumReplaceSelection'), refusal)
       const blockIndex = blockNumber(doc, $from.index(0))
       const oldText = doc.textBetween(range.from, range.to, ' ', ' ')
       replaceInlineRange(editor, range.from, range.to, nodes, track)

@@ -3,6 +3,7 @@
 // would drop them (docs/spec/docs-shared-agent.md, Marks a rewrite would lose).
 import type { Editor, JSONContent } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
+import { blockNumber } from './block-numbers'
 
 export const REVISION_ATTRS = [
   'blockRevision',
@@ -100,7 +101,22 @@ export function rewriteRefusal(
       if (at >= 0 && key !== name) kept.splice(at, 1)
       return at < 0
     })
-    if (gone.length) lost.push(`block ${i}: ${names(gone).join(', ')}`)
+    if (gone.length)
+      lost.push(`block ${blockNumber(editor.state.doc, i)}: ${names(gone).join(', ')}`)
   }
   return lost.length ? marksRefusal(lost.join('; ')) : null
+}
+
+/** The refusal of an untracked replace_selection inside one paragraph; `nodes` is its new text. */
+export function selectionRefusal(doc: PmNode, from: number, to: number, nodes: PmNode[]) {
+  const $from = doc.resolve(from)
+  const { parent, parentOffset: start } = $from
+  const end = start + to - from
+  const stays = heldMarks([parent.cut(0, start), parent.cut(end), ...nodes])
+  const lost = held(parent.slice(start, end).content.content).filter(
+    // each tracked change counts, a note or a comment only by its name
+    ({ name, key }) => key !== name || !stays.includes(name),
+  )
+  const block = blockNumber(doc, $from.index(0))
+  return lost.length ? marksRefusal(`block ${block}: ${names(lost).join(', ')}`) : null
 }

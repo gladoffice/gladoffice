@@ -849,6 +849,43 @@ describe('partial selection: context markers and replace_selection', () => {
     expect(editor.state.doc.child(1).attrs.aiChanged).toBe(false)
   })
 
+  it('replace_selection refuses to drop a note, a comment or a tracked change inside the selection, and names them', async () => {
+    const marked = (words: string, type: string, attrs: Record<string, unknown>) => ({
+      type: 'text',
+      text: words,
+      marks: [{ type, attrs }],
+    })
+    const note = { type: 'docNoteRef', attrs: { kind: 'footnote', id: '2', num: 1 } }
+    const comment = marked('fell', 'comment', { ids: '0' })
+    const inserted = marked('fell', 'ins', { author: 'Anna', date: '' })
+    const replace = async (content: JsonNode[], to: number, track?: { author: string }) => {
+      const editor = createEditor([
+        { type: 'docParagraph', content: [...content, text(' again.')] },
+      ])
+      const before = editor.state.doc
+      editor.commands.setTextSelection({ from: 1, to })
+      const call = { id: 'h', name: 'replace_selection', input: { html: 'New' } }
+      const exec = await executeTool(editor, call, NUM_IDS, track)
+      if (exec.isError) expect(editor.state.doc).toBe(before)
+      return exec.isError ? exec.output : editor.state.doc.textContent
+    }
+    const refused = 'nothing was changed: the new text would delete what the old text holds'
+    const held: Array<[JsonNode, number, string]> = [
+      [note, 8, 'footnote 2'],
+      [comment, 11, 'comment 0'],
+      [inserted, 11, 'tracked changes by Anna'],
+    ]
+    for (const [node, to, name] of held) {
+      const content = [text('Costs '), node]
+      expect(await replace(content, to)).toContain(`${refused} (block 0: ${name})`)
+      // a tracked replacement keeps the old text with all it holds, struck through
+      expect(await replace(content, to, { author: 'AI' })).toContain('New')
+    }
+    // part of a comment's words, and all of them: the comment stays
+    expect(await replace([text('Costs '), comment], 9)).toBe('Newll again.')
+    expect(await replace([comment], 5)).toBe('New again.')
+  })
+
   it('replace_selection run: Undo restores the original text of the frozen span', async () => {
     const editor = createEditor(fixture())
     const before = editor.getJSON()
