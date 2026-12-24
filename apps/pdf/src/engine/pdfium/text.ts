@@ -2,8 +2,9 @@
 /** Text extraction helpers built on FPDFText_*; also used by search (M4). */
 import type { PdfDocument } from './document';
 import type { Rect } from './links';
-import type { Matrix } from './page-images';
-import { readF32, readF64, readUtf8, withAlloc } from './memory';
+import { heapU8, readF32, readF64, readUtf8, withAlloc } from './memory';
+import { objectBounds } from './objects';
+import { compose, IDENTITY, matrix, placed, type Matrix } from './page-images';
 
 /** FPDFPageObj_GetType values. */
 export const FPDF_PAGEOBJ_TEXT = 1;
@@ -12,8 +13,8 @@ export const FPDF_PAGEOBJ_IMAGE = 3;
 export const FPDF_PAGEOBJ_FORM = 5;
 
 type Box = [number, number, number, number];
-/** The text render mode without ink, and from four on the same with the text added to the clip. */
-const INVISIBLE = 3;
+/** An OCR layer's letters have no ink, and PDFium gives them a height of 0.01 points. */
+const NO_INK = 0.05;
 
 /** Run `fn` with a loaded FPDF_TEXTPAGE, closing it afterwards. */
 export function withTextPage<T>(doc: PdfDocument, index: number, fn: (textPage: number) => T): T {
@@ -44,69 +45,93 @@ export function extractPageText(doc: PdfDocument, index: number): string {
   });
 }
 
-/** A character of a page. */
-export interface Letter {
-  text: string;
-  /**
-   * In page space: of the ink; for a space, and for invisible text, which has none, of the place
-   * it takes. Null where PDFium knows none.
-   */
-  box: Rect | null;
-  /** The unit square onto the place it takes, ascent to descent, however the text is turned. */
-  place: Matrix;
-  /** Invisible text, as OCR lays it over a scan. */
-  hidden: boolean;
-}
-
-/** Where a character is: all that marks, covers or finds text asks here. */
-export function letterAt({ m }: PdfDocument, textPage: number, index: number): Letter {
-  return withAlloc(m, 32, (p) => {
-    const code = m.FPDFText_GetUnicode(textPage, index);
-    const text = code && code <= 0x10ffff ? String.fromCodePoint(code) : '';
-    const object = m.FPDFText_GetTextObject(textPage, index);
-    const hidden = !!object && m.FPDFTextObj_GetTextRenderMode(object) % 4 === INVISIBLE;
-    let box: Rect | null = null;
-    if (m.FPDFText_GetLooseCharBox(textPage, index, p)) {
-      const [left, top, right, bottom] = [0, 4, 8, 12].map((at) => readF32(m, p + at)) as Box;
-      box = { left, right, bottom, top };
-    }
-    const { left = 0, bottom = 0, right = 0, top = 0 } = box ?? {};
-    let place: Matrix = [right - left, 0, 0, top - bottom, left, bottom];
-    const font = object && m.FPDFTextObj_GetFont(object);
-    const size = m.FPDFText_GetFontSize(textPage, index);
-    if (
-      box &&
-      font &&
-      m.FPDFFont_GetAscent(font, size, p + 24) &&
-      m.FPDFFont_GetDescent(font, size, p + 28) &&
-      m.FPDFText_GetMatrix(textPage, index, p)
-    ) {
-      const [a, b, x, y] = [0, 4, 8, 12].map((at) => readF32(m, p + at)) as Box;
-      const high = readF32(m, p + 24) - readF32(m, p + 28);
-      const [c, d] = [x * high, y * high];
-      // the loose box is the one around the place, so the advance is what the height leaves of it
-      const wide =
-        Math.abs(a) > Math.abs(b)
-          ? (right - left - Math.abs(c)) / Math.abs(a)
-          : (top - bottom - Math.abs(d)) / Math.abs(b);
-      const [e, f] = [left + right - a * wide - c, bottom + top - b * wide - d];
-      if (Number.isFinite(wide)) place = [a * wide, b * wide, c, d, e / 2, f / 2];
-    }
-    if (
-      text.trim() &&
-      !hidden &&
-      m.FPDFText_GetCharBox(textPage, index, p, p + 8, p + 16, p + 24)
-    ) {
-      const [left, right, bottom, top] = [0, 8, 16, 24].map((at) => readF64(m, p + at)) as Box;
-      if (right > left && top > bottom) box = { left, right, bottom, top };
-    }
-    return { text, box, place, hidden };
-  });
+/** Whether a text object leaves any ink, drawn by itself at `scale`. */
+function inked({ m, handle }: PdfDocument, page: number, object: number, scale: number): boolean {
+  const bitmap = m.FPDFTextObj_GetRenderedBitmap(handle, page, object, scale);
+  if (!bitmap) return false;
+  const at = m.FPDFBitmap_GetBuffer(bitmap);
+  const size = m.FPDFBitmap_GetStride(bitmap) * m.FPDFBitmap_GetHeight(bitmap);
+  const ink = heapU8(m)
+    .subarray(at, at + size)
+    .some((value) => value > 0);
+  m.FPDFBitmap_Destroy(bitmap);
+  return ink;
 }
 
 /**
- * The characters of a page in reading order. The page is read anew without its marks: PDFium
- * puts the whole of an /ActualText where the first text it stands for is.
+ * Which letters of a loaded page do not surely print themselves, as the recognized text of a scan:
+ * what draws them leaves no ink, or a picture drawn later covers them
+ * (docs/spec/editors/pdf.md, What redaction and Remove metadata take out).
+ */
+function hiddenLetters(doc: PdfDocument, page: number) {
+  const m = doc.m;
+  const pictures: Rect[] = [];
+  const drawn = new Map<number, { over: number; scale: number; ink?: boolean }>();
+  const walk = (count: number, at: (i: number) => number, outer: Matrix) => {
+    for (let i = 0; i < count; i++) {
+      const object = at(i);
+      const type = m.FPDFPageObj_GetType(object);
+      if (type === FPDF_PAGEOBJ_TEXT)
+        drawn.set(object, { over: pictures.length, scale: Math.hypot(outer[0], outer[1]) });
+      else if (type === FPDF_PAGEOBJ_IMAGE) pictures.push(placed(outer, objectBounds(doc, object)));
+      else if (type === FPDF_PAGEOBJ_FORM)
+        walk(
+          m.FPDFFormObj_CountObjects(object),
+          (j) => m.FPDFFormObj_GetObject(object, j),
+          compose(outer, matrix(doc, object)),
+        );
+    }
+  };
+  walk(m.FPDFPage_CountObjects(page), (i) => m.FPDFPage_GetObject(page, i), IDENTITY);
+  return (tp: number, i: number, { left, bottom, right, top }: Rect): boolean => {
+    const object = m.FPDFText_GetTextObject(tp, i);
+    const text = drawn.get(object);
+    if (!text) return true;
+    text.ink ??= inked(doc, page, object, text.scale);
+    const [x, y] = [(left + right) / 2, (bottom + top) / 2];
+    const covers = (p: Rect) => p.left < x && x < p.right && p.bottom < y && y < p.top;
+    return !text.ink || pictures.slice(text.over).some(covers);
+  };
+}
+
+/** A character, '' for one without a letter. */
+interface Letter {
+  text: string;
+  /** of the ink, or of the place for a space or a letter without ink; null where PDFium knows none */
+  box: Rect | null;
+  /** a letter that does not surely print itself */
+  hidden: boolean;
+}
+
+function lettersOf(doc: PdfDocument, page: number, tp: number, start: number, count: number) {
+  const m = doc.m;
+  const isHidden = hiddenLetters(doc, page);
+  return withAlloc(m, 32, (p) =>
+    Array.from({ length: Math.max(0, count) }, (_, k): Letter => {
+      const i = start + k;
+      const code = m.FPDFText_GetUnicode(tp, i);
+      const text = code && code <= 0x10ffff ? String.fromCodePoint(code) : '';
+      const letter = (box: Rect) => ({ text, box, hidden: !!text.trim() && isHidden(tp, i, box) });
+      if (text.trim() && m.FPDFText_GetCharBox(tp, i, p, p + 8, p + 16, p + 24)) {
+        const [left, right, bottom, top] = [0, 8, 16, 24].map((at) => readF64(m, p + at)) as Box;
+        if (right > left && top - bottom > NO_INK) return letter({ left, right, bottom, top });
+      }
+      if (!m.FPDFText_GetLooseCharBox(tp, i, p)) return { text, box: null, hidden: !!text.trim() };
+      const [left, top, right, bottom] = [0, 4, 8, 12].map((at) => readF32(m, p + at)) as Box;
+      return letter({ left, right, bottom, top });
+    }),
+  );
+}
+
+/** Whether any of `count` characters of a page from `start` on is hidden. */
+export const holdsHidden = (doc: PdfDocument, index: number, start: number, count: number) =>
+  withTextPage(doc, index, (tp) =>
+    lettersOf(doc, doc.page(index), tp, start, count).some(({ hidden }) => hidden),
+  );
+
+/**
+ * The characters of a page in reading order, their boxes in page space. The page is read anew
+ * without its marks: PDFium puts the whole of an /ActualText where the first text it stands for is.
  */
 export function readLetters(doc: PdfDocument, index: number): Letter[] {
   const m = doc.m;
@@ -121,35 +146,11 @@ export function readLetters(doc: PdfDocument, index: number): Letter[] {
   unmark(m.FPDFPage_CountObjects(page), (i) => m.FPDFPage_GetObject(page, i));
   const tp = m.FPDFText_LoadPage(page);
   try {
-    const count = Math.max(0, m.FPDFText_CountChars(tp));
-    return Array.from({ length: count }, (_, i) => letterAt(doc, tp, i));
+    return lettersOf(doc, page, tp, 0, m.FPDFText_CountChars(tp));
   } finally {
     m.FPDFText_ClosePage(tp);
     m.FPDF_ClosePage(page);
   }
-}
-
-/**
- * The boxes of letters run together into one bar per line: glyph boxes leave gaps and differ in
- * height. For black boxes only one mark's, so two nearby marks never black out the unselected
- * space between them.
- */
-export function lineBoxes(regions: Rect[]): Rect[] {
-  const boxes: Rect[] = [];
-  for (const r of [...regions].sort((a, b) => a.left - b.left)) {
-    const line = boxes.find(
-      (b) =>
-        Math.min(b.top, r.top) > Math.max(b.bottom, r.bottom) &&
-        r.left - b.right < Math.max(b.top - b.bottom, r.top - r.bottom),
-    );
-    if (!line) boxes.push({ ...r });
-    else {
-      line.bottom = Math.min(line.bottom, r.bottom);
-      line.right = Math.max(line.right, r.right);
-      line.top = Math.max(line.top, r.top);
-    }
-  }
-  return boxes;
 }
 
 export function extractDocumentText(doc: PdfDocument): string[] {

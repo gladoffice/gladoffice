@@ -7,11 +7,7 @@
 import { bidiRuns } from '@gladoffice/pdf-text/shaping';
 import type { PdfDocument } from '../pdfium/document';
 import { free, heapU8, withAlloc, writeBytes } from '../pdfium/memory';
-import { generateContent, insertObject } from '../pdfium/objects';
-import type { Letter } from '../pdfium/text';
 import { setCharcodesOn } from '../text/charcode/charcodeRegistry';
-
-export const TEXT_RENDER_MODE_INVISIBLE = 3;
 
 const TO_UNICODE = `/CIDInit /ProcSet findresource begin
 12 dict begin
@@ -82,27 +78,4 @@ export function glyphlessText(
   });
   if (!obj || !setCharcodesOn(m, obj, codes)) throw new Error('Cannot write the recognized text');
   return { obj, width: codes.length * size };
-}
-
-/** Write words as invisible text over the places of their letters, however these are turned. */
-export function addHiddenWords(doc: PdfDocument, pageIndex: number, words: Letter[][]): void {
-  const m = doc.m;
-  for (const word of words) {
-    const [a, b] = word[0]!.place;
-    // along the line: the first letter of a word may be its rightmost
-    const at = ({ place: [, , , , e, f] }: Letter) => a * e + b * f;
-    const places = [...word].sort((p, q) => at(p) - at(q)).map(({ place }) => place);
-    const [, , c, d, e, f] = places[0]!;
-    const [w, h, , , x, y] = places.at(-1)!;
-    // PDFium finds the lines of a page by the size of the text
-    const size = Math.hypot(c, d);
-    // too small to read, or to tell whether a mark is on it
-    if (size < 1) continue;
-    const { obj, width } = glyphlessText(doc, word.map(({ text }) => text).join(''), size);
-    const [across, up] = [(x + w - e) / width, (y + h - f) / width];
-    m.FPDFPageObj_Transform(obj, across, up, c / size, d / size, e, f);
-    m.FPDFTextObj_SetTextRenderMode(obj, TEXT_RENDER_MODE_INVISIBLE);
-    insertObject(doc, pageIndex, obj);
-  }
-  generateContent(doc, pageIndex);
 }

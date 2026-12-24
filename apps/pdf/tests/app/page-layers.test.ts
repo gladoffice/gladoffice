@@ -156,9 +156,8 @@ it('PDF text and redaction selections use semantic colours while markup keeps it
   }
 });
 
-it('PDF Mark text asks for a box where the place of the text on a scan cannot be told', async () => {
-  // invisible text beside the page's only picture
-  const draw = 'q 50 0 0 50 0 0 cm /Im Do Q BT /F1 24 Tf 3 Tr 100 100 Td (Secret) Tj ET';
+it('PDF Mark text over the hidden text of a scan marks nothing and asks for an area', async () => {
+  const draw = 'q 200 0 0 200 0 0 cm /Im Do Q BT /F1 24 Tf 3 Tr 100 100 Td (Secret) Tj ET';
   await open(
     buildClassicPdf(
       [
@@ -189,7 +188,7 @@ it('PDF Mark text asks for a box where the place of the text on a scan cannot be
   pointer(layer, 'pointermove', 160, 92);
   pointer(layer, 'pointerup', 160, 92);
   expect(toasts).toMatchObject([
-    { text: 'Drag a box to mark an area for redaction.', kind: 'error' },
+    { text: expect.stringMatching(/^This page is a scan.*Use Mark area/), kind: 'error' },
   ]);
   expect(readAnnotations(documentStore.getState().doc!, 0)).toEqual([]);
 });

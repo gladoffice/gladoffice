@@ -3,7 +3,7 @@
 import type { PdfDocument } from './document';
 import type { Rect } from './links';
 import { readF64, withAlloc, withUtf16 } from './memory';
-import { letterAt, lineBoxes, withTextPage } from './text';
+import { withTextPage } from './text';
 import { yieldToMain } from '@gladoffice/platform/yield-to-main';
 
 const FIND_MATCH_CASE = 1;
@@ -41,10 +41,6 @@ export function selectionRects(
 /** `selectionRects` on a text page already loaded. */
 function textPageRects(doc: PdfDocument, tp: number, start: number, count: number): Rect[] {
   const m = doc.m;
-  // PDFium's boxes are the ink's, a hairline for a layer of recognized text
-  const letters = Array.from({ length: count }, (_, i) => letterAt(doc, tp, start + i));
-  if (letters.some(({ hidden }) => hidden))
-    return lineBoxes(letters.flatMap(({ text, box }) => (text.trim() && box ? box : [])));
   const n = m.FPDFText_CountRects(tp, start, count);
   const out: Rect[] = [];
   withAlloc(m, 32, (p) => {

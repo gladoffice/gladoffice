@@ -373,32 +373,26 @@ command line (pdf-agent.md).
     crop box, turned back by the page's rotation. A page that JPEG or JPEG 2000 pictures fill for more than half, a scan or a photo, is
     stored as a JPEG again (quality 85; the app's own encoder, on the command line the local browser's), which is about its old size;
     every other page, and every page where no browser can make a JPEG, is stored without loss. Pictures that would come to
-    more than 500 MB, which no save can hold, are refused, after ten pages when those tell it, and nothing is changed. The words outside the marks go over it as new invisible text, as OCR writes
-    it, so the page can still be searched and copied from. Only a letter whose own place is known and outside every mark goes
-    there: letters are read from the drawing (`readLetters`), never from an `/ActualText`, as PDFium puts all the words of one where the
-    first text it stands for is (review, 2026-12-24). Text on hidden layers counts as text; the layers' drawings
-    go. Links, fields and notes that no mark touches stay.
-  - **Invisible text has a place, no ink** (review, 2026-12-24). A scan's layer of recognized text says where the print is
-    only roughly, so the box of its glyphs, a hairline or the ink of another font, is never used. The place of such a letter is
-    the quadrilateral of its font's ascent and descent and its own advance through its whole matrix, whatever way it is turned
-    (`letterAt`, the one function that marking, covering, selecting and searching ask).
-    - A text mark covers the box around that place, widened by a quarter of it below and at both ends and by a tenth above (`PRINT`),
-      which is about the full height of the line: Tesseract's layer leaves out what hangs below the line, and in ours a word without
-      tall letters stands lower than its print. A word is covered whole, also when only a part of it was chosen, as where its letters
-      are within it is a guess; Chinese and Japanese letters have even widths and are covered singly. A little of the words around may be covered too.
-    - A mark is on such a letter when it reaches the middle fifth of its place, so the words around stay searchable. A page on which a mark is
-      on invisible text always becomes a picture, and the words that stay are written back over their very places, turned as they were,
-      so a second redaction finds them where the first did.
-    - Where the place cannot be told (none, text smaller than a point or larger than the page, or a layer that is not on the
-      page's picture), the text redaction is refused and nothing is changed: the command line and the assistant say to redact the
-      area instead, and Mark text in the app says to drag a box.
+    more than 500 MB, which no save can hold, are refused, after ten pages when those tell it, and nothing is changed. No text is
+    written on it, also none that lay outside the marks: Recognize text makes the page searchable again. Links, fields and notes that no mark touches stay.
+  - **A hidden text layer never tells where the printed letters are, so nothing is placed or kept by it** (review, 2026-12-24).
+    A scan's recognized text lies only roughly over its print, by as much as a letter or a line in the layers that real programs write.
+    Three designs that derived the place of the print from it each left a part of a redacted word readable, and nothing in the file could tell when.
+    - Hidden is every letter that does not surely print itself (`hiddenLetters`): what draws it leaves no ink (an invisible
+      mode, a font without outlines, no opacity, clipped away), or its middle lies under a picture that is drawn later. In doubt it is
+      hidden. Text drawn visibly over a picture is ordinary text.
+    - A text mark takes ordinary text only. Mark text over any hidden letter makes no mark and says that the page is a scan and an area must be
+      drawn over the words; `pdf_redact_text` refuses such a phrase, names it and its page, and changes nothing.
+    - An area mark covers exactly the area. A marked page that holds any hidden letter becomes a picture, so its whole layer goes.
+  - Letters are read from the drawing (`readLetters`), never from an `/ActualText`, as PDFium puts all the words of one where the
+    first text it stands for is.
   - **A form field or note goes whole** when a mark touches it, or when it holds the marked words as whole words, on any page
     (redacting "5" leaves the field "1500.00" and a note on "paragraph 15"; in Chinese, Japanese, Korean, Thai, Lao, Khmer and
     Burmese, where spaces do not end every word, anywhere in the text), with its replies and its window. Every one that goes is
     named, a field by its name, a note by its page: in the toast, the assistant's answer and the warning `redacted_fields_and_notes`
     (review, 2026-12-24). A name that holds the marked words is given as its page.
-  - **The person is told which pages became pictures, and why**: the toast after Apply, the assistant's answer, and the
-    command line's and MCP's warning `redacted_page_became_picture`.
+  - **The person is told which pages became pictures without text, why, and that Recognize text makes them searchable again**: the
+    toast after Apply, the assistant's answer, and the command line's and MCP's warning `redacted_page_became_picture`.
   - **No other page changes**: a page's own text and paths are in its own contents, which PDFium writes anew; what pages can
     share (pictures, forms, patterns, tables of resources) is never written.
   - **Nothing that only the redacted parts used stays**: the save takes out of every table of resources (`/XObject`, `/Font`,
@@ -449,8 +443,8 @@ command line (pdf-agent.md).
   points): an area of `pdf_redact_area` outside it is refused, not counted as applied.
   `pdf_pages_list` (and `pdf read`'s page sizes) give each page's crop box as `box`
   (`left`, `bottom`, `right`, `top`), the space areas are given in.
-- **Convert affected pages to images** makes a picture of every redacted page, whatever its marks touch, and without the
-  invisible text: the person who ticks it wants no text there (the page's other annotations stay, as above).
+- **Convert affected pages to images** makes a picture of every redacted page, whatever its marks touch (the
+  page's other annotations stay, as above).
 - **Remove metadata** (`clearMetadata`, also Compress's Remove document metadata) clears
   the Info dictionary but Producer and removes every XMP metadata stream (of the
   document, its pages and pictures; not XMP inside a JPEG's own bytes), and the save is a full rewrite, so no earlier revision keeps the old Info.
@@ -477,9 +471,9 @@ from the saved file, or its place is named`; (`apps/pdf/tests/app/redaction-rema
 is left, whatever it touches, and no other page changes`, for every kind of content, alone and in forms, shared and
   not, protected and with an older revision; (`apps/pdf/tests/engine/redaction-shared.test.ts`): `a redaction
 changes nothing on another page`, for each thing pages can share; (`apps/pdf/tests/engine/redaction-picture.test.ts`): the
-  picture of a page (rotation, crop box, text, links); (`apps/pdf/tests/engine/redaction-letters.test.ts`): the words found under a mark
-  and those written on a picture; (`apps/pdf/tests/engine/redaction-scan.test.ts`): `no ink of a redacted word is left on a
-scan`, measured in the picture, for both layers, several scripts, slants and turns; command line
+  picture of a page (rotation, crop box, links); (`apps/pdf/tests/engine/redaction-letters.test.ts`): the words found under a mark;
+  (`apps/pdf/tests/engine/redaction-scan.test.ts`): `a phrase in hidden text is refused` and `an area on a scan covers
+exactly the area and leaves no hidden text`, for every kind of layer; command line
   (`apps/pdf/tests/app/pdf-headless-redact.test.ts`): `pdf apply refuses metadata removal on a
 signed source`, `pdf apply refuses an area outside the visible page`; assistant
   (`apps/pdf/tests/app/pdf-agent-redaction-area.test.ts`): `PDF agent refuses metadata removal

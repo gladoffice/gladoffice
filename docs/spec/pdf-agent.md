@@ -586,13 +586,13 @@ page moves and refuses text edits`, `apps/pdf/tests/engine/headless-edits.test.t
   properties, the XMP metadata, an attached file or on a page is named by its place, never removed,
   and a place that was not surely read is named as not searched: in the
   tool's answer, and in a batch as the warning `redacted_text_elsewhere`. A page whose marks touch more
-  than plain text and lines becomes a picture with searchable text: the warning
-  `redacted_page_became_picture` names it by its number at that op (editors/pdf.md, What redaction and
+  than plain text and lines, or that holds hidden text such as a scan's recognized words, becomes a picture without text: the
+  warning `redacted_page_became_picture` names it by its number at that op and says that `pdf_ocr` makes it searchable again (editors/pdf.md, What redaction and
   Remove metadata take out). Form fields and notes that a mark touches or that hold the text as whole words go too: the
   warning `redacted_fields_and_notes` names the fields, and the pages of the notes. A phrase `pdf_redact_text` cannot find names itself and
   the page and says why: not in the page's text, in the value of a named form field (a filled
   value is not page text: flatten the form first, `pdf_fields_flatten`, or redact the field's
-  area, `pdf_redact_area`), or found more than once (give more of the text around it). Tests
+  area, `pdf_redact_area`), in hidden text over a scan (redact the area), or found more than once (give more of the text around it). Tests
   (`apps/pdf/tests/engine/page-tools-redaction.test.ts`): `exact text redaction leaves a black
 box where the text was`, `exact text redaction names a phrase it cannot find, and a form
 field that holds it`. All three need the modify and
