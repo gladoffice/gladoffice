@@ -228,6 +228,8 @@ export function createPictureAgentSurface(
     let result: Awaited<ReturnType<typeof applyImageOps>>
     try {
       const late = await lateTexts(host.lang?.() ?? 'en')
+      // a stroke or a text those waits applied: refused before the batch works, an upscale say
+      run.check()
       result = await applyImageOps(doc, ops, { ...env(run), late, commit: run.commit })
     } finally {
       host.busy?.(false)

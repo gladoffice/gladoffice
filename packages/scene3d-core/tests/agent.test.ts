@@ -757,6 +757,53 @@ describe('the model library and pictures', () => {
     agent.dispose()
   })
 
+  test('a batch the person overtook while its model loaded builds nothing', async () => {
+    const build = vi.fn(buildRecipe)
+    const doc = SceneDoc.create({ buildRecipe: build })
+    const library = await fakeLibrary()
+    const { bytes } = library
+    library.bytes = async (id) => {
+      await doc.apply([{ op: 'add', id: 'mine', node: { kind: 'group' } }])
+      return bytes(id)
+    }
+    const agent = createSceneAgentSurface(doc, { library })
+    await agent.inspect({})
+    await agent.beginRun({ runId: 'r', attachmentIds: [] })
+    const ops = [
+      { op: 'add', node: { kind: 'recipe', recipe: TABLE } },
+      { op: 'add', node: { kind: 'model', library: 'kenney-test-box' } },
+    ]
+    const call = { id: 'c', name: 'model3d_apply', input: { ops } }
+    expect(await agent.execute({ runId: 'r', call })).toMatchObject({ ok: false, code: 'stale' })
+    expect(build).not.toHaveBeenCalled()
+    expect(doc.describe().map((node) => node.id)).toEqual(['mine'])
+    agent.dispose()
+  })
+
+  test('Stop ends the download of a library model, and the next run starts', async () => {
+    const doc = newDoc()
+    const library = await fakeLibrary()
+    let asked = false
+    library.bytes = (_id, signal) =>
+      new Promise((_, reject) => {
+        asked = true
+        signal?.addEventListener('abort', () => reject(signal.reason))
+      })
+    const agent = createSceneAgentSurface(doc, { library })
+    await agent.inspect({})
+    await agent.beginRun({ runId: 'r', attachmentIds: [] })
+    const ops = [{ op: 'add', node: { kind: 'model', library: 'kenney-test-box' } }]
+    const call = { id: 'c', name: 'model3d_apply', input: { ops } }
+    const adding = agent.execute({ runId: 'r', call })
+    await vi.waitFor(() => expect(asked).toBe(true))
+    agent.abortRun()
+    await adding
+    await agent.endRun({ runId: 'r' })
+    expect(await agent.beginRun({ runId: 'next', attachmentIds: [] })).toMatchObject({ ok: true })
+    expect(doc.describe()).toEqual([])
+    agent.dispose()
+  })
+
   test('model3d_library_search lists library models, and says when the library is not installed', async () => {
     const doc = newDoc()
     const library = await fakeLibrary()

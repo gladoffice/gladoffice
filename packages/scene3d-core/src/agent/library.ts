@@ -21,7 +21,7 @@ export interface ModelLibrary {
   /** the best matches of a query, at most `limit` */
   search(query: string, options?: { category?: string; limit?: number }): Promise<ModelLibraryHit[]>
   /** a library model's GLB; throws for an unknown id */
-  bytes(id: string): Promise<Uint8Array>
+  bytes(id: string, signal?: AbortSignal): Promise<Uint8Array>
 }
 
 export const LIBRARY_NOT_INSTALLED = 'the model library is not installed'

@@ -223,15 +223,13 @@ export function createSceneAgentSurface(
   /** each run's own steps of the history */
   const runs = new Map<string, Step[]>()
 
-  async function apply(
-    ops: unknown,
-    { id: runId, commit }: AgentSurfaceRun<string[]>,
-  ): Promise<ToolExecution> {
+  async function apply(ops: unknown, run: AgentSurfaceRun<string[]>): Promise<ToolExecution> {
     let own: Step | undefined
     const result = await applyOps(doc, ops, {
       recipes,
+      run,
       commit(record) {
-        commit(record)
+        run.commit(record)
         own = doc.done.at(-1)
       },
       ...(hooks.library ? { library: hooks.library } : {}),
@@ -242,7 +240,7 @@ export function createSceneAgentSurface(
         isError: true,
         summary: 'The edit was rejected',
       }
-    if (own) runs.set(runId, [...(runs.get(runId) ?? []), own])
+    if (own) runs.set(run.id, [...(runs.get(run.id) ?? []), own])
     return {
       mutated: true,
       output: JSON.stringify({ ...result, issues: checkScene(doc).length }),

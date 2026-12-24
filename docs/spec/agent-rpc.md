@@ -168,7 +168,9 @@ number is named anywhere:
     can act in between. A tool waits (for rows that stream in, a file, a recalculation) outside of
     it and commits each part of its change by itself; a write that waits inside is a type error and
     is refused when it runs. Everything outside of `commit` is the person's from the moment it
-    happens. So a tool that forgets it is refused at its next change, and overwrites nobody.
+    happens. So a tool that forgets it is refused at its next change, and overwrites nobody. A tool
+    that has waited and now starts long work (a picture's upscale, a 3D model to build) asks
+    `run.check()` first, so it is not refused only after all of it.
   - **Nobody's**, `nobody(change)`: what follows by itself from a change that was already counted as
     whose it was. It is saved, so it raises the revision, and only that. It covers the effect's own
     write and nothing made at the same time. A person's change taken for one of these would be

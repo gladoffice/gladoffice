@@ -28,14 +28,14 @@ const FILES: Record<string, { name: string; bytes: Uint8Array }> = {
 }
 const reads: AgentAttachmentRequest[] = []
 
-function open() {
+function open(finish: (doc: PictureDoc) => void = () => {}) {
   const doc = new PictureDoc(40, 30, solid(40, 30, [0, 0, 255, 255]))
   const surface = createPictureAgentSurface({
     doc: () => doc,
     colors: () => ({ foreground: '#000000', background: '#ffffff' }),
     readsPictures: () => false,
     selectionChanged: () => {},
-    finishPending: () => {},
+    finishPending: () => finish(doc),
     undo: () => doc.undo(),
     agentHost: {
       requestAgent: () => {},
@@ -97,6 +97,20 @@ describe('the Image tab and attached pictures', () => {
     expect(doc.layers).toHaveLength(1)
     expect(doc.history.size).toBe(0)
     expect(decoded.types).toEqual([])
+  })
+
+  it('a text still open as the batch starts refuses it before it reads a picture', async () => {
+    const { doc, surface } = open((picture) => picture.edit('stepFill', (px) => px.data.fill(9)))
+    await surface.inspect({})
+    expect((await surface.beginRun({ runId: 'r', attachmentIds: ['a'] })).ok).toBe(true)
+    const input = { ops: [{ op: 'insertPicture', name: 'attachment:0' }] }
+    const reply = await surface.execute({
+      runId: 'r',
+      call: { id: 'c', name: 'image_apply', input },
+    })
+    expect(reply).toMatchObject({ ok: false, code: 'stale' })
+    expect(reads).toEqual([])
+    expect(doc.history.size).toBe(1)
   })
 
   it('a Stop while an attached picture decodes adds nothing', async () => {
