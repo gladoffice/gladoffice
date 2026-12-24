@@ -158,7 +158,7 @@ describe('.gladaudio review decisions', () => {
   })
 
   it('the writer refuses what the reader would refuse, before it writes anything', async () => {
-    const long = new AudioDoc(RATE, 1, [AudioDoc.newTrack('x'.repeat(201))])
+    const long = new AudioDoc(RATE, 1, [{ ...AudioDoc.newTrack('A'), name: 'x'.repeat(201) }])
     await expect(writeProject(long, INFO)).rejects.toThrow(
       /Cannot save as \.gladaudio: tracks\[0\]\.name: longer than 200 characters/,
     )

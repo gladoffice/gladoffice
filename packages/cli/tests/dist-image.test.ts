@@ -7,8 +7,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { PNG } from 'pngjs'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { ADJUSTMENTS } from '@gladoffice/image-editor/adjust/registry'
-import { filters } from '@gladoffice/image-editor/packs/filters'
+import { imageOps } from '@gladoffice/image-editor/agent'
 import { tempDir } from './helpers'
 
 const here = resolve(__dirname, '..')
@@ -22,7 +21,10 @@ describe('the built package', () => {
   })
 
   it('the bundled CLI keeps the adjust and filter ops', () => {
-    const wanted = [...ADJUSTMENTS.map((a) => a.id), ...filters.commands.map((c) => c.id)]
+    const wanted = imageOps()
+      // Blur Background, a filter in the menu, is in the picture group: it needs the cut-out model
+      .filter((def) => ['adjust', 'filter'].includes(def.group) || def.op === 'blurBackground')
+      .map((def) => def.op)
     expect(wanted.length).toBeGreaterThanOrEqual(15)
     // the image guide the bundle lists (the MCP schema names no op)
     const guide = spawnSync(process.execPath, [bin, 'guide', 'image', '--json'], { encoding: 'utf8' })

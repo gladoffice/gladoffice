@@ -2,6 +2,7 @@
   "name": "gladoffice",
   "version": "1.0.0-alpha.0.dev.5",
   "license": "Apache-2.0",
+  "author": "Tom Chen & GladOffice contributors",
   "type": "module",
   "description": "Read, create and edit Word, Excel, PowerPoint, PDF, GladOffice design and text files from the command line or as an MCP server for coding agents",
   "keywords": [

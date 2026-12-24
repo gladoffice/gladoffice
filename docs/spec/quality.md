@@ -948,6 +948,9 @@ none of the parts it loads on use` (`tools/tests/check-web-build.test.mjs`).
     `docs-text` imports it statically, so it comes with that chunk while idle and is in the
     offline copy. The opening reads single parts with `readDocxPartBase64`, which is in
     `zip-load.ts` for this reason (2026-12-22);
+  - the worker that reads Markdown and HTML (`markup-worker` with `marked`), which starts with
+    a paste or such a file (`docsWorkers`, `apps/web/src/kind-build-rules.ts`);
+  - the agent's field ops (docs-shared-agent.md, List numbering, Laziness and budget);
   - the ribbon tabs but Home, the dialogs and the side panels but Find (editors.md, Docs,
     First open), which the idle preload fetches for an open Docs tab (shell.md);
   - React, which only the editors written in it load: its own chunk (`react` in

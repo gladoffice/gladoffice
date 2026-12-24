@@ -122,6 +122,8 @@ describe('.gladaudio limits', () => {
     const label = { id: 'l1', at: 0, end: 0, text: 't'.repeat(1200) }
     const labels = readWavLabels(withWavLabels(wav, [label]))
     expect(labels[0]!.text).toBe('t'.repeat(1000))
+    const notes = withWavLabels(wav, [{ ...label, text: '🎵'.repeat(1000) }])
+    expect(readWavLabels(notes)[0]!.text).toBe('🎵'.repeat(1000))
     const one = AudioDoc.fromChannels(readWav(wav).channels, RATE, 'n'.repeat(250))
     expect(one.tracks[0]!.name).toBe('n'.repeat(200))
     await writeProject(new AudioDoc(RATE, 1, one.tracks, labels), INFO)

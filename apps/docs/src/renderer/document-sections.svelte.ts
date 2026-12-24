@@ -31,7 +31,7 @@ import {
 } from './list-presets'
 import { untrack } from 'svelte'
 import { dateLang } from '@gladoffice/docs-core/editor/hf-text'
-import { dateResult } from '@gladoffice/docs-core/ai/field-ops'
+import { dateResult } from '@gladoffice/docs-core/editor/date-field'
 import { insertInlineField } from './inline-field-actions'
 import type { Mark as PmMark } from '@tiptap/pm/model'
 import { getActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
