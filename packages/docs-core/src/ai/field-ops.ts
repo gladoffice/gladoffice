@@ -115,6 +115,8 @@ export function formatSeqNumber(n: number, format: string | undefined): string {
 
 const pad = (n: number, width: number) => String(n).padStart(width, '0')
 
+const PICTURE = /yyyy|yy|MMMM|MMM|MM|M|dddd|ddd|dd|d|HH|H|hh|h|mm|m|ss|s|am\/pm|AM\/PM|'[^']*'/g
+
 /** Word date-time picture (yyyy, MMMM, dddd, HH, h, am/pm, 'literal') → text, the names in `lang` */
 export function formatFieldDate(date: Date, picture: string, lang?: string): string {
   const h12 = date.getHours() % 12 || 12
@@ -127,63 +129,60 @@ export function formatFieldDate(date: Date, picture: string, lang?: string): str
     month: 'long',
     ...(/\bd\b|\bdd\b/.test(picture) && { day: 'numeric' }),
   })
-  return picture.replace(
-    /yyyy|yy|MMMM|MMM|MM|M|dddd|ddd|dd|d|HH|H|hh|h|mm|m|ss|s|am\/pm|AM\/PM|'[^']*'/g,
-    (tok) => {
-      switch (tok) {
-        case 'yyyy':
-          return String(date.getFullYear())
-        case 'yy':
-          return pad(date.getFullYear() % 100, 2)
-        case 'MMMM':
-          return /^\d/.test(month) ? alone('long') : month
-        case 'MMM':
-          return alone(/\D/.test(alone('short')) ? 'short' : 'long')
-        case 'MM':
-          return pad(date.getMonth() + 1, 2)
-        case 'M':
-          return String(date.getMonth() + 1)
-        case 'dddd':
-          return name('weekday', { weekday: 'long' })
-        case 'ddd':
-          return name('weekday', { weekday: 'short' })
-        case 'dd':
-          return pad(date.getDate(), 2)
-        case 'd':
-          return String(date.getDate())
-        case 'HH':
-          return pad(date.getHours(), 2)
-        case 'H':
-          return String(date.getHours())
-        case 'hh':
-          return pad(h12, 2)
-        case 'h':
-          return String(h12)
-        case 'mm':
-          return pad(date.getMinutes(), 2)
-        case 'm':
-          return String(date.getMinutes())
-        case 'ss':
-          return pad(date.getSeconds(), 2)
-        case 's':
-          return String(date.getSeconds())
-        case 'am/pm':
-          return date.getHours() < 12 ? 'am' : 'pm'
-        case 'AM/PM':
-          return date.getHours() < 12 ? 'AM' : 'PM'
-        default:
-          return tok.slice(1, -1)
-      }
-    },
-  )
+  return picture.replace(PICTURE, (tok) => {
+    switch (tok) {
+      case 'yyyy':
+        return String(date.getFullYear())
+      case 'yy':
+        return pad(date.getFullYear() % 100, 2)
+      case 'MMMM':
+        return /^\d/.test(month) ? alone('long') : month
+      case 'MMM':
+        return alone(/\D/.test(alone('short')) ? 'short' : 'long')
+      case 'MM':
+        return pad(date.getMonth() + 1, 2)
+      case 'M':
+        return String(date.getMonth() + 1)
+      case 'dddd':
+        return name('weekday', { weekday: 'long' })
+      case 'ddd':
+        return name('weekday', { weekday: 'short' })
+      case 'dd':
+        return pad(date.getDate(), 2)
+      case 'd':
+        return String(date.getDate())
+      case 'HH':
+        return pad(date.getHours(), 2)
+      case 'H':
+        return String(date.getHours())
+      case 'hh':
+        return pad(h12, 2)
+      case 'h':
+        return String(h12)
+      case 'mm':
+        return pad(date.getMinutes(), 2)
+      case 'm':
+        return String(date.getMinutes())
+      case 'ss':
+        return pad(date.getSeconds(), 2)
+      case 's':
+        return String(date.getSeconds())
+      case 'am/pm':
+        return date.getHours() < 12 ? 'am' : 'pm'
+      case 'AM/PM':
+        return date.getHours() < 12 ? 'AM' : 'PM'
+      default:
+        return tok.slice(1, -1)
+    }
+  })
 }
 
-/** a DATE or TIME field's result, in its own picture (`\@`) where it has one */
+/** a DATE or TIME field's result, in its own picture (`\@`) where it has one; empty for a
+ *  picture with letters we do not know (Word's eras and Chinese digits: `ggge`, `EEEE`) */
 export function dateResult(type: string, args: string, now: Date, lang?: string): string {
   const picture = switchOf(args, '@')
-  return picture === undefined
-    ? dateFieldResult(type, lang, now)
-    : formatFieldDate(now, picture, lang)
+  if (picture === undefined) return dateFieldResult(type, lang, now)
+  return /[a-z]/i.test(picture.replace(PICTURE, '')) ? '' : formatFieldDate(now, picture, lang)
 }
 
 const REF_HEAD_RE = /^\s*(?:REF\s+)?(?:"[^"]+"|[^\s\\]+)/
@@ -378,8 +377,10 @@ function resolveField(op: Op, doc: PmNode, pos: number, lang: string | undefined
       ? { instr, result: text, dirty: false, refName: name }
       : { instr, result: text, dirty: true }
   }
-  if (type === 'DATE' || type === 'TIME')
-    return { instr, result: given ?? dateResult(type, args, new Date(), lang), dirty: false }
+  if (type === 'DATE' || type === 'TIME') {
+    const result = given ?? (dateResult(type, args, new Date(), lang) || needsResult())
+    return { instr, result, dirty: false }
+  }
   if (type === 'MERGEFIELD') {
     const name = tokens(args)[0]
     if (!name) throw new Error('insertField: MERGEFIELD needs the merge field name in args')
@@ -576,7 +577,9 @@ function runUpdateFields(op: Op, env: RunEnv, h: FieldOpHelpers, now = new Date(
       recomputed++
     } else if (keyword === 'DATE' || keyword === 'TIME') {
       if (scope !== 'all' && scope !== 'DATE') continue
-      rewrite(run, dateResult(keyword, args, now, env.ctx.styles?.lang), false)
+      const result = dateResult(keyword, args, now, env.ctx.styles?.lang)
+      if (!result) continue
+      rewrite(run, result, false)
       recomputed++
     } else if (
       scope === 'all' &&

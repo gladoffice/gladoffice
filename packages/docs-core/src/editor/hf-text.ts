@@ -43,12 +43,15 @@ const keywordOf = (run: Run) => run.instrField?.trim().split(/\s/)[0]?.toUpperCa
 const tokenOf = (run: Run) =>
   [...DATE_FIELDS].find(([, keyword]) => keyword === keywordOf(run))?.[0]
 
-/** the language of a document's dates; Word names an East Asian one apart, in Western files too */
-export const dateLang = (
-  defaults: { lang?: string; eastAsiaLang?: string } | undefined,
+/** the language of a document's dates: its East Asian one, which Western files name too, only
+ *  where most of its letters are East Asian */
+export function dateLang(
+  { lang, eastAsiaLang: east = '' }: { lang?: string; eastAsiaLang?: string } = {},
   doc: PmNode,
-): string | undefined =>
-  (doc.textContent.search(eastAsianText) >= 0 && defaults?.eastAsiaLang) || defaults?.lang
+): string | undefined {
+  const letters = /^(zh|ja|ko)\b/i.test(east) ? doc.textContent.replace(/\P{L}/gu, '') : ''
+  return letters.replace(eastAsianText, '').length * 2 < letters.length ? east : lang
+}
 
 /** a DATE or TIME field's result now, as the document's language writes it */
 export const dateFieldResult = (keyword: string, lang?: string, now = new Date()): string =>

@@ -136,13 +136,32 @@ it.each(['America/Los_Angeles', 'Europe/Berlin', 'Asia/Tokyo'])(
   },
 )
 
-it('with East Asian text the East Asian language of the document writes its dates', () => {
+it('a document mostly in East Asian letters writes its dates in its East Asian language', () => {
   const editor = paragraph()
   // Word's Chinese template, and that of a Western computer with a Chinese keyboard
   const word = { lang: 'en-US', eastAsiaLang: 'zh-CN' }
   expect(dateLang(word, editor.state.doc)).toBe('en-US')
-  editor.commands.insertContent('日期')
+  // a name in a Western document does not change its dates
+  editor.commands.insertContent('王伟')
+  expect(dateLang({ ...word, lang: 'de-DE' }, editor.state.doc)).toBe('de-DE')
+  editor.commands.insertContent('签订本合同的日期')
   expect(dateLang(word, editor.state.doc)).toBe('zh-CN')
   expect(dateLang({ lang: 'ja-JP' }, editor.state.doc)).toBe('ja-JP')
+  // Western files often name a Western language there
+  expect(dateLang({ lang: 'de-DE', eastAsiaLang: 'en-US' }, editor.state.doc)).toBe('de-DE')
   editor.destroy()
 })
+
+it.each(['EEEE年O月A日', 'ggge年M月d日'])(
+  'a date picture with letters we do not know keeps the stored result (%s)',
+  (picture) => {
+    const editor = paragraph()
+    const op = { op: 'insertField', target: { blockIndexes: [0] }, type: 'DATE' }
+    const args = `\\@ "${picture}"`
+    expect(executeOps(editor, [{ ...op, args }]).error).toContain('pass result')
+    executeOps(editor, [{ ...op, args, result: '二〇二〇年一月二日' }])
+    executeOps(editor, [{ op: 'updateFields' }])
+    expect(editor.getText()).toBe('Date: 二〇二〇年一月二日')
+    editor.destroy()
+  },
+)

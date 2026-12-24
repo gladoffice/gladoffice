@@ -95,6 +95,11 @@ it('Update Fields keeps the date picture of a field', async () => {
   updateFields()
   expect(editor.getText()).toMatch(/^20[2-9]\d-\d\d-\d\d/)
   expect(editor.getText()).not.toContain('2020')
+
+  const unknown = editor.schema.marks.instrField!.create({ instr: 'DATE \\@ "EEEE年O月A日"' })
+  editor.view.dispatch(editor.state.tr.insert(1, editor.schema.text('二〇二〇年', [unknown])))
+  updateFields()
+  expect(editor.getText()).toContain('二〇二〇年')
 })
 
 it('CREATEDATE and SAVEDATE are not today', async () => {

@@ -146,16 +146,19 @@ AI preset, including retained callbacks invoked after read mode changes.
 - `Docs proofreading refuses read mode before confirmation or an AI preset`
 
 Ctrl+Alt+F inserts a footnote and never also opens Find. DATE and TIME fields are
-formatted in the document's language (`w:docDefaults`; with East Asian text its `w:eastAsia` one, as
-Word's Chinese files name `en-US` for the rest), else the Region's, and in
-the picture (`\@`) the field has; Update Fields leaves
-CREATEDATE and SAVEDATE as the file has them, since today is neither. Errors the controller
+formatted in the document's language (`w:docDefaults` `w:val`), else the Region's, and in the picture
+(`\@`) the field has. Where `w:eastAsia` is Chinese, Japanese or Korean and most letters of the
+document are East Asian, that is its language: Word's Chinese files name `en-US` for the rest.
+Update Fields leaves a picture with letters we do not know (`ggge`, `EEEE`), CREATEDATE and SAVEDATE
+as the file has them; today is neither of the last two. Errors the controller
 throws (a save that raced an edit, an unready document) carry UI-language messages.
 
 - `Ctrl+Alt+F inserts a footnote without opening Find`
 - `DATE and TIME fields use the document's language, else the Region`,
-  `with East Asian text the East Asian language of the document writes its dates`,
-  `Update Fields keeps the date picture of a field`, `CREATEDATE and SAVEDATE are not today`
+  `a document mostly in East Asian letters writes its dates in its East Asian language`,
+  `Update Fields keeps the date picture of a field`,
+  `a date picture with letters we do not know keeps the stored result`,
+  `CREATEDATE and SAVEDATE are not today`
 
 Following an external hyperlink (Ctrl/Cmd+click, or Open Hyperlink) opens it in a new
 browsing context without an opener or referrer, so the linked page cannot reach or
