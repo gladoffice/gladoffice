@@ -1,12 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice. Moved from index.ts, so the Markdown parse worker
 // (markup-worker.ts) loads the editor without the Word exporter.
-import type {
-  Editor as TiptapEditor,
-  JSONContent,
-  MarkdownToken,
-  MarkdownTokenizer,
-} from '@tiptap/core'
+import type { Editor as TiptapEditor, JSONContent, MarkdownToken } from '@tiptap/core'
 import type { marked } from 'marked'
 import { holdsEscapedPipe, matchHtmlCode, writtenHtmlCode } from './html-code'
 import { writeAddresses } from './markdown-address'
@@ -53,9 +48,8 @@ async function modules() {
     import('@tiptap/markdown'),
     import('marked'),
   ])
-  const tableReader = table.Table.config.markdownTokenizer as MarkdownTokenizer & {
-    start(src: string): number
-  }
+  const tableReader = table.Table.config.markdownTokenizer!
+  const tableStart = tableReader.start as (src: string) => number
   // marked asks at each paragraph, and the search goes through all the rest of the file
   let formulas = false
   const extensions = [
@@ -67,7 +61,7 @@ async function modules() {
       markdownTokenizer: {
         ...tableReader,
         // asked at each paragraph: upstream splits all the rest of the file for two lines
-        start: (src: string) => tableReader.start(src.split('\n', 2).join('\n')),
+        start: (src: string) => tableStart(src.split('\n', 2).join('\n')),
       },
       renderMarkdown: (node, helpers) =>
         table.renderTableToMarkdown(forTableRows(node), {
