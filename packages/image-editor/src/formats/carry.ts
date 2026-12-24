@@ -409,14 +409,14 @@ export function ownParts(b: Uint8Array): OwnParts | undefined {
  */
 export function carried(bytes: Uint8Array, source: Uint8Array, raw = false): Uint8Array {
   try {
-    return withParts(bytes, partsOf(source, raw), isPng(source))
+    return withParts(bytes, partsOf(source, raw))
   } catch (error) {
     if (error instanceof RangeError) return bytes
     throw error
   }
 }
 
-function withParts(bytes: Uint8Array, parts: Parts, fromPng: boolean): Uint8Array {
+function withParts(bytes: Uint8Array, parts: Parts): Uint8Array {
   const icc = parts.icc && isRgbProfile(parts.icc) ? parts.icc : undefined
   const exif = parts.exif && uprightExif(parts.exif, !!parts.converted)
   const xmp = parts.xmp && uprightXmp(parts.xmp)
@@ -443,9 +443,6 @@ function withParts(bytes: Uint8Array, parts: Parts, fromPng: boolean): Uint8Arra
     ...(icc ? [pngChunk('iCCP', concat([ascii('ICC\0\0'), zlibSync(icc)]))] : []),
     ...(dots ? [pngChunk('pHYs', dots)] : []),
     ...(exif ? [pngChunk('eXIf', exif)] : []),
-    // a PNG's own text chunks are carried whole already (withPngInfo)
-    ...(xmp && !fromPng
-      ? [pngChunk('iTXt', concat([ascii('XML:com.adobe.xmp\0\0\0\0\0'), xmp]))]
-      : []),
+    ...(xmp ? [pngChunk('iTXt', concat([ascii('XML:com.adobe.xmp\0\0\0\0\0'), xmp]))] : []),
   ])
 }

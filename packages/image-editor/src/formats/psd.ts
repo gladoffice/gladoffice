@@ -282,13 +282,15 @@ export function decodePsd(file: Uint8Array): {
   walk(psd.children ?? [], undefined)
   // nothing here draws the picture: its own one, not the fill layers' absence
   const drawn = layers.filter((l) => !l.kind).length > empty
-  if (!drawn && psd.imageData && (layers.length === empty || loses.has('adjustments')))
+  if (!drawn && psd.imageData && (layers.length === empty || loses.has('adjustments'))) {
+    undrawn.clear()
     layers.splice(0, layers.length, {
       name: 'Background',
       visible: true,
       opacity: 1,
       pixels: place(psd.imageData, 0, 0, width, height),
     })
+  }
   if (!layers.some((l) => !l.kind)) throw new Error('the PSD has no pictures')
   const paper = paperFromXmp(psd.imageResources?.xmpMetadata)
   return {

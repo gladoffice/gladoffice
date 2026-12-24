@@ -276,6 +276,11 @@ describe('the layers and the document', () => {
     expect(opened.layers.map((l) => l.name)).toEqual(['Background'])
     expect([...opened.layers[0]!.pixels.data.subarray(0, 4)]).toEqual([10, 20, 30, 255])
     expect(opened.loses).toEqual(['adjustments'])
+    // boards of colour fills only: none is there to be kept
+    const fill = { name: 'fill', vectorFill: { type: 'color' as const, color: BLACK } }
+    const boards = (await resaved([{ ...board, children: [fill] }])).opened
+    expect(boards.layers.map((l) => l.name)).toEqual(['Background'])
+    expect([boards.loses, boards.undrawn]).toEqual([['adjustments'], []])
   })
 
   it('the light, the grid and the pixel shape stay, the guides do not', async () => {

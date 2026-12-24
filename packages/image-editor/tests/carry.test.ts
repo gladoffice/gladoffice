@@ -2,6 +2,7 @@
 // The opened file's EXIF, XMP and profile in the saved one (docs/spec/image-editor.md, What a
 // file holds beside the picture).
 import { readPsd, writePsdUint8Array } from 'ag-psd'
+import { zlibSync } from 'fflate'
 import UTIF from 'utif2'
 import { describe, expect, it } from 'vitest'
 import { concat, encodePng, pngChunk } from '@gladoffice/platform/png'
@@ -9,6 +10,7 @@ import { jpegMetadata, jpegOrientation } from '@gladoffice/ooxml-repair/jpeg'
 import { webpMetadata } from '@gladoffice/ooxml-repair/webp'
 import { carried } from '../src/formats/carry'
 import { pngParts, withChunksAfterHead } from '../src/formats/png-info'
+import { finish } from '../src/formats/finish'
 import { decodePsd, encodePsd } from '../src/formats/psd'
 import { decodeTiff, encodeTiff } from '../src/formats/tiff'
 import { webpLossless } from '../src/formats/webp-lossless'
@@ -225,6 +227,27 @@ describe('carried', () => {
     for (const kept of ['Ada', 'xmpRights:Marked>True', 'All reserved'])
       expect(holds(saved, kept), kept).toBe(true)
     expect(holds(saved, 'Secret')).toBe(false)
+  })
+
+  it('a PNG saved as PNG keeps its other texts and the same of its XMP', () => {
+    const xmp = ascii(
+      '<rdf:Description dc:creator="Ada" tiff:Orientation="6"><photoshop:TextLayers>Secret' +
+        '</photoshop:TextLayers></rdf:Description>',
+    )
+    const note = pngChunk('tEXt', ascii('Comment\0Pier at dawn'))
+    for (const [packed, body] of [
+      [0, xmp],
+      [1, zlibSync(xmp)],
+    ] as const) {
+      const chunk = concat([ascii('XML:com.adobe.xmp'), [0, packed, 0], ascii('en\0XMP\0'), body])
+      const source = withChunksAfterHead(png, [pngChunk('iTXt', chunk), note])
+      const done = finish({ bytes: png, source, info: undefined, paper: 'smooth' })
+      const saved = (done as { bytes: Uint8Array }).bytes
+      const kept = '<rdf:Description dc:creator="Ada" tiff:Orientation="1"></rdf:Description>'
+      expect(Buffer.from(pngParts(saved).xmp!).toString()).toBe(kept)
+      expect(Buffer.from(saved).toString('latin1').split('adobe.xmp')).toHaveLength(2)
+      expect(holds(saved, note)).toBe(true)
+    }
   })
 
   it("the browser's own sRGB profile gives way to the carried one", () => {

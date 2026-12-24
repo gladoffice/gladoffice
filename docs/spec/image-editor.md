@@ -5266,7 +5266,7 @@ already applied is not written`, `a PSD keeps its resolution, XMP, EXIF and IPTC
 editor's own XMP`, `a JPEG keeps its IPTC, without Photoshop's other data`, `a TIFF keeps its
 resolution in the saved file's byte order`, `XMP and EXIF say nothing of parts and colours the
 saved file has not`, `XMP keeps who made the picture and no words or pictures of its
-layers`, `the browser's own sRGB profile gives way to the carried one`;
+layers`, `a PNG saved as PNG keeps its other texts and the same of its XMP`, `the browser's own sRGB profile gives way to the carried one`;
     (`tests/open-notices.test.ts`): `a PSD says what it keeps though the picture shows without it, and
 saves in place`, `every Save of the tab carries what the opened file held,
 not what the last Save wrote` (and `tests/save-bytes.test.ts`: `a save fails where the opened file's EXIF and profile cannot be carried`), `a photo with an HDR gain map says so and saves in place, a
@@ -5275,7 +5275,7 @@ drops says so and asks where its first Save goes`, `a linked tab says what a sav
 saves back into its host`, `a wide-gamut photo says its colours are converted and saves in
 place`; (`packages/cli/tests/image-losses.test.ts`): `image read says what a PSD keeps though no picture shows
 it, as the app does`, `image apply names the artboards a turn takes, and does not turn them in
-place`, `image apply never writes a multi-page
+place`, `image apply does not turn artboards in place when a later op is rejected`, `image apply never writes a multi-page
 TIFF or a 16-bit PNG over itself`, `image apply warns of content only where the written file
 lacks it`, `image apply keeps a PSD's Fill opacity in place, and warns where another format shows
 none`, `image apply turns a PNG as its EXIF says`, `image apply keeps a PNG's colour profile, gamma and EXIF`.

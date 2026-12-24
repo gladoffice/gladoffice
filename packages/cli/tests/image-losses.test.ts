@@ -67,7 +67,8 @@ it('image read says what a PSD keeps though no picture shows it, as the app does
   ])
 })
 
-it('image apply names the artboards a turn takes, and does not turn them in place', async () => {
+/** a folder with a.psd, a picture on an artboard */
+function boardDir(): string {
   const dir = tempDir()
   const pixels = { width: 4, height: 4, data: new Uint8ClampedArray(64).fill(200) }
   const rect = { top: 0, left: 0, bottom: 4, right: 2 }
@@ -82,6 +83,11 @@ it('image apply names the artboards a turn takes, and does not turn them in plac
   }
   const layer = { name: 'a', visible: true, opacity: 1, pixels, parent: 1 }
   writeFileSync(join(dir, 'a.psd'), encodePsd([board, layer], 4, 4, pixels))
+  return dir
+}
+
+it('image apply names the artboards a turn takes, and does not turn them in place', async () => {
+  const dir = boardDir()
   const ops = flip(dir)
   const refused = await cli(['image', 'apply', 'a.psd', '--ops', ops], dir)
   expect(refused.code, refused.stdout + refused.stderr).toBe(1)
@@ -92,6 +98,18 @@ it('image apply names the artboards a turn takes, and does not turn them in plac
     const { message } = JSON.parse(r.stdout).warnings[0]
     expect(message.split(en.lossArtboards)).toHaveLength(2)
   }
+})
+
+it('image apply does not turn artboards in place when a later op is rejected', async () => {
+  const dir = boardDir()
+  // the ops before the rejected one run again, on the file opened anew
+  const some = join(dir, 'some.json')
+  writeFileSync(some, JSON.stringify([{ op: 'flip', direction: 'horizontal' }, { op: 'nope' }]))
+  const before = readFileSync(join(dir, 'a.psd'))
+  const partly = await cli(['image', 'apply', 'a.psd', '--ops', some, '--mode', 'best-effort'], dir)
+  expect(partly.code, partly.stdout + partly.stderr).toBe(1)
+  expect(JSON.parse(partly.stdout || partly.stderr).message).toContain(en.lossArtboards)
+  expect(readFileSync(join(dir, 'a.psd')).equals(before)).toBe(true)
 })
 
 it('image apply never writes a multi-page TIFF or a 16-bit PNG over itself', async () => {
