@@ -143,8 +143,11 @@ export function listenKeyboardShortcuts() {
         else if (annot.textSelection) annot.setTextSelection(null);
         else if (annot.imageSelection) annot.setImageSelection(null);
         else if (view.tool !== 'hand') view.setTool('hand');
-      } else if (e.key === 'h') view.setTool('hand');
-      else if (e.key === 'v') view.setTool('select');
+      } else if (!e.altKey && !e.shiftKey) {
+        const letter = letterKey(e);
+        if (letter === 'h') view.setTool('hand');
+        else if (letter === 'v') view.setTool('select');
+      }
     }
   };
   window.addEventListener('keydown', onKey);

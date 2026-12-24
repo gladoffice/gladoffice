@@ -5,9 +5,22 @@
  * so bookmarks, links, form fields and named destinations keep working.
  */
 import { PdfError } from '../errors';
+import type { PdfDocument } from '../pdfium/document';
+import { withAlloc, writeI32 } from '../pdfium/memory';
 import { RawPdf, spliceValue } from '../text/pdfdoc/raw';
 import { appendRevision, type RevisionObject } from '../text/pdfdoc/revision';
 import { fromLatin1 } from '../text/pdfdoc/bytes';
+
+/** The same move in a protected PDF, whose bytes cannot be read here: PDFium's own. */
+export function movePages(doc: PdfDocument, order: number[]): void {
+  doc.releaseAllPages();
+  const moved = withAlloc(doc.m, order.length * 4, (ptr) => {
+    order.forEach((index, k) => writeI32(doc.m, ptr + k * 4, index));
+    return doc.m.FPDF_MovePages(doc.handle, ptr, order.length, 0);
+  });
+  if (!moved) throw new PdfError('INTERNAL', 'FPDF_MovePages failed');
+  doc.invalidatePageInfo();
+}
 
 const INHERITABLE = ['Resources', 'MediaBox', 'CropBox', 'Rotate'] as const;
 

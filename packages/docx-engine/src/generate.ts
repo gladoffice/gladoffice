@@ -2413,6 +2413,7 @@ export function generateParagraphXml(block: GeneratedBlock, ctx: GenerateContext
     })
   }
   children.push(...formatPPrChildren(block.format))
+  if (block.sectPr) children.push({ name: 'w:sectPr', xml: block.sectPr })
   if (block.pPrChange) {
     const revision = revisionPPrChangeXml(block.pPrChange)
     if (revision) children.push({ name: 'w:pPrChange', xml: revision })

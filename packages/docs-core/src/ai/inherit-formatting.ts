@@ -10,9 +10,10 @@
  * style for text blocks (issue #175), and the whole table/row/cell property
  * set for tables, whose cells only ever reach the model as plain text.
  */
-import { Fragment, type Node as ProseMirrorNode } from '@tiptap/pm/model'
+import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import { inlineToRuns, pmTableToModel, type PmMark, type PmNode } from '../editor/convert'
 import { inlineMathLatex } from '../editor/equation'
+import { REVISION_ATTRS, REVISION_MARKS } from './held-marks'
 
 const hasDelMark = (node: ProseMirrorNode) => node.marks.some((m) => m.type.name === 'del')
 
@@ -168,6 +169,36 @@ function keptEquation(equations: ProseMirrorNode[], next: PmNode): PmNode {
   return at < 0 ? next : { ...next, attrs: { ...equations.splice(at, 1)[0]!.attrs } }
 }
 
+/** Tracked changes in the raw row, cell and run properties a table copy keeps. */
+const RAW_CHANGE =
+  /<w:(?:ins|del|cellIns|cellDel|\w+PrChange)\b[^>]*\/>|<w:(\w+PrChange)\b[^>]*>[\s\S]*?<\/w:\1>/g
+
+/**
+ * The new blocks of a tracked rewrite without the comments and tracked changes they inherited:
+ * the old blocks stay and keep them, and a second copy would outlive a rejection.
+ */
+export function withoutHeldMarks(node: PmNode): PmNode {
+  const strip = (attrs: Record<string, unknown> = {}) =>
+    Object.fromEntries(
+      Object.entries(attrs)
+        .filter(([name]) => !REVISION_ATTRS.includes(name) && !/^comment(Starts|Ends)$/.test(name))
+        .map(([name, value]) => [
+          name,
+          name.startsWith('raw') && typeof value === 'string'
+            ? value.replace(RAW_CHANGE, '')
+            : value,
+        ]),
+    )
+  const marks = node.marks?.filter((m) => m.type !== 'comment' && !REVISION_MARKS.has(m.type))
+  const content = node.content?.filter((child) => !child.marks?.some((m) => m.type === 'del'))
+  return {
+    ...node,
+    attrs: strip(node.attrs),
+    ...(marks ? { marks: marks.map((m) => ({ ...m, attrs: strip(m.attrs) })) } : {}),
+    ...(content ? { content: content.map(withoutHeldMarks) } : {}),
+  }
+}
+
 // ---- tables ----
 
 const CELL_PARA_TYPES = new Set(['docParagraph', 'docListItem'])
@@ -228,7 +259,7 @@ function rowText(row: PmNode): string {
 }
 
 /** inheritable marks of the run carrying the most live characters */
-function dominantCellMarks(para: ProseMirrorNode): PmMark[] {
+export function dominantCellMarks(para: ProseMirrorNode): PmMark[] {
   const buckets = new Map<string, { marks: PmMark[]; chars: number }>()
   para.forEach((child) => {
     if (!child.isText || !child.text || hasDelMark(child)) return
@@ -270,29 +301,6 @@ function inheritCellParagraph(old: ProseMirrorNode, next: PmNode, first: boolean
   // paragraph attrs only: the text already carries the complete run marks
   const styled = inheritFrom(old, plain, { anchor: false, first, equations: [] })
   return { ...styled, content: plain.content }
-}
-
-/** The explicit text edit keeps inline objects in their original paragraphs. */
-export function cellContentWithText(cell: ProseMirrorNode, text: string): Fragment | null {
-  const current = cell.textBetween(0, cell.content.size, '\n', (node) =>
-    node.type.name === 'hardBreak' ? '\n' : '',
-  )
-  if (current === text) return null
-  const old: PmNode = cell.toJSON()
-  const paras = cellParagraphs(old)
-  if (!paras.length) paras.push({ type: 'docParagraph' })
-  const isText = (node: PmNode) => node.type === 'text' || node.type === 'hardBreak'
-  const replacement = paras.map((para, i) => {
-    const inline = para.content ?? []
-    const content = inline.filter((node) => !isText(node))
-    if (i === 0 && text) {
-      const at = inline.findIndex(isText)
-      content.splice(at < 0 ? content.length : at, 0, { type: 'text', text })
-    }
-    return { type: para.type, content }
-  })
-  while (replacement.length > 1 && !replacement.at(-1)!.content.length) replacement.pop()
-  return Fragment.fromJSON(cell.type.schema, rewriteCellContent(cell, old, replacement))
 }
 
 /**

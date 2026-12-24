@@ -58,6 +58,7 @@ import {
 import { applyRawPPr, pmNodeToGeneratedBlock, mergeRuns } from './generated-blocks'
 import { signatureOfBlock, signatureOfGenerated } from './signatures'
 import { normalizeZoteroFieldParts } from './zotero-fields'
+import { keepCommentEnds } from './comment-ends'
 
 export { normalizeZoteroFieldParts }
 
@@ -213,7 +214,7 @@ function* savePlanSteps(
 
 function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, SavePlan, void> {
   raiseRevisionIds(highestId(originalBlocks))
-  const zoteroDoc = normalizeZoteroFieldParts(inputDoc)
+  const zoteroDoc = keepCommentEnds(normalizeZoteroFieldParts(inputDoc), originalBlocks)
   const originalByIndex = new Map<number, Block>()
   for (const block of originalBlocks) {
     if (!block.hidden && block.docxIndex !== null) originalByIndex.set(block.docxIndex, block)
@@ -395,10 +396,10 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
           node.attrs?.originalStructure === tableStructureSignature(node)
         const formatting = tableFormattingSignature(node, node.attrs?.originalFormatting)
         const formattingUnchanged = node.attrs?.originalFormatting === formatting
-        // an accepted or rejected table revision drops its wrapper; edits patch the bare table
+        // edits patch the bare table; a revision it still has is written on it again
         const revisionCleared = !!original.blockRevision && !revision
         const baseXml =
-          revisionCleared && original.originalXml
+          original.blockRevision && original.originalXml
             ? unwrapBlockRevision(original.originalXml)
             : original.originalXml
         // only the cells' character formatting changed: the cell patch writes it
@@ -795,11 +796,9 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
     const generated = pmNodeToGeneratedBlock(node)
     const idx = node.attrs?.docxIndex as number | null
     const original = idx !== null && idx !== undefined ? originalByIndex.get(idx) : undefined
-    if (
-      original &&
-      !usedIndexes.has(idx!) &&
-      signatureOfBlock(original) === signatureOfGenerated(generated)
-    ) {
+    const replacesOriginal =
+      original !== undefined && !usedIndexes.has(idx!) && (sectionEnds.get(idx) ?? node) === node
+    if (replacesOriginal && signatureOfBlock(original) === signatureOfGenerated(generated)) {
       usedIndexes.add(idx!)
       mapAnchor(idx!)
       pushBlock({ kind: 'original', docxIndex: idx! })
@@ -809,7 +808,6 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
       // deleted — and may reuse the anchor's original pPr bytes. A split twin
       // (anchor already consumed) gets no rawPPr, so revision records and
       // section props are never duplicated.
-      const replacesOriginal = original !== undefined && !usedIndexes.has(idx!)
       if (replacesOriginal) {
         usedIndexes.add(idx!)
         mapAnchor(idx!)
@@ -834,6 +832,10 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
     }
   }
 
+  // a section ends with the last half of its split paragraph, so that one is the original
+  const sectionEnds = new Map<unknown, PmNode>()
+  for (const node of doc.content ?? [])
+    if (node.attrs?.sectionBreak) sectionEnds.set(node.attrs.docxIndex, node)
   for (const node of doc.content ?? []) {
     planNode(node)
     yield

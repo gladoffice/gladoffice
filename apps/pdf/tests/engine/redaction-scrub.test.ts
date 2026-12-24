@@ -13,6 +13,8 @@ import { renderPage } from '@/engine/pdfium/render';
 import { toLatin1 } from '@/engine/text/pdfdoc/bytes';
 import { get, readCanonicalPdf, type Value } from '@/engine/pdfdoc/compact';
 import { createSelfSignedId, signDocument, verifySignatures } from '@/engine/sign';
+import { addAttachment } from '@/engine/pdfium/attachments';
+import { writeBookmarks } from '@/engine/pdfium/bookmarks';
 import { makeFixture } from './helpers/fixtures';
 import { applyPdfOps } from '@/headless/apply';
 import { listPages } from '@/app/ai/read-lists';
@@ -287,4 +289,81 @@ it('remove metadata drops the XMP stream', async () => {
   doc.dispose();
   expect(saved).not.toContain('XMP_AUTHOR_SECRET');
   expect(saved).not.toMatch(/\/Metadata\b/);
+});
+
+it('a redaction names every place that still holds the text', async () => {
+  const doc = await PdfDocument.open(taggedPdf());
+  writeMetadata(doc, { title: 'About SECRET One' });
+  writeBookmarks(doc, [
+    {
+      title: 'Part',
+      pageIndex: 0,
+      children: [{ title: 'Secret', pageIndex: 0, children: [] }],
+    },
+  ]);
+  addAttachment(doc, 'Secret one.txt', new TextEncoder().encode('Soup'));
+  createAnnotation(doc, 1, {
+    subtype: ANNOT.TEXT,
+    rect: { left: 10, bottom: 10, right: 30, top: 30 },
+    contents: 'see secret  one',
+  });
+  const source = doc.save();
+  doc.dispose();
+  const env = { readFile: () => new Uint8Array() };
+  const find = { op: 'pdf_redact_text', page: 1, find: 'Secret one' };
+  const area = {
+    op: 'pdf_redact_area',
+    areas: [{ page: 1, rect: { left: 40, bottom: 140, right: 200, top: 170 } }],
+  };
+  for (const op of [find, area]) {
+    const result = await applyPdfOps(source, [op], env);
+    if (!result.ok) throw new Error(JSON.stringify(result.failure));
+    expect(result.warnings).toEqual([
+      {
+        code: 'redacted_text_elsewhere',
+        message: expect.stringContaining('still in: bookmarks, properties, attachments, page 2 ('),
+      },
+    ]);
+    // the warning does not repeat what was redacted
+    expect(result.warnings[0]!.message).not.toContain('Secret one');
+    // named, not removed
+    const back = await PdfDocument.open(result.bytes!);
+    expect(readMetadata(back).title).toBe('About SECRET One');
+    back.dispose();
+  }
+  const cleared = [
+    { op: 'pdf_metadata_set', title: '' },
+    { op: 'pdf_bookmarks_set', items: [] },
+    { op: 'pdf_attachment_remove', name: 'Secret one.txt' },
+    { op: 'pdf_pages_delete', pages: [2] },
+  ];
+  expect(await applyPdfOps(source, [find, ...cleared], env)).toMatchObject({
+    ok: true,
+    warnings: [],
+  });
+});
+
+it('an attachment without a file does not stop a redaction', async () => {
+  const source = buildClassicPdf(
+    [
+      {
+        num: 1,
+        body: '<< /Type /Catalog /Pages 2 0 R /Names << /EmbeddedFiles << /Names [(a.txt) 7 0 R] >> >> >>',
+      },
+      { num: 2, body: '<< /Type /Pages /Kids [3 0 R] /Count 1 /MediaBox [0 0 300 300] >>' },
+      {
+        num: 3,
+        body: '<< /Type /Page /Parent 2 0 R /Contents 5 0 R /Resources << /Font << /F1 6 0 R >> >> >>',
+      },
+      { num: 5, body: streamBody('', 'BT /F1 12 Tf 50 150 Td (Alice Smith) Tj ET') },
+      { num: 6, body: FONT },
+      { num: 7, body: '<< /Type /Filespec /F (a.txt) /UF (a.txt) >>' },
+    ],
+    1,
+  );
+  const op = { op: 'pdf_redact_text', page: 1, find: 'Alice Smith' };
+  expect(await applyPdfOps(source, [op], { readFile: () => source })).toMatchObject({
+    ok: true,
+    warnings: [],
+  });
 });

@@ -6,6 +6,8 @@
 // Acrobat repairs it and then asks to save on close. Listing the holes as free
 // objects makes the table complete again without touching anything else.
 
+import { concatBytes } from '../text/pdfdoc/bytes';
+
 const td = new TextDecoder('latin1');
 const te = new TextEncoder();
 
@@ -72,4 +74,32 @@ export function closeXrefGaps(bytes: Uint8Array): Uint8Array {
   out.set(te.encode(rebuilt), head.length);
   out.set(after, head.length + rebuilt.length);
   return out;
+}
+
+/**
+ * PDFium writes the Info dictionary it made for a file that had none, but does not name it in
+ * the trailer, so no reader finds it. `firstKey` gives its first entry in name order, PDFium's
+ * own; without one there is no Info. A full save or an appended revision, classic or stream.
+ */
+export function linkInfo(bytes: Uint8Array, firstKey: () => string | undefined): Uint8Array {
+  const tail = td.decode(bytes.subarray(Math.max(0, bytes.length - 1024)));
+  const start = Number(/startxref\s+(\d+)\s+%%EOF\s*$/.exec(tail)?.[1]);
+  const key = !start || /\/Info\b/.test(tail) ? undefined : firstKey();
+  if (!key) return bytes;
+  const src = td.decode(bytes);
+  // a cross-reference stream's own dictionary is its trailer
+  const trailer = src.startsWith('xref', start) ? src.indexOf('trailer', start) : start;
+  const at = src.indexOf('<<', trailer) + 2;
+  // the last one: PDFium numbers a new object after every other
+  let info: RegExpExecArray | null = null;
+  for (let from = start; !info && from > 0;) {
+    from = src.lastIndexOf(`<</${key}`, from - 1);
+    if (from > 0) info = /(\d+) 0 obj\s*$/.exec(src.slice(Math.max(0, from - 32), from));
+  }
+  if (!info || trailer < 0 || at < 2 || /\/Info\b/.test(src.slice(at))) return bytes;
+  return concatBytes([
+    bytes.subarray(0, at),
+    te.encode(`/Info ${info[1]} 0 R `),
+    bytes.subarray(at),
+  ]);
 }

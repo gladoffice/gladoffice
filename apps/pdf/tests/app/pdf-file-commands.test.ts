@@ -105,7 +105,9 @@ it('PDF New refuses a disposed host', async () => {
 it('PDF delivered New shortcuts use the same document creation action', async () => {
   const { newRequests } = await open();
   const event = new KeyboardEvent('keydown', {
-    key: 'n',
+    // the N place of a Russian layout
+    key: 'т',
+    code: 'KeyN',
     ctrlKey: true,
     bubbles: true,
     cancelable: true,

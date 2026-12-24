@@ -105,7 +105,7 @@ export async function redactExactText(
     if (!quads.length || quads.length !== selected.length)
       refuse('There is no visible text to redact');
     markTextRedaction(doc, pageIndex, quads);
-    if (applyRedactions(doc, { rasterizePages: false, sensitiveTerms: [phrase] }) !== 1)
+    if (applyRedactions(doc, { sensitiveTerms: [phrase] }) !== 1)
       refuse('The redaction did not affect exactly its page');
     output = doc.save();
   } finally {

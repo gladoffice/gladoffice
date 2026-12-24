@@ -7,7 +7,6 @@ import { expectWellColor, pickColor } from './color-field'
 import { chooseImageTool, editor, fallbackFileApis, imageToolReady } from './helpers'
 
 test.beforeEach(async ({ page }) => {
-  test.skip(test.info().project.name !== 'chromium', 'checked on Chromium')
   await fallbackFileApis(page)
 })
 
@@ -77,7 +76,7 @@ test("two rectangles make two shape layers; one's fill changes, it moves and is 
   await expect(async () => {
     await expect(canvas).not.toHaveAttribute('aria-busy', 'true')
     await canvas.focus()
-    await page.keyboard.press('Control+z')
+    await page.keyboard.press('ControlOrMeta+z')
     await expect(badges).toHaveCount(2, { timeout: 10_000 })
   }).toPass()
 })

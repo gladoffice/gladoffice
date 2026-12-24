@@ -9,7 +9,8 @@ import { executeOps } from '../ops'
 import { validateFontFields } from '../ops/validate'
 import type { HfTextStyle } from '../../editor/hf-text'
 import { hfPictureInput } from '../hf-access'
-import { findText } from '../find-tool'
+import { findText, textOutsideBody } from '../find-tool'
+import { rewriteRefusal } from '../held-marks'
 import { BREAK_KINDS, runBreakCommand, type BreakKind } from '../break-tool'
 import { setDesign } from '../design-tool'
 import { setTrackChanges } from '../track-mode'
@@ -45,6 +46,7 @@ import {
   buildCommentsContext,
   buildDocumentContext,
   buildRevisionsContext,
+  inheritBlockFormatting,
   insertBlocksAfter,
   isBlankDocument,
   isTrackedDeleted,
@@ -212,6 +214,10 @@ export function executeSyncTool(
       }
       if (nodes.length === 0)
         return fail(t('aiSumReplaceContent'), 'html did not parse into any content blocks')
+      // a tracked rewrite keeps the old blocks, struck through, with all they hold
+      const next = inheritBlockFormatting(editor, range.start, range.end, nodes, true)
+      const refusal = track ? null : rewriteRefusal(editor, range.start, range.end, next)
+      if (refusal) return fail(t('aiSumReplaceContent'), refusal)
       // named before the edit: the heading the replaced range starts with, or sits under
       const summary = placeSummary(
         editor.state.doc,
@@ -915,6 +921,7 @@ export function executeSyncTool(
         styles: extras?.styles,
         lists: extras?.lists,
         paraIdOf: extras?.paraIdOf,
+        outsideBody: () => textOutsideBody(hf, notes, comments),
         ...(pageSetup
           ? {
               contentWidthPx: (blockIndex: number) => {

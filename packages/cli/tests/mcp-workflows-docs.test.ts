@@ -214,7 +214,10 @@ describe('mcp workflow: Docs', () => {
     })
     items = await blocks(edited)
     expect(items.map((b) => b.text)).toEqual(
-      expect.arrayContaining(['Opening paragraph with plain text and a link.', 'Final paragraph.']),
+      expect.arrayContaining([
+        'Opening paragraph with plain text and a link.',
+        'Final paragraph.[footnote 1]',
+      ]),
     )
     const misspelt = await call('docs_apply', {
       file: edited,

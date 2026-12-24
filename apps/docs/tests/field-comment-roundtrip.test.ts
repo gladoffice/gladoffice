@@ -2,6 +2,7 @@
 // Fields and comment ranges survive typing into their paragraph or table cell
 // (docs/spec/docs-source-roundtrip.md, Fields and comment ranges stay): the real-file round
 // trip (tools/roundtrip) found them lost, so the field guard refused the save.
+import { addReplyToCommentRange } from '@gladoffice/docs-core/editor/comments'
 import { describe, expect, it } from 'vitest'
 import { after, editAndSave, run, saved } from './helpers/checked-save'
 
@@ -326,7 +327,54 @@ describe('comment ranges survive typing', () => {
     expect(out.xml).toContain(cStart(1))
   })
 
-  it('joining the paragraphs of a comment over two paragraphs leaves no unpaired marker', async () => {
+  const overThree = withComments(
+    `<w:p>${cStart(1)}${run('First')}</w:p><w:p>${run('Second')}</w:p>` +
+      `<w:p>${run('Third')}${cEnd(1)}${cRef(1)}</w:p><w:p>${run('Tail')}</w:p>`,
+  )
+  it('a reply to a comment over several paragraphs gets the same range', async () => {
+    const out = saved(
+      await editAndSave(overThree, (editor) => {
+        expect(addReplyToCommentRange(editor, '1', '2')).toBe(true)
+      }),
+    )
+    expect(commentMarks(out.xml)).toEqual({ 1: 'ser', 2: 'ser' })
+    expect(out.xml).toMatch(/RangeStart w:id="2".*First<.*Third<.*RangeEnd w:id="2"/s)
+  })
+
+  const removeBlock = (editor: Parameters<Parameters<typeof editAndSave>[1]>[0], text: string) => {
+    const $at = editor.state.doc.resolve(after(editor, text, 0))
+    editor.view.dispatch(editor.state.tr.delete($at.before(), $at.after()))
+  }
+
+  it('deleting the last paragraph of a comment over several keeps the comment', async () => {
+    const out = saved(await editAndSave(overThree, (editor) => removeBlock(editor, 'Third')))
+    expect(commentMarks(out.xml)).toEqual({ 1: 'ser' })
+    // the range ends with the last paragraph left of it
+    expect(out.xml).toMatch(/First<.*Second<.*commentRangeEnd.*Tail</s)
+  })
+
+  it('deleting all but the first paragraph of a comment keeps the comment and its reply there', async () => {
+    const out = saved(
+      await editAndSave(overThree, (editor) => {
+        addReplyToCommentRange(editor, '1', '2')
+        removeBlock(editor, 'Third')
+        removeBlock(editor, 'Second')
+      }),
+    )
+    expect(commentMarks(out.xml)).toEqual({ 1: 'ser', 2: 'ser' })
+    expect(out.xml).toMatch(/First<.*commentRangeEnd.*Tail</s)
+  })
+
+  it('deleting every paragraph of a comment writes no marker of it', async () => {
+    const out = saved(
+      await editAndSave(overThree, (editor) => {
+        for (const text of ['Third', 'Second', 'First']) removeBlock(editor, text)
+      }),
+    )
+    expect(commentMarks(out.xml)).toEqual({})
+  })
+
+  it('joining the paragraphs of a comment over two paragraphs keeps the comment', async () => {
     const out = saved(
       await editAndSave(
         withComments(
@@ -338,8 +386,7 @@ describe('comment ranges survive typing', () => {
         },
       ),
     )
-    // the second paragraph's end and reference went with it (a limit until the strict writer)
-    expect(commentMarks(out.xml)[1]).toBeUndefined()
+    expect(commentMarks(out.xml)).toEqual({ 1: 'ser' })
   })
 })
 

@@ -629,7 +629,9 @@ back as the unchanged file`). The
     page; its result replaces the range as one undo step and becomes the selection. Noise
     reduction, Tempo and Pitch count their frames and add the share done ("Applying Noise
     reduction… 40%", the UI language's number format); the quick effects show the step
-    alone. The dialog stays in front with Apply showing the same text, and its Cancel (or
+    alone. An edit of the track meanwhile (Undo, Delete, Cut, Paste) stands: the result is
+    dropped and a message says so (`effectOutdated`; `an edit made while an effect runs
+stands and the effect says it was not applied`). The dialog stays in front with Apply showing the same text, and its Cancel (or
     Escape) stops the effect: the Worker is terminated and the dialog closes, as Cancel
     always does. Without Workers (tests) the effect runs on the page.
   - **Import audio and Join** (`decoding`, "Decoding…"): the browser's decoder cannot be

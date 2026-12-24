@@ -37,7 +37,7 @@ export async function createGridSplit(
         info.height,
       );
       const start = output.pageCount;
-      await importPages(
+      importPages(
         output,
         source,
         start,

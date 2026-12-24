@@ -1792,7 +1792,7 @@ refused` (`tools/tests/check-composing.test.mjs`). The AI panel's Escape (it sto
   keep their own places; accented letters and the marks `, . ; : ' " ? ! < >`, which those
   layouts have among the letters, are never a letter. A key that types another script (Russian, Greek, Arabic, Hebrew), and
   one macOS turns into a sign with Option, is the letter of its place. The shell, Docs, Design,
-  Slides, SVG, Music, Audio, 3D, the image editor, the PDF editor's Ctrl shortcuts and the video
+  Slides, SVG, Music, Audio, 3D, the image editor, the PDF editor (its H and V too) and the video
   timeline's S read their letters through it. A key an input
   method converts with (`Process`, or any key while it composes) is no letter, so it opens, saves
   and prints nothing. Docs matches its other shortcuts the same way (`shortcutCode`,

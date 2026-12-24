@@ -8,6 +8,7 @@ import { pageActions } from '@/app/document/pageActions';
 import { readDocument } from '@/app/document/runDocumentOp';
 import { documentStore } from '@/app/stores/documentStore';
 import { PdfDocument } from '@/engine/pdfium/document';
+import { notCopied } from '@/engine/pdfium/not-copied';
 import { extractPageRanges } from '@/engine/pdfium/pages';
 import { assertCopyAllowed } from '@/engine/pdfium/security';
 import { edited, pageIndices, type PdfOpContext, type PdfOpDefinition } from './ops';
@@ -25,11 +26,17 @@ import { inAppOp } from './shared-op-executor';
 const baseName = () =>
   (documentStore.getState().file?.name ?? 'document.pdf').replace(/\.pdf$/i, '');
 
-/** One PDF per list of zero-based pages, read from the current document. */
-async function readRanges(ranges: number[][]): Promise<Uint8Array[]> {
-  const files = await readDocument('extract', (doc) => extractPageRanges(doc, ranges));
-  if (!files) throw new PdfAgentFailure('busy', 'The PDF is busy or changed. Try again.');
-  return files;
+/** One PDF per list of zero-based pages of the current document, and what they came without. */
+async function readRanges(ranges: number[][]): Promise<{ files: Uint8Array[]; left: string }> {
+  const read = await readDocument('extract', async (doc) => {
+    const left = notCopied(doc);
+    return {
+      files: await extractPageRanges(doc, ranges),
+      left: left.length ? ` Not copied from the original: ${left.join(', ')}.` : '',
+    };
+  });
+  if (!read) throw new PdfAgentFailure('busy', 'The PDF is busy or changed. Try again.');
+  return read;
 }
 
 /** The attached PDF at `index` and its page count. */
@@ -100,10 +107,10 @@ export const PDF_PAGE_FILE_OPS: readonly PdfOpDefinition[] = [
     effect: 'output',
     async execute(input, context) {
       const indices = pageIndices(input.pages, context.pageCount);
-      const [bytes] = await readRanges([indices]);
-      context.openOutputs([{ name: `${baseName()}-pages.pdf`, bytes: bytes! }]);
+      const { files, left } = await readRanges([indices]);
+      context.openOutputs([{ name: `${baseName()}-pages.pdf`, bytes: files[0]! }]);
       return {
-        output: 'Opened the extracted pages as a new unsaved tab. The source is unchanged.',
+        output: `Opened the extracted pages as a new unsaved tab. The source is unchanged.${left}`,
       };
     },
   },
@@ -133,7 +140,7 @@ export const PDF_PAGE_FILE_OPS: readonly PdfOpDefinition[] = [
           'invalid',
           `That makes ${ranges.length} parts; at most ${MAX_OUTPUTS} can open at once.`,
         );
-      const files = await readRanges(ranges);
+      const { files, left } = await readRanges(ranges);
       const name = baseName();
       context.openOutputs(
         files.map((bytes, i) => ({
@@ -142,7 +149,7 @@ export const PDF_PAGE_FILE_OPS: readonly PdfOpDefinition[] = [
         })),
       );
       return {
-        output: `Opened ${files.length} parts as new unsaved tabs. The source is unchanged.`,
+        output: `Opened ${files.length} parts as new unsaved tabs. The source is unchanged.${left}`,
       };
     },
   },
