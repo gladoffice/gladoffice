@@ -91,11 +91,8 @@
       "src": ["general: MP3 stores frequency-domain data, ISO/IEC 11172-3"]
     },
     {
-      "text": "Tags in the WAV, such as a title in a `LIST` chunk, are not written into the MP3.",
-      "src": [
-        "tools/mp3-wasm/README.md rewrites no metadata",
-        "apps/audio/src/decode.ts decodeAudio"
-      ]
+      "text": "Tags in the WAV, such as a title in a `LIST` chunk, become ID3 tags in the MP3.",
+      "src": ["packages/audio-core/src/sound-write.ts writeSoundInfo"]
     }
   ],
   "sections": [

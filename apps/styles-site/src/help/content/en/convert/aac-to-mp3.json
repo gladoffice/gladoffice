@@ -81,7 +81,7 @@
     {
       "h2": "Saving an AAC file as it is",
       "paragraphs": [
-        "The Audio app does not write bare `.aac` files. If you edit an AAC file and press Save, it becomes a WAV of the same name and the original stays as it was. To keep AAC sound, save as **M4A Audio, AAC** in a browser that encodes AAC."
+        "The Audio app does not write bare `.aac` files. If you edit an AAC file and press Save, it becomes a WAV of the same name and the original stays as it was. To keep AAC sound, save as **M4A Audio, AAC**."
       ],
       "src": [
         "apps/web/src/file-kind.ts editors.audio openOnly aac",

@@ -66,8 +66,8 @@
       "src": ["general: lossy compression is not reversible"]
     },
     {
-      "text": "The ID3 tag and the cover are not copied; the FLAC has only its `STREAMINFO` block.",
-      "src": ["packages/music-core/src/flac.ts STREAMINFO is the only metadata block"]
+      "text": "The title, artist and album from the ID3 tag are copied; the cover is not.",
+      "src": ["packages/audio-core/src/sound-write.ts writeSoundInfo"]
     }
   ],
   "sections": [
