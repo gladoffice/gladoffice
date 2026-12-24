@@ -101,6 +101,18 @@ describe('Text to Columns', () => {
     expect(t.value(0, 5)).toBe('5,50 €')
   })
 
+  it('en-US reads each field as typing does', async () => {
+    const t = sheetWith({
+      0: { 0: { v: '1,234;12%;3/4/2024;02134;12:30;1/2' }, 5: { s: { n: { pattern: '@' } } } },
+    })
+    expect(await t.split(0, 0, 0, SEMICOLON)).toBe(true)
+    expect([0, 1, 2, 3].map((column) => t.value(0, column))).toEqual([1234, 0.12, 45355, 2134])
+    expect(t.value(0, 4)).toBeCloseTo(12.5 / 24, 9)
+    expect(t.sheet.getCellStyle(0, 0)?.n?.pattern).toBe('#,##0')
+    // a cell formatted as Text keeps the field
+    expect(t.value(0, 5)).toBe('1/2')
+  })
+
   it('undo restores the cells as they were', async () => {
     const t = sheetWith({ 9: { 0: { v: 'one,two' }, 1: { v: 'was B' } } })
     expect(await t.split(9, 9)).toBe(true)

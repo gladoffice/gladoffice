@@ -33,7 +33,7 @@ import { FILE_READ_BATCH_CELLS, MAX_SCAN_CELLS } from './workbook-scan'
 import { scalarToText } from './find-replace-session'
 import { getLang, t } from './i18n/locale'
 import { formatNumber } from './i18n/numbers'
-import { regionTypedCell } from './region-typing'
+import { typedText } from './text-to-columns'
 import { installSparseFind, type SpillLookup } from './sparse-find'
 import { netAxisDelta } from './view-transform'
 import { lazySheetMeta, type LazyWorkbookState, type UniverRuntime } from './univer-state'
@@ -927,7 +927,7 @@ export function replacedCell(
   date1904: boolean,
 ): ICellData {
   const v = coerceReplaceValue(raw, replaced)
-  return typeof v === 'string' ? regionTypedCell({ v }, pattern, date1904)! : { v }
+  return typeof v === 'string' ? typedText(v, pattern, date1904) : { v }
 }
 
 /** Univer's own Replace, of the loaded cells, writes a bare text that would be read as en-US. */

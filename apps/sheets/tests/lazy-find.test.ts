@@ -860,6 +860,11 @@ describe('what Replace leaves', () => {
     expect(await replacedOutside('v1.56', 'v', '')).toEqual({ v: '1.56', t: 4 })
   })
 
+  it('en-US reads what is left as typing does', async () => {
+    expect(await replacedOutside('USD 1,234', 'USD', '')).toMatchObject({ v: 1234, t: 2 })
+    expect(await replacedOutside('USD 1,234', 'USD', 'EUR')).toEqual({ v: 'EUR 1,234' })
+  })
+
   it('letters that grow in lower case do not shift the replacement', async () => {
     expect(await replacedOutside('İzmir Ankara 2024', '2024', '2025')).toEqual({
       v: 'İzmir Ankara 2025',

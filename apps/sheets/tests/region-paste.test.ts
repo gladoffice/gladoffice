@@ -168,6 +168,54 @@ it('Paste Values keeps the format of the cell, and a Text cell keeps the text', 
   expect(g.shown('D2')).toBe('1.5.2024')
 })
 
+it("Excel's number formats stay where their text has no mark another region reads", async () => {
+  const g = await grid('DE')
+  await g.paste(
+    'B2',
+    '',
+    '<html xmlns:x="urn:schemas-microsoft-com:office:excel"><style>.a{mso-number-format:"00000"}' +
+      '.b{mso-number-format:"0 \\0022kg\\0022"}.c{mso-number-format:"\\#\\,\\#\\#0"}</style>' +
+      '<table><tr><td class="a">02134</td><td class="b">5 kg</td><td class="c">1.234</td></tr></table></html>',
+  )
+  expect(['B2', 'C2', 'D2'].map((address) => g.raw(address)?.v)).toEqual([2134, 5, 1234])
+  expect(['B2', 'C2', 'D2'].map(g.shown)).toEqual(['02134', '5 kg', '1.234'])
+})
+
+it('Britain reads a plus, a month in words and a month with its year', async () => {
+  const g = await grid('GB')
+  await g.paste('B2', '+1.25%\nMay 5, 2024\n1/2024\n')
+  expect(['B2', 'B3', 'B4'].map((address) => g.raw(address)?.v)).toEqual([0.0125, 45417, 45292])
+})
+
+it('a pasted number takes the pasted style whole, as the cells Univer reads do', async () => {
+  const g = await grid('DE')
+  for (const address of ['B2', 'C2']) {
+    g.sheet.getRange(address).setValue('old')
+    g.sheet.getRange(address).setFontWeight('bold')
+    g.sheet.getRange(address).setBackgroundColor('#ff0000')
+  }
+  const td = (text: string) => `<td style="font-style:italic">${text}</td>`
+  await g.paste('B2', '', `<table><tr>${td('1,5')}${td('Apfel')}</tr></table>`)
+  expect(g.raw('B2')?.v).toBe(1.5)
+  const style = (address: string) => g.sheet.getRange(address).getCellStyleData()
+  expect(style('B2')).toEqual(style('C2'))
+  await g.undo()
+  expect(style('B2')).toMatchObject({ bl: 1, bg: { rgb: '#ff0000' } })
+})
+
+it('a value pasted alone into a Text cell or column stays as it is', async () => {
+  for (const region of [undefined, 'DE']) {
+    const g = await grid(region)
+    g.sheet.getRange('B2').setNumberFormat('@')
+    g.sheet.setColumnDefaultStyle(2, { n: { pattern: '@' } })
+    for (const address of ['B2', 'C2']) {
+      await g.paste(address, '1/2')
+      expect(g.raw(address), address).toMatchObject({ v: '1/2', t: CellValueType.STRING })
+      expect(g.sheet.getRange(address).getNumberFormat(), address).toBe('@')
+    }
+  }
+})
+
 it('cells copied inside GladOffice keep their values', async () => {
   const g = await grid('DE')
   g.sheet.getRange('A3').setValue({ v: '1.234', t: CellValueType.FORCE_STRING })

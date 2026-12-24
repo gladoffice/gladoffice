@@ -13,6 +13,7 @@ export interface RegionValue {
 
 const TIMED = /^(\S+) (\d{1,2}):(\d{2})(?::(\d{2}))?$/
 const DATE = /^(\d{1,4})([./-]) ?(\d{1,2})(?:\2 ?(\d{1,4}))?\.?$/
+const MONTH_YEAR = /^(\d{1,2})\/(\d{4})$/
 const LONG_HOURS = /^(\d{2,4}):([0-5]\d)(?::([0-5]\d))?$/
 const DAY_MS = 86_400_000
 const EPOCH = Date.UTC(1899, 11, 30)
@@ -54,9 +55,9 @@ function regionRules(formats: RegionFormats) {
     rules = {
       formats,
       number: new RegExp(
-        `^(-?)(\\d{1,3}(?:${set(groups)}\\d{3})+|\\d*)(?:${set(decimal)}(\\d*))?(?:[eE]([+-]?\\d+))?(%?)$`,
+        `^([+-]?)(\\d{1,3}(?:${set(groups)}\\d{3})+|\\d*)(?:${set(decimal)}(\\d*))?(?:[eE]([+-]?\\d+))?(\\s?%)?$`,
       ),
-      money: new RegExp(`^(-?)${sign}(\\s?)(-?)(\\d.*?)(\\s?)${sign}$`, 'u'),
+      money: new RegExp(`^(-?)\\s*${sign}(\\s*)(-?)(\\d.*?)(\\s*)${sign}$`, 'u'),
       dayFirst: order.indexOf('d') < order.indexOf('m'),
       yearFirst: order.startsWith('y'),
     }
@@ -74,6 +75,8 @@ function readNumber(text: string, typed: boolean, formats: RegionFormats): Regio
   if (!/\d/.test(digits + fraction) || /^0\d/.test(digits) || (plain && digits.length > 15))
     return null
   const v = Number(`${sign}${digits || '0'}.${fraction || '0'}e${exponent ?? 0}`)
+  // `+33 123 456` is a telephone number
+  if (sign === '+' && (!typed || /\s/.test(whole))) return null
   if ((percent && !typed) || !Number.isFinite(v)) return null
   if (percent) return { v: v / 100, z: fraction ? '0.00%' : '0%' }
   if (exponent !== undefined) return { v, z: '0.00E+00' }
@@ -89,14 +92,16 @@ function typedAmount(text: string, formats: RegionFormats): RegionValue | null {
       v: (+hours * 3600 + +minutes * 60 + +(seconds ?? 0)) / 86_400,
       z: seconds === undefined ? '[h]:mm' : '[h]:mm:ss',
     }
-  const inner = /^\((.+)\)$/.exec(text)?.[1]
+  // an accounting format draws `$ (5.00)` and `-   5,00 €`
+  const inner = /^([^\d(]*)\((.+)\)$/.exec(text)?.slice(1).join('')
   const match = regionRules(formats).money.exec(inner ?? text)
   if (!match) return null
   const [, minus, before, gap, innerMinus, digits = '', space, after] = match
   const sign = before || after
   const minuses = [minus, innerMinus, inner].filter(Boolean).length
   const read = readNumber(digits, true, formats)
-  if (!read || (before && after) || (!sign && inner === undefined) || minuses > 1) return null
+  if (!read || (before && after) || (!sign && !inner && !/^-\s/.test(text)) || minuses > 1)
+    return null
   let { z } = read
   if (sign) {
     if (z && !z.startsWith('#')) return null
@@ -134,13 +139,16 @@ export function regionValue(
   const number = readNumber(text, typed, formats)
   if (number) return number
   const { dayFirst, yearFirst } = regionRules(formats)
-  const date = DATE.exec(text)
+  const monthYear = typed ? MONTH_YEAR.exec(text) : null
+  const date = monthYear ?? DATE.exec(text)
   if (!date) return null
   const [, a = '', , b = '', c] = date
   let day: string, month: string, year: string | undefined
   // year first: the region's order where its short date starts so (`yyyy-dd-mm` in
   // Kyrgyzstan), else ISO's
-  if (a.length === 4) [year, month, day] = yearFirst && dayFirst ? [a, c ?? '', b] : [a, b, c ?? '']
+  if (monthYear) [day, month, year] = ['1', a, date[2]]
+  else if (a.length === 4)
+    [year, month, day] = yearFirst && dayFirst ? [a, c ?? '', b] : [a, b, c ?? '']
   else if (a.length > 2 || (c === undefined ? !typed : yearFirst || c.length === 3)) return null
   else [day, month, year] = dayFirst ? [a, b, c] : [b, a, c]
   let y = year === undefined ? new Date().getFullYear() : Number(year)
@@ -153,6 +161,6 @@ export function regionValue(
   // Excel counts 29 February 1900, which never was
   return {
     v: serial < 61 ? serial - 1 : serial,
-    z: year === undefined ? 'd-mmm' : regionFormats().shortDate,
+    z: monthYear ? 'm/yyyy' : year === undefined ? 'd-mmm' : regionFormats().shortDate,
   }
 }

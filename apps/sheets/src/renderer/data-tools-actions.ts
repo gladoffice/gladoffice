@@ -129,7 +129,7 @@ export function csvImportValues(
       const cell = row[index] ?? ''
       return (
         regionCsvCell(cell, date1904, formats) ??
-        (isNumericCell(cell) ? { v: Number(cell) } : { v: cell, t: CellValueType.STRING })
+        (isNumericCell(cell.trim()) ? { v: Number(cell) } : { v: cell, t: CellValueType.STRING })
       )
     }),
   )

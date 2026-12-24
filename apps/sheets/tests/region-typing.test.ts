@@ -60,6 +60,15 @@ it('money, brackets and hours over 24 are numbers in every region', () => {
   expect(typed('5,50 €')).toMatchObject({ v: 5.5, t: NUMBER })
 })
 
+it('a month in words is no en-US date: Univer reads it', () => {
+  useRegionFormats('GB')
+  const typed = { v: 'May 5, 2024' }
+  expect(regionTypedCell(typed, undefined, false)).toBe(typed)
+  // a weekday's name does not say which number is the month
+  const v = 'Mon 3/4/2024'
+  expect(regionTypedCell({ v }, undefined, false)).toEqual({ v, t: CellValueType.FORCE_STRING })
+})
+
 it('styled rich text is left to Univer', () => {
   useRegionFormats('DE')
   const body = (extra: object) => ({ p: { body: { dataStream: '102\r\n', ...extra } } }) as never
@@ -143,6 +152,13 @@ it('Data From Text/CSV reads by the Region', () => {
       { v: '02134', t: STRING },
       { v: id, t: STRING },
     ],
+  ])
+})
+
+it('From Text/CSV reads a number with a space beside it, and no TRUE', () => {
+  expect(csvImportValues('a, 12,TRUE\n', csv, false)?.[0]?.slice(1)).toEqual([
+    { v: 12 },
+    { v: 'TRUE', t: CellValueType.STRING },
   ])
 })
 

@@ -149,6 +149,30 @@ it('a typed time of 24 hours and more is a duration', () => {
   expect(regionValue('25:30', true)).toEqual({ v: 1.0625, z: '[h]:mm' })
 })
 
+it('typing reads a plus, a spaced percent and a month with its year', () => {
+  useRegionFormats('GB')
+  expect(regionValue('+1.25%', true)).toEqual({ v: 0.0125, z: '0.00%' })
+  expect(regionValue('1/2024', true)).toEqual({ v: 45292, z: 'm/yyyy' })
+  expect(regionValue('13/2024', true)).toBeNull()
+  useRegionFormats('FR')
+  for (const text of ['12,5 %', '12,5\u00a0%', '12,5\u202f%'])
+    expect(regionValue(text, true), text).toEqual({ v: 0.125, z: '0.00%' })
+  // a telephone number is none; a CSV field is read as the engine reads it
+  expect(regionValue('+33 123 456', true)).toBeNull()
+  for (const text of ['+5', '1/2024', '12,5 %', '12 ']) expect(regionValue(text), text).toBeNull()
+})
+
+it("an accounting format's negatives are read as its positives are", () => {
+  useRegionFormats('DE')
+  expect(regionValue('-    1.234,50 €', true)).toEqual({ v: -1234.5, z: '#,##0.00 "€"' })
+  expect(regionValue('-    1.234,50', true)).toEqual({ v: -1234.5, z: '#,##0.00' })
+  useRegionFormats(undefined)
+  expect(regionValue('$ (1,234.50)', true)?.v).toBe(-1234.5)
+  expect(regionValue('$    1,234.50', true)?.v).toBe(1234.5)
+  expect(regionValue('-    1,234.50', true)?.v).toBe(-1234.5)
+  for (const text of ['Total (12)', '-$ (5)', '- a']) expect(regionValue(text, true)).toBeNull()
+})
+
 it('en-US reads no plain number or date', () => {
   for (const text of ['1.5', '3/9/2016', '1,5']) expect(regionValue(text, true)).toBeNull()
 })
