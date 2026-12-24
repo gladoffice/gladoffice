@@ -352,6 +352,8 @@ export interface OwnParts {
   chosen: [SaveType, SaveOptions][]
   /** each layer's place in an animation, which PSD has none of */
   timing: Pick<LayerData, 'delay' | 'anim'>[]
+  /** the names of the adjustment layers PSD has none of, which are pixels in the copy */
+  flattened?: string[]
 }
 
 /** a recovery copy: the PSD `b` with `own` */
@@ -368,10 +370,12 @@ export function ownParts(b: Uint8Array): OwnParts | undefined {
     const data = psdResources(b).all.get(OWN)
     if (!data || text(data, 0, OWN_ID.length) !== OWN_ID) return undefined
     const end = data.indexOf(0, OWN_ID.length)
-    const { chosen, timing } = JSON.parse(
-      new TextDecoder().decode(data.subarray(OWN_ID.length, end)),
-    ) as OwnParts
-    return { file: data.slice(end + 1), chosen, timing }
+    const {
+      chosen,
+      timing,
+      flattened = [],
+    } = JSON.parse(new TextDecoder().decode(data.subarray(OWN_ID.length, end))) as OwnParts
+    return { file: data.slice(end + 1), chosen, timing, flattened }
   } catch (error) {
     if (error instanceof RangeError || error instanceof SyntaxError) return undefined
     throw error

@@ -340,7 +340,8 @@ describe('transform', () => {
     // rotate 90°: the top row becomes the right column
     const r = blank(4, 4)
     for (let x = 0; x < 4; x++) r.data.set([0, 255, 0, 255], x * 4)
-    const moved = transformPixels(r, null, [0, 0, 4, 4], rotate(boxQuad([0, 0, 4, 4]), 90))
+    const all = new Uint8Array(16).fill(255)
+    const moved = transformPixels(r, all, [0, 0, 4, 4], rotate(boxQuad([0, 0, 4, 4]), 90))!
     for (let y = 0; y < 4; y++) expect(at(r, 3, y)).toEqual([0, 255, 0, 255])
     expect(moved[2 * 4 + 3]).toBe(255)
     // scale by 2 from the top-left
