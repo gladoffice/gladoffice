@@ -245,7 +245,7 @@ describe('the shortcut-table chunk', () => {
 describe('the sound-tags chunk', () => {
   it('the tag reader, the one Info writer and the save encoder are one chunk, and nothing else joins it', () => {
     // review r10 P3: sound-write had no chunk of its own and loaded after tags-file
-    for (const file of ['tags-file.ts', 'sound-write.ts'])
+    for (const file of ['tags-file.ts', 'sound-write.ts', 'channel-mask.ts'])
       expect(sharedLibraryChunk(`/repo/packages/audio-core/src/${file}`)).toBe('sound-tags')
     // a WAV's cue points: never in the MP3 encoder's chunk (docs/spec/audio.md, Budgets)
     expect(sharedLibraryChunk('/repo/packages/audio-core/src/wav-labels.ts')).toBe('sound-tags')
