@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { run, tempDir } from './helpers'
 
 async function document(dir: string): Promise<string> {
@@ -37,9 +38,39 @@ describe('docs apply reports what each op did', () => {
     expect(json.summary).toContain('1 changed nothing')
     expect(json.detail.results.map((x: { index: number }) => x.index)).toEqual([0])
     expect(json.warnings).toEqual([
-      expect.objectContaining({ code: 'op_no_change', message: expect.stringMatching(/^op 1 \(setParagraphFormat\): /) }),
+      expect.objectContaining({
+        code: 'op_no_change',
+        message: expect.stringMatching(/^op 1 \(setParagraphFormat\): /),
+      }),
     ])
     expect(JSON.stringify(json)).not.toContain('the document was not changed')
+  })
+
+  it('warns when the document has Track Changes switched on and the edits are not tracked', async () => {
+    const dir = tempDir()
+    const docx = await document(dir)
+    const setting = (xml: string) => {
+      const parts = unzipSync(new Uint8Array(readFileSync(docx)))
+      const settings = strFromU8(parts['word/settings.xml']!).replace(/<w:trackRevisions[^>]*>/, '')
+      parts['word/settings.xml'] = strToU8(settings.replace(/(<w:settings\b[^>]*>)/, `$1${xml}`))
+      writeFileSync(docx, zipSync(parts))
+    }
+    const codes = async (op: object, ...flags: string[]) => {
+      const r = await run(['docs', 'apply', docx, '--ops', opsFile(dir, [op]), '--json', ...flags])
+      expect(r.code, r.stdout).toBe(0)
+      return (r.json().warnings ?? []).map((w: { code: string }) => w.code)
+    }
+    const edit = { op: 'findReplace', find: 'Body', replace: 'Text' }
+    setting('<w:trackRevisions/>')
+    expect(await codes(edit, '--dry-run')).toEqual(['track_changes_on'])
+    expect(await codes(edit, '--dry-run', '--track')).toEqual([])
+    // a comment is no edit of the text, and a search changes nothing
+    const comment = { op: 'addComment', blockIndex: 1, comment: 'Check this' }
+    expect(await codes(comment, '--dry-run')).toEqual([])
+    expect(await codes({ op: 'findText', query: 'Body' })).toEqual([])
+    expect(await codes(edit)).toEqual(['track_changes_on'])
+    setting('<w:trackRevisions w:val="false"/>')
+    expect(await codes({ ...edit, find: 'More' })).toEqual([])
   })
 
   it('names the batch index in each output, never "op #0"', async () => {
@@ -51,7 +82,10 @@ describe('docs apply reports what each op did', () => {
     ])
     const r = await run(['docs', 'apply', docx, '--ops', ops, '--json'])
     expect(r.code).toBe(0)
-    const outputs = r.json().detail.results.map((x: { output: string }) => x.output).join('\n')
+    const outputs = r
+      .json()
+      .detail.results.map((x: { output: string }) => x.output)
+      .join('\n')
     expect(outputs).toContain('op #1 setFont')
     expect(outputs).not.toContain('op #0 setFont changed blocks 0')
   })

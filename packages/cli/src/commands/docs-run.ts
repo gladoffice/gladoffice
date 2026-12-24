@@ -35,6 +35,7 @@ import {
   writeGladdoc,
 } from '../formats/gladdoc'
 import { docxPackage } from '../formats/docx-password'
+import { readZipDirectory, readZipEntryText } from '../limits'
 import { outputForm, withUnreadNames } from '../package-folder'
 import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
@@ -168,6 +169,20 @@ function trackFlag(args: Args): string | undefined {
   return flagString(args, 'author')?.trim() || 'AI Assistant'
 }
 
+/** the ops `--track` has nothing to record for: they change no text or formatting */
+const UNTRACKED_OPS = new Set([
+  ...READING_OPS,
+  ...['addComment', 'replyComment', 'resolveComment', 'deleteComment'],
+  ...['acceptChanges', 'rejectChanges', 'setDocumentInfo'],
+])
+
+/** Whether the document has Word's Track Changes switched on. */
+function tracksChanges(docx: Uint8Array): boolean {
+  const part = readZipDirectory(docx)?.entries.find((e) => e.name === 'word/settings.xml')
+  const setting = /<w:trackRevisions\b[^>]*>/.exec((part && readZipEntryText(docx, part)) ?? '')
+  return !!setting && !/w:val=["'](?:0|false|off)["']/.test(setting[0])
+}
+
 async function apply(
   file: string | undefined,
   args: Args,
@@ -213,6 +228,13 @@ async function apply(
         { reason: first.code, suggestion: opSuggestion(first, 'docs') },
       )
     }
+    if (!trackAuthor && results.some((r) => !UNTRACKED_OPS.has(r.op)) && tracksChanges(input.docx))
+      ctx.warn({
+        code: 'track_changes_on',
+        message: `${basename(path)} has Track Changes switched on, but these edits are not recorded as tracked changes`,
+        suggestion:
+          'tell the user, or make the edits with --track (MCP track: true) on the file as it was before',
+      })
     if (dryRun) {
       return batchResult(
         {
@@ -294,4 +316,4 @@ async function apply(
 }
 
 /** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
-export const DOCS_WARNING_CODES = ['op_no_change'] as const
+export const DOCS_WARNING_CODES = ['op_no_change', 'track_changes_on'] as const

@@ -50,6 +50,7 @@
 
 ### Added
 
+- The warning `track_changes_on`: `docs apply` (MCP `docs_apply`) without `--track` edited a document that has Track Changes switched on, so its edits are not recorded as tracked changes.
 - The warning `open_in_office`: the written file has the lock file of Word, Excel, PowerPoint (`~$…`) or LibreOffice (`.~lock.…#`) beside it, so it is probably open there in its older version.
 - The new error code `stale` (exit 2): an edit is not written over a file that another program or command changed or deleted since this one read it, package folders included; it was overwritten without a word. The MCP server runs the edits of one file one after another, so parallel calls all succeed; one that waited behind an edit has the new warning `edited_meanwhile`, as its block, row or slide numbers may be from before it, and one the client cancelled while it waited writes nothing (docs/spec/agent-connector.md, A file changed since it was read).
 - A digitally signed `.docx`, `.xlsx` or `.pptx` is written without its signature, which the change ends, with the new warning `signature_removed`; the broken signature stayed in the file.

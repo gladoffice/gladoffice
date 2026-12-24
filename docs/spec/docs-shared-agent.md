@@ -623,6 +623,12 @@ Acceptance:
   `*_apply` with that notion; `sheet apply` already words its no-ops (`clearFilter` on
   a sheet without a filter) as `op_warning`s with their index, and `slides apply`
   rejects them (`applyHeaderFooter`: nothing changed).
+- **Track Changes switched on.** `docs apply` without `--track` on a document whose settings
+  switch Track Changes on (`w:trackRevisions`) makes the edits untracked, as asked, and
+  gives the warning `track_changes_on`, with `--dry-run` too. Comment ops, accepting or
+  rejecting changes, Info and reading ops give none
+  (`warns when the document has Track Changes switched on and the edits are not tracked`,
+  `packages/cli/tests/docx-batch-report.test.ts`).
 - **Each output names its own op.** The executor runs each entry as a one-op batch and
   says "op #0"; the CLI writes the entry's batch index instead (`op #6 setParagraphFormat
 changed blocks …`).
