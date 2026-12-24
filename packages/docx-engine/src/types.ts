@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import type { Diagram } from '@gladoffice/diagram-core'
+
 /** Picture watermark found in a header part (VML picture frame behind the body). */
 export interface PictureWatermarkInfo {
   /** header-part relationship of the image */
@@ -1250,6 +1252,8 @@ export interface DiagramDisplay extends AnchorPlacement {
   /** drawing-canvas display (lockedCanvas): text renders at its raw font size
    *  and overflows the scaled child geometry instead of clipping (LO behavior) */
   canvas?: boolean
+  /** the outline, when the layout is one of ours (docs/spec/smartart.md, Word files) */
+  diagram?: Diagram
 }
 
 /** A new chart to embed at save time (becomes word/charts/chartN.xml + relationship). */

@@ -75,6 +75,7 @@ export const hi = {
   aiSumInsertedChart: 'चार्ट "{title}" सम्मिलित किया गया',
   aiSumEditChart: 'चार्ट संपादित करें',
   aiSumEditedChartData: 'चार्ट डेटा संपादित किया गया',
+  aiSumSmartArt: 'SmartArt संपादित करें',
   aiSumSetHeader: 'हेडर अपडेट किया गया',
   aiSumSetFooter: 'फ़ुटर अपडेट किया गया',
   aiSumSetPageSetup: 'पृष्ठ सेटअप अपडेट किया गया',

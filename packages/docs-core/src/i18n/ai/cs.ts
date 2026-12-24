@@ -76,6 +76,7 @@ export const cs = {
   aiSumInsertedChart: 'Vložen graf „{title}“',
   aiSumEditChart: 'Upravit graf',
   aiSumEditedChartData: 'Upravena data grafu',
+  aiSumSmartArt: 'Upravit SmartArt',
   aiSumSetHeader: 'Záhlaví aktualizováno',
   aiSumSetFooter: 'Zápatí aktualizováno',
   aiSumSetPageSetup: 'Nastavení stránky aktualizováno',

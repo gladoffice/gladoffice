@@ -5,6 +5,7 @@
 // animations, transitions and speaker notes. Anything it cannot write is named in the notice.
 import {
   cropGeometry,
+  isDiagram,
   marksAsRuns,
   pageContext,
   sectionRanges,
@@ -70,6 +71,7 @@ import { writeGuides } from './guides'
 import { writeCustomShows } from './custom-shows'
 import { writeShowAnimation, writeShowLoop } from './show-props'
 import { emu, hexColor } from './units'
+import { lostOutlines, writeSmartArt } from './export-smartart'
 import {
   EXTENSIONS,
   type ExportNotice,
@@ -233,6 +235,12 @@ export async function writeElements(
   const written: Written = []
   for (const top of elements) {
     if (top.hidden) continue
+    // where a diagram's shapes start, on the slide and in `written`
+    const diagram = isDiagram(top) && {
+      group: top,
+      from: opened.deck.slides[index]!.elements.length,
+      at: written.length,
+    }
     // a number input is its label and its field holding the default value (form.ts)
     const placed = (top.type === 'group' ? flatten(top) : [top]).flatMap((el) =>
       isNumberField(el) ? flatten(numberInputGroup(el)) : [el],
@@ -383,6 +391,17 @@ export async function writeElements(
         }
       }
     }
+    if (diagram) {
+      const spid = writeSmartArt(
+        opened,
+        index,
+        diagram.group,
+        diagram.from,
+        written.slice(diagram.at),
+      )
+      // no notice here: a save onto a file reads one as a failed write (lostOutlines tells)
+      if (spid !== null) written.splice(diagram.at, Infinity, { spid, el: top, top: top.id })
+    }
   }
   // the groups of drawn and sketch-filled shapes, parsed once for the slide
   reparseGrouped(opened, index)
@@ -509,6 +528,7 @@ async function exportDeck(
       doc.pages.map((p) => p.id),
       part && slotsFor(page.elements, part),
     )
+    notice.push(...lostOutlines(index, page.elements, written))
     writeSlideSettings(opened, index, doc, page, written, notice)
     // where each element went, so the result can be the base of a save onto it
     const entry: PptxSource['pages'][string] = {

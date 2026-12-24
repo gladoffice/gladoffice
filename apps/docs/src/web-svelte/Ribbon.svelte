@@ -19,6 +19,7 @@
   import { isComposing } from '@gladoffice/ui/composing'
   import { tabListKeydown } from '@gladoffice/ui/tab-keys'
   import { getActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
+  import { wordPictureSrc } from '@gladoffice/docs-core/editor/image-actions'
   import type { RibbonActions, RibbonProps } from '../renderer/ribbon-props'
   import {
     readRibbonDensity,
@@ -71,7 +72,13 @@
   ] as const
   type RegularTab = (typeof regularTabs)[number]
   type Tab =
-    RegularTab | 'tableDesign' | 'tableLayout' | 'pictureFormat' | 'shapeFormat' | 'headerFooter'
+    | RegularTab
+    | 'tableDesign'
+    | 'tableLayout'
+    | 'pictureFormat'
+    | 'shapeFormat'
+    | 'smartArt'
+    | 'headerFooter'
   const labels: Record<Tab, StringKey> = {
     home: 'ribbonTabHome',
     insert: 'ribbonTabInsert',
@@ -85,6 +92,7 @@
     tableLayout: 'ribbonTabTableLayout',
     pictureFormat: 'ribbonTabPictureFormat',
     shapeFormat: 'ribbonTabShapeFormat',
+    smartArt: 'ribbonTabSmartArt',
     headerFooter: 'ribbonTabHeaderFooter',
   }
   const isMac = IS_MAC
@@ -140,6 +148,7 @@
     ...(fs.inTable ? (['tableDesign', 'tableLayout'] as const) : []),
     ...(inImage ? (['pictureFormat'] as const) : []),
     ...(fs.textboxSelected ? (['shapeFormat'] as const) : []),
+    ...(fs.smartArt ? (['smartArt'] as const) : []),
     ...(props.hfEditing ? (['headerFooter'] as const) : []),
   ])
   const sectionContentWidthPx = $derived(
@@ -182,6 +191,7 @@
   const TableLayout = $derived(ribbonTabs.tableLayout.component)
   const PictureTab = $derived(ribbonTabs.pictureFormat.component)
   const ShapeFormatTab = $derived(ribbonTabs.shapeFormat.component)
+  const SmartArtTab = $derived(ribbonTabs.smartArt.component)
   const tabLoading = $derived(tab !== 'home' && !ribbonTabs[tab].component)
   let loadingHeight = $state(0)
   $effect.pre(() => {
@@ -408,11 +418,13 @@
   let wasInTable = false
   let wasInImage = false
   let wasInShape = false
+  let wasInSmartArt = false
   let wasInHf = false
   $effect(() => {
     const table = fs.inTable
     const image = inImage
     const shape = fs.textboxSelected
+    const smartArt = !!fs.smartArt
     const hf = props.hfEditing !== null
     untrack(() => {
       if (!table && wasInTable) {
@@ -428,9 +440,12 @@
       }
       if (shape && !wasInShape) chooseTab('shapeFormat')
       else if (!shape && wasInShape && tab === 'shapeFormat') chooseTab(lastRegular)
+      if (smartArt && !wasInSmartArt) chooseTab('smartArt')
+      else if (!smartArt && wasInSmartArt && tab === 'smartArt') chooseTab(lastRegular)
       wasInTable = table
       wasInImage = image
       wasInShape = shape
+      wasInSmartArt = smartArt
       wasInHf = hf
     })
   })
@@ -600,6 +615,20 @@
     const session = pictureSession
     if (session && (await session.apply(dataUrl)) && pictureSession === session)
       closePictureDialog()
+  }
+  /** a SmartArt node's picture (docs/spec/smartart.md, Editing in Docs), for the same document */
+  function pickSmartArtPicture(apply: (src: string) => void) {
+    const editor = props.editor
+    const key = props.documentKey
+    props
+      .pickImage()
+      .then(async (picked) => {
+        if (!picked) return
+        const src = await wordPictureSrc(`data:${picked.mime};base64,${picked.base64}`)
+        if (!src) report(new Error(t('ribbonImageLoadFail')))
+        else if (!disposed && props.editor === editor && props.documentKey === key) apply(src)
+      })
+      .catch(report)
   }
   async function replacePicture() {
     const session = capturePicture()
@@ -909,6 +938,14 @@
         />
       {:else if tab === 'shapeFormat' && fs.textboxSelected && ShapeFormatTab}
         <ShapeFormatTab {...props} mainEditor={props.editor} {canEdit} />
+      {:else if tab === 'smartArt' && fs.smartArt && SmartArtTab}
+        <SmartArtTab
+          mainEditor={props.editor}
+          {canEdit}
+          lang={props.lang}
+          formatState={fs}
+          onpicture={pickSmartArtPicture}
+        />
       {/if}
     </div>
     <div class="docs-ribbon-folds">

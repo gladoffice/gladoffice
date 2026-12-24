@@ -256,7 +256,13 @@ export function cloneElements(els: CanvasElement[], offset = 0): CanvasElement[]
   const ids = new Map<string, string>()
   const reId = (e: CanvasElement) => {
     ids.set(e.id, (e.id = uid()))
-    if (e.type === 'group') e.children.forEach(reId)
+    if (e.type !== 'group') return
+    e.children.forEach(reId)
+    // a SmartArt copy's parts name its own children
+    if (e.diagramParts)
+      e.diagramParts = Object.fromEntries(
+        Object.entries(e.diagramParts).map(([child, node]) => [ids.get(child) ?? child, node]),
+      )
   }
   copies.forEach(reId)
   // copies copied together follow each other's copies (docs/spec/motion.md, 9.7 Sync)

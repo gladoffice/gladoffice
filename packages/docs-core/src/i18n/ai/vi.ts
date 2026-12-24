@@ -76,6 +76,7 @@ export const vi = {
   aiSumInsertedChart: 'Đã chèn biểu đồ "{title}"',
   aiSumEditChart: 'Chỉnh sửa biểu đồ',
   aiSumEditedChartData: 'Đã chỉnh sửa dữ liệu biểu đồ',
+  aiSumSmartArt: 'Chỉnh sửa SmartArt',
   aiSumSetHeader: 'Đã cập nhật đầu trang',
   aiSumSetFooter: 'Đã cập nhật chân trang',
   aiSumSetPageSetup: 'Đã cập nhật thiết lập trang',

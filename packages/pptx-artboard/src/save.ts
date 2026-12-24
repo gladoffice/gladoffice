@@ -46,6 +46,7 @@ import { writeGuides } from './guides'
 import { writeCustomShows } from './custom-shows'
 import { writeShowAnimation, writeShowLoop } from './show-props'
 import { emu } from './units'
+import { lostOutlines } from './export-smartart'
 import {
   canonicalMediaTargetXml,
   patchMediaTimingXml,
@@ -324,6 +325,7 @@ export async function savePptxOnto(
       }
       map[el.id] = written.map((w) => w.spid)
       rewritten.push(...written)
+      notice.push(...lostOutlines(index, [el], written))
       replaced = true
     }
     const { groups, members } = grouping(page.elements)

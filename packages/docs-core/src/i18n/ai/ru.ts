@@ -76,6 +76,7 @@ export const ru = {
   aiSumInsertedChart: 'Вставлена диаграмма «{title}»',
   aiSumEditChart: 'Изменение диаграммы',
   aiSumEditedChartData: 'Изменены данные диаграммы',
+  aiSumSmartArt: 'Изменить SmartArt',
   aiSumSetHeader: 'Верхний колонтитул обновлён',
   aiSumSetFooter: 'Нижний колонтитул обновлён',
   aiSumSetPageSetup: 'Параметры страницы обновлены',

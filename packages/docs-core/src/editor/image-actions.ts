@@ -206,6 +206,22 @@ export async function svgPictureAttrsFor(
 }
 
 /**
+ * A picked picture as PNG, JPEG or GIF, the kinds a Word part holds (a SmartArt node picture,
+ * docs/spec/smartart.md), prepared as an inserted picture is. Null when it cannot be.
+ */
+export async function wordPictureSrc(
+  dataUrl: string,
+  rasterize: SvgRasterizer = svgPng,
+): Promise<string | null> {
+  const svg = /^data:image\/svg\+xml[;,]/.test(dataUrl) ? svgTextOf(dataUrl) : null
+  const attrs =
+    svg === null
+      ? await rasterPictureAttrs(dataUrl, '')
+      : await svgPictureAttrsFor(svg, '', rasterize)
+  return (attrs?.imageDataUrl as string | undefined) ?? null
+}
+
+/**
  * Insert an SVG picture at the cursor (docs/spec/docs-insert-ui.md, SVG pictures): the SVG
  * kept as it is beside a PNG fallback drawn from its still, sized to the text column.
  */

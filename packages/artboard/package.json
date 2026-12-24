@@ -75,6 +75,7 @@
     "@gladoffice/ai-web": "*",
     "@gladoffice/audio-core": "*",
     "@gladoffice/cutout": "*",
+    "@gladoffice/diagram-core": "*",
     "@gladoffice/docx-engine": "*",
     "@gladoffice/fonts": "*",
     "@gladoffice/geo": "*",

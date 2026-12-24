@@ -128,6 +128,8 @@ export const NESTED_FIELDS: Readonly<Record<string, string>> = {
   'group.assetSwatches[].tones': 'deep light rim shade',
   'group.autoLayout': 'align direction gap justify lineGap padding swipe wrap',
   'group.autoLayout.padding': 'b l r t',
+  'group.diagram': 'layout nodes',
+  'group.diagram.nodes[]': 'id level picture text',
   'group.honeycomb': 'columns gap',
   'group.map': 'camera colors highlights places projection region routes states values',
   'group.map.camera[]': 'at duration easing view',

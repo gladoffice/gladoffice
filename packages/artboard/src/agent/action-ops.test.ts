@@ -185,7 +185,61 @@ describe('editor actions', () => {
     expect(texts.map((t) => t.text).slice(0, 2)).toEqual(['Plan', 'Build'])
     expect(r.records[0]).toMatchObject({ page: r.doc.pages[0]!.id, created: group.id })
   })
+
+  it('addSmartArt and editSmartArt round-trip through the design ops', () => {
+    const r = applyDesignOps(deck(), [
+      {
+        op: 'addSmartArt',
+        page: 0,
+        layout: 'org-chart',
+        labels: ['CEO', 'CTO', 'CFO'],
+        levels: [0, 1, 1],
+      },
+    ])
+    if ('failure' in r) throw new Error(r.failure.error)
+    const id = r.records[0]!.created as string
+    expect(r.records[0]).toMatchObject({ nodes: ['n1', 'n2', 'n3'] })
+    const e = applyDesignOps(r.doc, [
+      { op: 'editSmartArt', id, action: 'add', node: 'n2', child: true, text: 'Dev' },
+      { op: 'editSmartArt', id, action: 'moveDown', node: 'n2' },
+      { op: 'editSmartArt', id, action: 'setText', node: 'n1', text: 'Board' },
+      { op: 'editSmartArt', id, action: 'setLayout', layout: 'radial' },
+    ])
+    if ('failure' in e) throw new Error(e.failure.error)
+    const group = e.doc.pages[0]!.elements.at(-1) as GroupElement
+    expect(group.diagram!.nodes.map((n) => [n.text, n.level])).toEqual([
+      ['Board', 0],
+      ['CFO', 1],
+      ['CTO', 1],
+      ['Dev', 2],
+    ])
+    expect(group.name).toBe('Basic Radial')
+    expect(e.records[0]).toMatchObject({ node: 'n4' })
+    const bad = applyDesignOps(e.doc, [{ op: 'editSmartArt', id, action: 'promote', node: 'n1' }])
+    expect('failure' in bad && bad.failure.error).toMatch(/cannot be promoted/)
+    const pictured = applyDesignOps(e.doc, [
+      { op: 'editSmartArt', id, action: 'setPicture', node: 'n1', picture: PNG },
+    ])
+    if ('failure' in pictured) throw new Error(pictured.failure.error)
+    const withPicture = pictured.doc.pages[0]!.elements.at(-1) as GroupElement
+    expect(withPicture.diagram!.nodes[0]!.picture).toBe(PNG)
+    expect(withPicture.children.some((c) => c.type === 'image' && c.src === PNG)).toBe(true)
+    const remote = applyDesignOps(e.doc, [
+      { op: 'editSmartArt', id, action: 'setPicture', node: 'n1', picture: 'https://x.test/a.png' },
+    ])
+    expect('failure' in remote).toBe(true)
+    const cleared = applyDesignOps(pictured.doc, [
+      { op: 'editSmartArt', id, action: 'setPicture', node: 'n1', picture: null },
+    ])
+    if ('failure' in cleared) throw new Error(cleared.failure.error)
+    expect((cleared.doc.pages[0]!.elements.at(-1) as GroupElement).diagram!.nodes[0]!.picture).toBe(
+      undefined,
+    )
+  })
 })
+
+const PNG =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
 
 describe('fields the editor sets', () => {
   it('text runs keep highlight, links and case, paragraphs their direction', () => {

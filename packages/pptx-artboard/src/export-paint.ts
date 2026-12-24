@@ -20,7 +20,8 @@ export type LoadImage = (src: string) => Promise<{ bytes: Uint8Array; ext: strin
 
 export interface ExportNotice {
   page: number
-  kind: CanvasElement['type'] | 'image-source' | 'animation-effect'
+  /** `smartart`: a diagram saved as its shapes, without its outline (docs/spec/smartart.md) */
+  kind: CanvasElement['type'] | 'image-source' | 'animation-effect' | 'smartart'
   /** the element's name or id */
   element: string
 }
@@ -28,17 +29,21 @@ export interface ExportNotice {
 /**
  * What an export notice says (docs/spec/pptx-mapping.md, Lossy on export): each element, or
  * element's picture, the file leaves out, by 1-based slide and kind, and apart the animation
- * effects played as another or left out, whose elements are in the file.
+ * effects played as another or left out, whose elements are in the file, and the SmartArt
+ * diagrams written as their shapes.
  */
 export function exportLosses(notice: readonly ExportNotice[]): {
   lost: { slide: number; kind: string }[]
   effects: string[]
+  /** the 1-based slides whose SmartArt is in the file as shapes */
+  smartArtAsShapes: number[]
 } {
   const lost = notice
-    .filter((n) => n.kind !== 'animation-effect')
+    .filter((n) => n.kind !== 'animation-effect' && n.kind !== 'smartart')
     .map((n) => ({ slide: n.page + 1, kind: n.kind === 'image-source' ? 'picture' : n.kind }))
   const effects = notice.filter((n) => n.kind === 'animation-effect').map((n) => n.element)
-  return { lost, effects: [...new Set(effects)] }
+  const smartArtAsShapes = notice.filter((n) => n.kind === 'smartart').map((n) => n.page + 1)
+  return { lost, effects: [...new Set(effects)], smartArtAsShapes }
 }
 
 export const EXTENSIONS = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'tiff'])

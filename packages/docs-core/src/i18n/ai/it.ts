@@ -76,6 +76,7 @@ export const it = {
   aiSumInsertedChart: 'Grafico "{title}" inserito',
   aiSumEditChart: 'Modifica grafico',
   aiSumEditedChartData: 'Dati del grafico modificati',
+  aiSumSmartArt: 'Modifica SmartArt',
   aiSumSetHeader: 'Intestazione aggiornata',
   aiSumSetFooter: 'Piè di pagina aggiornato',
   aiSumSetPageSetup: 'Impostazioni pagina aggiornate',

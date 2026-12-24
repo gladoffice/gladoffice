@@ -4,6 +4,7 @@ import type { Editor } from '@tiptap/core'
 import type { CommentInfo } from '@gladoffice/docx-engine'
 import type { RevisionRange } from '../../editor/revisions'
 import { countWords } from '../../word-count'
+import { diagramOfAttrs, smartArtOutline } from '../../editor/smartart'
 import { isTrackedDeleted, liveText } from '../doc-utils'
 import { runPicturesIn } from '../../editor/run-picture'
 import { pageSetupContextLines, type AiSectionState } from '../page-setup'
@@ -90,6 +91,9 @@ export function buildDocumentContext(
       deleted = isTrackedDeleted(node)
       type = String(node.attrs.label || node.attrs.blockType || 'protected')
       preview = String(node.attrs.previewText ?? '')
+      const diagram = diagramOfAttrs(node.attrs)
+      // the outline names the node ids edit_smart_art takes; Word's drawing text does not
+      if (diagram) preview = smartArtOutline(diagram)
       // A picture carries no text of its own: an empty preview reads as "this
       // content is invisible to me", so name the way to actually see it.
       if (node.attrs.blockType === 'image' && !preview) {

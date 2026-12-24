@@ -57,7 +57,7 @@ export const docsCommand: CommandDef = {
       name: 'ops',
       value: 'file',
       description:
-        'apply: JSON array of ops (apply_ops entries, plus insertContent / replaceBlocks with an html field, insertImage / insertPicture / insertTextBox, insertChart / editChart, setHeaderFooter, setPageSetup / insertSectionBreak, setWatermark, defineStyle, addComment / replyComment / resolveComment / deleteComment, acceptChanges / rejectChanges, insertFootnote / insertEndnote / deleteNote); "-" reads stdin. See `gladoffice guide docs`.',
+        'apply: JSON array of ops (apply_ops entries, plus insertContent / replaceBlocks with an html field, insertImage / insertPicture / insertTextBox, insertChart / editChart, insertSmartArt / editSmartArt, setHeaderFooter, setPageSetup / insertSectionBreak, setWatermark, defineStyle, addComment / replyComment / resolveComment / deleteComment, acceptChanges / rejectChanges, insertFootnote / insertEndnote / deleteNote); "-" reads stdin. See `gladoffice guide docs`.',
     },
     {
       name: 'track',

@@ -350,14 +350,20 @@ describe('design and deck exports without the browser', () => {
       { slide: 4, kind: 'embed' },
       { slide: 6, kind: 'picture' },
     ]
-    const [skipped, changed] = pptxLossWarnings({ lost, effects: ['text-rise', 'block-slam'] })
+    const [skipped, changed, shapes] = pptxLossWarnings({
+      lost,
+      effects: ['text-rise', 'block-slam'],
+      smartArtAsShapes: [3],
+    })
     expect(skipped).toMatchObject({ code: 'elements_skipped' })
     expect(skipped!.message).toBe(
       '2 element(s) could not be exported to PowerPoint and were left out: slide 4 embed, slide 6 picture',
     )
     expect(changed).toMatchObject({ code: 'animations_changed' })
     expect(changed!.message).toContain('text-rise, block-slam')
-    expect(pptxLossWarnings({ lost: [], effects: [] })).toEqual([])
+    expect(shapes).toMatchObject({ code: 'smartart_as_shapes' })
+    expect(shapes!.message).toMatch(/slide 3$/)
+    expect(pptxLossWarnings({ lost: [], effects: [], smartArtAsShapes: [] })).toEqual([])
   })
 
   it('the HTML export of a website warns about pictures without alt text', async () => {

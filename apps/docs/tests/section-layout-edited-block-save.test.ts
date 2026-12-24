@@ -14,6 +14,8 @@ import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-doc
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { executeTool } from '@gladoffice/docs-core/ai/tools'
 import { applySectPrRewrites } from '../src/renderer/sectpr-rewrite'
+import type { Diagram } from '@gladoffice/diagram-core'
+import { relIdsXml, SMARTART_PARTS, smartArtPartXmls } from '@gladoffice/diagram-core/ooxml'
 
 /**
  * A mid-document section-break paragraph that carries text is a normal
@@ -123,5 +125,67 @@ describe('section layout change on the break paragraph', () => {
     expect(sectPr).toContain('w:w="15840" w:h="12240"')
     expect(sectPr).toContain('w:left="720"')
     expect(xml.match(/<w:sectPr/g)).toHaveLength(2)
+  })
+
+  it('reaches a section break kept in an edited SmartArt’s paragraph', async () => {
+    const diagram: Diagram = {
+      layout: 'basic-list',
+      nodes: [{ id: 'a', text: 'One', level: 0 }],
+    }
+    const parts = smartArtPartXmls(diagram, 1, 480, 288, 'rId44')
+    const names = ['data', 'layout', 'quickStyle', 'colors', 'drawing'] as const
+    const drawing =
+      '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="4572000" cy="2743200"/>' +
+      '<wp:docPr id="1" name="Diagram 1"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">' +
+      relIdsXml({ dm: 'rId40', lo: 'rId41', qs: 'rId42', cs: 'rId43' }) +
+      '</a:graphic></wp:inline></w:drawing></w:r>'
+    const parsed = await parseDocx(
+      await buildDocx({
+        bodyXml: `<w:p><w:r><w:t>Intro</w:t></w:r></w:p>${SECTION_P.replace('</w:r></w:p>', `</w:r>${drawing}</w:p>`)}${PLAIN_P}`,
+        extraRels: names
+          .map(
+            (part, i) =>
+              `<Relationship Id="rId${40 + i}" Type="${SMARTART_PARTS[part].rel}" Target="diagrams/${part}1.xml"/>`,
+          )
+          .join(''),
+        extraParts: names.map((part) => ({
+          path: `word/diagrams/${part}1.xml`,
+          xml: parts[part],
+          contentType: SMARTART_PARTS[part].type,
+        })),
+      }),
+    )
+    const { editorExtensions } = await import('@gladoffice/docs-core/editor/extensions')
+    const editor = new Editor({
+      element: document.createElement('div'),
+      extensions: editorExtensions,
+    })
+    editor.commands.setContent(blocksToPmDoc(parsed.blocks) as never)
+    const exec = await executeTool(
+      editor,
+      {
+        id: 't',
+        name: 'edit_smart_art',
+        input: { blockIndex: 1, ops: [{ op: 'add', text: 'Two' }] },
+      },
+      NUM_IDS,
+    )
+    expect(exec.isError, exec.output).toBeFalsy()
+    const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
+    editor.destroy()
+    const sec = readSections(parsed)[0]!
+    const blk = parsed.blocks.find((b) => b.docxIndex === sec.lastBlockIndex)!
+    const to = applySectionSettings(sec.sectPrXml, { ...sec.settings, ...LANDSCAPE })
+    const rewrites = new Map([
+      [sec.lastBlockIndex, { from: sec.sectPrXml, to, originalXml: blk.originalXml! }],
+    ])
+    const saved = await saveDocx(
+      parsed,
+      applySectPrRewrites(plan.saveBlocks, plan.saveBlockIndexByDocx, rewrites),
+    )
+    const xml = await (await JSZip.loadAsync(saved)).file('word/document.xml')!.async('string')
+    expect(xml).not.toContain('r:dm="rId40"')
+    expect(firstSectPr(xml)).toContain('w:orient="landscape"')
+    expect(xml).toContain('Last line of section one')
   })
 })

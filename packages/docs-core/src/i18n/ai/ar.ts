@@ -75,6 +75,7 @@ export const ar = {
   aiSumInsertedChart: 'تم إدراج المخطط «{title}»',
   aiSumEditChart: 'تحرير المخطط',
   aiSumEditedChartData: 'تم تحرير بيانات المخطط',
+  aiSumSmartArt: 'تحرير SmartArt',
   aiSumSetHeader: 'تم تحديث رأس الصفحة',
   aiSumSetFooter: 'تم تحديث تذييل الصفحة',
   aiSumSetPageSetup: 'تم تحديث إعداد الصفحة',

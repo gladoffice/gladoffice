@@ -4,6 +4,7 @@
 import { isPoster } from './glad-unknown'
 import { sanitizeLayout } from '../layout/sanitize'
 import { sanitizeForm, sanitizeResult } from '../form/glad'
+import { safeImageSrc } from './safe-image-src'
 import {
   ICON_LIBRARIES,
   ICON_WEIGHTS,
@@ -325,17 +326,6 @@ function validBackgroundImage(v: unknown): boolean {
     (b.transparency === undefined ||
       (isFiniteNumber(b.transparency) && b.transparency >= 0 && b.transparency <= 1))
   )
-}
-
-/** a picture from the document itself, a same-origin path, or an empty frame; never remote */
-const IMAGE_SRC = /^(data:image\/[a-z0-9.+-]+[;,]|blob:|\/(?![/\\])|$)/i
-const HERE = 'https://gladoffice.invalid'
-
-function safeImageSrc(src: unknown): boolean {
-  if (typeof src !== 'string' || !IMAGE_SRC.test(src)) return false
-  // the URL parser drops tabs and newlines, so `/\t/host` would name another host
-  if (/\p{Cc}/u.test(src)) return false
-  return !src.startsWith('/') || new URL(src, HERE).origin === HERE
 }
 
 /**

@@ -19,6 +19,7 @@ import { STRETCH_MAX, STRETCH_MIN } from '../text/axes'
 import { TABLE_STYLES } from '../utils/table'
 import { NEUTRAL_FILTERS } from '../types-image'
 import { SHAPES } from '../data/shapes'
+import { DIAGRAM_LAYOUTS, MAX_DIAGRAM_LEVEL, MAX_DIAGRAM_NODES } from '@gladoffice/diagram-core'
 import { RATE_MAX, RATE_MIN } from '../video/model'
 import { mapSpec } from '../map/glad-schema'
 import {
@@ -349,6 +350,22 @@ export const TYPE_VALUES: Record<string, Fields> = {
     autoLayout,
     scaleContent: yes,
     honeycomb: obj({ columns: int(1, 24), gap: atLeast0 }, ['columns', 'gap'], true),
+    diagram: obj(
+      {
+        layout: oneOf(DIAGRAM_LAYOUTS),
+        nodes: list(
+          obj(
+            { id: str, text: str, level: int(0, MAX_DIAGRAM_LEVEL), picture: str },
+            ['id', 'text', 'level'],
+            true,
+          ),
+          { minItems: 1, maxItems: MAX_DIAGRAM_NODES },
+        ),
+      },
+      ['layout', 'nodes'],
+      true,
+    ),
+    diagramParts: { type: 'object', additionalProperties: str },
     assetSwatches: array,
     assetRig: object,
     assetFrames: object,

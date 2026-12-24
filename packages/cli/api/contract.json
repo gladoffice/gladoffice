@@ -5168,20 +5168,35 @@
             "items": {
               "type": "string"
             },
+            "maxItems": 500,
+            "minItems": 1,
             "type": "array"
           },
           "layout": {
             "enum": [
-              "vertical-list",
+              "basic-list",
+              "vertical-bullet-list",
               "basic-process",
+              "chevron-process",
               "basic-cycle",
               "org-chart",
               "basic-pyramid",
               "basic-matrix",
-              "basic-venn"
+              "basic-venn",
+              "radial",
+              "vertical-list"
             ],
             "required": true,
             "type": "string"
+          },
+          "levels": {
+            "items": {
+              "maximum": 32,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "maxItems": 500,
+            "type": "array"
           },
           "page": {
             "anyOf": [
@@ -5745,6 +5760,64 @@
           }
         },
         "group": "masters"
+      },
+      "editSmartArt": {
+        "fields": {
+          "action": {
+            "enum": [
+              "add",
+              "remove",
+              "promote",
+              "demote",
+              "moveUp",
+              "moveDown",
+              "setLayout",
+              "setText",
+              "setPicture"
+            ],
+            "required": true,
+            "type": "string"
+          },
+          "child": {
+            "type": "boolean"
+          },
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "layout": {
+            "enum": [
+              "basic-list",
+              "vertical-bullet-list",
+              "basic-process",
+              "chevron-process",
+              "basic-cycle",
+              "org-chart",
+              "basic-pyramid",
+              "basic-matrix",
+              "basic-venn",
+              "radial"
+            ],
+            "type": "string"
+          },
+          "node": {
+            "type": "string"
+          },
+          "picture": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "group": "elements"
       },
       "fillFields": {
         "fields": {
@@ -12213,6 +12286,31 @@
         },
         "group": "content"
       },
+      "editSmartArt": {
+        "fields": {
+          "blockId": {
+            "type": "string"
+          },
+          "blockIndex": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "ops": {
+            "items": {
+              "properties": {
+                "op": {
+                  "required": true,
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "required": true,
+            "type": "array"
+          }
+        },
+        "group": "content"
+      },
       "findReplace": {
         "fields": {
           "find": {},
@@ -12566,6 +12664,51 @@
               "evenPage",
               "oddPage"
             ],
+            "type": "string"
+          }
+        },
+        "group": "content"
+      },
+      "insertSmartArt": {
+        "fields": {
+          "afterBlockId": {
+            "type": "string"
+          },
+          "afterBlockIndex": {
+            "minimum": -1,
+            "type": "integer",
+            "unit": "0-based"
+          },
+          "items": {
+            "items": {
+              "properties": {
+                "level": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "text": {
+                  "required": true,
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "layout": {
+            "enum": [
+              "basic-list",
+              "vertical-bullet-list",
+              "basic-process",
+              "chevron-process",
+              "basic-cycle",
+              "org-chart",
+              "basic-pyramid",
+              "basic-matrix",
+              "basic-venn",
+              "radial"
+            ],
+            "required": true,
             "type": "string"
           }
         },
@@ -35359,6 +35502,7 @@
     "scaled_down",
     "signature_removed",
     "silent_render",
+    "smartart_as_shapes",
     "sound_skipped",
     "stale_kept_value",
     "stale_pages",

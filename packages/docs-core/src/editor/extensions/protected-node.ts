@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import { cleanModel3d, type DocModel3d } from '../../model3d/picture'
 import { Node } from '@tiptap/core'
+import type { Diagram } from '@gladoffice/diagram-core'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import { htmlInert } from '../html-inert'
 import type {
@@ -175,6 +176,8 @@ export const DocProtected = Node.create({
       model3d: { default: null as DocModel3d | null },
       /** new chart awaiting embedding at save time (data snapshot; edits live in chartDisplay) */
       genChart: { default: null as NewChart | null },
+      /** a new or edited SmartArt outline, written as SmartArt at save time (docs/spec/smartart.md) */
+      genDiagram: { default: null as Diagram | null },
     })
   },
   parseHTML() {

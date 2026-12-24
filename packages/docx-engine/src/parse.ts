@@ -1,9 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import JSZip from 'jszip'
+import { pictureBytes, type Diagram } from '@gladoffice/diagram-core'
+import { diagramFromData } from '@gladoffice/diagram-core/ooxml'
 import { readParagraphRevision } from './block-revision-xml'
 import type { JSZipObject } from 'jszip'
-import { LAZY_MEDIA_PLACEHOLDER_BYTES, lazyMediaHashOf, lazyMediaUrl } from './lazy-media'
+import {
+  LAZY_MEDIA_PLACEHOLDER_BYTES,
+  lazyMediaHashOf,
+  lazyMediaUrl,
+  parseLazyMediaUrl,
+} from './lazy-media'
 import { parseCustGeom } from '@gladoffice/pptx-engine/custgeom'
 import { parseChartPartXml } from './chart'
 import { findInkRuns, stripInkRuns } from './ink'
@@ -1407,6 +1414,12 @@ async function buildBlock(
           (strayText === ''
             ? await inlineDiagramFrames(frags, ctx, ctx.sectionAt?.(el.start))
             : null))
+      // the save swaps one diagram's parts and keeps the rest of the paragraph as it was, so an
+      // outline to edit is offered only where the diagram is the paragraph's one drawing
+      if (diagramDisplay && frags.length === 1) {
+        const outline = await diagramOutline(detect, ctx)
+        if (outline) diagramDisplay.diagram = outline
+      }
       // the diagram may share its paragraph with other anchored drawings
       // (photos, gallery shapes): extract those too, each at its own anchor,
       // instead of silently dropping everything but the diagram
@@ -8204,6 +8217,32 @@ function relPartPath(ctx: BuildContext, rId: string | undefined): string | null 
   const rel = rId ? ctx.rels.get(rId) : undefined
   if (!rel || rel.targetMode === 'External') return null
   return resolveRelationshipTargetPath(ctx.sourcePath ?? 'word/document.xml', rel.target)
+}
+
+/** the diagram's outline when its layout is one of ours (docs/spec/smartart.md, Word files) */
+async function diagramOutline(xml: string, ctx: BuildContext): Promise<Diagram | undefined> {
+  const pathOf = (attr: string) =>
+    relPartPath(ctx, new RegExp(`r:${attr}="([^"]+)"`).exec(xml)?.[1])
+  const part = async (path: string | null) =>
+    path ? ctx.zip.file(path)?.async('string') : undefined
+  const dataPath = pathOf('dm')
+  const [data, layout] = await Promise.all([part(dataPath), part(pathOf('lo'))])
+  const layoutId = layout && /\buniqueId="([^"]+)"/.exec(layout)?.[1]?.split('/').pop()
+  if (!data || !dataPath) return undefined
+  // node pictures resolve through the data part's own rels
+  const pictures = new Map<string, string>()
+  const rels = await parseRels(ctx.zip, dataPath.replace(/([^/]+)$/, '_rels/$1.rels'))
+  for (const [id, rel] of rels) {
+    if (rel.targetMode === 'External') continue
+    const path = resolveRelationshipTargetPath(dataPath, rel.target)
+    const src = path ? await mediaPartDataUrl(ctx.zip, path) : null
+    if (!src) continue
+    // a picture the save cannot write again (BMP, WebP…) would be lost by the first edit,
+    // so such a diagram stays a drawing (docs/spec/smartart.md, Word files)
+    if (!pictureBytes(src) && !parseLazyMediaUrl(src)) return undefined
+    pictures.set(id, src)
+  }
+  return diagramFromData(data, layoutId, (id) => pictures.get(id)) ?? undefined
 }
 
 /**

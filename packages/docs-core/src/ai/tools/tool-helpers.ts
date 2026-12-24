@@ -98,6 +98,8 @@ const INDEX_WRITE_SUMMARIES: Record<string, () => string> = {
   apply_ops: () => t('aiSumApplyCommands'),
   insert_chart: () => t('aiSumInsertChart'),
   edit_chart: () => t('aiSumEditChart'),
+  insert_smart_art: () => t('aiSumSmartArt'),
+  edit_smart_art: () => t('aiSumSmartArt'),
   insert_section_break: () => t('aiSumInsertSectionBreak'),
   insert_break: () => t('aiSumInsertBreak'),
   accept_changes: () => t('aiSumAcceptChanges'),

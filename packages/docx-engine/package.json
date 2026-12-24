@@ -20,6 +20,7 @@
     "fixtures": "tsx scripts/generate-fixtures.ts"
   },
   "dependencies": {
+    "@gladoffice/diagram-core": "*",
     "@gladoffice/math-latex": "*",
     "@gladoffice/pptx-engine": "*",
     "@gladoffice/zip-gate": "*",

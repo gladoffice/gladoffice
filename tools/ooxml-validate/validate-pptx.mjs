@@ -55,6 +55,7 @@ const PART_SCHEMA = [
   ],
   [/^ppt\/(presentation|presProps|viewProps|commentAuthors)\.xml$/, 'pml.xsd'],
   [/^ppt\/charts\/chart[^/]*\.xml$/, 'dml-chart.xsd'],
+  [/^(ppt|word)\/diagrams\/(data|layout|quickStyle|colors)\d+\.xml$/, 'dml-diagram.xsd'],
   [/^ppt\/theme\/theme[^/]*\.xml$/, 'dml-main.xsd'],
   [/^ppt\/tableStyles\.xml$/, 'dml-main.xsd'],
   // WordprocessingML and SpreadsheetML (GladOffice, 2026-11-03: Office compatibility on save)

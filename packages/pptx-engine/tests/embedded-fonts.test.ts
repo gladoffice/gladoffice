@@ -5,13 +5,14 @@ import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import { PackageArchive } from '../src/zip'
 import {
+  editedGlyphDemand,
   eotToSfnt,
   listEmbeddedFonts,
   sfntCmapLookup,
   staleEmbeddedTypefaces,
   stripEmbeddedFonts,
 } from '../src/embedded-fonts'
-import type { TextElement } from '../src/types'
+import type { Slide, TextElement } from '../src/types'
 import { openPptx, savePptx, setElementFont, duplicateSlide } from '../src/index'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -195,6 +196,17 @@ describe('sfntCmapLookup', () => {
     // hostile idRangeOffset/numGroups must read as "not in this subset", not throw.
     expect(sfntCmapLookup(sfntWithHostileRangeOffset())!('H'.codePointAt(0)!)).toBe(false)
     expect(sfntCmapLookup(sfntWithHostileNumGroups())!(0x48)).toBe(false)
+  })
+})
+
+describe('editedGlyphDemand', () => {
+  it('counts the text a SmartArt frame draws', () => {
+    const shape = { type: 'shape', text: { paragraphs: [{ runs: [{ text: 'Ω' }] }] } }
+    const frame = { type: 'passthrough', kind: 'smartart', previewShapes: [shape] }
+    const slide = { structureDirty: true, elements: [frame] } as unknown as Slide
+    expect([...editedGlyphDemand({ slides: [slide] })!.values()]).toEqual([
+      new Set(['Ω'.codePointAt(0)!]),
+    ])
   })
 })
 

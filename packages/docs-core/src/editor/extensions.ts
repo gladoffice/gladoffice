@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0; Modified by GladOffice.
 // Modified by GladOffice.
+import { SmartArtPickExtension } from './smartart-pick'
 import { ScriptFonts } from './script-fonts'
 import { PressSelectionSync } from './press-selection'
 import { Extension } from '@tiptap/core'
@@ -250,6 +251,7 @@ export const editorExtensions = withHtmlInertAttributes([
   DocNestedTable,
   DocCellBoxes,
   DocProtected,
+  SmartArtPickExtension,
   BoldMark,
   ItalicMark,
   UnderlineMark,

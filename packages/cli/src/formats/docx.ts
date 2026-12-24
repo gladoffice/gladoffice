@@ -5,6 +5,7 @@ import { formulaLatexOf } from './formula-latex'
 import { decodeEntities } from './epub'
 import type { Editor } from '@tiptap/core'
 import { chartPartPatches } from '@gladoffice/docs-core/chart-part-patches'
+import { diagramOfAttrs, smartArtOutline } from '@gladoffice/docs-core/editor/smartart'
 import { refreshDataBindings, writeDataBindings } from '@gladoffice/docs-core/docx-data-binding'
 import {
   buildBlankDocx,
@@ -422,6 +423,9 @@ function readableText(
     const latex = formulaLatexOf(formula)
     if (latex) return `$$${latex}$$`
     if (formula?.tokens?.length) return formula.tokens.join(' ')
+    // the outline names the node ids editSmartArt takes, as the in-app block list does
+    const diagram = diagramOfAttrs(node.attrs)
+    if (diagram) return smartArtOutline(diagram)
     const xml = xmlOf(node.attrs.docxIndex)
     // previewText drops deleted text: a field paragraph with tracked changes reads from its XML
     if (xml && /<w:(?:ins|del)\b[^>]*(?<!\/)>/.test(xml)) return revisionText(xml)

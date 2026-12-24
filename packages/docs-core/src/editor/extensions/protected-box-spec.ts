@@ -5,6 +5,19 @@ import { renderChartSpec, renderTextboxSpec } from '../protected-render'
 import { quarterTurnInsetPx } from '../image-rotation'
 import type { DomSpec } from './block-attrs'
 import { EMU_PER_PX } from './pictures'
+import { shapeOutline, type DrawnShape } from '@gladoffice/diagram-core'
+
+const clipOf = (s: Partial<DrawnShape>): string | undefined => {
+  const outline = shapeOutline(s)
+  return outline
+    ? `polygon(${outline.map(([x, y]) => `${+(x * 100).toFixed(1)}% ${+(y * 100).toFixed(1)}%`).join(',')})`
+    : undefined
+}
+
+const fillOf = (hex: string, alpha?: number): string =>
+  alpha === undefined
+    ? `#${hex}`
+    : `rgba(${parseInt(hex.slice(0, 2), 16)},${parseInt(hex.slice(2, 4), 16)},${parseInt(hex.slice(4, 6), 16)},${alpha})`
 
 /**
  * SmartArt / drawing-canvas display: absolutely positioned shapes (picture
@@ -14,69 +27,84 @@ import { EMU_PER_PX } from './pictures'
  * boxes instead of clipping, like LO renders them.
  */
 export function diagramSpecOf(diagram: DiagramDisplay): DomSpec {
-  const shapeSpecs: DomSpec[] = diagram.shapes.map((s) => {
-    // connectors (prst=line, zero cx or cy) render as solid rules along the axis
-    if (s.lnHex && (s.wPx <= 0 || s.hPx <= 0)) {
-      const w = Math.max(1, s.lnWPx ?? 1)
-      const style = (
-        s.hPx <= 0
-          ? [
-              `left:${s.xPx}px`,
-              `top:${(s.yPx - w / 2).toFixed(1)}px`,
-              `width:${s.wPx}px`,
-              `height:${w}px`,
-            ]
-          : [
-              `left:${(s.xPx - w / 2).toFixed(1)}px`,
-              `top:${s.yPx}px`,
-              `width:${w}px`,
-              `height:${s.hPx}px`,
-            ]
-      )
-        .concat(`background:#${s.lnHex}`)
-        .join(';')
-      return ['span', { class: 'doc-diagram-shape', style }] as DomSpec
-    }
-    const radius =
-      s.prst === 'ellipse' || s.prst === 'circle'
-        ? '50%'
-        : s.prst === 'roundRect'
-          ? `${Math.round(Math.min(s.wPx, s.hPx) * 0.12)}px`
-          : '0'
-    const style = [
-      `left:${s.xPx}px`,
-      `top:${s.yPx}px`,
-      `width:${s.wPx}px`,
-      `height:${s.hPx}px`,
-      `border-radius:${radius}`,
-      s.fillHex ? `background:#${s.fillHex}` : '',
-      s.lnHex
-        ? `border:${Math.max(1, s.lnWPx ?? 1)}px solid #${s.lnHex};box-sizing:border-box`
-        : '',
-      s.rotDeg ? `transform:rotate(${s.rotDeg}deg)` : '',
-      s.fontSizePt ? `font-size:${s.fontSizePt}pt` : '',
-      s.textColorHex ? `color:#${s.textColorHex}` : '',
-    ]
-      .filter(Boolean)
-      .join(';')
-    const kids: DomSpec[] = []
-    if (s.imageDataUrl) {
-      let imgStyle = 'position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover'
-      if (s.fillRect) {
-        const sw = s.wPx * (1 - s.fillRect.l - s.fillRect.r)
-        const sh = s.hPx * (1 - s.fillRect.t - s.fillRect.b)
-        imgStyle =
-          `position:absolute;left:${(s.fillRect.l * s.wPx).toFixed(1)}px;` +
-          `top:${(s.fillRect.t * s.hPx).toFixed(1)}px;` +
-          `width:${sw.toFixed(1)}px;height:${sh.toFixed(1)}px;max-width:none`
+  const shapeSpecs: DomSpec[] = diagram.shapes.map(
+    (s: DiagramDisplay['shapes'][number] & Partial<DrawnShape>) => {
+      // connectors (prst=line, zero cx or cy) render as solid rules along the axis
+      if (s.lnHex && (s.wPx <= 0 || s.hPx <= 0)) {
+        const w = Math.max(1, s.lnWPx ?? 1)
+        const style = (
+          s.hPx <= 0
+            ? [
+                `left:${s.xPx}px`,
+                `top:${(s.yPx - w / 2).toFixed(1)}px`,
+                `width:${s.wPx}px`,
+                `height:${w}px`,
+              ]
+            : [
+                `left:${(s.xPx - w / 2).toFixed(1)}px`,
+                `top:${s.yPx}px`,
+                `width:${w}px`,
+                `height:${s.hPx}px`,
+              ]
+        )
+          .concat(`background:#${s.lnHex}`)
+          .join(';')
+        return ['span', { class: 'doc-diagram-shape', style }] as DomSpec
       }
-      kids.push(['img', { src: s.imageDataUrl, class: 'doc-diagram-img', style: imgStyle }])
-    }
-    if (s.texts?.length) {
-      kids.push(['span', { class: 'doc-diagram-text' }, s.texts.join('\n')])
-    }
-    return ['span', { class: 'doc-diagram-shape', style }, ...kids]
-  })
+      if (s.prst === 'line' && s.lnHex) {
+        const w = Math.max(1, s.lnWPx ?? 1)
+        const dx = s.flipH ? -s.wPx : s.wPx
+        const style =
+          `left:${s.flipH ? s.xPx + s.wPx : s.xPx}px;top:${(s.yPx - w / 2).toFixed(1)}px;` +
+          `width:${Math.hypot(s.wPx, s.hPx).toFixed(1)}px;height:${w}px;background:#${s.lnHex};` +
+          `transform-origin:0 50%;transform:rotate(${((Math.atan2(s.hPx, dx) * 180) / Math.PI).toFixed(2)}deg)`
+        return ['span', { class: 'doc-diagram-shape', style }] as DomSpec
+      }
+      const radius =
+        s.prst === 'ellipse' || s.prst === 'circle'
+          ? '50%'
+          : s.prst === 'roundRect'
+            ? `${Math.round(Math.min(s.wPx, s.hPx) * 0.12)}px`
+            : '0'
+      const style = [
+        `left:${s.xPx}px`,
+        `top:${s.yPx}px`,
+        `width:${s.wPx}px`,
+        `height:${s.hPx}px`,
+        `border-radius:${radius}`,
+        s.fillHex ? `background:${fillOf(s.fillHex, s.fillAlpha)}` : '',
+        clipOf(s) ? `clip-path:${clipOf(s)}` : '',
+        s.align === 'left' ? 'text-align:left' : '',
+        s.lnHex && !clipOf(s)
+          ? `border:${Math.max(1, s.lnWPx ?? 1)}px solid #${s.lnHex};box-sizing:border-box`
+          : '',
+        s.rotDeg ? `transform:rotate(${s.rotDeg}deg)` : '',
+        s.fontSizePt ? `font-size:${s.fontSizePt}pt` : '',
+        s.textColorHex ? `color:#${s.textColorHex}` : '',
+      ]
+        .filter(Boolean)
+        .join(';')
+      const kids: DomSpec[] = []
+      if (s.imageDataUrl) {
+        let imgStyle = 'position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover'
+        if (s.fillRect) {
+          const sw = s.wPx * (1 - s.fillRect.l - s.fillRect.r)
+          const sh = s.hPx * (1 - s.fillRect.t - s.fillRect.b)
+          imgStyle =
+            `position:absolute;left:${(s.fillRect.l * s.wPx).toFixed(1)}px;` +
+            `top:${(s.fillRect.t * s.hPx).toFixed(1)}px;` +
+            `width:${sw.toFixed(1)}px;height:${sh.toFixed(1)}px;max-width:none`
+        }
+        kids.push(['img', { src: s.imageDataUrl, class: 'doc-diagram-img', style: imgStyle }])
+      }
+      if (s.texts?.length) {
+        kids.push(['span', { class: 'doc-diagram-text' }, s.texts.join('\n')])
+      }
+      // our own diagrams name their nodes: a click picks one for the node panel
+      const node: Record<string, string> = s.nodeId ? { 'data-node-id': s.nodeId } : {}
+      return ['span', { class: 'doc-diagram-shape', style, ...node }, ...kids]
+    },
+  )
   const spanStyle = [
     `width:${diagram.widthPx}px`,
     `height:${diagram.heightPx}px`,

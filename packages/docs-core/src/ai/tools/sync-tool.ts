@@ -3,6 +3,7 @@
 import type { Editor } from '@tiptap/core'
 import type { Mark } from '@tiptap/pm/model'
 import type { ChartDisplay, NewChart, NoteInfo } from '@gladoffice/docx-engine'
+import { runSmartArtTool } from './smartart-tool'
 import type { AgentToolCall } from '../../shared/ipc'
 import { t } from '../../i18n/locale'
 import { executeOps } from '../ops'
@@ -431,6 +432,10 @@ export function executeSyncTool(
         summary: t('aiSumEditedChartData'),
       }
     }
+
+    case 'insert_smart_art':
+    case 'edit_smart_art':
+      return runSmartArtTool(editor, call, getCursorBlockIndex(editor, scope))
 
     case 'read_revisions':
       return {

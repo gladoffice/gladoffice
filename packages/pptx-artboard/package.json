@@ -20,6 +20,7 @@
   },
   "dependencies": {
     "@gladoffice/artboard": "*",
+    "@gladoffice/diagram-core": "*",
     "@gladoffice/fonts": "*",
     "@gladoffice/music-core": "*",
     "@gladoffice/platform": "*",

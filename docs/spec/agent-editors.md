@@ -1398,7 +1398,8 @@ refuses one it lacks`, `setCamera sets, keeps and removes a page camera move`).
     paste renames them), `autoAnimate` (the Animate panel's Auto-animate, one page or
     every page), `setWordArt` (a WordArt style by its gallery index and/or a text warp
     preset, `null` straightens), `addSmartArt` (Insert › SmartArt's layouts with the node
-    labels in order), `recolorDesign {palette, mode?, font?}` (the Recolor panel: the palette
+    labels and levels in outline order), `editSmartArt` (a node op on a diagram; smartart.md,
+    Agent, CLI and MCP), `recolorDesign {palette, mode?, font?}` (the Recolor panel: the palette
     and font half of the in-app `restyle_design`, `restyle` in `agent/generate.ts`, so an
     outside agent can recolour a design; parity recount, 2026-12-09). Fields: text runs take `highlight`, `href` (the `.glad` parser's own
     rule, `isRunHref`) and `textTransform`, paragraphs `rtl` (also `formatParagraphs`), so a

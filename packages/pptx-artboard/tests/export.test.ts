@@ -366,6 +366,7 @@ describe('PPTX export', () => {
     expect(exportLosses(notice)).toEqual({
       lost: [{ slide: 2, kind: 'picture' }],
       effects: ['typewriter'],
+      smartArtAsShapes: [],
     })
   })
 

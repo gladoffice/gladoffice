@@ -7756,6 +7756,19 @@
       "status": "covered"
     },
     {
+      "id": "toolbar.context.smartart",
+      "label": "SmartArt node panel",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/toolbar/SmartArtControls.svelte",
+      "manual": true,
+      "tests": [
+        "packages/artboard/src/smartart/editor.test.ts › the node panel acts on the selected node in one undo step",
+        "packages/ui/tests/diagram-panels.svelte.test.ts › the node panel enables what diagram-core can apply and sends the action",
+        "e2e/web/smartart.spec.ts › Insert › SmartArt adds a diagram whose node panel adds a node and changes the layout, undone in one step each"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "panel.elements.smartart",
       "label": "Insert SmartArt",
       "surface": "panel",

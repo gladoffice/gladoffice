@@ -20,7 +20,6 @@ import {
   type ChartPatch,
   type FieldDisplay,
   type ImageWrap,
-  type NewChart,
   type NewImage,
   type SaveBlock,
   type SdtShell,
@@ -28,6 +27,7 @@ import {
   type TextboxDisplay,
 } from '@gladoffice/docx-engine'
 import { t } from '../../i18n/locale'
+import { newChartBlock, sizedDiagram } from './save-gen-blocks'
 import { isStraightLineKind } from '../shape-svg'
 import { shapeWrapOf } from '../floating-z-order'
 import { applyShapeWrapForSaveAt } from '../shape-wrap-save'
@@ -498,7 +498,15 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
           original.type === 'image'
             ? (node.attrs?.imageReplace as { base64: string; mime: string; svg?: string } | null)
             : null
-        if ((imagePatch || imageReplace) && original.originalXml) {
+        if (node.attrs?.genDiagram && original.originalXml) {
+          changedCount++
+          pushBlock({
+            kind: 'xml',
+            xml: original.originalXml,
+            docxIndex: idx,
+            replaceDiagram: sizedDiagram(node.attrs)!,
+          })
+        } else if ((imagePatch || imageReplace) && original.originalXml) {
           changedCount++
           let xml = original.originalXml
           if (imagePatch) {
@@ -657,7 +665,12 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
         } else {
           pushBlock({ kind: 'original', docxIndex: idx })
         }
-      } else if (idx !== null && idx !== undefined && originalByIndex.has(idx)) {
+      } else if (
+        idx !== null &&
+        idx !== undefined &&
+        originalByIndex.has(idx) &&
+        !node.attrs?.genDiagram
+      ) {
         // pasted copy: the anchor is consumed by the first occurrence, so clone from the block's own data
         const original = originalByIndex.get(idx)!
         const image = imageFromProtectedAttrs(node)
@@ -753,26 +766,12 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
         if (node.attrs.imageFlipH) image.flipH = true
         if (node.attrs.imageFlipV) image.flipV = true
         pushBlock({ kind: 'image', image })
-      } else if (node.attrs?.genChart) {
-        // in-place edits live in chartDisplay; the saved part reflects them
+      } else if (sizedDiagram(node.attrs ?? {})) {
         changedCount++
-        const spec = { ...(node.attrs.genChart as NewChart) }
-        const display = node.attrs.chartDisplay as ChartDisplay | null
-        if (display) {
-          if (display.title !== undefined) spec.title = display.title
-          spec.categories = display.categories
-          spec.series = display.series.map((s, i) => ({
-            name: s.name ?? spec.series[i]?.name ?? t('editorChartSeries', { num: i + 1 }),
-            values: s.values,
-          }))
-        }
-        pushBlock({
-          kind: 'chart',
-          chart: spec,
-          ...(display?.widthPx && display.heightPx
-            ? { extentPx: { w: display.widthPx, h: display.heightPx } }
-            : {}),
-        })
+        pushBlock({ kind: 'diagram', ...sizedDiagram(node.attrs!)! })
+      } else if (node.attrs?.genChart) {
+        changedCount++
+        pushBlock(newChartBlock(node.attrs))
       } else {
         // picture that traveled through clipboard HTML (r136 cross-document
         // paste): no anchor and no genImage — rebuild from the preview bytes

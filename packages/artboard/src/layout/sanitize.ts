@@ -2,6 +2,8 @@
 // Auto layout fields read from a .glad file (docs/spec/auto-layout.md, .glad parser): what
 // is invalid is dropped, never the element; a group whose auto layout is invalid stays
 // absolute with its stored geometry.
+import { normalizeDiagram } from '@gladoffice/diagram-core'
+import { safeImageSrc } from '../export/safe-image-src'
 
 const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
 const nonNeg = (v: unknown) => num(v) && v >= 0
@@ -128,6 +130,20 @@ export function sanitizeLayout(
     !(kind === 'group' && !target.autoLayout && hive(target.honeycomb))
   )
     delete target.honeycomb
+  if (target.diagram !== undefined) {
+    if (kind === 'group' && !target.autoLayout && obj(target.diagram)) {
+      const diagram = normalizeDiagram(target.diagram)
+      // a node picture is drawn later as an image: never a remote one
+      for (const n of diagram.nodes) if (!safeImageSrc(n.picture)) delete n.picture
+      target.diagram = diagram
+    } else delete target.diagram
+  }
+  const parts = target.diagramParts
+  if (
+    parts !== undefined &&
+    !(target.diagram && obj(parts) && Object.values(parts).every((v) => typeof v === 'string'))
+  )
+    delete target.diagramParts
   // a page's `layout` is its slide layout's name: not ours
   if (target.layout !== undefined && kind !== 'page') {
     const l = clean(target.layout, CHILD)

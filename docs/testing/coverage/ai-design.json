@@ -1063,6 +1063,15 @@
       "status": "covered"
     },
     {
+      "id": "op.editSmartArt",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/action-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/action-ops.test.ts › addSmartArt and editSmartArt round-trip through the design ops"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.addSmartArt",
       "surface": "ai-op",
       "defined": "packages/artboard/src/agent/action-ops.ts",

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { AgentToolDef } from '../../shared/ipc'
+import { DIAGRAM_LAYOUTS } from '@gladoffice/diagram-core'
 import { opNames } from '../ops'
 import { FIND_TEXT_TOOL } from '../find-tool'
 import { CROP_PICTURE_TOOL, REPLACE_PICTURE_TOOL } from '../picture-tools'
@@ -427,6 +428,55 @@ export const AGENT_TOOLS: AgentToolDef[] = [
         },
       },
       required: ['kind', 'categories', 'series'],
+    },
+  },
+  {
+    name: 'insert_smart_art',
+    description:
+      'Insert a SmartArt diagram (saved as Word SmartArt) from an outline: each item is a node, level 0 the top. ' +
+      'The diagram is laid out by its layout; the block list shows its node ids for edit_smart_art.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        layout: { type: 'string', enum: [...DIAGRAM_LAYOUTS], description: 'diagram layout' },
+        items: {
+          type: 'array',
+          description: 'the nodes in outline order; empty = the layout’s sample',
+          items: {
+            type: 'object',
+            properties: {
+              text: { type: 'string' },
+              level: { type: 'integer', minimum: 0, description: 'outline level, default 0' },
+            },
+            required: ['text'],
+          },
+        },
+        afterBlockIndex: {
+          type: 'integer',
+          minimum: -1,
+          description:
+            'insert after this block index; -1 = start of document; omitted = after the block containing the cursor',
+        },
+      },
+      required: ['layout'],
+    },
+  },
+  {
+    name: 'edit_smart_art',
+    description:
+      'Edit a SmartArt diagram’s outline with node ops, applied in order: ' +
+      '{op:"add", after?, text?, child?}, {op:"remove"|"promote"|"demote"|"moveUp"|"moveDown", id}, ' +
+      '{op:"setText", id, text}, {op:"setLayout", layout}, {op:"setPicture", id, picture} (a PNG, JPEG or GIF data:image URL, or null to remove). A diagram read from Word is saved anew, drawn by our layout.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        blockIndex: { type: 'integer', minimum: 0, description: 'block index of the diagram' },
+        ops: {
+          type: 'array',
+          items: { type: 'object', properties: { op: { type: 'string' } }, required: ['op'] },
+        },
+      },
+      required: ['blockIndex', 'ops'],
     },
   },
   {

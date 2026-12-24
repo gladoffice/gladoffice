@@ -12,6 +12,7 @@ export const DESIGN_OP_GROUPS = [
       'addElement',
       'addEmbed',
       'addSmartArt',
+      'editSmartArt',
       'addModel3d',
       'setModel3dCamera',
       'setModel3dInteractive',

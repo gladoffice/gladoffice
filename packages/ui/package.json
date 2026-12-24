@@ -76,6 +76,8 @@
     "./svelte/AiMark.svelte": "./src/svelte/AiMark.svelte",
     "./svelte/CanvasScrollbars.svelte": "./src/svelte/CanvasScrollbars.svelte",
     "./svelte/ColorDropdown.svelte": "./src/svelte/ColorDropdown.svelte",
+    "./svelte/DiagramLayoutGallery.svelte": "./src/svelte/DiagramLayoutGallery.svelte",
+    "./svelte/DiagramNodePanel.svelte": "./src/svelte/DiagramNodePanel.svelte",
     "./svelte/ColorPicker.svelte": "./src/svelte/ColorPicker.svelte",
     "./svelte/DocumentPropertiesDialog.svelte": "./src/svelte/DocumentPropertiesDialog.svelte",
     "./svelte/DocInfoFields.svelte": "./src/svelte/DocInfoFields.svelte",
@@ -158,6 +160,7 @@
     "vitest": "^4.1.12"
   },
   "dependencies": {
+    "@gladoffice/diagram-core": "*",
     "@gladoffice/gladformat": "*",
     "@gladoffice/i18n": "*",
     "@gladoffice/ooxml-repair": "*",
