@@ -109,6 +109,21 @@ function animationEffect(a: SlideAnimation, ctx: SlideContext): AnimationEffect 
 }
 
 /**
+ * Effects a click on an object starts are not imported (docs/spec/pptx-mapping.md, Animations,
+ * Triggers): the report lists them, but not the click on a clip that plays the clip itself.
+ */
+function noteTriggers(bodySuffix: string, ctx: SlideContext) {
+  for (const [sequence] of bodySuffix.matchAll(/<p:seq\b(?:(?!<\/p:seq>).)*/gs)) {
+    if (!sequence.includes('nodeType="interactiveSeq"')) continue
+    const targets = new Set(
+      [...sequence.matchAll(/<p:spTgt\b[^>]*\bspid="(\d+)"/g)].map((m) => m[1]),
+    )
+    for (const [, kind] of sequence.matchAll(/<p:cTn\b[^>]*\bpresetClass="(\w+)"/g))
+      if (kind !== 'mediacall' || targets.size > 1) note(ctx, 'animation.trigger', 'lost')
+  }
+}
+
+/**
  * The main sequence as artboard entrance animations: each click starts a step; a
  * step's delay counts from the start of the step before it in the same group.
  */
@@ -116,6 +131,7 @@ export function importAnimations(slide: Slide, ctx: SlideContext, opened: Opened
   let order = 0
   let prev: { start: number; end: number } | null = null
   const readable = { ...slide, bodySuffix: normalizedTimingXml(slide.bodySuffix) }
+  noteTriggers(readable.bodySuffix, ctx)
   // each effect's sound, in the engine's reading order (docs/spec/sound-effects.md)
   const sounds = readEffectSounds(opened, slide, readable.bodySuffix)
   let at = -1
