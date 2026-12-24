@@ -1301,7 +1301,8 @@ transparent?}` (only with `render`; 1920 × 1080 PNG by default, 16 to 8192 pixe
   opening context is `readScene` with 60 nodes and the selected ids. A batch that removes
   8 nodes or more, or every node, is confirmed first (`delete-content`, unit
   `elements`). Run undo undoes the run's steps while no other change came between or
-  after them, else answers `not-latest`, as Music does. The prompt
+  after them, also while a library model loaded, else answers `not-latest`, as Music does
+  (`Undo run keeps what the person added while a library model loaded`). The prompt
   (`SCENE_SYSTEM_PROMPT`) says: read first, the guide before the first operation, an
   object the user asks for ("a bookshelf, five shelves") is one `add` of a recipe node
   (a gallery id with the values asked, or a recipe written from the recipe guide) whose

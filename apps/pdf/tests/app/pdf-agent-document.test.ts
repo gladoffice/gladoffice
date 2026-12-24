@@ -9,6 +9,7 @@ import { createPdfAgentSurface, type PdfAgentSurface } from '@/app/ai/agent-surf
 import { documentStore } from '@/app/stores/documentStore';
 import { historyStore } from '@/app/stores/historyStore';
 import { formActions } from '@/app/forms/formActions';
+import { pageActions } from '@/app/document/pageActions';
 
 let surface: PdfAgentSurface | undefined;
 afterEach(() => {
@@ -84,7 +85,12 @@ it('PDF agent fills real fields through manual validation and saves exact values
 it('a PDF fill step names the field by its label, not its id', async () => {
   await setup();
   const fill = (target: { index: number; name: string }) =>
-    execute('pdf_fields_set', { page: 1, fieldIndex: target.index, name: target.name, value: 'Ada' });
+    execute('pdf_fields_set', {
+      page: 1,
+      fieldIndex: target.index,
+      name: target.name,
+      value: 'Ada',
+    });
   expect(await fill(field('full_name'))).toMatchObject({
     ok: true,
     value: { summary: 'Filled Full name' },
@@ -108,6 +114,28 @@ it('PDF agent does not expose or fill password fields', async () => {
     }),
   ).toMatchObject({ ok: false, code: 'forbidden' });
   expect(historyStore.getState().past).toHaveLength(0);
+});
+
+it('page numbers after a manual edit are refused until the agent reads again', async () => {
+  await setup();
+  expect(await surface!.endRun({ runId: 'run' })).toMatchObject({ ok: true });
+  expect(await surface!.inspect({})).toMatchObject({ ok: true });
+  expect(await surface!.beginRun({ runId: 'run', attachmentIds: [] })).toMatchObject({ ok: true });
+  const pages = documentStore.getState().pages.length;
+  // the person puts a blank page first: page 1 is page 2 now
+  expect(await pageActions.insertBlank(0)).toBe(true);
+  const refused = await execute('pdf_pages_delete', { pages: [1] });
+  expect(refused).toMatchObject({ ok: false, code: 'stale' });
+  expect(!refused.ok && refused.message).toContain('pdf_pages_list');
+  expect(documentStore.getState().pages).toHaveLength(pages + 1);
+  expect(await execute('pdf_pages_list', { pages: [1, 2] })).toMatchObject({ ok: true });
+  const rotate = { pages: [2], quarterTurns: 1 };
+  expect(await execute('pdf_pages_rotate', rotate)).toMatchObject({ value: { mutated: true } });
+  // the run's own edits never count
+  expect(await execute('pdf_pages_delete', { pages: [1] })).toMatchObject({
+    value: { mutated: true },
+  });
+  expect(documentStore.getState().pages).toHaveLength(pages);
 });
 
 it('PDF agent adds and replies to notes as one undoable run', async () => {
