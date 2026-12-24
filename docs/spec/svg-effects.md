@@ -116,6 +116,9 @@ Illustrator's clipping mask.
   values, so keys on the clipping shape itself do not play there (CSS animation of a
   `<clipPath>` child is not portable); the canvas, PNG, video, GIF and frames show it
   animated (they draw sampled frames).
+- **PDF** clips to the shape. A clipping text without outlines (no carried font) cannot cut: the
+  layers are drawn whole and the notice of left-out clip paths says so. Acceptance
+  (`io/pdf-export.test.ts`): `a clipping group is cut by its top shape, which is not drawn`.
 - **Lottie** has no clipping in this exporter: the group is written unclipped, the clipping
   shape left out, and the export warns once ("Clipping groups are not supported by the Lottie
   subset; their layers were written unclipped.").
