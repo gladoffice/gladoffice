@@ -25,6 +25,11 @@ export const operating = () => working;
 /** The running undo or redo, which the next one waits for: it alone shows no overlay. */
 export const restoring = () => (uiStore.getState().busy ? null : working);
 
+/** Waits for the running undo or redo and lets those queued behind it go first; ask again after. */
+export async function settleRestores(): Promise<void> {
+  while (restoring()) await restoring();
+}
+
 /** An overlay that owns the document; a pending font load is waited out by `currentDocumentBytes`. */
 const covered = () => ![null, 'textFonts'].includes(uiStore.getState().busy);
 
