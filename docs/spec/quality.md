@@ -910,6 +910,16 @@ anything`), since the
     on the 2026-11-12 beta build, about 0.7 KB Brotli of Docs' first open). Stylesheets stay
     as Vite lists them. Acceptance (`apps/web/tests/preload-deps.test.ts`): `leaves out
 what the importing chunk already loaded and keeps the imported chunk's own`;
+  - A lazy chunk's code names only the files it imports itself
+    (`output.hoistTransitiveImports: false`, `apps/web/vite.config.ts`). By default Rollup
+    adds a bare `import "./x.js"` for every file those bring along, so that the browser asks
+    for them early; Vite's preload list, and the shell's opening lists, name them already. The
+    build of 2026-12-24 held 27,882 such imports in 3,063 chunks: 13.0 KiB Brotli of the image
+    editor, 4.6 KiB of Slides' and Design's first open, and each new small shared chunk added a
+    line to every chunk above it. Neither the order in which modules run nor that of the
+    stylesheets depends on them, as Rollup puts them after a chunk's own imports. Acceptance
+    (`apps/web/tests/preload-deps.test.ts`): `a lazy chunk names only the files it imports
+itself, and its preload list all of them`;
   - Docs bundles English only and loads another language's dictionaries on demand
     (editors.md, Docs, First open);
   - an engine an editor reaches only on a later action stays out of its opening: the font
