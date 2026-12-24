@@ -2687,18 +2687,22 @@ saves its drawing and undoes`;
   in the file once its note is deleted, with its cell, its row or its sheet, or another note
   is written in its place: the thread goes with its replies, an empty thread part with its
   relationship and content type, and a person no thread names any more from the workbook's
-  list (`src/glad/threads.ts`). An edited one becomes an ordinary note of its author that
-  holds the new words and the replies, each with its writer's name before it ("Anna Berg: …"):
-  a thread's words are signed, and GladOffice does not know who is typing. A reply whose writer
-  is no longer sure, as another one was taken out, gets no name, and a note that keeps none of
-  the thread's words no author. The save says that threads became notes, as their dates and
-  "resolved" mark go (`appThreadsBecameNotes`; once, and again when there are more). A copied sheet has threads of its own. Acceptance
+  list (`src/glad/threads.ts`). An edited one becomes an ordinary note: a thread's words are
+  signed, and GladOffice does not know who is typing. A name stands only on words that are
+  exactly as they were: the note keeps its author only while the first comment is there whole,
+  and a reply has its writer's name before it ("Anna Berg: …") only as a whole reply; with the
+  same words by two people and one of them gone, there is no name. The save says that threads became notes, as their dates and
+  "resolved" mark go (`appThreadsBecameNotes`; once, and again when there are more). A copied
+  sheet has threads of its own, each known by the one it was copied from. Acceptance
   (`threads-removed.test.ts` in the gateway, `moved-block-save.test.ts`,
   `collect-note-states-author.test.ts`, `xlsx-notes.test.ts`):
   `leaves no word, no reply and no person nobody else names in any part`,
   `goes with its row, also when another note takes its cell`,
   `goes with its sheet, and the last one takes the list of people`,
-  `becomes an ordinary note of its author with the new words, as nobody else may write in a thread`,
+  `becomes an ordinary note, as nobody else may write in a thread`,
+  `names a writer only before exactly their words`,
+  `gives no name to words of two people when one of them is gone`,
+  `are known in a copied sheet by the thread they were copied from, where rows moved too`,
   `are a copied sheet's own, and a deleted one leaves the copy only`,
   `notes of a moved block are saved where they moved, over the notes that were there, and back with Undo`,
   `notes of a moved block are saved with the row a sort or an inserted row gave them`,

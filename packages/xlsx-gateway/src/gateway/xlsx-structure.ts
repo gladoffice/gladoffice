@@ -1548,7 +1548,8 @@ function transformColumnOperation(xml: string, sheetName: string, shift: Shift):
 
   let prefix = transformRangedFeatures(originalPrefix, shift, 'column')
   prefix = transformFormulas(prefix, sheetName, shift, 'column')
-  prefix = transformColDefinitions(prefix, shift)
+  // the schema refuses an empty list of columns
+  prefix = transformColDefinitions(prefix, shift).replace(/<cols\b[^>]*>\s*<\/cols>/, () => '')
   let suffix = transformRangedFeatures(originalSuffix, shift, 'column')
   suffix = transformFormulas(suffix, sheetName, shift, 'column')
 

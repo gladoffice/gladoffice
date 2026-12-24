@@ -16,6 +16,7 @@ import {
   SheetEditError,
 } from './xlsx-sheets'
 import { sheetCopyProblem } from '../glad/sheet-copy'
+import { rememberThreadCopies } from '../glad/threads'
 import { PartNames } from '../glad/xlsx-part-names'
 
 /// Relationship kinds (last segment of the Type URI) whose target belongs to
@@ -133,6 +134,7 @@ export async function cloneSheetParts(
       if (id && !threadIds.has(id)) threadIds.set(id, `{${randomUUID().toUpperCase()}}`)
     }
   }
+  rememberThreadCopies(pkg, threadIds)
   for (const [path, content] of context.pending) {
     // table formulas wait for every table of the sheet to have its new name
     let text = content.replace(

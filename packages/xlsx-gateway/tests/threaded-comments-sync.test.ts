@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 
 import { applySheetNotes, type SheetNote } from '../src/gateway/xlsx-notes'
@@ -88,13 +90,15 @@ function pkgOf(files: Map<string, string>) {
   }
 }
 
-// What the viewer displays for A1 (thread body, not the legacy mirror).
+// GladOffice's reader shows a thread by its mirror, and a note without one is an ordinary note.
 const A1_DISPLAYED: SheetNote = {
   row: 0,
   column: 0,
   author: 'Ada',
   text: 'Root & text\n\nFirst reply',
 }
+
+const A1_MIRRORED: SheetNote = { ...A1_DISPLAYED, author: `tc=${ROOT_ID}`, text: MIRROR }
 
 async function run(notes: readonly SheetNote[]) {
   const files = fixture()
@@ -104,35 +108,18 @@ async function run(notes: readonly SheetNote[]) {
 }
 
 describe('threaded comments stay in step with note edits', () => {
-  it('keeps the thread part and the legacy mirror verbatim when the note is untouched', async () => {
-    const { files, touched } = await run([A1_DISPLAYED])
-    expect(files.get('xl/threadedComments/threadedComment1.xml')).toBe(THREAD_PART)
-    expect(touched.has('xl/threadedComments/threadedComment1.xml')).toBe(false)
-    const comments = files.get('xl/comments1.xml')!
-    expect(comments).toContain(`<author>tc=${ROOT_ID}</author>`)
-    expect(comments).toContain('[Threaded comment]')
-    expect(comments).toContain('Reply:\n    First reply')
-    expect(comments).not.toContain('<author>Ada</author>')
-  })
-
   it('treats the legacy mirror text itself as untouched (legacy-part readers)', async () => {
-    const { files } = await run([{ ...A1_DISPLAYED, author: `tc=${ROOT_ID}`, text: MIRROR }])
+    const { files } = await run([A1_MIRRORED])
     expect(files.get('xl/threadedComments/threadedComment1.xml')).toBe(THREAD_PART)
     expect(files.get('xl/comments1.xml')).toContain('Reply:\n    First reply')
   })
 
-  it('edits the root text, folds the reply away and refreshes the mirror', async () => {
+  it('gives the cell to an ordinary note written there', async () => {
     const { files } = await run([{ ...A1_DISPLAYED, text: 'Changed <text> $& $$ $1' }])
-    const thread = files.get('xl/threadedComments/threadedComment1.xml')!
-    expect(thread).toContain(
-      `id="${ROOT_ID}"><text>Changed &lt;text&gt; $&amp; $$ $1</text></threadedComment>`,
-    )
-    expect(thread).toContain(`personId="${PERSON_ID}"`)
-    expect(thread).not.toContain(REPLY_ID)
+    expect(files.has('xl/threadedComments/threadedComment1.xml')).toBe(false)
     const comments = files.get('xl/comments1.xml')!
-    expect(comments).toContain(`<author>tc=${ROOT_ID}</author>`)
-    expect(comments).toContain('[Threaded comment]')
-    expect(comments).toContain('Comment:\n    Changed &lt;text&gt; $&amp; $$ $1')
+    expect(comments).toContain('<author>Ada</author>')
+    expect(comments).toContain('>Changed &lt;text&gt; $&amp; $$ $1<')
     expect(comments).not.toContain('First reply')
   })
 
@@ -148,7 +135,7 @@ describe('threaded comments stay in step with note edits', () => {
   })
 
   it('adding a note on another cell leaves the thread alone and writes the new one legacy-only', async () => {
-    const { files } = await run([A1_DISPLAYED, { row: 2, column: 1, author: 'Bob', text: 'plain' }])
+    const { files } = await run([A1_MIRRORED, { row: 2, column: 1, author: 'Bob', text: 'plain' }])
     expect(files.get('xl/threadedComments/threadedComment1.xml')).toBe(THREAD_PART)
     const comments = files.get('xl/comments1.xml')!
     expect(comments).toContain('<author>Bob</author>')
