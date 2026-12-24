@@ -14,7 +14,8 @@ export interface SourceBlock extends JSONContent {
   definitions?: string[]
 }
 
-const DEFINITION = /^ {0,3}(\[.+?\]):.*(?:\n[ \t]+\S.*)*/
+// an address or title may follow on lines of their own
+const DEFINITION = /^ {0,3}(\[.+?\]):.*(?:\n[ \t]+(?:["'(<]|\w+:).*)*/
 const DEFINITIONS = new RegExp(DEFINITION, 'gm')
 
 /** The definitions among `tokens`, by the text: marked leaves out one with the label of another. */

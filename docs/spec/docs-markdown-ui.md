@@ -164,10 +164,12 @@ Acceptance criteria (test names):
 - `every attribute and mark a file can show is saved when it changes`
 - `the texts of the blocks join up to the file, whatever marked takes for its own`
 - `a definition stays where it is, and goes only with the last link to it`
-- `a list indented with tabs keeps them`
+- `tabs stay in the items and code that did not change`
+- `a list that marked reads into the quote before it is not joined to its text`
+- `where no source proves right the file is written whole, with its definitions once`
 - `a list or quote split by a paragraph keeps the source of both halves`
 - `the items of a numbered list keep counting`
-- `any edits of a file read back as what was edited`
+- `any edits of a file read back as what was edited, wherever its cuts are`
 - `only a box the reader calls one makes a task`
 - `a list may start at 0, and lettered lists are written with numbers`
 - `a save changes nothing but what was edited, through undo, moves, copies and paste`
