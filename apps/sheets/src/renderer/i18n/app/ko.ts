@@ -298,8 +298,6 @@ export const ko = {
   appSaveErrPivotSourceShift:
     '피벗 테이블은 행 또는 열이 삽입되거나 삭제된 시트에서 데이터를 가져옵니다 — 이 상태로는 저장할 수 없습니다. 해당 변경을 실행 취소한 후 저장하세요.',
   appSaveSerializeFailed: '통합 문서를 저장할 수 없습니다. 편집 내용은 열린 상태로 유지됩니다',
-  appDeleteSpanFormulas:
-    '삭제할 행/열만 참조하는 수식이 있습니다 — 먼저 해당 수식을 수정하거나 삭제하세요.',
   appIconSetUnsupported:
     '이 아이콘 조합은 xlsx로 저장할 수 없습니다. 다른 아이콘 집합을 선택하세요.',
   appNeedFullLoadSort:
@@ -320,6 +318,10 @@ export const ko = {
   appDvNeedsIndexed:
     '데이터 유효성 검사를 편집하려면 먼저 이 시트의 인덱싱이 완료되어야 합니다 — 잠시 후 다시 시도하십시오.',
   appPivotSheetNoDuplicate: '이 시트에는 피벗 테이블이 있어 아직 시트 복제를 지원하지 않습니다.',
+  appDuplicateObjects:
+    '이 시트에는 슬라이서, 양식 컨트롤, 포함된 개체 또는 쿼리에서 불러온 표가 있어 아직 시트 복제를 지원하지 않습니다.',
+  appDuplicateVisuals:
+    '통합 문서를 저장한 후 다시 열면 복사본에 차트, 그림, 도형이 현재 파일에 있는 상태 그대로 표시됩니다.',
   appDuplicateScopedNames:
     '이 시트에는 시트 범위로 정의된 이름이 있어 아직 시트 복제를 지원하지 않습니다.',
   appMoveRowsColsUnsaved:
@@ -328,6 +330,10 @@ export const ko = {
   appNoWorkbookOpen: '열려 있는 통합 문서가 없습니다.',
   appDvListOptions: '목록: {items}',
   appDvListFromRange: '목록(범위 {range}에서)',
+  appDvListTooLong:
+    '선택 항목을 모두 합치면 {max}자를 넘어 Excel에서 열 수 없습니다. 항목을 셀에 입력하고 해당 범위를 선택하세요.',
+  appDvMessageTooLong:
+    '메시지는 Excel과 마찬가지로 {max}자까지 입력할 수 있습니다. 나머지는 보관되지 않습니다.',
   appRuleBrokenRef: '참조가 유효하지 않습니다(#REF!) — 이 규칙은 적용되지 않습니다',
   appApplyTxFailed: '이 트랜잭션을 적용할 수 없습니다.',
   appPreviewOtherWorkbook: '이 미리 보기는 다른 통합 문서의 것입니다 — 다시 만드십시오.',
@@ -586,6 +592,8 @@ export const ko = {
   appSavingEdits: '편집 {count}개를 저장하는 중…',
   appSaved: '저장했습니다.',
   appSavingAs: '{format} 형식으로 저장하는 중…',
+  appThreadsBecameNotes:
+    '편집한 댓글 스레드는 날짜와 ‘해결됨’ 표시 없이 메모로 저장되었습니다: {count}',
   appSaveFailed: '통합 문서를 저장할 수 없습니다.',
   appCfRuleUnsaveable:
     '이 조건부 서식 규칙은 xlsx로 저장할 수 없습니다 — 다른 규칙 유형을 사용하십시오.',

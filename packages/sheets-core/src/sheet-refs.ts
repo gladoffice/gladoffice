@@ -9,7 +9,7 @@ import { didYouMean } from '@gladoffice/platform/op-catalog'
 import {
   formatSheetQualifier,
   splitSheetLocation,
-} from '@gladoffice/xlsx-gateway/gateway/sheet-references'
+} from '@gladoffice/xlsx-gateway/glad/sheet-references'
 import { sheetOpName } from './op-catalog'
 
 const PLAIN_RANGE = /^[A-Z]{1,3}[1-9][0-9]{0,6}(:[A-Z]{1,3}[1-9][0-9]{0,6})?$/

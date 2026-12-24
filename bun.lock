@@ -1734,6 +1734,7 @@
       "dependencies": {
         "@gladoffice/ooxml-repair": "*",
         "@gladoffice/platform": "*",
+        "@gladoffice/zip-gate": "*",
         "@noble/hashes": "^2.0.1",
         "buffer": "^6.0.3",
         "jszip": "^3.10.1",

@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest'
 import JSZip from 'jszip'
 import { z } from 'zod'
 
-import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/glad/csv-import'
 import { XlsxTestEngine } from './xlsx-wasm-engine'
 import { workbookRangeResultSchema } from '../src/shared/desktop-api'
 import { buildCompatibilityFixture } from './fixture-builder'

@@ -475,7 +475,7 @@ export const docsLikely: AfterOpenRule[] = [
   {
     module:
       /\/apps\/docs\/src\/web\/pdf-export\/|\/packages\/docs-core\/src\/editor\/protected-render\/chart-svg\.ts$|\/apps\/docs\/src\/renderer\/html-export\.ts$/,
-    why: 'Print and Export as PDF (`docs-print`); the chart drawing, text files, Save As Markdown and HTML export (`docs-text`)',
+    why: 'Print and Export as PDF (`docs-print`); the reading of a paste, the chart drawing, text files, Save As Markdown and HTML export (`docs-text`)',
   },
   {
     module: /\/packages\/pdf-text\/src\/subset\.ts$/,

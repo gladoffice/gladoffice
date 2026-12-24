@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterAll, expect, it } from 'vitest'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
-import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/gateway/csv-import'
-import { planCellEditsToXlsx } from '@gladoffice/xlsx-gateway/gateway/xlsx-core'
+import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/glad/csv-import'
+import { planCellEditsToXlsx } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import { applyBrowserPlan, browserEntrySource, firstCellInside } from '../src/web/archive-source'
-import { NonCanonicalPart } from '@gladoffice/xlsx-gateway/gateway/canonical-xml'
-import { FormulaResultsError } from '@gladoffice/xlsx-gateway/gateway/formula-results'
+import { NonCanonicalPart } from '@gladoffice/xlsx-gateway/glad/canonical-xml'
+import { FormulaResultsError } from '@gladoffice/xlsx-gateway/glad/formula-results'
 import { finishStreamingPlan, projectedXml } from '../src/web/streaming-save'
 import { XlsxTestEngine } from './xlsx-wasm-engine'
 

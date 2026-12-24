@@ -7,7 +7,7 @@ import {
   DELIMITER_CHOICES,
   type CsvChoice,
   parseCsvAuto,
-} from '@gladoffice/xlsx-gateway/gateway/csv-import'
+} from '@gladoffice/xlsx-gateway/glad/csv-import'
 import { regionCsvMarks, regionFormats } from '@gladoffice/sheets-core/region-formats'
 import { CliError, EXIT, type Warning } from '../result'
 import { flagString, type ParsedArgs } from '../args'

@@ -109,6 +109,7 @@ function officeFile(file: OfficeFile, own = (bytes: Uint8Array) => bytes): Offic
     lastModified: file.lastModified,
     ...(file.form === 'folder' ? { form: 'folder' as const } : {}),
     ...(file.saveAsFirst === true ? { saveAsFirst: true as const } : {}),
+    ...(file.asNew === true ? { asNew: true as const } : {}),
     ...(file.keepsTags === true ? { keepsTags: true as const } : {}),
     ...(file.signedInside === true ? { signedInside: true as const } : {}),
     ...(file.base ? { base: file.base } : {}),

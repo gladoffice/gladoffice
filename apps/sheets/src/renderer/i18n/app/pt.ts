@@ -317,8 +317,6 @@ export const pt = {
     'Uma Tabela Dinâmica lê seus dados de uma planilha em que linhas ou colunas foram inseridas ou excluídas — isso não pode ser salvo. Desfaça essas alterações e depois salve.',
   appSaveSerializeFailed:
     'Não foi possível salvar a pasta de trabalho; suas alterações continuam no documento aberto',
-  appDeleteSpanFormulas:
-    'Uma fórmula referencia apenas as linhas/colunas excluídas — atualize-a ou remova-a primeiro.',
   appIconSetUnsupported:
     'Esta combinação de ícones não pode ser salva em xlsx — escolha outro conjunto de ícones.',
   appNeedFullLoadSort:
@@ -344,6 +342,10 @@ export const pt = {
     'Editar a validação de dados requer que esta planilha seja totalmente indexada primeiro — tente novamente em instantes.',
   appPivotSheetNoDuplicate:
     'Esta planilha contém uma Tabela Dinâmica — duplicá-la ainda não é suportado.',
+  appDuplicateObjects:
+    'Esta planilha contém segmentações de dados, controles de formulário, objetos inseridos ou uma tabela carregada de uma consulta — duplicá-la ainda não é suportado.',
+  appDuplicateVisuals:
+    'A cópia mostrará os gráficos, imagens e formas depois que a pasta de trabalho for salva e aberta novamente, como estão agora no arquivo.',
   appDuplicateScopedNames:
     'Esta planilha tem nomes definidos no escopo da planilha — duplicá-la ainda não é suportado.',
   appMoveRowsColsUnsaved:
@@ -351,6 +353,10 @@ export const pt = {
   appNoWorkbookOpen: 'Nenhuma pasta de trabalho aberta.',
   appDvListOptions: 'Lista: {items}',
   appDvListFromRange: 'Lista (do intervalo {range})',
+  appDvListTooLong:
+    'As opções somam mais de {max} caracteres, o que o Excel não abre. Coloque-as em células e escolha esse intervalo.',
+  appDvMessageTooLong:
+    'A mensagem pode ter {max} caracteres, como no Excel. O restante não é mantido.',
   appRuleBrokenRef: 'Referência quebrada (#REF!) — esta regra nunca será aplicada',
   appApplyTxFailed: 'Não foi possível aplicar a transação.',
   appPreviewOtherWorkbook:
@@ -620,6 +626,8 @@ export const pt = {
   appSavingEdits: 'Salvando {count} edição(ões)…',
   appSaved: 'Salvo.',
   appSavingAs: 'Salvando como {format}…',
+  appThreadsBecameNotes:
+    'Os tópicos de comentários editados foram salvos como anotações, sem as datas e a marca “resolvido”: {count}',
   appSaveFailed: 'Não foi possível salvar a pasta de trabalho.',
   appCfRuleUnsaveable:
     'Esta regra de formatação condicional não pode ser salva em xlsx — use outro tipo de regra.',

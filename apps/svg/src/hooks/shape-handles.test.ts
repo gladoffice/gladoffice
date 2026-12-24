@@ -117,6 +117,34 @@ describe('shape handles on the canvas', { timeout: 30_000 }, () => {
     expect(view.node<RectNode>('a').height).toBeCloseTo(20)
   })
 
+  it('a second finger during a drag starts nothing of its own', () => {
+    const view = app(rect('a', { x: 10, y: 10 }), rect('b', { x: 100, y: 100 }))
+    view.editor.selection.select(['a'])
+    flushSync()
+    const finger = (pointerId: number, x: number, y: number) => ({
+      pointerId,
+      button: 0,
+      clientX: x,
+      clientY: y,
+    })
+    const other = view.viewport.querySelector('[data-node-id="b"]')!
+    fireEvent.pointerDown(view.handle('rect-size')!, finger(1, 50, 30))
+    fireEvent.pointerDown(other, finger(2, 110, 110))
+    fireEvent.pointerMove(view.viewport, finger(2, 210, 210))
+    fireEvent.pointerMove(view.viewport, finger(1, 60, 35))
+    fireEvent.pointerMove(view.viewport, finger(1, 70, 40))
+    fireEvent.pointerUp(view.viewport, finger(2, 210, 210))
+    fireEvent.pointerUp(view.viewport, finger(1, 70, 40))
+    flushSync()
+    expect(view.editor.selection.selectedIds).toEqual(['a'])
+    expect(view.node<RectNode>('b').transform).toMatchObject({ x: 100, y: 100 })
+    expect(view.node<RectNode>('a')).toMatchObject({ width: 60, height: 30 })
+    // after it, any finger presses again
+    fireEvent.pointerDown(other, finger(3, 110, 110))
+    fireEvent.pointerUp(view.viewport, finger(3, 110, 110))
+    expect(view.editor.selection.selectedIds).toEqual(['b'])
+  })
+
   it('artwork carrying a shape-handle attribute is artwork, not a handle', () => {
     const fake = {
       ...rect('fake', { x: 200, y: 200 }),

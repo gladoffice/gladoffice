@@ -4,6 +4,7 @@
 /// External targets live as TargetMode="External" relationships referenced by
 /// r:id; internal anchors use the `location` attribute and need no rel.
 
+import { placeSheetChild } from '../glad/sheet-children'
 import {
   addRelationship,
   EMPTY_RELATIONSHIPS,
@@ -103,18 +104,7 @@ function insertHyperlinkElement(xml: string, element: string): string {
     return xml.replace('</hyperlinks>', () => `${element}</hyperlinks>`)
   }
   const section = `<hyperlinks>${element}</hyperlinks>`
-  // Schema order: hyperlinks follows dataValidations / conditionalFormatting /
-  // mergeCells / sheetData and precedes print-related elements and drawings.
-  const anchor =
-    /<printOptions\b|<pageMargins\b|<pageSetup\b|<headerFooter\b|<rowBreaks\b|<colBreaks\b|<drawing\b|<legacyDrawing\b|<picture\b|<oleObjects\b|<tableParts\b|<extLst\b/.exec(
-      xml,
-    )
-  if (anchor) {
-    return xml.slice(0, anchor.index) + section + xml.slice(anchor.index)
-  }
-  const end = xml.lastIndexOf('</worksheet>')
-  if (end === -1) throw new HyperlinkEditError('Worksheet has no closing element.')
-  return xml.slice(0, end) + section + xml.slice(end)
+  return placeSheetChild(xml, 'hyperlinks', section)
 }
 
 function toA1(row: number, column: number): string {

@@ -75,6 +75,7 @@ export const SOURCES = [
   'packages/docs-core/src/i18n/ai/zh.ts',
   'packages/docs-core/src/i18n/app/zh.ts',
   'packages/docs-core/src/i18n/editor/zh.ts',
+  'packages/docs-core/src/i18n/paste/zh.ts',
   'packages/docs-core/src/i18n/ribbon/zh.ts',
   'packages/docs-core/src/i18n/table/zh.ts',
   'packages/stylepick/src/prompt/strings-zh.ts',
