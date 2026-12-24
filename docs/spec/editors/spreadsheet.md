@@ -512,7 +512,9 @@ test` runs the vendored crate's whole Rust suite, so CI and `test:affected` do t
     formulas reject that op alone in an array workbook, so best-effort mode applies the
     others. A read gives one `array_formulas_not_recomputed` warning naming the array
     cells. A workbook the engine cannot load (data tables) keeps its stored values the same
-    way on a read, reported as `not_evaluated`), so a
+    way on a read or CSV and JSON export, reported as `not_evaluated` and by the warning
+    `formula_not_evaluated`; attributes the standard makes optional, such as the width of a
+    `<col>` and the address of a cell, never stop the engine), so a
     range compared or signed in a
     single-value argument (`IF($A:$A="x",1,0)`, `=-B1:B3`) is intersected with the
     formula's cell, as Excel does, also on another sheet (`=-Inputs!A1:A3` in row 2 reads

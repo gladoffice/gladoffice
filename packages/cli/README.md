@@ -103,7 +103,7 @@ gladoffice sheet read data.csv --json                       # a CSV or TSV opens
 #   a formula without a cached value is evaluated by the local engine; a workbook with an array formula is not:
 #   its formulas show what the file stores (none: empty), with one array_formulas_not_recomputed warning, and
 #   sheet apply keeps those values, caches nothing and leaves the workbook to recalculate on open; a workbook the
-#   engine cannot load (data tables, parts named by absolute paths) still reads, those cells empty and detail.not_evaluated saying why
+#   engine cannot load (data tables, parts named by absolute paths) still reads, those cells empty, with a formula_not_evaluated warning saying why
 gladoffice sheet apply book.xlsx --cells cells.json         # [{cell:"B2", value|formula, style?, sheet?}]
 gladoffice sheet apply book.xlsx --ops ops.json [--dry-run] # workbook DSL (`gladoffice guide sheets`)
 gladoffice sheet check book.xlsx --json                     # also mixed_types (stray text in a numeric column), text_numbers, broken_xml (a table, drawing or chart part Excel would repair)

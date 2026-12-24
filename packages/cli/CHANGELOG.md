@@ -319,6 +319,7 @@
 
 ### Changed
 
+- `sheet read` (MCP `sheet_read`) and `convert` of a workbook to csv, tsv or json warn with `formula_not_evaluated` when formulas have no result, as a count and the reason; only `detail.not_evaluated` said so. A workbook with a hidden or grouped column of no stated width, or with rows or cells that do not state their address, keeps its formula results; the local engine refused such a file whole.
 - `design` commands and MCP `design_*` tools that write a `.glad` file warn with `value_reset` when the document holds a value the format cannot: the file is written as it will open. A font family may have any character a font names itself with (`Rock & Roll`, `M+ 1p`).
 - `music apply` (MCP `music_apply`) reads the bars a batch changed back at its end and refuses the op that left one a score cannot hold, under its own index. A two-note tremolo that loses its second note becomes a plain note, and the summary says so. `setLyrics` spreads a line of more than 40 characters without spaces over the notes instead of refusing it.
 - An export to PowerPoint scales a design under 1 in or over 56 in a side as a whole, as PowerPoint opens no other size; a page over 56 times as long as wide is refused.

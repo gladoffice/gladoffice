@@ -621,4 +621,6 @@ export const SHEET_WARNING_CODES = [
   'op_warning',
   // a read or CSV export of a workbook with array formulas (xlsx-formulas.ts)
   'array_formulas_not_recomputed',
+  // the same of a workbook the engine cannot load
+  'formula_not_evaluated',
 ] as const
