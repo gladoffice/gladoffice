@@ -48,6 +48,7 @@ export interface PptxModule {
     lost: { slide: number; kind: string }[]
     effects: string[]
     workbooks: number
+    scaled: boolean
   }
   loadDataUrl: PptxLoadImage
   /** starts the import worker the next `importPptxOffThread` uses, while the editor boots */

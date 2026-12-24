@@ -6,10 +6,19 @@
 // same: exports/design.ts).
 import { t } from '../i18n'
 
+/** The notice of a `.glad` save or export: the values the file cannot hold (design.md, Resets are named). */
+export const gladLossNotice = (resets: readonly string[]): string | null =>
+  resets.length
+    ? t('Left out or reset, as the .glad format cannot hold them (values): {count}', {
+        count: resets.length,
+      })
+    : null
+
 export function pptxLossNotice(
   skipped: number,
   effects: readonly string[] = [],
   workbooks = 0,
+  scaled = false,
 ): string | null {
   const parts = [
     skipped ? t('{count} elements could not be exported to PowerPoint', { count: skipped }) : '',
@@ -21,6 +30,7 @@ export function pptxLossNotice(
     workbooks
       ? t('Changed charts saved without their Excel data: {count}', { count: workbooks })
       : '',
+    scaled ? t('Pages scaled to fit slides of 1 to 56 inches') : '',
   ].filter(Boolean)
   return parts.length ? parts.join('. ') : null
 }

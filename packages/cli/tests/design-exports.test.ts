@@ -399,6 +399,9 @@ describe('design and deck exports without the browser', () => {
     expect(changed).toMatchObject({ code: 'animations_changed' })
     expect(changed!.message).toContain('text-rise, block-slam')
     expect(pptxLossWarnings({ lost: [], effects: [] })).toEqual([])
+    expect(pptxLossWarnings({ lost: [], effects: [], scaled: true })).toMatchObject([
+      { code: 'pages_scaled' },
+    ])
   })
 
   it('the HTML export of a website warns about pictures without alt text', async () => {

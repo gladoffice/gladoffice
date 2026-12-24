@@ -32,6 +32,10 @@ A link's `show` may be `last-viewed` or `end` (2026-12-24, compatible), a run's 
 `show:last-viewed` or `show:end`: PowerPoint's Last Slide Viewed and End Show; a reader without
 them drops the link.
 
+A font family name (2026-12-24, compatible) may hold any character but control characters
+and `" \ , : ; { } < >`; before, only letters, digits, spaces, `_`, `.` and `-`. A reader
+without this opens the file and draws such a text in Inter.
+
 ## .gladdoc
 
 ### 1.0

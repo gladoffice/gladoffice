@@ -25,6 +25,7 @@ import type {
 } from '../types'
 import { createPage, createText } from '../utils/factory'
 import { uid } from '../utils/id'
+import { pageHeightTo } from '../utils/pages'
 import { fitScriptFonts } from './script-fonts'
 
 type DeckPageRole = (typeof DECK_PAGE_ROLES)[number]
@@ -684,7 +685,8 @@ export function contentDeck(
       ])
     add('footer', slide.footer)
     page.elements = els
-    if (kind === 'site' && y - gap + margin > size.height) page.height = Math.ceil(y - gap + margin)
+    if (kind === 'site' && y - gap + margin > size.height)
+      page.height = pageHeightTo(y - gap + margin)
     return page
   })
   for (const el of pages.flatMap((p) => p.elements)) {

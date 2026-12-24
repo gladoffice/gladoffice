@@ -1556,6 +1556,14 @@ export default {
   Calligraphy: 'Каллиграфический',
   Decorative: 'Декоративный',
   // ── export notices (docs/spec/fonts.md, Exports)
+  'This text is too long for a QR code': 'Этот текст слишком длинный для QR-кода',
+  'A chart holds at most 1,000 categories and 255 series':
+    'Диаграмма вмещает не более 1 000 категорий и 255 рядов',
+  'Pages scaled to fit slides of 1 to 56 inches':
+    'Страницы масштабированы под слайды размером от 1 до 56 дюймов',
+  'A PowerPoint chart holds at most 255 series': 'Диаграмма PowerPoint вмещает не более 255 рядов',
+  'Left out or reset, as the .glad format cannot hold them (values): {count}':
+    'Пропущено или сброшено, так как формат .glad не может их сохранить (значения): {count}',
   'Exported. Not embedded, so other devices may show another font: {fonts}':
     'Экспортировано. Не встроено, поэтому на других устройствах может отображаться другой шрифт: {fonts}',
   'Exported. Text in {fonts} is part of the page image, not selectable text':

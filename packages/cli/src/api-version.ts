@@ -15,7 +15,7 @@ import {
   templatesDir,
 } from './resources'
 
-export const API_VERSION = 1
+export const API_VERSION = 2
 
 /** The libraries a checkout has and a package may lack; the MCP server hides the tools of a missing one. */
 export interface Libraries {
@@ -63,7 +63,7 @@ export function features(
   }
 }
 
-/** One line for people and models: `API 1; this installation has svg, video, browser; libraries: templates; no add-ons`. */
+/** One line for people and models: `API 2; this installation has svg, video, browser; libraries: templates; no add-ons`. */
 export function featuresLine(f: Features): string {
   const parts = (['svg', 'model3d', 'video', 'browser'] as const).filter((key) => f[key])
   const libraries = (Object.keys(f.libraries) as (keyof Libraries)[]).filter(

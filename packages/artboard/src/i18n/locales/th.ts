@@ -1548,6 +1548,15 @@ export default {
   Calligraphy: 'อักษรศิลป์',
   Decorative: 'ตกแต่ง',
   // ── export notices (docs/spec/fonts.md, Exports)
+  'This text is too long for a QR code': 'ข้อความนี้ยาวเกินไปสำหรับคิวอาร์โค้ด',
+  'A chart holds at most 1,000 categories and 255 series':
+    'แผนภูมิหนึ่งมีได้สูงสุด 1,000 ประเภทและ 255 ชุดข้อมูล',
+  'Pages scaled to fit slides of 1 to 56 inches':
+    'ปรับขนาดหน้าให้พอดีกับสไลด์ขนาด 1 ถึง 56 นิ้วแล้ว',
+  'A PowerPoint chart holds at most 255 series':
+    'แผนภูมิ PowerPoint หนึ่งมีได้สูงสุด 255 ชุดข้อมูล',
+  'Left out or reset, as the .glad format cannot hold them (values): {count}':
+    'ค่าที่ถูกตัดออกหรือรีเซ็ตเพราะรูปแบบ .glad เก็บไว้ไม่ได้: {count}',
   'Exported. Not embedded, so other devices may show another font: {fonts}':
     'ส่งออกแล้ว ฟอนต์ไม่ได้ฝังไว้ อุปกรณ์อื่นจึงอาจแสดงฟอนต์อื่น: {fonts}',
   'Exported. Text in {fonts} is part of the page image, not selectable text':

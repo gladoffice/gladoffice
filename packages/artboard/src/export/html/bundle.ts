@@ -2,6 +2,7 @@
 // From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
 // Modified by GladOffice.
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
+import { webStack } from '@gladoffice/fonts/fallback'
 import { isFontFamilyName, isPlainColor } from '../../text/runs'
 import { tableTexts } from '../../utils/table'
 import { hasChart, loadChartRenderer } from '../../chart/render'
@@ -105,7 +106,7 @@ function tokensCss(doc: ArtboardDocument, colors: string[], fonts: { family: str
     ...colors.map((c, i) => `  --color-${i + 1}: ${c};`),
     ...fonts
       .filter((f) => isFontFamilyName(f.family))
-      .map((f, i) => `  --font-${i + 1}: '${f.family}', system-ui, sans-serif;`),
+      .map((f, i) => `  --font-${i + 1}: ${webStack(f.family)};`),
     '}',
     '',
   ]
