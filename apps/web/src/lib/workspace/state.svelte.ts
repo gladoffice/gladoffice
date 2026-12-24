@@ -80,6 +80,8 @@ export interface SessionTab extends SaveQuestions {
   ownId?: string
   title: string
   dirty: boolean
+  /** unsaved edits, which only a recovery copy holds, not the stored file (shell.md, Restore) */
+  edited?: boolean
   /** the user named the tab (`Tab.renamed`) */
   renamed?: boolean
 }
@@ -207,6 +209,8 @@ export class Tab {
   editRev = $state(0)
   /** the revision the tab's own file holds; -1: the document exists in no file yet */
   savedRev = $state(0)
+  /** it was restored with unsaved edits, or without them: no `editRev` counts those */
+  edited = false
   /** pressed or typed in since its last recovery copy: an edit still open is in no revision yet */
   touched = false
   /** after a slow copy, no other before this time (`performance.now()`) */
@@ -560,6 +564,7 @@ function saveSession(): Promise<void> {
         ...(tab.file && tab.file.id !== tab.docId ? { ownId: tab.file.id } : {}),
         title: tab.title,
         dirty: tab.dirty,
+        ...(tab.dirty && (tab.edited || tab.editRev > 0) ? { edited: true } : {}),
         ...(tab.renamed ? { renamed: true } : {}),
         ...questionsOf(tab.asks ?? {}),
       })),
@@ -738,6 +743,7 @@ export async function restoredTab(
   // the name of a file, not only a recovery copy's (shell.md, Save as type)
   tab.named = !!original || !!old
   if (recovery) restoredFrom(tab, recovery)
+  tab.edited = !!(saved.edited || recovery)
   return tab
 }
 
@@ -808,6 +814,7 @@ export async function restoreSession(startupRoute: string): Promise<void> {
       requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
     )
     let recovered = 0
+    const without: string[] = []
     const missing: string[] = []
     // it stays in storage, and the others come back without it (shell.md, Recovery copies)
     const unreadable = (id: string, error: unknown) =>
@@ -852,6 +859,7 @@ export async function restoreSession(startupRoute: string): Promise<void> {
       await restoredTab(saved.kind, original, recovery, { ...saved, dirty })
       if (older)
         notify(() => t('changedOnDiskOpen', { name: file.name }), false, [], { stay: true })
+      else if (dirty && saved.edited && !recovery) without.push(file.name)
       else if (dirty) recovered += 1
     }
     for (const { blank, template, templateLang, ...tab } of session.empty ?? [])
@@ -883,7 +891,13 @@ export async function restoreSession(startupRoute: string): Promise<void> {
         findTab(startupRoute) || startupRoute === 'home' ? startupRoute : session.active,
         false,
       )
-    if (recovered) notify(() => withCopiesLimit(t('restored', { n: recovered })))
+    const restoredText = () => (recovered ? withCopiesLimit(t('restored', { n: recovered })) : '')
+    const names = without.join(', ')
+    if (names)
+      notify(() => `${restoredText()} ${t('openedWithoutChanges', { names })}`.trim(), false, [], {
+        stay: true,
+      })
+    else if (recovered) notify(restoredText)
     if (missing.length)
       notify(() => t('tabsNotReopened', { names: missing.join(', ') }), false, [], { stay: true })
   } catch (error) {

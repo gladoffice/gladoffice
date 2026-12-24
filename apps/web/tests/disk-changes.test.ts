@@ -359,6 +359,34 @@ it('files on a drive that does not answer are waited for together, and open as l
   expect(textOf(shell.workspace.tabs[2]!.copy?.file)).toBe('mine')
 }, 30_000)
 
+it('a tab whose recovery copy is gone is said to be without its changes, also after the next start', async () => {
+  const platform = () => f.platform as unknown as Platform
+  /** the app started again on the session it stored itself */
+  const again = async () => {
+    f.notify.mockClear()
+    await start()
+    await shell.restoreSession('home')
+    return f.notify.mock.calls.map(([text]) => (text as () => string)())
+  }
+  const stored = () => platform().settings.get('shell.session', { tabs: [{ dirty: false }] })
+  await shell.restoreSession('home')
+  const tab = await pick()
+  await edit(tab, 'mine')
+  tab.editRev += 1
+  await shell.autosave(tab)
+  expect((await stored()).tabs).toMatchObject([{ dirty: true }])
+  expect(await again()).toEqual(['restored'])
+  expect(textOf(shell.workspace.tabs[0]!.copy?.file)).toBe('mine')
+  await vi.waitFor(async () => expect((await stored()).tabs).toHaveLength(1))
+  for (const copy of await platform().autosave.list()) await platform().autosave.remove(copy.id)
+  for (let starts = 0; starts < 2; starts++) {
+    expect(await again()).toEqual(['openedWithoutChanges'])
+    expect(textOf(shell.workspace.tabs[0]!.opens)).toBe('monday')
+    // the session is stored again a moment later
+    await new Promise((resolve) => setTimeout(resolve, 400))
+  }
+}, 30_000)
+
 it('a package folder with CRLF line ends, saved here and opened again, keeps its tab', async () => {
   const zip = (body: string) =>
     packPackage(
