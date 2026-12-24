@@ -2405,11 +2405,14 @@ saves its drawing and undoes`.
   import, the save plan and the repair: a worker's chunks are named only in its own
   code), so a prefetched Sheets still opens them offline. The build
   computes Univer's three CJK character classes (`cjk-regex`) once instead of shipping
-  the Unicode tables they are derived from (`apps/web/config/cjk-regex.ts`). The size of
+  the Unicode tables they are derived from (`apps/web/config/cjk-regex.ts`), and leaves out
+  the language detection (`franc-min`) Univer runs on every text only to hyphenate, which
+  no text of a workbook does (`apps/web/config/franc-min.ts`). The size of
   the first open is a budget (`quality.md`, Budgets). Acceptance:
   `Sheets loads the dictionaries of the UI language on demand`,
   `a lazy Sheets dialog shows a busy backdrop until its card loads`,
   `precomputed CJK character classes match cjk-regex`,
+  `the build leaves out the language detection of Univer`,
   `Sheets first open stays within its Brotli budget`.
 
 - **Strings.** The chrome reuses the Sheets dictionaries (`zh` defines the key set, 21
