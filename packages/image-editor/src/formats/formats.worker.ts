@@ -6,6 +6,7 @@ import type { LayerData } from '../codec'
 import { flatten, isAdvanced, type Layer, type Pixels } from '../pixels'
 import { drawnPixels } from './canvas-codec'
 import type { ImageInfo } from '../agent/info'
+import type { OwnParts } from './carry'
 import type { Finish, finish } from './finish'
 import type { Loss } from './losses'
 import type { SaveOptions, TiffCompression } from './save-options'
@@ -58,8 +59,9 @@ export type LayeredReply = {
   paper?: PaperId
   /** what a PSD holds that a save drops */
   loses?: Loss[]
-  /** a recovery copy's `Decoded.own` */
+  /** a recovery copy's `Decoded.own` and `chosen` */
   own?: Uint8Array
+  chosen?: OwnParts['chosen']
 } & From
 
 /** a camera RAW's embedded JPEG and how it is turned; no `bytes` for a RAW without one */
@@ -130,8 +132,10 @@ export async function answer(request: FormatRequest): Promise<FormatReply> {
       return fitted((await import('./tiff')).decodeTiff(request.bytes))
     case 'decode-psd': {
       const own = (await import('./carry')).ownParts(request.bytes)
-      const file = await fittedLayers((await import('./psd')).decodePsd(request.bytes))
-      return own ? { ...file, own } : file
+      const psd = (await import('./psd')).decodePsd(request.bytes)
+      own?.timing.forEach((timing, i) => psd.layers[i] && Object.assign(psd.layers[i], timing))
+      const file = await fittedLayers(psd)
+      return own ? { ...file, own: own.file, chosen: own.chosen } : file
     }
     case 'decode-gif': {
       const frames = (await import('./gif-frames')).gifFrames(request.bytes)

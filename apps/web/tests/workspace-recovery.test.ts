@@ -7,6 +7,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type {
   EditorContext,
   EditorHandle,
+  EditorSaveOptions,
   OfficeFile,
   Platform,
   PlatformStorage,
@@ -134,13 +135,13 @@ async function loadShell() {
 /** Mount a tab whose editor serializes whatever `content()` returns. */
 async function mount(
   tab: import('../src/lib/workspace.svelte').Tab,
-  serialized: () => OfficeFile | Promise<OfficeFile>,
+  serialized: (options?: EditorSaveOptions) => OfficeFile | Promise<OfficeFile>,
 ): Promise<EditorContext> {
   let context!: EditorContext
   await workspace.mountInPage(tab, document.createElement('div'), async () => ({
     mountEditor: async (_container: HTMLElement, ctx: EditorContext): Promise<EditorHandle> => {
       context = ctx
-      return { save: async () => serialized(), dispose: vi.fn() }
+      return { save: async (options) => serialized(options), dispose: vi.fn() }
     },
   }))
   expect(tab.mounted).toBe(true)
@@ -1335,6 +1336,71 @@ it('a tab with no edit since its last copy is not captured again', async () => {
   }
 })
 
+it('a slow copy is followed by a longer pause, which a hidden page does not wait for', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] })
+  const hidden = Object.getOwnPropertyDescriptor(Document.prototype, 'hidden')
+  let now = 1000
+  const clock = vi.spyOn(performance, 'now').mockImplementation(() => now)
+  try {
+    workspace.startWorkspace()
+    let captures = 0
+    const tab = workspace.createTab('docs', (await platform.files.get('report'))!)
+    const context = await mount(tab, () => {
+      captures += 1
+      now += 4000
+      return officeFile('report', 'Report.docx', 'edited')
+    })
+    context.onDirty(true)
+    await vi.advanceTimersByTimeAsync(3100)
+    expect(captures).toBe(1)
+    context.onDirty(true)
+    now += 39_000
+    await vi.advanceTimersByTimeAsync(30_000)
+    expect(captures).toBe(1)
+    now += 1000
+    await vi.advanceTimersByTimeAsync(16_000)
+    expect(captures).toBe(2)
+    context.onDirty(true)
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => true })
+    document.dispatchEvent(new Event('visibilitychange'))
+    await vi.advanceTimersByTimeAsync(0)
+    expect(captures).toBe(3)
+  } finally {
+    clock.mockRestore()
+    delete (document as { hidden?: boolean }).hidden
+    if (hidden) Object.defineProperty(Document.prototype, 'hidden', hidden)
+    vi.useRealTimers()
+  }
+})
+
+it("a layered picture's copy that storage has no room for is made again as a small one", async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] })
+  try {
+    workspace.startWorkspace()
+    const write = storage.write.bind(storage)
+    vi.spyOn(storage, 'write').mockImplementation(async (mutations) => {
+      const [first] = mutations
+      if (
+        first?.store === 'autosaves' &&
+        !first.delete &&
+        text(first.value as OfficeFile) === 'layers'
+      )
+        throw new DOMException('full', 'QuotaExceededError')
+      return write(mutations)
+    })
+    const tab = workspace.createTab('image', officeFile('photo', 'photo.png', 'v0'))
+    const context = await mount(tab, (options) =>
+      officeFile('photo', 'photo.png', options?.small ? 'flat' : 'layers'),
+    )
+    context.onDirty(true)
+    await vi.advanceTimersByTimeAsync(3100)
+    expect(text(await platform.autosave.get('photo'))).toBe('flat')
+    expect(notified()).not.toContain('recoveryFailed')
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
 it('a tab restored from its copy is not captured again until an edit', async () => {
   // the copy a crash left behind
   await platform.autosave.put(officeFile('report', 'Report.docx', 'stored'))
@@ -1373,7 +1439,7 @@ it('a tab restored from its copy is not captured again until an edit', async () 
   }
 })
 
-it('a hidden page captures an unsaved tab even without a new edit', async () => {
+it('a hidden page copies an unchanged tab again only when it was touched since', async () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] })
   const hidden = Object.getOwnPropertyDescriptor(Document.prototype, 'hidden')
   try {
@@ -1387,9 +1453,18 @@ it('a hidden page captures an unsaved tab even without a new edit', async () => 
     context.onDirty(true)
     await vi.advanceTimersByTimeAsync(3100)
     expect(captures).toBe(1)
+    const hide = async () => {
+      document.dispatchEvent(new Event('visibilitychange'))
+      await vi.advanceTimersByTimeAsync(0)
+    }
     Object.defineProperty(document, 'hidden', { configurable: true, get: () => true })
-    document.dispatchEvent(new Event('visibilitychange'))
-    await vi.advanceTimersByTimeAsync(0)
+    await hide()
+    expect(captures).toBe(1)
+    // a cell half typed is no edit yet, but the capture takes it
+    window.dispatchEvent(new Event('input'))
+    await hide()
+    expect(captures).toBe(2)
+    await hide()
     expect(captures).toBe(2)
   } finally {
     delete (document as { hidden?: boolean }).hidden

@@ -199,6 +199,7 @@ async function layered(
     ...scaledFrom(width, height),
     ...(file.paper ? { paper: file.paper } : {}),
     ...(file.own ? { own: file.own } : {}),
+    ...(file.chosen?.length ? { chosen: file.chosen } : {}),
   }
 }
 
@@ -251,8 +252,14 @@ export async function decode(src: string | Blob, options: DecodeOptions = {}): P
   const { loses, ...told } = pngParts(file)
     ? await (await import('./formats/run')).runFormat<PngReply>({ op: 'read-png', bytes: file })
     : (await import('./formats/sniff')).toldBy(file)
-  // a layered file's own losses stay
-  return Object.assign(decoded, told, (decoded.own || loses.length) && { loses })
+  // a layered file's own losses stay, and the options a recovery copy kept
+  const { chosen } = decoded
+  return Object.assign(
+    decoded,
+    told,
+    (decoded.own || loses.length) && { loses },
+    chosen && { chosen },
+  )
 }
 
 /**
@@ -622,12 +629,15 @@ export async function saveBytes(
   return done.bytes
 }
 
+/** a recovery copy of more layer pixels than this is flat: making the PSD takes up to 30 bytes for each */
+const LAYERED_COPY_PIXELS = 64_000_000
+
 /**
  * A recovery copy's bytes (docs/spec/image-editor.md, Recovery copies): as `saveBytes` where the
- * picture's own format `type` holds the picture (a PSD, an animation's frames, one plain layer), else
- * a PSD of the layers. That takes along what else a Save writes, as one pixel saved in `type`: a
- * restored tab reads it, and carries from it, as from the opened file. Where the PSD cannot be made
- * (its layers' memory), the flat picture is still a copy.
+ * picture's own format `type` holds the picture (a PSD, one plain layer) or its layers are too large,
+ * else a PSD of the layers. That takes along what PSD has no place for, and what else a Save writes, as
+ * one pixel saved in `type`: a restored tab reads it, and carries from it, as from the opened file.
+ * Where the PSD cannot be made (its layers' memory), the flat picture is still a copy.
  */
 export async function recoveryBytes(
   doc: Saved,
@@ -636,20 +646,22 @@ export async function recoveryBytes(
   source: Uint8Array | undefined,
   damaged?: (chunk: string) => string,
 ): Promise<Uint8Array> {
-  const { keepsLayers } = await import('./formats/save-options')
   const [first] = doc.layers
+  const area = (p: Pixels | undefined) => (p ? p.width * p.height : 0)
+  const pixels = doc.layers.reduce((sum, l) => sum + area(l.pixels) + area(l.mask?.pixels), 0)
   const plain =
     doc.layers.length === 1 &&
     !isAdvanced(doc.layers) &&
     !first!.text &&
     first!.visible &&
     first!.opacity === 1 &&
+    first!.delay === undefined &&
     (type !== 'image/jpeg' || !hasTransparency(first!.pixels))
-  if (plain || keepsLayers(doc.layers, type, new Map(options ? [[type, options]] : [])))
+  if (plain || type === 'image/vnd.adobe.photoshop' || pixels > LAYERED_COPY_PIXELS)
     return saveBytes(doc, type, options, source, damaged)
   try {
     const pixel = { id: 0, name: '', visible: true, opacity: 1, pixels: blank(1, 1) }
-    const own = CARRIES.has(type)
+    const file = CARRIES.has(type)
       ? await saveBytes(
           { ...doc, layers: [pixel], width: 1, height: 1, active: 0 },
           type,
@@ -661,7 +673,16 @@ export async function recoveryBytes(
     const bytes = await saveBytes(doc, 'image/vnd.adobe.photoshop', undefined, undefined)
     const { runFormat } = await import('./formats/run')
     const done = await runFormat<{ bytes: Uint8Array }>(
-      { op: 'finish', bytes, own, paper: doc.paper },
+      {
+        op: 'finish',
+        bytes,
+        own: {
+          file,
+          chosen: options ? [[type, options]] : [],
+          timing: doc.layers.map(({ delay, anim }) => ({ delay, anim })),
+        },
+        paper: doc.paper,
+      },
       [bytes.buffer as ArrayBuffer],
     )
     return done.bytes

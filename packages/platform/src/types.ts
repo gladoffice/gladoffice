@@ -342,6 +342,8 @@ export interface DesignBlank {
 export interface EditorSaveOptions {
   /** Recovery capture only; false or omission identifies a user save. */
   background?: boolean
+  /** With `background`: storage had no room for the last copy; the smallest the editor makes. */
+  small?: true
   /** A user Save As in this format (a `SaveFormat.id`); omission keeps the current one. */
   format?: string
   /**

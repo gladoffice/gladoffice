@@ -357,6 +357,7 @@ export async function mountEditor(
     fileName: string,
     options?: SaveOptions,
     background = false,
+    small = false,
   ): Promise<EditorCapture> {
     const editor = props.editor
     if (!background) editor?.context().hold('save')
@@ -371,7 +372,7 @@ export async function mountEditor(
         ? { layers: doc.layers.map(cloneLayer), width, height, active, paper, info }
         : doc
       const { recoveryBytes, saveBytes } = await codec()
-      bytes = await (background ? recoveryBytes : saveBytes)(
+      bytes = await (background && !small ? recoveryBytes : saveBytes)(
         picture,
         type,
         options,
@@ -473,7 +474,9 @@ export async function mountEditor(
           return { file: { ...original, rev } }
         }
         // in an object, so that the promise does not hold a recovery copy's turn
-        return { file: capture(type, named(name), picked, options?.background) }
+        return {
+          file: capture(type, named(name), picked, options?.background, options?.small),
+        }
       }
       if (options?.background && props.editor) {
         const context = props.editor.context()

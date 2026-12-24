@@ -2196,8 +2196,11 @@ drafts of its own.
   left open unsaved is not serialized again and again. A tab restored from its copy has
   that copy as its last one: it is captured again only after an edit, not when its editor
   first reports the document clean (the copy stays byte for byte what was stored; acceptance:
-  `a tab restored from its copy is not captured again until an edit`). A hidden page still
-  captures every unsaved tab at once.
+  `a tab restored from its copy is not captured again until an edit`). A hidden page captures at
+  once every tab with an edit since its last copy, and an unsaved one pressed or typed in since: a
+  cell or a header still being typed is no reported edit yet. After a copy that took longer than a
+  second, the tab gets no other for ten times as long, at most a minute; a hidden page does not
+  wait for that. A crash can then lose the edits of that pause too.
 - **One file in two windows.** One recovery copy per file, whichever window wrote it last.
   Only one window edits a file at a time (shell.md, Same file in several windows): a window
   that loses editing to Edit here writes its unsaved edit to the copy at once, and a read-only
@@ -2206,7 +2209,7 @@ drafts of its own.
 - **Crash or kill.** No `beforeunload` work is needed: the tab list (`shell.session`)
   and the copies are already stored. On the next start each tab comes back, unsaved
   when its copy differs from its saved file; copies no tab claims are offered in one
-  notice. At most the last 15 s of edits are lost (more in the cases below). A recording
+  notice. At most the last 15 s of edits are lost (more after a slow copy and in the cases below). A recording
   under way (Audio, a video's Voice lane, a screen recording) lives in memory only until it
   stops and is in the document: a crash or kill loses all of it. Closing or reloading asks
   first (shell.md, Long actions).
@@ -2263,8 +2266,9 @@ held pointer keeps the recovery copy waiting`, `the 15 second capture waits for 
 rest too`, `a hidden page writes the recovery copy at once`,
   `edits after the first are still copied every 15 seconds` (continuous typing, the upper
   bound), `a tab with no edit since
-its last copy is not captured again`, `a hidden page captures an unsaved tab even
-without a new edit`, `a hidden page captures every unsaved tab at once, not only the active
+its last copy is not captured again`, `a hidden page copies an unchanged tab again only when it was
+touched since`, `a slow copy is followed by a longer pause, which a hidden page does not wait for`,
+  `a layered picture's copy that storage has no room for is made again as a small one`, `a hidden page captures every unsaved tab at once, not only the active
 one`, `an unsaved new document comes back after a crash`, `a recovery
 copy that cannot be written is reported once and the tab stays unsaved`, `in Safari the
 restore notices say copies last 7 days unless installed`; with the existing Recovery

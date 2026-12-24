@@ -79,6 +79,8 @@ export type ShellToEditor =
       type: 'serialize'
       requestId: string
       background?: boolean
+      /** a recovery copy storage has room for (`EditorSaveOptions.small`) */
+      small?: true
       format?: string
       /** `format` is the tab's own, for a plain Save (`EditorSaveOptions.ownFormat`) */
       ownFormat?: true

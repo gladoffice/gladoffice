@@ -92,7 +92,8 @@ export function markSaved(tab: Tab, rev: number | undefined): void {
 /** One capture at a time per tab: recovery copies queue, and a save pauses that queue. */
 export function serialize(
   tab: Tab,
-  background = false,
+  /** a recovery copy; `small`: again, as storage had no room for the last */
+  background: boolean | 'small' = false,
   format?: string,
   agent = false,
   /** the font embedding Save As chose (docs/spec/font-embedding.md, 2) */
@@ -116,17 +117,24 @@ export function serialize(
         captures.set(file.bytes, { id: requestId, rev: typeof rev === 'number' ? rev : asked })
       resolve(file)
     }
-    requests.set(requestId, { tabId: tab.id, resolve: resolved, reject, timer: 0, background })
+    requests.set(requestId, {
+      tabId: tab.id,
+      resolve: resolved,
+      reject,
+      timer: 0,
+      background: !!background,
+    })
     armCaptureTimeout(requestId)
     tab.send({
       type: 'serialize',
       requestId,
-      background,
+      background: !!background,
       ...(format ? { format } : {}),
       ...(agent ? { agent } : {}),
       ...(fonts ? { fonts } : {}),
       ...(copy ? { copy } : {}),
       ...(ownFormat ? { ownFormat } : {}),
+      ...(background === 'small' ? { small: true } : {}),
     })
   })
 }
@@ -227,6 +235,9 @@ export const unsavedEdit = (tab: Tab): boolean => tab.dirty && tab.editRev !== t
 
 /** A recovery copy waits for input to rest at most this long (docs/spec/quality.md). */
 const RECOVERY_MAX_WAIT_MS = 15_000
+/** after a copy that took longer than a second, none for ten times that, at most a minute */
+const SLOW_COPY_MS = 1000
+const COPY_REST_MAX_MS = 60_000
 /** tabs whose recovery copy waits for input to rest, with what must still hold when it may run */
 const resting = new Map<Tab, () => boolean>()
 
@@ -243,7 +254,8 @@ export function autosaveWhenIdle(tab: Tab, wanted: () => boolean): void {
     scheduleIdle(() => {
       const still = resting.get(tab)
       resting.delete(tab)
-      if (still?.()) void autosave(tab)
+      // the 15 s capture asks again
+      if (still?.() && performance.now() >= tab.copyRestsUntil) void autosave(tab)
     }, 1000),
   )
 }
@@ -257,17 +269,32 @@ export const recoveryCopy = (tab: Tab, captured: OfficeFile): OfficeFile => ({
 })
 
 async function persistRecovery(tab: Tab): Promise<void> {
+  const started = performance.now()
+  const { touched } = tab
+  tab.touched = false
   try {
-    const captured = await serialize(tab, true)
+    let file = recoveryCopy(tab, await serialize(tab, true))
     if (tab.closed) return
-    const file = recoveryCopy(tab, captured)
-    await platform.autosave.put(file)
+    try {
+      await platform.autosave.put(file)
+    } catch (error) {
+      if (tab.kind !== 'image' || (error as { code?: unknown }).code !== 'quota-exceeded')
+        throw error
+      // the flat picture may fit where its layers do not (docs/spec/image-editor.md, Recovery copies)
+      file = recoveryCopy(tab, await serialize(tab, 'small'))
+      if (tab.closed) return
+      await platform.autosave.put(file)
+    }
+    const now = performance.now()
+    const took = now - started
+    if (took > SLOW_COPY_MS) tab.copyRestsUntil = now + Math.min(COPY_REST_MAX_MS, 10 * took)
     // a separate record: never the tab's own file (docs/spec/shell.md, Save state)
     tab.recoveryFile = file
     tab.copiedRev = captureRev(file) ?? tab.editRev
     tab.lastAutosaveError = undefined
     scheduleSession()
   } catch (error) {
+    tab.touched ||= touched
     // an editor that cannot capture now (busy, or edits still landing) is asked again later
     if (error instanceof BackgroundCaptureDeferred || isPlatformCancellation(error)) return
     const message = messageForError(error)

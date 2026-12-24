@@ -131,6 +131,12 @@ describe('a tab restored from its recovery copy', () => {
     expect($('[data-pe-quality]')).toBeNull()
   })
 
+  it('a small copy, asked for when storage is full, is the flat picture', async () => {
+    const { handle } = await layered(picture())
+    const copy = await handle.save({ background: true, small: true })
+    expect(at(decodeTga(copy.bytes), 20, 15)).toEqual(black)
+  })
+
   it('keeps the layers and the name of a picture never saved', async () => {
     const { copy } = await layered()
     const tab = await openTab(stored(copy))
@@ -259,18 +265,48 @@ describe('recoveryBytes', () => {
     expect(await isPsd(one(red, { visible: false }), 'image/png')).toBe(true)
   })
 
-  it("an animated GIF's copy keeps its frames", async () => {
-    const doc = new PictureDoc(4, 4, solid(4, 4, white))
+  it("an animation's copy keeps its frames, their delays, the loop and the layers over them", async () => {
     noCanvas()
-    const group: Layer = { ...makeLayer(solid(0, 0, []), 'Frames'), kind: 'group' }
-    const frame = (rgba: number[]): Layer => ({
+    const own = new PictureDoc(4, 4, solid(4, 4, white))
+    const group: Layer = {
+      ...makeLayer(solid(0, 0, []), 'Frames'),
+      kind: 'group',
+      anim: { loop: 3 },
+    }
+    const frame = (rgba: number[], delay?: number, visible = true): Layer => ({
       ...makeLayer(solid(4, 4, rgba), 'Frame'),
       parent: group.id,
-      delay: 70,
+      ...(delay ? { delay } : {}),
+      visible,
     })
-    doc.layers = [frame(white), frame(red), { ...group, anim: { loop: 0 } }]
-    const frames = gifFrames(await recoveryBytes(doc, 'image/gif', undefined, undefined))!
-    expect(frames.layers.map((l) => l.delay)).toEqual([70, 70])
+    const logo = makeLayer(solid(4, 4, [0, 0, 0, 0]), 'Logo')
+    own.layers = [frame(white, 70), frame(red, 250), frame(black, undefined, false), group, logo]
+    const { doc, decoded } = await restored(own, 'image/gif')
+    const [first, second, skipped, frames, over] = doc.layers
+    expect([first!.delay, second!.delay, skipped!.delay]).toEqual([70, 250, undefined])
+    expect(skipped!.visible).toBe(false)
+    expect(frames!.anim).toEqual({ loop: 3 })
+    expect([over!.name, over!.parent]).toEqual(['Logo', undefined])
+    const saved = await saveBytes(doc, 'image/gif', undefined, decoded.own)
+    expect(saved).toEqual(await saveBytes(own, 'image/gif', undefined, undefined))
+    expect(gifFrames(saved)!.layers.map((l) => l.delay)).toEqual([70, 250])
+  })
+
+  it('the save options chosen for the format are kept: layers saved as frames stay frames', async () => {
+    noCanvas()
+    const options = { colors: 64, dither: false, delay: 200 }
+    const { decoded } = await restored(twoLayers(), 'image/gif', undefined, options)
+    expect(decoded.chosen).toEqual([['image/gif', options]])
+  })
+
+  it('more than 64 megapixels of layers get a flat copy', async () => {
+    noCanvas()
+    const doc = twoLayers()
+    const shared = solid(1000, 1000, red)
+    doc.width = doc.height = 1000
+    doc.layers = Array.from({ length: 65 }, () => makeLayer(shared, 'Layer'))
+    const copy = await recoveryBytes(doc, 'image/x-tga', undefined, undefined)
+    expect(at(decodeTga(copy), 1, 1)).toEqual(red)
   })
 
   it('a picture too large for a PSD gets a flat copy rather than none', async () => {
