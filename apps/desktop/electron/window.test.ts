@@ -7,7 +7,7 @@ import { afterAll, describe, expect, it } from 'vitest'
 import { CloseGuard } from './close-guard'
 import { PageRestarts } from './page-restarts'
 import { DEFAULT_STATE, placeOn, readWindowState, writeWindowState } from './window-state'
-import { debuggingSwitch, launchArgv } from './launch'
+import { asksToClose, debuggingSwitch, launchArgv } from './launch'
 
 const folder = mkdtempSync(join(tmpdir(), 'gladoffice-window-'))
 afterAll(() => rmSync(folder, { recursive: true, force: true }))
@@ -116,6 +116,11 @@ describe('launches', () => {
       '/a/gladoffice',
       'file:notes.docx',
     ])
+  })
+
+  it("only the installer's own switch asks the app to close", () => {
+    expect(asksToClose(['C:\\g\\gladoffice.exe', '--close-for-installer'])).toBe(true)
+    expect(asksToClose(['C:\\g\\gladoffice.exe', '--quickbar', 'C:\\a.docx'])).toBe(false)
   })
 
   it('a packaged app refuses debugging switches', () => {

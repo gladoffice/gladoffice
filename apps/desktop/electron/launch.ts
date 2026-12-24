@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // What a launch's command line may do (docs/spec/desktop-electron.md, IPC calls, Launches):
-// name files to open, nothing else.
+// name files to open and, for the Windows installer, ask the running app to close.
 import { fileURLToPath } from 'node:url'
 
 /**
@@ -32,3 +32,11 @@ const DEBUGGING = /^--(remote-debugging-|inspect|js-flags)/
 export function debuggingSwitch(argv: readonly string[]): string | undefined {
   return argv.find((arg) => DEBUGGING.test(arg))
 }
+
+/**
+ * The Windows installer's and uninstaller's way to close a running app
+ * (windows/file-associations.nsh): the app quits as the user quits it, so it asks about
+ * unsaved changes. With no app running such a launch ends at once.
+ */
+export const asksToClose = (argv: readonly string[]): boolean =>
+  argv.includes('--close-for-installer')

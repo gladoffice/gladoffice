@@ -216,7 +216,10 @@ function windowsMachine({
       if (!line || line.startsWith(';')) continue
       const words = [...line.matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g)].map(
         ([, quoted, single, bare]) =>
-          (quoted ?? single ?? bare).replace(/\$R\d/g, (name) => vars[name] ?? ''),
+          (quoted ?? single ?? bare).replace(
+            /\$(R\d|gladofficeClosed)/g,
+            (name) => vars[name] ?? '',
+          ),
       )
       const [op, ...rest] = words
       if (op === '${IfNot}' && rest[0] === '${isUpdated}') {
@@ -229,6 +232,10 @@ function windowsMachine({
       }
       if (op === '${AndIfNot}' && rest[0] === '${isForceRun}') {
         skipping.push(skipping.pop() || forceRun)
+        continue
+      }
+      if (op === '${AndIf}') {
+        skipping.push(skipping.pop() || rest[0] !== rest[2])
         continue
       }
       if (op === '${If}' && rest[0] === '${Errors}') {
@@ -310,7 +317,8 @@ function windowsMachine({
     },
     uninstall,
     /** the update electron-updater starts: whether the installer opens the app when it ends */
-    opensAfter(flags) {
+    opensAfter(flags, closedTheApp = false) {
+      vars.$gladofficeClosed = closedTheApp ? '1' : ''
       updated = flags.includes('--updated')
       forceRun = flags.includes('--force-run')
       quit = false
@@ -327,6 +335,27 @@ test('the installer opens the app after a first install and Update now, not afte
   assert.equal(machine.opensAfter([]), true)
   assert.equal(machine.opensAfter(['--updated', '--force-run']), true)
   assert.equal(machine.opensAfter(['--updated']), false)
+  // the user had opened it again while the installer started, and the installer closed it
+  assert.equal(machine.opensAfter(['--updated'], true), true)
+})
+
+test('the installer and the uninstaller ask an open GladOffice to close and never end it', () => {
+  const nsh = read('../windows/file-associations.nsh')
+  const templates = '../../../node_modules/app-builder-lib/templates/nsis/include/'
+  // electron-builder's own check ends the app's processes unless it finds this macro
+  for (const [file, hook] of [
+    ['allowOnlyOneInstallerInstance.nsh', 'customCheckAppRunning'],
+    ['installUtil.nsh', 'customUnInstallCheck'],
+  ]) {
+    assert.match(read(templates + file), new RegExp(`!ifmacrodef ${hook}\\n`))
+    assert.match(nsh, new RegExp(`^!macro ${hook}\\n`, 'm'))
+  }
+  assert.match(nsh, /Exec '"\$INSTDIR\\\$\{APP_EXECUTABLE_FILENAME\}" --close-for-installer'/)
+  assert.doesNotMatch(nsh, /taskkill|Stop-Process|KILL_PROCESS|TerminateProcess/)
+  // a box without its silent answer would hold a silent run for good
+  const boxes = nsh.split('\n').filter((line) => /^[^;]*\bMessageBox\b/.test(line))
+  assert.equal(boxes.length, 3)
+  for (const box of boxes) assert.match(box, / \/SD ID/)
 })
 
 test("uninstalling takes the updater's cache along, an update leaves it", () => {

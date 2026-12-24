@@ -28,7 +28,7 @@ import { CloseGuard, FALLBACK_MS } from './close-guard'
 import { answersPermission, guardedCommands } from './agent-guard'
 import { choose, confirmAgents, dialogCommands } from './dialogs'
 import { answer, makeGate, type Caller } from './gate'
-import { debuggingSwitch, launchArgv } from './launch'
+import { asksToClose, debuggingSwitch, launchArgv } from './launch'
 import { quickBarLaunch } from './quickbar'
 import { startQuickBar } from './quickbar-window'
 import { desktopCsp, serveApp, serveContent } from './serve'
@@ -636,12 +636,16 @@ function serveCommands(
   })
 }
 
-if (!app.requestSingleInstanceLock()) {
+if (!app.requestSingleInstanceLock() || asksToClose(process.argv)) {
   app.quit()
 } else {
   // Explorer starts one launch per selected file, some while the first is still starting
   const earlyLaunches: [string[], string][] = []
   const launched = (argv: string[], cwd: string, native: Addon) => {
+    if (asksToClose(argv)) {
+      updates?.giveWay()
+      return app.quit()
+    }
     const given = quickBarLaunch(launchArgv(argv, !app.isPackaged), cwd)
     if (given) return quickbar?.open(given)
     const opened = native.launchArgs(launchArgv(argv, !app.isPackaged), cwd)

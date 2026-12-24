@@ -250,6 +250,14 @@ export class Updates {
     }
   }
 
+  /**
+   * An installer or uninstaller closes the app: a second installer, started at quit, would run
+   * against it. Update now, or the next start's check, brings the update back.
+   */
+  giveWay(): void {
+    this.installAtQuit = undefined
+  }
+
   /** The app quits normally (Electron's `quit`): a verified update installs now. */
   quitting(): void {
     if (this.installAtQuit === undefined) return
