@@ -55,7 +55,9 @@ language download in a browser, never in the desktop app`
   connection) is added all the same, in a font without outlines that only says which
   characters it stands for (`src/engine/ocr/glyphless.ts`), so it is found and copied,
   and Cancel (the busy overlay's, or the AI run's stop) ends every
-  worker at once. Acceptance: `OCR keeps one Tesseract worker between runs and lets it go when
+  worker at once. The overlay's Cancel also works while the code of OCR or of PDF to Word, Excel or
+  PowerPoint still downloads (`Cancel ends … at once while its code downloads`,
+  `tests/app/convert-cancel-load.test.ts`). Acceptance: `OCR keeps one Tesseract worker between runs and lets it go when
 idle`, `OCR recognises pages on several workers and adds the text in page order`,
   `OCR keeps the other pages when one page fails`, `OCR adds text in scripts the fallback fonts
 lack, and a page that cannot be written fails alone`, `cancelling OCR ends every worker`,
