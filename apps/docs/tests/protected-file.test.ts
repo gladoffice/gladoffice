@@ -100,6 +100,8 @@ it('a protected workbook keeps its password on save, and its bytes when untouche
   await view.submit(PASSWORD)
   const handle = await view.opening
   expect((await handle.save()).bytes).toEqual(locked)
+  // Save As names the format even when it is the file's own
+  expect((await handle.save({ format: 'xlsx' })).bytes).toEqual(locked)
 
   captured = { bytes: new Uint8Array([80, 75, 3, 4, 9]), rev: 1 }
   const saved = await handle.save()

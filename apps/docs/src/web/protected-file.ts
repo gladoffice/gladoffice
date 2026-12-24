@@ -70,11 +70,12 @@ export async function mountProtected(
     exportFile: async (file) => context.exportFile(await sealed(file)),
   })
   const { save, exportAs, dispose } = handle
+  const own = source.name.split('.').pop()!.toLowerCase()
   return Object.assign(handle, {
     async save(options) {
       const saved = await save.call(handle, options)
       const kept = inside === opened.plain && saved.rev === 0 && saved.id === source.id
-      if (!options?.format && kept) return { ...saved, bytes: source.bytes.slice() }
+      if (kept && (options?.format ?? own) === own) return { ...saved, bytes: source.bytes.slice() }
       return sealed(saved)
     },
     ...(exportAs && {

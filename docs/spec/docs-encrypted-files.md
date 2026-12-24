@@ -75,8 +75,8 @@ An encrypted workbook or presentation is the same container, so it opens and sav
 same code and the same dialog. The editor frame (`apps/web/src/editor-runtime.ts`) asks
 through `apps/docs/src/web/protected-file.ts` before Sheets or Slides mounts, and the editor
 then opens the package inside, knowing nothing of the password. The prompt, the wrong
-password, Cancel, the untouched file's exact bytes and the encrypted saves and recovery
-captures are as in Docs. Any Excel or PowerPoint package type keeps the password; another
+password, Cancel, the untouched file's exact bytes (from Save As in the file's own format too)
+and the encrypted saves and recovery captures are as in Docs. Any Excel or PowerPoint package type keeps the password; another
 format (`.ods`, `.gladsheet`, `.csv`, …) is written without it, with a notice that says so.
 Exports follow the same rule, from the Export dialog (Slides' PowerPoint) and from an outside
 AI's `document_export`: an Office package is encrypted again, a PDF or a picture is not and
