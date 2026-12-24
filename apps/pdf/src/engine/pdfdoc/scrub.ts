@@ -77,7 +77,8 @@ function dropUndrawn(pdf: CanonicalPdf, readable: CanonicalPdf, removed: Set<num
     if (!stream || get(value, 'Width')) return new Set();
     try {
       const drawing = decodeFormContent(readable, readable.object(num));
-      return new Set(drawing.match(/\/[^\s()<>[\]{}/%]+/g)?.map(name));
+      // PDF's own white space: \s also holds A0, a byte of many letters in UTF-8
+      return new Set(drawing.match(/\/[^\0\t\n\f\r ()<>[\]{}/%]+/g)?.map(name));
     } catch {
       return null;
     }

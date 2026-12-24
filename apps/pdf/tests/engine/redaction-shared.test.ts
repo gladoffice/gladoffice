@@ -207,3 +207,54 @@ it('a mark in a list of annotations that two pages share is applied on both, as 
   expect(extractPageText(doc, 1)).toBe(extractPageText(doc, 0));
   doc.dispose();
 });
+
+/** Two pages that inherit one table, whose picture `key` only the second one draws. */
+function onlyOnSecond(key: string, second: string, annots = ''): Uint8Array {
+  const page = (num: number, own: string) => ({
+    num,
+    body: `<< /Type /Page /Parent 2 0 R /Contents ${num + 2} 0 R ${own} >>`,
+  });
+  return buildClassicPdf(
+    [
+      { num: 1, body: '<< /Type /Catalog /Pages 2 0 R >>' },
+      {
+        num: 2,
+        body: `<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 /MediaBox [0 0 300 300] /Resources << /Font << /F1 7 0 R >> /XObject << ${key} 8 0 R >> >> >>`,
+      },
+      page(3, ''),
+      page(4, annots),
+      { num: 5, body: streamBody('', 'BT /F1 14 Tf 20 150 Td (Outer) Tj ET') },
+      { num: 6, body: streamBody('', annots ? '' : second) },
+      { num: 7, body: '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>' },
+      { num: 8, body: picture },
+      {
+        num: 9,
+        body: '<< /Type /Annot /Subtype /Stamp /F 4 /Rect [0 0 300 300] /AP << /N 10 0 R >> >>',
+      },
+      {
+        num: 10,
+        body: streamBody('/Type /XObject /Subtype /Form /BBox [0 0 300 300]', second),
+      },
+    ],
+    1,
+  );
+}
+
+const place = (key: string, then = ' Do') => `q 60 0 0 60 200 200 cm ${key}${then} Q`;
+const RAW = `/${Buffer.from('图标').toString('latin1')}`; // its UTF-8 holds the byte A0
+
+it.each([
+  ['a name in raw UTF-8', RAW, place(RAW), ''],
+  ['a NUL after the name', '/Im', place('/Im', '\0Do'), ''],
+])('a redaction keeps what another page draws by %s', async (_kind, key, second, annots) => {
+  let doc = await PdfDocument.open(onlyOnSecond(key, second, annots));
+  const before = pixels(doc, 1);
+  markAreaRedaction(doc, 0, TEXT);
+  await applyRedactions(doc);
+  const saved = doc.save();
+  doc.dispose();
+  doc = await PdfDocument.open(saved);
+  expect(new Set(before).size).toBeGreaterThan(2);
+  expect(pixels(doc, 1) === before).toBe(true);
+  doc.dispose();
+});
