@@ -2294,7 +2294,7 @@ stale cache sidecar converts without values`; (`packages/cli/tests/xlsx-write-on
     Office types name, under any name, extension and letter case, never a file name: a
     row or column change shifts references in a sheet stored as `xl/WorkSheets/…`,
     `xl/charts/…` or `xl/custom/data.part`, a vendor part in a worksheets folder is left
-    alone, and deleting a sheet such a worksheet references is refused. A save never
+    alone, and deleting a sheet such a worksheet references leaves `#REF!` there. A save never
     adds a part whose name differs from an existing part's only in letter case (it is
     refused), and a new sheet's part name skips names taken in any case. A sheet rename
     rewrites the name attribute in either quote; single-quoted sheet ids count when a
@@ -2379,7 +2379,7 @@ reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gatew
     `a rename alone never reads the content types`,
     `a worksheet stored under any name and extension is shifted`,
     `a part in the worksheets folder no relationship names is left alone`,
-    `deleting a sheet a worksheet its relationship names in another letter case references is refused`,
+    `deleting a sheet a worksheet its relationship names in another letter case references leaves #REF! there`,
     `a save parses the workbook relationships once`,
     `deleting a sheet parses the content types once`,
     `deleting a sheet from a prefixed workbook with a comment removes its sheet element`,
@@ -2514,7 +2514,7 @@ reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gatew
     `an edit saves when every workbook relationship and the chain override use single quotes`,
     `an edit without a calculation chain never reads the content types`,
     `a single-quoted sheet name is renamed along with the formulas that name it`,
-    `deleting a sheet a worksheet in a mis-cased folder references is refused`,
+    `deleting a sheet a worksheet in a mis-cased folder references leaves #REF! there`,
     `a worksheet stored under xl/charts/ is shifted as a worksheet`,
     `a cell edit drops the calculation chain with an absolute relationship target`,
     `a cell edit drops a mis-cased calculation chain` and
@@ -2982,6 +2982,11 @@ saves its drawing and undoes`;
     wholly inside it, and shrinks when a part of it is deleted; one with nothing left is
     `#REF!`. A reference to cells that a moved block covers stays as it is, on the screen
     and in the file. What refers to no moved cell is kept byte for byte.
+  - A sheet may be deleted though formulas, rules or names of others read it: they read `#REF!`
+    afterwards, as in Excel and as the grid shows. The save refuses only what would lose more than
+    a reference: a chart or a PivotTable that has its data there. Acceptance
+    (`apps/sheets/tests/xlsx-sheets.test.ts`):
+    `leaves #REF! in formulas that read the sheet, and fails closed for a chart that does`.
   - A sorted formula is read as a copy so many rows further, as Excel does; other formulas do
     not follow a sort.
   - **In the file** the cell itself moves: its `<c>` with its own style, array range, rich

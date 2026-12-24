@@ -259,15 +259,19 @@ describe('sheet remove save', () => {
     expect(rels).not.toContain('sheet2.xml')
   })
 
-  it('fails closed when formulas, charts, or defined names still reference the sheet', async () => {
-    await expect(
-      applyCellEditsToXlsx(await buildSheetsFixture(), [], [], [], {
-        renames: [],
-        additions: [],
-        removals: ['My Sheet'],
-        order: ['Data', 'Other'],
-      }),
-    ).rejects.toThrow('reference "My Sheet"')
+  it('leaves #REF! in formulas that read the sheet, and fails closed for a chart that does', async () => {
+    const { buffer } = await applyCellEditsToXlsx(await buildSheetsFixture(), [], [], [], {
+      renames: [],
+      additions: [],
+      removals: ['My Sheet'],
+      order: ['Data', 'Other'],
+    })
+    expect(await entryText(buffer, 'xl/worksheets/sheet1.xml')).toContain('<f>#REF!*2</f>')
+    expect(await entryText(buffer, 'xl/worksheets/sheet2.xml')).toContain(
+      '<f>Data!A1+SUM(#REF!)</f>',
+    )
+    // the name that belonged to the sheet goes with it
+    expect(await entryText(buffer, 'xl/workbook.xml')).not.toContain('LocalMy')
     await expect(
       applyCellEditsToXlsx(await buildSheetsFixture(), [], [], [], {
         renames: [],
