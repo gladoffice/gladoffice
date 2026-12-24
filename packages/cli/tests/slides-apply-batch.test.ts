@@ -145,6 +145,11 @@ describe('slides apply batches', () => {
 
   it('every field a slides op handler reads is a field the check allows', () => {
     const fields = slidesOpFields(OP_DOCS)
+    // an op that every surface refuses has no fields to allow (headless-parity.test.ts checks
+    // that each one listed is refused)
+    const { notRun } = JSON.parse(
+      readFileSync(join(import.meta.dirname, 'headless-parity.json'), 'utf8'),
+    ) as { notRun: Record<string, string> }
     const dir = join(REPO, 'packages/pptx-ops/src/ops')
     const missing: string[] = []
     for (const file of readdirSync(dir).filter((f) => f.endsWith('.ts'))) {
@@ -159,6 +164,7 @@ describe('slides apply batches', () => {
         }
         const body = source.slice(start.index, end)
         const name = start[1]!
+        if (Object.hasOwn(notRun, `slides:${name}`)) continue
         const allowed = fields.get(name) ?? []
         for (const [, field] of body.matchAll(/\bop\.(\w+)\b/g))
           if (field !== 'op' && !allowed.includes(field!)) missing.push(`${name}.${field}`)
