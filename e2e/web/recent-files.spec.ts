@@ -182,7 +182,7 @@ test('a file over 4 MiB is stored in parts and opens whole after a restart', asy
           open.onerror = () => reject(open.error)
           open.onsuccess = () => {
             const range = IDBKeyRange.lowerBound([])
-            const all = open.result.transaction('files').objectStore('files').getAll(range)
+            const all = open.result.transaction('settings').objectStore('settings').getAll(range)
             all.onsuccess = () => {
               open.result.close()
               resolve(all.result.map((part: Uint8Array) => part.length))

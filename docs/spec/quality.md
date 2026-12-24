@@ -1632,10 +1632,16 @@ load`). The shell loads it on first use (the image editor's
   and exporting hand them on, and a save makes one snapshot at most. IndexedDB's own clone
   held the page for about 1 s at that size to store and 0.7 s to read, so more than 4 MiB of bytes
   is stored and read in parts of 4 MiB, each in its own task (`packages/platform/src/storage.ts`):
-  the value holds `{ parts: length }` in place of its bytes, and the parts lie in the same store
-  under the array keys `[key, offset]`, which no list of keys or values shows. All of it is one
-  transaction, so a page closed half-way keeps the older copy whole. Values stored before are read
-  as they are; the database's version is the same, but an older build cannot read a copy in parts.
+  the value holds `{ parts: length }` in place of its bytes, and the parts lie in the `settings`
+  store under the array keys `[0, store, key, offset]`, which no list of keys or values shows. All
+  of it is one transaction, so a page closed half-way keeps the older copy whole. Values stored
+  before are read as they are, and the database's version is the same.
+  A tab of a version before parts (dev.4) may still be open. It takes every key of `files` for a
+  file and every value of `autosaves` for a whole file, and one it cannot read fails its whole
+  list; so the value of a recovery copy in parts lies in `settings` too, under `[key]`. That tab
+  lists a file in parts and says that it cannot be read when opened or renamed; it does not see a
+  recovery copy in parts. What it stores itself is whole, and counts as the newer one here. The
+  parts of a file it removes stay until this version stores or removes a file of that id.
   Reading goes by each part's own length, so the size may change.
   Storing copies each part, so a save and a recovery copy of more than 4 MiB make no snapshot
   either: whoever hands such a file over leaves its bytes unchanged (an editor's capture is a new
@@ -1644,7 +1650,9 @@ load`). The shell loads it on first use (the image editor's
   the page for 0.3 to 0.5 s and the comparison for 0.2 to 0.4 s; a part takes 30 to 50 ms on a
   busy machine, below the 100 ms that a task may take here.
   Acceptance: `stores and reads a large file in parts, one short task each, as one value`, `reads
-a file stored in parts of another size`, `a large file whose buffer is given away while it is
+a file stored in parts of another size`, `a tab from before parts lists what it can read, and the
+copy it stores is the newer one`, `a removed file leaves the recovery copy in parts of the same
+document`, `a large file whose buffer is given away while it is
 stored is not stored`, `a large recovery copy is compared part by part, and only an equal one is
 removed` (`packages/platform/tests/storage.test.ts`), `a file over 4 MiB is stored in parts and opens
 whole after a restart` (`e2e/web/recent-files.spec.ts`), `opens and reads a file without one more copy of

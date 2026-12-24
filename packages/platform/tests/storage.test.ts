@@ -115,10 +115,10 @@ describe('IndexedDB durability', () => {
       const open = factory.open('parts-test')
       open.onsuccess = () => resolve(open.result)
     })
-    const tx = db.transaction(['files', 'autosaves'])
-    const counts = ['files', 'autosaves'].map((store) => tx.objectStore(store).count())
+    const tx = db.transaction(['files', 'autosaves', 'settings'])
+    const counts = ['files', 'autosaves', 'settings'].map((store) => tx.objectStore(store).count())
     await new Promise((resolve) => (tx.oncomplete = resolve))
-    expect(counts.map((count) => count.result)).toEqual([1, 0])
+    expect(counts.map((count) => count.result)).toEqual([1, 0, 0])
     db.close()
     await storage.close()
   })
@@ -131,12 +131,59 @@ describe('IndexedDB durability', () => {
       const open = factory.open('other-parts-test')
       open.onsuccess = () => resolve(open.result)
     })
-    const store = db.transaction('autosaves', 'readwrite').objectStore('autosaves')
-    store.put({ ...file, bytes: { parts: 6 } }, file.id)
-    store.put(file.bytes.slice(0, 4), [file.id, 0])
-    store.put(file.bytes.slice(4), [file.id, 4])
+    const store = db.transaction('settings', 'readwrite').objectStore('settings')
+    store.put({ ...file, bytes: { parts: 6 } }, [file.id])
+    store.put(file.bytes.slice(0, 4), [0, 'autosaves', file.id, 0])
+    store.put(file.bytes.slice(4), [0, 'autosaves', file.id, 4])
     expect(await storage.get('autosaves', file.id)).toEqual(file)
     db.close()
+    await storage.close()
+  })
+
+  it('a tab from before parts lists what it can read, and the copy it stores is the newer one', async () => {
+    const storage = new IndexedDbStorage('older-tab-test', () => factory)
+    const file = { ...document(), bytes: new Uint8Array(PART + 1).fill(7) }
+    const small = { ...document(), id: 'small' }
+    await storage.write([
+      { store: 'files', key: file.id, value: { id: file.id, file, accessedAt: 3 } },
+      { store: 'autosaves', key: file.id, value: file },
+      { store: 'autosaves', key: small.id, value: small },
+    ])
+    const db = await new Promise<IDBDatabase>((resolve) => {
+      const open = factory.open('older-tab-test')
+      open.onsuccess = () => resolve(open.result)
+    })
+    // as it asks: every key of `files`, every value of `autosaves`, `settings` by a prefix
+    const tx = db.transaction(['files', 'autosaves', 'settings'], 'readwrite')
+    const files = tx.objectStore('files').getAllKeys()
+    const copies = tx.objectStore('autosaves').getAll()
+    const records = tx.objectStore('settings').getAll(IDBKeyRange.bound('recent:', 'recent:\uffff'))
+    await new Promise((resolve) => (records.onsuccess = resolve))
+    expect([files.result, copies.result, records.result]).toEqual([[file.id], [small], []])
+    const newer = { ...file, bytes: new Uint8Array([1]) }
+    tx.objectStore('autosaves').put(newer, file.id)
+    expect(await storage.get('autosaves', file.id)).toEqual(newer)
+    expect(await storage.all('autosaves')).toEqual([newer, small])
+    expect((await storage.keys('autosaves')).sort()).toEqual([file.id, small.id])
+    await storage.write([{ store: 'autosaves', key: file.id, delete: true }])
+    expect(await storage.all('autosaves')).toEqual([small])
+    db.close()
+    await storage.close()
+  })
+
+  it('a removed file leaves the recovery copy in parts of the same document', async () => {
+    const storage = new IndexedDbStorage('same-id-test', () => factory)
+    const file = { ...document(), bytes: new Uint8Array(PART + 1).fill(7) }
+    await storage.write([
+      { store: 'files', key: file.id, value: { id: file.id, file, accessedAt: 3 } },
+      { store: 'autosaves', key: file.id, value: file },
+    ])
+    await storage.write([{ store: 'files', key: file.id, delete: true }])
+    await storage.update({ store: 'files', key: file.id }, ['autosaves'], (stored, copies) => {
+      expect([stored, copies]).toEqual([undefined, [file.id]])
+      return []
+    })
+    expect(equalFileContent(await storage.get('autosaves', file.id), file)).toBe(true)
     await storage.close()
   })
 
