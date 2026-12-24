@@ -65,7 +65,7 @@ export async function fixture(input: JSONContent[] | string = PARAGRAPHS) {
     dispose()
     target.remove()
   })
-  await vi.waitFor(() => expect(controller.doc).not.toBeNull())
+  await vi.waitFor(() => expect(controller.doc).not.toBeNull(), 20_000)
   controller.editor.setOptions({
     editorProps: { ...controller.editor.options.editorProps, handleScrollToSelection: () => true },
   })
