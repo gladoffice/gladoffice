@@ -28,6 +28,22 @@ export const ENGINES = [
 /** the engines whose source runs in a browser, where Buffer is a package and no global */
 const BROWSER = new Set(['pptx-engine', 'pptx-ops', 'pptx-render', 'xlsx-gateway'])
 
+/** the engines entered through src/glad/index.ts, which has ours around upstream's */
+const OUR_ENTRY = ['zip-gate', 'pptx-engine', 'pptx-render']
+/** imports in upstream's files that lead to ours: the files, upstream's module, ours */
+const STAND_INS = [
+  [/^packages\/pptx-engine\/src\/[^/]+\.ts$/, /'node:(crypto|zlib)'/g, "'./glad/node-$1'"],
+  [/^packages\/pptx-render\/src\/build-slide\.ts$/, /'\.\/build-chart'/g, "'./glad/chart'"],
+  [/^packages\/pptx-ops\/src\/[^/]+\.ts$/, /'@gladoffice\/docx-engine\/math'/g, "'./glad/math'"],
+  [
+    /^packages\/pptx-ops\/src\/ops\/[^/]+\.ts$/,
+    /'@gladoffice\/docx-engine\/math'/g,
+    "'../glad/math'",
+  ],
+]
+const THEIR_ENTRY = new RegExp(`(\\.\\./(?:${OUR_ENTRY.join('|')})/src/)index\\.ts`, 'g')
+
+const UPSTREAM_BRANCH = 'refs/remotes/upstream/main'
 const NOTICE = 'Modified by GladOffice.'
 const NO_HEADER = /\/(?:vendor|generated|fixtures|__snapshots__|snapshots)\//
 const comment = (path) =>
@@ -47,12 +63,28 @@ export function vendorText(engine, path, source) {
   let text = source.replaceAll('@genoffice/', '@gladoffice/')
   if (path === `packages/${engine}/package.json`)
     return text
+      .replace('".": "./src/index.ts"', (entry) =>
+        OUR_ENTRY.includes(engine) ? '".": "./src/glad/index.ts"' : entry,
+      )
       .replace('"typecheck": "tsc --noEmit"', '"typecheck": "node ../../tools/tsgo.mjs --noEmit"')
       .replace(/"typescript": "[^"]*"/, '"typescript": "~6.0.3"')
+      .replace(/"vitest": "[^"]*"/, '"vitest": "^4.1.12"')
+      .replace('"dependencies": {\n', (open) =>
+        BROWSER.has(engine) && !text.includes('"buffer"')
+          ? `${open}    "buffer": "^6.0.3",\n`
+          : open,
+      )
+      .replace('    "@gladoffice/docx-engine": "*",\n', (dep) =>
+        engine === 'pptx-ops' ? `${dep}    "@gladoffice/math-latex": "*",\n` : dep,
+      )
       .replace(
         /\n\}\n$/,
         `,\n  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; ${NOTICE}"\n}\n`,
       )
+  if (/\/(?:tsconfig\.json|vitest\.config\.ts)$/.test(path))
+    text = text.replace(THEIR_ENTRY, '$1glad/index.ts')
+  for (const [files, theirs, ours] of STAND_INS)
+    if (files.test(path)) text = text.replace(theirs, ours)
   if (path === `packages/${engine}/vitest.config.ts`)
     text = text.replace(
       /^ {2}test: \{\n/m,
@@ -81,21 +113,32 @@ function git(cwd, args, options) {
   return result.stdout
 }
 
-/** The newest vendor commit of an engine in the history of HEAD, with its upstream commit */
+/**
+ * The newest vendor commit of an engine in the history of HEAD, with its upstream commit. A
+ * squash or a rebase can carry the trailers into a commit that holds our files: that is none.
+ */
 export function vendorCommit(cwd, engine) {
   const log = git(cwd, [
     'log',
     '--topo-order',
-    '-1',
     `--grep=^Upstream-Engine: ${engine}$`,
     '--format=%H %(trailers:key=Upstream-Commit,valueonly,separator=)',
     'HEAD',
-  ]).trim()
-  if (!log) return undefined
-  const [commit, upstream] = log.split(' ')
-  return { commit, upstream }
+  ])
+  for (const line of log.split('\n').filter(Boolean)) {
+    const [commit, upstream] = line.split(' ')
+    const outside = git(cwd, ['ls-tree', '-r', '--name-only', commit])
+      .split('\n')
+      .some((path) => path && !path.startsWith(`packages/${engine}/`))
+    if (!outside) return { commit, upstream }
+  }
+  return undefined
 }
 
+const isAncestor = (cwd, commit, of) =>
+  run(cwd, ['merge-base', '--is-ancestor', commit, of]).status === 0
+
+/** A commit of upstream's own branch: any other would be taken for upstream's text */
 function upstreamCommit(cwd, ref) {
   const found = run(cwd, [
     'rev-parse',
@@ -106,7 +149,12 @@ function upstreamCommit(cwd, ref) {
   ])
   if (found.status !== 0)
     throw new Error(`No commit ${ref} here: run \`git fetch upstream\` first (UPSTREAM.md)`)
-  return found.stdout.trim()
+  const commit = found.stdout.trim()
+  if (!isAncestor(cwd, commit, UPSTREAM_BRANCH))
+    throw new Error(
+      `${ref} is not on upstream/main: run \`git fetch upstream\` first (UPSTREAM.md)`,
+    )
+  return commit
 }
 
 /** Write a vendor commit: the engine's package at an upstream commit, after the rules */
@@ -117,6 +165,7 @@ function writeVendorCommit(cwd, engine, upstream, parent) {
   const index = entries.map((entry) => {
     const [meta, path] = entry.split('\t')
     const [mode, , blob] = meta.split(' ')
+    /** @type {any} a Buffer, by the encoding asked for */
     const bytes = git(cwd, ['cat-file', 'blob', blob], { encoding: 'buffer' })
     if (bytes.includes(0)) return `${mode} ${blob}\t${path}`
     const source = bytes.toString('utf8')
@@ -164,6 +213,9 @@ export function update(cwd, engine, ref) {
   const upstream = upstreamCommit(cwd, ref)
   const last = vendorCommit(cwd, engine)
   if (!last) throw new Error(`${engine} has no vendor commit: run init first`)
+  // an older commit would take upstream's later fixes away without a conflict
+  if (upstream === last.upstream || !isAncestor(cwd, last.upstream, upstream))
+    throw new Error(`${ref} is not newer than ${engine}'s ${last.upstream.slice(0, 10)}`)
   const commit = writeVendorCommit(cwd, engine, upstream, last.commit)
   const message = `Upstream: ${engine} to GenOffice ${upstream.slice(0, 10)}`
   // renames off: a similar file elsewhere in the repository must not take an engine's change
@@ -246,6 +298,7 @@ export function check(cwd, engines = ENGINES) {
   return { problems, report }
 }
 
+/** @param {string[]} args */
 function main([command, engine, ref, ...rest]) {
   const cwd = git(process.cwd(), ['rev-parse', '--show-toplevel']).trim()
   if (command === 'check' && !engine) {

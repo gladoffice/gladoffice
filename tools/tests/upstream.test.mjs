@@ -52,6 +52,7 @@ function updated(t, ours = lines([3, 'export const v3 = "ours"'])) {
     'packages/zip-gate/src/b.ts': "import { x } from '@genoffice/x'\n",
     'packages/zip-gate/src/c.ts': 'export {}\n',
   })
+  r.git('update-ref', 'refs/remotes/upstream/main', second)
   r.git('checkout', '-q', '--orphan', 'main')
   r.git('rm', '-rfq', '.')
   r.commit({ 'README.md': 'ours\n', [FILE]: HEADER + ours })
@@ -88,6 +89,36 @@ test('an engine that runs in the browser imports the Buffer it uses', () => {
   )
   assert.equal(vendorText('docx-engine', 'packages/docx-engine/src/a.ts', source), source)
   assert.equal(vendorText('pptx-engine', 'packages/pptx-engine/tests/a.ts', source), source)
+})
+
+test('an engine with an entry of ours is entered through it, and the imports ours stands in for lead to ours', () => {
+  const manifest =
+    '{\n  "exports": {\n    ".": "./src/index.ts"\n  },\n  "dependencies": {\n    "@genoffice/docx-engine": "*",\n    "fflate": "1"\n  }\n}\n'
+  const render = JSON.parse(
+    vendorText('pptx-render', 'packages/pptx-render/package.json', manifest),
+  )
+  assert.equal(render.exports['.'], './src/glad/index.ts')
+  assert.equal(render.dependencies.buffer, '^6.0.3')
+  const ops = JSON.parse(vendorText('pptx-ops', 'packages/pptx-ops/package.json', manifest))
+  assert.equal(ops.exports['.'], './src/index.ts')
+  assert.equal(ops.dependencies['@gladoffice/math-latex'], '*')
+  assert.equal(
+    vendorText(
+      'pptx-ops',
+      'packages/pptx-ops/tsconfig.json',
+      '["../pptx-engine/src/index.ts", "../docx-engine/src/index.ts"]\n',
+    ),
+    '["../pptx-engine/src/glad/index.ts", "../docx-engine/src/index.ts"]\n',
+  )
+  for (const [engine, path, theirs, ours] of [
+    ['pptx-engine', 'src/zip.ts', 'node:zlib', './glad/node-zlib'],
+    ['pptx-render', 'src/build-slide.ts', './build-chart', './glad/chart'],
+    ['pptx-ops', 'src/ops/equation-ops.ts', '@genoffice/docx-engine/math', '../glad/math'],
+  ])
+    assert.equal(
+      vendorText(engine, `packages/${engine}/${path}`, `import x from '${theirs}'\n`),
+      `${HEADER}import x from '${ours}'\n`,
+    )
 })
 
 test('an engine runs its tests with one temp folder that is removed after them', () => {
@@ -147,6 +178,30 @@ test('an update refuses a worktree with changes, and a commit it does not have',
   assert.throws(() => update(root, 'zip-gate', second), /uncommitted changes/)
   git('checkout', '-q', '.')
   assert.throws(() => update(root, 'no-engine', second), /not an engine package/)
+})
+
+test('an update refuses our own commits, and one that is not newer', (t) => {
+  const { root, git, first, second } = updated(t)
+  assert.throws(() => update(root, 'zip-gate', 'HEAD'), /not on upstream\/main/)
+  assert.throws(() => update(root, 'zip-gate', first), /not newer/)
+  update(root, 'zip-gate', second)
+  git('commit', '-q', '--no-edit')
+  assert.throws(() => update(root, 'zip-gate', first), /not newer/)
+})
+
+test('a squash that carries the trailers is not taken for a vendor commit', (t) => {
+  const { root, git, first, second } = updated(t)
+  const before = git('rev-parse', 'HEAD')
+  update(root, 'zip-gate', second)
+  git('commit', '-q', '--no-edit')
+  const trailers = `Upstream-Engine: zip-gate\nUpstream-Commit: ${second}`
+  const tree = git('rev-parse', 'HEAD^{tree}')
+  git('reset', '-q', '--hard', git('commit-tree', tree, '-p', before, '-m', `x\n\n${trailers}`))
+  assert.equal(vendorCommit(root, 'zip-gate').upstream, first)
+  // the way back: the same update again, onto the text that has it already
+  assert.deepEqual(update(root, 'zip-gate', second).conflicts, [])
+  git('commit', '-q', '--no-edit')
+  assert.equal(vendorCommit(root, 'zip-gate').upstream, second)
 })
 
 test('the distance counts changed lines in upstream files, and our own files apart', (t) => {
