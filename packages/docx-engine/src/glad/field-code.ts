@@ -3,7 +3,7 @@
 // know, or whose code is a plugin's: the code as read (Run.fldCodeXml), so an edit of its
 // result writes the field back (docs/spec/docs-citation-fields.md).
 import { REF_INSTR_RE, RESULT_FORMAT_SKIP } from '../parse'
-import { MERGEFIELD_INSTR_RE, NO_FIELD_RESULT, SIMPLE_INLINE_FIELD_RE } from '../parse-props'
+import { MERGEFIELD_INSTR_RE, SIMPLE_INLINE_FIELD_RE } from '../parse-props'
 import type { Run } from '../types'
 import {
   attrsOf,

@@ -317,10 +317,6 @@ function liveTextOf(node: PmNode, excludeRef?: string): string {
   return out
 }
 
-function markOf(node: PmNode, name: string): Mark | undefined {
-  return node.marks.find((m) => m.type.name === name)
-}
-
 function seqIdentifier(args: string): string | undefined {
   return tokens(args.replace(/\\\S+(?:\s+"[^"]*"|\s+\S+)?/g, ' '))[0]
 }
