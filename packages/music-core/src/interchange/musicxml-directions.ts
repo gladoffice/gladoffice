@@ -370,7 +370,10 @@ export function readDirection(
       result.fields.ramp = { bpm: Number(bpm), bars: Number(bars) }
       if (at !== undefined) result.fields.ramp.at = Number(at)
     } else if (mark.name === 'metronome') {
-      const bpm = number(mark, 'per-minute')
+      // the text may say more than its number, such as "c. 72" or "72-76"
+      const text = value(mark, 'per-minute')
+      const bpm = Number(/\d+(?:\.\d+)?/.exec(text)?.[0] ?? 0)
+      if (bpm > 0 && Number(text) !== bpm) report('approximated', `tempo "${text}" read as ${bpm}`)
       const base = {
         whole: 1,
         half: 2,

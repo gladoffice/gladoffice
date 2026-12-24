@@ -149,6 +149,25 @@ describe('MusicXML', () => {
     expect(chords((await importMusicXml(exportMusicXml(doc).text)).doc)).toEqual(chords(doc))
   })
 
+  it('music MusicXML reads the number of a tempo written with words', async () => {
+    const read = (perMinute: string) =>
+      importMusicXml(
+        score(
+          `<measure number="1">${attrs}<direction><direction-type><metronome><beat-unit>half</beat-unit><per-minute>${perMinute}</per-minute></metronome></direction-type></direction>${note().repeat(4)}</measure>`,
+        ),
+      )
+    for (const text of ['c. 72', 'ca. 72-76', '(72)']) {
+      const { doc, report } = await read(text)
+      expect(doc.global.bpm).toBe(144)
+      expect(report).toMatchObject([{ kind: 'approximated', what: `tempo "${text}" read as 72` }])
+      expect((await importMusicXml(exportMusicXml(doc).text)).doc.global.bpm).toBe(144)
+    }
+    // a mark without a number is reported and the file opens
+    const none = await read('Allegro')
+    expect(none.doc.global.bpm).toBe(100)
+    expect(none.report.map((n) => n.what)).toContain('unsupported metronome relation')
+  })
+
   it('music MusicXML drops what the file cannot hold instead of failing its own schema', async () => {
     const half = (step: string, extra = '') =>
       `<note><pitch><step>${step}</step><octave>4</octave></pitch><duration>24</duration><type>half</type>${extra}</note>`

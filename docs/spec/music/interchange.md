@@ -692,6 +692,9 @@ after the bar end`).
   A chord symbol's bass comes after its added and left-out degrees, `Cmaj7#11/G` (`music
 MusicXML writes a chord symbol’s bass after its added degrees`).
   Unsupported harmony details and other semantic elements are reported.
+  A metronome mark whose text says more than a number ("c. 72", "72-76") plays its first number,
+  reported; one without a number is reported as `unsupported metronome relation` (`music
+MusicXML reads the number of a tempo written with words`).
 - **Marks left open at the end** (2026-12-12; the classical bulk import held about 800
   OpenScore songs and quartet movements on them). A slur start that check finds without an
   end, after it paired cross-staff slurs (score-model.md, Slurs), is left out (`slur start
