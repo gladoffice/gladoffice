@@ -414,12 +414,14 @@ kept**: a WAV of more than two channels written from a file that names their spe
 comment; a file that names none gets none made up. **What a lossy format's mix loses** is named
 there too: more than two channels, a rate above 48 kHz; not when the lossy file is saved into
 itself. **Carried places**: labels, a WAV's cue points and the chapters of the other formats, are written where
-the edit moved them (audio.md, Labels). Where an edit moved the sound or changed its length, a place it cannot follow is left out
+the edit moved them (audio.md, Labels). Where an edit moved any of the sound (a cut, Reverse, another speed) or changed its
+length, also where a later edit made it as long as before, a place it cannot follow is left out
 and named: a WAV's loops (`smpl`) and a FLAC's cue sheet. `bext` and `acid` hold more than a place (the origin, the
 tempo): they are carried and named (`new places for its acid chunks`). None of this refuses a save. A label range's file follows the same rule as a render. The editor's Save says which tags make it a
 Save As (`infoNotWritten`) before the picker opens, and nothing for a coding not written here. Acceptance
 (`packages/audio-core/tests/sound-loss.test.ts`): `its loops, broadcast data and other chunks go
-into a WAV encoded from it, byte for byte`, `a WAV with a channel mask keeps it in a WAV and in
+into a WAV encoded from it, byte for byte`, `an edit that moves the sound and leaves it as long
+leaves out its loops too, until it is undone or saved`, `a WAV with a channel mask keeps it in a WAV and in
 a FLAC, and a FLAC gives it back`, `channels mixed down and a rate cut by a lossy format are
 named`, `its title, artist and album are read, and what another format cannot take is named`.
 An encoder's name (`TSSE`, `ENCODER`,
@@ -487,13 +489,22 @@ name too: `TRACKNUMBER` (`TRCK`, `ITRK`), `DISCNUMBER` (`TPOS`), `GENRE` (`TCON`
 `ALBUMARTIST` (`TPE2`), `CONDUCTOR` (`TPE3`), `REMIXER` (`TPE4`), `GROUPING` (`TIT1`), `SUBTITLE`
 (`TIT3`), `BPM` (`TBPM`), `INITIALKEY` (`TKEY`), `ISRC` (`TSRC`), `PUBLISHER` (`TPUB`). A `TXXX` frame has
 its description as its name; any other text frame or item keeps its own id. A tag given twice keeps
-both texts, with `"; "` between.
+both texts, with `"; "` between. No tag has the name of what `meta`, the labels or the sound itself say, in any
+kind of file and in either case: `TITLE`, `ARTIST`, `COMPOSER`, `LYRICIST`, `DESCRIPTION`, `LICENSE`, `ALBUM`, `DATE`,
+`LANGUAGE`, `CHAPTER001` and its like; `TIT2`, `TPE1`, `TCOM`, `TEXT`, `COMM`, `TCOP`, `TALB`, `TDRC`, `TYER`, `TDAT`,
+`TIME`; `INAM`, `IART`, `ICMT`, `IKEY`, `ICOP`, `IPRD`, `ICRD`; `METADATA_BLOCK_PICTURE`, `COVERART`,
+`WAVEFORMATEXTENSIBLE_CHANNEL_MASK`. A project with one is refused.
 
 They are filled when a project is made from an opened sound file (Save As, `audio apply --out
 x.gladaudio`), and that save names what is no text and so not in the project (a cover, private data,
-a WAV's own chunks, an M4A's tags, which are read by name only). A file made from the project has
-them again: a FLAC and an Ogg all, an MP3 all (as `TXXX` where ID3 has no frame), a WAV those that
-`LIST INFO` has an item for, an M4A none; the others are named, as every field a format cannot hold.
+a WAV's own chunks, an M4A's tags, which are read by name only). **A file made from the project has only
+those that say what the piece is**: `ALBUMARTIST`, `TRACKNUMBER`, `TRACKTOTAL`, `DISCNUMBER`, `DISCTOTAL`,
+`GENRE`, `YEAR` and `COPYRIGHT`, and in an MP3 `TLAN`, its language (title, authors, album, date, licence and
+language are `meta`'s). Any other tag (a comment, a place, a program, a private field) may tell of a person, and
+the app does not show it, so it stays in the project. A FLAC and an Ogg have them by these names, an MP3 as `TXXX`
+where ID3 has no frame, a WAV those that `LIST INFO` has an item for, an M4A none. The save names every tag the file does
+not have, as it names a field that a format cannot hold. A sound file saved again, or as another of the same
+kind, keeps its own tags (One save rule).
 The chapters are the project's labels. Nothing edits the tags yet; `audio read` lists them.
 
 ### Sources
@@ -1163,8 +1174,8 @@ to every author`.
 a sound file tags the file apply writes`.
 
 `packages/audio-core/tests/text-tags.test.ts`: `a project keeps every text tag of the sound it is made
-from, and what is no text is named`, `a FLAC, an MP3 and a WAV made from the project have them again,
-or name them`, `the tags of a FLAC and a WAV read by the same names; a chapter is a label and no
+from, and what is no text is named`, `a FLAC, an MP3 and a WAV made from the project have only
+those that say what the piece is, and name the others`, `the tags of a FLAC and a WAV read by the same names; a chapter is a label and no
 tag`, `a malformed tag is refused with its name, and left out of a newer minor`;
 `apps/audio/tests/project.test.ts`: `Save As .gladaudio keeps the track number and genre, a sound file
 made from it has them, and the save names a cover`; `packages/cli/tests/audio-project.test.ts`: `a

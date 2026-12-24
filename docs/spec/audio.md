@@ -853,7 +853,9 @@ Audit row A4. The document has **labels** besides its tracks: each a point (`end
 track. **In a document of one track they move with the sound** (`src/label-moves.ts`), as they mark
 places in it: a cut moves what follows it, cuts a range to what is left, and takes the labels
 whose sound it takes; sound put in moves what follows, and makes a range around it longer; a change of speed
-or tempo moves the labels inside it by its share. Inside a stretch that came back shorter in a way nothing
+or tempo moves the labels inside it by its share; Reverse mirrors the labels inside it with their sound, a range
+with its ends changed over (one that reaches over the edge of the part reversed stays, as its sound is in two
+places). Inside a stretch that came back shorter in a way nothing
 tells (Remove silence) no place is known, so its labels go too. The notice line, or the op's record for an
 agent, names the labels that went (`labelsGone`); undo brings them back. Beside another track they stay where they are, as
 that track's sound does. Labels are part of the undo history: an undo step holds the
@@ -887,7 +889,10 @@ changed since the save.
   **chapters** (`src/chapters.ts`), read back as labels: ID3v2.4 `CHAP` frames under one `CTOC` (a point lasts up
   to the next label, as a chapter needs an end; a chapter's picture and link stay with the label of the same
   text), Vorbis comments `CHAPTER001` and `CHAPTER001NAME` (and our `CHAPTER001END` for a range). So the places in the file are
-  always those of the sound in it: a cut needs no rule of its own for each format. An M4A does not
+  always those of the sound in it: a cut needs no rule of its own for each format. Only the labels are written as
+  chapters: every chapter comment of the opened file is taken out, a number given twice is two labels, and a
+  comment that does not read (a time in another form, a name without a time, a `CHAPTER001URL`) is named as a tag
+  that cannot be written again. An M4A does not
   hold them, and the save names them. A label alone changes no byte of an MP3 or an Ogg, whose sound would lose
   quality: that save says that the labels as they are now are not in the file (`labelsNotKept`).
   The multitrack project file (`.gladaudio`, Project file) keeps them too.
@@ -906,10 +911,12 @@ Acceptance: `packages/audio-core/tests/labels.test.ts`: `label ops add, move, re
 labels as one undo step each batch`, `labels round-trip through a WAV as cue points with texts
 and range lengths`, `a label an older sound editor wrote in Windows-1252 reads as it was typed`,
 `each range label becomes a part of the mix named by its place and text`, `a cut moves what follows it, cuts a range
-to what is left, and takes a label whose sound it takes`, `a change of speed moves the labels inside it by its share`, `silence
+to what is left, and takes a label whose sound it takes`, `a change of speed moves the labels inside it by its share`, `Reverse takes the labels in it to
+where their sound is now, in time order`, `a trim and a delete keep the silence at the end of what is left, and the labels in it`, `silence
 removed from its middle takes the labels in it, whose place nothing says`, `beside another track they stay: its sound does`;
 `packages/audio-core/tests/sound-loss.test.ts`: `an MP3 and a FLAC keep the labels as chapters, a point up to the next
-one in an MP3`, `a chapter's picture stays with the label of its text, and is named where none took it`; `apps/audio/tests/save-safety.test.ts`: `an MP3's
+one in an MP3`, `a chapter's picture stays with the label of its text, and is named where none took it`, `only the labels are written as
+a FLAC's chapters: a comment that does not read is named, one number given twice is two chapters`; `apps/audio/tests/save-safety.test.ts`: `an MP3's
 chapters are its labels, and a sound edit saves them where they are now`; `packages/cli/tests/audio.test.ts`: `a cut in a FLAC with chapters moves them, and names the one that went with its sound`;
 `apps/audio/tests/labels.test.ts`: `Add label names the selection and Enter keeps the text
 typed; a click selects its range`, `a WAV opens with its labels and saves them back, a FLAC keeps

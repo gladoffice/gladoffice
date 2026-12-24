@@ -4,6 +4,8 @@
 import { describe, expect, it } from 'vitest'
 import { chapterFrames, chapterLabels, id3Frame } from '../src/chapters'
 import { encodeFlacFile } from '../src/flac'
+import { AudioDoc } from '../src/model'
+import { applyAudioOps } from '../src/ops'
 import { muxM4a } from '../src/encoders/mp4-mux'
 import { planSave, soundEncoding, writeSoundInfo } from '../src/sound-write'
 import { commentItem, withTags } from '../src/tags'
@@ -149,7 +151,7 @@ describe('a WAV of another program', () => {
       chunk('acid', enc('a')),
       chunk('inst', enc('i')),
     )
-    const from = { channelCount: 1, sampleRate: 48000, tracks: [] }
+    const from = { channelCount: 1, sampleRate: 48000, moved: false }
     const cut = writeWav([Float32Array.of(0.1, 0.2)], 48000)
     // into the file itself too: the save is not refused
     const out = writeSoundInfo(cut, {}, { toSource: true, source, from })
@@ -159,17 +161,39 @@ describe('a WAV of another program', () => {
     // at another depth the length is the same
     const deep = writeWav(channels(1), 48000, 24)
     expect(writeSoundInfo(deep, {}, { toSource: false, source, from }).dropped).toEqual([])
-    // two halves in each other's place: as long as before
-    const half = { source: channels(1), length: 2 }
-    const clips = [
-      { ...half, offset: 2, at: 0 },
-      { ...half, offset: 0, at: 2 },
-    ]
-    const track = { id: 't1', name: '', clips, volume: 1, mute: false, solo: false }
-    const swapped = { ...from, tracks: [track] }
-    expect(writeSoundInfo(wav, {}, { toSource: true, source, from: swapped }).dropped).toEqual(
-      out.dropped,
-    )
+  })
+
+  it('an edit that moves the sound and leaves it as long leaves out its loops too, until it is undone or saved', async () => {
+    const RATE = 8000
+    const source = grown(wav, chunk('smpl', enc('l')))
+    const tone = Float32Array.from({ length: 2 * RATE }, (_, i) => Math.sin(i / 9) / 2)
+    const dropped = (doc: AudioDoc) => {
+      const from = { channelCount: 1, sampleRate: 48000, moved: doc.moved }
+      return writeSoundInfo(wav, {}, { toSource: true, source, from }).dropped
+    }
+    const edited = async (...ops: object[]) => {
+      const doc = AudioDoc.fromChannels([tone], RATE, 'Voice')
+      expect(await applyAudioOps(doc, ops)).not.toHaveProperty('failure')
+      expect(doc.length).toBe(tone.length)
+      return doc
+    }
+    const cut = { op: 'cut', from: 0, to: 0.5 }
+    const whole = { op: 'setLength', seconds: 2 }
+    for (const ops of [
+      [{ op: 'reverse' }],
+      [{ op: 'speed', speed: 200 }, whole],
+      [cut, { op: 'normalize' }, whole],
+      [cut, { op: 'paste', at: 1 }],
+    ]) {
+      const doc = await edited(...ops)
+      expect(dropped(doc), JSON.stringify(ops)).toEqual(['smpl'])
+      doc.undo()
+      expect(dropped(doc)).toEqual([])
+      doc.redo()
+      doc.markSaved()
+      expect(dropped(doc)).toEqual([])
+    }
+    expect(dropped(await edited({ op: 'gain', db: -3 }, { op: 'fadeIn' }))).toEqual([])
   })
 
   describe('chapters are the labels of the document', () => {
@@ -233,10 +257,39 @@ describe('a WAV of another program', () => {
       ])
     })
 
-    it('chapter comments that do not read stay as they are', () => {
-      const odd = withTags(flac, {}, { items: [commentItem('CHAPTER001', 'soon')] })
-      expect(chaptersOf(odd)).toEqual([])
-      expect(readSoundTags(odd).kept!.ids).toEqual(['CHAPTER001'])
+    it("only the labels are written as a FLAC's chapters: a comment that does not read is named, one number given twice is two chapters", () => {
+      const written = (...comments: [id: string, text: string][]) => {
+        const items = [...comments, ['GENRE', 'Jazz'] as const].map(([id, s]) => commentItem(id, s))
+        const source = withTags(flac, {}, { items })
+        const labels = chapterLabels(chaptersOf(source), 1000, 9000)
+        labels.push({ id: 'l9', at: 8000, end: 8000, text: 'Mine' })
+        const how = { source, marked: { ...marked, labels } }
+        const out = writeSoundInfo(flac, {}, { ...how, toSource: false })
+        // into the file itself too, unless a comment would be lost
+        const own = () => writeSoundInfo(flac, {}, { ...how, toSource: true })
+        if (out.dropped.length) expect(own).toThrow(out.dropped[0])
+        else expect(own().bytes).toEqual(out.bytes)
+        expect(readSoundTags(out.bytes).kept!.ids).toEqual(['GENRE'])
+        return [out.dropped, chaptersOf(out.bytes).map((c) => `${c.at} ${c.text}`)]
+      }
+      const first = ['CHAPTER001', '0:5:00.000'] as [string, string]
+      const second: [string, string][] = [
+        ['CHAPTER002', '00:00:02.000'],
+        ['CHAPTER002NAME', 'Two'],
+      ]
+      expect(written(first, ['CHAPTER001NAME', 'One'], ...second)).toEqual([
+        ['CHAPTER001'],
+        ['2 Two', '8 Mine'],
+      ])
+      expect(written(['CHAPTER003NAME', 'Alone'])).toEqual([['CHAPTER003NAME'], ['8 Mine']])
+      expect(written(...second, ['CHAPTER002', '00:00:03'], ['CHAPTER002NAME', 'Too'])).toEqual([
+        [],
+        ['2 Two', '3 Too', '8 Mine'],
+      ])
+      expect(written(...second, ['CHAPTER002URL', 'https://example.com'])).toEqual([
+        ['CHAPTER002URL'],
+        ['2 Two', '8 Mine'],
+      ])
     })
   })
 
@@ -309,7 +362,7 @@ describe('the channel layout', () => {
   })
 
   it('channels mixed down and a rate cut by a lossy format are named', () => {
-    const from = { channelCount: 6, sampleRate: 96000, tracks: [] }
+    const from = { channelCount: 6, sampleRate: 96000, moved: false }
     expect(writeSoundInfo(mp3, {}, { toSource: false, from }).dropped).toEqual([
       '6 channels',
       '96000 Hz',
@@ -317,7 +370,7 @@ describe('the channel layout', () => {
     expect(writeSoundInfo(wav, {}, { toSource: false, from }).dropped).toEqual([])
     // saved into itself, the file is mixed down already
     expect(writeSoundInfo(mp3, {}, { toSource: true, source: mp3, from }).dropped).toEqual([])
-    const stereo = { channelCount: 2, sampleRate: 44100, tracks: [] }
+    const stereo = { channelCount: 2, sampleRate: 44100, moved: false }
     expect(writeSoundInfo(mp3, {}, { toSource: false, from: stereo }).dropped).toEqual([])
   })
 

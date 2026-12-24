@@ -354,8 +354,9 @@ function fileOf(state: State, op: AudioOp): Channels {
   return channels
 }
 
-/** the effects that play the range at another speed, so the labels in it move by its share */
-export const isStretch = (op: string): boolean => op === 'tempo' || op === 'speed'
+/** how an effect plays the range's own sound at other times, so the labels in it go with it */
+export const timing = (op: string): 'stretched' | 'reversed' | undefined =>
+  op === 'reverse' ? 'reversed' : op === 'tempo' || op === 'speed' ? 'stretched' : undefined
 
 /** an effect on the range, one result of any length in its place; the range is selected */
 function effect(
@@ -367,7 +368,7 @@ function effect(
   const { doc } = state
   const { id, a, b, implied } = rangeOf(state, op)
   const out = fn(doc.renderTrack(id, a, b), doc.sampleRate)
-  doc.replace(id, a, b, out, isStretch(op.op))
+  doc.replace(id, a, b, out, timing(op.op))
   const length = out[0]?.length ?? 0
   state.selection = { track: id, start: a, end: a + length }
   return `${label} ${span(a, b, doc.sampleRate)} of ${nameOf(doc, id)}${implied}`
@@ -516,7 +517,7 @@ function applyOne(state: State, op: AudioOp): string {
         doc.renderTrack(id, at - length, at),
         doc.renderTrack(id, at, at + length),
       )
-      doc.replace(id, at - length, at + length, blended, true)
+      doc.replace(id, at - length, at + length, blended, 'stretched')
       state.selection = { track: id, start: at - length, end: at }
       return `crossfaded ${nameOf(doc, id)} at ${seconds(at, rate)} s over ${seconds(length, rate)} s`
     }
@@ -772,7 +773,7 @@ export function applyAudioOpsSync(
   const changed =
     scratch.tracks !== doc.tracks || scratch.labels !== doc.labels || scratch.meta !== doc.meta
   if (changed) {
-    doc.commit(scratch.tracks, scratch.labels, scratch.meta)
+    doc.commit(scratch.tracks, scratch.labels, scratch.meta, scratch.moved)
     doc.labelsGone = gone
   }
   // any op of a sound-changing kind ran, a no-op too: a save encodes (faithfully)

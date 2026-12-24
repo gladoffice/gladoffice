@@ -19,6 +19,7 @@ import {
   MEDIA_FILE,
   META_FIELDS,
   NEWER_MEDIA_FILE,
+  OWN_TAG,
   PROJECT_FIELDS,
   SOURCE_FIELDS,
   TAG_NAME,
@@ -254,9 +255,14 @@ function readTags(r: Reader, v: unknown): Record<string, string> {
   const entries = Object.entries(v as Obj)
   if (entries.length > LIMITS.tags) fail(`tags: more than ${LIMITS.tags}`)
   const tags = entries.filter(([name, text]) => {
-    if (TAG_NAME.test(name) && typeof text === 'string' && text.length <= LIMITS.tagText)
+    const own = OWN_TAG.test(name)
+    if (!own && TAG_NAME.test(name) && typeof text === 'string' && text.length <= LIMITS.tagText)
       return true
-    return r.newer ? false : fail(`tags.${name}: not a tag's name and text`)
+    return r.newer
+      ? false
+      : fail(
+          `tags.${name}: ${own ? 'said by meta, the labels or the sound' : "not a tag's name and text"}`,
+        )
   })
   return Object.fromEntries(tags) as Record<string, string>
 }

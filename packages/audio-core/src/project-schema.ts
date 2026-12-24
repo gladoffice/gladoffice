@@ -14,6 +14,7 @@ import {
   LIMITS,
   MEDIA_FILE,
   META_FIELDS,
+  OWN_TAG,
   PROJECT_FIELDS,
   SOURCE_FIELDS,
   TAG_NAME,
@@ -133,7 +134,8 @@ export function gladaudioSchema(
         tags: {
           type: 'object',
           maxProperties: LIMITS.tags,
-          propertyNames: { pattern: TAG_NAME.source },
+          // the reader refuses them in lower case too, which a pattern has no flag for
+          propertyNames: { pattern: TAG_NAME.source, not: { pattern: OWN_TAG.source } },
           additionalProperties: text(LIMITS.tagText),
         },
         sources: { type: 'array', maxItems: LIMITS.sources, items: source },

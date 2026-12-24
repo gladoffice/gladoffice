@@ -334,7 +334,7 @@ function commentList(
   decodeUtf8(b.subarray(from + 4, vendorEnd))
   const count = le(b, vendorEnd)
   const read = emptyRead()
-  const chapters = new Map<string, string>()
+  const chapters = new Map<string, string[]>()
   let at = vendorEnd + 4
   for (let i = 0; i < count; i++) {
     if (at + 4 > end) fail('a comment is cut off')
@@ -348,21 +348,18 @@ function commentList(
     const value = decodeUtf8(b.subarray(eq + 1, stop))
     const id = new TextDecoder('latin1').decode(b.subarray(at + 4, eq)).toUpperCase()
     if (VORBIS_IDS.includes(id)) read.found.push([id, value])
-    else if (!LEFT_OUT.has(id)) {
-      if (CHAPTER_COMMENT.test(id) && !chapters.has(id)) chapters.set(id, value)
+    else if (CHAPTER_COMMENT.test(id)) {
+      const values = chapters.get(id)
+      if (values) values.push(value)
+      else chapters.set(id, [value])
+    } else if (!LEFT_OUT.has(id)) {
       read.ids.push(id)
       read.items.push(b.subarray(at, stop))
     }
     at = stop
   }
   if (!trailing && at !== end) fail('its comment block holds bytes after the last comment')
-  read.chapters = commentChapters(chapters) ?? []
-  if (read.chapters.length) {
-    const others = read.ids.map((id) => !chapters.has(id))
-    read.items = read.items.filter((_, i) => others[i])
-    read.ids = read.ids.filter((_, i) => others[i])
-  }
-  return { read, stop: at }
+  return { read: { ...read, ...commentChapters(chapters) }, stop: at }
 }
 
 // ── FLAC ───────────────────────────────────────────────────────────────

@@ -182,6 +182,32 @@ describe('labels', () => {
       for (const [i, at] of [0, 1, 1.5].entries()) expect(places[i]![1]).toBeCloseTo(at, 2)
     })
 
+    it('Reverse takes the labels in it to where their sound is now, in time order', async () => {
+      const reverse = { op: 'reverse' }
+      expect((await marked(reverse)).places).toEqual([
+        ['C', 0, 1],
+        ['B', 2, 2],
+        ['A', 3, 4],
+      ])
+      const twice = await marked(reverse, reverse)
+      expect(twice.places).toEqual((await marked()).places)
+      // a range over its edge stays, and so does a point that marks what follows it
+      expect((await marked({ ...reverse, from: 0.5, to: 2 })).places).toEqual(
+        (await marked()).places,
+      )
+      expect((await marked({ ...reverse, from: 0.5, to: 3 })).places[1]).toEqual(['B', 1.5, 1.5])
+    })
+
+    it('a trim and a delete keep the silence at the end of what is left, and the labels in it', async () => {
+      const silence = { op: 'silence', from: 1.5, to: 3.5 }
+      const trimmed = await marked(silence, { op: 'trim', from: 1, to: 3 })
+      expect(trimmed.d.length / RATE).toBe(2)
+      expect(trimmed.places).toEqual([['B', 1, 1]])
+      const deleted = await marked(silence, { op: 'delete', from: 3.5, to: 4 })
+      expect(deleted.d.length / RATE).toBe(3.5)
+      expect(deleted.places.at(-1)).toEqual(['C', 3, 3.5])
+    })
+
     it('an effect that keeps the length keeps the labels', async () => {
       const { d } = await marked({ op: 'gain', db: -3 })
       expect(d.labels.map((l) => l.at / RATE)).toEqual([0, 2, 3])

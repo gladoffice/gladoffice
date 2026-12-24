@@ -9,21 +9,38 @@ export interface Moved {
   /** Infinity: all that follows */
   to: number
   length: number
-  /** the same sound at another speed, so a place inside it is known too */
-  stretched?: boolean
+  /** the same sound at another speed or backwards, so a place inside it is known too */
+  how?: 'stretched' | 'reversed' | undefined
 }
+
+/** whether what plays after `from` plays at another time than before */
+export const movesSound = ({ from, to, length, how }: Moved): boolean =>
+  how !== undefined || length !== to - from
 
 /**
  * The labels after the edit, the same list where none moved. What was cut out takes its labels
  * with it, and a range is cut to what is left of it. Inside a sound that came back shorter in
  * another way (Remove silence) no place is known: a label that starts there goes, a range that
- * ends there is a point at its start.
+ * ends there is a point at its start. A sound played backwards takes the labels in it to where
+ * their sound is now; a range over its edge stays, as its sound is in two places.
  */
 export function movedLabels(labels: readonly Label[], edit: Moved): readonly Label[] {
-  const { from, to, length, stretched } = edit
+  const { from, to, length, how } = edit
+  if (how === 'reversed') {
+    const last = from + length
+    const out = labels.map((l) =>
+      // a point where it ends marks what follows, if anything does
+      l.at < from || l.end > last || l.at >= to
+        ? l
+        : { ...l, at: from + last - l.end, end: from + last - l.at },
+    )
+    return out.every((l, i) => l === labels[i])
+      ? labels
+      : out.sort((a, b) => a.at - b.at || a.end - b.end)
+  }
   const cut = length === 0
   const inside = (t: number): number | undefined => {
-    if (stretched) return from + Math.round(((t - from) * length) / (to - from))
+    if (how === 'stretched') return from + Math.round(((t - from) * length) / (to - from))
     return length >= to - from ? t : undefined
   }
   const after = (t: number) => t - to + from + length
