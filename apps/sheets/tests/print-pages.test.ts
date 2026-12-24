@@ -237,6 +237,46 @@ describe('buildPrintPages', () => {
     ])
   })
 
+  const firstRows = (printed: HTMLElement[]) =>
+    printed.map((page) => /R(\d+)C/.exec(page.querySelector('tbody')!.textContent ?? '')?.[1])
+
+  it('a manual page break starts a page, down and across', () => {
+    const { pages: printed } = render(60, { rowBreaks: [10], printTitles: '1:1' })
+    // rows 2-10, then as many as fit from row 11 on
+    expect(firstRows(printed)).toEqual(['2', '11', '58'])
+    expect(printed[1]!.querySelector('thead')!.textContent).toContain('R1C1')
+
+    const request = buildSheetPrintPayload(
+      worksheet(3, [], 5),
+      setup({ colBreaks: [2] }),
+      'Book.pdf',
+      'Data',
+    )
+    const source = new DOMParser().parseFromString(request.html, 'text/html')
+    const across = pages(buildPrintPages(source, request, measure))
+    expect(
+      across.map((page) => page.querySelector<HTMLElement>('.sheet-page-window')!.style.width),
+    ).toEqual(['200px', '300px'])
+  })
+
+  it('a manual page break outside the printed rows adds no page', () => {
+    const area = { printAreas: ['A11:B30'] }
+    // before the area, at its first row and after its last
+    expect(render(60, { ...area, rowBreaks: [5, 10, 30, 40] }).pages).toHaveLength(1)
+    expect(firstRows(render(60, { ...area, rowBreaks: [20] }).pages)).toEqual(['11', '21'])
+  })
+
+  it('a manual page break on a hidden row starts the page at the next row that prints', () => {
+    const hidden = (row: number) => row >= 10 && row <= 12
+    const sheet = {
+      ...worksheet(20),
+      getSheet: () => ({ getRowVisible: (row: number) => !hidden(row), getColVisible: () => true }),
+    }
+    const request = buildSheetPrintPayload(sheet, setup({ rowBreaks: [11] }), 'Book.pdf', 'Data')
+    const source = new DOMParser().parseFromString(request.html, 'text/html')
+    expect(firstRows(pages(buildPrintPages(source, request, measure)))).toEqual(['1', '14'])
+  })
+
   it('text running past the page prints its tail on the page to the right', () => {
     // A and B are 300px; B1's 100 characters (530px) end at 300 + 4 + 530 = 834px, so the
     // range runs on over C to F (64px each, to 856px). A4 portrait between 0.7in margins

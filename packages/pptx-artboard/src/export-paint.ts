@@ -22,29 +22,33 @@ export interface ExportNotice {
   page: number
   /** `show-setting`: a Set Up Slide Show setting (`element`: `loop` or `showAnimation`) the
    * deck's presProps part could not take */
-  kind: CanvasElement['type'] | 'image-source' | 'animation-effect' | 'show-setting'
+  kind: CanvasElement['type'] | 'image-source' | 'animation-effect' | 'workbook' | 'show-setting'
   /** the element's name or id */
   element: string
 }
 
 /**
  * What an export notice says (docs/spec/pptx-mapping.md, Lossy on export): each element, or
- * element's picture, the file leaves out, by 1-based slide and kind, and apart the animation
- * effects played as another or left out, whose elements are in the file, and whether a save
- * could not write a Set Up Slide Show setting.
+ * element's picture, the file leaves out, by 1-based slide and kind, and apart, whose elements
+ * are in the file: the animation effects played as another or left out, how many changed
+ * charts lost the workbook their data came from, and whether a save could not write a Set Up
+ * Slide Show setting.
  */
 export function exportLosses(notice: readonly ExportNotice[]): {
   lost: { slide: number; kind: string }[]
   effects: string[]
+  workbooks: number
   showSettings?: true
 } {
+  const apart: ExportNotice['kind'][] = ['animation-effect', 'workbook', 'show-setting']
   const lost = notice
-    .filter((n) => n.kind !== 'animation-effect' && n.kind !== 'show-setting')
+    .filter((n) => !apart.includes(n.kind))
     .map((n) => ({ slide: n.page + 1, kind: n.kind === 'image-source' ? 'picture' : n.kind }))
   const effects = notice.filter((n) => n.kind === 'animation-effect').map((n) => n.element)
   return {
     lost,
     effects: [...new Set(effects)],
+    workbooks: notice.filter((n) => n.kind === 'workbook').length,
     ...(notice.some((n) => n.kind === 'show-setting') ? { showSettings: true as const } : {}),
   }
 }

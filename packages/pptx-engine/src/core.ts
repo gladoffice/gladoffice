@@ -98,7 +98,7 @@ import {
   type NewChartKind,
   type NewChartOptions,
 } from './chart-insert'
-import { parseLayoutPlaceholders, placeholderSpXml, prepareInsertSlideWithLayout } from './layout'
+import { layoutPlaceholders, placeholderSpXml, prepareInsertSlideWithLayout } from './layout'
 import {
   chooseLayout,
   collectPart,
@@ -109,7 +109,11 @@ import {
   type SlideBundle,
 } from './slide-transfer'
 import { moveSlide } from './sections'
-import { cleanupSupersededSlideResources, removePartWithOwnedResources } from './resource-cleanup'
+import {
+  cleanupSupersededSlideResources,
+  removePartWithOwnedResources,
+  removeRelationshipAndCollectOwnedTarget,
+} from './resource-cleanup'
 
 export * from './types'
 export { cleanupSupersededSlideResources }
@@ -137,7 +141,7 @@ export {
   type AnimTrigger,
   type SlideAnimation,
 } from './animation'
-export { PackageArchive, PPTX_ZIP_LIMITS, assertZipWithinLimits } from './zip'
+export { PackageArchive, PPTX_ZIP_LIMITS, assertZipWithinLimits, resolveTarget } from './zip'
 export {
   listEmbeddedFonts,
   eotToSfnt,
@@ -234,7 +238,7 @@ export {
   remapDeckColors,
   type ThemeSpec,
 } from './theme-apply'
-export { escapeXmlText, escapeXmlAttr } from './xml-utils'
+export { decodeNumericCharRefs, escapeXmlText, escapeXmlAttr } from './xml-utils'
 export {
   custGeomXml,
   parseCustGeom,
@@ -352,7 +356,10 @@ export {
   type TableStylePreset,
 } from './table-edit'
 export { listMasterParts, parseMasterPart, type MasterPartInfo } from './master-edit'
-export { removePartWithOwnedResources } from './resource-cleanup'
+export {
+  removePartWithOwnedResources,
+  removeRelationshipAndCollectOwnedTarget,
+} from './resource-cleanup'
 
 // The following functions are implemented in this file and exposed directly via
 // export function (see below): editPictureSrcRect, setSlideBackground,
@@ -2326,9 +2333,58 @@ export function insertSlideWithLayout(
 }
 
 /**
+ * Remove the links to a deleted slide from the slides, notes, layouts, masters and SmartArt
+ * that had them, and its place in the outline view (GladOffice): a relationship to a part that is gone makes PowerPoint repair the file.
+ * The text, shape or picture that was the link stays; a slide zoom becomes its picture.
+ */
+function removeLinksToSlide(opened: OpenedPptx, path: string, sldId: string): void {
+  const { archive, deck } = opened
+  const name = path.slice(path.lastIndexOf('/') + 1)
+  const link =
+    /<a:(hlink\w+)\b((?:"[^"]*"|'[^']*'|[^"'>])*?)(?:\/>|>(?:(?!<\/a:\1>)[\s\S])*<\/a:\1>)/g
+  const zoom = new RegExp(
+    '<mc:AlternateContent\\b[^>]*>\\s*<mc:Choice\\b[^>]*>' +
+      `(?:(?!</?mc:)[\\s\\S])*?<pslz:sldZmObj\\b[^>]*\\bsldId=["']${sldId}["'](?:(?!</?mc:)[\\s\\S])*` +
+      '</mc:Choice>\\s*<mc:Fallback\\b[^>]*>((?:(?!</?mc:)[\\s\\S])*)</mc:Fallback>\\s*</mc:AlternateContent>',
+    'g',
+  )
+  for (const part of [...archive.entries.keys()]) {
+    if (
+      !/^ppt\/(?:(?:slides|notesSlides|slideLayouts|slideMasters|diagrams)\/[^/]+|viewProps)\.xml$/.test(
+        part,
+      )
+    )
+      continue
+    if (!archive.readText(relsPathFor(part))?.includes(name)) continue
+    const rels = new Set(
+      [...archive.readRels(part).values()]
+        .filter((r) => r.targetMode !== 'External' && resolveTarget(part, r.target) === path)
+        .map((r) => r.id),
+    )
+    if (!rels.size) continue
+    const index = deck.slides.findIndex((s) => s.path === part)
+    if (index >= 0) materializeSlide(opened, index)
+    const xml = archive
+      .readText(part)!
+      .replace(zoom, (_all, picture: string) => picture)
+      .replace(link, (tag, _name, attrs: string) =>
+        rels.has(/\sr:id=["']([^"']*)/.exec(attrs)?.[1] ?? '') ? '' : tag,
+      )
+      .replace(/<p:sld\s[^>]*?\br:id=["']([^"']*)["'][^>]*\/>/g, (tag, id: string) =>
+        rels.has(id) ? '' : tag,
+      )
+    archive.entries.set(part, Buffer.from(xml, 'utf8'))
+    for (const id of rels) removeRelationshipAndCollectOwnedTarget(archive, part, id)
+    const fresh = index >= 0 && parseSlideFromArchive(archive, part)
+    if (fresh) deck.slides[index] = fresh
+  }
+}
+
+/**
  * Delete a slide: the sldId in presentation.xml, the presentation rels, the
- * [Content_Types] Override, the slide part and its rels are all removed;
- * deck.slides synced. Refused when only one slide remains.
+ * [Content_Types] Override, the slide part and its rels are all removed, and what
+ * pointed at it (links, zooms, custom shows, sections); deck.slides synced. Refused
+ * when only one slide remains.
  */
 export function deleteSlide(opened: OpenedPptx, index: number): boolean {
   const { deck, archive } = opened
@@ -2347,7 +2403,13 @@ export function deleteSlide(opened: OpenedPptx, index: number): boolean {
 
   const sldTag = new RegExp(`<p:sldId\\s[^>]*r:id=["']${rid}["'][^>]*/>`).exec(pres)?.[0]
   if (!sldTag) return false
-  archive.entries.set(presPath, Buffer.from(pres.replace(sldTag, ''), 'utf8'))
+  const sldId = /\sid=["'](\d+)["']/.exec(sldTag)?.[1] ?? ''
+  // its places in custom shows and sections go too (GladOffice)
+  const places = new RegExp(
+    `<p:sld\\s[^>]*r:id=["']${rid}["'][^>]*/>|<p14:sldId\\s[^>]*id=["']${sldId}["'][^>]*/>`,
+    'g',
+  )
+  archive.entries.set(presPath, Buffer.from(pres.replace(sldTag, '').replace(places, ''), 'utf8'))
   const relTag = new RegExp(`<Relationship\\s[^>]*Id=["']${rid}["'][^>]*/>`).exec(presRels)?.[0]
   if (relTag) {
     archive.entries.set(presRelsPath, Buffer.from(presRels.replace(relTag, ''), 'utf8'))
@@ -2355,6 +2417,7 @@ export function deleteSlide(opened: OpenedPptx, index: number): boolean {
 
   removePartWithOwnedResources(archive, slide.path)
   deck.slides.splice(index, 1)
+  removeLinksToSlide(opened, slide.path, sldId)
   return true
 }
 
@@ -2593,7 +2656,7 @@ export function setSlideLayout(
   }
   opened.archive.entries.set(relsPath, Buffer.from(next, 'utf8'))
 
-  const layoutPhs = parseLayoutPlaceholders(opened.archive.readText(layoutPath) ?? '')
+  const layoutPhs = layoutPlaceholders(opened.archive, layoutPath)
   const taken = new Set<string>()
   let maxId = 1
   for (const el of slide.elements) {

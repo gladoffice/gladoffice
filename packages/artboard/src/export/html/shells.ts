@@ -335,7 +335,7 @@ const MEDIA_RUNTIME = `
   var v = m.getAttribute('data-volume'), r = +m.getAttribute('data-playback-rate'), o = +m.getAttribute('data-media-start');
   var fi = +m.getAttribute('data-fade-in') * (r || 1), fo = +m.getAttribute('data-fade-out') * (r || 1), e = +m.getAttribute('data-media-end');
   if (v) m.volume = +v;
-  if (r) m.defaultPlaybackRate = m.playbackRate = r;
+  if (r) { m.preservesPitch = false; m.defaultPlaybackRate = m.playbackRate = r; }
   if (o) m.addEventListener('play', function () { if (m.currentTime < o) m.currentTime = o; });
   if (fi || fo) {
     var base = m.volume;

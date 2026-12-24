@@ -18,6 +18,9 @@ export interface PrintAreaHeights {
   /// Floating charts and pictures down the body, from the first body row's top: a break
   /// moves before one it would cut (keepVisualsWhole).
   readonly visualsPt?: readonly Span[]
+  /// The body rows a manual page break starts a page with. Fit to page counts none: it
+  /// ignores manual breaks, as Excel does.
+  readonly breaks?: ReadonlySet<number>
 }
 
 interface FitToPageInput {
@@ -83,7 +86,10 @@ export function pageStarts(
   const starts = [0]
   let used = area.repeatedHeightPt
   area.rowHeightsPt.forEach((row, index) => {
-    if (used + row > capacityPt && used > area.repeatedHeightPt) {
+    if (area.breaks?.has(index)) {
+      starts.push(index)
+      used = area.repeatedHeightPt
+    } else if (used + row > capacityPt && used > area.repeatedHeightPt) {
       const at = keep ? keep(index, starts.at(-1)!) : index
       starts.push(at)
       used = area.repeatedHeightPt

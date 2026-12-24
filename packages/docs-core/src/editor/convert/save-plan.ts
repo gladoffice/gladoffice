@@ -123,6 +123,12 @@ function highestId(blocks: Block[]): number {
   return highest
 }
 
+/** a block's own markup, without the tags of a content control it shares with other blocks */
+function withoutGroupShell(xml: string, shell?: SdtShell): string {
+  if (shell?.group === undefined) return xml
+  return xml.slice(shell.openXml.length, xml.length - shell.closeXml.length)
+}
+
 /** content controls and custom XML inside a table's cells, not around the table or its rows */
 function cellControls(tableXml: string): number {
   let depth = 0
@@ -302,6 +308,7 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
   const saveBlockIndexByDocx = new Map<number, number>()
   let changedCount = 0
   const usedIndexes = new Set<number>()
+  const blocksInPlace = new Set(doc.content?.map((node) => node.attrs?.docxIndex))
   /** record where an original anchor ended up in saveBlocks (set before push) */
   const mapAnchor = (idx: number) => saveBlockIndexByDocx.set(idx, saveBlocks.length)
 
@@ -451,16 +458,28 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
       return
     }
     if (node.type === 'docProtected') {
-      const idx = node.attrs?.docxIndex as number | null
-      if (idx !== null && idx !== undefined && originalByIndex.has(idx) && !usedIndexes.has(idx)) {
-        usedIndexes.add(idx)
-        mapAnchor(idx)
+      const place = node.attrs?.docxIndex as number | null | undefined
+      const idx = place ?? (node.attrs?.copyOf as number | null | undefined)
+      if (idx !== null && idx !== undefined && originalByIndex.has(idx)) {
+        // a cut and pasted block takes the opened one's place; else the opened block keeps it
+        const copy = usedIndexes.has(idx) || (place !== idx && blocksInPlace.has(idx))
+        const image = copy && imageFromProtectedAttrs(node)
+        if (image) {
+          changedCount++
+          pushBlock({ kind: 'image', image })
+          return
+        }
         const opened = originalByIndex.get(idx)!
+        if (!copy) {
+          usedIndexes.add(idx)
+          mapAnchor(idx)
+        }
         // an accepted or rejected revision drops its wrapper; edits patch the bare block
-        const original =
-          opened.blockRevision && !revision && opened.originalXml
-            ? { ...opened, originalXml: unwrapBlockRevision(opened.originalXml) }
-            : opened
+        let bare = opened.originalXml
+        if (bare && opened.blockRevision && !revision) bare = unwrapBlockRevision(bare)
+        if (bare && (copy || place !== idx)) bare = withoutGroupShell(bare, opened.sdtShell)
+        if (bare && copy) bare = stripAnchorMarkers(bare)
+        const original = bare === opened.originalXml ? opened : { ...opened, originalXml: bare }
         const imagePatch = imagePatchOf(node, original)
         const tableTexts = tableTextsPatch(node, original)
         const textboxTexts = textboxParasPatch(node, original)
@@ -480,7 +499,7 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
         const fieldText = fieldTextPatch(node, original)
         const formulaXml = formulaXmlPatch(node, original)
         // chart data edits live in the chart's own part; the body block stays original
-        const chartPatch = chartPatchOf(node, original)
+        const chartPatch = copy ? null : chartPatchOf(node, original)
         if (chartPatch) {
           changedCount++
           chartPatches.push(chartPatch)
@@ -651,25 +670,11 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
         ) {
           changedCount++
           pushBlock({ kind: 'xml', xml: reRankBoxes(original.originalXml, original, []) })
-        } else if (original !== opened && original.originalXml) {
+        } else if ((copy || original !== opened) && original.originalXml) {
           changedCount++
           pushBlock({ kind: 'xml', xml: original.originalXml })
         } else {
           pushBlock({ kind: 'original', docxIndex: idx })
-        }
-      } else if (idx !== null && idx !== undefined && originalByIndex.has(idx)) {
-        // pasted copy: the anchor is consumed by the first occurrence, so clone from the block's own data
-        const original = originalByIndex.get(idx)!
-        const image = imageFromProtectedAttrs(node)
-        if (image) {
-          changedCount++
-          pushBlock({ kind: 'image', image })
-        } else if (original.originalXml) {
-          changedCount++
-          const xml = formulaXmlPatch(node, original) ?? original.originalXml
-          pushBlock({ kind: 'xml', xml: stripAnchorMarkers(xml) })
-        } else {
-          console.warn('dropping unclonable copy of protected block', node.attrs?.label)
         }
       } else if (node.attrs?.genXml) {
         // editor-created table or other self-contained fragment

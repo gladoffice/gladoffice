@@ -16,9 +16,10 @@ import { value, workbookFixture } from './shared-agent-fixture'
 
 // the fixture has no calculating engine: each test says when Calculate Now's results apply
 const calculation = vi.hoisted(() => ({ applied: vi.fn(async () => {}) }))
-vi.mock('../src/renderer/calc-settle', async () => {
+vi.mock('../src/renderer/calc-settle', async (original) => {
   const { calculateNow } = await import('../src/renderer/calc-options')
   return {
+    ...(await original<typeof import('../src/renderer/calc-settle')>()),
     calculateNowApplied: (runtime: Parameters<typeof calculateNow>[0]) => {
       calculateNow(runtime)
       return calculation.applied()

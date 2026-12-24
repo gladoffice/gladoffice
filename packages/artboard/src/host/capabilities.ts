@@ -47,6 +47,7 @@ export interface PptxModule {
   exportLosses(notice: readonly unknown[]): {
     lost: { slide: number; kind: string }[]
     effects: string[]
+    workbooks: number
     /** a save: a Set Up Slide Show setting it could not write */
     showSettings?: true
   }

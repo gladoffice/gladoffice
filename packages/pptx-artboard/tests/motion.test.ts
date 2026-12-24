@@ -927,7 +927,12 @@ describe('the motion policy in PowerPoint (docs/spec/motion.md, 9.27)', () => {
     const saved = await savePptxOnto({ ...doc, show: { loop: true } }, base)
     expect(saved.notice).toContainEqual({ page: 0, kind: 'show-setting', element: 'loop' })
     // the editor's save note: a setting, not an element left out
-    expect(exportLosses(saved.notice)).toEqual({ lost: [], effects: [], showSettings: true })
+    expect(exportLosses(saved.notice)).toEqual({
+      lost: [],
+      effects: [],
+      workbooks: 0,
+      showSettings: true,
+    })
     // a part it can edit: no notice
     const fine = await saveLoop(withPresProps('<p:clrMru/>'), true)
     expect(showPr(fine)).toContain('loop="1"')

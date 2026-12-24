@@ -500,6 +500,8 @@ export const en = {
     '{count} elements could not be exported to PowerPoint',
   'PowerPoint plays {count} animation effects as others or leaves them out':
     'PowerPoint plays {count} animation effects as others or leaves them out',
+  'Changed charts saved without their Excel data: {count}':
+    'Changed charts saved without their Excel data: {count}',
   'Pictures without alt text: {list}': 'Pictures without alt text: {list}',
   'Picture|missing alt text': 'Picture|missing alt text',
   '{count} more|missing alt text': '{count} more|missing alt text',

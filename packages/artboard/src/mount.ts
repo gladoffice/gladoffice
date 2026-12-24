@@ -56,6 +56,7 @@ import {
   UNTITLED_DESIGN,
 } from './utils/factory'
 import { exportStem, firstPageTitle } from './utils/first-title'
+import { plainCopy } from './utils/plain-copy'
 export { gladofficeFileName }
 import { resolveKind } from './export/html/kind'
 import {
@@ -122,9 +123,6 @@ const SLIDES_AFTER_MS = 250
 const DEFAULT_BLANK: NonNullable<ArtboardEditorContext['blank']> = { width: 1080, height: 1080 }
 
 let active: { dispose: () => void } | null = null
-
-/** a plain copy of the store's document (no state proxies) */
-const plain = (doc: ArtboardDocument): ArtboardDocument => JSON.parse(JSON.stringify(doc))
 
 /** how long the editor waits for its document's fonts before it draws without them */
 const FONT_WAIT_MS = 1000
@@ -425,7 +423,7 @@ export async function mountEditor(
     : undefined
   // Save onto the PowerPoint file: the VBA project stays until the chosen type drops it
   const savePptx = source ? withFontsAndInfo((doc) => source.save(doc), true) : undefined
-  let unsaid = { skipped: 0, effects: new Set<string>(), showSettings: false }
+  let unsaid = { skipped: 0, effects: new Set<string>(), workbooks: 0, showSettings: false }
   /** the document as a .glad file, with the faces its setting chooses */
   const gladBytes = async (doc: ArtboardDocument) => {
     const [{ writeGlad }, embedding] = await Promise.all([
@@ -574,7 +572,7 @@ export async function mountEditor(
   ui.front = context.front?.front ?? true
   const unwatchFront = context.front?.watch((front) => (ui.front = front))
   // compare later saves with the deck as the store holds it, not as the import made it
-  source?.loaded(plain(editor.doc))
+  source?.loaded(plainCopy(editor.doc))
   // a template's library music joins the document as the template made it (video.md, 1)
   if (music?.length) {
     const apply = { token: templateApplied(), base: editor.doc }
@@ -646,8 +644,8 @@ export async function mountEditor(
         background || options?.agent ? {} : { firstTitle: firstPageTitle(editor.documentNow) }
       if (source) {
         // with the slides, also while Slide Master view is open
-        const saved = await savePptx!(plain(editor.documentNow))
-        const { bytes, skipped, effects } = saved
+        const saved = await savePptx!(plainCopy(editor.documentNow))
+        const { bytes, skipped, effects, workbooks } = saved
         // a .ppt or .odp (opened as one, or saved as one) keeps saving in that format;
         // a recovery capture holds the same bytes as a save (editors.md)
         const current = /\.(\w+)$/.exec(fileName!)?.[1]!.toLowerCase()
@@ -675,10 +673,12 @@ export async function mountEditor(
         // has what it wrote: kept until a save the user sees
         unsaid.skipped = Math.max(unsaid.skipped, skipped)
         for (const e of effects ?? []) unsaid.effects.add(e)
+        unsaid.workbooks += workbooks ?? 0
         if (saved.showSettings) unsaid.showSettings = true
         if (!background) {
-          const notice = pptxLossNotice(unsaid.skipped, [...unsaid.effects], unsaid.showSettings)
-          unsaid = { skipped: 0, effects: new Set(), showSettings: false }
+          const { skipped, effects, workbooks, showSettings } = unsaid
+          const notice = pptxLossNotice(skipped, [...effects], workbooks, showSettings)
+          unsaid = { skipped: 0, effects: new Set(), workbooks: 0, showSettings: false }
           if (notice) toast(notice)
         }
         const name = options?.format ? `${stem}.${options.format}` : fileName!

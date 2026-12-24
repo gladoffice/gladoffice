@@ -491,13 +491,15 @@ its JSON`.
   out; values as displayed, merged cells, basic cell formats, gridlines), laid out by
   `print-html.ts` over the used range; no scripts, no pictures, no external requests.
   It is an export, like PDF, not a Save As type: Sheets does not open HTML, so a Save As
-  could not reopen the tab on it. A sheet over the print layout's 50,000 cells is
-  refused with a reason. The writer (`apps/sheets/src/renderer/table-export.ts`) loads
+  could not reopen the tab on it. A sheet over the print layout's 50,000 cells, hidden
+  rows and columns not counted, is refused with a reason. The writer (`apps/sheets/src/renderer/table-export.ts`) loads
   on the export. `convert x.xlsx --to html` (CLI and MCP) writes the same page
   (`@gladoffice/sheets-core/workbook-html`, shared with the editor) from the visible
   sheets' values as displayed, the cells the CSV export writes; it has no grid layout in
   Node, so its tables have no merged cells or cell formats, and charts and pictures are
-  left out as in the app.
+  left out as in the app. Hidden rows and columns stay out of the page, in the app and in
+  the CLI, as on paper (spreadsheet.md, Hidden rows and columns on paper); CSV, TSV and JSON
+  keep them.
 
 Acceptance (`packages/sheets-core/tests/json-table.test.ts`, `apps/sheets/tests/html-export.test.ts`):
 
@@ -518,7 +520,8 @@ a workbook copy is never saved over unasked`; in the browser
 - `the workbook exports one standalone HTML table per sheet`
 - `the HTML export carries no script and no external address`
 - `packages/cli/tests/conversion-matrix.test.ts › xlsx→html` (the visible sheets as
-  tables, no script); `packages/sheets-core/tests/workbook-html.test.ts › the page has a
+  tables, no script), `xlsx→html leaves hidden rows and columns out, and csv and json keep
+them`; `packages/sheets-core/tests/workbook-html.test.ts › the page has a
 heading and a table per sheet, every text escaped`
 
 E2E (`e2e/web/sheets-json-html.spec.ts`): `a JSON list opens in Sheets through Open with
@@ -542,7 +545,9 @@ exports as an HTML page`.
 - **Paste a table**: pasting HTML that holds a `<table>`, or tab-separated text of at
   least two columns and two rows, onto a slide or design page (no text being edited) adds
   a table element with that text, sized as Insert › Table sizes a new one, in one undo
-  step; inside a text box the paste stays text. As built: the HTML's first table wins over
+  step; inside a text box the paste stays text. With text outside the table, or a second
+  table, the clipboard pastes as its plain text, so nothing is dropped
+  (`text around a table is not dropped: the clipboard pastes as its text`). As built: the HTML's table wins over
   the TSV and over the picture Excel also puts on the clipboard (one table, not two); the
   HTML is parsed into an inert document and only cell text (`<br>` and blocks as line
   breaks) and `colspan`/`rowspan` (as merged cells) are read. Elements copied on the canvas
@@ -1694,7 +1699,7 @@ the opening makes another sheet active meanwhile`.
   `onCalculationResultApplied` is not used: it ends as "nothing to compute" when no
   calculation starts within half a second, and under load the start, behind a 100 ms
   debounce, came later, so the PDF printed the formula cells blank.) It
-  recalculates once per open workbook (a PDF of several sheets once, and RAND or NOW in the
+  recalculates once per open workbook, and later waits for an edit's own calculation (a PDF of several sheets once, and RAND or NOW in the
   open app change once at most) and waits at most 30 seconds: then it prints what the grid
   has and says so (`notices` of `exportAs`, an `editor_notice` warning in the CLI). Until
   that recalculation has applied its results, a later sheet or export waits for the same one
