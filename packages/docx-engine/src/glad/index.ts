@@ -1,12 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // What GladOffice uses of the engine beyond upstream's index.ts.
 export { blockRunGroups } from '../parse-block-passes'
-export {
-  convertibleHyperlink,
-  onlyXeFields,
-  SIMPLE_INLINE_FIELD_RE,
-  themedRFonts,
-} from '../parse-props'
+export { convertibleHyperlink, themedRFonts } from '../parse-props'
 export {
   paragraphRevisionXml,
   readParagraphRevision,

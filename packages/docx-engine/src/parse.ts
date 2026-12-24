@@ -385,7 +385,6 @@ import {
   keptCode,
   openFieldRuns,
   otherSimpleField,
-  partlyDeleted,
 } from './glad/field-code'
 import { isHiddenDrawing, stripHiddenDrawings } from './glad/hidden-drawings'
 import { holdInControl } from './glad/inline-sdt'
@@ -5324,9 +5323,13 @@ function extractRuns(
       } else if (type === 'separate') {
         if (fieldDepth === 1) fieldSeparated = true
         else if (fieldDepth === 2) nestedSeparated = true
-        // an end without a begin closes a field of an earlier paragraph: it is no field
-      } else if (type === 'end' && fieldDepth > 0) {
-        fieldDepth--
+      } else if (type === 'end' && fieldDepth === 0) {
+        // it closes a field of an earlier paragraph, where it stands
+        pushRun({ text: '', xeTerm: '', linkEnd: true }, rev)
+      } else if (type === 'end') {
+        fieldDepth = Math.max(0, fieldDepth - 1)
+        // each run of a result only part of which is a tracked change has its own (fieldCachedRuns)
+        if (fieldDepth === 0 && fieldRevs.size > 1) rev = undefined
         if (fieldDepth === 1 && mergeIf !== null) {
           const name = bareMergeFieldName(nestedInstr)
           mergeIf = name === null ? null : `${mergeIf}«${name}»`
@@ -5364,6 +5367,7 @@ function extractRuns(
             (empty = emptyField(mergeIf ?? fieldInstr, fieldRunNodes, fieldCachedRuns))
           )
             pushRun({ ...empty, ...(link ? { link } : {}) }, rev)
+          else if (fieldRevs.size > 1 && !hyper) pushZoteroCachedRuns(zoteroField?.part ?? 'single')
           else if (ref) {
             const name = ref[1] ?? ref[2]
             pushRun(
@@ -5426,8 +5430,6 @@ function extractRuns(
           } else if (ZOTERO_INLINE_FIELD_RE.test(fieldInstr)) {
             if (zoteroField) pushZoteroCachedRuns(zoteroField.part, rev)
             else pushZoteroCachedRuns('single', rev)
-          } else if (partlyDeleted(fieldInstr, fieldRevs)) {
-            for (const cached of fieldCachedRuns) pushRun(cached, rev)
           } else if (!fieldNested && CITATION_FIELD_RE.test(fieldInstr)) {
             // the cached result keeps its runs (an italic title), as a Zotero citation's does
             pushZoteroCachedRuns('single', rev)
@@ -5513,7 +5515,7 @@ function extractRuns(
               },
               rev,
             )
-          } else if (fieldCached !== '' && fieldRevs.size <= 1) {
+          } else if (fieldCached !== '') {
             // any other field in a table cell or a text box: its result in the first result
             // run's format, its code kept as read
             pushRun(
@@ -5578,7 +5580,7 @@ function extractRuns(
           fieldCached += symbolStandIns.has(piece)
             ? String.fromCodePoint(parseInt(piece.sym!.char, 16))
             : piece.text
-          fieldCachedRuns.push(piece)
+          fieldCachedRuns.push({ ...piece, ...rev })
         }
       }
       return
@@ -5925,8 +5927,7 @@ function extractRuns(
   } else if (fieldDepth > 0 && fieldSeparated) {
     // a field whose result runs on into the next paragraph (BIBLIOGRAPHY) has no
     // fldChar end here; Word still shows the cached result of this paragraph
-    for (const cached of openFieldRuns(fieldCachedRuns, fieldInstr, fieldRunNodes, fieldRevs.size))
-      pushRun(cached)
+    for (const cached of openFieldRuns(fieldCachedRuns, fieldInstr, fieldRunNodes)) pushRun(cached)
   }
   return mergeRuns(runs)
 }
@@ -8197,7 +8198,7 @@ interface FieldFrame {
  *  The element bodies are bounded (a fldChar carries no content, an instrText
  *  carries its instruction), so the scan never walks the whole part twice. */
 const FIELD_TOKEN_RE =
-  /<w:fldChar\b[^>]*?\/>|<w:fldChar\b[^>]*?>\s*<\/w:fldChar>|<w:instrText\b[^>]*>[\s\S]*?<\/w:instrText>/g
+  /<w:fldChar\b[^>]*?\/>|<w:fldChar\b[^>]*?>\s*(?:<w:ffData\b[\s\S]*?<\/w:ffData>\s*)?<\/w:fldChar>|<w:instrText\b[^>]*>[\s\S]*?<\/w:instrText>/g
 
 /**
  * The complex fields of a part, as a tree. A field's span runs from its begin

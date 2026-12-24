@@ -44,7 +44,7 @@ async function requestFor(bytes: Uint8Array = fixture): Promise<DocxBuildRequest
     ),
     options: {},
     pmJson: { type: 'doc', content: [] },
-    heldFields: [],
+    heldFields: {},
     chartPatches: [],
   }
 }

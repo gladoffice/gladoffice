@@ -2,7 +2,7 @@
 // Every field written once (docs/spec/docs-source-roundtrip.md): each field Word knows, without a
 // result and with one, in every place text can stand, its paragraph edited and saved five times.
 import type { Run } from '@gladoffice/docx-engine'
-import { unmodeledFields } from '@gladoffice/docs-core/editor/convert/field-check'
+import { readFields } from '@gladoffice/docs-core/editor/convert/field-check'
 import { strFromU8, unzipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
@@ -203,7 +203,9 @@ const read = (bytes: Uint8Array, part: string) => {
   const xml = strFromU8(unzipSync(bytes)[part]!)
   const times = (what: string) => xml.split(what).length - 1
   return {
-    codes: unmodeledFields(xml, 'all').sort(),
+    codes: readFields(xml)
+      .fields.map((f) => f.code)
+      .sort(),
     open: times('"begin"') - times('"end"'),
     edited: times('>ZZZZZLead'),
     whole: times('>ZZZZZLead') + times('>Lead'),

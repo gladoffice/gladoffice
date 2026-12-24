@@ -3,7 +3,7 @@
 // know, or whose code is a plugin's: the code as read (Run.fldCodeXml), so an edit of its
 // result writes the field back (docs/spec/docs-citation-fields.md).
 import { REF_INSTR_RE, RESULT_FORMAT_SKIP } from '../parse'
-import { MERGEFIELD_INSTR_RE, SIMPLE_INLINE_FIELD_RE } from '../parse-props'
+import { MERGEFIELD_INSTR_RE } from '../parse-props'
 import type { Run } from '../types'
 import {
   attrsOf,
@@ -15,7 +15,6 @@ import {
   type XNode,
 } from '../xml-utils'
 import { dropdownResultOf } from './dropdown-text'
-import { modeledField } from './markers'
 
 const SEPARATE = '<w:r><w:fldChar w:fldCharType="separate"/></w:r>'
 
@@ -109,32 +108,17 @@ export function dropdownField(
   }
 }
 
-/** the result runs of a field that runs on past its paragraph (a form field around a table):
- * the first keeps the code of one the model does not know, and the writer writes no end for a
- * 'begin' part, which stays where the file has it. A result in several revisions keeps none. */
-export function openFieldRuns(
-  cached: Run[],
-  instr: string,
-  nodes: XNode[],
-  revisions: number,
-): Run[] {
+/** the result runs of a field that runs on past its paragraph (a form field around a table): the
+ * first keeps the code, and the writer writes no end for an 'open' part: that is a mark of its
+ * own, where the file has it */
+export function openFieldRuns(cached: Run[], instr: string, nodes: XNode[]): Run[] {
   const code = codeOf(nodes)
   const [first, ...rest] = cached
-  if (!first || !code || revisions > 1 || modeledField(instr)) return cached
-  if (/^\s*(?:TOC|INDEX|BIBLIOGRAPHY)\b/i.test(instr)) return cached
+  if (!first || !code) return cached
   return [
-    { ...first, instrField: instr.trim(), fldCodeXml: code, zoteroFieldPart: 'begin' },
+    { ...first, instrField: instr.trim(), fldCodeXml: code, zoteroFieldPart: 'open' },
     ...rest,
   ]
-}
-
-/** a result in which one run is a tracked deletion and another is not: one run cannot hold it, so
- * a table cell shows its runs as text, and the save that would write them so is refused
- * (field-check.ts); in the body such a paragraph is not edited */
-export function partlyDeleted(instr: string, revs: Set<Pick<Run, 'del'> | undefined>): boolean {
-  if (revs.size < 2 || SIMPLE_INLINE_FIELD_RE.test(instr)) return false
-  const deleted = [...revs].filter((rev) => rev?.del).length
-  return deleted > 0 && deleted < revs.size
 }
 
 /** a w:fldSimple's attributes but its instruction (w:fldLock...), as read */

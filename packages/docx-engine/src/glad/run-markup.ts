@@ -13,16 +13,18 @@ const instrRun = (instr: string) =>
 const codeOf = (instrXml: string, flags = '') =>
   `<w:r><w:fldChar w:fldCharType="begin"${flags}/></w:r>${instrXml}${fldChar('separate')}`
 
-/** a run of markup alone, standing where `beside` stands: its link, revision, control, comments */
-const markupRun = (beside: Run, markup: string): Run => ({
-  text: '',
-  markup,
-  ins: beside.ins,
-  del: beside.del,
-  sdt: beside.sdt,
-  link: beside.link,
-  commentIds: beside.commentIds,
-})
+const alike = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
+
+/** a run for the markup around `whole`, in the revision, control, link and comments all of it
+ * stands in: one around a part only stands wholly inside, so that accepting a deletion there
+ * never takes one end of a field */
+function markupAround(whole: Run[]): Run {
+  const run: Run = { text: '' }
+  for (const key of ['ins', 'del', 'sdt', 'link', 'commentIds'] as const)
+    if (whole.every((r) => alike(r[key], whole[0]![key])))
+      Object.assign(run, { [key]: whole[0]![key] })
+  return run
+}
 
 /** a field's code as the run's own tracked state wants it */
 export function codeIn(run: Run, code: string): string {
@@ -53,19 +55,17 @@ const resultOf = (run: Run): Run[] =>
 /** the instruction runs of a field (generate.ts): a merge field in a rule as a field of its own */
 type InstrXml = (instr: string, deleted: boolean) => string
 
-const alike = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 const sameField = (a: Run | undefined, b: Run) =>
   a?.zoteroFieldId === b.zoteroFieldId &&
-  a?.zoteroFieldPart === b.zoteroFieldPart &&
   a?.instrField === b.instrField &&
   a?.refField === b.refField &&
   a?.fldCodeXml === b.fldCodeXml &&
   a?.fldSimple === b.fldSimple
 
 /**
- * Fields in more than one run, as one from the first to the last, what stands between them in its
- * result; those whose code goes back as it was read (`fldCodeXml`: citations, fields the model
- * does not know); and w:fldSimple fields.
+ * Each field that stands in several runs, that keeps its code as it was read (`fldCodeXml`) or
+ * that was a w:fldSimple. Its runs touch: text beside a field never comes into its result, where
+ * Word's next update would replace it.
  */
 function withFieldCodes(input: Run[], instrXml: InstrXml): Run[] {
   const out: Run[] = []
@@ -73,45 +73,32 @@ function withFieldCodes(input: Run[], instrXml: InstrXml): Run[] {
     const run = input[i]!
     const { instrField, refField, fldCodeXml, fldSimple, zoteroFieldPart: part } = run
     const kept = fldCodeXml ?? fldSimple
+    // a merge or a comparison takes the instruction off a run that is its text from then on
+    const other = run.fldBeginXml ?? run.fldXml ?? (instrField ?? refField) === undefined
     let last = i
-    if (!part && instrField !== undefined && (run.zoteroFieldId ?? kept) !== undefined)
+    if (!other && (run.zoteroFieldId ?? kept) !== undefined)
       while (sameField(input[last + 1], run)) last++
-    // what the reader cannot hold in a result: a link or an equation, a deletion, an open field
-    const holds = (r: Run) =>
-      !r.zoteroFieldPart && !r.math && !r.del === !run.del && alike(r.link, run.link)
-    if (!part && run.zoteroFieldId)
-      for (let j = last + 1; j < input.length && holds(input[j]!); j++)
-        if (sameField(input[j], run)) last = j
-    // the first result run of a field that runs on past its paragraph, formatted in part
-    const again = part === 'begin' && sameField(input[i - 1], run)
-    if ((last === i && kept === undefined) || run.fldBeginXml || run.fldXml) {
-      out.push(again ? { ...run, zoteroFieldPart: 'inside' } : run)
+    if (other || (last === i && kept === undefined)) {
+      out.push(run)
       continue
     }
+    const whole = input.slice(i, last + 1)
+    const mark = markupAround(whole)
     const simple = last === i && !part && fldSimple !== undefined
     const flags =
       (run.fldDirty ? ' w:dirty="true"' : '') +
       (fldSimple ?? (run.fldLock ? ' w:fldLock="true"' : ''))
     const instr =
       refField === undefined
-        ? instrXml(instrField!, !!run.del && !run.del.move)
+        ? instrXml(instrField!, !!mark.del && !mark.del.move)
         : instrRun(run.refInstr ?? ` REF ${refField.replace(/"/g, '')} \\h `)
     const open = simple
       ? `<w:fldSimple w:instr=" ${escapeXmlAttr(instrField!)} "${flags}>`
-      : codeIn(run, fldCodeXml ?? codeOf(instr, flags))
-    const whole = input.slice(i, last + 1)
-    // a begin inside a link, a control or an insertion has its end there too
-    const around: Partial<Run> = {}
-    for (const key of ['ins', 'sdt', 'link'] as const)
-      if (!whole.every((r) => alike(r[key], run[key]))) around[key] = undefined
-    if (!again && part !== 'inside' && part !== 'end')
-      out.push(markupRun({ ...run, ...around }, open))
-    const result = whole.flatMap((r) => (sameField(r, run) ? resultOf(r) : [r]))
-    out.push(...withFieldCodes(result, instrXml))
-    if (part !== 'begin' && part !== 'inside')
-      out.push(
-        markupRun({ ...input[last]!, ...around }, simple ? '</w:fldSimple>' : fldChar('end')),
-      )
+      : codeIn(mark, fldCodeXml ?? codeOf(instr, flags))
+    if (part !== 'inside' && part !== 'end') out.push({ ...mark, markup: open })
+    out.push(...whole.flatMap(resultOf))
+    if (!/^(?:begin|inside|open)$/.test(input[last]!.zoteroFieldPart ?? ''))
+      out.push({ ...mark, markup: simple ? '</w:fldSimple>' : fldChar('end') })
     i = last
   }
   return out
@@ -130,11 +117,11 @@ function withLinkFields(input: Run[]): Run[] {
     while (input[i]?.link?.field && input[i]!.link!.href === link.href)
       group.push({ ...input[i++]!, link: undefined })
     const instr = ` HYPERLINK "${link.href}"${link.tooltip ? ` \\o "${link.tooltip}"` : ''} `
-    out.push(
-      markupRun(group[0]!, codeIn(group[0]!, codeOf(instrRun(instr)))),
-      ...group,
-      markupRun(group.at(-1)!, fldChar('end')),
-    )
+    const mark = markupAround(group)
+    out.push({ ...mark, markup: codeIn(mark, codeOf(instrRun(instr))) }, ...group, {
+      ...mark,
+      markup: fldChar('end'),
+    })
   }
   return out
 }

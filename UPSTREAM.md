@@ -22,7 +22,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-ops     | `2490e20db8`    | open          |
 | pptx-render  | `2490e20db8`    | open          |
 | xlsx-gateway | `6f20ab6380`    | 5999          |
-| docx-engine  | `6f20ab6380`    | 3043          |
+| docx-engine  | `6f20ab6380`    | 3047          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has more than its number, or when a
@@ -226,8 +226,10 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
   (`tests/sections.test.ts`), the link around an equation, note mark or field, and the grid space
   after a short row, what an export leaves out of a note, and a note marked in a field's result
   (`tests/notes.test.ts`, `apps/docs/tests/citation-fields.test.ts`). In its lines: a picture deleted
-  with the words beside it (`tests/block-revision-xml.test.ts`); a field's end without its begin is no field
-  (`apps/docs/tests/field-guard.test.ts`); a field without a result is a run without text that holds the
+  with the words beside it (`tests/block-revision-xml.test.ts`); a field's end without its begin is a mark
+  where it stands, and a result only part of which is a tracked change keeps the revision of each run
+  (`apps/docs/tests/field-guard.test.ts`); a form field in a header
+  (`apps/docs/tests/field-comment-roundtrip.test.ts`); a field without a result is a run without text that holds the
   field as read (`tests/merge-field.test.ts`, `tests/citation-fields.test.ts`,
   `tests/field-eq-result.test.ts`, `tests/mail-merge-main-document.test.ts`,
   `tests/field-chars-one-run.test.ts`); a colour read from the run's fill marked as read, conditions of a table style that switch bold or a colour
