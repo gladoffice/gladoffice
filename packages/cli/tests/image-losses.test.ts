@@ -230,3 +230,22 @@ it("image apply keeps a PNG's colour profile, gamma and EXIF", async () => {
   expect(saved.includes(Buffer.from(exif))).toBe(true)
   expect(PNG.sync.read(saved).width).toBe(4)
 })
+
+it('image apply keeps the people marked in a photo until it is turned', async () => {
+  const dir = tempDir()
+  const xmp =
+    '<rdf:Description dc:title="Pier"><mwg-rs:Regions>Ada</mwg-rs:Regions></rdf:Description>'
+  const chunk = pngChunk('iTXt', concat([ascii('XML:com.adobe.xmp\0\0\0\0\0'), ascii(xmp)]))
+  writeFileSync(join(dir, 'photo.png'), png(chunk))
+  const ops = join(dir, 'light.json')
+  writeFileSync(ops, JSON.stringify([{ op: 'brightnessContrast', brightness: 15 }]))
+  for (const [file, kept] of [
+    [ops, true],
+    [flip(dir), false],
+  ] as const) {
+    const r = await cli(['image', 'apply', 'photo.png', '--ops', file], dir)
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    const saved = readFileSync(join(dir, 'photo.png'))
+    expect([saved.includes('Pier'), saved.includes('Ada')]).toEqual([true, kept])
+  }
+})

@@ -360,7 +360,8 @@ export async function encodePicture(
 ): Promise<Uint8Array> {
   const bytes = await encoded(doc, target, flags, browser, source)
   if (target === 'gif' || target === 'tga' || target === 'bmp' || target === 'avif') return bytes
-  return (await import('@gladoffice/image-editor/formats/carry')).carried(bytes, source, true)
+  const { carried } = await import('@gladoffice/image-editor/formats/carry')
+  return carried(bytes, source, true, doc.moved)
 }
 
 async function encoded(

@@ -91,11 +91,14 @@ function uprightExif(block: Uint8Array, converted: boolean): Uint8Array | undefi
  * the XMP packet for an upright picture, without what the saved file has not: thumbnails, an
  * extended part, a motion photo's video, a gain map, and our own PSD's texts and paper (psd-text.ts);
  * nor what repeats the picture's layers, which an edit may have taken out: the words of Photoshop's
- * type layers, its log of the edits, the files and documents placed in it
+ * type layers, its log of the edits, the files and documents placed in it; nor, once the picture is
+ * `moved` (`PictureDoc.moved`), the people marked in it, one of whom may be cut out
  */
-function uprightXmp(packet: Uint8Array): Uint8Array {
+function uprightXmp(packet: Uint8Array, moved: boolean): Uint8Array {
   const xml = new TextDecoder().decode(packet)
-  const out = xml
+  const out = (
+    moved ? xml.replace(/<(mwg-rs:Regions|MP:RegionInfo)\b[^>]*>[\s\S]*?<\/\1>/g, '') : xml
+  )
     .replace(/(tiff:Orientation(?:=["']|>))\d/g, (_, name: string) => `${name}1`)
     .replace(
       /<((?:xmp|xap):(?:Thumbnails|PageInfo)|(?:xmp|xap)MM:(?:Ingredients|Manifest|Pantry)|photoshop:(?:TextLayers|DocumentAncestors|History)|Container:Directory)\b[^>]*>[\s\S]*?<\/\1>/g,
@@ -405,21 +408,26 @@ export function ownParts(b: Uint8Array): OwnParts | undefined {
  * holds beside it: EXIF, XMP and IPTC for an upright picture, and an RGB profile where the samples
  * are still the source's (`raw`: a PNG's too, as the command line reads it). The bytes
  * themselves when there is nothing to carry, the format has no room for it, or the source's
- * parts are damaged: a picture that opened always saves.
+ * parts are damaged: a picture that opened always saves. `moved`: `PictureDoc.moved`.
  */
-export function carried(bytes: Uint8Array, source: Uint8Array, raw = false): Uint8Array {
+export function carried(
+  bytes: Uint8Array,
+  source: Uint8Array,
+  raw = false,
+  moved = false,
+): Uint8Array {
   try {
-    return withParts(bytes, partsOf(source, raw))
+    return withParts(bytes, partsOf(source, raw), moved)
   } catch (error) {
     if (error instanceof RangeError) return bytes
     throw error
   }
 }
 
-function withParts(bytes: Uint8Array, parts: Parts): Uint8Array {
+function withParts(bytes: Uint8Array, parts: Parts, moved: boolean): Uint8Array {
   const icc = parts.icc && isRgbProfile(parts.icc) ? parts.icc : undefined
   const exif = parts.exif && uprightExif(parts.exif, !!parts.converted)
-  const xmp = parts.xmp && uprightXmp(parts.xmp)
+  const xmp = parts.xmp && uprightXmp(parts.xmp, moved)
   const { iptc, settings, density, tags = [] } = parts
   if (tiffAt(bytes, 0)) {
     if (xmp) tags.push([XMP_TAG, 1, xmp])

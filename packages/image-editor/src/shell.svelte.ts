@@ -334,9 +334,9 @@ export async function mountEditor(
     try {
       const point = doc.savePoint()
       if (!background) doc.filed = true
-      const { width, height, active, paper, info } = doc
+      const { width, height, active, paper, info, moved } = doc
       const picture = background
-        ? { layers: doc.layers.map(cloneLayer), width, height, active, paper, info }
+        ? { layers: doc.layers.map(cloneLayer), width, height, active, paper, info, moved }
         : doc
       const { recoveryBytes, saveBytes } = await codec()
       bytes = await (background && !small ? recoveryBytes : saveBytes)(

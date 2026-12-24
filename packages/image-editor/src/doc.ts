@@ -213,6 +213,8 @@ export class PictureDoc {
   openedAs?: string
   /** the picture came from a file (`docFrom`), so newImage never replaces it */
   fromFile = false
+  /** cropped, turned or given another canvas: a Save leaves out the people its file marks by place */
+  moved = false
 
   /** the picture's size; every layer has it (`resize` changes it as one step) */
   width: number
@@ -679,7 +681,7 @@ export class PictureDoc {
    * not used), or is a function that makes the new pixels of every layer and every mask.
    * The selection is dropped, or with `selection` given becomes it (one of the new size, or
    * null: Rotate and flip, Fit canvas) and comes back on undo; undo brings back the size and
-   * every layer's pixels.
+   * every layer's pixels. `scaled`: the whole picture at another size, nothing cut or turned.
    */
   resize(
     width: number,
@@ -687,6 +689,7 @@ export class PictureDoc {
     pixels: readonly Pixels[] | ((p: Pixels) => Pixels),
     label: Key,
     selection?: Uint8Array | null,
+    scaled = false,
   ): void {
     if (!this.mayWrite()) return
     this.settle()
@@ -708,6 +711,7 @@ export class PictureDoc {
       height: this.height,
       pixels: layers.map((l) => l.pixels),
       selection: this.selection,
+      moved: this.moved,
     }
     // the shape layers are rasterized in the step (Layer model › Shape layers), and what a PSD
     // says of places is marked as no longer true (`Layer.psdKept`)
@@ -718,8 +722,9 @@ export class PictureDoc {
       this.height = h
       layers.forEach((layer, i) => (layer.pixels = list[i]!))
       this.selection = mask
+      const back = list === before.pixels
+      this.moved = before.moved || !(back || scaled)
       for (const [l, shape, psdKept] of were) {
-        const back = list === before.pixels
         l.shape = back ? shape : undefined
         l.psdKept = back ? psdKept : psdKept && { ...psdKept, moved: true }
       }

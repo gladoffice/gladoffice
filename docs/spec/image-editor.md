@@ -5214,7 +5214,10 @@ fully transparent pixels` (`apps/pdf/tests/engine/convert.test.ts`).
     picture's content: the words of Photoshop's type layers (`photoshop:TextLayers`), its log of
     the edits, and the documents and files placed in it (who made the picture and its rights
     stay). So is what the XMP says of a motion
-    photo's video and a gain map, which are not in the saved file. Where the browser converted
+    photo's video and a gain map, which are not in the saved file. The people marked in the
+    picture (their names and places in the XMP, `mwg-rs:Regions` and `MP:RegionInfo`) go once it was cropped,
+    turned, flipped or given another canvas size (`PictureDoc.moved`, which undo takes back), as someone cut
+    out would still be named; scaling keeps them, as the places are shares of the picture. Where the browser converted
     the pixels by a profile, the EXIF says sRGB.
   - **Colour profile:** where our reader hands on the samples as stored (TIFF, PSD, and the
     command line's PNG), an RGB profile goes into the saved JPEG, WebP, PNG, TIFF or PSD. Where
@@ -5273,7 +5276,7 @@ saved file has not`, `XMP keeps who made the picture and no words or pictures of
 layers`, `a PNG saved as PNG keeps its other texts and the same of its XMP`, `the browser's own sRGB profile gives way to the carried one`;
     (`tests/open-notices.test.ts`): `a PSD says what it keeps though the picture shows without it, and
 saves in place`, `every Save of the tab carries what the opened file held,
-not what the last Save wrote` (and `tests/save-bytes.test.ts`: `a save fails where the opened file's EXIF and profile cannot be carried`), `a photo with an HDR gain map says so and saves in place, a
+not what the last Save wrote` (and `tests/save-bytes.test.ts`: `a save fails where the opened file's EXIF and profile cannot be carried`, `the people marked in a photo go once it is cut or turned, and stay when it is scaled`), `a photo with an HDR gain map says so and saves in place, a
 motion photo asks`, `a file with content a save
 drops says so and asks where its first Save goes`, `a linked tab says what a save drops and
 saves back into its host`, `a wide-gamut photo says its colours are converted and saves in
@@ -5282,7 +5285,7 @@ it, as the app does`, `image apply names the artboards a turn takes, and does no
 place`, `image apply does not turn artboards in place when a later op is rejected`, `image apply never writes a multi-page
 TIFF or a 16-bit PNG over itself`, `image apply warns of content only where the written file
 lacks it`, `image apply keeps a PSD's Fill opacity in place, and warns where another format shows
-none`, `image apply turns a PNG as its EXIF says`, `image apply keeps a PNG's colour profile, gamma and EXIF`.
+none`, `image apply turns a PNG as its EXIF says`, `image apply keeps a PNG's colour profile, gamma and EXIF`, `image apply keeps the people marked in a photo until it is turned`.
 - **Recovery copies** (2026-12-24, `codec.recoveryBytes`): the shell's recovery copy (quality.md,
   Data safety) holds the picture as it is edited, not as its file's format would flatten it.
   - Where the file's own format holds the picture, the copy is what a Save would write: a PSD
