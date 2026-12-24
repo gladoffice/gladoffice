@@ -256,6 +256,7 @@ export default {
   lossAsks:
     'Przy pierwszym zapisie pojawi się pytanie o miejsce zapisu, więc oryginał może pozostać bez zmian.',
   lossPages: 'pozostałe strony',
+  lossDrawings: 'osobne rysunki dla poszczególnych rozmiarów ikony',
   lossFrames: 'animacja',
   lossLayers: 'warstwy Photoshopa',
   lossBits: 'więcej niż 8 bitów na kanał',
@@ -270,11 +271,17 @@ export default {
   lossMaskEdges: 'gęstość i wtapianie masek',
   lossOutside: 'fragmenty warstw poza obrazem',
   lossAdjustments: 'niektóre warstwy dopasowania i wypełnienia',
+  lossAdjustmentParts: 'niektóre ustawienia warstw dopasowania',
+  lossKnockout: 'wybicie (Knockout)',
+  lossArtboards: 'obszary robocze',
   lossGuides: 'linie pomocnicze',
   lossChannels: 'kanały alfa',
   lossPaths: 'zapisane ścieżki',
   lossComps: 'kompozycje warstw',
+  lossGeo: 'położenie na mapie (GeoTIFF)',
   lossMotion: 'film ze zdjęcia ruchomego',
+  lossUndrawn:
+    'Obraz jest wyświetlany bez następujących elementów, ale zapis jako PSD je zachowuje: {items}.',
   lossHdr: 'Zapis pomija mapę wzmocnienia HDR, więc na ekranie HDR zdjęcie wygląda na mniej jasne.',
   restoredFlat:
     'Przywrócono z kopii odzyskiwania. Te warstwy dopasowania są teraz pikselami: {layers}',

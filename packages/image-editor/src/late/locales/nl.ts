@@ -256,6 +256,7 @@ export default {
   lossAsks:
     'Bij de eerste keer opslaan wordt gevraagd waar, zodat het origineel kan blijven zoals het is.',
   lossPages: 'andere pagina’s',
+  lossDrawings: 'de aparte tekeningen van de pictogramgroottes',
   lossFrames: 'animatie',
   lossLayers: 'Photoshop-lagen',
   lossBits: 'meer dan 8 bits per kanaal',
@@ -270,11 +271,17 @@ export default {
   lossMaskEdges: 'dichtheid en doezelen van maskers',
   lossOutside: 'delen van lagen buiten de afbeelding',
   lossAdjustments: 'sommige aanpassings- en opvullagen',
+  lossAdjustmentParts: 'sommige instellingen van aanpassingslagen',
+  lossKnockout: 'uitname',
+  lossArtboards: 'tekengebieden',
   lossGuides: 'hulplijnen',
   lossChannels: 'alfakanalen',
   lossPaths: 'opgeslagen paden',
   lossComps: 'laagcomposities',
+  lossGeo: 'de positie op de kaart (GeoTIFF)',
   lossMotion: 'de video van de bewegende foto',
+  lossUndrawn:
+    'De afbeelding wordt zonder dit weergegeven, maar bij opslaan als PSD blijft het behouden: {items}.',
   lossHdr:
     'Bij het opslaan wordt de HDR-gainmap weggelaten, waardoor de foto op een HDR-scherm minder helder lijkt.',
   restoredFlat: 'Hersteld uit een herstelkopie. Deze aanpassingslagen zijn nu pixels: {layers}',

@@ -255,6 +255,7 @@ export default {
   lossNotKept: 'Salvando qui non vengono conservati questi elementi del file: {items}.',
   lossAsks: 'Al primo salvataggio viene chiesto dove salvare, così l’originale può restare com’è.',
   lossPages: 'le altre pagine',
+  lossDrawings: 'i disegni separati delle dimensioni dell’icona',
   lossFrames: 'l’animazione',
   lossLayers: 'i livelli Photoshop',
   lossBits: 'la profondità di oltre 8 bit per canale',
@@ -269,11 +270,17 @@ export default {
   lossMaskEdges: 'la densità e la sfumatura delle maschere',
   lossOutside: 'le parti dei livelli fuori dall’immagine',
   lossAdjustments: 'alcuni livelli di regolazione e di riempimento',
+  lossAdjustmentParts: 'alcune impostazioni dei livelli di regolazione',
+  lossKnockout: 'la foratura',
+  lossArtboards: 'le tavole da disegno',
   lossGuides: 'le guide',
   lossChannels: 'i canali alfa',
   lossPaths: 'i tracciati salvati',
   lossComps: 'le composizioni di livelli',
+  lossGeo: 'la posizione sulla mappa (GeoTIFF)',
   lossMotion: 'il video della foto in movimento',
+  lossUndrawn:
+    'L’immagine viene mostrata senza questi elementi, ma salvando come PSD vengono conservati: {items}.',
   lossHdr:
     'Il salvataggio omette la mappa di guadagno HDR, quindi la foto appare meno luminosa su uno schermo HDR.',
   restoredFlat:
