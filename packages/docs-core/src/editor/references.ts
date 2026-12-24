@@ -57,12 +57,15 @@ function collectTocEntries(
   const paged = pages?.length === headings.length
   const indexOf = new Map(headings.map((heading, index) => [heading.pos, index]))
   const { levelOf, takes } = tocSources(instruction)
+  // a localised Word names its own styles ("Überschrift 1"): the headings of that level then
+  const names = new Set([...(styles?.values() ?? [])].map((style) => style.name.toLowerCase()))
+  const unnamed = new Set([...levelOf].flatMap(([name, level]) => (names.has(name) ? [] : [level])))
   const entries: TocEntry[] = []
   doc.forEach((node, pos) => {
     const index = indexOf.get(pos) ?? -1
     const own = headings[index]?.level
     const style = styles?.get(String(node.attrs.styleId))?.name.toLowerCase() ?? ''
-    const level = levelOf.get(style) ?? (own && takes(own) ? own : undefined)
+    const level = levelOf.get(style) ?? (own && (takes(own) || unnamed.has(own)) ? own : undefined)
     if (level === undefined || !node.textContent.trim()) return
     entries.push({
       level,

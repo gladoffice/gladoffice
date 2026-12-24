@@ -2,6 +2,7 @@
 // What a paragraph holds besides plain runs outlives an edit of its text
 // (docs/spec/docs-source-roundtrip.md, Inline content an edit keeps).
 import { insertNoteRef } from '@gladoffice/docs-core/ai/note-ops'
+import { rejectAllRevisions } from '@gladoffice/docs-core/editor/revisions'
 import { describe, expect, it } from 'vitest'
 import { after, editAndSave, run, saved } from './helpers/checked-save'
 
@@ -34,6 +35,24 @@ it('a custom footnote mark stays when its paragraph is edited, and takes no numb
   expect(xml).toMatch(/<w:footnoteReference w:customMarkFollows="1" w:id="2"\/><w:t>†<\/w:t>/)
   expect(xml).toContain(`<w:footnoteReference w:customMarkFollows="1" w:id="3"/>${SYMBOL}`)
   expect(xml).toContain('<w:footnoteReference w:id="4"/>')
+})
+
+it('a custom footnote mark is deleted text inside a tracked deletion only', async () => {
+  const mark = note(2, ' w:customMarkFollows="1"', '<w:t>†</w:t>')
+  const deleted = `<w:del w:id="5" w:author="Bob">${mark.replace(/w:t>/g, 'w:delText>')}</w:del>`
+  const rejected = saved(
+    await editAndSave(p(run('A') + deleted), (editor) => rejectAllRevisions(editor)),
+  )
+  expect(rejected.xml).toContain('<w:t>†</w:t>')
+  expect(rejected.xml).not.toContain('w:delText')
+  const struck = saved(
+    await editAndSave(p(run('A') + mark + run('B')), (editor) => {
+      editor.storage.trackChanges.enabled = true
+      editor.commands.deleteRange({ from: after(editor, 'A'), to: after(editor, 'A') + 1 })
+    }),
+  )
+  expect(struck.xml).toContain('<w:delText>†</w:delText>')
+  expect(struck.xml).not.toContain('<w:t>†')
 })
 
 it('an index entry keeps its switches when its paragraph is edited', async () => {

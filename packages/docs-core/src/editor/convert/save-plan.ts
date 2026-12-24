@@ -392,7 +392,8 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
         const formatting = tableFormattingSignature(node, node.attrs?.originalFormatting)
         const formattingUnchanged = node.attrs?.originalFormatting === formatting
         // edits patch the bare table; a revision it still has is written on it again
-        const revisionCleared = !!original.blockRevision && !revision
+        const revisionCleared =
+          !!original.blockRevision && original.blockRevision.kind !== revision?.kind
         const baseXml =
           original.blockRevision && original.originalXml
             ? unwrapBlockRevision(original.originalXml)

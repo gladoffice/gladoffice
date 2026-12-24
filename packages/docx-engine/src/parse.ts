@@ -4283,7 +4283,11 @@ function extractRuns(
         let mark: string | undefined
         if (/^(?:1|true|on)$/.test(attrsOf(noteRefNode)['w:customMarkFollows'] ?? '')) {
           const after = childrenOf(node).slice(childrenOf(node).indexOf(noteRefNode) + 1)
-          mark = after.map(serializeXNode).join('')
+          // held as live text; the writer puts w:delText back inside a deletion
+          mark = after
+            .map(serializeXNode)
+            .join('')
+            .replace(/(<\/?w:)delText\b/g, '$1t')
           text = plainText(mark) || (mark && '*')
         }
         const noteRef = { kind, id, ...(mark === undefined ? {} : { mark }) } as const

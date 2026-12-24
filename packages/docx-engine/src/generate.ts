@@ -3384,10 +3384,12 @@ function runFragmentXml(run: Run, insideLink: boolean): string {
   }
   if (run.noteRef) {
     const tag = run.noteRef.kind === 'footnote' ? 'w:footnoteReference' : 'w:endnoteReference'
+    let mark = run.noteRef.mark
+    if (run.del && !run.del.move) mark = mark?.replace(/(<\/?w:)t(?=[\s/>])/g, '$1delText')
     return (
       '<w:r><w:rPr><w:vertAlign w:val="superscript"/></w:rPr>' +
-      `<${tag}${run.noteRef.mark === undefined ? '' : ' w:customMarkFollows="1"'}` +
-      ` w:id="${escapeXmlAttr(run.noteRef.id)}"/>${run.noteRef.mark ?? ''}</w:r>`
+      `<${tag}${mark === undefined ? '' : ' w:customMarkFollows="1"'}` +
+      ` w:id="${escapeXmlAttr(run.noteRef.id)}"/>${mark ?? ''}</w:r>`
     )
   }
   if (run.refField !== undefined) {

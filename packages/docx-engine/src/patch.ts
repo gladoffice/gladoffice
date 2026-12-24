@@ -415,10 +415,7 @@ export type SaveBlock = (
   | { kind: 'chart'; chart: NewChart; extentPx?: { w: number; h: number } }
 ) & {
   /** Top-level tracked insertion/deletion wrapper. */
-  revision?: BlockRevisionMark & {
-    /** another author's insertion this deletes: both are written */
-    over?: BlockRevisionMark
-  }
+  revision?: BlockRevisionMark
 }
 
 export interface SaveOptions {

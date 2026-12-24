@@ -112,6 +112,29 @@ describe("a deletion of another author's pending block", () => {
       })
     })
 
+  it('a reopened table inserted by one author and deleted by another settles as in the session', async () => {
+    const marks = `<w:ins w:id="70" ${bob}/><w:del w:id="71" w:author="Me"/>`
+    const row = /<w:tr>.*<\/w:tr>/.exec(table(marks))![0]
+    const body = p('First') + table(marks).replace(row, () => row + row) + p('Tail')
+    const all = saved(
+      await editAndSave(body, (editor) => {
+        expect(changes(editor)).toEqual(['blockDel Me'])
+        rejectAllRevisions(editor)
+        expect(lines(editor)).toEqual(['First', 'Tail'])
+      }),
+    )
+    expect(all.xml).not.toContain('<w:tbl>')
+    const one = saved(
+      await editAndSave(body, (editor) => {
+        editor.commands.setTextSelection(after(editor, 'First'))
+        rejectCurrentRevision(editor)
+        expect(changes(editor)).toEqual(['blockIns Bob'])
+      }),
+    )
+    expect(one.xml).toMatch(/<w:trPr><w:ins [^>]*w:author="Bob"/)
+    expect(one.xml).not.toContain('<w:del')
+  })
+
   it('a deleted table marks no paragraph after it as reformatted', async () => {
     await editAndSave(
       p('First') + table('') + p('Tail', '<w:jc w:val="center"/>') + p('End'),

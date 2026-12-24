@@ -60,6 +60,15 @@ it('Update Table keeps the instruction, its levels and the tab stop', async () =
   expect(xml).not.toContain('9350')
 })
 
+it('Update Table takes the headings of the level when a named style is not in the file', async () => {
+  // a localised Word names its own styles, the file has "heading 1"
+  const body = (code: string) => field('TOC1', 'Old', code) + HEADINGS
+  const both = await updated(body(' TOC \\o "2-3" \\t "Überschrift 1;1" '), () => [4, 5, 6])
+  expect(both.lines).toEqual(['TOC1 One4', 'TOC2 Two5', 'TOC3 Three6'])
+  const only = await updated(body(' TOC \\t "Überschrift 1;1" '))
+  expect(only.lines).toEqual(['TOC1 One'])
+})
+
 it('Update Table lists the paragraphs of the styles the instruction names', async () => {
   const quote = `<w:p><w:pPr><w:pStyle w:val="ListParagraph"/></w:pPr>${run('Appendix')}</w:p>`
   const body = (code: string) => field('TOC1', 'Old', code) + HEADINGS + quote
