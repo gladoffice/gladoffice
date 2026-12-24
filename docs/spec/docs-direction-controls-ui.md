@@ -55,3 +55,7 @@ Acceptance (`packages/docs-core/tests/run-sides.test.ts`, `packages/docx-engine/
 - `new text is left alone while an input method composes, and marked after it`
 - `a header typed in and one a tool wrote are marked and written`
 - `a new note is written with its direction and its right-to-left runs`
+
+A table inserted from the ribbon in a right-to-left paragraph is a right-to-left table
+(`w:bidiVisual`), drawn and saved: `a table inserted in a right-to-left paragraph has its first
+column at the right` (`apps/docs/tests/table-trailing-paragraph.test.ts`).

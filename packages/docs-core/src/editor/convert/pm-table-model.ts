@@ -437,6 +437,7 @@ export function pmTableToModel(table: PmNode): TableModel {
       : undefined
   return {
     rows,
+    ...(table.attrs?.bidiVisual ? { bidiVisual: true } : {}),
     ...(colWidthsPct ? { colWidthsPct } : {}),
     ...(colWidthsTwips ? { colWidthsTwips } : {}),
     ...(table.attrs?.cellSpacingTwips

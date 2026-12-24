@@ -22,7 +22,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-ops     | `6f20ab6380`    | 21            |
 | pptx-render  | `6f20ab6380`    | 26            |
 | xlsx-gateway | `6f20ab6380`    | 6430          |
-| docx-engine  | `6f20ab6380`    | 3067          |
+| docx-engine  | `6f20ab6380`    | 3069          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has more than its number, or when a
@@ -336,8 +336,8 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
   (`tests/watermark-spec.test.ts`, `tests/hf-reference-quote-forms.test.ts`).
 - `src/generate.ts`: calls into `src/glad/` for runs with markup around them, cells, kept rows, box
   content, a turned picture's room and paragraph settings from a clipboard
-  (`tests/ppr-attribute-escaping.test.ts`, `tests/tracked-properties.test.ts`). In its lines: `w:jc` put
-  in schema order, comments and white space in tags (`tests/image-edit.test.ts`,
+  (`tests/ppr-attribute-escaping.test.ts`, `tests/tracked-properties.test.ts`). In its lines: `w:bidiVisual`
+  of a new table (`apps/docs/tests/table-trailing-paragraph.test.ts`), `w:jc` put in schema order, comments and white space in tags (`tests/image-edit.test.ts`,
   `tests/hostile-input.test.ts`), a list's second and third level
   (`tests/numbering-defs.test.ts`), `w:em` escaped,
   a `w:hAnsi` that stands alone kept (`apps/docs/tests/inline-kept.test.ts`), one range around moved text that was changed since.
