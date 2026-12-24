@@ -108,13 +108,14 @@ describe("a Save keeps a web picture's address", () => {
     ['href="file:///home/me/x.example/a.png"', 'file:///home/me/x.example/a.png'],
   ])('%s', (attribute, address) => {
     const { project, warnings } = open('viewBox="0 0 9 9"', image(attribute))
-    // nothing was removed, so nothing says so
-    expect(warnings).toEqual([])
+    // nothing was removed: the notice says why the frame is empty
+    const notice = [{ key: 'io.svg.linkedPictures', vars: { count: 1 } }]
+    expect(warnings).toEqual(notice)
     const file = serializeSvgFile(project)
     expect(file).toContain(` href="${address}"`)
     const again = readSvgFile(file, 'a.svg')
     expect(again.markupDiffers).toBe(false)
-    expect(again.warnings).toEqual([])
+    expect(again.warnings).toEqual(notice)
     expect(serializeSvgFile(again.project)).toBe(file)
     expect(serializeSvgFile(again.importMarkup().project)).toContain(` href="${address}"`)
   })
@@ -132,6 +133,48 @@ describe("a Save keeps a web picture's address", () => {
       expect(loads(svg)).toBe(false)
     // the file an export writes has it
     const optimized = await optimizedSvg(project, DEFAULT_OPTIMIZE_OPTIONS)
+    expect(loads(withWebAddresses(optimized))).toBe(true)
+  })
+
+  it.each([
+    [
+      'a pattern',
+      (i: string) => `<defs><pattern id="p" width="9" height="9">${i}</pattern></defs>`,
+    ],
+    ['a symbol', (i: string) => `<symbol id="s">${i}</symbol><use href="#s"/>`],
+    ['a switch', (i: string) => `<switch>${i}</switch>`],
+    [
+      'a filter',
+      (i: string) => `<filter id="f">${i.replace('<image', '<feImage')}<feOffset/></filter>`,
+    ],
+  ])('%s keeps it too, and says the picture is not loaded', async (_, kept) => {
+    for (const attribute of [`href="${web}"`, `xlink:href="${web}"`]) {
+      const { project, warnings } = open('viewBox="0 0 9 9"', kept(image(attribute)))
+      expect(warnings).toContainEqual({ key: 'io.svg.linkedPictures', vars: { count: 1 } })
+      expect(warnings.map((w) => typeof w !== 'string' && w.key)).not.toContain(
+        'io.svg.scriptStripped',
+      )
+      const drawn = exportStaticSvg(project)
+      expect(loads(drawn)).toBe(false)
+      const file = serializeSvgFile(project)
+      expect(file).toContain(` href="${web}"`)
+      const again = readSvgFile(file, 'a.svg')
+      expect(again.markupDiffers).toBe(false)
+      expect(again.warnings).toEqual([{ key: 'io.svg.linkedPictures', vars: { count: 1 } }])
+      expect(loads(exportStaticSvg(again.project))).toBe(false)
+      expect(serializeSvgFile(again.project)).toBe(file)
+      expect(serializeSvgFile(again.importMarkup().project)).toContain(` href="${web}"`)
+    }
+  })
+
+  it('an optimized export has the address of a picture in a pattern', async () => {
+    const { project } = open(
+      'viewBox="0 0 9 9"',
+      `<defs><pattern id="p" width="1" height="1">${image(`href="${web}"`)}</pattern></defs>` +
+        '<rect width="9" height="9" fill="url(#p)"/>',
+    )
+    const optimized = await optimizedSvg(project, DEFAULT_OPTIMIZE_OPTIONS)
+    expect(loads(optimized)).toBe(false)
     expect(loads(withWebAddresses(optimized))).toBe(true)
   })
 
@@ -159,6 +202,8 @@ describe("a Save keeps a web picture's address", () => {
     const artwork = exportStaticSvg(replaced)
     expect(artwork).toContain(png)
     expect(artwork).not.toContain('x.example')
+    // and there is nothing left to say
+    expect(readSvgFile(serializeSvgFile(replaced), 'a.svg').warnings).toEqual([])
     const unsafe = open('viewBox="0 0 9 9"', image('href="javascript:alert(1)//x.example"'))
     expect(unsafe.warnings).toEqual([{ key: 'io.svg.scriptStripped' }])
     expect(serializeSvgFile(unsafe.project)).not.toContain('x.example')

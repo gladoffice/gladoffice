@@ -7,6 +7,7 @@ import { byNode, SetNodePropsCommand } from './commands'
 import type { Command } from './commands'
 import type { ClipboardSnapshot, Editor } from './editor.svelte'
 import { movePatches, transformSnapshots } from './move'
+import { withDefinitions } from './kept-defs'
 import { ConvertToPathCommand } from './path-commands'
 import {
   ArrangeCommand,
@@ -67,7 +68,7 @@ export function cloneSnapshot(
   const parents = Object.fromEntries(
     snapshot.roots.map((oldId, index) => [roots[index], snapshot.parents[oldId] ?? null]),
   )
-  return { roots, nodes, parents }
+  return { roots, nodes, parents, defs: snapshot.defs }
 }
 
 function insertAfter(ids: NodeId[], afterId: NodeId, id: NodeId): NodeId[] {
@@ -85,7 +86,8 @@ export function AddSnapshotCommand(
     apply(project) {
       if (Object.keys(snapshot.nodes).some((id) => project.nodes[id])) return project
       let rootIds = project.rootIds
-      const nodes: Record<NodeId, SceneNode> = { ...project.nodes, ...snapshot.nodes }
+      const { nodes: added, ...kept } = withDefinitions(project, snapshot)
+      const nodes: Record<NodeId, SceneNode> = { ...project.nodes, ...added }
 
       snapshot.roots.forEach((id) => {
         const placement = placements?.get(id)
@@ -99,7 +101,7 @@ export function AddSnapshotCommand(
           rootIds = placement ? insertAfter(rootIds, placement.afterId, id) : [...rootIds, id]
         }
       })
-      return { ...project, nodes, rootIds }
+      return { ...project, ...kept, nodes, rootIds }
     },
     invert(preApplyProject) {
       return preApplyProject

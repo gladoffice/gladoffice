@@ -520,6 +520,21 @@ function mergeAttributes(
 export const withWebAddresses = (svg: string): string =>
   svg.replaceAll(` ${WEB_ADDRESS}="`, ' href="')
 
+/** How many pictures of kept markup have only a web address. */
+export const linkedInMarkup = (markup: string): number =>
+  markup.split(` ${WEB_ADDRESS}="`).length - 1
+
+/** How many pictures of the drawing have only a web address, which nothing here loads. */
+export function linkedPictures(project: Project): number {
+  return Object.values(project.nodes).reduce(
+    (count, node) =>
+      count +
+      (node.type === 'foreign' ? linkedInMarkup(node.markup) : 0) +
+      (node.type === 'image' && !node.href && node.attrs?.[WEB_ADDRESS] ? 1 : 0),
+    linkedInMarkup(project.preserved?.defs ?? ''),
+  )
+}
+
 function element(tag: string, attributes: string, inner: string): string {
   return inner === '' ? `<${tag}${attributes}/>` : `<${tag}${attributes}>${inner}</${tag}>`
 }

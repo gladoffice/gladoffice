@@ -14,40 +14,48 @@ interface RenderIdScope {
   project(project: Project): Project
 }
 
-const ID_ATTRIBUTE = /(\sid\s*=\s*["'])/g
-const URL_REFERENCE = /url\(\s*(["']|&quot;|&apos;)?#/g
-const HREF_REFERENCE = /(\s(?:xlink:)?href\s*=\s*["'])#/g
+const ID_ATTRIBUTE = /(\sid\s*=\s*["'])([^"']*)/g
+const URL_REFERENCE = /(url\(\s*(?:["']|&quot;|&apos;)?#)([^"')&\s]*)/g
+const HREF_REFERENCE = /(\s(?:xlink:)?href\s*=\s*["']#)([^"']*)/g
 
-/** Markup with every `id`, `url(#…)` and `href="#…"` given the prefix. */
-export function scopeMarkupIds(markup: string, prefix: string): string {
+type Rename = (id: string) => string
+
+/** Markup with every id in an `id`, `url(#…)` and `href="#…"` renamed. */
+export function renameMarkupIds(markup: string, rename: Rename): string {
+  const renamed = (_match: string, head: string, id: string) => `${head}${rename(id)}`
   return markup
-    .replace(ID_ATTRIBUTE, (_match, head: string) => `${head}${prefix}`)
-    .replace(URL_REFERENCE, (_match, quote: string | undefined) => `url(${quote ?? ''}#${prefix}`)
-    .replace(HREF_REFERENCE, (_match, head: string) => `${head}#${prefix}`)
+    .replace(ID_ATTRIBUTE, renamed)
+    .replace(URL_REFERENCE, renamed)
+    .replace(HREF_REFERENCE, renamed)
 }
 
-function scopeAttribute(name: string, value: string, prefix: string): string {
-  if (name === 'id') return `${prefix}${value}`
+/** The ids the markup's elements have. */
+export const markupIds = (markup: string): string[] =>
+  [...markup.matchAll(ID_ATTRIBUTE)].map((match) => match[2]!)
+
+export const scopeMarkupIds = (markup: string, prefix: string): string =>
+  renameMarkupIds(markup, (id) => `${prefix}${id}`)
+
+function renameAttribute(name: string, value: string, rename: Rename): string {
+  if (name === 'id') return rename(value)
   if ((name === 'href' || name === 'xlink:href') && value.startsWith('#'))
-    return `#${prefix}${value.slice(1)}`
-  return value.replace(
-    URL_REFERENCE,
-    (_match, quote: string | undefined) => `url(${quote ?? ''}#${prefix}`,
-  )
+    return `#${rename(value.slice(1))}`
+  return value.replace(URL_REFERENCE, (_match, head: string, id: string) => `${head}${rename(id)}`)
 }
 
-function scopeNode(node: SceneNode, prefix: string): SceneNode {
+/** A node with the ids in its attributes and kept markup renamed. */
+export function renameNodeIds(node: SceneNode, rename: Rename): SceneNode {
   const attrs =
     node.attrs &&
     Object.fromEntries(
       Object.entries(node.attrs).map(([name, value]) => [
         name,
-        scopeAttribute(name, value, prefix),
+        renameAttribute(name, value, rename),
       ]),
     )
   const scoped = attrs ? { ...node, attrs } : node
   return scoped.type === 'foreign'
-    ? { ...scoped, markup: scopeMarkupIds(scoped.markup, prefix) }
+    ? { ...scoped, markup: renameMarkupIds(scoped.markup, rename) }
     : scoped
 }
 
@@ -59,7 +67,7 @@ export function createRenderIdScope(prefix: string): RenderIdScope {
   const scopedNode = (node: SceneNode) => {
     let scoped = nodes.get(node)
     if (!scoped) {
-      scoped = scopeNode(node, prefix)
+      scoped = renameNodeIds(node, (id) => `${prefix}${id}`)
       nodes.set(node, scoped)
     }
     return scoped

@@ -346,8 +346,11 @@ frame onto the page`). Dropping them is no stripping: no notice;
     frames never have as an `href`; a saved file, an exported SVG and Code mode's text do,
     and `svg_read` reports it; kept markup loses an attribute of that name
     (2026-12-24, `io/svg-save-keeps.test.ts`: `a Save keeps a web picture's address`). An
-    `<image>` in a `<pattern>`, a `<symbol>` or other kept markup still loses it, with the
-    notice below;
+    `<image>` or `<feImage>` in a `<pattern>`, a `<symbol>` or other kept markup keeps it the
+    same way (`a pattern keeps it too, and says the picture is not loaded`). A drawing with
+    such pictures says on opening how many are not loaded, as they show empty. An `<img>`
+    inside a `<foreignObject>` and a `url(…)` in CSS still lose the address, with the notice
+    below;
   - SMIL stays (`<animate>`, `<animateTransform>`, `<animateMotion>`, `<mpath>`,
     `<set>`), except an animation of `href`, `xlink:href`, `src`, `style` or an event
     attribute, or one whose `values`/`to`/`from`/`by` hold `javascript:` or a remote
@@ -776,15 +779,24 @@ for a batch or a guide that needs it`.
   unit, with Shift by 10; each press is one undo step.
   Cut and copied layers paste into any drawing open in the app, also after the one they came
   from closed (`store/clipboard.ts` keeps them in `sharedCopy`, as Design keeps its elements:
-  editors/design-editing.md, Copied elements and the clipboard), without bones, keyframes and
-  what the source file's kept `<defs>` give them. A layer whose group is not in the drawing
-  goes on top of the root layers. The system clipboard gets the copy's id
+  editors/design-editing.md, Copied elements and the clipboard), without bones and keyframes. A
+  copy whose data has a million characters or more is not kept once the last tab closes. The
+  kept `<defs>` the layers use (a pattern, a gradient the model cannot hold, a symbol, a clip
+  path…) come with them, and with an inserted asset (`store/kept-defs.ts`): those the drawing
+  has already are not added again, and all of them get new ids when one id is used there for
+  something else. A `<use>` of another layer is not followed. A layer whose group is not in the
+  drawing goes on top of the root layers. The system clipboard gets the copy's id
   (`application/x-gladoffice-svg-layers`) through Design's own `markCopy`, and a paste takes the
   layers only while it holds that id or nothing; anything copied elsewhere since wins. Where the
   clipboard could not be marked, or the menu's Paste may not read it, the layers paste.
   Acceptance (`store/clipboard.test.ts`): `layers cut in a
 drawing that is closed paste into another, 10 units further each time`, `a layer copied out
-of a group pastes on top of a drawing without that group`.
+of a group pastes on top of a drawing without that group`, `a pattern fill pastes into another
+drawing with what the pattern uses, once`, `a name the drawing uses for another definition is
+changed on the pasted one`, `a paste into the drawing they came from adds none`;
+  (`store/insert-asset.test.ts`) `an asset brings the kept definitions its shapes use`; E2E
+  (`e2e/web/svg-clipboard.spec.ts`): `shapes copied, cut and pasted with the keys, also into
+another drawing with their pattern`.
 - **Snapping** (owner decision 4, below): while a move or a resize drags, the selection's
   left, centre and right snap to the left, centre and right of every other visible shape
   (locked ones too; not the moving shapes or their own parts) and of the artboard, and

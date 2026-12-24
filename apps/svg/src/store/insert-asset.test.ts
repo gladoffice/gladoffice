@@ -51,6 +51,21 @@ function editorWith(host: Partial<EditorHost> = {}) {
 }
 
 describe('insert an SVG asset', () => {
+  it('an asset brings the kept definitions its shapes use', () => {
+    const editor = editorWith()
+    insertAsset(editor, {
+      name: 'Dots.svg',
+      bytes: new TextEncoder().encode(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9"><defs>' +
+          '<pattern id="dots" width="4" height="4"><circle r="1"/></pattern></defs>' +
+          '<rect width="9" height="9" fill="url(#dots)"/></svg>',
+      ),
+    })
+    expect(exportStaticSvg(editor.document.project)).toMatch(
+      /<pattern id="dots".*<rect[^>]*fill="url\(#dots\)"/s,
+    )
+  })
+
   it('an asset is inserted as one centred, selected group of editable shapes', () => {
     const editor = editorWith()
     const before = editor.document.project

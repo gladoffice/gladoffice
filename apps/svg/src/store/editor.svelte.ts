@@ -523,6 +523,8 @@ export interface ClipboardSnapshot {
   roots: NodeId[]
   nodes: Record<NodeId, SceneNode>
   parents: Record<NodeId, NodeId | null>
+  /** the kept definitions the nodes use, when they come from another drawing (kept-defs.ts) */
+  defs?: string[]
 }
 
 export class Editor {
