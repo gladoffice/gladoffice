@@ -151,12 +151,37 @@ export function chunkCycleErrors(viteManifest) {
   return errors
 }
 
+/**
+ * The entries but the shell's (index.html) reach the shell's chunk by no import: main.ts would
+ * start a second shell inside the editor's frame. A worker is a build of its own, without it.
+ */
+export function shellInEditorErrors(viteManifest) {
+  const graph = manifestGraph(viteManifest)
+  const shell = viteManifest['index.html']?.file
+  const errors = []
+  for (const [key, { file, isEntry }] of Object.entries(viteManifest)) {
+    if (!isEntry || file === shell) continue
+    const path = new Map([[file, file]])
+    for (const [at, chain] of path) {
+      const { imports = [], dynamicImports = [] } = graph.get(at) ?? {}
+      for (const dep of imports) if (!path.has(dep)) path.set(dep, `${chain} → ${dep}`)
+      for (const dep of dynamicImports)
+        if (!path.has(dep)) path.set(dep, `${chain} → import() ${dep}`)
+    }
+    if (path.has(shell))
+      errors.push(
+        `${key} can load the shell's own start, apps/web/src/main.ts, inside an editor: ${path.get(shell)} (architecture.md, Chunk grouping rules 10)`,
+      )
+  }
+  return errors
+}
+
 /** Docs dictionaries of another language than English (editors.md, Docs, First open). */
 const docsOtherLanguage =
   /packages\/docs-core\/src\/i18n\/(?:ai|app|ribbon)\/(?!en\.ts$)[\w-]+\.ts$/
 
 const sheetsDeferred =
-  /@univerjs\/sheets-formula\/lib\/(?:es|cjs)\/locale\/en-US\.js|@univerjs\/(?:sheets-)?find-replace\/lib\/(?:es|cjs)\/index\.js$|packages\/ui\/src\/shape-library\.ts$|apps\/sheets\/src\/renderer\/(?:calc-settle|error-checking|find-feature|lazy-find|sparse-find|replace-autosearch|shape-draw|touch-scroll|plan-operations|plan-operations\/[\w-]+|op-executor|op-executor\/[\w-]+|page-break-preview|print-html|print-scale|print-settings|print-visuals|region-paste|table-export|text-to-columns|WorkbookVisuals|workbook-visuals\/[\w-]+|ai\/(?:app-agent|shared-agent|tools|tools\/[\w-]+|workbook-skill|workbook-readers|workbook-search|formula-audit|aggregate-range))\.tsx?$|apps\/sheets\/src\/shared\/json-table\.ts$/
+  /@univerjs\/sheets-formula\/lib\/(?:es|cjs)\/locale\/en-US\.js|@univerjs\/(?:sheets-)?find-replace\/lib\/(?:es|cjs)\/index\.js$|packages\/ui\/src\/shape-library\.ts$|apps\/sheets\/src\/renderer\/(?:calc-settle|error-checking|find-feature|lazy-find|sparse-find|replace-autosearch|shape-draw|touch-scroll|plan-operations|plan-operations\/[\w-]+|op-executor|op-executor\/[\w-]+|page-break-preview|print-html|print-scale|print-settings|print-visuals|region-paste|table-export|text-to-columns|validation-limits|WorkbookVisuals|workbook-visuals\/[\w-]+|ai\/(?:app-agent|shared-agent|tools|tools\/[\w-]+|workbook-skill|workbook-readers|workbook-search|formula-audit|aggregate-range))\.tsx?$|apps\/sheets\/src\/shared\/json-table\.ts$/
 
 /**
  * Each static-assets Worker's folder (`dist`, `dist-styles`, `dist-help`, `dist-docs`): Cloudflare

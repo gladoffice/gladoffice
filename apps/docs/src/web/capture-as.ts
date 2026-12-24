@@ -2,6 +2,7 @@
 // Save As in another format (docs/spec/docs-format-entry.md), moved out of the mount.
 import { flushSync } from 'svelte'
 import type { Lang } from '@gladoffice/i18n'
+import type { OfficeFile } from '@gladoffice/platform'
 import { translate } from '@gladoffice/docs-core/i18n/locale'
 import type { DocumentController } from '../renderer/document-controller.svelte'
 import type { MarkdownDiagnostic } from '../renderer/markdown-files'
@@ -15,6 +16,8 @@ import {
 } from './docs-formats'
 import { encodeDocsAs, savedName } from './save-as'
 import { infoToSave, removesPersonalInfo } from '../renderer/doc-state'
+import { settingsEdited } from '../renderer/doc-dirty'
+import type { createMarkdownSession } from './markdown-session'
 import type { createSession } from './shared'
 
 /** What the mount lends the capture; getters read its current state. */
@@ -35,6 +38,43 @@ export interface CaptureAsMount {
     visible: boolean,
     keepAlive?: () => void,
   ): Promise<DocsConversionResult>
+}
+
+type MarkdownSession = ReturnType<typeof createMarkdownSession>
+
+/**
+ * The recovery copy of a text file (docs/spec/quality.md, Recovery copies): a Word document where
+ * the file's format does not hold the document that is open, which is asked first, so that a long
+ * one is not written twice.
+ */
+export async function textRecoveryCopy(
+  mount: CaptureAsMount,
+  markdown: MarkdownSession,
+  onSnapshot?: () => void,
+): Promise<OfficeFile | undefined> {
+  const controller = mount.controller()
+  if (!controller) return undefined
+  const { schema } = controller.editor
+  if (
+    !settingsEdited(controller.fileCtxRef.current) &&
+    (await markdown.holdsDocument((read) => schema.nodeFromJSON(read).toJSON()))
+  ) {
+    const capture = await markdown.serialize()
+    if (capture.ok) {
+      mount.reportFormat(capture.diagnostics)
+      return capture.file
+    }
+    if (capture.reason !== 'diagnostics') return undefined
+  }
+  const { bytes } = await controller.serializeDocument({ recovery: true, onSnapshot })
+  return {
+    id: mount.session.id,
+    name: savedName(mount.session.name, 'docx'),
+    bytes,
+    mimeType: docsMimeType('docx'),
+    lastModified: Date.now(),
+    asNew: true,
+  }
 }
 
 /**

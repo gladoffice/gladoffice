@@ -168,7 +168,7 @@ export function textEditBoxFor(
  */
 export function measureTextEditBox(
   element: SVGTextElement,
-  node: Pick<TextNode, 'fontFamily' | 'fontSize' | 'fontWeight' | 'textAnchor'>,
+  node: Pick<TextNode, 'fontFamily' | 'fontSize' | 'fontWeight' | 'textAnchor' | 'origin'>,
   matrix: Matrix,
   previous?: TextEditBox,
 ): TextEditBox {
@@ -199,10 +199,10 @@ export function measureTextEditBox(
     if (!(run.height > 0)) return { ...measured, drawn: undefined }
     return {
       ...measured,
-      lineTop: run.y,
+      lineTop: run.y - (node.origin?.y ?? 0),
       lineHeight: run.height,
       drawn: {
-        left: run.x,
+        left: run.x - (node.origin?.x ?? 0),
         width: run.width,
         setLength: element.getAttribute('textLength') !== null,
       },

@@ -80,6 +80,20 @@ describe('the ribbon renders every tab from the command registry', () => {
     }
   })
 
+  it('offers Switch Row/Column for a plain chart, not for a combo', () => {
+    for (const seriesFixed of [false, true]) {
+      mounted?.destroy()
+      mounted = mountChromePart(
+        Chrome,
+        {},
+        { snapshot: { selectedChart: { ...chart, seriesFixed } } },
+      )
+      click(tabButtons().at(-1)!)
+      const button = document.querySelector<HTMLButtonElement>('[data-tip="Switch Row/Column"]')!
+      expect(button.disabled).toBe(seriesFixed)
+    }
+  })
+
   it('runs a button’s command through the controller and opens chrome dialogs itself', () => {
     mounted = mountChromePart(Chrome, {}, { actions: { pivotFields: () => [] } })
     click(document.querySelector('[data-tip="Bold"]')!)

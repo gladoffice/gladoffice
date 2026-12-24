@@ -27,7 +27,7 @@
   const scopes = new Map<string, ReturnType<typeof createRenderIdScope>>()
   const scopeFor = (slot: string) => {
     let scope = scopes.get(slot)
-    if (!scope) scopes.set(slot, (scope = createRenderIdScope(`${uid}-onion-${slot}-`)))
+    if (!scope) scopes.set(slot, (scope = createRenderIdScope(`${uid}_onion_${slot}_`)))
     return scope
   }
 

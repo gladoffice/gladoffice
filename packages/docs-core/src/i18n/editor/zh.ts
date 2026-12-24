@@ -57,5 +57,4 @@ export const zh = {
   editorCoverBadge: '徽标',
   editorCoverFacet: '切面',
   editorCoverAnnual: '年度报告',
-  editorPastedRemotePictures: '其他网站的图片已粘贴为链接。',
 }

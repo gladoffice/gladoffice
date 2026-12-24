@@ -4,7 +4,7 @@
 // encoded picture, and a PNG takes the Info, the opened PNG's text chunks and the paper.
 import type { ImageInfo } from '../agent/info'
 import type { PaperId } from '../brush/ids'
-import { carried } from './carry'
+import { carried, withOwnParts, type OwnParts } from './carry'
 import { PngTextError, withPngInfo, withPngPaper } from './png-info'
 
 export interface Finish {
@@ -13,6 +13,8 @@ export interface Finish {
   source?: Uint8Array | undefined
   info?: ImageInfo | undefined
   paper: PaperId
+  /** `bytes` is a recovery copy's PSD, which takes these (codec.ts, recoveryBytes) and no more */
+  own?: OwnParts | undefined
 }
 
 /** the finished file, or the damaged text chunk of `source` that refuses the save */
@@ -21,7 +23,9 @@ export function finish({
   source,
   info,
   paper,
+  own,
 }: Finish): { bytes: Uint8Array } | { damaged: string; message: string } {
+  if (own) return { bytes: withOwnParts(bytes, own) }
   const out = source ? carried(bytes, source) : bytes
   // a PNG by its bytes
   if (out[0] !== 0x89) return { bytes: out }

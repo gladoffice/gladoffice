@@ -150,10 +150,15 @@ describe('Code & Text compare', () => {
     expect(folds()).toEqual([])
     expect(document.activeElement).toBe(contents[1])
     expect(EditorView.findFromDOM(contents[1]!)!.state.selection.main.head).toBe(0)
-    // Escape there still closes the pane
+    // Escape there still closes the pane, and the text shows again before it takes the focus, as
+    // a browser gives a hidden element none
+    const body = host.querySelector<HTMLElement>('.code-body')!
+    const shown: string[] = []
+    body.addEventListener('focusin', () => shown.push(body.style.display))
     contents[1]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
     flushSync()
     expect(host.querySelector('.code-diff')).toBeNull()
+    expect(shown).toEqual([''])
     handle.dispose()
   })
 

@@ -34,6 +34,7 @@ vi.mock('../src/prefetch', () => ({
   downloadEditor: vi.fn(async () => {}),
 }))
 vi.mock('../src/versions/store', () => ({ versionStore: () => ({ record: f.record }) }))
+import { File as NodeFile } from 'node:buffer'
 import { strToU8 } from 'fflate'
 import { fsaHandle } from '../../../packages/platform/tests/fsa-memory'
 import { MemoryStorage } from '../../../packages/platform/tests/memory-storage'
@@ -63,7 +64,8 @@ function handleOf(name: string) {
     isSameEntry: async (other: { name?: string }) => other.name === name,
     getFile: async () => {
       if (hanging) return new Promise<never>(() => hanging!.push(name))
-      return new File([disk[name] ?? ''], name, { lastModified: 1 })
+      // jsdom's File has no stream()
+      return new NodeFile([disk[name] ?? ''], name, { lastModified: 1 })
     },
     createWritable: async () => {
       let pending: Uint8Array = new Uint8Array()

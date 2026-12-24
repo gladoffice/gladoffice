@@ -62,6 +62,11 @@ export interface OfficeFile {
    */
   saveAsFirst?: true
   /**
+   * A recovery copy in a fuller format than its file's: restored as a new document of the copy's
+   * own format, whatever the tab was named or the file opens in (docs/spec/shell.md, Restore).
+   */
+  asNew?: true
+  /**
    * A sound's recovery copy, a WAV, that holds what its own MP3, FLAC or Opus file has beside
    * the sound, so a tab restored from it saves in place (docs/spec/audio.md, Recovery); a WAV
    * copy without it (an older version's) never does so unasked.
@@ -342,6 +347,8 @@ export interface DesignBlank {
 export interface EditorSaveOptions {
   /** Recovery capture only; false or omission identifies a user save. */
   background?: boolean
+  /** With `background`: storage had no room for the last copy; the smallest the editor makes. */
+  small?: true
   /** A user Save As in this format (a `SaveFormat.id`); omission keeps the current one. */
   format?: string
   /**
@@ -694,10 +701,11 @@ export interface Platform {
      * A stored file. `ask`: the user opens it; one kept on disk only may ask for permission, says
      * why it cannot be read, and is stored again. `ask` and `disk`: as on disk now, if readable
      * unasked, else the copy. `quick` (`ask` too): not waiting for a drive that never answers.
+     * `signal` ends an `ask` that reads for long: what it then gives is not to be used.
      */
     get(
       id: string,
-      options?: { ask?: boolean; disk?: boolean; quick?: boolean },
+      options?: { ask?: boolean; disk?: boolean; quick?: boolean; signal?: AbortSignal },
     ): Promise<OfficeFile | undefined>
     /**
      * A tab restored from the last session takes its file's stored handle back, so `path`

@@ -294,12 +294,19 @@ export const he = {
   appDvNeedsIndexed:
     'עריכת אימות נתונים דורשת שגיליון זה יסיים תחילה את יצירת האינדקס — נסה שוב בעוד רגע.',
   appPivotSheetNoDuplicate: 'גיליון זה מכיל טבלת ציר — שכפולו אינו נתמך עדיין.',
+  appDuplicateObjects:
+    'גיליון זה מכיל כלי פריסה, פקדי טופס, אובייקטים מוטבעים או טבלה שנטענה משאילתה — שכפולו אינו נתמך עדיין.',
+  appDuplicateVisuals:
+    'העותק יציג את התרשימים, התמונות והצורות שלו לאחר שמירת חוברת העבודה ופתיחתה מחדש, כפי שהם כעת בקובץ.',
   appDuplicateScopedNames: 'גיליון זה מכיל שמות מוגדרים ברמת הגיליון — שכפולו אינו נתמך עדיין.',
   appMoveRowsColsUnsaved:
     'הזזת עמודות שלמות אינה ניתנת לשמירה עדיין בחוברות עבודה מיובאות — הזזת שורות שלמות כבר נתמכת.',
   appNoWorkbookOpen: 'אין חוברת עבודה פתוחה.',
   appDvListOptions: 'רשימה: {items}',
   appDvListFromRange: 'רשימה (מהטווח {range})',
+  appDvListTooLong:
+    'האפשרויות מכילות יחד יותר מ-{max} תווים, ו-Excel לא פותח קובץ כזה. יש להזין אותן בתאים ולבחור את הטווח הזה.',
+  appDvMessageTooLong: 'ההודעה יכולה להכיל {max} תווים, כמו ב-Excel. השאר לא נשמר.',
   appRuleBrokenRef: 'הפניה שבורה (#REF!) — כלל זה לעולם לא יחול',
   appApplyTxFailed: 'לא ניתן להחיל את הטרנזקציה.',
   appPreviewOtherWorkbook: 'התצוגה המקדימה שייכת לחוברת עבודה אחרת — צור חדשה.',
@@ -531,6 +538,8 @@ export const he = {
   appSavingEdits: 'שומר {count} עריכות…',
   appSaved: 'נשמר.',
   appSavingAs: 'שומר בתבנית {format}…',
+  appThreadsBecameNotes:
+    'שרשורי תגובות שנערכו נשמרו כהערות, ללא תאריכים וללא הסימון ”נפתר”: {count}',
   appSaveFailed: 'לא ניתן לשמור את חוברת העבודה.',
   appCfRuleUnsaveable: 'לא ניתן לשמור כלל עיצוב מותנה זה בקובץ xlsx — השתמשו בסוג כלל אחר.',
   appSaveErrX14Dv:

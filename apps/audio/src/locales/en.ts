@@ -137,6 +137,8 @@ export const en = {
   noMicrophone: 'The microphone is not available.',
   microphoneBlocked:
     'The browser blocked the microphone. Allow it for this site in the address bar, then press Record again.',
+  // a take that could not become a track and was not saved as a file; the reason follows
+  recordingNotKept: 'The recording was not kept.',
   aiEdited: 'Edited the sound ({count} operations)',
   aiEditRejected: 'Sound edit rejected',
   // the toolbar's status while a save encodes the sound (docs/spec/audio.md, Save)

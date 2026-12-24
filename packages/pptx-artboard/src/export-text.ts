@@ -21,8 +21,8 @@ import { fallbackRuns } from '@gladoffice/fonts/fallback'
 import { widthFamily } from '@gladoffice/fonts/width'
 import { SHOW_ACTIONS } from './show-links'
 import { emu, hexColor, ptFromPx } from './units'
-import { addEffects, effectXml } from './export-shapes'
-import { offset, rotate } from './export-paint'
+import { addEffects, colorXml, effectXml } from './export-shapes'
+import { offset, rotate, withOpacity } from './export-paint'
 
 /**
  * A run's `href` in the engine's encoding: `page:<id>` as `slide:N`, `show:<step>` as the
@@ -121,6 +121,8 @@ function writtenParagraph(
     runs: paragraph.runs.flatMap((run): TextRun[] => {
       const style = resolveStyle(el, run)
       const pt = ptFromPx(style.fontSize)
+      // PowerPoint fades a text box in its letters' colour
+      const color = withOpacity(style.color, el.opacity ?? 1)
       const written: TextRun = {
         text: run.text,
         // all caps is a run property in PowerPoint: the letters stay as typed
@@ -132,7 +134,8 @@ function writtenParagraph(
         italic: style.italic,
         underline: style.underline,
         strike: style.strike,
-        ...(hexColor(style.color) ? { color: hexColor(style.color)!.slice(0, 7) } : {}),
+        ...(color ? { color: color.slice(0, 7) } : {}),
+        ...(color?.length === 9 ? { colorNodeXml: colorXml(color)! } : {}),
         ...(style.letterSpacing ? { letterSpacing: style.letterSpacing * pt } : {}),
         // PowerPoint's own superscript and subscript offsets
         ...(style.baseline === 'super' ? { baseline: 30 } : {}),

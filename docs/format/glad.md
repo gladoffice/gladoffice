@@ -600,7 +600,8 @@ post 1080 × 1080.
   sequence), `hover` (websites and apps) and `scroll` (follows the scroll position).
   Optional: `easing`, `params` (the effect's own parameters), `split` (`line`, `word` or
   `grapheme`, for text), `byParagraph`, `path` (a motion path: SVG `M`, `L`, `C`, `Z`
-  commands), `sync` (the id of an element whose effect this one follows) and `sound`. The
+  commands), `sync` (the id of an element whose effect this one follows), `clickOn` (with `click`: the id of the
+  element of the same page a click on which starts it, not any click) and `sound`. The
   effects are the names in `ANIMATION_EFFECTS`
   (`packages/artboard/src/template-rules/animation-effects.mjs`): entrances such as
   `fade`, `fly-up`, `zoom`, `wipe`, `typewriter`, exits such as `fade-out` and

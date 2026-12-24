@@ -5,6 +5,7 @@ import type { FieldDisplay, Run, TableModel, TextboxDisplay } from '@gladoffice/
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import { runsToInline } from './editor/convert/to-pm-inline'
 import { tableModelToPmNode } from './editor/convert/to-pm'
+import { joinDeletedMarks } from './editor/revision-fields'
 import { leftOutSplitter } from './editor/left-out'
 import { formatNoteNumber, type NoteKind } from './note-format'
 
@@ -40,7 +41,7 @@ function inParagraphs(node: ContentNode): ContentNode[] {
     return (tableModelToPmNode(node.attrs?.model as TableModel).content ?? []).map((row) =>
       paragraph(
         (row.content ?? []).flatMap((cell) => childrenOf(cell).map((para) => para.content ?? [])),
-        isDeleted(row) ? { blockRevision: { kind: 'del' } } : {},
+        isDeleted(row) ? { rowRevision: { kind: 'del' } } : {},
       ),
     )
   if (node.type === 'docCellBoxes')
@@ -94,9 +95,13 @@ export function readerContent<T extends ContentNode>(node: T): T {
   if (!node.content) return node
   return {
     ...node,
-    content: childrenOf(node)
-      .filter((child) => !isHidden(child) && !isDeleted(child))
-      .map(readerContent),
+    content: joinDeletedMarks(
+      childrenOf(node)
+        .filter((child) => !isHidden(child) && !isDeleted(child))
+        .map(readerContent),
+      (block) => !block.content?.length,
+      (first, next) => ({ ...next, content: [...(first.content ?? []), ...(next.content ?? [])] }),
+    ),
   }
 }
 

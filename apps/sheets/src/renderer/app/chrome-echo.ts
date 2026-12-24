@@ -7,7 +7,7 @@ import {
   applyChartStateEdit,
   chartSupportsDataLabels,
 } from '@gladoffice/xlsx-gateway/domain/chart-visual'
-import { canReplaceSeries } from '@gladoffice/sheets-core/chart-series'
+import { seriesReplaceable } from '@gladoffice/sheets-core/chart-series'
 import type { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
 import type { WorkbookVisualObject } from '../../shared/desktop-api'
 import type { ChartDialogKind } from '../WorkbookVisuals'
@@ -50,6 +50,7 @@ export function selectedChartEcho(deps: SelectedChartEchoDeps) {
       hasAxes: currentType !== null && !isPie,
       // A pending conversion always lands on a labelable family.
       canLabel: pending?.chartType !== undefined || chartSupportsDataLabels(live.chart.chartTypes),
+      seriesFixed: !seriesReplaceable(live.chart.chartTypes),
       seriesCount: currentChart.series.length,
       categoryCount: currentChart.series[0]?.categories.length ?? 0,
       series: currentChart.series,
@@ -114,7 +115,7 @@ export function chartDialogTargetEcho(deps: ChartDialogTargetEchoDeps) {
     return {
       visualId: live.id,
       chart: applyChartStateEdit(live.chart, pending),
-      supported: canReplaceSeries(live.chart.chartTypes),
+      supported: seriesReplaceable(live.chart.chartTypes),
     }
   })()
 }

@@ -5,6 +5,8 @@ import { renderSvelte, cleanupSvelte } from './svelte-render';
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props';
 import { afterEach, expect, it, vi } from 'vitest';
 import FormFillControls from '@/web-svelte/FormFillControls.svelte';
+import FormFillControl from '@/app/components/stage/FormFillControl.svelte';
+import { FIELD, FIELD_FLAG, type FormField } from '@/engine/pdfium/forms';
 const labels = {
   previous: 'Previous field',
   next: 'Next field',
@@ -59,4 +61,23 @@ it('form controls route finish and flat marks and disable unavailable actions', 
     initial.busy = true;
   });
   for (const button of view.getAllByRole('button')) expect(button).toBeDisabled();
+});
+it('a password field of several lines hides its text and keeps its lines', () => {
+  const shown = (flags: number) => {
+    const field = { type: FIELD.TEXTFIELD, index: 0, name: 'f', flags, value: 'one\ntwo' };
+    const view = renderSvelte(FormFillControl, {
+      field: { alternateName: '', readOnly: false, checked: false, ...field } as FormField,
+      pageIndex: 0,
+      style: '',
+      zoom: 1,
+      signatureTarget: null,
+    });
+    const area = view.container.querySelector('textarea')!;
+    expect(area.value).toBe('one\ntwo');
+    const secret = area.classList.contains('secret');
+    cleanupSvelte();
+    return secret;
+  };
+  expect(shown(FIELD_FLAG.MULTILINE | FIELD_FLAG.PASSWORD)).toBe(true);
+  expect(shown(FIELD_FLAG.MULTILINE)).toBe(false);
 });

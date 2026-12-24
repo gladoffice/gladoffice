@@ -90,6 +90,7 @@ export default {
   transport: 'Odtwarzanie',
   microphoneBlocked:
     'Przeglądarka zablokowała mikrofon. Zezwól na niego dla tej witryny na pasku adresu, a następnie ponownie naciśnij Nagrywaj.',
+  recordingNotKept: 'Nagranie nie zostało zachowane.',
   savedAsWav:
     'Ta przeglądarka nie może zapisywać plików {format}; dźwięk zostanie zapisany jako {name}.',
   damaged: 'Plik {name} jest pusty lub uszkodzony.',
