@@ -147,6 +147,8 @@ export const de = {
   appNoComments: 'Dieses Dokument enthält keine Kommentare',
   appAllRevisionsAccepted: 'Alle Änderungen angenommen',
   appAllRevisionsRejected: 'Alle Änderungen abgelehnt',
+  appRevisionsLeft:
+    'Fertig, aber einige nachverfolgte Änderungen bleiben in der Datei, etwa an Absatzmarken oder an der Tabellenformatierung. Sie können sie in Word annehmen oder ablehnen.',
   appNoRevisionsToHandle: 'Keine nachverfolgten Änderungen zu verarbeiten',
   appProtectTitle: 'Dokument schützen',
   appProtectSecurity: 'Sicherheit',

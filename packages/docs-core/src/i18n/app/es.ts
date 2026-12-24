@@ -146,6 +146,8 @@ export const es = {
   appNoComments: 'Este documento no tiene comentarios',
   appAllRevisionsAccepted: 'Se aceptaron todos los cambios',
   appAllRevisionsRejected: 'Se rechazaron todos los cambios',
+  appRevisionsLeft:
+    'Hecho, pero algunos cambios registrados siguen en el archivo, como los de las marcas de párrafo o el formato de tabla. Puedes aceptarlos o rechazarlos en Word.',
   appNoRevisionsToHandle: 'No hay cambios registrados para procesar',
   appProtectTitle: 'Proteger documento',
   appProtectSecurity: 'Seguridad',

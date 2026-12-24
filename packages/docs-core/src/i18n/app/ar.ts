@@ -138,6 +138,8 @@ export const ar = {
   appNoComments: 'لا توجد تعليقات في هذا المستند',
   appAllRevisionsAccepted: 'تم قبول كل التغييرات',
   appAllRevisionsRejected: 'تم رفض كل التغييرات',
+  appRevisionsLeft:
+    'تم، لكن تبقى في الملف بعض التغييرات المتعقبة، مثل التغييرات على علامات الفقرة أو تنسيق الجدول. يمكنك قبولها أو رفضها في Word.',
   appNoRevisionsToHandle: 'لا توجد تغييرات متعقبة للمعالجة',
   appProtectTitle: 'حماية المستند',
   appProtectSecurity: 'الأمان',

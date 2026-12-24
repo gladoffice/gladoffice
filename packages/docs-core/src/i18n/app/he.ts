@@ -137,6 +137,8 @@ export const he = {
   appNoComments: 'במסמך זה אין הערות',
   appAllRevisionsAccepted: 'כל השינויים התקבלו',
   appAllRevisionsRejected: 'כל השינויים נדחו',
+  appRevisionsLeft:
+    'בוצע, אבל חלק מהשינויים במעקב נשארים בקובץ, למשל שינויים בסימני פסקה או בעיצוב טבלה. אפשר לקבל או לדחות אותם ב-Word.',
   appNoRevisionsToHandle: 'אין שינויים במעקב לטיפול',
   appProtectTitle: 'הגנה על המסמך',
   appProtectSecurity: 'אבטחה',

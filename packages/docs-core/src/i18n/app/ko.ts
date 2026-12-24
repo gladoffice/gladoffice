@@ -150,6 +150,8 @@ export const ko = {
   // Revisions / protection
   appAllRevisionsAccepted: '모든 변경 내용을 적용했습니다',
   appAllRevisionsRejected: '모든 변경 내용을 거부했습니다',
+  appRevisionsLeft:
+    '완료했지만 단락 기호나 표 서식의 변경처럼 일부 변경 내용은 파일에 남아 있습니다. Word에서 적용하거나 거부할 수 있습니다.',
   appNoRevisionsToHandle: '처리할 변경 내용이 없습니다',
   appProtectTitle: '문서 보호',
   appProtectSecurity: '보안',

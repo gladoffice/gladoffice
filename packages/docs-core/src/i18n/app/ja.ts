@@ -150,6 +150,8 @@ export const ja = {
   // Revisions / protection
   appAllRevisionsAccepted: 'すべての変更を承諾しました',
   appAllRevisionsRejected: 'すべての変更を元に戻しました',
+  appRevisionsLeft:
+    '完了しましたが、段落記号や表の書式の変更など、一部の変更履歴はファイルに残っています。これらはWordで承諾するか、元に戻すことができます。',
   appNoRevisionsToHandle: '処理する変更履歴はありません',
   appProtectTitle: '文書の保護',
   appProtectSecurity: 'セキュリティ',

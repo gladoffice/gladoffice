@@ -143,6 +143,8 @@ export const pt = {
   appNoComments: 'Este documento não tem comentários',
   appAllRevisionsAccepted: 'Todas as alterações aceitas',
   appAllRevisionsRejected: 'Todas as alterações rejeitadas',
+  appRevisionsLeft:
+    'Concluído, mas algumas alterações controladas continuam no arquivo, como as de marcas de parágrafo ou de formatação de tabela. Você pode aceitá-las ou rejeitá-las no Word.',
   appNoRevisionsToHandle: 'Nenhuma alteração controlada a processar',
   appProtectTitle: 'Proteger documento',
   appProtectSecurity: 'Segurança',

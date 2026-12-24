@@ -147,6 +147,8 @@ export const fr = {
   appNoComments: 'Ce document ne contient aucun commentaire',
   appAllRevisionsAccepted: 'Toutes les modifications ont été acceptées',
   appAllRevisionsRejected: 'Toutes les modifications ont été refusées',
+  appRevisionsLeft:
+    'Terminé, mais certaines modifications suivies restent dans le fichier, par exemple sur les marques de paragraphe ou la mise en forme des tableaux. Vous pouvez les accepter ou les refuser dans Word.',
   appNoRevisionsToHandle: 'Aucune modification suivie à traiter',
   appProtectTitle: 'Protéger le document',
   appProtectSecurity: 'Sécurité',

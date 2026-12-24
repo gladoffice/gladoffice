@@ -144,6 +144,8 @@ export const it = {
   appNoComments: 'Questo documento non contiene commenti',
   appAllRevisionsAccepted: 'Tutte le modifiche accettate',
   appAllRevisionsRejected: 'Tutte le modifiche rifiutate',
+  appRevisionsLeft:
+    'Fatto, ma nel file restano alcune revisioni, per esempio ai segni di paragrafo o alla formattazione delle tabelle. Puoi accettarle o rifiutarle in Word.',
   appNoRevisionsToHandle: 'Nessuna revisione da elaborare',
   appProtectTitle: 'Proteggi documento',
   appProtectSecurity: 'Sicurezza',
