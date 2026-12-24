@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The list, tab-stop, row-height, cover-page and arrange ops' signatures, guide recipes, checks
+ * The field, list, tab-stop, row-height, cover-page and arrange ops' signatures, guide recipes, checks
  * and changes, loaded on use as one module (`docs-text`; more-op-catalog.ts lists their names
  * and keys from first open; docs/spec/docs-shared-agent.md, List numbering).
  */
@@ -12,10 +12,12 @@ import { COVER_PAGE_RUN, COVER_PAGE_SIGNATURE } from './cover-op'
 import { ARRANGE_RUN, ARRANGE_SIGNATURE } from './arrange-op'
 import { DELETE_BOOKMARK_RUN, DELETE_BOOKMARK_SIGNATURE } from './bookmark-delete-op'
 import { FIND_REPLACE_RUN } from './find-replace-op'
+import { FIELD_OP_RUNS, FIELD_OP_SIGNATURES } from './field-ops'
 
 export * as PICTURE_PLACE from '../editor/picture-place'
 
 export const MORE_OP_RUNS: Record<string, MoreOpRun> = {
+  ...FIELD_OP_RUNS,
   ...LIST_OP_RUNS,
   ...TAB_OP_RUNS,
   ...TABLE_ROW_OP_RUNS,
@@ -29,6 +31,7 @@ const LEVEL_SIGNATURE =
   'format?: "decimal"|"upperRoman"|"lowerLetter"|"bullet"|… (the number style of the list level: any of the define dialogs\'), text?: "%1." (any level text; %1…%9 = level counters; a bullet\'s symbol), start?: n(count ≥0), indentLeft?, hanging?: twips(any)|"0.5in"'
 
 export const MORE_OP_SIGNATURES: Record<string, string> = {
+  ...FIELD_OP_SIGNATURES,
   setListLevel:
     '{ op: "setListLevel", target, level: n(0-8; 0 = top level, as docs read shows) }  // Change List Level: list items of the target move to that level; other blocks are left alone',
   defineList: `{ op: "defineList", target | headings: true, levels: [{ ${LEVEL_SIGNATURE} }] (1-9, level 0 first) }  // Define New Multilevel List / Number Format: a new list definition; the target paragraphs become its items (list items keep their level, paragraphs start at 0, headings are skipped); levels not given continue the last one's format one indent step deeper. headings: true (no target) numbers the headings instead (1, 1.1, 1.1.1): level n is linked to the heading n+1 style, so every heading of those levels is numbered, later ones too (Word's "Link level to style")`,

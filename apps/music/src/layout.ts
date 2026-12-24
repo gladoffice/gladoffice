@@ -43,6 +43,8 @@ import {
 export const MARGIN = 16
 const CLEF_KEY = 44
 const ACCIDENTAL = 11
+/** a notehead and the least space around it */
+const HEAD = 14
 const TIME = 28
 const SPACE: Record<number, number> = { 64: 20, 32: 22, 16: 24, 8: 28, 4: 36, 2: 46, 1: 56 }
 export type BarMarks = Omit<Bar, 'notes' | 'patterns' | 'chords' | 'key' | 'timeSig' | 'partial'>
@@ -201,7 +203,35 @@ function natural(bar: FlowBar): number {
     ),
   )
   // A sparse long bar still occupies more rhythmic space than a pickup or a 3/4 bar.
-  return 28 + Math.max(rhythm, sungBeats(bar), (34 * bar.ticks) / TICKS_PER_QUARTER)
+  return (
+    28 + Math.max(rhythm, sungBeats(bar), signedBeats(bar), (34 * bar.ticks) / TICKS_PER_QUARTER)
+  )
+}
+
+/** The least room the bar's beats need for their noteheads and the accidentals beside them. */
+function signedBeats(bar: FlowBar): number {
+  const key = parseKey(bar.key) ?? parseKey('C major')!
+  const beats = new Map<string, number>()
+  for (const events of bar.events) {
+    // the note each line and space holds in the bar, else the key's
+    const held = new Map<string, string>()
+    const signs = new Map<string, number>()
+    timeOrder(events).forEach(({ event: e, start }, i) => {
+      const at = `${beatKey(start)}/${e.grace ? i : ''}`
+      let count = signs.get(at) ?? 0
+      for (const p of e.perc ? [] : (e.pitches ?? [])) {
+        const { letter, octave, alt } = spell(p, key)
+        const name = 'CDEFGAB'[letter] + (alt < 0 ? 'b' : '#').repeat(Math.abs(alt))
+        const place = `${letter}/${octave}`
+        if ((held.get(place) ?? key.scale.find((n) => n[0] === name[0])) !== name) count++
+        held.set(place, name)
+      }
+      signs.set(at, count)
+      beats.set(at, Math.max(beats.get(at) ?? 0, HEAD + count * ACCIDENTAL))
+    })
+  }
+  const needed = [...beats.values()].reduce((sum, w) => sum + w, 0)
+  return needed > beats.size * HEAD ? needed : 0
 }
 
 /**
@@ -299,16 +329,17 @@ export function flowSystems(
       : 0) +
     (changedTime(i) ? TIME : 0) +
     (b.marks.repeatStart ? 16 : 0)
+  const rooms = new Map(bars.map((bar) => [bar, natural(bar)]))
   const systems: FlowBar[][] = []
   let row: FlowBar[] = [],
     used = 0
   bars.forEach((bar, i) => {
-    let need = natural(bar) + heading(bar, i, !row.length)
+    let need = rooms.get(bar)! + heading(bar, i, !row.length)
     if (row.length && used + need > usable) {
       systems.push(row)
       row = []
       used = 0
-      need = natural(bar) + heading(bar, i, true)
+      need = rooms.get(bar)! + heading(bar, i, true)
     }
     used += need
     row.push(bar)
@@ -324,7 +355,7 @@ export function flowSystems(
   const ottavaIn: StaffSpec['ottavaIn'][] = staves.map(() => undefined)
   const trillIn: NonNullable<StaffSpec['trillIn']>[] = staves.map(() => [])
   return systems.map((row, s) => {
-    const widths = row.map((b, i) => natural(b) + heading(b, bars.indexOf(b), i === 0))
+    const widths = row.map((b, i) => rooms.get(b)! + heading(b, bars.indexOf(b), i === 0))
     const total = widths.reduce((a, b) => a + b, 0)
     const scale = s === systems.length - 1 && total < usable * fillLast ? 1 : usable / total
     let x = MARGIN

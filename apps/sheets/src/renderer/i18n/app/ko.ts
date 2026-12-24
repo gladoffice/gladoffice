@@ -292,6 +292,10 @@ export const ko = {
     '수식을 기록했습니다 — 파일에는 저장되지만, 이 큰 통합 문서는 부분 스트리밍 방식으로 로드되어 화면의 결과가 불완전할 수 있습니다.',
   appFormulaTooExpensive:
     '이 수식은 큰 범위를 요소마다 평가하므로 계산으로 앱이 멈춥니다 — 취소되었습니다. 참조 범위를 줄인 뒤 다시 시도하세요.',
+  appMergeCleared:
+    '병합하면 첫 번째 값만 유지됩니다. {count, plural, other {셀 #개}}를 지웠습니다. 실행 취소하면 값이 복원됩니다.',
+  appMergeClearedNoUndo:
+    '병합하면 첫 번째 값만 유지됩니다. {count, plural, other {셀 #개}}를 지웠습니다. 작업이 너무 커서 실행 취소할 수 없습니다.',
   appPivotSheetNoStructural: '이 시트에는 피벗 테이블이 있어 아직 구조 변경을 지원하지 않습니다.',
   appPivotSourceNoStructural:
     '피벗 테이블은 이 시트에서 데이터를 가져옵니다 — 여기서는 행, 열, 셀을 삽입하거나 삭제할 수 없습니다. 값은 그 자리에서 변경하거나, 다른 시트에 복사본을 만들어 작업하세요.',
@@ -409,6 +413,7 @@ export const ko = {
   appSelectTargetCellFirst: '먼저 대상 셀을 선택하십시오.',
   appConsolidateBadRef: '참조가 잘못되었습니다: {ref}.',
   appNoSheetNamed: '"{name}"(이)라는 이름의 시트가 없습니다.',
+  appSheetNameChanged: 'Excel에서는 그 시트 이름을 사용할 수 없습니다. 이제 이름은 “{name}”입니다.',
   appConsolidateEmptySources: '원본 영역이 모두 비어 있습니다.',
   appConsolidateOverlap: '출력 영역이 원본 영역과 겹칩니다 — 다른 대상 셀을 선택하십시오.',
   appConsolidateWriteFailed: '통합 결과를 쓸 수 없습니다.',
@@ -593,7 +598,15 @@ export const ko = {
   appSaved: '저장했습니다.',
   appSavingAs: '{format} 형식으로 저장하는 중…',
   appThreadsBecameNotes:
-    '편집한 댓글 스레드는 날짜와 ‘해결됨’ 표시 없이 메모로 저장되었습니다: {count}',
+    '편집한 메모 스레드는 날짜와 ‘해결됨’ 표시 없이 노트로 저장되었습니다: {count}',
+  appFormulaTooLong:
+    'Excel 수식에는 최대 8,192자까지 넣을 수 있습니다. 이 수식은 입력되지 않았습니다.',
+  appCellTextCut:
+    'Excel 셀 하나에는 최대 32,767자까지 넣을 수 있습니다. 텍스트는 그 지점에서 잘렸으며 텍스트 안의 서식은 제외되었습니다.',
+  appHfTooLong:
+    '왼쪽, 가운데, 오른쪽 부분은 필드 코드를 포함해 합계 255자까지 넣을 수 있습니다. 그중 하나를 줄이세요.',
+  appSaveErrAt:
+    'Excel 파일에는 {place}에 있는 내용을 담을 수 없어 통합 문서를 저장하지 않았습니다. 해당 내용을 변경하거나 실행 취소한 뒤 다시 저장하세요.',
   appSaveFailed: '통합 문서를 저장할 수 없습니다.',
   appCfRuleUnsaveable:
     '이 조건부 서식 규칙은 xlsx로 저장할 수 없습니다 — 다른 규칙 유형을 사용하십시오.',

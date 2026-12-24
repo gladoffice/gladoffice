@@ -310,6 +310,10 @@ export const it = {
     'Formula registrata — verrà salvata nel file, ma il risultato sullo schermo potrebbe essere incompleto perché questa cartella di lavoro di grandi dimensioni viene caricata parzialmente in streaming.',
   appFormulaTooExpensive:
     "Questa formula valuta un intervallo ampio per ogni elemento: il calcolo bloccherebbe l'app ed è stato annullato. Riduci l'intervallo di riferimento e riprova.",
+  appMergeCleared:
+    'L’unione conserva solo il primo valore. {count, plural, one {# cella svuotata} many {# di celle svuotate} other {# celle svuotate}}. Annulla ripristina i valori.',
+  appMergeClearedNoUndo:
+    'L’unione conserva solo il primo valore. {count, plural, one {# cella svuotata} many {# di celle svuotate} other {# celle svuotate}}. L’operazione è troppo grande per essere annullata.',
   appPivotSheetNoStructural:
     'Questo foglio contiene una tabella pivot — le modifiche strutturali non sono ancora supportate.',
   appPivotSourceNoStructural:
@@ -434,6 +438,7 @@ export const it = {
   appSelectTargetCellFirst: 'Seleziona prima la cella di destinazione.',
   appConsolidateBadRef: 'Riferimento non valido: {ref}.',
   appNoSheetNamed: 'Nessun foglio denominato "{name}".',
+  appSheetNameChanged: 'Excel non accetta quel nome di foglio. Ora è «{name}».',
   appConsolidateEmptySources: 'Le aree di origine sono vuote.',
   appConsolidateOverlap:
     "L'area di output si sovrappone a un'area di origine — scegli un'altra cella di destinazione.",
@@ -623,6 +628,14 @@ export const it = {
   appSavingAs: 'Salvataggio in {format}…',
   appThreadsBecameNotes:
     'Le discussioni dei commenti modificate sono state salvate come note, senza le date e il contrassegno «risolto»: {count}',
+  appFormulaTooLong:
+    'Excel accetta al massimo 8.192 caratteri in una formula. Questa non è stata inserita.',
+  appCellTextCut:
+    'Excel contiene al massimo 32.767 caratteri in una cella. Il testo è stato troncato in quel punto e la formattazione al suo interno è stata esclusa.',
+  appHfTooLong:
+    'Le parti sinistra, centrale e destra possono contenere in tutto 255 caratteri, inclusi i codici di campo. Accorciane una.',
+  appSaveErrAt:
+    'La cartella di lavoro non è stata salvata perché un file Excel non può contenere ciò che si trova in {place}. Modificalo o annullalo, poi salva di nuovo.',
   appSaveFailed: 'Impossibile salvare la cartella di lavoro.',
   appCfRuleUnsaveable:
     'Questa regola di formattazione condizionale non può essere salvata in xlsx — usa un altro tipo di regola.',

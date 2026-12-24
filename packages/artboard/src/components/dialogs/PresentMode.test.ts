@@ -109,8 +109,7 @@ describe('present mode', () => {
     expect(played).toEqual(['coin'])
     // the click plays the effect, and its sound as it starts
     key('ArrowRight')
-    await new Promise((r) => setTimeout(r, 20))
-    expect(played).toEqual(['coin', 'pop'])
+    await vi.waitFor(() => expect(played).toEqual(['coin', 'pop']))
     key('ArrowRight')
     key('ArrowLeft')
     expect(played).toEqual(['coin', 'pop'])

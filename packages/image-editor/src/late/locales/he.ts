@@ -272,5 +272,6 @@ export default {
   lossComps: 'קומפוזיציות שכבות',
   lossMotion: 'הווידאו של התמונה בתנועה',
   lossHdr: 'השמירה משמיטה את מפת ההגבר של HDR, ולכן התמונה נראית פחות בהירה במסך HDR.',
+  restoredFlat: 'שוחזר מעותק שחזור. שכבות ההתאמה הבאות הן כעת פיקסלים: {layers}',
   lossColors: 'צבעים שמחוץ ל-sRGB הומרו ל-sRGB; השמירה כותבת את הצבעים המומרים.',
 } satisfies Record<keyof typeof en, string>

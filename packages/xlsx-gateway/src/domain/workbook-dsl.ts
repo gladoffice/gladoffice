@@ -20,6 +20,13 @@ import {
   rangeCellCount,
 } from './cell-address'
 import { replaceOccurrences } from '../glad/occurrences'
+import {
+  CELL_LIMIT_ERROR,
+  fitsCell,
+  fitsFormula,
+  headerFooterFits,
+  isReservedSheetName,
+} from '../glad/excel-limits'
 import { computeSortChanges } from './sort-range'
 import { MAX_THEN_BY, sortKeys, sortKeysLabel } from '../glad/sort-keys'
 import {
@@ -94,7 +101,8 @@ const sheetNameSchema = z
   .trim()
   .min(1)
   .max(31)
-  .refine((name) => !/[:\\/?*[\]]/.test(name))
+  .refine((name) => !/[:\\/?*[\]]|^'|'$/.test(name))
+  .refine((name) => !isReservedSheetName(name), 'Excel keeps the sheet name History for itself.')
 const hexColorSchema = z
   .string()
   .trim()
@@ -151,12 +159,13 @@ const fillPatchSchema = z
     'pattern fill {pattern: solid|lightGray|darkHorizontal|…, fg, bg?} or gradient {gradient: {angle?, stops: [{position 0..1, color}]}}; wins over fillColor',
   )
 const cellScalarSchema = z.union([z.string(), z.number().finite(), z.boolean(), z.null()])
+const newCellValueSchema = cellScalarSchema.refine(fitsCell, CELL_LIMIT_ERROR)
 
 const setCellSchema = z.object({
   op: z.literal('set_cell'),
   sheetId: z.string().min(1),
   address: cellAddressSchema,
-  value: cellScalarSchema,
+  value: newCellValueSchema,
   expectedValue: cellScalarSchema.optional(),
 })
 
@@ -185,7 +194,7 @@ const setRangeSchema = z.object({
   sheetId: z.string().min(1),
   start: cellAddressSchema.optional(),
   range: cellRangeSchema.optional(),
-  values: z.array(z.array(cellScalarSchema).min(1).max(100)).min(1).max(500),
+  values: z.array(z.array(newCellValueSchema).min(1).max(100)).min(1).max(500),
 })
 
 const clearRangeSchema = z.object({
@@ -1082,11 +1091,13 @@ const setDataValidationSchema = z.object({
 // Print/page-layout settings; saved into the file, mirroring the Page Layout
 // ribbon. At least one setting required (checked at expansion). scale and
 // fitToWidth/fitToHeight are mutually exclusive.
-const headerFooterPartsSchema = z.object({
-  left: z.string().max(255).optional(),
-  center: z.string().max(255).optional(),
-  right: z.string().max(255).optional(),
-})
+const headerFooterPartsSchema = z
+  .object({
+    left: z.string().max(255).optional(),
+    center: z.string().max(255).optional(),
+    right: z.string().max(255).optional(),
+  })
+  .refine(headerFooterFits, 'The parts can hold 255 characters together, with &L, &C and &R.')
 
 /// "1:3", "A:B" or "A:B,1:3"; the refine also runs on unparseable input, so it must not throw.
 const isValidPrintTitles = (value: string): boolean => {
@@ -1206,7 +1217,7 @@ const moveSheetSchema = z.object({
 const addDefinedNameSchema = z.object({
   op: z.literal('add_defined_name'),
   name: z.string().regex(/^[\p{L}_\\][\p{L}\p{N}_.\\]{0,254}$/u),
-  ref: z.string().min(1).max(8192),
+  ref: z.string().min(1).max(8192).refine(fitsFormula, CELL_LIMIT_ERROR),
 })
 
 const deleteDefinedNameSchema = z.object({

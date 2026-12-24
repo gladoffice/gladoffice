@@ -8,6 +8,7 @@ import {
   exportMarkdownFile,
   type MarkdownDiagnostic,
 } from '../renderer/markdown-files'
+import { INVALID_BYTES } from '../renderer/markdown-metadata'
 import type { MarkdownSessionAdapter } from './markdown-session'
 import { importHtml } from '../renderer/html-import'
 
@@ -27,6 +28,8 @@ export function createTextFormatAdapter(format: 'txt' | 'html'): MarkdownSession
           ? await importHtml(decoded.text)
           : await importMarkdownFile(encodeText('', 'utf-8', false))
       if (!imported.ok) return imported
+      if (decoded.lossy)
+        imported.diagnostics.push({ code: INVALID_BYTES, path: '', severity: 'warning' })
       imported.source.encoding = decoded.encoding
       imported.source.bom = decoded.bom
       imported.source.newline =

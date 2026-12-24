@@ -283,6 +283,13 @@ export const en = {
     'Formula recorded — it saves to the file, but the on-screen result may be incomplete because this large workbook streams partially.',
   appFormulaTooExpensive:
     'This formula evaluates a large range once per element — the computation would freeze the app, so it was cancelled. Narrow the referenced range and try again.',
+  appFormulaTooLong: 'Excel takes at most 8,192 characters in a formula. This one was not entered.',
+  appCellTextCut:
+    'Excel holds at most 32,767 characters in a cell. The text was cut there, and formats inside it were left out.',
+  appMergeCleared:
+    'Merging keeps only the first value. {count, plural, one {# cell} other {# cells}} cleared. Undo brings the values back.',
+  appMergeClearedNoUndo:
+    'Merging keeps only the first value. {count, plural, one {# cell} other {# cells}} cleared. This is too large to undo.',
   appPivotSheetNoStructural:
     'This sheet contains a PivotTable — structural changes are not supported yet.',
   appPivotSourceNoStructural:
@@ -400,6 +407,7 @@ export const en = {
   appSelectTargetCellFirst: 'Select the target cell first.',
   appConsolidateBadRef: 'Not a valid reference: {ref}.',
   appNoSheetNamed: 'No sheet named "{name}".',
+  appSheetNameChanged: 'Excel does not take that sheet name. It is now "{name}".',
   appConsolidateEmptySources: 'The source areas are empty.',
   appConsolidateOverlap: 'The output area overlaps a source area — pick another target cell.',
   appConsolidateWriteFailed: 'Unable to write the consolidation.',
@@ -546,6 +554,8 @@ export const en = {
   appSelectRepeatRows: 'Select the rows to repeat first.',
   appRowsRepeat: 'Rows {rows} repeat on every printed page',
   appHfNeedsFile: 'Open an XLSX file first — headers and footers save into the file.',
+  appHfTooLong:
+    'The left, center and right parts can hold 255 characters together, with their field codes. Shorten one of them.',
   appActiveSheetUnavailable: 'The active sheet is unavailable.',
   appHfUpdated: 'Header & footer updated — save with ⌘S.',
   appPdfNeedsFullLoad: 'PDF export needs the fully loaded workbook — wait for loading to finish.',
@@ -600,6 +610,8 @@ export const en = {
   appThreadsBecameNotes:
     'Edited comment threads were saved as notes, without dates and the “resolved” mark: {count}',
   appSaveFailed: 'Unable to save the workbook.',
+  appSaveErrAt:
+    'The workbook was not saved, as an Excel file cannot hold what is at {place}. Change or undo that, then save again.',
   appCfRuleUnsaveable:
     'This conditional formatting rule cannot be saved to xlsx — switch to another rule type.',
   appSaveErrX14Dv:

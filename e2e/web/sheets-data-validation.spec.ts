@@ -7,7 +7,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import JSZip from 'jszip'
 import { fallbackFileApis } from './helpers'
 import { cell, openSheet } from './sheets-helpers'
-import { api } from './sheets-nightly-helpers'
+import { api, ribbonControl } from './sheets-nightly-helpers'
 
 test.use({ serviceWorkers: 'block' })
 
@@ -129,7 +129,9 @@ test('the panel says that a message over 255 characters is cut', async ({ page }
   const path = test.info().outputPath('regions.xlsx')
   await writeFile(path, await workbook())
   const frame = await openSheet(page, path)
-  await api(frame, "api.executeCommand('data-validation.operation.open-validation-panel', {})")
+  // at once: the ribbon answers before the grid has drawn, and the panel must not come up empty
+  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'Data', exact: true }).click()
+  await (await ribbonControl(frame, 'ribbon.dv-open')).click()
   await frame.getByText('A1:A5', { exact: true }).click()
   const detail = frame.locator('[data-u-comp="data-validation-detail"]')
   await detail.getByText('Advanced options').click()

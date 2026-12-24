@@ -303,6 +303,10 @@ export const nl = {
     'Formule vastgelegd — wordt in het bestand opgeslagen, maar het resultaat op het scherm kan onvolledig zijn omdat deze grote werkmap gedeeltelijk streamend wordt geladen.',
   appFormulaTooExpensive:
     'Deze formule evalueert een groot bereik per element — de berekening zou de app laten vastlopen, dus is deze geannuleerd. Verklein het bereik en probeer het opnieuw.',
+  appMergeCleared:
+    'Bij samenvoegen blijft alleen de eerste waarde behouden. {count, plural, one {# cel} other {# cellen}} gewist. Met Ongedaan maken komen de waarden terug.',
+  appMergeClearedNoUndo:
+    'Bij samenvoegen blijft alleen de eerste waarde behouden. {count, plural, one {# cel} other {# cellen}} gewist. Dit is te groot om ongedaan te maken.',
   appPivotSheetNoStructural:
     'Dit werkblad bevat een draaitabel — structuurwijzigingen worden nog niet ondersteund.',
   appPivotSourceNoStructural:
@@ -428,6 +432,7 @@ export const nl = {
   appSelectTargetCellFirst: 'Selecteer eerst de doelcel.',
   appConsolidateBadRef: 'Geen geldige verwijzing: {ref}.',
   appNoSheetNamed: 'Geen werkblad met de naam "{name}".',
+  appSheetNameChanged: 'Excel accepteert die bladnaam niet. De naam is nu ‘{name}’.',
   appConsolidateEmptySources: 'De brongebieden zijn leeg.',
   appConsolidateOverlap: 'Het uitvoergebied overlapt een brongebied — kies een andere doelcel.',
   appConsolidateWriteFailed: 'Kan de consolidatie niet schrijven.',
@@ -621,6 +626,14 @@ export const nl = {
   appSavingAs: 'Opslaan als {format}…',
   appThreadsBecameNotes:
     'Bewerkte opmerkingenthreads zijn opgeslagen als notities, zonder datums en de markering ‘opgelost’: {count}',
+  appFormulaTooLong:
+    'Excel staat maximaal 8.192 tekens in een formule toe. Deze is niet ingevoerd.',
+  appCellTextCut:
+    'Excel kan maximaal 32.767 tekens in een cel bevatten. De tekst is daar afgekapt en de opmaak binnen de tekst is weggelaten.',
+  appHfTooLong:
+    'Het linker-, middelste en rechterdeel kunnen samen 255 tekens bevatten, inclusief hun veldcodes. Maak een ervan korter.',
+  appSaveErrAt:
+    'De werkmap is niet opgeslagen, omdat een Excel-bestand niet kan bevatten wat op {place} staat. Wijzig dat of maak het ongedaan en sla opnieuw op.',
   appSaveFailed: 'Kan de werkmap niet opslaan.',
   appCfRuleUnsaveable:
     'Deze regel voor voorwaardelijke opmaak kan niet in xlsx worden opgeslagen — gebruik een ander regeltype.',

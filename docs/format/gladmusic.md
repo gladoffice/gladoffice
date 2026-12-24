@@ -680,7 +680,7 @@ file (`sections[0].bars[3].melody`) and the token. It refuses:
   not increase, `tempoAt` positions that do not increase or lie past the bar's end, a lyric on a rest, two lyrics of
   one version and verse on a note, a note's lyrics out of order, a `blend` that is not a chord taking time without `chordVel`, and a
   chord symbol past the bar's beats;
-- more than 64 sections, 4096 bars a section, 256 `form` entries, 64 tracks or 256 events
+- more than 64 sections, 4096 bars a section, 256 `form` entries, 64 tracks or 1,024 events
   a track in one bar, and values outside the ranges in `packages/music-core/src/file.ts`;
 - an `engine` without a `voice` or a `voice` without an `engine`, and voice data that
   breaks the rules of Kept instrument sounds: a key a node or the voice does not have, a

@@ -18,7 +18,7 @@ test('a Markdown file edited with the Docs Markdown tools saves as Markdown', as
   await dropFile(
     page,
     'notes.md',
-    Buffer.from('Title\n\nFirst item\n\nLast line\n'),
+    Buffer.from('Title\n\nFirst item\n\nLast line\n\n***\n* __kept__\n* as it is\n'),
     'text/markdown',
   )
   await editor(page, 'code')
@@ -52,6 +52,9 @@ test('a Markdown file edited with the Docs Markdown tools saves as Markdown', as
   expect(download.suggestedFilename()).toBe('notes.md')
   const path = info.outputPath('notes.md')
   await download.saveAs(path)
-  expect(await readFile(path, 'utf8')).toBe('# Title\n\nLast line\n\n- [x] First item\n')
+  // what was not edited is written as the file had it
+  expect(await readFile(path, 'utf8')).toBe(
+    '# Title\n\nLast line\n\n- [x] First item\n\n***\n* __kept__\n* as it is\n',
+  )
   await expect(page.locator('.tab.is-dirty')).toHaveCount(0)
 })

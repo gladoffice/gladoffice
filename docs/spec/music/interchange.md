@@ -500,7 +500,9 @@ piano, on two staves`. One section `score`, form
   A group whose notes are written partly on another staff (a cross-staff beam) is
   completed with rests of the group in each staff, so its notes keep their exact times:
   the group's span starts at the note marked `<tuplet type="start">`, else ends at the
-  note marked `stop`, else starts at its first note, or, where that note is off the grid
+  note marked `stop`, else starts at its first note and ends as soon as its notes fill a
+  span of one of their values, so two triplets in a row without marks stay two
+  (`musicxml ends a tuplet without marks where its notes fill a span`), or, where that note is off the grid
   (the marks are on the other staff), at the span boundary before it (the rests are
   reported as `voice gap filled with rests`). A gap in the group that is no written value
   of the group (a forward of 71 of 480 in a 63:16 run) takes the nearest one where that
@@ -673,7 +675,9 @@ already has one`). Words "a tempo" and "Tempo I" / "Tempo primo" with no tempo c
   the part's `transpose` first and stores the concert key (a B♭ clarinet's D major is C
   major), so parts that agree in sound raise no `conflicting key` (2026-12-11; pitches are
   stored sounding as before; `music MusicXML takes a transposing part’s written key as its
-concert key`). Nested repeats import as they are (score-model.md, Repeats; owner,
+concert key`), and its chord symbols move to concert pitch with its notes, spelled in that
+  key (`music MusicXML moves a transposing part’s chord symbols to concert pitch with its
+notes`). Nested repeats import as they are (score-model.md, Repeats; owner,
   2026-12-11; `music MusicXML imports nested repeats`). The shapes the model still
   cannot hold are reported: a second forward repeat on a bar that already starts one
   (`two forward repeats on one bar; one is lost`) and a second backward repeat on a bar
@@ -685,7 +689,12 @@ note`; 2026-12-11, `music MusicXML drops what the file cannot hold instead of fa
 schema`), and a tempo after a pickup bar's last note, past the pickup's end (`tempo change
 after the bar end`).
   Harmony rounds to whole beats of the local meter (reported).
+  A chord symbol's bass comes after its added and left-out degrees, `Cmaj7#11/G` (`music
+MusicXML writes a chord symbol’s bass after its added degrees`).
   Unsupported harmony details and other semantic elements are reported.
+  A metronome mark whose text says more than a number ("c. 72", "72-76") plays its first number,
+  reported; one without a number is reported as `unsupported metronome relation` (`music
+MusicXML reads the number of a tempo written with words`).
 - **Marks left open at the end** (2026-12-12; the classical bulk import held about 800
   OpenScore songs and quartet movements on them). A slur start that check finds without an
   end, after it paired cross-staff slurs (score-model.md, Slurs), is left out (`slur start
@@ -808,7 +817,9 @@ and beside modelled dynamics`).
   Dotted values and all supported tuplet ratios retain their written spelling.
   Tempo ramps use a standard `other-direction` with text
   `gladoffice:ramp:<bpm>:<bars>` (`…:<bars>:<at>` for a ramp that starts inside its bar,
-  the direction at that offset) beside a visible tempo-change word; MusicXML has no
+  the direction at that offset; `<bars>` ends with the section at the latest, as playback
+  does: `music MusicXML ends a ramp with its section, as playback does`) beside a visible
+  tempo-change word; MusicXML has no
   standard field for an exact linear ramp over a number of bars. Each part's first measure
   starts with `<other-direction print-object="no">gladoffice:export</other-direction>`: its
   `<voice>` numbers are the track's own, which a reader keeps (Parts above), and its rit. and
@@ -902,7 +913,7 @@ The wire conventions follow the [Standard MIDI Files specification](https://midi
   Import reports include source track names and 1-based measures wherever applicable.
   A file with no supported notes opens one silent notes track. Source names exceeding
   80 characters and titles exceeding 200 characters are shortened with a report. The
-  existing score limits (64 tracks, 4096 bars per section, 256 written events per
+  existing score limits (64 tracks, 4096 bars per section, 1,024 written events per
   track/bar) are refused with a request to split the source, rather than losing notes.
   So is a file with more than 200,000 notes, before they are notated: a few megabytes of
   MIDI can carry millions of notes at about 1.2 KB of memory each (acceptance:
@@ -1018,7 +1029,8 @@ track name, measure the voice's 1-based bar in written order).
 - **Tuplets** `(p`, `(p:q`, `(p:q:r` with the standard's default q (3 for 2, 4 and 8,
   2 for 3 and 6, and 3 in compound meters or else 2 for 5, 7 and 9) become one group
   `{n, m, unit}` with `n/m = p/q` and the coarsest unit that makes the group's written
-  length a whole number of units; a group that cannot be written so, crosses a bar
+  length a whole number of units, up to 64 in the time of 64 as in the file (`music ABC
+keeps every note of a tuplet of up to 64`); a group that cannot be written so, crosses a bar
   line or is left unfinished is played at its exact times without a tuplet and
   reported (`unsupported or incomplete tuplet flattened to notation grid`).
 - **Chord symbols** (`"Am7"`, `"D/F#"`, `"N.C."`) go to the bar's `chords` at the beat

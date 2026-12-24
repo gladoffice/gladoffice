@@ -260,6 +260,10 @@ export const zh = {
     '公式已记录——会保存进文件，但这个大工作簿是部分流式加载的，屏幕上的结果可能不完整。',
   appFormulaTooExpensive:
     '该公式要对大区间做逐元素统计，计算量过大会导致界面卡死——已取消。请缩小引用区间后重试。',
+  appMergeCleared:
+    '合并单元格时仅保留第一个值。已清除{count, plural, other {#个单元格}}。可通过撤销恢复这些值。',
+  appMergeClearedNoUndo:
+    '合并单元格时仅保留第一个值。已清除{count, plural, other {#个单元格}}。此操作规模过大，无法撤销。',
   appPivotSheetNoStructural: '该工作表含数据透视表——暂不支持结构变更。',
   appPivotSourceNoStructural:
     '数据透视表的数据来自该工作表——这里不能插入或删除行、列和单元格。请直接修改单元格里的值，或在另一个工作表里处理副本。',
@@ -364,6 +368,7 @@ export const zh = {
   appSelectTargetCellFirst: '请先选中目标单元格。',
   appConsolidateBadRef: '引用无效：{ref}。',
   appNoSheetNamed: '没有名为“{name}”的工作表。',
+  appSheetNameChanged: 'Excel不接受该工作表名称。现在的名称是“{name}”。',
   appConsolidateEmptySources: '源区域都是空的。',
   appConsolidateOverlap: '输出区域与源区域重叠——请换一个目标单元格。',
   appConsolidateWriteFailed: '无法写入合并计算结果。',
@@ -528,7 +533,12 @@ export const zh = {
   appSavingEdits: '正在保存{count}处编辑…',
   appSaved: '已保存。',
   appSavingAs: '正在保存为{format}…',
-  appThreadsBecameNotes: '已编辑的批注串已另存为备注，不含日期和“已解决”标记：{count}',
+  appThreadsBecameNotes: '已编辑的对话式批注已另存为注释，不含日期和“已解决”标记：{count}',
+  appFormulaTooLong: 'Excel的公式最多包含8,192个字符。此公式未输入。',
+  appCellTextCut: 'Excel的一个单元格最多容纳32,767个字符。文本已在此处截断，其内部的格式未保留。',
+  appHfTooLong: '左、中、右三部分连同域代码合计最多255个字符。请缩短其中一部分。',
+  appSaveErrAt:
+    '工作簿未保存，因为Excel文件无法容纳{place}处的内容。请修改或撤销该内容，然后重新保存。',
   appSaveFailed: '无法保存工作簿。',
   appCfRuleUnsaveable: '这种条件格式规则无法保存到xlsx——请换用其他规则类型。',
   appSaveErrX14Dv: '这个工作表带有扩展(x14)数据验证，暂不支持编辑它的验证规则。',

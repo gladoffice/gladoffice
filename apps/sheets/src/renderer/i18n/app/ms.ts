@@ -291,6 +291,10 @@ export const ms = {
     'Formula direkodkan — ia disimpan ke fail, tetapi hasil pada skrin mungkin tidak lengkap kerana buku kerja besar ini distrim sebahagian.',
   appFormulaTooExpensive:
     'Formula ini menilai julat besar bagi setiap elemen — pengiraan akan membekukan aplikasi, jadi ia dibatalkan. Kecilkan julat yang dirujuk dan cuba lagi.',
+  appMergeCleared:
+    'Penggabungan hanya mengekalkan nilai pertama. {count, plural, other {# sel}} dikosongkan. Buat asal untuk mengembalikan nilai.',
+  appMergeClearedNoUndo:
+    'Penggabungan hanya mengekalkan nilai pertama. {count, plural, other {# sel}} dikosongkan. Operasi ini terlalu besar untuk dibuat asal.',
   appPivotSheetNoStructural:
     'Helaian ini mengandungi Jadual Pangsi — perubahan struktur belum disokong.',
   appPivotSourceNoStructural:
@@ -406,6 +410,7 @@ export const ms = {
   appSelectTargetCellFirst: 'Pilih sel sasaran dahulu.',
   appConsolidateBadRef: 'Rujukan tidak sah: {ref}.',
   appNoSheetNamed: 'Tiada helaian bernama "{name}".',
+  appSheetNameChanged: 'Excel tidak menerima nama helaian itu. Namanya kini “{name}”.',
   appConsolidateEmptySources: 'Kawasan sumber kosong.',
   appConsolidateOverlap: 'Kawasan output bertindih dengan kawasan sumber — pilih sel sasaran lain.',
   appConsolidateWriteFailed: 'Tidak dapat menulis penyatuan.',
@@ -591,6 +596,14 @@ export const ms = {
   appSavingAs: 'Menyimpan sebagai {format}…',
   appThreadsBecameNotes:
     'Bebenang komen yang disunting disimpan sebagai nota, tanpa tarikh dan tanda “diselesaikan”: {count}',
+  appFormulaTooLong:
+    'Excel menerima paling banyak 8,192 aksara dalam formula. Formula ini tidak dimasukkan.',
+  appCellTextCut:
+    'Excel memuatkan paling banyak 32,767 aksara dalam satu sel. Teks telah dipotong di situ, dan format di dalamnya telah ditinggalkan.',
+  appHfTooLong:
+    'Bahagian kiri, tengah dan kanan boleh memuatkan 255 aksara kesemuanya, termasuk kod medannya. Pendekkan salah satu daripadanya.',
+  appSaveErrAt:
+    'Buku kerja tidak disimpan kerana fail Excel tidak dapat memuatkan apa yang ada di {place}. Ubah atau buat asal perkara itu, kemudian simpan semula.',
   appSaveFailed: 'Tidak dapat menyimpan buku kerja.',
   appCfRuleUnsaveable:
     'Peraturan pemformatan bersyarat ini tidak boleh disimpan ke xlsx — gunakan jenis peraturan lain.',

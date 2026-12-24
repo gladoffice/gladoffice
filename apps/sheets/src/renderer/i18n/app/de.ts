@@ -308,6 +308,10 @@ export const de = {
     'Formel aufgezeichnet — sie wird in die Datei gespeichert, aber das Ergebnis auf dem Bildschirm kann unvollständig sein, da diese große Arbeitsmappe teilweise per Streaming geladen wird.',
   appFormulaTooExpensive:
     'Diese Formel wertet einen großen Bereich pro Element aus — die Berechnung würde die App einfrieren, daher wurde sie abgebrochen. Verkleinern Sie den referenzierten Bereich und versuchen Sie es erneut.',
+  appMergeCleared:
+    'Beim Verbinden bleibt nur der erste Wert erhalten. {count, plural, one {# Zelle} other {# Zellen}} geleert. Mit „Rückgängig“ werden die Werte wiederhergestellt.',
+  appMergeClearedNoUndo:
+    'Beim Verbinden bleibt nur der erste Wert erhalten. {count, plural, one {# Zelle} other {# Zellen}} geleert. Dieser Vorgang ist zu groß, um ihn rückgängig zu machen.',
   appPivotSheetNoStructural:
     'Dieses Blatt enthält eine PivotTable — Strukturänderungen werden noch nicht unterstützt.',
   appPivotSourceNoStructural:
@@ -435,6 +439,7 @@ export const de = {
   appSelectTargetCellFirst: 'Wählen Sie zuerst die Zielzelle aus.',
   appConsolidateBadRef: 'Kein gültiger Bezug: {ref}.',
   appNoSheetNamed: 'Kein Blatt namens „{name}“.',
+  appSheetNameChanged: 'Excel akzeptiert diesen Blattnamen nicht. Das Blatt heißt jetzt „{name}“.',
   appConsolidateEmptySources: 'Die Quellbereiche sind leer.',
   appConsolidateOverlap:
     'Der Ausgabebereich überschneidet sich mit einem Quellbereich — wählen Sie eine andere Zielzelle.',
@@ -632,6 +637,14 @@ export const de = {
   appSavingAs: 'Wird als {format} gespeichert…',
   appThreadsBecameNotes:
     'Bearbeitete Kommentarthreads wurden als Notizen gespeichert, ohne Datumsangaben und die Markierung „Erledigt“: {count}',
+  appFormulaTooLong:
+    'Excel erlaubt höchstens 8.192 Zeichen in einer Formel. Diese wurde nicht eingegeben.',
+  appCellTextCut:
+    'Excel fasst höchstens 32.767 Zeichen in einer Zelle. Der Text wurde dort abgeschnitten, und Formatierungen innerhalb des Textes wurden weggelassen.',
+  appHfTooLong:
+    'Der linke, mittlere und rechte Teil können zusammen mit ihren Feldcodes 255 Zeichen enthalten. Kürzen Sie einen davon.',
+  appSaveErrAt:
+    'Die Arbeitsmappe wurde nicht gespeichert, da eine Excel-Datei den Inhalt bei {place} nicht aufnehmen kann. Ändern Sie ihn oder machen Sie die Änderung rückgängig und speichern Sie dann erneut.',
   appSaveFailed: 'Die Arbeitsmappe kann nicht gespeichert werden.',
   appCfRuleUnsaveable:
     'Diese Regel für bedingte Formatierung kann nicht in xlsx gespeichert werden — verwenden Sie einen anderen Regeltyp.',

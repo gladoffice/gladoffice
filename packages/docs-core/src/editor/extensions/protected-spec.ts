@@ -24,6 +24,7 @@ import {
   runSpanSpecs,
   textSpecs,
 } from '../protected-render'
+import { NOT_EXPORTED } from '../not-exported'
 import { svgPictureSrc } from '../svg-picture'
 import {
   foldQuarterTurnMargins,
@@ -46,6 +47,7 @@ import {
   sideWrappedDrawingSpec,
   sideWrappedBoxSpec,
   pageBandBoxSpec,
+  pictureX,
   textboxBandBottom,
   textboxBandTop,
   wrapSliverGuardCss,
@@ -262,11 +264,12 @@ export function protectedDomSpec(node: PmNode): DomSpec {
       // With the paragraph's own format at hand the line carries its style,
       // spacing and line rule like Word's empty anchor paragraph
       const line = node.attrs.anchorLine as Record<string, unknown> | null
-      let strut: DomSpec = ['div', { class: 'doc-anchor-strut' }, ['br']]
+      let strut: DomSpec = ['div', { class: 'doc-anchor-strut', ...NOT_EXPORTED }, ['br']]
       if (line) {
         strut = anchorLineSpec(line)
         const lineAttrs = strut[1] as Record<string, string>
         lineAttrs.class += ' doc-anchor-strut'
+        Object.assign(lineAttrs, NOT_EXPORTED)
       }
       // the band float opens at the paragraph top, so the line follows it in
       // source (it then sits above the box, or below it when the box is higher)
@@ -276,7 +279,10 @@ export function protectedDomSpec(node: PmNode): DomSpec {
     if (drawing && !sideDrawing) children.push(drawingSpec())
     // corner resize handle; multi-box nodes keep per-box autogrow semantics only
     if (boxes.length === 1 && !drawing) {
-      children.push(['span', { class: 'box-resize-handle', contenteditable: 'false' }])
+      children.push([
+        'span',
+        { class: 'box-resize-handle', contenteditable: 'false', ...NOT_EXPORTED },
+      ])
     }
     // page-type w:br the anchor paragraph carries next to the boxes: Word keeps
     // the anchor's flow line, so render the break chip as a stray line (nonzero
@@ -292,6 +298,7 @@ export function protectedDomSpec(node: PmNode): DomSpec {
   // shows nothing here, so render a near-invisible strip (hover reveals it)
   if (label === 'Section break paragraph' && !previewText) {
     attrs.class += ' doc-protected-sectbreak'
+    Object.assign(attrs, NOT_EXPORTED)
     // a page break the section-break paragraph holds still turns the page
     const kids: DomSpec[] = [['span', { class: 'doc-sectbreak-label' }, t('editorSectionBreak')]]
     if ((fieldDisplay as FieldDisplay | null)?.kind === 'pageBreak')
@@ -307,6 +314,7 @@ export function protectedDomSpec(node: PmNode): DomSpec {
     (label === 'Auto TOC (updates when opened in Word)' || label === 'Field end marker')
   ) {
     attrs.class += ' doc-protected-sectbreak'
+    Object.assign(attrs, NOT_EXPORTED)
     return ['div', attrs, ['span', { class: 'doc-sectbreak-label' }, String(label)]]
   }
   if (blockType === 'image' && imageDataUrl) {
@@ -421,15 +429,14 @@ export function protectedDomSpec(node: PmNode): DomSpec {
     // the vertical posOffset margin must not be clobbered by a wrap-distance
     // margin-top below (distT is clearance, the offset is position — position wins)
     let hasOffsetTopMargin = false
+    const { at: fromBase, shift } = pictureX(node.attrs.imageRelH)
+    const tx = Number(node.attrs.imageOffsetXEmu ?? 0) / EMU_PER_PX
+    const ty = Number(node.attrs.imageOffsetYEmu ?? 0) / EMU_PER_PX
     if (imageWrap === 'front' || imageWrap === 'behind') {
       attrs.class += ' doc-img-float'
       const z = node.attrs.imageZOrder != null ? Number(node.attrs.imageZOrder) : 0
       const imgZIndexCss = `;z-index:${floatZIndex(imageWrap, z)}`
       const posH = node.attrs.imagePosH
-      const tx =
-        node.attrs.imageOffsetXEmu != null ? Number(node.attrs.imageOffsetXEmu) / EMU_PER_PX : 0
-      const ty =
-        node.attrs.imageOffsetYEmu != null ? Number(node.attrs.imageOffsetYEmu) / EMU_PER_PX : 0
       const topCss =
         relV === 'page'
           ? `calc(${ty.toFixed(1)}px - var(--doc-margin-top,0px))`
@@ -444,19 +451,12 @@ export function protectedDomSpec(node: PmNode): DomSpec {
       } else if (posH === 'right') {
         imgFloatPos = `right:0;top:${topCss}${imgZIndexCss}`
       } else {
-        // a paper-edge X counts back over the left margin (the column starts there)
-        const leftCss =
-          node.attrs.imageRelH === 'page'
-            ? `calc(${tx.toFixed(1)}px - var(--doc-margin-left,0px))`
-            : `${tx.toFixed(1)}px`
-        imgFloatPos = `left:${leftCss};top:${topCss}${imgZIndexCss}`
+        imgFloatPos = `left:${fromBase(tx)};top:${topCss}${imgZIndexCss}`
       }
     } else if (banded) {
-      const tx = Number(node.attrs.imageOffsetXEmu) / EMU_PER_PX
-      const ty = Number(node.attrs.imageOffsetYEmu ?? 0) / EMU_PER_PX
       const bottom =
         ty + Number(imageHeightPx) + Number(node.attrs.imageWrapDistBottomEmu ?? 0) / EMU_PER_PX
-      imgFloatPos = `left:${tx.toFixed(1)}px;top:${ty.toFixed(1)}px`
+      imgFloatPos = `left:${fromBase(tx)};top:${ty.toFixed(1)}px`
       attrs.style = `${attrs.style ? `${attrs.style};` : ''}min-height:${Math.max(0, bottom).toFixed(1)}px`
     } else if (imageWrap) {
       // In-flow wraps (square/tight/through/topBottom) honor a numeric
@@ -466,7 +466,6 @@ export function protectedDomSpec(node: PmNode): DomSpec {
       const wrapperCss: string[] = []
       if (pageRelV && node.attrs.imageOffsetYEmu != null) {
         // page position on the landing page: the engine resolves the shift like w:tblpY
-        const ty = Number(node.attrs.imageOffsetYEmu) / EMU_PER_PX
         attrs['data-tblp-vy'] = ty.toFixed(1)
         attrs['data-tblp-vanchor'] = String(relV)
         wrapperCss.push('margin-top:var(--tblp-dy,0px)')
@@ -477,37 +476,35 @@ export function protectedDomSpec(node: PmNode): DomSpec {
       } else if (node.attrs.imageOffsetYEmu != null || qt) {
         // the offset places the extent box; the quarter turn about its centre
         // lifts the visual (and the text exclusion) by the inset
-        const ty = Number(node.attrs.imageOffsetYEmu ?? 0) / EMU_PER_PX - qt
+        const drop = ty - qt
         // a negative offset lifts via the inner wrap so the flow band keeps
         // its height (Word: logo above its anchor line must not push)
-        if (ty < 0) imgWrapTransform = `margin-top:${ty.toFixed(1)}px`
-        else if (ty > 0) {
-          wrapperCss.push(`margin-top:${ty.toFixed(1)}px`)
+        if (drop < 0) imgWrapTransform = `margin-top:${drop.toFixed(1)}px`
+        else if (drop > 0) {
+          wrapperCss.push(`margin-top:${drop.toFixed(1)}px`)
           if (imageWrap !== 'topBottom') {
-            wrapperCss.push(`shape-outside:inset(${ty.toFixed(1)}px 0 0 0)`)
+            wrapperCss.push(`shape-outside:inset(${drop.toFixed(1)}px 0 0 0)`)
           }
           hasOffsetTopMargin = true
         }
       }
       if (node.attrs.imageOffsetXEmu != null) {
-        const tx = Number(node.attrs.imageOffsetXEmu) / EMU_PER_PX
         const w = Number(imageWidthPx ?? 0)
         if (imageWrap === 'topBottom') {
           // an explicit X replaces the centered slot
           wrapperCss.push('text-align:left')
           imgWrapTransform =
-            (imgWrapTransform ? `${imgWrapTransform};` : '') +
-            `margin-left:${(tx + qt).toFixed(1)}px`
+            (imgWrapTransform ? `${imgWrapTransform};` : '') + `margin-left:${fromBase(tx + qt)}`
         } else if (String(imageWrap).endsWith('-right') && w > 0) {
           // right floats position from the right edge: colW − x − width; the
           // 60% float clamp would shift the math, and Word never shrinks a
           // freely positioned picture
           wrapperCss.push(
-            `margin-right:calc(100% - ${(tx + w - qt).toFixed(1)}px)`,
+            `margin-right:calc(100% - ${(tx + w - qt).toFixed(1)}px${shift})`,
             'max-width:none',
           )
         } else {
-          wrapperCss.push(`margin-left:${(tx + qt).toFixed(1)}px`, 'max-width:none')
+          wrapperCss.push(`margin-left:${fromBase(tx + qt)}`, 'max-width:none')
         }
       }
       if (wrapperCss.length) {
@@ -540,11 +537,11 @@ export function protectedDomSpec(node: PmNode): DomSpec {
       if (node.attrs.imageOffsetXEmu != null && imageWrap !== 'topBottom') {
         const guard = wrapSliverGuardCss(
           String(imageWrap),
-          Number(node.attrs.imageOffsetXEmu) / EMU_PER_PX + qt,
+          tx + qt,
           qt ? Number(imageHeightPx ?? 0) : Number(imageWidthPx ?? 0),
-          node.attrs.imageWrapDistRightEmu != null
-            ? Number(node.attrs.imageWrapDistRightEmu) / EMU_PER_PX
-            : null,
+          right,
+          0,
+          shift,
         )
         if (guard) attrs.style = `${attrs.style ? `${attrs.style};` : ''}${guard}`
       }
@@ -700,7 +697,7 @@ export function protectedDomSpec(node: PmNode): DomSpec {
       ...(before ? captionSpec : []),
       renderChartSpec(chartDisplay as ChartDisplay),
       ...(before ? [] : captionSpec),
-      ['span', { class: 'box-resize-handle', contenteditable: 'false' }],
+      ['span', { class: 'box-resize-handle', contenteditable: 'false', ...NOT_EXPORTED }],
     ]
   }
   if (fieldDisplay) {
@@ -768,7 +765,11 @@ export function protectedDomSpec(node: PmNode): DomSpec {
     return [
       'div',
       attrs,
-      ['span', { class: 'doc-broken-img-frame', style }, String(previewText || label || '')],
+      [
+        'span',
+        { class: 'doc-broken-img-frame', style, ...NOT_EXPORTED },
+        String(previewText || label || ''),
+      ],
     ]
   }
   // OLE embed with a packaged preview picture: Word draws just the preview at
@@ -798,7 +799,7 @@ export function protectedDomSpec(node: PmNode): DomSpec {
   const children: unknown[] = [
     [
       'span',
-      { class: 'doc-protected-label' },
+      { class: 'doc-protected-label', ...NOT_EXPORTED },
       oleCaption ?? String(label || t('editorProtectedContent')),
     ],
   ]
@@ -822,6 +823,7 @@ function moveHandleSpec(label: string): DomSpec {
     'span',
     {
       class: 'doc-move-handle',
+      ...NOT_EXPORTED,
       title: label,
       'aria-label': label,
       contenteditable: 'false',
@@ -836,6 +838,7 @@ function imageSelectionControlsSpec(): DomSpec[] {
     {
       class: `img-resize-handle img-resize-handle-${direction}`,
       'data-resize-handle': direction,
+      ...NOT_EXPORTED,
       contenteditable: 'false',
       draggable: 'false',
       'aria-hidden': 'true',
@@ -848,6 +851,7 @@ function imageAnchorMarkerSpec(): DomSpec {
     'span',
     {
       class: 'doc-image-anchor-marker',
+      ...NOT_EXPORTED,
       contenteditable: 'false',
       'aria-hidden': 'true',
     },

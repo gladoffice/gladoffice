@@ -293,6 +293,10 @@ export const cs = {
     'Vzorec zaznamenán — uloží se do souboru, ale výsledek na obrazovce může být neúplný, protože se tento velký sešit načítá po částech.',
   appFormulaTooExpensive:
     'Tento vzorec vyhodnocuje velkou oblast jednou pro každý prvek — výpočet by aplikaci zamrazil, proto byl zrušen. Zúžte odkazovanou oblast a zkuste to znovu.',
+  appMergeCleared:
+    'Sloučením se zachová jen první hodnota. {count, plural, one {Vymazána # buňka} few {Vymazány # buňky} many {Vymazáno # buňky} other {Vymazáno # buněk}}. Akcí Zpět hodnoty vrátíte.',
+  appMergeClearedNoUndo:
+    'Sloučením se zachová jen první hodnota. {count, plural, one {Vymazána # buňka} few {Vymazány # buňky} many {Vymazáno # buňky} other {Vymazáno # buněk}}. Tato operace je příliš velká na to, aby šla vrátit zpět.',
   appPivotSheetNoStructural:
     'Tento list obsahuje kontingenční tabulku — strukturální změny zatím nejsou podporovány.',
   appPivotSourceNoStructural:
@@ -410,6 +414,7 @@ export const cs = {
   appSelectTargetCellFirst: 'Nejprve vyberte cílovou buňku.',
   appConsolidateBadRef: 'Neplatný odkaz: {ref}.',
   appNoSheetNamed: 'Žádný list s názvem „{name}“.',
+  appSheetNameChanged: 'Excel takový název listu nepřijímá. Nyní se list jmenuje „{name}“.',
   appConsolidateEmptySources: 'Zdrojové oblasti jsou prázdné.',
   appConsolidateOverlap:
     'Výstupní oblast se překrývá se zdrojovou oblastí — zvolte jinou cílovou buňku.',
@@ -596,6 +601,13 @@ export const cs = {
   appSavingAs: 'Ukládání jako {format}…',
   appThreadsBecameNotes:
     'Upravená vlákna komentářů byla uložena jako poznámky, bez dat a značky „vyřešeno“: {count}',
+  appFormulaTooLong: 'Excel povoluje ve vzorci nejvýše 8\u00a0192 znaků. Tento vzorec nebyl zadán.',
+  appCellTextCut:
+    'Excel pojme do jedné buňky nejvýše 32\u00a0767 znaků. Text byl v tomto místě oříznut a formátování uvnitř textu bylo vynecháno.',
+  appHfTooLong:
+    'Levá, prostřední a pravá část mohou dohromady obsahovat 255 znaků včetně kódů polí. Některou z nich zkraťte.',
+  appSaveErrAt:
+    'Sešit nebyl uložen, protože soubor Excelu nemůže obsahovat to, co je na místě {place}. Změňte to nebo to vraťte zpět a uložte znovu.',
   appSaveFailed: 'Sešit nelze uložit.',
   appCfRuleUnsaveable:
     'Toto pravidlo podmíněného formátování nelze uložit do xlsx — přepněte na jiný typ pravidla.',

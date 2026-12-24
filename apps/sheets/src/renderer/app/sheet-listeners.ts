@@ -29,6 +29,8 @@ import {
   IUndoRedoService,
   type IRange,
 } from '@univerjs/core'
+import { fitsFormula } from '@gladoffice/xlsx-gateway/glad/excel-limits'
+import { holdToExcelLimits } from '../excel-limits'
 import { collectCellFormulaTexts, quadraticFormulaError } from '../formula-cost'
 import type { CellBounds } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { iconSetSaveable, cfRuleUnsaveableReason } from '@gladoffice/xlsx-gateway/gateway/xlsx-cf'
@@ -341,7 +343,6 @@ export function installJournalListener(deps: JournalListenerDeps) {
         const start = axisAttr.axis === 'row' ? range.startRow : range.startColumn
         const end = axisAttr.axis === 'row' ? range.endRow : range.endColumn
         if (!Number.isInteger(start) || !Number.isInteger(end) || end < start) continue
-        if (end - start >= 100_000) continue
         const sizeKind = axisAttr.axis === 'row' ? 'set-row-size' : 'set-col-size'
         if (axisAttr.kind === 'hidden') {
           recordStructuralOp(state.editJournal, params.subUnitId, {
@@ -350,48 +351,28 @@ export function installJournalListener(deps: JournalListenerDeps) {
             end,
             hidden: axisAttr.hidden === true,
           })
-        } else if (axisAttr.kind === 'auto-size') {
-          // Setting an explicit height ALSO emits this mutation with
+        } else {
+          // Setting an explicit height ALSO emits the auto-size mutation with
           // autoHeightInfo=0 (auto off) — only auto ON resets the height.
-          const info = attrParams.autoHeightInfo
-          if (typeof info === 'number') {
-            if (info === 1) {
-              recordStructuralOp(state.editJournal, params.subUnitId, {
-                kind: sizeKind,
-                start,
-                end,
-                size: null,
-              })
-            }
-          } else if (info && typeof info === 'object') {
-            for (let line = start; line <= end; line += 1) {
-              if (info[line] !== 1) continue
-              recordStructuralOp(state.editJournal, params.subUnitId, {
-                kind: sizeKind,
-                start: line,
-                end: line,
-                size: null,
-              })
-            }
+          const sizes = axisAttr.kind === 'auto-size' ? attrParams.autoHeightInfo : uniform
+          const sizeOf = (line: number): number | null | undefined => {
+            const size = typeof sizes === 'number' ? sizes : sizes?.[line]
+            if (axisAttr.kind === 'auto-size') return size === 1 ? null : undefined
+            return typeof size === 'number' ? toFileSize(size) : undefined
           }
-        } else if (typeof uniform === 'number') {
-          recordStructuralOp(state.editJournal, params.subUnitId, {
-            kind: sizeKind,
-            start,
-            end,
-            size: toFileSize(uniform),
-          })
-        } else if (uniform && typeof uniform === 'object') {
-          // Per-line sizes (undo restores): one op per line in the range.
+          // an undo names each line's size: one op a run of equal lines
+          let first = start
           for (let line = start; line <= end; line += 1) {
-            const pixels = uniform[line]
-            if (typeof pixels !== 'number') continue
-            recordStructuralOp(state.editJournal, params.subUnitId, {
-              kind: sizeKind,
-              start: line,
-              end: line,
-              size: toFileSize(pixels),
-            })
+            const size = sizeOf(line)
+            if (line < end && sizeOf(line + 1) === size) continue
+            if (size !== undefined)
+              recordStructuralOp(state.editJournal, params.subUnitId, {
+                kind: sizeKind,
+                start: first,
+                end: line,
+                size,
+              })
+            first = line + 1
           }
         }
       }
@@ -658,6 +639,8 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
   return runtime.univerAPI.addEvent(runtime.univerAPI.Event.BeforeCommandExecute, (event) => {
     const state = lazyWorkbookRef.current
     if (journalSuppression.active || !state) return
+    const cut = holdToExcelLimits(event.id, event.params, runtime, state, pendingCopySource)
+    if (cut) setMessage(cut)
     const options = event.options as { fromFormula?: boolean } | undefined
     // Clipboard, formatting and autofill can dispatch mutations directly.
     // Refuse chart-sheet writes before any model or journal change.
@@ -705,6 +688,11 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
       const params = event.params as
         { subUnitId?: string; value?: unknown; cellValue?: unknown } | undefined
       const formulas = collectCellFormulaTexts(params?.value ?? params?.cellValue)
+      if (!formulas.every(fitsFormula)) {
+        event.cancel = true
+        setMessage(t('appFormulaTooLong'))
+        return
+      }
       if (formulas.length > 0) {
         const subUnitId =
           params?.subUnitId ?? runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()?.getSheetId()

@@ -208,6 +208,17 @@ describe('svg export', () => {
     const webp = await cli(['convert', path, '--to', 'webp', '--width', '320'], dir)
     expect(webp.code, webp.stderr).toBe(0)
     expect(webp.json().detail).toMatchObject({ format: 'webp', width: 320, height: 180 })
+    // the picture formats with no SVG export of their own go through the image editor's
+    for (const [to, magic] of [
+      ['jpg', 'ffd8'],
+      ['tif', '4d4d'],
+      ['bmp', '424d'],
+    ] as const) {
+      const r = await cli(['convert', path, '--to', to, '--width', '320'], dir)
+      expect(r.code, r.stderr).toBe(0)
+      expect(r.json().detail).toMatchObject({ from: 'svg', width: 320, height: 180 })
+      expect(readFileSync(join(dir, `ball.${to}`)).toString('hex', 0, 2)).toBe(magic)
+    }
   })
 
   it('svg export refuses a format its output name does not have', async () => {

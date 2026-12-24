@@ -288,6 +288,10 @@ export const vi = {
     'Đã ghi lại công thức — công thức sẽ lưu vào tệp, nhưng kết quả trên màn hình có thể chưa đầy đủ vì sổ làm việc lớn này được tải từng phần theo luồng.',
   appFormulaTooExpensive:
     'Công thức này đánh giá một vùng lớn cho từng phần tử — phép tính sẽ làm đơ ứng dụng nên đã bị hủy. Hãy thu hẹp phạm vi tham chiếu và thử lại.',
+  appMergeCleared:
+    'Khi gộp ô, chỉ giá trị đầu tiên được giữ lại. Đã xóa {count, plural, other {# ô}}. Hoàn tác để lấy lại các giá trị.',
+  appMergeClearedNoUndo:
+    'Khi gộp ô, chỉ giá trị đầu tiên được giữ lại. Đã xóa {count, plural, other {# ô}}. Thao tác này quá lớn nên không thể hoàn tác.',
   appPivotSheetNoStructural: 'Trang tính này chứa PivotTable — chưa hỗ trợ thay đổi cấu trúc.',
   appPivotSourceNoStructural:
     'PivotTable đọc dữ liệu từ trang tính này — không thể chèn hoặc xóa hàng, cột và ô tại đây. Hãy đổi giá trị ngay tại chỗ, hoặc làm việc trên bản sao ở trang tính khác.',
@@ -401,6 +405,7 @@ export const vi = {
   appSelectTargetCellFirst: 'Trước tiên hãy chọn ô đích.',
   appConsolidateBadRef: 'Tham chiếu không hợp lệ: {ref}.',
   appNoSheetNamed: 'Không có trang tính nào tên là "{name}".',
+  appSheetNameChanged: 'Excel không chấp nhận tên trang tính đó. Tên hiện tại là “{name}”.',
   appConsolidateEmptySources: 'Các vùng nguồn đang trống.',
   appConsolidateOverlap: 'Vùng đầu ra chồng chéo với vùng nguồn — hãy chọn ô đích khác.',
   appConsolidateWriteFailed: 'Không thể ghi kết quả hợp nhất.',
@@ -579,6 +584,14 @@ export const vi = {
   appSavingAs: 'Đang lưu dưới dạng {format}…',
   appThreadsBecameNotes:
     'Các chuỗi nhận xét đã sửa được lưu thành ghi chú, không kèm ngày và dấu “đã giải quyết”: {count}',
+  appFormulaTooLong:
+    'Excel chỉ nhận tối đa 8.192 ký tự trong một công thức. Công thức này chưa được nhập.',
+  appCellTextCut:
+    'Excel chỉ chứa tối đa 32.767 ký tự trong một ô. Văn bản đã bị cắt tại đó và các định dạng bên trong đã bị bỏ.',
+  appHfTooLong:
+    'Các phần trái, giữa và phải chứa được tổng cộng 255 ký tự, kể cả mã trường. Hãy rút ngắn một trong các phần.',
+  appSaveErrAt:
+    'Sổ làm việc chưa được lưu vì tệp Excel không thể chứa nội dung tại {place}. Hãy thay đổi hoặc hoàn tác nội dung đó rồi lưu lại.',
   appSaveFailed: 'Không thể lưu sổ làm việc.',
   appCfRuleUnsaveable:
     'Quy tắc định dạng có điều kiện này không thể lưu vào xlsx — hãy chuyển sang loại quy tắc khác.',

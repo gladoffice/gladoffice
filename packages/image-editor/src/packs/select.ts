@@ -4,13 +4,14 @@
 // chosen.
 import type { Pack } from '../tools/context'
 import { defineTool } from '../tools/registry'
+import { onUse } from './load'
 
 export const select: Pack = {
   tools: [
-    defineTool('selectEllipse', { load: () => import('../tools/ellipse').then((m) => m.ellipse) }),
-    defineTool('lassoPolygon', { load: () => import('../tools/polygon-lasso').then((m) => m.polygonLasso) }),
-    defineTool('lassoMagnetic', { load: () => import('../tools/magnetic').then((m) => m.magnetic) }),
-    defineTool('crop', { load: () => import('../tools/crop.svelte').then((m) => m.crop) }),
+    defineTool('selectEllipse', { load: () => onUse().then((m) => m.ellipse()) }),
+    defineTool('lassoPolygon', { load: () => onUse().then((m) => m.polygonLasso()) }),
+    defineTool('lassoMagnetic', { load: () => onUse().then((m) => m.magnetic()) }),
+    defineTool('crop', { load: () => onUse().then((m) => m.crop()) }),
   ],
   commands: [],
   panels: [],

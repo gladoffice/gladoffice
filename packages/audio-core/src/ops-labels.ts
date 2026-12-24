@@ -6,9 +6,14 @@
  */
 import { didYouMean, OpError, type JsonSchema } from '@gladoffice/platform/op-catalog'
 import type { AudioDoc, Label } from './model'
+import { LIMITS } from './project-fields'
 
 const num = (description: string): JsonSchema => ({ type: 'number', description, minimum: 0 })
-const text: JsonSchema = { type: 'string', description: "the label's text" }
+const text: JsonSchema = {
+  type: 'string',
+  maxLength: LIMITS.text,
+  description: "the label's text",
+}
 const label: JsonSchema = { type: 'string', description: 'label id from audio_read (l1, l2…)' }
 
 export const LABEL_OPS = {

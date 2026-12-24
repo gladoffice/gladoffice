@@ -271,5 +271,6 @@ export default {
   lossComps: 'เลเยอร์คอมพ์',
   lossMotion: 'วิดีโอของภาพถ่ายเคลื่อนไหว',
   lossHdr: 'การบันทึกจะไม่รวมเกนแมป HDR ภาพถ่ายจึงดูสว่างน้อยลงบนหน้าจอ HDR',
+  restoredFlat: 'คืนค่าจากสำเนากู้คืนแล้ว เลเยอร์ปรับแต่งต่อไปนี้กลายเป็นพิกเซลแล้ว: {layers}',
   lossColors: 'สีที่อยู่นอก sRGB ถูกแปลงเป็น sRGB แล้ว การบันทึกจะเขียนสีที่แปลงแล้วลงไป',
 } satisfies Record<keyof typeof en, string>

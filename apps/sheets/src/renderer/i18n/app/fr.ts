@@ -320,6 +320,10 @@ export const fr = {
     "Formule enregistrée — elle sera sauvegardée dans le fichier, mais le résultat à l'écran peut être incomplet, car ce grand classeur est chargé partiellement en flux.",
   appFormulaTooExpensive:
     "Cette formule évalue une grande plage élément par élément — le calcul figerait l'application, elle a donc été annulée. Réduisez la plage référencée et réessayez.",
+  appMergeCleared:
+    'La fusion ne conserve que la première valeur. {count, plural, one {# cellule effacée} many {# de cellules effacées} other {# cellules effacées}}. Annuler rétablit les valeurs.',
+  appMergeClearedNoUndo:
+    'La fusion ne conserve que la première valeur. {count, plural, one {# cellule effacée} many {# de cellules effacées} other {# cellules effacées}}. Cette opération est trop volumineuse pour être annulée.',
   appPivotSheetNoStructural:
     'Cette feuille contient un tableau croisé dynamique — les modifications structurelles ne sont pas encore prises en charge.',
   appPivotSourceNoStructural:
@@ -448,6 +452,8 @@ export const fr = {
   appSelectTargetCellFirst: "Sélectionnez d'abord la cellule cible.",
   appConsolidateBadRef: 'Référence non valide : {ref}.',
   appNoSheetNamed: 'Aucune feuille nommée « {name} ».',
+  appSheetNameChanged:
+    'Excel n’accepte pas ce nom de feuille. Elle s’appelle maintenant « {name} ».',
   appConsolidateEmptySources: 'Les zones sources sont vides.',
   appConsolidateOverlap:
     'La zone de sortie chevauche une zone source — choisissez une autre cellule cible.',
@@ -646,6 +652,14 @@ export const fr = {
   appSavingAs: 'Enregistrement en {format}…',
   appThreadsBecameNotes:
     'Les fils de commentaires modifiés ont été enregistrés comme notes, sans les dates ni la marque « résolu » : {count}',
+  appFormulaTooLong:
+    'Excel accepte au plus 8\u00a0192 caractères dans une formule. Celle-ci n’a pas été saisie.',
+  appCellTextCut:
+    'Excel accepte au plus 32\u00a0767 caractères dans une cellule. Le texte a été coupé à cet endroit et sa mise en forme interne a été retirée.',
+  appHfTooLong:
+    'Les parties gauche, centrale et droite peuvent contenir 255 caractères au total, codes de champ compris. Raccourcissez l’une d’elles.',
+  appSaveErrAt:
+    'Le classeur n’a pas été enregistré, car un fichier Excel ne peut pas contenir ce qui se trouve en {place}. Modifiez-le ou annulez-le, puis enregistrez à nouveau.',
   appSaveFailed: "Impossible d'enregistrer le classeur.",
   appCfRuleUnsaveable:
     'Cette règle de mise en forme conditionnelle ne peut pas être enregistrée en xlsx — utilisez un autre type de règle.',

@@ -7,6 +7,7 @@
 import { channelBuffers, fitChannels, resample, type Channels } from '@gladoffice/audio-core'
 import { invokeNative, nativeCaps, withNativeFallback } from '@gladoffice/platform/native-compute'
 import { runWorkerTask, untilAborted } from '@gladoffice/platform/worker-task'
+import type { ProjectEntries } from '@gladoffice/audio-core/project'
 import type { FormatId } from '../formats'
 import type { PcmOptions } from './pcm'
 import type { EncodeJob } from './worker'
@@ -112,13 +113,40 @@ export async function encode(
   )
 }
 
+/**
+ * The two long steps of a project's bytes (`projectBytes`), off the page where there is a Worker:
+ * a sound with no file of its own yet, and the ZIP.
+ */
+export function projectSteps(signal?: AbortSignal) {
+  const run = async <T extends EncodeJob>(job: () => T, inline: () => Promise<Uint8Array>) => {
+    signal?.throwIfAborted()
+    if (typeof Worker === 'undefined') return inline()
+    return (await inWorker<{ bytes: Uint8Array }>(job(), signal ? { signal } : {})).bytes
+  }
+  return {
+    render: (channels: Channels, rate: number) =>
+      run(
+        // copies move there: the document keeps its samples
+        () => ({ render: true, channels: channels.map((c) => c.slice()), rate }),
+        async () => (await project()).renderSourceBytes(channels, rate),
+      ),
+    pack: (entries: ProjectEntries) =>
+      run(
+        () => ({ pack: entries }),
+        async () => (await project()).packProject(entries),
+      ),
+  }
+}
+const project = () => import('@gladoffice/audio-core/project')
+
 /** a job in the encode Worker, the channels' buffers moved there (the caller's mix) */
 function inWorker<T>(
   job: EncodeJob,
   options: { signal?: AbortSignal; progress?: (share: number) => void },
 ): Promise<T> {
   const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
-  return runWorkerTask<T>(worker, job, { ...options, transfer: channelBuffers(job.channels) })
+  const transfer = 'pack' in job ? [] : channelBuffers(job.channels)
+  return runWorkerTask<T>(worker, job, { ...options, transfer })
 }
 
 /**
