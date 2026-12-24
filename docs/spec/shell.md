@@ -3523,6 +3523,14 @@ removes that copy`.
     them (each only if no window rewrote it since, and none that another window edits). Dismissing the notice keeps them for
     the next start. Test: `recovery copies no tab claims are offered in one notice,
 to restore or discard`.
+  - A stored record the browser cannot read hides no other. At the start such a recovery copy is
+    left out of that notice, stays in storage and is named in the console; a tab with an
+    unreadable copy or file is named as not reopened, and the tabs after it come back; a copy whose
+    file cannot be read is offered as a document without one. Clear all data and a backup, which
+    must know every copy, still fail (`autosave.list()` without a callback). Tests: `a stored
+record the browser cannot read hides no other recovery copy and stays in storage`, `the list of
+recovery copies passes over the ones it cannot read only for who asks`
+    (`packages/platform/tests/storage.test.ts`).
   - Opening a file that has a recovery copy asks, with Restore, Discard and Cancel. Only
     **Discard** removes the copy (unless another window replaced it meanwhile, or edits the
     file: the copy is then that window's) and opens the saved file, also after a reload. Cancel, × and Escape open nothing, as edits made in the

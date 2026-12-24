@@ -171,6 +171,31 @@ describe('IndexedDB durability', () => {
     await storage.close()
   })
 
+  it('the list of recovery copies passes over the ones it cannot read only for who asks', async () => {
+    const storage = new IndexedDbStorage('damaged-test', () => factory)
+    const platform = createPlatform({ storage })
+    await platform.autosave.put({ ...document(), id: 'older' })
+    await platform.autosave.put({ ...document(), id: 'newer', lastModified: 20 })
+    await platform.autosave.put({ ...document(), id: 'unread' })
+    // a record that lost its bytes, and one the browser refuses to hand out
+    await storage.write([{ store: 'autosaves', key: 'empty', value: { id: 'empty', name: 'a' } }])
+    const get = IDBObjectStore.prototype.get
+    vi.spyOn(IDBObjectStore.prototype, 'get').mockImplementation(function (
+      this: IDBObjectStore,
+      key,
+    ) {
+      if (key === 'unread') throw new DOMException('Failed to read', 'UnknownError')
+      return get.call(this, key)
+    })
+    await expect(platform.autosave.list()).rejects.toThrow()
+    const unreadable: string[] = []
+    const read = await platform.autosave.list((id) => unreadable.push(id))
+    expect(read.map(({ id }) => id)).toEqual(['newer', 'older'])
+    expect(unreadable.sort()).toEqual(['empty', 'unread'])
+    expect((await storage.keys('autosaves')).sort()).toEqual(['empty', 'newer', 'older', 'unread'])
+    await storage.close()
+  })
+
   it('a removed file leaves the recovery copy in parts of the same document', async () => {
     const storage = new IndexedDbStorage('same-id-test', () => factory)
     const file = { ...document(), bytes: new Uint8Array(PART + 1).fill(7) }
