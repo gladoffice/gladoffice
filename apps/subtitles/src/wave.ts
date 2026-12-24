@@ -3,10 +3,14 @@
 // linked file.
 import { peaks, type Clip } from '@gladoffice/audio-core'
 
-/** enough for a picture of speech, and two hours of it in 230 MB a channel */
+/** enough for a picture of speech */
 const RATE = 8000
-const MAX_SECONDS = 2 * 60 * 60
-const MAX_BYTES = 500 * 1024 * 1024
+/**
+ * The browser decodes the whole file at its own rate before it resamples: 20 minutes of stereo
+ * at 48 kHz take 460 MB for that moment, two hours took 2.8 GB
+ */
+const MAX_SECONDS = 20 * 60
+const MAX_BYTES = 200 * 1024 * 1024
 
 export interface Wave {
   clip: Clip

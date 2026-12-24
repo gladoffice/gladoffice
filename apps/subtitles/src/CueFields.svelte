@@ -55,6 +55,7 @@
         value={cue.start}
         label={c.t('start')}
         command="cue.start"
+        target={cue.id}
         onCommit={(start) => c.setTimes(cue.id, { start })}
       /></label
     >
@@ -63,6 +64,7 @@
         value={cue.end}
         label={c.t('end')}
         command="cue.end"
+        target={cue.id}
         onCommit={(end) => c.setTimes(cue.id, { end })}
       /></label
     >

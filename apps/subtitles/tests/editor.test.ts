@@ -167,6 +167,52 @@ it('a linked file moves with the chosen cue, and stops when it is unlinked', () 
   expect([c.playing, c.media]).toEqual([false, undefined])
 })
 
+it('a typed time or length is of the cue it was typed for, whichever row is pressed next', async () => {
+  await open(subtitleFile(srt(3)))
+  const typeIn = (command: string, value: string) => {
+    const field = one<HTMLInputElement>(`[data-command="${command}"]`)
+    field.focus()
+    field.value = value
+    field.dispatchEvent(new Event('input', { bubbles: true }))
+    flushSync()
+  }
+  const pressRow = (at: number) => {
+    rows()[at]!.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, composed: true }))
+    flushSync()
+  }
+  typeIn('cue.start', '0.5')
+  pressRow(1)
+  expect(one<HTMLInputElement>('[data-command="cue.start"]').value).toBe('00:00:02.000')
+  typeIn('cue.end', '2.7')
+  pressRow(2)
+  typeIn('cue.length', '1.5')
+  pressRow(0)
+  const times = readDocument(await written(), 'srt').cues.map(({ start, end }) => [start, end])
+  expect(times).toEqual([
+    [500, 1000],
+    [2000, 2700],
+    [4000, 5500],
+  ])
+  // an undo that chooses another cue drops what is typed
+  typeIn('cue.start', '0.9')
+  ui.handle.undo!()
+  flushSync()
+  one<HTMLInputElement>('[data-command="cue.start"]').blur()
+  flushSync()
+  expect(readDocument(await written(), 'srt').cues.map((cue) => cue.start)).toEqual([
+    500, 2000, 4000,
+  ])
+})
+
+it('a cue added where another one starts does not reach into it', () => {
+  const c = new SubtitleController(
+    readDocument(srt(2).replace('00:00:01,000\n', '00:00:02,000\n'), 'srt'),
+    () => {},
+  )
+  c.add()
+  expect(c.cue).toMatchObject({ start: 2000, end: 2000 })
+})
+
 it('reads a typed time as a clock time or seconds', () => {
   expect(['1:02.5', '00:01:02,500', '62.5', ' 62,5 '].map(parseClock)).toEqual(
     Array(4).fill(62_500),

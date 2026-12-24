@@ -92,6 +92,18 @@ export class SubtitleController {
     if (first !== undefined) this.select(first)
   }
 
+  /** another reading of the same file: no edit, and the history belongs to the old one */
+  reread(doc: SubtitleDoc) {
+    this.#past = []
+    this.#future = []
+    this.canUndo = this.canRedo = false
+    this.doc = doc
+    const id = (this.cue ?? doc.cues[0])?.id
+    this.selected = new Set(id === undefined ? [] : [id])
+    this.current = id
+    this.caret = this.#joins = undefined
+  }
+
   t = (key: Key, params?: Params): string => text(this.strings, uiLang(this.lang), key, params)
 
   say(message: string, failed = false) {
@@ -231,7 +243,7 @@ export class SubtitleController {
   add() {
     const { cue, doc } = this
     const start = this.media ? this.playhead : (cue?.end ?? 0)
-    const next = doc.cues.find((other) => other.start > start)
+    const next = doc.cues.find((other) => other.start >= start)
     const end = Math.min(start + NEW_CUE_MS, next?.start ?? Infinity)
     const made = addCue(doc, { start, end, text: '' }, this.media ? undefined : cue?.id)
     this.commit(made.doc, { select: [made.id] })
