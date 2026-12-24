@@ -11,7 +11,7 @@ import {
 } from '@/engine/convert';
 import { getPlatform, type Platform } from '@/platform';
 import { openDocumentWorker } from '@/app/render/pageMirror';
-import { encodeJpegInBrowser } from '@/app/document/jpegEncoder';
+import { encodeJpegInBrowser } from '@/engine/text/util/jpegEncoder';
 import { captureCopySource } from '@/app/document/exportActions';
 import {
   DocumentOpCancelled,

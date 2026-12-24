@@ -144,6 +144,49 @@ describe('links on text runs', () => {
     expect(b!.link).toEqual({ show: 'previous' })
     expect(e!.link).toEqual({ show: 'last' })
   })
+
+  it('End Show and Last Slide Viewed links come in and are saved back', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'End' })
+    const text = createText({ text: 'Back or stop', x: 100, y: 100, width: 900, height: 80 })
+    text.paragraphs = [
+      {
+        runs: [
+          { text: 'Back', href: 'show:last-viewed' },
+          { text: ' or ' },
+          { text: 'stop', href: 'show:end' },
+        ],
+      },
+    ]
+    const viewed = createText({ text: 'Viewed', x: 100, y: 300, width: 300, height: 80 })
+    viewed.link = { show: 'last-viewed' }
+    const end = createText({ text: 'End', x: 100, y: 500, width: 300, height: 80 })
+    end.link = { show: 'end' }
+    doc.pages[0]!.elements.push(text, viewed, end)
+    const jumps = async (bytes: Uint8Array) =>
+      [
+        ...(await openPptx(bytes)).deck.slides[0]!.originalXml.matchAll(
+          /hlinkshowjump\?jump=(\w+)/g,
+        ),
+      ].map((m) => m[1])
+    const links = ['lastslideviewed', 'endshow', 'lastslideviewed', 'endshow']
+    const { bytes } = await exportPptx(doc)
+    expect(await jumps(bytes)).toEqual(links)
+    const { doc: back, report, source } = await importPptx(bytes)
+    expect(report.items.some((i) => i.code === 'link.action')).toBe(false)
+    const [t, v, e] = back.pages[0]!.elements as TextElement[]
+    expect(t!.paragraphs![0]!.runs.map((r) => r.href)).toEqual([
+      'show:last-viewed',
+      undefined,
+      'show:end',
+    ])
+    expect(v!.link).toEqual({ show: 'last-viewed' })
+    expect(e!.link).toEqual({ show: 'end' })
+    // boxes changed here are written again, their links with them
+    const base = { bytes, source, snapshot: structuredClone(back) }
+    t!.fontSize += 4
+    for (const box of [v!, e!]) box.text += '!'
+    expect(await jumps((await savePptxOnto(back, base)).bytes)).toEqual(links)
+  })
 })
 
 describe('pptx layouts and placeholder roles import', () => {

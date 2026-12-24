@@ -41,6 +41,15 @@ describe('the strip above an opened .pptx', () => {
     })
   })
 
+  it('names the comments of PowerPoint 365, which are not shown', () => {
+    expect(
+      importStrip({
+        compat: [],
+        items: [{ code: 'comment.threaded', severity: 'lost', slide: 1, count: 3 }],
+      })?.details,
+    ).toEqual([{ key: 'importComments', slides: [2] }])
+  })
+
   it('lists what the editor cannot edit yet with the objects it cannot show', () => {
     expect(
       importStrip({
@@ -102,5 +111,4 @@ describe('the strip above an opened .pptx', () => {
     expect(en.importNewer).toContain('newer version of GladOffice')
     expect(en.importNewer).toContain('Save As')
   })
-
 })

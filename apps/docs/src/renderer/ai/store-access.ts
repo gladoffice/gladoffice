@@ -10,7 +10,7 @@ import {
   pendingHeadingLevel,
   type SectionInfo,
 } from '@gladoffice/docx-engine'
-import { readHf, setHf, type HfStore } from '@gladoffice/docs-core/ai/hf-access'
+import { hfTexts, readHf, setHf, type HfStore } from '@gladoffice/docs-core/ai/hf-access'
 import { applyResolvedPageSetup, describeSection } from '@gladoffice/docs-core/ai/page-setup'
 import { patchPendingSectPr, sectionIndexAtBlock } from '@gladoffice/docs-core/ai/pending-sections'
 import { protectedNoteMarkBlock } from '@gladoffice/docs-core/ai/note-ops'
@@ -266,6 +266,7 @@ function accesses(
     },
     headerFooter: {
       read: () => readHf(hfStore),
+      texts: () => hfTexts(hfStore),
       set: (req) => setHf(hfStore, req),
     },
     extras: {

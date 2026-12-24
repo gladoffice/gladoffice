@@ -8,13 +8,12 @@ import {
   api,
   fill,
   gridPoint,
+  modKey,
   newSheet,
   select,
   selection,
   univerItem,
 } from './sheets-nightly-helpers'
-
-test.skip(({ browserName }) => browserName !== 'chromium', 'menu wiring is engine-neutral')
 
 const values = (frame: Parameters<typeof api>[0], a1: string) =>
   api<unknown[][]>(
@@ -26,6 +25,7 @@ const sheetNames = (frame: Parameters<typeof api>[0]) =>
 
 test('Sheets cell menu: Clear contents empties the selection and Insert row shifts it down', async ({
   page,
+  browserName,
 }) => {
   const frame = await newSheet(page)
   await fill(frame, 'A1', [
@@ -57,7 +57,7 @@ test('Sheets cell menu: Clear contents empties the selection and Insert row shif
       ['c', 'd'],
     ])
   // undo restores the row
-  await page.keyboard.press('Control+Z')
+  await page.keyboard.press(`${modKey(browserName)}+Z`)
   await expect.poll(() => values(frame, 'A2:B2')).toEqual([['c', 'd']])
 })
 
@@ -120,7 +120,7 @@ test('Sheets sheet tab menu: copy, rename and hide act on the sheet', async ({ p
   // Univer makes the tab's name editable after the menu closes; keys sent before that
   // reach the grid instead
   await expect(tab().locator('span[contenteditable="true"]')).toBeFocused()
-  await page.keyboard.press('Control+A')
+  await page.keyboard.press('ControlOrMeta+A')
   await page.keyboard.type('Budget')
   await page.keyboard.press('Enter')
   await expect.poll(async () => (await sheetNames(frame))[0]).toBe('Budget')

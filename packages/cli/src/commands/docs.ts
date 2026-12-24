@@ -62,7 +62,7 @@ export const docsCommand: CommandDef = {
     {
       name: 'track',
       description:
-        'apply: record content edits as tracked changes (author: --author, default "AI Assistant")',
+        'apply: record content edits as tracked changes (author: --author, default "AI Assistant"); an edit that cannot be recorded (headers, notes, page setup) says so in its answer',
     },
     { name: 'author', value: 'name', description: 'apply --track: author of the tracked changes' },
     {

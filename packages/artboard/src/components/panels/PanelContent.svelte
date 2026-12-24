@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md. -->
 <script lang="ts">
   import { X } from 'lucide'
-  import { editor, type PanelId } from '../../store/editorStore.svelte'
+  import { editor } from '../../store/editorStore.svelte'
+  import type { PanelId } from '../../store/panel-id'
   import { t } from '../../i18n'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import LazyPart from '../LazyPart.svelte'

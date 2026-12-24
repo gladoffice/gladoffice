@@ -479,6 +479,17 @@ describe('buildHtmlFiles', () => {
     expect(html).toContain("step === 'last'")
   })
 
+  it('an exported deck follows Last Slide Viewed and End Show links', () => {
+    const d = deck()
+    d.pages[0]!.elements[0]!.link = { show: 'last-viewed' }
+    d.pages[1]!.elements = [createText({ text: 'End', link: { show: 'end' } })]
+    const html = text(buildHtmlFiles(d), 'index.html')
+    expect(html).toContain('href="#last-viewed"')
+    expect(html).toContain('href="#end"')
+    expect(html).toContain("step === 'last-viewed'")
+    expect(html).toContain("step === 'end'")
+  })
+
   it('hidden slides are skipped when presenting', () => {
     const d = deck()
     d.pages[1].hidden = true

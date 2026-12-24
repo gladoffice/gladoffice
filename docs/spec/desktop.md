@@ -667,6 +667,55 @@ The shell's top bar, the tab row, is the window's title bar (owner decision,
 Acceptance: in [Acceptance](#acceptance-test-names) below, and the shell's in
 [shell.md](shell.md#header).
 
+## Presenter window
+
+Presenter View (editors/presentation.md, Presenter view) opens its window in the app as in a
+browser: the Slides page opens an empty window and draws the notes, the timer, the slide and the
+next one into it. `electron/presenter-window.ts` allows that one pop-up; until 2026-12-24 every
+`window.open` was refused and the button did nothing.
+
+- **Only that window**: an empty address (`about:blank`) with the name `gladoffice-presenter`,
+  asked for in the main window, one at a time. Electron names the frame that opened a window only
+  once it exists, so it is made hidden, and one that a frame of another origin opened (a previewed
+  embed) is destroyed without being shown. Every other pop-up stays refused.
+- **Its rights**: the main window's security settings and session (sandbox, context isolation, no
+  Node, request guard, permission rules, downloads), and no preload: it has no
+  `gladofficeDesktop`, and the IPC gate answers the main window only. The Slides page reaches its
+  document because both are of the app's origin. It navigates nowhere, not even to the app's own
+  pages. A link clicked in it opens in the system's browser by the main window's rule, one per
+  click.
+- **Its place**: with the system's own frame, in the top right corner of the main window's screen,
+  1280 × 720 and at most 80% of the work area, so the slides behind it can still be clicked.
+- **Two screens**: Electron fills the screen the window is on whatever screen a page names
+  (45.7: `requestFullscreen({ screen })` is accepted and the screen ignored), so
+  `window-management` stays refused and the main process does the placing. When the slides go full
+  screen while the presenter window is open, the main window first moves to another screen (an
+  external one first); it comes back to its place, maximised if it was, when they leave full
+  screen, or when the presenter window closes if full screen never started. With its old screen
+  unplugged meanwhile, it stays where it is, in its old size. An app closed during the show starts
+  in the old place, not full screen. A presenter window opened while the slides are already full screen goes to another
+  screen (the laptop's own first). A Wayland session lets no app place its windows: there the
+  slides fill the screen the main window is on, and the user moves either window.
+- **Its life**: it closes with the main window and when the page reloads or its process ends. It
+  keeps no place of its own, asks nothing on closing, and never keeps the app running.
+
+Acceptance: `apps/desktop/electron/presenter-window.test.ts` (`only an empty window with the
+presenter’s name may open`, `one at a time, and again once it is closed`, `it has the main
+window’s security settings and no preload, and shows once its opener is known`, `a window an embed
+opened under that name is closed, never shown`, `it goes nowhere, the app’s own pages included`,
+`it closes with the main window`, `on one screen nothing moves, and the slides stay in reach beside
+the presenter window`, `on two screens the slides go full screen on the external one, and the
+window comes back after`, `opened while the slides are full screen, it takes the other screen`,
+`full screen without a presenter window stays on its screen`, `closed during the show, the next
+start opens where the window was, not full screen`, `its screen unplugged during the show, the
+window stays in reach`, `full screen that never started: a second click stays there, and the show’s
+end brings the window back`, `a presenter window closed over full screen slides moves nothing`); E2E
+(`e2e/desktop/presenter.spec.ts`): `Presenter View opens its window in the app, and either side ends
+or goes on as on the web`, `the presenter window reaches neither the app nor another page, and its
+links open in the browser`, `on two screens the slides go full screen on the other one, and closing
+the app closes both windows` (two screens as the main process is told of them). To check by hand:
+two real monitors on Windows, macOS and Linux.
+
 ## Updates and storage
 
 In the desktop app the top bar's Download & storage button and the command palette offer **Updates &

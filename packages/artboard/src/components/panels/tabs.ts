@@ -12,7 +12,8 @@ import {
   Type,
 } from 'lucide'
 import { AnimateIcon } from '../ui/animate-icon'
-import { editor, type PanelId } from '../../store/editorStore.svelte'
+import { editor } from '../../store/editorStore.svelte'
+import type { PanelId } from '../../store/panel-id'
 import { ui } from '../uiState.svelte'
 
 /**

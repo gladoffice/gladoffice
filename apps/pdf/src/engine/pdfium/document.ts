@@ -6,12 +6,17 @@
  */
 import { PdfError } from '../errors';
 import { getPdfium, type Pdfium } from './module';
-import { free, readF32, readUtf16, withAlloc, writeBytes } from './memory';
-import { rewriteCanonicalPdf, get, set } from '../pdfdoc/compact';
-import { closeXrefGaps } from './xref';
+import { firstInfoKey } from './metadata';
+import { free, readBytes, readF32, readUtf16, withAlloc, writeBytes } from './memory';
+import { readCanonicalPdf, rewriteCanonicalPdf, get, set } from '../pdfdoc/compact';
+import { closeXrefGaps, linkInfo } from './xref';
+import { fromLatin1, toLatin1 } from '../text/pdfdoc/bytes';
 import { stringEncryptor } from '../pdfdoc/stringSecurity';
 import { scrubCopies, type Scrub } from '../pdfdoc/scrub';
+import { withCopiedFields } from '../pdfdoc/form-copy';
 import { separateCopiedFields } from '../pdfdoc/form-duplicate';
+import { removeFields } from '../pdfdoc/form-remove';
+import type { UndrawnText } from './undrawn-text';
 
 export type Rotation = 0 | 1 | 2 | 3;
 
@@ -39,6 +44,12 @@ const FPDF_REMOVE_SECURITY = 3;
 const FPDF_ERR_PASSWORD = 4;
 const FPDF_ERR_SECURITY = 5;
 
+/** Where the value of a set `/NeedAppearances` is, as PDFium writes it from `start` on, or -1. */
+function needAppearances(bytes: Uint8Array, start: number): number {
+  const found = /\/NeedAppearances (?=true[/>])/.exec(toLatin1(bytes.subarray(start)));
+  return found ? start + found.index + found[0].length : -1;
+}
+
 export class PdfDocument {
   private pages = new Map<number, number>();
   private infos = new Map<number, PageInfo>();
@@ -47,7 +58,12 @@ export class PdfDocument {
   private scrub: Scrub = { pages: new Set(), xfa: false, xmp: false };
   private fieldTooltips = new Map<number, string>();
   private copiedFields = new Map<number, string>();
+  private appearancesKept = false;
+  private deletedWidgets = new Set<number>();
+  private sources: { doc: PdfDocument; pages: [number, number][] }[] = [];
   private passwords = new Set<string>();
+  /** By annotation object: text its font lacks, still to be drawn (undrawn-text.ts). */
+  readonly undrawnText = new Map<number, UndrawnText>();
   private disposed = false;
   private formInfo: number;
 
@@ -172,58 +188,46 @@ export class PdfDocument {
   /** Serialise the document. Incremental saves append a new revision. */
   save(options: SaveOptions = {}): Uint8Array {
     this.assertAlive();
-    const m = this.m;
     // A tooltip needs a full rewrite; never break the signatures an incremental save keeps.
     if (options.incremental && this.fieldTooltips.size)
       throw new PdfError('UNSUPPORTED', 'A field tooltip cannot change in a signed document');
+    const incremental = !!options.incremental && !this.redactedObjects;
+    const bytes = this.write(incremental ? FPDF_INCREMENTAL : FPDF_NO_INCREMENTAL);
+    const done = this.finishSave(bytes, incremental);
+    return incremental ? done : closeXrefGaps(done);
+  }
+
+  /** Full rewrite that also drops encryption (after `EPDF_RemoveEncryption`). */
+  saveWithoutSecurity(): Uint8Array {
+    this.assertAlive();
+    return closeXrefGaps(this.finishSave(this.write(FPDF_REMOVE_SECURITY), false));
+  }
+
+  private write(flags: number): Uint8Array {
+    const m = this.m;
     const writer = m.PDFiumExt_OpenFileWriter();
     try {
-      const incremental = !!options.incremental && !this.redactedObjects;
-      const ok = m.FPDF_SaveAsCopy(
-        this.handle,
-        writer,
-        incremental ? FPDF_INCREMENTAL : FPDF_NO_INCREMENTAL,
-      );
-      if (!ok) throw new PdfError('SAVE', 'PDFium could not serialise the document');
+      if (!m.FPDF_SaveAsCopy(this.handle, writer, flags))
+        throw new PdfError('SAVE', 'PDFium could not serialise the document');
       const size = m.PDFiumExt_GetFileWriterSize(writer);
       return withAlloc(m, size, (out) => {
         m.PDFiumExt_GetFileWriterData(writer, out, size);
-        const heap = new Uint8Array(
-          (m.pdfium.wasmExports as unknown as { memory: WebAssembly.Memory }).memory.buffer,
-          out,
-          size,
-        );
-        const bytes = heap.slice();
-        const done = this.finishSave(bytes, incremental);
-        return incremental ? done : closeXrefGaps(done);
+        return readBytes(m, out, size);
       });
     } finally {
       m.PDFiumExt_CloseFileWriter(writer);
     }
   }
 
-  /** Full rewrite that also drops encryption (after `EPDF_RemoveEncryption`). */
-  saveWithoutSecurity(): Uint8Array {
-    this.assertAlive();
-    const m = this.m;
-    const writer = m.PDFiumExt_OpenFileWriter();
-    try {
-      if (!m.FPDF_SaveAsCopy(this.handle, writer, FPDF_REMOVE_SECURITY)) {
-        throw new PdfError('SAVE', 'PDFium could not serialise the document');
-      }
-      const size = m.PDFiumExt_GetFileWriterSize(writer);
-      return withAlloc(m, size, (out) => {
-        m.PDFiumExt_GetFileWriterData(writer, out, size);
-        const bytes = new Uint8Array(
-          (m.pdfium.wasmExports as unknown as { memory: WebAssembly.Memory }).memory.buffer,
-          out,
-          size,
-        ).slice();
-        return closeXrefGaps(this.finishSave(bytes, false));
-      });
-    } finally {
-      m.PDFiumExt_CloseFileWriter(writer);
-    }
+  /**
+   * Take `/NeedAppearances` out of the saves from now on: it has readers draw every field again
+   * in its own font. True when the file has it and this is the first call.
+   */
+  keepAppearances(): boolean {
+    if (this.appearancesKept) return false;
+    // an incremental save writes the form's dictionary again, uncompressed
+    return (this.appearancesKept =
+      needAppearances(this.write(FPDF_INCREMENTAL), this.bufferLen) > 0);
   }
 
   get isDisposed(): boolean {
@@ -249,10 +253,41 @@ export class PdfDocument {
     for (const [num, name] of names) this.copiedFields.set(num, name);
   }
 
+  /** Drop the fields of deleted pages' `widgets`, with their values, at each full save. */
+  dropWidgets(widgets: Iterable<number>): void {
+    for (const num of widgets) if (num > 0) this.deletedWidgets.add(num);
+  }
+
+  /**
+   * Keep a PDF whose `pages` were copied into this one (each with its copy, by object number)
+   * open until this one closes: PDFium's copies of fields and pop-ups still refer to its
+   * objects. Each full save then copies the fields they belong to.
+   */
+  keepSource(doc: PdfDocument, pages: [number, number][]): void {
+    this.sources.push({ doc, pages });
+  }
+
   private finishSave(bytes: Uint8Array, incremental: boolean): Uint8Array {
-    // never in an incremental save: the rewrite would break the signatures it keeps
-    if (this.copiedFields.size && !incremental)
-      bytes = separateCopiedFields(bytes, this.copiedFields);
+    if (this.appearancesKept) {
+      const at = needAppearances(bytes, incremental ? this.bufferLen : 0);
+      // as long as `true`, so no object moves
+      if (at > 0) bytes.set(fromLatin1('null'), at);
+    }
+    bytes = linkInfo(bytes, () => firstInfoKey(this));
+    // a rewrite would break the signatures an incremental save keeps
+    if (incremental) return bytes;
+    if (this.copiedFields.size) bytes = separateCopiedFields(bytes, this.copiedFields);
+    // before added fields take their names, so a replaced page's names are free
+    const added = this.sources.flatMap(({ pages }) => pages.map(([, copy]) => copy));
+    if (this.deletedWidgets.size) bytes = removeFields(bytes, this.deletedWidgets, added);
+    if (this.sources.length)
+      bytes = withCopiedFields(
+        bytes,
+        this.sources.map(({ doc, pages }) => ({
+          source: () => readCanonicalPdf(doc.saveWithoutSecurity()),
+          pages,
+        })),
+      );
     if (!this.redactedObjects && !this.fieldTooltips.size) return bytes;
     return rewriteCanonicalPdf(bytes, {
       removed: this.redactedObjects ?? undefined,
@@ -323,6 +358,8 @@ export class PdfDocument {
     for (const font of this.fonts.values()) this.m.FPDFFont_Close(font);
     this.fonts.clear();
     this.m.FPDF_CloseDocument(this.handle);
+    for (const { doc } of this.sources) doc.dispose();
+    this.sources = [];
     free(this.m, this.bufferPtr);
     this.bufferPtr = 0;
   }

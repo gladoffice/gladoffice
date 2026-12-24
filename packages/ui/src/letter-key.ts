@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { isComposing } from './composing'
+import { isComposing } from '@gladoffice/ui/composing'
 
 /**
  * A key as a shortcut reads it, in lower case (docs/spec/quality.md, Shortcut letters): the

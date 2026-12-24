@@ -222,7 +222,7 @@ export const documentStore = createStore<DocumentState>((set, get) => ({
 }));
 
 /** Whether a control whose action needs `permission` is on: an open document that allows it. */
-export function documentAllows(permission: 'modify' | 'copy'): boolean {
+export function documentAllows(permission: 'modify' | 'copy' | 'assemble'): boolean {
   const { doc } = documentStore.current;
   return !!doc && !doc.isDisposed && userPermissions(doc)[permission];
 }

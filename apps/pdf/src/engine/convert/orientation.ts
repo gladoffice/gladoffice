@@ -4,44 +4,6 @@
  * it is, and PDF viewers ignore EXIF, so the page turns or mirrors the picture itself.
  */
 
-/** The Orientation tag (0x0112) in IFD0 of the JPEG's EXIF, 1 to 8; 1 when there is none. */
-export function jpegOrientation(bytes: Uint8Array): number {
-  if (bytes[0] !== 0xff || bytes[1] !== 0xd8) return 1;
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  let i = 2;
-  while (i + 4 <= bytes.length && bytes[i] === 0xff) {
-    const marker = bytes[i + 1]!;
-    if (marker === 0xda || marker === 0xd9) break; // the picture data: no EXIF after it
-    const len = view.getUint16(i + 2);
-    // APP1 starting "Exif\0\0"
-    if (
-      marker === 0xe1 &&
-      len >= 16 &&
-      view.getUint32(i + 4) === 0x45786966 &&
-      view.getUint16(i + 8) === 0
-    ) {
-      const tiff = i + 10;
-      const end = Math.min(bytes.length, i + 2 + len);
-      const order = view.getUint16(tiff);
-      if (order !== 0x4949 && order !== 0x4d4d) return 1;
-      const le = order === 0x4949;
-      const ifd = tiff + view.getUint32(tiff + 4, le);
-      if (ifd + 2 > end) return 1;
-      const count = view.getUint16(ifd, le);
-      for (let k = 0; k < count; k++) {
-        const entry = ifd + 2 + k * 12;
-        if (entry + 12 > end) break;
-        if (view.getUint16(entry, le) !== 0x0112) continue;
-        const value = view.getUint16(entry + 8, le);
-        return value >= 1 && value <= 8 ? value : 1;
-      }
-      return 1;
-    }
-    i += 2 + len;
-  }
-  return 1;
-}
-
 /** Orientations 5 to 8 swap the picture's width and height. */
 export const swapsSides = (orientation: number): boolean => orientation >= 5 && orientation <= 8;
 

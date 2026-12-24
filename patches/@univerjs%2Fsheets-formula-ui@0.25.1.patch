@@ -1,5 +1,5 @@
 diff --git a/lib/es/index.js b/lib/es/index.js
-index cfb7aab19afe6af4baf6b15570a13e60ea7fc98c..1b9a0c555930ec7e569a6d6ec81df3442746d010 100644
+index cfb7aab19afe6af4baf6b15570a13e60ea7fc98c..5676b6da299e0a2d3d4b070355b3990c007eef20 100644
 --- a/lib/es/index.js
 +++ b/lib/es/index.js
 @@ -2671,7 +2671,9 @@ const useFormulaDescribe = (isNeed, formulaText, editor) => {
@@ -59,7 +59,7 @@ index cfb7aab19afe6af4baf6b15570a13e60ea7fc98c..1b9a0c555930ec7e569a6d6ec81df344
  		reset
  	};
  };
-@@ -3981,16 +3999,20 @@ function SearchFunctionFactory(props, ref) {
+@@ -3981,16 +3999,22 @@ function SearchFunctionFactory(props, ref) {
  	const editorId = editor.getEditorId();
  	const shortcutService = useDependency(IShortcutService);
  	const commandService = useDependency(ICommandService);
@@ -68,8 +68,10 @@ index cfb7aab19afe6af4baf6b15570a13e60ea7fc98c..1b9a0c555930ec7e569a6d6ec81df344
  	const visible = useMemo(() => !!searchList.length, [searchList]);
  	const ulRef = useRef(void 0);
  	const [active, setActive] = useState(0);
-+	// Modified by GladOffice: Enter accepts only a row the arrows chose and otherwise enters the
-+	// formula, as in Excel. The row is kept outside the state too: a key can come before the render
++	// Modified by GladOffice: in a cell Enter accepts only a row the arrows chose and otherwise enters
++	// the formula, as in Excel; in a rule's field, which it does not enter, it accepts the first row
++	// too. The row is kept outside the state too: a key can come before the render
++	const entersFormula = editorId === DOCS_NORMAL_EDITOR_UNIT_ID_KEY || editorId === DOCS_FORMULA_BAR_EDITOR_UNIT_ID_KEY;
 +	const chosenRef = useRef({ row: 0, byArrow: false });
 +	const choose = (row, byArrow = false) => {
 +		chosenRef.current = { row, byArrow };
@@ -85,7 +87,7 @@ index cfb7aab19afe6af4baf6b15570a13e60ea7fc98c..1b9a0c555930ec7e569a6d6ec81df344
  	const handleFunctionSelect = (v, functionType) => {
  		const res = handlerFormulaReplace(v, functionType);
  		if (res) {
-@@ -4000,41 +4022,38 @@ function SearchFunctionFactory(props, ref) {
+@@ -4000,41 +4024,38 @@ function SearchFunctionFactory(props, ref) {
  	};
  	function handleLiMouseEnter(index) {
  		if (!isEnableMouseEnterOrOut.current) return;
@@ -142,16 +144,16 @@ index cfb7aab19afe6af4baf6b15570a13e60ea7fc98c..1b9a0c555930ec7e569a6d6ec81df344
  					onClose();
  					break;
  			}
-@@ -4057,7 +4076,7 @@ function SearchFunctionFactory(props, ref) {
+@@ -4057,7 +4078,7 @@ function SearchFunctionFactory(props, ref) {
  			return {
  				id: operationId,
  				binding: keyCode,
 -				preconditions: () => true,
-+				preconditions: () => isCurrent() && (keyCode !== KeyCode.ENTER || chosenRef.current.byArrow),
++				preconditions: () => isCurrent() && (keyCode !== KeyCode.ENTER || !entersFormula || chosenRef.current.byArrow),
  				priority: 1e3,
  				staticParameters: {
  					eventType: DeviceInputEventType.Keyboard,
-@@ -4161,6 +4180,7 @@ const FormulaEditor = forwardRef((props, ref) => {
+@@ -4161,6 +4182,7 @@ const FormulaEditor = forwardRef((props, ref) => {
  	var _document$getBody$dat, _document$getBody, _configService$getCon, _configService$getCon2;
  	const { errorText, initValue, unitId, subUnitId, isFocus: _isFocus = true, isSupportAcrossSheet = false, onFocus = noop, onBlur = noop, onChange: propOnChange, onVerify, className, editorId: propEditorId, moveCursor = true, onFormulaSelectingChange: propOnFormulaSelectingChange, keyboardEventConfig, onMoveInEditor, resetSelectionOnBlur = true, autoScrollbar = true, isSingle = true, disableSelectionOnClick = false, autofocus = true, disableContextMenu, style, borderless = false, canvasStyle } = props;
  	const editorService = useDependency(IEditorService);
@@ -159,7 +161,7 @@ index cfb7aab19afe6af4baf6b15570a13e60ea7fc98c..1b9a0c555930ec7e569a6d6ec81df344
  	const sheetEmbeddingRef = useRef(null);
  	const onChange = useEvent(propOnChange);
  	useImperativeHandle(ref, () => ({ isClickOutSide: (e) => {
-@@ -4289,6 +4309,9 @@ const FormulaEditor = forwardRef((props, ref) => {
+@@ -4289,6 +4311,9 @@ const FormulaEditor = forwardRef((props, ref) => {
  		let focusRetryFrame = 0;
  		let finalFocusRetryFrame = 0;
  		const retryFocus = () => {

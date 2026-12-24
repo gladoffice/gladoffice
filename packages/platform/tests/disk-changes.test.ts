@@ -6,6 +6,7 @@ import { strToU8 } from 'fflate'
 import { createPlatform } from '../src/platform'
 import type { BrowserFileHandle, OfficeFile, Platform } from '../src/types'
 import { fsaDirectory, packPackage, unpackPackage, writePackageFolder } from '../src/package-folder'
+import { assertWritableTarget } from '../src/write-guard'
 import { fsaHandle } from './fsa-memory'
 import { MemoryStorage } from './memory-storage'
 import './doc-format'
@@ -75,6 +76,24 @@ describe('a file changed on disk', () => {
     ).rejects.toMatchObject({ code: 'changed-on-disk', params: { name: 'report.txt' } })
     expect(disk).toBe('friday')
     expect(reads > 0).toBe(byRanges)
+  })
+
+  it('a Save to a drive or folder that is gone says so', async () => {
+    const opened = await open()
+    disk = undefined
+    handle.createWritable = async () => {
+      throw new DOMException('gone', 'NotFoundError')
+    }
+    await expect(
+      platform.files.save(edited(opened, 'mine'), { base: opened.bytes }),
+    ).rejects.toMatchObject({ code: 'folder-missing' })
+    const folder = fsaHandle('Report.gladdoc')
+    folder.values = () => {
+      throw new DOMException('gone', 'NotFoundError')
+    }
+    await expect(
+      assertWritableTarget({ kind: 'folder', name: folder.name, dir: fsaDirectory(folder) }),
+    ).rejects.toMatchObject({ code: 'folder-missing' })
   })
 
   it('a large file is read no further than its first difference', async () => {

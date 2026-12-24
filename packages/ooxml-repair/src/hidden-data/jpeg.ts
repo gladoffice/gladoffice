@@ -1,13 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
-// Metadata segments of a JPEG (Exif, XMP, IPTC, comments, Content Credentials), found and cut
-// without touching the coded picture (docs/spec/office-hidden-data.md, picture-metadata).
+// Metadata of a JPEG (Exif, XMP, IPTC, comments, Content Credentials, and what a motion photo
+// has after its picture), found and cut without touching the coded picture
+// (docs/spec/office-hidden-data.md, picture-metadata).
 
 interface JpegMetadata {
-  /** what the picture carries: Exif, GPS, XMP, IPTC, comment, C2PA */
+  /** what the picture carries: KIND_ORDER */
   kinds: string[]
   /** the Exif orientation, when there is one */
   orientation?: number | undefined
 }
+
+const KIND_ORDER = ['Exif', 'GPS', 'XMP', 'IPTC', 'comment', 'C2PA', 'MPF', 'appended data']
 
 interface Segment {
   marker: number
@@ -47,6 +50,21 @@ function segments(b: Uint8Array): { list: Segment[]; scan: number } | null {
 
 export { segments as jpegSegments }
 
+/** Where the picture whose first scan is at `scan` ends; the file's end when it is cut short. */
+function pictureEnd(b: Uint8Array, scan: number): number {
+  let at = scan
+  while ((at = b.indexOf(0xff, at)) >= 0 && at + 1 < b.length) {
+    const marker = b[at + 1]!
+    if (marker === 0xd9) return at + 2
+    if (marker === 0xff)
+      at++ // fill byte
+    else if (marker <= 0x01 || (marker >= 0xd0 && marker <= 0xd7))
+      at += 2 // in the coded data
+    else at += 2 + ((b[at + 2]! << 8) | b[at + 3]!)
+  }
+  return b.length
+}
+
 const isJumbf = (b: Uint8Array, s: Segment) => s.marker === 0xeb && ascii(b, s.start + 4, 'JP')
 /** the JUMBF box instance an APP11 segment carries, the same in each segment of one box */
 const boxOf = (b: Uint8Array, s: Segment) => (b[s.start + 6]! << 8) | b[s.start + 7]!
@@ -69,20 +87,23 @@ const kindOf = (
   b: Uint8Array,
   s: Segment,
   c2pa: Set<number> = new Set(),
-): 'Exif' | 'XMP' | 'IPTC' | 'comment' | 'C2PA' | null => {
+): 'Exif' | 'XMP' | 'IPTC' | 'comment' | 'C2PA' | 'MPF' | null => {
   const body = s.start + 4
   if (isJumbf(b, s) && c2pa.has(boxOf(b, s))) return 'C2PA'
   if (s.marker === 0xe1 && ascii(b, body, 'Exif\0')) return 'Exif'
   if (s.marker === 0xe1 && ascii(b, body, 'http://ns.adobe.com/x')) return 'XMP'
+  // the index of the pictures after the first one's end
+  if (s.marker === 0xe2 && ascii(b, body, 'MPF\0')) return 'MPF'
   if (s.marker === 0xed) return 'IPTC'
   if (s.marker === 0xfe) return 'comment'
   return null
 }
 
-/** Orientation and whether IFD0 points at GPS data, from an Exif segment. */
-function readExif(
+/** Orientation and whether IFD0 points at GPS data, from the Exif block between two offsets. */
+export function readExif(
   b: Uint8Array,
-  s: Segment,
+  tiff: number,
+  end: number,
 ): {
   orientation?: number | undefined
   orientationAt?: number | undefined
@@ -90,32 +111,32 @@ function readExif(
   gps: boolean
   onlyOrientation: boolean
 } {
-  const tiff = s.start + 10
-  if (tiff + 8 > s.end) return { gps: false, onlyOrientation: false }
+  if (tiff + 8 > end) return { gps: false, onlyOrientation: false }
   const little = b[tiff] === 0x49
   const u16 = (at: number) => (little ? b[at]! | (b[at + 1]! << 8) : (b[at]! << 8) | b[at + 1]!)
   const u32 = (at: number) =>
     little ? (u16(at) | (u16(at + 2) << 16)) >>> 0 : ((u16(at) << 16) | u16(at + 2)) >>> 0
   const ifd = tiff + u32(tiff + 4)
-  if (ifd + 2 > s.end) return { gps: false, onlyOrientation: false }
+  if (ifd + 2 > end) return { gps: false, onlyOrientation: false }
   let orientation: number | undefined
   let orientationAt: number | undefined
   let gps = false
   const count = u16(ifd)
   for (let i = 0; i < count; i++) {
     const entry = ifd + 2 + i * 12
-    if (entry + 12 > s.end) break
+    if (entry + 12 > end) break
     const tag = u16(entry)
-    if (tag === 0x0112) {
+    const value = u16(entry + 8)
+    if (tag === 0x0112 && value >= 1 && value <= 8) {
       orientationAt = entry + 8
-      orientation = u16(orientationAt)
+      orientation = value
     }
     if (tag === 0x8825) gps = true
   }
   const next = ifd + 2 + count * 12
   // what stripping leaves (orientationExif): nothing to report
   const onlyOrientation =
-    count === 1 && orientation !== undefined && next + 4 <= s.end && u32(next) === 0
+    count === 1 && orientation !== undefined && next + 4 <= end && u32(next) === 0
   return { orientation, orientationAt, little, gps, onlyOrientation }
 }
 
@@ -130,22 +151,23 @@ export function jpegMetadata(b: Uint8Array): JpegMetadata | null {
     const kind = kindOf(b, s, c2pa)
     if (!kind) continue
     if (kind === 'Exif') {
-      const exif = readExif(b, s)
+      const exif = readExif(b, s.start + 10, s.end)
       orientation ??= exif.orientation
       if (exif.onlyOrientation) continue
       if (exif.gps) kinds.add('GPS')
     }
     kinds.add(kind)
   }
+  // some cameras pad the file with zeros
+  if (b.subarray(pictureEnd(b, found.scan)).some((v) => v !== 0)) kinds.add('appended data')
   if (!kinds.size) return null
-  const order = ['Exif', 'GPS', 'XMP', 'IPTC', 'comment', 'C2PA']
-  return { kinds: order.filter((k) => kinds.has(k)), orientation }
+  return { kinds: KIND_ORDER.filter((k) => kinds.has(k)), orientation }
 }
 
 /** The Exif orientation (1-8) of a JPEG; 1 when it has none */
 export function jpegOrientation(b: Uint8Array): number {
   for (const s of segments(b)?.list ?? [])
-    if (kindOf(b, s) === 'Exif') return readExif(b, s).orientation ?? 1
+    if (kindOf(b, s) === 'Exif') return readExif(b, s.start + 10, s.end).orientation ?? 1
   return 1
 }
 
@@ -172,7 +194,7 @@ export function jpegUpright(
 ): { bytes: Uint8Array; rotDeg: number; flipH: boolean; flipV: boolean } | null {
   for (const s of segments(b)?.list ?? []) {
     if (kindOf(b, s) !== 'Exif') continue
-    const { orientation, orientationAt, little } = readExif(b, s)
+    const { orientation, orientationAt, little } = readExif(b, s.start + 10, s.end)
     const turn = orientation && orientation > 1 ? EXIF_TURNS[orientation - 1] : undefined
     if (!turn || orientationAt === undefined) return null
     const bytes = b.slice()
@@ -183,21 +205,21 @@ export function jpegUpright(
   return null
 }
 
-/** A minimal big-endian Exif segment holding only the orientation. */
-function orientationExif(orientation: number): Uint8Array {
+/** A minimal big-endian Exif block holding only the orientation. */
+export function orientationExif(orientation: number): number[] {
   // prettier-ignore
-  return Uint8Array.from([
-    0xff, 0xe1, 0, 34,
-    ...[0x45, 0x78, 0x69, 0x66, 0, 0], // Exif\0\0
+  return [
     0x4d, 0x4d, 0, 0x2a, 0, 0, 0, 8,
     0, 1,
     0x01, 0x12, 0, 3, 0, 0, 0, 1, orientation >> 8, orientation & 255, 0, 0,
     0, 0, 0, 0,
-  ])
+  ]
 }
+// an APP1 segment's head: marker, length, Exif\0\0
+const EXIF_HEAD = [0xff, 0xe1, 0, 34, 0x45, 0x78, 0x69, 0x66, 0, 0]
 
 /**
- * The JPEG without its metadata segments; an orientation other than upright stays as a
+ * The JPEG without its metadata segments and anything after its picture; an orientation other than upright stays as a
  * minimal Exif where the first metadata segment was. The same bytes when there is none.
  */
 export function stripJpegMetadata(b: Uint8Array): Uint8Array {
@@ -213,10 +235,10 @@ export function stripJpegMetadata(b: Uint8Array): Uint8Array {
       continue
     }
     if (!placed && meta.orientation && meta.orientation !== 1)
-      pieces.push(orientationExif(meta.orientation))
+      pieces.push(Uint8Array.from([...EXIF_HEAD, ...orientationExif(meta.orientation)]))
     placed = true
   }
-  pieces.push(b.subarray(found.scan))
+  pieces.push(b.subarray(found.scan, pictureEnd(b, found.scan)))
   const out = new Uint8Array(pieces.reduce((n, p) => n + p.length, 0))
   let at = 0
   for (const p of pieces) {

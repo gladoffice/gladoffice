@@ -28,6 +28,32 @@ describe('gestures and undo', () => {
     store().undo()
     expect((findElement(store().doc.pages[0], b.id) as ShapeElement).x).not.toBe(42)
   })
+
+  it('undo during Edit Points or Crop takes back only what was changed there', () => {
+    const a = createShape({ shapeId: 'ellipse' })
+    store().addElements([a])
+    const before = store().doc
+    store().startEditPoints(a.id)
+    store().moveShapeVertex(a.id, 0, 50, 10)
+    const moved = store().doc
+    // nothing was undone since: the change has nothing to redo
+    store().redo()
+    expect(store().doc).toBe(moved)
+    store().undo()
+    expect(store().doc).toBe(before)
+    store().redo()
+    expect(store().doc).toBe(moved)
+    store().undo()
+    store().startCrop(a.id)
+    store().updateElements([a.id], { x: 5 }, { transient: true })
+    store().undo()
+    expect(store().croppingId).toBeNull()
+    expect(store().doc).toBe(before)
+    // a crop that changed nothing leaves Undo to the step before it
+    store().startCrop(a.id)
+    store().undo()
+    expect(findElement(store().doc.pages[0], a.id)).toBeUndefined()
+  })
 })
 
 describe('fit', () => {

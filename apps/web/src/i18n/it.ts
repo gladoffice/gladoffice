@@ -309,8 +309,6 @@ export default {
   removeRecoveryFailed: 'Impossibile rimuovere la copia di ripristino: {error}',
   unsupportedType:
     '«{name}» non è un tipo di file supportato. Apri DOCX, XLSX, PPTX, PDF, Markdown o HTML.',
-  newerRecovery:
-    'È disponibile una copia di ripristino locale più recente di «{name}». Ripristinarla?',
   openNamedFailed: 'Impossibile aprire «{name}»: {error}',
   compositionOpened: '«{name}» aperto come nuovo video.',
   compositionLeftOut: '«{name}» aperto come nuovo video. Omesso: {items}',

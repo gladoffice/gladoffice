@@ -498,8 +498,15 @@ function* htmlFilesSteps(
   return files
 }
 
-/** blob: pictures and clips (just added, not yet saved) become data URLs so they can be exported */
+/** what `inlineBlobImages` returned: a later step of the same export takes it as it is */
+const inlined = new WeakSet<ArtboardDocument>()
+
+/**
+ * The document an export writes: blob: pictures and clips (just added, not yet saved) become
+ * data URLs, and no picture keeps its camera data (docs/spec/office-hidden-data.md)
+ */
 export async function inlineBlobImages(doc: ArtboardDocument): Promise<ArtboardDocument> {
+  if (inlined.has(doc)) return doc
   const out = structuredClone(doc)
   const jobs: Promise<void>[] = []
   const visit = (els: CanvasElement[]) => {
@@ -522,6 +529,8 @@ export async function inlineBlobImages(doc: ArtboardDocument): Promise<ArtboardD
   }
   for (const p of out.pages) visit(p.elements)
   await Promise.all(jobs)
+  await (await import('../picture-metadata')).stripPictures(out)
+  inlined.add(out)
   return out
 }
 
@@ -569,12 +578,12 @@ export async function exportHtmlFiles(
   if (hasLightField(doc)) await loadLightFieldRuntime()
   // trusted code runs in the pages (docs/spec/code-layer.md, 7)
   const code = await codeToRun(doc)
-  const inlined = await inlineBlobImages(doc)
+  const own = await inlineBlobImages(doc)
   // a website's or app's hovers never make a text less readable (docs/spec/motion.md, 9.32)
   const ready =
     kind === 'site' || kind === 'app'
-      ? { ...inlined, pages: inlined.pages.map((p) => hoverReadable(p)) }
-      : inlined
+      ? { ...own, pages: own.pages.map((p) => hoverReadable(p)) }
+      : own
   // a canvas fly-through's decorations draw text too: their fonts go with the pages' (fly-through.md, 10.4)
   const embedded = await collectFonts([...ready.pages, ...decorationPages(ready)], fontScope)
   onMissingFonts?.(embedded.missing)
@@ -678,7 +687,7 @@ export async function exportHtml(
   options: HtmlExportOptions = {},
 ): Promise<Blob> {
   if ((options.format ?? (kind === 'site' || kind === 'app' ? 'folder' : 'single')) === 'single') {
-    doc = await siteAsExported(doc, kind, options.uiLang)
+    doc = await inlineBlobImages(await siteAsExported(doc, kind, options.uiLang))
     const files = await exportHtmlFiles(doc, kind, options)
     const { singleHtmlFile } = await import('./present')
     const html = singleHtmlFile(await withLiveModels(files, doc), htmlPageFiles(doc, kind))
@@ -734,7 +743,8 @@ export async function htmlFolder(
   /** with the standard pages that are on (the Astro project writes its own) */
   standard = true,
 ): Promise<Map<string, string | Uint8Array>> {
-  doc = await siteAsExported(doc, kind, options.uiLang, standard)
+  // the later steps (fly-through, live models) write from the document too
+  doc = await inlineBlobImages(await siteAsExported(doc, kind, options.uiLang, standard))
   const files = await exportHtmlFiles(doc, kind, options)
   return withFlyThroughRuntime(
     folderHtmlFiles(await withVideoClips(await withLiveModels(files, doc), doc, false)),

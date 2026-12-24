@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import {
   CITATION_FIELD_RE,
+  firstElement,
   mergePPrFormat,
   parseLazyMediaUrl,
   setPPrChange,
@@ -28,7 +29,7 @@ import { stripTrackMarker } from '../revision-fields'
  * High-fidelity pPr passthrough for in-place paragraph edits: text-only edits
  * reuse the original <w:pPr> bytes verbatim; format edits merge the six
  * format-model children into it (everything else keeps its bytes). Structure
- * changes (type / style / list) fall back to a full rebuild.
+ * changes (type / style / list) fall back to a full rebuild around the section break.
  */
 export function applyRawPPr(generated: GeneratedBlock, original: Block): void {
   const structureSame =
@@ -53,7 +54,11 @@ export function applyRawPPr(generated: GeneratedBlock, original: Block): void {
     generated.rawPPr = built
     return
   }
-  if (!structureSame) return
+  if (!structureSame) {
+    const sectPr = firstElement(original.rawPPr, 'w:sectPr')
+    if (sectPr) generated.sectPr = sectPr
+    return
+  }
   const formatSame =
     JSON.stringify(normalizedFormat(original.format)) ===
     JSON.stringify(normalizedFormat(generated.format))

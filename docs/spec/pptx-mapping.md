@@ -497,6 +497,11 @@ Source: `getSlideAnimations(slide)` (E/animation.ts:1110) returns `SlideAnimatio
 | Paragraph builds: one effect per paragraph (`paragraph`, `pgRg`) on a text box      | one effect with `byParagraph: true` (a range `st != end` or a shape that is not a text box: the whole box, approx)     | (a)                                                               |
 | Other media commands                                                                | none                                                                                                                   | (c) hard trigger                                                  |
 
+PowerPoint's **Zoom** (preset 53, entrance and exit; 23 is its Basic Zoom) is unmodelled, and its
+nearest effect is `zoom` or `zoom-out`, not a fade: it plays as one, and a slide written again
+has a Basic Zoom. Acceptance: `a Zoom stays a Zoom when another shape of its slide is written
+again` (`packages/pptx-artboard/tests/motion.test.ts`).
+
 The play order follows the main sequence:
 
 - `onClick` starts a new click step: `trigger: 'click'` and `order = step`.
@@ -527,6 +532,14 @@ without its background step keeps its bldGraphic when another animation changes`
 build takes its bldGraphic along when other animations stay`, `the written build lists follow the
 schema`.
 
+### Threaded comments
+
+PowerPoint 365 keeps its comments in a part of its own (relationship `…/office/2018/10/relationships/comments`).
+They are not shown yet: the import report counts a slide's comments and replies
+(`comment.threaded`, lost), the strip says "Threaded comments (kept in the file, not shown)", and
+a save keeps the part. Acceptance: `the import report counts a slide's threaded comments of
+PowerPoint 365, and a save keeps them` (`packages/pptx-artboard/tests/comments.test.ts`).
+
 ### Hyperlinks
 
 Element links come from `getElementLink(opened, slideIndex, elementId)`
@@ -534,10 +547,10 @@ Element links come from `getElementLink(opened, slideIndex, elementId)`
 
 - `{kind:'url'}` → `{ url }`, kept only if `safeLinkUrl` (A/utils/links.ts) accepts it;
 - `{kind:'slide', slideIndex}` → `{ page: pages[slideIndex].id }`;
-- `{kind:'action'}` `firstslide`, `lastslide`, `nextslide`, `previousslide` → `{ show:
-'first' | 'last' | 'next' | 'previous' }` (a run: `href` `show:<step>`), written back as
-  the same action (editors/design-editing.md, Slide links); `lastslideviewed`, `endshow` →
-  (c) info.
+- `{kind:'action'}` `firstslide`, `lastslide`, `nextslide`, `previousslide`,
+  `lastslideviewed`, `endshow` → `{ show: 'first' | 'last' | 'next' | 'previous' |
+'last-viewed' | 'end' }` (a run: `href` `show:<step>`), written back as the same action
+  (src/show-links.ts; editors/design-editing.md, Slide links).
 
 ## Model extensions (class b)
 
@@ -565,7 +578,8 @@ everything Slides does not change keeps its bytes. Every attribute the engine re
 patches is found in either quote style (XML allows both): comments, animations, layout
 and master names, placeholders, header and footer switches, colours, pasted relationships
 and offsets, content types. Acceptance: `comments, animations, layout and master names,
-colours and footers read the same in either quote style`.
+colours and footers read the same in either quote style`. The thumbnail and `app.xml`'s lists of
+titles and links go once the deck changed (office-hidden-data.md, Every changed save).
 
 Export › PowerPoint (and the workspace control's `exportAs('pptx')`) of such a deck writes
 through the same save onto the package, so what the editor shows but cannot edit (a

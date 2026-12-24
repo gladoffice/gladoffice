@@ -13,7 +13,7 @@
     type VisualSignatureTarget,
   } from '@/app/forms/signature-placement';
   import type { ImagePixels } from '@/engine/text/util/imagePixels';
-  import { decodeImageForEmbed, pickImageFile } from '@/engine/text/util/imagePicking';
+  import { decodeToRgba, pickImageFile } from '@/engine/text/util/imagePicking';
   import { annotationStore } from '@/app/stores/annotationStore';
   import { viewStore } from '@/app/stores/viewStore';
   import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte';
@@ -226,7 +226,7 @@
     try {
       const file = await pickImageFile();
       if (!file || !isCurrent(version)) return;
-      const { decoded } = await decodeImageForEmbed(file);
+      const decoded = await decodeToRgba(file);
       if (isCurrent(version)) {
         imageSource = decoded;
         cleaned = false;

@@ -2139,7 +2139,7 @@ Acceptance (`packages/image-editor/tests/clipboard.test.ts`):
 - `Edit › Copy says to press Ctrl+C when the clipboard cannot be written`
 - `Edit › Undo and Edit › Redo step through the history`
 
-E2E Chromium (`e2e/web/image-editor-paste.spec.ts`): `a PNG pasted with Ctrl+V becomes a
+E2E Chromium and Firefox (`e2e/web/image-editor-paste.spec.ts`): `a PNG pasted with Ctrl+V becomes a
 new layer and undoes in one step`; `a selection copied with Ctrl+C pastes back as a new layer`;
 (`e2e/web/image-editor-owner-1123.spec.ts`) `a cut selection pastes back in the same place`.
 
@@ -2443,8 +2443,8 @@ rasterizes it in the same step`, `Layer › Rasterize layer turns a shape or tex
 pixels`, `Make shape turns the work path into a shape layer`, `a shape layer row has the
 shape badge and its blend mode and opacity work`, `export renders shape layers`;
 (`tests/shape-psd.test.ts`) `PSD keeps shape layers as vector shape layers`, `a vector
-layer without pixels opens drawn from its path`; E2E (`e2e/web/image-editor-shapes.spec.ts`,
-Chromium): `two rectangles make two shape layers; one's fill changes, it moves and is
+layer without pixels opens drawn from its path`; E2E (`e2e/web/image-editor-shapes.spec.ts`):
+`two rectangles make two shape layers; one's fill changes, it moves and is
 rasterized`.
 
 ### Layer styles (audit P8)
@@ -5191,8 +5191,9 @@ fully transparent pixels` (`apps/pdf/tests/engine/convert.test.ts`).
     animated AVIF's frames (it opens as a still), more than 8 bits a channel, CMYK colours,
     the EXIF and XMP of an AVIF, the EXIF of a TIFF, a motion photo's video, and a PSD's smart
     objects, layer effects we do not draw, blend modes we do not have, clipping and vector
-    masks, adjustment and fill layers we do not have, guides, alpha channels, saved paths and
-    layer comps. The Image tab names them in its notice as the file
+    masks, Fill opacity, Blend If, a mask's density and feather, what a layer shows outside the
+    picture (not a shape layer's, whose outline is kept whole), adjustment and fill layers we do
+    not have, guides, alpha channels, saved paths and layer comps. The Image tab names them in its notice as the file
     opens, and its first Save asks where to save (`onSaveAsFirst`, as for a picture scaled
     down), so the original stays as it is until the user chooses to replace it. A linked tab
     says it and saves back into its host. The command line warns (`content_not_kept`, and
@@ -5201,7 +5202,8 @@ fully transparent pixels` (`apps/pdf/tests/engine/convert.test.ts`).
     picture inserted into another.
   - Acceptance (`tests/losses.test.ts`): `a multi-page TIFF, an animated AVIF, 16 bits and
 AVIF metadata are named`, `a motion photo and an HDR gain map are named`, `a TIFF's reduced copy is no page`, `a PSD names what it loses, and
-our own PSD nothing`, `a wide-gamut profile is named, sRGB is not`; (`tests/carry.test.ts`):
+our own PSD nothing`, `a PSD names Fill opacity, Blend If, mask density and feather, and
+parts outside`, `a wide-gamut profile is named, sRGB is not`; (`tests/carry.test.ts`):
     `EXIF and XMP go into JPEG, WebP and PNG upright and without thumbnails`, `a TIFF keeps
 its text tags, XMP and RGB profile`, `a PSD keeps its RGB profile`, `a profile the browser
 already applied is not written`, `a PSD keeps its resolution, XMP, EXIF and IPTC beside the

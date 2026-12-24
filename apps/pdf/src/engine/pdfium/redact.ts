@@ -277,16 +277,24 @@ function selectedSensitiveTerms(doc: PdfDocument, regions: Map<number, Rect[]>):
   return terms;
 }
 
+/** The text under the pending marks, to look for it elsewhere once they are applied. */
+export function redactedText(doc: PdfDocument): Set<string> {
+  const marks = listRedactions(doc).map(({ pageIndex }) => pageIndex);
+  return selectedSensitiveTerms(
+    doc,
+    new Map(marks.map((page) => [page, redactionRegions(doc, page).flat()])),
+  );
+}
+
 /** Remove the entire affected annotation/field, including linked popups and replies. */
 function removeSensitiveAnnotations(
   doc: PdfDocument,
   regions: Map<number, Rect[]>,
-  exactTerms?: readonly string[],
+  terms: ReadonlySet<string>,
 ): void {
   const m = doc.m;
   const strings = (a: number, keys: string[]) =>
     keys.map((key) => readUtf16(m, (b, l) => m.FPDFAnnot_GetStringValue(a, key, b, l))).join('\n');
-  const terms = exactTerms ? new Set(exactTerms) : selectedSensitiveTerms(doc, regions);
   const records: {
     page: number;
     index: number;
@@ -400,7 +408,10 @@ export function applyRedactions(doc: PdfDocument, opts: ApplyOptions = {}): numb
     boxes.set(p, marks.flatMap(lineBoxes));
   }
   if (!regions.size) return 0;
-  removeSensitiveAnnotations(doc, regions, opts.sensitiveTerms);
+  const terms = opts.sensitiveTerms
+    ? new Set(opts.sensitiveTerms)
+    : selectedSensitiveTerms(doc, regions);
+  removeSensitiveAnnotations(doc, regions, terms);
   for (let p = 0; p < doc.pageCount; p++) {
     const page = doc.page(p);
     const n = m.FPDFPage_GetAnnotCount(page);

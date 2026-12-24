@@ -63,6 +63,12 @@ the save does not name or remove it. The destination is never truncated or rewri
 read-only destination refuses the replacement, so the temporary file stays writable and
 can be removed. The Windows code needs the `windows` crate.
 
+On Unix a rename asks only for the folder's leave, so a save of a granted file first asks
+whether the user may write the file it replaces (`faccessat`): a read-only file is refused, not
+replaced. That refusal, and a read-only folder's or drive's on every system, starts with
+`permission-denied:` (platform `permission-denied`, shell `errorPermissionDenied`), and a failed
+write names the document, never its temporary file.
+
 On Unix every step after the destination's folder is opened works relative to that folder's
 handle (`folder.rs`): the destination is looked at once with `fstatat` (for the temporary
 file's mode and the permissions it takes), the temporary file is made with `openat`, the
@@ -100,6 +106,8 @@ Acceptance criteria:
 - `destination is never used as its own temporary file`
 - `exhausted collisions leave every unowned file unchanged`
 - `a checked save stays in the folder it opened` (Unix)
+- `a read-only file or folder refuses the save and names the target` (Unix)
+- `a save to a read-only file has its own code` (`packages/platform/tests/desktop.test.ts`)
 - `an app file that is a link to a private file stays private` (Unix)
 
 Focused command:

@@ -19,6 +19,7 @@ import '@univerjs/sheets-filter/facade'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setModuleLang, t } from '../src/renderer/i18n/locale'
 import { buildSheetPrintPayload, type PrintWorksheet } from '../src/renderer/print-html'
+import { installPageBreakPreview } from '../src/renderer/page-break-preview'
 import { resolveEffectivePageSetup, type EffectivePageSetup } from '../src/renderer/print-settings'
 import type { PrintVisual } from '../src/renderer/print-visuals'
 import { workbookHtml, workbookHtmlRequest } from '../src/renderer/table-export'
@@ -109,6 +110,35 @@ const chart = (at: Partial<PrintVisual>): PrintVisual => ({
 })
 
 describe('hidden rows and columns on paper', () => {
+  it('Page Break Preview gives hidden rows and columns no size', () => {
+    const sheet = grid(40, 9)
+    const starts = (hide = () => {}) => {
+      hide()
+      const at: Record<string, number> = {}
+      type Range = ReturnType<typeof sheet.getRange>
+      Object.assign(sheet, {
+        addFloatDomToRange: (range: Range, _layer: unknown, _layout: unknown, key: string) => {
+          at[key] = key.includes('-col-') ? range.getColumn() : range.getRow()
+        },
+      })
+      installPageBreakPreview(
+        { univerAPI: { registerComponent: () => ({ dispose() {} }) } } as never,
+        sheet as never,
+        { paperSize: 9 },
+        { rowBreaks: [], colBreaks: [] },
+        { rows: 40, columns: 9 },
+        'p',
+      )
+      return [at['p-row-0'], at['p-col-0']]
+    }
+    // A4 with normal margins holds 48 rows of 20px and 6 columns of 100px
+    expect(starts()).toEqual([undefined, 6])
+    expect(starts(() => sheet.hideColumns(1, 2))).toEqual([undefined, 8])
+    sheet.setRowHeights(0, 40, 40)
+    expect(starts()).toEqual([24, 8])
+    expect(starts(() => sheet.hideRows(0, 10))).toEqual([34, 8])
+  })
+
   it('hidden rows and columns stay out of Print, Export PDF and Export HTML', async () => {
     const { sheet, exported, json } = await openedCsv(
       'Name,Salary\r\nAnn,111\r\nSECRETROW,222\r\nBob,333\r\n',

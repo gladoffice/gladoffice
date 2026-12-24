@@ -48,7 +48,7 @@
       <input
         type="checkbox"
         bind:checked={remove}
-        disabled={!documentAllows('modify')}
+        disabled={!documentAllows('assemble')}
         class="checkbox"
       />
       {t('dialogs.extract.remove')}

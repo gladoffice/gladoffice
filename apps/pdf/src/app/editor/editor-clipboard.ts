@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
+import { letterKey } from '@gladoffice/ui/letter-key';
 import { isFocusInContentEditable } from '@/engine/text/util/dom';
 
 interface EditorClipboardCallbacks {
@@ -102,8 +103,9 @@ export function listenEditorClipboard(cbs: EditorClipboardCallbacks): () => void
   }
 
   function onKeyDown(e: KeyboardEvent) {
-    if (!e.ctrlKey && !e.metaKey) return;
-    const key = e.key.toLowerCase();
+    // Ctrl+Alt is AltGr on some systems: it types a letter (Polish ć)
+    if ((!e.ctrlKey && !e.metaKey) || e.altKey) return;
+    const key = letterKey(e);
     if (key === 'v') {
       // Recorded before any bail, or Ctrl+Shift+V would leave the flag set
       // for whatever pastes next.

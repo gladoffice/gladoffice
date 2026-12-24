@@ -161,7 +161,7 @@ test('a trimmed, sped-up clip exports with its sound', async ({
   page,
   browserName,
 }, testInfo: TestInfo) => {
-  test.skip(browserName === 'webkit', 'WebKit in Playwright cannot export video')
+  test.skip(browserName === 'webkit', 'WebKit in Playwright cannot decode the video back')
   test.setTimeout(240_000)
   const doc = createDocument({ name: 'Clip sound', width: 1920, height: 1080 })
   doc.kind = 'video'

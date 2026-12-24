@@ -13,7 +13,7 @@ export interface SectPrRewrite {
  * Write edited section settings into the save block that carries each
  * section-break paragraph. An untouched paragraph is emitted from its original
  * bytes; one whose text was edited is regenerated and keeps the old sectPr in
- * rawPPr; an editor-built fragment keeps it in its xml. All three must pick up
+ * rawPPr, or in sectPr once restyled; an editor-built fragment keeps it in its xml. All must pick up
  * the new sectPr or the file silently keeps the old page setup.
  */
 export function applySectPrRewrites(
@@ -45,6 +45,8 @@ export function applySectPrRewrites(
     if (fb.kind === 'generated' && fb.block.rawPPr?.includes(rw.from)) {
       return { ...fb, block: { ...fb.block, rawPPr: fb.block.rawPPr.replace(rw.from, rw.to) } }
     }
+    if (fb.kind === 'generated' && fb.block.sectPr === rw.from)
+      return { ...fb, block: { ...fb.block, sectPr: rw.to } }
     if (fb.kind === 'xml' && fb.xml.includes(rw.from)) {
       return { ...fb, xml: fb.xml.replace(rw.from, rw.to) }
     }

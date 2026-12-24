@@ -72,6 +72,20 @@ it('PDF prints and finds on a layout without Latin letters', () => {
   fireEvent.keyDown(view.getByTestId('page-stage'), { key: 'з', code: 'KeyP', ctrlKey: true });
   expect(uiStore.getState().dialog?.kind).toBe('print');
 });
+it('PDF H and V choose the hand and Select on any layout and with Caps Lock, not with Alt or Shift', () => {
+  const stage = setup().getByTestId('page-stage');
+  const tool = (init: KeyboardEventInit) => {
+    fireEvent.keyDown(stage, init);
+    return viewStore.getState().tool;
+  };
+  expect(tool({ key: 'м', code: 'KeyV' })).toBe('select');
+  expect(tool({ key: 'р', code: 'KeyH' })).toBe('hand');
+  expect(tool({ key: 'V', code: 'KeyV' })).toBe('select');
+  expect(tool({ key: '˙', code: 'KeyH', altKey: true })).toBe('select');
+  expect(tool({ key: 'H', code: 'KeyH', shiftKey: true })).toBe('select');
+  // Dvorak types a D on the H place
+  expect(tool({ key: 'd', code: 'KeyH' })).toBe('select');
+});
 it('PDF Ctrl+0 fits width and height, Ctrl+Alt+0 fits the width and Ctrl+Alt+1 zooms to 100 %, by key code', () => {
   const view = setup();
   const stage = view.getByTestId('page-stage');

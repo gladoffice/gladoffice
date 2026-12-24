@@ -4246,7 +4246,7 @@
           "required": ["show"],
           "properties": {
             "show": {
-              "enum": ["first", "last", "next", "previous"]
+              "enum": ["first", "last", "next", "previous", "last-viewed", "end"]
             }
           }
         }
@@ -10012,7 +10012,7 @@
                                     },
                                     {
                                       "type": "string",
-                                      "pattern": "^show:(first|last|next|previous)$"
+                                      "pattern": "^show:(first|last|next|previous|last-viewed|end)$"
                                     },
                                     {
                                       "type": "string",
@@ -10720,7 +10720,7 @@
                         },
                         {
                           "type": "string",
-                          "pattern": "^show:(first|last|next|previous)$"
+                          "pattern": "^show:(first|last|next|previous|last-viewed|end)$"
                         },
                         {
                           "type": "string",

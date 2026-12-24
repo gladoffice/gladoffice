@@ -29,11 +29,10 @@ const MEDIABUNNY = readFileSync(
 test.use({ bypassCSP: true })
 test.setTimeout(240_000)
 
-test.beforeEach(({ browserName }) => {
-  test.skip(browserName === 'webkit', 'WebKit in Playwright cannot export video')
-})
-
-test('a map inserted in a video draws its route and exports an MP4', async ({ page }, testInfo) => {
+test('a map inserted in a video draws its route and exports an MP4', async ({
+  page,
+  browserName,
+}, testInfo) => {
   const doc = createDocument({ name: 'Trip', width: 1920, height: 1080 })
   doc.kind = 'video'
   doc.pages[0]!.advanceAfter = 4000
@@ -64,6 +63,9 @@ test('a map inserted in a video draws its route and exports an MP4', async ({ pa
   await frame
     .locator('.artboard-viewport')
     .screenshot({ path: testInfo.outputPath('map-in-video.png') })
+
+  // Playwright's WebKit cannot decode the video back: the export is checked elsewhere
+  if (browserName === 'webkit') return
 
   await frame.locator('.gladoffice-file-menu-trigger').click()
   await frame.getByRole('menuitem', { name: /^Export (design|video)/ }).click()

@@ -1520,7 +1520,24 @@ but not for ever`). A picture set to move but not size with the cells shrinks to
       `fit to page counts the rows and columns that print`,
       `only the cells that print count against the limit of 50,000`,
       `a chart shrinks by the hidden rows and columns under it and goes with them`,
-      `text in a hidden row or column adds no column for its run-on`.
+      `text in a hidden row or column adds no column for its run-on`,
+      `Page Break Preview gives hidden rows and columns no size` (they took their full size
+      there until 2026-12-24).
+    - **A chart that is not ready.** Print, Export PDF and the AI's printed render wait 3
+      seconds for the charts, pictures and shapes (15 for a picture's bytes) and then go on
+      without the ones still missing. The status after the print or export says so, as do the
+      notice of an agent's export and the text of the AI's render; until 2026-12-24 nothing did.
+      One outside the print area is not counted. Acceptance (unit,
+      `apps/sheets/tests/ribbon-layout-page-setup.test.ts`): `a chart that is not ready is said
+to be missing from Print and Export PDF, unless it is outside the print area`.
+    - **Paper of a sheet that names none.** A sheet whose file has no paper size, and none
+      chosen on Page Layout › Size, uses the Region's paper (Letter or A4; shell.md, Region) in
+      Print, Export PDF, the AI's printed render and Page Break Preview; it was always A4 until
+      2026-12-24. Nothing is written to the file for it. Acceptance (unit):
+      `a sheet without a paper size prints on the region's paper`
+      (`apps/sheets/tests/print-settings.test.ts`), `defaults to the region's paper, portrait
+with normal margins` (`apps/sheets/tests/page-break-preview.test.ts`); (E2E,
+      `e2e/web/sheets-output.spec.ts`) `File › Export PDF saves one PDF page per print page`.
     - **Manual page breaks on paper.** Print, Export PDF and the AI's printed render start a
       page at each manual page break, across and down: the file's, moved with the rows and
       columns inserted or removed since, and those of Page Layout › Breaks (they showed in
@@ -1744,7 +1761,8 @@ user's reach the print, but not with fit to pages`.
     local name together (an extension's `ext:control` is no object); a cell, formula,
     value or inline string (`c`, `f`, `v`, `is`) refuses there even inside an object
     (Codex review 13). An AlternateContent around other vocabularies only
-    stays (Excel's `x15ac:absPath`, in 997 of the 3,200 corpus workbooks). The rule
+    is read (Excel's `x15ac:absPath`, in 997 of the 3,200 corpus workbooks; a changed save
+    drops that one, office-hidden-data.md, Every changed save). The rule
     refuses 2 corpus worksheets (a data validation's formula in a Fallback) and keeps the
     16 with check boxes and the 4 with comments; the whole scan refuses 14 of 3,200 files;
     SpreadsheetML (Transitional or Strict) only as
@@ -2350,6 +2368,32 @@ reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gatew
     `a cell edit drops the calculation chain with an absolute relationship target`,
     `a cell edit drops a mis-cased calculation chain` and
     `an edited save of a byte-order-marked workbook sets fullCalcOnLoad`.
+- **Undo of deleted rows and columns (2026-12-24):** the save replays the session's row and
+  column operations on the original file, so an Undo recorded as an insert would write
+  blank lines and lose what the file had there. Undo always reverses the newest row or
+  column operation, and whatever was recorded after it has been undone too: the list of
+  operations is cut back to just before it (`edit-journal-structure.ts`), after a check
+  that the Undo is its exact inverse; if not, the Undo is recorded as an operation. So the
+  save writes the file as if nothing had been deleted, with its charts, pictures, links,
+  row heights and tables. What the session had changed on those lines before the delete
+  (cells, fills, links, page breaks), the places of pictures, the references of charts and
+  which sheets count as having changed rules, notes or filters are again as they were; the
+  other cells an undo step writes, as after an AI batch, are recorded like any edit. Rows
+  or columns inserted by hand where some were deleted are blank ones. Acceptance:
+  `random edits with a height, undone and redone: the save writes what the grid shows`, the
+  same `with a merge` (seeded, `undo-random.test.ts`); in `undo-delete-save.test.ts`
+  `a delete that was undone leaves every part of the saved file as it was` (rows and
+  columns, seven real workbooks, also with a save in between), `what was edited on the
+deleted lines before the delete is back after Undo, and nothing else`, `a file's chart and picture stand where they stood
+after the Undo`, `merged cells and a size set after the delete do not keep the Undo from
+giving the lines back`, `Redo deletes the lines again, and Undo brings them back once
+more`, `rows inserted by hand where rows were deleted stay blank rows`, `one Undo of a batch
+that wrote cells and then deleted rows takes the cells back too`, `a picture added this
+session stands where it stood, whatever was inserted and undone meanwhile`, `rules and notes
+that a delete moved count as unchanged after its Undo, and as changed when they were`; in
+  the whole app
+  `a deleted row brought back by Undo saves the charts and the sheet as they were`
+  (`e2e/web/sheets-undo-delete.spec.ts`).
 - **Pasted HTML (2026-10-15):** a paste requests nothing from another origin, whatever
   headers the host serves. Univer reads clipboard HTML in an inert document, but its grid
   converter then puts the HTML's `<style>` into the live page to read the rules, and an
@@ -2612,7 +2656,9 @@ the function just typed, before the list has followed the last key`).
   Escape closes the list and keeps the text; the list stays closed until the formula or the
   caret changes (Shift+Enter or the end of a composition just before opened it again). A new list starts at
   its first row again (2026-12-23; `Enter enters the formula while the suggestions show, unless the arrows chose
-one`; `Suggestions in the formula bar, by mouse and during an IME composition`). The 300 ms
+one`; `Suggestions in the formula bar, by mouse and during an IME composition`). A formula field
+  of a data validation or conditional formatting rule has nothing to enter: there Enter takes the
+  first row too (2026-12-24; `Enter accepts the first suggestion in a rule's formula field`). The 300 ms
   stay: until the list shows, Tab keeps `=TRUE` or a defined name as typed, and with the list
   it accepts the first row, so a faster list would change those quick entries.
 - **Language and theme.** The chrome reads the language from its store; the island
