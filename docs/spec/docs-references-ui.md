@@ -22,7 +22,8 @@ Levels of `\n` (all without a range) get no page number and no tab before it. Wi
 headings inside that bookmark are listed, its name read without regard to case; where it ends comes
 from the opened file, and one made in the editor holds its paragraph. The table stays as it is, with
 a message, when the bookmark is missing, has no end or covers only part of a heading, or the range of
-`\n` cannot be read. The agent's `update_toc` and the CLI's `updateToc` do the same;
+`\n` cannot be read. What Word lists for a heading only partly inside the bookmark was not checked:
+the refusal is our choice. The agent's `update_toc` and the CLI's `updateToc` do the same;
 missing headings or fields show the existing translated messages without mutation.
 Footnote and endnote insertion dispatch their existing callbacks. Citations use the
 engine formatter, and bibliography insertion retains its heading and source order.
