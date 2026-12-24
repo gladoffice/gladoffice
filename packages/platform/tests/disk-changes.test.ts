@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A Save never replaces a file another program changed (docs/spec/shell.md, Saving, A file
 // changed on disk).
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { strToU8 } from 'fflate'
 import { createPlatform } from '../src/platform'
 import type { BrowserFileHandle, OfficeFile, Platform } from '../src/types'
@@ -208,36 +208,88 @@ describe('a file changed on disk', () => {
     }
   })
 
-  it('read slowly but steadily opens as it is on disk, and from its copy once the drive falls silent', async () => {
-    const { id } = await open()
-    start()
-    disk = 'tuesday'
-    // past 3 s in all, but never 3 s without an answer
-    let bytesAfter = 2500
-    const { getFile } = handle
-    const later = <T>(ms: number, value: T) =>
-      new Promise<T>((resolve) => setTimeout(() => resolve(value), ms))
-    const slowly = (blob: Blob): Blob => {
-      const { slice, arrayBuffer } = blob
-      blob.slice = (...range) => slowly(slice.apply(blob, range))
-      blob.arrayBuffer = async () => later(bytesAfter, await arrayBuffer.call(blob))
-      return blob
+  describe('on a slow drive, opened from Recent files', () => {
+    /** ten parts of `disk`, one every `every` ms; from the `silent`th on none comes */
+    const slowly = (every: number, silent = Infinity) => {
+      const { getFile } = handle
+      const parts = { given: 0, cancelled: false }
+      handle.getFile = async () => {
+        const file = await getFile.call(handle)
+        const bytes = strToU8(disk!)
+        const size = Math.ceil(bytes.length / 10)
+        parts.given = 0
+        file.stream = () =>
+          new ReadableStream({
+            async pull(controller) {
+              await new Promise((resolve) =>
+                setTimeout(resolve, parts.given >= silent ? 1e9 : every),
+              )
+              const at = parts.given++ * size
+              if (at >= bytes.length) controller.close()
+              else controller.enqueue(bytes.slice(at, at + size))
+            },
+            cancel: () => void (parts.cancelled = true),
+          })
+        return file
+      }
+      return parts
     }
-    handle.getFile = async () => later(2500, slowly(await getFile.call(handle)) as File)
-    const recent = async () => {
-      const file = platform.files.get(id, { ask: true })
-      await vi.advanceTimersByTimeAsync(20_000)
+    const recent = async (id: string, signal?: AbortSignal) => {
+      const file = platform.files.get(id, { ask: true, ...(signal ? { signal } : {}) })
+      await vi.advanceTimersByTimeAsync(60_000)
       return new TextDecoder().decode((await file)?.bytes)
     }
-    vi.useFakeTimers()
-    try {
-      expect(await recent()).toBe('tuesday')
+    beforeEach(() => void vi.useFakeTimers())
+    afterEach(() => void vi.useRealTimers())
+
+    it('a file that keeps coming opens as it is on disk, however long it takes', async () => {
+      const { id } = await open()
+      start()
+      disk = 'tuesday and what follows'
+      slowly(2900)
+      expect(await recent(id)).toBe(disk)
+    })
+
+    it('a file that stops coming opens from its copy, and its drive is let go', async () => {
+      const { id } = await open()
+      start()
+      disk = 'tuesday and what follows'
+      const parts = slowly(100, 4)
+      expect(await recent(id)).toBe('monday')
+      expect(parts.cancelled).toBe(true)
+    })
+
+    it('a reading given up ends', async () => {
+      const { id } = await open()
+      start()
+      disk = 'tuesday and what follows'
+      const parts = slowly(1000)
+      const giveUp = new AbortController()
+      setTimeout(() => giveUp.abort(), 2500)
+      await recent(id, giveUp.signal)
+      expect(parts.given).toBeLessThan(5)
+      expect(new TextDecoder().decode((await platform.files.get(id))!.bytes)).toBe('monday')
+    })
+
+    it('the desktop app reads it in parts, never whole', async () => {
+      const { id } = await open()
+      start()
+      disk = 'tuesday'
+      ranges = true
+      handle.getFile = () => new Promise(() => {})
+      expect(await recent(id)).toBe('tuesday')
+      // cut short by another program meanwhile
+      const whole = handle.ranges!
       disk = 'wednesday'
-      bytesAfter = 60_000
-      expect(await recent()).toBe('tuesday')
-    } finally {
-      vi.useRealTimers()
-    }
+      let asked = 0
+      Object.defineProperty(handle, 'ranges', {
+        value: async () => {
+          const reader = (await whole())!
+          return asked++ ? { ...reader, size: 3 } : reader
+        },
+      })
+      expect(await recent(id)).toBe('tuesday')
+    })
   })
 
   it('a file deleted meanwhile is written again', async () => {

@@ -689,10 +689,11 @@ export interface Platform {
      * A stored file. `ask`: the user opens it; one kept on disk only may ask for permission, says
      * why it cannot be read, and is stored again. `ask` and `disk`: as on disk now, if readable
      * unasked, else the copy. `quick` (`ask` too): not waiting for a drive that never answers.
+     * `signal` ends an `ask` that reads for long: what it then gives is not to be used.
      */
     get(
       id: string,
-      options?: { ask?: boolean; disk?: boolean; quick?: boolean },
+      options?: { ask?: boolean; disk?: boolean; quick?: boolean; signal?: AbortSignal },
     ): Promise<OfficeFile | undefined>
     /**
      * A tab restored from the last session takes its file's stored handle back, so `path`

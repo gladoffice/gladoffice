@@ -18,13 +18,14 @@ const f = vi.hoisted(() => ({
     notKept: vi.fn(),
   },
   notify: vi.fn(),
+  dismiss: vi.fn(),
 }))
 vi.mock('@gladoffice/platform', async (original) => ({
   ...(await original<object>()),
   platform: { settings: f.settings, autosave: f.autosave, files: f.files },
 }))
 vi.mock('../src/lib/theme.svelte', () => ({ theme: { choice: 'light', effective: 'light' } }))
-vi.mock('../src/lib/notices.svelte', () => ({ notify: f.notify }))
+vi.mock('../src/lib/notices.svelte', () => ({ notify: f.notify, dismiss: f.dismiss }))
 vi.mock('../src/lib/dialogs.svelte', () => ({ askConfirmAnswer: vi.fn(), askConfirm: vi.fn() }))
 vi.mock('../src/lib/ui.svelte', () => ({ ui: {} }))
 vi.mock('../src/i18n/runtime.svelte', () => ({ t: (key: string) => key, currentLang: () => 'en' }))
@@ -72,8 +73,41 @@ it('a recent file is read when it is opened, once for a double click', async () 
   expect(f.files.get).not.toHaveBeenCalled()
   const [first] = shell.recent.files
   await Promise.all([shell.openRecent(first!), shell.openRecent(first!)])
-  expect(f.files.get.mock.calls).toEqual([['a', { ask: true }]])
+  expect(f.files.get.mock.calls).toEqual([['a', { ask: true, signal: expect.anything() }]])
+  expect(notified()).toEqual([])
   expect(titles()).toEqual(['a.docx'])
+})
+
+it('a slow recent file says that it is opening, and can be given up or left to open', async () => {
+  vi.useFakeTimers()
+  try {
+    let answer: (file: OfficeFile) => void = () => {}
+    f.files.get.mockImplementation(() => new Promise((resolve) => (answer = resolve)))
+    const a = { id: 'a', name: 'a.docx' }
+    const first = shell.openRecent(a)
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(notified()).toEqual(['a.docx: statusOpening'])
+    // a click while it is read shows the notice again, had it been closed
+    await shell.openRecent(a)
+    expect(f.files.get).toHaveBeenCalledTimes(1)
+    expect(f.notify).toHaveBeenCalledTimes(2)
+    f.notify.mock.calls[0]![2].run()
+    await first
+    expect(f.files.get.mock.calls[0]![1].signal.aborted).toBe(true)
+    expect(f.dismiss).toHaveBeenCalledWith('opening:a')
+    expect(titles()).toEqual([])
+    // a second try; the person goes to another tab meanwhile and stays there
+    const second = shell.openRecent(a)
+    await vi.advanceTimersByTimeAsync(1000)
+    const other = (await shell.openFile(file('b')))!
+    answer(file('a'))
+    await second
+    expect(titles()).toEqual(['b.docx', 'a.docx'])
+    expect(shell.workspace.active).toBe(other.id)
+  } finally {
+    f.notify.mockReset()
+    vi.useRealTimers()
+  }
 })
 
 it('a recent file removed in another window opens nothing and leaves the list', async () => {

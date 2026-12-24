@@ -160,9 +160,8 @@ export async function sameFileContent(disk: OfficeFile, known: OfficeFile): Prom
 
 /** a network drive or a cloud folder may never answer */
 const DISK_WAIT_MS = 3000
-/** pieces a slow network drive gives within that time, larger from one that is quick */
-const DISK_PIECE = 1 << 20
-const LARGEST_DISK_PIECE = 8 << 20
+/** what the desktop app is asked for at once: little enough for a slow drive in that time */
+const RANGE_BYTES = 1 << 20
 
 /** What `read` gives, or nothing when that takes too long. */
 async function within<T>(ms: number, read: Promise<T>): Promise<T | undefined> {
@@ -426,20 +425,38 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
   async function readAnswering(
     handle: BrowserFileHandle | DirectoryHandleLike,
     id: string,
+    signal?: AbortSignal,
   ): Promise<OfficeFile | undefined> {
     if (isDirectoryHandle(handle)) return within(DISK_WAIT_MS, readHandle(handle, id))
-    const file = await within(DISK_WAIT_MS, handle.getFile())
+    // the desktop app's `getFile` reads the whole file first
+    const parts = handle.ranges && (await within(DISK_WAIT_MS, handle.ranges()))
+    const file = handle.ranges
+      ? parts && new File([], handle.name, { lastModified: now() })
+      : await within(DISK_WAIT_MS, handle.getFile())
     if (!file) return undefined
-    const bytes = new Uint8Array(file.size)
-    for (let at = 0, size = DISK_PIECE; at < file.size;) {
-      const asked = performance.now()
-      const piece = await within(DISK_WAIT_MS, file.slice(at, at + size).arrayBuffer())
-      if (!piece) return undefined
-      bytes.set(new Uint8Array(piece), at)
-      at += size
-      if (performance.now() - asked < 300) size = Math.min(size * 2, LARGEST_DISK_PIECE)
+    const bytes = new Uint8Array((parts ?? file).size)
+    let at = 0
+    const reader = parts ? undefined : file.stream().getReader()
+    const next = async () =>
+      parts
+        ? at < parts.size && (await parts.read(at, Math.min(at + RANGE_BYTES, parts.size)))
+        : (await reader!.read()).value
+    for (;;) {
+      const part = await within(
+        DISK_WAIT_MS,
+        next().then((value) => ({ value })),
+      )
+      if (!part || signal?.aborted) {
+        void reader?.cancel().catch(() => {})
+        return undefined
+      }
+      if (!part.value || !part.value.length) break
+      bytes.set(part.value, at)
+      at += part.value.length
     }
-    return readInput(file, id, bytes)
+    // changed while it was read
+    const size = handle.ranges ? (await within(DISK_WAIT_MS, handle.ranges()))?.size : at
+    return at === bytes.length && size === at ? readInput(file, id, bytes) : undefined
   }
 
   /** the other ids whose stored handle is this same file or folder */
@@ -722,13 +739,14 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     copy: OfficeFile,
     quick: boolean,
     ask: boolean,
+    signal?: AbortSignal,
   ): Promise<OfficeFile | undefined> {
     const stored = await storage.get<StoredHandle>('handles', id)
     if (!stored || (!isDirectoryHandle(stored.handle) && stored.handle.writeOnly)) return undefined
     const leave = (await stored.handle.queryPermission?.({ mode: 'read' })) ?? 'granted'
     if (leave !== 'granted') return undefined
     // moved, deleted or emptied since (a save picker empties its file): the copy is what there is
-    const read = ask ? readAnswering(stored.handle, id) : readHandle(stored.handle, id)
+    const read = ask ? readAnswering(stored.handle, id, signal) : readHandle(stored.handle, id)
     const file = await (quick && !ask ? within(DISK_WAIT_MS, read) : read).catch(() => undefined)
     if (!file?.bytes.length || (await sameFileContent(file, copy))) return undefined
     await keepOpened([{ file, handle: stored }])
@@ -743,11 +761,11 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
    */
   async function storedFile(
     id: string,
-    { ask = false, disk = ask, quick = ask }: Parameters<Platform['files']['get']>[1] = {},
+    { ask = false, disk = ask, quick = ask, signal }: Parameters<Platform['files']['get']>[1] = {},
   ): Promise<OfficeFile | undefined> {
     const entry = await storage.get<StoredFile>('files', id)
     if (entry) {
-      const changed = disk ? await changedFile(id, entry.file, quick, ask) : undefined
+      const changed = disk ? await changedFile(id, entry.file, quick, ask, signal) : undefined
       if (changed) return changed
       await recents.correct(entry)
       if (ask) await recents.opened(id, now())
