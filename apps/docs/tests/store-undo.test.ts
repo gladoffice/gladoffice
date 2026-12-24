@@ -6,7 +6,11 @@ import { expect, it } from 'vitest'
 import { flushSync } from 'svelte'
 import { undoDepth } from '@tiptap/pm/history'
 import { parseDocx, readSections } from '@gladoffice/docx-engine'
-import { storesChanged, type DocsStoreSnapshot } from '../src/renderer/ai/document-stores'
+import {
+  DocsStoreStep,
+  storesChanged,
+  type DocsStoreSnapshot,
+} from '../src/renderer/ai/document-stores'
 import { fixture } from './helpers/agent-controller-fixture'
 
 type Fixture = Awaited<ReturnType<typeof fixture>>
@@ -116,3 +120,42 @@ it.each(ACTIONS)(
     expect(storesChanged({ before: stores, after: c.agentStores.capture() })).toBe(false)
   },
 )
+
+it('an ink step keeps the stroke it changed, not the document around it', async () => {
+  const { controller: c } = await fixture()
+  const steps: DocsStoreStep[] = []
+  c.editor.on('transaction', ({ transaction }) => {
+    for (const step of transaction.steps) if (step instanceof DocsStoreStep) steps.push(step)
+  })
+  const stroke = (id: string) => ({
+    id,
+    anchorIndex: 0,
+    stroke: {
+      tool: 'pen' as const,
+      color: '000000',
+      width: 2,
+      points: Array.from({ length: 100 }, (_, x) => ({ x, y: x })),
+    },
+  })
+  const ids = () => c.agentStores.capture().inkAnnotations.map(({ id }) => id)
+  for (const id of ['a', 'b', 'c', 'd']) {
+    c.addInk(stroke(id))
+    flushSync()
+  }
+  const { before, after } = steps.at(-1)!.patch
+  expect(Object.keys(after)).toEqual(['inkAnnotations'])
+  expect(before.inkAnnotations).toEqual([{ id: 'a' }, { id: 'b' }, { id: 'c' }])
+  expect(after.inkAnnotations).toEqual([{ id: 'a' }, { id: 'b' }, { id: 'c' }, stroke('d')])
+  // an erased stroke comes back whole and between the ones it lay between
+  c.removeInks(['b'])
+  flushSync()
+  expect(ids()).toEqual(['a', 'c', 'd'])
+  undo(c)
+  expect(c.agentStores.capture().inkAnnotations).toEqual(['a', 'b', 'c', 'd'].map(stroke))
+  for (let i = 0; i < 4; i++) undo(c)
+  expect(ids()).toEqual([])
+  expect(c.agentStores.capture().inksDirty).toBe(false)
+  for (let i = 0; i < 5; i++) c.editor.commands.redo()
+  flushSync()
+  expect(ids()).toEqual(['a', 'c', 'd'])
+})

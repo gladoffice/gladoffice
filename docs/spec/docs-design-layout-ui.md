@@ -96,4 +96,6 @@ Pages), the page number format, ink (a stroke, an erasure, Clear All), a comment
 resolved or reopened, a note's new text and a modified style. A style's definition added
 because the style is used for the first time is part of applying it
 (`Undo of … takes back only that, one step after what was typed`, ten actions;
-`store-undo.test.ts`).
+`store-undo.test.ts`). A step keeps only the values it changed, and of the ink only the
+strokes it changed (`an ink step keeps the stroke it changed, not the document around it`).
+An eraser drag is one change, made when it ends.
