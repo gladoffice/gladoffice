@@ -490,7 +490,11 @@ colour and size and undo brings the text back`.
   axis) multiplies the sizes, as before, and what is left (a turn, a flip, an uneven scale,
   a skew) becomes the text's transform about its anchor, so a Photoshop file with a scaled,
   turned or flipped type layer opens as an editable text drawn where it was. A picture scaled down on opening scales its texts' sources
-  with it. Acceptance (`tests/text-edit.test.ts`): `a committed text keeps its source on its
+  with it. A text opened from a PSD goes back as the type layer it was, also when it was moved,
+  scaled or turned (`textOverPsd`): it holds what the editor has no setting for (tracking, leading,
+  justification, caps, strikethrough, baseline shift, horizontal scale, paragraph spacing,
+  anti-aliasing, the font's own face). Once its text or style is changed, or the picture is resized,
+  it is saved as the editor draws it, without them. Acceptance (`tests/text-edit.test.ts`): `a committed text keeps its source on its
 layer`, `a click with the Text tool on a text layer reopens its text and settings`,
   `editing a text redraws its layer in one undo step that brings back the old text`, `Escape
 or an empty text leaves the text layer as it was`, `a moved text reopens where it is now`,
@@ -2289,7 +2293,10 @@ makes sense, and has its shortcut in the tooltip and the shortcuts list.
   below) to what is under it in its group, through its own mask, at its opacity. Double-click
   opens its dialog again with its values; changing them is one undo step.
 - **PSD:** blend modes, masks, groups and the adjustment layers that PSD has (the ones
-  ag-psd reads and writes) are kept both ways; the others are written as their result on
+  ag-psd reads and writes) are kept both ways, and one opened from a PSD goes back as it was read
+  with only what was changed since: Hue/Saturation's colour ranges and Colorize, a gradient map's
+  middle colours, a photo filter's Lab colour, Use Legacy. Where these change the look, the notice
+  says that they are not shown. The others are written as their result on
   a pixel layer. The flattened picture is always written. Other formats save the visible
   result, as before. Known limit (owner decision, 2026-12-17): that pixel layer is
   drawn over what it was made from, so where the picture under such an adjustment is partly
@@ -2491,10 +2498,13 @@ when a layer first gets a style or a file with styles opens.
   thumbnails show the layer's own pixels.
 - **Files:** PSD keeps the four effects both ways as Photoshop layer effects (ag-psd's
   `effects`: `dropShadow`, `stroke`, `outerGlow` and `solidFill`, the first of each, with
-  the fields above; other fields as Photoshop's defaults), the layer's pixels unbaked and
-  the flattened picture with the effects drawn. Other effects a PSD has (inner shadow,
-  bevel, satin, gradient and pattern overlays…) are not read: Photoshop draws them, we do
-  not, and they are lost on save (as before). Every other format saves the visible result.
+  the fields above; for a new effect other fields as Photoshop's defaults), the layer's pixels
+  unbaked and the flattened picture with the effects drawn. An opened layer's or group's effects go
+  back as they were read, with only what was changed since (`effectsToPsd`): choke, noise, blend
+  mode, global light, effects that are switched off and those we do not draw (inner shadow, bevel,
+  satin, gradient overlay, a second one of a kind) stay, and the notice names those not drawn. An
+  angle set here no longer follows the global light. A shown effect with a pattern is still lost, and
+  named. Every other format saves the visible result.
 - **Agent:** `layerStyle {layer?, dropShadow?, stroke?, outerGlow?, colorOverlay?, remove?}`
   (group `layer`): each effect given is set (fields left out keep the layer's current values
   or the defaults above; `{}` turns it on with them), `remove` lists effects to take off; one

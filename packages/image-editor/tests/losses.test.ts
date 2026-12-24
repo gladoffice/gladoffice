@@ -111,9 +111,8 @@ describe('a PSD', () => {
       showInDialog: true,
       size: { units: 'Pixels' as const, value: 3 },
     }
-    expect(psd({ effects: { satin } })).toEqual(['effects'])
-    // an effect that is switched off shows nothing
-    expect(psd({ effects: { satin: { ...satin, enabled: false } } })).toEqual([])
+    // kept (psd-kept.test.ts)
+    expect(psd({ effects: { satin } })).toEqual([])
     expect(
       psd(
         {},

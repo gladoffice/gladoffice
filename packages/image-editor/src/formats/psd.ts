@@ -17,10 +17,11 @@ import type { LayerData } from '../codec'
 import { maskValue } from '../layers/mask-value'
 import { blank, type BlendMode, type Pixels } from '../pixels'
 import type { Loss } from './losses'
-import { effectsLost, styleFromPsd, styleToPsd } from './psd-effects'
+import { effectsPatterned, effectsToPsd, effectsUndrawn, styleFromPsd } from './psd-effects'
 import {
   paperFromXmp,
   textFromPsd,
+  textOverPsd,
   textRecordToPsd,
   textsFromXmp,
   textsXmp,
@@ -83,6 +84,15 @@ const blendsIf = (r: NonNullable<PsdLayer['blendingRanges']>) =>
 
 /** a mask's density under 100 % or a feather, which Photoshop applies as it draws */
 const softens = (density = 1, feather = 0) => density < 1 || feather > 0
+
+/** an adjustment with settings ours has no place for: drawn without them */
+function drawnInPart(a: NonNullable<PsdLayer['adjustment']>): boolean {
+  if (a.type === 'gradient map') return (a.colorStops?.length ?? 2) !== 2
+  if (a.type === 'photo filter') return !!a.color && !('r' in a.color)
+  if (a.type !== 'hue/saturation') return false
+  const ranges = [a.reds, a.yellows, a.greens, a.cyans, a.blues, a.magentas]
+  return !!a.colorize || ranges.some((r) => r && (r.hue || r.saturation || r.lightness))
+}
 
 /** our blend modes as PSD names them */
 const BLENDS: Record<BlendMode | 'passThrough', PsdBlend> = {
@@ -166,10 +176,16 @@ export function decodePsd(file: Uint8Array): {
   const walk = (list: PsdLayer[], parent: number | undefined) => {
     for (const layer of list) {
       if (layer.placedLayer) loses.add('smartObjects')
-      if (effectsLost(layer.effects, !layer.children && !layer.adjustment)) loses.add('effects')
       if (layer.blendMode && !FROM_PSD.has(layer.blendMode)) loses.add('blends')
       if (layer.clipping) loses.add('masks')
-      const kept: Pick<PsdLayer, 'fillOpacity' | 'blendingRanges'> = {}
+      const kept: Partial<PsdLayer> = {}
+      const { effects } = layer
+      if (effects) {
+        kept.effects = effects
+        if (effectsPatterned(effects)) loses.add('effects')
+        else if (effectsUndrawn(effects, !layer.children && !layer.adjustment))
+          undrawn.add('effects')
+      }
       if ((layer.fillOpacity ?? 1) < 1) {
         kept.fillOpacity = layer.fillOpacity!
         undrawn.add('fill')
@@ -184,7 +200,6 @@ export function decodePsd(file: Uint8Array): {
         visible: !layer.hidden,
         opacity: layer.opacity ?? 1,
         pixels: blank(0, 0),
-        ...(Object.keys(kept).length ? { psdKept: kept } : {}),
       }
       if (parent !== undefined) data.parent = parent
       const blend = layer.blendMode && FROM_PSD.get(layer.blendMode)
@@ -217,6 +232,7 @@ export function decodePsd(file: Uint8Array): {
       } else if (layer.adjustment) {
         data.kind = 'adjustment'
         data.psd = layer.adjustment
+        if (drawnInPart(layer.adjustment)) undrawn.add('adjustmentParts')
         if (blend && blend !== 'normal' && blend !== 'passThrough') data.blend = blend
       } else if (layer.imageData || layer.vectorMask) {
         if (layer.imageData)
@@ -227,7 +243,7 @@ export function decodePsd(file: Uint8Array): {
         // a type layer is a text layer: its pixels and its text (psd-text.ts)
         const record = layer.id !== undefined ? textRecords.get(layer.id) : undefined
         const text = layer.text && textFromPsd(layer.text, data.pixels, record)
-        if (text) data.text = text
+        if (text) [data.text, kept.text] = [text, layer.text!]
         // a vector shape layer (Layer model › Shape layers); without pixels it is drawn
         shapeFromPsd(layer, data, width, height)
         if (layer.vectorMask && !data.shape) loses.add('masks')
@@ -241,6 +257,7 @@ export function decodePsd(file: Uint8Array): {
         if (layer.vectorFill) loses.add('adjustments')
         continue
       }
+      if (Object.keys(kept).length) data.psdKept = kept
       layers.push(data)
     }
   }
@@ -299,6 +316,7 @@ export function encodePsd(
   let selected: number | undefined
   const textRecords = new Map<number, TextRecord>()
   for (const [i, layer] of layers.entries()) {
+    const { effects, text, adjustment: _, ...kept } = (layer.psdKept ?? {}) as PsdLayer
     const out: PsdLayer =
       layer.kind === 'group' && layer.id !== undefined
         ? groupOf(layer.id)
@@ -310,8 +328,10 @@ export function encodePsd(
       hidden: !layer.visible,
       opacity: layer.opacity,
       id: i + 1,
-      ...layer.psdKept,
+      ...kept,
     })
+    const styled = layer.kind ? effects : effectsToPsd(layer.style, effects)
+    if (styled && Object.keys(styled).length) out.effects = styled
     if (layer.active) selected = i + 1
     if (layer.locked) out.protected = { transparency: true, composite: true, position: true }
     if (layer.kind === 'group') {
@@ -323,8 +343,10 @@ export function encodePsd(
         if (layer.psd) out.adjustment = layer.psd as NonNullable<PsdLayer['adjustment']>
       } else {
         Object.assign(out, { top: 0, left: 0, imageData: layer.pixels })
-        if (layer.style && Object.keys(layer.style).length) out.effects = styleToPsd(layer.style)
-        if (layer.text) out.text = textToPsd(layer.text, layer.pixels)
+        if (layer.text)
+          out.text = text
+            ? textOverPsd(layer.text, layer.pixels, text)
+            : textToPsd(layer.text, layer.pixels)
         const record = layer.text && textRecordToPsd(layer.text, layer.pixels)
         if (record) textRecords.set(i + 1, record)
         if (layer.shape) Object.assign(out, shapeToPsd(layer.shape))
