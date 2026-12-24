@@ -232,7 +232,7 @@ function framePairs(own: readonly Frame[], was: readonly Frame[]): { own?: Frame
   return out
 }
 
-const isChar = (item: Item) => item.key.startsWith('char')
+const sortOf = (item: Item) => /^(?:char|code)/.exec(item.key)?.[0]
 const runOf = (item: Item) => item.path.find((frame) => frame.name === 'w:r')
 
 /** whether text and the parts of a field stand in runs, and no run in a run */
@@ -413,15 +413,17 @@ export function mergeParagraph(
       if (!frame && link!.name === 'w:hyperlink')
         if (!isOf.get(from)?.path.some((f) => frameKey(f) === frameKey(link!))) return null
 
-  // no run, or one that holds something else than text, tabs and breaks
-  const mixed = new Set([undefined, ...keyed(own).flatMap((i) => (isChar(i) ? [] : [runOf(i)]))])
+  // what each run holds, when it is only text, tabs and breaks, or only a field's code
+  const held = new Map<Frame | undefined, string | undefined>()
+  for (const [run, sort] of keyed(own).map((item) => [runOf(item), sortOf(item)] as const))
+    held.set(run, held.has(run) && held.get(run) !== sort ? '' : sort)
   /** the path of `item`, of now, beside `mine`: the original's frames as far as they are the same.
-   * What is `typed` joins a run only as text a run of text: else it stands apart in its own */
+   * `typed` text joins only a run of text, and code one of code: all else has a run of its own */
   const pathBy = (mine: Item, item: Item, other: Item | undefined, typed = true) => {
     const path: Frame[] = []
     let extra: Frame[] = []
     let shared = 0
-    const apart = typed && (!isChar(item) || mixed.has(runOf(mine)))
+    const apart = typed && (!sortOf(item) || held.get(runOf(mine)) !== sortOf(item))
     for (const { own: frame, was: from } of framePairs(mine.path, wasOf.get(mine)!.path)) {
       if (apart && (frame ?? from)!.name === 'w:r') break
       if (!from) extra.push(frame!)
@@ -510,11 +512,9 @@ export function mergeParagraph(
     objects(items).filter((item) => !wasOf.has(item)).length
   const made = itemsOf(result)
   const [has, wants] = [objects(made), objects(is)]
-  const same = pairs(wants, has, kindOf).size === wants.length
-  const balanced = openFields(made) - openFields(is) === openFields(own) - openFields(was)
   if (
-    !same ||
-    !balanced ||
+    pairs(wants, has, kindOf).size < wants.length ||
+    openFields(made) - openFields(is) !== openFields(own) - openFields(was) ||
     !isInRuns(made) ||
     has.length !== wants.length + unread(own) - unread(lost)
   )

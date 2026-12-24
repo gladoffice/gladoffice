@@ -243,6 +243,12 @@ describe('an edited paragraph keeps its original XML', () => {
       const out = mergeParagraph(own, p(r('Page')), p(r('Page of ') + number))
       expect(out).toBe(p(r('Page of ') + number + z))
     })
+    it('letters typed in the code of a field join its run', () => {
+      const [own, now] = ['REF Total', 'REF Sum'].map((code) => p(field(` ${code} `, r('9'))))
+      expect(mergeParagraph(own!.replace('<w:r>', '<w:r w:rsidR="9">'), own!, now!)).toBe(
+        now!.replace('<w:r>', '<w:r w:rsidR="9">'),
+      )
+    })
     it('a field put behind a simple one has runs of its own', () => {
       const own = r('Page ') + `<w:fldSimple w:instr=" PAGE ">${r('1')}</w:fldSimple>`
       const was = r('Page ') + field(' PAGE ', r('1'))
