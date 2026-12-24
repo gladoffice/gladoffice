@@ -190,6 +190,11 @@ function readField(doc: PdfDocument, annot: number, index: number): FormField {
       });
     }
     field.options = options;
+    const shown = options.find((option) => option.selected)?.label;
+    if (type === FIELD.COMBOBOX && shown !== undefined && shown !== field.value) {
+      field.exportValue = field.value;
+      field.value = shown;
+    }
   }
   if (type === FIELD.TEXTFIELD || type === FIELD.COMBOBOX || type === FIELD.LISTBOX) {
     withAlloc(m, 4, (p) => {
@@ -207,6 +212,10 @@ function readField(doc: PdfDocument, annot: number, index: number): FormField {
   }
   return field;
 }
+
+/** What the file holds for a field that is no button: a drop-down shows a label for it. */
+export const storedValue = (field: FormField): string =>
+  field.type === FIELD.COMBOBOX ? (field.exportValue ?? field.value) : field.value;
 
 /** Widgets on a page as form fields. */
 export function readFields(doc: PdfDocument, pageIndex: number): FormField[] {
@@ -443,12 +452,15 @@ const setValue = (doc: PdfDocument, annot: number, value: string): boolean =>
 function drawField(doc: PdfDocument, pageIndex: number, annot: number, typed: boolean): void {
   const m = doc.m;
   m.EPDFAnnot_GenerateFormFieldAP(annot);
-  const { type, flags, value, options = [], fontSize } = readField(doc, annot, 0);
+  const field = readField(doc, annot, 0);
+  const { type, flags, value, options = [], fontSize } = field;
   const note = { pageIndex, size: fontSize ?? 0, typed };
   const render = (target: number, text: string) => {
     setValue(doc, target, text);
     m.EPDFAnnot_GenerateFormFieldAP(target);
+    setValue(doc, target, storedValue(field));
   };
+  if (value !== storedValue(field)) render(annot, value);
   if (type === FIELD.LISTBOX) {
     const rows = appearanceOf(doc, annot).match(/^BT$/gm)?.length ?? 0;
     const top = withAlloc(m, 4, (p) =>
@@ -495,13 +507,17 @@ export function setFieldValue(
   withWidget(doc, pageIndex, index, (annot) => {
     const type = m.FPDFAnnot_GetFormFieldType(doc.form, annot);
     let text: string;
+    const chosen =
+      type === FIELD.COMBOBOX &&
+      !!readField(doc, annot, index).options?.some((option) => option.label === value);
     if (type === FIELD.CHECKBOX || type === FIELD.RADIOBUTTON) {
       const on =
         readUtf16(m, (b, l) => m.FPDFAnnot_GetFormFieldExportValue(doc.form, annot, b, l)) || 'Yes';
       text = value === true ? on : value === false ? 'Off' : String(value);
-    } else if (Array.isArray(value) && type === FIELD.LISTBOX) {
+    } else if (chosen || (Array.isArray(value) && type === FIELD.LISTBOX)) {
       // The value setter takes one string, which a multi-select list refuses; the form
-      // environment writes /V as an array with matching /I, as a click in Acrobat does.
+      // environment writes /V as an array with matching /I, as a click in Acrobat does. For a
+      // drop-down it stores the export value of the label.
       const page = doc.page(pageIndex);
       // The form environment lists a page's widgets once, when the page loads, so a list
       // created since then cannot take focus until the page view is rebuilt.
@@ -514,7 +530,8 @@ export function setFieldValue(
           const label = readUtf16(m, (b, l) =>
             m.FPDFAnnot_GetOptionLabel(doc.form, annot, i, b, l),
           );
-          m.FORM_SetIndexSelected(doc.form, page, i, value.includes(label));
+          const on = Array.isArray(value) ? value.includes(label) : value === label;
+          if (on || !chosen) m.FORM_SetIndexSelected(doc.form, page, i, on);
         }
       } finally {
         m.FORM_ForceToKillFocus(doc.form);

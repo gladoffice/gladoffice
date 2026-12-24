@@ -17,6 +17,7 @@ import {
 } from '@/engine/pdfium/forms';
 import { readUtf16 } from '@/engine/pdfium/memory';
 import { extractPageText } from '@/engine/pdfium/text';
+import { exportXfdf, importXfdf } from '@/engine/forms/xfdf';
 import { drawUndrawnText } from '@/engine/pdfium/undrawn-text';
 import { applyPdfOps } from '@/headless/apply';
 import { pdfPagePixels } from '@/headless/convert';
@@ -229,4 +230,37 @@ describe('text the font of a field lacks', { timeout: 60_000 }, () => {
       doc.dispose();
     }
   });
+});
+
+it('a drop-down stores the export value of its choice and shows the label', async () => {
+  const countries = '/Opt [[(DE) (Germany)] [(FR) (France)]] /DA (/Helv 12 Tf 0 g)';
+  const combo = (flags: number, more = '') =>
+    form([widget('50 700 200 720', `/FT /Ch /Ff ${flags} /T (F) ${countries} ${more}`)]);
+  const doc = await PdfDocument.open(combo(131072));
+  const expectFrance = (of: PdfDocument) => {
+    expect(readFields(of, 0)[1]).toMatchObject({ value: 'France', exportValue: 'FR' });
+    expect(appearance(of, 0, 1)).toContain('(France) Tj');
+    expect(exportXfdf(of)).toContain('<value>FR</value>');
+  };
+  setFieldValue(doc, 0, 1, 'France');
+  expectFrance(doc);
+  const saved = await PdfDocument.open(doc.save());
+  expectFrance(saved);
+  // a changed look keeps the stored value
+  updateField(saved, 0, 1, { fontSize: 10 });
+  expectFrance(saved);
+  setFieldValue(saved, 0, 1, 'Germany');
+  expect(exportXfdf(saved)).toContain('<value>DE</value>');
+  importXfdf(saved, exportXfdf(doc));
+  expectFrance(saved);
+  doc.dispose();
+  saved.dispose();
+
+  // one that allows typing keeps text that is no choice
+  const editable = await PdfDocument.open(combo(393216, '/V (DE)'));
+  expect(readFields(editable, 0)[1]!.value).toBe('Germany');
+  setFieldValue(editable, 0, 1, 'Spain');
+  expect(readFields(editable, 0)[1]!.value).toBe('Spain');
+  expect(exportXfdf(editable)).toContain('<value>Spain</value>');
+  editable.dispose();
 });

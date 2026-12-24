@@ -12,7 +12,14 @@ import type { PdfDocument } from '../pdfium/document';
 import { ANNOT } from '../pdfium/annots';
 import { readUtf16 } from '../pdfium/memory';
 import { get, readCanonicalPdf, type CanonicalPdf, type Value } from '../pdfdoc/compact';
-import { FIELD, readFields, setFieldValue, type FieldType, type FormField } from '../pdfium/forms';
+import {
+  FIELD,
+  readFields,
+  setFieldValue,
+  storedValue,
+  type FieldType,
+  type FormField,
+} from '../pdfium/forms';
 import type { FormScriptResult, ScriptFieldValue } from './sandbox';
 import type { FormScriptRunner } from './scriptRunner';
 
@@ -94,7 +101,13 @@ export function readFormScripts(doc: PdfDocument): FormScripts {
         if (object <= 0) continue;
         let entry = fields.get(object);
         if (!entry) {
-          entry = { object, name: field.name, type: field.type, value: field.value, widgets: [] };
+          entry = {
+            object,
+            name: field.name,
+            type: field.type,
+            value: storedValue(field),
+            widgets: [],
+          };
           const calculate = fieldScript(doc, annot, AACTION.CALCULATE);
           const validate = fieldScript(doc, annot, AACTION.VALIDATE);
           if (calculate) entry.calculate = calculate;

@@ -24,6 +24,14 @@ whatever page, is redrawn with it (`setFieldValue`, which form scripts, XFDF imp
 and the CLI fill through too). Acceptance (`apps/pdf/tests/engine/form-text.test.ts`): `a field
 shown on two pages shows the typed value on both`.
 
+A drop-down shows the label of its choice and stores the choice's export value (`FR` for
+France), as Acrobat does: the control, the appearance and `pdf_read` give the label, and the
+file, XFDF and form scripts have the export value. A fill takes either. A drop-down whose field
+allows typing (the Edit flag) is a text input that offers its choices, and stores other text as
+typed. Acceptance: `a drop-down stores the export value of its choice and shows the label`
+(`form-text.test.ts`), `an editable drop-down takes typed text and offers its choices`
+(`apps/pdf/tests/app/page-layers.test.ts`).
+
 Finish first awaits the focused control's actual commit, including any blur
 commit already running. A rejected validation script cannot report success.
 A validation script sees the proposed value as the text typed (`event.value`), so a
