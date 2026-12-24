@@ -71,10 +71,18 @@ export function applyDefinedNamesState(workbookXml: string, state: DefinedNamesS
   )
   // new names go inside the section with its prefix (the section is made in schema
   // order, after sheets, functionGroups and externalReferences, when there is none)
-  for (const entry of state.names) {
-    const body = escapeXmlText(withFutureFunctionMarkers(entry.formula.replace(/^=/, '')))
+  if (state.names.length > 0) {
     const added = appendToWorkbookChild(xml, 'definedNames', (prefix) =>
-      definedNameMarkup(prefix, entry.name, entry.sheetIndex, body),
+      state.names
+        .map(({ name, formula, sheetIndex }) =>
+          definedNameMarkup(
+            prefix,
+            name,
+            sheetIndex,
+            escapeXmlText(withFutureFunctionMarkers(formula.replace(/^=/, ''))),
+          ),
+        )
+        .join(''),
     )
     if (added === undefined) throw new DefinedNameError('workbook.xml has no workbook element.')
     xml = added

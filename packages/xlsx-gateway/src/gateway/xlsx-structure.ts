@@ -6,7 +6,13 @@
 /// validations, conditional formatting). Anything that cannot be shifted
 /// safely throws — the save must fail closed rather than corrupt references.
 
-import { placeSheetChild } from '../glad/sheet-children'
+import {
+  applyMergeOps,
+  applyRowAttributes,
+  isMergeOp,
+  isRowAttributeOp,
+  opRuns,
+} from '../glad/batched-ops'
 import { splitFormulaForRewrite } from '../domain/formula-shift'
 import type { WorkbookStyleEdit } from '../shared/edit-schemas'
 import { decodeXml, escapeElementText, strictTagAttributes } from '@gladoffice/ooxml-repair/opc'
@@ -222,15 +228,20 @@ export function applyStructuralOps(
 ): string {
   let xml = ops.length === 0 ? worksheetXml : inferWorksheetAddresses(worksheetXml)
   let outlineTouched = false
-  for (const op of ops) {
+  for (const run of opRuns(ops)) {
+    if (run.every(isRowAttributeOp)) {
+      outlineTouched ||= run.some((op) => 'level' in op)
+      xml = applyRowAttributes(xml, run)
+      continue
+    }
+    if (run.every(isMergeOp)) {
+      xml = applyMergeOps(xml, run)
+      continue
+    }
+    const op = run[0] as Exclude<StructuralOp, { range: CellArea }>
     if ('start' in op) {
       outlineTouched ||= 'level' in op
-      xml =
-        op.kind === 'set-row-size' ||
-        op.kind === 'set-rows-hidden' ||
-        op.kind === 'set-rows-outline'
-          ? applyRowAttributeOp(xml, op)
-          : applyColAttributeOp(xml, op, resolveColStyle)
+      xml = applyColAttributeOp(xml, op, resolveColStyle)
       continue
     }
     if ('summaryBelow' in op) {
@@ -243,10 +254,6 @@ export function applyStructuralOps(
           editAnchor(link, 'ref', (ref) => moveAddress(ref, op)),
         )
         .replace(/<hyperlinks\b[^>]*>\s*<\/hyperlinks>/, '')
-      continue
-    }
-    if (!('index' in op)) {
-      xml = applyMergeOp(xml, op)
       continue
     }
     const axis: Axis = axisOf(op)
@@ -407,14 +414,14 @@ function syncOutlineSummaryLevels(xml: string): string {
   )
 }
 
-function toRef(range: CellArea): string {
+export function toRef(range: CellArea): string {
   return (
     `${columnToLetters(range.startColumn)}${range.startRow + 1}` +
     `:${columnToLetters(range.endColumn)}${range.endRow + 1}`
   )
 }
 
-function parseMergeArea(ref: string): CellArea | null {
+export function parseMergeArea(ref: string): CellArea | null {
   const [startRef, endRef] = ref.split(':')
   const start = parseA1(startRef ?? '')
   const end = parseA1(endRef ?? startRef ?? '')
@@ -425,115 +432,6 @@ function parseMergeArea(ref: string): CellArea | null {
     startColumn: Math.min(start.column, end.column),
     endColumn: Math.max(start.column, end.column),
   }
-}
-
-function removeIntersectingMergeCells(xml: string, area: CellArea): string {
-  const without = xml.replace(/<mergeCell\b[^>]*\bref="([^"]+)"[^>]*\/>/g, (full, ref: string) => {
-    const existing = parseMergeArea(ref)
-    return existing && areasOverlap(existing, area) ? '' : full
-  })
-  return refreshMergeCount(without)
-}
-
-function applyMergeOp(xml: string, op: Extract<StructuralOp, { range: CellArea }>): string {
-  const ref = toRef(op.range)
-  if (op.kind === 'unmerge-cells') {
-    return removeIntersectingMergeCells(xml, op.range)
-  }
-  // Never emit degenerate 1x1 <mergeCell> entries.
-  if (op.range.startRow === op.range.endRow && op.range.startColumn === op.range.endColumn) {
-    return xml
-  }
-  const cleaned = removeIntersectingMergeCells(xml, op.range)
-  const element = `<mergeCell ref="${ref}"/>`
-  if (cleaned.includes('</mergeCells>')) {
-    return refreshMergeCount(cleaned.replace('</mergeCells>', () => `${element}</mergeCells>`))
-  }
-  return placeSheetChild(cleaned, 'mergeCells', `<mergeCells count="1">${element}</mergeCells>`)
-}
-
-function formatSize(size: number): string {
-  return String(Math.round(size * 100) / 100)
-}
-
-/// Sets `ht`/`customHeight` or `hidden` on every row in the span. Rows the
-/// file never materialized are created in order — but only when the op sets
-/// something (a default-reset on a missing row is already the default).
-function applyRowAttributeOp(xml: string, op: AxisAttributeOp): string {
-  // col-only op: never dispatched here, but narrow the union for the checks below
-  if ('style' in op) return xml
-  // start/end are 0-based. The op schema caps `row`, but a direct caller need
-  // not, and an uncapped span materialises <row r="5000000">. Clamp the tail;
-  // a span starting outside the grid is dropped rather than written onto the
-  // last row in its place.
-  const start = op.start
-  const end = Math.min(op.end, MAX_GRID_ROWS - 1)
-  if (start > end) return xml
-  const customHeight = 'size' in op && op.fitted ? '' : ' customHeight="1"'
-  const seen = new Set<number>()
-  let result = xml.replace(/<row\b([^>]*?)(\/>|>)/g, (full, attributes: string, close: string) => {
-    const rowNumber = /(?:^|\s)r="([0-9]+)"/.exec(attributes)?.[1]
-    if (rowNumber === undefined) return full
-    const rowIndex = Number(rowNumber) - 1
-    if (rowIndex < start || rowIndex > end) return full
-    seen.add(rowIndex)
-    let patched = attributes
-    if ('size' in op) {
-      // Require leading whitespace: `\s*ht=` would match the tail of
-      // `customHeight=` and leave a malformed bare `customHeig` attribute.
-      patched = patched.replace(/\s+ht="[^"]*"/, '').replace(/\s+customHeight="[^"]*"/, '')
-      if (op.size !== null) patched += ` ht="${formatSize(op.size)}"${customHeight}`
-    } else if ('level' in op) {
-      patched = patched.replace(/\s*outlineLevel="[^"]*"/, '')
-      if (op.level > 0) patched += ` outlineLevel="${op.level}"`
-      if (op.collapsed !== undefined) {
-        patched = patched.replace(/\s*collapsed="[^"]*"/, '')
-        if (op.collapsed) patched += ' collapsed="1"'
-      }
-    } else {
-      patched = patched.replace(/\s*hidden="[^"]*"/, '')
-      if (op.hidden) patched += ' hidden="1"'
-    }
-    return `<row${patched}${close}`
-  })
-  const setsSomething =
-    'size' in op
-      ? op.size !== null
-      : 'level' in op
-        ? op.level > 0 || op.collapsed === true
-        : op.hidden
-  if (!setsSomething) return result
-  const newAttributes =
-    'size' in op
-      ? ` ht="${formatSize(op.size ?? 0)}"${customHeight}`
-      : 'level' in op
-        ? (op.level > 0 ? ` outlineLevel="${op.level}"` : '') +
-          (op.collapsed ? ' collapsed="1"' : '')
-        : ' hidden="1"'
-  for (let rowIndex = start; rowIndex <= end; rowIndex += 1) {
-    if (seen.has(rowIndex)) continue
-    result = insertEmptyRow(result, rowIndex + 1, newAttributes)
-  }
-  return result
-}
-
-function insertEmptyRow(worksheetXml: string, rowNumber: number, attributes: string): string {
-  const newRow = `<row r="${rowNumber}"${attributes}/>`
-  const rowStartPattern = /<row\b[^>]*?\br="([1-9][0-9]*)"/g
-  let match: RegExpExecArray | null
-  while ((match = rowStartPattern.exec(worksheetXml)) !== null) {
-    if (Number(match[1]) > rowNumber) {
-      return worksheetXml.slice(0, match.index) + newRow + worksheetXml.slice(match.index)
-    }
-  }
-  if (worksheetXml.includes('</sheetData>')) {
-    return worksheetXml.replace('</sheetData>', () => `${newRow}</sheetData>`)
-  }
-  const emptySheetData = /<sheetData\s*\/>/
-  if (emptySheetData.test(worksheetXml)) {
-    return worksheetXml.replace(emptySheetData, () => `<sheetData>${newRow}</sheetData>`)
-  }
-  throw new StructuralShiftError('Worksheet has no sheetData element.')
 }
 
 interface ColDefinition {
@@ -655,17 +553,6 @@ function applyColAttributeOp(
   const sheetData = /<sheetData\s*\/>|<sheetData\b[^>]*>/.exec(xml)
   if (!sheetData) throw new StructuralShiftError('Worksheet has no sheetData element.')
   return xml.slice(0, sheetData.index) + newSection + xml.slice(sheetData.index)
-}
-
-function refreshMergeCount(xml: string): string {
-  return xml.replace(/<mergeCells\b[^>]*>([\s\S]*?)<\/mergeCells>/, (full, inner: string) => {
-    const count = (inner.match(/<mergeCell\b/g) ?? []).length
-    if (count === 0) return ''
-    return full.replace(
-      /(<mergeCells\b[^>]*\bcount=")[0-9]+(")/,
-      (_m, prefix: string, suffix: string) => `${prefix}${count}${suffix}`,
-    )
-  })
 }
 
 /// Rewrites references to the edited sheet inside another sheet's formulas
@@ -1074,7 +961,7 @@ function spansOverlap(aStart: number, aEnd: number, bStart: number, bEnd: number
   return aStart <= bEnd && bStart <= aEnd
 }
 
-function areasOverlap(a: CellArea, b: CellArea): boolean {
+export function areasOverlap(a: CellArea, b: CellArea): boolean {
   return (
     spansOverlap(a.startRow, a.endRow, b.startRow, b.endRow) &&
     spansOverlap(a.startColumn, a.endColumn, b.startColumn, b.endColumn)
