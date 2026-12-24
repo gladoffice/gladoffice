@@ -42,6 +42,9 @@ Pure TypeScript into `Float32Array`s at 44,100 Hz, ported from the reference
   energy as the reference's noise impulse had. It is linear and deterministic; a partial
   render runs it from the start, so it equals the slice of a full render. (An FFT
   convolution with a seeded noise impulse was tried first and took 5 s for the sample.)
+  What rings in it under −600 dB (1e-30) becomes 0, so a long rest does not compute on
+  subnormal numbers, 10 to 140 times slower (`packages/music-core/tests/reverb.test.ts`:
+  `the reverb comes to rest in a long silence`).
 - Master: the compressor (Schema 4: master compression; skipped at amount 0), then
   `× driveDb`, then `tanh` when `limiter` is on, then `× gainDb`. No normalizing, so
   partial renders match full ones. A lossy export (MP3, M4A, Ogg), with the limiter on or
