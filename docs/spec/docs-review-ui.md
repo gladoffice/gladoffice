@@ -41,9 +41,19 @@ Comment dates are formatted in the UI language.
 The body of a comment, reply, footnote or endnote is added in the undo step of its mark, and
 deleted in one step with it (a thread, or Delete All, in one): Undo and Redo take both, at their
 place in the list, and nothing of an undone one is saved. A reply, a new text and Resolve are
-steps of their own. A missing mark is never read as a deletion: Clear Formatting, a spelling
-correction, Replace, a joined or a cut paragraph leave the list alone, and the comment stays in
-the file until a command deletes it.
+steps of their own. A missing mark is never read as a deletion: the list keeps the comment until
+a command deletes it.
+
+An edit that deletes no commented text leaves the comment its anchor, as in Word:
+
+- Clear Formatting takes the marks in `FORMAT_MARKS` (`caret-marks.ts`), the list the format
+  painter has too. All else is content and stays: a comment, a note reference, a bookmark, a link,
+  a tracked change, a field, a content control.
+- A spelling correction, Replace, Replace All, Change Case and the assistant's `findReplace` go
+  through `replaceText`: the new text takes the marks of the first text it replaces that is no
+  tracked change, and every comment that covers any part of it.
+- A comment over paragraphs that loses its first one, joined or deleted, stands at its last with
+  its reference: in the file, in Previous and Next Comment and for the assistant.
 
 Acceptance criteria:
 
@@ -51,7 +61,11 @@ Acceptance criteria:
 - `a deleted comment comes back with Undo, and stays through save and reopen` (E2E,
   `e2e/web/docs-review.spec.ts`)
 - `an undone comment and footnote are not in the saved file` (E2E, `e2e/web/docs-review.spec.ts`)
-- `a comment stays in the list and in the file` `through <edit>, its Undo and its Redo`, and
+- `a comment stays in the list and in the file`: `through <edit>, its Undo and its Redo`,
+  `on the new text, when Replace puts it over <text>`,
+  `when Replace All leaves live text live, and struck text struck`,
+  `and so does all else that is content, when Clear Formatting takes the format`,
+  `at its paragraph when its text is typed over, and goes from the text with that`; and
   `the body of a comment or note is part of the step of its mark`
   (`apps/docs/tests/comment-delete-undo.test.ts`)
 

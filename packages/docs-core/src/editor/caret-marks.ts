@@ -15,16 +15,48 @@
  * empty array from a user toggle is respected), the stamp is restored as
  * storedMarks. Session-only: the attr is not persisted to the file.
  */
-import { Extension } from '@tiptap/core'
+import { Extension, type Editor } from '@tiptap/core'
 import type { Mark, Node as PmNode } from '@tiptap/pm/model'
-import { Plugin, PluginKey } from '@tiptap/pm/state'
+import { Plugin, PluginKey, type Transaction } from '@tiptap/pm/state'
 import { isIgnored } from './revision-fields'
 
 /// Only pending FORMATTING survives; structural/annotation marks (comments,
 /// links, revisions) must never re-materialize from a caret memory.
 /** the caret carries FORMATTING only — annotation marks (comment, link,
- *  ins/del revisions) must never extend onto new typing */
+ *  ins/del revisions) must never extend onto new typing, and clearing the format leaves them */
 export const FORMAT_MARKS = new Set(['bold', 'italic', 'underline', 'strike', 'docTextStyle'])
+
+export const clearFormatting = (editor: Editor): boolean =>
+  editor
+    .chain()
+    .focus()
+    .command(({ tr }) => {
+      for (const { $from, $to } of tr.selection.ranges)
+        for (const name of FORMAT_MARKS)
+          tr.removeMark($from.pos, $to.pos, editor.schema.marks[name])
+      return true
+    })
+    .run()
+
+/**
+ * Put `text` in the place of [from, to) without a loss of what is on it: it takes the marks of
+ * the first text there that is no tracked change, and every comment on any part of it.
+ */
+export function replaceText(tr: Transaction, from: number, to: number, text: string): Transaction {
+  const { comment, ins, del } = tr.doc.type.schema.marks
+  const tracked = (marks: readonly Mark[]) => marks.some(({ type }) => type === ins || type === del)
+  let marks: readonly Mark[] | undefined
+  const ids = new Set<string>()
+  tr.doc.nodesBetween(from, to, (node) => {
+    if (!node.isText) return
+    if (!marks || (tracked(marks) && !tracked(node.marks))) marks = node.marks
+    const held = comment?.isInSet(node.marks)?.attrs.ids ?? ''
+    for (const id of String(held).split(' ')) if (id) ids.add(id)
+  })
+  marks ??= []
+  if (ids.size) marks = comment!.create({ ids: [...ids].join(' ') }).addToSet(marks)
+  return tr.setStoredMarks(marks).insertText(text, from, to)
+}
 
 export const serializeMarks = (marks: readonly Mark[]): string | null => {
   const kept = marks

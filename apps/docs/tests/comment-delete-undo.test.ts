@@ -2,22 +2,26 @@
 // The body of a comment or note comes and goes in the undo step of its mark, and only a command
 // that deletes it takes it away: a missing mark is no deletion (docs/spec/docs-review-ui.md).
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { flushSync } from 'svelte'
+import { flushSync, tick } from 'svelte'
 import { strFromU8, unzipSync } from 'fflate'
 import type { Editor } from '@tiptap/core'
 import { closeHistory, undoDepth } from '@tiptap/pm/history'
 import { TextSelection } from '@tiptap/pm/state'
 import { parseDocx } from '@gladoffice/docx-engine'
+import { applyCase } from '@gladoffice/docs-core/editor/case-transform'
+import { commentAnchors } from '@gladoffice/docs-core/editor/comments'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { createDocsAgentSurface } from '../src/renderer/ai/agent-surface'
 import { replaceSpelling, type SpellTarget } from '../src/renderer/desktop-spelling'
 import { currentDocGeneration } from '../src/renderer/file-actions'
+import Find from '../src/web-svelte/Find.svelte'
 import {
   act,
   NATIVE_ROOT_PRELOAD_MS,
   nativeRoot,
   nativeRootEnvironment,
   preloadNativeRoot,
+  render,
 } from './helpers/native-test-ui'
 
 beforeAll(preloadNativeRoot, NATIVE_ROOT_PRELOAD_MS)
@@ -35,13 +39,16 @@ const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships
 const NS =
   'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml"'
 const run = (text: string) => `<w:r><w:t xml:space="preserve">${text}</w:t></w:r>`
+const bold = (content: string) => `<w:r><w:rPr><w:b/></w:rPr>${content}</w:r>`
 const para = (content: string) => `<w:p>${content}</w:p>`
 const start = (id: number) => `<w:commentRangeStart w:id="${id}"/>`
 const end = (id: number) =>
   `<w:commentRangeEnd w:id="${id}"/><w:r><w:commentReference w:id="${id}"/></w:r>`
 const NOTE = '<w:r><w:footnoteReference w:id="1"/></w:r>'
 
-const ONE = para(run('Start ') + start(1) + run('teh') + end(1) + run(' tail')) + para(run('Close'))
+const ONE =
+  para(run('Start ') + start(1) + bold('<w:t>teh</w:t>') + end(1) + run(' tail')) +
+  para(run('Close'))
 const NOTED = para(run('x ') + start(1) + run('Commented') + end(1) + NOTE) + para(run('Close'))
 /** a comment over three paragraphs, whose marks are the first's and the last's */
 const THREE =
@@ -103,6 +110,24 @@ async function bodies(c: Controller): Promise<string[]> {
   return listed
 }
 
+/** the comments the saved body anchors, by the rule the save drops the others by (docs/spec/docs-source-roundtrip.md) */
+async function anchored(c: Controller): Promise<string[]> {
+  const body = (await partsOf(c))('document')
+  const anchors = body.matchAll(/<w:comment(?:Reference|RangeStart|RangeEnd)\b[^>]*w:id="(\d+)"/g)
+  return [...new Set([...anchors].map(([, id]) => id!))].sort()
+}
+/** the text of the saved body with the marks of comment 1's range and of what is tracked */
+async function savedText(c: Controller): Promise<string> {
+  const body = (await partsOf(c))('document')
+  return body
+    .replace(/<w:commentRangeStart w:id="1"\/>/g, '[')
+    .replace(/<w:commentRangeEnd w:id="1"\/>/g, ']')
+    .replace(/<w:del\b.*?<\/w:del>/g, (del) => `-${del}-`)
+    .replace(/<\/w:p>/g, '|')
+    .replace(/<[^>]*>/g, '')
+    .trim()
+}
+
 const placeOf = (editor: Editor, text: string) => {
   let at = -1
   editor.state.doc.descendants((node, pos) => {
@@ -129,6 +154,48 @@ const removeParagraph = (c: Controller, text: string) => {
 }
 const type = ({ editor }: Controller, text: string) =>
   act(() => editor.view.dispatch(editor.state.tr.insertText(text)))
+const clearByKey = ({ editor }: Controller) =>
+  act(() =>
+    editor.view.dom.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        code: 'Space',
+        key: ' ',
+        ctrlKey: true,
+        bubbles: true,
+        cancelable: true,
+      }),
+    ),
+  )
+async function replaceInPanel(c: Controller, find: string, text: string, all = false) {
+  const { container } = render(Find, {
+    editor: c.editor,
+    lang: 'en',
+    onClose: () => {},
+    focusFindNonce: 0,
+    focusReplaceNonce: 0,
+    focusGoToNonce: 0,
+  })
+  const click = async (label: string) => {
+    ;[...container.querySelectorAll('button')].find((b) => b.textContent?.trim() === label)!.click()
+    await tick()
+  }
+  const fill = async (selector: string, value: string) => {
+    const input = container.querySelector<HTMLInputElement>(selector)!
+    input.value = value
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    await tick()
+    return input
+  }
+  await click('Replace')
+  const from = await fill('.find-input', find)
+  const to = await fill('input[aria-label="Replace with"]', text)
+  const enter = async (input: HTMLElement) => {
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    await tick()
+  }
+  await enter(from)
+  await (all ? click('Replace All') : enter(to))
+}
 const undo = (c: Controller) => act(() => c.editor.commands.undo())
 const redo = (c: Controller) => act(() => c.editor.commands.redo())
 
@@ -171,14 +238,14 @@ async function assistant(c: Controller, calls: Array<[string, Record<string, unk
   await surface.endRun({ runId: 'run' })
 }
 
-/** edits that take a comment's mark off its text, or a part of it away */
+/** edits of commented text that delete no comment */
 const EDITS: Array<[string, string, (c: Controller) => unknown]> = [
   [
     'Clear Formatting on the commented word',
     ONE,
     (c) => {
       selectText(c, 'teh')
-      act(() => c.editor.chain().focus().unsetAllMarks().run())
+      clearByKey(c)
     },
   ],
   [
@@ -187,7 +254,7 @@ const EDITS: Array<[string, string, (c: Controller) => unknown]> = [
     (c) => {
       const $at = paragraphOf(c, 'Start')
       select(c, $at.start(), $at.end())
-      act(() => c.editor.chain().focus().unsetAllMarks().run())
+      document.querySelector<HTMLElement>('[data-command="home.clear-formatting"]')!.click()
     },
   ],
   [
@@ -199,19 +266,21 @@ const EDITS: Array<[string, string, (c: Controller) => unknown]> = [
       act(() => replaceSpelling(target, 'the'))
     },
   ],
+  ['Replace', ONE, (c) => replaceInPanel(c, 'teh', 'the')],
+  ['Replace All', ONE, (c) => replaceInPanel(c, 'teh', 'the', true)],
   [
-    'Replace',
-    ONE,
-    (c) =>
-      assistant(c, [['apply_ops', { ops: [{ op: 'findReplace', find: 'teh', replace: 'the' }] }]]),
-  ],
-  [
-    'typing over it',
+    'Change Case',
     ONE,
     (c) => {
       selectText(c, 'teh')
-      type(c, 'the')
+      act(() => applyCase(c.editor, 'upper'))
     },
+  ],
+  [
+    "the assistant's replacement",
+    ONE,
+    (c) =>
+      assistant(c, [['apply_ops', { ops: [{ op: 'findReplace', find: 'teh', replace: 'the' }] }]]),
   ],
   [
     'joining its first paragraph to the one before',
@@ -271,12 +340,86 @@ const EDITS: Array<[string, string, (c: Controller) => unknown]> = [
 describe('a comment stays in the list and in the file', () => {
   it.each(EDITS)('through %s, its Undo and its Redo', async (_name, body, edit) => {
     const c = await open(body)
+    const depth = undoDepth(c.editor.state)
     await edit(c)
+    expect(undoDepth(c.editor.state)).toBeGreaterThan(depth)
     expect(await bodies(c)).toEqual(['Comment 1'])
+    expect(await anchored(c)).toEqual(['1'])
+    // the body holds no anchor of a text box
+    if (!body.includes('txbx'))
+      expect(commentAnchors(c.editor.state.doc).map(({ id }) => id)).toEqual(['1'])
     undo(c)
     expect(await bodies(c)).toEqual(['Comment 1'])
     redo(c)
     expect(await bodies(c)).toEqual(['Comment 1'])
+  })
+
+  it.each([
+    ['the whole word', 'teh', 'Start [the] tail|Close|'],
+    ['a text it covers a part of, from its middle', 'eh ta', 'Start [tthe]il|Close|'],
+    ['a text it covers a part of, from before it', 'rt t', 'Sta[theeh] tail|Close|'],
+    ['a text around it', 'rt teh ta', 'Sta[the]il|Close|'],
+  ])('on the new text, when Replace puts it over %s', async (_name, find, saved) => {
+    const c = await open(ONE)
+    await replaceInPanel(c, find, 'the')
+    expect(await savedText(c)).toBe(saved)
+    expect(await bodies(c)).toEqual(['Comment 1'])
+  })
+
+  it('when Replace All leaves live text live, and struck text struck', async () => {
+    const del = (text: string) =>
+      `<w:del w:id="9" w:author="Ann"><w:r><w:delText>${text}</w:delText></w:r></w:del>`
+    const c = await open(para(start(1) + del('T') + run('eh') + end(1) + run(' ') + del('Teh')))
+    await replaceInPanel(c, 'Teh', 'The', true)
+    expect(await savedText(c)).toBe('[The] -The-|')
+  })
+
+  it('and so does all else that is content, when Clear Formatting takes the format', async () => {
+    const c = await open(
+      para(
+        '<w:bookmarkStart w:id="5" w:name="Mark"/>' +
+          start(1) +
+          bold('<w:t>Words</w:t>') +
+          end(1) +
+          NOTE +
+          `<w:hyperlink w:anchor="Mark">${bold('<w:t>Link</w:t>')}</w:hyperlink>` +
+          `<w:fldSimple w:instr=" AUTHOR ">${bold('<w:t>Field</w:t>')}</w:fldSimple>` +
+          `<w:ins w:id="8" w:author="Ann">${bold('<w:t>New</w:t>')}</w:ins>` +
+          `<w:del w:id="9" w:author="Ann">${bold('<w:delText>Old</w:delText>')}</w:del>` +
+          '<w:bookmarkEnd w:id="5"/>',
+      ) + para(run('Close')),
+    )
+    const $at = paragraphOf(c, 'Words')
+    select(c, $at.start(), $at.end())
+    clearByKey(c)
+    const saved = (await partsOf(c))('document')
+    expect(saved).not.toContain('<w:b/>')
+    for (const kept of [
+      '<w:bookmarkStart [^>]*w:name="Mark"',
+      '<w:commentRangeStart w:id="1"/>.*Words.*<w:commentRangeEnd w:id="1"/>',
+      '<w:footnoteReference w:id="1"/>',
+      '<w:hyperlink [^>]*w:anchor="Mark".*Link',
+      'AUTHOR.*Field',
+      '<w:ins [^>]*>.*New.*</w:ins>',
+      '<w:del [^>]*>.*Old.*</w:del>',
+    ])
+      expect(saved).toMatch(new RegExp(kept))
+    expect(await bodies(c)).toEqual(['Comment 1', 'Note'])
+  })
+
+  it('at its paragraph when its text is typed over, and goes from the text with that', async () => {
+    const c = await open(ONE)
+    selectText(c, 'teh')
+    type(c, 'the')
+    expect(await bodies(c)).toEqual(['Comment 1'])
+    expect(await anchored(c)).toEqual(['1'])
+    removeParagraph(c, 'Start')
+    expect(await anchored(c)).toEqual([])
+    expect(commentAnchors(c.editor.state.doc)).toEqual([])
+    expect(c.comments).toHaveLength(1)
+    undo(c)
+    expect(await bodies(c)).toEqual(['Comment 1'])
+    expect(await anchored(c)).toEqual(['1'])
   })
 
   it('through a cut and paste with its note, and their Undo', async () => {
@@ -284,7 +427,7 @@ describe('a comment stays in the list and in the file', () => {
     const $at = paragraphOf(c, 'x ')
     select(c, $at.start(), $at.end())
     const held = take(c, 'cut')
-    expect(await bodies(c)).toEqual(['Comment 1', 'Note'])
+    expect([c.comments.length, c.footnotes.length]).toEqual([1, 1])
     select(c, c.editor.state.doc.content.size - 1)
     paste(c, held)
     expect(await bodies(c)).toEqual(['Comment 1', 'Note'])
@@ -356,6 +499,8 @@ describe('the body of a comment or note is part of the step of its mark', () => 
     act(() => c.deleteComment('1'))
     expect(await bodies(c)).toEqual([])
     undo(c)
+    expect(c.comments).toHaveLength(1)
+    undo(c)
     expect(await bodies(c)).toEqual(['Comment 1'])
   })
 
@@ -365,7 +510,7 @@ describe('the body of a comment or note is part of the step of its mark', () => 
       ['edit_comment', { id: '1', text: 'Comment edited' }],
       ['apply_ops', { ops: [{ op: 'deleteBlocks', target: { blockIndexes: [0] } }] }],
     ])
-    expect(await bodies(c)).toEqual(['Comment edited'])
+    expect(c.comments.map(({ text }) => text)).toEqual(['Comment edited'])
     undo(c)
     expect(await bodies(c)).toEqual(['Comment 1'])
     expect(c.hasUnsavedChanges).toBe(false)

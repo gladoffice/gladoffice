@@ -4,6 +4,7 @@ import type { Editor } from '@tiptap/core'
 import { closeHistory } from '@tiptap/pm/history'
 import type { Mark, ResolvedPos } from '@tiptap/pm/model'
 import type { DocDefaults, StyleInfo } from '@gladoffice/docx-engine'
+import { FORMAT_MARKS } from './caret-marks'
 import { wordUnitAt } from './word-range'
 
 export interface PainterSource {
@@ -16,10 +17,6 @@ export interface PainterFormat {
   /** source paragraph's node type + formatting attrs (null when the caret is not in a paintable block) */
   block: { type: string; attrs: Record<string, unknown> } | null
 }
-
-/** Character-formatting marks the painter transfers; semantic marks (links,
- *  comments, revisions, fields) are neither picked up nor stripped from the target. */
-const PAINTER_MARK_TYPES = ['bold', 'italic', 'underline', 'strike', 'docTextStyle']
 
 /** Paragraph-formatting attrs the painter transfers. Identity/anchor attrs
  *  (docxIndex, bookmarks, comment ranges, revisions, sdtShell…) stay with the target. */
@@ -85,7 +82,7 @@ export function applyPainterFormat(
   if (to > from) {
     // strip only formatting marks, then re-add the picked-up ones: semantic
     // marks on the target (links, comments, revisions) survive the brush
-    for (const t of PAINTER_MARK_TYPES) c = c.unsetMark(t)
+    for (const t of FORMAT_MARKS) c = c.unsetMark(t)
     for (const m of fmt.marks) c = c.setMark(m.type, m.attrs)
   }
   c = c.command(({ tr }) => {
@@ -152,7 +149,7 @@ export function pickUpPainterFormat(
     $to.parentOffset === $to.parent.content.size
   const includesParaMark = empty || !$from.sameParent($to) || coversWholeParagraph
   const marks = picked
-    .filter((m) => PAINTER_MARK_TYPES.includes(m.type.name) && m.type.name !== 'docTextStyle')
+    .filter((m) => FORMAT_MARKS.has(m.type.name) && m.type.name !== 'docTextStyle')
     .map((m) => ({ type: m.type.name, attrs: { ...m.attrs } as Record<string, unknown> }))
   const tsMark = picked.find((m) => m.type.name === 'docTextStyle')
   const ts: Record<string, unknown> = { ...(tsMark?.attrs ?? {}) }

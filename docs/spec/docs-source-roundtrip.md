@@ -464,7 +464,8 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   - `a reference Word wrote on its own line is kept`
   - `joining the paragraphs of a comment over two paragraphs keeps the comment`
   - `deleting the last paragraph of a comment over several keeps the comment`: the range then
-    ends with the last paragraph left of it; the comment goes only with its first paragraph
+    ends with the last paragraph left of it; without its first paragraph its reference stays
+    at its last (docs-review-ui.md)
   - `deleting all but the first paragraph of a comment keeps the comment and its reply there`
   - `deleting every paragraph of a comment writes no marker of it`
   - `a reply to a comment over several paragraphs gets the same range`

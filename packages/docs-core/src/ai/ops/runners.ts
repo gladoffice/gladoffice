@@ -392,17 +392,15 @@ export function textMatches(
   needle: string,
   matchCase: boolean,
   blockDeleted: boolean,
-): Array<{ offset: number; marks: PmDocNode['marks']; struck: boolean }> {
+): Array<{ offset: number; struck: boolean }> {
   // one character per position: text as-is, any other inline node a separator
   let hay = ''
-  const runs: Array<{ offset: number; end: number; marks: PmDocNode['marks']; struck: boolean }> =
-    []
+  const runs: Array<{ offset: number; end: number; struck: boolean }> = []
   node.forEach((child, offset) => {
     if (child.isText && child.text) {
       runs.push({
         offset,
         end: offset + child.text.length,
-        marks: child.marks,
         struck: blockDeleted || child.marks.some((m) => m.type.name === 'del'),
       })
       hay += child.text
@@ -420,13 +418,12 @@ export function textMatches(
         }).join('')
   const source = fold(hay)
   const wanted = fold(needle)
-  const out: Array<{ offset: number; marks: PmDocNode['marks']; struck: boolean }> = []
+  const out: Array<{ offset: number; struck: boolean }> = []
   let at = source.indexOf(wanted)
   while (at !== -1) {
     const end = at + wanted.length
     const touched = runs.filter((r) => r.offset < end && r.end > at)
-    const first = touched[0]
-    if (first) out.push({ offset: at, marks: first.marks, struck: touched.some((r) => r.struck) })
+    if (touched.length) out.push({ offset: at, struck: touched.some((r) => r.struck) })
     at = source.indexOf(wanted, end)
   }
   return out
