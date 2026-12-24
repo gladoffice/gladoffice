@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { poseAt } from '../bones/pose'
 import { getNodeWorldBBox } from '../model/geometry'
 import { createBlankProject } from '../model/factories'
+import { MAX_LEVELS } from '../model/levels'
 import type { Project } from '../model/types'
 import {
   applySvgOps,
@@ -790,6 +791,25 @@ describe('svg op catalog', () => {
     expect(project).toEqual(copy)
     expect(project.bones!.knee).toBeUndefined()
     expect(project.nodes.box!.boneId).toBeUndefined()
+  })
+
+  it('group past the nesting limit is rejected with the sentence of the import', () => {
+    const group = (index: number) => ({
+      op: 'group',
+      ids: [index ? `g${index - 1}` : 'box'],
+      id: `g${index}`,
+    })
+    const box = { op: 'addRect', id: 'box', x: 0, y: 0, width: 9, height: 9 }
+    const deepest = run(blank(), [
+      box,
+      ...Array.from({ length: MAX_LEVELS - 2 }, (_, i) => group(i)),
+    ])
+    expect(applySvgOpsWith(deepest, [group(MAX_LEVELS - 2)])).toMatchObject({
+      failure: {
+        index: 0,
+        error: expect.stringContaining(`nested more than ${MAX_LEVELS} levels deep`),
+      },
+    })
   })
 
   it('document: sets the artboard size and background', () => {
