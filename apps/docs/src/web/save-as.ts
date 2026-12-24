@@ -190,12 +190,14 @@ export async function encodeDocsAs(
   let text: string
   if (target === 'md') text = notesMarkdown(exported.markdown, notes!)
   else {
-    const [{ markdownToHtml }, { stripPicturesIn }] = await Promise.all([
+    const [{ markdownToHtml, renderMathInHtml }, { stripPicturesIn }] = await Promise.all([
       import('@gladoffice/markdown-docx'),
       import('@gladoffice/ooxml-repair/picture'),
     ])
     text = notesInHtml(
-      stripPicturesIn(await markdownToHtml(exported.document!, input.title)),
+      await renderMathInHtml(
+        stripPicturesIn(await markdownToHtml(exported.document!, input.title)),
+      ),
       notes!,
     )
   }

@@ -9,6 +9,7 @@ import type { DiagramRenderer } from './diagrams-core'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 
 export { parseMarkdown } from './editor'
+export { renderMathInHtml } from './math-html'
 export { mapDocToSaveBlocks } from './docx'
 export type { ImageLoader } from './docx'
 export { DIAGRAM_LANGS, isDiagramLang } from './diagrams-core'
