@@ -147,8 +147,10 @@ tab list once` (`apps/svg/src/components/SidePanel/SidePanel.test.ts`, `apps/mus
   and Page keys scroll it. The page of an HTML message or a notebook's HTML output that scrolls is a
   Tab stop in its frame (`a page that scrolls is a Tab stop, and one that fits its frame is
 not`, `apps/web/tests/usercontent.test.ts`), with a ring drawn by that page, as the app's CSS
-  cannot see a focus inside it (`bodyDocument`, `packages/viewer-email/src/sanitize.ts`; Firefox gives the focus to the
-  document itself, which shows no ring). Leaving a video's full screen puts the focus back on its Full screen
+  cannot see a focus inside it (`bodyDocument`, `packages/viewer-email/src/sanitize.ts`). Firefox gives the focus to the
+  document itself, which shows no ring, and the keys scroll it: the content page adds no Tab stop there,
+  as one on the root of a page without links keeps Shift+Tab in it (`Firefox makes the page a Tab stop
+itself`, the same file as above). Leaving a video's full screen puts the focus back on its Full screen
   button.
 - **Focus shows.** Every keyboard focus has a visible ring: `:focus-visible` with the shared
   outline (`packages/ui/src/tokens.css`, 2 px `--accent`, offset 2 px) or a component's own
