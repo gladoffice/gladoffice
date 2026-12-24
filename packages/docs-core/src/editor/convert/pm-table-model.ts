@@ -448,8 +448,12 @@ export function pmTableToModel(table: PmNode): TableModel {
     ...(rowCantSplit.some((value) => value !== null) ? { rowCantSplit } : {}),
     ...(rawTrPrs.some((r) => r !== null) ? { rawTrPrs } : {}),
     ...(rowRevisions.some((revision) => revision !== null) ? { rowRevisions } : {}),
-    // lines the table has from its style are not its own: the save writes none
-    ...(table.attrs?.bordersFromStyle === true ? { borders: {} } : {}),
+    ...(table.attrs?.noOwnBorders
+      ? { borders: {} }
+      : isNew && table.attrs?.borders
+        ? { borders: table.attrs.borders as NonNullable<TableModel['borders']> }
+        : {}),
+    ...(table.attrs?.bidiVisual ? { bidiVisual: true } : {}),
     // null (cleared) → '' removes explicitly; undefined leaves it alone
     ...(tblStyleAttr !== undefined ? { tblStyleId: tblStyleAttr ?? '' } : {}),
     // explicit only when set ('left' = remove w:jc); null leaves the original

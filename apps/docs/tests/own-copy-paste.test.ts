@@ -635,6 +635,24 @@ describe('copy and paste inside one document', () => {
     expect(tables).toEqual(['c1c2', 'c1c2'])
   })
 
+  const OWN_LINES = /<w:tblBorders>.*<\/w:tblBorders>/.exec(TABLE)![0]
+  it.each([
+    ['its own lines', OWN_LINES],
+    ['no lines', ''],
+    ['columns from right to left', '<w:bidiVisual/>'],
+  ])('Docs paste of a copied table with %s saves it as the original', async (_name, props) => {
+    const own = TABLE.replace(OWN_LINES, props)
+    const { xml } = await saved(await twice(own))
+    const tables = all(xml, /<w:tblPr>(.*?)<\/w:tblPr>/g)
+    const settings = tables.map((tblPr) => ({
+      lines: /<w:tblBorders>.*<\/w:tblBorders>/.exec(tblPr!)?.[0],
+      bidi: tblPr!.includes('<w:bidiVisual/>'),
+    }))
+    expect(settings).toHaveLength(3)
+    expect(settings[1]).toEqual(settings[0])
+    expect(settings[2]).toEqual(settings[0])
+  })
+
   it('Docs paste of a copy leaves the bookmark and revision ids with the original', async () => {
     const controller = await twice(
       para(
