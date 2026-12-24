@@ -715,6 +715,11 @@ export async function mountEditor(
         const receipt = controller.captureSaveReceipt()
         onSnapshot?.()
         const capture = await markdown.serialize()
+        if (purpose === 'recovery') {
+          const { wordRecoveryCopy } = await import('./capture-as')
+          const word = await wordRecoveryCopy(captureAsMount, markdown, capture, onSnapshot)
+          if (word) return word
+        }
         if (!capture.ok || !receipt) {
           if (!capture.ok) reportFormat(capture.diagnostics)
           throw new Error(

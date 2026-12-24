@@ -2197,6 +2197,11 @@ drafts of its own.
   first reports the document clean (the copy stays byte for byte what was stored; acceptance:
   `a tab restored from its copy is not captured again until an edit`). A hidden page still
   captures every unsaved tab at once.
+- **What a copy holds.** The whole open document. Where the file's own format cannot hold it, the
+  copy is in the editor's full format and marked `saveAsFirst`: the restored tab's first Save asks
+  where, so less or something else is never written over the file. A Docs .txt, .md or .html is
+  then a .docx (docs-markdown-ui.md), and a text file whose chosen encoding lacks a character is in
+  UTF-8 (conversions.md, section 1).
 - **One file in two windows.** One recovery copy per file, whichever window wrote it last.
   Only one window edits a file at a time (shell.md, Same file in several windows): a window
   that loses editing to Edit here writes its unsaved edit to the copy at once, and a read-only

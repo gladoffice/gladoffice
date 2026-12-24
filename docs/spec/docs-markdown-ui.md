@@ -194,10 +194,17 @@ Recovery uses the same Markdown capture and reopens the resulting `.md` through
 the importer. Source metadata and enriched JSON remain available together through
 a copied session snapshot for callers that need to inspect the current state.
 The existing recovery pipeline only stores routed `OfficeFile` bytes, so this block
-does not invent an internal JSON envelope disguised as Markdown. Unsupported edits
-return diagnostics without bytes; the host must not acknowledge a recovery copy
-for that result. Durable recovery of such unsupported edits remains a host storage
-extension, separate from ordinary Markdown saving.
+does not invent an internal JSON envelope disguised as Markdown.
+
+What a text format (.txt, .md, .html) cannot hold is in a Word copy, `<name>.docx`, marked
+`saveAsFirst`, so a restored tab's Save asks where and never writes over the text file. That is
+the case when the export is refused with diagnostics, when something outside the text was edited
+(page, header, notes, styles…), and when a kind of formatting the opened file had none of is lost
+by the export, as a paragraph centred in a .md is, with no diagnostic. A block with such a kind is
+exported and read again, once for each kind; the whole file never is, which takes seconds from
+about 100 KB on. Typing alone, and any
+formatting the format has a form for, keep the copy in the file's own format. The Word copy does
+not hold a .md's frontmatter, which stays in the file itself.
 
 Opening a newer source or disposing invalidates pending conversion, initialization
 and serialization. Captures that overlap adoption also become stale, so background
@@ -213,6 +220,9 @@ Lifecycle acceptance criteria (test names):
 - `Markdown sessions restore original bytes after undo to the clean snapshot`
 - `Markdown sessions adopt saved identity without cleaning later edits`
 - `Markdown background captures preserve an earlier save receipt`
+- `a recovery copy of %s holds formatting its format cannot, as a Word document`, `a Markdown
+recovery copy stays Markdown while Markdown holds every edit`, `a page colour given to a Markdown
+document is in its recovery copy` (`native-derived-document.test.ts`)
 - `Markdown sessions reject mismatched, foreign and out-of-order save receipts`
 - `Markdown sessions refuse unsupported saves and recovery without changing the baseline`
 - `Markdown sessions ignore imports superseded before initialization`
