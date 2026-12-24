@@ -5228,10 +5228,9 @@ fn a_note_without_a_working_picture_reports_none() {
     assert_eq!(comments[2].text, "pointing nowhere");
 }
 
-/// A threaded comment shows its real body (root text plus replies) under
-/// the person's display name, not the legacy mirror's boilerplate.
+/// A threaded comment comes beside its note, by which the save knows it.
 #[test]
-fn reads_threaded_comment_body_instead_of_legacy_mirror() {
+fn reads_a_thread_beside_its_note() {
     let (_dir, path) = open_fixture(&[
         (
             "xl/workbook.xml",
@@ -5266,10 +5265,11 @@ fn reads_threaded_comment_body_instead_of_legacy_mirror() {
     let metadata = sessions.open(&path).unwrap();
     let comments = &metadata.sheets[0].comments;
     assert_eq!(comments.len(), 2);
-    assert_eq!(comments[0].author, "Ada");
-    assert_eq!(comments[0].text, "Root text\n\nReply text");
+    assert_eq!(comments[0].author, "tc={R1}");
+    assert_eq!(comments[0].text, "[Threaded comment] boilerplate");
     let thread = comments[0].thread.as_ref().unwrap();
     assert_eq!(thread.id, "{R1}");
+    assert_eq!(thread.author, "Ada");
     assert_eq!(thread.person_id, "{P1}");
     assert_eq!(thread.text, "Root text");
     assert!(thread.done);

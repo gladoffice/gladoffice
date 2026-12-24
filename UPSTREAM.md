@@ -190,9 +190,8 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   (`src/glad/chart-values.ts`). Test: `tests/chart-values.test.ts`.
 - `src/gateway/xlsx-cf.ts`, `src/gateway/xlsx-dv.ts`: rules of a range replaced alone; formula
   thresholds without `=`; XML reader. Test: `tests/cf-threshold-finite.test.ts`.
-- `src/gateway/xlsx-dv.ts` (`plainForm`): until our reader shows extended validation rules, a save
-  neither drops nor rewrites them
-  (`src/glad/unread-parts.ts`; goes with the Rust engine's update). Test: `tests/unread-parts.test.ts`.
+- `src/gateway/xlsx-cf.ts`: a data bar with extended settings is not moved to other cells
+  (`src/glad/linked-rules.ts`). Test: `tests/linked-rules.test.ts`.
 - The writers of links, validation, conditional formats, notes, drawings, page setup, merges, filters
   (`src/gateway/xlsx-filter.ts`), the dimension and `src/gateway/xlsx-sparkline.ts`: a new element is
   placed by `src/glad/sheet-children.ts`, not before the first tag of a list found anywhere in the text;
@@ -247,7 +246,8 @@ are `src/glad/*_tests.rs`; "reader tests" below means `src/glad/reader_tests.rs`
   (`src/glad/display_forms.rs`). Reader tests.
 - `src/visuals.rs`, `src/visuals/charts.rs`, `src/visuals/drawing.rs`, `src/visuals/styles.rs`: linked
   pictures, a chart's data table and trendline labels (`src/glad/visuals.rs`), "Justify distributed",
-  the year of number format 22, escapes in notes. Tests: `src/glad/visuals_tests.rs`, reader tests.
+  the year of number format 22, escapes in notes; a thread comes beside its note, not in its place, as the
+  save knows it by the note. Tests: `src/glad/visuals_tests.rs`, reader tests.
 - `src/convert.rs`: the readers and formulas of `src/glad/convert.rs` (array formulas, more of
   OpenFormula, no dense ranges for .xlsx and .xlsb) and durations. Test: `src/glad/convert_tests.rs`.
 - `src/xlsx_package.rs`, `src/ods_layout.rs`: a duration's number format, and the cell styles without

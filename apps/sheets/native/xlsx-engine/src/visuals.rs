@@ -1642,19 +1642,6 @@ pub fn read_comments(
                         .as_str(),
                 )
                 .cloned();
-            if let Some(thread) = threads.get(&reference) {
-                let body = std::iter::once(thread.text.as_str())
-                    .chain(thread.replies.iter().map(|reply| reply.text.as_str()))
-                    .collect::<Vec<_>>()
-                    .join("\n\n");
-                return Some(ReadComment {
-                    reference,
-                    author: thread.author.clone(),
-                    text: body,
-                    thread: Some(thread.clone()),
-                    image_media_path: picture,
-                });
-            }
             let author = comment
                 .attribute("authorId")
                 .and_then(|id| id.parse::<usize>().ok())
@@ -1667,11 +1654,13 @@ pub fn read_comments(
                 .filter_map(|node| node.text())
                 .collect::<String>();
             crate::normalize_cell_text(&mut text);
+            // the editor and the save know a thread by its note: `tc={id}` and Excel's text
+            let thread = threads.get(&reference).cloned();
             Some(ReadComment {
                 reference,
                 author,
                 text,
-                thread: None,
+                thread,
                 image_media_path: picture,
             })
         })

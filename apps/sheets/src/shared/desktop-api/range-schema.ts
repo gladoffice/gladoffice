@@ -10,6 +10,8 @@ import {
   MAX_RANGE_CELLS,
   cellAreaSchema,
   conditionalRuleSchema,
+  protectedRangesSchema,
+  sheetProtectionSchema,
 } from './file-schema'
 
 export interface WorkbookRangeRequest {
@@ -135,15 +137,8 @@ export const workbookRangeResultSchema = z
           .strict(),
       )
       .max(MAX_RANGE_CELLS),
-    /// Sheet-wide, delivered complete-only (like autoFilter). null = no
-    /// <sheetProtection> element in the worksheet.
-    sheetProtection: z
-      .object({
-        protected: z.boolean(),
-        hasPassword: z.boolean(),
-      })
-      .strict()
-      .nullable(),
+    /// Sheet-wide, delivered complete-only (like autoFilter).
+    sheetProtection: sheetProtectionSchema,
     /// Manual page breaks (0-based index of the row/column after the break);
     /// sheet-wide, complete-only.
     rowBreaks: z.array(z.number().int().nonnegative()).max(1_024),
@@ -207,20 +202,10 @@ export const workbookRangeResultSchema = z
       .strict()
       .nullish()
       .default(null),
-    /// Allow-edit ranges (<protectedRanges>); sheet-wide, complete-only.
-    protectedRanges: z
-      .array(
-        z
-          .object({
-            name: z.string().min(1),
-            sqref: z.string().min(1),
-            hasPassword: z.boolean(),
-          })
-          .strict(),
-      )
-      .max(1_024),
+    protectedRanges: protectedRangesSchema,
     indexedThroughRow: z.number().int().nonnegative().nullable(),
     indexingComplete: z.boolean(),
+    metadataReady: z.boolean().optional(),
   })
   .strict()
 

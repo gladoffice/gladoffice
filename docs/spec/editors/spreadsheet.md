@@ -1536,7 +1536,7 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
 filter resizes none`); a picture then reads its bytes again and the print waits for them, 15
       seconds at most (`print-visuals.test.ts`, `a print waits for a picture that is still loading,
 but not for ever`). A picture set to move but not size with the cells shrinks too, unlike in
-      Excel: the engine does not read that setting yet. A print area of hidden cells alone gets no page; with nothing left, Print
+      Excel: a frame is measured by the lines under it, not by the size it had when they showed. A print area of hidden cells alone gets no page; with nothing left, Print
       says there is nothing to print, and Export HTML writes the sheet's heading without a
       table. The 50,000-cell limit counts only the cells that print, for Export HTML too. Export CSV, Export TSV and
       Save As CSV, TSV or JSON keep hidden rows and columns, as Excel's CSV does: they carry
@@ -2197,11 +2197,12 @@ stale cache sidecar converts without values`; (`packages/cli/tests/xlsx-write-on
     editor refuses the copy with the reason the save would give (`sheetCopyProblem`,
     `src/glad/sheet-copy.ts` in the gateway). A copy shows its charts, pictures and shapes once
     saved and reopened, as the file has them, and the editor says so
-    (`packages/xlsx-gateway/tests/sheet-copy.test.ts`). What the reader does not show yet, no save loses
-    (`src/glad/unread-parts.ts` in the gateway): a full list of validation rules is refused
-    for a sheet with extended (x14) rules, and a new rule that names another sheet is written
-    in the plain form
-    (`refuses to replace rules it could not show, and keeps them when rules are added`).
+    (`packages/xlsx-gateway/tests/sheet-copy.test.ts`). Validation rules in Excel's
+    extended (x14) form are shown and edited like the plain ones, and a rule that names another
+    sheet is written in that form
+    (`an extended validation rule is read, edited and read again`). A data bar with extended
+    settings is not moved to other cells, where they would not follow
+    (`packages/xlsx-gateway/tests/linked-rules.test.ts`).
     Order of a sheet's elements: Excel repairs a sheet part whose elements stand in another
     order than the schema's, so one function (`placeSheetChild`, `src/glad/sheet-children.ts`)
     puts every new one in its place among the sheet's own, by the order table of

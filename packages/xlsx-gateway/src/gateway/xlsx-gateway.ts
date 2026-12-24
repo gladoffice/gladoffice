@@ -126,7 +126,6 @@ import {
   type DefinedNamesState,
 } from './xlsx-defined-names'
 import { applyDvRules, type DvCellArea, type DvWireRule } from './xlsx-dv'
-import { unreadRules } from '../glad/unread-parts'
 import { sparklinesOfCopy } from '../glad/sheet-copy'
 import { moveSheetNotes } from '../glad/move-notes'
 import { dropUnnamedPeople } from '../glad/threads'
@@ -1709,11 +1708,7 @@ export async function planCellEditsToXlsx(
     if (worksheetXml === undefined) continue
     worksheetXmls.set(
       state.sheetName,
-      applyDvRules(
-        worksheetXml,
-        state.rules,
-        unreadRules(worksheetXml, { append: state.append, remove: state.remove }),
-      ),
+      applyDvRules(worksheetXml, state.rules, { append: state.append, remove: state.remove }),
     )
   }
 

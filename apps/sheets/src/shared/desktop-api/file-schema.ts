@@ -14,6 +14,80 @@ export const cellAreaSchema = z
     endColumn: z.number().int().nonnegative(),
   })
   .strict()
+const sheetThreadReplySchema = z
+  .object({
+    id: z.string().max(64),
+    personId: z.string().max(64),
+    author: z.string().max(255),
+    dT: z.string().max(40),
+    text: z.string().max(32_767),
+  })
+  .strict()
+
+/// Threaded (modern) comment identity; the root text is the note's `text`.
+const sheetThreadSchema = z
+  .object({
+    id: z.string().max(64),
+    personId: z.string().max(64),
+    author: z.string().max(255),
+    dT: z.string().max(40),
+    done: z.boolean(),
+    replies: z.array(sheetThreadReplySchema).max(500),
+  })
+  .strict()
+
+const sheetProtectionAllowSchema = z
+  .object({
+    selectLockedCells: z.boolean(),
+    selectUnlockedCells: z.boolean(),
+    formatCells: z.boolean(),
+    formatColumns: z.boolean(),
+    formatRows: z.boolean(),
+    insertColumns: z.boolean(),
+    insertRows: z.boolean(),
+    insertHyperlinks: z.boolean(),
+    deleteColumns: z.boolean(),
+    deleteRows: z.boolean(),
+    sort: z.boolean(),
+    autoFilter: z.boolean(),
+    pivotTables: z.boolean(),
+    objects: z.boolean(),
+    scenarios: z.boolean(),
+  })
+  .strict()
+const sheetPasswordHashSchema = z.union([
+  z.object({ legacy: z.string().min(1).max(8) }).strict(),
+  z
+    .object({
+      algorithmName: z.string().min(1).max(32),
+      hashValue: z.string().max(1024),
+      saltValue: z.string().max(1024),
+      spinCount: z.number().int().nonnegative(),
+    })
+    .strict(),
+])
+/// null = no <sheetProtection> element in the worksheet.
+export const sheetProtectionSchema = z
+  .object({
+    protected: z.boolean(),
+    hasPassword: z.boolean(),
+    allow: sheetProtectionAllowSchema.optional(),
+    password: sheetPasswordHashSchema.optional(),
+  })
+  .strict()
+  .nullable()
+/// Allow-edit ranges (<protectedRanges>).
+export const protectedRangesSchema = z
+  .array(
+    z
+      .object({
+        name: z.string().min(1),
+        sqref: z.string().min(1),
+        hasPassword: z.boolean(),
+      })
+      .strict(),
+  )
+  .max(1_024)
 const worksheetMetadataSchema = z
   .object({
     id: z.string().min(1),
@@ -25,6 +99,10 @@ const worksheetMetadataSchema = z
     /// Uncompressed worksheet XML size reported by the sidecar. Optional for
     /// compatibility with an older sidecar binary.
     sourceXmlBytes: z.number().int().nonnegative().optional(),
+    protection: z
+      .object({ sheetProtection: sheetProtectionSchema, protectedRanges: protectedRangesSchema })
+      .strict()
+      .optional(),
     columnWidths: z.array(
       z
         .object({
@@ -59,6 +137,8 @@ const worksheetMetadataSchema = z
       .strict()
       .nullable(),
     hidden: z.boolean(),
+    /// state="veryHidden": only VBA can unhide it in Excel.
+    veryHidden: z.boolean().optional(),
     tabColor: z.string().nullable(),
     showGridLines: z.boolean(),
     /// sheetView/@showFormulas — the sheet opens in formula view.
@@ -69,6 +149,12 @@ const worksheetMetadataSchema = z
     rightToLeft: z.boolean().optional(),
     /// Saved normal-view zoom percent (10-400); omitted at the 100% default.
     zoomScale: z.number().int().min(10).max(400).optional(),
+    /// sheetFormatPr/@outlineLevelRow|Col — outline depth before rows stream in.
+    outlineLevelRow: z.number().int().min(1).max(7).optional(),
+    outlineLevelCol: z.number().int().min(1).max(7).optional(),
+    /// sheetPr/outlinePr summaryBelow / summaryRight; omitted at the default (true).
+    outlineSummaryBelow: z.literal(false).optional(),
+    outlineSummaryRight: z.literal(false).optional(),
     tables: z.array(
       z
         .object({
@@ -124,6 +210,9 @@ const worksheetMetadataSchema = z
           column: z.number().int().nonnegative(),
           author: z.string(),
           text: z.string(),
+          thread: sheetThreadSchema.extend({ text: z.string() }).optional(),
+          /// The picture the note's shape shows, a readWorkbookMedia key.
+          image: z.object({ id: z.string() }).strict().optional(),
         })
         .strict(),
     ),
@@ -341,6 +430,10 @@ export const cellStyleSchema = z
     borderDiagonal: borderEdgeSchema.optional(),
     diagonalUp: z.boolean(),
     diagonalDown: z.boolean(),
+    /// protection/@locked; sent only when the xf unlocks.
+    locked: z.boolean().optional(),
+    /// protection/@hidden; sent only when the xf hides the formula.
+    hidden: z.boolean().optional(),
   })
   .strict()
 /// c:txPr//a:defRPr shorthand shared by the chart title and data labels.
@@ -671,6 +764,11 @@ export const visualObjectSchema = z
       .regex(/^xl\/drawings\/[A-Za-z0-9._/-]+\.xml$/)
       .optional(),
     drawingIndex: z.number().int().nonnegative().max(10_000).optional(),
+    /// cNvPr descr (alt text), twoCellAnchor editAs (absent for other anchor
+    /// kinds), and the cNvPr hlinkClick target.
+    altText: z.string().optional(),
+    editAs: z.enum(['twoCell', 'oneCell', 'absolute']).optional(),
+    hyperlink: z.string().optional(),
   })
   .strict()
 

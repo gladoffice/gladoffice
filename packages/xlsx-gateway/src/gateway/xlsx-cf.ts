@@ -6,7 +6,7 @@
 /// Highlight styles intern as new dxf entries in the stylesheet.
 import { placeSheetChild } from '../glad/sheet-children'
 import { escapeAttribute, escapeElementText } from '@gladoffice/ooxml-repair/opc'
-import { onOtherCells } from '../glad/unread-parts'
+import { onOtherCells } from '../glad/linked-rules'
 import { parseRange } from '../domain/cell-address'
 import { areasOverlap } from '../domain/pivot-layout'
 
