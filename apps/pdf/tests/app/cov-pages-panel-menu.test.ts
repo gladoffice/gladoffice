@@ -226,16 +226,17 @@ it('PDF Pages panel menu rows are off only where the document forbids their work
   const source = documentStore.getState().file!;
   for (const [denied, rows] of [
     [PERMISSION.ASSEMBLE, []],
-    [PERMISSION.MODIFY, [...turns, ...inserts, 'duplicate', 'delete']],
+    [PERMISSION.MODIFY, []],
+    [PERMISSION.MODIFY | PERMISSION.ASSEMBLE, [...turns, ...inserts, 'duplicate', 'delete']],
     [PERMISSION.COPY, ['extract']],
   ] as const) {
     await documentStore.getState().openBytes(source);
-    const permissions = ALL_PERMISSIONS & ~denied;
+    const permissions = (ALL_PERMISSIONS | PERMISSION.ASSEMBLE) & ~denied;
     await protectActions.protect({ userPassword: '', ownerPassword: 'owner', permissions });
     const { bytes } = documentStore.getState().file!;
     await documentStore.getState().openBytes({ name: 'locked.pdf', bytes });
     expect(off()).toEqual(rows);
-    const locked = denied === PERMISSION.MODIFY;
+    const locked = denied === (PERMISSION.MODIFY | PERMISSION.ASSEMBLE);
     // files dropped there are refused with a message (add-files-build.test.ts)
     expect([gapOff, pagesRefused, filesRefused]).toEqual([locked, locked, false]);
     for (const item of mounted.splice(0)) await unmount(item);

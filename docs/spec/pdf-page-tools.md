@@ -16,14 +16,14 @@ PDF's pages, extracts and splits into files with the same engine functions
 
 - `PDF Reverse reverses every page once while retaining bookmark and link targets`
 - `PDF Reverse undo restores the original order and flushed text edits`
-- `PDF Reverse preserves encryption or leaves the source untouched on an unsupported transform`
+- `PDF Reverse works in a protected PDF, whose password, bookmarks and links stay`
 - `PDF Reverse leaves a one-page document and empty history unchanged`
 
 Reverse uses the existing page-tree permutation implementation, preserving page
 object identities. It applies to the whole document, independent of the selected
-thumbnails. The existing encrypted-reorder limitation remains explicit: failure
-leaves bytes, security, selection and history intact. It does not disable other
-encrypted-document operations.
+thumbnails. In a protected document, whose bytes that implementation cannot read,
+Reverse and moving pages use PDFium's own move (`movePages`), which keeps the objects too;
+`pdf_pages_reorder` and `pdf_pages_reverse` of the command line still refuse one.
 
 ## Scale to paper
 
@@ -95,6 +95,17 @@ incremental update so the signatures stay valid) and on an encrypted one (a copi
 strings are encrypted for its own object) the copies keep sharing the original's name.
 
 - `PDF Duplicate gives the copied form fields their own names and values`
+
+## What extracted pages leave behind
+
+Extract and Split copy pages, not what belongs to the whole document. After the save, a notice
+names what the document has of these and the new files do not: bookmarks, page labels, tags,
+attached files, password protection (`notCopied`). The assistant's answer to
+`pdf_pages_extract` and `pdf_pages_split` names them too; the command line does not yet. The
+document properties are left out as well and not named, since nearly every PDF has some.
+
+- `Extract and Split name what they leave out of the new files, and nothing for a plain PDF`
+- `PDF agent says what extracted and split pages leave behind`
 
 ## Form fields in extracted pages
 

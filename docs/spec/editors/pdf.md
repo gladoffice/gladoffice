@@ -375,17 +375,22 @@ dialog stays open with what the user entered, so a mistyped owner password or ra
 correction away. Closed while the work runs, it ends without closing a dialog opened since
 (`whileMounted`, `@gladoffice/ui/while-mounted`); Watermark, Header & footer and Page numbers
 abort their work instead (`decorationOperation`), and Create ID then opens no Sign dialog either.
-Insert, Delete, Replace, Rotate, Crop, Header & footer, Bates numbering, Page numbers, Watermark and
-Background are off in a PDF whose permissions forbid changing it, even one that allows assembling
-pages, and Extract and Split in one that forbids copying. Home's Insert, Rotate and Delete, the Pages
+Insert, Delete, Replace, Rotate and Reverse are off in a PDF whose permissions allow neither changing
+it nor assembling its pages (that permission is for exactly these: turning, adding, deleting and
+moving pages; protection of revision 2 has no such permission); Crop, Page size, Header & footer,
+Bates numbering, Page numbers, Watermark and Background in one that forbids changing it, even where
+it allows assembling; Extract and Split in one that forbids copying. The assistant and the command
+line still ask for the change permission in all of these. Home's Insert, Rotate and Delete, the Pages
 panel's menu (Insert blank page and Duplicate too), its "+" and dragging of thumbnails, Extract's
-"Delete the pages" option and command search follow the same condition (`documentAllows`); files
+"Delete the pages" option and command search follow the condition of assembling (`documentAllows`); files
 dropped between thumbnails there are refused with a message before any is converted (`PDF Insert
 refuses a document that forbids changes, before any file is converted, and Create still works`,
 `apps/pdf/tests/app/add-files-build.test.ts`):
 `PDF page buttons are off where the permissions of the document forbid their work`
 (`apps/pdf/tests/app/ribbon.test.ts`), `PDF Pages panel menu rows are off only where the
-document forbids their work` (`apps/pdf/tests/app/cov-pages-panel-menu.test.ts`). Print, OCR, Extract images and To images close first: a progress overlay
+document forbids their work` (`apps/pdf/tests/app/cov-pages-panel-menu.test.ts`), `PDF that allows only
+assembling pages can turn, add, delete, replace and move them, and nothing else`
+(`apps/pdf/tests/app/page-tools-actions.test.ts`). Print, OCR, Extract images and To images close first: a progress overlay
 follows them. Acceptance: `PDF <name> dialog stays open when its work is refused and closes once
 it is done` and `PDF <name> dialog closed while its work runs
 leaves the dialog opened since` (one per dialog), `PDF Extract pages dialog stays open when the save is cancelled, and
@@ -568,6 +573,14 @@ Home › Zoom menu keeps its steps).
 Ctrl+Alt+0 fits the width and Ctrl+Alt+1 zooms to 100 %, by key code`
   - E2E (`e2e/web/pdf-reading.spec.ts`, `pdf-open.spec.ts`, `pdf-mobile.spec.ts`) use the
     percentage instead of the old drop-down.
+
+### Undo
+
+Undo takes back the last 20 operations on the document (pages, comments, forms, decorations,
+protection). Each step holds the whole file from before it, so the oldest is dropped without a
+message, and the help page names the number. In edit mode the text editor has its own history of 200
+steps, which Undo uses first; the next operation turns those edits into one of the 20.
+Acceptance: `keeps the last 20 steps and drops the oldest` (`apps/pdf/tests/app/history.test.ts`).
 
 ### Keys in fields (2026-11-20)
 

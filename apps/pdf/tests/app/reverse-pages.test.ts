@@ -76,18 +76,20 @@ describe('PDF Reverse', () => {
     expect(extractDocumentText(documentStore.getState().doc!)[2]).toBe('Edited before reverse');
   });
 
-  it('PDF Reverse preserves encryption or leaves the source untouched on an unsupported transform', async () => {
+  it('PDF Reverse works in a protected PDF, whose password, bookmarks and links stay', async () => {
     const bytes = await encryptFixture(await source(), 'reader', 'owner');
     await documentStore.getState().openBytes({ name: 'protected.pdf', bytes }, 'reader');
-    const before = documentStore.getState().doc;
-    viewStore.getState().setSelectedPages([2]);
-    expect(await pageActions.reverse()).toBe(false);
-    expect(documentStore.getState().doc).toBe(before);
-    expect(documentStore.getState().file!.bytes).toBe(bytes);
-    expect(isEncrypted(before!)).toBe(true);
-    expect(documentStore.getState().dirty).toBe(false);
+    expect(await pageActions.moveTo([1], 1)).toBe(true);
     expect(historyStore.getState().past).toEqual([]);
-    expect(viewStore.getState().selectedPages).toEqual([2]);
+    expect(await pageActions.reverse()).toBe(true);
+    const state = documentStore.getState();
+    expect(state.pages.map((page) => page.width)).toEqual([200, 400, 595]);
+    expect(readBookmarks(state.doc!)[0]).toMatchObject({ title: 'First page', pageIndex: 2 });
+    expect(readLinks(state.doc!, 0)[0]?.pageIndex).toBe(2);
+    expect(isEncrypted(state.doc!)).toBe(true);
+    expect(state.password).toBe('reader');
+    expect(await undoDocumentOp()).toBe(true);
+    expect(documentStore.getState().file!.bytes).toEqual(bytes);
   });
 
   it('PDF Reverse leaves a one-page document and empty history unchanged', async () => {

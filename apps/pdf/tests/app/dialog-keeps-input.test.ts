@@ -245,7 +245,7 @@ it('PDF Extract pages dialog offers no removal in a document that forbids change
   setup(ExtractPagesDialog);
   expect(removal().disabled).toBe(false);
   await unmount(mounted!);
-  const permissions = ALL_PERMISSIONS & ~PERMISSION.MODIFY;
+  const permissions = ALL_PERMISSIONS & ~(PERMISSION.MODIFY | PERMISSION.ASSEMBLE);
   await protectActions.protect({ userPassword: '', ownerPassword: 'owner', permissions });
   const { bytes } = documentStore.getState().file!;
   await documentStore.getState().openBytes({ name: 'locked.pdf', bytes });
