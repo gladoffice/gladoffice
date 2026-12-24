@@ -32,6 +32,7 @@ import {
 import {
   FILE_TOO_COMPLEX,
   FILE_TOO_LARGE,
+  INVALID_BYTES,
   type MarkdownBlockMetadata,
   type MarkdownContainer,
 } from './markdown-metadata'
@@ -408,7 +409,9 @@ export async function importMarkdownFile(bytes: Uint8Array): Promise<MarkdownImp
   if (!decoded) return failed([diagnostic('invalid-encoding', '')])
   // $LaTeX$ becomes equations with the parser, which loads just after the editor
   await latexParserReady
-  const diagnostics: MarkdownDiagnostic[] = []
+  const diagnostics: MarkdownDiagnostic[] = decoded.lossy
+    ? [diagnostic(INVALID_BYTES, '', 'warning')]
+    : []
   const frontmatter =
     // the blank lines after it belong to it, so a save keeps them exactly
     /^(---(?:\r\n|\n|\r)[\s\S]*?(?:\r\n|\n|\r)(?:---|\.\.\.)(?:(?:\r\n|\n|\r)+|$))/.exec(
