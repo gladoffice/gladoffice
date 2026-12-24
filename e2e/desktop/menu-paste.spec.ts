@@ -1,15 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // A menu's Paste reads the system clipboard, a page script never does
 // (docs/spec/desktop-electron.md, Permissions).
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { editor, homeCardName, type EditorRoot } from '../web/helpers'
+import { api, gridPoint } from '../web/sheets-nightly-helpers'
 import { homeReady } from './desktop-helpers'
 import { launchApp } from './electron'
 
 const PNG =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
 
-const openNew = async (page: Page, action: string, kind: 'design' | 'svg') => {
+const openNew = async (page: Page, action: string, kind: 'design' | 'sheets' | 'svg') => {
   await homeReady(page)
   await page.getByRole('link', { name: homeCardName(action) }).click()
   return editor(page, kind)
@@ -42,6 +43,28 @@ test("Design's menu pastes what another program copied, and no script reads it",
     await expect(texts.last()).toContainText('From another program')
     // the click was for that one read
     expect(await scriptReads(design)).toBe('NotAllowedError')
+  } finally {
+    await launched.close()
+  }
+})
+
+test("the Sheets grid's right-click Paste pastes what another program copied", async () => {
+  const launched = await launchApp()
+  try {
+    const { page, app } = launched
+    const sheet = (await openNew(page, 'New Sheet', 'sheets')) as FrameLocator
+    await expect(sheet.locator('#univer-container [contenteditable="true"]').first()).toBeAttached()
+    await app.evaluate(({ clipboard }) => clipboard.writeText('From another program'))
+    const cell = await gridPoint(sheet, { row: 1, column: 1 })
+    await page.mouse.click(cell.x, cell.y)
+    await page.mouse.click(cell.x, cell.y, { button: 'right' })
+    // Univer's own item: the name comes from our patch of @univerjs/ui
+    await sheet.locator('[data-command="univer.command.paste"]').click()
+    await expect
+      .poll(() =>
+        api(sheet, "return api.getActiveWorkbook().getActiveSheet().getRange('B2').getValue()"),
+      )
+      .toBe('From another program')
   } finally {
     await launched.close()
   }

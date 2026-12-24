@@ -14,6 +14,8 @@ it("only the person's own click on a menu's Paste counts", () => {
     'svg.edit.paste',
     'home.paste',
     'ribbon.menu:appPasteSpecial/paste-special:value',
+    'univer.command.paste',
+    'sheet.command.paste-besides-border',
   ])
     expect(isPasteClick(on(command)), command).toBe(true)
   // a page script's click() or dispatched event

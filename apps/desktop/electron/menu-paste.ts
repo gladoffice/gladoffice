@@ -2,6 +2,7 @@
 // A menu's Paste reads the clipboard (docs/spec/desktop-electron.md, Permissions): the preload
 // tells the main process of the person's click, which lets one read through.
 
+const PASTE_SPECIAL = ['value', 'formula', 'format', 'col-width', 'besides-border']
 /** the `data-command` of every menu item and button that pastes */
 const PASTE_ITEMS = new Set([
   'canvas.paste',
@@ -17,11 +18,10 @@ const PASTE_ITEMS = new Set([
   'context.paste',
   'context.pasteText',
   'ribbon.paste',
-  'ribbon.menu:appPasteSpecial/paste-special:value',
-  'ribbon.menu:appPasteSpecial/paste-special:formula',
-  'ribbon.menu:appPasteSpecial/paste-special:format',
-  'ribbon.menu:appPasteSpecial/paste-special:col-width',
-  'ribbon.menu:appPasteSpecial/paste-special:besides-border',
+  // Sheets: the ribbon's Paste Special and the grid's right-click menu
+  ...PASTE_SPECIAL.map((kind) => `ribbon.menu:appPasteSpecial/paste-special:${kind}`),
+  'univer.command.paste',
+  ...PASTE_SPECIAL.map((kind) => `sheet.command.paste-${kind}`),
   'music.barMenu.pasteAsNewBars',
   'dialog.chart-data.Paste data',
 ])
