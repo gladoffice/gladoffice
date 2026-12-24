@@ -1974,7 +1974,8 @@ the template in the language the preview shows`
     any other page with no elements; never a page with speaker notes, comments, a
     background picture, a print texture (grain) or a background the user set, which would be
     lost, nor a generated
-    standard page) it replaces it, and takes its id, so links to that page still arrive. It
+    standard page) it replaces it, and the links, sections and custom shows of that page go to
+    the new one; it keeps an id of its own, which says that its notes are samples (Samples). It
     becomes the current page. The page it goes after is
     the one shown when the button was pressed, whichever page is shown when its pictures
     have loaded; only that template page's pictures are fetched and kept in the document
@@ -2015,7 +2016,8 @@ content in the chosen template page`, `an empty deck is one slide of empty place
 this layout keeps a website article as a post, so a draft stays out of the export`, `a
 link to another template page goes to the document's page of that name, else it is
 dropped`, `a background the user set is content: that slide is kept and the page goes after
-it`, `a replaced empty page keeps its id, so the links to it still arrive`, `a generated page
+it`, `links, sections and custom shows follow a replaced empty page to the new one`, `sample
+notes that came in place of an empty slide are still samples, and go with the next template`, `a generated page
 is never replaced nor redesigned`, `an empty draft article is not replaced: the page goes after
 it and the export still skips the draft` (a website article is never empty: its post holds
     the date, tags and draft mark), `every page Use this layout makes of a draft stays a

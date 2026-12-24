@@ -161,7 +161,18 @@ describe('one template page', () => {
     expect(isEmptyPage(grainy, grainy.pages[0]!)).toBe(false)
   })
 
-  it('a replaced empty page keeps its id, so the links to it still arrive', () => {
+  it('sample notes that came in place of an empty slide are still samples, and go with the next template', () => {
+    const noted = {
+      ...template,
+      pages: [{ ...template.pages[0]!, notes: 'Say this' }, template.pages[1]!],
+    }
+    const d = doc([page('a', [placeholder('title')])], 'deck')
+    addTemplatePage(d, noted, 0, 0)
+    expect(d.pages[0]!.notes).toBe('Say this')
+    expect(layoutPage(d, template, 1, 0)!.pages[0]!.notes).toBeUndefined()
+  })
+
+  it('links, sections and custom shows follow a replaced empty page to the new one', () => {
     const site = doc(
       [
         page('a', [createText({ id: 'go', text: 'Go', link: { page: 'b' } })]),
@@ -169,10 +180,15 @@ describe('one template page', () => {
       ],
       'site',
     )
+    site.sections = [{ id: 's', name: 'S', start: 'b' }]
+    site.customShows = [{ id: 'c', name: 'C', pages: ['b', 'a'] }]
     expect(addTemplatePage(site, template, 1, 1)).toEqual({ index: 1, replaced: true })
-    expect(site.pages[1]!.id).toBe('b')
+    const { id } = site.pages[1]!
+    expect(site.pages[0]!.elements[0]!.link).toEqual({ page: id })
+    expect(site.sections[0]!.start).toBe(id)
+    expect(site.customShows[0]!.pages).toEqual([id, 'a'])
     expect(texts(site.pages[1]!)).toEqual(['Heading', 'Sample body'])
-    // a link inside the template page to itself follows it to the kept id
+    // a link inside the template page to itself stays on it
     const self = {
       width: 960,
       height: 540,
@@ -180,7 +196,7 @@ describe('one template page', () => {
     }
     const blank = doc([page('x', [])], 'site')
     addTemplatePage(blank, self, 0, 0)
-    expect(blank.pages[0]!.elements[0]!.link).toEqual({ page: 'x' })
+    expect(blank.pages[0]!.elements[0]!.link).toEqual({ page: blank.pages[0]!.id })
   })
 
   it('a generated page is never replaced nor redesigned', () => {

@@ -3,7 +3,9 @@
 import { flushSync } from 'svelte'
 import { afterEach, beforeAll, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
+import type { TextElement } from '../../types'
 import { createShape, createText } from '../../utils/factory'
+import { directText } from '../toolbar/textStyle'
 import {
   closeEditor,
   cmd,
@@ -129,6 +131,86 @@ it('Escape of an input method keeps the text edit open; the next Escape ends it'
   escape(false)
   expect(editor.editingTextId).toBeNull()
   expect(elements()[0]).toMatchObject({ text: 'Sale' })
+})
+
+/** `text` put in the box's first line, as typing leaves it: the caret behind it */
+function type(box: HTMLElement, text: string) {
+  const line = box.firstElementChild!
+  line.textContent = text
+  document.getSelection()!.collapse(line.firstChild, text.length)
+  box.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText' }))
+  flushSync()
+}
+const firstRtl = () => (elements()[0] as TextElement).paragraphs?.[0]?.rtl
+
+it('Hebrew typed in a text box is right to left at once, the caret where it was', async () => {
+  await openEditor([createText({ id: 'text', text: 'Your headline' })])
+  const box = editText('text')
+  type(box, 'ש')
+  expect(elements()[0]).toMatchObject({ text: 'ש' })
+  expect(firstRtl()).toBe(true)
+  expect((box.firstElementChild as HTMLElement).style.direction).toBe('rtl')
+  expect(document.getSelection()!.focusOffset).toBe(1)
+  // it stays so as the line goes on, a Latin word in it included
+  type(box, 'שלום ABC')
+  expect(firstRtl()).toBe(true)
+  type(box, 'A')
+  expect(firstRtl()).toBe(undefined)
+})
+
+it('a word composed on a phone takes its direction when it is done', async () => {
+  await openEditor([createText({ id: 'text', text: 'Your headline' })])
+  const box = editText('text')
+  compose(box, 'שלום')
+  expect(firstRtl()).toBe(undefined)
+  expect(box.textContent).toBe('שלום')
+  box.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true }))
+  flushSync()
+  expect(firstRtl()).toBe(true)
+})
+
+it('a direction set by hand stays, in an empty box too', async () => {
+  await openEditor([createText({ id: 'text', text: '', placeholder: 'title' })])
+  const box = editText('text')
+  directText(['text'], true)
+  flushSync()
+  type(box, 'A')
+  expect(firstRtl()).toBe(true)
+  directText(['text'], false)
+  flushSync()
+  type(box, 'ש')
+  expect(firstRtl()).toBe(undefined)
+})
+
+it('Escape out of a text gives the canvas the focus', async () => {
+  await openEditor([createText({ id: 'text', text: 'Your headline' })])
+  const box = editText('text')
+  expect(document.activeElement).toBe(box)
+  box.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+  flushSync()
+  expect(document.activeElement).toBe(cmd('canvas.marquee'))
+  expect(editor.selection).toEqual(['text'])
+})
+
+it('typing on a phone with its keyboard open hides the slide strip and the notes', async () => {
+  const media = window.matchMedia
+  // 375 by 400 px
+  window.matchMedia = ((query: string) => ({
+    ...media(query),
+    matches: query.includes('max-width: 639px') || query.includes('max-height'),
+  })) as never
+  try {
+    const { host } = await openEditor([createText({ id: 'text', text: 'Title' })], { kind: 'deck' })
+    const shown = () => ['.add-slide', '[data-notes-pane]'].map((s) => !!host.querySelector(s))
+    expect(shown()).toEqual([true, true])
+    editText('text')
+    expect(shown()).toEqual([false, false])
+    editor.stopTextEdit()
+    flushSync()
+    expect(shown()).toEqual([true, true])
+  } finally {
+    window.matchMedia = media
+  }
 })
 
 it('a composition cancelled with Escape leaves no undo step', async () => {

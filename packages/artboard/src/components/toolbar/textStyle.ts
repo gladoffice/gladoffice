@@ -108,6 +108,12 @@ export function formatText(
   )
 }
 
+/** Left-to-right and Right-to-left of the Text direction menu */
+export function directText(ids: string[], rtl: boolean): void {
+  for (const id of ids) editor.directedByHand.add(id)
+  formatText(ids, ({ rtl: _was, ...p }) => (rtl ? { ...p, rtl } : p))
+}
+
 /** align: in the editor the paragraphs at the selection, else the whole boxes */
 export function alignText(ids: string[], align: TextAlign): void {
   if (paragraphRange()) formatText(ids, (p) => ({ ...p, align }))

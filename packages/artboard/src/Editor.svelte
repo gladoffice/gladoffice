@@ -60,6 +60,9 @@
 
   /** phone-sized layout: bottom tabs + sheets instead of side rail + drawer */
   const narrow = new MediaQuery('(max-width: 639px)')
+  /** a phone's keyboard, or a phone on its side, leaves the slide no room beside the strips */
+  const low = new MediaQuery('(max-height: 560px)')
+  const typing = $derived(low.current && !!editor.editingTextId)
 
   const kind = $derived(resolveKind(editor.doc))
   $effect(() => (kind === 'site' ? bindGeneratedEditToast(editor) : undefined))
@@ -207,10 +210,10 @@
             />{/await}
         {/if}
         {#if deck}
-          {#if narrow.current && !ui.railCollapsed}<PagesBar />{/if}
+          {#if narrow.current && !ui.railCollapsed && !typing}<PagesBar />{/if}
           {#if flyThroughModeOpen}{#await flyThroughMode() then flyThrough}<flyThrough.FlyThroughRibbon
               />{/await}
-          {:else if !editor.masterView}<NotesPane {kind} />{/if}
+          {:else if !editor.masterView && !typing}<NotesPane {kind} />{/if}
         {:else}
           <!-- a website page's ribbon is its sections; the pages bar still picks the page -->
           {#if flyThroughModeOpen}{#await flyThroughMode() then flyThrough}<flyThrough.FlyThroughRibbon

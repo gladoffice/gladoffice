@@ -16,6 +16,7 @@
     paragraphCss,
     paragraphData,
   } from '../../text/dom'
+  import { linesOf, turnTyped } from '../../text/typed-direction'
   import {
     getRenderBridge,
     glowLayers,
@@ -201,17 +202,32 @@
   /** the style revision the editing box shows */
   let shownRevision = -1
 
-  const push = (box: HTMLElement) => bridge?.onTextInput(el.id, readEditorDom(box))
+  /** the box's text before the typing in hand: a composition is one typing */
+  let settled = ''
+
+  function show(box: HTMLElement) {
+    writeEditorDom(box, el)
+    settled = linesOf(textParagraphs(el))
+  }
+
+  function push(box: HTMLElement) {
+    const paragraphs = readEditorDom(box)
+    const turned = !composing && !bridge?.directedByHand?.(el.id) && turnTyped(settled, paragraphs)
+    if (!composing) settled = linesOf(paragraphs)
+    if (turned) {
+      const at = selectionOffsets(box, document.getSelection())
+      writeEditorDom(box, { ...el, paragraphs })
+      if (at) selectOffsets(box, at.start, at.end)
+    }
+    bridge?.onTextInput(el.id, paragraphs)
+  }
 
   /** enter like Canva: the runs written once (the DOM owns them while editing), all selected */
   function startEditing(box: HTMLElement) {
     editBox = box
     box.lang = untrack(() => bridge?.textLang?.() ?? '')
     shownRevision = untrack(() => bridge?.textRevision ?? 0)
-    writeEditorDom(
-      box,
-      untrack(() => el),
-    )
+    untrack(() => show(box))
     const id = untrack(() => el.id)
     const selectAll = () => {
       box.focus()
@@ -266,7 +282,7 @@
       const box = editBox
       if (!box || revision === shownRevision || composing) return
       shownRevision = revision
-      writeEditorDom(box, el)
+      show(box)
       const sel = bridge?.textSelection
       const active = document.activeElement
       // never pull focus out of a field the user is typing in (a hex colour, a font size)

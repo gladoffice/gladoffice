@@ -300,9 +300,14 @@ copies the browser's error`, `apps/web/tests/components/error-report-ui.test.ts`
   `apps/pdf/tests/app/convert-load-failure.test.ts`; 3D's Render image, `Render image whose
 code cannot load says so and can be tried again`, `apps/scene3d/tests/render-load-failure.test.ts`).
 - **Late results.** What a person chose for one element goes into that element, also when
-  another one is selected before it arrives (a library picture, an icon's weight, a shape's
+  another one is selected, or another page shown, before it arrives (a library picture, a photo
+  or video for a frame, an icon's weight, a shape's
   picture fill: `packages/artboard/src/components/toolbar/late-picture.test.ts` and
-  `picture-fill.test.ts`; Living Photo's Fill, Detect and Freeze subject: `LivingPanel.test.ts`).
+  `picture-fill.test.ts`; Living Photo's Fill, Detect and Freeze subject: `LivingPanel.test.ts`;
+  3D's Replace model: `model3d/controls.test.ts`).
+  In the design editors every change of elements goes to the page that has them, the page
+  shown first (`a picture or a video for a frame goes into it, also when another page is
+shown by then`).
   A dialog closed while it works changes nothing when the work ends, says nothing and leaves
   a dialog opened since alone (background music, the equation, Print; Sheets' equation and
   icons: `apps/sheets/tests/late-picture-dialogs.test.ts`).

@@ -151,6 +151,7 @@
     takeTextFitCheck: (id) => editor.takeTextFitCheck(id),
     onImageAspect: (id, aspect) => storeAspect(id, aspect),
     onTextInput: (id, paragraphs) => editor.setEditedText(id, paragraphs),
+    directedByHand: (id) => editor.directedByHand.has(id),
     onTextSelection: (id, range) => {
       const s = editor.textSelection
       if (s?.id !== id || s.start !== range.start || s.end !== range.end)
@@ -166,10 +167,8 @@
     onTextHistory: (redo) => (redo ? editor.redo() : editor.undo()),
     // the Link popover for the selected text, as the text's context menu opens it
     onTextLink: () => clickToolbar('link'),
-    onTextParagraph: (id, command) => {
-      if ('align' in command) alignText([id], command.align)
-      else indentText([id], command.indent)
-    },
+    onTextParagraph: (id, command) =>
+      'align' in command ? alignText([id], command.align) : indentText([id], command.indent),
     onTextTab: (id, back) => {
       const s = editor.textSelection
       const box = findElement(editor.page, id)

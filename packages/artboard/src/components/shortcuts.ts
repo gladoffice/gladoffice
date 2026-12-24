@@ -74,8 +74,11 @@ export function bindShortcuts(
       if (annotate.active) annotate.close()
       else if (ui.painter) ui.painter = null
       else if (ui.drawShape || ui.pen) ui.putToolsDown()
-      else if (editor.editingTextId) editor.stopTextEdit()
-      else if (editor.croppingId) editor.stopCrop()
+      else if (editor.editingTextId) {
+        editor.stopTextEdit()
+        // the text box goes away: the canvas, whose element stays selected, takes the keys
+        root.querySelector<HTMLElement>('.artboard-viewport')?.focus({ preventScroll: true })
+      } else if (editor.croppingId) editor.stopCrop()
       else if (editor.pointsId) editor.stopEditPoints()
       // up one level: a text being edited stays selected, a selection selects its group
       else editor.select(escapeTarget(editor.page, editor.selection))

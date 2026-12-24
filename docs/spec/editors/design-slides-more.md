@@ -18,12 +18,21 @@ Part of [editors.md](../editors.md).
   (`spaceBefore` and `spaceAfter`, px).
 - **Direction:** the Text direction menu's Left-to-right and Right-to-left set the
   paragraphs' own `rtl` (schema 3; CSS `direction`, so their start edge and punctuation
-  follow): PowerPoint's `<a:pPr rtl="1">`, both ways. Without it the browser's bidi
-  orders the text. The SVG export lays such paragraphs out left to right (approx).
+  follow): PowerPoint's `<a:pPr rtl="1">`, both ways. A paragraph typed, pasted or composed
+  here takes the direction of its first strong letter by itself, as in Docs (`firstStrongDir`,
+  `@gladoffice/i18n/direction`; `text/typed-direction.ts`): Arabic or Hebrew right to left, any
+  other script left to right. Only its first letters decide (typed over the old text too), so a
+  paragraph that keeps a letter it had, as in an opened file, stays as it is; and a box whose
+  direction the menu set, also while it was empty, is left alone. Its alignment stays. The SVG
+  export lays right-to-left paragraphs out left to right (approx).
 - **Acceptance:** `paragraph commands touch the selected paragraphs only`,
   `align and indent paragraphs from the toolbar and the keyboard` (E2E), `right-to-left
 paragraphs round-trip through PowerPoint`, `a paragraph's direction keeps in the
-model and the editor`.
+model and the editor`, `a typed paragraph takes the direction of its first letters, and one that
+keeps a letter stays` (`packages/artboard/src/text/typed-direction.test.ts`), `Hebrew typed in a
+text box is right to left at once, the caret where it was`, `a word composed on a phone takes its
+direction when it is done`, `a direction set by hand stays, in an empty box too`
+  (`packages/artboard/src/components/canvas/habits-text.test.ts`).
 
 ### Format Background (Slides P2)
 
