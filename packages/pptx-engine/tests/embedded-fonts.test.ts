@@ -359,7 +359,7 @@ describe('save strips embedded faces the edits outgrew', () => {
     zip.file(
       'ppt/presentation.xml',
       pres
-        .replace('<p:presentation ', '<p:presentation embedTrueTypeFonts="1" saveSubsetFonts="1" ')
+        .replace('<p:presentation ', '<p:presentation embedTrueTypeFonts="1" ')
         .replace(
           '</p:presentation>',
           '<p:embeddedFontLst>' +

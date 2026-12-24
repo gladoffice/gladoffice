@@ -8,6 +8,8 @@ import { Buffer } from 'buffer'
  * path (proving fidelity). Element-level patch regeneration is left for Phase 3.
  */
 import { withMasterFrames } from './glad/layout-frames'
+import { checkParts, typesUntouched } from './glad/save-check'
+import { slideInOrder } from './glad/slide-order'
 import { dropSlideFromCustomShows, parseCustomShows } from './custom-shows'
 import { readShowSetup, setShowSetup } from './show-setup'
 import { isLockedXml, patchAspectLockXml, patchLockXml } from './object-lock'
@@ -1403,11 +1405,12 @@ function buildZip(opened: OpenedPptx, copy?: ReadonlyMap<string, string>): JSZip
   const { deck, archive } = opened
   syncDiagramFrames(opened)
   stripStaleEmbeddedFonts(deck, archive)
-  pruneDanglingContentTypeOverrides(archive)
+  if (!typesUntouched(archive)) pruneDanglingContentTypeOverrides(archive)
   const patched = new Map<string, string>(copy)
   for (const s of deck.slides) {
     if (slideIsDirty(s)) patched.set(s.path, patchSlideXml(s))
   }
+  checkParts(archive, patched)
   // a copy is not a save of the deck: commitSaved must not take it for one
   if (!copy) saveSnapshot.set(opened, patched)
 
@@ -1435,7 +1438,8 @@ export function patchSlideXml(slide: Slide): string {
     if (el.anchor.gapAfter) parts.push(el.anchor.gapAfter)
   }
   parts.push(slide.bodySuffix)
-  return parts.join('')
+  const xml = parts.join('')
+  return xml === slide.originalXml ? xml : slideInOrder(xml)
 }
 
 /**

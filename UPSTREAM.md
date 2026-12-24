@@ -18,7 +18,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | html2docx    | `6f20ab6380`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 136           |
-| pptx-engine  | `6f20ab6380`    | 151           |
+| pptx-engine  | `6f20ab6380`    | 190           |
 | pptx-ops     | `6f20ab6380`    | 21            |
 | pptx-render  | `6f20ab6380`    | 26            |
 | xlsx-gateway | `6f20ab6380`    | 5585          |
@@ -140,23 +140,29 @@ Per engine: file, why, and the test that fails without it.
 ### pptx-engine
 
 The package's entry is `src/glad/index.ts`: upstream's functions, with ours around those that
-open, save, delete a slide or a comment, write a chart, an animation or a narration. Beside them stand chart builds
+open, delete a slide or a comment, write a chart or an animation. Beside them stand chart builds
 by category and series (`chart-build.ts`), a chart's text (`chart-text.ts`), the workbook a changed
 chart keeps (`chart-book.ts`, `chart-cells.ts`), links to a deleted
 slide (`slide-links.ts`), the authors of deleted comments (`comment-authors.ts`), the check of
-each changed part before a save (`save-check.ts`).
+each changed part before a save (`save-check.ts`), the order of a changed slide's children
+(`slide-order.ts`).
 
-- `src/zip.ts`: attributes in one spelling when a part is read, our zip limits, the checksum for a
-  browser. Tests: `tests/glad/quotes.test.ts`, `tests/glad/single-quoted-attributes.test.ts`,
+- `src/zip.ts`: attributes in one spelling when a part is read, and prefixes renamed then and not
+  when the file is opened, so a part nobody edited keeps its bytes
+  (`tests/glad/corpus-save.test.ts`), our zip limits, the checksum for a browser. Tests: `tests/glad/quotes.test.ts`, `tests/glad/single-quoted-attributes.test.ts`,
   `tests/glad/zip-limits.test.ts`, `tests/glad/browser-boundary.test.ts`. GenOffice's names for its
-  SmartArt are read as ours (`src/glad/diagram-ids.ts`). Test: `tests/glad/diagram-ids.test.ts`.
+  SmartArt are read as ours, and an edited diagram's parts written so (`src/glad/diagram-ids.ts`,
+  `src/dgm-write.ts`). Test: `tests/glad/diagram-ids.test.ts`.
 - `src/parse.ts`, `src/placeholder.ts`: the parser that keeps a master's tree for every slide. Test:
   `tests/glad/parse-memo.test.ts`. In `parse.ts` also a SmartArt node filled with a picture. Test:
   `packages/pptx-artboard/tests/smartart.test.ts`.
 - `src/index.ts`: `openPptx` can give the main thread back between two slides; a slide that hides
   the master's graphics hides its footers too (`packages/pptx-artboard/tests/background.test.ts`);
   a layout's placeholder without a frame takes its master's, as in `src/layout.ts`
-  (`tests/glad/layout-frames.test.ts`); the text of merged cells.
+  (`tests/glad/layout-frames.test.ts`); the text of merged cells; a save checks what it writes
+  (`tests/glad/save-check.test.ts`), leaves a list of content types nobody edited as it is
+  (`tests/content-types-prune.test.ts` has it edited first), and puts a changed slide's children in
+  order (`tests/glad/narration-timing.test.ts`).
 - `src/generate.ts`, `src/index.ts`, `src/media-insert.ts`, `src/table-edit.ts`, `src/theme-apply.ts`,
   `src/animation.ts`: text of the document never reaches `String.replace` as a pattern. Test:
   `tests/glad/replacement-patterns.test.ts`.
@@ -172,7 +178,7 @@ each changed part before a save (`save-check.ts`).
 - `src/xml-utils.ts`: a line break in an attribute. Test: `packages/pptx-artboard/tests/save.test.ts`.
   A renamed prefix is renamed in `mc:Ignorable` too (`src/glad/prefix-lists.ts`). Test:
   `tests/glad/prefix-lists.test.ts`.
-- `tests/embedded-fonts.test.ts`, `tests/clipboard-quoted-rid.test.ts`, `tests/ole-insert.test.ts`: a part
+- `tests/embedded-fonts.test.ts` (its fixture is well-formed here, as a save checks it), `tests/clipboard-quoted-rid.test.ts`, `tests/ole-insert.test.ts`: a part
   is read with its attributes in double quotes (`src/zip.ts`).
 - `package.json`: @noble/hashes and fflate stand in for Node's crypto and zlib; esbuild for our tests;
   `sideEffects`, so a bundle leaves out what it does not use.

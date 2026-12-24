@@ -8,7 +8,6 @@
 import * as animation from '../animation'
 import type { SlideAnimation } from '../animation'
 import type { Slide } from '../types'
-import { placeNewTiming } from './timing-position'
 
 declare module '../animation' {
   interface SlideAnimation {
@@ -202,5 +201,4 @@ function write(slide: Slide, anims: SlideAnimation[], upstream: () => void): voi
   upstream()
   if (slide.bodySuffix === given) slide.bodySuffix = before
   else if (steps) slide.bodySuffix = paragraphsAsSteps(slide.bodySuffix, before)
-  slide.bodySuffix = placeNewTiming(before, slide.bodySuffix)
 }

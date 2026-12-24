@@ -1,10 +1,17 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { describe, it, expect } from 'vitest'
 import { mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import JSZip from 'jszip'
 import PptxGenJS from 'pptxgenjs'
-import { openPptx, savePptx, saveTemplateToFile } from '../src/index'
+import { openPptx, savePptx, saveTemplateToFile, type OpenedPptx } from '../src/index'
+
+/** as after an edit that added a part: a list nobody wrote is saved as the file had it */
+function typesWritten({ archive: { entries } }: OpenedPptx): void {
+  entries.set('[Content_Types].xml', entries.get('[Content_Types].xml')!.slice())
+}
 
 async function buildZipBytes(parts: Record<string, string | Uint8Array>): Promise<Uint8Array> {
   const zip = new JSZip()
@@ -62,6 +69,7 @@ describe('pruneDanglingContentTypeOverrides on save', () => {
     expect(rawCt).toContain('/ppt/slideMasters/slideMaster3.xml')
 
     const opened = await openPptx(rawBytes)
+    typesWritten(opened)
     const savedBytes = await savePptx(opened)
     const savedZip = await JSZip.loadAsync(savedBytes)
     const savedCt = await savedZip.file('[Content_Types].xml')!.async('string')
@@ -139,6 +147,7 @@ describe('pruneDanglingContentTypeOverrides on save', () => {
     })
 
     const opened = await openPptx(bytes)
+    typesWritten(opened)
     const savedBytes = await savePptx(opened)
     const savedZip = await JSZip.loadAsync(savedBytes)
     const savedCt = await savedZip.file('[Content_Types].xml')!.async('string')

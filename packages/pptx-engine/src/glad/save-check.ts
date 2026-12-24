@@ -1,15 +1,24 @@
 // SPDX-License-Identifier: Apache-2.0
 import { Buffer } from 'buffer'
 import { XMLValidator } from 'fast-xml-parser'
-import { patchSlideXml, type OpenedPptx } from '../index'
+import type { PackageArchive } from '../zip'
 
 /** each part's bytes that need no check: as opened, or found well-formed by a save */
-const known = new WeakMap<OpenedPptx['archive'], Map<string, Uint8Array>>()
+const known = new WeakMap<PackageArchive, Map<string, Uint8Array>>()
 
 /** the parts as the file had them: a save passes them through, damaged or not */
-export function trustParts({ archive }: OpenedPptx): void {
+export function trustParts(archive: PackageArchive): PackageArchive {
   known.set(archive, new Map(archive.entries))
+  return archive
 }
+
+const isUntouched = (archive: PackageArchive, path: string): boolean =>
+  known.get(archive)?.get(path) === archive.entries.get(path)
+
+/** Whether no edit wrote the list of content types or took away a part it names */
+export const typesUntouched = (archive: PackageArchive): boolean =>
+  isUntouched(archive, '[Content_Types].xml') &&
+  [...(known.get(archive)?.keys() ?? [])].every((path) => archive.entries.has(path))
 
 function check(path: string, xml: string): void {
   // a byte-order mark before the declaration is no markup
@@ -25,16 +34,16 @@ function check(path: string, xml: string): void {
     throw new Error(`Refusing to save damaged XML in ${path} (a bare ampersand)`)
 }
 
-/** Stops a save that would write a changed slide or other part that is not well-formed XML */
-export function checkParts({ archive, deck }: OpenedPptx): void {
+/**
+ * Stops a save that would write a changed part that is not well-formed XML; `patched` has the
+ * parts the save writes in place of the archive's.
+ */
+export function checkParts(archive: PackageArchive, patched: ReadonlyMap<string, string>): void {
+  for (const [path, xml] of patched) check(path, xml)
   let parts = known.get(archive)
   if (!parts) known.set(archive, (parts = new Map()))
-  for (const slide of deck.slides) {
-    const xml = patchSlideXml(slide)
-    if (xml !== slide.originalXml) check(slide.path, xml)
-  }
   for (const [path, bytes] of archive.entries) {
-    if (parts.get(path) === bytes || !/\.(?:xml|rels)$/i.test(path)) continue
+    if (patched.has(path) || isUntouched(archive, path) || !/\.(?:xml|rels)$/i.test(path)) continue
     check(path, Buffer.from(bytes).toString('utf8'))
     parts.set(path, bytes)
   }

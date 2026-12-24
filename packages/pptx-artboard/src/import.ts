@@ -26,6 +26,7 @@ import {
   getSlideHidden,
   getSlideNotes,
   openPptx,
+  type PackageArchive,
   unescapeXml,
   withParseMemo,
   type SlideElement,
@@ -85,10 +86,9 @@ export {
 export { placeholderRoles } from './placeholder-roles'
 
 /** the six theme accents of the deck's first theme, or Office's */
-function themePalette(entries: Map<string, Uint8Array>): string[] | undefined {
-  const bytes = entries.get('ppt/theme/theme1.xml')
-  if (!bytes) return undefined
-  const xml = new TextDecoder().decode(bytes)
+function themePalette(archive: PackageArchive): string[] | undefined {
+  const xml = archive.readText('ppt/theme/theme1.xml')
+  if (!xml) return undefined
   const accents = [1, 2, 3, 4, 5, 6].map(
     (i) => new RegExp(`<a:accent${i}>\\s*<a:srgbClr val="([0-9A-Fa-f]{6})"`).exec(xml)?.[1] ?? null,
   )
@@ -238,7 +238,7 @@ async function importDeck(
   const layouts = deckLayouts(listSlideLayouts(archive), width, height)
   if (layouts.length) doc.layouts = layouts
   const pageIds = deck.slides.map(() => uid())
-  const palette = themePalette(archive.entries)
+  const palette = themePalette(archive)
   const report = new Map<string, ImportReportItem>()
   const pictures: SlideContext['pictures'] = []
   const dataUrls = new Map<string, string | undefined>()
@@ -471,7 +471,7 @@ async function importDeck(
   })
   if (sections.length) doc.sections = sections
   // the slide master's theme: colours and heading and body fonts
-  const theme = readTheme(archive.entries)
+  const theme = readTheme(archive)
   if (theme) doc.theme = theme
   // a section zoom points at the section its link starts
   for (const page of doc.pages)

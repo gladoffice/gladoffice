@@ -11,6 +11,7 @@ import { Buffer } from 'buffer'
  */
 import { ownDiagramIds } from './glad/diagram-ids'
 import { plainAttributes } from './glad/quotes'
+import { trustParts } from './glad/save-check'
 import JSZip from 'jszip'
 import { assertZipInflatesWithinLimits } from '@gladoffice/zip-gate'
 import { createHash } from './glad/node-crypto'
@@ -86,13 +87,12 @@ export class PackageArchive {
     for (const name of names) {
       const file = zip.files[name]
       if (file.dir) continue
-      const bytes = await file.async('uint8array')
-      entries.set(name, isXmlPart(name) ? canonicalXmlBytes(bytes) : bytes)
+      entries.set(name, await file.async('uint8array'))
     }
     // The JSZip object is not kept: it pins the caller's compressed bytes (a second copy of
     // every part next to the inflated entries) and nothing reads it after this point — saves
     // rebuild the package from `entries`.
-    return new PackageArchive(entries, originalHash)
+    return trustParts(new PackageArchive(entries, originalHash))
   }
 
   has(path: string): boolean {
@@ -103,7 +103,8 @@ export class PackageArchive {
   readText(path: string): string | null {
     const bytes = this.entries.get(path)
     if (!bytes) return null
-    return plainAttributes(Buffer.from(bytes).toString('utf8'))
+    const text = Buffer.from(bytes).toString('utf8')
+    return plainAttributes(ownDiagramIds(canonicalizeNsPrefixes(text)))
   }
 
   readBytes(path: string): Uint8Array | null {
@@ -255,17 +256,6 @@ export class PackageArchive {
     }
     return layouts[0]
   }
-}
-
-function isXmlPart(name: string): boolean {
-  return /\.(xml|rels)$/i.test(name)
-}
-
-/** Only re-encodes when a prefix actually changed, so untouched parts stay byte-identical. */
-function canonicalXmlBytes(bytes: Uint8Array): Uint8Array {
-  const text = Buffer.from(bytes).toString('utf8')
-  const fixed = ownDiagramIds(canonicalizeNsPrefixes(text))
-  return fixed === text ? bytes : new Uint8Array(Buffer.from(fixed, 'utf8'))
 }
 
 /** 'ppt/slides/slide1.xml' → 'ppt/slides/_rels/slide1.xml.rels' */

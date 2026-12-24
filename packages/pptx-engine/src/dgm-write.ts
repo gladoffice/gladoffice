@@ -44,6 +44,7 @@ import {
   syncDiagramFrames,
   type OpenedPptx,
 } from './index'
+import { nameDiagramParts } from './glad/diagram-ids'
 import { deleteElement, nextCNvPrId } from './insert'
 import { smartArtItemsFromParagraphs } from './smartart'
 import { REAL_DIAGRAM_LAYOUTS, type SmartArtItem, type SmartArtNode } from './smartart-layout'
@@ -282,6 +283,7 @@ export function afterDiagramEdit(
   /** the pictures the diagram is to have; those it had and has when left out */
   pictures?: ReadonlyMap<string, string>,
 ): void {
+  nameDiagramParts(opened.archive, Object.values(d.paths))
   // an edit writes the points again and a picture is on a presentation point: the pictures
   // the diagram had are laid on what the edit left, under the layout it has now. A diagram
   // under another application's definition keeps the presentation that definition made.

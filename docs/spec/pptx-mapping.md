@@ -955,6 +955,15 @@ written again in the next`).
      `a slide that would be written as malformed XML stops the save`, `a slide rewritten
 before the save as malformed XML stops the save`, `a slide pasted as malformed XML stops
 the save`, `a slide with a bare ampersand stops the save, a reference does not`.
+  9. A part nobody edited is written from its original bytes, also one with another program's
+     namespace prefixes, GenOffice's SmartArt names, or a content type for a part that is not
+     there. The engine repairs those when it reads a part's text, so the repair reaches the
+     file with an edit of that part only. Acceptance: `a part another program wrote its own
+way keeps its bytes until it is edited`.
+  10. A changed slide has `p:clrMapOvr`, `p:transition` and `p:timing` where the schema has
+      them, whatever wrote them (`slideInOrder` in `packages/pptx-engine/src/glad/slide-order.ts`,
+      run on every changed slide). Acceptance, on every deck of `fixtures/slides` and
+      `CORPUS_DIRS`: `a save writes back what nobody edited, and a written slide is in order`.
 - **Rebase.** Each save returns the new bytes and source map; they become the base and
   the snapshot becomes the saved document, so a slide changed once is not rewritten
   again by later saves.
