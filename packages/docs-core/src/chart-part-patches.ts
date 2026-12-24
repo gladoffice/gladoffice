@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import {
+  docxPartBase64,
   findChartWorkbookPath,
   parseChartPartXml,
   patchChartPartXml,
   patchChartWorkbookXlsxBase64,
-  readDocxPartBase64,
   type ParsedDocFull,
   type SaveOptions,
 } from '@gladoffice/docx-engine'
@@ -24,7 +24,7 @@ export async function chartPartPatches(
     const patched = patchChartPartXml(part, patch)
     partXml[partPath] = patched
     const wbPath = await findChartWorkbookPath(original, partPath)
-    const wb = wbPath ? await readDocxPartBase64(original, wbPath) : null
+    const wb = wbPath ? await docxPartBase64(original, wbPath) : null
     const display = wb ? parseChartPartXml(patched, partPath) : null
     if (wbPath && wb && display) {
       const updated = await patchChartWorkbookXlsxBase64(

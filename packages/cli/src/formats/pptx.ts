@@ -18,6 +18,7 @@ import {
   listSlideLayouts,
   model3dPartOf,
   openPptx,
+  readCustomShows,
   savePptx,
   type LinkTarget,
   type OpenedPptx,
@@ -285,7 +286,17 @@ export interface ElementSummary {
     categories: string[]
     series: { name?: string; values: (number | null)[] }[]
   }
+  /** a SmartArt diagram; an op names an item by its `node` or its `id` */
+  diagram?: { edit: 'all' | 'text'; items: DiagramItem[] }
   children?: ElementSummary[]
+}
+
+interface DiagramItem {
+  node: number[]
+  id?: string
+  text: string
+  truncated?: true
+  children?: DiagramItem[]
 }
 
 interface LayoutSummary {
@@ -320,6 +331,8 @@ interface DeckSummary {
   emu_per_inch: number
   layouts?: LayoutSummary[]
   masters?: Array<{ path: string; name: string; elements: ElementSummary[] }>
+  /** the deck's custom shows, whose `id` an action links to */
+  customShows?: ReturnType<typeof readCustomShows>
   pages: SlideSummary[]
 }
 
@@ -342,6 +355,7 @@ export function describeDeck(
     .map((slide, index) => ({ slide, index }))
     .filter(({ index }) => only === undefined || index === only)
     .map(({ slide, index }) => summarizeSlide(opened, slide, index, full, maxChars))
+  const customShows = readCustomShows(opened)
   const chrome = layouts ? describeLayouts(opened, full, maxChars) : undefined
   if (unit !== 'emu')
     for (const page of [...pages, ...(chrome?.layouts ?? []), ...(chrome?.masters ?? [])])
@@ -359,6 +373,7 @@ export function describeDeck(
     },
     emu_per_inch: EMU_PER_INCH,
     ...chrome,
+    ...(customShows.length ? { customShows } : {}),
     pages,
   }
 }
@@ -504,9 +519,36 @@ function summarizeElement(
       break
     case 'passthrough':
       out.kind = el.kind
+      if (el.diagram)
+        out.diagram = {
+          edit: el.diagram.textOnly ? 'text' : 'all',
+          items: diagramItems(el.diagram.items, [...(el.diagram.ids ?? [])], maxChars),
+        }
       break
   }
   return out
+}
+
+/** The items of a diagram in outline order, as `ids` has their ids */
+function diagramItems(
+  items: Array<{ text: string; children?: unknown[] }>,
+  ids: string[],
+  maxChars: number,
+  above: number[] = [],
+): DiagramItem[] {
+  return items.map((item, i) => {
+    const node = [...above, i]
+    const id = ids.shift()
+    const { text, truncated } = clipText(item.text, maxChars)
+    const children = diagramItems((item.children ?? []) as typeof items, ids, maxChars, node)
+    return {
+      node,
+      ...(id ? { id } : {}),
+      text,
+      ...(truncated ? { truncated } : {}),
+      ...(children.length ? { children } : {}),
+    }
+  })
 }
 
 function effectiveStyle(paragraphs: Paragraph[]): EffectiveStyle | undefined {

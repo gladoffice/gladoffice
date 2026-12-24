@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import { type TableCell, type TableModel, type TextboxDisplay } from '@gladoffice/docx-engine'
 import type { PmNode } from '../convert'
-import { nodeFormat, inlineToRuns } from './generated-blocks'
+import { nodeBookmarks, nodeFormat, inlineToRuns } from './generated-blocks'
 import { normalizedFormat } from './signatures'
 
 export function tableStructureSignature(table: PmNode): string {
@@ -238,6 +238,13 @@ export function pmTableToModel(table: PmNode): TableModel {
   const rowCantSplit: Array<boolean | null> = []
   const rawTrPrs: Array<string | null> = []
   const rowRevisions: TableModel['rowRevisions'] = []
+  // both halves of a split paragraph hold its comment ends: the first writes them
+  const written = { commentStarts: new Set<string>(), commentEnds: new Set<string>() }
+  const fresh = (paragraph: PmNode, end: 'commentStarts' | 'commentEnds') => {
+    const ids = nodeBookmarks(paragraph, end)?.filter((id) => !written[end].has(id))
+    ids?.forEach((id) => written[end].add(id))
+    return ids?.length ? { [end]: ids } : {}
+  }
   for (const rowNode of table.content ?? []) {
     rowHeightsTwips.push((rowNode.attrs?.heightTwips as number | null) ?? null)
     rowHeightRules.push(
@@ -341,6 +348,8 @@ export function pmTableToModel(table: PmNode): TableModel {
               ? { source: paragraph.attrs.cellSource }
               : {}),
             ...(paragraph.attrs?.cellBefore ? { before: true as const } : {}),
+            ...fresh(paragraph, 'commentStarts'),
+            ...fresh(paragraph, 'commentEnds'),
             runs: inlineToRuns(paragraph.content ?? []),
           })),
           ...(nestedModels.length > 0
@@ -439,6 +448,8 @@ export function pmTableToModel(table: PmNode): TableModel {
     ...(rowCantSplit.some((value) => value !== null) ? { rowCantSplit } : {}),
     ...(rawTrPrs.some((r) => r !== null) ? { rawTrPrs } : {}),
     ...(rowRevisions.some((revision) => revision !== null) ? { rowRevisions } : {}),
+    // lines the table has from its style are not its own: the save writes none
+    ...(table.attrs?.bordersFromStyle === true ? { borders: {} } : {}),
     // null (cleared) → '' removes explicitly; undefined leaves it alone
     ...(tblStyleAttr !== undefined ? { tblStyleId: tblStyleAttr ?? '' } : {}),
     // explicit only when set ('left' = remove w:jc); null leaves the original

@@ -123,6 +123,21 @@ describe('resolvePageSetup', () => {
     )
   })
 
+  it('takes a gutter at the right from the right margin, and puts it back there', () => {
+    const right = LETTER_SECT_PR.replace('</w:sectPr>', '<w:rtlGutter/></w:sectPr>').replace(
+      'w:gutter="0"',
+      'w:gutter="567"',
+    )
+    expect(describeSection(section(right), 0, 0, 4).margins).toMatchObject({
+      left: 1440,
+      right: 1440,
+      gutter: 567,
+    })
+    const r = resolvePageSetup({ margins: { left: 1134 } }, section(right))
+    if ('error' in r) throw new Error(r.error)
+    expect(applyResolvedPageSetup(right, r)).toMatch(/w:right="1440"[^>]*w:left="1134"/)
+  })
+
   it('rejects unknown papers, oversized margins, bad columns and an empty patch', () => {
     expect(resolvePageSetup({ paper: 'Folio' }, section())).toHaveProperty('error')
     expect(resolvePageSetup({ margins: { left: '20cm', right: '5cm' } }, section())).toHaveProperty(

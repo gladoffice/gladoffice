@@ -2637,6 +2637,17 @@ worker's own lazy chunks in the offline copy`, `e2e/web/offline.spec.ts`).
       an editor switched off in this build (`/apps/svg/` with SVG off) is not checked
       (`the build fails on a preload rule or alternative that matches no module`,
       `apps/web/tests/editor-preload.test.ts`).
+    - Every part a Save or a recovery copy loads is in the kind's offline list: a save whose
+      part does not load is refused, and a browser keeps a failed `import()` failed for as
+      long as the page is open. Docs, Sheets, Slides and Design name the modules their save
+      runs through (`saveCode` in the `kindBuild` entry, with the parts those load for
+      something else, `notSaves`), and the build fails on a part of theirs that the list
+      leaves out. The page and each worker have copies of their own, and each is asked for
+      its own (`the build fails on a part of a kind's save that its offline copy leaves out`,
+      `a first offline save of %s finds the page's last steps, the document properties and the
+macros left out`, the same
+      file; E2E `a .pptx opens, presents and saves with a new picture for the first time
+offline`, `e2e/web/offline.spec.ts`).
     - Design and Website & App run in the Slides editor and share its opening, but an open
       design's on-use parts are its own (`the idle preload fetches an open design's own
 on-use parts, not Slides'`, `apps/web/tests/prefetch.test.ts`).

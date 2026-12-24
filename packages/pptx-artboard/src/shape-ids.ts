@@ -68,12 +68,17 @@ export function slideOfOwnIds(opened: OpenedPptx, index: number): Slide {
   return (separateIds(slide) && materializeSlide(opened, index)) || slide
 }
 
-/** The ids `slideOfOwnIds` gives the shapes of `slide`, which itself stays as it is. */
-export function ownIds(slide: Slide): (number | null)[] {
+/** The shapes `slideOfOwnIds` gives, while `slide` itself stays as it is. */
+function separated(slide: Slide) {
   const elements = slide.elements.map((e) => ({ ...e, anchor: { ...e.anchor } }))
   separateIds({ ...slide, elements })
-  return elements.map(elementSpid)
+  return elements
 }
+export const ownIds = (slide: Slide): (number | null)[] => separated(slide).map(elementSpid)
+export const ownIdsXml = (slide: Slide): string =>
+  separated(slide)
+    .map((e) => e.anchor.originalXml)
+    .join('')
 
 /** `parseMasterPart` of a master or layout, each of its shapes with an id of its own. */
 export function masterOfOwnIds(archive: OpenedPptx['archive'], path: string): Slide | null {

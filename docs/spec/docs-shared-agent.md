@@ -276,7 +276,7 @@ reopen?}` with `reopen: true` its Reopen, through the host's comments store
   paragraph's text, and a cross-reference went blank when Word updated its fields. `docs
 check` finds a bookmark in a caption kept as a passthrough block by its original XML
   (it reported `broken_ref` for it). Acceptance
-  (`packages/docx-engine/tests/bookmark-range.test.ts`): `a bookmark encloses its
+  (`packages/docx-engine/tests/glad/caption-bookmarks.test.ts`): `a bookmark encloses its
 paragraph's runs`, `a caption's bookmark encloses its label and number`, `Word's _Toc
 bookmark encloses the whole caption`, `a hidden SEQ does not end a bookmark`, `a caption's
 bookmark ends inside its tracked move, which stays whole`, `a caption's bookmark ends inside
@@ -780,8 +780,10 @@ already has its own part changes nothing`; all three in
   model with its pictures as runs (`parse.ts`, `hfPictureLineRanges`), so it is drawn
   inline where Word draws it, selects and deletes in the strip, and an edited part writes
   it back from the model with its drawing as it was (its relationship stays). The agent's
-  text keeps such a line as it keeps an added one. Anchored and VML pictures, and
-  pictures sharing a line with text, stay part pictures. Gate: the fidelity harness over
+  text keeps such a line as it keeps an added one. An inline picture that shares its line
+  with text is a run of that line too (beside the text or after a tab), so the strip draws it
+  there on the text's baseline, a text edit keeps it, and Remove Page Numbers takes the field
+  and leaves it. Anchored and VML pictures stay part pictures. Gate: the fidelity harness over
   the corpus files that have such a paragraph, before and after (2026-12-09).
   The save lands the picture's media once and gives
   the header or footer part its own image relationship in its own rels file
@@ -807,7 +809,7 @@ Acceptance (`packages/docs-core/tests/hf-font-parity.test.ts`):
 `unlinking copies the inherited header whole, logo included, and reads the last section's first-page flag`;
 and in `packages/docx-engine/tests/hf-unlink-copy.test.ts`,
 `a section unlinked from a header with a logo gets a copy with the picture's relationship`,
-`a section unlinked from a header with a picture watermark keeps, drops or replaces it in its copy only`,
+`a section unlinked from a header with a picture watermark keeps, drops or replaces it in both parts`,
 in `apps/docs/tests/hf-sections.test.ts`,
 `a strip edited after an unlink keeps naming the part it was copied from`,
 `a chained unlink copies the part the unsaved copy came from`,
@@ -820,7 +822,10 @@ in `packages/docx-engine/tests/hf-new-picture.test.ts`,
 and `a logo in a paragraph of its own is a strip line: drawn inline, kept once on a text edit, gone when deleted`;
 in `apps/docs/tests/hf-editor.test.ts`,
 `a picture goes in at the strip's caret, capped at 48 pt, and deleting it removes it`
-and `the strip preview draws an added picture inline in its own line`;
+, `the strip preview draws an added picture inline in its own line`
+and, under `a file's picture on a line of text`, `is drawn once, at its place in the line`,
+`is drawn before and after a tab, and the line is as tall as it`
+and `stays when the text is edited and when the page numbers go`;
 in `apps/docs/tests/svg-picture.test.ts`,
 `an open header strip takes a library picture, an SVG as its PNG form`;
 and in `e2e/web/docs-header-footer.spec.ts`,

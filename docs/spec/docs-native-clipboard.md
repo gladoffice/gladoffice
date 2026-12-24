@@ -44,7 +44,8 @@ latest copy; any other token, or none, leaves it empty as above
 DATE, a Zotero or EndNote citation…) comes back the same way: its instruction, code and
 other saved attributes are never read from pasted HTML, and a field copied within
 GladOffice is restored from its token, so a pasted citation is a second citation of the
-same source (docs-citation-fields.md).
+same source (docs-citation-fields.md). A field without a result, which is no text, comes back
+by a token too (`data-marker-clip`); without a token of the latest copy it leaves nothing.
 
 Acceptance:
 
@@ -80,6 +81,9 @@ Track Changes only marked) is not held twice:
 
 - a footnote, endnote or comment (with its replies) is copied under a new id, as in Word; its
   body joins the list with its mark, and Undo and Redo take it out and back, as last edited;
+- a field (a cross-reference, a citation, a merge field…) is copied under a new id, so the copy
+  beside the original stays a field of its own, and so does a piece cut out of a result
+  (docs-source-roundtrip.md, Every field written once); what a drag drops likewise;
 - a bookmark or content control stays with the original. A bookmark whose paragraph is empty in
   the document, as its text alone was cut, is no original: the paste takes it off that line and
   gives it to the pasted paragraph, or to the one the text joined.
@@ -120,6 +124,10 @@ Acceptance (`apps/docs/tests/own-copy-paste.test.ts`):
 - `Docs paste of one word leaves the content control with the original`
 - `Docs paste of a copied note under Track Changes marks no other note`
 - `Docs paste of a copied table inside another table leaves that one whole`
+- `Docs paste of a copied %s is a field of its own`
+- `Docs part of a %s cut and pasted takes no text between into it`
+- `Docs a drag makes a field of its own (a copy: %s)`
+- `Docs a whole field cut and pasted, and its Undo, keep its code, flags and revisions`
 - `Docs paste of a copy leaves the bookmark and revision ids with the original`
 - `Docs saves the text changed in a pasted copy of a text box, and leaves the original`
 - `Docs keeps a control over several blocks well formed when a block is moved or copied`

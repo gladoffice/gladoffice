@@ -356,6 +356,11 @@ connection text` and `a finished page download restarts the 15 s limit`
   Browser: `a stalled template ends in Try again and opens when the connection recovers`,
   `export retries a failed font in the same document`, and
   `an export warns about fonts that still fail and Cancel keeps the document open`.
+  A `.pptx` before the code after the opening is there: `it opens, presents and saves with a
+new picture on a slow line, each waiting for what it needs`, `a save that lost the
+connection before its code came says so, keeps the work, and saves it once back`; and in
+  `e2e/web/offline.spec.ts` `a .pptx opens, presents and saves with a new picture for the
+first time offline` and `a new deck exports to PowerPoint for the first time offline`.
 
 **Markdown and HTML limits** (fixed 2026-10-25). `marked` (under Tiptap's Markdown parser
 too) is quadratic on emphasis runs and on deeply nested lists, and Tiptap's own list and
@@ -940,14 +945,29 @@ chart parts enter the opening`).
 none of the parts it loads on use` (`tools/tests/check-web-build.test.mjs`).
   What Docs loads only on use, outside its first open:
   - the EMF/WMF and TIFF picture decoders, on both the main thread and the parse
-    worker, for a document that has such pictures (`docx-engine/src/image-decoders.ts`).
+    worker, for a document that has such pictures (`docx-engine/src/glad/image-decoders.ts`).
     Acceptance: `a document without EMF, WMF or TIFF pictures does not load the decoders`
     (`packages/docx-engine/tests/lazy-image-decoders.test.ts`);
   - the engine's save (`docx-engine/src/patch.ts`), which the page needs only when the save
     worker cannot start, and for Markdown and HTML files: `renderer/doc-bytes.ts` in
     `docs-text` imports it statically, so it comes with that chunk while idle and is in the
-    offline copy. The opening reads single parts with `readDocxPartBase64`, which is in
-    `zip-load.ts` for this reason (2026-12-22);
+    offline copy. The opening reads single parts with `docxPartBase64`, which is in
+    `glad/read-part.ts` for this reason (2026-12-22) and inflates the one part itself, without
+    JSZip (2026-12-24);
+  - the page's own copy of the engine's parser (`docx-engine/src/parse.ts`) and JSZip
+    (2026-12-24, about 100 KB). The parse worker reads every opened file and makes and reads
+    every new document (`parseBlankOffThread`, `renderer/parse-off-thread.ts`); the page parses
+    only when the worker cannot, through `renderer/engine-on-use.ts`, which is in `docs-text`
+    and so comes while idle and is in the offline copy. When it cannot load, the open fails with
+    the worker's own reason. The small helpers of large engine modules that the opening calls
+    (`glad/drawing-images.ts`, `glad/field-code.ts`, `glad/page-helpers.ts`) get instances of those
+    modules to themselves, of which the build keeps the helpers only
+    (`apps/web/config/engine-slices.ts`), as upstream's text does not move to other files.
+    Acceptance: `the Word engine's page helpers bring neither its parser nor a module variable`
+    (`apps/web/tests/engine-slices.test.ts`), `a new document is made and parsed in the worker`,
+    `a new document is made on the page after a worker crash, which loses a file`, `a file the
+worker refuses shows the worker's reason when the page's parser cannot load`
+    (`apps/docs/tests/parse-off-thread.test.ts`);
   - the worker that reads Markdown and HTML (`markup-worker` with `marked`), which starts with
     a paste or such a file (`docsWorkers`, `apps/web/src/kind-build-rules.ts`);
   - the agent's field ops (docs-shared-agent.md, List numbering, Laziness and budget);
@@ -1552,7 +1572,8 @@ parsing, hashing, zipping or base64 of its own:
   back. A read with a `prepare` hook (the CLI) runs inline.
 - **The PowerPoint import** (`importPptxOffThread`, `@gladoffice/pptx-artboard`; Slides and
   Design open a `.pptx`): the parse, the conversion, the embedded fonts' decode and the
-  TIFF pictures (OffscreenCanvas) run in the worker; its progress drives "Opening slide n of
+  TIFF pictures (OffscreenCanvas) run in the worker, and the page loads its own importer only
+  when none can run (`packages/pptx-artboard/tests/open-load.test.ts`); its progress drives "Opening slide n of
   count…" as before. A picture the worker cannot draw (a metafile, whose converter needs the
   page's canvas) is drawn on the page once the deck is back, as before.
 - **The Docs save build** (`buildDocxOffThread`, apps/docs; Save, Save As `.docx`, the
@@ -1650,7 +1671,9 @@ new object, as before, so undo history starts the same way. Where there is no Wo
 CLI, Node tests, a worker that fails to load) the same function runs inline; a call whose
 buffers were moved to a worker that did not load is refused instead, and its caller, who has
 the input, runs it (`a call whose buffers went with a worker that never loaded is refused,
-not run inline`, `packages/platform/tests/timed-worker.test.ts`). A `.glad`
+not run inline`, `packages/platform/tests/timed-worker.test.ts`). When the inline run fails too,
+as with the connection gone, the next call tries a worker again (`asks for a worker again when
+neither it nor the inline copy could run, as with the connection gone`, the same file). A `.glad`
 read under 2 MiB runs on the page: the worker's start would cost more than the read. A
 `.pptx` of any size goes to the worker (a 65 KB deck in a built preview: wall time about
 even, main-thread time 1.7–2.0 s inline, 1.0 s with the worker). The editor starts the

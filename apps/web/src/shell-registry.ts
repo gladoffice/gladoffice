@@ -13,7 +13,9 @@ export type { FeatureSwitch }
 // the build view of a kind and the rules several kinds share: kind-build-rules.ts (with its .ts
 // extension, because Node reads this file directly)
 import {
+  artboardLikely,
   artboardOnUse,
+  artboardSaves,
   artboardWorkerParts,
   artboardWorkers,
   audioLikely,
@@ -22,6 +24,7 @@ import {
   colorField,
   docsLikely,
   docsOnUse,
+  docsSaves,
   docsWorkerParts,
   docsWorkers,
   archiveOnUse,
@@ -34,6 +37,7 @@ import {
   hexOnUse,
   modelOnUse,
   notebookOnUse,
+  officeLastSteps,
   pagedOnUse,
   pagedWorkerParts,
   imageLikely,
@@ -42,6 +46,7 @@ import {
   lazySelect,
   libraryAgentTools,
   pdfOutput,
+  sheetsSaves,
   shortcutListOnUse,
   codeDiffOnUse,
   svgLikely,
@@ -671,6 +676,7 @@ export const kindBuild = {
     onUseAfterOpen: docsOnUse,
     workersOnUse: docsWorkers,
     workerPartsOnUse: docsWorkerParts,
+    saveCode: docsSaves,
   },
   sheets: {
     source: '/apps/sheets/src/web/index.ts',
@@ -710,25 +716,21 @@ export const kindBuild = {
           /\/apps\/sheets\/src\/renderer\/(?:shape-draw|touch-scroll)\.ts$|\/packages\/ui\/src\/shape-library\.ts$/,
         why: 'Insert > Shapes: the gallery and draw mode with their geometry; a finger on the grid',
       },
+      officeLastSteps,
       colorField,
     ],
+    saveCode: sheetsSaves,
   },
   // Slides is the artboard editor on a deck (docs/spec/editors.md)
   slides: {
     source: '/apps/web/src/artboard-island.ts',
     mount: 'island',
     firstOpenMs: 6970,
-    likelyAfterOpen: [
-      {
-        module: /\/packages\/artboard\/src\/export\/(?:pdf|rasterize)\.ts$/,
-        why: 'Export as PDF or PNG, page thumbnails',
-      },
-      lazySelect("the context toolbar's fields, the font picker's script filter"),
-      ...pdfOutput,
-    ],
+    likelyAfterOpen: artboardLikely,
     onUseAfterOpen: artboardOnUse,
     workersOnUse: artboardWorkers,
     workerPartsOnUse: artboardWorkerParts,
+    saveCode: artboardSaves,
   },
   pdf: {
     source: '/apps/pdf/src/web/index.ts',
@@ -764,17 +766,11 @@ export const kindBuild = {
     source: '/apps/web/src/artboard-island.ts',
     mount: 'island',
     firstOpenMs: 6970,
-    likelyAfterOpen: [
-      {
-        module: /\/packages\/artboard\/src\/export\/(?:pdf|rasterize)\.ts$/,
-        why: 'Export as PDF or PNG, page thumbnails',
-      },
-      lazySelect("the context toolbar's fields, the font picker's script filter"),
-      ...pdfOutput,
-    ],
+    likelyAfterOpen: artboardLikely,
     onUseAfterOpen: [...artboardOnUse, websiteOnUse],
     workersOnUse: artboardWorkers,
     workerPartsOnUse: artboardWorkerParts,
+    saveCode: artboardSaves,
   },
   // Code & Text saves plain text, which needs nothing more
   code: {

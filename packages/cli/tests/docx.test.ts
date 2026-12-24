@@ -832,7 +832,10 @@ describe('docs guard rails', () => {
     const docx = join(dir, 'a.docx')
     expect((await run(['create', '--type', 'docx', '--from', md, '--out', docx])).code).toBe(0)
     const zip = await JSZip.loadAsync(readFileSync(docx))
-    expect(Object.keys(zip.files).filter((n) => n.startsWith('word/media/'))).toHaveLength(2)
+    // the same bytes are one part, shown twice
+    expect(Object.keys(zip.files).filter((n) => n.startsWith('word/media/'))).toHaveLength(1)
+    const xml = await zip.file('word/document.xml')!.async('string')
+    expect(xml.match(/<a:blip r:embed=/g)).toHaveLength(2)
   })
 })
 
@@ -1725,7 +1728,7 @@ describe('gladoffice docs: comments, revisions, header/footer, images, charts', 
     expect(bad.code).toBe(1)
     expect(bad.json().message).toContain('image not found')
   })
-  it('a watermark leaves the header text of every section as it is', async () => {
+  it('a watermark stands in every section and leaves its header text as it is', async () => {
     const dir = tempDir()
     const copy = join(dir, 'sections.docx')
     const ops = join(dir, 'ops.json')
@@ -1745,8 +1748,8 @@ describe('gladoffice docs: comments, revisions, header/footer, images, charts', 
     const { lines } = await headers()
     expect(new Set(lines).size).toBeGreaterThan(1)
     for (const [text, marks] of [
-      ['DRAFT', 1],
-      ['FINAL', 1],
+      ['DRAFT', lines.length],
+      ['FINAL', lines.length],
       [null, 0],
     ] as const) {
       writeFileSync(ops, JSON.stringify([{ op: 'set_watermark', text }]))

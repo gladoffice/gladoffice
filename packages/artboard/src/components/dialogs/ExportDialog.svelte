@@ -355,26 +355,17 @@
         if (!config.toPptx) return
         // one slide size: a design's pages of other heights fit the first page's
         const { pptxDocument } = await import('../../export/pptx-pages')
-        const { bytes, skipped, effects, flyThroughLosses } = await config.toPptx(pptxDocument(doc))
+        const { bytes, skipped, effects, workbooks, flyThroughLosses } = await config.toPptx(
+          pptxDocument(doc),
+        )
         saved = await save(
           new Blob([bytes.slice()], {
             type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
           }),
           `${name}.pptx`,
         )
-        // what PowerPoint leaves out, and the fly-through's moves it does not play
-        // (docs/spec/fly-through.md, 5): the closing toast, in place of "Exported"
-        losses =
-          [
-            pptxLossNotice(skipped, effects),
-            flyThroughLosses?.length
-              ? t('PowerPoint leaves out: {list}|fly-through pptx notice', {
-                  list: flyThroughLosses.join(', '),
-                })
-              : null,
-          ]
-            .filter(Boolean)
-            .join('. ') || null
+        // the closing toast, in place of "Exported"
+        losses = pptxLossNotice(skipped, effects, workbooks, flyThroughLosses)
       } else if (format === 'docx') {
         // Design → Word (docs/spec/design-docx-export.md): the converter loads on this
         // export; the document's fonts load first, or text is measured in fallback faces

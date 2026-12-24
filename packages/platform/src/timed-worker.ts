@@ -122,7 +122,7 @@ export function createTimedWorker<Request, Response>(
 ): TimedWorker<Request, Response> {
   let worker: WorkerLike | null = null
   let ready = false
-  /** no worker here, or it failed to load: everything runs inline from now on */
+  /** no worker here, or it failed to load: calls run inline, until one fails there too */
   let inlineOnly = false
   let disposed = false
   let nextId = 0
@@ -169,8 +169,16 @@ export function createTimedWorker<Request, Response>(
     progress: (value) => progress?.(value),
     transfer: () => {},
   })
-  const runInline = async (request: Request, call: RunOptions): Promise<Response> =>
-    options.inline(request, context(call.progress))
+  const runInline = async (request: Request, call: RunOptions): Promise<Response> => {
+    try {
+      return await options.inline(request, context(call.progress))
+    } catch (error) {
+      // the connection may have been gone for both: a new worker asks the network again, while
+      // the page keeps an import() that failed as failed
+      inlineOnly = false
+      throw error
+    }
+  }
 
   const start = (warming = false): WorkerLike | null => {
     if (worker) return worker
