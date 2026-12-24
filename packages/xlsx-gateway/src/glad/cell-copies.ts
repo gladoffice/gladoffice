@@ -221,8 +221,7 @@ export async function cellCopies(
     const [opened, planned] = areas.map((some) => JSON.stringify([...some]))
     const rows = changedRows(was, now)
     if (opened === planned && !areas.some((some, n) => readCells(rows[n]!, some))) return
-    readCells(was, areas[0])
-    readCells(now, areas[1])
+    areas.forEach((some, n) => readCells([was, now][n]!, some))
     // a reading aid is no part of a text
     shared ??= parseSharedStringsXml((await strings()).replace(/<rPh\b[\s\S]*?<\/rPh>/g, ''))
     for (const part of entry.parts) {

@@ -4,7 +4,8 @@
 // never asks which operation ran. What was unreachable before, and what cannot be read, stays.
 import { holdsRelationships, relType, withoutSpans } from '@gladoffice/ooxml-repair/opc'
 import { relsPathFor, type MutablePackage } from '../gateway/xlsx-drawing-add'
-import type { EntrySource } from '../gateway/xlsx-gateway'
+import type { EntrySource, SheetStructuralOps } from '../gateway/xlsx-gateway'
+import { isShiftingOp } from '../gateway/xlsx-structure'
 import { cellCopies, changedRows } from './cell-copies'
 import { blankCellPictures, CELL_PICTURE } from './cell-pictures'
 import { relationshipsOf, type SavePackage, type WorkbookReader } from './save-parts'
@@ -55,7 +56,7 @@ export async function dropDeleted(
   pkg: SavePackage & MutablePackage & { removedPaths(): readonly string[] },
   source: EntrySource,
   refreshedPivots: readonly string[],
-  moved: boolean,
+  ops: readonly SheetStructuralOps[],
   touched: Set<string>,
 ): Promise<void> {
   if (touched.size === 0 && pkg.removedPaths().length === 0) return
@@ -74,6 +75,7 @@ export async function dropDeleted(
   const strings = async () =>
     table && (await pkg.has(table)) && (await readable(table)) ? pkg.readText(table) : ''
   const holders = values ? before : new Map()
+  const moved = ops.some((sheet) => sheet.ops.some(isShiftingOp))
   const writeCopies = await cellCopies(pkg, source, holders, moved, readable, strings)
   const pictures = kinds.has('richValueRel') || kinds.has('cellImage')
   /** What the cells of a sheet name: shared strings and pictures. */

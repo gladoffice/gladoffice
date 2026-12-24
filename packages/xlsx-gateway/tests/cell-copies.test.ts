@@ -67,6 +67,13 @@ describe('chart caches', () => {
     })
   })
 
+  it('a new row height moves nothing', async () => {
+    const op = { kind: 'set-row-size', start: 1, end: 1, size: 40 } as const
+    const save = { edits: [clear(1)], ops: [{ sheetName: 'Main', ops: [op] }] }
+    const xml = await after(await charted(), save, CHART)
+    expect(cachesOf(xml)['Main!$A$2:$A$4']).toEqual([3, '1 TKcelloverKT', '2 TKcellreplKT'])
+  })
+
   it('text among numbers and a number among texts take the cache out', async () => {
     const edits = [cell('Main', 1, 1, 'text'), cell('Main', 1, 0, 45000 as never)]
     const xml = await after(await charted(), { edits }, CHART)
