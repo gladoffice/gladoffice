@@ -387,7 +387,7 @@ export function tableModelToPmNode(
       tblAutoFitEdited: false,
       tblFixedLayout: model.fixedLayout ?? false,
       tblDrawFixed: model.drawFixed ?? false,
-      bordersFromStyle: model.bordersFromStyle ?? false,
+      noOwnBorders: model.bordersFromStyle ?? (docxIndex !== null && !model.borders),
       // w:tblpPr supersedes w:tblInd: a float keeps only the legacy cell-margin hang
       indentTwips:
         tblFloat && !(legacyIndent && marginHungFloat(model)) ? null : (model.indentTwips ?? null),

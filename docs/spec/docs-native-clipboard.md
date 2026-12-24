@@ -103,9 +103,9 @@ Known limits:
 - a chart copied from an opened file shares the original's data part: data changed in the
   copy, while the original is still there, is not saved;
 - content controls inside the cells of a pasted table are lost; their text stays;
-- a pasted table keeps its text, merged cells, column widths and its cells' own borders, but is
-  saved with the default borders in place of its table-level ones (`convert/pm-table-model.ts`
-  does not hand them on), though the page shows them.
+- a pasted table is saved with its text, merged cells, column widths, borders (its cells', its own,
+  or none where it has none) and column direction, but without its indent (`w:tblInd`): in a
+  document of an older Word version the editor holds it shifted by the cell margin.
 
 Acceptance (`apps/docs/tests/own-copy-paste.test.ts`):
 
@@ -124,6 +124,7 @@ Acceptance (`apps/docs/tests/own-copy-paste.test.ts`):
 - `Docs paste of one word leaves the content control with the original`
 - `Docs paste of a copied note under Track Changes marks no other note`
 - `Docs paste of a copied table inside another table leaves that one whole`
+- `Docs paste of a copied table with %s saves it as the original`
 - `Docs paste of a copied %s is a field of its own`
 - `Docs part of a %s cut and pasted takes no text between into it`
 - `Docs a drag makes a field of its own (a copy: %s)`

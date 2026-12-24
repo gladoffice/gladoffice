@@ -3459,7 +3459,7 @@ function tableModelXml(
   const noOwnBorders = !!model.borders && Object.keys(model.borders).length === 0
   let tblPr = resolvedProps(
     originalTblPr ??
-      `<w:tblPr><w:tblW w:w="${totalWidth}" w:type="dxa"/>${tblInd}${noOwnBorders ? '' : borders}</w:tblPr>`,
+      `<w:tblPr>${model.bidiVisual ? '<w:bidiVisual/>' : ''}<w:tblW w:w="${totalWidth}" w:type="dxa"/>${tblInd}${noOwnBorders ? '' : borders}</w:tblPr>`,
     'w:tblPrChange',
     model.tblPrChange,
   )
