@@ -267,11 +267,16 @@ export function cellClipTwips(
 const NOT_OLD = /^(?:raw|original|colspan|rowspan|colwidth|colWidths|widthPx|prChange)|Revision$/
 
 const trackedProps = (info: PropChangeInfo | null | undefined) =>
-  info ? { author: info.author, date: info.date, old: {} } : null
+  info ? { author: info.author, date: info.date, old: null } : null
 
-/** Gives each tracked property change of a table, its rows and cells the attributes it had before. */
+/** the grid columns and rows the cells of a row take up */
+const gridOf = (row: PmNode | undefined) =>
+  JSON.stringify(row?.content?.map(({ attrs }) => [attrs?.gridGap, attrs?.colspan, attrs?.rowspan]))
+
+/** Gives each tracked property change of a table, its rows and cells the attributes it had before.
+ *  A row whose cells stood over other columns keeps none: Reject leaves its changes pending. */
 function keepOldProps(node: PmNode, before: PmNode | undefined): void {
-  if (!before || node.content?.length !== before.content?.length) return
+  if (!before || (node.type === 'docTableRow' && gridOf(node) !== gridOf(before))) return
   const { attrs = {} } = node
   if (attrs.prChange)
     (attrs.prChange as { old: object }).old = Object.fromEntries(

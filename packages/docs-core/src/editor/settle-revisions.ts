@@ -228,6 +228,7 @@ export function applyRevisions(
 
     if (r.kind === 'tablePrChange') {
       const node = tr.doc.nodeAt(r.from)!
+      if (mode === 'reject' && !node.attrs.prChange.old) continue
       const part = RAW_PROPS[node.type.name as keyof typeof RAW_PROPS]
       const raw = part && resolvePropChangeXml(node.attrs[part[0]] ?? '', part[1], mode)
       tr.setNodeMarkup(r.from, undefined, {

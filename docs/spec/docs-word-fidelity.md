@@ -742,7 +742,8 @@ change were accepted (No Markup likewise; Original as if every change were rejec
   - A table cell is a flow of its own, recorded by the same rules, over several selected cells too;
     only a nested table deleted in it goes for good. The save writes a mark into the paragraph's own
     `w:pPr`; a format change rewrites the row. A deletion from text into a table cell, out of one
-    or between two is refused: no revision can hold it.
+    or between two is refused: no revision can hold it. Merging cells is not recorded, as in Word:
+    the text it brings into a cell stays there on Reject.
   - Three things follow Word, not the edit without tracking. Struck text keeps its paragraph, so after
     Accept All a section break stays and bookmarks of a partly deleted paragraph pass on.
     An empty paragraph made by Enter over the end of a heading or a list keeps its look.
@@ -760,7 +761,9 @@ change were accepted (No Markup likewise; Original as if every change were rejec
   `w:tcPrChange`) are read from a file, listed and settled; Docs records none itself. The table is
   read a second time with its old properties, and each part with a change keeps what differs
   (`prChange`): Reject puts that back. The raw bytes are settled beside it, the table's own by the
-  save. Rejecting a paragraph's format change gives the old `w:pPr` of the file's record, with what
+  save. A row whose cells stood over other columns before (another indent, span or merge) cannot be
+  put back: Accept settles it, Reject leaves its changes pending, and Reject All names them.
+  Rejecting a paragraph's format change gives the old `w:pPr` of the file's record, with what
   Docs has no field for; where the record differs from the paragraph only in that, both answers keep
   the paragraph as it is.
 - **Two authors on the same content.** Deleting a block another author's pending change inserted
@@ -796,7 +799,11 @@ paragraph` and `an alignment`, `the marks of a file
 are listed, settled and kept by an edit beside them`), `two authors on one thing` (`a row inserted by one
 and deleted by another`, `deleting another author's row keeps the insertion under it`, `a picture
 inserted by one and deleted by another`), `properties` (`a table: the change is listed and settled`,
-  the same for `a row`, `a cell` and `a paragraph, also what the editor has no field for`)
+  the same for `a row`, `a cell` and `a paragraph, also what the editor has no field for`),
+  `the cells of a row` (`merged side by side while tracking: Reject All loses no word that was moved`,
+  `moved over a column by a tracked change: Accept settles it, Reject leaves it and every word`)
+- `apps/docs/tests/hf-editor.test.ts`: `a header that holds tracked changes` (`keeps them when a word
+is typed beside them`)
 - `apps/docs/tests/tracked-model.test.ts`: `a Word file with tracked text and paragraph marks`
   (seeded random files: `Accept All gives what Word gives, and so does the saved file`, the same for
   Reject All, `accepting one change after another ends like settling all`, …), `a paragraph mark`

@@ -704,6 +704,8 @@ export function recordChanges(
       const place = placeOf(at)
       const now = place !== undefined && place > pos ? row.nodeAt(place - pos - 1) : null
       if (!now || now.content.eq(old.content)) return
+      // a merge is no tracked change, as in Word: the text it moves here has left its own cell for good
+      if (now.attrs.colspan !== old.attrs.colspan || now.attrs.rowspan !== old.attrs.rowspan) return
       const flow = (cell: PmNode, start: number) => ({
         container: cell,
         start,

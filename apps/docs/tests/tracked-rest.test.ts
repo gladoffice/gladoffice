@@ -9,9 +9,14 @@ import {
 } from '@gladoffice/docs-core/editor/revisions'
 import type { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
-import { deleteRow } from '@tiptap/pm/tables'
+import { CellSelection, deleteRow, mergeCells } from '@tiptap/pm/tables'
 import { describe, expect, it } from 'vitest'
 import { replaceBlockRange } from '@gladoffice/docs-core/ai/protocol'
+import {
+  deleteCells,
+  splitCellsInto,
+  splitTableAtSelection,
+} from '@gladoffice/docs-core/editor/table-ops'
 import { IMAGE_PARAGRAPH_XML } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { after, editAndSave, run, saved } from './helpers/checked-save'
 
@@ -272,6 +277,55 @@ describe('properties', () => {
     expect(ann).toContain('<w:trPrChange')
     expect(ann).toContain('w:val="900"')
     expect(ann).not.toContain('<w:ins ')
+  })
+})
+
+describe('the cells of a row', () => {
+  const cell = (text: string, tcPr = '') =>
+    `<w:tc><w:tcPr><w:tcW w:w="900" w:type="dxa"/>${tcPr}</w:tcPr>${p(text)}</w:tc>`
+  const grid = (columns: number, rows: string) =>
+    `<w:tbl><w:tblPr/><w:tblGrid>${'<w:gridCol w:w="900"/>'.repeat(columns)}</w:tblGrid>${rows}</w:tbl>`
+  const words = (editor: Editor) => texts(editor).join(' ').match(/K\d/g) ?? []
+  const START =
+    grid(2, `<w:tr>${cell('K1')}${cell('K2')}</w:tr><w:tr>${cell('K3')}${cell('K4')}</w:tr>`) + TAIL
+
+  for (const [name, command, to] of [
+    ['merged side by side', mergeCells, 'K2'],
+    ['merged one under another', mergeCells, 'K3'],
+    ['merged and split', splitCellsInto(1, 3, true), 'K2'],
+    ['shifted left', deleteCells('shiftLeft'), 'K1'],
+    ['shifted up', deleteCells('shiftUp'), 'K1'],
+    ['taken into a second table', splitTableAtSelection(), 'K3'],
+  ] as const)
+    it(`${name} while tracking: Reject All loses no word that was moved`, async () => {
+      await act(START, (editor) => {
+        track(editor)
+        const { tr, doc } = editor.state
+        const at = (word: string) => doc.resolve(after(editor, word)).before(-1)
+        const from = name.startsWith('taken') ? at(to) : at('K1')
+        editor.view.dispatch(tr.setSelection(CellSelection.create(doc, from, at(to))))
+        expect(command(editor.state, editor.view.dispatch)).toBe(true)
+        const moved = words(editor)
+        expect(moved.length).toBeGreaterThan(2)
+        rejectAllRevisions(editor)
+        expect(new Set(words(editor))).toEqual(new Set(moved))
+      })
+    })
+
+  it('moved over a column by a tracked change: Accept settles it, Reject leaves it and every word', async () => {
+    const was = (name: string, old: string) =>
+      `<w:${name}Change ${by('Ann')}><w:${name}>${old}</w:${name}></w:${name}Change>`
+    const moved = `<w:trPr><w:gridBefore w:val="1"/>${was('trPr', '<w:gridAfter w:val="1"/>')}</w:trPr>`
+    const body =
+      grid(
+        3,
+        `<w:tr>${cell('K1')}${cell('K2')}${cell('K3')}</w:tr><w:tr>${moved}${cell('K4', was('tcPr', ''))}${cell('K5')}</w:tr>`,
+      ) + TAIL
+    for (const settle of [acceptAllRevisions, rejectAllRevisions]) {
+      const xml = await act(body, settle)
+      expect(xml.match(/K\d/g)).toEqual(['K1', 'K2', 'K3', 'K4', 'K5'])
+      expect(CHANGE.test(xml)).toBe(settle === rejectAllRevisions)
+    }
   })
 })
 

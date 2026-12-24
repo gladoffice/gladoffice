@@ -22,6 +22,8 @@ import {
 } from '@gladoffice/docs-core/editor/hf-editor'
 import { makeGapHfEl } from '@gladoffice/docs-core/editor/hf-dom'
 import { applyHfText, hfEditText } from '@gladoffice/docs-core/editor/hf-text'
+import JSZip from 'jszip'
+import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { withPicture } from '@gladoffice/docs-core/ai/hf-access'
 import type { PmNode } from '@gladoffice/docs-core/editor/convert'
 
@@ -46,6 +48,50 @@ function mount(value: HeaderFooter, onCommit: (next: HeaderFooter) => void = () 
   handles.push(handle)
   return { host, handle, editor: handle.editor as Editor }
 }
+
+describe('a header that holds tracked changes', () => {
+  const by = 'w:id="9" w:author="Bob" w:date="2026-12-01T00:00:00Z"'
+  const r = (text: string) => `<w:r><w:t xml:space="preserve">${text}</w:t></w:r>`
+  const line = (n: number) =>
+    `<w:p><w:pPr><w:jc w:val="center"/><w:rPr><w:ins ${by}/></w:rPr><w:pPrChange ${by}><w:pPr/></w:pPrChange></w:pPr>${r(`Kept${n} `)}` +
+    `<w:ins ${by}>${r(`new${n}`)}</w:ins><w:del ${by}><w:r><w:delText>old${n}</w:delText></w:r></w:del>` +
+    `<w:r><w:rPr><w:b/><w:rPrChange ${by}><w:rPr/></w:rPrChange></w:rPr><w:t>bold${n}</w:t></w:r></w:p>`
+  const CHANGES = ['<w:ins', '<w:del ', 'old1', 'old2', '<w:rPrChange', '<w:pPrChange']
+
+  async function save(change: (value: HeaderFooter) => HeaderFooter) {
+    const parsed = await parseDocx(
+      await buildDocx({ bodyXml: `<w:p>${r('Body')}</w:p>`, headerXml: line(1) + line(2) }),
+    )
+    const header = change({ text: '', pageNumber: false, paras: parsed.headerParas! })
+    const blocks = parsed.blocks.map(
+      (b) => ({ kind: 'original', docxIndex: b.docxIndex }) as SaveBlock,
+    )
+    const zip = await JSZip.loadAsync(await saveDocx(parsed, blocks, { header }))
+    return zip.file('word/header1.xml')!.async('string')
+  }
+  const count = (xml: string) =>
+    CHANGES.map((change) => [change, xml.split(change).length - 1] as const)
+
+  it('keeps them when a word is typed beside them', async () => {
+    const was = count(await save((value) => value))
+    const xml = await save((value) => {
+      let next = value
+      const { editor, handle } = mount(value, (v) => (next = v))
+      editor.view.dispatch(editor.state.tr.insertText('Typed ', 1))
+      handle.exit()
+      return next
+    })
+    expect(xml).toContain('Typed ')
+    expect(count(xml)).toEqual(was)
+  })
+
+  it('keeps those of the lines whose text an agent leaves as it was', async () => {
+    const was = await save((value) => value)
+    const xml = await save((value) => applyHfText(value, hfEditText(value) + '\nMore'))
+    expect(xml).toContain('More')
+    expect(count(xml)).toEqual(count(was))
+  })
+})
 
 const RICH: HeaderFooter = {
   text: '',
