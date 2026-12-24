@@ -335,6 +335,14 @@ test("Audio's first open holds no effect Worker", () => {
     }).join(),
     /effect runner and dialog/,
   )
+  // what only the effect dialog, a track that ducks, a save or a Select needs
+  for (const chunk of ['unit-field', 'sound-tags', 'menu-select'])
+    assert.match(
+      audioEffectOpeningErrors({
+        opening: { audio: ['assets/index-ab12.js', `assets/${chunk}-Djm8EE2V.js`] },
+      }).join(),
+      new RegExp(`first open holds ${chunk}-`),
+    )
 })
 
 test("Audio's offline copy holds no 3D, artboard export or canvas, or image editor code", () => {
