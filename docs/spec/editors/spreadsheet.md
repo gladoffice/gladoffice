@@ -2445,6 +2445,15 @@ saves its drawing and undoes`.
   before the first render. Acceptance: `text typed as the note popup focuses is kept`
   (`sheets-note-popup.test.ts`), `Sheets Shift+F2 opens the note editor on the active cell`
   (E2E, `sheets-keys.nightly.spec.ts`).
+  A note follows its cell when a block is moved, a range sorted, or rows, columns or cells
+  inserted or deleted, and is saved there with its author; the file's own comments never
+  move by themselves, so any of these saves the sheet's notes again. A threaded comment
+  keeps its thread and replies at the note's cell. Acceptance
+  (`moved-block-save.test.ts`, `collect-note-states-author.test.ts`, `xlsx-notes.test.ts`):
+  `notes of a moved block are saved where they moved, over the notes that were there, and back with Undo`,
+  `notes of a moved block are saved with the row a sort or an inserted row gave them`,
+  `keeps the author of a file note that moved, edited or not`,
+  `a thread and its replies follow the cell of its note`.
 - **Formula bar focus.** A cell edited in the formula bar keeps the focus there: the keys
   typed next edit the formula where the caret is, and only the formula bar shows function
   help. Univer's in-cell editor, open beside it, took the focus in three ways (CI,

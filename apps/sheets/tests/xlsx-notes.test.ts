@@ -67,6 +67,42 @@ describe('note removal', () => {
   })
 })
 
+describe('threaded comments', () => {
+  it('a thread and its replies follow the cell of its note', async () => {
+    const zip = await JSZip.loadAsync(await buildEditFixture())
+    const type = 'http://schemas.microsoft.com/office/2017/10/relationships/threadedComment'
+    zip.file(
+      'xl/worksheets/_rels/sheet1.xml.rels',
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        `<Relationship Id="rId9" Type="${type}" Target="../threadedComments/threadedComment1.xml"/>` +
+        '</Relationships>',
+    )
+    zip.file(
+      'xl/threadedComments/threadedComment1.xml',
+      '<ThreadedComments xmlns="http://schemas.microsoft.com/office/spreadsheetml/2018/threadedcomments">' +
+        '<threadedComment ref="A1" id="{AA}"><text>first</text></threadedComment>' +
+        '<threadedComment ref="A1" id="{BB}" parentId="{AA}"><text>reply</text></threadedComment>' +
+        '<threadedComment ref="C3" id="{CC}"><text>stays</text></threadedComment></ThreadedComments>',
+    )
+    const notes = [
+      { row: 6, column: 1, author: 'tc={AA}', text: 'first' },
+      { row: 2, column: 2, author: 'tc={CC}', text: 'stays' },
+    ]
+    const plan = await planNotes(
+      [{ sheetName: 'Data', notes }],
+      await zip.generateAsync({ type: 'nodebuffer' }),
+    )
+    const threads = plan.replaced.get('xl/threadedComments/threadedComment1.xml')
+    expect(
+      [...(threads ?? '').matchAll(/ref="([^"]*)" id="([^"]*)"/g)].map((m) => [m[1], m[2]]),
+    ).toEqual([
+      ['B7', '{AA}'],
+      ['B7', '{BB}'],
+      ['C3', '{CC}'],
+    ])
+  })
+})
+
 describe('note snapshots', () => {
   it('creates the comments part with authors, refs, and escaped text', async () => {
     const plan = await planNotes(NOTES)

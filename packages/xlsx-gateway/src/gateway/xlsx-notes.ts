@@ -15,7 +15,10 @@ import {
   readDefaultExtensions,
   readOverrides,
   readRelationships,
+  setAttribute,
+  spliceSpans,
   withoutSpans,
+  xmlElements,
 } from '@gladoffice/ooxml-repair/opc'
 import { encodeXlsxEscapes } from './xlsx-escapes'
 import { relativeTarget, relsPathFor, resolveRelTarget } from './xlsx-drawing-add'
@@ -44,6 +47,8 @@ const COMMENTS_REL_TYPE =
   'http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments'
 const VML_REL_TYPE =
   'http://schemas.openxmlformats.org/officeDocument/2006/relationships/vmlDrawing'
+const THREADS_REL_TYPE = 'http://schemas.microsoft.com/office/2017/10/relationships/threadedComment'
+const THREADS_NAMESPACE = 'http://schemas.microsoft.com/office/spreadsheetml/2018/threadedcomments'
 const COMMENTS_CONTENT_TYPE =
   'application/vnd.openxmlformats-officedocument.spreadsheetml.comments+xml'
 const CONTENT_TYPES_PATH = '[Content_Types].xml'
@@ -79,6 +84,8 @@ async function nextFreePath(
   throw new NoteEditError('No free part name for the comments part.')
 }
 
+const noteRef = (note: SheetNote) => `${columnName(note.column)}${note.row + 1}`
+
 function buildCommentsXml(notes: readonly SheetNote[]): string {
   const authors: string[] = []
   const authorId = (author: string): number => {
@@ -89,9 +96,8 @@ function buildCommentsXml(notes: readonly SheetNote[]): string {
   }
   const comments = notes
     .map((note) => {
-      const ref = `${columnName(note.column)}${note.row + 1}`
       return (
-        `<comment ref="${ref}" authorId="${authorId(note.author)}">` +
+        `<comment ref="${noteRef(note)}" authorId="${authorId(note.author)}">` +
         `<text><t xml:space="preserve">${escapeXml(encodeXlsxEscapes(note.text))}</t></text></comment>`
       )
     })
@@ -189,6 +195,31 @@ function ensureLegacyDrawingElement(worksheetXml: string, rid: string): string {
   return worksheetXml.slice(0, end) + element + worksheetXml.slice(end)
 }
 
+/// Excel keeps a threaded comment twice: a note whose author is `tc={id}`, and the thread
+/// in its own part. The thread and its replies follow the note's cell.
+async function moveThreads(
+  pkg: MutableNotePackage,
+  path: string,
+  notes: readonly SheetNote[],
+  touchedEntries: Set<string>,
+): Promise<void> {
+  const cells = new Map(notes.map((note) => [note.author, noteRef(note)]))
+  const xml = await pkg.readText(path)
+  const threads = xmlElements(xml, [THREADS_NAMESPACE], ['ThreadedComments', 'threadedComment'])
+  const moved = spliceSpans(
+    xml,
+    threads.flatMap(({ start, contentStart, attributes }) => {
+      const ref = cells.get(`tc=${attributes.get('parentId') ?? attributes.get('id')}`)
+      if (ref === undefined) return []
+      const text = setAttribute(xml.slice(start, contentStart), 'ref', ref)
+      return [{ start, end: contentStart, text }]
+    }),
+  )
+  if (moved === xml) return
+  pkg.write(path, moved)
+  touchedEntries.add(path)
+}
+
 /// Replaces the worksheet's whole comment set (empty list removes it).
 export async function applySheetNotes(
   pkg: MutableNotePackage,
@@ -242,6 +273,10 @@ export async function applySheetNotes(
     touchedEntries.add(relsPath)
     return
   }
+
+  const threads = relTarget(relsXml, THREADS_REL_TYPE)
+  if (threads !== null)
+    await moveThreads(pkg, resolveRelTarget(worksheetPath, threads), notes, touchedEntries)
 
   // Comments part: rewrite in place, or allocate a fresh one. Only a part added here needs
   // a content type, so a text edit on existing parts never reads [Content_Types].xml.

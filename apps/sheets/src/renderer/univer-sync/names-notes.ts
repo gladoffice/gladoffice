@@ -88,6 +88,9 @@ export function applyWorkbookNotes(runtime: UniverRuntime | null, file: Workbook
   }
 }
 
+const fileNoteId = (sheetId: string, row: number, column: number) =>
+  `note-${sheetId}-${row}-${column}`
+
 function applyWorkbookNotesInner(
   workbook: NonNullable<ReturnType<UniverRuntime['univerAPI']['getActiveWorkbook']>>,
   file: WorkbookFile,
@@ -99,7 +102,7 @@ function applyWorkbookNotesInner(
     for (const comment of sheet.comments) {
       try {
         worksheet.getRange(comment.row, comment.column).createOrUpdateNote({
-          id: `note-${sheet.id}-${comment.row}-${comment.column}`,
+          id: fileNoteId(sheet.id, comment.row, comment.column),
           row: comment.row,
           col: comment.column,
           width: 220,
@@ -192,11 +195,16 @@ export function collectNoteStates(
     // set_note op and the note editor never write a marker) and is taken whole.
     const fileSheet = state.file.sheets.find((sheet) => sheet.id === sheetId)
     const fromFile = new Map(
-      (fileSheet?.comments ?? []).map((comment) => [`${comment.row}:${comment.column}`, comment]),
+      (fileSheet?.comments ?? []).map((comment) => [
+        fileNoteId(sheetId, comment.row, comment.column),
+        comment,
+      ]),
     )
     const notes = worksheet.getNotes().map((note) => {
       const cell = { row: note.row, column: note.col }
-      const comment = fromFile.get(`${note.row}:${note.col}`)
+      // the id outlives a move of the note; a note typed anew may have another one
+      const comment =
+        fromFile.get(note.id ?? '') ?? fromFile.get(fileNoteId(sheetId, note.row, note.col))
       // Untouched since the load: that IS the file comment, so take it exactly.
       if (comment && encodeNoteText(comment.author, comment.text) === note.note) {
         return { ...cell, author: comment.author, text: comment.text }
