@@ -217,7 +217,8 @@ keeps the dialog open`.
   section with a zoom to every section.
 - **Playing:** clicking a zoom in the show zooms into its target. A slide zoom then
   goes on from that slide; with Return to Zoom (and always for a section) the show comes
-  back to the zoom's slide after the target slide or the section's last slide.
+  back to the zoom's slide after the target slide or the section's last shown slide, in Present and in
+  presenter view (presentation.md, Links). The HTML export plays a zoom as a plain link.
 - A zoom whose picture cannot be drawn says so and keeps the dialog with its choice: `a zoom
 that cannot be drawn keeps the dialog and its choice, and says so` and `a zoom drawn after the dialog closed
 leaves the one opened since, with its choice` (`ZoomDialog.test.ts`).
