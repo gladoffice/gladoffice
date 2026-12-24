@@ -10,9 +10,10 @@ import { Buffer } from 'buffer'
 import { addChartPart } from './glad/chart-part'
 import { withMasterFrames } from './glad/layout-frames'
 import { renameRids } from './glad/rename-rids'
+import { stripRedactExt, syncRedactExt } from './redaction-xml'
 import JSZip from 'jszip'
 import { PackageArchive, relsPathFor, resolveTarget, type Relationship } from './zip'
-import { parseClrMap, parseTheme, type Theme } from './theme'
+import { parseClrMap, parseTheme, themeWithOverride, type Theme } from './theme'
 import {
   parseSlide,
   parseDecorations,
@@ -85,7 +86,12 @@ import type {
   ReflectionEffect,
 } from './types'
 import { patchTableStyleXml, ensureTableStyleXml, type TableStyleEdit } from './table-edit'
-import { buildChartSpaceXml, type NewChartKind, type NewChartOptions } from './chart-insert'
+import {
+  buildChartSpaceXml,
+  writeChartWorkbook,
+  type NewChartKind,
+  type NewChartOptions,
+} from './chart-insert'
 import { parseLayoutPlaceholders, placeholderSpXml, prepareInsertSlideWithLayout } from './layout'
 import {
   chooseLayout,
@@ -97,9 +103,19 @@ import {
   type SlideBundle,
 } from './slide-transfer'
 import { moveSlide } from './sections'
+import { MODEL3D_REL_TYPE, syncModel3dFrame } from './model3d'
 import { cleanupSupersededSlideResources, removePartWithOwnedResources } from './resource-cleanup'
 
 export * from './types'
+export {
+  REDACT_EXT_URI,
+  hasRedactExtIn,
+  readRedactLabel,
+  redactExtXml,
+  setRedactExt,
+  stripRedactExt,
+  syncRedactExt,
+} from './redaction-xml'
 export { cleanupSupersededSlideResources }
 export type { ResourceCleanupStats } from './resource-cleanup'
 export {
@@ -173,6 +189,7 @@ export {
   addElement,
   addPicture,
   addImageMediaAndRel,
+  isSupportedImageExt,
   deleteElement,
   buildSpXml,
   buildTableXml,
@@ -268,6 +285,7 @@ export {
   type ChartSeries,
   type ChartKind,
   type ChartAxisStyle,
+  type ChartDataTable,
 } from './chart'
 export { parseChartExXml } from './chartex'
 export { getSlideNotes, setSlideNotes, notesPathForSlide, unescapeXml } from './notes'
@@ -291,9 +309,16 @@ export { NAMED_ACTIONS, namedActionOf, type NamedAction } from './named-action'
 export {
   addChart,
   buildChartSpaceXml,
+  writeChartWorkbook,
   type NewChartKind,
   type NewChartOptions,
 } from './chart-insert'
+export {
+  CHART_WORKBOOK_REL_TYPE,
+  chartWorkbookParts,
+  chartWorkbookXlsx,
+  type ChartWorkbookData,
+} from './chart-workbook'
 export {
   addSmartArt,
   buildSmartArtXml,
@@ -301,13 +326,30 @@ export {
   type NewSmartArtOptions,
 } from './smartart'
 export {
+  AM3D_NS,
+  MODEL3D_REL_TYPE,
+  NO_ROTATION,
+  readModel3dRotation,
+  type Model3dRotation,
+} from './model3d'
+export { glbBounds, type GlbBounds } from './glb-bounds'
+export {
   addMedia,
   addModel3d,
+  setModel3dView,
   model3dPartOf,
   solidPng,
   type NewMediaOptions,
   type NewModel3dOptions,
 } from './media-insert'
+export {
+  addNarration,
+  clearNarration,
+  narrationSpids,
+  setShowNarration,
+  NARRATION_NAME,
+  type NarrationAudio,
+} from './narration'
 export { applyHeaderFooter, readHeaderFooter, type HeaderFooterOptions } from './headerfooter'
 export {
   getSections,
@@ -348,6 +390,21 @@ export interface OpenedPptx {
   archive: PackageArchive
 }
 
+/**
+ * A slide's own themeOverride part (keep-source-formatting pastes) replaces the master
+ * theme's clrScheme/fontScheme for that slide: PowerPoint resolves every schemeClr on it,
+ * background included, against the override.
+ */
+function slideTheme(archive: PackageArchive, slidePath: string, theme: Theme): Theme {
+  for (const rel of archive.readRels(slidePath).values()) {
+    if (rel.type.endsWith('/themeOverride') && rel.targetMode !== 'External') {
+      const xml = archive.readText(resolveTarget(slidePath, rel.target))
+      if (xml) return themeWithOverride(theme, xml)
+    }
+  }
+  return theme
+}
+
 /** Parse one slide from the archive (assembling the inheritance-chain ctx); shared by openPptx and duplicateSlide. */
 export function parseSlideFromArchive(archive: PackageArchive, slidePath: string): Slide | null {
   const slideXml = archive.readText(slidePath)
@@ -361,7 +418,7 @@ export function parseSlideFromArchive(archive: PackageArchive, slidePath: string
   if (chain.themePath) {
     const themeXml = archive.readText(chain.themePath)
     if (themeXml) {
-      ctx.theme = parseTheme(themeXml)
+      ctx.theme = slideTheme(archive, slidePath, parseTheme(themeXml))
       // Dark masters remap schemeClr names (bg1→dk1 …); must be in place before any color resolution below
       ctx.theme.clrMap = parseClrMap(masterXml, layoutXml, slideXml)
       ctx.themeMediaRels = partMediaRels(archive, chain.themePath)
@@ -398,6 +455,7 @@ export function parseSlideFromArchive(archive: PackageArchive, slidePath: string
   const diagramColors = new Map<string, string>()
   const vmlPreviews = new Map<string, string>()
   const hlinkRels = new Map<string, string>()
+  const model3dRels = new Map<string, string>()
   let slideOrder: string[] | undefined
   for (const rel of rels.values()) {
     if (rel.type.endsWith('/hyperlink')) {
@@ -436,6 +494,8 @@ export function parseSlideFromArchive(archive: PackageArchive, slidePath: string
         target: external ? rel.target : resolveTarget(slidePath, rel.target),
         ...(external ? { external: true } : {}),
       })
+    } else if (rel.type === MODEL3D_REL_TYPE) {
+      model3dRels.set(rel.id, resolveTarget(slidePath, rel.target))
     } else if (rel.type.endsWith('/vmlDrawing')) {
       // Legacy OLE previews: v:shape (matched by oleObj spid) → v:imagedata → the VML part's own image rel
       const vmlPath = resolveTarget(slidePath, rel.target)
@@ -490,6 +550,7 @@ export function parseSlideFromArchive(archive: PackageArchive, slidePath: string
   ctx.chartThemeOverrides = chartThemeOverrides
   if (hlinkRels.size) ctx.hlinkRels = hlinkRels
   if (avRels.size) ctx.avRels = avRels
+  if (model3dRels.size) ctx.model3dRels = model3dRels
   if (diagramDrawings.size) ctx.diagramDrawings = diagramDrawings
   if (diagramDatas.size) ctx.diagramDatas = diagramDatas
   if (diagramMediaRels.size) ctx.diagramMediaRels = diagramMediaRels
@@ -725,6 +786,11 @@ export async function savePptx(opened: OpenedPptx): Promise<Uint8Array> {
  * time. JSZip throws stream errors from inside its own scheduled callbacks, so the
  * stream's 'error' event — not just the returned promise — has to be handled or the
  * throw escapes as an uncaught exception and takes the process down.
+ *
+ * The stream truncates `filePath` before its first chunk lands, so a caller that
+ * replaces an existing deck hands this a sibling temp path and renames it over the
+ * deck once the promise resolves (Slides does so through atomicWriteVia); given the
+ * deck's own path, a save that dies mid-stream leaves it cut off.
  */
 export async function savePptxToFile(opened: OpenedPptx, filePath: string): Promise<void> {
   const { createWriteStream } = await import('node:fs')
@@ -904,6 +970,8 @@ export function patchedElementXml(el: SlideElement): string {
   // graphicFrame (table/chart/passthrough) uses the p:xfrm patch, everything else a:xfrm
   if (el.dirtyTransform) {
     xml = patchAnchorXml(el, xml, (x) => patchElementXfrm(el, x), true)
+    // PowerPoint shows a model's Choice, while the editor moves its Fallback picture
+    if (el.type === 'picture' && el.model3d) xml = syncModel3dFrame(xml)
   }
   if (el.dirtyFill && (el.type === 'text' || el.type === 'shape')) {
     const fill = (el as TextElement).fill
@@ -1088,7 +1156,7 @@ function slideInheritanceCtx(archive: PackageArchive, slidePath: string) {
   if (chain.themePath) {
     const themeXml = archive.readText(chain.themePath)
     if (themeXml) {
-      theme = parseTheme(themeXml)
+      theme = slideTheme(archive, slidePath, parseTheme(themeXml))
       theme.clrMap = parseClrMap(masterXml, layoutXml, archive.readText(slidePath) ?? undefined)
     }
   }
@@ -1435,7 +1503,8 @@ export interface EffectsPatch {
 
 /** #RRGGBB / #RRGGBBAA → <a:srgbClr> (alpha channel becomes an <a:alpha> child in 1000ths of a percent). */
 function effectColorXml(hex: string): string {
-  const m = /^#?([0-9a-fA-F]{6})([0-9a-fA-F]{2})?$/.exec(hex)
+  const t = (hex ?? '').trim()
+  const m = /^#?([0-9a-fA-F]{6})([0-9a-fA-F]{2})?$/.exec(t)
   const val = (m?.[1] ?? '000000').toUpperCase()
   const alpha = m?.[2] != null ? Math.round((parseInt(m[2], 16) / 255) * 100000) : 100000
   return alpha < 100000
@@ -1760,6 +1829,40 @@ export function setElementImageFill(
 }
 
 /**
+ * Withhold a picture, video or audio shape from the model, or stop withholding it
+ * (`label` null/empty clears). A `label` puts `go:redact` in the element's
+ * `<a:spPr><a:extLst>` — the one extension slot a picture has, since `p:nvPicPr`
+ * admits only `cNvPr` + `cNvPicPr` and `cNvPr` takes attributes alone, which the
+ * reader's own alt text already uses.
+ *
+ * The words of a *text* element are withheld through `TextRun.redact` on the edit
+ * path instead, because a run is a finer unit than an element and the text-edit
+ * pipeline already carries run attributes.
+ *
+ * Byte surgery on `originalXml` with no separate dirty flag, exactly as
+ * `setPictureOpacity` does for `a:alphaModFix`: a picture's shape properties are
+ * never regenerated from the model, so this is the only place the mark can live.
+ */
+export function setElementRedaction(slide: Slide, sourceId: string, label: string | null): boolean {
+  const el = slide.elements.find((e) => e.id === sourceId && e.type === 'picture')
+  if (!el) return false
+  const pic = el as import('./types').PictureElement
+  const clean = (label ?? '').trim()
+  const next = clean
+    ? syncRedactExt(patchedElementXml(el), 'p:spPr', clean)
+    : stripRedactExt(patchedElementXml(el))
+  if (next === patchedElementXml(el)) return false
+  if (clean) pic.redact = clean
+  else delete pic.redact
+  el.dirty = el.dirtyTransform = el.dirtyFill = el.dirtyStroke = false
+  el.dirtySrcRect = false
+  el.dirtyPPr = undefined
+  el.anchor.originalXml = next
+  slide.structureDirty = true
+  return true
+}
+
+/**
  * Whole-picture opacity (0..1; ≥1 clears alphaModFix). Byte surgery on the
  * <a:blip> child, baked directly into originalXml (no separate dirty flag).
  */
@@ -1817,6 +1920,7 @@ export function replacePictureBytes(
   const added = addImageMediaAndRel(opened, slide, bytes, ext)
   if (!added) return false
   let tag = blip[0]
+  const previousRId = /r:embed="([^"]*)"/.exec(tag)?.[1]
   // A coexisting r:link ("insert and link" pictures) would keep refreshing from
   // the old external file, so it is dropped once the embed points at new bytes
   if (/r:embed="/.test(tag))
@@ -1824,6 +1928,13 @@ export function replacePictureBytes(
   else if (/r:link="/.test(tag)) tag = tag.replace(/r:link="[^"]*"/, `r:embed="${added.rid}"`)
   else tag = tag.replace(/<a:blip\b/, `<a:blip r:embed="${added.rid}"`)
   xml = xml.slice(0, blip.index) + tag + xml.slice(blip.index + blip[0].length)
+  // A 3D model's Choice caches the same rendering (am3d:raster), which PowerPoint shows
+  if (pic.model3d && previousRId) {
+    xml = xml.replace(
+      new RegExp(`(<am3d:blip\\b[^>]*\\br:embed=")${previousRId}"`),
+      `$1${added.rid}"`,
+    )
+  }
   // The replacement is always raster (IMAGE_MIME gate), and PowerPoint prefers a
   // leftover Office-2016 <asvg:svgBlip> extension over the retargeted r:embed —
   // drop that extension entry (and its wrapper when nothing else remains)
@@ -2057,7 +2168,7 @@ function ensureDefaultContentType(archive: PackageArchive, ext: string, contentT
   // Insert before </Types>. indexOf('>') finds the XML declaration's closing
   // angle bracket first, so splicing there would put the Default between the
   // declaration and <Types> — outside the root element — and every OPC reader
-  // would then reject the package (#1518).
+  // would then reject the package (genoffice#1518).
   const def = `<Default Extension="${ext}" ContentType="${contentType}"/>`
   archive.entries.set(
     ctPath,
@@ -2341,6 +2452,8 @@ export function materializeSlide(opened: OpenedPptx, slideIndex: number): Slide 
   archive.entries.set(slide.path, Buffer.from(patchSlideXml(slide), 'utf8'))
   const fresh = parseSlideFromArchive(archive, slide.path)
   if (!fresh) return null
+  // a reparse is not a save: the edits it baked into the XML are still unsaved
+  if (slideIsDirty(slide)) fresh.structureDirty = true
   deck.slides[slideIndex] = fresh
   return fresh
 }
@@ -2361,26 +2474,38 @@ export function connectionSiteForSide(el: SlideElement, side: ConnectionSide): n
   return (prst === 'ellipse' ? ELLIPSE_SIDES : RECT_SIDES)[side]
 }
 
-/** Connection point index → shape edge midpoint (edge sites of the preset geometry, else center). */
-function connectionPoint(el: SlideElement, idx: number): { x: number; y: number } {
-  const o = el.transform.offset
+/** Connection site index → unit-box point (edge sites of the preset geometry, else center). */
+function connectionSiteLocal(el: SlideElement, idx: number): { u: number; v: number } {
   const prst = el.type === 'shape' || el.type === 'picture' ? el.presetGeometry : undefined
   const sides = prst === 'ellipse' ? ELLIPSE_SIDES : RECT_SIDES
-  if (idx === sides.top) return { x: o.x + o.cx / 2, y: o.y }
-  if (idx === sides.left) return { x: o.x, y: o.y + o.cy / 2 }
-  if (idx === sides.bottom) return { x: o.x + o.cx / 2, y: o.y + o.cy }
-  if (idx === sides.right) return { x: o.x + o.cx, y: o.y + o.cy / 2 }
+  if (idx === sides.top) return { u: 0.5, v: 0 }
+  if (idx === sides.left) return { u: 0, v: 0.5 }
+  if (idx === sides.bottom) return { u: 0.5, v: 1 }
+  if (idx === sides.right) return { u: 1, v: 0.5 }
   if (prst === 'ellipse' && idx >= 1 && idx <= 7) {
     // odd ellipse sites are the 45-degree points: inset (1 - 1/sqrt2)/2 of each extent
     const k = 0.1464
     const left = idx === 1 || idx === 3
     const top = idx === 1 || idx === 7
-    return {
-      x: o.x + (left ? o.cx * k : o.cx * (1 - k)),
-      y: o.y + (top ? o.cy * k : o.cy * (1 - k)),
-    }
+    return { u: left ? k : 1 - k, v: top ? k : 1 - k }
   }
-  return { x: o.x + o.cx / 2, y: o.y + o.cy / 2 }
+  return { u: 0.5, v: 0.5 }
+}
+
+/** Connection point in slide space: site mirrored by the shape flips, then rotated about the box centre. */
+function connectionPoint(el: SlideElement, idx: number): { x: number; y: number } {
+  const t = el.transform
+  const o = t.offset
+  const site = connectionSiteLocal(el, idx)
+  const dx = ((t.flipH ? 1 - site.u : site.u) - 0.5) * o.cx
+  const dy = ((t.flipV ? 1 - site.v : site.v) - 0.5) * o.cy
+  const cxx = o.x + o.cx / 2
+  const cyy = o.y + o.cy / 2
+  const rad = ((t.rot ?? 0) / 60000) * (Math.PI / 180)
+  if (rad === 0) return { x: cxx + dx, y: cyy + dy }
+  const cos = Math.cos(rad)
+  const sin = Math.sin(rad)
+  return { x: cxx + dx * cos - dy * sin, y: cyy + dx * sin + dy * cos }
 }
 
 /**
@@ -2998,8 +3123,8 @@ export function editChartElement(
     ...(colorScheme ? { colorScheme } : {}),
     ...(holeSizePct != null ? { holeSizePct } : {}),
   }
-  const newXml = buildChartSpaceXml(opts)
-  archive.entries.set(chartPath, Buffer.from(newXml, 'utf8'))
+  const workbookRId = writeChartWorkbook(opened, chartPath, opts)
+  archive.entries.set(chartPath, Buffer.from(buildChartSpaceXml(opts, workbookRId), 'utf8'))
   slide.structureDirty = true
   return true
 }
@@ -4066,7 +4191,9 @@ export interface ElementClipboardItem {
   contentTypes?: Readonly<Record<string, string>>
 }
 
-const RID_ATTR_RE = /\br:(?:embed|link|id)="(rId\d+)"/g
+// Quote-agnostic like the other relationship scanners: a slide written by a
+// producer that prefers single quotes still names its rIds.
+const RID_ATTR_RE = /\br:(?:embed|link|id)\s*=\s*(["'])(rId\d+)\1/g
 
 /** Copy: grab the element's current XML and the relationships it references (part paths that pictures/charts etc. point at). */
 export function copyElementData(
@@ -4081,7 +4208,7 @@ export function copyElementData(
   const contentTypes: Record<string, string> = {}
   const seen = new Set<string>()
   for (const m of xml.matchAll(RID_ATTR_RE)) {
-    const rid = m[1]!
+    const rid = m[2]!
     if (seen.has(rid)) continue
     seen.add(rid)
     const rel = slideRels.get(rid)
@@ -4316,6 +4443,8 @@ export function groupElements(
  *   so child coordinates are directly slide coordinates; groups from old files
  *   get the generic conversion too.
  * - Conversion: slideX = childX - chOff.x + group.off.x (plus * ext/chExt when scaled)
+ * - Group rot: quarter turns (90/180/270) rotate each child box about the group
+ *   centre (extents swap for 90/270) and add to the child's own rot
  *
  * Old-file groups pass their bytes through wholesale; after ungrouping they take
  * the rebuild path (structureDirty=true). Passthrough children (charts etc.)
@@ -4344,6 +4473,14 @@ export function ungroupElement(
   const scaleX = chOff.cx > 0 ? gOff.cx / chOff.cx : 1
   const scaleY = chOff.cy > 0 ? gOff.cy / chOff.cy : 1
 
+  // The group's rot turns the scaled result about the group centre (rot applies
+  // after the chOff/chExt scale). Only quarter turns keep boxes axis-aligned, so
+  // only they are representable as a plain off/ext/rot: extents swap for 90/270
+  // and each child inherits the group's rotation on top of its own. Other angles
+  // are not expressible and keep the unrotated mapping.
+  const gRot = ((grp.transform.rot % 21600000) + 21600000) % 21600000
+  const quarter = gRot % 5400000 === 0 ? Math.round(gRot / 5400000) % 4 : 0
+
   // Direct child fragments in document order — same order as grp.children (parseGroup
   // sorts by source offset), so index i on both sides refers to the same child
   const childXmls = sliceGroupChildXmls(grp.anchor.originalXml)
@@ -4359,17 +4496,38 @@ export function ungroupElement(
       continue
     }
     const co = child.transform.offset
-    const slideX = Math.round((co.x - chOff.x) * scaleX + gOff.x)
-    const slideY = Math.round((co.y - chOff.y) * scaleY + gOff.y)
-    const slideCx = Math.round(co.cx * scaleX)
-    const slideCy = Math.round(co.cy * scaleY)
+    // Child box mapped into the group's slide-space extent (pre-rotation)
+    const gx = (co.x - chOff.x) * scaleX
+    const gy = (co.y - chOff.y) * scaleY
+    const gcx = co.cx * scaleX
+    const gcy = co.cy * scaleY
+    let slideX = gx + gOff.x
+    let slideY = gy + gOff.y
+    let slideCx = gcx
+    let slideCy = gcy
+    if (quarter !== 0) {
+      // Rotate the box about the group centre; extents swap for 90/270
+      const dx = gx + gcx / 2 - gOff.cx / 2
+      const dy = gy + gcy / 2 - gOff.cy / 2
+      const ndx = quarter === 1 ? -dy : quarter === 2 ? -dx : dy
+      const ndy = quarter === 1 ? dx : quarter === 2 ? -dy : -dx
+      if (quarter !== 2) {
+        slideCx = gcy
+        slideCy = gcx
+      }
+      slideX = gOff.x + gOff.cx / 2 + ndx - slideCx / 2
+      slideY = gOff.y + gOff.cy / 2 + ndy - slideCy / 2
+    }
+    const rot = quarter
+      ? (((child.transform.rot + gRot) % 21600000) + 21600000) % 21600000
+      : child.transform.rot
     const newXml = patchElementXfrmDirect(
       childXml,
-      slideX,
-      slideY,
-      slideCx,
-      slideCy,
-      child.transform.rot,
+      Math.round(slideX),
+      Math.round(slideY),
+      Math.round(slideCx),
+      Math.round(slideCy),
+      rot,
     )
     liftedXmls.push(newXml)
   }

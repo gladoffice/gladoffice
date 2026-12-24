@@ -14,8 +14,8 @@ import { Buffer } from 'buffer'
 import { sharedPictureExt } from './glad/picture-ext'
 import { cNvPrIdsInXml, pruneTimingForSpids } from './animation'
 import type { EmuRect, Paragraph, PictureElement, Slide, SlideElement, TextElement } from './types'
-import { clampPosEmu, generateParagraphXml, generateXfrmXml } from './generate'
-import { creationIdXml, escapeXmlAttr, maxRelationshipIdNumber } from './xml-utils'
+import { clampPosEmu, generateParagraphXml, generateXfrmXml, hex6 } from './generate'
+import { creationIdXml, escapeXmlAttr, hasDefaultFor, maxRelationshipIdNumber } from './xml-utils'
 import { relsPathFor } from './zip'
 import type { OpenedPptx } from './index'
 import { cleanupDeletedElementResources } from './resource-cleanup'
@@ -69,7 +69,7 @@ export interface NewElementOptions {
  */
 function srgbClrXml(color: string): string {
   const hex = color.replace(/^#/, '').toUpperCase()
-  const rgb = hex.slice(0, 6)
+  const rgb = hex6(color)
   if (hex.length >= 8) {
     const alpha = Math.round((parseInt(hex.slice(6, 8), 16) / 255) * 100000)
     if (alpha < 100000) return `<a:srgbClr val="${rgb}"><a:alpha val="${alpha}"/></a:srgbClr>`
@@ -129,6 +129,13 @@ export function isLineKind(kind: string): boolean {
 
 const DEFAULT_LINE_STROKE = { color: '#000000', widthEmu: 12700 }
 
+/** ST_LineWidth tops out at 20116800 EMU; a non-finite width would emit
+ *  w="Infinity", which PowerPoint cannot open — fall back and clamp. */
+function lineWidthEmu(widthEmu: number): number {
+  if (!Number.isFinite(widthEmu)) return DEFAULT_LINE_STROKE.widthEmu
+  return Math.min(Math.max(Math.round(widthEmu), 0), 20116800)
+}
+
 /** a:xfrm flip attributes for generated fragments; empty when neither flag is set */
 
 function buildCxnSpXml(
@@ -146,7 +153,7 @@ function buildCxnSpXml(
   } ${id}`
   const o = opts.offset
   const stroke = opts.stroke ?? DEFAULT_LINE_STROKE
-  const color = stroke.color.replace(/^#/, '').slice(0, 6).toUpperCase()
+  const color = hex6(stroke.color)
   const head = def.head ? '<a:headEnd type="triangle" w="med" len="med"/>' : ''
   const tail = def.tail ? '<a:tailEnd type="triangle" w="med" len="med"/>' : ''
   return (
@@ -154,7 +161,7 @@ function buildCxnSpXml(
     '<p:cNvCxnSpPr/><p:nvPr/></p:nvCxnSpPr>' +
     `<p:spPr>${generateXfrmXml({ offset: o, rot: 0, flipH: opts.flipH === true, flipV: opts.flipV === true })}` +
     `<a:prstGeom prst="${def.prst}">${buildAvLstXml(opts.adjustments)}</a:prstGeom>` +
-    `<a:ln w="${Math.round(stroke.widthEmu)}" cap="flat">` +
+    `<a:ln w="${lineWidthEmu(stroke.widthEmu)}" cap="flat">` +
     `<a:solidFill><a:srgbClr val="${color}"/></a:solidFill>${head}${tail}</a:ln>` +
     '</p:spPr></p:cxnSp>'
   )
@@ -185,13 +192,13 @@ export function buildSpXml(slide: Slide, opts: NewElementOptions): string {
     flipH: opts.flipH === true,
     flipV: opts.flipV === true,
   })
-  // Parser convention: has txBody and no prstGeom → 'text'; textbox omits prstGeom
+  // txBox="1" + prstGeom rect is PowerPoint's own text-box shape; the parser keys on txBox
   const geom = isTextbox
-    ? ''
+    ? '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>'
     : `<a:prstGeom prst="${escapeXmlAttr(opts.kind)}">${buildAvLstXml(opts.adjustments)}</a:prstGeom>`
   const fill = opts.fillColor ? `<a:solidFill>${srgbClrXml(opts.fillColor)}</a:solidFill>` : ''
   const ln = opts.stroke
-    ? `<a:ln w="${Math.round(opts.stroke.widthEmu)}"><a:solidFill>${srgbClrXml(opts.stroke.color)}</a:solidFill></a:ln>`
+    ? `<a:ln w="${lineWidthEmu(opts.stroke.widthEmu)}"><a:solidFill>${srgbClrXml(opts.stroke.color)}</a:solidFill></a:ln>`
     : ''
   const paras = (opts.paragraphs?.length ? opts.paragraphs : [{ runs: [{ text: '' }] }])
     .map((p) => generateParagraphXml(p))
@@ -426,8 +433,8 @@ function tableCellXml(
   // CT_TableCellProperties child order: lnL lnR lnT lnB … fill
   let lines = ''
   if (border) {
-    const color = border.color.replace(/^#/, '').slice(0, 6).toUpperCase()
-    const w = Math.max(1, Math.round(border.widthEmu))
+    const color = hex6(border.color)
+    const w = Math.max(1, lineWidthEmu(border.widthEmu))
     const ln = (tag: string) =>
       `<a:${tag} w="${w}" cap="flat"><a:solidFill><a:srgbClr val="${color}"/></a:solidFill></a:${tag}>`
     if ((border.scope ?? 'all') === 'all') {
@@ -438,7 +445,7 @@ function tableCellXml(
     }
   }
   const fill = cell.fillColor
-    ? `<a:solidFill><a:srgbClr val="${cell.fillColor.replace(/^#/, '').slice(0, 6).toUpperCase()}"/></a:solidFill>`
+    ? `<a:solidFill><a:srgbClr val="${hex6(cell.fillColor)}"/></a:solidFill>`
     : ''
   const inner = lines + fill
   const tcPr = `<a:tcPr${tcPrAttrs.length ? ` ${tcPrAttrs.join(' ')}` : ''}${inner ? `>${inner}</a:tcPr>` : '/>'}`
@@ -498,6 +505,10 @@ const IMAGE_MIME: Record<string, string> = {
   tiff: 'image/tiff',
 }
 
+export function isSupportedImageExt(ext: string): boolean {
+  return Object.hasOwn(IMAGE_MIME, ext.toLowerCase())
+}
+
 const IMAGE_REL_TYPE = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/image'
 
 export interface NewPictureOptions {
@@ -537,8 +548,8 @@ export function addImageMediaAndRel(
   extRaw = sharedPictureExt(opened.archive, bytes, extRaw.toLowerCase())
   const { archive } = opened
   const ext = extRaw.toLowerCase()
-  const mime = IMAGE_MIME[ext]
-  if (!mime) return null
+  if (!isSupportedImageExt(ext)) return null
+  const mime = IMAGE_MIME[ext]!
 
   // 1) media part: identical bytes already in the package (a logo on every
   // slide, a converter re-embedding one scan twice) share the part; otherwise
@@ -561,7 +572,7 @@ export function addImageMediaAndRel(
   // 2) [Content_Types] Default (added the first time this extension appears)
   const ctPath = '[Content_Types].xml'
   const ct = archive.readText(ctPath)
-  if (ct && !new RegExp(`<Default Extension="${ext}"`).test(ct)) {
+  if (ct && !hasDefaultFor(ct, ext)) {
     const dflt = `<Default Extension="${ext}" ContentType="${mime}"/>`
     archive.entries.set(
       ctPath,
