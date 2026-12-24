@@ -105,7 +105,10 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
 - `changeCase {target, mode}` (apply_ops): the Change Case rewrite (`rewriteCase`, shared
   with Shift+F3 and the Home menu), formatting kept, tracked deletions left alone. Turkish and
   Azeri text (the run's `w:lang`, else the document's, in text boxes and headers too) keeps
-  its own i and ı.
+  its own i and ı. Notes, comments and bookmarks stay, and Track Changes records it:
+  `keeps notes, comments, bookmarks and struck text, and with tracking can be rejected`
+  (`docx-track-ops.test.ts`). Slides and Design have no such command: their Uppercase button
+  is a style, `textTransform` in the design ops.
 - `insert_break {blockIndex, kind, afterText?}`: Layout › Breaks (page, column, text
   wrapping) and Shift+Enter (line) at the spot `insert_footnote` also uses, with the
   Track Changes recorder on for tracked runs.
