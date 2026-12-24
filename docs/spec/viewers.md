@@ -923,9 +923,9 @@ model opens.
   file (a wireframe material would make the GLB exporter write lines). Hidden objects are
   left out of every format, and OBJ and STL are written at the objects' current places. A GLB
   holds the shown scene only and keeps the file's copyright notice and `asset.extras`.
-- **A large OBJ is read off the page** (2026-12-23): three.js reads OBJ text in one
-  synchronous call (200,000 triangles held the window for about a second), so an `.obj` of
-  1 MiB or more is read and counted in a worker (`@gladoffice/platform/timed-worker`, no time
+- **A large OBJ or STL is read off the page** (2026-12-23): three.js reads their text in one
+  synchronous call (200,000 triangles held the window for about a second), so an `.obj` or
+  `.stl` of 1 MiB or more is read and counted in a worker (`@gladoffice/platform/timed-worker`, no time
   limit, stopped as soon as it has answered) and only its geometry arrays, moved, and its
   materials' settings come back. A smaller one, every other format and a page without a
   worker read as before; the model is the same either way.
@@ -943,10 +943,10 @@ STL leave hidden objects out and write current places`, `Save As with the wirefr
 writes the model as loaded`, and the
 decoder tests of [scene3d.md](scene3d.md) (Saving and opening); (`packages/viewer-model/tests/`)
 `the viewer reads and saves through core as before`, `a large OBJ is read in a worker, a small one
-on the page`, `a large OBJ that cannot be read says so and stops its worker`;
-(`packages/scene3d-core/tests/io-obj.test.ts`) `an OBJ sent from a worker is the model the page
-reads`. E2E (`e2e/web/model.spec.ts`): `a GLB opens, orbits
-and saves as STL`; (`e2e/web/large-open.spec.ts`) `a large OBJ opens from its worker`, `a tab
+on the page`, `a large STL is read in a worker, a small one on the page`, `a large OBJ that cannot be read says so and stops its worker`;
+(`packages/scene3d-core/tests/io-obj.test.ts`) `a file sent from a worker is the model the
+page reads`. E2E (`e2e/web/model.spec.ts`): `a GLB opens, orbits
+and saves as STL`; (`e2e/web/large-open.spec.ts`) `a large OBJ opens from its worker`, `a large STL opens from the same worker`, `a tab
 closed while a large file opens leaves the next one to open`.
 
 ## Fixed-page documents (`paged`): DjVu and XPS (Beta; owner, 2026-11-11)

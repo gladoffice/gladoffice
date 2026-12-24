@@ -47,6 +47,25 @@ function gridObj(n: number): string {
   return lines.join('\n')
 }
 
+/** an ASCII STL of `n` × `n` squares, over 1 MiB from 55 up */
+function gridStl(n: number): string {
+  const lines = ['solid grid']
+  const facet = (...corners: [number, number][]) =>
+    lines.push(
+      '  facet normal 0.000000 0.000000 1.000000',
+      '    outer loop',
+      ...corners.map(([x, y]) => `      vertex ${x.toFixed(6)} ${y.toFixed(6)} 0.000000`),
+      '    endloop',
+      '  endfacet',
+    )
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) {
+      facet([x, y], [x + 1, y], [x + 1, y + 1])
+      facet([x, y], [x + 1, y + 1], [x, y + 1])
+    }
+  return [...lines, 'endsolid grid'].join('\n')
+}
+
 async function open(page: Page, testInfo: TestInfo, name: string, content: string | Buffer) {
   const path = testInfo.outputPath(name)
   await writeFile(path, content)
@@ -87,6 +106,46 @@ test('a large SVG opens whole in the SVG Vector editor and as a picture', async 
     { png: [...bytes], drawing, W, H },
   )
   expect(different).toBe(0)
+})
+
+test('large SVGs opened together, one closed while it loads, open whole', async ({
+  page,
+}, testInfo) => {
+  test.skip(!featureSvg, featureSvgOff)
+  const errors: Error[] = []
+  page.on('pageerror', (error) => errors.push(error))
+  /** `groups` short groups of five squares */
+  const many = (groups: number) =>
+    '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300">' +
+    Array.from(
+      { length: groups },
+      (_, g) => `<g>${`<rect x="${g % 400}" y="${g % 300}" width="3" height="3"/>`.repeat(5)}</g>`,
+    ).join('') +
+    '</svg>'
+  await page.goto('/')
+  await open(page, testInfo, 'closed.svg', many(1200))
+  await expect(page.locator('.tab')).toHaveCount(1)
+  await closeActive(page)
+  await expect(page.locator('.tab')).toHaveCount(0)
+  await open(page, testInfo, 'first.svg', many(700))
+  await expect(page.locator('.tab')).toHaveCount(1)
+  await open(page, testInfo, 'second.svg', many(500))
+  const layers = async () => (await editor(page, 'svg')).locator('.artboard [data-node-id]')
+  await expect(await layers()).toHaveCount(500 * 6)
+  await page.locator('.tab').first().click()
+  await expect(await layers()).toHaveCount(700 * 6)
+  await expect(page.locator('.tab')).toHaveCount(2)
+  expect(errors).toEqual([])
+})
+
+test('a large STL opens from the same worker', async ({ page }, testInfo) => {
+  await page.goto('/')
+  const worker = page.waitForEvent('worker', (w) => /obj\.worker/.test(w.url()))
+  await open(page, testInfo, 'grid.stl', gridStl(60))
+  await worker
+  const model = await editor(page, 'model')
+  await expect(model.locator('canvas')).toBeVisible()
+  await expect(model.locator('[data-mv-triangles]')).toContainText('7,200')
 })
 
 test('a large OBJ opens from its worker', async ({ page }, testInfo) => {

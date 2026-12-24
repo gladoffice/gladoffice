@@ -102,8 +102,8 @@ export async function mountEditor(
   if (original) {
     const decoded = decodeText(original.bytes)
     if (!decoded) throw new Error(editor.t('toast.openFailed'))
-    openSvgText(editor, decoded.text, name, context)
-    // reading and drawing a large file are a long task each: the page gets a turn between them
+    await openSvgText(editor, decoded.text, name, context)
+    // the page gets a turn before the editor mounts and first draws
     await yieldToMain()
   } else {
     // A new document: a blank artboard, ready to draw on.

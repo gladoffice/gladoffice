@@ -489,6 +489,7 @@ export async function mountInPage(
   tab.newerFormat = undefined
   let handle: EditorHandle | undefined
   let disposed = false
+  const closed = new AbortController()
   const previousMount = tab.agentMount,
     previousChannel = tab.channel
   const sessionId = previousMount ? crypto.randomUUID() : tab.agentSessionId
@@ -588,6 +589,7 @@ export async function mountInPage(
         container.dispatchEvent(new CustomEvent('gladoffice-print-request', { cancelable: true }))
       else if (message.type === 'dispose') {
         disposed = true
+        closed.abort()
         endpoint.dispose()
         handle?.dispose()
       }
@@ -611,6 +613,7 @@ export async function mountInPage(
       platform,
       lang: currentLang(),
       front: front.signal,
+      closed: closed.signal,
       onDirty: (dirty) => receiveMounted({ type: 'dirty', dirty }),
       onEdit: (rev) => receiveMounted({ type: 'edit', rev }),
       onReverted: () => receiveMounted({ type: 'reverted' }),
@@ -661,6 +664,7 @@ export async function mountInPage(
     if (compare) receiveMounted({ type: 'compare-formats', extensions: compare })
     receiveMounted({ type: 'mounted' })
   } catch (error) {
+    if (disposed) return
     if (isStaleChunkError(error)) receiveMounted({ type: 'stale-build' })
     const { stack } = errorDetails(error)
     receiveMounted({

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { atOnce } from '@gladoffice/platform/slices'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import type { TranslationMessage } from '../i18n'
 import {
@@ -41,7 +42,7 @@ import {
 import { shapeFromPath } from './shape-file'
 import { NO_BACKGROUND } from '../model/background'
 import { BACKGROUND_ATTRIBUTE, fallbackLayerName } from './svg-serialization'
-import { arcFromPath, PX } from './svg-arc'
+import { arcFromPath } from './svg-arc'
 import {
   SVG_NAMESPACE,
   collectRootAttributes,
@@ -92,6 +93,7 @@ import {
   elementDeclarations,
   propertyValue,
   readStyle,
+  readSize,
   parseOffset,
   hasOnlyAttributes,
   gradientPaint,
@@ -405,18 +407,28 @@ function attachBoneGroup(element: Element, id: string, context: ImportContext): 
 }
 
 /** The element's node, or the nodes inside a bone wrapper group. */
-function importElements(element: Element, style: StyleState, context: ImportContext): string[] {
-  if (isBoneWrapper(element) && !context.boneGroups) return importChildren(element, style, context)
-  const id = importElement(element, style, context)
+function* importElements(
+  element: Element,
+  style: StyleState,
+  context: ImportContext,
+): Generator<void, string[]> {
+  if (isBoneWrapper(element) && !context.boneGroups)
+    return yield* importChildren(element, style, context)
+  const id = yield* importElement(element, style, context)
   if (id && isBoneWrapper(element)) attachBoneGroup(element, id, context)
   return id ? [id] : []
 }
 
-function importChildren(parent: Element, style: StyleState, context: ImportContext): string[] {
+function* importChildren(
+  parent: Element,
+  style: StyleState,
+  context: ImportContext,
+): Generator<void, string[]> {
   const ids: string[] = []
   for (const child of Array.from(parent.children)) {
     if (isNonRenderingChild(child)) continue
-    ids.push(...importElements(child, style, context))
+    ids.push(...(yield* importElements(child, style, context)))
+    yield
   }
   return ids
 }
@@ -488,14 +500,19 @@ function bakeElementStyle(element: Element, context: ImportContext, quiet: Warni
   }
 }
 
-function bakeElementTree(element: Element, context: ImportContext, quiet: WarningList): void {
+function* bakeElementTree(
+  element: Element,
+  context: ImportContext,
+  quiet: WarningList,
+): Generator<void, void> {
   // A <style> is consumed by `collectStyleSheets` and a <script> never survives the
   // import, so neither is styled; the markup inside a <foreignObject> keeps its own
   // stylesheet (`collectStyleSheets` leaves it alone) and is not touched either.
   if (element.localName === 'script' || element.localName === 'style') return
   if (element.namespaceURI === SVG_NAMESPACE) bakeElementStyle(element, context, quiet)
+  yield
   if (isSvgElement(element, 'foreignObject')) return
-  for (const child of Array.from(element.children)) bakeElementTree(child, context, quiet)
+  for (const child of Array.from(element.children)) yield* bakeElementTree(child, context, quiet)
 }
 
 /**
@@ -507,18 +524,18 @@ function bakeElementTree(element: Element, context: ImportContext, quiet: Warnin
  * values they had: their own cascade already resolved the same rules, and the geometry
  * the importer maps itself is left to the original attributes.
  */
-function bakeStyleSheet(context: ImportContext): void {
+function* bakeStyleSheet(context: ImportContext): Generator<void, void> {
   if (context.cssRules.length === 0) return
   // A malformed inline style is reported when the element is imported; parsing it
   // here as well must not report it twice.
-  bakeElementTree(context.preservation.root, context, createWarningList())
+  yield* bakeElementTree(context.preservation.root, context, createWarningList())
 }
 
-function importElement(
+function* importElement(
   element: Element,
   inherited: StyleState,
   context: ImportContext,
-): string | null {
+): Generator<void, string | null> {
   // Namespace-agnostic: an `<h:script>` in the content tree is dropped like an SVG one.
   if (element.localName === 'script') {
     context.preservation.scriptStripped = true
@@ -561,7 +578,7 @@ function importElement(
   }
 
   if (tag === 'g') {
-    const children = importChildren(element, style, context)
+    const children = yield* importChildren(element, style, context)
     const paint = paintAndStroke(
       style,
       { x: 0, y: 0, width: context.viewport.width, height: context.viewport.height },
@@ -729,45 +746,6 @@ function importElement(
   return register(shapeFromPath(withKeptStroke(node, style)), context)
 }
 
-/** CSS px per physical unit, 96 to the inch, as a browser draws them */
-/** the root's width or height in CSS px: physical units converted, px and plain numbers as they are */
-function rootLength(
-  value: string | null,
-  fallback: number,
-  warnings: WarningList,
-  label: string,
-): number {
-  const unit = /(in|cm|mm|pt|pc)$/i.exec(value?.trim() ?? '')?.[1]?.toLowerCase()
-  const n = numeric(value, fallback, warnings, label)
-  return unit && Number.isFinite(Number.parseFloat(value!)) ? n * PX[unit]! : n
-}
-
-function readSize(root: Element, warnings: WarningList) {
-  const viewBoxValues = (root.getAttribute('viewBox')?.match(NUMBER_PATTERN) ?? []).map(Number)
-  if (viewBoxValues.length === 4 && viewBoxValues[2] > 0 && viewBoxValues[3] > 0) {
-    return {
-      width: viewBoxValues[2],
-      height: viewBoxValues[3],
-      minX: viewBoxValues[0],
-      minY: viewBoxValues[1],
-    }
-  }
-  if (root.hasAttribute('viewBox'))
-    pushWarning(
-      warnings,
-      'Invalid SVG viewBox; used width and height instead.',
-      'io.svg.invalidViewBox',
-    )
-  const width = rootLength(root.getAttribute('width'), 800, warnings, '<svg> width')
-  const height = rootLength(root.getAttribute('height'), 600, warnings, '<svg> height')
-  return {
-    width: width > 0 ? width : 800,
-    height: height > 0 ? height : 600,
-    minX: 0,
-    minY: 0,
-  }
-}
-
 function hasForeignObjectAncestor(element: Element): boolean {
   for (let parent = element.parentElement; parent; parent = parent.parentElement) {
     if (parent.localName === 'foreignObject') return true
@@ -807,15 +785,24 @@ function selectorList(unsupported: string[]): string {
   return unsupported.map((rule) => rule.split('{')[0].trim() || rule).join(', ')
 }
 
-/** A static SVG, as markup or parsed (the import uses it up), as the editor's scene graph. */
-export function importSvg(
-  svg: string | Document,
-  options: SvgImportOptions = {},
-): {
+interface ImportedSvg {
   project: Project
   warnings: string[]
   warningMessages: TranslationMessage[]
-} {
+}
+
+/** `importSvgSteps` at once. */
+export const importSvg = (svg: string | Document, options?: SvgImportOptions): ImportedSvg =>
+  atOnce(importSvgSteps(svg, options))
+
+/**
+ * A static SVG, as markup or parsed (the import uses it up), as the editor's scene graph;
+ * it yields after each element (docs/spec/svg-editor.md, A large drawing opens in steps).
+ */
+export function* importSvgSteps(
+  svg: string | Document,
+  options: SvgImportOptions = {},
+): Generator<void, ImportedSvg> {
   const document =
     typeof svg === 'string'
       ? new DOMParser().parseFromString(trustedHtml(svg), 'image/svg+xml')
@@ -851,7 +838,8 @@ export function importSvg(
   // mappable gradient look like one the model cannot represent), then the stylesheet
   // is baked in — once, before anything walks, serialises or measures the tree.
   readGradients(root, context)
-  bakeStyleSheet(context)
+  yield
+  yield* bakeStyleSheet(context)
 
   const rootAttributes = collectRootAttributes(root)
   const rootStyle = readStyle(
@@ -882,11 +870,12 @@ export function importSvg(
     } else if (isPreservedHeadElement(child)) {
       preserveHeadElement(preservation, child)
     } else {
-      rootIds.push(...importElements(child, rootStyle, context))
+      rootIds.push(...(yield* importElements(child, rootStyle, context)))
     }
+    yield
   }
 
-  mapImportedClips(context, (element) => importElement(element, DEFAULT_STYLE, context))
+  mapImportedClips(context, (element) => atOnce(importElement(element, DEFAULT_STYLE, context)))
   mapImportedFilters(context)
   mapImportedBlends(context)
   mapImportedMarkers(context)

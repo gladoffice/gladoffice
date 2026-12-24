@@ -97,7 +97,7 @@ describe('canvas fit', () => {
     vi.spyOn(editor, 'showToast').mockImplementation((_m, _k, a) => {
       action = a as typeof action
     })
-    openSvgText(editor, edited, 'box.svg', {})
+    await openSvgText(editor, edited, 'box.svg', {})
     editor.viewport.setViewport(3, 40, -60)
     action!.onClick()
     flushSync()
