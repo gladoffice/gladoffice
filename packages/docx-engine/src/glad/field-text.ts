@@ -107,9 +107,7 @@ export function patchFieldParagraphXml(xml: string, patch: FieldTextPatch): stri
     const shown = own.slice(start, end).filter(shows)
     const [was, is] = [opened === undefined ? shown : itemsOfText(opened), itemsOfText(now)]
     const wasOf = pairs(shown, was, (item) => item.key)
-    const alike = pairs(was, is, (item) => item.key)
-    // a few letters in common by chance: another text, which goes to one side of the fields
-    const isOf = alike.size * 2 < Math.min(was.length, is.length) ? new Map<Item, Item>() : alike
+    const isOf = pairs(was, is, (item) => item.key)
     const ownOf = new Map([...wasOf].map(([item, from]) => [isOf.get(from), item]))
     const before = new Set(isOf.values())
     for (const [item, from] of wasOf) if (!isOf.has(from)) gone.add(item)

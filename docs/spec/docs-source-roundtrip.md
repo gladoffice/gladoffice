@@ -361,7 +361,8 @@ one; an unedited paragraph costs nothing.
   its text (`packages/docx-engine/src/glad/field-text.ts`). The new text is compared with the one
   shown when it was opened: a letter that stays keeps its run, a typed one goes where the text it
   replaces was, and beside a field it stands outside the field, in a run of its own if need be.
-  Another text in place of the whole goes to one side of the field.
+  Another title or another number leaves the number in its field. When the whole text is typed
+  anew, a letter that is alike by chance can leave text on both sides of the field.
 - **A note or a comment** changes only the text of its own `w:t`, and needs no merge.
 - **Not merged:** the second half of a paragraph split by Enter is a new paragraph; the first
   keeps the original. Joined paragraphs of the body keep the original of the first.
