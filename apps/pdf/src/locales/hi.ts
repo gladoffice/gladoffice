@@ -258,7 +258,6 @@ export default {
   'dialogs.extract.remove': 'निकालने के बाद इन पृष्ठों को इस दस्तावेज़ से हटाएँ',
   'dialogs.extract.submit': 'निकालें…',
   'dialogs.extract.notCopied': 'मूल फ़ाइल से कॉपी नहीं हुआ: {parts}',
-  'dialogs.extract.pageLabels': 'पृष्ठ लेबल',
   'dialogs.extract.tags': 'टैग',
   'dialogs.replace.title': 'पृष्ठ बदलें',
   'dialogs.replace.file': 'प्रतिस्थापन फ़ाइल',

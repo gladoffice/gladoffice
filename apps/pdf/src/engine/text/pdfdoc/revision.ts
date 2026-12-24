@@ -39,7 +39,7 @@ export function plainObject(body: string): Uint8Array {
  * the caller then keeps the original bytes, which is always a valid outcome.
  */
 export function appendRevision(pdf: RawPdf, objects: RevisionObject[]): Uint8Array | null {
-  if (objects.length === 0) return pdf.bytes;
+  if (objects.length === 0) return pdf.file;
   // the objects of a protected file would have to be encrypted
   if (pdf.startXref < 0 || pdf.encrypted) return null;
 
@@ -48,7 +48,7 @@ export function appendRevision(pdf: RawPdf, objects: RevisionObject[]): Uint8Arr
     if (sorted[i].num === sorted[i - 1].num) return null;
   }
 
-  const parts: Uint8Array[] = [pdf.bytes];
+  const parts: Uint8Array[] = [pdf.file];
   let at = pdf.bytes.length;
   // PDFium and most producers end the file with `%%EOF` and no trailing
   // newline; starting the revision on its own line keeps the appended

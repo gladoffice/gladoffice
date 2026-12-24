@@ -93,7 +93,6 @@ function sourceGuard(
 
 const NOT_COPIED = {
   bookmarks: 'panels.bookmarks',
-  'page labels': 'dialogs.extract.pageLabels',
   tags: 'dialogs.extract.tags',
   attachments: 'panels.attachments',
   'password protection': 'dialogs.protect.title',

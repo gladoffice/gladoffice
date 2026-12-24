@@ -13,7 +13,8 @@ import { countSignatures } from '../sign/verify';
 import type { CanonicalPdf } from '../pdfdoc/compact';
 import { withCopiedFields } from '../pdfdoc/form-copy';
 import { finishOutline } from '../pdfdoc/outline';
-import { copyLabels, keepLabels } from '../pdfdoc/page-labels';
+import { copyLabels, keepLabels, labelNames, withLabels } from '../pdfdoc/page-labels';
+import { mendLinks } from './links';
 
 interface Box {
   left: number;
@@ -107,6 +108,7 @@ export function importPages(
   if (!ok) throw new PdfError('INTERNAL', 'FPDF_ImportPagesByIndex failed');
   labelCopies(insertIndex);
   doc.invalidatePageInfo();
+  if (src !== doc) mendLinks(doc, src, list, insertIndex);
   return list.length;
 }
 
@@ -245,11 +247,7 @@ function copyPages(doc: PdfDocument, indices: number[], bookmarks: Bookmark[]) {
   const m = doc.m;
   const out = PdfDocument.empty(m);
   try {
-    const ok = withAlloc(m, indices.length * 4, (ptr) => {
-      indices.forEach((v, k) => writeI32(m, ptr + k * 4, v));
-      return m.FPDF_ImportPagesByIndex(out.handle, doc.handle, ptr, indices.length, 0);
-    });
-    if (!ok) throw new PdfError('INTERNAL', 'FPDF_ImportPagesByIndex failed');
+    importPages(out, doc, 0, indices);
     m.FPDF_CopyViewerPreferences(out.handle, doc.handle);
     const pages = indices.map((i, k): [number, number] => [
       m.EPDFDoc_GetPageObjectNumberByIndex(doc.handle, i),
@@ -257,8 +255,10 @@ function copyPages(doc: PdfDocument, indices: number[], bookmarks: Bookmark[]) {
     ]);
     const kept = bookmarksOfPages(bookmarks, indices);
     if (kept.length) writeBookmarks(out, kept);
-    const bytes = saveHandle(doc, out.handle);
-    return { bytes: kept.length ? finishOutline(bytes, []) : bytes, pages };
+    let bytes = saveHandle(doc, out.handle);
+    if (kept.length) bytes = finishOutline(bytes, []);
+    if (out.pageLabels?.used) bytes = withLabels(bytes, labelNames(out), []);
+    return { bytes, pages };
   } finally {
     out.dispose();
   }

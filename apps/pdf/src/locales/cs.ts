@@ -256,7 +256,6 @@ export default {
   'dialogs.extract.remove': 'Po extrahování stránky z tohoto dokumentu odstranit',
   'dialogs.extract.submit': 'Extrahovat…',
   'dialogs.extract.notCopied': 'Z originálu se nezkopírovalo: {parts}',
-  'dialogs.extract.pageLabels': 'Popisky stránek',
   'dialogs.extract.tags': 'Značky',
   'dialogs.replace.title': 'Nahradit stránky',
   'dialogs.replace.file': 'Náhradní soubor',

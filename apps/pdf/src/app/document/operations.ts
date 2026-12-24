@@ -70,7 +70,14 @@ const extract: Operation<[ranges: number[][], names?: string[]]> = async (
 ) => {
   const files = await splitByRanges(bytes, ranges, password);
   if (!names) return files[0]!;
-  return zipSync(Object.fromEntries(names.map((name, k) => [name, files[k]!])), { level: 0 });
+  const entries: Record<string, Uint8Array> = {};
+  names.forEach((name, k) => {
+    // the ranges 1-3 and 1,3 share a name, as two equal ones do
+    let free = name;
+    for (let n = 2; free in entries; n++) free = name.replace(/\.pdf$/, `-${n}.pdf`);
+    entries[free] = files[k]!;
+  });
+  return zipSync(entries, { level: 0 });
 };
 
 const operations = {

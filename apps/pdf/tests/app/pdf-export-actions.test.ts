@@ -231,7 +231,7 @@ describe('PDF export action audit', () => {
     doc.dispose();
     await documentStore.getState().openBytes({ name: 'full.pdf', bytes }, 'reader');
     const toasts = recordToasts();
-    const parts = 'Page labels, Tags, Attachments, Password protection';
+    const parts = 'Tags, Attachments, Password protection';
     expect(await pageActions.extract([0])).toBe(true);
     const output = await PdfDocument.open(saveAs.mock.calls[0]![1]);
     documents.push(output);

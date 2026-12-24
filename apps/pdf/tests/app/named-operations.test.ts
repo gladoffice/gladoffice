@@ -322,8 +322,31 @@ it.each([undefined, 'secret'])(
     const files = unzipSync(saved[1]!);
     expect(Object.keys(files)).toEqual(['large-1-2.pdf', 'large-3-4.pdf', 'large-5-5.pdf']);
     expect(sameId(files['large-3-4.pdf']!) === sameId(await onPage([2, 3]))).toBe(true);
+    const doc = await PdfDocument.open(files['large-3-4.pdf']!);
+    expect(doc.allPageInfos().map(({ label }) => label)).toEqual(['1', '2']);
+    doc.dispose();
   },
 );
+
+it('Split saves a file of each range, of two equal ones too', async () => {
+  await openForTools();
+  const saveAs = vi.fn(async (_name: string, _bytes: Uint8Array) => ({ ok: true }));
+  setPlatform({ ...getPlatform(), saveAs });
+  expect(await pageActions.split({ ranges: [[0, 1, 2], [0, 2], [3], [3]] })).toBe(true);
+  const files = Object.entries(unzipSync(saveAs.mock.calls[0]![1]));
+  const counts = files.map(async ([name, bytes]) => {
+    const doc = await PdfDocument.open(bytes);
+    const { pageCount } = doc;
+    doc.dispose();
+    return [name, pageCount];
+  });
+  expect(await Promise.all(counts)).toEqual([
+    ['large-1-3.pdf', 3],
+    ['large-1-3-2.pdf', 2],
+    ['large-4-4.pdf', 1],
+    ['large-4-4-2.pdf', 1],
+  ]);
+});
 
 it("the assistant's N-up runs in the worker under the overlay, and Stop ends it at once", async () => {
   await openForTools();

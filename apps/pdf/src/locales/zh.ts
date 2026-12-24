@@ -248,7 +248,6 @@ export default {
   'dialogs.extract.remove': '提取后从本文档中删除这些页面',
   'dialogs.extract.submit': '提取…',
   'dialogs.extract.notCopied': '未从原文档复制：{parts}',
-  'dialogs.extract.pageLabels': '页码标签',
   'dialogs.extract.tags': '结构标签',
   'dialogs.replace.title': '替换页面',
   'dialogs.replace.file': '替换文件',

@@ -111,6 +111,64 @@ describe('reorderPages', () => {
     },
   );
 
+  const sound = (build: typeof buildClassicPdf, kids = '[3 0 R 4 0 R 5 0 R]') =>
+    toLatin1(
+      build(
+        [
+          { num: 1, body: '<< /Type /Catalog /Pages 2 0 R >>' },
+          { num: 2, body: `<< /Type /Pages /Kids ${kids} /Count 3 >>` },
+          { num: 6, body: '[3 0 R 4 0 R 5 0 R]' },
+          ...[3, 4, 5].map((num) => ({ num, body: page(2, (num - 2) * 100) })),
+        ],
+        1,
+      ),
+    );
+  /** A revision that lists only page 4, or calls it free. */
+  const update = (prev: (own: number, old: string) => string, free = false) => {
+    const base = sound(buildClassicPdf);
+    const added = free ? '\n' : `\n4 0 obj\n${page(2, 200)}\nendobj\n`;
+    const own = base.length + added.length;
+    const row = free
+      ? '0000000000 00001 f'
+      : `${String(base.length + 1).padStart(10, '0')} 00000 n`;
+    const old = /startxref\n(\d+)/.exec(base)![1]!;
+    return `${base}${added}xref\n4 1\n${row} \ntrailer\n<< /Size 6 /Root 1 0 R ${prev(own, old)} >>\nstartxref\n${own}\n%%EOF\n`;
+  };
+  const wrongStart = (file: string, start: number) =>
+    file.replace(/startxref\n(\d+)/, (_, at) => `startxref\n${start && Number(at) + start}`);
+  const junk = 'HTTP/1.1 200 OK\r\n\r\n';
+  it.each([
+    ['an update without /Prev', update(() => '')],
+    ['a /Prev that names its own section', update((own) => `/Prev ${own}`)],
+    ['a freed page still in /Kids', update((_, old) => `/Prev ${old}`, true)],
+    ['/Kids that is a reference', sound(buildClassicPdf, '6 0 R')],
+    ['/Encrypt null', sound(buildClassicPdf).replace('/Root 1 0 R', '$& /Encrypt null')],
+    ['startxref 0', wrongStart(sound(buildClassicPdf), 0)],
+    ['a startxref past the table', wrongStart(sound(buildClassicPdf), 5)],
+    ['a startxref past the stream', wrongStart(sound(buildXrefStreamPdf), 5)],
+    ['no startxref', sound(buildClassicPdf).replace(/startxref[^]*$/, '')],
+    ['junk before the header', junk + sound(buildClassicPdf)],
+    ['junk before the header, and a stream', junk + sound(buildXrefStreamPdf)],
+  ])('a file with %s is reordered twice, and its newest section is sound', async (_, file) => {
+    let bytes = fromLatin1(file);
+    for (const widths of [
+      [300, 200, 100],
+      [100, 200, 300],
+    ]) {
+      bytes = await reorderPages(bytes, [2, 1, 0]);
+      const doc = await PdfDocument.open(bytes);
+      expect(doc.allPageInfos().map((p) => Math.round(p.width))).toEqual(widths);
+      doc.dispose();
+      const text = toLatin1(bytes).slice(file.indexOf('%PDF-'));
+      const start = Number(text.slice(text.lastIndexOf('startxref') + 9).split('\n')[1]);
+      expect(text.slice(start)).toMatch(/^(xref|\d+ 0 obj)\n/);
+      if (/[Jj]unk|startxref/.test(_)) {
+        const prev = Number(/\/Prev (\d+)/.exec(text.slice(start))![1]);
+        expect(text.slice(prev)).toMatch(/^(xref|\d+ 0 obj)\n/);
+      }
+    }
+  });
+
   it('flattens a nested page tree and materialises inherited boxes', async () => {
     const pdf = buildClassicPdf(
       [

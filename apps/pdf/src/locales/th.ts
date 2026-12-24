@@ -256,7 +256,6 @@ export default {
   'dialogs.extract.remove': 'ลบหน้าออกจากเอกสารนี้หลังจากแยก',
   'dialogs.extract.submit': 'แยก…',
   'dialogs.extract.notCopied': 'ไม่ได้คัดลอกจากต้นฉบับ: {parts}',
-  'dialogs.extract.pageLabels': 'ป้ายกำกับหน้า',
   'dialogs.extract.tags': 'แท็ก',
   'dialogs.replace.title': 'แทนที่หน้า',
   'dialogs.replace.file': 'ไฟล์สำหรับแทนที่',

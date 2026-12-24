@@ -71,18 +71,26 @@ export class RawPdf {
   private compressed: Map<number, number> | null = null;
   private readonly bodyCache = new Map<number, string | null>();
   private pageNums: number[] | null = null;
+  /** The catalogue, the page tree or a page it names is not in the file as read. */
+  private pagesLost = false;
   /** Highest object number the file has ever used, across all revisions. */
   private highestObj = 0;
 
+  /** `bytes` and `src` are `file` from its header on, where readers count offsets from. */
   private constructor(
+    readonly file: Uint8Array,
     readonly bytes: Uint8Array,
     readonly src: string,
   ) {}
 
-  static async parse(bytes: Uint8Array): Promise<RawPdf | null> {
-    const src = toLatin1(bytes);
-    if (!src.startsWith('%PDF-') && src.indexOf('%PDF-') > 1024) return null;
-    const pdf = new RawPdf(bytes, src);
+  static async parse(file: Uint8Array): Promise<RawPdf | null> {
+    const src = toLatin1(file);
+    const header = src.indexOf('%PDF-');
+    if (header > 1024) return null;
+    const pdf =
+      header > 0
+        ? new RawPdf(file, file.subarray(header), src.slice(header))
+        : new RawPdf(file, file, src);
     return (await pdf.index()) ? pdf : null;
   }
 
@@ -90,21 +98,47 @@ export class RawPdf {
     const { src } = this;
     const at = src.lastIndexOf('startxref');
     const start = at < 0 ? -1 : parseInt(src.slice(at + 9, at + 40).trim(), 10);
-    if (start >= 0) {
-      this.startXref = start;
-      this.usesXrefStream = !matchAt(TABLE, src, start);
-    }
+    if (await this.readFrom(start)) return true;
+    // a wrong or lost startxref: the file ends with its newest section, unless its tail is cut off
+    let last = -1;
+    for (const m of src.matchAll(/(?<=[\r\n])xref\b|(?<!\d)\d+\s+\d+\s+obj\b/g)) last = m.index;
+    if (last !== start && (await this.readFrom(last))) return true;
+    this.begin(start);
+    return this.take(this.scan());
+  }
 
+  private async readFrom(section: number): Promise<boolean> {
+    if (!(section >= 0)) return false;
+    this.begin(section);
+    const trailers = await this.readChain();
+    if (!trailers || !(await this.take(trailers))) return false;
+    // of a protected file the object streams cannot be read
+    if (!this.encrypted) this.pageNumbers();
+    return !this.pagesLost;
+  }
+
+  private begin(section: number): void {
+    this.startXref = section >= 0 ? section : -1;
+    this.usesXrefStream = section >= 0 && !matchAt(TABLE, this.src, section);
+    this.objects.clear();
+    this.bodyCache.clear();
+    this.compressed = null;
+    this.pageNums = null;
+    this.pagesLost = false;
+    this.highestObj = 0;
+  }
+
+  /** What the trailers tell, and the objects in object streams. */
+  private async take(trailers: string[]): Promise<boolean> {
     // Updated files chain trailers and the newest one may carry only /Size
     // and /ID, so each key comes from the newest trailer that has it.
-    const trailers = (await this.readChain()) ?? this.scan();
     const values = (key: string) => trailers.flatMap((t) => this.valueSpan(t, key)?.text ?? []);
     const root = /^(\d+)\s+\d+\s+R\b/.exec(values('Root')[0] ?? '');
     if (!root) return false;
     this.rootNum = parseInt(root[1], 10);
     this.trailerId = values('ID')[0] ?? null;
     this.trailerInfo = values('Info')[0] ?? null;
-    this.encrypted = values('Encrypt').length > 0;
+    this.encrypted = (values('Encrypt')[0] ?? 'null') !== 'null';
 
     // Appended objects must number past every revision the file has, not
     // just the newest one, so /Size takes the maximum of all trailers.
@@ -215,8 +249,6 @@ export class RawPdf {
    */
   private scan(): string[] {
     const { src } = this;
-    this.objects.clear();
-    this.highestObj = 0;
     const lengths = new Map<number, number[]>();
     for (const m of src.matchAll(/(?<!\d)(\d+)\s+\d+\s+obj\s+(\d+)\s+endobj\b/g)) {
       const num = Number(m[1]);
@@ -500,23 +532,27 @@ export class RawPdf {
     const out: number[] = [];
     const root = this.objectBody(this.rootNum);
     const pagesNum = root ? this.dictRef(root, 'Pages') : null;
+    this.pagesLost = pagesNum === null;
     const seen = new Set<number>();
     const visit = (num: number, depth: number): void => {
       if (depth > 64 || seen.has(num)) return;
       seen.add(num);
       const body = this.objectBody(num);
-      if (!body) return;
+      if (!body) {
+        this.pagesLost = true;
+        return;
+      }
       const type = this.dictName(body, 'Type');
       if (type === 'Page') {
         out.push(num);
         return;
       }
-      const kids = this.valueSpan(body, 'Kids');
+      const kids = this.resolve(body, 'Kids');
       if (!kids) {
         if (type === null) out.push(num);
         return;
       }
-      for (const m of kids.text.matchAll(/(\d+)\s+\d+\s+R/g)) {
+      for (const m of kids.matchAll(/(\d+)\s+\d+\s+R/g)) {
         visit(parseInt(m[1], 10), depth + 1);
       }
     };

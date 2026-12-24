@@ -200,8 +200,11 @@ count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`
       The new trailer repeats the `/Info` and the `/ID`, as many readers look in the newest one
       alone and showed no title, author or dates. Nothing is appended to a protected file: PDFium
       moves its pages and writes it whole.
-    - Only where the chain is broken, or an entry does not lead to its object, is the whole file
-      searched for objects, the last of a number winning; what is in a stream's data is stepped over.
+    - Where the chain is broken, an entry does not lead to its object, or the catalogue, the page
+      tree or a page it names is missing, the chain is read from the last section in the file; where
+      that fails too, the whole file is searched for objects, the last of a number winning, and what
+      is in a stream's data is stepped over. The new `/Prev` names the section really read, not a wrong
+      `startxref`. Offsets count from the header, as readers do, and junk before it stays.
     - An assistant's operation asks its gate again once the worker has answered, and its bytes go
       in through the gate's one step (`docs/spec/agent-rpc.md`, Places).
     - What the worker refuses is done again on the page, which words the refusal, unless memory ran
@@ -293,7 +296,9 @@ operation lost one`, `N-up is done on the page where a worker is refused` (or fa
     (`e2e/web/pdf-page-tools.spec.ts`); `a file with a 20 MB attachment, reordered twice and saved,
 grows by the change only`, `a PDF attached uncompressed takes no page from a file with a table that is
 reordered or reversed` (also with a cross-reference stream, and where `startxref` points
-    nowhere) (`tests/engine/reorder.test.ts`); `the title, author and dates stay when pages move and the
+    nowhere), `a file with an update without /Prev is reordered twice, and its newest section is
+sound` (also with a wrong or no `startxref`, junk before the header, a freed page, `/Kids` that
+    is a reference and `/Encrypt null`) (`tests/engine/reorder.test.ts`); `the title, author and dates stay when pages move and the
 PDF is saved: a table` (also a cross-reference stream and a protected file)
     (`tests/app/reverse-pages.test.ts`); `keeps the object that holds the length of a cross-reference
 stream`, `has no object that a later revision freed, and one put to use

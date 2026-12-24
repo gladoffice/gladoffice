@@ -264,7 +264,6 @@ export default {
   'dialogs.extract.remove': 'Seiten nach dem Extrahieren aus diesem Dokument löschen',
   'dialogs.extract.submit': 'Extrahieren…',
   'dialogs.extract.notCopied': 'Nicht aus dem Original übernommen: {parts}',
-  'dialogs.extract.pageLabels': 'Seitenbeschriftungen',
   'dialogs.extract.tags': 'Tags',
   'dialogs.replace.title': 'Seiten ersetzen',
   'dialogs.replace.file': 'Ersatzdatei',

@@ -258,7 +258,6 @@ export default {
   'dialogs.extract.remove': 'De pagina’s na het extraheren uit dit document verwijderen',
   'dialogs.extract.submit': 'Extraheren…',
   'dialogs.extract.notCopied': 'Niet overgenomen uit het origineel: {parts}',
-  'dialogs.extract.pageLabels': 'Paginalabels',
   'dialogs.extract.tags': 'Tags',
   'dialogs.replace.title': 'Pagina’s vervangen',
   'dialogs.replace.file': 'Vervangend bestand',

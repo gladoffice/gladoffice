@@ -258,7 +258,6 @@ export default {
   'dialogs.extract.remove': '抽出後にこのドキュメントからページを削除',
   'dialogs.extract.submit': '抽出…',
   'dialogs.extract.notCopied': '元の文書からコピーされなかったもの：{parts}',
-  'dialogs.extract.pageLabels': 'ページラベル',
   'dialogs.extract.tags': 'タグ',
   'dialogs.replace.title': 'ページを置換',
   'dialogs.replace.file': '置換用ファイル',

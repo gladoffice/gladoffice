@@ -27,7 +27,7 @@ const PDFACTION_LAUNCH = 4;
 type Target = Pick<Bookmark, 'pageIndex' | 'y' | 'uri' | 'file'>;
 
 /** The page and, when the destination sets one, the vertical position, so a rewrite keeps it. */
-function readDest(doc: PdfDocument, dest: number): Target {
+export function readDest(doc: PdfDocument, dest: number): Target {
   const m = doc.m;
   const pageIndex = m.FPDFDest_GetDestPageIndex(doc.handle, dest);
   // hasX, hasY, hasZoom (FPDF_BOOL), then x, y, zoom (float)
