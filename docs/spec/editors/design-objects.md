@@ -187,6 +187,9 @@ a chart opens Edit data` (`mount.test.ts`).
     of the chart from elsewhere (an agent's) while the dialog is open leaves the draft: `typed
 data stays when the chart is changed elsewhere while the dialog is open`
     (`ChartDataDialog.test.ts`).
+    A chart holds at most 1,000 categories and 255 series, as the file does: a larger pasted
+    table is refused with that sentence, never cut, and Switch Row/Column leaves a chart of
+    more than 255 categories as it is.
     "Color single values" opens on when the chart has a point colour and then stays as
     the user sets it while the data is edited.
 - **PPTX:** export writes a real chart part (`addChart`: data in the chart caches, so

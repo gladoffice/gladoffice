@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { OpError } from '@gladoffice/platform/op-catalog'
 import { SHAPE_ID_NOTE } from '../data/shape-id-note'
 import { isShapeId, resolveShapeId } from '../data/shapes'
+import { LIMITS } from '../export/glad-limits'
 import { newImageSource } from '../media/slot'
 import { ELEMENT_ROLES, SECTION_KINDS, type ElementRole } from '../roles'
 import { NUMBER_STYLES } from '../text/list'
@@ -28,14 +29,8 @@ import { FORM_GUIDE } from './form-ops'
 import { color, fill, fontStretch, fontVariation, paragraphs, styleValue } from './op-common'
 import * as strokes from './stroke-fields'
 
-const insets = z
-  .object({
-    l: z.number().min(0),
-    t: z.number().min(0),
-    r: z.number().min(0),
-    b: z.number().min(0),
-  })
-  .strict()
+const gap = z.number().min(0).max(LIMITS.gap)
+const insets = z.object({ l: gap, t: gap, r: gap, b: gap }).strict()
 const strokeStyle = z.enum(['solid', 'dashed', 'dotted', 'dash-dot'])
 const lineCap = z.enum(['none', 'arrow', 'triangle', 'circle', 'square', 'bar'])
 const textStyle = {
@@ -85,13 +80,13 @@ const SETTABLE = {
     .describe('Text box options › Autofit: shrink text on overflow, or the box follows its text'),
   wrap: z.boolean(),
   columns: z.number().int().min(1).max(16),
-  columnGap: z.number().min(0).describe('px'),
+  columnGap: gap.describe('px'),
   insets,
-  bulletChar: z.string().min(1).max(4),
+  bulletChar: z.string().regex(/^[\s\S]$/u, 'one character'),
   bulletColor: color,
   bulletSize: z.number().min(25).max(400).describe('% of the text'),
   numberStyle: z.enum(NUMBER_STYLES as [NumberStyle, ...NumberStyle[]]),
-  numberStart: z.number().int().min(1),
+  numberStart: z.number().int().min(1).max(LIMITS.numberStart),
   vertical: z.enum(['vert', 'vert270', 'stacked']),
   // shapes and lines
   shapeId: z

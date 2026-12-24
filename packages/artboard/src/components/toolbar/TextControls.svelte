@@ -52,6 +52,7 @@
   import SliderRow from './SliderRow.svelte'
   import { BULLETS, NUMBER_STYLES, formatNumber } from '../../text/list'
   import { resolveKind } from '../../export/html/kind'
+  import { LIMITS } from '../../export/glad-limits'
   import {
     FONT_PX_MAX,
     FONT_PX_MIN,
@@ -641,12 +642,18 @@
           <input
             type="number"
             min="1"
+            max={LIMITS.numberStart}
             class="number-input artboard-number"
             data-command="toolbar.text.Bullets and numbering"
             data-list-field="start"
             value={tx.numberStart ?? 1}
             onchange={(e) =>
-              set({ numberStart: Math.max(1, Math.round(Number(e.currentTarget.value) || 1)) })}
+              set({
+                numberStart: Math.min(
+                  Math.max(1, Math.round(Number(e.currentTarget.value) || 1)),
+                  LIMITS.numberStart,
+                ),
+              })}
           /></label
         >
       {/if}

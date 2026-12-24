@@ -2,6 +2,7 @@
 // From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
 import type { ArtboardDocument, CanvasElement, DocKind, Page } from '../types'
 import { resolveKind } from '../export/html/kind'
+import { LIMITS } from '../export/glad-limits'
 import { isVideoCategory } from '@gladoffice/platform/video-categories'
 
 /** a deck's page px an inch: a slide px is 6350 EMU (PowerPoint's), an inch 914400 */
@@ -251,6 +252,10 @@ export function showOrder(
   return [...new Set(show.pages.flatMap((p) => (index.has(p) ? [index.get(p)!] : [])))]
 }
 
+/** the height of a page that holds content down to `bottom`, or the tallest a file keeps */
+export const pageHeightTo = (bottom: number): number =>
+  Math.min(Math.ceil(bottom), LIMITS.pageHeight)
+
 /**
  * A website's fixed page grows to hold what is placed below its end (a page laid out
  * automatically grows by itself): there is no op to set a page's height, so a site built
@@ -262,7 +267,7 @@ export function growSitePages(doc: ArtboardDocument): void {
   for (const page of doc.pages) {
     if (page.autoLayout || !page.elements.length) continue
     const bottom = Math.max(...page.elements.map((el) => el.y + el.height))
-    if (bottom > pageHeight(doc, page)) page.height = Math.ceil(bottom)
+    if (pageHeightTo(bottom) > pageHeight(doc, page)) page.height = pageHeightTo(bottom)
   }
 }
 
