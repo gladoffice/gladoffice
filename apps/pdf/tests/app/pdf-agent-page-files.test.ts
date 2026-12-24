@@ -128,6 +128,33 @@ it('PDF agent refuses attachments that are not readable PDFs without a change', 
   expect(await toolNames(agent)).not.toContain('pdf_pages_insert_file');
 });
 
+it('PDF agent moves the pages of an assemble-only PDF and is offered no other edit', async () => {
+  const locked = await PdfDocument.open(await textPdf());
+  encryptDocument(locked, {
+    userPassword: '',
+    ownerPassword: 'owner',
+    permissions: PERMISSION.ASSEMBLE,
+  });
+  const bytes = locked.save();
+  locked.dispose();
+  agent = await openAgent(bytes, {
+    readAttachment: attachments('other.pdf', await numberedPages(1)),
+  });
+  const names = await toolNames(agent);
+  expect(names).toEqual(
+    expect.arrayContaining(['pdf_pages_rotate', 'pdf_pages_insert_file', 'pdf_pages_replace']),
+  );
+  for (const name of ['pdf_pages_resize', 'pdf_pages_crop', 'pdf_text_replace', 'pdf_read_pages'])
+    expect(names).not.toContain(name);
+  const [moved, refused] = await send(agent, 'run', [
+    call('pdf_pages_reverse', {}),
+    call('pdf_text_replace', { page: 1, find: 'one', replacement: 'x' }),
+  ]);
+  expect(moved).toMatchObject({ ok: true, value: { mutated: true } });
+  expect(refused).toMatchObject({ ok: false });
+  expect(historyStore.getState().past).toHaveLength(1);
+});
+
 it('PDF agent refuses pages of an attached PDF that does not allow copying', async () => {
   const locked = await PdfDocument.open(await textPdf());
   encryptDocument(locked, {

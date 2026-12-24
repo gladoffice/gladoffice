@@ -1,5 +1,5 @@
 {
-  "api": 1,
+  "api": 2,
   "catalogues": {
     "element_roles": [
       "title",
@@ -3334,6 +3334,7 @@
             "items": {
               "type": "string"
             },
+            "maxItems": 1000,
             "minItems": 1,
             "required": true,
             "type": "array"
@@ -3488,6 +3489,7 @@
               },
               "type": "object"
             },
+            "maxItems": 255,
             "minItems": 1,
             "required": true,
             "type": "array"
@@ -3496,9 +3498,13 @@
             "type": "boolean"
           },
           "title": {
-            "type": [
-              "string",
-              "null"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "type": {
@@ -7491,6 +7497,7 @@
             "items": {
               "type": "string"
             },
+            "maxItems": 1000,
             "minItems": 1,
             "type": "array"
           },
@@ -7630,6 +7637,7 @@
               },
               "type": "object"
             },
+            "maxItems": 255,
             "minItems": 1,
             "type": "array"
           },
@@ -7643,9 +7651,13 @@
             "type": "boolean"
           },
           "title": {
-            "type": [
-              "string",
-              "null"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "type": {
@@ -7822,6 +7834,7 @@
                     "type": "number"
                   },
                   "size": {
+                    "maximum": 500,
                     "required": true,
                     "type": "number"
                   }
@@ -7843,6 +7856,7 @@
               {
                 "properties": {
                   "distance": {
+                    "maximum": 2000,
                     "minimum": 0,
                     "required": true,
                     "type": "number"
@@ -7926,6 +7940,7 @@
           "softEdge": {
             "anyOf": [
               {
+                "maximum": 500,
                 "type": "number"
               },
               {
@@ -19793,7 +19808,7 @@
             "anyOf": [
               {
                 "maximum": 9007199254740991,
-                "minimum": 1,
+                "minimum": 3,
                 "type": "integer"
               },
               {
@@ -35709,11 +35724,14 @@
     "open_in_office",
     "option_ignored",
     "other_sheets_not_exported",
+    "pages_scaled",
     "parse",
     "password_removed",
     "pdf_export",
     "pictures_dropped",
     "pictures_not_converted",
+    "redacted_fields_and_notes",
+    "redacted_page_became_picture",
     "redacted_text_elsewhere",
     "reference_mismatch",
     "save_notice",

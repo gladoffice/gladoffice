@@ -25,6 +25,7 @@ export default {
   'Paste data': 'データを貼り付け',
   'No table on the clipboard': 'クリップボードに表が見つかりません',
   // ── canvas
+  'Cells left empty, as they hold no number: {count}': '数値がないため空欄にしたセル：{count}',
   'Your page is empty': 'このページは空です',
   'Press T for text, R for a rectangle — or drop an image here':
     'Tキーでテキスト、Rキーで長方形を追加できます。画像をここにドロップしても追加できます',
@@ -1552,6 +1553,15 @@ export default {
   Calligraphy: 'カリグラフィー',
   Decorative: '装飾',
   // ── export notices (docs/spec/fonts.md, Exports)
+  'This text is too long for a QR code': 'このテキストはQRコードには長すぎます',
+  'A chart holds at most 1,000 categories and 255 series':
+    '1つのグラフに含められるのは、カテゴリ1,000件と系列255件までです',
+  'Pages scaled to fit slides of 1 to 56 inches':
+    '1～56インチのスライドに収まるようにページを拡大縮小しました',
+  'A PowerPoint chart holds at most 255 series':
+    'PowerPointの1つのグラフに含められる系列は255件までです',
+  'Left out or reset, as the .glad format cannot hold them (values): {count}':
+    '.glad形式で保持できないため、省略またはリセットした値：{count}',
   'Exported. Not embedded, so other devices may show another font: {fonts}':
     'エクスポートしました。埋め込まれていないため、他のデバイスでは別のフォントで表示される場合があります: {fonts}',
   'Exported. Text in {fonts} is part of the page image, not selectable text':

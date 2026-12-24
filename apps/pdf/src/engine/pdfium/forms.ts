@@ -8,7 +8,8 @@ import { readAnnotRect, writeAnnotRect, type Rect } from './links';
 import { ANNOT, newAnnotName } from './annots';
 import { defaultAppearance } from './annot-fields';
 import type { Base14 } from './objects';
-import { appearanceOf, noteUndrawnText } from './undrawn-text';
+import { appearanceOf, drawnFully, noteUndrawnText } from './undrawn-text';
+import { formattedNumber } from '../forms/number-format';
 
 export const FIELD = {
   UNKNOWN: 0,
@@ -47,6 +48,8 @@ const DA_FONT: Record<Base14, number> = {
   'Times-Bold': 9,
   'Times-Italic': 11,
 };
+/** PDFium's FPDF_ANNOT_AACTION_* event codes. */
+export const AACTION = { KEYSTROKE: 12, FORMAT: 13, VALIDATE: 14, CALCULATE: 15 } as const;
 const MK_BORDER = 0;
 const MK_BACKGROUND = 1;
 
@@ -118,6 +121,13 @@ export interface FieldPatch {
 
 function str(doc: PdfDocument, annot: number, key: string): string {
   return readUtf16(doc.m, (buf, len) => doc.m.FPDFAnnot_GetStringValue(annot, key, buf, len));
+}
+
+export function fieldScript(doc: PdfDocument, annot: number, event: number): string {
+  const m = doc.m;
+  return readUtf16(m, (buf, len) =>
+    m.FPDFAnnot_GetFormAdditionalActionJavaScript(doc.form, annot, event, buf, len),
+  ).trim();
 }
 
 /** Keep a font resource in /DA when zero asks PDFium to size the text automatically. */
@@ -448,19 +458,51 @@ function* widgetsOf(doc: PdfDocument, field: number) {
 const setValue = (doc: PdfDocument, annot: number, value: string): boolean =>
   withUtf16(doc.m, value, (p) => doc.m.EPDFAnnot_SetFormFieldValue(doc.form, annot, p));
 
-/** Draw one widget; `typed`: what it shows is new, not from the file. */
-function drawField(doc: PdfDocument, pageIndex: number, annot: number, typed: boolean): void {
+/**
+ * Draw one widget; `typed`: what it shows is new, not from the file; `formatted`: as its number
+ * format shows it.
+ */
+function drawField(
+  doc: PdfDocument,
+  pageIndex: number,
+  annot: number,
+  typed: boolean,
+  formatted = false,
+): void {
   const m = doc.m;
   m.EPDFAnnot_GenerateFormFieldAP(annot);
   const field = readField(doc, annot, 0);
-  const { type, flags, value, options = [], fontSize } = field;
+  const { type, flags, options = [], fontSize } = field;
+  // PDFium draws no text object in a font that neither the field nor the form defines
+  if (field.value && type === FIELD.TEXTFIELD && !/^BT$/m.test(appearanceOf(doc, annot))) {
+    const color = field.textColor ?? { r: 0, g: 0, b: 0 };
+    setDefaultAppearance(doc, annot, DA_FONT.Helvetica, fontSize ?? 0, color);
+    m.EPDFAnnot_GenerateFormFieldAP(annot);
+  }
+  let value = formatted
+    ? formattedNumber(field.value, fieldScript(doc, annot, AACTION.FORMAT))
+    : field.value;
+  const comb = !!(flags & FIELD_FLAG.COMB);
+  // the limit counts what is typed, not what the format draws
+  const limit = value !== field.value && !comb ? field.maxLen : undefined;
   const note = { pageIndex, size: fontSize ?? 0, typed };
   const render = (target: number, text: string) => {
+    if (limit) m.EPDFAnnot_SetNumberValue(target, 'MaxLen', Math.max(limit, text.length));
     setValue(doc, target, text);
     m.EPDFAnnot_GenerateFormFieldAP(target);
     setValue(doc, target, storedValue(field));
+    if (limit) m.EPDFAnnot_SetNumberValue(target, 'MaxLen', limit);
   };
   if (value !== storedValue(field)) render(annot, value);
+  // cut all the same: a comb has no more cells, or the limit is one the field inherits
+  if (
+    value !== field.value &&
+    (comb || !/\P{ASCII}/u.test(value)) &&
+    !drawnFully(appearanceOf(doc, annot), value)
+  ) {
+    value = field.value;
+    render(annot, value);
+  }
   if (type === FIELD.LISTBOX) {
     const rows = appearanceOf(doc, annot).match(/^BT$/gm)?.length ?? 0;
     const top = withAlloc(m, 4, (p) =>
@@ -477,20 +519,20 @@ function drawField(doc: PdfDocument, pageIndex: number, annot: number, typed: bo
         ? 'line'
         : flags & FIELD_FLAG.MULTILINE
           ? 'lines'
-          : flags & FIELD_FLAG.COMB
+          : comb
             ? 'comb'
             : 'line';
     noteUndrawnText(doc, annot, { ...note, text: value, layout, render });
   }
 }
 
-/** Draw what every field holds, except in those with text still to be drawn. */
+/** Draw what every field shows, except in those with text still to be drawn. */
 export function redrawFields(doc: PdfDocument): void {
   const drawn = new Set<number>([FIELD.TEXTFIELD, FIELD.COMBOBOX, FIELD.LISTBOX]);
   for (const { pageIndex, field } of allFields(doc))
     withWidget(doc, pageIndex, field.index, (annot) => {
       if (drawn.has(field.type) && !doc.undrawnText.has(doc.m.EPDFAnnot_GetObjectNumber(annot)))
-        drawField(doc, pageIndex, annot, false);
+        drawField(doc, pageIndex, annot, false, true);
     });
 }
 

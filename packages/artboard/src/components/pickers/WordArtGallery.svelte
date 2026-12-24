@@ -2,6 +2,7 @@
 <script lang="ts">
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
+  import { fontStack } from '@gladoffice/fonts/fallback'
   import { themeOf } from '../../utils/theme'
   import { WORDART, wordArtLook } from '../../text/wordArt'
 
@@ -28,7 +29,7 @@
       title="{t('WordArt')} {i + 1}"
       aria-label="{t('WordArt')} {i + 1}"
       class="look"
-      style:font-family="'{theme.fonts.major}', sans-serif"
+      style:font-family={fontStack(theme.fonts.major)}
       style:color={look.color}
       style:-webkit-text-stroke={look.strokeWidth
         ? `${look.strokeWidth}px ${look.strokeColor}`

@@ -10,9 +10,10 @@ function fail(): never {
 class Output {
   private bytes = new Uint8Array(4096);
   private length = 0;
+  constructor(private limit = LIMIT) {}
   add(values: Uint8Array | number[]): void {
     const next = this.length + values.length;
-    if (next > LIMIT) fail();
+    if (next > this.limit) fail();
     if (next > this.bytes.length) {
       const grown = new Uint8Array(Math.min(LIMIT, Math.max(next, this.bytes.length * 2)));
       grown.set(this.bytes);
@@ -35,6 +36,7 @@ const stripWhitespace = (text: string) =>
 export function decodeFormContent(
   pdf: CanonicalPdf,
   object: ReturnType<CanonicalPdf['object']>,
+  limit = LIMIT,
 ): string {
   const resolve = (value: Value): Value =>
     value.kind === 'ref' ? pdf.object(value.num).value : value;
@@ -45,7 +47,7 @@ export function decodeFormContent(
   const resolved = parameters ? resolve(parameters) : undefined;
   const parms = resolved?.kind === 'array' ? resolved.items : resolved ? [resolved] : [];
   let bytes = object.stream ?? fail();
-  if (bytes.length > LIMIT || list.length > 8) fail();
+  if (bytes.length > limit || list.length > 8) fail();
   for (let index = 0; index < list.length; index++) {
     const item = resolve(list[index]),
       settings = parms[index] ? resolve(parms[index]) : undefined;
@@ -60,7 +62,7 @@ export function decodeFormContent(
     switch (item.raw) {
       case '/Fl':
       case '/FlateDecode': {
-        const out = new Output(),
+        const out = new Output(limit),
           inflater = new Unzlib((chunk) => out.add(chunk));
         for (let offset = 0; offset < bytes.length; offset += 4096)
           inflater.push(bytes.subarray(offset, offset + 4096), offset + 4096 >= bytes.length);

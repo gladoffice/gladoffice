@@ -73,7 +73,7 @@ export default {
   'ribbon.convert.toPowerPoint': 'In PowerPoint',
   'ribbon.convert.toImages': 'In immagini',
   'ribbon.convert.toText': 'In testo',
-  'ribbon.convert.ocr': 'Recognize text',
+  'ribbon.convert.ocr': 'Riconosci testo',
   'ribbon.convert.extractImages': 'Estrai immagini',
   'ribbon.convert.extractText': 'Estrai testo',
   'ribbon.review.highlight': 'Evidenzia',
@@ -224,6 +224,8 @@ export default {
   'dialogs.error.unsupportedSecurity': '"{name}" utilizza un gestore di sicurezza non supportato.',
   'dialogs.error.outOfMemory':
     '"{name}" è troppo grande per essere aperto con la memoria disponibile. Chiudi le altre schede e riprova.',
+  'dialogs.error.tooLarge':
+    'Il risultato sarebbe troppo grande per essere salvato, quindi non è stato modificato nulla. Dividi il PDF e riprova con le sue parti.',
   'dialogs.error.unexpected': "Impossibile completare l'operazione. Riprova.",
   'dialogs.error.copyNotAllowed':
     'I permessi di questo PDF non consentono di copiarne le pagine senza la password del proprietario.',
@@ -385,8 +387,11 @@ export default {
     'Rimuove tutti gli oggetti di testo e vettoriali da quelle pagine in modo che nulla possa essere recuperato, a scapito del testo ricercabile.',
   'dialogs.applyRedactions.submit': 'Applica',
   'dialogs.applyRedactions.done': '{count} oscuramento/i applicato/i.',
+  'dialogs.applyRedactions.pictures':
+    'Conversione in immagini, perché andava rimosso del testo nascosto o altro oltre a testo semplice e linee (Riconosci testo le rende di nuovo ricercabili): pagine: {pages}',
+  'dialogs.applyRedactions.removed': 'Rimossi anche campi del modulo e commenti: {items}',
   'dialogs.applyRedactions.elsewhere': 'Il testo oscurato è ancora presente in: {places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': 'Ricerca non eseguita in: {places}',
   'dialogs.removeMetadata.signed':
     'Questo PDF è firmato digitalmente. La rimozione dei metadati riscrive l’intero file e invalida le firme.',
   'dialogs.createId.title': 'Nuovo ID digitale',
@@ -676,6 +681,8 @@ export default {
   'protect.certifyHint': 'Certifica il documento e limita le modifiche successive.',
   'protect.redactTextHint': "Trascina sul testo per segnarlo per l'oscuramento.",
   'protect.redactAreaHint': "Trascina un riquadro per segnare un'area per l'oscuramento.",
+  'protect.redactScan':
+    'Il testo di questa pagina è nascosto o si trova sotto un’immagine, quindi qui non si può usare Segna testo. Usa Segna area e disegna un riquadro sulle parole.',
   'signatures.none': 'Questo documento non contiene firme digitali.',
   'signatures.status.valid': 'Firma valida',
   'signatures.status.modified': 'Documento modificato dopo la firma',

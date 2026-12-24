@@ -285,7 +285,7 @@ export function createDocumentEffects(
         if (e.shiftKey && e.key === 'F3' && editor && canEdit) {
           e.preventDefault()
           const target = getActiveSubEditor() ?? editor
-          applyCase(target, nextCaseMode(selectionText(target)))
+          applyCase(target, nextCaseMode(selectionText(target)), editor)
         }
         // Clear character formatting ⌃␣ (Word uses Ctrl+Space on both platforms)
         if (e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && e.code === 'Space' && canEdit) {

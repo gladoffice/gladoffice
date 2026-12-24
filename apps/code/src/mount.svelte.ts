@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { flushSync, mount, unmount } from 'svelte'
+import type { EditorState } from '@codemirror/state'
 import { EditorView } from '@codemirror/view'
-import { redo, undo } from '@codemirror/commands'
+import { redo, undo, undoDepth } from '@codemirror/commands'
 import {
   decodeText,
   decodeTextAs,
@@ -133,6 +134,14 @@ export async function mountEditor(
     return text
   }
   let edited = false
+  // the editor before the first edit since the file on disk: once every edit is undone, a Save
+  // keeps the file's own bytes, encoding and breaks
+  let untouched: EditorState | undefined
+  const allUndone = () =>
+    !!untouched &&
+    !!view?.state.doc.eq(untouched.doc) &&
+    view.state.lineBreak === untouched.lineBreak &&
+    undoDepth(view.state) === undoDepth(untouched)
   // the text's revision for the shell: one more on every change, an undo or an encoding chosen
   // included (docs/spec/shell.md, Save state)
   const edits = documentEdits(context)
@@ -151,7 +160,7 @@ export async function mountEditor(
   // what the last save() wrote, for saved()
   let written = read
   const keepsOriginal = () =>
-    !!original && !edited && (!encodingChosen || write.encoding === read.encoding)
+    !!original && (!edited || allUndone()) && (!encodingChosen || write.encoding === read.encoding)
   const diskReader = () => original && context.platform.files?.diskReader?.(original.id)
   // a version or the file on disk, read as the editor reads its file: in its legacy encoding,
   // or, when it is no longer in the one the file has now (saved as UTF-8 since), detected
@@ -179,10 +188,11 @@ export async function mountEditor(
     unsaved: false,
     /** a failed export (docs/spec/quality.md, Bug reports): until the next edit or export */
     failure: null as { message: string; error: unknown } | null,
-    onEdit() {
+    onEdit(before: EditorState) {
       stale = true
       props.failure = null
-      if (!edited) edited = true
+      if (!edited) untouched = before
+      edited = true
       props.canReopen = false
       props.unsaved = true
       edits.changed(COMPARED)
@@ -452,6 +462,7 @@ export async function mountEditor(
     },
     saved(file: OfficeFile, savedRev?: number) {
       original = file
+      untouched = undefined
       name = file.name
       // A change made while the shell wrote this file is not in it (an undo or an encoding
       // chosen included): stay edited, so the next save writes it.
@@ -460,9 +471,9 @@ export async function mountEditor(
           ? textNow() !== decodeTextAs(file.bytes, written.encoding).text
           : savedRev !== edits.rev
       // the file on disk is now in the encoding that was written, and the next Save writes it
-      // again unless another one was chosen while it was written
+      // again unless another one was chosen meanwhile or the file went back as it was read
+      if (!edited && written !== read) write = { ...written }
       read = written
-      if (!edited) write = { ...written }
       encodingChosen &&= edited
       props.encoding = read.encoding
       props.bom = read.bom

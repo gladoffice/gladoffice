@@ -111,7 +111,9 @@ describe('design write', () => {
     expect(seeds(await readGladFile(file))).toContain(33686)
     const check = await run(['design', 'check', file, '--json'])
     const issues = check.json().detail.issues as { code: string }[]
-    expect(issues.filter((i) => i.code === 'value_reset')).toEqual([])
+    // the write names what it leaves out, so the file alone would not show it
+    const told = [...issues, ...((r.json().warnings ?? []) as { code: string }[])]
+    expect(told.filter((i) => i.code === 'value_reset')).toEqual([])
   })
 
   it('design write ignores an unknown field with a warning that names the right one', async () => {

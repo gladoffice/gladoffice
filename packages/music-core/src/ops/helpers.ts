@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Shared helpers of the music ops (../ops.ts): finding targets, voice lists, durations, chords, paste.
 import { didYouMean, OpError } from '@gladoffice/platform/op-catalog'
-import { barMisfit, lonePairs, MAX_BARS, MAX_TEMPO_AT } from '../file'
+import { barMisfit, MAX_BARS, MAX_TEMPO_AT } from '../file'
 import {
   TICKS_PER_WHOLE,
   VOICE_NUMBERS,
@@ -9,6 +9,7 @@ import {
   barSteps,
   clone,
   durationTicks,
+  loosePair,
   rests,
   sectionContexts,
   timeVoice,
@@ -468,6 +469,24 @@ export function resizeDrums(doc: MusicDoc): void {
   }
 }
 
+/** Where each two-note tremolo that has no second note is, by its first note. */
+export function loosePairs(doc: MusicDoc): Map<NoteEvent, string> {
+  const out = new Map<NoteEvent, string>()
+  for (const section of doc.sections)
+    section.bars.forEach((bar, b) => {
+      for (const events of Object.values(bar.notes)) {
+        if (!events.some((e) => e.trem?.pair)) continue
+        for (const voice of voicesIn(events)) {
+          const own = voiceEvents(events, voice)
+          own.forEach((event, i) => {
+            if (loosePair(own, i)) out.set(event, `${section.name} bar ${b + 1} note ${i + 1}`)
+          })
+        }
+      }
+    })
+  return out
+}
+
 /** Every bar's length and time signature, by bar. */
 export function barSigs(doc: MusicDoc): Map<Bar, BarContext> {
   const out = new Map<Bar, BarContext>()
@@ -492,9 +511,8 @@ const beatCount = (ticks: number, timeSig: BarContext['timeSig']) => {
  * and lose chords past their beats (docs/spec/music.md, Bar integrity). A mid-bar tempo
  * the new length leaves at or past the bar's end refuses the op: moving it would change
  * where the music speeds up or slows down, and the file cannot hold it (format-ops.md).
- * A two-note tremolo that lost its second note goes on as a one-note tremolo. Then every bar
- * is checked as the reader checks it (`barMisfit`): an op never leaves a score that does not
- * open again.
+ * Then every bar is checked as the reader checks it (`barMisfit`): an op never leaves a
+ * score that does not open again.
  */
 export function refillChanged(doc: MusicDoc, before: Map<Bar, BarContext>): void {
   for (const section of doc.sections)
@@ -504,10 +522,6 @@ export function refillChanged(doc: MusicDoc, before: Map<Bar, BarContext>): void
       const where = `${section.name} bar ${b + 1}`
       if (old && (old.ticks !== context.ticks || old.timeSig[0] !== context.timeSig[0]))
         refill(where, bar, context)
-      for (const event of Object.values(bar.notes).flatMap(lonePairs)) {
-        const { pair: _pair, ...single } = event.trem!
-        event.trem = single
-      }
       if ((bar.tempoAt?.length ?? 0) > MAX_TEMPO_AT)
         throw new OpError(
           `${where}: a bar keeps at most ${MAX_TEMPO_AT} tempo changes`,

@@ -24,8 +24,9 @@ export interface DecorationActionGuard extends DocumentOpGuard {
 }
 
 function captureDecorationAction(guard: DecorationActionGuard): () => void {
-  const owner = guard.document ?? documentStore.getState().doc;
+  let owner = guard.document;
   return () => {
+    owner ??= documentStore.getState().doc ?? undefined;
     if (
       !owner ||
       owner.isDisposed ||

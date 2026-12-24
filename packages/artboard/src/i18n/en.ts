@@ -53,6 +53,8 @@ export const en = {
   // ── paste a table and chart data (docs/spec/conversions.md, Slides and Design)
   'Paste data': 'Paste data',
   'No table on the clipboard': 'No table on the clipboard',
+  'Cells left empty, as they hold no number: {count}':
+    'Cells left empty, as they hold no number: {count}',
   // ── canvas
   'Your page is empty': 'Your page is empty',
   'Press T for text, R for a rectangle — or drop an image here':
@@ -580,6 +582,13 @@ export const en = {
   'Copy a style first': 'Copy a style first',
   'Page deleted': 'Page deleted',
   // ── export
+  'This text is too long for a QR code': 'This text is too long for a QR code',
+  'A chart holds at most 1,000 categories and 255 series':
+    'A chart holds at most 1,000 categories and 255 series',
+  'Pages scaled to fit slides of 1 to 56 inches': 'Pages scaled to fit slides of 1 to 56 inches',
+  'A PowerPoint chart holds at most 255 series': 'A PowerPoint chart holds at most 255 series',
+  'Left out or reset, as the .glad format cannot hold them (values): {count}':
+    'Left out or reset, as the .glad format cannot hold them (values): {count}',
   'Exported. Not embedded, so other devices may show another font: {fonts}':
     'Exported. Not embedded, so other devices may show another font: {fonts}',
   'Exported. Text in {fonts} is part of the page image, not selectable text':

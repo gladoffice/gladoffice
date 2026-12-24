@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Score assembly: source-order parts, staff-local voices and shared bar context. */
+import { cutText } from '@gladoffice/platform/cut-text'
 import {
   barTicks,
   defaultMaster,
@@ -7,6 +8,9 @@ import {
   defaultParams,
   eventPitches,
   sectionContexts,
+  loosePair,
+  voiceEvents,
+  voicesIn,
   type Bar,
   type MusicDoc,
   type TimeSig,
@@ -22,7 +26,7 @@ import {
   keptBarline,
   keptOther,
 } from './musicxml-keep'
-import { lonePairs, MAX_BARS, MAX_TRACKS, parseMusicFile, serialize } from '../file'
+import { MAX_BARS, MAX_TRACKS, parseMusicFile, serialize } from '../file'
 import { applyImportMix } from './import-mix'
 import { parseKey, transposeChord } from '../theory'
 import { trackClef } from '../tracks'
@@ -213,7 +217,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
     meta: { title, ...readIdentification(root) },
     global: { bpm: 100, key: 'C major', timeSig: [4, 4] },
     seed: 1,
-    sections: [{ id: 'score', name: title.slice(0, 80), bars }],
+    sections: [{ id: 'score', name: cutText(title, 80), bars }],
     form: ['score'],
     tracks: [],
     master: defaultMaster(),
@@ -238,7 +242,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
         }
         const track: Track = {
           id: `track${doc.tracks.length + 1}`,
-          name: name.slice(0, 80),
+          name: cutText(name, 80),
           kind: 'notes',
           instrument: { preset, params: defaultParams(preset) },
           mix: defaultMix(),
@@ -865,10 +869,15 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
   closeOpenHairpins(bars, report)
   // a two-note tremolo whose second note is not in its voice and bar plays as written
   for (const bar of bars)
-    for (const event of Object.values(bar.notes).flatMap(lonePairs)) {
-      delete event.trem
-      report.push({ kind: 'dropped', what: 'two-note tremolo without its second note' })
-    }
+    for (const events of Object.values(bar.notes))
+      for (const voice of voicesIn(events)) {
+        const own = voiceEvents(events, voice)
+        own.forEach((event, i) => {
+          if (!loosePair(own, i)) return
+          delete event.trem
+          report.push({ kind: 'dropped', what: 'two-note tremolo without its second note' })
+        })
+      }
   // a staff's bass, alto or tenor clef is kept, a treble clef where the clef chosen from the
   // notes would differ (Tracks › Clef)
   for (const part of parts)

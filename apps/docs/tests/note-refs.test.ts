@@ -158,6 +158,13 @@ describe('editNoteText', () => {
     expect(editNoteText(original, 'ibid.', 'id.', false).note.text).toBe('id. id.')
   })
 
+  it('replaces the matched letters after a letter that grows in lower case', () => {
+    const original = { id: '1', text: 'İİİ Alpha beta', richParas: [[{ text: 'İİİ Alpha beta' }]] }
+    const { note } = editNoteText(original, 'alpha', 'X', false)
+    expect(note.text).toBe('İİİ X beta')
+    expect(note.richParas![0]![0]!.text).toBe('İİİ X beta')
+  })
+
   it('patches display runs in place, keeping the formatting of the run the match starts in', () => {
     const { note } = editNoteText(
       {

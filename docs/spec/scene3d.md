@@ -247,7 +247,10 @@ Operations are plain JSON and are the only way to change a document: the editor'
 edits, undo and redo, the AI and the CLI all use them. `apply` runs a batch as one undo
 step; a bad operation rejects the whole batch with an error that names its index, the
 reason and the usage, and leaves the document unchanged. Each operation records what it
-needs to undo itself (inverse operations, or the detached object for a removal).
+needs to undo itself (inverse operations, or the detached object for a removal). The described
+tree rounds light, camera and transform values; an operation changes only the values that differ
+from what is described, so the others keep the full precision they were read with (also when a value is typed exactly as shown), as does a
+value brought back by undo.
 
 | Operation   | Fields                                                      | Does                                                                         |
 | ----------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------- |
@@ -444,6 +447,7 @@ Acceptance (`packages/scene3d-core/tests/doc*.test.ts`):
 
 - `a new document adds every primitive resting on the ground`
 - `each operation undoes and redoes to the same described tree`
+- `a value nobody changed keeps its full precision, and undo brings back the exact one`
 - `a batch with a bad operation changes nothing and names the operation`
 - `move keeps the world transform under a new parent`
 - `set rebuilds a primitive's geometry from its parameters`

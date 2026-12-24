@@ -267,9 +267,12 @@ async function warnUnsavedInputs(current: OpenScope): Promise<void> {
   }
 }
 
+/** A warning of the running command, from a module that has no context of it. */
+export const warnRunning = (warning: Warning): void => scope.getStore()?.warn(warning)
+
 /** The change being written ends the file's digital signature (docs/spec/conversions.md, 11, A signed file). */
 export function warnSignatureRemoved(path: string): void {
-  scope.getStore()?.warn({
+  warnRunning({
     code: 'signature_removed',
     message: `${path} is written without its digital signature, which the change ended`,
   })

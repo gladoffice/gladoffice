@@ -1097,7 +1097,7 @@ describe('saving and the unsaved state', () => {
   it('a deck opened from PowerPoint exports PowerPoint onto its own file, keeping what it cannot edit', async () => {
     // a chart the editor shows as a picture is still a chart in the file (pptx-mapping.md):
     // Export › PowerPoint writes through the same save onto the original as Save does
-    const save = vi.fn(async () => ({ bytes: pptxStub('onto the original'), skipped: 0 }))
+    const save = vi.fn(async () => ({ bytes: pptxStub('onto the original'), skipped: 2 }))
     const toPptx = vi.fn(async () => ({ bytes: pptxStub('a new file'), skipped: 0 }))
     const ctx = context({
       toPptx,
@@ -1121,6 +1121,10 @@ describe('saving and the unsaved state', () => {
     expect(save).toHaveBeenCalledTimes(1)
     expect(toPptx).not.toHaveBeenCalled()
     expect(pptxPayload(file.bytes)).toBe('onto the original')
+    // the dialog's toast goes to whoever asked for the file
+    expect(file).toMatchObject({
+      notices: ['2 elements could not be exported to PowerPoint'],
+    })
     handle.dispose()
   })
 

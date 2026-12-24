@@ -31,9 +31,9 @@ describe('music ops and two-note tremolos', () => {
     ['a rest between', [{ op: 'insertNote', ...at, note: 2, pitch: null, dur: '4' }]],
     ['2/4 time', [{ op: 'setGlobal', timeSig: [2, 4] }]],
     ['a bar in 2/4', [{ op: 'setBar', ...at, timeSig: [2, 4] }]],
-  ])('music ops %s leaves a one-note tremolo and a score that opens', (_, ops) => {
+  ])('music ops %s leaves a plain note and a score that opens', (_, ops) => {
     const doc = undoable(score([note(2, 72, pair), note(2, 76)]), ops)
-    expect(trems(doc)[0]).toEqual({ marks: 3 })
+    expect(trems(doc)[0]).toBeUndefined()
   })
 
   it('music ops keep a two-note tremolo whose notes stay together', () => {
@@ -56,7 +56,7 @@ describe('music ops and two-note tremolos', () => {
   it('music ops a two-note tremolo never takes the first note of the next one', () => {
     const doc = score([note(4, 72, pair), note(4, 76), note(4, 72, pair), note(4, 76)])
     const cut = undoable(doc, [{ op: 'setNote', ...at, note: 1, dur: '2' }])
-    expect(trems(cut)).toEqual([{ marks: 3 }, pair, undefined])
+    expect(trems(cut)).toEqual([undefined, pair, undefined])
   })
 
   it('music ops setExpression refuses a two-note tremolo with no note after it', () => {

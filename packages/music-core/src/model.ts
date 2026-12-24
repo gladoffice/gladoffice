@@ -508,6 +508,15 @@ export const voiceEvents = (events: NoteEvent[], voice: VoiceNo): NoteEvent[] =>
 /** The voices a bar's events use: always 1, and any other an event names. */
 export const voicesIn = (events: NoteEvent[]): VoiceNo[] =>
   VOICE_NUMBERS.filter((v) => v === 1 || events.some((e) => e.voice === v))
+/**
+ * Whether event `i` of a voice starts a two-note tremolo without its second note: the voice's
+ * next note that takes time, in the same bar, which starts no pair itself.
+ */
+export function loosePair(own: NoteEvent[], i: number): boolean {
+  if (!own[i]!.trem?.pair) return false
+  const next = own.slice(i + 1).find((n) => !n.grace)
+  return !next || next.pitch === null || !!next.trem?.pair
+}
 /** An event's pitches: `pitch` and its chord; none for a rest. */
 export const eventPitches = (event: NoteEvent): number[] =>
   event.pitch === null ? [] : [event.pitch, ...(event.chord ?? [])]

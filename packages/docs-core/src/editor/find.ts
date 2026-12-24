@@ -66,7 +66,7 @@ const charBefore = (s: string, i: number) =>
   i <= 0 ? undefined : /[\udc00-\udfff]/.test(s[i - 1]!) && i >= 2 ? s.slice(i - 2, i) : s[i - 1]
 
 /** length-preserving lowercase: chars whose lowercase grows ('İ' → 'i̇') stay as-is so match offsets never shift */
-function foldCase(s: string): string {
+export function foldCase(s: string): string {
   let out = ''
   for (const ch of s) {
     const lower = ch.toLowerCase()

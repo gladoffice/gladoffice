@@ -16,7 +16,7 @@
 
 <script lang="ts">
   import { tick, type Snippet } from 'svelte'
-  import { typedNumber } from '@gladoffice/i18n/digits'
+  import { typedNumber } from '@gladoffice/platform/digits'
   import { positionToZoom, zoomToPosition } from '../zoom-slider'
 
   /** the shortcuts of the fits, in ⌘ notation (`platformShortcuts` shows them) */

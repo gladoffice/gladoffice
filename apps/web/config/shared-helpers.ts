@@ -46,7 +46,7 @@ export const formatVersion =
 
 /**
  * The reuse helpers that the editors' openings share, each well under 1 KB: markup escaping
- * and base64 (`@gladoffice/platform/escape`, `/base64`), the lazy agent surface, the "does
+ * and base64 (`@gladoffice/platform/escape`, `/base64`), the cut of a long text (`/cut-text`), the lazy agent surface, the "does
  * the user type here" check (`@gladoffice/ui/editable-target`), the viewers' lazy
  * dictionaries (`@gladoffice/i18n/lazy-strings`), and the loader of parts used on first
  * use (`@gladoffice/ui/svelte/lazy-part`, Docs and the artboard editor) with the toast bus
@@ -69,7 +69,7 @@ export const formatVersion =
  * of them (`playback`, below).
  */
 export const editorHelpers =
-  /\/(?:packages\/(?:ui\/src\/(?:editable-target|toast-bus|styles-once|ai-mark-load|optional-load|svelte\/(?:lazy-part|reactive-strings)\.svelte)|platform\/src\/(?:escape|base64|lazy-agent-surface)|i18n\/src\/lazy-strings|ooxml-repair\/src\/main-part))\.ts$/
+  /\/(?:packages\/(?:ui\/src\/(?:editable-target|toast-bus|styles-once|ai-mark-load|optional-load|svelte\/(?:lazy-part|reactive-strings)\.svelte)|platform\/src\/(?:escape|cut-text|base64|lazy-agent-surface)|i18n\/src\/lazy-strings|ooxml-repair\/src\/main-part))\.ts$/
 
 /**
  * The playback report the tab's control reads (`@gladoffice/platform/playback`, about 0.4 KB
@@ -417,17 +417,18 @@ export const appUpdates =
   /\/apps\/web\/src\/components\/(?:AppUpdatesDialog|UpdateSettingPrompt|UpdateReadyPrompt)\.svelte(?:\?|$)/
 
 /**
- * PDF's idle part (docs/spec/editors/pdf.md, PDFium off the page thread): the font subsetter
- * (`@gladoffice/pdf-text/subset`, PDF's `likelyAfterOpen` chunk) with the PDFium worker's
- * page-side client (`worker-client.ts`, under 1 KB), one chunk fetched when the open page is
- * idle instead of a tiny chunk of its own (AGENTS.md pitfall 9). The client stays out of every
- * first open: its `new Worker(new URL(...))` would put the worker script there.
+ * PDF's idle part (docs/spec/editors/pdf.md, PDFium off the page thread): the page-side clients
+ * of the PDFium worker (`worker-client.ts`) and of the one that finishes saves
+ * (`finish-off-page.ts`), one chunk fetched when the open page is idle instead of two tiny ones
+ * (AGENTS.md pitfall 9). They stay out of every first open: their `new Worker(new URL(...))`
+ * would put the worker scripts there. The font subsetter is a chunk of its own: other editors
+ * and the shell load it, and would load PDF's parts with it.
  */
 export const pdfIdle =
-  /\/(?:packages\/pdf-text\/src\/subset|apps\/pdf\/src\/engine\/pdfium\/worker-client)\.ts$/
+  /\/apps\/pdf\/src\/engine\/(?:pdfium\/worker-client|pdfdoc\/finish-off-page)\.ts$/
 
 /**
- * `@gladoffice/pdf-text` without the subsetter (`pdf-idle`) and the shaper: ONE chunk,
+ * `@gladoffice/pdf-text` without the subsetter and the shaper: ONE chunk,
  * `pdf-text`, which every PDF export loads (Docs' `docs-print`, Sheets' print pages, the
  * artboard's, the e-book's and the email viewer's). Rollup leaves it unnamed; it is named here
  * so the page pictures (`page-svg.ts`), which only Docs' export and Sheets' print pages use,

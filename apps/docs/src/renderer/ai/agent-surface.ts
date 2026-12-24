@@ -650,6 +650,7 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
           steps.push(...tr.steps)
         }
       })
+      stage.storage.listNumbering.docDefaults = editor.storage.listNumbering.docDefaults
       const prepared = options.stores?.prepare(stage)
       const access = prepared?.accesses ?? options.getReads?.() ?? {}
       const track = options.getTrack?.()

@@ -8,34 +8,27 @@ import type { ActionMenuEntry } from '@/web-svelte/action-menu-entry';
 import { A4 } from '@/engine/pdfium/create';
 import {
   chunkRanges,
-  clearCropBox,
   deletePages,
-  cropPages,
-  duplicatePages,
   extractPageRanges,
   extractPages,
-  importFilePages,
   insertBlankPages,
   replacePages,
-  rotatePages,
 } from '@/engine/pdfium/pages';
 import { notCopied, type NotCopied } from '@/engine/pdfium/not-copied';
-import { movePages, reorderPages } from '@/engine/pdfdoc/reorder';
-import { scalePagesToPaper, type PaperSize } from '@/engine/pdfdoc/page-tools-size';
+import type { PaperSize } from '@/engine/pdfdoc/page-tools-size';
 import {
   capturePageTool,
   openPageToolResult,
   type PageToolGuard,
 } from '@/app/pages/page-tools-actions';
-import { createNup } from '@/engine/pdfdoc/page-tools-nup';
 import type { NupOptions } from '@/engine/pdfdoc/page-tools-layout';
-import { createGridSplit, type GridCount } from '@/engine/pdfdoc/page-tools-grid';
+import type { GridCount } from '@/engine/pdfdoc/page-tools-grid';
 import { getPlatform, PDF_FILTER, type OpenedFile } from '@/platform';
 import { isEncrypted } from '@/engine/pdfium/security';
 import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';
 import { captureCopySource } from './exportActions';
-import { readDocument, runBytesOp, runDocumentOp, type DocumentOpGuard } from './runDocumentOp';
+import { readDocument, runDocumentOp, runNamedOp, type DocumentOpGuard } from './runDocumentOp';
 
 /** The pages an operation applies to: the explicit selection, else the current page. */
 export function targetPages(): number[] {
@@ -118,11 +111,7 @@ async function saveCopies(name: string, bytes: Uint8Array, left: NotCopied[]): P
 
 export const pageActions = {
   rotate(indices: number[], quarterTurns: number, guard: SourcePageGuard = {}) {
-    return runDocumentOp(
-      `rotate: ${onPages(indices)}`,
-      (doc) => rotatePages(doc, indices, quarterTurns),
-      sourceGuard(guard),
-    );
+    return runNamedOp('rotate', [indices, quarterTurns], onPages(indices), sourceGuard(guard));
   },
 
   async delete(indices: number[], guard: SourcePageGuard = {}) {
@@ -156,13 +145,10 @@ export const pageActions = {
   ) {
     const picked = file ?? (await getPlatform().openFiles({ filters: [PDF_FILTER] }))[0];
     if (!picked) return false;
-    return runDocumentOp(
-      `insert: from ${onPages([index])} on, ${picked.name}`,
-      async (doc) => {
-        await importFilePages(doc, picked.bytes, index, indices);
-      },
-      sourceGuard(guard),
-    );
+    const { name, bytes } = picked;
+    const piece = { type: 'pdf' as const, name, bytes, ...(indices ? { indices } : {}) };
+    const place = `from ${onPages([index])} on, ${name}`;
+    return runNamedOp('insert', [[piece], index], place, sourceGuard(guard));
   },
 
   /** Replace Pages: `indices` give way to `sourceIndices` of `bytes` (all when omitted). */
@@ -185,39 +171,24 @@ export const pageActions = {
     margins: { top: number; right: number; bottom: number; left: number },
     guard: SourcePageGuard = {},
   ) {
-    return runDocumentOp(
-      `crop: ${onPages(indices)}`,
-      (doc) => cropPages(doc, indices, margins),
-      sourceGuard(guard, 'modify'),
-    );
+    return runNamedOp('crop', [indices, margins], onPages(indices), sourceGuard(guard, 'modify'));
   },
 
   /** Restore the full page (crop box = media box). */
   clearCrop(indices: number[], guard: SourcePageGuard = {}) {
-    const label = `crop: ${onPages(indices)}`;
-    return runDocumentOp(label, (doc) => clearCropBox(doc, indices), sourceGuard(guard, 'modify'));
+    return runNamedOp('crop', [indices, null], onPages(indices), sourceGuard(guard, 'modify'));
   },
 
   duplicate(indices: number[], guard: SourcePageGuard = {}) {
     if (!indices.length) return Promise.resolve(false);
-    return runDocumentOp(
-      `duplicate: ${onPages(indices)}`,
-      async (doc) => {
-        await duplicatePages(doc, indices);
-      },
-      sourceGuard(guard),
-    );
+    return runNamedOp('duplicate', [indices], onPages(indices), sourceGuard(guard));
   },
 
   async reorder(order: number[], guard: SourcePageGuard = {}) {
     const { doc } = documentStore.getState();
-    const label = `reorder: now ${onPages(order)}`;
-    const ok = await (doc && isEncrypted(doc)
-      ? runDocumentOp(label, (copy) => movePages(copy, order), {
-          ...sourceGuard(guard),
-          keep: () => order.some((from, to) => from !== to),
-        })
-      : runBytesOp(label, (bytes) => reorderPages(bytes, order), sourceGuard(guard)));
+    const encrypted = !!doc && isEncrypted(doc);
+    const place = `now ${onPages(order)}`;
+    const ok = await runNamedOp('reorder', [order, encrypted], place, sourceGuard(guard));
     if (ok) viewStore.getState().setSelectedPages([]);
     return ok;
   },
@@ -228,29 +199,15 @@ export const pageActions = {
   },
 
   scaleToPaper(size: PaperSize, guard: SourcePageGuard = {}) {
-    return runDocumentOp(
-      'page size: every page',
-      (doc) => scalePagesToPaper(doc, size),
-      sourceGuard(guard, 'modify'),
-    );
+    return runNamedOp('pageSize', [size], 'every page', sourceGuard(guard, 'modify'));
   },
 
   nup(options: NupOptions, guard: PageToolGuard = {}) {
-    return openPageToolResult(
-      'nup',
-      'nup',
-      (bytes, password, signal) => createNup(bytes, options, password, signal),
-      guard,
-    );
+    return openPageToolResult('nup', 'nup', [options], guard);
   },
 
   splitGrid(count: GridCount, guard: PageToolGuard = {}) {
-    return openPageToolResult(
-      'splitGrid',
-      'grid',
-      (bytes, password, signal) => createGridSplit(bytes, count, password, signal),
-      guard,
-    );
+    return openPageToolResult('splitGrid', 'grid', [count], guard);
   },
 
   /** Move the selected pages so they start at `dropIndex` (index in the current order). */
@@ -265,7 +222,7 @@ export const pageActions = {
 
   /** Save selected pages as a new PDF (or one file per page inside a ZIP). */
   async extract(indices: number[], separate = false) {
-    const source = captureCopySource();
+    const source = await captureCopySource();
     if (!source) return false;
     const { name } = source;
     let left: NotCopied[] = [];
@@ -291,7 +248,7 @@ export const pageActions = {
   },
 
   async split(mode: { every: number } | { ranges: number[][] }) {
-    const source = captureCopySource();
+    const source = await captureCopySource();
     if (!source) return false;
     const { name } = source;
     let left: NotCopied[] = [];

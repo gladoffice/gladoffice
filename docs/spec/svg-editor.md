@@ -551,7 +551,12 @@ Undo brings it back`.
   in sight.
 - Shapes: rectangle, ellipse, line, polygon, path (pen and node editing), text, image,
   groups; fill (solid, linear or radial gradient), stroke, opacity, transforms; align; layers with
-  lock and hide; undo and redo per tab. A disabled Add node (Node tool) says how to add a
+  lock and hide; undo and redo per tab, after which layers and keys that are gone are no longer
+  selected (`store/history.test.ts`: `undo and redo leave no layer selected that is gone`), nor the points of a
+  path that has more or fewer; undo and redo never make a step, so with the Node tool a shape they
+  leave selected becomes a path only when it or the tool is chosen again
+  (`hooks/node-tool.test.ts`: `undo and redo drop the selected points of a path whose points
+changed`, `undo with the Node tool makes no step, so Redo brings every layer back`). A disabled Add node (Node tool) says how to add a
   point: "Double-click the path to add a point".
 - **Shape handles** (owner decision, 2026-12-04; Inkscape's rectangle and ellipse handles):
   when exactly one rectangle or ellipse is selected, with the Select tool and with the Node

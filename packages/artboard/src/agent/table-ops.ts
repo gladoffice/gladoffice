@@ -22,6 +22,7 @@ import {
   type TableElement,
   type TableStyleId,
 } from '../types'
+import { LIMITS } from '../export/glad-limits'
 import { pageHeight, designScaleOf } from '../utils/pages'
 import {
   applyTableStyle,
@@ -44,7 +45,7 @@ import {
   pageIndex,
   pageRef,
   paragraphs,
-  styleValue,
+  fontName,
   type OpRecord,
 } from './op-common'
 
@@ -55,11 +56,14 @@ import {
  */
 
 const tableStyle = z.enum(Object.keys(TABLE_STYLES) as [TableStyleId, ...TableStyleId[]])
+/** a chart's title, a category or a name */
+const label = z.string().max(LIMITS.name)
+const categories = z.array(label).min(1).max(LIMITS.chartCategories)
 const series = z
   .array(
     z
       .object({
-        name: z.string(),
+        name: label,
         values: z
           .array(z.number().nullable().describe("a value in the data's own units, any"))
           .describe('one per category; null for a blank'),
@@ -76,15 +80,16 @@ const series = z
       .strict(),
   )
   .min(1)
+  .max(LIMITS.chartSeries)
 const chartOptions = {
-  title: z.string().nullable().optional().describe('null removes it'),
+  title: label.nullable().optional().describe('null removes it'),
   legend: z.enum(['none', 'bottom', 'top', 'right', 'left']).optional(),
   dataLabels: z.boolean().optional(),
   gridlines: z.boolean().optional(),
   grouping: z.enum(['clustered', 'stacked', 'percent']).optional().describe('column and bar only'),
   threeD: z.boolean().optional().describe('3-D: clustered column or bar charts and pies'),
   axisTitles: z
-    .object({ category: z.string().optional(), value: z.string().optional() })
+    .object({ category: label.optional(), value: label.optional() })
     .strict()
     .optional()
     .describe('Chart elements › Axis titles; "" removes one'),
@@ -135,7 +140,7 @@ export const TABLE_OP_SCHEMAS = {
         .optional()
         .describe('text by row then column (missing cells stay empty)'),
       style: tableStyle.optional(),
-      fontFamily: styleValue.optional(),
+      fontFamily: fontName.optional(),
       fontSize: z.number().min(6).max(600).optional().describe('px'),
       color: color.optional(),
     })
@@ -185,7 +190,7 @@ export const TABLE_OP_SCHEMAS = {
       op: z.literal('addChart'),
       page: pageRef,
       type: chartType,
-      categories: z.array(z.string()).min(1).describe('category labels (scatter: the x values)'),
+      categories: categories.describe('category labels (scatter: the x values)'),
       series,
       ...chartOptions,
       ...boxFields,
@@ -198,7 +203,7 @@ export const TABLE_OP_SCHEMAS = {
       op: z.literal('setChartData'),
       id: elementId,
       type: chartType.optional(),
-      categories: z.array(z.string()).min(1).optional(),
+      categories: categories.optional(),
       series: series.optional(),
       style: z.number().int().min(1).max(9).optional().describe('Chart Styles 1–9 (1-based index)'),
       ...chartOptions,
@@ -248,6 +253,8 @@ function chartData(
       throw new OpError(
         `series "${s.name}" has ${s.values.length} values for ${data.categories.length} categories`,
       )
+    // colours past the last category have nothing to colour
+    s.pointColors?.splice(data.categories.length)
   }
   if (op.title === null) delete data.title
   else if (op.title !== undefined) data.title = op.title

@@ -15,6 +15,7 @@ import {
 import { BAR_KEY, MusicFileError, keepsXml, readMusicFileText, writeMusicText } from './file-text'
 import { FILE_MINOR, FILE_SCHEMA, VOICE_MINOR } from './file-version'
 import { readMusicMeta } from './file-meta'
+import { MAX_LYRIC_TEXT } from './lyrics'
 import { sectionMixFields } from './section-mix'
 import { MAX_REFERENCE_OFFSET_MS, MAX_REFERENCE_VOLUME, REFERENCE_HASH } from './reference'
 import { CATALOG_NAME } from '@gladoffice/platform/catalog-name'
@@ -30,11 +31,11 @@ import {
   VOICE_NUMBERS,
   durationTicks,
   eventPitches,
+  loosePair,
   sectionContexts,
   tupletWritten,
   validDuration,
   voiceEvents,
-  voiceOf,
   type Bar,
   type Extensions,
   type InstrumentPreset,
@@ -74,18 +75,6 @@ export function barMisfit(
   const chord = bar.chords?.find((c) => c.beat > beats)
   return chord ? { chord: chord.beat } : null
 }
-
-/**
- * The two-note tremolos of a track's bar without their second note: the voice's next note,
- * itself no first note of a pair. The reader refuses one, an import drops it, and after each
- * op it is a one-note tremolo (format-ops.md, File format).
- */
-export const lonePairs = (events: NoteEvent[]): NoteEvent[] =>
-  events.filter((event, i) => {
-    if (!event.trem?.pair) return false
-    const next = events.slice(i + 1).find((n) => !n.grace && voiceOf(n) === voiceOf(event))
-    return !next || next.pitch === null || !!next.trem?.pair
-  })
 
 const finite = z.number().refine(Number.isFinite, 'must be a finite number')
 const midi = z.number().int().min(0).max(127).describe('MIDI pitch, 0 to 127')
@@ -160,7 +149,7 @@ export const wordsSchema = z.array(z.string().min(1).max(120)).min(1).max(8)
 export const rehearsalSchema = z.string().min(1).max(20)
 const arpSchema = z.enum(['up', 'down'])
 export const lyricSchema = z.strictObject({
-  text: z.string().min(1).max(40),
+  text: z.string().min(1).max(MAX_LYRIC_TEXT),
   version: z.string().regex(LYRIC_VERSION_ID).describe('the lyric version'),
   verse: z.number().int().min(1).max(LYRIC_VERSES).optional().describe('1-based verse'),
   syllabic: z.enum(['begin', 'middle', 'end']).optional(),
@@ -674,14 +663,16 @@ export function validateBarEvents(
         `${here}.blend`,
       )
   })
-  const [lone] = lonePairs(events)
-  if (lone)
-    throw new MusicFileError(
-      'a two-note tremolo needs a following note in its voice and bar',
-      `${at}[${events.indexOf(lone)}].trem`,
-    )
   for (const voice of VOICE_NUMBERS) {
     const indices = events.flatMap((e, i) => ((e.voice ?? 1) === voice ? [i] : []))
+    const own = voiceEvents(events, voice)
+    own.forEach((_, i) => {
+      if (loosePair(own, i))
+        throw new MusicFileError(
+          'a two-note tremolo needs a following note in its voice and bar',
+          `${at}[${indices[i]}].trem`,
+        )
+    })
     validateVoice(voiceEvents(events, voice), (i) => `${at}[${indices[i]}]`)
   }
 }

@@ -27,6 +27,7 @@ export interface ExportNotice {
     | 'workbook'
     | 'equation'
     | 'smartart'
+    | 'scaled'
   /** the element's name or id */
   element: string
 }
@@ -41,13 +42,16 @@ export function exportLosses(notice: readonly ExportNotice[]): {
   lost: { slide: number; kind: string }[]
   effects: string[]
   workbooks: number
+  /** the pages were scaled into the sizes PowerPoint opens */
+  scaled: boolean
 } {
   const lost = notice
-    .filter((n) => n.kind !== 'animation-effect' && n.kind !== 'workbook')
+    .filter((n) => !['animation-effect', 'workbook', 'scaled'].includes(n.kind))
     .map((n) => ({ slide: n.page + 1, kind: n.kind === 'image-source' ? 'picture' : n.kind }))
   const effects = notice.filter((n) => n.kind === 'animation-effect').map((n) => n.element)
   const workbooks = notice.filter((n) => n.kind === 'workbook').length
-  return { lost, effects: [...new Set(effects)], workbooks }
+  const scaled = notice.some((n) => n.kind === 'scaled')
+  return { lost, effects: [...new Set(effects)], workbooks, scaled }
 }
 
 export const EXTENSIONS = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'tiff'])

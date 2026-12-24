@@ -150,7 +150,7 @@ export class PictureDoc {
     if (this.mayWrite()) this._selection = value
   }
   /** the selection of the history's current state (the selection is part of each step) */
-  private recordedSelection: Uint8Array | null = null
+  recordedSelection: Uint8Array | null = null
   readonly history = new History(undefined, undefined, () => this.mayWrite())
   /** bumps on every change; the view redraws when it moves */
   version = 0
