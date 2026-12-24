@@ -98,6 +98,7 @@ export class PreviewPlayer implements PreviewControl {
   private readonly connect: Connect
   /** the latest request; replies to older ones are dropped */
   private request = 0
+  private disposed = false
   /** the render's sample rate, which places its frames in time (not the audio context's) */
   private sampleRate = PREVIEW_SAMPLE_RATE
   /** when the piece's sample 0 is (or would have been) on the context's clock */
@@ -113,6 +114,7 @@ export class PreviewPlayer implements PreviewControl {
   }
 
   private send(request: PreviewRequest): void {
+    if (this.disposed) throw new Error('disposed')
     this.channel ??= this.connect(
       (reply) => this.receive(reply),
       (error) => this.dropChannel(error),
@@ -278,6 +280,7 @@ export class PreviewPlayer implements PreviewControl {
   }
 
   dispose(): void {
+    this.disposed = true
     this.stop()
     this.dropChannel('disposed')
     void this.context?.close()

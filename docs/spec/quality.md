@@ -302,7 +302,7 @@ code cannot load says so and can be tried again`, `apps/scene3d/tests/render-loa
 - **Late results.** What a person chose for one element goes into that element, also when
   another one is selected before it arrives (a library picture, an icon's weight, a shape's
   picture fill: `packages/artboard/src/components/toolbar/late-picture.test.ts` and
-  `picture-fill.test.ts`; Living Photo's Fill and Freeze subject: `LivingPanel.test.ts`).
+  `picture-fill.test.ts`; Living Photo's Fill, Detect and Freeze subject: `LivingPanel.test.ts`).
   A dialog closed while it works changes nothing when the work ends, says nothing and leaves
   a dialog opened since alone (background music, the equation, Print; Sheets' equation and
   icons: `apps/sheets/tests/late-picture-dialogs.test.ts`).

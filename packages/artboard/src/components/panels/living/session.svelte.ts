@@ -158,10 +158,12 @@ class LivingSession {
       this.dirty = null
       this.version++
       const water = anyIn(masks, 0)
-      this.hasWater = water
       const empty = ![0, 1, 2].some((o) => anyIn(masks, o))
       const url = empty ? undefined : await packMasks(masks)
-      this.#from = url
+      if (masks === this.masks) {
+        this.hasWater = water
+        this.#from = url
+      }
       editLiving(el.id, (living) => {
         if (url) living.masks = url
         else delete living.masks

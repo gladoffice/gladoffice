@@ -2162,6 +2162,7 @@ Preview (`packages/music-library/tests/preview.test.ts`):
 - `a whole render reports rising progress`
 - `a player whose worker cannot load says so and tries a new worker next time`
   (`tests/preview-worker-error.test.ts`)
+- `a piece still downloading when the view closes starts no worker` (the same file)
 
 View (`packages/music-library/tests/view.test.ts`, jsdom):
 
