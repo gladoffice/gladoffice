@@ -522,6 +522,8 @@ stays editable`.
 - **Move** (selection or, without one, the whole layer; owner, 2026-11-13): a drag moves
   the pixels and is applied on release as one undo step named Move; a click without a drag
   changes nothing. The arrow keys nudge (Keyboard, Nudges). There is no Apply for Move.
+  A move by whole pixels copies the pixels, and a transform samples each once: on 50 MP
+  sampling is what takes the seconds (`tests/transform-copy.test.ts`).
   **Live pixels** (owner, 2026-12-04; Photoshop's and Photopea's): during a drag (a Move, an
   Alt-drag's duplicate, or a drag of the free transform's frame or handles: move, scale,
   rotate, distort) the moved pixels show at the pointer's position every frame, not only the
