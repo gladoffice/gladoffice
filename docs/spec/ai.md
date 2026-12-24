@@ -679,9 +679,9 @@ tracks`, `a rename, a split or a muted track offers nothing`; (`apps/music/tests
     `the same place is the same bar and beat`, `a bar the other side does not have is the nearest
 one before it`; (`apps/music/tests/player-progressive.test.ts`) `the other side of an edit joins
 at the same bar`; (`packages/ai-web/tests/agent-session-transcript.test.ts`) `a Continue shows
-After first and names the run it continues`; (`apps/web/tests/components/agent-listen.test.ts`)
-    `the row shows only while the editor offers a choice`, `Discard is the run's Undo run`,
-    `the row waits while a run works`; (`e2e/web/ai-listen.spec.ts`) `Audio: an AI edit is heard
+After first and names the run it continues`; (`apps/web/tests/components/agent-dock.test.ts`)
+    `the row shows only while the editor offers a choice`, `Keep closes the row and gives the
+message field the focus`, `Discard is the run's Undo run`, `the row waits while a run works`; (`e2e/web/ai-listen.spec.ts`) `Audio: an AI edit is heard
 before and after, then discarded`, `Music: an AI edit is heard before and after, then
 kept`.
 - **Where is X?** (owner design, 2026-12-05) The assistant answers "where is …" and "how do

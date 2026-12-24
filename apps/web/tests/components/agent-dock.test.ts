@@ -322,6 +322,116 @@ describe('AgentDock', () => {
     expect(a.fake.session.send).not.toHaveBeenCalled()
   })
 
+  // docs/spec/ai.md, Hear an AI edit before it is kept
+  describe('a run heard before it is kept', () => {
+    /** a song's tab after the run `r1`, which the editor offers while `choice` is there */
+    function song(kind = 'music') {
+      const a = addTab('a', kind)
+      const editor = {
+        choice: { runId: 'r1', shown: 'after' } as { runId: string; shown: string } | null,
+        listen: vi.fn(async ({ show, keep }: { show?: string; keep?: boolean }) => {
+          if (keep) editor.choice = null
+          else if (show && editor.choice) editor.choice = { ...editor.choice, shown: show }
+          return { ok: true, value: editor.choice }
+        }),
+      }
+      a.tab.agentMount = { surface: { listen: editor.listen } }
+      a.fake.session.undo.mockImplementation(async (runId: string) => {
+        a.fake.emit({ runs: [{ runId, changes: ['Faster'], undone: true }] })
+        return { ok: true, value: 'undone' }
+      })
+      workspace.active = 'a'
+      agentDock.open = true
+      render()
+      return {
+        ...a,
+        editor,
+        ran: (parts?: string[]) => {
+          a.fake.emit({
+            runs: [
+              { runId: 'r1', changes: ['Faster'], undone: false, ...(parts ? { parts } : {}) },
+            ],
+          })
+          flushSync()
+        },
+      }
+    }
+    const row = () => dock().querySelector<HTMLElement>('.agent-listen')
+    const press = (name: string) => fireEvent.click(within(row()!).getByRole('button', { name }))
+    const side = () => row()?.querySelector('[aria-pressed="true"]')?.textContent
+
+    it('the row shows only while the editor offers a choice', async () => {
+      const { editor, ran, tab } = song()
+      // no run yet: the editor's agent code is not even asked for
+      tab.editRev += 1
+      flushSync()
+      expect(editor.listen).not.toHaveBeenCalled()
+      ran()
+      await vi.waitFor(() => expect(side()).toBe('After'))
+      expect(row()!.getAttribute('aria-label')).toBe('Hear the AI edit')
+      press('Before')
+      await vi.waitFor(() => expect(side()).toBe('Before'))
+      expect(editor.listen).toHaveBeenLastCalledWith({ show: 'before' })
+      // the person's own Redo shows the other side
+      editor.choice = { runId: 'r1', shown: 'after' }
+      tab.editRev += 1
+      flushSync()
+      await vi.waitFor(() => expect(side()).toBe('After'))
+      // their edit ends the choice
+      editor.choice = null
+      tab.editRev += 1
+      flushSync()
+      await vi.waitFor(() => expect(row()).toBeNull())
+    })
+
+    it('Keep closes the row and gives the message field the focus', async () => {
+      const { editor, ran } = song('audio')
+      // a Continue's run is a part of the record it joined
+      editor.choice = { runId: 'r2', shown: 'after' }
+      ran(['r2'])
+      await vi.waitFor(() => expect(row()).not.toBeNull())
+      press('Keep')
+      await vi.waitFor(() => expect(row()).toBeNull())
+      expect(editor.listen).toHaveBeenLastCalledWith({ keep: true })
+      await vi.waitFor(() => expect(document.activeElement).toBe(composer()))
+    })
+
+    it("Discard is the run's Undo run", async () => {
+      const { editor, fake, ran } = song()
+      editor.choice = { runId: 'r2', shown: 'before' }
+      ran(['r2'])
+      await vi.waitFor(() => expect(row()).not.toBeNull())
+      press('Discard')
+      await vi.waitFor(() => expect(row()).toBeNull())
+      expect(fake.session.undo).toHaveBeenCalledExactlyOnceWith('r1')
+      await vi.waitFor(() => expect(document.activeElement).toBe(composer()))
+    })
+
+    it('the row waits while a run works', async () => {
+      const { editor, fake, ran } = song()
+      ran()
+      await vi.waitFor(() => expect(row()).not.toBeNull())
+      const asked = editor.listen.mock.calls.length
+      fake.emit({ status: 'running' })
+      flushSync()
+      expect([...row()!.querySelectorAll('button')].every((button) => button.disabled)).toBe(true)
+      expect(editor.listen).toHaveBeenCalledTimes(asked)
+      fake.emit({ status: 'idle' })
+      flushSync()
+      expect([...row()!.querySelectorAll('button')].some((button) => button.disabled)).toBe(false)
+      expect(editor.listen).toHaveBeenCalledTimes(asked + 1)
+    })
+
+    it('other editors and another conversation show no row', async () => {
+      const { editor, ran } = song('docs')
+      ran()
+      await Promise.resolve()
+      flushSync()
+      expect(editor.listen).not.toHaveBeenCalled()
+      expect(row()).toBeNull()
+    })
+  })
+
   it('queue Clear asks in a shell dialog and Cancel keeps every row', async () => {
     const a = addTab('a')
     const listeners = new Set<(value: unknown) => void>()
