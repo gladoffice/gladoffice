@@ -8,7 +8,19 @@ import type { OfficeFile } from '@gladoffice/platform'
 import { readSoundTags } from '@gladoffice/audio-core/tags-file'
 import { flushSync } from 'svelte'
 import { deliverLibraryItem } from '@gladoffice/platform/library-insert'
-import { RATE, button, click, nameOf, open, pickNext, ramp, setup, sources, ui } from './harness'
+import {
+  RATE,
+  button,
+  click,
+  nameOf,
+  open,
+  pickNext,
+  ramp,
+  setup,
+  sources,
+  stubMicrophone,
+  ui,
+} from './harness'
 
 setup()
 
@@ -101,13 +113,13 @@ describe('the audio project file', () => {
     expect(again.name).toBe('session.gladaudio')
   })
 
-  it('a newer-minor project is read-only until Save As: no edit, by hand or by the agent', async () => {
-    const file = await projectFile()
-    const entries = unzipSync(file.bytes)
+  /** the project as a newer minor of GladOffice writes it */
+  function newerMinor(project: Uint8Array): Uint8Array {
+    const entries = unzipSync(project)
     const json = JSON.parse(strFromU8(entries['project.json']!))
     json.minor = 4
     json.tempo = 120
-    const bytes = zipSync({
+    return zipSync({
       mimetype: [entries.mimetype!, { level: 0 }],
       ...Object.fromEntries(
         Object.entries(entries)
@@ -116,6 +128,29 @@ describe('the audio project file', () => {
       ),
       'project.json': strToU8(JSON.stringify(json)),
     })
+  }
+
+  it('a take recorded in a read-only project is offered as a file', async () => {
+    const take = writeWav([ramp(1)], RATE)
+    stubMicrophone(take)
+    const file = await projectFile()
+    const onBusy = vi.fn()
+    await open({ ...file, bytes: newerMinor(file.bytes) }, { onBusy, onSaveAsFirst: vi.fn() })
+    click('toolbar.record')
+    await vi.waitFor(() => expect(onBusy).toHaveBeenCalledWith('Recording…'))
+    click('toolbar.record')
+    await vi.waitFor(() => expect(onBusy).toHaveBeenLastCalledWith(null))
+    expect(ui.host.querySelectorAll('.au-track')).toHaveLength(2)
+    expect(ui.ctx.exportFile).toHaveBeenCalledOnce()
+    const [kept] = vi.mocked(ui.ctx.exportFile).mock.calls[0]!
+    expect(kept).toMatchObject({ name: 'Recording 1.wav', mimeType: 'audio/wav', bytes: take })
+    flushSync()
+    expect(ui.host.querySelector('[role="alert"]')?.textContent).toContain('read-only')
+  })
+
+  it('a newer-minor project is read-only until Save As: no edit, by hand or by the agent', async () => {
+    const file = await projectFile()
+    const bytes = newerMinor(file.bytes)
     const onSaveAsFirst = vi.fn()
     const onImportReport = vi.fn()
     ui.host = document.body.appendChild(document.createElement('div'))

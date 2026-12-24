@@ -898,9 +898,10 @@ export class AudioController {
 
   /**
    * The recording as a track at the cursor, one undo step: "Recording n", the first free
-   * number; a document of one empty track (a new one) records into it.
+   * number; a document of one empty track (a new one) records into it. False when it did not
+   * go in (a read-only project).
    */
-  #recorded(channels: Channels): void {
+  #recorded(channels: Channels): boolean {
     const names = new Set(this.doc.tracks.map((t) => t.name))
     let n = 1
     while (names.has(this.t('recordingName', { n }))) n++
@@ -909,7 +910,7 @@ export class AudioController {
     const empty = this.doc.tracks.length === 1 && only && !only.clips.length
     this.stop()
     this.message = ''
-    this.#took(
+    const result = this.#took(
       applyAudioOpsSync(
         this.doc,
         [
@@ -920,6 +921,7 @@ export class AudioController {
         { files: new Map([[name, channels]]) },
       ),
     )
+    return !('failure' in result)
   }
   #recordStart = 0
   /** the recording's clock runs while recording in front; it reads the time, so it catches up */
@@ -941,8 +943,8 @@ export class AudioController {
       clearInterval(this.#clock)
       const take = await recording.stop()
       const channels = await this.#load(take, false)
-      if (channels) this.#recorded(channels)
-      await this.onTake?.(false, channels ? undefined : take)
+      const kept = !!channels && this.#recorded(channels)
+      await this.onTake?.(false, kept ? undefined : take)
       this.recordWaits = false
       return
     }
