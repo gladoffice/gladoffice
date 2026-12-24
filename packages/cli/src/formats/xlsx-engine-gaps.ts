@@ -4,7 +4,7 @@
 // engine lacks into an ordinary value, in the same formula or further down the chain.
 import { columnIndex } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { encodeXlsxEscapes } from '@gladoffice/xlsx-gateway/gateway/xlsx-escapes'
-import { scanSheetRanges } from '@gladoffice/xlsx-gateway/gateway/sheet-references'
+import { scanSheetRanges } from '@gladoffice/xlsx-gateway/glad/sheet-references'
 import type { XlsxEngineClient } from './xlsx-engine'
 import type { Bounds, SheetCell } from './xlsx-formulas'
 import type { RecalcResult } from './xlsx'
