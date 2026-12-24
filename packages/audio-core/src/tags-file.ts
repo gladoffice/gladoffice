@@ -36,12 +36,13 @@ import {
 /**
  * the tags read but not mapped, which an encode carries byte for byte into a file with the
  * same kind of tags (docs/format/gladaudio.md, One save rule): each one's id and its bytes as
- * that kind writes them (tags.ts, Carried)
+ * that kind writes them (tags.ts, Carried), `chunks` for a WAV's own
  */
 export interface KeptTags {
   kind: Kind
   ids: string[]
   items: Uint8Array[]
+  chunks: Uint8Array[]
 }
 
 /**
@@ -65,9 +66,10 @@ interface Read {
   found: Found
   ids: string[]
   items: Uint8Array[]
+  chunks: Uint8Array[]
   lost: string[]
 }
-const emptyRead = (): Read => ({ found: [], ids: [], items: [], lost: [] })
+const emptyRead = (): Read => ({ found: [], ids: [], items: [], chunks: [], lost: [] })
 
 /** tags an edit makes wrong or that only name a program: left out without a word */
 const LEFT_OUT = new Set(['TSSE', 'TLEN', 'ENCODER', 'ISFT'])
@@ -222,17 +224,21 @@ export function groupValue(meta: ProjectMeta, fields: readonly Field[]): string 
 const WAV_IDS = [...TAG_IDS.wav.filter(Boolean)]
 
 /**
- * the top-level chunks a WAV may have to be read: the sound's, our tags', our labels' (`cue `
- * and `LIST adtl`) and filler; anything else (an `id3 ` or `bext` chunk, another LIST) may
- * hold tags or sound this version does not know
+ * the chunks an encode writes itself (the sound's, our tags', our labels'), then filler, and
+ * peaks and a checksum of the old sound. Any other (`smpl` loops, `bext`, `acid`, `id3 `) is
+ * carried, as a FLAC's cue sheet is, even when an edit moves the sound under it
  */
-const WAV_CHUNKS = ['fmt ', 'fact', 'data', 'LIST', 'cue ', 'JUNK', 'PAD ']
+const WAV_CHUNKS = ['fmt ', 'fact', 'data', 'LIST INFO', 'LIST adtl', 'cue ']
+const WAV_OUT = [...WAV_CHUNKS, 'JUNK', 'junk', 'PAD ', 'FLLR', 'PEAK', 'levl', 'MD5 ']
+/** another layout of the sound, or ours in a recovery copy */
+const WAV_REFUSED = ['LIST wavl', 'slnt', 'plst', 'gSrc']
 
 /**
  * A RIFF WAVE's LIST INFO items, strictly: the RIFF size is the file's and every chunk whole
- * with its pad byte; an RF64 or BW64 WAV, a damaged LIST INFO or two fail
+ * with its pad byte; an RF64 or BW64 WAV, a damaged LIST INFO or two fail. The chunks to
+ * carry go into `read`, and the loss of a cue point's note beside its label
  */
-function parseWav(b: Uint8Array): Span[] {
+function parseWav(b: Uint8Array, read: Read): Span[] {
   const head = ascii(b, 0)
   if (head === 'RF64' || head === 'BW64')
     fail(`it is an ${head} WAV, whose tags this version does not read`)
@@ -240,6 +246,7 @@ function parseWav(b: Uint8Array): Span[] {
   if (8 + le(b, 4) !== b.length) fail('its RIFF size does not match the file')
   let info: Span[] | undefined
   let data = 0
+  const cues = { labl: new Set<number>(), note: new Set<number>() }
   for (let at = 12; at < b.length;) {
     if (at + 8 > b.length) fail('a chunk header is cut off')
     const id = ascii(b, at)
@@ -248,9 +255,16 @@ function parseWav(b: Uint8Array): Span[] {
     if (id === 'LIST' && size < 4) fail('a LIST chunk is too short to name its type')
     const list = id === 'LIST' ? ascii(b, at + 8) : ''
     const name = list ? `LIST ${list}` : id
-    if (!WAV_CHUNKS.includes(id) || (list && list !== 'INFO' && list !== 'adtl'))
+    if (WAV_REFUSED.includes(name))
       fail(`it has a ${name.trim()} chunk, whose tags or layout this version does not read`)
     if (body + (size & 1) > b.length) fail(`its ${name.trim()} chunk runs past the file`)
+    if (!WAV_OUT.includes(name)) {
+      read.ids.push(name.trim())
+      read.chunks.push(b.subarray(at, body + (size & 1)))
+    }
+    if (list === 'adtl')
+      for (let item = at + 12; item + 12 < body; item += 8 + le(b, item + 4) + (b[item + 4]! & 1))
+        cues[ascii(b, item) as keyof typeof cues]?.add(le(b, item + 8))
     if (id === 'data') data++
     if (list === 'INFO') {
       if (info) fail('it has two LIST INFO chunks')
@@ -259,6 +273,7 @@ function parseWav(b: Uint8Array): Span[] {
     at = body + (size & 1)
   }
   if (data !== 1) fail('it has no data chunk or two')
+  if ([...cues.note].some((cue) => cues.labl.has(cue))) read.lost.push('cue notes')
   return info ?? []
 }
 
@@ -276,9 +291,9 @@ function infoItems(b: Uint8Array, from: number, end: number): Span[] {
   return items
 }
 
-function wavRead(b: Uint8Array, items: Span[]): Read {
+function wavRead(b: Uint8Array): Read {
   const read = emptyRead()
-  for (const item of items)
+  for (const item of parseWav(b, read))
     if (WAV_IDS.includes(item.id))
       read.found.push([item.id, decodeText(untilNul(b.subarray(item.at + 8, item.end)))])
     else if (!LEFT_OUT.has(item.id)) {
@@ -634,14 +649,13 @@ export function readSoundTags(given: Uint8Array): SoundTagsRead {
         ? splitNames(writableText(text)).map((name) => ({ name, role }))
         : []
     }),
-    kept: { kind, ids: read.ids, items: read.items },
+    kept: { kind, ids: read.ids, items: read.items, chunks: read.chunks },
     // each id once: a file has a frame for every chapter
     lost: [...new Set(read.lost)],
   })
   try {
     const head = ascii(bytes, 0)
-    if (head === 'RIFF' || head === 'RF64' || head === 'BW64')
-      return done(wavRead(bytes, parseWav(bytes)), 'wav')
+    if (head === 'RIFF' || head === 'RF64' || head === 'BW64') return done(wavRead(bytes), 'wav')
     if (head === 'fLaC') return done(flacRead(bytes), 'vorbis')
     if (head === 'OggS') return done(oggRead(bytes), 'vorbis')
     if (ascii(bytes, 0, 3) === 'ID3' || isMpegFrame(bytes)) return done(id3Read(bytes), 'id3')
@@ -689,5 +703,11 @@ export function soundInfo(given: Uint8Array): SoundInfo {
   const head = ascii(bytes, 0)
   if (head !== 'RIFF' && head !== 'fLaC')
     return { meta: read.meta, locked: `its tags are shown as read, not checked. ${INFO_REFUSED}` }
+  if (read.kept.ids.some((id) => id.toLowerCase() === 'id3'))
+    return {
+      meta: read.meta,
+      locked:
+        'this WAV also holds its tags in an id3 chunk, which an edit would leave as it was: export it as FLAC, or save it as a .gladaudio project, and edit the Info there',
+    }
   return { meta: read.meta }
 }

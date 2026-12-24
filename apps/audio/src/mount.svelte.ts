@@ -600,6 +600,8 @@ export async function mountEditor(
       // encoding under its name, so Save is Save As (One save rule)
       const unwritable = onDisk && !converted && doc.soundEdited && !sourceTarget()
       if ((foreign || unwritable) && !chosen && !options?.background) {
+        const reason = !foreign && original && tags().saveFault(original.bytes)
+        if (reason) controller.inform(controller.t('infoNotWritten', { reason }))
         // never rewritten in place silently: asked again as Save As, once this save ends
         setTimeout(() => context.request?.('save-as'))
         throw new DOMException('Save as another codec', 'AbortError')

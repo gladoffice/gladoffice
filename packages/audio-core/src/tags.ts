@@ -103,15 +103,16 @@ function infoItem(id: string, value: string): Uint8Array {
   return item
 }
 
-/** WAV (RIFF, RF64 or BW64): a `LIST` chunk of type `INFO` appended, the RIFF size grown */
-function wavTags(wav: Uint8Array, tags: SoundTags, items: readonly Uint8Array[]): Uint8Array {
+/** WAV (RIFF, RF64 or BW64): a `LIST INFO` chunk and `chunks` appended, the RIFF size grown */
+function wavTags(wav: Uint8Array, tags: SoundTags, { items = [], chunks = [] }: Carried) {
   const body = concat([
     utf8('INFO'),
     ...tagItems(tags, 'wav').map(([id, v]) => infoItem(id, v)),
     ...items,
   ])
   const base = wav.length % 2 ? concat([wav, new Uint8Array(1)]) : wav
-  const out = concat([base, utf8('LIST'), le32(body.length), body])
+  const list = body.length > 4 ? [utf8('LIST'), le32(body.length), body] : []
+  const out = concat([base, ...list, ...chunks])
   if (ascii(out, 0) === 'RIFF') new DataView(out.buffer).setUint32(4, out.length - 8, true)
   return out
 }
@@ -150,11 +151,12 @@ export interface FlacBlock {
 /**
  * What a new encode carries from its source (docs/format/gladaudio.md, One save rule): a FLAC's
  * blocks, and `items` in the file's own kind of tags, each whole as written: a Vorbis comment
- * with its length, an ID3v2.4 frame, a LIST INFO item with its pad byte
+ * with its length, an ID3v2.4 frame, a LIST INFO item with its pad byte; `chunks`: a WAV's own
  */
 export interface Carried {
   blocks?: readonly FlacBlock[]
   items?: readonly Uint8Array[]
+  chunks?: readonly Uint8Array[]
 }
 
 /**
@@ -279,11 +281,11 @@ export function withTags(
   // a FLAC always gets its comment block and PADDING, tags or not
   if (head === 'fLaC') return flacTags(bytes, tags ?? {}, carried)
   const items = carried.items ?? []
-  if (!tags && !items.length) return given
+  if (!tags && !items.length && !carried.chunks?.length) return given
   const meta = tags ?? {}
   const has = (kind: Kind) => items.length > 0 || tagItems(meta, kind).length > 0
   if ((head === 'RIFF' || head === 'RF64' || head === 'BW64') && ascii(bytes, 8) === 'WAVE')
-    return has('wav') ? wavTags(bytes, meta, items) : bytes
+    return has('wav') || carried.chunks?.length ? wavTags(bytes, meta, carried) : bytes
   if (head === 'OggS') return has('vorbis') ? opusTags(bytes, meta, items) : bytes
   if (ascii(bytes, 0, 3) === 'ID3' || (bytes[0] === 0xff && (bytes[1]! & 0xe0) === 0xe0))
     return has('id3') ? id3Tags(bytes, meta, items) : bytes

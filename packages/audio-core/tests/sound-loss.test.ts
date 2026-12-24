@@ -95,6 +95,55 @@ const chunksOf = (b: Uint8Array) => {
   return out
 }
 
+describe('a WAV of another program', () => {
+  it('its loops, broadcast data and other chunks go into a WAV encoded from it, byte for byte', () => {
+    const own = { bext: enc('Take 1'), smpl: enc('loops'), acid: enc('tempo') }
+    const source = grown(
+      wav,
+      info('INAM', 'Song'),
+      ...Object.entries(own).map(([id, body]) => chunk(id, body)),
+      chunk('PEAK', enc('old peak')),
+    )
+    expect(soundInfo(source)).toEqual({ meta: { title: 'Song' } })
+    expect(tagLoss(source)).toBeUndefined()
+    const out = writeSoundInfo(wav, { title: 'Song' }, { toSource: true, source })
+    expect(out.dropped).toEqual([])
+    expect(chunksOf(out.bytes)).toMatchObject(own)
+    // a peak measured on the old sound is made again by whoever needs it
+    expect(chunksOf(out.bytes).PEAK).toBeUndefined()
+    expect(new DataView(out.bytes.buffer).getUint32(4, true)).toBe(out.bytes.length - 8)
+    expect(readWav(out.bytes).channels[0]).toHaveLength(4)
+    // with no Info too, and another format names them
+    const bare = grown(wav, chunk('smpl', own.smpl))
+    expect(chunksOf(writeSoundInfo(wav, {}, { toSource: true, source: bare }).bytes)).toMatchObject(
+      {
+        smpl: own.smpl,
+      },
+    )
+    expect(writeSoundInfo(mp3, {}, { toSource: false, source }).dropped).toEqual([
+      'bext',
+      'smpl',
+      'acid',
+    ])
+  })
+
+  it('an ID3 tag in it is carried, and locks the Info, as an edit would leave the old title there', () => {
+    const source = grown(wav, info('INAM', 'Song'), chunk('id3 ', enc('ID3 old')))
+    expect(soundInfo(source)).toMatchObject({ meta: { title: 'Song' }, locked: /id3/ })
+    const out = writeSoundInfo(wav, { title: 'Song' }, { toSource: true, source })
+    expect(chunksOf(out.bytes)['id3 ']).toEqual(enc('ID3 old'))
+  })
+
+  it("a cue point's note beside its label is named, never dropped without a word", () => {
+    const labelled = withWavLabels(wav, [{ id: 'l1', at: 1, end: 1, text: 'Hit' }])
+    expect(tagLoss(labelled)).toBeUndefined()
+    const note = chunk('note', cat(le(1), enc('second take\0')))
+    const alone = grown(labelled, chunk('LIST', cat(enc('adtl'), note)))
+    expect(readWavLabels(alone)[0]!.text).toBe('Hit')
+    expect(tagLoss(alone)).toMatch(/cue notes/)
+  })
+})
+
 describe('the channel layout', () => {
   it('a WAV with a channel mask keeps it in a WAV and in a FLAC, and a FLAC gives it back', () => {
     // front left, front right, front centre, low frequency: not what four channels mean unsaid

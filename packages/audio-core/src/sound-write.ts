@@ -192,7 +192,7 @@ const cannotHold = (fields: string[]) =>
  * `infoDropped`); into the source itself (`toSource`) every field must fit, else
  * InfoNotWritten names them before anything is written. `source`: the opened file the sound
  * came from; a FLAC written from a FLAC carries its pictures (cover art), cue sheet and
- * application blocks, and a file with the source's kind of tags its tags we do not
+ * application blocks, a WAV from a WAV its own chunks, and a file with the source's kind of tags its tags we do not
  * map, byte for byte; a WAV or a FLAC keeps the channel layout. The tags not carried
  * are named in `dropped`. `held`: the Info the file written holds, what a document records as saved.
  */
@@ -208,6 +208,7 @@ export function writeSoundInfo(
   const read = source ? readSoundTags(source) : undefined
   const same = kind && kind !== 'm4a' && read?.kept?.kind === TAG_KIND[kind]
   const items = same ? [...read.kept!.items] : []
+  const chunks = same ? read.kept!.chunks : []
   if (read?.kept) dropped.push(...read.lost, ...(same ? [] : read.kept.ids))
   if (source && (kind === 'wav' || kind === 'flac')) {
     const at = read?.kept?.ids.indexOf(MASK_COMMENT) ?? -1
@@ -222,7 +223,7 @@ export function writeSoundInfo(
   if (toSource && dropped.length) throw new InfoNotWritten(cannotHold(dropped))
   const blocks = source && kind === 'flac' ? flacCarried(source) : []
   // a new encode given no Info holds none (its encoder writes no tags)
-  if (!Object.keys(kept).length && !blocks.length && !items.length)
+  if (!Object.keys(kept).length && !blocks.length && !items.length && !chunks.length)
     return { bytes, dropped, held: {} }
   // authors nobody edited keep every role the source's tags give a name (Lennon in both the
   // artist and the composer tag), which the Info cannot say
@@ -230,7 +231,7 @@ export function writeSoundInfo(
     read?.meta && groupValue(kept, ['authors']) === groupValue(read.meta, ['authors'])
       ? { ...kept, authors: read.credits }
       : kept
-  return { bytes: withTags(bytes, asRead, { blocks, items }), dropped, held: kept }
+  return { bytes: withTags(bytes, asRead, { blocks, items, chunks }), dropped, held: kept }
 }
 
 /**

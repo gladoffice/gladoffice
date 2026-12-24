@@ -142,9 +142,10 @@ describe('a restored sound tab', () => {
     expect(copy.saveAsFirst).toBe(true)
     expect(copy.keepsTags).toBeUndefined()
     ui.handle!.dispose()
-    // a WAV with a chunk a new WAV would lose
+    // a WAV with tags a new WAV would lose
     const wav = soundFile([ramp(1)])
-    const bytes = new Uint8Array([...wav.bytes, ...enc('bext'), 2, 0, 0, 0, 1, 2])
+    const list = [...enc('LIST'), 4, 0, 0, 0, ...enc('INFO')]
+    const bytes = new Uint8Array([...wav.bytes, ...list, ...list])
     new DataView(bytes.buffer).setUint32(4, bytes.length - 8, true)
     await open({ ...wav, bytes })
     click('toolbar.addTrack')

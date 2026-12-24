@@ -75,6 +75,13 @@ function sourceTarget(
   return { id, ...(writer.float ? { float: writer.float } : {}) }
 }
 
+/** why a sound edit cannot be saved over this file, said as its Save turns into a Save As */
+function saveFault(source: Uint8Array): string | undefined {
+  const edit = { soundEdited: true, infoChanged: false, inPlace: true, explicit: false }
+  const plan = planSave({ source, ...edit, destination: undefined })
+  return plan.route === 'refuse' ? plan.why : undefined
+}
+
 /** what a save of a sound takes from the editor (mount.svelte.ts, bytesFor) */
 interface SoundSave {
   doc: AudioDoc
@@ -238,6 +245,7 @@ export const soundInfoParts = {
   recoveryCopy,
   recoverySource,
   sameInfo,
+  saveFault,
   soundBytes,
   soundEncoding,
   soundInfo,
