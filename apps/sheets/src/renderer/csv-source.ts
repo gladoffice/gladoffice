@@ -75,7 +75,11 @@ export function csvForm(
   const formats = regionCsvFormats(file.textDecimal)
   const columns = rows.reduce((most, row) => Math.max(most, row.length), 0)
   const value = (raw: string) =>
-    raw[0] === '"' ? (csv.parseCsv(raw, read, true)[0]?.[0] ?? '') : raw
+    raw[0] !== '"'
+      ? raw
+      : raw.indexOf('"', 1) === raw.length - 1
+        ? raw.slice(1, -1)
+        : (csv.parseCsv(raw, read, true)[0]?.[0] ?? '')
   const allQuoted =
     own && body.includes('"') && rows.every((row) => row.every((raw) => !raw || raw[0] === '"'))
   const needless = (raw = '') => own && raw[0] === '"' && csvField(value(raw), delimiter) !== raw
