@@ -109,8 +109,8 @@ bitrate is its first frame's, or its Xing average`; `packages/audio-core/tests/e
   editor dialog on an AI save) and the agent's export ask nothing and take that rate; a
   save given `settings.bitrate` (Batch convert, conversions.md 10.3) takes that rate when
   the format offers it, else that rate. Acceptance: `Save As MP3 takes the given bitrate`. The MP3 WASM takes
-  the rate as `encode_mp3`'s fourth argument (0 is 192: tools/mp3-wasm/README.md) and the
-  channel count as its fifth (1 is mono; 0, from a host passing four, stereo); the
+  the rate in `open_mp3` (0 is 192: tools/mp3-wasm/README.md) and the channel count with
+  each piece of the sound (`push_mp3`; 1 is mono); the
   dialog is a lazy chunk. Acceptance: `Save As MP3 and Opus asks the bitrate, 192 and 160
 kbit/s at first`; `packages/audio-core/tests/opus-config.test.ts`: `the Opus bitrate is
 160 kbit/s unless Save As chose another`; Rust: `writes_the_asked_constant_bitrate`. MP3, M4A and OGG are `lossy`:
@@ -640,11 +640,14 @@ back as the unchanged file`). The
     the shell (`EditorSaveOptions.onProgress`), so a long save never hits the shell's
     capture timeout (area review, 2026-12-17). Acceptance
     (`apps/audio/tests/save-safety.test.ts`): `a long save reports progress to the shell,
-and a beat every 20 seconds`. An MP3 too long for the encoder's 4 GiB WebAssembly memory says `mp3TooLong` ("This sound is too long to save as MP3. Save it as
-    FLAC or WAV."), never the WebAssembly's "unreachable"; the encoder takes the samples it
-    is given without a second copy (`encode_owned`). Acceptance
-    (`packages/audio-core/tests/mp3-native.test.ts`): `the WebAssembly encoder takes the
-samples over, and a sound past its memory says so`.
+and a beat every 20 seconds`. The samples go into the MP3 encoder in pieces of 2^18 per
+    channel, so its WebAssembly memory holds the MP3 and never the whole sound: one block there is
+    at most 2 GiB, 93 minutes of 48 kHz stereo, and two-hour recordings are common. The file is
+    byte for byte that of one piece. An MP3 that still does not fit says `mp3TooLong` ("This
+    sound is too long to save as MP3. Save it as FLAC or WAV."), never the WebAssembly's
+    "unreachable". Acceptance
+    (`packages/audio-core/tests/mp3-native.test.ts`): `the WebAssembly encoder takes a long
+sound in pieces, and a sound past its memory says so`; Rust: `pieces_encode_as_one_push`.
   - **Opening** (`decoding`): a WAV our own reader takes opens at once, read in slices
     (quality.md, Long tasks yield; `a long WAV is read a step at a time`, `a long WAV opens a
 step at a time: other tasks run meanwhile`, `a cancelled WAV stops, and is not given to the
