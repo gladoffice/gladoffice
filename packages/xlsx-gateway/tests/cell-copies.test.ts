@@ -315,6 +315,13 @@ async function refusing(bytes: Buffer, part: string) {
 }
 
 describe('parts too large to read', () => {
+  it('a pivot table whose records are too large still refreshes, and loses them', async () => {
+    const records = 'xl/pivotCache/pivotCacheRecords1.xml'
+    const refreshed = ['xl/pivotCache/pivotCacheDefinition1.xml']
+    const plan = await planOf(PIVOT, { refreshed }, await refusing(PIVOT, records))
+    expect(String(plan.replaced.get(records))).toMatch(/<pivotCacheRecords [^>]*count="0"\/>$/)
+  })
+
   it.each(['xl/sharedStrings.xml', 'xl/worksheets/sheet3.xml', CHART, DRAWING])(
     '%s refuses no save',
     async (part) => {

@@ -112,10 +112,11 @@ export async function dropDeleted(
     for (const rel of await relationshipsAt(pkg, names.find(relsPathFor(cache)))) {
       const records = names.target(cache, rel.target)
       if (relType(rel.type) !== 'pivotCacheRecords' || records === undefined) continue
-      // Excel fills them again on open (refreshOnLoad)
-      const xml = (await pkg.readText(records)).replace(/\scount="\d+"/, '')
-      write(records, xml.replace(/(<pivotCacheRecords\b[^>]*?)\/?>[\s\S]*/, '$1 count="0"/>'))
-      write(cache, (await pkg.readText(cache)).replace(/\srecordCount="\d+"/, ' recordCount="0"'))
+      // Excel fills them again on open (refreshOnLoad); too large to read, they are only replaced
+      const xml = await pkg.readText(cache)
+      const [, main] = /\sxmlns(?::\w+)?="([^"]*\/main)"/.exec(xml) ?? []
+      write(records, `<pivotCacheRecords xmlns="${main}" count="0"/>`)
+      write(cache, xml.replace(/\srecordCount="\d+"/, ' recordCount="0"'))
     }
 
   // the other sheets are read only while something may be free
