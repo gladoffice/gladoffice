@@ -3,7 +3,7 @@
 import type { Mark, Node as PmNode } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
 import type { Op, OpDef, OpResult, RunEnv, Target, TopBlock } from './ops'
-import { writtenDateParts } from '@gladoffice/platform/region'
+import { writtenDate, writtenDateParts } from '@gladoffice/platform/region'
 import { dateFieldResult } from '../editor/hf-text'
 import { toBase26Letters, toRoman } from '@gladoffice/i18n/numbering'
 import { posAfterText } from './after-text'
@@ -118,6 +118,8 @@ const pad = (n: number, width: number) => String(n).padStart(width, '0')
 /** Word date-time picture (yyyy, MMMM, dddd, HH, h, am/pm, 'literal') → text, the names in `lang` */
 export function formatFieldDate(date: Date, picture: string, lang?: string): string {
   const h12 = date.getHours() % 12 || 12
+  // the whole text: Japanese has its month sign outside the month's part
+  const alone = (month: 'long' | 'short') => writtenDate(date, { month }, lang)
   const name = (type: 'month' | 'weekday', options: Intl.DateTimeFormatOptions) =>
     writtenDateParts(date, options, lang).find((part) => part.type === type)!.value
   // beside a day some languages decline the month: `24 grudnia`, but `grudzień 2026`
@@ -134,9 +136,9 @@ export function formatFieldDate(date: Date, picture: string, lang?: string): str
         case 'yy':
           return pad(date.getFullYear() % 100, 2)
         case 'MMMM':
-          return /^\d/.test(month) ? name('month', { month: 'long' }) : month
+          return /^\d/.test(month) ? alone('long') : month
         case 'MMM':
-          return name('month', { month: 'short' })
+          return alone(/\D/.test(alone('short')) ? 'short' : 'long')
         case 'MM':
           return pad(date.getMonth() + 1, 2)
         case 'M':
@@ -176,7 +178,8 @@ export function formatFieldDate(date: Date, picture: string, lang?: string): str
   )
 }
 
-function dateResult(type: string, args: string, now: Date, lang: string | undefined): string {
+/** a DATE or TIME field's result, in its own picture (`\@`) where it has one */
+export function dateResult(type: string, args: string, now: Date, lang?: string): string {
   const picture = switchOf(args, '@')
   return picture === undefined
     ? dateFieldResult(type, lang, now)

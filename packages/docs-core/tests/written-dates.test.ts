@@ -80,6 +80,9 @@ it('a date field has the month and day names of the document', () => {
   expect(formatFieldDate(date, 'MMMM yyyy', 'pl-PL')).toBe('grudzień 2026')
   expect(formatFieldDate(date, 'd MMMM', 'zh-CN')).toBe('24 十二月')
   expect(formatFieldDate(date, 'ddd d MMM yy', 'en-US')).toBe('Thu 24 Dec 26')
+  // a month a language writes as a number keeps its sign, or takes the long name
+  expect(formatFieldDate(date, 'MMMM d', 'ja-JP')).toBe('12月 24')
+  expect(formatFieldDate(date, 'd MMM yyyy', 'bg-BG')).toBe('24 декември 2026')
 })
 
 it('a creation or save date is asked for, not made up', () => {

@@ -88,6 +88,15 @@ it("DATE and TIME fields use the document's language, else the Region", async ()
   expect(controller.fieldValue('DATE')).toBe(now.toLocaleDateString('fr-FR'))
 })
 
+it('Update Fields keeps the date picture of a field', async () => {
+  const { editor, updateFields } = await runtime()
+  const field = editor.schema.marks.instrField!.create({ instr: 'DATE \\@ "yyyy-MM-dd"' })
+  editor.view.dispatch(editor.state.tr.insert(1, editor.schema.text('2020-01-02', [field])))
+  updateFields()
+  expect(editor.getText()).toMatch(/^20[2-9]\d-\d\d-\d\d/)
+  expect(editor.getText()).not.toContain('2020')
+})
+
 it('CREATEDATE and SAVEDATE are not today', async () => {
   const controller = await runtime()
   expect(controller.fieldValue('CREATEDATE')).toBe('')
