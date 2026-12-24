@@ -81,6 +81,8 @@ export interface Decoded {
   loses?: Loss[]
   /** a recovery copy in PSD: the parts of its picture's own file (`recoveryBytes`) */
   own?: Uint8Array
+  /** a recovery copy's adjustment layers that came back as pixels, by name */
+  flattened?: string[]
 }
 
 /** the file's own size, when `width` × `height` is larger than the editor's limits */
@@ -200,6 +202,7 @@ async function layered(
     ...scaledFrom(width, height),
     ...(file.paper ? { paper: file.paper } : {}),
     ...(file.own ? { own: file.own } : {}),
+    ...(file.flattened?.length ? { flattened: file.flattened } : {}),
     ...(file.chosen?.length ? { chosen: file.chosen } : {}),
   }
 }
@@ -627,14 +630,24 @@ export async function saveBytes(
   return done.bytes
 }
 
+/** the names of the adjustment layers PSD has none of: they go there as pixels (layers/psd.ts, forPsd) */
+async function pixelsInPsd(layers: readonly LayerData[]): Promise<string[]> {
+  if (!layers.some((l) => l.adjustment)) return []
+  const { adjustmentDef } = await import('./adjust/registry')
+  return layers.flatMap((l) =>
+    l.adjustment && !adjustmentDef(l.adjustment.id)?.psd ? [l.name] : [],
+  )
+}
+
 /** a recovery copy of more layer pixels than this is flat: making the PSD takes up to 30 bytes for each */
 const LAYERED_COPY_PIXELS = 64_000_000
 
 /**
  * A recovery copy's bytes (docs/spec/image-editor.md, Recovery copies): as `saveBytes` where the
- * picture's own format `type` holds the picture (a PSD, one plain layer) or its layers are too large,
- * else a PSD of the layers. That takes along what PSD has no place for, and what else a Save writes, as
- * one pixel saved in `type`: a restored tab reads it, and carries from it, as from the opened file.
+ * picture's own format `type` holds the picture (one plain layer, a PSD without an adjustment PSD
+ * has none of) or its layers are too large, else a PSD of the layers. That takes along what PSD has
+ * no place for, and what else a Save writes, as one pixel saved in `type`: a restored tab reads it,
+ * and carries from it, as from the opened file.
  * Where the PSD cannot be made (its layers' memory), the flat picture is still a copy.
  */
 export async function recoveryBytes(
@@ -655,7 +668,9 @@ export async function recoveryBytes(
     first!.opacity === 1 &&
     first!.delay === undefined &&
     (type !== 'image/jpeg' || !hasTransparency(first!.pixels))
-  if (plain || type === 'image/vnd.adobe.photoshop' || pixels > LAYERED_COPY_PIXELS)
+  const flattened = await pixelsInPsd(doc.layers)
+  const own = type === 'image/vnd.adobe.photoshop' && !flattened.length
+  if (plain || own || pixels > LAYERED_COPY_PIXELS)
     return saveBytes(doc, type, options, source, damaged)
   try {
     const pixel = { id: 0, name: '', visible: true, opacity: 1, pixels: blank(1, 1) }
@@ -677,6 +692,7 @@ export async function recoveryBytes(
         own: {
           file,
           chosen: options ? [[type, options]] : [],
+          flattened,
           timing: doc.layers.map(({ delay, anim }) => ({
             ...(delay !== undefined && { delay }),
             ...(anim && { anim }),
