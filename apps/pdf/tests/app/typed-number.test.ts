@@ -1,15 +1,24 @@
 // SPDX-License-Identifier: Apache-2.0
 // 1.500 typed into a field with a decimal comma (docs/spec/editors/pdf.md, Browser parity).
 import '../engine/helpers/pdfium';
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, beforeAll, expect, it } from 'vitest';
 import { formScriptPdf } from '../engine/helpers/formScriptFixture';
+import type { PdfAgentSurface } from '@/app/ai/agent-surface';
+import { initI18n } from '@/app/i18n.svelte';
+import { call, openAgent, send } from './helpers/agent-ops';
 import { formActions } from '@/app/forms/formActions';
 import { documentStore } from '@/app/stores/documentStore';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { readFields } from '@/engine/pdfium/forms';
 import { applyPdfOps } from '@/headless/apply';
 
-afterEach(() => documentStore.getState().close());
+let agent: PdfAgentSurface | undefined;
+beforeAll(() => initI18n());
+afterEach(() => {
+  agent?.dispose();
+  agent = undefined;
+  documentStore.getState().close();
+});
 
 const form = () =>
   formScriptPdf([
@@ -31,12 +40,27 @@ it('a full stop typed before three digits groups thousands in a field with a dec
     expect(await typed(0, same)).toBe(same);
   expect(await typed(1, '1.500')).toBe('1.500');
   expect(await typed(2, '1.500')).toBe('1.500');
+});
 
+it('the assistant and the command line give a number as a number, and a text as typed', async () => {
   const bytes = form();
-  const op = { op: 'pdf_fields_set', page: 1, fieldIndex: 0, name: 'comma', value: '1.500' };
-  const result = await applyPdfOps(bytes, [op], { readFile: () => bytes });
-  if (!result.ok) throw new Error(result.failure.error);
-  const doc = await PdfDocument.open(result.bytes!);
-  expect(value(doc, 0)).toBe('1500');
-  doc.dispose();
+  agent = await openAgent(bytes);
+  for (const [given, stored] of [
+    ['12.125', '12125'],
+    [12.125, '12.125'],
+    [1500, '1500'],
+  ] as const) {
+    const op = { page: 1, fieldIndex: 0, name: 'comma', value: given };
+    const result = await applyPdfOps(bytes, [{ op: 'pdf_fields_set', ...op }], {
+      readFile: () => bytes,
+    });
+    if (!result.ok) throw new Error(result.failure.error);
+    const doc = await PdfDocument.open(result.bytes!);
+    expect(value(doc, 0)).toBe(stored);
+    doc.dispose();
+    expect(await send(agent, `run ${given}`, [call('pdf_fields_set', op)])).toMatchObject([
+      { ok: true },
+    ]);
+    expect(value(documentStore.getState().doc!, 0)).toBe(stored);
+  }
 });

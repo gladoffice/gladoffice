@@ -616,6 +616,7 @@ export default {
   'forms.signatureHint':
     'Arraste para colocar um campo de assinatura vazio; assine-o com Proteger ▸ Assinar.',
   'forms.name': 'Nome',
+  'forms.nameTaken': 'Outro campo já se chama “{name}”. Escolha um nome diferente.',
   'forms.tooltip': 'Dica de ferramenta',
   'forms.tooltipSigned':
     'Este PDF está assinado digitalmente. Alterar a dica de ferramenta de um campo invalidaria as assinaturas, por isso a dica de ferramenta não foi alterada.',

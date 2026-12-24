@@ -34,6 +34,7 @@ import {
   resetFields,
   setFieldValue,
   typedValue,
+  type FieldInput,
 } from '../engine/pdfium/forms';
 import {
   chunkRanges,
@@ -190,7 +191,7 @@ const EXECUTORS: Partial<Record<string, Executor>> = {
     const { doc } = state;
     const [index] = indexes([input.page as number], doc.pageCount);
     const name = input.name as string;
-    const value = input.value as string | boolean | string[];
+    const value = input.value as FieldInput;
     const field = readFields(doc, index!).find((item) => item.index === input.fieldIndex);
     const problem = fieldFillProblem(field, name, value);
     if (problem) {

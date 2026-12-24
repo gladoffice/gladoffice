@@ -145,9 +145,16 @@ A field that is made or renamed never takes the name of another one: readers sho
 fields of one name, so the other's would be lost. The app says so in the error dialog
 (`forms.nameTaken`) and keeps the field selected under its old name; the assistant, the command line
 and MCP refuse the op with the name. The buttons of a radio group share theirs (2026-12-24;
-`nameTaken`, `engine/pdfium/forms.ts`). A file that comes with two such fields stays as it is.
+`freeName`, `engine/pdfium/forms.ts`). A file that comes with two such fields stays as it is.
+
+A field of a group (`addr.zip`) stays in it: `post` and `addr.post` both rename it to `addr.post`,
+and the name of a group (`addr`) is taken too. A new name with another dot is refused
+(`forms.nameDot`), as PDFium cannot make groups; a field that has such a name without a group keeps
+it until it is renamed. After a rename or a refusal the Name box shows the field's full name.
 
 - `a new or renamed field is refused the name of another, with a sentence, and stays selected`
+- `a field of a group keeps its group when it is renamed, and no field takes the name of one`
+- `a field whose own name has a dot can lose it`
 - `the assistant and the command line are told that the name is taken`
   (`apps/pdf/tests/app/form-field-names.test.ts`)
 

@@ -18,6 +18,7 @@ export function errorMessage(error: unknown): string {
   if (isPdfError(error, 'OUT_OF_MEMORY')) return t('dialogs.error.tooLarge');
   if (isPdfError(error, 'NAME_TAKEN'))
     return t('forms.nameTaken', { name: error.detail as string });
+  if (isPdfError(error, 'NAME_DOT')) return t('forms.nameDot');
   console.error(error);
   return t('dialogs.error.unexpected');
 }

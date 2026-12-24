@@ -616,6 +616,7 @@ export default {
   'forms.signatureHint':
     'ドラッグして空の署名フィールドを配置します。署名するには「保護 ▸ 署名」を使用します。',
   'forms.name': '名前',
+  'forms.nameTaken': '「{name}」という名前のフィールドが既にあります。別の名前を指定してください。',
   'forms.tooltip': 'ヒント',
   'forms.tooltipSigned':
     'このPDFには電子署名が付いています。フィールドのヒントを変更すると署名が無効になるため、ヒントは変更されませんでした。',

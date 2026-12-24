@@ -3,6 +3,8 @@
 import '../engine/helpers/pdfium';
 import { afterEach, beforeAll, expect, it } from 'vitest';
 import { makeFixture } from '../engine/helpers/fixtures';
+import { formScriptPdf } from '../engine/helpers/formScriptFixture';
+import { buildClassicPdf } from '../engine/text/pdfFixtures';
 import type { PdfAgentSurface } from '@/app/ai/agent-surface';
 import { formActions, formStore } from '@/app/forms/formActions';
 import { initI18n, t } from '@/app/i18n.svelte';
@@ -61,6 +63,74 @@ it('a new or renamed field is refused the name of another, with a sentence, and 
   expect(await formActions.update(0, city.index, { name: 'Town' })).toBe(true);
   expect(formStore.getState().selected?.name).toBe('Town');
   expect(values()).toEqual(['Name=Ada', 'Town=Paris', 'Pay=', 'Pay=']);
+});
+
+/** `addr` with the fields `city` and `zip` (in two widgets), and a field `other`. */
+function grouped() {
+  const widget = (more: string) =>
+    `<< /Type /Annot /Subtype /Widget /F 4 /Rect [50 600 250 640] /P 3 0 R /DA (/Helv 12 Tf 0 g) ${more} >>`;
+  const bodies = [
+    '<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [4 0 R 9 0 R] /DA (/Helv 0 Tf 0 g) >> >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Annots [5 0 R 7 0 R 8 0 R 9 0 R] >>',
+    '<< /T (addr) /Kids [5 0 R 6 0 R] >>',
+    widget('/Parent 4 0 R /FT /Tx /T (city) /V (Paris)'),
+    '<< /Parent 4 0 R /FT /Tx /T (zip) /V (75000) /Kids [7 0 R 8 0 R] >>',
+    widget('/Parent 6 0 R'),
+    widget('/Parent 6 0 R'),
+    widget('/FT /Tx /T (other) /V (O)'),
+  ];
+  return buildClassicPdf(
+    bodies.map((body, i) => ({ num: i + 1, body })),
+    1,
+  );
+}
+
+it('a field of a group keeps its group when it is renamed, and no field takes the name of one', async () => {
+  const rename = async (index: number, name: string) => {
+    await documentStore.getState().openBytes({ name: 'form.pdf', bytes: grouped() });
+    formStore.getState().select({ pageIndex: 0, index, name: fields()[index]!.name });
+    const ok = await formActions.update(0, index, { name });
+    expect(formStore.getState().selected?.name).toBe(fields()[index]!.name);
+    const said = uiStore.getState().errorDialog?.message;
+    uiStore.setState({ errorDialog: null });
+    return ok ? values().join(' ') : said;
+  };
+  const taken = (name: string) => t('forms.nameTaken', { name });
+  const post = 'addr.city=Paris addr.post=75000 addr.post=75000 other=O';
+  expect(await rename(1, 'post')).toBe(post);
+  expect(await rename(1, 'addr.post')).toBe(post);
+  expect(await rename(1, 'city')).toBe(taken('addr.city'));
+  expect(await rename(1, 'addr.city')).toBe(taken('addr.city'));
+  expect(await rename(3, 'addr')).toBe(taken('addr'));
+  expect(await rename(3, 'city')).toBe('addr.city=Paris addr.zip=75000 addr.zip=75000 city=O');
+  for (const [index, name] of [
+    [1, 'home.zip'],
+    [3, 'addr.new'],
+  ] as const)
+    expect(await rename(index, name)).toBe(t('forms.nameDot'));
+
+  const bytes = grouped();
+  const update = { op: 'pdf_field_update', page: 1, fieldIndex: 1, name: 'addr.zip' };
+  const create = { op: 'pdf_field_create', page: 1, rect: rect(400), type: 'text' };
+  for (const [op, said] of [
+    [{ ...update, newName: 'city' }, 'already named "addr.city"'],
+    [{ ...update, newName: 'home.zip' }, 'dot'],
+    [{ ...create, name: 'addr' }, 'already named "addr"'],
+    [{ ...create, name: 'addr.new' }, 'dot'],
+    [{ ...create, type: 'signature', name: 'addr.new' }, 'dot'],
+  ] as const) {
+    const result = await applyPdfOps(bytes, [op], { readFile: () => bytes });
+    expect(result.ok ? 'done' : result.failure.error).toContain(said);
+  }
+});
+
+it('a field whose own name has a dot can lose it', async () => {
+  const bytes = formScriptPdf([{ name: 'addr.zip', value: '75000' }]);
+  await documentStore.getState().openBytes({ name: 'form.pdf', bytes });
+  expect(await formActions.update(0, 0, { name: 'addr.zip', flags: 2 })).toBe(true);
+  expect(await formActions.update(0, 0, { name: 'addr' })).toBe(true);
+  expect(values()).toEqual(['addr=75000']);
 });
 
 it('the assistant and the command line are told that the name is taken', async () => {

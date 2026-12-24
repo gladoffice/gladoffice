@@ -631,6 +631,7 @@ export default {
   'forms.signatureHint':
     'Ziehen, um ein leeres Signaturfeld zu platzieren; signieren Sie es mit Schützen ▸ Signieren.',
   'forms.name': 'Name',
+  'forms.nameTaken': 'Ein anderes Feld heißt bereits „{name}“. Wählen Sie einen anderen Namen.',
   'forms.tooltip': 'QuickInfo',
   'forms.tooltipSigned':
     'Dieses PDF ist digital signiert. Das Ändern der QuickInfo eines Felds würde die Signaturen ungültig machen, daher wurde die QuickInfo nicht geändert.',

@@ -619,6 +619,7 @@ export default {
   'forms.signatureHint':
     'Trascina per inserire un campo firma vuoto; firmalo con Proteggi ▸ Firma.',
   'forms.name': 'Nome',
+  'forms.nameTaken': 'Un altro campo si chiama già «{name}». Scegli un nome diverso.',
   'forms.tooltip': 'Descrizione comando',
   'forms.tooltipSigned':
     'Questo PDF è firmato digitalmente. Modificare la descrizione comando di un campo invaliderebbe le sue firme, quindi la descrizione comando non è stata modificata.',

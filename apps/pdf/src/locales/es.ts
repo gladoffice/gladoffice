@@ -619,6 +619,7 @@ export default {
   'forms.signatureHint':
     'Arrastra para colocar un campo de firma vacío; fírmalo con Proteger ▸ Firmar.',
   'forms.name': 'Nombre',
+  'forms.nameTaken': 'Ya hay otro campo llamado «{name}». Elige otro nombre.',
   'forms.tooltip': 'Texto de ayuda',
   'forms.tooltipSigned':
     'Este PDF está firmado digitalmente. Cambiar el texto de ayuda de un campo invalidaría sus firmas, por lo que no se cambió.',

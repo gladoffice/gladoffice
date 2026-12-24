@@ -626,6 +626,7 @@ export default {
   'forms.signatureHint':
     'Faites glisser pour placer un champ de signature vide ; signez-le via Protéger ▸ Signer.',
   'forms.name': 'Nom',
+  'forms.nameTaken': 'Un autre champ s’appelle déjà « {name} ». Choisissez un autre nom.',
   'forms.tooltip': 'Info-bulle',
   'forms.tooltipSigned':
     'Ce PDF est signé numériquement. Modifier l’info-bulle d’un champ invaliderait ses signatures, donc l’info-bulle n’a pas été modifiée.',

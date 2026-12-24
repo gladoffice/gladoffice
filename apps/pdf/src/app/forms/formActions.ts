@@ -8,10 +8,12 @@ import {
   FIELD,
   freeSignatureName,
   readFields,
+  renamedTo,
   resetFields,
   setFieldValue,
   typedValue,
   updateField,
+  type FieldInput,
   type FieldPatch,
   type FieldSpec,
   type FieldType,
@@ -209,7 +211,7 @@ async function recalculate(doc: PdfDocument): Promise<ScriptOutcome | null> {
 async function applyFieldValue(
   pageIndex: number,
   index: number,
-  value: string | boolean | string[],
+  value: FieldInput,
   guard: DocumentOpGuard,
 ): Promise<boolean> {
   const captured = documentStore.getState();
@@ -306,10 +308,16 @@ export const formActions = {
     guard: DocumentOpGuard = {},
   ): Promise<boolean> {
     return commitTyped(async () => {
-      const { name } = patch;
       const { selected: sel, select } = formStore.getState();
-      const renamed = name !== undefined && sel?.pageIndex === pageIndex && sel.index === index;
-      if (renamed) select({ ...sel, name });
+      const { doc } = documentStore.getState();
+      let name: string | undefined;
+      if (doc && patch.name && sel?.pageIndex === pageIndex && sel.index === index)
+        try {
+          ({ name } = renamedTo(doc, pageIndex, index, patch.name));
+        } catch {
+          // the operation refuses the name with its sentence
+        }
+      if (name) select({ ...sel!, name });
       const ok = await runDocumentOp(
         'field',
         (doc) => {
@@ -320,15 +328,14 @@ export const formActions = {
         },
         { ...guard, typing: true },
       );
-      // a refused name would soon select the field that has it
-      if (!ok && renamed && formStore.getState().selected?.name === name) select(sel);
+      if (!ok && name && formStore.getState().selected?.name === name) select(sel);
       return ok;
     });
   },
   setValue(
     pageIndex: number,
     index: number,
-    value: string | boolean | string[],
+    value: FieldInput,
     guard: DocumentOpGuard = {},
   ): Promise<boolean> {
     return commitTyped(() => applyFieldValue(pageIndex, index, value, guard));

@@ -309,7 +309,8 @@ copy and closing stops the worker` (`tests/app/page-mirror.test.ts`).
   text gives a total), and what Acrobat does with either has not been checked. A lone full stop is always decimal, as
   calculated results are written with one; but 1.500 typed into a text field whose format has a
   decimal comma, by a person, the assistant or the command line, is stored as 1500, as its format
-  writes it (0.500, and a value left as it was, stay; 2026-12-24; `a full stop typed before three
+  writes it (0.500, and a value left as it was, stay; a JSON number of `pdf_fields_set` is stored
+  as given; 1.500,- is 1500 in every field; 2026-12-24; `a full stop typed before three
 digits groups thousands in a field with a decimal comma`, `apps/pdf/tests/app/typed-number.test.ts`)
   (`a decimal comma counts as one, and a comma that groups thousands does not`, `an
 amount is read with its currency, percent sign, spaces, apostrophes and minus`, `event.value is a

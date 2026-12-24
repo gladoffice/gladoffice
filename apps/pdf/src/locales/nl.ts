@@ -623,6 +623,7 @@ export default {
   'forms.signatureHint':
     'Sleep om een leeg handtekeningveld te plaatsen; onderteken het met Beveiligen ▸ Ondertekenen.',
   'forms.name': 'Naam',
+  'forms.nameTaken': 'Een ander veld heet al “{name}”. Kies een andere naam.',
   'forms.tooltip': 'Knopinfo',
   'forms.tooltipSigned':
     'Deze PDF is digitaal ondertekend. Als je de knopinfo van een veld wijzigt, worden de handtekeningen ongeldig, dus de knopinfo is niet gewijzigd.',

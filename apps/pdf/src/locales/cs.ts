@@ -613,6 +613,7 @@ export default {
   'forms.signatureHint':
     'Přetažením umístíte prázdné pole podpisu; podepište jej přes Ochrana ▸ Podepsat.',
   'forms.name': 'Název',
+  'forms.nameTaken': 'Jiné pole se už jmenuje „{name}“. Zvolte jiný název.',
   'forms.tooltip': 'Popisek',
   'forms.tooltipSigned':
     'Toto PDF je digitálně podepsané. Změna popisku pole by zneplatnila jeho podpisy, proto popisek nebyl změněn.',

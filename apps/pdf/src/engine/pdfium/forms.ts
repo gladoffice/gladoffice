@@ -2,6 +2,7 @@
 /** AcroForm fields: read, create, edit, fill, reset, flatten. */
 import { PdfError } from '../errors';
 import { PdfDocument } from './document';
+import { get, readCanonicalPdf } from '../pdfdoc/compact';
 import { flattenPageWidgets } from '../pdfdoc/page-tools-widgets';
 import { free, readF32, readI32, readUtf16, withAlloc, withUtf16 } from './memory';
 import { readAnnotRect, writeAnnotRect, type Rect } from './links';
@@ -322,19 +323,48 @@ function suggestFieldName(doc: PdfDocument, type: FieldType): string {
 }
 
 /**
- * Whether another field has `name`, so that one of `type` cannot take it: readers show one value
- * in both. The buttons of a radio group share their name.
+ * The full name a field of `type` gets when `typed` is asked for it in `group` (`addr.`), or a
+ * refusal: readers show one value in two fields of one name, and take a field named as a group for
+ * the group. The buttons of a radio group share their name. A dot parts a group from its field, and
+ * PDFium cannot make groups.
  */
-export const nameTaken = (doc: PdfDocument, name: string, type: FieldType): boolean =>
-  allFields(doc).some(
-    ({ field }) =>
-      field.name === name && !(type === FIELD.RADIOBUTTON && field.type === FIELD.RADIOBUTTON),
-  );
-
-function freeName(doc: PdfDocument, name: string, type: FieldType): string {
-  if (nameTaken(doc, name, type))
-    throw new PdfError('NAME_TAKEN', `Another field is already named "${name}"`, name);
+export function freeName(
+  doc: PdfDocument,
+  typed: string,
+  type: FieldType,
+  group = '',
+  own = '',
+): string {
+  const part = typed.startsWith(group) ? typed.slice(group.length) : typed;
+  const name = group + part;
+  if (typed === own || name === own) return own;
+  if (!part || part.includes('.'))
+    throw new PdfError('NAME_DOT', 'A field name cannot hold a dot: groups cannot be made here');
+  const taken = ({ field }: { field: FormField }) =>
+    (field.name === name && !(type === FIELD.RADIOBUTTON && field.type === type)) ||
+    (field.name !== own && field.name.startsWith(`${name}.`));
+  if (allFields(doc).some(taken))
+    throw new PdfError(
+      'NAME_TAKEN',
+      `Another field or group is already named "${name}"; only radio buttons share a name`,
+      name,
+    );
   return name;
+}
+
+/** The full name a field gets when it is renamed to `typed`, and the group it stays in. */
+export function renamedTo(doc: PdfDocument, pageIndex: number, index: number, typed: string) {
+  const [{ name, type }, num] = withWidget(doc, pageIndex, index, (annot) => [
+    readField(doc, annot, index),
+    fieldOf(doc, annot),
+  ]);
+  // a name can hold a dot without a group, as other programs and earlier versions wrote it
+  const field =
+    name.includes('.') && num
+      ? readCanonicalPdf(doc.saveWithoutSecurity()).object(num).value
+      : undefined;
+  const group = field && get(field, 'Parent') ? name.slice(0, name.lastIndexOf('.') + 1) : '';
+  return { name: freeName(doc, typed.trim(), type, group, name), group };
 }
 
 /** Create a widget + field on a page. Returns the annotation index. */
@@ -419,10 +449,9 @@ export function updateField(
   patch: FieldPatch,
 ): void {
   const m = doc.m;
-  const newName = patch.name?.trim();
+  const renamed = patch.name?.trim() ? renamedTo(doc, pageIndex, index, patch.name) : null;
   withWidget(doc, pageIndex, index, (annot) => {
-    const { name, type } = readField(doc, annot, index);
-    if (newName && newName !== name) freeName(doc, newName, type);
+    const { name } = readField(doc, annot, index);
     if (patch.alternateName !== undefined)
       doc.setFieldTooltip(
         m.EPDFAnnot_GetFormFieldObjectNumber(doc.form, annot),
@@ -448,7 +477,10 @@ export function updateField(
     drawField(doc, pageIndex, annot, !!patch.options);
     // Renaming invalidates the form environment's field lookup until the
     // document is reloaded, so it must come last.
-    if (newName) withUtf16(m, newName, (p) => m.EPDFAnnot_SetFormFieldName(doc.form, annot, p));
+    if (renamed && renamed.name !== name)
+      withUtf16(m, renamed.name.slice(renamed.group.length), (p) =>
+        m.EPDFAnnot_SetFormFieldName(doc.form, annot, p),
+      );
   });
 }
 
@@ -564,8 +596,12 @@ function redrawField(doc: PdfDocument, pageIndex: number, annot: number, typed: 
     drawField(doc, widget.pageIndex, widget.annot, typed);
 }
 
+/** What a fill may give: a number is stored as it is, a text as a person types it. */
+export type FieldInput = string | number | boolean | string[];
+
 /** `value` as typed into a text field: see `typedNumber`. One that is not changed stays. */
-export function typedValue<T>(doc: PdfDocument, pageIndex: number, index: number, value: T) {
+export function typedValue(doc: PdfDocument, pageIndex: number, index: number, value: FieldInput) {
+  if (typeof value === 'number') return String(value);
   return withWidget(doc, pageIndex, index, (annot) => {
     const field = readField(doc, annot, index);
     if (typeof value !== 'string' || field.type !== FIELD.TEXTFIELD || value === field.value)
