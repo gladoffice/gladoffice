@@ -114,7 +114,7 @@ export function documentHtml(doc: OpenDocument, opts: ExportHtmlOptions = {}): E
         )
       } else skipped.images++
     } else {
-      const preview = keptLines(node).join(' ')
+      const preview = keptLines({ attrs: node.attrs }).join(' ')
       if (preview) parts.push(`<p>${escapeMarkup(preview)}</p>`)
       else skipped.fields++
     }
