@@ -186,7 +186,7 @@ export function anchorMarkers(worksheet: UniverWorksheet, anchor: Anchor) {
   }
   // an offset in a hidden line is nothing either, in both markers of Excel's own files
   const start = (index: number, offset: number, px: typeof rowHeight) =>
-    clampExplicitTo(markerFrom(index, Math.max(0, offset)), explicitTo && Boolean(editAs), px)
+    clampExplicitTo(markerFrom(index, Math.max(0, offset)), explicitTo, px)
   const kept = keptSizes.get(anchor)
   const fromX = start(anchor.fromColumn, anchor.fromColumnOffset, columnWidth)
   const fromY = start(anchor.fromRow, anchor.fromRowOffset, rowHeight)
@@ -217,7 +217,8 @@ function movedAnchor(
     toColumnOffset: Math.round(toX.offset * EMU_PER_PIXEL),
     ...(was.editAs ? { editAs: was.editAs } : {}),
   }
-  return (Object.keys(next) as (keyof Anchor)[]).some((key) => next[key] !== was[key]) ? next : null
+  const moved = (Object.keys(next) as (keyof Anchor)[]).some((key) => next[key] !== was[key])
+  return moved ? { ...next, explicitTo: true } : null
 }
 
 /// A real `<xdr:to>` marker never reaches past its own cell: Excel clamps
@@ -360,8 +361,7 @@ export function EditableShapeVisual({
     const maxRow = XLSX_MAX_ROW
     // Drag from the clamped geometry the user sees, not the raw overflowing
     // offsets — otherwise walkMarker re-expands an explicit-to anchor to its
-    // walked size on commit. The rebuilt anchor is fully normalized, so it
-    // rightly drops the explicitTo flag.
+    // walked size on commit.
     const { columnWidth, rowHeight, ...markers } = anchorMarkers(worksheet, visual.anchor)
     let { fromX, fromY, toX, toY } = markers
     // RTL sheets render mirrored geometry from logical anchors, so a screen

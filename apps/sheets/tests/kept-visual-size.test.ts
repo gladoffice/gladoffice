@@ -11,6 +11,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { shiftVisualForStructuralOp } from '../src/renderer/edit-journal'
 import { sheetPrintPayload } from '../src/renderer/page-layout-actions'
 import { EMU_PER_PIXEL, installedVisualFrames } from '../src/renderer/visual-state'
+import { keptAnchor } from '../src/renderer/workbook-visuals/editable-frame'
 import { installWorkbookVisuals } from '../src/renderer/workbook-visuals/install'
 import type { WorkbookVisualObject } from '../src/shared/desktop-api'
 import { ribbonOpsFixture, settle } from './ribbon-ops-harness'
@@ -222,9 +223,26 @@ it('such a picture moved or resized over hidden lines has its size again when op
     hide(f.sheet)
     const moved = await f.drag(30, 50, corner)
     expect(moved.editAs).toBe('oneCell')
-    const again = await open({ ...moved, explicitTo: true }, hide)
+    const again = await open(moved, hide)
     expect(again.size()).toEqual(size)
   }
+})
+
+it('such a picture moved by hand starts at the edge of its first row when that is hidden', async () => {
+  const f = await open({
+    ...over,
+    fromRowOffset: 5 * EMU_PER_PIXEL,
+    toRowOffset: 5 * EMU_PER_PIXEL,
+  })
+  const moved = await f.drag(0, 20)
+  expect(moved).toMatchObject({ fromRow: 2, toRow: 6 })
+  f.visual.anchor = moved
+  expect(f.size()).toEqual([200, 80])
+  f.sheet.hideRows(2, 1)
+  const written = keptAnchor(f.sheet, moved)!
+  expect(written).toMatchObject({ fromRow: 2, fromRowOffset: 0, toRow: 7, toRowOffset: 0 })
+  const again = await open(written, (sheet) => sheet.hideRows(2, 1))
+  expect(again.size()).toEqual([200, 80])
 })
 
 it('the size waits for the rows of a big sheet and goes with the picture when lines are inserted', async () => {
