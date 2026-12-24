@@ -436,7 +436,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
   {
     name: 'insert_smart_art',
     description:
-      'Insert a SmartArt diagram (saved as Word SmartArt) from an outline: each item is a node, level 0 the top. ' +
+      'Insert a SmartArt diagram from an outline. Each item is a node, level 0 the top; it is saved as Word SmartArt. ' +
       'The diagram is laid out by its layout; the block list shows its node ids for edit_smart_art.',
     inputSchema: {
       type: 'object',
@@ -467,7 +467,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
   {
     name: 'edit_smart_art',
     description:
-      'Edit a SmartArt diagram’s outline with node ops, applied in order: ' +
+      'Edit a SmartArt diagram by its nodes, whose ids the block list shows. Ops, applied in order: ' +
       '{op:"add", after?, text?, child?}, {op:"remove"|"promote"|"demote"|"moveUp"|"moveDown", id}, ' +
       '{op:"setText", id, text}, {op:"setLayout", layout}, {op:"setPicture", id, picture} (a PNG, JPEG or GIF data:image URL, or null to remove). A diagram read from Word is saved anew, drawn by our layout.',
     inputSchema: {

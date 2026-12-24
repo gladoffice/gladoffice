@@ -128,14 +128,14 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     verb: 'check',
     readOnly: true,
     description:
-      'Check a .gladmusic score: bars not full, notes out of range, unknown chords or keys, values out of range, open slurs and hairpins; each finding with section, bar, note and track. With sound also the rendered score in figures, to judge the mix (detail.sound).',
+      'Check a .gladmusic score: bars not full, notes out of range, unknown chords or keys, values out of range, open slurs and hairpins; each finding with section, bar, note and track. sound: the rendered mix in figures (detail.sound).',
     positionals: [{ key: 'file', description: 'path of the .gladmusic' }],
     options: [
       {
         key: 'sound',
         kind: 'boolean',
         description:
-          'render and measure too, seconds of work or more: loudness (LUFS), true peak (dBTP), tracks ([id, LU against the mix of the tracks before reverb and master], loudest first; null: not heard, or a section under 0.5 s), and per section in play order its bars as played, seconds, loudness, playing tracks and silences of 1 s or more (bar of the section)',
+          'render and measure too (slow): loudness (LUFS), true peak (dBTP), tracks ([id, LU against the dry mix], loudest first; null: not heard, or under 0.5 s), and each section as played: bars, seconds, loudness, playing tracks, silences from 1 s (bar of the section)',
       },
     ],
   },
@@ -226,7 +226,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
         key: 'stems',
         kind: 'boolean',
         description:
-          'audio: every track as its own file beside out, "<stem> 01 <track>.<ext>" (detail.files), all from the first bar and of one length, at its level in the mix with its own reverb, without the master compressor and limiter; not with start, end, reference or mix',
+          'audio: each track as a file beside out, "<stem> 01 <track>.<ext>" (detail.files), all of one length, at mix level with its own reverb, without the master compressor and limiter; not with start, end, reference or mix',
       },
       {
         key: 'include_muted',
@@ -581,7 +581,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'A subtitle file (SRT, WebVTT, ASS, SSA, SBV, TTML, LRC): its cues with id, start and end (seconds), text and characters a second; more.from when there are more.',
+      'A subtitle file: its cues with id, start and end (seconds), text and characters a second; more.from when there are more.',
     positionals: [{ key: 'file', description: 'path' }],
     options: [
       { key: 'from', kind: 'integer', description: 'the first cue id' },
@@ -595,7 +595,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     description:
       'Edit a subtitle file with a batch of ops (seconds), listed in guide("subtitles"): read guide("subtitles", <group>) for their fields first. ' +
       READ_THEN_APPLY +
-      'What no op touches stays byte for byte; a new file starts with addCue.',
+      'A new file starts with addCue.',
     positionals: [{ key: 'file', description: 'path' }],
     options: [
       {

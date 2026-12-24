@@ -33,7 +33,7 @@ export const DESIGN_OP_GROUPS = [
   },
   {
     name: 'arrange',
-    summary: 'z-order, group, align, distribute, rows, columns, grids',
+    summary: 'order, group, align, rows, columns, grids',
     ops: [
       'reorderElement',
       'groupElements',
@@ -105,7 +105,7 @@ export const DESIGN_OP_GROUPS = [
   },
   {
     name: 'pages',
-    summary: 'add, copy, remove, move, hide, roles, posts, notes, layout, background, size',
+    summary: 'add, remove, move, hide, roles, posts, notes, layout, background, size',
     ops: [
       'addPage',
       'setPage',

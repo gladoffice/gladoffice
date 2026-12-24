@@ -259,8 +259,8 @@ export const takesPath = (p: ResolvedParam): boolean =>
 
 // short: the HTTP server's instructions explain uploads and downloads once, and these
 // repeat on every path parameter (about 110 of them)
-const REMOTE_PATH_NOTE = '; or an http(s) URL (an upload)'
-const REMOTE_OUT_NOTE = '; omitted: a download URL in the result'
+const REMOTE_PATH_NOTE = '; or a URL'
+const REMOTE_OUT_NOTE = '; omitted: a URL'
 
 /**
  * `typed` carries the op schemas to advertise; without it (compact mode) inline JSON stays

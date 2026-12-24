@@ -243,8 +243,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     command: 'text',
     verb: 'list',
     readOnly: true,
-    description:
-      'One level of a project folder, folders first; skips .git and node_modules. Edit files with text_apply.',
+    description: 'One level of a project folder, folders first; skips .git and node_modules.',
     positionals: [{ key: 'folder', description: 'project folder' }],
     options: [{ key: 'path', description: 'subfolder, a/b' }],
   },

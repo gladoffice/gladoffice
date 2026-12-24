@@ -593,11 +593,12 @@ describe('mcp server', () => {
     // translated docs pages (the build-24 merges put the list at 81,975 on, 82,151 with .gladaudio)
     expect(bytes).toBeLessThanOrEqual(96 * 1024)
     expect(with3d).toBeLessThanOrEqual(96 * 1024)
-    // UTF-8 bytes since 2026-12-06 (Codex review cli-parity-all r2); HTTP's list is the larger
+    // UTF-8 bytes since 2026-12-06 (Codex review cli-parity-all r2)
     // HTTP was 98,971 on build 40; the remote path and out notes, repeated on about 110
-    // parameters, shortened (the instructions explain uploads once): 94,473 (2026-12-12)
+    // parameters, shortened (the instructions explain uploads once): 94,473 (2026-12-12). 98,066 with the
+    // subtitle tools, stems and music_check's sound, the two notes cut to a few words; no longer
+    // more than stdio's 98,260 (2026-12-24)
     expect(http).toBeLessThanOrEqual(96 * 1024)
-    expect(with3d).toBeLessThan(http)
     expect(bytes).toBeLessThan(with3d)
     expect(bytes).toBeGreaterThan(30 * 1024)
   })

@@ -19,8 +19,7 @@ import { opsGuide } from '@gladoffice/docs-core/ai/protocol'
 /** Tools whose fields live in a topic, by topic. */
 const TOOL_TOPICS: Record<string, { summary: string; tools: string[] }> = {
   page: {
-    summary:
-      'set_page_setup, set_design, set_watermark, set_header_footer, insert_section_break, insert_break',
+    summary: 'page setup, design, watermark, header and footer, breaks',
     tools: [
       'set_page_setup',
       'set_design',
@@ -31,8 +30,7 @@ const TOOL_TOPICS: Record<string, { summary: string; tools: string[] }> = {
     ],
   },
   references: {
-    summary:
-      'update_toc, list_sources, add_source, insert_citation, insert_bibliography, mark_index_entry, insert_index',
+    summary: 'table of contents, citations, bibliography, index',
     tools: [
       'update_toc',
       'list_sources',
@@ -45,8 +43,7 @@ const TOOL_TOPICS: Record<string, { summary: string; tools: string[] }> = {
   },
   styles: { summary: 'define_style', tools: ['define_style'] },
   objects: {
-    summary:
-      'insert_text_box, insert_picture, replace_picture, crop_picture, insert_chart, edit_chart, insert_smart_art, edit_smart_art',
+    summary: 'text boxes, pictures, charts, SmartArt',
     tools: [
       'insert_text_box',
       'insert_picture',
