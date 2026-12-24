@@ -7,6 +7,8 @@ import { expect, it, vi } from 'vitest'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import { createChart } from '../../chart/data'
 import * as overlays from '../overlays.svelte'
+import { ui } from '../uiState.svelte'
+import { chartHolds } from './chart-room'
 import ChartControls from './ChartControls.svelte'
 import ChartDataDialog from './ChartDataDialog.svelte'
 
@@ -47,6 +49,17 @@ it('a chart that is full says so, and keeps what it has over the limit', async (
   expect(toast.mock.calls).toEqual([[FULL], [FULL], [FULL]])
   toast.mockRestore()
 }, 60_000)
+
+it("a chart in a PowerPoint deck has PowerPoint's limits", () => {
+  const toast = vi.spyOn(overlays, 'toast').mockReturnValue(undefined as never)
+  ui.pptx = true
+  expect(chartHolds({ categories: 1500 })).toBe(true)
+  expect(toast).not.toHaveBeenCalled()
+  expect(chartHolds({ series: 256 })).toBe(false)
+  expect(toast.mock.calls[0]![0]).toContain('A PowerPoint chart')
+  ui.pptx = false
+  toast.mockRestore()
+})
 
 it('"Color single values" stays on while the data is edited', async () => {
   render(ChartDataDialog, { open: true, onClose: () => {}, el: createChart({ type: 'column' }) })

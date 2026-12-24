@@ -5,7 +5,7 @@ import { limitOps } from '../../../../tools/testing/op-limits.mjs'
 import { applyDesignOps, designOpCatalogBody } from '../agent/design-ops'
 import { registerFlyThroughOps } from '../agent/fly-through-ops'
 import { registerVideoOps } from '../agent/video-ops'
-import type { ArtboardDocument, DocKind, TextElement } from '../types'
+import type { ArtboardDocument, ChartElement, DocKind, TextElement } from '../types'
 import { createDocument } from '../utils/factory'
 import { gladEntries, readGladEntries } from './glad-codec'
 import { ELEMENT_FIELDS } from './glad-fields'
@@ -180,6 +180,11 @@ describe('an op takes no value the file does not keep', () => {
     expect(await leftOut(apply(doc, [chart(LIMITS.chartCategories, 1)]))).toEqual([])
     expect(await leftOut(apply(doc, [chart(1, LIMITS.chartSeries)]))).toEqual([])
     expect(refusal(doc, chart(LIMITS.chartCategories + 1, 1))).toContain('categories')
+    // a PowerPoint deck's longer chart saved as .glad: the save names it
+    const long = apply(doc, [chart(2, 1)])
+    const added = long.pages[0]!.elements.at(-1) as ChartElement
+    added.chart.categories = Array.from({ length: 1500 }, (_, i) => `c${i}`)
+    expect((await leftOut(long)).join()).toContain('categories')
     expect(refusal(doc, chart(1, LIMITS.chartSeries + 1))).toContain('series')
   })
 

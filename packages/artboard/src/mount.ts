@@ -399,6 +399,7 @@ export async function mountEditor(
   // report the title and the unsaved state when they change (the editor reports often)
   // a PowerPoint file saves as PowerPoint, onto the file it came from (spec: Saving)
   const pptx = !!source
+  ui.pptx = pptx
   // a .pptm's VBA project: Save as .pptm keeps it, every other type drops it with the macros
   // notice (docs/spec/conversions.md, 11)
   const macros = !!source && !!opened && hasMacros(opened.bytes)

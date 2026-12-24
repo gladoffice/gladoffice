@@ -191,6 +191,8 @@ data stays when the chart is changed elsewhere while the dialog is open`
     series, a larger pasted table and Switch Row/Column of more than 255 categories are refused
     with that sentence. What a chart already has is never cut: `a chart that is full says so,
 and keeps what it has over the limit` (`ChartDataDialog.test.ts`).
+    A deck opened from PowerPoint has PowerPoint's limits: the 1,048,575 rows of an Excel
+    sheet under its header and 255 series; saving it as `.glad` says what does not fit.
     "Color single values" opens on when the chart has a point colour and then stays as
     the user sets it while the data is edited.
 - **PPTX:** export writes a real chart part (`addChart`: data in the chart caches, so
