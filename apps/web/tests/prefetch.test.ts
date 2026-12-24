@@ -560,19 +560,6 @@ describe('no editor before the first open', () => {
     )
   })
 
-  it('an editor stored for later comes with its save and recovery code, after every opening', async () => {
-    const browser = installBrowser(
-      { ...openings, docs: ['assets/docs.js', 'assets/docs-save.js'], pdf: ['assets/pdf.js'] },
-      openings,
-    )
-    await startTab()
-    await vi.advanceTimersByTimeAsync(IDLE + 2000)
-    await vi.waitFor(() => expect(browser.fetched).toHaveLength(4))
-    expect(browser.fetched).toEqual(
-      ['docs', 'pdf', 'artboard', 'docs-save'].map((name) => `${base}assets/${name}.js`),
-    )
-  })
-
   it("the first edit fetches the open editor's save and recovery code at once, unless metered", async () => {
     const editors = { ...openings, code: ['assets/code.js', 'assets/code-save.js'] }
     for (const metered of [false, true]) {

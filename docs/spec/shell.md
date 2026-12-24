@@ -2553,25 +2553,18 @@ hex for the first time offline`), and in the same chunk the look at an `.html` o
     and mobile app shells (`platform.app`) serve every file from their own bundle and
     prefetch nothing, neither this preload nor an editor's likely parts (coordinator
     note, 2026-11-10).
-    - **An editor is stored with what saves its work** (decision 2026-12-24). After every
-      opening, the preload fetches the same editors' other files: their offline list
-      (`editor-preload.json` → `editors`), the one the installed app keeps, which holds the
-      code of a recovery copy, Save and Save As. An editor stored with its opening alone
-      opened in a window of an earlier release and could neither save nor recover what was made
-      there, once the host no longer had the rest (a picture's encoder, seen after dev.4). No
-      list of save code is kept by hand: the test below opens every kind that holds work. Added
-      per editor, Brotli: Docs 1.2 MB, the artboard editor 1.5 MB, PDF 0.4 MB (the three
-      together 2.1 MB, as they share the PDF writer), and once used before Image 1.4 MB (0.95 MB of it the AVIF
-      encoder), Sheets 1.8 MB, Music 1.1 MB, Audio 0.3 MB, SVG and Code under 0.1 MB. First
-      opens fetch what they did.
-    - **The first edit** of a document asks for its editor's offline list at once, low priority,
-      without the 10 s idle, on an unmetered connection: the second net, and the only one in a
-      browser without a service worker, whose HTTP cache then holds the files.
-    - Acceptance: `an editor stored for later comes with its save and recovery code, after every
-opening`, `the first edit fetches the open editor's save and recovery code at once, unless
+    - **The first edit of a document** (decision 2026-12-24) asks for its editor's offline
+      list (`editor-preload.json` → `editors`: what the installed app keeps, with the code of a
+      recovery copy, Save and Save As) at once, low priority, without the 10 s idle, on an
+      unmetered connection. So work begun in this window can be saved and recovered whatever is
+      released afterwards; in a browser without a service worker the HTTP cache holds the
+      files. A window that opens an editor only after a release finds that code on the host,
+      which keeps the files of the last ten releases (docs/RELEASE.md, Files of earlier
+      releases): the idle preload therefore stores openings alone.
+    - Acceptance: `the first edit fetches the open editor's save and recovery code at once, unless
 metered` (`apps/web/tests/prefetch.test.ts`), `a tab's first edit asks for its editor's save and
 recovery code, once` (`apps/web/tests/workspace-recovery.test.ts`); E2E, for every editor of the
-      registry, `a new <kind> document made in a window of the previous release is recovered and
+      registry that holds work, `after a release, work begun in a <kind> window is recovered and
 saved` (`e2e/web/stale-chunk.spec.ts`).
     - Measured 2026-11-10 against next without it (production build, Chromium, cold
       cache, CPU 2x, 40 ms RTT, median of 3 alternating runs, load average 3 to 26):
