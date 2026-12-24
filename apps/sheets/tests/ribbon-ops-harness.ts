@@ -43,6 +43,8 @@ export function ribbonOpsFixture(full = true, configure?: (univer: Univer) => vo
     {},
     'ribbon-ops',
   )
+  // the App's own listeners below record everything
+  f.standInJournal.dispose()
   const messages: string[] = []
   const dialogs: ChromeDialog[] = []
   // The App's own journal and structural listeners (app/sheet-listeners.ts), so the

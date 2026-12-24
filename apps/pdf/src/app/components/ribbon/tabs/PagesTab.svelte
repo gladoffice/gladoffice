@@ -45,6 +45,7 @@
   const busy = $derived(ui.current.busy !== null);
   // running work does not turn off a dialog's button: closing the dialog returns the focus to it
   const canModify = $derived(documentAllows('modify'));
+  const canAssemble = $derived(documentAllows('assemble'));
   const canCopy = $derived(documentAllows('copy'));
   const d = $derived(!hasDoc);
 </script>
@@ -55,7 +56,7 @@
     label={t('ribbon.layout.insert')}
     command="ribbon.layout.insert"
     hint={t('ribbon.hints.insert')}
-    disabled={!canModify}
+    disabled={!canAssemble}
     onclick={() => openDialog('addFiles', { mode: 'insert' })}
     testId="layout-insert"
   />
@@ -64,7 +65,7 @@
     label={t('ribbon.layout.delete')}
     command="ribbon.layout.delete"
     hint={t('ribbon.hints.delete')}
-    disabled={!canModify || pageCount <= 1}
+    disabled={!canAssemble || pageCount <= 1}
     onclick={() => openDialog('deletePages')}
     testId="layout-delete"
   />
@@ -81,7 +82,7 @@
     label={t('ribbon.layout.replace')}
     command="ribbon.layout.replace"
     hint={t('ribbon.hints.replace')}
-    disabled={!canModify}
+    disabled={!canAssemble}
     onclick={() => openDialog('replacePages')}
   />
 </RibbonGroup>
@@ -91,7 +92,7 @@
     label={t('ribbon.layout.rotate')}
     command="ribbon.layout.rotate"
     hint={t('ribbon.hints.rotate')}
-    disabled={!canModify}
+    disabled={!canAssemble}
     testId="layout-rotate"
     entries={rotateEntries()}
   />
@@ -117,7 +118,7 @@
     label={t('ribbon.layout.reverse')}
     command="ribbon.layout.reverse"
     hint={t('ribbon.hints.reverse')}
-    disabled={!canModify || busy || pageCount < 2}
+    disabled={!canAssemble || busy || pageCount < 2}
     onclick={() => void pageActions.reverse()}
     testId="layout-reverse"
   />

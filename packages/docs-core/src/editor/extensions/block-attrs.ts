@@ -38,6 +38,8 @@ import { frameBoxCss } from './pictures'
  */
 export const anchorAttrs = {
   docxIndex: { default: null as number | null },
+  /** a section ends with this paragraph; of the halves of a split, with the last */
+  sectionBreak: { default: false },
   /** a table cell paragraph's index in its cell as opened; both halves of an Enter keep it, so
    *  the save puts them back where the original was (inside its content control) */
   cellSource: { default: null as number | null },

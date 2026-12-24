@@ -5,8 +5,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { editor, emulateConnection, fallbackFileApis, type Connection } from './helpers'
 
-test.skip(({ browserName }) => browserName !== 'chromium', 'navigator.connection is Chromium-only')
-
 /**
  * Open Home with an emulated connection (and a usage history), as a browser tab or as the
  * installed app, recording requests.
@@ -144,7 +142,9 @@ test.describe(() => {
   test('opening an editor during the idle preload gets its files first', async ({
     page,
     context,
+    browserName,
   }) => {
+    test.skip(browserName !== 'chromium', 'network emulation needs the DevTools protocol')
     await fallbackFileApis(page)
     // slow enough that the preload (several MB) is still running when Sheets opens
     const cdp = await context.newCDPSession(page)

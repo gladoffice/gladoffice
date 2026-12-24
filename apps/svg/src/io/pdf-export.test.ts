@@ -247,6 +247,37 @@ describe('exportPdf', () => {
     expect(streams(whole.bytes)).toMatch(/1 0 0 rg/)
   })
 
+  it('a photo is turned by its Exif orientation, and fitted as it is seen', async () => {
+    const [start, rest] = [
+      atob(JPEG_2X1.split(',')[1]!).slice(0, 2),
+      atob(JPEG_2X1.split(',')[1]!).slice(2),
+    ]
+    const photo = (orientation: number) =>
+      createImage({
+        id: `o${orientation}`,
+        href: `data:image/jpeg;base64,${btoa(`${start}\xff\xe1\0\x22Exif\0\0MM\0*\0\0\0\x08\0\x01\x01\x12\0\x03\0\0\0\x01\0${String.fromCharCode(orientation)}\0\0\0\0\0\0${rest}`)}`,
+        width: 20,
+        height: 20,
+      })
+    // 2 × 1 seen as 1 × 2 in 20 × 20: 10 × 20 about the middle, the stored left edge on top
+    const turned = streams((await exportPdf(projectOf([photo(6)]))).bytes)
+    expect(turned).toMatch(/\n0 1 -1 0 10 10 cm\n1 0 0 1 0 0 cm\n20 0 0 -10 -10 5 cm\n/)
+    const mirrored = streams((await exportPdf(projectOf([photo(2)]))).bytes)
+    expect(mirrored).toMatch(/\n1 0 0 1 10 10 cm\n-1 0 0 1 0 0 cm\n20 0 0 -10 -10 5 cm\n/)
+  })
+
+  it("a photo's camera data stays out of the PDF", async () => {
+    // the JPEG with a comment segment after its first two bytes
+    const bytes = atob(JPEG_2X1.split(',')[1]!)
+    const noted = btoa(`${bytes.slice(0, 2)}\xff\xfe\0\x0dCAMERA-DATA${bytes.slice(2)}`)
+    const href = `data:image/jpeg;base64,${noted}`
+    const result = await exportPdf(
+      projectOf([createImage({ id: 'j', href, width: 20, height: 20 })]),
+    )
+    expect(streams(result.bytes)).toMatch(/\/DCTDecode/)
+    expect(streams(result.bytes)).not.toContain('CAMERA-DATA')
+  })
+
   it('kept markup and other pictures are left out with a notice', async () => {
     const foreign = createForeign({ id: 'f', markup: '<filter id="x"/>' })
     const webp = createImage({ id: 'w', href: 'data:image/webp;base64,AAAA' })

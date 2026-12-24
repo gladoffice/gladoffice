@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { clearMetadata, fromPdfDate, readMetadata, writeMetadata } from '@/engine/pdfium/metadata';
 import { readPdfInfo, writePdfInfo } from '@/engine/pdfium/info';
+import { encryptDocument } from '@/engine/pdfium/security';
 import { makeFixture } from './helpers/fixtures';
+import { buildClassicPdf, buildXrefStreamPdf } from './text/pdfFixtures';
 
 describe('metadata', () => {
   it('writes, reads and clears the info dictionary', async () => {
@@ -33,6 +35,36 @@ describe('metadata', () => {
     expect(cleared.custom).toEqual({});
     re.dispose();
   });
+
+  it.each([buildClassicPdf, buildXrefStreamPdf])(
+    'keeps the Info set on a PDF that had none (%#)',
+    async (build) => {
+      const source = build(
+        [
+          { num: 1, body: '<< /Type /Catalog /Pages 2 0 R /Outlines 4 0 R >>' },
+          { num: 2, body: '<< /Type /Pages /Kids [3 0 R] /Count 1 >>' },
+          { num: 3, body: '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] >>' },
+          { num: 4, body: '<< /Title (Not the Info) >>' },
+        ],
+        1,
+      );
+      const info = { title: 'My lease 王', author: 'Jane', custom: { Project: 'X' } };
+      for (const mode of ['full', 'incremental', 'encrypted', 'rewritten']) {
+        const doc = await PdfDocument.open(source);
+        writeMetadata(doc, info);
+        if (mode === 'encrypted')
+          encryptDocument(doc, { userPassword: 'user', ownerPassword: 'owner' });
+        if (mode === 'rewritten') doc.scrubOnSave({ xfa: true });
+        const saved = doc.save({ incremental: mode === 'incremental' });
+        doc.dispose();
+        const back = await PdfDocument.open(saved, mode === 'encrypted' ? 'user' : undefined);
+        expect([mode, readMetadata(back)]).toMatchObject([mode, info]);
+        clearMetadata(back);
+        expect(Buffer.from(back.save()).includes('Jane')).toBe(false);
+        back.dispose();
+      }
+    },
+  );
 
   it('the Info reads only what the common metadata accepts', async () => {
     const doc = await PdfDocument.open(await makeFixture('blank'));

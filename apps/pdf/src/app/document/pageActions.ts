@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Pages tab actions shared by the ribbon, the Pages pane context menu and dialogs. */
 import { zipSync } from 'fflate';
+import { showToast } from '@gladoffice/ui/toast-bus';
 import { t } from '@/app/i18n.svelte';
 import type { ActionMenuEntry } from '@/web-svelte/action-menu-entry';
 import { A4 } from '@/engine/pdfium/create';
@@ -17,7 +18,8 @@ import {
   replacePages,
   rotatePages,
 } from '@/engine/pdfium/pages';
-import { reorderPages } from '@/engine/pdfdoc/reorder';
+import { notCopied, type NotCopied } from '@/engine/pdfium/not-copied';
+import { movePages, reorderPages } from '@/engine/pdfdoc/reorder';
 import { scalePagesToPaper, type PaperSize } from '@/engine/pdfdoc/page-tools-size';
 import {
   capturePageTool,
@@ -28,6 +30,7 @@ import { createNup } from '@/engine/pdfdoc/page-tools-nup';
 import type { NupOptions } from '@/engine/pdfdoc/page-tools-layout';
 import { createGridSplit, type GridCount } from '@/engine/pdfdoc/page-tools-grid';
 import { getPlatform, PDF_FILTER, type OpenedFile } from '@/platform';
+import { isEncrypted } from '@/engine/pdfium/security';
 import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';
 import { captureCopySource } from './exportActions';
@@ -78,8 +81,12 @@ export function rotateEntries(): ActionMenuEntry[] {
 
 type SourcePageGuard = PageToolGuard & DocumentOpGuard;
 
-function sourceGuard(guard: SourcePageGuard): DocumentOpGuard {
-  const pageGuard = capturePageTool(guard);
+/** Turning, adding, deleting and moving pages is assembling; the rest changes the document. */
+function sourceGuard(
+  guard: SourcePageGuard,
+  need: 'modify' | 'assemble' = 'assemble',
+): DocumentOpGuard {
+  const pageGuard = capturePageTool(guard, need);
   return {
     assertCurrent: () => {
       pageGuard();
@@ -88,6 +95,25 @@ function sourceGuard(guard: SourcePageGuard): DocumentOpGuard {
     onCommitted: guard.onCommitted,
     run: guard.run,
   };
+}
+
+const NOT_COPIED = {
+  bookmarks: 'panels.bookmarks',
+  'page labels': 'dialogs.extract.pageLabels',
+  tags: 'dialogs.extract.tags',
+  attachments: 'panels.attachments',
+  'password protection': 'dialogs.protect.title',
+} as const satisfies Record<NotCopied, string>;
+
+/** Saves extracted pages, then names what of the document they came without. */
+async function saveCopies(name: string, bytes: Uint8Array, left: NotCopied[]): Promise<boolean> {
+  const filter = name.endsWith('.zip') ? { name: 'ZIP', extensions: ['zip'] } : PDF_FILTER;
+  const { ok } = await getPlatform().saveAs(name, bytes, [filter]);
+  if (ok && left.length) {
+    const parts = left.map((part) => t(NOT_COPIED[part])).join(', ');
+    showToast(t('dialogs.extract.notCopied', { parts }), 'info');
+  }
+  return ok;
 }
 
 export const pageActions = {
@@ -159,12 +185,16 @@ export const pageActions = {
     margins: { top: number; right: number; bottom: number; left: number },
     guard: SourcePageGuard = {},
   ) {
-    return runDocumentOp('crop', (doc) => cropPages(doc, indices, margins), sourceGuard(guard));
+    return runDocumentOp(
+      'crop',
+      (doc) => cropPages(doc, indices, margins),
+      sourceGuard(guard, 'modify'),
+    );
   },
 
   /** Restore the full page (crop box = media box). */
   clearCrop(indices: number[], guard: SourcePageGuard = {}) {
-    return runDocumentOp('crop', (doc) => clearCropBox(doc, indices), sourceGuard(guard));
+    return runDocumentOp('crop', (doc) => clearCropBox(doc, indices), sourceGuard(guard, 'modify'));
   },
 
   duplicate(indices: number[], guard: SourcePageGuard = {}) {
@@ -179,11 +209,13 @@ export const pageActions = {
   },
 
   async reorder(order: number[], guard: SourcePageGuard = {}) {
-    const ok = await runBytesOp(
-      'reorder',
-      (bytes) => reorderPages(bytes, order),
-      sourceGuard(guard),
-    );
+    const { doc } = documentStore.getState();
+    const ok = await (doc && isEncrypted(doc)
+      ? runDocumentOp('reorder', (copy) => movePages(copy, order), {
+          ...sourceGuard(guard),
+          keep: () => order.some((from, to) => from !== to),
+        })
+      : runBytesOp('reorder', (bytes) => reorderPages(bytes, order), sourceGuard(guard)));
     if (ok) viewStore.getState().setSelectedPages([]);
     return ok;
   },
@@ -194,7 +226,11 @@ export const pageActions = {
   },
 
   scaleToPaper(size: PaperSize, guard: SourcePageGuard = {}) {
-    return runDocumentOp('pageSize', (doc) => scalePagesToPaper(doc, size), sourceGuard(guard));
+    return runDocumentOp(
+      'pageSize',
+      (doc) => scalePagesToPaper(doc, size),
+      sourceGuard(guard, 'modify'),
+    );
   },
 
   nup(options: NupOptions, guard: PageToolGuard = {}) {
@@ -230,12 +266,17 @@ export const pageActions = {
     const source = captureCopySource();
     if (!source) return false;
     const { name } = source;
+    let left: NotCopied[] = [];
     if (!separate) {
-      const bytes = await readDocument('extract', (doc) => extractPages(doc, indices));
+      const bytes = await readDocument('extract', (doc) => {
+        left = notCopied(doc);
+        return extractPages(doc, indices);
+      });
       if (!bytes || !source.isCurrent()) return false;
-      return (await getPlatform().saveAs(`${name}-pages.pdf`, bytes, [PDF_FILTER])).ok;
+      return saveCopies(`${name}-pages.pdf`, bytes, left);
     }
     const files = await readDocument('extract', async (doc) => {
+      left = notCopied(doc);
       const parts = await extractPageRanges(
         doc,
         indices.map((i) => [i]),
@@ -244,16 +285,16 @@ export const pageActions = {
     });
     if (!files || !source.isCurrent()) return false;
     const zip = zipSync(files, { level: 0 });
-    return (
-      await getPlatform().saveAs(`${name}-pages.zip`, zip, [{ name: 'ZIP', extensions: ['zip'] }])
-    ).ok;
+    return saveCopies(`${name}-pages.zip`, zip, left);
   },
 
   async split(mode: { every: number } | { ranges: number[][] }) {
     const source = captureCopySource();
     if (!source) return false;
     const { name } = source;
+    let left: NotCopied[] = [];
     const files = await readDocument('split', async (doc) => {
+      left = notCopied(doc);
       const ranges = 'every' in mode ? chunkRanges(doc.pageCount, mode.every) : mode.ranges;
       // Use the captured, authorized live document rather than reopening encrypted
       // snapshot bytes without their password. Source security remains untouched.
@@ -264,8 +305,6 @@ export const pageActions = {
     });
     if (!files || !source.isCurrent()) return false;
     const zip = zipSync(files, { level: 0 });
-    return (
-      await getPlatform().saveAs(`${name}-split.zip`, zip, [{ name: 'ZIP', extensions: ['zip'] }])
-    ).ok;
+    return saveCopies(`${name}-split.zip`, zip, left);
   },
 };

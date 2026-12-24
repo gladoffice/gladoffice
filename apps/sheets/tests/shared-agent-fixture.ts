@@ -300,6 +300,8 @@ export function workbookFixture(
     workbook,
     state,
     refs,
+    /** records cell edits where the App's own listeners are not installed */
+    standInJournal: listener,
     executorContext,
     surface,
     begin,

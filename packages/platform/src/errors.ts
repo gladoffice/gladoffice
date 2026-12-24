@@ -34,6 +34,8 @@ export type PlatformErrorCode =
   | 'permissions-not-kept'
   /** a desktop save refused: another program holds the file (Windows) */
   | 'file-in-use'
+  /** a save refused: the file's drive or folder is not there */
+  | 'folder-missing'
 
 export class PlatformError extends Error {
   readonly code: PlatformErrorCode

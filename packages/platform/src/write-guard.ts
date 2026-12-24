@@ -56,13 +56,27 @@ const newer = (target: WriteTarget) =>
     { params: { name: target.name } },
   )
 
-const unchecked = (target: WriteTarget, cause?: unknown) =>
-  new PlatformError(
+/** `cause` itself, or what it says when the drive or folder of `name` is not there. */
+export const folderMissing = (name: string, cause: unknown): unknown =>
+  (cause as { name?: unknown } | null)?.name === 'NotFoundError'
+    ? new PlatformError(
+        `The drive or folder of ${name} cannot be found.`,
+        'folder-missing',
+        'Save file',
+        { cause },
+      )
+    : cause
+
+const unchecked = (target: WriteTarget, cause?: unknown) => {
+  const known = folderMissing(target.name, cause)
+  if ((known as { code?: unknown } | undefined)?.code === 'folder-missing') return known
+  return new PlatformError(
     `${target.name} could not be read to check that it is not a newer GladOffice project; save it under another name.`,
     'unchecked-target',
     'Save file',
     { params: { name: target.name }, ...(cause === undefined ? {} : { cause }) },
   )
+}
 
 export const changedOnDisk = (name: string) =>
   new PlatformError(

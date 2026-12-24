@@ -7,6 +7,7 @@
 import forge from 'node-forge';
 import { get, type CanonicalPdf, type Value } from './compact';
 import { PdfError } from '../errors';
+import { fromLatin1 } from '../text/pdfdoc/bytes';
 
 const padding = forge.util.hexToBytes(
   '28bf4e5e4e758a4164004e56fffa01082e2e00b6d0683e802f0ca9fe6453697a',
@@ -82,6 +83,22 @@ function stringBytes(value: Value | undefined): string {
     } else out += ch;
   }
   return out;
+}
+
+export const isText = (value: Value): boolean => value.kind === 'atom' && /^[(<]/.test(value.raw);
+
+/** An unencrypted text string: UTF-16 after its mark, else a character per byte. */
+export function readText(value: Value): string {
+  const bytes = stringBytes(value);
+  return bytes.startsWith('\xfe\xff')
+    ? new TextDecoder('utf-16be').decode(fromLatin1(bytes.slice(2)))
+    : bytes;
+}
+
+/** What `readText` reads as `text`, in an unencrypted file. */
+export function textValue(text: string): Value {
+  const bytes = [...text].every((c) => c < '\u0100') ? text : utf16(text);
+  return { kind: 'atom', raw: `<${forge.util.bytesToHex(bytes)}>` };
 }
 
 function modernHash(password: string, salt: string, extra: string, revision: number): string {

@@ -2,7 +2,7 @@
 // findReplace's checks and changes (docs/spec/docs-shared-agent.md): loaded on use with the other
 // more-ops (more-op-catalog.ts, where its signature stays from first open: the agent's most used op).
 import type { Node as PmDocNode } from '@tiptap/pm/model'
-import type { Op, OpResult, RunEnv } from './ops'
+import type { FindPlace, Op, OpResult, RunEnv } from './ops'
 import type { MoreOpRun } from './more-op-catalog'
 import { t } from '../i18n/locale'
 import { isTrackedDeleted } from './doc-utils'
@@ -51,11 +51,26 @@ function validateFindPattern(op: Op, where: string): string | null {
   return null
 }
 
+/** For the answer: where the text is still read, as findReplace changes body text only. */
+function matchesLeft(places: FindPlace[], found: (paragraph: PmDocNode) => boolean, env: RunEnv) {
+  const { schema } = env
+  const left = places.filter(({ text }) =>
+    text
+      .split('\n')
+      .some((line) => line && found(schema.nodes.docParagraph!.create(null, schema.text(line)))),
+  )
+  if (!left.length) return undefined
+  const names = left.slice(0, 20).map(({ name }) => name)
+  if (left.length > names.length) names.push(`${left.length - names.length} more`)
+  return `matches remain where findReplace does not reach: ${names.join(', ')} (set_header_footer, edit_note, edit_comment and edit_chart change those texts; a text box or other protected block only the user can edit)`
+}
+
 function runFindReplace(op: Op, env: RunEnv): OpResult {
   const { tr, schema, ctx, sel } = env
   const find = String(op.find)
   const replace = String(op.replace ?? '')
   const matchCase = op.matchCase !== false
+  const places: FindPlace[] = op.target ? [] : (ctx.outsideBody?.() ?? [])
   const blocks = op.target ? matchTarget(tr.doc, targetOf(op), sel) : topLevelBlocks(tr.doc)
   const replacements: Array<{
     from: number
@@ -87,6 +102,8 @@ function runFindReplace(op: Op, env: RunEnv): OpResult {
       (from >= scoped.from && to <= scoped.to))
   for (const b of blocks) {
     if (b.node.type.name === 'docProtected') {
+      if (!op.target)
+        places.push({ name: `block ${b.index}`, text: String(b.node.attrs.previewText ?? '') })
       if (blockText(b.node).includes(find)) skippedProtected++
       continue
     }
@@ -134,6 +151,14 @@ function runFindReplace(op: Op, env: RunEnv): OpResult {
     skippedProtected,
     skippedDeleted,
     detail: t('aiCmdReplacedCount', { count: replacements.length }),
+    report: matchesLeft(
+      places,
+      (p) =>
+        query
+          ? findInTextblock(p, 0, query, options).length > 0
+          : textMatches(p, find, matchCase, false).length > 0,
+      env,
+    ),
   }
 }
 

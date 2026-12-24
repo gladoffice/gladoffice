@@ -626,10 +626,7 @@ test('.glad design in Recent files: its thumbnail is drawn without asking any ot
 
 test(".glad website: an embed's Preview loads that embed and nothing else", async ({
   page,
-  browserName,
 }, testInfo) => {
-  // a site that does not opt in loads only as a credentialless frame (embed/preview.svelte.ts)
-  test.skip(browserName !== 'chromium', 'the embed Preview is Chromium-only')
   const steps: Record<string, string> = {}
   await page.goto('/')
   const file = hostileGlad('site')
@@ -638,20 +635,38 @@ test(".glad website: an embed's Preview loads that embed and nothing else", asyn
   await openFile(page, path)
   const frame = await editorFrame(page)
   await settle(page)
+  const player = `https://ext-${EMBED_CASE}.example.net/player`
   const embed = frame.locator('.artboard-viewport [data-el-type="embed"]').first()
   await embed.click()
+  await expect(embed.locator('[data-embed-preview]')).toBeVisible()
+  expect(recorder.seen(), 'requests before the press').toEqual([])
   await embed.locator('[data-embed-preview]').click()
   steps.preview = 'pressed'
+  // a site that does not opt in loads only as a credentialless frame (embed/preview.svelte.ts)
+  const framed = await frame.evaluate(
+    () => !window.crossOriginIsolated || 'credentialless' in HTMLIFrameElement.prototype,
+  )
   // the embed's own request is seen: Preview worked, and the recorder catches what a frame asks
-  await expect
-    .poll(() => recorder.seen().map((s) => `${s.outcome} ${s.url}`))
-    .toContain(`sent https://ext-${EMBED_CASE}.example.net/player`)
+  if (framed)
+    await expect
+      .poll(() => recorder.seen().map((s) => `${s.outcome} ${s.url}`))
+      .toContain(`sent ${player}`)
+  // Firefox and WebKit say they cannot and offer the address, so the press sends nothing either
+  else await expect(embed.locator('[data-embed-unsupported] a')).toHaveAttribute('href', player)
   await settle(page, 5000)
-  const seen = await report(testInfo, steps, new RegExp(`^ext-${EMBED_CASE}\\.`))
+  const allowed = framed ? new RegExp(`^ext-${EMBED_CASE}\\.`) : undefined
+  const seen = await report(testInfo, steps, allowed)
   expect(
     seen.map((s) => `${s.outcome} ${s.type} ${s.url}`),
     'requests besides the embed',
   ).toEqual([])
+  if (framed) return
+  // silence counts only where the recorder sees what a frame asks
+  const probe = `https://ext-${EMBED_CASE}.example.net/probe`
+  await frame.evaluate((src) => {
+    document.body.append(Object.assign(document.createElement('iframe'), { src }))
+  }, probe)
+  await expect.poll(() => recorder.seen().map((s) => s.url)).toContain(probe)
 })
 
 // --------------------------------------------------------------- pasted HTML

@@ -38,6 +38,7 @@ import {
   type LoadImage,
   type Written,
 } from './export'
+import { dropOldContentFrom } from '@gladoffice/ooxml-repair/old-content'
 import type { PptxSource } from './import'
 import { writeComments } from './comments'
 import { writeTheme } from './theme'
@@ -452,6 +453,7 @@ export async function savePptxOnto(
   if (never(doc) !== never(base.snapshot)) writeShowAnimation(opened, !never(doc))
   // Loop until Esc, only when it changed
   if (!!doc.show?.loop !== !!base.snapshot.show?.loop) writeShowLoop(opened, !!doc.show?.loop)
+  if (!same(doc, base.snapshot)) await dropOldContentFrom(opened.archive.entries, 'pptx')
   return { bytes: await savePptx(opened), notice, source }
 }
 

@@ -89,3 +89,29 @@ it('with Remove personal information on, a save writes no author or company back
     editor.destroy()
   }
 }, 120000)
+
+it('a changed save drops the old thumbnail and title lists, an unchanged one is the same file', async () => {
+  setModuleLang('en')
+  const editor = new Editor({
+    element: document.body.appendChild(document.createElement('div')),
+    extensions: editorExtensions,
+  })
+  try {
+    const { ctx, state } = fileActionContext(editor)
+    const name = 'old-content.docx'
+    const bytes = new Uint8Array(
+      fs.readFileSync(path.join(__dirname, '../../../packages/ooxml-repair/tests/fixtures', name)),
+    )
+    expect(await loadFile(ctx, { path: null, name, hash: name, bytes } as never)).toBe('ok')
+    await vi.waitFor(() => expect(state.docLoading).not.toBe(true), { timeout: 60000 })
+    expect(Buffer.compare((await buildDocBytes(ctx))!, bytes)).toBe(0)
+
+    editor.commands.insertContentAt(1, 'New ')
+    const saved = unzipSync((await buildDocBytes(ctx))!)
+    const old = Object.keys(saved).filter((part) => Buffer.from(saved[part]!).includes('OLD-'))
+    expect(old).toEqual([])
+    expect(Object.keys(saved)).not.toContain('docProps/thumbnail.jpeg')
+  } finally {
+    editor.destroy()
+  }
+}, 120000)

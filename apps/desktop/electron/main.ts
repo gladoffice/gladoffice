@@ -31,8 +31,9 @@ import { answer, makeGate, type Caller } from './gate'
 import { debuggingSwitch, launchArgv } from './launch'
 import { quickBarLaunch } from './quickbar'
 import { startQuickBar } from './quickbar-window'
-import { APP_HOST, desktopCsp, serveApp, serveContent } from './serve'
+import { desktopCsp, serveApp, serveContent } from './serve'
 import {
+  APP_ORIGIN,
   EmbedPreview,
   ExternalLinks,
   isAppDownload,
@@ -48,6 +49,7 @@ import { NO_PINS, readPins, type Pins } from './offline-pins'
 import { spellCommands, spellingNetwork, withoutSpelling } from './spell'
 import { Updates, packageKind, releaseWithFeed, type Fetch, type Updater } from './updates'
 import { PageRestarts } from './page-restarts'
+import { PresenterWindow } from './presenter-window'
 import { placeOn, readWindowState, writeWindowState } from './window-state'
 import { words } from './words'
 
@@ -56,7 +58,6 @@ declare const __GLADOFFICE_CSP__: string
 /** apps/desktop/package.json's version, made at build time */
 declare const __GLADOFFICE_VERSION__: string
 
-const APP_ORIGIN = `app://${APP_HOST}`
 const CSP = desktopCsp(__GLADOFFICE_CSP__)
 
 // a packaged app answers no one who started it with a debugger (IPC calls, Launches)
@@ -143,6 +144,7 @@ const compute = new ComputeHost(
 )
 
 let window: BrowserWindow | null = null
+let presenter: PresenterWindow | undefined
 let addon: Addon | undefined
 let updates: Updates | undefined
 let offline: OfflineStore | undefined
@@ -235,6 +237,7 @@ function createWindow(): void {
     },
   })
   const current = window
+  presenter = new PresenterWindow(current, screen)
   if (state.maximized) current.maximize()
   if (state.fullScreen) current.setFullScreen(true)
   current.once('ready-to-show', () => current.show())
@@ -242,11 +245,13 @@ function createWindow(): void {
   current.on('maximize', maximized)
   current.on('unmaximize', maximized)
   current.on('close', (event) => {
-    writeWindowState(windowState(), {
+    const place = {
       ...current.getNormalBounds(),
       maximized: current.isMaximized(),
       fullScreen: current.isFullScreen(),
-    })
+    }
+    // closed while the slides fill the other screen: the place the window left for them
+    writeWindowState(windowState(), presenter?.home ?? place)
     const held = guard.request()
     if (held === 'pass') return
     event.preventDefault()
@@ -273,6 +278,7 @@ function createWindow(): void {
     addon?.pageLoading()
     agents?.pageLoading()
     compute.pageLoading()
+    presenter?.close()
   }
   current.webContents.on('did-start-navigation', (details) => {
     if (details.isMainFrame && !details.isSameDocument) pageLoading()
@@ -356,7 +362,10 @@ function protect({ list, store }: ReturnType<typeof startOffline>): void {
       links.input(Date.now())
       if (contents === window?.webContents) lastInput = Date.now()
     })
-    contents.setWindowOpenHandler(({ url }) => {
+    contents.setWindowOpenHandler((asked) => {
+      const options = contents === window?.webContents && presenter?.options(asked)
+      if (options) return { action: 'allow', overrideBrowserWindowOptions: options }
+      const { url } = asked
       if (links.mayOpen(url, Date.now()))
         shell.openExternal(url).catch((error: unknown) => console.warn(`Not opened: ${url}`, error))
       return { action: 'deny' }
@@ -365,9 +374,12 @@ function protect({ list, store }: ReturnType<typeof startOffline>): void {
   ses.setPermissionCheckHandler((_, permission, origin, details) =>
     permissionAllowed(permission, origin, details.mediaType ? [details.mediaType] : []),
   )
-  ses.setPermissionRequestHandler((_, permission, callback, details) => {
+  ses.setPermissionRequestHandler((contents, permission, callback, details) => {
     const media = 'mediaTypes' in details ? (details.mediaTypes ?? []) : []
-    callback(permissionAllowed(permission, details.requestingUrl, media))
+    const allowed = permissionAllowed(permission, details.requestingUrl, media)
+    if (allowed && permission === 'fullscreen' && contents === window?.webContents)
+      presenter?.fullScreen()
+    callback(allowed)
   })
 }
 

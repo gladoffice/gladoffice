@@ -8,6 +8,13 @@ import { editor, fallbackFileApis } from './helpers'
 const ROW_HEADER_WIDTH = 46
 const COLUMN_HEADER_HEIGHT = 20
 
+/**
+ * The key Univer reads as Ctrl/Cmd. Its platform check reads `navigator.appVersion`, and
+ * Playwright's WebKit reports a Mac one on every host, so there Univer takes Cmd (Meta) as
+ * its Ctrl key, as it does in Safari on a Mac; a Control press reaches no Univer shortcut.
+ */
+export const modKey = (browserName: string) => (browserName === 'webkit' ? 'Meta' : 'ControlOrMeta')
+
 /** Opens a new blank sheet and puts keyboard focus on the grid. */
 export async function newSheet(page: Page): Promise<FrameLocator> {
   await fallbackFileApis(page)

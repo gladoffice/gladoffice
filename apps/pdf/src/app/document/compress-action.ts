@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** The Compress command, shared by its dialog and the agent. */
 import { compressDocument } from '@/engine/pdfium/compress';
-import { encodeJpegInBrowser } from './jpegEncoder';
+import { encodeJpegInBrowser } from '@/engine/text/util/jpegEncoder';
 import { runDocumentOp, type DocumentOpGuard } from './runDocumentOp';
 import { COMPRESS_PRESETS } from './compress-presets';
 

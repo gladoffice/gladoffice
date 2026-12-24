@@ -1148,8 +1148,8 @@ Reserved Font Name is kept as it is.
 `packages/audio-core/src/encoders/rusty_mp3.wasm` is built from the Apache-2.0 wrapper in `tools/mp3-wasm/`
 with the unmodified Apache-2.0 `rusty_mp3` 1.0.5 crate (crates.io, pinned in Cargo.lock;
 <https://github.com/Remade-With-Rust/remade_ffmpeg_rs/tree/0fa510be877735378911f60f7bafcde157823288/crates/rusty_mp3>).
-The wrapper sanitizes PCM, appends two silent frames and rewrites the Info frame's
-count and LAME-style delay/padding fields. Build with `node tools/mp3-wasm/build.mjs`
+The wrapper sanitizes PCM, takes it in pieces and renames the first frame's tag from `Info` to
+`Xing`, making the tag's CRC anew; it adds no samples. Build with `node tools/mp3-wasm/build.mjs`
 (Rust release for wasm32-unknown-unknown, four jobs; wasm-opt -Oz when available).
 The dependency itself is not patched. Full Apache-2.0 and Rust runtime legal texts
 are included by the web notice generator from the locked Cargo graph.

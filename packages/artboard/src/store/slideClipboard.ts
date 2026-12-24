@@ -3,6 +3,9 @@
 // the other editor frames of the app (same origin), so a slide pastes into another deck.
 import { sharedCopy } from '@gladoffice/platform/shared-copy'
 import { layoutsOf } from '../layouts/layouts'
+import { masterGraphicsFor } from '../masters/masters'
+import { cloneElements } from '../utils/factory'
+import { clonePageWithNewIds, resizePageContent } from '../utils/resize'
 import type { ArtboardDocument, Page, SlideLayout } from '../types'
 
 interface CopiedSlides {
@@ -25,7 +28,7 @@ export const { get: copiedSlides, set: copySlides } = sharedCopy<CopiedSlides>('
  * slide keeps its layout; from another deck, Paste puts it on this deck's layout of the
  * same name, and Keep Source Formatting on none, as nothing here is its layout.
  */
-export function pastedLayout(
+function pastedLayout(
   id: string | undefined,
   from: CopiedSlides,
   d: ArtboardDocument,
@@ -38,4 +41,38 @@ export function pastedLayout(
   if (name === undefined) return undefined
   const named = ours.filter((l) => l.name === name)
   return (named.find((l) => l.id === id) ?? named[0])?.id
+}
+
+/** the copied slides as they paste after slide `i` of `d` (`pastePages` has the modes) */
+export function pastedPages(
+  slides: CopiedSlides,
+  d: ArtboardDocument,
+  i: number,
+  mode: 'theme' | 'source',
+): Page[] {
+  const here = d.pages[i] ?? d.pages[0]!
+  return slides.pages.map((p) => {
+    const copy = clonePageWithNewIds(p)
+    resizePageContent(copy, slides, { width: d.width, height: d.height })
+    if (mode === 'theme') {
+      // (JSON: the destination slide is a draft, which structuredClone refuses)
+      copy.background = JSON.parse(JSON.stringify(here.background)) as Page['background']
+      if (here.backgroundImage)
+        copy.backgroundImage = JSON.parse(JSON.stringify(here.backgroundImage)) as NonNullable<
+          Page['backgroundImage']
+        >
+      else delete copy.backgroundImage
+    }
+    const layout = pastedLayout(copy.layout, slides, d, mode)
+    if (layout) copy.layout = layout
+    else delete copy.layout
+    // the background graphics of its layout here, else those of slide `i`
+    if (mode === 'theme')
+      copy.elements = [
+        ...((layout ? masterGraphicsFor(d, layout) : undefined) ??
+          cloneElements(here.elements.filter((e) => e.master))),
+        ...copy.elements.filter((e) => !e.master),
+      ]
+    return copy
+  })
 }

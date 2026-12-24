@@ -1,0 +1,63 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The scripts and form actions of fields that got another name (pdf-page-tools.md, Form
+ * fields in added pages): what named the field by its old name names it by the new one.
+ */
+import { unzlibSync } from 'fflate';
+import { fromLatin1, toLatin1 } from '../text/pdfdoc/bytes';
+import { get, resolveValue, set, type CanonicalPdf, type Value } from './compact';
+import { isText, readText, textValue } from './stringSecurity';
+
+// comments are matched too, so a quote in one opens no string; a compared or assigned value is
+// an answer, not a field
+const LITERAL =
+  /\/\*[\s\S]*?\*\/|\/\/[^\r\n]*|(?<!(?:[=!]=|\bvalue\s*=|\bcase)\s*)(["'])((?:\\.|(?!\1)[^\\\r\n])*)\1/g;
+
+/** `names`: every top-level field of the copy with its new name (its own when it kept it). */
+export function renameInActions(
+  pdf: CanonicalPdf,
+  fields: Iterable<Value>,
+  names: ReadonlyMap<string, string>,
+): void {
+  const root = (name: string) => name.split('.', 1)[0]!;
+  const renamed = (name: string) =>
+    (names.get(root(name)) ?? root(name)) + name.slice(root(name).length);
+  // a script also lists names in one string ("a, b"); other text stays as it is
+  const script = (source: string) =>
+    source.replace(LITERAL, (all: string, quote: string | undefined, inner: string) => {
+      const parts = quote ? inner.split(/(\s*,\s*)/) : [];
+      return parts.length && parts.every((part, k) => k % 2 || names.has(root(part)))
+        ? quote + parts.map((part, k) => (k % 2 ? part : renamed(part))).join('') + quote
+        : all;
+    });
+  const edited = (value: Value, edit: (text: string) => string) =>
+    isText(value) ? textValue(edit(readText(value))) : value;
+  const seen = new Set<Value>();
+  const action = (value: Value | undefined): void => {
+    const node = resolveValue(pdf, value);
+    if (!node || seen.has(node)) return;
+    seen.add(node);
+    if (node.kind === 'array') return node.items.forEach(action);
+    for (const key of ['Fields', 'T']) {
+      const target = resolveValue(pdf, get(node, key));
+      if (target?.kind === 'array') target.items = target.items.map((v) => edited(v, renamed));
+      else if (target) set(node, key, edited(target, renamed));
+    }
+    const js = get(node, 'JS');
+    const object = js?.kind === 'ref' ? pdf.object(js.num) : undefined;
+    if (object?.stream) {
+      const filter = get(object.value, 'Filter');
+      if (filter && !(filter.kind === 'atom' && filter.raw === '/FlateDecode')) return;
+      const code = toLatin1(filter ? unzlibSync(object.stream) : object.stream);
+      object.stream = fromLatin1(script(code));
+      set(object.value, 'Filter', undefined);
+      set(object.value, 'Length', { kind: 'atom', raw: `${object.stream.length}` });
+    } else if (js) set(node, 'JS', edited(object?.value ?? js, script));
+    action(get(node, 'Next'));
+  };
+  for (const field of fields) {
+    action(get(field, 'A'));
+    const events = resolveValue(pdf, get(field, 'AA'));
+    if (events?.kind === 'dict') events.pairs.forEach((event) => action(event.value));
+  }
+}

@@ -566,21 +566,63 @@ From the MCP test pass of 2026-10-28 (Docs and document conversions):
   as Word writes it (each run in `w:ins` / `w:del`, deleted text as `w:delText`, the
   paragraph mark marked in `w:pPr/w:rPr`), never as a `w:del` around a `w:p`, which Word
   reports as damaged and LibreOffice drops. The parser reads that form back as one block
-  revision. Tables keep the block-level wrapper for now.
+  revision. A whole inserted or deleted table carries the mark on every row
+  (`w:trPr/w:ins`, `w:del`) and on its paragraphs and runs, which is Word's form; a wrapper
+  around `w:tbl` is only read, from older files. A table all of whose rows one author
+  inserted (or deleted) reads back as one block revision. Another reviewer's marks inside
+  the table stay. Acceptance (`packages/docx-engine/tests/block-revision-xml.test.ts`:
+  whole-table revisions in Word form; `packages/cli/tests/docx-track-ops.test.ts`):
+  `a table inserted or deleted with tracking is saved with marks on its rows`.
+- With tracking, `setTableCell` strikes the old text and inserts the new one, in the
+  formatting the cell has: `setTableCell with tracking records the old and the new text`.
+  Without tracking it refuses a cell whose replaced text carries a comment or a tracked
+  change: `setTableCell without tracking refuses a cell with someone's tracked change`.
+- An edit made while tracking that leaves no tracked change (headers and footers, notes,
+  page setup, styles, pictures…) says in its answer that it was applied directly. This is
+  measured on the document before and after, not kept as a list of ops:
+  `an edit Track Changes cannot record says so`. When one call holds several ops, the
+  answer names the ops concerned: `in one call, only the ops Track Changes cannot record are named`.
+- A tracked rewrite of a table (or another block marked as a whole) strikes the old block and
+  adds the new one without the comments and tracked changes of the old, which stay with it; a
+  block the same author's pending insertion added is replaced, not struck. A paragraph that
+  holds only pictures or notes is struck like text:
+  `rewriting a table the same author inserted leaves nothing of the first draft on reject`,
+  `a tracked table rewrite leaves comments and changes with the old table`,
+  `a tracked rewrite of a paragraph with only a note or pictures strikes them through`.
+- `reject_changes` with a selector takes back only the deletion when one author deleted text
+  another inserted; the insertion stays pending. `all` rejects both:
+  `rejecting one author's deletion of another's inserted text leaves the insertion pending`.
+- Marks a rewrite would lose: `docs read` names a block's footnotes, endnotes, comments
+  and tracked changes in `holds` (a note mark also reads as `[footnote 2]`).
+  Without tracking, `replace_blocks` refuses a range whose marks the new blocks do not
+  carry, each tracked change counted; the refusal names the blocks, what they
+  hold, and what to do instead (`findReplace` on the block, or remove the marks first).
+  With tracking the old blocks stay, struck through, with all they hold, and text another
+  author deleted stays their deletion: `docs read names what a block holds`,
+  `replaceBlocks refuses to drop a note, a comment or a tracked change, and names them`,
+  `a tracked rewrite leaves another author's deletion theirs`,
+  `an untracked table rewrite refuses when one of two changes by one author would go`.
+- `findReplace` without a target changes body text only. Its answer (and its refusal, when
+  the body holds no match) names the headers, footers, notes, comments and protected blocks
+  where the text is still found:
+  `findReplace over the whole document names where matches remain`.
+  In a deck, `remaining` names speaker notes, charts and SmartArt
+  (`packages/cli/tests/slides-ops-core.test.ts`):
+  `findReplace names the notes and charts where the text is still found`.
 - `findReplace` and `setMatchedFont` match text across formatting runs inside one
   paragraph, table cells included (each cell paragraph on its own); the replacement takes the formatting of the run the match starts in (Word's rule). A
   search that finds nothing says the text does not occur, not "No matching paragraphs".
 - `docs apply` rejects an op field the op does not take, naming the closest allowed
   field (`colour` → `color`), as `design_apply` does. `reply_comment` takes `author`.
-- Comments: a reply joins the comment's anchor, and an edit that rewrites the anchored
-  text (`replace_blocks`) removes it. The prompt and the Resolve Comments preset have
+- Comments: a reply joins the comment's anchor, and an untracked `replace_blocks` over the
+  anchored text is refused (above). The prompt and the Resolve Comments preset have
   the model reply first, then edit (preferring `findReplace`, which keeps the anchor),
   then resolve; a reply whose anchor is gone says so and that resolving still works.
 - `docs read` shows table cells separated by `|` and rows by new lines, inline
   equations as `$LaTeX$`, line breaks, a protected block's visible text (TOC lines,
   field results) and each list item's `list: {kind, level}`. `info` counts the same
   blocks. Tracked changes read as `[-deleted-]` and `[+inserted+]` (trial fix,
-  2026-12-11: the two ran together). `docs check` counts comment threads, so a reply
+  2026-12-11: the two ran together), a whole table or table row included. `docs check` counts comment threads, so a reply
   to a resolved thread leaves it resolved. Acceptance (`packages/cli/tests/docx.test.ts`):
   `docs read marks deleted and inserted text instead of running them together`,
   `check counts a resolved thread with a reply as resolved`.

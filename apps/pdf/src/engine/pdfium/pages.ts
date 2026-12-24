@@ -5,7 +5,9 @@ import { PdfError } from '../errors';
 import { PdfDocument } from './document';
 import { readF32, withAlloc, writeI32 } from './memory';
 import { assertCopyAllowed, isEncrypted } from './security';
-import { allFields, readFields } from './forms';
+import { ANNOT } from './annots';
+import { allFields, flattenForms, readFields } from './forms';
+import { countSignatures } from '../sign/verify';
 import { readCanonicalPdf, type CanonicalPdf } from '../pdfdoc/compact';
 import { withCopiedFields } from '../pdfdoc/form-copy';
 
@@ -39,15 +41,26 @@ export function insertBlankPage(
   doc.invalidatePageInfo();
 }
 
-/** Delete pages; indices refer to the document before the call. */
+/** Delete pages, with the form fields only they show; indices refer to the document before the call. */
 export function deletePages(doc: PdfDocument, indices: number[]): void {
   const unique = [...new Set(indices)].sort((a, b) => b - a);
   for (const i of unique) assertIndex(doc, i);
   if (unique.length >= doc.pageCount) {
     throw new PdfError('INVALID_ARGUMENT', 'A document must keep at least one page');
   }
+  const m = doc.m;
+  const widgets: number[] = [];
+  for (const i of hasForm(doc) ? unique : [])
+    for (let k = m.EPDFPage_GetAnnotCountRaw(doc.handle, i) - 1; k >= 0; k--) {
+      const annot = m.EPDFPage_GetAnnotRaw(doc.handle, i, k);
+      if (!annot) continue;
+      if (m.FPDFAnnot_GetSubtype(annot) === ANNOT.WIDGET)
+        widgets.push(m.EPDFAnnot_GetObjectNumber(annot));
+      m.FPDFPage_CloseAnnot(annot);
+    }
+  doc.dropWidgets(widgets);
   doc.releaseAllPages();
-  for (const i of unique) doc.m.FPDFPage_Delete(doc.handle, i);
+  for (const i of unique) m.FPDFPage_Delete(doc.handle, i);
   doc.invalidatePageInfo();
 }
 
@@ -63,65 +76,67 @@ export function rotatePages(doc: PdfDocument, indices: number[], quarterTurns: n
   }
 }
 
-function withSource<T>(
-  source: Uint8Array | PdfDocument,
-  password: string | undefined,
-  fn: (src: PdfDocument) => Promise<T> | T,
-): Promise<T> {
-  if (source instanceof PdfDocument) return Promise.resolve(fn(source));
-  return PdfDocument.open(source, password).then(async (src) => {
-    try {
-      return await fn(src);
-    } finally {
-      src.dispose();
-    }
-  });
-}
-
-/**
- * Import pages from another PDF at `insertIndex`. `indices` selects source
- * pages (all when omitted). Returns how many pages were inserted.
- */
-export async function importPages(
+/** Copy pages of `src`, which must stay open as long as `doc` when they have annotations. */
+export function importPages(
   doc: PdfDocument,
-  source: Uint8Array | PdfDocument,
+  src: PdfDocument,
   insertIndex: number,
-  indices?: number[],
-  password?: string,
-): Promise<number> {
+  list: number[],
+): number {
   if (insertIndex < 0 || insertIndex > doc.pageCount) {
     throw new PdfError('INVALID_ARGUMENT', `Insert index ${insertIndex} out of range`);
   }
-  return withSource(source, password, (src) => {
-    const list = indices ?? Array.from({ length: src.pageCount }, (_, i) => i);
-    for (const i of list) {
-      if (i < 0 || i >= src.pageCount)
-        throw new PdfError('INVALID_ARGUMENT', `Source page ${i} out of range`);
-    }
-    if (list.length === 0) return 0;
-    doc.releaseAllPages();
-    const ok = withAlloc(doc.m, list.length * 4, (ptr) => {
-      list.forEach((v, k) => writeI32(doc.m, ptr + k * 4, v));
-      return doc.m.FPDF_ImportPagesByIndex(doc.handle, src.handle, ptr, list.length, insertIndex);
-    });
-    if (!ok) throw new PdfError('INTERNAL', 'FPDF_ImportPagesByIndex failed');
-    doc.invalidatePageInfo();
-    return list.length;
+  for (const i of list) {
+    if (i < 0 || i >= src.pageCount)
+      throw new PdfError('INVALID_ARGUMENT', `Source page ${i} out of range`);
+  }
+  if (list.length === 0) return 0;
+  doc.releaseAllPages();
+  const ok = withAlloc(doc.m, list.length * 4, (ptr) => {
+    list.forEach((v, k) => writeI32(doc.m, ptr + k * 4, v));
+    return doc.m.FPDF_ImportPagesByIndex(doc.handle, src.handle, ptr, list.length, insertIndex);
   });
+  if (!ok) throw new PdfError('INTERNAL', 'FPDF_ImportPagesByIndex failed');
+  doc.invalidatePageInfo();
+  return list.length;
 }
 
-/** Pages of another PDF (Insert pages from file, Replace pages): its copy permission must allow it. */
-export function importFilePages(
+/**
+ * Import pages of another PDF at `insertIndex` (Insert pages from file, Replace pages,
+ * Combine), `indices` or all, with their form fields (pdf-page-tools.md, Form fields in added
+ * pages). Its copy permission must allow it. Returns how many pages were inserted.
+ */
+export async function importFilePages(
   doc: PdfDocument,
-  source: Uint8Array | PdfDocument,
+  source: Uint8Array,
   insertIndex: number,
   indices?: number[],
   password?: string,
 ): Promise<number> {
-  return withSource(source, password, (src) => {
+  const src = await PdfDocument.open(source, password);
+  let kept = false;
+  try {
     assertCopyAllowed(src);
-    return importPages(doc, src, insertIndex, indices);
-  });
+    // a signed file only grows by a revision, which cannot take fields in: their answers stay as text
+    if (hasForm(src) && countSignatures(doc)) await flattenForms(src);
+    const list = indices ?? Array.from({ length: src.pageCount }, (_, i) => i);
+    const count = importPages(doc, src, insertIndex, list);
+    const m = doc.m;
+    // only annotations refer back to their file: scans and plain pages free its memory now
+    if (list.some((i) => m.EPDFPage_GetAnnotCountRaw(src.handle, i) > 0)) {
+      doc.keepSource(
+        src,
+        list.map((i, k) => [
+          m.EPDFDoc_GetPageObjectNumberByIndex(src.handle, i),
+          m.EPDFDoc_GetPageObjectNumberByIndex(doc.handle, insertIndex + k),
+        ]),
+      );
+      kept = true;
+    }
+    return count;
+  } finally {
+    if (!kept) src.dispose();
+  }
 }
 
 /** Insert `count` empty pages of `size` at `index`. */
@@ -143,7 +158,7 @@ export async function duplicatePages(doc: PdfDocument, indices: number[]): Promi
   const at = sorted[sorted.length - 1]! + 1;
   if (!hasForm(doc) || isEncrypted(doc)) return importPages(doc, doc, at, sorted);
   const taken = new Set(allFields(doc).map(({ field }) => field.name));
-  const count = await importPages(doc, doc, at, sorted);
+  const count = importPages(doc, doc, at, sorted);
   const renamed = new Map<string, string>();
   const names = new Map<number, string>();
   sorted.forEach((index, k) => {
@@ -174,7 +189,7 @@ export async function duplicatePages(doc: PdfDocument, indices: number[]): Promi
 export async function replacePages(
   doc: PdfDocument,
   indices: number[],
-  source: Uint8Array | PdfDocument,
+  source: Uint8Array,
   sourceIndices?: number[],
   password?: string,
 ): Promise<void> {
@@ -200,20 +215,13 @@ export async function extractPageRanges(
   doc: PdfDocument,
   ranges: number[][],
 ): Promise<Uint8Array[]> {
-  let source: CanonicalPdf | null | undefined;
+  let parsed: CanonicalPdf | undefined;
+  const source = () => (parsed ??= readCanonicalPdf(doc.saveWithoutSecurity()));
   const out: Uint8Array[] = [];
   for (const indices of ranges) {
     const { bytes, pages } = copyPages(doc, indices);
-    if (hasForm(doc) && indices.some((i) => readFields(doc, i).length)) {
-      if (source === undefined) {
-        try {
-          source = readCanonicalPdf(doc.saveWithoutSecurity());
-        } catch {
-          source = null;
-        }
-      }
-      out.push(source ? withCopiedFields(bytes, source, pages) : bytes);
-    } else out.push(bytes);
+    const form = hasForm(doc) && indices.some((i) => readFields(doc, i).length);
+    out.push(form ? withCopiedFields(bytes, [{ source, pages }]) : bytes);
   }
   return out;
 }
@@ -265,36 +273,20 @@ export function saveHandle(doc: PdfDocument, handle: number): Uint8Array {
   }
 }
 
-function readBox(
-  doc: PdfDocument,
-  page: number,
-  getter: (page: number, l: number, b: number, r: number, t: number) => boolean,
-): Box | null {
+function readBox(doc: PdfDocument, read: (ptr: number) => boolean): Box | null {
   const m = doc.m;
   return withAlloc(m, 16, (ptr) => {
-    if (!getter(page, ptr, ptr + 4, ptr + 8, ptr + 12)) return null;
-    return {
-      left: readF32(m, ptr),
-      bottom: readF32(m, ptr + 4),
-      right: readF32(m, ptr + 8),
-      top: readF32(m, ptr + 12),
-    };
+    if (!read(ptr)) return null;
+    const [left, top, right, bottom] = [0, 4, 8, 12].map((at) => readF32(m, ptr + at));
+    return { left: left!, bottom: bottom!, right: right!, top: top! };
   });
 }
 
-/** Media and crop boxes in PDF user space (crop falls back to media). */
+/** Media and visible boxes in PDF user space, inherited from the page tree and unrotated. */
 export function getPageBoxes(doc: PdfDocument, index: number): { media: Box; crop: Box } {
-  assertIndex(doc, index);
-  const m = doc.m;
-  const page = doc.page(index);
-  const media = readBox(doc, page, m.FPDFPage_GetMediaBox.bind(m)) ?? {
-    left: 0,
-    bottom: 0,
-    right: doc.pageInfo(index).width,
-    top: doc.pageInfo(index).height,
-  };
-  const crop = readBox(doc, page, m.FPDFPage_GetCropBox.bind(m)) ?? media;
-  return { media, crop };
+  const crop = visibleBox(doc, index);
+  const media = readBox(doc, (ptr) => doc.m.EPDF_GetPageBoxByIndex(doc.handle, index, 0, ptr));
+  return { media: media ?? crop, crop };
 }
 
 /**
@@ -303,19 +295,10 @@ export function getPageBoxes(doc: PdfDocument, index: number): { media: Box; cro
  */
 export function visibleBox(doc: PdfDocument, index: number): Box {
   assertIndex(doc, index);
-  const m = doc.m;
   const page = doc.page(index);
-  const box = withAlloc(m, 16, (ptr) =>
-    m.FPDF_GetPageBoundingBox(page, ptr)
-      ? {
-          left: readF32(m, ptr),
-          top: readF32(m, ptr + 4),
-          right: readF32(m, ptr + 8),
-          bottom: readF32(m, ptr + 12),
-        }
-      : null,
-  );
-  return box ?? getPageBoxes(doc, index).crop;
+  const box = readBox(doc, (ptr) => doc.m.FPDF_GetPageBoundingBox(page, ptr));
+  if (!box) throw new PdfError('PAGE_LOAD', `Cannot read the size of page ${index + 1}`);
+  return box;
 }
 
 /** Set the crop box of pages (user-space coordinates, y up). */

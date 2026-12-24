@@ -55,6 +55,7 @@ import {
   SPREADSHEETML_NAMESPACES,
   withoutSpans,
 } from '@gladoffice/ooxml-repair/opc'
+import { dropOldContent } from '@gladoffice/ooxml-repair/old-content'
 import { PartNames } from './xlsx-part-names'
 import { editOpenTag, insertWorkbookChild, workbookElements } from './xlsx-workbook-xml'
 import type {
@@ -1638,6 +1639,19 @@ export async function planCellEditsToXlsx(
   if (workbookXml !== originalWorkbookXml) {
     pkg.write(workbookPath, workbookXml)
     touchedEntries.add(workbookPath)
+  }
+  if (touchedEntries.size > 0) {
+    const parts = {
+      read: async (path: string) => ((await pkg.has(path)) ? pkg.readText(path) : undefined),
+      write: (path: string, xml: string) => {
+        pkg.write(path, xml)
+        touchedEntries.add(path)
+      },
+      remove: async (path: string) => {
+        if (await pkg.has(path)) pkg.remove(path)
+      },
+    }
+    await dropOldContent(parts, 'xlsx')
   }
 
   await pkg.assertNoCaseCollisions()

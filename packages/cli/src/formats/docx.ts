@@ -30,6 +30,7 @@ import {
 } from '@gladoffice/docs-core/editor/pending-numbering'
 import { ensureDom } from '../dom'
 import { CliError, EXIT } from '../result'
+import { heldMarks } from '@gladoffice/docs-core/ai/held-marks'
 import { PARAGRAPH_MARKUP_KEPT } from '@gladoffice/docs-core/editor/convert/field-refusal'
 import { applySectionEdits, hfState } from './docx-sections'
 import {
@@ -345,6 +346,8 @@ interface BlockSummary {
   truncated?: true
   /** a 3D picture (docs/spec/docs-model3d.md): the GLB's size and the orbit camera */
   model3d?: string
+  /** notes, comments and tracked changes in the block, which replaceBlocks refuses to drop */
+  holds?: string[]
   /** pictures in the block's text: crop_picture / replace_picture take pictureIndex 0 to n-1 */
   pictures?: number
   /** a picture block: its size in px, how text wraps it (insertPicture's names) and its alt text */
@@ -394,23 +397,31 @@ type DocNode = PmNodeOf<Editor>
  * A block's text as a reader sees it: line breaks as \n, inline equations as $LaTeX$,
  * table cells separated by " | " and rows by \n, a protected block's visible text
  * (TOC lines, field results, a formula's LaTeX). ProseMirror's textContent drops all of
- * these, so tables ran together and equations vanished.
+ * these, so tables ran together and equations vanished. A whole block or table row tracked as
+ * inserted or deleted is marked once, not run by run (`within`).
  */
 function readableText(
   node: DocNode,
   xmlOf: (docxIndex: unknown) => string | null | undefined,
+  within = '',
 ): string {
+  const revision = (node.attrs.blockRevision ?? node.attrs.rowRevision) as { kind: string } | null
+  if (revision && !within) {
+    const rev = revision.kind === 'del' ? '-' : '+'
+    return `[${rev}${readableText(node, xmlOf, rev)}${rev}]`
+  }
+  if (node.type.name === 'docTableRow') {
+    const cells: string[] = []
+    node.forEach((cell) => {
+      const paras: string[] = []
+      cell.forEach((para) => paras.push(readableText(para, xmlOf, within)))
+      cells.push(paras.join(' ').trim())
+    })
+    return cells.join(' | ')
+  }
   if (node.type.name === 'docTable') {
     const rows: string[] = []
-    node.forEach((row) => {
-      const cells: string[] = []
-      row.forEach((cell) => {
-        const paras: string[] = []
-        cell.forEach((para) => paras.push(readableText(para, xmlOf)))
-        cells.push(paras.join(' ').trim())
-      })
-      rows.push(cells.join(' | '))
-    })
+    node.forEach((row) => rows.push(readableText(row, xmlOf, within)))
     return rows.join('\n')
   }
   if (node.type.name === 'docProtected') {
@@ -424,20 +435,22 @@ function readableText(
     if (formula?.tokens?.length) return formula.tokens.join(' ')
     const xml = xmlOf(node.attrs.docxIndex)
     // previewText drops deleted text: a field paragraph with tracked changes reads from its XML
-    if (xml && /<w:(?:ins|del)\b[^>]*(?<!\/)>/.test(xml)) return revisionText(xml)
+    if (!within && xml && /<w:(?:ins|del)\b[^>]*(?<!\/)>/.test(xml)) return revisionText(xml)
     return String(node.attrs.previewText ?? '').trim()
   }
   if (!node.isTextblock) return node.textContent
   const out = revisionMarked()
   node.forEach((child) => {
     const names = child.marks.map((m) => m.type.name)
-    const rev = names.includes('del') ? '-' : names.includes('ins') ? '+' : ''
+    const rev = within ? '' : names.includes('del') ? '-' : names.includes('ins') ? '+' : ''
     if (child.isText) out.add(rev, child.text ?? '')
     else if (child.type.name === 'hardBreak') out.add(rev, '\n')
     else if (child.type.name === 'docInlineMath') {
       const latex = formulaLatexOf(child.attrs) || String(child.attrs.text ?? '')
       if (latex) out.add(rev, `$${latex}$`)
-    } else out.add(rev, child.textContent)
+    } else if (child.type.name === 'docNoteRef')
+      out.add(rev, `[${child.attrs.kind} ${child.attrs.id}]`)
+    else out.add(rev, child.textContent)
   })
   return out.text()
 }
@@ -493,6 +506,7 @@ export function describeDocument(
   for (let i = start; i <= Math.min(end, root.childCount - 1); i++) {
     const node = root.child(i)
     const { text, truncated } = clipText(readableText(node, xmlOf), maxChars)
+    const holds = heldMarks([node])
     out.push({
       index: i,
       ...(ids[i] ? { id: ids[i] } : {}),
@@ -509,6 +523,7 @@ export function describeDocument(
       ...(node.type.name === 'docProtected' ? { kind: protectedKind(node.attrs) } : {}),
       ...(node.type.name === 'docTable' ? { table: doc.mods.tableOps.describeTable(node) } : {}),
       ...(node.attrs.model3d ? { model3d: model3dSummary(node.attrs) } : {}),
+      ...(holds.length ? { holds } : {}),
       ...picturesOf(doc, node),
       ...pictureOf(doc, node),
       text,

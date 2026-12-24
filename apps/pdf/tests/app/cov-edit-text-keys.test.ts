@@ -148,6 +148,29 @@ describe('PDF edit-mode keys', () => {
     expect(runWith(FOX)!.fill).toEqual(red);
   });
 
+  it('edit-mode letters work on a layout without Latin letters, and AltGr still types its letter', async () => {
+    await editing();
+    expect(press('ф', { code: 'KeyA', ctrlKey: true }).defaultPrevented).toBe(true);
+    expect(editorStore.selection.value.runIds).toHaveLength(runs().length);
+    const all = runs().length;
+    editorStore.selection.selectOne(runWith(FOX)!.id);
+    press('Delete');
+    expect(runs()).toHaveLength(all - 1);
+    // Polish AltGr+Z types ż; some systems report AltGr as Ctrl+Alt
+    press('ż', { code: 'KeyZ', ctrlKey: true, altKey: true });
+    await settle();
+    expect(runs()).toHaveLength(all - 1);
+    press('я', { code: 'KeyZ', ctrlKey: true });
+    await settle();
+    expect(runs()).toHaveLength(all);
+    vi.useFakeTimers();
+    editorStore.selection.selectOne(runWith(FOX)!.id);
+    press('с', { code: 'KeyC', ctrlKey: true });
+    const sink = document.getElementById('pdf-editor-clipboard-sink') as HTMLTextAreaElement;
+    expect(sink.value).toBe(FOX);
+    vi.runAllTimers();
+  });
+
   it('Ctrl+D duplicates the selected run, selects the copy, and Ctrl+Z removes it', async () => {
     await editing();
     const fox = runWith(FOX)!;
