@@ -51,6 +51,7 @@ export const EXIT_CODES = {
   outside_allowed_roots: EXIT.file,
   resource_limit: EXIT.file,
   stale: EXIT.file,
+  not_writable: EXIT.file,
   conversion_failed: EXIT.conversion,
   restart_required: EXIT.conversion,
   unavailable: EXIT.unavailable,

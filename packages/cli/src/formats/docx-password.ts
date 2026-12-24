@@ -1,27 +1,30 @@
 // SPDX-License-Identifier: Apache-2.0
-// A password-encrypted .docx in the CLI, read and saved with the Docs app's code
+// A password-encrypted Office file in the CLI, read and saved with the Docs app's code
 // (docs/spec/docs-encrypted-files.md, CLI and MCP).
 import { isEncryptedPackage } from '@gladoffice/platform/magic'
+import { flagString, type ParsedArgs } from '../args'
 import { ensureDom } from '../dom'
-import { readInput, withHeldInput } from '../fs'
-import { assertPackageWithinLimits } from '../limits'
+import { extension, readInput, resolveInput, withHeldInput, type PathContext } from '../fs'
+import { assertPackageWithinLimits, FAMILY } from '../limits'
 import { CliError, EXIT } from '../result'
-import { isEncryptedFile } from '../sniff'
+import { assertOfficeInput, isEncryptedFile, type OfficeFamily } from '../sniff'
 
-export interface DocxPackage {
-  docx: Uint8Array
+export interface OfficePackage {
+  plain: Uint8Array
   /** For an encrypted source: the edited package encrypted under the same password. */
   encrypt?: (plain: Uint8Array) => Promise<Uint8Array>
 }
 
-/** A .docx's package: an encrypted file decrypted with `password`, any other as it is. */
-export async function docxPackage(
-  bytes: Uint8Array,
+/** The package of the Office file at `abs`: an encrypted one decrypted with `password`. */
+export async function officePackage(
+  abs: string,
   password: string | undefined,
-): Promise<DocxPackage> {
-  if (!isEncryptedPackage(bytes)) return { docx: bytes }
+  family: OfficeFamily,
+): Promise<OfficePackage> {
+  const bytes = readInput(abs)
+  if (!isEncryptedPackage(bytes)) return { plain: bytes }
   if (password === undefined)
-    throw new CliError(EXIT.usage, 'the .docx is encrypted', undefined, {
+    throw new CliError(EXIT.usage, `the .${family} is encrypted`, undefined, {
       reason: 'missing_argument',
       suggestion: 'pass --password <pw>',
     })
@@ -30,27 +33,48 @@ export async function docxPackage(
   const { decryptDocx, DocxCryptoError } = await import('@gladoffice/docs-core/docx-crypto')
   try {
     const { plain, encrypt } = await decryptDocx(bytes, password)
-    assertPackageWithinLimits(plain, 'docx')
-    return { docx: plain, encrypt }
+    assertPackageWithinLimits(plain, family)
+    assertOfficeInput(abs, extension(abs), family, { source: plain, size: plain.length })
+    return {
+      plain,
+      // a Buffer's own slice shares its memory, and the encryption reads past it
+      encrypt: (edited) =>
+        encrypt(new Uint8Array(edited.buffer, edited.byteOffset, edited.byteLength)),
+    }
   } catch (err) {
     if (!(err instanceof DocxCryptoError)) throw err
     throw err.reason === 'wrong-password'
-      ? new CliError(EXIT.usage, 'wrong password for this .docx', undefined, {
+      ? new CliError(EXIT.usage, `wrong password for this .${family}`, undefined, {
           reason: 'invalid_argument',
           suggestion: 'check the --password value',
         })
-      : new CliError(EXIT.file, `not a readable encrypted .docx: ${err.message}`, undefined, {
+      : new CliError(EXIT.file, `not a readable encrypted .${family}: ${err.message}`, undefined, {
           reason: err.reason === 'damaged' ? 'invalid_file' : 'unsupported',
         })
   }
 }
 
-/** `run` with an encrypted .docx at `abs` read decrypted, in memory (convert, render, info). */
-export async function withDocxPassword<T>(
+/**
+ * `run` with an encrypted Office file at `abs` read decrypted, in memory; with `keep`, the
+ * Office files it writes are encrypted under the same password.
+ */
+export async function withOfficePassword<T>(
   abs: string,
   password: string | undefined,
   run: () => Promise<T>,
+  { family = FAMILY[extension(abs)], keep = false }: { family?: OfficeFamily; keep?: boolean } = {},
 ): Promise<T> {
-  if (!isEncryptedFile(abs)) return run()
-  return withHeldInput(abs, (await docxPackage(readInput(abs), password)).docx, run)
+  if (!family || !isEncryptedFile(abs)) return run()
+  const { plain, encrypt } = await officePackage(abs, password, family)
+  return withHeldInput(abs, plain, run, keep ? encrypt : undefined)
+}
+
+/** withOfficePassword for a command whose first argument is the file. */
+export const withInputPassword = <T>(
+  args: ParsedArgs,
+  ctx: PathContext,
+  run: () => Promise<T>,
+): Promise<T> => {
+  const password = flagString(args, 'password')
+  return withOfficePassword(resolveInput(args.positionals[0], ctx, 'any', password), password, run)
 }

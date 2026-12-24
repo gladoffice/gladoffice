@@ -34,7 +34,7 @@ import {
   serializeReadable,
   type InterchangeNote,
 } from '@gladoffice/music-core'
-import { extension, readInput, resolveInput, resolveOutput, writeChecked, writeOutput } from '../fs'
+import { extension, readInput, resolveInput, resolveOutput, writeChecked, writeCopy } from '../fs'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT } from '../result'
 import { allRoutes, OFFICE_FAMILY } from './convert'
@@ -52,7 +52,7 @@ import { poolSize, serveConversions, workerRunner, type PoolData } from './conve
 import { isMainThread, parentPort, workerData } from 'node:worker_threads'
 import { gladdocDocx, previousGladdoc, readGladdoc, writeGladdoc } from '../formats/gladdoc'
 import { outputForm } from '../package-folder'
-import { withDocxPassword } from '../formats/docx-password'
+import { withOfficePassword } from '../formats/docx-password'
 import { embedFontsFlag } from '../embed-fonts'
 import { embedFontsInto, fontTarget } from '../formats/font-embed'
 
@@ -149,11 +149,8 @@ async function convertFile(
         : plain
           ? fromMacroFile(input, plain, to, output, args, ctx)
           : produce(input, from, to, output, args, ctx)
-  // an encrypted .docx is converted from its package decrypted in memory
-  const result =
-    from === 'docx'
-      ? await withDocxPassword(input, flagString(args, 'password'), make)
-      : await make()
+  // an encrypted Office file is converted from its package decrypted in memory
+  const result = await withOfficePassword(input, flagString(args, 'password'), make)
   // every route that drops a file's macros says so (docs/spec/conversions.md, 11)
   if (result.detail.macros_removed)
     ctx.warn({
@@ -331,7 +328,7 @@ async function macroFree(
   const dir = mkdtempSync(join(tmpdir(), 'gladoffice-convert-'))
   try {
     const copy = join(dir, `${basename(input, extname(input))}.${plain}`)
-    writeOutput(copy, bytes)
+    writeCopy(copy, bytes)
     const made = await make(copy)
     return { ...made, detail: { ...made.detail, ...said } }
   } finally {

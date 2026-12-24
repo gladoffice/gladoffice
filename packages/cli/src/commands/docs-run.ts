@@ -24,7 +24,7 @@ import { checkDocument, DOCS_CHECKS } from '../formats/docx-check'
 import { READING_OPS } from '../formats/docx-catalog'
 import { listSections } from '../formats/docx-sections'
 import { assertOfficeOut } from '../in-place-output'
-import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
+import { resolveInput, resolveOutput, writeChecked } from '../fs'
 import { checkGladdoc } from '@gladoffice/gladdoc'
 import {
   docsInfo,
@@ -34,7 +34,8 @@ import {
   readGladdoc,
   writeGladdoc,
 } from '../formats/gladdoc'
-import { docxPackage } from '../formats/docx-password'
+import { officePackage } from '../formats/docx-password'
+import { readZipDirectory, readZipEntryText } from '../limits'
 import { outputForm, withUnreadNames } from '../package-folder'
 import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
@@ -154,7 +155,7 @@ async function check(
   }))
   if (own.some((i) => i.level === 'error')) return checkResult(path, own, DOCS_CHECKS)
   const doc = await openDocument(
-    gladdoc ? gladdocDocx(gladdoc, path) : (await docxPackage(readInput(path), password)).docx,
+    gladdoc ? gladdocDocx(gladdoc, path) : (await officePackage(path, password, 'docx')).plain,
   )
   try {
     return checkResult(path, [...own, ...checkDocument(doc)], DOCS_CHECKS)
@@ -166,6 +167,20 @@ async function check(
 function trackFlag(args: Args): string | undefined {
   if (!flagBool(args, 'track')) return undefined
   return flagString(args, 'author')?.trim() || 'AI Assistant'
+}
+
+/** the ops `--track` has nothing to record for: they change no text or formatting */
+const UNTRACKED_OPS = new Set([
+  ...READING_OPS,
+  ...['addComment', 'replyComment', 'resolveComment', 'deleteComment'],
+  ...['acceptChanges', 'rejectChanges', 'setDocumentInfo'],
+])
+
+/** Whether the document has Word's Track Changes switched on. */
+function tracksChanges(docx: Uint8Array): boolean {
+  const part = readZipDirectory(docx)?.entries.find((e) => e.name === 'word/settings.xml')
+  const setting = /<w:trackRevisions\b[^>]*>/.exec((part && readZipEntryText(docx, part)) ?? '')
+  return !!setting && !/w:val=["'](?:0|false|off)["']/.test(setting[0])
 }
 
 async function apply(
@@ -213,6 +228,13 @@ async function apply(
         { reason: first.code, suggestion: opSuggestion(first, 'docs') },
       )
     }
+    if (!trackAuthor && results.some((r) => !UNTRACKED_OPS.has(r.op)) && tracksChanges(input.docx))
+      ctx.warn({
+        code: 'track_changes_on',
+        message: `${basename(path)} has Track Changes switched on, but these edits are not recorded as tracked changes`,
+        suggestion:
+          'tell the user, or make the edits with --track (MCP track: true) on the file as it was before',
+      })
     if (dryRun) {
       return batchResult(
         {
@@ -294,4 +316,4 @@ async function apply(
 }
 
 /** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
-export const DOCS_WARNING_CODES = ['op_no_change'] as const
+export const DOCS_WARNING_CODES = ['op_no_change', 'track_changes_on'] as const

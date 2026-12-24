@@ -4,6 +4,7 @@ import { basename, extname } from 'node:path'
 import initXlsxWasm, { set_text_format, XlsxEngine } from '@gladoffice/xlsx-wasm/engine'
 import { textFunction } from '@gladoffice/sheets-core/display-text'
 import { at } from '@gladoffice/platform/zip-names'
+import { heldBytes } from '../fs'
 import { xlsxWasmPath } from '../resources'
 import { CliError, EXIT } from '../result'
 import { csvToXlsx, sheetNameFromStem } from './csv'
@@ -64,7 +65,7 @@ export class XlsxEngineClient {
     csv: CsvChoice = {},
   ): Promise<unknown> {
     const engine = await this.instance()
-    let bytes: Uint8Array = readFileSync(path)
+    let bytes: Uint8Array = heldBytes(path) ?? readFileSync(path)
     let name = basename(path)
     // a CSV or TSV opens as the app opens it: one sheet named after the file, through the
     // same import (Convert's csv → xlsx); a workbook renamed .csv is still read as itself,

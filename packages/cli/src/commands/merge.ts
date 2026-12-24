@@ -28,7 +28,7 @@ export const mergeCommand: CommandDef = {
     },
     {
       name: 'force',
-      description: 'overwrite an existing output file, or write while GladOffice has the file open',
+      description: 'overwrite an existing output file',
     },
     {
       name: 'on-missing',

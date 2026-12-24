@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// docs/spec/docs-encrypted-files.md, CLI and MCP: an encrypted .docx opens with --password,
+// docs/spec/docs-encrypted-files.md, CLI and MCP: an encrypted Office file opens with --password,
 // an edit keeps its encryption, and a missing or wrong password is refused.
-import { copyFileSync, readFileSync, readSync, writeFileSync } from 'node:fs'
+import { copyFileSync, readdirSync, readFileSync, readSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
@@ -18,7 +18,7 @@ import { run, tempDir } from './helpers'
 
 vi.mock('node:fs', async (original) => {
   const fs = await original<typeof import('node:fs')>()
-  return { ...fs, readSync: vi.fn(fs.readSync) }
+  return { ...fs, readSync: vi.fn(fs.readSync), writeFileSync: vi.fn(fs.writeFileSync) }
 })
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '../../..')
@@ -178,5 +178,162 @@ describe('encrypted docx in the CLI', () => {
     const read = reads.mock.calls.reduce((sum, call) => sum + ((call as unknown[])[3] as number), 0)
     expect(read).toBeLessThanOrEqual(8)
     expect(isEncryptedFile(FIXTURE)).toBe(true)
+  })
+})
+
+describe('encrypted workbooks and decks in the CLI', () => {
+  const FIXTURES = join(REPO, 'fixtures')
+  /** a file of `fixtures` encrypted under PASSWORD, in the container of the encrypted docx */
+  async function locked(dir: string, fixture: string, name: string) {
+    const path = join(dir, name)
+    const { encrypt } = await decryptDocx(new Uint8Array(readFileSync(FIXTURE)), PASSWORD)
+    writeFileSync(path, await encrypt(new Uint8Array(readFileSync(join(FIXTURES, fixture)))))
+    return path
+  }
+  const workbook = (dir: string, name = 'secret.xlsx') =>
+    locked(dir, 'sheets/08-formulas-basic-shared.xlsx', name)
+  const deck = (dir: string) => locked(dir, 'slides/01-masters-layouts.pptx', 'secret.pptx')
+  const ok = async (...argv: string[]) => {
+    const r = await run([...argv, '--password', PASSWORD, '--json'])
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    return r.json()
+  }
+  const stillLocked = async (path: string) => {
+    const saved = new Uint8Array(readFileSync(path))
+    expect(isEncryptedPackage(saved)).toBe(true)
+    expect((await decryptDocx(saved, PASSWORD)).plain.length).toBeGreaterThan(0)
+  }
+
+  it('sheet read, check and apply open an encrypted xlsx with --password and keep it encrypted', async () => {
+    const dir = tempDir()
+    const book = await workbook(dir)
+    await ok('sheet', 'read', book, '--stats')
+    await ok('sheet', 'check', book)
+    const cells = join(dir, 'cells.json')
+    writeFileSync(
+      cells,
+      JSON.stringify([
+        { cell: 'Z1', value: 4 },
+        { cell: 'Z2', formula: 'Z1*2' },
+      ]),
+    )
+    expect((await ok('sheet', 'apply', book, '--cells', cells)).warnings).toBeUndefined()
+    await stillLocked(book)
+    const ops = join(dir, 'ops.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([
+        { op: 'setFormula', address: 'Z3', formula: '=NOSUCH!A1' },
+        { op: 'setDocumentInfo', title: 'Kept secret' },
+      ]),
+    )
+    const copy = join(dir, 'copy.xlsx')
+    const applied = await ok('sheet', 'apply', book, '--ops', ops, '--out', copy)
+    expect(applied.detail.info.title).toBe('Kept secret')
+    // the engine's report is on the file as written, not on the one read
+    expect(applied.warnings.map((w: { code: string }) => w.code)).toContain('formula_error')
+    await stillLocked(copy)
+    const read = await ok('sheet', 'read', copy, '--range', 'Z1:Z3')
+    expect(read.detail.formulas).toEqual({ Z2: '=Z1*2', Z3: '=NOSUCH!A1' })
+    expect(read.detail.rows[0]).toEqual([4])
+  })
+
+  it('slides read, audit and apply open an encrypted pptx with --password and keep it encrypted', async () => {
+    const dir = tempDir()
+    const path = await deck(dir)
+    const before = (await ok('slides', 'read', path)).detail.slides
+    await ok('slides', 'audit', path)
+    const ops = join(dir, 'ops.json')
+    writeFileSync(ops, JSON.stringify([{ op: 'duplicateSlide', target: { slide: 0 } }]))
+    await ok('slides', 'apply', path, '--ops', ops)
+    await stillLocked(path)
+    expect((await ok('slides', 'read', path)).detail.slides).toBe(before + 1)
+    const spec = join(dir, 'page.json')
+    writeFileSync(
+      spec,
+      JSON.stringify({
+        elements: [
+          { type: 'text', paragraphs: [{ runs: [{ text: 'New' }] }], x: 80, y: 80, w: 400, h: 80 },
+        ],
+      }),
+    )
+    await ok('slides', 'replace', path, '--slide', '0', '--spec', spec)
+    await stillLocked(path)
+  })
+
+  it('info and convert read an encrypted xlsx, xlsm and pptx with --password', async () => {
+    const dir = tempDir()
+    const book = await workbook(dir)
+    expect((await ok('info', book)).detail.sheets.length).toBeGreaterThan(0)
+    const path = await deck(dir)
+    expect((await ok('info', path)).detail.slides).toBeGreaterThan(0)
+    await ok('convert', book, '--to', 'csv', '--out', join(dir, 'book.csv'))
+    expect(readFileSync(join(dir, 'book.csv'), 'utf8').trim()).not.toBe('')
+    await ok(
+      'convert',
+      await workbook(dir, 'macro.xlsm'),
+      '--to',
+      'csv',
+      '--out',
+      join(dir, 'm.csv'),
+    )
+    expect(readFileSync(join(dir, 'm.csv'), 'utf8')).toBe(
+      readFileSync(join(dir, 'book.csv'), 'utf8'),
+    )
+    // a converted file has no password
+    await ok('convert', book, '--to', 'gladsheet', '--out', join(dir, 'book.gladsheet'))
+    expect((await run(['sheet', 'read', join(dir, 'book.gladsheet'), '--json'])).code).toBe(0)
+    await ok('convert', path, '--to', 'glad', '--out', join(dir, 'deck.glad'))
+    expect((await run(['design', 'read', join(dir, 'deck.glad'), '--json'])).code).toBe(0)
+  })
+
+  it.skipIf(!findBrowser())(
+    'render and convert --to pdf draw an encrypted xlsx and pptx, with no decrypted copy on disk',
+    async () => {
+      const dir = tempDir()
+      const temp = tempDir()
+      const files = [await workbook(dir), await deck(dir)]
+      const wrote = vi.mocked(writeFileSync)
+      wrote.mockClear()
+      vi.stubEnv('TMPDIR', temp)
+      try {
+        for (const file of files) {
+          const drawn = await ok('render', file, '--out', join(dir, 'pages'))
+          expect(drawn.detail.files.length).toBeGreaterThan(0)
+          await ok('convert', file, '--to', 'pdf', '--out', `${file}.pdf`)
+          expect(readFileSync(`${file}.pdf`).subarray(0, 5).toString()).toBe('%PDF-')
+        }
+      } finally {
+        vi.unstubAllEnvs()
+      }
+      const packages = wrote.mock.calls.filter(
+        ([, data]) => typeof data !== 'string' && Buffer.from(data as Uint8Array)[0] === 0x50,
+      )
+      expect(packages.map(([path]) => path)).toEqual([])
+      expect(readdirSync(temp)).toEqual([])
+    },
+    180_000,
+  )
+
+  it('an encrypted xlsx or pptx without --password, with a wrong one or named as the other is refused', async () => {
+    const dir = tempDir()
+    const book = await workbook(dir)
+    const path = await deck(dir)
+    for (const argv of [
+      ['sheet', 'read', book],
+      ['slides', 'read', path],
+      ['info', book],
+      ['info', path],
+    ]) {
+      const none = (await run([...argv, '--json'])).json()
+      expect(none, argv.join(' ')).toMatchObject({ code: 'missing_argument' })
+      expect(none.suggestion).toContain('--password')
+      const wrong = (await run([...argv, '--password', 'nope', '--json'])).json()
+      expect(wrong, argv.join(' ')).toMatchObject({ code: 'invalid_argument' })
+    }
+    const misnamed = join(dir, 'deck.xlsx')
+    copyFileSync(path, misnamed)
+    const r = await run(['sheet', 'read', misnamed, '--password', PASSWORD, '--json'])
+    expect(r.json()).toMatchObject({ code: 'invalid_file', detail: { found: 'pptx' } })
   })
 })

@@ -31,7 +31,7 @@ import {
   sep,
 } from 'node:path'
 import { GLAD_MIMETYPE } from '@gladoffice/platform/zip-head'
-import { assertPackageWithinLimits } from './limits'
+import { assertPackageWithinLimits, FAMILY } from './limits'
 import { assertOfficeInput, folderMimetype, packageForm, type OfficeFamily } from './sniff'
 import {
   assertNotOpen,
@@ -161,7 +161,7 @@ export function resolveInputPath(path: string | undefined, ctx: PathContext): st
  * limits. A command that reads an Office file passes `office`: its kind (`docx`, `xlsx`,
  * `pptx`), or `any` for the kind the extension says; the file must then be a package of
  * that kind (sniff.ts). A `.gladdoc` (a ZIP or its folder) is a Word document's input, a
- * `.gladsheet` a workbook's. With `password`, an encrypted .docx passes too
+ * `.gladsheet` a workbook's. With `password`, an encrypted Office file passes too
  * (formats/docx-password.ts reads it).
  */
 export function resolveInput(
@@ -206,7 +206,7 @@ const RENAME_RETRIES = 4
  * The CLI's writer of documents and outputs: a file open in a GladOffice tab is refused
  * (`file_open_in_app`, docs/spec/agent-connector.md, Open files), except for the tab
  * `own` that is being saved; then `writeOutput` writes it. `encrypt` encrypts the repaired
- * package (an encrypted .docx keeps its password, formats/docx-password.ts).
+ * package (an encrypted file keeps its password, formats/docx-password.ts).
  */
 export async function writeChecked(
   abs: string,
@@ -219,11 +219,16 @@ export async function writeChecked(
 ): Promise<void> {
   await preflightWrite(abs, options)
   let repaired = await officeRepaired(abs, bytes)
-  if (options.encrypt && typeof repaired !== 'string') repaired = await options.encrypt(repaired)
+  const held = heldInput.getStore()
+  const plain = repaired
+  const encrypt = options.encrypt ?? (FAMILY[extension(abs)] && held?.encrypt)
+  if (encrypt && typeof plain !== 'string') repaired = await encrypt(plain)
   // asked again right before the write: a tab may have opened the file, or a newer version
   // been saved, while the repair ran; the write itself is synchronous from here
   await preflightWrite(abs, options)
   writeOutput(abs, repaired)
+  // the workbook engine reads back what it wrote
+  if (held?.encrypt && encrypt && typeof plain !== 'string') held.files.set(abs, plain)
   warnOfficeLock(realizedPath(abs))
 }
 
@@ -267,6 +272,17 @@ async function officeRepaired(abs: string, bytes: Uint8Array | string) {
   }
 }
 
+/** A refused write as an error on the file asked for; the system's names the temporary one. */
+function writeRefused(err: unknown, abs: string): unknown {
+  if (!['EACCES', 'EPERM', 'EROFS'].includes((err as NodeJS.ErrnoException).code ?? '')) return err
+  return new CliError(
+    EXIT.file,
+    `cannot write ${abs}: its folder is read-only or not yours to write to`,
+    undefined,
+    { reason: 'not_writable', suggestion: 'choose an --out path in a folder you can write to' },
+  )
+}
+
 /**
  * Same-directory temp file + rename: an interrupted `apply` leaves the old
  * file or the new one, never a truncated one. A file the command read is replaced only
@@ -308,7 +324,7 @@ export function writeOutput(
     } else replaceWith(tmp, abs, mode)
   } catch (err) {
     rmSync(tmp, { force: true })
-    throw err
+    throw writeRefused(err, asked)
   }
   // written once, the file is this command's own: a second write replaces it
   scope?.creates.delete(asked)
@@ -357,7 +373,7 @@ function replaceWith(tmp: string, abs: string, mode: number | undefined): void {
 export interface OutputOptions {
   /** used when `spec` is absent (edit in place, derived name) */
   fallback?: string
-  /** the user passed --force: overwrite an existing output, write a GUI-open file */
+  /** the user passed --force: overwrite an existing output (never a file open in the app) */
   force?: boolean
   /** Refuse an existing output unless forced. 'required' always needs a new path. */
   fresh?: boolean | 'required'
@@ -391,7 +407,11 @@ export function resolveOutput(
   if (opts.fresh && !opts.force && exists) throw outputExists(abs)
   // checked again when the bytes are written (writeOutput): nothing may have appeared there
   if (!exists && !opts.force) writes.getStore()?.creates.add(abs)
-  mkdirSync(dirname(abs), { recursive: true })
+  try {
+    mkdirSync(dirname(abs), { recursive: true })
+  } catch (err) {
+    throw writeRefused(err, abs)
+  }
   return abs
 }
 
@@ -426,22 +446,39 @@ export function noteWritten(paths: readonly string[]): void {
   for (const path of paths) scope?.written.add(path)
 }
 
-/** The input `readInput` gives instead of the file's, inside one request's `run` only
- * (withHeldInput): a concurrent MCP call never sees it. */
-const heldInput = new AsyncLocalStorage<{ abs: string; bytes: Uint8Array }>()
+/** The bytes `readInput` gives by path instead of the files', inside one request's `run` only
+ * (withHeldInput): a concurrent MCP call never sees them. */
+const heldInput = new AsyncLocalStorage<{
+  files: Map<string, Uint8Array>
+  encrypt?: (plain: Uint8Array) => Promise<Uint8Array>
+}>()
 
-/** `run` with `readInput(abs)` giving `bytes`: a decrypted input that is never written to disk. */
+/**
+ * `run` with `readInput(abs)` giving `bytes`: a decrypted input that is never written to disk.
+ * With `encrypt`, the Office files `run` writes are encrypted with it.
+ */
 export function withHeldInput<T>(
   abs: string,
   bytes: Uint8Array,
   run: () => Promise<T>,
+  encrypt?: (plain: Uint8Array) => Promise<Uint8Array>,
 ): Promise<T> {
-  return heldInput.run({ abs, bytes }, run)
+  return heldInput.run({ files: new Map([[abs, bytes]]), encrypt }, run)
 }
 
-export function readInput(abs: string): Uint8Array {
+/** A temporary copy for readers that take a path; one of a decrypted input stays in memory. */
+export function writeCopy(abs: string, bytes: Uint8Array): void {
   const held = heldInput.getStore()
-  if (held?.abs === abs) return held.bytes
+  if (held) held.files.set(abs, bytes)
+  else writeOutput(abs, bytes)
+}
+
+/** The decrypted bytes this request holds for the file at `abs`. */
+export const heldBytes = (abs: string) => heldInput.getStore()?.files.get(abs)
+
+export function readInput(abs: string): Uint8Array {
+  const held = heldBytes(abs)
+  if (held) return held
   const buf = readFileSync(abs)
   noteRead(abs, buf)
   return new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength)
