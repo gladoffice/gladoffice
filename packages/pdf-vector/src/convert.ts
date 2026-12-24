@@ -25,7 +25,7 @@ import {
   TEXT_INVISIBLE,
   type VectorPdfium,
 } from './pdfium'
-import { laysOutAlike, readRuns, type OpenPage, type Run } from './runs'
+import { laysOutAlike, readRuns, type Run } from './runs'
 
 const PAGEOBJ_TEXT = 1
 const PAGEOBJ_PATH = 2
@@ -534,12 +534,11 @@ class PageWriter {
     if (!run) this.warnings.add('text')
     if (!run || !this.takes(run.glyphs.length)) return ''
     const draws = { fills: mode % 4 !== 1, strokes: mode % 4 !== 0 }
-    const size = m._FPDFTextObj_GetFontSize(obj, this.f6) ? m.HEAPF32[this.f6 >> 2]! : 1
     const space = compose(this.toSvg, parent)
     const ctm = event?.ctm ?? IDENTITY
     const font = this.fontOf(obj)
-    if (!run.text?.trim() || !this.keepsFont(font.family) || !laysOutAlike(m, run, matrix, size)) {
-      const d = this.outlines(run, matrix, size)
+    if (!run.text?.trim() || !this.keepsFont(font.family) || !laysOutAlike(m, run)) {
+      const d = this.outlines(run, matrix)
       const paint = d && this.paint(obj, event, space, ctm, draws)
       return paint ? `<path d="${d}" ${paint}/>` : ''
     }
@@ -552,9 +551,9 @@ class PageWriter {
     if (!paint) return ''
     const place = plain ? `x="${num(e)}" y="${num(f)}"` : `transform="${matrixText(full)}"`
     const style = [
-      ...(plain ? [`font-size="${num(size * a)}"`] : []),
+      ...(plain ? [`font-size="${num(run.size * a)}"`] : []),
       `font-family="${escapeXml(font.family)}"`,
-      ...(plain ? [] : [`font-size="${num(size)}"`]),
+      ...(plain ? [] : [`font-size="${num(run.size)}"`]),
       ...(font.weight !== 400 ? [`font-weight="${font.weight}"`] : []),
       ...(font.italic ? ['font-style="italic"'] : []),
       PLAIN_LAYOUT,
@@ -562,12 +561,12 @@ class PageWriter {
     return `<text ${place} ${style} ${paint} xml:space="preserve">${escapeXml(run.text)}</text>`
   }
 
-  /** the run's glyphs as one path's data, each at its origin on the page */
-  private outlines(run: Run, matrix: Matrix, size: number): string {
+  /** the run's glyphs as one path's data, each at its origin */
+  private outlines(run: Run, matrix: Matrix): string {
     const m = this.m
+    const { size } = run
     // outlines come in em units (asked at size 1, as PDFium 2.15 gives them at any size):
-    // scaled by the font size, then the object's matrix without its move
-    const [a, b, c, e] = matrix.map((v) => v * size) as unknown as Matrix
+    // scaled by the font size, then placed by the object's matrix
     let d = ''
     for (const { code, x, y } of run.glyphs) {
       if (!isLabel(code)) {
@@ -580,7 +579,7 @@ class PageWriter {
       // none for a space
       const count = path ? m._FPDFGlyphPath_CountGlyphSegments(path) : 0
       const segment = (s: number) => m._FPDFGlyphPath_GetGlyphPathSegment(path, s)
-      if (count > 0) d += this.pathData(count, segment, [a, b, c, e, x, y])
+      if (count > 0) d += this.pathData(count, segment, compose(matrix, [size, 0, 0, size, x, y]))
     }
     return d
   }
@@ -702,15 +701,13 @@ function pageBox(
   }
 }
 
-/** `use` with a page and its text, closed after it */
-function withPage<T>(m: VectorPdfium, doc: number, index: number, use: (open: OpenPage) => T): T {
+/** `use` with a page, closed after it */
+function withPage<T>(m: VectorPdfium, doc: number, index: number, use: (page: number) => T): T {
   const page = m._FPDF_LoadPage(doc, index)
   if (!page) throw new Error(`page ${index + 1} cannot be read`)
-  const textPage = m._FPDFText_LoadPage(page)
   try {
-    return use({ page, textPage })
+    return use(page)
   } finally {
-    if (textPage) m._FPDFText_ClosePage(textPage)
     m._FPDF_ClosePage(page)
   }
 }
@@ -829,7 +826,7 @@ export async function pdfToSvg(
         const coded = reading?.codedPages.indexOf(index) ?? -1
         const page = withPage(m, doc, index, (file) => {
           const draw = (runs: Map<number, Run>) =>
-            convertPage(m, doc, file.page, index, keepsFont, events, budget, runs)
+            convertPage(m, doc, file, index, keepsFont, events, budget, runs)
           // the copy stays open: its fonts give the outlines
           return copy === null || coded < 0
             ? draw(new Map())

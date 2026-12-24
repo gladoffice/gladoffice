@@ -201,6 +201,8 @@ describe('text', () => {
     expect(page.svg).toContain('style="font-kerning:none;font-variant-ligatures:none"')
     // a rounding of the generator's is within the tolerance, 2 % of the font size
     expect((await words('BT /F1 20 Tf [(A) 15 (V)] TJ ET')).svg).toContain('>AV</text>')
+    const scaled = '0.0001 0 0 0.0001 0 0 cm BT /F1 200000 Tf 1000000 400000 Td (AV) Tj ET'
+    expect((await words(scaled)).svg).toContain('>AV</text>')
   })
 
   it('letter spacing and kerning gaps become outlines, each glyph where the PDF has it', async () => {
@@ -261,6 +263,63 @@ describe('text', () => {
     expect(drawn.warnings).toEqual(['text'])
     const spaces = await draw('BT /F1 20 Tf 2 Tr 3 w 10 10 Td ( ) Tj (A) Tj (  ) Tj ET')
     expect(spaces.warnings).toEqual([])
+  })
+
+  it('text drawn twice in nearly one place is drawn twice', async () => {
+    const ops =
+      'BT /F1 40 Tf 1 0 0 rg 20 40 Td (Twice) Tj ET BT /F1 40 Tf 0 0 1 rg 20.5 39.5 Td (Twice) Tj ET'
+    const twice = await draw(ops)
+    expect(twice.svg.match(/<path [^>]*fill="#\w+"/g)).toHaveLength(2)
+    expect(twice.warnings).toEqual([])
+    const inForm = await draw('1 0 0 1 9 9 cm /F Do', ({ form, page }) =>
+      form('F', ops, { Resources: page.node.Resources() }),
+    )
+    expect(inForm.svg.match(/<path [^>]*fill="#\w+"/g)).toHaveLength(2)
+    const letters = await draw(`BT /F1 12 Tf ${'(t) Tj 11 0 0 11 9 9 Tm ( ) Tj '.repeat(400)} ET`)
+    expect(letters.svg.match(/<path /g)).toHaveLength(400)
+    expect(letters.warnings).toEqual([])
+    const sizes = Array.from({ length: 80 }, (_, i) => `/F1 ${i % 2 ? 12 : 11.04} Tf ( ) Tj `)
+    expect((await draw(`BT ${sizes.join('')} ET`)).warnings).toEqual([])
+  })
+
+  it('a font written inside the resources is outlined as one with a number of its own', async () => {
+    const font = { Type: 'Font', Subtype: 'Type1', BaseFont: 'Helvetica' }
+    const page = await draw('BT /F9 20 Tf 10 40 Td (A) Tj ET', ({ put }) => put('Font', 'F9', font))
+    expect(outline(page)).toBe(outline(await draw('BT /F1 20 Tf 10 40 Td (A) Tj ET')))
+    expect(page.warnings).toEqual([])
+  })
+
+  it('a full-width comma of a Unicode-coded font has its label', async () => {
+    const { isLabel, labelOf } = await import('../src/codes')
+    const labels = new Set<number>()
+    for (let code = 0; code < 0x10000; code++) if (isLabel(labelOf(code))) labels.add(labelOf(code))
+    const lost = [...Array(0x10000).keys()].filter((code) => !isLabel(labelOf(code)))
+    // two codes with one label could not be told apart
+    expect(labels.size).toBe(0x10000 - lost.length)
+    // surrogates and private use: no text of a Unicode-coded font
+    expect([lost[0]! >= 0xd800, lost.at(-1)! <= 0xf8ff]).toEqual([true, true])
+  })
+
+  it('the copy by code holds no pictures', async () => {
+    const { readPaintEvents } = await import('../src/content')
+    const picture = ({ doc, put }: Kit) =>
+      put(
+        'XObject',
+        'Im',
+        doc.context.register(
+          doc.context.stream(new Uint8Array(300_000), {
+            Type: 'XObject',
+            Subtype: 'Image',
+            Width: 1000,
+            Height: 100,
+            BitsPerComponent: 8,
+            ColorSpace: 'DeviceRGB',
+          } as never),
+        ),
+      )
+    const bytes = await file('BT /F1 20 Tf (A) Tj ET 9 0 0 9 0 0 cm /Im Do', picture)
+    const reading = await readPaintEvents(bytes, undefined, 1e6)
+    expect(reading!.byCode!.length).toBeLessThan(50_000)
   })
 
   it('text used as a clip is noted on what it would have cut', async () => {

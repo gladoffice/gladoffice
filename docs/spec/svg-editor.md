@@ -1835,7 +1835,7 @@ gets the note `io.vector.simplified`.
   leaves the note `io.vector.text`.
   - _Our layout_ sets each glyph as far after the last as the PDF's font says, without kerning
     or ligatures, which the `<text>` turns off (`font-kerning`, `font-variant-ligatures`).
-    The tolerance is 2 % of the font size for every glyph of the run, not from one to the next
+    The tolerance is 2 % of the font size (and the rounding of `TJ`) for every glyph of the run, not from one to the next
     (`PLACE_TOLERANCE`). So letter spacing (`Tc`), word spacing and larger `TJ` gaps are
     outlined.
   - _One plain character:_ the font maps the code to one character that is no control or private
@@ -1844,9 +1844,14 @@ gets the note `io.vector.simplified`.
   - _By code:_ PDFium's API gives a glyph's outline and width by character only. So the pages
     with text are copied with pdf-lib, each font's `ToUnicode` replaced by one that maps code c
     to a character of its own (`src/codes.ts`), and PDFium is asked in that copy. No other font
-    reader is used.
+    reader is used. The copy is only read, never drawn: pictures are left out of it, a font
+    written inside the resources is mapped like any other, and before it is read, each text object
+    is put at a place of its own, as PDFium's text page leaves out one that repeats another in
+    nearly the same place. Glyph places are read in the text object's own space, and the file's
+    matrix places them.
   - _Not outlined, so noted:_ a Type 3 font's text, a composite font that is not embedded,
-    codes past 48,383, and all text where the copy cannot be made: a file over
+    the codes D800 to EAFF of a composite font (PDFium has too few characters it leaves alone;
+    in a Unicode-coded font these are surrogates and private use, in a GBK one rarer Han characters), and all text where the copy cannot be made: a file over
     `paintMegabytes`, a page past `paintCharacters`.
   - _Known limit:_ a font that has only the small capital of a letter, and says it is the plain
     letter, cannot be told from the plain font by what PDFium gives.
@@ -1860,7 +1865,8 @@ gets the note `io.vector.simplified`.
   `io.vector.simplified`.
 - **Pictures:** each image object becomes an `<image>` of a PNG `data:` URL at its own
   pixel size (at most 16 megapixels, scaled down past that), its masks applied, placed by
-  its matrix, and with its fill opacity (ExtGState `ca`) as `opacity`. A stencil painted with a pattern
+  its matrix, its clip a clipping group (turned with the picture for the render, as PDFium cuts
+  a soft-masked picture by it), and with its fill opacity (ExtGState `ca`) as `opacity`. A stencil painted with a pattern
   has `io.vector.pattern`.
 - **Gradients:** an axial or radial shading (types 2 and 3), whether a pattern fills or
   strokes with it or `sh` paints it, becomes a `linearGradient` or `radialGradient` in user
@@ -1978,7 +1984,12 @@ its own tab`, `an .ai dropped on Home opens in SVG Vector`.
   `letter spacing and kerning gaps become outlines, each glyph where the PDF has it`,
   `a ligature and a small capital are outlined by their codes, not their letters`,
   `text that says other text than it shows is outlined as it shows`,
+  `text drawn twice in nearly one place is drawn twice`,
+  `a font written inside the resources is outlined as one with a number of its own`,
+  `a full-width comma of a Unicode-coded font has its label`,
+  `the copy by code holds no pictures`,
   `text used as a clip is noted on what it would have cut`,
+  `a soft-masked picture under a slanted clip keeps its pixels`,
   `a radial gradient that ends at a point or starts at a circle keeps its colours`,
   `circles beside one another are no SVG gradient: left out with the note`,
   `a gradient that does not go on past its ends is clear there`,
