@@ -124,9 +124,11 @@ export function wireProtectedInteractionMode(
   const onDoubleClick = (event: MouseEvent) => {
     if (!contentEditor) return
     const target = event.target as HTMLElement | null
-    const content = target?.closest(EDITABLE_PROTECTED_SELECTOR)
+    const content = target?.closest<HTMLElement>(EDITABLE_PROTECTED_SELECTOR)
     if (!content || !dom.contains(content)) return
     setEditing(true)
+    // the press before it selected the block, which left the focus with the document
+    if (!content.contains(document.activeElement)) content.focus()
   }
   const onDocumentMouseDown = (event: MouseEvent) => {
     const target = event.target
