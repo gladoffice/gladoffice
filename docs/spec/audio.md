@@ -544,8 +544,10 @@ disappears ends the recording and keeps the take`). A recorder that cannot start
   a download of its own bytes (`EditorContext.exportFile`, "Recording 1.webm", the extension by the
   recorder's type), with
   the decoder's message: a take is never lost to its decoding (area review, 2026-12-17). So is
-  a take the document cannot take, as a read-only project of a newer minor, with its message
-  (`a take recorded in a read-only project is offered as a file`, project.test.ts). Until it
+  a take the document cannot take, as a read-only project of a newer minor or one too long for
+  memory, with its message, and Record works again
+  (`a take recorded in a read-only project is offered as a file`, project.test.ts; `a take that
+cannot be added is offered as a download, and Record works again`). Until it
   is a track or saved the tab stays busy and Record waits.
   Acceptance (`apps/audio/tests/save-safety.test.ts`): `the tab is busy while recording`, `a
 take that does not decode is offered as a download`.

@@ -6,7 +6,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import type { OfficeFile } from '@gladoffice/platform'
-import { readWav } from '@gladoffice/audio-core'
+import { AudioDoc, readWav } from '@gladoffice/audio-core'
 import {
   RATE,
   click,
@@ -239,6 +239,28 @@ describe('saves that must not be lost', () => {
     await vi.waitFor(() =>
       expect(ui.host.querySelector('[role="alert"]')?.textContent).toContain('The disk is full'),
     )
+  })
+
+  it('a take that cannot be added is offered as a download, and Record works again', async () => {
+    stubMicrophone()
+    const onBusy = vi.fn()
+    await open(soundFile([ramp(1), ramp(1)]), { onBusy })
+    vi.spyOn(AudioDoc.prototype, 'commit').mockImplementationOnce(() => {
+      throw new RangeError('Array buffer allocation failed')
+    })
+    click('toolbar.record')
+    await vi.waitFor(() => expect(onBusy).toHaveBeenCalledWith('Recording…'))
+    click('toolbar.record')
+    const record = ui.host.querySelector('[data-command="toolbar.record"]')!
+    await vi.waitFor(() => expect(record.getAttribute('aria-disabled')).toBeNull())
+    expect(onBusy).toHaveBeenLastCalledWith(null)
+    expect(ui.ctx.exportFile).toHaveBeenCalledOnce()
+    expect(ui.host.querySelector('[role="alert"]')?.textContent).toContain('allocation failed')
+    // the next take is a track
+    click('toolbar.record')
+    await vi.waitFor(() => expect(onBusy).toHaveBeenLastCalledWith('Recording…'))
+    click('toolbar.record')
+    await vi.waitFor(() => expect(ui.host.querySelectorAll('.au-track')).toHaveLength(2))
   })
 
   it('a file too long to decode in memory says so, never that it is damaged', async () => {

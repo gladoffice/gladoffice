@@ -35,6 +35,7 @@ import {
   cancelled,
   HeardMix,
   PREVIEW,
+  takeOps,
   taskText,
   type Heard,
   type Selection,
@@ -899,29 +900,20 @@ export class AudioController {
   /**
    * The recording as a track at the cursor, one undo step: "Recording n", the first free
    * number; a document of one empty track (a new one) records into it. False when it did not
-   * go in (a read-only project).
+   * go in (a read-only project, no memory left), and the message says why.
    */
   #recorded(channels: Channels): boolean {
-    const names = new Set(this.doc.tracks.map((t) => t.name))
-    let n = 1
-    while (names.has(this.t('recordingName', { n }))) n++
-    const name = this.t('recordingName', { n })
-    const [only] = this.doc.tracks
-    const empty = this.doc.tracks.length === 1 && only && !only.clips.length
+    const at = this.selection.start / this.rate
+    const { name, ops } = takeOps(this.doc, (n) => this.t('recordingName', { n }), at)
     this.stop()
     this.message = ''
-    const result = this.#took(
-      applyAudioOpsSync(
-        this.doc,
-        [
-          ...(empty ? [{ op: 'removeTrack', track: only.id }] : []),
-          { op: 'addTrack', name, file: name, at: this.selection.start / this.rate },
-        ],
-        this.#env(),
-        { files: new Map([[name, channels]]) },
-      ),
-    )
-    return !('failure' in result)
+    try {
+      const files = new Map([[name, channels]])
+      return !('failure' in this.#took(applyAudioOpsSync(this.doc, ops, this.#env(), { files })))
+    } catch (error) {
+      this.message = error instanceof Error ? error.message : String(error)
+      return false
+    }
   }
   #recordStart = 0
   /** the recording's clock runs while recording in front; it reads the time, so it catches up */
