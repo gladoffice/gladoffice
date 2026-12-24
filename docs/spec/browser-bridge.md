@@ -115,7 +115,10 @@ client), all through one endpoint and, for the web, one native port.
   decision, 2026-12-07, replacing the tab-long approvals of 2026-10-23). Allowing a client
   makes the outside AI the AI in use, and while this app's AI is in use a `hello` is
   refused without asking ([ai.md](ai.md), One AI at a time). `open_check` is no session
-  message: it is answered whatever AI is in use. The approval is keyed by the
+  message: it is answered whatever AI is in use. After the Allow no read asks again, `tabs_list`
+  and `recent_list` (file names) included; the Privacy page says what the two return, so it changes
+  with them (`extensionSees`; `the privacy page says what a connected AI tool sees of open and
+recent files`, `apps/web/tests/site-pages.test.ts`). The approval is keyed by the
   client name: another program on this computer that connects with the same name is not
   asked again within that tab (it shows in the header). A `hello` that arrives while a prompt is open
   waits for it: the same name gets the same answer, another name is asked next. A call or `list_tools` from a session the page

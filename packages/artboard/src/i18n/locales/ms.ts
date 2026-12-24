@@ -1530,6 +1530,8 @@ export default {
   'The AI reply had no HTML file.': 'Balasan AI tidak mengandungi fail HTML.',
   Gray: 'Kelabu',
   'Dark red': 'Merah gelap',
+  'The image could not be edited. Check your connection and try again.':
+    'Imej tidak dapat diedit. Semak sambungan dan cuba lagi.',
   'Could not draw the equation': 'Tidak dapat melukis persamaan',
   Hue: 'Rona',
   'Saturation {s}%, brightness {v}%': 'Ketepuan {s}%, kecerahan {v}%',
@@ -1579,12 +1581,8 @@ export default {
   'Keeps your content': 'Kandungan anda dikekalkan',
   'Use the template’s sample content': 'Gunakan kandungan contoh templat',
   'Replaces every slide': 'Menggantikan semua slaid',
-  'Template applied. Moved to the notes: {count}.':
-    'Templat digunakan. Dialihkan ke nota: {count}.',
   'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'Templat digunakan. Imej atau objek tanpa bingkai, dikekalkan pada saiznya: {count}.',
-  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
-    'Templat digunakan. Dialihkan ke nota: {notes}. Imej atau objek dikekalkan pada saiznya: {placed}.',
   'Apply to every page': 'Gunakan pada semua halaman',
   'Apply to this page': 'Gunakan pada halaman ini',
   'Template applied. Text with no place in it is on new pages: {count}.':

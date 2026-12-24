@@ -127,6 +127,10 @@
     {
       "q": "Potřebuji k vložení řeči klíč poskytovatele AI?",
       "a": "Ne. Hlasový model je součástí GladOffice a běží na vašem zařízení. Vložení řeči text nikam neodesílá. Asistent AI je samostatný: potřebuje klíč vašeho poskytovatele a nezobrazí se, dokud si ho nenastavíte."
+    },
+    {
+      "q": "Obsahuje zvukový projekt GladOffice stále části, které jsem vystřihl?",
+      "a": "Ano. Projekt .gladaudio uchovává celý každý zvuk, ze kterého ještě nějakou část přehrává, takže vystřižené části v něm jsou také a každý, komu projekt dáte, by je mohl získat zpět. Chcete-li sdílet jen to, co je slyšet, zvolte **Soubor › Uložit jako** a WAV nebo MP3: takový soubor obsahuje hotový mix bez nich."
     }
   ],
   "related": ["apps/music", "apps/video", "apps/movie"]

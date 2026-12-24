@@ -6,6 +6,8 @@ export default {
   'app.largeFile':
     '「{name}」は大きなファイルです（{size} MB）。開いたり編集したりすると動作が遅くなる場合があります。',
   'app.saveFailed': 'PDFを保存できませんでした。編集内容は開いたままです。',
+  'app.signedSaveKeeps':
+    '署名済みPDFには追記しかできないため、署名後に削除した内容はファイルに残っています。',
   'app.signedSaveUndo':
     '署名済みPDFの新しいリビジョンとして保存しました。保存前に行ったテキストや画像の編集は、元に戻せなくなりました。',
   'welcome.open': 'PDFを開く',
@@ -223,6 +225,8 @@ export default {
     '「{name}」はサポートされていないセキュリティ ハンドラーを使用しています。',
   'dialogs.error.outOfMemory':
     '「{name}」は、使用可能なメモリでは開けないほど大きいファイルです。他のタブを閉じて、もう一度お試しください。',
+  'dialogs.error.tooLarge':
+    '結果が大きすぎて保存できないため、何も変更していません。PDFを分割して、分割した各ファイルでもう一度お試しください。',
   'dialogs.error.unexpected': '完了できませんでした。もう一度お試しください。',
   'dialogs.error.copyNotAllowed':
     'このPDFの権限設定では、所有者パスワードがないとページをコピーできません。',
@@ -383,8 +387,11 @@ export default {
     'これらのページのテキストとベクター オブジェクトをすべて削除して復元できないようにします。その代わり、テキスト検索はできなくなります。',
   'dialogs.applyRedactions.submit': '適用',
   'dialogs.applyRedactions.done': '{count}件の墨消しを適用しました。',
+  'dialogs.applyRedactions.pictures':
+    'マークが通常のテキストと線以外にもかかっているため、画像に変換しました：{pages}ページ',
+  'dialogs.applyRedactions.removed': 'フォームフィールドとコメントも削除しました：{items}',
   'dialogs.applyRedactions.elsewhere': '墨消ししたテキストは次の場所に残っています：{places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': '検索していない場所：{places}',
   'dialogs.removeMetadata.signed':
     'このPDFには電子署名が付いています。メタデータを削除するとファイル全体が書き換えられるため、署名が無効になります。',
   'dialogs.createId.title': '新しい電子ID',

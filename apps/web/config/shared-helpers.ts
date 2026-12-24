@@ -418,13 +418,14 @@ export const appUpdates =
 
 /**
  * PDF's idle part (docs/spec/editors/pdf.md, PDFium off the page thread): the font subsetter
- * (`@gladoffice/pdf-text/subset`, PDF's `likelyAfterOpen` chunk) with the PDFium worker's
- * page-side client (`worker-client.ts`, under 1 KB), one chunk fetched when the open page is
- * idle instead of a tiny chunk of its own (AGENTS.md pitfall 9). The client stays out of every
- * first open: its `new Worker(new URL(...))` would put the worker script there.
+ * (`@gladoffice/pdf-text/subset`, PDF's `likelyAfterOpen` chunk) with the page-side clients of the
+ * PDFium worker (`worker-client.ts`) and of the one that finishes saves (`finish-off-page.ts`),
+ * under 1 KB each, one chunk fetched when the open page is idle instead of tiny chunks of their
+ * own (AGENTS.md pitfall 9). The clients stay out of every first open: their
+ * `new Worker(new URL(...))` would put the worker scripts there.
  */
 export const pdfIdle =
-  /\/(?:packages\/pdf-text\/src\/subset|apps\/pdf\/src\/engine\/pdfium\/worker-client)\.ts$/
+  /\/(?:packages\/pdf-text\/src\/subset|apps\/pdf\/src\/engine\/(?:pdfium\/worker-client|pdfdoc\/finish-off-page))\.ts$/
 
 /**
  * `@gladoffice/pdf-text` without the subsetter (`pdf-idle`) and the shaper: ONE chunk,

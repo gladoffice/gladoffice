@@ -303,6 +303,10 @@ export const nl = {
     'Formule vastgelegd — wordt in het bestand opgeslagen, maar het resultaat op het scherm kan onvolledig zijn omdat deze grote werkmap gedeeltelijk streamend wordt geladen.',
   appFormulaTooExpensive:
     'Deze formule evalueert een groot bereik per element — de berekening zou de app laten vastlopen, dus is deze geannuleerd. Verklein het bereik en probeer het opnieuw.',
+  appMergeCleared:
+    'Bij samenvoegen blijft alleen de eerste waarde behouden. {count, plural, one {# cel} other {# cellen}} gewist. Met Ongedaan maken komen de waarden terug.',
+  appMergeClearedNoUndo:
+    'Bij samenvoegen blijft alleen de eerste waarde behouden. {count, plural, one {# cel} other {# cellen}} gewist. Dit is te groot om ongedaan te maken.',
   appPivotSheetNoStructural:
     'Dit werkblad bevat een draaitabel — structuurwijzigingen worden nog niet ondersteund.',
   appPivotSourceNoStructural:

@@ -6,6 +6,8 @@ export default {
   'app.largeFile':
     '"{name}" adalah file besar ({size} MB). Membuka dan mengeditnya mungkin lambat.',
   'app.saveFailed': 'PDF tidak dapat disimpan. Hasil edit Anda masih terbuka.',
+  'app.signedSaveKeeps':
+    'PDF yang ditandatangani hanya dapat ditambahi: apa yang Anda hapus sejak ditandatangani masih ada di file.',
   'app.signedSaveUndo':
     'Disimpan sebagai revisi baru PDF yang ditandatangani. Edit teks dan gambar yang dilakukan sebelum penyimpanan tidak dapat diurungkan lagi.',
   'welcome.open': 'Buka PDF',
@@ -223,6 +225,8 @@ export default {
     '"{name}" menggunakan penangan keamanan yang tidak didukung.',
   'dialogs.error.outOfMemory':
     '"{name}" terlalu besar untuk dibuka dengan memori yang tersedia. Tutup tab lain lalu coba lagi.',
+  'dialogs.error.tooLarge':
+    'Hasilnya akan terlalu besar untuk disimpan, jadi tidak ada yang diubah. Pisahkan PDF, lalu coba lagi dengan bagian-bagiannya.',
   'dialogs.error.unexpected': 'Tindakan ini tidak dapat diselesaikan. Coba lagi.',
   'dialogs.error.copyNotAllowed':
     'Pengaturan izin pada PDF ini tidak memperbolehkan penyalinan halaman tanpa kata sandi pemilik.',
@@ -383,8 +387,11 @@ export default {
     'Menghapus semua objek teks dan vektor di halaman tersebut agar tidak ada yang dapat dipulihkan, dengan konsekuensi teks tidak lagi dapat dicari.',
   'dialogs.applyRedactions.submit': 'Terapkan',
   'dialogs.applyRedactions.done': '{count} penyensoran diterapkan.',
+  'dialogs.applyRedactions.pictures':
+    'Diubah menjadi gambar, karena ada tanda di sana yang mengenai lebih dari teks biasa dan garis: halaman {pages}',
+  'dialogs.applyRedactions.removed': 'Bidang formulir dan komentar yang juga dihapus: {items}',
   'dialogs.applyRedactions.elsewhere': 'Teks yang disensor masih ada di: {places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': 'Tidak dicari: {places}',
   'dialogs.removeMetadata.signed':
     'PDF ini telah ditandatangani secara digital. Menghapus metadata akan menulis ulang seluruh file sehingga tanda tangannya tidak lagi valid.',
   'dialogs.createId.title': 'ID digital baru',

@@ -127,6 +127,10 @@
     {
       "q": "Inserir fala exige uma chave de provedor de IA?",
       "a": "Não. O modelo de fala faz parte do GladOffice e funciona no seu dispositivo. Inserir fala nunca envia o texto para fora dele. O assistente de IA é independente: exige uma chave do seu provedor e fica oculto até você configurá-la."
+    },
+    {
+      "q": "Um projeto de áudio do GladOffice ainda guarda as partes que eu cortei?",
+      "a": "Sim. Um projeto .gladaudio guarda por inteiro cada som do qual ainda reproduz algum trecho, portanto as partes que você cortou também estão nele, e qualquer pessoa que receber o projeto poderia recuperá-las. Para compartilhar só o que se ouve, escolha **Arquivo › Salvar como** e WAV ou MP3: esse arquivo contém a mixagem final sem elas."
     }
   ],
   "related": ["apps/music", "apps/video", "apps/movie"]

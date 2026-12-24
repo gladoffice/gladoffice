@@ -5,6 +5,8 @@ export default {
   'app.untitled': 'Naamloos.pdf',
   'app.largeFile': '“{name}” is een groot bestand ({size} MB). Openen en bewerken kan traag zijn.',
   'app.saveFailed': 'De PDF kan niet worden opgeslagen. Uw wijzigingen blijven geopend.',
+  'app.signedSaveKeeps':
+    'Aan een ondertekende PDF wordt alleen toegevoegd: wat je sinds de ondertekening hebt verwijderd, staat nog in het bestand.',
   'app.signedSaveUndo':
     'Opgeslagen als een nieuwe revisie van de ondertekende PDF. Bewerkingen van tekst en afbeeldingen die vóór het opslaan zijn uitgevoerd, kunnen niet meer ongedaan worden gemaakt.',
   'welcome.open': 'PDF openen',
@@ -223,6 +225,8 @@ export default {
     '“{name}” gebruikt een beveiligingshandler die niet wordt ondersteund.',
   'dialogs.error.outOfMemory':
     '“{name}” is te groot om te openen met het beschikbare geheugen. Sluit andere tabbladen en probeer het opnieuw.',
+  'dialogs.error.tooLarge':
+    'Het resultaat zou te groot zijn om op te slaan, dus is er niets gewijzigd. Splits de PDF en probeer het opnieuw met de delen.',
   'dialogs.error.unexpected': 'Dit kon niet worden voltooid. Probeer het opnieuw.',
   'dialogs.error.copyNotAllowed':
     'Met de machtigingen van deze PDF kun je de pagina’s niet kopiëren zonder het eigenaarswachtwoord.',
@@ -384,8 +388,11 @@ export default {
     'Verwijdert alle tekst- en vectorobjecten op die pagina’s zodat niets kan worden hersteld, ten koste van doorzoekbare tekst.',
   'dialogs.applyRedactions.submit': 'Toepassen',
   'dialogs.applyRedactions.done': '{count} markering(en) weggelakt.',
+  'dialogs.applyRedactions.pictures':
+    'Omgezet in afbeeldingen omdat een markering daar meer raakt dan gewone tekst en lijnen: pagina(’s) {pages}',
+  'dialogs.applyRedactions.removed': 'Ook verwijderde formuliervelden en opmerkingen: {items}',
   'dialogs.applyRedactions.elsewhere': 'De weggelakte tekst staat nog in: {places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': 'Niet doorzocht: {places}',
   'dialogs.removeMetadata.signed':
     'Deze PDF is digitaal ondertekend. Bij het verwijderen van de metagegevens wordt het hele bestand herschreven, waardoor de handtekeningen ongeldig worden.',
   'dialogs.createId.title': 'Nieuw digitaal ID',

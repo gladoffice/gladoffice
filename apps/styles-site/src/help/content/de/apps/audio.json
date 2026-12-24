@@ -127,6 +127,10 @@
     {
       "q": "Brauche ich für „Sprache einfügen“ einen Schlüssel für einen KI-Anbieter?",
       "a": "Nein. Das Sprachmodell gehört zu GladOffice und läuft auf Ihrem Gerät. „Sprache einfügen“ versendet Ihren Text nie. Der separate KI-Assistent benötigt Ihren eigenen Anbieterschlüssel und bleibt verborgen, bis Sie ihn eingerichtet haben."
+    },
+    {
+      "q": "Enthält ein GladOffice-Audioprojekt noch die Teile, die ich herausgeschnitten habe?",
+      "a": "Ja. Ein .gladaudio-Projekt bewahrt jeden Ton, von dem es noch einen Teil abspielt, vollständig auf. Die herausgeschnittenen Teile sind also auch enthalten, und jeder, dem Sie das Projekt geben, könnte sie zurückholen. Um nur das Hörbare weiterzugeben, wählen Sie **Datei › Speichern unter** und dann WAV oder MP3: Diese Datei enthält die fertige Mischung ohne diese Teile."
     }
   ],
   "related": ["apps/music", "apps/video", "apps/movie"]

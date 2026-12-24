@@ -320,6 +320,10 @@ export const fr = {
     "Formule enregistrée — elle sera sauvegardée dans le fichier, mais le résultat à l'écran peut être incomplet, car ce grand classeur est chargé partiellement en flux.",
   appFormulaTooExpensive:
     "Cette formule évalue une grande plage élément par élément — le calcul figerait l'application, elle a donc été annulée. Réduisez la plage référencée et réessayez.",
+  appMergeCleared:
+    'La fusion ne conserve que la première valeur. {count, plural, one {# cellule effacée} many {# de cellules effacées} other {# cellules effacées}}. Annuler rétablit les valeurs.',
+  appMergeClearedNoUndo:
+    'La fusion ne conserve que la première valeur. {count, plural, one {# cellule effacée} many {# de cellules effacées} other {# cellules effacées}}. Cette opération est trop volumineuse pour être annulée.',
   appPivotSheetNoStructural:
     'Cette feuille contient un tableau croisé dynamique — les modifications structurelles ne sont pas encore prises en charge.',
   appPivotSourceNoStructural:

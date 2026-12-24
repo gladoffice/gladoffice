@@ -8,6 +8,7 @@ import { EditorStore } from '@/engine/text/store/EditorStore';
 import {
   attachEditor,
   prepareBytes,
+  rawEdit,
   readPage,
   serialize,
   EditorAttachmentSuperseded,
@@ -15,7 +16,8 @@ import {
 import type { PageSnapshot } from '@/engine/text/types';
 import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';
-import { isSigned, saveDocument } from '@/app/document/saveDocument';
+import { finishedSave } from '@/app/document/finishedSave';
+import { isSigned, rawDocument } from '@/app/document/saveDocument';
 import {
   ensureFamilyFont,
   ensureFontsForText,
@@ -200,28 +202,53 @@ export function ensurePageRead(pageIndex: number): void {
   }
 }
 
-/** Serialise the current document through the editor when it is attached. */
+/** What a box reads while an input method composes a word in it, and the box's edit. */
+let composed: { text: string; edit(text: string): void } | null = null;
+let composedIn: unknown = null;
+export const setComposed = (word: typeof composed): void => {
+  composed = word;
+  composedIn = documentStore.getState().doc;
+};
+
+/** Land the word being composed as it stands: the input method goes on, and its end is the next edit. */
+export function commitComposition(): void {
+  const word = composed;
+  composed = null;
+  // another document may have the same run ids
+  if (word && composedIn === documentStore.getState().doc) word.edit(word.text);
+}
+
 /** Waits until text edits held for a font have landed; false when one was dropped. */
 export async function settleTextEdits(): Promise<boolean> {
+  commitComposition();
   for (let pending = pendingTextEdits; pending; pending = pendingTextEdits) {
     if (!(await pending)) return false;
   }
   return true;
 }
 
-export async function currentDocumentBytes(): Promise<Uint8Array | null> {
+/**
+ * Serialise the current document through the editor when it is attached. `onRead` runs in the
+ * step that reads the document, and again if it must be read again: an edit after it is not in
+ * the bytes. `recovery` stops a recovery copy.
+ */
+export async function currentDocumentBytes(
+  onRead?: () => void,
+  recovery?: AbortSignal,
+): Promise<Uint8Array | null> {
   const expectedDocument = documentStore.getState().doc;
   if (!(await settleTextEdits())) return null;
-  const st = documentStore.getState();
-  if (st.doc !== expectedDocument) return null;
-  if (!st.doc || !st.file) return null;
-  if (isEditorAttached() && editorStore.document) {
-    return await serialize(editorStore.document);
-  }
-  // Every operation stores its own serialisation, so unchanged bytes are
-  // handed back as they are (a re-serialisation would break signatures).
-  if (st.synced) return st.file.bytes;
-  return saveDocument(st.doc);
+  const { doc, file } = documentStore.getState();
+  if (doc !== expectedDocument || !doc || !file) return null;
+  return finishedSave(() => {
+    const st = documentStore.getState();
+    if (!st.doc || !st.file) throw new DOMException('The PDF was closed.', 'AbortError');
+    onRead?.();
+    if (isEditorAttached() && editorStore.document) return rawEdit(editorStore.document);
+    // Every operation stores its own serialisation, so unchanged bytes are
+    // handed back as they are (a re-serialisation would break signatures).
+    return st.synced ? st.file.bytes : rawDocument(st.doc);
+  }, recovery);
 }
 
 /**

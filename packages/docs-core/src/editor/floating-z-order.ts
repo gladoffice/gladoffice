@@ -121,23 +121,11 @@ export function setFloatingWrap(editor: Editor, wrap: string | null): void {
     return
   }
   const picture = selectedPicture(editor.state)
-  if (picture?.node.type.name === 'docInlineImage') {
-    editor.view.dispatch(
-      setPictureAttrs(editor.state.tr, picture.pos, picture.node, { imageWrap: wrap }),
-    )
-    editor.view.focus()
-    return
-  }
-  // an inline image drops its floating-position attrs (the existing image behaviour)
-  const cleared =
-    wrap === null
-      ? { imagePosH: null, imagePosV: null, imageOffsetXEmu: null, imageOffsetYEmu: null }
-      : {}
-  editor
-    .chain()
-    .focus()
-    .updateAttributes('docProtected', { imageWrap: wrap, ...cleared })
-    .run()
+  if (!picture) return
+  editor.view.dispatch(
+    setPictureAttrs(editor.state.tr, picture.pos, picture.node, { imageWrap: wrap }),
+  )
+  editor.view.focus()
 }
 
 const shapeBoxesOf = (attrs: Record<string, unknown>): TextboxDisplay[] | null =>
