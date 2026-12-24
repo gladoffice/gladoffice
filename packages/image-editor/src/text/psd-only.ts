@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Whether a Photoshop text is all the editor's own to draw (docs/spec/image-editor.md,
 // Tools › Text stays editable: Opening). Loaded with the commit.
-import type { Font, LayerTextData, ParagraphStyle, TextStyle, Warp } from 'ag-psd'
+import type { Font, LayerTextData, ParagraphStyle, TextPath, TextStyle, Warp } from 'ag-psd'
 import type { Layer } from '../pixels'
 import { WARP_STYLES } from './warp'
 
@@ -22,9 +22,25 @@ const family: Held = ({ name }: Font) =>
     name,
   )
 
+// no effect on what we draw, or on a horizontal text without hyphenation
+const IDLE = {
+  baselineDirection: any,
+  language: any,
+  styleRunAlignment: any,
+  fillFirst: any,
+  yUnderline: any,
+  autoHyphenate: any,
+  hyphenatedWordSize: any,
+  preHyphen: any,
+  postHyphen: any,
+  consecutiveHyphens: any,
+  zone: any,
+}
+
 // What a text is when the editor draws all of it. A setting that is missing here, or has another
 // value, is Photoshop's own: these tables never have to know what it does.
 const STYLE: Record<keyof TextStyle, Held> = {
+  ...IDLE,
   font: family,
   fontSize: any,
   fauxBold: any,
@@ -48,14 +64,9 @@ const STYLE: Record<keyof TextStyle, Held> = {
   strikethrough: as(false),
   ligatures: as(true),
   dLigatures: as(false),
-  baselineDirection: as(2),
   tsume: as(0),
-  styleRunAlignment: as(2),
-  language: as(0),
   noBreak: as(false),
   fillFlag: as(true),
-  fillFirst: as(true),
-  yUnderline: as(1),
   characterDirection: as(0),
   hindiNumbers: as(false),
   kashida: as(1),
@@ -64,18 +75,13 @@ const STYLE: Record<keyof TextStyle, Held> = {
 /** the stroke is the whole text's here, so one of a run alone is not held */
 const RUN = { ...STYLE, strokeFlag: as(false) }
 const PARAGRAPH: Record<keyof ParagraphStyle, Held> = {
+  ...IDLE,
   justification: as('left'),
   firstLineIndent: as(0),
   startIndent: as(0),
   endIndent: as(0),
   spaceBefore: as(0),
   spaceAfter: as(0),
-  autoHyphenate: as(true),
-  hyphenatedWordSize: as(6),
-  preHyphen: as(2),
-  postHyphen: as(2),
-  consecutiveHyphens: as(8),
-  zone: as(36),
   wordSpacing: as([0.8, 1, 1.33]),
   letterSpacing: as([0, 0, 0]),
   glyphSpacing: as([1, 1, 1]),
@@ -114,6 +120,8 @@ const TEXT: Partial<Record<keyof LayerTextData, Held>> = {
   antiAlias: (kind: LayerTextData['antiAlias']) => kind !== 'none',
   gridding: as('none'),
   useFractionalGlyphWidths: as(true),
+  // ag-psd gives nearly every text one: its frame, and only as type 2 a path it stands on
+  textPath: ({ data }: Partial<TextPath>) => data?.type !== 2,
   warp: ({ style = 'none' }: Warp) => style === 'none' || WARP_STYLES.some((s) => s === style),
 }
 

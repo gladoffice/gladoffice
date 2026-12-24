@@ -496,7 +496,8 @@ colour and size and undo brings the text back`.
   anti-aliasing, the font's own face). In a picture resized by one factor, or scaled down on opening,
   the type layer's transform is scaled, as Photoshop does. A text is the editor's own to draw only
   when it holds every setting in the type layer with that value (`psdOnly`, `src/text/psd-only.ts`): what a run has here, or
-  the value the editor's drawing amounts to, which is Photoshop's default. Any other setting or value, known to us or
+  the value the editor's drawing amounts to, which is Photoshop's default, or any value of a setting that does nothing
+  to what is drawn (the language, the hyphenation, the frame of a text on no path). Any other setting or value, known to us or
   not, is Photoshop's own (superscript, a kerned pair, an indent, a Light face, a CMYK colour). With one of those
   a scale, turn or flip keeps the transformed pixels, as drawing the text again
   would lose its look, and a box opened and closed without a change is no step. Once its text or
@@ -519,6 +520,7 @@ transformed text keeps its transform and place`, `a transformed text is picked b
 lettering`, `the box of a transformed text opens transformed`; (`tests/text.test.ts`):
   `a transformed text's shadow offset and blur follow its transform`; (`tests/text-psd.test.ts`):
   `a text is the editor's own only where it holds every setting and its value, known or not`,
+  `a plain text of Photoshop's is the editor's own`,
   `PSD round trip of runs keeps the runs and the pixels`, `a Photoshop font name gives its
 family and style`, `PSD round trip keeps a text's transform`, `a Photoshop type layer's turn
 becomes its text's transform`. E2E (`e2e/web/image-editor-text.spec.ts`): `a committed text
