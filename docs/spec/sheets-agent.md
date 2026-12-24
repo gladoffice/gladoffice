@@ -655,13 +655,20 @@ older kinds stay valid.
   choices' colours as a second formula. The file holds Excel's own form, `"Pen,Ink"`, and no
   second formula, as a list rule has none in Excel. `@gladoffice/xlsx-gateway/glad/dv-list` is the
   one place that knows both forms: the save, the readers, the panel's list of rules and the op's
-  schema use it. Its limits are the op's: a comma in a choice, a choice that starts with `=` and
-  more than 255 characters together (without the JSON's own quotes) are not stored, nor is a list
-  without choices, and Done says why. A quote in a choice is doubled in the file.
+  schema use it. Its limits are the op's: a comma in a choice, a choice that starts with `=`, also
+  after spaces, and more than 255 characters together (without the JSON's own quotes) are not
+  stored, nor is a list without choices, and Done says why. A quote in a choice is doubled in the
+  file. A choice the panel would find a cell in (`XA3`) meets no range.
   Up to dev.4 the file held the JSON itself, so Excel offered `["Pen"`. Such a list opens with its
-  choices and is written right when a rule of its sheet changes. Where its choices are ones Excel
-  cannot hold, the grid keeps them, and a save leaves only the rule's messages there and says at
-  which sheet and cells; it never refuses.
+  choices, and the next save, whatever it edits, writes it right on every sheet (`repairLists`, in
+  the gateway that the app and the CLI share). Opening one leaves the tab saved, and the repair is
+  not announced. Where its choices are ones Excel cannot hold, the grid keeps them and that repair
+  leaves the list as it is; once a rule of its sheet changes, a save leaves only the rule's
+  messages there and says at which sheet and cells; it never refuses.
+- **A text is a text (2026-12-24).** A list value that looks like that JSON (`["a"]`, `[]`) stays
+  the text it is in the grid and in the file. The file holds it after a space, which Excel and the
+  readers drop, so it is never taken for a list of an older version; so are the choices 1 and 0,
+  else read as the checkbox below.
 - **A list of several choices for a cell (2026-12-24).** Excel has none, so the panel no longer
   offers Univer's Dropdown-Multiple. One that a recovery copy or an older workbook holds keeps
   working in the grid; the save and the recovery copy write it as an ordinary list, and the save
@@ -722,10 +729,12 @@ version saved it, by its choices`.
 choices Excel offers, without a second formula`, `choices Excel cannot hold leave the messages
 alone`, `a list an older version saved as JSON opens with its own choices`, `names the lists whose
 choices the file does not hold, with their sheet and cells`, `a list of several choices for a cell
-is saved as an ordinary one, and named`.
+is saved as an ordinary one, and named`, `the next save repairs a list an older version saved as
+JSON, whatever it edits`, `a choice that looks like JSON, or 1 and 0, opens as the list it was`.
 - `apps/sheets/tests/validation-limits.test.ts › the panel's own list counts as Excel does; one
 without choices or with a comma in one is not stored`, `the panel offers no list of several choices
-for a cell, which Excel has not`.
+for a cell, which Excel has not`, `a choice that looks like a cell of the range is a choice; a
+range that meets it is refused`.
 - `apps/sheets/tests/data-validation-limit.test.ts › a limit in a cell refuses a value past it`.
 - `packages/cli/tests/xlsx-gateway-ops.test.ts › writes the Data Validation dialog:
 operators, text length, input message and error alert`, `writes a data-validation date in a
@@ -742,7 +751,9 @@ message`, `Stop alert title › titles Univer's rejection dialog with the rule's
 protection rules with their messages notes names and freeze on the requested sheet`.
 - `packages/cli/tests/xlsx-gateway-ops.test.ts › sheet read lists each data-validation rule
 with its input message and error alert`, `sheet read lists a list rule naming a table column
-as the column's cells`.
+as the column's cells`, `a list value that looks like JSON is written and read as that text; one
+that starts with = after a space is refused`, `repairs a list an older version saved as JSON on
+every sheet it writes`.
 - `e2e/web/sheets-data-validation.spec.ts › a refused entry's Stop dialog carries the rule's
 error title` (Univer's `reject-input-dialog` id, the editor's location and the lazy dialog
   service, which the unit test stubs), `a dropdown list typed in the panel is saved right after

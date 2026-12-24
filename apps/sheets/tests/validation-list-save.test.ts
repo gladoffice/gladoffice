@@ -4,10 +4,14 @@
 // (docs/spec/sheets-agent.md, Data validation). Univer keeps such a list as JSON.
 import { afterEach, expect, it } from 'vitest'
 import { ICommandService } from '@univerjs/core'
-import { serializeListOptions } from '@univerjs/sheets'
+import { deserializeListOptions, serializeListOptions } from '@univerjs/sheets'
 import { AddSheetDataValidationCommand } from '@univerjs/sheets-data-validation'
+import JSZip from 'jszip'
 import { dvListLosses, toUniverDvRule } from '../src/renderer/univer-sync/data-validation'
+import { buildEditFixture } from './fixture-builder'
+import { save, saveRequest } from './helpers/browser-save'
 import { parityWorkbook } from './parity-workbook'
+import { XlsxTestEngine } from './xlsx-wasm-engine'
 
 const ends: (() => void)[] = []
 afterEach(() => ends.splice(0).forEach((end) => end()))
@@ -87,6 +91,48 @@ it('a list an older version saved as JSON opens with its own choices', () => {
   expect(opened('"[""Smith , John"",""b""]"')).toBe('["Smith , John","b"]')
   // a file's own list may look the same at its start
   expect(opened('"[a], b"')).toBe('[a],b')
+})
+
+it('the next save repairs a list an older version saved as JSON, whatever it edits', async () => {
+  const rule = (range: string, list: string, colours = '') =>
+    `<dataValidation type="list" sqref="${range}"><formula1>${list}</formula1>${colours}</dataValidation>`
+  const others =
+    rule('B2:B9', '"[""Smith, John"",""b""]"') + rule('C2:C9', '"[a],b"', '<formula2>0</formula2>')
+  const zip = await JSZip.loadAsync(await buildEditFixture())
+  const path = 'xl/worksheets/sheet1.xml'
+  const sheet = await zip.file(path)!.async('string')
+  const list = rule('A2:A9', '"[""R&amp;D"",""5\\"" pipe""]"', '<formula2>","</formula2>')
+  zip.file(
+    path,
+    sheet.replace(
+      '</sheetData>',
+      () => `</sheetData><dataValidations count="3">${list}${others}</dataValidations>`,
+    ),
+  )
+  const engine = new XlsxTestEngine()
+  ends.push(() => void engine.stop())
+  const { saved: bytes } = await save(
+    (await engine.archive()) as never,
+    await zip.generateAsync({ type: 'uint8array' }),
+    { sheets: [{ id: 'sheet-1', name: 'Data' }] } as never,
+    saveRequest(crypto.randomUUID(), [
+      { sheetId: 'sheet-1', row: 0, column: 2, writeValue: true, value: 12 },
+    ]),
+  )
+  const after = await (await JSZip.loadAsync(bytes)).file(path)!.async('string')
+  expect(after).toContain(rule('A2:A9', '"R&amp;D,5"" pipe"') + others)
+})
+
+it('a choice that looks like JSON, or 1 and 0, opens as the list it was', async () => {
+  for (const choices of [['["a"]'], ['[]'], ['1', '0']]) {
+    const { formula1 } = await saved(choices)
+    const rule = toUniverDvRule(
+      { ruleType: 'list', formulas: [formula1], ranges: [] } as never,
+      'rule',
+    )!
+    expect(rule.type).toBe('list')
+    expect(deserializeListOptions(String(rule.formula1))).toEqual(choices)
+  }
 })
 
 /** What the save says of a list on A2:A9. */
