@@ -67,6 +67,7 @@ import {
   coerceBytes,
   dataUrlExt,
   GuidedError,
+  onlyMatch,
   register,
   requireFinite,
   requireHexColor,
@@ -571,7 +572,11 @@ register({
       // Refs resolve like every other op — durable e_<guid8>/e_<cNvPr id> included.
       // Silent dropping is not an option: a full-replace op that drops every item
       // would wipe the slide's existing animations while reporting success.
-      const el = slide.elements.find((x) => matchesElementRef(x, String(raw.sourceId)))
+      const id = String(raw.sourceId)
+      const el = onlyMatch(
+        slide.elements.filter((x) => matchesElementRef(x, id)),
+        id,
+      )
       const spid = el ? elementSpid(el) : null
       if (spid == null) {
         unresolved.push(String(raw.sourceId))
