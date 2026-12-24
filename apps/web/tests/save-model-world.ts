@@ -44,9 +44,8 @@ interface Doc {
   marks: string[]
   words: string[]
 }
-export const textOf = ({ format, marks, words }: Doc) =>
-  `${format}:${marks.join(' ')}:${words.join(' ')}`
-export function docOf(text: string): Doc {
+const textOf = ({ format, marks, words }: Doc) => `${format}:${marks.join(' ')}:${words.join(' ')}`
+function docOf(text: string): Doc {
   const [format = '', marks = '', words = ''] = text.split(':')
   return {
     format,
@@ -55,7 +54,7 @@ export function docOf(text: string): Doc {
   }
 }
 export const encode = (text: string) => new Uint8Array(new TextEncoder().encode(text))
-export const read = (file: { bytes: Uint8Array } | undefined) =>
+const read = (file: { bytes: Uint8Array } | undefined) =>
   file && new TextDecoder().decode(file.bytes)
 const extensionOf = (name: string) => name.split('.').pop()!
 const stemOf = (name: string) => name.replace(/\.[^.]*$/, '')
@@ -210,7 +209,7 @@ class Locks {
  * Another window of the app on the same file, played: it has the file's lock, writes its unsaved
  * work to the file's recovery copy as this window does, saves, and loses the lock to Edit here.
  */
-export class OtherWindow {
+class OtherWindow {
   /** what its recovery copy holds, while it has unsaved work */
   copied?: string
   /** it has read the file */

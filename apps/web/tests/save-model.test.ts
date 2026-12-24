@@ -632,7 +632,9 @@ it('a text file with a Word copy comes back beside it: the copy as a document of
   expect([file.dirty, next.editors.get(file)!.doc.words]).toEqual([false, ['n']])
   next.end()
   await restart(world)
-  expect(world.process.open().map((tab) => tab.title)).toEqual(['a.docx', 'n.docx', 'n.txt'])
+  // in either order: the crash may come before the session holds the restored copy's tab
+  const titles = world.process.open().map((tab) => tab.title)
+  expect(titles.sort()).toEqual(['a.docx', 'n.docx', 'n.txt'])
   expect(world.disk.get('n.txt')).toBe('txt::n')
 })
 
