@@ -400,6 +400,7 @@ export default {
   Starts: '開始',
   'With the page': 'ページと同時',
   'On click': 'クリック時',
+  'On click of {name}': '{name}のクリック時',
   Duration: '長さ',
   Delay: '遅延',
   Preview: 'プレビュー',
