@@ -9,6 +9,7 @@ import { ANNOT, newAnnotName } from './annots';
 import { defaultAppearance } from './annot-fields';
 import type { Base14 } from './objects';
 import { appearanceOf, noteUndrawnText } from './undrawn-text';
+import { formattedNumber } from '../forms/number-format';
 
 export const FIELD = {
   UNKNOWN: 0,
@@ -47,6 +48,8 @@ const DA_FONT: Record<Base14, number> = {
   'Times-Bold': 9,
   'Times-Italic': 11,
 };
+/** PDFium's FPDF_ANNOT_AACTION_* event codes. */
+export const AACTION = { KEYSTROKE: 12, FORMAT: 13, VALIDATE: 14, CALCULATE: 15 } as const;
 const MK_BORDER = 0;
 const MK_BACKGROUND = 1;
 
@@ -118,6 +121,13 @@ export interface FieldPatch {
 
 function str(doc: PdfDocument, annot: number, key: string): string {
   return readUtf16(doc.m, (buf, len) => doc.m.FPDFAnnot_GetStringValue(annot, key, buf, len));
+}
+
+export function fieldScript(doc: PdfDocument, annot: number, event: number): string {
+  const m = doc.m;
+  return readUtf16(m, (buf, len) =>
+    m.FPDFAnnot_GetFormAdditionalActionJavaScript(doc.form, annot, event, buf, len),
+  ).trim();
 }
 
 /** Keep a font resource in /DA when zero asks PDFium to size the text automatically. */
@@ -448,12 +458,24 @@ function* widgetsOf(doc: PdfDocument, field: number) {
 const setValue = (doc: PdfDocument, annot: number, value: string): boolean =>
   withUtf16(doc.m, value, (p) => doc.m.EPDFAnnot_SetFormFieldValue(doc.form, annot, p));
 
-/** Draw one widget; `typed`: what it shows is new, not from the file. */
-function drawField(doc: PdfDocument, pageIndex: number, annot: number, typed: boolean): void {
+/**
+ * Draw one widget; `typed`: what it shows is new, not from the file; `formatted`: as its number
+ * format shows it.
+ */
+function drawField(
+  doc: PdfDocument,
+  pageIndex: number,
+  annot: number,
+  typed: boolean,
+  formatted = false,
+): void {
   const m = doc.m;
   m.EPDFAnnot_GenerateFormFieldAP(annot);
   const field = readField(doc, annot, 0);
-  const { type, flags, value, options = [], fontSize } = field;
+  const { type, flags, options = [], fontSize } = field;
+  const value = formatted
+    ? formattedNumber(field.value, fieldScript(doc, annot, AACTION.FORMAT))
+    : field.value;
   const note = { pageIndex, size: fontSize ?? 0, typed };
   const render = (target: number, text: string) => {
     setValue(doc, target, text);
@@ -484,13 +506,13 @@ function drawField(doc: PdfDocument, pageIndex: number, annot: number, typed: bo
   }
 }
 
-/** Draw what every field holds, except in those with text still to be drawn. */
+/** Draw what every field shows, except in those with text still to be drawn. */
 export function redrawFields(doc: PdfDocument): void {
   const drawn = new Set<number>([FIELD.TEXTFIELD, FIELD.COMBOBOX, FIELD.LISTBOX]);
   for (const { pageIndex, field } of allFields(doc))
     withWidget(doc, pageIndex, field.index, (annot) => {
       if (drawn.has(field.type) && !doc.undrawnText.has(doc.m.EPDFAnnot_GetObjectNumber(annot)))
-        drawField(doc, pageIndex, annot, false);
+        drawField(doc, pageIndex, annot, false, true);
     });
 }
 
