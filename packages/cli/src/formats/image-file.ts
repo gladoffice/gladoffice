@@ -22,7 +22,13 @@ import { CliError, EXIT } from '../result'
 import { avifWasmPath } from '../resources'
 import type { Decoded, LayerData } from '@gladoffice/image-editor/codec'
 import { animated } from '@gladoffice/image-editor/formats/animated'
-import { losslessWebp, lossesOf, type Loss } from '@gladoffice/image-editor/formats/losses'
+import {
+  losslessWebp,
+  lossesOf,
+  type Loss,
+  type LossKey,
+} from '@gladoffice/image-editor/formats/losses'
+import { en } from '@gladoffice/image-editor/late/en'
 import { startOptions } from '@gladoffice/image-editor/formats/save-options'
 import type { PictureDoc } from '@gladoffice/image-editor/doc'
 import type { Pixels } from '@gladoffice/image-editor/pixels'
@@ -88,31 +94,9 @@ interface LoadedPicture {
   /** an animation, of which only the first frame was opened: what it is ("an animated PNG") */
   animation?: string
   /** what the file holds that a save drops or changes */
-  loses: readonly Loss[]
-}
-
-/** what a save drops, as the app's notice names it (image-editor late strings, `loss…`) */
-const LOSSES: Record<Exclude<Loss, 'colors' | 'hdr'>, string> = {
-  pages: 'other pages',
-  frames: 'animation',
-  layers: 'Photoshop layers',
-  bits: 'more than 8 bits per channel',
-  cmyk: 'CMYK colors',
-  metadata: 'EXIF or XMP metadata',
-  smartObjects: 'smart objects',
-  effects: 'some layer effects',
-  blends: 'some blend modes',
-  masks: 'clipping and vector masks',
-  fill: 'Fill opacity',
-  blendIf: 'Blend If',
-  maskEdges: 'mask density and feather',
-  outside: 'parts of layers outside the picture',
-  adjustments: 'some adjustment and fill layers',
-  guides: 'guides',
-  channels: 'alpha channels',
-  paths: 'saved paths',
-  comps: 'layer comps',
-  motion: 'the video of the motion photo',
+  loses: Loss[]
+  /** what only a PSD written from it keeps, as it is not drawn */
+  undrawn: readonly Loss[]
 }
 
 /**
@@ -121,9 +105,8 @@ const LOSSES: Record<Exclude<Loss, 'colors' | 'hdr'>, string> = {
  */
 export const notKept = (loses: readonly Loss[]): string =>
   loses
-    .flatMap((loss) =>
-      loss === 'colors' || loss === 'hdr' || loss === 'frames' ? [] : [LOSSES[loss]],
-    )
+    .filter((loss) => !['colors', 'hdr', 'frames'].includes(loss))
+    .map((loss) => en[`loss${loss[0]!.toUpperCase()}${loss.slice(1)}` as LossKey])
     .join(', ')
 
 /** warns of what the file written from the picture at `path` does not hold of it */
@@ -142,6 +125,16 @@ export function warnLosses(ctx: CommandContext, path: string, loses: readonly Lo
       code: 'colors_converted',
       message: `${basename(path)}: its colors outside sRGB were converted to sRGB`,
       suggestion: 'keep the original where the wider colors matter',
+    })
+}
+
+/** says, as the app's notice does, what the file keeps in a PSD though no picture shows it */
+export function warnUndrawn(ctx: CommandContext, path: string, undrawn: readonly Loss[]): void {
+  if (undrawn.length)
+    ctx.warn({
+      code: 'content_not_shown',
+      message: `${basename(path)}: ${en.lossUndrawn.replace('{items}', notKept(undrawn))}`,
+      suggestion: 'write a PSD to keep it',
     })
 }
 
@@ -173,6 +166,7 @@ export async function loadPicture(
   let paper: Decoded['paper']
   // what is told by the bytes; a PNG's samples are used as stored here and keep its profile
   const loses: Loss[] = lossesOf(bytes)
+  let undrawn: Loss[] = []
   const moving = animated(bytes)
   // an AVIF image sequence's brand is `avis`; the browser decodes its first frame
   let animation =
@@ -214,6 +208,7 @@ export async function loadPicture(
         layers = psd.layers
         paper = psd.paper
         loses.push(...psd.loses)
+        undrawn = psd.undrawn
         // PSD's adjustment layers as the editor's
         if (layers.some((l) => l.psd))
           layers = (await import('@gladoffice/image-editor/layers/psd')).fromPsd(layers)
@@ -277,6 +272,7 @@ export async function loadPicture(
     ...(pixels.width !== width ? { scaled: true as const } : {}),
     ...(animation ? { animation } : {}),
     loses,
+    undrawn,
   }
 }
 
@@ -483,7 +479,8 @@ async function psdBytes(doc: PictureDoc, flat: Pixels): Promise<Uint8Array> {
     ...(l.style ? { style: l.style } : {}),
     ...(l.shape ? { shape: l.shape } : {}),
     ...(l.text ? { text: l.text } : {}),
-    ...(l.mask ? { mask: { visible: l.mask.visible, pixels: l.mask.pixels } } : {}),
+    ...(l.psdKept ? { psdKept: l.psdKept } : {}),
+    ...(l.mask ? { mask: l.mask } : {}),
     ...(i === doc.active ? { active: true as const } : {}),
   }))
   return encodePsd(
@@ -530,5 +527,6 @@ export const IMAGE_FILE_WARNING_CODES = [
   'animation_not_opened',
   'colors_converted',
   'content_not_kept',
+  'content_not_shown',
   'scaled_down',
 ] as const

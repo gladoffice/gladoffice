@@ -256,6 +256,7 @@ export default {
   lossAsks:
     'Při prvním uložení se zobrazí dotaz, kam uložit, takže originál může zůstat beze změny.',
   lossPages: 'další stránky',
+  lossDrawings: 'samostatné kresby pro jednotlivé velikosti ikony',
   lossFrames: 'animace',
   lossLayers: 'vrstvy Photoshopu',
   lossBits: 'více než 8 bitů na kanál',
@@ -270,11 +271,19 @@ export default {
   lossMaskEdges: 'hustota a změkčení hran masek',
   lossOutside: 'části vrstev mimo obrázek',
   lossAdjustments: 'některé korekční vrstvy a vrstvy výplně',
+  lossAdjustmentParts: 'některá nastavení korekčních vrstev',
+  lossKnockout: 'vykrojení (Knockout)',
+  lossArtboards: 'kreslicí plátna',
+  lossArtboardsMoved:
+    'Oříznutí, otočení, překlopení nebo změna velikosti obrázku odstraní kreslicí plátna.',
   lossGuides: 'vodítka',
   lossChannels: 'alfa kanály',
   lossPaths: 'uložené cesty',
   lossComps: 'kompozice vrstev',
+  lossGeo: 'poloha na mapě (GeoTIFF)',
   lossMotion: 'video pohyblivé fotografie',
+  lossUndrawn: 'Obrázek se zobrazuje bez těchto částí, ale uložení jako PSD je zachová: {items}.',
   lossHdr: 'Uložení vynechá mapu zisku HDR, takže fotografie na obrazovce HDR vypadá méně jasně.',
+  restoredFlat: 'Obnoveno z kopie pro obnovení. Tyto korekční vrstvy jsou nyní pixely: {layers}',
   lossColors: 'Barvy mimo sRGB byly převedeny do sRGB; při uložení se zapíšou převedené barvy.',
 } satisfies Record<keyof typeof en, string>

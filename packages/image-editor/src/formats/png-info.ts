@@ -318,6 +318,7 @@ export function pngParts(png: Uint8Array) {
     exif: chunks.find((c) => c.type === 'eXIf')?.data,
     xmp: text,
     icc: pngProfile(png),
+    density: chunks.find((c) => c.type === 'pHYs')?.data,
   }
 }
 

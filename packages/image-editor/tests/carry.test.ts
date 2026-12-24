@@ -8,7 +8,7 @@ import { concat, encodePng, pngChunk } from '@gladoffice/platform/png'
 import { jpegMetadata, jpegOrientation } from '@gladoffice/ooxml-repair/jpeg'
 import { webpMetadata } from '@gladoffice/ooxml-repair/webp'
 import { carried } from '../src/formats/carry'
-import { pngParts } from '../src/formats/png-info'
+import { pngParts, withChunksAfterHead } from '../src/formats/png-info'
 import { decodePsd, encodePsd } from '../src/formats/psd'
 import { decodeTiff, encodeTiff } from '../src/formats/tiff'
 import { webpLossless } from '../src/formats/webp-lossless'
@@ -147,6 +147,19 @@ describe('carried', () => {
     }
   })
 
+  it('a PNG and a JPEG keep their dots per inch', () => {
+    // 11811 to the metre are 300 to the inch
+    const dots = pngChunk('pHYs', Uint8Array.of(0, 0, 0x2e, 0x23, 0, 0, 0x2e, 0x23, 1))
+    const pngDpi = withChunksAfterHead(png, [dots])
+    expect(carried(png, pngDpi)).toEqual(pngDpi)
+    const jpegDpi = jpegFile()
+    jpegDpi.set([1, 1, 44, 1, 44], 13)
+    expect(carried(jpegFile(), jpegDpi)).toEqual(jpegDpi)
+    // each format has its own way to say it
+    expect(carried(png, jpegDpi)).toEqual(png)
+    expect(carried(jpegFile(), pngDpi)).toEqual(jpegFile())
+  })
+
   it("a JPEG keeps its IPTC, without Photoshop's other data", () => {
     const from = jpegFile({
       photoshop: concat([resource(1036, THUMBNAIL), resource(1028, IPTC)]),
@@ -192,6 +205,26 @@ describe('carried', () => {
     expect(holds(adobe, Uint8Array.of(0x01, 0xa0, 3, 0, 1, 0, 0, 0, 1, 0))).toBe(true)
     // without a profile nothing was converted, and the tag stays true
     expect(holds(carried(jpegFile(), jpegFile({ exif: adobeRgbExif() })), 'R03')).toBe(true)
+  })
+
+  it('XMP keeps who made the picture and no words or pictures of its layers', () => {
+    const bag = (tag: string, body: string) =>
+      `<${tag}><rdf:Bag><rdf:li rdf:parseType="Resource">${body}</rdf:li></rdf:Bag></${tag}>`
+    const words = '<photoshop:LayerText>Secret</photoshop:LayerText>'
+    const xmp =
+      '<x:xmpmeta><rdf:RDF><rdf:Description dc:creator="Ada" ' +
+      `photoshop:History="typed 'Secret' once"><xmpRights:Marked>True</xmpRights:Marked>` +
+      bag('photoshop:TextLayers', words) +
+      bag('photoshop:DocumentAncestors', 'Secret') +
+      bag('xmpMM:Ingredients', '<stRef:filePath>Secret.psd</stRef:filePath>') +
+      bag('xmpMM:Manifest', '<stRef:filePath>Secret.psd</stRef:filePath>') +
+      bag('xmpMM:Pantry', bag('photoshop:TextLayers', words)) +
+      '<photoshop:History>Secret</photoshop:History>' +
+      '<dc:rights>All reserved</dc:rights></rdf:Description></rdf:RDF></x:xmpmeta>'
+    const saved = carried(jpegFile(), jpegFile({ xmp }))
+    for (const kept of ['Ada', 'xmpRights:Marked>True', 'All reserved'])
+      expect(holds(saved, kept), kept).toBe(true)
+    expect(holds(saved, 'Secret')).toBe(false)
   })
 
   it("the browser's own sRGB profile gives way to the carried one", () => {
