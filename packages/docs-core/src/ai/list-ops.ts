@@ -233,7 +233,7 @@ function runHeadingNumbering(op: Op, env: RunEnv): OpResult {
       ...(styleOf(ilvl + 1)
         ? {}
         : { type: 'paragraph' as const, name: `heading ${ilvl + 1}`, builtIn: true }),
-      pPr: { numPr: { numId, ilvl }, outlineLevel: ilvl },
+      pPr: { numPr: { numId, ilvl }, outlineLevel: ilvl + 1 },
     })
     if (error) throw new Error(`${op.op}: ${error}`)
   }

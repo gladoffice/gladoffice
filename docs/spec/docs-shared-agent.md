@@ -206,8 +206,9 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
     numbering (1, 1.1, 1.1.1), as Word's Define New Multilevel List with "Link level to
     style": level n of the new definition is linked to the style of heading level n + 1
     (`w:lvl/w:pStyle`, for the given levels only) and that style gets the list
-    (`w:numPr`, through `defineStyle`'s store), so every heading in that style is numbered,
-    later ones too. A definition a style links to is saved even when no list item uses it.
+    (`w:numPr`, through `defineStyle`'s store) and its outline level (`w:outlineLvl` n for
+    level n + 1), so every heading in that style is numbered, later ones too. A definition a
+    style links to is saved even when no list item uses it.
     There is one such list per set of heading styles: when a list is already linked to the
     Heading 1 style (the file's own heading numbering, or an earlier `defineList headings`),
     its levels are rewritten instead of a second list being made: all nine, the ones not
