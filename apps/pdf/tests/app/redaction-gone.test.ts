@@ -179,7 +179,8 @@ it('a redacted word is gone from the saved file, or its place is named', async (
       expect(await protectActions.markArea(1, LINE), why).toBe(true);
       expect(await undoDocumentOp(), why).toBe(true);
     }
-    const said = await protectActions.applyRedactions(images, {}, [{ index: 0, rect: LINE }]);
+    const redacted = await protectActions.applyRedactions(images, {}, [{ index: 0, rect: LINE }]);
+    const said = redacted?.places;
     // both pages name the pattern where they share their resources
     if (made.place === 'pattern') expect([['1'], ['2']], why).toContainEqual(said?.map(String));
     else expect(said?.map(String), why).toEqual(made.named ? [made.named] : []);
@@ -192,7 +193,7 @@ it('a redacted word is gone from the saved file, or its place is named', async (
     if (reopened) await store().openBytes({ name: 'a.pdf', bytes: store().file!.bytes }, password);
     const next = await protectActions.applyRedactions(images, {}, [{ index: 1, rect: LINE }]);
     // the word also drawn on page 2 goes with this one
-    expect(next, why).toEqual([]);
+    expect(next?.places, why).toEqual([]);
     left = await everything(store().file!.bytes, password);
     expect(left, why).not.toContain('Jones');
     if (made.place === 'drawn') expect(left, why).not.toContain('Smith');

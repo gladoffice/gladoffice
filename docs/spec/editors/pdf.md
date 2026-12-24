@@ -324,23 +324,36 @@ command line (pdf-agent.md).
   widget of a removed field): the page's embedded thumbnail (`/Thumb`), and the `/Alt`,
   `/ActualText` and `/E` of every structure element tied to that page (its own `/Pg`, else
   the one it inherits, or a marked-content or object reference on the page, at any depth).
-  **No original stays**: PDFium redacts a new copy of a form or picture, so the save also takes
-  out every form and picture that a page's or form's resources name and no drawing does (`undrawn`,
-  `scrub.ts`). Without it the original stays readable where pages share one table of resources, as
-  FPDI and other tools that merge PDFs write, also after "Convert affected pages to images". A
-  drawing that cannot be read counts as drawing all its resources name.
-  **A redaction changes nothing on a page without a mark.** Out of a numbered table of resources that
-  pages share (`/XObject`, `/Font`, `/Pattern`, `/ExtGState`, `/Shading`, `/ColorSpace`) PDFium takes what
-  a redacted form does not draw, so every marked page that draws a form first gets its resources, and those of
-  its forms, for itself (`withOwnResources`, `own-resources.ts`). A picture PDFium blanks in its only object, so
-  each page also gets its own copy of a shared picture that lies under one of its marks, but for the last page that
-  uses it: no unredacted original stays that no page shows. A logo or letterhead marked on one page therefore
-  still shows on the others. Shared `/Contents`, `/Annots` and
-  `/Properties` need no copy: PDFium leaves them as they are.
+  The marked pages' `/PieceInfo` (a program's private copy of the page) goes with the thumbnail.
   Any applied redaction drops the form's XFA data (`/AcroForm /XFA`, with the catalog's
   `/NeedsRendering`), so a hybrid form keeps only its AcroForm fields, which redaction
   cleans. A command-line batch continues from that save after each redaction op, so a later
   op that copies a page takes no thumbnail or alternate text along.
+  **In place only what is surely removable; else the page becomes a picture** (`removable.ts`, decision
+  2026-12-24, after three reviews each found a kind of content that stayed without a word). A mark is applied
+  in place, by PDFium, only when all it touches is text and paths that the page itself draws, with fonts other than Type 3
+  and graphic states of plain values. That is an allowlist: everything else (a picture, a stencil or
+  inline picture, a form at any depth, a pattern, a soft mask, a shading, a Type 3 glyph, whatever is not on the list) turns
+  the page into a picture. What is touched is known for certain: the objects that no mark touches are switched off, the
+  page is written, and its resources then name just what the touched ones draw with. After applying, no letter may be left under
+  a mark, and no path or clipping path may have a point there, or a curve whose handles' box reaches it (the top of a bar in a chart is a value);
+  otherwise the page becomes a picture too. A straight line that crosses a whole mark may stay: it tells no more
+  than its ends outside. A page with text used as a clip becomes a picture as well, as PDFium writes a page anew
+  without that clip.
+  - **A page as a picture holds nothing of the old drawing**: the black boxes are laid over the marks, the page is drawn (200 dpi, 300
+    where it has a sharper picture, at most 32 million pixels), every object is taken off it, and the picture is laid over the
+    crop box, turned back by the page's rotation. The words outside the marks go over it as new invisible text, as OCR writes
+    it, so the page can still be searched and copied from. Text on hidden layers counts as text; the layers' drawings
+    go. Links, fields and notes that no mark touches stay.
+  - **The person is told which pages became pictures, and why**: the toast after Apply, the assistant's answer, and the
+    command line's and MCP's warning `redacted_page_became_picture`.
+  - **No other page changes**: a page's own text and paths are in its own contents, which PDFium writes anew; what pages can
+    share (pictures, forms, patterns, tables of resources) is never written.
+  - **Nothing that only the redacted parts used stays**: the save takes out of every table of resources (`/XObject`, `/Font`,
+    `/Pattern`, `/ExtGState`, `/Shading`, `/Properties`) the names that no drawing of a page, form, pattern or Type 3 font says (`dropUndrawn`, `scrub.ts`), as pages may
+    share one table (FPDI and other tools that merge PDFs write that), and then what nothing refers to. A drawing that cannot be
+    read counts as drawing all its resources name. A logo that page 2 draws too stays there, and in the file.
+  - Not covered: the outlines and the letter table of an embedded font stay while other text uses the font.
 - **Elsewhere**: a redaction removes nothing outside the drawn content of the page but says
   where the redacted text still stands (`findTextPlaces`): bookmarks, document properties,
   attachments and the pages by number, never the text itself. **Every string and stream of the
@@ -383,10 +396,8 @@ command line (pdf-agent.md).
   points): an area of `pdf_redact_area` outside it is refused, not counted as applied.
   `pdf_pages_list` (and `pdf read`'s page sizes) give each page's crop box as `box`
   (`left`, `bottom`, `right`, `top`), the space areas are given in.
-- **Convert affected pages to images** draws each redacted page's content as one picture
-  placed over the crop box (its origin need not be 0,0); the page's other annotations
-  (comments, links, form fields that the redaction did not touch) stay as they were and are
-  not burned into the picture.
+- **Convert affected pages to images** makes a picture of every redacted page, whatever its marks touch, and without the
+  invisible text: the person who ticks it wants no text there (the page's other annotations stay, as above).
 - **Remove metadata** (`clearMetadata`, also Compress's Remove document metadata) clears
   the Info dictionary but Producer and removes every XMP metadata stream (of the
   document, its pages and pictures; not XMP inside a JPEG's own bytes), and the save is a full rewrite, so no earlier revision keeps the old Info.
@@ -409,9 +420,11 @@ old Info`, `remove metadata drops the XMP streams of the
 document, its pages and pictures`; (`apps/pdf/tests/engine/text-places.test.ts`): a table of
   every place and encoding, and `a word hidden in any place, encoding and object stream is found,
 or its place is named`; (`apps/pdf/tests/app/redaction-gone.test.ts`): `a redacted word is gone
-from the saved file, or its place is named`; (`apps/pdf/tests/engine/redaction-shared.test.ts`): `a redaction
-changes nothing on another page`, for each thing pages can share, `a redaction blanks a picture that pages share
-only on the marked page`, `two marked pages each lose only what lies under their own mark of a shared picture`; command line
+from the saved file, or its place is named`; (`apps/pdf/tests/app/redaction-remainder.test.ts`): `nothing under a mark
+is left, whatever it touches, and no other page changes`, for every kind of content, alone and in forms, shared and
+  not, protected and with an older revision; (`apps/pdf/tests/engine/redaction-shared.test.ts`): `a redaction
+changes nothing on another page`, for each thing pages can share; (`apps/pdf/tests/engine/redaction-picture.test.ts`): the
+  picture of a page (rotation, crop box, text, links); command line
   (`apps/pdf/tests/app/pdf-headless-redact.test.ts`): `pdf apply refuses metadata removal on a
 signed source`, `pdf apply refuses an area outside the visible page`; assistant
   (`apps/pdf/tests/app/pdf-agent-redaction-area.test.ts`): `PDF agent refuses metadata removal

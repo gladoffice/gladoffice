@@ -298,6 +298,7 @@ export const PDF_CONVERT_WARNING_CODES = [
 export const PDF_APPLY_WARNING_CODES = [
   'form_scripts_not_run',
   'no_form_fields',
+  'redacted_page_became_picture',
   'redacted_text_elsewhere',
 ] as const
 

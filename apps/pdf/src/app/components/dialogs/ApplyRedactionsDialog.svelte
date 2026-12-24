@@ -18,14 +18,16 @@
   const count = protectActions.redactionCount();
   let rasterize = $state(false);
   const submit = async () => {
-    const places = await protectActions.applyRedactions(rasterize);
-    if (!places) return;
+    const redacted = await protectActions.applyRedactions(rasterize);
+    if (!redacted) return;
+    const { places, pictures } = redacted;
     const message = t('dialogs.applyRedactions.done', { count });
-    if (places.length) {
+    if (places.length || pictures.length) {
       const { found, unsearched } = placesText(places, (place, file) =>
         typeof place === 'number' ? t('view.pageLabel', { page: place }) : file || t(PLACES[place]),
       );
       const notes = [
+        pictures.length && t('dialogs.applyRedactions.pictures', { pages: pictures.join(', ') }),
         found && t('dialogs.applyRedactions.elsewhere', { places: found }),
         unsearched && t('dialogs.applyRedactions.unsearched', { places: unsearched }),
       ];

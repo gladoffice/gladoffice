@@ -11,8 +11,7 @@ import { free, readBytes, readF32, readUtf16, withAlloc, writeBytes } from './me
 import { readCanonicalPdf, rewriteCanonicalPdf, get, set } from '../pdfdoc/compact';
 import { closeXrefGaps, linkInfo } from './xref';
 import { fromLatin1, toLatin1 } from '../text/pdfdoc/bytes';
-import { mover, stringEncryptor } from '../pdfdoc/stringSecurity';
-import { ownResources } from '../pdfdoc/own-resources';
+import { stringEncryptor } from '../pdfdoc/stringSecurity';
 import { scrubCopies, type Scrub } from '../pdfdoc/scrub';
 import { withCopiedFields } from '../pdfdoc/form-copy';
 import { separateCopiedFields } from '../pdfdoc/form-duplicate';
@@ -202,22 +201,6 @@ export class PdfDocument {
   saveWithoutSecurity(): Uint8Array {
     this.assertAlive();
     return closeXrefGaps(this.finishSave(this.write(FPDF_REMOVE_SECURITY), false));
-  }
-
-  /** This document, closed and opened again with the resources of `pages` their own (own-resources.ts). */
-  async withOwnResources(
-    pages: ReadonlyMap<number, ReadonlySet<string>>,
-    password?: string,
-  ): Promise<PdfDocument> {
-    const bytes = rewriteCanonicalPdf(this.save(), {
-      mutate: (pdf) => {
-        const locked = get(pdf.trailer, 'Encrypt');
-        const plain = locked ? readCanonicalPdf(this.write(FPDF_REMOVE_SECURITY)) : pdf;
-        ownResources(pdf, plain, pages, mover(pdf, [...this.passwords]));
-      },
-    });
-    this.dispose();
-    return PdfDocument.open(bytes, password);
   }
 
   private write(flags: number): Uint8Array {

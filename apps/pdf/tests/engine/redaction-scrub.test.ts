@@ -113,7 +113,7 @@ function thumbs(bytes: Uint8Array): boolean[] {
 it('redaction drops the thumbnail and alternate text of a redacted page and keeps the others', async () => {
   const doc = await PdfDocument.open(taggedPdf());
   markAreaRedaction(doc, 0, { left: 40, bottom: 140, right: 200, top: 170 });
-  expect(applyRedactions(doc)).toBe(1);
+  expect((await applyRedactions(doc)).pages).toHaveLength(1);
   const bytes = doc.save();
   doc.dispose();
   const saved = toLatin1(bytes);
@@ -127,7 +127,7 @@ it('redaction drops the thumbnail and alternate text of a redacted page and keep
 it("redaction scrubs every page a removed field's widgets were on", async () => {
   const doc = await PdfDocument.open(taggedPdf(true));
   markAreaRedaction(doc, 0, { left: 30, bottom: 30, right: 210, top: 80 });
-  applyRedactions(doc);
+  await applyRedactions(doc);
   const bytes = doc.save();
   doc.dispose();
   const saved = toLatin1(bytes);
@@ -187,7 +187,7 @@ it.each([
     const doc = await PdfDocument.open(source);
     if (password) encryptDocument(doc, { userPassword: 'user', ownerPassword: password });
     markAreaRedaction(doc, 0, { left: 10, right: 290, bottom: 140, top: 170 });
-    applyRedactions(doc, { rasterizePages });
+    await applyRedactions(doc, { rasterizePages });
     const saved = doc.save();
     doc.dispose();
     const after = await PdfDocument.open(saved, password);
@@ -234,7 +234,7 @@ it('redaction drops hybrid XFA data', async () => {
   );
   const doc = await PdfDocument.open(source);
   markAreaRedaction(doc, 0, { left: 20, bottom: 140, right: 260, top: 185 });
-  applyRedactions(doc);
+  await applyRedactions(doc);
   const saved = toLatin1(doc.save());
   doc.dispose();
   expect(saved).not.toContain('XFA_VALUE_SECRET');
@@ -273,7 +273,7 @@ it('rasterizing keeps unrelated annotations and honours the crop box origin', as
     contents: 'KEEP_COMMENT',
   });
   markAreaRedaction(doc, 0, { left: 105, bottom: 105, right: 180, top: 125 });
-  applyRedactions(doc, { rasterizePages: true, dpi: 72 });
+  await applyRedactions(doc, { rasterizePages: true, dpi: 72 });
   const saved = doc.save();
   doc.dispose();
   doc = await PdfDocument.open(saved);

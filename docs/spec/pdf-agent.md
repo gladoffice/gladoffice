@@ -257,8 +257,8 @@ colour through the annotation command`);
     outline).
 - **Redaction areas** (`redaction-executor.ts`): `pdf_redact_area` marks one or more
   rectangles (at most 50, on any pages) as Redact area does and applies them in the
-  same history entry (`markAreaRedaction`, `applyRedactions` on a private copy,
-  without rasterizing); like text redaction it refuses pending manual marks and a
+  same history entry (`markAreaRedaction`, `applyRedactions` on a private copy); the answer
+  names the pages that became pictures, as a mark touches more than plain text and lines; like text redaction it refuses pending manual marks and a
   signed source. `pdf_redactions_apply` is Apply redactions
   (`protectActions.applyRedactions`, the dialog's `rasterizePages` choice, default
   off) on the marks the user drew; it refuses when there are none and on a signed
@@ -559,9 +559,9 @@ extract over its own input given as --out`), and returns its actual path as `out
 page moves and refuses text edits`, `apps/pdf/tests/engine/headless-edits.test.ts`).
 - **Redaction** (P3). A file has no pending marks of the user's, so each op is one step:
   `pdf_redact_text {page, find} | {targets}` runs `redactExactText` (mark and apply) per
-  target in order, which reopens its result and refuses when any character outside the phrase
-  moved or went; `pdf_redact_area {areas}` marks the areas and applies them
-  (`applyRedactions`, not rasterized); `pdf_redactions_apply {rasterizePages?}` applies the
+  target in order, which refuses when any character outside the phrase would move or go, and
+  reopens its result to check that (on a page that became a picture nothing can move); `pdf_redact_area {areas}` marks the areas and applies them
+  (`applyRedactions`); `pdf_redactions_apply {rasterizePages?}` applies the
   Redact marks already saved in the file (drawn in the editor and saved, or by another
   program) and refuses when there are none. Text and area redaction refuse a file with saved
   marks (apply them first), as the app refuses pending marks. Every applied redaction, in the
@@ -570,7 +570,9 @@ page moves and refuses text edits`, `apps/pdf/tests/engine/headless-edits.test.t
   option to leave the space blank. Redacted text that still stands in the bookmarks, the
   properties, the XMP metadata, an attached file or on a page is named by its place, never removed,
   and a place that was not surely read is named as not searched: in the
-  tool's answer, and in a batch as the warning `redacted_text_elsewhere` (editors/pdf.md, What redaction and
+  tool's answer, and in a batch as the warning `redacted_text_elsewhere`. A page whose marks touch more
+  than plain text and lines becomes a picture with searchable text: the warning
+  `redacted_page_became_picture` names it by its number at that op (editors/pdf.md, What redaction and
   Remove metadata take out). A phrase `pdf_redact_text` cannot find names itself and
   the page and says why: not in the page's text, in the value of a named form field (a filled
   value is not page text: flatten the form first, `pdf_fields_flatten`, or redact the field's

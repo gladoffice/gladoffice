@@ -381,6 +381,8 @@ export const en = {
     'Removes every text and vector object on those pages so nothing can be recovered, at the cost of searchable text.',
   'dialogs.applyRedactions.submit': 'Apply',
   'dialogs.applyRedactions.done': '{count} redaction(s) applied.',
+  'dialogs.applyRedactions.pictures':
+    'Converted to images, because a mark there touches more than plain text and lines: page {pages}',
   'dialogs.applyRedactions.elsewhere': 'The redacted text is still in: {places}',
   'dialogs.applyRedactions.unsearched': 'Not searched: {places}',
   'dialogs.removeMetadata.signed':

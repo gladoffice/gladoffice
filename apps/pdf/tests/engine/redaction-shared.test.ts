@@ -1,17 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // A redaction changes nothing on a page without a mark, whatever the pages share
 // (docs/spec/editors/pdf.md, What redaction and Remove metadata take out).
-import { readFileSync } from 'node:fs';
 import { unzlibSync } from 'fflate';
 import { expect, it } from 'vitest';
 import './helpers/pdfium';
 import { PdfDocument } from '@/engine/pdfium/document';
-import { applyRedactions, markAreaRedaction, withOwnResources } from '@/engine/pdfium/redact';
+import { applyRedactions, markAreaRedaction } from '@/engine/pdfium/redact';
 import { renderPage } from '@/engine/pdfium/render';
 import { encryptDocument } from '@/engine/pdfium/security';
-import { get, readCanonicalPdf, rewriteCanonicalPdf, set } from '@/engine/pdfdoc/compact';
-import { mover } from '@/engine/pdfdoc/stringSecurity';
-import { fromLatin1, toLatin1 } from '@/engine/text/pdfdoc/bytes';
+import { extractPageText } from '@/engine/pdfium/text';
+import { get, readCanonicalPdf } from '@/engine/pdfdoc/compact';
+import { toLatin1 } from '@/engine/text/pdfdoc/bytes';
 import { buildClassicPdf, streamBody } from './text/pdfFixtures';
 
 const TABLES: Record<string, string> = {
@@ -127,8 +126,7 @@ it.each([
     const redact = async (page: number) => {
       doc = await PdfDocument.open(bytes, password);
       markAreaRedaction(doc, page, mark);
-      doc = await withOwnResources(doc, password);
-      applyRedactions(doc);
+      await applyRedactions(doc);
       bytes = doc.save();
       doc.dispose();
       doc = await PdfDocument.open(bytes, password);
@@ -149,34 +147,11 @@ it.each([
   },
 );
 
-it.each(['RC4-40', 'RC4-128', 'AES-128', 'AES-256-R5', 'AES-256'])(
-  'a copied picture stays readable in a PDF protected with %s',
-  async (algorithm) => {
-    const locked = readFileSync(`tests/fixtures/encryption/${algorithm}.pdf`);
-    let doc = await PdfDocument.open(new Uint8Array(locked), 'open');
-    const bytes = rewriteCanonicalPdf(doc.save(), {
-      mutate: (pdf) => {
-        const ref = pdf.add({ kind: 'dict', pairs: [] });
-        const copy = pdf.object(ref.num);
-        copy.stream = mover(pdf, ['open']).stream(fromLatin1(PIXELS), ref.num);
-        set(copy.value, 'Length', { kind: 'atom', raw: String(copy.stream.length) });
-        const root = get(pdf.trailer, 'Root')!;
-        if (root.kind === 'ref') set(pdf.object(root.num).value, 'Copy', ref);
-      },
-    });
-    doc.dispose();
-    doc = await PdfDocument.open(bytes, 'open');
-    expect(unredacted(doc)).toBe(1);
-    doc.dispose();
-  },
-);
-
 it('two marked pages each lose only what lies under their own mark of a shared picture', async () => {
   let doc = await PdfDocument.open(twoPages('XObject', ''));
   markAreaRedaction(doc, 0, PICTURE);
   markAreaRedaction(doc, 1, { ...PICTURE, left: 240, right: 250 });
-  doc = await withOwnResources(doc);
-  applyRedactions(doc);
+  await applyRedactions(doc);
   const bytes = doc.save();
   doc.dispose();
   doc = await PdfDocument.open(bytes);
@@ -194,7 +169,7 @@ it('two marked pages each lose only what lies under their own mark of a shared p
 const TEXT = { left: 15, bottom: 145, right: 60, top: 165 };
 
 it.each<[string, string]>([
-  ...[...Object.keys(TABLES), 'inherited', 'Contents', 'Contents array', 'Annots'].map(
+  ...[...Object.keys(TABLES), 'inherited', 'Contents', 'Contents array'].map(
     (shared): [string, string] => [shared, ''],
   ),
   ['ColorSpace', 'owner'],
@@ -207,9 +182,9 @@ it.each<[string, string]>([
       markAreaRedaction(doc, 0, mark);
       const marked = doc.save();
       doc.dispose();
-      doc = await withOwnResources(await PdfDocument.open(marked, password), password);
+      doc = await PdfDocument.open(marked, password);
       const first = pixels(doc, 0);
-      expect(applyRedactions(doc)).toBe(1);
+      expect((await applyRedactions(doc)).pages).toHaveLength(1);
       const saved = doc.save();
       doc.dispose();
       doc = await PdfDocument.open(saved, password);
@@ -217,4 +192,18 @@ it.each<[string, string]>([
       expect(pixels(doc, 0) === first).toBe(false);
       doc.dispose();
     }
+});
+
+it('a mark in a list of annotations that two pages share is applied on both, as both show it', async () => {
+  let doc = await PdfDocument.open(twoPages('Annots', ''));
+  const before = pixels(doc, 1);
+  markAreaRedaction(doc, 0, TEXT);
+  const marked = doc.save();
+  doc.dispose();
+  doc = await PdfDocument.open(marked);
+  expect((await applyRedactions(doc)).pages).toEqual([0, 1]);
+  expect(pixels(doc, 1) === before).toBe(false);
+  expect(extractPageText(doc, 0)).not.toContain('Outer');
+  expect(extractPageText(doc, 1)).toBe(extractPageText(doc, 0));
+  doc.dispose();
 });

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { AgentToolDef } from '@gladoffice/platform';
 import { redactExactText } from '@/engine/pdfdoc/page-tools-redaction';
-import { findTextPlaces, type TextPlace } from '@/engine/pdfium/text-places';
+import { findTextPlaces, type Redacted } from '@/engine/pdfium/text-places';
 import { PdfError } from '@/engine/errors';
 import { readDocument, runBytesOp, type DocumentOpGuard } from '@/app/document/runDocumentOp';
 import { documentStore } from '@/app/stores/documentStore';
@@ -178,15 +178,18 @@ export function executePdfTextOperation(
 export async function executePdfRedaction(
   operations: PdfTextOperation[],
   guard: DocumentOpGuard & { assertCurrent(): void },
-): Promise<TextPlace[] | null> {
+): Promise<Redacted | null> {
   const { password } = documentStore.getState();
+  const pictures = new Set<number>();
   const ok = await runBytesOp(
     'redactApply',
     async (bytes) => {
       try {
         let output = bytes;
         for (const operation of operations) {
-          output = await redactExactText(output, operation.index, operation.find, password);
+          const done = await redactExactText(output, operation.index, operation.find, password);
+          output = done.bytes;
+          if (done.picture) pictures.add(operation.index + 1);
           guard.assertCurrent();
         }
         return output;
@@ -200,5 +203,7 @@ export async function executePdfRedaction(
     guard,
   );
   const found = operations.map((operation) => operation.find);
-  return ok ? readDocument('redactApply', (doc) => findTextPlaces(doc, found)) : null;
+  if (!ok) return null;
+  const places = await readDocument('redactApply', (doc) => findTextPlaces(doc, found));
+  return places && { places, pictures: [...pictures] };
 }

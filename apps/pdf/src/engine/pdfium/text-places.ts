@@ -21,6 +21,12 @@ const PARTS = ['bookmarks', 'properties', 'attachments'] as const;
 export type Place = (typeof PARTS)[number] | number;
 /** Where the text still stands, or what was not surely read (of an attached file, its name). */
 export type TextPlace = Place | { unsearched: Place; file?: string };
+/** What a person is told about a redaction. */
+export interface Redacted {
+  places: readonly TextPlace[];
+  /** one-based numbers of the pages that became pictures */
+  pictures: readonly number[];
+}
 /** A title, the text of a page, or that of a form its resources name, which another may draw. */
 type Kind = 'title' | 'page' | 'form';
 type Look = (text: string, place: Place, kind?: Kind) => void;
@@ -278,5 +284,13 @@ export function placesNote(places: readonly TextPlace[]): string {
   return [found && left, unsearched && missed].filter(Boolean).join('; ');
 }
 
-export const withPlaces = (done: string, places: readonly TextPlace[] | null): string =>
-  places?.length ? `${done} Note: ${placesNote(places)}.` : done;
+/** Which pages a redaction turned into pictures, and why; '' for none. */
+export const picturesNote = (pages: readonly number[]): string =>
+  pages.length
+    ? `${pages.length > 1 ? 'pages' : 'page'} ${pages.join(', ')} became a picture with searchable text, because a mark there touches more than plain text and lines (a picture, a form, a pattern or the like), which cannot surely be removed in place`
+    : '';
+
+export const withNotes = (done: string, redacted: Redacted | null): string => {
+  const notes = redacted && [picturesNote(redacted.pictures), placesNote(redacted.places)];
+  return notes?.some(Boolean) ? `${done} Note: ${notes.filter(Boolean).join('; ')}.` : done;
+};

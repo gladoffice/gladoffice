@@ -147,6 +147,13 @@ export function resolveValue(pdf: CanonicalPdf, value: Value | undefined): Value
   return value;
 }
 
+/** The resources a page or form draws from, a page's also from the page tree. */
+export function resourcesOf(pdf: CanonicalPdf, object: Value): Value | undefined {
+  let holder: Value | undefined = object;
+  while (holder && !get(holder, 'Resources')) holder = resolveValue(pdf, get(holder, 'Parent'));
+  return holder && get(holder, 'Resources');
+}
+
 /** The object numbers of the pages in the page tree. */
 export function pageNumbers(pdf: CanonicalPdf): Set<number> {
   const pages = new Set<number>();

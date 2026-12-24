@@ -4,6 +4,7 @@
  * editor's reader (PdfiumTextReader, walkObjects) — depth first, into Form XObjects up to
  * four levels — so imageIndex is the index the editor's image tools take.
  */
+import { boundsOf } from './annots';
 import type { PdfDocument } from './document';
 import type { Rect } from './links';
 import { readF32, readI32, withAlloc } from './memory';
@@ -12,8 +13,8 @@ const IMAGE = 3;
 const FORM = 5;
 const MAX_DEPTH = 4;
 
-type Matrix = [number, number, number, number, number, number];
-const IDENTITY: Matrix = [1, 0, 0, 1, 0, 0];
+export type Matrix = [number, number, number, number, number, number];
+export const IDENTITY: Matrix = [1, 0, 0, 1, 0, 0];
 
 interface PageImage {
   imageIndex: number;
@@ -25,7 +26,7 @@ interface PageImage {
 }
 
 /** `outer ∘ inner`: inner applied first. */
-const compose = ([a, b, c, d, e, f]: Matrix, [g, h, i, j, k, l]: Matrix): Matrix => [
+export const compose = ([a, b, c, d, e, f]: Matrix, [g, h, i, j, k, l]: Matrix): Matrix => [
   a * g + c * h,
   b * g + d * h,
   a * i + c * j,
@@ -33,6 +34,12 @@ const compose = ([a, b, c, d, e, f]: Matrix, [g, h, i, j, k, l]: Matrix): Matrix
   a * k + c * l + e,
   b * k + d * l + f,
 ];
+
+/** The box around `box` once it is placed by the matrix. */
+export function placed([a, b, c, d, e, f]: Matrix, { left, bottom, right, top }: Rect): Rect {
+  const at = (x: number, y: number) => ({ x: a * x + c * y + e, y: b * x + d * y + f });
+  return boundsOf([at(left, bottom), at(right, bottom), at(left, top), at(right, top)]);
+}
 
 /**
  * The page box of an image: its own matrix (which maps the unit square) composed onto the
@@ -42,29 +49,19 @@ const compose = ([a, b, c, d, e, f]: Matrix, [g, h, i, j, k, l]: Matrix): Matrix
 function bounds(doc: PdfDocument, object: number, transform: Matrix): Rect | null {
   return withAlloc(doc.m, 16, (p) => {
     if (!doc.m.FPDFPageObj_GetBounds(object, p, p + 4, p + 8, p + 12)) return null;
-    const [a, b, c, d, e, f] = compose(transform, matrix(doc, object));
-    const xs: number[] = [];
-    const ys: number[] = [];
-    for (const [x, y] of [
-      [0, 0],
-      [1, 0],
-      [0, 1],
-      [1, 1],
-    ] as const) {
-      xs.push(a * x + c * y + e);
-      ys.push(b * x + d * y + f);
-    }
+    const unit = { left: 0, bottom: 0, right: 1, top: 1 };
+    const box = placed(compose(transform, matrix(doc, object)), unit);
     const round = (n: number) => Math.round(n * 100) / 100;
     return {
-      left: round(Math.min(...xs)),
-      bottom: round(Math.min(...ys)),
-      right: round(Math.max(...xs)),
-      top: round(Math.max(...ys)),
+      left: round(box.left),
+      bottom: round(box.bottom),
+      right: round(box.right),
+      top: round(box.top),
     };
   });
 }
 
-const matrix = (doc: PdfDocument, object: number): Matrix =>
+export const matrix = (doc: PdfDocument, object: number): Matrix =>
   withAlloc(doc.m, 24, (p) =>
     doc.m.FPDFPageObj_GetMatrix(object, p)
       ? ([0, 4, 8, 12, 16, 20].map((at) => readF32(doc.m, p + at)) as Matrix)

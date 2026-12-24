@@ -5,7 +5,15 @@
  * Remove metadata take out).
  */
 import { decodeFormContent } from '../text/pdfdoc/formContent';
-import { get, name, resolveValue, set, type CanonicalPdf, type Value } from './compact';
+import {
+  get,
+  name,
+  resolveValue,
+  resourcesOf,
+  set,
+  type CanonicalPdf,
+  type Value,
+} from './compact';
 
 export interface Scrub {
   /** object numbers of the pages a redaction touched */
@@ -33,60 +41,86 @@ export function xmpStreams(pdf: CanonicalPdf): Set<number> {
   return found;
 }
 
+/** The tables of resources that hold what a drawing names. */
+const TABLES = /^(XObject|Font|Pattern|ExtGState|Shading|Properties)$/;
+
+type Dict = Extract<Value, { kind: 'dict' }>;
+type Pair = Dict['pairs'][number];
+
+/** What a value holds, but for the keys of `not`: a structure tree's refer to what was drawn. */
+function heldBy(value: Value, not = /^(Stm|Obj)$/): Value[] {
+  if (value.kind === 'array') return value.items;
+  if (value.kind !== 'dict') return value.kind === 'ref' ? [value] : [];
+  return value.pairs.filter((pair) => !not.test(name(pair.key))).map((pair) => pair.value);
+}
+
 /**
- * The forms and pictures that resources name and nothing draws: PDFium redacts a new copy of
- * one, and the original stays in the resources that other pages share.
+ * Takes out of every table of resources what nothing draws, and adds the objects that only it
+ * held to `removed`: what a redaction took off one page stays named in a table that other pages
+ * share. `readable` is `pdf` unprotected.
  */
-function undrawn(pdf: CanonicalPdf): number[] {
-  /** The names in a drawing; null for what may draw anything, a font or what cannot be read. */
-  const names = (num: number): string[] | null => {
+function dropUndrawn(pdf: CanonicalPdf, readable: CanonicalPdf, removed: Set<number>): void {
+  /** The names in a drawing; null for one that cannot be read, which may draw anything. */
+  const names = (num: number): Set<string> | null => {
     const { value, stream } = pdf.object(num);
-    if (get(value, 'CharProcs')) return null;
-    if (!stream || get(value, 'Width')) return [];
+    if (!stream || get(value, 'Width')) return new Set();
     try {
-      return (
-        decodeFormContent(pdf, pdf.object(num))
-          .match(/\/[^\s()<>[\]{}/%]+/g)
-          ?.map(name) ?? []
-      );
+      const drawing = decodeFormContent(readable, readable.object(num));
+      return new Set(drawing.match(/\/[^\s()<>[\]{}/%]+/g)?.map(name));
     } catch {
       return null;
     }
   };
-  const left = new Set<number>();
+  /** The drawings of a page, or of what is itself one or a font of them. */
+  const drawingsOf = (value: Value): Value[] => {
+    const object = resolveValue(pdf, value)!;
+    const contents = get(object, 'Contents') ?? get(object, 'CharProcs') ?? value;
+    const parts = resolveValue(pdf, contents);
+    return parts?.kind === 'array' || get(object, 'CharProcs') ? heldBy(parts!) : [contents];
+  };
+  const drawn = new Map<Dict, Set<Pair>>();
   const reached = new Set<number>();
   const todo: Value[] = [pdf.trailer];
   for (let value = todo.pop(); value; value = todo.pop()) {
-    if (value.kind === 'array') for (const item of value.items) todo.push(item);
-    // the structure tree refers to what an element was drawn as
-    if (value.kind === 'dict')
-      for (const pair of value.pairs)
-        if (!/^(XObject|Stm|Obj)$/.test(name(pair.key))) todo.push(pair.value);
-    if (value.kind !== 'ref' || reached.has(value.num)) continue;
+    if (value.kind !== 'ref') {
+      for (const held of heldBy(value)) todo.push(held);
+      continue;
+    }
+    if (reached.has(value.num)) continue;
     reached.add(value.num);
     const object = pdf.object(value.num).value;
-    todo.push(object);
-    let holder: Value | undefined = object;
-    while (holder && !get(holder, 'Resources')) holder = resolveValue(pdf, get(holder, 'Parent'));
-    const resources = holder && resolveValue(pdf, get(holder, 'Resources'));
-    const table = resources && resolveValue(pdf, get(resources, 'XObject'));
-    if (table?.kind !== 'dict') continue;
-    const entries = new Map(table.pairs.map((pair) => [name(pair.key), pair.value]));
-    const contents = get(object, 'Contents') ?? value;
-    const parts = resolveValue(pdf, contents);
-    const drawings = parts?.kind === 'array' ? [...parts.items] : [contents];
-    for (const drawing of drawings)
-      for (const each of (drawing.kind === 'ref' && names(drawing.num)) || entries.keys()) {
-        const entry = entries.get(each);
-        if (entry?.kind !== 'ref') continue;
-        entries.delete(each);
-        todo.push(entry);
-        // a form without resources of its own draws from these
-        if (!get(pdf.object(entry.num).value, 'Resources')) drawings.push(entry);
+    for (const held of heldBy(object, /^(Stm|Obj|Resources)$/)) todo.push(held);
+    const resources = resolveValue(pdf, resourcesOf(pdf, object));
+    const entries = new Map<Pair, Set<Pair>>();
+    for (const pair of resources?.kind === 'dict' ? resources.pairs : []) {
+      const table = resolveValue(pdf, pair.value);
+      if (!TABLES.test(name(pair.key)) || table?.kind !== 'dict') {
+        todo.push(pair.value);
+        continue;
       }
-    for (const entry of entries.values()) if (entry.kind === 'ref') left.add(entry.num);
+      const used = drawn.get(table) ?? new Set();
+      drawn.set(table, used);
+      for (const entry of table.pairs) entries.set(entry, used);
+    }
+    const drawings = [...drawingsOf(value)];
+    for (const drawing of drawings) {
+      const said = drawing.kind === 'ref' ? names(drawing.num) : null;
+      for (const [entry, used] of entries) {
+        if (said && !said.has(name(entry.key))) continue;
+        entries.delete(entry);
+        used.add(entry);
+        todo.push(entry.value);
+        // a form, pattern or font without resources of its own draws from these
+        if (entry.value.kind === 'ref' && !get(pdf.object(entry.value.num).value, 'Resources'))
+          drawings.push(...drawingsOf(entry.value));
+      }
+    }
   }
-  return [...left].filter((num) => !reached.has(num));
+  for (const [table, used] of drawn) {
+    for (const { value } of table.pairs)
+      if (value.kind === 'ref' && !reached.has(value.num)) removed.add(value.num);
+    table.pairs = table.pairs.filter((pair) => used.has(pair));
+  }
 }
 
 /** `removed` takes the objects the rewrite is to leave out, `readable` is `pdf` unprotected. */
@@ -99,15 +133,17 @@ export function scrubCopies(
   if (scrub.xmp) for (const num of xmpStreams(pdf)) removed.add(num);
   const root = resolveValue(pdf, get(pdf.trailer, 'Root'));
   if (root?.kind !== 'dict') return;
-  for (const num of scrub.pages)
-    if (pdf.numbers.includes(num)) set(pdf.object(num).value, 'Thumb', undefined);
+  // a small picture of the page, and a program's private copy of it
+  for (const key of ['Thumb', 'PieceInfo'])
+    for (const num of scrub.pages)
+      if (pdf.numbers.includes(num)) set(pdf.object(num).value, key, undefined);
   if (scrub.xfa) {
     const form = resolveValue(pdf, get(root, 'AcroForm'));
     if (form?.kind === 'dict') set(form, 'XFA', undefined);
     set(root, 'NeedsRendering', undefined);
   }
   if (!scrub.pages.size) return;
-  for (const num of undrawn(get(pdf.trailer, 'Encrypt') ? readable() : pdf)) removed.add(num);
+  dropUndrawn(pdf, get(pdf.trailer, 'Encrypt') ? readable() : pdf, removed);
   const onPage = (value: Value | undefined) => value?.kind === 'ref' && scrub.pages.has(value.num);
   const seen = new Set<Value>();
   // an element touches a page through its own or an inherited /Pg, or any kid's

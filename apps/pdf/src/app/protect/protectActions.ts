@@ -11,9 +11,8 @@ import {
   markAreaRedaction,
   markTextRedaction,
   redactedText,
-  withOwnResources,
 } from '@/engine/pdfium/redact';
-import { findTextPlaces, type TextPlace } from '@/engine/pdfium/text-places';
+import { findTextPlaces, type Redacted } from '@/engine/pdfium/text-places';
 import {
   encryptDocument,
   isEncrypted,
@@ -127,32 +126,35 @@ export const protectActions = {
     }
   },
 
-  /** Applies the marks, after marking `areas`; returns where the text still stands, null when not done. */
+  /** Applies the marks, after marking `areas`; null when not done. */
   async applyRedactions(
     rasterizePages: boolean,
     guard: DocumentOpGuard = {},
     areas: { index: number; rect: Rect }[] = [],
-  ): Promise<TextPlace[] | null> {
+  ): Promise<Redacted | null> {
     const password = documentStore.getState().password;
     let text = new Set<string>();
+    let pictures: number[] = [];
     const ok = await runBytesOp(
       'redactApply',
       async (bytes) => {
         // Work on a private document: a failed sanitisation cannot half-redact the viewer.
-        let doc = await PdfDocument.open(bytes, password);
+        const doc = await PdfDocument.open(bytes, password);
         try {
           for (const area of areas) markAreaRedaction(doc, area.index, area.rect);
           text = redactedText(doc);
-          doc = await withOwnResources(doc, password);
-          if (!applyRedactions(doc, { rasterizePages })) return bytes;
-          return doc.save();
+          const applied = await applyRedactions(doc, { rasterizePages });
+          pictures = applied.pictures.map((page) => page + 1);
+          return applied.pages.length ? doc.save() : bytes;
         } finally {
           doc.dispose();
         }
       },
       guard,
     );
-    return ok ? readDocument('redactApply', (doc) => findTextPlaces(doc, text)) : null;
+    if (!ok) return null;
+    const places = await readDocument('redactApply', (doc) => findTextPlaces(doc, text));
+    return places && { places, pictures };
   },
 
   // --- signatures -------------------------------------------------------

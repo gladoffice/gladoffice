@@ -35380,6 +35380,7 @@
     "pdf_export",
     "pictures_dropped",
     "pictures_not_converted",
+    "redacted_page_became_picture",
     "redacted_text_elsewhere",
     "reference_mismatch",
     "save_notice",
