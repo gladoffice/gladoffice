@@ -67,11 +67,48 @@ describe('PSD type layers', () => {
       ]),
       { styleRuns: [{ length: 1, style: { strokeFlag: true } }] },
       { warp: { style: 'custom' } },
-      { textPath: {} },
+      { textPath: { data: { type: 2 } } },
       { antiAlias: 'none' },
       { inventedLater: 1 },
     ]
     expect(foreign.filter((text) => !own(text))).toEqual([])
+  })
+
+  it("a plain text of Photoshop's is the editor's own", () => {
+    // as ag-psd reads one typed in Photoshop: a frame for a text on no path, a language, and
+    // the hyphenation the user's paragraph panel had
+    const style = {
+      ...{ font: { name: 'ArialMT', script: 0, type: 1, synthetic: 0 }, fontSize: 48 },
+      ...{ autoLeading: true, leading: 6, autoKerning: true, kerning: 0, dLigatures: false },
+      ...{ baselineDirection: 1, language: 14, fillFirst: false, yUnderline: 0 },
+      ...{ styleRunAlignment: 3, fillColor: { r: 185.99955, g: 89.71665, b: 89.71665 } },
+    }
+    const typed = {
+      ...{ transform: [1, 0, 0, 1, 52, 73], left: 0, top: 0, right: 0, bottom: 0, index: 0 },
+      ...{ gridding: 'none', antiAlias: 'sharp', orientation: 'horizontal' },
+      warp: { style: 'none', value: 0, perspective: 0, perspectiveOther: 0, rotate: 'horizontal' },
+      ...{ useFractionalGlyphWidths: true, superscriptSize: 0.583, superscriptPosition: 0.333 },
+      ...{ subscriptSize: 0.583, subscriptPosition: 0.333, smallCapSize: 0.7 },
+      ...{ shapeType: 'point', pointBase: [0, 0] },
+      paragraphStyle: {
+        ...{ justification: 'left', firstLineIndent: 0, startIndent: 0, endIndent: 0 },
+        ...{ spaceBefore: 0, spaceAfter: 0, autoHyphenate: false, hyphenatedWordSize: 8 },
+        ...{ preHyphen: 3, postHyphen: 3, consecutiveHyphens: 2, zone: 24 },
+        ...{ wordSpacing: [0.8, 1, 1.33], letterSpacing: [0, 0, 0], glyphSpacing: [1, 1, 1] },
+        ...{ autoLeading: 1.2, leadingType: 0, hanging: false, burasagari: false },
+        ...{ kinsokuOrder: 0, everyLineComposer: false },
+      },
+      style,
+      styleRuns: [{ length: 2, style }],
+      textPath: { data: { textRange: [-1, -1], pathData: { 7: false, spacing: -1 } } },
+    }
+    expect(own(typed)).toBe(false)
+    // a text box's frame
+    expect(
+      own({ ...typed, textPath: { data: { type: 1, frameMatrix: [1, 0, 0, 1, 0, 0] } } }),
+    ).toBe(false)
+    // optical kerning shows
+    expect(own({ ...typed, style: { ...style, autoKerning: false } })).toBe(true)
   })
 
   it('PSD round trip of runs keeps the runs and the pixels', () => {
