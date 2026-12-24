@@ -9,23 +9,6 @@ import { editor, fallbackFileApis, featureVideo, featureVideoOff } from './helpe
 
 test.skip(!featureVideo, featureVideoOff)
 
-// a fake microphone for Record: Chromium flags, a launch option, so for the whole file and
-// for Chromium only (WebKit will not launch with them)
-test.use({
-  launchOptions: [
-    async ({ browserName }, use) =>
-      use(
-        browserName === 'chromium'
-          ? {
-              executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
-              args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'],
-            }
-          : {},
-      ),
-    { scope: 'worker' },
-  ],
-})
-
 const lane = (frame: FrameLocator, id: 'music' | 'sfx' | 'voice') =>
   frame.locator(`[data-audio-lane="${id}"]`)
 
@@ -149,16 +132,25 @@ test("an audio clip's Speed and Duck under voice", async ({ page }) => {
 })
 
 test.describe('Record', () => {
-  test('Record asks for the microphone only when pressed', async ({ page, browserName }) => {
-    test.skip(browserName !== 'chromium', 'a fake microphone is a Chromium flag')
+  test('Record asks for the microphone only when pressed', async ({ page }) => {
+    await page.goto('/')
+    test.skip(
+      !(await page.evaluate(() => 'MediaRecorder' in window)),
+      'this browser records nothing',
+    )
+    // a microphone every browser has: a tone that goes only into the stream
     await page.addInitScript(() => {
       const w = window as Window & { __micAsks?: number }
       w.__micAsks = 0
-      const media = navigator.mediaDevices
-      const ask = media.getUserMedia.bind(media)
-      media.getUserMedia = (c) => {
+      navigator.mediaDevices.getUserMedia = async () => {
         w.__micAsks!++
-        return ask(c)
+        const context = new AudioContext()
+        const tone = context.createOscillator()
+        const out = context.createMediaStreamDestination()
+        tone.connect(out)
+        tone.start()
+        await context.resume()
+        return out.stream
       }
     })
     const frame = await newVideo(page)
@@ -180,7 +172,8 @@ test.describe('Record', () => {
     await expect.poll(total).toBe(1)
     await expect(menu.locator('[data-voice-time]')).toBeVisible({ timeout: 10_000 })
     await expect(menu.locator('[data-voice-level]')).toBeVisible()
-    await page.waitForTimeout(1200)
+    // at least a second is recorded
+    await expect(menu.locator('[data-voice-time]')).toHaveText(/0:0[1-9]/)
     await menu.locator('[data-voice-stop]').click()
     await expect(menu).toHaveCount(0, { timeout: 20_000 })
     await expect(voice.locator('[data-clip]')).toHaveCount(1)

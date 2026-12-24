@@ -42,6 +42,7 @@ import {
   inferredBidi,
 } from '../convert'
 import { cellPadPx } from '../border-metrics'
+import { NOT_EXPORTED } from '../not-exported'
 import {
   padSegments,
   runSpansWithPads,
@@ -226,7 +227,8 @@ export function renderTableSpec(model: TableModel, nested = false): DomSpec {
       ]
         .filter(Boolean)
         .join(';')
-      const tdAttrs: Record<string, string> = {}
+      const tdAttrs: Record<string, string> =
+        cell.cellRevision?.kind === 'del' ? { ...NOT_EXPORTED } : {}
       if (style) tdAttrs.style = style
       {
         const ink = fillInk(cell.fill)
@@ -307,7 +309,8 @@ export function renderTableSpec(model: TableModel, nested = false): DomSpec {
         tds.push(['td', tdAttrs, ...content])
       }
     })
-    const trAttrs: Record<string, string> = {}
+    const trAttrs: Record<string, string> =
+      model.rowRevisions?.[ri]?.kind === 'del' ? { ...NOT_EXPORTED } : {}
     const rh = model.rowHeightsTwips?.[ri]
     if (rh) {
       const inFlow = row.filter((cell) => !cell.gridGap)

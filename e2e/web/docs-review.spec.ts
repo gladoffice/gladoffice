@@ -142,6 +142,45 @@ test('an input method that types over paragraphs while tracking strikes them, an
   await expect(content.locator('.doc-ins, .doc-del')).toHaveCount(0)
 })
 
+test('Reject All brings the document back after typing, a deletion and Enter, and saves it so', async ({
+  page,
+}, info) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  const lines = ['Alpha one', 'Beta two']
+  const bodyXml = lines.map((s) => `<w:p><w:r><w:t>${s}</w:t></w:r></w:p>`).join('')
+  await dropFile(page, 'Reject.docx', Buffer.from(await buildDocx({ bodyXml })), MIME)
+  const frame = await editor(page, 'docs')
+  const content = frame.locator('.editor-scroll .tiptap')
+  const paragraphs = content.locator('p')
+  await expect(paragraphs).toHaveText(lines)
+  await openRibbonTab(frame, 'review')
+  const tracking = frame.getByRole('button', { name: 'Track Changes', exact: true })
+  await tracking.click()
+  await expect(tracking).toHaveAttribute('aria-pressed', 'true')
+  const marked = async (kind: 'ins' | 'del') =>
+    (await content.locator(`.doc-${kind}`).allTextContents()).join('')
+  await content.click()
+  await page.keyboard.press('ControlOrMeta+Home')
+  for (let i = 0; i < 'Alpha'.length; i++) await page.keyboard.press('Delete')
+  await expect.poll(() => marked('del')).toBe('Alpha')
+  await page.keyboard.press('ControlOrMeta+End')
+  await page.keyboard.press('Enter')
+  await expect(paragraphs).toHaveCount(3)
+  await page.keyboard.type('Gamma')
+  await expect.poll(() => marked('ins')).toBe('Gamma')
+
+  await frame.getByRole('button', { name: 'Reject', exact: true }).click()
+  await frame.getByRole('button', { name: 'Reject All Changes', exact: true }).click()
+  await expect(paragraphs).toHaveText(lines)
+  await expect(content.locator('.doc-ins, .doc-del')).toHaveCount(0)
+  const saved = await saveDownload(page, info, 'rejected.docx')
+  const xml = await (await JSZip.loadAsync(saved.bytes)).file('word/document.xml')!.async('string')
+  expect(xml).not.toMatch(/<w:(ins|del|delText)[ />]/)
+  const written = [...xml.matchAll(/<w:p[ >].*?<\/w:p>/gs)].map(([p]) => p.replace(/<[^>]+>/g, ''))
+  expect(written).toEqual(lines)
+})
+
 test('a deleted comment comes back with Undo, and stays through save and reopen', async ({
   page,
 }, info) => {

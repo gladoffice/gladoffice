@@ -55,6 +55,8 @@ export default {
   reopenWithEncoding: '인코딩으로 다시 열기',
   saveWithEncoding: '인코딩으로 저장',
   lineEndingPicker: '줄 끝 문자',
+  invalidBytes:
+    '일부 바이트는 {encoding} 텍스트가 아니어서 �(으)로 표시됩니다. 처음 저장할 때 저장 위치를 묻기 때문에 원본은 그대로 유지됩니다.',
   notInEncoding:
     '저장하지 못했습니다: {encoding}에서 표현할 수 없는 문자가 있습니다. “인코딩으로 저장”에서 다른 인코딩을 선택하세요.',
   convertFailed: '{format}(으)로 저장하지 못했습니다: {reason}',

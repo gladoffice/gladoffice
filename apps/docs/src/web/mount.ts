@@ -65,7 +65,7 @@ import {
   type DocsLegacyConverter,
 } from './docs-formats'
 import type { MarkdownDiagnostic } from '../renderer/markdown-files'
-import { FILE_TOO_COMPLEX, FILE_TOO_LARGE } from '../renderer/markdown-metadata'
+import { FILE_TOO_COMPLEX, FILE_TOO_LARGE, INVALID_BYTES } from '../renderer/markdown-metadata'
 import { MARKUP_LIMITS } from '@gladoffice/markdown-docx/off-thread'
 import { readDocxPartBase64 } from '@gladoffice/docx-engine'
 import { setDocsAltChunkHtmlConverter } from '../renderer/parse-off-thread'
@@ -977,6 +977,7 @@ export async function mountEditor(
       loading = false
       flushSync()
       reportDirty(false)
+      if (opened.diagnostics.some((item) => item.code === INVALID_BYTES)) context.onSaveAsFirst?.()
       reportFormat(opened.diagnostics)
     }
     // the shell reads Save as type once mounted: doc, odt and rtf need the probe's answer

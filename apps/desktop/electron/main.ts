@@ -671,6 +671,7 @@ if (!app.requestSingleInstanceLock() || asksToClose(process.argv)) {
   })
   // the Dock icon of an app running for the quick bar alone
   app.on('activate', () => addon && !window && createWindow())
+  app.on('before-quit', () => presenter?.beforeQuit())
   app.on('window-all-closed', () => app.quit())
   app.on('quit', (_, exitCode) => {
     if (exitCode === 0) updates?.quitting()

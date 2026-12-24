@@ -24,6 +24,7 @@ import {
   nextFreeRelationshipId,
   type SheetEditPlan,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
+import { CELL_LIMIT_ERROR, fitsCell } from '@gladoffice/xlsx-gateway/glad/excel-limits'
 import { NonCanonicalPart } from '@gladoffice/xlsx-gateway/glad/canonical-xml'
 import { batchCells, batchChangesValues, withoutFormulaValues } from './xlsx-save-operations'
 import { setChartPartPatch } from '@gladoffice/xlsx-gateway/gateway/xlsx-chart'
@@ -331,6 +332,14 @@ export async function writeWorkbook(
 ): Promise<WriteOutcome> {
   const { plan, structuralOps = [], gateway = EMPTY_PAYLOADS } = opts
   const notes: { code: string; message: string }[] = []
+  const over = edits.find(({ cell }) => !fitsCell(cell.formula ?? cell.value))
+  if (over)
+    throw new CliError(
+      EXIT.usage,
+      `${over.sheetName}!${toA1Address(over.row, over.column)}: ${CELL_LIMIT_ERROR}`,
+      undefined,
+      { reason: 'invalid_argument', suggestion: 'shorten the text, or put it in more cells' },
+    )
   if (edits.some((e) => e.style && styleHasThemeColor(e.style)) && !(await hasThemePart(source))) {
     // without xl/theme/theme1.xml Excel has no palette to resolve a slot against
     edits = edits.map((e) => (e.style ? { ...e, style: flattenThemeColors(e.style) } : e))
