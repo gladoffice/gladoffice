@@ -563,9 +563,13 @@ export async function mountEditor(
   model3dHost.pickLibraryModel = context.pickLibraryModel
   const app = mount(Editor, { target: container, props: { doc, config } })
   flushSync()
-  // a template, a style or a converted deck is content no file holds yet (shell.md, Quick access)
+  // a template, a style or a converted deck is content no file holds yet, and the shell knows of a
+  // restored tab or a derived copy that its file does not hold it (shell.md, Quick access)
   editor.neverSaved =
-    !!context.template || !!context.blank?.style || (!!opened && opened.id !== context.file?.id)
+    !!context.unsaved ||
+    !!context.template ||
+    !!context.blank?.style ||
+    (!!opened && opened.id !== context.file?.id)
   // the shell's tab shows a speaker while the editor sounds (docs/spec/shell.md, Tabs › Playing)
   // and controls its clips (shell.md, Playback control on the tab)
   const sound = watchSound(container, context.onPlaying?.bind(context))

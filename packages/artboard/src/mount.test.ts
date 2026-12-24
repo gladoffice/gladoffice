@@ -585,6 +585,34 @@ describe('mountEditor', () => {
     blank.dispose()
   })
 
+  it('a design the shell counts as unsaved opens with Save on, until it is saved', async () => {
+    // a tab restored with unsaved edits, or a resized copy (docs/spec/shell.md, Quick access)
+    const file = {
+      id: 'd',
+      name: 'Card.glad',
+      bytes: await writeGlad(createDocument({ width: 300, height: 400 })),
+      mimeType: '',
+      lastModified: 1,
+    }
+    const onDirty = vi.fn()
+    const at = container()
+    const handle = await mountEditor(at, context({ file, unsaved: true, onDirty }))
+    flushSync()
+    const state = () => at.querySelector('.save-state')?.textContent?.trim()
+    expect(editor.unsaved).toBe(true)
+    expect(state()).toBe('Unsaved changes')
+    // the shell knows already: opening is no edit
+    expect(onDirty).not.toHaveBeenCalled()
+    handle.saved?.(await handle.save())
+    flushSync()
+    expect(editor.unsaved).toBe(false)
+    expect(state()).toBe('Saved')
+    handle.dispose()
+    const kept = await mountEditor(container(), context({ file }))
+    expect(editor.unsaved).toBe(false)
+    kept.dispose()
+  })
+
   it('creates a design from a template in the language its preview chose', async () => {
     const template: Template = {
       id: 'poster-y',
