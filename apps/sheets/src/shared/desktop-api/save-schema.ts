@@ -470,14 +470,15 @@ export const workbookPivotAddSchema = z
     columnFieldIndex: z.number().int().nonnegative().optional(),
     /// Indices into fieldNames for page (report-filter) fields.
     pageFieldIndices: z.array(z.number().int().nonnegative()).max(4).optional(),
-    /// Their member lists (parallel), and the selected member per field (null = all).
-    pageLevelItems: z.array(z.array(captionSchema)).max(4).optional(),
+    /// Their member lists (parallel), and the selected member per field (null = all). Items
+    /// are cells' whole texts here and below: the cache's records find them by their text.
+    pageLevelItems: z.array(z.array(z.string())).max(4).optional(),
     pageItems: z.array(z.number().int().nonnegative().nullable()).max(4).optional(),
     /// Distinct row/column item captions in baked (first-appearance) order.
-    rowItems: z.array(captionSchema).min(1),
+    rowItems: z.array(z.string()).min(1),
     /// Deduplicated member lists per row level (required for multi-level rows;
     /// omissible for single level = [rowItems]).
-    rowLevelItems: z.array(z.array(captionSchema)).max(8).optional(),
+    rowLevelItems: z.array(z.array(z.string())).max(8).optional(),
     /// Row-by-row layout of the output data rows (required for multi-level rows):
     /// data rows' members cover all levels; default (subtotal) rows only hold the
     /// fixed prefix levels.
@@ -491,13 +492,13 @@ export const workbookPivotAddSchema = z
           .strict(),
       )
       .optional(),
-    columnItems: z.array(captionSchema).max(1_000).optional(),
+    columnItems: z.array(z.string()).max(1_000).optional(),
     /// Multi-level columns: column dimension field indices (outer → inner). Takes
     /// precedence over columnFieldIndex when provided.
     columnFieldIndices: z.array(z.number().int().nonnegative()).min(1).max(8).optional(),
     /// Deduplicated member lists per column level (required with ≥2 column levels,
     /// symmetric with rowLevelItems).
-    colLevelItems: z.array(z.array(captionSchema).max(1_000)).max(8).optional(),
+    colLevelItems: z.array(z.array(z.string()).max(1_000)).max(8).optional(),
     /// Column-by-column layout of the output data columns (excluding the trailing
     /// grand-total column; required with ≥2 column levels): data columns' members
     /// cover all levels; default (subtotal) columns only hold the fixed prefix

@@ -96,7 +96,7 @@ describe('workbookSaveRequestSchema', () => {
     expect(workbookSaveRequestSchema.safeParse(size(409.6)).success).toBe(false)
   })
 
-  it('cuts every copy of a cell text in a PivotTable at 255 characters, never half a character', () => {
+  it("cuts a PivotTable's captions at 255 characters, never half a character, and keeps its items whole", () => {
     const long = `${'x'.repeat(254)}😀 and more`
     const cut = 'x'.repeat(254)
     const area = { startRow: 0, endRow: 3, startColumn: 0, endColumn: 1 }
@@ -128,7 +128,12 @@ describe('workbookSaveRequestSchema', () => {
       pivotAdditions: [pivot],
       pivotRefreshUpdates: [refresh],
     })
-    const expected = JSON.parse(JSON.stringify(pivot).replaceAll(long, cut))
+    const expected = {
+      ...pivot,
+      fieldNames: [cut, 'b'],
+      filters: [{ ...pivot.filters[0], value: cut }],
+      values: [{ ...pivot.values[0], name: cut }],
+    }
     expect(pivotAdditions[0]).toEqual(expected)
     expect(pivotRefreshUpdates[0]!.relayout).toEqual(expected)
   })

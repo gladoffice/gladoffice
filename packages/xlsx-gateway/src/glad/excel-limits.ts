@@ -21,6 +21,10 @@ export const CELL_LIMIT_ERROR =
 export const cutText = (text: string, max: number): string =>
   text.length <= max ? text : text.slice(0, max).replace(/[\ud800-\udbff]$/, '')
 
+/** What a pivot cache's `sharedItems` says of a field with an item over 255 characters. */
+export const longTextAttribute = (items: readonly string[]): string =>
+  items.some((item) => item.length > 255) ? ' longText="1"' : ''
+
 /** Excel keeps this name, in any case, for its own change log. */
 export const isReservedSheetName = (name: string): boolean => name.toLowerCase() === 'history'
 
