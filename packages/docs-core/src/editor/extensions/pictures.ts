@@ -260,8 +260,7 @@ export function imageResizePlugin(): Plugin {
             event.preventDefault()
             view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, boxPos)))
 
-            const zoomEl = document.querySelector('.doc-zoom') as HTMLElement | null
-            const zoom = zoomEl ? parseFloat(getComputedStyle(zoomEl).zoom || '1') || 1 : 1
+            const zoom = zoomOf(view.dom)
             const startRect = boxEl.getBoundingClientRect()
             const startW = isChart
               ? startRect.width / zoom
@@ -353,8 +352,7 @@ export function imageResizePlugin(): Plugin {
           view.focus()
 
           // CSS `zoom` scales client coordinates; divide it back out
-          const zoomEl = document.querySelector('.doc-zoom') as HTMLElement | null
-          const zoom = zoomEl ? parseFloat(getComputedStyle(zoomEl).zoom || '1') || 1 : 1
+          const zoom = zoomOf(view.dom)
           // Layout-box measurements: getBoundingClientRect would include the
           // rotation/flip transform, swapping width/height for 90°-rotated images
           const selectedNode = view.state.doc.nodeAt(pos)
@@ -471,6 +469,11 @@ const Z_BAND = 20000
  */
 export const floatZIndex = (wrap: 'front' | 'behind', z: number): number =>
   Math.round(wrap === 'behind' ? Math.min(-1, z - Z_BAND) : Math.max(1, z + Z_BAND))
+
+export const zoomOf = (el: Element) => {
+  const zoomEl = el.closest('.doc-zoom')
+  return zoomEl ? parseFloat(getComputedStyle(zoomEl).zoom || '1') || 1 : 1
+}
 
 /**
  * Drag floating images and textbox shapes (wp:anchor) to update posOffset.
@@ -632,58 +635,46 @@ export function floatingObjectDragPlugin(): Plugin {
           // keyboard follow-ups (Delete, undo, arrows) go nowhere
           view.focus()
 
-          const zoomEl = document.querySelector('.doc-zoom') as HTMLElement | null
-          const zoom = zoomEl ? parseFloat(getComputedStyle(zoomEl).zoom || '1') || 1 : 1
+          const zoom = zoomOf(wrapper)
           const startX = event.clientX
           const startY = event.clientY
           // Start position of the picture in its offset space (px). When the
           // attrs carry no numeric offset (fresh floats, align presets,
-          // inline pictures) derive it from the rendered slot, so the drop
-          // lands exactly where the user let go instead of jumping.
+          // inline pictures) it is measured from the column, so the drop
+          // lands exactly where the user let go instead of jumping. A given
+          // offset keeps counting from its anchor's own base (imageRelH/V).
           const innerWrap = wrapper.querySelector('.doc-img-wrap') as HTMLElement | null
           const startVisualRect = (innerWrap ?? wrapper).getBoundingClientRect()
           const wrapperStartRect = wrapper.getBoundingClientRect()
-          const anchorLocked = !!node.attrs.imageAnchorLocked
-          const paragraphAnchors = isImage && !anchorLocked ? imageParagraphAnchors(view, pos) : []
+          // a page's place does not change with the paragraph the picture is anchored to
+          const ownAnchor = !!node.attrs.imageAnchorLocked || !!node.attrs.imageRelV
+          const paragraphAnchors = isImage && !ownAnchor ? imageParagraphAnchors(view, pos) : []
           let paragraphAnchor: ImageParagraphAnchor | null = null
-          const wrapMode = (node.attrs.imageWrap as string | null) ?? null
-          const isSideFloat = !!wrapMode && /^(?:square|tight|through)-/.test(wrapMode)
-          const imgW = innerWrap?.offsetWidth || Number(node.attrs.imageWidthPx ?? 0) || 0
-          // the containing block the offsets resolve against (column width)
-          let colW = wrapper.clientWidth
-          if (isSideFloat && wrapper.parentElement) {
-            const pcs = getComputedStyle(wrapper.parentElement)
-            colW =
-              wrapper.parentElement.clientWidth -
-              (parseFloat(pcs.paddingLeft) || 0) -
-              (parseFloat(pcs.paddingRight) || 0)
+          const pickAnchor = (e: MouseEvent) => {
+            paragraphAnchor = pickImageParagraphAnchor(
+              paragraphAnchors,
+              startVisualRect.left + e.clientX - startX,
+              startVisualRect.top + e.clientY - startY,
+            )
           }
+          const wrapMode = node.attrs.imageWrap as string | null
+          // a picture in line becomes a square one
+          const sideKind = /^(square|tight|through)-/.exec(wrapMode ?? 'square-')?.[1]
+          const imgW = innerWrap?.offsetWidth || Number(node.attrs.imageWidthPx ?? 0) || 0
+          // the column: the page's inside its padding for a side float, else the
+          // picture's paragraph with the indents an in-line picture has
+          const frame = (wrapMode && sideKind && wrapper.parentElement) || wrapper
+          const fcs = getComputedStyle(frame)
+          const inset = (side: 'Left' | 'Right') =>
+            frame === wrapper
+              ? parseFloat(fcs[`margin${side}`]) || 0
+              : -parseFloat(fcs[`padding${side}`]) || 0
+          const colW = frame.clientWidth + inset('Left') + inset('Right')
+          const visualX =
+            (startVisualRect.left - frame.getBoundingClientRect().left) / zoom + inset('Left')
           const attrX = node.attrs.imageOffsetXEmu
           const attrY = node.attrs.imageOffsetYEmu
-          let startPxX: number
-          if (attrX != null) {
-            startPxX = Number(attrX) / EMU_PER_PX
-          } else if (!wrapMode && innerWrap) {
-            // inline picture: measure the visual spot inside its paragraph
-            const wr = wrapper.getBoundingClientRect()
-            const ir = innerWrap.getBoundingClientRect()
-            startPxX = (ir.left - wr.left) / zoom
-          } else {
-            const posH = node.attrs.imagePosH as string | null
-            const slot = wrapMode?.endsWith('-right')
-              ? 'right'
-              : wrapMode === 'topBottom' || posH === 'center'
-                ? 'center'
-                : posH === 'right'
-                  ? 'right'
-                  : 'left'
-            startPxX =
-              slot === 'center'
-                ? Math.max(0, (colW - imgW) / 2)
-                : slot === 'right'
-                  ? Math.max(0, colW - imgW)
-                  : 0
-          }
+          const startPxX = attrX != null ? Number(attrX) / EMU_PER_PX : isImage ? visualX : 0
           const startPxY = attrY != null ? Number(attrY) / EMU_PER_PX : 0
 
           // Visual feedback: apply CSS translate during drag. Cropped pictures put
@@ -714,21 +705,13 @@ export function floatingObjectDragPlugin(): Plugin {
               visual.style.transform =
                 `translate(${dx}px, ${dy}px)` + (baseTransform ? ` ${baseTransform}` : '')
             }
-            if (isImage) {
-              const clientDx = e.clientX - startX
-              const clientDy = e.clientY - startY
-              paragraphAnchor = pickImageParagraphAnchor(
-                paragraphAnchors,
-                startVisualRect.left + clientDx,
-                startVisualRect.top + clientDy,
-              )
-              if (anchorMarker && paragraphAnchor) {
-                const markerY = (paragraphAnchor.rect.top - wrapperStartRect.top) / zoom
-                const markerX = (paragraphAnchor.rect.left - wrapperStartRect.left) / zoom - 32
-                anchorMarker.style.transform = `translateY(${markerY.toFixed(1)}px)`
-                anchorMarker.style.left = `${markerX.toFixed(1)}px`
-                anchorMarker.dataset.anchorTargetPos = String(paragraphAnchor.pos)
-              }
+            pickAnchor(e)
+            if (anchorMarker && paragraphAnchor) {
+              const markerY = (paragraphAnchor.rect.top - wrapperStartRect.top) / zoom
+              const markerX = (paragraphAnchor.rect.left - wrapperStartRect.left) / zoom - 32
+              anchorMarker.style.transform = `translateY(${markerY.toFixed(1)}px)`
+              anchorMarker.style.left = `${markerX.toFixed(1)}px`
+              anchorMarker.dataset.anchorTargetPos = String(paragraphAnchor.pos)
             }
           }
 
@@ -750,13 +733,7 @@ export function floatingObjectDragPlugin(): Plugin {
             // Word allows negative offsets (into the page margin / above the
             // anchor paragraph): no clamping
             const newX = Math.round((startPxX + dx) * EMU_PER_PX)
-            if (isImage) {
-              paragraphAnchor = pickImageParagraphAnchor(
-                paragraphAnchors,
-                startVisualRect.left + (e.clientX - startX),
-                startVisualRect.top + (e.clientY - startY),
-              )
-            }
+            pickAnchor(e)
             const newY = Math.round(
               (paragraphAnchor
                 ? (startVisualRect.top + (e.clientY - startY) - paragraphAnchor.rect.top) / zoom
@@ -765,59 +742,35 @@ export function floatingObjectDragPlugin(): Plugin {
 
             const currentNode = view.state.doc.nodeAt(pos)
             if (!currentNode) return
-            if (isTextbox) {
-              view.dispatch(
-                view.state.tr.setNodeMarkup(pos, undefined, {
-                  ...currentNode.attrs,
-                  imageWrap: currentNode.attrs.imageWrap ?? 'square-left',
-                  imageOffsetXEmu: newX,
-                  imageOffsetYEmu: newY,
-                  imagePosH: null,
-                  imagePosV: null,
-                }),
+            // pictures keep their wrap kind, but square/tight/through (and
+            // fresh inline conversions) re-pick the wrap side from the drop
+            // position — Word wraps text on the open side of the picture
+            const side = colW > 0 && visualX + dx + imgW / 2 > colW / 2 ? 'right' : 'left'
+            const attrs = {
+              ...currentNode.attrs,
+              imageWrap: isImage && sideKind ? `${sideKind}-${side}` : (wrapMode ?? 'square-left'),
+              imageOffsetXEmu: newX,
+              imageOffsetYEmu: newY,
+              imagePosH: null,
+              imagePosV: null,
+            }
+            if (paragraphAnchor && !currentNode.attrs.blockRevision) {
+              // A floating picture's top-level atom is its OOXML anchor
+              // paragraph. Move that atom immediately before the paragraph
+              // selected by the drag, preserving docxIndex as the patch
+              // identity and rebasing Y to the new paragraph above.
+              const movedNode = currentNode.type.create(
+                attrs,
+                currentNode.content,
+                currentNode.marks,
               )
+              const tr = view.state.tr.delete(pos, pos + currentNode.nodeSize)
+              const insertPos = tr.mapping.map(paragraphAnchor.pos)
+              tr.insert(insertPos, movedNode)
+              tr.setSelection(NodeSelection.create(tr.doc, insertPos))
+              view.dispatch(tr)
             } else {
-              // pictures keep their wrap kind, but square/tight/through (and
-              // fresh inline conversions) re-pick the wrap side from the drop
-              // position — Word wraps text on the open side of the picture
-              const prev = (currentNode.attrs.imageWrap as string | null) ?? null
-              const kindMatch = prev ? /^(square|tight|through)-(?:left|right)$/.exec(prev) : null
-              let nextWrap = prev ?? 'square-left'
-              if (!prev || kindMatch) {
-                const kind = kindMatch?.[1] ?? 'square'
-                const centerX = startPxX + dx + imgW / 2
-                nextWrap = `${kind}-${colW > 0 && centerX > colW / 2 ? 'right' : 'left'}`
-              }
-              const attrs = {
-                ...currentNode.attrs,
-                imageWrap: nextWrap,
-                imageOffsetXEmu: newX,
-                imageOffsetYEmu: newY,
-                imagePosH: null,
-                imagePosV: null,
-              }
-              if (
-                paragraphAnchor &&
-                !currentNode.attrs.imageAnchorLocked &&
-                !currentNode.attrs.blockRevision
-              ) {
-                // A floating picture's top-level atom is its OOXML anchor
-                // paragraph. Move that atom immediately before the paragraph
-                // selected by the drag, preserving docxIndex as the patch
-                // identity and rebasing Y to the new paragraph above.
-                const movedNode = currentNode.type.create(
-                  attrs,
-                  currentNode.content,
-                  currentNode.marks,
-                )
-                const tr = view.state.tr.delete(pos, pos + currentNode.nodeSize)
-                const insertPos = tr.mapping.map(paragraphAnchor.pos)
-                tr.insert(insertPos, movedNode)
-                tr.setSelection(NodeSelection.create(tr.doc, insertPos))
-                view.dispatch(tr)
-              } else {
-                view.dispatch(view.state.tr.setNodeMarkup(pos, undefined, attrs))
-              }
+              view.dispatch(view.state.tr.setNodeMarkup(pos, undefined, attrs))
             }
           }
 

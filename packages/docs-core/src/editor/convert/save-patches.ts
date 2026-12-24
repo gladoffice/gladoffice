@@ -63,6 +63,31 @@ export function retargetOf(table: TableModel) {
   return retarget.length ? { retarget } : {}
 }
 
+type Attrs = NonNullable<PmNode['attrs']>
+
+/** where a floating block was put, from its anchor's bases; undefined without both axes */
+export function offsetsOf({ imageOffsetXEmu: x, imageOffsetYEmu: y }: Attrs) {
+  return x != null && y != null ? { x: Number(x), y: Number(y) } : undefined
+}
+
+/** a new image takes the look and the place its picture block has on the page */
+export function asDrawn(image: NewImage, attrs: Attrs): NewImage {
+  const align = attrs.imageAlign as NewImage['align'] | null
+  if (align) image.align = align
+  const wrap = attrs.imageWrap as ImageWrap | null
+  if (wrap) image.wrap = wrap
+  const relativeTo = (attrs.imageRelV as 'page' | 'margin' | null) ?? undefined
+  const offsets = offsetsOf(attrs)
+  // the engine writes one base for both axes
+  if (offsets && (attrs.imageRelH ?? undefined) === relativeTo)
+    image.posOffsetEmu = { ...offsets, relativeTo }
+  if (attrs.imageZOrder != null) image.zOrder = Number(attrs.imageZOrder)
+  if (attrs.imageRotDeg) image.rotDeg = Number(attrs.imageRotDeg)
+  if (attrs.imageFlipH) image.flipH = true
+  if (attrs.imageFlipV) image.flipV = true
+  return image
+}
+
 /** rebuild a pasted image copy from its preview bytes; null when not materializable */
 export function imageFromProtectedAttrs(node: PmNode): NewImage | null {
   if (node.attrs?.blockType !== 'image') return null
@@ -75,14 +100,7 @@ export function imageFromProtectedAttrs(node: PmNode): NewImage | null {
   const image: NewImage = lazy
     ? { base64: '', mime: 'image/png', sourcePart: lazy.partPath, widthPx, heightPx }
     : { base64: m![2], mime: m![1] as NewImage['mime'], widthPx, heightPx }
-  const align = node.attrs?.imageAlign as NewImage['align'] | null
-  if (align) image.align = align
-  const wrap = node.attrs?.imageWrap as ImageWrap | null
-  if (wrap) image.wrap = wrap
-  if (node.attrs?.imageZOrder != null) image.zOrder = Number(node.attrs.imageZOrder)
-  if (node.attrs?.imageRotDeg) image.rotDeg = Number(node.attrs.imageRotDeg)
-  if (node.attrs?.imageFlipH) image.flipH = true
-  if (node.attrs?.imageFlipV) image.flipV = true
+  asDrawn(image, node.attrs!)
   // an SVG picture keeps its SVG beside the PNG (docs-insert-ui.md, SVG pictures)
   const svg = /^data:image\/svg\+xml;base64,(.+)$/.exec(String(node.attrs?.imageSvg ?? ''))
   if (svg) image.svg = svg[1]
@@ -188,15 +206,11 @@ export function imagePatchOf(node: PmNode, original: Block): ImageBlockPatch | n
     patch.zOrder = zOrder
   }
   // posOffset for free-position floating images
-  const posOffsetX =
-    node.attrs?.imageOffsetXEmu != null ? Number(node.attrs.imageOffsetXEmu) : undefined
-  const posOffsetY =
-    node.attrs?.imageOffsetYEmu != null ? Number(node.attrs.imageOffsetYEmu) : undefined
-  if (posOffsetX !== undefined && posOffsetX !== (original.imageOffsetXEmu ?? undefined)) {
-    patch.posOffsetX = posOffsetX
-  }
-  if (posOffsetY !== undefined && posOffsetY !== (original.imageOffsetYEmu ?? undefined)) {
-    patch.posOffsetY = posOffsetY
+  for (const axis of ['X', 'Y'] as const) {
+    const key = `imageOffset${axis}Emu` as const
+    const offset = node.attrs[key]
+    if (offset != null && Number(offset) !== original[key])
+      patch[`posOffset${axis}`] = Number(offset)
   }
   const rotDeg = node.attrs?.imageRotDeg != null ? Number(node.attrs.imageRotDeg) : 0
   if (rotDeg !== (original.imageRotDeg ?? 0)) patch.rotDeg = rotDeg
@@ -213,9 +227,11 @@ export function imagePatchOf(node: PmNode, original: Block): ImageBlockPatch | n
   ) {
     patch.posH = posH
     patch.posV = posV
-    // the position pair is written by applyImageWrap, which only runs when wrap is in the patch
-    if (patch.wrap === undefined) patch.wrap = wrap
   }
+  // applyImageWrap, which only runs when wrap is in the patch, writes the position pair, and an
+  // offset the file has no place for
+  if (patch.posH || (patch.posOffsetX !== undefined && original.imageOffsetXEmu == null))
+    patch.wrap ??= wrap
   return Object.keys(patch).length > 0 ? patch : null
 }
 

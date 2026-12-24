@@ -63,7 +63,12 @@ import {
 } from './block-attrs'
 import { MARKER_NATURAL_LINE_HEIGHT, substituteMarkerStyles } from './list-numbering'
 import { persistableImage, EMU_PER_PX, floatZIndex } from './pictures'
-import { BAND_SHIFT_CSS, PAGE_BAND_FLOAT_CSS, wrapSliverGuardCss } from './protected-box-spec'
+import {
+  BAND_SHIFT_CSS,
+  PAGE_BAND_FLOAT_CSS,
+  pictureX,
+  wrapSliverGuardCss,
+} from './protected-box-spec'
 
 /**
  * Undo and Redo with Ctrl+Shift+Z always a redo. When a keydown's key stays lowercase with Shift
@@ -312,14 +317,7 @@ export const DocInlineImage = Node.create({
     const wrap = node.attrs.wrap as string | null
     const relV = node.attrs.relV as string | null
     const pageRelV = relV === 'page' || relV === 'margin'
-    // how far right of the X base the paragraph's box starts: for a page-edge X the page's
-    // edge to the paragraph's column (a later text column's too), and the paragraph's indent,
-    // both read after layout by run-picture-plugin.ts; the left margin until then
-    // (docs-picture-tab-ui.md)
-    const page = node.attrs.relH === 'page'
-    const edge = 'var(--pic-page,var(--doc-margin-left,0px))'
-    const shift = `${page ? ` + ${edge}` : ''} + var(--pic-ind,0px)`
-    const fromBase = (x: number) => `calc(${px(x)}${page ? ` - ${edge}` : ''} - var(--pic-ind,0px))`
+    const { at: fromBase, shift } = pictureX(node.attrs.relH, 'var(--pic-ind,0px)')
     if (wrap === 'front' || wrap === 'behind') {
       // no-wrap / behind-text anchor: absolute overlay at the anchor offset from
       // the hosting paragraph's origin (styles.css positions that paragraph;
