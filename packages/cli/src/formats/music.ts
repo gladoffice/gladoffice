@@ -170,7 +170,7 @@ export function musicGuideText(group?: string): string {
     ...renderGroups(typed, group),
     ...groupExamples(catalog, group),
     '',
-    '`gladoffice music check` lists what is still wrong; with --sound (music_check sound: true) it also renders the score and measures it, to judge the mix without hearing it: loudness (LUFS), true peak (dBTP), and per section its loudness, the level of each track that plays (LU against the mix of the tracks) and silences of a second or more. `gladoffice music render --out song.wav` lets you hear it.',
+    '`gladoffice music check` lists what is still wrong; `gladoffice music check --sound` also renders the score and measures it, to judge the mix without hearing it: loudness (LUFS), true peak (dBTP), and per section its loudness, the level of each track that plays (LU against the mix of the tracks) and silences of a second or more. `gladoffice music render --out song.wav` lets you hear it.',
   ].join('\n')
   // the instrument presets once, not in every field that takes one
   const presets = PRESET_NAMES.join('|')
@@ -200,21 +200,19 @@ export async function musicSound(doc: MusicDoc): Promise<ScoreSound> {
 
 /** The figures as lines, for a person at the terminal. */
 export function musicSoundText(sound: ScoreSound): string {
-  const unit = (x: number | null, name: string) => (x === null ? 'silent' : `${x} ${name}`)
   const levels = (tracks: ScoreSound['tracks']) =>
-    Object.entries(tracks)
-      .map(([id, level]) => `${id} ${level ?? 'not heard'}`)
-      .join(', ')
+    Object.entries(tracks).map(([id, level]) => `${id} ${level ?? 'not heard'}`)
   return [
-    `sound: ${unit(sound.lufs, 'LUFS')}, true peak ${unit(sound.truePeakDb, 'dBTP')}, ${sound.seconds} s`,
-    `tracks, LU against the mix: ${levels(sound.tracks)}`,
-    ...sound.sections.map(
-      (s) =>
-        `${s.section}, bars ${s.bars.join('-')}, ${s.from}-${s.to} s: ${unit(s.lufs, 'LUFS')}; ${levels(s.tracks)}${(
-          s.silences ?? []
-        )
-          .map((q) => `; silence of ${q.seconds} s from ${q.from} s (bar ${q.bar} of the section)`)
-          .join('')}`,
+    `sound: ${sound.lufs ?? '-'} LUFS, true peak ${sound.truePeakDb ?? '-'} dBTP, ${sound.seconds} s`,
+    `tracks, LU against the mix: ${levels(sound.tracks).join(', ')}`,
+    ...sound.sections.map((s) =>
+      [
+        `${s.section}, bars ${s.bars.join('-')}, ${s.from}-${s.to} s: ${s.lufs ?? '-'} LUFS`,
+        ...levels(s.tracks),
+        ...(s.silences ?? []).map(
+          (q) => `silence of ${q.seconds} s from ${q.from} s (bar ${q.bar})`,
+        ),
+      ].join(', '),
     ),
   ].join('\n')
 }

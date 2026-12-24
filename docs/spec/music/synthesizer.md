@@ -462,7 +462,7 @@ callers are `music_check {sound: true}` in the app and over MCP, and `music chec
 Nothing is rendered for them unless `sound` is asked for.
 
 - **What is measured**: the score from its start to its end, as `music render` writes it (the
-  tail after the end, the metronome and the reference recording are not in it), with the mutes
+  fade of its last 20 ms, the tail after the end, the metronome and the reference recording are not in it), with the mutes
   and solos as they are. Loudness is the Audio editor's meter (BS.1770-4), the true peak the
   shared one (Annex 2).
 - **The figures**: `seconds`; `lufs` (integrated) and `truePeakDb` (dBTP), `null` for silence;
@@ -476,20 +476,24 @@ Nothing is rendered for them unless `sound` is asked for.
   `silences`: stretches of the mix under -60 dBFS for a second or more that start in it, with
   the section's own bar, the one the ops take. A section's loudness is taken over its whole
   100 ms steps; one under about half a second has none (`null`).
-- **Cost**: a render, and about a third of its time again to measure. COST
+- **Cost**: a render where none is held, then a pass over the mix and one over every track, so it
+  grows with the length and the number of tracks. No time is given yet: it has to be taken for a
+  piece of three minutes at the processor's normal speed.
 - **In the app** the render's Worker measures, from the segments it holds: the page's thread
-  stays free and nothing is rendered a second time. It waits for a render under way. Stop ends
-  it between two tracks, an edit too, with an error that says so. An unchanged score's figures
-  are kept, by the player for the open score and by the CLI's process (an MCP session) for the
+  stays free and nothing is rendered a second time. It waits for a render under way. Stop
+  ends the call at once, and the Worker finishes the figures for the next one; an edit ends the
+  measurement between two tracks, with an error that says so. An unchanged score's figures are
+  kept, by the player for the open score and by the CLI's process (an MCP session) for the
   last score measured.
 
 Acceptance: `measureScore gives a tone of known level its loudness, true peak, levels, bars and
 silences`, `measureScore measures a rendered score, a muted track as not heard, and renders
 nothing twice`, `measureScore ends when its pause throws, and gives a score without sound no
 figures` (`packages/audio-core/tests/score-sound.test.ts`); `the render worker measures the
-render it holds, and stops when asked or when the score changes`
+render it holds, and stops when the score changes`
 (`apps/music/tests/render-worker.test.ts`); `measures a finished render in its Worker, and an
-unchanged score only once` (`player.test.ts`); `music_check with sound measures the rendered
+unchanged score only once` and `Stop ends the wait and keeps the figures for the next call; a
+failed one starts again` (`player.test.ts`); `music_check with sound measures the rendered
 score, and one that cannot play says why` (`surface.test.ts`); `music_check with sound gives the
 rendered score in figures, and an unchanged score is not rendered again`
 (`packages/cli/tests/mcp-workflows-music.test.ts`); `music check --sound prints the figures as

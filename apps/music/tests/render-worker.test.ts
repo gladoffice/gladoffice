@@ -44,7 +44,7 @@ it('the real render worker reports a tempo that is not a number and renders the 
   expect(reply.right.every(Number.isFinite)).toBe(true)
 })
 
-it('the render worker measures the render it holds, and stops when asked or when the score changes', async () => {
+it('the render worker measures the render it holds, and stops when the score changes', async () => {
   vi.resetModules()
   let receive!: (event: MessageEvent<WorkerRequest>) => void
   vi.stubGlobal('addEventListener', (_type: string, listener: typeof receive) => {
@@ -72,10 +72,7 @@ it('the render worker measures the render it holds, and stops when asked or when
   expect(sound.tracks).toEqual({ melody: expect.any(Number) })
 
   send({ type: 'measure', id: 1, doc })
-  send({ type: 'stop-measure', id: 1 })
-  expect((await answer(1, 3)).sound).toContain('The score changed')
-  send({ type: 'measure', id: 1, doc })
   send({ id: 2, doc })
-  expect((await answer(1, 4)).sound).toContain('The score changed')
+  expect((await answer(1, 3)).sound).toContain('The score changed')
   expect(await answer(2, 1)).toHaveProperty('left')
 }, 60_000)

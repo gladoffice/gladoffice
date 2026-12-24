@@ -91,11 +91,10 @@ describe('mcp music workflow', () => {
     expect(sound.sections[0]).toMatchObject({ section: 'a', bars: [1, 2], from: 0 })
     // the empty melody plays nothing: no level for the whole, no entry in the section
     expect(sound.tracks.melody).toBeNull()
-    expect(Object.keys(sound.sections[0].tracks)).toEqual(
-      ['pad', 'arp', 'bass']
-        .filter((id) => id in sound.sections[0].tracks)
-        .sort((a, b) => sound.tracks[b] - sound.tracks[a]),
-    )
+    expect(sound.sections[0].tracks).not.toHaveProperty('melody')
+    const heard = Object.values<number>(sound.sections[0].tracks)
+    expect(heard.length).toBeGreaterThan(1)
+    expect(heard).toEqual([...heard].sort((a, b) => b - a))
     expect((await ok('music_check', { file: song, sound: true })).detail.sound).toEqual(sound)
     expect(update).toHaveBeenCalledTimes(1)
     await ok('music_apply', { file: song, ops: [{ op: 'setTrackMix', track: 'pad', mute: true }] })

@@ -44,11 +44,11 @@ export interface SeekRequest {
   id: number
   from: number
 }
-/** Measure the finished render `id` of `doc` (synthesizer.md, Sound measurements), or stop that. */
+/** Measure the finished render `id` of `doc` (synthesizer.md, Sound measurements). */
 export interface MeasureRequest {
-  type: 'measure' | 'stop-measure'
+  type: 'measure'
   id: number
-  doc?: MusicDoc
+  doc: MusicDoc
 }
 export type WorkerRequest = RenderRequest | PreloadRequest | SeekRequest | MeasureRequest
 
@@ -221,16 +221,11 @@ async function render(request: RenderRequest): Promise<void> {
   }
 }
 
-/** the render being measured, 0 for none */
-let measuring = 0
-
 /** The segments are cached by now, so nothing is rendered again; a string is why it ended. */
-async function measure(id: number, doc: MusicDoc): Promise<void> {
-  measuring = id
+async function measure({ id, doc }: MeasureRequest): Promise<void> {
   const pause = async () => {
     await new Promise((resolve) => setTimeout(resolve, 0))
-    if (measuring !== id || latest !== id)
-      throw new Error('The score changed while it was measured. Try again.')
+    if (latest !== id) throw new Error('The score changed while it was measured. Try again.')
   }
   let sound: ScoreSound | string
   try {
@@ -245,11 +240,7 @@ async function measure(id: number, doc: MusicDoc): Promise<void> {
 
 addEventListener('message', (event: MessageEvent<WorkerRequest>) => {
   const request = event.data
-  if (request.type === 'measure') return void measure(request.id, request.doc!)
-  if (request.type === 'stop-measure') {
-    if (measuring === request.id) measuring = 0
-    return
-  }
+  if (request.type === 'measure') return void measure(request)
   if (request.type === 'preload') {
     // a failed preload is reported by the render that needs the file
     loadDataFor({ tracks: request.tracks as Track[] }).catch(() => {})

@@ -476,6 +476,7 @@
         "reference": "value",
         "section": "value",
         "sort": "value",
+        "sound": "switch",
         "start": "value",
         "style": "value",
         "tag": "value",
@@ -34070,6 +34071,9 @@
         "file": {
           "required": true,
           "type": "string"
+        },
+        "sound": {
+          "type": "boolean"
         }
       }
     },

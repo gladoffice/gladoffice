@@ -264,40 +264,25 @@ export class Player {
   /**
    * The current score's sound in figures, for the agent (docs/spec/music/synthesizer.md,
    * Sound measurements): waits for its render, then the render's Worker measures what it
-   * holds, once for an unchanged score.
+   * holds, once for an unchanged score. Aborting `signal` stops the wait, as in `current`.
    */
   async measure(signal?: AbortSignal): Promise<ScoreSound> {
     await this.current(undefined, signal)
     const id = this.requested
     if (this.sound?.id !== id) {
-      const figures = this.worker ? this.measureInWorker(id) : this.measureHere()
-      this.sound = { id, figures }
-      figures.catch(() => {
-        if (this.sound?.figures === figures) this.sound = null
+      const figures = new Promise<ScoreSound>((resolve, reject) => {
+        if (!this.worker) throw new Error('The sound cannot be measured without a Worker.')
+        this.measured.set(id, (sound) =>
+          typeof sound === 'string' ? reject(new Error(sound)) : resolve(sound),
+        )
+        // a player that fails or closes ends it too
+        this.waiters.push({ resolve: () => {}, reject })
+        this.post({ type: 'measure', id, doc: this.plain! })
       })
+      figures.catch(() => (this.sound = null))
+      this.sound = { id, figures }
     }
-    try {
-      return await untilAborted(this.sound.figures, signal)
-    } catch (error) {
-      if (signal?.aborted) this.post({ type: 'stop-measure', id })
-      throw error
-    }
-  }
-
-  private measureInWorker(id: number): Promise<ScoreSound> {
-    return new Promise((resolve, reject) => {
-      this.measured.set(id, (sound) =>
-        typeof sound === 'string' ? reject(new Error(sound)) : resolve(sound),
-      )
-      // a player that fails or closes ends it too
-      this.waiters.push({ resolve: () => {}, reject })
-      this.post({ type: 'measure', id, doc: this.plain! })
-    })
-  }
-
-  private async measureHere(): Promise<ScoreSound> {
-    const { measureScore } = await import('@gladoffice/audio-core/score-sound')
-    return measureScore(this.fallback!, this.plain!)
+    return untilAborted(this.sound.figures, signal)
   }
 
   private workerFailed(reason: string): void {

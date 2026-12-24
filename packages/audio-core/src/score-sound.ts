@@ -41,11 +41,9 @@ export interface ScoreSound {
 const round = (x: number, digits = 1) =>
   Number.isFinite(x) ? Math.round(x * 10 ** digits) / 10 ** digits : null
 const seconds = (x: number) => round(x, 2)!
-const loudestFirst = (levels: Map<string, number | null>): TrackLevels =>
-  Object.fromEntries([...levels].sort((a, b) => (b[1] ?? -Infinity) - (a[1] ?? -Infinity)))
 
 /**
- * Measures `doc` from its start to the score's end, as `music render` writes it. `renderer`
+ * Measures `doc` from its start to the score's end, where `music render` ends. `renderer`
  * renders only what it does not hold already. `pause` runs between the steps, for a Worker
  * to hear its messages; what it throws ends the measurement.
  */
@@ -68,39 +66,38 @@ export async function measureScore(
   }
   const mix = toEnd([left, right])
   const silences = quietStretches(mix, rate, SILENCE_DBFS, SILENCE_SECONDS).map(([a, b]) => ({
+    bar: bars[starts.filter((at) => at <= a / rate + 0.01).length - 1]!.bar,
     from: a / rate,
-    seconds: (b - a) / rate,
+    seconds: seconds((b - a) / rate),
   }))
+  const loud = metered(mix)
+  const dry = metered(renderer.dryMix)
+  const tracks: { id: string; events: { bar: number }[]; meter: typeof dry }[] = []
+  for (const { track, events } of arrangement.tracks) {
+    await pause()
+    tracks.push({ id: track.id, events, meter: metered([renderer.dryTrack(track.id)]) })
+  }
+  await pause()
+  const levels = (of: typeof tracks, from: number, to: number): TrackLevels =>
+    Object.fromEntries(
+      of
+        .map(({ id, meter }) => [id, round(meter.lufs(from, to) - dry.lufs(from, to))] as const)
+        .sort((a, b) => (b[1] ?? -Infinity) - (a[1] ?? -Infinity)),
+    )
 
   const firsts = bars.flatMap((bar, i) =>
     i && bars[i - 1]!.section === bar.section && bars[i - 1]!.pass === bar.pass ? [] : [i],
   )
-  const levels = (playing: { track: { id: string } }[]) =>
-    new Map<string, number | null>(playing.map(({ track }) => [track.id, null]))
-  const spans = firsts.map((first, i) => {
-    const next = firsts[i + 1] ?? bars.length
-    const playing = arrangement.tracks.filter(({ events }) =>
-      events.some((e) => e.bar >= first && e.bar < next),
-    )
-    return { first, next, from: starts[first]!, to: starts[next] ?? end, tracks: levels(playing) }
-  })
-  const whole = { from: 0, to: end, tracks: levels(arrangement.tracks) }
-  const loud = metered(mix)
-  const dry = metered(renderer.dryMix)
-  for (const id of whole.tracks.keys()) {
-    await pause()
-    const track = metered([renderer.dryTrack(id)])
-    for (const { from, to, tracks } of [whole, ...spans])
-      if (tracks.has(id)) tracks.set(id, round(track.lufs(from, to) - dry.lufs(from, to)))
-  }
-  await pause()
-
   return {
     seconds: seconds(end),
     lufs: round(loud.lufs()),
     truePeakDb: round(20 * Math.log10(truePeak(mix))),
-    tracks: loudestFirst(whole.tracks),
-    sections: spans.map(({ first, next, from, to, tracks }) => {
+    tracks: levels(tracks, 0, end),
+    sections: firsts.map((first, i) => {
+      const next = firsts[i + 1] ?? bars.length
+      const from = starts[first]!
+      const to = starts[next] ?? end
+      const playing = tracks.filter((t) => t.events.some((e) => e.bar >= first && e.bar < next))
       const quiet = silences.filter((s) => s.from >= from && s.from < to)
       return {
         section: bars[first]!.section.id,
@@ -108,16 +105,8 @@ export async function measureScore(
         from: seconds(from),
         to: seconds(to),
         lufs: round(loud.lufs(from, to)),
-        tracks: loudestFirst(tracks),
-        ...(quiet.length
-          ? {
-              silences: quiet.map((s) => ({
-                bar: bars[starts.filter((at) => at <= s.from + 0.01).length - 1]!.bar,
-                from: seconds(s.from),
-                seconds: seconds(s.seconds),
-              })),
-            }
-          : {}),
+        tracks: levels(playing, from, to),
+        ...(quiet.length ? { silences: quiet.map((s) => ({ ...s, from: seconds(s.from) })) } : {}),
       }
     }),
   }

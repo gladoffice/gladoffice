@@ -162,17 +162,17 @@ export interface LongCall {
  * Reports the call alive every 10 seconds, whatever it waits on, and stops it at 9
  * minutes, before the dock gives up on it (agent-rpc.md, Long calls).
  */
-function longCall<S>(
-  run: AgentSurfaceRun<S>,
-  tooLong = 'Hearing the take took too long; nothing was written.',
-): LongCall {
+function longCall<S>(run: AgentSurfaceRun<S>): LongCall {
   const stop = new AbortController()
   const onStop = () => stop.abort(run.signal.reason)
   if (run.signal.aborted) onStop()
   else run.signal.addEventListener('abort', onStop, { once: true })
   let done = 0
   const alive = setInterval(() => run.progress({ done, total: 10 }), ALIVE_MS)
-  const deadline = setTimeout(() => stop.abort(new Error(tooLong)), LONG_CALL_MAX_MS)
+  const deadline = setTimeout(
+    () => stop.abort(new Error('Working on the sound took too long; nothing was written.')),
+    LONG_CALL_MAX_MS,
+  )
   return {
     signal: stop.signal,
     progress(share) {
@@ -506,7 +506,7 @@ export function createMusicAgentSurface(
     const issues = checkScore(controller.doc)
     const summary = 'Checked the score'
     if (!withSound || !measure) return { output: JSON.stringify({ issues }), summary }
-    const call = longCall(run, 'Measuring the score took too long.')
+    const call = longCall(run)
     try {
       return { output: JSON.stringify({ issues, sound: await measure(call.signal) }), summary }
     } catch (error) {
