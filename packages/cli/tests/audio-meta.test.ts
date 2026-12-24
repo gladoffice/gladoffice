@@ -693,6 +693,22 @@ describe('audio meta in the CLI', () => {
     expect(Buffer.compare(readFileSync(session), before)).toBe(0)
   })
 
+  it('render --labels carries the chunks of the WAV and names their old places', async () => {
+    const dir = tempDir()
+    const path = tone(dir)
+    const labels = ops(dir, [{ op: 'addLabel', at: 0, to: 0.5, text: 'Intro' }])
+    expect((await cli(['audio', 'apply', path, '--ops', labels], dir)).code).toBe(0)
+    const smpl = Buffer.from([0x73, 0x6d, 0x70, 0x6c, 2, 0, 0, 0, 1, 2])
+    const bytes = Buffer.concat([readFileSync(path), smpl])
+    bytes.writeUInt32LE(bytes.length - 8, 4)
+    writeFileSync(path, bytes)
+    const out = join(dir, 'mix.wav')
+    const parts = await cli(['audio', 'render', path, '--labels', '--out', out], dir)
+    expect(parts.code, parts.stdout).toBe(0)
+    expect(parts.stdout).toContain('new places for its smpl chunks')
+    expect(readFileSync(join(dir, 'mix 01 Intro.wav')).includes('smpl')).toBe(true)
+  })
+
   it('review r12: the source is known by file identity: a hard link, a folder project inside, a project through its symlink', async () => {
     const dir = tempDir()
     // a hard link to the source is the source, whatever its name says

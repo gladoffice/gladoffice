@@ -89,6 +89,8 @@ interface LoadedPicture {
   animation?: string
   /** what the file holds that a save drops or changes */
   loses: readonly Loss[]
+  /** what only a PSD written from it keeps, as it is not drawn */
+  undrawn: readonly Loss[]
 }
 
 /** what a save drops, as the app's notice names it (image-editor late strings, `loss…`) */
@@ -173,6 +175,7 @@ export async function loadPicture(
   let paper: Decoded['paper']
   // what is told by the bytes; a PNG's samples are used as stored here and keep its profile
   const loses: Loss[] = lossesOf(bytes)
+  let undrawn: Loss[] = []
   const moving = animated(bytes)
   // an AVIF image sequence's brand is `avis`; the browser decodes its first frame
   let animation =
@@ -214,6 +217,7 @@ export async function loadPicture(
         layers = psd.layers
         paper = psd.paper
         loses.push(...psd.loses)
+        undrawn = psd.undrawn
         // PSD's adjustment layers as the editor's
         if (layers.some((l) => l.psd))
           layers = (await import('@gladoffice/image-editor/layers/psd')).fromPsd(layers)
@@ -277,6 +281,7 @@ export async function loadPicture(
     ...(pixels.width !== width ? { scaled: true as const } : {}),
     ...(animation ? { animation } : {}),
     loses,
+    undrawn,
   }
 }
 
@@ -483,7 +488,8 @@ async function psdBytes(doc: PictureDoc, flat: Pixels): Promise<Uint8Array> {
     ...(l.style ? { style: l.style } : {}),
     ...(l.shape ? { shape: l.shape } : {}),
     ...(l.text ? { text: l.text } : {}),
-    ...(l.mask ? { mask: { visible: l.mask.visible, pixels: l.mask.pixels } } : {}),
+    ...(l.psdKept ? { psdKept: l.psdKept } : {}),
+    ...(l.mask ? { mask: l.mask } : {}),
     ...(i === doc.active ? { active: true as const } : {}),
   }))
   return encodePsd(

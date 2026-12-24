@@ -445,6 +445,8 @@ function summarizeElement(
   switch (el.type) {
     case 'text':
     case 'shape': {
+      // the preset geometry, as `addElement` takes it in `kind`
+      if (el.presetGeometry) out.kind = el.presetGeometry
       const { text, truncated } = clipText(paragraphsText(el.text?.paragraphs ?? []), maxChars)
       if (text) out.text = text
       if (truncated) out.truncated = true

@@ -308,6 +308,10 @@ export const de = {
     'Formel aufgezeichnet — sie wird in die Datei gespeichert, aber das Ergebnis auf dem Bildschirm kann unvollständig sein, da diese große Arbeitsmappe teilweise per Streaming geladen wird.',
   appFormulaTooExpensive:
     'Diese Formel wertet einen großen Bereich pro Element aus — die Berechnung würde die App einfrieren, daher wurde sie abgebrochen. Verkleinern Sie den referenzierten Bereich und versuchen Sie es erneut.',
+  appMergeCleared:
+    'Beim Verbinden bleibt nur der erste Wert erhalten. {count, plural, one {# Zelle} other {# Zellen}} geleert. Mit „Rückgängig“ werden die Werte wiederhergestellt.',
+  appMergeClearedNoUndo:
+    'Beim Verbinden bleibt nur der erste Wert erhalten. {count, plural, one {# Zelle} other {# Zellen}} geleert. Dieser Vorgang ist zu groß, um ihn rückgängig zu machen.',
   appPivotSheetNoStructural:
     'Dieses Blatt enthält eine PivotTable — Strukturänderungen werden noch nicht unterstützt.',
   appPivotSourceNoStructural:
@@ -1345,6 +1349,12 @@ export const de = {
     'Die gespeicherte Arbeitsmappe würde entpackt das Browserlimit von 256 MiB überschreiten und ließe sich nicht wieder öffnen.',
   appSaveOverPartLimit:
     'Die gespeicherte Arbeitsmappe würde das Browserlimit von 10.000 Bestandteilen überschreiten und ließe sich nicht wieder öffnen.',
+  appCsvSavedUtf8:
+    'Als UTF-8 gespeichert, da sich einige Zeichen mit {encoding} nicht darstellen lassen.',
+  appInvalidBytes:
+    'Einige Bytes sind kein {encoding}-Text und werden als � angezeigt. Beim ersten Speichern wird nach dem Speicherort gefragt, sodass das Original unverändert bleibt.',
+  appRecoveryTextCut:
+    'Die Wiederherstellungskopie behält nur 32.767 Zeichen einer Zelle. Speichern Sie die Datei, um den ganzen Text zu behalten.',
   appCsvOpenedDecimal: 'Beim Öffnen wurden Kommas als Dezimaltrennzeichen erkannt.',
   appCsvOpenSeparators: 'Mit Kommas als Spaltentrennzeichen erneut öffnen',
   appCsvReopenAsk: 'Datei erneut öffnen? Änderungen seit dem Öffnen gehen dabei verloren.',

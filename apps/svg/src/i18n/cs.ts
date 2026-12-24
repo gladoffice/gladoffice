@@ -553,8 +553,12 @@ export default {
   'io.svg.definitionHoisted': 'Definice byly přesunuty do <defs> (počet: {count}).',
   'io.svg.cssUnsupported':
     'Nepodporovaná pravidla CSS byla zachována jako šablona stylů: {selectors}.',
+  'io.svg.cssStripped':
+    'Části šablony stylů načítané mimo soubor, například propojené písmo, byly odstraněny.',
   'io.svg.scriptStripped':
     'Skripty a obslužné rutiny událostí byly z importovaného kódu odstraněny.',
+  'io.svg.nestedTooDeep':
+    'Tuto kresbu nelze otevřít: skupiny jsou v ní vnořené do více než {levels} úrovní. V aplikaci, ve které vznikla, některá seskupení zrušte.',
   'io.svg.linkedPictures':
     'Propojené obrázky se nenačítají a zobrazují se prázdné (počet: {count}). Jejich adresy v souboru zůstávají.',
   'io.svg.scriptPreserved':

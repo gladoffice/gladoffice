@@ -291,6 +291,10 @@ export const id = {
     'Rumus direkam — akan disimpan ke file, tetapi hasil di layar mungkin tidak lengkap karena buku kerja besar ini dimuat sebagian secara streaming.',
   appFormulaTooExpensive:
     'Rumus ini mengevaluasi rentang besar per elemen — perhitungannya akan membekukan aplikasi, jadi dibatalkan. Persempit rentang yang dirujuk lalu coba lagi.',
+  appMergeCleared:
+    'Penggabungan hanya mempertahankan nilai pertama. {count, plural, other {# sel}} dikosongkan. Urungkan untuk mengembalikan nilainya.',
+  appMergeClearedNoUndo:
+    'Penggabungan hanya mempertahankan nilai pertama. {count, plural, other {# sel}} dikosongkan. Operasi ini terlalu besar untuk diurungkan.',
   appPivotSheetNoStructural: 'Lembar ini berisi PivotTable — perubahan struktur belum didukung.',
   appPivotSourceNoStructural:
     'PivotTable membaca datanya dari lembar ini — baris, kolom, dan sel tidak dapat disisipkan atau dihapus di sini. Ubah nilai langsung di tempat, atau kerjakan salinannya di lembar lain.',
@@ -1298,6 +1302,12 @@ export const id = {
     'Jika disimpan, buku kerja akan melampaui batas peramban sebesar 256 MiB setelah diekstrak sehingga tidak dapat dibuka kembali.',
   appSaveOverPartLimit:
     'Jika disimpan, buku kerja akan melampaui batas 10.000 bagian di peramban sehingga tidak dapat dibuka kembali.',
+  appCsvSavedUtf8:
+    'Disimpan sebagai UTF-8 karena beberapa karakter tidak dapat ditulis dalam pengodean {encoding}.',
+  appInvalidBytes:
+    'Beberapa byte bukan teks {encoding} dan ditampilkan sebagai �. Penyimpanan pertama akan menanyakan lokasinya, sehingga file asli tetap seperti semula.',
+  appRecoveryTextCut:
+    'Salinan pemulihan hanya menyimpan 32.767 karakter dari satu sel. Simpan file untuk mempertahankan seluruh teks.',
   appCsvOpenedDecimal: 'File dibuka dengan koma sebagai tanda desimal.',
   appCsvOpenSeparators: 'Buka dengan koma sebagai pemisah',
   appCsvReopenAsk: 'Buka kembali file ini? Perubahan yang Anda buat sejak file dibuka akan hilang.',

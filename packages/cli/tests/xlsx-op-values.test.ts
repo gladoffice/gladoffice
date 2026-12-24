@@ -1,0 +1,176 @@
+// SPDX-License-Identifier: Apache-2.0
+// Ops that read a formula's value on a file without stored results, and the merge's cleared
+// cells (docs/spec/sheets-agent.md, Formula values headless).
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
+import { expect, it } from 'vitest'
+import { run, tempDir } from './helpers'
+import { book, cells, part } from './xlsx-helpers'
+
+const SHEET = 'xl/worksheets/sheet1.xml'
+const rows = [
+  ['item', 'qty', 'total'],
+  ['pear', 3, '=B2*2'],
+  ['apple', 1, '=B3*2'],
+  ['apple', 1, '=B4*2'],
+  ['kiwi', 5, '=B5*2'],
+]
+
+async function apply(file: string, ops: unknown[]) {
+  const path = join(tempDir(), 'ops.json')
+  writeFileSync(path, JSON.stringify(ops))
+  return run(['sheet', 'apply', file, '--ops', path, '--json'])
+}
+
+async function applied(file: string, ops: unknown[]) {
+  const r = await apply(file, ops)
+  expect(r.code, r.stdout).toBe(0)
+  return { sheet: await cells(file, SHEET), warnings: JSON.stringify(r.json().warnings ?? []) }
+}
+
+it('removeDuplicates compares and moves the results of formulas', async () => {
+  const file = await book(tempDir(), rows)
+  const op = { op: 'removeDuplicates', range: 'A1:C5', hasHeader: true }
+  const { sheet } = await applied(file, [op])
+  expect(sheet.get('A4')).toEqual({ value: 'kiwi' })
+  expect(sheet.get('C4')).toEqual({ value: 10 })
+  expect(sheet.get('A5')).toBeUndefined()
+  expect(sheet.get('C2')?.formula).toBe('B2*2')
+  // four rows, three totals: only the row whose total repeats goes
+  const byTotal = await book(tempDir(), rows)
+  const kept = (await applied(byTotal, [{ ...op, columns: ['C'] }])).sheet
+  expect(['A2', 'A3', 'A4', 'A5'].map((a) => kept.get(a)?.value)).toEqual([
+    'pear',
+    'apple',
+    'kiwi',
+    undefined,
+  ])
+})
+
+it("a formula's value counts the batch's earlier edits", async () => {
+  const file = await book(tempDir(), rows)
+  const { sheet } = await applied(file, [
+    { op: 'setCell', address: 'B4', value: 7 },
+    { op: 'removeDuplicates', range: 'A1:C5', hasHeader: true, columns: ['C'] },
+  ])
+  expect(sheet.get('A5')).toEqual({ value: 'kiwi' })
+})
+
+it('a filtered copy, a subtotal and a filter read the results of formulas', async () => {
+  const copied = await applied(await book(tempDir(), rows), [
+    { op: 'copyRange', source: 'A1:C5', target: 'E1', filterColumn: 'A', filterValues: ['kiwi'] },
+  ])
+  expect([...copied.sheet].filter(([a]) => a.startsWith('G')).map(([, c]) => c.value)).toContain(10)
+  const totals = await applied(await book(tempDir(), rows), [
+    { op: 'subtotal', range: 'A1:C5', groupBy: 'C', columns: ['B'], function: 'sum' },
+  ])
+  expect(totals.sheet.get('C3')?.value).toBe('6 Total')
+  const file = await book(tempDir(), rows)
+  await applied(file, [
+    { op: 'setFilter', range: 'A1:C5' },
+    {
+      op: 'setFilterCriteria',
+      column: 'C',
+      conditions: { filters: [{ operator: 'greaterThan', value: '5' }] },
+    },
+  ])
+  const xml = await part(file, SHEET)
+  const hidden = [...xml.matchAll(/<row\b[^>]*>/g)].filter(([r]) => /hidden="(1|true)"/.test(r))
+  expect(hidden.map(([r]) => /\br="(\d+)"/.exec(r)![1])).toEqual(['3', '4'])
+})
+
+it('an op that cannot have a value of a formula is refused and writes nothing', async () => {
+  const file = await book(tempDir(), [...rows, ['fig', 0, '=1/B6']])
+  const dedupe = { op: 'removeDuplicates', range: 'A1:C6', hasHeader: true }
+  const error = await apply(file, [dedupe])
+  expect(error.code).toBe(1)
+  expect(error.json().message).toMatch(
+    /no value this op can use for the formulas in C6 \(#DIV\/0!\)/,
+  )
+  const moved = await apply(file, [{ op: 'insertRows', row: 1, count: 1 }, dedupe])
+  expect(moved.code).toBe(1)
+  expect(moved.json().message).toMatch(/send this op in a later batch/)
+  expect((await cells(file, SHEET)).get('A4')).toEqual({ value: 'apple' })
+})
+
+it('mergeCells keeps the first value, clears the others and names them', async () => {
+  const { sheet, warnings } = await applied(await book(tempDir(), rows), [
+    { op: 'mergeCells', range: 'A2:B3' },
+  ])
+  expect(sheet.get('A2')).toEqual({ value: 'pear' })
+  for (const address of ['B2', 'A3', 'B3']) expect(sheet.get(address)?.value ?? null).toBeNull()
+  expect(warnings).toContain('A2:B3 keeps the first value only; cleared B2, A3, B3')
+  // an empty corner takes the value, and nothing is lost
+  const one = await applied(await book(tempDir(), [['a'], [null, 4]]), [
+    { op: 'mergeCells', range: 'A2:B2' },
+  ])
+  expect(one.sheet.get('A2')).toEqual({ value: 4 })
+  expect(one.sheet.get('B2')?.value ?? null).toBeNull()
+  expect(one.warnings).not.toContain('mergeCells')
+})
+
+// AGGREGATE is a function the local engine lacks: IFERROR makes 0 of it there, 1, 2 and 3 in Excel
+it('an op that decides by a formula the engine cannot compute is refused and names the cells', async () => {
+  const file = await book(tempDir(), [
+    ['k', 'n', 't'],
+    ...['a', 'b', 'c'].map((k, i) => [k, 3 - i, `=IFERROR(AGGREGATE(9,0,B${i + 2}:B${i + 2}),0)`]),
+  ])
+  // as Excel saves it: each formula with its result
+  const zip = unzipSync(readFileSync(file))
+  let n = 0
+  zip[SHEET] = strToU8(
+    strFromU8(zip[SHEET]!).replace(/(<\/f>)(<v>[^<]*<\/v>|<v\/>)?/g, () => `</f><v>${3 - n++}</v>`),
+  )
+  writeFileSync(file, zipSync(zip))
+  expect(n).toBe(3)
+  const range = 'A1:C4'
+  const condition = { filters: [{ operator: 'greaterThan', value: '1' }] }
+  const pivot = { rowFields: 'k', values: [{ field: 't', agg: 'sum' }] }
+  for (const ops of [
+    [{ op: 'removeDuplicates', range, hasHeader: true, columns: ['C'] }],
+    [{ op: 'sortRange', range, byColumn: 'C', order: 'asc', hasHeader: true }],
+    [{ op: 'copyRange', source: range, target: 'E1', filterColumn: 'C', filterValues: ['1'] }],
+    [{ op: 'subtotal', range, groupBy: 'C', columns: ['B'], function: 'sum' }],
+    [
+      { op: 'setFilter', range },
+      { op: 'setFilterCriteria', column: 'C', conditions: condition },
+    ],
+    [{ op: 'addPivot', sourceRange: range, targetCell: 'H1', ...pivot }],
+    [{ op: 'addChart', chartType: 'column', dataRange: range, anchorCell: 'H1' }],
+  ]) {
+    const r = await apply(file, ops)
+    expect(r.code, ops.at(-1)!.op).toBe(1)
+    expect(r.json().message, ops.at(-1)!.op).toMatch(/\bC[234]\b/)
+  }
+  // convertToValues keeps such a formula, with its warning
+  const kept = await applied(file, [{ op: 'convertToValues', range: 'C2:C4' }])
+  expect(kept.warnings).toContain('keep their formula (C2, C3, C4)')
+  expect(kept.sheet.get('C2')?.formula).toContain('AGGREGATE')
+})
+
+it('a filter takes the error of a formula as a value like any other', async () => {
+  const file = await book(tempDir(), [...rows, ['fig', 0, '=1/B6']])
+  const hiddenBy = async (criteria: object) => {
+    await applied(file, [
+      { op: 'setFilter', range: 'A1:C6' },
+      { op: 'setFilterCriteria', column: 'C', ...criteria },
+    ])
+    const found = (await part(file, SHEET)).matchAll(/<row\b[^>]*>/g)
+    return [...found].flatMap(([r]) =>
+      /hidden="(1|true)"/.test(r) ? /\br="(\d+)"/.exec(r)![1] : [],
+    )
+  }
+  const over5 = { conditions: { filters: [{ operator: 'greaterThan', value: '5' }] } }
+  expect(await hiddenBy(over5)).toEqual(['3', '4', '6'])
+  expect(await hiddenBy({ values: ['#DIV/0!'] })).toEqual(['2', '3', '4', '5'])
+})
+
+it('mergeCells clears a filled block of 3,000 cells in one step', async () => {
+  const grid = Array.from({ length: 1000 }, (_, i) => [i, i + 1, i + 2])
+  const { sheet, warnings } = await applied(await book(tempDir(), grid), [
+    { op: 'mergeCells', range: 'A1:C1000' },
+  ])
+  expect([...sheet].filter(([, c]) => c.value !== null).map(([a]) => a)).toEqual(['A1'])
+  expect(warnings).toContain('cleared B1, C1, A2, B2, C2 and 2994 more')
+})

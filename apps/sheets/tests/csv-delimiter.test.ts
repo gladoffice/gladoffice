@@ -79,6 +79,12 @@ it('an ambiguous CSV opens with a notice that reopens it the other way', async (
     kind: 'error',
     action: { label: 'Open with commas as separators' },
   })
+  // and so does one with bytes that are no text
+  toasts.length = 0
+  await opener({ ...cut, invalidBytes: 'Big5' }, reopened).handleInspectWorkbook()
+  expect(toasts).toMatchObject([
+    { text: expect.stringMatching(/^Only part.* Some bytes are not Big5 text.* decimal marks\.$/) },
+  ])
   // a plain CSV opens without one
   toasts.length = 0
   await opener({ name: 'Plain.csv', textDelimiter: ',' }, {}).handleInspectWorkbook()

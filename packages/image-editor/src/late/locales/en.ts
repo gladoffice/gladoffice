@@ -291,5 +291,6 @@ export const en = {
   lossComps: 'layer comps',
   lossMotion: 'the video of the motion photo',
   lossHdr: 'Saving leaves out the HDR gain map, so the photo looks less bright on an HDR screen.',
+  restoredFlat: 'Restored from a recovery copy. These adjustment layers are now pixels: {layers}',
   lossColors: 'Colors outside sRGB were converted to sRGB; saving writes the converted colors.',
 }

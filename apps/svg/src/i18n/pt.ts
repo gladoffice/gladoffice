@@ -551,8 +551,12 @@ export default {
   'io.svg.definitionHoisted': '{count} definição(ões) foram movidas para <defs>.',
   'io.svg.cssUnsupported':
     'Regras CSS não compatíveis foram mantidas como uma folha de estilo: {selectors}.',
+  'io.svg.cssStripped':
+    'As partes da folha de estilo carregadas de fora do arquivo, como uma fonte vinculada, foram removidas.',
   'io.svg.scriptStripped':
     'Scripts e manipuladores de eventos foram removidos da marcação importada.',
+  'io.svg.nestedTooDeep':
+    'Não é possível abrir este desenho: os grupos estão aninhados em mais de {levels} níveis. Desagrupe alguns deles no app em que o desenho foi criado.',
   'io.svg.linkedPictures':
     '{count} imagem(ns) vinculada(s) não são carregadas e aparecem vazias. Os endereços continuam no arquivo.',
   'io.svg.scriptPreserved':

@@ -3,12 +3,14 @@
 // The headless markdown editor of the CLI (packages/cli/src/formats/markdown.ts), shared
 // with Code & Text; reading local files stays in the CLI.
 import type { JSONContent } from '@tiptap/core'
-import { withEditor } from './editor'
+import { withEditor, writtenMarkdown } from './editor'
+import type { SourceBlock } from './source-blocks'
 import type { ImageLoader } from './docx'
 import type { DiagramRenderer } from './diagrams-core'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 
 export { parseMarkdown } from './editor'
+export { withSource, type SourceBlock } from './source-blocks'
 export { renderMathInHtml } from './math-html'
 export { mapDocToSaveBlocks } from './docx'
 export type { ImageLoader } from './docx'
@@ -16,8 +18,8 @@ export { DIAGRAM_LANGS, isDiagramLang } from './diagrams-core'
 export type { DiagramBlock, DiagramLang, DiagramRenderer } from './diagrams-core'
 
 /** Serialize the shared schema without mounting authored images or other node views. */
-export function serializeMarkdown(document: JSONContent): Promise<string> {
-  return withEditor(document, 'html', (editor) => editor.getMarkdown())
+export function serializeMarkdown(document: JSONContent, was?: SourceBlock): Promise<string> {
+  return withEditor(document, 'html', (editor) => writtenMarkdown(editor, was))
 }
 
 /**
@@ -36,7 +38,7 @@ export function markdownToDocx(
 
 /** HTML (the docs editor's restricted subset or a plain page body) → GFM. */
 export function htmlToMarkdown(html: string): Promise<string> {
-  return withEditor(html, 'html', (editor) => editor.getMarkdown())
+  return withEditor(html, 'html', (editor) => writtenMarkdown(editor))
 }
 
 /** Markdown, or a document of the shared schema, → an HTML page. */

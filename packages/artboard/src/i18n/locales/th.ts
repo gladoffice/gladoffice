@@ -1519,6 +1519,8 @@ export default {
   'The AI reply had no HTML file.': 'คำตอบจาก AI ไม่มีไฟล์ HTML',
   Gray: 'สีเทา',
   'Dark red': 'สีแดงเข้ม',
+  'The image could not be edited. Check your connection and try again.':
+    'แก้ไขรูปภาพไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง',
   'Could not draw the equation': 'ไม่สามารถวาดสมการได้',
   Hue: 'เฉดสี',
   'Saturation {s}%, brightness {v}%': 'ความอิ่มตัว {s}% ความสว่าง {v}%',

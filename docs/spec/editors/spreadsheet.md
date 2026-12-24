@@ -27,7 +27,8 @@ Part of [editors.md](../editors.md).
   an untouched cell must not lose text. Where it becomes an `.xlsx`, whose cells hold no
   more, the repair that ends every save cuts it at 32,767 characters (architecture.md, Office
   compatibility on save); the app says so until a save that said it is written, the
-  CLI warns `cell_text_cut`.
+  CLI warns `cell_text_cut`. A CSV's recovery copy is such an `.xlsx` and is cut as well: the
+  first one says so, and that a save keeps the whole text.
   An edited cell saves the cut text it shows.
   Acceptance (Rust): `oversized_shared_strings_are_cut_to_excels_cell_limit`,
   `cells_naming_one_shared_string_share_its_text_and_runs`,
@@ -111,6 +112,21 @@ text over 32,767 characters is cut and said once when it becomes an .xlsx`;
 and apart, and the cache says it holds long text`; (browser,
   `e2e/web/sheets-duplicate-filtered.spec.ts`) `a duplicated sheet with a 25-character name saves
 and opens again`.
+
+- **Merging cells (decision 2026-12-24):** Merge & Center, Merge Across and Merge Cells keep the
+  first value of each merged range, in its corner, and clear the others, as Excel does. When a
+  command clears at least one filled cell (a value or a formula; an empty text and a format are
+  none), one notice says how many and that Undo brings them back, or that the change is too large
+  to undo. There is no dialog, and no notice when nothing is lost, on Undo or on Redo. Every way
+  in merges through `mergeRange` (`apps/sheets/src/renderer/workbook-ops.ts`), which counts the
+  filled cells before and after, so a refused merge says nothing. In a workbook that streams, only
+  the cells loaded so far are counted. The assistant's result: sheets-agent.md, Edits and undo.
+  Acceptance (`apps/sheets/tests/merge-notice.test.ts`): `merge:center says once how many cells it
+cleared, and Undo brings them back` (also `merge:cells`), `Merge Across counts the cells of all its
+rows in one notice`, `one cleared cell is said in the singular, and a formula counts whatever it
+shows`, `merge:center says nothing when no value is lost` (also `cells`, `across`), `a merge that is
+refused says nothing about cleared cells`, `a merge too large for the undo history does not promise
+Undo`.
 
 - **Closing a workbook (2026-12-15):** the editor disposes Univer through one helper
   (`disposeUniver`, `apps/sheets/src/renderer/univer-dispose.ts`, which the Sheets tests
@@ -668,7 +684,7 @@ last column (XFD) are LET names, not a column range`.
   1.87e-8 under ten decimals is 0.0000000187), `#` decimals dropping their trailing zeros
   (3174499.9999999995 under `#0.#################` is `3174500.`, the point kept as Excel
   keeps it), a scientific pattern rounds its mantissa the same way (1035 under `0.00E+00` is
-  `1.04E+03`, in `TEXT` too), and elapsed seconds (`[s]`) count as a duration; an extended LCID's numeral shape (`[$-NNCCLLLL]`, NN
+  `1.04E+03`, in `TEXT` too, and in the section of the value's sign), and elapsed seconds (`[s]`) count as a duration; an extended LCID's numeral shape (`[$-NNCCLLLL]`, NN
   02 to 10) gives that script's digits (123 under `[$-3000401]0` is U+0661 U+0662 U+0663;
   Persian 03 under an Arabic locale is the Eastern Arabic digits, as LibreOffice reads it); a
   `[$-411]` date spells out the Japanese era (`g` its letter, `gg` its first character, `ggg`
@@ -1021,14 +1037,27 @@ without a change never changes the cell`, `an edit in the cell editor`;
 typing, Ctrl+Enter and Replace All`.
   - **CSV and TSV Save** (owner decision, 2026-10-27). Opening either keeps its
     id, name and file handle. Save and Ctrl/Command+S write that format through the
-    shell, in place wherever XLSX can save in place. Reuse Export CSV/TSV: active
-    sheet display values, comma for CSV or tab for TSV, UTF-8 BOM, CRLF rows and the
-    existing quoting rules. The full-load and text-size limits are those of Export.
+    shell, in place wherever XLSX can save in place. Reuse Export CSV/TSV: the active
+    sheet's display values, with Export's full-load and text-size limits.
+    - **As the file is written** (2026-12-24; `csvForm` in `csv-source.ts`, `web/text-save.ts`).
+      A save in the file's own format, Save As under another name and an outside agent's save
+      too, keeps its separator, its `sep=` line, its line end (the first one in the file, for
+      every row), whether a line end closes it, its encoding and its byte-order mark. An edited
+      field is quoted where its own was without need, a new row's where the last row's is, and
+      every field where the file quotes all. A short row stays short, and blank last rows and columns stay. An edited
+      number takes the decimal the file was opened with; where that is not the Region's, a formatted
+      number is written in full and a date as ISO 8601, as the format would draw the Region's marks.
+      Text the encoding cannot hold is saved as UTF-8 with a byte-order mark, and a notice says
+      so. A file of plain ASCII states no encoding: with its first other character it is saved
+      with a byte-order mark, as Excel reads it wrong without one; a UTF-8 file that already
+      held such characters without a mark stays without one. An export, a save in another format, and the copy of a file larger than a sheet are
+      written as Export writes: the Region's separator or the tab, UTF-8 with a byte-order mark
+      and CR LF.
     - **Never less than the file had.** A cell nobody changed is written as the file had it
       (`1.50`, `1e5`, `2024-01-05`, a CR LF inside quotes): the tab hands its opened text to the
       writer. A cell is untouched exactly when it equals the cell its field opens as (value, type,
       rich text, number format, no formula), made by the load's own `constantCell`
-      (`csv-source.ts`). Not when the file was opened with another decimal than the save writes.
+      (`csv-source.ts`), read with the file's decimal.
       A cell keeps its text where it goes: the edit journal lists the rows and columns inserted,
       deleted and moved and the rows sorted since the file opened (`cell-moves.ts`), which gives
       the field to compare with. The list only chooses that field, so an entry it lacks costs the
@@ -1039,10 +1068,8 @@ typing, Ctrl+Enter and Replace All`.
       the column's width: a General number in full (15 significant digits, whole numbers whole),
       no `####` and no `*x` fill. Text comes from `cellText` (JSON too): the value, line breaks
       included, or the rich text as it shows.
-    - What an untouched file does not get back: quotes a field did not need, LF row ends (written
-      as CR LF), a `sep=` line, and rows of unequal length or blank last rows and columns, since
-      the sheet's used range is written as a rectangle.
-    - A file with more rows or columns than a sheet holds makes the first Save a Save As
+    - A file with more rows or columns than a sheet holds, or with bytes that are not valid in its
+      encoding (said at opening; conversions.md, Text encodings), makes the first Save a Save As
       (shell.md, A file that must not be saved over); an outside agent's `document_save` of it is
       refused, as for JSON (conversions.md, 6). So does a tab restored from its recovery copy, a
       workbook that knows neither the file's own texts nor the rows left out.
@@ -1051,9 +1078,12 @@ edited`, `a file keeps its own delimiter rules: TSV, and a new row and column`, 
 keeps its text, its line breaks and its whole number`, `any mix of inserts, deletes, moves, sorts
 and edits writes each cell as its own field`, `a wrapped cell with line breaks saves its
 text: moved, edited, or a formula result`, `random files come back byte for byte, and
-one edit changes one field`; (E2E, `sheets-csv-save.spec.ts`) `CSV Save keeps the text of cells
+one edit changes one field`, the group `a saved CSV is written as its file is`;
+      (`web-bridge.test.ts`) `a saved CSV keeps its encoding and byte-order mark, and says when it
+cannot`, `a CSV of plain ASCII gets a byte-order mark with its first other character`; (E2E, `sheets-csv-save.spec.ts`) `CSV Save keeps the text of cells
 whose row was sorted or whose neighbour was deleted`; (`web-bridge.test.ts`) `a CSV with
-more rows than a sheet holds is never saved over unasked`.
+more rows than a sheet holds is never saved over unasked`, `a CSV with bytes that are no text
+says so and is never saved over unasked`.
     - A single sheet containing plain values saves without a warning. More than
       one sheet, formulas, cell/row/column styles or number formats, merges, notes,
       charts/pictures/shapes, conditional formatting, validation, tables, filters,

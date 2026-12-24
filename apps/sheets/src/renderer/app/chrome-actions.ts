@@ -2,7 +2,6 @@
 // Modified by GladOffice.
 import type { RefObject, Dispatch, SetStateAction } from 'react'
 import { EditorNotReadyError } from '@gladoffice/platform'
-import { regionFormats } from '@gladoffice/sheets-core/region-formats'
 import type { ChromeActions } from '../../chrome/types'
 import { afterFullLoad } from '../after-full-load'
 import { liveDelimitedSaveWouldLose } from '../delimited-save'
@@ -178,15 +177,15 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
           .getActiveWorkbook()
           ?.getActiveSheet()
           ?.getSheetId()
-        // read with another decimal than the save writes, its fields would mix the two
-        const same = !file?.textDecimal || file.textDecimal === regionFormats().decimal
-        const field =
-          source !== undefined && file?.textDelimiter && same
-            ? (await import('../csv-source')).csvSourceField(source, file.textDelimiter, () =>
-                state?.editJournal.cellMoves.get(sheetId ?? ''),
+        const form =
+          source !== undefined && file?.textDelimiter
+            ? (await import('../csv-source')).csvForm(source, file, format, () =>
+                sheetId === file.sheets[0]?.id
+                  ? (state?.editJournal.cellMoves.get(sheetId ?? '') ?? [])
+                  : undefined,
               )
             : undefined
-        return activeSheetCsvRequest(context, format, field)
+        return activeSheetCsvRequest(context, format, form)
       }),
     htmlExportRequest: async () =>
       (await import('../table-export')).workbookHtmlRequest(csvExportContext()),

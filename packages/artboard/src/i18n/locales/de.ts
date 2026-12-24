@@ -1529,6 +1529,8 @@ export default {
   'The AI reply had no HTML file.': 'Die KI-Antwort enthielt keine HTML-Datei.',
   Gray: 'Grau',
   'Dark red': 'Dunkelrot',
+  'The image could not be edited. Check your connection and try again.':
+    'Das Bild konnte nicht bearbeitet werden. Prüfen Sie die Verbindung und versuchen Sie es erneut.',
   'Could not draw the equation': 'Die Formel konnte nicht gezeichnet werden',
   Hue: 'Farbton',
   'Saturation {s}%, brightness {v}%': 'Sättigung {s} %, Helligkeit {v} %',
