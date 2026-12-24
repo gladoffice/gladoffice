@@ -61,28 +61,37 @@
       language,
     ]
     const collapseUnchanged = {}
-    // one column where the preview stacks too (code.css)
-    const view = matchMedia('(max-width: 720px)').matches
-      ? new EditorView({
-          parent: host,
-          doc: after,
-          extensions: [
-            ...extensions,
-            unifiedMergeView({ original: before, mergeControls: false, collapseUnchanged }),
-          ],
-        })
-      : new MergeView({
-          parent: host,
-          a: { doc: before, extensions },
-          b: { doc: after, extensions },
-          collapseUnchanged,
-        })
+    // one column where the preview stacks too (code.css), following the window's width
+    const narrow = matchMedia('(max-width: 720px)')
+    const build = () =>
+      narrow.matches
+        ? new EditorView({
+            parent: host,
+            doc: after,
+            extensions: [
+              ...extensions,
+              unifiedMergeView({ original: before, mergeControls: false, collapseUnchanged }),
+            ],
+          })
+        : new MergeView({
+            parent: host,
+            a: { doc: before, extensions },
+            b: { doc: after, extensions },
+            collapseUnchanged,
+          })
+    let view = build()
+    const relayout = () => {
+      view.destroy()
+      view = build()
+    }
+    narrow.addEventListener('change', relayout)
     // Escape closes while focus is in the pane, never another tab's
     const escape = (event: KeyboardEvent) => event.key === 'Escape' && onClose()
     root.addEventListener('keydown', escape)
     close.focus()
     return () => {
       root.removeEventListener('keydown', escape)
+      narrow.removeEventListener('change', relayout)
       view.destroy()
     }
   })

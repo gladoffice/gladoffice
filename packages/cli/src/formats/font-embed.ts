@@ -3,7 +3,7 @@
  * Font embedding from the command line (docs/spec/font-embedding.md, 6): `--embed-fonts`
  * on the commands that write docx, pptx, .gladdoc or .glad, and the `fonts` field of
  * `docs read`, `slides read` and `design read`. The readers here are small XML walks over the
- * saved file (a docx's runs are walked by Docs' own `docxFontUses`, a `.glad` is read by the
+ * saved file (a docx's runs are walked by Docs' own `docxFontScan`, a `.glad` is read by the
  * editor's own reader, then walked): the families it
  * names with the characters each style draws,
  * the faces it already embeds and its stored setting. The status logic and the faces come
@@ -57,6 +57,8 @@ interface FileFonts {
   setting: FontEmbedSetting
   /** the families the file embeds faces for now */
   embedded: string[]
+  /** a docx's charset by family, from the same walk as `uses` (font-embedding.md, 5) */
+  charsets?: Map<string, string>
 }
 
 /** The `fonts` field of a read: each family's status, whether it is embedded now, the setting. */
@@ -126,7 +128,7 @@ export async function embedFontsInto(
   const { embedFaces } = await fontCore()
   const { faces, kept } = await embedFaces(file.uses, file.stored, setting)
   const write = await writer(target)
-  const out = await write(bytes, faces, setting)
+  const out = await write(bytes, faces, setting, file.charsets)
   if (kept.length)
     ctx.warn({
       code: 'fonts_kept',
@@ -139,6 +141,7 @@ type FontWriter = (
   file: Uint8Array,
   faces: EmbedFace[],
   setting: FontEmbedSetting,
+  charsets?: Map<string, string>,
 ) => Uint8Array | Promise<Uint8Array>
 
 /**
@@ -247,13 +250,15 @@ async function readDocx(zip: JSZip, bytes: Uint8Array): Promise<FileFonts> {
   )
   const embedded = [...new Set(stored.map((face) => face.family))]
   // Docs' own walk: every slot of every run, so the CLI embeds what a Docs save would
-  const { docxFontUses } = await import('@gladoffice/docs-core/font-embed/docx-font-uses')
+  const { docxFontScan } = await import('@gladoffice/docs-core/font-embed/docx-font-uses')
+  // the walk reads XML parts only: pictures and fonts stay compressed
+  const { uses, charsets } = docxFontScan(
+    unzipSync(bytes, { filter: (file) => /\.(?:xml|rels)$/i.test(file.name) }),
+    embedded,
+  )
   return {
-    // the walk reads XML parts only: pictures and fonts stay compressed
-    uses: docxFontUses(
-      unzipSync(bytes, { filter: (file) => /\.(?:xml|rels)$/i.test(file.name) }),
-      embedded,
-    ),
+    uses,
+    charsets,
     stored,
     setting: embed
       ? {

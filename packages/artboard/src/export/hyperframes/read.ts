@@ -24,7 +24,12 @@ import {
   sceneLength,
   VIDEO_MAX,
 } from '../../video/model'
-import { MAX_KEYFRAMES, keyframesParam, type Keyframe } from '../../animation/effects/keyframes'
+import {
+  KEYFRAME_REST,
+  MAX_KEYFRAMES,
+  keyframesParam,
+  type Keyframe,
+} from '../../animation/effects/keyframes'
 import type { ClipTime } from './clips'
 
 export { clipsOf, resolveClipTimes, type ClipTime } from './clips'
@@ -116,12 +121,13 @@ function deg(v: string): number | null {
   }
 }
 
-type Move = Partial<Pick<Keyframe, 'x' | 'y' | 'scale' | 'rotate'>>
+type Move = Partial<Pick<Keyframe, 'x' | 'y' | 'scale' | 'rotate' | 'skewX' | 'skewY'>>
 
 /**
- * A CSS `transform` as a move, a scale and a turn (in the order CSS writes them, which
- * keyframes of these four keep only when translate comes first); null when it holds a
- * function the keyframes effect cannot play (skew, 3-D turns, matrix, a non-uniform scale)
+ * A CSS `transform` as a move, a scale, a turn and a skew (in the order CSS writes them, which
+ * keyframes of these keep only when translate comes first and skew last, where the player
+ * draws it); null when it holds a function the keyframes effect cannot play (3-D turns,
+ * matrix, a non-uniform scale, a skew before another function or a skew pair)
  */
 export function parseTransform(text: string, box: { width: number; height: number }): Move | null {
   const out: Move = {}
@@ -134,7 +140,18 @@ export function parseTransform(text: string, box: { width: number; height: numbe
     const fn = m[1]!.toLowerCase()
     const args = m[2]!.split(/\s*,\s*|\s+/).filter(Boolean)
     const len = (i: number, basis: number) => (args[i] === undefined ? 0 : px(args[i]!, basis))
-    if (fn === 'translate' || fn === 'translate3d') {
+    const skewed = out.skewX !== undefined || out.skewY !== undefined
+    if (skewed && !fn.startsWith('skew')) return null
+    if (fn === 'skew' || fn === 'skewx' || fn === 'skewy') {
+      const a = deg(args[0] ?? '')
+      const b = fn === 'skew' && args[1] !== undefined ? deg(args[1]) : 0
+      if (a === null || b === null) return null
+      const [x, y] = fn === 'skewy' ? [0, a] : [a, b]
+      // skewX(a) then skewY(b) is a single skew only when one of them is 0
+      if (skewed && (fn === 'skew' || ((out.skewX || out.skewY) && (x || y)))) return null
+      if (fn !== 'skewy') out.skewX = (out.skewX ?? 0) + x
+      if (fn !== 'skewx') out.skewY = (out.skewY ?? 0) + y
+    } else if (fn === 'translate' || fn === 'translate3d') {
       const x = len(0, box.width)
       const y = len(1, box.height)
       if (x === null || y === null || (fn === 'translate3d' && len(2, 0))) return null
@@ -174,8 +191,95 @@ const MOTION_PROPS = new Set([
   'translate',
   'scale',
   'rotate',
+  'filter',
+  'clip-path',
   'animation-timing-function',
 ])
+
+type Grade = Partial<Pick<Keyframe, 'blur' | 'brightness' | 'saturate'>>
+type Clip = Partial<Pick<Keyframe, 'inset' | 'round'>>
+
+/** the fields a `clip-path` value may set, at rest */
+const CLIP_REST = { inset: [0, 0, 0, 0], round: 0 }
+
+/** a number or a % as a factor; an empty argument is 1 */
+const factor = (v: string): number | null => {
+  const m = /^(\d*\.?\d+)(%)?$/.exec(v.trim() || '1')
+  return m ? Number(m[1]) / (m[2] ? 100 : 1) : null
+}
+
+/**
+ * A `filter` of `blur()`, `brightness()` and `saturate()`, each at most once (blur, a
+ * multiply and a colour matrix: the player's order gives the same picture); null for
+ * anything else
+ */
+function gradeOf(value: string): Grade | null {
+  if (/^\s*none\s*$/i.test(value)) return {}
+  const out: Grade = {}
+  const re = /([a-z-]+)\(([^)]*)\)/gi
+  let m: RegExpExecArray | null
+  let seen = ''
+  while ((m = re.exec(value))) {
+    seen += m[0]
+    const fn = m[1]!.toLowerCase()
+    if (fn !== 'blur' && fn !== 'brightness' && fn !== 'saturate') return null
+    if (out[fn] !== undefined) return null
+    const n = fn === 'blur' ? px(m[2]!.trim() || '0', 0) : factor(m[2]!)
+    if (n === null || n < 0) return null
+    out[fn] = n
+  }
+  if (!seen || value.replace(/\s+/g, '') !== seen.replace(/\s+/g, '')) return null
+  return out
+}
+
+/**
+ * A `clip-path` `inset()` as % of the box per side, and its one px radius; null for
+ * anything else
+ */
+function clipOf(value: string, box: { width: number; height: number }): Clip | null {
+  if (/^\s*none\s*$/i.test(value)) return {}
+  const m = /^\s*inset\(([^)]*)\)\s*$/i.exec(value)
+  const all = m?.[1]!.trim().split(/\s+/)
+  if (!all) return null
+  const at = all.indexOf('round')
+  const args = at < 0 ? all : all.slice(0, at)
+  const radius = at < 0 ? [] : all.slice(at + 1)
+  if (!args.length || args.length > 4 || radius.length > (at < 0 ? 0 : 1)) return null
+  let round: number | undefined
+  if (at >= 0) {
+    const r = /%/.test(radius[0] ?? '%') ? null : px(radius[0]!, 0)
+    if (r === null || r < 0) return null
+    round = r
+  }
+  const [t, r = t, b = t, l = r] = args as [string, ...string[]]
+  const out: number[] = []
+  for (const [v, basis] of [
+    [t, box.height],
+    [r, box.width],
+    [b, box.height],
+    [l, box.width],
+  ] as const) {
+    const n = px(v!, basis)
+    if (n === null || basis <= 0) return null
+    out.push(Math.round((n / basis) * 1e5) / 1e3)
+  }
+  return { inset: out as Keyframe['inset'], ...(round !== undefined ? { round } : {}) }
+}
+
+/**
+ * The keyframes that hold a transform, filter or clip value get the fields another keyframe's
+ * names and theirs leaves out at rest, as CSS reads a value that leaves them out; a field the
+ * keyframe has already (its transform's, or its own `translate`, `scale` or `rotate`) stays
+ */
+function fillRest(parts: Map<Keyframe, Record<string, unknown>>, rest: Record<string, unknown>) {
+  const named = new Set([...parts.values()].flatMap((p) => Object.keys(p)))
+  for (const [k, p] of parts)
+    for (const key of named) {
+      if (k[key as keyof Keyframe] !== undefined) continue
+      const v = p[key] ?? rest[key]
+      Object.assign(k, { [key]: Array.isArray(v) ? [...v] : v })
+    }
+}
 
 /**
  * A `@keyframes` rule as the keyframes effect's keyframes, with the properties it moves
@@ -187,6 +291,9 @@ export function cssKeyframes(
 ): { list: Keyframe[]; unsupported: string[] } {
   const unsupported = new Set<string>()
   const list: Keyframe[] = []
+  const moves = new Map<Keyframe, Move>()
+  const grades = new Map<Keyframe, Grade>()
+  const clips = new Map<Keyframe, Clip>()
   for (const f of [...frames].sort((a, b) => a.offset - b.offset)) {
     const k: Keyframe = { offset: f.offset }
     for (const [prop, value] of Object.entries(f.style)) {
@@ -199,7 +306,7 @@ export function cssKeyframes(
         if (Number.isFinite(n)) k.opacity = Math.min(1, Math.max(0, n))
       } else if (prop === 'transform') {
         const move = parseTransform(value, box)
-        if (move) Object.assign(k, move)
+        if (move) moves.set(Object.assign(k, move), move)
         else unsupported.add('transform')
       } else if (prop === 'translate') {
         const [x = '0', y = '0'] = value.trim().split(/\s+/)
@@ -216,10 +323,21 @@ export function cssKeyframes(
         const a = value.trim() === 'none' ? 0 : deg(value)
         if (a === null) unsupported.add(prop)
         else k.rotate = a
+      } else if (prop === 'filter') {
+        const grade = gradeOf(value)
+        if (grade) grades.set(k, grade)
+        else unsupported.add(prop)
+      } else if (prop === 'clip-path') {
+        const clip = clipOf(value, box)
+        if (clip) clips.set(k, clip)
+        else unsupported.add(prop)
       } else if (prop === 'animation-timing-function') k.ease = value.trim()
     }
     list.push(k)
   }
+  fillRest(moves, KEYFRAME_REST)
+  fillRest(grades, KEYFRAME_REST)
+  fillRest(clips, CLIP_REST)
   return { list, unsupported: [...unsupported] }
 }
 

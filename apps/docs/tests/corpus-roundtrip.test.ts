@@ -141,6 +141,22 @@ it('the corpus edits deleted text and preserves an orphan field separator’s em
   expect(outcome.edited).toEqual([])
 })
 
+it('the corpus counts a deleted tab or break as deleted, so a save that makes it live fails', async () => {
+  const deleted =
+    '<w:p><w:r><w:t>a</w:t></w:r><w:del w:id="1" w:author="A"><w:r><w:tab/><w:br/></w:r></w:del></w:p>'
+  const live = '<w:p><w:r><w:t>a</w:t></w:r><w:r><w:tab/><w:br/></w:r></w:p>'
+  expect(partText(deleted)).toBe('a')
+  expect(partText(deleted, true)).toBe('\t\n')
+  const [original, dropped] = await Promise.all(
+    [deleted, live].map(async (bodyXml) => buildDocx({ bodyXml })),
+  )
+  expect(compare(unzipSync(original!), unzipSync(dropped!), '')).toContain('deleted text changed')
+  // and Docs' own save keeps the deletion, unedited and after an edit in its paragraph
+  const outcome = await roundTrip('deleted-tab.docx', original!)
+  expect(outcome.unchanged).toEqual([])
+  expect(outcome.edited).toEqual([])
+})
+
 it('the corpus distinguishes an empty typing paragraph from added body content', () => {
   const part = (body: string) => ({
     'word/document.xml': new TextEncoder().encode(

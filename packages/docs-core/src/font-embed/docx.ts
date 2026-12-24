@@ -21,7 +21,7 @@ import {
 } from '@gladoffice/platform/font-embed'
 import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from 'fflate'
 import { withCodePageBit } from '@gladoffice/fonts/sfnt'
-import { chooseCharset, declaredCodePages, faceClass } from './docx-charset'
+import { chooseCharset, declaredCodePages, faceClass, type Charset } from './docx-charset'
 import {
   docxFamilyCharsets,
   docxMainPart,
@@ -354,11 +354,13 @@ function freshId(used: Set<string>): string {
  * none otherwise). Slots of faces no longer written lose their relationships and parts;
  * a face marked `stored` keeps its part and key when the file has it under its family and
  * style. A package that already holds exactly this is returned as it was, byte for byte.
+ * `charsets` is `docxFontScan`'s, when the caller has walked the runs already.
  */
 export async function embedDocxFonts(
   docx: Uint8Array,
   faces: readonly EmbedFace[],
   setting: FontEmbedSetting,
+  charsets?: Map<string, Charset | 'other'>,
 ): Promise<Uint8Array> {
   const pkg = openPackage(docx)
   const { parts } = pkg
@@ -366,7 +368,7 @@ export async function embedDocxFonts(
   const wanted = new Map<string, EmbedFace>()
   if (setting.embed) for (const face of faces) wanted.set(`${face.style}\u0000${face.family}`, face)
   const oldTable = pkg.fontTable && parts[pkg.fontTable] ? strFromU8(parts[pkg.fontTable]) : ''
-  const classes = fontClasses(parts, wanted, oldTable)
+  const classes = fontClasses(parts, wanted, oldTable, charsets)
   const slots = readSlots(pkg)
   const keep = new Set<Slot>()
   const add: EmbedFace[] = []
@@ -496,10 +498,11 @@ function fontClasses(
   parts: DocxParts,
   wanted: Map<string, EmbedFace>,
   oldTable: string,
+  charsets?: Map<string, Charset | 'other'>,
 ): Map<string, FontClass> {
   const out = new Map<string, FontClass>()
   if (!wanted.size) return out
-  const wants = docxFamilyCharsets(parts)
+  const wants = charsets ?? docxFamilyCharsets(parts)
   const faces = [...wanted.values()]
   for (const family of new Set(faces.map((face) => face.family))) {
     const own = faces.filter((face) => face.family === family)

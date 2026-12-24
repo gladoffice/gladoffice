@@ -849,7 +849,11 @@ undoable step. `ACCOMPANIMENT_STYLES` and `accompanimentStyleOps(doc, style)` li
   the band (a pad alone) is refused, saying so, so no empty undo step is kept. Other sections and the defaults are untouched.
   A song whose Form, arranged as Play arranges it, holds no note and no accompaniment event
   is silent for Play and audio export (Transport, `isSilent`): a bar override added back
-  after No accompaniment sounds, a section left out of the Form does not.
+  after No accompaniment sounds, a section left out of the Form does not. A score with a
+  written note answers without arranging; an accompaniment-only one is arranged once on the
+  main thread at its first Play after an edit. That costs 5–9 ms for 1,024 bars and seven
+  tracks (measured 2026-12-10, load ~60), so Play does not share the render Worker's
+  arrangement: the Worker protocol would change for no felt gain.
 - **Tracks tab**: an **Accompaniment style** select (`accompanimentStyle`) above Mix for,
   its first option "Choose a style…" (`chooseStyle`), then No accompaniment (`style_none`)
   and the styles that fit (`style_<id>`); choosing one

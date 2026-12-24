@@ -22,7 +22,7 @@ type Entries = Record<string, Uint8Array>
  * floating drawings after its text.
  */
 export function partText(xml: string, deleted = false): string {
-  if (deleted && !xml.includes('<w:delText')) return ''
+  if (deleted && !xml.includes('<w:del')) return ''
   const body = xml.replace(/<mc:Fallback\b[\s\S]*?<\/mc:Fallback>/g, '')
   // xml:space="preserve" on the part's root covers every w:t without its own
   const preserve = /^(?:<\?[^>]*\?>\s*)?<[^>]*\bxml:space="preserve"/.test(body)
@@ -42,8 +42,10 @@ export function partText(xml: string, deleted = false): string {
 function runText(xml: string, preserveAll: boolean, deleted: boolean): string {
   let out = ''
   let font = ''
+  // inside a w:del, a tab or break is deleted text too (a save that drops the w:del makes it live)
+  let inDel = 0
   for (const m of xml.matchAll(
-    /<w:(t|delText)(\s[^>]*)?>([^<]*)<\/w:\1>|<w:tab\s*\/>|<w:(?:br|cr)\b[^>]*\/>|<w:r(?:\s[^>]*)?>|<w:rFonts\b[^>]*>/g,
+    /<w:(t|delText)(\s[^>]*)?>([^<]*)<\/w:\1>|<w:tab\s*\/>|<w:(?:br|cr)\b[^>]*\/>|<w:r(?:\s[^>]*)?>|<w:rFonts\b[^>]*>|<w:del\b[^>]*>|<\/w:del>/g,
   )) {
     if (m[0].startsWith('<w:rFonts')) {
       font = /\bw:ascii="([^"]+)"/.exec(m[0])?.[1] ?? ''
@@ -53,8 +55,16 @@ function runText(xml: string, preserveAll: boolean, deleted: boolean): string {
       font = ''
       continue
     }
+    if (m[0] === '</w:del>') {
+      inDel = Math.max(0, inDel - 1)
+      continue
+    }
+    if (m[0].startsWith('<w:del') && m[1] === undefined) {
+      if (!m[0].endsWith('/>')) inDel += 1
+      continue
+    }
     if (m[3] === undefined) {
-      if (deleted) continue
+      if (deleted !== inDel > 0) continue
       out += m[0].startsWith('<w:tab') ? '\t' : '\n'
       continue
     }

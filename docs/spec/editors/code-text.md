@@ -225,7 +225,9 @@ document renamed with an extension keeps that name`.
 
   The diff is CodeMirror's merge view (`@codemirror/merge`, MIT, loaded on first use with its
   pane, `apps/code/src/DiffView.svelte`; kindBuild `onUseAfterOpen`): side by side, or one
-  column with the removed lines inline on a window 720 px wide or less; unchanged stretches
+  column with the removed lines inline on a window 720 px wide or less, switching when the
+  window is resized across that width (`the diff view follows the window across 720 px`,
+  `apps/code/tests/diff.test.ts`); unchanged stretches
   fold; added and removed lines take the theme's `--success-bg` and `--danger-bg`. Both sides
   are read-only snapshots taken when it opens; the bar above names both sides and has a
   **Close** button (Escape closes too), and equal texts say "No differences." There is no

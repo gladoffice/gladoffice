@@ -71,6 +71,15 @@ it('metres and feet convert, as a measuring unit (PDF Measure › Calibrate)', (
   expect(parseUnitValue('1米', 'cm')).toBe(100)
 })
 
+it('scientific notation is a number, as a number field took it (PDF Measure)', () => {
+  expect(parseUnitValue('1e-2', 'm')).toBe(0.01)
+  expect(parseUnitValue('2.5E3 mm', 'm')).toBe(2.5)
+  expect(parseUnitValue('1e5', '')).toBe(100000)
+  // an `e` that starts a unit stays the unit
+  expect(parseUnitValue('1em', 'em')).toBe(1)
+  expect(parseUnitValue('1e', 'pt')).toBeNull()
+})
+
 it('converts between units and formats a value', () => {
   expect(convertUnit(72, 'pt', 'in')).toBe(1)
   expect(convertUnit(96, 'px', 'pt')).toBe(72)

@@ -18,22 +18,22 @@ struct Saved {
 
 /// The first of these folders that exists, in this order; `current` is a file, so its folder
 /// counts. A relative path is never used: it would name a folder of the app's working folder.
-/// Documents and home are looked up only when every folder before them failed (a Documents
-/// folder redirected to a network share can take long to resolve), and a folder whose name
-/// is not Unicode is skipped (the Linux dialog could not start in it).
+/// The last folder's record, Documents and home are each looked up only when every folder
+/// before them failed (a roaming config folder or a Documents folder redirected to a network
+/// share can take long to resolve), and a folder whose name is not Unicode is skipped (the
+/// Linux dialog could not start in it).
 fn choose(
     current: Option<&Path>,
-    last: Option<&Path>,
+    last: impl FnOnce() -> Option<PathBuf>,
     documents: impl FnOnce() -> Option<PathBuf>,
     home: impl FnOnce() -> Option<PathBuf>,
 ) -> Option<PathBuf> {
     let usable = |folder: &Path| folder.is_absolute() && folder.to_str().is_some() && folder.is_dir();
     current
         .and_then(Path::parent)
-        .into_iter()
-        .chain(last)
-        .find(|folder| usable(folder))
+        .filter(|folder| usable(folder))
         .map(Path::to_path_buf)
+        .or_else(|| last().filter(|folder| usable(folder)))
         .or_else(|| documents().filter(|folder| usable(folder)))
         .or_else(|| home().filter(|folder| usable(folder)))
 }
@@ -134,8 +134,13 @@ pub fn start_in(
     current: Option<&str>,
     name: Option<&str>,
 ) -> Option<PathBuf> {
-    let current = current.filter(|current| local_hint(current, cfg!(windows)) && grants.holds(current));
-    start_from(app, current, name)
+    start_from(app, file_hint(current, |path| grants.holds(path)), name)
+}
+
+/// The page's hint, only when its text is a local absolute path that `holds` (an exact grant):
+/// no file system call before that, as asking about a network path could contact its server.
+fn file_hint(current: Option<&str>, holds: impl Fn(&str) -> bool) -> Option<&str> {
+    current.filter(|current| local_hint(current, cfg!(windows)) && holds(current))
 }
 
 /// Where the folder dialog for Keep history in a folder… starts: beside `document`. Its path
@@ -154,8 +159,8 @@ fn document_hint(document: &str, windows: bool, holds: impl Fn(&str) -> bool) ->
 }
 
 fn start_from(app: &dyn Host, current: Option<&str>, name: Option<&str>) -> Option<PathBuf> {
-    let last = file(app).and_then(|file| read(&file));
-    let folder = choose(current.map(Path::new), last.as_deref(), || app.documents_dir(), || app.home_dir())?;
+    let last = || file(app).and_then(|file| read(&file));
+    let folder = choose(current.map(Path::new), last, || app.documents_dir(), || app.home_dir())?;
     clear_of_name(folder, name, cfg!(target_os = "macos"))
 }
 
@@ -216,7 +221,7 @@ mod tests {
         documents: Option<&Path>,
         home: Option<&Path>,
     ) -> Option<PathBuf> {
-        choose(current, last, || documents.map(Path::to_path_buf), || home.map(Path::to_path_buf))
+        choose(current, || last.map(Path::to_path_buf), || documents.map(Path::to_path_buf), || home.map(Path::to_path_buf))
     }
 
     #[test]
@@ -234,6 +239,20 @@ mod tests {
         assert!(document_hint("/work", false, granted));
         assert!(!document_hint("/other/Report.gladdoc", false, granted));
         assert!(!document_hint("//work/Report.gladdoc", false, |_| true));
+    }
+
+    #[test]
+    fn a_hint_that_is_not_granted_itself_is_dropped() {
+        let scratch = Scratch::new();
+        let package = scratch.folder("Book.gladsheet");
+        let (today, inner) = (scratch.folder("notes").join("today.md"), package.join("body.gdt"));
+        let mut granted = crate::GrantedPaths::default();
+        granted.grant_folder(package.to_str().unwrap());
+        for hint in [&today, &inner] {
+            assert_eq!(file_hint(hint.to_str(), |path| granted.holds(path)), None, "{hint:?}");
+        }
+        granted.grant(today.to_str().unwrap());
+        assert_eq!(file_hint(today.to_str(), |path| granted.holds(path)), today.to_str());
     }
 
     #[test]
@@ -291,11 +310,12 @@ mod tests {
         let scratch = Scratch::new();
         let (notes, last) = (scratch.folder("notes"), scratch.folder("last"));
         let unused = || -> Option<PathBuf> { panic!("looked up a fallback that was not needed") };
-        assert_eq!(choose(Some(&notes.join("a.md")), None, unused, unused), Some(notes));
-        assert_eq!(choose(None, Some(&last), unused, unused), Some(last));
+        // the last folder's record too: a roaming config folder can be slow
+        assert_eq!(choose(Some(&notes.join("a.md")), unused, unused, unused), Some(notes));
+        assert_eq!(choose(None, || Some(last.clone()), unused, unused), Some(last));
         let home = scratch.folder("home");
         let documents = scratch.gone("documents");
-        assert_eq!(choose(None, None, || Some(documents), || Some(home.clone())), Some(home));
+        assert_eq!(choose(None, || None, || Some(documents), || Some(home.clone())), Some(home));
     }
 
     // APFS refuses such a name

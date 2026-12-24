@@ -15,6 +15,7 @@
   import { dropdownOf } from '../menu-position'
   import { closeOnEscape, dismissPopover } from '../popover-dismiss'
   import { CARET_SVG } from '../caret'
+  import { formatColor, parseColor } from '../color'
 
   // The palette and its strings load on the first open, so a field costs a well at first.
   const loadPalette = () =>
@@ -44,7 +45,7 @@
   }: {
     label: string
     tip?: string | undefined
-    /** #rrggbb */
+    /** #rrggbb, or any CSS colour (the palette shows it opaque) */
     value: string
     /** label of the automatic / no-fill entry; picking it emits null */
     auto?: string | undefined
@@ -82,14 +83,38 @@
   let loaded = $state.raw<Loaded | null>(null)
   const Picker = $derived(loaded?.[0].default)
   const labels = $derived(open && loaded ? loaded[1].colorPickerLabels() : null)
+  // the palette reads #rrggbb only; a caller's CSS colour (SVG's rgba() project background)
+  // shows as its opaque colour there, and the well keeps it as given
+  const paletteValue = $derived.by(() => {
+    const rgba = parseColor(value)
+    return rgba ? formatColor({ ...rgba, a: 1 }) : value
+  })
+
+  // the dismissal of a first open still loading: a press elsewhere, Escape or the face again
+  // gives it up, so a slow palette never opens after the user moved on
+  let loading: (() => void) | undefined
 
   async function show(): Promise<void> {
-    try {
-      loaded ??= await loadPalette()
-      open = true
-    } catch {
-      // offline or a stale chunk after a deploy: the field stays closed, a later press retries
+    if (loading) return loading()
+    if (!loaded) {
+      let given = false
+      const giveUp = () => {
+        given = true
+        stop()
+        if (loading === giveUp) loading = undefined
+      }
+      const stop = dismissPopover(giveUp, () => [wrap], { blur: false })
+      loading = giveUp
+      try {
+        loaded = await loadPalette()
+      } catch {
+        // offline or a stale chunk after a deploy: the field stays closed, a later press retries
+      }
+      if (given) return
+      giveUp()
+      if (!loaded) return
     }
+    open = true
   }
 
   // a pick during this open; the close reports it as a bubbling `change`, as a colour input's
@@ -174,7 +199,7 @@
     {#snippet palette()}
       <Picker
         className={popClass}
-        value={held ?? value}
+        value={held ?? paletteValue}
         {auto}
         themeColors={themeColors ?? labels.themeColors}
         standardColors={standardColors ?? labels.standardColors}

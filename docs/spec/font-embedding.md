@@ -326,6 +326,14 @@ embedFaces(uses, stored, setting): Promise<{ faces: EmbedFace[]; kept: { family:
     when the entry lacks them, all in CT_Font order. `w:sig` is not written (the second check
     showed it is not needed);
 
+    **One walk a save.** A Docs save or a CLI docx write that embeds walks the runs once
+    (`docxFontScan`): the walk's characters choose the faces and its charsets go to
+    `embedDocxFonts` (the CLI's writers take them as a fourth argument, which the pptx and
+    .glad writers ignore); `embedDocxFonts` walks the runs itself only when called without them. Measured
+    2026-12-10 on `02-chinese-long-docgrid.docx` repeated to a 3 MB `document.xml`, one
+    family embedded, load ~60: the save's scan and write took 1.05–1.97 s with two walks,
+    0.66–0.70 s with one;
+
   - `w:embedTrueTypeFonts` and `w:saveSubsetFonts` in `word/settings.xml` in schema order;
   - turning embedding off, or unchecking a family, removes its slots, relationships and parts;
   - a save whose setting and faces equal what the file holds, and whose embedded families
@@ -467,6 +475,9 @@ docx (`embedDocxFonts`; Docs tests):
 - `a Latin slot that references an East Asian theme font draws its characters in that font`
 - `theme fonts are read as the engine reads them, with both theme languages`
 - `spaces other than U+0020 are characters the text draws` (`docxFontUses`)
+- `a save's one scan gives the faces and the charsets, and the writer does not scan again`
+  (`docxFontScan`)
+- `a docx's one walk of the runs gives the faces' characters and the writer's charsets` (CLI)
 - `East Asian text gets the wanted charset all faces declare, else another, else a bit to set`
   (`chooseCharset`; a Traditional Chinese face in `zh-CN` text gives `88`)
 - `Latin-only text gets 00 and bit 0, no text the declared charset, and never 82`
