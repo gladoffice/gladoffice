@@ -1220,7 +1220,10 @@ cutout caches`, `measures and removes the speech cache`; (`apps/web/tests/static
     `hashed converter pieces, OCR, cutout, runtime and speech files are cached for a year`; (E2E, `e2e/web/convert-offline.spec.ts`, Chromium) `a doc
 opens offline after the converter was used once`.
 - **A release removes the previous release's lazy chunks.** A window opened before the
-  release still asks for its own hashed files; one it never loaded is gone from the
+  release still asks for its own hashed files, and so does a returning visitor's window whose
+  worker still answers with its own release. A deploy therefore keeps the hashed files of the
+  last ten releases on the site (docs/RELEASE.md, Files of earlier releases). A file that is
+  older, or on a host that keeps nothing, is gone from the
   server and not in any cache, so its feature (Present, an export, an editor) cannot
   load. The host answers a missing path with its not-found page (`404.html`, status 404;
   `vite preview` without this repository's plugin and other hosts with a single-page
@@ -1282,6 +1285,12 @@ page in place of a missing chunk, and stores nothing`). The production preview
     `answers a missing build file with 404, not the single-page fallback`;
     `tools/serve-static.mjs` already does). The deploy answers with its not-found page
     (`not_found_handling = "404-page"`), so the reload above is what recovers the window.
+  - **A 404 does not stick.** `_headers` rules match by path alone, so a missing file under
+    `/assets/` answers 404 with the one-year `immutable` header of the files there, and only a
+    Worker script could tell the two apart (Hosting, above, rules one out). A file comes back
+    when a later deploy keeps it again, so the service worker asks for a failed build file once
+    more past the browser's cache (`cache: 'reload'`; `asks the host again past a 404 the
+browser kept for a hashed file, of either release`).
   - Acceptance (`e2e/web/stale-chunk.spec.ts`, a release simulated by a server in the
     test that renames a chunk): `a chunk gone after a release reloads the page once and
 Present then works`, `with unsaved changes a gone chunk shows the reload notice and

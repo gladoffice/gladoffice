@@ -651,6 +651,55 @@ test('a page that differs from the previous manifest or cannot be read is not ca
   })
 })
 
+test("an earlier release's files under one path come from the site or a copy on disk, which must hold them all", async () => {
+  const entries = [
+    entryOf('dist/assets/codec-OLD1.js', 'codec'),
+    entryOf('dist/assets/shared-SAME.js', 'shared'),
+    entryOf('dist/index.html', 'the old page'),
+    entryOf('dist/other.js', 'other'),
+  ]
+  const files = {
+    'dist/assets/shared-SAME.js': 'shared',
+    'dist/index.html': 'the new page',
+    'copy/dist/assets/codec-OLD1.js': 'codec',
+  }
+  const site = { [`${SITES.dist}assets/codec-OLD1.js`]: 'codec' }
+  for (const source of ['site', 'copy'])
+    await withFiles(files, async (root) => {
+      const requests = []
+      const report = await carryOver(entries, 'dist', root, {
+        under: 'assets/',
+        from: source === 'copy' ? join(root, 'copy') : undefined,
+        fetch: fakeFetch(site, requests),
+      })
+      // neither the page nor the file outside assets/, which the new build has or lacks
+      assert.deepEqual(report, { carried: ['dist/assets/codec-OLD1.js'], absent: [], clashes: [] })
+      assert.equal(requests.length, source === 'site' ? 1 : 0)
+      assert.equal(readFileSync(join(root, 'dist/assets/codec-OLD1.js'), 'utf8'), 'codec')
+      assert.equal(readFileSync(join(root, 'dist/index.html'), 'utf8'), 'the new page')
+    })
+  // one name with other content: named, and this build's file stays
+  await withFiles({ ...files, 'dist/assets/shared-SAME.js': 'changed' }, async (root) => {
+    const options = { under: 'assets/', from: join(root, 'copy') }
+    const report = await carryOver(entries, 'dist', root, options)
+    assert.deepEqual(report.clashes, ['dist/assets/shared-SAME.js'])
+    assert.equal(readFileSync(join(root, 'dist/assets/shared-SAME.js'), 'utf8'), 'changed')
+  })
+  // a copy with a changed file, or without one, is not that release's: nothing is written
+  for (const [copy, message] of [
+    [{ 'copy/dist/assets/codec-OLD1.js': 'tampered' }, /codec-OLD1\.js is not the file/],
+    [{ 'copy/dist/assets/codec-OLD1.js': undefined }, /codec-OLD1\.js is not in /],
+  ]) {
+    const { 'copy/dist/assets/codec-OLD1.js': body, ...rest } = { ...files, ...copy }
+    const changed = body === undefined ? rest : { ...rest, 'copy/dist/assets/codec-OLD1.js': body }
+    await withFiles(changed, async (root) => {
+      const options = { under: 'assets/', from: join(root, 'copy') }
+      await assert.rejects(carryOver(entries, 'dist', root, options), message)
+      assert.deepEqual(readdirSync(join(root, 'dist/assets')), ['shared-SAME.js'])
+    })
+  }
+})
+
 test("the command line carries over the previous release's pages from the site and exits 1 on a page that differs", async () => {
   const live = { '/show.b.html': 'page b', '/sub/present.d.html': 'page d' }
   const server = createServer((request, response) => {
