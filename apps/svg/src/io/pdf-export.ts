@@ -345,7 +345,9 @@ async function drawImage(
         image =
           match[1]!.toLowerCase() === 'png'
             ? await w.pdf.embedPng(bytes)
-            : await w.pdf.embedJpg(bytes)
+            : await w.pdf.embedJpg(
+                (await import('@gladoffice/ooxml-repair/jpeg')).stripJpegMetadata(bytes),
+              )
       } catch {
         image = null
       }

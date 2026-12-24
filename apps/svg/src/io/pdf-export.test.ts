@@ -216,6 +216,18 @@ describe('exportPdf', () => {
     expect(content.match(/\/GoI-?\d* Do/g)).toHaveLength(3)
   })
 
+  it("a photo's camera data stays out of the PDF", async () => {
+    // the JPEG with a comment segment after its first two bytes
+    const bytes = atob(JPEG_2X1.split(',')[1]!)
+    const noted = btoa(`${bytes.slice(0, 2)}\xff\xfe\0\x0dCAMERA-DATA${bytes.slice(2)}`)
+    const href = `data:image/jpeg;base64,${noted}`
+    const result = await exportPdf(
+      projectOf([createImage({ id: 'j', href, width: 20, height: 20 })]),
+    )
+    expect(streams(result.bytes)).toMatch(/\/DCTDecode/)
+    expect(streams(result.bytes)).not.toContain('CAMERA-DATA')
+  })
+
   it('kept markup and other pictures are left out with a notice', async () => {
     const foreign = createForeign({ id: 'f', markup: '<filter id="x"/>' })
     const webp = createImage({ id: 'w', href: 'data:image/webp;base64,AAAA' })

@@ -7,7 +7,7 @@ import type { DecodedImage } from '@/engine/text/pdfiumBitmapUtils';
 
 interface PickedImage {
   decoded: DecodedImage;
-  /** Present for JPEGs, so the embed can pass the original bytes through. */
+  /** Present for JPEGs: the coded picture as it was, without its camera data. */
   jpegBytes?: Uint8Array;
 }
 
@@ -36,9 +36,10 @@ export function pickImageFile(): Promise<File | null> {
 export async function decodeImageForEmbed(file: File): Promise<PickedImage> {
   const decoded = await decodeToRgba(file);
   if (file.type === 'image/jpeg') {
+    const { stripJpegMetadata } = await import('@gladoffice/ooxml-repair/jpeg');
     return {
       decoded,
-      jpegBytes: new Uint8Array(await file.arrayBuffer()),
+      jpegBytes: stripJpegMetadata(new Uint8Array(await file.arrayBuffer())),
     };
   }
   return { decoded };

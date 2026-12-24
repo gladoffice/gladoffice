@@ -27,6 +27,7 @@ import {
 } from '../fs'
 import { runApplyBatch } from '../batch'
 import { opSuggestion, PAGE_IMAGE_SESSION } from '../op-errors'
+import { stripJpegMetadata } from '@gladoffice/ooxml-repair/jpeg'
 import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import { previewChars } from '../preview'
 import type { CommandContext, CommandDef } from '../registry'
@@ -391,7 +392,7 @@ function pdfPictures(ctx: CommandContext) {
         width: pixels.width,
         height: pixels.height,
         // a JPEG goes into the PDF as it is, as the app embeds it
-        ...(kind === 'webp' ? {} : { jpeg: bytes }),
+        ...(kind === 'webp' ? {} : { jpeg: stripJpegMetadata(bytes) }),
       }
     },
     /** pdf_compress's JPEG encoder, as the app's canvas encodes */

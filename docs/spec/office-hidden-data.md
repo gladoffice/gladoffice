@@ -51,6 +51,18 @@ as `C:\Users\jane.doe\Clients\Smith v Jones\`): a person's name and more, and ne
 once the file moved. A changed save drops it too, with the `mc:AlternateContent` around it.
 Inspect names it under `personal-info`, and only removing that category cuts it.
 
+## Pictures in PDF, HTML and SVG exports
+
+A photo carries where and when it was taken, by which camera and sometimes by whom. A file
+made for others does not: a JPEG goes into a PDF (Images to PDF, a picture put on a page, the
+SVG editor's PDF, the CLI's) without the metadata `picture-metadata` lists, and the HTML,
+website, SVG, Remotion and HyperFrames exports of a design, website, deck or video cut it from
+every picture they hold (`inlineBlobImages`, once for the whole document: elements, page
+backgrounds, posters, the share picture). The coded picture is not touched; the colour profile
+and a JPEG's Exif orientation stay. The person's own document and photo keep everything: only
+the exported copy is cut. PNG and PDF exports of a design are drawn anew and never had it.
+PowerPoint exports keep the pictures as they are; Inspect document covers them.
+
 ## Categories
 
 | Id                    | Kinds            | What is found                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Remove                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
@@ -196,6 +208,12 @@ changed save drops the thumbnail, the title lists and the folder path, a plain o
 (`packages/xlsx-gateway/tests/non-value-saves.test.ts`); `an edit leaves nothing of the content
 as last saved` and `inspect names a workbook's folder path and clean removes it`
 (`packages/cli/tests/hidden-data.test.ts`).
+
+Pictures in exports: `packages/artboard/src/export/picture-metadata.test.ts`; `a photo's camera
+data stays out of the PDF, its orientation does not` (`apps/pdf/tests/engine/convert.test.ts`);
+`an inserted photo's camera data is cut before it is embedded`
+(`apps/pdf/tests/app/image-picking.test.ts`); `a photo's camera data stays out of the PDF`
+(`apps/svg/src/io/pdf-export.test.ts`).
 
 E2E (`e2e/web/office-hidden-data.spec.ts`, Chromium): `Docs inspects and removes hidden
 data`, `Sheets inspects and removes hidden data`, `Slides inspects and removes hidden data`.

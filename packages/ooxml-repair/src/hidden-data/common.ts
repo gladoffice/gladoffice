@@ -2,11 +2,7 @@
 // Categories every kind shares (docs/spec/office-hidden-data.md, Categories): document
 // properties, custom XML, picture metadata, external links, macros.
 import { attr, children, walk } from '../xml'
-import { jpegMetadata, stripJpegMetadata } from './jpeg'
-import { gifMetadata, stripGifMetadata } from './gif'
-import { pngMetadata, stripPngMetadata } from './png'
-import { stripWebpMetadata, webpMetadata } from './webp'
-import { stripTiffMetadata, tiffMetadata } from './tiff'
+import { pictureKinds } from './picture'
 import { localName, removeEl, textOf, type Pkg } from './pkg'
 import type { HiddenItem, HiddenItemField } from './types'
 
@@ -98,28 +94,17 @@ export const customXml: Handler = {
   },
 }
 
-// each reader checks the picture's signature: a picture may be stored under any name (`image1.bin`)
-const FORMATS = [
-  { meta: jpegMetadata, strip: stripJpegMetadata },
-  { meta: pngMetadata, strip: stripPngMetadata },
-  { meta: webpMetadata, strip: stripWebpMetadata },
-  { meta: gifMetadata, strip: stripGifMetadata },
-  { meta: tiffMetadata, strip: stripTiffMetadata },
-]
-
 const pictures = (pkg: Pkg) =>
   pkg
     .parts()
     .filter((name) => !/\.(xml|rels|vml)$/i.test(name))
-    .flatMap((name) =>
-      FORMATS.flatMap(({ meta, strip }) => {
-        const found = meta(pkg.bytesOf(name)!)
-        return found ? [{ name, meta: found, strip }] : []
-      }).slice(0, 1),
-    )
+    .flatMap((name) => {
+      const found = pictureKinds(pkg.bytesOf(name)!)
+      return found ? [{ name, ...found }] : []
+    })
 
 export const pictureMetadata: Handler = {
-  inspect: (pkg) => found(pictures(pkg).map((p) => `${p.name}: ${p.meta.kinds.join(', ')}`)),
+  inspect: (pkg) => found(pictures(pkg).map((p) => `${p.name}: ${p.kinds.join(', ')}`)),
   remove(pkg) {
     for (const { name, strip } of pictures(pkg)) pkg.write(name, strip(pkg.bytesOf(name)!))
   },

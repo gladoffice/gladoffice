@@ -110,6 +110,8 @@ export async function imagesToPdf(
   opts: ImagesToPdfOptions = {},
 ): Promise<Uint8Array> {
   if (!images.length) throw new PdfError('INVALID_ARGUMENT', 'No images');
+  const { stripJpegMetadata } = await import('@gladoffice/ooxml-repair/jpeg');
+  images = images.map((i) => (i.jpeg ? { ...i, jpeg: stripJpegMetadata(i.jpeg) } : i));
   const first = pageSizeFor(upright(images[0]!), opts);
   const doc = await PdfDocument.open(await createBlankDocument(1, first));
   try {
