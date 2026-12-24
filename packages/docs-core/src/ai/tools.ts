@@ -11,6 +11,8 @@ import { loadModel3dOps, needsModel3dOps } from './model3d-op-catalog'
 import { hasDesignMdOp, importDesignMdOps, type AiDesignAccess } from './design-tool'
 import { hasInfoOp, infoContextLines, setInfoOps, type AiInfoAccess } from './info-tool'
 import type { AiTrackChangesAccess } from './track-mode'
+import { recordedChanges, UNTRACKED_NOTE } from './held-marks'
+import type { FindPlace } from './ops'
 import type { AiPageSetupAccess } from './page-setup'
 import type { AiWatermarkAccess } from './floating-ops'
 import type { AiStyleAccess } from './style-ops'
@@ -52,6 +54,8 @@ export { sniffImageMime } from './tools/image-tools'
  */
 export interface AiHeaderFooterAccess {
   read(): AiHfState
+  /** every header and footer with its text (hf-access.ts hfTexts) */
+  texts?(): FindPlace[]
   /** returns an error message, or null on success (hf-access.ts setHf) */
   set(req: HfRequest): string | null
 }
@@ -115,6 +119,9 @@ export interface ToolExecution {
   /** short human-readable label for the chat activity chip */
   summary: string
 }
+
+/** reads, comments and review decisions: nothing for Track Changes to record */
+const NOT_CONTENT = /^(get|read|list|find)_|comment|_changes$/
 
 export function executeTool(
   editor: Editor,
@@ -213,13 +220,26 @@ export function executeTool(
   const scope = frozen && frozen.doc === editor.state.doc ? frozen.scope : null
   const staleSummary = staleSummaryOf(call)
   if (staleSummary && editedExternally(editor)) return fail(staleSummary(), STALE_DOC_ERROR)
+  // some edits have no revision form here (headers, notes, page setup…): the answer says so
+  const tracked =
+    (track || editor.storage.trackChanges?.enabled) && !NOT_CONTENT.test(call.name)
+      ? recordedChanges(editor.state.doc)
+      : null
+  const noted = (exec: ToolExecution): ToolExecution =>
+    tracked === null ||
+    exec.isError ||
+    (call.name === 'apply_ops' && !exec.mutated) ||
+    exec.output.includes(UNTRACKED_NOTE) ||
+    recordedChanges(editor.state.doc) !== tracked
+      ? exec
+      : { ...exec, output: `${exec.output}\n${UNTRACKED_NOTE}` }
   const settle = (exec: ToolExecution): ToolExecution => {
     const readsDoc =
       call.name === 'get_document_context' ||
       call.name === 'read_blocks' ||
       call.name === 'find_text'
     if (exec.mutated || (readsDoc && !exec.isError)) markDocSeen(editor)
-    return exec
+    return noted(exec)
   }
   // Async tools take a separate Promise branch; the other sync tools keep returning
   // synchronously (doesn't break existing tests). No settle here: marking the doc
@@ -231,18 +251,22 @@ export function executeTool(
     call.name === 'replace_picture' ||
     call.name === 'crop_picture'
   ) {
-    return executeAsyncTool(editor, call, signal).catch((error: unknown) => {
-      if (error instanceof DocsHostUnavailableError) return fail(call.name, error.message)
-      throw error
-    })
+    return executeAsyncTool(editor, call, signal)
+      .then(noted)
+      .catch((error: unknown) => {
+        if (error instanceof DocsHostUnavailableError) return fail(call.name, error.message)
+        throw error
+      })
   }
   if (call.name === 'write_document')
     return writeDocument(editor, call, numIds, track, signal, writer)
   if (call.name === 'set_watermark' && typeof call.input.image === 'string')
-    return setPictureWatermark(editor, call, signal, extras).catch((error: unknown) => {
-      if (error instanceof DocsHostUnavailableError) return fail(call.name, error.message)
-      throw error
-    })
+    return setPictureWatermark(editor, call, signal, extras)
+      .then(noted)
+      .catch((error: unknown) => {
+        if (error instanceof DocsHostUnavailableError) return fail(call.name, error.message)
+        throw error
+      })
   // set_header_footer's image: the bytes are read first, then the call runs as usual with them
   if (call.name === 'set_header_footer' && typeof call.input.image === 'string')
     return headerFooterPicture(editor, call, signal)
@@ -259,6 +283,7 @@ export function executeTool(
               hf,
             ),
       )
+      .then(noted)
       .catch((error: unknown) => {
         if (error instanceof DocsHostUnavailableError) return fail(call.name, error.message)
         throw error

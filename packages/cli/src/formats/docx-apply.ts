@@ -6,6 +6,7 @@ import type { BatchMode } from '../batch'
 import { classifyOpError, opSuggestion, unknownFieldError, type OpFailure } from '../op-errors'
 import { CliError, EXIT } from '../result'
 import { outsideApp } from '../surface'
+import { recordedChanges, UNTRACKED_NOTE } from '@gladoffice/docs-core/ai/held-marks'
 import { designMdDocx, designMdError } from './design-md'
 import { pageSetupAccess } from './docx-sections'
 import type { OpenDocument } from './docx'
@@ -161,6 +162,8 @@ export async function applyDocOps(
       failures.push(failure)
     }
     const blocksBefore = doc.editor.state.doc
+    const changesBefore = opts.trackAuthor ? recordedChanges(blocksBefore) : ''
+    let ownPath = true
     // headless, every change is the batch's own: no op may look like a user edit to the
     // in-app stale-document guard (a References op or a picture swap runs outside executeTool)
     doc.mods.tools.markDocSeen(doc.editor)
@@ -218,6 +221,7 @@ export async function applyDocOps(
         : SIDE_TOOLS.has(tool)
           ? { id: `gladoffice-${index}`, name: tool, input: sideToolInput(doc, tool, side) }
           : { id: `gladoffice-${index}`, name: 'apply_ops', input: { ops: [op] } }
+      ownPath = false
       const before = doc.editor.state.doc
       const exec = await doc.mods.tools.executeTool(
         doc.editor,
@@ -236,20 +240,24 @@ export async function applyDocOps(
       // the in-app executor reports a target that matched nothing as a soft result; for a
       // scripted batch that is a wrong index, so the op counts as rejected
       if (exec.isError || /^No matching (blocks|paragraphs)/i.test(exec.output))
-        rejected(executorError(exec.output, op))
+        rejected(opNames(executorError(exec.output, op)))
       else if (call.name === 'apply_ops' && !exec.mutated && doc.editor.state.doc === before)
-        noops.push({ index, op: name, output: executorError(exec.output, op) })
+        noops.push({ index, op: name, output: opNames(executorError(exec.output, op)) })
       else
         results.push({
           index,
           op: name,
           // a reading quotes the document, which no tool-name wording may change
-          output: READING_OPS.has(name) ? exec.output : batchIndexOutput(exec.output, index),
+          output: READING_OPS.has(name) ? exec.output : batchIndexOutput(exec.output, index, name),
         })
     }
     // results only gets this op when it applied
     const last = results[results.length - 1]
-    if (last?.index === index) last.output += blockShift(blocksBefore, doc)
+    if (last?.index !== index) continue
+    last.output += blockShift(blocksBefore, doc)
+    // the ops above that do not run in the in-app executor, which says this itself
+    if (opts.trackAuthor && ownPath && recordedChanges(doc.editor.state.doc) === changesBefore)
+      last.output += `\n${UNTRACKED_NOTE}`
   }
   return { results, failures, noops }
 }
@@ -301,8 +309,10 @@ function insideFieldError(doc: OpenDocument, op: Record<string, unknown>): strin
  * A successful executor output as the CLI tells it: the op's own batch index where the
  * one-op in-app batch says "op #0", and the app-only tools named as the CLI command.
  */
-function batchIndexOutput(output: string, index: number): string {
-  return outsideApp(output.replace(/\bop #0 /g, `op #${index} `), 'cli')
+function batchIndexOutput(output: string, index: number, name: string): string {
+  const said = outsideApp(output.replace(/\bop #0 /g, `op #${index} `), 'cli')
+  // its answer names the ops for the matches that remain, and quotes no document text
+  return /^find_?replace$/i.test(name) ? opNames(said) : said
 }
 
 /**
@@ -315,7 +325,7 @@ function executorError(output: string, op: Record<string, unknown>): string {
   const searched =
     op.op === 'findReplace' ? op.find : op.op === 'setMatchedFont' ? op.text : undefined
   if (typeof searched === 'string' && /^No matching (blocks|paragraphs)/i.test(output))
-    return `No matching text: ${JSON.stringify(searched)} does not occur in the ${op.target ? 'target blocks' : 'document text'} (tracked deletions and protected blocks are not searched).`
+    return `No matching text: ${JSON.stringify(searched)} does not occur in the ${op.target ? 'target blocks' : 'document text'} (tracked deletions and protected blocks are not searched).${/\nop #0 findReplace: .*/.exec(output)?.[0].replace(/^.* findReplace: m/s, ' M') ?? ''}`
   return outsideApp(output, 'cli')
     .replace(/^op #0:? /, '')
     .replace(/\nNothing was applied \(atomic\)[^\n]*$/, '')
