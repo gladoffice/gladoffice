@@ -77,6 +77,7 @@ import {
   numberBlocks,
 } from '@gladoffice/docs-core/ai/block-numbers'
 import { remap, whileActive, withinBatch } from './agent-steps'
+export { documentNumIds, openDraft } from './document-writing'
 import { GUIDE_TOOL } from '@gladoffice/platform/op-catalog'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { DOCS_RENDER, type DocsPagePreview } from './render-tool'

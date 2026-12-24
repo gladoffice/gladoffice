@@ -54,8 +54,55 @@ Part of [editors.md](../editors.md); the other rules of Sheets are in
 - Acceptance (unit, `apps/sheets/tests/clipboard-refused.test.ts`):
   `a refused clipboard is said, and nothing older is pasted`.
 
+### Renaming a sheet at its tab
+
+- A double click on the active tab edits its name and never begins a drag, however soon Enter
+  ends it. Univer started its long-press timer with the second click and did not stop it while
+  the name was edited, so a rename done within half a second left the tab fixed in the page and
+  its sheet out of reach (`patches/@univerjs%2Fsheets-ui@0.25.1.patch`).
+
+### Fills of tables and rules
+
+- A table made in an opened file shows its header and stripes at once. A loaded cell without a
+  fill holds an empty colour, so that a column's fill does not show through it; Univer let that
+  colour, and the black of an automatic font, win over the table's style. A fill or another font
+  colour of the cell itself still wins, as in Excel.
+- An inserted row or column takes its neighbour's own format, never the colour that a conditional
+  format shows there (the file was right; only the grid had it).
+- Both are in `patches/@univerjs%2Fsheets@0.25.1.patch`.
+- Acceptance (unit, `apps/sheets/tests/display-fills.test.ts`): `a table made in an opened file
+shows its style, except over a fill or font colour of the cell`, `an inserted row or column takes
+the format of its neighbour, not the colour a rule shows`.
+
+### The filter of a file's table
+
+- It cannot be changed yet, as a save does not write it. The panel's Confirm says so in a notice; a
+  line at the foot of the window alone looked as if filtering were broken.
+- Only a sheet's first table shares the sheet's filter. The button of every other table, and of one
+  made since the file was opened, is that of Univer's tables, whose choice no save reads: until
+  2026-12-24 it hid rows that came back with the file. It is refused in the same words.
+- Acceptance (unit): `a filter of a file's table that cannot be changed says so where it is seen`
+  (`apps/sheets/tests/table-filter-notice.test.ts`), `a choice in the button of a table that no save
+writes is refused where it is made` (`apps/sheets/tests/table-filter-choice.test.ts`).
+
+### Statistics in the status bar
+
+- Selected numbers show Average, Count and Sum, or whichever statistics are ticked in the status
+  bar's menu. Univer shows all but Count only when it is told how many of the cells are numbers, so
+  the ticks choose among what it would show and never take a value from it; until 2026-12-24 the
+  number was withheld unless Numerical Count was ticked, and only Count appeared.
+- Acceptance (unit, `apps/sheets/tests/status-bar-stats.test.ts`): `three numbers show the ticked
+statistics, whichever they are`.
+
+### A new PivotTable
+
+- Refresh, Edit PivotTable, slicers and timelines work on what the file held when it was opened, so
+  a PivotTable made since needs the workbook saved and opened again. The message after making one
+  says so; until 2026-12-24 it promised them after the save alone.
+
 ### Browser tests
 
 `e2e/web/sheets-screen.spec.ts`: `Page Break Preview shows the pages of a landscape file and
 follows a filter`, `Find and Replace All find an accent stored as its own character`, `Paste
-says that the browser refuses the clipboard, and pastes nothing`.
+says that the browser refuses the clipboard, and pastes nothing`, `a sheet renamed quickly at its
+tab is not left in a drag`, `selected numbers show Average, Count and Sum in the status bar`.

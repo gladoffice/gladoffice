@@ -17,7 +17,6 @@ import type {
   CellFormatState,
 } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import type { WorkbookFile } from '../../shared/desktop-api'
-import type { EditJournal } from '../edit-journal'
 import { setSystemShortDate, DEFAULT_SHORT_DATE } from '@gladoffice/xlsx-gateway/shared/short-date'
 import { regionFormats } from '@gladoffice/sheets-core/region-formats'
 import { SheetsNumfmtCellContentController } from '@univerjs/sheets-numfmt'
@@ -159,23 +158,6 @@ function loadSnapshotIntoUniverInner(
       worksheet.setColumnWidths(columnIndex(column), 1, Math.round(widthPx))
     }
   }
-}
-
-/// Default session pivot names, mirroring nextSessionTableName.
-export function nextSessionPivotName(journal: EditJournal): string {
-  const taken = new Set(journal.pivotAdds.map((pivot) => pivot.name.toLowerCase()))
-  let index = journal.pivotAdds.length + 1
-  while (taken.has(`pivot${index}`)) index += 1
-  return `Pivot${index}`
-}
-
-/// Default session table names: Table1, Table2, … skipping names the session
-/// already used. Collisions with names in the file fail closed at save time.
-export function nextSessionTableName(journal: EditJournal): string {
-  const taken = new Set(journal.tableAdds.map((table) => table.name.toLowerCase()))
-  let index = journal.tableAdds.length + 1
-  while (taken.has(`table${index}`)) index += 1
-  return `Table${index}`
 }
 
 /**

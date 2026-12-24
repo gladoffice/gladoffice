@@ -483,7 +483,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   installMenuInputEnter(runtime)
   // Pasting into an anchor-shaped target (rows a multiple, columns
   // narrower than the copy — or vice versa) repeats like Excel.
-  installClipboardAnchorTile(runtime)
+  installClipboardAnchorTile(runtime, lazyWorkbookRef)
   // Row-header double-click autofits every selected row, like Excel.
   const multiRowAutofitDisposable = installMultiRowAutofit(runtime)
   const formatPainterDisposable = installFormatPainter(runtime, (active, turnedOff) => {

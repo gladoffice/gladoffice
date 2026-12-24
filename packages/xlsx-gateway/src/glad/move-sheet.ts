@@ -53,9 +53,8 @@ const CELLS = new Map<string, { at: string; move: MoveRef }>([
   ['table', { at: 'ref', move: (...args) => moveRange(...args) ?? args[0] }],
 ])
 
-/** What a block leaves where it is: the editor sends the merges and the sheet's own filter, and
- *  keeps the page breaks. */
-const NOT_WITH_A_BLOCK = new Set('mergeCells autoFilter dimension rowBreaks colBreaks'.split(' '))
+/** What a block leaves where it is: the editor sends the merges, and keeps the page breaks. */
+const NOT_WITH_A_BLOCK = new Set('mergeCells dimension rowBreaks colBreaks'.split(' '))
 
 /** A list the schema or Excel refuses empty goes with its last entry. */
 const LISTS = new Set([

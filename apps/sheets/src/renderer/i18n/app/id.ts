@@ -196,7 +196,7 @@ export const id = {
   appOpenWorkbookFirst: 'Buka buku kerja dahulu.',
   appOpenXlsxFirst: 'Buka file XLSX dahulu.',
   appPivotCreated:
-    'PivotTable dibuat di {cell} — ditulis ke file saat disimpan. Setelah disimpan, pemotong, garis waktu, dan penyegaran dapat digunakan.',
+    'PivotTable dibuat di {cell}. Untuk mengedit atau menyegarkannya, atau menambahkan pemotong dan garis waktu, simpan buku kerja lalu buka kembali.',
   appPivotCreateFailed: 'Gagal membuat PivotTable.',
   appPutCursorInPivot: 'Letakkan kursor di dalam area keluaran PivotTable yang ingin diedit.',
   appPivotNoCacheDef: 'PivotTable ini tidak memiliki definisi cache dan tidak dapat diedit.',
@@ -334,6 +334,12 @@ export const id = {
   appDvListFromRange: 'Daftar (dari rentang {range})',
   appDvListTooLong:
     'Jumlah karakter semua pilihan melebihi {max}, dan Excel tidak dapat membukanya. Masukkan pilihan ke dalam sel lalu pilih rentang tersebut.',
+  appDvListChoice:
+    'Dalam daftar Excel, pilihan tidak boleh memuat koma atau diawali =. Masukkan pilihan ke dalam sel lalu pilih rentang tersebut.',
+  appDvListLeftOut:
+    'Excel tidak dapat memuat pilihan dari daftar drop-down ini, sehingga file yang disimpan tidak memiliki daftar di: {places}. Masukkan pilihan ke dalam sel lalu pilih rentang tersebut.',
+  appDvMultipleSaved:
+    'Daftar Excel hanya menerima satu pilihan per sel, sehingga daftar berikut disimpan sebagai daftar drop-down biasa: {places}.',
   appDvMessageTooLong:
     'Pesan dapat memuat {max} karakter, seperti di Excel. Sisanya tidak disimpan.',
   appRuleBrokenRef: 'Referensi rusak (#REF!) — aturan ini tidak akan pernah berlaku',
@@ -364,7 +370,7 @@ export const id = {
   appPictureInserted: 'Gambar disisipkan — ditulis ke file saat disimpan (⌘S).',
   appTableNeedsRows: 'Tabel memerlukan satu baris header plus setidaknya satu baris data.',
   appTableTooWide: 'Tabel paling banyak mencakup 1.000 kolom.',
-  appTableNameUsed: 'Nama tabel "{name}" sudah dipakai pada sesi ini.',
+  appTableNameUsed: 'Sudah ada tabel atau nama "{name}" di buku kerja ini.',
   appTableOverlapsSession:
     'Rentang tumpang-tindih dengan tabel "{name}" yang dibuat pada sesi ini.',
   appTableOverlapsFilter:
@@ -392,7 +398,7 @@ export const id = {
     'Keluaran PivotTable akan tumpang-tindih dengan PivotTable yang ada di lembar target.',
   appPivotOverlapSession:
     'Keluaran PivotTable akan tumpang-tindih dengan PivotTable "{name}" yang dibuat pada sesi ini.',
-  appPivotNameUsed: 'Nama PivotTable "{name}" sudah dipakai pada sesi ini.',
+  appPivotNameUsed: 'Sudah ada PivotTable bernama "{name}" di buku kerja ini.',
   appActiveCellFallback: 'sel aktif',
   appFormulaStartsEquals: 'Rumus dimulai dengan "=".',
   appUnbalancedParens: 'Tanda kurung tidak seimbang — lengkapi argumennya.',
@@ -606,10 +612,6 @@ export const id = {
   appSaveFailed: 'Tidak dapat menyimpan buku kerja.',
   appCfRuleUnsaveable:
     'Aturan pemformatan bersyarat ini tidak dapat disimpan ke xlsx — gunakan jenis aturan lain.',
-  appSaveErrX14Dv:
-    'Lembar ini memiliki validasi data yang diperluas (x14); mengedit aturan validasinya belum didukung.',
-  appSaveErrMultiSelectList:
-    'Validasi daftar pilihan ganda tidak dapat disimpan ke xlsx — hapus aturan tersebut sebelum menyimpan.',
   appSaveErrX14Cf:
     'Rentang ini memiliki pemformatan bersyarat yang diperluas (x14) dan untuk saat ini tidak dapat diubah.',
   appSaveErrPivotWithSheetOps:
