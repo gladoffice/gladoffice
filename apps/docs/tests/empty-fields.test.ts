@@ -16,7 +16,7 @@ import { instrFieldRanges } from '@gladoffice/docs-core/editor/layout-field-deco
 import { applyHfText, hfEditText } from '@gladoffice/docs-core/editor/hf-text'
 import { collectHeadings } from '@gladoffice/docs-core/editor/headings'
 import { renderTextboxSpec } from '@gladoffice/docs-core/editor/protected-render'
-import { readerContent } from '@gladoffice/docs-core/export-content'
+import { exportContent } from '@gladoffice/docs-core/export-content'
 import { documentTextForWordCount } from '@gladoffice/docs-core/word-count'
 import type { Editor } from '@tiptap/core'
 import { closeHistory } from '@tiptap/pm/history'
@@ -300,7 +300,7 @@ describe('what a field without a result reads as', () => {
     await editAndSave(body, (e) => {
       const { doc } = e.state
       const outside = {
-        reader: textIn(readerContent(e.getJSON() as PmNode)),
+        reader: textIn(exportContent(e.getJSON()).document as PmNode),
         words: documentTextForWordCount(doc),
         html: serializeRangeToHtml(e, 0, doc.childCount - 1),
         outline: buildDocumentContext(e),

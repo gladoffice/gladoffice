@@ -27,6 +27,7 @@ import { hfCellGeometry, hfCellParaStyle, hfRowStyle, wordArtSvgParts } from '..
 import { INLINE_RULE_CLASS, inlineRuleDecls } from '../inline-rule'
 import { leftOutSplitter } from '../left-out'
 import { safeLinkHref } from '../link-actions'
+import { NOT_EXPORTED } from '../not-exported'
 import { textColorDecls } from '../text-color'
 import { revisionDisplayState, runAsOriginal } from '../revision-view'
 import { textOutlineDecl } from '../text-outline'
@@ -258,15 +259,24 @@ export function padSegments(
 /** Text an export leaves out: in view, what was deleted or moved away struck through. */
 const leftOutSpec = (hidden: boolean, content: unknown[]): DomSpec => {
   const style = hidden ? '' : 'text-decoration:line-through'
-  return ['span', { class: 'doc-left-out', style }, ...content]
+  return ['span', { class: 'doc-left-out', style, ...NOT_EXPORTED }, ...content]
 }
 
 /** Draws a kept block's texts in their order, given what an export leaves out of them. */
 export function textSpecs(pieces: unknown) {
   const split = leftOutSplitter(pieces)
-  return (value = ''): unknown[] =>
-    split(value).map((p) => (p.before === undefined ? p.text : leftOutSpec(p.hidden, [p.text])))
+  return (value = '', text = true): unknown[] =>
+    split(value, text).map((p) => {
+      if (p.before === undefined) return p.text
+      return p.note ? ['span', noteMarkAttrs(p.note)] : leftOutSpec(p.hidden, [p.text])
+    })
 }
+
+/** Tells an HTML export the note of a mark in a kept block (html-export.ts). */
+const noteMarkAttrs = (note: { kind: string; id: string }) => ({
+  'data-note-ref': note.id,
+  'data-note-kind': note.kind,
+})
 
 /** run → styled <span> (+ inline <img>) specs, shared by textbox and table-cell rendering */
 export function runSpanSpecs(
@@ -299,7 +309,7 @@ export function runSpanSpecs(
     if (styles.length) attrs.style = styles.join(';')
     out.push(['img', attrs])
   }
-  return run.del || run.vanish ? [leftOutSpec(!run.del, out)] : out
+  return run.del || run.vanish || run.noteRef?.hidden ? [leftOutSpec(!run.del, out)] : out
 }
 
 export function textSpanSpec(
@@ -346,7 +356,7 @@ export function textSpanSpec(
   // hyperlink runs keep the editable path's look (.doc-link) and, for an allowed
   // target only, a real href; App-level click handling prevents in-place
   // navigation (jump on mod+click). A refused target stays a link without href.
-  const attrs: Record<string, string> = {}
+  const attrs: Record<string, string> = run.noteRef ? noteMarkAttrs(run.noteRef) : {}
   if (runStyle) attrs.style = runStyle
   if (run.styleId) attrs['data-style'] = run.styleId
   const label = emptyFieldLabel(run)

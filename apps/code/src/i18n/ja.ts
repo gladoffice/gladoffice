@@ -55,6 +55,8 @@ export default {
   reopenWithEncoding: 'エンコードを指定して開き直す',
   saveWithEncoding: 'エンコードを指定して保存',
   lineEndingPicker: '改行コード',
+  invalidBytes:
+    '一部のバイトは{encoding}のテキストではないため、�と表示されます。最初の保存では保存先を確認するので、元のファイルはそのまま残ります。',
   notInEncoding:
     '保存できませんでした：{encoding}では表せない文字が含まれています。「エンコードを指定して保存」で別のエンコードを選んでください。',
   convertFailed: '{format}として保存できませんでした: {reason}',

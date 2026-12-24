@@ -37,6 +37,7 @@ import { dkBackground } from '../dark-page'
 import { fillInk } from '../shading-ink'
 import { inlineMathLatex, inlineMathML } from '../equation'
 import { heldMarker, heldMath } from '../math-clipboard'
+import { NOT_EXPORTED } from '../not-exported'
 import {
   BoldMark,
   CommentMark,
@@ -114,6 +115,7 @@ export const DocNoteRef = Node.create({
       /** the text of a custom mark, as read (never from pasted HTML); it takes no number */
       mark: { default: null as string | null, parseHTML: () => null },
       kept: KEPT_ATTR,
+      hidden: { default: null as true | null, parseHTML: () => null },
     }
   },
   parseHTML() {
@@ -125,7 +127,7 @@ export const DocNoteRef = Node.create({
       {
         'data-note-ref': String(node.attrs.id),
         'data-note-kind': String(node.attrs.kind),
-        class: 'doc-note-ref',
+        class: `doc-note-ref${node.attrs.hidden ? ' doc-left-out' : ''}`,
         title: node.attrs.kind === 'footnote' ? t('editorFootnote') : t('editorEndnote'),
       },
       // bare superscript number, matching Word; hover/selection accents live in CSS
@@ -175,6 +177,7 @@ export const DocXeMark = Node.create({
       {
         'data-xe-term': String(node.attrs.term),
         class: 'doc-xe-mark',
+        ...NOT_EXPORTED,
         title: t('editorIndexEntry', { term: String(node.attrs.term) }),
       },
     ]
@@ -605,7 +608,7 @@ export const DocInlineMath = Node.create({
     return ['span', inlineMathDomAttrs(node), String(node.attrs.text ?? '')]
   },
   addNodeView() {
-    return ({ node, getPos, decorations }) => {
+    return ({ editor, node, getPos, decorations }) => {
       let currentNode = node
       const dom = document.createElement('span')
       const render = (decos: readonly Decoration[]) => {
@@ -627,7 +630,8 @@ export const DocInlineMath = Node.create({
         // the LaTeX it was typed with, or read from a file's OMML (docs/spec/equations.md, 2)
         const latex = inlineMathLatex(currentNode.attrs)
         const pos = (getPos as () => number | undefined)()
-        if (latex && typeof pos === 'number') {
+        // the dialog writes to the document, whose schema a box's editor has only a part of
+        if (latex && typeof pos === 'number' && editor.schema.nodes.docProtected) {
           window.dispatchEvent(
             new CustomEvent('ai-docs-edit-inline-math', {
               detail: { pos, latex: String(latex), kind: 'inline' },
@@ -862,6 +866,12 @@ export const textboxSubExtensions = withHtmlInertAttributes([
   // inline pictures inside textbox paragraphs (form checkboxes): without the
   // node the sub-editor drops them on load and the first commit loses them
   DocInlineImage,
+  // a box with one of these loads empty without its node
+  DocNoteRef,
+  DocInlineMath,
+  DocRuby,
+  DocEqLayout,
+  DocXeMark,
   BoldMark,
   ItalicMark,
   UnderlineMark,
@@ -875,7 +885,6 @@ export const textboxSubExtensions = withHtmlInertAttributes([
   CtrlCheckboxMark,
   InlineSdtMark,
   DocPtabMark,
-  DocXeMark,
   CheckboxToggleExtension,
   TextStyleMark,
   FormatOffClearExtension,

@@ -14,6 +14,7 @@ import { Plugin, PluginKey, type EditorState, type Transaction } from '@tiptap/p
 import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view'
 import { emptyFieldLabel } from '@gladoffice/docx-engine'
 import { keptRun } from './convert/run-kept'
+import { notExported } from './not-exported'
 
 export interface FieldRange {
   from: number
@@ -147,7 +148,7 @@ function buildDecorations(doc: PmNode, all: boolean, toggled: Range[]): Decorati
       Decoration.widget(
         field.from,
         () => {
-          const el = document.createElement('span')
+          const el = notExported(document.createElement('span'))
           el.className = 'doc-field-code'
           el.textContent = code
           return el

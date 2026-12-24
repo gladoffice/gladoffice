@@ -21,8 +21,8 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `2490e20db8`    | open          |
 | pptx-ops     | `2490e20db8`    | open          |
 | pptx-render  | `2490e20db8`    | open          |
-| xlsx-gateway | `6f20ab6380`    | 5585          |
-| docx-engine  | `6f20ab6380`    | 2945          |
+| xlsx-gateway | `6f20ab6380`    | 5999          |
+| docx-engine  | `6f20ab6380`    | 2993          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has more than its number, or when a
@@ -165,6 +165,14 @@ comments, any order of attributes. Upstream's patterns miss those files or write
 - `src/gateway/xlsx-structure.ts`: deleted cells become `#REF!` in place of a refused save; every
   part with a formula follows. Tests: `tests/structural-deleted-references.test.ts`,
   `tests/structural-cross-sheet.test.ts` and `tests/structural-pivot-source.test.ts`.
+- `src/gateway/xlsx-structure.ts`, `src/gateway/xlsx-filter.ts`, `src/gateway/xlsx-hyperlinks.ts`,
+  `src/gateway/xlsx-defined-names.ts`: rows, merges, links and names take one pass for all their
+  changes (`src/glad/batched-ops.ts`), as a save has no count limit. Test: `tests/batched-ops.test.ts`.
+- `src/gateway/xlsx-sheets.ts`, `src/gateway/xlsx-gateway.ts` (`formulaXml`),
+  `src/gateway/xlsx-cf.ts` (`element`), `src/gateway/xlsx-defined-names.ts`,
+  `src/gateway/xlsx-pivot-add.ts` and `src/gateway/xlsx-pivot-expand.ts` (`longText`),
+  `src/shared/edit-schemas.ts` (chart texts), `src/domain/workbook-dsl.ts`: Excel's
+  limits (`src/glad/excel-limits.ts`). Test: `tests/excel-limits.test.ts`.
 - `src/gateway/xlsx-sheets.ts`, `src/gateway/xlsx-defined-names.ts`, `src/gateway/xlsx-page-setup.ts`,
   `src/gateway/xlsx-protection.ts`, `src/gateway/xlsx-table-add.ts`, `src/gateway/xlsx-hyperlinks.ts`,
   `src/gateway/xlsx-namespace.ts`: XML reader.
@@ -216,7 +224,9 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
   (`tests/anchored-drawing-text.test.ts`), linked pictures as a placeholder
   (`tests/linked-image.test.ts`), our equation converter (`tests/math-display.test.ts`), page paper
   (`tests/sections.test.ts`), the link around an equation, note mark or field, and the grid space
-  after a short row. In its lines: a field without a result is a run without text that holds the
+  after a short row, what an export leaves out of a note, and a note marked in a field's result
+  (`tests/notes.test.ts`, `apps/docs/tests/citation-fields.test.ts`). In its lines: a picture deleted
+  with the words beside it (`tests/block-revision-xml.test.ts`); a field without a result is a run without text that holds the
   field as read (`tests/merge-field.test.ts`, `tests/citation-fields.test.ts`,
   `tests/field-eq-result.test.ts`, `tests/mail-merge-main-document.test.ts`,
   `tests/field-chars-one-run.test.ts`); a colour read from the run's fill marked as read, conditions of a table style that switch bold or a colour

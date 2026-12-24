@@ -6,6 +6,7 @@ import { parseNotesXml, type NoteKind } from '../notes'
 import type { NoteInfo, NoteRun, Run } from '../types'
 import { escapeXmlAttr } from '../xml-utils'
 import { emptyFieldLabel } from './field-code'
+import { leftOutPieces, markLeftOut, type DisplayStyles } from './left-out-text'
 import { firstElement } from './values'
 
 /** the note's display run, raised or lowered as the run it was read from, an empty field labelled */
@@ -13,6 +14,24 @@ export function withRaise(note: NoteRun, run: Run): NoteRun {
   const vertAlign = run.effective?.vertAlign
   const label = emptyFieldLabel(run)
   return { ...note, ...(vertAlign ? { vertAlign } : {}), ...(label ? { label } : {}) }
+}
+
+/** the notes with what an export leaves out of their texts */
+export function withLeftOut(
+  notes: NoteInfo[],
+  xml: string,
+  kind: NoteKind,
+  styles?: DisplayStyles,
+): NoteInfo[] {
+  const paragraphs = /<w:p(?:\s[^>]*)?\/>|<w:p[\s>][\s\S]*?<\/w:p>/g
+  const marked = parseNotesXml(
+    xml.replace(paragraphs, (para) => markLeftOut(para, styles)),
+    kind,
+  )
+  return notes.map((note, i) => {
+    const leftOut = leftOutPieces(marked[i]!.text)
+    return leftOut ? { ...note, leftOut } : note
+  })
 }
 
 /** the paragraph's own w:ind, which wins over its style's */

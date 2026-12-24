@@ -163,7 +163,6 @@ function zipEntryCount(bytes: Buffer): number {
 
 test('an animation exports to MP4, WebM, GIF and a frame sequence with the planned frame count', async ({
   page,
-  browserName,
 }, testInfo) => {
   const planned = planFrames(project, { scale: 1, fps: project.fps }).count
   expect(planned).toBe(10)
@@ -225,8 +224,6 @@ test('an animation exports to MP4, WebM, GIF and a frame sequence with the plann
   expect(differing.opaque).toBeGreaterThan(100)
   expect(differing.count).toBe(0)
 
-  // Playwright's WebKit has no video encoder; the dialog says so (docs/spec/svg-editor.md)
-  if (browserName === 'webkit') return
   // a browser without H.264 writes WebM instead, and the other way round, with a notice
   for (const tab of ['Video (MP4)', 'Video (WebM)']) {
     const video = await exportAs(page, dialog, tab, testInfo)

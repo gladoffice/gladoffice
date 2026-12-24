@@ -397,8 +397,8 @@ import {
   LINKED_PICTURE_PLACEHOLDER,
 } from './glad/linked-picture'
 import { inMathPara } from './glad/math'
-import { ownNoteMark } from './glad/note-marks'
-import { directIndent, withRaise } from './glad/notes'
+import { holdsNoteMark, ownNoteMark } from './glad/note-marks'
+import { directIndent, withLeftOut, withRaise } from './glad/notes'
 import {
   cellParaControls,
   paraMarkInserted,
@@ -1332,9 +1332,9 @@ async function buildBlock(
   xml: string,
   ctx: BuildContext,
   zoteroField?: ZoteroFieldParagraph,
-  asRuns = false,
+  plainXml?: string,
 ): Promise<Block> {
-  const block = await buildBlockOf(el, index, xml, ctx, zoteroField, asRuns)
+  const block = await buildBlockOf(el, index, xml, ctx, zoteroField, plainXml)
   // a picture paragraph inserted or deleted as a whole (its runs in w:ins /
   // w:del, its mark marked too) is a block revision: hidden in No Markup,
   // removed or kept as a unit by Accept / Reject
@@ -1351,7 +1351,7 @@ async function buildBlockOf(
   xml: string,
   ctx: BuildContext,
   zoteroField?: ZoteroFieldParagraph,
-  asRuns = false,
+  plainXml?: string,
 ): Promise<Block> {
   const base = { id: `b${index}`, docxIndex: index, originalXml: xml }
 
@@ -1393,14 +1393,14 @@ async function buildBlockOf(
     }
   }
 
-  if (!asRuns && (el.name === 'w:p' || el.name === 'w:tbl')) {
+  if (plainXml === undefined && (el.name === 'w:p' || el.name === 'w:tbl')) {
     // a whole picture, equation or table inserted or deleted, in Word's form: its runs and rows
     // marked. Text keeps the change on its runs and its paragraph mark.
     const revised = el.name === 'w:p' ? readParagraphRevision(xml) : readTableRevision(xml)
     if (revised) {
       const inner = await buildBlock(el, index, revised.plainXml, ctx, zoteroField)
       if (inner.runs && ['paragraph', 'heading', 'listItem'].includes(inner.type))
-        return buildBlock(el, index, xml, ctx, zoteroField, true)
+        return buildBlock(el, index, xml, ctx, zoteroField, revised.plainXml)
       inner.originalXml = xml
       inner.blockRevision = revised.mark
       return inner
@@ -1507,11 +1507,13 @@ async function buildBlockOf(
   // from the save options; hide them from detection so an annotated text
   // paragraph stays an editable paragraph instead of a protected drawing.
   // Drawings Word hides (wp:docPr hidden) are not drawn either.
+  // Deleted words are words here: a picture beside them is no picture alone.
+  const read = plainXml ?? xml
   const detect = stripHiddenDrawings(
     stripInkRuns(
-      xml.includes('<mc:Fallback')
-        ? xml.replace(/<mc:Fallback[^>]*>[\s\S]*?<\/mc:Fallback>/g, '')
-        : xml,
+      read.includes('<mc:Fallback')
+        ? read.replace(/<mc:Fallback[^>]*>[\s\S]*?<\/mc:Fallback>/g, '')
+        : read,
     ),
   )
   // a drawingIndex counts drawings of the saved bytes: void when detection hid some (ink runs)
@@ -5221,6 +5223,7 @@ function extractRuns(
   let fieldNested = false
   let fieldCachedRuns: Run[] = []
   let fieldBeginRun: XNode | null = null
+  const fieldNotes: [XNode, RevCtx | undefined][] = []
   /** the runs of the field being read, begin to end */
   let fieldRunNodes: XNode[] = []
   /** the revisions its begin and its result stand in */
@@ -5536,6 +5539,9 @@ function extractRuns(
           fieldCached = ''
           fieldCachedRuns = []
           fieldBeginRun = null
+          // its result's note marks follow it in the model, unless it is kept whole
+          for (const [mark, of] of fieldNotes.splice(0))
+            if (!runs.at(-1)?.fldXml) handleRun(mark, link, of)
         }
       }
       return
@@ -5543,6 +5549,7 @@ function extractRuns(
     if (fieldDepth > 0) {
       // keep the fragment index aligned even for ruby inside a field cache
       if (findChild(node, 'w:ruby')) rubyIndex++
+      if (fieldSeparated && holdsNoteMark(node)) fieldNotes.push([node, rev])
       // the instruction of a tracked-deleted field arrives as w:delInstrText
       const instr = findChild(node, 'w:instrText') ?? findChild(node, 'w:delInstrText')
       if (instr) {
@@ -5617,6 +5624,7 @@ function extractRuns(
               ...(customMark !== undefined ? { customMark } : {}),
               ...(numFmt && customMark === undefined ? { numFmt } : {}),
               ...(bookmarks ? { bookmarks } : {}),
+              ...(resolveRunProps(markerRPr, res.eff, res.rctx).vanish ? { hidden: true } : {}),
             },
             ...(markerRPr ? { rawRPr: serializeXNode(markerRPr) } : {}),
             ...(custom ? ownNoteMark(node, noteRefNode) : {}),
@@ -9334,7 +9342,8 @@ async function parseNotesPart(
   const xml = await file.async('string')
   const read = noteParagraphReader(ctx)
   const separator = parseNoteSeparator(xml, kind, read)
-  return { notes: parseNotesXml(xml, kind, read), ...(separator ? { separator } : {}) }
+  const notes = withLeftOut(parseNotesXml(xml, kind, read), xml, kind, ctx.styles)
+  return { notes, ...(separator ? { separator } : {}) }
 }
 
 /** reader for a notes part on its own (no styles: builtin defaults; tests, tools) */

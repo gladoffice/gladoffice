@@ -47,7 +47,7 @@ import {
 import { markerXml } from './glad/block-revision-xml'
 import { cellPlacement } from './glad/cell'
 import { soundFormat } from './glad/format-values'
-import { ownNoteMarkXml } from './glad/note-marks'
+import { newMarkRPr, ownNoteMarkXml } from './glad/note-marks'
 import { resizeVmlPicture } from './glad/picture-runs'
 import { effectExtentXml } from './glad/picture-turn'
 import { keptRows, trPrChangeOf } from './glad/rows'
@@ -4549,7 +4549,7 @@ function runFragmentXml(run: Run, insideLink: boolean): string {
     // marker is an atom no text op can target, so there is nothing to merge).
     // A marker the app minted has no rPr and keeps the superscript it has
     // always carried.
-    const markerRPr = run.rawRPr ?? '<w:rPr><w:vertAlign w:val="superscript"/></w:rPr>'
+    const markerRPr = run.rawRPr ?? newMarkRPr(run.noteRef)
     const { customMark } = run.noteRef
     if (customMark === undefined)
       return `<w:r>${markerRPr}<${tag} w:id="${escapeXmlAttr(run.noteRef.id)}"/></w:r>`

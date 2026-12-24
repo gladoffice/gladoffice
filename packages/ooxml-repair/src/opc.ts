@@ -407,19 +407,26 @@ export interface NewRelationship {
   readonly external?: boolean
 }
 
-/** A relationships part (a new one when `xml` is undefined) with `relationship` added. */
-export function addRelationship(xml: string | undefined, relationship: NewRelationship): string {
+/** A relationships part (a new one when `xml` is undefined) with `relationships` added. */
+export function addRelationship(
+  xml: string | undefined,
+  ...relationships: readonly NewRelationship[]
+): string {
   const added = appendChild(
     xml ?? EMPTY_RELATIONSHIPS,
     RELATIONSHIPS_NAMESPACES,
     ['Relationships'],
     (prefix) =>
-      elementMarkup(prefix, 'Relationship', [
-        ['Id', relationship.id],
-        ['Type', relationship.type],
-        ['Target', relationship.target],
-        ['TargetMode', relationship.external ? 'External' : undefined],
-      ]),
+      relationships
+        .map(({ id, type, target, external }) =>
+          elementMarkup(prefix, 'Relationship', [
+            ['Id', id],
+            ['Type', type],
+            ['Target', target],
+            ['TargetMode', external ? 'External' : undefined],
+          ]),
+        )
+        .join(''),
   )
   if (added === undefined) throw new Error('The part is not a relationships part.')
   return added

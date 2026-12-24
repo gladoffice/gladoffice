@@ -16,6 +16,7 @@ import {
   openFile,
   recoveryBytes,
   repoRoot,
+  savedSession,
   type Kind,
 } from './helpers'
 import { cell, openSheet } from './sheets-helpers'
@@ -44,6 +45,10 @@ async function zipText(bytes: Uint8Array | null): Promise<string> {
   )
   return parts.join('\n')
 }
+
+/** The stored tab list holds the one open tab, unsaved: what a restart after a crash reads. */
+const tabListed = (page: Page) =>
+  expect.poll(async () => (await savedSession(page)).tabs.map((tab) => tab.dirty)).toEqual([true])
 
 /** Kill the page as a crash would: no beforeunload, no last capture. */
 async function crash(page: Page, context: BrowserContext, browserName: string): Promise<Page> {
@@ -221,7 +226,7 @@ for (const item of cases) {
       .poll(async () => item.holds(await recoveryBytes(page, item.title)), { timeout: 60_000 })
       .toBe(true)
     // and the tab list with it
-    await page.waitForTimeout(500)
+    await tabListed(page)
     const stored = await recoveryBytes(page, item.title)
     // a design names its tab after the document, not the file
     const tabTitle = (await page.locator('.tab[aria-selected="true"] .tab-title').textContent())!
@@ -258,7 +263,7 @@ test('slides: an imported PowerPoint deck with an unsaved edit survives a browse
       timeout: 60_000,
     })
     .toBe(true)
-  await page.waitForTimeout(500)
+  await tabListed(page)
   const stored = (await recoveryBytes(page, name))!
   const copy = await JSZip.loadAsync(stored)
   expect(await slide1(copy)).not.toBe(before)
@@ -303,7 +308,7 @@ test('slides: a text box still being typed in survives a browser crash', async (
   await expect(editing).toBeFocused()
   await page.keyboard.type(' more')
   await expect(editing).toContainText(`${marker} more`)
-  await page.waitForTimeout(500)
+  await tabListed(page)
   const tabTitle = (await page.locator('.tab[aria-selected="true"] .tab-title').textContent())!
   const next = await crash(page, context, browserName)
   const restored = await expectRestored(next, tabTitle.trim(), 'slides')

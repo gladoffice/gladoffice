@@ -59,6 +59,7 @@ export function runsToInline(runs: Run[]): PmNode[] {
           ...(run.noteRef.customMark === undefined && /^\d+$/.test(run.text)
             ? {}
             : { label: run.text }),
+          ...(run.noteRef.hidden ? { hidden: true } : {}),
           ...keptOf(run, 'noteRef'),
         },
       })
