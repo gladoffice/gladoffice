@@ -324,7 +324,7 @@ describe('saving onto the original pptx', () => {
     expect(alts(back.at(-1)!)).toEqual(alts(copy))
   })
 
-  it('a chart whose data changed is written without its old workbook, and the save says so', async () => {
+  it('a chart whose data changed gets a new workbook, and the save says that the old one goes', async () => {
     const original = read('fixtures/slides/05-charts.pptx')
     const { doc, base } = await open(original)
     const chart = doc.pages[0]!.elements.find((el) => el.type === 'chart')!
@@ -334,8 +334,10 @@ describe('saving onto the original pptx', () => {
     const after = parts(saved.bytes)
     // no workbook that contradicts the chart; the other chart keeps its own
     expect(after['ppt/embeddings/Microsoft_Excel_Sheet2.xlsx']).toBeUndefined()
+    const workbook = unzipSync(after['ppt/embeddings/Microsoft_Excel_Worksheet1.xlsx']!)
+    expect(strFromU8(workbook['xl/worksheets/sheet1.xml']!)).toContain('<v>123</v>')
     expect(after['ppt/embeddings/Microsoft_Excel_Sheet1.xlsx']).toBeDefined()
-    // saved again: that chart has no workbook left to lose
+    // saved again: the new one has nothing the chart does not have
     const again = structuredClone(doc)
     const next = again.pages[0]!.elements.find((el) => el.type === 'chart')!
     if (next.type === 'chart') next.chart.series[0]!.values[0] = 124

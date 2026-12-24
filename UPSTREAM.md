@@ -18,7 +18,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | html2docx    | `6f20ab6380`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 136           |
-| pptx-engine  | `6f20ab6380`    | 146           |
+| pptx-engine  | `6f20ab6380`    | 144           |
 | pptx-ops     | `6f20ab6380`    | 19            |
 | pptx-render  | `6f20ab6380`    | 23            |
 | xlsx-gateway | `2490e20db8`    | open          |
@@ -72,6 +72,8 @@ vendor commit, merges it and prints the conflict places. Then:
    add it to NOTICE.md.
 3. `bun run --filter @gladoffice/<engine> typecheck`, the same for the packages and apps that
    import it, and their tests.
+   A kind that is renamed or new (a transition, an effect, a chart) is often no type error in
+   them: import real files with the old and the new engine and compare the result.
 4. Set the engine's commit and changed lines in the table, and correct its list below.
    `bun run check:upstream` prints the number.
 5. `bun run check:licence-headers`, then `git commit` (the merge message is ready).
@@ -156,8 +158,8 @@ slide (`slide-links.ts`), the check of each changed slide before a save (`save-c
   `src/animation.ts`: text of the document never reaches `String.replace` as a pattern. Test:
   `tests/glad/replacement-patterns.test.ts`.
 - `src/generate.ts`: `show="false"` hides a slide. Test: `tests/glad/hidden-slide.test.ts`.
-- `src/animation.ts`: PowerPoint's Zoom is preset 53 (`packages/pptx-artboard/tests/motion.test.ts`);
-  a deleted chart takes its `p:bldGraphic` along (`tests/glad/animation-chart-build.test.ts`).
+- `src/animation.ts`: a deleted chart takes its `p:bldGraphic` along. Test:
+  `tests/glad/animation-chart-build.test.ts`.
 - `src/chart.ts`: what a series and a label carry beyond upstream's model (`src/glad/chart-style.ts`),
   and the legend of flat horizontal bars, reversed only beside the plot. Tests:
   `tests/chart-series-legend.test.ts`, where upstream reverses it everywhere, and

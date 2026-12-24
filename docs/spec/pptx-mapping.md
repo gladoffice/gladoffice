@@ -493,14 +493,16 @@ Source: `getSlideAnimations(slide)` (E/animation.ts:1110) returns `SlideAnimatio
 | A second effect on the same shape                                                   | one more of the element's `animations` (Add Animation)                                                                 | (a)                                                               |
 | Media commands on a clip the browser plays                                          | `'play'`, `'pause'`, `'stop'`                                                                                          | (a)                                                               |
 | `motionPath`                                                                        | `'path'` with `path` in page px                                                                                        | (a)                                                               |
-| An unmodelled preset (`presetXml`)                                                  | the nearest effect of its class (`animation.effect` approx); written as that effect if the slide's timing is rewritten | approx                                                            |
+| Any other preset of PowerPoint's gallery                                            | the nearest effect of its class (`animation.effect` approx); written as that effect if the slide's timing is rewritten | approx                                                            |
 | Paragraph builds: one effect per paragraph (`paragraph`, `pgRg`) on a text box      | one effect with `byParagraph: true` (a range `st != end` or a shape that is not a text box: the whole box, approx)     | (a)                                                               |
 | Other media commands                                                                | none                                                                                                                   | (c) hard trigger                                                  |
 
-PowerPoint's **Zoom** (preset 53, entrance and exit; 23 is its Basic Zoom) is unmodelled, and its
-nearest effect is `zoom` or `zoom-out`, not a fade: it plays as one, and a slide written again
+PowerPoint's **Zoom** (preset 53, entrance and exit; 23 is its Basic Zoom) has no effect of its
+own here, and its nearest is `zoom` or `zoom-out`, not a fade: it plays as one, and a slide written again
 has a Basic Zoom. Acceptance: `a Zoom stays a Zoom when another shape of its slide is written
-again` (`packages/pptx-artboard/tests/motion.test.ts`).
+again` and, for the gallery's other effects and transitions, `an animation of its gallery plays
+as the nearest of its class`, `a transition of its gallery plays as the one it names for older
+versions` (`packages/pptx-artboard/tests/motion.test.ts`).
 
 The play order follows the main sequence:
 
@@ -516,7 +518,8 @@ and what they would bring in is visible from the start. The import report lists 
 slide (`animation.trigger`, lost, one count per effect), and a save keeps the sequences. The one
 PowerPoint writes for every clip, a click on the clip that plays or pauses it, is not listed: the
 clip's own player does that. Acceptance (`packages/pptx-artboard/tests/motion.test.ts`): `the
-import report names the slide of a click-triggered animation, and a save keeps it`, `a clip's
+import report names the slide of a click-triggered animation, and a save keeps it`, `a
+click-triggered animation stays when the slide gets an animation of its own`, `a clip's
 own click to play, which PowerPoint writes for every video, is no trigger`.
 
 Sounds: an effect's `p:subTnLst` sound (`p:sndTgt`) and a transition's `p:sndAc` import as
@@ -676,9 +679,10 @@ table gets a shape id no shape on the slide has, group children included`). Back
      what it is (`a moved or resized chart keeps its chart, only its frame
 changes`, `a moved, resized or animated Office chart keeps its workbook and its chart part`,
      `a moved object without a picture stays on its slide`). A chart changed in more (its
-     data, its look) is written again without a workbook: the old one would contradict it.
-     The save's notice says so when it had one (`a chart whose data changed is written without
-its old workbook, and the save says so`). A text box on the
+     data, its look) is written again with a new workbook of its values: the old one, with its
+     formulas and other sheets, would contradict it. The save's notice says so when it had one
+     of its own (`a chart whose data changed gets a new workbook, and the save says that the
+old one goes`). A text box on the
      slide whose only change is typed text (the same paragraphs, each run formatted as
      before, in its frame) is not written again either, when its original shape's runs
      spell the text it had and the typing in each paragraph falls inside one of them, inside

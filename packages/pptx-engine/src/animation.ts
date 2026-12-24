@@ -444,8 +444,6 @@ function modeledEffect(cls: string, id: number): AnimEffectKind | null {
 function effectFromPreset(cls: string, id: number): AnimEffectKind {
   const hit = modeledEffect(cls, id)
   if (hit) return hit
-  // PowerPoint's Zoom is preset 53 (23 is Basic Zoom); its bytes stay verbatim
-  if (id === 53 && cls !== 'emph') return cls === 'exit' ? 'zoomOut' : 'zoom'
   if (cls === 'exit') return 'fadeOut'
   if (cls === 'emph') return 'pulse'
   return 'fade'

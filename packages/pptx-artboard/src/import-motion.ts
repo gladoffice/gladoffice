@@ -8,14 +8,14 @@ import type {
   Page,
 } from '@gladoffice/artboard/model'
 import {
+  animClassOf,
   getSlideAnimations,
   isMediaEffect,
-  getSlideTransition,
   type OpenedPptx,
   type Slide,
   type SlideAnimation,
 } from '@gladoffice/pptx-engine'
-import { NATIVE_TRANSITIONS } from './transitions'
+import { NATIVE_TRANSITIONS, plainTransition } from './transitions'
 import { normalizedTimingXml } from './media-timing'
 import { readEffectSounds } from './sounds'
 import { type SlideContext, note, round } from './import-context'
@@ -101,10 +101,16 @@ function animationEffect(a: SlideAnimation, ctx: SlideContext): AnimationEffect 
       return 'shrink-turn'
     case 'motionPath':
       return 'path'
-    default:
-      // any other effect is listed as lost
-      note(ctx, 'animation.effect', 'lost')
-      return null
+    case 'fadedZoom':
+      return 'zoom'
+    case 'fadedZoomOut':
+      return 'zoom-out'
+    default: {
+      // the rest of PowerPoint's gallery
+      if (!a.presetXml) note(ctx, 'animation.effect', 'approx')
+      const kind = animClassOf(a.effect)
+      return kind === 'exit' ? 'fade-out' : kind === 'emphasis' ? 'pulse' : 'fade'
+    }
   }
 }
 
@@ -141,6 +147,7 @@ export function importAnimations(slide: Slide, ctx: SlideContext, opened: Opened
   const grows = new Map<CanvasElement, { grow: ElementAnimation; part: number; stagger: number }>()
   for (const a of getSlideAnimations(readable)) {
     at += 1
+    if (a.triggerSpid != null) continue
     const el = ctx.bySpid.get(a.spid)
     if (a.trigger === 'onClick') {
       order += 1
@@ -212,12 +219,12 @@ export function importAnimations(slide: Slide, ctx: SlideContext, opened: Opened
 const SPEED: Record<string, number> = { fast: 500, med: 750, slow: 1000 }
 
 export function transition(slide: Slide): Page['transition'] | undefined {
-  const kind = getSlideTransition(slide)
+  const kind = plainTransition(slide)
   // PowerPoint 2010 and 2013 transitions GladOffice plays (docs/spec/motion.md, 2.11)
   const native = Object.keys(NATIVE_TRANSITIONS).find((id) =>
     NATIVE_TRANSITIONS[id]!.read.test(slide.bodySuffix),
   ) as TransitionEffect | undefined
-  if (kind === 'none' && !native) return undefined
+  if (!kind && !native) return undefined
   // PowerPoint's Uncover is its pull transition
   const effect: TransitionEffect =
     native ?? (kind === 'pull' ? 'uncover' : (kind as TransitionEffect))

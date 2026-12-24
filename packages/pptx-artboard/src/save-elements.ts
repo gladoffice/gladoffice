@@ -69,14 +69,20 @@ export const frameOnly = (el: CanvasElement, was: CanvasElement): boolean =>
     (el.type === 'model3d' && was.type === 'model3d')) &&
   same(unframed(el), unframed(was))
 
-/** Whether a chart in `xml` on this slide has the workbook PowerPoint's Edit Data opens. */
+/** Whether a chart in `xml` on this slide has a workbook of its own for Edit Data, which may hold
+ *  formulas and more sheets. The one the engine writes has only the chart's values, and unlike
+ *  Excel's no styles. */
 export function hasWorkbook({ archive }: OpenedPptx, slide: string, xml: string): boolean {
   const rels = archive.readRels(slide)
   return [...xml.matchAll(/<c\w*:chart\b[^>]*\br:id=["']([^"']+)["']/g)].some(([, id]) => {
     const chart = rels.get(id!)
     if (!chart) return false
-    const own = archive.readRels(resolveTarget(slide, chart.target)).values()
-    return [...own].some((rel) => /\/(?:package|oleObject)$/.test(rel.type))
+    const path = resolveTarget(slide, chart.target)
+    return [...archive.readRels(path).values()].some((rel) => {
+      if (!/\/(?:package|oleObject)$/.test(rel.type)) return false
+      const bytes = archive.entries.get(resolveTarget(path, rel.target))
+      return !bytes || new TextDecoder('latin1').decode(bytes).includes('xl/styles.xml')
+    })
   })
 }
 

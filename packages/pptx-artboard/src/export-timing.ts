@@ -15,13 +15,13 @@ import {
 } from '@gladoffice/artboard/model'
 import {
   elementSpid,
+  getSlideAnimations,
   setSlideAnimations,
-  setSlideTransition,
   type OpenedPptx,
   type SlideAnimation,
   type SlideElement,
 } from '@gladoffice/pptx-engine'
-import { NATIVE_TRANSITIONS, P14, P15 } from './transitions'
+import { NATIVE_TRANSITIONS, P14, P15, setPlainTransition } from './transitions'
 import { patchMediaTimingXml, readMediaTiming } from './media-timing'
 import { writeEffectSounds, writeTransitionSound } from './sounds'
 import { EMU_PER_PX } from './units'
@@ -313,7 +313,11 @@ export function writeTiming(
       height: opened.deck.size.cy / EMU_PER_PX,
     },
   )
-  setSlideAnimations(slide, anims)
+  // effects a click on an object starts are not in the design, and stay as they are
+  const triggered = getSlideAnimations(slide).filter(
+    (a) => a.triggerSpid != null && targets.has(a.triggerSpid) && targets.has(a.spid),
+  )
+  setSlideAnimations(slide, [...anims, ...triggered])
   // The engine can rebuild unfamiliar timing roots; clip loops still belong to
   // their surviving shapes even when that rebuild replaces the original tree.
   slide.bodySuffix = patchMediaTimingXml(slide.bodySuffix, media)
@@ -359,14 +363,9 @@ export function writeTransition(
   const nearest = effect ? TRANSITIONS[effect]?.pptx : undefined
   const native = effect ? NATIVE_TRANSITIONS[effect] : undefined
   if (effect && nearest?.lossy) note(effect)
-  type Kind = Parameters<typeof setSlideTransition>[1]
-  setSlideTransition(
+  setPlainTransition(
     live,
-    effect === 'uncover'
-      ? 'pull'
-      : nearest?.lossy || native
-        ? (nearest!.effect as Kind)
-        : ((effect ?? 'none') as Kind),
+    effect === 'uncover' ? 'pull' : nearest?.lossy || native ? nearest!.effect : effect,
   )
   // the effect options PowerPoint has: a side (its dir is the way the move goes, away from
   // the side the new page comes from) and a fade through black
