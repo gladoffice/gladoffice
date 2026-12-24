@@ -2,7 +2,7 @@
 // A chart keeps a copy of the cells it shows. A copy of cells this save changed, which nobody
 // refreshed, leaves the chart: Excel and our reader fill it again from the cells.
 import { decodeXml } from '@gladoffice/ooxml-repair/opc'
-import { parseAddress, parseRange, type RangeBounds } from '../domain/cell-address'
+import { parseAddress, parseRange } from '../domain/cell-address'
 import { splitSheetRef } from '../domain/chart-visual'
 import { MAX_GRID_ROWS } from '../shared/grid-bounds'
 import type { SavePackage, WorkbookReader } from './save-parts'
@@ -14,24 +14,20 @@ const POINT = /<(?:\w+:)?(?:v|pt\b[^>]*)>([^<]+)</g
 const CELL = /<((?:\w+:)?)c(\s[^>]*?)(?:\/>|>([\s\S]*?)<\/\1c>)/g
 const VALUE = /<(?:\w+:)?[vt]\b[^>]*>([^<]*)</g
 
-/** A chart's copy of a range, and the range's cells by their place in it. */
-interface Cache {
-  readonly text: string
-  readonly sheet?: string
-  readonly area?: RangeBounds
-  readonly cells: Map<number, string>
-}
+type Cache = Awaited<ReturnType<typeof cachesOf>>[number][number]
 
-async function cachesOf(reader: WorkbookReader, charts: readonly string[]): Promise<Cache[][]> {
+/** Each chart's copies of ranges: where the range stands, and room for its cells by their place. */
+async function cachesOf(reader: WorkbookReader, charts: readonly string[]) {
   const { sheets } = await workbookParts(reader, { read: true })
-  const cacheOf = ([, , ref, text]: RegExpMatchArray): Cache => {
+  const cacheOf = ([, , ref, text]: RegExpMatchArray) => {
     const split = splitSheetRef(decodeXml(ref!))
     const sheet = split ? sheets.get(split.sheetName) : undefined
     const range = split?.range
       .replace(/^([A-Z]+):([A-Z]+)$/, (_all, from, to) => `${from}1:${to}${MAX_GRID_ROWS}`)
       .replace(/^(\d+):(\d+)$/, (_all, from, to) => `A${from}:XFD${to}`)
     const known = sheet !== undefined && range !== undefined && !/[A-Z]0/.test(range)
-    return { text: text!, cells: new Map(), ...(known ? { sheet, area: parseRange(range) } : {}) }
+    const place = known ? { sheet, area: parseRange(range) } : {}
+    return { text: text!, cells: new Map<number, string>(), ...place }
   }
   const of = async (path: string) => [...(await reader.readText(path)).matchAll(CACHE)].map(cacheOf)
   return Promise.all(charts.map(of))

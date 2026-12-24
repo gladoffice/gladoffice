@@ -103,12 +103,16 @@ export async function dropDeleted(
   }
 
   const after = await reachable(pkg)
-  const lost = [...before.keys()].filter((part) => !after.has(part))
-  for (const path of lost.flatMap((part) => [part, names.find(relsPathFor(part))]))
-    if (path !== undefined && (await pkg.has(path))) pkg.remove(path)
-  const types = await pkg.readText('[Content_Types].xml')
-  const kept = lost.length === 0 ? types : removePartOverrides(types, lost, await source.paths())
-  if (kept !== types) write('[Content_Types].xml', kept)
+  const lost: string[] = []
+  for (const part of before.keys())
+    for (const path of after.has(part) ? [] : [part, names.find(relsPathFor(part))])
+      if (path !== undefined && (await pkg.has(path))) lost.push(path)
+  for (const path of lost) pkg.remove(path)
+  if (lost.length > 0) {
+    const types = await pkg.readText('[Content_Types].xml')
+    const kept = removePartOverrides(types, lost, await source.paths())
+    if (kept !== types) write('[Content_Types].xml', kept)
+  }
 
   for (const cache of refreshedPivots)
     for (const rel of await relationshipsAt(pkg, names.find(relsPathFor(cache)))) {
