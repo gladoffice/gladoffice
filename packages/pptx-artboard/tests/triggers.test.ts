@@ -414,6 +414,26 @@ describe('a sequence kept as it was in the file (PowerPoint has more than the mo
     }
   })
 
+  it('keeps the build entries of its effects when the timing is written again', async () => {
+    const builds = (bytes: Uint8Array, spids: unknown) =>
+      [...slide(bytes).matchAll(/<p:bldP spid="(\d+)" grpId="(\d+)"/g)]
+        .filter((m) => (spids as number[]).includes(Number(m[1])))
+        .map((m) => m[2])
+    for (const name of ['a2', 'a1', 'q1']) {
+      const { bytes, doc, base, el } = await opened(repeated)
+      const page = doc.pages[0]!
+      const id = el('a1').id
+      expect(builds(bytes, base.source.pages[page.id]!.elements[id])).toEqual(['0', '1'])
+      // the sequence goes with its button, and its entries with it
+      if (name === 'q1') without(page, el('q1'))
+      else el(name).color = '#123456'
+      const saved = await savePptxOnto(doc, base)
+      await valid(saved.bytes)
+      const spids = saved.source.pages[page.id]!.elements[id]
+      expect(builds(saved.bytes, spids), name).toEqual(name === 'q1' ? [] : ['0', '1'])
+    }
+  })
+
   it('stays beside a new sequence of the same button, over several saves and an import', async () => {
     const { doc, base, el } = await opened(repeated)
     el('title').animation = click(9, { effect: 'zoom', clickOn: el('q1').id })
