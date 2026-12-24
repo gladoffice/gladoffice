@@ -12,6 +12,7 @@ import { loadDataFor, setDataSource } from '@gladoffice/music-core/data'
 import type { MusicDoc, Track } from '@gladoffice/music-core'
 import type { StemPart } from '@gladoffice/music-core/stem-files'
 import { wholePercents } from '@gladoffice/platform/worker-task'
+import type { ScoreSound } from '@gladoffice/audio-core/score-sound'
 
 // the data files voices need (spectral models, body responses): hashed static assets,
 // fetched only when a score uses them
@@ -57,10 +58,18 @@ export interface StemRequest {
   lossy: boolean
 }
 export type StemReply = { stem: StemPart | null }
-export type WorkerRequest = RenderRequest | PreloadRequest | SeekRequest | StemRequest
+/** Measure the finished render `id` of `doc` (synthesizer.md, Sound measurements). */
+export interface MeasureRequest {
+  type: 'measure'
+  id: number
+  doc: MusicDoc
+}
+export type WorkerRequest =
+  RenderRequest | PreloadRequest | SeekRequest | StemRequest | MeasureRequest
 
 export type RenderReply =
   | { id: number; error: string }
+  | { id: number; kind: 'sound'; sound: ScoreSound | string }
   /** the whole render at once (an edit patched the last one) */
   | {
       id: number
@@ -251,9 +260,27 @@ async function renderStem({ doc, index, muted, lossy }: StemRequest): Promise<vo
   }
 }
 
+/** The segments are cached by now, so nothing is rendered again; a string is why it ended. */
+async function measure({ id, doc }: MeasureRequest): Promise<void> {
+  const pause = async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    if (latest !== id) throw new Error('The score changed while it was measured. Try again.')
+  }
+  let sound: ScoreSound | string
+  try {
+    const { measureScore } = await import('@gladoffice/audio-core/score-sound')
+    await pause()
+    sound = await measureScore(renderer, doc, pause)
+  } catch (error) {
+    sound = error instanceof Error ? error.message : String(error)
+  }
+  postMessage({ id, kind: 'sound', sound } satisfies RenderReply)
+}
+
 addEventListener('message', (event: MessageEvent<WorkerRequest>) => {
   const request = event.data
   if (request.type === 'stem') return void renderStem(request)
+  if (request.type === 'measure') return void measure(request)
   if (request.type === 'preload') {
     // a failed preload is reported by the render that needs the file
     loadDataFor({ tracks: request.tracks as Track[] }).catch(() => {})

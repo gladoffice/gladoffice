@@ -240,6 +240,12 @@ export interface RenderOptions {
    * count-in before it (docs/spec/music.md, Metronome and count-in); off by default
    */
   metronome?: MetronomeOptions
+  /**
+   * In a render from the piece's start, hears each track that sounds alone, as one channel with
+   * the power of both sides, then (null) the mix of the tracks, all before the reverb and the
+   * master. The channels hold it only during the call: one track is kept at a time.
+   */
+  hear?: (track: string | null, channels: Float32Array[]) => void
 }
 export interface StereoBuffer {
   left: Float32Array
@@ -265,6 +271,8 @@ export function renderScore(score: MusicDoc, options: RenderOptions = {}): Stere
   // the reverb runs from the start, so the send bus covers everything before s1
   const sendL = new Float64Array(s1)
   const sendR = new Float64Array(s1)
+  const alone = new Float32Array(options.hear ? n : 0)
+  let playing: string | undefined
   for (const spec of specs) {
     if (spec.start >= s1) continue
     const gains = trackGains(doc, spec.track, spec.section)
@@ -273,6 +281,17 @@ export function renderScore(score: MusicDoc, options: RenderOptions = {}): Stere
     const sends = gains.sendL !== 0 || gains.sendR !== 0
     if (!reaches && !sends) continue
     const samples = renderSegment(spec, doc.seed, sr)
+    if (options.hear) {
+      // the segments come track by track
+      if (playing !== undefined && playing !== spec.track.id) {
+        options.hear(playing, [alone])
+        alone.fill(0)
+      }
+      playing = spec.track.id
+      const gain = Math.hypot(gains.dryL, gains.dryR)
+      const end = Math.min(samples.length, n - spec.start)
+      for (let i = 0; i < end; i++) alone[spec.start + i]! += samples[i]! * gain
+    }
     for (let i = 0; i < samples.length; i++) {
       const at = spec.start + i
       if (at >= s1) break
@@ -285,6 +304,8 @@ export function renderScore(score: MusicDoc, options: RenderOptions = {}): Stere
       sendR[at] = sendR[at]! + x * gains.sendR
     }
   }
+  if (playing !== undefined) options.hear?.(playing, [alone])
+  options.hear?.(null, [left, right])
   if (doc.master.reverb.wet > 0)
     new CutReverb(plan, tailCuts(doc, arrangement, sr).reverb, 0, sr).process(
       sendL,

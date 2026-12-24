@@ -22,7 +22,7 @@ import {
 } from '@gladoffice/music-core'
 import { readWav } from '@gladoffice/audio-core/wav'
 import { scoreText } from '@gladoffice/music-core/score-text'
-import { renderMusic } from '../src/formats/music'
+import { musicSoundText, renderMusic } from '../src/formats/music'
 import { run, tempDir } from './helpers'
 
 const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
@@ -44,6 +44,35 @@ const TWINKLE = {
 
 /** Twinkle's first two bars as ABC notation */
 const TWINKLE_ABC = 'X:1\nT:Twinkle\nM:4/4\nL:1/4\nQ:1/4=100\nK:C\nC C G G | A A G2 |\n'
+
+it('music check --sound prints the figures as lines', async () => {
+  const dir = tempDir()
+  await song(dir, 'song.gladmusic', ['--chords', 'C', '--style', 'ambient'])
+  const r = await run(['music', 'check', 'song.gladmusic', '--sound'], { cwd: dir, env })
+  expect(r.code, r.stdout).toBe(0)
+  expect(r.stdout).toMatch(/^sound: -[\d.]+ LUFS, true peak -[\d.]+ dBTP, [\d.]+ s$/m)
+  expect(r.stdout).toMatch(/^tracks, LU against the mix: .*melody not heard/m)
+  expect(r.stdout).toMatch(/^a, bars 1-1, 0-[\d.]+ s: -[\d.]+ LUFS, \w+ -?[\d.]+/m)
+})
+
+it('music check --sound calls a section without a whole loudness block too short, not unheard', () => {
+  const section = { section: 'a', bars: [1, 1] as [number, number], from: 0, lufs: null }
+  const text = musicSoundText({
+    seconds: 2.4,
+    lufs: -20,
+    truePeakDb: -6,
+    tracks: [
+      ['lead', 0],
+      ['pad', null],
+    ],
+    sections: [
+      { ...section, to: 0.4, tracks: [['lead', null]] },
+      { ...section, to: 2, tracks: [['pad', null]] },
+    ],
+  })
+  expect(text).toContain('0-0.4 s: - LUFS, lead too short')
+  expect(text).toContain('0-2 s: - LUFS, pad not heard')
+})
 
 async function song(dir: string, name = 'song.gladmusic', extra: string[] = []) {
   const r = await cli(['music', 'create', '--out', name, ...extra], dir)

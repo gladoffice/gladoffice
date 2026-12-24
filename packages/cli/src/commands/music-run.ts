@@ -18,6 +18,8 @@ import {
   libraryScore,
   MUSIC_CHECKS,
   musicIssueDrafts,
+  musicSound,
+  musicSoundText,
   musicSummary,
   newSong,
   parseMusic,
@@ -75,7 +77,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
     case 'apply':
       return apply(file, args, ctx)
     case 'check':
-      return check(file, ctx)
+      return check(file, args, ctx)
     case 'create':
       return create(args, ctx)
     case 'render':
@@ -410,7 +412,11 @@ function readBounded(
   }
 }
 
-function check(file: string | undefined, ctx: CommandContext): CommandResult {
+async function check(
+  file: string | undefined,
+  args: ParsedArgs,
+  ctx: CommandContext,
+): Promise<CommandResult> {
   const path = resolveInput(file, ctx)
   let doc: MusicDoc
   try {
@@ -422,7 +428,11 @@ function check(file: string | undefined, ctx: CommandContext): CommandResult {
       MUSIC_CHECKS,
     )
   }
-  return checkResult(path, musicIssueDrafts(doc), MUSIC_CHECKS)
+  const result = checkResult(path, musicIssueDrafts(doc), MUSIC_CHECKS)
+  if (!flagBool(args, 'sound')) return result
+  const sound = await musicSound(doc)
+  if (!flagBool(args, 'json')) result.summary += `\n${musicSoundText(sound)}`
+  return { ...result, detail: { ...result.detail, sound } }
 }
 
 /** the starter's options, which a song from ABC notation does not take */

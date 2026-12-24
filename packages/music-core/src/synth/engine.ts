@@ -32,7 +32,12 @@ import {
   type TrackGains,
 } from './render'
 
+// what a measurement of the render needs beside it, without the package's index (zod)
+export { arrange, secondsAt } from '../arrange'
+export { playedScore } from '../played-track'
+
 interface Placement {
+  track: string
   key: string
   start: number
   gains: TrackGains
@@ -134,6 +139,7 @@ export class MusicRenderer {
     const next = new Map<string, Placement>()
     for (const spec of byStart(specs))
       next.set(`${spec.track.id}:${spec.start}`, {
+        track: spec.track.id,
         key: spec.key,
         start: spec.start,
         gains: trackGains(doc, spec.track, spec.section),
@@ -218,6 +224,26 @@ export class MusicRenderer {
       sampleRate: sr,
       stats: { rendered, reused, full, changed, ms: performance.now() - began },
     }
+  }
+
+  /** The last `update`'s mix of the tracks, before the reverb and the master. */
+  get dryMix(): [Float32Array, Float32Array] {
+    return [this.dryL, this.dryR]
+  }
+
+  /**
+   * One track's part of `dryMix` from the segments held, as one channel with the power of
+   * both sides (a pan keeps it). Zeros for a track that is not heard.
+   */
+  dryTrack(id: string): Float32Array {
+    const out = new Float32Array(this.dryL.length)
+    for (const p of this.placements.values()) {
+      const gain = p.track === id ? Math.hypot(p.gains.dryL, p.gains.dryR) : 0
+      if (!gain) continue
+      const samples = this.segments.get(p.key)!
+      for (let i = 0; i < samples.length; i++) out[p.start + i]! += samples[i]! * gain
+    }
+    return out
   }
 
   /**
