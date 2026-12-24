@@ -3120,12 +3120,20 @@ marks the tab saved, but not a document in no file` (`apps/web/tests/save-state.
     - **The tab's file.** `own`: the tab's file (id, handle, name, format, form) or none. A
       recovery copy is a separate record (`copy`, with its revision) and is never assigned to
       `own`; Open with, rename, Save As and Discard read `own` only.
+    - **A tab that takes another's place** (Restore, Inspect document, Try again) goes on with the
+      document as it is once the old tab has closed (`carry`): its file and name, what that file
+      held (`base`), what its next Save asks and the first version kept. A Save in the close
+      question changes them, so they are never read before it. A restored tab takes its name from
+      its file unless the user renamed it, as the session may be older than the last Save As.
+      Tests: `a version restored after Save in its question asks nothing about its own file`,
+      `a tab closed right after a Save As comes back under its new name`.
     - **What the next Save asks** (`Tab.asks`, 2026-12-24) is one value (`SaveQuestions`): where to
       save (`saveAsFirst`), whether to end a signature behind a password (`signedInside`), whether
       the version Restore opened replaces the file (`restoredFrom`). The session, the recovery copy
       and a tab that takes this one's place keep it whole; a written file empties it. On a file
       just written where the user picked it, it is `null`: what the editor reports as it opens
-      then asks nothing. Test: `a version git Restore opened still asks before it replaces the file
+      then asks nothing. A signature behind a password is known from opening the file only, so its
+      question stays for as long as the file keeps the same bytes. Test: `a version git Restore opened still asks before it replaces the file
 once inspected` (`apps/web/tests/save-model.test.ts`).
     - **Phases.** `idle` → `choosing` (type dialog, picker) → `writing` → `idle`. Before the
       editor is asked, the shell decides the target once: **own** (Save, or Save As in the same

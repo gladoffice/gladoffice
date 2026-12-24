@@ -310,9 +310,6 @@ afterEach(() => void vi.unstubAllGlobals())
 const KNOWN: string[] = [
   'the question about a changed file was raised by the file the tab knows',
   "the dot says saved, but the tab's file holds something else",
-  'the tab names another file than a Save writes',
-  'after a restart the tab names another file than a Save writes',
-  'Replace kept no version of what it replaced',
 ]
 
 /** one sequence run again shows its fault, known or not */
@@ -497,21 +494,35 @@ it('a signed file behind a password is not replaced unasked after a restart', as
   expect(world.disk.get('a.docx')).toBe('docx:locked:a')
 })
 
-it.fails(
-  'a version restored after Save in its question asks nothing about its own file',
-  async () => {
-    const { world, process, tab, editor } = await opened(
-      { 'a.docx': 'docx::a' },
-      { answerClose: () => 'save' },
-    )
-    world.type(editor)
-    const next = (await process.tabs.reopenUnsaved(tab, holding(tab, 'docx::old')))!
-    expect(world.disk.get('a.docx')).toBe('docx::a e1')
-    await process.mountAll()
-    await process.shell.saveTab(next)
-    expect(world.asked.changed).toBe(0)
-  },
-)
+it('a signed file behind a password saved with no change still asks once a version is restored', async () => {
+  const { world, process, tab } = await opened({ 'a.docx': 'docx:locked:a' })
+  // unsaved work a crash took: the tab says unsaved, and its editor shows the file as it was
+  tab.savedRev = -1
+  world.answerType = (_, current) => current
+  world.answerPicker = () => 'a.docx'
+  expect(await process.shell.saveTab(tab)).toBe(true)
+  expect(world.disk.get('a.docx')).toBe('docx:locked:a')
+  const next = (await process.tabs.reopenUnsaved(tab, holding(tab, 'docx::old')))!
+  await process.mountAll()
+  await process.settle()
+  expect(next.mounted).toBe(true)
+  world.answerType = () => undefined
+  await process.shell.saveTab(next)
+  expect(world.disk.get('a.docx')).toBe('docx:locked:a')
+})
+
+it('a version restored after Save in its question asks nothing about its own file', async () => {
+  const { world, process, tab, editor } = await opened(
+    { 'a.docx': 'docx::a' },
+    { answerClose: () => 'save' },
+  )
+  world.type(editor)
+  const next = (await process.tabs.reopenUnsaved(tab, holding(tab, 'docx::old')))!
+  expect(world.disk.get('a.docx')).toBe('docx::a e1')
+  await process.mountAll()
+  await process.shell.saveTab(next)
+  expect(world.asked.changed).toBe(0)
+})
 
 it('a version git Restore opened still asks before it replaces the file once inspected', async () => {
   const { process, tab } = await opened({ 'a.docx': 'docx::a' })
@@ -522,7 +533,7 @@ it('a version git Restore opened still asks before it replaces the file once ins
   expect(next.asks?.restoredFrom).toBe('monday')
 })
 
-it.fails('a tab closed right after a Save As comes back under the file it saves to', async () => {
+it('a tab closed right after a Save As comes back under the file it saves to', async () => {
   const { world, process, tab } = await opened({ 'a.docx': 'docx::a' })
   await process.advance(300)
   world.answerPicker = () => 'new.docx'

@@ -541,8 +541,11 @@ export class World {
   fail(what: Fault) {
     this.next.add(what)
   }
+  private storageFailed = false
   take(what: Fault): boolean {
-    return this.next.delete(what)
+    const fails = this.next.delete(what)
+    if (fails && what === 'storage') this.storageFailed = true
+    return fails
   }
 
   begin(step: Random, { typing = 0, crash = Infinity, closing = false } = {}) {
@@ -555,12 +558,14 @@ export class World {
     this.typed = 0
     this.writes = 0
     this.replaced = []
+    this.storageFailed = false
   }
   endStep() {
     this.typing = { chance: 0, left: 0, closing: false }
     this.crashAt = Infinity
     this.next.clear()
-    for (const text of this.replaced)
+    // the versions are kept in the same storage
+    for (const text of this.storageFailed ? [] : this.replaced)
       if (this.process.alive && !this.kept.has(text))
         this.fault('Replace kept no version of what it replaced')
   }
@@ -696,7 +701,7 @@ export class World {
       this.fault('the question about a changed file was raised by the file the tab knows')
     const answer = this.random.pick(['replace', 'save-as', undefined] as const)
     this.trace.push(
-      `  ${name} changed on disk (it holds ${there}, the tab knew ${tab?.baseDigest}): ${answer}`,
+      `  ${name} changed on disk (it holds ${there}, the tab knew ${tab?.base?.digest}): ${answer}`,
     )
     this.asked.replace = answer === 'replace'
     return answer

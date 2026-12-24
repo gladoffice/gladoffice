@@ -35,13 +35,12 @@ import type { ShellToEditor } from '../../protocol'
 import { askClose, askConfirm } from '../dialogs.svelte'
 import {
   autosave,
+  baseOf,
   captureTab,
   copiesOf,
-  noteBase,
   recoveryCopy,
   removeCopies,
   removeOwnRecovery,
-  restoredFrom,
   saveTab,
 } from './save'
 import { contentDigest } from './editor'
@@ -202,11 +201,42 @@ function removeTab(tab: Tab): void {
 }
 
 /**
- * Close a tab (asking about unsaved changes) and open its file again in its place;
- * `saved` when `from` is the file the tab just saved in another format. The new tab takes
- * the front when the old one had it, or with `front` (Home's Open with) when nothing else
+ * Close a tab (asking about unsaved changes) and put the one `open` makes in its place. That one
+ * takes the front when the old one had it, or with `front` (Home's Open with) when nothing else
  * was chosen meanwhile.
  */
+async function replaceBy(
+  tab: Tab,
+  options: CloseOptions & { front?: boolean },
+  open: (front: () => boolean) => Tab | Promise<Tab>,
+): Promise<Tab | undefined> {
+  const index = workspace.tabs.indexOf(tab)
+  const wasActive = await closeTab(tab, options)
+  if (wasActive === undefined) return
+  const shown = workspace.active
+  const next = await open(() => wasActive || (!!options.front && workspace.active === shown))
+  moveTab(next, index)
+  return next
+}
+
+/**
+ * The document goes on in `next`: its file and name, what it was made on and what its next Save
+ * asks. Read once the old tab has closed, as a Save in its question changes them.
+ */
+function carry(tab: Tab, next: Tab): void {
+  next.title = tab.title
+  next.named = tab.named
+  next.renamed = tab.renamed
+  next.file = tab.file
+  next.seed = tab.seed
+  next.seedIsRecovery = tab.seedIsRecovery
+  next.base = tab.base
+  next.asks = tab.asks
+  next.firstVersion = tab.firstVersion
+  next.link = tab.link
+}
+
+/** Reopen a tab's file in its place; `saved`: `from` is what it just saved in another format. */
 export async function reopenTab(
   tab: Tab,
   kind: EditorKind,
@@ -217,32 +247,22 @@ export async function reopenTab(
   // its own file, else the seed it started from (never a recovery copy: shell.md, Save state)
   const file = from ?? tab.file ?? tab.seed
   if (!file) return
-  const index = workspace.tabs.indexOf(tab)
   // a restored never-saved tab has no start to reopen: a Discard would reopen the restored text
-  const wasActive = await closeTab(tab, {
-    ...options,
-    noDiscard: !from && !tab.file && tab.seedIsRecovery,
+  const noDiscard = !from && !tab.file && tab.seedIsRecovery
+  return replaceBy(tab, { ...options, noDiscard }, async (front) => {
+    // a Save in the close question may have given it a file; the stored copy is the latest
+    const own = from ? undefined : tab.file
+    const latest = own && (await platform.files.get(own.id).catch(() => undefined))
+    const next = createTab(kind, latest ?? own ?? file, undefined, front())
+    // a seeded tab stays seeded, and unsaved if its document exists in no file
+    if (!from && !own) {
+      next.seedFromFile()
+      next.seedIsRecovery = tab.seedIsRecovery
+      if (tab.savedRev < 0) next.dirty = true
+    }
+    if (saved) next.asks = null
+    return next
   })
-  if (wasActive === undefined) return
-  const shown = workspace.active
-  // a Save in the close question may have given it a file; the stored copy is the latest
-  const own = from ? undefined : tab.file
-  const next = createTab(
-    kind,
-    own ? ((await platform.files.get(own.id).catch(() => undefined)) ?? own) : file,
-    undefined,
-    wasActive || (!!options.front && workspace.active === shown),
-  )
-  // a seeded tab stays seeded, and unsaved if its document exists in no file
-  if (!from && !own) {
-    next.seedFromFile()
-    next.seedIsRecovery = tab.seedIsRecovery
-    if (tab.savedRev < 0) next.dirty = true
-  }
-  if (saved) next.asks = null
-  workspace.tabs.splice(workspace.tabs.indexOf(next), 1)
-  workspace.tabs.splice(Math.min(index, workspace.tabs.length), 0, next)
-  return next
 }
 
 /**
@@ -268,24 +288,19 @@ export async function reopenUnsaved(
     await platform.autosave.put(copy).catch(() => (copy = undefined))
     if (copy) tab.copy = { file: copy, rev: tab.editRev }
   }
-  const next = await reopenTab(tab, tab.kind, { ...file, id: own.id, name: own.name }, false, {
-    ...options,
-    ...(copy ? { keepRecovery: true } : {}),
+  const next = await replaceBy(tab, { ...options, keepRecovery: !!copy }, (front) => {
+    const { id, name } = tab.file!
+    const next = createTab(tab.kind, { ...file, id, name }, undefined, front())
+    const opened = next.file
+    carry(tab, next)
+    next.file = opened
+    // Restore replaces what an earlier Restore opened
+    if (!options.carried) next.asks = { ...tab.asks, restoredFrom: undefined }
+    next.dirty = true
+    if (copy) next.copy = { file: copy, rev: next.editRev }
+    return next
   })
   if (!next && options.carried && !tab.closed) copyAgain(tab)
-  if (next && next !== tab) {
-    next.dirty = true
-    next.title = tab.title
-    next.named = tab.named
-    next.renamed = tab.renamed
-    // Restore replaces what an earlier Restore opened
-    next.asks = options.carried ? tab.asks : { ...tab.asks, restoredFrom: undefined }
-    next.versionKept = tab.versionKept
-    next.firstReplaced = tab.firstReplaced
-    next.base = tab.base ?? Promise.resolve(own.bytes)
-    if (copy) next.copy = { file: copy, rev: next.editRev }
-    void noteBase(next)
-  }
   return next
 }
 
@@ -524,17 +539,16 @@ export const closeAllTabs = (): Promise<void> => closeTabs([...workspace.tabs])
 
 /** Close a tab that failed to start and open the same file again. */
 export function retryTab(tab: Tab): void {
-  const { file, seed, copy, kind, template, templateLang } = tab
-  const dirty = tab.dirty
+  const { file, seed, copy, kind, template, blank, templateLang, dirty } = tab
   // its editor never showed the recovery copy, so nothing is lost: the copy opens again
-  void closeTab(tab, copy ? { keepRecovery: true } : {}).then(() => {
-    if (findTab(tab.id)) return
-    const next = createTab(kind, file ?? seed, undefined, true, template, tab.blank, templateLang)
-    if (!file) next.seedFromFile()
+  void replaceBy(tab, { keepRecovery: !!copy }, () => {
+    const next = createTab(kind, file ?? seed, undefined, true, template, blank, templateLang)
+    carry(tab, next)
     if (copy) {
-      restoredFrom(next, copy.file)
+      next.copy = { file: copy.file, rev: next.editRev }
       next.dirty = dirty
     }
+    return next
   })
 }
 
@@ -590,7 +604,7 @@ export function createTab(
       size: file.bytes.byteLength,
       digest: contentDigest(tab.file!.bytes),
     }
-  void noteBase(tab)
+  if (tab.file) tab.base = baseOf(tab.file.bytes)
   // only formats two editors open need the original (a copy of each would double memory)
   if (file && !saved && editorChoiceFor(file.name)) tab.source = copyOfficeFile(file)
   workspace.tabs.push(tab)

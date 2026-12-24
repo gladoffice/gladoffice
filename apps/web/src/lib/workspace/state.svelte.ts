@@ -55,6 +55,14 @@ export interface RecoveryCopy {
   rev: number
 }
 
+/** What the disk may hold when a plain Save writes over it (docs/spec/shell.md, A file changed on disk). */
+export interface SaveBase {
+  /** null: not known, so the Save asks */
+  bytes: Uint8Array | null | Promise<Uint8Array | null>
+  /** their digest, for the tab's recovery copies (`OfficeFile.base`); absent until it is counted */
+  digest?: string | undefined
+}
+
 export interface SessionTab extends SaveQuestions {
   id: string
   kind: EditorKind
@@ -201,14 +209,8 @@ export class Tab {
    * report): it has no own `file`, so its first Save asks where, starting from this one.
    */
   seed?: OfficeFile
-  /**
-   * The bytes on disk its unsaved work was made on, where they are not `file`'s (a version
-   * Restore opened, a recovery copy of an earlier file: null); a Save may replace only these
-   * unasked (docs/spec/shell.md, A file changed on disk).
-   */
-  base?: Promise<Uint8Array | null> | undefined
-  /** those bytes' digest once counted, for its recovery copies (`OfficeFile.base`) */
-  baseDigest?: string | undefined
+  /** the file its work was made on, not always `file`'s bytes (a version Restore opened) */
+  base?: SaveBase | undefined
   /**
    * What its next Save asks before it writes over the file; the session, its recovery copy and a
    * tab that takes its place keep it. Null: the tab opened on a file just written where the user
@@ -310,19 +312,17 @@ export class Tab {
   saveFormats = $state.raw<SaveFormat[] | undefined>()
   /** the extensions the editor's compare takes, lower case (docs/spec/version-history.md) */
   compareExtensions?: string[]
-  /** the file id a record of this tab succeeded for: its saves need not read what they replace */
-  versionKept?: string
   /**
    * its file is in a git folder: saves are versions there (docs/spec/git-folder.md); state, so
    * a page editor's File menu offers Save with note once history is turned on
    */
   inGitFolder = $state(false)
   /**
-   * The copy the first save of a file replaced, read before that save wrote it, held until a
-   * record of that file succeeds, so a failed first record can be retried with it
-   * (docs/spec/version-history.md, What the first save replaced).
+   * The first version kept of a file: the copy its first save replaced, read before that save
+   * wrote it and held until a record succeeds, so a failed one can be tried again
+   * (docs/spec/version-history.md, What the first save replaced); none once one has.
    */
-  firstReplaced?: { fileId: string; copy: Promise<OfficeFile | undefined> }
+  firstVersion?: { fileId: string; replaced?: Promise<OfficeFile | undefined> } | undefined
   /**
    * A linked tab (docs/spec/shell.md, Linked tabs): its Save writes back into the part
    * `linkId` of the host tab's document. In memory only, never in the session.
@@ -369,6 +369,7 @@ export class Tab {
     if (!this.file) return
     this.seed = this.file
     this.file = undefined
+    this.base = undefined
   }
 }
 
@@ -692,19 +693,24 @@ const withCopiesLimit = (text: string): string =>
  * A tab restored on its stored file, or seeded when it had none, showing its recovery copy:
  * that copy is never its own file (docs/spec/shell.md, Save state).
  */
-function restoredTab(
+export function restoredTab(
   kind: EditorKind,
   original: OfficeFile | undefined,
   recovery: OfficeFile | undefined,
   saved: SessionTab,
+  show = false,
 ): Tab {
-  const tab = createTab(kind, (original ?? recovery)!, saved, false)
+  const tab = createTab(kind, (original ?? recovery)!, saved, show)
   if (!original) {
     tab.seedFromFile()
     tab.seedIsRecovery = true
   }
   // a file of its own, not only a recovery copy (shell.md, Save as type)
-  else tab.named = true
+  else {
+    tab.named = true
+    // the session may be older than the file's last Save As
+    if (!saved.renamed) tab.title = original.name
+  }
   if (recovery) restoredFrom(tab, recovery)
   return tab
 }

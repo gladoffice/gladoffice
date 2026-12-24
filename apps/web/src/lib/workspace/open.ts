@@ -9,7 +9,7 @@ import {
   platform,
   sameFileContent,
 } from '@gladoffice/platform'
-import { Tab, activate, workspace } from './state.svelte'
+import { Tab, activate, restoredTab, workspace } from './state.svelte'
 import {
   type ViewerKind,
   editorChoiceFor,
@@ -27,7 +27,6 @@ import { messageForError } from '../error-message'
 import { notify } from '../notices.svelte'
 import { askConfirmAnswer } from '../dialogs.svelte'
 import { notifyNotKept, refreshRecent } from './recent'
-import { restoredFrom } from './save'
 import { routeFile } from '../../route-file'
 import { t } from '../../i18n/runtime.svelte'
 
@@ -60,7 +59,7 @@ async function findOpenTab(file: OfficeFile): Promise<Tab | undefined> {
 async function changedUnder(tab: Tab, file: OfficeFile): Promise<OfficeFile | undefined> {
   const own = tab.file
   if (own?.id !== file.id || tab.saveRunning || !(await platform.files.recall?.(file.id))) return
-  const bytes = await (tab.base ?? own.bytes)
+  const bytes = await tab.base?.bytes
   const same = (now: OfficeFile) => !!bytes && sameFileContent(now, { ...own, bytes })
   if (await same(file)) return
   // read again: a save may have ended since
@@ -170,16 +169,13 @@ export async function openFile(
       })
       if (recover) {
         // the file stays the tab's own; the editor shows the copy (shell.md, Save state)
-        const restored = createTab(
+        return restoredTab(
           kind,
           file,
+          recovery,
           { id: crypto.randomUUID(), kind, fileId: file.id, title: file.name, dirty: true },
           show,
         )
-        restoredFrom(restored, recovery!)
-        // the file it opened is its own; the recovery copy only holds its edits
-        restored.named = true
-        return restored
       }
       // closed or replaced by a newer question: nothing opens, as edits in the file would
       // replace the copy, and opening the file asks again
