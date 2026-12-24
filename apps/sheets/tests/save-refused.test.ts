@@ -3,6 +3,7 @@
 // (docs/spec/editors/spreadsheet.md, A refused workbook is never saved in place).
 import { describe, expect, it } from 'vitest'
 import { isSaveRefused } from '@gladoffice/platform/browser-limit'
+import { setToastEmitter } from '@gladoffice/ui/toast-bus'
 import { NonCanonicalPart } from '@gladoffice/xlsx-gateway/glad/canonical-xml'
 import type { WorkbookSaveRequest } from '../src/shared/desktop-api'
 import { markRefused, readSaveRequest, saveFailure } from '../src/web/save-refused'
@@ -54,11 +55,23 @@ describe('a request the save check refuses (spreadsheet.md, Limits)', () => {
     expect(() => readSaveRequest(request([], { structuralOps: [height] }), names, false)).toThrow(
       / at Data\. /,
     )
+    const note = { row: 2, column: 2, author: '', text: 'n'.repeat(32_768) }
+    const noteStates = [{ sheetId: 'sheet-1', notes: [{ ...note, row: 0, text: 'n' }, note] }]
+    expect(() => readSaveRequest(request([], { noteStates }), names, false)).toThrow(
+      / at Data!C3\. /,
+    )
   })
 
-  it('a recovery copy is written without the part at fault', () => {
-    const { edits } = readSaveRequest(request([cell(0), tooLong, cell(6)]), names, true)
-    expect(edits.map((edit) => edit.row)).toEqual([0, 6])
+  it('a recovery copy is written without the part at fault and says once where it is', () => {
+    const toasts: string[] = []
+    setToastEmitter(({ text }) => toasts.push(text))
+    const recover = (...edits: unknown[]) => readSaveRequest(request(edits), names, true).edits
+    for (let copy = 0; copy < 3; copy += 1)
+      expect(recover(cell(0), tooLong, cell(6)).map((edit) => edit.row)).toEqual([0, 6])
+    expect(toasts).toEqual([expect.stringMatching(/ at Data!B5\. /)])
+    expect(recover(cell(0), { ...tooLong, row: 8 })).toHaveLength(1)
+    expect(toasts.at(-1)).toMatch(/ at Data!B9\. /)
+    setToastEmitter(null)
     const height = { sheetId: 'sheet-1', kind: 'set-row-size', start: 0, end: 0, size: 999 }
     expect(() =>
       readSaveRequest(request([cell(0)], { structuralOps: [height] }), names, true),
