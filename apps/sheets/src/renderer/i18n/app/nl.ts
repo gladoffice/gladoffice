@@ -705,6 +705,8 @@ export const nl = {
     '{count} formules worden live opnieuw berekend (afhankelijkheidsmodus); de rest van de werkmap wordt op aanvraag streamend geladen.',
   appRecalcPartial:
     'Formules opnieuw berekend op basis van uw bewerkingen — {count} behielden waarden uit de cache (functies die de terugvalengine mist).',
+  appHeldValues:
+    'Sommige formules tonen hun waarde van de laatste berekening in Excel. Excel berekent ze opnieuw wanneer het het opgeslagen bestand opent.',
   appRecalcDone:
     'Formules opnieuw berekend op basis van uw bewerkingen ({count} cellen, terugvalengine).',
   appIndexing: '{name} wordt geïndexeerd: {rows} rijen gereed.',

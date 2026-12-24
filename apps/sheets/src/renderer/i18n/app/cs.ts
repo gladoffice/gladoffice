@@ -677,6 +677,8 @@ export const cs = {
     'Živě přepočítávané vzorce: {count} (režim uzávěru); zbytek sešitu se načítá na vyžádání.',
   appRecalcPartial:
     'Vzorce přepočítány podle vašich úprav — hodnoty z mezipaměti ponechány u tohoto počtu: {count} (funkce, které záložní modul nezná).',
+  appHeldValues:
+    'Některé vzorce zobrazují hodnotu z posledního výpočtu v Excelu. Excel je znovu vypočítá, až otevře uložený soubor.',
   appRecalcDone: 'Vzorce přepočítány podle vašich úprav (buněk: {count}, záložní modul).',
   appIndexing: 'Indexuje se {name}: připraveno řádků: {rows}.',
   appStreamingRows: 'Načítá se {name}: dostupných řádků: {rows}.',

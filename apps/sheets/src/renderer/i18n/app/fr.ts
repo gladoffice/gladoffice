@@ -732,6 +732,8 @@ export const fr = {
     '{count} formules se recalculent en direct (mode dépendances) ; le reste du classeur est chargé en flux à la demande.',
   appRecalcPartial:
     'Formules recalculées selon vos modifications — {count} ont conservé leurs valeurs en cache (fonctions absentes du moteur de secours).',
+  appHeldValues:
+    'Certaines formules affichent la valeur du dernier calcul effectué dans Excel. Excel les recalcule à l’ouverture du fichier enregistré.',
   appRecalcDone:
     'Formules recalculées selon vos modifications ({count} cellules, moteur de secours).',
   appIndexing: 'Indexation de {name} : {rows} lignes prêtes.',

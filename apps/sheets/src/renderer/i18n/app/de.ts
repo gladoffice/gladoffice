@@ -718,6 +718,8 @@ export const de = {
     '{count} Formeln werden live neu berechnet (Closure-Modus); der Rest der Arbeitsmappe wird bei Bedarf per Streaming geladen.',
   appRecalcPartial:
     'Formeln anhand Ihrer Bearbeitungen neu berechnet — {count} behielten zwischengespeicherte Werte (Funktionen, die dem Ersatzmodul fehlen).',
+  appHeldValues:
+    'Einige Formeln zeigen ihren Wert aus der letzten Berechnung in Excel. Excel berechnet sie neu, wenn es die gespeicherte Datei öffnet.',
   appRecalcDone: 'Formeln anhand Ihrer Bearbeitungen neu berechnet ({count} Zellen, Ersatzmodul).',
   appIndexing: '{name} wird indiziert: {rows} Zeilen bereit.',
   appStreamingRows: '{name} wird gestreamt: {rows} Zeilen verfügbar.',
