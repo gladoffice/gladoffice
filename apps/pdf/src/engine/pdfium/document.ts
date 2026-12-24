@@ -12,6 +12,7 @@ import { closeXrefGaps } from './xref';
 import { stringEncryptor } from '../pdfdoc/stringSecurity';
 import { scrubCopies, type Scrub } from '../pdfdoc/scrub';
 import { separateCopiedFields } from '../pdfdoc/form-duplicate';
+import type { UndrawnText } from './undrawn-text';
 
 export type Rotation = 0 | 1 | 2 | 3;
 
@@ -48,6 +49,8 @@ export class PdfDocument {
   private fieldTooltips = new Map<number, string>();
   private copiedFields = new Map<number, string>();
   private passwords = new Set<string>();
+  /** By annotation object: text its font lacks, still to be drawn (undrawn-text.ts). */
+  readonly undrawnText = new Map<number, UndrawnText>();
   private disposed = false;
   private formInfo: number;
 

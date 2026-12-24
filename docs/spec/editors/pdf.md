@@ -168,6 +168,28 @@ copy and closing stops the worker` (`tests/app/page-mirror.test.ts`).
   Filled auto-size form fields keep a valid default font and their text appearance
   when flattened. Annotation rectangles use PDFium's native left/top/right/bottom
   memory order while the document model exposes named coordinates.
+- **Text in any script** (fields and text boxes). PDFium draws a form field or a text box in
+  the field's own font and leaves out the characters that font lacks. The editor, the CLI and
+  the MCP server then draw that text themselves (`engine/pdfium/missing-text.ts`), before the
+  document is saved: PDFium's frame, fill, colour, alignment, comb cells and rotation stay, and
+  the text is set in subsets of the fallback fonts (Noto Sans, the regional Noto Sans CJK, the
+  Rare Han, and for Arabic, Hebrew, Thai, Devanagari and Hangul the fonts of
+  `@gladoffice/fonts/scripts`) with a ToUnicode map, by the module the visible signature uses
+  (`engine/fonts/embedded-text.ts`). Arabic letters are joined and right-to-left text is
+  ordered. Lines wrap at words, or inside a word wider than the box; an automatic size is the
+  largest of PDFium's steps that fits. The stored value stays as it was typed. A field that its
+  own font can draw is left to PDFium, and no font is loaded for it.
+  - A typed character that no font has refuses the change with the message that names the font
+    problem (the CLI and MCP name the characters); text the file already had shows `?` for it.
+  - A font that cannot be downloaded refuses the change with the connection message. The field
+    is never left empty.
+  - Acceptance (`apps/pdf/tests/engine/form-text.test.ts`): `a Japanese value shows in a text
+field` (and Polish and Cyrillic, Arabic, Hebrew, Thai, Korean), `joined letters take their
+shapes and right-to-left text runs from the right`, `long text wraps in a multi-line field,
+and an automatic size fits the box`, `alignment and comb cells are those of the field`,
+    `a list box and a drop-down show choices in any script`, `a text box shows text in any
+script`, `a character no font has is refused by name, and shows as ? when the file already
+had it`, `without a connection the fill fails with a message, not with an empty field`.
 - **Acceptance:**
   - `pdf opens, annotates, edits text and saves`
   - `pdf edits existing text in place and saves`

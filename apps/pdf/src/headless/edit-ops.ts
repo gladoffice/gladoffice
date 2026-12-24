@@ -23,7 +23,6 @@ import { PDF_PAGES_CROP_OP, applyCrop } from '../app/ai/page-file-tools';
 import { PDF_BOOKMARKS_SET_OP } from '../app/ai/file-ops';
 import { writeBookmarks, type Bookmark } from '../engine/pdfium/bookmarks';
 import { saveDocument } from '../app/document/saveDocument';
-import { FallbackFontError } from '../engine/fonts/fallback';
 import { createGridSplit } from '../engine/pdfdoc/page-tools-grid';
 import { createNup } from '../engine/pdfdoc/page-tools-nup';
 import { scalePagesToPaper } from '../engine/pdfdoc/page-tools-size';
@@ -247,12 +246,7 @@ export async function runEditOp(
       `Decorate at most ${MAX_PAGE_ARGUMENTS} pages per batch, counting each operation. Select fewer pages.`,
     );
   state.decorationPagesLeft -= decorated;
-  try {
-    await entry.apply(state, edit, env);
-  } catch (error) {
-    if (!(error instanceof FallbackFontError)) throw error;
-    throw new Rejected(`The text could not render these characters: ${error.characters}.`);
-  }
+  await entry.apply(state, edit, env);
   state.edited = true;
   return done;
 }

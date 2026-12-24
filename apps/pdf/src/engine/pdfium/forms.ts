@@ -8,6 +8,7 @@ import { readAnnotRect, writeAnnotRect, type Rect } from './links';
 import { ANNOT, newAnnotName } from './annots';
 import { defaultAppearance } from './annot-fields';
 import type { Base14 } from './objects';
+import { appearanceOf, noteUndrawnText } from './undrawn-text';
 
 export const FIELD = {
   UNKNOWN: 0,
@@ -365,12 +366,10 @@ export function createField(doc: PdfDocument, pageIndex: number, spec: FieldSpec
     if (isToggle) {
       const on = spec.exportValue?.trim() || 'Yes';
       m.EPDFAnnot_GenerateFormFieldAP(annot);
-      if (spec.value === on)
-        withUtf16(m, on, (p) => m.EPDFAnnot_SetFormFieldValue(doc.form, annot, p));
-    } else if (spec.value !== undefined && spec.type !== FIELD.PUSHBUTTON) {
-      withUtf16(m, spec.value, (p) => m.EPDFAnnot_SetFormFieldValue(doc.form, annot, p));
-    }
-    m.EPDFAnnot_GenerateFormFieldAP(annot);
+      if (spec.value === on) setValue(doc, annot, on);
+    } else if (spec.value !== undefined && spec.type !== FIELD.PUSHBUTTON)
+      setValue(doc, annot, spec.value);
+    drawField(doc, pageIndex, annot, true);
     return m.FPDFPage_GetAnnotIndex(page, annot);
   } finally {
     m.FPDFPage_CloseAnnot(annot);
@@ -407,7 +406,7 @@ export function updateField(
     setMk(doc, annot, MK_BACKGROUND, patch.backgroundColor);
     if (patch.maxLen !== undefined) m.EPDFAnnot_SetNumberValue(annot, 'MaxLen', patch.maxLen);
     if (patch.rect) writeAnnotRect(doc, annot, patch.rect);
-    m.EPDFAnnot_GenerateFormFieldAP(annot);
+    drawField(doc, pageIndex, annot, !!patch.options);
     // Renaming invalidates the form environment's field lookup until the
     // document is reloaded, so it must come last.
     if (patch.name !== undefined && patch.name.trim())
@@ -437,13 +436,49 @@ function* widgetsOf(doc: PdfDocument, field: number) {
   }
 }
 
+const setValue = (doc: PdfDocument, annot: number, value: string): boolean =>
+  withUtf16(doc.m, value, (p) => doc.m.EPDFAnnot_SetFormFieldValue(doc.form, annot, p));
+
+/** Draw one widget; `typed`: what it shows is new, not from the file. */
+function drawField(doc: PdfDocument, pageIndex: number, annot: number, typed: boolean): void {
+  const m = doc.m;
+  m.EPDFAnnot_GenerateFormFieldAP(annot);
+  const { type, flags, value, options = [], fontSize } = readField(doc, annot, 0);
+  const note = { pageIndex, size: fontSize ?? 0, typed };
+  const render = (target: number, text: string) => {
+    setValue(doc, target, text);
+    m.EPDFAnnot_GenerateFormFieldAP(target);
+  };
+  if (type === FIELD.LISTBOX) {
+    const rows = appearanceOf(doc, annot).match(/^BT$/gm)?.length ?? 0;
+    const top = withAlloc(m, 4, (p) =>
+      m.FPDFAnnot_GetNumberValue(annot, 'TI', p) ? readF32(m, p) : 0,
+    );
+    const text = options.slice(top, top + rows).map((option) => option.label);
+    noteUndrawnText(doc, annot, { ...note, text, layout: 'rows', render });
+  } else if (
+    type === FIELD.COMBOBOX ||
+    (type === FIELD.TEXTFIELD && !(flags & FIELD_FLAG.PASSWORD))
+  ) {
+    const layout =
+      type === FIELD.COMBOBOX
+        ? 'line'
+        : flags & FIELD_FLAG.MULTILINE
+          ? 'lines'
+          : flags & FIELD_FLAG.COMB
+            ? 'comb'
+            : 'line';
+    noteUndrawnText(doc, annot, { ...note, text: value, layout, render });
+  }
+}
+
 /** Draw a field's value in every widget that shows it. */
-function redrawField(doc: PdfDocument, pageIndex: number, annot: number): void {
+function redrawField(doc: PdfDocument, pageIndex: number, annot: number, typed: boolean): void {
   const m = doc.m;
   const field = fieldOf(doc, annot);
   const shared = field && m.FPDFAnnot_GetFormControlCount(doc.form, annot) > 1;
   for (const widget of shared ? widgetsOf(doc, field) : [{ annot, pageIndex }])
-    m.EPDFAnnot_GenerateFormFieldAP(widget.annot);
+    drawField(doc, widget.pageIndex, widget.annot, typed);
 }
 
 /**
@@ -484,20 +519,19 @@ export function setFieldValue(
       } finally {
         m.FORM_ForceToKillFocus(doc.form);
       }
-      redrawField(doc, pageIndex, annot);
+      redrawField(doc, pageIndex, annot, false);
       return;
     } else if (Array.isArray(value)) {
       text = value.join('\n');
     } else {
       text = String(value);
     }
-    if (!withUtf16(m, text, (p) => m.EPDFAnnot_SetFormFieldValue(doc.form, annot, p))) {
+    if (!setValue(doc, annot, text))
       throw new PdfError('INTERNAL', 'EPDFAnnot_SetFormFieldValue failed');
-    }
     // the other buttons of a group keep their own look; PDFium has switched their state
     if (type === FIELD.CHECKBOX || type === FIELD.RADIOBUTTON)
       m.EPDFAnnot_GenerateFormFieldAP(annot);
-    else redrawField(doc, pageIndex, annot);
+    else redrawField(doc, pageIndex, annot, true);
   });
 }
 
