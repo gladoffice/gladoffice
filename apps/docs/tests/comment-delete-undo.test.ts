@@ -224,12 +224,14 @@ const paste = (c: Controller, held: Map<string, string>) =>
 
 async function assistant(c: Controller, calls: Array<[string, Record<string, unknown>]>) {
   const { surface } = createDocsAgentSurface({
+    edits: c.edits,
     getEditor: () => c.editor,
     getSourceGeneration: () => currentDocGeneration(c.editor),
     editable: () => true,
     getNumIds: () => ({ bullet: null, ordered: null }),
     stores: c.agentStores,
   })
+  await surface.inspect({})
   await surface.beginRun({ runId: 'run', attachmentIds: [] })
   for (const [name, input] of calls) {
     const result = await surface.execute({ runId: 'run', call: { id: name, name, input } })
