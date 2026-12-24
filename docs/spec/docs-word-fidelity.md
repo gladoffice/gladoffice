@@ -700,6 +700,9 @@ change were accepted (No Markup likewise; Original as if every change were rejec
 - **An input method** (Chinese, Japanese, Korean) that types over a selection across paragraphs is
   recorded at the end of its composition as ordinary typing over it is: the selected text struck,
   the typed text inserted, and one Undo brings the text back.
+- **Accept All and Reject All** say so when the body still holds tracked changes that Docs cannot
+  settle: inserted or deleted marks of ordinary paragraphs, table, row, cell and section property
+  changes, and changes inside protected blocks. They stay in the file as written.
 - **Two authors on the same content.** Deleting a block another author's pending change inserted
   marks it deleted and keeps that insertion under the deletion, in the file too (a table's rows
   carry both marks): rejecting the deletion leaves the insertion pending, Reject All takes the
@@ -749,6 +752,8 @@ that types over paragraphs while tracking strikes them, and one Undo brings them
 table, and rejecting it leaves the insertion pending`, the same for a paragraph, `a deleted table
 marks no paragraph after it as reformatted`); `apps/docs/tests/revisions.test.ts`: `changes by two
 authors on the same content`
+- `apps/docs/tests/revisions-left.test.ts`: `accept all says all when the file keeps no change`, `accept
+all names what stays: paragraph marks, table and cell properties`, the same for reject
 - `apps/docs/tests/tracked-random-edits.test.ts`: seeded random edits of plain paragraphs, a list,
   sections and another author's changes, each rejected, accepted, undone, saved and reopened
 - `packages/docs-core/tests/word-fidelity-render.test.ts`: `a whole-paragraph revision and a

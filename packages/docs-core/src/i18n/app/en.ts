@@ -141,6 +141,8 @@ export const en = {
   appNoComments: 'This document has no comments',
   appAllRevisionsAccepted: 'All changes accepted',
   appAllRevisionsRejected: 'All changes rejected',
+  appRevisionsLeft:
+    'Done, but some tracked changes stay in the file, such as changes to paragraph marks or table formatting. You can settle them in Word.',
   appNoRevisionsToHandle: 'No tracked changes to process',
   appProtectTitle: 'Protect Document',
   appProtectSecurity: 'Security',
