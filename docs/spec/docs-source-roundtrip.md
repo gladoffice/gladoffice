@@ -149,6 +149,7 @@ rules those cases hold:
   - `an edited line changes its own paragraph only, twice` (every Word file in the repository)
   - `left alone keeps its bytes when another line is edited, twice`
   - `keeps each picture at its place in the edited text`
+  - `is edited beside a picture it shows, in one run with it and with an older copy of it`
   - `a picture in a content control keeps the control, in a line or around it`
   - `deleted, emptied or split, it keeps its picture once`
   - `a picture in a field shifts no line, and its own line keeps its bytes when edited`
@@ -359,6 +360,7 @@ one; an unedited paragraph costs nothing.
   its text (`packages/docx-engine/src/glad/field-text.ts`). The new text is compared with the one
   shown when it was opened: a letter that stays keeps its run, a typed one goes where the text it
   replaces was, and beside a field it stands outside the field, in a run of its own if need be.
+  Another text in place of the whole goes to one side of the field.
 - **A note or a comment** changes only the text of its own `w:t`, and needs no merge.
 - **Not merged:** the second half of a paragraph split by Enter is a new paragraph; the first
   keeps the original. Joined paragraphs of the body keep the original of the first.

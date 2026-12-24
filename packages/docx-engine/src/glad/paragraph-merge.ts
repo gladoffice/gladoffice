@@ -27,6 +27,9 @@ const CHARS: Record<string, string> = {
 }
 const BREAKS: Record<string, string> = { page: '\f', column: '\v' }
 
+/** a picture with an older copy of it, which the reader takes for the picture alone */
+const SHOWN_CHOICE =
+  /^<mc:AlternateContent\b[^>]*>\s*<mc:Choice\b[^>]*>\s*<w:drawing\b(?:(?!<\/mc:Choice>)[^])*?<a:blip\b/
 const UNSEEN = /^(?:w:fldChar|code|w:drawing$|w:pict$|w:object$|mc:AlternateContent$)/
 
 /** the spaces of a field's code, which the writer may write otherwise than the file */
@@ -105,6 +108,7 @@ export function itemsOf(xml: string): Item[] {
     } else if (name === 'w:br')
       add(whole, `char${BREAKS[attrs['w:type']!] ?? (attrs['w:clear'] ? '\u001e' : '\n')}`)
     else if (CHARS[name]) add(whole, `char${CHARS[name]}`)
+    else if (SHOWN_CHOICE.test(whole)) add(whole, 'w:drawing')
     else add(whole, SILENT.test(name) ? '' : name + (attrs['w:fldCharType'] ?? ''))
     i = last
   }

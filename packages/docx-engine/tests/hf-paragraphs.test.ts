@@ -19,10 +19,17 @@ const paragraph = (inner: string, pPr = '') => `<w:p>${pPr}${inner}</w:p>`
 const control = (content: string) =>
   `<w:sdt><w:sdtPr><w:id w:val="9"/><w:picture/></w:sdtPr><w:sdtContent>${content}</w:sdtContent></w:sdt>`
 const TEL = paragraph(text('Tel 1'))
+const PICTURE_RELS = {
+  path: 'word/_rels/header1.xml.rels',
+  xml: '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image1.png"/></Relationships>',
+  contentType: 'application/vnd.openxmlformats-package.relationships+xml',
+}
 
-const open = async (inner: string) =>
+/** `shown`: with the bytes of picture 1, so that the line shows it */
+const open = async (inner: string, shown = false) =>
   parseDocx(
     await buildDocx({
+      withImage: shown,
       bodyXml: '<w:p><w:r><w:t>body</w:t></w:r></w:p>',
       extraRels:
         '<Relationship Id="rId62" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/>',
@@ -32,6 +39,7 @@ const open = async (inner: string) =>
           xml: `<w:hdr ${NS}>${inner}</w:hdr>`,
           contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml',
         },
+        ...(shown ? [PICTURE_RELS] : []),
       ],
       sectPrExtra: '<w:headerReference w:type="default" r:id="rId62"/>',
     }),
@@ -97,6 +105,29 @@ describe('a header paragraph with a picture and text', () => {
       const again = await save(doc, type(0, `${typed}!`))
       expect(lines(again.doc)).toEqual([`${typed}!`, 'Tel 1'])
       expect(again.inner.match(/<w:drawing>/g)).toHaveLength(result.match(/\[/g)!.length)
+    }
+  })
+
+  it('is edited beside a picture it shows, in one run with it and with an older copy of it', async () => {
+    const older = `<mc:AlternateContent><mc:Choice Requires="wps">${drawing(1)}</mc:Choice><mc:Fallback><w:pict/></mc:Fallback></mc:AlternateContent>`
+    const [one, two] = ['one ', ' two'].map((t) => `<w:t xml:space="preserve">${t}</w:t>`)
+    for (const line of [
+      `<w:r>${one}${drawing(1)}${two}</w:r>`,
+      `<w:r>${one}</w:r><w:r>${older}</w:r><w:r>${two}</w:r>`,
+    ]) {
+      const parsed = await open(paragraph(line) + TEL, true)
+      const [first] = parsed.headerParas!
+      expect(first!.locked).toBeUndefined()
+      expect(first!.runs.map((run) => (run.image ? '[1]' : run.text)).join('')).toBe('one [1] two')
+      const { inner } = await save(parsed, (paras) =>
+        paras.map((p) => ({
+          ...p,
+          runs: p.runs.map((run) => ({ ...run, text: run.text.replace('two', 'three') })),
+        })),
+      )
+      const plain = (xml: string) =>
+        xml.replaceAll('</w:r><w:r>', '').replace(/<\/w:t><w:t[^>]*>/g, '')
+      expect(plain(inner)).toBe(plain(paragraph(line.replace('two', 'three')) + TEL))
     }
   })
 
