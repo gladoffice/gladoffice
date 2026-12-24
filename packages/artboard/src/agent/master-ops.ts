@@ -282,6 +282,18 @@ function editMasters(
   return { op: 'editMasters', records: out.records }
 }
 
+/** what a copy of `source` records, `ids` its elements' copies: a copy's copy has the first one's
+ * source, which stays right when the layout between is deleted before a save */
+function copyOf(source: MasterPage, ids: Map<string, string>): MasterPage['copyOf'] {
+  const first = source.copyOf
+  if (!first) return { id: source.id, elements: Object.fromEntries(ids) }
+  const elements = Object.entries(first.elements).flatMap(([from, el]) => {
+    const copy = ids.get(el)
+    return copy ? [[from, copy]] : []
+  })
+  return { id: first.id, elements: Object.fromEntries(elements) }
+}
+
 export function applyMasterOp(
   doc: ArtboardDocument,
   op: MasterOp,
@@ -331,7 +343,7 @@ export function applyMasterOp(
         layout,
         ...(source?.ownBackground ? { ownBackground: true } : {}),
         ...(source?.hidesMaster ? { hidesMaster: true } : {}),
-        ...(source ? { copyOf: { id: source.id, elements: Object.fromEntries(ids) } } : {}),
+        ...(source ? { copyOf: copyOf(source, ids) } : {}),
         page: { ...page, id: `${id}-page` },
       }
       masters.splice(source ? masters.indexOf(source) + 1 : masters.length, 0, added)

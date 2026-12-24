@@ -677,6 +677,28 @@ describe('master ops on export', () => {
     const one = run(doc, [{ op: 'addLayout', name: 'One', copy: 'Two Content' }])
     const two = run(one, [{ op: 'addLayout', name: 'Two', copy: 'One' }])
     expect(await placeholdersOf((await savePptxOnto(two, base)).bytes, 'Two')).toEqual(phs)
+    // the copy between deleted before any save, one with a box deleted and one added
+    const between = run(one, [
+      {
+        op: 'editMasters',
+        ops: [
+          {
+            op: 'addElement',
+            page: one.masters!.findIndex((m) => m.name === 'One'),
+            element: { type: 'shape', id: 'bar', x: 0, y: 0, width: 9, height: 9, fill: '#123456' },
+          },
+        ],
+      },
+    ])
+    const without = run(between, [
+      { op: 'addLayout', name: 'Two', copy: 'One' },
+      { op: 'removeLayout', layout: 'One' },
+    ])
+    const alone = await savePptxOnto(without, base)
+    expect(await placeholdersOf(alone.bytes, 'Two')).toEqual(phs)
+    expect(alone.notice).toEqual([])
+    const drawnShapes = (await importPptx(alone.bytes)).doc.masters!.find((m) => m.name === 'Two')!
+    expect(drawnShapes.page.elements.filter((e) => e.type === 'shape')).toHaveLength(1)
     const first = await savePptxOnto(one, base)
     const next = await savePptxOnto(two, {
       bytes: first.bytes,

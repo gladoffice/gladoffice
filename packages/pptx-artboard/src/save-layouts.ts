@@ -119,7 +119,7 @@ export async function writeAddedLayouts(
     )
     const own: ExportNotice[] = []
     const path = nextLayoutPath(opened)
-    const origin = originOf(opened, doc, mp, masterPart, path, base, added)
+    const origin = originOf(opened, mp, masterPart, path, base)
     const elements = origin
       ? await writeFrom(opened, mp, path, origin, style, load, own)
       : await writeAfresh(opened, mp, path, masterPart, style, load, own)
@@ -150,19 +150,17 @@ interface Origin {
  */
 function originOf(
   opened: OpenedPptx,
-  doc: ArtboardDocument,
   mp: MasterPage,
   masterPart: string,
   path: string,
   base: PptxBase,
-  added: MasterSource,
 ): Origin | undefined {
   const { removed, masters } = base.source
   const { id, elements: ids } = removed?.[mp.id] ? { id: mp.id, elements: {} } : (mp.copyOf ?? {})
   if (!id) return undefined
   const kept = removed?.[id]
-  const from = kept ?? masters?.[id] ?? added[id]
-  const was = kept?.layout ?? (added[id] ? doc : base.snapshot).masters?.find((m) => m.id === id)
+  const from = kept ?? masters?.[id]
+  const was = kept?.layout ?? base.snapshot.masters?.find((m) => m.id === id)
   if (!from || !was) return undefined
   const copies = new Map(Object.entries(ids ?? {}))
   const idOf = (v: string) => copies.get(v) ?? v

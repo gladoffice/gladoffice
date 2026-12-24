@@ -653,8 +653,8 @@ them, since the save keeps the master part's text styles as the file has them wh
 deck's master now says) and its own background when it has one, its relationship to the first master, that master's
 relationship and `p:sldLayoutId` (the next free id of the range master and layout ids
 share) and a content type override. A layout copied from one of the file's (its
-`copyOf`, which `addLayout` with `copy` records; also when that one is deleted in the same save,
-was taken out by an earlier one, or is itself a copy this save writes) is a copy of
+`copyOf`, which `addLayout` with `copy` records, the first one's for a copy of a copy; also when
+that one is deleted in the same save or was taken out by an earlier one) is a copy of
 that part instead, and one an earlier save took out, back by an undo, is that part again, kept in
 the source map (`removed`) with the parts it used: date, footer and slide number boxes, a content
 placeholder's kind and whatever else the deck does not hold stay. Only what the deck changed is
