@@ -118,15 +118,19 @@ describe('rows and columns at the selection on an opened file', () => {
     expect(toSaveStructuralOps(f.state.editJournal)).toEqual([])
   })
 
-  it('delete-col-here refuses a column a formula depends on entirely and changes nothing', async () => {
+  it('delete-col-here deletes a column a formula reads, and Undo brings the formula back', async () => {
     const f = fixture()
     grid(f)
-    // Total!A1 is =Data!A1*2
+    const total = () => f.workbook.getSheetBySheetId('total')!.getRange('A1').getFormula()
+    expect(total()).toBe('=Data!A1*2')
     f.select('A1')
     await f.run('delete-col-here')
+    expect(values(f, 'A1:C1')).toEqual([[2, 3, null]])
+    expect(toSaveStructuralOps(f.state.editJournal)).toHaveLength(1)
+    await expect.poll(total).toContain('#REF!')
+    await undo(f)
     expect(values(f, 'A1:C1')).toEqual([[1, 2, 3]])
-    expect(toSaveStructuralOps(f.state.editJournal)).toEqual([])
-    expect(f.messages.at(-1)).toMatch(/formula/i)
+    expect(total()).toBe('=Data!A1*2')
   })
 })
 

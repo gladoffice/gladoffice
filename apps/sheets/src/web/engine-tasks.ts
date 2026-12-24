@@ -31,6 +31,8 @@ export type TextOpened<T = unknown> = CsvOpenResult<T> & {
   /** a JSON file that a save of its table would write less over (json-table.ts, jsonSavesWhole) */
   partialJson?: true
 }
+/** A repaired package; `textCut`: a cell's text over Excel's limit was cut in it. */
+export type Repaired = { bytes: Uint8Array; textCut: boolean }
 
 /**
  * The archive commands over the engine in this worker: no copy crosses a thread. Each call
@@ -75,7 +77,7 @@ export const sheetsTasks = {
     options: TextOpenOptions,
   ): Promise<TextOpened | null> {
     const { blankXlsxBuffer, decodeCsvBuffer } =
-      await import('@gladoffice/xlsx-gateway/gateway/csv-import')
+      await import('@gladoffice/xlsx-gateway/glad/csv-import')
     const { regionCsvMarks, regionFormats, useRegionFormats } =
       await import('@gladoffice/sheets-core/region-formats')
     useRegionFormats(options.region)
@@ -125,6 +127,24 @@ export const sheetsTasks = {
     )
     return [root!, ...(wanted.length ? await client.readEntries(bytes, wanted) : [])]
   },
+  /** The sheets that cannot be duplicated: sheet id → why (glad/sheet-copy.ts in the gateway). */
+  async copyProblems(
+    context: EngineTaskContext,
+    bytes: Uint8Array,
+    sheetNames: [id: string, name: string][],
+    generated: boolean,
+  ): Promise<Map<string, string>> {
+    const { browserEntrySource } = await import('./archive-source')
+    const { sheetCopyProblems } = await import('@gladoffice/xlsx-gateway/glad/sheet-copy')
+    const source = await browserEntrySource(archiveClient(context, generated), bytes)
+    const problems = await sheetCopyProblems(source)
+    return new Map(
+      sheetNames.flatMap(([id, name]) => {
+        const problem = problems.get(name)
+        return problem === undefined ? [] : [[id, problem] as const]
+      }),
+    )
+  },
   /** A save request planned and written against the session's archive. */
   async planSave(
     context: EngineTaskContext,
@@ -153,9 +173,10 @@ export const sheetsTasks = {
     _context: EngineTaskContext,
     bytes: Uint8Array,
     input: Uint8Array | null,
-  ): Promise<Uint8Array | null> {
+  ): Promise<Repaired | null> {
     const { repairPackage } = await import('@gladoffice/ooxml-repair')
-    const repaired = await repairPackage(bytes, 'xlsx', { input })
-    return repaired === bytes ? null : repaired
+    let textCut = false
+    const repaired = await repairPackage(bytes, 'xlsx', { input, textCut: () => (textCut = true) })
+    return repaired === bytes ? null : { bytes: repaired, textCut }
   },
 }

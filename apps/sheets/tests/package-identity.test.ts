@@ -11,7 +11,7 @@ import { applyCellEditsToXlsx } from '@gladoffice/xlsx-gateway/gateway/xlsx-gate
 import {
   assembleWithJsZip,
   createBufferEntrySource,
-} from '@gladoffice/xlsx-gateway/gateway/xlsx-core'
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import { relsPathFor } from '@gladoffice/xlsx-gateway/gateway/xlsx-drawing-add'
 import { renameSheetInFormula } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import { planWorkbookChanges } from '../src/web/save-plan'
@@ -178,6 +178,10 @@ describe('part names resolved once by the OPC rule', () => {
       parts.set('xl/custom/source.xml', parts.get('xl/worksheets/sheet1.xml')!)
       parts.delete('xl/worksheets/sheet1.xml')
       parts.set(
+        'xl/tables/table1.xml',
+        `<table xmlns="${MAIN}" id="1" name="T" displayName="T" ref="A1:B2"><tableColumns count="2"><tableColumn id="1" name="a"/><tableColumn id="2" name="b"/></tableColumns></table>`,
+      )
+      parts.set(
         'xl/custom/_rels/source.xml.rels',
         `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
           `<Relationship Id="rId1" Type="${OFFICE}/table" Target="../tables/table1.xml"/></Relationships>`,
@@ -185,14 +189,15 @@ describe('part names resolved once by the OPC rule', () => {
       replaceIn(parts, RELS, 'Target="worksheets/sheet1.xml"', 'Target="custom/source.xml"')
       replaceIn(parts, TYPES, '/xl/worksheets/sheet1.xml', '/xl/custom/source.xml')
     })
-    await expect(
-      applyCellEditsToXlsx(source, [], [], [], {
-        renames: [],
-        additions: [{ name: 'Copy', sourceSheetName: 'Data' }],
-        removals: [],
-        order: ['Data', 'Other', 'Copy'],
-      }),
-    ).rejects.toThrow(/duplicating it is not supported/)
+    const saved = await applyCellEditsToXlsx(source, [], [], [], {
+      renames: [],
+      additions: [{ name: 'Copy', sourceSheetName: 'Data' }],
+      removals: [],
+      order: ['Data', 'Other', 'Copy'],
+    })
+    // the copy gets a table of its own, found through the source's rels at the custom path
+    expect(await text(saved.buffer, 'xl/tables/table2.xml')).toContain('ref="A1:B2"')
+    expect(await text(saved.buffer, 'xl/worksheets/_rels/sheet1.xml.rels')).toContain('table2.xml')
   })
 })
 

@@ -29,7 +29,7 @@ import {
   type TimeSig,
   type VoiceNo,
 } from './model'
-import { durationSchema, lyricSchema, noteEventSchema } from './file'
+import { MAX_EVENTS, durationSchema, lyricSchema, noteEventSchema } from './file'
 import { parsePitchName } from './theory'
 import { takeTicks } from './voice-edit'
 import { MAX_LYRIC_VERSIONS, declareLyricVersions, type LyricVersions } from './lyric-versions'
@@ -116,7 +116,7 @@ const clipOf = <E extends z.ZodType>(event: E) =>
                 }),
               )
               .optional(),
-            notes: z.array(z.array(event).max(256)),
+            notes: z.array(z.array(event).max(MAX_EVENTS)),
           }),
         )
         .min(1)

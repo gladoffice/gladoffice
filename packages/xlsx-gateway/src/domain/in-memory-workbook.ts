@@ -20,7 +20,7 @@ import {
   type LayoutOperation,
   type StructuralOperation,
 } from './workbook-dsl'
-import { dedupeRows } from './dedupe'
+import { dedupeRows } from '../glad/dedupe'
 import {
   fillDisplayColor,
   normalizeStyleColor,
@@ -40,6 +40,7 @@ import {
   applyChartStateEdit,
   buildChartVisual,
   CHART_EDIT_TYPES,
+  chartCellLimitError,
   type ChartGridValue,
   type ChartStateEdit,
   type SheetVisual,
@@ -816,9 +817,8 @@ function applyLayoutOp(snapshot: WorkbookSnapshot, op: LayoutOperation): void {
   }
   if (op.op === 'add_chart') {
     const sheet = findSheet(snapshot, op.sheetId)
-    if (rangeCellCount(parseRange(op.dataRange)) > 2000) {
-      throw new WorkbookConflictError('add_chart dataRange covers more than 2000 cells.')
-    }
+    const chartLimit = chartCellLimitError(parseRange(op.dataRange), op.columns)
+    if (chartLimit) throw new WorkbookConflictError(chartLimit)
     try {
       const visual = buildChartVisual({
         id: `demo-chart-${op.sheetId}-${(sheet.visuals?.length ?? 0) + 1}`,
@@ -828,6 +828,7 @@ function applyLayoutOp(snapshot: WorkbookSnapshot, op: LayoutOperation): void {
         dataRange: op.dataRange,
         title: op.title,
         anchorCell: op.anchorCell,
+        columns: op.columns,
         values: gridFromRange(sheet, op.dataRange),
         columnWidthPx: (column) => sheet.colWidths?.[columnLabel(column)] ?? 64,
       })

@@ -276,7 +276,6 @@ export const he = {
   appSaveErrPivotSourceShift:
     'טבלת ציר קוראת את הנתונים שלה מגיליון שנוספו או נמחקו בו שורות או עמודות — לא ניתן לשמור זאת. בטלו שינויים אלה ולאחר מכן שמרו.',
   appSaveSerializeFailed: 'לא ניתן לשמור את חוברת העבודה; השינויים שבוצעו נשארים במסמך הפתוח',
-  appDeleteSpanFormulas: 'נוסחה מפנה רק לשורות/עמודות שנמחקות — עדכן או הסר אותה תחילה.',
   appIconSetUnsupported: 'לא ניתן לשמור שילוב סמלים זה בקובץ xlsx — בחרו ערכת סמלים אחרת.',
   appNeedFullLoadSort:
     'מיון, סינון, הזזת טווחים ופיצול טקסט דורשים מצב טעינה מלאה — חוברת עבודה זו גדולה מדי ונטענת בהזרמה חלקית.',
@@ -295,12 +294,19 @@ export const he = {
   appDvNeedsIndexed:
     'עריכת אימות נתונים דורשת שגיליון זה יסיים תחילה את יצירת האינדקס — נסה שוב בעוד רגע.',
   appPivotSheetNoDuplicate: 'גיליון זה מכיל טבלת ציר — שכפולו אינו נתמך עדיין.',
+  appDuplicateObjects:
+    'גיליון זה מכיל כלי פריסה, פקדי טופס, אובייקטים מוטבעים או טבלה שנטענה משאילתה — שכפולו אינו נתמך עדיין.',
+  appDuplicateVisuals:
+    'העותק יציג את התרשימים, התמונות והצורות שלו לאחר שמירת חוברת העבודה ופתיחתה מחדש, כפי שהם כעת בקובץ.',
   appDuplicateScopedNames: 'גיליון זה מכיל שמות מוגדרים ברמת הגיליון — שכפולו אינו נתמך עדיין.',
   appMoveRowsColsUnsaved:
     'הזזת עמודות שלמות אינה ניתנת לשמירה עדיין בחוברות עבודה מיובאות — הזזת שורות שלמות כבר נתמכת.',
   appNoWorkbookOpen: 'אין חוברת עבודה פתוחה.',
   appDvListOptions: 'רשימה: {items}',
   appDvListFromRange: 'רשימה (מהטווח {range})',
+  appDvListTooLong:
+    'האפשרויות מכילות יחד יותר מ-{max} תווים, ו-Excel לא פותח קובץ כזה. יש להזין אותן בתאים ולבחור את הטווח הזה.',
+  appDvMessageTooLong: 'ההודעה יכולה להכיל {max} תווים, כמו ב-Excel. השאר לא נשמר.',
   appRuleBrokenRef: 'הפניה שבורה (#REF!) — כלל זה לעולם לא יחול',
   appApplyTxFailed: 'לא ניתן להחיל את הטרנזקציה.',
   appPreviewOtherWorkbook: 'התצוגה המקדימה שייכת לחוברת עבודה אחרת — צור חדשה.',
@@ -366,6 +372,7 @@ export const he = {
   appSelectTargetCellFirst: 'בחר תחילה את תא היעד.',
   appConsolidateBadRef: 'הפניה לא חוקית: {ref}.',
   appNoSheetNamed: 'אין גיליון בשם "{name}".',
+  appSheetNameChanged: 'Excel לא מקבל את שם הגיליון הזה. השם הוא עכשיו „{name}”.',
   appConsolidateEmptySources: 'אזורי המקור ריקים.',
   appConsolidateOverlap: 'אזור הפלט חופף לאזור מקור — בחר תא יעד אחר.',
   appConsolidateWriteFailed: 'לא ניתן לכתוב את האיחוד.',
@@ -532,6 +539,14 @@ export const he = {
   appSavingEdits: 'שומר {count} עריכות…',
   appSaved: 'נשמר.',
   appSavingAs: 'שומר בתבנית {format}…',
+  appThreadsBecameNotes:
+    'שרשורי תגובות שנערכו נשמרו כהערות, ללא תאריכים וללא הסימון ”נפתר”: {count}',
+  appFormulaTooLong: 'Excel מאפשר עד 8,192 תווים בנוסחה. הנוסחה הזו לא הוזנה.',
+  appCellTextCut: 'תא ב-Excel מכיל עד 32,767 תווים. הטקסט נחתך בנקודה זו, והעיצובים שבתוכו הושמטו.',
+  appHfTooLong:
+    'החלקים השמאלי, המרכזי והימני יכולים להכיל יחד 255 תווים, כולל קודי השדות שלהם. יש לקצר אחד מהם.',
+  appSaveErrAt:
+    'חוברת העבודה לא נשמרה, כי קובץ Excel לא יכול להכיל את מה שנמצא ב-{place}. יש לשנות או לבטל זאת ולשמור שוב.',
   appSaveFailed: 'לא ניתן לשמור את חוברת העבודה.',
   appCfRuleUnsaveable: 'לא ניתן לשמור כלל עיצוב מותנה זה בקובץ xlsx — השתמשו בסוג כלל אחר.',
   appSaveErrX14Dv:

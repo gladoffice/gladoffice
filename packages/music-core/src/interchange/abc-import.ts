@@ -21,7 +21,7 @@ import {
 } from '../model'
 import { trackClef } from '../tracks'
 import { finishImportedLyrics } from '../lyric-versions'
-import { parseMusicFile, serialize } from '../file'
+import { MAX_EVENTS, MAX_TUPLET, parseMusicFile, serialize } from '../file'
 import { importedName, importedTitle } from '../file-meta'
 import { percussionPreset, presetForProgram } from './gm'
 import { applyImportMix } from './import-mix'
@@ -280,8 +280,10 @@ function assemble(
           events.push(...fragments({ pitch: null, dur: { base: 4 } }, length))
           reportHere('approximated', 'underfull voice padded with rests')
         }
-        if (events.length > 256)
-          throw new Error('ABC: a bar has more than 256 events in one voice; split the tune')
+        if (events.length > MAX_EVENTS)
+          throw new Error(
+            `ABC: bar ${b + 1} has more than ${MAX_EVENTS} events in one voice; split the tune`,
+          )
         bar.notes[tracks[vi]!.id] = events
       })
       if (chords.size)
@@ -475,7 +477,7 @@ function tupletFor(written: number, p: number, q: number): NoteEvent['tuplet'] {
     const n = Math.round(k)
     const m = (n * q) / p
     if (!close(m, Math.round(m))) continue
-    if (n >= 2 && n <= 32 && m >= 1 && Math.round(m) <= 32 && n !== Math.round(m))
+    if (n >= 2 && n <= MAX_TUPLET && m >= 1 && Math.round(m) <= MAX_TUPLET && n !== Math.round(m))
       return { n, m: Math.round(m), unit }
   }
   return undefined

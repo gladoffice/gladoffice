@@ -2,7 +2,19 @@
 // The element rules: each fixes one thing that makes Word, Excel or PowerPoint refuse a
 // file or offer to repair it (docs/spec/architecture.md, Office compatibility on save).
 import orderJson from './order.json'
-import { append, attr, child, children, make, setAttr, touch, walk, type El } from './xml'
+import {
+  append,
+  attr,
+  child,
+  children,
+  escapeText,
+  make,
+  setAttr,
+  textOf,
+  touch,
+  walk,
+  type El,
+} from './xml'
 
 /** container -> child -> rank (the schema's sequence order) */
 const ORDER = new Map(
@@ -183,6 +195,30 @@ export function preserveSpaces(root: El): void {
     const text = el.kids.length === 1 && typeof el.kids[0] === 'string' ? el.kids[0] : ''
     if (text !== text.trim()) setAttr(el, 'xml:space', 'preserve')
   }
+}
+
+const CELL_TEXT_MAX = 32_767
+/** Cuts a cell's text where Excel does, which calls a longer one damage; whether any was. */
+export function cutCellTexts(root: El): boolean {
+  let cut = false
+  for (const cell of walk(root)) {
+    // a text is never longer than its markup
+    if ((cell.name !== 'x:si' && cell.name !== 'x:is') || cell.e - cell.s <= CELL_TEXT_MAX) continue
+    let room = CELL_TEXT_MAX
+    // a phonetic run (`rPh`) is no part of the text
+    for (const el of [cell, ...children(cell, 'x:r')].flatMap((run) => children(run, 'x:t'))) {
+      // one character may be written `_xHHHH_`
+      const characters = textOf(el).match(/_x[\dA-Fa-f]{4}_|[^]/g) ?? []
+      if (characters.length > room) {
+        const kept = characters.slice(0, room).join('')
+        el.kids = [escapeText(kept.replace(/[\ud800-\udbff]$/, ''))]
+        touch(el)
+        cut = true
+      }
+      room -= Math.min(room, characters.length)
+    }
+  }
+  return cut
 }
 
 export function orderAll(root: El): void {

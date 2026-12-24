@@ -63,7 +63,7 @@ only that. `@gladoffice/platform/text-legacy` has the full `decodeText`, `encode
 encoding loads it with a dynamic `import()` only when a file is not UTF-8 or UTF-16 with a
 BOM, or a save is in a legacy encoding: Code & Text's mount and Save, Docs' Markdown, text
 and HTML sessions, and the unknown-file text step. Sheets' CSV import
-(`packages/xlsx-gateway/src/gateway/csv-import.ts`) imports it statically: it is already
+(`packages/xlsx-gateway/src/glad/csv-import.ts`) imports it statically: it is already
 loaded only when a CSV is opened or imported, never in Sheets' first open. Outside the
 unknown-file routing, the shell's own text checks (`kindForFile` for a textual MIME type,
 Save As's own-extension rule) take UTF-8 and UTF-16 with a BOM only.
@@ -95,11 +95,9 @@ Save As's own-extension rule) take UTF-8 and UTF-16 with a BOM only.
   occurs by chance, so a UTF-8 file cut inside a character stays UTF-8. Central European,
   Cyrillic and Greek code pages are not offered: such a file opens as Western, which keeps every
   byte, sign and column, never as East Asian text. A text of two or three characters can still
-  be read wrong. Sheets' CSV import calls the same function; the duplicate is deleted
-  (`apps/sheets/src/shared/csv-charset.ts` and the scorer in
-  `packages/xlsx-gateway/src/gateway/csv-import.ts`, an engine file already marked
-  `Modified by GladOffice.`; when the gateway cannot import the platform package without
-  a cycle, it keeps a thin copy and the reason is recorded here). As built: there is no
+  be read wrong. Sheets' CSV import calls the same function
+  (`packages/xlsx-gateway/src/glad/csv-import.ts`); the scorer in the engine's own
+  `gateway/csv-import.ts` is upstream's and nothing of ours calls it. As built: there is no
   cycle; the gateway imports `@gladoffice/platform/text-legacy` (a subpath with no browser-only
   code, so the CLI bundles it too) and `decodeCsvBuffer` is a thin wrapper that still
   decodes bytes the reader calls binary, with the best-scoring encoding.
@@ -1465,7 +1463,8 @@ and leading zeros, long IDs, quotes, a BOM, a `sep=` line, comma decimals, CRLF 
 quotes, prose with semicolons) both wrote the same cells. Two differences the user sees,
 where the app's behaviour is now the CLI's: an empty CSV becomes an empty sheet (it was
 refused with "The CSV file has no data rows"), and rows past row 1,048,576 or columns past
-XFD are left out with a `csv_truncated` warning (they were refused). The other way,
+XFD are left out with a `csv_truncated` warning (they were refused). A field over 32,767
+characters, the most a cell holds, is cut there with a `cell_text_cut` warning. The other way,
 `convert book.xlsx --to csv` quotes its fields as Sheets' Export does (one writer,
 `csvField`; spreadsheet.md, CSV delimiter), so a text with a semicolon reopens in its column.
 

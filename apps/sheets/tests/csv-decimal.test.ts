@@ -3,7 +3,7 @@
 // separator).
 import { afterEach, expect, it } from 'vitest'
 import { regionCsvMarks, useRegionFormats } from '@gladoffice/sheets-core/region-formats'
-import * as csv from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import * as csv from '@gladoffice/xlsx-gateway/glad/csv-import'
 import { csvImportValues } from '../src/renderer/data-tools-actions'
 import cases from './fixtures/csv-decimals.json'
 
