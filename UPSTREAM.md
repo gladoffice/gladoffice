@@ -15,7 +15,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | ------------ | --------------- | ------------- |
 | zip-gate     | `6f20ab6380`    | 6             |
 | font-metrics | `6f20ab6380`    | 14            |
-| html2docx    | `6f20ab6380`    | 229           |
+| html2docx    | `8dd25fb523`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 122           |
 | pptx-engine  | `6f20ab6380`    | 192           |
