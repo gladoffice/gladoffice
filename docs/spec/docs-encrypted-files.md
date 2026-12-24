@@ -28,7 +28,8 @@ front of the shell's loading screen. The dialog follows live language changes.
 - A wrong password shows "The password is incorrect. Try again." in the dialog,
   keeps the dialog open and clears nothing else; the user can retry at once.
 - Cancel rejects the open with `appDocsPasswordCancelled`; the shell shows the tab's
-  failure panel.
+  failure panel, without a bug report, as for a file no password opens (quality.md, Bug
+  reports).
 - Other schemes (extensible encryption, RC4, certificate-only key encryptors,
   `.doc` files that are CFB without an `EncryptedPackage`) are refused with
   `appDocsEncryptionUnsupported` before any dialog. A decrypted package that is not

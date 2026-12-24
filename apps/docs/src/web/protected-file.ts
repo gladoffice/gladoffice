@@ -5,12 +5,12 @@
 import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
 import { isPackageName } from '@gladoffice/platform/compound-file'
 import { uiLang } from '@gladoffice/i18n/lazy-strings'
-import { loadDocsStrings, translate } from '@gladoffice/docs-core/i18n/locale'
+import { loadDocsStrings } from '@gladoffice/docs-core/i18n/locale'
 import { dialogFrameStyles } from '@gladoffice/ui/dialog-frame-styles'
 import { openErrorText } from '@gladoffice/ui/open-errors'
 import { onShellLanguageChanged } from '@gladoffice/ui/shell-language'
 import '../renderer/password-form.css'
-import { decryptAsked } from './open-password'
+import { decryptAsked, passwordCancelled } from './open-password'
 
 export async function mountProtected(
   container: HTMLElement,
@@ -49,7 +49,7 @@ export async function mountProtected(
   })
   if (!opened) {
     stop()
-    throw new Error(translate(lang, 'appDocsPasswordCancelled'))
+    throw passwordCancelled(lang)
   }
   if (opened.signed) context.onSigned?.()
   // a damaged package goes on as it is: its editor says so

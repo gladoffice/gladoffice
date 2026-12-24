@@ -641,6 +641,7 @@ function armLoading(tab: Tab): void {
     tab.failure = true
     tab.saveOnMount = undefined
     tab.failureLimit = false
+    tab.failureInput = false
     tab.failureStack = undefined
     tab.failureMessage = undefined
   }, 15_000)

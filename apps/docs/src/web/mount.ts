@@ -267,9 +267,11 @@ export async function mountEditor(
     if (context.file && isDocsFamily(sourceFormat) && isCompoundFile(context.file.bytes)) {
       // the password prompt loads with the decryption, only for an encrypted file; a named
       // binding lets the dead-code check (knip) see the export in use
-      const { decryptAsked } = await import('./open-password')
+      const { decryptAsked, passwordCancelled } = await import('./open-password')
       if (!isEncryptedPackage(context.file.bytes))
-        throw new Error(translate(currentLanguage, 'appDocsEncryptionUnsupported'))
+        throw Object.assign(new Error(translate(currentLanguage, 'appDocsEncryptionUnsupported')), {
+          input: true,
+        })
       try {
         const prompt = decryptAsked(
           container,
@@ -294,7 +296,7 @@ export async function mountEditor(
         passwordPrompt = undefined
       }
       if (disposed) throw new Error(translate(currentLanguage, 'appDocsClosed'))
-      if (!encryption) throw new Error(translate(currentLanguage, 'appDocsPasswordCancelled'))
+      if (!encryption) throw passwordCancelled(currentLanguage)
       editingBytes = encryption.plain
     }
     let importedDiagnostics: MarkdownDiagnostic[] = []

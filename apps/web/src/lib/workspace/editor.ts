@@ -55,7 +55,7 @@ import { currentLang, t } from '../../i18n/runtime.svelte'
 import { askConfirm } from '../dialogs.svelte'
 import { editorKinds, fileKind, isViewer, kindForFile, tileKind } from '../../file-kind'
 import type { ShellKey } from '../../i18n/en'
-import { errorDetails } from '@gladoffice/platform/error-report'
+import { errorDetails, isInputError } from '@gladoffice/platform/error-report'
 import { deliverLibraryItem } from '@gladoffice/platform/library-insert'
 import { errorDetailsCopied } from '../bug-report'
 import { messageForError } from '../error-message'
@@ -186,6 +186,7 @@ function receive(tab: Tab, data: EditorToShell): void {
       tab.failureMessage = notArrived ? data.message : undefined
       tab.failureStack = data.stack
       tab.failureLimit = data.limit === true
+      tab.failureInput = data.input === true
       tab.newerFormat = data.newer
       tab.mounted = false
       tab.saveOnMount = undefined
@@ -706,6 +707,7 @@ export async function mountInPage(
       message: messageForError(error),
       ...(stack ? { stack } : {}),
       ...(isBrowserLimit(error) ? { limit: true } : {}),
+      ...(isInputError(error) ? { input: true } : {}),
       ...(await newerField(error)),
     })
   }

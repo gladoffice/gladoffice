@@ -170,6 +170,8 @@ export class Tab {
   failureMessage?: string | undefined
   /** the failure is a known browser limit: no Try again or bug report (shell.md, Opening) */
   failureLimit = $state(false)
+  /** the failure is about the user's input or a missing connection: no bug report (quality.md) */
+  failureInput = $state(false)
   /**
    * The file was made with a newer GladOffice (docs/spec/shell.md, A file of a newer
    * version): with `failure`, it did not open; without, it opened read-only. The panel or
