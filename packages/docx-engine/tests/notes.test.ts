@@ -172,6 +172,14 @@ describe('footnotes / endnotes', () => {
     expect(fnXml).toContain('新脚注')
   })
 
+  it('a hidden note mark stays hidden when its paragraph is edited', async () => {
+    const doc = await parseDocx(await buildFootnoteDocx())
+    const noteRef = { kind: 'footnote' as const, id: '2', hidden: true as const }
+    const runs = [{ text: 'Edited' }, { text: '1', noteRef }]
+    const out = await saveDocx(doc, [{ kind: 'generated', block: { type: 'paragraph', runs } }], {})
+    expect((await parseDocx(out)).blocks[0]!.runs).toEqual(runs)
+  })
+
   it('untouched footnote paragraphs still save byte-identical', async () => {
     const bytes = await buildFootnoteDocx()
     const doc = await parseDocx(bytes)
