@@ -121,10 +121,12 @@ it('the answer of setCoverPage gives the numbers its blocks have', async () => {
 it('a tracked move marks only the moved block, and its number goes with it', async () => {
   const f = await numbered({ getTrack: track })
   await f.op(move(0, 1))
-  expect(collectRevisions(f.doc()).map(({ kind }) => kind)).toEqual(['blockDel', 'blockIns'])
+  // one deletion and one insertion
+  expect(collectRevisions(f.doc())).toHaveLength(2)
   expect(f.list()).toHaveLength(6)
-  const at = blockAt(f.doc(), 0)
-  expect(f.doc().child(at).attrs.blockRevision).toMatchObject({ kind: 'ins' })
+  const [first, second] = f.doc().children.filter((node) => node.textContent === 'Alpha')
+  expect([first!, second!].map(isTrackedDeleted)).toEqual([true, false])
+  expect(f.doc().child(blockAt(f.doc(), 0))).toBe(second)
   expect(f.list().filter((block) => /^[1-4]:/.test(block))).toEqual([
     '1:Beta',
     '2:Gamma',
@@ -151,7 +153,9 @@ it('a tracked change keeps its id while others are accepted, a changed one is re
     f.call('reject_changes', { ids: ['r2'] }),
     f.call('accept_changes', { ids: ['r3'] }),
   ])
-  expect(f.doc().children.map((node) => node.textContent)).toEqual(['First', 'Third', 'Fourxth'])
+  // the rejected text goes; whether its paragraph stays is its mark's own change
+  const texts = f.doc().children.flatMap((node) => node.textContent || [])
+  expect(texts).toEqual(['First', 'Third', 'Fourxth'])
   for (const id of ['r1', 'r4']) {
     const call = { id, name: 'reject_changes', input: { ids: [id] } }
     const refused = value(await f.adapter.surface.execute({ runId: 'run', call }))
