@@ -1950,8 +1950,8 @@ user's reach the print, but not with fit to pages`.
     letter case refuses every save. Corpus: the plain save and the save of a bold A1 give
     the same results as fix/b39-integration on every refused file except the one with a
     part stored twice. Tests (`packages/xlsx-gateway/tests/non-value-saves.test.ts`), for a
-    prefixed worksheet, a `formula1` inside `mc:AlternateContent`, a worksheet comment, a
-    workbook relationship target that names no part and package relationships that name no
+    prefixed worksheet, a `formula1` inside `mc:AlternateContent`, a worksheet comment, cell
+    metadata whose target names no part and package relationships that name no
     workbook: `a plain save goes through`, `a bold A1 saves, the value kept`,
     `a value edit refuses`; and
     `a part stored twice in different letter case refuses even a plain save`,
