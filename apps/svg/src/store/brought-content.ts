@@ -66,7 +66,9 @@ function usedDefinitions(project: Project, nodes: SceneNode[]): string[] {
     used.add(definition)
     for (const next of definition.used) named.add(next)
   }
-  return definitions.filter((definition) => used.has(definition)).map(({ markup }) => markup)
+  const found = definitions.filter((definition) => used.has(definition)).map((d) => d.markup)
+  // a layer also brought inside its group comes once
+  return found.filter((one) => !found.some((other) => other !== one && other.includes(one)))
 }
 
 /**

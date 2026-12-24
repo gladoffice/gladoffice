@@ -1137,7 +1137,8 @@ opening`).
   - A size edit from the right or bottom side leaves the paint and the references in place. The
     top-left handle and a `<line>`'s first end move the layer's own 0,0, and they go with it.
   - A kept `<animateTransform>` that replaces the transform (no `additive="sum"`) gets
-    `additive="sum"` where it is the element's only one and the element has no transform: that is
+    `additive="sum"` where it is the only one in the drawing that animates the element, names no target
+    (`href`) and the element has no transform: that is
     the same there, and it goes along when the layer is moved, turned or scaled. Limit: any other
     one that replaces plays where the source had it.
   - An `objectBoundingBox` gradient is mapped on the shape's box; a path's is its curve's own

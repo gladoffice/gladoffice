@@ -273,6 +273,22 @@ describe('source coordinates', () => {
     expect(exportStaticSvg(turning(' transform="scale(2)"'))).not.toContain('additive')
   })
 
+  it('an animateTransform that names its target, or shares it, stays as it was written', () => {
+    const turn = (attributes = '') =>
+      `<animateTransform attributeName="transform" type="rotate" from="0" to="90" dur="1s"${attributes}/>`
+    const box = (attributes: string, inner = '') =>
+      `<rect id="a" width="10" height="10"${attributes}>${inner}</rect>`
+    for (const name of ['href', 'xlink:href']) {
+      const named = turn(` ${name}="#a"`)
+      for (const body of [
+        `<g>${box(' transform="rotate(20)"')}${named}</g>`,
+        `${box('', turn())}<g>${named}</g>`,
+        box('', named),
+      ])
+        expect(exportStaticSvg(importSvg(svg(body)).project), body).not.toContain('additive')
+    }
+  })
+
   it.each([
     ['0', '0', '1', '1'],
     ['80%', '10%', '30%', '90%'],

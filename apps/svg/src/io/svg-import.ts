@@ -418,10 +418,17 @@ function* bakeStyleSheet(context: ImportContext): Generator<void, void> {
  * the same there, and it follows the layer's own (docs/spec/svg-editor.md, Source coordinates).
  */
 function addToTransform(element: Element): void {
-  const [turn, ...more] = Array.from(element.children).filter((child) =>
-    isSvgElement(child, 'animateTransform'),
-  )
-  if (!turn || more.length > 0 || element.getAttribute('transform')?.trim()) return
+  if (element.getAttribute('transform')?.trim()) return
+  if (!Array.from(element.children).some((child) => isSvgElement(child, 'animateTransform'))) return
+  const named = (turn: Element) => turn.getAttribute('href') ?? turn.getAttribute('xlink:href')
+  // those that animate this element, from anywhere in the drawing
+  const [turn, ...more] = Array.from(
+    element.ownerDocument.getElementsByTagNameNS(SVG_NAMESPACE, 'animateTransform'),
+  ).filter((other) => {
+    const target = named(other)?.trim()
+    return target === undefined ? other.parentElement === element : target === `#${element.id}`
+  })
+  if (!turn || more.length > 0 || named(turn) !== null) return
   // one with `to` alone starts from the transform there is
   if (turn.hasAttribute('from') || turn.hasAttribute('values')) turn.setAttribute('additive', 'sum')
 }

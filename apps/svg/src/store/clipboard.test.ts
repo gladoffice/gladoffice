@@ -195,6 +195,19 @@ describe('the definitions kept from a file go with the layers that use them', ()
     expect(seen(source.project())).toBe('#ff0000')
   })
 
+  it('a <use> of a layer and one of its group bring the layer once', async () => {
+    const first = await open(
+      `${SVG}<g id="both"><circle id="dot" r="4"/></g><use href="#dot"/><use href="#both"/></svg>`,
+    )
+    first.editor.selection.select(first.project().rootIds.slice(1))
+    first.copySelection(first.editor)
+    const other = await open(`${SVG}</svg>`)
+    await vi.waitFor(() => expect(other.hasClipboardContent()).toBe(true))
+    other.pasteClipboard(other.editor)
+    expect(other.defs().match(/id="dot"/g)).toHaveLength(1)
+    expect(other.defs()).toContain('id="both"')
+  })
+
   it('a paste into the drawing they came from adds none', async () => {
     const source = await copyFrom(drawing('red'))
     const before = source.defs()
