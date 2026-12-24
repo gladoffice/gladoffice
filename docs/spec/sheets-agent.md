@@ -215,7 +215,8 @@ formulas`, `an op that cannot have a value of a formula is refused and writes no
 - **mergeCells** headless does what the grid's merge does: the merged cell takes the first value
   of the range and the other cells are cleared, as values left under a merge are out of sight
   and still count in sums. The answer warns with the cleared cells (`mergeCells keeps the first
-value, clears the others and names them`).
+value, clears the others and names them`, `mergeCells clears a filled block of 3,000 cells in
+one step`).
 - **textToColumns** `{sheetId, range (one column), delimiter, custom?, treatConsecutiveAsOne?}`
   runs the ribbon's corrected split command (`text-to-columns.ts`) addressed to the op's sheet;
   fields overwrite the cells to the right and are read by the Region, as if typed.

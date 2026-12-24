@@ -106,3 +106,12 @@ it('mergeCells keeps the first value, clears the others and names them', async (
   expect(one.sheet.get('B2')?.value ?? null).toBeNull()
   expect(one.warnings).not.toContain('mergeCells')
 })
+
+it('mergeCells clears a filled block of 3,000 cells in one step', async () => {
+  const grid = Array.from({ length: 1000 }, (_, i) => [i, i + 1, i + 2])
+  const { sheet, warnings } = await applied(await book(tempDir(), grid), [
+    { op: 'mergeCells', range: 'A1:C1000' },
+  ])
+  expect([...sheet].filter(([, c]) => c.value !== null).map(([a]) => a)).toEqual(['A1'])
+  expect(warnings).toContain('cleared B1, C1, A2, B2, C2 and 2994 more')
+})

@@ -293,6 +293,9 @@ export function expandMerge(
     warnings.push(
       `ops[${op.__index}] (mergeCells): ${range} keeps the first value only; cleared ${lost.slice(0, 5).join(', ')}${lost.length > 5 ? ` and ${lost.length - 5} more` : ''}`,
     )
+  // down to the last filled row, as a whole column is over the op's limit
+  const [right, bottom] = [columnLabel(bounds.endColumn), cleared.at(-1)!.row + 1]
+  const [left, top] = [bounds.startColumn, bounds.startRow + 1]
   return [
     op,
     ...(first.address === corner
@@ -302,7 +305,9 @@ export function expandMerge(
             ? { op: 'setFormula', address: corner, formula: first.cell.formula, ...at }
             : { op: 'setCell', address: corner, value: first.cell.value, ...at },
         ]),
-    ...cleared.map(({ address }) => ({ op: 'clearRange', range: `${address}:${address}`, ...at })),
+    ...(left < bounds.endColumn ? [`${columnLabel(left + 1)}${top}:${right}${top}`] : [])
+      .concat(bottom > top ? `${columnLabel(left)}${top + 1}:${right}${bottom}` : [])
+      .map((range) => ({ op: 'clearRange', range, ...at })),
   ]
 }
 
