@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Chart data (docs/spec/editors.md, Charts): palettes, a new chart and its edits.
 import type { ChartData, ChartElement, ChartPalette, ChartType } from '../types'
-import { LIMITS } from '../export/glad-limits'
 import { uid } from '../utils/id'
 
 /** series colours per palette, in order (document colours, not chrome) */
@@ -112,8 +111,8 @@ export function setChartPalette(chart: ChartData, palette: ChartPalette): void {
 
 /** Resize the data grid to `rows` categories by `cols` series, keeping what fits. */
 export function resizeChartData(chart: ChartData, rows: number, cols: number): void {
-  rows = Math.min(Math.max(1, rows), LIMITS.chartCategories)
-  cols = Math.min(Math.max(1, isPie(chart.type) ? 1 : cols), LIMITS.chartSeries)
+  rows = Math.max(1, rows)
+  cols = Math.max(1, isPie(chart.type) ? 1 : cols)
   chart.categories = Array.from(
     { length: rows },
     (_, i) => chart.categories[i] ?? `Category ${i + 1}`,
@@ -156,16 +155,9 @@ export function fillChartData(chart: ChartData, grid: string[][]): boolean {
   return true
 }
 
-/** Whether a chart holds a pasted grid's rows and columns. */
-export const fitsChart = (grid: string[][]): boolean =>
-  grid.length - 1 <= LIMITS.chartCategories &&
-  grid.every((row) => row.length - 1 <= LIMITS.chartSeries)
-
-/** Switch Row/Column: categories become series (no more than a chart holds) and series
- * become categories. */
+/** Switch Row/Column: categories become series and series become categories. */
 export function switchRowColumn(chart: ChartData): void {
   if (isPie(chart.type) || chart.type === 'scatter') return
-  if (chart.categories.length > LIMITS.chartSeries) return
   const categories = chart.series.map((s) => s.name)
   chart.series = chart.categories.map((name, i) => ({
     name,

@@ -12,9 +12,9 @@
     fillChartData,
     isPie,
     parseChartNumber,
-    fitsChart,
     resizeChartData,
   } from '../../chart/data'
+  import { chartHolds } from './chart-room'
   import { mayHoldTable } from '../../slides/paste-route'
   import { toast } from '../overlays.svelte'
   import ColorPickerPopover from '../pickers/ColorPickerPopover.svelte'
@@ -42,7 +42,14 @@
   const pie = $derived(isPie(draft.type))
 
   const parse = parseChartNumber
-  const resize = (rows: number, cols: number) => resizeChartData(draft, rows, cols)
+  const addCategory = () => {
+    const categories = draft.categories.length + 1
+    if (chartHolds({ categories })) resizeChartData(draft, categories, draft.series.length)
+  }
+  const addSeries = () => {
+    const series = draft.series.length + 1
+    if (chartHolds({ series })) resizeChartData(draft, draft.categories.length, series)
+  }
   const removeRow = (i: number) => {
     draft.categories.splice(i, 1)
     for (const s of draft.series) {
@@ -55,8 +62,9 @@
   const fillFrom = async (html: string, text: string) => {
     const { tableFromClipboard } = await import('../../slides/paste-table')
     const grid = tableFromClipboard(html, text)?.map((row) => row.map((c) => c.text))
-    if (grid && !fitsChart(grid)) toast(t('A chart holds at most 1,000 categories and 255 series'))
-    else if (!grid || !fillChartData(draft, grid)) toast(t('No table on the clipboard'))
+    const series = Math.max(0, ...(grid ?? []).map((row) => row.length - 1))
+    if (grid && !chartHolds({ categories: grid.length - 1, series })) return
+    if (!grid || !fillChartData(draft, grid)) toast(t('No table on the clipboard'))
   }
   const pasteData = async () => {
     let html = ''
@@ -185,8 +193,7 @@
                 data-add-series
                 data-command="dialog.chart-data.Add series"
                 class="add-series"
-                onclick={() => resize(draft.categories.length, draft.series.length + 1)}
-                ><Icon icon={Plus} size={12} />{t('Add series')}</button
+                onclick={addSeries}><Icon icon={Plus} size={12} />{t('Add series')}</button
               >
             </th>
           {/if}
@@ -263,8 +270,7 @@
         data-add-category
         data-command="dialog.chart-data.Add category"
         class="add-category"
-        onclick={() => resize(draft.categories.length + 1, draft.series.length)}
-        ><Icon icon={Plus} size={12} />{t('Add category')}</button
+        onclick={addCategory}><Icon icon={Plus} size={12} />{t('Add category')}</button
       >
       <button
         type="button"
