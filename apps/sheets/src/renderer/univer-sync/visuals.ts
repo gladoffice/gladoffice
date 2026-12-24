@@ -83,12 +83,7 @@ function registerVisualUndoStep(step: VisualUndoStep): number {
 /// unrelated edit).
 export function topUndoElement(runtime: UniverRuntime): unknown {
   try {
-    const injector = (
-      runtime.univer as unknown as {
-        __getInjector(): { get<T>(token: unknown): T }
-      }
-    ).__getInjector()
-    return injector.get<{ pitchTopUndoElement(): unknown }>(IUndoRedoService).pitchTopUndoElement()
+    return runtime.univer.__getInjector().get(IUndoRedoService).pitchTopUndoElement()
   } catch {
     return null
   }
@@ -101,31 +96,18 @@ export function attachVisualUndoToLastStep(
   /// when the top is unchanged the step gets its own standalone entry instead
   notThisElement?: unknown,
 ): void {
-  const unitId = runtime.univerAPI.getActiveWorkbook()?.getId()
-  if (!unitId) return
-  const injector = (
-    runtime.univer as unknown as {
-      __getInjector(): { get<T>(token: unknown): T }
-    }
-  ).__getInjector()
-  ensureVisualUndoCommand(injector, runtime)
+  const workbook = runtime.univerAPI.getActiveWorkbook()
+  if (!workbook) return
+  const unitId = workbook.getId()
+  ensureVisualUndoCommand(runtime)
   const token = registerVisualUndoStep(step)
+  // where the step wrote, for the AI (docs/spec/agent-rpc.md, Places)
+  const sheetId = workbook.getActiveSheet()?.getSheetId()
   const mutation = (direction: 'undo' | 'redo') => ({
     id: VISUAL_UNDO_COMMAND_ID,
-    params: { token, direction },
+    params: { token, direction, sheetId },
   })
-  const service = injector.get<{
-    pitchTopUndoElement(): {
-      unitID: string
-      undoMutations: { id: string; params: unknown }[]
-      redoMutations: { id: string; params: unknown }[]
-    } | null
-    pushUndoRedo(item: {
-      unitID: string
-      undoMutations: { id: string; params: unknown }[]
-      redoMutations: { id: string; params: unknown }[]
-    }): void
-  }>(IUndoRedoService)
+  const service = runtime.univer.__getInjector().get(IUndoRedoService)
   const top = service.pitchTopUndoElement()
   if (top && top.unitID === unitId && top !== notThisElement) {
     top.undoMutations.push(mutation('undo'))
@@ -142,27 +124,17 @@ export function attachVisualUndoToLastStep(
 /// Interactive visual ops (chart edits, moves, deletes, inserts) enter
 /// Univer's own undo stack as a custom mutation pair, so ⌘Z interleaves
 /// them correctly with cell edits.
-function ensureVisualUndoCommand(
-  injector: { get<T>(token: unknown): T },
-  runtime: UniverRuntime,
-): void {
+function ensureVisualUndoCommand(runtime: UniverRuntime): void {
   if (visualUndoRuntimes.has(runtime)) return
   visualUndoRuntimes.add(runtime)
-  injector
-    .get<{
-      registerCommand(command: {
-        id: string
-        type: unknown
-        handler: (
-          accessor: unknown,
-          params?: { token: number; direction: 'undo' | 'redo' },
-        ) => boolean
-      }): unknown
-    }>(ICommandService)
+  runtime.univer
+    .__getInjector()
+    .get(ICommandService)
     .registerCommand({
       id: VISUAL_UNDO_COMMAND_ID,
       type: CommandType.MUTATION,
-      handler: (_accessor, params) => {
+      handler: (_accessor, step) => {
+        const params = step as { token: number; direction: 'undo' | 'redo' } | undefined
         const entry = params ? visualUndoRegistry.get(params.token) : undefined
         if (!entry || !params) return false
         // Refresh recency so a step the user is stepping through is never the
@@ -177,28 +149,7 @@ function ensureVisualUndoCommand(
 }
 
 export function pushVisualUndo(runtime: UniverRuntime, step: VisualUndoStep): void {
-  const unitId = runtime.univerAPI.getActiveWorkbook()?.getId()
-  if (!unitId) return
-  const injector = (
-    runtime.univer as unknown as {
-      __getInjector(): { get<T>(token: unknown): T }
-    }
-  ).__getInjector()
-  ensureVisualUndoCommand(injector, runtime)
-  const token = registerVisualUndoStep(step)
-  injector
-    .get<{
-      pushUndoRedo(item: {
-        unitID: string
-        undoMutations: { id: string; params: { token: number; direction: 'undo' | 'redo' } }[]
-        redoMutations: { id: string; params: { token: number; direction: 'undo' | 'redo' } }[]
-      }): void
-    }>(IUndoRedoService)
-    .pushUndoRedo({
-      unitID: unitId,
-      undoMutations: [{ id: VISUAL_UNDO_COMMAND_ID, params: { token, direction: 'undo' } }],
-      redoMutations: [{ id: VISUAL_UNDO_COMMAND_ID, params: { token, direction: 'redo' } }],
-    })
+  attachVisualUndoToLastStep(runtime, step, topUndoElement(runtime))
 }
 
 /// Bounding box of a set-range-values `cellValue` payload ({row: {col: …}}).

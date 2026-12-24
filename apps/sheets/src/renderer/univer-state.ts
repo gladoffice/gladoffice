@@ -325,6 +325,7 @@ export function installJournalSuppressionUndoFilter(): void {
   proto.pushUndoRedo = function (this: unknown, item: UndoRedoItemLike) {
     if (journalSuppression.active) return
     if (aiBulkUndoGate.active) {
+      aiBulkUndoGate.pushed += 1
       if (aiBulkUndoGate.dropped) return
       aiBulkUndoGate.cells += undoPayloadCells(item, AI_UNDO_CELL_BUDGET + 1)
       if (aiBulkUndoGate.cells > AI_UNDO_CELL_BUDGET) {
@@ -336,7 +337,7 @@ export function installJournalSuppressionUndoFilter(): void {
           _getRedoStack?: (unitId: string) => unknown[] | undefined
           _updateStatus?: () => void
         }
-        if (aiBulkUndoGate.pushed > 0) {
+        if (aiBulkUndoGate.pushed > 1) {
           const stack = service._getUndoStack?.(item.unitID)
           if (Array.isArray(stack) && stack.length > 0) stack.pop()
         }
@@ -347,7 +348,6 @@ export function installJournalSuppressionUndoFilter(): void {
         service._updateStatus?.()
         return
       }
-      aiBulkUndoGate.pushed += 1
     }
     originalPush.call(this, item)
   }

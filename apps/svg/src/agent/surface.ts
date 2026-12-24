@@ -332,7 +332,7 @@ export function createSvgAgentSurface(
     domain: 'svg',
     systemPrompt: () => SVG_SYSTEM_PROMPT,
     tools: () => [readTool(pictures()), applyTool, guide, SVG_TRACE_TOOL, ...SVG_ASSET_TOOLS],
-    now: () => [editor.document.project],
+    now: () => ({ project: editor.document.project }),
     selection,
     summarize: (chosen) => {
       const project = editor.document.project

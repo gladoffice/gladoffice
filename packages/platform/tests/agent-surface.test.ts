@@ -31,7 +31,7 @@ function editor() {
     // A selection run gets no 'explode' tool.
     tools: (selection) => (selection ? tools.filter((t) => t.tool.name !== 'explode') : tools),
     editable: () => !doc.readOnly,
-    now: () => [doc.lines],
+    now: () => ({ lines: doc.lines }),
     selection: () => doc.selected,
     summarize: (selection) => `Selected ${selection}`,
     document: () => doc.lines.join('\n'),

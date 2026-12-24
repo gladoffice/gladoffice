@@ -933,6 +933,20 @@ describe('workspace control', () => {
     })
   })
 
+  it('the connections of one outside program are one reader, any other control is its own', async () => {
+    const { host, surfaces } = setup()
+    const callers = [{ reader: 'cli' }, { reader: 'cli' }, {}, {}]
+    for (const caller of callers)
+      await createWorkspaceControl(host, { caller: 'bridge', ...caller }).call('tab_inspect', {
+        tabId: 'b',
+      })
+    const [first, second, third, fourth] = vi
+      .mocked(surfaces.get('b')!.inspect)
+      .mock.calls.map(([request]) => request.reader)
+    expect(first).toBe(second)
+    expect(new Set([first, third, fourth]).size).toBe(3)
+  })
+
   it('a run that begins after its caller ended is ended at once, so the tab is not left busy', async () => {
     const { host, surfaces } = setup()
     const bridge = createWorkspaceControl(host, { caller: 'bridge' })

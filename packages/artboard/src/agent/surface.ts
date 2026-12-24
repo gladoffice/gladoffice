@@ -76,7 +76,7 @@ import { fitScriptFonts } from './script-fonts'
 import { imageTarget, locate, message, type OpContext, type ResolvedAudio } from './op-common'
 import { needsPictures } from './picture-ops'
 import { hostData } from './batch-host'
-import { changedPages, designContent } from './changes'
+import { designContent } from './changes'
 import { designCheck } from './design-check'
 import { attachedSound, giveLengths, inlineAttachments } from './attachments'
 import { sampleTextOf, wordsOf } from './sample-text'
@@ -535,7 +535,6 @@ export function createArtboardAgentSurface(
       ].join('\n'),
     editable: () => !store.masterView,
     now: () => designContent(store),
-    changes: ([, stamp]) => changedPages(store, stamp, describe),
     selection: () => {
       const page = store.page
       if (!page || store.masterView) return null

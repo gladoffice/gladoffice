@@ -289,8 +289,8 @@ export function createTextAgentSurface(
       const live = options.view()
       return !!live && !live.state.readOnly
     },
-    now: () => [options.view()?.state.doc],
-    changes: ([before], [now]) => textDiff(String(before), String(now)),
+    now: () => ({ text: options.view()?.state.doc }),
+    changes: ({ text: before }, { text: now }) => textDiff(String(before), String(now)),
     selection: () => {
       const live = options.view()
       const range = live?.state.selection.main

@@ -9,48 +9,52 @@ import { mountEditor } from '../src/index'
 Range.prototype.getClientRects ??= () => [] as unknown as DOMRectList
 Range.prototype.getBoundingClientRect ??= () => new DOMRect()
 
-agentGateContract(
-  'Code & Text',
-  async () => {
-    const host = document.body.appendChild(document.createElement('div'))
-    const handle = await mountEditor(host, {
-      file: {
-        id: 'f1',
-        name: 'a.txt',
-        bytes: new TextEncoder().encode('one\ntwo\nthree\n'),
-        mimeType: 'text/plain',
-        lastModified: 1,
+agentGateContract('Code & Text', async () => {
+  const host = document.body.appendChild(document.createElement('div'))
+  const handle = await mountEditor(host, {
+    file: {
+      id: 'f1',
+      name: 'a.txt',
+      bytes: new TextEncoder().encode('one\ntwo\nthree\n'),
+      mimeType: 'text/plain',
+      lastModified: 1,
+    },
+    lang: 'en',
+    platform: {} as EditorContext['platform'],
+    agentSessionId: 'gate',
+    onDirty: vi.fn(),
+    onTitle: vi.fn(),
+    exportFile: vi.fn(async () => true),
+  })
+  const view = EditorView.findFromDOM(host.querySelector<HTMLElement>('.cm-editor')!)!
+  return {
+    surface: handle.agent as AgentSurface,
+    person(n) {
+      view.dispatch({ changes: { from: 0, insert: `typed ${n}\n` }, userEvent: 'input.type' })
+      return `typed ${n}`
+    },
+    kept: () => view.state.doc.toString().includes('typed 1\n'),
+    others: {
+      'an empty line': () => {
+        const { length, lines } = view.state.doc
+        view.dispatch({ changes: { from: length, insert: '\n' }, userEvent: 'input.type' })
+        return `,${lines - Math.max(0, lines - 3)} +`
       },
-      lang: 'en',
-      platform: {} as EditorContext['platform'],
-      agentSessionId: 'gate',
-      onDirty: vi.fn(),
-      onTitle: vi.fn(),
-      exportFile: vi.fn(async () => true),
-    })
-    const view = EditorView.findFromDOM(host.querySelector<HTMLElement>('.cm-editor')!)!
-    return {
-      surface: handle.agent as AgentSurface,
-      person(n) {
-        view.dispatch({ changes: { from: 0, insert: `typed ${n}\n` }, userEvent: 'input.type' })
-        return `typed ${n}`
-      },
-      content: () => view.state.doc.toString(),
-      edit: (n) => ({
-        name: 'text_apply',
-        input: { ops: [{ op: 'insert', line: 1, text: `ai ${n}` }] },
-      }),
-      read: { name: 'text_read', input: {} },
-      idle: {
-        selection: () => view.dispatch({ selection: { anchor: 2 } }),
-        scrolling: () => view.dispatch({ effects: EditorView.scrollIntoView(0) }),
-        save: () => handle.save(),
-      },
-      dispose() {
-        handle.dispose()
-        host.remove()
-      },
-    }
-  },
-  { names: true },
-)
+    },
+    content: () => view.state.doc.toString(),
+    edit: (n) => ({
+      name: 'text_apply',
+      input: { ops: [{ op: 'insert', line: 1, text: `ai ${n}` }] },
+    }),
+    read: { name: 'text_read', input: {} },
+    idle: {
+      selection: () => view.dispatch({ selection: { anchor: 2 } }),
+      scrolling: () => view.dispatch({ effects: EditorView.scrollIntoView(0) }),
+      save: () => handle.save(),
+    },
+    dispose() {
+      handle.dispose()
+      host.remove()
+    },
+  }
+})

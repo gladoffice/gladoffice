@@ -246,8 +246,11 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
     changes: [],
     error: message,
   })
-  const readContext = async (selectionId?: string): Promise<Reply<AgentContext>> => {
-    const reply = await options.surface.inspect(selectionId ? { selectionId } : {})
+  const readContext = async (
+    selectionId?: string,
+    unseen = false,
+  ): Promise<Reply<AgentContext>> => {
+    const reply = await options.surface.inspect({ ...(selectionId ? { selectionId } : {}), unseen })
     if (!reply.ok)
       return failure(
         reply.code,
@@ -260,7 +263,7 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
   const inspect: AgentSession['inspect'] = async (input = {}) => {
     if (disposed) return failure('disposed', 'This editor session is closed.')
     const ownSequence = ++inspectSequence
-    const reply = await readContext(input.selectionId)
+    const reply = await readContext(input.selectionId, true)
     if (disposed || ownSequence !== inspectSequence)
       return failure('stale', 'A newer context request replaced this request.')
     if (reply.ok && !active) {

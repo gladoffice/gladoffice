@@ -5,7 +5,7 @@
  * file bytes, which the CLI turns into paths.
  */
 import { basename } from 'node:path'
-import { MAX_FILE_BYTES, type Json, type Reply } from '@gladoffice/bridge-protocol'
+import { MAX_FILE_BYTES, type ClientInfo, type Json, type Reply } from '@gladoffice/bridge-protocol'
 import {
   extension,
   readInput,
@@ -69,7 +69,7 @@ export class LiveSession {
 
   static async start(
     env: NodeJS.ProcessEnv,
-    options: { app?: string; pageId?: string; client: { name: string; version: string } },
+    options: { app?: string; pageId?: string; client: ClientInfo },
   ): Promise<LiveSession> {
     // an agent host pins its agent's MCP server to one page (docs/spec/ai-acp.md)
     const app = options.app ?? (env.GLADOFFICE_LIVE_APP || undefined)

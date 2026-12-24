@@ -5,7 +5,7 @@
  * one native undo batch; "Undo run" replays the editor's own undo for the run's
  * batches while they are still the newest entries of the workbook's history.
  */
-import { IUndoRedoService, IUniverInstanceService } from '@univerjs/core'
+import { IUndoRedoService, IUniverInstanceService, type IUndoRedoItem } from '@univerjs/core'
 import { z } from 'zod'
 import { workbookOperationSchema } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import type {
@@ -19,6 +19,8 @@ import type {
 } from '@gladoffice/platform'
 import {
   AgentSurfaceError,
+  changedSteps,
+  changedValues,
   createAgentSurface,
   SAVE_THROUGH_WORKSPACE,
   type AgentSurfaceRun,
@@ -28,7 +30,7 @@ import type { ApplyOutcome, ChangePlan } from '@gladoffice/xlsx-gateway/domain/w
 import { proposeOperations, type PlanContext } from '../plan-operations'
 import { applyChangePlan, precheckStructuralDeletes, type OpExecutorContext } from '../op-executor'
 import { planStillMatches } from '../lazy-plan'
-import { lazyWorkbookCellReader, measureImage } from '../univer-sync'
+import { cellValueBounds, lazyWorkbookCellReader, measureImage } from '../univer-sync'
 import { journalSize } from '../edit-journal'
 import { csvSheetById, serializeActiveSheetCsv } from '../csv-export'
 import { mergeAttachedWorkbooks } from '../merge-workbooks'
@@ -45,6 +47,7 @@ import { destructiveOperations } from './destructive'
 import { verifySheetsResponse } from './response-verify'
 import { SHEETS_RENDER, renderSheet } from './render'
 import { attachmentImagePaths, readAttachmentImages } from './attachment-images'
+import { boundsToA1 } from './selection-scope'
 import { t } from '../i18n/locale'
 import { sheetOperationsForEngine } from './op-aliases'
 import {
@@ -123,24 +126,39 @@ export interface SheetsAgentOptions {
   /** File › Document properties' Info, the bridge's (docs/spec/document-info.md, Agents) */
   info?(): DocInfoAccess | undefined
 }
-interface HistoryItem {
-  unitID: string
-  undoMutations: unknown[]
-  redoMutations: unknown[]
-}
 /** One run's native undo batches on one workbook. */
 interface RunEdits {
   state: LazyWorkbookState
   sheetId: string
-  items: HistoryItem[]
+  items: IUndoRedoItem[]
 }
 
+const landedIn = (edits: RunEdits) => (step: IUndoRedoItem | null) =>
+  void (step && edits.items.push(step))
+
 /** Univer's undo stack of a workbook; the shared AI path read it before too. */
-function undoStack(ctx: OpExecutorContext): HistoryItem[] {
+function undoStack(ctx: OpExecutorContext): IUndoRedoItem[] {
   const service = ctx.runtime.univer.__getInjector().get(IUndoRedoService) as unknown as {
-    _undoStacks?: Map<string, HistoryItem[]>
+    _undoStacks?: Map<string, IUndoRedoItem[]>
   }
   return service._undoStacks?.get(ctx.workbook.getId()) ?? []
+}
+
+/** Where a step of the history wrote: its sheets, ranges and a range's first text, in order. */
+function placeOf({ workbook }: OpExecutorContext, { redoMutations }: IUndoRedoItem): string {
+  const places = redoMutations.map(({ id, params }) => {
+    const words = [id.split('.').at(-1)]
+    JSON.stringify(params, (key, value) => {
+      if (key === 'subUnitId' || key === 'sheetId')
+        words.push(workbook.getSheetBySheetId(value)?.getSheetName())
+      const area = value?.startRow === undefined ? cellValueBounds(value) : value
+      if (!area) return value
+      const text = String(value[area.startRow]?.[area.startColumn]?.v ?? '')
+      words.push(boundsToA1(area), text.slice(0, 80))
+    })
+    return words.filter(Boolean).join(' ')
+  })
+  return [...new Set(places)].join('; ')
 }
 
 export function createSheetsAgentSurface(
@@ -202,18 +220,6 @@ export function createSheetsAgentSurface(
       throw new AgentSurfaceError('stale', 'The workbook was replaced.')
     return edits
   }
-  /** Run one native change and add the undo batches it pushed to the run. */
-  async function recorded<T>(edits: RunEdits, change: () => Promise<T>): Promise<T> {
-    const ctx = context()
-    const before = new Set(undoStack(ctx))
-    try {
-      return await change()
-    } finally {
-      if (context().state === edits.state)
-        edits.items.push(...undoStack(ctx).filter((item) => !before.has(item)))
-    }
-  }
-
   /** Whether propose_operations would refuse the batch before changing anything:
    * the dock asks only about a batch that would apply (docs/spec/sheets-agent.md). */
   async function refusedBeforeApply(input: Record<string, unknown>): Promise<boolean> {
@@ -292,7 +298,7 @@ export function createSheetsAgentSurface(
         read: () => access.read(),
         choose(next: Parameters<typeof access.choose>[0]) {
           assertCurrent()
-          access.choose(next)
+          run.commit(() => access.choose(next))
         },
       }
       const done = await runDocInfoOps(call.input.operations as unknown[], guarded, {
@@ -315,37 +321,36 @@ export function createSheetsAgentSurface(
           {
             ...options.planContext(),
             lazyPreviewRef: { current: null },
-            autoApplySafePlan: (plan: ChangePlan): Promise<ApplyOutcome> =>
-              recorded(edits, async () => {
-                assertCurrent()
-                let images
-                try {
-                  images = await readAttachmentImages(
-                    pictures.paths,
-                    run,
-                    options.readAttachment,
-                    measureImage,
-                  )
-                } catch (error) {
-                  return { ok: false, reason: (error as Error).message }
-                }
-                assertCurrent()
-                const ctx = context()
-                const outcome = await run.commit(() =>
-                  applyChangePlan(plan, ctx, {
-                    images,
-                    agentGuard: { assertCurrent },
-                    verifyBeforeApply() {
-                      run.check()
-                      return planStillMatches(plan, lazyWorkbookCellReader(ctx.workbook))
-                        ? null
-                        : { ok: false, reason: 'The workbook cells changed after planning.' }
-                    },
-                  }),
+            async autoApplySafePlan(plan: ChangePlan): Promise<ApplyOutcome> {
+              assertCurrent()
+              let images
+              try {
+                images = await readAttachmentImages(
+                  pictures.paths,
+                  run,
+                  options.readAttachment,
+                  measureImage,
                 )
-                ctx.setPendingEdits(journalSize(ctx.state.editJournal))
-                return outcome
-              }),
+              } catch (error) {
+                return { ok: false, reason: (error as Error).message }
+              }
+              assertCurrent()
+              const ctx = context()
+              const outcome = await run.commit(() =>
+                applyChangePlan(plan, ctx, {
+                  images,
+                  agentGuard: { assertCurrent, landed: landedIn(edits) },
+                  verifyBeforeApply() {
+                    run.check()
+                    return planStillMatches(plan, lazyWorkbookCellReader(ctx.workbook))
+                      ? null
+                      : { ok: false, reason: 'The workbook cells changed after planning.' }
+                  },
+                }),
+              )
+              ctx.setPendingEdits(journalSize(ctx.state.editJournal))
+              return outcome
+            },
           },
           operations,
           summary,
@@ -425,25 +430,24 @@ export function createSheetsAgentSurface(
     const ctx = context()
     const before = edits.items.length
     let failure: unknown
-    const result = await recorded(edits, () =>
-      run
-        .commit(() =>
-          mergeAttachedWorkbooks(
-            {
-              runtime: ctx.runtime,
-              lazyWorkbookRef: ctx.lazyWorkbookRef,
-              setMessage: ctx.setMessage,
-              ready: run.check,
-            },
-            // The structure lock is checked first, so nothing is read when locked.
-            async () => options.openForMerge!(await load()),
-          ),
-        )
-        .catch((error: unknown) => {
-          failure = error
-          return undefined
-        }),
-    )
+    const result = await run
+      .commit(() =>
+        mergeAttachedWorkbooks(
+          {
+            runtime: ctx.runtime,
+            lazyWorkbookRef: ctx.lazyWorkbookRef,
+            setMessage: ctx.setMessage,
+            ready: run.check,
+            landed: landedIn(edits),
+          },
+          // The structure lock is checked first, so nothing is read when locked.
+          async () => options.openForMerge!(await load()),
+        ),
+      )
+      .catch((error: unknown) => {
+        failure = error
+        return undefined
+      })
     ctx.setPendingEdits(journalSize(ctx.state.editJournal))
     const mutated = edits.items.length > before
     const error = failure instanceof Error ? failure.message : 'The merge failed'
@@ -516,7 +520,18 @@ export function createSheetsAgentSurface(
     editable,
     now() {
       const ctx = options.executorContext()
-      return [ctx?.state, ctx && undoStack(ctx).at(-1)]
+      const steps = ctx ? undoStack(ctx) : []
+      return {
+        doc: ctx?.state,
+        step: steps.at(-1),
+        info: options.info?.()?.chosen?.(),
+        // Univer keeps 20 steps: a full history forgot where it began
+        also: steps.length < 20 ? [0, ...steps] : [...steps],
+      }
+    },
+    changes(before, now) {
+      const steps = changedSteps(before, now, (step: IUndoRedoItem) => placeOf(context(), step))
+      return steps === null ? null : steps + changedValues(before.info, now.info, 'Info')
     },
     selection: options.selection,
     summarize: (selection) => `${selection.sheetId}!${selection.a1}`,

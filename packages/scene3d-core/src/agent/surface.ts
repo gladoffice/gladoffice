@@ -13,13 +13,14 @@ import type {
 } from '@gladoffice/platform'
 import {
   AgentSurfaceError,
+  changedSteps,
   createAgentSurface,
   SAVE_THROUGH_WORKSPACE,
   type AgentSurfaceRun,
   type HostedAgentSurface,
 } from '@gladoffice/platform/agent-surface'
 import { guideTool, opNamesArray } from '@gladoffice/platform/op-catalog'
-import type { SceneDoc } from '../doc/doc'
+import type { SceneDoc, Step } from '../doc/doc'
 import type { SceneNode } from '../doc/types'
 import { applyOps, canonicalSceneOps, type ApplyResult } from './apply'
 import { sceneOpCatalogBody } from './catalog'
@@ -283,7 +284,9 @@ export function createSceneAgentSurface(
               }
             : entry,
         ),
-    now: () => [doc.stepId],
+    now: () => ({ doc, step: doc.stepId, also: [doc.base, ...doc.done] }),
+    changes: (before, now) =>
+      changedSteps(before, now, (step: Step) => `${step.ids.join(', ')} ${step.label ?? ''}`),
     selection: () => {
       const ids = hooks.selection?.() ?? []
       return ids.length ? [...ids] : null

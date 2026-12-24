@@ -305,15 +305,26 @@ test('the real CLI works in the page through the real relay and the extension', 
     const { tabId } = (await created) as { tabId: string }
     expect(tabId).toEqual(expect.any(String))
 
-    // a new connection of an allowed client: no prompt this time
-    await live(
-      'run',
-      tabId,
-      'text_apply',
-      '{"ops":[{"op":"insert","line":1,"text":"From the CLI"}]}',
-    )
-    const code = await editor(page, 'code')
-    await expect(code.locator('.cm-content')).toContainText('From the CLI')
+    // each command is a new connection of an allowed client: no prompt this time, and one
+    // inspect serves the runs after it, until the person types (agent-rpc.md, Places)
+    const write = (text: string) =>
+      live('run', tabId, 'text_apply', JSON.stringify({ ops: [{ op: 'insert', line: 1, text }] }))
+    await expect(write('Blind')).rejects.toThrow('You have not looked at the document yet')
+    await live('inspect', tabId)
+    await write('From the CLI')
+    await write('Once more')
+    const text = (await editor(page, 'code')).locator('.cm-content')
+    await expect(text).toContainText('Once more')
+    await expect(text).toContainText('From the CLI')
+    await text.click()
+    await page.keyboard.type('Typed by hand')
+    await expect(text).toContainText('Typed by hand')
+    await expect(write('Over it')).rejects.toThrow('Typed by hand')
+    await live('inspect', tabId)
+    await write('After a look')
+    await expect(text).toContainText('After a look')
+    await expect(text).toContainText('Typed by hand')
+    await expect(text).not.toContainText(/Blind|Over it/)
     const tabs = (await live('tabs')) as { tabs: { id: string; dirty: boolean }[] }
     expect(tabs.tabs).toContainEqual(expect.objectContaining({ id: tabId, dirty: true }))
     // each command was one connection: the indicator goes when it ends

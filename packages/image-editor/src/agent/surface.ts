@@ -13,6 +13,7 @@ import type {
 } from '@gladoffice/platform'
 import {
   AgentSurfaceError,
+  changedSteps,
   createAgentSurface,
   SAVE_THROUGH_WORKSPACE,
   type AgentSurfaceRun,
@@ -293,7 +294,13 @@ export function createPictureAgentSurface(
     domain: 'image',
     systemPrompt: () => PICTURE_SYSTEM_PROMPT,
     tools: () => pictureTools(),
-    now: () => [host.doc(), host.doc().history.revision],
+    now() {
+      const doc = host.doc()
+      const { revision, baseRevision, steps, position } = doc.history
+      return { doc, revision, also: [baseRevision, ...steps.slice(0, position)] }
+    },
+    changes: (before, now) =>
+      changedSteps(before, now, (step: Step) => `${name(step.label)}, layer "${step.layer}"`),
     selection: () => {
       const doc = host.doc()
       return doc.selection ? bounds(doc.selection, doc.width, doc.height) : null

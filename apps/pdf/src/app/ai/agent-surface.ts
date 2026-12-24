@@ -563,11 +563,15 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
     systemPrompt: () => SYSTEM_PROMPT,
     tools: (selection) => advertised(catalog(selection)),
     // the history's last step: the document also counts repairs the editor makes by itself
-    now: () => [
-      documentStore.getState().sourceGeneration,
-      historyStore.getState().past.at(-1),
-      unrecorded,
-    ],
+    now() {
+      const { sourceGeneration: doc, pageRevisions: also } = documentStore.getState();
+      return { doc, step: historyStore.getState().past.at(-1), unrecorded, also };
+    },
+    changes(before, now) {
+      const [was, is] = [before.also, now.also] as number[][];
+      const pages = is!.flatMap((revision, i) => (revision === was![i] ? [] : i + 1));
+      return before.doc === now.doc && pages.length ? `Pages ${pages.join(', ')}` : null;
+    },
     // A selection comes from the PDF's own Ask AI capture, never the dock's inspect.
     selection: () => null,
     summarize: (selection) => {

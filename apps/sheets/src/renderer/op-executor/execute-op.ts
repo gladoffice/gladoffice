@@ -566,7 +566,7 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     // journaled write; inside the batch they are one undo step.
     let result: GoalSeekResult
     try {
-      result = await solveGoalSeek(runtime, op, sheetById(op.sheetId))
+      result = await solveGoalSeek(runtime, op, sheetById(op.sheetId), run)
     } catch (error) {
       throw new Error(goalSeekReason(error, op), { cause: error })
     }

@@ -79,7 +79,7 @@ interface Undo {
   undo(): void
   redo(): void
 }
-interface Step {
+export interface Step {
   id: number
   label?: string
   undos: Undo[]
@@ -155,11 +155,11 @@ export class SceneDoc {
     activeCamera: null,
   }
   private readonly assets = new Map<string, Asset>()
-  private readonly done: Step[] = []
+  readonly done: Step[] = []
   private readonly undone: Step[] = []
   private step = 0
   /** the step under the oldest kept one: undoing everything kept lands here */
-  private base = 0
+  base = 0
   private saved = 0
   private nextStep = 1
   private queue: Promise<unknown> = Promise.resolve()

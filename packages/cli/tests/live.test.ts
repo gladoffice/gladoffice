@@ -48,6 +48,9 @@ describe('gladoffice live', () => {
       marked: true,
     })
 
+    // each command is a connection: one token makes them one reader (agent-rpc.md, Places)
+    expect(app.helloTokens).toEqual(['gladoffice CLI', 'gladoffice CLI'])
+
     // another format is a copy: written, and the tab is not marked saved
     const odt = join(app.env.GLADOFFICE_HOME!, 'Final.odt')
     const copy = await run(['live', 'save', 't1', odt, '--format', 'odt', '--json'], {

@@ -16,10 +16,18 @@ agentGateContract(
       surface,
       async person(n) {
         await pageActions.rotate([1], n % 2 ? 1 : 3);
-        return `${n}`;
+        return 'Pages 1';
+      },
+      kept: () => pages()[0] === 1,
+      others: {
+        async 'the page the AI edits'() {
+          await pageActions.rotate([2], 1);
+          return 'Pages 2';
+        },
       },
       content: pages,
-      edit: () => ({ name: 'pdf_pages_rotate', input: { pages: [1], quarterTurns: 1 } }),
+      edit: () => ({ name: 'pdf_pages_rotate', input: { pages: [2], quarterTurns: 1 } }),
+      slow: { name: 'pdf_pages_rotate', input: { pages: [2], quarterTurns: 1 } },
       read: { name: 'pdf_pages_list', input: { pages: [1, 2] } },
       idle: {
         // the mount adopts the saved bytes after a clean save (src/web/index.ts)
@@ -36,5 +44,5 @@ agentGateContract(
       },
     };
   },
-  { names: false, rounds: 120 },
+  { rounds: 120 },
 );

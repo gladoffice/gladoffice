@@ -5,6 +5,7 @@ import { VERSION } from '../cli'
 import { resolveInput } from '../fs'
 import {
   exportToPath,
+  liveClientName,
   liveStatus,
   LiveSession,
   openPath,
@@ -40,6 +41,7 @@ const SUBCOMMANDS: [string, string, string][] = [
   ['call', '<tool> [json]', 'call any workspace control tool (from tools) with its input'],
 ]
 
+const CLIENT = 'gladoffice CLI'
 const USAGE = SUBCOMMANDS.map(([name, args]) => `live ${name}${args ? ` ${args}` : ''}`).join(' | ')
 
 export const liveCommand: CommandDef = {
@@ -125,7 +127,8 @@ export const liveCommand: CommandDef = {
     const session = await LiveSession.start(ctx.env, {
       ...(app ? { app } : {}),
       ...(page ? { pageId: page } : {}),
-      client: { name: 'gladoffice CLI', version: VERSION },
+      // one token: what `live inspect` read, the next command's `live run` may edit
+      client: { name: CLIENT, version: VERSION, token: liveClientName(ctx.env, CLIENT) },
     })
     try {
       return output(await perform(session, sub, rest, args, ctx), args)
