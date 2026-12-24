@@ -32,11 +32,12 @@ import { elementAabb, rectsIntersect } from '../utils/geometry'
 import { forEachElement } from '../utils/pages'
 import { placedElements } from '../utils/placed'
 import { clonePageWithNewIds } from '../utils/resize'
-import { isSample, LOOK, mainPage, sampleId } from '../utils/sample'
+import { isSample, LOOK, restOf, sampleId } from '../utils/sample'
 import { createTable } from '../utils/table'
 import { keepInTemplate, putKept, takeTemplate } from '../utils/take-template'
 import { keepContent } from './apply'
 import { addTemplatePage } from './template-page'
+import { addSection, sectionRanges } from '../sections/sections'
 
 const A = posterTemplate('a', 'A', '#aa3300')
 const B = posterTemplate('b', 'B', '#003366')
@@ -361,7 +362,8 @@ describe("the person's own", () => {
     expect(group.children.map((el) => el.id)).toContain(heading.id)
   })
 
-  it('what has no room goes to one page after it, which the next template takes back', () => {
+  /** a page with more words than one page of a template holds */
+  const long = (kind?: ArtboardDocument['kind']) => {
     const extra = Array.from({ length: 9 }, (_, i) =>
       createText({
         text: `Line ${i} ${'of my own words '.repeat(12)}`,
@@ -371,13 +373,18 @@ describe("the person's own", () => {
         fontSize: 30,
       }),
     )
-    const start = own([createText({ text: 'My title', x: 60, y: 10, fontSize: 90 }), ...extra])
+    return own([createText({ text: 'My title', x: 60, y: 10, fontSize: 90 }), ...extra], kind)
+  }
+
+  it('what has no room goes to one page after it, which the next template takes back', () => {
+    const start = long()
     start.customShows = [{ id: 's', name: 'Show', pages: [start.pages[0]!.id] }]
     const mine = words(start).sort()
     let d = start
     for (const t of [bare, B, A, bare, B]) {
       d = apply(d, t)
-      expect(d.pages.map((p) => p.id)).toEqual([start.pages[0]!.id, `${start.pages[0]!.id}_rest`])
+      expect(d.pages).toEqual([d.pages[0], ...restOf(d.pages, 0)])
+      expect([d.pages[0]!.id, d.pages.length]).toEqual([start.pages[0]!.id, 2])
       expect(d.customShows![0]!.pages).toEqual(d.pages.map((p) => p.id))
       expect(
         words(d)
@@ -400,29 +407,76 @@ describe("the person's own", () => {
     ).toEqual(mine)
     expect(new Set(alone.pages.map((p) => p.id)).size).toBe(alone.pages.length)
     // and without the first page it is a page like any other
+    const { id } = d.pages[1]!
     d.pages.shift()
-    expect(apply(d, A).pages[0]!.id).toBe(`${start.pages[0]!.id}_rest`)
-    expect(mainPage(new Set(['x', 'x_rest']), 'x_rest_rest')).toBe('x')
+    expect(apply(d, A).pages[0]!.id).toBe(id)
   })
 
-  it('notes and comments of the page after it come back with its content', () => {
-    const texts = Array.from({ length: 6 }, (_, i) =>
-      createText({ text: `Word ${i}`, x: 60, y: 200 + 150 * i, width: 400, fontSize: 30 }),
-    )
-    const d = own([createText({ text: 'My title', x: 60, y: 10, fontSize: 90 }), ...texts], 'deck')
-    const main = d.pages[0]!
-    main.notes = 'First'
+  it('the page after it is the person’s once they work on it or move it', () => {
     const comment = { id: 'c', author: 'a', text: 'Mine', at: '2026-12-24T00:00:00Z', x: 1, y: 1 }
-    d.pages.push({
-      ...main,
-      id: `${main.id}_rest`,
-      notes: 'Second',
-      comments: [comment],
-      elements: [],
+    const changes: ((page: Page, d: ArtboardDocument) => unknown)[] = [
+      (page) => page.elements.push(createText({ text: 'Written later', x: 60, y: 900 })),
+      (page) => (textsOf(page)[0]!.text += ' and more'),
+      (page) => (page.notes = 'Say this last'),
+      (page) => (page.name = 'Details'),
+      (page) => (page.comments = [comment]),
+      (page, d) => (d.pages = [page, d.pages[0]!]),
+    ]
+    for (const change of changes) {
+      const d = apply(long('deck'), B)
+      const page = d.pages[1]!
+      addSection(d, 1, 'Later')
+      // to look at it or to give it another place and colour changes nothing
+      Object.assign(textsOf(page)[0]!, { x: 5, color: '#ff00ff' })
+      expect(restOf(d.pages, 0)).toHaveLength(1)
+      change(page, d)
+      const { id } = page
+      const [notes, comments, later] = [page.notes, page.comments, words({ pages: [page] })]
+      for (const t of [A, B]) {
+        const after = apply(d, t)
+        const at = after.pages.findIndex((p) => p.id === id)
+        expect(after.pages[at], String(change)).toMatchObject({ id, ...(notes ? { notes } : {}) })
+        expect(after.pages[at]!.comments).toEqual(comments)
+        const there = words({ pages: after.pages.slice(at, at + 2) })
+        expect(later.filter((w) => !there.includes(w))).toEqual([])
+        const start = after.sections!.find((s) => s.name === 'Later')!.start
+        expect(start).toBe(id)
+      }
+    }
+  })
+
+  it('sections and custom shows follow: of an untouched deck, and of a page that went', () => {
+    const three = (t: Template): Template => ({
+      ...t,
+      pages: ['x', 'y', 'z'].map((id) => ({ ...t.pages[0]!, id })),
     })
-    const after = apply(d, B)
-    expect(after.pages[0]!.notes).toBe(after.pages.length === 1 ? 'First\n\nSecond' : 'First')
-    expect(after.pages.flatMap((p) => p.comments ?? [])).toEqual([comment])
+    const d = docFromTemplate(three(A))
+    d.kind = 'deck'
+    addSection(d, 1, 'Part two')
+    d.customShows = [{ id: 's', name: 'Short', pages: [d.pages[0]!.id, d.pages[2]!.id] }]
+    const after = apply(d, three(B))
+    expect(sectionRanges(after).map((r) => r.pages)).toEqual([[0], [1, 2]])
+    expect(after.customShows![0]!.pages).toEqual([after.pages[0]!.id, after.pages[2]!.id])
+    const short = apply(d, { ...three(B), pages: three(B).pages.slice(0, 2) })
+    expect(sectionRanges(short).map((r) => r.pages)).toEqual([[0], [1]])
+    expect(short.customShows![0]!.pages).toEqual([short.pages[0]!.id])
+    // the page after a page goes back into it: what named it names the page
+    const texts = Array.from({ length: 12 }, (_, i) =>
+      createText({ text: `Word ${i}`, x: 60, y: 200 + 90 * i, width: 900, fontSize: 40 }),
+    )
+    const pair = apply(own([createText({ text: 'My title', y: 10, fontSize: 90 }), ...texts]), B)
+    expect(restOf(pair.pages, 0)).toHaveLength(1)
+    const { id } = pair.pages[1]!
+    pair.pages.push(own([createText({ text: 'Last', link: { page: id } })]).pages[0]!)
+    pair.customShows = [{ id: 's', name: 'Short', pages: [id] }]
+    addSection(pair, 1, 'Later')
+    pair.pages[0]!.elements = pair.pages[0]!.elements.slice(0, 1)
+    const one = apply(pair, bare, 0)
+    const [first, last] = one.pages.map((p) => p.id)
+    expect(one.pages).toHaveLength(2)
+    expect(textsOf(one.pages[1]!)[0]!.link).toEqual({ page: first })
+    expect(one.sections!.map((s) => s.start)).toEqual([first, last])
+    expect(one.customShows![0]!.pages).toEqual([])
   })
 
   it('A, then B, then A gives A’s page back', () => {

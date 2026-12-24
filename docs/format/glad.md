@@ -404,7 +404,8 @@ the print fits, another template takes the element away as a sample; an element 
 or changed since, is the user's and is kept
 ([docs/spec/template-semantics.md](../spec/template-semantics.md), Samples). A program that writes
 `.glad` files gives its elements ids of its own, such as `t1`. The page GladOffice adds for what
-had no room on a page has that page's id with `_rest` after it.
+had no room on a page has that page's id, `_rest_` and 7 characters, a print of what the user has
+on it; a page with any other id, or changed since, is a page of the user's.
 
 Each type adds its own fields. The required ones decide whether the file opens:
 

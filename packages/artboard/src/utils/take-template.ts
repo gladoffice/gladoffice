@@ -4,9 +4,9 @@
 import { resolveKind } from '../export/html/kind'
 import type { ArtboardDocument, CanvasElement, Page, Template } from '../types'
 import { takeTemplateSound } from './template-sound'
-import { docKindFor, kindFamily, replacePage } from './pages'
+import { docKindFor, kindFamily, remapPageLinks, replacePage } from './pages'
 import { copyPages } from './resize'
-import { mainPage, restId, sampleId } from './sample'
+import { restOf, sampleId } from './sample'
 import { rekeyFlyThrough } from '../fly-through/sanitize'
 
 /**
@@ -41,11 +41,13 @@ export function takeTemplate(d: ArtboardDocument, template: Template) {
  * One page's kept pages (`keepContent`) in its place; the page an earlier template made for
  * what had no room on it goes, its content is in them.
  */
-export function putKept(d: ArtboardDocument, kept: Page[], only: number) {
-  const { id } = d.pages[only]!
-  d.pages = d.pages.filter((p) => p.id === id || mainPage(new Set([id]), p.id) !== id)
-  const at = d.pages.findIndex((p) => p.id === id)
-  replacePage(d, at, kept)
+export function putKept(d: ArtboardDocument, kept: Page[], at: number) {
+  const [rest] = restOf(d.pages, at)
+  if (rest) {
+    remapPageLinks(d.pages, new Map([[rest.id, kept.at(-1)!.id]]))
+    replacePage(d, at + 1, kept.slice(1))
+  }
+  replacePage(d, at, rest ? kept.slice(0, 1) : kept)
 }
 
 /**
@@ -56,13 +58,15 @@ export function putKept(d: ArtboardDocument, kept: Page[], only: number) {
  * panel, "Back to the template's design", the agent's apply_template and the CLI.
  */
 export function keepInTemplate(d: ArtboardDocument, pages: Page[], templateId: string) {
-  d.pages = pages
-  const held = new Set(pages.map((p) => p.id))
-  for (const show of d.customShows ?? []) {
-    // a show of a page shows what had no room on it too
-    const shown = new Set(show.pages.flatMap((id) => [id, restId(id)]))
-    show.pages = [...shown].filter((id) => held.has(id))
+  // page by page, so that sections and custom shows follow, also to pages with other ids
+  let at = 0
+  while (pages[at]) {
+    const kept = [pages[at]!, ...restOf(pages, at)]
+    if (d.pages[at]) putKept(d, kept, at)
+    else d.pages.push(...kept)
+    at += kept.length
   }
+  while (d.pages[at]) replacePage(d, at, [])
   d.template = templateId
   if (!d.design) return
   delete d.design

@@ -5,6 +5,7 @@
 import { fnv1a } from '../animation/random'
 import type { CanvasElement, Page } from '../types'
 import { uid } from './id'
+import { placedElements } from './placed'
 
 const STAMPED = /^[A-Za-z0-9]{10}_[0-9a-z]{7}$/
 
@@ -13,17 +14,13 @@ const STAMPED = /^[A-Za-z0-9]{10}_[0-9a-z]{7}$/
  * editor's drawing writes itself; a print covers every other field (samples.test.ts)
  */
 export const LOOK: ReadonlySet<string> = new Set(
-  (
-    'id custom children connector x y width height rotation layout responsive columns ' +
-    'padding insets align autoHeight fontScale lnSpcReduction poster posterOf ' +
-    'fontFamily fontSize fontWeight color colors bulletColor borderColor borderWidth background fill ' +
-    'fillPattern fillSketch stroke strokeCap strokeCompound strokeGradient strokeKind ' +
-    'strokeParams strokeStyle strokeWidth shapeId adjust plateCorners mask radius shadow glow ' +
-    'filters recolor animation animations pointColors gridlines gridColor lineWidth barRadius ' +
-    'dataLabels marker texture'
-  ).split(' '),
+  `id custom children connector x y width height rotation layout responsive columns padding insets
+  align autoHeight fontScale lnSpcReduction poster posterOf fontFamily fontSize fontWeight color
+  colors bulletColor borderColor borderWidth background fill fillPattern fillSketch stroke strokeCap
+  strokeCompound strokeGradient strokeKind strokeParams strokeStyle strokeWidth shapeId adjust
+  plateCorners mask radius shadow glow filters recolor animation animations pointColors gridlines
+  gridColor lineWidth barRadius dataLabels marker texture`.split(/\s+/),
 )
-const NONE: ReadonlySet<string> = new Set()
 
 /** the hash of an object's long text (a picture), kept beside it */
 const hashes = new WeakMap<object, { text: string; hash: number }>()
@@ -46,7 +43,7 @@ function held(v: unknown, look = LOOK): unknown {
     if (key === 'href' && String(x).startsWith('page:')) return []
     if (typeof x === 'string' && x.length > 999) return [key, hashOf(of, x)]
     // a code's parameters have names of their own
-    let h = held(x, key === 'params' ? NONE : look)
+    let h = held(x, key === 'params' ? new Set() : look)
     // a run of words and nothing else says what the text already says: saving drops it
     if (key === 'runs' && Array.isArray(h)) h = h.filter((run) => run[2] || run[0] !== 'text')
     return isEmpty(h) ? [] : [key, h]
@@ -72,17 +69,15 @@ function content(of: CanvasElement | Page): unknown {
   return of
 }
 
-const print = (of: CanvasElement | Page) =>
-  fnv1a(JSON.stringify(held(content(of))) ?? '')
-    .toString(36)
-    .padStart(7, '0')
+const hash = (text = '', length = 7) => fnv1a(text).toString(36).padStart(length, '0')
+const print = (of: CanvasElement | Page) => hash(JSON.stringify(held(content(of))))
 
 /**
  * the id of what the app puts on a page, with a template or a style: every way in gives it.
  * `name`: what is made again each time, such as a page's texture, has the same id each time
  */
 export const sampleId = (of: CanvasElement | Page, name?: string): string =>
-  `${name ? fnv1a(name).toString(36).padStart(10, '0') : uid()}_${print(of)}`
+  `${name ? hash(name, 10) : uid()}_${print(of)}`
 
 /** as it came with its template; of a page, its notes. Any id not made here is the person's */
 export const isSample = (of: CanvasElement | Page): boolean =>
@@ -92,13 +87,15 @@ export const isSample = (of: CanvasElement | Page): boolean =>
 export const copyId = ({ id }: { id: string }): string =>
   uid() + (STAMPED.test(id) ? id.slice(10) : '')
 
-const REST = '_rest'
+/** the id of the page after `id` for what had no room on it: a print of all the user's on it */
+export function restId(id: string, { elements, name, notes, comments }: Page): string {
+  const own = placedElements(elements).filter(({ el }) => !isSample(el))
+  const parts = own.map(({ el }) => [el.id, held(content(el))])
+  return `${id}_rest_${hash(JSON.stringify([name, notes, comments, parts]))}`
+}
 
-/** the id of the page after `id` for what had no room on it */
-export const restId = (id: string): string => id + REST
-
-/** the page of `ids` that page `id` was made for, by an earlier template; else `id` */
-export function mainPage(ids: ReadonlySet<string>, id: string): string {
-  const up = id.endsWith(REST) ? mainPage(ids, id.slice(0, -REST.length)) : ''
-  return ids.has(up) ? up : id
+/** the page after `pages[at]` that a template made for it, while it is there as it was made */
+export function restOf(pages: Page[], at: number): Page[] {
+  const next = pages[at + 1]
+  return next?.id.includes('_rest_') && next.id === restId(pages[at]!.id, next) ? [next] : []
 }

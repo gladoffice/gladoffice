@@ -136,7 +136,7 @@ describe('keeping content in designs, websites and apps', () => {
     const [first, more] = result.pages
     expect(first!.notes).toBeUndefined()
     // the new page: the template's background, each text a box of its own in its body style
-    expect(more!.id).toBe(`${first!.id}_rest`)
+    expect(more!.id.startsWith(`${first!.id}_rest_`)).toBe(true)
     expect(more!.background).toBe('#fdf6e3')
     expect(more!.height).toBeUndefined()
     const all = [...textOf(first!), ...textOf(more!)]

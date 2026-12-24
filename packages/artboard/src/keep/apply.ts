@@ -7,7 +7,7 @@ import { createText } from '../utils/factory'
 import { today } from '../site/standard'
 import { clonePageWithNewIds, copyPages } from '../utils/resize'
 import { remapPageLinks, forEachElement } from '../utils/pages'
-import { isSample, mainPage, restId, sampleId } from '../utils/sample'
+import { isSample, restId, restOf, sampleId } from '../utils/sample'
 import { holdsSample, pageContent, plainText, type ContentItem, type PageContent } from './content'
 import { assign, dropsWhenUnused, fillPage, fillText, overflowCost, slotRooms } from './fill'
 import { estimateMeasurer, type LineMeasurer } from './fit'
@@ -16,7 +16,6 @@ import { addRest, isGround } from './rest'
 
 type Size = { width: number; height: number }
 type Pages = Pick<ArtboardDocument, 'width' | 'height' | 'pages'>
-type Noted = Pick<Page, 'notes' | 'comments'>
 
 interface KeepOptions {
   /** fits text (Pretext in the browser); without it text keeps its full size */
@@ -70,10 +69,10 @@ interface Candidate extends PageRoles {
 function score(
   content: PageContent,
   cand: Candidate,
-  at: { index: number; count: number; templates: number; uses: number; previous: boolean },
-  keep: boolean,
+  at: Record<'index' | 'count' | 'templates' | 'uses', number> &
+    Record<'previous' | 'keep', boolean>,
 ): number {
-  const { pairs, rest } = assign(content.items, cand.slots, cand.room, keep)
+  const { pairs, rest } = assign(content.items, cand.slots, cand.room, at.keep)
   let s = 0
   for (const [item, slot, rank] of pairs) {
     s += (rank === 0 ? 3 : 2) - overflowCost(item, slot, cand.room(slot))
@@ -121,8 +120,6 @@ export function keepContent(doc: Pages, template: Pages, opts: KeepOptions = {})
     return { page, index, room: slotRooms(roles.slots, page, size), ...roles }
   })
   const old = new Set(doc.pages.map((p) => p.id))
-  const mains = doc.pages.flatMap((p, i) => (mainPage(old, p.id) === p.id ? [i] : []))
-  const indices = opts.only !== undefined ? [opts.only] : mains
   const uses = new Map<number, number>()
   const firstUse = new Map<string, string>()
   const result: KeepResult = {
@@ -140,12 +137,12 @@ export function keepContent(doc: Pages, template: Pages, opts: KeepOptions = {})
     return { ...result, pages: laid, chosen: laid.map((_, i) => i) }
   const buttons: { page: number; el: TextElement }[] = []
   let previous = -1
-  for (const i of indices) {
+  for (let i = opts.only ?? 0; i < doc.pages.length; i++) {
     const source = doc.pages[i]!
     // what an earlier template had no room for comes back first
-    const mine = new Set([source.id])
-    const rests = doc.pages.filter((p) => p !== source && mainPage(mine, p.id) === source.id)
-    const parts = [source, ...rests].map((p) => pageContent(p, size, i, doc.pages.length))
+    const rests = restOf(doc.pages, i)
+    const count = doc.pages.length - rests.length
+    const parts = [source, ...rests].map((p) => pageContent(p, size, i, count))
     const content: PageContent = { ...parts[0]!, items: parts.flatMap((p) => p.items) }
     const things = parts.map((p) => p.things)
     // a page role of the page's own picks the template pages with the same own role
@@ -157,14 +154,14 @@ export function keepContent(doc: Pages, template: Pages, opts: KeepOptions = {})
     let best = pool[0]!
     let bestScore = -Infinity
     for (const cand of pool) {
-      const at = {
+      const s = score(content, cand, {
         index: i,
-        count: doc.pages.length,
+        count,
         templates: laid.length,
         uses: uses.get(cand.index) ?? 0,
         previous: previous === cand.index,
-      }
-      const s = score(content, cand, at, keep)
+        keep,
+      })
       if (s > bestScore) [best, bestScore] = [cand, s]
     }
     uses.set(best.index, (uses.get(best.index) ?? 0) + 1)
@@ -212,22 +209,21 @@ export function keepContent(doc: Pages, template: Pages, opts: KeepOptions = {})
       })
     for (const e of report.empty) result.emptySections.push({ page: result.pages.length, ...e })
     for (const el of report.buttons) buttons.push({ page: result.pages.length, el })
-    // a page made again keeps its notes and comments; else they come back with its content
-    const gone = extra ? rests.slice(1) : rests
-    for (const p of rests) firstUse.set(p.id, extra ? restId(source.id) : source.id)
-    const noted = keep || spilt ? [] : texts.map((notes) => ({ notes }))
-    result.pages.push(redesigned(source, page, content, [...gone, ...noted]))
+    result.pages.push(redesigned(source, page, content, keep || spilt ? [] : texts))
     if (extra) {
-      const id = restId(source.id)
+      const id = restId(source.id, { id: '', ...extra })
       const was = rests[0] ?? { background: '', elements: [], advanceAfter: source.advanceAfter }
       const made = redesigned({ ...was, id }, { id, ...extra }, { ...content, ownRole: false }, [])
       result.pages.push({ ...made, ...identity(source, opts.spill) })
       result.added++
     }
+    for (const p of rests) firstUse.set(p.id, result.pages.at(-1)!.id)
     if (!keep) result.moved += texts.length
     result.placed += kept
     result.fit.push(...report.fit)
     result.chosen.push(best.index)
+    if (opts.only !== undefined) break
+    i += rests.length
   }
   // the template's links to its own pages go to the pages made from them, or nowhere
   remapPageLinks(result.pages, new Map(firstUse))
@@ -323,12 +319,11 @@ function looseElement(item: ContentItem, style: Partial<TextElement>): CanvasEle
 
 /**
  * the template page as the deck's page: its id, notes, a hand-set transition and
- * background, and the rest stay; `more`: notes and comments that come to it
+ * background, and the rest stay
  */
-function redesigned(source: Page, design: Page, content: PageContent, more: Noted[]): Page {
+function redesigned(source: Page, design: Page, content: PageContent, moved: string[]): Page {
   const mineNotes = isSample(source) ? '' : source.notes?.trim()
-  const notes = [mineNotes, ...more.map((p) => p.notes)].filter(Boolean).join('\n\n')
-  const comments = [source, ...more].flatMap((p) => p.comments ?? [])
+  const notes = [mineNotes, ...moved].filter(Boolean).join('\n\n')
   const role = design.role ?? (content.ownRole ? content.role : undefined)
   // a transition the user set by hand stays; otherwise the template page's wins
   const mine = !!source.custom?.includes('transition')
@@ -364,7 +359,7 @@ function redesigned(source: Page, design: Page, content: PageContent, more: Note
     ...(transition ? { transition } : {}),
     ...(source.custom?.length ? { custom: source.custom } : {}),
     ...(source.advanceAfter !== undefined ? { advanceAfter: source.advanceAfter } : {}),
-    ...(comments.length ? { comments } : {}),
+    ...(source.comments ? { comments: source.comments } : {}),
     ...(notes ? { notes } : {}),
     ...identity(source),
   }

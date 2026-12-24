@@ -2205,12 +2205,17 @@ on the page, the template keeps none`). Before (2026-11-05) an imported deck's f
     page on which no content found a slot is that page itself, without the template's empty frames.
   - Text and lines that cannot be read on the new ground (under 3:1) take a text colour of the
     template page.
-  - **The page after it** has the id `<page id>_rest`. The next change of template takes the two
-    as one page again, so templates in turn never add a second one, and A, then B, then A gives
-    A's page back. Its own notes, comments and place in the shows stay with it while it is
-    there, else they join the page's.
+  - **The page after it** has the id `<page id>_rest_` and a print of what the user has on it:
+    its name, notes and comments, and each of their elements without its look and place. While
+    it still follows its page and the print fits, the next change of template takes the two as
+    one page again, so templates in turn never add a second one, and A, then B, then A gives
+    A's page back. Links to it go to where its content went. Once the user writes on it, adds or
+    deletes something, or moves it, it is a page of theirs like any other.
   - A document with nothing of the user's on any page takes the new template whole, with its
     samples and its number of pages.
+  - Sections and custom shows follow, page by page: a new page takes the place of the one that
+    was there, and a page added after it comes into the shows with it. When there are fewer pages
+    than before, a section that began on one that went begins on the next page left in it, or goes.
   - The toast says how many pages were added and how many drawings and objects kept their
     size. The change is one undo step.
   - **write_content** ([ai.md](ai.md)) lays out written text, not a page of the user's: in a deck
