@@ -21,7 +21,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `2490e20db8`    | open          |
 | pptx-ops     | `2490e20db8`    | open          |
 | pptx-render  | `2490e20db8`    | open          |
-| xlsx-gateway | `6f20ab6380`    | 6001          |
+| xlsx-gateway | `6f20ab6380`    | 6017          |
 | docx-engine  | `2490e20db8`    | open          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
@@ -162,7 +162,9 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   out what the save made unreachable (`src/glad/drop-deleted.ts`). Tests:
   `tests/non-value-saves.test.ts`, `tests/formula-results.test.ts`, `tests/self-closing-cell-patch.test.ts`,
   `tests/deleted-content.test.ts`,
-  apps/sheets/tests/deleted-content-save.test.ts.
+  apps/sheets/tests/deleted-content-save.test.ts. A sheet copied in the same save is compared with
+  `PackageEditor.copy()`, taken before any edit: only that class sees its pending parts.
+  `tests/cell-copies.test.ts` (a sheet copied in the same save).
 - `src/gateway/xlsx-sheet-clone.ts`: a copy's sparklines, linked text boxes and filtered charts read the
   copy; what cannot be copied is told before the copy (`src/glad/sheet-copy.ts`). Test: `tests/sheet-copy.test.ts`.
 - `src/domain/workbook-dsl.ts` (`showDataAs`): only the modes `dataField@showDataAs` can hold
