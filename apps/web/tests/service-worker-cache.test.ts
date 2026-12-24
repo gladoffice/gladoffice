@@ -44,7 +44,7 @@ function worker(
   library = '',
 ) {
   const listeners = new Map<string, (event: unknown) => void>()
-  const network = vi.fn(async (request: Request | string) => {
+  const network = vi.fn(async (request: Request | string, _init?: RequestInit) => {
     const url = typeof request === 'string' ? request : request.url
     const response = new Response(`network ${url}`, { status: url.includes('gone') ? 404 : 200 })
     // what a browser reports for a same-origin response
@@ -549,6 +549,27 @@ describe('service worker across a release', () => {
     expect(stored.filter((url) => url.includes('/assets/'))).toEqual([])
     // an HTML file itself is still HTML
     expect(await next.get('index.html')).toBe('<!doctype html>')
+  })
+
+  it('asks the host again past a 404 the browser kept for a hashed file, of either release', async () => {
+    const stores = new Map<string, MemoryCache>()
+    const next = worker('v2', ['assets/present-NEW2.js'], stores)
+    await next.activate()
+    // the browser's cache holds a 404 from before the file came back
+    next.network.mockImplementation(async (_request, init?: RequestInit) =>
+      Object.defineProperty(
+        init?.cache === 'reload' ? new Response('back') : new Response(null, { status: 404 }),
+        'type',
+        { value: 'basic' },
+      ),
+    )
+    expect(await next.get('assets/present-NEW2.js')).toBe('back')
+    expect(await next.get('assets/codec-OLD1.js')).toBe('back')
+    expect(next.network).toHaveBeenCalledTimes(4)
+    const stored = [...stores.values()].flatMap((store) => [...store.entries.keys()])
+    expect(stored.filter((url) => url.includes('/assets/'))).toEqual([
+      `${SCOPE}assets/present-NEW2.js`,
+    ])
   })
   describe('heavy files on use (docs/spec/architecture.md, Heavy files on use)', () => {
     const writer = 'convert/writer.0123456789ab/'

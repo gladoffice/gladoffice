@@ -187,14 +187,14 @@ test('the manifest and the tarball are attested by their digests, and the manife
   assert.equal(workflow.match(/contents: write/g).length, 1, 'only publish writes the release')
   assert.match(
     publish,
-    /gh release upload "\$GITHUB_REF_NAME" gladoffice-web-manifest\.txt THIRD-PARTY-NOTICES\.txt --clobber/,
+    /gh release upload "\$GITHUB_REF_NAME" gladoffice-web-manifest\.txt gladoffice-web-assets\.tar\.gz THIRD-PARTY-NOTICES\.txt --clobber/,
   )
   // a web release is never GitHub's latest: that stays the newest desktop release, whose
   // downloads and feeds it holds (the owner's release order, 2026-12-14: web first)
   assert.match(publish, /gh release create "\$GITHUB_REF_NAME" --latest=false /)
   assert.doesNotMatch(workflow, /--latest(?!=false)|gh release edit/)
   // the tarball is large: it stays the workflow's artifact and is not uploaded to the release
-  assert.doesNotMatch(publish, /gh release upload[^\n]*tar\.gz/)
+  assert.doesNotMatch(publish, /gh release upload[^\n]*gladoffice-web\.tar\.gz/)
   // neither builds anything nor checks anything out
   assert.doesNotMatch(provenance + publish, /actions\/checkout|bun |web-setup/)
   // a release the desktop workflow made first keeps its notes; this one writes the same note
@@ -745,7 +745,7 @@ test('the deploy job verifies the attestation and every file before it uploads a
   assert.match(checkout, /persist-credentials: false/)
   assert.match(
     checkout,
-    /sparse-checkout: \|\s+\/package\.json\s+\/tools\/release-manifest\.mjs\s+\/tools\/smoke-deploy\.mjs\s+\/packages\/templates\/scripts\/shards\.mjs\s+\/tools\/deploy\/package\.json\s+\/tools\/deploy\/bun\.lock\s+\/wrangler\.toml\s+\/wrangler\.styles\.toml\s+\/wrangler\.help\.toml\s+\/wrangler\.docs\.toml\s+sparse-checkout-cone-mode: false/,
+    /sparse-checkout: \|\s+\/package\.json\s+\/tools\/release-manifest\.mjs\s+\/tools\/ci\/keep-earlier-releases\.sh\s+\/tools\/smoke-deploy\.mjs\s+\/packages\/templates\/scripts\/shards\.mjs\s+\/tools\/deploy\/package\.json\s+\/tools\/deploy\/bun\.lock\s+\/wrangler\.toml\s+\/wrangler\.styles\.toml\s+\/wrangler\.help\.toml\s+\/wrangler\.docs\.toml\s+sparse-checkout-cone-mode: false/,
   )
   // no cache, no build, and one install: wrangler from its own lockfile, without package
   // scripts, in a step that has no token
@@ -765,7 +765,7 @@ test('the deploy job verifies the attestation and every file before it uploads a
     'gh attestation verify',
     'tar -xzf gladoffice-web.tar.gz',
     'node tools/release-manifest.mjs --check . --manifest gladoffice-web-manifest.txt',
-    'node tools/release-manifest.mjs --carry-over',
+    'bash tools/ci/keep-earlier-releases.sh',
     'pages deploy',
     '$wrangler deploy',
     'node tools/release-manifest.mjs --check https://',
@@ -836,78 +836,160 @@ test("the Cloudflare secrets reach only the deploy step, and the targets follow 
     assert.ok(runbook.includes(`\`${project}\``), `${project} is named in the runbook`)
 })
 
-test("a failed lookup of the previous release stops the deploy instead of dropping the live release's pages", (t) => {
-  if (spawnSync('bash', ['-c', 'true']).status !== 0) return t.skip('no bash here')
-  const step = stepOf(deploy, "Keep the previous release's content pages")
-  const script = step
-    .slice(step.indexOf('run: |') + 'run: |'.length)
-    .split('\n')
-    .map((line) => line.slice(10))
-    .join('\n')
-  const dir = mkdtempSync(join(tmpdir(), 'gladoffice-web-lookup-'))
-  try {
-    // a gh that answers `release list` with one tag and fails the command named in FAIL
-    writeFileSync(
-      join(dir, 'gh'),
-      '#!/usr/bin/env bash\ncase "$2" in\n  "$FAIL") echo "HTTP 502" >&2; exit 1 ;;\n  list) echo v1.0.0-alpha.1 ;;\n  view) echo other.txt ;;\nesac\n',
-      { mode: 0o755 },
-    )
-    const run = (fail) =>
-      spawnSync('bash', ['-c', script], {
-        cwd: dir,
-        encoding: 'utf8',
-        env: {
-          ...process.env,
-          PATH: `${dir}:${process.env.PATH}`,
-          FAIL: fail,
-          GITHUB_REF_NAME: 'v1.0.0-alpha.2',
-        },
-      })
-    for (const fail of ['list', 'view']) {
-      const result = run(fail)
-      assert.notEqual(result.status, 0, `a failed gh release ${fail} fails the step`)
-      assert.doesNotMatch(result.stdout, /no previous release/)
-    }
-    // a lookup that worked and found no manifest: nothing to keep, and the step passes
-    const none = run('none')
-    assert.equal(none.status, 0, none.stderr)
-    assert.match(none.stdout, /no previous release with a web manifest/)
-  } finally {
-    rmSync(dir, { recursive: true, force: true })
-  }
-})
+const KEEP = 'Keep the files of earlier releases'
 
-test("the previous release's content pages are kept: from one release back, attested, before the upload", () => {
-  const step = stepOf(deploy, "Keep the previous release's content pages")
-  // the newest other v* release with a manifest: only a build that went live has one (publish)
-  assert.match(step, /gh release list --limit \d+ --json tagName/)
-  assert.match(step, /startswith\("v"\) and \. != env\.GITHUB_REF_NAME\)\]/)
-  assert.match(step, /grep -qx gladoffice-web-manifest\.txt/)
-  assert.match(step, /break/)
-  assert.equal(step.match(/gh release download/g).length, 1, 'one manifest, one release back')
-  // none: nothing to keep, and it says so
-  assert.match(step, /no previous release/)
-  // that manifest is attested like this one's, then its hashes check what the live site serves
-  const verify = step.indexOf('gh attestation verify previous/gladoffice-web-manifest.txt')
-  const carry = step.indexOf(
-    'node tools/release-manifest.mjs --carry-over previous/gladoffice-web-manifest.txt --folder dist-usercontent',
-  )
-  assert.ok(step.indexOf('gh release download') < verify && verify < carry)
-  assert.match(
-    step,
-    /--signer-workflow "\$GITHUB_REPOSITORY\/\.github\/workflows\/release-web\.yml"/,
-  )
-  // only the usercontent folder, with no secret, between the check of the build and the uploads
-  assert.doesNotMatch(step, /secrets\./)
+test('the files of earlier releases are kept: a step without a secret, between the check of the build and the uploads', () => {
+  const step = stepOf(deploy, KEEP)
+  assert.match(step, /run: bash tools\/ci\/keep-earlier-releases\.sh "\$GITHUB_REF_NAME"/)
+  assert.doesNotMatch(step, /secrets\.|continue-on-error|\bif: /)
   assert.ok(deploy.indexOf(step) > deploy.indexOf('--check . --manifest'))
   assert.ok(deploy.indexOf(step) < deploy.indexOf(`- name: ${DEPLOY_STEP}`))
-  assert.ok(SITES['dist-usercontent'], 'the folder has a site to fetch from')
+  assert.ok(SITES['dist-usercontent'], 'the content pages have a site to fetch from')
+  // the live release's files are read back after the deploy
+  assert.match(
+    stepOf(deploy, 'The live sites match the manifest'),
+    /--check https:\/\/gladoffice\.com\/ --manifest gladoffice-kept-manifest\.txt/,
+  )
+  // each release that goes live leaves its own for the later ones
+  assert.match(publish, /tar -czf gladoffice-web-assets\.tar\.gz dist\/assets\n/)
+})
+
+test('a deploy puts back the hashed files of the last ten releases that went live, each checked against its manifest', (t) => {
+  if (process.platform === 'win32') return t.skip('the deploy job runs on Linux only')
+  const script = join(ROOT, 'tools/ci/keep-earlier-releases.sh')
+  /**
+   * runs the step where this build is app.new.js; `releases` (newest first) maps a tag to its
+   * files, `archive` and `other` say what its archive holds instead; a gh in PATH answers from them
+   */
+  const run = (releases, { fail = '', site = {} } = {}) => {
+    const dir = mkdtempSync(join(tmpdir(), 'gladoffice-keep-'))
+    t.after(() => rmSync(dir, { recursive: true, force: true }))
+    const put = (path, text) => {
+      mkdirSync(join(dir, path, '..'), { recursive: true })
+      writeFileSync(join(dir, path), text)
+    }
+    cpSync(join(ROOT, 'tools/release-manifest.mjs'), join(dir, 'tools/release-manifest.mjs'))
+    put('dist/assets/app.new.js', 'new')
+    put('dist/assets/shared.js', 'shared')
+    for (const [tag, { files, archive = files, manifest = true }] of Object.entries(releases)) {
+      put(`gh/${tag}/other.txt`, '')
+      if (archive) {
+        for (const [name, text] of Object.entries(archive))
+          put(`pack-${tag}/dist/assets/${name}`, text)
+        spawnSync('tar', ['-czf', join(dir, `gh/${tag}/gladoffice-web-assets.tar.gz`), 'dist'], {
+          cwd: join(dir, `pack-${tag}`),
+        })
+      }
+      if (!manifest) continue
+      const lines = Object.entries({ ...files, '../index.html': 'page' }).map(([name, text]) => {
+        const path = name.startsWith('../') ? `dist/${name.slice(3)}` : `dist/assets/${name}`
+        return `${createHash('sha256').update(text).digest('hex')}  ${path}\n`
+      })
+      put(
+        `gh/${tag}/gladoffice-web-manifest.txt`,
+        lines.sort((x, y) => (x.slice(66) < y.slice(66) ? -1 : 1)).join(''),
+      )
+    }
+    put(
+      'site.mjs',
+      `const site = ${JSON.stringify(site)}
+      globalThis.fetch = async (url) => {
+        const body = site[url.replace('https://gladoffice.com/assets/', '')]
+        return new Response(body ?? 'no', { status: body ? 200 : 404 })
+      }`,
+    )
+    put('gh/tags', Object.keys(releases).join('\n'))
+    writeFileSync(
+      join(dir, 'gh/gh'),
+      [
+        '#!/usr/bin/env bash',
+        'here=$(dirname "$0")',
+        '[ "$2" != "$FAIL" ] || { echo "HTTP 502" >&2; exit 1; }',
+        'case "$2" in',
+        '  list) cat "$here/tags" ;;',
+        '  view) ls "$here/$3" ;;',
+        '  download) cp "$here/$3/$5" "$7/" ;;',
+        // each manifest is held to its own release's tag: another release's does not verify
+        '  verify) [[ " $* " == *" --source-ref refs/tags/$(basename "$(dirname "$3")") "* ]] ;;',
+        'esac',
+      ].join('\n'),
+      { mode: 0o755 },
+    )
+    const result = spawnSync('bash', [script, 'v9'], {
+      cwd: dir,
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        PATH: `${join(dir, 'gh')}:${process.env.PATH}`,
+        GITHUB_REPOSITORY: 'gladoffice/gladoffice',
+        FAIL: fail,
+        NODE_OPTIONS: `--import=${join(dir, 'site.mjs')}`,
+      },
+    })
+    const names = readdirSync(join(dir, 'dist/assets')).sort()
+    const read = (name) => readFileSync(join(dir, 'dist/assets', name), 'utf8')
+    return { ...result, dir, names, read }
+  }
+
+  const two = run({
+    v8: { files: { 'app.8.js': 'eight', 'shared.js': 'shared' } },
+    // built, never deployed: no manifest
+    v7: { files: { 'app.7.js': 'seven' }, manifest: false },
+    v6: { files: { 'app.6.js': 'six', 'shared.js': 'not the same' } },
+  })
+  assert.equal(two.status, 0, two.stderr)
+  assert.deepEqual(two.names, ['app.6.js', 'app.8.js', 'app.new.js', 'shared.js'])
+  assert.equal(two.read('app.6.js'), 'six')
+  // one name with other content: this build's file stays, and the log names it
+  assert.equal(two.read('shared.js'), 'shared')
+  assert.match(two.stdout, /OTHER CONTENT dist\/assets\/shared\.js/)
+  // the list the live site is checked against after the deploy holds the kept files too
+  assert.match(
+    readFileSync(join(two.dir, 'gladoffice-kept-manifest.txt'), 'utf8'),
+    /dist\/assets\/app\.6\.js\n/,
+  )
+
+  const many = run(
+    Object.fromEntries(
+      Array.from({ length: 12 }, (_, i) => [`v1.${50 - i}`, { files: { [`f${i}.js`]: `${i}` } }]),
+    ),
+  )
+  assert.equal(many.status, 0, many.stderr)
+  assert.equal(many.names.filter((name) => /^f\d/.test(name)).length, 10)
+  assert.ok(!many.names.includes('f10.js'))
+
+  // a changed or missing file: the step fails before anything is uploaded, and names it
+  const files = { 'app.8.js': 'eight', 'b.8.js': 'b' }
+  const changed = run({ v8: { files, archive: { ...files, 'b.8.js': 'tampered' } } })
+  assert.notEqual(changed.status, 0)
+  assert.match(changed.stderr, /b\.8\.js is not the file/)
+  assert.deepEqual(changed.names, ['app.new.js', 'shared.js'])
+  const partial = run({ v8: { files, archive: { 'app.8.js': 'eight' } } })
+  assert.notEqual(partial.status, 0)
+  assert.match(partial.stderr, /dist\/assets\/b\.8\.js is not in /)
+
+  // no archive: the live site has the files, and one that nobody has any more is only named
+  const live = run({ v8: { files, archive: null } }, { site: { 'app.8.js': 'eight' } })
+  assert.equal(live.status, 0, live.stderr)
+  assert.deepEqual(live.names, ['app.8.js', 'app.new.js', 'shared.js'])
+  assert.match(live.stdout, /NOT ON THE SITE dist\/assets\/b\.8\.js/)
+  assert.match(live.stdout, /::warning::1 files of v8 are gone/)
+
+  // a lookup that fails stops the deploy; one that finds no release has nothing to keep
+  for (const fail of ['list', 'view', 'verify', 'download']) {
+    const result = run({ v8: { files } }, { fail })
+    assert.notEqual(result.status, 0, `a failed gh ${fail} fails the step`)
+    assert.doesNotMatch(result.stdout, /nothing to keep/)
+  }
+  const none = run({ v7: { files, manifest: false } })
+  assert.equal(none.status, 0, none.stderr)
+  assert.match(none.stdout, /no earlier release with a web manifest/)
 })
 
 test('the live sites are checked after the deploy against the manifest, and a mismatch fails the job', () => {
   const step = stepOf(deploy, 'The live sites match the manifest')
   const hosts = [...step.matchAll(/https:\/\/[a-z0-9.]+\//g)].map((match) => match[0])
-  assert.deepEqual(hosts.sort(), [...new Set(Object.values(SITES))].sort())
+  assert.deepEqual([...new Set(hosts)].sort(), [...new Set(Object.values(SITES))].sort())
   assert.match(step, /--manifest gladoffice-web-manifest\.txt/)
   // a few seconds for the sites to answer with the new files everywhere, then it is a failure
   assert.match(step, /for attempt in 1 2 3/)

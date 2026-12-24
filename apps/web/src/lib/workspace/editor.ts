@@ -131,6 +131,8 @@ function receive(tab: Tab, data: EditorToShell): void {
     // the shell made marks a revision saved (docs/spec/shell.md, Save state)
     const rev = data.type === 'edit' ? data.rev : data.dirty ? tab.editRev + 1 : tab.editRev
     if (rev > tab.editRev) {
+      // its save and recovery code, while the host still has it (shell.md, Idle preload)
+      void prefetchEditor(tab.kind, 'work')
       tab.editRev = rev
       tab.untouched = false
       // an edit is input, even from a frame whose keys the shell cannot see
