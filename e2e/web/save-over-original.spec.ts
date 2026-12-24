@@ -168,7 +168,8 @@ test('a two-page TIFF saves elsewhere and stays as it was', async ({ page }) => 
   expect((await onDisk(page, 'scan.tif'))!.equals(tiff)).toBe(true)
 })
 
-test('a photo saves over its file with its EXIF, upright', async ({ page }) => {
+/** A 40 × 20 JPEG whose EXIF turns it by 90° and names its camera, "Kamera". */
+async function cameraPhoto(page: Page) {
   await page.goto('/')
   const plain = await page.evaluate(async () => {
     const canvas = new OffscreenCanvas(40, 20)
@@ -178,12 +179,11 @@ test('a photo saves over its file with its EXIF, upright', async ({ page }) => {
   })
   const exif = Buffer.concat([Buffer.from('Exif\0\0'), exifBlock()])
   const length = Buffer.from([0xff, 0xe1, (exif.length + 2) >> 8, (exif.length + 2) & 255])
-  const photo = Buffer.concat([
-    Buffer.from(plain.slice(0, 2)),
-    length,
-    exif,
-    Buffer.from(plain.slice(2)),
-  ])
+  return Buffer.concat([Buffer.from(plain.slice(0, 2)), length, exif, Buffer.from(plain.slice(2))])
+}
+
+test('a photo saves over its file with its EXIF, upright', async ({ page }) => {
+  const photo = await cameraPhoto(page)
   await openOnDisk(page, 'photo.jpg', photo)
   await rotateAndSave(page)
   await expect.poll(async () => (await onDisk(page, 'photo.jpg'))!.equals(photo)).toBe(false)
@@ -203,6 +203,33 @@ test('a photo saves over its file with its EXIF, upright', async ({ page }) => {
     [...saved],
   )
   expect(size).toEqual([40, 20])
+})
+
+// docs/spec/image-editor.md, Recovery copies
+test('a layered photo comes back with its layers after a reload and saves over its file, unasked', async ({
+  page,
+}) => {
+  const photo = await cameraPhoto(page)
+  await openOnDisk(page, 'photo.jpeg', photo)
+  await (await editor(page, 'image')).locator('[data-pe-new-layer]').click()
+  await expect(dirty(page)).toBeVisible()
+  await expect
+    .poll(async () =>
+      String.fromCharCode(...((await recoveryBytes(page, 'photo.jpeg')) ?? []).slice(0, 4)),
+    )
+    .toBe('8BPS')
+
+  await page.reload()
+  const image = await editor(page, 'image')
+  await expect(image.locator('[data-pe-layer]')).toHaveCount(2)
+  await expect(dirty(page)).toBeVisible()
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('photo.jpeg')
+  await fileMenuItem(page, /^Save(?! As)/)
+  await expect(dirty(page)).toBeHidden()
+  const saved = (await onDisk(page, 'photo.jpeg'))!
+  expect(saved.equals(photo)).toBe(false)
+  expect([saved[0], saved[1], saved.includes('Kamera')]).toEqual([0xff, 0xd8, true])
+  expect(await onDisk(page, 'picked-photo.jpeg'), 'no save picker').toBeNull()
 })
 
 async function editAndSave(page: Page, name: string, json: string) {

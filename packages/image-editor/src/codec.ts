@@ -13,7 +13,7 @@ import type { Loss } from './formats/losses'
 import type { ImageInfo } from './agent/info'
 import type { PaperId } from './brush/ids'
 import { withoutHiddenColour } from '@gladoffice/cutout/colour'
-import { blank, flatten, isAdvanced, type Layer, type Pixels } from './pixels'
+import { blank, flatten, hasTransparency, isAdvanced, type Layer, type Pixels } from './pixels'
 // the save formats' small facts live with the format list, which the tab loads at once
 export { canvasWrites, QUALITY_START, typeFor } from './save-formats'
 
@@ -78,6 +78,8 @@ export interface Decoded {
   chosen?: [SaveType, SaveOptions][]
   /** what the file holds that a save in its format drops (formats/losses.ts) */
   loses?: Loss[]
+  /** a recovery copy in PSD: the parts of its picture's own file (`recoveryBytes`) */
+  own?: Uint8Array
 }
 
 /** the file's own size, when `width` × `height` is larger than the editor's limits */
@@ -196,6 +198,8 @@ async function layered(
     layers: sized,
     ...scaledFrom(width, height),
     ...(file.paper ? { paper: file.paper } : {}),
+    ...(file.own ? { own: file.own } : {}),
+    ...(file.chosen?.length ? { chosen: file.chosen } : {}),
   }
 }
 
@@ -242,12 +246,20 @@ export async function decode(src: string | Blob, options: DecodeOptions = {}): P
   const decoded = await decodeFile(blob, all, options)
   // a camera RAW is a TIFF that is never saved over
   if (decoded.rawPreview) return decoded
+  // a recovery copy tells what its picture's own file does
+  const file = decoded.own ?? all
   // a PNG's Info (docs/spec/image-editor.md, Formats › Info), paper and colour profile
-  const { loses, ...told } = pngParts(all)
-    ? await (await import('./formats/run')).runFormat<PngReply>({ op: 'read-png', bytes: all })
-    : (await import('./formats/sniff')).toldBy(all)
-  // a layered file's own losses stay
-  return Object.assign(decoded, told, loses.length && { loses })
+  const { loses, ...told } = pngParts(file)
+    ? await (await import('./formats/run')).runFormat<PngReply>({ op: 'read-png', bytes: file })
+    : (await import('./formats/sniff')).toldBy(file)
+  // a layered file's own losses stay, and the options a recovery copy kept
+  const { chosen } = decoded
+  return Object.assign(
+    decoded,
+    told,
+    (decoded.own || loses.length) && { loses },
+    chosen && { chosen },
+  )
 }
 
 /**
@@ -578,6 +590,8 @@ const CARRIES: ReadonlySet<SaveType> = new Set([
   'image/vnd.adobe.photoshop',
 ])
 
+type Saved = Pick<PictureDoc, 'layers' | 'width' | 'height' | 'active' | 'paper' | 'info'>
+
 /**
  * A Save's bytes (docs/spec/image-editor.md, Formats › Info): the opened file's EXIF, XMP and
  * profile go with the picture where the format has room for them, and a PNG takes the picture's Info,
@@ -586,7 +600,7 @@ const CARRIES: ReadonlySet<SaveType> = new Set([
  * `damaged`'s words when given. Here rather than in the tab, so its first open does not carry it.
  */
 export async function saveBytes(
-  doc: Pick<PictureDoc, 'layers' | 'width' | 'height' | 'active' | 'paper' | 'info'>,
+  doc: Saved,
   type: SaveType,
   options: SaveOptions | undefined,
   source: Uint8Array | undefined,
@@ -613,6 +627,68 @@ export async function saveBytes(
   )
   if ('damaged' in done) throw new Error(damaged ? damaged(done.damaged) : done.message)
   return done.bytes
+}
+
+/** a recovery copy of more layer pixels than this is flat: making the PSD takes up to 30 bytes for each */
+const LAYERED_COPY_PIXELS = 64_000_000
+
+/**
+ * A recovery copy's bytes (docs/spec/image-editor.md, Recovery copies): as `saveBytes` where the
+ * picture's own format `type` holds the picture (a PSD, one plain layer) or its layers are too large,
+ * else a PSD of the layers. That takes along what PSD has no place for, and what else a Save writes, as
+ * one pixel saved in `type`: a restored tab reads it, and carries from it, as from the opened file.
+ * Where the PSD cannot be made (its layers' memory), the flat picture is still a copy.
+ */
+export async function recoveryBytes(
+  doc: Saved,
+  type: SaveType,
+  options: SaveOptions | undefined,
+  source: Uint8Array | undefined,
+  damaged?: (chunk: string) => string,
+): Promise<Uint8Array> {
+  const [first] = doc.layers
+  const area = (p: Pixels | undefined) => (p ? p.width * p.height : 0)
+  const pixels = doc.layers.reduce((sum, l) => sum + area(l.pixels) + area(l.mask?.pixels), 0)
+  const plain =
+    doc.layers.length === 1 &&
+    !isAdvanced(doc.layers) &&
+    !first!.text &&
+    first!.visible &&
+    first!.opacity === 1 &&
+    first!.delay === undefined &&
+    (type !== 'image/jpeg' || !hasTransparency(first!.pixels))
+  if (plain || type === 'image/vnd.adobe.photoshop' || pixels > LAYERED_COPY_PIXELS)
+    return saveBytes(doc, type, options, source, damaged)
+  try {
+    const pixel = { id: 0, name: '', visible: true, opacity: 1, pixels: blank(1, 1) }
+    const file = CARRIES.has(type)
+      ? await saveBytes(
+          { ...doc, layers: [pixel], width: 1, height: 1, active: 0 },
+          type,
+          options,
+          source,
+          damaged,
+        )
+      : new Uint8Array()
+    const bytes = await saveBytes(doc, 'image/vnd.adobe.photoshop', undefined, undefined)
+    const { runFormat } = await import('./formats/run')
+    const done = await runFormat<{ bytes: Uint8Array }>(
+      {
+        op: 'finish',
+        bytes,
+        own: {
+          file,
+          chosen: options ? [[type, options]] : [],
+          timing: doc.layers.map(({ delay, anim }) => ({ delay, anim })),
+        },
+        paper: doc.paper,
+      },
+      [bytes.buffer as ArrayBuffer],
+    )
+    return done.bytes
+  } catch {
+    return saveBytes(doc, type, options, source, damaged)
+  }
 }
 
 /** the layers with the one at `active` marked as the active layer */
