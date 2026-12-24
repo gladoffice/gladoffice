@@ -134,7 +134,7 @@ function withBuilds(
   const missing = [...before.slice(old.start, old.end).matchAll(BUILDS)].flatMap(([entry]) => {
     const spid = String(shapesOf(Number(/\bspid="(\d+)"/.exec(entry)?.[1]))[0])
     return played.delete(buildKey(entry, spid))
-      ? entry.replace(/\bspid="\d+"/, `spid="${spid}"`)
+      ? entry.replace(/\bspid="\d+"/, () => `spid="${spid}"`)
       : []
   })
   if (!missing.length) return body
