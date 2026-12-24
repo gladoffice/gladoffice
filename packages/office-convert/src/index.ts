@@ -39,7 +39,7 @@ export interface ConvertResult {
   bytes: Uint8Array
   format: ConvertFormat
   /** what of the source the other format cannot hold */
-  notes?: ConvertNote[]
+  notes?: ConvertNote[] | undefined
 }
 /** `path`: the names or texts of what is lost */
 export type ConvertNote = { code: string; path: string; severity: 'warning' }
