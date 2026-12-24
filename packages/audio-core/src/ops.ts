@@ -97,6 +97,10 @@ function checkValue(path: string, schema: JsonSchema, value: unknown): string | 
       const guess = didYouMean(value, allowed)
       return `${path}: no "${value}"${guess ? ` (did you mean "${guess}"?)` : ''}; one of ${allowed.join(', ')}`
     }
+    const most = schema.maxLength as number | undefined
+    // in characters, as the project's reader counts them
+    if (most !== undefined && value.length > most && [...value].length > most)
+      return `${path}: longer than ${most} characters`
     return undefined
   }
   if (type === 'boolean')
