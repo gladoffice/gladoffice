@@ -1495,7 +1495,10 @@ content origin`, `packages/ui/tests/content-frame-ready.test.ts`). All but `embe
         preview kept the text without the diagram, 2026-12-18). Once the page has said so,
         a later ready from the frame is still answered (a frame that reloads by itself) but
         no longer makes new content wait: what the page shows may post its own ready (an
-        embed snippet) and never say shown. A frame whose load finished without a ready (the
+        embed snippet) and never say shown. Once its content shows, `show` also sends
+        `gladoffice-content-leave` when F6 is pressed in it (accessibility.md, No trap): no
+        other key, and nothing of the content; the app takes it from a `show` frame only, as an
+        embed's own scripts could send it too. A frame whose load finished without a ready (the
         content origin unreachable, an error page) is loaded again on new content. Tests in
         `packages/ui/tests/content-frame-ready.test.ts`:
         `new content waits until the page took the last, then loads the page again`,

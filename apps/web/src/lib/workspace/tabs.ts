@@ -32,7 +32,15 @@ import {
 import type { SaveTypeChoice } from '@gladoffice/ui/file-menu-host'
 import type { ShellToEditor } from '../../protocol'
 import { askClose, askConfirm } from '../dialogs.svelte'
-import { captureTab, noteBase, restoredFrom, saveTab } from './save'
+import {
+  autosave,
+  captureTab,
+  noteBase,
+  recoveryCopy,
+  removeOwnRecovery,
+  restoredFrom,
+  saveTab,
+} from './save'
 import { contentDigest } from './editor'
 import { copyTitle, fileNameFor, renamedTitle, stemOf } from '../../doc-name'
 import { currentLang, t } from '../../i18n/runtime.svelte'
@@ -134,15 +142,20 @@ export async function closeTab(tab: Tab, options: CloseOptions = {}): Promise<bo
     }
   }
   // asked again: the editor took edits while the recovery copy was removed
-  if (options.canClose?.() === false) {
-    tab.closing = false
-    return
-  }
+  if (options.canClose?.() === false) return copyAgain(tab)
   tab.closing = true
   await tab.agentMount?.dispose()
   const wasActive = workspace.active === tab.id
   removeTab(tab)
   return wasActive
+}
+
+/** A tab that stays open though its recovery copy went, or became the reopened tab's. */
+function copyAgain(tab: Tab): undefined {
+  tab.closing = false
+  tab.copiedRev = -1
+  tab.recovery.resume()
+  void (tab.dirty ? autosave(tab) : removeOwnRecovery(tab))
 }
 
 /** Teardown is best effort after the tab-list commit; it cannot undo removal. */
@@ -247,14 +260,22 @@ export async function reopenUnsaved(
   options: CloseOptions = {},
 ): Promise<Tab | undefined> {
   const own = tab.file
-  if (!own) return
-  const next = await reopenTab(
-    tab,
-    tab.kind,
-    { ...file, id: own.id, name: own.name },
-    false,
-    options,
-  )
+  if (!own || tab.closed || tab.closing || tab.saveRunning) return
+  let copy: OfficeFile | undefined
+  // a read-only tab never replaces the editing window's copy
+  if (options.carried && !tab.openElsewhere) {
+    // the work it goes on with takes the place of its copy in one write: a crash finds either
+    await tab.recovery.pause()
+    copy = recoveryCopy(tab, { ...file, id: tab.docId ?? own.id, name: own.name })
+    // without a copy it opens all the same, as every tab does
+    await platform.autosave.put(copy).catch(() => (copy = undefined))
+    tab.recoveryFile = copy ?? tab.recoveryFile
+  }
+  const next = await reopenTab(tab, tab.kind, { ...file, id: own.id, name: own.name }, false, {
+    ...options,
+    ...(copy ? { keepRecovery: true } : {}),
+  })
+  if (!next && options.carried && !tab.closed) copyAgain(tab)
   if (next && next !== tab) {
     next.dirty = true
     next.title = tab.title
@@ -265,6 +286,8 @@ export async function reopenUnsaved(
     next.firstReplaced = tab.firstReplaced
     next.base = tab.base ?? Promise.resolve(own.bytes)
     next.signedInside = tab.signedInside
+    next.recoveryFile = copy
+    if (copy) next.copiedRev = next.editRev
     void noteBase(next)
   }
   return next

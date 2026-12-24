@@ -7,7 +7,7 @@ export const mergeCommand: CommandDef = {
   summary:
     'Fill {{key}} placeholders in a .docx, .pptx or .xlsx template with values from a JSON object, or mail-merge an array of records.',
   usage:
-    'merge <template.docx|pptx|xlsx> --data <json-file|csv-file|inline-json|-> --out <path> [--split] [--force] [--on-missing keep|error]',
+    'merge <template.docx|pptx|xlsx> --data <json-file|csv-file|inline-json|-> --out <path> [--split] [--force] [--on-missing keep|error] [--password <pw>]',
   options: [
     {
       name: 'data',
@@ -36,6 +36,15 @@ export const mergeCommand: CommandDef = {
       description:
         'a placeholder with no value: keep it and write (default), or error (unresolved_placeholder, nothing written)',
     },
+    {
+      name: 'password',
+      value: 'pw',
+      description: 'password of an encrypted template (kept in the merged files)',
+    },
   ],
-  run: (args, ctx) => import('./merge-run').then((m) => m.run(args, ctx)),
+  run: async (args, ctx) => {
+    const { withInputPassword } = await import('../formats/docx-password')
+    const { run } = await import('./merge-run')
+    return withInputPassword(args, ctx, () => run(args, ctx), { keep: true })
+  },
 }

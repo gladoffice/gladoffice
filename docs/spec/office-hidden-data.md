@@ -140,8 +140,8 @@ their code.
   (`captureRev`, shell.md, Save state): an edit that lands while the removal runs (the
   dialog has closed) keeps the tab as it is, nothing is removed and a notice says the
   document changed meanwhile and to try again, so no edit is ever replaced without a word.
-  Closing the tab asks that again after removing its recovery copy, the last wait before the
-  tab goes.
+  The cleaned bytes take the place of the tab's recovery copy first, and closing the tab asks
+  that again, the last wait before the tab goes (shell.md, Recovery).
 - **Lazy:** the dialog and the core are one chunk, `hidden-data` (apps/web/config
   `shared-helpers.ts`), loaded by the first Inspect document…; they are in no editor's first
   open and not in the shell's initial JavaScript, and no editor fetches them while idle (not
@@ -154,7 +154,7 @@ PowerPoint files in their editors`, `Inspect document waits for a new document's
 in every editor that offers it` (a new tab holds the shell's background copy of the document
   as its file, which is no saved package until a save or a file names it: `Tab.named` or
   `Tab.fromFile`), `a file that carries the unsaved changes reopens the tab
-in its place without asking`, `an edit that lands while the recovery copy is removed keeps the
+in its place without asking`, `an edit that lands while the recovery copy is replaced keeps the
 tab open` (`apps/web/tests/workspace-versions.test.ts`); the dialog's
   (`apps/web/tests/components/hidden-data-dialog.test.ts`), including `reports a failed ZIP check in the dialog notice`
   `an edit made while Remove runs keeps the tab and removes nothing` and `a save that ends
@@ -173,6 +173,8 @@ while the dialog is open keeps the categories as the user ticked them`.
   (owner decision, 2026-12-06; pdf-agent.md, Command line and MCP: Hidden data). A `--remove`
   list that names no category is a usage error.
   An unknown id is a usage error naming the valid ones. MCP `clean`.
+- Both take `--password <pw>` for an encrypted file; a cleaned one stays encrypted
+  (docs-encrypted-files.md, CLI and MCP).
 - The MCP server's instructions and the agent skill (`skills/gladoffice/`: `SKILL.md` and `files.md`)
   tell an agent to run `inspect` before a file is shared and `clean` with the user's choice.
 

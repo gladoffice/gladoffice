@@ -5,6 +5,7 @@ import { sharedCopy } from '@gladoffice/platform/shared-copy'
 import { findParentId, topLevelIds } from '../model/geometry'
 import type { NodeId, SceneNode } from '../model/types'
 import { AddSnapshotCommand, cloneSnapshot, collectSubtrees } from './editor-actions'
+import { sourceOf } from './brought-content'
 import type { ClipboardSnapshot, Editor } from './editor.svelte'
 import { RemoveNodesCommand } from './structure-commands'
 
@@ -34,10 +35,12 @@ export function copySelection(editor: Editor): void {
   const project = editor.document.project
   const roots = topLevelIds(project, editor.selection.selectedIds)
   if (roots.length === 0) return
+  const nodes = withoutBones(collectSubtrees(project, roots))
   copied.set({
     id: crypto.randomUUID(),
     roots,
-    nodes: withoutBones(collectSubtrees(project, roots)),
+    nodes,
+    source: sourceOf(project, Object.values(nodes)),
     parents: Object.fromEntries(roots.map((id) => [id, findParentId(project, id)])),
   })
 }

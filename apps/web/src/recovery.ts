@@ -47,8 +47,8 @@ export class RecoveryQueue {
   async discard(remove: () => Promise<void>): Promise<void> {
     await this.pause()
     try {
+      // paused until the tab goes, or stays open after all (`close`, `resume`)
       await remove()
-      this.closed = true
     } catch (error) {
       this.paused = false
       throw error

@@ -554,6 +554,8 @@ export default {
     'Nepodporovaná pravidla CSS byla zachována jako šablona stylů: {selectors}.',
   'io.svg.scriptStripped':
     'Skripty a obslužné rutiny událostí byly z importovaného kódu odstraněny.',
+  'io.svg.linkedPictures':
+    'Propojené obrázky se nenačítají a zobrazují se prázdné (počet: {count}). Jejich adresy v souboru zůstávají.',
   'io.svg.scriptPreserved':
     'Prvek <script> na kořenové úrovni byl ponechán v záhlaví dokumentu; v editoru se nespouští.',
   'io.svg.scriptSaved': 'Vlastní skript souboru se uloží spolu s ním.',

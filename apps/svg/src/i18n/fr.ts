@@ -560,6 +560,8 @@ export default {
     'Des règles CSS non prises en charge ont été conservées dans une feuille de style : {selectors}.',
   'io.svg.scriptStripped':
     'Les scripts et les gestionnaires d’événements ont été supprimés du balisage importé.',
+  'io.svg.linkedPictures':
+    '{count} image(s) liée(s) ne sont pas chargées et apparaissent vides. Leurs adresses restent dans le fichier.',
   'io.svg.scriptPreserved':
     'Un élément <script> à la racine a été conservé dans l’en-tête du document ; il n’est pas exécuté dans l’éditeur.',
   'io.svg.scriptSaved': 'Le script propre au fichier est enregistré avec lui.',
