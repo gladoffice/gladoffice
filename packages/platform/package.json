@@ -34,6 +34,7 @@
     "./zip-parts": "./src/zip-parts.ts",
     "./part-path": "./src/part-path.ts",
     "./file-zip": "./src/file-zip.ts",
+    "./lcs": "./src/lcs.ts",
     "./unzip-capped": "./src/unzip-capped.ts",
     "./sha256": "./src/sha256.ts",
     "./quiet-platform": "./src/quiet-platform.ts",

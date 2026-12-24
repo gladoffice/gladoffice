@@ -305,7 +305,6 @@ export async function mountEditor(
       await validateDocsFamily(editingBytes, sourceFormat).catch((error: unknown) => {
         throw localized(error)
       })
-    const legacyMacros = legacyMacrosFirst(context, sourceFormat)
     if (context.file && isDocsLegacy(sourceFormat)) {
       const result = await convert(
         {
@@ -319,6 +318,7 @@ export async function mountEditor(
       editingBytes = result.bytes
       importedDiagnostics = result.diagnostics
     }
+    const legacyMacros = legacyMacrosFirst(context, sourceFormat, !!importedDiagnostics.length)
     // a .gladdoc opens as the Word package it holds; the codec loads only now (gladdoc.md)
     let newerGladdoc = false
     if (context.file && sourceFormat === 'gladdoc') {

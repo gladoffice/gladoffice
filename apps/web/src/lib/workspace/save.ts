@@ -642,14 +642,15 @@ export async function saveTab(
       !options.agent && tab.saveFormats?.some((entry) => entry.fonts)
         ? { state: () => askFontEmbedding(tab), choose: (setting) => (fonts = setting) }
         : undefined
-    // a first Save whose own type loses the macros says so, as Save As does (conversions.md, 11)
-    // and an edited signed file that its signature ends (A signed file): the file on disk, as a
-    // reopened tab's own bytes may have lost it (Inspect document, Restore)
+    // a first Save whose own type loses the macros (conversions.md, 11), or what Docs' converter
+    // does not carry, says so, and an edited signed file that its signature ends (A signed file):
+    // the file on disk, as a reopened tab's own bytes may have lost it (Inspect document, Restore)
     const base = await tab.base?.bytes
     const onDisk = base ?? tab.file?.bytes
     const signed = !viewer && !!onDisk && (tab.asks?.signedInside || hasSignature(onDisk))
     const ends = signed && tab.dirty
-    const warns = !options.agent && (ends || (!!tab.asks?.saveAsFirst && !!current?.macros))
+    const loses = current?.macros || (tab.kind === 'docs' && current?.notice === 'converter')
+    const warns = !options.agent && (ends || (!!tab.asks?.saveAsFirst && !!loses))
     const format = options.format
       ? tab.saveFormats?.find((entry) => entry.id === options.format)
       : viewer || needsSaveFormatChoice(saveAs || warns, tab.saveFormats, options.agent)
