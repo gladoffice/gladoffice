@@ -92,6 +92,7 @@
   // a generated standard page shown is not exported: the last designed page stands for it
   const currentIndex = $derived(ui.exportDoc ? 0 : Math.min(editor.pageIndex, doc.pages.length - 1))
   const multiPage = $derived(doc.pages.length > 1)
+  const animated = $derived(format === 'video' || format === 'gif')
   /** hidden slides stay out unless this export asks for them, as in Print */
   let withHidden = $state(false)
   const allPages = $derived(withHidden && !animated ? doc.pages.map((_, i) => i) : shownPages(doc))
@@ -170,7 +171,6 @@
   let videoAbort: AbortController | null = null
   /** frames done while a video is made */
   let frames = $state<{ done: number; total: number; realtime: boolean } | null>(null)
-  const animated = $derived(format === 'video' || format === 'gif')
   /** what plays, as the options stand */
   const plan = $derived(
     animated ? planVideo(doc, { pages: chosenPages, perPage: Number(perPage) * 1000 }) : null,
