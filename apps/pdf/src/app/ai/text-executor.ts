@@ -8,6 +8,7 @@ import { documentStore } from '@/app/stores/documentStore';
 import { ensureFontsForText } from '@/engine/fonts/fallback';
 import { openForEditing, readPage, serialize } from '@/engine/text/session';
 import { EditTextCommand } from '@/engine/text/commands/EditTextCommand';
+import { encodeJpegInBrowser as encodeJpeg } from '@/engine/text/util/jpegEncoder';
 import { PdfAgentFailure } from './page-executor';
 
 export const PDF_TEXT_TOOLS: readonly AgentToolDef[] = [
@@ -187,9 +188,10 @@ export async function executePdfRedaction(
       try {
         let output = bytes;
         for (const operation of operations) {
-          const done = await redactExactText(output, operation.index, operation.find, password);
+          const { index, find } = operation;
+          const done = await redactExactText(output, index, find, password, encodeJpeg);
           output = done.bytes;
-          if (done.picture) pictures.add(operation.index + 1);
+          if (done.picture) pictures.add(index + 1);
           guard.assertCurrent();
         }
         return output;

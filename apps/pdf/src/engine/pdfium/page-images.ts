@@ -17,6 +17,7 @@ export type Matrix = [number, number, number, number, number, number];
 export const IDENTITY: Matrix = [1, 0, 0, 1, 0, 0];
 
 interface PageImage {
+  object: number;
   imageIndex: number;
   /** PDF points on the page, origin bottom-left. */
   rect: Rect;
@@ -86,6 +87,7 @@ export function readPageImages(doc: PdfDocument, pageIndex: number): PageImage[]
         const rect = bounds(doc, object, transform);
         if (rect)
           out.push({
+            object,
             imageIndex: out.length,
             rect,
             pixels: pixelSize(doc, object),

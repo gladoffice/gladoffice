@@ -273,7 +273,7 @@ it('rasterizing keeps unrelated annotations and honours the crop box origin', as
     contents: 'KEEP_COMMENT',
   });
   markAreaRedaction(doc, 0, { left: 105, bottom: 105, right: 180, top: 125 });
-  await applyRedactions(doc, { rasterizePages: true, dpi: 72 });
+  await applyRedactions(doc, { rasterizePages: true });
   const saved = doc.save();
   doc.dispose();
   doc = await PdfDocument.open(saved);

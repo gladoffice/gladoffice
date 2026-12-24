@@ -27,6 +27,7 @@ import {
   type SignatureReport,
 } from '@/engine/sign';
 import type { SignOptions } from '@/engine/sign';
+import { encodeJpegInBrowser as encodeJpeg } from '@/engine/text/util/jpegEncoder';
 import { getPlatform, hostFetch, type OpenedFile } from '@/platform';
 import { readDocument, runBytesOp, runDocumentOp } from '@/app/document/runDocumentOp';
 import type { DocumentOpGuard } from '@/app/document/runDocumentOp';
@@ -143,7 +144,7 @@ export const protectActions = {
         try {
           for (const area of areas) markAreaRedaction(doc, area.index, area.rect);
           text = redactedText(doc);
-          const applied = await applyRedactions(doc, { rasterizePages });
+          const applied = await applyRedactions(doc, { rasterizePages, encodeJpeg });
           pictures = applied.pictures.map((page) => page + 1);
           return applied.pages.length ? doc.save() : bytes;
         } finally {

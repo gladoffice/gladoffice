@@ -94,7 +94,7 @@ it('two nearby area redactions keep the unselected gap between them', async () =
   try {
     markAreaRedaction(doc, 0, { left: 100, bottom: 390, right: 150, top: 430 });
     markAreaRedaction(doc, 0, { left: 170, bottom: 390, right: 220, top: 430 });
-    expect((await applyRedactions(doc, { rasterizePages: true, dpi: 72 })).pages).toHaveLength(1);
+    expect((await applyRedactions(doc, { rasterizePages: true })).pages).toHaveLength(1);
     const bitmap = renderPage(doc, 0, { scale: 1 });
     const pixel = (x: number, y: number) => {
       const i = ((842 - y) * bitmap.width + x) * 4;

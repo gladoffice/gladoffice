@@ -221,6 +221,8 @@ export const en = {
   'dialogs.error.unsupportedSecurity': '"{name}" uses a security handler that is not supported.',
   'dialogs.error.outOfMemory':
     '"{name}" is too large to open with the memory available. Close other tabs and try again.',
+  'dialogs.error.tooLarge':
+    'The result would be too large to save, so nothing was changed. Split the PDF and try again with its parts.',
   'dialogs.error.unexpected': 'This could not be completed. Try again.',
   'dialogs.error.copyNotAllowed':
     "This PDF's permissions don't allow copying its pages without the owner password.",

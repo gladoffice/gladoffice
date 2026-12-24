@@ -83,7 +83,7 @@ export interface PdfApplyEnv {
   readPicture?(path: string): Promise<ImageSource>;
   /** The PDF's file name, for the `{file}` macro of headers and footers. */
   fileName?: string;
-  /** The JPEG encoder `pdf_compress` re-encodes resampled images with (a local browser's). */
+  /** A local browser's JPEG encoder, for `pdf_compress` and a redacted scan. */
   encodeJpeg?: JpegEncoder;
   /** The author of new notes, markup and replies; "AI" when absent. */
   author?: string;

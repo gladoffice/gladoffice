@@ -66,7 +66,7 @@ it.each([false, true])(
       rect: { left: 50, bottom: 200, right: 200, top: 230 },
     });
     markTextRedaction(doc, 0, characterQuads(doc, 'True'));
-    await applyRedactions(doc, explicit ? { sensitiveTerms: ['True'] } : {});
+    await applyRedactions(doc, explicit ? { phrase: 'True' } : {});
     expect(await contents(doc)).toEqual(['Keep this note']);
     const reopened = await PdfDocument.open(doc.save());
     expect(readFields(reopened, 0)).toEqual([
@@ -166,14 +166,5 @@ it('preserves deliberate single-character scope and geometric annotation removal
   markTextRedaction(doc, 0, quads);
   await applyRedactions(doc);
   expect(await contents(doc)).toEqual(['Keep this note']);
-  doc.dispose();
-});
-it('rejects invalid explicit term overrides before changing pending marks or unrelated annotations', async () => {
-  const doc = await PdfDocument.open(await makeFixture('text'));
-  note(doc, 'Keep this note');
-  markTextRedaction(doc, 0, characterQuads(doc, 'True'));
-  const bytes = doc.save();
-  await expect(applyRedactions(doc, { sensitiveTerms: [] })).rejects.toThrow();
-  expect(doc.save()).toEqual(bytes);
   doc.dispose();
 });

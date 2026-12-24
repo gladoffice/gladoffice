@@ -3,6 +3,8 @@
 // (docs/spec/editors/pdf.md, What redaction and Remove metadata take out).
 import { expect, it } from 'vitest';
 import './helpers/pdfium';
+import { RED_JPEG } from './helpers/red-jpeg';
+import { extractImages } from '@/engine/convert/extractImages';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { unionRect } from '@/engine/pdfium/annots';
 import { addLink, readLinks, type Rect } from '@/engine/pdfium/links';
@@ -158,4 +160,73 @@ it('the command line and the assistant name the pages that became pictures', asy
   expect(withNotes('Done.', { places: [2], pictures: [1, 3] })).toMatch(
     /^Done\. Note: pages 1, 3 became a picture .*; .*page 2/,
   );
+});
+
+/** A page of 400 by 500 points, listed `count` times, with a red JPEG over its lower `height` points. */
+const scan = (height: number, count = 1) =>
+  buildClassicPdf(
+    [
+      { num: 1, body: '<< /Type /Catalog /Pages 2 0 R >>' },
+      {
+        num: 2,
+        body: `<< /Type /Pages /Kids [${Array.from({ length: count }, (_, i) => `${10 + i} 0 R`).join(' ')}] /Count ${count} /MediaBox [0 0 400 500] >>`,
+      },
+      ...Array.from({ length: count }, (_, i) => ({
+        num: 10 + i,
+        body: '<< /Type /Page /Parent 2 0 R /Contents 4 0 R /Resources << /XObject << /Im 5 0 R >> >> >>',
+      })),
+      { num: 4, body: streamBody('', `q 400 0 0 ${height} 0 0 cm /Im Do Q`) },
+      {
+        num: 5,
+        body: streamBody(
+          '/Type /XObject /Subtype /Image /Width 80 /Height 80 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode',
+          Buffer.from(RED_JPEG).toString('latin1'),
+        ),
+      },
+    ],
+    1,
+  );
+
+it.each([
+  ['a page that JPEGs fill is stored as a JPEG, drawn with its black boxes', 500, false, 'jpeg'],
+  ['a page that they do not fill stays without loss', 200, false, 'png'],
+  ['a page stays without loss where no JPEG can be made', 500, true, 'png'],
+])('%s', async (_, height, fails, kind) => {
+  const mark = { left: 100, bottom: 50, right: 200, top: 100 };
+  const seen: number[][] = [];
+  const done = await applyPdfOps(
+    scan(height),
+    [{ op: 'pdf_redact_area', areas: [{ page: 1, rect: mark }] }],
+    {
+      readFile: () => new Uint8Array(),
+      encodeJpeg: async (rgba, width, pixelHeight) => {
+        if (fails) throw new Error('no browser');
+        const at = (x: number, y: number) =>
+          4 * (Math.round(((500 - y) / 500) * pixelHeight) * width + Math.round((x / 400) * width));
+        seen.push([...rgba.slice(at(150, 75), at(150, 75) + 3), rgba[at(300, 75)]!]);
+        return RED_JPEG;
+      },
+    },
+  );
+  if (!done.ok) throw new Error(done.failure.error);
+  expect(seen).toEqual(kind === 'jpeg' ? [[0, 0, 0, expect.any(Number)]] : []);
+  if (seen[0]) expect(seen[0][3]).toBeGreaterThan(200);
+  const doc = await PdfDocument.open(done.bytes!);
+  expect((await extractImages(doc)).map((image) => image.kind)).toEqual([kind]);
+  doc.dispose();
+});
+
+it('a redaction whose pictures could not be saved is refused after a few pages', async () => {
+  const doc = await PdfDocument.open(scan(500, 200));
+  for (let i = 0; i < 200; i++) markAreaRedaction(doc, i, MARK);
+  const large = new Uint8Array(6e6);
+  large.set(RED_JPEG);
+  let made = 0;
+  const encodeJpeg = async () => (made++, large);
+  await expect(applyRedactions(doc, { encodeJpeg })).rejects.toMatchObject({
+    code: 'OUT_OF_MEMORY',
+    message: expect.stringContaining('split it first'),
+  });
+  expect(made).toBe(10);
+  doc.dispose();
 });

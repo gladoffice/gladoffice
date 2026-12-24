@@ -8,6 +8,7 @@
  * phrase moved (redactExactText).
  */
 import { PdfError } from '../engine/errors';
+import type { JpegEncoder } from '../engine/pdfium/compress';
 import { PdfDocument } from '../engine/pdfium/document';
 import type { Rect } from '../engine/pdfium/links';
 import { clearMetadata, SIGNED_METADATA } from '../engine/pdfium/metadata';
@@ -34,7 +35,7 @@ interface BatchState {
 type Run = (
   input: Record<string, unknown>,
   state: BatchState,
-  env: { password?: string },
+  env: { password?: string; encodeJpeg?: JpegEncoder },
   out: { warnings: { code: string; message: string }[] },
 ) => Promise<string>;
 
@@ -90,7 +91,7 @@ export const REDACTION_EXECUTORS: Record<string, Run> = {
     const pictures = new Set<number>();
     for (const target of targets) {
       const page = pageIndex(target.page!, state.doc);
-      const done = await redactExactText(bytes, page, target.find!, env.password);
+      const done = await redactExactText(bytes, page, target.find!, env.password, env.encodeJpeg);
       bytes = done.bytes;
       if (done.picture) pictures.add(page);
     }
@@ -113,7 +114,7 @@ export const REDACTION_EXECUTORS: Record<string, Run> = {
       markAreaRedaction(doc, pageIndex(page, doc), rect);
     }
     for (const text of redactedText(doc)) state.redacted.add(text);
-    const applied = await applyRedactions(doc);
+    const applied = await applyRedactions(doc, env);
     if (!applied.pages.length) refuse('The areas could not be redacted.');
     tellPictures(out, applied.pictures);
     await reopenScrubbed(state, env);
@@ -125,7 +126,8 @@ export const REDACTION_EXECUTORS: Record<string, Run> = {
     const count = listRedactions(doc).length;
     if (!count) refuse('There are no pending redaction marks.');
     for (const text of redactedText(doc)) state.redacted.add(text);
-    const applied = await applyRedactions(doc, { rasterizePages: input.rasterizePages === true });
+    const rasterizePages = input.rasterizePages === true;
+    const applied = await applyRedactions(doc, { ...env, rasterizePages });
     tellPictures(out, applied.pictures);
     await reopenScrubbed(state, env);
     return `applied ${plural(count, 'redaction mark')}`;

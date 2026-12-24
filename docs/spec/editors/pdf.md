@@ -368,7 +368,10 @@ command line (pdf-agent.md).
   without that clip.
   - **A page as a picture holds nothing of the old drawing**: the black boxes are laid over the marks, the page is drawn (200 dpi, 300
     where it has a sharper picture, at most 32 million pixels), every object is taken off it, and the picture is laid over the
-    crop box, turned back by the page's rotation. The words outside the marks go over it as new invisible text, as OCR writes
+    crop box, turned back by the page's rotation. A page that JPEG or JPEG 2000 pictures fill for more than half, a scan or a photo, is
+    stored as a JPEG again (quality 85; the app's own encoder, on the command line the local browser's), which is about its old size;
+    every other page, and every page where no browser can make a JPEG, is stored without loss. Pictures that would come to
+    more than 500 MB, which no save can hold, are refused, after ten pages when those tell it, and nothing is changed. The words outside the marks go over it as new invisible text, as OCR writes
     it, so the page can still be searched and copied from. Only a letter whose own place is known and outside every mark goes
     there: letters are read from the drawing (`readLetters`), never from an `/ActualText`, as PDFium puts all the words of one where the
     first text it stands for is (review, 2026-12-24). Text on hidden layers counts as text; the layers' drawings

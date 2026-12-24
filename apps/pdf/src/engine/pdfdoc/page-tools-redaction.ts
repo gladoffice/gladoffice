@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import type { JpegEncoder } from '../pdfium/compress';
 import { PdfDocument } from '../pdfium/document';
 import { applyRedactions, listRedactions, markTextRedaction } from '../pdfium/redact';
 import { intersects } from '../pdfium/removable';
@@ -51,6 +52,7 @@ export async function redactExactText(
   pageIndex: number,
   phrase: string,
   password?: string,
+  encodeJpeg?: JpegEncoder,
 ): Promise<{ bytes: Uint8Array; picture: boolean }> {
   if (!phrase.trim() || phrase.length > 4096) refuse('The redaction text is empty or too long');
   const doc = await PdfDocument.open(bytes, password);
@@ -91,7 +93,7 @@ export async function redactExactText(
       refuse('There is no visible text to redact');
     if (kept.some((c) => quads.some((quad) => intersects(quad, c.rect)))) refuse(ENTANGLED);
     markTextRedaction(doc, pageIndex, quads);
-    const { pages, pictures } = await applyRedactions(doc, { sensitiveTerms: [phrase] });
+    const { pages, pictures } = await applyRedactions(doc, { phrase, encodeJpeg });
     if (pages.length !== 1) refuse('The redaction did not affect exactly its page');
     output = doc.save();
     // nothing on a picture of the page can have moved
