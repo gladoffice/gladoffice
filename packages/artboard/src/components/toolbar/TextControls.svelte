@@ -65,6 +65,7 @@
   import {
     alignText,
     clearFormatting,
+    directText,
     formatText,
     indentText,
     shownParagraph,
@@ -445,12 +446,7 @@
           aria-pressed={!!para.rtl === d.rtl}
           class="direction {!!para.rtl === d.rtl ? 'picked' : 'unpicked'}"
           onclick={() => {
-            formatText(ids, (p) => {
-              const next = { ...p }
-              if (d.rtl) next.rtl = true
-              else delete next.rtl
-              return next
-            })
+            directText(ids, d.rtl)
             close()
           }}>{d.label}</button
         >

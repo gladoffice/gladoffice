@@ -241,6 +241,7 @@ class EditorStore extends Steps {
     this.future = []
     this.dirty = false
     this.neverSaved = false
+    this.directedByHand.clear()
     this.snapLines = []
     this.standard.changed(true) // a website's standard pages, never in its file
   }
@@ -496,6 +497,9 @@ class EditorStore extends Steps {
     })
     return true
   }
+
+  /** the text boxes whose direction the user chose: typing no longer turns them */
+  readonly directedByHand = new Set<string>()
 
   /** shrinking text boxes the canvas fits once when they are first shown */
   #fitChecks = new Set<string>()

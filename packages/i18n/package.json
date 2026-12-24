@@ -9,6 +9,7 @@
     ".": "./src/index.ts",
     "./calendar": "./src/calendar.ts",
     "./digits": "./src/digits.ts",
+    "./direction": "./src/direction.ts",
     "./key-names": "./src/key-names.ts",
     "./lazy-strings": "./src/lazy-strings.ts",
     "./numbering": "./src/numbering.ts",
