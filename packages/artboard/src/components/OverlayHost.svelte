@@ -162,6 +162,7 @@
         <button
           type="button"
           role="menuitem"
+          data-command={item.command}
           disabled={item.disabled}
           onmousedown={(e) => e.preventDefault()}
           onclick={() => {

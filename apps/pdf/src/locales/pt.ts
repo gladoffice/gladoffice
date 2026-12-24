@@ -5,6 +5,8 @@ export default {
   'app.untitled': 'Sem título.pdf',
   'app.largeFile': '"{name}" é um arquivo grande ({size} MB). Abri-lo e editá-lo pode ser lento.',
   'app.saveFailed': 'Não foi possível salvar o PDF. Suas edições continuam abertas.',
+  'app.signedSaveKeeps':
+    'Um PDF assinado só recebe acréscimos: o que você excluiu desde a assinatura continua no arquivo.',
   'app.signedSaveUndo':
     'Salvo como uma nova revisão do PDF assinado. Não é mais possível desfazer as edições de texto e imagens feitas antes de salvar.',
   'welcome.open': 'Abrir PDF',

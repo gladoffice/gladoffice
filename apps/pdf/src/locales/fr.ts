@@ -7,6 +7,8 @@ export default {
     "« {name} » est un fichier volumineux ({size} Mo). L'ouverture et la modification peuvent être lentes.",
   'app.saveFailed':
     'Le PDF n’a pas pu être enregistré. Vos modifications sont toujours disponibles dans l’éditeur.',
+  'app.signedSaveKeeps':
+    'Un PDF signé ne peut être que complété : ce que vous avez supprimé depuis la signature reste dans le fichier.',
   'app.signedSaveUndo':
     'Enregistré comme nouvelle révision du PDF signé. Les modifications du texte et des images effectuées avant l’enregistrement ne peuvent plus être annulées.',
   'welcome.open': 'Ouvrir un PDF',

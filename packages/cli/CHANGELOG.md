@@ -6,6 +6,7 @@
 
 ### Breaking
 
+- `live status` (MCP `live_status`) no longer names the browser's pages: `title` is `""`, since the user has allowed nothing yet, and `detail.hint` says so. After Allow, `live tabs` (`live_tabs_list`) lists the documents.
 - An argument that starts with one dash (`-f`) is a usage error (`unknown_option`, exit 1); it was ignored, so a command could write over its input. `-h`, a lone `-`, a negative number as an option's value and everything after `--` work as before.
 - `sheet read` and `sheet check` refuse `--out` (`invalid_argument`, exit 1); they ignored it and wrote no file.
 - Map ops (`design apply`, MCP `design_apply`) take only what a saved map keeps and `design apply` accepts: `addMapRoute` and `setMapRoute` `delay` at most 10,000 ms (was 20,000); `addMapCameraMove` `at` and `duration` at most 20,000 ms (were 600,000 and 60,000), a move that would end after 20,000 ms refused, and no `on-twos` or `on-threes` easing; `setMapCamera` and `addMapCameraMove` `zoom` at most 100 (was 1,000); `setMapValues` numbers between −10¹⁵ and 10¹⁵.
