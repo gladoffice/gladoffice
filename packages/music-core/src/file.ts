@@ -15,6 +15,7 @@ import {
 import { BAR_KEY, MusicFileError, keepsXml, readMusicFileText, writeMusicText } from './file-text'
 import { FILE_MINOR, FILE_SCHEMA, VOICE_MINOR } from './file-version'
 import { readMusicMeta } from './file-meta'
+import { MAX_LYRIC_TEXT } from './lyrics'
 import { sectionMixFields } from './section-mix'
 import { MAX_REFERENCE_OFFSET_MS, MAX_REFERENCE_VOLUME, REFERENCE_HASH } from './reference'
 import { CATALOG_NAME } from '@gladoffice/platform/catalog-name'
@@ -30,6 +31,7 @@ import {
   VOICE_NUMBERS,
   durationTicks,
   eventPitches,
+  loosePair,
   sectionContexts,
   tupletWritten,
   validDuration,
@@ -47,6 +49,8 @@ export const MAX_BARS = 4096
 export const MAX_SECTIONS = 64
 export const MAX_FORM = 256
 export const MAX_TRACKS = 64
+/** Events one track writes in a bar: a voice of 64ths over the longest bar (16 whole notes). */
+export const MAX_EVENTS = 1024
 /** Mid-bar tempo changes (`tempoAt`) one bar keeps. */
 export const MAX_TEMPO_AT = 64
 /** A tuplet's `n` and `m`: Liszt's cadenzas run 63 notes in the time of 16. */
@@ -145,7 +149,7 @@ export const wordsSchema = z.array(z.string().min(1).max(120)).min(1).max(8)
 export const rehearsalSchema = z.string().min(1).max(20)
 const arpSchema = z.enum(['up', 'down'])
 export const lyricSchema = z.strictObject({
-  text: z.string().min(1).max(40),
+  text: z.string().min(1).max(MAX_LYRIC_TEXT),
   version: z.string().regex(LYRIC_VERSION_ID).describe('the lyric version'),
   verse: z.number().int().min(1).max(LYRIC_VERSES).optional().describe('1-based verse'),
   syllabic: z.enum(['begin', 'middle', 'end']).optional(),
@@ -254,7 +258,7 @@ const barSchema = z.strictObject({
       'duplicate chord beats are not allowed in a bar',
     )
     .optional(),
-  notes: z.record(z.string(), z.array(noteEventSchema).max(256)),
+  notes: z.record(z.string(), z.array(noteEventSchema).max(MAX_EVENTS)),
   patterns: overridesSchema.optional(),
   key: z.string().max(20).optional(),
   timeSig: timeSigSchema.optional(),
@@ -659,10 +663,8 @@ export function validateBarEvents(
   for (const voice of VOICE_NUMBERS) {
     const indices = events.flatMap((e, i) => ((e.voice ?? 1) === voice ? [i] : []))
     const own = voiceEvents(events, voice)
-    own.forEach((event, i) => {
-      if (!event.trem?.pair) return
-      const next = own.slice(i + 1).find((n) => !n.grace)
-      if (!next || next.pitch === null || next.trem?.pair)
+    own.forEach((_, i) => {
+      if (loosePair(own, i))
         throw new MusicFileError(
           'a two-note tremolo needs a following note in its voice and bar',
           `${at}[${indices[i]}].trem`,

@@ -1541,6 +1541,10 @@ export default {
   Calligraphy: '书法',
   Decorative: '装饰',
   // ── export notices (docs/spec/fonts.md, Exports)
+  'This text is too long for a QR code': '此文本过长，无法生成二维码',
+  'A chart holds at most 1,000 categories and 255 series': '一个图表最多包含1,000个类别和255个系列',
+  'Left out or reset, as the .glad format cannot hold them (values): {count}':
+    '因.glad格式无法保存而省略或重置的值：{count}',
   'Exported. Not embedded, so other devices may show another font: {fonts}':
     '已导出。字体未嵌入，其他设备可能显示为其他字体：{fonts}',
   'Exported. Text in {fonts} is part of the page image, not selectable text':

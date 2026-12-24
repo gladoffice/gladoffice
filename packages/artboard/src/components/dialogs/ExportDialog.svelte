@@ -38,7 +38,7 @@
   import type { DocKind } from '../../types'
   import { getEditorConfig } from '../config'
   import { confirmExportFonts, errorToast, toast } from '../overlays.svelte'
-  import { pptxLossNotice } from '../../export/pptx-notice'
+  import { gladLossNotice, pptxLossNotice } from '../../export/pptx-notice'
   import { copyEditorError } from '@gladoffice/platform/error-report'
   import { nextPaint } from '@gladoffice/platform/yield-to-main'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
@@ -486,7 +486,9 @@
         notice = 'Exported. Not embedded, so other devices may show another font: {fonts}'
       } else if (format === 'gladoffice') {
         const { writeGlad } = await import('../../export/glad-package')
-        const bytes = await writeGlad(doc)
+        const resets: string[] = []
+        const bytes = await writeGlad(doc, undefined, { resets })
+        losses = gladLossNotice(resets)
         saved = await save(new Blob([bytes as BlobPart], { type: GLADOFFICE_MIME }), `${name}.glad`)
       } else if (format === 'pdf') {
         const blob = await exportPdf(doc, {

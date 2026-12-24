@@ -81,6 +81,24 @@ describe('gladmusic file', () => {
     )
   })
 
+  it('music parse opens a bar of 1,024 events and names the bar of one more', () => {
+    const doc = newScore()
+    const sixtyFourths = (voices: number) =>
+      Array.from({ length: voices * 64 }, (_, i) => ({
+        pitch: 60,
+        dur: { base: 64 as const },
+        ...(i >= 64 ? { voice: (Math.floor(i / 64) + 1) as 2 } : {}),
+      }))
+    doc.sections[0]!.bars[1]!.notes.melody = sixtyFourths(5)
+    expect(parseMusicFile(serialize(doc)).sections[0]!.bars[1]!.notes.melody).toHaveLength(320)
+    const long = doc.sections[0]!.bars[1]!
+    long.partial = 16 * 192
+    long.notes.melody = Array.from({ length: 1024 }, () => ({ pitch: 60, dur: { base: 64 } }))
+    expect(() => parseMusicFile(serialize(doc))).not.toThrow()
+    long.notes.melody.push({ pitch: 60, dur: { base: 64 } })
+    expect(() => parseMusicFile(serialize(doc))).toThrow('sections[0].bars[1].notes.melody')
+  })
+
   it('opens a score whose bars are not full, for check to report', () => {
     const doc = sample()
     doc.sections[1]!.bars[0]!.notes.melody!.pop()

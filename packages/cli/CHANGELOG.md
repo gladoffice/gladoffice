@@ -9,6 +9,11 @@
 - An argument that starts with one dash (`-f`) is a usage error (`unknown_option`, exit 1); it was ignored, so a command could write over its input. `-h`, a lone `-`, a negative number as an option's value and everything after `--` work as before.
 - `sheet read` and `sheet check` refuse `--out` (`invalid_argument`, exit 1); they ignored it and wrote no file.
 - Map ops (`design apply`, MCP `design_apply`) take only what a saved map keeps and `design apply` accepts: `addMapRoute` and `setMapRoute` `delay` at most 10,000 ms (was 20,000); `addMapCameraMove` `at` and `duration` at most 20,000 ms (were 600,000 and 60,000), a move that would end after 20,000 ms refused, and no `on-twos` or `on-threes` easing; `setMapCamera` and `addMapCameraMove` `zoom` at most 100 (was 1,000); `setMapValues` numbers between −10¹⁵ and 10¹⁵.
+- API version 2. Ops refuse input whose result a file cannot hold:
+  - `addChart` and `setChartData` (`design apply`, MCP `design_apply`): more than 1,000 `categories`, more than 255 `series`, or a `title` or other name of more than 500 characters. Such a chart was saved, but the rest of its data or text was gone when the file was opened.
+  - `setEffects`: a `glow` size or `softEdge` over 500 px, or a `reflection` distance over 2,000 px. The effect was gone when the file was opened.
+  - Also in `design apply`: `insets` or `columnGap` over 2,000 px, `numberStart` over 32,767, a `bulletChar` of more than one character and a section name of more than 500 characters, which were gone when the file was opened; and QR code text over 2,331 bytes, which failed without a reason.
+  - `setBar` (`music apply`, MCP `music_apply`): a `partial` of 1 or 2 ticks; the least is 3, a 64th. The op was accepted, but the score could not be saved.
 - `docs read` (MCP `docs_read`): a block's text marks tracked changes, `[+inserted+]` and `[-deleted-]`; it ran the deleted and inserted text together.
 - `music render --out x.png` writes the PDF's pages, one PNG a page at 2× the paper in points (1190 × 1682 px on A4, 1224 × 1584 px on Letter), instead of one tall image: a score of one page writes `x.png`, a longer one `x-1.png`, `x-2.png`, … beside it, `output_path` names `x-1.png`, and `detail.files` lists every file written (`detail.pages` the score's pages). Files of an earlier, longer render are not removed.
 - `sheet read --json` and MCP `sheet_read`: `detail.features.conditionalFormats` lists each rule as `{ range, type, operator?, formulas?, text?, colors?, iconSet?, style? }` (`style` in the words `--formats` uses); it was the number of rules (now its `length`).
@@ -302,6 +307,9 @@
 
 ### Changed
 
+- `design` commands and MCP `design_*` tools that write a `.glad` file warn with `value_reset` when the document holds a value the format cannot: the file is written as it will open. A font family may have any character a font names itself with (`Rock & Roll`, `M+ 1p`).
+- `music apply` (MCP `music_apply`) reads the bars a batch changed back at its end and refuses the op that left one a score cannot hold, under its own index. A two-note tremolo that loses its second note becomes a plain note, and the summary says so. `setLyrics` spreads a line of more than 40 characters without spaces over the notes instead of refusing it.
+- An export to PowerPoint scales a design under 1 in or over 56 in a side as a whole, as PowerPoint opens no other size; a page over 56 times as long as wide is refused.
 - `docs read` (MCP `docs_read`) marks a tracked move in a caption or another field paragraph as it does elsewhere, `[-…-]` where the text was and `[+…+]` where it is; it ran the two together.
 - `setup` prints the file and the entry to add when an agent's config holds comments or an error, and with `--remove` the file to take it out of; the text said only `Cursor manual`.
 - `sheet read` (MCP `sheet_read`) without a range says when a sheet is wider than the 100 columns it reads: `detail.columnsShown`, `columnsTotal` and the `--range` of the rest in `detail.note`; the summary of `--where` and `--stats` says how many columns and rows its count covers (`0 error cells in 100 of 120 columns`). `--cols` reads as far as the last column it names.

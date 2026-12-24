@@ -43,7 +43,9 @@ of the other voice stays inside the drawing`). A staff of one voice keeps its re
   length. Changes show cancelling key naturals and the new time signature; a pickup
   reserves proportionally less rhythmic space and does not introduce a time signature,
   except the piece's opening pickup, which carries it as printed scores do (the full bar
-  after it then shows none; trial, 2026-12-11).
+  after it then shows none; trial, 2026-12-11). A bar is never narrower than its noteheads
+  with the accidentals they show, so dense chords stay inside it (`music layout: a bar is wide
+enough for the accidentals of its chords`).
   Tempo marks use quarter-note BPM, printed only where the tempo changes in a way a player
   needs (trial, 2026-12-11): a written tempo (a bar's `tempo` or a mid-bar `tempoAt`) shows
   when it differs from the last tempo shown by at least 8 % and holds for at least a bar
@@ -1132,8 +1134,9 @@ text, syllabic, extend}` when the syllable changed (its text, `syllabic` or `ext
   underscore marks the previous syllable: a hyphen makes it `begin`/`middle`, so a word's
   last syllable (`end`) becomes `middle` again, an underscore sets its `extend`; "previous" is the nearest earlier sung note with a
   syllable in the verse). Moving on past the last sung note of the track, or Shift+Tab
-  in its first bar, stays on that note. Text longer than 40 characters is cut to 40 (the
-  model's limit).
+  in its first bar, stays on that note. Text longer than 40 characters (the
+  model's limit, a line of Chinese for instance) is not cut: it is written as a pasted line,
+  spread over the notes from this one (format-ops.md, `setLyrics`).
   The keys that pick an input method candidate (Chinese, Japanese, Korean) only pick it:
   while composing, and Safari's commit key after it (`isComposing` false, `keyCode` 229),
   Enter and Space neither end the syllable nor move the field.

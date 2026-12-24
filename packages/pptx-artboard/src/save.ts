@@ -53,6 +53,7 @@ import { writeDefaultShape } from './defaults'
 import { writeGuides } from './guides'
 import { writeCustomShows } from './custom-shows'
 import { writeShowAnimation, writeShowLoop } from './show-props'
+import { inSlideSize } from './slide-size'
 import { emu } from './units'
 import {
   canonicalMediaTargetXml,
@@ -101,6 +102,8 @@ export async function savePptxOnto(
   base: PptxBase,
   options: { loadImage?: LoadImage } = {},
 ): Promise<{ bytes: Uint8Array; notice: ExportNotice[]; source: PptxSource }> {
+  doc = inSlideSize(doc)
+  base = { ...base, snapshot: inSlideSize(base.snapshot) }
   const load = options.loadImage ?? loadDataUrl
   const notice: ExportNotice[] = []
   let opened = await openPptx(base.bytes)

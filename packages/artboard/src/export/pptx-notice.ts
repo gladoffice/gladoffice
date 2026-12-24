@@ -6,6 +6,14 @@
 // same: exports/design.ts).
 import { t } from '../i18n'
 
+/** The notice of a `.glad` save or export: the values the file cannot hold (design.md, Resets are named). */
+export const gladLossNotice = (resets: readonly string[]): string | null =>
+  resets.length
+    ? t('Left out or reset, as the .glad format cannot hold them (values): {count}', {
+        count: resets.length,
+      })
+    : null
+
 export function pptxLossNotice(
   skipped: number,
   effects: readonly string[] = [],

@@ -12,6 +12,7 @@
     fillChartData,
     isPie,
     parseChartNumber,
+    fitsChart,
     resizeChartData,
   } from '../../chart/data'
   import { mayHoldTable } from '../../slides/paste-route'
@@ -54,7 +55,8 @@
   const fillFrom = async (html: string, text: string) => {
     const { tableFromClipboard } = await import('../../slides/paste-table')
     const grid = tableFromClipboard(html, text)?.map((row) => row.map((c) => c.text))
-    if (!grid || !fillChartData(draft, grid)) toast(t('No table on the clipboard'))
+    if (grid && !fitsChart(grid)) toast(t('A chart holds at most 1,000 categories and 255 series'))
+    else if (!grid || !fillChartData(draft, grid)) toast(t('No table on the clipboard'))
   }
   const pasteData = async () => {
     let html = ''

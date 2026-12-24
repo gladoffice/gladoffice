@@ -11,7 +11,6 @@ import { basename } from 'node:path'
 import { unzipSync } from 'fflate'
 import { PNG } from 'pngjs'
 import { exportsToSlides } from '@gladoffice/artboard/export/formats'
-import { writeGlad } from '@gladoffice/artboard/export/glad-package'
 import { shownPages } from '@gladoffice/artboard/export/print'
 import { resolveKind } from '@gladoffice/artboard/export/html/kind'
 import { missingAlt, missingAltList } from '@gladoffice/artboard/export/html/missing-alt'
@@ -22,6 +21,7 @@ import { flagBool, flagString } from '../args'
 import { resolveOutput } from '../fs'
 import type { CommandContext } from '../registry'
 import { CliError, EXIT } from '../result'
+import { serializeDesign } from '../formats/design'
 import { missingFontWarning, type FontReport } from '../formats/design-fonts'
 import { designToHyperFrames, openDesign, openPresentation } from '../formats/design-render'
 import { headlessExport } from '../formats/headless-export'
@@ -447,7 +447,7 @@ async function projectFile({ input, ctx }: ExportCall): Promise<Produced> {
       suggestion: 'open the deck in the GladOffice app and save it as a project file there',
     })
   return {
-    bytes: await writeGlad(doc),
+    bytes: await serializeDesign(doc),
     detail: { format: 'glad', kind: doc.kind, pages: doc.pages.length },
   }
 }

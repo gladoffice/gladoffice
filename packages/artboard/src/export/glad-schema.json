@@ -3776,11 +3776,11 @@
           "properties": {
             "major": {
               "type": "string",
-              "pattern": "^[\\p{L}\\p{N}\\p{M} _.-]{1,100}$"
+              "pattern": "^[^\\p{C}\\p{Zl}\\p{Zp}\"\\\\,:;{}<>]{1,100}$"
             },
             "minor": {
               "type": "string",
-              "pattern": "^[\\p{L}\\p{N}\\p{M} _.-]{1,100}$"
+              "pattern": "^[^\\p{C}\\p{Zl}\\p{Zp}\"\\\\,:;{}<>]{1,100}$"
             }
           }
         }
@@ -5852,7 +5852,7 @@
             },
             "fontFamily": {
               "type": "string",
-              "pattern": "^[\\p{L}\\p{N}\\p{M} _.-]{1,100}$"
+              "pattern": "^[^\\p{C}\\p{Zl}\\p{Zp}\"\\\\,:;{}<>]{1,100}$"
             },
             "background": {
               "type": "string",
@@ -6547,7 +6547,7 @@
         },
         "fontFamily": {
           "type": "string",
-          "pattern": "^[\\p{L}\\p{N}\\p{M} _.-]{1,100}$"
+          "pattern": "^[^\\p{C}\\p{Zl}\\p{Zp}\"\\\\,:;{}<>]{1,100}$"
         },
         "fontSize": {
           "type": "number",
@@ -9835,7 +9835,7 @@
         },
         "fontFamily": {
           "type": "string",
-          "pattern": "^[\\p{L}\\p{N}\\p{M} _.-]{1,100}$"
+          "pattern": "^[^\\p{C}\\p{Zl}\\p{Zp}\"\\\\,:;{}<>]{1,100}$"
         },
         "fontSize": {
           "type": "number",
@@ -9971,7 +9971,7 @@
                                 },
                                 "fontFamily": {
                                   "type": "string",
-                                  "pattern": "^[\\p{L}\\p{N}\\p{M} _.-]{1,100}$"
+                                  "pattern": "^[^\\p{C}\\p{Zl}\\p{Zp}\"\\\\,:;{}<>]{1,100}$"
                                 },
                                 "fontSize": {
                                   "type": "number",
@@ -10504,7 +10504,7 @@
         },
         "fontFamily": {
           "type": "string",
-          "pattern": "^[\\p{L}\\p{N}\\p{M} _.-]{1,100}$"
+          "pattern": "^[^\\p{C}\\p{Zl}\\p{Zp}\"\\\\,:;{}<>]{1,100}$"
         },
         "fontScale": {
           "type": "number",
@@ -10679,7 +10679,7 @@
                     },
                     "fontFamily": {
                       "type": "string",
-                      "pattern": "^[\\p{L}\\p{N}\\p{M} _.-]{1,100}$"
+                      "pattern": "^[^\\p{C}\\p{Zl}\\p{Zp}\"\\\\,:;{}<>]{1,100}$"
                     },
                     "fontSize": {
                       "type": "number",

@@ -1546,6 +1546,11 @@ export default {
   Calligraphy: 'קליגרפיה',
   Decorative: 'דקורטיבי',
   // ── export notices (docs/spec/fonts.md, Exports)
+  'This text is too long for a QR code': 'הטקסט הזה ארוך מדי לקוד QR',
+  'A chart holds at most 1,000 categories and 255 series':
+    'תרשים יכול להכיל עד 1,000 קטגוריות ו-255 סדרות',
+  'Left out or reset, as the .glad format cannot hold them (values): {count}':
+    'ערכים שהושמטו או אופסו כי הפורמט .glad לא יכול להכיל אותם: {count}',
   'Exported. Not embedded, so other devices may show another font: {fonts}':
     'הייצוא הושלם. הגופנים הבאים לא הוטמעו, ולכן ייתכן שיוחלפו בגופן אחר במכשירים אחרים: {fonts}',
   'Exported. Text in {fonts} is part of the page image, not selectable text':

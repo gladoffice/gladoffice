@@ -10,7 +10,8 @@
   } from '../../types'
   import { t } from '../../i18n'
   import { ICON_WEIGHT_LABELS, iconMarkup } from '../../icons/library'
-  import { refreshGenerated } from '../../utils/generated'
+  import { fitsQr, refreshGenerated } from '../../utils/generated'
+  import { toast } from '../overlays.svelte'
   import ColorPickerPopover from '../pickers/ColorPickerPopover.svelte'
   import GestureSlider from '../ui/GestureSlider.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
@@ -51,7 +52,8 @@
 
   const commit = () => {
     const next = draft.trim()
-    if (next && next !== qrText) edit({ text: next })
+    if (!fitsQr(next)) toast(t('This text is too long for a QR code'))
+    else if (next && next !== qrText) edit({ text: next })
     else draft = qrText
   }
 </script>
