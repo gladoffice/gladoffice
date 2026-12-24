@@ -730,8 +730,6 @@ export function createAnnotation(
   }
 }
 
-const XHTML = '<?xml version="1.0"?><body xmlns="http://www.w3.org/1999/xhtml">';
-
 export function updateAnnotation(
   doc: PdfDocument,
   pageIndex: number,
@@ -745,8 +743,8 @@ export function updateAnnotation(
       setStr(doc, annot, 'Contents', patch.contents);
       // the formatted copy of the text, which viewers show, would keep the old words
       const text = escapeText(patch.contents).replace(/\r\n?|\n/g, '</p><p>');
-      if (m.FPDFAnnot_HasKey(annot, 'RC'))
-        setStr(doc, annot, 'RC', `${XHTML}<p>${text}</p></body>`);
+      const rich = `<body xmlns="http://www.w3.org/1999/xhtml"><p>${text}</p></body>`;
+      if (m.FPDFAnnot_HasKey(annot, 'RC')) setStr(doc, annot, 'RC', rich);
     }
     if (patch.author !== undefined) setStr(doc, annot, 'T', patch.author);
     if (patch.subject !== undefined) setStr(doc, annot, 'Subj', patch.subject);

@@ -67,8 +67,7 @@ const escaped = (text: string) => text.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
 export function wholeWords(terms: Iterable<string>): RegExp {
   const letter = String.raw`(?![\p{sc=Han}\p{sc=Hira}\p{sc=Kana}\p{sc=Hang}\p{sc=Thai}\p{sc=Laoo}\p{sc=Khmr}\p{sc=Mymr}])[\p{L}\p{M}\p{N}]`;
   const edge = `(?<!${letter}(?=${letter}))`;
-  const any = [...terms].map(escaped).join('|') || '(?!)';
-  return new RegExp(`${edge}(?:${any})${edge}`, 'u');
+  return new RegExp(`${edge}(?:${[...terms].map(escaped).join('|') || '(?!)'})${edge}`, 'u');
 }
 
 export async function findTextPlaces(

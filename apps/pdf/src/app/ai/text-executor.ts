@@ -188,8 +188,7 @@ export async function executePdfRedaction(
     async (bytes) => {
       try {
         let output = bytes;
-        for (const operation of operations) {
-          const { index, find } = operation;
+        for (const { index, find } of operations) {
           const done = await redactExactText(output, index, find, password, encodeJpeg);
           output = done.bytes;
           if (done.picture) pictures.add(index + 1);

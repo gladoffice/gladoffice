@@ -264,9 +264,8 @@ function removeSensitiveAnnotations(
         const texts = ['Contents', 'RC', 'T', 'Subj', 'TU', 'V', 'DV', 'RV'].map((key) =>
           read((b, l) => m.FPDFAnnot_GetStringValue(a, key, b, l)),
         );
-        let name = '';
+        const name = field && read((b, l) => m.FPDFAnnot_GetFormFieldName(doc.form, a, b, l));
         if (field) {
-          name = read((b, l) => m.FPDFAnnot_GetFormFieldName(doc.form, a, b, l));
           texts.push(read((b, l) => m.EPDFAnnot_GetFormFieldRawValue(doc.form, a, b, l)));
           texts.push(read((b, l) => m.FPDFAnnot_GetFormFieldAlternateName(doc.form, a, b, l)));
           for (let k = 0; k < m.FPDFAnnot_GetOptionCount(doc.form, a); k++)
