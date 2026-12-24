@@ -182,7 +182,9 @@ copy and closing stops the worker` (`tests/app/page-mirror.test.ts`).
   - A typed character that no font has refuses the change with the message that names the font
     problem (the CLI and MCP name the characters); text the file already had shows `?` for it.
   - A font that cannot be downloaded refuses the change with the connection message. The field
-    is never left empty.
+    is not left empty.
+  - Open: a field whose `/DA` names a font the form does not define stays empty in every script,
+    Latin too, because PDFium draws no text in it.
   - Acceptance (`apps/pdf/tests/engine/form-text.test.ts`): `a Japanese value shows in a text
 field` (and Polish and Cyrillic, Arabic, Hebrew, Thai, Korean), `joined letters take their
 shapes and right-to-left text runs from the right`, `long text wraps in a multi-line field,
