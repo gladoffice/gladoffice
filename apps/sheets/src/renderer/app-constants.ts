@@ -186,6 +186,8 @@ export const FILTER_COMMAND_PATTERN =
 export const REFILTER_COMMAND_PATTERN = new RegExp(
   `${FILTER_COMMAND_PATTERN.source}|^sheet\\.command\\.((insert|remove)-(row|col)-by-range|move-range|move-rows|remove-sheet)$`,
 )
+/// The panel of a table's own button: the save reads the sheet's filter only, not this one.
+export const SET_TABLE_FILTER_COMMAND = 'sheet.command.set-table-filter'
 // Sheet management is journaled and replayed at save time. Renames rewrite
 // qualified references file-side; adds create blank parts; removals fail
 // closed when referenced.

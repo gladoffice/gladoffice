@@ -78,8 +78,21 @@ the format of its neighbour, not the colour a rule shows`.
 
 - It cannot be changed yet, as a save does not write it. The panel's Confirm says so in a notice; a
   line at the foot of the window alone looked as if filtering were broken.
-- Acceptance (unit, `apps/sheets/tests/table-filter-notice.test.ts`): `a filter of a file's table
-that cannot be changed says so where it is seen`.
+- Only a sheet's first table shares the sheet's filter. The button of every other table, and of one
+  made since the file was opened, is that of Univer's tables, whose choice no save reads: until
+  2026-12-24 it hid rows that came back with the file. It is refused in the same words.
+- Acceptance (unit): `a filter of a file's table that cannot be changed says so where it is seen`
+  (`apps/sheets/tests/table-filter-notice.test.ts`), `a choice in the button of a table that no save
+writes is refused where it is made` (`apps/sheets/tests/table-filter-choice.test.ts`).
+
+### Statistics in the status bar
+
+- Selected numbers show Average, Count and Sum, or whichever statistics are ticked in the status
+  bar's menu. Univer shows all but Count only when it is told how many of the cells are numbers, so
+  the ticks choose among what it would show and never take a value from it; until 2026-12-24 the
+  number was withheld unless Numerical Count was ticked, and only Count appeared.
+- Acceptance (unit, `apps/sheets/tests/status-bar-stats.test.ts`): `three numbers show the ticked
+statistics, whichever they are`.
 
 ### A new PivotTable
 
@@ -92,4 +105,4 @@ that cannot be changed says so where it is seen`.
 `e2e/web/sheets-screen.spec.ts`: `Page Break Preview shows the pages of a landscape file and
 follows a filter`, `Find and Replace All find an accent stored as its own character`, `Paste
 says that the browser refuses the clipboard, and pastes nothing`, `a sheet renamed quickly at its
-tab is not left in a drag`.
+tab is not left in a drag`, `selected numbers show Average, Count and Sum in the status bar`.

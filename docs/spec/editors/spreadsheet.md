@@ -2001,10 +2001,19 @@ user's reach the print, but not with fit to pages`.
     the relationship its own `<sheet>` names, never another relationship to the same part,
     and a part a tab names as another kind is no worksheet for any pass (Codex review 15). Sheet renames are by name by nature. Each target becomes a part path through
     `@gladoffice/platform/part-path` and is matched to a ZIP entry as Open Packaging
-    Conventions match part names, without regard to letter case. Two `officeDocument`
-    relationships, two relationships with one `Id`, a target that does not decode or
-    climbs out of the package, a missing entry or two entries that differ only in case
-    refuse the save, naming the part; no part keeps its values silently.
+    Conventions match part names, without regard to letter case. A `..` above the root is
+    dropped (RFC 3986, 5.2.4), as Office and LibreOffice read it: LibreOffice writes
+    `../customXml/item1.xml` into `_rels/.rels`, which names `/customXml/item1.xml`. So no
+    target leads out of the package. Two `officeDocument` relationships or two relationships
+    with one `Id` refuse the save. So does the relationship of the workbook, a sheet or the
+    cell metadata whose target names no part (a URL, a malformed escape), a missing entry or
+    two entries that differ only in case; no part keeps its values silently. A relationship
+    the save has no need of never refuses it, whatever its target, and is written as it
+    stands. Tests: `packages/platform/tests/part-path.test.ts` › `a step above the root is
+dropped, as RFC 3986 reads it, so no path leaves the package`;
+    `packages/xlsx-gateway/tests/workbook-parts.test.ts` › `a relationship the save does not
+need never refuses it, and stays as it is`, `a workbook, a worksheet or the cell metadata
+whose target names no part refuses`.
   - **Large worksheets (Codex review 12):** a worksheet too large to read whole (past the
     engine's 64 MiB entry limit) is saved as before this feature: the streaming planner
     writes the edited rows and the removal pass leaves the part alone, its stored values
