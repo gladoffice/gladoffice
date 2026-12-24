@@ -299,7 +299,7 @@ the formula plugin`, `Univer's own dispose still leaves the progress timer that 
     Excel, `#REF!` in Univer; `VAR.P` over a hidden-row `AGGREGATE` (functions-excel-2010.xlsx
     M22) differs from Excel in the 16th digit, visible only to `ROUND(…,12)`.
   - IronCalc (the CLI and the recalculation overlay) counts `TODAY` and `NOW` in the computer's
-    time zone (`today_and_now_are_in_the_given_time_zone`, `recalc.rs`).
+    time zone (`today_and_now_are_in_the_given_time_zone`, `recalc_tests.rs`).
   - IronCalc still answers `#VALUE!` for 3D
     references and for `OFFSET` with a negative height or width, `#REF!` for `INDIRECT`
     of a defined name and for a quoted reference to another workbook (the file's
@@ -1017,8 +1017,9 @@ notice`, `names at most eight cells, then how many more`; E2E
     `print-html.ts` page.
   - Insert › Screenshot through the browser's screen capture.
   - First step (done): xlsm opens and saves as xlsm; xls, xlsb and ods open
-    as new xlsx copies (the engine's calamine converter: values, formulas and date
-    formats), so the first save asks where and the original stays as it is. `.csv`
+    as new xlsx copies (the engine's own converter: values, formulas and date formats; of
+    an xls also its cell formats, column widths, row heights, merged cells and pictures, of
+    an ods the same without pictures, with the page's margins, header and footer), so the first save asks where and the original stays as it is. `.csv`
     opens in Sheets, not Code & Text. (Where the
     office converter writes them, xls and ods now open as themselves; below.)
   - Acceptance: `xls opens as a converted workbook that saves as xlsx`,
@@ -1149,7 +1150,7 @@ a delimited warning` and the same for conditional formatting, a validation rule 
       screen does not cover the box. Cancel fails the opening with "The workbook
       conversion was cancelled." in the interface language. Where the converter cannot
       run (not deployed, the page not cross-origin isolated) the file opens through the
-      engine's calamine converter as before (values, formulas, date formats) as a new
+      engine's own converter (what it carries: above, First step) as a new
       xlsx copy, without an error, and `.xls` and `.ods` are not offered for saving. A
       converter that is only not downloaded yet, with no connection, fails the opening and
       says so (architecture.md, The converter): bare values would lose the formatting without
@@ -1435,8 +1436,7 @@ MiB and decodes the whole file with it` (`csv-import.test.ts`); unit
       `xls_formulas_with_unknown_functions_or_references_past_iv65536_are_dropped`;
       `apps/sheets/tests/bridge-engine.test.ts`: `an imported ods keeps its formulas in
 Excel syntax, and they recalculate`. Left for Beta: xls formulas calamine does not
-      expose at all (most of them; values only), and ods number formats beyond dates
-      and times.
+      expose at all (most of them; values only).
     - A chart sheet (`xl/chartsheets/`) opens as a tab showing its chart, marked
       `chartSheet` in the sheet metadata. It has no cells: the grid refuses to edit
       one ("This is a chart sheet — its cells cannot be edited."), the save plan refuses
@@ -1630,7 +1630,7 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
 filter resizes none`); a picture then reads its bytes again and the print waits for them, 15
       seconds at most (`print-visuals.test.ts`, `a print waits for a picture that is still loading,
 but not for ever`). A picture set to move but not size with the cells shrinks too, unlike in
-      Excel: the engine does not read that setting yet. A print area of hidden cells alone gets no page; with nothing left, Print
+      Excel: a frame is measured by the lines under it, not by the size it had when they showed. A print area of hidden cells alone gets no page; with nothing left, Print
       says there is nothing to print, and Export HTML writes the sheet's heading without a
       table. The 50,000-cell limit counts only the cells that print, for Export HTML too. Export CSV, Export TSV and
       Save As CSV, TSV or JSON keep hidden rows and columns, as Excel's CSV does: they carry
@@ -2291,11 +2291,16 @@ stale cache sidecar converts without values`; (`packages/cli/tests/xlsx-write-on
     editor refuses the copy with the reason the save would give (`sheetCopyProblem`,
     `src/glad/sheet-copy.ts` in the gateway). A copy shows its charts, pictures and shapes once
     saved and reopened, as the file has them, and the editor says so
-    (`packages/xlsx-gateway/tests/sheet-copy.test.ts`). What the reader does not show yet, no save loses
-    (`src/glad/unread-parts.ts` in the gateway): a full list of validation rules is refused
-    for a sheet with extended (x14) rules, and a new rule that names another sheet is written
-    in the plain form
-    (`refuses to replace rules it could not show, and keeps them when rules are added`).
+    (`packages/xlsx-gateway/tests/sheet-copy.test.ts`). Validation rules in Excel's
+    extended (x14) form are shown and edited like the plain ones, and a rule that names another
+    sheet is written in that form
+    (`an extended validation rule is read, edited and read again`). A list whose source is a
+    table's column, or a name for one, shows the column's cells and is written back in the
+    file's words, so it goes on growing with the table; a list changed to other cells, or whose
+    name is gone, is written as its cells
+    (`a list that names a table column is written back by its name`). A data bar with extended
+    settings is not moved to other cells, where they would not follow
+    (`packages/xlsx-gateway/tests/linked-rules.test.ts`).
     Order of a sheet's elements: Excel repairs a sheet part whose elements stand in another
     order than the schema's, so one function (`placeSheetChild`, `src/glad/sheet-children.ts`)
     puts every new one in its place among the sheet's own, by the order table of
@@ -2921,6 +2926,25 @@ saves its drawing and undoes`;
   `a thread and its replies follow the cell of its note`,
   `notes that only moved keep their fonts, their box and that they are shown`,
   `a removed note goes with its box and leaves the other one as it was`.
+- **Filters.** The grid shows a filter's values and conditions. A criterion of the file it has no
+  form for (date groups, top 10, dynamic, colour and icon ones) stays in the grid's filter as the file
+  writes it, with its column. Setting or clearing that column's filter, clearing the whole filter or
+  taking it off removes it, and Undo brings it back; until then every save writes it. The rows the
+  file hides stand until a filter is set, cleared, applied again or moved; from then on each
+  column's test is asked of the cell's present value, and a row is hidden when one says no
+  (`file-criteria.ts`). A date group, a month and a quarter compare the parts of the date (from 1904
+  where the workbook counts so), and a listed number is found in the
+  notation of whoever saved the file (`4,00` is `4.00`). A condition such as greater than "Apple"
+  compares texts in the order Sort has (Region formats); Univer lets none through. Top 10, averages and
+  spans such as this week keep the limits the file holds: a changed cell or another column does not
+  count them again, and neither does applying the filter again. Rows hidden by a colour, icon or
+  unknown criterion are shown at that first change, while the criterion stays in the file, where
+  Excel applies it again. A row hidden by hand stays hidden when the filter changes, moves, is taken
+  off or goes with its header. The sort and the hidden buttons are kept by the save, while a filter
+  covers the same cells (`keepFilterParts`), also when it was dragged elsewhere with them: one taken
+  off and set again over the same cells has them back, though neither hides a row. A table's filter cannot
+  be changed in the editor. Acceptance: `filter-kept-criteria.test.ts`; Rust:
+  `a_filters_unshown_criteria_come_as_the_file_writes_them`.
 - **What moves with rows and columns.** A conditional format, validation, note, filter or
   name of the file stays the file's until the user edits it: rows or columns inserted, deleted
   or dragged are no edit of it. The save moves the file's own (its formulas, Excel 2010 rules,

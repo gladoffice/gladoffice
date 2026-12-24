@@ -76,7 +76,7 @@ export async function readWorkbookMeta(source: Buffer | EntrySource): Promise<Wo
     const filtered = /\bref="([^"]+)"/.exec(filter ?? '')?.[1]
     states.set(sheet.name, {
       conditionalFormats: (xml.match(/<conditionalFormatting\b/g) ?? []).length,
-      dataValidations: (xml.match(/<dataValidation\b/g) ?? []).length,
+      validated: /dataValidation\b/.test(xml),
       autoFilter: filtered
         ? { range: parseRange(filtered), hasCriteria: /<filterColumn\b/.test(filter!) }
         : null,

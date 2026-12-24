@@ -12,15 +12,14 @@ import { UniverDataValidationPlugin } from '@univerjs/data-validation'
 import { UniverSheetsDataValidationPlugin } from '@univerjs/sheets-data-validation'
 import { UniverSheetsNotePlugin } from '@univerjs/preset-sheets-note'
 import { UniverSheetsFilterPlugin } from '@univerjs/sheets-filter'
+import { UniverSheetsNumfmtPlugin } from '@univerjs/sheets-numfmt'
 import { UniverSheetsTablePlugin } from '@univerjs/sheets-table'
 import type { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { strFromU8, strToU8, zipSync } from 'fflate'
 import { vi } from 'vitest'
 import { handleSave } from '../../src/renderer/save-actions'
 import { applyDefinedNames, applyWorkbookNotes } from '../../src/renderer/univer-sync'
-import { applyConditionalRules } from '../../src/renderer/univer-sync/conditional-format'
-import { applyDataValidations } from '../../src/renderer/univer-sync/data-validation'
-import { applySheetFilter } from '../../src/renderer/univer-sync/filters'
+import { installDecorations } from '../../src/renderer/univer-sync/decorations'
 import { applyRowProperties } from '../../src/renderer/univer-sync/row-properties'
 import { journalSuppression } from '../../src/renderer/univer-state'
 import {
@@ -108,6 +107,7 @@ export async function editWorkbook(
   }
   const read = engine.read_range(meta.sessionId, sheet.id, range) as WorkbookRangeResult
   const f = ribbonOpsFixture(true, (univer: Univer) => {
+    univer.registerPlugin(UniverSheetsNumfmtPlugin)
     univer.registerPlugin(UniverSheetsNotePlugin)
     univer.registerPlugin(UniverSheetsFilterPlugin)
     univer.registerPlugin(UniverSheetsConditionalFormattingPlugin)
@@ -124,6 +124,7 @@ export async function editWorkbook(
   Object.assign(state.file, {
     sessionId: '11111111-1111-4111-8111-111111111111',
     dxfStyles: meta.dxfStyles,
+    date1904: meta.date1904,
     definedNames: meta.definedNames ?? [],
   })
   Object.assign(state.file.sheets[0]!, sheet, { id: 'data' })
@@ -155,9 +156,7 @@ export async function editWorkbook(
   for (const applied of [state.appliedCfSheets, state.appliedDvSheets, state.appliedFilterSheets])
     applied.delete('data')
   if (rows) applyRowProperties(f.runtime, worksheet, state, 'data', read.rows)
-  await applyConditionalRules(worksheet, state, 'data', read.conditionalRules)
-  applyDataValidations(f.runtime, state, 'data', read.dataValidations)
-  applySheetFilter(f.runtime, worksheet, state, 'data', read.autoFilter, read.autoFilterColumns)
+  await installDecorations(f.runtime, worksheet, state, 'data', read)
   applyDefinedNames(f.runtime, state.file, state)
   applyWorkbookNotes(f.runtime, state.file)
   for (const [index, table] of sheet.tables.entries()) {

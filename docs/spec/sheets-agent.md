@@ -354,7 +354,11 @@ From the documents-and-sheets trial (2026-12-11). No feature switch: these fix e
   captions in the header row), `firstDataRow` is the number of header rows and
   `firstDataCol` the number of row-label columns. With one row field (compact layout) the
   definition carries `rowHeaderCaption` and `colHeaderCaption` with the field names, so Excel
-  shows the same words where it would say Row Labels and Column Labels.
+  shows the same words where it would say Row Labels and Column Labels. Report filters
+  (`pageFields`) stand above the body: from the target cell on a row each (the field, then
+  the chosen item or `(All)`), then a blank row; `<location>` stays the body alone, and all
+  of it must fit beside the source and other pivots (`placePivot`,
+  `packages/xlsx-gateway/src/glad/pivot-place.ts`, for the editor and the CLI).
 - **Pivot number format.** A value's `numFmt` is applied to every value cell of the pivot,
   grand totals included, with or without a column field. The pivot's data field names the
   same format: a built-in one by its id, any other by the `<numFmt>` it adds to
@@ -414,6 +418,7 @@ Acceptance (test names):
 - `packages/xlsx-gateway/tests/pivot-layout-excel.test.ts › a pivot with a column field has
 the caption row Excel writes`, `the location and first rows match the baked cells`.
 - `packages/cli/tests/xlsx-trial-ops.test.ts › addPivot writes cells a refresh does not move`,
+  `addPivot puts its report filters above the body`,
   `addPivot applies numFmt to every value cell`, `addPivot and listRef take a sheet-qualified
 range`, `a malformed range is refused in words`, `addPivot rides with column widths and
 names the op that moves rows`, `sheet not found and unknown ops suggest the closest name`,

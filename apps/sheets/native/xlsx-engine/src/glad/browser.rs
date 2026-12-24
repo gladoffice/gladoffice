@@ -1,21 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Byte-only archive operations for the browser's dedicated worker.
 //!
-//! `open_archive` runs the full decompression-bomb check once, when a
+//! `check_package` runs the full decompression-bomb check once, when a
 //! workbook is opened for parsing. The archive commands that follow
 //! (manifest, entry reads, scans, save) get the workbook bytes from the
 //! caller again; they parse only the central directory and inflate only the
 //! entries they were asked for, each bounded by its declared size.
-use crate::{SidecarError, archive, source_file::SourceFile};
+use super::entry_scan;
+use crate::{SidecarError, archive};
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use std::io::{Cursor, Read, Seek, Write};
-use std::sync::Arc;
 use zip::{CompressionMethod, ZipArchive, ZipWriter, write::SimpleFileOptions};
 
-#[path = "part_stream.rs"]
-pub(crate) mod part_stream;
-pub use part_stream::{BytePatch, PartPatch, SheetRows};
+use super::part_stream;
+pub use super::part_stream::{BytePatch, PartPatch, SheetRows};
 
 /// Workbooks live in worker memory, so inputs are bounded.
 pub const MAX_WORKBOOK_BYTES: usize = 128 * 1024 * 1024;
@@ -29,48 +28,22 @@ pub struct BytesEntry {
     pub bytes: Vec<u8>,
 }
 
-/// Opens a workbook for the shared parsers: the central-directory checks plus
-/// the actual decoded length of every entry, because declared ZIP sizes alone
-/// cannot stop an under-declared DEFLATE bomb. Large worksheet metadata is kept
-/// for the opening readers, then released with the returned map.
-pub fn open_archive(
-    bytes: Arc<[u8]>,
-    generated: bool,
-) -> Result<
-    (
-        ZipArchive<SourceFile>,
-        std::collections::HashMap<String, SheetRows>,
-    ),
-    SidecarError,
-> {
-    if !generated {
-        check_input_size(bytes.len())?;
-    }
-    let mut zip = ZipArchive::new(SourceFile::new(bytes))?;
-    check_central_directory(&mut zip, generated)?;
-    let mut metadata = std::collections::HashMap::new();
+/// The checks before the shared parsers read a workbook: those of its central directory, and
+/// the actual decoded length of every entry, because declared ZIP sizes alone cannot stop an
+/// under-declared DEFLATE bomb. No event of an XML part may ask for an unsafe buffer.
+pub(crate) fn check_package(bytes: &[u8], generated: bool) -> Result<(), SidecarError> {
+    let mut zip = archive_of(bytes, generated)?;
     for i in 0..zip.len() {
         let mut entry = zip.by_index(i)?;
         let declared = entry.size();
-        let name = entry.name()?.into_owned();
-        if declared > MAX_ENTRY_BYTES
-            && name.rsplit('.').next().is_some_and(|extension| {
-                extension.eq_ignore_ascii_case("xml") || extension.eq_ignore_ascii_case("rels")
-            })
-        {
-            let worksheet = crate::archive::canonical_entry_name(&name).is_some_and(|path| {
-                let path = path.to_ascii_lowercase();
-                path.starts_with("xl/worksheets/") && path.ends_with(".xml")
-            });
-            let input = Bounded {
+        let xml = entry.name()?.rsplit('.').next().is_some_and(|extension| {
+            extension.eq_ignore_ascii_case("xml") || extension.eq_ignore_ascii_case("rels")
+        });
+        if declared > MAX_ENTRY_BYTES && xml {
+            part_stream::validate_xml_stream(Bounded {
                 inner: entry,
                 left: declared,
-            };
-            if worksheet {
-                metadata.insert(name, part_stream::select_rows(input, &[])?);
-            } else {
-                part_stream::validate_xml_stream(input)?;
-            }
+            })?;
         } else {
             crate::xml_util::copy_entry_bounded(
                 &mut entry,
@@ -80,7 +53,7 @@ pub fn open_archive(
             )?;
         }
     }
-    Ok((zip, metadata))
+    Ok(())
 }
 
 /// The archive behind an archive command, borrowed rather than copied.
@@ -197,7 +170,7 @@ pub fn scan_entries(
     for name in names {
         let entry = crate::zip_entry(&mut zip, name).map_err(|_| missing(name))?;
         let left = entry.size();
-        if archive::entry_text_contains(Bounded { inner: entry, left }, needle)? {
+        if entry_scan::entry_text_contains(Bounded { inner: entry, left }, needle)? {
             found.push(name.clone());
         }
     }
@@ -213,7 +186,7 @@ pub fn array_ranges(
     let mut zip = archive_of(bytes, generated)?;
     let entry = crate::zip_entry(&mut zip, name).map_err(|_| missing(name))?;
     let left = entry.size();
-    archive::entry_array_ranges(Bounded { inner: entry, left })
+    entry_scan::entry_array_ranges(Bounded { inner: entry, left })
 }
 
 /// Fails a read that inflates past the entry's declared size, so a scan
@@ -277,17 +250,23 @@ pub fn save_archive_patched(
         .iter()
         .map(|e| e.name.as_str())
         .collect::<HashSet<_>>();
-    fn names_of(entries: &[BytesEntry]) -> Vec<&str> {
-        entries.iter().map(|e| e.name.as_str()).collect()
-    }
+    let named = |name: &String| archive::EntryContent {
+        name: name.clone(),
+        content_path: Default::default(),
+    };
     archive::validate_edit_sets(
         &source_names,
-        &names_of(replacements)
-            .into_iter()
-            .chain(patches.iter().map(|p| p.name.as_str()))
+        &replacements
+            .iter()
+            .map(|entry| named(&entry.name))
+            .chain(patches.iter().map(|patch| named(&patch.name)))
             .collect::<Vec<_>>(),
-        &removals.iter().map(String::as_str).collect::<Vec<_>>(),
-        &names_of(additions),
+        removals,
+        &additions
+            .iter()
+            .map(|entry| named(&entry.name))
+            .collect::<Vec<_>>(),
+        &[],
     )?;
     if replacements
         .iter()

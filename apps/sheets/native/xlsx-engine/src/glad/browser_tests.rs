@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-use super::*;
 use crate::browser::{self, BytesEntry};
-const FIXTURE: &[u8] = include_bytes!("../../../../../packages/xlsx-wasm/tests/fixture.xlsx");
+use crate::*;
+const FIXTURE: &[u8] = include_bytes!("../../../../../../packages/xlsx-wasm/tests/fixture.xlsx");
 
 #[test]
 fn browser_open_reads_shared_parser_metadata_and_cells_without_files() {
@@ -23,7 +23,7 @@ fn browser_open_reads_shared_parser_metadata_and_cells_without_files() {
     assert_eq!(result.cells.len(), 9);
     assert!(result.indexing_complete);
     let formulas = sessions
-        .read_formula_cells(&book.session_id, &book.sheets[0].id)
+        .read_all_formula_cells(&book.session_id, &book.sheets[0].id)
         .unwrap();
     assert_eq!(formulas.cells.len(), 1000);
     sessions.close(&book.session_id).unwrap();
@@ -155,7 +155,7 @@ fn browser_rejects_underdeclared_decompression_and_empty_archives() {
         }
     }
     assert!(changed);
-    assert!(browser::open_archive(malicious.as_slice().into(), false).is_err());
+    assert!(browser::check_package(&malicious, false).is_err());
     // Archive commands parse the central directory and inflate only what
     // they are asked for: the lying entry fails, its neighbours still read.
     assert!(browser::manifest(&malicious, false).is_ok());
@@ -206,7 +206,7 @@ fn browser_streams_large_parts_but_refuses_large_allocations() {
     }
     writer.write_all(b"</root>").unwrap();
     let bytes = writer.finish().unwrap().into_inner();
-    browser::open_archive(bytes.clone().into(), false).unwrap();
+    browser::check_package(&bytes, false).unwrap();
     assert!(browser::read_entries(&bytes, &["large.xml".into()], false).is_err());
     assert_eq!(browser::save_archive(&bytes, &[], &[], &[]).unwrap(), bytes);
 }
@@ -254,7 +254,7 @@ fn browser_streaming_patches_preserve_untouched_bytes_and_reject_overruns() {
 #[test]
 fn browser_streaming_rejects_large_tokens_and_expanded_outputs() {
     let token = std::io::repeat(b'x').take(browser::MAX_ENTRY_BYTES + 1);
-    assert!(browser::part_stream::validate_xml_stream(token).is_err());
+    assert!(crate::glad::part_stream::validate_xml_stream(token).is_err());
     let mut bytes = FIXTURE.to_vec();
     // The archive's total cap still applies before decompression.
     for i in 0..bytes.len().saturating_sub(46) {
@@ -453,7 +453,7 @@ fn browser_large_xml_allocation_guard_is_case_insensitive() {
     }
     writer.write_all(b"</root>").unwrap();
     let bytes = writer.finish().unwrap().into_inner();
-    assert!(browser::open_archive(bytes.into(), false).is_err());
+    assert!(browser::check_package(&bytes, false).is_err());
 }
 
 // Codex review 13: the browser's save of a large worksheet refuses a value edit inside an
