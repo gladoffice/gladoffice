@@ -28,6 +28,8 @@ interface AgentSurface {
     attachmentIds: string[]
     // a run the bridge's control begins: it never calls the user's provider (ai.md)
     outside?: boolean
+    // the run this one continues (Continue): both are one edit
+    continues?: string
   }): Promise<Reply<null>>
   execute(
     request: { runId: string; call: AgentToolCall },
@@ -41,6 +43,10 @@ interface AgentSurface {
     executed: ExecutedToolCall[]
   }): Promise<Reply<string | null>>
   assess?(request: { runId: string; call: AgentToolCall }): Promise<Reply<DestructiveNotice | null>>
+  listen?(request: {
+    show?: 'before' | 'after'
+    keep?: boolean
+  }): Promise<Reply<{ runId: string; shown: 'before' | 'after' } | null>>
 }
 interface DestructiveNotice {
   kind: DestructiveKind // 'delete-pages', 'redact', 'overwrite-cells', 'close-discard', …
@@ -86,6 +92,10 @@ interface AgentContext {
   (execute refuses the edit itself) or input the predicate cannot read (execute reports
   it). It changes nothing and runs outside the call queue. An editor without it answers
   `unsupported` over the RPC, which the dock treats as null.
+- **Listen** (Music and Audio) says whether the last run can still be heard before and after
+  it, and which side is shown; `show` switches, `keep` shows After and ends the choice, and
+  `undoRun` discards ([ai.md](ai.md), Hear an AI edit before it is kept). `busy` while a run
+  is active.
 - **Errors** are `Reply` failures with a code (`invalid`, `unsupported`,
   `forbidden`, `stale`, `busy`, `timeout`, `disposed`) and a short message the
   editor wrote. A thrown exception never crosses: the surface helper and the RPC

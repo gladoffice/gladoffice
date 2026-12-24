@@ -2,6 +2,7 @@
 // The music agent surface loads with the first agent call (docs/spec/music/editor.md, Agent surface).
 import { describe, expect, it, vi } from 'vitest'
 import type { MusicController } from '../src/controller.svelte'
+import type { Player } from '../src/player.svelte'
 import { en } from '../src/strings'
 
 const made = vi.hoisted(() => ({
@@ -28,7 +29,7 @@ describe('lazy music agent surface', () => {
   it('loads the surface with the first agent call, tries again after a failed load and disposes it with the editor', async () => {
     made.surfaces.length = 0
     made.failures = 1
-    const agent = createLazyMusicAgentSurface({} as MusicController, () => en)
+    const agent = createLazyMusicAgentSurface({} as MusicController, {} as Player, () => en)
     expect(made.surfaces).toHaveLength(0)
     await expect(agent.inspect({})).rejects.toThrow('offline')
     expect(await agent.inspect({})).toEqual({ ok: true, value: 'context' })

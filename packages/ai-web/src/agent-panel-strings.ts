@@ -119,6 +119,11 @@ export const agentPanelEnglish = {
   clearStyle: 'Clear the style {name}',
   reviewToggle: 'Review before finishing',
   stepReview: 'Review',
+  listenGroup: 'Hear the AI edit',
+  listenBefore: 'Before',
+  listenAfter: 'After',
+  listenKeep: 'Keep',
+  listenDiscard: 'Discard',
   copyPromptTitle: 'Copy prompt',
   copyPromptCopied:
     'Prompt copied. Paste it into your AI tool that is connected to the GladOffice MCP server and run it.',

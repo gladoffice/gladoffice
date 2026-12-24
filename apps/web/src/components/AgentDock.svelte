@@ -44,6 +44,7 @@
   } from '../lib/agent-dock.svelte'
   import { askConfirm } from '../lib/dialogs.svelte'
   import { aiInUse, bothSetUp, chooseAi, chooseAppWhenApplied } from '../lib/ai-in-use.svelte'
+  import AgentListen from './AgentListen.svelte'
   import AiSettings from './AiSettings.svelte'
   import { agentDockActions } from '../agent-dock-actions'
 
@@ -385,6 +386,10 @@
   // the Style button, the chips and the tool buttons belong to a tab's own conversation, not
   // the shell's (nor while a shell run keeps the dock)
   const own = $derived(!!tab?.agentSession && conversation === tab.id)
+  /** the tab whose last run can be heard before it is kept (docs/spec/ai.md) */
+  const heard = $derived(
+    own && agentDock.open && (tab?.kind === 'music' || tab?.kind === 'audio') ? tab : undefined,
+  )
   const chooser = $derived(
     own && tab && VISUAL_KINDS.has(tab.kind) ? () => void chooseStyle() : undefined,
   )
@@ -545,6 +550,19 @@
       }}
       onClose={() => (pickerTab = undefined)}
     />
+  {/if}
+  {#if panelShown && model && snapshot && heard?.agentMount}
+    {#key heard}
+      <AgentListen
+        surface={heard.agentMount.surface}
+        runs={snapshot.session.runs}
+        revision={heard.editRev}
+        busy={snapshot.undoPending || snapshot.session.status !== 'idle'}
+        strings={panelLocale.strings}
+        discard={(runId) => model.undo(runId)}
+        done={() => (panelFocus += 1)}
+      />
+    {/key}
   {/if}
   {#if panelShown}
     <div class="agent-dock-footer">

@@ -383,6 +383,15 @@ export class AudioController {
     if (this.doc.redo()) this.#changed()
   }
 
+  /** Undo or Redo, and on from the same second as after a pause (ai.md, Hear an AI edit) */
+  switchSide(step: 'undo' | 'redo'): void {
+    const plays = !this.previewing && (this.playing || !!this.#pending)
+    const at = this.#pending?.from ?? (plays ? this.player.position() : this.playhead)
+    this[step]()
+    this.seekTo(at)
+    if ((this.paused = plays && at < this.doc.length)) void this.play()
+  }
+
   /** a file decoded to the document's rate and channel count; "Decoding…" with Cancel, or
    * without it for a recording, which must not be lost */
   async #load(file: Blob, cancellable = true): Promise<Channels | undefined> {

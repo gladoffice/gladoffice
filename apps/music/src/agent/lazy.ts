@@ -2,8 +2,8 @@
 import type { AgentHostPort, AgentSurface } from '@gladoffice/platform'
 import { lazyAgentSurface } from '@gladoffice/platform/lazy-agent-surface'
 import type { MusicController } from '../controller.svelte'
+import type { Player } from '../player.svelte'
 import type { MusicStrings } from '../strings'
-import type { MeasureSound } from './surface'
 
 /** The music agent surface as the editor holds it before the first agent call. */
 export interface LazyMusicAgentSurface extends AgentSurface {
@@ -18,13 +18,13 @@ export interface LazyMusicAgentSurface extends AgentSurface {
  */
 export function createLazyMusicAgentSurface(
   controller: MusicController,
+  player: Player,
   strings: () => MusicStrings,
   readAttachment?: AgentHostPort['readAttachment'],
-  measure?: MeasureSound,
 ): LazyMusicAgentSurface {
   return lazyAgentSurface(() =>
     import('./surface').then((m) =>
-      m.createMusicAgentSurface(controller, strings, readAttachment, measure),
+      m.createMusicAgentSurface(controller, player, strings, readAttachment),
     ),
   )
 }

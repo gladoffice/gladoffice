@@ -9,6 +9,7 @@
 import { boundToolImages, imagesLeftOut } from '@gladoffice/agent-core'
 import type {
   AgentContext,
+  AgentListening,
   AgentProgress,
   AgentDomain,
   AgentErrorCode,
@@ -16,6 +17,7 @@ import type {
   AgentToolCall,
   AgentToolCapability,
   ExecutedToolCall,
+  ListenRequest,
   Reply,
   ToolExecution,
   UndoStatus,
@@ -46,6 +48,8 @@ export interface AgentSurfaceRun<S> {
   readonly signal: AbortSignal
   /** An outside AI's run: it never calls the user's provider (docs/spec/ai.md, One AI at a time). */
   readonly outside: boolean
+  /** The run this one continues. */
+  readonly continues?: string
   /**
    * Report how far the running tool call has come; each report keeps the call alive
    * past the RPC's 30-second deadline (docs/spec/agent-rpc.md, Long calls). Report per
@@ -94,9 +98,11 @@ export interface AgentSurfaceHost<S> {
   document(selection: S | null): string | Promise<string>
   execute(call: AgentToolCall, run: AgentSurfaceRun<S>): ToolExecution | Promise<ToolExecution>
   /** Called once when a run ends, after its last tool call (close its undo group). */
-  endRun?(runId: string): void
+  endRun?(runId: string, run: AgentSurfaceRun<S>): void
   /** Undo the run's group if it is still the latest change in the editor. */
   undoRun(runId: string): UndoStatus | Promise<UndoStatus>
+  /** The last run heard before and after it (docs/spec/ai.md, Hear an AI edit before it is kept). */
+  listen?(request: ListenRequest): AgentListening | null
   verify?(text: string, executed: ExecutedToolCall[]): string | null | Promise<string | null>
 }
 
@@ -230,7 +236,7 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
         return failure(error)
       }
     },
-    async beginRun({ runId, selectionId, attachmentIds, outside }) {
+    async beginRun({ runId, selectionId, attachmentIds, outside, continues }) {
       if (disposed) return closed()
       if (active) return fail('busy', 'Another AI run is active in this editor.')
       if (selectionId !== undefined && !selections.has(selectionId))
@@ -242,6 +248,7 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
         attachmentIds: [...attachmentIds],
         signal: controller.signal,
         outside: outside === true,
+        ...(continues ? { continues } : {}),
         controller,
         progress(progress) {
           try {
@@ -315,7 +322,7 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
       await queue
       if (active === run) active = null
       try {
-        host.endRun?.(runId)
+        host.endRun?.(runId, run)
       } catch {
         /* The run's edits are already in the editor's history. */
       }
@@ -336,6 +343,16 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
           return failure<UndoStatus>(error)
         }
       })
+    },
+    async listen(request) {
+      if (disposed) return closed()
+      if (!host.listen) return ok(null)
+      if (active) return fail('busy', 'Wait for the AI run to finish.')
+      try {
+        return ok(host.listen(request))
+      } catch (error) {
+        return failure(error)
+      }
     },
     async assess({ runId, call }) {
       if (disposed) return closed()

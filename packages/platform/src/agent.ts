@@ -128,6 +128,8 @@ export interface BeginRequest extends RunRequest {
   attachmentIds: string[]
   /** An outside AI's run (the live connection): it never calls the user's provider (ai.md). */
   outside?: boolean
+  /** The run this one continues: both are one edit (ai.md, Hear an AI edit before it is kept). */
+  continues?: string
 }
 export interface CallRequest extends RunRequest {
   call: AgentToolCall
@@ -142,6 +144,17 @@ export interface VerifyResponseRequest extends RunRequest {
  * `gone`: the run changed nothing, is unknown, or its source was replaced.
  */
 export type UndoStatus = 'undone' | 'not-latest' | 'gone'
+
+/** `show` switches the side; `keep` shows After and ends the choice. */
+export interface ListenRequest {
+  show?: 'before' | 'after'
+  keep?: boolean
+}
+/** The last run, still to keep or discard, and the side the document shows. */
+export interface AgentListening {
+  runId: string
+  shown: 'before' | 'after'
+}
 
 /** Plain request/response between the dock and an editor (docs/spec/agent-rpc.md). */
 export interface AgentSurface {
@@ -161,6 +174,11 @@ export interface AgentSurface {
    * cannot tell.
    */
   assess?(request: CallRequest): Promise<Reply<DestructiveNotice | null>>
+  /**
+   * The last run heard before and after it (Music and Audio; docs/spec/ai.md, Hear an AI
+   * edit before it is kept); null when there is nothing to choose.
+   */
+  listen?(request: ListenRequest): Promise<Reply<AgentListening | null>>
 }
 
 /**

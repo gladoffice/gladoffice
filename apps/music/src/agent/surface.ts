@@ -22,7 +22,6 @@ import type {
   AgentHostPort,
   DestructiveNotice,
   ToolExecution,
-  UndoStatus,
 } from '@gladoffice/platform'
 import {
   AgentSurfaceError,
@@ -32,6 +31,7 @@ import {
   type AgentSurfaceRun,
 } from '@gladoffice/platform/agent-surface'
 import { readRunAttachment } from '@gladoffice/platform/agent-attachment'
+import { createRunEdits } from '@gladoffice/platform/run-edits'
 import { untilAborted } from '@gladoffice/platform/worker-task'
 import { SCORE_IMPORT_EXTENSIONS } from '../formats'
 import {
@@ -43,13 +43,10 @@ import {
   readGuide,
 } from '@gladoffice/platform/op-catalog'
 import type { MusicDoc, MusicOp } from '@gladoffice/music-core'
-import type { ScoreSound } from '@gladoffice/audio-core/score-sound'
 import type { Address, MusicController } from '../controller.svelte'
+import type { Player } from '../player.svelte'
 import { trackName } from '../names'
 import { en, translate, type MusicKey, type MusicStrings } from '../strings'
-
-/** The open score's sound in figures (docs/spec/music/synthesizer.md, Sound measurements). */
-export type MeasureSound = (signal: AbortSignal) => Promise<ScoreSound>
 
 /** Deleting or clearing this many bars in one batch is confirmed. */
 const LARGE_BAR_COUNT = 8
@@ -360,13 +357,23 @@ function editSummary(before: MusicDoc, after: MusicDoc, strings: MusicStrings): 
 
 export function createMusicAgentSurface(
   controller: MusicController,
+  player: Pick<Player, 'moveTo' | 'measure'>,
   /** the interface strings, for step summaries in the dock (English by default) */
   strings: () => MusicStrings = () => en,
   readAttachment?: AgentHostPort['readAttachment'],
-  measure?: MeasureSound,
 ): HostedAgentSurface<Address[]> {
-  /** the history steps of each run */
-  const runs = new Map<string, number[]>()
+  /** a step is told by its id */
+  const edits = createRunEdits<number>({
+    latest: (count) => controller.latestSteps(count),
+    next: () => controller.nextRedo,
+    join: (count) => controller.join(count),
+    step(to) {
+      const before = controller.doc
+      const moved = controller[to]()
+      if (moved) player.moveTo(before, controller.doc)
+      return moved
+    },
+  })
   /** transcriptions the dock asked about, by their ops, and the score's revision then */
   const assessed = new Map<string, number>()
   const topics = opGroupTopics(musicOpCatalogBody())
@@ -485,7 +492,7 @@ export function createMusicAgentSurface(
         isError: true,
         summary: rejected,
       }
-    runs.set(run.id, [...(runs.get(run.id) ?? []), result.step])
+    edits.add(run.id)
     // bars left to write keep the run budget in its composing mode (ai.md, Run budget)
     const emptyBars = imported ? 0 : barsToWrite(before, controller.doc)
     return {
@@ -508,10 +515,13 @@ export function createMusicAgentSurface(
   ): Promise<ToolExecution> {
     const issues = checkScore(controller.doc)
     const summary = 'Checked the score'
-    if (!withSound || !measure) return { output: JSON.stringify({ issues }), summary }
+    if (!withSound) return { output: JSON.stringify({ issues }), summary }
     const call = longCall(run)
     try {
-      return { output: JSON.stringify({ issues, sound: await measure(call.signal) }), summary }
+      return {
+        output: JSON.stringify({ issues, sound: await player.measure(call.signal) }),
+        summary,
+      }
     } catch (error) {
       const soundError = error instanceof Error ? error.message : String(error)
       return { output: JSON.stringify({ issues, soundError }), isError: true, summary }
@@ -599,15 +609,8 @@ export function createMusicAgentSurface(
       if (call.name === 'music_apply') return apply(call.input.ops, run)
       throw new AgentSurfaceError('unsupported', `Unknown tool ${call.name}.`)
     },
-    undoRun(runId): UndoStatus {
-      const steps = runs.get(runId)
-      if (!steps) return 'gone'
-      const latest = controller.latestSteps(steps.length)
-      if (latest.length !== steps.length || latest.some((id, i) => id !== steps[i]))
-        return 'not-latest'
-      for (let i = 0; i < steps.length; i++) controller.undo()
-      runs.delete(runId)
-      return 'undone'
-    },
+    endRun: edits.end,
+    undoRun: edits.undoRun,
+    listen: edits.listen,
   })
 }

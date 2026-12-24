@@ -931,6 +931,9 @@ user's.
   tempo and pitch are not deletions. The surface is a lazy chunk
   (`apps/audio/src/agent/lazy.ts`): the editor's first open carries only its loader.
   The dock offers no OCR in Audio, and Auto does not think there (ai.md, Thinking).
+- **Before and after a run** (ai.md, Hear an AI edit before it is kept): the dock's Before and
+  After undo and redo the run. A playing sound stops, and the other side plays on from the same
+  frame, in the loop or selection there is, once its mix is made (`switchSide`). Past the end of the other side, playback ends.
 - **Sections** (`sections` per track in `audio_read`, `packages/audio-core/src/inspect.ts`):
   a coarse picture of the sound over time, so the model can find "the second tone" or "the
   clicks in the middle" without the samples. The track is measured in windows of 0.1 s

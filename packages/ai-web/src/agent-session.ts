@@ -466,7 +466,10 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
         if (!state.access.available) error = 'Configure an AI provider before sending.'
         else if (current(run)) {
           const contextReply = await Promise.race([
-            readContext(frozen.selectionId),
+            // on Before, the first edit would drop the run this conversation believes is there
+            Promise.resolve(options.surface.listen?.({ show: 'after' }))
+              .catch(() => {})
+              .then(() => readContext(frozen.selectionId)),
             new Promise<null>((resolve) => {
               run.endWait = () => resolve(null)
             }),
@@ -485,10 +488,14 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
             const standing = options.instructions
               ? await options.instructions().catch(() => '')
               : ''
+            const last = run.continues ? state.runs.at(-1) : undefined
             const begin = await options.surface.beginRun({
               runId: run.id,
               ...(context.selection ? { selectionId: context.selection.id } : {}),
               attachmentIds: attachments.map((attachment) => attachment.id),
+              ...(last && last.runId === continuable
+                ? { continues: last.parts?.at(-1) ?? last.runId }
+                : {}),
             })
             if (!begin.ok)
               error =

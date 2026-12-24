@@ -606,6 +606,8 @@ takes both back`). When only the later part can be undone (the earlier is no lon
   - The editor's Redo right after Undo run gives back exactly what the run left, in one
     step; in Slides and Design a slide or page the redo brings back is the one shown
     (`Redo after Undo run restores exactly what the run left`; Slides t04, 2026-11-05).
+  - In Music and Audio a run can be heard before it is kept (Hear an AI edit before it is
+    kept, below).
   - A tool that derives a new document opens it as a new unsaved tab, undone or
     closed on its own.
   - Editor tools never save files. The AI saves, exports and opens or creates
@@ -616,6 +618,73 @@ takes both back`). When only the later part can be undone (the earlier is no lon
     and `document_export`, never "Never save, export"
     (`the editor prompt sends saving and exporting to the workspace tools`,
     `packages/platform/tests/agent-surface.test.ts` and each editor's agent test).
+- **Hear an AI edit before it is kept** (Music and Audio; owner decision, 2026-12-23: Beta).
+  After a run of the dock's assistant that changed the document, the dock shows one small
+  row above New chat: **Before | After**, **Keep**, **Discard**
+  (`apps/web/src/components/AgentListen.svelte`). Nothing else is added.
+  - **Before and After are Undo and Redo.** The document itself goes back to where the run
+    found it, and forward again. So the score or the tracks on screen, what plays, what Save
+    writes and what the recovery copy holds are always one and the same state, and the document
+    before the run costs nothing: the history already holds it, by reference (no second copy
+    of a sound). The row follows the history: on Before the person's own Redo shows After.
+  - **A run is one edit.** When the run ends, its batches become one undo step
+    (`packages/platform/src/run-edits.ts`). A Continue joins the run it continues, kept or not, so Before is always the state Discard and Undo run go back to. A
+    run whose batches are not the latest steps in a row (the person edited while it worked) is
+    not joined and offers nothing: their edit lies inside it.
+  - **Playback goes on at the same place.** Stopped or paused, the playhead stays there too. In
+    Music what plays goes on until the other side has sound there, then that takes over. The
+    place is the musical one (decision, 2026-12-24): the same bar and beat, whatever the run did to the tempo or put in front. A bar is told by its section, its number there and the
+    time round (the form's and a repeat's); when the other side has no such bar, it is the
+    nearest one before it that both have, and the start stays the start (music/editor.md,
+    Progressive playback). In Audio playback stops, the other side is mixed, with "Working…"
+    when that takes time, and it plays on from the same second (audio.md, AI); one past the
+    end of the shorter side ends playback. The two sides never sound or are held for the
+    player at once: a long sound's buffers are gigabytes.
+  - **Keep** shows After, if Before was shown, and closes the row: one undo step is left. **Discard** is
+    that run's Undo run: the document is exactly the one before, the run reads "Undone", and
+    Redo still brings the edit back. An editor that refuses the step (the file is open in
+    another window) keeps the edit and the row, and the dock says the action failed. Once the row is
+    gone, the message field takes the focus.
+  - **The person does something else first.** Nothing asks, and nothing of theirs is lost:
+    an _edit_ goes on from what they see, so on After it keeps the run, and on
+    Before it drops the run, as an edit after Undo does; the row closes. Their own _Undo_ of
+    the run is their answer and closes it too: nothing brings the edit back but their Redo.
+    _Save_ writes the side shown and leaves the row open. _Closing the tab_ asks about unsaved changes as always, about the side shown; the choice is not stored. _A new
+    message_ to the dock's assistant shows After first, before it reads the document: the
+    conversation holds that edit, and a run on Before would drop it for good at its first
+    edit. The row's buttons wait while a run works, and its first edit closes the old choice;
+    a run that only reads leaves it open. An outside agent's run works on the side shown.
+  - **Every edit shows the row**, one nobody hears too (a rename, a label): nothing compares
+    the sound.
+  - **Who gets it.** Runs of the tab's own conversation. An outside agent's runs (the bridge, a
+    local agent), the CLI and MCP write as before, and their batches stay the steps they
+    were; so do edits the Home conversation makes in a tab, which has no Undo run there either, except
+    that they become one step.
+  - The surface answers through one optional method, `listen` (agent-rpc.md). The dock asks
+    it after a run and after each change of the document. The code loads with the surface and
+    the dock, never with an editor's first open.
+  - Acceptance (`packages/platform/tests/run-edits.test.ts`): `a run of several batches is one
+step`, `Before and After are the run's undo and redo`, `the person's own Undo
+of the run closes the choice and is never taken back`, `a refused Undo run says so, and the edit
+and the choice stay`, `an edit on either side closes the
+choice`, `Keep on Before brings the edit back and closes the choice`, `Undo run on Before
+only closes the choice`, `a Continue joins the run it continues, kept or not`, `an edit
+inside the run leaves its steps and offers nothing`, `an outside run keeps its steps and
+offers nothing`; (`apps/audio/tests/agent-listen.test.ts`)
+    `Audio plays on at the same second when the side changes`, `there and back before the
+other side is made plays on from the same second`, `a second past the end of the
+shorter side ends playback`, `Save writes the side shown`, `Discard gives back the very same
+tracks`; (`apps/music/tests/agent-listen.test.ts`)
+    `Music switches between the score before and after a run`, `nothing is kept or
+discarded while the file is open in another window`,
+    `the same place is the same bar and beat`, `a bar the other side does not have is the nearest
+one before it`; (`apps/music/tests/player-progressive.test.ts`) `the other side of an edit joins
+at the same bar`; (`packages/ai-web/tests/agent-session-transcript.test.ts`) `every message shows
+After first, and a Continue names the run it continues`; (`apps/web/tests/components/agent-dock.test.ts`)
+    `the row shows only while the editor offers a choice`, `Keep closes the row and gives the
+message field the focus`, `Discard is the run's Undo run`, `the row waits while a run works`; (`e2e/web/ai-listen.spec.ts`) `Audio: an AI edit is heard
+before and after, then discarded`, `Music: an AI edit is heard before and after, then
+kept`.
 - **Where is X?** (owner design, 2026-12-05) The assistant answers "where is …" and "how do
   I …" from the editor's command search: `find_control` finds the control by the search's
   own ranking, `show_control` opens what holds it and spotlights it as the search does, and

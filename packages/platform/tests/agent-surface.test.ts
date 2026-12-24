@@ -71,6 +71,37 @@ function editor() {
 const call = (name: string, input: Record<string, unknown> = {}) => ({ id: name, name, input })
 
 describe('agent surface helper', () => {
+  it('the host hears which run ends and answers listen only between runs', async () => {
+    const ended: unknown[] = []
+    const surface = createAgentSurface<string>({
+      domain: 'audio',
+      systemPrompt: () => '',
+      tools: () => [],
+      selection: () => null,
+      summarize: String,
+      document: () => '',
+      execute: () => ({ output: '', summary: '' }),
+      endRun: (runId, { outside, continues }) => void ended.push([runId, outside, continues]),
+      undoRun: () => 'gone',
+      listen: ({ show }) => ({ runId: 'r2', shown: show ?? 'after' }),
+    })
+    await surface.beginRun({ runId: 'r1', attachmentIds: [], outside: true })
+    await surface.endRun({ runId: 'r1' })
+    await surface.beginRun({ runId: 'r2', attachmentIds: [], continues: 'r1' })
+    expect(await surface.listen!({})).toMatchObject({ ok: false, code: 'busy' })
+    await surface.endRun({ runId: 'r2' })
+    expect(ended).toEqual([
+      ['r1', true, undefined],
+      ['r2', false, 'r1'],
+    ])
+    expect(await surface.listen!({ show: 'before' })).toEqual({
+      ok: true,
+      value: { runId: 'r2', shown: 'before' },
+    })
+    // an editor that offers no choice has nothing to say
+    expect(await editor().surface.listen!({})).toEqual({ ok: true, value: null })
+  })
+
   it('agent surface keeps a captured selection after focus moves', async () => {
     const { doc, surface } = editor()
     doc.selected = 'b'
