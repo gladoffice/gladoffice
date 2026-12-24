@@ -24,7 +24,8 @@ vi.mock('@gladoffice/office-convert', async (importOriginal) => ({
 const cleanups: (() => void | Promise<void>)[] = []
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 const bridge = () =>
-  (window as unknown as { __gladofficeDocs?: { editor: Editor } }).__gladofficeDocs
+  (window as unknown as { __gladofficeDocs?: { editor: Editor; getStatus(): string } })
+    .__gladofficeDocs
 // The host the entry hands its controller: View › New Window calls it.
 const hosts = vi.hoisted(() => ({
   last: undefined as DocsHost | undefined,
@@ -107,6 +108,7 @@ function context(file?: OfficeFile): EditorContext {
     lang: 'en',
     onDirty: vi.fn(),
     onTitle: vi.fn(),
+    onSaveAsFirst: vi.fn(),
     exportFile: vi.fn(async () => true),
     openNew: vi.fn(),
     platform: {
@@ -576,3 +578,19 @@ it('formatting a Save as Markdown dropped is in the next recovery copy', async (
   append(editor, ' Typed.')
   expect((await view.handle.save({ background: true })).name).toBe('Notes.docx')
 })
+
+it.each(['list.md', 'list.txt', 'list.html'])(
+  'a text file with a byte that is not UTF-8 says so, and its first Save asks where: %s',
+  async (name) => {
+    // docs/spec/conversions.md, section 1
+    const whole = await open({ file: textFile(name, 'Größe, 東京\n'.repeat(3)) })
+    await ready(whole)
+    expect(whole.ctx.onSaveAsFirst).not.toHaveBeenCalled()
+    await whole.dispose()
+    const file = textFile(name, 'Größe, 東京\n'.repeat(3))
+    const view = await open({ file: { ...file, bytes: Uint8Array.of(...file.bytes, 0xe9) } })
+    await ready(view)
+    expect(view.ctx.onSaveAsFirst).toHaveBeenCalledOnce()
+    expect(bridge()!.getStatus()).toContain('invalid-bytes')
+  },
+)

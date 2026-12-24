@@ -64,6 +64,13 @@ describe('gladoffice text', () => {
     expect(r.code).not.toBe(0)
     expect(r.json().code).toBe('unsupported')
     expect(readFileSync(path)).toEqual(bytes)
+    // one broken byte in a UTF-8 file, its BOM included, is refused as well
+    const broken = Buffer.from([0xef, 0xbb, 0xbf, 0x63, 0x61, 0x66, 0xc3, 0xa9, 0xe9, 0x0a])
+    const log = file(broken, 'server.log')
+    expect((await apply(log, [{ op: 'replaceText', find: 'caf', replace: 'CAF' }])).code).not.toBe(
+      0,
+    )
+    expect(readFileSync(log)).toEqual(broken)
   })
 
   it('replaces line ranges, inserts and replaces exact text, keeping CRLF and the BOM', async () => {

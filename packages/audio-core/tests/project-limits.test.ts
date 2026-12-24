@@ -3,6 +3,10 @@
 // before anything is inflated past its claim or decoded.
 import { describe, expect, it, vi } from 'vitest'
 import { AudioDoc } from '../src/model'
+import { applyAudioOps } from '../src/ops'
+import { keepSourceMedia } from '../src/source-media'
+import { readWav, writeWav } from '../src/wav'
+import { readWavLabels, withWavLabels } from '../src/wav-labels'
 import { decodeProject, packProject, readProject, writeProject } from '../src/project'
 import { RATE, editJson, imported, twoTracks } from './project-helpers'
 
@@ -24,6 +28,105 @@ function understated(zip: Uint8Array, name: string): Uint8Array {
 }
 
 describe('.gladaudio limits', () => {
+  it('an op past a limit is refused, so what the ops accept can be saved', async () => {
+    const doc = twoTracks()
+    const refused = async (op: Record<string, unknown>, error: string) => {
+      const { tracks, labels } = doc
+      expect(await applyAudioOps(doc, [op])).toMatchObject({
+        failure: { index: 0, error: expect.stringContaining(error) },
+      })
+      expect(doc.tracks).toBe(tracks)
+      expect(doc.labels).toBe(labels)
+    }
+    const accepted = async (op: Record<string, unknown>) => {
+      expect(await applyAudioOps(doc, [op])).toMatchObject({ changed: true })
+      await writeProject(doc, INFO)
+    }
+    await refused({ op: 'setTrack', name: 'n'.repeat(201) }, 'name: longer than 200 characters')
+    await refused({ op: 'addTrack', name: 'n'.repeat(201) }, 'name: longer than 200 characters')
+    await refused({ op: 'addLabel', text: 't'.repeat(1001) }, 'text: longer than 1000 characters')
+    await refused({ op: 'setLength', seconds: 86_401 }, 'more than 24 hours')
+    // characters, not UTF-16 units, as the reader counts them
+    await accepted({ op: 'setTrack', name: '🎵'.repeat(200) })
+    await accepted({ op: 'addLabel', text: '🎵'.repeat(1000) })
+    await accepted({ op: 'setLength', seconds: 86_400 })
+    // the clipboard and an effect run outside the ops pass the same door
+    const clip = doc.copy('t2', 0, RATE)
+    // setLength made every track with sound 24 hours long; an empty one has room
+    doc.addTrack('x')
+    expect(() => doc.paste(doc.tracks.at(-1)!.id, 0, clip)).not.toThrow()
+    expect(() => doc.paste('t2', 0, clip)).toThrow('more than 24 hours')
+    while (doc.tracks.length < 64) doc.addTrack('x')
+    await refused({ op: 'addTrack' }, 'more than 64 tracks')
+  })
+
+  it('an edit past 10,000 clips, labels or 1,000 separate sounds is refused before it is made', () => {
+    const doc = new AudioDoc(RATE, 1, [AudioDoc.newTrack('x')])
+    const source = [new Float32Array(1)]
+    const clip = (at: number, own = source) => ({ source: own, offset: 0, length: 1, at })
+    const refused = (clips: ReturnType<typeof clip>[], what: string) => {
+      const before = doc.tracks
+      expect(() => doc.commit([{ ...before[0]!, clips }])).toThrow(what)
+      expect(doc.tracks).toBe(before)
+    }
+    doc.commit([{ ...doc.tracks[0]!, clips: Array.from({ length: 10_000 }, (_, i) => clip(i)) }])
+    refused(
+      Array.from({ length: 10_001 }, (_, i) => clip(i)),
+      'more than 10000 clips',
+    )
+    refused(
+      Array.from({ length: 1001 }, (_, i) => clip(i, [new Float32Array(1)])),
+      'more than 1000 separate sounds',
+    )
+    const labels = Array.from({ length: 10_001 }, (_, i) => ({
+      id: `l${i}`,
+      at: 0,
+      end: 0,
+      text: 'm',
+    }))
+    expect(() => doc.setLabels(labels)).toThrow('more than 10000 labels')
+    // a WAV opened with more keeps them all, and one can still be removed
+    const opened = new AudioDoc(RATE, 1, doc.tracks, [...labels, { ...labels[0]!, id: 'x' }])
+    opened.setLabels(labels)
+    expect(opened.labels).toHaveLength(10_001)
+  })
+
+  it('a sound of nine channels imports into a project that saves; opened, a project refuses it in words', async () => {
+    const wide = imported(0.1, 440, 'wide.wav', RATE, 9)
+    const mixed = [wide.channels[0]!.slice(), wide.channels[1]!.slice()]
+    keepSourceMedia(mixed, {
+      bytes: wide.bytes,
+      rate: RATE,
+      channels: 9,
+      frames: mixed[0]!.length,
+      name: 'wide.wav',
+    })
+    const project = await writeProject(AudioDoc.fromChannels(mixed, RATE, 'wide'), INFO)
+    expect((await decodeProject(await readProject(project))).doc.channelCount).toBe(2)
+    await expect(
+      writeProject(AudioDoc.fromChannels(wide.channels, RATE, 'wide'), INFO),
+    ).rejects.toThrow('the sound has 9 channels, and a project holds at most 8')
+  })
+
+  it('a sound opened past 24 hours still takes the edits that do not lengthen it', () => {
+    const long = 90_000 * RATE
+    const clip = { source: [new Float32Array(0)], offset: 0, length: long, at: 0 }
+    const doc = new AudioDoc(RATE, 1, [AudioDoc.newTrack('x', [clip])])
+    doc.remove('t1', 0, RATE)
+    expect(doc.length).toBe(long - RATE)
+    expect(() => doc.paste('t1', 0, doc.copy('t1', 0, RATE))).toThrow('more than 24 hours')
+  })
+
+  it("a file's long name and a WAV's long label are cut to the limits", async () => {
+    const wav = writeWav([new Float32Array(100)], RATE)
+    const label = { id: 'l1', at: 0, end: 0, text: 't'.repeat(1200) }
+    const labels = readWavLabels(withWavLabels(wav, [label]))
+    expect(labels[0]!.text).toBe('t'.repeat(1000))
+    const one = AudioDoc.fromChannels(readWav(wav).channels, RATE, 'n'.repeat(250))
+    expect(one.tracks[0]!.name).toBe('n'.repeat(200))
+    await writeProject(new AudioDoc(RATE, 1, one.tracks, labels), INFO)
+  })
+
   it('a ZIP whose entry inflates past its declared size is refused at one byte past it', async () => {
     const zip = packProject(await writeProject(twoTracks(), INFO))
     await expect(readProject(understated(zip, 'project.json'))).rejects.toThrow(
