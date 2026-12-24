@@ -778,7 +778,11 @@ for a batch or a guide that needs it`.
   from closed (`store/clipboard.ts` keeps them in `sharedCopy`, as Design keeps its elements:
   editors/design-editing.md, Copied elements and the clipboard), without bones, keyframes and
   what the source file's kept `<defs>` give them. A layer whose group is not in the drawing
-  goes on top of the root layers. Acceptance (`store/clipboard.test.ts`): `layers cut in a
+  goes on top of the root layers. The system clipboard gets the copy's id
+  (`application/x-gladoffice-svg-layers`) through Design's own `markCopy`, and a paste takes the
+  layers only while it holds that id or nothing; anything copied elsewhere since wins. Where the
+  clipboard could not be marked, or the menu's Paste may not read it, the layers paste.
+  Acceptance (`store/clipboard.test.ts`): `layers cut in a
 drawing that is closed paste into another, 10 units further each time`, `a layer copied out
 of a group pastes on top of a drawing without that group`.
 - **Snapping** (owner decision 4, below): while a move or a resize drags, the selection's
@@ -828,8 +832,8 @@ of a group pastes on top of a drawing without that group`.
   centred on the drop point, or on the artboard for the menu and paste, goes on top of
   the root layers as one undo step, and is selected. The canvas is a file drop zone
   (shell.md, File drop zones): any other file dropped on it opens in the shell as
-  before. Paste takes the picture only when no shapes are copied in the app
-  (copied shapes keep pasting as before) and the system clipboard holds a picture file.
+  before. Paste takes the picture the system clipboard holds, unless shapes
+  copied in the app are the newer copy (Standard commands, above).
   A file that cannot be read shows "Unable to place that picture." Acceptance
   (`store/place-image.test.ts`):
   - `a placed picture is a data URL image node fitted into the artboard`
@@ -838,6 +842,8 @@ of a group pastes on top of a drawing without that group`.
   - `File › Place image adds the picked picture`
   - `a picture dropped on the canvas is placed at the drop point`
   - `Ctrl+V pastes a picture when no shapes are copied`
+  - `a picture copied elsewhere after shapes pastes as the picture, also in another drawing`
+  - `shapes paste where the clipboard could not be marked or read`
   - `a picture that cannot be read shows a toast`
 - **Context menu:** a right-click on a layer row or on a shape on the canvas opens the same
   menu (Duplicate, Delete, Group, Ungroup, the four stacking commands, the bone entries); a

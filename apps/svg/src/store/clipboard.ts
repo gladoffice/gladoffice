@@ -8,7 +8,19 @@ import { AddSnapshotCommand, cloneSnapshot, collectSubtrees } from './editor-act
 import type { ClipboardSnapshot, Editor } from './editor.svelte'
 import { RemoveNodesCommand } from './structure-commands'
 
-const copied = sharedCopy<ClipboardSnapshot & { id: string }>('gladoffice-svg-layers')
+export const copied = sharedCopy<ClipboardSnapshot & { id: string }>('gladoffice-svg-layers')
+
+/** on the system clipboard when layers are copied: the copy's id */
+export const LAYERS_CLIPBOARD = 'application/x-gladoffice-svg-layers'
+
+/** Whether a paste takes the copied layers: the clipboard has their mark or nothing at all, or
+ * could not be marked with them. */
+export function holdsLayers(clipboard: DataTransfer | null): boolean {
+  const copy = copied.get()
+  if (!copy) return false
+  if (copied.unmarked() || !clipboard?.types.length) return true
+  return clipboard.getData(LAYERS_CLIPBOARD) === copy.id
+}
 
 export const hasClipboardContent = (): boolean => copied.get() !== null
 

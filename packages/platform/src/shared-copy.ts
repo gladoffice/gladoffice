@@ -9,6 +9,7 @@
 export function sharedCopy<T extends object>(name: string) {
   let copy: T | null = null
   let mine = false
+  let unmarked = false
   const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(name) : null
   const send = () => {
     try {
@@ -20,7 +21,7 @@ export function sharedCopy<T extends object>(name: string) {
   channel?.addEventListener('message', ({ data }: MessageEvent<T | 'ask' | null>) => {
     if (data === 'ask') return void (mine && send())
     copy = data ?? copy
-    mine = false
+    mine = unmarked = false
   })
   try {
     copy = JSON.parse(sessionStorage.getItem(name) ?? 'null') as T | null
@@ -30,10 +31,13 @@ export function sharedCopy<T extends object>(name: string) {
   channel?.postMessage('ask')
   return {
     get: () => copy,
+    /** the copy just made here, while the system clipboard is still to be marked with it */
+    unmarked: () => (unmarked ? copy : null),
+    marked: () => void (unmarked = false),
     set(next: T) {
       const json = JSON.stringify(next)
       copy = JSON.parse(json) as T
-      mine = true
+      mine = unmarked = true
       send()
       try {
         sessionStorage.removeItem(name)

@@ -86,19 +86,29 @@ function actionsFor(editor: Editor, menu: MenuName, tr: Translate): MenuBarRow[]
           ...row('edit.cut'),
           shortcut: tr('shortcuts.keys.cut'),
           disabled: !hasSelection,
-          run: () => cutSelection(editor),
+          // the copy event marks the system clipboard
+          run: () => {
+            cutSelection(editor)
+            document.execCommand('copy')
+          },
         },
         {
           ...row('edit.copy'),
           shortcut: tr('shortcuts.keys.copy'),
           disabled: !hasSelection,
-          run: () => copySelection(editor),
+          run: () => {
+            copySelection(editor)
+            document.execCommand('copy')
+          },
         },
         {
           ...row('edit.paste'),
           shortcut: tr('shortcuts.keys.paste'),
           disabled: !hasClipboardContent(),
-          run: () => pasteClipboard(editor),
+          run: async () => {
+            const { pasteFromMenu } = await import('@gladoffice/ui/clipboard-target')
+            if (!(await pasteFromMenu(editor.keyTarget))) pasteClipboard(editor)
+          },
         },
         {
           ...row('edit.duplicate'),

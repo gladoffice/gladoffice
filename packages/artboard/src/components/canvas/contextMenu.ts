@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
+import { pasteFromMenu } from '@gladoffice/ui/clipboard-target'
 import { isEditableTarget } from '@gladoffice/ui/editable-target'
 import { longPress } from '@gladoffice/ui/long-press'
 import { editor, findElement } from '../../store/editorStore.svelte'
@@ -335,26 +336,7 @@ const sayPasteKeys = () =>
 /** The menu's Paste: the system clipboard through the canvas's own paste; where it may not be
  * read, the editor's own copy, else the keys that paste. */
 async function pasteClipboard() {
-  const data: Record<string, string> = {}
-  const files: File[] = []
-  try {
-    for (const item of await navigator.clipboard.read())
-      for (const type of item.types) {
-        const blob = await item.getType(type)
-        if (type.startsWith('text/')) data[type] = await blob.text()
-        else files.push(new File([blob], 'clipboard', { type }))
-      }
-  } catch {
-    if (!editor.paste()) sayPasteKeys()
-    return
-  }
-  const clipboardData = {
-    types: Object.keys(data),
-    getData: (type: string) => data[type] ?? '',
-    items: files.map((file) => ({ getAsFile: () => file })),
-  }
-  const event = new Event('paste', { bubbles: true, cancelable: true })
-  document.body.dispatchEvent(Object.assign(event, { clipboardData }))
+  if (!(await pasteFromMenu(document.body)) && !editor.paste()) sayPasteKeys()
 }
 
 /** The slide background's menu, PowerPoint's: paste; ruler, gridlines and guides; the
