@@ -266,7 +266,7 @@ function accesses(
     },
     headerFooter: {
       read: () => readHf(hfStore),
-      texts: () => hfTexts(hfStore),
+      texts: (numbers) => hfTexts(hfStore, numbers),
       set: (req) => setHf(hfStore, req),
     },
     extras: {

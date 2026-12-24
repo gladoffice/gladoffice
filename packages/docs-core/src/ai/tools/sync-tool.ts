@@ -5,7 +5,7 @@ import type { Mark } from '@tiptap/pm/model'
 import type { ChartDisplay, NewChart, NoteInfo } from '@gladoffice/docx-engine'
 import type { AgentToolCall } from '../../shared/ipc'
 import { t } from '../../i18n/locale'
-import { blockNumber } from '../block-numbers'
+import { blockNumber, sectionNumbers, tornRange } from '../block-numbers'
 import { executeOps } from '../ops'
 import { validateFontFields } from '../ops/validate'
 import type { HfTextStyle } from '../../editor/hf-text'
@@ -21,7 +21,7 @@ import {
   resolvePageSetup,
   sectionIndexOfBlock,
   pageSetupContextLines,
-  sectionWithBlocks,
+  sectionLines,
   type AiPageSetupAccess,
   type SectionBreakType,
 } from '../page-setup'
@@ -204,6 +204,8 @@ export function executeSyncTool(
     case 'replace_blocks': {
       const range = validRange(editor, call.input.startBlockIndex, call.input.endBlockIndex)
       if (!range) return fail(t('aiSumReplaceContent'), rangeError(editor))
+      if (tornRange(editor.state.doc, range.start, range.end))
+        return fail(t('aiSumReplaceContent'), 'These blocks no longer stand side by side.')
       const html = String(call.input.html ?? '')
       const echo = toolEchoError(html) ?? contextMarkerError(html)
       if (echo) return fail(t('aiSumReplaceContent'), echo)
@@ -752,7 +754,7 @@ export function executeSyncTool(
         picture: hfPicture,
       })
       if (error) return fail(summaryOf(), error)
-      const where = section === undefined ? '' : ` of section ${section}`
+      const where = section === undefined ? '' : ' of that section'
       return {
         output: `Updated the ${kind}${view !== 'default' ? ` (${view}-page variant)` : ''}${where}.`,
         mutated: false, // app state only, saved with the document; not part of the PM doc
@@ -782,7 +784,6 @@ export function executeSyncTool(
       } else {
         targets = sections.map((s) => s.index)
       }
-      const lines: string[] = []
       for (const index of targets) {
         const current = pageSetup.current(index)
         if (!current) return fail(summary, `section ${index} is not available`)
@@ -791,11 +792,9 @@ export function executeSyncTool(
         const error = pageSetup.set(index, resolved)
         if (error) return fail(summary, error)
       }
-      for (const s of pageSetup.list()) {
-        if (targets.includes(s.index)) lines.push(sectionWithBlocks(s, editor.state.doc))
-      }
+      const lines = sectionLines(pageSetup.list(), editor.state.doc)
       return {
-        output: `Page setup updated.\n${lines.join('\n')}`,
+        output: `Page setup updated.\n${targets.map((index) => lines[index]).join('\n')}`,
         mutated: false, // section settings live beside the document and are written on save
         summary,
       }
@@ -814,11 +813,9 @@ export function executeSyncTool(
       const error = pageSetup.insertBreak(type as SectionBreakType, Number(after))
       if (error) return fail(summary, error)
       const { doc } = editor.state
+      const lines = sectionLines(pageSetup.list(), doc).map((line) => `- ${line}`)
       return {
-        output: `Inserted a ${type} section break after block ${blockNumber(doc, Number(after))}; the break is block ${blockNumber(doc, Number(after) + 1)}. Sections now:\n${pageSetup
-          .list()
-          .map((s) => `- ${sectionWithBlocks(s, doc)}`)
-          .join('\n')}`,
+        output: `Inserted a ${type} section break after block ${blockNumber(doc, Number(after))}; the break is block ${blockNumber(doc, Number(after) + 1)}. Sections now:\n${lines.join('\n')}`,
         mutated: true,
         summary,
       }
@@ -920,7 +917,8 @@ export function executeSyncTool(
         styles: extras?.styles,
         lists: extras?.lists,
         paraIdOf: extras?.paraIdOf,
-        outsideBody: () => textOutsideBody(hf, notes, comments),
+        outsideBody: () =>
+          textOutsideBody(hf, notes, comments, sectionNumbers(editor.state.doc, pageSetup?.list())),
         ...(pageSetup
           ? {
               contentWidthPx: (blockIndex: number) => {

@@ -146,11 +146,7 @@ export function buildDocumentContext(
     }
     lines = [
       ...lines.slice(0, dropStart),
-      `…(${dropEnd - dropStart} blocks elided here; ${
-        entries.every((entry, at) => entry.index === at)
-          ? 'numbering is continuous, extrapolate indexes if needed'
-          : `read_blocks ${entries[dropStart]!.index}-${entries[dropEnd - 1]!.index} reads them, find_text finds their indexes`
-      })…`,
+      `…(${dropEnd - dropStart} blocks elided here; read_blocks ${entries[dropStart]!.index}-${entries[dropEnd - 1]!.index} reads them, find_text finds their indexes)…`,
       ...lines.slice(dropEnd),
     ]
   }

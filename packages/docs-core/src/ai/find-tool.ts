@@ -22,8 +22,9 @@ export const textOutsideBody = (
   hf?: AiHeaderFooterAccess,
   notes?: AiNotesAccess,
   comments?: AiCommentsAccess,
+  sections?: readonly number[],
 ): FindPlace[] => [
-  ...(hf?.texts?.() ?? []),
+  ...(hf?.texts?.(sections) ?? []),
   ...(['footnote', 'endnote'] as const).flatMap((kind) =>
     (notes?.list(kind) ?? []).map((n) => ({ name: `${kind} ${n.id}`, text: n.text })),
   ),

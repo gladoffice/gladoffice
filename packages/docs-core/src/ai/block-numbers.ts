@@ -16,6 +16,8 @@ interface Names {
   had: WeakMap<PmNode, number>
   changes: readonly NamedChange[]
   lastChange: number
+  /** the last block of each section by the section's number; -1: the last section */
+  sections: number[]
 }
 interface Change {
   from: number
@@ -35,8 +37,8 @@ function setNames(doc: PmNode, given: Names): void {
 /** Numbers the blocks from the top, or as `like` has them (the same document in another editor). */
 export function numberBlocks(doc: PmNode, like?: PmNode): void {
   const blocks = doc.children.map((_, index) => index)
-  const fresh = { blocks, next: blocks.length, had: new WeakMap(), changes: [], lastChange: 0 }
-  setNames(doc, (like && names.get(like)) ?? fresh)
+  const own = { had: new WeakMap(), changes: [], lastChange: 0, sections: [] }
+  setNames(doc, (like && names.get(like)) ?? { blocks, next: blocks.length, ...own })
 }
 export const isNumbered = (doc: PmNode): boolean => names.has(doc)
 /** The number of the block at `index`. */
@@ -45,13 +47,24 @@ export const blockNumber = (doc: PmNode, index: number): number =>
 /** Where the block with this number is now; -1 when it is gone or never was. */
 export const blockAt = (doc: PmNode, number: number): number =>
   names.get(doc)?.blocks.indexOf(number) ?? (number < doc.childCount ? number : -1)
-/** The numbers of the blocks from `first` to `last`, for an answer: "5-10", "0, 7-9". */
+/** The numbers of the blocks at `indexes`, for an answer: "5-10", "0, 7, 8". */
 export function numbersOf(doc: PmNode, indexes: readonly number[]): string {
-  const runs: number[][] = []
-  for (const number of indexes.map((index) => blockNumber(doc, index)))
-    if (runs.at(-1)?.at(-1) === number - 1) runs.at(-1)!.push(number)
-    else runs.push([number])
-  return runs.map((run) => (run[1] ? `${run[0]}-${run.at(-1)}` : run[0])).join(', ')
+  const all = indexes.map((index) => blockNumber(doc, index))
+  const run = all.length > 1 && all.every((number, i) => number === all[0]! + i)
+  return run ? `${all[0]}-${all.at(-1)}` : all.join(', ')
+}
+/** Whether blocks its two numbers do not name stand in a range, or some they name stand outside. */
+export function tornRange(doc: PmNode, start: number, end: number): boolean {
+  const [a, b] = [blockNumber(doc, start), blockNumber(doc, end)]
+  const named = (n: number) => n === a || n === b || (n > a && n < b)
+  return doc.children.some((_, i) => named(blockNumber(doc, i)) !== (i >= start && i <= end))
+}
+/** The numbers of the document's sections, in order: each stays with its section. */
+export function sectionNumbers(doc: PmNode, sections: Array<{ lastBlock: number }> = []): number[] {
+  const ends = sections.map((s, i) => (sections[i + 1] ? blockNumber(doc, s.lastBlock) : -1))
+  const known = names.get(doc)?.sections ?? [...ends]
+  known.push(...ends.filter((end) => !known.includes(end)))
+  return ends.map((end) => known.indexOf(end))
 }
 /** What an edit's answer says of the blocks it added. */
 export function newNumbers(before: PmNode, after: PmNode): string {
@@ -92,12 +105,15 @@ export function carryNumbers(tr: Transaction, first = 0): void {
       if ($from.depth && (empty || from < map.map(at + block.nodeSize - 1, -1)))
         give($from.index(0), old.blocks[index])
     }
-  // one moved with other attributes has the same words
+  // one moved with other attributes has the same words, or without words the same content
   for (const { block, index } of changed)
-    if (block.textContent && !given.has(old.blocks[index]!))
+    if (!given.has(old.blocks[index]!))
       give(
         after.children.findIndex(
-          (now, i) => blocks[i] === undefined && now.textContent === block.textContent,
+          (now, i) =>
+            blocks[i] === undefined &&
+            now.textContent === block.textContent &&
+            (now.textContent || (now.type === block.type && now.content.eq(block.content))),
         ),
         old.blocks[index],
       )
@@ -139,8 +155,9 @@ export function atIndexes<T extends object>(input: T, doc: PmNode): T {
   if (!isNumbered(doc)) return input
   const at = (value: unknown): unknown => {
     if (Array.isArray(value)) return value.map(at)
-    if (!Number.isInteger(value) || Number(value) < 0) return value
-    const index = blockAt(doc, Number(value))
+    const number = typeof value === 'string' && value.trim() ? Number(value) : value
+    if (!Number.isInteger(number) || Number(number) < 0) return value
+    const index = blockAt(doc, Number(number))
     if (index < 0)
       throw new Error(
         `Block ${value} is no longer in the document. Nothing was changed; find the place again (get_document_context or find_text).`,
