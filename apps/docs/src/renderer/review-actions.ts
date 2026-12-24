@@ -33,6 +33,7 @@ import {
 } from '@gladoffice/docs-core/editor/compare'
 import { pendingCommentPluginKey } from '@gladoffice/docs-core/editor/extensions'
 import type { InkAnnotation } from '@gladoffice/docs-core/editor/ink'
+import { besideSelection } from '@gladoffice/docs-core/editor/place'
 import { renumber } from '@gladoffice/docs-core/ai/note-ops'
 import {
   TRACK_IGNORE,
@@ -142,17 +143,14 @@ export function submitNote(ctx: ReviewContext, text: string): void {
     ctx.editor
       .chain()
       .focus()
-      .insertContent({
-        type: 'docNoteRef',
-        attrs: { kind, id: newId, num: list.length + 1 },
-      } as never)
+      .command(besideSelection)
+      .insertContent({ type: 'docNoteRef', attrs: { kind, id: newId, num: 1 } })
+      // the mark can land above marks that are already in the body
+      .command(({ tr }) => {
+        renumber(tr, kind)
+        return true
+      })
       .run()
-    // the mark lands at the caret, which can be above marks that are already
-    // in the body, so the `num` it was given is only the append order: rewrite
-    // every mark of this kind in document order before anything reads it
-    const tr = ctx.editor.state.tr
-    renumber(tr, kind)
-    if (tr.docChanged) ctx.editor.view.dispatch(tr)
   }
   ctx.setNotesDirty(true)
 }

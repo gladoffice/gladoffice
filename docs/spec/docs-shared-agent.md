@@ -777,7 +777,8 @@ the same code.
   (`a page number taken out of the footer text is gone after the save`, CLI).
 - **Sections** (2026-12-09, second step). `set_header_footer` takes `section` (0-based,
   as `set_page_setup`); without it a header goes to the first section and a footer to the
-  last, as before. An edit on a linked section writes the part it shows, as Word does.
+  last, as before. An edit on a linked section writes the part it shows, as Word does; when no
+  section before it has one, the first section's.
   `linkToPrevious` (sections after the first) switches Word's Link to Previous: on drops
   the section's own part, off copies the inherited one into an own part; `text` is then
   optional. Unlinking, from the agent or the app's Link to Previous button, copies the

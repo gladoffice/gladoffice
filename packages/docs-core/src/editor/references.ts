@@ -16,6 +16,7 @@ import type { Lang } from '@gladoffice/i18n'
 import { regionLocale } from '@gladoffice/platform/region'
 import { textOrder } from '@gladoffice/platform/text-order'
 import type { TFunc } from '../i18n/locale'
+import { cellOf, insertBlock, insertInline } from './place'
 import { collectTocEntries, tocTables, xmlOfNode } from './toc-field'
 
 // The References tab's commands (the ribbon, the in-app agent's reference tools and the CLI's
@@ -29,9 +30,15 @@ export const SOURCE_TYPES = [
   { key: 'Misc', nameKey: 'ribbonSourceMisc' },
 ] as const
 
-function insertAt(editor: Editor, content: JSONContent | JSONContent[], at?: number) {
-  const chain = editor.chain().focus()
-  ;(at === undefined ? chain.insertContent(content) : chain.insertContentAt(at, content)).run()
+/** `at` is an assistant's place: the person's caret stays theirs (docs-insert-ui.md, Place) */
+function insertAt(
+  editor: Editor,
+  content: JSONContent | JSONContent[],
+  at: number | undefined,
+  atSelection: (editor: Editor, content: JSONContent | JSONContent[]) => unknown = insertBlock,
+) {
+  if (at === undefined) atSelection(editor, content)
+  else editor.commands.insertContentAt(at, content, { updateSelection: false })
 }
 
 function tocFieldNodes(
@@ -65,7 +72,7 @@ export function insertReferencesToc(
 ) {
   const entries = collectTocEntries(editor, headingPages)
   if (!entries?.length) return 'ribbonTocNoHeadings' as const
-  editor.chain().focus().insertContent(tocFieldNodes(entries, t)).run()
+  insertBlock(editor, tocFieldNodes(entries, t))
 }
 export function updateReferencesToc(
   editor: Editor,
@@ -102,7 +109,7 @@ export function updateReferencesToc(
   editor.chain().focus().deleteRange({ from, to }).insertContentAt(from, nodes).run()
 }
 export function insertReferenceCitation(editor: Editor, source: SourceInfo, at?: number) {
-  insertAt(editor, { type: 'text', text: citationText(source) }, at)
+  insertAt(editor, { type: 'text', text: citationText(source) }, at, insertInline)
 }
 export function insertReferencesBibliography(
   editor: Editor,
@@ -137,10 +144,31 @@ export function nextCaptionNumber(editor: Editor, blocks: Block[], label: string
   // a label with a space stands in quotes
   const pattern = new RegExp(`SEQ\\s+(?:"${escaped}"|${escaped}[\\s\\\\])`)
   let count = 0
-  editor.state.doc.forEach((node) => {
-    if (node.type.name === 'docProtected' && pattern.test(xmlOfNode(node, blocks))) count++
+  editor.state.doc.descendants((node) => {
+    const field = node.marks.find((mark) => mark.type.name === 'instrField')
+    const code =
+      node.type.name === 'docProtected' ? xmlOfNode(node, blocks) : `${field?.attrs.instr ?? ''} `
+    if (pattern.test(code)) count++
   })
   return count + 1
+}
+/** a table cell holds a caption as a paragraph with its field, with generateCaptionXml's look */
+function captionParagraph(label: string, number: number, description: string): JSONContent {
+  const look = { type: 'docTextStyle', attrs: { color: '44546A', sizeHalfPoints: 18 } }
+  const instr = ` SEQ ${label} \\* ARABIC `
+  return {
+    type: 'docParagraph',
+    attrs: { align: 'center' },
+    content: [
+      { type: 'text', text: `${label} `, marks: [look] },
+      {
+        type: 'text',
+        text: String(number),
+        marks: [look, { type: 'instrField', attrs: { instr, dirty: true } }],
+      },
+      ...(description ? [{ type: 'text', text: ` ${description}`, marks: [look] }] : []),
+    ],
+  }
 }
 export function insertReferenceCaption(
   editor: Editor,
@@ -151,23 +179,23 @@ export function insertReferenceCaption(
 ) {
   const number = nextCaptionNumber(editor, blocks, label)
   const description = text.trim()
-  editor
-    .chain()
-    .focus()
-    .insertContent({
-      type: 'docProtected',
-      attrs: {
-        docxIndex: null,
-        blockType: 'passthrough',
-        label: t('ribbonCaption'),
-        genXml: generateCaptionXml(label, number, description),
-        fieldDisplay: {
-          kind: 'text',
-          left: `${label} ${number}${description ? ` ${description}` : ''}`,
-        },
+  if (cellOf(editor.state)) {
+    insertInline(editor, captionParagraph(label, number, description))
+    return
+  }
+  insertBlock(editor, {
+    type: 'docProtected',
+    attrs: {
+      docxIndex: null,
+      blockType: 'passthrough',
+      label: t('ribbonCaption'),
+      genXml: generateCaptionXml(label, number, description),
+      fieldDisplay: {
+        kind: 'text',
+        left: `${label} ${number}${description ? ` ${description}` : ''}`,
       },
-    })
-    .run()
+    },
+  })
 }
 export function insertReferenceIndexMark(editor: Editor, term: string, at: number) {
   if (!term.trim()) return

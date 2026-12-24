@@ -55,7 +55,6 @@ export const zh = {
   appSaveFailed: '保存失败：{error}',
   // Section breaks
   appSectionBreakInserted: '已插入分节符({type})',
-  appSectionBreakPending: '已插入分节符，保存后新节生效',
   appBreakNextPage: '下一页',
   appBreakContinuous: '连续',
   appBreakEvenPage: '偶数页',

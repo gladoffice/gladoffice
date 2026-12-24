@@ -227,7 +227,18 @@ export function createDocumentController(options: DocumentControllerOptions) {
     },
   })
 
-  const events = createDocumentEvents(options, st, panels, file, ed, hf, sect, actions, late)
+  const events = createDocumentEvents(
+    options,
+    st,
+    panels,
+    file,
+    ed,
+    hf,
+    sect,
+    actions,
+    layout,
+    late,
+  )
   const { hfSectionLabel } = events
 
   const agent = createDocumentStylesAgent(options, st, panels, ed, file, actions, hf)
@@ -242,7 +253,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     st,
     actions,
     layout,
-    hf,
     events,
   )
 
@@ -750,12 +760,8 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get footerOwnerKey() {
       return hf.footerOwnerKey
     },
-    get hfImagesOf() {
-      return hfImagesOf
-    },
-    get commitHfAt() {
-      return commitHfAt
-    },
+    hfImagesOf,
+    commitHfAt,
     get scrollPosRef() {
       return scrollPosRef
     },
@@ -899,6 +905,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get noteNo() {
       return layout.noteNo
     },
+    notesInOrder: layout.notesInOrder,
     get gridPitchPt() {
       return layout.gridPitchPt
     },
