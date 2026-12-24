@@ -27,8 +27,10 @@ export function dvRuleModel(rule: DvRule, date1904 = false): Record<string, unkn
 
 const DAY_MS = 86_400_000
 
-function serial1904(iso: string): string {
-  const days = (Date.parse(`${iso}T00:00:00Z`) - Date.UTC(1904, 0, 1)) / DAY_MS
+/** `YYYY-MM-DD`, or with ` HH:mm:ss`, as a 1904-dated workbook's serial; other text as it is */
+export function serial1904(iso: string): string {
+  const [date, time = '00:00:00'] = iso.split(' ')
+  const days = (Date.parse(`${date}T${time}Z`) - Date.UTC(1904, 0, 1)) / DAY_MS
   // the 1904 system has no serial before 1904: such a date stays text, as before
   return days >= 0 ? String(days) : iso
 }
