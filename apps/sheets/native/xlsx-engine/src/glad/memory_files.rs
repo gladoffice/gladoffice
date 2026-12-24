@@ -36,7 +36,7 @@ pub(crate) fn root() -> PathBuf {
     PathBuf::from(ROOT)
 }
 
-fn in_memory(path: &Path) -> bool {
+pub(crate) fn in_memory(path: &Path) -> bool {
     path.starts_with(ROOT)
 }
 

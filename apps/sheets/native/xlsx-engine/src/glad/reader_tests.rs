@@ -69,6 +69,17 @@ fn spill_and_implicit_intersection_storage_forms_read_as_excel_shows_them() {
     );
 }
 
+/// The sixth byte of these names is inside a letter.
+#[test]
+fn names_in_other_scripts_read_as_they_are() {
+    for formula in ["Sheet・1!$A$1:$A$9", "Moyenè(A1)", "_xlfn.IFS(Sheet・1!A1,2)"] {
+        assert_eq!(
+            strip_future_function_markers(formula),
+            formula.replace("_xlfn.", "")
+        );
+    }
+}
+
 #[test]
 fn let_and_lambda_parameters_read_without_xlpm() {
     assert_eq!(

@@ -315,7 +315,12 @@ impl WorkbookSessions {
         let mut runtimes = Vec::with_capacity(declarations.len());
         let mut visual_sources = Vec::with_capacity(declarations.len());
         let mut sheet_names = Vec::with_capacity(declarations.len());
-        let mut stored_cell_budget = STORED_CELL_COUNT_BUDGET;
+        // counting parses every sheet once more, and nothing of ours reads the counts
+        let mut stored_cell_budget = if fs::in_memory(&canonical_path) {
+            0
+        } else {
+            STORED_CELL_COUNT_BUDGET
+        };
         let sources =
             worksheet_open_sources(&mut archive, &declarations, &relationships, cancelled)?;
         // Drawings (notably source-linked chart formats) and place-in-cell
@@ -431,7 +436,7 @@ impl WorkbookSessions {
             } else {
                 let xml = match scanned {
                     Some(scanned) => scanned.envelope,
-                    None => visuals::read_worksheet_without_cells(
+                    None => visuals::read_worksheet_envelope(
                         &mut archive,
                         worksheet_path,
                         cancelled,

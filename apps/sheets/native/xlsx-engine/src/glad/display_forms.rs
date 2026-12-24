@@ -8,6 +8,9 @@
 /// (docs/spec/editors.md, Formula storage forms). The save side writes the
 /// file forms back (`packages/ooxml-repair`).
 pub(crate) fn excel_display_forms(formula: &str) -> String {
+    if !formula.contains("_xl") {
+        return formula.to_owned();
+    }
     let bytes = formula.as_bytes();
     let mut out = String::with_capacity(formula.len());
     let mut index = 0;
@@ -28,8 +31,11 @@ pub(crate) fn excel_display_forms(formula: &str) -> String {
         if is_formula_name_byte(byte) {
             let end = name_end(bytes, index);
             let token = &formula[index..end];
-            if token.len() > 6 && token[..6].eq_ignore_ascii_case("_xlpm.") {
-                out.push_str(&token[6..]);
+            if let Some((marker, name)) = token.split_at_checked(6)
+                && marker.eq_ignore_ascii_case("_xlpm.")
+                && !name.is_empty()
+            {
+                out.push_str(name);
                 index = end;
                 continue;
             }
