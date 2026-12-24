@@ -180,7 +180,6 @@ import {
   StructuralShiftError,
   type TableColumnInsertion,
 } from './xlsx-structure'
-import { shiftOwnTableFormulas } from '../glad/formula-locations'
 import { StylesheetEditor } from './xlsx-styles'
 
 import { spliceSpans } from '@gladoffice/ooxml-repair/opc'
@@ -201,7 +200,10 @@ import {
   dropCalcChain,
   mayReferenceSheet,
   newSheetPaths,
+  FORMULA_PARTS,
+  movePivots,
   partsNamedBy,
+  partsOfSheet,
   relationshipsOf,
   resolveWorksheetPath,
   savedParts,
@@ -1406,9 +1408,8 @@ export async function planCellEditsToXlsx(
   // a worksheet the relationships name, wherever and however it is spelled, or a new one
   const addedSheetPaths = new Set(additionPaths.values())
   const isWorksheetPart = (path: string) => sheetParts.has(path) || addedSheetPaths.has(path)
-  // charts likewise: the parts chart relationships name (read once, on the first shift)
-  let tableParts: Set<string> | undefined
-  let chartParts: Set<string> | undefined
+  // charts likewise: the parts their relationships name (read once, on the first shift)
+  let formulaParts: Set<string> | undefined
   const originalWorkbookXml = await pkg.readText(workbookPath)
   let workbookXml = originalWorkbookXml
   const pendingTableColumnSyncs: Array<{
@@ -1465,15 +1466,14 @@ export async function planCellEditsToXlsx(
       }
     }
     const nameByPath = new Map([...worksheetPaths].map(([name, path]) => [path, name]))
-    chartParts ??= await partsNamedBy(pkg, 'chart')
-    tableParts ??= await partsNamedBy(pkg, 'table')
-    // the edited sheet's own tables read it unqualified
-    const ownTables = await tablesOnSheet(pkg, editedPath)
+    formulaParts ??= await partsNamedBy(pkg, ...FORMULA_PARTS)
+    // the edited sheet's own tables, drawings and controls read it unqualified
+    const ownParts = await partsOfSheet(pkg, editedPath)
     for (const path of await pkg.paths()) {
       const isOtherSheet = isWorksheetPart(path) && path !== editedPath
       // a worksheet stored under xl/charts/ is still a worksheet; a table's calculated
       // column and totals formulas move like any other part's
-      const isChart = !isWorksheetPart(path) && (chartParts.has(path) || tableParts.has(path))
+      const isChart = !isWorksheetPart(path) && formulaParts.has(path)
       if (!isOtherSheet && !isChart) continue
       // A sheet with its own pending edits lives in worksheetXmls — shift that
       // copy, or the final write-back would overwrite this pass.
@@ -1493,11 +1493,9 @@ export async function planCellEditsToXlsx(
         trackedName !== undefined
           ? (worksheetXmls.get(trackedName) ?? '')
           : await pkg.readText(path)
-      const shifted = ownTables.has(path)
-        ? shiftOwnTableFormulas(xml, sheetName, ops)
-        : isChart
-          ? shiftChartReferences(xml, sheetName, ops)
-          : shiftCrossSheetFormulas(xml, sheetName, ops)
+      const shifted = isChart
+        ? shiftChartReferences(xml, sheetName, ops, ownParts.has(path) ? sheetName : '')
+        : shiftCrossSheetFormulas(xml, sheetName, ops)
       if (shifted === xml) continue
       if (trackedName !== undefined) {
         worksheetXmls.set(trackedName, shifted)
@@ -1843,16 +1841,15 @@ export async function planCellEditsToXlsx(
   // Note snapshots replace each dirty sheet's whole comment set; they run
   // after the worksheet flush so the legacyDrawing element lands on the
   // final sheet XML.
+  // GladOffice: every note follows its cell first (glad/move-notes.ts)
+  for (const { sheetName, ops } of structuralOps) {
+    const path = additionPaths.get(sheetName) ?? (await resolveWorksheetPath(pkg, sheetName))
+    await moveSheetNotes(pkg, path, sheetName, ops, touchedEntries)
+  }
   for (const state of noteStates) {
     const worksheetPath =
       additionPaths.get(state.sheetName) ?? (await resolveWorksheetPath(pkg, state.sheetName))
     await applySheetNotes(pkg, worksheetPath, state.notes, touchedEntries)
-  }
-  // GladOffice: the notes of the other sheets follow their cells (glad/move-notes.ts)
-  for (const { sheetName, ops } of structuralOps) {
-    if (noteStates.some((state) => state.sheetName === sheetName)) continue
-    const path = additionPaths.get(sheetName) ?? (await resolveWorksheetPath(pkg, sheetName))
-    await moveSheetNotes(pkg, path, sheetName, ops, touchedEntries)
   }
 
   // Recomputed pivots: their output cells were saved as ordinary edits above;
@@ -2551,6 +2548,7 @@ async function shiftAnchoredSheetParts(
   tableInsertions?: Array<{ partPath: string; insertions: TableColumnInsertion[] }>,
 ): Promise<void> {
   if (!ops.some(isShiftingOp)) return
+  await movePivots(pkg, worksheetPath, ops, touchedEntries)
   const parts: Array<{ relId: string; kind: 'drawing' | 'table' | 'vml' }> = []
   const drawingRelId = /<drawing\b[^>]*\br:id="([^"]+)"/.exec(worksheetXml)?.[1]
   if (drawingRelId !== undefined) parts.push({ relId: drawingRelId, kind: 'drawing' })

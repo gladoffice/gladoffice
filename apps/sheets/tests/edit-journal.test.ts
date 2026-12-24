@@ -1298,7 +1298,7 @@ describe('recordStructuralOp visual shifting', () => {
     let visual = journal.visualAdds[0]
     expect(visual?.anchor.fromRow).toBe(9)
     // Deleting a row inside the range shrinks it.
-    expect(visual?.chart?.series[0]?.valuesRef).toBe("'Data'!$B$3")
+    expect(visual?.chart?.series[0]?.valuesRef).toBe("'Data'!$B$3:$B$3")
     // Removing the whole referenced range drops the ref (literal fallback).
     recordStructuralOp(journal, 'sheet-1', { kind: 'remove-rows', index: 1, count: 2 }, 'Data')
     visual = journal.visualAdds[0]

@@ -4,6 +4,15 @@ import { columnLabel, parseRange } from '../domain/cell-address'
 import type { StructuralOp } from '../gateway/xlsx-structure'
 import { cellMover, moveRanges, type Area, type Move } from './move-references'
 
+/** A block of cells moved on its sheet: a drag, a cut and paste, cells inserted or deleted. The
+ *  moved cells and their formulas are cell edits of the save. */
+export interface RangeMove {
+  readonly kind: 'move-range'
+  readonly from: Area
+  /** the same size as `from` */
+  readonly to: Area
+}
+
 /** The move an op of `sheet` makes; null for one that moves no cell (a size, a merge). */
 export function moveOf(op: StructuralOp, sheet: string): Move | null {
   switch (op.kind) {

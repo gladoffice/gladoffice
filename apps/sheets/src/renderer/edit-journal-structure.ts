@@ -2,8 +2,8 @@
 // Modified by GladOffice.
 // The edit journal's structural ops: inserted, deleted and moved rows and columns, and the visuals they shift (edit-journal.ts).
 import type { WorkbookStructuralOp, WorkbookVisualObject } from '../shared/desktop-api'
-import { columnLabel, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
-import { splitSheetRef } from '@gladoffice/xlsx-gateway/domain/chart-visual'
+import { moveFormula, type Move } from '@gladoffice/xlsx-gateway/glad/move-references'
+import { moveOf } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import {
   type JournalEntry,
   type JournalBulkConstantFill,
@@ -154,61 +154,16 @@ function shiftVisualAnchor(
       }
 }
 
-/// Shifts a chart `c:f`-style reference on the edited sheet; null when the
-/// whole referenced range was removed, the input when it cannot be parsed or
-/// points at another sheet.
-function shiftSeriesRef(ref: string, sheetName: string, shift: RowColumnShift): string | null {
-  const split = splitSheetRef(ref)
-  if (!split || split.sheetName !== sheetName) return ref
-  let area
-  try {
-    area = parseRange(split.range)
-  } catch {
-    return ref
-  }
-  let start = shift.axis === 'row' ? area.startRow : area.startColumn
-  let end = shift.axis === 'row' ? area.endRow : area.endColumn
-  const { index, count } = shift
-  if (shift.swap) {
-    // Three-way like the save side: ranges inside one block move with it,
-    // ranges outside or spanning stay; torn ranges keep their old text (the
-    // save's own chart-reference pass decides whether that fails closed).
-    const { first, second } = shift.swap
-    const inside = (span: { start: number; end: number }): boolean =>
-      start >= span.start && end <= span.end
-    if (!inside(first) && !inside(second)) return ref
-    const delta = swapPosition(start, shift.swap) - start
-    start += delta
-    end += delta
-  } else if (shift.removing) {
-    if (start >= index && end < index + count) return null
-    start = start >= index + count ? start - count : start >= index ? index : start
-    end = end >= index + count ? end - count : end >= index ? index - 1 : end
-  } else if (end >= index) {
-    // An insert above shifts the range, an insert inside extends it.
-    if (start >= index) start += count
-    end += count
-  }
-  const moved =
-    shift.axis === 'row'
-      ? { ...area, startRow: start, endRow: end }
-      : { ...area, startColumn: start, endColumn: end }
-  const name = sheetName.replace(/'/g, "''")
-  const cell = (row: number, column: number): string => `$${columnLabel(column)}$${row + 1}`
-  const head = cell(moved.startRow, moved.startColumn)
-  const tail = cell(moved.endRow, moved.endColumn)
-  return `'${name}'!${head}${head === tail ? '' : `:${tail}`}`
-}
-
 /// A destroyed reference drops so the save falls back to literal values.
 function shiftSeriesEntry<
   T extends { valuesRef?: string | undefined; categoriesRef?: string | undefined },
->(entry: T, sheetName: string, shift: RowColumnShift, key: string): T {
+>(entry: T, move: Move, shift: RowColumnShift, key: string): T {
   const next = { ...entry }
   for (const field of ['valuesRef', 'categoriesRef'] as const) {
-    const moved = shiftOrRestore(shift, `${key}:${field}`, entry[field], (ref) =>
-      ref === undefined ? ref : (shiftSeriesRef(ref, sheetName, shift) ?? undefined),
-    )
+    const moved = shiftOrRestore(shift, `${key}:${field}`, entry[field], (ref) => {
+      const goes = ref && moveFormula(ref, '', move)
+      return goes?.includes('#REF!') ? undefined : goes
+    })
     if (moved === undefined) delete next[field]
     else next[field] = moved
   }
@@ -226,17 +181,18 @@ export function shiftVisualForStructuralOp(
 ): WorkbookVisualObject {
   if (!('index' in op)) return visual
   const shift = toRowColumnShift(op)
+  const move = sheetName === undefined ? null : moveOf(op, sheetName)
   const anchor =
     visual.sheetId === sheetId
       ? shiftOrRestore(shift, visual.id, visual.anchor, (at) => shiftVisualAnchor(at, shift))
       : visual.anchor
   const chart =
-    visual.chart === undefined || sheetName === undefined
+    visual.chart === undefined || move === null
       ? visual.chart
       : {
           ...visual.chart,
           series: visual.chart.series.map((series, at) =>
-            shiftSeriesEntry(series, sheetName, shift, `${visual.id}:${at}`),
+            shiftSeriesEntry(series, move, shift, `${visual.id}:${at}`),
           ),
         }
   return { ...visual, anchor, ...(chart === undefined ? {} : { chart }) }
@@ -449,7 +405,8 @@ export function recordStructuralOp(
     )
     journal.visualEdits.set(id, { ...entry, anchor })
   }
-  if (sheetName !== undefined) {
+  const move = sheetName === undefined ? null : moveOf(op, sheetName)
+  if (move !== null) {
     for (const [chartPath, edit] of journal.chartEdits) {
       if (edit.series === undefined && edit.seriesSet === undefined) continue
       journal.chartEdits.set(chartPath, {
@@ -458,14 +415,14 @@ export function recordStructuralOp(
           ? {}
           : {
               series: edit.series.map((entry) =>
-                shiftSeriesEntry(entry, sheetName, shift, `${chartPath}:${entry.index}`),
+                shiftSeriesEntry(entry, move, shift, `${chartPath}:${entry.index}`),
               ),
             }),
         ...(edit.seriesSet === undefined
           ? {}
           : {
               seriesSet: edit.seriesSet.map((entry, at) =>
-                shiftSeriesEntry(entry, sheetName, shift, `${chartPath}:set:${at}`),
+                shiftSeriesEntry(entry, move, shift, `${chartPath}:set:${at}`),
               ),
             }),
       })

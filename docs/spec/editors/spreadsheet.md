@@ -2374,7 +2374,7 @@ reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gatew
     `a rule whose first row is deleted is written for the first cell that stays`,
     `a rule stays with its cells when its first row moves inside it`,
     `an x14 rule whose first row is deleted is written for the first cell that stays`,
-    `a column format to the last column stays inside the grid`,
+    `a column format to the last column stays inside the grid, a merged row stays whole`,
     `an insert that pushes a value off the grid is refused, a format goes`,
     `a range whose second end is a name keeps its first end`,
     `a range written as two qualified ends shrinks as one range when its first row goes`,
@@ -2726,6 +2726,28 @@ saves its drawing and undoes`;
   (`protected-ranges.test.ts`),
   `blocks changes of conditional formats until the file has given its own`
   (`lazy-gate.test.ts`).
+  In the file one function moves every place of a sheet that holds a cell position
+  (`moveSheetParts`, `src/glad/move-sheet.ts`): one line of a table for each element, so that a
+  new one is one more line. Beside merges, links, rules and sparklines these are allow-edit
+  ranges, ignored errors, watched cells, scenarios, the filter with its columns and sort, page
+  breaks, consolidation sources and the cells of a control. A list that loses its last entry
+  goes with it. Outside the sheet follow linked text boxes, charts of both kinds with the ranges
+  of a filtered chart, form controls, the input cells of a data table, and a pivot table, which
+  goes with its first cell and keeps its size. A name, formula or text box whose cell is deleted
+  reads `#REF!`; a filter whose header row is deleted goes and shows the rows it hid; a break on
+  a deleted line goes. An insert that would push content past the last row or column is
+  refused, one that pushes only formats is not. An array formula cut in two is refused too.
+  Every note goes to its new cell before the editor's list of notes is written, so notes with
+  the same words keep each its own look and picture. Acceptance (`move-sheet.test.ts` and
+  `move-save.test.ts` in the gateway):
+  `in linked text boxes, whose own sheet is the one they stand on`,
+  `in charts of both kinds and in the ranges of a filtered chart`,
+  `in the cells of a form control, and leaves those of another sheet`,
+  `in the place of a pivot table, which keeps its size`,
+  `in the input cell of a data table, which is marked when it is deleted`,
+  `and a name, formula or text box whose cell is deleted reads #REF!`,
+  `keep each its own look when the first is deleted`,
+  `a moved note keeps its picture when another one is written`.
 - **Moved blocks.** What belongs to a block of cells follows it when it is moved on its
   sheet (a drag, a cut and paste, cells inserted or deleted), on the screen, in the file and
   back with Undo: its links, the chart ranges and names wholly inside it, its notes, data
@@ -2735,8 +2757,8 @@ saves its drawing and undoes`;
   dragged there and back by hand is two moves); the
   moved cells and formulas are cell edits. The save moves the links (a link the block
   covered goes), every reference of the chart parts and the names the editor cannot hold;
-  print areas, print titles and filters stay where they were. One rule serves both sides
-  (`xlsx-move-range.ts`). A block moved to another sheet takes only its cells and
+  print areas, print titles, filters and page breaks stay where they were. Both sides ask the
+  same function (`move-references.ts`). A block moved to another sheet takes only its cells and
   formats along; its notes stay on the old sheet. Acceptance (`moved-block-save.test.ts`):
   `links and chart ranges of a moved block follow it on the screen and come back with Undo`,
   `links and chart ranges of a moved block Undo brings back what the block covered, and leaves the chart that reads it alone`,

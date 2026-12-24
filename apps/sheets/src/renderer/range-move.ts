@@ -2,12 +2,8 @@
 // A block of cells moved on its sheet: its links and the chart ranges inside it follow on
 // the screen, and the move is one operation of the save, which does the same in the file
 // (docs/spec/editors/spreadsheet.md, Moved blocks).
-import {
-  moveArea,
-  moveReferences,
-  type MovedBlock,
-  type RangeMove,
-} from '@gladoffice/xlsx-gateway/glad/xlsx-move-range'
+import { cellMover, moveFormula, type Area } from '@gladoffice/xlsx-gateway/glad/move-references'
+import { moveOf, type RangeMove } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import type { StructuralJournalOp } from './edit-journal'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 import { editChartRefs } from './workbook-ops'
@@ -20,33 +16,30 @@ interface Traces {
 const traces = new WeakMap<StructuralJournalOp, Traces>()
 
 /** without what else a Univer range carries */
-const bare = ({ startRow, endRow, startColumn, endColumn }: MovedBlock): MovedBlock => ({
+const bare = ({ startRow, endRow, startColumn, endColumn }: Area): Area => ({
   startRow,
   endRow,
   startColumn,
   endColumn,
 })
-const same = (a: MovedBlock, b: MovedBlock) => JSON.stringify(bare(a)) === JSON.stringify(bare(b))
+const same = (a: Area, b: Area) => JSON.stringify(bare(a)) === JSON.stringify(bare(b))
 
 /** A `row:column` key after the moves among `ops`; undefined when a block covered its cell. */
 export function moveCellKey(key: string, ops: readonly StructuralJournalOp[]): string | undefined {
   const [row, column] = key.split(':').map(Number) as [number, number]
-  let cell: MovedBlock | null = {
-    startRow: row,
-    endRow: row,
-    startColumn: column,
-    endColumn: column,
-  }
-  for (const op of ops) if (op.kind === 'move-range') cell = cell && moveArea(cell, op)
-  return cell ? `${cell.startRow}:${cell.startColumn}` : undefined
+  let cell: { row: number; column: number } | null = { row, column }
+  for (const op of ops)
+    if (op.kind === 'move-range')
+      cell = cell && cellMover('', moveOf(op, '')!)(cell.row, cell.column)
+  return cell ? `${cell.row}:${cell.column}` : undefined
 }
 
 export function recordRangeMove(
   runtime: UniverRuntime,
   state: LazyWorkbookState,
   sheetId: string,
-  from: MovedBlock,
-  to: MovedBlock,
+  from: Area,
+  to: Area,
   undoing: boolean,
 ): void {
   // a whole row or column may come without its bounds
@@ -69,9 +62,9 @@ export function recordRangeMove(
   else structuralOps.delete(sheetId)
 
   const refs = new Set<string>()
+  const block = moveOf(move, sheet.getSheetName())!
   editChartRefs(state, (ref, key) => {
-    const moved =
-      undone && !undone.refs.has(key) ? ref : moveReferences(ref, sheet.getSheetName(), move)
+    const moved = undone && !undone.refs.has(key) ? ref : moveFormula(ref, '', block)
     if (moved !== ref) refs.add(key)
     return moved
   })

@@ -49,6 +49,10 @@ const MOVES: Record<string, [StructuralOp, (f: Grid) => unknown]> = {
     { kind: 'remove-cols', index: 2, count: 1 },
     ({ worksheet }) => worksheet.deleteColumns(2, 1),
   ],
+  'rows dragged down': [
+    { kind: 'move-rows', index: 2, count: 2, before: 8 },
+    ({ worksheet }) => worksheet.moveRows(worksheet.getRange('3:4'), 8),
+  ],
 }
 
 // the grid's rewritten formulas still count as typed, so their results go
