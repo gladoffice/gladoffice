@@ -24,10 +24,11 @@ export const SCRIPTS = [
   },
   { name: 'Hangul', re: /\p{Script=Hangul}/u, tags: ['korean'], fallback: 'Noto Sans KR' },
   { name: 'Arabic', re: /\p{scx=Arabic}/u, tags: ['arabic'], fallback: 'Noto Sans Arabic' },
-  { name: 'Thai', re: /\p{Script=Thai}/u, tags: ['thai'], fallback: 'Noto Sans Thai' },
+  { name: 'Thai', re: /[\p{Script=Thai}฿]/u, tags: ['thai'], fallback: 'Noto Sans Thai' },
   {
     name: 'Devanagari',
-    re: /\p{scx=Devanagari}/u,
+    // not the apostrophe of Ukrainian and Hawaiian, which it shares
+    re: /(?!\u02bc)\p{scx=Devanagari}/u,
     tags: ['devanagari'],
     fallback: 'Noto Sans Devanagari',
   },

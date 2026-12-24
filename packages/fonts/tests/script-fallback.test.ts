@@ -24,6 +24,9 @@ describe('script fallback', () => {
       text: 'نعم،',
       family: 'Noto Sans Arabic',
     })
+    // the baht sign, which Unicode counts to no script, and an apostrophe Hindi shares with Latin
+    expect(fallbackRuns('Inter', '฿500')[0]).toEqual({ text: '฿', family: 'Noto Sans Thai' })
+    expect(fallbackRuns('Inter', 'обʼєкт')).toEqual([{ text: 'обʼєкт', family: 'Inter' }])
     // an Arabic vowel sign (a combining mark of no script) stays with its letter
     expect(fallbackRuns('Noto Serif SC', 'كَتَبَ')).toEqual([
       { text: 'كَتَبَ', family: 'Noto Sans Arabic' },

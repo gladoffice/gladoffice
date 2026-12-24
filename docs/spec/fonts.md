@@ -862,7 +862,8 @@ and in every export alike:
   decided by the family's tags in the manifest (Google Fonts subset names), which are
   coarser than its files: Noto Sans SC's files hold Hangul, yet it has no `korean` tag,
   so Hangul in it is written in Noto Sans KR. A character belongs to a script by its
-  Unicode `Script` property; a combining mark (`Inherited`) goes with the character
+  Unicode `Script` property, with the punctuation Arabic and Devanagari share and the baht sign
+  for Thai (not the apostrophe U+02BC, which Latin text uses too); a combining mark (`Inherited`) goes with the character
   before it, and punctuation, spaces and digits shared by all scripts (`Common`) stay in
   the box's own family. The fallbacks are sans faces whatever the family's category.
 - **The CLI's npm package** carries, without the hosted fonts pack, a face for every script
