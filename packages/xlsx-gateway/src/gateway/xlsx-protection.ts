@@ -62,7 +62,8 @@ export const DEFAULT_SHEET_PROTECTION_ALLOW: SheetProtectionAllow = {
 export interface SheetProtectionWrite {
   readonly protected: boolean
   /// Absent together with `password`: keep the file's own flags (legacy toggle).
-  readonly allow?: SheetProtectionAllow | undefined
+  /// GladOffice: a permission it leaves out is as Excel's dialog starts.
+  readonly allow?: { readonly [K in SheetProtectionPermission]?: boolean | undefined } | undefined
   readonly password?: SheetPasswordHash | null | undefined
   /// The caller checked the file's password; unprotecting may drop the hash.
   readonly verified?: boolean | undefined
@@ -192,7 +193,7 @@ export function applySheetProtection(
     write.allow === undefined && write.password === undefined
       ? null
       : sheetProtectionElement(
-          write.allow ?? DEFAULT_SHEET_PROTECTION_ALLOW,
+          { ...DEFAULT_SHEET_PROTECTION_ALLOW, ...write.allow } as SheetProtectionAllow,
           write.password ?? null,
         )
   if (existing) {

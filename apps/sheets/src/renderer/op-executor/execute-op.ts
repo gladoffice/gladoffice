@@ -23,6 +23,7 @@ import {
   formatAddress,
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { areasOverlap } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
+import { sheetProtectionWish } from '@gladoffice/xlsx-gateway/glad/sheet-protection-wish'
 import { removeDuplicateRows } from '../remove-duplicates'
 import { applyOutline, insertSubtotals } from '../data-tools-actions'
 import { setWorkbookStructureLock, setAllowEditRanges } from '../protection-actions'
@@ -355,13 +356,13 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     }
     pushVisualUndo(runtime, { undo: restoreLink(before), redo: restoreLink(after) })
   } else if (op.op === 'protect_sheet') {
-    const guard = protectSheetGuard(state, op.sheetId, op.protected)
+    const guard = protectSheetGuard(state, op)
     if (guard) throw new Error(guard)
     const original = state.sheetProtections.get(op.sheetId)?.protected ?? false
     const before = state.editJournal.sheetProtection.get(op.sheetId)
-    recordSheetProtection(state.editJournal, op.sheetId, op.protected, original)
+    recordSheetProtection(state.editJournal, op.sheetId, sheetProtectionWish(op, before), original)
     const after = state.editJournal.sheetProtection.get(op.sheetId)
-    const restore = (desired: boolean | undefined) => () => {
+    const restore = (desired: typeof before) => () => {
       if (desired === undefined) state.editJournal.sheetProtection.delete(op.sheetId)
       else state.editJournal.sheetProtection.set(op.sheetId, desired)
     }

@@ -58,6 +58,7 @@
 
 ### Added
 
+- `sheet apply` (MCP `sheet_apply`) `protectSheet` takes `allow`, what stays permitted on the protected sheet: Excel's 15 permissions, such as `sort` and `autoFilter`. A sheet protected with a password is refused, as an op never takes one.
 - `slides read` (MCP `slides_read`) lists a SmartArt diagram's items, each with the `node` and the `id` that `editSmartArtNode` takes, and whether all of the diagram can be edited or its text only (`diagram: { edit: "all" | "text", items }`); and the deck's custom shows, whose `id` a `setAction` link names (`customShows`).
 - `slides apply` (MCP `slides_apply`) on a real SmartArt diagram: `convertToSmartArt` makes one of a text box, `editSmartArtNode` adds, moves, renames and deletes its items, `setSmartArtLayout`, `setSmartArtDirection`, `setSmartArtBranch`, `setSmartArtColors` and `setSmartArtStyle` change it, `resetSmartArt` takes its formatting off and `convertSmartArt` turns it into shapes or text; `addSmartArt` with `real: true` writes one. Also `rerouteConnectors`, `mergeShapes`, `setAction`, `setTableCellTextDirection` and `setTableCellMargins`.
 - `convert drawing.svg --to jpg|tif|bmp` (MCP `convert`, `export`): a frame in the picture formats Save As offers, with `--time`, `--width`, `--height`, `--scale`, `--background` and, for JPEG, `--quality`; a local Chrome draws it.

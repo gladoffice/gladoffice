@@ -769,10 +769,11 @@ const sheetProtectionAllowSchema = z
     >,
   )
   .partial()
+  .strict()
 
 // `password` is the plaintext: hashed when protecting, checked against the
 // file's hash when unprotecting a password-protected sheet. `allow` lists
-// what stays available while protected (Excel's dialog; unlisted = false).
+// what stays available while protected (GladOffice: unlisted = as Excel's dialog starts).
 const protectSheetSchema = z
   .object({
     op: z.literal('protect_sheet'),
@@ -780,10 +781,10 @@ const protectSheetSchema = z
     protected: z.boolean(),
     password: z.string().min(1).max(255).optional(),
     allow: sheetProtectionAllowSchema.optional(),
-    // GladOffice: the app and the CLI cannot set these yet; dropped in silence, a sheet would
-    // pass as locked with a password it does not have
+    // GladOffice: a password never goes through an AI (docs/spec/agent-editors.md, Not offered);
+    // dropped in silence, a sheet would pass as locked with a password it does not have
   })
-  .omit({ password: true, allow: true })
+  .omit({ password: true })
   .strict()
 
 // Creates (or replaces) the sheet's auto-filter over the range. Filter
@@ -1739,6 +1740,7 @@ export type DeleteTableColumnOperation = z.infer<typeof deleteTableColumnSchema>
 export type AddPivotOperation = z.infer<typeof addPivotSchema>
 export type EditPivotOperation = z.infer<typeof editPivotSchema>
 export type SetHyperlinkOperation = z.infer<typeof setHyperlinkSchema>
+export type ProtectSheetOperation = z.infer<typeof protectSheetSchema>
 export type AddConditionalFormatOperation = z.infer<typeof addConditionalFormatSchema>
 export type SetDataValidationOperation = z.infer<typeof setDataValidationSchema>
 export type SetPageSetupOperation = z.infer<typeof setPageSetupSchema>
@@ -1767,7 +1769,7 @@ export type LayoutOperation =
   | z.infer<typeof setRowsHiddenSchema>
   | z.infer<typeof setColsHiddenSchema>
   | SetHyperlinkOperation
-  | z.infer<typeof protectSheetSchema>
+  | ProtectSheetOperation
   | z.infer<typeof setFilterSchema>
   | z.infer<typeof clearFilterSchema>
   | z.infer<typeof setFilterCriteriaSchema>

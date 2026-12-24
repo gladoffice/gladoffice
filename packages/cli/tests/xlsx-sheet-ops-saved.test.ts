@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-import { writeFileSync, rmSync } from 'node:fs'
+import { readFileSync, writeFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
+import JSZip from 'jszip'
 import { afterEach, expect, it } from 'vitest'
 import { run, tempDir } from './helpers'
 import { cells, part } from './xlsx-helpers'
@@ -49,16 +50,53 @@ it('clearCell removes a saved value and formula while keeping neighboring cells'
 
 it('protectSheet refuses a password instead of dropping it', async () => {
   const { path, ops } = await fixture()
-  for (const extra of [{ password: 'secret' }, { allow: { sort: true } }]) {
-    writeFileSync(
-      ops,
-      JSON.stringify([{ op: 'protectSheet', sheet: 'table', protected: true, ...extra }]),
-    )
-    const result = await run(['sheet', 'apply', path, '--ops', ops, '--json'])
-    expect(result.code).toBe(1)
-    expect(result.json().message).toContain(`unknown field "${Object.keys(extra)[0]}"`)
-  }
+  const op = { op: 'protectSheet', sheet: 'table', protected: true, password: 'hunter2' }
+  writeFileSync(ops, JSON.stringify([op]))
+  const result = await run(['sheet', 'apply', path, '--ops', ops, '--json'])
+  expect(result.code).toBe(1)
+  expect(result.json().message).toContain('unknown field "password"')
+  expect(result.stdout + result.stderr).not.toContain('hunter2')
   expect(await part(path, 'xl/worksheets/sheet1.xml')).not.toContain('<sheetProtection')
+})
+
+it('protectSheet writes what stays permitted, and a later op without allow keeps it', async () => {
+  const { path, apply, ops } = await fixture()
+  const protection = async () =>
+    /<sheetProtection\b[^>]*>/.exec(await part(path, 'xl/worksheets/sheet1.xml'))?.[0]
+  const protect = { op: 'protectSheet', sheet: 'table', protected: true }
+  await apply([{ ...protect, allow: { sort: true, selectLockedCells: false } }, protect])
+  const saved =
+    '<sheetProtection sheet="1" objects="1" scenarios="1" selectLockedCells="1" sort="0"/>'
+  expect(await protection()).toBe(saved)
+  await apply([protect])
+  expect(await protection()).toBe(saved)
+  writeFileSync(ops, JSON.stringify([{ ...protect, protected: false, allow: { sort: true } }]))
+  const refused = await run(['sheet', 'apply', path, '--ops', ops, '--json'])
+  expect(refused.code).toBe(1)
+  expect(refused.json().message).toContain('allow')
+  expect(await protection()).toBe(saved)
+})
+
+it.each([
+  ['a hash', '<sheetProtection hashValue="AA==" saltValue="AA==" spinCount="1" sheet="1"/>'],
+  ['the old hash in single quotes', "<sheetProtection password='CBEB' sheet='1'/>"],
+])('protectSheet leaves a sheet with a password as it is: %s', async (_, element) => {
+  const { path, ops } = await fixture()
+  const zip = await JSZip.loadAsync(readFileSync(path))
+  const sheet = 'xl/worksheets/sheet1.xml'
+  const xml = await zip.file(sheet)!.async('string')
+  zip.file(
+    sheet,
+    xml.replace('</sheetData>', () => `</sheetData>${element}`),
+  )
+  writeFileSync(path, await zip.generateAsync({ type: 'nodebuffer' }))
+  for (const change of [{ protected: false }, { protected: true, allow: { sort: true } }]) {
+    writeFileSync(ops, JSON.stringify([{ op: 'protectSheet', sheet: 'table', ...change }]))
+    const result = await run(['sheet', 'apply', path, '--ops', ops, '--json'])
+    expect(result.code, result.stdout).toBe(1)
+    expect(result.json().message).toContain('protected with a password')
+    expect(await part(path, sheet)).toContain(element)
+  }
 })
 
 it('protectSheet changes only the named Archive sheet and false removes saved protection', async () => {

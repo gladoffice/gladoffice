@@ -1205,7 +1205,9 @@
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
       "tests": [
-        "apps/sheets/tests/ribbon-loaded-structure.test.ts › sheet-protect protects the ACTIVE sheet for the save and a second click takes it back"
+        "apps/sheets/tests/ribbon-loaded-structure.test.ts › sheet-protect protects the ACTIVE sheet for the save and a second click takes it back",
+        "apps/sheets/tests/protect-sheet-undo.test.ts › allow is recorded for the save and undone",
+        "apps/sheets/tests/protect-sheet-save.test.ts › a save writes the permissions of protectSheet beside those the dialog starts with"
       ],
       "status": "covered"
     },
@@ -2330,7 +2332,8 @@
       "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
       "tests": [
         "packages/cli/tests/xlsx-gateway-ops.test.ts › manages defined names, protection and sheet tabs",
-        "packages/cli/tests/xlsx-sheet-ops-saved.test.ts › protectSheet changes only the named Archive sheet and false removes saved protection"
+        "packages/cli/tests/xlsx-sheet-ops-saved.test.ts › protectSheet changes only the named Archive sheet and false removes saved protection",
+        "packages/cli/tests/xlsx-sheet-ops-saved.test.ts › protectSheet writes what stays permitted, and a later op without allow keeps it"
       ],
       "status": "covered"
     },

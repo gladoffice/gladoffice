@@ -5,6 +5,7 @@ import {
   renameSheetInLinkTarget,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import type { RangeMove } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
+import type { SheetProtectionWish } from '@gladoffice/xlsx-gateway/glad/sheet-protection-wish'
 import type {
   WorkbookBulkConstantFill,
   WorkbookChartEdit,
@@ -228,7 +229,7 @@ export interface EditJournal {
   /// Sheets whose data validation changed; saved like cfDirty.
   readonly dvDirty: Set<string>
   /// Desired sheet-protection state (dropped when toggled back to original).
-  readonly sheetProtection: Map<string, boolean>
+  readonly sheetProtection: Map<string, SheetProtectionWish>
   /// Desired workbook structure-protection state (null = untouched).
   readonly workbookProtection: { desired: boolean | null }
   /// Sheets whose allow-edit-range set changed; the save snapshots the live
@@ -439,7 +440,7 @@ export function recordThemeFonts(
 export function recordSheetProtection(
   journal: EditJournal,
   sheetId: string,
-  desired: boolean,
+  desired: SheetProtectionWish,
   original: boolean,
 ): void {
   if (desired === original) journal.sheetProtection.delete(sheetId)

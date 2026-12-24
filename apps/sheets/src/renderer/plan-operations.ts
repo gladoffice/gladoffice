@@ -420,7 +420,7 @@ export function proposeOperations(
           continue
         }
         if (operation.op === 'protect_sheet') {
-          const guard = protectSheetGuard(state, operation.sheetId, operation.protected)
+          const guard = protectSheetGuard(state, operation)
           if (guard) return { ok: false, error: guard }
           continue
         }

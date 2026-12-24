@@ -646,12 +646,14 @@ export const workbookSaveRequestSchema = z
         })
         .strict(),
     ),
-    /// Desired worksheet-protection state per sheet (no password support).
+    /// Desired worksheet-protection state per sheet (no password support);
+    /// without `allow` the sheet keeps the permissions it has.
     sheetProtections: z.array(
       z
         .object({
           sheetId: z.string().min(1),
           protected: z.boolean(),
+          allow: z.record(z.string(), z.boolean().optional()).optional(),
         })
         .strict(),
     ),
