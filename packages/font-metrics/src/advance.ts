@@ -9,10 +9,11 @@
  * (Arabic joining, complex scripts) is out of scope — callers should not
  * measure those scripts here.
  */
-import { closeSync, openSync } from 'node:fs'
+import { closeSync, openSync, readFileSync } from 'node:fs'
 
 import { getFontIndex, norm, readTable, readTableDir, styleScore } from './sfnt'
 import type { FaceRef } from './sfnt'
+import { woff2ToSfnt } from './woff2'
 
 export interface AdvanceStyle {
   bold?: boolean
@@ -67,11 +68,20 @@ function parseCmap(buf: Buffer): { format: 4 | 12; sub: Buffer } | null {
 function glyphOf(face: ParsedFace, cp: number): number {
   const sub = face.cmap
   if (face.cmapFormat === 12) {
+    // nGroups lives at offset 12 of the 16-byte header; parseCmap accepts
+    // subtables down to 4 bytes, so a shorter declared subtable would throw
+    // out of the caller here (glyphOf runs outside any try/catch)
+    if (sub.length < 16) return 0
     const nGroups = sub.readUInt32BE(12)
     let lo = 0
     let hi = nGroups - 1
     while (lo <= hi) {
-      const mid = (lo + hi) >> 1
+      // nGroups is an untrusted uint32, so hi can sit where (lo + hi) >> 1
+      // wraps ToInt32 negative — mid = -1 re-reads the header bytes as a
+      // group record (garbage glyph or a hang), mid <= -2 reads at a negative
+      // offset. The unsigned half-distance keeps mid inside [lo, hi] for any
+      // uint32 span.
+      const mid = lo + ((hi - lo) >>> 1)
       const g = 16 + 12 * mid
       if (g + 12 > sub.length) return 0
       const start = sub.readUInt32BE(g)
@@ -122,17 +132,39 @@ function glyphOf(face: ParsedFace, cp: number): number {
   return 0
 }
 
-function parseFaceAdvances(fd: number, offset: number): ParsedFace | null {
+type TableReader = (tag: string, maxLen: number) => Buffer | null
+
+function fileTables(fd: number, offset: number): TableReader | null {
   const tables = readTableDir(fd, offset)
-  if (!tables) return null
-  const head = readTable(fd, tables, 'head', 512)
-  const hhea = readTable(fd, tables, 'hhea', 512)
+  return tables && ((tag, maxLen) => readTable(fd, tables, tag, maxLen))
+}
+
+/** a decoded woff2 (woff2ToSfnt) is read from memory, same directory layout */
+function bufferTables(sfnt: Buffer): TableReader | null {
+  if (sfnt.length < 12) return null
+  const numTables = sfnt.readUInt16BE(4)
+  if (12 + 16 * numTables > sfnt.length) return null
+  return (tag, maxLen) => {
+    for (let t = 0; t < numTables; t++) {
+      if (sfnt.toString('latin1', 12 + 16 * t, 16 + 16 * t) !== tag) continue
+      const off = sfnt.readUInt32BE(12 + 16 * t + 8)
+      const len = sfnt.readUInt32BE(12 + 16 * t + 12)
+      if (len < 2 || len > maxLen || off + len > sfnt.length) return null
+      return sfnt.subarray(off, off + len)
+    }
+    return null
+  }
+}
+
+function parseFaceAdvances(table: TableReader): ParsedFace | null {
+  const head = table('head', 512)
+  const hhea = table('hhea', 512)
   if (!head || head.length < 20 || !hhea || hhea.length < 36) return null
   const unitsPerEm = head.readUInt16BE(18)
   const numberOfHMetrics = hhea.readUInt16BE(34)
   if (unitsPerEm === 0 || numberOfHMetrics === 0) return null
-  const hmtx = readTable(fd, tables, 'hmtx', HMTX_MAX)
-  const cmapRaw = readTable(fd, tables, 'cmap', CMAP_MAX)
+  const hmtx = table('hmtx', HMTX_MAX)
+  const cmapRaw = table('cmap', CMAP_MAX)
   if (!hmtx || hmtx.length < 4 * numberOfHMetrics || !cmapRaw) return null
   const cmap = parseCmap(cmapRaw)
   if (!cmap) return null
@@ -170,11 +202,18 @@ function faceAdvances(face: FaceRef): ParsedFace | null {
   if (hit !== undefined) return hit
   let parsed: ParsedFace | null
   try {
-    const fd = openSync(face.path, 'r')
-    try {
-      parsed = parseFaceAdvances(fd, face.offset)
-    } finally {
-      closeSync(fd)
+    if (/\.woff2$/i.test(face.path)) {
+      const sfnt = woff2ToSfnt(readFileSync(face.path))
+      const table = sfnt && bufferTables(sfnt)
+      parsed = table ? parseFaceAdvances(table) : null
+    } else {
+      const fd = openSync(face.path, 'r')
+      try {
+        const table = fileTables(fd, face.offset)
+        parsed = table ? parseFaceAdvances(table) : null
+      } finally {
+        closeSync(fd)
+      }
     }
   } catch {
     return null // transient open/read failure: not cached, retried next call
@@ -201,6 +240,23 @@ export function advanceWidths(
   if (!candidates?.length) return null
   const want = styleTokensOf(style)
   const face = [...candidates].sort((a, b) => styleScore(b, want) - styleScore(a, want))[0]!
+  return faceAdvanceWidths(face, text, sizePt)
+}
+
+/**
+ * Same as advanceWidths for one font file (first face of a collection, or a
+ * single-face .woff2): the face a @font-face `src: url()` names, outside the
+ * installed-font index.
+ */
+export function fileAdvanceWidths(path: string, text: string, sizePt: number): number[] | null {
+  return faceAdvanceWidths(
+    { path, offset: 0, style: '', families: [], canonical: '', familyRecords: [] },
+    text,
+    sizePt,
+  )
+}
+
+function faceAdvanceWidths(face: FaceRef, text: string, sizePt: number): number[] | null {
   const parsed = faceAdvances(face)
   if (!parsed) return null
   const scale = (sizePt * 20) / parsed.unitsPerEm
