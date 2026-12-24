@@ -145,6 +145,14 @@ Save, quick access) first ends the text edit in progress, as a click elsewhere w
 so the saved file has the wrap that ending the edit applies. A background save leaves
 the caret where it is.
 
+A word an input method is still composing is no edit until it ends, but it is not lost: it
+lands as it stands when its page is unloaded (scrolled far away) and before the document is
+serialised (a save, a recovery copy, a document operation; `commitComposition`). After a
+background save the input method goes on in the same box, and the finished word is the next
+edit. Tests: `PDF text overlay keeps a word still being composed when its page unloads` and
+`… when the document is saved` (`apps/pdf/tests/app/edit-overlays.test.ts`), `a word an input
+method still composes is kept when its page scrolls away` (`e2e/web/pdf-edit.spec.ts`).
+
 These letters, copy, cut and paste, and the viewer's H (hand) and V (Select) follow the keyboard
 layout (quality.md, Shortcut letters). With Alt they are no shortcut: AltGr types letters.
 

@@ -1788,6 +1788,8 @@ edit and, like every op, lands in the batch's one undo step. The ops live in the
   - `addQrCode {page, text, color?, background?, id?, x?, y?, width?}` is Insert › QR code:
     a re-encodable picture (`createQrImage`, the image keeps `generated`), with Insert › QR
     code's colours and size (240 px at the 1280 px design scale), centred unless placed. `setQrCode {id, text?, color?, background?}` encodes it again.
+    A text of more than 2,331 bytes (777 Chinese characters) is refused as too long for a QR
+    code, here and in the toolbar's field.
     Both run in the CLI too.
   - `addEquation {page, latex, id?, x?, y?, height?}` and `setEquation {id, latex}` are
     Insert › Equation: the LaTeX goes through the Docs pipeline (LaTeX → MathML) and is drawn

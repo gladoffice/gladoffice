@@ -33,8 +33,8 @@ export function markCopy(
 /**
  * A menu's Paste: what the system clipboard holds, as a paste event on `target`. Where it may
  * not be read, `sayKeys` names the keys, which paste without asking: the editor's own last copy
- * may be older than what the clipboard holds. The desktop and mobile apps refuse every read, so
- * there that copy pastes (`pasteOwn`, false without one).
+ * may be older than what the clipboard holds. The mobile apps refuse every read and the desktop
+ * app may (docs/spec/desktop-electron.md), so there that copy pastes (`pasteOwn`, false without one).
  */
 export async function pasteFromMenu(
   target: EventTarget,

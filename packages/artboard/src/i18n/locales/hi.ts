@@ -25,6 +25,8 @@ export default {
   'Paste data': 'डेटा पेस्ट करें',
   'No table on the clipboard': 'क्लिपबोर्ड पर कोई तालिका नहीं है',
   // ── canvas
+  'Cells left empty, as they hold no number: {count}':
+    'संख्या न होने के कारण खाली छोड़े गए सेल: {count}',
   'Your page is empty': 'आपका पेज खाली है',
   'Press T for text, R for a rectangle — or drop an image here':
     'टेक्स्ट के लिए T, आयत के लिए R दबाएँ — या यहाँ कोई इमेज छोड़ें',
@@ -1526,6 +1528,8 @@ export default {
   'The AI reply had no HTML file.': 'AI के उत्तर में कोई HTML फ़ाइल नहीं थी।',
   Gray: 'स्लेटी',
   'Dark red': 'गहरा लाल',
+  'The image could not be edited. Check your connection and try again.':
+    'इमेज संपादित नहीं की जा सकी। कनेक्शन जाँचें और फिर कोशिश करें।',
   'Could not draw the equation': 'समीकरण नहीं बनाया जा सका',
   Hue: 'रंगत',
   'Saturation {s}%, brightness {v}%': 'संतृप्ति {s}%, चमक {v}%',
@@ -1555,6 +1559,15 @@ export default {
   Calligraphy: 'सुलेख',
   Decorative: 'सजावटी',
   // ── export notices (docs/spec/fonts.md, Exports)
+  'This text is too long for a QR code': 'यह टेक्स्ट QR कोड के लिए बहुत लंबा है',
+  'A chart holds at most 1,000 categories and 255 series':
+    'एक चार्ट में अधिकतम 1,000 श्रेणियाँ और 255 शृंखलाएँ हो सकती हैं',
+  'Pages scaled to fit slides of 1 to 56 inches':
+    'पेजों का आकार 1 से 56 इंच की स्लाइड में फ़िट होने के लिए बदला गया',
+  'A PowerPoint chart holds at most 255 series':
+    'PowerPoint के एक चार्ट में अधिकतम 255 शृंखलाएँ हो सकती हैं',
+  'Left out or reset, as the .glad format cannot hold them (values): {count}':
+    'छोड़े गए या रीसेट किए गए मान, क्योंकि .glad फ़ॉर्मैट उन्हें नहीं रख सकता: {count}',
   'Exported. Not embedded, so other devices may show another font: {fonts}':
     'निर्यात हो गया। फ़ॉन्ट एम्बेड नहीं है, इसलिए अन्य डिवाइस पर कोई दूसरा फ़ॉन्ट दिख सकता है: {fonts}',
   'Exported. Text in {fonts} is part of the page image, not selectable text':
@@ -1575,12 +1588,8 @@ export default {
   'Keeps your content': 'आपकी सामग्री बनी रहती है',
   'Use the template’s sample content': 'टेम्पलेट की नमूना सामग्री इस्तेमाल करें',
   'Replaces every slide': 'हर स्लाइड को बदल देता है',
-  'Template applied. Moved to the notes: {count}.':
-    'टेम्पलेट लागू किया गया। नोट्स में ले जाया गया: {count}।',
   'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'टेम्पलेट लागू किया गया। बिना फ़्रेम वाली इमेज या ऑब्जेक्ट, अपने आकार में रखे गए: {count}।',
-  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
-    'टेम्पलेट लागू किया गया। नोट्स में ले जाया गया: {notes}। अपने आकार में रखी गई इमेज या ऑब्जेक्ट: {placed}।',
   'Apply to every page': 'हर पेज पर लागू करें',
   'Apply to this page': 'इस पेज पर लागू करें',
   'Template applied. Text with no place in it is on new pages: {count}.':

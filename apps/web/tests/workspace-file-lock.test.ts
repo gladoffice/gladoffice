@@ -233,7 +233,7 @@ it('a read-only tab writes no recovery copy without an edit of its own', async (
     dirty: true,
   })
   // restored from its copy, which is its last one (save.ts, restoredFrom)
-  tab.copiedRev = tab.editRev
+  tab.copy = { file: tab.file!, rev: tab.editRev }
   const { context } = await mount(tab)
   await sync()
   expect(tab.openElsewhere).toBe(true)
@@ -305,6 +305,8 @@ it('viewers take no lock but the shared one, which keeps their stored copy', asy
   expect([...manager.held.keys()]).toEqual(['gladoffice-open:book'])
   otherWindow(manager, 'older-app')
   expect((await locks.openInAnyWindow())!.sort()).toEqual(['book', 'older-app'])
+  // a window that only shows a file does not edit it
+  expect(await locks.openInAnyWindow(true)).toEqual(['older-app'])
   await workspace.closeTab(tab)
   await sync()
   expect(await locks.openInAnyWindow()).toEqual(['older-app'])

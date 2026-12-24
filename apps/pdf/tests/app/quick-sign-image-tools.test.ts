@@ -144,9 +144,8 @@ describe('QuickSign image and field integration', () => {
     flushSync();
     click(screen.getByRole('button', { name: 'Add visual signature: Approval' }));
     expect(onSignField).toHaveBeenCalledOnce();
-    expect(onSignField.mock.calls[0]![0].document).toBe(target.document);
-    expect(onSignField.mock.calls[0]![0].field).toEqual(target.field);
-    updateField(target.document, 0, 0, { flags: FIELD_FLAG.READONLY });
+    expect(onSignField.mock.calls[0]![0]).toEqual(target);
+    updateField(documentStore.getState().doc!, 0, 0, { flags: FIELD_FLAG.READONLY });
     flushSync(() => {
       props.revision = 1;
     });
@@ -163,7 +162,7 @@ describe('QuickSign image and field integration', () => {
       }),
     );
     flushSync();
-    updateField(target.document, 0, 0, {
+    updateField(documentStore.getState().doc!, 0, 0, {
       rect: { ...target.field.rect, right: target.field.rect.right + 50 },
     });
     click(screen.getByRole('button', { name: 'Add visual signature: Approval' }));
@@ -210,7 +209,8 @@ describe('QuickSign image and field integration', () => {
       if (reason === 'dispose') await view.unmount();
       if (reason === 'replace')
         await act(() =>
-          documentStore.getState().openBytes({ name: 'other.pdf', bytes: target.document.save() }),
+          // the same field, but of another file
+          documentStore.getState().openBytes({ ...documentStore.getState().file! }),
         );
       await act(async () => {
         resolve();

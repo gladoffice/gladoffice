@@ -11,9 +11,15 @@ import { readLinks } from '@/engine/pdfium/links';
 import { getPageBoxes } from '@/engine/pdfium/pages';
 import { extractPageText } from '@/engine/pdfium/text';
 import { setFallbackFontSource } from '@/engine/text/config';
-import { ALL_PERMISSIONS, encryptDocument, PERMISSION } from '@/engine/pdfium/security';
+import {
+  ALL_PERMISSIONS,
+  encryptDocument,
+  PERMISSION,
+  userPermissions,
+} from '@/engine/pdfium/security';
 import { pdfDocumentText, pdfPagePixels } from '@/headless/convert';
 import { makeFixture } from './helpers/fixtures';
+import { numberedPages } from './helpers/page-tools';
 
 const env: PdfApplyEnv = {
   readFile: readFileSync,
@@ -216,7 +222,7 @@ describe('headless PDF edits', () => {
       return bytes;
     };
     const user = { ...env, password: 'user' };
-    const noModify = await restricted(PERMISSION.MODIFY);
+    const noModify = await restricted(PERMISSION.MODIFY | PERMISSION.ASSEMBLE);
     for (const op of [
       { op: 'pdf_pages_insert_blank', beforePage: 1, count: 1, paper: { width: 300, height: 400 } },
       { op: 'pdf_pages_rotate', pages: [1], quarterTurns: 1 },
@@ -224,7 +230,9 @@ describe('headless PDF edits', () => {
     ])
       expect(await applyPdfOps(noModify, [op], user), op.op).toMatchObject({
         ok: false,
-        failure: { error: expect.stringMatching(/does not allow changes/) },
+        failure: {
+          error: expect.stringMatching(/does not allow turning, adding, deleting or moving/),
+        },
       });
     const noCopy = await restricted(PERMISSION.COPY);
     for (const op of [
@@ -266,6 +274,60 @@ describe('headless PDF edits', () => {
       ok: false,
       failure: { error: expect.stringMatching(/locked\.pdf: .*do not allow copying/) },
     });
+  });
+
+  it('an assemble-only PDF takes page moves and refuses text edits', async () => {
+    const source = await PdfDocument.open(await numberedPages(3));
+    encryptDocument(source, {
+      userPassword: '',
+      ownerPassword: 'owner',
+      permissions: PERMISSION.ASSEMBLE,
+    });
+    const bytes = source.save();
+    source.dispose();
+    const files = { ...env, readFile: () => other };
+    const other = await numberedPages(1);
+    const result = await applyPdfOps(
+      bytes,
+      [
+        { op: 'pdf_pages_reorder', order: [3, 1, 2] },
+        { op: 'pdf_pages_reverse' },
+        { op: 'pdf_pages_rotate', pages: [1], quarterTurns: 1 },
+        { op: 'pdf_pages_delete', pages: [2] },
+        { op: 'pdf_pages_duplicate', pages: [1] },
+        { op: 'pdf_pages_replace', file: 'x.pdf', pages: [2] },
+        { op: 'pdf_pages_insert_file', file: 'x.pdf', after: 0 },
+        {
+          op: 'pdf_pages_insert_blank',
+          beforePage: 1,
+          count: 1,
+          paper: { width: 200, height: 400 },
+        },
+      ],
+      files,
+    );
+    if (!result.ok) throw new Error(JSON.stringify(result.failure));
+    await reopen(result.bytes!, (doc) => {
+      expect(doc.allPageInfos().map(({ index }) => extractPageText(doc, index).trim())).toEqual([
+        '',
+        'P01',
+        'P02',
+        'P01',
+        'P03',
+      ]);
+      expect(doc.pageInfo(2).rotation).toBe(1);
+      expect(userPermissions(doc)).toMatchObject({ modify: false, assemble: true });
+    });
+    for (const op of [
+      { op: 'pdf_pages_resize', paper: { width: 300, height: 400 } },
+      { op: 'pdf_pages_crop', pages: [1], top: 10 },
+      { op: 'pdf_watermark_add', text: 'Draft' },
+      { op: 'pdf_bookmarks_set', items: [] },
+    ])
+      expect(await applyPdfOps(bytes, [op], env), op.op).toMatchObject({
+        ok: false,
+        failure: { error: expect.stringMatching(/does not allow changes/) },
+      });
   });
 
   it('pdf apply numbers a page listed twice once', async () => {

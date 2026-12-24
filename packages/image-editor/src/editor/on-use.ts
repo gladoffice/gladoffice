@@ -8,6 +8,7 @@
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import type { EditorContext } from '@gladoffice/platform'
 import type { Params } from '@gladoffice/i18n'
+import type { Decoded } from '../codec'
 import type { PictureDoc } from '../doc'
 import type { Loss } from '../formats/losses'
 import { stringsFor, text, uiLang, type Key } from '../i18n'
@@ -77,16 +78,16 @@ export async function sayOnce(
   tab: { lang: string; editor: Dialogs },
   notes: [Key, Params?][],
   loses: readonly Loss[],
-  flattened: readonly string[],
+  { flattened = [], undrawn = [] }: Partial<Decoded>,
   asks: boolean,
 ) {
   await new Promise((resolve) => setTimeout(resolve, 0))
   const code = uiLang(tab.lang)
   const strings = await stringsFor(code)
   const parts = notes.map(([key, params]) => text(strings, code, key, params))
-  if (loses.length || flattened.length) {
+  if (loses.length || undrawn.length || flattened.length) {
     const { flattenedText, lossText } = await import('../formats/loss-text')
-    if (loses.length) parts.push(await lossText(loses, code, asks))
+    if (loses.length || undrawn.length) parts.push(await lossText(loses, undrawn, code, asks))
     if (flattened.length) parts.push(await flattenedText(flattened, code))
   }
   const { default: Notice } = await import('../formats/Notice.svelte')

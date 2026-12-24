@@ -3,6 +3,7 @@
   import { editor } from '../../store/editorStore.svelte'
   import { ui } from '../uiState.svelte'
   import { t } from '../../i18n'
+  import { fontStack } from '@gladoffice/fonts/fallback'
   import { createText } from '../../utils/factory'
   import { ensurePreviewFont } from '@gladoffice/fonts'
   import { designScale, insertElements, textBoxWidth, textSize, visibleCenter } from '../actions'
@@ -193,12 +194,12 @@
       >
         <div
           class="combo-heading"
-          style:font-family="'{combo.heading}', sans-serif"
+          style:font-family={fontStack(combo.heading)}
           style:font-weight={combo.headingWeight}
         >
           {combo.heading}
         </div>
-        <div class="combo-body" style:font-family="'{combo.body}', sans-serif">
+        <div class="combo-body" style:font-family={fontStack(combo.body)}>
           {combo.body}
         </div>
       </button>

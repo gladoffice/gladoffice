@@ -127,6 +127,10 @@
     {
       "q": "Czy funkcja Wstaw mowę wymaga klucza dostawcy AI?",
       "a": "Nie. Model mowy jest częścią GladOffice i działa na twoim urządzeniu. Funkcja Wstaw mowę nie wysyła nigdzie tekstu. To odrębne narzędzie od asystenta AI, który wymaga klucza własnego dostawcy i pozostaje ukryty do czasu jego skonfigurowania."
+    },
+    {
+      "q": "Czy projekt audio GladOffice nadal zawiera wycięte przeze mnie fragmenty?",
+      "a": "Tak. Projekt .gladaudio przechowuje w całości każdy dźwięk, którego jakiś fragment nadal odtwarza, więc wycięte fragmenty też w nim są i każdy, komu przekażesz projekt, może je odzyskać. Aby udostępnić tylko to, co słychać, wybierz **Plik › Zapisz jako** i format WAV lub MP3: taki plik zawiera gotowy miks bez tych fragmentów."
     }
   ],
   "related": ["apps/music", "apps/video", "apps/movie"]

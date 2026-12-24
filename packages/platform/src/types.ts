@@ -43,8 +43,34 @@ export type EditorKind =
   // a file nothing else opens, shown as hex (docs/spec/conversions.md, Unknown files)
   | 'hex'
 
+/**
+ * What the next Save of a document asks before it writes over its file (docs/spec/shell.md, Save
+ * state); a recovery copy and the session keep it, so a restored tab asks too.
+ */
+export interface SaveQuestions {
+  /**
+   * Where to save. `opened`: only because of what its editor opened, which is not all of the file
+   * (rebuilt as it opened, a newer GladOffice's, a recovery copy that lacks some of it or that no
+   * save check passed: Docs' Word field guard, docs/spec/docs-source-roundtrip.md). `true`: the
+   * file cannot follow a rename, or storage did not record where a Save As went.
+   */
+  saveAsFirst?: true | 'opened'
+  /**
+   * Whether to end the signature: the file is protected with a password and signed inside, which
+   * its recovery copy no longer is (docs/spec/conversions.md, 11).
+   */
+  signedInside?: true
+  /** Whether the version of this time, which Restore opened, replaces the file (git-folder.md) */
+  restoredFrom?: string | undefined
+  /**
+   * Nothing: the digest of what a save wrote though storage kept no record of it. A restored tab
+   * whose stored copy is still the older one is unsaved, and says that its file changed.
+   */
+  unrecorded?: string | undefined
+}
+
 /** IDs are opaque browser-local references. They are never operating-system paths. */
-export interface OfficeFile {
+export interface OfficeFile extends SaveQuestions {
   id: string
   name: string
   bytes: Uint8Array
@@ -57,11 +83,6 @@ export interface OfficeFile {
    */
   form?: 'folder'
   /**
-   * A recovery copy no save check passed (Docs' Word field guard): a tab restored from it
-   * never saves over its own file unasked (docs/spec/docs-source-roundtrip.md).
-   */
-  saveAsFirst?: true
-  /**
    * A recovery copy in a fuller format than its file's: restored as a new document of the copy's
    * own format, whatever the tab was named or the file opens in (docs/spec/shell.md, Restore).
    */
@@ -72,11 +93,6 @@ export interface OfficeFile {
    * copy without it (an older version's) never does so unasked.
    */
   keepsTags?: true
-  /**
-   * A recovery copy's: its file is protected with a password and signed inside, which the copy
-   * no longer is, so a Save still says so (docs/spec/conversions.md, 11).
-   */
-  signedInside?: true
   /**
    * A recovery copy's: the digest of the file its edits were made on, so that a file changed on
    * disk is not taken for it after a restart (docs/spec/shell.md, A file changed on disk).
@@ -661,6 +677,8 @@ export interface SaveOptions {
   base?: Uint8Array | null
   /** the user chose to replace the file as it is on disk now */
   replace?: true
+  /** the recovery copies this save makes obsolete: they go as the saved file is recorded, never before */
+  obsolete?: OfficeFile[]
 }
 export type RenameOutcome = 'save-as' | 'none'
 export interface SaveResult {

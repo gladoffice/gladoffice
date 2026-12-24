@@ -349,7 +349,7 @@ writes stays pending and is its own version. An AI save
 file itself and marks the tab saved (the CLI's `live save`, `document_mark_saved` with a
 path) has the bytes it handed over committed as its `AI: <agent> (save)` version when the
 path is in a folder with history; the disk is not read for it, so no digest is needed. The
-tab finds its history through that path afterwards (`agentPath`). Edits the user made in the
+tab finds its history through that path afterwards (`Tab.outside`). Edits the user made in the
 tab between an agent's calls, before any save, are saved with that version.
 
 ## Version history in a git folder
@@ -391,7 +391,7 @@ The dialog of version-history.md, with its versions read from git:
 - **Restore** (Alpha scope, owner decision, 2026-12-01) changes nothing on disk. As a local
   Restore does (version-history.md), the tab reopens on the version with its own file and
   name, unsaved (asking about unsaved changes first, as closing does), marked
-  (`Tab.restoredFrom`). Each plain Save first asks "Replace {name} on disk with the version
+  (`Tab.asks`, shell.md, Save state). Each plain Save first asks "Replace {name} on disk with the version
   of {time}? It becomes the next version." (**Save**, **Cancel**); declined, or cancelled
   later (its note, its write), nothing is written and the mark stays, so the next Save asks
   again. The mark goes only once a save of the tab has written. That save is an ordinary
@@ -400,8 +400,8 @@ The dialog of version-history.md, with its versions read from git:
   `Restore to <date time> version`. The question is asked also when the folder stopped
   keeping history since the Restore. Later saves are ordinary saves. So a restore is undone by
   restoring the version before it, and no file is replaced, moved or rolled back for it. The
-  mark is kept with the session's tabs (`SessionTab.restoredFrom`), so a tab recovered after a
-  restart still asks.
+  mark is kept with the session's tabs, the recovery copy and a tab reopened by Inspect document,
+  so a tab recovered after a restart still asks.
 - **Edit note…** (owner decision, 2026-12-01; approved extra UI): adds, changes or removes a
   short note on the selected version, in the same dialog frame as Save with note. Notes are
   **git notes** (`refs/notes/commits`): they survive, travel with the repository and change

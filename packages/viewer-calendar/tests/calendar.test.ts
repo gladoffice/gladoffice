@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Calendar and contacts viewer (docs/spec/viewers.md, Calendar and contacts).
-import { unzipSync } from 'fflate'
+import { strFromU8, unzipSync } from 'fflate'
 import type { Platform } from '@gladoffice/platform'
 import { expect, test, vi } from 'vitest'
 import { mountEditor } from '../src/index'
@@ -94,6 +94,43 @@ test('a Windows time zone name keeps daylight saving time', () => {
     '2026-07-05T16:00:00.000Z',
   ])
   expect(events[0]!.end.toISOString()).toBe('2026-07-05T08:00:00.000Z')
+})
+
+test("a file's own time zone keeps daylight saving time", () => {
+  const part = (name: string, start: string, to: string, month: number) => [
+    `BEGIN:${name}`,
+    `DTSTART:${start}`,
+    `TZOFFSETTO:${to}`,
+    `RRULE:FREQ=YEARLY;BYDAY=-1SU;BYMONTH=${month}`,
+    `END:${name}`,
+  ]
+  const event = (start: string) => [
+    'BEGIN:VEVENT',
+    `DTSTART;TZID=Customized Time Zone:${start}`,
+    'END:VEVENT',
+  ]
+  const { events } = parseIcs(
+    ics([
+      'BEGIN:VTIMEZONE',
+      'TZID:Customized Time Zone',
+      ...part('STANDARD', '16010101T030000', '+0100', 10),
+      ...part('DAYLIGHT', '16010101T020000', '+0200', 3),
+      'END:VTIMEZONE',
+      ...event('20260715T100000'),
+      ...event('20261224T100000'),
+      // the last Sundays of March and October 2026 are the 29th and the 25th
+      ...event('20260329T010000'),
+      ...event('20260329T030000'),
+      ...event('20261025T040000'),
+    ]),
+  )
+  expect(events.map((e) => e.start.toISOString().slice(0, 16))).toEqual([
+    '2026-07-15T08:00',
+    '2026-12-24T09:00',
+    '2026-03-29T00:00',
+    '2026-03-29T01:00',
+    '2026-10-25T03:00',
+  ])
 })
 
 test('an unordered BYMONTH keeps every occurrence', () => {
@@ -316,7 +353,7 @@ test('events save as CSV with one row each', () => {
   )
   expect(csv.charCodeAt(0)).toBe(0xfeff)
   expect(csv.slice(1).split('\r\n')).toEqual([
-    'Title,Start,End,All day,Location,Description,Repeats',
+    'Title,Start (UTC),End (UTC),All day,Location,Description,Repeats',
     '"Review ""Q4""",2026-11-10 09:00,2026-11-10 10:00,No,,"Bring numbers, charts","Every day, 5 times"',
     'Day off,2026-11-11,2026-11-11,Yes,,,',
     '',
@@ -397,6 +434,9 @@ test('contacts save as an XLSX that opens with the same rows', () => {
   const rows = contactRows(contacts, en)
   expect(rows).toHaveLength(3)
   expect(readXlsx(writeXlsx(rows, 'Contacts'))).toEqual(rows)
+  // a sheet name cut at Excel's 31 characters never ends in half an emoji
+  const parts = unzipSync(writeXlsx(rows, `${'a'.repeat(30)}🎂`))
+  expect(strFromU8(parts['xl/workbook.xml']!)).toContain(`name="${'a'.repeat(30)}"`)
 })
 
 test('XLSX holds 200,000 rows, past the argument limit of a spread', () => {

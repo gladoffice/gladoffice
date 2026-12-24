@@ -11,6 +11,7 @@ import PrintSheets from './PrintSheets.svelte'
 import { pageShot, type FlyThroughShot } from '../../fly-through/shot'
 
 let active: (() => void) | null = null
+let latest = 0
 
 /** each printed slide's fly-through with its still, so the sheets draw it at once (fly-through.md, 5) */
 async function flyThroughStills(doc: ArtboardDocument, sheets: number[][]) {
@@ -27,17 +28,22 @@ async function flyThroughStills(doc: ArtboardDocument, sheets: number[][]) {
 
 /**
  * Render the sheets into a print root, wait for fonts, pictures and charts, print.
- * `beforePrint` runs once they are ready, and its change paints before the browser's print.
+ * `beforePrint` runs once they are ready, and its change paints before the browser's print;
+ * nothing prints when it answers false.
  */
 export async function printSheets(
   doc: ArtboardDocument,
   options: PrintOptions,
   sheets: number[][],
-  beforePrint?: () => void,
+  beforePrint?: () => boolean,
 ): Promise<void> {
   active?.()
+  const job = ++latest
   if (doc.pages.some((p) => hasChart(p.elements))) await loadChartRenderer()
   await ensureDocumentFonts(doc)
+  const stills = await flyThroughStills(doc, sheets)
+  // cancelled while it waited, and another print started since: that one's sheets stay
+  if (job !== latest) return
 
   const root = document.createElement('div')
   // the editor's stylesheet applies inside its root class only
@@ -57,7 +63,6 @@ export async function printSheets(
 }`
   root.append(style)
   document.body.append(root)
-  const stills = await flyThroughStills(doc, sheets)
   const app = mount(PrintSheets, { target: root, props: { doc, options, sheets, stills } })
   const cleanup = () => {
     if (active !== cleanup) return
@@ -84,7 +89,7 @@ export async function printSheets(
   await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 50)))
   if (active !== cleanup) return
   if (beforePrint) {
-    beforePrint()
+    if (!beforePrint()) return cleanup()
     await nextPaint()
     if (active !== cleanup) return
   }

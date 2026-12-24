@@ -3,6 +3,7 @@
 // rendered page, its element nodes restyled as flexbox, absolute children by their
 // constraints, and one media block per breakpoint with what changes there. No script but
 // the menu's Esc (shells.ts).
+import { webStack } from '@gladoffice/fonts/fallback'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import type {
   AutoLayout,
@@ -984,8 +985,7 @@ export function flowMarkup(
               d.style.setProperty(`--menu-bg-${k}`, c.bg)
               d.style.setProperty(`--menu-ink-${k}`, c.ink)
             }
-            if (first?.fontFamily)
-              d.style.setProperty('--menu-font', `'${first.fontFamily}', system-ui, sans-serif`)
+            if (first?.fontFamily) d.style.setProperty('--menu-font', webStack(first.fontFamily))
             const s = doc.createElement('summary')
             s.setAttribute('aria-label', opts.menu ?? 'Menu')
             s.appendChild(doc.createElement('i'))

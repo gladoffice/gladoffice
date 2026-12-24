@@ -278,6 +278,7 @@ export async function openDocument(bytes: Uint8Array): Promise<OpenDocument> {
   if (pass && passes) passes.attachModel3d(json as never, parsed.blocks, pass.found)
   editor.commands.setContent(json as never)
   editor.storage.listNumbering.styles = parsed.styles
+  editor.storage.listNumbering.docDefaults = parsed.docDefaults
   const { numIds, numbering } = listNumIds(parsed, mods.protocol.findNumId)
   return { parsed, editor, numIds, mods, side: { ...sideStateOf(parsed), numbering } }
 }

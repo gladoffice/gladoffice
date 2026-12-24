@@ -486,7 +486,8 @@ Ships in Alpha (CLI/MCP parity, 2026-12-06); it widens an existing op.
   A range is one row or one column of at most 1,000 cells (the editor's rule, checked
   before any cell is read). A formula cell without a result (set in the same batch) takes
   the engine's result from the file on disk when the batch edits no cell, and is refused
-  otherwise: it is never plotted as 0. A formula error (`#DIV/0!`, `#N/A`…, stored or
+  otherwise: it is never plotted as 0. An empty cell is a gap: the model names it (`blanks`),
+  and the file leaves its point out, as Excel does; text counts as 0, as there. A formula error (`#DIV/0!`, `#N/A`…, stored or
   computed) is refused as well, naming the cell and the error. A later `editChart` in the
   batch sees the series an
   earlier one left. The chart keeps at least one series.
@@ -500,8 +501,12 @@ Ships in Alpha (CLI/MCP parity, 2026-12-06); it widens an existing op.
 Acceptance (test names):
 
 - `packages/sheets-core/tests/chart-series.test.ts › renames and repoints as series edits`,
-  `adds and removes series as a full replacement`, `refuses a new series without values and
+  `adds and removes series as a full replacement`,
+  `names the empty cells of a range, and forgets those of the range before`, `refuses a new series without values and
 a chart without series`, `refuses a range that is not one row or column, or over 1,000 cells`.
+- `packages/xlsx-gateway/tests/chart-values.test.ts › is told from text, which Excel plots as 0`,
+  `has no point in the file of a new line chart`, `has none after an edit of the values or of
+the whole set`.
 - `packages/cli/tests/xlsx-chart-series.test.ts › editChart repoints, adds and removes series
 headless`, `refuses a series range of two rows and columns, or a whole column`, `a later
 editChart sees a series added earlier in the batch`, `a formula set in the same batch is

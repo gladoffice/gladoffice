@@ -11,6 +11,7 @@ import {
 import { INVALID_BYTES } from '../renderer/markdown-metadata'
 import type { MarkdownSessionAdapter } from './markdown-session'
 import { importHtml } from '../renderer/html-import'
+import { writePage } from '../renderer/html-page'
 
 const error = (code: string, path = 'doc'): MarkdownDiagnostic => ({
   code,
@@ -47,7 +48,8 @@ export function createTextFormatAdapter(format: 'txt' | 'html'): MarkdownSession
         const exported = await exportMarkdownFile(document, source)
         if (!exported.ok) return exported
         const { markdownToHtml } = await import('@gladoffice/markdown-docx')
-        const html = (await markdownToHtml(exported.markdown, ''))
+        const page = await markdownToHtml(exported.markdown, '')
+        const html = writePage(page, source, exported.diagnostics)
           .replace('charset="utf-8"', `charset="${source.encoding}"`)
           .replace(/\r\n|\r|\n/g, source.newline)
         return { ...exported, bytes: await encodeSource(html, source) }

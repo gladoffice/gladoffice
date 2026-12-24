@@ -56,7 +56,7 @@ async function openFill() {
     await vi.waitFor(() => expect(shape().fillImage).toBeDefined())
     await refresh()
   }
-  return { panel, button, refresh, insert, fileInput }
+  return { panel, button, refresh, insert, fileInput, view }
 }
 
 it('Image or texture fill opens the picture fill, with Insert image and nothing to remove yet', async () => {
@@ -160,4 +160,20 @@ it('Remove image takes the picture off and leaves the fill colour', async () => 
   expect(shape().fill).toBe('#336699')
   editor.undo()
   expect(shape().fillImage?.src).toBe(PICTURE)
+})
+
+it('a picture that is read after another shape was selected fills the shape it was picked for', async () => {
+  const { fileInput, view } = await openFill()
+  const other = createShape({ id: 'other', fill: '#336699' })
+  editor.addElements([other])
+  const input = fileInput()
+  const file = new File(['png'], 'photo.png', { type: 'image/png' })
+  Object.defineProperty(input, 'files', { value: [file], configurable: true })
+  input.dispatchEvent(new Event('change', { bubbles: true }))
+  void view.rerender({ els: [other], ids: ['other'] })
+  flushSync()
+  await vi.waitFor(() =>
+    expect(editor.page.elements.map((el) => !!(el as ShapeElement).fillImage)).toContain(true),
+  )
+  expect(editor.page.elements.map((el) => !!(el as ShapeElement).fillImage)).toEqual([true, false])
 })

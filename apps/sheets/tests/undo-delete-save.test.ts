@@ -232,7 +232,7 @@ it('one Undo of a batch that wrote cells and then deleted rows takes the cells b
   expect(journal().structuralOps).toEqual([])
 })
 
-it('rules and notes that a delete moved count as unchanged after its Undo, and as changed when they were', async () => {
+it('rules and notes that a delete and its Undo move count as changed only when they were', async () => {
   f.dispose()
   f = ribbonOpsFixture(true, (univer) => {
     univer.registerPlugin(UniverDataValidationPlugin)
@@ -258,13 +258,26 @@ it('rules and notes that a delete moved count as unchanged after its Undo, and a
   dvDirty.clear()
   noteDirty.clear()
   await remove('row', 3, 4)
-  expect([dvDirty.size, noteDirty.size]).toEqual([1, 1])
+  expect([dvDirty.size, noteDirty.size]).toEqual([0, 0])
   await undo()
   expect([dvDirty.size, noteDirty.size]).toEqual([0, 0])
   dvDirty.add('data')
   await remove('row', 3, 4)
   await undo()
   expect([dvDirty.size, noteDirty.size]).toEqual([1, 0])
+})
+
+it('allow-edit ranges cut or deleted with their rows are whole again after Undo', async () => {
+  const range = (name: string, sqref: string) => ({ name, sqref, hasPassword: false })
+  const ranges = [range('cut', 'A2:C5'), range('gone', 'A4:C5 E5'), range('below', 'A9')]
+  f.state.sheetProtectedRanges.set('data', ranges)
+  await remove('row', 3, 4)
+  expect(f.state.sheetProtectedRanges.get('data')).toEqual([
+    range('cut', 'A2:C3'),
+    range('below', 'A7'),
+  ])
+  await undo()
+  expect(f.state.sheetProtectedRanges.get('data')).toEqual(ranges)
 })
 
 it('merged cells and a size set after the delete do not keep the Undo from giving the lines back', async () => {

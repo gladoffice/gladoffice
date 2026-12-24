@@ -46,7 +46,11 @@ export interface PreviewChannel {
   post(request: PreviewRequest): void
   dispose(): void
 }
-export type Connect = (receive: (reply: PreviewReply) => void) => PreviewChannel
+/** `fail` hears once that no reply comes any more: the Worker could not load, or died */
+export type Connect = (
+  receive: (reply: PreviewReply) => void,
+  fail: (error: string) => void,
+) => PreviewChannel
 
 /** music-core's `SAMPLE_RATE`, without loading the synthesizer on this thread */
 export const PREVIEW_SAMPLE_RATE = 44_100
@@ -63,14 +67,15 @@ export const inThread: Connect = (receive) => {
 
 function workerConnect(): Connect | null {
   if (typeof Worker === 'undefined') return null
-  return (receive) => {
+  return (receive, fail) => {
     let worker: Worker
     try {
       worker = new Worker(new URL('./preview-worker.ts', import.meta.url), { type: 'module' })
     } catch {
-      return inThread(receive)
+      return inThread(receive, fail)
     }
     worker.addEventListener('message', (event: MessageEvent<PreviewReply>) => receive(event.data))
+    worker.addEventListener('error', (event) => fail(event.message || 'The player did not load.'))
     return { post: (request) => worker.postMessage(request), dispose: () => worker.terminate() }
   }
 }
@@ -93,6 +98,7 @@ export class PreviewPlayer implements PreviewControl {
   private readonly connect: Connect
   /** the latest request; replies to older ones are dropped */
   private request = 0
+  private disposed = false
   /** the render's sample rate, which places its frames in time (not the audio context's) */
   private sampleRate = PREVIEW_SAMPLE_RATE
   /** when the piece's sample 0 is (or would have been) on the context's clock */
@@ -108,8 +114,29 @@ export class PreviewPlayer implements PreviewControl {
   }
 
   private send(request: PreviewRequest): void {
-    this.channel ??= this.connect((reply) => this.receive(reply))
+    if (this.disposed) throw new Error('disposed')
+    this.channel ??= this.connect(
+      (reply) => this.receive(reply),
+      (error) => this.dropChannel(error),
+    )
     this.channel.post(request)
+  }
+
+  /** ends all that waits for the channel; the next request connects again */
+  private dropChannel(error: string): void {
+    this.channel?.dispose()
+    this.channel = null
+    for (const pending of this.renders.values()) pending.reject(new Error(error))
+    this.renders.clear()
+    if (this.status !== 'idle') this.failed(error)
+  }
+
+  /** the piece stops and stays `current`, so the view can name it */
+  private failed(error: string): void {
+    const id = this.current
+    this.stop()
+    this.current = id
+    this.error = error
   }
 
   private text(id: string, load: () => Promise<string>): Promise<string> {
@@ -202,10 +229,7 @@ export class PreviewPlayer implements PreviewControl {
     else if (reply.kind === 'done') {
       this.complete = true
       if (!this.sources.size) this.finish()
-    } else {
-      this.error = reply.error
-      this.stop()
-    }
+    } else this.failed(reply.error)
   }
 
   /** Plays the samples from `from` right after what is scheduled, or now when it ran out. */
@@ -256,11 +280,9 @@ export class PreviewPlayer implements PreviewControl {
   }
 
   dispose(): void {
+    this.disposed = true
     this.stop()
-    for (const pending of this.renders.values()) pending.reject(new Error('disposed'))
-    this.renders.clear()
-    this.channel?.dispose()
-    this.channel = null
+    this.dropChannel('disposed')
     void this.context?.close()
     this.context = null
   }

@@ -287,14 +287,14 @@ export async function mountEditor(
       { ...decoded.scaled, scaledWidth: decoded.pixels.width, scaledHeight: decoded.pixels.height },
     ])
   if (decoded?.truncated) notes.push(['truncated'])
-  const flattened = decoded?.flattened ?? []
-  if (notes.length || loses.length || flattened.length) void sayOnce(notes, loses, flattened)
+  if (notes.length || loses.length || decoded?.flattened || decoded?.undrawn)
+    void sayOnce(notes, loses, decoded)
   async function sayOnce(
     notes: [Key, Params?][],
     loses: readonly Loss[] = [],
-    flattened: readonly string[] = [],
+    told: Partial<Decoded> | null = null,
   ) {
-    await (await loadOnUse()).sayOnce(props, notes, loses, flattened, !context.linked)
+    await (await loadOnUse()).sayOnce(props, notes, loses, told ?? {}, !context.linked)
   }
 
   let saidFlat = false

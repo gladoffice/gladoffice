@@ -25,6 +25,8 @@ export default {
   'Paste data': 'วางข้อมูล',
   'No table on the clipboard': 'ไม่มีตารางในคลิปบอร์ด',
   // ── canvas
+  'Cells left empty, as they hold no number: {count}':
+    'เซลล์ที่เว้นว่างไว้เพราะไม่มีตัวเลข: {count}',
   'Your page is empty': 'หน้าของคุณยังว่างอยู่',
   'Press T for text, R for a rectangle — or drop an image here':
     'กด T เพื่อใส่ข้อความ กด R เพื่อสร้างสี่เหลี่ยมผืนผ้า — หรือวางรูปภาพที่นี่',
@@ -1519,6 +1521,8 @@ export default {
   'The AI reply had no HTML file.': 'คำตอบจาก AI ไม่มีไฟล์ HTML',
   Gray: 'สีเทา',
   'Dark red': 'สีแดงเข้ม',
+  'The image could not be edited. Check your connection and try again.':
+    'แก้ไขรูปภาพไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง',
   'Could not draw the equation': 'ไม่สามารถวาดสมการได้',
   Hue: 'เฉดสี',
   'Saturation {s}%, brightness {v}%': 'ความอิ่มตัว {s}% ความสว่าง {v}%',
@@ -1548,6 +1552,15 @@ export default {
   Calligraphy: 'อักษรศิลป์',
   Decorative: 'ตกแต่ง',
   // ── export notices (docs/spec/fonts.md, Exports)
+  'This text is too long for a QR code': 'ข้อความนี้ยาวเกินไปสำหรับคิวอาร์โค้ด',
+  'A chart holds at most 1,000 categories and 255 series':
+    'แผนภูมิหนึ่งมีได้สูงสุด 1,000 ประเภทและ 255 ชุดข้อมูล',
+  'Pages scaled to fit slides of 1 to 56 inches':
+    'ปรับขนาดหน้าให้พอดีกับสไลด์ขนาด 1 ถึง 56 นิ้วแล้ว',
+  'A PowerPoint chart holds at most 255 series':
+    'แผนภูมิ PowerPoint หนึ่งมีได้สูงสุด 255 ชุดข้อมูล',
+  'Left out or reset, as the .glad format cannot hold them (values): {count}':
+    'ค่าที่ถูกตัดออกหรือรีเซ็ตเพราะรูปแบบ .glad เก็บไว้ไม่ได้: {count}',
   'Exported. Not embedded, so other devices may show another font: {fonts}':
     'ส่งออกแล้ว ฟอนต์ไม่ได้ฝังไว้ อุปกรณ์อื่นจึงอาจแสดงฟอนต์อื่น: {fonts}',
   'Exported. Text in {fonts} is part of the page image, not selectable text':
@@ -1567,11 +1580,8 @@ export default {
   'Keeps your content': 'คงเนื้อหาของคุณไว้',
   'Use the template’s sample content': 'ใช้เนื้อหาตัวอย่างของเทมเพลต',
   'Replaces every slide': 'แทนที่ทุกสไลด์',
-  'Template applied. Moved to the notes: {count}.': 'ใช้เทมเพลตแล้ว ย้ายไปยังบันทึกย่อ: {count}',
   'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'ใช้เทมเพลตแล้ว รูปภาพหรือวัตถุที่ไม่มีกรอบ คงขนาดเดิมไว้: {count}',
-  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
-    'ใช้เทมเพลตแล้ว ย้ายไปยังบันทึกย่อ: {notes} รูปภาพหรือวัตถุที่คงขนาดเดิมไว้: {placed}',
   'Apply to every page': 'ใช้กับทุกหน้า',
   'Apply to this page': 'ใช้กับหน้านี้',
   'Template applied. Text with no place in it is on new pages: {count}.':

@@ -373,6 +373,7 @@ export const he = {
   ribbonCategoryN: 'קטגוריה {n}',
   ribbonSeriesN: 'סדרה {n}',
   ribbonChartAddCategory: '+ קטגוריה',
+  ribbonChartNotNumbers: 'ערכים שאינם מספרים: {count}',
   ribbonChartAddSeries: '+ סדרה',
   ribbonLinkInsertTitle: 'הוספת היפר-קישור',
   ribbonLinkEditTitle: 'עריכת היפר-קישור',

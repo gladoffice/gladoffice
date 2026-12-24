@@ -2,6 +2,7 @@
 // A chart from the pptx-render tree as a standalone SVG picture: what Slides shows for a
 // chart its model cannot edit (docs/spec/pptx-mapping.md, Not yet editable). The chart
 // part is saved as it was while the picture is left alone.
+import { cssFamily } from '@gladoffice/fonts/fallback'
 import { escapeXmlAttr } from '@gladoffice/pptx-engine'
 import type { ChartRenderNode, RenderFill } from '@gladoffice/pptx-render'
 
@@ -313,7 +314,7 @@ export function chartSvg(node: ChartRenderNode, options: ChartSvgOptions = {}): 
       )
   }
   for (const l of node.labels) {
-    const family = l.fontFamily ? `'${escapeXmlAttr(l.fontFamily)}', ` : ''
+    const family = l.fontFamily ? `${escapeXmlAttr(cssFamily(l.fontFamily))}, ` : ''
     const box =
       l.fill || l.stroke
         ? `<rect x="${n(l.x)}" y="${n(l.y)}" width="${n(l.w ?? 0)}" height="${n(l.fontSizePx * 1.3)}" fill="${color(l.fill)}" stroke="${color(l.stroke)}"/>`

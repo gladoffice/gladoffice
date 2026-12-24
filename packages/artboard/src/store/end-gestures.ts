@@ -4,13 +4,14 @@
 import type { editor } from './editorStore.svelte'
 
 /**
- * Ends a text edit, a crop and Edit Points left open, so the edit that follows is its own
- * undo step: an open gesture holds the history checkpoints back and would swallow it.
+ * Ends the open session (a text edit, a crop, Edit Points, the notes) as its own undo step
+ * (docs/spec/editors/design.md, Steps and sessions).
  */
 export function endGestures(
-  store: Pick<typeof editor, 'stopTextEdit' | 'stopCrop' | 'stopEditPoints'>,
+  store: Pick<typeof editor, 'stopTextEdit' | 'stopCrop' | 'stopEditPoints' | 'stopNotes'>,
 ): void {
   store.stopTextEdit()
   store.stopCrop()
   store.stopEditPoints()
+  store.stopNotes()
 }

@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import { beforeEach, describe, expect, it } from 'vitest'
-import { createDefaultProject } from '../model/factories'
+import { createDefaultProject, createRect } from '../model/factories'
 import type { Project } from '../model/types'
 import { forAll, SetNodePropsCommand } from './commands'
+import { AddNodeCommand, RemoveNodesCommand } from './structure-commands'
 import type { Command } from './commands'
 import { Editor } from './editor.svelte'
 
@@ -79,6 +80,24 @@ describe('document command history', () => {
     editor.document.execute(renameCommand('Replacement'))
 
     expect(editor.document.canRedo()).toBe(false)
+  })
+
+  it('undo and redo leave no layer selected that is gone', () => {
+    const { document, selection } = editor
+    const kept = initial.rootIds[0]!
+    document.execute(AddNodeCommand(createRect({ id: 'new' })))
+    selection.select([kept, 'new'])
+    document.undo()
+    expect(selection.selectedIds).toEqual([kept])
+    document.redo()
+    // still there: the selection stays the same object
+    const before = selection.selectedIds
+    document.execute(RemoveNodesCommand(['new']))
+    document.undo()
+    expect(selection.selectedIds).toBe(before)
+    selection.select(['new'])
+    document.redo()
+    expect(selection.selectedIds).toEqual([])
   })
 
   it('updates multiple nodes through SetNodePropsCommand', () => {

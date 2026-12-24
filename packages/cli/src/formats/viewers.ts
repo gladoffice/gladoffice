@@ -324,15 +324,15 @@ async function calendarReader(ext: string, bytes: Uint8Array): Promise<ViewerRea
   let entries: Record<string, unknown>[]
   try {
     if (isCalendar) {
-      const [{ parseIcs }, { describeRule }, { en }] = await Promise.all([
+      const [{ eventTime, parseIcs }, { describeRule }, { en }] = await Promise.all([
         import('@gladoffice/viewer-calendar/ics'),
         import('@gladoffice/viewer-calendar/rule-text'),
         import('@gladoffice/viewer-calendar/locales/en'),
       ])
       entries = parseIcs(source).events.map((e) => ({
         title: e.summary,
-        start: e.start.toISOString(),
-        end: e.end.toISOString(),
+        start: eventTime(e, e.start),
+        end: eventTime(e, e.end),
         all_day: e.allDay,
         ...(e.location ? { location: e.location } : {}),
         ...(e.organizer ? { organizer: e.organizer } : {}),
@@ -378,7 +378,8 @@ async function calendarReader(ext: string, bytes: Uint8Array): Promise<ViewerRea
 // ── archives ──
 
 async function archiveReader(name: string, bytes: Uint8Array): Promise<ViewerReader> {
-  const { readArchive, ArchiveError } = await import('@gladoffice/viewer-archive/archive')
+  const { readArchive, modifiedText, ArchiveError } =
+    await import('@gladoffice/viewer-archive/archive')
   let archive: Awaited<ReturnType<typeof readArchive>>
   try {
     archive = await readArchive(name, bytes)
@@ -398,9 +399,7 @@ async function archiveReader(name: string, bytes: Uint8Array): Promise<ViewerRea
     path: e.path,
     ...(e.dir ? { dir: true } : { size: e.size }),
     ...(e.packed !== undefined ? { packed: e.packed } : {}),
-    ...(e.modified && !Number.isNaN(e.modified.getTime())
-      ? { modified: e.modified.toISOString() }
-      : {}),
+    ...(e.modified && !Number.isNaN(e.modified.getTime()) ? { modified: modifiedText(e) } : {}),
     ...(e.blocked ? { blocked: true } : {}),
   }))
   const files = archive.entries.filter((e) => !e.dir)

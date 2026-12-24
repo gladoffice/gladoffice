@@ -2,12 +2,17 @@
 // Keeping content in Design and Website & App (docs/spec/template-semantics.md, Keeping
 // content): a design's or website's text and pictures survive a template of their kind
 // from the template library, whose preview draws the page's own content once switched to it
-// (Preview: Template | My content); text with no slot goes to a new page when it is three
-// texts or more (less stays in the notes), and one undo brings the document back.
+// (Preview: Template | My content); what has no room goes to one page after its page, drawings
+// as they are, and one undo brings the document back.
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { expect, test, type FrameLocator, type Locator, type Page } from '@playwright/test'
-import { createDocument, createImage, createText } from '../../packages/artboard/src/utils/factory'
+import {
+  createDocument,
+  createImage,
+  createShape,
+  createText,
+} from '../../packages/artboard/src/utils/factory'
 import {
   chooseEditorTemplate,
   dropFile,
@@ -57,7 +62,16 @@ async function showMyContent(library: Locator) {
   )
 }
 
-type SavedElement = { type: string; text?: string; src?: string; children?: SavedElement[] }
+type SavedElement = {
+  id: string
+  type: string
+  text?: string
+  src?: string
+  x: number
+  y: number
+  width: number
+  children?: SavedElement[]
+}
 type Saved = {
   kind?: string
   pages: { elements: SavedElement[] }[]
@@ -137,6 +151,56 @@ test("applying a design template keeps a design's content", async ({ page }, tes
   await frame.getByRole('button', { name: /^Undo/ }).first().click()
   await expect(pages).toHaveCount(1)
   await expect(pages.nth(0).locator('[data-el-type="text"]')).toHaveCount(6)
+})
+
+test('a drawing goes along from template to template, on one page more at most', async ({
+  page,
+}, testInfo) => {
+  const doc = createDocument({ name: 'Steps', width: 794, height: 1123 })
+  doc.kind = 'design'
+  const box = createShape({ x: 100, y: 500, width: 260, height: 120, fill: '#224466' })
+  const label = createText({
+    text: 'Bring the lamps',
+    x: 110,
+    y: 540,
+    width: 240,
+    height: 40,
+    fontSize: 24,
+    color: '#ffffff',
+  })
+  doc.pages[0]!.elements = [
+    createText({ text: 'Jazz night', x: 40, y: 40, width: 700, height: 120, fontSize: 96 }),
+    box,
+    label,
+  ]
+  const frame = await openDesign(page, 'Steps.glad', doc)
+  const pages = frame.locator('[data-page-thumb]')
+  await expect(pages).toHaveCount(1)
+  for (const name of [FLYER, 'Supra Letterpress Vine']) {
+    const library = await openEditorTemplateLibrary(frame)
+    await previewEditorTemplate(library, name)
+    const choice = (await pages.count()) > 1 ? 'keep' : 'keep-page'
+    await chooseEditorTemplate(library, choice)
+    await expect(frame.getByText(/^Template applied/)).toBeVisible({ timeout: 30_000 })
+    await expect(frame.locator('[data-page-thumb]', { hasText: 'Bring the lamps' })).toHaveCount(1)
+    expect(await pages.count()).toBeLessThanOrEqual(2)
+  }
+  const saved = (await gladDocument(
+    (await saveDownload(page, testInfo, 'steps.glad')).bytes,
+  )) as unknown as Saved
+  // the box once, its words still on it
+  const all = saved.pages.flatMap((p) => p.elements)
+  const [kept, words] = [box.id, label.id].map((id) => all.filter((e) => e.id === id))
+  expect(kept).toHaveLength(1)
+  expect(words).toHaveLength(1)
+  expect(words![0]!.x).toBeGreaterThan(kept![0]!.x)
+  expect(words![0]!.x + words![0]!.width).toBeLessThan(kept![0]!.x + kept![0]!.width)
+
+  const undo = frame.getByRole('button', { name: /^Undo/ }).first()
+  await undo.click()
+  await undo.click()
+  await expect(pages).toHaveCount(1)
+  await expect(pages.nth(0).locator('[data-el-type]')).toHaveCount(3)
 })
 
 test("applying a website template keeps a site's content", async ({ page }, testInfo) => {

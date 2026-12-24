@@ -246,6 +246,13 @@ describe('links', () => {
     expect(await f.undo()).toBe('undone')
     expect(f.editor.getJSON()).toEqual(before)
   })
+
+  it('setLink without matchCase links the matched letters in Turkish text', async () => {
+    const f = fixture([paragraph('İstanbul ve İzmir: Find me now')])
+    const url = 'https://gladoffice.com'
+    await f.ops([{ op: 'setLink', text: 'find', matchCase: false, url }])
+    expect(links(f.editor).map((link) => link.text)).toEqual(['Find'])
+  })
 })
 
 describe('table layout', () => {
