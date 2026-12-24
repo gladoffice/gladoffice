@@ -2,7 +2,7 @@
 // Office templates open as new documents, as Office does (docs/spec/architecture.md,
 // File formats): the package's main part becomes a document, under a new id and name.
 import type { OfficeFile } from '@gladoffice/platform'
-import { isProtectedPackage } from '@gladoffice/platform/compound-file'
+import { isProtectedPackage } from '@gladoffice/platform/protected-package'
 
 const OOXML = 'application/vnd.openxmlformats-officedocument'
 type Template = { ext: string; from: string; to: string; mimeType: string; plain?: string }
@@ -45,7 +45,6 @@ const TEMPLATES: Record<string, Template> = {
 }
 
 const extension = (name: string) => name.split('.').pop()?.toLowerCase() ?? ''
-export const isTemplate = (name: string) => extension(name) in TEMPLATES
 
 const TYPES = '[Content_Types].xml'
 const unzip = async (bytes: Uint8Array) => {

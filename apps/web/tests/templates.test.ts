@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
-import { fileKind } from '../src/file-kind'
-import { asDocument, fromTemplate, isTemplate } from '../src/templates'
+import { fileKind, isTemplate } from '../src/file-kind'
+import { asDocument, fromTemplate } from '../src/templates'
 
 const blank = new Uint8Array(readFileSync(resolve(__dirname, '../../../fixtures/blank/blank.pptx')))
 const PRESENTATION = 'presentationml.presentation.main+xml'

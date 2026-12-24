@@ -10,18 +10,18 @@ const [EXIF_FLAG, XMP_FLAG] = [0x08, 0x04]
 
 const ascii = (b: Uint8Array, at: number) => String.fromCharCode(...b.subarray(at, at + 4))
 
+type Chunk = { type: string; start: number; end: number }
+
 /**
  * Each chunk's type and byte range (padding included) within the RIFF size, and where that
  * size ends (decoders ignore what follows); null when this cannot read it.
  */
-function chunks(
-  b: Uint8Array,
-): { list: { type: string; start: number; end: number }[]; end: number } | null {
+function chunks(b: Uint8Array): { list: Chunk[]; end: number } | null {
   if (b.length < 12 || ascii(b, 0) !== 'RIFF' || ascii(b, 8) !== 'WEBP') return null
   const view = new DataView(b.buffer, b.byteOffset, b.byteLength)
   const riffEnd = 8 + view.getUint32(4, true)
   if (riffEnd > b.length) return null
-  const list = []
+  const list: Chunk[] = []
   for (let at = 12; at < riffEnd;) {
     if (at + 8 > riffEnd) return null
     const size = view.getUint32(at + 4, true)
