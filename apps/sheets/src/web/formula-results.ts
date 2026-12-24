@@ -16,9 +16,9 @@ import {
   type BatchCells,
   type CellRef,
   type SaveOperation,
-} from '@gladoffice/xlsx-gateway/gateway/formula-results'
-import { canonicalPart } from '@gladoffice/xlsx-gateway/gateway/canonical-xml'
-import { workbookParts } from '@gladoffice/xlsx-gateway/gateway/workbook-parts'
+} from '@gladoffice/xlsx-gateway/glad/formula-results'
+import { canonicalPart } from '@gladoffice/xlsx-gateway/glad/canonical-xml'
+import { workbookParts } from '@gladoffice/xlsx-gateway/glad/workbook-parts'
 import type { StructuralOp } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import type { WorkbookSaveRequest } from '../shared/desktop-api'
 

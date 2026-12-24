@@ -120,6 +120,17 @@ describe('buildStandaloneHtml', () => {
     expect(out).not.toMatch(/BLOCK|TERM|ROW|CELL/)
   })
 
+  it('joins a paragraph whose mark is deleted with the next one', () => {
+    const root = mount(
+      '<p class="doc-para-mark-del doc-para-del-collapse"><span class="doc-del">gone</span></p>' +
+        '<p class="doc-para-mark-del">One </p><p class="doc-para-mark-del">two </p><p>three</p>' +
+        '<p class="doc-para-mark-del">Last</p><table><tbody><tr><td>cell</td></tr></tbody></table>',
+    )
+    const out = buildStandaloneHtml(root, { title: 'T' })
+    expect(out).toContain('<p>One two three</p><p>Last</p><table')
+    expect(out).not.toContain('gone')
+  })
+
   it('a table of contents line keeps its text with a drawn leader, and no editor hint or author', () => {
     const root = mount(
       '<div class="doc-toc-line" title="Ctrl+Click"><span class="doc-toc-title">Intro</span>' +

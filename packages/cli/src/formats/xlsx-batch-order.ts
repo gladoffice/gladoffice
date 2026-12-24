@@ -16,7 +16,7 @@ import {
   sameSheetName,
   scanSheetReferences,
   splitSheetLocation,
-} from '@gladoffice/xlsx-gateway/gateway/sheet-references'
+} from '@gladoffice/xlsx-gateway/glad/sheet-references'
 import type { StructuralOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import type { WorkbookSnapshot } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { toEngineSheetOp } from '@gladoffice/sheets-core/op-catalog'

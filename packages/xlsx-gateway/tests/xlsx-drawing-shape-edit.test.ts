@@ -107,7 +107,7 @@ describe('picture edits', () => {
 })
 
 describe('shape edits', () => {
-  it("writes fill and text with the drawing's own DrawingML prefix", async () => {
+  it('writes DrawingML with the prefix a, whatever prefix the drawing had', async () => {
     const xml = await edited(
       shape(
         ` xmlns:d="${DML}"`,
@@ -117,17 +117,19 @@ describe('shape edits', () => {
       { fillColor: '#ff0000', text: 'New' },
     )
     expect(xml).toContain(
-      '<d:prstGeom prst="rect"/><d:solidFill><d:srgbClr val="FF0000"/></d:solidFill>',
+      '<a:prstGeom prst="rect"/><a:solidFill><a:srgbClr val="FF0000"/></a:solidFill>',
     )
     expect(xml).toContain(
-      '<xdr:txBody><d:bodyPr/><d:p><d:pPr algn="ctr"/><d:r><d:rPr b="1"/><d:t>New</d:t></d:r></d:p></xdr:txBody>',
+      '<xdr:txBody><a:bodyPr/><a:p><a:pPr algn="ctr"/><a:r><a:rPr b="1"/><a:t>New</a:t></a:r></a:p></xdr:txBody>',
     )
-    expect(xml).not.toContain('<a:')
+    expect(xml).not.toMatch(/<\/?d:/)
+    expect(/^<xdr:wsDr[^>]*>/.exec(xml)![0]).toContain(`xmlns:a="${DML}"`)
   })
 
   it('declares the DrawingML namespace where the drawing binds none', async () => {
     const xml = await edited(shape('', ''), { fillColor: '#00ff00', text: 'Hi' })
-    expect(xml).toContain(`<a:solidFill xmlns:a="${DML}"><a:srgbClr val="00FF00"/></a:solidFill>`)
-    expect(xml).toContain(`<xdr:txBody xmlns:a="${DML}"><a:bodyPr`)
+    expect(/^<xdr:wsDr[^>]*>/.exec(xml)![0]).toContain(`xmlns:a="${DML}"`)
+    expect(xml).toContain('<a:solidFill><a:srgbClr val="00FF00"/></a:solidFill>')
+    expect(xml).toContain('<xdr:txBody><a:bodyPr')
   })
 })

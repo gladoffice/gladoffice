@@ -1,8 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { z } from 'zod'
+import {
+  SHEET_PROTECTION_PERMISSIONS,
+  type SheetProtectionPermission,
+} from '../gateway/xlsx-protection'
+import { MAX_GRID_COLUMNS, MAX_GRID_ROWS } from '../shared/grid-bounds'
+import { normalizePivotPageFields, PIVOT_AGGREGATIONS } from './pivot-value-modes'
+import { savedShowDataAs } from '../glad/pivot-show-as'
 import { ADDABLE_SHAPE_TYPES } from '../shared/shape-types'
-import { CELL_STYLE_PRESETS } from './cell-styles'
+import { CELL_STYLE_PRESETS } from '../glad/cell-styles'
 import { OOXML_ICON_SET_NAMES } from '../gateway/xlsx-cf'
 import {
   columnIndex,
@@ -12,9 +19,9 @@ import {
   parseRange,
   rangeCellCount,
 } from './cell-address'
-import { replaceOccurrences } from './occurrences'
+import { replaceOccurrences } from '../glad/occurrences'
 import { computeSortChanges } from './sort-range'
-import { MAX_THEN_BY, sortKeys, sortKeysLabel } from './sort-keys'
+import { MAX_THEN_BY, sortKeys, sortKeysLabel } from '../glad/sort-keys'
 import {
   describeStyleColor,
   normalizeStyleColor,
@@ -24,9 +31,6 @@ import {
 } from './style-color'
 
 export { replaceOccurrences }
-
-const MAX_GRID_ROWS = 1_048_576
-const MAX_GRID_COLUMNS = 16_384
 
 /// An address past the last grid row or column names no cell that can exist in
 /// the file: the write is accepted here and the value is gone on reopen.
@@ -91,7 +95,10 @@ const sheetNameSchema = z
   .min(1)
   .max(31)
   .refine((name) => !/[:\\/?*[\]]/.test(name))
-const hexColorSchema = z.string().regex(/^#[0-9A-Fa-f]{6}$/)
+const hexColorSchema = z
+  .string()
+  .trim()
+  .regex(/^#[0-9A-Fa-f]{6}$/)
 // "#RRGGBB", a theme slot ("accent1", "accent1+40%", "dk2-25%") or {theme, tint}
 const styleColorSchema = z
   .union([
@@ -235,6 +242,20 @@ const copyRangeSchema = z.object({
   transpose: z.boolean().optional(),
 })
 
+// Excel's cut → paste as one operation: a copy_range followed by clearing
+// the source block. Exists so "move / cut these rows to that sheet" has a
+// direct op instead of a per-cell rewrite.
+const moveRangeSchema = z.object({
+  op: z.literal('move_range'),
+  sheetId: z.string().min(1),
+  /** block to move, e.g. "A2:V14" (up to 200,000 cells) */
+  source: cellRangeSchema,
+  /** sheet the source lives on; defaults to the target sheet */
+  sourceSheetId: z.string().min(1).optional(),
+  /** destination: its top-left cell, or a range exactly the source's size */
+  target: cellRangeSchema,
+})
+
 // Freezes formulas into their current computed values (Excel's copy →
 // paste-values onto the same cells). Non-formula cells and all formatting
 // stay untouched.
@@ -287,14 +308,14 @@ const addSheetSchema = z.object({
     .number()
     .int()
     .min(1)
-    .max(1_048_576)
+    .max(MAX_GRID_ROWS)
     .optional()
     .describe('number of grid rows, default 1000'),
   columns: z
     .number()
     .int()
     .min(1)
-    .max(16_384)
+    .max(MAX_GRID_COLUMNS)
     .optional()
     .describe('number of grid columns, default 20'),
 })
@@ -365,7 +386,10 @@ const editChartSchema = z.object({
 
 // Creates a NEW chart from a data range (imported workbooks only). The range
 // may include a header row and a leading category column — both are detected
-// from the data, matching the ribbon's Insert Chart.
+// from the data, matching the ribbon's Insert Chart. `columns` names the
+// columns of the range to chart instead: first the labels, then one series
+// each, so non-adjacent columns chart without copying data around and the
+// header/direction guesses are settled by the caller.
 const addChartSchema = z.object({
   op: z.literal('add_chart'),
   sheetId: z.string().min(1),
@@ -381,6 +405,12 @@ const addChartSchema = z.object({
     'combo',
   ]),
   dataRange: cellRangeSchema,
+  /** a label column plus up to MAX_CHART_SERIES series columns, within the range */
+  columns: z
+    .array(z.string().regex(/^[A-Za-z]{1,3}$/, 'a column letter like "A" or "XFD"'))
+    .min(2)
+    .max(13)
+    .optional(),
   title: z.string().max(255).optional(),
   /** top-left cell of the chart frame; default: two columns right of the data */
   anchorCell: cellAddressSchema.optional(),
@@ -416,6 +446,7 @@ const addImageSchema = z.object({
   /** "attachment:<index>" in the dock; headless an absolute path (~/ allowed) or an http(s) URL */
   path: z.string().min(1).max(2048),
   anchorCell: cellAddressSchema,
+  // GladOffice: no `placement` ("Place in Cell") until the app or the CLI carries it out
 })
 
 // Creates a real Excel table (ListObject) over a data range (imported
@@ -532,24 +563,53 @@ const addPivotSchema = z.object({
     .union([z.string().min(1).max(255), z.array(z.string().min(1).max(255)).min(1).max(8)])
     .optional(),
   /**
-   * Report filter fields (pageFields) — up to 4 source headers that are
-   * placed above the pivot as filter drop-downs in the saved Excel file.
-   * The baked grid omits the filter row; Excel/LibreOffice shows them on open.
+   * Report filter fields (pageFields) — up to 4 source headers placed above the
+   * pivot as filter rows (one "Field | (All)" row each plus a blank row), like
+   * Excel. A bare header shows all items; { field, item } restricts the whole
+   * report to rows whose field equals item (the item must exist in the source).
    */
-  pageFields: z.array(z.string().min(1).max(255)).max(4).optional(),
+  pageFields: z
+    .array(
+      z.union([
+        z.string().min(1).max(255),
+        z.object({
+          field: z.string().min(1).max(255),
+          item: z.string().max(255).optional(),
+        }),
+      ]),
+    )
+    .max(4)
+    .optional(),
   values: z
     .array(
       z.object({
         field: z.string().min(1).max(255),
-        agg: z.enum(['sum', 'count', 'average', 'max', 'min']),
+        /** sum/count/average/max/min/product/countNums (count of numeric cells) */
+        agg: z.enum(PIVOT_AGGREGATIONS),
         /** Optional Excel number format string, e.g. "#,##0.00" or "0%" */
         numFmt: z.string().min(1).max(255).optional(),
         /**
-         * "Show values as" mode: percentOfTotal = percent of grand total /
-         * percentOfRow = percent of row total / percentOfCol = percent of column
-         * total; defaults to the plain aggregate value.
+         * "Show values as" mode: percentOfTotal / percentOfRow / percentOfCol
+         * divide by the grand, row, or column total; index =
+         * (cell × grand total) / (row total × column total); difference /
+         * percentDiff compare against a base item of a base field (value−base,
+         * (value−base)/base); percentOf = value/base; runTotal accumulates
+         * along the base field's items. Defaults to the plain aggregate value.
          */
-        showDataAs: z.enum(['percentOfTotal', 'percentOfRow', 'percentOfCol']).optional(),
+        showDataAs: savedShowDataAs.optional(),
+        /**
+         * Base field of the showDataAs calculation (a row/column dimension
+         * header). Required by the base-field modes above; ignored otherwise.
+         */
+        baseField: z.string().min(1).max(255).optional(),
+        /**
+         * Base item of the showDataAs calculation: a member label of the base
+         * field. Required by difference / percentDiff / percentOf; ignored
+         * otherwise.
+         */
+        baseItem: z.string().max(255).optional(),
+        /** Custom caption for the data field; default "Sum of <field>" */
+        name: z.string().min(1).max(255).optional(),
         /**
          * Calculated field: when formula is present, field is the new data field's
          * name (must not clash with source headers); the formula does basic
@@ -692,11 +752,30 @@ const setHyperlinkSchema = z.object({
   target: z.string().min(1).max(2048).nullable(),
 })
 
-const protectSheetSchema = z.object({
-  op: z.literal('protect_sheet'),
-  sheetId: z.string().min(1),
-  protected: z.boolean(),
-})
+const sheetProtectionAllowSchema = z
+  .object(
+    Object.fromEntries(SHEET_PROTECTION_PERMISSIONS.map((key) => [key, z.boolean()])) as Record<
+      SheetProtectionPermission,
+      z.ZodBoolean
+    >,
+  )
+  .partial()
+
+// `password` is the plaintext: hashed when protecting, checked against the
+// file's hash when unprotecting a password-protected sheet. `allow` lists
+// what stays available while protected (Excel's dialog; unlisted = false).
+const protectSheetSchema = z
+  .object({
+    op: z.literal('protect_sheet'),
+    sheetId: z.string().min(1),
+    protected: z.boolean(),
+    password: z.string().min(1).max(255).optional(),
+    allow: sheetProtectionAllowSchema.optional(),
+    // GladOffice: the app and the CLI cannot set these yet; dropped in silence, a sheet would
+    // pass as locked with a password it does not have
+  })
+  .omit({ password: true, allow: true })
+  .strict()
 
 // Creates (or replaces) the sheet's auto-filter over the range. Filter
 // criteria are then chosen by the user through the column dropdowns.
@@ -1009,9 +1088,7 @@ const headerFooterPartsSchema = z.object({
   right: z.string().max(255).optional(),
 })
 
-/// Print-title spans: title rows ("1:3"), title columns ("A:B"), or both
-/// ("A:B,1:3"). A refine runs even when the pattern fails, so this must not
-/// throw on unparseable values.
+/// "1:3", "A:B" or "A:B,1:3"; the refine also runs on unparseable input, so it must not throw.
 const isValidPrintTitles = (value: string): boolean => {
   try {
     const spans = value.split(',')
@@ -1494,6 +1571,7 @@ export const workbookOperationSchema = z.discriminatedUnion('op', [
   clearRangeSchema,
   fillRangeSchema,
   copyRangeSchema,
+  moveRangeSchema,
   convertToValuesSchema,
   formatRangeSchema,
   sortRangeSchema,
@@ -1707,6 +1785,7 @@ export type DeleteTableOperation = z.infer<typeof deleteTableSchema>
 export type AddSparklineOperation = z.infer<typeof addSparklineSchema>
 export type FindReplaceOperation = z.infer<typeof findReplaceSchema>
 export type CopyRangeOperation = z.infer<typeof copyRangeSchema>
+export type MoveRangeOperation = z.infer<typeof moveRangeSchema>
 export type ConvertToValuesOperation = z.infer<typeof convertToValuesSchema>
 export type SortRangeOperation = z.infer<typeof sortRangeSchema>
 export type RemoveDuplicatesOperation = z.infer<typeof removeDuplicatesSchema>
@@ -1808,6 +1887,7 @@ const CELL_CONTENT_OPS = new Set([
   'clear_range',
   'fill_range',
   'copy_range',
+  'move_range',
   'convert_to_values',
   'format_range',
   'sort_range',
@@ -1912,7 +1992,7 @@ function validateFillRange(operation: FillRangeOperation): void {
  * the paste anchor and extends to the source's size; a multi-cell target
  * must already match the source exactly.
  */
-export function copyTargetBounds(operation: CopyRangeOperation): {
+export function copyTargetBounds(operation: CopyRangeOperation | MoveRangeOperation): {
   startRow: number
   endRow: number
   startColumn: number
@@ -1923,11 +2003,12 @@ export function copyTargetBounds(operation: CopyRangeOperation): {
   if (rangeCellCount(target) === 1) {
     const rows = source.endRow - source.startRow
     const columns = source.endColumn - source.startColumn
+    const transpose = operation.op === 'copy_range' && operation.transpose
     return {
       startRow: target.startRow,
-      endRow: target.startRow + (operation.transpose ? columns : rows),
+      endRow: target.startRow + (transpose ? columns : rows),
       startColumn: target.startColumn,
-      endColumn: target.startColumn + (operation.transpose ? rows : columns),
+      endColumn: target.startColumn + (transpose ? rows : columns),
     }
   }
   return target
@@ -2078,7 +2159,7 @@ export function convertToValuesBatchError(operations: readonly WorkbookOperation
       } else if (op.op === 'fill_range') {
         if (op.sheetId !== convert.sheetId) continue
         writes = parseRange(op.target)
-      } else if (op.op === 'copy_range') {
+      } else if (op.op === 'copy_range' || op.op === 'move_range') {
         if (op.sheetId !== convert.sheetId) continue
         writes = copyTargetBounds(op)
       } else {
@@ -2103,6 +2184,16 @@ export function convertToValuesBatchError(operations: readonly WorkbookOperation
 
 export function fillOpLabel(op: FillRangeOperation): string {
   return `Fill ${op.source} → ${op.target}`
+}
+
+export function moveRangeToCopy(op: MoveRangeOperation): CopyRangeOperation {
+  return {
+    op: 'copy_range',
+    sheetId: op.sheetId,
+    source: op.source,
+    sourceSheetId: op.sourceSheetId,
+    target: op.target,
+  }
 }
 
 export function copyOpLabel(op: CopyRangeOperation): string {
@@ -2211,7 +2302,7 @@ function pivotLayoutRowFields(
     AddPivotOperation,
     'rowFields' | 'columnField' | 'values' | 'groupings' | 'filters'
   > & {
-    pageFields?: readonly string[] | undefined
+    pageFields?: AddPivotOperation['pageFields']
   },
 ): string[] {
   const columnFieldsArray =
@@ -2238,7 +2329,7 @@ function pivotLayoutRowFields(
   const allDimensionFields = [
     ...rowFieldsArray,
     ...columnFieldsArray,
-    ...(operation.pageFields ?? []),
+    ...normalizePivotPageFields(operation.pageFields).map((page) => page.field),
   ]
   if (operation.values.some((value) => allDimensionFields.includes(value.field))) {
     throw new Error('A values field cannot also be a row, column, or page filter field.')
@@ -2303,8 +2394,21 @@ export function expandToPrimitiveOps(
       throw new Error(`The batch expands to more than ${MAX_EXPANDED_CELL_OPS} cell edits.`)
     }
   }
-  for (const operation of operations) {
-    if (operation.op === 'set_range') {
+  // move_range desugars into copy_range + clear_range of the source; the
+  // queue keeps that order (apply runs range-level ops in op order, and the
+  // clear's per-cell edits land after the copy lane anyway).
+  const queue: WorkbookOperation[] = [...operations]
+  for (let index = 0; index < queue.length; index += 1) {
+    const operation = queue[index] as WorkbookOperation
+    if (operation.op === 'move_range') {
+      const copy = moveRangeToCopy(operation)
+      validateCopyRange(copy)
+      queue.splice(index + 1, 0, copy, {
+        op: 'clear_range',
+        sheetId: operation.sourceSheetId ?? operation.sheetId,
+        range: operation.source,
+      })
+    } else if (operation.op === 'set_range') {
       const origin = setRangeOrigin(operation)
       operation.values.forEach((rowValues, rowOffset) => {
         rowValues.forEach((value, columnOffset) => {
@@ -2874,7 +2978,15 @@ export function layoutOpLabel(op: LayoutOperation): string {
       return (
         `Create pivot${op.name ? ` ${op.name}` : ''} from ${op.sourceRange} ` +
         `(rows: ${rowFieldsArray.join(' > ')}${columnFieldsArray.length > 0 ? `, columns: ${columnFieldsArray.join(' > ')}` : ''}` +
-        `${op.pageFields && op.pageFields.length > 0 ? `, filters: ${op.pageFields.join(', ')}` : ''}, ` +
+        `${
+          op.pageFields && op.pageFields.length > 0
+            ? `, filters: ${normalizePivotPageFields(op.pageFields)
+                .map((page) =>
+                  page.item === undefined ? page.field : `${page.field}=${page.item}`,
+                )
+                .join(', ')}`
+            : ''
+        }, ` +
         `values: ${op.values.map((value) => `${value.agg} ${value.field}`).join(', ')}) at ${op.targetCell}`
       )
     }

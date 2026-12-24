@@ -14,14 +14,13 @@ import {
 } from '../model/factories'
 import {
   boundsFromPoints as boundsForPoints,
-  clamp,
   matrixForTransform,
   multiplyMatrices,
+  pathBounds,
+  readsCoordinates,
 } from '../model/geometry'
 import {
-  SWATCH_ATTR,
   WEB_ADDRESS,
-  type Paint,
   type Project,
   type SceneNode,
   type Transform,
@@ -45,6 +44,7 @@ import { shapeFromPath } from './shape-file'
 import { NO_BACKGROUND } from '../model/background'
 import { BACKGROUND_ATTRIBUTE, fallbackLayerName } from './svg-serialization'
 import { arcFromPath } from './svg-arc'
+import { paintAndStroke, readGradients } from './svg-import-paint'
 import {
   SVG_NAMESPACE,
   collectRootAttributes,
@@ -68,18 +68,13 @@ import {
   ELEMENT_ATTRIBUTES,
   GEOMETRY_PROPERTIES,
   COMPLEX_TSPAN_ATTRIBUTES,
-  GRADIENT_ATTRIBUTES,
-  RADIAL_GRADIENT_ATTRIBUTES,
-  STOP_ATTRIBUTES,
   NUMBER_PATTERN,
-  URL_REFERENCE,
   XML_NAME,
   type SvgImportOptions,
   type WarningList,
   createWarningList,
   pushWarning,
   type StyleState,
-  type GradientDefinition,
   type Bounds,
   type ImportContext,
   DEFAULT_STYLE,
@@ -88,140 +83,14 @@ import {
   exportedTransform,
   transformFromMatrix,
   lengthValue,
-  numeric,
-  parseColor,
   preservedPaint,
-  normalizeColor,
   inlineDeclarations,
   elementDeclarations,
   propertyValue,
   readStyle,
   readSize,
-  parseOffset,
-  hasOnlyAttributes,
-  gradientPaint,
-  strokeFromStyle,
   withKeptStroke,
 } from './svg-import-style'
-
-/**
- * Reads a `<linearGradient>` or `<radialGradient>` the model can represent. Anything
- * richer (gradientTransform, `xlink:href` chains, spreadMethod, `fr`) returns false and
- * stays in `preserved.defs` instead.
- */
-function readGradient(element: Element, context: ImportContext): boolean {
-  const radial = isSvgElement(element, 'radialGradient')
-  if (!radial && !isSvgElement(element, 'linearGradient')) return false
-  const id = element.getAttribute('id')?.trim()
-  const allowed = radial ? RADIAL_GRADIENT_ATTRIBUTES : GRADIENT_ATTRIBUTES
-  if (!id || !hasOnlyAttributes(element, allowed)) return false
-  // a radius of 0 or less paints no circle the model can hold
-  const r = element.getAttribute('r') ?? '50%'
-  if (radial && !(Number.parseFloat(r) > 0)) return false
-  const unitsValue = element.getAttribute('gradientUnits')
-  if (unitsValue !== null && unitsValue !== 'userSpaceOnUse' && unitsValue !== 'objectBoundingBox')
-    return false
-
-  const stops: GradientDefinition['stops'] = []
-  for (const child of Array.from(element.children)) {
-    if (!isSvgElement(child, 'stop') || !hasOnlyAttributes(child, STOP_ATTRIBUTES)) return false
-    const inline = new Map<string, string>()
-    for (const [property, value] of Object.entries(
-      inlineDeclarations(child, context.warnings).declarations,
-    )) {
-      if (property !== 'stop-color' && property !== 'stop-opacity') return false
-      inline.set(property, value)
-    }
-    const colorValue = inline.get('stop-color') ?? child.getAttribute('stop-color') ?? '#000000'
-    const opacityValue = inline.get('stop-opacity') ?? child.getAttribute('stop-opacity')
-    stops.push({
-      offset: parseOffset(child.getAttribute('offset')),
-      color: normalizeColor(colorValue, context.warnings, `gradient #${id}`),
-      opacity:
-        opacityValue === null || opacityValue === undefined
-          ? 1
-          : clamp(numeric(opacityValue, 1, context.warnings, `gradient #${id} stop-opacity`)),
-      ...(child.hasAttribute(SWATCH_ATTR) ? { swatch: child.getAttribute(SWATCH_ATTR)! } : {}),
-    })
-  }
-
-  const cx = element.getAttribute('cx') ?? '50%'
-  const cy = element.getAttribute('cy') ?? '50%'
-  context.gradients.set(id, {
-    units: unitsValue === 'userSpaceOnUse' ? 'userSpaceOnUse' : 'objectBoundingBox',
-    ...(radial
-      ? {
-          type: 'radial' as const,
-          cx,
-          cy,
-          r,
-          fx: element.getAttribute('fx') ?? cx,
-          fy: element.getAttribute('fy') ?? cy,
-        }
-      : {
-          type: 'linear' as const,
-          x1: element.getAttribute('x1') ?? '0%',
-          y1: element.getAttribute('y1') ?? '0%',
-          x2: element.getAttribute('x2') ?? '100%',
-          y2: element.getAttribute('y2') ?? '0%',
-        }),
-    stops:
-      stops.length > 0
-        ? stops.sort((a, b) => a.offset - b.offset)
-        : [
-            { offset: 0, color: '#000000', opacity: 1 },
-            { offset: 1, color: '#000000', opacity: 1 },
-          ],
-  })
-  return true
-}
-
-function readGradients(root: Element, context: ImportContext): void {
-  for (const container of Array.from(root.getElementsByTagName('*'))) {
-    if (!isSvgElement(container, 'defs')) continue
-    for (const definition of Array.from(container.children)) {
-      if (readGradient(definition, context)) context.mappedGradients.add(definition)
-    }
-  }
-}
-
-function paintFromValue(
-  value: string,
-  bounds: Bounds,
-  context: ImportContext,
-  label: string,
-): Paint {
-  if (value.trim().toLowerCase() === 'none') return { kind: 'none' }
-  const reference = value.trim().match(URL_REFERENCE)
-  if (reference) {
-    const gradient = context.gradients.get(reference[1])
-    if (gradient) context.usedGradients.add(reference[1])
-    if (!gradient) {
-      // Unmappable references stay in `attrs`; only dangling ones are worth a warning.
-      if (!context.documentIds.has(reference[1])) {
-        pushWarning(
-          context.warnings,
-          `Missing linear gradient #${reference[1]} referenced by ${label}; used none.`,
-          'io.svg.missingGradient',
-          { id: reference[1], label },
-        )
-      }
-      return { kind: 'none' }
-    }
-    return gradientPaint(gradient, bounds, context.viewport)
-  }
-  // `currentColor`, `context-fill` and friends have no model equivalent: the paint
-  // stays neutral and the original value is kept in `attrs` (see `preservedPaint`).
-  const color = parseColor(value)
-  return color === null ? { kind: 'none' } : { kind: 'solid', color }
-}
-
-function paintAndStroke(style: StyleState, bounds: Bounds, context: ImportContext, label: string) {
-  const fill = paintFromValue(style.fill, bounds, context, `${label} fill`)
-  const strokePaint = paintFromValue(style.stroke, bounds, context, `${label} stroke`)
-  const stroke = strokePaint.kind === 'none' ? null : strokeFromStyle(strokePaint, style)
-  return { fill, stroke }
-}
 
 /** Every attribute and declaration the importer could not map, kept verbatim. */
 function collectAttrs(
@@ -335,6 +204,23 @@ function transformFor(element: Element, offset: Vec2, context: ImportContext): T
     translation(offset.x, offset.y),
   )
   return transformFromMatrix(matrix, context.warnings, label)
+}
+
+/** An animation of a shape's place, which reads its coordinates also where they start at 0. */
+const PLACE_ANIMATION = /\battributeName=["'](?:c?[xy]|[xy][12])["']/
+
+/**
+ * Gives each layer that kept something measured in its element's coordinates the `origin` it
+ * needs (docs/spec/svg-editor.md, Source coordinates). Last, as what the model took over
+ * (a filter, a clip) needs none.
+ */
+function keepOrigins(context: ImportContext): void {
+  for (const [id, origin] of context.offsets) {
+    const node = context.nodes[id]
+    if (!node || !readsCoordinates(node)) continue
+    if (origin.x || origin.y || PLACE_ANIMATION.test(node.preservedChildren ?? ''))
+      context.nodes[id] = { ...node, origin }
+  }
 }
 
 /** `<text>` is modelled only when its children carry no own positioning. */
@@ -527,6 +413,26 @@ function* bakeStyleSheet(context: ImportContext): Generator<void, void> {
   yield* bakeElementTree(context.preservation.root, context, createWarningList())
 }
 
+/**
+ * The one animation that replaces the transform of an element without any adds to it instead:
+ * the same there, and it follows the layer's own (docs/spec/svg-editor.md, Source coordinates).
+ */
+function addToTransform(element: Element): void {
+  if (element.getAttribute('transform')?.trim()) return
+  if (!Array.from(element.children).some((child) => isSvgElement(child, 'animateTransform'))) return
+  const named = (turn: Element) => turn.getAttribute('href') ?? turn.getAttribute('xlink:href')
+  // those that animate this element, from anywhere in the drawing
+  const [turn, ...more] = Array.from(
+    element.ownerDocument.getElementsByTagNameNS(SVG_NAMESPACE, 'animateTransform'),
+  ).filter((other) => {
+    const target = named(other)?.trim()
+    return target === undefined ? other.parentElement === element : target === `#${element.id}`
+  })
+  if (!turn || more.length > 0 || named(turn) !== null) return
+  // one with `to` alone starts from the transform there is
+  if (turn.hasAttribute('from') || turn.hasAttribute('values')) turn.setAttribute('additive', 'sum')
+}
+
 function* importElement(
   element: Element,
   inherited: StyleState,
@@ -560,6 +466,7 @@ function* importElement(
     context.warnings,
     context.viewport,
   )
+  addToTransform(element)
   const preservedChildren = preservedChildrenOf(context.preservation, element)
   const attrs = collectAttrs(element, declarations, ELEMENT_ATTRIBUTES[tag], context, style)
   const visible = propertyValue(element, declarations, 'display')?.trim() !== 'none'
@@ -573,19 +480,23 @@ function* importElement(
     ...(preservedChildren ? { preservedChildren } : {}),
   }
 
+  // the one place a shape's x and y leave its coordinates: its transform takes them on and
+  // its paints follow (docs/spec/svg-editor.md, Source coordinates)
+  const placed = (offset: Vec2, box: () => Bounds) => {
+    context.offsets.set(id, offset)
+    return {
+      transform: transformFor(element, offset, context),
+      ...paintAndStroke(style, { box, offset }, context, `<${tag}>`),
+    }
+  }
+
   if (tag === 'g') {
     const children = yield* importChildren(element, style, context)
-    const paint = paintAndStroke(
-      style,
-      { x: 0, y: 0, width: context.viewport.width, height: context.viewport.height },
-      context,
-      '<g>',
-    )
+    const { width, height } = context.viewport
     const group = createGroup({
       ...common,
       children,
-      transform: transformFor(element, { x: 0, y: 0 }, context),
-      ...paint,
+      ...placed({ x: 0, y: 0 }, () => ({ x: 0, y: 0, width, height })),
     })
     return register(withKeptStroke(group, style), context)
   }
@@ -605,9 +516,6 @@ function* importElement(
   if (tag === 'rect') {
     const width = Math.max(0, length('width', 'x'))
     const height = Math.max(0, length('height', 'y'))
-    const x = length('x', 'x')
-    const y = length('y', 'y')
-    const bounds = { x: 0, y: 0, width, height }
     // either radius alone rounds both axes (SVG's auto); the model leaves out an equal ry
     const radius = (name: 'rx' | 'ry') =>
       element.hasAttribute(name)
@@ -631,37 +539,42 @@ function* importElement(
       height,
       rx,
       ...(ry !== rx ? { ry } : {}),
-      transform: transformFor(element, { x, y }, context),
-      ...paintAndStroke(style, bounds, context, '<rect>'),
+      ...placed({ x: length('x', 'x'), y: length('y', 'y') }, () => ({
+        x: 0,
+        y: 0,
+        width,
+        height,
+      })),
     })
   } else if (tag === 'ellipse' || tag === 'circle') {
     const rx = Math.max(0, tag === 'circle' ? length('r', 'diagonal') : length('rx', 'x'))
     const ry = tag === 'circle' ? rx : Math.max(0, length('ry', 'y'))
-    const cx = length('cx', 'x')
-    const cy = length('cy', 'y')
-    const bounds = { x: -rx, y: -ry, width: rx * 2, height: ry * 2 }
     node = createEllipse({
       ...common,
       rx,
       ry,
-      transform: transformFor(element, { x: cx, y: cy }, context),
-      ...paintAndStroke(style, bounds, context, `<${tag}>`),
+      ...placed({ x: length('cx', 'x'), y: length('cy', 'y') }, () => ({
+        x: -rx,
+        y: -ry,
+        width: rx * 2,
+        height: ry * 2,
+      })),
     })
   } else if (tag === 'line') {
     const x1 = length('x1', 'x')
     const y1 = length('y1', 'y')
     const x2 = length('x2', 'x') - x1
     const y2 = length('y2', 'y') - y1
-    const bounds = boundsForPoints([
-      { x: 0, y: 0 },
-      { x: x2, y: y2 },
-    ])
     node = createLine({
       ...common,
       x2,
       y2,
-      transform: transformFor(element, { x: x1, y: y1 }, context),
-      ...paintAndStroke(style, bounds, context, '<line>'),
+      ...placed({ x: x1, y: y1 }, () =>
+        boundsForPoints([
+          { x: 0, y: 0 },
+          { x: x2, y: y2 },
+        ]),
+      ),
     })
   } else if (tag === 'polyline' || tag === 'polygon') {
     const points = pointsFromAttribute(element.getAttribute('points'), context.warnings, `<${tag}>`)
@@ -669,8 +582,7 @@ function* importElement(
       ...common,
       points,
       closed: tag === 'polygon',
-      transform: transformFor(element, { x: 0, y: 0 }, context),
-      ...paintAndStroke(style, boundsForPoints(points), context, `<${tag}>`),
+      ...placed({ x: 0, y: 0 }, () => boundsForPoints(points)),
     })
   } else if (tag === 'path' && arcFromPath(element)) {
     // a partial ellipse written by the editor (docs/spec/svg-editor.md, Shape handles)
@@ -679,25 +591,27 @@ function* importElement(
       ...common,
       name: elementName(element, fallbackLayerName('ellipse')),
       ...ellipse,
-      transform: transformFor(element, centre, context),
-      ...paintAndStroke(style, bounds, context, '<path>'),
+      ...placed(centre, () => bounds),
     })
   } else if (tag === 'path') {
     const d = element.getAttribute('d') ?? ''
-    const pathNumbers = (d.match(NUMBER_PATTERN) ?? []).map(Number)
-    const approximatePoints: Vec2[] = []
-    for (let index = 0; index + 1 < pathNumbers.length; index += 2) {
-      approximatePoints.push({ x: pathNumbers[index], y: pathNumbers[index + 1] })
-    }
-    node = createPath({
-      ...common,
-      d,
-      transform: transformFor(element, { x: 0, y: 0 }, context),
-      ...paintAndStroke(style, boundsForPoints(approximatePoints), context, '<path>'),
-    })
+    node = createPath({ ...common, d, ...placed({ x: 0, y: 0 }, () => pathBounds(d)) })
   } else if (tag === 'text') {
-    const x = numeric(element.getAttribute('x'), 0, context.warnings, '<text> x')
-    const y = numeric(element.getAttribute('y'), 0, context.warnings, '<text> y')
+    // x and y may list a place for each letter: the first is the text's
+    const place = (name: 'x' | 'y') =>
+      lengthValue(
+        element
+          .getAttribute(name)
+          ?.trim()
+          .split(/[\s,]+/)[0] ?? null,
+        0,
+        { ...context.viewport, fontSize: style.fontSize },
+        name,
+        context.warnings,
+        `<text> ${name}`,
+      )
+    const x = place('x')
+    const y = place('y')
     const text = simpleTextContent(element)
     const estimatedWidth = text.length * style.fontSize * 0.6
     const startX =
@@ -713,19 +627,16 @@ function* importElement(
       fontSize: style.fontSize,
       fontWeight: style.fontWeight,
       textAnchor: style.textAnchor,
-      transform: transformFor(element, { x, y }, context),
-      ...paintAndStroke(
-        style,
-        { x: startX, y: -style.fontSize, width: estimatedWidth, height: style.fontSize },
-        context,
-        '<text>',
-      ),
+      ...placed({ x, y }, () => ({
+        x: startX,
+        y: -style.fontSize,
+        width: estimatedWidth,
+        height: style.fontSize,
+      })),
     })
   } else {
     const width = Math.max(0, length('width', 'x'))
     const height = Math.max(0, length('height', 'y'))
-    const x = length('x', 'x')
-    const y = length('y', 'y')
     // a picture from another site is not loaded (docs/spec/svg-editor.md, Import safety)
     const source = element.getAttribute('href') ?? element.getAttribute('xlink:href') ?? ''
     const href = isSafeImageHref(source) ? source : ''
@@ -737,8 +648,12 @@ function* importElement(
       width,
       height,
       href,
-      transform: transformFor(element, { x, y }, context),
-      ...paintAndStroke(style, { x: 0, y: 0, width, height }, context, '<image>'),
+      ...placed({ x: length('x', 'x'), y: length('y', 'y') }, () => ({
+        x: 0,
+        y: 0,
+        width,
+        height,
+      })),
     })
   }
   return register(shapeFromPath(withKeptStroke(node, style)), context)
@@ -822,6 +737,7 @@ export function* importSvgSteps(
     gradients: new Map(),
     mappedGradients: new Set(),
     usedGradients: new Set(),
+    offsets: new Map(),
     definitions: [],
     takenOver: new Set(),
     documentIds: collectDocumentIds(root),
@@ -879,6 +795,7 @@ export function* importSvgSteps(
   mapImportedFilters(context)
   mapImportedBlends(context)
   mapImportedMarkers(context)
+  keepOrigins(context)
   finalizeDefinitions(context)
 
   const rootMatrix = multiplyMatrices(

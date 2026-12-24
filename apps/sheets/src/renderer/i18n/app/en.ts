@@ -297,8 +297,6 @@ export const en = {
     "The saved workbook would exceed the browser's 256 MiB expanded limit, so it could not be opened again.",
   appSaveOverPartLimit:
     "The saved workbook would exceed the browser's 10,000-part limit, so it could not be opened again.",
-  appDeleteSpanFormulas:
-    'A formula references only the deleted rows/columns — update or remove it first.',
   appIconSetUnsupported:
     'This icon combination cannot be saved to xlsx — please choose a different icon set.',
   appNeedFullLoadSort:
@@ -321,6 +319,10 @@ export const en = {
     'Editing data validation needs this sheet fully indexed first — try again in a moment.',
   appPivotSheetNoDuplicate:
     'This sheet contains a PivotTable — duplicating it is not supported yet.',
+  appDuplicateObjects:
+    'This sheet has slicers, form controls, embedded objects or a table loaded from a query — duplicating it is not supported yet.',
+  appDuplicateVisuals:
+    'The copy shows its charts, pictures and shapes once the workbook is saved and opened again, as they are in the file now.',
   appDuplicateScopedNames:
     'This sheet has sheet-scoped defined names — duplicating it is not supported yet.',
   appMoveRowsColsUnsaved:
@@ -592,6 +594,8 @@ export const en = {
   appSavingEdits: 'Saving {count} edit(s)…',
   appSaved: 'Saved.',
   appSavingAs: 'Saving as {format}…',
+  appThreadsBecameNotes:
+    'Edited comment threads were saved as notes, without dates and the “resolved” mark: {count}',
   appSaveFailed: 'Unable to save the workbook.',
   appCfRuleUnsaveable:
     'This conditional formatting rule cannot be saved to xlsx — switch to another rule type.',

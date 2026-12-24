@@ -168,14 +168,9 @@ export async function openFile(
         other: { label: t('discardRecovery'), pick: () => (discard = true) },
       })
       if (recover) {
-        // the file stays the tab's own; the editor shows the copy (shell.md, Save state)
-        return restoredTab(
-          kind,
-          file,
-          recovery,
-          { id: crypto.randomUUID(), kind, fileId: file.id, title: file.name, dirty: true },
-          show,
-        )
+        const id = crypto.randomUUID()
+        const saved = { id, kind, fileId: file.id, title: file.name, dirty: true }
+        return await restoredTab(kind, file, recovery, saved, show)
       }
       // closed or replaced by a newer question: nothing opens, as edits in the file would
       // replace the copy, and opening the file asks again
@@ -197,8 +192,11 @@ export async function openFile(
   }
 }
 
-/** the recent files being read, so a double click opens a file once, and each one's notice */
-const readingRecent = new Map<string, () => void>()
+/**
+ * The recent files being opened, so a double click opens a file once: the tab shown when each
+ * was clicked, and its notice while it is read for long.
+ */
+const openingRecent = new Map<string, { from: string; say?: () => void }>()
 /** a file read for longer than this says that it is opening */
 const SLOW_OPEN_MS = 1000
 
@@ -208,8 +206,10 @@ export async function openRecent(
   /** Open with: this editor, from now on for its format */
   kind?: EditorKind,
 ): Promise<void> {
-  if (readingRecent.has(id)) return readingRecent.get(id)!()
-  const { active } = workspace
+  const running = openingRecent.get(id)
+  if (running) return running.say?.()
+  const entry: { from: string; say?: () => void } = { from: workspace.active }
+  openingRecent.set(id, entry)
   const stop = new AbortController()
   const givenUp = new Promise<'given up'>((resolve) => {
     stop.signal.onabort = () => resolve('given up')
@@ -217,31 +217,36 @@ export async function openRecent(
   const key = `opening:${id}`
   let slow = false
   const say = () => {
-    if (!slow) return
     const text = () => `${name}: ${t('statusOpening')}`
     const cancel = { label: () => t('cancel'), run: () => stop.abort() }
     notify(text, false, cancel, { key })
   }
-  readingRecent.set(id, say)
   const timer = setTimeout(() => {
     slow = true
+    entry.say = say
     say()
   }, SLOW_OPEN_MS)
   try {
     const read = platform.files.get(id, { ask: true, signal: stop.signal })
     const file = await Promise.race([read, givenUp]).finally(() => {
       clearTimeout(timer)
+      delete entry.say
       if (slow) dismiss(key)
     })
     if (file === 'given up') return
-    if (!file) await refreshRecent()
-    else if (kind) await openFileWith(file, kind)
     // whoever went to another tab meanwhile stays there
-    else await openFile(file, { background: slow && workspace.active !== active })
+    const { active } = workspace
+    const background = slow && active !== entry.from
+    if (!file) await refreshRecent()
+    else if (kind) await openFileWith(file, kind, { background })
+    else await openFile(file, { background })
+    // the others clicked there follow to the tab this one showed
+    for (const other of openingRecent.values())
+      if (!background && other.from === active) other.from = workspace.active
   } catch (error) {
     notify(() => t('openNamedFailed', { name, error: messageForError(error) }), error)
   } finally {
-    readingRecent.delete(id)
+    openingRecent.delete(id)
   }
 }
 

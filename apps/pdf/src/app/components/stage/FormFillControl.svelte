@@ -176,7 +176,7 @@
     <textarea
       bind:this={control}
       {...fillProps}
-      class="control multiline"
+      class={['control multiline', field.flags & FIELD_FLAG.PASSWORD && 'secret']}
       style={`${style}; ${font}`}
       defaultValue={field.value}
       maxlength={field.maxLen || undefined}
@@ -287,6 +287,11 @@
   .multiline {
     resize: none;
     padding: 0.125rem;
+  }
+
+  /* a password of several lines: an input would drop the line breaks */
+  .secret {
+    -webkit-text-security: disc;
   }
 
   .padded {

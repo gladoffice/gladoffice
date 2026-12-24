@@ -109,15 +109,19 @@ describe('revGroupsOf', () => {
   })
 
   it('a deleted text paragraph has a balloon', () => {
-    const blockRevision = { kind: 'del', author: 'Bob' }
-    const equation: JsonNode = { type: 'docInlineMath', attrs: { omml: '<m:oMath/>', text: 'x=1' } }
+    const gone = { paraMarkDel: JSON.stringify({ author: 'Bob' }) }
+    const equation: JsonNode = {
+      type: 'docInlineMath',
+      attrs: { omml: '<m:oMath/>', text: 'x=1' },
+      marks: [del],
+    }
     expect(
       groupsOf(
-        para({ blockRevision }, text('one '), equation),
-        para({ blockRevision }, text('two')),
+        para(gone, text('one ', [del]), equation),
+        para(gone, text('two', [del])),
         para({}, text('between')),
-        para({ blockRevision }, text('three')),
-        para({ blockRevision: { ...blockRevision, kind: 'ins' } }, text('new')),
+        para(gone, text('three', [del])),
+        para({ paraMarkIns: gone.paraMarkDel }, text('new', [{ ...del, type: 'ins' }])),
       ),
     ).toEqual([
       ['del', 'one x=1¶two¶'],

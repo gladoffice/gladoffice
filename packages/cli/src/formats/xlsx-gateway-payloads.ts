@@ -16,10 +16,10 @@ import type {
   SheetSparklineAddition,
   SheetStructuralOps,
   SheetTableAddition,
-  SheetTableEdit,
   SheetVisualAddition,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import type { SheetNote } from '@gladoffice/xlsx-gateway/gateway/xlsx-notes'
+import type { SheetTableGrowth } from '@gladoffice/xlsx-gateway/glad/table-growth'
 import type { SheetPageSetupState } from '@gladoffice/xlsx-gateway/gateway/xlsx-page-setup'
 import type {
   WorkbookChartEdit,
@@ -155,7 +155,7 @@ export interface GatewayPayloads {
   workbookProtectionState: { lockStructure: boolean } | null
   tableAdditions: SheetTableAddition[]
   /** the file's own tables: rows and columns appended, tables removed */
-  tableEdits: SheetTableEdit[]
+  tableEdits: SheetTableGrowth[]
   /** the file's own shapes and visuals: text, fill, anchor, removal */
   visualEdits: WorkbookVisualEdit[]
   chartEdits: WorkbookChartEdit[]

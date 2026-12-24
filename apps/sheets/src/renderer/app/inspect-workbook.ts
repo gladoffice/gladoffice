@@ -5,7 +5,7 @@ import { showToast } from '@gladoffice/ui/toast-bus'
 import type { UniverRuntime } from '../univer-state'
 import { ILayoutService } from '@univerjs/ui'
 import type { WorkbookFile } from '../../shared/desktop-api'
-import type { CsvChoice } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import type { CsvChoice } from '@gladoffice/xlsx-gateway/glad/csv-import'
 import { t } from '../i18n/locale'
 
 /** The review notice names at most this many cells, then how many more. */

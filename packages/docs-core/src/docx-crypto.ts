@@ -22,6 +22,10 @@ export class DocxCryptoError extends Error {
     super(message)
     this.name = 'DocxCryptoError'
   }
+  /** told, never offered for a bug report (`isInputError`); a damaged file is */
+  get input(): boolean {
+    return this.reason === 'unsupported'
+  }
 }
 
 /** An opened encrypted document: its package, and how to encrypt a new one alike. */

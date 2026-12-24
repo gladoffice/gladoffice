@@ -10,7 +10,15 @@ import {
   multiplyMatrices,
   type Matrix,
 } from '../model/geometry'
-import type { GradientStop, Paint, SceneNode, Stroke, SvgRect, Transform } from '../model/types'
+import type {
+  GradientStop,
+  Paint,
+  SceneNode,
+  Stroke,
+  SvgRect,
+  Transform,
+  Vec2,
+} from '../model/types'
 import { parseDeclarations, resolveMatchedStyle, type CssRule, type Declarations } from './svg-css'
 import { ARC_ATTRIBUTES, PX, viewportLength } from './svg-arc'
 import type { PreservationContext } from './svg-preserve'
@@ -185,6 +193,8 @@ export interface ImportContext {
   mappedGradients: Set<Element>
   /** Ids of the gradients a node actually references. */
   usedGradients: Set<string>
+  /** Each shape's `x` and `y`, by its layer (`keepOrigins`). */
+  offsets: Map<string, Vec2>
   /** Definition elements to preserve, in source order. */
   definitions: Element[]
   /** Those the model holds now: they go, unless something kept still names them. */
@@ -431,6 +441,12 @@ function validNumber(parsed: number, fallback: number, warnings: WarningList, la
   return fallback
 }
 
+/** An opacity from 0 to 1, also written in percent (`50%`). */
+export function opacityOf(value: string | null, warnings: WarningList, label: string): number {
+  const whole = value?.trim().endsWith('%') ? 100 : 1
+  return clamp(numeric(value, whole, warnings, label) / whole)
+}
+
 /** A length in user units (`viewportLength`); one that is no CSS length warns and is `fallback`. */
 export function lengthValue(
   value: string | null,
@@ -567,9 +583,11 @@ export function readStyle(
     propertyValue(element, declarations, 'text-anchor'),
     inherited.textAnchor,
   )
-  const opacityValue = propertyValue(element, declarations, 'opacity')
-  const opacity =
-    opacityValue === null ? 1 : clamp(numeric(opacityValue, 1, warnings, `${label} opacity`))
+  const opacity = opacityOf(
+    propertyValue(element, declarations, 'opacity'),
+    warnings,
+    `${label} opacity`,
+  )
 
   if (!['butt', 'round', 'square'].includes(capValue)) {
     pushWarning(
@@ -595,9 +613,13 @@ export function readStyle(
       { label, fallback: inherited.textAnchor },
     )
   }
-  const fontSize = numeric(
+  // em, ex and % are of the parent's size
+  const parentSize = inherited.fontSize
+  const fontSize = lengthValue(
     propertyValue(element, declarations, 'font-size'),
-    inherited.fontSize,
+    parentSize,
+    { width: parentSize, height: parentSize, fontSize: parentSize },
+    'x',
     warnings,
     `${label} font-size`,
   )
@@ -714,13 +736,18 @@ export function gradientPaint(
     y: gradientCoordinate(y, 'y', definition, bounds, viewport),
   })
   const stops = definition.stops.map((stop) => ({ ...stop }))
-  if (definition.type === 'linear')
-    return {
-      kind: 'linear-gradient',
-      from: at(definition.x1, definition.y1),
-      to: at(definition.x2, definition.y2),
-      stops,
+  if (definition.type === 'linear') {
+    const from = at(definition.x1, definition.y1)
+    let to = at(definition.x2, definition.y2)
+    const { width, height } = bounds
+    if (definition.units === 'objectBoundingBox' && to.x !== from.x && to.y !== from.y) {
+      // the box stretches the lines of one colour too: this end gives the same lines
+      const [u, v] = [(to.x - from.x) / width, (to.y - from.y) / height]
+      const by = (u * u + v * v) / ((u / width) ** 2 + (v / height) ** 2)
+      to = { x: from.x + (u / width) * by, y: from.y + (v / height) * by }
     }
+    return { kind: 'linear-gradient', from, to, stops }
+  }
   const center = at(definition.cx, definition.cy)
   const focal = at(definition.fx, definition.fy)
   const radius = gradientRadius(definition, definition.r, bounds, viewport)

@@ -400,7 +400,7 @@ const LAYOUT_ERROR_KEYS = {
   tooManyColLines: 'appPivotTooManyColLines',
   tooManyRowLines: 'appPivotTooManyRowLines',
   needsValues: 'appPivotNeedsValues',
-} satisfies Record<PivotLayoutErrorCode, Parameters<typeof t>[0]>
+} satisfies Partial<Record<PivotLayoutErrorCode, Parameters<typeof t>[0]>>
 
 export function applyAiPivotAdd(
   runtime: UniverRuntime,
@@ -449,7 +449,9 @@ export function applyAiPivotAdd(
     })
   } catch (err) {
     if (err instanceof PivotLayoutError) {
-      throw new Error(t(LAYOUT_ERROR_KEYS[err.code], err.params), { cause: err })
+      // a code without a key comes from an agent's op only, no dialog can cause it
+      const key = Object.entries(LAYOUT_ERROR_KEYS).find(([code]) => code === err.code)?.[1]
+      throw new Error(key ? t(key, err.params) : err.message, { cause: err })
     }
     throw err
   }

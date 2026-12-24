@@ -60,16 +60,12 @@ const OPS: Record<string, (world: World, process: Process, r: Random) => unknown
       world.discards(process)
       return process.shell.closeTab(tab, { discard: true })
     }),
-  open: async (world, process, r) => {
-    const name = r.pick([...world.disk.keys()])
-    process.allowed.add(name)
-    const { files } = process.platform
-    const opening = world.pickers
-      ? files.openHandles([process.handleOf(name) as never]).then(([file]) => file!)
-      : files.fromFile(new File([world.disk.get(name)!], name, { lastModified: 1 }))
-    // storage that fails opens nothing, and the app says so
-    const opened = await opening.catch(() => undefined)
-    if (opened) await process.shell.openFile(opened)
+  open: (world, process, r) => openDisk(world, process, r.pick([...world.disk.keys()])),
+  // a text file in Docs, whose recovery copy is a Word document
+  openText: (world, process) => {
+    if (!world.disk.has('n.txt')) world.disk.set('n.txt', 'txt::n')
+    world.seen.add('n')
+    return openDisk(world, process, 'n.txt', 'docs')
   },
   recent: (_w, process, r) => {
     const file = r.pick(process.shell.recent.files)
@@ -165,6 +161,16 @@ const OPS: Record<string, (world: World, process: Process, r: Random) => unknown
     hidden.mockRestore()
   },
 }
+async function openDisk(world: World, process: Process, name: string, kind?: EditorKind) {
+  process.allowed.add(name)
+  const { files } = process.platform
+  const opening = world.pickers
+    ? files.openHandles([process.handleOf(name) as never]).then(([file]) => file!)
+    : files.fromFile(new File([world.disk.get(name)!], name, { lastModified: 1 }))
+  // storage that fails opens nothing, and the app says so
+  const opened = await opening.catch(() => undefined)
+  if (opened) await process.shell.openFile(opened, kind ? { kind } : {})
+}
 function each<T>(process: Process, r: Random, run: (editor: PlayedEditor) => T): T | undefined {
   const open = ready(process)
   return open.length ? run(r.pick(open)) : undefined
@@ -188,6 +194,7 @@ const WEIGHTS: [string, number][] = [
   ['close', 5],
   ['discard', 1],
   ['open', 5],
+  ['openText', 4],
   ['recent', 2],
   ['fresh', 3],
   ['duplicate', 2],
@@ -599,6 +606,33 @@ it('a version git Restore opened still asks before it replaces the file once ins
     carried: true,
   }))!
   expect(next.asks?.restoredFrom).toBe('monday')
+})
+
+it('a text file with a Word copy comes back beside it: the copy as a document of its own, the file as it was', async () => {
+  const { world, process } = await opened({ 'a.docx': 'docx::a' })
+  await OPS.openText!(world, process, random(1))
+  await process.settle()
+  await process.mountAll()
+  world.type([...process.editors.values()][1]!)
+  await process.advance(20_000)
+  process.end()
+  await restart(world)
+  const next = world.process
+  const copy = next.open().find((tab) => tab.title === 'n.docx')!
+  expect([copy.file, copy.dirty, next.editors.get(copy)!.doc.words]).toEqual([
+    undefined,
+    true,
+    ['n', 'e1'],
+  ])
+  await OPS.openText!(world, next, random(1))
+  await next.settle()
+  await next.mountAll()
+  const file = next.open().find((tab) => tab.title === 'n.txt')!
+  expect([file.dirty, next.editors.get(file)!.doc.words]).toEqual([false, ['n']])
+  next.end()
+  await restart(world)
+  expect(world.process.open().map((tab) => tab.title)).toEqual(['a.docx', 'n.docx', 'n.txt'])
+  expect(world.disk.get('n.txt')).toBe('txt::n')
 })
 
 it('a tab closed right after a Save As comes back under the file it saves to', async () => {

@@ -24,7 +24,8 @@
   removes that exact folder again (`afterAll`, `onTestFinished`, node:test `after` or
   `try`/`finally`): leaked site builds of thousands of files each once filled the temp file
   system's inodes and stopped every run on the machine. Acceptance: `every test and tool
-that makes a temp folder removes it` (`tools/tests/temp-dirs.test.mjs`). So does the code
+that makes a temp folder removes it` (`tools/tests/temp-dirs.test.mjs`). An engine package's tests, which are
+  upstream's, share one folder that `tools/vitest-temp.mjs` removes. So does the code
   for its own folders: the stdio MCP server removes its scratch folder when the client
   closes stdin or on SIGINT or SIGTERM (`the stdio MCP server removes its scratch folder
 when the client closes stdin`), and the diagram browser asks Chrome to quit before it
@@ -181,7 +182,7 @@ nothing, or is refused
 any entry declares. A local header that differs from
 its central record in name, flags or method is refused too: JSZip opens the local name. Only the data-descriptor and UTF-8 flag bits (3 and 11) may differ, as real writers do (owner decision, 2026-12-03; `tolerates the data-descriptor and UTF-8 flag bits differing between the two records`). The
 gate caps the part count, directory entries included, from the end record before it reads
-any record (`packages/zip-gate/tests/zip64.test.ts`; `packages/platform/tests/unzip-capped.test.ts`:
+any record (`packages/zip-gate/tests/glad/zip64.test.ts`; `packages/platform/tests/unzip-capped.test.ts`:
 `a small zip written as ZIP64 opens within the same caps`, `a directory with records past
 its count, or another count on this disk, is refused`).
 
@@ -1187,7 +1188,8 @@ dialog stay out of the shell and the catalogue index`.
 preview worker, within its gzip budget`.
 - Sheets opens without the English function-description catalogue or AI planning and
   execution surface. The catalogue loads on first formula editing or browsing Insert
-  Function, including editing an existing formula in the grid or formula bar. Loading
+  Function, including editing an existing formula in the grid or formula bar, and when a panel's
+  formula field (data validation, conditional formatting) gets a formula. Loading
   refreshes Univer's registered descriptions and the current autocomplete/help popup.
   Live language changes keep translated descriptions, with English fallback for
   languages without Univer packs.
@@ -1195,6 +1197,7 @@ preview worker, within its gzip budget`.
   editing and undo helpers stay available independently. Acceptance:
   `Sheets first open excludes the function catalogue and AI surface`,
   `formula descriptions load on demand and follow every UI language`,
+  `a formula in a rule's field loads the descriptions, a selected cell's does not`,
   `first formula editing loads autocomplete without another keystroke`,
   `first formula editing loads parameter help without another keystroke`,
   `an existing formula opens help from the formula bar after language changes`, and
@@ -1382,7 +1385,8 @@ library controls are links to the library route that handle only a plain click`
   `the PDFium wasm package brings in the licenses of the libraries it links`.
   `bun run check:licence-headers` (`tools/check-licence-headers.mjs`) holds AGENTS.md ›
   Licenses: a source file at a path that exists in the GenOffice clone base (UPSTREAM.md;
-  `cd185020b5` in this history) and changed since then starts with
+  `cd185020b5` in this history; for an engine package, its last vendor commit) and changed
+  since then starts with
   `SPDX-License-Identifier: Apache-2.0`, then `Modified by GladOffice.`; a new source file has
   an `SPDX-License-Identifier` line. Gaining only the SPDX line is no change; vendored,
   generated and fixture folders are not checked; a GenOffice file rewritten so that no
@@ -1397,6 +1401,16 @@ library controls are links to the library route that handle only a plain click`
   `a changed GenOffice file without Apache-2.0 and the notice fails`,
   `a new file needs an SPDX line; vendored code, generated output and data are not checked`,
   `the command compares with the base commit and names each problem`.
+- **Distance from upstream** (decision 2026-12-24). The engine packages stay GenOffice's code
+  plus a small, listed set of our own changes, so that an update is a `git merge` with few
+  conflicts. UPSTREAM.md says where a change goes, how an update works and what each engine
+  has changed; `bun run check:upstream` (`tools/upstream.mjs`) counts the lines changed in
+  upstream's files against the engine's last vendor commit. Acceptance
+  (`tools/tests/upstream.test.mjs`):
+  `the check passes at the recorded distance and fails above it or for an unlisted file`,
+  `an update keeps both sides where they do not meet, and records the new commit`,
+  `the first vendor commit changes no file and is an ancestor afterwards`,
+  `licence headers compare an engine with its vendor commit, not with the clone base`.
 - **Home-folder paths** (push-day rehearsal, 2026-12-14). No tracked text file names a
   contributor's home folder (`/home/<name>/`, `/Users/<name>/`): it names their machine and
   account, and every version of the file is published with the history. A path to work files
@@ -2076,8 +2090,11 @@ nothing`, `packages/platform/tests/error-report.test.ts`).
   offered for a report: a file name with another extension (`wrong-extension`), a folder
   that is not a GladOffice document (`not-a-package`), a document made by a newer GladOffice
   (`newer-package`, `newer-file`) or of another kind (`other-kind`), a recent file the user did not
-  let the browser read (`read-denied`), and a folder picked for
-  Keep history in a folder… that does not hold the document. `isInputError` in
+  let the browser read (`read-denied`), a folder picked for
+  Keep history in a folder… that does not hold the document, a password not given, a file under
+  a password or an encryption that cannot be opened here, and no connection to download the
+  converter. The last three carry `input` on their error; the open's `failed` message takes it
+  along, and the tab's failure panel then keeps Try again and leaves the report out. `isInputError` in
   `@gladoffice/platform/error-report` decides it once, following an error's `cause`:
   `canCopyEditorError(error)` is false for such an error (the editors' error toasts, the
   Export dialog's failure line, Code & Text's and Music's status errors), the shell's `notify`
@@ -2088,7 +2105,8 @@ nothing`, `packages/platform/tests/error-report.test.ts`).
   (`packages/platform/tests/error-report.test.ts`), `an error notice about the user's own
 input offers no report` (`apps/web/tests/components/error-report-ui.test.ts`), `an export
 refused for its file name reaches the frame as the user's input`
-  (`apps/web/tests/editor-file-bridge.test.ts`).
+  (`apps/web/tests/editor-file-bridge.test.ts`), `a refusal about the user's own input or a
+missing connection offers Try again, no report` (`apps/web/tests/components/error-report-ui.test.ts`).
 - **The addresses look like the app's links.** The two addresses (GitHub Issues and the
   email) take the accent colour (`--accent`), visited or not, in both themes, never the
   browser's default blue and purple (UI audit, 2026-11-17). Acceptance: `the failure
@@ -2183,7 +2201,8 @@ drafts of its own.
 
 - **Recovery copies.** An edit reports `dirty`; once input has rested the shell asks the
   editor for a background capture, in idle time, and writes it to IndexedDB
-  (`gladoffice-browser-v1`, store `autosaves`), as the editor would save it, except a layered
+  (`gladoffice-browser-v1`, store `autosaves`), as the editor would save it, except where the
+  file's own format does not hold the document (What a copy holds, below) and a layered
   picture's (image-editor.md, Recovery copies). Input rests
   after 3 s with no key pressed and no pointer held down, in the shell page and in every
   editor frame (the shell listens on each same-origin frame's window; an edit report counts
@@ -2210,6 +2229,11 @@ drafts of its own.
   took longer than a second, the tab gets no other for three times as long, at most 20 s; a crash
   can then lose the edits of that pause too. A hidden page has no such pause, and when a copy was
   being made as it was hidden, another follows if something was edited since.
+- **What a copy holds.** The whole open document. Where the file's own format cannot hold it, the
+  copy never leads to less or something else being written over the file. A Docs .txt, .md or .html
+  then has a .docx copy marked `asNew` (docs-markdown-ui.md), restored as a new document of that
+  format (shell.md, Restore). A text file whose chosen encoding lacks a character has a copy in
+  UTF-8 marked `saveAsFirst` (conversions.md, section 1): the restored tab's first Save asks where.
 - **One file in two windows.** One recovery copy per file, whichever window wrote it last.
   Only one window edits a file at a time (shell.md, Same file in several windows): a window
   that loses editing to Edit here writes its unsaved edit to the copy at once, and a read-only

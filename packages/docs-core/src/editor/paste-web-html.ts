@@ -24,12 +24,7 @@ import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import type { Fragment as PmFragment, Mark, MarkType, Schema } from '@tiptap/pm/model'
 import { Fragment } from '@tiptap/pm/model'
 
-/** Our own copies (and any other ProseMirror editor's) carry a data-pm-slice
- *  wrapper; explicit run payloads carry data-doc-style. Everything else is a
- *  foreign fragment: browsers, Word, spreadsheets. */
-export function isForeignPasteHtml(html: string): boolean {
-  return !html.includes('data-pm-slice') && !html.includes('data-doc-style')
-}
+export { isForeignPasteHtml } from './paste-source'
 
 const PUSHDOWN_PROPS = ['font-family', 'font-size', 'color'] as const
 

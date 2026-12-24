@@ -400,6 +400,7 @@ export default {
   'toast.openFailed': 'Dat bestand kan niet worden geopend.',
   'toast.importLottieFailed': 'Dat Lottie-bestand kan niet worden geïmporteerd.',
   'toast.placeImageFailed': 'Die afbeelding kan niet worden geplaatst.',
+  'toast.pressToPaste': 'Druk op {key} om te plakken',
 
   'io.importedLottieName': 'Geïmporteerde Lottie',
 

@@ -298,8 +298,6 @@ export const id = {
     'PivotTable membaca datanya dari lembar yang baris atau kolomnya telah disisipkan atau dihapus — hal ini tidak dapat disimpan. Urungkan perubahan tersebut, lalu simpan.',
   appSaveSerializeFailed:
     'Buku kerja tidak dapat disimpan; perubahan Anda tetap ada di dokumen yang terbuka',
-  appDeleteSpanFormulas:
-    'Ada rumus yang hanya merujuk baris/kolom yang dihapus — perbarui atau hapus rumus itu dahulu.',
   appIconSetUnsupported: 'Kombinasi ikon ini tidak dapat disimpan ke xlsx — pilih set ikon lain.',
   appNeedFullLoadSort:
     'Mengurutkan, memfilter, memindahkan rentang, dan memisahkan teks ke kolom memerlukan mode muat penuh — buku kerja ini terlalu besar dan dimuat sebagian secara streaming.',
@@ -319,6 +317,10 @@ export const id = {
   appDvNeedsIndexed:
     'Mengedit validasi data memerlukan lembar ini terindeks penuh dahulu — coba lagi sebentar lagi.',
   appPivotSheetNoDuplicate: 'Lembar ini berisi PivotTable — menduplikasinya belum didukung.',
+  appDuplicateObjects:
+    'Lembar ini berisi pemotong, kontrol formulir, objek tersemat, atau tabel yang dimuat dari kueri — menduplikasinya belum didukung.',
+  appDuplicateVisuals:
+    'Salinan akan menampilkan bagan, gambar, dan bentuknya setelah buku kerja disimpan dan dibuka kembali, sebagaimana yang ada di file saat ini.',
   appDuplicateScopedNames:
     'Lembar ini memiliki nama terdefinisi berlingkup lembar — menduplikasinya belum didukung.',
   appMoveRowsColsUnsaved:
@@ -582,6 +584,8 @@ export const id = {
   appSavingEdits: 'Menyimpan {count} pengeditan…',
   appSaved: 'Disimpan.',
   appSavingAs: 'Menyimpan sebagai {format}…',
+  appThreadsBecameNotes:
+    'Utas komentar yang diedit disimpan sebagai catatan, tanpa tanggal dan tanda “terselesaikan”: {count}',
   appSaveFailed: 'Tidak dapat menyimpan buku kerja.',
   appCfRuleUnsaveable:
     'Aturan pemformatan bersyarat ini tidak dapat disimpan ke xlsx — gunakan jenis aturan lain.',

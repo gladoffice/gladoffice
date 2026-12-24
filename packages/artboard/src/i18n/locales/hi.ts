@@ -400,6 +400,7 @@ export default {
   Starts: 'शुरुआत',
   'With the page': 'पेज के साथ',
   'On click': 'क्लिक पर',
+  'On click of {name}': '{name} पर क्लिक करने पर',
   Duration: 'अवधि',
   Delay: 'विलंब',
   Preview: 'पूर्वावलोकन',

@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 
-import { collectNoteStates } from '../src/renderer/univer-sync'
+import { collectNoteStates, editedThreads } from '../src/renderer/univer-sync'
 import type { LazyWorkbookState, UniverRuntime } from '../src/renderer/univer-state'
 
 interface Comment {
@@ -18,14 +18,21 @@ const encodeNoteText = (author: string, text: string): string =>
 function harness(
   comments: Comment[],
   live: { id?: string; row: number; col: number; note: string }[],
+  sheetId = 'sheet1',
 ) {
   const worksheet = { getNotes: () => live }
-  const workbook = { getSheetBySheetId: (id: string) => (id === 'sheet1' ? worksheet : undefined) }
+  const workbook = { getSheetBySheetId: (id: string) => (id === sheetId ? worksheet : undefined) }
   const runtime = {
     univerAPI: { getActiveWorkbook: () => workbook },
   } as unknown as UniverRuntime
   const state = {
-    editJournal: { noteDirty: new Set(['sheet1']), sheets: { removed: new Set<string>() } },
+    editJournal: {
+      noteDirty: new Set([sheetId]),
+      sheets: {
+        removed: new Set<string>(),
+        added: new Map([['copy', { name: 'Copy', sourceSheetId: 'sheet1' }]]),
+      },
+    },
     file: { sheets: [{ id: 'sheet1', comments }] },
   } as unknown as LazyWorkbookState
   return { runtime, state }
@@ -87,6 +94,41 @@ describe('collectNoteStates author marker', () => {
       { row: 0, column: 0, author: 'Ann', text: 'check this one' },
       { row: 9, column: 1, author: 'Dana', text: 'edited' },
     ])
+  })
+
+  it('keeps the authors of the notes of a copied sheet, where a note has a new id', () => {
+    const comments = [
+      { row: 6, column: 6, author: 'Ann', text: 'check this one' },
+      { row: 0, column: 0, author: 'Dana', text: 'original' },
+    ]
+    const live = [
+      { id: 'x1', row: 3, col: 3, note: 'Ann:\ncheck this one' },
+      { id: 'x2', row: 0, col: 0, note: 'Dana:\nedited' },
+    ]
+    const { runtime, state } = harness(comments, live, 'copy')
+    expect(collectNoteStates(runtime, state)[0]?.notes).toEqual([
+      { row: 3, column: 3, author: 'Ann', text: 'check this one' },
+      { row: 0, column: 0, author: 'Dana', text: 'edited' },
+    ])
+  })
+
+  it('knows a thread whose first line was taken out, and counts the edited ones', () => {
+    const thread = (n: number, text: string) => ({ row: n, column: 0, author: `tc={${n}}`, text })
+    const comments = [thread(0, 'a'), thread(1, 'b'), thread(2, 'c')]
+    const { runtime, state } = harness(comments, [
+      { id: 'note-sheet1-0-0', row: 0, col: 0, note: 'tc={0}:\na' },
+      { id: 'note-sheet1-1-0', row: 1, col: 0, note: 'b, edited' },
+      { id: 'note-sheet1-2-0', row: 5, col: 0, note: 'tc={2}:\nother' },
+      { id: 'typed anew', row: 7, col: 0, note: 'mine' },
+    ])
+    const states = collectNoteStates(runtime, state)
+    expect(states[0]?.notes.map(({ author, text }) => [author, text])).toEqual([
+      ['tc={0}', 'a'],
+      ['tc={1}', 'b, edited'],
+      ['tc={2}', 'other'],
+      ['', 'mine'],
+    ])
+    expect(editedThreads(state.file, states)).toBe(2)
   })
 
   it('does not mistake a label first line for the author of an authored note', () => {

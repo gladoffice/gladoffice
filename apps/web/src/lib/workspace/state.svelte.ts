@@ -40,6 +40,7 @@ import {
 import { connect, contentDigest, dropAgentLaunch } from './editor'
 import { openFolder } from './open'
 import { currentKind } from '../../renamed-kinds'
+import { fileNameFor } from '../../doc-name'
 import { editorKinds, kindForFile, learnGladKind } from '../../file-kind'
 import { install } from '../install.svelte'
 import { messageForError } from '../error-message'
@@ -181,6 +182,8 @@ export class Tab {
   failureMessage?: string | undefined
   /** the failure is a known browser limit: no Try again or bug report (shell.md, Opening) */
   failureLimit = $state(false)
+  /** the failure is about the user's input or a missing connection: no bug report (quality.md) */
+  failureInput = $state(false)
   /**
    * The file was made with a newer GladOffice (docs/spec/shell.md, A file of a newer
    * version): with `failure`, it did not open; without, it opened read-only. The panel or
@@ -694,26 +697,36 @@ const withCopiesLimit = (text: string): string =>
 
 /**
  * A tab restored on its stored file, or seeded when it had none, showing its recovery copy:
- * that copy is never its own file (docs/spec/shell.md, Save state).
+ * that copy is never its own file (docs/spec/shell.md, Save state). One marked `asNew` is no
+ * version of the file: a document of its own, stored so before the old copy goes, in the editor
+ * of its format (Restore).
  */
-export function restoredTab(
+export async function restoredTab(
   kind: EditorKind,
   original: OfficeFile | undefined,
   recovery: OfficeFile | undefined,
   saved: SessionTab,
   show = false,
-): Tab {
+): Promise<Tab> {
+  const old = recovery?.asNew && recovery
+  if (old) {
+    recovery = { ...old, id: crypto.randomUUID(), asNew: undefined }
+    const stored = platform.autosave.put(recovery)
+    // not stored (no room): the old copy stays, and is offered again
+    await stored.then(() => platform.autosave.remove(old.id, old)).catch(() => {})
+    original = undefined
+    kind = kindForFile(old) ?? kind
+    saved = { ...saved, title: fileNameFor(saved.title, old.name, true) }
+  }
   const tab = createTab(kind, (original ?? recovery)!, saved, show)
   if (!original) {
     tab.seedFromFile()
     tab.seedIsRecovery = true
   }
-  // a file of its own, not only a recovery copy (shell.md, Save as type)
-  else {
-    tab.named = true
-    // the session may be older than the file's last Save As
-    if (!saved.renamed) tab.title = original.name
-  }
+  // the session may be older than the file's last Save As
+  else if (!saved.renamed) tab.title = original.name
+  // the name of a file, not only a recovery copy's (shell.md, Save as type)
+  tab.named = !!original || !!old
   if (recovery) restoredFrom(tab, recovery)
   return tab
 }
@@ -737,9 +750,9 @@ function offerRecovery(
     [
       {
         label: () => t('restore'),
-        run: () => {
+        run: async () => {
           for (const { recovery, kind, original } of unclaimed)
-            restoredTab(kind, original, recovery, {
+            await restoredTab(kind, original, recovery, {
               id: crypto.randomUUID(),
               kind,
               fileId: recovery.id,
@@ -819,7 +832,7 @@ export async function restoreSession(startupRoute: string): Promise<void> {
       }
       // a document that was never saved is unsaved work only if the session says so
       const dirty = saved.dirty || older || (!!original && hasRecoveryChanges(original, recovery))
-      restoredTab(saved.kind, original, recovery, { ...saved, dirty })
+      await restoredTab(saved.kind, original, recovery, { ...saved, dirty })
       if (older)
         notify(() => t('changedOnDiskOpen', { name: file.name }), false, [], { stay: true })
       else if (dirty) recovered += 1

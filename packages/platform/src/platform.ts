@@ -117,6 +117,7 @@ function officeFile(file: OfficeFile, own = (bytes: Uint8Array) => bytes): Offic
     mimeType: file.mimeType || mimeTypeForName(file.name),
     lastModified: file.lastModified,
     ...(file.form === 'folder' ? { form: 'folder' as const } : {}),
+    ...(file.asNew === true ? { asNew: true as const } : {}),
     ...(file.keepsTags === true ? { keepsTags: true as const } : {}),
     ...questionsOf(file),
     ...(file.base ? { base: file.base } : {}),
@@ -771,7 +772,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
   /**
    * A file's stored copy, or the file itself where storage had no room for one and its handle
    * may be read without asking. When the user opens it (`ask`), or with `disk`, the file on
-   * disk comes first.
+   * disk comes first, and the stored handle replaces one an unrecorded save elsewhere left.
    */
   async function storedFile(
     id: string,
@@ -781,15 +782,14 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     if (entry) {
       const changed = disk ? await changedFile(id, entry.file, quick, ask, signal) : undefined
       if (changed) return changed
-      // never the handle an unrecorded save of it elsewhere left here
       if (ask) handles.set(id, (await storage.get<StoredHandle>('handles', id))?.handle ?? null)
       await recents.correct(entry)
-      if (ask) await recents.opened(id, now())
+      if (ask && !signal?.aborted) await recents.opened(id, now())
       return officeFile(entry.file)
     }
     const handle = (await storage.get<StoredHandle>('handles', id))?.handle
     if (!handle) return undefined
-    if (ask) return openAway({ id, handle })
+    if (ask) return openAway({ id, handle }, signal)
     const leave = (await handle.queryPermission?.({ mode: 'read' })) ?? 'granted'
     if (leave !== 'granted') return undefined
     const read = readHandle(handle, id)
@@ -798,7 +798,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
   }
 
   /** The user opens a file kept on disk only: its copy is stored again. */
-  async function openAway(stored: StoredHandle): Promise<OfficeFile> {
+  async function openAway(stored: StoredHandle, signal?: AbortSignal): Promise<OfficeFile> {
     const { id, handle } = stored
     const mode = { mode: 'read' } as const
     if (
@@ -808,6 +808,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     )
       throw new PlatformError('Reading the file was not allowed.', 'read-denied', 'Read file')
     const file = await readHandle(handle, id)
+    if (signal?.aborted) return file
     await keepOpened([{ file, handle: stored }])
     handles.set(id, handle)
     return officeFile(file)

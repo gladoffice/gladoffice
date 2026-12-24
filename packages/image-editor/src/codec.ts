@@ -679,7 +679,10 @@ export async function recoveryBytes(
         own: {
           file,
           chosen: options ? [[type, options]] : [],
-          timing: doc.layers.map(({ delay, anim }) => ({ delay, anim })),
+          timing: doc.layers.map(({ delay, anim }) => ({
+            ...(delay !== undefined && { delay }),
+            ...(anim && { anim }),
+          })),
         },
         paper: doc.paper,
       },

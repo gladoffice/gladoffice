@@ -80,7 +80,7 @@ describe('new files from ops', () => {
     expect(again.code).toBe(1)
     expect(again.stdout + again.stderr).toContain('newImage starts a new picture')
     expect(readFileSync(path)).toEqual(before)
-    // best-effort drops a rejected first op: the retry starting with newImage is refused too
+    // the run without a rejected first op starts with newImage: it is refused too
     const retried = await run([
       'image',
       'apply',
@@ -90,8 +90,6 @@ describe('new files from ops', () => {
         { op: 'fill', color: 'nope' },
         { op: 'newImage', width: 8, height: 8 },
       ]),
-      '--mode',
-      'best-effort',
       '--json',
     ])
     expect(retried.stdout + retried.stderr).toContain('newImage starts a new picture')

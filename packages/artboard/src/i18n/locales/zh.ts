@@ -398,6 +398,7 @@ export default {
   Starts: '开始方式',
   'With the page': '随页面出现',
   'On click': '单击时',
+  'On click of {name}': '单击{name}时',
   Duration: '时长',
   Delay: '延迟',
   Preview: '预览',

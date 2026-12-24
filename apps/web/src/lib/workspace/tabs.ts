@@ -27,6 +27,7 @@ import {
   linkedTabs,
   moveTab,
   requests,
+  restoredTab,
   scheduleSession,
   workspace,
 } from './state.svelte'
@@ -399,17 +400,21 @@ export async function openWith(tab: Tab, kind: EditorKind, front = false): Promi
  * Home's Open with on a recent file: the file in the chosen editor of its format, which
  * the format opens in from now on; a file already open in a tab reopens in its place.
  */
-export async function openFileWith(file: OfficeFile, kind: EditorKind): Promise<void> {
+export async function openFileWith(
+  file: OfficeFile,
+  kind: EditorKind,
+  options: { background?: boolean } = {},
+): Promise<void> {
   const choice = editorChoiceFor(file.name)
   if (!choice?.editors.includes(kind)) return
   const open = workspace.tabs.find((tab) => tab.file?.id === file.id)
   if (open) {
-    if (open.kind === kind) await openFile(file, { kind })
-    else await openWith(open, kind, true)
+    if (open.kind === kind) await openFile(file, { kind, ...options })
+    else await openWith(open, kind, !options.background)
     return
   }
   rememberEditor(choice, kind)
-  await openFile(file)
+  await openFile(file, options)
 }
 
 /**
@@ -547,6 +552,11 @@ export function retryTab(tab: Tab): void {
   const { file, seed, copy, kind, template, blank, templateLang, dirty } = tab
   // its editor never showed the recovery copy, so nothing is lost: the copy opens again
   void replaceBy(tab, { keepRecovery: !!copy }, () => {
+    if (copy?.file.asNew) {
+      const { title, renamed } = tab
+      const saved = { id: crypto.randomUUID(), kind, fileId: copy.file.id, title, dirty, renamed }
+      return restoredTab(kind, file, copy.file, saved, true)
+    }
     const next = createTab(kind, file ?? seed, undefined, true, template, blank, templateLang)
     carry(tab, next)
     if (copy) {
@@ -656,6 +666,7 @@ function armLoading(tab: Tab): void {
     tab.failure = true
     tab.saveOnMount = undefined
     tab.failureLimit = false
+    tab.failureInput = false
     tab.failureStack = undefined
     tab.failureMessage = undefined
   }, 15_000)

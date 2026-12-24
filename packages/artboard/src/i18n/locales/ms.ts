@@ -400,6 +400,7 @@ export default {
   Starts: 'Bermula',
   'With the page': 'Bersama halaman',
   'On click': 'Apabila diklik',
+  'On click of {name}': 'Apabila {name} diklik',
   Duration: 'Tempoh',
   Delay: 'Kelewatan',
   Preview: 'Pratonton',

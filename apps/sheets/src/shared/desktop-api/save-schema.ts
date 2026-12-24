@@ -4,6 +4,8 @@
 import { z } from 'zod'
 import { MAX_SAVE_EDITS } from '../ipc-channels'
 import { ADDABLE_SHAPE_TYPES } from '@gladoffice/xlsx-gateway/shared/shape-types'
+import { PIVOT_AGGREGATIONS } from '@gladoffice/xlsx-gateway/domain/pivot-value-modes'
+import { savedShowDataAs } from '@gladoffice/xlsx-gateway/glad/pivot-show-as'
 import {
   workbookStyleEditSchema,
   richRunSchema,
@@ -480,6 +482,12 @@ export const workbookPivotAddSchema = z
     columnFieldIndex: z.number().int().nonnegative().optional(),
     /// Indices into fieldNames for page (report-filter) fields.
     pageFieldIndices: z.array(z.number().int().nonnegative()).max(4).optional(),
+    /// Their member lists (parallel), and the selected member per field (null = all).
+    pageLevelItems: z
+      .array(z.array(z.string().max(255)).max(10_000))
+      .max(4)
+      .optional(),
+    pageItems: z.array(z.number().int().nonnegative().nullable()).max(4).optional(),
     /// Distinct row/column item captions in baked (first-appearance) order.
     rowItems: z.array(z.string().max(255)).min(1).max(10_000),
     /// Deduplicated member lists per row level (required for multi-level rows;
@@ -590,11 +598,17 @@ export const workbookPivotAddSchema = z
           .object({
             /// Source field index; -1 for calculated fields (formula present).
             fieldIndex: z.number().int().min(-1),
-            agg: z.enum(['sum', 'count', 'average', 'max', 'min']),
+            agg: z.enum(PIVOT_AGGREGATIONS),
             /// Optional Excel number format string, e.g. "#,##0.00"
             numFmt: z.string().min(1).max(255).optional(),
-            /// "Show values as" mode (percentages); absent = plain aggregate value.
-            showDataAs: z.enum(['percentOfTotal', 'percentOfRow', 'percentOfCol']).optional(),
+            /// "Show values as" mode; absent = plain aggregate value.
+            showDataAs: savedShowDataAs.optional(),
+            /// Its base field (an index into fieldNames, on rows or columns) and base item
+            /// (an index into that field's member list), for the modes that have them.
+            baseFieldIndex: z.number().int().nonnegative().max(199).optional(),
+            baseItemIndex: z.number().int().nonnegative().max(9_999).optional(),
+            /// Custom data-field caption; absent = "Sum of <field>".
+            name: z.string().min(1).max(255).optional(),
             /// Calculated field: formula (referencing source field names) plus the new
             /// field name; agg is fixed to sum.
             formula: z.string().min(1).max(1_024).optional(),

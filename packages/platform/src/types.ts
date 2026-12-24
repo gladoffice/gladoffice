@@ -82,6 +82,11 @@ export interface OfficeFile extends SaveQuestions {
    */
   form?: 'folder'
   /**
+   * A recovery copy in a fuller format than its file's: restored as a new document of the copy's
+   * own format, whatever the tab was named or the file opens in (docs/spec/shell.md, Restore).
+   */
+  asNew?: true
+  /**
    * A sound's recovery copy, a WAV, that holds what its own MP3, FLAC or Opus file has beside
    * the sound, so a tab restored from it saves in place (docs/spec/audio.md, Recovery); a WAV
    * copy without it (an older version's) never does so unasked.

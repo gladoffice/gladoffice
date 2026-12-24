@@ -60,9 +60,10 @@ async function modules() {
           title: decodeAttr(token.title),
           alt: decodeAttr(token.text),
         }),
-      renderMarkdown: ({ attrs }) =>
-        `![${writtenAlt(attrs?.alt ?? '')}](${writtenAddress(attrs?.src ?? '')}` +
-        `${attrs?.title ? ` "${writtenTitle(attrs.title)}"` : ''})`,
+      renderMarkdown: ({ attrs }) => {
+        const picture = `![${writtenAlt(attrs?.alt ?? '')}]${target(attrs?.src, attrs?.title)}`
+        return attrs?.link ? `[${picture}]${target(attrs.link.href, attrs.link.title)}` : picture
+      },
     }).configure({ inline: true, allowBase64: true }),
     math.BlockMath.extend({
       markdownTokenizer: {
@@ -107,6 +108,7 @@ async function modules() {
           encodeTextForMarkdown(text: string, node: JSONContent, parent?: JSONContent): string
           renderNodesWithMarkBoundaries(nodes: JSONContent[], ...rest: unknown[]): string
           parseInlineTokens(tokens: MarkdownToken[]): JSONContent[]
+          applyMarkToContent(type: string, content: JSONContent[], attrs?: object): JSONContent[]
           renderNodeToMarkdown(node: JSONContent, parent?: JSONContent, ...rest: unknown[]): string
           getMarkOpening: MarkWriter
           getMarkClosing: MarkWriter
@@ -124,6 +126,12 @@ async function modules() {
                   : token,
             ),
           )
+        // upstream marks text only: a picture would lose the link around it
+        const applyMark = manager.applyMarkToContent.bind(manager)
+        manager.applyMarkToContent = (type, content, attrs) =>
+          applyMark(type, content, attrs).map((node) =>
+            type === 'link' && node.type === 'image' ? { ...node, marks: [{ type, attrs }] } : node,
+          )
         // a link is written in two halves, each from the mark
         for (const half of ['getMarkOpening', 'getMarkClosing'] as const) {
           const write = manager[half].bind(manager)
@@ -138,6 +146,9 @@ async function modules() {
         const renderNode = manager.renderNodeToMarkdown.bind(manager)
         manager.renderNodeToMarkdown = (node, parent, ...rest) => {
           const written = renderNode(node, parent, ...rest)
+          const first = node.content?.[0]
+          if (/^(?:list|task)Item$/.test(node.type ?? '') && first?.type === 'paragraph')
+            return indentLines(written, manager.renderNodeToMarkdown(first, node))
           // a table cell holds no blocks
           return node.type === 'paragraph' && !/^table/.test(parent?.type ?? '')
             ? escapeLineStarts(written)
@@ -171,7 +182,7 @@ async function modules() {
             const apart =
               node.type === 'inlineMath' &&
               (after?.type === 'inlineMath' || /^\d/.test(after?.text ?? ''))
-            return apart ? [node, { type: 'text', text: ' ' }] : [withCodeFence(node)]
+            return apart ? [node, { type: 'text', text: ' ' }] : [withCodeFence(withOwnLink(node))]
           })
           nodes.forEach((node, i) => {
             const after = nodes[i + 1]
@@ -209,6 +220,26 @@ const escapePipes = (markdown: string) =>
   markdown.replace(/(\\*)\|/g, (pipe, slashes: string) =>
     slashes.length % 2 ? pipe : `${slashes}\\|`,
   )
+
+/** an item with the later lines of its first paragraph under its text: upstream indents only the blocks after it */
+function indentLines(item: string, paragraph: string): string {
+  const count = paragraph.split('\n').length
+  const indent = item.replace(/^(\S+ )[^]*$/, '$1').replace(/./g, ' ')
+  return item
+    .split('\n')
+    .map((line, i) => (i && i < count ? indent + line : line))
+    .join('\n')
+}
+
+/** the address and title after a link's or picture's brackets */
+const target = (address?: string, title?: string) =>
+  `(${writtenAddress(address ?? '')}${title ? ` "${writtenTitle(title)}"` : ''})`
+
+/** a linked picture with its link among its attributes: upstream writes the marks of text only */
+function withOwnLink(node: JSONContent): JSONContent {
+  const link = node.type === 'image' && node.marks?.find((mark) => mark.type === 'link')
+  return link ? { ...node, marks: [], attrs: { ...node.attrs, link: link.attrs } } : node
+}
 
 const isCode = (mark: { type: string }) => mark.type === 'code'
 

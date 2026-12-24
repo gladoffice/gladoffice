@@ -114,8 +114,8 @@ describe('docx corpus findings', () => {
       expect(paragraph?.localName).toBe('p')
       expect(paragraph?.getElementsByTagNameNS('*', 'ins')).toHaveLength(2)
       const block = (await parseDocx(bytes)).blocks[0]
-      expect(block.blockRevision?.kind).toBe('ins')
-      expect(block.runs?.[0].text).toBe('XInserted')
+      expect(block.paraMarkIns?.author).toBe('Reviewer')
+      expect(block.runs?.map((run) => run.text).join('')).toBe('XInserted')
     } finally {
       editor.destroy()
     }

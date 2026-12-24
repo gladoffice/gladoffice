@@ -51,7 +51,7 @@ function keepLost(lost: Lost[], node: Xml, event: NoteEvent, report: Report): vo
   }
 }
 export const TYPES = ['whole', 'half', 'quarter', 'eighth', '16th', '32nd', '64th']
-const typeBase = (name: string) => DURATION_BASES[TYPES.indexOf(name)]
+export const typeBase = (name: string) => DURATION_BASES[TYPES.indexOf(name)]
 export interface RawNote {
   event: NoteEvent
   start: number
@@ -603,7 +603,7 @@ const plainRest = (n: RawNote) =>
  * tuplet's notes either way (a backup or forward of 2 at 480 divisions): the group keeps its
  * notes at their written places.
  */
-const SLIP = 0.5
+export const SLIP = 0.5
 /**
  * The tuplet group that starts at `raw[i]` (docs/spec/music.md, MusicXML): its notes of one
  * ratio, in order, inside one span of `m × unit` ticks. The span starts at a note marked

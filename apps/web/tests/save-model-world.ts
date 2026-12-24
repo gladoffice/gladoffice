@@ -74,7 +74,7 @@ function formatsOf(kind: EditorKind, own: string): SaveFormat[] {
   if (kind === 'sheets')
     return [format('xlsx'), format('ods'), format('csv', own === 'csv' ? {} : { export: true })]
   if (kind === 'image') return [format('png'), format('jpg')]
-  return [format('docx'), format('odt'), format('txt', { export: true })]
+  return [format('docx'), format('odt'), format('txt', own === 'txt' ? {} : { export: true })]
 }
 
 /** An editor in the page: its document, its revision, and the name and id it saves under. */
@@ -131,8 +131,11 @@ export class PlayedEditor {
       // an editor that does not answer: the shell gives up after 120 s
       if (!options?.background && process.world.take('hang')) await new Promise(() => {})
       const own = extensionOf(this.name)
-      // Sheets keeps a CSV's recovery copy as a workbook (conversions.md, 6)
-      const to = options?.format ?? (options?.background && own === 'csv' ? 'xlsx' : own)
+      // Sheets keeps a CSV's recovery copy as a workbook (conversions.md, 6), Docs a text file's
+      // as a Word document of its own (docs-markdown-ui.md)
+      const asNew = !!options?.background && own === 'txt' && this.tab.kind === 'docs'
+      const fuller = asNew ? 'docx' : options?.background && own === 'csv' ? 'xlsx' : own
+      const to = options?.format ?? fuller
       const text = textOf({
         format: to,
         // an edit ends a signature, and a save writes the file as this version makes it
@@ -147,6 +150,7 @@ export class PlayedEditor {
         mimeType: `application/${to}`,
         lastModified: 1,
         rev,
+        ...(asNew ? { asNew } : {}),
       }
     },
     saved: (file) => {

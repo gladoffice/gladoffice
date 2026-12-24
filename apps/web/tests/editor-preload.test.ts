@@ -151,7 +151,7 @@ it("a Music import finds the import Worker and its ZIP checks offline, not the s
   Object.assign(workerModuleGraph, {
     'worker:assets/index-Z.js': [
       'packages/zip-gate/src/byte-stream.ts',
-      'packages/zip-gate/src/central-directory.ts',
+      'packages/zip-gate/src/glad/central-directory.ts',
       'packages/zip-gate/src/index.ts',
     ],
     'worker:assets/zip-parts-Q.js': ['packages/platform/src/zip-parts.ts'],

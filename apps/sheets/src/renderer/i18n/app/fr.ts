@@ -328,8 +328,6 @@ export const fr = {
     'Un tableau croisé dynamique lit ses données dans une feuille où des lignes ou des colonnes ont été insérées ou supprimées — cela ne peut pas être enregistré. Annulez ces modifications, puis enregistrez.',
   appSaveSerializeFailed:
     "Impossible d'enregistrer le classeur ; vos modifications restent dans le document ouvert",
-  appDeleteSpanFormulas:
-    'Une formule ne référence que les lignes/colonnes supprimées — mettez-la à jour ou supprimez-la d’abord.',
   appIconSetUnsupported:
     "Cette combinaison d'icônes ne peut pas être enregistrée en xlsx — choisissez un autre jeu d'icônes.",
   appNeedFullLoadSort:
@@ -355,6 +353,10 @@ export const fr = {
     "La modification de la validation des données nécessite que cette feuille soit d'abord entièrement indexée — réessayez dans un instant.",
   appPivotSheetNoDuplicate:
     "Cette feuille contient un tableau croisé dynamique — sa duplication n'est pas encore prise en charge.",
+  appDuplicateObjects:
+    'Cette feuille contient des segments, des contrôles de formulaire, des objets incorporés ou un tableau chargé à partir d’une requête — sa duplication n’est pas encore prise en charge.',
+  appDuplicateVisuals:
+    'La copie affichera ses graphiques, images et formes après l’enregistrement et la réouverture du classeur, tels qu’ils sont actuellement dans le fichier.',
   appDuplicateScopedNames:
     'Cette feuille contient des noms définis limités à la feuille — sa duplication n’est pas encore prise en charge.',
   appMoveRowsColsUnsaved:
@@ -638,6 +640,8 @@ export const fr = {
   appSavingEdits: 'Enregistrement de {count} modification(s)…',
   appSaved: 'Enregistré.',
   appSavingAs: 'Enregistrement en {format}…',
+  appThreadsBecameNotes:
+    'Les fils de commentaires modifiés ont été enregistrés comme notes, sans les dates ni la marque « résolu » : {count}',
   appSaveFailed: "Impossible d'enregistrer le classeur.",
   appCfRuleUnsaveable:
     'Cette règle de mise en forme conditionnelle ne peut pas être enregistrée en xlsx — utilisez un autre type de règle.',

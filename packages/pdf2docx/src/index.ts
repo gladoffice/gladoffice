@@ -27,13 +27,6 @@ export * as analyze from './analyze'
 export * as rebuild from './rebuild'
 export type { ConvertOptions, PageResult, IrDocument } from './pipeline'
 export { extractIrDocument } from './pipeline'
-export {
-  analyzeExtractedPages,
-  convertExtractedPagesToDocx,
-  type ExtractedConvertResult,
-  type PageAnalysisOptions,
-  type PageColorOptions,
-} from './convert-pages'
 export type { OcrEngine, OcrLine, OcrChar } from './ocr'
 export { convertPdfToPptx, type ConvertPptxResult } from './rebuild-pptx'
 export { convertPdfToXlsx, type ConvertXlsxResult } from './rebuild-xlsx'

@@ -613,7 +613,8 @@ last column (XFD) are LET names, not a column range`.
   (347.99232604148267 under fifteen decimals is 347.992326041483000, 0.0595 under `0.0%` is 6.0%,
   1.87e-8 under ten decimals is 0.0000000187), `#` decimals dropping their trailing zeros
   (3174499.9999999995 under `#0.#################` is `3174500.`, the point kept as Excel
-  keeps it), and elapsed seconds (`[s]`) count as a duration; an extended LCID's numeral shape (`[$-NNCCLLLL]`, NN
+  keeps it), a scientific pattern rounds its mantissa the same way (1035 under `0.00E+00` is
+  `1.04E+03`, in `TEXT` too), and elapsed seconds (`[s]`) count as a duration; an extended LCID's numeral shape (`[$-NNCCLLLL]`, NN
   02 to 10) gives that script's digits (123 under `[$-3000401]0` is U+0661 U+0662 U+0663;
   Persian 03 under an Arabic locale is the Eastern Arabic digits, as LibreOffice reads it); a
   `[$-411]` date spells out the Japanese era (`g` its letter, `gg` its first character, `ggg`
@@ -624,6 +625,7 @@ last column (XFD) are LET names, not a column range`.
   `display-text.test.ts`, `apps/sheets/tests/numfmt-fix.test.ts`, the reader's Rust tests):
   `keeps 15 significant digits and pads the rest with zeros`,
   `rounds the decimal digits half away from zero`,
+  `rounds the mantissa of a scientific format on its decimal digits`,
   `rebuilds tiny values numfmt prints in exponent form`,
   `drops trailing zeros down to the required decimals under # placeholders`,
   `tells calendar dates from times`,
@@ -673,7 +675,8 @@ last column (XFD) are LET names, not a column range`.
   writes it, or not at all:
   - a number: `-`, digits with the region's group separator only between groups of three
     (`1.234,5`, never `192.168.1.1` or `1.5` in Germany), the region's decimal separator, an
-    exponent; a typed one may end in `%`, also after a space (`12,5 %`), and may begin with `+`
+    exponent; where the region writes them (India, Bangladesh, Nepal), a typed one may have groups
+    of two before the last three digits (`1,23,456`); a typed one may end in `%`, also after a space (`12,5 %`), and may begin with `+`
     unless spaces group it (`+33 123 456` is a telephone number). A space-like group separator accepts any space, the
     Swiss `’` also `'`. A CSV's `+`, a leading `0` (`007`) and integers past 15 digits are not read;
   - a date: day, month and year in the order of the region's short date, split by `.`, `/` or
@@ -694,30 +697,39 @@ last column (XFD) are LET names, not a column range`.
   Typing (`apps/sheets/src/renderer/region-typing.ts`; in en-US only the amounts above, the
   rest stays Univer's own reading): the cell editor and the formula bar show a number with the
   region's decimal separator (`1,5`, a percent `150,5%`), and Enter reads the text with
-  `regionValue` before Univer does. A text the reader declines that holds a digit and `.`, `,` or `/` stays text,
-  as Univer would read it as en-US, unless it names a month (`May 5, 2024`); anything else (`TRUE`, `14:30`, `5 %`) goes on to
-  Univer (a typed `007` or `+49` becomes 7 or 49, as in Excel and in en-US). A cell, row or
-  column formatted as Text is left to Univer (which, as in en-US, checks the cell's own
-  format only); rich text Univer keeps as text (a superscript `10²`, a link, two paragraphs)
+  `regionValue` before Univer does. Of the texts the reader declines, Univer's en-US reader gets only those every
+  region reads alike (`sameEverywhere`): digits alone, with a sign, an exponent or a percent
+  (`007`, `5 %`), a time (`14:30`), a month with its four-digit year (`2024-05`), and a month in
+  words (`May 5, 2024`; not with two short numbers, `24 May 05`, where the region's date starts
+  with the year). Whatever else Univer would read (`1.5`, `01-05-24` in Japan, `1 5 2024`) stays text (a typed `007` or `+49` becomes 7 or 49, as in Excel and in en-US). In every
+  region a text for a cell that shows the Text format, its own or its row's or column's, stays
+  that text (`1.10`, `1/2`, `007`, `TRUE`, `=1+2`, as in Excel); `regionTypedCell` holds this rule for typing, a paste, Text
+  to Columns, Replace and the agent alike; rich text Univer keeps as text (a superscript `10²`, a link, two paragraphs)
   is left to it; formulas keep en-US syntax (`=1.5*2`); a date in a
   1904 date system workbook is 1,462 days less.
 
   Text that arrives in other ways is read as if it were typed, by the same
   `regionTypedCell`:
   - a paste from outside, plain text or HTML (`region-paste.ts`). A number format that
-    Excel's HTML names is used, but outside en-US not where the cell's text has a digit and
-    `.`, `,` or `/`, as Univer would read it as en-US. A cell or column formatted as Text keeps
+    Excel's HTML names is used; outside en-US, where not every region reads the cell's text
+    alike, only when the format draws the number read as that text (`1,5 kg`); a date is read in
+    the Region's order, else in its format's (`mm-dd-yyyy`). A cell of an Excel Text column stays text and brings the Text format
+    (Paste Values: only to a cell without a number format; Paste Formats: the format alone). A cell or column formatted as Text keeps
     the text, Paste Values keeps the cell's own format, and one
     Undo restores everything. Cells copied inside GladOffice keep their values and types;
   - the fields of Text to Columns, on the ribbon and in the agent's op;
-  - a text that Find and Replace leaves, in loaded and unloaded cells; a number stays a
-    number;
+  - a text that Find and Replace leaves, in loaded and unloaded cells (these by the format of
+    this session, else the file's, else the row's or column's); a number stays a number;
   - a text the agent's `find_replace` leaves, in a small range and a large one. These
     three also read what only Univer reads of typing (`1,234` and `12%` in en-US, `12:30`), by `typedText` (`text-to-columns.ts`).
 
   Acceptance: `a column pasted in Germany is read as Germany writes it`, `cells copied inside
-GladOffice keep their values` (`apps/sheets/tests/region-paste.test.ts`), `reads each field
+GladOffice keep their values`, `cells of Excel's Text columns stay text and keep the format`,
+  `a number Excel's format draws in the Region keeps that format`,
+  `a text in a column formatted as Text stays text, whatever it looks like`, `a date with hyphens
+is read in the Region's order, or its Excel format's` (`apps/sheets/tests/region-paste.test.ts`), `reads each field
 by the Region` (`text-to-columns.test.ts`), `an unloaded cell is read by the Region`,
+  `an unloaded cell formatted as Text stays text`,
   `letters that grow in lower case do not shift the replacement` (`lazy-find.test.ts`),
   `the assistant's replace reads 1,5 as the Region does` (`editor-ops-data.test.ts`).
 
@@ -745,7 +757,7 @@ saves the file's format`, `a format taken off a cell in a formatted column saves
   **CSV delimiter (owner decision, 2026-12-08).** One rule, in every region, written once per
   engine and kept in step by one case table that both test suites read
   (`packages/xlsx-gateway/tests/fixtures/csv-delimiters.json`): `csvDelimiter`
-  (`@gladoffice/xlsx-gateway/gateway/csv-import`; Data › From Text/CSV, the CLI) and the
+  (`@gladoffice/xlsx-gateway/glad/csv-import`; Data › From Text/CSV, the CLI) and the
   engine's `resolve` (`csv_import.rs`; every opened CSV). It looks at the first 20 non-blank
   lines (of the first 64 Ki characters; a lone CR ends a line too) and counts only characters
   outside quotes, the lines of a quoted field that spans several counting as one record:
@@ -837,10 +849,12 @@ auto|point|comma` for csv→xlsx (MCP `convert`'s `decimal`) and `sheet --decima
   cases.
 
   Not region-dependent: formulas and chart labels.
-  Acceptance (unit, `packages/sheets-core/tests/region-input.test.ts`): `the region reads
+  Acceptance (unit, `packages/sheets-core/tests/region-input.test.ts`): `India groups by two before the last three digits`, `the region reads
 numbers and dates as it writes them`, `Mexico reads a decimal point`, `en-US reads nothing`,
   `a typed date may end in a time`;
   (`apps/sheets/tests/region-typing.test.ts`) `a typed value is read as the Region writes it`,
+  `a text typed into a column formatted as Text stays text`, `no region reads a date or a number
+in the order or marks of another`,
   `the editor shows a number with the Region's decimal separator`, `styled rich text is left
 to Univer`,
   `Data From Text/CSV reads by the Region`; (`apps/sheets/tests/edit-journal.test.ts`)
@@ -1348,6 +1362,12 @@ cell edit on a dialog sheet by name` (`xlsx-producer-compat.test.ts`); Rust:
       (`http://schemas.microsoft.com/office/excel/2006/2`) is read and saved like one in
       the SpreadsheetML namespace. Acceptance: `saves a workbook in the main namespace of
 the Excel 2007 beta`.
+    - Labels of a changed chart: a combo that becomes one type keeps each series' labels as its
+      own plot had them. A label place the new type or stacking does not have (outside the end
+      of stacked bars, any place in an area or doughnut chart) is left out, and the labels go
+      where Excel puts them. Acceptance (`packages/xlsx-gateway/tests/chart-labels.test.ts`):
+      `a combo that becomes one plot keeps the labels of the plot that showed them`,
+      `stacked bars have no place outside their end, and other edits leave the places alone`.
     - A chart's data table (`c:plotArea/c:dTable`) is drawn under the plot of a column
       chart, on a sheet or a chart sheet, as Excel draws it (2026-11-07, checked against
       Excel 2024's PDF of `fixtures/sheets/21`): a header row of the categories, which
@@ -1734,7 +1754,7 @@ user's reach the print, but not with fit to pages`.
     (CT_Workbook: after `sheets`, `functionGroups`, `externalReferences` and
     `definedNames`, before `oleSize` and the rest). A save that changes only formatting
     or metadata keeps every `<v>` byte for byte. The function is the gateway's
-    `formulaResultsRemoved` (`packages/xlsx-gateway/src/gateway/formula-results.ts`),
+    `formulaResultsRemoved` (`packages/xlsx-gateway/src/glad/formula-results.ts`),
     used by the editor's save (`apps/sheets/src/web/bridge.ts`, after the last phase of a
     save, recovery captures included; a split save remembers whether its first phase
     changed values, and forgets it when the session closes) and by every xlsx the CLI
@@ -1749,13 +1769,13 @@ user's reach the print, but not with fit to pages`.
     renaming or reordering sheets, defined names, tables, pivots (added, refreshed or
     relaid out) and hyperlinks. Hidden rows count because `SUBTOTAL(10x, …)` and
     `AGGREGATE` skip them (Codex review 11). Format-only: a cell's formatting, row height,
-    column width, whole-column formats, hiding a sheet, charts, pictures and shapes,
+    column width, whole-column formats, where a group's summary stands, hiding a sheet, charts, pictures and shapes,
     sparklines, conditional formats, data validation, notes, page setup, protection,
     protected ranges, the theme and document properties.
   - **Canonical parts, or no save (round 12, coordinator decision after Codex review
     11).** Every part a save touches (the workbook, its relationships, the package's
     relationships and every worksheet) is read through one strict tokenizer,
-    `canonicalPart` (`packages/xlsx-gateway/src/gateway/canonical-xml.ts`, on the tag
+    `canonicalPart` (`packages/xlsx-gateway/src/glad/canonical-xml.ts`, on the tag
     reader `@gladoffice/platform/xml-tag`). It either gives the part's canonical spelling or
     refuses. Canonical: an XML declaration at the start and nothing else of the kind (no
     comment, processing instruction or DOCTYPE in the part); no SpreadsheetML element at any
@@ -1843,7 +1863,7 @@ user's reach the print, but not with fit to pages`.
     is resolved through the same tokenizer and one resolver (`relationshipTargets`), and
     every lookup of the workbook, its worksheets and a sheet's part (the planner, the
     cross-sheet pass, the removal pass, sheet renames) goes through one function,
-    `workbookParts` (`packages/xlsx-gateway/src/gateway/workbook-parts.ts`): relationship
+    `workbookParts` (`packages/xlsx-gateway/src/glad/workbook-parts.ts`): relationship
     types match exactly (Transitional or Strict `officeDocument` and `worksheet`, never by
     suffix) and a sheet's id is read in the Office relationships namespace under whatever
     prefix binds it, never by the spelling `r:id` (a hand-written part that declares no
@@ -1939,7 +1959,7 @@ user's reach the print, but not with fit to pages`.
     value written inside the old spill is outside every range when the reopened file is
     saved again. Any other array (no `cm`, or one not marked dynamic) and a data table keep their extents.
     One reader (`dynamicArrayMetadata`,
-    `packages/xlsx-gateway/src/gateway/dynamic-array-metadata.ts`) reads the metadata
+    `packages/xlsx-gateway/src/glad/dynamic-array-metadata.ts`) reads the metadata
     part for the planner, which puts the first record marked dynamic on a new spill anchor
     (never a fixed array's record before it), and for the removal pass. The part is read
     as it is, never rewritten (a comment or a vendor extension stays), with namespaces
@@ -2141,8 +2161,16 @@ stale cache sidecar converts without values`; (`packages/cli/tests/xlsx-write-on
     (spaces around the `:` allowed) moves as one range. One grid-edge rule serves the save writer and the
     CLI (`clampToGrid`): a range's far end pushed past the last row or column stops there,
     as Excel keeps `$B$2:$B$1048576` as `$B$3:$B$1048576` when a row goes in above it;
-    only a single cell or a range's near end pushed off the grid becomes `#REF!` (in the
-    save writer, a deleted reference that fails the save). A range written high to low is read low to high. Anchors are read
+    only a single cell or a range's near end pushed off the grid becomes `#REF!`.
+    A reference whose cells are all deleted becomes `#REF!` too, as Excel writes it (after its
+    sheet's name when it has one: `Data!#REF!`), in cells, rules, validation, names, print
+    areas and titles, charts and sparklines alike: deleting is never refused for a formula, in
+    the app, the CLI and MCP (decision 2026-12-24), and Undo brings the old reference back. The
+    grid's edge holds for column formats and rows too: what is pushed past XFD or row 1,048,576
+    goes when it is only a format, and the save is refused when it is a value or a formula, as
+    Excel refuses the insert. A rule's formulas are written for the first cell of its first
+    range: when that cell is deleted or another takes its place, they are written for the new
+    first cell before they move (`A2>5` on `A2:A9` stays `A2>5` when row 2 goes). A range written high to low is read low to high. Anchors are read
     with the attribute reader (a `>` inside a quoted value never ends a tag), range lists
     split on any whitespace, and `xm:sqref` (sparklines, x14 rules) moves like `sqref`
     under the same grid-edge rule; a sparkline or x14 rule whose cells are all deleted goes
@@ -2156,7 +2184,28 @@ stale cache sidecar converts without values`; (`packages/cli/tests/xlsx-write-on
     resolve from the package root. A new sheet's `r:id` is written with the prefix bound
     to the Office relationships namespace on the workbook root, and one is declared when
     none is. A duplicated sheet's relationships are those of its own part's `_rels` part,
-    wherever the part is stored. One part-name lookup serves every caller (worksheet and chart
+    wherever the part is stored. The copy gets its own charts, tables (under new names),
+    notes and threads, and shares pictures with its source; its printer settings are left
+    out. Its charts (the full ranges of a filtered one too), sparklines and linked text boxes
+    read the copy's cells; a cell's formula keeps the sheet it names. A sheet with a PivotTable,
+    slicer, form control, embedded object or a table loaded from a query is not duplicated: the
+    editor refuses the copy with the reason the save would give (`sheetCopyProblem`,
+    `src/glad/sheet-copy.ts` in the gateway). A copy shows its charts, pictures and shapes once
+    saved and reopened, as the file has them, and the editor says so
+    (`packages/xlsx-gateway/tests/sheet-copy.test.ts`). What the reader does not show yet, no save loses
+    (`src/glad/unread-parts.ts` in the gateway): a full list of validation rules is refused
+    for a sheet with extended (x14) rules, and a new rule that names another sheet is written
+    in the plain form
+    (`refuses to replace rules it could not show, and keeps them when rules are added`).
+    Order of a sheet's elements: Excel repairs a sheet part whose elements stand in another
+    order than the schema's, so one function (`placeSheetChild`, `src/glad/sheet-children.ts`)
+    puts every new one in its place among the sheet's own. An element of the same name inside
+    a data bar's rule or a saved custom view is never taken for the sheet's, and page setup and
+    filter edits leave the views as they are
+    (`goes to its place, a data bar and a saved view stay as they are`). Every sheet the
+    gateway's and the editor's tests save is checked for that order
+    (`packages/xlsx-gateway/tests/sheet-order.ts`).
+    One part-name lookup serves every caller (worksheet and chart
     lookups, the parts a deleted sheet takes with it and those another part keeps): a
     target resolves to the stored entry of that name, an exact spelling before one in
     another letter case, its percent escapes decoded, else as written. The workbook's
@@ -2335,6 +2384,12 @@ reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gatew
     `a link to a tab made later in the batch binds to that tab` (CLI),
     `a link to whole columns follows a delete like a formula; a name never moves` (CLI),
     `deleting a row that holds a link and its destination removes the link`,
+    `a reference whose cells are deleted becomes #REF! in every formula of the package`,
+    `a rule whose first row is deleted is written for the first cell that stays`,
+    `a rule stays with its cells when its first row moves inside it`,
+    `an x14 rule whose first row is deleted is written for the first cell that stays`,
+    `a column format to the last column stays inside the grid`,
+    `an insert that pushes a value off the grid is refused, a format goes`,
     `a range whose second end is a name keeps its first end`,
     `a range written as two qualified ends shrinks as one range when its first row goes`,
     `a range ending at the last row stays inside the grid`,
@@ -2639,9 +2694,30 @@ saves its drawing and undoes`;
   move by themselves, so any of these saves the sheet's notes again. While no note of the
   sheet is new or edited, the save changes only the cell and the box's place of each one, so
   their fonts, box sizes and which are always shown stay; a new or edited note writes the
-  sheet's notes anew, as plain text in default boxes. A threaded comment
-  keeps its thread and replies at the note's cell. Acceptance
-  (`moved-block-save.test.ts`, `collect-note-states-author.test.ts`, `xlsx-notes.test.ts`):
+  sheet's notes anew, as plain text in default boxes. The CLI and MCP move and delete the
+  notes of changed rows and columns in the same way (`moveSheetNotes`,
+  `src/glad/move-notes.ts` in the gateway).
+  A threaded comment keeps its thread and replies at the note's cell. Its words never stay
+  in the file once its note is deleted, with its cell, its row or its sheet, or another note
+  is written in its place: the thread goes with its replies, an empty thread part with its
+  relationship and content type, and a person no thread names any more from the workbook's
+  list (`src/glad/threads.ts`). An edited one becomes an ordinary note: a thread's words are
+  signed, and GladOffice does not know who is typing. A name stands only on words that are
+  exactly as they were: the note keeps its author only while the first comment is there whole,
+  and a reply has its writer's name before it ("Anna Berg: …") only as a whole reply; with the
+  same words by two people and one of them gone, there is no name. The save says that threads became notes, as their dates and
+  "resolved" mark go (`appThreadsBecameNotes`; once, and again when there are more). A copied
+  sheet has threads of its own, each known by the one it was copied from. Acceptance
+  (`threads-removed.test.ts` in the gateway, `moved-block-save.test.ts`,
+  `collect-note-states-author.test.ts`, `xlsx-notes.test.ts`):
+  `leaves no word, no reply and no person nobody else names in any part`,
+  `goes with its row, also when another note takes its cell`,
+  `goes with its sheet, and the last one takes the list of people`,
+  `becomes an ordinary note, as nobody else may write in a thread`,
+  `names a writer only before exactly their words`,
+  `gives no name to words of two people when one of them is gone`,
+  `are known in a copied sheet by the thread they were copied from, where rows moved too`,
+  `are a copied sheet's own, and a deleted one leaves the copy only`,
   `notes of a moved block are saved where they moved, over the notes that were there, and back with Undo`,
   `notes of a moved block are saved with the row a sort or an inserted row gave them`,
   `keeps the author of a file note that moved, edited or not`,

@@ -3010,7 +3010,8 @@ front tab only`, `a kept save is dropped when the editor could not open in time`
       differ only in their line ends are the same.
     - The question names the file, with **Replace**, **Save As** (the primary button, so Enter
       never replaces) and **Cancel**. Save As opens the picker on that button's own click; if
-      the browser no longer counts it, "ready to save" asks for another (above). After Replace
+      the browser no longer counts it, "ready to save" asks for another (above), and closes when
+      the AI run that waits for it is stopped (`dialog-frame.test.ts`). After Replace
       the version history also keeps what was replaced (version-history.md). An agent gets the
       error `stale` with the reason instead of a question, and nothing is written.
     - A file whose drive or folder is gone (unplugged, offline, renamed) is said to be so
@@ -3192,7 +3193,17 @@ tab typed in as the page goes comes back unsaved, so closing it asks`,
 format`), and the tab keeps its file's name when that editor reports the copy's. In the
       browser: `a FLAC tab restored after a reload saves over the file with its cover and
 comments`, `a mono 22.05 kHz MP3 saves over its file as one, unasked, after a reload` and `… once it
-has a recovery copy` (`e2e/web/save-over-original.spec.ts`). A copy that lacks what the file holds makes that first Save a Save As
+has a recovery copy` (`e2e/web/save-over-original.spec.ts`). A copy marked `asNew` holds what
+      the file's own format cannot (a .md's .docx): a restore makes it the copy of a new,
+      unsaved document, stored under an id of its own before the old one goes (with no room for it
+      the old one stays, and is offered again). The document opens in the editor of the copy's
+      format, named as the tab was with the copy's extension, and has nothing in common with the
+      file from then on: opening the file opens the file, and a Save leaves it in Recent files. The
+      mark alone decides this, never the tab's name, a rename or the editor the file opens in
+      (`apps/web/tests/workspace-recovery.test.ts`: `a copy in another format is restored as a new
+document of that format, whatever its tab is named`, `a crash while a copy becomes a document of its
+own leaves one`, `a file opened again beside the document restored from its copy leaves that one
+alone`). A copy that lacks what the file holds makes that first Save a Save As
       (`saveAsFirst`): a sound's WAV copy without the tags of its MP3, FLAC or Opus (audio.md,
       Recovery; `a restored sound saves over its file only when its copy kept the tags`), or
       the workbook of a JSON, CSV or TSV file (conversions.md, 6; spreadsheet.md, CSV and TSV
@@ -3253,7 +3264,7 @@ unchanged file answers its own bytes with the revision read with them`; Docs' Sa
     format reads it where its encoder reads the document: `a Save As in another format answers the
 revision read with the document`.
     - **The model test** (2026-12-24, `apps/web/tests/save-model.test.ts`). Random sequences of
-      edits, saves, Save As, closes answered with Save, Discard or Cancel, linked tabs, failures,
+      edits, saves, Save As, a text file whose copy is a Word document, closes answered with Save, Discard or Cancel, linked tabs, failures,
       other programs' writes, crashes at any await and restarts run against the workspace code and
       the platform; the browser's storage may be full, and another window (played, with the same
       Web Locks and storage) may edit, save and close a file this one shows. After every step: no edit is lost; nothing is

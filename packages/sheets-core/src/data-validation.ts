@@ -27,10 +27,22 @@ export function dvRuleModel(rule: DvRule, date1904 = false): Record<string, unkn
 
 const DAY_MS = 86_400_000
 
-function serial1904(iso: string): string {
-  const days = (Date.parse(`${iso}T00:00:00Z`) - Date.UTC(1904, 0, 1)) / DAY_MS
+/** `YYYY-MM-DD`, or with ` HH:mm:ss`, as a 1904-dated workbook's serial; other text as it is */
+export function serial1904(iso: string): string {
+  const [date, time = '00:00:00'] = iso.split(' ')
+  const days = (Date.parse(`${date}T${time}Z`) - Date.UTC(1904, 0, 1)) / DAY_MS
   // the 1904 system has no serial before 1904: such a date stays text, as before
   return days >= 0 ? String(days) : iso
+}
+
+/** The date, with its time if it has one, that a 1904-dated workbook's serial is; other text as it is */
+export function iso1904(serial: string): string {
+  const days = serial.trim() ? Number(serial) : NaN
+  // Excel's last day, 9999-12-31
+  if (!(days >= 0 && days < 2_957_004)) return serial
+  const seconds = Math.round(days * 86_400)
+  const iso = new Date(Date.UTC(1904, 0, 1) + seconds * 1000).toISOString()
+  return seconds % 86_400 ? `${iso.slice(0, 10)} ${iso.slice(11, 19)}` : iso.slice(0, 10)
 }
 
 function criteria(rule: DvRule): Record<string, unknown> {
@@ -117,8 +129,8 @@ const FILE_TYPES = new Set([
 
 /**
  * A file's rule as the Univer rule a reopened file installs; the inverse of the save's
- * mapping (xlsx-dv.ts): none is any, a literal list `"a,b"` is `a,b`, a reference or custom
- * formula gains a leading `=`. `listSource` rewrites a list's reference (both readers resolve
+ * mapping (xlsx-dv.ts): none is any, a literal list `"a,b"` is `a,b`, a reference or formula,
+ * also as a limit, gains a leading `=`. `listSource` rewrites a list's reference (both readers resolve
  * table columns with `resolveDvListSource`). Null for a type Univer has not.
  */
 export function fileDvRuleModel(
@@ -133,8 +145,8 @@ export function fileDvRuleModel(
     endRow: area.endRow,
     endColumn: area.endColumn,
   }))
-  let formula1 = rule.formulas[0]
-  const formula2 = rule.formulas[1]
+  let formula1: string | undefined = rule.formulas[0]
+  let formula2: string | undefined = rule.formulas[1]
   if (type === 'list' && formula1 !== undefined) {
     const literal = formula1.trim()
     formula1 =
@@ -143,6 +155,9 @@ export function fileDvRuleModel(
         : `=${listSource(literal.replace(/^=/, ''))}`
   } else if (type === 'custom' && formula1 !== undefined) {
     formula1 = `=${formula1.replace(/^=/, '')}`
+  } else if (OPERATOR_TYPES.has(type)) {
+    formula1 = limit(formula1)
+    formula2 = limit(formula2)
   }
   // Excel leaves OOXML's defaults out (operator between, errorStyle stop); Univer enforces a
   // rule only with an operator and refuses an entry only at Stop. A rule that shows no alert
@@ -172,6 +187,10 @@ export function fileDvRuleModel(
     ...(rule.prompt === undefined ? {} : { prompt: rule.prompt }),
   }
 }
+
+/** A limit that is no number is a cell or a formula: as plain text Univer allows every value. */
+const limit = (text: string | undefined): string | undefined =>
+  text === undefined || !Number.isNaN(Number(text)) ? text : `=${text.replace(/^=/, '')}`
 
 export interface DvListSourceContext {
   definedNames: { name: string; formula: string }[]

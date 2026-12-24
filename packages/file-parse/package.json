@@ -15,8 +15,11 @@
   },
   "dependencies": {
     "@gladoffice/docx-engine": "*",
+    "@gladoffice/i18n": "*",
+    "@gladoffice/math-latex": "*",
+    "@gladoffice/xlsx-gateway": "*",
     "cfb": "^1.2.2",
-    "fast-xml-parser": "^5.3.4",
+    "fast-xml-parser": "^5.12.1",
     "jszip": "^3.10.1",
     "pdfjs-dist": "^6.2.108",
     "ppt-to-text": "^1.0.1",

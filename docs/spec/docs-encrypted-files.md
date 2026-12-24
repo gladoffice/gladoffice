@@ -28,7 +28,8 @@ front of the shell's loading screen. The dialog follows live language changes.
 - A wrong password shows "The password is incorrect. Try again." in the dialog,
   keeps the dialog open and clears nothing else; the user can retry at once.
 - Cancel rejects the open with `appDocsPasswordCancelled`; the shell shows the tab's
-  failure panel.
+  failure panel, without a bug report, as for a file no password opens (quality.md, Bug
+  reports).
 - Other schemes (extensible encryption, RC4, certificate-only key encryptors,
   `.doc` files that are CFB without an `EncryptedPackage`) are refused with
   `appDocsEncryptionUnsupported` before any dialog. A decrypted package that is not
@@ -75,8 +76,8 @@ An encrypted workbook or presentation is the same container, so it opens and sav
 same code and the same dialog. The editor frame (`apps/web/src/editor-runtime.ts`) asks
 through `apps/docs/src/web/protected-file.ts` before Sheets or Slides mounts, and the editor
 then opens the package inside, knowing nothing of the password. The prompt, the wrong
-password, Cancel, the untouched file's exact bytes and the encrypted saves and recovery
-captures are as in Docs. Any Excel or PowerPoint package type keeps the password; another
+password, Cancel, the untouched file's exact bytes (from Save As in the file's own format too)
+and the encrypted saves and recovery captures are as in Docs. Any Excel or PowerPoint package type keeps the password; another
 format (`.ods`, `.gladsheet`, `.csv`, …) is written without it, with a notice that says so.
 Exports follow the same rule, from the Export dialog (Slides' PowerPoint) and from an outside
 AI's `document_export`: an Office package is encrypted again, a PDF or a picture is not and
@@ -89,7 +90,9 @@ without asking here too, is saved under it again, and no notice speaks
 of a password that nobody set. `docx-crypto` alone knows that password (`unaskedPassword`,
 `openUnasked`). A file that no password opens (rights management, an unknown
 encryption) is refused before any prompt, in Docs too, and the prompt forgets the password as
-it closes. Inspect document on a protected file says that the file is protected with a password.
+it closes. Inspect document on a protected file says that the file is protected with a password; a
+workbook under Excel's own is inspected, and Remove writes it under that password again
+(`apps/web/tests/components/hidden-data-dialog.test.ts`).
 
 A protected `.xltx`, `.xltm`, `.potx`, `.potm` or `.ppsm` asks for its password and opens as a new
 document, as an unprotected one does (a `.dotx` opens in Docs as the template it is, with or

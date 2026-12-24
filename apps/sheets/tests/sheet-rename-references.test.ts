@@ -316,8 +316,8 @@ describe('a row shift reaches every formula location (Codex r8)', () => {
       replaceIn(
         parts,
         'xl/worksheets/sheet1.xml',
-        '<mergeCells',
-        '<hyperlinks><hyperlink ref="A2" location="Data!A10"/></hyperlinks><mergeCells',
+        '</dataValidations>',
+        '</dataValidations><hyperlinks><hyperlink ref="A2" location="Data!A10"/></hyperlinks>',
       )
     })
     const saved = await applyCellEditsToXlsx(
@@ -454,12 +454,12 @@ describe('anchors, grid edges and writers (Codex r10)', () => {
       parts.set('xl/worksheets/sheet1.xml', edit(parts.get('xl/worksheets/sheet1.xml')!))
     })
   const dataXml = async (buffer: Buffer) => (await text(buffer, 'xl/worksheets/sheet1.xml'))!
-  const beforeMerges = (xml: string) => (sheet: string) =>
-    sheet.replace('<mergeCells', `${xml}<mergeCells`)
+  const afterRules = (xml: string) => (sheet: string) =>
+    sheet.replace('</dataValidations>', `</dataValidations>${xml}`)
 
   it('deleting a row that holds a link and its destination removes the link', async () => {
     const source = await dataWith(
-      beforeMerges('<hyperlinks><hyperlink ref="A3" location="Data!B3"/></hyperlinks>'),
+      afterRules('<hyperlinks><hyperlink ref="A3" location="Data!B3"/></hyperlinks>'),
     )
     const saved = await applyCellEditsToXlsx(
       source,
@@ -539,8 +539,8 @@ describe('anchors, grid edges and writers (Codex r10)', () => {
           '<dataValidation type="list" sqref="A2&#10;B3">',
         )
         .replace(
-          '<mergeCells',
-          '<hyperlinks><hyperlink ref="B2" tooltip="Values > 0" location="Data!A2"/></hyperlinks><mergeCells',
+          '</dataValidations>',
+          '</dataValidations><hyperlinks><hyperlink ref="B2" tooltip="Values > 0" location="Data!A2"/></hyperlinks>',
         ),
     )
     const sheet = await dataXml(

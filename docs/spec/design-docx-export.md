@@ -32,11 +32,11 @@ arrive as subset names.
    the laid-out DOM, filled and stroked paths from the document model placed by the DOM,
    and pictures captured from the rendered elements (`export/docx-page.ts` holds the pure
    mapping).
-3. `convertExtractedPagesToDocx` (`packages/pdf2docx/src/convert-pages.ts`) runs the same
+3. `convertExtractedPagesToDocx` (`packages/pdf2docx/src/glad/convert-pages.ts`) runs the same
    stages a PDF goes through after PDFium: header/footer dedup, `analyzePage`, the
    degrade guards, canvas classification, cross-page stitching, then `rebuildDocx`.
-   `extractIrDocument` (PDF) calls the same loop with its PDFium renders, so both paths
-   share one conversion policy.
+   Both paths run the one loop in `src/pipeline.ts`, each with its own reader of the pages,
+   so they share one conversion policy.
 
 `withRenderedPage` only waits for fonts already requested, so the caller loads the
 document's fonts first (`ensureDocumentFonts`; the harness renders every page once), or
@@ -116,6 +116,8 @@ bounding box. The loose box leaves out the letter spacing, so pdf2docx restores 
 character spacing. Family is the first family of the computed `font-family` (the
 design's family, e.g. "Source Sans 3"); weight, italic, size (× 0.75 pt), colour,
 underline, strike-through, highlight and link come from the computed style and the run.
+Letters are in the case `text-transform` shows (`the Word export writes text in the case the
+page shows, a word across two styles as one`, `docx-case.test.ts`).
 Explicit line breaks are newline characters; soft wraps are not.
 
 ## Fonts

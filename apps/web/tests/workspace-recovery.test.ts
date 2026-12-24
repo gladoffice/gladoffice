@@ -579,7 +579,7 @@ it.each([
     await reload([...session])
     if (from === 'the notice') {
       const offer = f.notify.mock.calls.find((call: unknown[]) => Array.isArray(call[2]))!
-      offer[2][0].run()
+      await offer[2][0].run()
     }
     const tab = workspace.workspace.tabs[0]!
     const asked: unknown[] = []
@@ -735,6 +735,148 @@ it('the next recovery copy of a tab that saves as a new file keeps that mark', a
   expect((await platform.autosave.get('report'))?.saveAsFirst).toBe(true)
 })
 
+it.each([
+  ['the session', 'Notes.md', false],
+  ['the session of a renamed tab', 'Report.md', true],
+  ['the notice', 'Notes.md', false],
+  ['opening its file', 'Notes.md', false],
+] as const)(
+  'a copy in another format is restored as a new document of that format, whatever its tab is named (from %s)',
+  async (from, title, renamed) => {
+    const stored = { id: 'n', file: officeFile('n', 'Notes.md', 'plain'), accessedAt: 1 }
+    await storage.write([{ store: 'files', key: 'n', value: stored }])
+    const word = { ...officeFile('n', 'Notes.docx', 'word'), mimeType: 'application/docx' }
+    await platform.autosave.put({ ...word, asNew: true })
+    const suggested: string[] = []
+    const { createPlatform } = await import('@gladoffice/platform/platform')
+    f.platform = platform = createPlatform({ storage, pickers: () => pickers, abortIsClose: true })
+    pickers = {
+      showSaveFilePicker: async (options: { suggestedName: string }) => {
+        suggested.push(options.suggestedName)
+        throw new DOMException('closed', 'AbortError')
+      },
+    }
+    const session = { id: 't', kind: 'docs', fileId: 'n', title, dirty: true, renamed }
+    await reload(from.startsWith('the session') ? [session] : [])
+    // .md opens in Code & Text, which would show the copy's bytes as text
+    if (from === 'opening its file') await workspace.openFile((await platform.files.get('n'))!)
+    if (from === 'the notice') {
+      const offer = f.notify.mock.calls.find((call: unknown[]) => Array.isArray(call[2]))!
+      await offer[2][0].run()
+    }
+    const asked: unknown[] = []
+    const show = async () => {
+      const tab = workspace.workspace.tabs[0]!
+      expect([tab.kind, tab.file, tab.dirty]).toEqual(['docs', undefined, true])
+      let context!: EditorContext
+      await workspace.mountInPage(tab, document.createElement('div'), async () => ({
+        mountEditor: async (_container, ctx): Promise<EditorHandle> => {
+          context = ctx
+          ctx.onTitle('Notes.docx')
+          return {
+            // the editor's own copies are of its Word document, unmarked
+            save: async (options) => {
+              if (!options?.background) asked.push(options?.format)
+              return { ...word, id: ctx.file!.id, bytes: encode('word, edited') }
+            },
+            saveFormats: () => [
+              { id: 'md', extensions: ['md'], mimeType: 'text/markdown' },
+              { id: 'docx', extensions: ['docx'], mimeType: 'application/docx' },
+            ],
+            dispose: vi.fn(),
+          }
+        },
+      }))
+      return { tab, context }
+    }
+    const { tab, context } = await show()
+    expect(tab.title).toBe(renamed ? 'Report.docx' : 'Notes.docx')
+    await workspace.renameTab(tab, 'Final.md')
+    expect(workspace.currentTabFormat(tab)?.id).toBe('docx')
+    expect(await workspace.saveTab(tab)).toBe(false)
+    expect([asked, suggested]).toEqual([[undefined], ['Final.md.docx']])
+    // its next copy is one of a new document too
+    context.onDirty(true)
+    await workspace.autosave(tab)
+    expect(await copies()).toEqual(['word, edited'])
+    await prepareReload()
+    await loadShell()
+    await workspace.restoreSession('home')
+    expect((await show()).tab.title).toBe('Final.md.docx')
+    expect(disk).toBe('v0')
+  },
+)
+
+/** Notes.md, and the Word copy a crash left of it. */
+async function wordCopy() {
+  const stored = { id: 'n', file: officeFile('n', 'Notes.md', 'plain'), accessedAt: 1 }
+  await storage.write([{ store: 'files', key: 'n', value: stored }])
+  await platform.autosave.put({ ...officeFile('n', 'Notes.docx', 'word'), asNew: true })
+}
+const copies = async () => (await platform.autosave.list()).map((file) => text(file)!)
+
+it('a crash while a copy becomes a document of its own leaves one', async () => {
+  await wordCopy()
+  const write = storage.write.bind(storage)
+  const left: string[][] = []
+  vi.spyOn(storage, 'write').mockImplementation(async (mutations) => {
+    await write(mutations)
+    if (mutations[0]?.store === 'autosaves') left.push(await copies())
+  })
+  await reload([{ id: 't', kind: 'docs', fileId: 'n', dirty: true }])
+  expect(left).toEqual([['word', 'word'], ['word']])
+  expect(await platform.autosave.get('n')).toBeUndefined()
+})
+
+it('Try again on a text file with a Word copy opens the copy as a document of its own', async () => {
+  await wordCopy()
+  const tab = workspace.createTab('docs', (await platform.files.get('n'))!)
+  tab.copy = { file: (await platform.autosave.get('n'))!, rev: tab.editRev }
+  workspace.retryTab(tab)
+  await vi.waitFor(() => expect(workspace.workspace.tabs[0]?.title).toBe('Notes.docx'))
+  expect(workspace.workspace.tabs[0]!.file).toBeUndefined()
+  expect(await copies()).toEqual(['word'])
+})
+
+it.each(['discard', 'restore'] as const)(
+  'a file opened again beside the document restored from its copy leaves that one alone (%s)',
+  async (answer) => {
+    await wordCopy()
+    // no room for the document's own copy at first: the file's stays, and is offered again
+    const write = storage.write.bind(storage)
+    const full = vi.spyOn(storage, 'write').mockImplementation(async (mutations) => {
+      if (mutations[0]?.store !== 'autosaves') return write(mutations)
+      throw new DOMException('full', 'QuotaExceededError')
+    })
+    await reload([{ id: 't', kind: 'docs', fileId: 'n', dirty: true }])
+    full.mockRestore()
+    expect(await copies()).toEqual(['word'])
+    const tab = workspace.workspace.tabs[0]!
+    const context = await mount(tab, () => officeFile(tab.docId!, 'Notes.docx', 'word, edited'))
+    context.onDirty(true)
+    await workspace.autosave(tab)
+    context.onDirty(true)
+    confirmAnswer = answer === 'discard' ? 'other' : true
+    try {
+      await workspace.openFile((await platform.files.get('n'))!)
+    } finally {
+      confirmAnswer = true
+    }
+    const [, opened] = workspace.workspace.tabs
+    expect(opened?.file?.name).toBe(answer === 'discard' ? 'Notes.md' : undefined)
+    expect((await copies()).sort()).toEqual(
+      answer === 'discard' ? ['word, edited'] : ['word', 'word, edited'],
+    )
+    // its newer edit still counts as in no copy
+    expect(tab.editRev).toBeGreaterThan(tab.copiedRev)
+    // saved, it takes no place of the file's
+    vi.spyOn(platform.files, 'save').mockImplementation(async (file) => file)
+    expect(await workspace.saveTab(tab)).toBe(true)
+    expect(tab.file?.id).not.toBe('n')
+    expect(text(await platform.files.get('n'))).toBe('plain')
+  },
+)
+
 it("Try again after an editor failed to load keeps a restored tab's recovery copy", async () => {
   await platform.autosave.put(officeFile('report', 'Report.docx', 'recovered work'))
   await reload([{ id: 'r', kind: 'docs', fileId: 'report', dirty: true }])
@@ -868,7 +1010,7 @@ it.each([
 })
 
 it('recovery copies no tab claims are offered in one notice, to restore or discard', async () => {
-  type Action = { label: () => string; run(): void }
+  type Action = { label: () => string; run(): unknown }
   const offer = () => {
     const calls = f.notify.mock.calls.filter(([message]: unknown[]) =>
       String(typeof message === 'function' ? message() : message).startsWith('recoveryAvailable'),
@@ -890,7 +1032,7 @@ it('recovery copies no tab claims are offered in one notice, to restore or disca
   )
   const [restore, discard] = offer()
   expect([restore!.label(), discard!.label()]).toEqual(['restore', 'discardRecovery'])
-  restore!.run()
+  await restore!.run()
   expect(workspace.workspace.tabs.map((tab) => tab.title).sort()).toEqual([
     'Report.docx',
     'Untitled.md',

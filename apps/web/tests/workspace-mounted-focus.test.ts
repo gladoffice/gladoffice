@@ -121,6 +121,26 @@ it('a kept save is dropped when the editor could not open in time', () => {
   }
 })
 
+it("a frame taken out of the page while the tab's code loads is sent nothing", async () => {
+  const { connect } = await import('../src/lib/workspace/editor')
+  const open = () => {
+    const tab = workspace.createTab('docs')
+    tab.frame = document.body.appendChild(document.createElement('iframe'))
+    const post = vi.fn()
+    Object.defineProperty(tab.frame.contentWindow!, 'postMessage', { value: post })
+    connect(tab)
+    return { tab, frame: tab.frame, post }
+  }
+  const gone = open()
+  const kept = open()
+  gone.frame.remove()
+  // asked for after the other's, so that one has had its answer too
+  await vi.waitFor(() => expect(kept.post).toHaveBeenCalled(), { timeout: 10_000 })
+  expect(gone.post).not.toHaveBeenCalled()
+  // its next load is given a channel
+  expect(gone.tab.channel).toBeUndefined()
+})
+
 it('a frame that says mounted without the focus is handed it', async () => {
   const sent = await mountedFrame(() => (document.activeElement as HTMLElement | null)?.blur())
   expect(sent).toContainEqual({ type: 'focus' })

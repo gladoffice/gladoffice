@@ -99,9 +99,10 @@ const format = (value: number) =>
   Number.isInteger(value) ? String(value) : String(Number(value.toFixed(4)))
 
 /**
- * The region a layer's filter draws in, in its own coordinates: its box grown by three
- * times each blur and the shadow's offset, joined with the artboard grown by its own size
- * on every side (so an animated or moved layer is not cut, and a flat line draws).
+ * The region a layer's filter draws in, in the coordinates it is drawn in (its `origin`):
+ * its box grown by three times each blur and the shadow's offset, joined with the artboard
+ * grown by its own size on every side (so an animated or moved layer is not cut, and a flat
+ * line draws).
  */
 export function filterRegion(project: Project, id: NodeId): BBox {
   const node = project.nodes[id]
@@ -115,7 +116,8 @@ export function filterRegion(project: Project, id: NodeId): BBox {
   const minY = Math.min(-project.height, own.y - margin)
   const maxX = Math.max(2 * project.width, own.x + own.width + margin)
   const maxY = Math.max(2 * project.height, own.y + own.height + margin)
-  return { x: minX, y: minY, width: maxX - minX, height: maxY - minY }
+  const { x, y } = node?.origin ?? { x: 0, y: 0 }
+  return { x: minX + x, y: minY + y, width: maxX - minX, height: maxY - minY }
 }
 
 /** The `<filter>` of a layer's blur and shadow; '' for a layer without either. */

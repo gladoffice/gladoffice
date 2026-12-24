@@ -22,12 +22,14 @@ import {
   workerStaticImports,
 } from './capture-worker-graph'
 import { deadPreloadRules, editorPreload } from './editor-preload'
+import { lateShell } from './late-shell'
 import { writeAssetSites, writeLastFiles } from './asset-sites'
 import { writeLicenses } from './licenses-output'
 import { tessdataFolder } from '../../pdf/vite.gladoffice'
 import { cutoutFiles, denoiseShipped, ortFiles, speechFiles } from './heavy-files'
 import { buildSource, type BuildSource } from '../../../tools/build-source.mjs'
 import {
+  editorSources,
   feature3d,
   featureSvg,
   featureVideo,
@@ -91,52 +93,6 @@ export function staticOutput(): Plugin {
         homeAssets = [shelf, select]
           .flatMap((chunk) => [...chunksFor(bundle, chunk.fileName)])
           .filter((file) => /\.(?:js|css)$/.test(file))
-        const playback = findSourceChunk(chunks, '/apps/web/src/components/TabPlaybackPanel.svelte')
-        if (!playback) this.error("The tab's lazy playback popover is missing.")
-        // the editors' toast host, loaded with an editor's first toast (lazy-part.svelte.ts):
-        // an error that comes offline still shows (shell.md, One editor toast)
-        const toast = findSourceChunk(chunks, '/packages/ui/src/svelte/ToastHost.svelte')
-        if (!toast) this.error("The editors' lazy toast host is missing.")
-        // the same-file lock, loaded with the session's first file: a file opened offline is
-        // still locked against a second window (shell.md, Same file in several windows)
-        const lock = findSourceChunk(chunks, '/apps/web/src/lib/workspace/file-lock.ts')
-        if (!lock) this.error('The lazy same-file lock is missing.')
-        // where a file its name does not place opens, with the legacy-text check it may load
-        // (unknown-file.ts): an unknown file dropped offline still opens, as hex at the least;
-        // the look at an .html or .zip for a composition (hyperframes.ts) is in the same chunk
-        const unknown = findSourceChunk(chunks, '/apps/web/src/unknown-file.ts')
-        const legacy = findSourceChunk(chunks, '/packages/platform/src/text-legacy.ts')
-        if (!unknown || !legacy) this.error('The lazy unknown-file routing is missing.')
-        // the worker's registration and takeover: a page whose release is gone from the server
-        // still takes the newest worker over (architecture.md, Service worker)
-        const updater = findSourceChunk(chunks, '/apps/web/src/service-worker.ts')
-        if (!updater) this.error('The lazy service worker registration is missing.')
-        // Version history, loaded by the session's first save: a first save offline keeps its
-        // version too (version-history.md, Code and budgets)
-        const versions = findSourceChunk(chunks, '/apps/web/src/versions/store.ts')
-        if (!versions) this.error('The lazy Version history is missing.')
-        // what every tab waits for beside its editor (tab-agent.ts), a template's conversion and
-        // the words for a file that cannot open: an editor kept for offline use opens without
-        // having been opened online in this release
-        const agent = findSourceChunk(chunks, '/apps/web/src/tab-agent.ts')
-        const template = findSourceChunk(chunks, '/apps/web/src/templates.ts')
-        const openErrors = findSourceChunk(chunks, '/packages/ui/src/open-errors.ts')
-        if (!agent || !template || !openErrors)
-          this.error('The lazy code of an opening tab is missing.')
-        lateShellAssets = [
-          playback,
-          toast,
-          lock,
-          unknown,
-          legacy,
-          updater,
-          versions,
-          agent,
-          template,
-          openErrors,
-        ]
-          .flatMap((chunk) => [...chunksFor(bundle, chunk.fileName)])
-          .filter((file) => /\.(?:js|css)$/.test(file))
         moduleGraph = {
           ...byKey(workerModuleGraph),
           ...Object.fromEntries(
@@ -159,6 +115,18 @@ export function staticOutput(): Plugin {
         )
         if (dead.length) this.error(`Preload rules that match no module:\n${dead.join('\n')}`)
         editorAssets = preload.editorAssets
+        const late = lateShell(
+          bundle,
+          [shell.fileName, runtime.fileName],
+          new Set(
+            Object.values(editorSources).flatMap(
+              (source) => findSourceChunk(chunks, source)?.fileName ?? [],
+            ),
+          ),
+          (id) => !!this.getModuleInfo(id)?.dynamicImporters.length,
+        )
+        if (late.errors.length) this.error(late.errors.join('\n'))
+        lateShellAssets = late.files
         modelFiles = modelCode(bundle)
         aacFiles = aacCode(bundle, {
           modules: workerModuleGraph,
@@ -230,10 +198,8 @@ export function staticOutput(): Plugin {
           ...runtimeAssets,
           // Home may load the shelf before the first worker controls the page.
           ...homeAssets,
-          // the tab's playback popover loads on first hover and the editors' toast host with
-          // the first toast; precached, both show offline too (docs/spec/shell.md, Playback
-          // control on the tab; One editor toast), and so do the same-file lock and the
-          // unknown-file routing
+          // what a first save, a toast, a file with a password or a dialog loads later
+          // (config/late-shell.ts)
           ...lateShellAssets,
         ]),
       ]

@@ -248,8 +248,8 @@ describe('mcp workflow: Docs', () => {
     const revisions = (await ok('docs_read', { file: tracked, revisions: true })).detail
       .revisions as Array<{ type: string; kind?: string; author: string; text: string }>
     expect(revisions.map((r) => [r.type, r.author, r.text])).toEqual([
-      ['deletion', 'Reviewer', 'Extra text for the appendix.'],
-      ['insertion', 'Reviewer', 'Tracked insertion.'],
+      ['deletion', 'Reviewer', 'Extra text for the appendix.¶'],
+      ['insertion', 'Reviewer', 'Tracked insertion.¶'],
     ])
     expect(revisions.some((r) => r.type === 'formatting')).toBe(false)
     // saved as Word writes it: runs and the paragraph mark marked, no w:del around a w:p

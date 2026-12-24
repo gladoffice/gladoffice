@@ -35,7 +35,15 @@ export interface PivotField {
   readonly colIndex: number
 }
 
-export type PivotShowDataAsOption = 'percentOfTotal' | 'percentOfRow' | 'percentOfCol'
+/// The "show values as" modes the dialog offers; the engine knows more.
+const PIVOT_SHOW_OPTIONS = ['percentOfTotal', 'percentOfRow', 'percentOfCol'] as const
+export type PivotShowDataAsOption = (typeof PIVOT_SHOW_OPTIONS)[number]
+
+export function isPivotShowOption(
+  mode: string | undefined,
+): mode is PivotShowDataAsOption | undefined {
+  return mode === undefined || (PIVOT_SHOW_OPTIONS as readonly string[]).includes(mode)
+}
 
 /// Grouping mode for dimension fields: dates by year/quarter/month, numbers by
 /// fixed-step intervals.

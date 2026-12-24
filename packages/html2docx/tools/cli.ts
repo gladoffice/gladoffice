@@ -1,11 +1,9 @@
-// SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice.
 /**
  * html2docx <input.html> <output.docx> [--verbose]
  *
  * Runs through Vite's SSR loader so the extractor's `?raw` fragment imports
  * resolve the same way they do in the app bundle and in vitest:
- *   bunx tsx packages/html2docx/tools/cli.ts in.html out.docx
+ *   npx tsx packages/html2docx/tools/cli.ts in.html out.docx
  *
  * Debug env: H2D_SHOT_TEXT_PATH (write rasterized text), H2D_IR_PATH (dump
  * IR + trace), H2D_TRACE_SELECTOR (in-page probes).

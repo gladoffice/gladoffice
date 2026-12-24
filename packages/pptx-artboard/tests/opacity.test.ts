@@ -5,6 +5,7 @@ import {
   createDocument,
   createImage,
   createShape,
+  createText,
   textureFill,
   type ArtboardDocument,
   type CanvasElement,
@@ -106,6 +107,22 @@ describe('opacity in PowerPoint', () => {
     // it comes back as the fill's transparency, which draws the same
     const [back] = (await importPptx(bytes)).doc.pages[0]!.elements
     expect(back?.type === 'shape' && back.fillImage?.transparency).toBe(0.7)
+  })
+
+  it("a translucent text box fades its letters, and a run's own translucent colour stays", async () => {
+    const paragraphs = [{ runs: [{ text: 'Half' }, { text: 'Less', color: '#ff000080' }] }]
+    const half = createText({ text: 'HalfLess', color: '#336699', opacity: 0.5 })
+    const { bytes } = await exportPptx(deck([half, createText({ text: 'HalfLess', paragraphs })]))
+    const alphas = [...slideXml(bytes).matchAll(/<a:srgbClr val="(\w+)"><a:alpha val="(\d+)"\/>/g)]
+    expect(alphas.map((m) => [m[1]!.toLowerCase(), Math.round(Number(m[2]) / 1000)])).toEqual([
+      ['336699', 50],
+      ['ff0000', 50],
+    ])
+    // it comes back as the colour's transparency, which draws the same
+    const [back] = (await importPptx(bytes)).doc.pages[0]!.elements
+    expect(back?.type === 'text' && back.color).toMatch(
+      /^(#33669980|rgba\(51, ?102, ?153, ?0?\.50?\d*\))$/,
+    )
   })
 
   it('a deck with translucent pictures and fills validates', async () => {

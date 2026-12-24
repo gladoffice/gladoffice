@@ -1,13 +1,23 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { elementMarkup, readRelationships } from '@gladoffice/ooxml-repair/opc'
-import { appendToWorkbookChild, workbookElements } from './xlsx-workbook-xml'
+import { appendToWorkbookChild, workbookElements } from '../glad/xlsx-workbook-xml'
+import { isTrueBooleanCell } from './xlsx-escapes'
 import { ensureRelationshipNamespace } from './xlsx-namespace'
 import { columnLabel } from '../domain/cell-address'
 import { shortDateNumFmtId } from '../shared/short-date'
 import { isValidPivotFilter, type PivotFilterDef } from '../domain/pivot-filters'
 import { formatPivotFormula, parsePivotFormula } from '../domain/pivot-formula'
 import { groupLabel, isValidGrouping, type PivotFieldGrouping } from '../domain/pivot-grouping'
+import {
+  defaultDataFieldCaption,
+  showDataAsIsPercent,
+  showDataAsNeedsBaseField,
+  showDataAsNeedsBaseItem,
+  showDataAsToOoxml,
+  type PivotAggregation,
+  type PivotShowDataAs,
+} from '../domain/pivot-value-modes'
 import {
   allocatePartPath,
   appendRelationship,
@@ -17,7 +27,7 @@ import {
   resolveRelTarget,
   type MutablePackage,
 } from './xlsx-drawing-add'
-import { PartNames } from './xlsx-part-names'
+import { PartNames } from '../glad/xlsx-part-names'
 import { parseSheetElements } from './xlsx-sheets'
 import { StylesheetEditor } from './xlsx-styles'
 
@@ -49,12 +59,19 @@ export type PivotAddGrouping = { readonly fieldIndex: number } & PivotFieldGroup
 export interface PivotValueSpec {
   /// Source field index; -1 for calculated fields (formula present).
   readonly fieldIndex: number
-  readonly agg: 'sum' | 'count' | 'average' | 'max' | 'min'
+  readonly agg: PivotAggregation
   /// Optional Excel number format string for this data field (e.g. "#,##0.00")
   readonly numFmt?: string | undefined
-  /// "Show values as" mode (ECMA-376 dataField@showDataAs): percent of grand
-  /// total / row / column; undefined = normal.
-  readonly showDataAs?: 'percentOfTotal' | 'percentOfRow' | 'percentOfCol' | undefined
+  /// "Show values as" mode (ECMA-376 dataField@showDataAs); undefined = normal.
+  readonly showDataAs?: PivotShowDataAs | undefined
+  /// "Show values as" base field: index into fieldNames, restricted to the
+  /// row/column dimension fields; required by the base-field modes.
+  readonly baseFieldIndex?: number | undefined
+  /// Base item index within the base field's member list (rowLevelItems /
+  /// colLevelItems order); required by difference / percentDiff / percentOf.
+  readonly baseItemIndex?: number | undefined
+  /// Custom caption; undefined = "Sum of <field>".
+  readonly name?: string | undefined
   /// Calculated field: formula (references source field names, basic arithmetic)
   /// and the new field name. Written as a <cacheField formula=… databaseField="0">
   /// appended at the end of cacheFields, taking no cache records; agg is fixed to
@@ -88,6 +105,11 @@ export interface PivotAddition {
   readonly columnFieldIndex?: number | undefined
   /// Indices into fieldNames for report-filter (page) fields.
   readonly pageFieldIndices?: readonly number[] | undefined
+  /// Member lists per page field (that field's sharedItems order), parallel to
+  /// pageFieldIndices; absent = no items written (filter shows (All)).
+  readonly pageLevelItems?: readonly (readonly string[])[] | undefined
+  /// Selected member per page field (index into pageLevelItems[p]); null = (All).
+  readonly pageItems?: readonly (number | null)[] | undefined
   /// Deduplicated members of the level-0 (outermost) row field; with multiple
   /// levels this equals rowLevelItems[0].
   readonly rowItems: readonly string[]
@@ -183,22 +205,29 @@ const PIVOT_RECORDS_CONTENT_TYPE =
 const MAIN_NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
 const REL_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
 
-/// The Excel data-field caption prefixes; must match the renderer's baked
-/// header row so the pre-refresh grid and the definition agree.
-const AGG_CAPTIONS: Record<PivotValueSpec['agg'], string> = {
-  sum: 'Sum',
-  count: 'Count',
-  average: 'Average',
-  max: 'Max',
-  min: 'Min',
-}
 /// OOXML dataField@subtotal values; sum is the default and stays implicit.
-const AGG_SUBTOTALS: Record<PivotValueSpec['agg'], string | null> = {
+const AGG_SUBTOTALS: Record<PivotAggregation, string | null> = {
   sum: null,
   count: 'count',
   average: 'average',
   max: 'max',
   min: 'min',
+  product: 'product',
+  countNums: 'countNums',
+  stdDev: 'stdDev',
+  stdDevp: 'stdDevp',
+  var: 'var',
+  varp: 'varp',
+}
+
+/// Page fields with a member list are index fields like row/column levels.
+function pageLevelItemsByField(addition: PivotAddition): Map<number, readonly string[]> {
+  const byField = new Map<number, readonly string[]>()
+  ;(addition.pageFieldIndices ?? []).forEach((fieldIdx, index) => {
+    const items = addition.pageLevelItems?.[index]
+    if (items !== undefined) byField.set(fieldIdx, items)
+  })
+  return byField
 }
 
 /// Applies every pivot addition to the package and returns the workbook XML
@@ -387,7 +416,7 @@ function extractCellValue(
     return sharedStrings[idx] ?? null
   }
   if (type === 'str') return decodePivotXmlEntities(rawValue)
-  if (type === 'b') return rawValue === '1' ? 1 : 0
+  if (type === 'b') return isTrueBooleanCell(rawValue) ? 1 : 0
   const n = Number(rawValue)
   return Number.isFinite(n) ? n : decodePivotXmlEntities(rawValue)
 }
@@ -413,9 +442,12 @@ function buildCacheRecordsXml(
 
   // Build sharedItems index maps for dimension fields (row levels + column levels)
   const colFieldIndices = colFieldIndicesOf(addition)
-  const dimensionFields = new Set<number>([...addition.rowFieldIndices, ...colFieldIndices])
-  // pageFields are dimension fields too but sharedItems are empty; treat as non-index fields
-  // (their records will use <s v="..."/> or <m/> like value fields)
+  const pageItemsByField = pageLevelItemsByField(addition)
+  const dimensionFields = new Set<number>([
+    ...addition.rowFieldIndices,
+    ...colFieldIndices,
+    ...pageItemsByField.keys(),
+  ])
 
   // Each row/column-level field has its own member table (independent per level
   // when multi-level); records write <x v="idx"/>.
@@ -434,6 +466,9 @@ function buildCacheRecordsXml(
   }
   registerLevelItems(addition.rowFieldIndices, rowLevelItemsOf(addition))
   registerLevelItems(colFieldIndices, colLevelItemsOf(addition))
+  for (const [fieldIdx, items] of pageItemsByField) {
+    registerLevelItems([fieldIdx], [items])
+  }
 
   // Grouped fields' member tables hold group labels: raw values are grouped by
   // the same rule before records are written.
@@ -455,7 +490,6 @@ function buildCacheRecordsXml(
           }
           return `<x v="${idx}"/>`
         }
-        // Value field (or pageField — treat as raw value)
         if (value === null || value === '') return '<m/>'
         if (typeof value === 'number') return `<n v="${value}"/>`
         const n = Number(value)
@@ -487,6 +521,18 @@ function validateAddition(addition: PivotAddition): void {
   ) {
     throw new PivotAddError(`Pivot "${addition.name}" references a field outside its source.`)
   }
+  const pageCount = (addition.pageFieldIndices ?? []).length
+  if (
+    (addition.pageLevelItems !== undefined && addition.pageLevelItems.length !== pageCount) ||
+    (addition.pageItems !== undefined &&
+      (addition.pageItems.length !== pageCount ||
+        addition.pageItems.some(
+          (item, index) =>
+            item !== null && (item < 0 || item >= (addition.pageLevelItems?.[index]?.length ?? 0)),
+        )))
+  ) {
+    throw new PivotAddError(`Pivot "${addition.name}" has an inconsistent report filter.`)
+  }
   // Calculated fields: name is required and must not collide with source fields
   // or other calculated fields (case-insensitive); the formula must parse against
   // source field names; aggregation is fixed to sum.
@@ -510,6 +556,34 @@ function validateAddition(addition: PivotAddition): void {
     throw new PivotAddError(
       `Pivot "${addition.name}" with a column field supports exactly one values entry.`,
     )
+  }
+  // "Show values as" base fields live on the row/column axes; a base item must
+  // be a member of the base field's level.
+  const dimensionFieldSet = new Set([...addition.rowFieldIndices, ...colFieldIndices])
+  for (const value of addition.values) {
+    const mode = value.showDataAs
+    if (mode === undefined) continue
+    if (!showDataAsNeedsBaseField(mode)) continue
+    const baseFieldIndex = value.baseFieldIndex
+    if (baseFieldIndex === undefined || !inBounds(baseFieldIndex)) {
+      throw new PivotAddError(`Pivot "${addition.name}" has a missing base field.`)
+    }
+    if (!dimensionFieldSet.has(baseFieldIndex)) {
+      throw new PivotAddError(
+        `Pivot "${addition.name}" has a base field outside the row/column dimensions.`,
+      )
+    }
+    if (showDataAsNeedsBaseItem(mode)) {
+      const rowLevel = addition.rowFieldIndices.indexOf(baseFieldIndex)
+      const items =
+        rowLevel >= 0
+          ? rowLevelItemsOf(addition)[rowLevel]!
+          : colLevelItemsOf(addition)[colFieldIndices.indexOf(baseFieldIndex)]!
+      const baseItemIndex = value.baseItemIndex
+      if (baseItemIndex === undefined || baseItemIndex < 0 || baseItemIndex >= items.length) {
+        throw new PivotAddError(`Pivot "${addition.name}" has a missing base item.`)
+      }
+    }
   }
   // Multi-level axes must carry per-level member tables and a row-by-row
   // (column-by-column) layout, otherwise valid rowItems/colItems cannot be
@@ -644,14 +718,15 @@ export function buildCacheDefinitionXml(
   colFieldIndices.forEach((fieldIdx, level) => {
     levelItemsByField.set(fieldIdx, colLevelItemsOf(addition)[level] ?? [])
   })
+  for (const [fieldIdx, items] of pageLevelItemsByField(addition)) {
+    levelItemsByField.set(fieldIdx, items)
+  }
 
   const fields = addition.fieldNames
     .map((name, index) => {
       if (!dimensionFieldSet.has(index)) {
         return `<cacheField name="${escapeAttribute(name)}" numFmtId="0"><sharedItems/></cacheField>`
       }
-      // Determine sharedItems for this dimension field;
-      // pageField-only fields need no items (shown as filter, no sharedItems required)
       const items: readonly string[] = levelItemsByField.get(index) ?? []
       const sharedItems =
         items.length === 0
@@ -709,6 +784,7 @@ export function buildPivotTableXml(
   const colLevelByField = new Map<number, number>()
   colFieldIndices.forEach((fieldIdx, level) => colLevelByField.set(fieldIdx, level))
   const pageFieldSet = new Set(addition.pageFieldIndices ?? [])
+  const pageItemsByField = pageLevelItemsByField(addition)
 
   const pivotFields = addition.fieldNames
     .map((_, index) => {
@@ -734,7 +810,7 @@ export function buildPivotTableXml(
         return `<pivotField dataField="1" showAll="0"${tabular ? ' compact="0" outline="0"' : ''}/>`
       }
       if (pageFieldSet.has(index)) {
-        return '<pivotField axis="axisPage" showAll="0"><items count="1"><item t="default"/></items></pivotField>'
+        return axisPivotField('axisPage', (pageItemsByField.get(index) ?? []).length, tabular)
       }
       return `<pivotField showAll="0"${tabular ? ' compact="0" outline="0"' : ''}/>`
     })
@@ -759,12 +835,16 @@ export function buildPivotTableXml(
   // members and subtotal rows when multi-level), appending the grand-total row.
   const rowItems = buildAxisItemsXml(rowLinesOf(addition), levels, 'rowItems')
 
-  // pageFields section (report filters)
+  // pageFields section (report filters): item = selected pivotField item index.
+  const pageFieldIndices = addition.pageFieldIndices ?? []
   const pageFieldsXml =
-    (addition.pageFieldIndices ?? []).length > 0
-      ? `<pageFields count="${(addition.pageFieldIndices ?? []).length}">` +
-        (addition.pageFieldIndices ?? [])
-          .map((idx) => `<pageField fld="${idx}" hier="-1"/>`)
+    pageFieldIndices.length > 0
+      ? `<pageFields count="${pageFieldIndices.length}">` +
+        pageFieldIndices
+          .map((idx, index) => {
+            const item = addition.pageItems?.[index] ?? null
+            return `<pageField fld="${idx}"${item === null ? '' : ` item="${item}"`} hier="-1"/>`
+          })
           .join('') +
         '</pageFields>'
       : ''
@@ -798,22 +878,28 @@ export function buildPivotTableXml(
       const isCalc = value.formula !== undefined
       const field = isCalc ? (value.calcName ?? '') : (addition.fieldNames[value.fieldIndex] ?? '')
       const fld = isCalc ? addition.fieldNames.length + calcSpecs.indexOf(value) : value.fieldIndex
-      const caption = `${AGG_CAPTIONS[value.agg]} of ${field}`
+      const caption = value.name ?? defaultDataFieldCaption(value.agg, field)
       const subtotal = isCalc ? null : AGG_SUBTOTALS[value.agg]
       // numFmtId: 0 = General; map common patterns to standard Excel IDs.
       // Percent display modes default to 0.00% (id 10) when no format is given.
       const numFmtId = value.numFmt
         ? (builtinNumFmtId(value.numFmt) ?? customNumFmtId(value.numFmt.trim()))
-        : value.showDataAs !== undefined
+        : showDataAsIsPercent(value.showDataAs)
           ? 10
           : 0
-      // These three percent modes reference no base field/item; baseField/baseItem
-      // keep their defaults.
+      // Base-field modes write their real baseField/baseItem (ECMA-376
+      // dataField attributes); the rest keep Excel's 0/0 defaults.
+      const needsBase = value.showDataAs !== undefined && showDataAsNeedsBaseField(value.showDataAs)
+      const needsItem = value.showDataAs !== undefined && showDataAsNeedsBaseItem(value.showDataAs)
+      const baseField = needsBase ? (value.baseFieldIndex ?? 0) : 0
+      const baseItem = needsItem ? (value.baseItemIndex ?? 0) : 0
+      const showDataAsAttr =
+        value.showDataAs === undefined ? '' : ` showDataAs="${showDataAsToOoxml(value.showDataAs)}"`
       return (
         `<dataField name="${escapeAttribute(caption)}" fld="${fld}"` +
         `${subtotal === null ? '' : ` subtotal="${subtotal}"`}` +
-        `${value.showDataAs === undefined ? '' : ` showDataAs="${value.showDataAs}"`}` +
-        ' baseField="0" baseItem="0"' +
+        `${showDataAsAttr}` +
+        ` baseField="${baseField}" baseItem="${baseItem}"` +
         `${numFmtId !== 0 ? ` numFmtId="${numFmtId}"` : ''}/>`
       )
     })
@@ -841,14 +927,17 @@ export function buildPivotTableXml(
     // a caption row, then one row per column level; several values without column fields put
     // their captions in the header row itself (firstHeaderRow 0). Under tabular layout each row
     // level takes one column.
+    // The ref covers the table body only; rowPageCount tells Excel how many
+    // report-filter rows sit above it (plus the blank separator row).
     `<location ref="${areaToRef(addition.location)}" ` +
     `firstHeaderRow="${colLevels === 0 && addition.values.length > 1 ? 0 : 1}" ` +
-    `firstDataRow="${colLevels === 0 ? 1 : colLevels + 1}" firstDataCol="${levels}"/>` +
+    `firstDataRow="${colLevels === 0 ? 1 : colLevels + 1}" firstDataCol="${levels}"` +
+    `${pageFieldIndices.length > 0 ? ` rowPageCount="${pageFieldIndices.length}" colPageCount="1"` : ''}/>` +
     `<pivotFields count="${pivotFieldCount}">${pivotFields}${calcPivotFields}</pivotFields>` +
     rowFieldsXml +
     rowItems +
-    pageFieldsXml +
     columnPart +
+    pageFieldsXml +
     `<dataFields count="${addition.values.length}">${dataFields}</dataFields>` +
     '<pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" ' +
     'showRowStripes="0" showColStripes="0" showLastColumn="1"/>' +
@@ -988,7 +1077,7 @@ export async function pivotNumberFormats(
 }
 
 function axisPivotField(
-  axis: 'axisRow' | 'axisCol',
+  axis: 'axisRow' | 'axisCol' | 'axisPage',
   itemCount: number,
   tabular = false,
   hidden?: ReadonlySet<number>,
