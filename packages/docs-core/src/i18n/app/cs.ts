@@ -55,7 +55,6 @@ export const cs = {
   appNewFailed: 'Dokument se nepodařilo vytvořit: {error}',
   appSaveFailed: 'Uložení se nezdařilo: {error}',
   appSectionBreakInserted: 'Konec oddílu vložen ({type})',
-  appSectionBreakPending: 'Konec oddílu vložen; nový oddíl se projeví po uložení',
   appBreakNextPage: 'Další stránka',
   appBreakContinuous: 'Průběžný',
   appBreakEvenPage: 'Sudá stránka',

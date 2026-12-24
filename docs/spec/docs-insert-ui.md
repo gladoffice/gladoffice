@@ -53,6 +53,9 @@ assistant (`editor/place.ts`):
 - The caret then stands in text after what was inserted (after a new block with no paragraph
   behind it, in a new empty one), so the next letter never replaces it.
 - The assistant's insertions at a place it names leave the person's caret where it is.
+- A section break (Layout › Breaks) in the paragraph that ends a section makes a section of the
+  text before the caret. The pages show a new section once the file is saved and opened again,
+  as the status line says.
 
 **Headers and footers.** Edit, Remove, the page number places and Remove Page Numbers act on the
 page of the caret: its section and its kind (first page, odd or even), or on the header or footer
@@ -79,7 +82,7 @@ underscore) first, then letters, marks, digits or underscores.
 
 Acceptance tests:
 
-- `insert-beside-selection.test.ts` (Place)
+- `insert-beside-selection.test.ts`, `section-break-place.test.ts` (Place)
 - `hf-at-caret.test.ts` (Headers and footers)
 - `Docs Svelte Insert covers pages tables illustrations text links comments headers and symbols`
 - `Docs Svelte Insert applies and removes Drop Cap with undo and redo`

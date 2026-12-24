@@ -56,8 +56,6 @@ export const it = {
   appNewFailed: 'Creazione del documento non riuscita: {error}',
   appSaveFailed: 'Salvataggio non riuscito: {error}',
   appSectionBreakInserted: 'Interruzione di sezione inserita ({type})',
-  appSectionBreakPending:
-    'Interruzione di sezione inserita; la nuova sezione avrà effetto dopo il salvataggio',
   appBreakNextPage: 'Pagina successiva',
   appBreakContinuous: 'Continua',
   appBreakEvenPage: 'Pagina pari',

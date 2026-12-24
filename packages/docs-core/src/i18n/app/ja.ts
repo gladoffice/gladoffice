@@ -56,8 +56,6 @@ export const ja = {
   appSaveFailed: '保存に失敗しました: {error}',
   // Section breaks
   appSectionBreakInserted: 'セクション区切りを挿入しました({type})',
-  appSectionBreakPending:
-    'セクション区切りを挿入しました。新しいセクションは保存後に有効になります',
   appBreakNextPage: '次のページから開始',
   appBreakContinuous: '現在の位置から開始',
   appBreakEvenPage: '偶数ページから開始',
