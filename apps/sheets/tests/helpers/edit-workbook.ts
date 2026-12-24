@@ -156,7 +156,7 @@ export async function editWorkbook(
   for (const applied of [state.appliedCfSheets, state.appliedDvSheets, state.appliedFilterSheets])
     applied.delete('data')
   if (rows) applyRowProperties(f.runtime, worksheet, state, 'data', read.rows)
-  await installDecorations(f.runtime, worksheet, state, 'data', read, range)
+  await installDecorations(f.runtime, worksheet, state, 'data', read)
   applyDefinedNames(f.runtime, state.file, state)
   applyWorkbookNotes(f.runtime, state.file)
   for (const [index, table] of sheet.tables.entries()) {

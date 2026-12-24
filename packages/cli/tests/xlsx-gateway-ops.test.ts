@@ -516,13 +516,15 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
       range,
       validation,
     })
-    expect((await apply(out, [{ op: 'addSheet', name: 'Lists' }])).code).toBe(0)
+    const none = await apply(out, [set('B2:B9', null), { op: 'addSheet', name: 'Lists' }])
+    expect(none.json().warnings).toHaveLength(1)
+    expect(none.json().warnings[0].message).toContain('nothing to remove')
     expect((await apply(out, [set('A2:A9', list('Lists!A1:A3'))])).code).toBe(0)
     expect(await areas()).toEqual(['A2:A9'])
     expect((await apply(out, [set('B2:B9', list('Lists!B1:B3'))])).code).toBe(0)
     expect((await apply(out, [set('C2:C9', { kind: 'checkbox' })])).code).toBe(0)
     expect(await areas()).toEqual(['A2:A9', 'B2:B9', 'C2:C9'])
-    expect((await apply(out, [set('B2:B9', null)])).code).toBe(0)
+    expect((await apply(out, [set('B2:B9', null)])).json().warnings ?? []).toEqual([])
     expect(await areas()).toEqual(['A2:A9', 'C2:C9'])
   })
 

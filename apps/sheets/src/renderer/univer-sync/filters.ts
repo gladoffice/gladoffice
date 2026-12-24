@@ -1,6 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { type IRange, BooleanNumber, extractPureTextFromCell, RANGE_TYPE } from '@univerjs/core'
+import {
+  type Injector,
+  type IRange,
+  type Worksheet,
+  BooleanNumber,
+  extractPureTextFromCell,
+  RANGE_TYPE,
+  Rectangle,
+} from '@univerjs/core'
 import type { IFilterColumn } from '@univerjs/preset-sheets-filter'
 import { SheetsFilterService, type CustomFilterOperator } from '@univerjs/sheets-filter'
 import { columnIndex, columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
@@ -24,32 +32,22 @@ import { forEachRowRun } from './row-properties'
 /// column, through Undo and moved columns too, until another one takes its place.
 type FilterColumn = IFilterColumn & { file?: string }
 
-const filterModelOf = (runtime: UniverRuntime, worksheet: UniverWorksheet) =>
-  runtime.univer
-    .__getInjector()
-    .get(SheetsFilterService)
-    .getFilterModel(worksheet.getSheet().getUnitId(), worksheet.getSheetId())
+const filterModelOf = (injector: Injector, sheet: Worksheet) =>
+  injector.has(SheetsFilterService)
+    ? injector.get(SheetsFilterService).getFilterModel(sheet.getUnitId(), sheet.getSheetId())
+    : null
 
-/// The file's own criteria let through the values their columns show in the rows it leaves
-/// visible, learned from each block of cells as it comes.
-export function learnFileCriteria(
-  runtime: UniverRuntime,
-  worksheet: UniverWorksheet,
-  loaded: Omit<IRange, 'rangeType'>,
-): void {
-  const model = filterModelOf(runtime, worksheet)
+/// Called before a filter changes or moves: the file's own criteria let through what their columns
+/// show in the rows visible now, and what they let through before, as another column may hide it.
+export function learnFileCriteria(injector: Injector, sheet: Worksheet): void {
+  const model = filterModelOf(injector, sheet)
   for (const [col, column] of model?.getAllFilterColumns() ?? []) {
     const criteria = column.getColumnData() as FilterColumn
-    if (criteria.file === undefined || col < loaded.startColumn || col > loaded.endColumn) continue
+    if (criteria.file === undefined) continue
     const { startRow, endRow } = model!.getRange()
     const texts = new Set(criteria.filters?.filters)
-    for (
-      let row = Math.max(startRow + 1, loaded.startRow);
-      row <= Math.min(endRow, loaded.endRow);
-      row += 1
-    )
-      if (!model!.isRowFiltered(row))
-        texts.add(extractPureTextFromCell(worksheet.getSheet().getCell(row, col)))
+    for (let row = startRow + 1; row <= endRow; row += 1)
+      if (!model!.isRowFiltered(row)) texts.add(extractPureTextFromCell(sheet.getCell(row, col)))
     const blank = texts.has('') ? { blank: true as const } : {}
     model!.setCriteria(col, { ...criteria, filters: { ...blank, filters: [...texts] } }, false)
   }
@@ -118,7 +116,7 @@ function restoreFilterCriteria(
 ): void {
   const unitId = worksheet.getSheet().getUnitId()
   const subUnitId = worksheet.getSheetId()
-  const filterModel = filterModelOf(runtime, worksheet)
+  const filterModel = filterModelOf(runtime.univer.__getInjector(), worksheet.getSheet())
   if (!filterModel) return
   for (const column of autoFilterColumns) {
     // The wire colId is the OOXML offset; the model keys columns absolutely.
@@ -264,29 +262,31 @@ export function collectFilterStates(
   const workbook = runtime?.univerAPI.getActiveWorkbook()
   if (!workbook) return []
   const filterStates: WorkbookFilterState[] = []
-  for (const sheetId of state.editJournal.filterDirty) {
+  // a filter that went with its header row is no edit, but some rows there are hidden by hand
+  const lost = [...state.editJournal.structuralOps].flatMap(([sheetId, ops]) =>
+    state.filterOrigins.get(sheetId)?.origin === 'worksheet' &&
+    ops.some(({ kind }) => kind === 'remove-rows') &&
+    !workbook.getSheetBySheetId(sheetId)?.getFilter()
+      ? sheetId
+      : [],
+  )
+  for (const sheetId of new Set([...state.editJournal.filterDirty, ...lost])) {
     if (isSheetRemoved(state.editJournal, sheetId)) continue
     const worksheet = workbook.getSheetBySheetId(sheetId)
     if (!worksheet) continue
-    const origin = state.filterOrigins.get(sheetId)
     const filter = worksheet.getFilter()
-    if (!filter) {
-      // The user removed the filter; unhide what it was hiding.
-      if (!origin) continue
-      filterStates.push({
-        sheetId,
-        filter: null,
-        hiddenRows: [],
-        visibilityRange: toCellArea(origin.range),
-      })
+    const range = filter?.getRange().getRange()
+    const areas = [range, state.filterOrigins.get(sheetId)?.range].filter((area) => !!area)
+    if (areas.length === 0) continue
+    const visibilityRange = Rectangle.union(...areas)
+    // a row hidden by hand is not the filter's to show
+    const hidden = new Set(filter?.getFilteredOutRows())
+    for (let row = visibilityRange.startRow + 1; row <= visibilityRange.endRow; row += 1)
+      if (!worksheet.getSheet().getRowRawVisible(row)) hidden.add(row)
+    const rows = { hiddenRows: [...hidden], visibilityRange: toCellArea(visibilityRange) }
+    if (!filter || !range) {
+      filterStates.push({ sheetId, filter: null, ...rows })
       continue
-    }
-    const filterRange = filter.getRange()
-    const range: IRange = {
-      startRow: filterRange.getRow(),
-      startColumn: filterRange.getColumn(),
-      endRow: filterRange.getRow() + filterRange.getHeight() - 1,
-      endColumn: filterRange.getColumn() + filterRange.getWidth() - 1,
     }
     const columns: NonNullable<WorkbookFilterState['filter']>['columns'] = []
     for (let column = range.startColumn; column <= range.endColumn; column += 1) {
@@ -317,24 +317,7 @@ export function collectFilterStates(
           : {}),
       })
     }
-    const visibilityRange = origin
-      ? {
-          startRow: Math.min(range.startRow, origin.range.startRow),
-          startColumn: Math.min(range.startColumn, origin.range.startColumn),
-          endRow: Math.max(range.endRow, origin.range.endRow),
-          endColumn: Math.max(range.endColumn, origin.range.endColumn),
-        }
-      : range
-    // a row hidden by hand is not the filter's to show
-    const hidden = new Set(filter.getFilteredOutRows())
-    for (let row = visibilityRange.startRow + 1; row <= visibilityRange.endRow; row += 1)
-      if (!worksheet.getSheet().getRowRawVisible(row)) hidden.add(row)
-    filterStates.push({
-      sheetId,
-      filter: { range: toCellArea(range), columns },
-      hiddenRows: [...hidden],
-      visibilityRange: toCellArea(visibilityRange),
-    })
+    filterStates.push({ sheetId, filter: { range: toCellArea(range), columns }, ...rows })
   }
   return filterStates
 }

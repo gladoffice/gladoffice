@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/editors/spreadsheet.md, Filters: a criterion of the file the grid has no form for
 // (date groups, top 10, colours, icons) stays with its column until the person sets or clears it.
+import { ICommandService, sequenceExecute } from '@univerjs/core'
+import { getMoveRangeCommandMutations } from '@univerjs/preset-sheets-core'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { afterAll, afterEach, expect, it } from 'vitest'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
@@ -162,6 +164,45 @@ it('a row hidden by hand stays hidden when a filter is dragged across it', async
   f.worksheet.hideRows(11, 1)
   await drag('A1:D10', 'A15:D24')
   expect((await saved()).hidden).toEqual([12, 17, 18])
+})
+
+it('a row hidden by hand stays hidden when its filter is taken off or loses its header', async () => {
+  await open(DATES, 3, 4)
+  f.worksheet.hideRows(6, 1)
+  f.worksheet.getFilter()!.remove()
+  expect(await saved()).toEqual({ filter: undefined, hidden: [7] })
+  await undo()
+  expect(await saved()).toEqual({ filter: filter(DATES), hidden: [3, 4, 7] })
+  f.worksheet.deleteRows(0, 1)
+  expect(await saved()).toEqual({ filter: undefined, hidden: [6] })
+})
+
+it('a row shown keeps showing after its cell was edited or got another number format', async () => {
+  await open(DATES + '<filterColumn colId="3"><colorFilter dxfId="0"/></filterColumn>', 3, 4)
+  f.worksheet.getRange('D6').setValue(999)
+  f.worksheet.getRange('A5:A10').setNumberFormat('0.00')
+  only('B', 21, 41, 51, 61)
+  expect((await saved()).hidden).toEqual([3, 4, 7, 8, 9, 10])
+  applyFilterCriteria(f.worksheet, 'B', null)
+  expect((await saved()).hidden).toEqual([3, 4])
+})
+
+it('a filter cut and pasted elsewhere hides the same rows there', async () => {
+  await open(DATES, 3, 4)
+  const ids = { unitId: f.workbook.getId(), subUnitId: 'data' }
+  const injector = f.runtime.univer.__getInjector()
+  const { redos } = injector.invoke((accessor) =>
+    getMoveRangeCommandMutations(accessor, {
+      fromRange: f.worksheet.getRange('A1:D10').getRange(),
+      toRange: f.worksheet.getRange('A13:D22').getRange(),
+      fromUnitId: ids.unitId,
+      fromSubUnitId: ids.subUnitId,
+      toUnitId: ids.unitId,
+      toSubUnitId: ids.subUnitId,
+    }),
+  )!
+  sequenceExecute(redos, injector.get(ICommandService))
+  expect((await saved()).hidden).toEqual([15, 16])
 })
 
 it('a hidden button of a column stays hidden, filtered or not', async () => {

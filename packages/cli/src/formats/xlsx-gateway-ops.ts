@@ -122,6 +122,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
   const fileState = (sheetName: string): SheetFileState =>
     file.sheets.get(sheetName) ?? {
       conditionalFormats: 0,
+      validated: false,
       autoFilter: null,
       hiddenRows: [],
       rowOutline: new Map(),
@@ -412,6 +413,10 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         const sheet = name(op.sheetId)
         const bounds = parseRange(op.range)
         const draft = dv.get(sheet) ?? { rules: [], remove: [] }
+        if (op.validation === null && draft.rules.length === 0 && !fileState(sheet).validated)
+          warnings.push(
+            `ops[${i}] (setDataValidation): ${sheet}!${op.range} has no validation; nothing to remove`,
+          )
         draft.rules = draft.rules.filter((r) => !sameArea(r.ranges[0]!, bounds))
         draft.remove = draft.remove.filter((r) => !sameArea(r, bounds))
         if (op.validation === null) draft.remove.push(bounds)

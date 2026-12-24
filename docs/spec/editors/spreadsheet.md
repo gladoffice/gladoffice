@@ -2796,10 +2796,12 @@ saves its drawing and undoes`;
 - **Filters.** The grid shows a filter's values and conditions. A criterion of the file it has no
   form for (date groups, top 10, dynamic, colour and icon ones) stays in the grid's filter as the file
   writes it, with its column. Setting or clearing that column's filter, clearing the whole filter or
-  taking it off removes it, and Undo brings it back; until then every save writes it. In the grid it
-  lets through the values its column shows in the rows the file leaves visible, so after a change a
+  taking it off removes it, and Undo brings it back; until then every save writes it. When the
+  filter is about to change or move, such a criterion lets through what its column shows in the rows
+  visible then, and what it let through before, so after a change a
   colour or icon criterion treats two equal values alike until Excel applies the filter again. Rows a
-  filter hides show again once none of its criteria hides them, on the screen and in the file. The
+  filter hides show again once none of its criteria hides them, on the screen and in the file; a row
+  hidden by hand stays hidden when the filter changes, moves, is taken off or goes with its header. The
   sort and the hidden buttons are kept by the save, while a filter covers the same cells
   (`keepFilterParts`), so not when it is dragged elsewhere: one taken off and set again over the same cells has them back, though neither
   hides a row. A table's filter cannot be changed in the editor. Acceptance:

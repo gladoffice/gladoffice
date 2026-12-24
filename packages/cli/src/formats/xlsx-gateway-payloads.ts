@@ -93,6 +93,7 @@ export function refusedOpVariant(
 /** Existing per-sheet state the payloads must carry over (the gateway rewrites whole sections). */
 export interface SheetFileState {
   conditionalFormats: number
+  validated: boolean
   autoFilter: { range: RangeBounds; hasCriteria: boolean } | null
   /** 0-based rows the file hides */
   hiddenRows: number[]
