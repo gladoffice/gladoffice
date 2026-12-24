@@ -557,6 +557,25 @@ it('a derived document has no file of its own, so its first Save As adopts the f
   expect([derived.file, derived.seed?.id, derived.dirty]).toEqual([undefined, 'derived', true])
 })
 
+it('a tab that stays open once its recovery copy was removed gets one again', async () => {
+  const { reopenUnsaved } = await import('../src/lib/workspace/tabs')
+  const { tab, editor } = await mounted(file('report', 'Report.docx'))
+  editor.edit()
+  await workspace.autosave(tab)
+  // a Restore given up while its Discard removes the copy
+  let given = false
+  f.autosave.remove.mockImplementationOnce(async () => void (given = true))
+  f.autosave.put.mockClear()
+  const canClose = () => !given
+  expect(await reopenUnsaved(tab, file('v1', 'Report.docx', [9]), { canClose })).toBeUndefined()
+  expect([tab.closed, tab.closing, tab.dirty]).toEqual([false, false, true])
+  const copyOf = (rev: number) => expect.objectContaining({ bytes: new Uint8Array([rev]) })
+  await vi.waitFor(() => expect(f.autosave.put).toHaveBeenLastCalledWith(copyOf(1)))
+  editor.edit()
+  await workspace.autosave(tab)
+  expect(f.autosave.put).toHaveBeenLastCalledWith(copyOf(2))
+})
+
 it('a refused save keeps the file and its notice offers Save As', async () => {
   const { tab, editor } = await mounted(file('book', 'Book.docx'))
   editor.edit()

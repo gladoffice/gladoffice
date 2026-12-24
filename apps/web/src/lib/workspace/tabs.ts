@@ -32,7 +32,7 @@ import {
 import type { SaveTypeChoice } from '@gladoffice/ui/file-menu-host'
 import type { ShellToEditor } from '../../protocol'
 import { askClose, askConfirm } from '../dialogs.svelte'
-import { captureTab, noteBase, restoredFrom, saveTab } from './save'
+import { autosave, captureTab, noteBase, restoredFrom, saveTab } from './save'
 import { contentDigest } from './editor'
 import { copyTitle, fileNameFor, renamedTitle, stemOf } from '../../doc-name'
 import { currentLang, t } from '../../i18n/runtime.svelte'
@@ -134,15 +134,20 @@ export async function closeTab(tab: Tab, options: CloseOptions = {}): Promise<bo
     }
   }
   // asked again: the editor took edits while the recovery copy was removed
-  if (options.canClose?.() === false) {
-    tab.closing = false
-    return
-  }
+  if (options.canClose?.() === false) return copyAgain(tab)
   tab.closing = true
   await tab.agentMount?.dispose()
   const wasActive = workspace.active === tab.id
   removeTab(tab)
   return wasActive
+}
+
+/** A tab that stays open though its recovery copy went. */
+function copyAgain(tab: Tab): undefined {
+  tab.closing = false
+  tab.copiedRev = -1
+  tab.recovery.resume()
+  if (tab.dirty) void autosave(tab)
 }
 
 /** Teardown is best effort after the tab-list commit; it cannot undo removal. */
