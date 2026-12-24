@@ -477,8 +477,8 @@ selection cuts short, the buttons and time never`, `with a selection Play stops 
   gating), Noise reduction (spectral subtraction from a noise profile taken from a
   selection), Remove silence (threshold and minimum length), Tempo without pitch (WSOLA),
   Pitch (tempo change then resampling), EQ (low shelf, three peaks, high shelf:
-  biquads), Reverse. Tempo's search follows the channels' sum, or the first channel where
-  they cancel each other (`packages/audio-core/tests/effects.test.ts`: `tempo keeps the level
+  biquads), Reverse. Tempo's search compares every channel with itself, so channels that
+  cancel each other in a sum keep their level (`packages/audio-core/tests/effects.test.ts`: `tempo keeps the level
 of channels that cancel each other`).
   The Effects menu takes the keyboard when it opens (the first effect focused, Up and Down
   go round, Home and End, Escape closes it and gives the focus back to Effects). Focus

@@ -548,12 +548,16 @@ piano, on two staves`. One section `score`, form
   `overfull measure lengthened …`), as MuseScore plays its irregular measures, so no
   note is cut or dropped. In a score of one part, a measure longer than 16 whole notes
   (chant is often one measure) is split into bars of at most that, each cut at the last
-  note that starts on a sixteenth, its closing barline on the last (reported as
+  place where no tuplet is open, before the grace notes that lead into the next note, its
+  closing barline on the last (reported as
   `measure longer than 16 whole notes split into N bars`;
-  `musicxml splits a measure longer than a bar can be, and no note is lost`). With several
-  parts, or a step back for a second voice, it is not split yet, and the report counts what
-  is past the longest bar (`N notes past the longest bar (16 whole notes) left out`;
-  `musicxml says how many notes of a measure it cannot split are left out`). Cue notes (`<cue/>`) are silent in MusicXML (2026-12-12; until
+  `musicxml splits a measure longer than a bar can be, and no note is lost`,
+  `musicxml splits one of tuplets, graces and chords only between them, every note read`).
+  With several parts, or a step back for a second voice, it is not split yet, and the report
+  counts what is past the longest bar, chord notes too, parts of one name together
+  (`N notes past the longest bar (16 whole notes) left out`;
+  `musicxml says how many notes of a measure it cannot split are left out`,
+  `musicxml reads or counts every note of one it cannot split`). Cue notes (`<cue/>`) are silent in MusicXML (2026-12-12; until
   then they played as ordinary notes): a cue note becomes a rest of its length, a cue grace
   note or cue chord member is left out, and so are the graces that lead into a cue note in their
   staff and voice (MuseScore anchors a grace on a hidden cue note; with the note silent the grace would dangle) (reported once per measure: `cue note (silent in
@@ -1090,7 +1094,8 @@ a `V:<track id> name="<name>"` line per track and `K:` (our key as `D` or `Bm`).
   once writes no `P:`. Auto tracks are taken from a section's first pass in the form; a
   later pass that arranges differently is reported. A key, meter or tempo change is
   written inline (`[K:…]`, `[M:…]`, `[Q:…]`) in every voice where ABC's running state
-  differs from ours, including at a part's start.
+  differs from ours, including at a part's start. A voice also writes its key where the
+  voice before it left another: abcjs passes a `[K:…]` on to the voices written after it.
 - Bars are written four to a line, voice by voice, with `|`, `|:`, `:|`, `:|:`, extra
   colons for more than two passes, endings (`|1`, `:|2`, a `||` after a volta that the
   next bar does not continue), `||` between parts and `|]` at the end. Internal voices
@@ -1100,8 +1105,11 @@ a `V:<track id> name="<name>"` line per track and `K:` (our key as `D` or `Bm`).
   state (key signature and earlier accidentals) differs, and where the tie rule would
   otherwise carry another pitch. An accidental holds for its letter and octave to the end
   of the bar in the whole `V:` voice, its overlays included, as import reads it; other
-  programs may end it at the `&`, so an overlay's first note on a letter and octave an
-  earlier one altered always gets its accidental, which is right either way.
+  programs (abcjs) end it at the `&`, so an overlay's first note on a letter an
+  earlier one altered always gets its accidental, and ABC 2.1's default lets it hold in
+  every octave, so a note is written with its accidental where either reading needs it
+  (`^F f` is `^F =f`). Acceptance (`tests/abc-readers.test.ts`): `music ABC gives every
+reader the same pitches: key changes by voice, accidentals by octave`.
 - Chord symbols go on the first track's note at their beat, or else on an overlay of
   spacers (`x`) that the importer does not keep as a voice. Navigation is written on
   the first track. Words are annotations `"^…"`; pizz./arco annotations; rehearsal

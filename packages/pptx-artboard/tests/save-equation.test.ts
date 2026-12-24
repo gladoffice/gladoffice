@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
-import type { CanvasElement } from '@gladoffice/artboard/model'
+import type { ArtboardDocument, CanvasElement } from '@gladoffice/artboard/model'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { exportLosses, importPptx, savePptxOnto, type PptxBase } from '../src/index'
 
@@ -38,7 +38,9 @@ const patched = (zip: Record<string, Uint8Array>, path: string, from: string, to
 }
 
 /** the chart deck with an equation box on its slide, opened, `edit` done to the box, saved */
-async function edited(edit: (el: CanvasElement, page: CanvasElement[]) => void) {
+async function edited(
+  edit: (el: CanvasElement, page: CanvasElement[], doc: ArtboardDocument) => void,
+) {
   const zip = unzipSync(read('fixtures/generated/chart-deck.pptx'))
   patched(zip, SLIDE, '</p:spTree>', `${EQUATION}</p:spTree>`)
   patched(
@@ -61,6 +63,7 @@ async function edited(edit: (el: CanvasElement, page: CanvasElement[]) => void) 
   edit(
     elements.find((e) => e.name === 'Maths')!,
     elements,
+    doc,
   )
   const saved = await savePptxOnto(doc, base)
   return { doc, saved, slide: strFromU8(unzipSync(saved.bytes)[SLIDE]!) }
@@ -113,6 +116,19 @@ describe('a PowerPoint equation box', () => {
     expect(slide).not.toContain('m:oMath')
     expect(saved.notice).toEqual([{ page: 0, kind: 'equation', element: 'Maths' }])
     expect(exportLosses(saved.notice).lost).toEqual([{ slide: 1, kind: 'equation' }])
+  })
+
+  it('a copied equation box is a picture in PowerPoint, and the save says so', async () => {
+    const copy = (el: CanvasElement) => ({ ...structuredClone(el), id: 'copy', x: el.x + 30 })
+    const onSlide = await edited((el, page) => page.push(copy(el)))
+    expect(onSlide.slide.match(/<m:oMath\b/g)).toHaveLength(1)
+    expect(onSlide.saved.notice).toEqual([{ page: 0, kind: 'equation', element: 'Maths' }])
+    // on a new slide, the box itself deleted
+    const onNew = await edited((el, page, doc) => {
+      doc.pages.push({ ...structuredClone(doc.pages[0]!), id: 'new', elements: [copy(el)] })
+      page.splice(page.indexOf(el), 1)
+    })
+    expect(onNew.saved.notice).toEqual([{ page: 1, kind: 'equation', element: 'Maths' }])
   })
 
   it('a deleted equation box is no loss to tell', async () => {

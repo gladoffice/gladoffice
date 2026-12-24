@@ -271,6 +271,8 @@ export function exportAbcText(score: MusicDoc): { text: string; report: Intercha
     ]),
   )
   let tempo = doc.global.bpm
+  /** the key written last, in any voice: abcjs takes it on into the next `V:` */
+  let lastKey = doc.global.key
   const withLyrics = new Set(
     tracks.filter((t) =>
       parts.some((p) =>
@@ -308,9 +310,9 @@ export function exportAbcText(score: MusicDoc): { text: string; report: Intercha
           const bar = entry.bar
           const prev = b > 0 ? part.bars[b - 1]!.bar : undefined
           text += opening(prev, bar)
-          if (entry.key !== st.key) {
+          if (entry.key !== st.key || entry.key !== lastKey) {
             text += `[K:${keyText(entry.key)}]`
-            st.key = entry.key
+            st.key = lastKey = entry.key
           }
           if (JSON.stringify(entry.timeSig) !== JSON.stringify(st.meter)) {
             text += `[M:${entry.timeSig[0]}/${entry.timeSig[1]}]`
@@ -490,12 +492,16 @@ function pitchText(
 ): string {
   const s = spell(p, info)
   const where = `${s.letter}:${s.octave}`
-  const current = acc.get(where) ?? signatureAlt(info, s.letter)
+  // an accidental holds in its octave as we read it, in every octave by ABC 2.1's default
+  const anyOctave = `${s.letter}`
+  const signature = signatureAlt(info, s.letter)
+  const differs = [where, anyOctave].some((held) => s.alt !== (acc.get(held) ?? signature))
   let out = ''
   // a tie into this letter and octave would carry another pitch: write the accidental
-  if (s.alt !== current || (tied.has(where) && tied.get(where) !== p && !acc.has(where))) {
+  if (differs || (tied.has(where) && tied.get(where) !== p && !acc.has(where))) {
     out += ACCIDENTALS[s.alt]
     acc.set(where, s.alt)
+    acc.set(anyOctave, s.alt)
   }
   const letter = LETTERS[s.letter]!
   if (s.octave >= 5) out += letter.toLowerCase() + "'".repeat(s.octave - 5)

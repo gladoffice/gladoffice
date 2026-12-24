@@ -686,7 +686,8 @@ its old workbook, and the save says so`). A shape that holds a PowerPoint equati
 its frame changed in both branches`). Any other change (fill, opacity, outline) writes the
      box again as its picture, and the save's notice counts it as an element PowerPoint did
      not get (`an equation box changed in more is written as its picture, and the save says
-so`). A text box on the
+so`), as it does a copy of the box, on its slide or another (`a copied equation box is a
+picture in PowerPoint, and the save says so`). A text box on the
      slide whose only change is typed text (the same paragraphs, each run formatted as
      before, in its frame) is not written again either, when its original shape's runs
      spell the text it had and the typing in each paragraph falls inside one of them, inside

@@ -27,10 +27,12 @@ import {
   type OpenedPptx,
   type SlideElement,
 } from '@gladoffice/pptx-engine'
-import { linkTarget, writeElements, writeLinks, type ExportNotice, type LoadImage } from './export'
+import { linkTarget, writeElements, writeLinks } from './export'
+import type { ExportNotice, LoadImage, Written } from './export'
 import { emu, EMU_PER_PX } from './units'
 import { canonicalMediaTargetXml } from './media-timing'
 import { frameMarkers } from './frame'
+import type { PptxBase } from './save-slides'
 
 /** JSON with sorted keys and no undefined values: equal data gives equal strings. */
 export function canonical(value: unknown): string {
@@ -71,6 +73,26 @@ export const frameOnly = (el: CanvasElement, was: CanvasElement): boolean =>
 
 /** Whether a shape's XML holds a PowerPoint equation, which the model has only a picture of. */
 export const hasEquation = (xml: string | undefined): boolean => !!xml && /<m:oMath\b/.test(xml)
+
+/** Says which written elements are copies of an equation's box: a copy has only its picture. */
+export function equationCopies(opened: OpenedPptx, base: PptxBase, notice: ExportNotice[]) {
+  const picture = (el: CanvasElement) => ('fillImage' in el ? el.fillImage?.src : undefined)
+  const equations = new Set<string | undefined>()
+  for (const { id, elements } of base.snapshot.pages) {
+    const from = base.source.pages[id]
+    const slide = opened.deck.slides.find((s) => s.path === from?.slide)
+    for (const box of slide?.elements ?? [])
+      if (hasEquation(box.anchor.originalXml))
+        for (const el of elements)
+          if ([from!.elements[el.id]].flat()[0] === elementSpid(box)) equations.add(picture(el))
+  }
+  equations.delete(undefined)
+  return (page: number, written: Written) => {
+    for (const { el } of written)
+      if (equations.has(picture(el)))
+        notice.push({ page, kind: 'equation', element: el.name ?? el.id })
+  }
+}
 
 /** Whether a chart in `xml` on this slide has the workbook PowerPoint's Edit Data opens. */
 export function hasWorkbook({ archive }: OpenedPptx, slide: string, xml: string): boolean {

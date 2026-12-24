@@ -69,6 +69,7 @@ import {
   writeSlideSize,
 } from './save-slides'
 import {
+  equationCopies,
   findBySpid,
   frameOnly,
   fromFrame,
@@ -105,6 +106,7 @@ export async function savePptxOnto(
   // GLB part (scene3d-embed.md, Budgets)
   await loadModel3dFrames(opened)
   const layouts = new Set(listSlideLayouts(opened.archive).map((l) => l.path))
+  const copiedEquations = equationCopies(opened, base, notice)
   const copies = arrangeSlides(opened, doc, base, layouts)
   // the slide size is the document's, whether or not any page changed with it
   if (doc.width !== base.snapshot.width || doc.height !== base.snapshot.height)
@@ -133,6 +135,7 @@ export async function savePptxOnto(
 
     if (!from || !old) {
       const { written, fits } = await writeNewPage(opened, index, doc, page, base, load, notice)
+      copiedEquations(index, written)
       const { members } = grouping(page.elements)
       const children: Record<string, number[]> = {}
       for (const w of written) {
@@ -334,6 +337,7 @@ export async function savePptxOnto(
         below = mapped.at(-1) ?? below
         continue
       }
+      if (!mapped) copiedEquations(index, written)
       if (Array.isArray(mapped) && !kept.has(el.id)) {
         const { path, elements } = opened.deck.slides[index]!
         const own = elements.filter((e) => mapped.includes(elementSpid(e) ?? -1))

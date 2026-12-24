@@ -29,16 +29,13 @@ export function tempo(
     { length: size },
     (_, i) => 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / size),
   )
-  // the channels' sum guides the search; every channel takes the same frames
-  const guide = new Float32Array(length)
-  for (const c of channels) for (let i = 0; i < length; i++) guide[i]! += c[i]!
-  // channels that cancel each other leave no sum to follow: the first one guides
-  const power = (x: Float32Array) => x.reduce((sum, v) => sum + v * v, 0)
-  if (power(guide) < 0.01 * power(channels[0]!)) guide.set(channels[0]!)
-  const at = (i: number) => (i >= 0 && i < length ? guide[i]! : 0)
+  // every channel takes the same frames, and guides the search by itself: channels that
+  // oppose each other would leave no sum to follow
   const correlate = (a: number, b: number, stride: number) => {
+    const first = Math.max(0, Math.ceil(-Math.min(a, b) / stride) * stride)
+    const end = Math.min(size, length - Math.max(a, b))
     let sum = 0
-    for (let i = 0; i < size; i += stride) sum += at(a + i) * at(b + i)
+    for (const c of channels) for (let i = first; i < end; i += stride) sum += c[a + i]! * c[b + i]!
     return sum
   }
   const out = channels.map(() => new Float32Array(outLength + size))

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-import { child, number, type Xml } from './musicxml-xml'
+import { SLIP, typeBase } from './musicxml-notes'
+import { child, number, value, type Xml } from './musicxml-xml'
 
 /** the longest bar the format holds: 16 whole notes, in ticks */
 export const LONGEST_BAR = 16 * 192
@@ -21,15 +22,23 @@ export function splitLongMeasures(
     // the last place to cut: its time, and the child after the note before it
     let place = { at: 0, index: 0 }
     let after = 0
+    /** where the tuplet being read ends: one span of its unit from its first note */
+    let tupletEnd = 0
     for (const [i, node] of measure.children.entries()) {
       if (node.name === 'attributes') divisions = number(node, 'divisions', divisions)
-      if (node.name === 'note' && child(node, 'chord')) after = i + 1
-      if (child(node, 'chord') || child(node, 'grace')) continue
-      // on a 16th note, so not inside a tuplet
-      if (node.name === 'note' && at % 12 === 0) place = { at, index: after }
+      if (!['note', 'forward'].includes(node.name) || child(node, 'grace')) continue
+      const before = after
+      after = i + 1
+      if (child(node, 'chord')) continue
+      const ratio = child(node, 'time-modification')
+      // cut only where no tuplet is open; the grace notes before the note go with it
+      if (node.name === 'note' && (!ratio || at > tupletEnd - SLIP)) {
+        place = { at, index: before }
+        const unit = typeBase(value(ratio, 'normal-type') || value(node, 'type')) ?? 4
+        tupletEnd = at + (192 * number(ratio, 'normal-notes')) / unit
+      }
       at += (number(node, 'duration') * 48) / divisions
-      if (node.name === 'note') after = i + 1
-      if (at - from <= LONGEST_BAR) continue
+      if (at - from < LONGEST_BAR + SLIP) continue
       if (place.at === from) return [measure]
       cuts.push(place.index)
       from = place.at

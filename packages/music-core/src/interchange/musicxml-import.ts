@@ -5,6 +5,7 @@ import {
   defaultMaster,
   defaultMix,
   defaultParams,
+  eventPitches,
   sectionContexts,
   voiceEvents,
   voicesIn,
@@ -39,6 +40,7 @@ import {
   readNote,
   silenceCues,
   silencePlaceholders,
+  SLIP,
   type Lost,
   type RawNote,
   type Report,
@@ -258,6 +260,8 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
   const early = new Map<number, { ticks: number; report: Report } | null>()
   /** measures whose notes run past the time signature: the longest part's length */
   const overfull = new Map<number, { ticks: number; report: Report; declared: boolean }>()
+  /** the notes past the longest bar, by measure and part name: a report tells parts by name */
+  const leftOut = new Map<string, { notes: number; report: Report }>()
   const ramps: (RampWord & { words: string; staff: string; directions: DirectionMark[] })[] = []
   /** the bars whose jump words say "al Fine" */
   const alFine: { index: number; report: Report }[] = []
@@ -670,8 +674,11 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
         const ticks = Math.min(LONGEST_BAR, Math.round(noteEnd / 3) * 3)
         const cut = [...data.notes.values()]
           .flatMap((voices) => [...voices.values()].flat())
-          .filter((n) => n.event.pitch !== null && n.start >= LONGEST_BAR).length
-        if (cut) r('dropped', `${cut} notes past the longest bar (16 whole notes) left out`)
+          // a grace note takes no time, so it stays in the bar
+          .filter((n) => !n.event.grace && n.start > LONGEST_BAR - SLIP)
+          .reduce((sum, n) => sum + eventPitches(n.event).length, 0)
+        const key = `${mi}:${part.name}`
+        if (cut) leftOut.set(key, { notes: cut + (leftOut.get(key)?.notes ?? 0), report: r })
         const old = overfull.get(mi)
         if (!old || old.ticks < ticks)
           overfull.set(mi, {
@@ -684,6 +691,8 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
     }
     rawParts.push(measures)
   }
+  for (const { notes, report: r } of leftOut.values())
+    r('dropped', `${notes} notes past the longest bar (16 whole notes) left out`)
   for (const [i, e] of early) if (e && !partials.has(i)) partials.set(i, e)
   const applied = new Set<string>()
   for (const change of changes) {
