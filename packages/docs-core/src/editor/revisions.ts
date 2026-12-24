@@ -38,7 +38,14 @@ import {
   TRACKED_FORMAT_MARKS,
 } from './revision-fields'
 import { lastGrapheme } from './word-range'
-import { NEW_PARAGRAPH, placesOf, restoreJoin, splitsAndJoins } from './tracked-splits'
+import {
+  NEW_PARAGRAPH,
+  ownBlock,
+  placesOf,
+  recordable,
+  restoreJoin,
+  splitsAndJoins,
+} from './tracked-splits'
 
 export interface RevisionRange {
   from: number
@@ -113,8 +120,9 @@ export function collectRevisions(doc: PmNode): RevisionRange[] {
     })
     suppressed.push({ from: pos, to: pos + node.nodeSize, kind: rev.kind })
   })
+  // inserted text deleted inside such a block is a change of its own: settling one leaves the other
   const isSuppressed = (pos: number, kind: 'ins' | 'del' | 'both') =>
-    suppressed.some((s) => pos >= s.from && pos < s.to && (kind === 'both' || s.kind === kind))
+    suppressed.some((s) => pos >= s.from && pos < s.to && s.kind === kind)
 
   // First pass: collect paragraph revisions at any depth, including table cells.
   doc.descendants((node, pos) => {
@@ -227,11 +235,12 @@ export function applyRevisions(
     }
 
     if (r.kind === 'pPrChange') {
-      const $pos = state.doc.resolve(r.from + 1)
-      if ($pos.parent.attrs && $pos.parent.attrs.pPrChange != null) {
-        const nodePos = $pos.before($pos.depth)
+      const inside = tr.mapping.mapResult(r.from + 1)
+      const nodePos = inside.pos - 1
+      const node = inside.deletedAcross ? null : tr.doc.nodeAt(nodePos) // null: gone above
+      if (node?.attrs.pPrChange != null) {
         if (mode === 'reject') {
-          const oldFormatStr = $pos.parent.attrs.pPrChange as string
+          const oldFormatStr = node.attrs.pPrChange as string
           let old: Record<string, unknown> = {}
           try {
             const info = JSON.parse(oldFormatStr)
@@ -249,16 +258,12 @@ export function applyRevisions(
           if (hasStructureSnapshot) {
             for (const field of PARAGRAPH_STRUCTURE_FIELDS) restore[field] = old[field] ?? null
           }
-          const oldTypeName = typeof old.type === 'string' ? old.type : $pos.parent.type.name
-          const oldType = state.schema.nodes[oldTypeName] ?? $pos.parent.type
-          tr.setNodeMarkup(nodePos, oldType, {
-            ...$pos.parent.attrs,
-            pPrChange: null,
-            ...restore,
-          })
+          const oldTypeName = typeof old.type === 'string' ? old.type : node.type.name
+          const oldType = state.schema.nodes[oldTypeName] ?? node.type
+          tr.setNodeMarkup(nodePos, oldType, { ...node.attrs, pPrChange: null, ...restore })
         } else {
           // accept: just clear the pPrChange attr (keep current format)
-          tr.setNodeMarkup(nodePos, undefined, { ...$pos.parent.attrs, pPrChange: null })
+          tr.setNodeMarkup(nodePos, undefined, { ...node.attrs, pPrChange: null })
         }
       }
       continue
@@ -628,6 +633,7 @@ export const TrackChangesExtension = Extension.create<object, TrackChangesStorag
             },
           },
         },
+        filterTransaction: (tr) => !storage.enabled || recordable(tr),
         appendTransaction: (transactions, oldState, newState) => {
           if (!storage.enabled) {
             pendingIme = null
@@ -766,7 +772,8 @@ export const TrackChangesExtension = Extension.create<object, TrackChangesStorag
           const deletedOldPositions = new Set<number>()
           const pushDeleted = (node: PmNode, oldPos: number) => {
             const $at = newState.doc.resolve(fullMapping.map(oldPos, -1))
-            deletedBlocks.push({ node, pos: $at.depth ? $at.after(1) : $at.pos })
+            // the last first: of those deleted at one place, each goes in before the one after it
+            deletedBlocks.unshift({ node, pos: $at.depth ? $at.after(1) : $at.pos })
             deletedOldPositions.add(oldPos)
           }
           oldState.doc.nodesBetween(oldFrom, oldTo, (before, oldPos) => {
@@ -892,7 +899,7 @@ export const TrackChangesExtension = Extension.create<object, TrackChangesStorag
 
           oldState.doc.nodesBetween(oldFrom, oldTo, (before, oldPos) => {
             if (!PARAGRAPH_NODE_TYPES.has(before.type.name)) return
-            if (deletedOldPositions.has(oldPos)) return false
+            if (deletedOldPositions.has(oldPos) || ownBlock(before, storage.author)) return false
             const place = places.get(oldPos) ?? fullMapping.map(oldPos, 1)
             const newPos = originalAfter.get(place) ?? place
             const after = newState.doc.nodeAt(newPos)

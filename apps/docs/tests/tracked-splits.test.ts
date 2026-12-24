@@ -7,6 +7,7 @@ import {
   rejectAllRevisions,
 } from '@gladoffice/docs-core/editor/revisions'
 import type { Editor } from '@tiptap/core'
+import { Fragment, Slice } from '@tiptap/pm/model'
 import { describe, expect, it } from 'vitest'
 import { after, editAndSave, run, saved } from './helpers/checked-save'
 
@@ -64,7 +65,53 @@ async function outcomes(body: string, edit: (editor: Editor) => void) {
   }
 }
 
+const LIST = '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>'
+const paste = (editor: Editor, ...texts: string[]) => {
+  const { schema } = editor
+  const pasted = texts.map((text) => schema.nodes.docParagraph!.create(null, schema.text(text)))
+  editor.view.dispatch(editor.state.tr.replaceSelection(new Slice(Fragment.from(pasted), 1, 1)))
+}
+
 describe('Enter while tracking', () => {
+  it('over the first or the last words of a paragraph, or all of it, keeps them on Reject All', async () => {
+    for (const words of ['Beta', 'two.', 'Beta two.']) {
+      const { accepted, rejected } = await outcomes(BODY, (editor) => {
+        select(editor, words, words)
+        press(editor, 'Enter')
+      })
+      expect(accepted.lines.join(''), words).toBe(BEFORE.join('').replace(words, ''))
+      expect(rejected.lines.join(''), words).toBe(BEFORE.join(''))
+    }
+  })
+
+  it('and formatting the new paragraph leaves the next one alone on Reject All', async () => {
+    const { rejected } = await outcomes(BODY, (editor) => {
+      caret(editor, 'Alpha one.')
+      press(editor, 'Enter')
+      editor.commands.insertContent('new')
+      editor.commands.updateAttributes('docParagraph', { align: 'right' })
+    })
+    expect(rejected.lines).toEqual(BEFORE)
+  })
+
+  it('twice, to leave a list, takes no item with it on Reject All', async () => {
+    const { rejected } = await outcomes(p('Item one', LIST) + p('Item two', LIST), (editor) => {
+      caret(editor, 'Item one')
+      press(editor, 'Enter')
+      press(editor, 'Enter')
+    })
+    expect(rejected.lines).toEqual(['Item one', 'Item two'])
+  })
+
+  it('over the start of a list item into the next repeats no item', async () => {
+    const body = p('Item one', LIST) + p('Item two', LIST) + p('Tail')
+    const { rejected } = await outcomes(body, (editor) => {
+      select(editor, 'Item one', 'Item t')
+      press(editor, 'Enter')
+    })
+    expect(rejected.lines).toEqual(['Item one', 'Item two', 'Tail'])
+  })
+
   it('at the end of a paragraph, then typing, keeps the paragraph once', async () => {
     const { xml, accepted, rejected } = await outcomes(BODY, (editor) => {
       caret(editor, 'Beta two.')
@@ -143,6 +190,47 @@ describe('Enter while tracking', () => {
 })
 
 describe('a deletion over paragraphs while tracking', () => {
+  it('of whole paragraphs keeps their order', async () => {
+    const { rejected } = await outcomes(BODY, (editor) => {
+      editor.view.dispatch(editor.state.tr.delete(0, after(editor, 'Beta two.') + 1))
+    })
+    expect(rejected.lines).toEqual(BEFORE)
+    const all = await outcomes(BODY, (editor) => {
+      editor.commands.selectAll()
+      press(editor, 'Backspace')
+    })
+    expect(all.rejected.lines.filter(Boolean)).toEqual(BEFORE)
+  })
+
+  it('replaced by two pasted paragraphs keeps the struck text on Reject All', async () => {
+    const { accepted, rejected } = await outcomes(BODY, (editor) => {
+      select(editor, 'two.', 'two.')
+      paste(editor, 'P1', 'P2')
+    })
+    expect(accepted.lines).toEqual(['Alpha one.', 'Beta P1', 'P2', 'Tail'])
+    expect(rejected.lines.join('')).toBe(BEFORE.join(''))
+  })
+
+  it('into a table cell, out of one or between two is refused', async () => {
+    const cell = (text: string) =>
+      `<w:tc><w:tcPr><w:tcW w:w="2000" w:type="dxa"/></w:tcPr>${p(text)}</w:tc>`
+    const body =
+      p('Before') +
+      `<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="2000"/><w:gridCol w:w="2000"/></w:tblGrid><w:tr>${cell('one')}${cell('two')}</w:tr></w:tbl>` +
+      p('Tail')
+    for (const [from, to] of [
+      ['fore', 'on'],
+      ['wo', 'Ta'],
+      ['ne', 'tw'],
+    ] as const)
+      await editAndSave(body, (editor) => {
+        track(editor)
+        const { doc } = editor.state
+        editor.view.dispatch(editor.state.tr.delete(after(editor, from, 0), after(editor, to)))
+        expect(editor.state.doc.eq(doc), from).toBe(true)
+      })
+  })
+
   it('Backspace at the start of a paragraph of the file joins nothing', async () => {
     const { xml, rejected } = await outcomes(BODY, (editor) => {
       caret(editor, 'Beta', 0)
