@@ -354,7 +354,7 @@ export const th = {
   appPictureInserted: 'แทรกรูปภาพแล้ว — จะเขียนลงไฟล์เมื่อบันทึก (⌘S)',
   appTableNeedsRows: 'ตารางต้องมีแถวหัวเรื่องและข้อมูลอย่างน้อยหนึ่งแถว',
   appTableTooWide: 'ตารางมีได้สูงสุด 1,000 คอลัมน์',
-  appTableNameUsed: 'ชื่อตาราง "{name}" ถูกใช้ไปแล้วในเซสชันนี้',
+  appTableNameUsed: 'สมุดงานนี้มีตารางหรือชื่อ "{name}" อยู่แล้ว',
   appTableOverlapsSession: 'ช่วงนี้ทับซ้อนกับตาราง "{name}" ที่สร้างในเซสชันนี้',
   appTableOverlapsFilter:
     'ช่วงนี้ทับซ้อนกับตัวกรองอัตโนมัติของแผ่นงาน ({range}) — ปิดตัวกรองก่อน เพราะตารางมีปุ่มตัวกรองของตัวเองอยู่แล้ว',
@@ -379,7 +379,7 @@ export const th = {
     'พื้นที่แสดงผลของ PivotTable จะทับ PivotTable ที่มีอยู่บนแผ่นงานเป้าหมาย',
   appPivotOverlapSession:
     'พื้นที่แสดงผลของ PivotTable จะทับ PivotTable "{name}" ที่สร้างในเซสชันนี้',
-  appPivotNameUsed: 'ชื่อ PivotTable "{name}" ถูกใช้ไปแล้วในเซสชันนี้',
+  appPivotNameUsed: 'สมุดงานนี้มี PivotTable ชื่อ "{name}" อยู่แล้ว',
   appActiveCellFallback: 'เซลล์ที่ใช้งานอยู่',
   appFormulaStartsEquals: 'สูตรต้องขึ้นต้นด้วย "="',
   appUnbalancedParens: 'วงเล็บไม่ครบคู่ — เติมอาร์กิวเมนต์ให้สมบูรณ์',

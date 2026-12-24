@@ -398,7 +398,7 @@ export const it = {
   appPictureInserted: 'Immagine inserita — scritta nel file al salvataggio (⌘S).',
   appTableNeedsRows: 'Una tabella richiede una riga di intestazione più almeno una riga di dati.',
   appTableTooWide: 'Una tabella può estendersi al massimo su 1.000 colonne.',
-  appTableNameUsed: 'Il nome di tabella "{name}" è già stato usato in questa sessione.',
+  appTableNameUsed: 'In questa cartella di lavoro esiste già una tabella o un nome "{name}".',
   appTableOverlapsSession:
     'L\'intervallo si sovrappone alla tabella "{name}" creata in questa sessione.',
   appTableOverlapsFilter:
@@ -427,7 +427,7 @@ export const it = {
     "L'output della tabella pivot si sovrapporrebbe a una tabella pivot esistente nel foglio di destinazione.",
   appPivotOverlapSession:
     'L\'output della tabella pivot si sovrapporrebbe alla tabella pivot "{name}" creata in questa sessione.',
-  appPivotNameUsed: 'Il nome di tabella pivot "{name}" è già stato usato in questa sessione.',
+  appPivotNameUsed: 'In questa cartella di lavoro esiste già una tabella pivot "{name}".',
   appActiveCellFallback: 'la cella attiva',
   appFormulaStartsEquals: 'Una formula inizia con "=".',
   appUnbalancedParens: 'Parentesi non bilanciate — completa gli argomenti.',

@@ -393,7 +393,7 @@ export const es = {
   appPictureInserted: 'Imagen insertada — se escribe en el archivo al guardar (⌘S).',
   appTableNeedsRows: 'Una tabla necesita una fila de encabezado más al menos una fila de datos.',
   appTableTooWide: 'Una tabla puede abarcar como máximo 1.000 columnas.',
-  appTableNameUsed: 'El nombre de tabla "{name}" ya se usó en esta sesión.',
+  appTableNameUsed: 'En este libro ya hay una tabla o un nombre definido llamado "{name}".',
   appTableOverlapsSession: 'El rango se superpone con la tabla "{name}" creada en esta sesión.',
   appTableOverlapsFilter:
     'El rango se superpone con el autofiltro de la hoja ({range}) — desactiva primero el filtro; la tabla trae sus propios botones de filtro.',
@@ -422,7 +422,7 @@ export const es = {
     'La salida de la tabla dinámica se superpondría con una tabla dinámica existente en la hoja de destino.',
   appPivotOverlapSession:
     'La salida de la tabla dinámica se superpondría con la tabla dinámica "{name}" creada en esta sesión.',
-  appPivotNameUsed: 'El nombre de tabla dinámica "{name}" ya se usó en esta sesión.',
+  appPivotNameUsed: 'En este libro ya hay una tabla dinámica llamada "{name}".',
   appActiveCellFallback: 'la celda activa',
   appFormulaStartsEquals: 'Una fórmula empieza con "=".',
   appUnbalancedParens: 'Paréntesis sin equilibrar — completa los argumentos.',

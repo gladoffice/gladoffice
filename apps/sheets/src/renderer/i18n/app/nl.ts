@@ -395,7 +395,8 @@ export const nl = {
     'Afbeelding ingevoegd — wordt bij het opslaan in het bestand geschreven (⌘S).',
   appTableNeedsRows: 'Een tabel heeft een veldnamenrij plus ten minste één gegevensrij nodig.',
   appTableTooWide: 'Een tabel kan maximaal 1.000 kolommen beslaan.',
-  appTableNameUsed: 'Tabelnaam "{name}" is in deze sessie al gebruikt.',
+  appTableNameUsed:
+    'Er is in deze werkmap al een tabel of gedefinieerde naam met de naam "{name}".',
   appTableOverlapsSession: 'Het bereik overlapt tabel "{name}" die in deze sessie is gemaakt.',
   appTableOverlapsFilter:
     'Het bereik overlapt het AutoFilter van het werkblad ({range}) — schakel het filter eerst uit; de tabel heeft zijn eigen filterknoppen.',
@@ -422,7 +423,7 @@ export const nl = {
     'De uitvoer van de draaitabel zou een bestaande draaitabel op het doelwerkblad overlappen.',
   appPivotOverlapSession:
     'De uitvoer van de draaitabel zou draaitabel "{name}" overlappen die in deze sessie is gemaakt.',
-  appPivotNameUsed: 'Draaitabelnaam "{name}" is in deze sessie al gebruikt.',
+  appPivotNameUsed: 'Er is in deze werkmap al een draaitabel met de naam "{name}".',
   appActiveCellFallback: 'de actieve cel',
   appFormulaStartsEquals: 'Een formule begint met "=".',
   appUnbalancedParens: 'Haakjes niet in evenwicht — maak de argumenten af.',

@@ -359,7 +359,7 @@ export const ar = {
   appPictureInserted: 'تم إدراج الصورة — تُكتب في الملف عند الحفظ (⌘S).',
   appTableNeedsRows: 'يحتاج الجدول إلى صف رؤوس وصف بيانات واحد على الأقل.',
   appTableTooWide: 'يمكن أن يمتد الجدول على 1,000 عمود كحد أقصى.',
-  appTableNameUsed: 'اسم الجدول «{name}» مستخدم بالفعل في هذه الجلسة.',
+  appTableNameUsed: 'يوجد بالفعل في هذا المصنف جدول أو اسم معرف باسم «{name}».',
   appTableOverlapsSession: 'يتداخل النطاق مع الجدول «{name}» الذي أُنشئ في هذه الجلسة.',
   appTableOverlapsFilter:
     'يتداخل النطاق مع التصفية التلقائية للورقة ({range}) — أوقف التصفية أولاً؛ فللجدول أزرار تصفية خاصة به.',
@@ -385,7 +385,7 @@ export const ar = {
     'ستتداخل ناحية إخراج الجدول المحوري مع جدول محوري موجود في الورقة الهدف.',
   appPivotOverlapSession:
     'ستتداخل ناحية إخراج الجدول المحوري مع الجدول المحوري «{name}» الذي أُنشئ في هذه الجلسة.',
-  appPivotNameUsed: 'اسم الجدول المحوري «{name}» مستخدم بالفعل في هذه الجلسة.',
+  appPivotNameUsed: 'يوجد بالفعل في هذا المصنف جدول محوري باسم «{name}».',
   appActiveCellFallback: 'الخلية النشطة',
   appFormulaStartsEquals: 'تبدأ الصيغة بعلامة «=».',
   appUnbalancedParens: 'أقواس غير متوازنة — أكمل الوسيطات.',
