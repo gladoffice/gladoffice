@@ -12,7 +12,10 @@ import { createField, FIELD } from '@/engine/pdfium/forms';
 import { renderPage } from '@/engine/pdfium/render';
 import { encryptDocument, isEncrypted } from '@/engine/pdfium/security';
 import { createSelfSignedId, signDocument, verifySignatures } from '@/engine/sign';
-import { redactExactText } from '@/engine/pdfdoc/page-tools-redaction';
+import { redactExactTexts } from '@/engine/pdfdoc/page-tools-redaction';
+
+const redactExactText = (bytes: Uint8Array, index: number, find: string, password?: string) =>
+  redactExactTexts(bytes, [{ index, find }], password);
 
 async function withNotes(): Promise<Uint8Array> {
   const doc = await PdfDocument.open(await makeFixture('text'));

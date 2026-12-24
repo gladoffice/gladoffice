@@ -55,6 +55,8 @@ interface UiState {
   dialog: DialogRequest | null;
   errorDialog: { title: string; message: string } | null;
   busy: string | null;
+  /** The editor takes no input until `busy` ends (docs/spec/editors/pdf.md, One after the other). */
+  inert: boolean;
   /** Progress line shown under the busy spinner (e.g. "OCR page 2 of 5"). */
   busyDetail: string | null;
   busyCancel: (() => void) | null;
@@ -64,7 +66,7 @@ interface UiState {
   closeDialog(): void;
   showError(title: string, message: string): void;
   clearError(): void;
-  setBusy(label: string | null): void;
+  setBusy(label: string | null, inert?: boolean): void;
   setBusyDetail(detail: string | null): void;
   setBusyCancel(cancel: (() => void) | null): void;
 }
@@ -74,6 +76,7 @@ export const uiStore = createStore<UiState>((set) => ({
   dialog: null,
   errorDialog: null,
   busy: null,
+  inert: false,
   busyDetail: null,
   busyCancel: null,
 
@@ -92,8 +95,8 @@ export const uiStore = createStore<UiState>((set) => ({
   clearError() {
     set({ errorDialog: null });
   },
-  setBusy(busy) {
-    set(busy ? { busy } : { busy, busyDetail: null, busyCancel: null });
+  setBusy(busy, inert = false) {
+    set(busy ? { busy, inert } : { busy, inert, busyDetail: null, busyCancel: null });
   },
   setBusyDetail(busyDetail) {
     set({ busyDetail });

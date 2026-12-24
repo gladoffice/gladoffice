@@ -29,6 +29,9 @@ describe('format background', () => {
     expect(second.elements.map((e) => !!e.hidden)).toEqual([true, false])
     editor.undo()
     expect(editor.doc.pages[1]!.backgroundImage).toBeUndefined()
+    // the one page an undo changed is shown
+    expect(editor.pageIndex).toBe(1)
+    editor.setPageIndex(0)
 
     editor.setPageBackground('#123456')
     editor.resetPageBackground()

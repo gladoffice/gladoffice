@@ -5,6 +5,8 @@ export default {
   'app.untitled': 'Sin título.pdf',
   'app.largeFile': '"{name}" es un archivo grande ({size} MB). Abrirlo y editarlo puede ser lento.',
   'app.saveFailed': 'No se pudo guardar el PDF. Tus cambios siguen abiertos.',
+  'app.signedSaveKeeps':
+    'A un PDF firmado solo se le añade contenido: lo que eliminaste desde que se firmó sigue en el archivo.',
   'app.signedSaveUndo':
     'Guardado como una nueva revisión del PDF firmado. Ya no se pueden deshacer las ediciones de texto e imágenes realizadas antes de guardar.',
   'welcome.open': 'Abrir PDF',
@@ -70,7 +72,7 @@ export default {
   'ribbon.convert.toPowerPoint': 'A PowerPoint',
   'ribbon.convert.toImages': 'A imágenes',
   'ribbon.convert.toText': 'A texto',
-  'ribbon.convert.ocr': 'Recognize text',
+  'ribbon.convert.ocr': 'Reconocer texto',
   'ribbon.convert.extractImages': 'Extraer imágenes',
   'ribbon.convert.extractText': 'Extraer texto',
   'ribbon.review.highlight': 'Resaltar',
@@ -387,7 +389,7 @@ export default {
   'dialogs.applyRedactions.submit': 'Aplicar',
   'dialogs.applyRedactions.done': 'Se aplicaron {count} censura(s).',
   'dialogs.applyRedactions.pictures':
-    'Convertido en imágenes porque allí una marca afecta a algo más que texto sin formato y líneas: páginas: {pages}',
+    'Convertido en imágenes porque había que eliminar texto oculto o algo más que texto sin formato y líneas (Reconocer texto permite volver a buscar en ellas): páginas: {pages}',
   'dialogs.applyRedactions.removed':
     'También se eliminaron campos de formulario y comentarios: {items}',
   'dialogs.applyRedactions.elsewhere': 'El texto censurado sigue estando en: {places}',
@@ -678,6 +680,8 @@ export default {
   'protect.certifyHint': 'Certifica el documento y restringe los cambios posteriores.',
   'protect.redactTextHint': 'Arrastra sobre el texto para marcarlo para censurar.',
   'protect.redactAreaHint': 'Arrastra un cuadro para marcar un área para censurar.',
+  'protect.redactScan':
+    'El texto de esta página está oculto o queda debajo de una imagen, así que aquí no se puede usar Marcar texto. Usa Marcar área y dibuja un cuadro sobre las palabras.',
   'signatures.none': 'Este documento no tiene firmas digitales.',
   'signatures.status.valid': 'Firma válida',
   'signatures.status.modified': 'El documento cambió después de firmarse',

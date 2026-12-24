@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest'
 import { createBlankProject } from '../model/factories'
 import type { GroupNode, Project } from '../model/types'
 import { applySvgOps, applySvgOpsWith, type HrefTracer } from './svg-ops'
+import { reusingTracer } from './trace-op'
 
 const PNG = 'data:image/png;base64,iVBORw0KGgo='
 
@@ -138,6 +139,22 @@ describe('traceImage', () => {
       expect(
         await applySvgOps(withImage(), [{ op: 'traceImage', image: 'logo', ...wrong }], tracer),
       ).toMatchObject({ failure: { index: 0 } })
+  })
+
+  it('a trace is reused for the same picture, settings and box only', async () => {
+    const asked: string[] = []
+    const tracer = reusingTracer(async (href, request, box) => {
+      asked.push(`${href} ${request.colors} ${box.width}`)
+      return RESULT
+    })
+    const box = { width: 10, height: 10 }
+    for (let run = 0; run < 2; run += 1) {
+      await tracer('a', { preset: 'auto', colors: 2 }, box)
+      await tracer('a', { preset: 'auto', colors: 3 }, box)
+      await tracer('a', { preset: 'auto', colors: 2 }, { ...box, width: 20 })
+      await tracer('b', { preset: 'auto', colors: 2 }, box)
+    }
+    expect(asked).toEqual(['a 2 10', 'a 3 10', 'a 2 20', 'b 2 10'])
   })
 
   it('traceImage refuses a layer that is not an image before the batch and a picture it cannot read', async () => {

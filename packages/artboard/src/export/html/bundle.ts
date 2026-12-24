@@ -2,6 +2,7 @@
 // From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
 // Modified by GladOffice.
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
+import { webStack } from '@gladoffice/fonts/fallback'
 import { isFontFamilyName, isPlainColor } from '../../text/runs'
 import { tableTexts } from '../../utils/table'
 import { hasChart, loadChartRenderer } from '../../chart/render'
@@ -25,7 +26,7 @@ import { overrideAt } from '../../layout/breakpoints'
 import { fillToCss } from '../../utils/fills'
 import { forEachElement, pageHeight } from '../../utils/pages'
 import { designPalette } from '../../utils/recolor'
-import { blobToDataUrl } from '@gladoffice/platform/base64'
+import { inlineBlobImages } from '../picture-metadata'
 import { extractAssets, pageSlugs, uniqueSlug } from './assets'
 import { buildReadme } from './readme'
 import { formMarkup, renderPageMarkup } from './render'
@@ -93,7 +94,7 @@ function usedFonts(doc: ArtboardDocument): { family: string; weights: number[] }
   for (const p of doc.pages) visit(p.elements)
   return [...byFamily]
     .map(([family, w]) => ({ family, weights: [...w].sort((a, b) => a - b) }))
-    .sort((a, b) => a.family.localeCompare(b.family))
+    .sort((a, b) => a.family.localeCompare(b.family, 'en'))
 }
 
 function tokensCss(doc: ArtboardDocument, colors: string[], fonts: { family: string }[]): string {
@@ -105,7 +106,7 @@ function tokensCss(doc: ArtboardDocument, colors: string[], fonts: { family: str
     ...colors.map((c, i) => `  --color-${i + 1}: ${c};`),
     ...fonts
       .filter((f) => isFontFamilyName(f.family))
-      .map((f, i) => `  --font-${i + 1}: '${f.family}', system-ui, sans-serif;`),
+      .map((f, i) => `  --font-${i + 1}: ${webStack(f.family)};`),
     '}',
     '',
   ]
@@ -495,42 +496,6 @@ function* htmlFilesSteps(
   )
   for (const [path, bytes] of assets) files.set(path, bytes)
   return files
-}
-
-/** what `inlineBlobImages` returned: a later step of the same export takes it as it is */
-const inlined = new WeakSet<ArtboardDocument>()
-
-/**
- * The document an export writes: blob: pictures and clips (just added, not yet saved) become
- * data URLs, and no picture keeps its camera data (docs/spec/office-hidden-data.md)
- */
-export async function inlineBlobImages(doc: ArtboardDocument): Promise<ArtboardDocument> {
-  if (inlined.has(doc)) return doc
-  const out = structuredClone(doc)
-  const jobs: Promise<void>[] = []
-  const visit = (els: CanvasElement[]) => {
-    for (const el of els) {
-      if (el.type === 'group') visit(el.children)
-      const inline = (src: string, set: (url: string) => void) =>
-        jobs.push(
-          fetch(src)
-            .then((r) => r.blob())
-            .then(blobToDataUrl)
-            .then(set)
-            .catch(() => undefined),
-        )
-      if (el.type === 'image' && el.src.startsWith('blob:')) inline(el.src, (url) => (el.src = url))
-      if (el.type === 'media') {
-        if (el.src.startsWith('blob:')) inline(el.src, (url) => (el.src = url))
-        if (el.poster?.startsWith('blob:')) inline(el.poster, (url) => (el.poster = url))
-      }
-    }
-  }
-  for (const p of out.pages) visit(p.elements)
-  await Promise.all(jobs)
-  await (await import('../picture-metadata')).stripPictures(out)
-  inlined.add(out)
-  return out
 }
 
 interface HtmlExportOptions {

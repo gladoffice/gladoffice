@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md. -->
 <script lang="ts">
   import { ChevronDown } from 'lucide'
+  import { fontStack } from '@gladoffice/fonts/fallback'
   import FontPicker from '@gladoffice/fonts/FontPicker.svelte'
   import { documentFamilies } from '../../fonts/loader'
   import { t } from '../../i18n'
@@ -21,7 +22,7 @@
       class="trigger"
       class:open
     >
-      <span class="name" style:font-family="'{value}', sans-serif">{value}</span>
+      <span class="name" style:font-family={fontStack(value)}>{value}</span>
       <Icon icon={ChevronDown} size={14} class="chevron" />
     </button>
   {/snippet}

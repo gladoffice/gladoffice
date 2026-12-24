@@ -256,6 +256,7 @@ export default {
   lossAsks:
     'Penyimpanan pertama akan menanyakan lokasi simpan, sehingga file asli bisa tetap seperti semula.',
   lossPages: 'halaman lainnya',
+  lossDrawings: 'gambar terpisah untuk setiap ukuran ikon',
   lossFrames: 'animasi',
   lossLayers: 'lapisan Photoshop',
   lossBits: 'lebih dari 8 bit per saluran',
@@ -270,13 +271,23 @@ export default {
   lossMaskEdges: 'kerapatan dan pemudaran tepi masker',
   lossOutside: 'bagian lapisan di luar gambar',
   lossAdjustments: 'beberapa lapisan penyesuaian dan isian',
+  lossAdjustmentParts: 'beberapa setelan lapisan penyesuaian',
+  lossKnockout: 'knockout',
+  lossArtboards: 'artboard',
+  lossArtboardsMoved:
+    'Memangkas, memutar, membalik, atau mengubah ukuran gambar akan menghapus artboard.',
   lossGuides: 'garis panduan',
   lossChannels: 'saluran alfa',
   lossPaths: 'path tersimpan',
   lossComps: 'komposisi lapisan',
+  lossGeo: 'posisi pada peta (GeoTIFF)',
   lossMotion: 'video dari foto bergerak',
+  lossUndrawn:
+    'Gambar ditampilkan tanpa hal berikut, tetapi menyimpan sebagai PSD mempertahankannya: {items}.',
   lossHdr:
     'Penyimpanan tidak menyertakan peta gain HDR, sehingga foto tampak kurang terang di layar HDR.',
+  restoredFlat:
+    'Dipulihkan dari salinan pemulihan. Lapisan penyesuaian berikut kini berupa piksel: {layers}',
   lossColors:
     'Warna di luar sRGB telah dikonversi ke sRGB; penyimpanan menulis warna hasil konversi.',
 } satisfies Record<keyof typeof en, string>

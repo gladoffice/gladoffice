@@ -1,12 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // Adapted from the imported PDF editor browser suite (cb677b18).
 import { fallbackFileApis, saveDownload } from './helpers'
-import { inspectPdf, openPdf, saveAndReopenPdf } from './pdf-helpers'
+import { inspectPdf, openPdf, samplePdf, saveAndReopenPdf } from './pdf-helpers'
 
 import { readFileSync, writeFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 import { PdfDocument } from '../../apps/pdf/src/engine/pdfium/document'
-import { FIELD, flattenForms, readFields } from '../../apps/pdf/src/engine/pdfium/forms'
+import {
+  createField,
+  FIELD,
+  flattenForms,
+  readFields,
+} from '../../apps/pdf/src/engine/pdfium/forms'
 import { extractPageText } from '../../apps/pdf/src/engine/pdfium/text'
 import { buildClassicPdf } from '../../apps/pdf/tests/engine/text/pdfFixtures'
 
@@ -129,4 +134,70 @@ test('filling a name in another script keeps the number format of the amount bes
   expect(extractPageText(flat, 0)).toContain('$1,234.50')
   doc.dispose()
   flat.dispose()
+})
+
+test('a page operation and Undo first take the text being typed, and give the input and the focus back', async ({
+  page,
+  browserName,
+}, info) => {
+  const path = info.outputPath('two-pages.pdf')
+  writeFileSync(
+    path,
+    await inspectPdf(readFileSync(samplePdf), (doc) => {
+      const rect = { left: 72, bottom: 500, right: 300, top: 524 }
+      createField(doc, 0, { type: FIELD.TEXTFIELD, rect, name: 'who' })
+      return doc.save()
+    }),
+  )
+  const frame = await openPdf(page, path)
+  const app = frame.locator('.pdf-app')
+  // each time the editor stops taking input
+  await app.evaluate((element) => {
+    new MutationObserver(() => {
+      if ((element as HTMLElement).inert) element.toggleAttribute('data-was-inert', true)
+    }).observe(element, { attributeFilter: ['inert'] })
+  })
+  const ended = async () => {
+    await expect(app).toHaveAttribute('data-was-inert')
+    await expect(app).toHaveJSProperty('inert', false)
+    await app.evaluate((element) => element.removeAttribute('data-was-inert'))
+  }
+  await frame.getByTestId('tab-pages').click()
+  const first = frame.locator('input[data-testid^="fill-0-"]')
+  await first.click()
+  await page.keyboard.type('Ad')
+  if (browserName === 'chromium') {
+    // the last letter is still being composed by an input method
+    const devtools = await page.context().newCDPSession(page)
+    const word = { text: 'a', selectionStart: 1, selectionEnd: 1 }
+    await devtools.send('Input.imeSetComposition', word)
+  } else await page.keyboard.type('a')
+  await expect(first).toHaveValue('Ada')
+  // one press, straight from the field
+  await frame.getByTestId('layout-reverse').click()
+  await expect(first).toHaveCount(0)
+  await ended()
+
+  await frame.getByTestId('thumb-1').click()
+  const field = frame.locator('input[data-testid^="fill-1-"]')
+  await expect(field).toHaveValue('Ada')
+  await field.click()
+  await page.keyboard.press('End')
+  await page.keyboard.type(' L')
+  // its press leaves the focus in the field
+  await frame.locator('[data-command="quick.undo"]').click()
+  await expect(field).toHaveValue('Ada')
+  await ended()
+  await expect(field).toBeFocused()
+  await page.keyboard.press('End')
+  await page.keyboard.type('!')
+  await expect(field).toHaveValue('Ada!')
+
+  const { bytes } = await saveDownload(page, info, 'typed.pdf')
+  const saved = await inspectPdf(bytes, (doc) => ({
+    text: extractPageText(doc, 0),
+    fields: [0, 1].map((index) => readFields(doc, index).map((item) => item.value)),
+  }))
+  expect(saved.text).toContain('Sample page 2')
+  expect(saved.fields).toEqual([[], ['Ada!']])
 })

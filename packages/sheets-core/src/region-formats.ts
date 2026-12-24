@@ -3,10 +3,13 @@
 // spreadsheet.md, Region formats): the app sets it from Settings › Region, the CLI from
 // `--region`; en-US until then.
 import * as numfmt from 'numfmt'
+import { regionLocale } from '@gladoffice/platform/region'
+import { regionMarks } from '@gladoffice/platform/region-number'
 import {
   DEFAULT_SHORT_DATE,
   shortDatePatternForSystemLocale,
 } from '@gladoffice/xlsx-gateway/shared/short-date'
+import { setSortLocale } from '@gladoffice/xlsx-gateway/glad/text-order'
 
 export interface RegionFormats {
   /** numfmt's locale: separators and day and month names */
@@ -50,34 +53,28 @@ export const regionCsvMarks = (decimal?: string): string | undefined => {
   return formats && formats.decimal + formats.group
 }
 
-/** Formats for a two-letter region (its main language's), en-US for none. */
+/** Formats and Sort's order for a two-letter region (its main language's), en-US for none. */
 export function useRegionFormats(region: string | undefined): void {
+  setSortLocale('en')
   if (!region || region === 'US') {
     current = EN_US
     return
   }
   let locale: string
   try {
-    locale = `${new Intl.Locale(`und-${region}`).maximize().language}-${region}`
+    locale = regionLocale(region)
   } catch {
     current = EN_US
     return
   }
+  setSortLocale(locale)
   // numfmt writes a locale it has no tables for in English
   if (!numfmt.getLocale(locale)) numfmt.addLocale(intlLocale(locale), locale)
   // the separators are Intl's, for numfmt too where its own differ (it knows `es-MX` only as
   // Spain, groups Austria with `.`; owner decision, 2026-12-09), so display and reading agree
-  let [group = ',', decimal = '.'] = [
-    ...numfmt.format('#,##0.0', 1000, { locale }).replace(/\d/g, ''),
-  ]
-  const parts = new Intl.NumberFormat(locale, { numberingSystem: 'latn' }).formatToParts(1234567.5)
-  const intlDecimal = parts.find((part) => part.type === 'decimal')?.value
-  const intlGroup = parts.find((part) => part.type === 'group')?.value ?? ''
-  if (intlDecimal && (intlDecimal !== decimal || intlGroup !== group)) {
-    decimal = intlDecimal
-    group = intlGroup
+  const { group, decimal } = regionMarks(locale)
+  if (numfmt.format('#,##0.0', 1000, { locale }).replace(/\d/g, '') !== group + decimal)
     numfmt.addLocale({ ...numfmt.getLocale(locale), group, decimal }, locale)
-  }
   current = {
     locale,
     shortDate: shortDatePatternForSystemLocale(locale),
@@ -109,11 +106,10 @@ function intlLocale(locale: string): Parameters<typeof numfmt.addLocale>[0] {
     new Intl.DateTimeFormat(locale, { hour: 'numeric', hour12: true, timeZone: 'UTC' })
       .formatToParts(Date.UTC(2016, 0, 1, hour))
       .find((part) => part.type === 'dayPeriod')?.value
-  const parts = new Intl.NumberFormat(locale, { numberingSystem: 'latn' }).formatToParts(1234567.5)
-  const mark = (type: string) => parts.find((part) => part.type === type)?.value
+  const { group, decimal } = regionMarks(locale)
   return {
-    group: mark('group') ?? ',',
-    decimal: mark('decimal') ?? '.',
+    group,
+    decimal,
     ampm: [half(3) ?? 'AM', half(15) ?? 'PM'],
     mmmm: names({ month: 'long' }, 12, month),
     mmm: names({ month: 'short' }, 12, month),

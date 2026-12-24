@@ -5,6 +5,8 @@ export default {
   'app.untitled': 'Sem título.pdf',
   'app.largeFile': '"{name}" é um arquivo grande ({size} MB). Abri-lo e editá-lo pode ser lento.',
   'app.saveFailed': 'Não foi possível salvar o PDF. Suas edições continuam abertas.',
+  'app.signedSaveKeeps':
+    'Um PDF assinado só recebe acréscimos: o que você excluiu desde a assinatura continua no arquivo.',
   'app.signedSaveUndo':
     'Salvo como uma nova revisão do PDF assinado. Não é mais possível desfazer as edições de texto e imagens feitas antes de salvar.',
   'welcome.open': 'Abrir PDF',
@@ -70,7 +72,7 @@ export default {
   'ribbon.convert.toPowerPoint': 'Para PowerPoint',
   'ribbon.convert.toImages': 'Para imagens',
   'ribbon.convert.toText': 'Para texto',
-  'ribbon.convert.ocr': 'Recognize text',
+  'ribbon.convert.ocr': 'Reconhecer texto',
   'ribbon.convert.extractImages': 'Extrair imagens',
   'ribbon.convert.extractText': 'Extrair texto',
   'ribbon.review.highlight': 'Realçar',
@@ -385,7 +387,7 @@ export default {
   'dialogs.applyRedactions.submit': 'Aplicar',
   'dialogs.applyRedactions.done': 'Tarjamento aplicado a {count} marcação(ões).',
   'dialogs.applyRedactions.pictures':
-    'Convertido em imagens, porque uma marcação ali atinge mais do que texto simples e linhas: página(s) {pages}',
+    'Convertido em imagens, porque era preciso remover texto oculto ou mais do que texto simples e linhas (Reconhecer texto torna as páginas pesquisáveis novamente): página(s) {pages}',
   'dialogs.applyRedactions.removed': 'Campos de formulário e comentários também removidos: {items}',
   'dialogs.applyRedactions.elsewhere': 'O texto tarjado ainda está em: {places}',
   'dialogs.applyRedactions.unsearched': 'Não pesquisado: {places}',
@@ -675,6 +677,8 @@ export default {
   'protect.certifyHint': 'Certifique o documento e restrinja alterações posteriores.',
   'protect.redactTextHint': 'Arraste sobre o texto para marcá-lo para tarjamento.',
   'protect.redactAreaHint': 'Arraste uma caixa para marcar uma área para tarjamento.',
+  'protect.redactScan':
+    'O texto desta página está oculto ou fica sob uma imagem, por isso Marcar texto não pode ser usado aqui. Use Marcar área e desenhe uma caixa sobre as palavras.',
   'signatures.none': 'Este documento não tem assinaturas digitais.',
   'signatures.status.valid': 'Assinatura válida',
   'signatures.status.modified': 'Documento alterado após a assinatura',

@@ -6,7 +6,7 @@
    * out, zoom in and Fit width, as the SVG family's toolbar buttons (shell.md, Editor
    * families).
    */
-  import { typedNumber } from '@gladoffice/i18n/digits'
+  import { typedNumber } from '@gladoffice/platform/digits'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { ChevronDown, ChevronUp, MoveHorizontal, ZoomIn, ZoomOut } from 'lucide'
   import { text, type Key } from './i18n'

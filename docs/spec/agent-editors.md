@@ -1788,6 +1788,8 @@ edit and, like every op, lands in the batch's one undo step. The ops live in the
   - `addQrCode {page, text, color?, background?, id?, x?, y?, width?}` is Insert › QR code:
     a re-encodable picture (`createQrImage`, the image keeps `generated`), with Insert › QR
     code's colours and size (240 px at the 1280 px design scale), centred unless placed. `setQrCode {id, text?, color?, background?}` encodes it again.
+    A text of more than 2,331 bytes (777 Chinese characters) is refused as too long for a QR
+    code, here and in the toolbar's field.
     Both run in the CLI too.
   - `addEquation {page, latex, id?, x?, y?, height?}` and `setEquation {id, latex}` are
     Insert › Equation: the LaTeX goes through the Docs pipeline (LaTeX → MathML) and is drawn
@@ -1918,6 +1920,8 @@ ids differed from the ids `slides read` shows. Decisions (agent Alpha pack, 2026
   `barDir: "col"` keeps a `bar` upright. The page spec's `bar` stays columns (it passes
   `barDir: "col"` unless it says `"bar"`). Acceptance (`packages/cli/tests/slides-ops-tables.test.ts`):
   `addChart kind bar draws horizontal bars and column vertical ones`.
+- **`slides read`** gives a shape's preset geometry as `kind` (`ellipse`, `roundRect`), the word
+  `addElement` takes, so a circle is not only a `shape`.
 - **`slides read --full`** gives a chart's data (`chart: {kind, barDir?, categories,
 series: [{name, values}]}`), and a picture that is a clip or a 3D model says so
   (`media: "video" | "audio" | "model3d"`). Acceptance: `slides read --full gives chart

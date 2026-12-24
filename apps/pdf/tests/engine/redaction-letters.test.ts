@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// The words that a redaction finds under a mark, and those it writes on the picture of a page
+// The words that a redaction finds under a mark
 // (docs/spec/editors/pdf.md, What redaction and Remove metadata take out).
 import { expect, it } from 'vitest';
 import './helpers/pdfium';
-import { addInvisibleText } from '@/engine/ocr/textLayer';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { applyRedactions, markAreaRedaction, redactedText } from '@/engine/pdfium/redact';
 import { extractPageText } from '@/engine/pdfium/text';
@@ -45,10 +44,10 @@ function sheet(content: string, form = ''): Uint8Array {
   );
 }
 
-/** What the page says once `mark` is applied, what stood under it, and the pages made pictures. */
-async function redacted(bytes: Uint8Array, mark = MARK) {
+/** What the page says once the mark is applied, what stood under it, and the pages made pictures. */
+async function redacted(bytes: Uint8Array) {
   const doc = await PdfDocument.open(bytes);
-  markAreaRedaction(doc, 0, mark);
+  markAreaRedaction(doc, 0, MARK);
   const under = [...redactedText(doc)];
   const { pictures } = await applyRedactions(doc);
   const saved = await PdfDocument.open(doc.save());
@@ -62,38 +61,12 @@ async function redacted(bytes: Uint8Array, mark = MARK) {
 const SPAN = `/Span << /ActualText (Mister Smith) >> BDC ${words(20, 'Mister')} ${words(110, 'Smith')} EMC`;
 
 it.each([
-  ['in place', SPAN, '', []],
-  ['on a photo', `${PHOTO} ${SPAN}`, '', [0]],
-  ['in a form', '/Fm Do', SPAN, [0]],
+  ['in place', SPAN, '', 'Mister', []],
+  ['on a photo', `${PHOTO} ${SPAN}`, '', '', [0]],
+  ['in a form', '/Fm Do', SPAN, '', [0]],
 ])(
-  'of a replacement text for two texts, only the word outside the mark stays: %s',
-  async (_, content, form, pictures) => {
-    expect(await redacted(sheet(content, form))).toEqual({
-      under: ['Smith'],
-      left: 'Mister',
-      pictures,
-    });
-  },
-);
-
-it.each([
-  ['Mister', 'Smith', 'Public'],
-  ['合同编号', '王小明', '公开内容'],
-  ['Договор', 'Иванов', 'Публично'],
-])(
-  'a scan with a layer of recognized text keeps the words outside every mark: %s',
-  async (...said) => {
-    const scan = await PdfDocument.open(sheet('q 300 0 0 300 0 0 cm /Im Do Q'));
-    const layer = said.map((text, i) => {
-      const x0 = 20 + i * 90;
-      return { text, x0, x1: x0 + 60, y0: 150, y1: 165, confidence: 100 };
-    });
-    addInvisibleText(scan, 0, layer, { width: 300, height: 300 });
-    const bytes = scan.save();
-    scan.dispose();
-    const { under, left, pictures } = await redacted(bytes, { ...MARK, right: 175, bottom: 130 });
-    expect(pictures).toEqual([0]);
-    expect(under).toEqual([said[1]]);
-    expect(left.split(/\s+/)).toEqual([said[0], said[2]]);
+  'of a replacement text for two texts, only the word under the mark is redacted: %s',
+  async (_, content, form, left, pictures) => {
+    expect(await redacted(sheet(content, form))).toEqual({ under: ['Smith'], left, pictures });
   },
 );

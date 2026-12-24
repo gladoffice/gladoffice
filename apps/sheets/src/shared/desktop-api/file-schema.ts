@@ -733,6 +733,8 @@ export const workbookFileSchema = z
     truncatedRows: z.number().int().positive().optional(),
     /// A CSV with data past Excel's last column, which was not opened.
     truncatedColumns: z.literal(true).optional(),
+    /// A text file with bytes that are not valid in this encoding, by its name.
+    invalidBytes: z.string().optional(),
     /// A CSV or TSV: the delimiter it opened with, and an ambiguous file's other reading
     /// (spreadsheet.md, CSV delimiter).
     textDelimiter: z.string().optional(),

@@ -6,9 +6,12 @@ import { zlibSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import { riffChunk, riffWebp, writeAnimatedWebp } from '@gladoffice/platform/animated-image'
 import { concat, encodePng, pngChunk } from '@gladoffice/platform/png'
+import { encodeIco } from '../src/formats/ico'
 import { lossesOf, toldBy } from '../src/formats/losses'
 import { pngLosses } from '../src/formats/png-info'
 import { decodePsd, encodePsd } from '../src/formats/psd'
+import { docFrom } from '../src/doc'
+import { install } from '../src/layers/model'
 import { ascii, avifFile, box, icc, jpegFile, page, tiffBlock } from './file-parts'
 import { solid } from './harness'
 
@@ -71,6 +74,24 @@ describe('lossesOf', () => {
     expect(await lossesOf(tiffBlock([page(4), page(2, 8, [[254, 4, 1]])]))).toEqual([])
   })
 
+  it('a GeoTIFF is named', () => {
+    const doubles = new Uint8Array(new Float64Array([10, 10, 0]).buffer)
+    expect(lossesOf(tiffBlock([page(4, 8, [[33550, 12, doubles]])]))).toEqual(['geo'])
+  })
+
+  it('an icon of several drawings is named and its sizes are told', () => {
+    const icon = (...sizes: number[]) =>
+      encodeIco(sizes.map((size) => ({ size, png: Uint8Array.of(1) })))
+    expect(toldBy(icon(24, 256, 16, 16))).toEqual({
+      loses: ['drawings'],
+      chosen: [['image/x-icon', { sizes: [16, 24, 256] }]],
+    })
+    expect(toldBy(icon(32))).toEqual({
+      loses: [],
+      chosen: [['image/x-icon', { sizes: [32] }]],
+    })
+  })
+
   it('a wide-gamut profile is named, sRGB is not', async () => {
     expect(await lossesOf(jpegFile({ icc: icc('p3') }))).toEqual(['colors'])
     expect(await lossesOf(jpegFile({ icc: icc('srgb') }))).toEqual([])
@@ -87,7 +108,7 @@ describe('lossesOf', () => {
 
 describe('a PSD', () => {
   const pixels = solid(4, 4, [10, 20, 30, 255])
-  const psd = (layer: Partial<PsdLayer>, more: Partial<Psd> = {}) =>
+  const read = (layer: Partial<PsdLayer>, more: Partial<Psd> = {}) =>
     decodePsd(
       writePsdUint8Array({
         width: 4,
@@ -96,7 +117,8 @@ describe('a PSD', () => {
         children: [{ name: 'a', top: 0, left: 0, imageData: pixels, ...layer }],
         ...more,
       }),
-    ).loses
+    )
+  const psd = (...of: Parameters<typeof read>) => read(...of).loses
 
   it('a PSD names what it loses, and our own PSD nothing', () => {
     expect(psd({})).toEqual([])
@@ -108,9 +130,8 @@ describe('a PSD', () => {
       showInDialog: true,
       size: { units: 'Pixels' as const, value: 3 },
     }
-    expect(psd({ effects: { satin } })).toEqual(['effects'])
-    // an effect that is switched off shows nothing
-    expect(psd({ effects: { satin: { ...satin, enabled: false } } })).toEqual([])
+    // kept (psd-kept.test.ts)
+    expect(psd({ effects: { satin } })).toEqual([])
     expect(
       psd(
         {},
@@ -159,35 +180,80 @@ describe('a PSD', () => {
     expect(decodePsd(ours).loses).toEqual([])
   })
 
-  it('a PSD names Fill opacity, Blend If, mask density and feather, and parts outside', () => {
-    expect(psd({ fillOpacity: 0.4 })).toEqual(['fill'])
-    expect(psd({ fillOpacity: 1 })).toEqual([])
-    const all = [0, 0, 255, 255]
-    const blendingRanges = (dest: number[], channel = all) => ({
-      compositeGrayBlendSource: all,
-      compositeGraphBlendDestinationRange: dest,
-      ranges: [{ sourceRange: all, destRange: channel }],
-    })
-    expect(psd({ blendingRanges: blendingRanges([120, 160, 255, 255]) })).toEqual(['blendIf'])
-    expect(psd({ blendingRanges: blendingRanges(all, [0, 0, 90, 90]) })).toEqual(['blendIf'])
+  const all = [0, 0, 255, 255]
+  const blendingRanges = (dest: number[], channel = all) => ({
+    compositeGrayBlendSource: all,
+    compositeGraphBlendDestinationRange: dest,
+    ranges: [{ sourceRange: all, destRange: channel }],
+  })
+  const mask = { top: 0, left: 0, right: 4, bottom: 4, defaultColor: 0, imageData: pixels }
+  /** what a layer opened from a PSD, copied when `copy`, gives once saved and read again */
+  const resaved = (layer: Partial<PsdLayer>, copy = false) => {
+    const { layers } = read(layer)
+    const doc = docFrom({ pixels, layers, type: '' }, 'Background')
+    if (doc.advanced) install(doc)
+    if (copy) doc.duplicateLayer(0)
+    const { layers: again, undrawn } = decodePsd(encodePsd(doc.layers, 4, 4, pixels))
+    expect(again.length).toBe(copy ? 2 : 1)
+    const { psdKept, mask: m } = again.at(-1)!
+    return { ...psdKept, ...m?.psdKept, undrawn }
+  }
+
+  it('a PSD keeps Fill opacity, Blend If, mask density and feather as they were', () => {
+    // a byte in the file: 102 of 255
+    expect(resaved({ fillOpacity: 0.4 })).toEqual({ fillOpacity: 0.4, undrawn: ['fill'] })
+    expect(resaved({ fillOpacity: 1 })).toEqual({ undrawn: [] })
+    for (const ranges of [
+      blendingRanges([120, 160, 255, 255]),
+      blendingRanges(all, [0, 0, 90, 90]),
+    ])
+      expect(resaved({ blendingRanges: ranges })).toEqual({
+        blendingRanges: ranges,
+        undrawn: ['blendIf'],
+      })
     // what Photoshop writes for a layer without Blend If
-    expect(psd({ blendingRanges: blendingRanges(all) })).toEqual([])
-    const mask = { top: 0, left: 0, right: 4, bottom: 4, defaultColor: 0, imageData: pixels }
-    expect(psd({ mask: { ...mask, userMaskDensity: 0.5 } })).toEqual(['maskEdges'])
-    expect(psd({ mask: { ...mask, userMaskFeather: 8 } })).toEqual(['maskEdges'])
-    expect(psd({ mask: { ...mask, userMaskDensity: 1, userMaskFeather: 0 } })).toEqual([])
+    expect(resaved({ blendingRanges: blendingRanges(all) })).toEqual({ undrawn: [] })
+    const soft = { userMaskDensity: 0.6, userMaskFeather: 8.5 }
+    const group = { imageData: undefined, children: [{ name: 'in', imageData: pixels }] }
+    for (const layer of [{ mask: { ...mask, ...soft }, fillOpacity: 0.4 }, { fillOpacity: 0.4 }])
+      expect(resaved(layer, true)).toEqual(resaved(layer))
+    expect(resaved({ mask: { ...mask, ...soft } })).toEqual({ ...soft, undrawn: ['maskEdges'] })
+    expect(resaved({ mask: { ...mask, userMaskDensity: 1, userMaskFeather: 0 } })).toEqual({
+      undrawn: [],
+    })
+    expect(read({ ...group, fillOpacity: 0.4 }).layers[1]!.psdKept).toEqual({ fillOpacity: 0.4 })
+    for (const layer of [{ fillOpacity: 0.4 }, { mask: { ...mask, ...soft } }])
+      expect(psd(layer)).toEqual([])
+  })
+
+  it('a layer merged into one with Fill opacity is saved as it was shown', () => {
+    const { layers } = read({ fillOpacity: 0.4 })
+    for (const blend of ['normal', 'multiply'] as const) {
+      const top = { name: 'top', visible: true, opacity: 1, pixels: solid(4, 4, [9, 9, 9, 255]) }
+      const doc = docFrom({ pixels, layers: [...layers, { ...top, blend }], type: '' }, '')
+      if (doc.advanced) install(doc)
+      doc.mergeDown(1)
+      expect([doc.layers.length, doc.layers[0]!.psdKept]).toEqual([1, undefined])
+      doc.undo()
+      expect(doc.layers[0]!.psdKept).toEqual({ fillOpacity: 0.4 })
+      doc.redo()
+      expect(doc.layers[0]!.psdKept).toBeUndefined()
+    }
+  })
+
+  it('a PSD names the Blend If and mask edges it cannot keep, and parts outside', () => {
+    // a greyscale file's ranges do not fit the RGB channels we write
+    expect(psd({ blendingRanges: blendingRanges([9, 9, 255, 255]) }, { colorMode: 1 })).toEqual([
+      'blendIf',
+    ])
+    expect(psd({ mask: { ...mask, vectorMaskFeather: 3 } })).toEqual(['maskEdges'])
+    expect(psd({ mask: { ...mask, fromVectorData: true, userMaskDensity: 0.6 } })).toEqual([
+      'maskEdges',
+    ])
     expect(psd({ left: -1 })).toEqual(['outside'])
     expect(psd({ top: 2 })).toEqual(['outside'])
     // nothing to see out there: no loss
     expect(psd({ left: 2, imageData: solid(4, 4, [0, 0, 0, 0]) })).toEqual([])
-    // a group's own settings count too
-    expect(
-      psd({
-        imageData: undefined,
-        children: [{ name: 'in', imageData: pixels }],
-        fillOpacity: 0.5,
-      }),
-    ).toEqual(['fill'])
   })
 
   it('a 16-bit PSD is named', () => {

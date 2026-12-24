@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Score assembly: source-order parts, staff-local voices and shared bar context. */
+import { cutText } from '@gladoffice/platform/cut-text'
 import {
   barTicks,
   defaultMaster,
@@ -7,6 +8,7 @@ import {
   defaultParams,
   eventPitches,
   sectionContexts,
+  loosePair,
   voiceEvents,
   voicesIn,
   type Bar,
@@ -26,6 +28,7 @@ import {
 } from './musicxml-keep'
 import { MAX_BARS, MAX_TRACKS, parseMusicFile, serialize } from '../file'
 import { applyImportMix } from './import-mix'
+import { parseKey, transposeChord } from '../theory'
 import { trackClef } from '../tracks'
 import { finishImportedLyrics } from '../lyric-versions'
 import type { ImportOptions, ImportResult, InterchangeNote } from './report'
@@ -214,7 +217,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
     meta: { title, ...readIdentification(root) },
     global: { bpm: 100, key: 'C major', timeSig: [4, 4] },
     seed: 1,
-    sections: [{ id: 'score', name: title.slice(0, 80), bars }],
+    sections: [{ id: 'score', name: cutText(title, 80), bars }],
     form: ['score'],
     tracks: [],
     master: defaultMaster(),
@@ -239,7 +242,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
         }
         const track: Track = {
           id: `track${doc.tracks.length + 1}`,
-          name: name.slice(0, 80),
+          name: cutText(name, 80),
           kind: 'notes',
           instrument: { preset, params: defaultParams(preset) },
           mix: defaultMix(),
@@ -285,7 +288,8 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
     let divisions = 1,
       meter: TimeSig = [4, 4],
       transpose = 0,
-      fifths = 0
+      fifths = 0,
+      concertKey = 'C major'
     /** staves whose text crescendo has dashes still running */
     const openDashes = new Set<string>()
     /** staves whose rit. or accel. has dashes still running */
@@ -433,7 +437,8 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
           }
           for (const key of children(node, 'key')) {
             // the score's key is the concert key: a transposing part's written key moves with it
-            addChange('key', readKey(key, r, concertShift(transpose)))
+            concertKey = readKey(key, r, concertShift(transpose))
+            addChange('key', concertKey)
             fifths = Math.max(-7, Math.min(7, Math.round(number(key, 'fifths'))))
           }
           for (const time of children(node, 'time')) {
@@ -582,7 +587,12 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
           const beat = Math.max(1, Math.min(meter[0], Math.round(rawBeat)))
           if (!close(rawBeat, beat))
             r('approximated', 'off-beat harmony rounded to nearest whole beat')
-          const symbol = readHarmony(node, r)
+          const written = readHarmony(node, r)
+          // the symbols move with the notes; an octave leaves them as written
+          const symbol =
+            written && transpose % 12
+              ? transposeChord(written, transpose, parseKey(concertKey)!)
+              : written
           if (symbol) {
             bar.chords ??= []
             const old = bar.chords.find((c) => c.beat === beat)
@@ -863,9 +873,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
       for (const voice of voicesIn(events)) {
         const own = voiceEvents(events, voice)
         own.forEach((event, i) => {
-          if (!event.trem?.pair) return
-          const next = own.slice(i + 1).find((n) => !n.grace)
-          if (next && next.pitch !== null && !next.trem?.pair) return
+          if (!loosePair(own, i)) return
           delete event.trem
           report.push({ kind: 'dropped', what: 'two-note tremolo without its second note' })
         })

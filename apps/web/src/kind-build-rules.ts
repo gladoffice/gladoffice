@@ -95,6 +95,10 @@ export const artboardWorkerParts: AfterOpenRule[] = [
 ]
 export const docsWorkers: WorkerOnUseRule[] = [
   { worker: /(?:^|\/)docx-build\.worker-[^/]+\.js$/, why: 'builds the .docx of a Save' },
+  {
+    worker: /(?:^|\/)(?:markup-worker|marked\.esm)-[^/]+\.js$/,
+    why: 'reads the Markdown or HTML of a paste, an opened or an inserted file',
+  },
 ]
 
 /** the .docx build worker's own lazy parts (`workerPartsOnUse`) */
@@ -163,6 +167,10 @@ export const artboardOnUse: AfterOpenRule[] = [
   {
     module: /\/packages\/artboard\/src\/export\/glad-package\.ts$/,
     why: 'the .glad worker every .glad and .pptx save goes through',
+  },
+  {
+    module: /\/packages\/artboard\/src\/export\/picture-metadata\.ts$/,
+    why: "what cuts the camera data of a photo's PowerPoint save and export, which fail without it",
   },
   fontEmbedding,
   colorField,

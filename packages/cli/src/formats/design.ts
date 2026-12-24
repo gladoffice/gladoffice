@@ -45,6 +45,7 @@ import { forEachModelSource, modelRefId } from '@gladoffice/artboard/template-ru
 import { CliError, EXIT, newerFormatError, unavailable, type Warning } from '../result'
 import { didYouMean } from '../suggest'
 import { isEmptyFolder, isGladFolder, readInput, realizedPath, writeChecked } from '../fs'
+import { warnRunning } from '../open-files'
 import {
   GLAD_LIMITS,
   readFolderInput,
@@ -262,8 +263,21 @@ export function assertNotOverNewer(notes: GladReadNotes, input: string, output: 
 }
 
 /** the design as a `.glad` file (the file carries no save time: design.md, Git-friendly) */
-export function serializeDesign(doc: ArtboardDocument): Promise<Uint8Array> {
-  return writeGlad(doc)
+export async function serializeDesign(doc: ArtboardDocument): Promise<Uint8Array> {
+  const notes = newNotes()
+  const bytes = await writeGlad(doc, undefined, notes)
+  warnLeftOut(notes)
+  return bytes
+}
+
+/** What the file cannot hold is said, never left out silently (design.md, Resets are named). */
+function warnLeftOut({ resets = [] }: GladReadNotes): void {
+  if (resets.length)
+    warnRunning({
+      code: 'value_reset',
+      message: `${resets.length} value(s) the .glad format cannot hold were reset or left out of the file, first: ${resets[0]}`,
+      suggestion: 'set a value inside its limits (guide design lists each field)',
+    })
 }
 
 /**
@@ -289,7 +303,10 @@ export async function saveDesign(
   folder: boolean,
 ): Promise<void> {
   if (!folder) return writeChecked(output, await serializeDesign(doc))
-  await writePackageFolder(output, await gladEntries(doc), GLAD_LIMITS, gladFolderFormat)
+  const notes = newNotes()
+  const entries = await gladEntries(doc, undefined, notes)
+  warnLeftOut(notes)
+  await writePackageFolder(output, entries, GLAD_LIMITS, gladFolderFormat)
 }
 
 // ── validation ─────────────────────────────────────────────────────────
@@ -356,7 +373,7 @@ export function scriptFontHint(messages: readonly string[]): string | undefined 
       family === c.fallback ? -1 : c.tags.findIndex((t) => tags.has(t))
     const families = [...FONT_SCRIPTS]
       .filter(([, tags]) => c.tags.some((t) => tags.has(t)))
-      .sort(([a, at], [b, bt]) => rank(a, at) - rank(b, bt) || a.localeCompare(b))
+      .sort(([a, at], [b, bt]) => rank(a, at) - rank(b, bt) || a.localeCompare(b, 'en'))
       .map(([family]) => family)
     const listed = families.slice(0, SCRIPT_FONTS_LISTED).join(', ')
     const more = families.length > SCRIPT_FONTS_LISTED ? ` (${families.length} in all)` : ''
@@ -509,7 +526,7 @@ function embedAssetPictures(entries: PackageFiles): void {
  * Embed each `asset:` picture from the first directory that has it. A missing picture
  * leaves an empty image frame or drops the background or fill that names it.
  */
-function inlineAssetPictures(doc: ArtboardDocument, dirs: AssetDir[]): string[] {
+function inlineAssetPictures(doc: Pick<ArtboardDocument, 'pages'>, dirs: AssetDir[]): string[] {
   const missingAssets: string[] = []
   const inline = (source: { src: string }): boolean => {
     if (!source.src.startsWith('asset:')) return true
@@ -526,7 +543,10 @@ function inlineAssetPictures(doc: ArtboardDocument, dirs: AssetDir[]): string[] 
   for (const p of doc.pages) {
     if (p.backgroundImage && !inline(p.backgroundImage)) delete p.backgroundImage
     forEachElement(p, (el) => {
-      if (el.type === 'image') inline(el)
+      const name = el.type === 'image' && el.src.replace(/^asset:/, '')
+      // the picture's library name, as the editor keeps it
+      if (el.type === 'image' && inline(el) && name && name !== el.src)
+        el.picture = el.pictureOrigin = name
       if (el.type === 'shape' && el.fillImage && !inline(el.fillImage)) delete el.fillImage
     })
   }
@@ -538,8 +558,10 @@ export function designFromTemplate(t: LoadedTemplate): {
   doc: ArtboardDocument
   missingAssets: string[]
 } {
-  const doc = docFromTemplate(t)
-  const missingAssets = inlineAssetPictures(doc, t.assetDirs)
+  // the pictures first: a sample's id is a print of what it holds
+  const { pages } = structuredClone({ pages: t.pages })
+  const missingAssets = inlineAssetPictures({ pages }, t.assetDirs)
+  const doc = docFromTemplate({ ...t, pages })
   // the library models (`model:<id>`) from the fetched model library, as the editor embeds
   // them (docs/spec/fly-through.md, 4.1); one that is not there is taken out
   const models = modelLibraryDir()

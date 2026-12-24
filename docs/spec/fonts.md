@@ -6,6 +6,16 @@ One font system for every editor (Docs, Sheets, Design, Website & App, Slides, P
 catalogue, one loader, one picker. A user sees the same fonts, in the same groups,
 wherever they choose a font.
 
+## Font names
+
+A document keeps any name a real font has ("Rock & Roll", "Hoefler Text's", "M+ 1p"): 1 to
+100 characters, but no control character and none of `" \ , : ; { } < >` (`FONT_FAMILY`,
+`isFontFamilyName` in `packages/artboard/src/text/runs.ts`), which would end a quoted name, split
+a font list or start markup. The ops, the reader and the published `.glad` schema take the same
+names; an op given a CSS list ("Inter, sans-serif") takes its first family. A style writes a name with `cssFamily` or `fontStack` (`@gladoffice/fonts/fallback`), which
+quote it, and markup escapes it. Acceptance (`glad-limits.test.ts`): `keeps the names fonts have,
+and refuses what is none`, `takes the first family of a list, and no colours past the last category`.
+
 ## Two groups
 
 Every font picker lists two groups, then the fonts the open document names that are in

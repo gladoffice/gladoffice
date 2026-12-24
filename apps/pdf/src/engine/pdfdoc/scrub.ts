@@ -33,6 +33,10 @@ export interface Scrub {
   xmp?: boolean;
 }
 
+/** This says nothing about the file; what is nested too deep is a file that cannot be read. */
+const outOfMemory = (error: unknown) =>
+  error instanceof RangeError && !/call stack/i.test(error.message);
+
 /** The words of a structure element that repeat its text, and what stands for a picture. */
 const REPEATS = ['ActualText', 'E', 'T'];
 const ALTERNATE = 'Alt';
@@ -79,7 +83,8 @@ function dropUndrawn(pdf: CanonicalPdf, readable: CanonicalPdf, removed: Set<num
       const drawing = decodeFormContent(readable, readable.object(num));
       // PDF's own white space: \s also holds A0, a byte of many letters in UTF-8
       return new Set(drawing.match(/\/[^\0\t\n\f\r ()<>[\]{}/%]+/g)?.map(name));
-    } catch {
+    } catch (error) {
+      if (outOfMemory(error)) throw error;
       return null;
     }
   };
@@ -186,7 +191,7 @@ export function withoutDeleted(
       mutate: (pdf) => scrubCopies(pdf, scrub, out, readable),
     });
   } catch (error) {
-    if (removed) throw error;
+    if (removed || outOfMemory(error)) throw error;
     return bytes;
   }
 }

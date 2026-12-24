@@ -2,7 +2,7 @@
 <script lang="ts">
   import { ChevronDown, ChevronUp, Columns2, Lock, Moon, ShieldCheck } from 'lucide';
   import { platformShortcuts, type Lang } from '@gladoffice/i18n';
-  import { typedNumber } from '@gladoffice/i18n/digits';
+  import { typedNumber } from '@gladoffice/platform/digits';
   import ZoomGroup from '@gladoffice/ui/svelte/ZoomGroup.svelte';
   import ShortcutsButton from '@gladoffice/ui/svelte/ShortcutsButton.svelte';
   import { isSigned } from '@/app/document/saveDocument';

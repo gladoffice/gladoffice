@@ -124,21 +124,37 @@ right-click`.
   closed meanwhile stops the reading (`EditorContext.closed`) and shows no notice. Kept markup is
   measured in one hidden, unanimated copy per file, so two files opened together do not disturb each
   other. The canvas then first draws 500 layers of the whole drawing,
-  whatever groups they are in, then half as many more a turn, in drawing order, until it is whole
+  whatever groups they are in, then in drawing order, until it is whole, as many more a turn as the
+  time the last one took lets fit in 100 ms: 250 at least, half as many again as the last at most
   (`CanvasStage/first-draw.svelte.ts`). A layer added meanwhile, and every change after it or
   in a smaller drawing, draws at once. The model, the Layers panel, undo, saving and exports have
   every layer from the first step; the drawing ends the same. A file saved by this editor is
   checked against its model (`markupDiffers`) in one task, not split. Acceptance:
   `a long layer list: drawn in steps, in order, then whole`, `many short groups: drawn in steps,
 in order, then whole`, `an edit and its undo during the first draw show at once, and the rest
-still comes`, `a layer added after the first draw shows at once`
-  (`CanvasStage.first-draw.test.ts`), `the import parses the markup once`, `a file read in slices
+still comes`, `a turn that took long is not followed by a larger one`, `a layer added after the
+first draw shows at once` (`CanvasStage.first-draw.test.ts`), `the import parses the markup once`, `a file read in slices
 is the same drawing, two at once too, and the page gets turns` (`io/svg-file.test.ts`), `a file
 still being read has no editor yet, and none that shows a part of it`, `a tab closed while its file is read stops the
 reading and shows no notice` (`mount.test.ts`), `two drawings imported in turn are each mounted once,
 still, and one stopped leaves none` (`utils/svg-measure.test.ts`); E2E
   (`e2e/web/large-open.spec.ts`): `a large SVG opens whole in the SVG Vector editor and as a
 picture`, `large SVGs opened together, one closed while it loads, open whole`.
+- **Deep nesting:** the import, the canvas and the exports recurse, and Chromium's canvas fails
+  first: it draws 130 levels, not 140 (Firefox 200, WebKit 400; the root and the shape counted). The
+  limit is less than half of that, 50 levels (`MAX_LEVELS`, `model/levels.ts`). Deeper markup is refused with a
+  sentence, in the app, Code mode, the assistant and the CLI, and so is a Lottie file. An edit that
+  nests a drawing deeper than the limit (Group, a move into a group, paste, an asset, an op) is
+  refused with the same sentence and changes nothing. A deeper drawing an earlier version saved still
+  opens from its model and can be edited, only not nested deeper. Tests:
+  `groups nested as deep as an import reads open and save, one more is refused with a sentence`
+  (`io/svg-file.test.ts`), `groups nested 2,000 deep are refused with a sentence` (`mount.test.ts`),
+  `a group past the nesting limit is refused with a sentence, however it is made`,
+  `a drawing already past the nesting limit is still edited, only not deepened`
+  (`store/structure-commands.test.ts`),
+  `group past the nesting limit is rejected with the sentence of the import`
+  (`agent/svg-ops.test.ts`), `an SVG nested as deep as the limit opens, a deeper one says why not`
+  (`e2e/web/large-open.spec.ts`).
 - **State:** all editor state is per instance (several SVG tabs at once), created by
   `mountEditor` and released by `dispose()`: no module-level stores, window listeners or
   timers outlive a tab.
@@ -356,9 +372,16 @@ frame onto the page`). Dropping them is no stripping: no notice;
     attribute, or one whose `values`/`to`/`from`/`by` hold `javascript:` or a remote
     `url(…)`;
   - CSS (`<style>`, `style=""`, the kept stylesheet): `@keyframes`, `animation` and
-    every other rule stay; `@import`, `url(…)` to anything but a fragment or an embedded
-    picture, `image-set()`, `expression()`, `behavior` and `-moz-binding` go, CSS escapes
-    read first. A rule the importer consumes (a simple selector) writes onto the elements
+    every other rule stay; `@import`, `url(…)` and `src(…)` to anything but a fragment or an
+    embedded picture or font, `image-set()`, `expression()`, `behavior` and `-moz-binding` go. Every
+    `url(` and `src(` is judged by what follows it, wherever it stands and whether it closes; escaped
+    letters are read first, and an address with any other escape at its start goes (`no outside
+address stays unsaid in CSS`). An embedded font is `data:font/…`, `data:application/font-…` or
+    `data:application/x-font-…`, as Excalidraw and the Optimized export
+    with Embed fonts write it (`an embedded font keeps its bytes through an edit and a Save`,
+    `io/svg-import-safety.test.ts`; `svg apply keeps the bytes of an embedded font`, the CLI's
+    `svg.test.ts`). What goes from the kept stylesheet has its own notice, "Parts of the stylesheet
+    that load from outside the file, such as a linked font, were removed." A rule the importer consumes (a simple selector) writes onto the elements
     only the declarations that work as attributes: SVG 2's presentation attributes (but
     `transform-origin`, which pairs with `transform-box`), `mix-blend-mode` (the blend mode)
     and custom properties. Every other declaration (`animation`, `-webkit-animation`,
@@ -528,7 +551,12 @@ Undo brings it back`.
   in sight.
 - Shapes: rectangle, ellipse, line, polygon, path (pen and node editing), text, image,
   groups; fill (solid, linear or radial gradient), stroke, opacity, transforms; align; layers with
-  lock and hide; undo and redo per tab. A disabled Add node (Node tool) says how to add a
+  lock and hide; undo and redo per tab, after which layers and keys that are gone are no longer
+  selected (`store/history.test.ts`: `undo and redo leave no layer selected that is gone`), nor the points of a
+  path that has more or fewer; undo and redo never make a step, so with the Node tool a shape they
+  leave selected becomes a path only when it or the tool is chosen again
+  (`hooks/node-tool.test.ts`: `undo and redo drop the selected points of a path whose points
+changed`, `undo with the Node tool makes no step, so Redo brings every layer back`). A disabled Add node (Node tool) says how to add a
   point: "Double-click the path to add a point".
 - **Shape handles** (owner decision, 2026-12-04; Inkscape's rectangle and ellipse handles):
   when exactly one rectangle or ellipse is selected, with the Select tool and with the Node
@@ -795,7 +823,10 @@ for a batch or a guide that needs it`.
   (`application/x-gladoffice-svg-layers`) through Design's own `markCopy`, and a paste takes the
   layers only while it holds that id or nothing; anything copied elsewhere since wins. Where the
   clipboard could not be marked, the layers paste. The menu's Paste follows Design's rule where
-  it may not read the clipboard: it names the keys, and only the apps paste the layers.
+  it may not read the clipboard: it names the keys, and only the apps paste the layers. In the
+  desktop app, which reads it for that click, Paste is on with nothing copied here
+  (`MenuBar.svelte.test.ts`: `Paste waits for a copy made here, but in the desktop app, which may
+read the clipboard`).
   Acceptance (`store/clipboard.test.ts`): `layers cut in a
 drawing that is closed paste into another, 10 units further each time`, `a layer copied out
 of a group pastes on top of a drawing without that group`, `a pattern fill pastes into another
@@ -867,7 +898,7 @@ another drawing with their pattern`.
   - `a picture dropped on the canvas is placed at the drop point`
   - `Ctrl+V pastes a picture when no shapes are copied`
   - `a picture copied elsewhere after shapes pastes as the picture, also in another drawing`
-  - `shapes paste where the clipboard could not be marked, and in the desktop app from the menu`
+  - `shapes paste where the clipboard could not be marked, and in an app that may not read it from the menu`
   - `Edit › Paste names the keys where the clipboard may not be read, and pastes no older shapes`
   - `a picture that cannot be read shows a toast`
 - **Context menu:** a right-click on a layer row or on a shape on the canvas opens the same
@@ -1523,6 +1554,9 @@ never name the tracing library or any other tracer.
   beside them; **Find the best settings** (with Ignore background › Subject it scores only
   the subject, `scores only the subject when Ignore background is Subject`); Cancel and Trace. A settings change re-traces
   after a short pause. Cancel (button, ×, Escape, scrim) terminates the worker at once.
+  A worker that cannot load says that the trace failed, also when its error comes before the
+  first request (`a trace worker that cannot load is told before the first request`,
+  `packages/trace-wasm/tests/client-error.test.ts`).
   When the picture is larger than the Quality limit, the dialog says it traces a scaled
   copy (`trace.scaled`). Above the node warning limit it says so before Trace
   (`trace.manyNodes`).

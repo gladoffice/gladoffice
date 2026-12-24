@@ -258,6 +258,7 @@ export default {
   lossAsks:
     'Beim ersten Speichern wird nach dem Speicherort gefragt, sodass das Original unverändert bleiben kann.',
   lossPages: 'weitere Seiten',
+  lossDrawings: 'die separaten Zeichnungen der Symbolgrößen',
   lossFrames: 'Animation',
   lossLayers: 'Photoshop-Ebenen',
   lossBits: 'mehr als 8 Bit pro Kanal',
@@ -272,13 +273,23 @@ export default {
   lossMaskEdges: 'Dichte und weiche Kante von Masken',
   lossOutside: 'Ebenenteile außerhalb des Bildes',
   lossAdjustments: 'einige Einstellungs- und Füllebenen',
+  lossAdjustmentParts: 'einige Optionen von Einstellungsebenen',
+  lossKnockout: 'Aussparung',
+  lossArtboards: 'Zeichenflächen',
+  lossArtboardsMoved:
+    'Beim Zuschneiden, Drehen, Spiegeln oder Ändern der Bildgröße werden die Zeichenflächen entfernt.',
   lossGuides: 'Hilfslinien',
   lossChannels: 'Alphakanäle',
   lossPaths: 'gespeicherte Pfade',
   lossComps: 'Ebenenkompositionen',
+  lossGeo: 'die Position auf der Karte (GeoTIFF)',
   lossMotion: 'das Video des Bewegungsfotos',
+  lossUndrawn:
+    'Das Bild wird ohne Folgendes angezeigt, beim Speichern als PSD bleibt es aber erhalten: {items}.',
   lossHdr:
     'Beim Speichern wird die HDR-Verstärkungskarte weggelassen, sodass das Foto auf einem HDR-Bildschirm weniger hell wirkt.',
+  restoredFlat:
+    'Aus einer Wiederherstellungskopie wiederhergestellt. Diese Einstellungsebenen sind jetzt Pixel: {layers}',
   lossColors:
     'Farben außerhalb von sRGB wurden in sRGB konvertiert; beim Speichern werden die konvertierten Farben geschrieben.',
 } satisfies Record<keyof typeof en, string>

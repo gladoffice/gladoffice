@@ -21,15 +21,10 @@
  * text and XObjects entirely. What is left reproduces the exact state each
  * `sh` was drawn in, and paints nothing else.
  */
-import { deflate, fromLatin1, toLatin1 } from '@/engine/text/pdfdoc/bytes';
-import { PATH_PAINTING, parseOps, TEXT_SHOWING } from '@/engine/text/pdfdoc/contentOps';
-import { RawPdf, spliceValue } from '@/engine/text/pdfdoc/raw';
-import {
-  appendRevision,
-  plainObject,
-  streamObject,
-  type RevisionObject,
-} from '@/engine/text/pdfdoc/revision';
+import { deflate, fromLatin1, toLatin1 } from '../bytes';
+import { PATH_PAINTING, parseOps, TEXT_SHOWING } from '../contentOps';
+import { RawPdf, spliceValue } from '../raw';
+import { appendRevision, plainObject, streamObject, type RevisionObject } from '../revision';
 
 const MARKED_CONTENT = new Set(['BDC', 'BMC', 'EMC', 'MP', 'DP']);
 

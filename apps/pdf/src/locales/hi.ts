@@ -6,6 +6,8 @@ export default {
   'app.largeFile':
     '"{name}" एक बड़ी फ़ाइल है ({size} MB). इसे खोलने और संपादित करने में समय लग सकता है.',
   'app.saveFailed': 'PDF सहेजा नहीं जा सका. आपके संपादन अभी भी खुले हैं.',
+  'app.signedSaveKeeps':
+    'हस्ताक्षरित PDF में केवल जोड़ा जाता है: हस्ताक्षर के बाद आपने जो हटाया, वह अब भी फ़ाइल में है.',
   'app.signedSaveUndo':
     'हस्ताक्षरित PDF के नए संस्करण के रूप में सहेजा गया. सहेजने से पहले किए गए टेक्स्ट और छवियों के संपादन अब पूर्ववत नहीं किए जा सकते.',
   'welcome.open': 'PDF खोलें',
@@ -71,7 +73,7 @@ export default {
   'ribbon.convert.toPowerPoint': 'PowerPoint में',
   'ribbon.convert.toImages': 'छवियों में',
   'ribbon.convert.toText': 'टेक्स्ट में',
-  'ribbon.convert.ocr': 'Recognize text',
+  'ribbon.convert.ocr': 'टेक्स्ट पहचानें',
   'ribbon.convert.extractImages': 'छवियाँ निकालें',
   'ribbon.convert.extractText': 'टेक्स्ट निकालें',
   'ribbon.review.highlight': 'हाइलाइट',
@@ -385,7 +387,7 @@ export default {
   'dialogs.applyRedactions.submit': 'लागू करें',
   'dialogs.applyRedactions.done': '{count} रिडैक्शन लागू किए गए.',
   'dialogs.applyRedactions.pictures':
-    'छवियों में बदला गया, क्योंकि वहाँ कोई चिह्न सादे टेक्स्ट और रेखाओं से अधिक को छूता है: पृष्ठ {pages}',
+    'छवियों में बदला गया, क्योंकि छिपा टेक्स्ट या सादे टेक्स्ट और रेखाओं से अधिक कुछ हटाना ज़रूरी था (“टेक्स्ट पहचानें” से वे फिर खोजने योग्य हो जाते हैं): पृष्ठ {pages}',
   'dialogs.applyRedactions.removed': 'फ़ॉर्म फ़ील्ड और टिप्पणियाँ भी हटाई गईं: {items}',
   'dialogs.applyRedactions.elsewhere': 'रिडैक्ट किया गया टेक्स्ट अब भी यहाँ मौजूद है: {places}',
   'dialogs.applyRedactions.unsearched': 'इनमें खोज नहीं की गई: {places}',
@@ -672,6 +674,8 @@ export default {
   'protect.certifyHint': 'दस्तावेज़ को प्रमाणित करें और आगे के बदलाव प्रतिबंधित करें.',
   'protect.redactTextHint': 'रिडैक्शन के लिए चिह्नित करने हेतु टेक्स्ट पर खींचें.',
   'protect.redactAreaHint': 'रिडैक्शन के लिए क्षेत्र चिह्नित करने हेतु बॉक्स खींचें.',
+  'protect.redactScan':
+    'इस पृष्ठ का टेक्स्ट छिपा हुआ है या किसी चित्र के नीचे है, इसलिए यहाँ “टेक्स्ट चिह्नित करें” का उपयोग नहीं किया जा सकता. “क्षेत्र चिह्नित करें” का उपयोग करें और शब्दों के ऊपर एक बॉक्स बनाएँ.',
   'signatures.none': 'इस दस्तावेज़ में कोई डिजिटल हस्ताक्षर नहीं है.',
   'signatures.status.valid': 'हस्ताक्षर मान्य',
   'signatures.status.modified': 'हस्ताक्षर के बाद दस्तावेज़ बदला गया',

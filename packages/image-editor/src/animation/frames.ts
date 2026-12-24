@@ -16,7 +16,8 @@ export const MAX_DELAY = 60_000
 export const MAX_PLAYS = 100
 
 /** the fields the frame helpers read, so they work on the document's layers and on a file's */
-type Stacked = Pick<Layer, 'visible'> & Partial<Pick<Layer, 'id' | 'parent' | 'kind' | 'anim' | 'delay'>>
+type Stacked = Pick<Layer, 'visible'> &
+  Partial<Pick<Layer, 'id' | 'parent' | 'kind' | 'anim' | 'delay'>>
 
 /** the animation's Frames group, if the picture is an animation */
 export const framesGroup = <L extends Stacked>(layers: readonly L[]): L | undefined =>
@@ -35,7 +36,8 @@ export function framesOf<L extends Stacked>(layers: readonly L[]): L[] {
 export const delayOf = (frame: Pick<Layer, 'delay'>): number => frame.delay ?? DEFAULT_DELAY
 
 /** a delay kept inside 10 ms to 60 s, in whole ms */
-export const clampDelay = (ms: number): number => Math.round(Math.min(MAX_DELAY, Math.max(MIN_DELAY, ms || DEFAULT_DELAY)))
+export const clampDelay = (ms: number): number =>
+  Math.round(Math.min(MAX_DELAY, Math.max(MIN_DELAY, ms || DEFAULT_DELAY)))
 
 /**
  * the layers as they look with `shown` as the only frame: the shared layers as they are and
@@ -48,10 +50,14 @@ export function frameView<L extends Stacked>(layers: readonly L[], shown: L | un
 }
 
 /** the frame `layer` is, or is inside (a frame may be a group); undefined for a shared layer */
-export function frameOfLayer<L extends Stacked>(layers: readonly L[], layer: L | undefined): L | undefined {
+export function frameOfLayer<L extends Stacked>(
+  layers: readonly L[],
+  layer: L | undefined,
+): L | undefined {
   const frames = new Set(framesOf(layers))
   const byId = new Map(layers.map((l) => [l.id, l]))
-  for (let at = layer; at; at = at.parent === undefined ? undefined : byId.get(at.parent)) if (frames.has(at)) return at
+  for (let at = layer; at; at = at.parent === undefined ? undefined : byId.get(at.parent))
+    if (frames.has(at)) return at
   return undefined
 }
 
@@ -71,14 +77,31 @@ export function framePictures<L extends Stacked>(
 }
 
 /** the file's frames (each the whole picture) as a Frames group to open: the frames, then the group */
-export function asFramesGroup<L extends { name: string; visible: boolean; opacity: number; pixels: Pixels; delay?: number }>(
+export function asFramesGroup<
+  L extends { name: string; visible: boolean; opacity: number; pixels: Pixels; delay?: number },
+>(
   frames: L[],
   loop: number,
-): (L & { parent?: number; id?: number; kind?: 'group'; anim?: { loop: number }; folded?: boolean })[] {
+): (L & {
+  parent?: number
+  id?: number
+  kind?: 'group'
+  anim?: { loop: number }
+  folded?: boolean
+})[] {
   const id = -1
   return [
     ...frames.map((f) => ({ ...f, parent: id })),
-    { name: 'Frames', visible: true, opacity: 1, pixels: blank(0, 0), id, kind: 'group' as const, anim: { loop }, folded: true } as unknown as L & {
+    {
+      name: 'Frames',
+      visible: true,
+      opacity: 1,
+      pixels: blank(0, 0),
+      id,
+      kind: 'group' as const,
+      anim: { loop },
+      folded: true,
+    } as unknown as L & {
       id: number
       kind: 'group'
       anim: { loop: number }
@@ -106,7 +129,12 @@ export function makeAnimation(doc: PictureDoc, name = 'Frames'): void {
   if (!frames.length) return
   const active = doc.layers[doc.active]
   restructure(doc, 'makeAnimation', () => {
-    const group: Layer = { ...makeLayer(blank(0, 0), name), kind: 'group', anim: { loop: 0 }, folded: true }
+    const group: Layer = {
+      ...makeLayer(blank(0, 0), name),
+      kind: 'group',
+      anim: { loop: 0 },
+      folded: true,
+    }
     for (const f of frames) f.parent = group.id
     const rest = doc.layers.filter((l) => !frames.includes(l))
     doc.layers = [...frames, group, ...rest]
@@ -154,7 +182,11 @@ export function setLoop(doc: PictureDoc, plays: number): void {
 /** the frames in a new play order (`order`: every frame once); a frame that is a group moves with its layers */
 export function reorderFrames(doc: PictureDoc, order: readonly Layer[]): void {
   const frames = framesOf(doc.layers)
-  if (order.length !== frames.length || new Set(order).size !== frames.length || order.some((f) => !frames.includes(f)))
+  if (
+    order.length !== frames.length ||
+    new Set(order).size !== frames.length ||
+    order.some((f) => !frames.includes(f))
+  )
     throw new Error('reorderFrames needs every frame once')
   if (order.every((f, i) => f === frames[i])) return
   const active = doc.layers[doc.active]
@@ -181,23 +213,27 @@ export function moveFrame(doc: PictureDoc, from: number, to: number): void {
 }
 
 /** Add frame: a copy of `frame` (a pixel frame) right after it, with its delay, which becomes the active layer */
-export function addFrame(doc: PictureDoc, frame: Layer, label: Key = 'addFrame'): Layer | undefined {
+export function addFrame(
+  doc: PictureDoc,
+  frame: Layer,
+  label: Key = 'addFrame',
+): Layer | undefined {
   if (!framesOf(doc.layers).includes(frame) || frame.kind) return undefined
   const copy: Layer = { ...frame, ...makeLayer(clone(frame.pixels), frame.name) }
   copy.visible = frame.visible
   copy.opacity = frame.opacity
-  if (frame.mask) copy.mask = { ...makeLayer(clone(frame.mask.pixels), ''), visible: frame.mask.visible }
-  restructure(
-    doc,
-    label,
-    () => {
-      const at = doc.layers.indexOf(frame) + 1
-      doc.layers.splice(at, 0, copy)
-      doc.active = at
-      doc.target = 'pixels'
-    },
-    copy.pixels.data.byteLength,
-  )
+  if (frame.mask)
+    copy.mask = {
+      ...frame.mask,
+      ...makeLayer(clone(frame.mask.pixels), ''),
+      visible: frame.mask.visible,
+    }
+  restructure(doc, label, () => {
+    const at = doc.layers.indexOf(frame) + 1
+    doc.layers.splice(at, 0, copy)
+    doc.active = at
+    doc.target = 'pixels'
+  })
   return copy
 }
 

@@ -5,6 +5,7 @@ export default {
   'app.untitled': 'ללא שם.pdf',
   'app.largeFile': '“{name}” הוא קובץ גדול ({size} MB). פתיחה ועריכה שלו עשויות להיות איטיות.',
   'app.saveFailed': 'לא ניתן היה לשמור את ה-PDF. העריכות שלך עדיין פתוחות.',
+  'app.signedSaveKeeps': 'ל-PDF חתום אפשר רק להוסיף: מה שמחקתם מאז החתימה עדיין נמצא בקובץ.',
   'app.signedSaveUndo':
     'נשמר כגרסה חדשה של ה-PDF החתום. לא ניתן עוד לבטל עריכות טקסט ותמונות שבוצעו לפני השמירה.',
   'welcome.open': 'פתח PDF',
@@ -70,7 +71,7 @@ export default {
   'ribbon.convert.toPowerPoint': 'אל PowerPoint',
   'ribbon.convert.toImages': 'אל תמונות',
   'ribbon.convert.toText': 'אל טקסט',
-  'ribbon.convert.ocr': 'Recognize text',
+  'ribbon.convert.ocr': 'זיהוי טקסט',
   'ribbon.convert.extractImages': 'חילוץ תמונות',
   'ribbon.convert.extractText': 'חילוץ טקסט',
   'ribbon.review.highlight': 'הדגשה',
@@ -380,7 +381,7 @@ export default {
   'dialogs.applyRedactions.submit': 'החל',
   'dialogs.applyRedactions.done': '{count} השחרות הוחלו.',
   'dialogs.applyRedactions.pictures':
-    'הומר לתמונות, כי סימון שם נוגע ביותר מטקסט רגיל וקווים: עמודים: {pages}',
+    'הומר לתמונות, כי היה צריך להסיר טקסט מוסתר או יותר מטקסט רגיל וקווים („זיהוי טקסט” מאפשר לחפש בהם שוב): עמודים: {pages}',
   'dialogs.applyRedactions.removed': 'הוסרו גם שדות טפסים והערות: {items}',
   'dialogs.applyRedactions.elsewhere': 'הטקסט שהושחר עדיין מופיע ב: {places}',
   'dialogs.applyRedactions.unsearched': 'לא נערך חיפוש במקומות הבאים: {places}',
@@ -661,6 +662,8 @@ export default {
   'protect.certifyHint': 'אשר את המסמך והגבל שינויים עתידיים.',
   'protect.redactTextHint': 'גרור על פני טקסט כדי לסמן אותו להשחרה.',
   'protect.redactAreaHint': 'גרור תיבה כדי לסמן אזור להשחרה.',
+  'protect.redactScan':
+    'הטקסט בעמוד הזה מוסתר או נמצא מתחת לתמונה, ולכן אי אפשר להשתמש כאן ב„סימון טקסט”. השתמשו ב„סימון אזור” וציירו תיבה מעל המילים.',
   'signatures.none': 'במסמך זה אין חתימות דיגיטליות.',
   'signatures.status.valid': 'החתימה תקפה',
   'signatures.status.modified': 'המסמך שונה לאחר החתימה',

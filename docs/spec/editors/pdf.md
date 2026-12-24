@@ -115,23 +115,165 @@ count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`
     client (`worker-client.ts`) and its script are not in the opening: they load then, and
     the idle preload fetches them as a likely part (`likelyAfterOpen` in the PDF
     `kindBuild` entry, `apps/web/src/shell-registry.ts`); the client shares the `pdf-idle`
-    chunk with the font subsetter, PDF's other likely part (`apps/web/config/shared-helpers.ts`,
-    `pdfIdle`), so it is no request of its own. A worker that
+    chunk with the client of the worker that finishes saves (`apps/web/config/shared-helpers.ts`,
+    `pdfIdle`), and with nothing that another editor loads. A worker that
     fails, a copy that does not open, or an engine without workers leaves drawing and
     searching on the page thread. Closing the document stops the worker.
   - **Operations and recovery copies.** After an operation (and after undo or redo) the
     worker reopens the result and draws every visible page and thumbnail again, so that
     repaint no longer runs on the page thread. The recovery copy of a document with no
     edit-mode change in place hands over the stored bytes and serializes nothing (as
-    before); one with such changes serializes through the text editor on the page thread.
-    The operation itself (its working copy, its change, its `FPDF_SaveAsCopy`) and the
-    store's reopen of the result stay on the page thread: an operation is code that runs
-    on the page's engine (about 50 call sites, from page tools to form scripts and AI
-    tools), and its bytes can come only from the instance it changed. Moving them needs
-    operations described as data the worker can apply; not done (measured in Node on a
-    41 MB scanned PDF: open 126 ms, save 532 ms, reopen 30 ms; on 160 text pages: save
-    62 ms, reading the page sizes 60 to 80 ms).
-  - Acceptance: `the PDFium mirror renders, searches and rasterizes a copy opened from
+    before).
+  - **What a save costs** (2026-12-24). PDFium writes into a buffer of ours, block by block
+    (`write.ts`): its own file writer doubled in WASM memory that is never given back (1.9 GB
+    for a 300 MB file, now 0.6 GB). A save takes the document again of that memory, and about
+    three times its largest stream, which PDFium copies as it writes: 28 MB for 24 MB in 48
+    pictures, 92 MB for one picture of 24 MB (143 MB before). The clean-up reads only the text
+    around the streams (`compact.ts`), in Node and the CLI too.
+  - **Saves are finished in a worker** (2026-12-24). Only PDFium's write needs the page's
+    instance. What follows, our own additions and taking out what was deleted, is bytes and
+    plain data in, bytes out (`finish-save.ts`), and runs in a worker without PDFium for a Save, a
+    recovery copy, an edit-mode save and an operation of 512 KB or more
+    (`app/document/finishedSave.ts`). Apply redactions still finishes its save on the page. The
+    bytes are moved, so at 300 MB the worker holds what PDFium wrote and the result, and the page
+    no further copy.
+    - The document and its revision are read in one step; an edit made while the worker
+      finishes is a later revision, and an operation or undo it overtakes gives way to it.
+    - **One after the other** (`app/document/turns.ts`): an operation now lasts many tasks, so
+      other requests arrive while it is open. An operation, an undo or a redo holds the document
+      until it is through. A Save asked for meanwhile waits and has its result, however long that
+      takes (it tells the shell that it is waiting); an undo or redo
+      waits for another one; everything else that needs the document (a second operation, print,
+      export, an assistant's operation) is refused as busy, under the overlay. A recovery copy
+      does not wait: it is the document before the operation, whose change is a later revision.
+      A Save asked for first is written without the operation, which stays unsaved. Bytes that no
+      operation made (those of a finished save, which the document is opened from again, and edit
+      mode's repairs) go in only when no operation, print or export is open, and never when the
+      document has changed since; they hold the document too while they are opened, which is one
+      task in the browser. Closing the tab asks while the overlay shows, as before.
+    - **Typed text goes first.** An operation, an undo or a redo leaves the text being typed (a
+      form field, a text box, a note, a reply, a property, a bookmark's name; a word an input
+      method composes ends as it stands), waits until the document has it, and only then holds
+      the document. From there to its end, given up or failed too, the editor is `inert` under
+      the overlay, whose Cancel is outside it, and then the focus goes back where it was. So no
+      text comes in the middle, and a text's page and index are those it was typed at. The pages
+      do not scroll meanwhile, as the overlay covers them.
+    - The commit of a typed text leaves the editor open and shows no overlay, as tabbing through a
+      form must stay quick and the press that left the text must arrive. Texts are put in one
+      after the other and are never refused: one left under the overlay of a print or an export
+      waits for its end. When another file is open by then it goes nowhere. A text that could not
+      be put in does not keep a Save back, except a value refused with a message. A refused value
+      shows its message and an operation goes on without it.
+    - A print or an export asked for while a typed text goes in waits for it, then takes the
+      document. A dialog opened meanwhile names the open file (`sourceGeneration`), never its
+      document: that is taken when Apply is pressed, as the text's commit replaces it.
+    - A worker that fails, cannot start or gives no answer for 60 s, its loading included (a
+      browser short of memory can end one without a word), leaves the clean-up to the page, from
+      a new write: it is never skipped. After one that gave no answer, the page finishes the later
+      saves of the session at once. When the page cannot do it either, as it is short of memory,
+      the save fails with its message, before anything is written: the file on disk is as it was
+      and the tab stays unsaved.
+    - Recovery copies have a worker of their own, so a Save never waits behind one, and
+      `stopRecoveryCopy` ends the one being made.
+    - An undo that also keeps edits undone in edit mode writes those on the page.
+  - **Operations by name** (`app/document/operations.ts`, `workerOperation.ts`): Rotate, Reorder with
+    Reverse, Crop, Paper size, Duplicate, Flatten forms, N-up and the grid split run whole in the
+    PDFium worker for a document of 512 KB or more, and Insert from files for any, as what is
+    inserted can be large: bytes, password and plain arguments in, finished bytes out. The page
+    copies the document's bytes for it and opens the result. The worker and the page run the same
+    function, so the bytes are the same, but for what every write makes anew: half of the file ID,
+    the ciphers' first blocks and the date of a document that is created.
+    - The operation holds the document as any other, is one step to undo, and what the worker sends
+      is dropped when the document was closed or replaced meanwhile. Pages are drawn by the same
+      worker, so a drawing asked for meanwhile waits for the operation, under its overlay.
+    - What the worker refuses is done again on the page, which words the refusal, unless memory ran
+      out: that ends every operation with its message. A worker that fails
+      or gives no answer for 60 s leaves the operation to the page, which then draws and works alone
+      until the file is closed.
+    - N-up and the grid split have 5 minutes and Cancel. After the limit, an error in the worker or
+      its death they end with a message and are not begun on the page, which they would freeze; nor
+      is the next one. A new worker takes the place of one that Cancel, the limit or a failure
+      ended, also when another operation lost it. The page does them only where no worker's script
+      can run at all, and for a document under 512 KB. An assistant's N-up still runs there.
+    - Memory for a 300 MB file: the worker's PDFium grows from 353 MB to 972 MB for Rotate, and to
+      1.5 GB for every page duplicated and as large a file inserted, as it holds the copy it draws,
+      the operation's and what it writes; the page's stays at 880 MB, where Rotate done there took
+      it to 1,173 MB. PDFium gives nothing back, so each next version of a file of 100 MB or more is
+      opened by a new worker. N-up and the grid split change no document: what they took stays with
+      the worker until the next change or the closing.
+  - **What stays on the page:** the other operations: their working copy, their change and PDFium's
+    write. Thread time of the page in ms, in Node on a machine at load 30 to 50, without the
+    clean-up, for a 50 MB scan of 100 pages and for 2,000 pages of text (5 MB):
+
+    | Operation, now in the worker   | 50 MB: before, now | 2,000 pages: before, now |
+    | ------------------------------ | ------------------ | ------------------------ |
+    | N-up, two on a sheet           | 383, 47            | 60,141, 1                |
+    | Grid split into four           | 463, 36            | 17,431, 1                |
+    | Flatten forms                  | 296, 38            | 2,065, 64                |
+    | Paper size                     | 138, 40            | 1,935, 62                |
+    | Duplicate all pages            | 480, 127           | 1,771, 131               |
+    | Insert a file as large as this | 526, 105           | 1,746, 109               |
+    | Crop all pages                 | 141, 41            | 1,631, 51                |
+    | Rotate all pages               | 179, 58            | 1,339, 60                |
+    | Reorder, Reverse               | 913, 66            | 110, 54                  |
+
+    | Operation, on the page       | 50 MB | 2,000 pages |
+    | ---------------------------- | ----- | ----------- |
+    | Split into files of 10 pages | 235   | 320         |
+    | Delete half of the pages     | 52    | 269         |
+    | Extract half of the pages    | 201   | 148         |
+    | Replace a page               | 100   | 127         |
+
+    What the page keeps of an operation in the worker is the copy of the bytes and the opening of
+    the result: at 300 MB 0.3 s and 0.2 s, and 0.8 s to open twice the pages. In Chromium the longest
+    task is 0.2 s at 50 MB; at 2,000 pages it is 0.4 to 1.1 s, nearly all of it the browser laying
+    out the 2,000 page frames again. N-up of them took 79 s there, with no task over 0.1 s.
+
+  - Acceptance: `a save takes the document again of PDFium memory, and a few times its largest
+stream`, `an object is read whole wherever the text read at first ends`
+    (`tests/engine/write.test.ts`); `a save finished in a worker has the bytes of one finished on the
+page, and is moved there`, `a worker that dies leaves the clean-up to the page, never out`, `a
+worker that never answers is given a minute, and later saves stay on the page`, `a clean-up short of
+memory is an error, never the bytes with what was deleted`, `a save that the page cannot finish
+either fails, and hands over nothing`, `a Save pressed while a page is deleted waits for that and is
+without the page`, `a page deleted while a Save is finished or written stays deleted, and unsaved`,
+    `a save being taken over holds the document: a deletion is refused, an Undo and a Save wait`, `a
+save is taken over once the operation, print or export that was running is
+through`, `random saves, undos, edits and closings during an operation lose nothing and save what
+was there`, `a page deleted from a file protected in the same
+session is in no object of the save`, `a Save does not wait behind a recovery copy, which stops
+when it is told to`, `an edit made while an undo waits for its worker is kept, and the undo gives
+way`, `random edits, saves, undos, edits during a save and dead workers save what was there`
+    (`tests/app/finish-off-page.test.ts`); `an operation puts in the text being typed first, then
+takes the input until it ends and gives the focus back`, `Undo pressed twice over a text being typed
+takes the text back, then the step before it`, `closing the tab asks while an operation or an Undo
+runs`, `Save writes the file when a text could not be put in`, `a new name, then a tooltip and a
+value, with no other operation`, `text left during a print or an operation that is given up is kept,
+and the input comes back`, `text left as another file is opened goes nowhere`, `a dialog opened by
+the click that left a text applies to the document with the text`, `a signature asked for by the
+click that left a text goes into its field, not into another file`, `a print, an export or a new tab
+asked for while a typed text goes in has it`, `Save from a field, then Undo pressed on the page,
+leaves the focus out of the field`, `an operation refused while another runs takes no focus from
+it`, `a refused value shows its message and the operation goes on without it`, `a bookmark renamed
+while a page is deleted`, `a bookmark renamed by the click that adds another keeps its new name`
+    (`tests/app/typed-while-busy.test.ts`); `a page operation and Undo first take the text being
+typed, and give the input and the focus back` (`e2e/web/pdf-forms.spec.ts`); `PDF: an edit made while a save is finished is a later
+revision, and the save still holds` (`tests/app/pdf-host-lifecycle.test.ts`).
+  - Acceptance of the operations by name (`tests/app/named-operations.test.ts`): `random operations,
+undos and redos have the bytes of the same done on the page`, `an operation in the worker is one
+step, and what is asked for meanwhile waits or is refused`, `pages in the order they have are no step,
+and a protected document keeps its password`, `a document closed while the worker has its bytes gets
+nothing of them`, `an operation the worker refuses says why, and changes nothing`, `a worker that dies
+leaves the operation to the page, and the next file has one again`, `a large file inserted into a
+small document goes to the worker`, `nup in the worker opens the bytes of the page`, `nup has five
+minutes, then ends with a message and is not begun again; a cancelled one ends at once` (both for
+    the grid split too), `an operation short of memory in the worker says so and is not begun again`,
+    `nup ends with a message when its worker dies, and has a new one the next time, also after another
+operation lost one`, `N-up is done on the page where a worker is refused` (or fails before its script
+    runs); `the next version of a file of 100 MB or more gets a new worker, which draws it`
+    (`tests/app/page-mirror.test.ts`); `PDF operations on a large document run in the PDFium worker`
+    (`e2e/web/pdf-page-tools.spec.ts`).
+  - Acceptance of the copy that is drawn: `the PDFium mirror renders, searches and rasterizes a copy opened from
 bytes` (`tests/engine/pdfium-mirror.test.ts`); `PDF pages are drawn on the page thread
 until the worker starts, then in the worker`, `a page changed in place is drawn on the
 page thread until the next installed document`, `a new document reopens the worker's
@@ -373,18 +515,32 @@ command line (pdf-agent.md).
     crop box, turned back by the page's rotation. A page that JPEG or JPEG 2000 pictures fill for more than half, a scan or a photo, is
     stored as a JPEG again (quality 85; the app's own encoder, on the command line the local browser's), which is about its old size;
     every other page, and every page where no browser can make a JPEG, is stored without loss. Pictures that would come to
-    more than 500 MB, which no save can hold, are refused, after ten pages when those tell it, and nothing is changed. The words outside the marks go over it as new invisible text, as OCR writes
-    it, so the page can still be searched and copied from. Only a letter whose own place is known and outside every mark goes
-    there: letters are read from the drawing (`readLetters`), never from an `/ActualText`, as PDFium puts all the words of one where the
-    first text it stands for is (review, 2026-12-24). Text on hidden layers counts as text; the layers' drawings
-    go. Links, fields and notes that no mark touches stay.
+    more than 500 MB, which no save can hold, are refused, after ten pages when those tell it, and nothing is changed. No text is
+    written on it, also none that lay outside the marks: Recognize text makes the page searchable again. Links, fields and notes that no mark touches stay.
+  - **A hidden text layer never tells where the printed letters are, so nothing is placed or kept by it** (review, 2026-12-24).
+    A scan's recognized text lies only roughly over its print, by as much as a letter or a line in the layers that real programs write.
+    Three designs that derived the place of the print from it each left a part of a redacted word readable, and nothing in the file could tell when.
+    - A letter is unseen when the page drawn without its text looks the same at that letter, whatever the reason (`printCheck`, `scan.ts`),
+      and always in an invisible render mode (3 or 7), as there only other text at the same place can differ. It is
+      over print when, besides, the page without its text is not of one colour there, whatever draws the print: a picture, outlines, a pattern.
+      A letter without a pixel on the page does not count. Only pages that are to be redacted are drawn for this.
+    - A text mark is refused when one of its own letters is unseen: Mark text makes no mark and says that an area must be drawn over the
+      words; `pdf_redact_text` names the phrase and its page, and changes nothing.
+    - A page with a letter over print is a scan (`isScan`) and takes area marks only. A marked scan becomes a picture, so its whole layer goes.
+    - An area mark covers exactly the area. Unseen letters that are not over print (chart or cell text cut off at an edge, white text) go where it
+      touches them, and do not hinder marks on other text.
+    - A layer at about 0.2 opacity counts as visible.
+  - All phrases of one request are marked before any is applied, as the page of the first can become a picture without text; when one is refused,
+    nothing is changed.
+  - Letters are read from the drawing (`readLetters`), never from an `/ActualText`, as PDFium puts all the words of one where the
+    first text it stands for is.
   - **A form field or note goes whole** when a mark touches it, or when it holds the marked words as whole words, on any page
     (redacting "5" leaves the field "1500.00" and a note on "paragraph 15"; in Chinese, Japanese, Korean, Thai, Lao, Khmer and
     Burmese, where spaces do not end every word, anywhere in the text), with its replies and its window. Every one that goes is
     named, a field by its name, a note by its page: in the toast, the assistant's answer and the warning `redacted_fields_and_notes`
     (review, 2026-12-24). A name that holds the marked words is given as its page.
-  - **The person is told which pages became pictures, and why**: the toast after Apply, the assistant's answer, and the
-    command line's and MCP's warning `redacted_page_became_picture`.
+  - **The person is told which pages became pictures without text, why, and that Recognize text makes them searchable again**: the
+    toast after Apply, the assistant's answer, and the command line's and MCP's warning `redacted_page_became_picture`.
   - **No other page changes**: a page's own text and paths are in its own contents, which PDFium writes anew; what pages can
     share (pictures, forms, patterns, tables of resources) is never written.
   - **Nothing that only the redacted parts used stays**: the save takes out of every table of resources (`/XObject`, `/Font`,
@@ -435,8 +591,8 @@ command line (pdf-agent.md).
   points): an area of `pdf_redact_area` outside it is refused, not counted as applied.
   `pdf_pages_list` (and `pdf read`'s page sizes) give each page's crop box as `box`
   (`left`, `bottom`, `right`, `top`), the space areas are given in.
-- **Convert affected pages to images** makes a picture of every redacted page, whatever its marks touch, and without the
-  invisible text: the person who ticks it wants no text there (the page's other annotations stay, as above).
+- **Convert affected pages to images** makes a picture of every redacted page, whatever its marks touch (the
+  page's other annotations stay, as above).
 - **Remove metadata** (`clearMetadata`, also Compress's Remove document metadata) clears
   the Info dictionary but Producer and removes every XMP metadata stream (of the
   document, its pages and pictures; not XMP inside a JPEG's own bytes), and the save is a full rewrite, so no earlier revision keeps the old Info.
@@ -463,8 +619,9 @@ from the saved file, or its place is named`; (`apps/pdf/tests/app/redaction-rema
 is left, whatever it touches, and no other page changes`, for every kind of content, alone and in forms, shared and
   not, protected and with an older revision; (`apps/pdf/tests/engine/redaction-shared.test.ts`): `a redaction
 changes nothing on another page`, for each thing pages can share; (`apps/pdf/tests/engine/redaction-picture.test.ts`): the
-  picture of a page (rotation, crop box, text, links); (`apps/pdf/tests/engine/redaction-letters.test.ts`): the words found under a mark
-  and those written on a picture; command line
+  picture of a page (rotation, crop box, links); (`apps/pdf/tests/engine/redaction-letters.test.ts`): the words found under a mark;
+  (`apps/pdf/tests/engine/redaction-scan.test.ts`): `a phrase on a scan is refused` and `an area on a scan covers
+exactly the area and leaves no hidden text`, for every kind of layer, and `is not a scan, and takes several phrases at once`; command line
   (`apps/pdf/tests/app/pdf-headless-redact.test.ts`): `pdf apply refuses metadata removal on a
 signed source`, `pdf apply refuses an area outside the visible page`; assistant
   (`apps/pdf/tests/app/pdf-agent-redaction-area.test.ts`): `PDF agent refuses metadata removal

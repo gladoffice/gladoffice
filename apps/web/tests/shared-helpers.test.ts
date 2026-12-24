@@ -62,6 +62,7 @@ describe("the editors' shared helpers", () => {
     const files = [
       'packages/platform/src/escape.ts',
       'packages/platform/src/base64.ts',
+      'packages/platform/src/cut-text.ts',
       'packages/platform/src/lazy-agent-surface.ts',
       'packages/ui/src/editable-target.ts',
       'packages/i18n/src/lazy-strings.ts',
@@ -245,7 +246,7 @@ describe('the shortcut-table chunk', () => {
 describe('the sound-tags chunk', () => {
   it('the tag reader, the one Info writer and the save encoder are one chunk, and nothing else joins it', () => {
     // review r10 P3: sound-write had no chunk of its own and loaded after tags-file
-    for (const file of ['tags-file.ts', 'sound-write.ts'])
+    for (const file of ['tags-file.ts', 'sound-write.ts', 'channel-mask.ts'])
       expect(sharedLibraryChunk(`/repo/packages/audio-core/src/${file}`)).toBe('sound-tags')
     // a WAV's cue points: never in the MP3 encoder's chunk (docs/spec/audio.md, Budgets)
     expect(sharedLibraryChunk('/repo/packages/audio-core/src/wav-labels.ts')).toBe('sound-tags')
@@ -513,9 +514,13 @@ describe('the image editor on use', () => {
 })
 
 describe("PDF's idle part", () => {
-  it('the font subsetter and the PDFium worker client are one chunk, and nothing else joins it', () => {
-    expect(sharedLibraryChunk('/repo/packages/pdf-text/src/subset.ts')).toBe('pdf-idle')
+  it('the clients of the PDF workers are one chunk, which the font subsetter of every editor is not in', () => {
+    expect(sharedLibraryChunk('/repo/packages/pdf-text/src/subset.ts')).toBeUndefined()
     expect(sharedLibraryChunk('/repo/apps/pdf/src/engine/pdfium/worker-client.ts')).toBe('pdf-idle')
+    expect(sharedLibraryChunk('/repo/apps/pdf/src/engine/pdfdoc/finish-off-page.ts')).toBe(
+      'pdf-idle',
+    )
+    expect(sharedLibraryChunk('/repo/apps/pdf/src/engine/pdfdoc/finish-save.ts')).toBeUndefined()
     expect(sharedLibraryChunk('/repo/apps/pdf/src/engine/pdfium/pdfium.worker.ts')).toBeUndefined()
     expect(sharedLibraryChunk('/repo/apps/pdf/src/app/render/pageMirror.ts')).toBeUndefined()
     expect(sharedLibraryChunk('/repo/packages/fonts/src/index.ts')).not.toBe('pdf-idle')
@@ -562,6 +567,18 @@ describe("PDF's idle part", () => {
     )
     expect(nodeView).toMatch(/import\('\.\.\/protected-render\/chart-svg'\)/)
     expect(nodeView).not.toMatch(/^import[^\n]*chart-svg/m)
+  })
+
+  it("the agent's field ops are in Docs' idle chunk, never in its first open", () => {
+    expect(sharedLibraryChunk('/repo/packages/docs-core/src/ai/field-ops.ts')).toBe('docs-text')
+    // Update Fields on the page takes the dates from editor/date-field.ts
+    for (const file of [
+      'packages/docs-core/src/ai/ops.ts',
+      'apps/docs/src/renderer/document-sections.svelte.ts',
+    ])
+      expect(readFileSync(resolve(repo, file), 'utf8'), file).not.toMatch(
+        /^import (?!type )[^\n]*from '[^']*\/(?:field-ops|more-ops)'/m,
+      )
   })
 
   it('Docs reads a paste in the idle chunk, never in its first open', () => {

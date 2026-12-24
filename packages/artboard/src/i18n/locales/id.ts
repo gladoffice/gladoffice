@@ -25,6 +25,8 @@ export default {
   'Paste data': 'Tempel data',
   'No table on the clipboard': 'Tidak ada tabel di papan klip',
   // ── canvas
+  'Cells left empty, as they hold no number: {count}':
+    'Sel yang dibiarkan kosong karena tidak berisi angka: {count}',
   'Your page is empty': 'Halaman Anda kosong',
   'Press T for text, R for a rectangle — or drop an image here':
     'Tekan T untuk teks, R untuk persegi panjang — atau letakkan gambar di sini',
@@ -1527,6 +1529,8 @@ export default {
   'The AI reply had no HTML file.': 'Balasan AI tidak berisi file HTML.',
   Gray: 'Abu-abu',
   'Dark red': 'Merah tua',
+  'The image could not be edited. Check your connection and try again.':
+    'Gambar tidak dapat diedit. Periksa koneksi dan coba lagi.',
   'Could not draw the equation': 'Tidak dapat menggambar persamaan',
   Hue: 'Rona',
   'Saturation {s}%, brightness {v}%': 'Saturasi {s}%, kecerahan {v}%',
@@ -1556,6 +1560,15 @@ export default {
   Calligraphy: 'Kaligrafi',
   Decorative: 'Dekoratif',
   // ── export notices (docs/spec/fonts.md, Exports)
+  'This text is too long for a QR code': 'Teks ini terlalu panjang untuk kode QR',
+  'A chart holds at most 1,000 categories and 255 series':
+    'Satu bagan memuat paling banyak 1.000 kategori dan 255 seri',
+  'Pages scaled to fit slides of 1 to 56 inches':
+    'Halaman diskalakan agar pas dengan slide berukuran 1 hingga 56 inci',
+  'A PowerPoint chart holds at most 255 series':
+    'Satu bagan PowerPoint memuat paling banyak 255 seri',
+  'Left out or reset, as the .glad format cannot hold them (values): {count}':
+    'Nilai yang dihilangkan atau diatur ulang karena format .glad tidak dapat memuatnya: {count}',
   'Exported. Not embedded, so other devices may show another font: {fonts}':
     'Diekspor. Tidak disematkan, sehingga perangkat lain mungkin menampilkan font lain: {fonts}',
   'Exported. Text in {fonts} is part of the page image, not selectable text':
@@ -1575,12 +1588,8 @@ export default {
   'Keeps your content': 'Isi Anda tetap dipertahankan',
   'Use the template’s sample content': 'Gunakan isi contoh dari template',
   'Replaces every slide': 'Mengganti semua slide',
-  'Template applied. Moved to the notes: {count}.':
-    'Template diterapkan. Dipindahkan ke catatan: {count}.',
   'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'Template diterapkan. Gambar atau objek tanpa bingkai, tetap pada ukurannya: {count}.',
-  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
-    'Template diterapkan. Dipindahkan ke catatan: {notes}. Gambar atau objek yang tetap pada ukurannya: {placed}.',
   'Apply to every page': 'Terapkan ke semua halaman',
   'Apply to this page': 'Terapkan ke halaman ini',
   'Template applied. Text with no place in it is on new pages: {count}.':

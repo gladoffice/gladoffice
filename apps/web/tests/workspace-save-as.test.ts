@@ -493,7 +493,7 @@ it('a Sheets Save As in a text type writes a copy and the tab keeps its workbook
   expect(await workspace.saveTab(tab)).toBe(true)
   expect(f.files.save).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining({ name: 'Book.xlsx' }),
-    { ...phases, saveAs: false },
+    { ...phases, saveAs: false, obsolete: [expect.objectContaining({ id: book.id })] },
   )
 })
 
@@ -586,7 +586,7 @@ for (const [name, kind, own, lossy, file] of [
     expect(await workspace.saveTab(tab)).toBe(true)
     expect(f.files.save).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ name: file.name }),
-      { ...phases, saveAs: false },
+      { ...phases, saveAs: false, obsolete: [expect.objectContaining({ id: file.id })] },
     )
   })
 
@@ -797,7 +797,7 @@ it('a tab reopened after a cross-format Save As saves in place', async () => {
   const reopened = workspace.workspace.tabs.find((other) => other.file?.name === 'Talk.pptx')!
   expect(reopened.file?.id).not.toBe('talk')
   await workspace.mountInPage(reopened, document.createElement('div'), slides())
-  expect(reopened.saveAsFirst).toBe(false)
+  expect(reopened.asks?.saveAsFirst).toBeUndefined()
   f.files.save.mockClear()
   expect(await workspace.saveTab(reopened)).toBe(true)
   expect(f.files.save).toHaveBeenCalledExactlyOnceWith(expect.anything(), {
@@ -818,40 +818,49 @@ const newerLoader = () => async () => ({
 it('an editor that reports save-as-first makes the first Save a Save As', async () => {
   const tab = workspace.createTab('docs', source)
   await workspace.mountInPage(tab, document.createElement('div'), newerLoader())
-  expect(tab.saveAsFirst).toBe(true)
+  expect(tab.asks?.saveAsFirst).toBe('opened')
   expect(await workspace.saveTab(tab)).toBe(true)
   expect(f.files.save).toHaveBeenCalledExactlyOnceWith(expect.anything(), {
     ...phases,
     saveAs: true,
   })
-  expect(tab.saveAsFirst).toBe(false)
+  expect(tab.asks?.saveAsFirst).toBeUndefined()
 })
 
-it("a first Save whose own type drops the macros says so before it asks where; an AI's save does not", async () => {
-  const dropping = formats.map((format) => ({ ...format, macros: true as const }))
-  const losing = () => async () => ({
-    mountEditor: async (_container: HTMLElement, context: EditorContext): Promise<EditorHandle> => {
-      context.onSaveAsFirst?.()
-      return { save, saveFormats: () => dropping, dispose: vi.fn() }
-    },
-  })
-  const tab = workspace.createTab('docs', source)
-  await workspace.mountInPage(tab, document.createElement('div'), losing())
-  f.askSaveFormat.mockResolvedValueOnce(dropping[0])
-  expect(await workspace.saveTab(tab)).toBe(true)
-  expect(f.askSaveFormat).toHaveBeenCalledOnce()
-  expect(f.files.save).toHaveBeenLastCalledWith(
-    expect.anything(),
-    expect.objectContaining({ saveAs: true }),
-  )
-  // the user chose where: the next Save asks nothing
-  expect(await workspace.saveTab(tab)).toBe(true)
-  expect(f.askSaveFormat).toHaveBeenCalledOnce()
-  const other = workspace.createTab('docs', { ...source, id: 'other' })
-  await workspace.mountInPage(other, document.createElement('div'), losing())
-  expect(await workspace.saveTab(other, false, { agent: true })).toBe(true)
-  expect(f.askSaveFormat).toHaveBeenCalledOnce()
-})
+it.each([
+  ['drops the macros', { macros: true as const }],
+  ['goes through the converter', { notice: 'converter' as const }],
+])(
+  "a first Save whose own type %s says so before it asks where; an AI's save does not",
+  async (_what, caution) => {
+    const dropping = formats.map((format) => ({ ...format, ...caution }))
+    const losing = () => async () => ({
+      mountEditor: async (
+        _container: HTMLElement,
+        context: EditorContext,
+      ): Promise<EditorHandle> => {
+        context.onSaveAsFirst?.()
+        return { save, saveFormats: () => dropping, dispose: vi.fn() }
+      },
+    })
+    const tab = workspace.createTab('docs', source)
+    await workspace.mountInPage(tab, document.createElement('div'), losing())
+    f.askSaveFormat.mockResolvedValueOnce(dropping[0])
+    expect(await workspace.saveTab(tab)).toBe(true)
+    expect(f.askSaveFormat).toHaveBeenCalledOnce()
+    expect(f.files.save).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({ saveAs: true }),
+    )
+    // the user chose where: the next Save asks nothing
+    expect(await workspace.saveTab(tab)).toBe(true)
+    expect(f.askSaveFormat).toHaveBeenCalledOnce()
+    const other = workspace.createTab('docs', { ...source, id: 'other' })
+    await workspace.mountInPage(other, document.createElement('div'), losing())
+    expect(await workspace.saveTab(other, false, { agent: true })).toBe(true)
+    expect(f.askSaveFormat).toHaveBeenCalledOnce()
+  },
+)
 
 // docs/spec/conversions.md, 11, A signed file
 const signedFile = (): OfficeFile => ({
@@ -982,9 +991,9 @@ it('a signed file its editor writes as another type never puts its own bytes und
 
 it('a tab reopened after a cross-format Save As ignores save-as-first', async () => {
   const tab = workspace.createTab('docs', source)
-  tab.reopenedOnSave = true
+  tab.asks = null
   await workspace.mountInPage(tab, document.createElement('div'), newerLoader())
-  expect(tab.saveAsFirst).toBe(false)
+  expect(tab.asks).toBeNull()
   expect(await workspace.saveTab(tab)).toBe(true)
   expect(f.files.save).toHaveBeenCalledExactlyOnceWith(expect.anything(), {
     ...phases,

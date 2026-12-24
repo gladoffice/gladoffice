@@ -296,7 +296,23 @@ copies the browser's error`, `apps/web/tests/components/error-report-ui.test.ts`
   the failure (`an HTML, EPUB or images export whose code fails to load says it failed`,
   `apps/docs/tests/file-export-load-failure.test.ts`; Sheets' Page Layout, Print and Export
   as PDF, `a Page Layout command, Print or Export as PDF whose code fails to load says why`,
-  `apps/sheets/tests/page-layout-load.test.ts`).
+  `apps/sheets/tests/page-layout-load.test.ts`; PDF to Office and OCR,
+  `apps/pdf/tests/app/convert-load-failure.test.ts`; 3D's Render image, `Render image whose
+code cannot load says so and can be tried again`, `apps/scene3d/tests/render-load-failure.test.ts`).
+- **Late results.** What a person chose for one element goes into that element, also when
+  another one is selected before it arrives (a library picture, an icon's weight, a shape's
+  picture fill: `packages/artboard/src/components/toolbar/late-picture.test.ts` and
+  `picture-fill.test.ts`; Living Photo's Fill, Detect and Freeze subject: `LivingPanel.test.ts`).
+  A dialog closed while it works changes nothing when the work ends, says nothing and leaves
+  a dialog opened since alone (background music, the equation, Print; Sheets' equation and
+  icons: `apps/sheets/tests/late-picture-dialogs.test.ts`).
+- **A failed download is tried again.** Code that keeps a downloaded engine or font for the
+  session forgets it when the download fails, so the next use asks again, with no reload:
+  the PDF font subsetter (`a font is embedded once the network is back, after its first try
+failed`, `packages/pdf-text/tests/subset-retry.test.ts`), Music's notation font (`the
+notation font is asked for again after its download failed`,
+  `apps/music/tests/notation-font-retry.test.ts`), the picture editor's AVIF encoder and
+  PDFium (`packages/image-editor/tests/formats-retry.test.ts`).
 - **Templates stop after 30 s without bytes.** The template JSON and its translation
   shard have a 30 s quiet limit, including a request that never sends headers. A failed
   translation keeps the original language, as usual. Each non-empty body chunk restarts
@@ -948,6 +964,9 @@ none of the parts it loads on use` (`tools/tests/check-web-build.test.mjs`).
     `docs-text` imports it statically, so it comes with that chunk while idle and is in the
     offline copy. The opening reads single parts with `readDocxPartBase64`, which is in
     `zip-load.ts` for this reason (2026-12-22);
+  - the worker that reads Markdown and HTML (`markup-worker` with `marked`), which starts with
+    a paste or such a file (`docsWorkers`, `apps/web/src/kind-build-rules.ts`);
+  - the agent's field ops (docs-shared-agent.md, List numbering, Laziness and budget);
   - the ribbon tabs but Home, the dialogs and the side panels but Find (editors.md, Docs,
     First open), which the idle preload fetches for an open Docs tab (shell.md);
   - React, which only the editors written in it load: its own chunk (`react` in
@@ -1298,6 +1317,21 @@ preview worker, within its gzip budget`.
     `a bracketed or destructured read of a global is counted, a local binding is not`,
     `the allowlist holds a count that may only shrink`,
     `the allowlist may not grow against the base branch`.
+- **The computer's locale.** A date, a number or a comparison without a locale takes the
+  computer's, so the same document shows other dates (`24/12/2569` in Thai), digits or row
+  orders elsewhere. A date written into a document or an export is `writtenDate`
+  (`@gladoffice/platform/region`): the document's language or, without one, the Region,
+  always Gregorian with Latin digits. An order that is saved or compared takes `'en'`; a list on
+  screen, the interface language; a sort of the user's own cells, the Region
+  (editors/spreadsheet.md, Region formats). A time a file keeps without its zone (Word's `w:date`, a ZIP
+  entry's date, a calendar event without a zone) goes through `@gladoffice/platform/wall-time`.
+  `bun run check:locale-calls` (`tools/check-locale-calls.mjs`, in CI and `test:affected`)
+  refuses `toLocaleString`, `toLocaleDateString`, `toLocaleTimeString` and `Intl` formats and
+  collators without a locale (`undefined`, `null`, `void 0` and `[]` are none), and
+  `localeCompare` without its second argument, in `apps/*/src`, `packages/*/src` and
+  `apps/desktop/electron`. Acceptance, `tools/tests/check-locale-calls.test.mjs`:
+  `a call that takes the computer's locale is refused`,
+  `a named locale and the computer's time zone are fine`.
 - **Replacement text.** `.replace(from, to)` with a string `to` expands `$&`, `$'`, `$1` and
   `$$` in it, so a user's `US$'000` or a sheet named `a$&b` breaks the part it is written to.
   Text that is not a literal goes in as a function: `.replace(from, () => to)`.
@@ -1626,18 +1660,35 @@ load`). The shell loads it on first use (the image editor's
   **A stored copy is not copied once more** (2026-12-24, `packages/platform/src/platform.ts`): a
   copy of half an hour of sound (345 MB) holds the page for about 0.4 s. Bytes just read from disk
   and IndexedDB's own clone belong to nobody else, so opening, reading a stored or recovery copy
-  and exporting hand them on, and a save makes one snapshot. IndexedDB's own clone
-  held the page for about 1 s at that size to store and 0.7 s to read, so more than 8 MiB of bytes
-  is stored and read in parts of 8 MiB, each in its own task (`packages/platform/src/storage.ts`):
-  the value holds `{ parts: length }` in place of its bytes, and the parts lie in the same store
-  under the array keys `[key, offset]`, which no list of keys or values shows. All of it is one
-  transaction, so a page closed half-way keeps the older copy whole. Values stored before are read
-  as they are; the database's version is the same, but an older build cannot read a copy in parts.
-  Acceptance: `stores and reads a large file in parts, one short task each, as one value`, `a
-large file whose buffer is given away while it is stored is not stored`
-  (`packages/platform/tests/storage.test.ts`), `a file over 8 MiB is stored in parts and opens
+  and exporting hand them on, and a save makes one snapshot at most. IndexedDB's own clone
+  held the page for about 1 s at that size to store and 0.7 s to read, so more than 4 MiB of bytes
+  is stored and read in parts of 4 MiB, each in its own task (`packages/platform/src/storage.ts`):
+  the value holds `{ parts: length }` in place of its bytes, and the parts lie in the `settings`
+  store under the array keys `[0, store, key, offset]`, which no list of keys or values shows. All
+  of it is one transaction, so a page closed half-way keeps the older copy whole. Values stored
+  before are read as they are, and the database's version is the same.
+  A tab of a version before parts (dev.4) may still be open. It takes every key of `files` for a
+  file and every value of `autosaves` for a whole file, and one it cannot read fails its whole
+  list; so the value of a recovery copy in parts lies in `settings` too, under `[key]`. That tab
+  lists a file in parts and says that it cannot be read when opened or renamed; it does not see a
+  recovery copy in parts. What it stores itself is whole, and counts as the newer one here. The
+  parts of a file it removes stay until this version stores or removes a file of that id.
+  Reading goes by each part's own length, so the size may change.
+  Storing copies each part, so a save and a recovery copy of more than 4 MiB make no snapshot
+  either: whoever hands such a file over leaves its bytes unchanged (an editor's capture is a new
+  array or the opened file's own), and a buffer given away meanwhile stores nothing. A stored
+  recovery copy is compared with the saved file part by part too. For 350 MB the snapshot held
+  the page for 0.3 to 0.5 s and the comparison for 0.2 to 0.4 s; a part takes 30 to 50 ms on a
+  busy machine, below the 100 ms that a task may take here.
+  Acceptance: `stores and reads a large file in parts, one short task each, as one value`, `reads
+a file stored in parts of another size`, `a tab from before parts lists what it can read, and the
+copy it stores is the newer one`, `a removed file leaves the recovery copy in parts of the same
+document`, `a large file whose buffer is given away while it is
+stored is not stored`, `a large recovery copy is compared part by part, and only an equal one is
+removed` (`packages/platform/tests/storage.test.ts`), `a file over 4 MiB is stored in parts and opens
 whole after a restart` (`e2e/web/recent-files.spec.ts`), `opens and reads a file without one more copy of
-its bytes`, `a save makes one snapshot of the bytes` (`packages/platform/tests/platform.test.ts`).
+its bytes`, `a save makes one snapshot of the bytes`, `a file over 4 MiB is saved and
+kept for recovery without a copy of its bytes` (`packages/platform/tests/platform.test.ts`).
 
 The work is the same code the page ran: the same bytes, the same document, the same
 errors. A worker's error comes back with its name and message, so the user sees the same

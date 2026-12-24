@@ -112,16 +112,24 @@ Save As's own-extension rule) take UTF-8 and UTF-16 with a BOM only.
   reader and write UTF-8 when the encoding cannot hold an edit.
 - `decodeTextAs(bytes, encoding)` reads the bytes in a named encoding (never fatal). A reading
   in which some bytes are not valid in the encoding is `lossy`: each shows as U+FFFD, and a
-  save of the edited text loses it. Code & Text (`invalidBytes`, in the status line) and Docs'
-  text formats (the `invalid-bytes` warning) then say so at opening, and the first Save is a
+  save of the edited text loses it. Code & Text (`invalidBytes`, in the status line), Docs'
+  text formats (the `invalid-bytes` warning) and Sheets' CSV, TSV and JSON (`invalidBytes` of the
+  opened workbook, in the opening notice) then say so at opening, and the first Save is a
   Save As (`onSaveAsFirst`; shell.md, A file that must not be saved over), so the original
-  stays. No byte is mapped to a private character. The CLI refuses such a file.
+  stays. No byte is mapped to a private character. The CLI's text commands refuse such a file;
+  `convert`, `create` and `sheet read` of a CSV, which leave the file as it is, warn
+  `invalid_bytes`.
 - `encodeText(text, encoding, bom)` writes every encoding. The legacy ones go through a
   reverse table built once per encoding from `TextDecoder` (no encoder library); it
-  returns `null` when the text has a character the encoding cannot hold. GB18030 also
+  returns `null` when the text has a character the encoding cannot hold. Of a character's two
+  codes it writes the one the WHATWG encoder does, so other programs' files come back unchanged
+  (GB18030's € is A2 E3, never 80; `every code an encoder of GBK, Big5, Shift-JIS or EUC-KR
+writes comes back unchanged`). GB18030 also
   writes its four-byte forms: those of the BMP come into the same table, those above it
   (emoji) are computed, so every character the browser's GB18030 decoder reads fits in it (a
-  few private-use code points the decoder maps elsewhere do not).
+  few private-use code points the decoder maps elsewhere do not). EUC-JP writes the rarer
+  characters it reads from three bytes (`EUC-JP writes every rarer character it reads from
+three bytes`).
 - Only `TextDecoder` and `TextEncoder`; no tables are shipped.
 
 Code & Text (`apps/code`):
@@ -138,7 +146,9 @@ Code & Text (`apps/code`):
 - **Save writes UTF-8 by default**: a file read in a legacy encoding or in UTF-16 without
   a BOM saves as UTF-8 (no BOM) unless the user picks its original encoding under _Save
   with encoding_. UTF-8 and UTF-16 files with a BOM keep theirs. An unedited file whose
-  save encoding was not changed still goes back byte for byte.
+  save encoding was not changed still goes back byte for byte, and so does one whose edits were
+  all undone (the tab stays unsaved until that Save; shell.md, Save state); the next edited Save
+  is still in UTF-8.
 - When the chosen save encoding cannot hold a character, Save is refused and writes nothing
   (coordinator decision, 2026-12-07: a file is never rewritten in another encoding unasked):
   the save fails with "Not saved: some characters do not exist in {encoding}. Choose another
@@ -157,8 +167,8 @@ Code & Text (`apps/code`):
 that reading after a reload`).
 - **Line-ending picker**: LF or CRLF. The label shows what most of the file's line breaks
   are (CRLF when CRLF breaks are at least as many as bare LF ones; a file with neither is
-  LF); choosing the other converts every line ending, counts as an edit and is what Save
-  writes. A new file is LF. The editor splits lines on that one ending only (review
+  LF); choosing the other converts every line ending, counts as an edit (one undo step) and is
+  what Save writes. A new file is LF. The editor splits lines on that one ending only (review
   2026-12-17):
   - a mixed file opens with every line break shown as one; an unedited file still saves
     byte for byte, and the first edit writes the label's ending throughout;
@@ -201,6 +211,10 @@ Acceptance (`apps/code/tests/encoding.test.ts`):
 - `a lone CR survives an edit elsewhere`
 - `the outline goes to a heading's own line in a mixed file` (`apps/code/tests/chrome.test.ts`)
 - `an unedited file is saved byte for byte`
+- `a file whose edits were all undone is saved byte for byte`
+- `a Save after undoing every edit leaves the next edited Save in UTF-8`
+- `a line-ending change is one undo step`
+- `random edits of … undo and redo to the same text and bytes` (`apps/code/tests/undo-walk.test.ts`)
 - `a recovery copy keeps the chosen save encoding after a reload`
 - `text the chosen encoding cannot hold is in a UTF-8 recovery copy, which keeps the choice`
 - `a file's own charset parameter is not a save encoding the user chose`
@@ -589,7 +603,12 @@ exports as an HTML page`.
   `navigator.clipboard.read` (else `readText`); without permission it says to press
   Ctrl/⌘+V, whose paste event needs none. A grid smaller than two by two, or a clipboard
   with no table, leaves the data as it is and says "No table on the clipboard"; a single
-  value pasted into a field stays in that field.
+  value pasted into a field stays in that field. Numbers, typed ones too, are read as the
+  Region writes them (shell.md, Numbers in chart tables), a scatter chart's x values too;
+  cells with a text that is no number are left empty and counted in a message. A scatter
+  chart's row without an x keeps its values in the data sheet and is drawn nowhere: not on the
+  canvas, in the .pptx or in any other export; when no row has a readable x, the points stand
+  at 1 to n, as in Excel.
 
 As built (2026-11-12):
 
@@ -626,6 +645,7 @@ Acceptance (`packages/artboard/src/export/handouts.test.ts`, `images.test.ts`,
 - `an HTML table and TSV text paste as a table element`
 - `text pasted inside a text box stays text`
 - `Paste data fills the chart grid from TSV and from an HTML table`
+- `Paste data reads the numbers as the Region writes them`
 
 E2E (`e2e/web/slides-conversions.spec.ts`, as built: `slides-convert.spec.ts` already holds
 the office converter's Slides tests): `a deck exports handouts as a Word file`, `a deck
@@ -1313,7 +1333,14 @@ opens as a `.pptx` or `.xlsx`), the CLI and MCP:
   template its document, workbook or deck content type too. Into `.gladdoc` and `.gladsheet`
   a template is the document too, its macros kept (`templateAsDocument`: a `.dotm` holds a
   `.docm`), so the package never decodes back to a template. Both read `[Content_Types].xml`
-  by local name, so a prefixed `ct:Override` counts.
+  by local name, so a prefixed `ct:Override` counts. The other way (2026-12-24), a `.docx`
+  converts to `dotx` and a `.docm` to `dotm` with its macros (`documentAsTemplate`: only the
+  main part's content type changes, as Docs' Save as type writes them; a main part typed only by
+  the Default for `.xml` takes an Override of its own); `dotx` is a target of
+  the docx, so a `.docm` or `.gladdoc` reaches it too, without macros. A `.potm` or
+  `.ppsm` converts to `pptm`, its macros kept. Acceptance
+  (`packages/cli/tests/macros.test.ts`): `convert docx to dotx and docm to dotm types the
+document as the template, its macros kept`.
 - **A legacy file with macros** (office-convert review, 2026-12-17). An `.xls`, `.doc` or
   `.ppt` keeps its VBA project in the compound file (a `_VBA_PROJECT` stream in an `.xls` or
   `.doc`; in a `.ppt`, a VBAInfoAtom whose `fHasMacros` is 1). The converter's OOXML filters
@@ -1404,7 +1431,7 @@ csv drops the macros with a warning`, `convert dotm to docx, md and html drops t
 with a warning and writes a document, gladdoc keeps them`, `convert xltm to xlsx and csv
 drops the macros with a warning and writes a workbook, gladsheet keeps them`,
 `convert pptm to pptx and glad drops the macros with a warning`, `convert ppsm and potm to
-pptx and glad drops the macros with a warning`, `convert dotx, xltx and potx
+pptx and glad drops the macros with a warning, pptm keeps them`, `convert dotx, xltx and potx
 to the document Office makes from them`,
 `docs apply, sheet apply and slides apply keep the VBA project of a macro file`.
 
@@ -1418,7 +1445,8 @@ and XML parse, EPUB layout, MOBI header, CSV rows, archive entries, the music fi
 `.gladmusic` with all its bars). Markdown and Word → EPUB embed a picture that is a file
 beside the source (as Markdown → Word does) by handing it to the EPUB writer as a `data:`
 URL; a picture that cannot be read (missing, remote, outside the allowed roots) is left out
-with its alt text and a `pictures_dropped` warning naming it. Word → HTML and EPUB keep a
+with its alt text and a `pictures_dropped` warning naming it, in the Word file too. A file
+is found by either Unicode form of its name (a folder copied from a Mac). Word → HTML and EPUB keep a
 picture that shares its paragraph with text (a picture and its caption, as LibreOffice and
 Word write them) in its place, with its Alt Text; Word → Markdown, which has no picture form,
 counts it in `skipped.images` and warns `images_dropped`, as for a picture of its own (td-cli,
@@ -1474,7 +1502,8 @@ and leading zeros, long IDs, quotes, a BOM, a `sep=` line, comma decimals, CRLF 
 quotes, prose with semicolons) both wrote the same cells. Two differences the user sees,
 where the app's behaviour is now the CLI's: an empty CSV becomes an empty sheet (it was
 refused with "The CSV file has no data rows"), and rows past row 1,048,576 or columns past
-XFD are left out with a `csv_truncated` warning (they were refused). A field over 32,767
+XFD are left out with a `csv_truncated` warning (they were refused), which `sheet read` of a CSV
+gives too. A field over 32,767
 characters, the most a cell holds, is cut there with a `cell_text_cut` warning. The other way,
 `convert book.xlsx --to csv` quotes its fields as Sheets' Export does (one writer,
 `csvField`; spreadsheet.md, CSV delimiter), so a text with a semicolon reopens in its column.
@@ -1535,11 +1564,13 @@ routes (`audio-routes.ts`, `music-routes.ts`) run in Node with the dedicated com
 | `.glad`, `.pptx` → `hyperframes` (a `.glad`'s alias `zip`)                              | the HyperFrames **video composition** (section video.md 5 and 6): `index.html` sized to the page with timed clips and `media/`, for HyperFrames' renderer. It is not a website: no `@media`, no scripts. Written as `<stem>-hyperframes.zip` when the output is the default                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |                                                                                                                                                                                                                         |
 | `.glad`, `.pptx` → `handouts`                                                           | Slides' Handouts (Word) (`exportHandouts`, 7. Slides and Design): a row per slide, its number and picture beside its speaker notes; a deck only (a `.glad` of another kind refuses with `unsupported`). Written as `<stem>-handouts.docx` when the output is the default (2026-12-06, SL2)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |                                                                                                                                                                                                                         |
 | `.glad` → `astro`                                                                       | the dialog's Astro project (`astroExport`, editors/website-app.md, Export) of a website or app (another kind refuses with `unsupported`), written as `<stem>-astro.zip` when the output is the default; fonts it cannot carry warn `fonts_not_embedded` (2026-12-06, AB13)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |                                                                                                                                                                                                                         |
+| `.glad` → `remotion`                                                                    | the dialog's Remotion project of a video (`exportRemotion`, video.md, 13; another kind refuses with `unsupported`), written as `<name>-remotion.zip`; what it leaves out is `detail.lossy`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `.pptx` → `zip`                                                                         | the slides as PNG pictures in one zip (`pagesZip`), as Slides' Export › ZIP (2026-12-06, SL1)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `--scale 1\|2\|3` (default 2)                                                                                                                                                                                           |
 | `.glad`, `.pptx` → `svg`                                                                | the dialog's SVG export (`svgExport`): one page as the `.svg`; several as `<stem>-svg.zip` with one SVG per page (warns `svg_pages_zip` when `--out` named an `.svg`). Fonts the SVG cannot carry warn `fonts_not_embedded` (AB2, SL1)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |                                                                                                                                                                                                                         |
 | `.glad`, `.pptx` → `docx`                                                               | the dialog's Word export (`exportDocx`, design-docx-export.md): each page read into editable paragraphs, panels, rules and pictures, pixel art pre-scaled; a design or a deck (a website, app or video refuses with `unsupported`); `detail.notes` are the conversion's own (pages shipped as pictures) (AB1, SL1)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |                                                                                                                                                                                                                         |
 | `.glad`, `.pptx` → `mp4`, `webm`, `gif`, `apng`, `webp`                                 | the app's video export (`exportVideo`, as the dialog's `motionExport`) with the dialog's start values: a video with its sound and burned-in captions, an animated picture (the dialog's Animated GIF, no sound); the browser's other container when it cannot write the one asked (`video_fallback`), an output like the one asked (an existing file there is kept without `--force`, `output_exists`). `detail` gives `width`, `height`, `fps`, `frames`, `duration_ms` and, for a video, the codecs (video.md, 6; AB3, SL1). `webp` of a design that does not move (`designMoves`: one page, no animation, no media, no camera move or fly-through, not a video) is a still WebP of the page as `png` draws it, at its size (`--scale`, `--transparent`, `--quality`, `--lossless`; `detail.animated: false`; 2026-12-11, `only a design that moves is an animated WebP`). No progress line per frame | `--fps` (1-60; video 30, animated pictures 15), `--resolution <px\|page>` (the short side; video 1080, animated pictures 720 wide), `--quality medium\|high\|very-high` (video), `--no-sound`, `--no-captions`, `--srt` |
 | `.docx`, `.xlsx` → `pdf`                                                                | the Docs or Sheets editor's Export PDF (the Docs pagination, the Sheets print layout); `detail.pages` and `detail.pageSizes` (Word and Excel to PDF below)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |                                                                                                                                                                                                                         |
+| `.docx` → `zip`                                                                         | Docs' Export Pages as Images (2026-12-24): a PNG per page of that PDF at 192 dpi, `<stem>-01.png` on, always in a zip; drawn by PDFium, the app's by PDF.js (`Word pages as pictures are a PNG a page under the app's names`, `convert docx→zip writes a picture of every page`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `.svg` → `pdf`, `png`                                                                   | the SVG Vector editor's vector PDF (run in Node, no browser) or its PNG frame, of the drawing at one moment                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `--time <ms>` (default 0)                                                                                                                                                                                               |
 | `.svg` → `gif`, `mp4`, `webm`, `zip`                                                    | the drawing's animation through the editor's media exporters; `zip` is the PNG frame sequence as the Export dialog's ZIP                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `--fps` (1-120, default the drawing's), `--resolution <px\|page>` (output height)                                                                                                                                       |
 | `.mp4`, `.webm`, `.mov`, `.m4v` → `gif`                                                 | the Video viewer's Save As GIF (`video-gif.ts`: frames by seeking a `<video>`, gifenc) in the local browser; `detail` gives `width`, `height`, `fps`, `frames`, `start`, `end` (viewers.md, Video › CLI and MCP)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `--width <px>` (16-720, default 480, never scaled up), `--fps` (1-24, default 15), `--start`, `--end` (seconds)                                                                                                         |
@@ -1659,7 +1690,7 @@ Batch convert, shell.md, Office files to PDF) makes the bytes. Docs: the paginat
 preview's pages and its PDF writer (docs-pdf-export.md); Sheets: the print layout and its
 pages (`print-pages.ts`). Nothing is re-implemented in the CLI.
 
-- The routes are `docx → pdf` and `xlsx → pdf` (`packages/cli/src/exports/office-routes.ts`,
+- The routes are `docx → pdf`, `docx → zip` (its pages as pictures) and `xlsx → pdf` (`packages/cli/src/exports/office-routes.ts`,
   producer `exports/office.ts`, loaded on first use). The page modules (`src/office-page.ts`
   with each editor's mount, bundled by `office-page.mjs` as one ES module per editor,
   `office-page-docs.js` and `office-page-sheets.js`, split into chunks both editors share
@@ -1680,9 +1711,14 @@ pages (`print-pages.ts`). Nothing is re-implemented in the CLI.
     the WOFF2 into it (`@gladoffice/fonts/woff2`, once per process).
   - Files `dist/` already ships beside the bundle (the xlsx engine's WebAssembly, PDFium,
     the font subsetter) are not copied again.
-  - Lazy parts of the editors (KaTeX for equations, three.js for 3D pictures' posters, the
-    image editor) stay separate chunks, read only for a document that needs them. The
-    ribbon stays: it is part of the editor's mount the export runs.
+  - No image editor, cut-out dialog or library searches (2026-12-24, 1.9 MB with their
+    workers, brushes and papers): Docs and Sheets import them only when a person picks Edit
+    picture or Remove background, or an agent searches the picture and SVG libraries, and the
+    page has neither. An import of one on the page fails with the module's name. A document's
+    pictures are read and drawn without them.
+  - Lazy parts of the editors (KaTeX for equations, three.js for 3D pictures' posters) stay
+    separate chunks, read only for a document that needs them. The ribbon stays: it is part of
+    the editor's mount the export runs.
 - The CLI answers the page's requests from disk: the input file, the editor's own files
   (workers, WebAssembly, the metric-compatible TrueType faces the PDF embeds, the
   subsetter) and the GladOffice fonts (`/fonts/<family>/<file>` from
@@ -1828,12 +1864,13 @@ module per editor importing shared chunks`, `office pages leave out pdf.js, othe
 hyphenation, the Markdown worker and the .gladdoc and .gladsheet codecs` (the CLI decodes a `.gladdoc` to docx and a `.gladsheet` to xlsx before the page opens it), `the Sheets engine worker on the office page is the engine without its save tasks` (the page opens an xlsx and exports its PDF: the CSV open, the save plan and the Office compatibility repair that Sheets runs in its engine worker are modules that refuse there; the hash and the part-name repair the opening asks for, `part-case-task.ts`, stay), `office pages leave out the Docs .docx save worker and save serialization` (the
 page never saves a .docx; were a build asked for, its fetch of the worker fails and the build
 runs on the page, as with the Markdown worker; the save's serialization, `doc-bytes.ts`, is a
-module that refuses there), `office pages ship each metric-compatible face once, as
-WOFF2`, `a TrueType face the PDF asks for is unpacked from its WOFF2`, `office pages stay
-within 22.1 MB` (21 MB until 2026-11-25; owner decision: +13 KB from Document properties
+module that refuses there), `office pages leave out the image editor, the cut-out dialog and
+the library searches`, `office pages ship each metric-compatible face once, as WOFF2`, `a TrueType face the PDF asks for is unpacked from its WOFF2`, `office pages stay
+within 22.5 MB` (21 MB until 2026-11-25; owner decision: +13 KB from Document properties
 Info (doc-info read/write), which the page may need for PDF metadata; stubbing risks
 silently dropping Info; npm download size impact negligible. 22.1 MB since 2026-12-06, owner
-decision: the md/html/txt → pdf layout page, about 570 KB. Further growth must first find
+decision: the md/html/txt → pdf layout page, about 570 KB. 22.5 MB since 2026-12-15: the
+brush engine; measured 20.6 MB since 2026-12-24, without the image editor. Further growth must first find
 savings, not another raise).
 
 #### SVG drawings (`exports/svg-routes.ts`; agent Alpha pack, 2026-11-18)
@@ -1861,7 +1898,7 @@ PDFium the CLI configures, and `@gladoffice/pdf/html-pdf`):
   picture, as in the app. Without a browser: `unavailable`. The page module (about
   570 KB: html2canvas, DOMPurify, marked and PDFium's script) counts in the office pages'
   budget, raised for it from 21.5 to 22.1 MB (owner decision, 2026-12-06; `office pages stay
-within 22.1 MB`, `office-page.test.ts`).
+within 22.5 MB`, `office-page.test.ts`).
 - pictures (`.png`, `.jpg`, `.jpeg`, `.webp`, `.gif`, `.psd`, `.tif`, `.tiff`, `.tga`, `.bmp`)
   → `pdf`: Images → PDF (`imagesToPdf`) with Batch convert's start values (one page the size
   of the picture). A JPEG is not coded again (EXIF orientation applied), and only one PDFium

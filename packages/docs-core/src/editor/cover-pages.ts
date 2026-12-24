@@ -4,6 +4,7 @@ import type { Editor } from '@tiptap/core'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
 import { htmlLang } from '@gladoffice/i18n'
+import { writtenDate } from '@gladoffice/platform/region'
 import { getLang, t, type StringKey } from '../i18n/locale'
 import type { PmNode } from './convert'
 
@@ -48,11 +49,7 @@ const SUBTITLE = () => t('editorCoverSubtitle')
 const AUTHOR = () => t('editorCoverAuthor')
 
 function today(): string {
-  return new Date().toLocaleDateString(htmlLang(getLang()), {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  })
+  return writtenDate(new Date(), { dateStyle: 'long' }, htmlLang(getLang()))
 }
 
 /** name/paras are both lazily evaluated so they follow the current UI language */

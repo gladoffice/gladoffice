@@ -1,17 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { PdfDocument } from '@/engine/pdfium/document';
 import { documentStore } from '@/app/stores/documentStore';
 
-/** Closing, unmounting or another source aborts the dialog's decoration. */
+/** Closing, unmounting or another source aborts the dialog's decoration; an edit does not. */
 export function decorationOperation(onClose: () => void) {
-  const owner = documentStore.getState();
+  const { sourceGeneration } = documentStore.getState();
   const document = documentStore;
-  const current = $derived(!!owner.doc && document.current.doc === owner.doc);
+  const current = $derived(
+    !!document.current.doc && document.current.sourceGeneration === sourceGeneration,
+  );
   let operation: AbortController | null = null;
   let pending = $state(false);
   $effect(() => () => operation?.abort());
   $effect(() => {
-    if (document.current.sourceGeneration !== owner.sourceGeneration) operation?.abort();
+    if (!current) operation?.abort();
   });
   return {
     get current() {
@@ -24,14 +25,12 @@ export function decorationOperation(onClose: () => void) {
       operation?.abort();
       onClose();
     },
-    async submit(
-      apply: (guard: { document: PdfDocument; signal: AbortSignal }) => Promise<boolean>,
-    ) {
-      if (!current || !owner.doc || operation) return;
+    async submit(apply: (guard: { signal: AbortSignal }) => Promise<boolean>) {
+      if (!current || operation) return;
       const run = new AbortController();
       operation = run;
       pending = true;
-      const ok = await apply({ document: owner.doc, signal: run.signal });
+      const ok = await apply({ signal: run.signal });
       operation = null;
       pending = false;
       if (ok && !run.signal.aborted) onClose();

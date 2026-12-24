@@ -22,6 +22,7 @@ import {
 } from '@gladoffice/pptx-engine'
 import {
   GuidedError,
+  onlyMatch,
   register,
   requireFinite,
   requireHexColor,
@@ -62,7 +63,10 @@ function resolveTopLevel(
   }
   const els = (ids as unknown[]).map((raw) => {
     const id = String(raw)
-    const el = slide.elements.find((x) => matchesElementRef(x, id))
+    const el = onlyMatch(
+      slide.elements.filter((x) => matchesElementRef(x, id)),
+      id,
+    )
     if (!el) {
       const inGroup = slide.elements.some(
         (g) => g.type === 'group' && g.children.some((c) => matchesElementRef(c, id)),
@@ -257,7 +261,10 @@ function resolveEndpoint(op: Op, slide: Slide, field: 'from' | 'to', index: numb
   if (typeof id !== 'string' || !id) {
     throw new GuidedError(`op "addConnector" needs "${field}": an element id on slide ${index}.`)
   }
-  const el = slide.elements.find((x) => matchesElementRef(x, id))
+  const el = onlyMatch(
+    slide.elements.filter((x) => matchesElementRef(x, id)),
+    id,
+  )
   if (!el) {
     throw new GuidedError(
       `op "addConnector": no element "${id}" on slide ${index}. Available: [${availableIds(slide)}].`,

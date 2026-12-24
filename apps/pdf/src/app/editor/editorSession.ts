@@ -8,6 +8,7 @@ import { EditorStore } from '@/engine/text/store/EditorStore';
 import {
   attachEditor,
   prepareBytes,
+  rawEdit,
   readPage,
   serialize,
   EditorAttachmentSuperseded,
@@ -15,7 +16,9 @@ import {
 import type { PageSnapshot } from '@/engine/text/types';
 import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';
-import { isSigned, saveDocument } from '@/app/document/saveDocument';
+import { finishedSave } from '@/app/document/finishedSave';
+import { isSigned, rawDocument } from '@/app/document/saveDocument';
+import { adoptBytes } from '@/app/document/turns';
 import {
   ensureFamilyFont,
   ensureFontsForText,
@@ -130,7 +133,7 @@ export async function attachToCurrentDocument(): Promise<void> {
     const prepared = isSigned(st.doc!) ? st.file!.bytes : await prepareBytes(st.file!.bytes);
     if (!isCurrent()) return;
     if (prepared !== st.file!.bytes) {
-      const adopted = await st.replaceBytes(prepared, undefined, () => {
+      const adopted = await adoptBytes(prepared, () => {
         if (!isCurrent()) throw new EditorAttachmentSuperseded();
       });
       if (!adopted) return;
@@ -225,20 +228,28 @@ export async function settleTextEdits(): Promise<boolean> {
   return true;
 }
 
-/** Serialise the current document through the editor when it is attached. */
-export async function currentDocumentBytes(): Promise<Uint8Array | null> {
+/**
+ * Serialise the current document through the editor when it is attached. `onRead` runs in the
+ * step that reads the document, and again if it must be read again: an edit after it is not in
+ * the bytes. `recovery` stops a recovery copy.
+ */
+export async function currentDocumentBytes(
+  onRead?: () => void,
+  recovery?: AbortSignal,
+): Promise<Uint8Array | null> {
   const expectedDocument = documentStore.getState().doc;
   if (!(await settleTextEdits())) return null;
-  const st = documentStore.getState();
-  if (st.doc !== expectedDocument) return null;
-  if (!st.doc || !st.file) return null;
-  if (isEditorAttached() && editorStore.document) {
-    return await serialize(editorStore.document);
-  }
-  // Every operation stores its own serialisation, so unchanged bytes are
-  // handed back as they are (a re-serialisation would break signatures).
-  if (st.synced) return st.file.bytes;
-  return saveDocument(st.doc);
+  const { doc, file } = documentStore.getState();
+  if (doc !== expectedDocument || !doc || !file) return null;
+  return finishedSave(() => {
+    const st = documentStore.getState();
+    if (!st.doc || !st.file) throw new DOMException('The PDF was closed.', 'AbortError');
+    onRead?.();
+    if (isEditorAttached() && editorStore.document) return rawEdit(editorStore.document);
+    // Every operation stores its own serialisation, so unchanged bytes are
+    // handed back as they are (a re-serialisation would break signatures).
+    return st.synced ? st.file.bytes : rawDocument(st.doc);
+  }, recovery);
 }
 
 /**

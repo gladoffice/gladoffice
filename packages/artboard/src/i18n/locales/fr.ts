@@ -25,6 +25,8 @@ export default {
   'Paste data': 'Coller les données',
   'No table on the clipboard': 'Aucun tableau dans le presse-papiers',
   // ── canvas
+  'Cells left empty, as they hold no number: {count}':
+    'Cellules laissées vides, faute de nombre : {count}',
   'Your page is empty': 'Votre page est vide',
   'Press T for text, R for a rectangle — or drop an image here':
     'Appuyez sur T pour du texte, R pour un rectangle — ou déposez une image ici',
@@ -1534,6 +1536,8 @@ export default {
   'The AI reply had no HTML file.': 'La réponse de l’IA ne contenait aucun fichier HTML.',
   Gray: 'Gris',
   'Dark red': 'Rouge foncé',
+  'The image could not be edited. Check your connection and try again.':
+    'Impossible de modifier l’image. Vérifiez la connexion et réessayez.',
   'Could not draw the equation': 'Impossible de dessiner l’équation',
   Hue: 'Teinte',
   'Saturation {s}%, brightness {v}%': 'Saturation {s} %, luminosité {v} %',
@@ -1563,6 +1567,15 @@ export default {
   Calligraphy: 'Calligraphique',
   Decorative: 'Décorative',
   // ── export notices (docs/spec/fonts.md, Exports)
+  'This text is too long for a QR code': 'Ce texte est trop long pour un code QR',
+  'A chart holds at most 1,000 categories and 255 series':
+    'Un graphique contient au maximum 1 000 catégories et 255 séries',
+  'Pages scaled to fit slides of 1 to 56 inches':
+    'Pages mises à l’échelle pour tenir dans des diapositives de 1 à 56 pouces',
+  'A PowerPoint chart holds at most 255 series':
+    'Un graphique PowerPoint contient au maximum 255 séries',
+  'Left out or reset, as the .glad format cannot hold them (values): {count}':
+    'Valeurs omises ou réinitialisées, car le format .glad ne peut pas les contenir : {count}',
   'Exported. Not embedded, so other devices may show another font: {fonts}':
     'Exporté. Polices non intégrées, susceptibles d’être remplacées sur d’autres appareils : {fonts}',
   'Exported. Text in {fonts} is part of the page image, not selectable text':
@@ -1583,12 +1596,8 @@ export default {
   'Keeps your content': 'Conserve votre contenu',
   'Use the template’s sample content': 'Utiliser le contenu d’exemple du modèle',
   'Replaces every slide': 'Remplace toutes les diapositives',
-  'Template applied. Moved to the notes: {count}.':
-    'Modèle appliqué. Éléments déplacés dans les notes : {count}.',
   'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'Modèle appliqué. Images ou objets sans cadre, conservés à leur taille : {count}.',
-  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
-    'Modèle appliqué. Éléments déplacés dans les notes : {notes}. Images ou objets conservés à leur taille : {placed}.',
   'Apply to every page': 'Appliquer à toutes les pages',
   'Apply to this page': 'Appliquer à cette page',
   'Template applied. Text with no place in it is on new pages: {count}.':

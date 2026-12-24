@@ -96,5 +96,7 @@ describe('script fallback', () => {
         "'Noto Sans Devanagari', 'Noto Sans JP', 'Noto Sans KR', sans-serif",
     )
     expect(fontStack('Calibri')).toBe("'Calibri', sans-serif")
+    // an apostrophe in a name does not end it
+    expect(fontStack("Hoefler Text's")).toBe("'Hoefler Text\\'s', sans-serif")
   })
 })

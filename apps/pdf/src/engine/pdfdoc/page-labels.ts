@@ -30,8 +30,7 @@ export function keepLabels(doc: PdfDocument): PageLabels {
  */
 export function copyLabels(doc: PdfDocument, src: PdfDocument, pages: number[]) {
   const [to, from] = [keepLabels(doc), keepLabels(src)];
-  const all = labelNames(src);
-  const copied = pages.map((page) => all[page]!);
+  const copied = pages.map((page) => from.names.get(objectOf(src, page)) ?? '');
   return (at: number): void => {
     to.used ||= from.used;
     copied.forEach((name, k) => to.names.set(objectOf(doc, at + k), name));

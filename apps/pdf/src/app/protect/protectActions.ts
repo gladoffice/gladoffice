@@ -95,7 +95,7 @@ export const protectActions = {
 
   async removeSecurity(ownerPassword?: string): Promise<boolean> {
     return runDocumentOp('removeSecurity', (doc) => removeEncryption(doc, ownerPassword), {
-      save: (doc) => doc.saveWithoutSecurity(),
+      save: (doc) => doc.rawSave({ withoutSecurity: true }),
       password: null,
     });
   },

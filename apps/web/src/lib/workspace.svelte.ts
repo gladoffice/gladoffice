@@ -18,19 +18,17 @@ export {
 } from './workspace/state.svelte'
 export {
   serialize,
-  unsavedEdit,
   autosave,
   exportFromEditor,
-  removeOwnRecovery,
   currentTabFormat,
   requestSave,
+  saveEnded,
   saveTab,
   saveAsReopens,
   captureTab,
   markTabSaved,
-  markSaved,
   captureRev,
-  savedMessage,
+  took,
   localVersionsSettled,
 } from './workspace/save'
 export {

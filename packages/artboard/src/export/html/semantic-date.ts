@@ -2,7 +2,19 @@
 
 const two = (n: number) => String(n).padStart(2, '0')
 
-function day(year: number, month: number, date: number): string | undefined {
+/** `datetime` is Gregorian: a year nearer to today's in the language's own calendar (Thai 2569,
+ *  Persian 1405) gives none */
+function gregorian(year: number, lang: string): boolean {
+  const now = new Date()
+  const own = new Intl.DateTimeFormat(lang, { year: 'numeric', numberingSystem: 'latn' })
+    .formatToParts(now)
+    .find((part) => part.type === 'year')
+  const distance = (to: number) => Math.abs(year - to)
+  return !own || distance(now.getFullYear()) <= distance(Number(own.value))
+}
+
+function day(year: number, month: number, date: number, lang: string): string | undefined {
+  if (!gregorian(year, lang)) return
   const iso = `${String(year).padStart(4, '0')}-${two(month)}-${two(date)}`
   const value = new Date(iso)
   if (year > 0 && Number.isFinite(+value) && value.toISOString().startsWith(iso)) return iso
@@ -40,7 +52,7 @@ export function semanticDate(source: string, lang: string): string | undefined {
     return
   }
   const iso = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(text)
-  if (iso) return day(Number(iso[1]), Number(iso[2]), Number(iso[3]))
+  if (iso) return day(Number(iso[1]), Number(iso[2]), Number(iso[3]), lang)
 
   const parts = (month: 'numeric' | 'long' | 'short', i = 0) =>
     new Intl.DateTimeFormat(lang, {
@@ -61,6 +73,7 @@ export function semanticDate(source: string, lang: string): string | undefined {
         Number(year),
         Number(numbers[order.indexOf('month')]),
         Number(numbers[order.indexOf('day')]),
+        lang,
       )
   }
   if (numbers.length !== 2) return
@@ -77,5 +90,5 @@ export function semanticDate(source: string, lang: string): string | undefined {
             .toLocaleLowerCase(lang) === monthName,
       )
     )
-      return day(Number(year), i + 1, Number(numbers.find((number) => number !== year)))
+      return day(Number(year), i + 1, Number(numbers.find((number) => number !== year)), lang)
 }

@@ -252,6 +252,7 @@ export default {
   lossNotKept: 'الحفظ هنا لا يُبقي ما يلي من الملف: {items}.',
   lossAsks: 'تسألك أول عملية حفظ عن مكان الحفظ، كي يبقى الملف الأصلي كما هو.',
   lossPages: 'الصفحات الأخرى',
+  lossDrawings: 'الرسوم المنفصلة لأحجام الأيقونة',
   lossFrames: 'الرسوم المتحركة',
   lossLayers: 'طبقات Photoshop',
   lossBits: 'ما يزيد على 8 بت لكل قناة',
@@ -266,11 +267,20 @@ export default {
   lossMaskEdges: 'كثافة الأقنعة وتليين حوافها',
   lossOutside: 'أجزاء الطبقات الواقعة خارج الصورة',
   lossAdjustments: 'بعض طبقات التعديل والتعبئة',
+  lossAdjustmentParts: 'بعض إعدادات طبقات التعديل',
+  lossKnockout: 'التفريغ (Knockout)',
+  lossArtboards: 'ألواح الرسم',
+  lossArtboardsMoved:
+    'يؤدي اقتصاص الصورة أو تدويرها أو قلبها أو تغيير حجمها إلى إزالة ألواح الرسم.',
   lossGuides: 'الأدلة',
   lossChannels: 'قنوات ألفا',
   lossPaths: 'المسارات المحفوظة',
   lossComps: 'تراكيب الطبقات',
+  lossGeo: 'الموقع على الخريطة (GeoTIFF)',
   lossMotion: 'فيديو الصورة المتحركة',
+  lossUndrawn: 'تظهر الصورة من دون ما يلي، لكن الحفظ بصيغة PSD يُبقيه: {items}.',
   lossHdr: 'الحفظ يستبعد خريطة كسب HDR، لذا تبدو الصورة أقل سطوعًا على شاشة HDR.',
+  restoredFlat:
+    'تمت الاستعادة من نسخة استرداد. أصبحت طبقات التعديل التالية الآن وحدات بكسل: {layers}',
   lossColors: 'حُوِّلت الألوان الخارجة عن نطاق sRGB إلى sRGB، والحفظ يكتب الألوان المحوَّلة.',
 } satisfies Record<keyof typeof en, string>

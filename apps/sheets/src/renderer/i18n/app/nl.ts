@@ -303,6 +303,10 @@ export const nl = {
     'Formule vastgelegd — wordt in het bestand opgeslagen, maar het resultaat op het scherm kan onvolledig zijn omdat deze grote werkmap gedeeltelijk streamend wordt geladen.',
   appFormulaTooExpensive:
     'Deze formule evalueert een groot bereik per element — de berekening zou de app laten vastlopen, dus is deze geannuleerd. Verklein het bereik en probeer het opnieuw.',
+  appMergeCleared:
+    'Bij samenvoegen blijft alleen de eerste waarde behouden. {count, plural, one {# cel} other {# cellen}} gewist. Met Ongedaan maken komen de waarden terug.',
+  appMergeClearedNoUndo:
+    'Bij samenvoegen blijft alleen de eerste waarde behouden. {count, plural, one {# cel} other {# cellen}} gewist. Dit is te groot om ongedaan te maken.',
   appPivotSheetNoStructural:
     'Dit werkblad bevat een draaitabel — structuurwijzigingen worden nog niet ondersteund.',
   appPivotSourceNoStructural:
@@ -1332,6 +1336,11 @@ export const nl = {
     'Na het opslaan zou de uitgepakte werkmap de browserlimiet van 256 MiB overschrijden en niet meer kunnen worden geopend.',
   appSaveOverPartLimit:
     'Na het opslaan zou de werkmap de browserlimiet van 10.000 onderdelen overschrijden en niet meer kunnen worden geopend.',
+  appCsvSavedUtf8: 'Opgeslagen als UTF-8, omdat sommige tekens niet voorkomen in {encoding}.',
+  appInvalidBytes:
+    'Sommige bytes zijn geen {encoding}-tekst en worden als � weergegeven. Bij de eerste keer opslaan wordt gevraagd waar, zodat het origineel blijft zoals het is.',
+  appRecoveryTextCut:
+    'De herstelkopie bewaart slechts 32.767 tekens van een cel. Sla het bestand op om de hele tekst te behouden.',
   appCsvOpenedDecimal: 'Het bestand is geopend met komma’s als decimaaltekens.',
   appCsvOpenSeparators: 'Opnieuw openen met komma’s als scheidingstekens',
   appCsvReopenAsk: 'Het bestand opnieuw openen? De wijzigingen sinds het openen gaan verloren.',

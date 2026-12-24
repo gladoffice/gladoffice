@@ -185,9 +185,11 @@ describe('lyrics entry', () => {
     expect(lyric(doc, 1, 1)).toBeUndefined()
     // nothing to remove: nothing written
     expect(endLyric(doc, 'melody', field(1, 1), '', 'space').ops).toEqual([])
-    // the model keeps at most 40 characters
+    // a syllable keeps at most 40 characters: a longer text goes over the notes, none of it cut
     const long = endLyric(doc, 'melody', field(1, 1), 'x'.repeat(50), 'leave')
-    expect((long.ops[0] as { text: string }).text).toHaveLength(40)
+    const texts = long.ops.map((op) => (op as { text: string }).text)
+    expect(texts.join('')).toBe('x'.repeat(50))
+    expect(Math.max(...texts.map((text) => text.length))).toBeLessThanOrEqual(40)
   })
 
   it('music lyrics entry: a pasted phrase fills the following notes in one step', () => {
@@ -241,6 +243,18 @@ describe('lyrics entry', () => {
     expect(endLyric(doc, 'melody', field(1, 1, 8), '', 'verseDown').next).toEqual(field(1, 1, 8))
     // an empty new verse is not stored
     expect(endLyric(doc, 'melody', field(1, 1, 5), '', 'verseDown').ops).toEqual([])
+  })
+
+  it('music lyrics entry: a line without spaces, typed or pasted, is spread over the notes', () => {
+    const line = '春眠不觉晓处处闻啼鸟夜来风雨声花落知多少'.repeat(3)
+    const typed = endLyric(score(), 'melody', field(1, 1), line, 'leave')
+    expect(typed.next).toBeNull()
+    expect(pasteLyrics(score(), 'melody', field(1, 1), line).ops).toEqual(typed.ops)
+    // the six sung notes hold it all
+    expect(typed.ops).toHaveLength(6)
+    const doc = run(score(), typed.ops)
+    const said = [field(1, 1), field(1, 4), field(1, 5), field(2, 2), field(2, 3), field(3, 1)]
+    expect(said.map((f) => lyric(doc, f.at.bar, f.at.note)?.text).join('')).toBe(line)
   })
 
   it('music lyrics entry: a hyphen splits an Arabic or Hebrew word, and the text is stored as typed', () => {

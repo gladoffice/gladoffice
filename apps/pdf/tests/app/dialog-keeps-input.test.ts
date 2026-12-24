@@ -3,7 +3,7 @@
 // operation fails, is refused or is cancelled stays open with what the user entered.
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor } from '@testing-library/dom';
-import { flushSync, mount, unmount, type Component } from 'svelte';
+import { flushSync, mount, tick, unmount, type Component } from 'svelte';
 import '../engine/helpers/pdfium';
 import { encryptFixture, makeFixture } from '../engine/helpers/fixtures';
 import { changeLanguage, initI18n } from '@/app/i18n.svelte';
@@ -193,6 +193,8 @@ it.each([...cases, createId])(
     const close = setup(dialog, payload);
     await fill?.();
     submit();
+    // an export takes its source first, still in the task of the press
+    await tick();
     expect(uiStore.getState().busy).not.toBeNull();
     // Escape: `close` would now act on whichever dialog is open
     await unmount(mounted!);
