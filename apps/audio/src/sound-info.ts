@@ -136,7 +136,7 @@ async function soundBytes(
   const { tagged, onProgress, signal } = save
   let state = doc.state
   let rev = revision()
-  let { length } = doc
+  let { length, moved } = doc
   const infoChanged = !sameInfo(state.meta, diskMeta)
   // a plain Save of the file on disk is into its actual encoding (sniffed: a float WAV
   // named .flac stays a float WAV); a chosen format is that format's own encoding
@@ -182,7 +182,7 @@ async function soundBytes(
             async (cancel, progress) => {
               state = doc.state
               rev = revision()
-              length = doc.length
+              ;({ length, moved } = doc)
               return encode(id, await inSlices(mixSteps(doc), cancel), doc.sampleRate, {
                 signal: cancel,
                 progress: (share) => {
@@ -215,7 +215,8 @@ async function soundBytes(
   // cannot hold is left out and named; into the file itself nothing may be left out (Tags);
   // a FLAC from a FLAC carries its cover art. The labels are the mixed state's, as the sound is
   const marked = { labels: state.labels, sampleRate: doc.sampleRate, length }
-  const how = { toSource: inPlace, source: tagSource ?? source, from: doc, marked }
+  const from = { channelCount: doc.channelCount, sampleRate: doc.sampleRate, moved }
+  const how = { toSource: inPlace, source: tagSource ?? source, from, marked }
   const out = tagged(labelled, state.meta, how)
   return { bytes: out.bytes, state, rev, dropped: out.dropped }
 }

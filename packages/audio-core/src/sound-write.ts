@@ -189,14 +189,6 @@ export const unfit = (meta: ProjectMeta, kind: SoundKind | undefined): string[] 
 const cannotHold = (fields: string[]) =>
   `its tags cannot hold ${fields.join('; ')} as asked, so nothing was written`
 
-/** a piece of the sound plays elsewhere than another of the same recording does */
-const swapped = (from: HowWritten['from']) =>
-  from?.tracks.some(({ clips }) =>
-    clips.some((a) =>
-      clips.some((b) => a.source === b.source && a.at - a.offset !== b.at - b.offset),
-    ),
-  )
-
 /**
  * `source`: the file written from; `from`: the document mixed; `marked`: the document whose labels
  * are the file's chapters (a WAV's cue points are written before, wav-labels.ts)
@@ -204,7 +196,7 @@ const swapped = (from: HowWritten['from']) =>
 export interface HowWritten {
   toSource: boolean
   source?: Uint8Array
-  from?: Pick<AudioDoc, 'channelCount' | 'sampleRate' | 'tracks'>
+  from?: Pick<AudioDoc, 'channelCount' | 'sampleRate' | 'moved'>
   marked?: Marked
   /** a project's (text-tags.ts), for a file without a `source` whose own are carried */
   tags?: TextTags
@@ -271,7 +263,7 @@ export function writeSoundInfo(
   let blocks = source && kind === 'flac' ? flacCarried(source) : []
   if (
     (chunks.length || blocks.length) &&
-    (soundFrames(plainBytes(source!)) !== soundFrames(bytes) || swapped(from))
+    (soundFrames(plainBytes(source!)) !== soundFrames(bytes) || from?.moved)
   ) {
     // loops and a cue sheet would name other places of the sound
     const isLoops = (c: Uint8Array) => ascii(c, 0) === 'smpl'

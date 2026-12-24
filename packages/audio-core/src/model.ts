@@ -6,7 +6,7 @@
  * of the samples; only an effect allocates, and only for its selection.
  */
 import { OpError } from '@gladoffice/platform/op-catalog'
-import { goneLabels, movedLabels, type Moved } from './label-moves'
+import { goneLabels, movedLabels, movesSound, type Moved } from './label-moves'
 import { firstChars, LIMITS } from './project-fields'
 import { remap } from './resample'
 import type { ProjectMeta } from './project-meta'
@@ -112,6 +112,8 @@ interface Snapshot {
   readonly labels: readonly Label[]
   /** the project's tags (docs/format/gladaudio.md, The project's tags) */
   readonly meta: ProjectMeta
+  /** another one after each edit that moved the sound in time (`AudioDoc.moved`) */
+  readonly places: object
 }
 
 /** a track's fields no sound file holds */
@@ -247,6 +249,7 @@ export class AudioDoc {
   #tracks: readonly Track[]
   #labels: readonly Label[]
   #meta: ProjectMeta
+  #places: object = {}
   #undo: Snapshot[] = []
   #redo: Snapshot[] = []
   #saved: Snapshot
@@ -261,7 +264,7 @@ export class AudioDoc {
     this.#tracks = tracks
     this.#labels = labels
     this.#meta = meta
-    this.#saved = { tracks, labels, meta }
+    this.#saved = this.state
   }
 
   /** a document of one track holding these channels */
@@ -320,7 +323,20 @@ export class AudioDoc {
 
   /** the tracks, labels and meta now (all immutable), for a save that encodes them later */
   get state(): Snapshot {
-    return { tracks: this.#tracks, labels: this.#labels, meta: this.#meta }
+    return {
+      tracks: this.#tracks,
+      labels: this.#labels,
+      meta: this.#meta,
+      places: this.#places,
+    }
+  }
+
+  /**
+   * whether an edit since the sound was opened or saved moved some of it in time, so a place that a
+   * file names (a loop, a cue sheet's track) is not where it says; the length may be the same
+   */
+  get moved(): boolean {
+    return this.#places !== this.#saved.places
   }
 
   /** the given state (by default the current one) is the one on disk */
@@ -338,11 +354,15 @@ export class AudioDoc {
     return lastEnd(this.track(id).clips)
   }
 
-  /** one undo step: the new track list, labels and meta (an op batch commits its result this way) */
+  /**
+   * one undo step: the new track list, labels and meta (an op batch commits its result this way);
+   * `moved`: some of the sound plays at another time than before
+   */
   commit(
     tracks: readonly Track[],
     labels: readonly Label[] = this.#labels,
     meta: ProjectMeta = this.#meta,
+    moved = false,
   ): void {
     if (this.readOnly) throw new Error(READ_ONLY)
     this.#checkLimits(tracks, labels)
@@ -354,6 +374,7 @@ export class AudioDoc {
     this.#tracks = tracks
     this.#labels = labels
     this.#meta = meta
+    if (moved) this.#places = {}
   }
 
   /**
@@ -408,6 +429,8 @@ export class AudioDoc {
     this.commit(
       this.#tracks.map((t) => (t.id === id ? { ...t, clips } : t)),
       labels,
+      this.#meta,
+      moves.some(movesSound),
     )
     this.labelsGone = goneLabels(before, labels)
   }
@@ -440,6 +463,7 @@ export class AudioDoc {
     this.#tracks = state.tracks
     this.#labels = state.labels
     this.#meta = state.meta
+    this.#places = state.places
   }
 
   /** the samples of a track's [from, to), as new buffers */
@@ -476,18 +500,20 @@ export class AudioDoc {
 
   /** Delete: the range goes and what follows moves up */
   remove(id: string, from: number, to: number): void {
-    this.#withClips(id, without(this.track(id).clips, from, to, true), {
+    const last = this.trackEnd(id)
+    const length = last - Math.max(0, Math.min(to, last) - from)
+    this.#withClips(id, clipsTo(without(this.track(id).clips, from, to, true), length), {
       from,
       to: this.#allAfter(id, to),
       length: 0,
     })
   }
 
-  /** keep only [from, to), moved to the start */
+  /** keep only [from, to), moved to the start; a silence at its end, which has no clip, too */
   trim(id: string, from: number, to: number): void {
     this.#withClips(
       id,
-      this.copy(id, from, to).clips,
+      clipsTo(this.copy(id, from, to).clips, Math.min(to, this.trackEnd(id)) - from),
       ...(to < this.trackEnd(id) ? [{ from: to, to: Infinity, length: 0 }] : []),
       { from: 0, to: from, length: 0 },
     )
@@ -524,12 +550,19 @@ export class AudioDoc {
     this.replace(id, from, to, fn(this.renderTrack(id, from, to)))
   }
 
-  /** [from, to) replaced by these samples, of any length; `stretched`: at another speed */
-  replace(id: string, from: number, to: number, channels: Channels, stretched = false): void {
+  /** [from, to) replaced by these samples, of any length; `how`: they are the same sound */
+  replace(
+    id: string,
+    from: number,
+    to: number,
+    channels: Channels,
+    how?: 'stretched' | 'reversed',
+  ): void {
     const length = channels[0]?.length ?? 0
     const clips = opened(without(this.track(id).clips, from, to, true), from, length)
     if (length) clips.push({ source: channels, offset: 0, length, at: from })
-    this.#withClips(id, clips, { from, to, length, stretched })
+    const last = how === 'reversed' ? this.#allAfter(id, to) : to
+    this.#withClips(id, clips, { from, to: last, length, how })
   }
 
   /** new samples mixed on top at `at`: nothing moves (overlapping clips sum in renderClips) */
@@ -548,7 +581,9 @@ export class AudioDoc {
   }
 
   removeTrack(id: string): void {
-    this.commit(this.#tracks.filter((t) => t.id !== id))
+    const tracks = this.#tracks.filter((t) => t.id !== id)
+    // what is left may be another sound, which has none of the file's places
+    this.commit(tracks, this.#labels, this.#meta, true)
   }
 
   setTrack(id: string, patch: TrackPatch): void {

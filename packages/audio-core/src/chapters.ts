@@ -81,8 +81,8 @@ export function chapterFrames(
   return { frames, left: known.flatMap((c) => c.more ?? []) }
 }
 
-/** a chapter's Vorbis comments: its time, its name and, of our own, a range's end */
-export const CHAPTER_COMMENT = /^(CHAPTER\d+)(NAME|END)?$/
+/** a chapter's Vorbis comments: its time, its NAME, of our own a range's END, and others (URL) */
+export const CHAPTER_COMMENT = /^(CHAPTER\d+)(.*)$/
 
 /** the Vorbis comments; the extension has no ends, and other readers pass ours over */
 export const chapterComments = ({ labels, sampleRate }: Marked): Uint8Array[] =>
@@ -101,20 +101,35 @@ export const chapterComments = ({ labels, sampleRate }: Marked): Uint8Array[] =>
   })
 
 /**
- * The chapters among a file's chapter comments; undefined where a time does not read or a name
- * has none, so the comments stay as they are
+ * The chapters among a file's chapter comments, each with all its values in order (a number given
+ * twice is two chapters); `lost`: the comments that do not read, or belong to no chapter
  */
-export function commentChapters(comments: ReadonlyMap<string, string>): Chapter[] | undefined {
-  const seconds = (id: string) => {
-    const time = /^(\d+):(\d\d):(\d\d(?:\.\d+)?)$/.exec(comments.get(id) ?? '')
+export function commentChapters(comments: ReadonlyMap<string, readonly string[]>): {
+  chapters: Chapter[]
+  lost: string[]
+} {
+  const seconds = (text = '') => {
+    const time = /^(\d+):(\d\d):(\d\d(?:\.\d+)?)$/.exec(text)
     return time ? Number(time[1]) * 3600 + Number(time[2]) * 60 + Number(time[3]) : undefined
   }
-  const ids = new Set([...comments.keys()].map((id) => CHAPTER_COMMENT.exec(id)![1]!))
-  const out: Chapter[] = []
-  for (const id of ids) {
-    const at = seconds(id)
-    if (at === undefined) return undefined
-    out.push({ at, end: seconds(`${id}END`) ?? at, text: comments.get(`${id}NAME`) ?? '' })
+  const chapters: Chapter[] = []
+  const lost: string[] = []
+  for (const [id, values] of comments) {
+    const [, number, part] = CHAPTER_COMMENT.exec(id)!
+    const known = part === '' || part === 'NAME' || part === 'END'
+    if (
+      !known ||
+      values.length > (comments.get(number!)?.length ?? 0) ||
+      (part !== 'NAME' && values.some((text) => seconds(text) === undefined))
+    )
+      lost.push(id)
+    if (part) continue
+    for (const [i, text] of values.entries()) {
+      const at = seconds(text)
+      const end = seconds(comments.get(`${id}END`)?.[i])
+      const name = comments.get(`${id}NAME`)?.[i] ?? ''
+      if (at !== undefined) chapters.push({ at, end: end ?? at, text: name })
+    }
   }
-  return out
+  return { chapters, lost }
 }

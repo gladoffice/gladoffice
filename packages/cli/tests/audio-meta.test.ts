@@ -441,18 +441,17 @@ describe('audio meta in the CLI', () => {
     expect((await cli(['audio', 'read', path], dir)).json().detail.meta).toEqual({ title: 'Cued' })
   })
 
-  it('a trim saved into a FLAC keeps its cue sheet and application blocks, and the file decodes', async () => {
+  it('a trim saved into a FLAC leaves out its cue sheet and names it, keeps its application blocks, and the file decodes', async () => {
     const dir = tempDir()
     const path = join(dir, 'cued.flac')
     const { app, cue } = cuedFlac(path)
     const trim = ops(dir, [{ op: 'trim', from: 0.25, to: 0.75 }])
     const r = await cli(['audio', 'apply', path, '--ops', trim], dir)
     expect(r.code, r.stdout).toBe(0)
+    expect(r.stdout).toContain('CUESHEET')
     const saved = readFileSync(path)
-    // kept as it was, so stale (docs/format/gladaudio.md): its lead-out still names 8000
     expect(saved.includes(app)).toBe(true)
-    expect(saved.includes(cue)).toBe(true)
-    expect(flacCueSheet(saved)).toEqual({ leadIn: 0, tracks: cuedTracks })
+    expect(saved.includes(cue)).toBe(false)
     expect(readFlac(saved).channels[0]).toHaveLength(4000)
   })
 
@@ -693,7 +692,7 @@ describe('audio meta in the CLI', () => {
     expect(Buffer.compare(readFileSync(session), before)).toBe(0)
   })
 
-  it('render --labels carries the chunks of the WAV and names their old places', async () => {
+  it('render --labels leaves the loops of the WAV out of a part and names them', async () => {
     const dir = tempDir()
     const path = tone(dir)
     const labels = ops(dir, [{ op: 'addLabel', at: 0, to: 0.5, text: 'Intro' }])
@@ -705,8 +704,8 @@ describe('audio meta in the CLI', () => {
     const out = join(dir, 'mix.wav')
     const parts = await cli(['audio', 'render', path, '--labels', '--out', out], dir)
     expect(parts.code, parts.stdout).toBe(0)
-    expect(parts.stdout).toContain('new places for its smpl chunks')
-    expect(readFileSync(join(dir, 'mix 01 Intro.wav')).includes('smpl')).toBe(true)
+    expect(parts.stdout).toContain('cannot hold smpl')
+    expect(readFileSync(join(dir, 'mix 01 Intro.wav')).includes('smpl')).toBe(false)
   })
 
   it('review r12: the source is known by file identity: a hard link, a folder project inside, a project through its symlink', async () => {
