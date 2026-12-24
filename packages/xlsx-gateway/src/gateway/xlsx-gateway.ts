@@ -69,7 +69,6 @@ import {
   parseSheetElements,
   partPathForRels,
   pivotCacheReadsFromSheet,
-  pivotCacheReadsFromTable,
   prepareClonedSheetRels,
   removePartOverrides,
   removeRelationshipById,
@@ -79,6 +78,7 @@ import {
   validateSheetName,
   worksheetReferencesSheet,
 } from './xlsx-sheets'
+import { pivotCacheReadsFromTable } from '../glad/pivot-sources'
 import type { StructuralOp } from './xlsx-structure'
 import { applyCfRules, type CfCellArea, type CfWireRule } from './xlsx-cf'
 import {
@@ -114,7 +114,6 @@ import {
   isShiftingOp,
   shiftChartReferences,
   shiftCrossSheetFormulas,
-  shiftOwnTableFormulas,
   shiftDefinedNames,
   shiftDrawingAnchors,
   shiftTablePart,
@@ -123,6 +122,7 @@ import {
   type TableColumnInsertion,
   translateSharedFormula,
 } from './xlsx-structure'
+import { shiftOwnTableFormulas } from '../glad/formula-locations'
 import { StylesheetEditor } from './xlsx-styles'
 
 import { spliceSpans } from '@gladoffice/ooxml-repair/opc'

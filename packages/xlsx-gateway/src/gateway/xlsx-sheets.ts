@@ -1,13 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import {
-  editFormulaLocations,
   formulaReferencesSheet,
   renameSheetInFormula,
   renameSheetInLocation,
-  someFormulaLocation,
   splitSheetLocation,
 } from './xlsx-structure'
+import { editFormulaLocations, someFormulaLocation } from '../glad/formula-locations'
 import { ensureRelationshipNamespace } from './xlsx-namespace'
 import { isUnmodeledDefinedName } from './xlsx-defined-names'
 import {
@@ -33,9 +32,9 @@ import {
   tagAttributes,
   withoutSpans,
   xmlElements,
-  type XmlElementSpan,
 } from '@gladoffice/ooxml-repair/opc'
 import { PartNames } from '../glad/xlsx-part-names'
+import { sourcesOnSheet } from '../glad/pivot-sources'
 
 /// Sheet-level workbook surgery: rename, add, and remove worksheets. Renames
 /// rewrite every qualified reference (other sheets' formulas, defined names,
@@ -628,47 +627,10 @@ function survivingDefinedNameBodies(
   )
 }
 
-/// A pivot cache's sources in this workbook, read by namespace and path (any prefix; a
-/// comment or extension data names none): its worksheetSource and each consolidation
-/// rangeSet. One with an r:id lives in another workbook, so local sheets never meet it.
-function localPivotSources(cacheXml: string): XmlElementSpan[] {
-  const source = ['pivotCacheDefinition', 'cacheSource']
-  return [
-    ...xmlElements(cacheXml, SPREADSHEETML_NAMESPACES, [...source, 'worksheetSource']),
-    ...xmlElements(cacheXml, SPREADSHEETML_NAMESPACES, [
-      ...source,
-      'consolidation',
-      'rangeSets',
-      'rangeSet',
-    ]),
-  ].filter((element) => attributeIn(element, OFFICE_RELATIONSHIPS_NAMESPACES, 'id') === undefined)
-}
-
-/// The local sources that name the sheet (worksheetSource@sheet, rangeSet@sheet). Sheet
-/// names compare case-insensitively, matching Excel.
-function sourcesOnSheet(cacheXml: string, sheetName: string): XmlElementSpan[] {
-  const target = sheetName.toLowerCase()
-  return localPivotSources(cacheXml).filter(
-    (source) => source.attributes.get('sheet')?.toLowerCase() === target,
-  )
-}
-
 /// True when a pivotCacheDefinition part reads its source rows from the sheet: a
 /// worksheetSource or consolidation rangeSet that names it.
 export function pivotCacheReadsFromSheet(cacheXml: string, sheetName: string): boolean {
   return sourcesOnSheet(cacheXml, sheetName).length > 0
-}
-
-/// True when a pivotCacheDefinition part reads from one of the tables (worksheetSource@name;
-/// table names compare case-insensitively, matching Excel).
-export function pivotCacheReadsFromTable(
-  cacheXml: string,
-  tableNames: ReadonlySet<string>,
-): boolean {
-  return localPivotSources(cacheXml).some((source) => {
-    const name = source.attributes.get('name')
-    return name !== undefined && tableNames.has(name.toLowerCase())
-  })
 }
 
 /// Rewrites worksheetSource@sheet and rangeSet@sheet in a pivotCacheDefinition part when

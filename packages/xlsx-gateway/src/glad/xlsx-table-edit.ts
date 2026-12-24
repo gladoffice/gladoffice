@@ -9,10 +9,10 @@
 import { relsPathFor, resolveRelTarget, type MutablePackage } from '../gateway/xlsx-drawing-add'
 import {
   parseRelationships,
-  pivotCacheReadsFromTable,
   removePartOverrides,
   removeRelationshipById,
 } from '../gateway/xlsx-sheets'
+import { pivotCacheReadsFromTable } from './pivot-sources'
 import { areaToRef, escapeAttribute, parseRef, TABLE_REL_TYPE } from '../gateway/xlsx-table-add'
 
 export class TableEditError extends Error {}
