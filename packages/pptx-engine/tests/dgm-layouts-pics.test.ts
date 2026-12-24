@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { deflateSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 import { validatePptx as validatePptxParts } from '../../../tools/ooxml-validate/validate-pptx.mjs'
@@ -126,7 +128,7 @@ describe('the picture layouts', () => {
     const opened = await diagram(layout, NESTED)
     const xml = part(opened, 'layout')
     expect(ownDgmLayout(xml)).toBe(layout)
-    expect(xml).toContain(`uniqueId="urn:genoffice/officeart/layout/${layout}"`)
+    expect(xml).toContain(`uniqueId="urn:gladoffice/officeart/layout/${layout}"`)
     expect(xml).toContain('blipPhldr="1"')
     expect(xml).not.toContain('microsoft')
     expect(

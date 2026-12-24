@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import { validatePptx as validatePptxParts } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { completeDgmPresentation, canCompleteDgmPresentation } from '../src/dgm-foreign-pres'
@@ -40,7 +42,7 @@ async function officePictureList(layout: DgmLayoutKey, officeName: string): Prom
     bytes: solidPng(8, 8, [9, 9, 9]),
     ext: 'png',
   })
-  const own = `urn:genoffice/officeart/layout/${layout}`
+  const own = `urn:gladoffice/officeart/layout/${layout}`
   const office = OFFICE_LAYOUT + officeName
   for (const part of [DATA, LAYOUT])
     opened.archive.entries.set(
@@ -227,7 +229,7 @@ function outline(data: string): string[] {
 async function officeChart(data: string): Promise<OpenedPptx> {
   const opened = await openPptx(await createBlankPptx())
   addDiagram(opened, 0, { layout: 'organizationChart', items: ['x'], offset: BOX })
-  const own = 'urn:genoffice/officeart/layout/organizationChart'
+  const own = 'urn:gladoffice/officeart/layout/organizationChart'
   opened.archive.entries.set(DATA, Buffer.from(data, 'utf8'))
   opened.archive.entries.set(
     LAYOUT,

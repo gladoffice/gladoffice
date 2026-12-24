@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * The content of a diagram's parts, with no package plumbing: the semantic data
  * model (written and read back), this app's own layout definitions in the
@@ -16,7 +18,7 @@ const A_NS = 'http://schemas.openxmlformats.org/drawingml/2006/main'
 const R_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
 const XML_DECL = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
 
-const OWN = 'urn:genoffice/officeart'
+const OWN = 'urn:gladoffice/officeart'
 export const DGM_QUICK_STYLE_ID = `${OWN}/quickstyle/simple`
 export const DGM_COLORS_ID = `${OWN}/colors/accent1`
 

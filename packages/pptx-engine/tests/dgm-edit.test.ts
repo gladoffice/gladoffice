@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import { validatePptx as validatePptxParts } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { readDgmDataTree } from '../src/dgm-model'
@@ -308,7 +310,7 @@ describe('another layout for the same diagram', () => {
       expect(setDiagramLayout(d.opened, 0, d.frame().id, to)).not.toBeNull()
       expect(d.frame().diagram!.layout).toBe(to)
       expect(ownDgmLayout(d.opened.archive.readText('ppt/diagrams/layout1.xml')!)).toBe(to)
-      expect(d.data()).toContain(`loTypeId="urn:genoffice/officeart/layout/${to}"`)
+      expect(d.data()).toContain(`loTypeId="urn:gladoffice/officeart/layout/${to}"`)
       expect(d.outline()).toBe('One >A >B Two Three')
       expect([d.idOf('One'), d.idOf('Two'), d.idOf('Three')]).toEqual(ids)
       expect(d.frame().diagram!.drawn).toContain('<a:srgbClr val="FF0000"')
@@ -444,10 +446,10 @@ describe('Change Colors', () => {
     expect(setDiagramAccent(d.opened, 0, id(), 3)).not.toBeNull()
     expect(diagramAccent(d.opened, 0, id())).toBe(3)
     const colors = d.opened.archive.readText('ppt/diagrams/colors1.xml')!
-    expect(colors).toContain('uniqueId="urn:genoffice/officeart/colors/accent3"')
+    expect(colors).toContain('uniqueId="urn:gladoffice/officeart/colors/accent3"')
     expect(colors).not.toContain('accent1')
     expect(d.data()).toContain(
-      'csTypeId="urn:genoffice/officeart/colors/accent3" csCatId="accent3"',
+      'csTypeId="urn:gladoffice/officeart/colors/accent3" csCatId="accent3"',
     )
     const drawn = d.frame().diagram!.drawn
     expect(drawn).toContain('<a:schemeClr val="accent3"/>')
@@ -459,7 +461,7 @@ describe('Change Colors', () => {
     expect(diagramAccent(d.opened, 0, id())).toBe(3)
     expect(setDiagramAccent(d.opened, 0, id(), 1)).not.toBeNull()
     expect(d.opened.archive.readText('ppt/diagrams/colors1.xml')).toContain(
-      'uniqueId="urn:genoffice/officeart/colors/accent1"',
+      'uniqueId="urn:gladoffice/officeart/colors/accent1"',
     )
   })
 })

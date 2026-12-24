@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import { validatePptx as validatePptxParts } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { dgmRecolorsPictures, recolorDgmPictures, withDgmRecolorFlag } from '../src/dgm-recolor'
@@ -157,7 +159,7 @@ describe('Recolor Pictures in SmartArt Graphic', () => {
         Buffer.from(
           made.opened.archive
             .readText(part)!
-            .split('urn:genoffice/officeart/layout/verticalPictureAccentList')
+            .split('urn:gladoffice/officeart/layout/verticalPictureAccentList')
             .join(`${OFFICE_LAYOUT}vList3`),
         ),
       )

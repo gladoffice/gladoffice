@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import { validatePptx as validatePptxParts } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { dgmLayoutTakesDirection, dgmRightToLeft, setDgmRightToLeft } from '../src/dgm-direction'
@@ -92,7 +94,7 @@ describe('Right to Left', () => {
       ).exec(d.data())
       expect(pres, d.data().slice(-900)).not.toBeNull()
       expect(d.data()).toContain(
-        `type="presOf" srcId="${doc}" destId="${pres![1]}" srcOrd="0" destOrd="0" presId="urn:genoffice/officeart/layout/${layout}"`,
+        `type="presOf" srcId="${doc}" destId="${pres![1]}" srcOrd="0" destOrd="0" presId="urn:gladoffice/officeart/layout/${layout}"`,
       )
       const now = d.frame().diagram!
       expect(now.rtl).toBe(true)

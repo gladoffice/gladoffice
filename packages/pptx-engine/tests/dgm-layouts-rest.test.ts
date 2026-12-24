@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import { validatePptx as validatePptxParts } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import {
@@ -88,7 +90,7 @@ describe('the third set of layouts', () => {
     const dataPath = [...opened.archive.entries.keys()].find((p) => /data\d+\.xml$/.test(p))!
     expect(ownDgmLayout(opened.archive.readText(layoutPath)!)).toBe(layout)
     expect(opened.archive.readText(layoutPath)).toContain(
-      `uniqueId="urn:genoffice/officeart/layout/${layout}"`,
+      `uniqueId="urn:gladoffice/officeart/layout/${layout}"`,
     )
     expect(setDiagramItems(opened, 0, added!.elementId, [...THREE, 'Four'])).not.toBeNull()
     expect(readDgmItems(opened.archive.readText(dataPath)!).map((n) => n.text)).toEqual([
