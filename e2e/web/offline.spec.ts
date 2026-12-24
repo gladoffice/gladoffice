@@ -423,6 +423,47 @@ test("a first offline DOCX save finds the save worker's own lazy chunks in the o
   await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)
 })
 
+// the workers of its open and save, the show, and the page's PowerPoint code, which reads the
+// picture for the save worker, are in Slides' offline list (kind-build-rules.ts)
+test('a .pptx opens, presents and saves with a new picture for the first time offline', async ({
+  page,
+  context,
+  browserName,
+}, testInfo) => {
+  if (!(await prefetchedThenOffline(page, context, browserName, 'slides'))) return
+  const deck = resolve(repoRoot, 'packages/pptx-engine/tests/fixtures/01_standard_business.pptx')
+  await dropFile(
+    page,
+    'review.pptx',
+    readFileSync(deck),
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  )
+  const frame = await editor(page, 'slides')
+  await expect(frame.getByText('Q3 Business Review').first()).toBeVisible()
+  await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
+  await expect(frame.locator('[data-show-ink]')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(frame.locator('[data-show-ink]')).toHaveCount(0)
+
+  const pictures = frame.locator(
+    '[data-artboard-page]:not([data-page-thumb] *) [data-el-type="image"]',
+  )
+  const before = await pictures.count()
+  await frame.getByRole('button', { name: 'Uploads', exact: true }).first().click()
+  const uploads = frame.locator('[aria-label="Uploads"]')
+  await uploads
+    .locator('input[type="file"]')
+    .setInputFiles(resolve(repoRoot, 'apps/web/public/icon-192.png'))
+  await uploads.locator('[role="button"][draggable="true"]').first().click()
+  await expect(pictures).toHaveCount(before + 1)
+  const { bytes } = await saveDownload(page, testInfo, 'review.pptx', 'pptx')
+  const { unzipSync } = await import('fflate')
+  const media = (file: Uint8Array) =>
+    Object.keys(unzipSync(file)).filter((name) => /^ppt\/media\/./.test(name)).length
+  expect(media(new Uint8Array(bytes))).toBe(media(new Uint8Array(readFileSync(deck))) + 1)
+  await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)
+})
+
 // docs/spec/docs-model3d.md, Laziness and budgets: the 3D passes of a .docx's open and save,
 // and the stale check of a shown 3D picture, are in Docs' offline copy; three.js is not, so a
 // stale poster stays as it is offline. The fixture is docs-core's own save of a picture made by

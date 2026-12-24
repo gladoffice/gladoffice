@@ -356,6 +356,11 @@ connection text` and `a finished page download restarts the 15 s limit`
   Browser: `a stalled template ends in Try again and opens when the connection recovers`,
   `export retries a failed font in the same document`, and
   `an export warns about fonts that still fail and Cancel keeps the document open`.
+  A `.pptx` before the code after the opening is there: `it opens, presents and saves with a
+new picture on a slow line, each waiting for what it needs`, `a save that lost the
+connection before its code came says so, keeps the work, and saves it once back`; and in
+  `e2e/web/offline.spec.ts` `a .pptx opens, presents and saves with a new picture for the
+first time offline`.
 
 **Markdown and HTML limits** (fixed 2026-10-25). `marked` (under Tiptap's Markdown parser
 too) is quadratic on emphasis runs and on deeply nested lists, and Tiptap's own list and

@@ -15,7 +15,7 @@
 // host can be reached.
 import { readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { expect, test, type BrowserContext, type Page } from '@playwright/test'
+import { expect, test, type BrowserContext, type Download, type Page } from '@playwright/test'
 import { createDocument, createText } from '../../packages/artboard/src/utils/factory'
 import { TEMPLATE_FOLDER, templateShardFile } from '@gladoffice/templates/shards'
 import {
@@ -25,6 +25,7 @@ import {
   editor,
   fallbackFileApis,
   lanePort,
+  openFile,
   repoRoot,
   sparseBuild,
   sparseNoPictures,
@@ -197,6 +198,124 @@ async function cutLora(page: Page) {
     .toBe(true)
   return frame
 }
+
+// Slides' opening leaves out the page's own PowerPoint code (`artboardLikely`,
+// apps/web/src/kind-build-rules.ts) and the workers (`artboardWorkers`)
+test.describe('a .pptx before the code after the opening is there', () => {
+  const deck = resolve(repoRoot, 'packages/pptx-engine/tests/fixtures/01_standard_business.pptx')
+  const importWorker = (url: URL) => assetFile(url) && url.pathname.includes('/pptxImport.worker-')
+  const saveWorker = (url: URL) =>
+    assetFile(url) && url.pathname.includes('/pptxSave.worker-modules-')
+  const pagePptx = new Set(
+    built
+      ? (
+          JSON.parse(readFileSync(join(dist, 'editor-preload.json'), 'utf8')) as {
+            likely: { slides: string[] }
+          }
+        ).likely.slides.filter(
+          (file) =>
+            file.endsWith('.js') &&
+            readFileSync(join(dist, file), 'utf8').includes('ppt/presentation.xml'),
+        )
+      : [],
+  )
+  const pageCode = (url: URL) => pagePptx.has(below(`${main}/`, url) ?? '')
+  const activeTab = (page: Page) => page.locator('.tab[aria-selected="true"]')
+
+  async function save(page: Page) {
+    const next = page.waitForEvent('download', { timeout: 120_000 })
+    await page.keyboard.press('ControlOrMeta+s')
+    return next
+  }
+  async function partsOf(download: Download): Promise<string[]> {
+    const { unzipSync } = await import('fflate')
+    return Object.keys(unzipSync(new Uint8Array(readFileSync(await download.path()))))
+  }
+  const mediaOf = (parts: string[]) => parts.filter((name) => /^ppt\/media\/./.test(name))
+
+  async function insertPicture(frame: Awaited<ReturnType<typeof designReady>>) {
+    const pictures = frame.locator(
+      '[data-artboard-page]:not([data-page-thumb] *) [data-el-type="image"]',
+    )
+    const before = await pictures.count()
+    await frame.getByRole('button', { name: 'Uploads', exact: true }).first().click()
+    const uploads = frame.locator('[aria-label="Uploads"]')
+    await uploads
+      .locator('input[type="file"]')
+      .setInputFiles(resolve(repoRoot, 'apps/web/public/icon-192.png'))
+    await uploads.locator('[role="button"][draggable="true"]').first().click()
+    await expect(pictures).toHaveCount(before + 1)
+    return pictures
+  }
+
+  test('it opens, presents and saves with a new picture on a slow line, each waiting for what it needs', async ({
+    page,
+  }) => {
+    expect(pagePptx.size).toBeGreaterThan(0)
+    await controlledShell(page)
+    net.hold = [importWorker, saveWorker, pageCode]
+    await openFile(page, deck)
+    await expect.poll(() => net.sendingNow(importWorker, 0), { timeout: 60_000 }).toBe(true)
+    await expect(activeTab(page)).toHaveAttribute('aria-busy', 'true')
+    await expect(failurePanel(page)).toHaveCount(0)
+    net.release(importWorker)
+    const frame = await editor(page, 'slides')
+    await expect(frame.getByText('Q3 Business Review').first()).toBeVisible()
+
+    await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
+    const show = frame.locator('[data-show-ink]')
+    await expect(show).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(show).toHaveCount(0)
+
+    await frame.locator('body').click({ position: { x: 5, y: 5 } })
+    const first = save(page)
+    await expect(activeTab(page).locator('.tab-saving')).toBeVisible({ timeout: 30_000 })
+    await expect.poll(() => net.sendingNow(saveWorker, 0), { timeout: 60_000 }).toBe(true)
+    net.release(saveWorker)
+    const original = mediaOf(await partsOf(await first))
+    await expect(activeTab(page)).toHaveAttribute('aria-busy', 'false')
+
+    // the save worker asks the page for a new picture, and the page's code is still on its way
+    // (an import; the shell's idle fetch of the same file is no script request)
+    const asked = page.waitForRequest(
+      (request) => request.resourceType() === 'script' && pageCode(new URL(request.url())),
+      { timeout: 60_000 },
+    )
+    await insertPicture(frame)
+    const second = save(page)
+    await asked
+    net.release()
+    expect(mediaOf(await partsOf(await second))).toHaveLength(original.length + 1)
+    await expect(frame.getByText(/could not be exported to PowerPoint/)).toHaveCount(0)
+  })
+
+  test('a save that lost the connection before its code came says so, keeps the work, and saves it once back', async ({
+    page,
+  }) => {
+    await controlledShell(page)
+    net.hold = [saveWorker, pageCode]
+    await openFile(page, deck)
+    const frame = await editor(page, 'slides')
+    await expect(frame.getByText('Q3 Business Review').first()).toBeVisible()
+    const pictures = await insertPicture(frame)
+    const shown = await pictures.count()
+    net.goDown()
+    await page.keyboard.press('ControlOrMeta+s')
+    await expect(
+      page.locator('#notices').getByText(/^Could not save “01_standard_business/),
+    ).toBeVisible({ timeout: 60_000 })
+    await expect(activeTab(page)).toHaveClass(/is-dirty/)
+    await expect(pictures).toHaveCount(shown)
+    await expect(releaseNotice(page)).toHaveCount(0)
+    net.up()
+    const original = mediaOf(
+      Object.keys((await import('fflate')).unzipSync(new Uint8Array(readFileSync(deck)))),
+    )
+    const parts = await partsOf(await save(page))
+    expect(mediaOf(parts)).toHaveLength(original.length + 1)
+  })
+})
 
 test.describe('a silent template stall', () => {
   // Test the active request without the worker serving an earlier complete preview.
