@@ -502,7 +502,7 @@ class ListNumbering {
   /** docx numId for a text block's list annotation (allocating on first sight) */
   numIdFor(page: number, list: NonNullable<TextBlock['list']>): string {
     if (list.kind === 'bullet') return BLANK_BULLET_NUM_ID
-    const key = `${page}:${list.seqId ?? 0}`
+    const key = String(list.seqId ?? 0)
     let numId = this.byRun.get(key)
     if (numId !== undefined) return numId
     numId = String(this.nextId++)
