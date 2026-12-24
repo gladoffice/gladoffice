@@ -11,6 +11,7 @@ import PrintSheets from './PrintSheets.svelte'
 import { pageShot, type FlyThroughShot } from '../../fly-through/shot'
 
 let active: (() => void) | null = null
+let latest = 0
 
 /** each printed slide's fly-through with its still, so the sheets draw it at once (fly-through.md, 5) */
 async function flyThroughStills(doc: ArtboardDocument, sheets: number[][]) {
@@ -37,8 +38,12 @@ export async function printSheets(
   beforePrint?: () => boolean,
 ): Promise<void> {
   active?.()
+  const job = ++latest
   if (doc.pages.some((p) => hasChart(p.elements))) await loadChartRenderer()
   await ensureDocumentFonts(doc)
+  const stills = await flyThroughStills(doc, sheets)
+  // cancelled while it waited, and another print started since: that one's sheets stay
+  if (job !== latest) return
 
   const root = document.createElement('div')
   // the editor's stylesheet applies inside its root class only
@@ -58,7 +63,6 @@ export async function printSheets(
 }`
   root.append(style)
   document.body.append(root)
-  const stills = await flyThroughStills(doc, sheets)
   const app = mount(PrintSheets, { target: root, props: { doc, options, sheets, stills } })
   const cleanup = () => {
     if (active !== cleanup) return
@@ -67,8 +71,6 @@ export async function printSheets(
     root.remove()
     window.removeEventListener('afterprint', cleanup)
   }
-  // a print cancelled while it waited for its fonts can have come between
-  active?.()
   active = cleanup
 
   flushSync()

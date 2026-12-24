@@ -85,8 +85,10 @@
     if (!sheets.length || busy) return
     busy = true
     const mine = turn
+    let printing = false
     const go = () => {
       if (turn !== mine) return false
+      printing = true
       close()
       return true
     }
@@ -97,7 +99,7 @@
       await nextPaint()
       await printSheets($state.snapshot(editor.doc), $state.snapshot(o), sheets, go)
     } catch (error) {
-      errorToast(t('Could not print'), error)
+      if (printing || turn === mine) errorToast(t('Could not print'), error)
     } finally {
       if (go()) busy = false
     }
