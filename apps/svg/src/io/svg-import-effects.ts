@@ -8,7 +8,13 @@ import { isMarkerKind, MARKER_ATTRIBUTE } from '../model/markers'
 import { isMaskMode, type MaskMode } from '../model/clip'
 import type { DropShadow, SceneNode } from '../model/types'
 import { isSvgElement } from './svg-preserve'
-import { parseColor, URL_REFERENCE, type ImportContext } from './svg-import-style'
+import {
+  elementDeclarations,
+  parseColor,
+  propertyValue,
+  URL_REFERENCE,
+  type ImportContext,
+} from './svg-import-style'
 
 type Effects = { blur?: number; shadow?: DropShadow }
 
@@ -220,6 +226,32 @@ function maskMode(mask: Element): MaskMode | null {
   return mask.children.length > 0 && isMaskMode(mode) ? mode : null
 }
 
+/** The presentation attributes a mask's content takes from the elements around the mask. */
+const INHERITED = (
+  'clip-rule color color-interpolation color-interpolation-filters direction fill fill-opacity ' +
+  'fill-rule font-family font-size font-size-adjust font-stretch font-style font-variant ' +
+  'font-weight image-rendering letter-spacing marker-end marker-mid marker-start paint-order ' +
+  'shape-rendering stroke stroke-dasharray stroke-dashoffset stroke-linecap stroke-linejoin ' +
+  'stroke-miterlimit stroke-opacity stroke-width text-anchor text-rendering visibility ' +
+  'white-space word-spacing writing-mode'
+).split(' ')
+
+/**
+ * Writes what a mask inherits onto the mask itself: it is drawn from `<defs>`, on the canvas
+ * without the root's styles. A mask with styles of its own then stays verbatim, as a layer
+ * holds only some of them.
+ */
+function takeInherited(mask: Element, context: ImportContext): void {
+  for (let around = mask.parentElement; around; around = around.parentElement) {
+    const declarations = elementDeclarations(around, context)
+    for (const name of INHERITED) {
+      const value = propertyValue(around, declarations, name)
+      if (value !== null && !mask.hasAttribute(name)) mask.setAttribute(name, value)
+    }
+    if (around === context.preservation.root) return
+  }
+}
+
 /**
  * Turns a `<g mask="url(#id)">` whose `<mask>` has the default region and units into a masked
  * group with the mask's content on top, one layer or a group of them (docs/spec/svg-effects.md,
@@ -233,6 +265,8 @@ export function* mapImportedMasks(
 ): Generator<void, void> {
   const masks = new Map<string, Element>()
   for (const definition of context.definitions) {
+    if (!isSvgElement(definition, 'mask')) continue
+    takeInherited(definition, context)
     const id = definition.getAttribute('id')
     if (id && maskMode(definition)) masks.set(id, definition)
   }

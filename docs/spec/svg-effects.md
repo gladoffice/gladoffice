@@ -184,7 +184,9 @@ in between they fade. Illustrator's opacity mask, SVG's `<mask>`, a PDF soft mas
   element as that layer, several as a group of them. The `<mask>` then leaves the kept
   `<defs>`. A mask on a single shape, on a clipping group, used more than once, with its own
   region or other units stays verbatim (a copy for each use would let a small file grow
-  without a limit).
+  without a limit). So does a mask that inherits a style (from the root, a `<defs>` or a
+  group around it, by attribute, `style` or stylesheet), as a layer holds only some of them;
+  what it inherits is written on the `<mask>`, so it draws the same from the kept `<defs>`.
 - **PDF export:** written unmasked, the mask layer left out, with the notice
   `export.pdf.keptMarkup`.
 - **Agent:** `mask {ids, id?, name?, mode?}` (group `shapes`, default luminance);
@@ -200,6 +202,7 @@ in between they fade. Illustrator's opacity mask, SVG's `<mask>`, a PDF soft mas
   - `a plain SVG group mask opens as a masked group`
   - `a mask on a single shape or with its own region stays verbatim`
   - `a mask two groups share, or on a clipping group, stays verbatim`
+  - `a mask that inherits styles stays verbatim and takes them along`
   - `the PDF export leaves the mask layer out and says so` (`io/pdf-export.test.ts`)
   - `mask and releaseMask make and release an opacity mask`
   - `the Edit menu makes and releases an opacity mask`

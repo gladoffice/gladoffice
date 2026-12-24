@@ -102,6 +102,31 @@ describe('opacity masks', () => {
     expect(project.preserved?.defs).toContain('id="two"')
   })
 
+  it('a mask that inherits styles stays verbatim and takes them along', () => {
+    const art = '<g id="g" mask="url(#k)"><rect width="100" height="100" fill="#f00"/></g>'
+    const mask = '<mask id="k"><circle r="30"/></mask>'
+    const svg = (attributes: string, body: string) =>
+      `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" ${attributes}>${body}</svg>`
+    for (const [file, kept] of [
+      [svg('fill="#fff"', mask + art), 'fill="#fff"'],
+      [svg('style="fill:#fff"', `<defs>${mask}</defs>${art}`), 'fill="#fff"'],
+      [svg('', `<defs fill="#fff">${mask}</defs>${art}`), 'fill="#fff"'],
+      [
+        svg('', `<g fill="#000"><g stroke="#fff" fill="#fff">${mask}</g></g>${art}`),
+        'stroke="#fff"',
+      ],
+      [svg('', `<style>defs{fill:#fff}</style><defs>${mask}</defs>${art}`), 'fill="#fff"'],
+    ] as const) {
+      const { project } = importSvg(file)
+      expect(project.nodes.g!.attrs?.mask, file).toBe('url(#k)')
+      // on the mask itself: the canvas and a save draw it outside the elements it had them from
+      const kept_ = /<mask[^>]*>/.exec(project.preserved!.defs)![0]
+      expect(kept_, file).toContain(kept)
+      expect(kept_, file).not.toContain('#000')
+      expect(/<mask[^>]*>/.exec(exportStaticSvg(project))![0], file).toContain(kept)
+    }
+  })
+
   it('a mask two groups share, or on a clipping group, stays verbatim', () => {
     const { project } = importSvg(
       '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><defs><mask id="both"><circle r="5" fill="#fff"/></mask><mask id="one"><circle r="5" fill="#fff"/></mask><clipPath id="c"><rect width="9" height="9"/></clipPath></defs><g id="a" mask="url(#both)"><rect width="5" height="5"/></g><g id="b" mask="url(#both)"><rect width="5" height="5"/></g><g id="cut" clip-path="url(#c)" mask="url(#one)"><rect width="5" height="5"/></g></svg>',
