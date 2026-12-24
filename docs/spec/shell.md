@@ -3137,17 +3137,24 @@ As storage did not record goes on with the saved document, and asks where`). An 
       not heard of a save yet answers with the id of the file before: the shell puts the tab's own
       there (`a Save after an outside tool's save never writes the file the tab had before, whatever
 its editor knows`).
-    - **A tab that takes another's place** (Restore, Inspect document, Try again) goes on with the
-      document as it is once the old tab has closed (`carry`): its file and name, what that file
-      held (`base`), what its next Save asks and the first version kept. A Save in the close
-      question changes them, so they are never read before it. A restored tab takes its name from
+    - **A tab that takes another's place** (Open with, Restore, Inspect document, Try again)
+      follows from two things, read once the old tab has closed, as a Save in its question changes
+      them (`goOn`). Where the document belongs goes on whole: its file and name, or its link, and
+      the first version kept. The rest follows from the content it opens: Open with always
+      opens what the document was last saved as, an older version (Restore) and the unsaved work
+      (Inspect document, Try again) are the others. Every save records that content in the tab's
+      file and `base` (`took`), a linked tab's too: `a linked picture saved before Open with goes on
+as it is in the document`. What a Save asks only because of the content an editor opened
+      (`saveAsFirst: 'opened'`: an import, a newer file, a recovery copy that lacks some of the
+      file) goes with that content: `a CSV opened with another editor after its workbook copy was
+discarded saves over its file unasked`. A restored tab takes its name from
       its file unless the user renamed it, as the session may be older than the last Save As.
       Tests: `a version restored after Save in its question asks nothing about its own file`,
       `a tab closed right after a Save As comes back under the file it saves to`.
     - **What the next Save asks** (`Tab.asks`, 2026-12-24) is one value (`SaveQuestions`): where to
       save (`saveAsFirst`), whether to end a signature behind a password (`signedInside`), whether
-      the version Restore opened replaces the file (`restoredFrom`). The session, the recovery copy
-      and a tab that takes this one's place keep it whole; a written file empties it. On a file
+      the version Restore opened replaces the file (`restoredFrom`). The session and the recovery
+      copy keep it whole; a written file empties it. On a file
       just written where the user picked it, it is `null`: what the editor reports as it opens
       then asks nothing. A signature behind a password is known from opening the file only, so its
       question stays for as long as the file keeps the same bytes, after an outside tool's save too.
@@ -3671,7 +3678,8 @@ window is refused and names it`, `apps/web/tests/linked-tabs.test.ts`). The edit
   not; so unsaved work is in the copy by the time the other window edits. A read-only tab
   writes a recovery copy only for an edit made in it (an editor without a read-only mode), so
   hiding or reloading it never replaces the newer copy the editing window wrote. Closing it
-  follows Recovery as before: Save is refused, Discard removes only its own copy.
+  follows Recovery as before: Save is refused, and Discard leaves the recovery copy, which is the
+  editing window's.
 - **Without Web Locks** (a page outside a secure context, an old browser): no lock, no strip,
   every tab editable, as before this section; Recovery's rules alone keep the work.
 - **The desktop app** is one window (desktop.md, One instance): a second launch hands its

@@ -305,6 +305,8 @@ it('viewers take no lock but the shared one, which keeps their stored copy', asy
   expect([...manager.held.keys()]).toEqual(['gladoffice-open:book'])
   otherWindow(manager, 'older-app')
   expect((await locks.openInAnyWindow())!.sort()).toEqual(['book', 'older-app'])
+  // a window that only shows a file does not edit it
+  expect(await locks.openInAnyWindow(true)).toEqual(['older-app'])
   await workspace.closeTab(tab)
   await sync()
   expect(await locks.openInAnyWindow()).toEqual(['older-app'])

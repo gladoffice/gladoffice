@@ -49,11 +49,12 @@ export type EditorKind =
  */
 export interface SaveQuestions {
   /**
-   * Where to save: the file was rebuilt as it opened, comes from a newer GladOffice, cannot follow
-   * a rename, or no save check passed a recovery copy (Docs' Word field guard,
-   * docs/spec/docs-source-roundtrip.md).
+   * Where to save. `opened`: only because of what its editor opened, which is not all of the file
+   * (rebuilt as it opened, a newer GladOffice's, a recovery copy that lacks some of it or that no
+   * save check passed: Docs' Word field guard, docs/spec/docs-source-roundtrip.md). `true`: the
+   * file cannot follow a rename, or storage did not record where a Save As went.
    */
-  saveAsFirst?: true
+  saveAsFirst?: true | 'opened'
   /**
    * Whether to end the signature: the file is protected with a password and signed inside, which
    * its recovery copy no longer is (docs/spec/conversions.md, 11).

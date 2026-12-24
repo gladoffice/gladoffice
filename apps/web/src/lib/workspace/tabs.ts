@@ -221,30 +221,31 @@ async function replaceBy(
 }
 
 /**
- * The document goes on in `next`: its file and name, what it was made on and what its next Save
- * asks. Read once the old tab has closed, as a Save in its question changes them.
+ * The document goes on in `next`, which opened its last `saved` content, an older `version` or its
+ * unsaved `work` (docs/spec/shell.md, A tab that takes another's place). Read once the old tab
+ * has closed, as a Save in its question changes them.
  */
-function carry(tab: Tab, next: Tab): void {
-  next.title = tab.title
-  next.named = tab.named
-  next.renamed = tab.renamed
-  next.file = tab.file
-  next.seed = tab.seed
-  next.seedIsRecovery = tab.seedIsRecovery
-  next.base = tab.base
-  next.asks = tab.asks
-  next.firstVersion = tab.firstVersion
-  next.link = tab.link
+function goOn(tab: Tab, next: Tab, content: 'saved' | 'version' | 'work'): Tab {
+  // where the document belongs, whatever `next` opened of it
+  const { title, named, renamed, seed, seedIsRecovery, firstVersion, link, asks } = tab
+  Object.assign(next, { title, named, renamed, seed, seedIsRecovery, firstVersion, link, asks })
+  if (!tab.file) next.file = undefined
+  if (!tab.file || content !== 'saved') next.base = tab.base
   // the document holds their work: its next copy or save makes them obsolete
   next.handed = tab.handed.map(({ file }) => ({ file, rev: next.editRev }))
+  // what only the content this tab opened asks goes with it
+  if (content !== 'work' && asks) {
+    const { restoredFrom: _, saveAsFirst, ...file } = asks
+    next.asks = { ...file, ...(saveAsFirst === true ? { saveAsFirst } : {}) }
+  }
+  return next
 }
 
-/** Reopen a tab's file in its place; `saved`: `from` is what it just saved in another format. */
+/** A tab reopens in its place on what its document was last saved as, or on another file, `from`. */
 export async function reopenTab(
   tab: Tab,
   kind: EditorKind,
   from?: OfficeFile,
-  saved = false,
   options: CloseOptions & { front?: boolean } = {},
 ): Promise<Tab | undefined> {
   // its own file, else the seed it started from (never a recovery copy: shell.md, Save state)
@@ -253,23 +254,16 @@ export async function reopenTab(
   // a restored never-saved tab has no start to reopen: a Discard would reopen the restored text
   const noDiscard = !from && !tab.file && tab.seedIsRecovery
   return replaceBy(tab, { ...options, noDiscard }, async (front) => {
+    if (from) return createTab(kind, from, undefined, front())
     // a Save in the close question may have given it a file; after Restore or Inspect document
     // `file` holds the work just discarded, and `base` what the file holds
-    const own = from ? undefined : tab.file
-    const base = own && (await tab.base?.bytes)
+    const own = tab.file
+    const base = await tab.base?.bytes
     const stored = own && !base ? await platform.files.get(own.id).catch(() => undefined) : own
-    const start = own && { ...own, bytes: base ?? (stored ?? own).bytes }
-    const next = createTab(kind, start ?? file, undefined, front())
-    // another file, or this one as another program left it
-    if (from && !saved) return next
-    const opened = next.file
-    carry(tab, next)
-    if (own) next.file = opened
-    // the person has just picked the file, unless storage did not record that
-    const picked = saved && !tab.asks?.saveAsFirst
-    next.asks = picked ? null : { ...tab.asks, restoredFrom: undefined }
+    const saved = own && { ...own, bytes: base ?? (stored ?? own).bytes }
+    const next = goOn(tab, createTab(kind, saved ?? file, undefined, front()), 'saved')
     // a seeded tab stays unsaved if its document exists in no file
-    if (!tab.file && tab.savedRev < 0) next.dirty = true
+    if (!own && tab.savedRev < 0) next.dirty = true
     return next
   })
 }
@@ -305,11 +299,7 @@ export async function reopenUnsaved(
   const next = await replaceBy(tab, { ...options, keepRecovery: !!copy }, (front) => {
     const { id, name } = tab.file!
     const next = createTab(tab.kind, { ...file, id, name }, undefined, front())
-    const opened = next.file
-    carry(tab, next)
-    next.file = opened
-    // Restore replaces what an earlier Restore opened
-    if (!options.carried) next.asks = { ...tab.asks, restoredFrom: undefined }
+    goOn(tab, next, options.carried ? 'work' : 'version')
     next.dirty = true
     if (copy) next.copy = { file: copy, rev: next.editRev }
     return next
@@ -326,7 +316,7 @@ export async function reopenIn(tab: Tab, kind: EditorKind, front = false): Promi
   const choice = opened && editorChoiceFor(opened.name)
   const keptAs = tab.file && choice && !choice.test(tab.file.name)
   const file = keptAs ? opened : tab.file
-  await reopenTab(tab, kind, keptAs ? opened : undefined, false, { front })
+  await reopenTab(tab, kind, keptAs ? opened : undefined, { front })
   if (choice && workspace.tabs.some((other) => other.kind === kind && other.file?.id === file?.id))
     rememberEditor(choice, kind)
 }
@@ -566,7 +556,7 @@ export function retryTab(tab: Tab): void {
       return restoredTab(kind, file, copy.file, saved, true)
     }
     const next = createTab(kind, file ?? seed, undefined, true, template, blank, templateLang)
-    carry(tab, next)
+    goOn(tab, next, 'work')
     if (copy) next.copy = { file: copy.file, rev: next.editRev }
     next.dirty = dirty
     return next

@@ -99,11 +99,6 @@ export function savedMessage(captured: OfficeFile, written: OfficeFile, clean: b
     : ({ type: 'saved', file: written, clean } as const)
 }
 
-/** The tab's own file holds the revision `rev` now (never back to an older one). */
-export function markSaved(tab: Tab, rev: number | undefined): void {
-  tab.savedRev = Math.max(tab.savedRev, rev ?? tab.editRev)
-}
-
 /** No capture or save can start: the tab goes, its editor is not there, or a save runs. */
 const unavailable = (tab: Tab): boolean =>
   tab.closed || tab.closing || !tab.mounted || tab.saveRunning
@@ -117,9 +112,9 @@ export function saveEnded(tab: Tab): void {
 
 /**
  * The tab's file is `saved` from now on, written from the capture `captured`: the only place that
- * says so, for the app's saves and an outside tool's.
+ * says so, for the app's saves, a linked tab's and an outside tool's.
  */
-function took(
+export function took(
   tab: Tab,
   captured: OfficeFile,
   saved: OfficeFile,
@@ -131,6 +126,8 @@ function took(
     moved: boolean
     /** what the next Save still asks */
     asks?: SaveQuestions
+    /** a linked tab's, which names its document */
+    title?: string
     outside?: Tab['outside']
   },
 ): void {
@@ -140,7 +137,7 @@ function took(
   tab.base = baseOf(saved.bytes, true)
   tab.asks = now.asks
   tab.seed = undefined
-  tab.title = saved.name
+  tab.title = now.title ?? saved.name
   tab.named = true
   tab.outside = now.outside
   tab.saveMethod = now.method
@@ -292,8 +289,8 @@ export function restoredFrom(tab: Tab, recovery: OfficeFile): void {
   // a picture's or 3D model's copy from before copies had a `base` does not say that its file
   // held parts a save leaves out
   const unsaid = !recovery.base && (tab.kind === 'image' || tab.kind === 'scene3d')
-  tab.asks = { ...tab.asks, ...questionsOf(recovery) }
-  if (tab.file && (unsaid || lacksOwn(tab.file, recovery))) tab.asks.saveAsFirst = true
+  tab.asks = { ...questionsOf(recovery), ...tab.asks }
+  if (tab.file && (unsaid || lacksOwn(tab.file, recovery))) tab.asks.saveAsFirst ??= 'opened'
 }
 
 /** @public tests reach it through `typeof import()` */
@@ -340,6 +337,7 @@ export function autosaveWhenIdle(tab: Tab, wanted: () => boolean): void {
 /** `captured` as the tab's recovery copy: what its next Save asks first stays so when restored. */
 export const recoveryCopy = (tab: Tab, captured: OfficeFile): OfficeFile => ({
   ...captured,
+  ...(captured.saveAsFirst ? { saveAsFirst: 'opened' } : {}),
   ...questionsOf(tab.asks ?? {}),
   ...(tab.base?.digest ? { base: tab.base.digest } : {}),
 })
@@ -492,9 +490,9 @@ function forgetCopies(tab: Tab, gone: RecoveryCopy[]): void {
  * that window's. Without a tab here (a Discard of a copy just offered) its lock tells.
  */
 export async function removeCopies(tab: Tab | undefined, gone: RecoveryCopy[]): Promise<void> {
-  const shown = tab ? [] : await (await import('./file-lock')).openInAnyWindow()
+  const edited = tab ? [] : await (await import('./file-lock')).openInAnyWindow(true)
   for (const { file } of gone)
-    if (!tab?.openElsewhere && !shown?.includes(file.id))
+    if (!tab?.openElsewhere && !edited?.includes(file.id))
       await platform.autosave.remove(file.id, file)
   if (tab) forgetCopies(tab, gone)
 }
@@ -630,7 +628,7 @@ export async function saveTab(
     if (!open) returnFocus(tab)
   }
   choosing(true)
-  let reopen: OfficeFile | undefined
+  let reopen = false
   let releaseVersions: (() => void) | undefined
   try {
     // Save As › Save as type: chosen before the editor serializes (docs/spec/shell.md)
@@ -850,7 +848,7 @@ export async function saveTab(
     // the project's ZIP into the host as the linked part (shell.md, Linked tabs)
     if (target?.project) tab.link = undefined
     // a file adopted in another format: the editor reopens on it in its place
-    if (reopens) reopen = saved
+    reopen = !!reopens
     took(tab, file, saved, {
       rev: Math.max(tab.savedRev, rev ?? tab.editRev),
       method: result?.method,
@@ -865,6 +863,8 @@ export async function saveTab(
         ...signature,
       },
     })
+    // the user has just picked it: what the editor reports as it reopens asks nothing
+    if (reopens && !unrecorded) tab.asks = null
     // in a git folder the version is a commit, not a copy on this device (git-folder.md):
     // the folder of where the save went, a Save As's destination included
     const landed = git ? await git.planGitSave(tab) : undefined
@@ -900,7 +900,7 @@ export async function saveTab(
   } finally {
     releaseVersions?.()
     saveEnded(tab)
-    if (reopen) void reopenTab(tab, tab.kind, reopen, true, { linkedAsked: true })
+    if (reopen) void reopenTab(tab, tab.kind, undefined, { linkedAsked: true })
     else returnFocus(tab)
   }
 }

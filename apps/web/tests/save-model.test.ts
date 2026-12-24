@@ -38,16 +38,23 @@ const OPS: Record<string, (world: World, process: Process, r: Random) => unknown
       if (!editor.tab.openElsewhere) world.type(editor)
     }),
   save: (_w, process, r) => saves(process, r, (tab) => process.shell.saveTab(tab)),
-  saveAs: (_w, process, r) => saves(process, r, (tab) => process.shell.saveTab(tab, true)),
-  saveFormat: (_w, process, r) =>
-    saves(process, r, (tab, { formats }) =>
+  saveAs: (world, process, r) => {
+    world.asked.saveAs = true
+    return saves(process, r, (tab) => process.shell.saveTab(tab, true))
+  },
+  saveFormat: (world, process, r) => {
+    world.asked.saveAs = true
+    return saves(process, r, (tab, { formats }) =>
       process.shell.saveTab(tab, true, { ...agentError, format: r.pick(formats).id }),
-    ),
+    )
+  },
   agentSave: (_w, process, r) =>
     saves(process, r, (tab) => process.shell.saveTab(tab, false, agentError)),
   failingSave: (world, process, r) => {
     world.fail(r.pick<Fault>(['capture', 'hang', 'write', 'storage', 'permission']))
-    return saves(process, r, (tab) => process.shell.saveTab(tab, r.chance(0.2)))
+    return saves(process, r, (tab) =>
+      process.shell.saveTab(tab, (world.asked.saveAs ||= r.chance(0.2))),
+    )
   },
   outside: (world, _p, r) => {
     const name = r.pick([...world.disk.keys()])
@@ -123,7 +130,7 @@ const OPS: Record<string, (world: World, process: Process, r: Random) => unknown
   part: (_w, process, r) =>
     each(process, r, (editor) => {
       if (editor.tab.kind === 'docs' && editor.doc.words.length)
-        editor.openPart(r.pick(editor.doc.words))
+        editor.openPart(r.pick(editor.doc.words), r.pick(['png', 'svg', 'svg']))
     }),
   // the picture of a linked tab is deleted from its document; its Save offers Save As
   deletePart: async (world, process, r) => {
@@ -135,13 +142,19 @@ const OPS: Record<string, (world: World, process: Process, r: Random) => unknown
     host.deleteParts()
     await process.shell.saveTab(tab)
     const { actions } = world.notices.find(({ text }) => /gone/i.test(text)) ?? {}
+    world.asked.saveAs = true
     actions?.[0]!.run()
   },
   // File › Open with: the document in an editor of its format, in the tab's place
   openWith: (world, process, r) =>
     each(process, r, async ({ tab }) => {
       if (r.chance(0.3)) world.fail('load')
-      await process.tabs.reopenTab(tab, tab.kind)
+      const played: EditorKind[] = ['docs', 'sheets', 'code', 'svg']
+      const kinds = process.tabs
+        .fileMenuState(tab)
+        .openWith.flatMap(({ kind, current }) => (!current && played.includes(kind) ? [kind] : []))
+      if (kinds.length) await process.tabs.openWith(tab, r.pick(kinds))
+      else await process.tabs.reopenTab(tab, tab.kind)
     }),
   retry: (_w, process) =>
     process.open().forEach((tab) => {
@@ -226,7 +239,7 @@ const WEIGHTS: [string, number][] = [
   ['outsideSave', 2],
   ['part', 3],
   ['deletePart', 4],
-  ['openWith', 5],
+  ['openWith', 9],
   ['retry', 4],
   ['hide', 2],
   ['quit', 4],
@@ -272,6 +285,8 @@ async function offered(world: World, process: Process) {
 
 async function play(steps: Step[], seed: number): Promise<World> {
   const world = new World()
+  // the editor Open with chose for a format
+  localStorage.clear()
   const first = random(seed)
   world.pickers = first.chance(0.85)
   for (const [name, text] of [
@@ -864,6 +879,47 @@ it('Open with after Inspect document or Restore opens the file, not the work jus
   await process.settle()
   await process.mountAll()
   expect([next.dirty, process.editors.get(next)!.doc.words]).toEqual([false, ['a']])
+})
+
+it.each(['before', 'in the question of'])(
+  'a linked picture saved %s Open with goes on as it is in the document',
+  async (when) => {
+    const { world, process, editor } = await opened({ 'a.docx': 'docx::a' })
+    editor.openPart('a', 'svg')
+    await process.settle()
+    await process.mountAll()
+    const [part] = editor.parts
+    const shown = [...process.editors.values()][1]!
+    world.type(shown)
+    if (when === 'before') await process.shell.saveTab(shown.tab)
+    world.answerClose = () => 'save'
+    await process.tabs.openWith(shown.tab, 'code')
+    await process.settle()
+    await process.mountAll()
+    const next = process.open().find(({ kind }) => kind === 'code')!
+    expect(process.editors.get(next)!.doc.words).toEqual(['a', 'e1'])
+    expect([next.dirty, next.title]).toEqual([false, 'linkedTitle'])
+    world.type(process.editors.get(next)!)
+    expect(await process.shell.saveTab(next)).toBe(true)
+    expect(part!.words).toEqual(['a', 'e1', 'e2'])
+  },
+)
+
+it('a CSV opened with another editor after its workbook copy was discarded saves over its file unasked', async () => {
+  const { world, process, editor } = await opened({ 'c.csv': 'csv::c' })
+  world.type(editor)
+  await process.advance(20_000)
+  process.end()
+  await restart(world)
+  const [restored] = world.process.open()
+  expect(restored!.asks?.saveAsFirst).toBeTruthy()
+  world.answerClose = () => 'discard'
+  await world.process.tabs.openWith(restored!, 'code')
+  await world.process.mountAll()
+  const [next] = world.process.open()
+  world.type(world.process.editors.get(next!)!)
+  expect(await world.process.shell.saveTab(next!)).toBe(true)
+  expect(world.disk.get('c.csv')).toBe('csv::c e2')
 })
 
 it('Try again on work no recovery copy holds stays unsaved', async () => {

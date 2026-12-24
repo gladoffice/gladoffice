@@ -226,8 +226,8 @@ export class Tab {
   /** the file its work was made on, not always `file`'s bytes (a version Restore opened) */
   base?: SaveBase | undefined
   /**
-   * What its next Save asks before it writes over the file; the session, its recovery copy and a
-   * tab that takes its place keep it. Null: the tab opened on a file just written where the user
+   * What its next Save asks before it writes over the file; the session and its recovery copy keep
+   * it. Null: the tab opened on a file just written where the user
    * picked it, so nothing its editor reports as it opens makes a Save ask.
    */
   asks?: SaveQuestions | null | undefined

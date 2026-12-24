@@ -35,7 +35,6 @@ import {
   exportForTab,
   exportFromEditor,
   fontEmbeddingAnswer,
-  markSaved,
   requestSave,
   saveTab,
   unsavedEdit,
@@ -142,7 +141,7 @@ function receive(tab: Tab, data: EditorToShell): void {
     if (unsavedEdit(tab)) autosaveWhenIdle(tab, () => unsavedEdit(tab))
   } else if (data.type === 'reverted') {
     // a document in no file yet stays unsaved: nothing holds it
-    if (tab.file) markSaved(tab, tab.editRev)
+    if (tab.file) tab.dirty = false
   } else if (data.type === 'title') {
     // a restored tab's editor names the copy it opened, maybe in another format than the file
     // the tab saves over (shell.md, Restore): the tab keeps its file's name and format
@@ -317,7 +316,7 @@ function keepNewerFile(tab: Tab): void {
 /** The opened file must not be saved over unasked, unless the user just picked it. */
 function saveAsFirst(tab: Tab): boolean {
   if (tab.asks === null) return false
-  tab.asks = { ...tab.asks, saveAsFirst: true }
+  tab.asks = { saveAsFirst: 'opened', ...tab.asks }
   return true
 }
 

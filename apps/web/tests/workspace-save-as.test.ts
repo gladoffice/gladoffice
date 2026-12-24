@@ -818,7 +818,7 @@ const newerLoader = () => async () => ({
 it('an editor that reports save-as-first makes the first Save a Save As', async () => {
   const tab = workspace.createTab('docs', source)
   await workspace.mountInPage(tab, document.createElement('div'), newerLoader())
-  expect(tab.asks?.saveAsFirst).toBe(true)
+  expect(tab.asks?.saveAsFirst).toBe('opened')
   expect(await workspace.saveTab(tab)).toBe(true)
   expect(f.files.save).toHaveBeenCalledExactlyOnceWith(expect.anything(), {
     ...phases,

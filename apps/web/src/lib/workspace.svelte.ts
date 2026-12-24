@@ -27,9 +27,8 @@ export {
   saveAsReopens,
   captureTab,
   markTabSaved,
-  markSaved,
   captureRev,
-  savedMessage,
+  took,
   localVersionsSettled,
 } from './workspace/save'
 export {

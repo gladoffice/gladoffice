@@ -86,7 +86,9 @@ export class SavePersistenceError extends PlatformError {
 
 /** What a stored tab's or recovery copy's next Save asks. */
 export const questionsOf = (kept: SaveQuestions): SaveQuestions => ({
-  ...(kept.saveAsFirst === true ? { saveAsFirst: true } : {}),
+  ...(kept.saveAsFirst === true || kept.saveAsFirst === 'opened'
+    ? { saveAsFirst: kept.saveAsFirst }
+    : {}),
   ...(kept.signedInside === true ? { signedInside: true } : {}),
   ...(kept.restoredFrom !== undefined ? { restoredFrom: kept.restoredFrom } : {}),
   ...(kept.unrecorded !== undefined ? { unrecorded: kept.unrecorded } : {}),

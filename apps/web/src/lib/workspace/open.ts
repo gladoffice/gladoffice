@@ -135,7 +135,7 @@ export async function openFile(
     const changed = await changedUnder(existing, file).catch(() => undefined)
     if (changed && !existing.dirty) {
       const { kind, chosen: asChosen } = existing
-      const fresh = await reopenTab(existing, kind, changed, false, { front: show })
+      const fresh = await reopenTab(existing, kind, changed, { front: show })
       if (fresh) {
         fresh.chosen = asChosen
         return fresh

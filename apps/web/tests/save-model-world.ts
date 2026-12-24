@@ -74,6 +74,7 @@ function formatsOf(kind: EditorKind, own: string): SaveFormat[] {
   if (kind === 'sheets')
     return [format('xlsx'), format('ods'), format('csv', own === 'csv' ? {} : { export: true })]
   if (kind === 'image') return [format('png'), format('jpg')]
+  if (kind === 'code' || kind === 'svg') return [format(own)]
   return [format('docx'), format('odt'), format('txt', own === 'txt' ? {} : { export: true })]
 }
 
@@ -96,11 +97,11 @@ export class PlayedEditor {
     this.formats = formatsOf(tab.kind, extensionOf(this.name))
   }
   readonly formats: SaveFormat[]
-  /** the pictures opened in linked tabs, and since deleted here */
-  private parts = { deleted: false }
+  /** the pictures opened in linked tabs: what the document holds of each now */
+  parts: { label: string; words: string[]; deleted?: true }[] = []
   deleteParts() {
-    this.parts.deleted = true
-    this.parts = { deleted: false }
+    for (const part of this.parts) part.deleted = true
+    this.parts = []
   }
   edit(...words: string[]) {
     this.doc.words.push(...words)
@@ -108,25 +109,38 @@ export class PlayedEditor {
     this.context.onEdit!(this.rev)
   }
   /** a double click on a picture in the document: it opens in a linked tab */
-  openPart(word: string) {
-    this.process.world.seen.add(word)
-    const { parts } = this
+  openPart(word: string, type: 'png' | 'svg' = 'png') {
+    const { world } = this.process
+    let part = this.parts.find(({ words }) => words.includes(word))
+    if (!part)
+      this.parts.push((part = { label: `part${++world.partsMade}.${type}`, words: [word] }))
+    const { label } = part
+    // its tab is open already
+    if (this.process.open().some(({ link }) => link?.label === label)) return
+    world.seen.add(part.words.join(' '))
+    const format = extensionOf(label)
     this.context.openLinked!(
       {
         id: crypto.randomUUID(),
-        name: 'part.png',
-        bytes: encode(textOf({ format: 'png', marks: [], words: [word] })),
-        mimeType: 'image/png',
+        name: label,
+        bytes: encode(textOf({ format, marks: [], words: part.words })),
+        mimeType: { png: 'image/png', svg: 'image/svg+xml' }[format]!,
         lastModified: 1,
       },
       {
-        label: 'part.png',
+        label,
+        // what the tab holds takes the picture's place: words it lacks are gone from the document
         save: async (file) => {
           await this.process.gate()
-          if (parts.deleted) return 'gone'
+          if (part.deleted) return 'gone'
           const { words } = docOf(read(file)!)
+          const gone = part.words.filter((each) => !words.includes(each))
+          this.doc.words = this.doc.words.filter((each) => !gone.includes(each))
           this.edit(...words.filter((each) => !this.doc.words.includes(each)))
-          this.process.world.seen.add(words.join(' '))
+          // a version the person restored in the picture's tab
+          if (words.some((each) => world.mayReplace.has(each))) world.forgive(gone)
+          part.words = words
+          world.seen.add(words.join(' '))
           return 'saved'
         },
       },
@@ -142,7 +156,8 @@ export class PlayedEditor {
       // Sheets keeps a CSV's recovery copy as a workbook (conversions.md, 6), Docs a text file's
       // as a Word document of its own (docs-markdown-ui.md)
       const asNew = !!options?.background && own === 'txt' && this.tab.kind === 'docs'
-      const fuller = asNew ? 'docx' : options?.background && own === 'csv' ? 'xlsx' : own
+      const asBook = !!options?.background && own === 'csv' && this.tab.kind === 'sheets'
+      const fuller = asNew ? 'docx' : asBook ? 'xlsx' : own
       const to = options?.format ?? fuller
       const text = textOf({
         format: to,
@@ -663,6 +678,7 @@ export class World {
   readonly trace: string[] = []
   process!: Process
   gates = 0
+  partsMade = 0
   /** browsers without the File System Access API download */
   pickers = true
   random!: Random
@@ -673,7 +689,7 @@ export class World {
   private crashAt = Infinity
   private words = 0
   /** what the person answered in the step under way */
-  asked = { picked: new Set<string>(), type: false, replace: false, changed: 0 }
+  asked = { picked: new Set<string>(), saveAs: false, type: false, replace: false, changed: 0 }
   notices: { text: string; actions: { run(): void }[] }[] = []
 
   /** the words that survive a crash now, and the files another program wrote last */
@@ -721,7 +737,7 @@ export class World {
     this.random = step
     this.typing = { chance: typing, left: typing ? 2 : 0, closing }
     this.crashAt = crash
-    this.asked = { picked: new Set(), type: false, replace: false, changed: 0 }
+    this.asked = { picked: new Set(), saveAs: false, type: false, replace: false, changed: 0 }
     this.notices = []
     this.safe = this.durable()
     this.typed = 0
@@ -806,7 +822,7 @@ export class World {
   }
 
   /** the words only the lost text held are not owed any more */
-  private forgive(words: readonly string[]) {
+  forgive(words: readonly string[]) {
     for (const word of words) this.owed.delete(word)
   }
 
@@ -912,8 +928,31 @@ export class World {
       ...(alike.length ? [this.random.pick(alike)] : []),
     ])
     this.trace.push(`  picks ${name}`)
+    this.askedWhere()
     if (name) this.asked.picked.add(name)
     return name
+  }
+  /** a plain Save of a tab that shows its own file asks where only for a reason */
+  private askedWhere() {
+    const saving = this.process.open().filter((tab) => tab.saveRunning)
+    const [tab] = saving
+    const editor = tab && this.process.editors.get(tab)
+    if (saving.length > 1 || !tab?.file || !editor || this.asked.saveAs || this.asked.type) return
+    const { file } = editor.context
+    const path = this.process.platform.files.path?.(tab.file.id)
+    const reason =
+      this.asked.changed ||
+      tab.link ||
+      tab.renamed ||
+      tab.kind === 'image' ||
+      editor.doc.marks.length ||
+      docOf(this.disk.get(path ?? '') ?? '').marks.length ||
+      // the editor opened its recovery copy, which lacks what the file holds
+      (file && extensionOf(file.name) !== extensionOf(tab.file.name)) ||
+      this.unrecorded.size ||
+      this.neverRecorded.size ||
+      !path
+    if (!reason) this.fault('a Save asked where to save the file its tab shows')
   }
   answerType(formats: SaveFormat[], current?: SaveFormat): SaveFormat | undefined {
     this.asked.type = true
@@ -1042,9 +1081,18 @@ export class World {
       const text = doc.words.join(' ')
       if (!tab.dirty && doc.words.length && !this.seen.has(text) && !tab.seed)
         this.fault(`the dot says saved, but no file holds the document`)
+      if (tab.link) {
+        const { hostId, label } = tab.link
+        const host = process.open().find(({ id }) => id === hostId)
+        const part = host && process.editors.get(host)?.parts.find((each) => each.label === label)
+        // an outside tool's save made its own file the tab's
+        if (part && !tab.dirty && !tab.outside && !same(part.words, doc.words))
+          this.fault('the dot says saved, but the document holds another picture than its tab')
+        continue
+      }
       const path = tab.file && process.platform.files.path?.(tab.file.id)
       const there = path === undefined ? undefined : this.disk.get(path)
-      if (tab.link || there === undefined || this.under.has(tab)) continue
+      if (there === undefined || this.under.has(tab)) continue
       if (!tab.dirty && !same(docOf(there).words, doc.words) && !this.foreign.has(path!))
         this.fault(`the dot says saved, but the tab's file holds something else`)
       if (!tab.renamed && !tab.asks?.saveAsFirst && tab.title !== path)

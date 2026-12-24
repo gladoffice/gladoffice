@@ -79,11 +79,15 @@ function syncOpen(locks: LockManager, ids: ReadonlySet<string>): void {
     }
 }
 
-/** The files open in any window, an older app's included; undefined without Web Locks. */
-export async function openInAnyWindow(): Promise<string[] | undefined> {
+/**
+ * The files open in any window, an older app's included, or only those one `edits`; undefined
+ * without Web Locks.
+ */
+export async function openInAnyWindow(edits = false): Promise<string[] | undefined> {
   const snapshot = await lockManager()?.query()
   return snapshot?.held?.flatMap(({ name }) => {
-    const prefix = [OPEN_PREFIX, LOCK_PREFIX].find((start) => name?.startsWith(start))
+    const prefixes = edits ? [LOCK_PREFIX] : [OPEN_PREFIX, LOCK_PREFIX]
+    const prefix = prefixes.find((start) => name?.startsWith(start))
     return prefix ? [name!.slice(prefix.length)] : []
   })
 }
@@ -127,16 +131,9 @@ export function syncFileLocks(tabs: readonly Tab[]): void {
  * (an orphan) does not count, nor does this window's own (its tabs are asked directly).
  */
 export async function unsavedInOtherWindows(): Promise<boolean> {
-  const locks = lockManager()
-  if (!locks) return false
   const ours = new Set([...claims].filter(([, claim]) => claim.release).map(([id]) => id))
-  const [snapshot, copies] = await Promise.all([locks.query(), platform.autosave.list()])
-  const shown = new Set(
-    (snapshot.held ?? []).flatMap(({ name }) =>
-      name?.startsWith(LOCK_PREFIX) ? [name.slice(LOCK_PREFIX.length)] : [],
-    ),
-  )
-  return copies.some((copy) => shown.has(copy.id) && !ours.has(copy.id))
+  const [edited, copies] = await Promise.all([openInAnyWindow(true), platform.autosave.list()])
+  return copies.some(({ id }) => edited?.includes(id) && !ours.has(id))
 }
 
 /** Edit here: take the file's lock from the window that holds it, without waiting. */
