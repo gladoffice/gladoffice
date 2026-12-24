@@ -306,7 +306,7 @@
 
 ### Changed
 
-- `sheet apply` (MCP `sheet_apply`) `removeDuplicates`, `copyRange` with `filterColumn`, `subtotal` and `setFilterCriteria` read the results of formulas, computed where the file stores none, or refuse the op and name the cell; they read an empty value, so rows that differ were removed or hidden.
+- `sheet apply` (MCP `sheet_apply`) `removeDuplicates`, `copyRange` with `filterColumn`, `subtotal` and `setFilterCriteria` read the results of formulas as the local engine computes them, or refuse the op and name the cells it cannot compute, as `sortRange` does for its key and `addPivot` for its source; they read an empty value, so rows that differ were removed or hidden.
 - `sheet apply` `mergeCells` keeps the first value of the range and clears the other cells, as the app does, with a warning that names them; their values stayed in the file under the merge and still counted in sums.
 - `sheet check` (MCP `sheet_check`) reports a formula as `formula_not_evaluated` when it calls a function the local engine lacks or refers over several sheets or into another workbook, also inside `IFERROR` and the like; it took the engine's answer for the result.
 - `docs apply` (MCP `docs_apply`) `findReplace` without a mode, `setMatchedFont`, `editNote` and `target.containsText` find an accented letter however its accent is stored, and a plain letter no longer inside an accented one stored in two characters.
