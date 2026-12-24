@@ -6,6 +6,7 @@
 import type { ElementRole, PageRole } from '../roles'
 import type { CanvasElement, GroupElement, Page, PlaceholderRole, TextElement } from '../types'
 import { elementAabb, rectsIntersect } from '../utils/geometry'
+import { placedElements } from '../utils/placed'
 import { isSample } from '../utils/sample'
 import { holdsContent } from '../utils/take-template'
 import { textCopies } from './copies'
@@ -201,9 +202,25 @@ function hasOwnRoles(els: CanvasElement[]): boolean {
   return els.some((e) => !!e.role || (e.type === 'group' && hasOwnRoles(e.children)))
 }
 
-/** holds something of the user's */
+/** holds something of the user's, be it a link on the template's group */
 export const holdsOwn = (el: CanvasElement): boolean =>
-  el.type === 'group' ? el.children.some(holdsOwn) : holdsContent([el]) && !isSample(el)
+  (el.type === 'group' && el.children.some(holdsOwn)) ||
+  ((el.type === 'group' ? !!el.link : holdsContent([el])) && !isSample(el))
+
+/** the user's link on a group goes to all its content without one, else to the first it may take */
+function linked(el: CanvasElement): CanvasElement {
+  if (el.type !== 'group' || isThing(el)) return el
+  const group = { ...el, children: el.children.map(linked) }
+  if (!el.link || isSample(el)) return group
+  const { link, ...own } = JSON.parse(JSON.stringify(group)) as GroupElement
+  const holds = placedElements(own.children)
+    .map((p) => p.el)
+    .filter((c) => !/^(group|shape|line|form)$/.test(c.type) && (c.role || !isSample(c)))
+  const free = holds.filter((c) => !c.link)
+  if (!free.length) free.push(...holds.filter((c) => isSample(c) || 'page' in c.link!).slice(0, 1))
+  for (const c of free) c.link = link
+  return own
+}
 
 /** the user's, and no content for a slot: a shape, a line, a drawing or a group of their own */
 function isThing(el: CanvasElement): boolean {
@@ -487,8 +504,9 @@ export function pageRoles(
   count: number,
 ): PageRoles {
   const area = { x: 0, y: 0, width: size.width, height: page.height ?? size.height }
-  const copies = textCopies(page, size)
-  const { slots, things } = slotsOf(page.elements, area, side, area, true, copies)
+  const elements = side === 'source' ? page.elements.map(linked) : page.elements
+  const copies = textCopies({ ...page, elements }, size)
+  const { slots, things } = slotsOf(elements, area, side, area, true, copies)
   if (page.role) return { role: page.role, ownRole: true, slots, things, copies }
   // a template's first page is its cover
   const role =

@@ -516,6 +516,57 @@ describe("the person's own", () => {
     expect(at(back)).toEqual(at(a))
   })
 
+  it('a web link on a group goes with its words and pictures, whoever wrote them', () => {
+    const link = { url: 'https://mine.example' }
+    const holders = (d: ArtboardDocument) =>
+      elements(d).filter((el) => JSON.stringify(el.link) === JSON.stringify(link))
+    /** the template with its title in a card, which has a link of its own */
+    const card = (t: Template, url?: string): Template => {
+      const [page] = structuredClone(t.pages)
+      const title = textsOf(page!).find((el) => el.role === 'title')!
+      page!.elements = page!.elements.filter((el) => el !== title)
+      const { x, y, width, height } = title
+      const plate = box({ x: 0, y: 0, width, height })
+      const children = [plate, { ...title, x: 0, y: 0 }]
+      page!.elements.push(
+        createGroup({ x, y, width, height, children, ...(url ? { link: { url } } : {}) }),
+      )
+      return { ...t, pages: [page!] }
+    }
+    for (const change of [() => {}, (texts: TextElement[]) => void (texts.at(-1)!.text = 'Mine')]) {
+      let d = edited(card(A, 'https://template.example'), change)
+      const group = d.pages[0]!.elements.at(-1)!
+      group.link = link
+      for (const t of [B, bare, card(B), A]) {
+        d = apply(d, t)
+        expect(holders(d).map((el) => el.type)).toEqual(['text'])
+        expect(byId(d, holders(d)[0]!.id)).toHaveLength(1)
+      }
+    }
+    // a group that travels whole keeps it itself
+    const whole = createGroup({ x: 100, y: 900, width: 200, height: 120, link, children: [box()] })
+    const after = apply(own([createText({ text: 'My title', fontSize: 90 }), whole]), B)
+    expect(holders(after).map((el) => el.id)).toEqual([whole.id])
+    // where every word has a link, one to a page gives way, never a web link of the user's
+    const words = ['Shop', 'Home', 'About'].map((text, i) =>
+      createText({ text, role: 'label', x: i * 200, width: 180 }),
+    )
+    const menu = createGroup({ x: 100, y: 900, width: 580, height: 60, link, children: words })
+    const d = own([createText({ text: 'My title', fontSize: 90 }), menu])
+    const [shop, home, about] = words
+    shop!.link = { url: 'https://shop.example' }
+    home!.link = about!.link = { page: d.pages[0]!.id }
+    const kept = apply(d, B)
+    expect(holders(kept).map((el) => el.id)).toEqual([home!.id])
+    expect(byId(kept, shop!.id)[0]!.link).toEqual(shop!.link)
+    // the template's own link goes with the template
+    const left = apply(
+      edited(card(A, 'https://template.example'), (texts) => void (texts.at(-1)!.text = 'Mine')),
+      B,
+    )
+    expect(JSON.stringify(left.pages)).not.toContain('template.example')
+  })
+
   it('links, triggers, synced effects and connectors still name the person’s element', () => {
     const [from, to] = [box({ x: 100, y: 1000 }), box({ x: 700, y: 1000 })]
     const title = createText({ text: 'My title', fontSize: 90 })
