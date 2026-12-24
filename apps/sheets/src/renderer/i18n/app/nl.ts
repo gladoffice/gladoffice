@@ -571,6 +571,8 @@ export const nl = {
   appPdfExportFailed: 'Kan de PDF niet exporteren.',
   appPrintPreparing: 'Afdrukken voorbereiden…',
   appPrintSent: 'Naar de printer verzonden.',
+  appVisualsNotReady:
+    'Sommige grafieken of afbeeldingen waren niet klaar en ontbreken; probeer het opnieuw.',
   appPrintCanceled: 'Afdrukken geannuleerd.',
   appPrintFailed: 'Kan niet afdrukken.',
   appPrintNeedsFullLoad:

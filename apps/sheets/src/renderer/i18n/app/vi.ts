@@ -534,6 +534,7 @@ export const vi = {
   appPdfExportFailed: 'Không thể xuất PDF.',
   appPrintPreparing: 'Đang chuẩn bị in…',
   appPrintSent: 'Đã gửi tới máy in.',
+  appVisualsNotReady: 'Một số biểu đồ hoặc hình ảnh chưa sẵn sàng nên bị thiếu; hãy thử lại.',
   appPrintCanceled: 'Đã hủy in.',
   appPrintFailed: 'Không thể in.',
   appPrintNeedsFullLoad:

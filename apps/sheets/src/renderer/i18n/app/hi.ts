@@ -543,6 +543,7 @@ export const hi = {
   appPdfExportFailed: 'PDF निर्यात नहीं किया जा सका।',
   appPrintPreparing: 'प्रिंट की तैयारी हो रही है…',
   appPrintSent: 'प्रिंटर को भेज दिया गया।',
+  appVisualsNotReady: 'कुछ चार्ट या तस्वीरें तैयार नहीं थीं, इसलिए वे छूट गई हैं; फिर कोशिश करें।',
   appPrintCanceled: 'प्रिंट रद्द किया गया।',
   appPrintFailed: 'प्रिंट नहीं किया जा सका।',
   appPrintNeedsFullLoad:

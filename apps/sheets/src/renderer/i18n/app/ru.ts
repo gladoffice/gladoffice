@@ -555,6 +555,8 @@ export const ru = {
   appPdfExportFailed: 'Не удаётся экспортировать PDF.',
   appPrintPreparing: 'Подготовка к печати…',
   appPrintSent: 'Отправлено на принтер.',
+  appVisualsNotReady:
+    'Некоторые диаграммы или изображения не были готовы и отсутствуют; повторите попытку.',
   appPrintCanceled: 'Печать отменена.',
   appPrintFailed: 'Не удалось напечатать.',
   appPrintNeedsFullLoad:
