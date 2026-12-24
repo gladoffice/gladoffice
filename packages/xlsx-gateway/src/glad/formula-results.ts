@@ -17,7 +17,8 @@ import {
   type XmlTag,
 } from '@gladoffice/platform/xml-tag'
 import { canonicalPart, NonCanonicalPart, packagePart } from './canonical-xml'
-import { ensureFullCalcOnLoad, hasFullCalcOnLoad, type EntrySource } from '../gateway/xlsx-gateway'
+import type { EntrySource } from '../gateway/xlsx-gateway'
+import { ensureFullCalcOnLoad, hasFullCalcOnLoad } from './full-calc'
 import { entryOf, FormulaResultsError, workbookParts, type WorkbookParts } from './workbook-parts'
 import { dynamicArrayMetadata } from './dynamic-array-metadata'
 import { shiftCellArea, StructuralShiftError, type StructuralOp } from '../gateway/xlsx-structure'
