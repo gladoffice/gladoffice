@@ -57,6 +57,7 @@ import type {
 import { pageAnchorName } from '../ir'
 import type { UnicodeScript } from '../script'
 import { isEastAsianScript, isNoSpaceScript } from '../script'
+import { isOutsideMargins } from '../glad/margins'
 
 const PT_TO_TWIPS = 20
 const PT_TO_PX = 96 / 72
@@ -171,7 +172,7 @@ function computeGeometry(pages: IrPage[]): PageGeometry {
   const isEdgeBandFloat = (block: PageBlock, page: IrPage): boolean =>
     block.kind === 'image' &&
     block.float !== undefined &&
-    (block.outsideMargins ||
+    (isOutsideMargins(block) ||
       block.box.y1 <= 0.12 * page.heightPt ||
       block.box.y0 >= 0.88 * page.heightPt)
   for (const page of pages) {

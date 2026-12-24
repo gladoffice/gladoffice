@@ -17,7 +17,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | font-metrics | `6f20ab6380`    | 14            |
 | html2docx    | `6f20ab6380`    | 229           |
 | file-parse   | `6f20ab6380`    | 0             |
-| pdf2docx     | `6f20ab6380`    | 133           |
+| pdf2docx     | `6f20ab6380`    | 134           |
 | pptx-engine  | `2490e20db8`    | open          |
 | pptx-ops     | `2490e20db8`    | open          |
 | pptx-render  | `2490e20db8`    | open          |
