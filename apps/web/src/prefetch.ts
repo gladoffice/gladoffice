@@ -324,8 +324,10 @@ function checkIdle(): void {
 }
 
 /**
- * The on-use parts of the open editors, then the opening files of the main editors and of
- * those used before, the open ones skipped.
+ * The on-use parts of the open editors, then the main editors and those used before, the open
+ * ones skipped: every opening, then their other files. An editor kept with its opening alone
+ * opens in a window of an earlier release and can neither save nor recover what is made there
+ * (docs/spec/shell.md, Idle preload of the main editors).
  */
 function idleTargets(preload: PrefetchManifest): string[] {
   // an open design's on-use parts are its own (a website's), its opening is Slides'
@@ -336,11 +338,11 @@ function idleTargets(preload: PrefetchManifest): string[] {
   // again after every file it fetched (the whole list each time cost seconds of URLs)
   const key = `${[...openKinds]} ${[...kinds]}`
   if (idleList?.preload === preload && idleList.key === key) return idleList.files
+  const later = [...kinds].filter((kind) => !open.has(kind))
   const files = [
     ...[...openKinds].flatMap((kind) => preload.onUse?.[kind] ?? []),
-    ...[...kinds]
-      .filter((kind) => !open.has(kind))
-      .flatMap((kind) => filesOf(preload, kind, 'opening')),
+    ...later.flatMap((kind) => filesOf(preload, kind, 'opening')),
+    ...later.flatMap((kind) => filesOf(preload, kind, 'all')),
   ]
     .map((asset) => sameOrigin(asset))
     .filter((url) => url.origin === location.origin)

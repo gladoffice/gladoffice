@@ -2553,6 +2553,17 @@ hex for the first time offline`), and in the same chunk the look at an `.html` o
     and mobile app shells (`platform.app`) serve every file from their own bundle and
     prefetch nothing, neither this preload nor an editor's likely parts (coordinator
     note, 2026-11-10).
+    - **An editor is stored with what saves its work** (decision 2026-12-24). After every
+      opening, the preload fetches the same editors' other files: their offline list
+      (`editor-preload.json` → `editors`), the one the installed app keeps, which holds the
+      code of a recovery copy, Save and Save As. An editor stored with its opening alone
+      opened in a window of an earlier release and could neither save nor recover what was made
+      there, once the host no longer had the rest (a picture's encoder, seen after dev.4). No
+      list of save code is kept by hand: the test below opens every kind that holds work. Added
+      per editor, Brotli: Docs 1.2 MB, the artboard editor 1.5 MB, PDF 0.4 MB (the three
+      together 2.1 MB, as they share the PDF writer), and once used before Image 1.4 MB (0.95 MB of it the AVIF
+      encoder), Sheets 1.8 MB, Music 1.1 MB, Audio 0.3 MB, SVG and Code under 0.1 MB. First
+      opens fetch what they did.
     - Measured 2026-11-10 against next without it (production build, Chromium, cold
       cache, CPU 2x, 40 ms RTT, median of 3 alternating runs, load average 3 to 26):
       Home on a first visit, idle 15 s after load, 2.56 → 6.45 MB Brotli (editor code
