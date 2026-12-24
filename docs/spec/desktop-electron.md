@@ -51,9 +51,9 @@ keeps its behaviour and its spec.
   main process (`offline-worker.cjs`; desktop.md, Offline mode, The list off the main process).
   The bridge endpoint and the agent host keep their Tokio code unchanged.
 - **One window.** The app keeps one main window (`main`); editors stay frames inside it. The
-  quick bar (desktop.md, Quick bar) is the only other window, with a preload and a channel of
-  its own (The quick bar window, below). No
-  `window.open`: `setWindowOpenHandler` denies every request and hands an `http:` or `https:`
+  quick bar (desktop.md, Quick bar) has a preload and a channel of its own (The quick bar
+  window, below), and Presenter View's window (desktop.md, Presenter window) has neither. No other
+  `window.open`: `setWindowOpenHandler` denies the rest and hands an `http:` or `https:`
   URL to `shell.openExternal` (the external-link rule in AGENTS.md), one per click, tap,
   Enter or Space within a second of it (no other key: typing in a document opens nothing):
   Electron has no popup blocker, and a script in a previewed embed could otherwise open tabs
@@ -329,7 +329,8 @@ same-origin`, `Referrer-Policy: no-referrer` and the web's `Permissions-Policy`.
   Electron's default adds Reload and DevTools); macOS keeps the app and Edit menus, which its
   copy and paste shortcuts need. A development run keeps Electron's default menu.
 - **Navigation.** `will-navigate`, `will-redirect` and `will-attach-webview` refuse anything
-  but the app's origin; `setWindowOpenHandler` denies (external links as above). The content
+  but the app's origin; `setWindowOpenHandler` denies all but the presenter window, which may
+  navigate nowhere (external links as above). The content
   origin's frames keep their sandbox without `allow-same-origin`
   ([architecture.md](architecture.md), Outside content).
 - **Permissions.** `setPermissionRequestHandler` and `setPermissionCheckHandler` allow only

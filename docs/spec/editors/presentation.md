@@ -149,9 +149,9 @@ video sizes`.
       never over the slides.
       The choice is the pure `placeShow` (screens, current screen), so it is tested without
       screens. The shell's Slides frame (only it) allows `window-management` with
-      `fullscreen`. The desktop app shows the same page in its webview and opens no native
-      window of its own for the show, so it follows the same arrangement through its webview
-      (a native two-window placement is not built; it would use `placeShow`).
+      `fullscreen`. The desktop app gives the same arrangement: its main process allows this
+      one pop-up, and places the two windows itself, as Electron ignores the screen the page
+      names (desktop.md, Presenter window).
     - **One show, two views:** the page holds the show (`PresenterSession`,
       `components/show/presenter-session.svelte.ts`); the presenter window is drawn by the
       page's code into the pop-up, as the audience window was before, so there is one
