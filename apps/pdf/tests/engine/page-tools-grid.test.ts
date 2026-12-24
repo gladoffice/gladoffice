@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, it } from 'vitest';
 import { addDisplayedText, firstCharacterBox } from './helpers/page-tools';
+import { buildClassicPdf, streamBody } from './text/pdfFixtures';
+import { get } from '@/engine/pdfdoc/compact';
 import { createGridSplit } from '@/engine/pdfdoc/page-tools-grid';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { createBlankDocument } from '@/engine/pdfium/create';
@@ -122,6 +124,34 @@ it('PDF grid split maps rotated offset crop boxes without losing vector text', a
   } finally {
     source.dispose();
   }
+});
+
+it('PDF grid split keeps one copy of a picture that several pages share', async () => {
+  const pages = [4, 5, 6];
+  const bytes = buildClassicPdf(
+    [
+      { num: 1, body: '<< /Type /Catalog /Pages 2 0 R >>' },
+      {
+        num: 2,
+        body: '<< /Type /Pages /Count 3 /Kids [4 0 R 5 0 R 6 0 R] /MediaBox [0 0 200 200] /Resources << /XObject << /I 3 0 R >> >> >>',
+      },
+      {
+        num: 3,
+        body: streamBody(
+          '/Type /XObject /Subtype /Image /Width 200 /Height 200 /ColorSpace /DeviceGray /BitsPerComponent 8',
+          'P'.repeat(40000),
+        ),
+      },
+      ...pages.map((num) => ({ num, body: '<< /Type /Page /Parent 2 0 R /Contents 7 0 R >>' })),
+      { num: 7, body: streamBody('', 'q 100 0 0 100 50 50 cm /I Do Q') },
+    ],
+    1,
+  );
+  const output = await PdfDocument.open(await createGridSplit(bytes, 4));
+  const pdf = output.readForCopy();
+  expect(output.pageCount).toBe(12);
+  expect(pdf.numbers.filter((num) => get(pdf.object(num).value, 'ColorSpace'))).toHaveLength(1);
+  output.dispose();
 });
 
 it('PDF grid split preserves selected button appearances and excludes hidden widgets', async () => {

@@ -64,6 +64,7 @@ interactive fields remain available in the untouched source document.
 - `PDF grid split maps rotated offset crop boxes without losing vector text`
 - `PDF grid split opens its result while retaining the edited source document`
 - `PDF grid split preserves selected button appearances and excludes hidden widgets`
+- `PDF grid split keeps one copy of a picture that several pages share`
 - `PDF generated page tools remain cancellable through the busy overlay`
 - `PDF generated page tools retain source history and flush pending text into both output modes`
 
