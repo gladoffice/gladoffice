@@ -15,7 +15,7 @@ import { aacCode, modelCode, writeOfflinePlan } from './offline-plan'
 import { chunksFor, walk } from './bundle-files'
 import { compressedSizes, hashStandIns, sizedFile } from './compressed-sizes'
 import {
-  lazyImports,
+  allModuleImports,
   moduleProvenance,
   workerImportGraph,
   workerDynamicImports,
@@ -106,11 +106,9 @@ export function staticOutput(): Plugin {
         }
         // each editor's files, editor-preload.json and each kind's opening list
         // (config/editor-preload.ts)
-        const imports = { ...workerModuleImports }
-        for (const id of chunks.flatMap((chunk) => Object.keys(chunk.modules)))
-          imports[moduleProvenance(id)] = lazyImports(this, id)
-        const saves = (kept: Record<string, string[]>) => {
-          const { files, missing } = saveParts(imports, moduleGraph, workerImportGraph, kept)
+        const imports = { ...workerModuleImports, ...allModuleImports(this) }
+        const saves: Parameters<typeof editorPreload>[4] = (...lists) => {
+          const { files, missing } = saveParts(imports, moduleGraph, workerImportGraph, ...lists)
           if (!missing.length) return files
           this.error(`A save loads a part its offline copy leaves out:\n${missing.join('\n')}`)
         }

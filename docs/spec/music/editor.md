@@ -516,7 +516,15 @@ control before Zoom out and opens the list`; (`apps/music/tests/shortcut-rows.te
   also as plain text) and its MusicXML (`application/vnd.recordare.musicxml+xml`); a
   cut is the copy and `deleteNotes` in one step; a paste reads our JSON, else MusicXML
   from another application, else the editor's last copy, and runs `paste` at the
-  selected event (a bars clip at its bar). Selected bars without notes copy as a bars
+  selected event (a bars clip at its bar). The MusicXML reader is not in the editor's first
+  open: it loads with the first such paste (`import-score.ts`, `onUseAfterOpen`, so an
+  offline copy holds it), which lands where the selection was when it was made; if the reader
+  does not load, nothing is pasted and the status line says "That change could not be made."
+  Our own clip pastes at once. Tests (`apps/music/tests/paste-musicxml.test.ts`): `lands where
+the paste was made, though the selection moved while its reader loaded`, `says so and changes
+nothing when its reader does not load`, `leaves the reader alone for the editor's own clip,
+which pastes at once`; (`tools/tests/check-web-build.test.mjs`) `Music first open holds no
+MusicXML reader and no ZIP code`. Selected bars without notes copy as a bars
   clip of every notes track. A paste that runs past the end of the section keeps what
   fits and says so in the status line: "The paste stopped at the end of the section;
   the rest of the clip was left out." (`pasteCut`). Test
