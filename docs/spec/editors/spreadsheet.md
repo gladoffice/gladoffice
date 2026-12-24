@@ -1634,8 +1634,9 @@ but not for ever`). One set not to size with the cells (`editAs` `oneCell` or `a
       loaded: what the file's markers span without the lines the file hides, as Excel saves the
       end marker with those counted as nothing. Lines hidden, filtered out, inserted or given
       another size later leave it, and a move or resize by hand writes markers that give it back
-      (`kept-visual-size.test.ts`). Not yet: a save leaves the markers of a picture nobody moved,
-      so lines hidden under it make it smaller when the saved file is opened. A print area of hidden cells alone gets no page; with nothing left, Print
+      (`kept-visual-size.test.ts`). A save does the same for one nobody moved when its lines were
+      hidden, shown, filtered or resized, and leaves every other drawing as it is
+      (`kept-size-save.test.ts`). A print area of hidden cells alone gets no page; with nothing left, Print
       says there is nothing to print, and Export HTML writes the sheet's heading without a
       table. The 50,000-cell limit counts only the cells that print, for Export HTML too. Export CSV, Export TSV and
       Save As CSV, TSV or JSON keep hidden rows and columns, as Excel's CSV does: they carry

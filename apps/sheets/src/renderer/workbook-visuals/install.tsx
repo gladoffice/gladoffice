@@ -13,13 +13,12 @@ import {
   setInstalledVisualFrames,
   EMU_PER_PIXEL,
   keptSizes,
-  markerFrom,
   walkMarker,
 } from '../visual-state'
 import {
   markerSpan,
   clampExplicitTo,
-  lineSizes,
+  anchorMarkers,
   floatDomLayout,
   EditableShapeVisual,
   WorkbookVisual,
@@ -202,30 +201,19 @@ export function installWorkbookVisuals(
     // Pixel-exact frame (Excel twoCellAnchor semantics): each marker is a
     // cell plus an EMU offset inside it, so the box runs from the `from`
     // marker to the `to` marker — not across the whole cell range.
-    const { columnWidth, rowHeight } = lineSizes(worksheet, visual.anchor)
-    let marginX = Math.max(0, visual.anchor.fromColumnOffset / EMU_PER_PIXEL)
-    let marginY = Math.max(0, visual.anchor.fromRowOffset / EMU_PER_PIXEL)
-    const explicitTo = visual.anchor.explicitTo === true
-    let width = markerSpan(
-      { index: fromColumn, offset: marginX },
-      clampExplicitTo(markerFrom(toColumn, visual.anchor.toColumnOffset), explicitTo, columnWidth),
-      columnWidth,
-    )
-    let height = markerSpan(
-      { index: fromRow, offset: marginY },
-      clampExplicitTo(markerFrom(toRow, visual.anchor.toRowOffset), explicitTo, rowHeight),
-      rowHeight,
-    )
-    if (visual.anchor.editAs) {
-      const kept = keptSizes.get(visual.anchor) ?? { width, height }
-      if (rowsLoaded(fromRow, toRow, fromColumn)) keptSizes.set(visual.anchor, kept)
-      ;({ width, height } = kept)
-      const fromX = clampExplicitTo({ index: fromColumn, offset: marginX }, explicitTo, columnWidth)
-      const fromY = clampExplicitTo({ index: fromRow, offset: marginY }, explicitTo, rowHeight)
-      marginX = fromX.offset
-      marginY = fromY.offset
-      toColumn = walkMarker(fromX, width, columnWidth, maxColumns - 1).index
-      toRow = walkMarker(fromY, height, rowHeight, maxRows - 1).index
+    const { columnWidth, rowHeight, ...at } = anchorMarkers(worksheet, visual.anchor)
+    let marginX = at.fromX.offset
+    let marginY = at.fromY.offset
+    let width = markerSpan(at.fromX, at.toX, columnWidth)
+    let height = markerSpan(at.fromY, at.toY, rowHeight)
+    const { editAs, explicitTo = false } = visual.anchor
+    if (editAs) {
+      if (!keptSizes.has(visual.anchor) && rowsLoaded(fromRow, toRow, fromColumn))
+        keptSizes.set(visual.anchor, { width, height })
+      marginX = clampExplicitTo(at.fromX, explicitTo, columnWidth).offset
+      marginY = clampExplicitTo(at.fromY, explicitTo, rowHeight).offset
+      toColumn = walkMarker(at.toX, 0, columnWidth, maxColumns - 1).index
+      toRow = walkMarker(at.toY, 0, rowHeight, maxRows - 1).index
     }
     // A rotated shape's anchor holds its rotated bounds while xfrm ext keeps
     // the true frame; both share the same center. The float container clips

@@ -213,20 +213,14 @@ it('such a picture moved or resized over hidden lines has its size again when op
     sheet.hideRows(2, 2)
     sheet.hideColumns(2, 1)
   }
-  for (const [args, size] of [
-    [
-      [30, 50],
-      [200, 80],
-    ],
-    [
-      [30, 50, 'se'],
-      [230, 130],
-    ],
-  ] as const) {
+  for (const { corner, size } of [
+    { corner: undefined, size: [200, 80] },
+    { corner: 'se', size: [230, 130] },
+  ]) {
     const f = await open(over)
     expect(f.size()).toEqual([200, 80])
     hide(f.sheet)
-    const moved = await f.drag(...args)
+    const moved = await f.drag(30, 50, corner)
     expect(moved.editAs).toBe('oneCell')
     const again = await open({ ...moved, explicitTo: true }, hide)
     expect(again.size()).toEqual(size)

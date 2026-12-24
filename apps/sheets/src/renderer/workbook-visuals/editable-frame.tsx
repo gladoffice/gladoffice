@@ -167,17 +167,54 @@ const MIN_FRAME_PIXELS = 24
 const XLSX_MAX_COLUMN = 16383
 const XLSX_MAX_ROW = 1048575
 
-/// The px a line counts under an anchor, past the data-sized grid's edge the sheet's default.
-/// A hidden one is nothing to an object that does not size with its cells: Excel saves its
-/// `to` marker so.
-export function lineSizes(worksheet: UniverWorksheet, { editAs }: WorkbookVisualObject['anchor']) {
+type Anchor = WorkbookVisualObject['anchor']
+
+/// An anchor's markers and the px each line counts between them: past the data-sized grid's
+/// edge the sheet's default, and nothing for a hidden one under an object that does not size
+/// with its cells, as Excel saves its `to` marker. Such an object ends where its kept size does.
+export function anchorMarkers(worksheet: UniverWorksheet, anchor: Anchor) {
+  const { editAs, explicitTo = false } = anchor
   const sheet = worksheet.getSheet()
-  return {
-    columnWidth: (index: number): number =>
-      editAs && !sheet.getColVisible(index) ? 0 : Math.max(worksheet.getColumnWidth(index), 1),
-    rowHeight: (index: number): number =>
-      editAs && !sheet.getRowVisible(index) ? 0 : Math.max(worksheet.getRowHeight(index), 1),
+  const columnWidth = (index: number): number =>
+    editAs && !sheet.getColVisible(index) ? 0 : Math.max(worksheet.getColumnWidth(index), 1)
+  const rowHeight = (index: number): number =>
+    editAs && !sheet.getRowVisible(index) ? 0 : Math.max(worksheet.getRowHeight(index), 1)
+  const end = (from: AnchorMarker, own: AnchorMarker, px: typeof rowHeight, size?: number) => {
+    const to = clampExplicitTo(own, explicitTo, px)
+    if (size === undefined || Math.abs(markerSpan(from, to, px) - size) < 0.5) return to
+    return walkMarker(from, size, px, px === rowHeight ? XLSX_MAX_ROW : XLSX_MAX_COLUMN)
   }
+  const kept = keptSizes.get(anchor)
+  const fromX = markerFrom(anchor.fromColumn, Math.max(0, anchor.fromColumnOffset))
+  const fromY = markerFrom(anchor.fromRow, Math.max(0, anchor.fromRowOffset))
+  const ownX = markerFrom(anchor.toColumn, anchor.toColumnOffset)
+  const ownY = markerFrom(anchor.toRow, anchor.toRowOffset)
+  const toX = end(fromX, ownX, columnWidth, kept?.width)
+  const toY = end(fromY, ownY, rowHeight, kept?.height)
+  return { columnWidth, rowHeight, fromX, fromY, toX, toY }
+}
+
+/// The anchor a save writes for an object whose kept size its own no longer gives, else null.
+export const keptAnchor = (worksheet: UniverWorksheet, anchor: Anchor): Anchor | null =>
+  keptSizes.has(anchor) ? movedAnchor(anchorMarkers(worksheet, anchor), anchor) : null
+
+/// The anchor at these markers in place of `was`; null when it is the same.
+function movedAnchor(
+  { fromX, fromY, toX, toY }: Record<'fromX' | 'fromY' | 'toX' | 'toY', AnchorMarker>,
+  was: Anchor,
+): Anchor | null {
+  const next: Anchor = {
+    fromRow: fromY.index,
+    fromColumn: fromX.index,
+    fromRowOffset: Math.round(fromY.offset * EMU_PER_PIXEL),
+    fromColumnOffset: Math.round(fromX.offset * EMU_PER_PIXEL),
+    toRow: toY.index,
+    toColumn: toX.index,
+    toRowOffset: Math.round(toY.offset * EMU_PER_PIXEL),
+    toColumnOffset: Math.round(toX.offset * EMU_PER_PIXEL),
+    ...(was.editAs ? { editAs: was.editAs } : {}),
+  }
+  return (Object.keys(next) as (keyof Anchor)[]).some((key) => next[key] !== was[key]) ? next : null
 }
 
 /// A real `<xdr:to>` marker never reaches past its own cell: Excel clamps
@@ -315,29 +352,15 @@ export function EditableShapeVisual({
     dyRaw: number,
   ): boolean => {
     const zoom = worksheet.getZoom() || 1
-    const anchor = visual.anchor
     const config = worksheet.getSheet().getConfig()
-    const { columnWidth, rowHeight } = lineSizes(worksheet, anchor)
     const maxColumn = XLSX_MAX_COLUMN
     const maxRow = XLSX_MAX_ROW
-    let fromX = markerFrom(anchor.fromColumn, anchor.fromColumnOffset)
-    let fromY = markerFrom(anchor.fromRow, anchor.fromRowOffset)
     // Drag from the clamped geometry the user sees, not the raw overflowing
     // offsets — otherwise walkMarker re-expands an explicit-to anchor to its
     // walked size on commit. The rebuilt anchor is fully normalized, so it
     // rightly drops the explicitTo flag.
-    const explicitTo = anchor.explicitTo === true
-    let toX = clampExplicitTo(
-      markerFrom(anchor.toColumn, anchor.toColumnOffset),
-      explicitTo,
-      columnWidth,
-    )
-    let toY = clampExplicitTo(markerFrom(anchor.toRow, anchor.toRowOffset), explicitTo, rowHeight)
-    const kept = keptSizes.get(anchor)
-    if (kept) {
-      toX = walkMarker(fromX, kept.width, columnWidth, maxColumn)
-      toY = walkMarker(fromY, kept.height, rowHeight, maxRow)
-    }
+    const { columnWidth, rowHeight, ...markers } = anchorMarkers(worksheet, visual.anchor)
+    let { fromX, fromY, toX, toY } = markers
     // RTL sheets render mirrored geometry from logical anchors, so a screen
     // drag maps to the opposite logical x-shift and the opposite logical edge.
     const rtl = config.rightToLeft === BooleanNumber.TRUE
@@ -430,30 +453,10 @@ export function EditableShapeVisual({
         height: Math.max(1, Math.round(extHeight * EMU_PER_PIXEL)),
       }
     }
-    const next = {
-      fromRow: fromY.index,
-      fromColumn: fromX.index,
-      fromRowOffset: Math.round(fromY.offset * EMU_PER_PIXEL),
-      fromColumnOffset: Math.round(fromX.offset * EMU_PER_PIXEL),
-      toRow: toY.index,
-      toColumn: toX.index,
-      toRowOffset: Math.round(toY.offset * EMU_PER_PIXEL),
-      toColumnOffset: Math.round(toX.offset * EMU_PER_PIXEL),
-      ...(anchor.editAs ? { editAs: anchor.editAs } : {}),
-    }
-    if (
-      next.fromRow === anchor.fromRow &&
-      next.fromColumn === anchor.fromColumn &&
-      next.fromRowOffset === anchor.fromRowOffset &&
-      next.fromColumnOffset === anchor.fromColumnOffset &&
-      next.toRow === anchor.toRow &&
-      next.toColumn === anchor.toColumn &&
-      next.toRowOffset === anchor.toRowOffset &&
-      next.toColumnOffset === anchor.toColumnOffset
-    )
-      return false
+    const anchor = movedAnchor({ fromX, fromY, toX, toY }, visual.anchor)
+    if (!anchor) return false
     pendingFocusId = visual.id
-    onEdit(visual.id, { anchor: next, ...(frameSize ? { frameSize } : {}) })
+    onEdit(visual.id, { anchor, ...(frameSize ? { frameSize } : {}) })
     return true
   }
 
