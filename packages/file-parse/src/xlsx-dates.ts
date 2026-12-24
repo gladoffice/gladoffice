@@ -7,6 +7,8 @@ export interface DateFormatParts {
   elapsed: boolean
   /** which elapsed token leads the format; only meaningful when elapsed is true */
   elapsedUnit?: 'h' | 'm' | 's'
+  /** false when a leading [h] has no minute token (bare [h] renders whole hours) */
+  elapsedMinutes?: boolean
 }
 
 const DATE_ONLY: DateFormatParts = { date: true, time: false, seconds: false, elapsed: false }
@@ -49,8 +51,9 @@ export function builtinDateFormat(numFmtId: number): DateFormatParts | null {
   return BUILTIN.get(numFmtId) ?? null
 }
 
-function firstFormatSection(code: string): string {
+function firstFormatSectionTokens(code: string): string {
   let quoted = false
+  let tokens = ''
   for (let i = 0; i < code.length; i++) {
     const char = code[i]
     if (char === '\\' || (!quoted && (char === '_' || char === '*'))) {
@@ -58,10 +61,12 @@ function firstFormatSection(code: string): string {
     } else if (char === '"') {
       quoted = !quoted
     } else if (char === ';' && !quoted) {
-      return code.slice(0, i)
+      return tokens
+    } else if (!quoted) {
+      tokens += char
     }
   }
-  return code
+  return tokens
 }
 
 /**
@@ -69,15 +74,12 @@ function firstFormatSection(code: string): string {
  * literals, escaped characters, fill/skip tokens and colour/locale conditions are not tokens.
  */
 export function classifyFormatCode(code: string): DateFormatParts | null {
-  const section = firstFormatSection(code)
+  const section = firstFormatSectionTokens(code)
   if (/general/i.test(section) && !/[ydhs]/i.test(section.replace(/general/gi, ''))) return null
   let elapsed = false
   let elapsedMinutes = false
   let elapsedUnit: 'h' | 'm' | 's' | undefined
   const stripped = section
-    .replace(/"[^"]*"/g, '')
-    .replace(/\\./g, '')
-    .replace(/[_*]./g, '')
     // elapsed [h] / [mm] / [ss] keep their letter so the minute adjacency rule below still sees them
     .replace(/\[(h+|m+|s+)\]/gi, (_all, token: string) => {
       elapsed = true
@@ -97,7 +99,8 @@ export function classifyFormatCode(code: string): DateFormatParts | null {
   if (!hasY && !hasD && !hasH && !hasS && !hasM) return null
   // 'm' is a month unless it sits next to hours or seconds (Excel's own rule): mmm alone is a month
   const minuteM = hasM && (elapsedMinutes || /h\s*[:.\-/]?\s*m|m\s*[:.\-/]?\s*s/.test(body))
-  const date = hasY || hasD || (hasM && !minuteM)
+  const months = body.replace(/h+\s*[:.\-/]?\s*m{1,2}(?!m)|(?<!m)m{1,2}\s*[:.\-/]?\s*s+/g, '')
+  const date = hasY || hasD || (hasM && (!minuteM || (!elapsedMinutes && months.includes('m'))))
   const time = hasH || hasS || minuteM || elapsed
   if (!date && !time) return null
   return {
@@ -106,6 +109,7 @@ export function classifyFormatCode(code: string): DateFormatParts | null {
     seconds: hasS,
     elapsed: elapsed && !date,
     elapsedUnit: elapsed && !date ? elapsedUnit : undefined,
+    elapsedMinutes: elapsed && !date && elapsedUnit === 'h' ? minuteM : undefined,
   }
 }
 
@@ -127,6 +131,7 @@ export function formatSerial(
   if (parts.elapsed) {
     if (serial < 0) return null
     const total = Math.round(serial * 86400)
+    if (!Number.isFinite(total)) return null
     // [mm] / [mm]:ss count total minutes; [ss] counts total seconds — only the
     // leading [h] form renders as an h:mm:ss clock
     if (parts.elapsedUnit === 'm') {
@@ -135,13 +140,14 @@ export function formatSerial(
     }
     if (parts.elapsedUnit === 's') return String(total)
     const h = Math.floor(total / 3600)
+    if (parts.elapsedMinutes === false) return String(h)
     const m = Math.floor((total % 3600) / 60)
-    const s = total % 60
-    return `${h}:${pad(m)}:${pad(s)}`
+    if (!parts.seconds) return `${h}:${pad(m)}`
+    return `${h}:${pad(m)}:${pad(total % 60)}`
   }
   if (serial < 0) return null
   let days = Math.floor(serial)
-  let secs = Math.round((serial - days) * 86400)
+  let secs = parts.time ? Math.round((serial - days) * 86400) : 0
   if (secs >= 86400) {
     days += 1
     secs = 0
@@ -155,10 +161,14 @@ export function formatSerial(
     dateText = '1900-02-29'
   } else {
     if (!date1904 && days === 0) return null
+    // 9999-12-31 is the last day the calendar represents; beyond it the Date
+    // leaves its range and the cell would render as "0NaN-NaN-NaN".
+    if (days > (date1904 ? 2957003 : 2958465)) return null
     // 1900 system: 1899-12-30 as epoch makes serials ≥ 61 land right; below 60 shift back one day
     const epoch = date1904 ? Date.UTC(1904, 0, 1) : Date.UTC(1899, 11, 30)
     const shift = !date1904 && days < 60 ? 1 : 0
     const d = new Date(epoch + (days + shift) * 86400000)
+    if (Number.isNaN(d.getTime())) return null
     dateText = `${pad(d.getUTCFullYear(), 4)}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`
   }
   return timeText ? `${dateText} ${timeText}` : dateText
