@@ -35,6 +35,11 @@ emoji or a supplementary-plane character moves past the whole character, so the 
 always ends, and whole word reads whole characters on both sides (`apps/docs/tests/find-replace.test.ts`:
 `ends on zero-length matches next to an emoji or a supplementary ideograph`, `ends when a
 whole-word match is rejected beside an emoji, and reads whole characters`).
+Find and Replace work on the body text. After Replace All the panel says how many it replaced,
+and names the other places that still hold the text: headers, footers, notes, comments, text
+boxes, charts and fields, found by the function the assistant's findReplace uses
+(`ai/find-places.ts`). It names them too when the body has no match, so a word seen in the
+header is not reported as missing. The line goes with the query or an option.
 Below 640px, Find stays inset within the editor workspace, including its expanded
 results. Search, replacement and Go To rows may wrap; their inputs shrink within
 the available width, and every option, result and Close control remains reachable.
@@ -66,6 +71,8 @@ Acceptance criteria (test names):
 - `Docs Svelte page thumbnails clone canvas blocks, filter hits and jump to the page`
 - `Docs Svelte Find refreshes options, validates patterns and navigates capped results`
 - `Docs Svelte Find replaces fresh matches, groups and paragraph marks with undo`
+- `Docs Svelte Find says how many Replace All changed, and names the places that keep the text`
+- `Docs Svelte Find names the places that hold a text the body does not`
 - `Docs Svelte Find routes every Go To target and relative movement`
 - `Docs Svelte Go To synchronizes the document caret without losing field focus`
 - `Docs Svelte Find focuses shortcut targets and preserves inputs across language changes`

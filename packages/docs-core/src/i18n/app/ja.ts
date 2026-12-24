@@ -478,6 +478,8 @@ export const ja = {
   appReplacePlaceholder: '置換後の文字列',
   appReplace: '置換',
   appReplaceAll: 'すべて置換',
+  appReplacedCount: 'Replaced {count}.',
+  appStillElsewhere: 'Still in other places: {places}.',
   appUseWildcards: 'ワイルドカードを使用（? * [ ] < >）',
   appUseRegex: '正規表現を使用',
   appMatchWidth: '半角と全角を区別',

@@ -454,6 +454,8 @@ export const hi = {
   appReplacePlaceholder: 'इससे बदलें',
   appReplace: 'बदलें',
   appReplaceAll: 'सभी बदलें',
+  appReplacedCount: 'Replaced {count}.',
+  appStillElsewhere: 'Still in other places: {places}.',
   appUseWildcards: 'वाइल्डकार्ड का उपयोग करें (? * [ ] < >)',
   appUseRegex: 'रेगुलर एक्सप्रेशन का उपयोग करें',
   appMatchWidth: 'आधी/पूरी चौड़ाई में अंतर करें',

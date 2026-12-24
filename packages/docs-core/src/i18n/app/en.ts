@@ -452,6 +452,8 @@ export const en = {
   appReplacePlaceholder: 'Replace with',
   appReplace: 'Replace',
   appReplaceAll: 'Replace All',
+  appReplacedCount: 'Replaced {count}.',
+  appStillElsewhere: 'Still in other places: {places}.',
   appUseWildcards: 'Use wildcards (? * [ ] < >)',
   appUseRegex: 'Use regular expressions',
   appMatchWidth: 'Match half/full width',

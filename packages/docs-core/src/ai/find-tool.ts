@@ -2,9 +2,6 @@
 import type { Node as PmNode } from '@tiptap/pm/model'
 import { TableMap } from '@tiptap/pm/tables'
 import type { AgentToolDef } from '../shared/ipc'
-import type { FindPlace } from './ops'
-import type { AiCommentsAccess, AiHeaderFooterAccess } from './tools'
-import type { AiNotesAccess } from './note-ops'
 import {
   LEAF_CHAR,
   RESULTS_LIST_CAP,
@@ -14,19 +11,6 @@ import {
   type FindMode,
   type FindOptions,
 } from '../editor/find'
-
-/** The texts findReplace does not change, for its answer. */
-export const textOutsideBody = (
-  hf?: AiHeaderFooterAccess,
-  notes?: AiNotesAccess,
-  comments?: AiCommentsAccess,
-): FindPlace[] => [
-  ...(hf?.texts?.() ?? []),
-  ...(['footnote', 'endnote'] as const).flatMap((kind) =>
-    (notes?.list(kind) ?? []).map((n) => ({ name: `${kind} ${n.id}`, text: n.text })),
-  ),
-  ...(comments?.list() ?? []).map((c) => ({ name: `comment ${c.id}`, text: c.text })),
-]
 
 /**
  * find_text: the Find panel's search engine (editor/find.ts) as a read-only agent

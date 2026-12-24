@@ -460,6 +460,8 @@ export const ru = {
   appReplacePlaceholder: 'Заменить на',
   appReplace: 'Заменить',
   appReplaceAll: 'Заменить все',
+  appReplacedCount: 'Replaced {count}.',
+  appStillElsewhere: 'Still in other places: {places}.',
   appUseWildcards: 'Подстановочные знаки (? * [ ] < >)',
   appUseRegex: 'Регулярные выражения',
   appMatchWidth: 'Различать полу-/полноширинные',

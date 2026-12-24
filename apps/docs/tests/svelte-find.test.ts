@@ -4,6 +4,7 @@ import { mount, unmount, flushSync, tick, type ComponentProps } from 'svelte'
 import { Editor, type JSONContent } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
 import { editorExtensions, searchPluginKey } from '@gladoffice/docs-core/editor/extensions'
+import { textBoxNode } from '@gladoffice/docs-core/ai/floating-ops'
 import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
 import Find from '../src/web-svelte/Find.svelte'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
@@ -181,6 +182,53 @@ it('Docs Svelte Find replaces wildcard groups and paragraph marks and undoes Rep
   await tick()
   expect(ui.editor.state.doc.childCount).toBe(1)
   expect(ui.editor.state.doc.textContent).toBe('cat cat')
+})
+it('Docs Svelte Find says how many Replace All changed, and names the places that keep the text', async () => {
+  const box = textBoxNode({ text: 'A cat', width: 90, height: 40, x: 0, y: 0 })
+  if ('error' in box) throw new Error(box.error)
+  const ui = setup([
+    { type: 'docParagraph', content: [{ type: 'text', text: 'cat cat' }] },
+    { ...box.node, attrs: { ...box.node.attrs, previewText: 'as read' } },
+  ])
+  const notes = ['5', '7'].map((id) => ({
+    name: `footnote ${id}`,
+    kind: 'footnote' as const,
+    text: 'cat',
+  }))
+  const header = { name: 'header', kind: 'header' as const, text: 'Page\nOld cat' }
+  ui.props.outsideBody = () => [header, ...notes, { name: 'footer', kind: 'footer', text: 'dog' }]
+  const said = () => ui.target.querySelector('.find-elsewhere')?.textContent?.trim()
+  ui.button('appReplace').click()
+  await tick()
+  const input = await ui.fill('.find-input', 'cat')
+  await ui.enter(input)
+  expect(said()).toBeUndefined()
+  ui.button('appReplaceAll').click()
+  await tick()
+  expect(said()).toBe('Replaced 2. Still in other places: Header, Footnote, Text Box.')
+  ui.props.outsideBody = () => []
+  const kept = ui.editor.state.doc.child(1)
+  const textboxes = [{ ...kept.attrs.textboxes[0], paras: [{ runs: [{ text: 'A dog' }] }] }]
+  const at = ui.editor.state.doc.child(0).nodeSize
+  ui.editor.view.dispatch(
+    ui.editor.state.tr.setNodeMarkup(at, undefined, { ...kept.attrs, textboxes }),
+  )
+  await tick()
+  expect(said()).toBe('Replaced 2.')
+  await ui.fill('.find-input', 'other')
+  expect(said()).toBeUndefined()
+})
+it('Docs Svelte Find names the places that hold a text the body does not', async () => {
+  const ui = setup()
+  ui.props.outsideBody = () => [{ name: 'header', kind: 'header', text: 'Contract' }]
+  const input = await ui.fill('.find-input', 'contract')
+  await ui.enter(input)
+  const said = () => ui.target.querySelector('.find-elsewhere')?.textContent?.trim()
+  expect(ui.target.querySelector('.find-count')!.textContent).toBe('No results')
+  expect(said()).toBe('Still in other places: Header.')
+  ui.button('appMatchCase').click()
+  await tick()
+  expect(said()).toBeUndefined()
 })
 it('Docs Svelte Find searches full-width text and exposes selectable result context', async () => {
   const ui = setup()

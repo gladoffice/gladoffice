@@ -456,6 +456,8 @@ export const pt = {
   appReplacePlaceholder: 'Substituir por',
   appReplace: 'Substituir',
   appReplaceAll: 'Substituir tudo',
+  appReplacedCount: 'Replaced {count}.',
+  appStillElsewhere: 'Still in other places: {places}.',
   appUseWildcards: 'Usar caracteres curinga (? * [ ] < >)',
   appUseRegex: 'Usar expressões regulares',
   appMatchWidth: 'Distinguir meia/largura total',

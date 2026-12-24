@@ -458,6 +458,8 @@ export const ms = {
   appReplacePlaceholder: 'Ganti dengan',
   appReplace: 'Ganti',
   appReplaceAll: 'Ganti Semua',
+  appReplacedCount: 'Replaced {count}.',
+  appStillElsewhere: 'Still in other places: {places}.',
   appUseWildcards: 'Guna kad bebas (? * [ ] < >)',
   appUseRegex: 'Guna ungkapan nalar',
   appMatchWidth: 'Bezakan lebar separuh/penuh',

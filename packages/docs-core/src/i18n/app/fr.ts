@@ -464,6 +464,8 @@ export const fr = {
   appReplacePlaceholder: 'Remplacer par',
   appReplace: 'Remplacer',
   appReplaceAll: 'Remplacer tout',
+  appReplacedCount: 'Replaced {count}.',
+  appStillElsewhere: 'Still in other places: {places}.',
   appUseWildcards: 'Utiliser les caractères génériques (? * [ ] < >)',
   appUseRegex: 'Utiliser les expressions régulières',
   appMatchWidth: 'Distinguer demi/pleine largeur',

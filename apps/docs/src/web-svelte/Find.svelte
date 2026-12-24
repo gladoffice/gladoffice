@@ -3,11 +3,14 @@
 <script lang="ts">
   import { tick, untrack } from 'svelte'
   import type { Transaction } from '@tiptap/pm/state'
-  import type { Lang } from '@gladoffice/i18n'
+  import { joinList, type Lang } from '@gladoffice/i18n'
+  import { placesLeft } from '@gladoffice/docs-core/ai/find-places'
   import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
   import {
     RESULTS_LIST_CAP,
+    compileFind,
     expandReplacement,
+    findInTextblock,
     matchContext,
     type FindMatch,
     type FindMode,
@@ -28,6 +31,7 @@
   } from '@gladoffice/docs-core/editor/goto'
   import {
     ERROR_KEYS,
+    PLACE_KEYS,
     TARGET_KEYS,
     lastAtOrBefore,
     jumpTo,
@@ -44,6 +48,7 @@
     focusReplaceNonce,
     focusGoToNonce,
     layout,
+    outsideBody,
     lang,
   }: FindPanelProps & { lang: Lang } = $props()
   const errorId = $props.id()
@@ -68,6 +73,8 @@
   let gotoInput = $state('')
   let gotoMiss = $state(false)
   let doc = $state.raw(untrack(() => editor.state.doc))
+  // what the last Replace All did, said until the query or an option changes
+  let replaced = $state.raw<{ query: string; options: FindOptions; count: number } | null>(null)
   let alive = false
   let focusVersion = 0
   const gotoItems = $derived(
@@ -84,6 +91,18 @@
           : `${searchState.index + 1}/${searchState.matches.length}`
       : '',
   )
+  const told = $derived(replaced?.query === query && replaced.options === options ? replaced : null)
+  const elsewhere = $derived.by(() => {
+    if (!query || searchState.scanning || (searchState.matches.length && !told)) return []
+    const compiled = compileFind(query, options)
+    if (!compiled.ok) return []
+    const left = placesLeft(
+      doc,
+      outsideBody?.() ?? [],
+      (p) => findInTextblock(p, 0, compiled.query, options).length > 0,
+    )
+    return [...new Set(left.flatMap(({ kind }) => (kind ? [t(PLACE_KEYS[kind])] : [])))]
+  })
   $effect(() => {
     const current = editor
     alive = true
@@ -191,6 +210,7 @@
       for (const match of matches) applyReplacement(tr, match)
       return true
     })
+    replaced = all ? { query, options, count: matches.length } : null
     const remaining = search.refresh(all ? 0 : current.index)
     if (!all && remaining?.length)
       scrollTo(remaining[Math.min(current.index, remaining.length - 1)])
@@ -400,6 +420,14 @@
         >
       </div>
     {/if}
+    {#if told || elsewhere.length}<div class="find-hint find-elsewhere" role="status">
+        {[
+          ...(told ? [t('appReplacedCount', { count: told.count })] : []),
+          ...(elsewhere.length
+            ? [t('appStillElsewhere', { places: joinList(elsewhere, lang) })]
+            : []),
+        ].join(' ')}
+      </div>{/if}
     {#if showResults && searchState.matches.length}
       <div
         class="find-results"

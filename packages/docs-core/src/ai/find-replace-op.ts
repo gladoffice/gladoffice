@@ -13,6 +13,7 @@ import {
   type FindMode,
   type FindOptions,
 } from '../editor/find'
+import { placesLeft } from './find-places'
 import { validateShape } from './ops/validate'
 import {
   topLevelBlocks,
@@ -52,13 +53,7 @@ function validateFindPattern(op: Op, where: string): string | null {
 }
 
 /** For the answer: where the text is still read, as findReplace changes body text only. */
-function matchesLeft(places: FindPlace[], found: (paragraph: PmDocNode) => boolean, env: RunEnv) {
-  const { schema } = env
-  const left = places.filter(({ text }) =>
-    text
-      .split('\n')
-      .some((line) => line && found(schema.nodes.docParagraph!.create(null, schema.text(line)))),
-  )
+function matchesLeft(left: FindPlace[]) {
   if (!left.length) return undefined
   const names = left.slice(0, 20).map(({ name }) => name)
   if (left.length > names.length) names.push(`${left.length - names.length} more`)
@@ -70,7 +65,6 @@ function runFindReplace(op: Op, env: RunEnv): OpResult {
   const find = String(op.find)
   const replace = String(op.replace ?? '')
   const matchCase = op.matchCase !== false
-  const places: FindPlace[] = op.target ? [] : (ctx.outsideBody?.() ?? [])
   const blocks = op.target ? matchTarget(tr.doc, targetOf(op), sel) : topLevelBlocks(tr.doc)
   const replacements: Array<{
     from: number
@@ -102,8 +96,6 @@ function runFindReplace(op: Op, env: RunEnv): OpResult {
       (from >= scoped.from && to <= scoped.to))
   for (const b of blocks) {
     if (b.node.type.name === 'docProtected') {
-      if (!op.target)
-        places.push({ name: `block ${b.index}`, text: String(b.node.attrs.previewText ?? '') })
       if (blockText(b.node).includes(find)) skippedProtected++
       continue
     }
@@ -151,14 +143,15 @@ function runFindReplace(op: Op, env: RunEnv): OpResult {
     skippedProtected,
     skippedDeleted,
     detail: t('aiCmdReplacedCount', { count: replacements.length }),
-    report: matchesLeft(
-      places,
-      (p) =>
-        query
-          ? findInTextblock(p, 0, query, options).length > 0
-          : textMatches(p, find, matchCase, false).length > 0,
-      env,
-    ),
+    report: op.target
+      ? undefined
+      : matchesLeft(
+          placesLeft(tr.doc, ctx.outsideBody?.() ?? [], (p) =>
+            query
+              ? findInTextblock(p, 0, query, options).length > 0
+              : textMatches(p, find, matchCase, false).length > 0,
+          ),
+        ),
   }
 }
 

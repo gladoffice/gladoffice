@@ -477,6 +477,8 @@ export const ko = {
   appReplacePlaceholder: '바꿀 내용',
   appReplace: '바꾸기',
   appReplaceAll: '모두 바꾸기',
+  appReplacedCount: 'Replaced {count}.',
+  appStillElsewhere: 'Still in other places: {places}.',
   appUseWildcards: '와일드카드 사용(? * [ ] < >)',
   appUseRegex: '정규식 사용',
   appMatchWidth: '반자/전자 구분',

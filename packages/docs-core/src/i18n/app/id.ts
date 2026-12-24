@@ -456,6 +456,8 @@ export const id = {
   appReplacePlaceholder: 'Ganti dengan',
   appReplace: 'Ganti',
   appReplaceAll: 'Ganti Semua',
+  appReplacedCount: 'Replaced {count}.',
+  appStillElsewhere: 'Still in other places: {places}.',
   appUseWildcards: 'Gunakan wildcard (? * [ ] < >)',
   appUseRegex: 'Gunakan ekspresi reguler',
   appMatchWidth: 'Bedakan lebar setengah/penuh',

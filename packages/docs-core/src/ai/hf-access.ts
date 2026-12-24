@@ -99,7 +99,8 @@ export function hfTexts(store: HfStore): FindPlace[] {
         const { value, owner } = resolveHf(state, si, kind, view)
         if (!value || owner !== si) return []
         const name = view === 'default' ? kind : `${view}-page ${kind}`
-        return [{ name: count > 1 ? `${name} of section ${si}` : name, text: hfEditText(value) }]
+        const text = hfEditText(value)
+        return [{ name: count > 1 ? `${name} of section ${si}` : name, kind, text }]
       }),
     ),
   ).flat()

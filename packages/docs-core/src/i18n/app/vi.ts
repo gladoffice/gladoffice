@@ -454,6 +454,8 @@ export const vi = {
   appReplacePlaceholder: 'Thay thế bằng',
   appReplace: 'Thay thế',
   appReplaceAll: 'Thay thế tất cả',
+  appReplacedCount: 'Replaced {count}.',
+  appStillElsewhere: 'Still in other places: {places}.',
   appUseWildcards: 'Dùng ký tự đại diện (? * [ ] < >)',
   appUseRegex: 'Dùng biểu thức chính quy',
   appMatchWidth: 'Phân biệt nửa/toàn độ rộng',

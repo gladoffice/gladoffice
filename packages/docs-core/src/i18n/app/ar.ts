@@ -449,6 +449,8 @@ export const ar = {
   appReplacePlaceholder: 'استبدال بـ',
   appReplace: 'استبدال',
   appReplaceAll: 'استبدال الكل',
+  appReplacedCount: 'Replaced {count}.',
+  appStillElsewhere: 'Still in other places: {places}.',
   appUseWildcards: 'استخدام أحرف البدل (? * [ ] < >)',
   appUseRegex: 'استخدام التعبيرات النمطية',
   appMatchWidth: 'التمييز بين نصف العرض والعرض الكامل',

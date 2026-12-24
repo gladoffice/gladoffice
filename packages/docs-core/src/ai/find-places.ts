@@ -1,0 +1,58 @@
+// SPDX-License-Identifier: Apache-2.0
+// Where a text still stands that a replacement in the body does not reach: for the Find panel
+// (docs-navigation-ui.md) and findReplace's answer (docs-shared-agent.md).
+import type { Node as PmNode } from '@tiptap/pm/model'
+import type { Run, TextboxDisplay } from '@gladoffice/docx-engine'
+import type { FindPlace } from './ops'
+import type { AiCommentsAccess, AiHeaderFooterAccess } from './tools'
+import type { AiNotesAccess } from './note-ops'
+
+export const textOutsideBody = (
+  hf?: AiHeaderFooterAccess,
+  notes?: AiNotesAccess,
+  comments?: AiCommentsAccess,
+): FindPlace[] => [
+  ...(hf?.texts?.() ?? []),
+  ...(['footnote', 'endnote'] as const).flatMap((kind) =>
+    (notes?.list(kind) ?? []).map((n) => ({ name: `${kind} ${n.id}`, kind, text: n.text })),
+  ),
+  ...(comments?.list() ?? []).map((c) => ({
+    name: `comment ${c.id}`,
+    kind: 'comment' as const,
+    text: c.text,
+  })),
+]
+
+const lineOf = (runs: Run[]) => runs.map((run) => run.text).join('')
+
+function keptBlock({ attrs }: PmNode, index: number): FindPlace {
+  const boxes = attrs.textboxes as TextboxDisplay[] | null
+  return {
+    name: `block ${index}`,
+    kind: boxes ? 'textBox' : attrs.chartDisplay ? 'chart' : attrs.fieldDisplay ? 'field' : null,
+    // the preview of a text box stays as read when the person edits the box
+    text: boxes
+      ? [
+          lineOf(attrs.strayRuns ?? []),
+          ...boxes.flatMap((box) => box.paras.map((para) => lineOf(para.runs))),
+        ].join('\n')
+      : String(attrs.previewText ?? ''),
+  }
+}
+
+export function placesLeft(
+  doc: PmNode,
+  outside: FindPlace[],
+  found: (paragraph: PmNode) => boolean,
+): FindPlace[] {
+  const { schema } = doc.type
+  const places = [...outside]
+  doc.forEach((node, _pos, index) => {
+    if (node.type.name === 'docProtected') places.push(keptBlock(node, index))
+  })
+  return places.filter(({ text }) =>
+    text
+      .split('\n')
+      .some((line) => line && found(schema.nodes.docParagraph!.create(null, schema.text(line)))),
+  )
+}

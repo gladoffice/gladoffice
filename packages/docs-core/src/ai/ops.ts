@@ -132,6 +132,9 @@ export interface Op {
 /** text outside the body that findReplace does not change, named for the model */
 export interface FindPlace {
   name: string
+  /** the Find panel's name for it; null for what a person does not see as text (a description) */
+  kind:
+    'header' | 'footer' | 'footnote' | 'endnote' | 'comment' | 'textBox' | 'chart' | 'field' | null
   text: string
 }
 

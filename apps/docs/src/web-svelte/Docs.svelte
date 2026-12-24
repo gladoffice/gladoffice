@@ -4,6 +4,7 @@
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { untrack } from 'svelte'
   import { EDIT_QUEUE_MAX } from '@gladoffice/docs-core/ai/edit-queue'
+  import { textOutsideBody } from '@gladoffice/docs-core/ai/find-places'
   import type { Lang } from '@gladoffice/i18n'
   import type { DocsHost } from '../web/host'
   import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
@@ -300,6 +301,10 @@
             focusReplaceNonce={vm.findFocusReplace}
             focusGoToNonce={vm.findFocusGoTo}
             layout={() => vm.pageLayoutRef.current}
+            outsideBody={() => {
+              const { headerFooter, notes, comments } = vm.agentStores.read()
+              return textOutsideBody(headerFooter, notes, comments)
+            }}
             {lang}
           />{/if}{#if vm.doc && vm.showNav}{#if need(docsPanels.navigation) && NavigationPane}<NavigationPane
               editor={editorIdentity}
