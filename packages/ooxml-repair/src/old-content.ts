@@ -3,7 +3,7 @@
 // date: once the content changed it tells of what was there before (docs/spec/
 // office-hidden-data.md, Every changed save).
 import { resolveTarget, type Kind } from './package'
-import { attr, children, decode, localName, parse, removeEl, serialize, type El } from './xml'
+import { attr, children, decode, localName, parse, removeEl, serialize, walk, type El } from './xml'
 
 /** The package being saved; a part that is not there reads as nothing. */
 interface PackageParts {
@@ -19,8 +19,22 @@ export function dropContentLists(app: El): void {
   for (const el of children(app)) if (APP_LISTS.has(localName(el))) removeEl(el)
 }
 
-/** Drop the package's thumbnail and `dropContentLists`. */
-export async function dropOldContent(pkg: PackageParts, _kind: Kind): Promise<void> {
+/** The folder Excel last saved the workbook in (`x15ac:absPath`). */
+export const savedFolders = (workbook: El): El[] =>
+  walk(workbook).filter((el) => localName(el) === 'absPath')
+
+const WRAPPERS = new Set(['AlternateContent', 'Choice', 'absPath'])
+
+export function dropSavedFolders(workbook: El): void {
+  for (const el of savedFolders(workbook)) {
+    const block = el.parent?.parent
+    const alone = block && walk(block).every((k) => WRAPPERS.has(localName(k)))
+    removeEl(alone && localName(block) === 'AlternateContent' ? block : el)
+  }
+}
+
+/** Drop the package's thumbnail, `dropContentLists` and, in a workbook, `dropSavedFolders`. */
+export async function dropOldContent(pkg: PackageParts, kind: Kind): Promise<void> {
   const edit = async (name: string | undefined, change: (root: El) => void) => {
     const xml = name && (await pkg.read(name))
     const doc = xml ? parse(xml) : null
@@ -43,6 +57,7 @@ export async function dropOldContent(pkg: PackageParts, _kind: Kind): Promise<vo
   })
   for (const part of gone) await pkg.remove(part)
   await edit(named['extended-properties'], dropContentLists)
+  if (kind === 'xlsx') await edit(named.officeDocument, dropSavedFolders)
 }
 
 /** `dropOldContent` for a package held as its parts by name. */

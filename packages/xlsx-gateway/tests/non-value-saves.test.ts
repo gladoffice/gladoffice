@@ -125,7 +125,7 @@ const CASES: Record<string, (parts: Map<string, string>) => void> = {
 }
 
 describe('what the file tells of its content as last saved', () => {
-  it('a changed save drops the thumbnail and the title lists, a plain one none', async () => {
+  it('a changed save drops the thumbnail, the title lists and the folder path, a plain one none', async () => {
     const source = readFileSync(
       new URL('../../ooxml-repair/tests/fixtures/old-content.xlsx', import.meta.url),
     )
@@ -140,7 +140,7 @@ describe('what the file tells of its content as last saved', () => {
       const out = await text(saved.buffer)
       expect(out).toContain('<Company>Acme Corp</Company>')
       expect(saved.removedEntries).toContain('docProps/thumbnail.jpeg')
-      for (const old of ['OLD-THUMBNAIL', 'OLD-TITLE', 'OLD-LINK']) {
+      for (const old of ['OLD-THUMBNAIL', 'OLD-TITLE', 'OLD-LINK', 'jane.doe', 'absPath']) {
         expect(kept, old).toContain(old)
         expect(out, old).not.toContain(old)
       }

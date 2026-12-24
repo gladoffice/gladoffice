@@ -1625,7 +1625,8 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
     local name together (an extension's `ext:control` is no object); a cell, formula,
     value or inline string (`c`, `f`, `v`, `is`) refuses there even inside an object
     (Codex review 13). An AlternateContent around other vocabularies only
-    stays (Excel's `x15ac:absPath`, in 997 of the 3,200 corpus workbooks). The rule
+    is read (Excel's `x15ac:absPath`, in 997 of the 3,200 corpus workbooks; a changed save
+    drops that one, office-hidden-data.md, Every changed save). The rule
     refuses 2 corpus worksheets (a data validation's formula in a Fallback) and keeps the
     16 with check boxes and the 4 with comments; the whole scan refuses 14 of 3,200 files;
     SpreadsheetML (Transitional or Strict) only as

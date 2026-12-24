@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // What a package still tells of its content as last saved goes with a changed save
 // (docs/spec/office-hidden-data.md, Every changed save).
-import { strFromU8, unzipSync } from 'fflate'
+import { strFromU8, strToU8, unzipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
-import { removeHiddenData } from '../src/hidden-data/index'
+import { inspectHiddenData, itemText, removeHiddenData } from '../src/hidden-data/index'
 import { writeDocInfo } from '../src/doc-info-write'
 import { dropOldContentFrom } from '../src/old-content'
 import type { Kind } from '../src/package'
@@ -15,6 +15,7 @@ const FILES: [Kind, () => Uint8Array][] = [
   ['xlsx', hiddenXlsx],
   ['pptx', hiddenPptx],
 ]
+const PATH = 'C:\\Users\\jane.doe\\Clients\\Smith v Jones\\'
 /** the parts that hold `needle` */
 const holding = (parts: Iterable<[string, Uint8Array]>, needle: string) =>
   [...parts].filter(([, b]) => strFromU8(b, true).includes(needle)).map(([name]) => name)
@@ -30,8 +31,26 @@ describe('old content', () => {
     expect(strFromU8(parts.get('docProps/app.xml')!)).toContain('<Company>Acme Corp</Company>')
     const changed = [...kept.keys()].filter((name) => parts.get(name) !== kept.get(name))
     expect(changed.sort()).toEqual(
-      ['_rels/.rels', 'docProps/app.xml', 'docProps/thumbnail.jpeg'].sort(),
+      [
+        '_rels/.rels',
+        'docProps/app.xml',
+        'docProps/thumbnail.jpeg',
+        ...(kind === 'xlsx' ? ['xl/workbook.xml'] : []),
+      ].sort(),
     )
+  })
+
+  it("a workbook's folder path goes with its empty wrapper, other alternate content stays", async () => {
+    const parts = new Map(entries(withOldContent(hiddenXlsx())))
+    const other =
+      '<mc:AlternateContent><mc:Choice Requires="x15"><x15:other/></mc:Choice></mc:AlternateContent>'
+    const book = strFromU8(parts.get('xl/workbook.xml')!)
+    parts.set('xl/workbook.xml', strToU8(book.replace('</workbook>', `${other}</workbook>`)))
+    await dropOldContentFrom(parts, 'xlsx')
+    const out = strFromU8(parts.get('xl/workbook.xml')!)
+    expect(out).not.toContain('absPath')
+    expect(out.match(/<mc:AlternateContent/g)).toHaveLength(1)
+    expect(out).toContain(other)
   })
 
   it('a package without any of it keeps every part', async () => {
@@ -54,4 +73,25 @@ describe('old content', () => {
           expect(holding(entries(out), old), old).toEqual([])
     },
   )
+})
+
+describe("Excel's folder path", () => {
+  it('is personal information that inspect names and clean removes', async () => {
+    const source = withOldContent(hiddenXlsx())
+    const found = (await inspectHiddenData(source, 'xlsx')).find(
+      (f) => f.category === 'personal-info',
+    )
+    expect(found?.count).toBe(1)
+    expect(found?.items.map(itemText)).toEqual([PATH])
+    const out = await removeHiddenData(source, 'xlsx', ['personal-info'])
+    expect(holding(entries(out), 'jane.doe')).toEqual([])
+    expect((await inspectHiddenData(out, 'xlsx')).map((f) => f.category)).not.toContain(
+      'personal-info',
+    )
+  })
+
+  it('stays when another category is removed', async () => {
+    const out = await removeHiddenData(withOldContent(hiddenXlsx()), 'xlsx', ['comments'])
+    expect(holding(entries(out), 'jane.doe')).toEqual(['xl/workbook.xml'])
+  })
 })

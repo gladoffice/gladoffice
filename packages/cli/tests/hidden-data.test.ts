@@ -99,7 +99,7 @@ describe('gladoffice inspect and clean', () => {
       const r = await run([domain, 'apply', path, '--ops', ops, '--json'])
       expect(r.code, r.stdout + r.stderr).toBe(0)
       const parts = Object.entries(unzipSync(readFileSync(path)))
-      for (const old of ['OLD-'])
+      for (const old of ['OLD-', 'absPath'])
         expect(
           parts.filter(([, b]) => Buffer.from(b).includes(old)).map(([name]) => name),
           old,
@@ -107,6 +107,16 @@ describe('gladoffice inspect and clean', () => {
     },
     60000,
   )
+
+  it("inspect names a workbook's folder path and clean removes it", async () => {
+    const path = copy('old-content.xlsx')
+    const found = (await run(['inspect', path, '--json'])).json().detail.categories
+    expect(found.find((c: { id: string }) => c.id === 'personal-info').items).toEqual([
+      'C:\\Users\\jane.doe\\Clients\\Smith v Jones\\',
+    ])
+    expect((await run(['clean', path, '--remove', 'personal-info'])).code).toBe(0)
+    expect(strFromU8(unzipSync(readFileSync(path))['xl/workbook.xml']!)).not.toContain('jane.doe')
+  })
 
   it('clean refuses an unknown category', async () => {
     const path = copy('hidden-data.pptx')

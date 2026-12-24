@@ -2,6 +2,7 @@
 // Excel's categories (docs/spec/office-hidden-data.md): notes and threaded comments,
 // hidden sheets, hidden rows and columns, linked workbooks.
 import { shiftFormula } from '../formula-shift'
+import { dropSavedFolders, savedFolders } from '../old-content'
 import { attr, children, make, removeAttr, serialize, setAttr, touch, type El } from '../xml'
 import { dropUnnamedPeople, externalRels, found, named, type Handler } from './common'
 import { decode, localName, removeEl, textOf, type Pkg } from './pkg'
@@ -520,4 +521,13 @@ export const sheetExternalLinks: Handler = {
     const set = new Set(books)
     for (const [source, r] of externalRels(pkg, (s) => set.has(s))) pkg.dropRel(source, r.id)
   },
+}
+
+/** The folder the workbook was last saved in, which often names a person or a client. */
+export const sheetPersonalInfo: Handler = {
+  inspect(pkg) {
+    const book = pkg.xml(pkg.main)
+    return found(book ? savedFolders(book).map((el) => decode(attr(el, 'url') ?? '')) : [])
+  },
+  remove: (pkg) => dropSavedFolders(pkg.xml(pkg.main)!),
 }
