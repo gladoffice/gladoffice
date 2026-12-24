@@ -10,7 +10,7 @@ import {
   writePicture,
 } from '../clipboard'
 import { blank } from '../pixels'
-import { loadOnUse } from '../tools/context'
+import { loadOnUse } from './load-on-use'
 import { fillMode } from '../fill-mode'
 import { releaseHeld } from './pointer'
 import { commitText } from './text.svelte'

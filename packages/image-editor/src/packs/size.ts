@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // The size pack: Image size… and Canvas size… in the Image menu (docs/spec/image-editor.md, Full picture
 // editor → Formats). Its dialog and the resizing load when the command is first chosen.
-import { loadOnUse, type Pack } from '../tools/context'
+import { loadOnUse } from '../editor/load-on-use'
+import type { Pack } from '../tools/context'
 
 export const size: Pack = {
   tools: [],

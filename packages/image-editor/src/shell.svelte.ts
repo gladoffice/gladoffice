@@ -16,7 +16,8 @@ import type { SaveOptions } from './formats/save-options'
 import type { Params } from '@gladoffice/i18n'
 import { en, stringsFor, text, uiLang, type Key, type Strings } from './i18n'
 import ImageTab from './ImageTab.svelte'
-import { dialogRequests, loadOnUse, type OpenDialog, type ToolContext } from './tools/context'
+import { loadOnUse } from './editor/load-on-use'
+import { dialogRequests, type OpenDialog, type ToolContext } from './tools/context'
 import type { FileMenuItem } from '@gladoffice/ui/FileMenu.svelte'
 
 /**
