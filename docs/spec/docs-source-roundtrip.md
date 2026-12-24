@@ -622,6 +622,8 @@ Known limits (accepted, 2026-12-07):
   was copied from; the original part is compared as any other.
 - A page number's format switch (`PAGE \* ROMAN`) in a header or footer is not compared.
 - A field pasted twice, side by side, from another document is written as one.
+- An entry dragged, or cut and pasted, to another place within a bibliography parts the
+  bibliography into several fields, as the entry has an id of its own from then on.
 - A tracked deletion of the whole first paragraph, or of the whole result, of a field over several
   paragraphs takes the field's begin along; once accepted, the end is left alone, which Word and
   the reader pass over.
