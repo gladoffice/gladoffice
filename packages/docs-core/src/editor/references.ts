@@ -14,6 +14,8 @@ import {
 } from '@gladoffice/docx-engine'
 import { htmlLang } from '@gladoffice/i18n'
 import type { Lang } from '@gladoffice/i18n'
+import { regionLocale } from '@gladoffice/platform/region'
+import { textOrder } from '@gladoffice/platform/text-order'
 import type { TFunc } from '../i18n/locale'
 import { collectHeadings, visibleText } from './headings'
 
@@ -197,7 +199,7 @@ export function insertReferencesBibliography(
         attrs: { docxIndex: null, styleId: null, aiChanged: false, level: 1 },
         content: [{ type: 'text', text: t('ribbonBibliographyHeading') }],
       },
-      ...bibliographyEntries(sources, 'apa').map((segments) => ({
+      ...bibliographyEntries(sources, 'apa', [], textOrder(regionLocale())).map((segments) => ({
         type: 'docParagraph',
         attrs: { docxIndex: null, styleId: null, aiChanged: false },
         content: segments.map(({ text, italic }) => ({
