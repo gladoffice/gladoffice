@@ -3,6 +3,7 @@
 import type { Editor } from '@tiptap/core'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import { TextSelection } from '@tiptap/pm/state'
+import { wordNow } from '@gladoffice/platform/wall-time'
 import type { PmNode } from '../editor/convert'
 import {
   currentEquations,
@@ -266,10 +267,6 @@ export interface AiTrack {
   author: string
 }
 
-function revisionDate(): string {
-  return new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')
-}
-
 /** blocks whose content ins/del marks can fully represent (tracked replace) */
 const TRACKABLE_TYPES = new Set(['docParagraph', 'docHeading', 'docListItem'])
 
@@ -373,7 +370,7 @@ export function replaceBlockRange(
   const pmNodes = nodes.map((n) => editor.schema.nodeFromJSON(n))
 
   if (track) {
-    const by = { author: track.author, date: revisionDate() }
+    const by = { author: track.author, date: wordNow() }
     // revision marks are the change indicator; no yellow aiChanged on top
     const plain = (node: ProseMirrorNode) =>
       node.type.create({ ...node.attrs, aiChanged: false }, node.content, node.marks)
@@ -415,7 +412,7 @@ export function replaceInlineRange(
   const blockPos = tr.doc.resolve(from).before(1)
   const inserted = nodes.reduce((size, n) => size + n.nodeSize, 0)
   if (track) {
-    const date = revisionDate()
+    const date = wordNow()
     const { ins, del } = editor.schema.marks
     tr.insert(to, nodes)
     if (inserted > 0) tr.addMark(to, to + inserted, ins.create({ author: track.author, date }))
@@ -443,7 +440,7 @@ export function insertBlocksAfter(
   const pmNodes = withHeadingStyles(editor, nodes).map((n) =>
     editor.schema.nodeFromJSON(track ? { ...n, attrs: { ...n.attrs, aiChanged: false } } : n),
   )
-  const by = track && { author: track.author, date: revisionDate() }
+  const by = track && { author: track.author, date: wordNow() }
   const tr = editor.state.tr.insert(to, by ? pmNodes.map((n) => insertedBlock(n, by)) : pmNodes)
   if (track) tr.setMeta(TRACK_IGNORE, true)
   editor.view.dispatch(tr)

@@ -67,7 +67,7 @@ interface Row {
   label: string
 }
 
-const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
+const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' })
 
 function compare(key: SortKey, a: Node, b: Node): number {
   if (key === 'name') return collator.compare(a.name, b.name)

@@ -7,7 +7,14 @@ import { strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, test } from 'vitest'
 import type { LegacyEncodingName } from '@gladoffice/platform/text'
 import { encodeText } from '@gladoffice/platform/text-legacy'
-import { applyLimits, ArchiveError, readArchive, safePath, type Entry } from '../src/archive'
+import {
+  applyLimits,
+  ArchiveError,
+  modifiedText,
+  readArchive,
+  safePath,
+  type Entry,
+} from '../src/archive'
 import { extractTo, saveAsZip, type Folder } from '../src/extract'
 import { buildTree, rows } from '../src/tree'
 
@@ -101,6 +108,12 @@ test('a zip lists its entries as a tree with sizes', async () => {
   expect(folded.map((r) => r.label)).toEqual(['docs', 'empty', 'top.txt'])
   const filtered = rows(root, { folded: new Set(), key: 'name', descending: false, filter: 'TXT' })
   expect(filtered.map((r) => r.label)).toEqual(['docs/notes/a.txt', 'docs/readme.txt', 'top.txt'])
+})
+
+test("a zip entry's time names no zone", async () => {
+  const made = new Date(2026, 11, 24, 10, 0, 0)
+  const archive = await readArchive('a.zip', zipSync({ 'n.txt': [strToU8('x'), { mtime: made }] }))
+  expect(modifiedText(archive.entries[0]!)).toBe('2026-12-24T10:00:00')
 })
 
 test('a tar and a tar.gz list their entries', async () => {

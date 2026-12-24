@@ -137,7 +137,9 @@ export function setHf(store: HfStore, req: HfRequest): string | null {
   }
   const current = resolveHf(state, si, kind, view).value
   let next =
-    req.text === undefined ? (current ?? { text: '' }) : applyHfText(current, req.text, req.format)
+    req.text === undefined
+      ? (current ?? { text: '' })
+      : applyHfText(current, req.text, req.format, state.parsed?.docDefaults?.lang)
   const locked = current?.paras?.find((p) => p.locked && !next.paras?.includes(p))
   if (locked) {
     const line = hfEditText({ text: '', paras: [locked] })

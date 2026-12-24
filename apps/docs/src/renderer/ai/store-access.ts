@@ -346,6 +346,7 @@ function accesses(
         },
       },
       styles: {
+        lang: file.doc?.parsed.docDefaults?.lang,
         list() {
           const styles = new Map<string, AiStyleInfo>()
           for (const style of file.doc?.parsed.styles.values() ?? [])

@@ -81,6 +81,41 @@ export function region(): string {
   return shellMark('region') ?? (isRegion(stored) ? stored : defaultRegion())
 }
 
+/** A region's locale, its main language there: `DE` → `de-DE`. */
+export const regionLocale = (code = region()): string =>
+  `${new Intl.Locale(`und-${code}`).maximize().language}-${code}`
+
+/**
+ * The parts of a date a document or an export shows, in the document's language or, without
+ * one, the Region's: never the computer's own format, always the Gregorian calendar and Latin
+ * digits (docs/spec/shell.md, Region).
+ */
+export function writtenDateParts(
+  date: Date,
+  options: Intl.DateTimeFormatOptions = {},
+  lang?: string,
+): Intl.DateTimeFormatPart[] {
+  const parts = (locale: string) =>
+    new Intl.DateTimeFormat(locale, {
+      ...options,
+      calendar: 'gregory',
+      numberingSystem: 'latn',
+    }).formatToParts(date)
+  try {
+    return parts(lang || regionLocale())
+  } catch {
+    // a file may name a language Intl refuses (`x-none`)
+    return parts(regionLocale())
+  }
+}
+
+/** Such a date as text, with plain spaces: fonts lack the narrow one Intl puts before AM. */
+export const writtenDate = (...args: Parameters<typeof writtenDateParts>): string =>
+  writtenDateParts(...args)
+    .map((part) => part.value)
+    .join('')
+    .replace(/\u202f/g, ' ')
+
 /** Keeps the operating system's regional format (the desktop app's `system_region`). */
 export function learnSystemRegion(locale: string | null | undefined): void {
   const code = namedRegion(locale)

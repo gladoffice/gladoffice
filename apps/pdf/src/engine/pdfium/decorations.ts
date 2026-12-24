@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Header & footer, page numbers, watermarks and backgrounds. */
+import { writtenDate } from '@gladoffice/platform/region';
 import type { PdfDocument } from './document';
 import { createDecorationIdentity, markDecorationObject } from './decoration-groups';
 import { DisplayTransform } from '../text/model/DisplayTransform';
@@ -32,8 +33,8 @@ export function expandMacros(template: string, mac: Macros): string {
     .replace(/\{page\}/gi, String(mac.page))
     .replace(/\{total\}/gi, String(mac.total))
     .replace(/\{file\}/gi, () => mac.file ?? '')
-    .replace(/\{date\}/gi, d.toLocaleDateString())
-    .replace(/\{time\}/gi, d.toLocaleTimeString())
+    .replace(/\{date\}/gi, writtenDate(d))
+    .replace(/\{time\}/gi, writtenDate(d, { timeStyle: 'medium' }))
     .replace(/\{year\}/gi, String(d.getFullYear()));
 }
 

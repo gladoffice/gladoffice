@@ -79,13 +79,19 @@ it('Ctrl+Alt+F inserts a footnote without opening Find', async () => {
   expect(controller.showFind).toBe(false)
 })
 
-it('DATE and TIME fields use the UI language', async () => {
+it("DATE and TIME fields use the document's language, else the Region", async () => {
   const controller = await runtime({}, liveValue<Lang>('de'))
   const now = new Date()
-  expect(controller.fieldValue('DATE')).toBe(now.toLocaleDateString('de-DE'))
-  expect(controller.fieldValue('TIME')).toBe(
-    now.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }),
-  )
+  // a new document names no language, and the browser's is en-US
+  expect(controller.fieldValue('DATE')).toBe(now.toLocaleDateString('en-US'))
+  controller.doc!.parsed.docDefaults = { ...controller.doc!.parsed.docDefaults, lang: 'fr-FR' }
+  expect(controller.fieldValue('DATE')).toBe(now.toLocaleDateString('fr-FR'))
+})
+
+it('CREATEDATE and SAVEDATE are not today', async () => {
+  const controller = await runtime()
+  expect(controller.fieldValue('CREATEDATE')).toBe('')
+  expect(controller.fieldValue('SAVEDATE \\@ "yyyy"')).toBe('')
 })
 
 it('Docs opens and keeps its view preferences when storage is blocked', async () => {
