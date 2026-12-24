@@ -52,8 +52,9 @@ describe('.gladaudio limits', () => {
     await accepted({ op: 'setLength', seconds: 86_400 })
     // the clipboard and an effect run outside the ops pass the same door
     const clip = doc.copy('t2', 0, RATE)
-    // setLength lengthens the longest track, here the second
-    expect(() => doc.paste('t1', 0, clip)).not.toThrow()
+    // setLength made every track with sound 24 hours long; an empty one has room
+    doc.addTrack('x')
+    expect(() => doc.paste(doc.tracks.at(-1)!.id, 0, clip)).not.toThrow()
     expect(() => doc.paste('t2', 0, clip)).toThrow('more than 24 hours')
     while (doc.tracks.length < 64) doc.addTrack('x')
     await refused({ op: 'addTrack' }, 'more than 64 tracks')
