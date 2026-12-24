@@ -56,7 +56,7 @@ describe('annotations', () => {
   it('a text box in a PDF without a form leaves a form dictionary with its /Fields', async () => {
     const doc = await PdfDocument.open(await makeFixture('text'));
     const rect = { left: 100, bottom: 600, right: 300, top: 640 };
-    createAnnotation(doc, 0, { subtype: ANNOT.FREETEXT, rect, contents: 'Hello' });
+    createAnnotation(doc, 0, { subtype: ANNOT.FREETEXT, rect, contents: 'Hello', fontSize: 12 });
     const pdf = readCanonicalPdf(doc.save());
     doc.dispose();
     const root = resolveValue(pdf, get(pdf.trailer, 'Root'))!;
