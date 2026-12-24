@@ -12,6 +12,8 @@ export interface DecodedText {
   text: string
   encoding: TextEncodingName
   bom: boolean
+  /** Some bytes are not valid in the encoding: each reads as U+FFFD, and a save loses it. */
+  lossy?: true
 }
 
 /** Every encoding offered and what the UI calls it; these names are not translated. */
@@ -110,7 +112,10 @@ export function decodeTextAs(bytes: Uint8Array, encoding: TextEncodingName): Dec
     (encoding === 'utf-16le' && bytes[0] === 0xff && bytes[1] === 0xfe) ||
     (encoding === 'utf-16be' && bytes[0] === 0xfe && bytes[1] === 0xff)
   const body = bom ? bytes.subarray(encoding === 'utf-8' ? 3 : 2) : bytes
-  return { text: decode(body, encoding) ?? '', encoding, bom }
+  const text = decode(body, encoding) ?? ''
+  // the file may hold a U+FFFD of its own, which is no loss
+  const lossy = text.includes('\ufffd') && decode(body, encoding, true) === null
+  return { text, encoding, bom, ...(lossy ? { lossy } : {}) }
 }
 
 /** UTF-8 or UTF-16 text; `./text-legacy` also takes legacy text, and UTF-16 without a BOM. */

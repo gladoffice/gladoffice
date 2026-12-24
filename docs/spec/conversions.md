@@ -112,7 +112,12 @@ Save As's own-extension rule) take UTF-8 and UTF-16 with a BOM only.
   commands keep editing UTF-8 only (they write UTF-8) and refuse other encodings, as
   before. Docs' Markdown, text and HTML sessions read legacy files through the same
   reader and write UTF-8 when the encoding cannot hold an edit.
-- `decodeTextAs(bytes, encoding)` reads the bytes in a named encoding (never fatal).
+- `decodeTextAs(bytes, encoding)` reads the bytes in a named encoding (never fatal). A reading
+  in which some bytes are not valid in the encoding is `lossy`: each shows as U+FFFD, and a
+  save of the edited text loses it. Code & Text (`invalidBytes`, in the status line) and Docs'
+  text formats (the `invalid-bytes` warning) then say so at opening, and the first Save is a
+  Save As (`onSaveAsFirst`; shell.md, A file that must not be saved over), so the original
+  stays. No byte is mapped to a private character. The CLI refuses such a file.
 - `encodeText(text, encoding, bom)` writes every encoding. The legacy ones go through a
   reverse table built once per encoding from `TextDecoder` (no encoder library); it
   returns `null` when the text has a character the encoding cannot hold. GB18030 also
@@ -201,6 +206,9 @@ Acceptance (`apps/code/tests/encoding.test.ts`):
 - `a recovery copy keeps the chosen save encoding after a reload`
 - `text the chosen encoding cannot hold is in a UTF-8 recovery copy, which keeps the choice`
 - `a file's own charset parameter is not a save encoding the user chose`
+- `a file with a byte that is not UTF-8 says so, and its first Save asks where`; in Docs `a text
+file with a byte that is not UTF-8 says so, and its first Save asks where`
+  (`apps/docs/tests/native-derived-document.test.ts`)
 
 Acceptance (`apps/sheets/tests/csv-import.test.ts`, existing tests keep passing):
 `CSV import detects legacy encodings through the platform's detector`.

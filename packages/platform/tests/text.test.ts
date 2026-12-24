@@ -268,7 +268,14 @@ describe('text files', () => {
 
   it('decodeTextAs reads the bytes in the named encoding and never fails', () => {
     expect(decodeTextAs(bytes(0x63, 0x61, 0x66, 0xe9), 'windows-1252').text).toBe('café')
-    expect(decodeTextAs(bytes(0x63, 0x61, 0x66, 0xe9), 'utf-8').text).toBe('caf\ufffd')
+    expect(decodeTextAs(bytes(0x63, 0x61, 0x66, 0xe9), 'utf-8')).toEqual({
+      text: 'caf\ufffd',
+      encoding: 'utf-8',
+      bom: false,
+      lossy: true,
+    })
+    // a U+FFFD the file itself holds loses nothing
+    expect(decodeTextAs(bytes(0xef, 0xbf, 0xbd), 'utf-8').lossy).toBeUndefined()
     expect(decodeTextAs(bytes(0xef, 0xbb, 0xbf, 0x41), 'utf-8')).toEqual({
       text: 'A',
       encoding: 'utf-8',

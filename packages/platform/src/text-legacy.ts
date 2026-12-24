@@ -54,8 +54,7 @@ export function decodeText(bytes: Uint8Array, preferred?: string): DecodedText |
     // read as UTF-16, binary shows its control characters: then even a few are too many
     return utf16 && !tooManyControls(utf16.text, 0) ? utf16 : null
   }
-  const encoding = detectLegacyEncoding(bytes, preferred)
-  return { text: decode(bytes, encoding) ?? '', encoding, bom: false }
+  return decodeTextAs(bytes, detectLegacyEncoding(bytes, preferred))
 }
 
 /** Text in any encoding this module reads; `./text`'s `isTextFile` takes UTF-8 and UTF-16 only. */
