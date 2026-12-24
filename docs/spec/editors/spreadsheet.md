@@ -2710,7 +2710,9 @@ the function just typed, before the list has followed the last key`).
   its first row again (2026-12-23; `Enter enters the formula while the suggestions show, unless the arrows chose
 one`; `Suggestions in the formula bar, by mouse and during an IME composition`). A formula field
   of a data validation or conditional formatting rule has nothing to enter: there Enter takes the
-  first row too (2026-12-24; `Enter accepts the first suggestion in a rule's formula field`). The 300 ms
+  first row too (2026-12-24; `Enter accepts the first suggestion in a rule's formula field`). An
+  accepted function's caret stands between its brackets at once, in every formula field: before, it
+  came 30 ms later, and keys typed right away landed inside the name (`=SU1,2)BTOTAL(`; same test). The 300 ms
   stay: until the list shows, Tab keeps `=TRUE` or a defined name as typed, and with the list
   it accepts the first row, so a faster list would change those quick entries.
 - **Language and theme.** The chrome reads the language from its store; the island
