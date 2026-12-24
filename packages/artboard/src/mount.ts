@@ -26,7 +26,7 @@ export type {
 } from './mount-context'
 import { setTheme } from './components/host.svelte'
 import { closeOverlays, missingPictures, toast } from './components/overlays.svelte'
-import { pptxLossNotice } from './export/pptx-notice'
+import { gladLossNotice, pptxLossNotice } from './export/pptx-notice'
 import { ui } from './components/uiState.svelte'
 import { hasMacros } from '@gladoffice/ooxml-repair/has-macros'
 import {
@@ -424,13 +424,19 @@ export async function mountEditor(
   // Save onto the PowerPoint file: the VBA project stays until the chosen type drops it
   const savePptx = source ? withFontsAndInfo((doc) => source.save(doc), true) : undefined
   let unsaid = { skipped: 0, effects: new Set<string>(), workbooks: 0 }
+  /** a .glad file of `doc`; what it cannot hold is said, but for a recovery copy */
+  const gladFile = async (doc: ArtboardDocument, media?: GladMediaCache, background = false) => {
+    const resets: string[] = []
+    const { writeGlad } = await import('./export/glad-package')
+    const bytes = await writeGlad(doc, media, { resets })
+    const notice = gladLossNotice(resets)
+    if (notice && !background) toast(notice)
+    return bytes
+  }
   /** the document as a .glad file, with the faces its setting chooses */
-  const gladBytes = async (doc: ArtboardDocument) => {
-    const [{ writeGlad }, embedding] = await Promise.all([
-      import('./export/glad-package'),
-      doc.fonts ? import('./fonts/embedding') : undefined,
-    ])
-    return writeGlad(embedding ? await embedding.gladWithFonts(doc) : doc, gladMedia)
+  const gladBytes = async (doc: ArtboardDocument, background = false) => {
+    const embedding = doc.fonts ? await import('./fonts/embedding') : undefined
+    return gladFile(embedding ? await embedding.gladWithFonts(doc) : doc, gladMedia, background)
   }
   // A new design keeps one ID for its whole life, like every other editor's documents.
   let fileId = opened?.id ?? context.file?.id ?? crypto.randomUUID()
@@ -468,7 +474,7 @@ export async function mountEditor(
             {
               id: crypto.randomUUID(),
               name: gladofficeFileName(copy.name),
-              bytes: await (await import('./export/glad-package')).writeGlad(copy),
+              bytes: await gladFile(copy),
               mimeType: GLADOFFICE_MIME,
               lastModified: Date.now(),
             },
@@ -696,7 +702,7 @@ export async function mountEditor(
           ...titled,
         }
       }
-      const bytes = await gladBytes(editor.documentNow)
+      const bytes = await gladBytes(editor.documentNow, background)
       settle(captured, background)
       return {
         id: fileId,

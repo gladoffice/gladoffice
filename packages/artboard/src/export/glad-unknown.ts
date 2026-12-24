@@ -18,13 +18,16 @@ export interface GladWireDocument {
   opaque: { element: Json; payload: OpaquePayload }[]
 }
 
-/** Copy state proxies. Keep symbol payloads beside the tree so user keys stay untouched. */
+/**
+ * Copy state proxies, strings shared and undefined fields left out, as JSON has none. Keep
+ * symbol payloads beside the tree so user keys stay untouched.
+ */
 export function gladDocumentForWorker(doc: ArtboardDocument): GladWireDocument {
   const opaque: GladWireDocument['opaque'] = []
   const copy = (value: unknown): unknown => {
     if (!value || typeof value !== 'object') return value
     if (Array.isArray(value)) return value.map(copy)
-    const entries = Object.entries(value)
+    const entries = Object.entries(value).filter(([, item]) => item !== undefined)
     for (const entry of entries) entry[1] = copy(entry[1])
     const element = Object.fromEntries(entries)
     if (isOpaque(value))
