@@ -133,8 +133,8 @@ export function fileDvRuleModel(
     endRow: area.endRow,
     endColumn: area.endColumn,
   }))
-  let formula1 = rule.formulas[0]
-  let formula2 = rule.formulas[1]
+  let formula1: string | undefined = rule.formulas[0]
+  let formula2: string | undefined = rule.formulas[1]
   if (type === 'list' && formula1 !== undefined) {
     const literal = formula1.trim()
     formula1 =
