@@ -11,6 +11,7 @@ import { fieldOpDefs } from './field-ops'
 import { tableOpDefs } from './table-ops'
 import { loadedPlace, moreOpDefs } from './more-op-catalog'
 import type { PendingNumberingPort } from '../editor/pending-numbering'
+import { withTrackRecorder } from '../editor/revisions'
 import { MAKES_3D, model3dOpDefs } from './model3d-op-catalog'
 import { FEATURE_3D } from '@gladoffice/platform/features'
 import { normalizeOps, opAliasIndex } from '@gladoffice/platform/op-catalog'
@@ -742,22 +743,10 @@ export function executeOps(editor: Editor, given: unknown, ctx: OpContext = {}):
     tr.setMeta('docsOps', { source: ctx.source ?? 'ai', ops: planned.map(([op]) => op.op) })
     // route through the TrackChanges recorder so AI format/text edits become
     // reviewable revisions under the AI author (same pipeline as manual edits)
-    const storage = editor.storage.trackChanges as { enabled: boolean; author: string } | undefined
-    if (ctx.track && storage) {
-      const prev = { enabled: storage.enabled, author: storage.author }
-      storage.enabled = true
-      storage.author = ctx.track.author
-      try {
-        reportUnrecorded(editor, edits, reports)
-        editor.view.dispatch(tr)
-      } finally {
-        storage.enabled = prev.enabled
-        storage.author = prev.author
-      }
-    } else {
-      if (ctx.source !== 'ui') reportUnrecorded(editor, edits, reports)
+    withTrackRecorder(editor, ctx.track, () => {
+      if (ctx.track || ctx.source !== 'ui') reportUnrecorded(editor, edits, reports)
       editor.view.dispatch(tr)
-    }
+    })
   }
   const summary = summarize(results)
   return {

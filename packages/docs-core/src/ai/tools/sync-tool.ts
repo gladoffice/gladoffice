@@ -8,6 +8,7 @@ import { t } from '../../i18n/locale'
 import { executeOps } from '../ops'
 import { validateFontFields } from '../ops/validate'
 import type { HfTextStyle } from '../../editor/hf-text'
+import { withTrackRecorder } from '../../editor/revisions'
 import { hfPictureInput } from '../hf-access'
 import { findText, textOutsideBody } from '../find-tool'
 import { rewriteRefusal } from '../held-marks'
@@ -959,25 +960,6 @@ export function executeSyncTool(
 
     default:
       return fail(call.name, `unknown tool: ${call.name}`)
-  }
-}
-
-/** Runs an editor command with the Track Changes recorder on when the run tracks AI edits, as executeOps does. */
-function withTrackRecorder(
-  editor: Editor,
-  track: AiTrack | undefined,
-  run: () => boolean,
-): boolean {
-  const storage = editor.storage.trackChanges as { enabled: boolean; author: string } | undefined
-  if (!track || !storage) return run()
-  const prev = { enabled: storage.enabled, author: storage.author }
-  storage.enabled = true
-  storage.author = track.author
-  try {
-    return run()
-  } finally {
-    storage.enabled = prev.enabled
-    storage.author = prev.author
   }
 }
 

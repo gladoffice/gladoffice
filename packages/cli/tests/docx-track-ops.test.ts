@@ -203,7 +203,8 @@ describe('a tracked table', () => {
       const ids = [...xml.matchAll(/<w:(?:ins|del) [^>]*w:id="(\d+)"/g)].map((m) => m[1])
       expect(new Set(ids).size).toBe(ids.length)
       expect(xml.match(/<w:commentRangeStart /g)).toHaveLength(1)
-      expect(xml.indexOf('commentRangeStart')).toBeLessThan(xml.indexOf('</w:tbl>'))
+      // the new table stands before the struck one
+      expect(xml.indexOf('commentRangeStart')).toBeGreaterThan(xml.indexOf('</w:tbl>'))
       expect(await settled(docx, 'acceptChanges')).toEqual([
         'Head.',
         'said | one\nnew | d',

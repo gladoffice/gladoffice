@@ -481,7 +481,7 @@ export function recordChanges(
       let text: PmNode[] = []
       for (const { kind, node } of items) {
         if (kind === 'inline') text.push(strike(node, { author, date }))
-        else if (kind === 'block') nodes.push(struckBlock(node, { author, date })!)
+        else if (kind === 'block') nodes.push(struckBlock(node, { author, date }))
         else {
           nodes.push(
             node.type.create(
@@ -753,34 +753,11 @@ function strike(node: PmNode, { author, date }: Reviewer): PmNode {
     : node.mark(del!.create({ author, date }).addToSet(node.marks))
 }
 
-/** The block tracked as inserted: a paragraph on its text and its mark, another block as a whole. */
-export function insertedBlock(node: PmNode, { author, date }: Reviewer): PmNode {
-  if (!isParagraph(node)) {
-    const attrs = { ...node.attrs, blockRevision: { kind: 'ins', author, date } }
-    return node.type.create(attrs, node.content, node.marks)
-  }
-  const ins = node.type.schema.marks.ins!.create({ author, date })
-  return node.type.create(
-    { ...node.attrs, paraMarkIns: JSON.stringify({ author, date }) },
-    node.children.map((child) => child.mark(ins.addToSet(child.marks))),
-  )
-}
-
-/** The block tracked as deleted; null: it was the author's own insertion and is gone. Another's
- *  pending insertion of it stays pending under the deletion (`over`), so that rejecting that does
- *  not accept the block; a deletion stays its author's. */
-export function struckBlock(node: PmNode, { author, date }: Reviewer): PmNode | null {
-  if (isParagraph(node)) {
-    const ins = node.type.schema.marks.ins!
-    const content = node.children
-      .filter((child) => ins.isInSet(child.marks)?.attrs.author !== author)
-      .map((child) => strike(child, { author, date }))
-    if (!content.length && markRevision(node, 'ins')?.author === author) return null
-    const paraMarkDel = node.attrs.paraMarkDel ?? JSON.stringify({ author, date })
-    return node.type.create({ ...node.attrs, paraMarkDel }, content)
-  }
+/** The table or protected block tracked as deleted. Another author's pending insertion of it stays
+ *  pending under the deletion (`over`), so that rejecting that does not accept the block; a deletion
+ *  stays its author's. */
+function struckBlock(node: PmNode, { author, date }: Reviewer): PmNode {
   const held = node.attrs.blockRevision
-  if (held?.kind === 'ins' && held.author === author) return null
   const revision = { kind: 'del', author, date, ...(held?.kind === 'ins' ? { over: held } : {}) }
   return node.type.create(
     { ...node.attrs, blockRevision: held?.kind === 'del' ? held : revision },

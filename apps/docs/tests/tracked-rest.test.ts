@@ -11,6 +11,7 @@ import type { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
 import { deleteRow } from '@tiptap/pm/tables'
 import { describe, expect, it } from 'vitest'
+import { replaceBlockRange } from '@gladoffice/docs-core/ai/protocol'
 import { IMAGE_PARAGRAPH_XML } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { after, editAndSave, run, saved } from './helpers/checked-save'
 
@@ -268,5 +269,23 @@ describe('properties', () => {
     expect(ann).toContain('<w:trPrChange')
     expect(ann).toContain('w:val="900"')
     expect(ann).not.toContain('<w:ins ')
+  })
+})
+
+describe('an agent', () => {
+  it('that writes in an empty paragraph leaves nothing after Reject All', async () => {
+    await act(p('Head') + p('', '<w:jc w:val="center"/>') + TAIL, (editor) => {
+      const was = editor.getJSON()
+      replaceBlockRange(
+        editor,
+        1,
+        1,
+        [{ type: 'docHeading', attrs: { level: 1 }, content: [{ type: 'text', text: 'New' }] }],
+        { author: 'AI' },
+      )
+      expect(texts(editor)[1]).toContain('New')
+      rejectAllRevisions(editor)
+      expect(editor.getJSON()).toEqual(was)
+    })
   })
 })

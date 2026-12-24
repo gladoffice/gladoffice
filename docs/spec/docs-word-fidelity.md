@@ -705,8 +705,7 @@ change were accepted (No Markup likewise; Original as if every change were rejec
     paragraph follows (before a table, at the very end) an empty paragraph goes and another stays.
     A section break in the mark stays. Settled marks leave the saved file.
   - Text alone never takes its paragraph along: rejecting text typed into an empty paragraph leaves
-    the empty paragraph. A tracked rewrite by an agent marks the paragraphs it adds and strikes,
-    so Word leaves no empty ones either.
+    the empty paragraph.
   - A move (`w:moveFrom`, `w:moveTo`) is a deletion and an insertion of the moved text and mark; live
     text beside a moved phrase stays.
   - A split leaves the tracked change with the last part, whose mark is the old one.

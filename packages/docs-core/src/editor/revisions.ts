@@ -36,6 +36,23 @@ export {
 } from './revision-fields'
 export { applyRevisions } from './settle-revisions'
 
+/** runs `edit`; with `track`, it is recorded under that author, whether or not the user's edits are */
+export function withTrackRecorder<T>(
+  editor: Editor,
+  track: { author: string } | null | undefined,
+  edit: () => T,
+): T {
+  const storage = editor.storage.trackChanges as { enabled: boolean; author: string } | undefined
+  if (!track || !storage) return edit()
+  const { enabled, author } = storage
+  Object.assign(storage, { enabled: true, author: track.author })
+  try {
+    return edit()
+  } finally {
+    Object.assign(storage, { enabled, author })
+  }
+}
+
 /**
  * The tracked changes in document order. One author's changes of one kind that touch are one: a
  * range goes past the closing token of each paragraph whose mark is changed with the text.

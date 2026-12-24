@@ -842,8 +842,8 @@ describe('partial selection: context markers and replace_selection', () => {
     })
     expect(runs).toEqual([
       ['WidgetsCorp is an ', []],
-      ['AI office', ['del']],
       ['AI-native', ['ins']],
+      ['AI office', ['del']],
       [' suite.', []],
     ])
     expect(editor.state.doc.child(1).attrs.aiChanged).toBe(false)
