@@ -169,9 +169,9 @@ That drops overrides equal to the base and merges runs.
 | Math                         | `rawXml` (E/types.ts:171)                                                          | a picture, or a line of the `text`     | (c) approx, below.                                                                                                                                       |
 
 PowerPoint keeps a picture of a box with an equation beside the box itself, in its
-`mc:Fallback`. A box with nothing but an equation is shown as that picture; one with words
-too, or without the picture, is text with the equation on one line (`a box with nothing but
-an equation shows PowerPoint’s picture of it, and moved it stays the equation`).
+`mc:Fallback`. A box with nothing but an equation is a shape filled with that picture; one
+with words too, or without the picture, is text with the equation on one line (`a box with
+nothing but an equation shows PowerPoint’s picture of it`).
 
 PowerPoint's time fields use their format for the displayed value and exported
 cached text. In particular, `datetime10` and `datetime11` use a 24-hour clock, while

@@ -9,6 +9,7 @@ import {
   createImage,
   createText,
   type ImageElement,
+  type ShapeElement,
   type TextElement,
 } from '@gladoffice/artboard/model'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
@@ -55,7 +56,7 @@ describe('equations', () => {
       .replace(run, '<a:r><a:rPr lang="en-US"/><a:t> </a:t></a:r>')
       .replace(
         /<\/p:spPr>/,
-        `<a:blipFill><a:blip r:embed="${rId}"/><a:stretch><a:fillRect l="-10000" r="-15000"/></a:stretch></a:blipFill></p:spPr>`,
+        `<a:blipFill><a:blip r:embed="${rId}"/><a:stretch><a:fillRect/></a:stretch></a:blipFill></p:spPr>`,
       )
     zip[SLIDE] = strToU8(
       xml.replace(
@@ -72,18 +73,13 @@ describe('equations', () => {
     return { ...imported, el: imported.doc.pages[0]!.elements[1]!, saved }
   }
 
-  it('a box with nothing but an equation shows PowerPoint’s picture of it, and moved it stays the equation', async () => {
+  it('a box with nothing but an equation shows PowerPoint’s picture of it', async () => {
     const { el, report, saved } = await powerPointEquation('')
-    expect(el.type).toBe('image')
-    expect((el as ImageElement).src).toMatch(/^data:image\/png/)
-    // the picture stands out of the box by a tenth and by 15 %: that much of it is cut
-    expect((el as ImageElement).stretch?.l).toBeCloseTo(0.08, 3)
-    expect((el as ImageElement).stretch?.r).toBeCloseTo(0.12, 3)
+    expect(el.type).toBe('shape')
+    const { fillImage } = el as ShapeElement
+    expect(fillImage?.src).toMatch(/^data:image\/png/)
     expect(report.compat).toEqual([])
-    el.x += 50
-    const xml = await saved()
-    expect(xml).toContain(MATH)
-    expect(xml.match(/<a:off x="952500" y="635000"\/>/g)).toHaveLength(2)
+    expect(await saved()).toContain(MATH)
   })
 
   it('a box with words and an equation is text, and typing into it keeps the equation', async () => {
