@@ -61,6 +61,12 @@ export function selectTests(entries, names) {
   return [...chosen]
 }
 
+/** Playwright passes over a --test-list line it does not find, such as a test in a group without a title */
+export function checkFound(chosen, found) {
+  const lost = chosen.filter((name) => !found.includes(name))
+  if (lost.length) throw new Error(`--test-list does not find: ${lost.join('; ')}`)
+}
+
 /**
  * The workflow's numbers, checked before any run: an empty rate would slow nothing, and an
  * empty count of repeats would ask for no pass at all
@@ -128,21 +134,24 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     const entries = parseEntries(readFileSync(first, 'utf8'))
     // only the files asked for: compiling every spec takes minutes
     const files = new Set(entries.map(({ file }) => `/${file.replaceAll('.', '\\.')}`))
-    const listing = execFileSync(
-      process.execPath,
-      [
-        'node_modules/@playwright/test/cli.js',
-        'test',
-        ...files,
-        ...['-c', 'e2e/web/playwright.config.ts', `--project=${third}`, '--list'],
-        '--reporter=json',
-      ],
-      { encoding: 'utf8', maxBuffer: 2 ** 28 },
-    )
-    const names = testsOf(JSON.parse(listing)).map((test) => test.name)
-    const chosen = selectTests(entries, names)
+    const list = (...more) => {
+      const listing = execFileSync(
+        process.execPath,
+        [
+          'node_modules/@playwright/test/cli.js',
+          'test',
+          ...files,
+          ...['-c', 'e2e/web/playwright.config.ts', `--project=${third}`, '--list'],
+          ...['--reporter=json', '--pass-with-no-tests', ...more],
+        ],
+        { encoding: 'utf8', maxBuffer: 2 ** 28 },
+      )
+      return testsOf(JSON.parse(listing)).map((test) => test.name)
+    }
+    const chosen = selectTests(entries, list())
     writeFileSync(second, chosen.map((name) => `[${third}]${SEPARATOR}${name}\n`).join(''))
     console.log(`${chosen.length} test(s)\n${chosen.join('\n')}`)
+    checkFound(chosen, list('--test-list', second))
   } else if (command === 'speed') console.log(loopMs().toFixed(0))
   else if (command === 'summary') {
     const names = readFileSync(second, 'utf8').split('\n').filter(Boolean).map(nameInList)

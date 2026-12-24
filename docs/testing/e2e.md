@@ -233,8 +233,8 @@ gh workflow run e2e-throttle.yml --ref <branch> \
 
 - `tests`: entries separated by `;` or new lines, each a spec file, alone for all its tests or
   followed by a regular expression of the title (its `describe` titles included). An entry that
-  matches nothing fails the run before the build. A test inside a `test.describe` without a title
-  never runs there (Playwright's `--test-list` does not find it), so give every group one.
+  matches nothing fails the run before the build. So does a test inside a `test.describe` without
+  a title, which Playwright's `--test-list` does not find: give every group one.
 - `rate` (4), `repeats` (20) and `shards` (15): Playwright spreads the repeats over the shards.
   The account runs 20 Linux jobs at once, whatever workflow they are of, so start it when a
   release suite's Linux jobs are through, or with fewer shards. It is in no concurrency group.
