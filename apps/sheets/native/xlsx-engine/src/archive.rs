@@ -125,10 +125,9 @@ pub(crate) fn entry_array_ranges(entry: impl std::io::Read) -> Result<Vec<String
         b"http://purl.oclc.org/ooxml/spreadsheetml/main",
     ];
     let ours = |resolved: &ResolveResult| matches!(resolved, ResolveResult::Bound(Namespace(uri)) if MAIN.contains(uri));
-    let mut reader =
-        quick_xml::NsReader::from_reader(crate::browser::part_stream::EventBudget::new(
-            std::io::BufReader::with_capacity(64 * 1024, entry),
-        ));
+    let mut reader = quick_xml::NsReader::from_reader(crate::glad::part_stream::EventBudget::new(
+        std::io::BufReader::with_capacity(64 * 1024, entry),
+    ));
     let mut buf = Vec::new();
     let mut found = Vec::new();
     let mut in_data = false;

@@ -5,7 +5,7 @@
 //! setup and header/footer text into the session's `SheetIndex`.
 
 use super::*;
-use crate::convert_formula::iso_serial;
+use crate::glad::convert_formula::iso_serial;
 
 /// Days from the 1900 date system's serial 0 to the 1904 system's (1904-01-01).
 const DATE_1904_OFFSET_DAYS: f64 = 1462.0;

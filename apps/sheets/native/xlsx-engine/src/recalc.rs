@@ -145,7 +145,7 @@ impl RecalcCache {
             };
             run(entry, edits, reads)
         }))
-        .map_err(|_| SidecarError::Workbook(crate::import_guard::UNPROCESSABLE.into()))??;
+        .map_err(|_| SidecarError::Workbook(crate::glad::import_guard::UNPROCESSABLE.into()))??;
         self.tick += 1;
         entry.last_used = self.tick;
         self.entries.insert(session_id.to_owned(), entry);
@@ -223,7 +223,7 @@ fn validate_request(edits: &[RecalcEdit], reads: &[RecalcRead]) -> Result<(), Si
 }
 
 fn load(bytes: &[u8], name: &str) -> Result<ResidentModel, SidecarError> {
-    crate::import_guard::check(bytes)?;
+    crate::glad::import_guard::check(bytes)?;
     let workbook =
         ironcalc::import::load_from_xlsx_bytes(bytes, name, "en", "UTC").map_err(|error| {
             SidecarError::Workbook(format!("Formula engine import failed: {error}"))

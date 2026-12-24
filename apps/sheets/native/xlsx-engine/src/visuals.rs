@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-use crate::source_file::SourceFile as File;
+use crate::glad::source_file::SourceFile as File;
 use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
 use std::path::Path;

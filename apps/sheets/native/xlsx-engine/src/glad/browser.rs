@@ -6,16 +6,16 @@
 //! (manifest, entry reads, scans, save) get the workbook bytes from the
 //! caller again; they parse only the central directory and inflate only the
 //! entries they were asked for, each bounded by its declared size.
-use crate::{SidecarError, archive, source_file::SourceFile};
+use super::source_file::SourceFile;
+use crate::{SidecarError, archive};
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use std::io::{Cursor, Read, Seek, Write};
 use std::sync::Arc;
 use zip::{CompressionMethod, ZipArchive, ZipWriter, write::SimpleFileOptions};
 
-#[path = "part_stream.rs"]
-pub(crate) mod part_stream;
-pub use part_stream::{BytePatch, PartPatch, SheetRows};
+use super::part_stream;
+pub use super::part_stream::{BytePatch, PartPatch, SheetRows};
 
 /// Workbooks live in worker memory, so inputs are bounded.
 pub const MAX_WORKBOOK_BYTES: usize = 128 * 1024 * 1024;

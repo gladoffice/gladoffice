@@ -105,7 +105,7 @@ pub(crate) fn read_worksheet_metadata(
     if entry.size() <= crate::browser::MAX_ENTRY_BYTES {
         return read_part_string(&mut entry);
     }
-    let parts = crate::browser::part_stream::select_rows(entry, &[])?;
+    let parts = crate::glad::part_stream::select_rows(entry, &[])?;
     Ok(parts.prefix.xml + &parts.suffix.xml)
 }
 

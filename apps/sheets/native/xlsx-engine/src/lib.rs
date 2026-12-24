@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-use crate::source_file::SourceFile as File;
+use crate::glad::source_file::SourceFile as File;
 use std::collections::{HashMap, HashSet};
 use std::io::{BufReader, Read, Write};
 use std::sync::Arc;
@@ -12,22 +12,14 @@ use uuid::Uuid;
 use zip::ZipArchive;
 
 pub mod archive;
-pub mod browser;
 pub mod convert;
-mod convert_formula;
-pub mod csv_import;
-mod import_guard;
+pub mod glad;
 pub mod recalc;
 mod richdata;
 mod shared_formulas;
-mod source_file;
 mod visuals;
 
-#[cfg(test)]
-mod browser_tests;
 mod cell_images;
-#[cfg(test)]
-mod csv_import_tests;
 mod refs;
 mod sparklines;
 mod table_styles;
@@ -36,10 +28,10 @@ mod tests;
 mod types;
 mod workbook;
 mod worksheet;
-mod xls_arrays;
 mod xml_util;
 
 use cell_images::*;
+pub use glad::{browser, csv_import};
 use refs::*;
 use sparklines::*;
 use table_styles::*;

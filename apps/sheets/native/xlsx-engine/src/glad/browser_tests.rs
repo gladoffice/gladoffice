@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-use super::*;
 use crate::browser::{self, BytesEntry};
-const FIXTURE: &[u8] = include_bytes!("../../../../../packages/xlsx-wasm/tests/fixture.xlsx");
+use crate::*;
+const FIXTURE: &[u8] = include_bytes!("../../../../../../packages/xlsx-wasm/tests/fixture.xlsx");
 
 #[test]
 fn browser_open_reads_shared_parser_metadata_and_cells_without_files() {
@@ -254,7 +254,7 @@ fn browser_streaming_patches_preserve_untouched_bytes_and_reject_overruns() {
 #[test]
 fn browser_streaming_rejects_large_tokens_and_expanded_outputs() {
     let token = std::io::repeat(b'x').take(browser::MAX_ENTRY_BYTES + 1);
-    assert!(browser::part_stream::validate_xml_stream(token).is_err());
+    assert!(crate::glad::part_stream::validate_xml_stream(token).is_err());
     let mut bytes = FIXTURE.to_vec();
     // The archive's total cap still applies before decompression.
     for i in 0..bytes.len().saturating_sub(46) {

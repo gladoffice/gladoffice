@@ -2,7 +2,7 @@
 //! CSV text straight into a sheet (docs/spec/editors.md, Sheets, Large CSVs).
 //!
 //! The rules mirror the TypeScript text import
-//! (`packages/xlsx-gateway/src/gateway/csv-import.ts`): the `sep=` line, the
+//! (`packages/xlsx-gateway/src/glad/csv-import.ts`): the `sep=` line, the
 //! delimiter sniffer and its prose guard, the quoting rules and which cells are
 //! numbers. Instead of writing a worksheet part for the engine to parse back, the
 //! parse fills the sheet's cell index directly, and the workbook package that
@@ -484,8 +484,8 @@ impl CsvRegion {
         if year < 1900 || !(1..=12).contains(&month) || day == 0 {
             return None;
         }
-        let first = crate::convert_formula::days_from_civil(year, month, 1);
-        let next = crate::convert_formula::days_from_civil(
+        let first = super::convert_formula::days_from_civil(year, month, 1);
+        let next = super::convert_formula::days_from_civil(
             year + i64::from(month / 12),
             month % 12 + 1,
             1,
@@ -494,7 +494,7 @@ impl CsvRegion {
             return None;
         }
         let serial =
-            first + i64::from(day) - 1 - crate::convert_formula::days_from_civil(1899, 12, 30);
+            first + i64::from(day) - 1 - super::convert_formula::days_from_civil(1899, 12, 30);
         // Excel counts 29 February 1900, which never was
         Some((if serial < 61 { serial - 1 } else { serial }) as f64)
     }

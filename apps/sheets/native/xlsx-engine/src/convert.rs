@@ -18,8 +18,8 @@ use zip::{CompressionMethod, ZipArchive, ZipWriter};
 
 use crate::SidecarError;
 #[cfg(test)]
-use crate::convert_formula::xls_formula;
-use crate::convert_formula::{FormulaSource, duration_days, excel_formula, iso_serial};
+use crate::glad::convert_formula::xls_formula;
+use crate::glad::convert_formula::{FormulaSource, duration_days, excel_formula, iso_serial};
 
 pub fn convert_to_xlsx_bytes(source: &[u8]) -> Result<Vec<u8>, SidecarError> {
     if source.len() > crate::browser::MAX_WORKBOOK_BYTES {
@@ -36,7 +36,7 @@ pub fn convert_to_xlsx_bytes(source: &[u8]) -> Result<Vec<u8>, SidecarError> {
     let mut workbook = open_by_content(source)
         .map_err(|error| SidecarError::Workbook(format!("Unable to read workbook: {error}")))?;
     let arrays = match workbook {
-        Sheets::Xls(_) => crate::xls_arrays::array_ranges(source),
+        Sheets::Xls(_) => crate::glad::xls_arrays::array_ranges(source),
         _ => Vec::new(),
     };
     Ok(convert_workbook(&mut workbook, &arrays, Cursor::new(Vec::new()))?.into_inner())
@@ -137,7 +137,7 @@ fn without_layout_whitespace(zip: &mut ZipArchive<Cursor<&[u8]>>) -> Option<Vec<
 /// other cells their stored values.
 fn convert_workbook<R: Read + Seek, W: Write + Seek>(
     workbook: &mut Sheets<R>,
-    arrays: &[Vec<crate::xls_arrays::ArrayRange>],
+    arrays: &[Vec<crate::glad::xls_arrays::ArrayRange>],
     target: W,
 ) -> Result<W, SidecarError> {
     let source = match workbook {
@@ -166,7 +166,7 @@ fn convert_workbook<R: Read + Seek, W: Write + Seek>(
         let mut formula_map: HashMap<(u32, u32), String> = HashMap::new();
         let mut array_refs: HashMap<(u32, u32), String> = HashMap::new();
         let positions: Vec<(u32, u32)> = formulas.iter().map(|(position, _)| *position).collect();
-        let covering = crate::xls_arrays::covering(ranges, &positions);
+        let covering = crate::glad::xls_arrays::covering(ranges, &positions);
         for (position, formula) in formulas {
             match covering.get(&position) {
                 Some(&(anchor, end)) if anchor == position => {

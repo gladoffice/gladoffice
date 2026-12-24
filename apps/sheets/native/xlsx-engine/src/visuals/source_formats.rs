@@ -5,7 +5,7 @@
 //! attribute's own formatCode is a stale copy some writers (Numbers) never
 //! refresh, and their numCache carries no formatCode either.
 
-use crate::source_file::SourceFile as File;
+use crate::glad::source_file::SourceFile as File;
 use std::collections::{HashMap, HashSet};
 use std::io::BufReader;
 
@@ -329,7 +329,7 @@ mod tests {
             std::io::Write::write_all(&mut writer, sheet.as_bytes()).unwrap();
             writer.finish().unwrap();
         }
-        let mut archive = ZipArchive::new(crate::source_file::SourceFile::new(
+        let mut archive = ZipArchive::new(crate::glad::source_file::SourceFile::new(
             std::fs::read(&path).unwrap().into(),
         ))
         .unwrap();
