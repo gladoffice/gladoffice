@@ -107,7 +107,10 @@ video sizes`.
     `a design keeps its remembered page strip after a deck opens`);
   - a speaker-notes pane under the canvas ("Click to add speaker notes"), resizable on its
     top edge (Resizable panes) and collapsible; notes are `Page.notes` (plain text) and
-    travel in `.glad`;
+    travel in `.glad`. While a text is typed in a window at most 560 px high (a phone with its
+    keyboard open, or on its side) the notes and a phone's slide strip make room for the slide
+    (`typing on a phone with its keyboard open hides the slide strip and the notes`,
+    `packages/artboard/src/components/canvas/habits-text.test.ts`);
   - the asset panels (templates, elements, text…) stay on the far left, closed when a
     deck opens;
   - Present shows the notes in a presenter view: current and next slide, notes, slide

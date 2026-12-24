@@ -192,6 +192,27 @@ it('Escape out of a text gives the canvas the focus', async () => {
   expect(editor.selection).toEqual(['text'])
 })
 
+it('typing on a phone with its keyboard open hides the slide strip and the notes', async () => {
+  const media = window.matchMedia
+  // 375 by 400 px
+  window.matchMedia = ((query: string) => ({
+    ...media(query),
+    matches: query.includes('max-width: 639px') || query.includes('max-height'),
+  })) as never
+  try {
+    const { host } = await openEditor([createText({ id: 'text', text: 'Title' })], { kind: 'deck' })
+    const shown = () => ['.add-slide', '[data-notes-pane]'].map((s) => !!host.querySelector(s))
+    expect(shown()).toEqual([true, true])
+    editText('text')
+    expect(shown()).toEqual([false, false])
+    editor.stopTextEdit()
+    flushSync()
+    expect(shown()).toEqual([true, true])
+  } finally {
+    window.matchMedia = media
+  }
+})
+
 it('a composition cancelled with Escape leaves no undo step', async () => {
   const text = createText({ id: 'text', text: 'Your headline' })
   await openEditor([text])
