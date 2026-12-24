@@ -245,7 +245,8 @@ Acceptance (`apps/docs/tests/paste-word.test.ts`, `paste-word-picture.test.ts`):
 borders`
 
 **Paste buttons.** Paste in the ribbon and in the right-click menu read the clipboard, which a
-browser may refuse and the desktop app always does. They then say which keys paste, as those
+browser may refuse (the desktop app allows it for that click: desktop-electron.md,
+Permissions). They then say which keys paste, as those
 need no permission (`apps/docs/tests/paste-word-picture.test.ts`: `the ribbon’s Paste names the
 paste keys when the clipboard may not be read`).
 

@@ -985,15 +985,15 @@ than its text where a browser drops the id; anything newer pastes as itself, and
 id pastes the text beside it. Copy with nothing selected changes nothing. Paste in the
 right-click menu reads the system clipboard and goes the same way. Where the browser refuses
 the read, it pastes nothing and says which keys paste ("Press Ctrl+V to paste"): until
-2026-12-24 it pasted the editor's own copy, however old. The desktop and mobile apps refuse
-every read (desktop-electron.md, Permissions), so there it still pastes the editor's own copy,
-and names the keys without one.
+2026-12-24 it pasted the editor's own copy, however old. The desktop app allows
+the read for the click on Paste (desktop-electron.md, Permissions). The mobile apps refuse every
+read; where an app refuses, it still pastes the editor's own copy, and names the keys without one.
 
 **Acceptance** (`components/canvas/clipboard.test.ts`): `text copied in another program after
 an element pastes as that text`, `a copied element pastes as the element, also when only its
 text reached the clipboard`, `Ctrl+C with nothing selected leaves the clipboard and the last
 copy alone`, `a mark that names no copy of ours pastes the text beside it, never an older
-copy`, `Paste in the menu reads the system clipboard, and in the desktop app, which may not,
+copy`, `Paste in the menu reads the system clipboard, and in an app that may not,
 takes our own copy`, `Paste in the menu names the keys where the clipboard may not be read,
 and pastes no older copy`; (`store/shared-copy.test.ts`): `elements paste into a tab opened after the copy, and still once the first is closed`,
 `a copy too large for the session store reaches a tab opened later from the open one`,
