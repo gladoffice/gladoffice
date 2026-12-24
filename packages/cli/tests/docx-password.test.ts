@@ -528,6 +528,56 @@ describe('the other commands that read an Office file', { timeout: 180_000 }, ()
     expect(audit).not.toContain('hunter2')
   })
 
+  it('a refused convert of an encrypted file makes no folder', async () => {
+    const dir = tempDir()
+    const out = join(dir, 'new', 'sub', 'x.md')
+    for (const flags of [[], ['--password', 'nope']]) {
+      const r = await run(['convert', FIXTURE, '--to', 'md', '--out', out, ...flags, '--json'])
+      expect(r.code).toBe(1)
+      expect(readdirSync(dir)).toEqual([])
+    }
+  })
+
+  it('export without --to says the file is encrypted, and refuses a wrong password', async () => {
+    const list = async (path: string, ...flags: string[]) => {
+      const { detail, summary } = await cli('export', path, ...flags)
+      return { detail, summary, runs: detail.formats.map((f: { run: string }) => f.run) }
+    }
+    for (const flags of [[], ['--password', PASSWORD]]) {
+      const { detail, summary, runs } = await list(FIXTURE, ...flags)
+      expect(detail.encrypted).toBe(true)
+      expect(summary).toContain('is encrypted')
+      expect(runs.length).toBeGreaterThan(0)
+      for (const line of runs) expect(line).toMatch(/ --password <pw>$/)
+    }
+    const wrong = await run(['export', FIXTURE, '--password', 'nope', '--json'])
+    expect(wrong.code).toBe(1)
+    expect(wrong.json().code).toBe('invalid_argument')
+    // nobody has to give Excel's own password
+    for (const path of [OWN, PLAIN_DOCX]) {
+      const { detail, runs } = await list(path)
+      expect(detail.encrypted).toBeUndefined()
+      expect(runs.join('\n')).not.toContain('--password')
+    }
+  })
+
+  it('a file converted from an encrypted one says that it has no password', async () => {
+    const dir = tempDir()
+    const book = join(dir, 'book.xlsx')
+    copyFileSync(OWN, book)
+    const codes = (r: { warnings?: { code: string }[] }) => r.warnings?.map((w) => w.code) ?? []
+    const locked = await cli(
+      ...['convert', FIXTURE, '--to', 'gladdoc', '--out', join(dir, 'a.gladdoc')],
+      ...['--password', PASSWORD],
+    )
+    expect(locked.detail.password_removed).toBe(true)
+    expect(codes(locked)).toContain('password_removed')
+    const own = ['convert', book, '--to', 'gladsheet', '--out', join(dir, 'b.gladsheet')]
+    const unasked = await cli(...own, '--password', PASSWORD)
+    expect(unasked.detail.password_removed).toBeUndefined()
+    expect(codes(unasked)).not.toContain('password_removed')
+  })
+
   it('MCP export, inspect, clean and merge take password', async () => {
     const dir = tempDir()
     const [doc] = await templates(dir)
@@ -554,6 +604,7 @@ describe('the other commands that read an Office file', { timeout: 180_000 }, ()
         })) as { isError?: boolean; content: { text: string }[] }
         expect(r.isError, `${name}: ${r.content[0]?.text}`).not.toBe(true)
         expect(JSON.stringify(r)).not.toContain(PASSWORD)
+        if (name === 'export') expect(r.content[0]?.text).toContain('password_removed')
       }
       expect(readFileSync(join(dir, 'letter.out.md'), 'utf8')).toContain('{{name}}')
       expect(await partsOf(join(dir, 'filled.docx'))).toContain('Ada')

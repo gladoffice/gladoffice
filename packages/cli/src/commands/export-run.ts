@@ -12,6 +12,7 @@ import { flagString, type ParsedArgs } from '../args'
 import { DEDICATED, dedicatedFor, type DedicatedCommand } from '../exports/dedicated'
 import { SINGLE_PNG_NOTE, SLIDES_PDF_NOTE } from '../exports/design-routes'
 import { EXPORT_AREAS } from '../exports/routes'
+import { withOfficePassword } from '../formats/docx-password'
 import { extension, resolveInput } from '../fs'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT } from '../result'
@@ -83,6 +84,13 @@ function exportFormats(from: string, shown: string): ExportFormat[] {
   return formats
 }
 
+/** Whether an Office file opens only with a password; a wrong `password` is refused. */
+const needsPassword = (input: string, password: string | undefined): Promise<boolean> =>
+  withOfficePassword(input, password, async (asked) => asked).catch((err: unknown) => {
+    if (err instanceof CliError && err.reason === 'missing_argument') return true
+    throw err
+  })
+
 export const run: CommandDef['run'] = async (args, ctx) => {
   if (args.positionals.length > 1)
     throw new CliError(EXIT.usage, 'export takes one file', undefined, {
@@ -107,14 +115,17 @@ export const run: CommandDef['run'] = async (args, ctx) => {
           : 'run `gladoffice guide export` for every route',
       },
     )
-  if (!to)
+  if (!to) {
+    const encrypted = await needsPassword(input, flagString(args, 'password'))
+    if (encrypted) for (const f of formats) f.run += ' --password <pw>'
     return {
       summary: [
-        `${basename(input)} can become (${formats.length}):`,
+        `${basename(input)} ${encrypted ? 'is encrypted and ' : ''}can become (${formats.length}):`,
         ...formats.map((f) => `  ${f.format}: ${f.run}${f.note ? ` (${f.note})` : ''}`),
       ].join('\n'),
-      detail: { file: input, from, formats },
+      detail: { file: input, from, ...(encrypted ? { encrypted } : {}), formats },
     }
+  }
   const entry = formats.find((f) => f.format === to)!
   if (entry.command === 'convert') {
     const takes = (convertCommand.options ?? []).map((o) => o.name)
