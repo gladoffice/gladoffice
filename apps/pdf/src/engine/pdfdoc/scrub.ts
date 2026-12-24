@@ -88,7 +88,15 @@ function dropUndrawn(pdf: CanonicalPdf, readable: CanonicalPdf, removed: Set<num
     const object = resolveValue(pdf, value)!;
     const contents = get(object, 'Contents') ?? get(object, 'CharProcs') ?? value;
     const parts = resolveValue(pdf, contents);
-    return parts?.kind === 'array' || get(object, 'CharProcs') ? heldBy(parts!) : [contents];
+    const own = parts?.kind === 'array' || get(object, 'CharProcs') ? heldBy(parts!) : [contents];
+    // a note's look without resources of its own, which draws from its page's
+    const under = (held?: Value) => (held ? heldBy(resolveValue(pdf, held)!) : []);
+    const looks = under(get(object, 'Annots'))
+      .flatMap((note) => under(get(resolveValue(pdf, note)!, 'AP')))
+      .flatMap((look) => [look, ...under(look)]);
+    const bare = (look: Value) =>
+      look.kind === 'ref' && !get(pdf.object(look.num).value, 'Resources');
+    return [...own, ...looks.filter(bare)];
   };
   const drawn = new Map<Dict, Set<Pair>>();
   const reached = new Set<number>();

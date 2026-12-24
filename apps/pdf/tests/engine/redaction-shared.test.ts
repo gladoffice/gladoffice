@@ -246,6 +246,7 @@ const RAW = `/${Buffer.from('图标').toString('latin1')}`; // its UTF-8 holds t
 it.each([
   ['a name in raw UTF-8', RAW, place(RAW), ''],
   ['a NUL after the name', '/Im', place('/Im', '\0Do'), ''],
+  ['a stamp without resources', '/Im', place('/Im'), '/Annots [9 0 R]'],
 ])('a redaction keeps what another page draws by %s', async (_kind, key, second, annots) => {
   let doc = await PdfDocument.open(onlyOnSecond(key, second, annots));
   const before = pixels(doc, 1);
