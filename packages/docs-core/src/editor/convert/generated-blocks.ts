@@ -288,7 +288,9 @@ export function inlineToRuns(content: PmNode[]): Run[] {
           ? '\v'
           : node.attrs?.wrapBreak
             ? '\u001e'
-            : '\n'
+            : node.attrs?.softBreak
+              ? ' '
+              : '\n'
       // a break without marks came from a plain run (Word writes <w:r><w:br/></w:r>):
       // it stays plain rather than joining a styled run before it; mergeRuns below
       // joins it to plain neighbours

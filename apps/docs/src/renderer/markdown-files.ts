@@ -266,19 +266,13 @@ function importInline(
         diagnostics.push(diagnostic('unsupported-source-mark', path))
         return []
       })
-      // the ordered list reader leaves a line its indent
-      return (node.text ?? '').split(/\n[ \t]*/).flatMap((text, index) => [
-        ...(index
-          ? [
-              {
-                type: 'hardBreak',
-                attrs: { markdownSoft: true },
-                ...(marks.length ? { marks } : {}),
-              },
-            ]
-          : []),
-        ...(text ? [{ type: 'text', text, ...(marks.length ? { marks } : {}) }] : []),
-      ])
+      const marked = marks.length ? { marks } : {}
+      return (node.text ?? '')
+        .split(/\n[ \t]*/)
+        .flatMap((text, index) => [
+          ...(index ? [{ type: 'hardBreak', attrs: { softBreak: true }, ...marked }] : []),
+          ...(text ? [{ type: 'text', text, ...marked }] : []),
+        ])
     }
     if (node.type === 'hardBreak') return [{ type: 'hardBreak' }]
     if (node.type === 'inlineMath') {
@@ -474,7 +468,7 @@ const QUOTE_STYLES = new Set(['Quote', 'IntenseQuote'])
 const isFormulaSource = (node: JSONContent) =>
   node.marks?.some((mark) => mark.type === 'markdownFormula')
 
-const isSoftBreak = (node?: JSONContent) => !!node?.attrs?.markdownSoft
+const isSoftBreak = (node?: JSONContent) => !!node?.attrs?.softBreak
 
 /**
  * The nodes without tracked deletions, a formula's source in one node however marks split it, and
@@ -484,6 +478,7 @@ function liveNodes(nodes: JSONContent[] = []): JSONContent[] {
   const live: JSONContent[] = []
   for (const node of nodes) {
     if (node.marks?.some((mark) => mark.type === 'del')) continue
+    while (node.type === 'hardBreak' && /^[ \t]*$/.test(live.at(-1)?.text ?? 'x')) live.pop()
     const last = live.at(-1)
     if (last && isFormulaSource(last) && isFormulaSource(node))
       live[live.length - 1] = { ...last, text: `${last.text}${node.text}` }

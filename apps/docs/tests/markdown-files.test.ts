@@ -3,12 +3,17 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { Editor, type JSONContent } from '@tiptap/core'
 import { encodeText, decodeText } from '@gladoffice/platform'
 import { parseMarkdown } from '@gladoffice/markdown-docx'
+import { parseInlineFragment, serializeRangeToHtml } from '@gladoffice/docs-core/ai/protocol'
+import { inlineToRuns } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { moveBlocks } from '@gladoffice/docs-core/editor/move-block'
 import { importMarkdownFile, exportMarkdownFile } from '../src/renderer/markdown-files'
 import { MarkdownMetadata } from '../src/renderer/markdown-metadata'
 import { importHtml } from '../src/renderer/html-import'
 import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
+
+// jsdom has no ClipboardEvent; ProseMirror's pasteHTML only needs the constructor
+;(globalThis as { ClipboardEvent?: unknown }).ClipboardEvent ??= class extends Event {}
 
 const editors: Editor[] = []
 afterEach(() => {
@@ -97,7 +102,7 @@ it('Markdown files keep a wrapped line wrapped, and a forced break forced', asyn
     'Wrapped at a\nfixed **width, as\nmost** [read\nme](https://example.com) files.\n\n' +
     'Forced  \nbreak.\n\n' +
     '> quoted and\n> wrapped\n\n' +
-    '- an item over\n  two lines\n\n1. one and\n   more\n\n' +
+    '- an item over\n  two lines\n\n1. one and\n   more\n\n- [ ] a task\n  over two\n\n' +
     'Text before\n![a picture](a.png)\nand after it.\n\n' +
     '[![a](a.png)](https://a.example)\n[![b](b.png)](https://b.example) ![c](c.png)\n'
   const view = await open(`# Title\n\n${body}`)
@@ -105,6 +110,36 @@ it('Markdown files keep a wrapped line wrapped, and a forced break forced', asyn
   expect((await view.save()).markdown).toBe(`# XTitle\n\n${body}`)
   // the canvas shows the lines of the file
   expect(view.editor.state.doc.child(1).textBetween(0, 20, '', '|')).toBe('Wrapped at a|fixed w')
+})
+
+it('a wrapped paragraph gets no forced break when pasted, rewritten by the agent or saved as Word', async () => {
+  const text = 'one\ntwo\n\nlast  \nline\n'
+  const cut = (view: Awaited<ReturnType<typeof open>>, from: number, to: number) => {
+    const { dom } = view.editor.view.serializeForClipboard(view.editor.state.doc.slice(from, to))
+    view.editor.commands.deleteRange({ from, to })
+    return dom.innerHTML
+  }
+  const pasted = await open(text)
+  const html = cut(pasted, 1, 8)
+  pasted.editor.commands.setTextSelection(1)
+  pasted.editor.view.pasteHTML(html, new Event('paste') as ClipboardEvent)
+  expect((await pasted.save()).markdown).toBe(text)
+
+  // in a Word document, which has no such line end, it is the break it is shown as
+  const word = new Editor({ extensions: [...editorExtensions, MarkdownMetadata] })
+  editors.push(word)
+  word.view.pasteHTML(html, new Event('paste') as ClipboardEvent)
+  expect(inlineToRuns(word.getJSON().content![0].content!)[0].text).toBe('one\ntwo')
+
+  const rewritten = await open(text)
+  const seen = serializeRangeToHtml(rewritten.editor, 0, 1)
+  expect(seen).toContain('one two')
+  rewritten.editor.commands.insertContentAt({ from: 1, to: 8 }, parseInlineFragment('one two!'))
+  expect((await rewritten.save()).markdown).toBe('one two!\n\nlast  \nline\n')
+
+  const [wrapped, forced] = rewritten.imported.document.content!
+  expect(inlineToRuns(wrapped.content!).map((run) => run.text)).toEqual(['one two'])
+  expect(inlineToRuns(forced.content!).map((run) => run.text)).toEqual(['last\nline'])
 })
 
 it('a line emptied or a heading made of wrapped lines stays one block', async () => {
@@ -116,6 +151,9 @@ it('a line emptied or a heading made of wrapped lines stays one block', async ()
     if (node.text === 'first') item = pos
   })
   view.editor.commands.deleteRange({ from: item, to: item + 5 })
+  expect((await view.save()).markdown).toBe('one\nthree\n\n# Two line heading\n\n- second\n')
+  // a space left on the line is as good as nothing
+  view.editor.commands.insertContentAt(5, ' ')
   expect((await view.save()).markdown).toBe('one\nthree\n\n# Two line heading\n\n- second\n')
 })
 

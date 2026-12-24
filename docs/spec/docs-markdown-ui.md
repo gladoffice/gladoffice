@@ -52,9 +52,14 @@ save as links beside each other with the same address. Embedded
 PNG/JPEG/GIF images use a data-only loader. New image bytes export as data URLs.
 
 A line end inside a paragraph of the source (a wrapped line) shows as a line end in the canvas,
-where the lines stay as the file has them, but it is no break of the text: its `hardBreak` carries
-`markdownSoft`, and a save writes a plain line end back, where a forced break (two spaces, a
-backslash, Shift+Enter) saves as one. In a list item it is written under the item's text. A wrapped line the user empties is not written, since a blank
+where the lines stay as the file has them, but it is no break of the text: its `hardBreak` is a
+`softBreak` (`DocHardBreak`, the one place that says so), and a save writes a plain line end back,
+where a forced break (two spaces, a backslash, Shift+Enter) saves as one. It stays soft through cut
+and paste within a Markdown file; the agent and Word get a space, so a paragraph the agent rewrites
+has no break it did not write, and in any other document it pastes as the break it is shown as. In a
+list item, a task too, it is written under the item's text. Lists are read as CommonMark reads them
+(the shared parser's own marked, not Tiptap's readers), so code in a numbered item keeps its indent and "A. Smith" is text.
+A wrapped line the user empties, but for a space, is not written, since a blank
 line would end the paragraph, and a heading takes a space there, being one line. The space or line
 end between two pictures of a paragraph is kept too.
 
@@ -80,6 +85,9 @@ Acceptance criteria (test names):
 - `Markdown files keep the link around a picture, and refuse an unsafe one`
 - `Markdown files keep a wrapped line wrapped, and a forced break forced`
 - `a line emptied or a heading made of wrapped lines stays one block`
+- `a wrapped paragraph gets no forced break when pasted, rewritten by the agent or saved as Word`
+- `a list item keeps its wrapped lines and its code at each save`
+- `a line end inside a paragraph is a space in Word, a forced break stays one`
 - `Markdown files preserve nested loose lists, ordered starts and task state`
 - `Markdown files preserve quotes, code languages, dividers and formulas`
 - `prices stay text with their dollars, and text that would read as math saves with \$`

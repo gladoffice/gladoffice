@@ -41,7 +41,9 @@ async function modules() {
     import('marked'),
   ])
   const extensions = [
-    starter.StarterKit.configure({ link: { openOnClick: false }, underline: false }),
+    starter.StarterKit.configure({ underline: false, orderedList: false }),
+    // lists as marked reads them: upstream's readers split a wrapped task and indent code more
+    list.OrderedList.extend({ markdownTokenizer: null as never }),
     table.TableKit.configure({ table: false }),
     table.Table.extend({
       renderMarkdown: (node, helpers) =>
@@ -51,7 +53,7 @@ async function modules() {
             escapePipes(helpers.renderChildren(nodes, separator)),
         }),
     }),
-    list.TaskList,
+    list.TaskList.extend({ markdownTokenizer: null as never }),
     list.TaskItem.configure({ nested: true }),
     image.Image.extend({
       parseMarkdown: (token, helpers) =>
@@ -110,6 +112,9 @@ async function modules() {
           parseInlineTokens(tokens: MarkdownToken[]): JSONContent[]
           applyMarkToContent(type: string, content: JSONContent[], attrs?: object): JSONContent[]
           renderNodeToMarkdown(node: JSONContent, parent?: JSONContent, ...rest: unknown[]): string
+          parseToken(token: MarkdownToken, ...rest: unknown[]): JSONContent
+          parseListToken(token: MarkdownToken): JSONContent[]
+          parseTokenWithHandlers(token: MarkdownToken): JSONContent
           getMarkOpening: MarkWriter
           getMarkClosing: MarkWriter
         }
@@ -119,8 +124,8 @@ async function modules() {
         manager.parseInlineTokens = (tokens) =>
           parseInline(
             tokens.map((token) =>
-              token.type === 'text'
-                ? { ...token, type: 'escape', text: decodeReferences(token.text ?? '') }
+              token.type === 'text' || token.type === 'checkbox'
+                ? { ...token, type: 'escape', text: decodeReferences(token.text ?? token.raw!) }
                 : token.type === 'link'
                   ? { ...token, href: decodeAttr(token.href), title: decodeAttr(token.title) }
                   : token,
@@ -132,6 +137,32 @@ async function modules() {
           applyMark(type, content, attrs).map((node) =>
             type === 'link' && node.type === 'image' ? { ...node, marks: [{ type, attrs }] } : node,
           )
+        // upstream drops a fence with a space before it
+        const parseToken = manager.parseToken.bind(manager)
+        manager.parseToken = (token, ...rest) =>
+          parseToken(token.type === 'code' ? { ...token, raw: '```' } : token, ...rest)
+        // tasks go into lists of their own, by the box before their text: marked knows no empty one
+        manager.parseListToken = ({ ordered, start, ...token }) => {
+          for (const { tokens = [] } of token.items ?? [])
+            if (tokens[0]?.type === 'checkbox') tokens[1]?.tokens?.unshift(tokens.shift()!)
+          // upstream's numbered list leaves the marks of a tight item's text as they are written
+          const list = manager.parseTokenWithHandlers(token)
+          if (ordered) return [{ ...list, type: 'orderedList', attrs: { start } }]
+          const lists: JSONContent[] = []
+          for (const item of list.content ?? []) {
+            const [first, ...rest] = item.content?.[0]?.content ?? []
+            const box = /^\[([ x])\](?: |$)/i.exec(first?.text ?? '')
+            const type = box ? 'taskList' : 'bulletList'
+            if (lists.at(-1)?.type !== type) lists.push({ type, content: [] })
+            if (box) {
+              const text = first!.text!.slice(box[0].length)
+              item.content![0]!.content = text ? [{ ...first, text }, ...rest] : rest
+              Object.assign(item, { type: 'taskItem', attrs: { checked: box[1] !== ' ' } })
+            }
+            lists.at(-1)!.content!.push(item)
+          }
+          return lists
+        }
         // a link is written in two halves, each from the mark
         for (const half of ['getMarkOpening', 'getMarkClosing'] as const) {
           const write = manager[half].bind(manager)
@@ -222,14 +253,8 @@ const escapePipes = (markdown: string) =>
   )
 
 /** an item with the later lines of its first paragraph under its text: upstream indents only the blocks after it */
-function indentLines(item: string, paragraph: string): string {
-  const count = paragraph.split('\n').length
-  const indent = item.replace(/^(\S+ )[^]*$/, '$1').replace(/./g, ' ')
-  return item
-    .split('\n')
-    .map((line, i) => (i && i < count ? indent + line : line))
-    .join('\n')
-}
+const indentLines = (item: string, paragraph: string) =>
+  item.replace(paragraph, () => paragraph.split('\n').join('\n'.padEnd(item.indexOf(' ') + 2)))
 
 /** the address and title after a link's or picture's brackets */
 const target = (address?: string, title?: string) =>
