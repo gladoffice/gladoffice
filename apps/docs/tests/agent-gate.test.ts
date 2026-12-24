@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-import { vi } from 'vitest'
+import { expect, vi } from 'vitest'
 import { flushSync } from 'svelte'
-import type { EditorContext, OfficeFile } from '@gladoffice/platform'
+import type { AgentWriterPort, EditorContext, OfficeFile } from '@gladoffice/platform'
 import type { NobodysChange } from '@gladoffice/platform/document-edits'
 import { notifySubEditorState } from '@gladoffice/docs-core/editor/active-editor'
 import { NOBODYS } from '@gladoffice/docs-core/editor/streaming-tail-guard'
@@ -90,6 +90,20 @@ const SETTING: Partial<Record<(typeof DOCUMENT_SETTINGS)[number], unknown>> = {
   docInfo: { title: 'Named' },
 }
 
+// a writer whose text shows in the document, one tick after another, before it lands
+const agentWriter: AgentWriterPort = {
+  write(_request, onUpdate) {
+    const texts = ['<p>Draft</p>', '<p>Draft one</p><p>two</p>']
+    texts.forEach((html, at) =>
+      setTimeout(onUpdate, at * 350, { status: 'writing', writeId: 1, html, blocks: at + 1 }),
+    )
+    const result = new Promise<{ ok: true; html: string }>((resolve) =>
+      setTimeout(resolve, 800, { ok: true, html: texts[1]! }),
+    )
+    return { result, stop() {}, decide: async () => false }
+  },
+}
+
 agentGateContract('Docs', async () => {
   let rev = 0
   const target = document.body.appendChild(document.createElement('div'))
@@ -111,6 +125,7 @@ agentGateContract('Docs', async () => {
         return { ok: true, value: { name: 'a1.png', bytes } }
       },
     },
+    agentWriter,
     onEdit: (next: number) => (rev = next),
     onDirty: vi.fn(),
     onTitle: vi.fn(),
@@ -171,6 +186,7 @@ agentGateContract('Docs', async () => {
     late: {
       'page numbers after layout': late('page numbers after layout'),
       '3D poster': late('3D poster'),
+      'live draft': late('live draft'),
     },
     person(n) {
       const end = 1 + editor.state.doc.child(0).content.size
@@ -226,6 +242,29 @@ agentGateContract('Docs', async () => {
       input: { startBlockIndex: 1, endBlockIndex: 1, html: `<p>AI ${n}</p>` },
     }),
     slow: { name: 'insert_picture', input: { url: 'attachment:a1', afterBlockIndex: 0 } },
+    steps: {
+      'the paper': [
+        () => ({
+          name: 'set_page_setup',
+          input: { orientation: ++n % 2 ? 'landscape' : 'portrait' },
+        }),
+      ],
+      'a watermark': [() => ({ name: 'set_watermark', input: { text: `Draft ${++n}` } })],
+      'a break': [() => ({ name: 'insert_break', input: { blockIndex: 0, kind: 'page' } })],
+    },
+    effects: {
+      'a draft that shows while it is written': {
+        call: { name: 'write_document', input: { plan: 'Two lines', afterBlockIndex: 1 } },
+        meanwhile: {
+          async typing() {
+            await vi.waitFor(() => expect(editor.state.doc.textContent).toContain('Draft'))
+            const end = 1 + editor.state.doc.child(0).content.size
+            dispatch(editor.state.tr.insertText('typed', 1, end))
+            return 'typed'
+          },
+        },
+      },
+    },
     attachmentIds: ['a1'],
     read: { name: 'read_blocks', input: { startBlockIndex: 1, endBlockIndex: 1 } },
     idle: {
