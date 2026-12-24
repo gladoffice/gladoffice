@@ -1367,7 +1367,22 @@ outside address`.
     their volume, media start and fades, other boxes with a background or border as
     shapes;
   - CSS animations and declarative timing on opacity and transform as a **keyframes
-    effect** (below); a Lottie animation is left out with a note (its first frame and
+    effect** (below), with skew, blur and inset (2026-12-10): a `skew()`, `skewX()` or
+    `skewY()` that is the transform's last function (where the player draws it, after the
+    move, turn and scale) is `skewX`/`skewY`, and `skewX()` followed by `skewY()` maps only
+    when one of them is 0 (their product is no single skew); a `filter` of `blur()`,
+    `brightness()` and `saturate()`, each at most once (the effect's filter fields), is
+    `blur` px, `brightness` and `saturate` (a number or %); a `clip-path` `inset()` of one
+    to four lengths (as `margin` writes them, % or px of the box, px as % of its height or
+    width) is `inset`, with `round` and one px radius `round`. A keyframe whose filter or
+    clip is `none`, or leaves out a field another keyframe of the rule names, has that field
+    at rest (`blur` 0, `brightness` and `saturate` 1, `inset` 0 0 0 0, `round` 0), as CSS
+    reads it. Anything else in them (a skew before another function, other filter
+    functions, a radius per corner or in %, other clip shapes) is reported as before.
+    Acceptance (`export/hyperframes/read.test.ts`): `skew, blur and inset keyframes import
+as the keyframes effect's skew, blur and inset`, `brightness, saturate and a rounded inset
+import as the effect's grade and radius`, `a skew the player cannot compose, other filters
+and an uneven radius are reported`; a Lottie animation is left out with a note (its first frame and
     playback arrive with the SVG line's Lottie code);
   - scripts are not run: GSAP timelines, anime.js, three.js and frame adapters are not
     imported, and the report (a notice after the import) names what was left out.
