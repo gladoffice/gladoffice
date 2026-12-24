@@ -14,7 +14,7 @@ import { zipSync, type Zippable } from 'fflate'
 import { readAudioFolder, writeAudioEntries } from './audio-folder'
 import { unzipAudioPackage } from './audio-package'
 import { PlatformError } from './errors'
-import { writeAll, type FolderWrite } from './folder-writes'
+import { isLeftover, writeAll, type FolderWrite } from './folder-writes'
 import { sameBytes } from './same-bytes'
 import { unzipCapped } from './unzip-capped'
 import { assertWritableTarget } from './write-guard'
@@ -25,7 +25,6 @@ import {
   FOLDER_LIMITS,
   foldName,
   GLAD_MEDIA,
-  HASH_NAMED,
   namesOf,
   PackageOverLimits,
   type ListedName,
@@ -562,12 +561,10 @@ async function planWrite(
     let same = false
     if (found) {
       // a file the previous package does not list is never written over nor made the
-      // package's, even with the same bytes (the CLI's rule too), but for what a stopped save
-      // left under the name of its own bytes: those bytes, or a file still empty
+      // package's, even with the same bytes (the CLI's rule too), but for what a stopped save left
       if (!owns(path)) {
-        const size = HASH_NAMED.test(path) ? await sizeOf(path, found) : undefined
-        const left =
-          size === 0 || (size === out.length && sameBytes(await readListed(path, size), out))
+        const size = await sizeOf(path, found)
+        const left = await isLeftover(path, size, out, () => readListed(path, size))
         if (!left) {
           // a leftover page makes the old package unreadable, so it owns nothing: name that
           // file, not the first one of the package's own
