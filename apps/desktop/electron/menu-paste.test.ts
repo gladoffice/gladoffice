@@ -9,11 +9,22 @@ const on = (command: string | null, isTrusted = true) => ({
 })
 
 it("only the person's own click on a menu's Paste counts", () => {
-  for (const command of ['canvas.paste', 'svg.edit.paste', 'home.paste', 'image.edit.paste'])
+  for (const command of [
+    'canvas.paste',
+    'svg.edit.paste',
+    'home.paste',
+    'ribbon.menu:appPasteSpecial/paste-special:value',
+  ])
     expect(isPasteClick(on(command)), command).toBe(true)
   // a page script's click() or dispatched event
   expect(isPasteClick(on('canvas.paste', false))).toBe(false)
-  for (const command of ['svg.edit.copy', 'home.paste-menu', '', null])
+  for (const command of [
+    'svg.edit.copy',
+    'home.paste-menu',
+    'ribbon.menu:appPasteSpecial',
+    '',
+    null,
+  ])
     expect(isPasteClick(on(command)), String(command)).toBe(false)
   expect(isPasteClick({ isTrusted: true, target: null })).toBe(false)
 })

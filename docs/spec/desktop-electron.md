@@ -342,6 +342,8 @@ same-origin`, `Referrer-Policy: no-referrer` and the web's `Permissions-Policy`.
     page cannot reach; the next `clipboard-read` request within three seconds is then allowed,
     once, and only from the app's origin in the focused window. Every other read is denied, so
     `navigator.permissions` still says so.
+  - Sheets: the ribbon's Paste and Paste Special count. The grid's right-click menu does not: Univer
+    draws it and gives its items no attribute, so Paste there names the keys (TODO.md).
   - The threat: a script that got into the app's page could otherwise read, at any moment and
     unseen, what the person copied in another program, such as a password; now it gets nothing
     until the person clicks an item that looks to the preload like Paste, and then one read.

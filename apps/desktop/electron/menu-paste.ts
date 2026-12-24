@@ -17,6 +17,11 @@ const PASTE_ITEMS = new Set([
   'context.paste',
   'context.pasteText',
   'ribbon.paste',
+  'ribbon.menu:appPasteSpecial/paste-special:value',
+  'ribbon.menu:appPasteSpecial/paste-special:formula',
+  'ribbon.menu:appPasteSpecial/paste-special:format',
+  'ribbon.menu:appPasteSpecial/paste-special:col-width',
+  'ribbon.menu:appPasteSpecial/paste-special:besides-border',
   'music.barMenu.pasteAsNewBars',
   'dialog.chart-data.Paste data',
 ])
