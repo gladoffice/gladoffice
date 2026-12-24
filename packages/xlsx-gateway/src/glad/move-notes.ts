@@ -123,17 +123,25 @@ function commentsOf(xml: string) {
 }
 
 /** A comments part written anew keeps the root of the old one, transitional or strict, and with
- *  its fonts every comment that says the same in the same cell. */
+ *  its fonts every comment that says the same, in the same cell or where a sort took it. */
 export const asBefore = (old: string, xml: string) => {
   const root = /<comments\b[^>]*?\sxmlns="[^>]*>/.exec(old)?.[0]
   if (!root) return xml
-  const before = new Map(commentsOf(old).written.map((comment) => [comment.ref, comment]))
-  const same = commentsOf(xml).written.flatMap(({ ref, author, text, attributes, start, end }) => {
-    const was = before.get(ref)
-    if (!was || was.prefix || was.author !== author || !sameWords(was.text, text)) return []
-    const kept = old.slice(was.start, was.end)
-    return [{ start, end, text: setAttribute(kept, 'authorId', attributes.get('authorId')) }]
-  })
+  const left = new Set(commentsOf(old).written.filter(({ prefix }) => !prefix))
+  const anew = new Set(commentsOf(xml).written)
+  const same = [true, false].flatMap((own) =>
+    [...anew].flatMap((note) => {
+      const { ref, author, text, attributes, start, end } = note
+      const was = [...left].find(
+        (one) => (!own || one.ref === ref) && one.author === author && sameWords(one.text, text),
+      )
+      if (!was) return []
+      left.delete(was)
+      anew.delete(note)
+      const kept = setAttribute(old.slice(was.start, was.end), 'ref', ref)
+      return [{ start, end, text: setAttribute(kept, 'authorId', attributes.get('authorId')) }]
+    }),
+  )
   return spliceSpans(xml, same).replace(/<comments\b[^>]*>/, () => root)
 }
 

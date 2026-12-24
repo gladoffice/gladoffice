@@ -263,6 +263,18 @@ describe('note snapshots', () => {
       expect(vml).toContain(shape(1026, '1, 15, 4, 2, 3, 15, 8, 2', 4, 0))
     })
 
+    it('a note a sort moved keeps its fonts beside an edited one, and a copy has none', async () => {
+      const { comments } = await excelNotes([
+        { row: 4, column: 0, ...first },
+        { row: 0, column: 1, author: 'Ann', text: 'edited' },
+        { row: 6, column: 1, ...first },
+      ])
+      expect(comments).toContain(
+        `<comment ref="A5" authorId="0" shapeId="0"><text>${bold}</text></comment>`,
+      )
+      expect(comments.match(/<b\/>/g)).toHaveLength(1)
+    })
+
     it('a new note leaves the others as they were and gets a box of its own', async () => {
       const { comments, vml } = await excelNotes([
         { row: 0, column: 1, ...first },
