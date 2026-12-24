@@ -751,13 +751,19 @@ change were accepted (No Markup likewise; Original as if every change were rejec
 - **An input method** (Chinese, Japanese, Korean) that types over a selection across paragraphs is
   recorded at the end of its composition as ordinary typing over it is: the selected text struck,
   the typed text inserted, and one Undo brings the text back.
-- **Accept All and Reject All** say so when the file still holds tracked changes that Docs cannot
-  settle: in headers, footers, notes, comments, style and list definitions, section property
-  changes, vertical merges of cells (`w:cellMerge`), a row's exceptions (`w:tblPrEx`), a table's
-  column grid, and changes inside protected blocks and nested tables. They stay in the file as
-  written: `accept all never says all while the file keeps a change`. The agent's tools, the CLI's
-  `docs read --revisions` (`revisions_elsewhere`) and `docs check` name the places; `clean` accepts
-  every one (office-hidden-data.md).
+- **Accept All and Reject All** settle, as Word's do, the changes the editor does not list too: in
+  headers, footers, notes, comments, style and list definitions, text boxes, nested tables, sections,
+  column grids and row exceptions (`w:tblPrEx`). The file's source is settled and read again
+  (`settleOutside`), and the document goes on from it; a part without a change keeps its bytes. The
+  app, its assistant and the CLI's `acceptChanges` and `rejectChanges` with `all: true` share it, and
+  one Undo takes everything back:
+  `accept all settles it, and one Undo and Redo take it back and forth`.
+  Accept or Reject of one change, or by author or date, leaves them.
+  - What stays is said and stays as written: a place the session has edited (its stores are the
+    user's), a vertical merge of cells (`w:cellMerge`) and an old list number
+    (`w:numberingChange`) on Reject, which hold no way back, and changes in protected blocks.
+    The agent's tools, the CLI's `docs read --revisions` (`revisions_elsewhere`) and
+    `docs check` name the places; `clean` accepts every one (office-hidden-data.md).
 - **Property changes of a table, a row or a cell** (`w:tblPrChange`, `w:trPrChange`,
   `w:tcPrChange`) are read from a file, listed and settled; Docs records none itself. The table is
   read a second time with its old properties, and each part with a change keeps what differs

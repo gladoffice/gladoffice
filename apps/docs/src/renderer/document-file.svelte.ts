@@ -11,6 +11,7 @@ import {
   loadFile as loadFileImpl,
   newFile as newFileImpl,
 } from './file-actions'
+import { showSource } from './file-load'
 import { initialMarkupMode } from '@gladoffice/docs-core/editor/revision-view'
 import type { DocsOpenFile } from '../web/host'
 import type { DocumentPanels } from './document-panels.svelte'
@@ -274,6 +275,8 @@ export function createDocumentFile(
         setStatus,
         setExportBusy,
         setDoc,
+        source: st.doc?.sources?.indexOf(st.doc.parsed) ?? 0,
+        setSource: (index) => showSource(fileCtxRef.current, index),
         setAiPanelKey,
         setDocCss,
         setDocLoading,

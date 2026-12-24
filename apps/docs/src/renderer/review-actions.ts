@@ -8,7 +8,7 @@
  */
 import type { Editor } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
-import { TextSelection } from '@tiptap/pm/state'
+import { TextSelection, type Transaction } from '@tiptap/pm/state'
 import { nextNoteId, type CommentInfo, type NoteInfo } from '@gladoffice/docx-engine'
 import { currentDocGeneration } from './file-actions'
 import { showToast } from '@gladoffice/ui/toast-bus'
@@ -37,11 +37,12 @@ import type { InkAnnotation } from '@gladoffice/docs-core/editor/ink'
 import { renumber } from '@gladoffice/docs-core/ai/note-ops'
 import {
   TRACK_IGNORE,
-  acceptAllRevisions,
+  applyRevisions,
+  collectRevisions,
   acceptCurrentRevision,
-  rejectAllRevisions,
   rejectCurrentRevision,
 } from '@gladoffice/docs-core/editor/revisions'
+import { holdsElsewhere } from '@gladoffice/docs-core/editor/settle-elsewhere'
 import { placesLeft } from '@gladoffice/docs-core/editor/unsettled-changes'
 import { t } from '@gladoffice/docs-core/i18n/locale'
 
@@ -145,6 +146,8 @@ export interface ReviewContext {
   pickComparisonFile(): Promise<ComparisonFile | null>
   editor: Editor | null
   doc: DocState | null
+  /** settles the changes the editor does not list (settle-elsewhere.ts) */
+  settledElsewhere?: (mode: 'accept' | 'reject') => Promise<Transaction | undefined>
   dirtyRef: { current: boolean }
   setStatus: (status: string) => void
   notePrompt: NotePrompt | null
@@ -437,17 +440,27 @@ export function handleRevision(
 ): void {
   if (!ctx.editor) return
   if (all) {
-    if (action === 'accept') acceptAllRevisions(ctx.editor)
-    else rejectAllRevisions(ctx.editor)
-    const all = action === 'accept' ? 'appAllRevisionsAccepted' : 'appAllRevisionsRejected'
-    const left = ctx.doc && placesLeft(ctx.editor.state.doc, ctx.doc.parsed).length
-    ctx.setStatus(t(left ? 'appRevisionsLeft' : all))
+    const { editor } = ctx
+    const generation = currentDocGeneration(editor)
+    const settle = (tr?: Transaction) => {
+      if (editor.isDestroyed || currentDocGeneration(editor) !== generation) return
+      applyRevisions(editor, collectRevisions(editor.state.doc), action, true, tr)
+      const all = action === 'accept' ? 'appAllRevisionsAccepted' : 'appAllRevisionsRejected'
+      const left = ctx.doc && placesLeft(editor.state.doc, ctx.doc.parsed).length
+      ctx.setStatus(t(left ? 'appRevisionsLeft' : all))
+      ctx.dirtyRef.current = true
+    }
+    if (ctx.settledElsewhere && ctx.doc && holdsElsewhere(ctx.doc.parsed))
+      ctx
+        .settledElsewhere(action)
+        .then(settle, (error: Error) => ctx.setStatus(t('appOpenFailed', { error: error.message })))
+    else settle()
   } else {
     const ok =
       action === 'accept' ? acceptCurrentRevision(ctx.editor) : rejectCurrentRevision(ctx.editor)
     if (!ok) ctx.setStatus(t('appNoRevisionsToHandle'))
+    ctx.dirtyRef.current = true
   }
-  ctx.dirtyRef.current = true
 }
 
 // ---- Draw: overlay annotations ----

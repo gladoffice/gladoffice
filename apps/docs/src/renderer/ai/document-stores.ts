@@ -8,6 +8,7 @@ import type { FileActionContext } from '../file-actions'
 
 /** Existing controller fields only. This is inverse material, not another document model. */
 const VALUE_KEYS = [
+  'source',
   'section',
   'sections',
   'trailingStartType',

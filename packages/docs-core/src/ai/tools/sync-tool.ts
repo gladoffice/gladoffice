@@ -453,9 +453,9 @@ export function executeSyncTool(
       const sel = validateSelector(call.input)
       if ('error' in sel) return fail(summary, sel.error)
       const r = applyRevisionSelection(editor, sel, mode)
-      if ('error' in r) return fail(summary, r.error + leftNote(extras))
+      if ('error' in r) return fail(summary, `${r.error}.${leftNote(extras, sel.all)}`)
       const left = listRevisionEntries(editor.state.doc)
-      const note = leftNote(extras)
+      const note = leftNote(extras, sel.all)
       const verb = mode === 'accept' ? 'Accepted' : 'Rejected'
       return {
         output: `${verb} ${r.entries.length} tracked change(s) (${r.entries.map((e) => e.id).join(', ')}). ${left.length ? `Still ${describePending(left)}.` : note ? 'No listed change remains.' : 'No tracked changes remain.'}${note}`,
@@ -964,10 +964,10 @@ export function executeSyncTool(
   }
 }
 
-function leftNote(extras: AiDocExtras | undefined): string {
+function leftNote(extras: AiDocExtras | undefined, all = false): string {
   const places = extras?.placesLeft?.() ?? []
   return places.length
-    ? ` Tracked changes that these tools cannot settle stay in: ${places.join(', ')}. Settle them in Word.`
+    ? ` Tracked changes also stay in: ${places.join(', ')}. ${all ? 'These tools cannot settle them; Word can.' : 'accept_changes or reject_changes with all: true settles them.'}`
     : ''
 }
 

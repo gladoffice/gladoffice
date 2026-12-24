@@ -6,11 +6,7 @@
  */
 import type { ParsedDocFull } from '@gladoffice/docx-engine'
 import { withoutPersonalInfo, type DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
-import {
-  hfFromPart,
-  type HfVariantsState,
-  type HfView,
-} from '@gladoffice/docs-core/editor/hf-sections'
+import type { HfVariantsState, HfView } from '@gladoffice/docs-core/editor/hf-sections'
 
 export {
   hfFromPart,
@@ -37,6 +33,8 @@ export interface DocState {
   hash: string
   /** created from the built-in blank template (its numbering ids are known) */
   isBlank?: boolean
+  /** the file as opened and as Accept All or Reject All settled it, for Undo (settle-elsewhere.ts) */
+  sources?: ParsedDocFull[]
 }
 
 /**
@@ -78,13 +76,4 @@ export function restingHfAreaVariant(
   if (opts.titlePg && opts.pageCount <= 1) return 'first'
   if (opts.evenOddHf && (opts.lastPageNo ?? opts.pageCount) % 2 === 0) return 'even'
   return 'default'
-}
-
-export function hfVariantsFromParsed(parsed: ParsedDocFull): HfVariantsState {
-  return {
-    headerFirst: hfFromPart(parsed.headerFirst),
-    footerFirst: hfFromPart(parsed.footerFirst),
-    headerEven: hfFromPart(parsed.headerEven),
-    footerEven: hfFromPart(parsed.footerEven),
-  }
 }

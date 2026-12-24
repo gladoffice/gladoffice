@@ -105,10 +105,11 @@ export function applyRevisions(
   mode: 'accept' | 'reject',
   /** Accept All or Reject All: an insertion under a deletion goes with it */
   all = false,
+  /** goes on from it: changes of attributes and stores, which move nothing */
+  tr = editor.state.tr,
 ): void {
-  if (ranges.length === 0) return
+  if (ranges.length === 0 && !tr.steps.length) return
   const { state } = editor
-  const tr = state.tr
   tr.setMeta(TRACK_IGNORE, true)
   const marks: SettledMark[] = []
   const isFormat = ({ kind }: RevisionRange) => kind === 'rPrChange' || kind === 'tablePrChange'

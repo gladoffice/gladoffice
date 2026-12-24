@@ -128,16 +128,17 @@ it(
   'a tracked change in a header is named, never called settled',
   async () => {
     const docx = await contract(p(run_('Text ') + added(1, 'one')), added(2, 'two'))
-    const all = { op: 'acceptChanges', all: true }
-    const first = await apply(docx, [all])
+    const first = await apply(docx, [{ op: 'acceptChanges', author: 'Anna' }])
     expect(first.code, first.stdout).toBe(0)
     expect(first.stdout).toContain('stay in: header (1)')
     expect(first.stdout).not.toContain('No tracked changes remain')
-    expect((await apply(docx, [all])).stdout).toContain('stay in: header (1)')
     const read = await run(['docs', 'read', docx, '--revisions', '--json'])
     expect(read.json().detail.revisions_elsewhere).toEqual(['header (1)'])
     const check = await run(['docs', 'check', docx, '--json'])
     expect(check.stdout).toContain('tracked changes stay in: header (1)')
+    const all = await apply(docx, [{ op: 'acceptChanges', all: true }])
+    expect(all.stdout).toContain('The changes outside the text')
+    expect(all.stdout).not.toContain('stay in')
   },
   T,
 )
@@ -403,6 +404,33 @@ describe('replaceBlocks over notes, comments and tracked changes', () => {
     T,
   )
 })
+
+it(
+  'acceptChanges and rejectChanges with all settle every place, and no other part changes',
+  async () => {
+    const { buildDocx } = await import(HELPERS)
+    const { PLACES } = await import(HELPERS.replace('build-docx', 'tracked-places'))
+    for (const [name, options] of Object.entries(PLACES))
+      for (const op of ['acceptChanges', 'rejectChanges']) {
+        const docx = join(tempDir(), 'places.docx')
+        writeFileSync(docx, await buildDocx(options))
+        const before = unzipSync(readFileSync(docx))
+        const r = await apply(docx, [{ op, all: true }])
+        expect(r.code, r.stdout).toBe(0)
+        const { categories } = (await run(['inspect', docx, '--json'])).json().detail
+        expect(JSON.stringify(categories), `${op}: ${name}`).not.toContain('"revisions"')
+        const after = unzipSync(readFileSync(docx))
+        const changed = Object.keys(before).filter(
+          (part) => !part.endsWith('/') && strFromU8(before[part]!) !== strFromU8(after[part]!),
+        )
+        const held = Object.keys(before).filter((part) =>
+          /<w:(?:ins|\w+Change) /.test(strFromU8(before[part]!)),
+        )
+        expect(changed, `${op}: ${name}`).toEqual(held)
+      }
+  },
+  T,
+)
 
 it(
   'findReplace over the whole document names where matches remain',
