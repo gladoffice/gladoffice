@@ -33,7 +33,7 @@ interface PptxSaver {
 
 /**
  * A saver that writes each save onto the previous one, in a worker when there is one
- * (`createWorker`: pptx-artboard's `createPptxSaveWorker`, from the `pptx()` capability).
+ * (`createWorker`: pptx-artboard's `createPptxSaveWorker`, from the `pptxOpen()` capability).
  * The worker starts with the first save, so a deck only read never loads it.
  */
 export function pptxSaver(

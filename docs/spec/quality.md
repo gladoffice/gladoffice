@@ -1549,7 +1549,8 @@ parsing, hashing, zipping or base64 of its own:
   back. A read with a `prepare` hook (the CLI) runs inline.
 - **The PowerPoint import** (`importPptxOffThread`, `@gladoffice/pptx-artboard`; Slides and
   Design open a `.pptx`): the parse, the conversion, the embedded fonts' decode and the
-  TIFF pictures (OffscreenCanvas) run in the worker; its progress drives "Opening slide n of
+  TIFF pictures (OffscreenCanvas) run in the worker, and the page loads its own importer only
+  when none can run (`packages/pptx-artboard/tests/open-load.test.ts`); its progress drives "Opening slide n of
   count…" as before. A picture the worker cannot draw (a metafile, whose converter needs the
   page's canvas) is drawn on the page once the deck is back, as before.
 - **The Docs save build** (`buildDocxOffThread`, apps/docs; Save, Save As `.docx`, the

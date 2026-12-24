@@ -224,6 +224,49 @@ it("a Music audio export finds the encode Worker's FLAC and MP3 encoders offline
   }
 })
 
+it.each(['slides', 'design'])(
+  "%s fetches the page's PowerPoint code while idle, so a first export offline has it, and not to open",
+  async (kind) => {
+    vi.resetModules()
+    const { editorSources } = await import('../config/build-env')
+    const { editorPreload } = await import('../config/editor-preload')
+    const { bundle, chunks } = bundleFor(editorSources)
+    const lazy = (fileName: string, source: string, imports: string[] = []) => {
+      const chunk = {
+        type: 'chunk',
+        fileName,
+        facadeModuleId: `/repo${source}`,
+        modules: { [`/repo${source}`]: {} },
+        imports,
+        dynamicImports: [],
+        isDynamicEntry: true,
+        code: '',
+      } as unknown as OutputChunk
+      bundle[fileName] = chunk
+      chunks.push(chunk)
+    }
+    lazy('assets/pptx-open.js', '/packages/pptx-artboard/src/open.ts')
+    lazy('assets/pptx-engine.js', '/packages/pptx-engine/src/glad/index.ts')
+    lazy('assets/pptx.js', '/packages/pptx-artboard/src/index.ts', ['assets/pptx-engine.js'])
+    // design and slides are one island
+    for (const one of ['slides', 'design'])
+      (bundle[`assets/${one}.js`] as OutputChunk).dynamicImports = [
+        'assets/pptx-open.js',
+        'assets/pptx.js',
+      ]
+    const preload = editorPreload(bundle, chunks, [], (message) => {
+      throw new Error(message)
+    })
+    const lists = JSON.parse(preload.source) as Record<string, Record<string, string[]>>
+    expect(lists.opening![kind]).toContain('assets/pptx-open.js')
+    for (const file of ['assets/pptx.js', 'assets/pptx-engine.js']) {
+      expect(lists.opening![kind], file).not.toContain(file)
+      expect(lists.likely![kind], file).toContain(file)
+      expect(preload.editorAssets[kind], file).toContain(file)
+    }
+  },
+)
+
 // the .docx build Worker's lazy parts: every Save's, then those only some documents need
 const docxWorkerParts: [file: string, module: string][] = [
   ['assets/field-check-F.js', 'packages/docs-core/src/editor/convert/field-check.ts'],
