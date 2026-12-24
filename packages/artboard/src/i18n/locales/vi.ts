@@ -1571,12 +1571,8 @@ export default {
   'Keeps your content': 'Giữ nội dung của bạn',
   'Use the template’s sample content': 'Dùng nội dung mẫu có sẵn trong mẫu',
   'Replaces every slide': 'Thay thế mọi trang chiếu',
-  'Template applied. Moved to the notes: {count}.':
-    'Đã áp dụng mẫu. Đã chuyển vào ghi chú: {count}.',
   'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'Đã áp dụng mẫu. Hình ảnh hoặc đối tượng không có khung, giữ nguyên kích thước: {count}.',
-  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
-    'Đã áp dụng mẫu. Đã chuyển vào ghi chú: {notes}. Hình ảnh hoặc đối tượng giữ nguyên kích thước: {placed}.',
   'Apply to every page': 'Áp dụng cho mọi trang',
   'Apply to this page': 'Áp dụng cho trang này',
   'Template applied. Text with no place in it is on new pages: {count}.':

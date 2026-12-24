@@ -1858,7 +1858,8 @@ are unsure; PowerPoint imports and older documents get the confident ones when o
   `--roles` draws roles.
 - **Imports and older documents:** opening a PowerPoint deck or a `.glad` file fills `deco`
   where the inference is confident (`fillDeco`, `packages/artboard/src/utils/deco.ts`);
-  an element with a role or a `deco` keeps it, and an unsure one gets nothing.
+  an element with a role or a `deco` keeps it, and an unsure one gets nothing. A page with prints
+  (Keeping content, Samples) came after the kinds: opening writes nothing into it.
 - Acceptance (`packages/templates/src/infer-deco.test.ts`,
   `packages/artboard/src/utils/deco.test.ts`): `a page-filling shape is the ground and a
 translucent shape over a picture is a scrim`, `a shape behind content is a card and
@@ -1869,7 +1870,8 @@ texture picture at the bottom is the texture`, `text and groups holding content 
 decoration kind`, `writes decoration kinds into either file layout without changing
 anything else`, `keeps authored kinds and applies reviewed decisions`, `refreshes
 inferred kinds while keeping authored ones`, `an import gets only confident decoration
-kinds and keeps its own`, `an imported chart line drawn in segments is a drawing`.
+kinds and keeps its own`, `an imported chart line drawn in segments is a drawing`, `a page with
+prints gets nothing`.
 
 ## Keeping content
 
@@ -1991,10 +1993,11 @@ the template in the language the preview shows`
     Nothing is lost; the page choice is that page instead of the best fit), as "Apply to
     this page" does; it keeps the document's record. The redesigned page keeps the
     source page's identity (`identity`, `keep/apply.ts`): a website post stays a post (its
-    role and `post`, a draft too), a hidden page stays hidden. The page its left-out text
-    spills onto is a draft, kept out of the export, when the source is a draft or hidden
+    role and `post`, a draft too), a hidden page stays hidden. The page after it, for what
+    had no room (Nothing is lost), is hidden after a hidden slide; in a website it is a draft, kept
+    out of the export, when the source is a draft or hidden
     (`hidden` is a slide's, skipped only in a deck's show and export: design-slides-more.md,
-    Schema 3; a deck never spills); a published post's spill page is a plain page, so blog
+    Schema 3), and a plain page after a published post, so blog
     lists never show the post twice. The template page's own
     responsive layout (`autoLayout`, `responsive`) comes with it. A generated standard page
     is never redesigned (convert it first): one guard, `layoutRefused`
@@ -2046,6 +2049,37 @@ English fails and is never cached, so a later try loads French`
   `packages/artboard/src/utils/take-template.ts`). Applying to one page only keeps the
   document's record.
 
+- **Samples** (2026-12-24): what is the template's and what is the user's is written down
+  when a template comes in, never guessed later. Every way in (New from template, "Use this
+  template", "Replace the …" and "Add as new pages", Add this page, a kept page's own design,
+  the agent's and the CLI's calls), and what a style adds to a page (a texture, the ornaments
+  of Start blank), gives each element and page the id
+  `<10 random characters>_<7 characters>` (`sampleId`, `packages/artboard/src/utils/sample.ts`).
+  The last seven are a print of the element: of every field it has, in one order, but the look
+  and place that a template, another page size, a style or the editor's drawing writes itself
+  (`LOOK`, one list), so a new field is covered from its first day; for a page, of its notes. An
+  element is a **sample** while its print still fits (`isSample`); everything else is the user's.
+  - A sample that was only moved, resized, turned, recoloured, set in another font or given
+    another shape, animation or picture filter is still the template's: its design goes with the
+    template. Anything else changed, a link on one word, a form field's name, an alt text, makes
+    it the user's. The print leaves out a link to a page, plain runs that repeat the
+    text, and what a style or the app itself writes (an ornament's and a texture's picture, an
+    icon's drawing, a field's and a formula's result).
+  - To open a file, look at its pages and save it is no edit: what the editor works out then is
+    not written into a page with prints (decoration kinds) or is on the list (a text's height, a
+    picture's proportions). The test opens templates and things of a person in the real editor
+    twice and compares every print (`what opening a file and drawing it write is never an edit`,
+    `mount.test.ts`).
+  - A copy or paste of an element, a new element, a changed text or picture, and anything in a
+    file of no template (a PowerPoint file, a document of blank pages) are the user's, also when
+    the words are the template's. A copy of a page (Duplicate page, a page pasted in another
+    document) holds the same samples as its original.
+  - An id of any other form, or one whose print does not fit, is the user's: a file written by
+    hand or a chance likeness loses nothing. A file from before 2026-12-24 has no prints, so all it
+    holds is kept, its old samples too.
+  - The ids are ordinary ids (glad.md): versions before this one open, keep and save them.
+    Links, animations, triggers, comments, masters and custom shows name an element by its whole
+    id, as before.
 - **Roles at apply time:** an element's or page's own `role` wins; a Slides placeholder
   has its placeholder's role. A page that carries no element roles has them inferred
   (`keep/infer.ts`, to be replaced by the templates' own roles): the largest text in the
@@ -2056,7 +2090,7 @@ English fails and is never cached, so a later try loads French`
   slot, so no sample copy survives; shapes, lines, icons, fields and slide-master shapes
   are decoration. On a page with roles, elements without one are decoration. A `blank`
   is the form's design, as decoration is: it stays on a template page and is not
-  carried from the user's page.
+  carried from the user's page while it is a sample. A hidden element is no slot.
 - **Groups left empty:** a template group whose slots all went (unused sample text) goes
   too, innermost first: a group needs children (`a group whose sample texts all went
 goes too`; websites written with `write_content` had 9–11 such schema errors). A group
@@ -2071,7 +2105,7 @@ goes too`; websites written with `write_content` had 9–11 such schema errors).
 - **Header and Footer boxes** (`TextElement.footer`: the date, the footer text, the slide
   number; PowerPoint's `dt`, `ftr` and `sldNum` placeholders import as them) are not
   content: no slot takes them, and the redesigned page keeps the source page's boxes in
-  place of the template page's own (`Header and Footer boxes are not content: they stay
+  place of the template page's own, unless they are samples (`Header and Footer boxes are not content: they stay
 on the page, the template keeps none`). Before (2026-11-05) an imported deck's footer
   text was matched as a label or subtitle, took a heading's or body's slot and pushed the
   body text into a small one.
@@ -2085,14 +2119,12 @@ on the page, the template keeps none`). Before (2026-11-05) an imported deck's f
   user set by hand (the page's `custom` has `transition`), with its mark. Otherwise the
   template page's transition (or none) wins. In the same way a background the user set
   by hand (the page's `custom` has `background`: its fill and its picture, or no
-  picture) stays with its mark; otherwise the template page's background wins. A page of
-  text with no slot (Nothing is lost) always takes the template page's background, which
-  its text style was made for.
-  On the user's page a text without a role still counts when it has a letter in it (a
-  text box added to a design that came from a template), with the role inferred as on a
-  page without roles; a text of digits or signs only (a calendar's day numbers, an
-  ampersand) stays decoration. On a template page, elements without a role are
-  decoration.
+  picture) stays with its mark; otherwise the template page's background wins. The page
+  after it (Nothing is lost) takes the template page's background, which its text style was
+  made for.
+  On the user's page a text of the user's without a role still counts, with the role inferred
+  as on a page without roles (a text box added to a design that came from a template). On a
+  template page, elements without a role are decoration.
 - **Text copies** (2026-10-20): a shadow or outline of a text is drawn as a second text
   box with the same words a few pixels off. A text without a role (and not a
   placeholder) is a copy of a text with one when, at page coordinates, both have the same
@@ -2121,11 +2153,18 @@ on the page, the template keeps none`). Before (2026-11-05) an imported deck's f
   pages are laid out to fit it).
 - **Filling:** each content element takes the place and style of the template element
   with the same role (the first title in the first title slot, and so on; a text takes a
-  slot of a related role, such as a label, when that saves it a large shrink). A text
+  slot of a related role, such as a label, when that saves it a large shrink; the user's own
+  text takes any plain text slot before it leaves the page, but none half too small for it
+  unless it is the title). The user's content fills the slots first; samples of the old
+  template only hold their places in the order. Where the old page still showed sample words, the
+  page is not finished: slots nothing took show the new template's samples, and a
+  collection keeps its cards. On a finished page they go, as below. The element in the slot is
+  the user's own: it keeps its id, role and layer name, so that the next template finds it again. A text
   takes the slot's style and the first sample paragraph's spacing; a list keeps its
   bullets or numbers. A collection repeats the template's item design for as many items as the
   content has (the template's own items first, then copies of the first), reflowed in
-  the template's grid and scaled down when a row would leave the page. A table, chart or
+  the template's grid and scaled down when a row would leave the page. What lies beside its
+  cards, such as a heading, is content of its own, and its place there a slot. A table, chart or
   video takes a slot of its role, else a picture slot's box. Template decoration stays
   as it is; unused text, chart, table and collection slots are removed, an unused
   layout placeholder stays empty (its prompt shows), and an unused picture keeps the
@@ -2146,26 +2185,54 @@ on the page, the template keeps none`). Before (2026-11-05) an imported deck's f
   the picture still covers the new frame (the zoom is part of the picture's content).
   Its filters (brightness, contrast, saturation, blur, greyscale, sepia, hue) and its
   recolour come with it when the user set them by hand (its `custom` has `filters`,
-  `recolor`); otherwise the frame's stay.
+  `recolor`); otherwise the frame's stay. So do a text's colour, font, weight, italic, underline
+  and strike set by hand; a colour that cannot be read on the new page (under 3:1) gives way.
 - **Animations:** the animations a user set by hand (entrance, emphasis, exit and motion
   path effects, `animation` and `animations`, with their timing and play order; the
   element's `custom` has `animation` or `animations`) go to the element that receives
   its content and replace the slot's. Otherwise the slot's stay, so applying template A
   and then B gives B's animations. The `custom` marks of what is carried come along.
   Tables, charts and media are kept whole, so theirs stay too.
-- **Nothing is lost:** in a deck, text with no slot goes to the page's notes. Designs,
-  websites and apps show no notes, so there, when it is three texts or more or 300
-  characters or more, it goes to a new page right after the page it came from (less
-  made junk pages of one line, 2026-11-05: it stays in the notes and is reported as
-  `unplaced`, for the AI to place or name; `a design's content goes into a design
-template; a little overflow is reported, not a page`). The new page: the template page's background, one text box with the text in reading
-  order (one paragraph per line of it) in the style of the template page's first body
-  text (else its first text), inside a margin of 6 % of the width. A website's page grows
-  from the window height to hold it; a fixed page (a design, an app screen) keeps its size and the box
-  shrinks (Text fit). A picture, table, chart or video with no slot stays on the page at
-  its own size (moved inside the page when it was outside). The toast says how many
-  items moved to the notes or how many pages were added, and how many objects kept their
-  size. The change is one undo step.
+- **Nothing is lost** (2026-12-24, `keep/rest.ts`): what the user made is in the document
+  once after every change of template: on the page, or on one page after it, never in the notes.
+  - **Drawings travel as they are:** the user's shapes, lines, freehand drawings, icons,
+    equations, sounds, fields, and groups with a turn, an opacity or an animation of their own
+    or with nothing in them that has a role. Whole, with their look and animation, and with the
+    words and pictures without a role that lie on them, in the same arrangement. A hidden element
+    stays hidden on the page. A filled shape or a texture over the whole page (the old
+    background) is hidden: the template's shows. A frame drawn round the page is not.
+  - **A link the user put on a group** that is taken apart, their own or a card of the template,
+    goes to the words, pictures and other content in it that have none, which are the user's then.
+    Where all have one, the first of the template's, or with a link to a page, takes it.
+  - **Content with no slot** is a text in the style of the template page's first body text
+    (else its first text), or the picture, table, chart, video or collection as it was. A
+    collection takes a slot only when every part of its cards finds a place in the new cards.
+  - All of it stays on the page when all has room there at its own size, first at its own
+    place, covering nothing; a page laid out automatically has no free place. Else all of it
+    goes to **one page after the page**, on the template page's background: drawings first,
+    then the content in a column inside a margin of 6 % of the width. A website's page grows to
+    hold it; on a fixed page the content shrinks, to half at most, and only then everything. A
+    page on which no content found a slot is that page itself, without the template's empty frames.
+  - Text and lines that cannot be read on the new ground (under 3:1) take a text colour of the
+    template page.
+  - **The page after it** has the id `<page id>_rest_` and a print of what the user has on it:
+    its name, notes and comments, and each of their elements without its look and place. While
+    it still follows its page and the print fits, the next change of template takes the two as
+    one page again, so templates in turn never add a second one, and A, then B, then A gives
+    A's page back. Links to it go to where its content went. Once the user writes on it, adds or
+    deletes something, or moves it, it is a page of theirs like any other.
+  - A document with nothing of the user's on any page takes the new template whole, with its
+    samples and its number of pages.
+  - Sections and custom shows follow, page by page: a new page takes the place of the one that
+    was there, and a page added after it comes into the shows with it. When there are fewer pages
+    than before, a section that began on one that went begins on the next page left in it, or goes.
+  - The toast says how many pages were added and how many drawings and objects kept their
+    size. The change is one undo step.
+  - **write_content** ([ai.md](ai.md)) lays out written text, not a page of the user's: in a deck
+    text with no slot goes to the page's notes; in a design, website or app, when it is three
+    texts or more or 300 characters or more, it goes to such a new page as one text box, and
+    less stays in the notes and is reported as `unplaced`, for the AI to place or name
+    (`a design's content goes into a design template; a little overflow is reported, not a page`).
 - **Sections:** a website page is matched as a whole (its page role, else the best
   fit above); inside it, content fills the slots in reading order, so the first
   heading and body go to the template's first band. Matching `section` bands by their
@@ -2182,7 +2249,7 @@ template; a little overflow is reported, not a page`). The new page: the templat
   page shows the current page's own content laid out in the template page chosen in the
   page strip (what Use this layout on the current page gives, at the document's size), in
   Slides, Design and Website & App alike; the strip's thumbnails stay the template's
-  pages. Text keeps its full size (no Pretext). With "Template" no keep-content preview is
+  pages. It is laid out and measured as the change itself, so the two are the same. With "Template" no keep-content preview is
   computed at all. The choices are the same either way.
 - Acceptance (`packages/artboard/src/keep/*.test.ts`,
   `packages/artboard/src/components/panels/templates.test.ts`,
@@ -2192,7 +2259,9 @@ template; a little overflow is reported, not a page`). The new page: the templat
 template's design`, `a website page takes the template
 page with its own role`, `text with no slot in a design goes to a new page`, `a
 website page grows to hold the text with no slot`, `a fixed page shrinks the text with
-no slot`, `a text box added to a page with
+no slot`, the tests of `keep/samples.test.ts` (Samples, Nothing is lost) and, with random
+  edits on real templates in three languages, five templates in turn and back,
+  `packages/templates/src/keep-own.integration.test.ts`, `a text box added to a page with
 roles is kept`, `a text copy is matched to the original with the same words nearby`,
   `a copy on the user's page is not content`, `a copy takes its original's new text and
 keeps its own style and offset`, `a copy shrinks and grows with its original`, `a copy
@@ -2210,7 +2279,8 @@ keeps the animations set by hand; others take the slot's`, `a design keeps its
 animations set by hand and its picture zoom in a design template`, `a page keeps the
 transition set by hand; otherwise the template page's wins`, `a page keeps the
 background set by hand; otherwise the template page's wins`, `a collection takes as many items as the content has`, `text that does
-not fit shrinks`, `content with no slot goes to the notes`, `applying a template is one
+not fit shrinks`, `content with no slot stays where there is room for it, and never goes to
+the notes`, `a table, chart or video with no slot keeps its own size`, `applying a template is one
 undo step`, `a page takes the template page with its own role`, `a deck with content
 sees the five choices on the preview page`, `an empty document keeps Use this template,
 which takes the template whole` (`choices.test.ts`), `applying to every slide keeping content takes the

@@ -5,6 +5,7 @@ import {
   type ArtboardDocument,
   type CanvasElement,
 } from '@gladoffice/artboard/model'
+import { isSample } from '@gladoffice/artboard/utils/sample'
 import { describe, expect, it } from 'vitest'
 import { ornamentSlots, styleBlank, stylePath } from '../src/engine/blank'
 import { resolveStyle } from '../src/engine/resolve'
@@ -66,6 +67,8 @@ describe('start blank in a style', () => {
     expect(els.some((el) => el.deco === 'texture')).toBe(true)
     const ornaments = els.filter((el) => el.deco === 'ornament' && !el.hidden)
     expect(ornaments.length).toBeGreaterThan(0)
+    // the style's, not the user's: another template takes them away
+    expect(els.filter((el) => el.deco).every(isSample)).toBe(true)
     const title = page.elements.findIndex((el) => el.id === 'title')
     expect(page.elements.findIndex((el) => el.deco === 'ornament')).toBeLessThan(title)
     // the placeholders in the style's fonts

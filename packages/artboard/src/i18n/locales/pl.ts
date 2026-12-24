@@ -1579,12 +1579,8 @@ export default {
   'Keeps your content': 'Zachowuje Twoją treść',
   'Use the template’s sample content': 'Użyj przykładowej treści szablonu',
   'Replaces every slide': 'Zastępuje wszystkie slajdy',
-  'Template applied. Moved to the notes: {count}.':
-    'Zastosowano szablon. Przeniesiono do notatek: {count}.',
   'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'Zastosowano szablon. Obrazy lub obiekty bez ramki, zachowane w swoim rozmiarze: {count}.',
-  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
-    'Zastosowano szablon. Przeniesiono do notatek: {notes}. Obrazy lub obiekty zachowane w swoim rozmiarze: {placed}.',
   'Apply to every page': 'Zastosuj do wszystkich stron',
   'Apply to this page': 'Zastosuj do tej strony',
   'Template applied. Text with no place in it is on new pages: {count}.':

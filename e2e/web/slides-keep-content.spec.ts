@@ -3,10 +3,12 @@
 // titles, bullets and picture survive a presentation template from the template library,
 // text that does not fit its new box shrinks (Pretext, in the browser), and one undo
 // brings the deck back.
+import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { expect, test } from '@playwright/test'
 import {
   chooseEditorTemplate,
+  dropFile,
   editor,
   fallbackFileApis,
   openEditorTemplateLibrary,
@@ -19,12 +21,38 @@ import { gladDocument } from './glad-file'
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')
-  await page.locator('.create-card.slides').click()
 })
 
 const canvas = '[data-artboard-page]:not([data-page-thumb] *)'
 
+test('the diagrams of a PowerPoint file go along to a template', async ({ page }) => {
+  const bytes = readFileSync(resolve(repoRoot, 'fixtures/slides/06-smartart.pptx'))
+  const mime = 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+  await dropFile(page, '06-smartart.pptx', bytes, mime)
+  const frame = await editor(page, 'slides')
+  const thumbs = frame.locator('[data-slide-rail] [data-page-thumb]')
+  await expect(thumbs).toHaveCount(3)
+  const steps = ['Parcel', 'Pallet', 'Cold chain', 'Freight', 'Returns']
+  for (const step of steps) await expect(thumbs.nth(0)).toContainText(step)
+
+  const library = await openEditorTemplateLibrary(frame)
+  await previewEditorTemplate(library, 'Ledger Freight Green Lane Review')
+  await chooseEditorTemplate(library, 'keep')
+  await expect(frame.getByText(/^Template applied/)).toBeVisible()
+  // on their slide or the one after it, all together
+  const diagram = thumbs.filter({ hasText: 'Cold chain' })
+  await expect(diagram).toHaveCount(1)
+  for (const step of steps) await expect(diagram).toContainText(step)
+  await expect.poll(() => diagram.locator('[data-el-type="shape"]').count()).toBeGreaterThan(4)
+  expect(await thumbs.count()).toBeLessThanOrEqual(6)
+
+  await frame.getByRole('button', { name: /^Undo/ }).first().click()
+  await expect(thumbs).toHaveCount(3)
+  await expect(thumbs.nth(0)).toContainText('Cold chain')
+})
+
 test("applying a presentation template keeps a deck's content", async ({ page }, testInfo) => {
+  await page.locator('.create-card.slides').click()
   const frame = await editor(page, 'slides')
   const thumbs = frame.locator('[data-slide-rail] [data-page-thumb]')
 
