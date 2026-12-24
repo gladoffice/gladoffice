@@ -2152,7 +2152,7 @@ on the page, the template keeps none`). Before (2026-11-05) an imported deck's f
   template only hold their places in the order. Where the old page still showed sample words, the
   page is not finished: slots nothing took show the new template's samples, and a
   collection keeps its cards. On a finished page they go, as below. The element in the slot is
-  the user's own: it keeps its id and role, so that the next template finds it again. A text
+  the user's own: it keeps its id, role and layer name, so that the next template finds it again. A text
   takes the slot's style and the first sample paragraph's spacing; a list keeps its
   bullets or numbers. A collection repeats the template's item design for as many items as the
   content has (the template's own items first, then copies of the first), reflowed in

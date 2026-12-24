@@ -814,7 +814,7 @@ function fillLevel(
     if (item.el && item.kind !== 'collection') {
       ctx.ids.set(slot.el.id, item.el.id)
       slot.el.id = item.el.id
-      if (ctx.keep) slot.el.role = item.role
+      if (ctx.keep) Object.assign(slot.el, { role: item.role, name: item.el.name ?? slot.el.name })
     }
     if (item.kind === 'text' && slot.el.type === 'text') {
       fillText(slot.el, item, ctx.source)

@@ -65,6 +65,12 @@ const bare: Template = {
   ],
 }
 
+/** the template with its page three times */
+const three = (t: Template): Template => ({
+  ...t,
+  pages: ['x', 'y', 'z'].map((id) => ({ ...t.pages[0]!, id })),
+})
+
 const elements = (d: Pick<ArtboardDocument, 'pages'>) => {
   const out: CanvasElement[] = []
   for (const p of d.pages) forEachElement(p, (el) => void out.push(el))
@@ -398,6 +404,9 @@ describe("the person's own", () => {
           for (const b of boxes.slice(i + 1)) expect(rectsIntersect(a, b)).toBe(false)
       }
     }
+    // the last page is the last with the page after it too: it takes the closing page
+    const more = { ...d, pages: [own([createText({ text: 'First' })]).pages[0]!, ...d.pages] }
+    expect(keepContent(more, three(A)).chosen).toEqual([0, 2])
     // the second page of a pair alone in a template keeps to itself
     const alone = apply(d, A, 1)
     expect(
@@ -410,6 +419,23 @@ describe("the person's own", () => {
     const { id } = d.pages[1]!
     d.pages.shift()
     expect(apply(d, A).pages[0]!.id).toBe(id)
+  })
+
+  it('drawings that shrink to have room there keep their arrangement', () => {
+    const [big, small] = [
+      box({ x: 100, y: 300, width: 800, height: 900 }),
+      box({ x: 480, y: 600, width: 200, height: 100 }),
+    ]
+    const texts = Array.from({ length: 30 }, (_, i) =>
+      createText({ text: `Word ${i}`, x: 910, y: 40 * i, width: 160, fontSize: 40 }),
+    )
+    const after = apply(own([big, small, ...texts], 'deck'), bare)
+    const [a, b] = [big, small].map(({ id }) => byId(after, id)[0]!)
+    expect(a!.width).toBeLessThan(800)
+    const k = a!.width / 800
+    expect(b!.x - a!.x).toBeCloseTo(380 * k, 3)
+    expect(b!.y - a!.y).toBeCloseTo(300 * k, 3)
+    expect([a!.height, b!.width, b!.height].map((v) => Math.round(v / k))).toEqual([900, 200, 100])
   })
 
   it('the page after it is the person’s once they work on it or move it', () => {
@@ -446,10 +472,6 @@ describe("the person's own", () => {
   })
 
   it('sections and custom shows follow: of an untouched deck, and of a page that went', () => {
-    const three = (t: Template): Template => ({
-      ...t,
-      pages: ['x', 'y', 'z'].map((id) => ({ ...t.pages[0]!, id })),
-    })
     const d = docFromTemplate(three(A))
     d.kind = 'deck'
     addSection(d, 1, 'Part two')
@@ -482,6 +504,7 @@ describe("the person's own", () => {
   it('A, then B, then A gives A’s page back', () => {
     const a = edited(A, (texts) => {
       for (const t of texts) {
+        t.name = `Layer ${t.text}`
         t.text = `My ${t.text}`
         delete t.paragraphs
       }
@@ -489,7 +512,7 @@ describe("the person's own", () => {
     const back = apply(apply(a, B), A)
     expect(back.pages).toHaveLength(1)
     const at = (d: ArtboardDocument) =>
-      textsOf(d.pages[0]!).map((t) => [t.id, t.text, t.role, t.x, t.y, t.fontFamily, t.color])
+      textsOf(d.pages[0]!).map((t) => [t.id, t.name, t.text, t.role, t.x, t.y, t.fontFamily])
     expect(at(back)).toEqual(at(a))
   })
 

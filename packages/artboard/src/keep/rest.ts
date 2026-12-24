@@ -3,9 +3,10 @@
 // the user's drawings, on the page where all of it has room, else on one page after it.
 import type { CanvasElement, Page, ShapeElement } from '../types'
 import { contrastRatio, firstColour } from '../utils/color'
+import { createGroup } from '../utils/factory'
 import { clamp, elementAabb, rectsIntersect, unionRects, type Rect } from '../utils/geometry'
 import { placedElements } from '../utils/placed'
-import { resizePageContent } from '../utils/resize'
+import { scaleInternals } from '../utils/resize'
 import { backdropOf } from '../utils/scheme'
 import { textLayout, type LineMeasurer } from './fit'
 
@@ -30,11 +31,9 @@ export function readable(page: Ground, el: CanvasElement, colours: string[]): st
   return colours.find((c) => contrastRatio(c, ground) >= 3) ?? colours[0]!
 }
 
-const shrink = (elements: CanvasElement[], k: number, size: Size) =>
-  resizePageContent({ id: '', background: '', elements }, size, {
-    width: size.width * k,
-    height: size.height * k,
-  })
+/** in the same arrangement, which another page size (resizePageContent) does not keep */
+const shrink = (children: CanvasElement[], k: number) =>
+  scaleInternals(createGroup({ children }), k)
 
 /** `els` moved as one to the first free place: their own if `stay`, else down the page, then across */
 function place(els: CanvasElement[], busy: Rect[], page: Size, stay: boolean): boolean {
@@ -92,7 +91,7 @@ export function addRest(
     for (const el of loose) {
       // a picture from a large frame leaves room for the rest
       const fit = Math.min(k, (size.width * 0.5) / el.width, (size.height * 0.4) / el.height)
-      shrink([el], own ? 1 : el.type === 'text' ? k : fit, size)
+      shrink([el], own ? 1 : el.type === 'text' ? k : fit)
       if (el.type !== 'text') continue
       const width = size.width * 0.88
       const line = textLayout({ ...el, width }, m).width * 1.2 // the CLI only estimates it
@@ -135,7 +134,7 @@ export function addRest(
     const zoom = Math.min(1, k * 2)
     const room = { width: size.width / zoom, height: grows ? 1e6 : size.height / zoom }
     rest.elements = settle(room, [], Math.max(0.5, k), false) ?? []
-    shrink(rest.elements, zoom, room)
+    shrink(rest.elements, zoom)
   }
   ink(rest, rest.elements)
   if (!grows) return rest

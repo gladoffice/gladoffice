@@ -310,7 +310,8 @@ function textStyle(cand: Candidate, size: Size): Partial<TextElement> {
 
 /** an item with no slot as an element again: a text in `style`, anything else as it was */
 function looseElement(item: ContentItem, style: Partial<TextElement>): CanvasElement {
-  const at = { id: item.el!.id, x: item.box.x, y: item.box.y, role: item.role }
+  const { id, name } = item.el!
+  const at = { id, name, x: item.box.x, y: item.box.y, role: item.role }
   if (item.kind !== 'text') return { ...item.el!, ...at }
   const el = createText({ ...style, ...at })
   fillText(el, item)
@@ -322,8 +323,7 @@ function looseElement(item: ContentItem, style: Partial<TextElement>): CanvasEle
  * background, and the rest stay
  */
 function redesigned(source: Page, design: Page, content: PageContent, moved: string[]): Page {
-  const mineNotes = isSample(source) ? '' : source.notes?.trim()
-  const notes = [mineNotes, ...moved].filter(Boolean).join('\n\n')
+  const notes = [!isSample(source) && source.notes?.trim(), ...moved].filter(Boolean).join('\n\n')
   const role = design.role ?? (content.ownRole ? content.role : undefined)
   // a transition the user set by hand stays; otherwise the template page's wins
   const mine = !!source.custom?.includes('transition')
