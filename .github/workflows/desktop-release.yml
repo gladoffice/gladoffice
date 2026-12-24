@@ -20,7 +20,7 @@
 # release gate (release-gate.yml; docs/RELEASE.md): the commit passed the push tier and a
 # release suite started by hand before the tag, so nothing is rerun here. The packages are
 # built once, then smoke-tested before they are attached: the version, the web build inside
-# them in Chromium, the installed Linux package started under Xvfb, and the feeds and their
+# them in Chromium, the installed .deb and the AppImage started with no display, and the feeds and their
 # signatures. The release becomes GitHub's latest only once its feeds are up.
 name: Desktop release
 on:
@@ -194,6 +194,12 @@ jobs:
           # the package's debconf question (the apt source) takes its default
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y ./release-assets/GladOffice-linux-amd64.deb
           node apps/desktop/scripts/launch-check.mjs /usr/bin/gladoffice
+      # Its own runtime mounts it, and its AppRun decides about the sandbox: with user
+      # namespaces, as here, it stays on; where they are restricted (Ubuntu 24.04) AppRun adds
+      # --no-sandbox
+      - name: Smoke the AppImage
+        if: runner.os == 'Linux'
+        run: node apps/desktop/scripts/launch-check.mjs release-assets/GladOffice-linux-x86_64.AppImage
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: gladoffice-desktop-${{ runner.os }}

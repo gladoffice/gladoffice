@@ -1143,7 +1143,8 @@ describe`.
   (`gladoffice.desktop.systemRegion`): the packaged layout's window, page and addon, which
   the E2E projects (the development layout) never run. The unpacked folder runs with
   `--no-sandbox` (its `chrome-sandbox` is not setuid root); the release workflow runs the
-  same check on the installed `.deb` (`/usr/bin/gladoffice`), with its sandbox. Acceptance
+  same check on the installed `.deb` (`/usr/bin/gladoffice`), with its sandbox, and on the
+  AppImage, mounted by its own runtime. Acceptance
   (`launch-check.test.mjs`): `a packaged app passes once its page has stored the region the
 addon gave`, `a packaged app that ends before its page runs fails with what it said`, `a
 packaged app that runs without a page fails at the time limit`, `the time limit ends the
