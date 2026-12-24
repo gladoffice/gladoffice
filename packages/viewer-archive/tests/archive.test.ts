@@ -417,3 +417,11 @@ test('a 7z folder is unpacked whole only up to one entry limit (500 MB)', async 
   expect(folderTooLarge(FOLDER_LIMIT + 1)).toBe(true)
   expect(folderTooLarge(2 * 1024 ** 3 - 1)).toBe(true)
 })
+
+test('names are sorted by the interface language', () => {
+  const root = buildTree(['zebra', 'ärende', 'adam'].map((path) => ({ path, dir: false }) as Entry))
+  document.documentElement.lang = 'sv'
+  const list = rows(root, { folded: new Set(), key: 'name', descending: false, filter: '' })
+  document.documentElement.lang = 'en'
+  expect(list.map((row) => row.label)).toEqual(['adam', 'zebra', 'ärende'])
+})
