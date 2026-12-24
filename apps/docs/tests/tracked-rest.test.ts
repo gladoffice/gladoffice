@@ -177,11 +177,14 @@ describe('two authors on one thing', () => {
 
   it('a picture inserted by one and deleted by another', async () => {
     const body = `${p('Head')}<w:p><w:pPr><w:rPr>${both}</w:rPr></w:pPr>${wrapped(picture)}</w:p>${TAIL}`
-    await act(body, (editor) => {
+    const kept = await act(body, (editor) => {
       applyRevisionsBy(editor, 'Bob', 'reject')
       expect(editor.state.doc.childCount).toBe(3)
       expect(collectRevisions(editor.state.doc).map(({ author }) => author)).toEqual(['Ann'])
     })
+    expect(kept).toContain('<w:drawing')
+    expect(kept).toContain('<w:ins ')
+    expect(kept).not.toMatch(/<w:del |"Bob"/)
     for (const settle of [acceptAllRevisions, rejectAllRevisions]) {
       const xml = await act(body, settle)
       expect(xml).not.toContain('<w:drawing')
