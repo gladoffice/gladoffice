@@ -569,13 +569,22 @@ From the MCP test pass of 2026-10-28 (Docs and document conversions):
   the table stay. Acceptance (`packages/docx-engine/tests/block-revision-xml.test.ts`:
   whole-table revisions in Word form; `packages/cli/tests/docx-track-ops.test.ts`):
   `a table inserted or deleted with tracking is saved with marks on its rows`.
+- Marks a rewrite would lose: `docs read` names a block's footnotes, endnotes, comments
+  and tracked changes in `holds` (a note mark also reads as `[footnote 2]`), and
+  `read_blocks` names them after the HTML. Without tracking, `replace_blocks` refuses a
+  range whose marks the new blocks do not carry; the refusal names the blocks, what they
+  hold, and what to do instead (`findReplace` on the block, or remove the marks first).
+  With tracking the old blocks stay, struck through, with all they hold, and text another
+  author deleted stays their deletion: `docs read names what a block holds`,
+  `replaceBlocks refuses to drop a note, a comment or a tracked change, and names them`,
+  `a tracked rewrite leaves another author's deletion theirs`.
 - `findReplace` and `setMatchedFont` match text across formatting runs inside one
   paragraph, table cells included (each cell paragraph on its own); the replacement takes the formatting of the run the match starts in (Word's rule). A
   search that finds nothing says the text does not occur, not "No matching paragraphs".
 - `docs apply` rejects an op field the op does not take, naming the closest allowed
   field (`colour` → `color`), as `design_apply` does. `reply_comment` takes `author`.
-- Comments: a reply joins the comment's anchor, and an edit that rewrites the anchored
-  text (`replace_blocks`) removes it. The prompt and the Resolve Comments preset have
+- Comments: a reply joins the comment's anchor, and an untracked `replace_blocks` over the
+  anchored text is refused (above). The prompt and the Resolve Comments preset have
   the model reply first, then edit (preferring `findReplace`, which keeps the anchor),
   then resolve; a reply whose anchor is gone says so and that resolving still works.
 - `docs read` shows table cells separated by `|` and rows by new lines, inline

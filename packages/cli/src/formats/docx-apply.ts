@@ -236,7 +236,7 @@ export async function applyDocOps(
       // the in-app executor reports a target that matched nothing as a soft result; for a
       // scripted batch that is a wrong index, so the op counts as rejected
       if (exec.isError || /^No matching (blocks|paragraphs)/i.test(exec.output))
-        rejected(executorError(exec.output, op))
+        rejected(opNames(executorError(exec.output, op)))
       else if (call.name === 'apply_ops' && !exec.mutated && doc.editor.state.doc === before)
         noops.push({ index, op: name, output: executorError(exec.output, op) })
       else

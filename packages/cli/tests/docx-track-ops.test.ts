@@ -85,6 +85,14 @@ async function apply(docx: string, ops: unknown[], ...flags: string[]) {
 const documentXml = (docx: string) =>
   strFromU8(unzipSync(new Uint8Array(readFileSync(docx)))['word/document.xml']!)
 
+interface ReadBlock {
+  text: string
+  holds?: string[]
+}
+async function blocks(docx: string): Promise<ReadBlock[]> {
+  return (await run(['docs', 'read', docx, '--json'])).json().detail.items
+}
+
 const TRACK = ['--track', '--author', 'Agent']
 
 describe('a tracked table', () => {
@@ -106,6 +114,69 @@ describe('a tracked table', () => {
       expect(xml).not.toMatch(/<w:(?:ins|del)\b[^>]*><w:tbl>/)
       expect(xml.match(/<w:trPr>(?:(?!<\/w:trPr>).)*<w:del [^>]*w:author="Agent"/g)).toHaveLength(2)
       expect(xml.match(/<w:trPr>(?:(?!<\/w:trPr>).)*<w:ins [^>]*w:author="Agent"/g)).toHaveLength(1)
+    },
+    T,
+  )
+})
+
+describe('replaceBlocks over notes, comments and tracked changes', () => {
+  it(
+    'docs read names what a block holds',
+    async () => {
+      const read = await blocks(await contract())
+      expect(read[0]!.text).toBe('Between Acme and us.[footnote 2]')
+      expect(read.map((b) => b.holds)).toEqual([
+        ['footnote 2'],
+        ['tracked changes by Anna'],
+        ['comment 0'],
+        undefined,
+        undefined,
+        undefined,
+      ])
+    },
+    T,
+  )
+
+  it(
+    'replaceBlocks refuses to drop a note, a comment or a tracked change, and names them',
+    async () => {
+      const docx = await contract()
+      const before = documentXml(docx)
+      const rewrite = (n: number) => ({
+        op: 'replaceBlocks',
+        startBlockIndex: n,
+        endBlockIndex: n,
+        html: '<p>Rewritten.</p>',
+      })
+      for (const [n, held] of ['footnote 2', 'tracked changes by Anna', 'comment 0'].entries()) {
+        const r = await apply(docx, [rewrite(n)])
+        expect(r.code, r.stdout).not.toBe(0)
+        const said = r.stdout + r.stderr
+        expect(said).toContain(`block ${n}: ${held}`)
+        expect(said).toContain('findReplace')
+        expect(said).toContain('deleteNote')
+        expect(said).not.toContain('delete_note')
+      }
+      expect(documentXml(docx)).toBe(before)
+      // a block without them is rewritten as before, and a tracked rewrite keeps them struck through
+      expect((await apply(docx, [rewrite(4)])).code).toBe(0)
+      expect((await apply(docx, [rewrite(0), rewrite(2)], ...TRACK)).code).toBe(0)
+      const xml = documentXml(docx)
+      expect(xml).toContain('<w:footnoteReference w:id="2"/>')
+      expect(xml).toContain('Anna')
+    },
+    T,
+  )
+
+  it(
+    "a tracked rewrite leaves another author's deletion theirs",
+    async () => {
+      const docx = await contract()
+      const op = { op: 'replaceBlocks', startBlockIndex: 1, endBlockIndex: 1, html: '<p>New.</p>' }
+      expect((await apply(docx, [op], ...TRACK)).code).toBe(0)
+      expect(documentXml(docx)).toMatch(
+        /<w:del [^>]*w:author="Anna"[^>]*>(?:(?!<\/w:del>).)*30 days/,
+      )
     },
     T,
   )

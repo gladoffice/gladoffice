@@ -10,6 +10,7 @@ import { validateFontFields } from '../ops/validate'
 import type { HfTextStyle } from '../../editor/hf-text'
 import { hfPictureInput } from '../hf-access'
 import { findText } from '../find-tool'
+import { heldNote, rewriteRefusal } from '../held-marks'
 import { BREAK_KINDS, runBreakCommand, type BreakKind } from '../break-tool'
 import { setDesign } from '../design-tool'
 import { setTrackChanges } from '../track-mode'
@@ -45,6 +46,7 @@ import {
   buildCommentsContext,
   buildDocumentContext,
   buildRevisionsContext,
+  inheritBlockFormatting,
   insertBlocksAfter,
   isBlankDocument,
   isTrackedDeleted,
@@ -139,8 +141,9 @@ export function executeSyncTool(
           empty = `(the ${deletedBlocks} block(s) in this range are pending tracked deletions — that text is already deleted and hidden from reads; do not delete or rewrite it again)`
         }
       }
+      const held = track ? '' : heldNote(editor.state.doc, range.start, range.end)
       return {
-        output: slice ? slice + note : empty,
+        output: (slice ? slice + note : empty) + held,
         mutated: false,
         summary: placeSummary(
           editor.state.doc,
@@ -212,6 +215,10 @@ export function executeSyncTool(
       }
       if (nodes.length === 0)
         return fail(t('aiSumReplaceContent'), 'html did not parse into any content blocks')
+      // a tracked rewrite keeps the old blocks, struck through, with all they hold
+      const next = inheritBlockFormatting(editor, range.start, range.end, nodes, true)
+      const refusal = track ? null : rewriteRefusal(editor, range.start, range.end, next)
+      if (refusal) return fail(t('aiSumReplaceContent'), refusal)
       // named before the edit: the heading the replaced range starts with, or sits under
       const summary = placeSummary(
         editor.state.doc,

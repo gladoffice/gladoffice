@@ -395,7 +395,11 @@ export function replaceBlockRange(
     } else {
       tr.insert(to, tracked)
       tr.addMark(to, to + inserted, ins.create({ author: track.author, date }))
-      tr.addMark(from, to, del.create({ author: track.author, date }))
+      // text someone else deleted already stays their deletion
+      editor.state.doc.nodesBetween(from, to, (node, pos) => {
+        if (node.isInline && !del.isInSet(node.marks))
+          tr.addMark(pos, pos + node.nodeSize, del.create({ author: track.author, date }))
+      })
     }
     editor.view.dispatch(tr)
     return true

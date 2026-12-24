@@ -30,6 +30,7 @@ import {
 } from '@gladoffice/docs-core/editor/pending-numbering'
 import { ensureDom } from '../dom'
 import { CliError, EXIT } from '../result'
+import { heldMarks } from '@gladoffice/docs-core/ai/held-marks'
 import { PARAGRAPH_MARKUP_KEPT } from '@gladoffice/docs-core/editor/convert/field-refusal'
 import { applySectionEdits, hfState } from './docx-sections'
 import {
@@ -345,6 +346,8 @@ interface BlockSummary {
   truncated?: true
   /** a 3D picture (docs/spec/docs-model3d.md): the GLB's size and the orbit camera */
   model3d?: string
+  /** notes, comments and tracked changes in the block, which replaceBlocks refuses to drop */
+  holds?: string[]
   /** pictures in the block's text: crop_picture / replace_picture take pictureIndex 0 to n-1 */
   pictures?: number
   /** a picture block: its size in px, how text wraps it (insertPicture's names) and its alt text */
@@ -437,7 +440,9 @@ function readableText(
     else if (child.type.name === 'docInlineMath') {
       const latex = formulaLatexOf(child.attrs) || String(child.attrs.text ?? '')
       if (latex) out.add(rev, `$${latex}$`)
-    } else out.add(rev, child.textContent)
+    } else if (child.type.name === 'docNoteRef')
+      out.add(rev, `[${child.attrs.kind} ${child.attrs.id}]`)
+    else out.add(rev, child.textContent)
   })
   return out.text()
 }
@@ -493,6 +498,7 @@ export function describeDocument(
   for (let i = start; i <= Math.min(end, root.childCount - 1); i++) {
     const node = root.child(i)
     const { text, truncated } = clipText(readableText(node, xmlOf), maxChars)
+    const holds = heldMarks([node])
     out.push({
       index: i,
       ...(ids[i] ? { id: ids[i] } : {}),
@@ -509,6 +515,7 @@ export function describeDocument(
       ...(node.type.name === 'docProtected' ? { kind: protectedKind(node.attrs) } : {}),
       ...(node.type.name === 'docTable' ? { table: doc.mods.tableOps.describeTable(node) } : {}),
       ...(node.attrs.model3d ? { model3d: model3dSummary(node.attrs) } : {}),
+      ...(holds.length ? { holds } : {}),
       ...picturesOf(doc, node),
       ...pictureOf(doc, node),
       text,
