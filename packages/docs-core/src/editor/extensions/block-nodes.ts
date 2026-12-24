@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { Editor, Node, type ChainedCommands, type RawCommands } from '@tiptap/core'
+import { Editor, getNodeType, Node, type ChainedCommands, type RawCommands } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import { Plugin, type EditorState, type Transaction } from '@tiptap/pm/state'
 import { ReplaceStep } from '@tiptap/pm/transform'
@@ -114,7 +114,7 @@ function paragraphAttrsOfListItem(node: PmNode): Record<string, unknown> {
     indentFirstLine: _if,
     ...rest
   } = node.attrs
-  return { ...rest, docxIndex: null }
+  return rest
 }
 
 export const DocHeading = Node.create({
@@ -209,6 +209,18 @@ export const DocListItem = Node.create({
   },
   addCommands() {
     return {
+      // TipTap's own keeps the attributes of one block only: over several, each lost what ties
+      // it to the file (its place, its section break)
+      setNode:
+        (typeOrName, attributes = {}) =>
+        ({ state, tr, dispatch }) => {
+          const type = getNodeType(typeOrName, state.schema)
+          const attrs = (node: PmNode) => ({ ...node.attrs, ...attributes })
+          if (dispatch)
+            for (const { $from, $to } of tr.selection.ranges)
+              tr.setBlockType($from.pos, $to.pos, type, attrs)
+          return true
+        },
       /**
        * Word's Enter behavior inside a list: a non-empty item splits
        * into a sibling item (same kind/numId/level, numbering follows), an empty

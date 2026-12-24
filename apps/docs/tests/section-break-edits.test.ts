@@ -1,8 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // A section break held by a paragraph with text stays when that paragraph is restyled, split or
 // joined (docs-source-roundtrip.md, Section breaks stay).
-import { collectRevisions, rejectAllRevisions } from '@gladoffice/docs-core/editor/revisions'
+import {
+  acceptAllRevisions,
+  collectRevisions,
+  rejectAllRevisions,
+} from '@gladoffice/docs-core/editor/revisions'
 import type { Editor } from '@tiptap/core'
+import { Fragment, Slice } from '@tiptap/pm/model'
 import { describe, expect, it } from 'vitest'
 import { after, editAndSave, run, saved } from './helpers/checked-save'
 
@@ -18,6 +23,12 @@ const press = (editor: Editor, key: string) => {
 }
 const caret = (editor: Editor, text: string, offset?: number) =>
   editor.commands.setTextSelection(after(editor, text, offset))
+const select = (editor: Editor, from: string, to: string) =>
+  editor.commands.setTextSelection({ from: after(editor, from, 0), to: after(editor, to) })
+const track = (editor: Editor) => {
+  editor.storage.trackChanges.enabled = true
+  editor.storage.trackChanges.author = 'Me'
+}
 /** the paragraph holding `text` becomes a `type` */
 const restyle = (editor: Editor, text: string, type: string, attrs: object) => {
   const $at = editor.state.doc.resolve(after(editor, text, 0))
@@ -50,6 +61,59 @@ describe('a section break in a paragraph with text', () => {
     const plain = await edited(body(LIST), (editor) => restyle(editor, 'Last', 'docParagraph', {}))
     expect(written(plain)).toEqual(['First', 'Last line§', 'Tail'])
     expect(plain).not.toContain('<w:numPr>')
+  })
+
+  it('stays when several paragraphs are bulleted, and when an item loses its number', async () => {
+    for (const tracked of [false, true]) {
+      const over = await edited(body(), (editor) => {
+        if (tracked) track(editor)
+        select(editor, 'First', 'Last')
+        editor.commands.setNode('docListItem', { kind: 'bullet', numId: '1', ilvl: 0 })
+      })
+      expect(written(over), String(tracked)).toEqual(['First', 'Last line§', 'Tail'])
+      expect(over.match(/<w:numId w:val="1"\/>/g)).toHaveLength(2)
+      const item = await edited(body(LIST), (editor) => {
+        if (tracked) track(editor)
+        caret(editor, 'Last', 0)
+        press(editor, 'Backspace')
+      })
+      expect(written(item), String(tracked)).toEqual(['First', 'Last line§', 'Tail'])
+    }
+  })
+
+  it('stays behind paragraphs pasted at the start of its paragraph or inside it', async () => {
+    for (const tracked of [false, true])
+      for (const [offset, lines] of [
+        [0, ['First', 'P1', 'P2Last line§', 'Tail']],
+        [4, ['First', 'LastP1', 'P2 line§', 'Tail']],
+      ] as const) {
+        const xml = await edited(body(), (editor) => {
+          if (tracked) track(editor)
+          caret(editor, 'Last line', offset)
+          const pasted = ['P1', 'P2'].map((text) =>
+            editor.schema.nodes.docParagraph!.create(null, editor.schema.text(text)),
+          )
+          const slice = new Slice(Fragment.from(pasted), 1, 1)
+          editor.view.dispatch(editor.state.tr.replaceSelection(slice))
+        })
+        expect(written(xml), `${tracked} ${offset}`).toEqual(lines)
+      }
+  })
+
+  it('stays when all its text is struck: Accept All leaves it, and the reopened text can be rejected', async () => {
+    const strike = (editor: Editor) => {
+      track(editor)
+      select(editor, 'Last', 'line')
+      press(editor, 'Backspace')
+    }
+    const accepted = await edited(body(), (editor) => {
+      strike(editor)
+      acceptAllRevisions(editor)
+    })
+    expect(written(accepted)).toEqual(['First', '§', 'Tail'])
+    const struck = await edited(body(), strike)
+    const again = await edited(struck.slice('<w:body>'.length), rejectAllRevisions)
+    expect(written(again)).toEqual(['First', 'Last line§', 'Tail'])
   })
 
   it('goes with the last half of a split', async () => {
@@ -98,10 +162,6 @@ describe('a section break in a paragraph with text', () => {
 
   it('outlives Reject All of what was tracked around it', async () => {
     for (const offset of [0, 9]) {
-      const track = (editor: Editor) => {
-        editor.storage.trackChanges.enabled = true
-        editor.storage.trackChanges.author = 'Me'
-      }
       const xml = await edited(body(), (editor) => {
         track(editor)
         caret(editor, 'Last line', offset)

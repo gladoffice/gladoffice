@@ -374,10 +374,15 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
 - **Section breaks stay.** Word keeps a section's end (`w:sectPr`) in the mark of its last
   paragraph. When that paragraph holds text, the break stays whatever becomes of the paragraph
   but its deletion as a whole: rebuilt properties (a style, a bullet, a list level) take the
-  break over, with a page setup changed in the same session; Enter leaves it on the last half;
-  joined to the paragraph before, the joined paragraph ends the section.
+  break over, with a page setup changed in the same session; Enter or a paste of paragraphs
+  leaves it with the end of the text; joined to the paragraph before, the joined paragraph ends
+  the section. A paragraph whose text is all struck is still opened as text, and Accept leaves it
+  empty rather than taking the section with it.
   (`apps/docs/tests/section-break-edits.test.ts`, `section-layout-edited-block-save.test.ts`)
   - `stays when the paragraph becomes a heading, a list item or plain text again`
+  - `stays when several paragraphs are bulleted, and when an item loses its number`
+  - `stays behind paragraphs pasted at the start of its paragraph or inside it`
+  - `stays when all its text is struck: Accept All leaves it, and the reopened text can be rejected`
   - `goes with the last half of a split`
   - `stays when the paragraph is joined to the one before`
   - `is back in its own paragraph when the join is undone`

@@ -95,7 +95,7 @@ import {
 } from './extensions/tables'
 import { ImageCopyExtension } from './extensions/pictures'
 import { DocProtected } from './extensions/protected-node'
-import { SectionBreakJoin } from './extensions/section-breaks'
+import { SectionBreakKeeper } from './extensions/section-breaks'
 export { clipboardParaAttrs } from './extensions/block-attrs'
 export type { DomSpec } from './extensions/block-attrs'
 export {
@@ -276,7 +276,7 @@ export const editorExtensions = withHtmlInertAttributes([
   NativeTableSupport,
   TableHandle,
   TrackChangesExtension,
-  SectionBreakJoin,
+  SectionBreakKeeper,
   LineFactorExtension,
   ListNumberingExtension,
   AnchorLineExtension,

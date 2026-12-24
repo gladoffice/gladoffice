@@ -405,7 +405,7 @@ export function applyRevisions(
     if (removeText) {
       // a revision covering a block's entire content removes the block itself
       // (Word: rejecting an inserted paragraph deletes the paragraph, not just
-      // its text), unless it is the document's last remaining block
+      // its text), unless it is the document's last remaining block or ends a section
       const $from = state.doc.resolve(r.from)
       const $to = state.doc.resolve(r.to)
       if (
@@ -414,6 +414,7 @@ export function applyRevisions(
         r.from === $from.start() &&
         r.to === $to.end() &&
         $from.depth === 1 &&
+        !$from.parent.attrs.sectionBreak &&
         state.doc.childCount > 1
       ) {
         tr.delete($from.before(), $to.after())
