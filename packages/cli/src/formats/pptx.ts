@@ -26,6 +26,7 @@ import {
   type Slide,
   type SlideElement,
 } from '@gladoffice/pptx-engine'
+import { dropOldContentFrom } from '@gladoffice/ooxml-repair/old-content'
 import {
   elementDurableId,
   listSlideAnimations,
@@ -60,7 +61,8 @@ export async function blankDeck(): Promise<OpenedPptx> {
   return openPptx(await createBlankPptx())
 }
 
-export function saveDeck(opened: OpenedPptx): Promise<Uint8Array> {
+export async function saveDeck(opened: OpenedPptx): Promise<Uint8Array> {
+  await dropOldContentFrom(opened.archive.entries, 'pptx')
   return savePptx(opened)
 }
 

@@ -3,6 +3,7 @@
 // must read that part exactly (docs/spec/editors/spreadsheet.md, Canonical parts). A plain
 // save and a format-only save go through the namespace-aware writers, as before the
 // canonical reader; a part stored twice in different letter case refuses every save.
+import { readFileSync } from 'node:fs'
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import { formulaResultsRemoved, SAVE_OPERATIONS } from '../src/gateway/formula-results'
@@ -122,6 +123,30 @@ const CASES: Record<string, (parts: Map<string, string>) => void> = {
   'package relationships that name no workbook': (all) =>
     all.set('_rels/.rels', `<Relationships xmlns="${PACKAGE}"></Relationships>`),
 }
+
+describe('what the file tells of its content as last saved', () => {
+  it('a changed save drops the thumbnail and the title lists, a plain one none', async () => {
+    const source = readFileSync(
+      new URL('../../ooxml-repair/tests/fixtures/old-content.xlsx', import.meta.url),
+    )
+    const on = (edits: CellEdit[]) => edits.map((edit) => ({ ...edit, sheetName: 'Visible' }))
+    const text = async (bytes: Buffer) => {
+      const { files } = await JSZip.loadAsync(bytes)
+      return (await Promise.all(Object.values(files).map((f) => f.async('string')))).join('\n')
+    }
+    const kept = await text((await save(source, plain)).buffer)
+    for (const edits of [bold, value]) {
+      const saved = await save(source, on(edits))
+      const out = await text(saved.buffer)
+      expect(out).toContain('<Company>Acme Corp</Company>')
+      expect(saved.removedEntries).toContain('docProps/thumbnail.jpeg')
+      for (const old of ['OLD-THUMBNAIL', 'OLD-TITLE', 'OLD-LINK']) {
+        expect(kept, old).toContain(old)
+        expect(out, old).not.toContain(old)
+      }
+    }
+  })
+})
 
 describe('a save refuses a part only when it writes values', () => {
   for (const [name, change] of Object.entries(CASES)) {

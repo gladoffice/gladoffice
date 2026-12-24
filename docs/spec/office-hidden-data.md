@@ -29,12 +29,22 @@ loaded on use only (never in an editor's first open):
   no longer names (a picture or embedded file in an accepted deletion or a removed hidden run,
   a cleared cell's hyperlink) goes, and with it the part it pointed to; a SmartArt drawing
   goes when its diagram's data part went (the data part names it). The package thumbnail
-  (`docProps/thumbnail.*`, a picture of the first page as last saved) goes whenever anything
-  is removed, since it can show what was removed. An XML part in UTF-16 is read like any other
+  (`docProps/thumbnail.*`, a picture of the first page as last saved) and `app.xml`'s lists of
+  titles and links go whenever anything is removed, since they can show what was removed. An XML part in UTF-16 is read like any other
   and written back as UTF-8 when changed. The same bytes come back when nothing was chosen or
   found.
 - `HIDDEN_DATA_DEFAULTS`: the categories ticked by default (only those that change nothing
   the reader sees): `properties`, `personal-info`, `picture-metadata`.
+
+## Every changed save
+
+Office writes parts that tell of the content beside it, and no other writer keeps them up to
+date: the thumbnail, and in `app.xml` the titles (`TitlesOfParts` with `HeadingPairs`: slide
+titles, sheet names, Word's headings) and the links (`HLinks`). After an edit they still hold
+what was there before, a deleted slide's title or a renamed client, and nobody sees it. So a
+save that changed anything drops them (`dropOldContent`, `@gladoffice/ooxml-repair/old-content`):
+Docs, Sheets, Slides, and the CLI's and MCP's edits. Office writes them again on its own next
+save. A save that changed nothing gives back the file's own bytes, with them.
 
 ## Categories
 
@@ -172,6 +182,15 @@ the package; each test unzips the result and searches every part):
 `packages/cli/tests/hidden-data.test.ts`: `inspect reports the categories as JSON`,
 `clean writes a file without the chosen categories that reopens`, `clean refuses an unknown
 category`, `inspect names a TIFF picture's XMP and clean blanks it`.
+
+Every changed save: `packages/ooxml-repair/tests/old-content.test.ts`; `a changed save drops the
+old thumbnail and slide titles, an unchanged one keeps every part`
+(`packages/pptx-artboard/tests/doc-info.test.ts`); `a changed save drops the old thumbnail and
+title lists, an unchanged one is the same file` (`apps/docs/tests/doc-info-save.test.ts`); `a
+changed save drops the thumbnail and the title lists, a plain one none`
+(`packages/xlsx-gateway/tests/non-value-saves.test.ts`); `an edit leaves nothing of the content
+as last saved`
+(`packages/cli/tests/hidden-data.test.ts`).
 
 E2E (`e2e/web/office-hidden-data.spec.ts`, Chromium): `Docs inspects and removes hidden
 data`, `Sheets inspects and removes hidden data`, `Slides inspects and removes hidden data`.

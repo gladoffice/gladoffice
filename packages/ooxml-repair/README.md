@@ -33,6 +33,10 @@ and Slides and the CLI's `inspect` and `clean`
 flip that set it upright, with the bytes marked orientation 1 (Docs' `insert_picture`, the
 CLI).
 
+`./old-content` (`src/old-content.ts`): `dropOldContent` and `dropOldContentFrom` (parts in a
+`Map`), which every save that changed something calls: the thumbnail and `app.xml`'s lists of
+titles and links go.
+
 `./xml` (`src/xml.ts`): the light XML tree the repairs edit parts with (`parse`,
 `serialize`, `child`, `attr`, `setAttr`, `removeAttr`, `make`, `insertChild`); a part keeps
 its bytes until an edit touches it. Slides' Set Up Slide Show settings use it

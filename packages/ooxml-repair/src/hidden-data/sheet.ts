@@ -3,14 +3,7 @@
 // hidden sheets, hidden rows and columns, linked workbooks.
 import { shiftFormula } from '../formula-shift'
 import { attr, children, make, removeAttr, serialize, setAttr, touch, type El } from '../xml'
-import {
-  dropPartTitles,
-  dropUnnamedPeople,
-  externalRels,
-  found,
-  named,
-  type Handler,
-} from './common'
+import { dropUnnamedPeople, externalRels, found, named, type Handler } from './common'
 import { decode, localName, removeEl, textOf, type Pkg } from './pkg'
 
 interface Sheet {
@@ -320,7 +313,6 @@ export const hiddenSheets: Handler = {
     dropCaches(pkg)
     blankStrings(pkg, strings)
     dropCalcChain(pkg)
-    dropPartTitles(pkg)
     dropUnnamedPeople(
       pkg,
       personLists(pkg),

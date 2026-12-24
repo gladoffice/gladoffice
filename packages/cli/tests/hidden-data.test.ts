@@ -86,6 +86,28 @@ describe('gladoffice inspect and clean', () => {
     expect(readFileSync(docm).length).toBeGreaterThan(0)
   })
 
+  it.each([
+    ['docx', 'docs', { op: 'insert_content', afterBlockIndex: 0, html: '<p>New</p>' }],
+    ['xlsx', 'sheet', { op: 'setCell', sheet: 'Visible', address: 'F9', value: 1 }],
+    ['pptx', 'slides', { op: 'setNotes', target: { slide: 0 }, text: 'New' }],
+  ])(
+    'an edit leaves nothing of the content as last saved (%s)',
+    async (ext, domain, op) => {
+      const path = copy(`old-content.${ext}`)
+      const ops = `${path}.ops.json`
+      writeFileSync(ops, JSON.stringify([op]))
+      const r = await run([domain, 'apply', path, '--ops', ops, '--json'])
+      expect(r.code, r.stdout + r.stderr).toBe(0)
+      const parts = Object.entries(unzipSync(readFileSync(path)))
+      for (const old of ['OLD-'])
+        expect(
+          parts.filter(([, b]) => Buffer.from(b).includes(old)).map(([name]) => name),
+          old,
+        ).toEqual([])
+    },
+    60000,
+  )
+
   it('clean refuses an unknown category', async () => {
     const path = copy('hidden-data.pptx')
     const before = readFileSync(path)

@@ -19,7 +19,8 @@
     "./doc-info-op": "./src/doc-info-op.ts",
     "./xml": "./src/xml.ts",
     "./formula-shift": "./src/formula-shift.ts",
-    "./opc": "./src/opc.ts"
+    "./opc": "./src/opc.ts",
+    "./old-content": "./src/old-content.ts"
   },
   "scripts": {
     "generate": "node tools/gen-order.mjs",

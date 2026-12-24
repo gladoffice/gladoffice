@@ -152,7 +152,6 @@ export const macros: Handler = {
   },
 }
 
-/** `app.xml`'s lists of parts (sheet names, slide titles), dropped when parts went. */
 /**
  * After comments went with their sheet or slide: the entries of the people or author `lists`
  * that no comment left in `commentParts` names (by `refs`, matched to an entry's `id`) go, and
@@ -177,14 +176,6 @@ export function dropUnnamedPeople(
     if (gone.length === entries.length) pkg.remove(list)
     else for (const el of gone) removeEl(el)
   }
-}
-
-export function dropPartTitles(pkg: Pkg): void {
-  const app = pkg.targets('', 'extended-properties')[0]
-  const root = app ? pkg.xml(app) : null
-  if (!root) return
-  for (const el of children(root))
-    if (localName(el) === 'TitlesOfParts' || localName(el) === 'HeadingPairs') removeEl(el)
 }
 
 /** Elements anywhere under `root` with one of the local names. */

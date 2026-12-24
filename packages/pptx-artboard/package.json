@@ -22,6 +22,7 @@
     "@gladoffice/artboard": "*",
     "@gladoffice/fonts": "*",
     "@gladoffice/music-core": "*",
+    "@gladoffice/ooxml-repair": "*",
     "@gladoffice/platform": "*",
     "@gladoffice/pptx-engine": "*",
     "@gladoffice/pptx-render": "*",
@@ -29,7 +30,6 @@
     "fast-xml-parser": "^5.3.4"
   },
   "devDependencies": {
-    "@gladoffice/ooxml-repair": "*",
     "typescript": "~6.0.3",
     "vitest": "^4.1.12"
   },

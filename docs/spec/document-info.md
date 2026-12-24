@@ -53,8 +53,9 @@ part of Info and are never changed by it.
   exactly `info` as its Info. The same bytes come back when the package already holds it, so
   an unchanged document stays byte-identical. Otherwise only `core.xml` and `app.xml` change
   (an element's text is replaced, a missing element is added, an emptied field's element is
-  removed); a missing part is added with its package relationship and content type. Every
-  other part keeps its bytes, through the hidden-data package (`Pkg`) and the Office repair.
+  removed); a missing part is added with its package relationship and content type. The
+  thumbnail and `app.xml`'s lists of titles and links go, as on every changed save
+  (office-hidden-data.md, Every changed save). Every other part keeps its bytes, through the hidden-data package (`Pkg`) and the Office repair.
   Characters XML cannot hold (`unwritable`) are dropped from every value, and a CR is written
   as `&#13;`, so a CR LF reads back as it was written.
 

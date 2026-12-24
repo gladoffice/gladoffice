@@ -5,8 +5,9 @@
 import { unzipSync, zipSync } from 'fflate'
 import { repairPackage } from '../index'
 import { entryTimes } from '../zip'
+import { dropContentLists } from '../old-content'
 import { resolveTarget, type Kind } from '../package'
-import { attr, children, localName, parse, serialize, touch, walk, type El } from '../xml'
+import { attr, children, localName, parse, removeEl, serialize, touch, walk, type El } from '../xml'
 import { itemText, type HiddenItem } from './types'
 
 const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
@@ -78,16 +79,8 @@ const CARRIERS = new Set([
 /** Containers that go when their last child went. */
 const EMPTY_GOES = new Set(['externalReferences', 'extLst', 'controls', 'oleObjects'])
 
-export { decode, localName, textOf } from '../xml'
+export { decode, localName, removeEl, textOf } from '../xml'
 const relType = (type: string) => type.slice(type.lastIndexOf('/') + 1)
-
-export function removeEl(el: El): void {
-  const parent = el.parent
-  if (!parent) return
-  const i = parent.kids.indexOf(el)
-  if (i >= 0) parent.kids.splice(i, 1)
-  touch(parent)
-}
 
 /** Replace `el` by its children. */
 export function unwrap(el: El): void {
@@ -306,8 +299,11 @@ export class Pkg {
     for (const [name, bytes] of [...this.written])
       if (this.has(name) && /\.(xml|vml)$/i.test(name))
         this.dropUnnamed(name, new TextDecoder().decode(bytes))
-    // a picture of the first page as last saved: it can show what was just removed
+    // a picture of the first page as last saved, and the lists of its titles and links: they
+    // can show what was just removed
     for (const part of this.targets('', 'thumbnail')) this.remove(part)
+    const app = this.xml(this.targets('', 'extended-properties')[0] ?? '')
+    if (app) dropContentLists(app)
     this.tidy()
     // a zip time outside 1980-2099 (a broken writer's) cannot be written back
     const zipTime = (d: Date | undefined) =>

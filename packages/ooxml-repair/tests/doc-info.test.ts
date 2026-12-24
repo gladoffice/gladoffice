@@ -71,7 +71,9 @@ describe('document Info', () => {
     const changed = Object.keys(after).filter(
       (name) => strFromU8(after[name]!) !== strFromU8(before[name]!),
     )
-    expect(changed).toEqual(['docProps/core.xml'])
+    // Word's title list repeats the old title, so app.xml's lists of the content go
+    expect(changed).toEqual(['docProps/core.xml', 'docProps/app.xml'])
+    expect(text(out, 'docProps/app.xml')).not.toContain('TitlesOfParts')
     // the fields Info does not hold stay
     expect(text(out, 'docProps/core.xml')).toContain(
       '<cp:lastModifiedBy>John Roe</cp:lastModifiedBy>',

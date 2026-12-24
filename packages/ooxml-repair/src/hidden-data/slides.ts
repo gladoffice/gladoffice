@@ -2,7 +2,7 @@
 // PowerPoint's categories (docs/spec/office-hidden-data.md): comments (classic and
 // modern), hidden slides, speaker notes.
 import { attr } from '../xml'
-import { dropPartTitles, dropUnnamedPeople, found, named, type Handler } from './common'
+import { dropUnnamedPeople, found, named, type Handler } from './common'
 import { removeEl, textOf, type Pkg } from './pkg'
 import type { HiddenItem } from './types'
 
@@ -72,7 +72,6 @@ export const hiddenSlides: Handler = {
     // sections name slides by id (the slide list's own entries go with their relationship)
     for (const el of named(pkg.xml(pkg.main), 'sldId'))
       if (el.name !== 'p:sldId' && ids.has(attr(el, 'id') ?? '')) removeEl(el)
-    dropPartTitles(pkg)
     dropUnnamedPeople(
       pkg,
       authorLists(pkg),

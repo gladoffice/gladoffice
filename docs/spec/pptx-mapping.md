@@ -545,7 +545,8 @@ everything Slides does not change keeps its bytes. Every attribute the engine re
 patches is found in either quote style (XML allows both): comments, animations, layout
 and master names, placeholders, header and footer switches, colours, pasted relationships
 and offsets, content types. Acceptance: `comments, animations, layout and master names,
-colours and footers read the same in either quote style`.
+colours and footers read the same in either quote style`. The thumbnail and `app.xml`'s lists of
+titles and links go once the deck changed (office-hidden-data.md, Every changed save).
 
 Export › PowerPoint (and the workspace control's `exportAs('pptx')`) of such a deck writes
 through the same save onto the package, so what the editor shows but cannot edit (a
