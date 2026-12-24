@@ -269,7 +269,8 @@ test('Docs paste from Word keeps its pictures and cell borders', async ({ page }
   })
   const pictures = content.locator('img[src^="data:image/png"]')
   await expect(pictures).toHaveCount(2)
-  await expect(content.locator('td img')).toHaveCount(1)
+  // ProseMirror puts empty images of its own on both sides of a picture alone in its line
+  await expect(content.locator('td img:not(.ProseMirror-separator)')).toHaveCount(1)
   await expect
     .poll(() =>
       pictures.evaluateAll((all) =>
