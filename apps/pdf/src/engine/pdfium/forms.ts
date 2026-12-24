@@ -9,7 +9,7 @@ import { ANNOT, newAnnotName } from './annots';
 import { defaultAppearance } from './annot-fields';
 import type { Base14 } from './objects';
 import { appearanceOf, drawnFully, noteUndrawnText } from './undrawn-text';
-import { formattedNumber } from '../forms/number-format';
+import { formattedNumber, typedNumber } from '../forms/number-format';
 
 export const FIELD = {
   UNKNOWN: 0,
@@ -562,6 +562,16 @@ function redrawField(doc: PdfDocument, pageIndex: number, annot: number, typed: 
   const shared = field && m.FPDFAnnot_GetFormControlCount(doc.form, annot) > 1;
   for (const widget of shared ? widgetsOf(doc, field) : [{ annot, pageIndex }])
     drawField(doc, widget.pageIndex, widget.annot, typed);
+}
+
+/** `value` as typed into a text field: see `typedNumber`. One that is not changed stays. */
+export function typedValue<T>(doc: PdfDocument, pageIndex: number, index: number, value: T) {
+  return withWidget(doc, pageIndex, index, (annot) => {
+    const field = readField(doc, annot, index);
+    if (typeof value !== 'string' || field.type !== FIELD.TEXTFIELD || value === field.value)
+      return value;
+    return typedNumber(value, fieldScript(doc, annot, AACTION.FORMAT));
+  });
 }
 
 /**

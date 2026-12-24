@@ -10,6 +10,7 @@ import {
   readFields,
   resetFields,
   setFieldValue,
+  typedValue,
   updateField,
   type FieldPatch,
   type FieldSpec,
@@ -245,9 +246,10 @@ async function applyFieldValue(
       const target = readFields(doc, pageIndex).find((item) => item.index === index);
       if (!target || target.name !== field.name || target.type !== field.type || target.readOnly)
         throw new DocumentOpCancelled();
-      if (!captured.formScripts) setFieldValue(doc, pageIndex, index, value);
+      const typed = typedValue(doc, pageIndex, index, value);
+      if (!captured.formScripts) setFieldValue(doc, pageIndex, index, typed);
       else {
-        outcome = await commitFieldValue(doc, pageIndex, index, value, getFormScriptRunner());
+        outcome = await commitFieldValue(doc, pageIndex, index, typed, getFormScriptRunner());
         if (!outcome.accepted) throw new DocumentOpCancelled();
       }
     },
