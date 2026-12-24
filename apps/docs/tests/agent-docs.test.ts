@@ -850,7 +850,7 @@ describe('partial selection: context markers and replace_selection', () => {
   })
 
   const note = { type: 'docNoteRef', attrs: { kind: 'footnote', id: '2', num: 1 } }
-  const marked = (value: string, type: string, attrs: object) => ({
+  const marked = (value: string, type: string, attrs: Record<string, unknown>) => ({
     ...text(value),
     marks: [{ type, attrs }],
   })
