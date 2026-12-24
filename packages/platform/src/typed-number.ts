@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The numbers of the chart tables, read and shown as Settings › Region writes them
 // (docs/spec/shell.md, Settings › Region). Sheets reads its cells with region-number.ts alone.
-import { asciiDigits } from '@gladoffice/i18n/digits'
+import { asciiDigits } from './digits'
 import { region } from './region'
 import {
   readAmount,

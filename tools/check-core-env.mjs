@@ -112,6 +112,7 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/platform/composed-text',
   '@gladoffice/platform/escape',
   '@gladoffice/platform/cut-text',
+  '@gladoffice/platform/digits',
   '@gladoffice/platform/expression',
   '@gladoffice/platform/part-path',
   '@gladoffice/platform/sha256',

@@ -4538,7 +4538,7 @@ the Inter Latin slice, once, before their CSS`.
   Docs' length fields follow its measurement-unit preference. A typed number may be in ASCII,
   full-width, Arabic-Indic, Persian, Devanagari or Thai digits, with a point, a comma, their
   full-width forms or the Arabic decimal mark (U+066B) before the decimals; one reader
-  (`typedNumber`, `@gladoffice/i18n/digits`) serves the unit parser, the status bar's zoom and
+  (`typedNumber`, `@gladoffice/platform/digits`) serves the unit parser, the status bar's zoom and
   the page and preview-size fields, and typed dates share its digits. Acceptance:
   `full-width, Arabic-Indic and Persian digits and decimal marks read as numbers`
   (`packages/ui/tests/units.test.ts`). One helper parses, converts

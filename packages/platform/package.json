@@ -45,6 +45,7 @@
     "./json-lines": "./src/json-lines.ts",
     "./escape": "./src/escape.ts",
     "./cut-text": "./src/cut-text.ts",
+    "./digits": "./src/digits.ts",
     "./css-loads": "./src/css-loads.ts",
     "./font-loads": "./src/font-loads.ts",
     "./file-stem": "./src/file-stem.ts",
@@ -110,7 +111,6 @@
   "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0",
   "dependencies": {
     "@gladoffice/agent-core": "*",
-    "@gladoffice/i18n": "*",
     "@gladoffice/zip-gate": "*",
     "fflate": "^0.8.3"
   }

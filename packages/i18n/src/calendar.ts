@@ -4,7 +4,7 @@
 // (docs/spec/shell.md, Dates are a shared field; the Calendar viewer's month view). An ISO
 // date is `YYYY-MM-DD`, a calendar day: the ISO helpers count in UTC, so no time zone's
 // skipped or doubled day and no year below 100 (which `new Date(y, …)` reads as 19yy) moves it.
-import { asciiDigits } from './digits'
+import { asciiDigits } from '@gladoffice/platform/digits'
 
 /** The language's first day of the week: 1 Monday … 7 Sunday (Intl week info; Monday if unknown). */
 export function firstWeekday(lang: string): number {
