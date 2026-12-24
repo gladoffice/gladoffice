@@ -83,6 +83,26 @@ describe('pictures in cells', () => {
     expect(parts.get('[Content_Types].xml')).toContain('Extension="png"')
   })
 
+  it('a formula over it takes its bytes, and is written', async () => {
+    for (const value of ['#VALUE!', null]) {
+      const edit = { ...cell('Main', 29, 0, value), cell: { value, formula: '1+"a"' } }
+      const after = await saved(bytes, { edits: [edit] })
+      expect(await words(after)).not.toContain('TKfirstKT')
+      expect((await partsOf(after)).get(SHEET)).toMatch(/<c r="A30"[^>]*><f>1\+/)
+    }
+  })
+
+  it('a cell that names its picture before its address counts', async () => {
+    const turned = await withText(
+      bytes,
+      SHEET,
+      /<c r="A30"([^>]*?) vm="1"/,
+      '<c vm="1" r="A30" t="e"',
+    )
+    expect(await words(await saved(turned, { edits: [clear(1)] }))).toContain('TKfirstKT')
+    expect(await words(await saved(turned, { edits: [clear(29)] }))).not.toContain('TKfirstKT')
+  })
+
   it('a save that leaves the cell keeps the picture and rewrites none of its parts', async () => {
     const [old, parts] = [
       await partsOf(bytes),

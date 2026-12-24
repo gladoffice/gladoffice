@@ -5,14 +5,8 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { afterAll, expect, it } from 'vitest'
-import {
-  assembleWithJsZip,
-  createBufferEntrySource,
-  planCellEditsToXlsx,
-} from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import type { WorkbookFile, WorkbookSaveRequest } from '../src/shared/desktop-api'
-import { createEditJournal, recordSetRangeValues, toSaveEdits } from '../src/renderer/edit-journal'
 import { workbookMetadata } from '../src/web/bridge'
 import { changesValues, withoutFormulaValues } from '../src/web/formula-results'
 import { parts, save, saveRequest } from './helpers/browser-save'
@@ -34,14 +28,14 @@ const cleared = (sheetId: string, row: number, column: number) => ({
 })
 
 async function saved(
-  file: string | Uint8Array,
+  file: string,
   request: (
     sheet: Sheet,
     meta: WorkbookFile,
   ) => Partial<Record<keyof WorkbookSaveRequest, unknown>>,
 ): Promise<Record<string, Uint8Array>> {
-  const bytes = typeof file === 'string' ? new Uint8Array(fs.readFileSync(file)) : file
-  const name = typeof file === 'string' ? path.basename(file) : 'made.xlsx'
+  const bytes = new Uint8Array(fs.readFileSync(file))
+  const name = path.basename(file)
   const raw = await client.open<Record<string, unknown>>(bytes, name, 'en')
   const meta = await workbookMetadata(raw, { id: name, name, bytes })
   try {
@@ -137,49 +131,4 @@ it('Refresh on a pivot table drops the records of deleted source rows (X8)', asy
   const after = await saved(PIVOT, () => ({ pivotCacheRefreshPaths: [cache] }))
   const records = Buffer.from(after['xl/pivotCache/pivotCacheRecords1.xml']!).toString()
   expect(records).toMatch(/<pivotCacheRecords\b[^>]* count="0"\/>$/)
-})
-
-it('a picture in a cell goes with the cleared cell, and Undo before the save keeps it', async () => {
-  const marked = fs.readFileSync(MARKED)
-  const none = Array.from({ length: 26 }, () => undefined)
-  type Rest =
-    Parameters<typeof planCellEditsToXlsx> extends [unknown, unknown, ...infer R] ? R : never
-  const added = [
-    {
-      sheetName: 'Main',
-      row: 29,
-      column: 0,
-      mediaType: 'image/png' as const,
-      base64: Buffer.from('TKcellpictureKT').toString('base64'),
-    },
-  ]
-  const rest = [...none.slice(0, 25), added] as unknown as Rest
-  const plan = await planCellEditsToXlsx(await createBufferEntrySource(marked), [], ...rest)
-  const bytes = new Uint8Array((await assembleWithJsZip(marked, plan)).buffer)
-  const raw = await client.open<{ sessionId: string; sheets: { id: string }[] }>(
-    bytes,
-    'p.xlsx',
-    'en',
-  )
-  const range = { startRow: 29, endRow: 29, startColumn: 0, endColumn: 0 }
-  const sheetId = raw.sheets[0]!.id
-  const read = await client.readRange<{ cells: { value: unknown }[] }>({
-    sessionId: raw.sessionId,
-    sheetId,
-    range,
-  })
-  await client.close(raw.sessionId)
-  const edits = async (...values: unknown[]) => {
-    const journal = createEditJournal()
-    for (const v of values) recordSetRangeValues(journal, 'sheet', { 29: { 0: { v } } })
-    return words(
-      await saved(bytes, (sheet) => ({
-        edits: toSaveEdits(journal).map((edit) => ({ ...edit, sheetId: sheet('Main') })),
-      })),
-    )
-  }
-  expect(await edits(null)).not.toContain('TKcellpictureKT')
-  const undone = await edits(null, read.cells[0]!.value)
-  expect(undone).toContain('TKcellpictureKT')
-  expect(undone).toMatch(/<c r="A30"[^>]* vm="1"/)
 })

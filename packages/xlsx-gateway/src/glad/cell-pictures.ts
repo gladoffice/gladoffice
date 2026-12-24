@@ -12,7 +12,7 @@ import {
 import type { SavePackage } from './save-parts'
 
 /** What a cell names its picture by: the number of its record (`vm="1`), or the name WPS gave it. */
-export const CELL_PICTURE = /<(?:\w+:)?c\s[^>]*?\s(vm="\d+)|DISPIMG\((?:"|&quot;|&#34;)([^"&]+)/g
+export const CELL_PICTURE = /<(?:\w+:)?c\b[^>]*?\s(vm="\d+)|DISPIMG\((?:"|&quot;|&#34;)([^"&]+)/g
 /** One transparent pixel. */
 const BLANK =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgAAIAAAUAAXpeqz8AAAAASUVORK5CYII='

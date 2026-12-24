@@ -589,6 +589,8 @@ export function installJournalListener(deps: JournalListenerDeps) {
               params.subUnitId,
               params.cellValue,
               sharedFormulaResolverFor(runtime, params.subUnitId),
+              params,
+              isUndo(params) ? topStep()?.redoMutations.map((one) => one.params) : undefined,
             )
     if (recorded.length === 0) return
     setPendingEdits(journalSize(state.editJournal))

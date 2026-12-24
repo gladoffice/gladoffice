@@ -54,6 +54,32 @@ import {
   toSaveStructuralOps,
 } from '../src/renderer/edit-journal'
 
+describe('Undo of the first value a cell got', () => {
+  const at = (cell: object | null) => ({ 2: { 1: cell } })
+  const undone = { v: 'file', f: null, p: null, t: null }
+
+  it('gives the cell back to the file, and still reports it as changed', () => {
+    const journal = createEditJournal()
+    const typed = { cellValue: at({ v: 'x' }) }
+    recordSetRangeValues(journal, 's', typed.cellValue, undefined, typed)
+    const [entry] = recordSetRangeValues(journal, 's', at(undone), undefined, {}, [typed])
+    expect(entry).toMatchObject({ hasValue: true, value: 'file' })
+    expect(toSaveEdits(journal)).toEqual([])
+  })
+
+  it('of a later value, or of one a save has written, is an edit', () => {
+    const [first, second] = [{}, {}]
+    const journal = createEditJournal()
+    recordSetRangeValues(journal, 's', at({ v: 'x' }), undefined, first)
+    recordSetRangeValues(journal, 's', at({ v: 'y' }), undefined, second)
+    recordSetRangeValues(journal, 's', at({ ...undone, v: 'x' }), undefined, {}, [second])
+    expect(toSaveEdits(journal)).toMatchObject([{ writeValue: true, value: 'x' }])
+    const saved = createEditJournal()
+    recordSetRangeValues(saved, 's', at(undone), undefined, {}, [first])
+    expect(toSaveEdits(saved)).toMatchObject([{ writeValue: true, value: 'file' }])
+  })
+})
+
 describe('bulk constant-fill journal', () => {
   it('stores a whole-column fill as one save entry', () => {
     const journal = createEditJournal()
