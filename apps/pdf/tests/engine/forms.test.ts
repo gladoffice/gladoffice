@@ -6,6 +6,7 @@ import {
   deleteField,
   FIELD,
   FIELD_FLAG,
+  type FieldType,
   flattenForms,
   readFields,
   resetFields,
@@ -16,6 +17,7 @@ import { exportXfdf, importXfdf, parseXfdfValues } from '@/engine/forms/xfdf';
 import { extractPageText } from '@/engine/pdfium/text';
 import { renderPage } from '@/engine/pdfium/render';
 import { makeFixture } from './helpers/fixtures';
+import { buildClassicPdf } from './text/pdfFixtures';
 import { readFileSync } from 'node:fs';
 import { readUtf16 } from '@/engine/pdfium/memory';
 import { encryptDocument, isEncrypted } from '@/engine/pdfium/security';
@@ -269,6 +271,88 @@ describe('forms engine', () => {
       importXfdf(doc, xml);
       expect(checked()).toEqual([choice]);
     }
+    doc.dispose();
+  });
+
+  it('buttons whose values stand in /Opt can be ticked, and XFDF fills them by state or by value', async () => {
+    const button = (num: number, parent: number, state: string) => ({
+      num,
+      body: `<< /Type /Annot /Subtype /Widget /P 3 0 R /Parent ${parent} 0 R /AS /Off /Rect [20 ${num * 20} 40 ${num * 20 + 15}] /AP << /N << /${state} 9 0 R /Off 9 0 R >> >> >>`,
+    });
+    const group = (num: number, flags: number, name: string, opt: string, kids: string) => ({
+      num,
+      body: `<< /FT /Btn /Ff ${flags} /T (${name}) /V /Off /Opt [${opt}] /Kids [${kids}] >>`,
+    });
+    const bytes = buildClassicPdf(
+      [
+        {
+          num: 1,
+          body: '<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [10 0 R 20 0 R] >> >>',
+        },
+        { num: 2, body: '<< /Type /Pages /Kids [3 0 R] /Count 1 >>' },
+        {
+          num: 3,
+          body: '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 600] /Annots [11 0 R 12 0 R 21 0 R 22 0 R] >>',
+        },
+        {
+          num: 9,
+          body: '<< /Type /XObject /Subtype /Form /BBox [0 0 20 15] /Length 0 >>\nstream\n\nendstream',
+        },
+        group(10, 49152, 'colour', '(Red) <FEFF00470072006F00DF>', '11 0 R 12 0 R'),
+        button(11, 10, '0'),
+        button(12, 10, '1'),
+        group(20, 0, 'size', '(Small) (Large)', '21 0 R 22 0 R'),
+        button(21, 20, '0'),
+        button(22, 20, '1'),
+      ],
+      1,
+    );
+    let doc = await PdfDocument.open(bytes);
+    const ticked = () => readFields(doc, 0).flatMap((f, i) => (f.checked ? [i] : []));
+    const buttons = ['colour Red', 'colour Groß', 'size Small', 'size Large'];
+    for (const [index, button] of buttons.entries()) {
+      const [name, value] = button.split(' ');
+      setFieldValue(doc, 0, index, true);
+      const xml = exportXfdf(doc);
+      doc = await reopen(doc);
+      expect(ticked()).toEqual([index]);
+      setFieldValue(doc, 0, index, false);
+      expect(ticked()).toEqual([]);
+      importXfdf(doc, xml);
+      expect(ticked()).toEqual([index]);
+      setFieldValue(doc, 0, index, false);
+      importXfdf(doc, `<xfdf><field name="${name}"><value>${value}</value></field></xfdf>`);
+      expect(ticked()).toEqual([index]);
+      importXfdf(doc, `<xfdf><field name="${name}"><value>Off</value></field></xfdf>`);
+      expect(ticked()).toEqual([]);
+    }
+    doc.dispose();
+  });
+
+  it('XFDF ticks a check box by any word for on, and counts only the fields it filled', async () => {
+    const doc = await PdfDocument.open(await makeFixture('blank'));
+    const add = (type: FieldType, name: string, exportValue?: string) =>
+      createField(doc, 0, {
+        type,
+        rect: { left: 72, bottom: 600, right: 86, top: 614 },
+        name,
+        exportValue,
+      });
+    add(FIELD.CHECKBOX, 'agree');
+    add(FIELD.PUSHBUTTON, 'print');
+    add(FIELD.RADIOBUTTON, 'color', 'Red');
+    add(FIELD.RADIOBUTTON, 'color', 'Blue');
+    const fill = (name: string, value: string) =>
+      importXfdf(doc, `<xfdf><field name="${name}"><value>${value}</value></field></xfdf>`).applied;
+    const checked = () => readFields(doc, 0).map((f) => !!f.checked);
+    for (const on of ['Yes', 'On', '1', 'true']) {
+      expect([fill('agree', on), checked()[0]]).toEqual([1, true]);
+      expect([fill('agree', 'Off'), checked()[0]]).toEqual([1, false]);
+    }
+    expect(fill('print', 'x')).toBe(0);
+    expect(fill('color', 'Blue')).toBe(2);
+    // a value that no button has changes nothing
+    expect([fill('color', 'Green'), checked()[3]]).toEqual([0, true]);
     doc.dispose();
   });
 

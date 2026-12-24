@@ -4,6 +4,7 @@ import type { PdfDocument } from '../pdfium/document';
 import {
   allFields,
   FIELD,
+  isButtonValue,
   optionReader,
   setFieldValue,
   storedValue,
@@ -66,22 +67,30 @@ export function importXfdf(doc: PdfDocument, xml: string): XfdfImportResult {
     }
     const first = vals[0] ?? '';
     const buttons = matches.filter(({ field }) => isButton(field));
-    const on = buttons.filter(({ field }) => (field.exportValue || 'Yes') === first);
+    const off = !first || first === 'Off';
+    let on = buttons.filter((b) => !off && isButtonValue(doc, b.pageIndex, b.field.index, first));
     // a check box is also ticked by a name of its own for "on", as another program gives it
-    if (!on.length && first && first !== 'Off')
-      on.push(...buttons.filter(({ field }) => field.type === FIELD.CHECKBOX));
-    // off goes first: it is the whole group's value
-    for (const { pageIndex, field } of buttons) setFieldValue(doc, pageIndex, field.index, false);
-    for (const { pageIndex, field } of on) setFieldValue(doc, pageIndex, field.index, true);
+    const states = new Set(buttons.map(({ field }) => field.exportValue));
+    if (!off && !on.length && states.size === 1 && buttons[0]!.field.type === FIELD.CHECKBOX)
+      on = buttons;
+    if (off || on.length) {
+      // off goes first: it is the whole group's value
+      for (const { pageIndex, field } of buttons) setFieldValue(doc, pageIndex, field.index, false);
+      for (const { pageIndex, field } of on) setFieldValue(doc, pageIndex, field.index, true);
+      result.applied += buttons.length;
+    }
     for (const { pageIndex, field } of matches) {
+      if (isButton(field) || field.type === FIELD.PUSHBUTTON || field.type === FIELD.SIGNATURE)
+        continue;
       if (field.type === FIELD.LISTBOX) {
         const options = stored(pageIndex, field.index);
         const labels = field.options!.map((o) => o.label);
         const label = (value: string) => labels[options.indexOf(value)] ?? value;
-        setFieldValue(doc, pageIndex, field.index, vals.map(label));
-      } else if (field.type !== FIELD.PUSHBUTTON && field.type !== FIELD.SIGNATURE) {
-        setFieldValue(doc, pageIndex, field.index, first, field.type === FIELD.COMBOBOX);
-      }
+        // an empty value alone is a list without a choice, even where an option stores nothing
+        const chosen = vals.some(Boolean) ? vals.map(label) : [];
+        if (chosen.length && !chosen.some((value) => labels.includes(value))) continue;
+        setFieldValue(doc, pageIndex, field.index, chosen);
+      } else setFieldValue(doc, pageIndex, field.index, first, field.type === FIELD.COMBOBOX);
       result.applied++;
     }
   }

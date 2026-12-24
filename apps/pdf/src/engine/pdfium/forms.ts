@@ -194,7 +194,7 @@ function readField(doc: PdfDocument, annot: number, index: number): FormField {
   };
   if (type === FIELD.CHECKBOX || type === FIELD.RADIOBUTTON) {
     field.checked = m.FPDFAnnot_IsChecked(form, annot);
-    field.exportValue = buttonExport(doc, annot);
+    field.exportValue = buttonState(doc, annot) || buttonValue(doc, annot);
   }
   if (type === FIELD.COMBOBOX || type === FIELD.LISTBOX) {
     const n = m.FPDFAnnot_GetOptionCount(form, annot);
@@ -229,10 +229,24 @@ function readField(doc: PdfDocument, annot: number, index: number): FormField {
   return field;
 }
 
-/** What a button stores when it is on; the form environment has none for one just created. */
-const buttonExport = ({ m, form }: PdfDocument, annot: number): string =>
-  readUtf16(m, (b, l) => m.EPDFAnnot_GetButtonExportValue(annot, b, l)) ||
+/** The state a button stores when it is on. */
+const buttonState = (doc: PdfDocument, annot: number): string =>
+  readUtf16(doc.m, (b, l) => doc.m.EPDFAnnot_GetButtonExportValue(annot, b, l));
+
+/** The value a button is ticked by: from `/Opt`, where Acrobat keeps it with 0, 1, 2 as states. */
+const buttonValue = ({ m, form }: PdfDocument, annot: number): string =>
   readUtf16(m, (b, l) => m.FPDFAnnot_GetFormFieldExportValue(form, annot, b, l));
+
+/** Whether `value` is the button's own, as another program or this one gives it. */
+export const isButtonValue = (
+  doc: PdfDocument,
+  pageIndex: number,
+  index: number,
+  value: string,
+): boolean =>
+  withWidget(doc, pageIndex, index, (annot) =>
+    [buttonState(doc, annot) || 'Yes', buttonValue(doc, annot)].includes(value),
+  );
 
 /** What the file holds for a field that is no button: a drop-down shows a label for it. */
 export const storedValue = (field: FormField): string =>
@@ -673,7 +687,7 @@ export function setFieldValue(
       stored && setValue(doc, annot, String(value)) && has((option) => option.selected);
     const chosen = !exported && has((option) => option.label === value);
     if (type === FIELD.CHECKBOX || type === FIELD.RADIOBUTTON) {
-      const on = buttonExport(doc, annot) || 'Yes';
+      const on = buttonValue(doc, annot) || buttonState(doc, annot) || 'Yes';
       text = value === true ? on : value === false ? 'Off' : String(value);
     } else if (chosen || (Array.isArray(value) && type === FIELD.LISTBOX)) {
       // The value setter takes one string, which a multi-select list refuses; the form

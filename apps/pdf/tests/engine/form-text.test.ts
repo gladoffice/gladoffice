@@ -469,6 +469,11 @@ it('XFDF has the export value of every choice in a list, and fills by it', async
   importXfdf(doc, none);
   expect([chosen(1), chosen(2)]).toEqual([[], ['x', 'z']]);
   doc.dispose();
+  // "Please choose" stores nothing, and a list without a choice does not take it
+  const ask = await PdfDocument.open(list('/Opt [[() (Please choose)] [(DE) (Germany)]]'));
+  importXfdf(ask, exportXfdf(ask));
+  expect(readFields(ask, 0)[1]!.options!.some((o) => o.selected)).toBe(false);
+  ask.dispose();
 });
 
 it('a drop-down stores the export value of its choice and shows the label', async () => {
