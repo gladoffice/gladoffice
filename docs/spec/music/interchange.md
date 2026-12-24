@@ -1061,7 +1061,7 @@ track name, measure the voice's 1-based bar in written order).
   separate `-` or `*` skips a note, `_` holds the previous syllable (`extend`), `~` is
   a space inside a syllable, `\-` a hyphen, and `|` moves to the next bar. Syllables
   with no note are reported, longer than 40 characters cut and reported. `+:` continues
-  a `w:` line. ABC does not say the words' language: they are one lyric version `und`
+  a `w:` line: its words go on where the line stopped, in the same verse. ABC does not say the words' language: they are one lyric version `und`
   (format-ops.md, Lyric versions), and the export writes the song's default version.
 - Unknown characters, `s:` symbol lines and `m:` macros are reported. The result is
   validated by `parseMusicFile`, which chooses the schema version.
@@ -1126,6 +1126,7 @@ Acceptance (in `packages/music-core/tests/abc.test.ts`):
 - `music ABC reads repeats, endings, inline fields and partial bars`
 - `music ABC reads voices, overlays, instruments and parts`
 - `music ABC aligns lyrics with verses, hyphens, holds and skips`
+- `music ABC continues a line of words with +: and starts no new verse`
 - `music ABC picks a tune by X number and reports the others`
 - `music ABC reports what it cannot keep and never invents notes`
 - `music ABC round-trips feature fixtures deep-equal`

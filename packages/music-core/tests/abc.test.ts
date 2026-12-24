@@ -483,6 +483,37 @@ describe('music ABC import', () => {
     expect(whats(extra.report)).toEqual(['lyric syllables with no note'])
   })
 
+  it('music ABC continues a line of words with +: and starts no new verse', () => {
+    const { doc, report } = importAbc(
+      tune('C2 D2 E2 F2|\nw: one two-\n+: three\n+: four\nw: a b\n+: c d'),
+    )
+    expect(track(doc, 0).map((e) => e.lyric?.map((l) => [l.verse ?? 1, l.text]))).toEqual([
+      [
+        [1, 'one'],
+        [2, 'a'],
+      ],
+      [
+        [1, 'two'],
+        [2, 'b'],
+      ],
+      [
+        [1, 'three'],
+        [2, 'c'],
+      ],
+      [
+        [1, 'four'],
+        [2, 'd'],
+      ],
+    ])
+    expect(track(doc, 0).map((e) => e.lyric![0]!.syllabic)).toEqual([
+      undefined,
+      'begin',
+      'end',
+      undefined,
+    ])
+    expect(report).toEqual([])
+  })
+
   it('music ABC picks a tune by X number and reports the others', () => {
     const file =
       '%abc-2.1\nL:1/4\n\nX:1\nT:First\nK:C\nC4|\n\nX:2\nT:Second\nK:G\nG4|\n\nX:3\nT:Third\nK:D\nD4|\n'

@@ -67,7 +67,8 @@ export interface Voice {
   ending?: number[]
   repeatStart: boolean
   lyricNotes: { item: Item; bar: VoiceBar }[]
-  lyricBlock?: { notes: { item: Item; bar: VoiceBar }[]; verse: number }
+  /** the last `w:` lines' notes, how many verses they are, and the last one's words */
+  lyricBlock?: { notes: { item: Item; bar: VoiceBar }[]; verse: number; text: string }
 }
 export interface Section {
   label: string
