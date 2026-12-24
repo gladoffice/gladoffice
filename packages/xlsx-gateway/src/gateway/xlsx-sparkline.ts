@@ -1,8 +1,11 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /// x14 sparkline writer: appends sparkline groups to a worksheet's extLst
 /// (creating extLst / the x14 ext as needed). Existing groups stay verbatim.
 
 import { parseAddress } from '../domain/cell-address'
 import { MAX_GRID_COLUMNS, MAX_GRID_ROWS } from '../shared/grid-bounds'
+import { insertRootExt } from './xlsx-root-tail'
 
 export class SparklineAddError extends Error {}
 
@@ -87,19 +90,9 @@ function insertGroups(worksheetXml: string, groupsXml: string): string {
   }
   const ext =
     `<ext uri="${SPARKLINE_EXT_URI}" xmlns:x14="${X14_NS}">` + `${wrapGroups(groupsXml)}</ext>`
-  // Only the worksheet-level extLst (past sheetData) qualifies — cells may
-  // carry their own extLst.
-  const extLstClose = worksheetXml.lastIndexOf('</extLst>')
-  if (extLstClose !== -1 && extLstClose > worksheetXml.lastIndexOf('</sheetData>')) {
-    return worksheetXml.slice(0, extLstClose) + ext + worksheetXml.slice(extLstClose)
-  }
-  const worksheetClose = worksheetXml.lastIndexOf('</worksheet>')
-  if (worksheetClose === -1) throw new SparklineAddError('Worksheet has no closing element.')
-  return (
-    worksheetXml.slice(0, worksheetClose) +
-    `<extLst>${ext}</extLst>` +
-    worksheetXml.slice(worksheetClose)
-  )
+  const inserted = insertRootExt(worksheetXml, 'worksheet', ext)
+  if (inserted === null) throw new SparklineAddError('The worksheet part is malformed.')
+  return inserted
 }
 
 /// Appends one x14:sparklineGroup per addition. Fails closed when a host

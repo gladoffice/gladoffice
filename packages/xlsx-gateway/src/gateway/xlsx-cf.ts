@@ -4,6 +4,7 @@
 /// Univer rule set of a dirty sheet and this module rewrites every
 /// `<conditionalFormatting>` section from it (mirroring the filter recipe).
 /// Highlight styles intern as new dxf entries in the stylesheet.
+import { placeSheetChild } from '../glad/sheet-children'
 import { escapeAttribute, escapeElementText } from '@gladoffice/ooxml-repair/opc'
 import { onOtherCells } from '../glad/unread-parts'
 import { parseRange } from '../domain/cell-address'
@@ -239,14 +240,7 @@ function sqrefArea(part: string): CfCellArea | null {
 }
 
 function insertBeforeTail(xml: string, body: string): string {
-  const anchor =
-    /<dataValidations\b|<hyperlinks\b|<printOptions\b|<pageMargins\b|<pageSetup\b|<headerFooter\b|<rowBreaks\b|<colBreaks\b|<drawing\b|<legacyDrawing\b|<picture\b|<oleObjects\b|<tableParts\b|<extLst\b/.exec(
-      xml,
-    )
-  if (anchor) return xml.slice(0, anchor.index) + body + xml.slice(anchor.index)
-  const end = xml.lastIndexOf('</worksheet>')
-  if (end === -1) throw new CfEditError('Worksheet has no closing element.')
-  return xml.slice(0, end) + body + xml.slice(end)
+  return placeSheetChild(xml, 'conditionalFormatting', body)
 }
 
 function linkedMessage(block: string): string {

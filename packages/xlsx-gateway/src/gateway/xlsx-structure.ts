@@ -6,6 +6,7 @@
 /// validations, conditional formatting). Anything that cannot be shifted
 /// safely throws — the save must fail closed rather than corrupt references.
 
+import { placeSheetChild } from '../glad/sheet-children'
 import { splitFormulaForRewrite } from '../domain/formula-shift'
 import type { WorkbookStyleEdit } from '../shared/edit-schemas'
 import { decodeXml, escapeElementText, strictTagAttributes } from '@gladoffice/ooxml-repair/opc'
@@ -448,22 +449,7 @@ function applyMergeOp(xml: string, op: Extract<StructuralOp, { range: CellArea }
   if (cleaned.includes('</mergeCells>')) {
     return refreshMergeCount(cleaned.replace('</mergeCells>', () => `${element}</mergeCells>`))
   }
-  // Schema order places mergeCells after autoFilter (when present), which in
-  // turn follows sheetData.
-  const section = `<mergeCells count="1">${element}</mergeCells>`
-  const autoFilter = /<autoFilter\b[^>]*\/>|<autoFilter\b[^>]*>[\s\S]*?<\/autoFilter>/.exec(cleaned)
-  if (autoFilter) {
-    const insertAt = autoFilter.index + autoFilter[0].length
-    return cleaned.slice(0, insertAt) + section + cleaned.slice(insertAt)
-  }
-  if (cleaned.includes('</sheetData>')) {
-    return cleaned.replace('</sheetData>', () => `</sheetData>${section}`)
-  }
-  const emptySheetData = /<sheetData\s*\/>/
-  if (emptySheetData.test(cleaned)) {
-    return cleaned.replace(emptySheetData, (match) => `${match}${section}`)
-  }
-  throw new StructuralShiftError('Worksheet has no sheetData element.')
+  return placeSheetChild(cleaned, 'mergeCells', `<mergeCells count="1">${element}</mergeCells>`)
 }
 
 function formatSize(size: number): string {

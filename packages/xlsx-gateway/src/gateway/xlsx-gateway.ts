@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { besideCustomViews, placeSheetChild } from '../glad/sheet-children'
 import { Buffer } from 'buffer'
 import {
   basename,
@@ -2640,7 +2641,10 @@ async function applyRoutedFilterState(
   }
   const worksheetXml = await pkg.readText(worksheetPath)
   if (routed === undefined) {
-    pkg.write(worksheetPath, applyFilterState(worksheetXml, state))
+    pkg.write(
+      worksheetPath,
+      besideCustomViews(worksheetXml, (xml) => applyFilterState(xml, state)),
+    )
     touchedEntries.add(worksheetPath)
     return
   }
@@ -3395,7 +3399,7 @@ function expandWorksheetDimensionToCells(worksheetXml: string): string {
   if (dimension) {
     return worksheetXml.replace(/(<dimension\b[^>]*\bref=")[^"]+("[^>]*\/?>)/, `$1${reference}$2`)
   }
-  return worksheetXml.replace(/(<worksheet\b[^>]*>)/, `$1<dimension ref="${reference}"/>`)
+  return placeSheetChild(worksheetXml, 'dimension', `<dimension ref="${reference}"/>`)
 }
 
 function serializeStyledCell(
