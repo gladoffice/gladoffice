@@ -14,7 +14,8 @@ import {
 import { previewChars } from '../preview'
 import { reviewDetail } from '../review'
 import { assertOfficeOut } from '../in-place-output'
-import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
+import { resolveInput, resolveOutput, writeChecked } from '../fs'
+import { officePackage } from '../formats/docx-password'
 import {
   auditDeckBytes,
   checkPageSpec,
@@ -70,6 +71,18 @@ export const run: CommandDef['run'] = async (args, ctx) => {
   }
 }
 
+/** The deck at `file`, decrypted with --password when it is encrypted. */
+async function deckInput(
+  file: string | undefined,
+  args: Parameters<CommandDef['run']>[0],
+  ctx: CommandContext,
+) {
+  const password = flagString(args, 'password')
+  const path = resolveInput(file, ctx, 'pptx', password)
+  const { plain, encrypt } = await officePackage(path, password, 'pptx')
+  return { path, bytes: plain, encrypt }
+}
+
 function slideFlag(args: Parameters<CommandDef['run']>[0], count: number): number | undefined {
   const index = slideFlagValue(args)
   if (index === undefined) return undefined
@@ -110,8 +123,7 @@ async function read(
   ctx: CommandContext,
 ): Promise<CommandResult> {
   const unit = unitsFlag(args)
-  const path = resolveInput(file, ctx, 'pptx')
-  const bytes = readInput(path)
+  const { path, bytes } = await deckInput(file, args, ctx)
   const opened = await openDeck(bytes)
   const index = slideFlag(args, opened.deck.slides.length)
   const deck = describeDeck(
@@ -160,7 +172,7 @@ async function apply(
   args: Parameters<CommandDef['run']>[0],
   ctx: CommandContext,
 ): Promise<CommandResult> {
-  const path = resolveInput(file, ctx, 'pptx')
+  const { path, bytes, encrypt } = await deckInput(file, args, ctx)
   // the deck is saved as PowerPoint: a .glad is the design editor's (document-info.md, Agents)
   if (/\.glad$/i.test(flagString(args, 'out') ?? ''))
     throw new CliError(EXIT.usage, 'slides apply writes PowerPoint (.pptx), not .glad', undefined, {
@@ -177,7 +189,6 @@ async function apply(
     ctx,
     await slidesFieldErrors(parsed),
   )
-  const bytes = readInput(path)
   const opened = await openDeck(bytes)
   const dryRun = flagBool(args, 'dry-run')
   // One transaction per op (runEach), in the executor's own isolation, so a best-effort
@@ -224,7 +235,7 @@ async function apply(
     info,
     bytes,
   )
-  await writeChecked(output, written)
+  await writeChecked(output, written, { encrypt })
   const done = finish({
     summary: `applied ${applied} of ${ops.length} ops to ${basename(output)}`,
     outputPath: output,
@@ -242,8 +253,7 @@ async function audit(
   args: Parameters<CommandDef['run']>[0],
   ctx: CommandContext,
 ): Promise<CommandResult> {
-  const path = resolveInput(file, ctx, 'pptx')
-  const bytes = readInput(path)
+  const { path, bytes } = await deckInput(file, args, ctx)
   const opened = await openDeck(bytes)
   const index = slideFlag(args, opened.deck.slides.length)
   const pages = await auditDeckBytes(bytes, index)
@@ -389,7 +399,7 @@ async function replace(
 ): Promise<CommandResult> {
   if (slideFlagValue(args) === undefined)
     throw new CliError(EXIT.usage, 'missing --slide <n>', undefined, { reason: 'missing_argument' })
-  const path = resolveInput(file, ctx, 'pptx')
+  const { path, bytes, encrypt } = await deckInput(file, args, ctx)
   assertOfficeOut(args, 'pptx', path)
   const specFile = flagString(args, 'spec')
   if (!specFile)
@@ -397,7 +407,7 @@ async function replace(
       reason: 'missing_argument',
     })
   const specPath = resolveInput(specFile, ctx)
-  const opened = await openDeck(readInput(path))
+  const opened = await openDeck(bytes)
   const index = slideFlag(args, opened.deck.slides.length)!
   const was = slideDurableId(opened.deck.slides[index]!)
   const explicit = flagString(args, 'outline')
@@ -420,7 +430,7 @@ async function replace(
     fresh: flagString(args, 'out') !== undefined,
   })
   const dry = flagBool(args, 'dry-run')
-  if (!dry) await writeChecked(output, await saveDeck(opened))
+  if (!dry) await writeChecked(output, await saveDeck(opened), { encrypt })
   return {
     summary: dry
       ? `dry run: slide ${index} of ${basename(output)} would be rebuilt from ${basename(specPath)}, nothing written`

@@ -24,6 +24,7 @@ import {
   resolveDvListSource,
 } from '@gladoffice/sheets-core/data-validation'
 import { readFile } from 'node:fs/promises'
+import { heldBytes } from '../fs'
 import { CliError, EXIT, type Warning } from '../result'
 import type { ReadWhere } from '../commands/sheet'
 import {
@@ -498,7 +499,7 @@ function sameStyleColor(a: StyleColor | undefined, b: StyleColor | undefined): b
 
 async function storedFormats(path: string): Promise<StylesheetFormats | undefined> {
   try {
-    const zip = await JSZip.loadAsync(await readFile(path))
+    const zip = await JSZip.loadAsync(heldBytes(path) ?? (await readFile(path)))
     const xml = await zip.file('xl/styles.xml')?.async('string')
     return xml === undefined ? undefined : parseStylesheetFormats(xml)
   } catch {

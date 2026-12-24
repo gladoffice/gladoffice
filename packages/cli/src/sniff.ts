@@ -195,7 +195,7 @@ function sniffOpen(
   if (start.subarray(0, 4).equals(Buffer.from([0xd0, 0xcf, 0x11, 0xe0])))
     return {
       problem: isEncryptedPackage(readAt(source, 0, size))
-        ? 'is a password-protected Office file: a .docx opens with --password <pw>; save an .xlsx or .pptx without a password in Office first'
+        ? 'is a password-protected Office file: read and edit it with --password <pw>, or save it without a password in Office first'
         : 'is an OLE compound file: a legacy .doc, .xls or .ppt; save it as .docx, .xlsx or .pptx in Office first',
     }
   if (start.subarray(0, 5).toString('latin1') === '%PDF-')
@@ -266,18 +266,19 @@ export function assertOfficeInput(
   path: string,
   ext: string,
   expected?: OfficeFamily,
-  opened?: { source: ZipSource; size: number; parts: Record<string, Buffer> },
+  opened?: { source: ZipSource; size: number; parts?: Record<string, Buffer> },
   password?: string,
 ): void {
   const named = FAMILY[ext]
   const want = expected ?? named
   if (!want) return
-  // an encrypted .docx is read with its password (formats/docx-password.ts), as a PDF is
-  if (!opened && want === 'docx' && isEncryptedFile(path)) {
+  // an encrypted file is read with its password (formats/docx-password.ts), as a PDF is
+  if (!opened && isEncryptedFile(path)) {
     if (password !== undefined) return
-    throw new CliError(EXIT.usage, `${basename(path)} is an encrypted .docx`, undefined, {
+    throw new CliError(EXIT.usage, `${basename(path)} is an encrypted .${want}`, undefined, {
       reason: 'missing_argument',
-      suggestion: 'pass --password <pw>',
+      suggestion:
+        'pass --password <pw>, or save it without a password in Office first when the command takes none',
     })
   }
   // a .gladdoc under any name is a Word document to the docs commands (formats/gladdoc.ts),

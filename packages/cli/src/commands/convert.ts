@@ -143,7 +143,11 @@ export const convertCommand: CommandDef = {
       description:
         'gladdoc, gladsheet: write the folder form (also when the output ends in / or is a folder)',
     },
-    { name: 'password', value: 'pw', description: 'password for an encrypted PDF or .docx' },
+    {
+      name: 'password',
+      value: 'pw',
+      description: 'password for an encrypted PDF, .docx, .xlsx or .pptx',
+    },
     OCR_LANG_OPTION,
     {
       name: 'sheet',

@@ -5,7 +5,7 @@ import { basename, extname, join } from 'node:path'
 import { flagBool, flagString } from '../args'
 import { assertAllowed, extension, resolveInput, writeChecked } from '../fs'
 import { contactSheet } from '../formats/png'
-import { withDocxPassword } from '../formats/docx-password'
+import { withOfficePassword } from '../formats/docx-password'
 import {
   OFFICE_RENDERABLE,
   outputDirectory,
@@ -41,13 +41,10 @@ export const run: CommandDef['run'] = async (args, ctx) => {
     ...(flagBool(args, 'run-code') ? { runCode: true } : {}),
     log: ctx.log,
   }
-  const drawn = design ? await renderDesignToPngs(path, ctx, options) : undefined
-  const draw = () => renderToPngs(path, ctx, options)
-  const files = drawn
-    ? drawn.files
-    : extension(path) === 'docx'
-      ? await withDocxPassword(path, flagString(args, 'password'), draw)
-      : await draw()
+  const unlocked = <T>(draw: () => Promise<T>) =>
+    withOfficePassword(path, flagString(args, 'password'), draw)
+  const drawn = design ? await unlocked(() => renderDesignToPngs(path, ctx, options)) : undefined
+  const files = drawn ? drawn.files : await unlocked(() => renderToPngs(path, ctx, options))
   const scale = parseScale(flagString(args, 'scale'))
   let bands: { top: number; left: number } | undefined
   if (flagBool(args, 'rulers'))

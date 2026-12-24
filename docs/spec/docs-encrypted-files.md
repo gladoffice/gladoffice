@@ -103,21 +103,24 @@ asking, and LibreOffice opens those. The words of this section and the last are
 ## CLI and MCP
 
 The code is store-free in `@gladoffice/docs-core/docx-crypto`; the Docs app and the CLI
-both call it. `docs read`, `docs apply`, `docs check`, `info`, `convert`, `export` and
-`render` take `--password <pw>` for an encrypted .docx (the MCP tools `docs_read`,
-`docs_apply`, `docs_check`, `info`, `convert` and `render` take `password`), as they do for a
-PDF:
+both call it. `docs read|apply|check`, `sheet read|apply|check`,
+`slides read|apply|audit|replace`, `info`, `convert`, `export` and `render` take
+`--password <pw>` for an encrypted Word, Excel or PowerPoint file (the MCP tools of the same
+names, but `export`, take `password`), as they do for a PDF:
 
-- Without `--password` an encrypted .docx is refused (`missing_argument`, "pass
+- Without `--password` an encrypted file is refused (`missing_argument`, "pass
   --password <pw>"); a wrong password is `invalid_argument`; another scheme is
-  `unsupported`, a damaged package `invalid_file`. An .xlsx or .pptx with a password is still refused: save it without
-  one in Office first.
-- `docs apply` keeps the encryption: the edited package is encrypted under the same
-  password, as the app's save is. `--out` to a `.gladdoc` writes it unencrypted.
-- `convert` and `render` read the decrypted package in memory; nothing decrypted is
-  written to disk except the output asked for, which has no password. The decrypted bytes
+  `unsupported`, a damaged package or a file of another kind than its name says
+  `invalid_file`. Excel's own password is asked for too (`--password VelvetSweatshop`).
+  `merge`, `inspect` and `clean` take no password.
+- An edit keeps the encryption, with `--out` too: the edited package is encrypted under the
+  same password, as the app's save is. `--out` to a `.gladdoc` or `.gladsheet` writes it
+  unencrypted.
+- The decrypted package stays in memory, the copies a conversion or a workbook edit makes on
+  the way included; nothing decrypted is written to disk except the output asked for, and a
+  converted file has no password. The decrypted bytes
   belong to that one request: a concurrent MCP call on the same path reads the file as it is.
-- Telling an encrypted .docx from an ordinary one reads the file's first 8 bytes; only an
+- Telling an encrypted Office file from an ordinary one reads the file's first 8 bytes; only an
   OLE compound file is read further.
 
 Acceptance criteria:
@@ -128,6 +131,10 @@ Acceptance criteria:
 - `a decrypted input is held for its own request only, never for a concurrent one`
 - `export --to md takes --password for an encrypted docx`
 - `MCP docs_check takes password for an encrypted docx`
+- `sheet read, check and apply open an encrypted xlsx with --password and keep it encrypted`
+- `slides read, audit and apply open an encrypted pptx with --password and keep it encrypted`
+- `info and convert read an encrypted xlsx, xlsm and pptx with --password`
+- `an encrypted xlsx or pptx without --password, with a wrong one or named as the other is refused`
 - `telling an encrypted docx from a ZIP reads only the first 8 bytes of a ZIP`
 - `decrypts an agile-encrypted docx made by msoffcrypto-tool`
 - `hashes the password a step at a time: other tasks run meanwhile`

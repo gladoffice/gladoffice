@@ -14,6 +14,7 @@ export const slidesCommand: CommandDef = {
     'slides <read|apply|audit|replace> <file.pptx> [options] | slides check <outline.json|page.json>',
   options: [
     FAIL_ON_OPTION,
+    { name: 'password', value: 'pw', description: 'password of an encrypted .pptx (kept on save)' },
     {
       name: 'slide',
       value: 'n',

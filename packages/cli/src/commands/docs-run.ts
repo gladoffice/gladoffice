@@ -24,7 +24,7 @@ import { checkDocument, DOCS_CHECKS } from '../formats/docx-check'
 import { READING_OPS } from '../formats/docx-catalog'
 import { listSections } from '../formats/docx-sections'
 import { assertOfficeOut } from '../in-place-output'
-import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
+import { resolveInput, resolveOutput, writeChecked } from '../fs'
 import { checkGladdoc } from '@gladoffice/gladdoc'
 import {
   docsInfo,
@@ -34,7 +34,7 @@ import {
   readGladdoc,
   writeGladdoc,
 } from '../formats/gladdoc'
-import { docxPackage } from '../formats/docx-password'
+import { officePackage } from '../formats/docx-password'
 import { readZipDirectory, readZipEntryText } from '../limits'
 import { outputForm, withUnreadNames } from '../package-folder'
 import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
@@ -155,7 +155,7 @@ async function check(
   }))
   if (own.some((i) => i.level === 'error')) return checkResult(path, own, DOCS_CHECKS)
   const doc = await openDocument(
-    gladdoc ? gladdocDocx(gladdoc, path) : (await docxPackage(readInput(path), password)).docx,
+    gladdoc ? gladdocDocx(gladdoc, path) : (await officePackage(path, password, 'docx')).plain,
   )
   try {
     return checkResult(path, [...own, ...checkDocument(doc)], DOCS_CHECKS)
