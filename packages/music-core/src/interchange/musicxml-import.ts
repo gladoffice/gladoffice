@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Score assembly: source-order parts, staff-local voices and shared bar context. */
+import { cutText } from '@gladoffice/platform/cut-text'
 import {
   barTicks,
   defaultMaster,
@@ -214,7 +215,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
     meta: { title, ...readIdentification(root) },
     global: { bpm: 100, key: 'C major', timeSig: [4, 4] },
     seed: 1,
-    sections: [{ id: 'score', name: title.slice(0, 80), bars }],
+    sections: [{ id: 'score', name: cutText(title, 80), bars }],
     form: ['score'],
     tracks: [],
     master: defaultMaster(),
@@ -239,7 +240,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
         }
         const track: Track = {
           id: `track${doc.tracks.length + 1}`,
-          name: name.slice(0, 80),
+          name: cutText(name, 80),
           kind: 'notes',
           instrument: { preset, params: defaultParams(preset) },
           mix: defaultMix(),

@@ -375,6 +375,7 @@ export const pl = {
   ribbonCategoryN: 'Kategoria {n}',
   ribbonSeriesN: 'Seria {n}',
   ribbonChartAddCategory: '+ Kategoria',
+  ribbonChartNotNumbers: 'Wartości, które nie są liczbami: {count}',
   ribbonChartAddSeries: '+ Seria',
   ribbonLinkInsertTitle: 'Wstaw hiperłącze',
   ribbonLinkEditTitle: 'Edytuj hiperłącze',

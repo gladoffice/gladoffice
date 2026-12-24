@@ -25,6 +25,7 @@ export default {
   'Paste data': '粘贴数据',
   'No table on the clipboard': '剪贴板中没有表格',
   // ── canvas
+  'Cells left empty, as they hold no number: {count}': '因不含数字而留空的单元格：{count}',
   'Your page is empty': '这一页还是空的',
   'Press T for text, R for a rectangle — or drop an image here':
     '按T添加文字，按R添加矩形，也可以把图片拖到这里',

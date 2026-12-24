@@ -1,11 +1,22 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/editors/spreadsheet.md, Region formats, Typed values and CSV files
 import { afterEach, expect, it } from 'vitest'
+import { readNumber, regionLocale, regionMarks } from '@gladoffice/platform/region-number'
 import { displayText } from '../src/display-text'
 import { regionFormats, useRegionFormats } from '../src/region-formats'
 import { regionValue } from '../src/region-input'
 
 afterEach(() => useRegionFormats(undefined))
+
+it('a sheet and a chart table read a number by the same rules', () => {
+  for (const code of ['DE', 'CH', 'IN', 'FR']) {
+    useRegionFormats(code)
+    const marks = regionMarks(regionLocale(code))
+    expect([marks.decimal, marks.group]).toEqual([regionFormats().decimal, regionFormats().group])
+    const text = new Intl.NumberFormat(marks.locale, { numberingSystem: 'latn' }).format(1234567.5)
+    expect(readNumber(text, true, marks)).toEqual(regionValue(text, true))
+  }
+})
 
 it('the region reads numbers and dates as it writes them', () => {
   useRegionFormats('DE')

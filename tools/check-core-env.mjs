@@ -102,11 +102,17 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/platform/features',
   '@gladoffice/platform/video-categories',
   '@gladoffice/platform/text',
+  // numbers as a Region writes them: Intl and strings, no globals
+  '@gladoffice/platform/region-number',
+  // the same by the viewer's Region (the Docs chart's cells): no storage or page reads as unset
+  '@gladoffice/platform/typed-number',
   // reads the styles of a node it is given, no global
   '@gladoffice/platform/text-case',
   '@gladoffice/platform/text-legacy',
   '@gladoffice/platform/composed-text',
   '@gladoffice/platform/escape',
+  '@gladoffice/platform/cut-text',
+  '@gladoffice/platform/digits',
   '@gladoffice/platform/expression',
   '@gladoffice/platform/part-path',
   '@gladoffice/platform/sha256',

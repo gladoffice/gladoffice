@@ -377,6 +377,7 @@ export const it = {
   ribbonCategoryN: 'Categoria {n}',
   ribbonSeriesN: 'Serie {n}',
   ribbonChartAddCategory: '+ Categoria',
+  ribbonChartNotNumbers: 'Valori che non sono numeri: {count}',
   ribbonChartAddSeries: '+ Serie',
   ribbonLinkInsertTitle: 'Inserisci collegamento ipertestuale',
   ribbonLinkEditTitle: 'Modifica collegamento ipertestuale',

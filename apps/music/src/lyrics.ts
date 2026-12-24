@@ -4,6 +4,7 @@
  * which `syllabic` a syllable gets, and the `setLyric` ops that write it. Every batch
  * is one history step through `controller.apply`.
  */
+import { cutText } from '@gladoffice/platform/cut-text'
 import {
   sectionContexts,
   splitLyrics,
@@ -237,7 +238,7 @@ export function endLyric(
   const { before, previous } = syllableBefore(doc, track, sung, index, verse)
   const current = lyricOf(doc, track, at, verse)
   // a syllable left as it was stays byte for byte (its spaces too)
-  const word = (text === current?.text ? text : text.trim()).slice(0, MAX_TEXT)
+  const word = cutText(text === current?.text ? text : text.trim(), MAX_TEXT)
   const ops: Op[] = []
   let next: Lyric | { text: string; syllabic?: Lyric['syllabic']; extend?: true } | null = null
   if (word) {
@@ -331,7 +332,7 @@ export function pasteLyrics(
     i++
     if ('hold' in step) {
       if (lyricOf(doc, track, note, verse)) ops.push(lyricOp(track, note, verse, null))
-    } else ops.push(lyricOp(track, note, verse, { ...step, text: step.text.slice(0, MAX_TEXT) }))
+    } else ops.push(lyricOp(track, note, verse, { ...step, text: cutText(step.text, MAX_TEXT) }))
   }
   return { ops, next: { at: sung[Math.min(i, sung.length - 1)] ?? at, verse } }
 }
