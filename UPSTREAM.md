@@ -21,8 +21,8 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `2490e20db8`    | open          |
 | pptx-ops     | `2490e20db8`    | open          |
 | pptx-render  | `2490e20db8`    | open          |
-| xlsx-gateway | `6f20ab6380`    | 5933          |
-| xlsx-engine  | `6f20ab6380`    | 7106          |
+| xlsx-gateway | `6f20ab6380`    | 5981          |
+| xlsx-engine  | `6f20ab6380`    | 7133          |
 | docx-engine  | `2490e20db8`    | open          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
@@ -168,10 +168,11 @@ comments, any order of attributes. Upstream's patterns miss those files or write
 - `src/gateway/xlsx-structure.ts`: upstream's movers of references and ranged elements are gone for
   ours, which the editor uses too (`src/glad/move-references.ts`, `src/glad/move-sheet.ts`,
   `src/glad/formula-locations.ts`): deleted cells become `#REF!` in place of a refused save, every
-  place that holds a position follows. A fix of upstream's to one of those movers is looked at in
-  ours. Tests: `tests/move-sheet.test.ts`, `tests/move-save.test.ts`,
+  place that holds a position follows, a table's filter and sort too. A fix of upstream's to one of
+  those movers is looked at in ours. Tests: `tests/move-sheet.test.ts`, `tests/move-save.test.ts`,
   `tests/structural-deleted-references.test.ts`, `tests/structural-shared-group-cut.test.ts`,
-  `tests/structural-cross-sheet.test.ts` and `tests/structural-pivot-source.test.ts`.
+  `tests/structural-cross-sheet.test.ts`, `tests/structural-pivot-source.test.ts` and
+  `tests/table-headers.test.ts`.
 - `src/gateway/xlsx-sheets.ts`, `src/gateway/xlsx-defined-names.ts`, `src/gateway/xlsx-page-setup.ts`,
   `src/gateway/xlsx-protection.ts`, `src/gateway/xlsx-table-add.ts`, `src/gateway/xlsx-hyperlinks.ts`,
   `src/gateway/xlsx-namespace.ts`: XML reader.

@@ -190,6 +190,15 @@ describe('dragged rows and blocks', () => {
     expect(after(breaks(2, 5), drag(2, 1, 9))).toBe(breaks(4, 8))
   })
 
+  it('a page break stays when the first line of the other axis is deleted', () => {
+    const rows = '<rowBreaks count="1"><brk id="4"/></rowBreaks>'
+    const columns = '<colBreaks count="1"><brk id="4"/></colBreaks>'
+    expect(after(rows + columns, change('delete', 'column', 0))).toBe(
+      rows + columns.replace('4', '3'),
+    )
+    expect(after(rows + columns, change('delete', 'row', 0))).toBe(rows.replace('4', '3') + columns)
+  })
+
   it('a block takes its links, ranges, rules and sparkline along; merges, filter and breaks stay', () => {
     const element = (ref: string, link = ref) =>
       `<hyperlinks><hyperlink ref="${link}" display="d"/></hyperlinks>` +

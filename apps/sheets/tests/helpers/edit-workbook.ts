@@ -7,11 +7,13 @@ import '@univerjs/sheets-conditional-formatting/facade'
 import '@univerjs/sheets-data-validation/facade'
 import '@univerjs/sheets-filter/facade'
 import '@univerjs/sheets-note/facade'
+import '@univerjs/sheets-table/facade'
 import { UniverSheetsConditionalFormattingPlugin } from '@univerjs/preset-sheets-conditional-formatting'
 import { UniverDataValidationPlugin } from '@univerjs/data-validation'
 import { UniverSheetsDataValidationPlugin } from '@univerjs/sheets-data-validation'
 import { UniverSheetsNotePlugin } from '@univerjs/preset-sheets-note'
 import { UniverSheetsFilterPlugin } from '@univerjs/sheets-filter'
+import { UniverSheetsTablePlugin } from '@univerjs/sheets-table'
 import type { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { strFromU8, strToU8, zipSync } from 'fflate'
 import { vi } from 'vitest'
@@ -105,6 +107,7 @@ export async function editWorkbook(client: XlsxWorkerClient, bytes: Uint8Array, 
     univer.registerPlugin(UniverSheetsConditionalFormattingPlugin)
     univer.registerPlugin(UniverDataValidationPlugin)
     univer.registerPlugin(UniverSheetsDataValidationPlugin)
+    univer.registerPlugin(UniverSheetsTablePlugin)
   })
   const commands = f.runtime.univer.__getInjector().get(ICommandService)
   Object.assign(f.runtime.univerAPI, {
@@ -150,6 +153,11 @@ export async function editWorkbook(client: XlsxWorkerClient, bytes: Uint8Array, 
   applySheetFilter(f.runtime, worksheet, state, 'data', read.autoFilter, read.autoFilterColumns)
   applyDefinedNames(f.runtime, state.file, state)
   applyWorkbookNotes(f.runtime, state.file)
+  for (const [index, table] of sheet.tables.entries()) {
+    const columns = table.columns?.map((name, at) => ({ id: `${index}-${at}`, displayName: name }))
+    const id = `file-table-${index}`
+    await worksheet.addTable(`Table${index + 1}`, table.range, id, { columns } as never)
+  }
   await settle()
 
   /** Runs a command on the sheet as the ribbon does. */

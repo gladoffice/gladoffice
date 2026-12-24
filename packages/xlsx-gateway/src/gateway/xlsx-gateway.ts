@@ -175,6 +175,7 @@ import {
   shiftCrossSheetFormulas,
   shiftDefinedNames,
   shiftDrawingAnchors,
+  parseTablePart,
   shiftTablePart,
   shiftVmlObjectAnchors,
   StructuralShiftError,
@@ -2559,7 +2560,9 @@ async function shiftAnchoredSheetParts(
   touchedEntries: Set<string>,
   tableInsertions?: Array<{ partPath: string; insertions: TableColumnInsertion[] }>,
 ): Promise<void> {
-  if (!ops.some(isShiftingOp)) return
+  const dragged = ops.some((op) => op.kind === 'move-range')
+  if (!dragged && !ops.some(isShiftingOp)) return
+  const tables: ReturnType<typeof parseTablePart>[] = []
   await movePivots(pkg, worksheetPath, ops, touchedEntries)
   const parts: Array<{ relId: string; kind: 'drawing' | 'table' | 'vml' }> = []
   const drawingRelId = /<drawing\b[^>]*\br:id="([^"]+)"/.exec(worksheetXml)?.[1]
@@ -2605,6 +2608,12 @@ async function shiftAnchoredSheetParts(
         : kind === 'vml'
           ? shiftVmlObjectAnchors(xml, ops)
           : shiftTablePart(xml, ops, insertions)
+    if (dragged && kind === 'table') {
+      const table = parseTablePart(shifted)
+      if (tables.some((other) => areasOverlap(other, table)))
+        throw new StructuralShiftError(`Table "${table.name}" would overlap another table.`)
+      tables.push(table)
+    }
     if (insertions.length > 0) tableInsertions?.push({ partPath, insertions })
     if (shifted === xml) continue
     pkg.write(partPath, shifted)

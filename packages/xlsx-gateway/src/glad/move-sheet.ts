@@ -49,6 +49,8 @@ const CELLS = new Map<string, { at: string; move: MoveRef }>([
   ['sortState', { at: 'ref', move: moveRange }],
   ['sortCondition', { at: 'ref', move: moveRange }],
   ['dimension', { at: 'ref', move: (...args) => moveRange(...args) ?? args[0] }],
+  // of a table part; shiftTablePart asks only when the table moves whole
+  ['table', { at: 'ref', move: (...args) => moveRange(...args) ?? args[0] }],
 ])
 
 /** What a block leaves where it is: the editor sends the merges, and keeps the filter and the
@@ -156,7 +158,8 @@ export function moveSheetParts(worksheetXml: string, sheet: string, move: Move):
 function elementAfter(xml: string, node: Node, sheet: string, move: Move): string[] {
   const { local } = node
   const text = xml.slice(node.start, node.end)
-  if (move.kind === 'block' && NOT_WITH_A_BLOCK.has(local)) return [text]
+  if (move.kind === 'block' && NOT_WITH_A_BLOCK.has(local) && node.parent?.local !== 'table')
+    return [text]
   const kind = RULES.get(local)
   if (kind) return rulesAfter(xml, node, kind, sheet, move)
   const tag = tagAfter(node, sheet, move)
@@ -240,9 +243,11 @@ function tagAfter(node: Node, sheet: string, move: Move): string | null {
     }, tag)
   }
   if (local === 'brk') {
+    const axis = parent?.local === 'rowBreaks' ? 'row' : 'column'
+    if (!('axis' in move) || move.axis !== axis) return tag
     const id = Number(attributesOf(tag).get('id'))
     const goes = cellMover(sheet, move)
-    const to = parent?.local === 'rowBreaks' ? goes(id, 0)?.row : goes(0, id)?.column
+    const to = axis === 'row' ? goes(id, 0)?.row : goes(0, id)?.column
     if (to === id) return tag
     return to ? setAttribute(tag, 'id', String(to)) : null
   }

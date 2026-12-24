@@ -5,6 +5,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { afterAll, afterEach, describe, expect, it } from 'vitest'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import type { StructuralOp } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import type { WorkbookFile } from '../src/shared/desktop-api'
@@ -111,10 +112,11 @@ describe.each([
   ['16-data-validation.xlsx', 0],
   ['23-comments-hyperlinks.xlsx', 0],
 ])('%s, sheet %i', (name, at) => {
-  // the second place covers cells with rules, and a note
+  // the second place covers cells with rules, and a note; the last block takes parts of rules
   it.each([
     ['B1:C60', 'T5:U64'],
     ['C1:C60', 'A1:A60'],
+    ['A3:C5', 'B8:D10'],
   ])(
     'a dragged block takes its rules and notes along in the file, and Undo leaves nothing to save: %s to %s',
     async (from, to) => {
@@ -178,6 +180,64 @@ function rulesOf({ runtime, state }: Grid) {
     JSON.stringify(rules, (key, value) => (['cfId', 'uid'].includes(key) ? undefined : value)),
   )
 }
+
+/** Data with the filter A1:D10 and a note in each of `cells`. */
+function withNotes(cells: readonly string[]): Uint8Array {
+  const files = unzipSync(madeWorkbook('<autoFilter ref="A1:D10"/>'))
+  const OFFICE = 'http://schemas.openxmlformats.org'
+  const comments = cells.map(
+    (ref) => `<comment ref="${ref}" authorId="0"><text><t>${ref}</t></text></comment>`,
+  )
+  const types = strFromU8(files['[Content_Types].xml']!).replace(
+    '</Types>',
+    () =>
+      '<Override PartName="/xl/comments1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.comments+xml"/></Types>',
+  )
+  return zipSync({
+    ...files,
+    '[Content_Types].xml': strToU8(types),
+    'xl/worksheets/_rels/sheet1.xml.rels': strToU8(
+      `<Relationships xmlns="${OFFICE}/package/2006/relationships"><Relationship Id="rId1" Type="${OFFICE}/officeDocument/2006/relationships/comments" Target="../comments1.xml"/></Relationships>`,
+    ),
+    'xl/comments1.xml': strToU8(
+      `<comments xmlns="${OFFICE}/spreadsheetml/2006/main"><authors><author>Ann</author></authors><commentList>${comments.join('')}</commentList></comments>`,
+    ),
+  })
+}
+
+it('rows deleted around rows a filter hides leave the notes of these', async () => {
+  f = await editWorkbook(client, withNotes(['B3', 'B4', 'B6', 'B8']))
+  const { worksheet } = f
+  const notes = () =>
+    worksheet
+      .getNotes()
+      .map(({ row, note }) => `${row + 1} ${note.split('\n').at(-1)}`)
+      .sort()
+  const before = notes()
+  const shown = ['20', '30', '60', '70', '80', '90', '100']
+  worksheet.getFilter()!.setColumnFilterCriteria(0, { colId: 0, filters: { filters: shown } })
+  await settle()
+  worksheet.deleteRows(2, 4)
+  await settle()
+  expect(notes()).toEqual(['3 B4', '6 B8'])
+  await f.runtime.univerAPI.undo()
+  await settle()
+  expect(notes()).toEqual(before)
+  await f.runtime.univerAPI.redo()
+  await settle()
+  expect(notes()).toEqual(['3 B4', '6 B8'])
+  const inFile = async () => {
+    const { parts } = await f.saved()
+    const name = Object.keys(parts).find((part) => /comments\d*\.xml$/.test(part))!
+    return [...parts[name]!.matchAll(/<comment\b[^>]*ref="(\w+)"/g)].map(([, ref]) => ref)
+  }
+  expect(await inFile()).toEqual(['B3', 'B6'])
+  worksheet
+    .getRange('A1')
+    .createOrUpdateNote({ id: 'made', row: 0, col: 0, width: 9, height: 9, note: 'n' })
+  await settle()
+  expect((await inFile()).sort()).toEqual(['A1', 'B3', 'B6'])
+}, 60_000)
 
 const RULES =
   '<conditionalFormatting sqref="A2:C9"><cfRule type="expression" dxfId="0" priority="2"><formula>$A2&gt;$D$1</formula></cfRule></conditionalFormatting>' +

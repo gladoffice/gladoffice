@@ -12,6 +12,7 @@ import type { WorkbookStyleEdit } from '../shared/edit-schemas'
 import { decodeXml, escapeElementText } from '@gladoffice/ooxml-repair/opc'
 import { parseRange } from '../domain/cell-address'
 import {
+  holds,
   moveFormula,
   moveRange as moveRef,
   offsetSharedFormula,
@@ -829,7 +830,7 @@ export interface TableColumnInsertion {
 /// the way Excel does; each insertion is reported through `insertions` so the
 /// caller can reconcile header cells. Fail-closed cases: deleting
 /// header/totals rows, deleting all data rows or all table columns, merging
-/// over the table.
+/// over the table. A block that holds the table takes the whole part, a sort past its edge too.
 export function shiftTablePart(
   tableXml: string,
   ops: readonly StructuralOp[],
@@ -838,8 +839,21 @@ export function shiftTablePart(
   let xml = tableXml
   const records: TableColumnInsertion[] = []
   for (const op of ops) {
-    if ('start' in op || 'summaryBelow' in op || op.kind === 'move-range') continue
+    if ('start' in op || 'summaryBelow' in op) continue
     const table = parseTablePart(xml)
+    if (op.kind === 'move-range') {
+      if (!holds(op.from, table)) continue
+      const rows = op.to.startRow - op.from.startRow
+      const columns = op.to.startColumn - op.from.startColumn
+      for (const record of records) {
+        if (record.headerRow !== null) record.headerRow += rows
+        record.columns = record.columns.map((c) => ({ ...c, column: c.column + columns }))
+      }
+      const from = { startRow: 0, endRow: Infinity, startColumn: 0, endColumn: Infinity }
+      const to = { ...from, startRow: rows, startColumn: columns }
+      xml = moveSheetParts(xml, '', moveOf({ ...op, from, to }, '')!)
+      continue
+    }
     if ('range' in op) {
       if (op.kind === 'merge-cells' && areasOverlap(op.range, table)) {
         throw new StructuralShiftError(`Merging cells over table "${table.name}" is not supported.`)
@@ -848,17 +862,10 @@ export function shiftTablePart(
     }
     const axis: Axis = axisOf(op)
     const shift = toShift(op)
-    const move = moveOf(op, '')!
     remapInsertionRecords(records, shift, axis)
     if (axis === 'row') assertTableRowShiftSupported(table, shift)
     else xml = reshapeTableColumns(xml, table, shift, records)
-    xml = xml.replace(
-      /(<(?:table|autoFilter|sortState|sortCondition)\b[^>]*?\bref=")([^"]+)(")/g,
-      (full, prefix: string, ref: string, suffix: string) => {
-        const moved = moveRef(ref, '', move)
-        return moved === null ? full : `${prefix}${moved}${suffix}`
-      },
-    )
+    xml = moveSheetParts(xml, '', moveOf(op, '')!)
   }
   insertions?.push(...records)
   return xml
@@ -977,13 +984,7 @@ function insertTableColumns(
   }
   records.push(record)
   const at = columns[position]!.start
-  let xml = tableXml.slice(0, at) + inserted + tableXml.slice(at)
-  xml = setTableColumnsCount(xml, width + count)
-  return xml.replace(
-    /(<filterColumn\b[^>]*?\bcolId=")([0-9]+)(")/g,
-    (full, prefix: string, colId: string, suffix: string) =>
-      Number(colId) >= position ? `${prefix}${Number(colId) + count}${suffix}` : full,
-  )
+  return setTableColumnsCount(tableXml.slice(0, at) + inserted + tableXml.slice(at), width + count)
 }
 
 function removeTableColumns(
@@ -994,35 +995,8 @@ function removeTableColumns(
   last: number,
 ): string {
   const columns = tableColumnsOrAbort(tableXml, table, width)
-  const removed = last - first + 1
-  let xml = tableXml.slice(0, columns[first]!.start) + tableXml.slice(columns[last]!.end)
-  xml = setTableColumnsCount(xml, width - removed)
-  xml = xml.replace(
-    /<filterColumn\b[^>]*?\bcolId="([0-9]+)"[^>]*?(?:\/>|>[\s\S]*?<\/filterColumn>)/g,
-    (full, colId: string) => {
-      const id = Number(colId)
-      if (id >= first && id <= last) return ''
-      if (id > last) {
-        return full.replace(
-          /(\bcolId=")[0-9]+(")/,
-          (_m, prefix: string, suffix: string) => `${prefix}${id - removed}${suffix}`,
-        )
-      }
-      return full
-    },
-  )
-  // Sort conditions on removed columns would keep a stale ref (the shared ref
-  // pass leaves unmappable ranges alone) — drop them, and an emptied sortState.
-  const deletedStart = table.startColumn + first
-  const deletedEnd = table.startColumn + last
-  xml = xml.replace(/<sortCondition\b[^>]*?\bref="([^"]+)"[^>]*?\/>/g, (full, ref: string) => {
-    const parts = ref.split(':')
-    const startRef = parseA1(parts[0] ?? '')
-    const endRef = parseA1(parts[1] ?? parts[0] ?? '')
-    if (!startRef || !endRef) return full
-    return startRef.column >= deletedStart && endRef.column <= deletedEnd ? '' : full
-  })
-  return xml.replace(/<sortState\b[^>]*>\s*<\/sortState>/g, '')
+  const xml = tableXml.slice(0, columns[first]!.start) + tableXml.slice(columns[last]!.end)
+  return setTableColumnsCount(xml, width - (last - first + 1))
 }
 
 function setTableColumnsCount(tableXml: string, count: number): string {
@@ -1702,7 +1676,11 @@ function assertSwapKeepsAnchorIntact(ref: string, swap: BlockSwap['swap']): void
 /// it); null when it is deleted outright.
 export function shiftCellArea(area: CellArea, ops: readonly StructuralOp[]): CellArea | null {
   let ref: string | null = areaText(area)
-  for (const op of rowColumnOps(ops)) ref = ref && moveRef(ref, '', moveOf(op, '')!)
+  for (const op of ops) {
+    const move = moveOf(op, '')
+    // what a block covers is overwritten, a table there stays
+    if (move && ref) ref = moveRef(ref, '', move) ?? (move.kind === 'block' ? ref : null)
+  }
   return ref === null ? null : parseRange(ref)
 }
 
