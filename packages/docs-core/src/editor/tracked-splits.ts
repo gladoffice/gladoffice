@@ -1,0 +1,174 @@
+// SPDX-License-Identifier: Apache-2.0
+// Track Changes over paragraph splits and joins (docs-word-fidelity.md, 10, Splits and joins
+// while tracking): no text is recorded twice or lost, and paragraphs of the file never merge.
+import { Fragment, Slice, type Node as PmNode } from '@tiptap/pm/model'
+import type { Transaction } from '@tiptap/pm/state'
+import { ReplaceStep, type Mapping, type Step } from '@tiptap/pm/transform'
+import { PARAGRAPH_NODE_TYPES } from './revision-fields'
+
+export interface TrackedStep {
+  step: Step
+  docBefore: PmNode
+}
+
+/** what an empty paragraph made in front of one of the file must not copy from it */
+export const NEW_PARAGRAPH = {
+  docxIndex: null,
+  bookmarks: null,
+  hiddenBookmarks: null,
+  commentStarts: null,
+  commentEnds: null,
+  sdtShell: null,
+  pPrChange: null,
+  paraMarkDel: null,
+  paraMarkIns: null,
+}
+
+const isParagraph = (node: PmNode | null | undefined): node is PmNode =>
+  !!node && PARAGRAPH_NODE_TYPES.has(node.type.name)
+
+/** what a deletion from inside one paragraph into another beside it took */
+function joinedSlice({ step, docBefore }: TrackedStep): Slice | null {
+  if (!(step instanceof ReplaceStep) || step.from === step.to) return null
+  const slice = docBefore.slice(step.from, step.to)
+  const { content, openStart, openEnd } = slice
+  const joins = openStart === 1 && openEnd === 1 && content.childCount > 1
+  return joins && isParagraph(content.firstChild) && isParagraph(content.lastChild) ? slice : null
+}
+
+/** What the steps' splits and joins made of the top-level blocks. */
+export function splitsAndJoins(steps: TrackedStep[], mapping: Mapping, doc: PmNode) {
+  /** new position → the paragraph was there before (its split or join is not a new block) */
+  const kept = new Map<number, boolean>()
+  /** an empty paragraph made before one → the paragraph that was there */
+  const originalAfter = new Map<number, number>()
+  /** ranges of the old document whose paragraphs a join merged: restoreJoin records them */
+  const joined: Array<{ from: number; to: number }> = []
+  steps.forEach((tracked, i) => {
+    const { step, docBefore } = tracked
+    if (!(step instanceof ReplaceStep)) return
+    const $from = docBefore.resolve(step.from)
+    const $to = docBefore.resolve(step.to)
+    if ($from.depth !== 1 || $to.depth !== 1) return
+    const tail = mapping.slice(i + 1)
+    const $first = doc.resolve(tail.map(step.from, -1))
+    const $last = doc.resolve(tail.map(step.from + step.slice.size, 1))
+    if (!$first.depth || !$last.depth) return
+    if (joinedSlice(tracked)) {
+      const back = mapping.slice(0, i).invert()
+      joined.push({ from: back.map(step.from, -1), to: back.map(step.to, 1) })
+      kept.set($last.before(1), true)
+    }
+    const { content, openStart, openEnd } = step.slice
+    if (openStart !== 1 || openEnd !== 1 || content.childCount < 2) return
+    if (!isParagraph($from.parent) || !isParagraph($to.parent)) return
+    // the old text all on one side: the other side is a new paragraph
+    const before = $from.parentOffset === 0
+    const after = !before && $to.parentOffset === $to.parent.content.size
+    if (before) originalAfter.set($first.before(1), $last.before(1))
+    kept.set($first.before(1), !before)
+    doc.nodesBetween($first.after(1), $last.before(1), (_node, pos) => {
+      if (pos >= $first.after(1) && pos < $last.before(1)) kept.set(pos, false)
+      return false
+    })
+    kept.set($last.before(1), !after)
+  })
+  return { kept, originalAfter, joined }
+}
+
+/**
+ * Where each top-level block of the file in [from, to] stands now (old position → new). Both
+ * halves of a split keep the docxIndex, so a block whose range collapsed looks last.
+ */
+export function placesOf(old: PmNode, from: number, to: number, doc: PmNode, mapping: Mapping) {
+  const places = new Map<number, number>()
+  const taken = new Set<number>()
+  for (const collapsed of [false, true])
+    old.nodesBetween(from, to, (node, pos) => {
+      const index = node.attrs.docxIndex
+      const start = mapping.map(pos, 1)
+      const isCollapsed = start === mapping.map(pos + node.nodeSize, -1)
+      if (typeof index !== 'number' || isCollapsed !== collapsed) return false
+      const at = [mapping.map(pos, -1), start].find(
+        (p) => !taken.has(p) && doc.nodeAt(p)?.attrs.docxIndex === index,
+      )
+      if (at === undefined) return false
+      places.set(pos, at)
+      taken.add(at)
+      return false
+    })
+  return places
+}
+
+const ownBlock = (node: PmNode, author: string) =>
+  node.attrs.blockRevision?.kind === 'ins' && node.attrs.blockRevision.author === author
+
+/**
+ * Put back what a deletion over paragraphs took, at the join `at`: the paragraphs stand apart
+ * again, their text struck, those between them deleted blocks. A paragraph made since the file
+ * was opened joins for good. Returns the end of what was put back; null: no such deletion.
+ */
+export function restoreJoin(
+  tr: Transaction,
+  at: number,
+  tracked: TrackedStep,
+  recorder: {
+    author: string
+    date: string
+    /** deleted inline content, struck; the author's own insertions are gone */
+    strike(content: Fragment): PmNode[]
+  },
+): number | null {
+  const { step, docBefore } = tracked
+  const { author, date, strike } = recorder
+  const $at = tr.doc.resolve(at)
+  if (!(step instanceof ReplaceStep) || step.from === step.to || !isParagraph($at.parent))
+    return null
+  const insert = (content: PmNode[]) => {
+    const size = tr.doc.content.size
+    if (content.length) tr.insert(at, content)
+    return at + tr.doc.content.size - size
+  }
+  const removed = joinedSlice(tracked)
+  if (!removed) {
+    // from a paragraph's start: the whole ones are recorded as deleted blocks, this is the rest
+    const { content, openStart, openEnd } = docBefore.slice(step.from, step.to)
+    return openStart === 0 && openEnd === 1 && isParagraph(content.lastChild)
+      ? insert(strike(content.lastChild.content))
+      : null
+  }
+  const nodes = removed.content.content
+  const first = nodes[0]!
+  const last = nodes.at(-1)!
+  const topLevel = $at.depth === 1
+  const between = nodes.slice(1, -1).filter((node) => !ownBlock(node, author))
+  const [a, b] = [first.attrs.docxIndex, last.attrs.docxIndex]
+  const isNew =
+    a == null || b == null || a === b || ownBlock(first, author) || ownBlock(last, author)
+  if (topLevel && isNew && between.length === 0) {
+    const [newFirst, newLast] = [ownBlock(first, author), ownBlock(last, author)]
+    if (newFirst !== newLast) {
+      // the text of the new paragraph stays an insertion in the one it joined
+      const ins = tr.doc.type.schema.marks.ins!.create({ author, date })
+      if (newFirst) tr.addMark($at.start(), at, ins)
+      else tr.addMark(at, $at.end(), ins)
+      if (newFirst) tr.setNodeMarkup($at.before(), last.type, last.attrs)
+    }
+    return insert([...strike(first.content), ...strike(last.content)])
+  }
+  const struck = (node: PmNode) => node.copy(Fragment.from(strike(node.content)))
+  const deleted = (node: PmNode) =>
+    node.type.create(
+      { ...node.attrs, blockRevision: node.attrs.blockRevision ?? { kind: 'del', author, date } },
+      node.content,
+      node.marks,
+    )
+  const middle = topLevel ? between.map(deleted) : nodes.slice(1, -1).map(struck)
+  const back = [struck(first), ...middle, struck(last)]
+  // a cell cannot save a deleted paragraph; its paragraphs join when no text goes with them
+  if (!topLevel && back.every((node) => !node.content.size)) return null
+  tr.setNodeMarkup($at.before(), first.type, first.attrs)
+  const slice = new Slice(Fragment.from(back), 1, 1)
+  tr.step(new ReplaceStep(at, at, slice))
+  return at + slice.size
+}

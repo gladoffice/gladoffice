@@ -12,7 +12,7 @@
  * so both accepting and rejecting remove it.
  */
 import { Extension, type Editor } from '@tiptap/core'
-import type { Node as PmNode } from '@tiptap/pm/model'
+import type { Fragment, Node as PmNode } from '@tiptap/pm/model'
 import { Plugin, PluginKey, TextSelection } from '@tiptap/pm/state'
 import {
   AddMarkStep,
@@ -37,6 +37,7 @@ import {
   TRACK_IGNORE,
   TRACKED_FORMAT_MARKS,
 } from './revision-fields'
+import { NEW_PARAGRAPH, placesOf, restoreJoin, splitsAndJoins } from './tracked-splits'
 
 export interface RevisionRange {
   from: number
@@ -218,6 +219,8 @@ export function applyRevisions(
         if (tr.doc.childCount > 1) tr.delete(nodePos, nodePos + node.nodeSize)
       } else {
         tr.setNodeMarkup(nodePos, undefined, { ...node.attrs, blockRevision: null })
+        // text of the same kind inside is no change of its own (collectRevisions leaves it out)
+        tr.removeMark(nodePos, nodePos + node.nodeSize, state.schema.marks[revisionKind])
       }
       continue
     }
@@ -518,9 +521,9 @@ declare module '@tiptap/core' {
  * - deleted inline content is re-inserted struck through with the del mark
  *   (deleting your own tracked insertion really deletes it)
  *
- * Block-level deletions (paragraph merges) are not re-materialized — only the
- * inline text of the change is tracked. Accept/reject and save fidelity work
- * on run-level w:ins / w:del, matching the engine's revision model.
+ * A deletion over paragraphs strikes their text and keeps them apart (tracked-splits.ts).
+ * Accept/reject and save fidelity work on run-level w:ins / w:del, matching the engine's
+ * revision model.
  */
 export const TrackChangesExtension = Extension.create<object, TrackChangesStorage>({
   name: 'trackChanges',
@@ -743,53 +746,47 @@ export const TrackChangesExtension = Extension.create<object, TrackChangesStorag
           const fullMapping = new Mapping(
             tracked.flatMap((transaction) => transaction.steps.map((step) => step.getMap())),
           )
-          const oldAnchors = new Map<number, { node: PmNode; pos: number }>()
-          oldState.doc.nodesBetween(oldFrom, oldTo, (node, pos) => {
-            const index = node.attrs?.docxIndex
-            if (typeof index === 'number') oldAnchors.set(index, { node, pos })
-            return false
-          })
-          const newAnchors = new Map<number, { node: PmNode; pos: number }>()
+          const { kept, originalAfter, joined } = splitsAndJoins(steps, mapping, newState.doc)
+          const places = placesOf(oldState.doc, oldFrom, oldTo, newState.doc, fullMapping)
+          const taken = new Set(places.values())
+          const movedTo = new Map<number, number>()
           newState.doc.nodesBetween(newFrom, newTo, (node, pos) => {
             const index = node.attrs?.docxIndex
-            if (typeof index === 'number') newAnchors.set(index, { node, pos })
+            if (typeof index === 'number' && !taken.has(pos)) movedTo.set(index, pos)
             return false
           })
           const matchedNewPositions = new Set<number>()
-          const movedNewPositions = new Set<number>()
           const deletedBlocks: Array<{ node: PmNode; pos: number }> = []
           // old positions of blocks recorded as deleted (or moved away): the
           // paragraph-property diff below must not compare them with whatever
           // block now sits at their mapped position
           const deletedOldPositions = new Set<number>()
-          const pushDeleted = (node: PmNode, oldPos: number, pos: number) => {
-            deletedBlocks.push({ node, pos })
+          const pushDeleted = (node: PmNode, oldPos: number) => {
+            const $at = newState.doc.resolve(fullMapping.map(oldPos, -1))
+            deletedBlocks.push({ node, pos: $at.depth ? $at.after(1) : $at.pos })
             deletedOldPositions.add(oldPos)
           }
           oldState.doc.nodesBetween(oldFrom, oldTo, (before, oldPos) => {
             const index = before.attrs?.docxIndex
             const ownInsertion =
               (before.attrs?.blockRevision as { kind?: string } | null)?.kind === 'ins'
-            if (typeof index === 'number') {
-              const match = newAnchors.get(index)
-              if (match) {
-                matchedNewPositions.add(match.pos)
-                const mapped = fullMapping.map(oldPos, -1)
-                if (mapped !== match.pos && !ownInsertion) {
-                  pushDeleted(before, oldPos, mapped)
-                  movedNewPositions.add(match.pos)
-                }
-              } else if (!ownInsertion) {
-                pushDeleted(before, oldPos, fullMapping.map(oldPos, -1))
-              }
+            if (joined.some((r) => oldPos < r.to && oldPos + before.nodeSize > r.from)) {
+              deletedOldPositions.add(oldPos)
               return false
             }
-            const mapped = fullMapping.map(oldPos, -1)
+            if (typeof index === 'number') {
+              const place = places.get(oldPos)
+              if (place !== undefined) matchedNewPositions.add(place)
+              else if (!ownInsertion) pushDeleted(before, oldPos)
+              else if (movedTo.has(index)) matchedNewPositions.add(movedTo.get(index)!)
+              return false
+            }
+            // after what was inserted right in front of it
+            const mapped = fullMapping.map(oldPos, 1)
             // a non-empty block whose whole range collapsed to one point was
             // deleted outright; the block now at `mapped` is its next sibling
             const collapsed =
-              before.content.size > 0 &&
-              fullMapping.map(oldPos, 1) === fullMapping.map(oldPos + before.nodeSize, -1)
+              before.content.size > 0 && mapped === fullMapping.map(oldPos + before.nodeSize, -1)
             const after = collapsed ? null : newState.doc.nodeAt(mapped)
             if (
               after &&
@@ -798,9 +795,7 @@ export const TrackChangesExtension = Extension.create<object, TrackChangesStorag
                   PARAGRAPH_NODE_TYPES.has(before.type.name)))
             )
               matchedNewPositions.add(mapped)
-            else if (!ownInsertion) {
-              pushDeleted(before, oldPos, mapped)
-            }
+            else if (!ownInsertion) pushDeleted(before, oldPos)
             return false
           })
           for (const { node, pos } of deletedBlocks.sort((a, b) => b.pos - a.pos)) {
@@ -818,15 +813,12 @@ export const TrackChangesExtension = Extension.create<object, TrackChangesStorag
             changed = true
           }
           newState.doc.nodesBetween(newFrom, newTo, (node, pos) => {
-            const index = node.attrs?.docxIndex
-            const knownAnchor = typeof index === 'number' && oldAnchors.has(index)
-            if (
-              (!movedNewPositions.has(pos) && (knownAnchor || matchedNewPositions.has(pos))) ||
-              node.attrs?.blockRevision
-            )
+            if ((kept.get(pos) ?? matchedNewPositions.has(pos)) || node.attrs?.blockRevision)
               return false
             tr.setNodeMarkup(tr.mapping.map(pos, 1), undefined, {
               ...node.attrs,
+              // the paragraph after an empty one made in front of it keeps what is its own
+              ...(originalAfter.has(pos) ? NEW_PARAGRAPH : {}),
               blockRevision: { kind: 'ins', author: storage.author, date: now },
             })
             changed = true
@@ -835,16 +827,11 @@ export const TrackChangesExtension = Extension.create<object, TrackChangesStorag
 
           // Native table row commands preserve the table anchor. Record the
           // single contiguous row span they insert/delete using trPr revisions.
-          for (const [index, oldTable] of oldAnchors) {
-            const nextTable = newAnchors.get(index)
-            if (oldTable.node.type.name !== 'docTable' || nextTable?.node.type.name !== 'docTable')
-              continue
-            const oldRows = Array.from({ length: oldTable.node.childCount }, (_, i) =>
-              oldTable.node.child(i),
-            )
-            const newRows = Array.from({ length: nextTable.node.childCount }, (_, i) =>
-              nextTable.node.child(i),
-            )
+          for (const [oldPos, pos] of places) {
+            const [oldTable, nextTable] = [oldState.doc.nodeAt(oldPos)!, newState.doc.nodeAt(pos)!]
+            if (oldTable.type.name !== 'docTable' || nextTable.type.name !== 'docTable') continue
+            const oldRows = [...oldTable.content.content]
+            const newRows = [...nextTable.content.content]
             let prefix = 0
             while (
               prefix < oldRows.length &&
@@ -862,9 +849,9 @@ export const TrackChangesExtension = Extension.create<object, TrackChangesStorag
             const oldMiddle = oldRows.slice(prefix, oldRows.length - suffix)
             const newMiddle = newRows.slice(prefix, newRows.length - suffix)
             const rowPos = (rowIndex: number) => {
-              let pos = nextTable.pos + 1
-              for (let i = 0; i < rowIndex; i++) pos += newRows[i].nodeSize
-              return pos
+              let at = pos + 1
+              for (let i = 0; i < rowIndex; i++) at += newRows[i].nodeSize
+              return at
             }
             if (oldMiddle.length === 0 && newMiddle.length > 0) {
               for (let i = 0; i < newMiddle.length; i++) {
@@ -903,10 +890,8 @@ export const TrackChangesExtension = Extension.create<object, TrackChangesStorag
           oldState.doc.nodesBetween(oldFrom, oldTo, (before, oldPos) => {
             if (!PARAGRAPH_NODE_TYPES.has(before.type.name)) return
             if (deletedOldPositions.has(oldPos)) return false
-            const index = before.attrs?.docxIndex
-            const newPos =
-              typeof index === 'number' ? newAnchors.get(index)?.pos : fullMapping.map(oldPos, -1)
-            if (newPos === undefined) return false
+            const place = places.get(oldPos) ?? fullMapping.map(oldPos, 1)
+            const newPos = originalAfter.get(place) ?? place
             const after = newState.doc.nodeAt(newPos)
             if (
               !after ||
@@ -1001,37 +986,42 @@ export const TrackChangesExtension = Extension.create<object, TrackChangesStorag
             // re-materialize deleted inline content, struck through
             if (to > from) {
               const removed = docBefore.slice(from, to)
-              // only inline slices (deletions within one paragraph) are re-inserted
-              let inlineOnly = removed.content.childCount > 0
-              removed.content.forEach((child) => {
-                if (!child.isInline) inlineOnly = false
-              })
-              if (inlineOnly && removed.openStart === 0 && removed.openEnd === 0) {
-                const keep: PmNode[] = []
-                removed.content.forEach((child) => {
-                  const ownIns = child.marks.some(
-                    (m) => m.type === insType && m.attrs.author === storage.author,
+              const strike = (content: Fragment): PmNode[] =>
+                content.content.flatMap((child) => {
+                  // deleting your own insertion removes it outright
+                  if (
+                    child.marks.some((m) => m.type === insType && m.attrs.author === storage.author)
                   )
-                  if (ownIns) return // deleting your own insertion removes it outright
-                  if (child.marks.some((m) => m.type === delType)) keep.push(child)
-                  else keep.push(child.mark([...child.marks, delMark]))
+                    return []
+                  if (child.marks.some((m) => m.type === delType)) return [child]
+                  return [child.mark([...child.marks, delMark])]
                 })
-                if (keep.length > 0) {
-                  const pos = tr.mapping.map(tail.map(from + slice.size, -1), -1)
-                  const end = keep.reduce((at, child) => {
-                    tr.insert(at, child)
-                    return at + child.nodeSize
-                  }, pos)
-                  // Leave the caret in front of the struck text, not behind it.
-                  // Behind it, the next Backspace targets content that is already
-                  // marked deleted — which this plugin restores verbatim — so the
-                  // user could only ever strike one character per position.
-                  if (newState.selection.empty && tr.mapping.map(newState.selection.from) === end) {
-                    tr.setSelection(TextSelection.create(tr.doc, pos))
-                  }
-                  changed = true
+              const pos = tr.mapping.map(tail.map(from + slice.size, -1), -1)
+              let end: number | null = null
+              // a deletion within one paragraph is re-inserted as it was
+              if (removed.content.firstChild?.isInline && !removed.openStart && !removed.openEnd) {
+                end = pos
+                for (const child of strike(removed.content)) {
+                  tr.insert(end, child)
+                  end += child.nodeSize
                 }
+              } else
+                end = restoreJoin(
+                  tr,
+                  pos,
+                  { step, docBefore },
+                  { author: storage.author, date: now, strike },
+                )
+              if (end !== null && end > pos) {
+                // Leave the caret in front of the struck text, not behind it.
+                // Behind it, the next Backspace targets content that is already
+                // marked deleted — which this plugin restores verbatim — so the
+                // user could only ever strike one character per position.
+                if (newState.selection.empty && tr.mapping.map(newState.selection.from) === end)
+                  tr.setSelection(TextSelection.create(tr.doc, pos))
               }
+              // a join may change the paragraph's properties without putting text back
+              if (end !== null) changed = true
             }
           })
 
