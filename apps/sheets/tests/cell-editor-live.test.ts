@@ -105,7 +105,7 @@ describe('closing the cell editor without a change never changes the cell', () =
     async (field) => {
       const grid = await openedCsv(`${field},end\r\n`)
       expect(await enter(grid)).toMatchObject({ writes: 0 })
-      expect(grid.save()).toBe(`${field},end\r\n`)
+      expect(await grid.save()).toBe(`${field},end\r\n`)
     },
   )
 
@@ -125,7 +125,7 @@ describe('closing the cell editor without a change never changes the cell', () =
     grid.sheet.getRange('A1').setFontWeight('bold')
     grid.sheet.getRange('A3').setValue({ f: '=1+1' })
     await enter(grid, { fill: column(0, 2) })
-    expect(grid.save()).toBe('007,end\r\n007,end\r\n007,end\r\n')
+    expect(await grid.save()).toBe('007,end\r\n007,end\r\n007,end\r\n')
     expect(cell(grid, 2)).toMatchObject({ v: '007', t: CellValueType.STRING })
     expect(cell(grid, 2)?.f).toBeUndefined()
     // nothing to fill
@@ -144,7 +144,7 @@ describe('an edit in the cell editor', () => {
   it('typing in text with line breaks keeps the other lines', async () => {
     const grid = await openedCsv('"l1\r\nl2",end\r\n')
     await enter(grid, { type: text('l1\nl2 more') })
-    expect(grid.save()).toBe('"l1\nl2 more",end\r\n')
+    expect(await grid.save()).toBe('"l1\nl2 more",end\r\n')
     expect(cell(grid)?.p).toBeUndefined()
   })
 

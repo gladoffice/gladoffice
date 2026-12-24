@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
@@ -490,6 +490,17 @@ describe('the image editor on use', () => {
       'shortcut-list.ts',
     ])
       expect(sharedLibraryChunk(`/repo/packages/image-editor/src/${file}`), file).toBeUndefined()
+  })
+
+  it('the pixel filters are one chunk, without what layer styles, looks or the dialog load alone', () => {
+    const apart = ['blur', 'blur-background', 'def', 'filter', 'load', 'look', 'run']
+    const folder = resolve(import.meta.dirname, '../../../packages/image-editor/src/filters')
+    const names = readdirSync(folder).filter((name) => /^[\w-]+\.ts$/.test(name))
+    expect(names.length).toBeGreaterThan(apart.length)
+    for (const name of names)
+      expect(sharedLibraryChunk(`/repo/packages/image-editor/src/filters/${name}`), name).toBe(
+        apart.includes(name.slice(0, -3)) ? undefined : 'image-filters',
+      )
   })
 
   it('each language of the late strings is a chunk of its own; English stays with its importer', () => {

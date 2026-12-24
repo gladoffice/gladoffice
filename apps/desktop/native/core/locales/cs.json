@@ -10,5 +10,8 @@
   "localWarning": "Povolte připojení jen k adrese, kterou jste sami zadali, například k adrese místního serveru s modelem AI.",
   "permissionTitle": "Povolit agentovi tuto akci?",
   "permissionLead": "Místní agent AI žádá o povolení:",
-  "projectFolder": "GladOffice nepoužívá domovskou složku, žádnou z jejích nadřazených složek ani skryté složky. Vyberte složku projektu."
+  "projectFolder": "GladOffice nepoužívá domovskou složku, žádnou z jejích nadřazených složek ani skryté složky. Vyberte složku projektu.",
+  "pageStopped": "GladOffice několikrát přestal fungovat. Chcete ho zkusit otevřít znovu?",
+  "tryAgain": "Zkusit znovu",
+  "close": "Zavřít"
 }

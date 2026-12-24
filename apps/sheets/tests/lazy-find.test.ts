@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { IRange } from '@univerjs/core'
 import {
   FindModel,
@@ -9,6 +9,7 @@ import {
   type IFindMoveParams,
 } from '@univerjs/find-replace'
 import { Subject } from 'rxjs'
+import { useRegionFormats } from '@gladoffice/sheets-core/region-formats'
 
 import {
   buildLazyCellTest,
@@ -829,6 +830,67 @@ describe('installLazyFindBridge', () => {
     await settle(model)
     await model.replaceAll('0')
     expect(harness.setValues).toHaveBeenCalledWith([[{ v: false }]])
+    bridge.dispose()
+  })
+})
+
+describe('what Replace leaves', () => {
+  afterEach(() => useRegionFormats(undefined))
+
+  /** Replaces `findString` in one unloaded cell and returns the cell written. */
+  async function replacedOutside(value: string, findString: string, replaceString: string) {
+    const harness = facade(state({}))
+    const builtin = {
+      find: vi.fn().mockResolvedValue([new FakeInnerModel([])]),
+      terminate: vi.fn(),
+    }
+    harness.providers.add(builtin)
+    const bridge = installLazyFindBridge(harness)
+    mockRead.mockResolvedValue(mapped([{ row: 500, column: 3, value }]))
+    const model = (await harnessLookup(harness)(query({ findString })))[0]!
+    await settle(model)
+    expect(await model.replaceAll(replaceString)).toEqual({ success: 1, failure: 0 })
+    bridge.dispose()
+    return harness.setValues.mock.calls[0]?.[0]?.[0]?.[0]
+  }
+
+  it('an unloaded cell is read by the Region', async () => {
+    useRegionFormats('DE')
+    expect(await replacedOutside('1.234 €', '€', '')).toMatchObject({ v: 1234, t: 2 })
+    expect(await replacedOutside('v1.56', 'v', '')).toEqual({ v: '1.56', t: 4 })
+  })
+
+  it('en-US reads what is left as typing does', async () => {
+    expect(await replacedOutside('USD 1,234', 'USD', '')).toMatchObject({ v: 1234, t: 2 })
+    expect(await replacedOutside('USD 1,234', 'USD', 'EUR')).toEqual({ v: 'EUR 1,234' })
+  })
+
+  it('letters that grow in lower case do not shift the replacement', async () => {
+    expect(await replacedOutside('İzmir Ankara 2024', '2024', '2025')).toEqual({
+      v: 'İzmir Ankara 2025',
+    })
+    expect(await replacedOutside('İzmir ANKARA', 'ankara', '$&')).toEqual({ v: 'İzmir $&' })
+    expect(await replacedOutside('in İzmir', 'İzmir', 'Bursa')).toEqual({ v: 'in Bursa' })
+  })
+
+  it('a loaded cell is read by the Region, and a number stays one', async () => {
+    useRegionFormats('DE')
+    const cells = [{ v: '1.234 €' }, { v: 1.5, t: 2 }, { v: 'x' }]
+    const inner = Object.assign(new FakeInnerModel([]), {
+      // Univer's own (sheets-find-replace, SheetFindModel)
+      _getReplacedCellData: (_match: unknown, _sheet: unknown, replaced: object) => replaced,
+    })
+    const harness = facade(state({ preloadComplete: true }))
+    harness.providers.add({ find: vi.fn().mockResolvedValue([inner]), terminate: vi.fn() })
+    const bridge = installLazyFindBridge(harness)
+    await harnessLookup(harness)(query())
+    const sheet = { getCellRaw: (row: number) => cells[row], getComposedCellStyle: () => undefined }
+    const replaced = (row: number, cell: object) =>
+      inner._getReplacedCellData(match('s1', row, 0), sheet, cell)
+    expect(replaced(0, { v: '1.234' })).toMatchObject({ v: 1234, t: 2 })
+    expect(replaced(1, { v: '1.6' })).toEqual({ v: 1.6 })
+    const others = [{ f: '=A1', v: null }, { p: { body: { dataStream: '1.234\r\n' } } }]
+    for (const cell of others) expect(replaced(2, cell)).toBe(cell)
     bridge.dispose()
   })
 })

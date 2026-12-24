@@ -163,6 +163,13 @@
     return () => cancelAnimationFrame(frame)
   })
 
+  const taken = $derived(!file && ['recording', 'analysing', 'preview'].includes(phase.kind))
+  $effect(() => {
+    if (!taken) return
+    controller.taking = l('humTitle')
+    return () => (controller.taking = null)
+  })
+
   async function stop() {
     if (!take) return
     cancelAnimationFrame(frame)

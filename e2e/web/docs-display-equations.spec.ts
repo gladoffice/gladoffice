@@ -55,6 +55,33 @@ test('a display equation beside text takes a line of its own', async ({ page }) 
   expect(y.x - q.x).toBeLessThan(4)
 })
 
+test('an equation left alone in an indented paragraph is centred on one line', async ({ page }) => {
+  const indented = (ind: string, token: string) =>
+    `<w:p><w:pPr><w:ind ${ind}/></w:pPr><m:oMath><m:r><m:t>${token}</m:t></m:r></m:oMath>` +
+    `${text('<w:t>Q</w:t>')}</w:p>`
+  const doc = await open(
+    page,
+    indented('w:firstLine="1440"', 'x') +
+      indented('w:left="1440" w:hanging="1440"', 'y') +
+      `<w:p>${text('<w:t>Plain</w:t>')}</w:p>`,
+  )
+  const paragraphs = doc.locator('p')
+  await expect(doc.locator('math')).toHaveCount(2)
+  for (const i of [0, 1]) {
+    const paragraph = paragraphs.nth(i)
+    await paragraph.click()
+    await page.keyboard.press('End')
+    await page.keyboard.press('Backspace')
+    await expect(paragraph.locator('.doc-inline-math')).toHaveAttribute('data-display', 'center')
+    // the pages are laid out again after the edit
+    await expect(async () => {
+      const [p, math] = (await boxes(paragraph, 'math')) as [Box, Box]
+      expect(Math.abs(math.x + math.width / 2 - (p.x + p.width / 2))).toBeLessThan(2)
+      expect(p.height).toBeLessThan((await boxes(paragraphs.nth(2), 'math'))[0]!.height * 1.5)
+    }).toPass()
+  }
+})
+
 test('every display equation has at least a line of text to itself', async ({ page }) => {
   const r = (token: string) => `<m:r><m:t>${token}</m:t></m:r>`
   const fraction = `<m:f><m:num>${r('a')}</m:num><m:den>${r('b')}</m:den></m:f>`

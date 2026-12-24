@@ -515,10 +515,14 @@ closed is released at once and never records`). A second Record while the browse
   asks does nothing: one request, one recorder (`a second Record while the microphone is
 asked for asks nothing more, and the close stops the one recorder`). From Record until the
   take is a track the tab is busy (`EditorContext.onBusy`, "Recording…"), so closing the tab
-  asks first (shell.md, Long actions). A take that does not decode is offered as a download
-  of its own bytes (`EditorContext.exportFile`, "Recording 1.webm", the extension by the
+  asks first (shell.md, Long actions). A microphone that disappears (a headset disconnects)
+  ends the recording at once, as Stop does, with the take in the document (`a microphone that
+disappears ends the recording and keeps the take`). A recorder that cannot start after the
+  microphone was given releases it (`a recording that cannot start releases the microphone`). A take that does not decode is offered as
+  a download of its own bytes (`EditorContext.exportFile`, "Recording 1.webm", the extension by the
   recorder's type), with
-  the decoder's message: a take is never lost to its decoding (area review, 2026-12-17).
+  the decoder's message: a take is never lost to its decoding (area review, 2026-12-17). Until it
+  is a track or saved the tab stays busy and Record waits.
   Acceptance (`apps/audio/tests/save-safety.test.ts`): `the tab is busy while recording`, `a
 take that does not decode is offered as a download`.
 - **Tracks**: Add track, Import audio into a track, remove, volume, mute, solo, and

@@ -181,6 +181,12 @@ export async function mountEditor(
     editorPages = pages;
   });
 
+  // a page operation or a conversion; the wait for a text font is no work closing would stop
+  const stopBusy = uiStore.subscribe(({ busy }, previous) => {
+    if (busy !== previous.busy)
+      context.onBusy?.(busy && busy !== 'textFonts' ? t('status.working') : null);
+  });
+
   let userSaveGeneration = 0;
   let lastSaved:
     | {
@@ -458,6 +464,7 @@ export async function mountEditor(
       window.removeEventListener('gladoffice-save-complete', onSaveComplete);
       stopDocument();
       stopEditor();
+      stopBusy();
       void unmount(root);
       releaseScreenTips();
       releaseCjkPreferences();

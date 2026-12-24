@@ -102,12 +102,15 @@ const span = (el: Element, name: string, max: number) => {
 
 /**
  * The first `<table>` in clipboard HTML as a full grid: a spanning cell sits on its
- * top-left with `colSpan`/`rowSpan`, the cells it covers are `merged`. Null without one.
+ * top-left with `colSpan`/`rowSpan`, the cells it covers are `merged`. Null without one, and
+ * with `alone` when there is text outside it.
  */
-export function parseHtmlTable(html: string): TableCell[][] | null {
+export function parseHtmlTable(html: string, alone = false): TableCell[][] | null {
   const doc = new DOMParser().parseFromString(trustedHtml(html), 'text/html')
   const table = doc.querySelector('table')
   if (!table) return null
+  table.remove()
+  if (alone && textOf(doc.body).trim()) return null
   // the table's own rows (head, bodies, foot), not those of tables nested in its cells
   const trs = [...table.querySelectorAll('tr')]
     .filter((tr) => tr.closest('table') === table)
@@ -141,8 +144,12 @@ export function parseHtmlTable(html: string): TableCell[][] | null {
 }
 
 /** The clipboard's table: its HTML table first (one table, not two), else its TSV text. */
-export function tableFromClipboard(html: string, text: string): TableCell[][] | null {
-  const fromHtml = /<table[\s>]/i.test(html) ? parseHtmlTable(html) : null
+export function tableFromClipboard(
+  html: string,
+  text: string,
+  alone = false,
+): TableCell[][] | null {
+  const fromHtml = /<table[\s>]/i.test(html) ? parseHtmlTable(html, alone) : null
   if (fromHtml) return fromHtml
   return parseTsv(text)?.map((row) => row.map((t) => ({ text: t }))) ?? null
 }

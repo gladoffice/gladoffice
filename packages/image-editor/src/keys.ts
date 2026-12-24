@@ -4,6 +4,7 @@
 // 'Mod+Shift+D': Mod is Ctrl (⌘ on macOS), then Alt, Shift and the key (a letter, a digit,
 // a symbol or a key name such as Backspace or ArrowLeft).
 import { IS_MAC, platformShortcuts, type Lang } from '@gladoffice/i18n'
+import { letterKey } from '@gladoffice/ui/letter-key'
 import type { Key } from './i18n'
 import type { CommandDef, ModeDef } from './tools/context'
 import type { RailGroup } from './tools/registry'
@@ -215,11 +216,10 @@ function parse(combo: string): Combo {
   }
 }
 
-/** the key of an event as the table writes it: a letter or digit by its place on the keyboard where the layout has none */
+/** the key of an event as the table writes it: its letter, or a digit by its place on the keyboard */
 export function eventKey(e: KeyboardEvent): string {
-  if (/^[a-z]$/i.test(e.key)) return e.key.toUpperCase()
-  const letter = /^Key([A-Z])$/.exec(e.code)
-  if (letter) return letter[1]!
+  const letter = letterKey(e)
+  if (/^[a-z]$/.test(letter)) return letter.toUpperCase()
   const digit = /^(?:Digit|Numpad)(\d)$/.exec(e.code)
   if (digit) return digit[1]!
   if (e.code === 'BracketLeft') return '['

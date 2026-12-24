@@ -11,6 +11,7 @@
   import { PresenterSession } from '../show/presenter-session.svelte'
   import { leftFullScreenEnds, openPresenterWindow, takePresenter } from '../show/presenter-launch'
   import { EscapeLock, fullScreenLeft } from '../show/escape-lock'
+  import { keepAwake } from '../show/wake-lock'
   import { calcLiveContext, provideCalcLive } from '../../calc/live.svelte'
   import { htmlDir, htmlLang } from '@gladoffice/i18n'
   import { locale } from '../../i18n'
@@ -34,6 +35,7 @@
     editor.setPageIndex(index)
   })
   provideCalcLive(session.live)
+  $effect(keepAwake)
   $effect(() => () => {
     ui.customShow = null
   })
@@ -184,9 +186,11 @@
     show={session.show}
     onKey={audienceKey}
     onWheel={session.onWheel}
+    onFollow={session.follow}
     onplayed={session.played}
     onPresenter={launched && !presenter ? reopen : undefined}
     tools={session.tools}
+    clips={session.clips}
     motion={session.motion}
     number={session.number}
   />

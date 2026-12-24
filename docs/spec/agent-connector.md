@@ -227,8 +227,11 @@ stable version and the exact version of a prerelease`,
 - **Idempotent.** A second run changes nothing and says so per item (`unchanged`). It
   updates what an older GladOffice install wrote (`updated`) and follows the precedence
   above (`kept`).
-- **Nothing outside GladOffice's own entries.** A config file setup cannot parse is left
-  alone and its snippet is reported (`manual`), as `mcp install` does today; another
+- **Nothing outside GladOffice's own entries.** A config file setup cannot parse
+  (comments, an error) is left alone and reported (`manual`): the text report prints the file
+  and the snippet to add, with `--remove` the file to take the entry out of (`the text report
+names the file and the entry to add by hand, or to take out with --remove`,
+  `packages/cli/tests/setup.test.ts`); another
   vendor's `gladoffice` entry is `occupied` and kept without `--force`. One item that
   fails does not stop the others: setup reports every item and exits 1 if any failed.
 - **`gladoffice setup --remove`** undoes it: the MCP entries and the skill this
@@ -334,6 +337,13 @@ refused`, `packages/cli/tests/live.test.ts`).
 - **Reads are allowed.** Read tools read the file on disk; when that file is open with
   unsaved changes, the answer adds the warning `open_in_app_unsaved` (the disk copy is
   older than what the user sees; read the tab with `live_tab_inspect` instead).
+- **Open in an Office program** (2026-12-24). A written file with the lock file of Word, Excel or
+  PowerPoint (`~$` before the name; Word puts it in place of a long name's first two letters) or
+  LibreOffice (`.~lock.<name>#`) beside it gives the warning `open_in_office`: the program shows
+  the older version, and saving there replaces the edit. Two long names
+  can share one lock file: the warning names both. It is no refusal, as a crash leaves the
+  lock file behind (`a file with the lock file of Word, Excel or LibreOffice beside it is
+written with a warning`, `packages/cli/tests/open-files.test.ts`).
 - **Asking an endpoint** (`open_check`, [browser-bridge.md](browser-bridge.md#protocol-v1)):
   the connector lists the endpoints (no endpoint, no question), sends
   `open_check { id, path }` to each, without `hello` and so without asking the user,
@@ -494,6 +504,31 @@ required parameter is the invalid_argument envelope`, `packages/cli/tests/mcp-pa
   gets `output_exists` and the first file stays. Test in
   `packages/cli/tests/write-scope.test.ts`:
   - `of two concurrent creators of one file, one writes it and the other is refused`
+- **A file changed since it was read** (2026-12-24). No write replaces a file the command read
+  that another program has changed or deleted since: a second command, Word, a sync. The app does
+  the same for its Save (shell.md, Saving). `read-files.ts` keeps the hash of the bytes each
+  command read (`readInput`, a package folder's files) and compares it with the file right before
+  the rename, by content, never by date; a package folder is compared whole before its first
+  write. The command fails with `stale` (exit 2), writes nothing, and names the file in
+  `detail.path`; the caller reads it again and repeats the edit. A file saved again unchanged is
+  no conflict, and `--out` onto a file that was not read keeps the `--force` rule above. Known
+  limit: two processes that compare and rename within the same few microseconds are not kept
+  apart, as no lock file is written beside the user's.
+  - **The MCP server runs the edits of one file one after another** (`inTurn` in `mcp/run.ts`,
+    by real path), so parallel calls of an agent all succeed, each on what the one before wrote.
+    A second process (another server, the command line) gets `stale`. A call that waited behind an
+    edit of its file succeeds with the warning `edited_meanwhile`: its block, row or slide numbers
+    may be from before that edit. It is no refusal, as parallel appends and cell edits are
+    harmless and the server cannot tell which numbers a call means. A call the client cancelled
+    while it waited is not run, as the client may send it again.
+  - Tests in `packages/cli/tests/stale-writes.test.ts`: `an edit of a file another program saved
+meanwhile is refused as stale and writes nothing`, `a docx, a cleaned file and a file deleted
+meanwhile are refused too`, `a file saved again unchanged, another --out and a second write are
+no conflict`, `a package folder one of whose files changed since it was read is not written at
+all`, `parallel edits of one file over MCP run one after another, so none is lost`, `a call the
+client cancelled while it waited for its turn writes nothing`, `an edit that waited behind
+another of the same file warns that its numbers may be old`; in `fs-atomic.test.ts`: `a file
+locked while it is compared with what was read is tried again`.
 - **Live errors.** A refusal from the open app is the same envelope with code
   `live_refused` and the app's own code in `detail.app_code` (`invalid`, `forbidden`,
   `busy`, `stale`, `unsupported`); no app is `live_unavailable`.
@@ -522,7 +557,7 @@ a `CliError` takes its exit code from it, so a code never sits under two):
 | Exit    | Codes                                                                                                                                                                                                                                                                                                                               |
 | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1 usage | `unknown_command`, `unknown_option`, `unknown_parameter`, `missing_argument`, `invalid_argument`, `invalid_json`, `invalid_usage`, `unknown_op`, `unknown_field`, `op_rejected`, `unresolved_placeholder`, `target_not_found`, `out_of_range`, `sheet_not_found`, `unsupported`, `file_open_in_app`, `live_refused`, `setup_failed` |
-| 2 file  | `file_not_found`, `invalid_file`, `newer_format`, `output_exists`, `outside_allowed_roots`, `resource_limit`                                                                                                                                                                                                                        |
+| 2 file  | `file_not_found`, `invalid_file`, `newer_format`, `output_exists`, `outside_allowed_roots`, `resource_limit`, `stale`                                                                                                                                                                                                               |
 
 `newer_format` is a file made with a newer GladOffice: a newer major version of its format
 (docs/format/README.md, Versions and extensions), from any reader (`.glad`, `.gladdoc`,

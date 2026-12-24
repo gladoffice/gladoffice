@@ -6,11 +6,13 @@ import {
   type EditorKind,
   type ExportMethod,
   type OfficeFile,
+  PlatformCancelledError,
   PlatformError,
   type SaveFormat,
   type SaveOptions,
   SavePersistenceError,
   type SaveResult,
+  isChangedOnDisk,
   isPlatformCancellation,
   isSaveRefused,
   platform,
@@ -18,7 +20,14 @@ import {
 import { Tab, findTab, linkedTabs, requests, scheduleSession, workspace } from './state.svelte'
 import type { FontEmbedSetting, FontEmbedState } from '@gladoffice/platform/font-embed'
 import { storedMimetype } from '@gladoffice/platform/zip-head'
-import { type SaveFontsChoice, askGesture, askSaveFormat, askSaveGesture } from '../dialogs.svelte'
+import { hasSignature } from '@gladoffice/ooxml-repair/has-signature'
+import {
+  type SaveFontsChoice,
+  askChangedOnDisk,
+  askGesture,
+  askSaveFormat,
+  askSaveGesture,
+} from '../dialogs.svelte'
 import {
   currentSaveFormat,
   fontEmbedStateFrom,
@@ -33,6 +42,7 @@ import { messageForError } from '../error-message'
 import { isInputError } from '@gladoffice/platform/error-report'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { notify } from '../notices.svelte'
+import { contentDigest } from './editor'
 import { notifyNotKept, refreshRecent } from './recent'
 import { reopenTab } from './tabs'
 import { t } from '../../i18n/runtime.svelte'
@@ -162,12 +172,36 @@ const lacksOwn = (own: OfficeFile, copy: OfficeFile): boolean =>
   ['.json', '.csv', '.tsv'].some((ext) => isNamed(own, ext) && !isNamed(copy, ext))
 
 /**
+ * Counts which file on disk the tab's edits are made on, ahead of its recovery copies: a hidden
+ * page's copy is written at once, so it waits for nothing.
+ */
+export async function noteBase(tab: Tab): Promise<void> {
+  const { file, base: source } = tab
+  tab.baseDigest = undefined
+  const base = await (source ?? file?.bytes)
+  // not counted: the copy is held to the stored one, as an older app's is
+  const digest = base ? await contentDigest(base).catch(() => undefined) : 'unknown'
+  // a count begun for an earlier base may end last
+  if (file && tab.file === file && tab.base === source) tab.baseDigest = digest
+}
+
+/**
  * The tab shows its recovery copy: that copy is its last one, so it is captured again only
  * after an edit (docs/spec/quality.md, Recovery copies).
  */
 export function restoredFrom(tab: Tab, recovery: OfficeFile): void {
   tab.recoveryFile = recovery
   tab.copiedRev = tab.editRev
+  // its edits were made on another file than the tab's: a Save asks first
+  const own = tab.file?.bytes
+  if (own && recovery.base) {
+    tab.base = contentDigest(own).then(
+      (digest) => (digest === recovery.base ? own : null),
+      () => null,
+    )
+    // its next copies are of edits on that same file
+    tab.baseDigest = recovery.base
+  }
   if (recovery.saveAsFirst || (tab.file && lacksOwn(tab.file, recovery))) tab.saveAsFirst = true
 }
 
@@ -213,7 +247,11 @@ async function persistRecovery(tab: Tab): Promise<void> {
     const captured = await serialize(tab, true)
     if (tab.closed) return
     // a tab that never saves over its file unasked stays so when restored from this copy
-    const file = tab.saveAsFirst ? { ...captured, saveAsFirst: true as const } : captured
+    const file = {
+      ...captured,
+      ...(tab.saveAsFirst ? { saveAsFirst: true as const } : {}),
+      ...(tab.baseDigest ? { base: tab.baseDigest } : {}),
+    }
     await platform.autosave.put(file)
     // a separate record: never the tab's own file (docs/spec/shell.md, Save state)
     tab.recoveryFile = file
@@ -268,7 +306,10 @@ function exportWithUserGesture(file: OfficeFile, signal?: AbortSignal): Promise<
  * written, false when the user closed the dialog; never a save or a recent file.
  * `signal` closes the "ready to save" prompt (an AI export the user stopped).
  */
-export async function exportFromEditor(file: OfficeFile, signal?: AbortSignal): Promise<boolean> {
+export async function exportFromEditor(
+  { notices = [], ...file }: OfficeFile & { notices?: string[] },
+  signal?: AbortSignal,
+): Promise<boolean> {
   try {
     const method = await exportWithUserGesture(file, signal)
     notify(
@@ -278,6 +319,7 @@ export async function exportFromEditor(file: OfficeFile, signal?: AbortSignal): 
           ? t('downloadStartedFor', { name: file.name })
           : t('savedName', { name: file.name }),
     )
+    for (const notice of notices) notify(notice)
     return true
   } catch (error) {
     if (isPlatformCancellation(error)) return false
@@ -471,6 +513,8 @@ export async function saveTab(
     askNote?: boolean
     /** the version's whole message in a git folder (an AI edit's) */
     message?: string
+    /** why a save failed, for a caller that answers an AI */
+    onError?: (error: unknown) => void
   } = {},
 ): Promise<boolean> {
   if (tab.closed || tab.closing || !tab.mounted || tab.saveRunning) return false
@@ -491,7 +535,7 @@ export async function saveTab(
   if (viewer && !tab.saveFormats?.length) return false
   // what this save replaces, read before it is written (docs/spec/version-history.md)
   const failedFirst = tab.firstReplaced
-  const replaced = viewer ? undefined : replacedCopy(tab)
+  let replaced = viewer ? undefined : replacedCopy(tab)
   // the user chooses (no ring) or the shell works (the ring); either blocks another save
   const choosing = (open: boolean) => {
     tab.saveOpen = open
@@ -513,12 +557,22 @@ export async function saveTab(
       !options.agent && tab.saveFormats?.some((entry) => entry.fonts)
         ? { state: () => askFontEmbedding(tab), choose: (setting) => (fonts = setting) }
         : undefined
+    // a first Save whose own type loses the macros says so, as Save As does (conversions.md, 11)
+    // and an edited signed file that its signature ends (A signed file): the file on disk, as a
+    // reopened tab's own bytes may have lost it (Inspect document, Restore)
+    const base = await (tab.base ?? tab.file?.bytes)
+    const onDisk = base ?? tab.file?.bytes
+    const signed = !viewer && !!onDisk && hasSignature(onDisk)
+    const ends = signed && tab.dirty
+    const warns = !options.agent && (ends || (tab.saveAsFirst && !!current?.macros))
     const format = options.format
       ? tab.saveFormats?.find((entry) => entry.id === options.format)
-      : viewer || needsSaveFormatChoice(saveAs, tab.saveFormats, options.agent)
+      : viewer || needsSaveFormatChoice(saveAs || warns, tab.saveFormats, options.agent)
         ? await askSaveFormat(
             tab.title,
-            tab.saveFormats!,
+            ends
+              ? tab.saveFormats!.map((entry) => ({ ...entry, signed: true as const }))
+              : tab.saveFormats!,
             preselected,
             tab.kind,
             fontsChoice,
@@ -531,8 +585,9 @@ export async function saveTab(
     // the tab's file in a git folder, looked up afresh (never a cached mark)
     const here = tab.file ? await git?.planGitSave(tab) : undefined
     const plan = !saveAs && !format ? here : undefined
-    // an AI edit's version is made only in a git folder: never an AI save outside one
-    if (options.message !== undefined && !plan) return false
+    // an AI edit's version is made only in a git folder: never an AI save outside one, nor a
+    // question where to save, which waits for the user's own Save
+    if (options.message !== undefined && (!plan || tab.saveAsFirst || ends)) return false
     // a version Restore reopened replaces the file on disk only when the user agrees, also
     // when the folder stopped keeping history since
     const restored = git && !saveAs && !format ? await git.askRestoredSave(tab) : undefined
@@ -590,7 +645,13 @@ export async function saveTab(
     const reopens = !copy && changedFormat && !KEEPS_DOCUMENT.has(tab.kind)
     // a copy, and a file the tab reopens on, is stored under its own id, never over the tab's
     // file: an adopt left for an edit keeps both reachable from Recent (docs/spec/shell.md)
-    const written = copy || reopens ? { ...file, id: crypto.randomUUID() } : file
+    // a signed file with no edit in this capture keeps its own bytes: Slides writes it anew
+    const untouched = signed && !changedFormat && (captureRev(file) ?? tab.editRev) <= tab.savedRev
+    const written = {
+      ...file,
+      ...(copy || reopens ? { id: crypto.randomUUID() } : {}),
+      ...(untouched ? { bytes: tab.file!.bytes } : {}),
+    }
     // a package folder's entries as its writer left them: this save's version holds them
     let entries: ReadonlyMap<string, Uint8Array> | undefined
     // closing the window waits from the write until this save's version is queued: the tab
@@ -603,8 +664,13 @@ export async function saveTab(
     }
     // written to disk though its record was not stored: the write decides the tab's file
     let unrecorded: SavePersistenceError | undefined
-    const asksWhere = saveAs || (!tab.file && !!tab.seed) || tab.saveAsFirst || !!changedFormat
-    const saved = await saveWithUserGesture(
+    let asksWhere =
+      saveAs ||
+      (!tab.file && !!tab.seed) ||
+      tab.saveAsFirst ||
+      !!changedFormat ||
+      (signed && !untouched)
+    const toWrite =
       // a tab the user named saves under its name (docs/spec/shell.md, Tabs › Names); one
       // still on its default name suggests its first page's title (First save suggests…)
       tab.renamed
@@ -614,25 +680,48 @@ export async function saveTab(
               ...written,
               name: fileNameFor(firstSaveStem(firstTitle) || tab.title, file.name, false),
             }
-          : written,
-      {
-        saveAs: asksWhere,
-        ...(target ? { extensions: target.extensions } : {}),
-        // a package written as a folder (docs/spec/gladdoc.md, Folder form)
-        ...(target?.folder ? { folder: true } : {}),
-        ...(git && !copy ? { onEntries: (written) => (entries = written) } : {}),
-        // a copy's dialog starts beside the tab's own file (docs/spec/desktop.md)
-        ...(copy ? { startFrom: tab.file?.id ?? file.id } : {}),
-        onPick: () => choosing(true),
-        onWrite: () => choosing(false),
-      },
-      options.signal,
-      tileKind(tab.kind, tab.docKind),
-    ).catch((error: unknown) => {
-      if (!(error instanceof SavePersistenceError)) throw error
-      unrecorded = error
-      return error.result.file
-    })
+          : written
+    const write = (replace?: true) =>
+      saveWithUserGesture(
+        toWrite,
+        {
+          saveAs: asksWhere,
+          ...(base === undefined ? {} : { base }),
+          ...(replace ? { replace } : {}),
+          ...(target ? { extensions: target.extensions } : {}),
+          // a package written as a folder (docs/spec/gladdoc.md, Folder form)
+          ...(target?.folder ? { folder: true } : {}),
+          ...(git && !copy ? { onEntries: (written) => (entries = written) } : {}),
+          // a copy's dialog starts beside the tab's own file (docs/spec/desktop.md)
+          ...(copy ? { startFrom: tab.file?.id ?? file.id } : {}),
+          onPick: () => choosing(true),
+          onWrite: () => choosing(false),
+        },
+        options.signal,
+        tileKind(tab.kind, tab.docKind),
+      )
+    const saved = await write()
+      .catch(async (error: unknown) => {
+        // changed by another program since: the person decides (shell.md, A file changed on
+        // disk); an AI is told
+        if (!isChangedOnDisk(error) || options.agent) throw error
+        choosing(true)
+        const answer = await askChangedOnDisk(tab.title)
+        if (!answer) throw new PlatformCancelledError('Save file')
+        if (answer === 'save-as') {
+          asksWhere = true
+          return write()
+        }
+        // the version history keeps what is replaced, read before the save writes
+        const onDisk = await platform.files.get(toWrite.id, { disk: true }).catch(() => undefined)
+        replaced = Promise.resolve(onDisk)
+        return write(true)
+      })
+      .catch((error: unknown) => {
+        if (!(error instanceof SavePersistenceError)) throw error
+        unrecorded = error
+        return error.result.file
+      })
     const result = platform.files.lastSaveResult(saved.id) ?? unrecorded?.result
     if (unrecorded) notifyUnrecorded(unrecorded)
     else notify(savedNotice(result, saved.name))
@@ -681,6 +770,8 @@ export async function saveTab(
     // (shell.md, Recovery: opening a file a tab shows)
     if (asksWhere || result?.picked) tab.openedAs = undefined
     tab.file = saved
+    tab.base = undefined
+    void noteBase(tab)
     tab.title = saved.name
     tab.named = true
     // the app saved it somewhere of its own: the outside tool's path is not this file's now
@@ -710,6 +801,7 @@ export async function saveTab(
     void refreshRecent()
     return true
   } catch (error) {
+    options.onError?.(error)
     if (!isPlatformCancellation(error))
       notify(
         () => t('saveFailed', { name: tab.title, error: messageForError(error) }),
@@ -795,6 +887,8 @@ export async function markTabSaved(tab: Tab, file: OfficeFile, revision: number)
     tab.outsideFileId = stored.id
     tab.openedAs = undefined
     tab.file = stored
+    tab.base = undefined
+    void noteBase(tab)
     tab.seed = undefined
     tab.title = stored.name
     tab.named = true

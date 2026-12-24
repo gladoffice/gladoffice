@@ -12,7 +12,15 @@ import { displayProjectAt } from '../engine/apply'
 import { motionsFor } from '../library/motion'
 import { isPartialEllipse } from '../model/arc'
 import { CHECKS_LISTED, checkAnimation, easingOp } from './animation-check'
-import type { KeyframeValue, NodeId, Paint, Project, SceneNode, Stroke } from '../model/types'
+import {
+  WEB_ADDRESS,
+  type KeyframeValue,
+  type NodeId,
+  type Paint,
+  type Project,
+  type SceneNode,
+  type Stroke,
+} from '../model/types'
 
 export interface DescribeOptions {
   /** only these layers (with their contents) and their tracks, path data in full */
@@ -141,7 +149,7 @@ function geometry(node: SceneNode, full: boolean): Json {
         y: r(y),
         width: r(node.width),
         height: r(node.height),
-        ...cut('href', node.href, HREF_CHARS),
+        ...cut('href', node.href || (node.attrs?.[WEB_ADDRESS] ?? ''), HREF_CHARS),
       }
     case 'ellipse':
       return {

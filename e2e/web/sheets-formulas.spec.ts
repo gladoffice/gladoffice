@@ -139,7 +139,10 @@ test('Tab accepts a function from the moment the list shows it', async ({ page }
   // slow computer leaves that much time between the list and what React runs after it
   await frame.locator('body').evaluate((body) => {
     const watch = new MutationObserver(() => {
-      if (!body.querySelector('ul[data-u-comp="sheets-formula-editor"] li')) return
+      // the letters typed so far, marked in the first row: on a slow computer a list for S or SU
+      // shows before the whole name is typed
+      const typed = body.querySelector('ul[data-u-comp="sheets-formula-editor"] li span span')
+      if (typed?.textContent !== 'SUM') return
       watch.disconnect()
       const init = {
         key: 'Tab',
@@ -151,7 +154,7 @@ test('Tab accepts a function from the moment the list shows it', async ({ page }
       }
       body.ownerDocument.activeElement!.dispatchEvent(new KeyboardEvent('keydown', init))
     })
-    watch.observe(body, { childList: true, subtree: true })
+    watch.observe(body, { childList: true, characterData: true, subtree: true })
   })
   await page.keyboard.type('=SUM')
   await expect(frame.getByText('SUM(', { exact: false }).first()).toBeVisible()
@@ -213,6 +216,149 @@ test('Tab completes the function just typed, before the list has followed the la
   await expect(row).toBeHidden()
   await page.keyboard.press('Tab')
   await expect.poll(() => cell(frame, 'B2')).toBe('#NAME?')
+})
+
+/** A cell's formula through the grid's debug API. */
+const formula = (frame: FrameLocator, ref: string) =>
+  frame.locator('body').evaluate((_, at) => {
+    type Sheet = { getRange(a1: string): { getFormula(): string } }
+    const { univerAPI } = (
+      window as unknown as {
+        __gladofficeDebug: {
+          univerAPI: { getActiveWorkbook(): { getActiveSheet(): Sheet } }
+        }
+      }
+    ).__gladofficeDebug
+    return univerAPI.getActiveWorkbook().getActiveSheet().getRange(at).getFormula()
+  }, ref)
+
+test('Enter enters the formula while the suggestions show, unless the arrows chose one', async ({
+  page,
+}) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await page.locator('.create-card.sheets').click()
+  const frame = await editor(page, 'sheets')
+  await frame.locator('#univer-container [contenteditable="true"]').first().focus()
+  const rows = frame.locator('ul[data-u-comp="sheets-formula-editor"] li')
+  const nameBox = frame.locator('#univer-container input').first()
+  const suggest = async (text: string) => {
+    await page.keyboard.type(text)
+    await expect(rows.first()).toBeVisible()
+  }
+  // the function's help shows once the caret is between its brackets, a moment after its name
+  const accepted = async (name: string) => {
+    await expect(rows).toHaveCount(0)
+    await expect(frame.getByText(`${name}(`, { exact: false }).first()).toBeVisible()
+  }
+  await suggest('=TRUE')
+  await page.keyboard.press('Enter')
+  await expect.poll(() => cell(frame, 'A1')).toBe(1)
+  await expect(rows).toHaveCount(0)
+  await expect(nameBox).toHaveValue('A2')
+
+  // nested, with text after the caret: the formula is entered as it stands
+  await page.keyboard.type('(),1)')
+  await page.keyboard.press('Home')
+  await suggest('=SUM(PI')
+  await page.keyboard.press('Enter')
+  await expect.poll(() => formula(frame, 'A2')).toBe('=SUM(PI(),1)')
+  await expect(nameBox).toHaveValue('A3')
+
+  // the arrows choose a row, the first one too; Enter then accepts it
+  await suggest('=SUM(ROUND')
+  const second = (await rows.nth(1).locator('span').first().innerText()).trim()
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Enter')
+  await accepted(second)
+  await page.keyboard.type('1.26,1))')
+  await page.keyboard.press('Enter')
+  await expect.poll(() => formula(frame, 'A3')).toBe(`=SUM(${second}(1.26,1))`)
+  await suggest('=SU')
+  const first = (await rows.first().locator('span').first().innerText()).trim()
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('ArrowUp')
+  await page.keyboard.press('Enter')
+  await accepted(first)
+  await page.keyboard.type('1,2)')
+  await page.keyboard.press('Enter')
+  await expect.poll(() => formula(frame, 'A4')).toBe(`=${first}(1,2)`)
+
+  // a choice belongs to its list: after another key the new list has none, and Tab takes its
+  // first row
+  await suggest('=SU')
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.type('MIFS')
+  await expect(rows).toHaveCount(1)
+  await page.keyboard.press('Tab')
+  await accepted('SUMIFS')
+  await page.keyboard.type('A1:A2,A1:A2,1)')
+  await page.keyboard.press('Enter')
+  await expect.poll(() => formula(frame, 'A5')).toBe('=SUMIFS(A1:A2,A1:A2,1)')
+})
+
+test('Suggestions in the formula bar, by mouse and during an IME composition', async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await page.locator('.create-card.sheets').click()
+  const frame = await editor(page, 'sheets')
+  const rows = frame.locator('ul[data-u-comp="sheets-formula-editor"] li')
+  const nameBox = frame.locator('#univer-container input').first()
+  const suggest = async (text: string) => {
+    await page.keyboard.type(text)
+    await expect(rows.first()).toBeVisible()
+  }
+  await expect(nameBox).toHaveValue('A1')
+  await frame.locator('body').evaluate(() => {
+    type Book = { insertDefinedName(name: string, ref: string): void }
+    const { univerAPI } = (
+      window as unknown as {
+        __gladofficeDebug: { univerAPI: { getActiveWorkbook(): Book } }
+      }
+    ).__gladofficeDebug
+    univerAPI.getActiveWorkbook().insertDefinedName('Pric', 'Sheet1!$H$1')
+  })
+  // the formula bar: a defined name the functions PRICE… start with stays the name
+  await frame.locator('[data-u-comp="formula-bar"] canvas').click()
+  await suggest('=Pric')
+  await page.keyboard.press('Enter')
+  await expect.poll(() => formula(frame, 'A1')).toBe('=Pric')
+  await expect(nameBox).toHaveValue('A2')
+
+  // a click accepts its row
+  await frame.locator('#univer-container [contenteditable="true"]').first().focus()
+  await suggest('=SUM')
+  await rows.first().click()
+  await expect(rows).toHaveCount(0)
+  await expect(frame.getByText('SUM(', { exact: false }).first()).toBeVisible()
+  await page.keyboard.type('1,2)')
+  await page.keyboard.press('Enter')
+  await expect.poll(() => formula(frame, 'A2')).toBe('=SUM(1,2)')
+  await expect(nameBox).toHaveValue('A3')
+
+  // the Enter that ends a composition (key code 229) is the input method's, a row chosen or
+  // not; Shift+Enter is not the list's either; Escape closes the list and keeps the text
+  await suggest('=TRUE')
+  await page.keyboard.press('ArrowDown')
+  await frame.locator('body').evaluate((body) => {
+    const init = { key: 'Enter', code: 'Enter', keyCode: 229, isComposing: true, bubbles: true }
+    body.ownerDocument.activeElement!.dispatchEvent(new KeyboardEvent('keydown', init))
+  })
+  await page.keyboard.press('Shift+Enter')
+  await expect(rows.first()).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(rows).toHaveCount(0)
+  await page.keyboard.press('Enter')
+  await expect.poll(() => formula(frame, 'A3')).toBe('=TRUE')
+  await expect(nameBox).toHaveValue('A4')
+
+  // Ctrl+Enter enters the formula and stays, a row chosen or not
+  await suggest('=TRUE')
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Control+Enter')
+  await expect.poll(() => formula(frame, 'A4')).toBe('=TRUE')
+  await expect(nameBox).toHaveValue('A4')
 })
 
 /** Opens A1's formula in the formula bar with the caret before its closing bracket. */

@@ -825,16 +825,22 @@ output limit goes back to the model to split`). It is never a provider error.
   Anthropic's "credit balance is too low": its text asks the user to check their plan and
   balance, where before it was `bad-request` and sent them to the model ID; live check
   2026-11-07), `not-found` (404 on a custom endpoint: the base
-  URL is wrong), `model` (a 400, 404 or 422 whose body talks about the model, or a 404
+  URL is wrong), `model` (a 400, 404 or 422 whose body talks about the model, OpenRouter's
+  404 "No endpoints found for …", or a 404
   from a fixed provider), `too-large` (413, or a 400 about the context length or request
-  size), `bad-request` (any other 4xx), `server` (5xx: try again), `unreachable` (no
+  size), `bad-request` (any other 4xx, and OpenRouter's 404 "No endpoints found that support
+  tool use" or "… image input": the address is right, the model takes no tools or pictures),
+  `server` (5xx: try again), `unreachable` (no
   answer at all), `connection-lost` (the stream broke off) and `invalid-response`. The
   body of a failed response is read (at most 8 KB) only to classify it; its text is
   never shown or passed on. Each problem has one fixed English message (the transport's
   error) and one localized text (`providerProblemText`, the settings dictionaries'
   `problem_*` keys) that the dock and Test connection show
   (`provider failures are classified by status and body`, `an account out of balance is
-the rate limit or quota, not a refused request`).
+the rate limit or quota, not a refused request`). An error sent inside a stream, after its
+  HTTP 200, is classified alike by the status it carries (OpenRouter) or its name (Anthropic's
+  `overloaded_error`, OpenAI's `rate_limit_exceeded`); one with neither is `invalid-response`
+  (`an error sent inside a stream says what went wrong`).
 - **Stream progress.** While an answer shows no text yet, the stream reports what it is
   doing, once per change: `thinking` (Anthropic thinking blocks, Gemini thought parts,
   DeepSeek `reasoning_content`) or `tool-input` with the tool's name. The transport
@@ -1405,7 +1411,10 @@ unchanged`.
     sibling), and only when the round named a defect, the dock shows it the contact sheets before
     and after, as A and B in random order, with the named defects, and keeps the one it prefers;
     without that model, a named defect or its answer the earlier version stays. A restore is said in the Review step's
-    output and, when another round follows, in its message.
+    output and, when another round follows, in its message. When the person edited the document
+    since the snapshot, nothing is restored and the fixes stay, and the same places say so and
+    why (`a restore the editor refuses is said as it is`), as they do when the fixes changed
+    nothing (`design_check` gives the `reason`: `edited` or `unchanged`).
   - **Collisions are defects** (2026-11-10; models named `design_check`'s overlaps in their
     Review line and left them: an FAQ's text overlap, résumé sections twice on the 1080×1080
     canvas). A round whose check lists an `overlap` or `crossing` says each is a defect to fix
@@ -2171,8 +2180,10 @@ reads only the cells of formulas without a stored result`.
   evaluates to `#REF!` (a missing sheet or cell) is reported (`formula_error`), and so
   is one that evaluates to another error value (`#DIV/0!`, `#VALUE!`, `#N/A`…) with the
   cell and the value (`warns when a written formula evaluates to #DIV/0!`). A formula no
-  spreadsheet parses (an unclosed `(` or quote, a `)` too many, nothing after `=`, a
-  trailing operator) is refused before anything is written, in ops (`op_rejected`),
+  spreadsheet parses (an unclosed `(` or quote, a `)` too many, nothing after `=`, a `;`
+  between arguments, which Excel shows in some regions but no file holds, a
+  trailing operator) is refused before anything is written, in ops (`op_rejected`; the
+  formulas of conditional formats, validations and defined names too),
   `cells` and `create` tables (`invalid_argument`); everything else, including functions
   the local engine does not know, goes to the engine
   (`refuses an unparseable formula and writes nothing, in ops, cells and new workbooks`).
@@ -2362,6 +2373,20 @@ file by its bytes when its extension says another kind`). The package limits are
   well-formed XML, which Excel would offer to repair: an empty part, a raw `&`, a second root
   and text outside the root too, in UTF-8 or UTF-16. Worksheets are left out: they can be
   very large.
+- **An Office file keeps its kind** (2026-12-24). `docs`, `sheet` and `slides apply`, `slides
+replace`, `merge` and `clean` refuse an `--out` whose extension is not the input's
+  (`invalid_argument`, exit 1; a plain file and its `.gladdoc` or `.gladsheet` go to each other)
+  and name `convert`: an edit keeps the package's type, so a Word file called `x.pdf`, a
+  document called `x.dotx` or `x.docm`, or a macro file called `x.docx` opens nowhere (`an
+Office file is never written under the name of another kind`,
+  `packages/cli/tests/fs-out.test.ts`).
+- **A partial `sheet read` says what it left out** (2026-12-24). Without `--range` it reads 500
+  rows and 100 columns: `truncated`, `rowsShown`/`rowsTotal` and, for a wider sheet,
+  `columnsShown`/`columnsTotal`, with the ranges to continue in `note`. The count of `--where`
+  and `--stats` names the part it covers, so `0 error cells` alone means the whole sheet (`a
+sheet wider than 100 columns says which columns were not read, also for --where and --stats`,
+  `packages/cli/tests/xlsx.test.ts`). `--cols` reads as far as the last
+  column it names; `--stats` counts every column read, whatever `--cols` names.
 - **`sheet read` and `sheet check` refuse `--out`** (`invalid_argument`, exit 1): they write
   no file, and an ignored `--out` looked like one was written.
 

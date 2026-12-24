@@ -12,12 +12,16 @@ import {
   type Workbook,
 } from '@univerjs/core'
 import { UniverSheetsPlugin } from '@univerjs/sheets'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
+import { useRegionFormats } from '@gladoffice/sheets-core/region-formats'
 import { SPLIT_TEXT_TO_COLUMNS_ID, registerTextToColumns } from '../src/renderer/text-to-columns'
 
 const COMMA = 2 // SplitDelimiterEnum.Comma
+const SEMICOLON = 4
 
-function sheetWith(cells: Record<number, Record<number, { v?: unknown; f?: string }>>) {
+afterEach(() => useRegionFormats(undefined))
+
+function sheetWith(cells: Record<number, Record<number, { v?: unknown; f?: string; s?: object }>>) {
   const univer = new Univer({ logLevel: LogLevel.ERROR, locale: LocaleType.EN_US, locales: {} })
   univer.registerPlugin(UniverSheetsPlugin)
   const injector = univer.__getInjector()
@@ -38,12 +42,12 @@ function sheetWith(cells: Record<number, Record<number, { v?: unknown; f?: strin
     .getSheetBySheetId('s')!
   const value = (row: number, col: number) => sheet.getCell(row, col)?.v ?? null
   const formula = (row: number, col: number) => sheet.getCell(row, col)?.f ?? null
-  const split = (startRow: number, endRow: number, column = 0) =>
+  const split = (startRow: number, endRow: number, column = 0, delimiter = COMMA) =>
     commands.executeCommand(SPLIT_TEXT_TO_COLUMNS_ID, {
       unitId: 'wb',
       subUnitId: 's',
       range: { startRow, endRow, startColumn: column, endColumn: column },
-      delimiter: COMMA,
+      delimiter,
     })
   return { univer, commands, injector, value, formula, split, sheet }
 }
@@ -77,6 +81,36 @@ describe('Text to Columns', () => {
     expect([t.value(4, 1), t.value(4, 2)]).toEqual(['a', 'b'])
     expect(t.value(5, 2)).toBe('beside the blank')
     expect([t.value(6, 1), t.value(6, 2), t.value(6, 3)]).toEqual(['c', 'd', 'e'])
+  })
+
+  it('reads each field by the Region', async () => {
+    useRegionFormats('DE')
+    const t = sheetWith({
+      0: { 0: { v: '1.234;1,5;1.5.2024;1.56;007;5,50 €' }, 5: { s: { n: { pattern: '@' } } } },
+    })
+    expect(await t.split(0, 0, 0, SEMICOLON)).toBe(true)
+    expect([0, 1, 2, 3, 4].map((column) => t.value(0, column))).toEqual([
+      1234,
+      1.5,
+      45413,
+      '1.56',
+      7,
+    ])
+    expect(t.sheet.getCellStyle(0, 2)?.n?.pattern).toBe('d.m.yyyy')
+    // a cell formatted as Text keeps the field
+    expect(t.value(0, 5)).toBe('5,50 €')
+  })
+
+  it('en-US reads each field as typing does', async () => {
+    const t = sheetWith({
+      0: { 0: { v: '1,234;12%;3/4/2024;02134;12:30;1/2' }, 5: { s: { n: { pattern: '@' } } } },
+    })
+    expect(await t.split(0, 0, 0, SEMICOLON)).toBe(true)
+    expect([0, 1, 2, 3].map((column) => t.value(0, column))).toEqual([1234, 0.12, 45355, 2134])
+    expect(t.value(0, 4)).toBeCloseTo(12.5 / 24, 9)
+    expect(t.sheet.getCellStyle(0, 0)?.n?.pattern).toBe('#,##0')
+    // a cell formatted as Text keeps the field
+    expect(t.value(0, 5)).toBe('1/2')
   })
 
   it('undo restores the cells as they were', async () => {

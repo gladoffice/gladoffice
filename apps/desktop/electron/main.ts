@@ -20,6 +20,7 @@ import {
   type IpcMainInvokeEvent,
 } from 'electron'
 import { autoUpdater } from 'electron-updater'
+import { getAppCacheDir } from 'electron-updater/out/AppAdapter'
 import { loadAddon, nativeFiles, type Addon } from './addon'
 import type { ComputeStart } from './compute'
 import { ComputeHost } from './compute-host'
@@ -46,6 +47,7 @@ import { OFFLINE_SCHEME, OfflineStore, offlineUrl, type Tier } from './offline'
 import { NO_PINS, readPins, type Pins } from './offline-pins'
 import { spellCommands, spellingNetwork, withoutSpelling } from './spell'
 import { Updates, packageKind, releaseWithFeed, type Fetch, type Updater } from './updates'
+import { PageRestarts } from './page-restarts'
 import { placeOn, readWindowState, writeWindowState } from './window-state'
 import { words } from './words'
 
@@ -199,6 +201,7 @@ function mainWindow(): BrowserWindow {
 }
 
 const windowState = () => join(app.getPath('userData'), 'window-state.json')
+const spellingFile = () => join(app.getPath('userData'), 'spelling.json')
 
 function caller(event: IpcMainEvent | IpcMainInvokeEvent): Caller {
   const frame = event.senderFrame
@@ -262,20 +265,53 @@ function createWindow(): void {
     // a hidden quick bar would keep the app running with no window to show
     quickbar?.destroy()
   })
-  current.webContents.on('did-start-navigation', (details) => {
-    if (!details.isMainFrame || details.isSameDocument) return
+  // files opened from now on wait until the new page asks for them
+  const pageLoading = () => {
     recent.heard = false
     guard.pageLoading()
     embeds.end()
     addon?.pageLoading()
     agents?.pageLoading()
     compute.pageLoading()
+  }
+  current.webContents.on('did-start-navigation', (details) => {
+    if (details.isMainFrame && !details.isSameDocument) pageLoading()
   })
   // a first page that cannot load would leave a hidden window holding the single-instance
-  // lock; ERR_ABORTED is only the page moving on to another address
-  current.loadURL(`${APP_ORIGIN}/`).catch((error: { code?: string }) => {
-    if (error.code !== 'ERR_ABORTED' && !current.isVisible()) failedStart(error)
+  // lock; ERR_ABORTED is only the page moving on to another address, and a page whose
+  // process died opens again below
+  const load = () =>
+    current.loadURL(`${APP_ORIGIN}/`).catch((error: { code?: string }) => {
+      if (error.code === 'ERR_ABORTED' || current.isDestroyed()) return
+      if (!current.webContents.isCrashed() && !current.isVisible()) failedStart(error)
+    })
+  const restarts = new PageRestarts()
+  // the page draws the window's buttons: without it the window can neither be used nor closed
+  current.webContents.on('render-process-gone', (_, { reason }) => {
+    console.error(`GladOffice: the page's process ended (${reason})`)
+    pageLoading()
+    // the close the dead page was asked about goes with it
+    clearTimeout(closeFallback)
+    // not inside the event: Chromium is still taking the dead page down
+    setImmediate(() => void reopen())
   })
+  async function reopen(): Promise<void> {
+    if (current.isDestroyed()) return
+    if (!restarts.unasked(Date.now())) {
+      const word = words(app.getLocale())
+      current.show()
+      const answer = await choose(dialog, current, {
+        title: 'GladOffice',
+        message: word('pageStopped'),
+        buttons: [word('tryAgain'), word('close')],
+        cancelId: 0,
+      })
+      if (current.isDestroyed()) return
+      if (answer === 1) return current.destroy()
+    }
+    void load()
+  }
+  void load()
 }
 
 function protect({ list, store }: ReturnType<typeof startOffline>): void {
@@ -343,6 +379,13 @@ function optionalPath(name: 'documents' | 'home'): string | null {
   }
 }
 
+const installedAs = packageKind(
+  process.platform,
+  app.isPackaged,
+  process.env,
+  process.resourcesPath,
+)
+
 function startAddon(): Addon {
   const files = nativeFiles(app.isPackaged, process.resourcesPath, desktop)
   const loaded = loadAddon(files.addon)
@@ -359,7 +402,7 @@ function startAddon(): Addon {
       engine: files.engine,
     },
     __GLADOFFICE_VERSION__,
-    packageKind(process.platform, app.isPackaged, process.env, process.resourcesPath),
+    installedAs,
     join(userData, 'Cache'),
     ({ event, payload }) => {
       agents?.heard(event, payload)
@@ -372,6 +415,9 @@ function startAddon(): Addon {
 
 const { feed, key: updateKey } = updateTrust(app.isPackaged, process.env)
 
+/** electron-updater's folder in the system's cache folder (app-update.yml, in a package) */
+const UPDATER_CACHE = 'gladoffice-updater'
+
 function electronUpdater(fetch: Fetch): Updater {
   autoUpdater.autoDownload = false
   autoUpdater.autoInstallOnAppQuit = false
@@ -379,7 +425,7 @@ function electronUpdater(fetch: Fetch): Updater {
     // a development run has no app-update.yml, where electron-updater reads its cache
     // folder's name
     const config = join(app.getPath('userData'), 'dev-app-update.yml')
-    writeFileSync(config, 'updaterCacheDirName: gladoffice-updater\n')
+    writeFileSync(config, `updaterCacheDirName: ${UPDATER_CACHE}\n`)
     autoUpdater.updateConfigPath = config
     autoUpdater.forceDevUpdateConfig = true
   }
@@ -427,6 +473,7 @@ function startUpdates(native: Addon): Updates {
     quit: () => app.quit(),
     feed,
     key: updateKey,
+    appImage: installedAs === 'appimage' ? process.env.APPIMAGE : undefined,
   })
   network.webRequest.onBeforeRequest((details, callback) => {
     const allowed = updaterMayReach(details.url, started, offline, feed)
@@ -538,6 +585,8 @@ function serveCommands(
       await offline?.remove()
       await offline?.setNoNetwork(false)
       spellingNetwork(session.defaultSession, true)
+      updating.forget(join(getAppCacheDir(), UPDATER_CACHE))
+      await spelling.forget(app.getLocale())
     },
     quickbar_settings: () => quickbar?.settings(),
     quickbar_set_shortcut: (shortcut: string | null) => quickbar?.setShortcut(shortcut),
@@ -612,7 +661,7 @@ if (!app.requestSingleInstanceLock()) {
     .whenReady()
     .then(async () => {
       // before any other session is made: each starts loading a dictionary at once (spell.ts)
-      const spelling = spellCommands(session.defaultSession, process.platform, () =>
+      const spelling = spellCommands(session.defaultSession, process.platform, spellingFile(), () =>
         send('spelling-changed', null),
       )
       protocol.handle('app', (request) => serveApp(folders.app, CSP, request))
@@ -627,6 +676,9 @@ if (!app.requestSingleInstanceLock()) {
       // a dictionary that arrives after the tabs asked: their answers were "accepted"
       session.defaultSession.on('spellcheck-dictionary-initialized', () =>
         send('spelling-changed', null),
+      )
+      session.defaultSession.on('spellcheck-dictionary-download-failure', (_, language) =>
+        spelling.downloadFailed(language),
       )
       spelling.resume()
       // the page has its own menus and shortcuts: Electron's default menu would add Reload and

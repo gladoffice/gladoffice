@@ -104,6 +104,13 @@ it('an export whose picker aborts at once is downloaded and says so', async () =
   expect(f.notify).toHaveBeenCalledExactlyOnceWith('pickerFailedDownload')
 })
 
+it('an export tells what its format could not keep, once it is written', async () => {
+  const context = await mounted()
+  const file = { ...docx, notices: ['Saved without a password'] }
+  expect(await context.exportFile!(file)).toBe(true)
+  expect(f.notify.mock.calls).toEqual([['downloadStartedFor'], ['Saved without a password']])
+})
+
 it('a page editor export closed at the destination resolves false without a notice', async () => {
   const context = await mounted()
   f.files.export.mockRejectedValueOnce(

@@ -90,6 +90,89 @@ it('a typed date may end in a time', () => {
   expect(regionValue('9.3.2016 14:30')).toBeNull()
 })
 
-it('en-US reads nothing', () => {
+it('a typed amount of money is a number', () => {
+  useRegionFormats('GB')
+  expect(regionValue('£5.50', true)).toEqual({ v: 5.5, z: '"£"#,##0.00' })
+  expect(regionValue('-£1,234.50', true)).toMatchObject({ v: -1234.5 })
+  expect(regionValue('£-5', true)).toEqual({ v: -5, z: '"£"#,##0' })
+  // a CSV field is read as the engine reads it: no money
+  expect(regionValue('£5.50')).toBeNull()
+  useRegionFormats('DE')
+  expect(regionValue('5,50 €', true)).toEqual({ v: 5.5, z: '#,##0.00 "€"' })
+  // web pages write a no-break space
+  expect(regionValue('1.234,50\u00a0€', true)).toEqual({ v: 1234.5, z: '#,##0.00 "€"' })
+  expect(regionValue('1.234 €', true)).toEqual({ v: 1234, z: '#,##0 "€"' })
+  expect(regionValue('US$ 5', true)).toEqual({ v: 5, z: '"US$" #,##0' })
+  // only the region's own letters are money
+  expect(regionValue('5,50 zł', true)).toBeNull()
+  useRegionFormats('PL')
+  expect(regionValue('5,50 zł', true)).toEqual({ v: 5.5, z: '#,##0.00 "zł"' })
+  useRegionFormats('CH')
+  expect(regionValue('CHF 5.50', true)).toEqual({ v: 5.5, z: '"CHF" #,##0.00' })
+
+  useRegionFormats(undefined)
+  expect(regionValue('-$1,234.50', true)).toEqual({ v: -1234.5, z: '$#,##0.00' })
+  for (const text of [
+    '$',
+    '€5€',
+    '$1,23',
+    '$5%',
+    '$1e5',
+    '--$5',
+    '-$-5',
+    '5,50 €',
+    '$007',
+    '$5 each',
+  ])
+    expect(regionValue(text, true), text).toBeNull()
+})
+
+it('a typed number in brackets is negative', () => {
+  expect(regionValue('(1,234)', true)).toEqual({ v: -1234, z: '#,##0_);(#,##0)' })
+  expect(regionValue('(45.00)', true)).toEqual({ v: -45 })
+  expect(regionValue('($1,234.50)', true)).toEqual({ v: -1234.5, z: '$#,##0.00_);($#,##0.00)' })
+  expect(displayText(-1234.5, '$#,##0.00_);($#,##0.00)', false)).toBe('($1,234.50)')
+  for (const text of ['(030)', '(-5)', '(a)', '()', '(5', '-(5)', '(1) 2'])
+    expect(regionValue(text, true), text).toBeNull()
+  useRegionFormats('DE')
+  expect(regionValue('(1.234,5)', true)).toMatchObject({ v: -1234.5 })
+})
+
+it('a typed time of 24 hours and more is a duration', () => {
+  expect(regionValue('25:30', true)).toEqual({ v: 1.0625, z: '[h]:mm' })
+  expect(regionValue('100:00:36', true)?.v).toBeCloseTo(100 / 24 + 36 / 86_400, 12)
+  expect(displayText(1.0625, '[h]:mm', false)).toBe('25:30')
+  // the grid reads a time of day; ratios and addresses are none
+  for (const text of ['23:59', '25:60', '25:3', '12345:00'])
+    expect(regionValue(text, true)).toBeNull()
+  useRegionFormats('DE')
+  expect(regionValue('25:30', true)).toEqual({ v: 1.0625, z: '[h]:mm' })
+})
+
+it('typing reads a plus, a spaced percent and a month with its year', () => {
+  useRegionFormats('GB')
+  expect(regionValue('+1.25%', true)).toEqual({ v: 0.0125, z: '0.00%' })
+  expect(regionValue('1/2024', true)).toEqual({ v: 45292, z: 'm/yyyy' })
+  expect(regionValue('13/2024', true)).toBeNull()
+  useRegionFormats('FR')
+  for (const text of ['12,5 %', '12,5\u00a0%', '12,5\u202f%'])
+    expect(regionValue(text, true), text).toEqual({ v: 0.125, z: '0.00%' })
+  // a telephone number is none; a CSV field is read as the engine reads it
+  expect(regionValue('+33 123 456', true)).toBeNull()
+  for (const text of ['+5', '1/2024', '12,5 %', '12 ']) expect(regionValue(text), text).toBeNull()
+})
+
+it("an accounting format's negatives are read as its positives are", () => {
+  useRegionFormats('DE')
+  expect(regionValue('-    1.234,50 €', true)).toEqual({ v: -1234.5, z: '#,##0.00 "€"' })
+  expect(regionValue('-    1.234,50', true)).toEqual({ v: -1234.5, z: '#,##0.00' })
+  useRegionFormats(undefined)
+  expect(regionValue('$ (1,234.50)', true)?.v).toBe(-1234.5)
+  expect(regionValue('$    1,234.50', true)?.v).toBe(1234.5)
+  expect(regionValue('-    1,234.50', true)?.v).toBe(-1234.5)
+  for (const text of ['Total (12)', '-$ (5)', '- a']) expect(regionValue(text, true)).toBeNull()
+})
+
+it('en-US reads no plain number or date', () => {
   for (const text of ['1.5', '3/9/2016', '1,5']) expect(regionValue(text, true)).toBeNull()
 })

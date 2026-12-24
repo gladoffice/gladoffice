@@ -1206,6 +1206,42 @@ describe('conversion matrix (gladoffice convert)', () => {
     expect(text(out)).toContain('<tr><td>sep=;</td></tr><tr><td>Widget</td></tr>')
   }, 60_000)
 
+  it('xlsx→html leaves hidden rows and columns out, and csv and json keep them', async () => {
+    const table = join(dir, 'salary-table.json')
+    writeFileSync(
+      table,
+      JSON.stringify([
+        ['Name', 'Salary', 'Team'],
+        ['Ann', 111, 'North'],
+        ['Secret', 222, 'South'],
+        ['Bob', 333, 'West'],
+      ]),
+    )
+    const book = join(dir, 'salaries.xlsx')
+    expect((await run(['create', '--type', 'xlsx', '--from', table, '--out', book])).code).toBe(0)
+    const ops = join(dir, 'hide.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([
+        { op: 'setRowsHidden', row: 3, hidden: true },
+        { op: 'setColsHidden', column: 'B', hidden: true },
+      ]),
+    )
+    const applied = await run(['sheet', 'apply', book, '--ops', ops, '--json'])
+    expect(applied.code, applied.stdout).toBe(0)
+    const converted = async (to: string) => {
+      const out = join(dir, `salaries.${to}`)
+      expect((await run(['convert', book, '--to', to, '--out', out], { cwd: dir })).code).toBe(0)
+      return text(out)
+    }
+    expect(await converted('html')).toContain(
+      '<table><tr><td>Name</td><td>Team</td></tr><tr><td>Ann</td><td>North</td></tr>' +
+        '<tr><td>Bob</td><td>West</td></tr></table>',
+    )
+    expect(await converted('csv')).toContain('Secret,222,South')
+    expect(await converted('json')).toContain('"Salary": 222')
+  }, 60_000)
+
   it('a refused route names the command that makes it', async () => {
     const refused = async (source: string, to: string) => {
       const r = await run(['convert', source, '--to', to, '--json'], { cwd: dir })

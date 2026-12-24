@@ -123,14 +123,15 @@ describe('PDF → images / text', () => {
   it('pages drawn to print or export give the thread back between pages', async () => {
     const doc = await PdfDocument.open(await makeFixture('two-pages'));
     try {
-      let tasks = 0;
+      let yields = 0;
+      vi.stubGlobal('scheduler', { yield: async () => void yields++ });
       const seen: number[] = [];
       await renderPages(doc, [0, 1, 0], 36, () => {
-        seen.push(tasks);
-        setTimeout(() => tasks++, 0);
+        seen.push(yields);
       });
       expect(seen).toEqual([0, 1, 2]);
     } finally {
+      vi.unstubAllGlobals();
       doc.dispose();
     }
   });

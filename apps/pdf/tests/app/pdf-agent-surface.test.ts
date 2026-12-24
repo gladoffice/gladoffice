@@ -180,6 +180,7 @@ it('PDF agent Undo run answers not-latest when a manual edit came between two ed
   });
   expect(await agent.execute({ runId: 'run', call: rotate(1) })).toMatchObject({ ok: true });
   expect(await pageActions.rotate([1], 2)).toBe(true);
+  await agent.execute({ runId: 'run', call: call('pdf_pages_list', { pages: [1, 2] }) });
   expect(await agent.execute({ runId: 'run', call: rotate(1, 2) })).toMatchObject({ ok: true });
   await agent.endRun({ runId: 'run' });
   expect(historyStore.getState().past.map((entry) => entry.run)).toEqual(['run', undefined, 'run']);

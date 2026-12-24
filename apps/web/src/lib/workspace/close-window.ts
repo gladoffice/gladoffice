@@ -10,15 +10,15 @@ import { findTab, prepareReload, workspace, type Tab } from './state.svelte'
 const SAVE_WAIT_MS = 10_000
 
 /**
- * Each tab with unsaved changes asks as its own close does; Cancel, or a save that did not
- * happen, keeps the window. Then the tab list is stored as the window leaves it.
+ * Each tab with unsaved changes or a running action asks as its own close does; Cancel, or a
+ * save that did not happen, keeps the window. Then the tab list is stored as the window leaves it.
  */
 export async function closeUnsavedTabs(): Promise<boolean> {
-  for (const tab of workspace.tabs.filter((tab) => tab.dirty)) {
+  for (const tab of workspace.tabs.filter((tab) => tab.dirty || tab.busy)) {
     // closeTab refuses a tab whose save is running, without a word: the close would do nothing
     const before = await waitForSave(tab, () => !tab.saveRunning)
     if (before === 'cancel') return false
-    if (before === 'skip' || !tab.dirty) continue
+    if (before === 'skip' || !(tab.dirty || tab.busy)) continue
     let given = false
     let settled = false
     const closing = closeTab(tab, { canClose: () => !given })

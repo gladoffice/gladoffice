@@ -764,7 +764,9 @@ two panels become drawers opened from the toolbar.
   the last selected row scrolls into view; double click renames; the
   eye shows and hides; drag changes order and parent; a context menu with Duplicate,
   Delete, Group, Rename, opened by a right click, Shift+F10 or the Menu key, or a touch
-  held still for 500 ms (a phone has no right click; iOS sends no `contextmenu`).
+  held still for 500 ms (a phone has no right click; iOS sends no `contextmenu`). Up, Down,
+  Home and End move between rows; Right unfolds a group, then goes to its first child, and
+  Left folds it, or goes from a child to its parent (the two swap in right-to-left).
 - **Menus:** a context menu (the outliner's, the timeline's key menu) opens at the pointer
   and stays inside the window, scrolling when the window is shorter than it (shell.md,
   Menus stay in the window; `packages/ui/src/menu-position.ts`).
@@ -1299,7 +1301,8 @@ transparent?}` (only with `render`; 1920 × 1080 PNG by default, 16 to 8192 pixe
   opening context is `readScene` with 60 nodes and the selected ids. A batch that removes
   8 nodes or more, or every node, is confirmed first (`delete-content`, unit
   `elements`). Run undo undoes the run's steps while no other change came between or
-  after them, else answers `not-latest`, as Music does. The prompt
+  after them, also while a library model loaded, else answers `not-latest`, as Music does
+  (`Undo run keeps what the person added while a library model loaded`). The prompt
   (`SCENE_SYSTEM_PROMPT`) says: read first, the guide before the first operation, an
   object the user asks for ("a bookshelf, five shelves") is one `add` of a recipe node
   (a gallery id with the values asked, or a recipe written from the recipe guide) whose

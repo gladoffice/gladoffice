@@ -140,6 +140,60 @@ execution and `undoRun`. A tool reports progress with `run.progress({ done, tota
 the helper hands each report to the running call's `onProgress`. Every editor uses it: Code & Text, the artboard editors,
 Docs, Sheets and PDF ([pdf-agent.md](pdf-agent.md)).
 
+## Places
+
+A model names lines, cells and pages by number, as it last saw them: in its context, in a
+read or after its own edit. An edit the person makes moves them, and the person's edit always
+wins: an edit tool's call that names such a place is then refused as `stale`, nothing changes,
+and the message says what may have moved and which tool to read with. A read clears it, so the
+run goes on. The host's `places` (`AgentPlaces`) says what to compare, which calls name a place
+and which tools show them; the helper does the rest. The run's own edits and its Undo run move
+nothing the model does not know:
+
+- An edit that names no place (text found by its words, an element by its id) still runs,
+  but it does not show the model what the person changed: places stay refused.
+- The dock's `inspect` during a run (its own look at the context) does not clear it.
+- The app's own assistant and an outside AI are told apart (`outside` in `inspect` and
+  `beginRun`): what one read or edited, the other has not seen.
+- A tool that waits (a picture, a template, speech) asks again with `run.assertPlaces()` as it
+  commits; it refuses a run that ended meanwhile (Stop, a timeout) as well.
+- From the third refusal of a run the message no longer says to read again: it says that the
+  user is still editing and asks the model to stop and say what is done and what is left. A
+  person who keeps typing would otherwise keep the model going, one paid request after another.
+- A call that will be refused is not asked about (`assess` answers null).
+
+| Editor      | Changes when                           | Calls that name a place                                                         |
+| ----------- | -------------------------------------- | ------------------------------------------------------------------------------- |
+| Code & Text | the text changes                       | `text_apply` with any op but `replaceText`                                      |
+| Artboard    | pages are added, removed or moved      | ops with a page index, `movePage`; `write_…` and `apply_template` (whole pages) |
+| Sheets      | the person makes any undoable step     | `propose_operations`                                                            |
+| PDF         | the person makes a step of the history | edits with page numbers                                                         |
+| Music       | the score changes                      | `music_apply`                                                                   |
+| Audio       | the tracks or labels change            | `audio_apply`                                                                   |
+
+A website's generated pages, which the store makes by itself, are not counted (`a website's
+generated pages are no edit of the user's`, `packages/artboard/src/agent/surface.test.ts`).
+Docs has its own check of block indexes ([docs-shared-agent.md](docs-shared-agent.md), Edits by
+block index).
+
+- `an edit by a place the person moved is refused until the model reads, also after a wait`
+  (`packages/platform/tests/agent-surface.test.ts`)
+- `a run refused after the user typed reads again and goes on`
+  (`packages/ai-web/tests/agent-skill.test.ts`)
+- `ops by line number after the user typed are refused until the agent reads again`
+  (`apps/code/tests/agent-surface.test.ts`)
+- `ops by page index after the user moved the pages are refused until the agent reads again`
+  (`packages/artboard/src/agent/surface.test.ts`)
+- `cell addresses after a manual edit are refused until the agent reads again`
+  (`apps/sheets/tests/shared-agent.test.ts`)
+- `page numbers after a manual edit are refused until the agent reads again`
+  (`apps/pdf/tests/app/pdf-agent-document.test.ts`)
+- `bar numbers after a manual edit are refused until the agent reads again`
+  (`apps/music/tests/surface.test.ts`)
+- `seconds after a manual edit are refused until the agent reads again`, `an edit still working
+when its run ends, or when the person edits, changes nothing`
+  (`apps/audio/tests/agent.test.ts`)
+
 ## RPC
 
 `createAgentRpcClient({ sessionId, send, timeoutMs, maxMs })` returns a surface
@@ -181,7 +235,10 @@ Docs writer, exporting a long deck. One mechanism keeps them alive (decided
   that keeps reporting lives on and one that goes silent fails with `timeout` 30
   seconds after its last report. A hard cap (`maxMs`, 10 minutes from the request;
   30 minutes for the Docs `write_document`, owner decision 2026-10-17) ends any request
-  however often it reports (`timeout`, "The editor did not finish in time.").
+  however often it reports (`timeout`, "The editor did not finish in time."). The workspace
+  control ends its run in that tab with the timeout, so the tab is free again as soon as the
+  editor's slow tool is done (`a call that ran out of time ends its run, so the tab is free
+once the slow tool is done`).
 - **Waiting on the user** is not work: from a report with `waiting: true` until the
   next report without it, the cap's clock stands still (the 30-second deadline still
   applies, so the editor keeps reporting). Waiting on the user must never throw away

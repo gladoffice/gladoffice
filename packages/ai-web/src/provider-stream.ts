@@ -3,7 +3,9 @@ import type { AiConfiguration, Completion, CompletionUsage, Provider, ToolCall }
 // the held key, for the echo checks of a key-free configuration
 import { secretOf } from './settings'
 import {
+  classifyStatus,
   KIND_PROBLEM,
+  PROBLEM_KIND,
   PROVIDER_PROBLEMS,
   type ProviderErrorKind,
   type ProviderProblem,
@@ -59,6 +61,16 @@ export class ProviderError extends Error {
 }
 const invalid = () =>
   new ProviderError('endpoint', 'The provider returned an invalid or incomplete stream.')
+/** An error sent inside a stream, after its HTTP 200: it carries a status or a name. */
+function streamError(data: string): ProviderError {
+  const status =
+    Number(/"code":\s*([45]\d\d)\b/.exec(data)?.[1]) ||
+    (/rate_limit|insufficient_quota/.test(data) && 429) ||
+    (/overloaded|server_error|"api_error"/.test(data) && 500)
+  if (!status) return invalid()
+  const problem = classifyStatus(status, data)
+  return new ProviderError(PROBLEM_KIND[problem], PROVIDER_PROBLEMS[problem], problem)
+}
 const connectionLost = () =>
   new ProviderError('network', PROVIDER_PROBLEMS['connection-lost'], 'connection-lost')
 const checkAbort = (signal?: AbortSignal) => {
@@ -146,7 +158,8 @@ async function readBody(
     }
   } catch (error) {
     checkAbort(signal)
-    if (error instanceof ProviderError && error.problem === 'connection-lost') throw error
+    if (error instanceof ProviderError && error.message === PROVIDER_PROBLEMS[error.problem])
+      throw error
     // Reader failures and callback exceptions may contain provider data.
     throw invalid()
   } finally {
@@ -191,7 +204,7 @@ async function readEvents(
       const hasData = data.length > 0
       data = []
       eventName = ''
-      if (hasData && name === 'error') throw invalid()
+      if (hasData && name === 'error') throw streamError(payload)
       return payload ? onData(payload) : false
     }
     if (current.startsWith('data:')) data.push(current.slice(5).replace(/^ /, ''))
@@ -354,7 +367,7 @@ export async function readProviderStream(
       } catch {
         throw invalid()
       }
-      if (json.error || json.type === 'error') throw invalid()
+      if (json.error || json.type === 'error') throw streamError(data)
       if (config.provider === 'anthropic') {
         const type = string(json.type)
         if (type === 'message_start') {

@@ -491,13 +491,15 @@ its JSON`.
   out; values as displayed, merged cells, basic cell formats, gridlines), laid out by
   `print-html.ts` over the used range; no scripts, no pictures, no external requests.
   It is an export, like PDF, not a Save As type: Sheets does not open HTML, so a Save As
-  could not reopen the tab on it. A sheet over the print layout's 50,000 cells is
-  refused with a reason. The writer (`apps/sheets/src/renderer/table-export.ts`) loads
+  could not reopen the tab on it. A sheet over the print layout's 50,000 cells, hidden
+  rows and columns not counted, is refused with a reason. The writer (`apps/sheets/src/renderer/table-export.ts`) loads
   on the export. `convert x.xlsx --to html` (CLI and MCP) writes the same page
   (`@gladoffice/sheets-core/workbook-html`, shared with the editor) from the visible
   sheets' values as displayed, the cells the CSV export writes; it has no grid layout in
   Node, so its tables have no merged cells or cell formats, and charts and pictures are
-  left out as in the app.
+  left out as in the app. Hidden rows and columns stay out of the page, in the app and in
+  the CLI, as on paper (spreadsheet.md, Hidden rows and columns on paper); CSV, TSV and JSON
+  keep them.
 
 Acceptance (`packages/sheets-core/tests/json-table.test.ts`, `apps/sheets/tests/html-export.test.ts`):
 
@@ -518,7 +520,8 @@ a workbook copy is never saved over unasked`; in the browser
 - `the workbook exports one standalone HTML table per sheet`
 - `the HTML export carries no script and no external address`
 - `packages/cli/tests/conversion-matrix.test.ts › xlsx→html` (the visible sheets as
-  tables, no script); `packages/sheets-core/tests/workbook-html.test.ts › the page has a
+  tables, no script), `xlsx→html leaves hidden rows and columns out, and csv and json keep
+them`; `packages/sheets-core/tests/workbook-html.test.ts › the page has a
 heading and a table per sheet, every text escaped`
 
 E2E (`e2e/web/sheets-json-html.spec.ts`): `a JSON list opens in Sheets through Open with
@@ -542,7 +545,9 @@ exports as an HTML page`.
 - **Paste a table**: pasting HTML that holds a `<table>`, or tab-separated text of at
   least two columns and two rows, onto a slide or design page (no text being edited) adds
   a table element with that text, sized as Insert › Table sizes a new one, in one undo
-  step; inside a text box the paste stays text. As built: the HTML's first table wins over
+  step; inside a text box the paste stays text. With text outside the table, or a second
+  table, the clipboard pastes as its plain text, so nothing is dropped
+  (`text around a table is not dropped: the clipboard pastes as its text`). As built: the HTML's table wins over
   the TSV and over the picture Excel also puts on the clipboard (one table, not two); the
   HTML is parsed into an inert document and only cell text (`<br>` and blocks as line
   breaks) and `colspan`/`rowspan` (as merged cells) are read. Elements copied on the canvas
@@ -1279,14 +1284,50 @@ opens as a `.pptx` or `.xlsx`), the CLI and MCP:
   `.ppt` keeps its VBA project in the compound file (a `_VBA_PROJECT` stream in an `.xls` or
   `.doc`; in a `.ppt`, a VBAInfoAtom whose `fHasMacros` is 1). The converter's OOXML filters
   write no VBA project, so the editors never hold it, and saving the file over itself would
-  drop it without a word. `hasLegacyMacros` (`@gladoffice/platform/compound-file`, kept out of the magic-byte table so it adds nothing to an editor's first open) reads the
-  original bytes as Sheets, Docs or Slides opens the file. When it finds a VBA project, the
+  drop it without a word. The same holds for an `.odt`, `.ods` or `.odp` with a Basic module
+  or a script (2026-12-23): a file under `Basic/` or `Scripts/` other than the library lists
+  (`script-lc.xml`, `script-lb.xml`, `parcel-descriptor.xml`), as LibreOffice writes empty
+  libraries into some files. `hasLegacyMacros` (`@gladoffice/platform/compound-file`, kept out of the magic-byte table so it adds nothing to an editor's first open) reads the
+  original bytes as Sheets, Docs or Slides opens the file. When it finds macros, the
   editor calls `onSaveAsFirst()`, so the first Save is a Save As and the original stays as it
   was, and every Save as type shows the macros caution (`withMacrosCaution`), the file's own
-  type too.
+  type too. That first plain Save shows the Save as type dialog with the caution, then the
+  picker; an AI's save shows only the picker. The CLI's `convert` of an `.xls` or `.ods` with
+  macros says `macros_removed` (no command writes over an `.ods`).
+- **A signed file** (2026-12-24). An edit ends the digital signature of a Word, Excel or
+  PowerPoint package, and Office calls one kept over changed content broken. So the repair, the
+  last step of every such save, leaves the signature out ([architecture.md](architecture.md),
+  Office compatibility on save), and the shell, in one place for Docs, Sheets and Slides
+  (`saveTab`), looks for a signature in the tab's file (`hasSignature`,
+  `@gladoffice/ooxml-repair/has-signature`): the first Save of an edited one shows Save as type
+  with "Editing this file ends its digital signature.", then the picker, and the original stays
+  as it was unless the user picks it. A signed file nobody edited is written as its own bytes,
+  its signature kept; saved as another type it is a new file without one. An AI's save shows
+  only the picker, and an AI edit in a git folder makes no version before the user's own Save
+  has written the file. A tab reopened on other bytes of a signed file (its hidden data removed,
+  an earlier version restored) asks too, as its Save would replace the signed one. The CLI and
+  MCP write the file without the signature and give the warning `signature_removed`.
+
+Acceptance: `the first Save of an edited signed file says its signature ends and asks where`,
+`a signed file nobody edited is saved as its own bytes, its signature kept`
+(`apps/web/tests/workspace-save-as.test.ts`), `an edited signed file says that editing ends its
+signature` (`apps/web/tests/components/save-format-labels.test.ts`); `an edited signed deck says its
+signature ends, saves elsewhere without it and stays as it was`
+(`e2e/web/save-over-original.spec.ts`); `a signed document saved as another Word type keeps nothing
+of its signature` (`apps/docs/tests/docs-save-as.test.ts`); `a signed file reopened on other
+bytes, its hidden data removed or an earlier version, still says so`
+(`apps/web/tests/workspace-save-as.test.ts`); `an AI edit of a signed file makes no version, and
+opens no save picker, until the user saved it` (`apps/web/tests/workspace-git-folder.test.ts`);
+`an edit of a signed file warns that its signature is removed, one of an unsigned file does not`
+(`packages/cli/tests/macros.test.ts`).
 
 Acceptance: `hasLegacyMacros finds the VBA project of an xls, a doc and a ppt`, `a legacy
-file without macros has none` (`packages/platform/tests/legacy-macros.test.ts`); `a legacy
+file without macros has none`, `hasLegacyMacros finds a Basic module and a script of an
+OpenDocument file`, `an OpenDocument file without a module, or with an empty library only, has
+none` (`packages/platform/tests/legacy-macros.test.ts`); `a first Save whose own type drops
+the macros says so before it asks where; an AI's save does not`
+(`apps/web/tests/workspace-save-as.test.ts`); `convert ods to xlsx says a Basic macro is not
+kept, and nothing without one` (`packages/cli/tests/macros.test.ts`); `a legacy
 file with macros never saves over itself without the macros caution`
 (`apps/sheets/tests/gladsheet-bridge.test.ts`, `apps/docs/tests/docs-save-as.test.ts`,
 `packages/artboard/src/mount.test.ts`); `an xls with macros says on its own type that the
@@ -1661,7 +1702,7 @@ the opening makes another sheet active meanwhile`.
   `onCalculationResultApplied` is not used: it ends as "nothing to compute" when no
   calculation starts within half a second, and under load the start, behind a 100 ms
   debounce, came later, so the PDF printed the formula cells blank.) It
-  recalculates once per open workbook (a PDF of several sheets once, and RAND or NOW in the
+  recalculates once per open workbook, and later waits for an edit's own calculation (a PDF of several sheets once, and RAND or NOW in the
   open app change once at most) and waits at most 30 seconds: then it prints what the grid
   has and says so (`notices` of `exportAs`, an `editor_notice` warning in the CLI). Until
   that recalculation has applied its results, a later sheet or export waits for the same one

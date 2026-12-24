@@ -108,7 +108,14 @@
       data-email-body
     ></iframe>
   {:else}
-    <pre class="ve-body ve-text" data-email-body>{message.text ?? ''}</pre>
+    <!-- a scrolling region takes focus so the keys scroll it (WCAG 2.1.1) -->
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+    <pre
+      class="ve-body ve-text"
+      role="region"
+      tabindex="0"
+      aria-label={t('body')}
+      data-email-body>{message.text ?? ''}</pre>
   {/if}
 </article>
 

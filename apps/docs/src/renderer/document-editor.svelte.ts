@@ -41,8 +41,13 @@ import {
 } from '@gladoffice/docs-core/editor/markdown-paste'
 import { setActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
 import { commentAnchors } from '@gladoffice/docs-core/editor/comments'
-import { reconcileDeleted, reconcileDeletedNotes } from './review-actions'
+import { copyBody, reconcileDeleted, reconcileDeletedNotes } from './review-actions'
+import { ownCopy } from '@gladoffice/docs-core/editor/math-clipboard'
+import { renumber } from '@gladoffice/docs-core/ai/note-ops'
+import { TRACK_IGNORE } from '@gladoffice/docs-core/editor/revisions'
 import { NodeSelection } from '@tiptap/pm/state'
+import { isInTable } from '@tiptap/pm/tables'
+import type { EditorView } from '@tiptap/pm/view'
 import { freshDragCopy, noteDrop } from '@gladoffice/docs-core/editor/drag-copy'
 import { bindDocsHost } from '@gladoffice/docs-core/host'
 import { watchEquations } from './gladoffice-fonts'
@@ -54,6 +59,28 @@ import type { DocumentControllerOptions } from './document-controller.svelte'
 /** what this part reads from parts of the controller created after it, read on use */
 interface DocumentEditorLate {
   readonly isProtected: boolean
+}
+
+/** Paste this document's own copy: whole blocks take the place of an empty paragraph. */
+function pasteOwn(view: EditorView, { content, openStart, openEnd }: PmSlice): boolean {
+  const { tr, doc, selection } = view.state
+  const from = selection.$from
+  // rows, and a table inside a table, are the table editing's to paste
+  const role = content.firstChild?.type.spec.tableRole
+  if (role === 'row' || (role === 'table' && isInTable(view.state))) return false
+  const empty = selection.empty && from.depth === 1 && !from.parent.content.size
+  if (empty && doc.type.validContent(content))
+    tr.replaceWith(from.before(1), from.after(1), content)
+  else tr.replaceSelection(new PmSlice(content, openStart, openEnd))
+  let notes = false
+  content.descendants((node) => void (notes ||= node.type.name === 'docNoteRef'))
+  view.dispatch(tr.scrollIntoView().setMeta('paste', true).setMeta('uiEvent', 'paste'))
+  if (!notes) return true
+  // new numbers are no tracked change, and one Undo takes them back with the paste
+  const numbers = view.state.tr.setMeta(TRACK_IGNORE, true).setMeta('appendedTransaction', tr)
+  for (const kind of ['footnote', 'endnote'] as const) renumber(numbers, kind)
+  if (numbers.docChanged) view.dispatch(numbers)
+  return true
 }
 
 /**
@@ -77,6 +104,8 @@ export function createDocumentEditor(
     setCommentsDirty,
   } = panels
   const { host, t } = st
+  /** what this document copied itself, when the paste in hand names it */
+  let own: PmSlice | null = null
   const editor = new Editor({
     // tiptap's stylesheet ships as apps/docs/src/renderer/tiptap.css (Trusted Types)
     injectCSS: false,
@@ -158,6 +187,8 @@ export function createDocumentEditor(
         // point, keeping emphasis and structure; 'text' passes through — the
         // handlePaste reroute below sends it down the plain-text lane
         transformPasted: (dropped, view) => {
+          own = ownCopy(view, (...copied) => copyBody(panels, ...copied))
+          if (own) return own
           const slice = freshDragCopy(dropped, view)
           const mode = consumeForeignPaste()
           if (!mode || mode === 'text') return slice
@@ -195,9 +226,10 @@ export function createDocumentEditor(
         },
         // clipboard images (screenshots/copied images): become inline images; mixed content
         // with HTML still uses default parsing (text in the HTML takes priority)
-        handlePaste: (view, event) => {
+        handlePaste: (view, event, slice) => {
           const data = event.clipboardData
           if (!data) return false
+          if (own && slice === own) return pasteOwn(view, slice)
           const html = data.getData('text/html')
           // text-mode foreign paste (default setting or chip choice): the whole
           // payload goes down the plain-text lane, formatting like typing
@@ -239,13 +271,14 @@ export function createDocumentEditor(
               /* unparseable html: treat as not-an-image copy */
             }
           }
-          // remote-only: in-app data: copies carry data-image-meta and must keep
+          // a site's address, or the temporary file Word names beside the bitmap it copies.
+          // Not data: in-app copies carry data-image-meta and must keep
           // going through the DocProtected parse rules (size/align/wrap round-trip
           // preserved); only web copies divert to bitmap/fetch handling
           const imageOnlyHtml =
             htmlImgSrcs.length > 0 &&
             !htmlHasText &&
-            htmlImgSrcs.every((src) => /^https?:\/\//i.test(src))
+            htmlImgSrcs.every((src) => /^(https?|file):\/\//i.test(src))
           // pasting block HTML onto an empty paragraph: replace wholesale (ProseMirror's default
           // first-block merge would demote headings to body text; Word keeps the source block format on empty paragraphs)
           const { $from: fromPosition, empty: selEmpty } = view.state.selection

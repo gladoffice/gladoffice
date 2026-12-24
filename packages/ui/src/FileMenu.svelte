@@ -306,6 +306,8 @@
   }
 
   function triggerKeydown(event: KeyboardEvent): void {
+    // Enter still held after Save handed the focus here (QuickAccess)
+    if (event.repeat && event.key === 'Enter') event.preventDefault()
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
     event.preventDefault()
     event.stopPropagation()

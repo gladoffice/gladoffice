@@ -45,6 +45,12 @@ describe('audio labels', () => {
     const field = ui.host.querySelector<HTMLInputElement>('.au-label-field')!
     expect(field.value).toBe('Label 1')
     field.value = 'Intro'
+    // an input method's own Escape neither ends the rename nor drops the text
+    field.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', isComposing: true, bubbles: true }),
+    )
+    flushSync()
+    expect(ui.host.querySelector('.au-label-field')).toBe(field)
     key(field, 'Enter')
     const [label] = labelButtons()
     expect(label!.textContent).toBe('Intro')

@@ -57,6 +57,7 @@ import {
   type PptxBase,
   arrangeSlides,
   fromLayout,
+  linkedTo,
   mastersFit,
   placeAbove,
   placeholderSlots,
@@ -72,6 +73,7 @@ import {
   frameOnly,
   fromFrame,
   hasMissingPicture,
+  hasWorkbook,
   loadModel3dFrames,
   moveFrame,
   patchGroup,
@@ -101,16 +103,21 @@ export async function savePptxOnto(
   // GLB part (scene3d-embed.md, Budgets)
   await loadModel3dFrames(opened)
   const layouts = new Set(listSlideLayouts(opened.archive).map((l) => l.path))
-  arrangeSlides(opened, doc, base, layouts)
+  const copies = arrangeSlides(opened, doc, base, layouts)
   // the slide size is the document's, whether or not any page changed with it
   if (doc.width !== base.snapshot.width || doc.height !== base.snapshot.height)
     writeSlideSize(opened, emu(doc.width), emu(doc.height))
   const before = new Map(base.snapshot.pages.map((p) => [p.id, p]))
   const source: PptxSource = { pages: {} }
+  // The original has no link to a page it has not got: one that is there now (its deletion
+  // undone after a save) makes the element differ, one that is in neither does not.
+  const inOriginal = new Set(before.keys())
+  const known = new Set([...inOriginal, ...doc.pages.map((p) => p.id)])
 
-  for (const [index, page] of doc.pages.entries()) {
-    const from = base.source.pages[page.id]
-    const old = before.get(page.id)
+  for (const [index, raw] of doc.pages.entries()) {
+    const page = linkedTo(raw, known)
+    const from = base.source.pages[page.id] ?? copies.get(page.id)?.from
+    const old = linkedTo(before.get(page.id) ?? copies.get(page.id)?.old, inOriginal)
     const map: PptxSource['pages'][string]['elements'] = {}
     const entry: PptxSource['pages'][string] = {
       slide: opened.deck.slides[index]!.path,
@@ -201,8 +208,8 @@ export async function savePptxOnto(
       const mapped = from.elements[el.id]
       if (!stays(mapped)) continue
       if (was && mapped && same(el, was)) kept.add(el.id)
-      // a picture only moved, resized or turned, or a group only moved or turned, keeps
-      // its original (a chart, an OLE object, an SVG keep what they are): its frame is
+      // a picture or chart only moved, resized or turned, or a group only moved or turned,
+      // keeps its original (a chart's workbook, an OLE object, an SVG): its frame is
       // patched in place
       else if (was && Array.isArray(mapped) && mapped.length === 1 && frameOnly(el, was)) {
         const live = findBySpid(opened, index, mapped[0]!)
@@ -317,7 +324,13 @@ export async function savePptxOnto(
         below = mapped.at(-1) ?? below
         continue
       }
-      if (Array.isArray(mapped) && !kept.has(el.id)) remove(mapped)
+      if (Array.isArray(mapped) && !kept.has(el.id)) {
+        const { path, elements } = opened.deck.slides[index]!
+        const own = elements.filter((e) => mapped.includes(elementSpid(e) ?? -1))
+        if (written.length && own.some((e) => hasWorkbook(opened, path, e.anchor.originalXml)))
+          notice.push({ page: index, kind: 'workbook', element: el.name ?? el.id })
+        remove(mapped)
+      }
       writeLinks(opened, index, doc, written)
       for (const w of written) {
         placeAbove(opened, index, w.spid, below)

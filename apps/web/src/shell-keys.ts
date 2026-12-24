@@ -3,13 +3,14 @@
 // Print, the command palette and, in the app only, File › New. An editor frame forwards
 // the same keys from inside it (editor-runtime.ts).
 import { platform } from '@gladoffice/platform'
+import { letterKey } from '@gladoffice/ui/letter-key'
 import { activeTab, fileMenuNew, openFiles, requestSave } from './lib/workspace.svelte'
 import { ui } from './lib/ui.svelte'
 
 export function shellKeydown(event: KeyboardEvent): void {
   // an editor that handled the key itself (Code's own Ctrl+P) wins
   if (!(event.metaKey || event.ctrlKey) || event.altKey || event.defaultPrevented) return
-  const key = event.key.toLowerCase()
+  const key = letterKey(event)
   const tab = activeTab()
   if (key === 'o') {
     event.preventDefault()

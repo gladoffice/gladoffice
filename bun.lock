@@ -1154,6 +1154,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@gladoffice/platform": "*",
+        "@gladoffice/ui": "*",
       },
       "devDependencies": {
         "typescript": "~6.0.3",
@@ -1565,6 +1566,7 @@
         "@gladoffice/fonts": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/platform": "*",
+        "@gladoffice/ui": "*",
         "@gladoffice/viewer-kit": "*",
         "svelte": "^5.57.1",
       },

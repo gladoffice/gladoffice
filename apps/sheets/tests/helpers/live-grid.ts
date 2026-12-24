@@ -1,18 +1,28 @@
 // SPDX-License-Identifier: Apache-2.0
 // A live Univer sheet filled by the app's own load (patchWorksheetRange) with the app's own
 // rules for writes and line breaks, for tests that open, edit and save. Needs jsdom.
-import { IUniverInstanceService, LocaleType, Univer } from '@univerjs/core'
+import {
+  IUniverInstanceService,
+  LifecycleService,
+  LifecycleStages,
+  LocaleType,
+  Univer,
+} from '@univerjs/core'
 import { FUniver } from '@univerjs/core/lib/facade'
 import { UniverRenderEnginePlugin } from '@univerjs/engine-render'
 import { UniverFormulaEnginePlugin } from '@univerjs/engine-formula'
+import '@univerjs/engine-formula/facade'
 import { UniverSheetsPlugin } from '@univerjs/sheets'
 import '@univerjs/sheets/facade'
+import { UniverSheetsFormulaPlugin } from '@univerjs/sheets-formula'
 import { UniverSheetsNumfmtPlugin } from '@univerjs/sheets-numfmt'
 import '@univerjs/sheets-numfmt/facade'
 import { UniverSheetsConditionalFormattingPlugin } from '@univerjs/preset-sheets-conditional-formatting'
 import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import { regionCsvMarks, regionFormats } from '@gladoffice/sheets-core/region-formats'
 import type { WorkbookCellStyle, WorkbookRangeResult } from '../../src/shared/desktop-api'
+import { watchEdits } from '../../src/renderer/calc-options'
+import { watchEntries } from '../../src/renderer/cell-entry'
 import { installCellWriteRule } from '../../src/renderer/cell-write-rule'
 import { cellMoveOf, recordCellMove, type CellMoveParams } from '../../src/renderer/cell-moves'
 import type { CellMove } from '../../src/renderer/edit-journal'
@@ -40,7 +50,12 @@ export interface EngineWorkbook {
 type Engine = Awaited<ReturnType<typeof loadXlsxEngine>>
 
 /** The first sheet of a workbook the engine holds open, loaded; closes the engine's session. */
-export function liveGrid(engine: Engine, workbook: EngineWorkbook, width?: number) {
+export function liveGrid(
+  engine: Engine,
+  workbook: EngineWorkbook,
+  width?: number,
+  calculates = false,
+) {
   const { id, name, rowCount, columnCount } = workbook.sheets[0]!
   const range = { startRow: 0, endRow: rowCount - 1, startColumn: 0, endColumn: columnCount - 1 }
   const { cells } = engine.read_range(workbook.sessionId, id, range) as WorkbookRangeResult
@@ -51,6 +66,7 @@ export function liveGrid(engine: Engine, workbook: EngineWorkbook, width?: numbe
   univer.registerPlugin(UniverRenderEnginePlugin)
   univer.registerPlugin(UniverFormulaEnginePlugin)
   univer.registerPlugin(UniverSheetsPlugin)
+  if (calculates) univer.registerPlugin(UniverSheetsFormulaPlugin)
   univer.registerPlugin(UniverSheetsNumfmtPlugin)
   univer.registerPlugin(UniverSheetsConditionalFormattingPlugin)
   const univerAPI = FUniver.newAPI(univer)
@@ -67,7 +83,11 @@ export function liveGrid(engine: Engine, workbook: EngineWorkbook, width?: numbe
       },
     },
   })
+  // no page draws the grid here, and calculateNowApplied waits for the first draw
+  if (calculates) univer.__getInjector().get(LifecycleService).stage = LifecycleStages.Steady
   const runtime = { univer, univerAPI } as unknown as UniverRuntime
+  watchEdits(runtime)
+  watchEntries(runtime)
   installCellWriteRule()
   installNumberFormatFix(runtime)
   installMultilineText(runtime)
@@ -79,10 +99,17 @@ export function liveGrid(engine: Engine, workbook: EngineWorkbook, width?: numbe
   return { runtime, sheet }
 }
 
-/** `text` opened by the engine and loaded, at `width` characters a column (else the default). */
+/**
+ * `text` opened by the engine and loaded, at `width` characters a column (else the default);
+ * `calculates`: with the formula plugin, as in the app.
+ */
 export async function openedCsv(
   text: string,
-  { delimiter, width }: { delimiter?: string; width?: number | undefined } = {},
+  {
+    delimiter,
+    width,
+    calculates,
+  }: { delimiter?: string; width?: number | undefined; calculates?: boolean } = {},
 ) {
   const marks = regionCsvMarks()
   const engine = await loadXlsxEngine()
@@ -95,7 +122,7 @@ export async function openedCsv(
     regionFormats().shortDate,
     marks,
   ) as { delimiter: string; metadata: EngineWorkbook }
-  const { runtime, sheet } = liveGrid(engine, file.metadata, width)
+  const { runtime, sheet } = liveGrid(engine, file.metadata, width, calculates)
 
   // as sheet-listeners.ts records it
   const moves = new Map<string, CellMove[]>()
@@ -103,16 +130,18 @@ export async function openedCsv(
     const move = cellMoveOf(id, (params ?? {}) as CellMoveParams)
     if (move) recordCellMove(moves, sheet.getSheetId(), move)
   })
-  const field = () => csvSourceField(text, file.delimiter, moves.get(sheet.getSheetId()))
+  const field = () => csvSourceField(text, file.delimiter, () => moves.get(sheet.getSheetId()))
 
   const ctx = { univerRef: { current: runtime }, lazyWorkbookRef: { current: null } }
   const content = (request: unknown) => (request as { content: string }).content
   return {
     runtime,
     sheet,
-    save: (format: DelimitedFormat = 'csv') => content(activeSheetCsvRequest(ctx, format, field())),
+    ctx,
+    save: async (format: DelimitedFormat = 'csv') =>
+      content(await activeSheetCsvRequest(ctx, format, field())),
     /** the sheet's own text without the file's: Export, or another file's Save As */
-    exported: () => content(activeSheetCsvRequest(ctx)),
-    json: (source: string) => JSON.parse(content(activeSheetJsonRequest(ctx, source))),
+    exported: async () => content(await activeSheetCsvRequest(ctx)),
+    json: async (source: string) => JSON.parse(content(await activeSheetJsonRequest(ctx, source))),
   }
 }

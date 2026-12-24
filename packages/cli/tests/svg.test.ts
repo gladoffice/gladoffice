@@ -505,7 +505,7 @@ describe('svg command', () => {
     const file = join(dir, 'logo.svg')
     writeFileSync(
       file,
-      '<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100" viewBox="0 0 200 100"><rect id="box" x="10" y="10" width="50" height="40" fill="#ff0000"/><circle id="sun" cx="150" cy="50" r="30" fill="#ffcc00"/></svg>',
+      '<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="50mm" height="25mm" viewBox="0 0 200 100"><rect id="box" x="10" y="10" width="50" height="40" fill="#ff0000"/><circle id="sun" cx="150" cy="50" r="30" fill="#ffcc00"/><image href="https://x.example/a.png" width="5" height="5"/></svg>',
     )
     const read = await cli(['svg', 'read', file], dir)
     expect(read.code, read.stdout).toBe(0)
@@ -513,7 +513,7 @@ describe('svg command', () => {
     expect(outline.imported).toBe(true)
     expect(outline.artboard).toMatchObject({ width: 200, height: 100 })
     const ids = outline.layers.map((layer: { id: string }) => layer.id)
-    expect(ids).toHaveLength(2)
+    expect(ids).toHaveLength(3)
     const r = await cli(
       [
         'svg',
@@ -529,7 +529,11 @@ describe('svg command', () => {
     const saved = opened(file)
     expect(saved.fromMetadata).toBe(true)
     expect(saved.project.nodes[ids[0]]!.fill).toEqual({ kind: 'solid', color: '#00aa00' })
-    expect(readFileSync(file, 'utf8')).toContain('#00aa00')
+    const text = readFileSync(file, 'utf8')
+    expect(text).toContain('#00aa00')
+    // its own size and its picture's address stay (io/svg-save-keeps.test.ts)
+    expect(text).toContain(' width="50mm" height="25mm" viewBox="0 0 200 100"')
+    expect(text).toContain(' href="https://x.example/a.png"')
     // a file that is not an SVG is refused
     writeFileSync(join(dir, 'not.svg'), 'hello')
     expect((await cli(['svg', 'read', 'not.svg'], dir)).json().code).toBe('invalid_file')

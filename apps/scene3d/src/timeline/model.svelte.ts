@@ -6,6 +6,7 @@
  * on release). It knows the editor only through `TimelineHost`.
  */
 import { Player, animationFrames, FRAME_RATES } from '@gladoffice/scene3d-core/anim'
+import { letterKey } from '@gladoffice/ui/letter-key'
 import type {
   AnimKey,
   AnimProperty,
@@ -441,12 +442,13 @@ export class TimelineState {
       return false
     const mod = event.ctrlKey || event.metaKey
     const key = event.key
+    const letter = letterKey(event)
     let handled = true
-    if (mod && key.toLowerCase() === 'c' && this.selected.length) this.copyKeys()
-    else if (mod && key.toLowerCase() === 'v' && this.canPaste) void this.pasteKeys()
+    if (mod && letter === 'c' && this.selected.length) this.copyKeys()
+    else if (mod && letter === 'v' && this.canPaste) void this.pasteKeys()
     else if (mod || event.altKey) handled = false
     else if (key === ' ') this.togglePlay()
-    else if (key === 'k' || key === 'K') void this.setKey()
+    else if (letter === 'k') void this.setKey()
     else if (key === ',') this.step(-1)
     else if (key === '.') this.step(1)
     else if ((key === 'Delete' || key === 'Backspace') && this.selected.length)

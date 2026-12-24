@@ -10,5 +10,8 @@
   "localWarning": "Lassen Sie nur eine Adresse zu, die Sie selbst eingegeben haben, etwa die eines lokalen Servers für KI-Modelle.",
   "permissionTitle": "Diese Aktion des Agenten zulassen?",
   "permissionLead": "Ein lokaler KI-Agent bittet um Erlaubnis:",
-  "projectFolder": "GladOffice verwendet weder Ihren persönlichen Ordner noch einen übergeordneten oder versteckten Ordner. Wählen Sie stattdessen einen Projektordner."
+  "projectFolder": "GladOffice verwendet weder Ihren persönlichen Ordner noch einen übergeordneten oder versteckten Ordner. Wählen Sie stattdessen einen Projektordner.",
+  "pageStopped": "GladOffice ist mehrmals abgestürzt. Möchten Sie versuchen, es erneut zu öffnen?",
+  "tryAgain": "Erneut versuchen",
+  "close": "Schließen"
 }

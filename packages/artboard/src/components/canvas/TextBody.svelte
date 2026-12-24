@@ -33,6 +33,7 @@
   import { nextFrame } from './frameBatch'
   import { boxHeight } from './boxHeight'
   import { isComposing } from '@gladoffice/ui/composing'
+  import { letterKey } from '@gladoffice/ui/letter-key'
 
   /**
    * `sheen`: this is the sheen's copy of the text (MotionParts, docs/spec/motion.md, 9.20),
@@ -195,7 +196,7 @@
 
   /** the editing box; while it exists the DOM owns the text and typing flows into the model */
   let editBox: HTMLElement | null = null
-  /** an IME composition is open: the DOM must not be touched or read */
+  /** an IME composition is open: the DOM must not be touched */
   let composing = false
   /** the style revision the editing box shows */
   let shownRevision = -1
@@ -289,6 +290,7 @@
   }
 
   function onKeyDown(e: KeyboardEvent) {
+    const letter = letterKey(e)
     const mod = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey
     // PowerPoint: Ctrl+Shift+= superscript, Ctrl+= subscript
     const script =
@@ -297,10 +299,9 @@
           ? 'superscript'
           : 'subscript'
         : undefined
-    const toggle =
-      (e.ctrlKey || e.metaKey) && !e.altKey ? (TOGGLES[e.key.toLowerCase()] ?? script) : undefined
+    const toggle = (e.ctrlKey || e.metaKey) && !e.altKey ? (TOGGLES[letter] ?? script) : undefined
     // PowerPoint's paragraph keys: align (Ctrl/⌘+L/E/R/J), list level (Alt+Shift+arrows)
-    const align = mod ? PARAGRAPH_ALIGN[e.key.toLowerCase()] : undefined
+    const align = mod ? PARAGRAPH_ALIGN[letter] : undefined
     const indent =
       e.altKey && e.shiftKey && !(e.ctrlKey || e.metaKey)
         ? e.key === 'ArrowRight'
@@ -335,7 +336,6 @@
     }
     // undo and redo step through the edit session, style commands included: the browser's
     // own history knows only the typing (docs/spec/editors.md, Rich text)
-    const letter = /^[a-z]$/i.test(e.key) ? e.key.toLowerCase() : e.code.slice(3).toLowerCase()
     const history =
       (e.ctrlKey || e.metaKey) && !e.altKey && !composing
         ? letter === 'z'
@@ -432,9 +432,7 @@
         bridge.onTextHistory(redo)
       }
     }}
-    oninput={(e) => {
-      if (!composing && !isComposing(e as unknown as InputEvent)) push(e.currentTarget)
-    }}
+    oninput={(e) => push(e.currentTarget)}
     oncompositionstart={() => (composing = true)}
     oncompositionend={(e) => {
       composing = false

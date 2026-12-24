@@ -30,6 +30,7 @@ import type { SnapLine } from '../utils/snapping'
 import { clonePageWithNewIds, resizeDocument, resizePageContent } from '../utils/resize'
 import { stackAdded } from './stack'
 import { copiedSlides, copySlides, pastedLayout } from './slideClipboard'
+import { copiedElements, copyElements } from './shared-copy'
 import { applyStyle, extractStyle, type CopiedStyle } from '../utils/style'
 import { recordHandEdit } from '../utils/custom'
 import { findContainer, findElement, forEachElement, pageHeight, replacePage } from '../utils/pages'
@@ -123,8 +124,6 @@ function allIds(page: Page): Set<string> {
   return ids
 }
 
-// internal clipboard (module scope — survives doc switches, not reloads)
-let clipboard: CanvasElement[] = []
 let pasteCount = 0
 
 /**
@@ -511,13 +510,15 @@ class EditorStore {
     this.#gestureStart ??= this.doc
   }
 
+  gestureChanged = () => !!this.#gestureStart && this.#gestureStart !== this.doc
   endGesture() {
     const start = this.#gestureStart
     this.#gestureStart = null
     this.snapLines = []
-    // a no-op gesture (no mutation) must NOT create a phantom undo step,
+    // a no-op gesture (none, or one taken back) must NOT create a phantom undo step,
     // wipe the redo stack, or flip the dirty flag
-    if (start && this.doc !== start) {
+    if (start && sameTree({ ...this.doc, updatedAt: start.updatedAt }, start)) this.doc = start
+    else if (start) {
       this.past = [...this.past.slice(-(HISTORY_LIMIT - 1)), start]
       this.#dropFuture()
       this.dirty = true
@@ -968,8 +969,7 @@ class EditorStore {
   // ───────────────────────── clipboard
 
   copySelection() {
-    clipboard = this.selectedElements.map((e) => JSON.parse(JSON.stringify(e)))
-    pasteCount = 0
+    if (copyElements(this.selectedElements)) pasteCount = 0
   }
 
   cutSelection() {
@@ -977,11 +977,12 @@ class EditorStore {
     this.deleteElements(this.selection)
   }
 
-  /** returns false when the internal clipboard is empty */
-  paste(): boolean {
-    if (!clipboard.length) return false
+  /** paste the copied elements; false without any, or when `id` names another copy */
+  paste(id?: string): boolean {
+    const copy = copiedElements.get()
+    if (!copy || (id && id !== copy.id)) return false
     pasteCount++
-    const copies = cloneElements(clipboard, 16 * pasteCount)
+    const copies = cloneElements(copy.elements, 16 * pasteCount)
     this.addElements(renameInputCopies(this.doc, copies))
     return true
   }

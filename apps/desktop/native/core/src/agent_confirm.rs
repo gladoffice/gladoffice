@@ -123,15 +123,18 @@ mod tests {
             [
                 "allow",
                 "cancel",
+                "close",
                 "customAgent",
                 "lead",
                 "localLead",
                 "localTitle",
                 "localWarning",
+                "pageStopped",
                 "permissionLead",
                 "permissionTitle",
                 "projectFolder",
                 "title",
+                "tryAgain",
                 "warning"
             ]
         );

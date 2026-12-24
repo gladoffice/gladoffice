@@ -925,6 +925,9 @@ describe('workspace control', () => {
     const bridge = createWorkspaceControl(host, { caller: 'bridge' })
     await bridge.call('tab_execute', { tabId: 'b', tool: 'append', input: {} })
     expect(vi.mocked(surfaces.get('b')!.beginRun).mock.calls[0]![0].outside).toBe(true)
+    // what it reads is told apart from what the dock's assistant reads (agent-rpc.md, Places)
+    await bridge.call('tab_inspect', { tabId: 'b' })
+    expect(surfaces.get('b')!.inspect).toHaveBeenCalledWith({ outside: true })
   })
 
   it('a run that begins after its caller ended is ended at once, so the tab is not left busy', async () => {
@@ -965,6 +968,27 @@ describe('workspace control', () => {
     value(await bridge.call('tab_execute', call))
     expect(b.beginRun).toHaveBeenCalledTimes(1)
     expect(b.execute).toHaveBeenCalledTimes(1)
+  })
+
+  it('a call that ran out of time ends its run, so the tab is free once the slow tool is done', async () => {
+    const { host, surfaces } = setup()
+    const bridge = createWorkspaceControl(host, { caller: 'bridge' })
+    const b = surfaces.get('b')!
+    vi.mocked(b.execute).mockResolvedValueOnce({ ok: false, code: 'timeout', message: 'Late.' })
+    // the editor's run ends when its slow tool does: the answer does not wait for it
+    const endRun = vi.mocked(b.endRun).getMockImplementation()!
+    let ended!: () => void
+    vi.mocked(b.endRun).mockImplementationOnce(
+      (request) => new Promise((done) => (ended = () => done(endRun(request)))),
+    )
+    const call = { tabId: 'b', tool: 'append', input: {} }
+    expect(await bridge.call('tab_execute', call)).toMatchObject({ ok: false, code: 'timeout' })
+    const runId = vi.mocked(b.beginRun).mock.calls[0]![0].runId
+    expect(b.endRun).toHaveBeenCalledWith({ runId })
+    expect(await bridge.call('tab_execute', call)).toMatchObject({ ok: false, code: 'busy' })
+    ended()
+    value(await bridge.call('tab_execute', call))
+    expect(b.beginRun).toHaveBeenCalledTimes(3)
   })
 
   it("control runs another tab's tools inside one run and ends it with the caller", async () => {

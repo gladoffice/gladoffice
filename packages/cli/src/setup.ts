@@ -20,6 +20,7 @@ import path from 'node:path'
 import { isSea } from 'node:sea'
 import {
   isGladOfficeLauncher,
+  jsoncTwin,
   mcpAgentIds,
   mcpConfigFile,
   mcpSnippet,
@@ -209,12 +210,14 @@ function agents(o: SetupOptions, c: Connector): SetupItem[] {
       const state = readMcpEntry(id, file, c.launch)
       const program = programOf(state.command, state.args) ?? undefined
       const existing = packagingOf(state.command, state.args)
+      // the file to edit by hand: a .jsonc where there is no .json
+      const byHand = { status: 'manual', path: existsSync(file) ? file : jsoncTwin(file) } as const
       if (o.remove) {
         switch (state.status) {
           case 'absent':
             return { status: 'absent' }
           case 'manual':
-            return { status: 'manual' }
+            return byHand
           case 'occupied':
             return { status: 'occupied', program }
           case 'stale':
@@ -227,7 +230,7 @@ function agents(o: SetupOptions, c: Connector): SetupItem[] {
         case 'registered':
           return { status: 'unchanged' }
         case 'manual':
-          return { status: 'manual', snippet: mcpSnippet(id, c.launch) }
+          return { ...byHand, snippet: mcpSnippet(id, c.launch) }
         case 'occupied':
           if (!o.force) return { status: 'occupied', program }
           break

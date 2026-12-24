@@ -303,6 +303,12 @@ export interface IkConstraint {
 /** The attribute that names an element's swatch (docs/spec/svg-asset-library.md, 3). */
 export const SWATCH_ATTR = 'data-gladoffice-swatch'
 
+/**
+ * A web picture's address, or one of this computer's, kept on its layer under a name nothing
+ * loads; a written file has it as its `href` again (`withWebAddresses`).
+ */
+export const WEB_ADDRESS = 'data-gladoffice-href'
+
 /** A named colour of a library asset (docs/spec/svg-asset-library.md, 3). */
 export interface Swatch {
   id: string

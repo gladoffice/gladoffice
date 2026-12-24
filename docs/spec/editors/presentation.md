@@ -160,6 +160,25 @@ video sizes`.
       Home, End, B, W, the pen and laser keys, S, H, F for full screen). The audience page
       shows the presenter's ink, laser and blank screen. The pop-up's `lang` and `dir`
       follow a live language switch.
+    - **Links** (2026-12-24): a click on a link in the presenter window, or on the audience
+      page once it is full screen, does what it does in Present (one handler, `followLink` in
+      `components/show/stage.ts`): a chosen slide, hidden or not, the first, last, next or
+      previous slide, or a web address in a new tab, opened from the window that was clicked,
+      as only that one may open it. A link to a deleted slide does nothing, nor does any link
+      while the pen or the laser is up. In its window the page's click still goes full screen
+      first. A click beside a link turns no page here. Not yet: Return to zoom, which goes on
+      to the next slide.
+    - **Clips** (2026-12-24): a clip's copies in the two windows are one clip (`ShowClips`,
+      `components/show/show-clips.ts`, held by the session): play, pause, a jump and the speed in
+      either window's player reach the other; a copy that ends leaves the other its own end, and
+      one that starts late never moves the other back. A copy the browser pauses because its
+      window is minimised or covered (Chromium, a silent clip) stops alone, and catches up with
+      the other when it plays again. The
+      timeline's Play, Pause and Stop command the audience's copy, which the presenter's
+      follows, so a presenter window opened late takes the clip where it is and never starts
+      it again. Where the browser refuses the audience's page sound without a click there,
+      a clip played from the presenter window starts silent and the next click on that page
+      brings its sound.
     - **Focus:** when a show starts (Present or presenter view) a focused editor field
       (speaker notes, a text being edited) is left and the slides page takes the focus, so
       the keys move the show and never type into the document under it. Leaving the text
@@ -212,7 +231,17 @@ window open`, `a language switch keeps the presenter window open`, `closing the
 presenter window leaves the show running, and Open presenter view brings it back`, `with
 the pop-up blocked the show runs and Open presenter view opens it`, `End show leaves
 presenter view on the slide shown` (and full screen), `F in the audience window asks for
-full screen there; other keys move the show`, `a click on the slides asks for full screen`;
+full screen there; other keys move the show`, `a click on the slides asks for full screen`,
+      `a link in the presenter window goes to its slide in both windows`, `a link on the audience
+page goes to its slide once it is full screen`, `a web link opens from the window clicked`;
+      (`PresenterView.test.ts`) `play, pause and a jump in the presenter window reach the
+audience's clip`, `the audience's player moves the presenter's copy, which never stops it at
+its end`, `a presenter window opened late takes the clip as it is`, `a presenter window out of
+sight leaves the clip playing and catches up in sight`, `a presenter's copy that starts late never
+moves the audience's back`, `a playback speed chosen in one window is taken in the other`, `a clip refused sound
+starts without it until a click on the page`; E2E (`e2e/web/presenter-view.spec.ts`), `links in
+the presenter window move the show and open the web`, `a clip played in the presenter window plays
+on the audience's page`;
       (`PresentMode.controls.test.ts`) `Present puts the whole page full screen and Alt+F5 keeps
 it`, `the show takes the keys from a field that had the focus`; (`presenterHints.test.ts`)
       `the audience window hints at F for full screen and then fades it`, `the hint comes back
@@ -229,7 +258,7 @@ the presenter window`. Untested: a real run on two monitors (the placement is te
       same key, click or Advance Slide › After, on the same timeline and `random` seed
       (each window runs the show's player on its own copy of the slide); going back shows
       the slide finished in both. Morph fades in both windows. Media play commands play
-      in both, the presenter's copy always without sound. The
+      in both (Clips, above), the presenter's copy always without sound. The
       motion level follows Motion (motion.md, 1.5 and 9.26), read when the show starts.
       The next-slide preview stays still: the slide finished, no transition, no builds,
       clips as posters (TODO.md, 2026-10-23);
@@ -399,7 +428,9 @@ requests nothing from another origin` (`e2e/web/remote-content-privacy.spec.ts`)
     cover them. Cancelling fails the opening with "The presentation conversion was
     cancelled."; without the converter (not deployed, or the page is not cross-origin
     isolated) the opening fails with "Opening .ppt and .odp files needs the office
-    converter, which is not available here.", both in the interface language. `.key`
+    converter, which is not available here.", both in the interface language; with no
+    connection to download it, or a password on the file, it says that instead
+    (architecture.md, The converter). `.key`
     opens the same way, always as a new `.pptx` ([viewers.md](../viewers.md), More formats).
     Recovery copies hold what Save writes (the `.ppt` or `.odp`, converted without the
     progress box), as Docs' recovery copies of a `.doc` do: a recovery copy is a file of

@@ -10,7 +10,7 @@
       "steps": [
         {
           "title": "下载",
-          "text": "点击顶部栏的**下载与存储**。“桌面App”一栏提供Windows安装程序，以及Linux的两种下载：AppImage和`.deb`，你所用的系统排在最前面。"
+          "text": "点击顶部栏的**下载与存储**。“桌面App”一栏提供Windows安装程序，以及Linux的两种下载：用于Debian和Ubuntu的`.deb`和用于其他系统的AppImage，你所用的系统排在最前面。"
         },
         {
           "title": "在Windows上",
@@ -18,7 +18,7 @@
         },
         {
           "title": "在Linux上",
-          "text": "用软件安装器安装`.deb`，或在下载所在的文件夹中运行`sudo apt install ./GladOffice-linux-amd64.deb`。安装时会添加GladOffice的软件源，让系统更新程序保持应用为最新版本；如果安装前询问你，可以选择不添加。AppImage无需安装：为文件添加可执行权限后直接启动即可。"
+          "text": "用软件安装器安装`.deb`，或在下载所在的文件夹中运行`sudo apt install ./GladOffice-linux-amd64.deb`。安装时会添加GladOffice的软件源，让系统更新程序保持应用为最新版本；如果安装前询问你，可以选择不添加。AppImage无需安装：在文件属性中或用`chmod +x GladOffice-linux-x86_64.AppImage`命令允许它作为程序运行，然后打开即可。"
         }
       ],
       "list": [

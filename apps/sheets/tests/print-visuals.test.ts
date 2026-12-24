@@ -1,9 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
-import { collectPrintCss, snapshotPrintVisuals } from '../src/renderer/print-visuals'
+import {
+  collectPrintCss,
+  settleVisualNodes,
+  snapshotPrintVisuals,
+} from '../src/renderer/print-visuals'
 import type { InstalledVisualFrame } from '../src/renderer/visual-state'
 import type { WorkbookVisualObject } from '../src/shared/desktop-api'
 
@@ -66,6 +70,25 @@ describe('collectPrintCss', () => {
       '.chart-legend i',
     ])
   })
+})
+
+it('a print waits for a picture that is still loading, but not for ever', async () => {
+  const loading = '<div class="xlsx-visual-loading">Loading image…</div>'
+  mount('', `<div data-print-visual="v1">${loading}</div>`)
+  const box = vi
+    .spyOn(Element.prototype, 'getBoundingClientRect')
+    .mockReturnValue({ width: 1 } as DOMRect)
+  try {
+    const node = document.querySelector('[data-print-visual="v1"]')!
+    // longer than a node that is missing gets
+    setTimeout(() => (node.innerHTML = '<img src="data:,x">'), 150)
+    await settleVisualNodes(document, [frame('v1')], 20)
+    expect(snapshotPrintVisuals(document, [frame('v1')]).visuals[0]!.html).toContain('<img')
+    node.innerHTML = loading
+    await settleVisualNodes(document, [frame('v1')], 20, 100)
+  } finally {
+    box.mockRestore()
+  }
 })
 
 describe('snapshotPrintVisuals', () => {

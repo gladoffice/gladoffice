@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The open-file rule (docs/spec/agent-connector.md, Open files) against a fake endpoint.
-import { readFileSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs'
+import { readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
@@ -43,6 +43,40 @@ describe('open files', () => {
     // an unrelated file is written
     app.openTabs = () => []
     expect((await applyText(path, app.env)).code).toBe(0)
+  })
+
+  it('a file with the lock file of Word, Excel or LibreOffice beside it is written with a warning', async () => {
+    const home = shortHome()
+    const env = liveEnv(home)
+    const path = notes(home)
+    expect((await applyText(path, env)).json().warnings).toBeUndefined()
+    const long = join(home, 'Contract.txt')
+    for (const [file, lock, program] of [
+      [path, '~$notes.md', 'Microsoft Office'],
+      [path, '.~lock.notes.md#', 'LibreOffice'],
+      // Word puts ~$ in place of a long name's first two letters
+      [long, '~$ntract.txt', 'Microsoft Office'],
+    ] as const) {
+      writeFileSync(file, 'one\n')
+      writeFileSync(join(home, lock), 'Anna')
+      const r = await applyText(file, env)
+      expect(r.code, r.stdout).toBe(0)
+      expect(r.json().warnings, lock).toEqual([
+        expect.objectContaining({
+          code: 'open_in_office',
+          message: expect.stringContaining(`open in ${program} (${lock} `),
+        }),
+      ])
+      rmSync(join(home, lock))
+    }
+    // two long names one lock file may belong to: both are named
+    for (const name of ['Q1report.txt', 'Q2report.txt']) writeFileSync(join(home, name), 'one\n')
+    writeFileSync(join(home, '~$report.txt'), 'Anna')
+    expect((await applyText(join(home, 'Q2report.txt'), env)).json().warnings).toEqual([
+      expect.objectContaining({
+        message: expect.stringContaining('Q2report.txt or Q1report.txt seems to be open'),
+      }),
+    ])
   })
 
   it('the refusal names the endpoint, the page and the tab and the live tools to use', async () => {

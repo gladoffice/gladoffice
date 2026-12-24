@@ -2,6 +2,7 @@
 <script lang="ts">
   import { tick, untrack } from 'svelte'
   import { isEditableTarget as typing } from '@gladoffice/ui/editable-target'
+  import { letterKey } from '@gladoffice/ui/letter-key'
   import { inModal } from '@gladoffice/ui/modal'
   import {
     ChevronDown,
@@ -48,11 +49,11 @@
    * rows and the audio rows. It folds to its transport bar; its height is dragged on its
    * top edge and kept (Splitter, per document kind).
    */
-  const { openLibrary } = getEditorConfig()
+  const config = getEditorConfig()
   let {
     canvasHeight = 0,
     phone = false,
-    onAddClip = (track, anchor) => addClipMenu(track, anchor, openLibrary),
+    onAddClip = (track, anchor) => addClipMenu(track, anchor, config),
   }: {
     /** the canvas's height, px: the panel takes no more than leaves it VIDEO_CANVAS_MIN */
     canvasHeight?: number
@@ -312,13 +313,7 @@
         e.preventDefault()
         e.stopPropagation()
         toggle()
-      } else if (
-        (e.key === 's' || e.key === 'S') &&
-        !e.ctrlKey &&
-        !e.metaKey &&
-        !e.altKey &&
-        splitSelected()
-      ) {
+      } else if (letterKey(e) === 's' && !e.ctrlKey && !e.metaKey && !e.altKey && splitSelected()) {
         e.preventDefault()
         e.stopPropagation()
       } else if (e.key === 'Escape' && timeline.previewing) {

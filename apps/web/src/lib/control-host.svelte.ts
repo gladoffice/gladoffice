@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // The workspace control's host over the shell's tabs and files (docs/spec/agent-rpc.md,
 // Workspace control). Loaded lazily with a tab's agent session.
-import { mimeTypeForName, platform, type DesignBlank, type EditorKind } from '@gladoffice/platform'
+import {
+  isChangedOnDisk,
+  mimeTypeForName,
+  platform,
+  type DesignBlank,
+  type EditorKind,
+} from '@gladoffice/platform'
 import type { AgentSessionWorkspace } from '@gladoffice/ai-web/agent-session'
 import {
   ControlError,
@@ -314,11 +320,15 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
       const tab = tabOf(tabId)
       if (tab.saveRunning) throw new ControlError('busy', 'This tab is saving already.')
       // every save here is an AI's: the editor asks nothing (agent-rpc.md)
+      let failure: unknown
       const saved = await saveTab(tab, saveAs, {
         agent: true,
+        onError: (error) => (failure = error),
         ...(format ? { format } : {}),
         ...(signal ? { signal } : {}),
       })
+      // the person decides about another program's changes (shell.md, A file changed on disk)
+      if (isChangedOnDisk(failure)) throw new ControlError('stale', failure.message)
       // the Info fields the sound file could not hold, named (One save rule)
       const dropped = tab.infoDropped?.length ? { infoDropped: tab.infoDropped } : {}
       // a copy is named itself; the tab stays on its own file

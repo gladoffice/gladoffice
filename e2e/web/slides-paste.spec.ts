@@ -32,7 +32,7 @@ test('a table copied from a web page pastes as a table', async ({ page }) => {
     const data = new DataTransfer()
     data.setData(
       'text/html',
-      '<meta charset="utf-8"><p>Before</p><table><thead><tr><th>Region</th><th>Sales</th></tr></thead>' +
+      '<meta charset="utf-8"><table><thead><tr><th>Region</th><th>Sales</th></tr></thead>' +
         '<tbody><tr><td>North</td><td><img src="https://example.com/x.png">12</td></tr>' +
         '<tr><td colspan="2">Total</td></tr></tbody></table>',
     )
@@ -56,6 +56,30 @@ test('a table copied from a web page pastes as a table', async ({ page }) => {
   // one undo step takes it away
   await page.keyboard.press(`${MOD}+z`)
   await expect(table).toHaveCount(0)
+})
+
+test('words copied elsewhere after a box paste as words', async ({ page, context }) => {
+  await allowClipboard(context)
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await page.locator('.create-card.design').click()
+  const frame = await editor(page, 'design')
+  const texts = frame.locator('.artboard-viewport .artboard-page-shell [data-el-type="text"]')
+  const view = (await frame.locator('.artboard-viewport').boundingBox())!
+  await page.mouse.click(view.x + 20, view.y + 20)
+  const write = (text: string) =>
+    frame.locator('body').evaluate((_, text) => navigator.clipboard.writeText(text), text)
+
+  await write('A box')
+  await page.keyboard.press(`${MOD}+V`)
+  await expect(texts).toHaveCount(1)
+  await page.keyboard.press('Escape')
+  await texts.first().click()
+  await page.keyboard.press(`${MOD}+C`)
+  await write('Newer words')
+  await page.keyboard.press(`${MOD}+V`)
+  await expect(texts).toHaveCount(2)
+  await expect(texts.last()).toContainText('Newer words')
 })
 
 // WebKit fires copy only from an editable focus (docs/spec/editors/design-editing.md, Canvas

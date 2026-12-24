@@ -56,6 +56,24 @@ describe('quick insert keys', () => {
 })
 
 describe('clipboard and selection keys', () => {
+  it('a Russian layout selects all, cuts, undoes and saves by the place of the key', () => {
+    const request = vi.fn()
+    open([box('a'), box('b', 300)], 'design', request)
+    press('ф', { ctrlKey: true, code: 'KeyA' })
+    expect(editor.selection).toEqual(['a', 'b'])
+    press('ч', { ctrlKey: true, code: 'KeyX' })
+    expect(els()).toHaveLength(0)
+    press('я', { ctrlKey: true, code: 'KeyZ' })
+    expect(els()).toHaveLength(2)
+    press('ы', { ctrlKey: true, code: 'KeyS' })
+    expect(request).toHaveBeenCalledWith('save')
+    // Dvorak: Ctrl+; on the Z key undoes nothing
+    editor.select(['a'])
+    press('x', { ctrlKey: true, code: 'KeyB' })
+    press(';', { ctrlKey: true, code: 'KeyZ' })
+    expect(els()).toHaveLength(1)
+  })
+
   // Ctrl+V is the canvas's paste event (e2e/web/middle-paste.spec.ts); here the paste it runs
   it('Ctrl+X cuts the selection, and a paste brings it back with a fresh id', () => {
     open([box('a'), box('b', 300)])

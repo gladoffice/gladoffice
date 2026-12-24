@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Slide show tools (docs/spec/editors.md, Slide show tools): the pen, the laser pointer
 // and a black or white screen, shared by Present, presenter view and the audience window.
+import { letterKey } from '@gladoffice/ui/letter-key'
 
 type ShowTool = 'arrow' | 'pen' | 'laser'
 
@@ -56,7 +57,7 @@ export class ShowTools {
    */
   key(e: KeyboardEvent, page: string): boolean {
     const mod = e.ctrlKey || e.metaKey
-    const k = e.key.toLowerCase()
+    const k = letterKey(e)
     if (mod && !e.altKey && !e.shiftKey && (k === 'p' || k === 'l' || k === 'a')) {
       if (k === 'a') this.use('arrow')
       else this.use(k === 'p' ? 'pen' : 'laser')

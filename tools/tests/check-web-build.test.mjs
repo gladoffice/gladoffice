@@ -226,6 +226,18 @@ test('Sheets first open excludes Find and Replace', () => {
   }
 })
 
+test('Sheets first open excludes the reader of a paste and Text to Columns', () => {
+  for (const module of ['region-paste', 'text-to-columns']) {
+    const build = {
+      ...report([]),
+      firstOpen: { sheets: ['assets/sheets.js'] },
+      sizes: [{ file: 'assets/sheets.js', brotli: 1024 }],
+      modules: { 'assets/sheets.js': [`apps/sheets/src/renderer/${module}.ts`] },
+    }
+    assert.match(checkModuleGraph(build).join(), /entered Sheets first open/)
+  }
+})
+
 test('Sheets first open excludes the workbook visuals', () => {
   const build = {
     ...report([]),
@@ -236,9 +248,10 @@ test('Sheets first open excludes the workbook visuals', () => {
   assert.match(checkModuleGraph(build).join(), /entered Sheets first open/)
 })
 
-test('Sheets first open excludes the shape gallery and draw mode', () => {
+test('Sheets first open excludes the shape gallery, the draw mode and touch scrolling', () => {
   for (const module of [
     'apps/sheets/src/renderer/shape-draw.ts',
+    'apps/sheets/src/renderer/touch-scroll.ts',
     'packages/ui/src/shape-library.ts',
   ]) {
     const build = {

@@ -55,9 +55,9 @@ describe('check-skill-version', () => {
     expect(r.stderr).toContain('bump it')
   })
 
-  it('ignores frontmatter-only edits and rejects a version going backwards', () => {
+  it('asks for a bump when the description changes and rejects a version going backwards', () => {
     writeSkill('demo', skill('demo', '1.0.0', 'Run `demo --help`.').replace('test', 'demo tool'))
-    expect(check().ok).toBe(true)
+    expect(check().stderr).toContain('bump it')
     writeSkill('demo', skill('demo', '0.9.0', 'Run `demo --help`.'))
     expect(check().stderr).toContain('went backwards')
   })

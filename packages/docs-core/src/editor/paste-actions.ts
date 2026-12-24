@@ -19,7 +19,13 @@ import {
 } from './paste-options'
 import { isForeignPasteHtml } from './paste-web-html'
 
-export type ClipboardPayload = { html: string; text: string; image: Blob | null }
+export type ClipboardPayload = {
+  html: string
+  text: string
+  image: Blob | null
+  /** reading was refused (always in the desktop app): only the paste keys paste */
+  refused?: true
+}
 
 /** A paste-special choice: one of the paste modes, or the bitmap flavor. */
 export type PasteChoice = PasteMode | 'picture'
@@ -41,7 +47,7 @@ export async function readClipboardPayload(): Promise<ClipboardPayload> {
     try {
       payload.text = await navigator.clipboard.readText()
     } catch {
-      /* clipboard unavailable or denied */
+      payload.refused = true
     }
   }
   return payload
@@ -146,7 +152,10 @@ export async function pasteFromClipboard(
   editor: Editor,
   mode?: PasteMode,
   canApply: () => boolean = () => true,
+  onRefused: () => void = () => {},
 ): Promise<boolean> {
   if (editor.isDestroyed || !editor.isEditable || !canApply()) return false
-  return pastePayload(editor, await readClipboardPayload(), mode, canApply)
+  const payload = await readClipboardPayload()
+  if (payload.refused) onRefused()
+  return pastePayload(editor, payload, mode, canApply)
 }
