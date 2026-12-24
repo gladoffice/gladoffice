@@ -242,6 +242,20 @@ describe('music ops stretchRhythm and the file', () => {
   it('music ops stretchRhythm never pairs the bar a ramp ends in', () => {
     const doc = undoable(newScore(), [
       { op: 'setBar', section: 'a', bar: 1, ramp: { bpm: 60, bars: 3 } },
+  it('music ops stretchRhythm halves every bar a cut ramp is spread over', () => {
+    // bar 1 has no partner (bar 2 starts a ramp) and bar 2's mid-bar tempo hides that its
+    // ramp cuts the first one: padded with rests, bar 1 would stretch its ramp by half
+    const doc = score('C4/1 | D4/1 | E4/1 | F4/1', [
+      { op: 'setBar', section: 'a', bar: 1, ramp: { bpm: 200, bars: 2 } },
+      { op: 'setBar', section: 'a', bar: 2, ramp: { bpm: 60, bars: 2 } },
+      { op: 'setBar', section: 'a', bar: 2, tempoAt: [{ at: 96, bpm: 110 }] },
+    ])
+    const halved = undoable(doc, [{ op: 'stretchRhythm', factor: 0.5 }])
+    const seconds = (d: MusicDoc, beats: number) => secondsAt(arrange(d), beats)
+    for (const beat of [4, 8, 12])
+      expect(seconds(halved, beat / 2)).toBeCloseTo(seconds(doc, beat) / 2, 2)
+  })
+
       { op: 'stretchRhythm', factor: 0.5 },
     ])
     const bars = doc.sections[0]!.bars

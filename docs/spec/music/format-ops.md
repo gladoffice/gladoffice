@@ -786,8 +786,9 @@ clamps them to 20-300`, `music ops setGlobal with keepTempos leaves the written 
     bars, cut or not, so its rate before the cut stays only when that bar halves alone); a
     mid-bar tempo that cuts it moves with the music; a bar
     left without a partner becomes a bar of the same length whose second half is rests,
-    except a bar a ramp ends in, which becomes a bar of half its length (no rests, so the
-    ramp ends with the music it slows), and a pickup becomes a pickup of half its length. A tempo change at
+    except a bar that playback spreads a ramp over, cut or not, which becomes a bar of half
+    its length (no rests, which would lengthen the ramp: `music ops stretchRhythm halves
+every bar a cut ramp is spread over`), and a pickup becomes a pickup of half its length. A tempo change at
     the start of a pair's second bar becomes a mid-bar tempo (`tempoAt`). Tied notes
     stay tied notes (a note that doubling split across a bar line comes back as tied
     halves, never merged).

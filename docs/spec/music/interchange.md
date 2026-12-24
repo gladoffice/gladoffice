@@ -808,7 +808,9 @@ and beside modelled dynamics`).
   Dotted values and all supported tuplet ratios retain their written spelling.
   Tempo ramps use a standard `other-direction` with text
   `gladoffice:ramp:<bpm>:<bars>` (`…:<bars>:<at>` for a ramp that starts inside its bar,
-  the direction at that offset) beside a visible tempo-change word; MusicXML has no
+  the direction at that offset; `<bars>` ends with the section at the latest, as playback
+  does: `music MusicXML ends a ramp with its section, as playback does`) beside a visible
+  tempo-change word; MusicXML has no
   standard field for an exact linear ramp over a number of bars. Each part's first measure
   starts with `<other-direction print-object="no">gladoffice:export</other-direction>`: its
   `<voice>` numbers are the track's own, which a reader keeps (Parts above), and its rit. and

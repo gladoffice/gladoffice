@@ -4,6 +4,7 @@
  * signature and the tempo kept (docs/spec/music/format-ops.md, Song ops; Bar integrity).
  */
 import { OpError } from '@gladoffice/platform/op-catalog'
+import { rampBars } from '../arrange-tempo'
 import { MAX_BARS } from '../file'
 import {
   DURATION_BASES,
@@ -119,7 +120,7 @@ function pairs(a: Bar, b: Bar, ca: BarContext, cb: BarContext): boolean {
 /**
  * The new bars of a range, in groups of the old bars they come from. `rampEnds` holds the
  * range's bars a ramp ends in: halving never pairs one with the next, so the ramp still
- * ends at a bar line.
+ * ends at a bar line. `ramped`: every bar playback spreads a ramp over.
  */
 function plan(
   bars: Bar[],
@@ -127,6 +128,7 @@ function plan(
   factor: Factor,
   atStart: boolean,
   rampEnds: Set<number>,
+  ramped: Set<number>,
 ): Group[] {
   const groups: Group[] = []
   for (let k = 0; k < bars.length;) {
@@ -147,9 +149,9 @@ function plan(
     const next = bars[k + 1]
     const count = next && !rampEnds.has(k) && pairs(bar, next, context, contexts[k + 1]!) ? 2 : 1
     const last = bars[k + count - 1]!
-    // a pickup halves; so does a bar a ramp ends in, left alone: no rests after its music,
-    // so the ramp still ends where the music it slowed ends
-    const half = bar.partial !== undefined || (count === 1 && rampEnds.has(k))
+    // a pickup halves; so does a bar under a ramp, left alone: rests after its music would
+    // lengthen the ramp
+    const half = bar.partial !== undefined || (count === 1 && ramped.has(k))
     if (half && context.ticks % 2)
       throw new OpError(`a bar of ${context.ticks} ticks cannot be halved`, 'op_rejected')
     const length = half ? context.ticks / 2 : context.ticks
@@ -493,12 +495,14 @@ function stretchBars(
   // before it: a later bar tempo or ramp ends it at the bar before; one cut inside a bar
   // (tempoAt) moves with the music and asks nothing
   const rampEnds = new Set<number>()
+  const ramped = new Set<number>()
   section.bars.forEach((bar, i) => {
     if (!bar.ramp) return
     // playback spreads a ramp over all its written bars, cut or not: its written last bar
     // halves alone, so the rate before a cut stays the same
-    const written = Math.min(i + bar.ramp.bars - 1, section.bars.length - 1)
+    const written = i + rampBars(section.bars, i) - 1
     rampEnds.add(written - (from - 1))
+    for (let j = i; j <= written; j++) ramped.add(j - (from - 1))
     for (let j = i; j <= written; j++) {
       const at = section.bars[j]!
       if (at.tempoAt?.length) return
@@ -508,7 +512,7 @@ function stretchBars(
       }
     }
   })
-  const groups = plan(olds, contexts, factor, from === 1, rampEnds)
+  const groups = plan(olds, contexts, factor, from === 1, rampEnds, ramped)
   const made = groups.flatMap((g) => g.bars)
   if (section.bars.length - olds.length + made.length > MAX_BARS)
     throw new OpError(`a section keeps at most ${MAX_BARS} bars`, 'op_rejected')

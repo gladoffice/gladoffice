@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** MusicXML 4.0 serialization; generated accompaniment is materialized from arrange(). */
 import { arrange } from '../arrange'
+import { rampBars } from '../arrange-tempo'
 import {
   DRUM_PRESETS,
   barEvents,
@@ -367,6 +368,7 @@ function barDirections(
   bar: Bar,
   bpm: number,
   rampFrom: number,
+  rampFor: number,
   units: (ticks: number) => number,
 ): string {
   let out = ''
@@ -378,7 +380,7 @@ function barDirections(
   if (bar.ramp) {
     const at = bar.ramp.at
     out += direction(
-      `<words>${bar.ramp.bpm < rampFrom ? 'rit.' : 'accel.'}</words></direction-type><direction-type><other-direction>gladoffice:ramp:${bar.ramp.bpm}:${bar.ramp.bars}${at === undefined ? '' : `:${at}`}</other-direction>`,
+      `<words>${bar.ramp.bpm < rampFrom ? 'rit.' : 'accel.'}</words></direction-type><direction-type><other-direction>gladoffice:ramp:${bar.ramp.bpm}:${rampFor}${at === undefined ? '' : `:${at}`}</other-direction>`,
       at === undefined ? '' : tag('offset', units(at)),
     )
   }
@@ -414,6 +416,7 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
   let sectionAt = 0
   const sectionOf = bars.map((b, i) => (b.sectionStart ? (sectionAt = i) : sectionAt))
   const tempoBars = bars.map((b) => b.bar)
+  const sectionBars = (bi: number) => tempoBars.filter((_, i) => sectionOf[i] === sectionOf[bi])
   const tempoAt = (bi: number, at: number) => {
     const s = sectionOf[bi]!
     return writtenTempo(tempoBars.slice(s), tempoBars[s]!.tempo ?? doc.global.bpm, bi - s, at)
@@ -500,6 +503,7 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
               ? doc.global.bpm
               : 0),
           bars.slice(sectionOf[bi], bi + 1).reduce((bpm, b) => b.bar.tempo ?? bpm, doc.global.bpm),
+          bar.ramp ? rampBars(sectionBars(bi), bi - sectionOf[bi]!) : 0,
           units,
         )
         for (const t of bar.tempoAt ?? [])
