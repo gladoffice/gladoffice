@@ -84,8 +84,7 @@ it('a text typed into a column formatted as Text stays text', async () => {
   sheet.setColumnDefaultStyle(1, { n: { pattern: '@' } })
   const cells = runtime.univer.__getInjector().get(SheetInterceptorService).writeCellInterceptor
   // Univer's own reader (sheets-numfmt-ui) leaves only this type alone there
-  const univers = vi.fn((value: ICellData | null | undefined) => value)
-  cells.intercept(AFTER_CELL_EDIT, { priority: 0, handler: univers })
+  cells.intercept(AFTER_CELL_EDIT, { priority: 0, handler: (value) => value })
   const typed = (column: number, cell: ICellData) =>
     cells.fetchThroughInterceptors(AFTER_CELL_EDIT)(cell, {
       worksheet: sheet.getSheet(),
