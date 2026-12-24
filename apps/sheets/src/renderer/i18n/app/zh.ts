@@ -529,7 +529,7 @@ export const zh = {
   appSavingEdits: '正在保存{count}处编辑…',
   appSaved: '已保存。',
   appSavingAs: '正在保存为{format}…',
-  appThreadsBecameNotes: '已编辑的批注串已另存为备注，不含日期和“已解决”标记：{count}',
+  appThreadsBecameNotes: '已编辑的对话式批注已另存为注释，不含日期和“已解决”标记：{count}',
   appFormulaTooLong: 'Excel的公式最多包含8,192个字符。此公式未输入。',
   appCellTextCut: 'Excel的一个单元格最多容纳32,767个字符。文本已在此处截断，其内部的格式未保留。',
   appHfTooLong: '左、中、右三部分连同域代码合计最多255个字符。请缩短其中一部分。',

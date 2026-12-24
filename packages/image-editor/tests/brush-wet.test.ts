@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest'
 import { Wash, WetMix, wetKind, type Grain, type Original } from '../src/brush/wet'
 import { TileEdit } from '../src/history'
-import { dabsTo } from '../src/paint'
+import { dabsTo } from '../src/tools/retouch/dabs'
 import { Stroke } from '../src/stroke'
 import { blank, type Pixels } from '../src/pixels'
 

@@ -343,6 +343,7 @@ export function publishedManifest(dir, pkg = manifest(dir)) {
     version: pkg.version,
     description: pkg.description,
     license: pkg.license,
+    author: 'Tom Chen & GladOffice contributors',
     type: 'module',
     homepage: 'https://gladoffice.com',
     repository: {
