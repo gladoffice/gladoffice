@@ -289,10 +289,11 @@ export class PdfDocument {
         })),
       );
     if (!this.redactedObjects && !this.fieldTooltips.size) return bytes;
+    const removed = new Set(this.redactedObjects);
     return rewriteCanonicalPdf(bytes, {
-      removed: this.redactedObjects ?? undefined,
+      removed,
       mutate: (pdf) => {
-        scrubCopies(pdf, this.scrub);
+        scrubCopies(pdf, this.scrub, removed);
         if (!this.fieldTooltips.size) return;
         const encrypt = stringEncryptor(pdf, [...this.passwords]);
         const numbers = new Set(pdf.numbers);

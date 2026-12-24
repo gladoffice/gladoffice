@@ -569,7 +569,7 @@ page moves and refuses text edits`, `apps/pdf/tests/engine/headless-edits.test.t
   2026-12-11; `applyRedactions`), so a reader sees that something was taken out; there is no
   option to leave the space blank. Redacted text that still stands in the bookmarks, the
   properties, the XMP metadata, an attached file or on a page is named by its place, never removed,
-  and XMP or an attached file that was not surely read is named as not searched: in the
+  and a place that was not surely read is named as not searched: in the
   tool's answer, and in a batch as the warning `redacted_text_elsewhere` (editors/pdf.md, What redaction and
   Remove metadata take out). A phrase `pdf_redact_text` cannot find names itself and
   the page and says why: not in the page's text, in the value of a named form field (a filled

@@ -4,34 +4,43 @@
  * rewrite of a redaction or Remove metadata (docs/spec/editors/pdf.md, What redaction and
  * Remove metadata take out).
  */
-import { get, set, type CanonicalPdf, type Value } from './compact';
+import { get, resolveValue, set, type CanonicalPdf, type Value } from './compact';
 
 export interface Scrub {
   /** object numbers of the pages a redaction touched */
   pages: Set<number>;
   /** the form's XFA data (a second copy of field values and page text) */
   xfa: boolean;
-  /** the catalog's XMP metadata stream */
+  /** the XMP metadata streams of every object */
   xmp: boolean;
 }
 
 const ALTERNATES = ['Alt', 'ActualText', 'E'];
 
-export function scrubCopies(pdf: CanonicalPdf, scrub: Scrub): void {
-  const present = new Set(pdf.numbers);
-  const resolve = (value: Value | undefined): Value | undefined =>
-    value?.kind === 'ref'
-      ? present.has(value.num)
-        ? pdf.object(value.num).value
-        : undefined
-      : value;
-  const root = resolve(get(pdf.trailer, 'Root'));
+/** The streams any object names as its /Metadata; a page can also call a picture that. */
+export function xmpStreams(pdf: CanonicalPdf): Set<number> {
+  const found = new Set<number>();
+  const visit = (value: Value): void => {
+    const held = get(value, 'Metadata');
+    const target = held?.kind === 'ref' && pdf.object(held.num);
+    if (target && target.stream && !get(target.value, 'BBox') && !get(target.value, 'Width'))
+      found.add(held.num);
+    if (value.kind === 'array') value.items.forEach(visit);
+    if (value.kind === 'dict') for (const pair of value.pairs) visit(pair.value);
+  };
+  for (const num of pdf.numbers) visit(pdf.object(num).value);
+  return found;
+}
+
+/** `removed` takes the objects the rewrite is to leave out. */
+export function scrubCopies(pdf: CanonicalPdf, scrub: Scrub, removed: Set<number>): void {
+  if (scrub.xmp) for (const num of xmpStreams(pdf)) removed.add(num);
+  const root = resolveValue(pdf, get(pdf.trailer, 'Root'));
   if (root?.kind !== 'dict') return;
   for (const num of scrub.pages)
-    if (present.has(num)) set(pdf.object(num).value, 'Thumb', undefined);
-  if (scrub.xmp) set(root, 'Metadata', undefined);
+    if (pdf.numbers.includes(num)) set(pdf.object(num).value, 'Thumb', undefined);
   if (scrub.xfa) {
-    const form = resolve(get(root, 'AcroForm'));
+    const form = resolveValue(pdf, get(root, 'AcroForm'));
     if (form?.kind === 'dict') set(form, 'XFA', undefined);
     set(root, 'NeedsRendering', undefined);
   }
@@ -40,7 +49,7 @@ export function scrubCopies(pdf: CanonicalPdf, scrub: Scrub): void {
   const seen = new Set<Value>();
   // an element touches a page through its own or an inherited /Pg, or any kid's
   const visit = (value: Value | undefined, inherited: boolean): boolean => {
-    const node = resolve(value);
+    const node = resolveValue(pdf, value);
     if (!node || seen.has(node)) return false;
     seen.add(node);
     if (node.kind === 'array') return node.items.map((k) => visit(k, inherited)).some(Boolean);

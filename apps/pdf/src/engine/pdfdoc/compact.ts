@@ -22,7 +22,7 @@ function fail(): never {
 }
 const white = { test: (ch: string) => ch === '\0' || /[\t\n\f\r ]/.test(ch) };
 const delimiter = { test: (ch: string) => white.test(ch) || '()<>[]{}/%'.includes(ch) };
-const name = (raw: string) =>
+export const name = (raw: string) =>
   raw
     .slice(1)
     .replace(/#([a-f\d]{2})/gi, (_, hex: string) => String.fromCharCode(parseInt(hex, 16)));

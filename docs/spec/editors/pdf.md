@@ -328,25 +328,39 @@ command line (pdf-agent.md).
   `/NeedsRendering`), so a hybrid form keeps only its AcroForm fields, which redaction
   cleans. A command-line batch continues from that save after each redaction op, so a later
   op that copies a page takes no thumbnail or alternate text along.
-- **Elsewhere**: a redaction removes nothing from the bookmarks, the document properties
-  (title, author, subject, keywords and custom ones), the XMP metadata, the attached files or
-  other text on the pages, but says where the redacted text still stands (`findTextPlaces`): bookmarks,
-  properties (XMP metadata counts as these; `pdf_metadata_remove` drops the document's own, not
-  that of a page or a picture), attachments and the pages by number, never the text itself. XMP
-  streams and files are taken from every object of the document, wherever they hang (catalogue,
-  page, picture, note, `/AF`), not from a list of known places. A part
-  counts as searched only when it was surely decoded to its text; the same message names every
-  other part as not searched. XMP: well-formed XML in UTF-8, or UTF-16 with its mark, plain or
-  Flate-compressed; not in a protected PDF whose XMP is encrypted, which PDFium does not decrypt.
-  An attached file: `.txt`, `.csv`, `.tsv` and `.xml` in those encodings, up to 64 MB;
-  any other kind (PDF, Office, HTML, RTF, mail, logs) is named, with `…` for redacted words in its
-  name. XMP is not named as not searched when the properties are already named as holding the text. The app says it in
-  the toast after Apply, the assistant in the tool's answer, the command line and MCP once for
+- **Elsewhere**: a redaction removes nothing outside the drawn content of the page but says
+  where the redacted text still stands (`findTextPlaces`): bookmarks, document properties,
+  attachments and the pages by number, never the text itself. **Every string and stream of the
+  file is searched for certain, or its place is named as not searched, but for the list "Not looked at".** One walk visits every
+  object; an object belongs to the page that reaches it first (its annotations, fields, links,
+  layers, a page's alternative texts), else to the bookmarks (outline, named destinations),
+  the attachments, or the properties (Info, XMP of every object, scripts, page labels and
+  whatever else the document holds).
+  - Read: strings (PDFDocEncoding, UTF-16, UTF-8; an address also with its escapes decoded; rich
+    text also without its tags), names of destinations and button states, XMP that is
+    well-formed XML in UTF-8 or marked UTF-16, attached `.txt`, `.csv` and `.tsv` files in those
+    encodings, the text PDFium reads on each page.
+  - Named as not searched: attached files of any other kind (by name, with `…` for redacted
+    words) and those that are not surely text; XMP that cannot be read, as in a protected
+    PDF, whose XMP PDFium does not decrypt; a JPEG or JPEG 2000 whose own bytes hold Exif, XMP, IPTC
+    or a comment; a stamp or another comment drawn with words of its own; every other stream (a script or a field value
+    kept as a stream, a program's private data, sound, 3D). A place that is already named as holding the text is not
+    named again. When the file's structure cannot be read, every place is named.
+  - Not looked at, as they hold no words: fonts, colour spaces, functions, patterns, dates,
+    ids, language and appearance settings. Drawing instructions are read only as the text PDFium
+    finds on the page: an alternative text (`/Alt`) written inside them, and a form object no page
+    draws, are neither searched nor named. A field's or text box's own drawing counts as
+    saying what its value says.
+  - Bounds: one text is held at a time, all terms are looked for in one pass over it, and one search decodes at
+    most 16 MB; a stream past that is named.
+
+  The app says it in the toast after Apply, the assistant in the tool's answer, the command line and MCP once for
   the finished batch as the warning `redacted_text_elsewhere`. It looks for each redacted run
   of text from two characters on, whatever its case and spacing, and for a title or property (in XMP a Dublin Core value) of
   four characters or more that stands whole inside a longer redacted run. **No message does not
   prove the text is gone**: a part of a redacted line that stands elsewhere among other words
   and text in pictures are not found.
+
 - **Areas** must overlap the page's visible area (its crop box, inherited from the page
   tree when the page has none, clipped to the media box: `visibleBox`, in native PDF
   points): an area of `pdf_redact_area` outside it is refused, not counted as applied.
@@ -357,8 +371,8 @@ command line (pdf-agent.md).
   (comments, links, form fields that the redaction did not touch) stay as they were and are
   not burned into the picture.
 - **Remove metadata** (`clearMetadata`, also Compress's Remove document metadata) clears
-  the Info dictionary but Producer and removes the XMP metadata stream (the catalog's
-  `/Metadata`), and the save is a full rewrite, so no earlier revision keeps the old Info.
+  the Info dictionary but Producer and removes every XMP metadata stream (of the
+  document, its pages and pictures; not XMP inside a JPEG's own bytes), and the save is a full rewrite, so no earlier revision keeps the old Info.
   On a signed PDF that rewrite makes the signatures invalid: Protect › Remove metadata asks
   first (a dialog saying so, Cancel or Remove metadata), and Compress shows the same warning
   under Remove document metadata while it is ticked; the assistant's and the command
@@ -369,14 +383,13 @@ and alternate text of a redacted page and keeps the others`, `redaction scrubs e
 removed field's widgets were on`, `a batch that redacts and then copies a page keeps no
 thumbnail of it`, `redaction drops hybrid XFA data`, `a redaction names every place that still
 holds the text`, `a redaction names the plain XMP metadata that holds the text` (and the
-  compressed), `a redaction finds the text in XMP with an entity, or says it was not
-searched`, `a redaction says that the XMP of a protected PDF was not searched`, `an attached file
-counts as searched only when its text is surely read`, `a redaction searches or names a file
-associated with the document` (of a page, of a note), `a redaction finds the text in the XMP of a
-picture`, `a redaction names a file without the redacted words in its name`, `a redaction names the attached files it could not search`, `an attachment without a file does not stop a redaction`, `rasterizing keeps
+  compressed), `a redaction names the attached files it could not search`, `an attachment without a file does not stop a redaction`, `rasterizing keeps
 unrelated annotations and honours the crop box origin`, `an area outside the crop box is
 refused`, `remove metadata drops the XMP and rewrites a signed PDF so no revision keeps the
-old Info`, `remove metadata drops the XMP stream`; command line
+old Info`, `remove metadata drops the XMP streams of the
+document, its pages and pictures`; (`apps/pdf/tests/engine/text-places.test.ts`): a table of
+  every place and encoding, and `a word hidden in any place, encoding and object stream is found,
+or its place is named`; command line
   (`apps/pdf/tests/app/pdf-headless-redact.test.ts`): `pdf apply refuses metadata removal on a
 signed source`, `pdf apply refuses an area outside the visible page`; assistant
   (`apps/pdf/tests/app/pdf-agent-redaction-area.test.ts`): `PDF agent refuses metadata removal
