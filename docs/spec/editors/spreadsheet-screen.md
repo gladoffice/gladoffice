@@ -101,6 +101,18 @@ plain number`, `a filter condition with a decimal comma hides the smaller number
 list writes a rule's number as the Region does`, `a filter an older version saved with a decimal
 comma is read as its number`.
 
+### Undo while a cell is edited
+
+- The Undo and Redo buttons, the shell's menu and the keys take one way: one guard before Univer's
+  two commands. Undo takes back the typing and stops at the text the cell was opened with; the step
+  before that loaded the cell, and undoing it wrote the previous cell's text into this one.
+- A word the keyboard still composes is no step yet, so it is ended first and then taken back. A
+  phone's keyboard composes nearly every word, and its Undo is the button (hand test, 2026-12-24).
+- Acceptance (unit, `apps/sheets/tests/excel-shortcuts.test.ts`): `Undo by any way ends the word
+being composed, and never takes back the loading of the cell`; (E2E,
+  `e2e/web/sheets-focus.spec.ts`): `Sheets Undo pressed while the keyboard composes takes back that
+word, never the loading of the cell`.
+
 ### A new PivotTable
 
 - Refresh, Edit PivotTable, slicers and timelines work on what the file held when it was opened, so

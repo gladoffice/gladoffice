@@ -232,6 +232,41 @@ test('Sheets Ctrl+Z undoes typing in the cell editor, then the committed edit; C
   await expect.poll(() => value('A2')).toBe('kept')
 })
 
+test('Sheets Undo pressed while the keyboard composes takes back that word, never the loading of the cell', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'only Chromium composes on command')
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await page.locator('.create-card.sheets').click()
+  const frame = await editor(page, 'sheets')
+  const book = () =>
+    frame.locator('body').evaluate(() => {
+      const workbook = (window as SheetsWindow).__gladofficeDebug?.univerAPI?.getActiveWorkbook()
+      const value = (at: string) => workbook?.getActiveSheet().getRange(at).getValue() ?? null
+      return { A1: value('A1'), A2: value('A2'), editing: workbook?.isCellEditing() ?? false }
+    })
+  await frame.locator('#univer-container [contenteditable="true"]').first().focus()
+  await page.keyboard.type('before')
+  await page.keyboard.press('Enter')
+  await expect.poll(book).toEqual({ A1: 'before', A2: null, editing: false })
+
+  // a word without its end, as a phone's keyboard leaves it
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Input.imeSetComposition', { text: 'word', selectionStart: 4, selectionEnd: 4 })
+  await expect.poll(async () => (await book()).editing).toBe(true)
+  const undo = frame.getByRole('button', { name: /^Undo/ }).first()
+  await undo.click()
+  // the button may be off now, as nothing typed is left
+  await undo.click({ force: true })
+  await expect.poll(book).toEqual({ A1: 'before', A2: null, editing: true })
+  await frame.locator('[id="__editor___INTERNAL_EDITOR__DOCS_NORMAL"]').focus()
+  await page.keyboard.type('new')
+  await page.keyboard.press('Enter')
+  await expect.poll(book).toEqual({ A1: 'before', A2: 'new', editing: false })
+})
+
 test('Sheets Alt+PgDn and Alt+PgUp switch sheets in a browser tab', async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')

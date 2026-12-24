@@ -6,14 +6,31 @@
  */
 import { describe, expect, it } from 'vitest'
 import {
+  CommandType,
+  DOCS_NORMAL_EDITOR_UNIT_ID_KEY,
+  DocumentDataModel,
   EDITOR_ACTIVATED,
   FOCUSING_FX_BAR_EDITOR,
   FOCUSING_SHEET,
   FOCUSING_UNIVER_EDITOR,
+  ICommandService,
+  IContextService,
+  IUndoRedoService,
+  RedoCommand,
   Styles,
+  UndoCommand,
+  Univer,
+  UniverInstanceType,
   Worksheet,
 } from '@univerjs/core'
-import type { IContextService, IWorksheetData } from '@univerjs/core'
+import type { IWorksheetData } from '@univerjs/core'
+import { RichTextEditingMutation } from '@univerjs/docs'
+import {
+  DocIMEInputManagerService,
+  DocSelectionRenderService,
+  ReplaceSnapshotCommand,
+} from '@univerjs/docs-ui'
+import { IRenderManagerService } from '@univerjs/engine-render'
 import { _shortcutInternals } from '../src/renderer/excel-shortcuts'
 
 const {
@@ -21,6 +38,7 @@ const {
   whenCellEditing,
   whenGridOrCellEditor,
   canUndoTyping,
+  guardCellEditorUndo,
   lineEdge,
   KEY_PAGE_UP,
   KEY_PAGE_DOWN,
@@ -120,6 +138,79 @@ describe('undo and redo keys while a cell is edited', () => {
     expect(canUndoTyping('\r\n', '\r\n')).toBe(false)
     expect(canUndoTyping('old\r\n', undefined)).toBe(true)
     expect(canUndoTyping(undefined, '\r\n')).toBe(false)
+  })
+  it('Undo by any way ends the word being composed, and never takes back the loading of the cell', async () => {
+    const univer = new Univer()
+    const injector = univer.__getInjector()
+    const unitId = DOCS_NORMAL_EDITOR_UNIT_ID_KEY
+    const doc = univer.createUnit<object, DocumentDataModel>(UniverInstanceType.UNIVER_DOC, {
+      id: unitId,
+      body: { dataStream: 'the cell before\r\n' },
+      documentStyle: {},
+    })
+    const commands = injector.get(ICommandService)
+    const write = (text: string, trigger?: string) => ({
+      id: RichTextEditingMutation.id,
+      params: { unitId, text, trigger },
+    })
+    commands.registerCommand({
+      id: RichTextEditingMutation.id,
+      type: CommandType.MUTATION,
+      handler: (_: unknown, { text }: { text: string }) => {
+        doc.getBody()!.dataStream = `${text}\r\n`
+        return true
+      },
+    } as never)
+    const text = () => doc.getBody()!.dataStream.trimEnd()
+    const step = (from: string, to: string) =>
+      injector.get(IUndoRedoService).pushUndoRedo({
+        unitID: unitId,
+        undoMutations: [write(from)],
+        redoMutations: [write(to)],
+      })
+    // a composed word is in the text; its step comes with its end, when the field loses the focus
+    let composing: string | null = null
+    const compose = (word: string) => {
+      composing = text()
+      commands.syncExecuteCommand(RichTextEditingMutation.id, write(word).params)
+    }
+    const field = {
+      getActiveRange: () => (composing === null ? null : {}),
+      blur() {
+        step(composing!, text())
+        composing = null
+      },
+      focus() {},
+    }
+    injector.add([
+      IRenderManagerService,
+      {
+        useValue: {
+          getRenderById: () => ({
+            with: (part: unknown) =>
+              [DocIMEInputManagerService, DocSelectionRenderService].includes(part as never) &&
+              field,
+          }),
+        } as never,
+      },
+    ])
+    guardCellEditorUndo(injector)
+    const editing = injector.get(IContextService)
+    editing.setContextValue(FOCUSING_SHEET, true)
+    editing.setContextValue(EDITOR_ACTIVATED, true)
+
+    // the cell, holding 12, is loaded into the editor, which held the cell before it
+    const load = write('12', ReplaceSnapshotCommand.id)
+    commands.syncExecuteCommand(load.id, load.params)
+    step('the cell before', '12')
+    compose('123')
+    await commands.executeCommand(UndoCommand.id)
+    expect([text(), composing]).toEqual(['12', null])
+    expect(await commands.executeCommand(UndoCommand.id)).toBe(false)
+    expect(text()).toBe('12')
+    await commands.executeCommand(RedoCommand.id)
+    expect(text()).toBe('123')
+    univer.dispose()
   })
 })
 
