@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { WorkbookFile, WorkbookNoteState } from '../../shared/desktop-api'
-import { isSheetRemoved } from '../edit-journal'
+import { isSheetRemoved, resolveDuplicateSource } from '../edit-journal'
 import { type UniverRuntime, type LazyWorkbookState, journalSuppression } from '../univer-state'
 
 /// Installs the file's defined names into Univer with their scope. Names the
@@ -193,10 +193,15 @@ export function collectNoteStates(
     // the file's encoding is that file comment, so its author and text are
     // recovered exactly; anything else was written this session (the AI
     // set_note op and the note editor never write a marker) and is taken whole.
-    const fileSheet = state.file.sheets.find((sheet) => sheet.id === sheetId)
+    const fileId = resolveDuplicateSource(state.editJournal, sheetId) ?? sheetId
+    const comments = state.file.sheets.find((sheet) => sheet.id === fileId)?.comments ?? []
     const fromFile = new Map(
-      (fileSheet?.comments ?? []).map((comment) => [
-        fileNoteId(sheetId, comment.row, comment.column),
+      comments.map((comment) => [fileNoteId(fileId, comment.row, comment.column), comment]),
+    )
+    // a copied sheet's notes have new ids: one that moved is known by its words
+    const byWords = new Map(
+      (fileId === sheetId ? [] : comments).map((comment) => [
+        encodeNoteText(comment.author, comment.text),
         comment,
       ]),
     )
@@ -204,7 +209,9 @@ export function collectNoteStates(
       const cell = { row: note.row, column: note.col }
       // the id outlives a move of the note; a note typed anew may have another one
       const comment =
-        fromFile.get(note.id ?? '') ?? fromFile.get(fileNoteId(sheetId, note.row, note.col))
+        fromFile.get(note.id ?? '') ??
+        byWords.get(note.note) ??
+        fromFile.get(fileNoteId(fileId, note.row, note.col))
       // Untouched since the load: that IS the file comment, so take it exactly.
       if (comment && encodeNoteText(comment.author, comment.text) === note.note) {
         return { ...cell, author: comment.author, text: comment.text }

@@ -21,7 +21,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `2490e20db8`    | open          |
 | pptx-ops     | `2490e20db8`    | open          |
 | pptx-render  | `2490e20db8`    | open          |
-| xlsx-gateway | `6f20ab6380`    | 5522          |
+| xlsx-gateway | `6f20ab6380`    | 5545          |
 | docx-engine  | `2490e20db8`    | open          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
@@ -169,7 +169,9 @@ comments, any order of attributes. Upstream's patterns miss those files or write
 - `src/gateway/xlsx-sheets.ts`, `src/gateway/xlsx-defined-names.ts`, `src/gateway/xlsx-page-setup.ts`,
   `src/gateway/xlsx-protection.ts`, `src/gateway/xlsx-table-add.ts`, `src/gateway/xlsx-hyperlinks.ts`,
   `src/gateway/xlsx-namespace.ts`: XML reader.
-- `src/gateway/xlsx-notes.ts`: notes follow moved cells (`src/glad/move-notes.ts`); XML reader.
+- `src/gateway/xlsx-notes.ts`: notes follow moved cells (`src/glad/move-notes.ts`), threads go or become
+  notes before upstream's writer sees them (`src/glad/threads.ts`); the notes' own drawing beside a
+  header's; strict files; XML reader. Test: `tests/threads-removed.test.ts`.
 - `src/gateway/xlsx-drawing-add.ts`, `src/gateway/xlsx-drawing-edit.ts`: a shape's text and a picture's
   source (`src/glad/shape-content.ts`); XML reader. Tests: `tests/xlsx-drawing-shape-edit.test.ts`,
   `tests/picture-replacement.test.ts`.
@@ -177,8 +179,8 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   `src/glad/chart-labels.ts` where the type or stacking changes. Test: `tests/chart-labels.test.ts`.
 - `src/gateway/xlsx-cf.ts`, `src/gateway/xlsx-dv.ts`: rules of a range replaced alone; formula
   thresholds without `=`; XML reader. Test: `tests/cf-threshold-finite.test.ts`.
-- `src/gateway/xlsx-dv.ts` (`plainForm`), `src/gateway/xlsx-threaded-comments.ts`: until our reader shows
-  extended validation rules and threads, a save neither drops nor rewrites them
+- `src/gateway/xlsx-dv.ts` (`plainForm`): until our reader shows extended validation rules, a save
+  neither drops nor rewrites them
   (`src/glad/unread-parts.ts`; goes with the Rust engine's update). Test: `tests/unread-parts.test.ts`.
 - The writers of links, validation, conditional formats, notes, drawings, page setup, merges, filters,
   the dimension and `src/gateway/xlsx-sparkline.ts`: a new element is placed by `src/glad/sheet-children.ts`,

@@ -127,6 +127,8 @@ import {
 import { applyDvRules, type DvCellArea, type DvWireRule } from './xlsx-dv'
 import { unreadRules } from '../glad/unread-parts'
 import { sparklinesOfCopy } from '../glad/sheet-copy'
+import { moveSheetNotes } from '../glad/move-notes'
+import { dropUnnamedPeople } from '../glad/threads'
 import { applyPageSetupState, applyPrintAreas, type SheetPageSetupState } from './xlsx-page-setup'
 import {
   applyProtectedRanges,
@@ -1846,6 +1848,12 @@ export async function planCellEditsToXlsx(
       additionPaths.get(state.sheetName) ?? (await resolveWorksheetPath(pkg, state.sheetName))
     await applySheetNotes(pkg, worksheetPath, state.notes, touchedEntries)
   }
+  // GladOffice: the notes of the other sheets follow their cells (glad/move-notes.ts)
+  for (const { sheetName, ops } of structuralOps) {
+    if (noteStates.some((state) => state.sheetName === sheetName)) continue
+    const path = additionPaths.get(sheetName) ?? (await resolveWorksheetPath(pkg, sheetName))
+    await moveSheetNotes(pkg, path, sheetName, ops, touchedEntries)
+  }
 
   // Recomputed pivots: their output cells were saved as ordinary edits above;
   // flag the caches so Excel rebuilds them from the same source on open.
@@ -2085,6 +2093,7 @@ export async function planCellEditsToXlsx(
     await applyExternalLinkOps(pkg, externalLinkOps, touchedEntries)
   }
 
+  await dropUnnamedPeople(pkg, touchedEntries)
   await pkg.assertNoCaseCollisions()
   return pkg.toPlan(touchedEntries)
 }

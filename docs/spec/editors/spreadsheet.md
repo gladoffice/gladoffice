@@ -2180,8 +2180,8 @@ stale cache sidecar converts without values`; (`packages/cli/tests/xlsx-write-on
     saved and reopened, as the file has them, and the editor says so
     (`packages/xlsx-gateway/tests/sheet-copy.test.ts`). What the reader does not show yet, no save loses
     (`src/glad/unread-parts.ts` in the gateway): a full list of validation rules is refused
-    for a sheet with extended (x14) rules, a new rule that names another sheet is written in
-    the plain form, and the edited note of a thread leaves the thread as it is
+    for a sheet with extended (x14) rules, and a new rule that names another sheet is written
+    in the plain form
     (`refuses to replace rules it could not show, and keeps them when rules are added`).
     Order of a sheet's elements: Excel repairs a sheet part whose elements stand in another
     order than the schema's, so one function (`placeSheetChild`, `src/glad/sheet-children.ts`)
@@ -2680,10 +2680,23 @@ saves its drawing and undoes`;
   move by themselves, so any of these saves the sheet's notes again. While no note of the
   sheet is new or edited, the save changes only the cell and the box's place of each one, so
   their fonts, box sizes and which are always shown stay; a new or edited note writes the
-  sheet's notes anew, as plain text in default boxes. A threaded comment
-  keeps its thread and replies at the note's cell, and goes with a deleted note, as Excel
-  deletes a comment with all its replies; the note's text shows them before. Acceptance
-  (`moved-block-save.test.ts`, `collect-note-states-author.test.ts`, `xlsx-notes.test.ts`):
+  sheet's notes anew, as plain text in default boxes. The CLI and MCP move and delete the
+  notes of changed rows and columns in the same way (`moveSheetNotes`,
+  `src/glad/move-notes.ts` in the gateway).
+  A threaded comment keeps its thread and replies at the note's cell. Its words never stay
+  in the file once its note is deleted, with its cell, its row or its sheet, or another note
+  is written in its place: the thread goes with its replies, an empty thread part with its
+  relationship and content type, and a person no thread names any more from the workbook's
+  list (`src/glad/threads.ts`). An edited one becomes an ordinary note of its author that
+  holds the new words and the replies: a thread's words are signed, and GladOffice does not
+  know who is typing. A copied sheet has threads of its own. Acceptance
+  (`threads-removed.test.ts` in the gateway, `moved-block-save.test.ts`,
+  `collect-note-states-author.test.ts`, `xlsx-notes.test.ts`):
+  `leaves no word, no reply and no person nobody else names in any part`,
+  `goes with its row, also when another note takes its cell`,
+  `goes with its sheet, and the last one takes the list of people`,
+  `becomes an ordinary note of its author with the new words, as nobody else may write in a thread`,
+  `are a copied sheet's own, and a deleted one leaves the copy only`,
   `notes of a moved block are saved where they moved, over the notes that were there, and back with Undo`,
   `notes of a moved block are saved with the row a sort or an inserted row gave them`,
   `keeps the author of a file note that moved, edited or not`,

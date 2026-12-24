@@ -243,7 +243,7 @@ describe('note snapshots', () => {
     it('a removed note goes with its box and leaves the other one as it was', async () => {
       const { comments, vml } = await excelNotes([{ row: 0, column: 1, ...first }])
       expect(comments).toContain(`<text>${bold}</text></comment></commentList>`)
-      expect(vml).toContain(shape(1025, '2, 15, 0, 2, 9, 15, 12, 2', 0, 1))
+      expect(vml).toContain(shape(1025, '\n   2, 15, 0, 2, 9, 15, 12, 2', 0, 1))
       expect(vml).not.toContain('_x0000_s1026')
     })
 

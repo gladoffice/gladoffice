@@ -18,14 +18,21 @@ const encodeNoteText = (author: string, text: string): string =>
 function harness(
   comments: Comment[],
   live: { id?: string; row: number; col: number; note: string }[],
+  sheetId = 'sheet1',
 ) {
   const worksheet = { getNotes: () => live }
-  const workbook = { getSheetBySheetId: (id: string) => (id === 'sheet1' ? worksheet : undefined) }
+  const workbook = { getSheetBySheetId: (id: string) => (id === sheetId ? worksheet : undefined) }
   const runtime = {
     univerAPI: { getActiveWorkbook: () => workbook },
   } as unknown as UniverRuntime
   const state = {
-    editJournal: { noteDirty: new Set(['sheet1']), sheets: { removed: new Set<string>() } },
+    editJournal: {
+      noteDirty: new Set([sheetId]),
+      sheets: {
+        removed: new Set<string>(),
+        added: new Map([['copy', { name: 'Copy', sourceSheetId: 'sheet1' }]]),
+      },
+    },
     file: { sheets: [{ id: 'sheet1', comments }] },
   } as unknown as LazyWorkbookState
   return { runtime, state }
@@ -86,6 +93,22 @@ describe('collectNoteStates author marker', () => {
     expect(collectNoteStates(runtime, state)[0]?.notes).toEqual([
       { row: 0, column: 0, author: 'Ann', text: 'check this one' },
       { row: 9, column: 1, author: 'Dana', text: 'edited' },
+    ])
+  })
+
+  it('keeps the authors of the notes of a copied sheet, where a note has a new id', () => {
+    const comments = [
+      { row: 6, column: 6, author: 'Ann', text: 'check this one' },
+      { row: 0, column: 0, author: 'Dana', text: 'original' },
+    ]
+    const live = [
+      { id: 'x1', row: 3, col: 3, note: 'Ann:\ncheck this one' },
+      { id: 'x2', row: 0, col: 0, note: 'Dana:\nedited' },
+    ]
+    const { runtime, state } = harness(comments, live, 'copy')
+    expect(collectNoteStates(runtime, state)[0]?.notes).toEqual([
+      { row: 3, column: 3, author: 'Ann', text: 'check this one' },
+      { row: 0, column: 0, author: 'Dana', text: 'edited' },
     ])
   })
 

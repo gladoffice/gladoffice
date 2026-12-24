@@ -1,11 +1,8 @@
-// SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice.
 /// Keeps `xl/threadedComments/*.xml` in step with a note rewrite. Excel
 /// stores a modern comment twice: the thread part holds the real text and
 /// the legacy comments part only mirrors it behind a "[Threaded comment]"
 /// notice. Rewriting the mirror alone leaves Excel showing the stale thread.
 
-import { handsMirrorBack } from '../glad/unread-parts'
 import { decodeXlsxEscapes } from './xlsx-escapes'
 import { resolveRelTarget } from './xlsx-drawing-add'
 import { nextFreeRelationshipId } from './xlsx-sheets'
@@ -428,10 +425,6 @@ export async function syncThreadedComments(
         if (entry !== root) updated = updated.replace(entry.raw, '')
       }
       updated = updated.replace(root.raw, () => writeThread(ref, note, note.thread!))
-      continue
-    }
-    if (mirror !== undefined && handsMirrorBack(note.text, mirror)) {
-      legacy.set(ref, { ...mirror, text: note.text })
       continue
     }
     // Callers that read the legacy part (CLI) hand the mirror text back.
