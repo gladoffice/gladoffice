@@ -991,15 +991,15 @@ export function flowMarkup(
             s.appendChild(doc.createElement('i'))
             const nav = doc.createElement('nav')
             for (const a of links) {
-              const b = doc.createElement('a')
-              b.href = a.getAttribute('href')!
               // a link on a button's shape: the button's label
               const label =
                 (a.textContent ?? '').trim() ||
                 (a.parentElement?.closest('.al-in')?.textContent ?? '').trim()
               if (!label) continue
+              const b = nav.appendChild(doc.createElement('a'))
+              for (const name of ['href', 'target', 'rel'])
+                if (a.hasAttribute(name)) b.setAttribute(name, a.getAttribute(name)!)
               b.textContent = label
-              nav.appendChild(b)
             }
             d.append(s, nav)
             n.appendChild(d)
