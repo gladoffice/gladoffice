@@ -39,9 +39,10 @@ hover they take the accent hover colour, never the plain buttons' hover grey. Ti
   Firefox trims only by the decoder's 529 samples), and it is never cut again.
   The decoder is asked for the rate the file's header names (`sniffRate`), else 48 kHz. An
   `.aac` (ADTS) names it in its first frame; 24 kHz and less there may be the core of an
-  HE-AAC that plays at twice the rate, so it opens at 48 kHz, which loses nothing. Acceptance
+  HE-AAC that plays at twice the rate, so it opens at 48 kHz, which loses nothing. An M4A above
+  65,535 Hz has 0 in its sample entry and gives its track's timescale. Acceptance
   (`packages/audio-core/tests/misc.test.ts`): `an AAC file (ADTS) gives its own rate, never a
-chance match further in`.
+chance match further in`, `an M4A above 65,535 Hz gives the rate its track counts time in`.
 - A WAV is read by audio-core's own reader in every browser and in the CLI: PCM (8 to 32
   bits), float and WAVE_FORMAT_EXTENSIBLE, in a RIFF, RF64 or BW64 file (the over-4-GB
   form recorders write; its 0xFFFFFFFF data size reads as the bytes there are).

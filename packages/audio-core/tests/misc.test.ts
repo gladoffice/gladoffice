@@ -75,6 +75,22 @@ describe('peaks, resampling and the header sniffer', () => {
     // 24 kHz and less may be the core of an HE-AAC that plays at twice the rate
     expect(sniffRate(adts(6))).toBeUndefined()
   })
+  it('an M4A above 65,535 Hz gives the rate its track counts time in', () => {
+    // ISO 14496-12: a sample entry's rate is 16.16 fixed point, so 96 kHz is written as 0
+    const m4a = (entry: number, timescale: number) => {
+      const b = new Uint8Array(160)
+      const view = new DataView(b.buffer)
+      b.set(new TextEncoder().encode('ftypM4A '), 4)
+      b.set(new TextEncoder().encode('mdhd'), 24)
+      view.setUint32(24 + 16, timescale)
+      b.set(new TextEncoder().encode('mp4a'), 80)
+      view.setUint16(80 + 28, entry)
+      return b
+    }
+    expect(sniffRate(m4a(44100, 44100))).toBe(44100)
+    expect(sniffRate(m4a(0, 96000))).toBe(96000)
+    expect(sniffRate(m4a(0, 600))).toBeUndefined()
+  })
   it("an MP3's bitrate is its first frame's, or its Xing average", () => {
     const frame = (header: number[], at = 0) => {
       const b = new Uint8Array(512)

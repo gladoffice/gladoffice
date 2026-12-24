@@ -36,7 +36,8 @@ export function sniffRate(b: Uint8Array): number | undefined {
   // MP4: the first audio sample entry carries the rate as 16.16
   for (const entry of ['mp4a', 'alac', 'Opus', 'fLaC']) {
     const at = indexOf(b, entry, 4)
-    if (at > 0 && at + 30 < b.length && text(b, 4, 4) === 'ftyp') return view.getUint16(at + 28)
+    if (at > 0 && at + 30 < b.length && text(b, 4, 4) === 'ftyp')
+      return view.getUint16(at + 28) || trackRate(b, at)
   }
   // past an ID3v2 tag
   let at = 0
@@ -53,6 +54,19 @@ export function sniffRate(b: Uint8Array): number | undefined {
       if (version !== 1 && layer && index < 3) return MP3_RATES[version]![index]
     }
   return undefined
+}
+
+/**
+ * an MP4's rate above the 65,535 Hz its sample entry at `entry` can hold (written as 0): the
+ * units a second of the media header (`mdhd`) before it, which for sound are samples
+ */
+function trackRate(b: Uint8Array, entry: number): number | undefined {
+  let at = -1
+  for (let i = indexOf(b, 'mdhd', 8); i > 0 && i < entry; i = indexOf(b, 'mdhd', i + 4)) at = i
+  if (at < 0) return undefined
+  // version 1 has 64-bit times before it
+  const rate = new DataView(b.buffer, b.byteOffset).getUint32(at + (b[at + 4] ? 24 : 16))
+  return rate > 65535 && rate <= 192000 ? rate : undefined
 }
 
 function indexOf(b: Uint8Array, s: string, from: number): number {
