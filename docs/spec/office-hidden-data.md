@@ -66,6 +66,10 @@ again upright, at quality 95. The person's own document and photo keep everythin
 the exported copy is cut. PNG and PDF exports of a design are drawn anew and never had it.
 PowerPoint exports keep the pictures as they are; Inspect document covers them.
 
+A Word document's HTML (one file, website folder, Save As, the CLI's), EPUB and Markdown copies
+cut it too (`stripPicturesIn`, on the text that holds the pictures as data URLs), and so do Code
+& Text's EPUB books. A Markdown file saved as itself keeps its pictures as they are.
+
 ## Categories
 
 | Id                    | Kinds            | What is found                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Remove                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
@@ -218,7 +222,11 @@ Pictures in exports: `packages/artboard/src/export/picture-metadata.test.ts`; `a
 data stays out of the PDF, its orientation does not` (`apps/pdf/tests/engine/convert.test.ts`);
 `an inserted photo's camera data is cut before it is embedded` and `a photo the camera turned is
 embedded upright, as it is seen` (`apps/pdf/tests/app/image-picking.test.ts`); `a photo's camera data stays out of the PDF`
-and `a photo is turned by its Exif orientation, and fitted as it is seen` (`apps/svg/src/io/pdf-export.test.ts`).
+and `a photo is turned by its Exif orientation, and fitted as it is seen` (`apps/svg/src/io/pdf-export.test.ts`);
+`a photo's camera data stays out of the HTML file and the website folder`
+(`apps/docs/tests/html-export.test.ts`), `… out of Markdown and of the HTML made from it`
+(`apps/docs/tests/docs-save-as.test.ts`), `… out of the book`
+(`packages/ebook/tests/html-epub.test.ts`), `… out of the HTML` (`packages/cli/tests/docx-html.test.ts`).
 
 E2E (`e2e/web/office-hidden-data.spec.ts`, Chromium): `Docs inspects and removes hidden
 data`, `Sheets inspects and removes hidden data`, `Slides inspects and removes hidden data`.

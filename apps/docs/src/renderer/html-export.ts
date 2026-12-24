@@ -13,7 +13,8 @@ export async function htmlExportFiles(
   fontCss: string,
   format: 'single' | 'folder',
 ): Promise<Map<string, string | Uint8Array>> {
-  const doc = new DOMParser().parseFromString(trustedHtml(html), 'text/html')
+  const { stripPicturesIn } = await import('@gladoffice/ooxml-repair/picture')
+  const doc = new DOMParser().parseFromString(trustedHtml(stripPicturesIn(html)), 'text/html')
   const files = new Map<string, string | Uint8Array>()
   const paths = new Map<string, string>()
   const image = async (src: string): Promise<string> => {

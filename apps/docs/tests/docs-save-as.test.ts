@@ -9,7 +9,9 @@ import { blocksToPmDoc, pmDocOptions } from '@gladoffice/docs-core/editor/conver
 import type { JSONContent } from '@tiptap/core'
 import { buildKitchenSinkDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { validateDocsFamily } from '../src/web/docs-formats'
-import { zipSync } from 'fflate'
+import { unzipSync, zipSync } from 'fflate'
+import { dataUrlBytes } from '@gladoffice/platform/base64'
+import { jpegMetadata } from '@gladoffice/ooxml-repair/jpeg'
 import { docsSaveFormats, encodeDocsAs, legacyMacrosFirst, savedName } from '../src/web/save-as'
 
 const mainType = {
@@ -443,4 +445,21 @@ it('Docs Save As Markdown and Web Page keep pictures inline in a line and in tab
   expect(imgs.every((src) => src.startsWith('data:image/'))).toBe(true)
   // the cell's picture stays in its cell
   expect(page.querySelector('td img, th img')).not.toBeNull()
+})
+
+it("a photo's camera data stays out of Markdown and of the HTML made from it", async () => {
+  const bytes = new Uint8Array(
+    readFileSync(
+      resolve(__dirname, '../../../packages/ooxml-repair/tests/fixtures/hidden-data.docx'),
+    ),
+  )
+  expect(jpegMetadata(unzipSync(bytes)['word/media/photo.jpg']!)?.kinds).toContain('GPS')
+  const parsed = await parseDocx(bytes)
+  const document = blocksToPmDoc(parsed.blocks, undefined, pmDocOptions(parsed)) as JSONContent
+  for (const target of ['md', 'html'] as const) {
+    const saved = await encodeDocsAs(target, { ...unused, document: () => document, title: 'T' })
+    const urls = new TextDecoder().decode(saved.bytes).match(/data:image\/jpeg;base64,[\w+/=]+/g)
+    expect(urls?.length).toBeGreaterThan(0)
+    for (const url of urls!) expect(jpegMetadata(dataUrlBytes(url))).toBeNull()
+  }
 })

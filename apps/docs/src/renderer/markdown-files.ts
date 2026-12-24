@@ -776,7 +776,10 @@ export async function exportMarkdownFile(
   } else if (hasErrors(diagnostics)) return failed(diagnostics)
   try {
     const { serializeMarkdown } = await import('@gladoffice/markdown-docx')
-    const body = await serializeMarkdown(root)
+    let body = await serializeMarkdown(root)
+    // a copy in another format; a Markdown file's own save keeps its pictures as they are
+    if (options.lossy)
+      body = (await import('@gladoffice/ooxml-repair/picture')).stripPicturesIn(body)
     const markdown =
       source.frontmatter +
       (/[^\r\n]$/.test(source.frontmatter) ? source.newline : '') +

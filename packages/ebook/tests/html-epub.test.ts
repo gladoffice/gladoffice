@@ -1,4 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { jpegMetadata } from '@gladoffice/ooxml-repair/jpeg'
+import { toBase64 } from '@gladoffice/platform/base64'
 import { strFromU8, unzipSync } from 'fflate'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { htmlToBook, htmlToEpub, markdownToEpub } from '../src/html-epub'
@@ -58,6 +62,16 @@ describe('html-epub', () => {
     const xhtml = book.chapters.map((c) => c.xhtml).join('')
     expect(xhtml.match(/<img /g)).toHaveLength(3)
     expect(xhtml).not.toContain('data:')
+  })
+
+  it("a photo's camera data stays out of the book", async () => {
+    const docx = join(import.meta.dirname, '../../ooxml-repair/tests/fixtures/hidden-data.docx')
+    const photo = unzipSync(readFileSync(docx))['word/media/photo.jpg']!
+    expect(jpegMetadata(photo)?.kinds).toContain('GPS')
+    const img = `<img src="data:image/jpeg;base64,${toBase64(photo)}">`
+    const book = await htmlToBook(`${img}<p>Text ${img}</p>`, { title: 'T', language: 'en' })
+    expect(book.files).toHaveLength(2)
+    for (const file of book.files) expect(jpegMetadata(file.bytes)).toBeNull()
   })
 
   it('writes an EPUB', async () => {

@@ -67,8 +67,9 @@ interface BookOptions extends HtmlEpubOptions {
 /** The book an HTML body makes. */
 export async function htmlToBook(html: string, options: BookOptions): Promise<Book> {
   const title = (options.headingTitle ? firstHeading(html) : '') || options.title
+  const { stripPicturesIn } = await import('@gladoffice/ooxml-repair/picture')
   const doc = new DOMParser().parseFromString(
-    trustedHtml(`<!doctype html><body>${html}</body>`),
+    trustedHtml(`<!doctype html><body>${stripPicturesIn(html)}</body>`),
     'text/html',
   )
   const body = doc.body

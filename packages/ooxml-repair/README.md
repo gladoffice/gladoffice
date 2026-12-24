@@ -34,7 +34,8 @@ flip that set it upright, with the bytes marked orientation 1 (Docs' `insert_pic
 CLI).
 
 `./picture` (`src/hidden-data/picture.ts`): `stripPictureMetadata`, for a picture of any format
-the picture-metadata category reads (design and website exports).
+the picture-metadata category reads; `stripPictureUrl`, for its data URL (design and website
+exports), and `stripPicturesIn`, for every one in HTML or Markdown (Word to HTML, EPUB, Markdown).
 
 `./old-content` (`src/old-content.ts`): `dropOldContent` and `dropOldContentFrom` (parts in a
 `Map`), which every save that changed something calls: the thumbnail, `app.xml`'s lists of
