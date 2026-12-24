@@ -19,6 +19,7 @@ import { patchToStyleEdit, runWorkbookDsl, type DslOutcome } from '../formats/xl
 import type { CellFormatPatch } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import { hasGatewayPayloads, type GatewayPayloads } from '../formats/xlsx-gateway-ops'
 import { readInput, resolveInput, resolveOutput } from '../fs'
+import { assertOfficeOut } from '../in-place-output'
 import { noteRead } from '../read-files'
 import {
   docInfoFailures,
@@ -219,6 +220,7 @@ async function apply(
   ctx: CommandContext,
 ): Promise<CommandResult> {
   const path = resolveInput(file, ctx, 'xlsx')
+  assertOfficeOut(args, 'xlsx', 'gladsheet')
   const cellsSpec = flagString(args, 'cells')
   const opsSpec = flagString(args, 'ops')
   if (!cellsSpec && !opsSpec)

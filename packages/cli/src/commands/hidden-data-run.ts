@@ -18,7 +18,7 @@ import {
 import { assertOfficeInput, withOpen } from '../sniff'
 import { flagString } from '../args'
 import { realizedPath, resolveInputPath, writeChecked } from '../fs'
-import { inPlaceOutput } from '../in-place-output'
+import { assertOfficeOut, inPlaceOutput } from '../in-place-output'
 import type { CommandDef } from '../registry'
 import { CliError, EXIT } from '../result'
 
@@ -149,6 +149,7 @@ export const clean: CommandDef['run'] = async (args, ctx) => {
   refusePdf(args, ctx)
   const categories = chosen(flagString(args, 'remove'))
   const { path, kind, bytes, parts } = opened(args, ctx, true)
+  assertOfficeOut(args, kind)
   const output = inPlaceOutput(args, ctx, path)
   const present = new Set(inspectHiddenParts(parts, kind).map((f) => f.category))
   const removed = categories.filter((c) => present.has(c))

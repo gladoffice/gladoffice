@@ -23,6 +23,7 @@ import { previewChars } from '../preview'
 import { checkDocument, DOCS_CHECKS } from '../formats/docx-check'
 import { READING_OPS } from '../formats/docx-catalog'
 import { listSections } from '../formats/docx-sections'
+import { assertOfficeOut } from '../in-place-output'
 import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { checkGladdoc } from '@gladoffice/gladdoc'
 import {
@@ -174,6 +175,7 @@ async function apply(
 ): Promise<CommandResult> {
   const password = flagString(args, 'password')
   const path = resolveInput(file, ctx, 'docx', password)
+  assertOfficeOut(args, 'docx', 'gladdoc')
   const { text, source } = readOpsInput(args, ctx)
   const { ops, aliased } = await canonicalOps(parseOpsArray(text, source), 'docs')
   const dryRun = flagBool(args, 'dry-run')

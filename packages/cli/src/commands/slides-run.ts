@@ -13,6 +13,7 @@ import {
 } from '../formats/pptx'
 import { previewChars } from '../preview'
 import { reviewDetail } from '../review'
+import { assertOfficeOut } from '../in-place-output'
 import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import {
   auditDeckBytes,
@@ -166,6 +167,7 @@ async function apply(
       reason: 'invalid_argument',
       suggestion: GLAD_DECK_HINT,
     })
+  assertOfficeOut(args, 'pptx')
   const mode = batchMode(args)
   const { text, source } = readOpsInput(args, ctx)
   const { ops: parsed, aliased } = await canonicalOps(parseOps(text, source), 'slides')
@@ -388,6 +390,7 @@ async function replace(
   if (slideFlagValue(args) === undefined)
     throw new CliError(EXIT.usage, 'missing --slide <n>', undefined, { reason: 'missing_argument' })
   const path = resolveInput(file, ctx, 'pptx')
+  assertOfficeOut(args, 'pptx')
   const specFile = flagString(args, 'spec')
   if (!specFile)
     throw new CliError(EXIT.usage, 'missing --spec <page.json>', undefined, {

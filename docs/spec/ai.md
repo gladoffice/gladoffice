@@ -2362,6 +2362,12 @@ file by its bytes when its extension says another kind`). The package limits are
   well-formed XML, which Excel would offer to repair: an empty part, a raw `&`, a second root
   and text outside the root too, in UTF-8 or UTF-16. Worksheets are left out: they can be
   very large.
+- **An Office file keeps its kind** (2026-12-24). `docs`, `sheet` and `slides apply`, `slides
+replace`, `merge` and `clean` refuse an `--out` whose extension is not their kind's
+  (`invalid_argument`, exit 1; a template or macro name, `.gladdoc` and `.gladsheet` where the
+  command writes them, pass) and name `convert`: a Word file called `x.pdf` opens nowhere (`an
+Office file is never written under the name of another kind`,
+  `packages/cli/tests/fs-out.test.ts`).
 - **`sheet read` and `sheet check` refuse `--out`** (`invalid_argument`, exit 1): they write
   no file, and an ignored `--out` looked like one was written.
 

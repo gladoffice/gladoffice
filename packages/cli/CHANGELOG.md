@@ -292,6 +292,7 @@
 
 ### Changed
 
+- `docs apply`, `sheet apply`, `slides apply`, `slides replace`, `merge` and `clean` refuse an `--out` of another kind (`x.pdf`, `x.csv`, `x.txt`: `invalid_argument`, exit 1), as `pdf apply` does; they wrote an Office file under that name.
 - `docs apply` `replacePicture` takes the same `url` as `insertImage`: a local path, a data: URL or an http(s) URL.
 - `image apply` `bucket`: `x` and `y` are at least 0 (a point inside the picture), now in the schema too.
 - `svg apply` `traceImage`: `colors` lists at most 254 colours, as Trace image's palette holds.

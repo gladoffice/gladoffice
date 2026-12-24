@@ -24,6 +24,7 @@ import {
 } from '../formats/pptx'
 import { readSheet, workbookSummary, writeWorkbook } from '../formats/xlsx'
 import { runWorkbookDsl } from '../formats/xlsx-dsl'
+import { assertOfficeOut } from '../in-place-output'
 import { extension, readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { readOpsStream } from '../ops-input'
 import type { OpenedPptx } from '@gladoffice/pptx-engine'
@@ -88,6 +89,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
       { reason: 'unsupported', suggestion: 'pass a .docx, .pptx or .xlsx template' },
     )
   }
+  assertOfficeOut(args, format as Format)
   const onMissing = onMissingOf(args)
   const { records, list, ignored } = readData(flagString(args, 'data'), ctx)
   const split = flagBool(args, 'split')
