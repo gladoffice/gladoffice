@@ -346,6 +346,10 @@ export const ja = {
   appNoWorkbookOpen: '開いているブックがありません。',
   appDvListOptions: 'リスト：{items}',
   appDvListFromRange: 'リスト（範囲{range}から）',
+  appDvListTooLong:
+    '選択肢の合計が{max}文字を超えています。この状態のファイルはExcelで開けません。選択肢をセルに入力し、その範囲を指定してください。',
+  appDvMessageTooLong:
+    'メッセージはExcelと同様に{max}文字まで入力できます。超えた分は保持されません。',
   appRuleBrokenRef: '参照が無効です（#REF!）。このルールは適用されません',
   appApplyTxFailed: 'このトランザクションを適用できません。',
   appPreviewOtherWorkbook: 'このプレビューは別のブックのものです — 作成し直してください。',

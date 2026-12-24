@@ -346,6 +346,10 @@ export const nl = {
   appNoWorkbookOpen: 'Er is geen werkmap geopend.',
   appDvListOptions: 'Lijst: {items}',
   appDvListFromRange: 'Lijst (uit bereik {range})',
+  appDvListTooLong:
+    'De keuzes bevatten samen meer dan {max} tekens, en dat opent Excel niet. Zet ze in cellen en kies dat bereik.',
+  appDvMessageTooLong:
+    'Het bericht kan {max} tekens bevatten, net als in Excel. De rest wordt niet bewaard.',
   appRuleBrokenRef: 'Verbroken verwijzing (#REF!) — deze regel wordt nooit toegepast',
   appApplyTxFailed: 'Kan de transactie niet toepassen.',
   appPreviewOtherWorkbook:

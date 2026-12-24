@@ -364,6 +364,10 @@ export const fr = {
   appNoWorkbookOpen: "Aucun classeur n'est ouvert.",
   appDvListOptions: 'Liste : {items}',
   appDvListFromRange: 'Liste (depuis la plage {range})',
+  appDvListTooLong:
+    'Les choix dépassent {max} caractères au total, ce qu’Excel ne peut pas ouvrir. Placez-les dans des cellules et sélectionnez cette plage.',
+  appDvMessageTooLong:
+    'Le message peut contenir {max} caractères, comme dans Excel. Le reste n’est pas conservé.',
   appRuleBrokenRef: 'Référence rompue (#REF!) — cette règle ne peut jamais s’appliquer',
   appApplyTxFailed: "Impossible d'appliquer la transaction.",
   appPreviewOtherWorkbook: 'L’aperçu concernait un autre classeur — créez un nouvel aperçu.',

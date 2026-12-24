@@ -99,9 +99,15 @@ export function installValidationDates(
   const injector = runtime.univer.__getInjector()
   let stores = false
   let shows = false
+  let limits: Promise<void> | undefined
   // Univer makes its validators with the first workbook, after the editor's own set-up
   return injector.get(ICommandService).beforeCommandExecuted(({ id }) => {
     if (!stores && STORING.has(id)) stores = storeSerials(injector, date1904)
-    if (!shows && id === OPEN_PANEL) shows = showDates(injector, date1904)
+    if (id !== OPEN_PANEL) return
+    if (!shows) shows = showDates(injector, date1904)
+    // offline, or the workbook closed meanwhile: the next opening tries again
+    limits ??= import('./validation-limits')
+      .then((m) => m.installValidationLimits(injector))
+      .catch(() => (limits = undefined))
   })
 }

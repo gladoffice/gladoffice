@@ -313,6 +313,9 @@ export const th = {
   appNoWorkbookOpen: 'ไม่มีสมุดงานที่เปิดอยู่',
   appDvListOptions: 'รายการ: {items}',
   appDvListFromRange: 'รายการ (จากช่วง {range})',
+  appDvListTooLong:
+    'ตัวเลือกทั้งหมดรวมกันยาวเกิน {max} อักขระ ซึ่ง Excel จะเปิดไม่ได้ ให้ใส่ตัวเลือกลงในเซลล์แล้วเลือกช่วงนั้น',
+  appDvMessageTooLong: 'ข้อความมีได้ {max} อักขระ เช่นเดียวกับใน Excel ส่วนที่เหลือจะไม่ถูกเก็บไว้',
   appRuleBrokenRef: 'การอ้างอิงเสีย (#REF!) — กฎนี้จะไม่มีผล',
   appApplyTxFailed: 'นำธุรกรรมนี้ไปใช้ไม่ได้',
   appPreviewOtherWorkbook: 'ตัวอย่างนี้เป็นของสมุดงานอื่น — สร้างใหม่อีกครั้ง',

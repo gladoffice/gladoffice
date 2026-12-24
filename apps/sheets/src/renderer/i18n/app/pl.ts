@@ -347,6 +347,10 @@ export const pl = {
   appNoWorkbookOpen: 'Żaden skoroszyt nie jest otwarty.',
   appDvListOptions: 'Lista: {items}',
   appDvListFromRange: 'Lista (z zakresu {range})',
+  appDvListTooLong:
+    'Opcje mają łącznie więcej niż {max} znaków, a takiego pliku Excel nie otworzy. Wpisz je w komórkach i wybierz ten zakres.',
+  appDvMessageTooLong:
+    'Komunikat może mieć do {max} znaków, tak jak w programie Excel. Reszta nie zostanie zachowana.',
   appRuleBrokenRef: 'Uszkodzone odwołanie (#REF!) — ta reguła nigdy nie zadziała',
   appApplyTxFailed: 'Nie można zastosować transakcji.',
   appPreviewOtherWorkbook: 'Podgląd należał do innego skoroszytu — utwórz nowy.',

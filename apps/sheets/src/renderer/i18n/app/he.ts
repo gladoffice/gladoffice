@@ -304,6 +304,9 @@ export const he = {
   appNoWorkbookOpen: 'אין חוברת עבודה פתוחה.',
   appDvListOptions: 'רשימה: {items}',
   appDvListFromRange: 'רשימה (מהטווח {range})',
+  appDvListTooLong:
+    'האפשרויות מכילות יחד יותר מ-{max} תווים, ו-Excel לא פותח קובץ כזה. יש להזין אותן בתאים ולבחור את הטווח הזה.',
+  appDvMessageTooLong: 'ההודעה יכולה להכיל {max} תווים, כמו ב-Excel. השאר לא נשמר.',
   appRuleBrokenRef: 'הפניה שבורה (#REF!) — כלל זה לעולם לא יחול',
   appApplyTxFailed: 'לא ניתן להחיל את הטרנזקציה.',
   appPreviewOtherWorkbook: 'התצוגה המקדימה שייכת לחוברת עבודה אחרת — צור חדשה.',

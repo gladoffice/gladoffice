@@ -12,6 +12,10 @@ import type { DvRule } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 /** Univer's DataValidationErrorStyle: INFO 0, STOP 1, WARNING 2 */
 export const DV_ERROR_STYLES = { information: 0, stop: 1, warning: 2 } as const
 
+/** Excel's lengths, which the op's schema (`dvRuleSchema`) has too: a list joined by commas, and the texts */
+export const DV_LIST_MAX = 255
+export const DV_TEXT_MAX = { errorTitle: 32, error: 255, promptTitle: 32, prompt: 255 } as const
+
 /**
  * `date1904`: the workbook counts dates from 1904, so its dates go in as that system's
  * serials; the grid compares them with the cells and the save writes them as they are. Else

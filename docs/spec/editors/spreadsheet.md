@@ -714,7 +714,10 @@ last column (XFD) are LET names, not a column range`.
     Excel's HTML names is used; outside en-US, where not every region reads the cell's text
     alike, only when the format draws the number read as that text (`1,5 kg`); a date is read in
     the Region's order, else in its format's (`mm-dd-yyyy`). A cell of an Excel Text column stays text and brings the Text format
-    (Paste Values: only to a cell without a number format; Paste Formats: the format alone). A cell or column formatted as Text keeps
+    (Paste Values: only to a cell without a number format; Paste Formats: the format alone). A text cell
+    marked by Google Sheets (`data-sheets-value` of type 2), which LibreOffice (seen in 26.2) writes
+    too, stays text in the cell's own format; their Text format (`data-sheets-numberformat` 1,
+    `sdnum` with `@`) comes along as Excel's does. A cell or column formatted as Text keeps
     the text, Paste Values keeps the cell's own format, and one
     Undo restores everything. Cells copied inside GladOffice keep their values and types;
   - the fields of Text to Columns, on the ribbon and in the agent's op;
@@ -725,6 +728,8 @@ last column (XFD) are LET names, not a column range`.
 
   Acceptance: `a column pasted in Germany is read as Germany writes it`, `cells copied inside
 GladOffice keep their values`, `cells of Excel's Text columns stay text and keep the format`,
+  `text cells of Google Sheets and LibreOffice stay text, their numbers numbers`,
+  `the Text format of Google Sheets and LibreOffice comes along`,
   `a number Excel's format draws in the Region keeps that format`,
   `a text in a column formatted as Text stays text, whatever it looks like`, `a date with hyphens
 is read in the Region's order, or its Excel format's` (`apps/sheets/tests/region-paste.test.ts`), `reads each field

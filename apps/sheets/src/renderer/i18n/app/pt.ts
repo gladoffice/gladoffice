@@ -353,6 +353,10 @@ export const pt = {
   appNoWorkbookOpen: 'Nenhuma pasta de trabalho aberta.',
   appDvListOptions: 'Lista: {items}',
   appDvListFromRange: 'Lista (do intervalo {range})',
+  appDvListTooLong:
+    'As opções somam mais de {max} caracteres, o que o Excel não abre. Coloque-as em células e escolha esse intervalo.',
+  appDvMessageTooLong:
+    'A mensagem pode ter {max} caracteres, como no Excel. O restante não é mantido.',
   appRuleBrokenRef: 'Referência quebrada (#REF!) — esta regra nunca será aplicada',
   appApplyTxFailed: 'Não foi possível aplicar a transação.',
   appPreviewOtherWorkbook:

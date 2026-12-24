@@ -330,6 +330,10 @@ export const ms = {
   appNoWorkbookOpen: 'Tiada buku kerja dibuka.',
   appDvListOptions: 'Senarai: {items}',
   appDvListFromRange: 'Senarai (dari julat {range})',
+  appDvListTooLong:
+    'Semua pilihan bersama-sama melebihi {max} aksara, dan Excel tidak dapat membukanya. Letakkan pilihan dalam sel dan pilih julat tersebut.',
+  appDvMessageTooLong:
+    'Mesej boleh memuatkan {max} aksara, seperti dalam Excel. Selebihnya tidak disimpan.',
   appRuleBrokenRef: 'Rujukan rosak (#REF!) — peraturan ini tidak akan berkuat kuasa',
   appApplyTxFailed: 'Tidak dapat menggunakan transaksi.',
   appPreviewOtherWorkbook: 'Pratonton itu milik buku kerja lain — cipta yang baharu.',

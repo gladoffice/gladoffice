@@ -328,6 +328,10 @@ export const id = {
   appNoWorkbookOpen: 'Tidak ada buku kerja yang terbuka.',
   appDvListOptions: 'Daftar: {items}',
   appDvListFromRange: 'Daftar (dari rentang {range})',
+  appDvListTooLong:
+    'Jumlah karakter semua pilihan melebihi {max}, dan Excel tidak dapat membukanya. Masukkan pilihan ke dalam sel lalu pilih rentang tersebut.',
+  appDvMessageTooLong:
+    'Pesan dapat memuat {max} karakter, seperti di Excel. Sisanya tidak disimpan.',
   appRuleBrokenRef: 'Referensi rusak (#REF!) — aturan ini tidak akan pernah berlaku',
   appApplyTxFailed: 'Tidak dapat menerapkan transaksi.',
   appPreviewOtherWorkbook: 'Pratinjau itu milik buku kerja lain — buat yang baru.',
