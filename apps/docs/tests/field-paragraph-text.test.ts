@@ -90,10 +90,45 @@ describe('text typed in a paragraph shown by its fields', () => {
     )
   })
 
-  it('another text in place of the whole goes to one side of the field', async () => {
-    expect(await typed(table, 'Headcount', () => 'New')).toBe(
-      `${run('New')}${field('SEQ Table', '')}`,
+  it('another text in place of the whole is all there, and the field once', async () => {
+    const now = (await typed(table, 'Headcount', () => 'New'))!
+    expect(now.replace(/<w:instrText.*?<\/w:instrText>|<[^>]*>/g, '')).toBe('New')
+    expect(now.match(/fldCharType="\w+"/g)).toEqual(table.match(/fldCharType="\w+"/g))
+  })
+
+  it('another title keeps the number in its field, whatever its length and script', async () => {
+    const caption = (label: string, number: string, title: string) =>
+      `${run(label)}${field('SEQ F', run(number))}${title && run(title)}`
+    for (const [label, was, now] of [
+      ['図 ', ' 売上高の推移と見通し', ' 地域別の顧客構成比率'],
+      ['图 ', ' 全球供应链风险评估以及对策', ' 各地区客户构成'],
+      ['Figure ', ': Costs', ': Why customers in the north buy more telephones'],
+      ['Figure ', ': Why customers in the north buy more telephones', ': Costs'],
+    ] as const) {
+      const change = (s: string) => s.replace(was, now)
+      expect(await typed(caption(label, '3', was), was, change)).toBe(caption(label, '3', now))
+    }
+    const last = (title: string) => caption(title, '3', '')
+    expect(await typed(last('売上高の推移 図 '), '売上高', () => '顧客構成比率 図 3')).toBe(
+      last('顧客構成比率 図 '),
     )
+    const two = (title: string) =>
+      `${run('図 ')}${field('STYLEREF 1 \\s', run('2'))}${run('-')}${field('SEQ F', run('3'))}${run(title)}`
+    expect(await typed(two(' 売上高の推移'), '売上高', () => '図 2-3 顧客構成比率')).toBe(
+      two(' 顧客構成比率'),
+    )
+  })
+
+  it('another number and another title leave one number, in the field', async () => {
+    for (const [label, was, now] of [
+      ['Figure ', ' Costs', ' Revenue'],
+      ['図 ', ' 売上高の推移と見通し', ' 地域別の顧客構成比率'],
+    ] as const) {
+      const caption = `${run(label)}${field('SEQ F', run('3'))}${run(was)}`
+      expect(await typed(caption, was, () => `${label}4${now}`)).toBe(
+        `${run(label)}${field('SEQ F', run('4'))}${run(now)}`,
+      )
+    }
   })
 
   it('in a line of a table of figures keeps the link and its page number field', async () => {
