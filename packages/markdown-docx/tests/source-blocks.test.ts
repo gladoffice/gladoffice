@@ -266,6 +266,9 @@ describe('the source text of blocks', () => {
     expect(await edited('>__a__\n>\n>__b__\n\nend\n', split)).toBe(
       '> __a__\n\nnew\n\n> __b__\n\nend\n',
     )
+    // an empty one came from none
+    const empty = { type: 'blockquote', content: [] }
+    expect(await edited('a\n', (blocks) => blocks.unshift(empty))).toBe('>\n\na\n')
   })
 
   it('the items of a numbered list keep counting', async () => {

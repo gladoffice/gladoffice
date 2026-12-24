@@ -134,7 +134,7 @@ export function writeBlocks(
       // a copy of a block that is still there
       else if (node.content?.length) at[j] = was.indexOf(keys[j]!)
       // the rest of a list or quote that was split
-      if (at[j]! < 0 && /List$|quote$/.test(node.type!)) {
+      if (at[j]! < 0 && /List$|quote$/.test(node.type!) && node.content?.length) {
         const part = dataOf(node.content![0]!)
         at[j] = blocks.findIndex(({ content }) => content?.some((each) => dataOf(each) === part))
       }
