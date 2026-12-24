@@ -391,7 +391,7 @@ export default {
   'dialogs.applyRedactions.submit': 'Anwenden',
   'dialogs.applyRedactions.done': '{count} Schwärzung(en) angewendet.',
   'dialogs.applyRedactions.elsewhere': 'Der geschwärzte Text steht noch hier: {places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': 'Nicht durchsucht: {places}',
   'dialogs.removeMetadata.signed':
     'Diese PDF-Datei ist digital signiert. Beim Entfernen der Metadaten wird die gesamte Datei neu geschrieben, wodurch die Signaturen ungültig werden.',
   'dialogs.createId.title': 'Neue digitale ID',

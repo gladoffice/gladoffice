@@ -387,7 +387,7 @@ export default {
   'dialogs.applyRedactions.submit': 'Appliquer',
   'dialogs.applyRedactions.done': '{count} caviardage(s) appliqué(s).',
   'dialogs.applyRedactions.elsewhere': 'Le texte caviardé figure encore dans : {places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': 'Recherche non effectuée dans : {places}',
   'dialogs.removeMetadata.signed':
     'Ce PDF porte une signature numérique. La suppression des métadonnées réécrit tout le fichier et invalide ses signatures.',
   'dialogs.createId.title': 'Nouvel ID numérique',

@@ -382,7 +382,7 @@ export default {
   'dialogs.applyRedactions.submit': 'Применить',
   'dialogs.applyRedactions.done': 'Применено пометок для скрытия: {count}.',
   'dialogs.applyRedactions.elsewhere': 'Скрытый текст всё ещё есть здесь: {places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': 'Поиск не выполнялся здесь: {places}',
   'dialogs.removeMetadata.signed':
     'В этом PDF есть цифровая подпись. При удалении метаданных весь файл будет перезаписан, и его подписи станут недействительными.',
   'dialogs.createId.title': 'Новый цифровой ID',

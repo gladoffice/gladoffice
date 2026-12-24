@@ -381,7 +381,7 @@ export default {
   'dialogs.applyRedactions.submit': 'ใช้',
   'dialogs.applyRedactions.done': 'ใช้การปกปิดข้อมูลแล้ว {count} รายการ',
   'dialogs.applyRedactions.elsewhere': 'ข้อความที่ปกปิดยังคงอยู่ใน: {places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': 'ไม่ได้ค้นหาใน: {places}',
   'dialogs.removeMetadata.signed':
     'PDF นี้มีลายเซ็นดิจิทัล การลบเมตาดาตาจะเขียนไฟล์ใหม่ทั้งไฟล์ ทำให้ลายเซ็นทั้งหมดใช้ไม่ได้อีกต่อไป',
   'dialogs.createId.title': 'ID ดิจิทัลใหม่',

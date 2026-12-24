@@ -384,7 +384,7 @@ export default {
   'dialogs.applyRedactions.submit': 'Terapkan',
   'dialogs.applyRedactions.done': '{count} penyensoran diterapkan.',
   'dialogs.applyRedactions.elsewhere': 'Teks yang disensor masih ada di: {places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': 'Tidak dicari: {places}',
   'dialogs.removeMetadata.signed':
     'PDF ini telah ditandatangani secara digital. Menghapus metadata akan menulis ulang seluruh file sehingga tanda tangannya tidak lagi valid.',
   'dialogs.createId.title': 'ID digital baru',

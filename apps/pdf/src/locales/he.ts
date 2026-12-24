@@ -378,7 +378,7 @@ export default {
   'dialogs.applyRedactions.submit': 'החל',
   'dialogs.applyRedactions.done': '{count} השחרות הוחלו.',
   'dialogs.applyRedactions.elsewhere': 'הטקסט שהושחר עדיין מופיע ב: {places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': 'לא נערך חיפוש במקומות הבאים: {places}',
   'dialogs.removeMetadata.signed':
     'קובץ PDF זה חתום בחתימה דיגיטלית. הסרת המטא-נתונים תגרום לכתיבה מחדש של הקובץ כולו, ולכן החתימות לא יהיו תקפות עוד.',
   'dialogs.createId.title': 'זהות דיגיטלית חדשה',

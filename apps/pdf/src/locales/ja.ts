@@ -384,7 +384,7 @@ export default {
   'dialogs.applyRedactions.submit': '適用',
   'dialogs.applyRedactions.done': '{count}件の墨消しを適用しました。',
   'dialogs.applyRedactions.elsewhere': '墨消ししたテキストは次の場所に残っています：{places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': '検索していない場所：{places}',
   'dialogs.removeMetadata.signed':
     'このPDFには電子署名が付いています。メタデータを削除するとファイル全体が書き換えられるため、署名が無効になります。',
   'dialogs.createId.title': '新しい電子ID',

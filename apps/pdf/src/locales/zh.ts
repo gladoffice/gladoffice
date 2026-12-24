@@ -372,7 +372,7 @@ export default {
   'dialogs.applyRedactions.submit': '应用',
   'dialogs.applyRedactions.done': '已应用{count}处涂黑。',
   'dialogs.applyRedactions.elsewhere': '涂黑的文字仍存在于：{places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': '未搜索：{places}',
   'dialogs.removeMetadata.signed': '此PDF已添加数字签名。删除元数据会重写整个文件，导致签名失效。',
   'dialogs.createId.title': '新建数字身份',
   'dialogs.createId.body': '创建自签名证书并保存为.p12文件。',

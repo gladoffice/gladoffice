@@ -384,7 +384,7 @@ export default {
   'dialogs.applyRedactions.submit': 'Gunakan',
   'dialogs.applyRedactions.done': '{count} bahagian kandungan dipadam.',
   'dialogs.applyRedactions.elsewhere': 'Teks yang dipadam masih terdapat dalam: {places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': 'Tidak dicari: {places}',
   'dialogs.removeMetadata.signed':
     'PDF ini telah ditandatangani secara digital. Jika metadata dialih keluar, seluruh fail akan ditulis semula dan semua tandatangan akan menjadi tidak sah.',
   'dialogs.createId.title': 'ID digital baharu',

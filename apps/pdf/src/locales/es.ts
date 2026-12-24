@@ -385,7 +385,7 @@ export default {
   'dialogs.applyRedactions.submit': 'Aplicar',
   'dialogs.applyRedactions.done': 'Se aplicaron {count} censura(s).',
   'dialogs.applyRedactions.elsewhere': 'El texto censurado sigue estando en: {places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': 'No se buscó en: {places}',
   'dialogs.removeMetadata.signed':
     'Este PDF tiene firma digital. Al quitar los metadatos, se reescribe todo el archivo y se invalidan sus firmas.',
   'dialogs.createId.title': 'Nuevo ID digital',

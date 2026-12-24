@@ -379,7 +379,7 @@ export default {
   'dialogs.applyRedactions.submit': 'تطبيق',
   'dialogs.applyRedactions.done': 'تم تطبيق {count} علامة حجب.',
   'dialogs.applyRedactions.elsewhere': 'لا يزال النص المحجوب موجودًا في: {places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': 'لم يتم البحث في: {places}',
   'dialogs.removeMetadata.signed':
     'ملف PDF هذا موقّع رقميًا. تؤدي إزالة بياناته الوصفية إلى إعادة كتابة الملف بالكامل، فتصبح توقيعاته غير صالحة.',
   'dialogs.createId.title': 'هوية رقمية جديدة',

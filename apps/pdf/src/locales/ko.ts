@@ -383,7 +383,7 @@ export default {
   'dialogs.applyRedactions.done': '{count}개의 가림 처리를 적용했습니다.',
   'dialogs.applyRedactions.elsewhere':
     '가림 처리한 텍스트가 아직 다음 위치에 남아 있습니다: {places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': '검색하지 않은 위치: {places}',
   'dialogs.removeMetadata.signed':
     '이 PDF에는 디지털 서명이 있습니다. 메타데이터를 제거하면 파일 전체를 다시 쓰므로 서명이 무효화됩니다.',
   'dialogs.createId.title': '새 디지털 ID',

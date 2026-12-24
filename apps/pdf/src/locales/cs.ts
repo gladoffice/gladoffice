@@ -382,7 +382,7 @@ export default {
   'dialogs.applyRedactions.submit': 'Použít',
   'dialogs.applyRedactions.done': 'Začerněno oblastí: {count}.',
   'dialogs.applyRedactions.elsewhere': 'Začerněný text se stále nachází zde: {places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': 'Neprohledáno: {places}',
   'dialogs.removeMetadata.signed':
     'Tento soubor PDF je digitálně podepsaný. Odebráním metadat se přepíše celý soubor a jeho podpisy přestanou platit.',
   'dialogs.createId.title': 'Nové digitální ID',
