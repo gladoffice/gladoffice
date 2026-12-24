@@ -224,6 +224,24 @@ export function moveAnchors(path: EditablePath, refs: AnchorRef[], delta: Vec2):
   )
 }
 
+/** Path data moved by `delta`; data that cannot be read stays as it is. */
+export function movePathData(d: string, delta: Vec2): string {
+  const path = parseEditablePath(d)
+  if (!path) return d
+  const move = (at: Vec2 | null) => at && add(at, delta)
+  return serializeEditablePath({
+    subpaths: path.subpaths.map((subpath) => ({
+      ...subpath,
+      anchors: subpath.anchors.map((anchor) => ({
+        ...anchor,
+        point: add(anchor.point, delta),
+        handleIn: move(anchor.handleIn),
+        handleOut: move(anchor.handleOut),
+      })),
+    })),
+  })
+}
+
 function oppositeHandle(anchor: PathAnchor, moved: Vec2, opposite: Vec2 | null): Vec2 | null {
   if (!opposite) return null
   if (anchor.kind === 'symmetric') {

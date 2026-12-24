@@ -10,7 +10,15 @@ import {
   multiplyMatrices,
   type Matrix,
 } from '../model/geometry'
-import type { GradientStop, Paint, SceneNode, Stroke, SvgRect, Transform } from '../model/types'
+import type {
+  GradientStop,
+  Paint,
+  SceneNode,
+  Stroke,
+  SvgRect,
+  Transform,
+  Vec2,
+} from '../model/types'
 import { parseDeclarations, resolveMatchedStyle, type CssRule, type Declarations } from './svg-css'
 import { ARC_ATTRIBUTES, PX, viewportLength } from './svg-arc'
 import type { PreservationContext } from './svg-preserve'
@@ -185,6 +193,8 @@ export interface ImportContext {
   mappedGradients: Set<Element>
   /** Ids of the gradients a node actually references. */
   usedGradients: Set<string>
+  /** The `x` and `y` of each shape that has them, by its layer (`keepOrigins`). */
+  offsets: Map<string, Vec2>
   /** Definition elements to preserve, in source order. */
   definitions: Element[]
   documentIds: Set<string>

@@ -153,8 +153,8 @@ picture`, `large SVGs opened together, one closed while it loads, open whole`.
 - **Model version** (owner decision, 2026-11-27): the JSON starts with
   `"format": "glad-svg"` and `"schema": 1`. The optional `minor` follows them and is
   written only above 0: a file writes the lowest minor its content needs. Minor 1
-  (2026-12-04) adds the gallery `shape` layer (Basic shapes); a file without one stays
-  minor 0. The metadata element uses the namespace
+  (2026-12-04) adds the gallery `shape` layer (Basic shapes), minor 2 (2026-12-24) a
+  layer's `origin` (Source coordinates); a file with neither stays minor 0. The metadata element uses the namespace
   `https://gladoffice.com/ns/svg/1` without a `version` attribute. Pre-Alpha files with
   no `format` and `version: 1` in the JSON or `version="1"` on the element open as schema 1.
   A higher major does not read the model (the reader's `NewerFormatError`, format
@@ -423,9 +423,9 @@ origin only`, `Preview original animation plays the Lottie on the content origin
   a `<circle>`, or was drawn with the Ellipse tool as a circle, is written as `<circle>`
   with `r`; it becomes `<ellipse>` only when its radii differ); a pure move folds into
   `cx`/`cy` or `x`/`y` where nothing else depends on the local coordinates (a kept
-  `<animateTransform>` does; a kept `<animate>` of `cx` or `y` needs the fold, its values
-  being the source's own coordinates: `svg-roundtrip.test.ts` › `an animated coordinate
-stays the shape's own, so the animation moves it where it did`); other
+  `<animateTransform>` does; a layer with an `origin` is written there instead, Source
+  coordinates; `svg-roundtrip.test.ts` › `an animated coordinate stays the shape's own, so
+the animation moves it where it did`); other
   transforms leave out identity parts; default attributes (`opacity="1"`, `rx="0"`, an
   initial `stroke="none"`) are not written, except below a group that sets a stroke, where a
   layer's own initial stroke parts (`stroke-dasharray="none"` too) are written so it does not
@@ -1093,6 +1093,31 @@ opening`).
   take `{"type":"radial","center":{x,y},"radius":n,"focal"?,"stops":[...]}`; a linear
   gradient may say `"type":"linear"` (the old form without `type` stays valid); `svg_read`
   shows a radial paint as `{type:"radial", center, radius, focal?, stops}`.
+- **Source coordinates** (one rule for every paint and reference of an imported layer): a
+  layer's own coordinates start at its shape's 0,0, so the import moves a `<rect>`'s,
+  `<text>`'s or `<image>`'s `x` and `y`, a circle's or ellipse's centre and a `<line>`'s
+  first end into the layer's transform.
+  - What the model holds moves with the shape: a `userSpaceOnUse` gradient is stored in the
+    layer's own coordinates.
+  - What stays as written (a kept `url()` pattern, gradient, clip, mask or filter; a kept
+    animation) is measured where the source put the shape. Such a layer keeps that point as
+    its `origin`: the canvas and every export draw the shape at `origin` and its transform
+    takes it back (`translate(-origin)` last), with its gradients and its filter region
+    there too. An unmoved layer is so written with its source `x` and `y` and no transform; a
+    move, turn or scale carries the reference along, as in a browser. A layer without a kept
+    reference has no `origin`.
+  - Convert to Path writes the `origin` into the `d`, the paints, the transform and the keyed
+    position, and drops it; a boolean's result has none.
+  - An `objectBoundingBox` gradient is mapped on the shape's box; a path's is its curve's own
+    box, whatever way its `d` is written (relative, `H` and `V`, arcs, also with their flags
+    unspaced, `a5 5 0 01-5 5`).
+  - Limit: the region of a filter the model takes over (a blur, a shadow) becomes the
+    editor's own (svg-effects.md, Filters).
+  - Acceptance (`io/svg-source-space.test.ts`, by pixels, each shape with each kind of
+    reference and transform): `the canvas and the saved file draw it as the source does`,
+    `moved, turned and scaled, its paint and references go along`, `a path made from it looks
+the same`, `resized, its paint and references stay where they were`, `the gradient spans the
+path itself`.
 - **Kept paints:** a fill or stroke the model cannot hold (a pattern, an unmapped gradient,
   `context-stroke`, `currentColor`) on the element itself stays verbatim in the layer's kept
   attributes, and the model's paint is none. A layer's own kept stroke paint is a normal

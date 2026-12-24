@@ -88,7 +88,8 @@ describe('importSvg', () => {
       height: 40,
       rx: 4,
       opacity: 0.8,
-      fill: { kind: 'linear-gradient', from: { x: 0, y: 0 }, to: { x: 100, y: 0 } },
+      // in the card's own coordinates, its x and y being 5 6
+      fill: { kind: 'linear-gradient', from: { x: -5, y: -6 }, to: { x: 95, y: -6 } },
       stroke: {
         paint: { kind: 'solid', color: '#123456' },
         width: 3,

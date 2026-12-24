@@ -30,6 +30,8 @@ function tokenizePath(path: string): Array<string | number> | null {
   const tokens: Array<string | number> = []
   const numberPattern = /^[-+]?(?:\d*\.\d+|\d+\.?)(?:[eE][-+]?\d+)?/
   let index = 0
+  // the numbers since an arc's command: its two flags are one digit each, as in `a5 5 0 01-5 5`
+  let arcNumbers = -1
   while (index < path.length) {
     const rest = path.slice(index)
     const separator = rest.match(/^[\s,]+/)
@@ -41,10 +43,12 @@ function tokenizePath(path: string): Array<string | number> | null {
     if (/[a-zA-Z]/.test(command)) {
       if (!(command.toUpperCase() in PATH_ARITY)) return null
       tokens.push(command)
+      arcNumbers = command.toUpperCase() === 'A' ? 0 : -1
       index += 1
       continue
     }
-    const numberMatch = rest.match(numberPattern)
+    const place = arcNumbers >= 0 ? arcNumbers++ % 7 : -1
+    const numberMatch = rest.match(place === 3 || place === 4 ? /^[01]/ : numberPattern)
     if (!numberMatch) return null
     const value = Number(numberMatch[0])
     if (!Number.isFinite(value)) return null
