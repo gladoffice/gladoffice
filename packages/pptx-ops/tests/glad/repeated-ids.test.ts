@@ -56,3 +56,18 @@ it('so is one that several shapes of a group have', async () => {
   expect(r.applied).toBe(false)
   expect(r.failures![0]!.error).toContain('names 2 elements')
 })
+
+it('a text that reads like such an id is only a text', async () => {
+  const { opened, shapes } = await twins()
+  const r = runTxn(opened, {
+    ops: [
+      {
+        op: 'setText',
+        target: { slide: 0, el: shapes[1]!.id },
+        paragraphs: [{ runs: [{ text: 'e_40' }] }],
+      },
+    ],
+  })
+  expect(r.failures ?? []).toEqual([])
+  expect(r.applied).toBe(true)
+})

@@ -10,13 +10,21 @@ import {
 } from '@gladoffice/pptx-engine'
 import { GuidedError, type Op, type OpContext, resolveSlide } from '../ops/registry'
 
+/** the fields that name an element, or a list of them; any other may hold a text that looks like one */
+const NAMES_ELEMENT =
+  /^(?:el|els|ids|from|to|group|elementId|targetId|sourceId|triggerId|groupId|triggerGroupId)$/
+
 /** Every durable id in an op's fields; the ids of a reading (`el_3`) are never repeated */
-const idsIn = (value: unknown): string[] =>
+const idsIn = (value: unknown, names = false): string[] =>
   typeof value === 'string'
-    ? (value.match(/^e_[0-9a-f]+$/) ?? [])
-    : value && typeof value === 'object' && !ArrayBuffer.isView(value)
-      ? Object.values(value).flatMap(idsIn)
+    ? names
+      ? (value.match(/^e_[0-9a-f]+$/) ?? [])
       : []
+    : Array.isArray(value)
+      ? value.flatMap((v) => idsIn(v, names))
+      : value && typeof value === 'object' && !ArrayBuffer.isView(value)
+        ? Object.entries(value).flatMap(([key, v]) => idsIn(v, NAMES_ELEMENT.test(key)))
+        : []
 
 const members = (group: SlideElement): SlideElement[] =>
   group.type === 'group' ? group.children.flatMap((c) => [c, ...members(c)]) : []
@@ -38,7 +46,7 @@ export function refuseRepeatedIds({ group, ...rest }: Op, ctx: OpContext): void 
     )
   }
   const matching = (id: string) => top.filter((x) => matchesElementRef(x, id))
-  for (const id of idsIn(group)) one(id, matching(id))
+  for (const id of idsIn(group, true)) one(id, matching(id))
   const grp = group ? matching(String(group))[0] : undefined
   for (const id of idsIn(fields))
     one(
