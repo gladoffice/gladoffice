@@ -21,6 +21,8 @@ export class PresenterWindow {
   home: WindowState | undefined
   /** the slides filled the other screen, so leaving full screen brings the window back */
   private filled = false
+  /** the app is quitting, which closes every window in this turn */
+  private quitting = false
 
   constructor(
     private readonly main: BrowserWindow,
@@ -65,6 +67,11 @@ export class PresenterWindow {
       this.window = undefined
       if (!this.filled) this.back()
     })
+    // the main window may still ask about unsaved changes, and Cancel goes on with the show;
+    // when it closes, this one goes with it
+    window.on('close', (event) => {
+      if (this.quitting && !this.main.isDestroyed()) event.preventDefault()
+    })
     window.webContents.on('will-navigate', (event) => event.preventDefault())
     window.show()
   }
@@ -104,6 +111,12 @@ export class PresenterWindow {
     const here = this.screen.getDisplayMatching(this.main.getBounds())
     const others = this.screen.getAllDisplays().filter(({ id }) => id !== here.id)
     return others.find((display) => display.internal === internal) ?? others[0]
+  }
+
+  /** the app was asked to quit (Cmd+Q) */
+  beforeQuit(): void {
+    this.quitting = true
+    setImmediate(() => (this.quitting = false))
   }
 
   /** the main window or its page is gone */
