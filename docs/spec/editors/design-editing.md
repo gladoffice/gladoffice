@@ -31,7 +31,7 @@ Part of [editors.md](../editors.md).
   pages. In the show a click follows it as the keys would (`data-link-show` on the node), with
   the fly-through's jump animation where the deck has a fly-through (docs/spec/fly-through.md, 11.1).
   PowerPoint: `ppaction://hlinkshowjump?jump=firstslide|lastslide|nextslide|previousslide`
-  both ways (element and run; `lastslideviewed` and `endshow` stay an import notice) and a
+  both ways (element and run) and a
   chosen slide as `ppaction://hlinksldjump` as before. HTML export of a deck: the four are
   in-page anchors the deck runtime turns into its own moves (`#first`, `#last`, `#next`,
   `#previous`; a fly-through deck flies, 5); a website page has no slide steps (the four are
@@ -42,8 +42,19 @@ Part of [editors.md](../editors.md).
 slide in a deck` (`toolbar/LinkPopover.test.ts`), `a slide-step link in the show goes
 where the keys would` (`dialogs/PresentMode.controls.test.ts`), `an exported deck follows a
 slide-step link` (`export/html`).
+  PowerPoint's **Last Slide Viewed** and **End Show** links (2026-12-24) are two more steps,
+  `last-viewed` and `end` (`SHOW_STEPS`; `lastslideviewed` and `endshow` both ways). In the
+  show and the presenter view the first goes to the slide shown before this one (nothing on the
+  first slide shown), the second ends the show; an exported deck's page cannot close, so there
+  End Show leaves full screen. The popover shows them only for a link that is one already.
+  Acceptance: `End Show and Last Slide Viewed links come in and are saved back`
+  (`packages/pptx-artboard`), `a Last Slide Viewed link goes back to the slide before, an End
+Show link ends the show` (`dialogs/PresentMode.controls.test.ts`), `Last Slide Viewed and End
+Show links work in the presenter window` (`dialogs/PresenterView.controls.test.ts`), `an
+exported deck follows Last Slide Viewed and End Show links` (`export/html`), `the Link popover
+names an End Show link a PowerPoint file brought` (`toolbar/LinkPopover.test.ts`).
   **Templates:** an element of a presentation template (a deck) may carry `{ "show": <step> }`
-  with exactly one of the four steps and no other key (`page`, `url`, `element` and
+  with exactly one of the four steps above and no other key (`page`, `url`, `element` and
   `transition` are not allowed with it); a website, a mobile app and every other non-deck
   template may not (a website page has no slide steps, above). The template validator
   (`template-rules/validate-rules.mjs`, with its own list of the four steps) checks this.

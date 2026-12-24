@@ -534,10 +534,10 @@ Element links come from `getElementLink(opened, slideIndex, elementId)`
 
 - `{kind:'url'}` → `{ url }`, kept only if `safeLinkUrl` (A/utils/links.ts) accepts it;
 - `{kind:'slide', slideIndex}` → `{ page: pages[slideIndex].id }`;
-- `{kind:'action'}` `firstslide`, `lastslide`, `nextslide`, `previousslide` → `{ show:
-'first' | 'last' | 'next' | 'previous' }` (a run: `href` `show:<step>`), written back as
-  the same action (editors/design-editing.md, Slide links); `lastslideviewed`, `endshow` →
-  (c) info.
+- `{kind:'action'}` `firstslide`, `lastslide`, `nextslide`, `previousslide`,
+  `lastslideviewed`, `endshow` → `{ show: 'first' | 'last' | 'next' | 'previous' |
+'last-viewed' | 'end' }` (a run: `href` `show:<step>`), written back as the same action
+  (src/show-links.ts; editors/design-editing.md, Slide links).
 
 ## Model extensions (class b)
 

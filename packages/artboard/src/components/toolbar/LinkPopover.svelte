@@ -28,15 +28,21 @@
     ranged && range ? rangeStyle(ranged, range.start, range.end).href : undefined,
   )
   const link = $derived<CanvasElement['link']>(ranged ? hrefLink(runHref) : els[0].link)
-  /** a deck's slide steps (docs/spec/editors/design-editing.md, Slide links) */
-  const steps = $derived(editor.doc.kind === 'deck' ? SLIDE_STEPS : [])
   const STEP_LABELS = {
     first: 'First slide',
     last: 'Last slide',
     next: 'Next slide',
     previous: 'Previous slide',
+    'last-viewed': 'Last Viewed',
+    end: 'End Show',
   } as const satisfies Record<SlideStep, MessageKey>
   const target = $derived(linkTarget({ pages }, link))
+  /** a deck's slide steps (docs/spec/editors/design-editing.md, Slide links), and the link's own */
+  const steps = $derived(
+    editor.doc.kind === 'deck'
+      ? new Set<SlideStep>([...SLIDE_STEPS, ...(target?.kind === 'show' ? [target.step] : [])])
+      : [],
+  )
   // a page's sections, which a link can scroll to (docs/spec/motion.md, 9.11, In-page links)
   const linkedPage = $derived(target?.kind === 'page' ? pages[target.index] : undefined)
   const sections = $derived(
@@ -112,7 +118,7 @@
               : ''}
           options={[
             { value: '', label: '—' },
-            ...steps.map((step) => ({ value: `show:${step}`, label: t(STEP_LABELS[step]) })),
+            ...[...steps].map((step) => ({ value: `show:${step}`, label: t(STEP_LABELS[step]) })),
             ...pages.map((p, i) => ({
               value: p.id,
               label: `${t('Page {n}', { n: i + 1 })}${p.name ? ` · ${p.name}` : ''}`,
