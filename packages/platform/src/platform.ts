@@ -507,24 +507,25 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     expected?: readonly Uint8Array[],
   ): Promise<Map<string, Uint8Array> | undefined> {
     await ensureWritable(handle)
+    const guard = await import('./write-guard')
+    const fault = (error: unknown) => {
+      throw guard.diskFault(handle.name, error)
+    }
     // a package folder: only the entries that changed are written; its entries as it holds
     // them now come back
     if (isDirectoryHandle(handle)) {
       if (expected) await (await import('./folder-changes')).assertFolderUnchanged(handle, expected)
-      return (await import('./package-folder')).writeFolderHandle(handle, bytes)
+      return (await import('./package-folder')).writeFolderHandle(handle, bytes).catch(fault)
     }
     // no file is written over an audio project of a newer version, in any format
     // (gladaudio.md, Versions): only its project.json is read, by ranges
-    const guard = await import('./write-guard')
     await guard.assertWritableTarget({
       kind: 'file',
       name: handle.name,
       open: () => openTarget(handle, guard.blobReader, own),
       expected,
     })
-    const writer = await handle.createWritable().catch((error: unknown) => {
-      throw guard.folderMissing(handle.name, error)
-    })
+    const writer = await handle.createWritable().catch(fault)
     try {
       await writer.write(bytes as Uint8Array<ArrayBuffer>)
       await writer.close()
@@ -535,7 +536,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       } catch (abortError) {
         console.error('GladOffice could not abort an incomplete save', abortError)
       }
-      throw error
+      fault(error)
     }
   }
 
