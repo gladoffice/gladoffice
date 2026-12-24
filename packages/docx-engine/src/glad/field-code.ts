@@ -75,7 +75,12 @@ export const MARKER = { text: '', xeTerm: '' }
 export function emptyField(instr: string, nodes: XNode[], cached: Run[]): Run | null {
   if (!/^\s*SET\b/.test(instr) && cached.some((r) => r.text || r.image || r.math)) return null
   const simple = nameOf(nodes[0]!) === 'w:fldSimple'
-  if (!simple && (SHOWN_WITHOUT_RESULT.test(instr) || !codeOf(nodes, true))) return null
+  return !simple && SHOWN_WITHOUT_RESULT.test(instr) ? null : wholeField(instr, nodes)
+}
+
+/** a field as one marker written back as read; null for one begun in another paragraph */
+export function wholeField(instr: string, nodes: XNode[]): Run | null {
+  if (nameOf(nodes[0]!) !== 'w:fldSimple' && !codeOf(nodes, true)) return null
   const fldXml = nodes.map(serializeXNode).join('')
   return { ...MARKER, instrField: instr.trim(), fldXml }
 }

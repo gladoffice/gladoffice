@@ -425,8 +425,13 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   part at its start. A `w:fldSimple` (but REF and XE) is written
   back as a `w:fldSimple` with its other attributes (`w:fldLock`). A rewritten paragraph or
   cell paragraph also keeps, with their ids, the comment markers of comments no run holds (a
-  range over paragraphs or cells, a range around no text) and the unmodeled fields without a
-  result: starts after its properties, ends and fields at its end, as bookmarks; comment
+  range over paragraphs or cells, a range around no text), its bookmarks, its empty content
+  controls and its part of a field begun in an earlier paragraph: starts after its properties,
+  ends at its end. What to put back is found by comparing the original paragraph with the one
+  written, never by a list of what the reader leaves out (decision, 2026-12-24: such a list
+  took a field the reader had begun to keep for lost, and each save wrote it once more). A field
+  without a result is none of these: the reader keeps each one in its place (Fields without a
+  result). Comment
   markers between a cell's paragraphs are kept as bookmark markers are. A comment has one
   start (its first), end and reference (its last) in the saved body, so Enter inside its text
   writes it once, and a range left without its start or end is not written. A comment the
@@ -435,8 +440,7 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   as a field (its target and tooltip), not as a `w:hyperlink`; a comment the file anchors by
   its reference alone (no range markers anywhere, as LibreOffice writes) is written back
   with its reference alone, never given a range. Limits until Beta's strict writer: a comment range kept
-  this way covers the whole paragraph; a field without a result moves to the end of its
-  paragraph, and one inside a tracked change or a link is not kept; a field's result runs
+  this way covers the whole paragraph; a field's result runs
   after the first take its format; a comment the user keeps after deleting all its text stays
   at that paragraph; a table row written again whole (a paragraph format changed in a cell), a
   nested table and a text box paragraph keep neither (the guard refuses where a field goes);
@@ -563,13 +567,19 @@ bytes written. Keywords are read case-insensitively (`eq` is EQ).
 - **Per part, as multisets.** For the main part and every other XML part holding field
   markup (headers, footers, footnotes, endnotes, comments), each field is counted by its
   instruction (white space collapsed outside quotes) and lock. A save refuses when a part of that name holds
-  fewer of any of them than the file's did. More (a field copied or made) never refuses. No
+  fewer of any of them than the file's did. No
   block, row or note mapping, and no layout comparison.
 - **What the document holds.** At the save the check also compares the codes of the fields the
   body of the document holds then, a field with a result once for its id, with the codes in the
   written body: a code the file had, written fewer times than the document holds it, refuses. So
   a field the user deleted is no refusal and a lost one is. Merge fields inside a rule's own code
   are left out of the comparison, and so is a form field, whose box is its text.
+- **Written too often.** A code the file had, written into the body more often than before by
+  more than the document gained of it since it was opened, refuses too. The document is counted by
+  paragraph (each half of a result split with Enter is a field) and both as opened and as saved,
+  only when there is such a code. A document that gained a block, a box's field or an equation
+  number, which may hold fields the count does not see, is not checked for this; XE, TA, TC, TOC,
+  EQ and links are left out, as the document holds them as marks, links and equations.
 - **Fast path.** A part whose text holds none of `fldChar`, `fldSimple` or `instrText` is not
   read further; a file with none of them is not compared at all, bytes written as read are
   not unpacked, and a part written byte for byte as read is passed over.
@@ -602,6 +612,10 @@ CLI exits with a conversion error naming the part and the field. Bookmarks and c
 are not checked here (the corpus counts them). Keeping every marker and field exactly in
 place is Beta's strict writer (TODO.md).
 
+`apps/docs/tests/field-count.test.ts` (`five edits and saves write every field once`): every field
+code Word knows, without a result and with one, in the body, a cell, a text box, a header and a
+note; each paragraph that can be typed in is typed in five times, saved and opened again.
+
 `apps/docs/tests/field-guard.test.ts`:
 
 - `reads formulas, captions, IF, form fields and locked fields, under any prefix`
@@ -627,6 +641,8 @@ keeps that mark` (`apps/web/tests/workspace-recovery.test.ts`)
 - `a new table with a field in each of two cells saves`
 - `a plain row deleted above a total row, its formula kept, saves`
 - `notes renumbered, a MERGEFIELD kept in its note, save`
+- `a field %s the writer writes twice refuses` (in the body, in a table cell, without a result)
+- `a field the person copies, or whose result Enter splits, saves`
 - `a field lost in one place and the same written twice elsewhere passes (a known limit)`
 - `a link to a bookmark, its paragraph centred, saves as the field`
 - `a lowercase equation in a table cell, its paragraph centred, saves`

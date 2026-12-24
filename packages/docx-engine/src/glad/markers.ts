@@ -2,59 +2,22 @@
 // The markup of an original paragraph that no run of the model holds, for a rewrite of it
 // (docs/spec/docs-source-roundtrip.md, Writer hygiene).
 import { xmlSegments } from '../generate'
-import {
-  CITATION_FIELD_RE,
-  convertibleHyperlink,
-  FORMULA_FIELD_RE,
-  MERGE_CONTROL_FIELD_RE,
-  SIMPLE_INLINE_FIELD_RE,
-} from '../parse-props'
+import { convertibleHyperlink, SIMPLE_INLINE_FIELD_RE } from '../parse-props'
 import { decodeEntities } from '../parse-xml-text'
 import { PLUGIN_CITATION_FIELD_RE } from './citation-fields'
-
-/**
- * The bookmark starts and ends of an original paragraph, as they are (a text box's are the
- * box's), for a rewrite of it: its ids stay, so a bookmark that ends in another paragraph
- * stays paired. A start whose name `keep` refuses goes, with its end here.
- */
-export function bookmarkMarkers(pXml: string, keep: (name: string) => boolean = () => true) {
-  const own = pXml.replace(TEXTBOX_RE, '')
-  const dropped = new Set<string>()
-  const names = new Set<string>()
-  let starts = ''
-  let ends = ''
-  for (const [xml, kind] of own.matchAll(/<w:bookmark(Start|End)\b[^>]*\/>/g)) {
-    const id = /\bw:id=(["'])(.*?)\1/.exec(xml)?.[2] ?? ''
-    if (kind === 'End') {
-      if (!dropped.has(id)) ends += xml
-      continue
-    }
-    const name = decodeEntities(/\bw:name=(["'])(.*?)\1/.exec(xml)?.[2] ?? '')
-    if (keep(name)) {
-      names.add(name)
-      starts += xml
-    } else dropped.add(id)
-  }
-  return { starts, ends, names }
-}
 
 const TEXTBOX_RE = /<w:txbxContent\b[\s\S]*?<\/w:txbxContent>/g
 // a reference is a run of its own: only its properties beside it, never past its run's end
 export const COMMENT_MARKER_RE =
   /<w:commentRange(Start|End)\b[^>]*?(?:\/>|>\s*<\/w:commentRange(?:Start|End)>)|<w:r\b[^>]*>\s*(?:<w:rPr\b[^>]*\/>|<w:rPr\b[^>]*>(?:(?!<\/w:r>)[\s\S])*?<\/w:rPr>)?\s*<w:comment(Reference)\b[^>]*\/>\s*<\/w:r>/g
 const FIELD_TOKEN_RE =
-  /<w:fldChar\b[^>]*?\bw:fldCharType=["'](begin|separate|end)["'][^>]*>|<w:instrText\b[^>]*>([\s\S]*?)<\/w:instrText>/g
-// what the reader turns into a run or a link whatever its result (extractRuns); it drops
-// any other field whose result shows nothing
+  /<w:(?:fldChar\b[^>]*?\bw:fldCharType=["'](begin|separate|end)["']|(?:instrText|delInstrText)\b)[^>]*>/g
+// what the reader turns into a run or a link whatever its result (extractRuns)
 const MODELED_FIELD_RE = /^\s*(?:XE|TA|TC|REF|MERGEFIELD|STYLEREF|FORMCHECKBOX|FORMDROPDOWN|EQ)\b/i
-const SHOWN_RE = /<w:t\b[^>]*>[^<]|<w:(?:tab|br|cr|sym|noBreakHyphen|softHyphen|ptab)\b/
-const WRAPPER_RE =
-  /<(\/?)w:(?:ins|del|hyperlink|smartTag|sdt|customXml|fldSimple|moveFrom|moveTo)(?=[\s>/])[^>]*?(\/?)>/g
+const BOOKMARK_RE = /<w:bookmark(Start|End)\b[^>]*\/>/g
 const idOf = (xml: string) => /\bw:id=(["'])(.*?)\1/.exec(xml)?.[2] ?? ''
-
-/** `kind:id` of every comment marker of `xml` */
-export const commentKeys = (xml: string) =>
-  new Set([...xml.matchAll(COMMENT_MARKER_RE)].map((m) => `${m[1] ?? m[2]}:${idOf(m[0])}`))
+const nameOf = (xml: string) => decodeEntities(/\bw:name=(["'])(.*?)\1/.exec(xml)?.[2] ?? '')
+const commentKey = (m: RegExpMatchArray) => `${m[1] ?? m[2]}:${idOf(m[0])}`
 
 /** whether the reader turns a field with instruction `instr` into something of its own */
 export const modeledField = (instr: string) =>
@@ -63,77 +26,68 @@ export const modeledField = (instr: string) =>
   SIMPLE_INLINE_FIELD_RE.test(instr) ||
   PLUGIN_CITATION_FIELD_RE.test(instr)
 
-/** whether the reader makes a run of a field without a result (a mail-merge rule, a formula) */
-const readWithoutResult = (instr: string, nested: boolean) =>
-  modeledField(instr) ||
-  !instr.trim() ||
-  CITATION_FIELD_RE.test(instr) ||
-  (nested
-    ? /^\s*(?:IF|SKIPIF|NEXTIF)\b/.test(instr)
-    : MERGE_CONTROL_FIELD_RE.test(instr) || FORMULA_FIELD_RE.test(instr))
-
-/** the outermost complex fields of `xml` the reader drops: an unmodeled instruction whose
- * result shows nothing, not inside or across a revision or link (not ours to move); and the
- * runs of a field begun in an earlier paragraph, which the reader skips: its code and
- * separate (`code`, for the paragraph's start) and its end (with `out`, for its end) */
-function droppedFields(xml: string) {
-  const wrappers = [...xml.matchAll(WRAPPER_RE)]
-  const openAt = (at: number) =>
-    wrappers.reduce((n, w) => n + (w.index >= at || w[2] ? 0 : w[1] ? -1 : 1), 0)
-  const runStart = (at: number) =>
-    Math.max(xml.lastIndexOf('<w:r>', at), xml.lastIndexOf('<w:r ', at))
-  let out = ''
-  let code = ''
-  let closes = ''
+/** the runs of a field begun in an earlier paragraph, which hold no text of this one: its code
+ * and separate, and its end */
+function strayFieldRuns(xml: string) {
+  const code: string[] = []
+  const ends: string[] = []
   let depth = 0
-  let start = 0
-  let instr = ''
   for (const m of xml.matchAll(FIELD_TOKEN_RE)) {
-    // code, separate or end of a field begun in an earlier paragraph
-    const at = depth === 0 ? runStart(m.index) : -1
-    const run = at >= 0 && !openAt(at) ? xml.slice(at, xml.indexOf('</w:r>', m.index) + 6) : ''
-    if (!m[1]) {
-      if (depth === 1) instr += decodeEntities(m[2] ?? '')
-      code += run
-    } else if (m[1] === 'separate' && depth === 0) {
-      code += run
-    } else if (m[1] === 'end' && depth === 0) {
-      closes += run
-    } else if (m[1] === 'begin') {
-      if (depth++ > 0) continue
-      start = runStart(m.index)
-      instr = ''
-    } else if (m[1] === 'end' && depth > 0 && --depth === 0) {
-      const end = xml.indexOf('</w:r>', m.index) + '</w:r>'.length
-      const span = xml.slice(start, end)
-      if (
-        start >= 0 &&
-        !readWithoutResult(instr, /["']begin["'][\s\S]*["']begin["']/.test(span)) &&
-        !SHOWN_RE.test(span) &&
-        !openAt(start) &&
-        !openAt(end)
-      )
-        out += span
+    if (m[1] === 'begin') depth++
+    else if (depth > 0) depth -= m[1] === 'end' ? 1 : 0
+    else {
+      const at = Math.max(xml.lastIndexOf('<w:r>', m.index), xml.lastIndexOf('<w:r ', m.index))
+      const run = xml.slice(at, xml.indexOf('</w:r>', m.index) + '</w:r>'.length)
+      const to = m[1] === 'end' ? ends : code
+      if (at >= 0 && to.at(-1) !== run) to.push(run)
     }
   }
-  return { out: out + closes, code }
+  return { code, ends }
 }
 
+const countOf = (xml: string, part: string) => xml.split(part).length - 1
+/** the ends of the fields `xml` ends without beginning them, less those it begins only */
+const endsOver = (xml: string) =>
+  [...xml.matchAll(FIELD_TOKEN_RE)].reduce(
+    (n, m) => n + (m[1] === 'end' ? 1 : m[1] === 'begin' ? -1 : 0),
+    0,
+  )
+
+export type Markers = { starts: string; ends: string; nested?: { id: string; xml: string }[] }
+
 /**
- * What a rewrite of an original paragraph (`original`) does not write of it: the markers of
- * a comment no run of the model holds (`carried`: a range over paragraphs or cells, or around
- * no text) and not written (`written`, commentKeys), and the fields the reader drops. The
- * starts go after the rewrite's properties, the ends at its end (withMarkers).
+ * What an original paragraph holds beside its runs and its rewrite `written` (the paragraph, or
+ * the cell it is in: `whole`, as it was) does not: found by comparing the two, never by what the
+ * reader or the writer should have done with it. What the document says goes first: `names`, the
+ * bookmarks it still holds here, and `carried`, the comments some run holds. Ids stay, so a
+ * range that ends in another paragraph stays paired. The starts go after the rewrite's
+ * properties, the ends at its end (withMarkers).
  */
 export function lostMarkers(
   original: string,
-  written: ReadonlySet<string>,
-  carried: ReadonlySet<string>,
-) {
-  if (!/<w:comment|<w:fldChar|<w:instrText|<w:sdt[\s>]/.test(original))
-    return { starts: '', ends: '' }
+  written: string,
+  held: { names?: ReadonlySet<string>; carried?: ReadonlySet<string>; whole?: string } = {},
+): Markers {
+  const { names, carried, whole = original } = held
   const own = original.replace(TEXTBOX_RE, '')
-  let starts = ''
+  const out = written.replace(TEXTBOX_RE, '')
+  const stray = strayFieldRuns(own)
+  let starts = stray.code.filter((run) => countOf(out, run) < countOf(whole, run)).join('')
+  let ends = stray.ends.slice(0, Math.max(0, endsOver(whole) - endsOver(out))).join('')
+
+  const has = new Set<string>()
+  for (const [xml, kind] of out.matchAll(BOOKMARK_RE))
+    has.add(`${kind}:${idOf(xml)}`).add(`Name:${nameOf(xml)}`)
+  const dropped = new Set<string>()
+  for (const [xml, kind] of own.matchAll(BOOKMARK_RE)) {
+    const id = idOf(xml)
+    const name = nameOf(xml)
+    if (kind === 'End') {
+      if (!dropped.has(id) && !has.has(`End:${id}`)) ends += xml
+    } else if (!has.has(`Name:${name}`) && (names?.has(name) ?? true)) starts += xml
+    else if (!has.has(`Start:${id}`)) dropped.add(id)
+  }
+
   // a control with nothing in it (or only such controls) holds no run to carry it: it goes to
   // the end of the paragraph, or of the control it was nested in
   const controls: { start: number; end: number; parent?: number }[] = []
@@ -153,11 +107,10 @@ export function lostMarkers(
         '',
       )
       .replace(/<\/?w:sdt(?:Content)?(?:\s[^>]*)?\/?>|\s/g, '')
-  let ends = ''
   const nested: { id: string; xml: string }[] = []
   for (const c of controls) {
     const parent = c.parent === undefined ? undefined : controls[c.parent]!
-    if (!holdsNothing(c) || (parent && holdsNothing(parent))) continue
+    if (!holdsNothing(c) || (parent && holdsNothing(parent)) || out.includes(xmlOf(c))) continue
     if (!parent) ends += xmlOf(c)
     else {
       const id = /^<w:sdt\b[^>]*>\s*<w:sdtPr>(?:(?!<\/w:sdtPr>)[\s\S])*?<w:id w:val="([^"]*)"/.exec(
@@ -166,17 +119,15 @@ export function lostMarkers(
       if (id !== undefined) nested.push({ id, xml: xmlOf(c) })
     }
   }
+
+  const comments = new Set([...written.matchAll(COMMENT_MARKER_RE)].map(commentKey))
   for (const m of own.matchAll(COMMENT_MARKER_RE)) {
-    const id = idOf(m[0])
-    if (carried.has(id) || written.has(`${m[1] ?? m[2]}:${id}`)) continue
+    if (carried?.has(idOf(m[0])) || comments.has(commentKey(m))) continue
     if (m[1] === 'Start') starts += m[0]
     else ends += m[0]
   }
-  const fields = droppedFields(own)
-  return { starts: fields.code + starts, ends: fields.out + ends, nested }
+  return { starts, ends, nested }
 }
-
-export type Markers = { starts: string; ends: string; nested?: { id: string; xml: string }[] }
 
 /**
  * a paragraph with `starts` after its properties, `ends` at its end and each `nested` at the
@@ -217,11 +168,10 @@ function oneMarkerPerComment(xml: string): string {
   const all = [...xml.matchAll(COMMENT_MARKER_RE)].filter(
     (m) => !fallbacks.some((f) => m.index > f.index && m.index < f.index + f[0].length),
   )
-  const keyOf = (m: RegExpMatchArray) => `${m[1] ?? m[2]}:${/\bw:id=(["'])(.*?)\1/.exec(m[0])?.[2]}`
   // the first start, the last end and reference of each comment
   const kept = new Map<string, number>()
   all.forEach((m, i) => {
-    if (!m[1]?.startsWith('Start') || !kept.has(keyOf(m))) kept.set(keyOf(m), i)
+    if (!m[1]?.startsWith('Start') || !kept.has(commentKey(m))) kept.set(commentKey(m), i)
   })
   // a range missing one of its ends (paragraphs joined) goes; its reference stays
   const unpaired = (key: string) =>
@@ -230,7 +180,7 @@ function oneMarkerPerComment(xml: string): string {
   let out = ''
   let cursor = 0
   all.forEach((m, i) => {
-    if (kept.get(keyOf(m)) === i && !unpaired(keyOf(m))) return
+    if (kept.get(commentKey(m)) === i && !unpaired(commentKey(m))) return
     out += xml.slice(cursor, m.index)
     cursor = m.index + m[0].length
   })

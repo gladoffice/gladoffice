@@ -118,6 +118,7 @@ const partAfter = (bytes: Uint8Array, path: string, edit: (xml: string) => strin
   files[path] = strToU8(edit(strFromU8(files[path]!)))
   return zipSync(files)
 }
+const NAME_END = '<w:r><w:fldChar w:fldCharType="end"/></w:r>'
 const refusal = { code: 'paragraph-markup-kept' }
 
 describe('the fields the editor does not model', () => {
@@ -310,7 +311,6 @@ describe('the recovery copy', () => {
           saveBlocks: plan.saveBlocks,
           options: {},
           pmJson,
-          heldFields: [],
           chartPatches: [],
           recovery,
         })
@@ -402,6 +402,38 @@ describe('edits that keep every field save (review round 3)', () => {
       notesXml({ '1': run('New'), '2': merge, '3': run('Plain') }),
     )
     expect(() => checkFields(source, written, [])).not.toThrow()
+  })
+
+  const NAME = field('MERGEFIELD Name', 'Ann')
+  const twice = finisher((xml) => xml.replace(NAME_END, `${NAME_END}${NAME}`))
+  it.each([
+    ['in the body', `<w:p>${run('Dear ')}${NAME}</w:p>`],
+    ['in a table cell', table([[`${run('Dear ')}${NAME}`, run('x')]])],
+    [
+      'without a result',
+      `<w:p>${run('Dear ')}${field('MERGEFIELD Name', '').replace(run(''), '')}</w:p>`,
+    ],
+  ])('a field %s the writer writes twice refuses', async (_name, body) => {
+    const outcome = await editAndSave(
+      body,
+      (e) => void e.commands.insertContentAt(after(e, 'Dear'), '!'),
+      twice,
+    )
+    expect(outcome.refused).toBe('word/document.xml: MERGEFIELD Name')
+  })
+
+  it('a field the person copies, or whose result Enter splits, saves', async () => {
+    const body = `<w:p>${run('Dear ')}${NAME}</w:p>${table([[NAME, run('x')]])}`
+    const copied = await editAndSave(body, (e) => {
+      const { doc, tr } = e.state
+      e.view.dispatch(tr.insert(doc.content.size, doc.child(0)))
+    })
+    expect(unmodeledFields(saved(copied).xml, 'all')).toHaveLength(3)
+    const split = await editAndSave(body, (e) => {
+      e.commands.setTextSelection(after(e, 'Ann', 2))
+      e.commands.splitBlock()
+    })
+    expect(unmodeledFields(saved(split).xml, 'all')).toHaveLength(3)
   })
 
   it('a field lost in one place and the same written twice elsewhere passes (a known limit)', async () => {
