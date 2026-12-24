@@ -40,6 +40,8 @@ export interface DocsHost extends EditorCapabilities {
   requestNew(): void
   /** View › New Window: the current document again, in another tab. */
   openCopy(): Promise<void>
+  /** An export runs, in words, or ended (null): closing the tab would stop it. */
+  onBusy?(message: string | null): void
   /** Hand a finished file to the shell's export; false when the user cancelled. */
   exportFile(file: ExportedFile): Promise<boolean>
   pickComparisonFile(): Promise<ComparisonFile | null>

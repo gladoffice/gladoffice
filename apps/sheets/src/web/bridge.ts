@@ -623,14 +623,19 @@ export async function createSheetsBridge(
     },
     captureScreenSource: captureDisplayFrame,
     exportPdf: async (request: WorkbookExportPdfRequest) => {
-      const { bytes, substituted } = await renderPdf(request)
-      return (await saveExport(request.fileName, bytes, 'application/pdf'))
-        ? {
-            canceled: false as const,
-            path: request.fileName,
-            ...(substituted.length ? { substitutedFonts: substituted } : {}),
-          }
-        : { canceled: true as const }
+      context.onBusy?.(t('appPdfRendering'))
+      try {
+        const { bytes, substituted } = await renderPdf(request)
+        return (await saveExport(request.fileName, bytes, 'application/pdf'))
+          ? {
+              canceled: false as const,
+              path: request.fileName,
+              ...(substituted.length ? { substitutedFonts: substituted } : {}),
+            }
+          : { canceled: true as const }
+      } finally {
+        context.onBusy?.(null)
+      }
     },
     printWorkbook: async (request: WorkbookExportPdfRequest) => {
       // The browser does not say whether the dialog printed or was closed.

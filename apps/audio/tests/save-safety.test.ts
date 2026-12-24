@@ -171,21 +171,66 @@ describe('saves that must not be lost', () => {
     expect(ui.ctx.exportFile).not.toHaveBeenCalled()
   })
 
+  it('a microphone that disappears ends the recording and keeps the take', async () => {
+    stubMicrophone()
+    const onBusy = vi.fn()
+    await open(soundFile([ramp(1), ramp(1)]), { onBusy })
+    click('toolbar.record')
+    await vi.waitFor(() => expect(onBusy).toHaveBeenCalledWith('Recording…'))
+    // the headset disconnects: the browser stops the recorder itself
+    ui.recorder!.stop()
+    await vi.waitFor(() => expect(ui.host.querySelectorAll('.au-track')).toHaveLength(2))
+    expect(ui.host.querySelector('meter')).toBeNull()
+    expect(onBusy).toHaveBeenLastCalledWith(null)
+    // Record starts a new take
+    click('toolbar.record')
+    await vi.waitFor(() => expect(onBusy).toHaveBeenLastCalledWith('Recording…'))
+    click('toolbar.record')
+    await vi.waitFor(() => expect(ui.host.querySelectorAll('.au-track')).toHaveLength(3))
+  })
+
+  it.each(['MediaRecorder', 'AudioContext'])(
+    'a recording that cannot start releases the microphone (%s)',
+    async (broken) => {
+      const released = stubMicrophone()
+      const onBusy = vi.fn()
+      await open(soundFile([ramp(1), ramp(1)]), { onBusy })
+      vi.stubGlobal(broken, function () {
+        throw new DOMException('refused', 'NotSupportedError')
+      })
+      click('toolbar.record')
+      await vi.waitFor(() => expect(released).toHaveBeenCalledOnce())
+      flushSync()
+      expect(ui.host.querySelector('[role="alert"]')).not.toBeNull()
+      expect(onBusy).not.toHaveBeenCalled()
+    },
+  )
+
   it('a take that does not decode is offered as a download', async () => {
     const take = Uint8Array.of(1, 2, 3, 4, 5)
     stubMicrophone(take)
     const onBusy = vi.fn()
     await open(soundFile([ramp(1), ramp(1)]), { onBusy })
+    let saved = (_: boolean) => {}
+    vi.mocked(ui.ctx.exportFile).mockReturnValueOnce(new Promise((done) => (saved = done)))
     click('toolbar.record')
     await vi.waitFor(() => expect(onBusy).toHaveBeenCalledWith('Recording…'))
     click('toolbar.record')
     await vi.waitFor(() => expect(ui.ctx.exportFile).toHaveBeenCalled())
     flushSync()
+    expect(ui.host.querySelector('[role="alert"]')?.textContent).toContain('damaged')
+    // until the take is saved the tab is busy and Record waits
+    const record = ui.host.querySelector('[data-command="toolbar.record"]')!
+    expect(record.getAttribute('aria-disabled')).toBe('true')
+    click('toolbar.record')
+    expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalledOnce()
+    expect(onBusy).toHaveBeenLastCalledWith('Recording…')
+    saved(true)
+    await vi.waitFor(() => expect(record.getAttribute('aria-disabled')).toBeNull())
     const [kept] = vi.mocked(ui.ctx.exportFile).mock.calls[0]!
     expect(kept).toMatchObject({ name: 'Recording 1.wav', mimeType: 'audio/wav', bytes: take })
     expect(onBusy).toHaveBeenLastCalledWith(null)
     expect(ui.host.querySelectorAll('.au-track')).toHaveLength(1)
-    expect(ui.host.querySelector('[role="alert"]')?.textContent).toContain('damaged')
     // the take is lost if it cannot be saved either: said, never silent
     vi.mocked(ui.ctx.exportFile).mockRejectedValueOnce(new Error('The disk is full'))
     click('toolbar.record')

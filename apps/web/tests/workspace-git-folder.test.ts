@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // Git folders through the shell's real save, restore and stop (docs/spec/git-folder.md).
+import { zipSync } from 'fflate'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { isInputError } from '@gladoffice/platform/error-report'
 import type {
@@ -341,6 +342,26 @@ it("a package's other form reopens the tab outside a git folder, never in one", 
   f.folders.clear()
   expect(await workspace.saveAsReopens(tab, 'glad')).toBe(true)
   expect(await workspace.saveAsReopens(tab, 'pptx')).toBe(false)
+})
+
+it('an AI edit of a signed file makes no version, and opens no save picker, until the user saved it', async () => {
+  const signed = zipSync({ '_xmlsignatures/origin.sigs': new Uint8Array() })
+  const tab = await mounted('slides', { ...source, name: 'Deck.pptx', bytes: signed })
+  tab.dirty = true
+  const options = { agent: true, message: 'AI: change the title' }
+  expect(await workspace.saveTab(tab, false, options)).toBe(false)
+  expect(f.files.save).not.toHaveBeenCalled()
+  expect(tab.dirty).toBe(true)
+  // the user's Save writes it without the signature; from then on each AI edit is a version
+  expect(await workspace.saveTab(tab)).toBe(true)
+  tab.dirty = true
+  expect(await workspace.saveTab(tab, false, options)).toBe(true)
+  await settle()
+  expect(f.git.commit).toHaveBeenLastCalledWith(
+    '/work/report',
+    'AI: change the title',
+    expect.anything(),
+  )
 })
 
 it("a conversion that ends as a copy keeps the source tab's pending git edits", async () => {

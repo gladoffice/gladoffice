@@ -15,7 +15,7 @@ import {
   effectsOf,
   type TextElement,
 } from '@gladoffice/artboard/model'
-import { getSlideAnimations, openPptx } from '@gladoffice/pptx-engine'
+import { elementSpid, getSlideAnimations, openPptx } from '@gladoffice/pptx-engine'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { exportPptx, importPptx, savePptxOnto, type PptxBase } from '../src/index'
 import { ANIMATION_EFFECTS, MEDIA_EFFECTS } from '@gladoffice/artboard/animation/effects'
@@ -689,6 +689,63 @@ describe('batch 4 in PowerPoint (docs/spec/motion.md, 9.14)', () => {
     expect(result.notice.map((n) => n.element).sort()).toEqual(
       ['axis-lens', 'axis-morph', 'shader-bg', 'turntable-3d'].sort(),
     )
+  })
+})
+
+describe('animations started by a click on an object (docs/spec/pptx-mapping.md, Animations)', () => {
+  /** the sequence PowerPoint writes for effects that a click on shape `trigger` starts */
+  const sequence = (trigger: number, effect: string, target: number, id: number) =>
+    `<p:seq concurrent="1" nextAc="seek"><p:cTn id="${id}" restart="whenNotActive" fill="hold" evtFilter="cancelBubble" nodeType="interactiveSeq">` +
+    `<p:stCondLst><p:cond evt="onClick" delay="0"><p:tgtEl><p:spTgt spid="${trigger}"/></p:tgtEl></p:cond></p:stCondLst>` +
+    `<p:endSync evt="end" delay="0"><p:rtn val="all"/></p:endSync><p:childTnLst><p:par><p:cTn id="${id + 1}" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst>` +
+    `<p:childTnLst><p:par><p:cTn id="${id + 2}" ${effect} fill="hold" nodeType="clickEffect"><p:stCondLst><p:cond delay="0"/></p:stCondLst>` +
+    `<p:childTnLst><p:set><p:cBhvr><p:cTn id="${id + 3}" dur="1" fill="hold"/><p:tgtEl><p:spTgt spid="${target}"/></p:tgtEl><p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr>` +
+    `<p:to><p:strVal val="visible"/></p:to></p:set></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn>` +
+    `<p:nextCondLst><p:cond evt="onClick" delay="0"><p:tgtEl><p:spTgt spid="${trigger}"/></p:tgtEl></p:cond></p:nextCondLst></p:seq>`
+  const ENTRANCE = 'presetID="10" presetClass="entr" presetSubtype="0"'
+  const TOGGLE = 'presetID="2" presetClass="mediacall" presetSubtype="0"'
+
+  /** a deck of two slides, the second with two shapes and these sequences */
+  async function deck(sequences: (question: number, answer: number) => string) {
+    const doc = createDocument({ width: 1920, height: 1080 })
+    const shapes = ['Question', 'Answer'].map((name) => createShape({ shapeId: 'rect', name }))
+    doc.pages.push({ ...createPage(), elements: shapes })
+    const made = (await exportPptx(doc)).bytes
+    const { elements } = (await openPptx(made)).deck.slides[1]!
+    const [question, answer] = elements.map((el) => elementSpid(el)!)
+    const zip = unzipSync(made)
+    const part = 'ppt/slides/slide2.xml'
+    const timing = `<p:timing><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst>${sequences(question!, answer!)}</p:childTnLst></p:cTn></p:par></p:tnLst></p:timing>`
+    zip[part] = strToU8(strFromU8(zip[part]!).replace('</p:sld>', `${timing}</p:sld>`))
+    const bytes = zipSync(zip)
+    if (xmllintAvailable()) expect(await validatePptx(bytes)).toEqual([])
+    return { bytes, imported: await importPptx(bytes) }
+  }
+
+  it('the import report names the slide of a click-triggered animation, and a save keeps it', async () => {
+    const { bytes, imported } = await deck(
+      (question, answer) =>
+        sequence(question, ENTRANCE, answer, 3) + sequence(question, TOGGLE, answer, 13),
+    )
+    const { doc, report, source } = imported
+    expect(report.items).toContainEqual({
+      code: 'animation.trigger',
+      severity: 'lost',
+      slide: 1,
+      count: 2,
+    })
+    expect(doc.pages[1]!.elements.some((el) => el.animation)).toBe(false)
+    const base: PptxBase = { bytes, source, snapshot: structuredClone(doc) }
+    doc.pages[1]!.elements[1]!.x += 40
+    const saved = strFromU8(
+      unzipSync((await savePptxOnto(doc, base)).bytes)['ppt/slides/slide2.xml']!,
+    )
+    expect(saved.match(/nodeType="interactiveSeq"/g)).toHaveLength(2)
+  })
+
+  it("a clip's own click to play, which PowerPoint writes for every video, is no trigger", async () => {
+    const { imported } = await deck((_question, clip) => sequence(clip, TOGGLE, clip, 3))
+    expect(imported.report.items.map((item) => item.code)).not.toContain('animation.trigger')
   })
 })
 

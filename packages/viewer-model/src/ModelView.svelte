@@ -19,6 +19,8 @@
   const t = (key: Key, params?: Record<string, string>) => text(ui.strings, ui.lang, key, params)
   const num = (n: number) =>
     new Intl.NumberFormat(ui.lang, { maximumSignificantDigits: 4 }).format(n)
+  // the canvas takes the focus and the keys, so it has the name too
+  $effect(() => view.canvas.setAttribute('aria-label', t('model')))
   const count = (n: number) => new Intl.NumberFormat(ui.lang).format(n)
 </script>
 

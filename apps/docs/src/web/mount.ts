@@ -94,6 +94,7 @@ import { useHostLinks } from '../web-svelte/link-host'
 import '../renderer/tiptap.css'
 import '../renderer/styles.css'
 import '../renderer/styles-table-dialogs.css'
+import '../renderer/desktop-spelling.css'
 import '../renderer/styles-chart.css'
 import '../renderer/styles-notes-math.css'
 import '../renderer/styles-track-changes.css'
@@ -519,6 +520,7 @@ export async function mountEditor(
           context.openNew!({ ...file, id: crypto.randomUUID(), bytes: file.bytes.slice() })
         })
       },
+      onBusy: (message) => context.onBusy?.(message),
       async exportFile(file) {
         const exported = { ...file, id: crypto.randomUUID(), lastModified: Date.now() }
         return context.exportFile(exported)

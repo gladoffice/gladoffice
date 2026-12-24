@@ -258,9 +258,18 @@ async function warnUnsavedInputs(current: OpenScope): Promise<void> {
   }
 }
 
+/** The change being written ends the file's digital signature (docs/spec/conversions.md, 11, A signed file). */
+export function warnSignatureRemoved(path: string): void {
+  scope.getStore()?.warn({
+    code: 'signature_removed',
+    message: `${path} is written without its digital signature, which the change ended`,
+  })
+}
+
 /** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
 export const OPEN_FILE_WARNING_CODES = [
   'open_check_unanswered',
   'open_in_app_unsaved',
   'open_in_office',
+  'signature_removed',
 ] as const

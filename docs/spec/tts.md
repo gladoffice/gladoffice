@@ -374,7 +374,8 @@ lang?, track?, at?, name? }` speaks `text` and inserts it as `insertSound` inser
   default "Speech"); `voice` is a voice id (the schema lists them), `speed` 0.5 to 2,
   `lang` `zh` or `en` (default: from the text). The speech is made before the batch runs by
   the host's `speak` (`AudioOpEnv.speak`): in the app `@gladoffice/tts/client` (loaded with
-  the first `tts` op), in the CLI and MCP `@gladoffice/tts/node`; a batch is still one undo
+  the first `tts` op; each chunk made is reported as the call's progress, agent-rpc.md, Long
+  calls: `a long speech reports each chunk to the run, so the call does not time out`), in the CLI and MCP `@gladoffice/tts/node`; a batch is still one undo
   step or nothing. Its summary line gives the clip's span and the word times on the
   document's clock. In the app the agent never starts the first-use download: when the
   files are not stored, the op is refused with "the speech files are not downloaded: Insert

@@ -6,13 +6,16 @@
  * browser build loads with it (the same build runs in the CLI).
  */
 import type { Config } from 'svgo/browser'
-import type { Project } from '../model/types'
+import { WEB_ADDRESS, type Project } from '../model/types'
 import { savedArtwork } from './svg-file'
 import { svgoConfig, type OptimizeOptions } from './svg-optimize-options'
 import type { SvgText } from './svg-serialization'
 
+export { withWebAddresses } from './svg-serialization'
+
 /** Attributes only this editor reads: the layer names and the asset and bone markers. */
-const editorAttribute = (name: string) => name === 'data-name' || name.startsWith('data-gladoffice-')
+const editorAttribute = (name: string) =>
+  name === 'data-name' || (name.startsWith('data-gladoffice-') && name !== WEB_ADDRESS)
 
 /** An SVGO plugin that drops the editor-only attributes. */
 const dropEditorAttributes = {

@@ -8,6 +8,7 @@
   import ShowSlide from '../show/ShowSlide.svelte'
   import type { ShowStep } from '../show/stage'
   import type { ShowTools } from '../show/tools.svelte'
+  import type { ShowClips } from '../show/show-clips'
   import { fieldKey } from '../../calc/live.svelte'
   import { audienceFullScreen } from '../show/presenter-launch'
 
@@ -21,9 +22,11 @@
     show,
     onKey,
     onWheel,
+    onFollow,
     onplayed,
     onPresenter,
     tools,
+    clips,
     motion = 'full',
     number = 0,
   }: {
@@ -31,12 +34,16 @@
     onKey: (event: KeyboardEvent) => void
     /** the mouse wheel steers the talk too; `stop` is where a scroller search ends */
     onWheel?: (event: WheelEvent, stop: Element) => void
+    /** a click on the full-screen slides follows the link under it */
+    onFollow?: (event: MouseEvent) => void
     /** the page and its automatic steps played (Advance Slide › After counts from here) */
     onplayed?: () => void
     /** no presenter window is open: "Open presenter view" opens one */
     onPresenter?: () => void
     /** the presenter's ink, laser and blank screen, mirrored */
     tools?: ShowTools
+    /** the clips, playing as one with the presenter's copies */
+    clips?: ShowClips
     /** the show's motion level and its number in the session (as the presenter's slide) */
     motion?: MotionLevel
     number?: number
@@ -82,8 +89,8 @@
     }
     // a click on the slides in the window puts them full screen (not on a button of its own)
     const click = (e: MouseEvent) => {
-      if (!document.fullscreenElement && !(e.target as Element).closest?.('button'))
-        void audienceFullScreen(window)
+      if (document.fullscreenElement) onFollow?.(e)
+      else if (!(e.target as Element).closest?.('button')) void audienceFullScreen(window)
     }
     const wheel = (e: WheelEvent) => onWheel?.(e, root)
     root.addEventListener('click', click)
@@ -106,7 +113,7 @@
   data-index={show.index}
   style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:black;overflow:hidden"
 >
-  <ShowSlide step={show} {motion} show={number} {scale} {onplayed}>
+  <ShowSlide step={show} {motion} show={number} {scale} {clips} {onplayed}>
     {#if tools}<InkLayer {tools} page={page.id} width={show.doc.width} {height} />{/if}
   </ShowSlide>
   {#if tools && tools.screen !== 'none'}

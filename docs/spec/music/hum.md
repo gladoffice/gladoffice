@@ -189,6 +189,10 @@ The dialog goes through these states:
    **Transpose to the score's key** (on by default). **Insert**, **Record again** and
    **Cancel**.
 
+From the take's start until its melody is inserted or dropped the tab is busy (shell.md, Long
+actions), so closing the tab or the page asks first (`the tab is busy from the start of a take until
+its melody is in the song or dropped`).
+
 Errors are said in the dialog, with **Close**: the microphone was refused (with how to
 allow it in the browser's site settings), there is no microphone, the browser cannot
 record, or no melody was heard (no voiced note longer than half a grid step).

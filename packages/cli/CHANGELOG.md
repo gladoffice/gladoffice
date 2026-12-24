@@ -52,6 +52,7 @@
 
 - The warning `open_in_office`: the written file has the lock file of Word, Excel, PowerPoint (`~$…`) or LibreOffice (`.~lock.…#`) beside it, so it is probably open there in its older version.
 - The new error code `stale` (exit 2): an edit is not written over a file that another program or command changed or deleted since this one read it, package folders included; it was overwritten without a word. The MCP server runs the edits of one file one after another, so parallel calls all succeed (docs/spec/agent-connector.md, A file changed since it was read).
+- A digitally signed `.docx`, `.xlsx` or `.pptx` is written without its signature, which the change ends, with the new warning `signature_removed`; the broken signature stayed in the file.
 - `create --type docx --from x.html` reads the formulas of our own HTML exports (`data-latex`) and MathML that carries its LaTeX as Word equations; the new warning `formulas_as_text` counts the formulas that stay text.
 - `convert x.docx --to txt` writes equations as `$LaTeX$` (`$$LaTeX$$` for a display equation); it dropped them.
 - Pictures: the new warnings `content_not_kept` (what the file holds that a written file does not keep) and `colors_converted` (colours outside sRGB were converted). A JPEG, WebP, PNG or PSD written from an opened file keeps its EXIF and XMP (upright, without the thumbnail), a JPEG, TIFF or PSD its IPTC, a TIFF from a TIFF its text tags and resolution, a PSD from a PSD its resolution, a PNG from a PNG its gamma and primaries, and an RGB colour profile goes with samples that were not converted. A PNG whose EXIF turns it opens upright.
@@ -297,6 +298,7 @@
 - `sheet read` (MCP `sheet_read`) without a range says when a sheet is wider than the 100 columns it reads: `detail.columnsShown`, `columnsTotal` and the `--range` of the rest in `detail.note`; the summary of `--where` and `--stats` says how many columns and rows its count covers (`0 error cells in 100 of 120 columns`).
 - `sheet apply` and `create` refuse a formula with `;` between arguments (`=SUM(C2;C5)`), which Excel calls a damaged file; `;` in an array constant, a text or a name stays.
 - `docs apply`, `sheet apply`, `slides apply`, `slides replace`, `merge` and `clean` refuse an `--out` of another kind (`x.pdf`, `x.csv`, `x.txt`: `invalid_argument`, exit 1), as `pdf apply` does; they wrote an Office file under that name.
+- `convert` of an `.xls` or `.ods` with macros says `macros_removed`; it dropped them without a word.
 - `docs apply` `replacePicture` takes the same `url` as `insertImage`: a local path, a data: URL or an http(s) URL.
 - `image apply` `bucket`: `x` and `y` are at least 0 (a point inside the picture), now in the schema too.
 - `svg apply` `traceImage`: `colors` lists at most 254 colours, as Trace image's palette holds.

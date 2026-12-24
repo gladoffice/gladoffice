@@ -16,6 +16,12 @@ const DIFFUSERS = [
   [173, 331],
 ]
 const DIFFUSION = 0.6
+/**
+ * -600 dB: what the network holds under it becomes 0. In a long rest it would fade into
+ * subnormal numbers, which processors compute 10 to 140 times slower, and never reach 0.
+ * The lines need no test of their own: they hold sums of what is tested.
+ */
+const SILENT = 1e-30
 
 interface ReverbState {
   lines: Float64Array[]
@@ -138,40 +144,52 @@ function run(
     // input diffusion: two all-passes per channel
     let delayed = dA[qA]!
     let v = inL + DIFFUSION * delayed
+    if (Math.abs(v) < SILENT) v = 0
     dA[qA] = v
     if (++qA === nA) qA = 0
     inL = delayed - DIFFUSION * v
     delayed = dB[qB]!
     v = inL + DIFFUSION * delayed
+    if (Math.abs(v) < SILENT) v = 0
     dB[qB] = v
     if (++qB === nB) qB = 0
     inL = delayed - DIFFUSION * v
     delayed = dC[qC]!
     v = inR + DIFFUSION * delayed
+    if (Math.abs(v) < SILENT) v = 0
     dC[qC] = v
     if (++qC === nC) qC = 0
     inR = delayed - DIFFUSION * v
     delayed = dD[qD]!
     v = inR + DIFFUSION * delayed
+    if (Math.abs(v) < SILENT) v = 0
     dD[qD] = v
     if (++qD === nD) qD = 0
     inR = delayed - DIFFUSION * v
     // read every line, damp it, mix (Householder), feed back with the input
     f0 += keep * (l0[p0]! - f0)
+    if (Math.abs(f0) < SILENT) f0 = 0
     const o0 = f0 * g0
     f1 += keep * (l1[p1]! - f1)
+    if (Math.abs(f1) < SILENT) f1 = 0
     const o1 = f1 * g1
     f2 += keep * (l2[p2]! - f2)
+    if (Math.abs(f2) < SILENT) f2 = 0
     const o2 = f2 * g2
     f3 += keep * (l3[p3]! - f3)
+    if (Math.abs(f3) < SILENT) f3 = 0
     const o3 = f3 * g3
     f4 += keep * (l4[p4]! - f4)
+    if (Math.abs(f4) < SILENT) f4 = 0
     const o4 = f4 * g4
     f5 += keep * (l5[p5]! - f5)
+    if (Math.abs(f5) < SILENT) f5 = 0
     const o5 = f5 * g5
     f6 += keep * (l6[p6]! - f6)
+    if (Math.abs(f6) < SILENT) f6 = 0
     const o6 = f6 * g6
     f7 += keep * (l7[p7]! - f7)
+    if (Math.abs(f7) < SILENT) f7 = 0
     const o7 = f7 * g7
     const sum = (o0 + o1 + o2 + o3 + o4 + o5 + o6 + o7) * 0.25
     l0[p0] = o0 - sum + inL

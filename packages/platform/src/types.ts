@@ -65,6 +65,11 @@ export interface OfficeFile {
    * copy without it (an older version's) never does so unasked.
    */
   keepsTags?: true
+  /**
+   * A recovery copy's: the digest of the file its edits were made on, so that a file changed on
+   * disk is not taken for it after a restart (docs/spec/shell.md, A file changed on disk).
+   */
+  base?: string
 }
 
 /** What a linked tab writes back to (docs/spec/shell.md, Linked tabs). */
@@ -136,6 +141,11 @@ export interface EditorContext {
    * exports and playing sound (docs/spec/shell.md, Background tabs rest).
    */
   front?: FrontSignal
+  /**
+   * Aborted when the tab closes, also before `mountEditor` has answered: a long opening stops
+   * and rejects, and the shell reports nothing.
+   */
+  closed?: AbortSignal
   /**
    * A long action runs that closing the tab would stop (an export): what closing stops,
    * as a sentence in the user's language; null when it ends. Closing the tab then asks
@@ -401,6 +411,8 @@ export interface SaveFormat {
    * own notice (a `.docm` as `.odt`; docs/spec/conversions.md, 11)
    */
   macros?: true
+  /** set by the shell on every type of an edited signed file: its caution comes last */
+  signed?: true
   /** written as a copy: the tab keeps its file, name, format and saved state (an icon too small for the picture) */
   export?: true
   /**
@@ -624,6 +636,14 @@ export interface SaveOptions {
    * Dialog start folder).
    */
   startFrom?: string
+  /**
+   * The file as the tab last read or wrote it, null when that is not known: a plain Save over
+   * any other content fails with `changed-on-disk` (docs/spec/shell.md, A file changed on
+   * disk). Without it the stored copy counts.
+   */
+  base?: Uint8Array | null
+  /** the user chose to replace the file as it is on disk now */
+  replace?: true
 }
 export type RenameOutcome = 'save-as' | 'none'
 export interface SaveResult {
@@ -661,10 +681,14 @@ export interface Platform {
      */
     export(file: OfficeFile): Promise<ExportMethod>
     /**
-     * A stored file. `ask`: the user opens it, so one kept on disk only may ask for permission,
-     * says why it cannot be read, and is stored again.
+     * A stored file. `ask`: the user opens it; one kept on disk only may ask for permission, says
+     * why it cannot be read, and is stored again. `ask` and `disk`: as on disk now, if readable
+     * unasked, else the copy. `quick` (`ask` too): not waiting for a drive that never answers.
      */
-    get(id: string, options?: { ask?: boolean }): Promise<OfficeFile | undefined>
+    get(
+      id: string,
+      options?: { ask?: boolean; disk?: boolean; quick?: boolean },
+    ): Promise<OfficeFile | undefined>
     /**
      * A tab restored from the last session takes its file's stored handle back, so `path`
      * knows it (a git folder's history; docs/spec/git-folder.md). Whether it has one.

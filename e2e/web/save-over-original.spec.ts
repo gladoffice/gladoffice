@@ -5,13 +5,14 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { encodeFlacFile } from '../../packages/audio-core/src/flac'
 import { readFlac } from '../../packages/audio-core/src/flac-decode'
 import { mp3Kbps } from '../../packages/audio-core/src/sniff'
 import { withTags } from '../../packages/audio-core/src/tags'
 import { encodeTiff } from '../../packages/image-editor/src/formats/tiff'
 import { exifBlock, THUMBNAIL } from '../../packages/image-editor/tests/file-parts'
-import { editor, fileMenuItem, recoveryBytes } from './helpers'
+import { editor, fileMenuItem, recoveryBytes, repoRoot } from './helpers'
 import { cell } from './sheets-helpers'
 
 test.skip(({ browserName }) => browserName !== 'chromium', 'only Chromium has the file pickers')
@@ -234,4 +235,41 @@ test('a JSON file with more in it than its table saves elsewhere and stays as it
   await expect((await editor(page, 'sheets')).getByText(why)).toBeVisible()
   await expect.poll(async () => String(await onDisk(page, 'picked-Page.json'))).toContain('"key"')
   expect(String(await onDisk(page, 'Page.json'))).toBe(json)
+})
+
+// docs/spec/conversions.md, 11, A signed file
+test('an edited signed deck says its signature ends, saves elsewhere without it and stays as it was', async ({
+  page,
+}) => {
+  const parts = unzipSync(readFileSync(join(repoRoot, 'fixtures/blank/blank.pptx')))
+  const part = (path: string, end: string, more: string) => {
+    parts[path] = strToU8(strFromU8(parts[path]!).replace(end, more + end))
+  }
+  const package2006 = 'http://schemas.openxmlformats.org/package/2006/relationships'
+  part(
+    '[Content_Types].xml',
+    '</Types>',
+    '<Default Extension="sigs" ContentType="application/vnd.openxmlformats-package.digital-signature-origin"/>',
+  )
+  part(
+    '_rels/.rels',
+    '</Relationships>',
+    `<Relationship Id="rIdSig" Type="${package2006}/digital-signature/origin" Target="_xmlsignatures/origin.sigs"/>`,
+  )
+  const signed = Buffer.from(zipSync({ ...parts, '_xmlsignatures/origin.sigs': new Uint8Array() }))
+  await openOnDisk(page, 'Deck.pptx', signed)
+  const slides = await editor(page, 'slides')
+  await slides.getByRole('button', { name: 'Elements', exact: true }).first().click()
+  await slides.locator('[data-insert-table]').click()
+  await expect(dirty(page)).toBeVisible()
+  await fileMenuItem(page, /^Save(?! As)/)
+  const chooser = page.locator('#save-format-dialog')
+  await expect(chooser).toContainText('Editing this file ends its digital signature.')
+  await chooser.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect.poll(async () => (await onDisk(page, 'picked-Deck.pptx'))?.length ?? 0).not.toBe(0)
+  const saved = unzipSync((await onDisk(page, 'picked-Deck.pptx'))!)
+  expect(Object.keys(saved).filter((name) => name.startsWith('_xmlsignatures/'))).toEqual([])
+  expect(strFromU8(saved['_rels/.rels']!)).not.toContain('digital-signature')
+  expect(strFromU8(saved['ppt/slides/slide1.xml']!)).toContain('<a:tbl>')
+  expect((await onDisk(page, 'Deck.pptx'))!.equals(signed)).toBe(true)
 })

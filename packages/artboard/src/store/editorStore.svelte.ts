@@ -511,6 +511,7 @@ class EditorStore {
     this.#gestureStart ??= this.doc
   }
 
+  gestureChanged = () => !!this.#gestureStart && this.#gestureStart !== this.doc
   endGesture() {
     const start = this.#gestureStart
     this.#gestureStart = null

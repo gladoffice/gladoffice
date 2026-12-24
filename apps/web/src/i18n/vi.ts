@@ -526,6 +526,8 @@ export default {
   installMarkOffline: 'Hoạt động ngoại tuyến sau khi cài đặt',
   installMarkOnUse: 'Tải xuống ở lần dùng đầu tiên, sau đó hoạt động ngoại tuyến',
   installWithSize: 'Cài đặt (khoảng {size})',
+  installAppImageNote:
+    'AppImage: trước tiên, hãy cho phép chạy tệp như một chương trình trong thuộc tính tệp.',
   installWindowsNote: 'Chưa được ký: nếu Windows cảnh báo, hãy chọn Thông tin khác › Vẫn chạy.',
   installMetered: 'Kết nối này có thể bị tính phí dữ liệu. Tải xuống khoảng {size} ngay bây giờ?',
   installDownload: 'Tải xuống',
@@ -588,13 +590,14 @@ export default {
   appUpdatesCurrent: 'GladOffice đã là bản mới nhất.',
   appUpdatesFailed: 'Không thể kiểm tra bản cập nhật. Hãy kiểm tra kết nối và thử lại.',
   appUpdatesAvailable: 'GladOffice {version} đã có sẵn.',
+  appUpdatesCannotReplace:
+    'GladOffice {version} đã có sẵn. Tại đây GladOffice không thể thay thế tệp của chính nó, vì vậy hãy tải xuống phiên bản mới.',
   appUpdatesInstall: 'Tải xuống và cài đặt',
   appUpdatesDownload: 'Tải xuống',
   appUpdatesSystemUpdater:
     'GladOffice {version} đã có sẵn. Hãy cập nhật bằng trình cập nhật phần mềm của hệ thống.',
   appUpdatesDownloading: 'Đang tải xuống GladOffice {version}…',
-  appUpdatesReady:
-    'GladOffice {version} sẽ được cài đặt vào lần bạn khởi động GladOffice tiếp theo.',
+  appUpdatesReady: 'GladOffice {version} sẽ được cài đặt khi bạn đóng GladOffice.',
   appUpdatesSetting: 'Cập nhật',
   appUpdatesMode_auto: 'Tự động kiểm tra và cài đặt',
   appUpdatesMode_notify: 'Kiểm tra và thông báo cho tôi',

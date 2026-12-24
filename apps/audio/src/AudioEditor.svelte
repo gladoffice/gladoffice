@@ -372,6 +372,7 @@
   const record = () => ({
     label: c.recording ? t('stopRecording') : t('record'),
     command: 'toolbar.record',
+    disabled: c.recordWaits,
     run: () => void c.toggleRecord(),
   })
   const zooms = [
@@ -497,6 +498,7 @@
     aria-label={record().label}
     title={record().label}
     aria-pressed={c.recording}
+    aria-disabled={c.recordWaits || undefined}
     onclick={record().run}><Icon icon={Circle} size={16} /></button
   >
   {#if c.recording}

@@ -529,6 +529,8 @@ export default {
   installMarkOffline: 'Działa offline po instalacji',
   installMarkOnUse: 'Pobierane przy pierwszym użyciu, potem działa offline',
   installWithSize: 'Zainstaluj (około {size})',
+  installAppImageNote:
+    'AppImage: najpierw zezwól we właściwościach pliku na uruchamianie go jako programu.',
   installWindowsNote:
     'Brak podpisu: jeśli system Windows wyświetli ostrzeżenie, wybierz Więcej informacji › Uruchom mimo to.',
   installMetered:
@@ -596,13 +598,14 @@ export default {
   appUpdatesCurrent: 'GladOffice jest aktualny.',
   appUpdatesFailed: 'Nie można sprawdzić aktualizacji. Sprawdź połączenie i spróbuj ponownie.',
   appUpdatesAvailable: 'Dostępny jest GladOffice {version}.',
+  appUpdatesCannotReplace:
+    'Dostępny jest GladOffice {version}. GladOffice nie może tu zastąpić własnego pliku, więc pobierz nową wersję.',
   appUpdatesInstall: 'Pobierz i zainstaluj',
   appUpdatesDownload: 'Pobierz',
   appUpdatesSystemUpdater:
     'Dostępny jest GladOffice {version}. Zaktualizuj go za pomocą narzędzia do aktualizacji oprogramowania w systemie.',
   appUpdatesDownloading: 'Pobieranie GladOffice {version}…',
-  appUpdatesReady:
-    'GladOffice {version} zostanie zainstalowany przy następnym uruchomieniu GladOffice.',
+  appUpdatesReady: 'GladOffice {version} zostanie zainstalowany po zamknięciu GladOffice.',
   appUpdatesSetting: 'Aktualizacje',
   appUpdatesMode_auto: 'Sprawdzaj i instaluj automatycznie',
   appUpdatesMode_notify: 'Sprawdzaj i powiadamiaj mnie',

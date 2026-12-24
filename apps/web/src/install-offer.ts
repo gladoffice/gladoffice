@@ -30,8 +30,8 @@ export const DESKTOP_RELEASES: DesktopReleases = {
 export const DESKTOP_DOWNLOADS = {
   base: 'https://github.com/gladoffice/gladoffice/releases/download/',
   linux: [
-    { format: 'AppImage', asset: 'GladOffice-linux-x86_64.AppImage' },
     { format: '.deb', asset: 'GladOffice-linux-amd64.deb' },
+    { format: 'AppImage', asset: 'GladOffice-linux-x86_64.AppImage' },
   ],
   windows: [{ format: '.exe', asset: 'GladOffice-windows-x64-setup.exe' }],
   macos: [],

@@ -3,7 +3,6 @@
 // loaded on the first press) adds a clip at the playhead through `addAudioClip`, one undo
 // step; a library piece's clip takes the piece's tempo from the catalogue first (the beat
 // grid, video.md 3). A Voice recording plays the video muted from the playhead while it records.
-import type { LibraryId, LibraryOpenOptions } from '@gladoffice/platform'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import { t } from '../../i18n'
 import { editor } from '../../store/editorStore.svelte'
@@ -11,6 +10,8 @@ import type { AudioClip } from '../../types'
 import { CLIP_REFUSALS, clipFromSound } from '../../video/clips'
 import { addAudioClip } from '../../video/ops'
 import { loadPieceTempos } from '../../video/piece-tempo'
+import type { EditorConfig } from '../config'
+import { offerRecording } from '../offer-recording'
 import { toast } from '../overlays.svelte'
 import { timeline } from './state.svelte'
 
@@ -43,14 +44,20 @@ export function addSoundEffect(id: SfxId): boolean {
 export function addClipMenu(
   track: AudioClip['track'],
   anchor?: HTMLElement,
-  openLibrary?: (library: LibraryId, options?: LibraryOpenOptions) => void,
+  host: Partial<Pick<EditorConfig, 'openLibrary' | 'saveExport' | 'onBusy'>> = {},
 ): void {
   const at = Math.round(timeline.playhead)
   void import('./audio/open').then(({ openAddClip }) =>
     openAddClip(track, {
       at,
       ...(anchor ? { anchor } : {}),
-      ...(openLibrary ? { onLibrary: () => openLibrary('sounds', { insert: true }) } : {}),
+      ...(host.openLibrary
+        ? { onLibrary: () => host.openLibrary!('sounds', { insert: true }) }
+        : {}),
+      onRefused: async (take, name) => {
+        if (host.saveExport) await offerRecording(host.saveExport, take, name)
+      },
+      onBusy: host.onBusy,
       add: (clip) => void withTempo(clip).then(add),
       onRecordStart: (from) => {
         timeline.seek(from)

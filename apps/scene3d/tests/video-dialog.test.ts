@@ -32,6 +32,7 @@ function setup(
   document.body.append(target)
   const onVideo = vi.fn()
   const onClose = vi.fn()
+  const onBusy = vi.fn()
   const probe = vi.fn(formats)
   const dialog = openVideoDialog({
     target,
@@ -41,6 +42,7 @@ function setup(
     fps,
     onVideo,
     onClose,
+    onBusy,
     formats: probe,
     exportVideo,
   })
@@ -77,7 +79,7 @@ function setup(
     for (let i = 0; i < 5; i++) await tick()
     flushSync()
   }
-  return { target, onVideo, onClose, probe, dialog, el, choose, labels, type, settle }
+  return { target, onVideo, onClose, onBusy, probe, dialog, el, choose, labels, type, settle }
 }
 
 const video = (r: VideoRequest): Video => ({
@@ -91,6 +93,31 @@ afterEach(() => {
 })
 
 describe('Export video dialog', () => {
+  it('the tab is busy while the video is written, also when it fails', async () => {
+    let fail!: (error: Error) => void
+    const { el, onBusy, settle } = setup(() => new Promise((_, reject) => (fail = reject)))
+    await settle()
+    el<HTMLButtonElement>('video-start').click()
+    await settle()
+    expect(onBusy.mock.calls).toEqual([[true]])
+    fail(new Error('no memory'))
+    await settle()
+    expect(onBusy.mock.calls).toEqual([[true], [false]])
+  })
+
+  it('the tab is busy until the video is saved', async () => {
+    const { el, onBusy, onVideo, settle } = setup(async (_s, _p, r) => video(r))
+    let saved!: () => void
+    onVideo.mockReturnValueOnce(new Promise<void>((done) => (saved = done)))
+    await settle()
+    el<HTMLButtonElement>('video-start').click()
+    await vi.waitFor(() => expect(onVideo).toHaveBeenCalledOnce())
+    await settle()
+    expect(onBusy.mock.calls).toEqual([[true]])
+    saved()
+    await vi.waitFor(() => expect(onBusy.mock.calls).toEqual([[true], [false]]))
+  })
+
   it('exports the chosen size, rate, part and format and hands the bytes over', async () => {
     const exportVideo = vi.fn(async (_s: RenderSource, _p: FramePlayer, r: VideoRequest) =>
       video(r),

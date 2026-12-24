@@ -4,6 +4,7 @@
 import { beforeEach, expect, it, vi } from 'vitest'
 
 vi.mock('@gladoffice/platform', () => ({ platform: {} }))
+vi.mock('../src/i18n/runtime.svelte', () => ({ t: (key: string) => key }))
 
 let dialogs: typeof import('../src/lib/dialogs.svelte')
 beforeEach(async () => {

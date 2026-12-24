@@ -481,12 +481,22 @@ maximized, fullScreen }`, the normal bounds, written whenever the window is aske
   desktop run. On `close-requested` the page first calls `close_guard_answered` (it is
   alive: the fallback stops, and a later close request is sent again), then asks about
   unsaved changes.
+- **A page whose process died** (a crash, or the system ending it for want of memory). The
+  page draws the window's title bar and buttons, so its window could neither be used nor
+  closed. The main process makes the resets of a navigation at once, so files opened meanwhile
+  wait for the next page (`LaunchQueue`), drops the fallback of a close the dead page was
+  asked about, and loads the page again, which brings the tabs back with their recovery
+  copies. After two such restarts within ten minutes (`page-restarts.ts`) the app's own
+  dialog asks: Try again (also Escape) loads it once more and counts anew, Close ends the
+  window, which holds nothing back.
 - **Unsaved changes on close** (owner decision, 2026-12-11). Closing the window however it is
   asked for (its Close button, Alt+F4, the system's button, quitting the app, the last
   window) asks first, like Word: each tab with unsaved changes, one after another, asks the
   question its own close asks ("Save your changes?", "“{name}” has changes that haven’t
   been saved to a file.", Save, Discard changes, Cancel, as shell.md has a tab's close ask;
-  no new strings). Save runs the tab's normal save (Save As for a document without a file);
+  no new strings). A tab with a running action (a recording, an export) asks the question its
+  own close asks too (shell.md, Long actions). Save runs the tab's normal save (Save As for a
+  document without a file);
   Discard changes closes the tab and drops its recovery copy, so it does not come back at
   the next start; Cancel, or a save that fails or is cancelled, keeps the window open
   (tabs already handled stay closed). Once every unsaved tab is closed the session is
@@ -621,23 +631,40 @@ menu; there is no page API for more).
 
 - **Checker.** The preload's `spelling(word)` answers synchronously through `webFrame`: `null`
   for a word the checker accepts (or a word over 100 characters), else Chromium's
-  suggestions, an empty list when it has none. Windows and macOS use the system's checker.
+  suggestions, an empty list when it has none. macOS uses the system's checker.
+  Windows does too for the languages it has proofing for, but `webFrame` does not see that
+  checker (electron issue 28684, closed as not planned): it accepts every word, or, with a
+  second language that Hunspell checks, refuses correct words of the first. So on Windows the
+  page draws no line of its own, and the only one is Chromium's, in the editor with the focus.
+  Known limits there: text boxes never have a line, headers and footers only while they are
+  edited; with only system-checked languages the menu's entries (Spelling Language too) never show; with a mix
+  they can show on a correct word.
   Linux uses Chromium's Hunspell dictionaries from our own font site (Linux dictionaries,
   below): the language in use (at first the app language's, Chromium's own choice) is held
   until the no-network switch is read and the request guard is on (`resume()`), then
   downloaded once into the profile, and every tab checks again when it is ready
-  (`spellcheck-dictionary-initialized` sends `spelling-changed`); until then, or when it
-  cannot arrive (offline, the no-network switch), every word is accepted and nothing is
-  marked. Every session Chromium makes starts loading the
+  (`spellcheck-dictionary-initialized` sends `spelling-changed`); until then every word is
+  accepted and nothing is marked, in the other languages in use either. A language whose
+  dictionary cannot arrive (offline, the no-network switch) is dropped for this run when
+  another is left (`spellcheck-dictionary-download-failure`), and tried again at the next
+  start. Every session Chromium makes starts loading the
   app language's Hunspell dictionary at once, and on Linux downloads it (seen 2026-12-13): the
   default session is set up first thing when the app is ready, and the sessions that show no
   page (offline downloads, updates) get no spelling language at all
   (`a session that shows no page loads no dictionary`).
 - **Commands** (`electron/spell.ts`, served by the main process; an editor frame may call
-  them): `spell_languages` answers `{ active, available }`, both empty on macOS (whose
-  checker picks the language itself and ignores the setter);
+  them): `spell_languages` answers `{ active, available, words }`, the first two empty on
+  macOS (whose checker picks the language itself and ignores the setter); `words` are the
+  user's added words, which `webFrame.isWordMisspelled` goes on refusing (seen 2026-12-23,
+  Electron 45.7.0), so the page accepts them itself, in every tab and after a restart;
   `spell_set_languages { languages }` (at most 32 codes) keeps only available ones, sets them
-  when any is left and answers like `spell_languages`, and sets nothing on macOS;
+  when any is left and answers the languages, and sets nothing on macOS.
+  The choice is kept in `spelling.json` in the config folder. Clear all data deletes it as its last
+  step, after removing the added words and setting the app's language again. Each
+  start sets it again, or without one the language in use: the sessions without spelling save
+  their empty list in the same profile and, with it, that spelling is off, and Electron then
+  restores the app's language but not the switch, so a chosen language was gone and nothing was
+  marked (seen 2026-12-23);
   `spell_add_word { word }` adds the trimmed word (1 to 100 characters) to the session's
   dictionary. The dictionary download URL is our own site on every system: Windows also
   falls back to a Hunspell download for a language the system has no proofing for, from the
@@ -650,7 +677,11 @@ menu; there is no page API for more).
   row); the text beside the body is read whole. A block's inline runs are read as one text,
   so a word split by formatting is one word. Words come from `Intl.Segmenter`; each distinct
   word is asked once, until a word is added or the languages change; the word at the caret is
-  left alone while it is typed; at most 2,000 words are marked. The lines follow Review ›
+  left alone while it is typed; at most 2,000 words are marked. Chromium marks the words of an
+  editor with the focus too, and does not take its line back when a language is added: while
+  ours are drawn its line is hidden (`::spelling-error` under `[data-own-spelling]`), so no word
+  has two (seen 2026-12-23 in the packaged app; under Playwright Chromium draws none, so only a
+  run with real input shows it). On Windows ours are not drawn and Chromium's stays (Checker). The lines follow Review ›
   Spelling and the large-document switch, and redraw 120 ms after an edit, a scroll, a
   resize or a caret move. UI labels (`[spellcheck="false"]` other than an editor,
   `[aria-hidden="true"]`) are skipped.
@@ -679,15 +710,24 @@ menu; there is no page API for more).
 Acceptance: `electron/spell.test.ts` (`Linux offers and sets the languages our own dictionaries serve, keeping the one in use`,
 `Hunspell dictionaries come from our own site only, on Windows as on Linux`, `macOS offers
 no language menu, as its checker picks the language itself`, `only available spelling
-languages are set`, `Add to Dictionary adds the trimmed word`, `a word added or a language
+languages are set`, `the chosen languages come back at the next start, whatever Chromium
+kept`, `spelling is turned on again at each start, though no language was ever chosen`,
+`a language whose dictionary cannot be downloaded is dropped until the next start`, `Clear all
+data forgets the added words and goes back to the app's language`,
+`Add to Dictionary adds the trimmed word`, `a word added or a language
 set tells every open tab to check again`: the main process sends `spelling-changed`, and each
 tab clears its cached answers and draws again),
 `apps/docs/tests/desktop-spelling.test.ts` (`misspelled words in body, header and text box
 text get the spelling highlight`, `the word at the caret is not marked while it is typed`,
 `only blocks near the window are read`, `no spelling marks without the desktop checker`, `a suggestion replaces the word as one
-undoable edit`, `the spelling entries lead the context menu with Add to Dictionary and the
+undoable edit`, `a word added to the dictionary loses its line, though the checker still
+refuses it`, `our lines replace Chromium's, but on Windows only Chromium's shows`, `the spelling entries lead the context menu with Add to Dictionary and the
 languages`), `e2e/desktop/spell.spec.ts` (`spelling on Linux: the commands offer the hosted
-languages and set one`), `tools/tests/spell-dicts.test.mjs` (`each language's newest
+languages and set one`, `a misspelled word gets a red line and a suggestion, with a dictionary
+from our own site only`, `a language whose dictionary cannot arrive leaves the others
+checking`, `Clear all data forgets the added words and the chosen languages`, `a restart marks
+words though no language was ever chosen`, `a second spelling language checks too, and both work offline once
+downloaded`: the published dictionaries, the painted line and Chromium's net log), `tools/tests/spell-dicts.test.mjs` (`each language's newest
 dictionary is served, without the test language`), `tools/tests/check-web-build-packs.test.mjs`
 (`the spelling dictionaries are checked on the first font site`), the web notices' test
 (`the spelling dictionaries' licences are listed with their sources`).
@@ -812,7 +852,35 @@ domain" for this request, and AGENTS.md says so.
   Ready) and installs when the app quits normally. **Update now**: the app quits at once,
   through the close guard (unsaved changes are asked about), installs and starts the new
   version; a quit the user cancels installs nothing until the app does quit. A new download
-  takes back the install an earlier verified one had, until it is verified itself.
+  takes back the install an earlier verified one had, until it is verified itself. The
+  installed version performs the next update, so a fix here first helps the update after it.
+- **Windows: the installer shows its window.** electron-builder's installer removes the old
+  version before it unpacks the new one, so for a while no version is installed. Run
+  silently (`/S`) at quit, nothing says so and Windows shuts down in the middle, which leaves
+  a person without the app. So the app starts it with `--updated` and never `/S`: the small
+  "Installing, please wait..." window of a first install shows, and it holds Windows back from
+  shutting down until the new version is in place. electron-builder opens the app after every
+  install with a window; the hook at the end of `customInstall`
+  (`windows/file-associations.nsh`) ends an update installed at closing before that, so only
+  Update now (`--force-run`) opens it.
+- **Linux: one rename replaces the AppImage.** electron-updater deletes the installed file,
+  then moves the new one out of the cache, often from another disk: a full disk or a power cut
+  in between leaves no app. So for an AppImage electron-updater only downloads, and
+  `electron/appimage.ts` installs. The download is copied beside the installed file
+  (`.<its name>.<user id>.update`, as two accounts may share one AppImage), written to the disk, given the installed file's mode, and deleted
+  from the cache; the signature check reads that copy, the file that is installed. When the app
+  quits, one rename puts it in the installed file's place, under the name the user gave it, and
+  Update now starts it (the old version, if the rename failed), unpacked by its runtime
+  (`APPIMAGE_EXTRACT_AND_RUN`) when the old one ran so, as without FUSE. The rename replaces
+  only the file the app started from, known by its device and inode: one the user deleted,
+  moved or replaced meanwhile is left as it is and the copy is deleted. A copy left by a run that did
+  not quit normally is deleted at the next start; a package cleaned away while it waited, on
+  Windows too, is downloaded again by Update now.
+- **An AppImage that cannot be replaced.** When its folder takes no new file or the file is no
+  longer the one the app started from (looked at before the download and on Update now), or the copy fails (a full disk), nothing quits and nothing is installed: the
+  status becomes `available` with the action `download`, and the notice and the dialog say
+  "GladOffice {version} is available. GladOffice cannot replace its own file here, so download
+  the new version." with **Download**, the release page.
 - **Policy kept in Rust.** `updates.rs`'s setting file, which package does what, semver and
   the daily cadence (ten seconds after start when a day has passed, then hourly looking
   whether one has) stay; `tauri-plugin-updater` goes. The main process asks the addon
@@ -821,10 +889,11 @@ domain" for this request, and AGENTS.md says so.
   `updatesDownloadUrl` in the browser for `updates_open_download`. `GLADOFFICE_UPDATE_URL`
   names a local feed for tests (electron-updater's generic provider), with the same
   signature check, in a development run only; a packaged app ignores it.
-- **Which package this is.** An AppImage is known by the `APPIMAGE` variable its runtime
-  sets; a packaged Windows app is the NSIS install (the core tells a Store install from its
+- **Which package this is.** A packaged Windows app is the NSIS install (the core tells a Store install from its
   app package); a packaged Linux app whose electron-builder `package-type` file says `deb` is
-  the `.deb`; anything else, a development run included, is `other` and never checks by
+  the `.deb`; one without that file is an AppImage when its runtime's `APPIMAGE` is set and the
+  app runs from inside its `APPDIR` (GladOffice opened by another program's AppImage inherits
+  both variables, whose file must never be replaced); anything else, a development run included, is `other` and never checks by
   itself.
 - **No request before an answer.** Until the user has answered the first-run question, the
   app makes no update request, automatic or otherwise; **Check for updates** in Updates &
@@ -907,7 +976,20 @@ Acceptance. Native (`cargo test`, `updates.rs`): `no_check_runs_before_the_first
 (`electron/updates.test.ts`): `the check takes the newest release that carries this
 system's feed, passing over web-only releases`, `no release with this system's feed is no
 update, and a failed request fails the check`, `a copy takes only releases of its own
-channel or a steadier one, as the GitHub provider did`. Page
+channel or a steadier one, as the GitHub provider did`, `the Windows installer shows its
+window, and opens the app only after Update now` (over electron-updater's own class), `the
+installed AppImage stays whole until the verified new one, beside it, takes its place at
+quit`, `Update now starts the new AppImage, or the old one when it could not be replaced`,
+`an AppImage deleted, moved or replaced while the app runs is left as it is`, `two accounts
+that share one AppImage keep their updates apart`, `an AppImage that runs unpacked, for want
+of FUSE, starts its new version unpacked too`, `an AppImage in a folder it cannot write offers
+the download page, before anything is downloaded`, `a new AppImage that cannot be put beside the installed one offers the download
+page and quits nothing`, `a verified package cleaned away meanwhile is downloaded again, and
+one a crash left is deleted at start`.
+Installer (`scripts/file-associations.test.mjs`): `the installer opens the app after a first
+install and Update now, not after an update at closing`; on Windows the desktop suite runs the
+real installer both ways (`.github/workflows/desktop-suite.yml`, Windows install and
+uninstall). Page
 (`apps/web/tests/components/update-prompts.test.ts`): `the first run asks how to update after
 Home shows, with automatic install preselected`, `closing the first-run question leaves it
 unanswered and it asks again at the next start`, `the first-run question is not shown for a
@@ -1003,6 +1085,25 @@ com.gladoffice.GladOffice.desktop`, the Linux app id: desktop.md, The Linux app 
   `<class>_backup`, `customInstall` puts it back and adds the Open with entry, and
   `customUnInstall` restores and cleans up, except when the old version's uninstaller runs
   for an update (`--updated`), which leaves them to the new install.
+- **The AppImage's runtime** is static (`toolsets.appimage: "1.0.3"`, the AppImage project's
+  type2-runtime 20251108). electron-builder 26's default is a legacy runtime that loads
+  `libfuse.so.2`, which Ubuntu since 22.04, Fedora and others do not install, so the app did
+  not start there. The static one needs only `/dev/fuse` and a `fusermount` or `fusermount3`
+  on the `PATH`; without them it says how to extract the file, and
+  `--appimage-extract-and-run` starts it. electron-builder downloads the toolset from
+  `electron-userland/electron-builder-binaries` at build time and checks the SHA-256 it pins,
+  as it does its other tools. The payload is compressed with zstd. The launcher (`AppRun`), the
+  desktop file, the embedded blockmap and the feed keep their form, so electron-updater
+  updates it as before. `AppRun` tests `unshare -Ur true` and starts the app with `--no-sandbox`
+  where that fails, as it does where user namespaces are off: an AppImage's `chrome-sandbox`
+  cannot be setuid root, and Chromium would end at once. Tried by hand on 2026-12-24 in an
+  Ubuntu 24.04 root without libfuse2 (404.3 MiB, stand-in web build). `verify-appimage.mjs`, which `package.mjs` runs, fails a build whose
+  runtime is not static. The licences of the runtime and of the libraries the toolset puts in
+  `usr/lib` are in `resources/licenses/APPIMAGE-NOTICES.txt` (in the `.deb` too, as both hold
+  the same app). Acceptance (`verify-appimage.test.mjs`): `an AppImage with a static runtime
+passes`, `an AppImage whose runtime loads system libraries is refused`, `a file that is no
+type 2 AppImage is refused`, `the AppImage is built with the static runtime its notices
+describe`.
 - **Update feeds.** With `publish` set to this repository's GitHub releases, a build writes
   `latest-linux.yml` (AppImage), `latest.yml` (NSIS) and `latest-mac.yml` (the `.zip`
   electron-updater installs on macOS) naming the versionless assets. The release workflow
@@ -1184,6 +1285,9 @@ Beta looks at downloading the models on demand instead of shipping them.
     and dialogs)
   - `closing with unsaved changes asks: Save writes the file and closes, Discard changes closes without bringing the tab back`
   - `Cancel in the unsaved-changes question keeps the window and its changes`
+  - `a page whose process died opens again with its unsaved tab, and a file opened meanwhile
+opens too` and `a page that dies again and again asks: Try again opens it, Close ends the
+app` (`page-gone.spec.ts`, the limit in `window.test.ts`)
   - `a frame of the content origin cannot call the app`
   - `the page has no ipcRenderer, require or process`
   - `a native call, GPU included, gives the WASM path's result`

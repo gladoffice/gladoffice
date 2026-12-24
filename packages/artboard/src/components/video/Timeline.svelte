@@ -48,11 +48,11 @@
    * rows and the audio rows. It folds to its transport bar; its height is dragged on its
    * top edge and kept (Splitter, per document kind).
    */
-  const { openLibrary } = getEditorConfig()
+  const config = getEditorConfig()
   let {
     canvasHeight = 0,
     phone = false,
-    onAddClip = (track, anchor) => addClipMenu(track, anchor, openLibrary),
+    onAddClip = (track, anchor) => addClipMenu(track, anchor, config),
   }: {
     /** the canvas's height, px: the panel takes no more than leaves it VIDEO_CANVAS_MIN */
     canvasHeight?: number
