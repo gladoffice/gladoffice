@@ -130,8 +130,8 @@ describe('buildStandaloneHtml', () => {
         ` two${mark('endnote', '1', 'i')} again${mark('footnote', '1', '*')} lost${mark('footnote', '9', '3')}</p>`,
     )
     const notes = {
-      // note 4 has its mark in a caption, which the page draws without it
-      footnote: [note('4', 'Of a caption'), note('1', 'First\n<second>'), note('2', 'DELETEDNOTE')],
+      // the page has no mark of note 4
+      footnote: [note('4', 'UNMARKED'), note('1', 'First\n<second>'), note('2', 'DELETEDNOTE')],
       endnote: [note('1', 'The end')],
     }
     const page = new DOMParser().parseFromString(
@@ -139,12 +139,8 @@ describe('buildStandaloneHtml', () => {
       'text/html',
     )
     const items = [...page.querySelectorAll('.doc > ol.notes > li')]
-    expect(items.map((li) => li.textContent)).toEqual([
-      '*. First<second>',
-      'Of a caption',
-      'i. The end',
-    ])
-    for (const item of [items[0]!, items[2]!]) {
+    expect(items.map((li) => li.textContent)).toEqual(['*. First<second>', 'i. The end'])
+    for (const item of items) {
       const back = item.querySelector('a')!.getAttribute('href')!.slice(1)
       expect(page.querySelectorAll(`[id="${back}"]`)).toHaveLength(1)
       expect(page.getElementById(back)!.querySelector('a')!.getAttribute('href')).toBe(

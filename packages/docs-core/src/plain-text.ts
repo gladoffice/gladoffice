@@ -43,7 +43,7 @@ export function documentPlainText(
   notes: DocumentNotes = {},
 ): { text: string; formatted: boolean } {
   let formatted = hasHiddenText(document)
-  const numbering = noteNumbering(document, notes)
+  const numbering = noteNumbering(notes)
   const text = (node: JSONContent): string => {
     if (node.type === 'text') {
       if (node.marks?.length) formatted = true

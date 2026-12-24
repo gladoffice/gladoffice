@@ -76,9 +76,9 @@ describe('plain text', () => {
       ],
     }
     const notes = {
-      // the mark of note 9 stands in a paragraph kept as it is
+      // no mark of note 9 is written
       footnote: [
-        { id: '9', text: 'In a box' },
+        { id: '9', text: 'UNMARKED' },
         { id: '6', text: 'Deleted' },
         { id: '7', text: 'Two\nlines' },
       ],
@@ -86,7 +86,7 @@ describe('plain text', () => {
     }
     expect(documentPlainText(doc, notes).text).toBe(
       'The review covers a year.\nNew!\nBox\nFigure 1. The site\n\nCosts[i][1]漢字\nOld\n' +
-        '\n[1] Two\nlines\n[2] In a box\n[i] End\n',
+        '\n[1] Two\nlines\n[i] End\n',
     )
   })
 

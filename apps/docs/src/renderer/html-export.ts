@@ -107,6 +107,7 @@ const SKIP_CLASSES = new Set([
   'ProseMirror-separator',
   'ProseMirror-gapcursor',
   'doc-del',
+  'doc-left-out',
   'doc-block-del',
   'row-rev-del',
   'cell-rev-del',
@@ -443,7 +444,7 @@ interface HtmlExportOptions {
   textWidthPx?: number
   /** the document's styles, to recognize Word's built-ins under localized ids */
   styles?: StyleMap
-  /** the document's notes, which follow the text */
+  /** the document's notes: those whose marks are written follow the text */
   notes?: Record<NoteKind, Pick<NoteInfo, 'id' | 'text'>[]>
 }
 
@@ -492,13 +493,7 @@ interface Walk {
   marked: { kind: NoteKind; anchor: string; label: string; text: string }[]
 }
 
-const noteAnchor = ({ dataset }: HTMLElement) =>
-  `${dataset.noteKind === 'endnote' ? 'endnote' : 'footnote'}-${dataset.noteRef}`
-
-/**
- * The page's blocks, then the notes: footnotes and endnotes, each in the order of its marks,
- * last those without a mark on the page (it stands in a block kept as it is, such as a caption).
- */
+/** The page's blocks, then the notes: footnotes and endnotes, each in the order of its marks. */
 function serializeContent(root: HTMLElement, opts: ContentOptions, book: boolean): string {
   const win = root.ownerDocument.defaultView
   if (!win) return ''
@@ -511,15 +506,7 @@ function serializeContent(root: HTMLElement, opts: ContentOptions, book: boolean
   const body: string[] = []
   const rootCs = win.getComputedStyle(root)
   for (const child of Array.from(root.childNodes)) serializeNode(child, rootCs, body, walk)
-  const marks = new Set(
-    Array.from(root.querySelectorAll<HTMLElement>('[data-note-ref]'), noteAnchor),
-  )
-  const of = (kind: NoteKind) => [
-    ...walk.marked.filter((note) => note.kind === kind),
-    ...(opts.notes?.[kind] ?? [])
-      .map(({ id, text }) => ({ anchor: `${kind}-${id}`, text }))
-      .filter(({ anchor }) => !marks.has(anchor)),
-  ]
+  const of = (kind: NoteKind) => walk.marked.filter((note) => note.kind === kind)
   return body.join('') + notesHtml([...of('footnote'), ...of('endnote')])
 }
 
@@ -567,7 +554,7 @@ function markedNote(el: HTMLElement, walk: Walk): { anchor: string; first: boole
   const kind: NoteKind = noteKind === 'endnote' ? 'endnote' : 'footnote'
   const note = id === undefined ? undefined : walk.notes?.[kind].find((n) => n.id === id)
   if (!note) return null
-  const anchor = noteAnchor(el)
+  const anchor = `${kind}-${id}`
   const first = !walk.marked.some((n) => n.anchor === anchor)
   if (first) walk.marked.push({ kind, anchor, label: el.textContent ?? '', text: note.text })
   return { anchor, first }

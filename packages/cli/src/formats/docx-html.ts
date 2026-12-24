@@ -46,7 +46,7 @@ export function documentHtml(doc: OpenDocument, opts: ExportHtmlOptions = {}): E
   const skipped = { images: 0, fields: 0 }
   let formulasAsText = 0
   const { footnotes: footnote, endnotes: endnote } = doc.side
-  const numbering = noteNumbering(doc.editor.getJSON(), { footnote, endnote })
+  const numbering = noteNumbering({ footnote, endnote })
   const noteRef = (kind: string, id: string): string =>
     (opts.notes === 'markers' ? noteMarker : noteRefHtml)(numbering.label(kind, id))
   // a picture inside a paragraph (with its text, or a rule): a data: picture in an HTML

@@ -1,15 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // What an export hands to a reader (docs/spec/docs-export-lifecycle.md, What an export leaves
 // out), shared by Docs and the CLI.
-import type { Run, TableModel, TextboxDisplay } from '@gladoffice/docx-engine'
+import type { FieldDisplay, Run, TableModel, TextboxDisplay } from '@gladoffice/docx-engine'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import { runsToInline } from './editor/convert/to-pm-inline'
 import { tableModelToPmNode } from './editor/convert/to-pm'
+import { leftOutSplitter } from './editor/left-out'
 import { formatNoteNumber, type NoteKind } from './note-format'
 
 interface ContentNode {
   type?: string
-  attrs?: Record<string, unknown>
+  attrs?: Record<string, unknown> & { leftOut?: { hidden: boolean }[] | null }
   marks?: { type: string; attrs?: Record<string, unknown> }[]
   content?: ContentNode[]
 }
@@ -57,17 +58,24 @@ const boxParas = (box: TextboxDisplay): Run[][][] =>
 
 /**
  * The lines a reader sees in a block the editor keeps as it is (text boxes, captions, form
- * lines); a text box's come from its live model, which its edits change.
+ * lines), from the live model of a text box, caption or contents line, which its edits change.
  */
 export function keptLines({ attrs = {} }: ContentNode): string[] {
   // a picture's preview is its description
   if (attrs.blockType === 'image') return []
   const shown = (runs: Run[]) => runs.map((r) => (r.del || r.vanish ? '' : r.text)).join('')
   const boxes = (attrs.textboxes as TextboxDisplay[] | null) ?? []
+  const field = attrs.fieldDisplay as FieldDisplay | null | undefined
+  const drawn = attrs.diagramDisplay || attrs.chartDisplay
+  const typed = field?.deleted ? [] : [field?.num, field?.left, field?.right]
+  const split = leftOutSplitter(attrs.leftOut)
   const beside =
-    boxes.length && !attrs.diagramDisplay && !attrs.chartDisplay
+    boxes.length && !drawn
       ? shown((attrs.strayRuns as Run[] | null) ?? [])
-      : String(attrs.previewText ?? '')
+      : (field?.left === undefined || drawn ? [attrs.previewText] : typed)
+          .flatMap((text) => [...split(String(text ?? '')), { text: ' ' }])
+          .map((part) => (part.before === undefined ? part.text : ''))
+          .join('')
   return [
     ...beside.split('\n'),
     ...boxes.flatMap(boxParas).map((para) => para.map(shown).join(' ')),
@@ -75,12 +83,11 @@ export function keptLines({ attrs = {} }: ContentNode): string[] {
 }
 
 export const hasHiddenText = (node: ContentNode): boolean =>
-  isHidden(node) || !!node.attrs?.hiddenText || childrenOf(node).some(hasHiddenText)
+  isHidden(node) ||
+  !!node.attrs?.leftOut?.some((piece) => piece.hidden) ||
+  childrenOf(node).some(hasHiddenText)
 
-/**
- * The node's content as a reader gets it: without tracked deletions and hidden text, what a
- * table cell holds as paragraphs.
- */
+/** The node's content as a reader gets it: without tracked deletions and hidden text. */
 export function readerContent<T extends ContentNode>(node: T): T {
   if (!node.content) return node
   return {
@@ -94,31 +101,14 @@ export function readerContent<T extends ContentNode>(node: T): T {
 /** The document's notes, whose text stands outside its content. */
 export type DocumentNotes = Partial<Record<NoteKind, { id: string; text: string }[]>>
 
-/** The notes whose marks stand in the content, as `kind:id`. */
-const noteKeys = (node: ContentNode): string[] =>
-  node.type === 'docNoteRef'
-    ? [`${node.attrs?.kind}:${node.attrs?.id}`]
-    : childrenOf(node).flatMap(noteKeys)
-
-/** The notes an export leaves out with their marks, as `kind:id`. */
-function notesLeftOut(document: ContentNode): Set<string> {
-  const shown = new Set(noteKeys(readerContent(document)))
-  return new Set(noteKeys(document).filter((key) => !shown.has(key)))
-}
-
-export interface ExportNote {
-  kind: NoteKind
-  label: string
-  text: string
-}
+export type ExportNote = { label: string; text: string }
 
 /**
  * Numbers a document's notes for an export in the order of their marks: footnotes 1, 2, 3 and
- * endnotes i, ii, iii, as Word does by default. `list`, after the body is written, has every
- * note but those left out with their marks, last those whose mark the body does not show (it
- * stands in a block kept as it is).
+ * endnotes i, ii, iii, as Word does by default. `list` has, after the body is written, the
+ * notes whose marks it shows.
  */
-export function noteNumbering(document: ContentNode, notes: DocumentNotes = {}) {
+export function noteNumbering(notes: DocumentNotes = {}) {
   const labels = new Map<string, string>()
   const count: Record<NoteKind, number> = { footnote: 0, endnote: 0 }
   const label = (mark: unknown, id: unknown): string => {
@@ -128,29 +118,31 @@ export function noteNumbering(document: ContentNode, notes: DocumentNotes = {}) 
       labels.set(key, formatNoteNumber(kind === 'endnote' ? 'lowerRoman' : '', ++count[kind]))
     return labels.get(key)!
   }
-  const list = (): ExportNote[] => {
-    const leftOut = notesLeftOut(document)
-    const marked = [...labels.keys()]
-    return (['footnote', 'endnote'] as const).flatMap((kind) => {
-      const place = (id: string) => marked.indexOf(`${kind}:${id}`) + 1 || marked.length + 1
-      return (notes[kind] ?? [])
-        .filter(({ id }) => !leftOut.has(`${kind}:${id}`))
-        .sort((a, b) => place(a.id) - place(b.id))
-        .map(({ id, text }) => ({ kind, label: label(kind, id), text }))
+  const list = (): ExportNote[] =>
+    (['footnote', 'endnote'] as const).flatMap((kind) => {
+      const texts = new Map(notes[kind]?.map(({ id, text }) => [`${kind}:${id}`, text]))
+      return [...labels].flatMap(([key, label]) =>
+        texts.has(key) ? { label, text: texts.get(key)! } : [],
+      )
     })
-  }
   return { label, list }
 }
 
-/** The Markdown placeholder of a note label; letters and digits only, so no converter escapes it. */
-export const noteMarker = (label: string): string => `GLADNOTE${label}Z`
-const NOTE_MARKER = /GLADNOTE([a-z\d]+)Z/g
+/**
+ * The Markdown placeholder of a note label, which no converter escapes. Bold text ends only
+ * before punctuation; a mark outside Latin-1 makes the Markdown reader four times slower.
+ */
+export const noteMarker = (label: string): string => `·GLADNOTE${label}Z·`
+const NOTE_MARKER = /·GLADNOTE([a-z\d]+)Z·/g
 
 /** The notes as GFM footnotes ([^1]), placeholders in the body replaced. */
 export function notesMarkdown(markdown: string, notes: ExportNote[]): string {
   const body = markdown.replace(NOTE_MARKER, '[^$1]')
   if (notes.length === 0) return body
-  const defs = notes.map((n) => `[^${n.label}]: ${n.text.replace(/\n/g, '\n    ')}`)
+  // a note is plain text; a _ inside a word (an address) is no emphasis
+  const plain = (text: string) =>
+    text.replace(/[\\`*[\]<]|(?<![a-z\d])_|_(?![a-z\d])/gi, '\\$&').replace(/\n/g, '\n    ')
+  const defs = notes.map((n) => `[^${n.label}]: ${plain(n.text)}`)
   return `${body.trimEnd()}\n\n${defs.join('\n')}\n`
 }
 
@@ -165,14 +157,16 @@ export const withNotesHtml = (page: string, notes: ExportNote[]): string =>
 
 /**
  * The notes as an HTML list after the body, each linked back to its reference mark
- * (`ref-<anchor>`), when the body has one; the anchor is the label unless labels can repeat.
+ * (`ref-<anchor>`); the anchor is the label unless labels can repeat.
  */
-export function notesHtml(notes: { label?: string; anchor?: string; text: string }[]): string {
+export function notesHtml(notes: { label: string; anchor?: string; text: string }[]): string {
   if (notes.length === 0) return ''
-  const items = notes.map(({ label = '', anchor = label, text }) => {
+  const items = notes.map(({ label, anchor = label, text }) => {
     const key = escapeMarkup(anchor)
-    const back = label && `<a href="#ref-${key}">${escapeMarkup(label)}</a>. `
-    return `<li id="note-${key}">${back}${escapeMarkup(text).replace(/\n/g, '<br>')}</li>`
+    return (
+      `<li id="note-${key}"><a href="#ref-${key}">${escapeMarkup(label)}</a>. ` +
+      `${escapeMarkup(text).replace(/\n/g, '<br>')}</li>`
+    )
   })
   return `\n<hr>\n<ol class="notes" style="list-style:none;padding-left:0">\n${items.join('\n')}\n</ol>`
 }

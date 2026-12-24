@@ -64,8 +64,8 @@ export const DocProtected = Node.create({
       styleId: { default: null as string | null },
       label: { default: '' },
       previewText: { default: '' },
-      /** it has hidden text, which previewText leaves out */
-      hiddenText: { default: false },
+      /** the hidden and moved-away pieces of its text, which an export leaves out */
+      leftOut: { default: null },
       imageDataUrl: { default: null as string | null },
       /** an SVG picture's SVG (base64 data URL); imageDataUrl is its PNG fallback (docs-insert-ui.md, SVG pictures) */
       imageSvg: { default: null as string | null },

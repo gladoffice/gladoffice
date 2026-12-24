@@ -30,14 +30,18 @@ change were accepted, whatever markup view is on:
   the headers, footers and notes drawn at page gaps, and the editor's own hints (the author
   of a tracked row, the jump hint of a contents line). A contents line's leader is a drawn rule in HTML.
 - **Blocks the editor keeps as they are** (text boxes, captions, form lines, contents lines)
-  follow the same rule: the parser leaves deleted, moved-away and hidden text out of their
-  shown text (`previewText`, `fieldDisplay`, `strayRuns`) and marks a block that has hidden
-  text (`hiddenText`). Text formats write `keptLines`, a text box's from its live model.
+  follow the same rule, but only in the export: their text in the editor keeps its hidden and
+  moved-away pieces, as a save writes it back over the same runs. The parser lists those
+  pieces (`leftOut`), and `leftOutSplitter` finds them in the text, edited or not. The editor
+  draws them as `doc-left-out`, moved and deleted ones struck through, which HTML and EPUB
+  skip; text formats write `keptLines`, from what the editor shows, so an edited or inserted
+  caption is written as it stands.
 - **A table cell** gives all its paragraphs, a nested table's rows and its text boxes among them.
 - **Notes** follow the text as one list, footnotes before endnotes, each in the order of its
   marks and linked both ways (`notesHtml` in `@gladoffice/docs-core/export-content`, shared
-  with the CLI). A note whose mark is deleted or hidden stays out with it; one whose mark
-  stands in a block kept as it is comes last. A mark inside a link has no link of its own. A
+  with the CLI). Only a note whose mark is written is listed: one whose mark is deleted or
+  hidden stays out with it, as does one marked in a caption or text box, which shows no linked
+  mark yet. A mark inside a link has no link of its own. A
   note is plain text with its line breaks. The text formats and the CLI number the notes anew
   (`noteNumbering`: 1, 2, 3 and i, ii, iii): plain text writes `[1]`, Markdown `[^1]`, and
   Save As Web Page the linked list.
@@ -96,8 +100,9 @@ Acceptance criteria:
 - `Docs HTML export cancels when a newer open starts before content capture`
 - `an export leaves out hidden text and what Track Changes deleted, rows and tables too`
   (`packages/docs-core/tests/export-content.test.ts`)
-- `text boxes, captions and form lines leave out deleted, moved-away and hidden text`
-  (`packages/docx-engine/tests/visible-text.test.ts`)
+- `a save after an edit keeps … where it was, and an export leaves it out`,
+  `the text of a kept block is told apart from its hidden and moved-away pieces`
+  (`packages/docs-core/tests/left-out-text.test.ts`)
 - `what an export writes of text boxes, captions, nested tables and boxes in cells`
   (`packages/docs-core/tests/export-content.test.ts`)
 - `Save As Markdown and Web Page keep captions, text boxes, whole cells and notes`

@@ -59,7 +59,12 @@ it('what an export writes of text boxes, captions, nested tables and boxes in ce
   ])
   expect(keptLines({ attrs: { previewText: 'Figure 1 \n\n site' } })).toEqual(['Figure 1', 'site'])
   expect(keptLines({ attrs: { blockType: 'image', previewText: 'A photo' } })).toEqual([])
-  expect(hasHiddenText({ type: 'docProtected', attrs: { hiddenText: true } })).toBe(true)
+  // a caption's or contents line's come from what the editor shows, edited or inserted
+  const typed = { kind: 'tocLine', num: '2', left: 'New title', right: '7' }
+  expect(keptLines({ attrs: { previewText: 'Old title3', fieldDisplay: typed } })).toEqual([
+    '2 New title 7',
+  ])
+  expect(keptLines({ attrs: { fieldDisplay: { ...typed, deleted: true } } })).toEqual([])
 
   const cellOf = (value: Run[]) => ({ paras: [], richParas: [{ runs: value }] })
   const nested = (hiddenRuns: Run[]) => ({
@@ -91,9 +96,7 @@ it('the notes of an export are a list linked back to their marks', () => {
   const html = notesHtml([
     { label: '1', text: 'One\n<two>' },
     { label: '*', anchor: 'endnote-4', text: 'Star' },
-    { anchor: 'endnote-5', text: 'Unmarked' },
   ])
-  expect(html).toContain('<li id="note-endnote-5">Unmarked</li>')
   expect(html).toContain('<li id="note-1"><a href="#ref-1">1</a>. One<br>&lt;two&gt;</li>')
   expect(html).toContain('<li id="note-endnote-4"><a href="#ref-endnote-4">*</a>. Star</li>')
 })

@@ -332,11 +332,25 @@ it('Save As Markdown and Web Page keep captions, text boxes, whole cells and not
     type: 'doc',
     content: [
       { type: 'docProtected', attrs: { previewText: 'Figure 1. The site' } },
+      // a caption changed in the session, and one put in: only what the editor shows is new
+      {
+        type: 'docProtected',
+        attrs: {
+          previewText: 'Figure 2 OLD',
+          fieldDisplay: { kind: 'text', left: 'Figure 2 new' },
+        },
+      },
+      { type: 'docProtected', attrs: { fieldDisplay: { kind: 'text', left: 'Figure 3 put in' } } },
       {
         type: 'docProtected',
         attrs: { previewText: 'old', textboxes: [{ paras: [{ runs: [text('Boxed')] }] }] },
       },
       line(text('Costs'), mark('endnote', '4'), mark('footnote', '7')),
+      line(
+        { ...text('A bold sentence.'), marks: [{ type: 'bold' }] },
+        mark('footnote', '8'),
+        text(' and more [^1]'),
+      ),
       {
         type: 'docTable',
         content: [row(cell(line(text('A'))), cell(line(text('B1')), line(text('B2'))))],
@@ -348,7 +362,8 @@ it('Save As Markdown and Web Page keep captions, text boxes, whole cells and not
     document: () => document,
     notes: () => ({
       footnote: [
-        { id: '9', text: 'In a box' },
+        { id: '9', text: 'UNMARKED' },
+        { id: '8', text: '*See* a_b_c' },
         { id: '7', text: 'Two\n<lines>' },
       ],
       endnote: [{ id: '4', text: 'End' }],
@@ -358,15 +373,23 @@ it('Save As Markdown and Web Page keep captions, text boxes, whole cells and not
   const saved = async (target: 'md' | 'html') =>
     new TextDecoder().decode((await encodeDocsAs(target, input)).bytes)
   const markdown = await saved('md')
-  expect(markdown).toContain('Figure 1. The site\n\nBoxed\n\nCosts[^i][^1]\n')
+  expect(markdown).toContain(
+    'Figure 1. The site\n\nFigure 2 new\n\nFigure 3 put in\n\nBoxed\n\nCosts[^i][^1]\n',
+  )
+  expect(markdown).toContain('**A bold sentence.**[^2] and more')
   expect(markdown).toMatch(/\| A +\| B1 B2 +\|/)
-  expect(markdown).toMatch(/\n\n\[\^1\]: Two\n {4}<lines>\n\[\^2\]: In a box\n\[\^i\]: End\n$/)
+  expect(markdown).toMatch(
+    /\n\n\[\^1\]: Two\n {4}\\<lines>\n\[\^2\]: \\\*See\\\* a_b_c\n\[\^i\]: End\n$/,
+  )
 
   const page = new DOMParser().parseFromString(await saved('html'), 'text/html')
-  expect(page.body.textContent).toContain('Figure 1. The siteBoxedCostsi1AB1 B2')
+  expect(page.body.textContent).toContain(
+    'Figure 1. The siteFigure 2 newFigure 3 put inBoxedCostsi1A bold sentence.2 and more [^1]AB1 B2',
+  )
+  expect(page.querySelector('strong')!.textContent).toBe('A bold sentence.')
   expect([...page.querySelectorAll('ol.notes > li')].map((li) => li.textContent)).toEqual([
     '1. Two<lines>',
-    '2. In a box',
+    '2. *See* a_b_c',
     'i. End',
   ])
   expect(page.querySelector('sup a[href="#note-i"]')).not.toBeNull()

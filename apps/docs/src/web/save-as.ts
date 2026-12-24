@@ -184,7 +184,7 @@ export async function encodeDocsAs(
   }
   const document = input.document!()
   if (target === 'txt') return plainText(document, input.notes?.())
-  const numbering = noteNumbering(document, input.notes?.())
+  const numbering = noteNumbering(input.notes?.())
   const { markdown, diagnostics } = await lossyMarkdown(document, {
     styles: input.styles?.(),
     noteRef: (kind, id) => noteMarker(numbering.label(kind, id)),
