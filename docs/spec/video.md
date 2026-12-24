@@ -966,7 +966,9 @@ sounds.ts`), a video element's own sound staying on its clip.
 - **Mix**: each source read once (`export/video/audio-read.ts`): decoded with
   `decodeAudioData`, built-in sounds rendered by `@gladoffice/music-core/sfx`, synthesized
   clips (section 1) by `@gladoffice/audio-core/sound-clip` (each distinct sound once), at 48 kHz
-  stereo (resampled with `@gladoffice/audio-core`); then mixed (`export/video/audio-mix.ts`):
+  stereo (resampled with `@gladoffice/audio-core`; a surround sound mixed down by its `remap`,
+  audio.md, Formats, so the centre channel's speech is heard as in the preview: `a 5.1 sound is
+mixed down with its centre, usually the speech`, `export/video/audio-mix.test.ts`); then mixed (`export/video/audio-mix.ts`):
   gains and linear fades applied, the sum soft-limited at 0 dBFS, cut at the video's end.
   The mix is pure maths that imports only types, so the encoder chunk the SVG editor's
   video export also loads (`@gladoffice/artboard/video-encoder`) carries neither the sound
