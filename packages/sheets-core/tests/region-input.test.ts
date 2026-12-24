@@ -78,6 +78,22 @@ it('Mexico reads a decimal point', () => {
   expect(regionValue('9/3/2016')).toMatchObject({ v: 42438 })
 })
 
+it('India groups by two before the last three digits', () => {
+  for (const region of ['IN', 'BD']) {
+    useRegionFormats(region)
+    expect(regionValue('1,23,456', true)).toEqual({ v: 123456, z: '#,##0' })
+    expect(regionValue('-12,34,56,789.5', true)).toEqual({ v: -123456789.5, z: '#,##0.00' })
+    expect(regionValue('₹1,23,456', true)?.v ?? null).toBe(123456)
+    expect(regionValue('123,456', true)).toMatchObject({ v: 123456 })
+    for (const text of ['1,23', '123,45,678', '1,234,56,789', '1,23,45', '0,12,345'])
+      expect(regionValue(text, true), text).toBeNull()
+    // a CSV field is read as the engine reads it: by three
+    expect(regionValue('1,23,456')).toBeNull()
+  }
+  useRegionFormats('GB')
+  expect(regionValue('1,23,456', true)).toBeNull()
+})
+
 it('a typed date may end in a time', () => {
   useRegionFormats('DE')
   const timed = regionValue('9.3.2016 14:30', true)

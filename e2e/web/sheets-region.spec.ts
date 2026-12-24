@@ -109,6 +109,20 @@ test('text pasted in Germany is read as Germany writes it', async ({ page }) => 
   await expect.poll(() => read('D1')).toEqual(['192.168.1.1', '192.168.1.1'])
 })
 
+test("cells of Excel's Text columns pasted in Germany stay text", async ({ page }) => {
+  const { read, select, paste } = await newSheet(page, 'DE')
+  await select('A1')
+  await paste(
+    '1.10\t007\t1,5 kg',
+    '<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><style>td{mso-number-format:General}' +
+      '.a{mso-number-format:"\\@"}.b{mso-number-format:"0\\.0\\0022 kg\\0022"}</style></head><body>' +
+      '<table><tr><td class="a">1.10</td><td class="a">007</td><td class="b">1,5 kg</td></tr></table></body></html>',
+  )
+  await expect.poll(() => read('A1')).toEqual(['1.10', '1.10'])
+  await expect.poll(() => read('B1')).toEqual(['007', '007'])
+  await expect.poll(() => read('C1')).toEqual([1.5, '1,5 kg'])
+})
+
 test('Text to Columns in Germany reads the fields as Germany writes them', async ({ page }) => {
   const { frame, read, select, paste } = await newSheet(page, 'DE')
   await select('A1')

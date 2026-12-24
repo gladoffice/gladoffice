@@ -19,6 +19,7 @@ import {
   pickMenu,
   repoRoot,
   saveDownload,
+  SAVE_ITEM,
 } from './helpers'
 
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
@@ -134,7 +135,7 @@ test('a docx with a header and a comment saved as Markdown keeps its tab, header
 
   // a later Save writes the docx, with both
   const download = page.waitForEvent('download')
-  await fileMenuItem(page, /^Save(?! As)/)
+  await fileMenuItem(page, SAVE_ITEM)
   const docx = await download
   expect(docx.suggestedFilename()).toBe('Reviewed.docx')
   const path = info.outputPath('Reviewed-saved.docx')
@@ -197,7 +198,7 @@ test('docx saves as a .gladdoc copy; a .gladdoc opens and saves with its ids', a
   await content.press('End')
   await content.pressSequentially(' more')
   const download = page.waitForEvent('download')
-  await fileMenuItem(page, /^Save(?! As)/)
+  await fileMenuItem(page, SAVE_ITEM)
   const again = await download
   expect(again.suggestedFilename()).toBe('Formats.gladdoc')
   const path = info.outputPath('Formats-again.gladdoc')

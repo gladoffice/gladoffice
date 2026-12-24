@@ -4952,7 +4952,9 @@ APNG's Info in place beside selections, keeping its frames`).
     build), its `avif_enc.wasm` copied beside the CLI bundle (2026-12-11; `image apply and
 convert write AVIF with the app encoder`). The app's save options (Save options above) are flags
     of `image apply` and of `convert`: `--quality 1-100` (JPEG and lossy WebP,
-    default 90 as the Save As card starts; AVIF, default 60), `--lossless` (WebP: our own VP8L writer),
+    default 90 as the Save As card starts; AVIF, default 60), `--lossless` (WebP: our own VP8L writer;
+    `image apply` keeps a lossless WebP lossless without it, unless `--quality` is given: `image
+apply keeps a lossless WebP lossless, unless --quality asks for a lossy one`),
     `--colors 0|2-256` (PNG: a palette of that many colours by our own indexed PNG
     writer, 0 full colour; GIF: the colours a frame, default 256) and `--dither`
     (Floyd–Steinberg, PNG with a palette and GIF). The MCP `image_apply` takes `quality`,
@@ -5218,6 +5220,52 @@ saves back into its host`, `a wide-gamut photo says its colours are converted an
 place`; (`packages/cli/tests/image-losses.test.ts`): `image apply never writes a multi-page
 TIFF or a 16-bit PNG over itself`, `image apply warns of content only where the written file
 lacks it`, `image apply turns a PNG as its EXIF says`, `image apply keeps a PNG's colour profile, gamma and EXIF`.
+- **Recovery copies** (2026-12-24, `codec.recoveryBytes`): the shell's recovery copy (quality.md,
+  Data safety) holds the picture as it is edited, not as its file's format would flatten it.
+  - Where the file's own format holds the picture, the copy is what a Save would write: a PSD, and
+    one plain layer (visible, at 100 %, no text, shape, mask, style or blend mode; in a JPEG also
+    without transparency). So a photo that was only cropped or painted on gets a copy as small as
+    its file.
+  - Any other picture's copy is a **PSD** with its layers. It keeps the **name and type of the
+    picture's file**: the shell sees no other format, the restored tab has the file's name, and a
+    plain Save writes that format and asks nothing. Such bytes are only ever a recovery copy:
+    a Save of a restored tab encodes the file anew, also when nothing was edited since. A Save the
+    shell marks `ownFormat` (shell.md, Restore) is a plain one too.
+  - What a Save writes beside the picture (EXIF, XMP, IPTC, a TIFF's tags, profile and resolution,
+    a PNG's text chunks and Info, whether a WebP is lossless) goes with that PSD as one pixel saved
+    in the file's own format, in an image resource of ours (4719, from the plug-ins' range; `carry.ts`,
+    `withOwnParts`). The restored tab carries from it as from the opened file. The same resource
+    keeps what PSD has no place for: the frames' delays and the loop of an animation, and the save
+    options chosen for the format (a Frame delay makes frames of a GIF's layers).
+  - **Size**: a picture whose layers and masks hold more than **64 megapixels** together (five
+    layers of 12 MP still fit) gets what a Save would write, flat unless it is an animation. So does
+    a picture whose layered copy the storage has no room for (`EditorSaveOptions.small`), before the
+    shell says that no copy could be kept.
+  - An older version of GladOffice (the web app put back, or an older desktop app on the same
+    profile) opens such a copy as a PSD under the picture's name: the layers are there, but a Save
+    with no edit since writes the PSD's bytes under that name.
+  - Not kept, as in a PSD the user saves: an adjustment PSD has none of is its result as pixels
+    (Temperature and tint, Desaturate and others; Layer model → PSD, with its known limit), a text's shadow stays
+    drawn but not editable, and the selection and the history are gone. A PSD that cannot be made
+    (its memory) leaves a flat copy, as before.
+  - Cost (Node, a loaded machine; the copy, its time, the peak memory against a flat copy's): 109 MB,
+    5 s, 0.9 GB against 0.5 for two layers of 12 MP; 182 MB, 7 s, 1.4 GB against 0.7 for four; 255 MB,
+    12 s, 1.9 GB against 0.9 for six, which is over the limit. The shell rests after a slow copy
+    (quality.md, Recovery copies).
+  - Acceptance (`tests/recovery-copy.test.ts`): `shows the layers and saves in the format its name
+says, asking nothing`, `a plain Save that names its own format asks nothing and
+keeps the spelling of the name`, `keeps the layers and the name of a picture never saved`, `keeps texts,
+masks, groups, blend modes, opacity, hidden and locked layers, and adjustments`, `a restored
+photo's Save keeps its camera data`, `a restored TIFF's Save keeps its text tags and profile, and
+nothing is told as lost`, `a restored PNG keeps the picture's Info and paper`, `a restored
+lossless WebP is told as one`, `one plain layer stays in the file's format, unless that cannot
+hold it`, `an animation's copy keeps its frames, their delays, the loop and the layers over them`,
+    `the save options chosen for the format are kept: layers saved as frames stay frames`, `more than
+64 megapixels of layers get a flat copy`, `a small copy, asked for when storage is full, is the flat
+picture`, `a picture too large for a PSD gets a flat
+copy rather than none`, `a PSD of the user's, a cut one too, holds no such parts`; in the browser
+    (`e2e/web/save-over-original.spec.ts`): `a layered photo comes back with its layers after a
+reload and saves over its file, unasked`.
 - **Never a wrong label** (2026-11-12): a format is offered for saving only where it can
   really be written. Safari's canvas cannot encode WebP (it hands back PNG data), so there
   WebP is not offered and a .webp file saves as PNG beside it, counted as unsaved, as for

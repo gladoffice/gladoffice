@@ -15,6 +15,11 @@ export class RecoveryQueue {
     this.stop = stop
   }
 
+  /** a snapshot is being taken: `run` joins it */
+  get running(): boolean {
+    return !!this.pending
+  }
+
   run(snapshot: () => Promise<void>): Promise<void> {
     if (this.closed || this.paused) return Promise.resolve()
     if (this.pending) return this.pending
@@ -47,8 +52,8 @@ export class RecoveryQueue {
   async discard(remove: () => Promise<void>): Promise<void> {
     await this.pause()
     try {
+      // paused until the tab goes, or stays open after all (`close`, `resume`)
       await remove()
-      this.closed = true
     } catch (error) {
       this.paused = false
       throw error

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { Extension, Mark } from '@tiptap/core'
+import { Extension, Mark, type JSONContent } from '@tiptap/core'
 import { htmlInert } from '@gladoffice/docs-core/editor/html-inert'
 
 /**
@@ -19,6 +19,10 @@ export interface MarkdownBlockMetadata {
   containers: MarkdownContainer[]
   kind: string
   attrs?: Record<string, unknown>
+  /** a picture's link */
+  marks?: JSONContent['marks']
+  /** the space or line end between a picture and the one before it */
+  gap?: string
   group?: string
   groupType?: string
   groupAttrs?: Record<string, unknown>
@@ -71,6 +75,11 @@ export const MarkdownMetadata = Extension.create({
       ],
       // pasted HTML never supplies Markdown metadata (html-inert.ts)
       attributes: htmlInert({ markdown: { default: null, rendered: false } }),
+    },
+    {
+      // a line end of the source inside a paragraph, not a break of the text
+      types: ['hardBreak'],
+      attributes: htmlInert({ markdownSoft: { default: null, rendered: false } }),
     },
   ],
   addExtensions: () => [MarkdownCode, MarkdownImage, MarkdownFormula],

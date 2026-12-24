@@ -14,7 +14,7 @@
  * activates its sheet, starts loading its range, scrolls to it, and selects
  * it, so the grid shows real data instead of an empty jump.
  */
-import type { ICellData, IRange, Workbook, Worksheet } from '@univerjs/core'
+import type { IRange, Workbook } from '@univerjs/core'
 import {
   FindBy,
   FindModel,
@@ -25,18 +25,22 @@ import {
   type IFindReplaceProvider,
   type IReplaceAllResult,
 } from '@univerjs/find-replace'
-import { CellValueType, IUniverInstanceService } from '@univerjs/core'
+import { IUniverInstanceService } from '@univerjs/core'
 import { FormulaDataModel } from '@univerjs/preset-sheets-core'
 import { Subject, type Subscription } from 'rxjs'
-import { replaceOccurrences } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import { FILE_READ_BATCH_CELLS, MAX_SCAN_CELLS } from './workbook-scan'
 import { scalarToText } from './find-replace-session'
 import { getLang, t } from './i18n/locale'
 import { formatNumber } from './i18n/numbers'
-import { typedText } from './text-to-columns'
+import { ownReplacements, replaceAllOccurrences, replacedCell } from './find-replaced-cells'
 import { installSparseFind, type SpillLookup } from './sparse-find'
 import { netAxisDelta } from './view-transform'
-import { lazySheetMeta, type LazyWorkbookState, type UniverRuntime } from './univer-state'
+import {
+  lazySheetMeta,
+  type LazyWorkbookState,
+  type UniverRuntime,
+  type UniverWorksheet,
+} from './univer-state'
 import { ensureLazyRangeLoaded, readSheetRangeMapped } from './univer-sync'
 
 /** Same match shape the built-in sheets provider produces (ISheetCellMatch). */
@@ -51,6 +55,8 @@ export interface LazyCellMatch extends IFindMatch {
   /// replace path write numbers/booleans back with their type instead of the
   /// stringified display text. Absent for formula hits and inner-model hits.
   rawValue?: string | number | boolean | null | undefined
+  /// The number format of an out-of-window hit's cell in the file.
+  numberFormat?: string | undefined
 }
 
 interface LazyCellTexts {
@@ -68,9 +74,9 @@ export function planLazyFind(state: LazyWorkbookState | null): 'inactive' | 'ext
 }
 
 /// Mirrors the built-in provider's _preprocessQuery: lowercase unless
-/// case-sensitive, then trim.
+/// case-sensitive, then trim. Composed, as the texts it is compared with.
 function preprocessNeedle(query: IFindQuery): string {
-  const raw = query.findString ?? ''
+  const raw = (query.findString ?? '').normalize('NFC')
   return (query.caseSensitive === true ? raw : raw.toLowerCase()).trim()
 }
 
@@ -86,7 +92,8 @@ export function buildLazyCellTest(query: IFindQuery): LazyCellTest | null {
   if (!needle) return null
   const matches = (text: string | null | undefined): boolean => {
     if (text === null || text === undefined) return false
-    const haystack = caseSensitive ? text : text.toLowerCase()
+    const composed = text.normalize('NFC')
+    const haystack = caseSensitive ? composed : composed.toLowerCase()
     if (query.matchesTheWholeCell) {
       const trimmed = haystack.replace(/^ +/g, '').replace(/ +$/g, '')
       return trimmed === needle
@@ -142,6 +149,8 @@ interface ScanCell {
   readonly column: number
   readonly value: string | number | boolean | null
   readonly formula: string | undefined
+  /** the format of the cell's own style in the file; none where it takes its row's or column's */
+  numberFormat?: string | undefined
 }
 
 /** Journal edits of one sheet that sit outside the loaded window. */
@@ -203,6 +212,7 @@ function makeCellMatch(
     replaceable: isFormula ? findByFormula : cell.value !== null && cell.value !== undefined,
     matchedText: (findByFormula && isFormula ? cell.formula : scalarToText(cell.value)) ?? null,
     rawValue: isFormula ? undefined : cell.value,
+    numberFormat: cell.numberFormat,
     range: {
       subUnitId: sheetId,
       range: {
@@ -268,10 +278,12 @@ export function installLazyFindBridge(deps: LazyFindBridgeDeps): { dispose(): vo
       adoptForeign()
       const models: FindModel[] = []
       for (const builtin of [...adopted]) {
-        models.push(...(await builtin.find(query)))
+        // composed, as the patched Univer composes each cell's text
+        const findString = (query.findString ?? '').normalize('NFC')
+        models.push(...(await builtin.find({ ...query, findString })))
       }
       const state = deps.lazyWorkbookRef.current
-      for (const model of models) readReplacements(model, state?.file.date1904 === true)
+      for (const model of models) ownReplacements(model, query, state?.file.date1904 === true)
       if (!state || planLazyFind(state) !== 'extend' || models.length === 0) return models
       return models.map(
         (model) =>
@@ -774,13 +786,25 @@ class LazyExtendedFindModel extends FindModel {
       } else {
         const replaced = replaceAllOccurrences(match.matchedText ?? '', this.query, replaceString)
         const date1904 = this.state.file.date1904 === true
-        // the unloaded cell's own format is not known here
-        target.setValues([[replacedCell(match.rawValue, replaced, undefined, date1904)]])
+        const pattern = this.numberFormatOf(match, worksheet)
+        target.setValues([[replacedCell(match.rawValue, replaced, pattern, date1904)]])
       }
       return true
     } catch {
       return false
     }
+  }
+
+  /** The format an unloaded cell will show: this session's, the file's, its row's or column's. */
+  private numberFormatOf(match: LazyCellMatch, worksheet: UniverWorksheet): string | undefined {
+    const { startRow, startColumn } = match.range.range
+    const cells = this.state.editJournal.cells.get(match.range.subUnitId)
+    const edited = cells?.get(`${startRow}:${startColumn}`)
+    return (
+      edited?.style?.numberFormat ??
+      (edited?.styleReset ? undefined : match.numberFormat) ??
+      worksheet.getSheet().getComposedCellStyle(startRow, startColumn)?.n?.pattern
+    )
   }
 
   private emitMerged(): void {
@@ -811,8 +835,11 @@ class LazyExtendedFindModel extends FindModel {
     for (const worksheet of targets) {
       const sheetId = worksheet.getSheetId()
       // Session edits first — they shadow file cells at the same coordinates.
+      const edited = new Map<string, ScanCell>()
       for (const cell of collectJournalMatches(this.state, sheetId, test)) {
-        collected.push({ ...cell, sheetId })
+        const found = { ...cell, sheetId }
+        collected.push(found)
+        edited.set(`${cell.row}:${cell.column}`, found)
       }
       const meta = lazySheetMeta(this.state, sheetId)
       // Sheets added this session live entirely in the journal.
@@ -856,7 +883,12 @@ class LazyExtendedFindModel extends FindModel {
           this.truncated = true
         }
         for (const cell of mapped.screen.cells) {
-          if (shadowed.has(`${cell.row}:${cell.column}`)) continue
+          const key = `${cell.row}:${cell.column}`
+          const style = this.state.file.styles[cell.styleIndex ?? -1]
+          const numberFormat = style && (style.numberFormat ?? 'General')
+          const own = edited.get(key)
+          if (own) own.numberFormat = numberFormat
+          if (shadowed.has(key)) continue
           if (coveredByWindow(this.state, sheetId, cell.row, cell.column)) continue
           if (!test({ value: scalarToText(cell.value), formula: cell.formula })) continue
           collected.push({
@@ -864,6 +896,7 @@ class LazyExtendedFindModel extends FindModel {
             column: cell.column,
             value: cell.value,
             formula: cell.formula,
+            numberFormat,
             sheetId,
           })
         }
@@ -894,65 +927,6 @@ class LazyExtendedFindModel extends FindModel {
       .sort(comparator)
       .map((cell) => makeCellMatch(unitId, cell.sheetId, cell, findByFormula))
   }
-}
-
-/// Restores the replaced text to the cell's pre-replacement scalar type so
-/// out-of-window Replace All matches the in-window model: numeric cells stay
-/// numeric (SUM keeps counting them), booleans stay boolean, and anything
-/// that no longer parses as the original type falls back to text — the same
-/// outcome as typing the replacement by hand.
-export function coerceReplaceValue(
-  raw: string | number | boolean | null | undefined,
-  replaced: string,
-): string | number | boolean {
-  if (typeof raw === 'number') {
-    if (replaced.trim() === '') return replaced
-    const n = Number(replaced)
-    return Number.isFinite(n) ? n : replaced
-  }
-  if (typeof raw === 'boolean') {
-    const t = replaced.trim().toLowerCase()
-    if (t === '1' || t === 'true') return true
-    if (t === '0' || t === 'false') return false
-    return replaced
-  }
-  return replaced
-}
-
-/** The cell Replace leaves: a number stays one, a text is read as if typed, by the Region. */
-function replacedCell(
-  raw: string | number | boolean | null | undefined,
-  replaced: string,
-  pattern: string | undefined,
-  date1904: boolean,
-): ICellData {
-  const v = coerceReplaceValue(raw, replaced)
-  return typeof v === 'string' ? typedText(v, pattern, date1904) : { v }
-}
-
-/** Univer's own Replace, of the loaded cells, writes a bare text that would be read as en-US. */
-function readReplacements(model: FindModel, date1904: boolean): void {
-  const target = model as unknown as {
-    _getReplacedCellData?(match: LazyCellMatch, sheet: Worksheet, ...rest: unknown[]): ICellData
-  }
-  const replace = target._getReplacedCellData
-  if (!replace) return
-  target._getReplacedCellData = function (match, sheet, ...rest) {
-    const cell = replace.call(this, match, sheet, ...rest)
-    if (typeof cell?.v !== 'string') return cell
-    const { startRow, startColumn } = match.range.range
-    const old = sheet.getCellRaw(startRow, startColumn)
-    const value = old?.v as string | number | boolean | null
-    const raw = old?.t === CellValueType.NUMBER ? Number(value) : value
-    const pattern = sheet.getComposedCellStyle(startRow, startColumn)?.n?.pattern
-    return replacedCell(raw, cell.v, pattern, date1904)
-  }
-}
-
-/// Every occurrence replaced, like Excel's Replace All, by the query's case sensitivity.
-function replaceAllOccurrences(text: string, query: IFindQuery, replaceString: string): string {
-  const matchCase = query.caseSensitive === true
-  return replaceOccurrences(text, (query.findString ?? '').trim(), replaceString, matchCase)
 }
 
 function compareTriples(a: [number, number, number], b: [number, number, number]): number {

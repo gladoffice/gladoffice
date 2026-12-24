@@ -19,6 +19,26 @@ describe('fileDvRuleModel', () => {
     expect(model).toMatchObject({ type: 'list', formula1: '1,0', showDropDown: true })
     expect(dvRuleSummary(model)).toBe('list 1,0; input "Done": "1 or 0"')
   })
+
+  it('reads a limit that is a cell or a formula as one, and a number as it is', () => {
+    const limits = (ruleType: string, formulas: string[]) => {
+      const { formula1, formula2 } = fileDvRuleModel({
+        ranges: [{ startRow: 0, endRow: 4, startColumn: 0, endColumn: 0 }],
+        ruleType,
+        formulas,
+        allowBlank: true,
+        suppressDropdown: false,
+        showInputMessage: false,
+        showErrorMessage: true,
+      })!
+      return [formula1, formula2]
+    }
+    expect(limits('whole', ['1', '$C$1'])).toEqual(['1', '=$C$1'])
+    expect(limits('date', ['46023', 'TODAY()'])).toEqual(['46023', '=TODAY()'])
+    expect(limits('time', ['0.25', 'Hours!B2+1/24'])).toEqual(['0.25', '=Hours!B2+1/24'])
+    expect(limits('textLength', ['-1', '=LEN(C1)'])).toEqual(['-1', '=LEN(C1)'])
+    expect(limits('decimal', ['1.5E3'])).toEqual(['1.5E3', undefined])
+  })
 })
 
 describe('dvRuleModel', () => {

@@ -72,7 +72,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
   // several inputs, globs, a target per category or an --out folder: a batch
   // (docs/spec/conversions.md, Batch convert in the CLI and MCP)
   if (!pair && isBatch(args, ctx)) return runBatch(args, ctx, batchRunner(ctx))
-  const input = resolveInput(args.positionals[0], ctx, 'any', flagString(args, 'password'))
+  const input = resolveInput(args.positionals[0], ctx, 'any')
   const to = pair?.to || flagString(args, 'to')?.toLowerCase()
   if (!to)
     throw new CliError(EXIT.usage, 'missing --to <format>', undefined, {
@@ -129,12 +129,7 @@ async function convertFile(
       },
     )
   }
-  // resolved before produce(): the legacy-workbook route writes the output itself
-  const output = resolveOutput(out, ctx, {
-    fallback: join(dirname(input), `${basename(input, extname(input))}.${to}`),
-    force: flagBool(args, 'force'),
-    fresh: true,
-  })
+  let output = ''
   // --embed-fonts: the chosen fonts go into the written file (docs/spec/font-embedding.md, 6)
   const fonts = embedFontsFlag(args)
   const form = () => outputForm(out ?? '', output, flagBool(args, 'folder'))
@@ -150,7 +145,22 @@ async function convertFile(
           ? fromMacroFile(input, plain, to, output, args, ctx)
           : produce(input, from, to, output, args, ctx)
   // an encrypted Office file is converted from its package decrypted in memory
-  const result = await withOfficePassword(input, flagString(args, 'password'), make)
+  const result = await withOfficePassword(input, flagString(args, 'password'), async (asked) => {
+    // resolved before produce(), as the legacy-workbook route writes the output itself, and
+    // after the password is checked, as it makes the output's folders
+    output = resolveOutput(out, ctx, {
+      fallback: join(dirname(input), `${basename(input, extname(input))}.${to}`),
+      force: flagBool(args, 'force'),
+      fresh: true,
+    })
+    const made = await make()
+    return asked ? { ...made, detail: { ...made.detail, password_removed: true } } : made
+  })
+  if (result.detail.password_removed)
+    ctx.warn({
+      code: 'password_removed',
+      message: `${basename(input)} is encrypted; the .${to} made from it has no password`,
+    })
   // every route that drops a file's macros says so (docs/spec/conversions.md, 11)
   if (result.detail.macros_removed)
     ctx.warn({
@@ -633,5 +643,6 @@ export const CONVERT_WARNING_CODES = [
   'formatting_dropped',
   'macros_removed',
   'music_deviations',
+  'password_removed',
   'pictures_dropped',
 ] as const

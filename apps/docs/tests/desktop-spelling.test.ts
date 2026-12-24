@@ -176,7 +176,7 @@ describe('desktop spelling in the documents editor', () => {
     vi.stubGlobal('CSS', { highlights: new Map() })
     vi.stubGlobal('Highlight', class {})
     const { wrap, editor } = page()
-    startSpellMarks(wrap)
+    const stop = startSpellMarks(wrap)
     await vi.waitFor(() => expect(invoke).toHaveBeenCalledWith('spell_languages'))
     await Promise.resolve()
     const spell = spellTargetAt(bodyText(editor), 3)!
@@ -213,6 +213,7 @@ describe('desktop spelling in the documents editor', () => {
       true,
     )
     expect(none[0]).toMatchObject({ label: 'No Suggestions', disabled: true })
+    stop()
     editor.destroy()
   })
 
@@ -234,6 +235,33 @@ describe('desktop spelling in the documents editor', () => {
       expect(highlights.has(SPELL_HIGHLIGHT), system).toBe(ours)
       stop()
     }
+  })
+
+  it('on Windows the languages are offered on a right word too, while spelling is on', async () => {
+    stubHighlights()
+    const { wrap, editor } = page()
+    const labels = () =>
+      contextMenuItems(
+        { editor, menu: { x: 0, y: 0, spell: null } } as unknown as EditorContextMenuProps,
+        'en',
+        true,
+      ).map((item) => item.label)
+    for (const [system, offered] of [
+      ['X11; Linux x86_64', false],
+      ['Windows NT 10.0; Win64; x64', true],
+    ] as const) {
+      vi.stubGlobal('navigator', { userAgent: `Mozilla/5.0 (${system})` })
+      invoke.mockClear()
+      const stop = startSpellMarks(wrap)
+      await vi.waitFor(() => expect(invoke).toHaveBeenCalledWith('spell_languages'))
+      await Promise.resolve()
+      expect(labels().includes('Spelling Language'), system).toBe(offered)
+      if (offered) expect(labels().at(-1)).toBe('Spelling Language')
+      // Review › Spelling turned off
+      stop()
+      expect(labels(), system).not.toContain('Spelling Language')
+    }
+    editor.destroy()
   })
 
   it('a word added to the dictionary loses its line, though the checker still refuses it', async () => {

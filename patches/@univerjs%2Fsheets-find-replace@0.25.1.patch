@@ -1,0 +1,14 @@
+diff --git a/lib/es/index.js b/lib/es/index.js
+index ba51f0f..fccec82 100644
+--- a/lib/es/index.js
++++ b/lib/es/index.js
+@@ -843,6 +843,9 @@ function hitCell(worksheet, row, col, query, cellData) {
+ function matchCellData(cellData, query) {
+ 	let value = extractPureValue(cellData);
+ 	if (!value) return false;
++	// Modified by GladOffice: composed, as the app composes the query, so an accent stored as its
++	// own character is found
++	value = value.normalize("NFC");
+ 	if (query.matchesTheWholeCell) {
+ 		value = trimLeadingTrailingWhitespace(value);
+ 		return query.caseSensitive ? value === query.findString : value.toLowerCase() === query.findString;

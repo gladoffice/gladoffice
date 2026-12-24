@@ -80,7 +80,9 @@ Track Changes only marked) is not held twice:
 
 - a footnote, endnote or comment (with its replies) is copied under a new id, as in Word; its
   body joins the list with its mark, and Undo and Redo take it out and back, as last edited;
-- a bookmark or content control stays with the original.
+- a bookmark or content control stays with the original. A bookmark whose paragraph is empty in
+  the document, as its text alone was cut, is no original: the paste takes it off that line and
+  gives it to the pasted paragraph, or to the one the text joined.
 
 A comment over several paragraphs is copied only with both its ends. A table pasted with the
 caret in another table goes into that table's cells.
@@ -97,12 +99,16 @@ Known limits:
 - a chart copied from an opened file shares the original's data part: data changed in the
   copy, while the original is still there, is not saved;
 - content controls inside the cells of a pasted table are lost; their text stays;
-- a pasted table keeps its text, merged cells and column widths, but gets the default borders
-  in place of its table-level ones.
+- a pasted table keeps its text, merged cells, column widths and its cells' own borders, but is
+  saved with the default borders in place of its table-level ones (`convert/pm-table-model.ts`
+  does not hand them on), though the page shows them.
 
 Acceptance (`apps/docs/tests/own-copy-paste.test.ts`):
 
 - `Docs cut and paste keeps a <kind>` for each kind above
+- `Docs cut and paste keeps a bookmark when its text alone is cut`
+- `Docs paste of cut text into other text takes its bookmark along, and Undo gives it back`
+- `Docs paste of cut text back on its own line keeps its bookmark`
 - `Docs cut and paste of a chart saves the data changed before and after`
 - `Docs cut and paste of part of a paragraph keeps its footnote and renumbers`
 - `Docs cut and paste of a picture between text keeps it`
@@ -142,7 +148,8 @@ extension lists (main, text box, header/footer) make every attribute HTML-inert
 centrally (`withHtmlInertAttributes`); a paste restores only what our own copy writes
 through typed payloads (`data-para`, `data-doc-style`, a picture's image and size) and
 the attributes listed in `HTML_PARSED_ATTRIBUTES`, whose parsers validate their input
-(table cell `colspan`/`rowspan`: whole numbers from 1 to 1000).
+(table cell `colspan`/`rowspan`: whole numbers from 1 to 1000; a cell's borders: below,
+Word's tables).
 
 Acceptance:
 
@@ -187,11 +194,55 @@ says "Pictures from other sites were pasted as links." Finding (2026-10-15): the
 document itself never loaded them (clipboard HTML is parsed in an inert document and
 only the schema's attributes reach the page), but they vanished without a word.
 
-**Word's pictures.** Word copies a picture as its bitmap beside HTML that names a temporary
-file of its own (`file:`), which no page can read. HTML of nothing but such pictures pastes
-the bitmap, on an empty line too (`apps/docs/tests/paste-word-picture.test.ts`: `a picture
-copied from Word pastes on a line with "<text>"`). Known limit: in HTML of text and pictures
-together the pictures are lost, as the clipboard holds no bitmap for them.
+**Word's pictures.** The HTML Word copies names each picture by a temporary file of its own
+(`file:`), which no page can read and none is asked for. Their bytes are in the RTF Word puts
+beside the HTML, which a browser gives to a paste by the keyboard (`text/rtf` of the paste
+event). `packages/docs-core/src/editor/paste-word.ts` takes them from there: PNG and JPEG,
+matched to the HTML's pictures by their order, in the line of text and in table cells, at the
+size the HTML gives. A picture cropped in Word pastes whole, at the same scale. Paste Options
+and the Paste Special field keep them.
+
+What cannot be had, on the web or in the desktop app:
+
+- the file behind a `file:` address itself;
+- the pictures when the browser gives no RTF, which is always so for the Paste buttons (the
+  asynchronous clipboard has no RTF);
+- a picture the RTF holds only as a metafile (EMF, WMF: some charts and drawings);
+- all of them when the RTF and the HTML show different numbers of pictures, for example with
+  several pictures in one drawing, and any one whose size in the RTF is not the HTML's (over 2 px
+  and 3 % apart): a wrong picture is worse than a missing one;
+- the pictures of footnotes, endnotes and comments, which the two hold in different places;
+- pictures pasted into a header, a footer or a text box, whose editors take none from the RTF.
+
+HTML of nothing but one such picture then pastes the bitmap that is on the clipboard, on an
+empty line too. Every other paste leaves the picture out, keeps the text, and says: "Some images
+are missing: the clipboard did not hold them for this page. Paste with the keyboard, copy each
+image on its own, or open the original file." When pictures also became links, the same notice
+says both. Keep Text Only says nothing.
+
+**Word's tables.** A pasted table cell keeps its borders from its inline style (`border`,
+`border-top`…, and Word's `mso-border-alt`, which holds the real width): single, double,
+dotted, dashed or none, ¼ to 12 pt (1 px is ½ pt), a colour as six hex digits. A cell that declares none, and
+the table's own borders, stay as they were.
+
+Acceptance (`apps/docs/tests/paste-word.test.ts`, `paste-word-picture.test.ts`):
+
+- `a picture copied from Word pastes on a line with "<text>"`
+- `text and pictures from Word paste on a line with "<text>"`
+- `Paste Options keeps the pictures of a Word paste for the next choice`
+- `a picture in a table copied from Word stays in its cell`
+- `a picture cropped in Word pastes whole, not squeezed into the cropped size`
+- `pictures the clipboard does not hold are named: <case>`
+- `a footnote’s picture never takes the place of one in the text`
+- `a picture whose size in the RTF is another one is left out and named`
+- `a floating picture has the size of its shape`
+- `missing pictures and linked ones are both named`
+- `a header names the pictures a Word paste leaves out`
+- `Keep Text Only names no missing pictures`
+- `text between Word pictures survives beside a picture from another site`
+- `a table copied from Word keeps the borders of its cells`
+- E2E (`e2e/web/docs-clipboard.spec.ts`): `Docs paste from Word keeps its pictures and cell
+borders`
 
 **Paste buttons.** Paste in the ribbon and in the right-click menu read the clipboard, which a
 browser may refuse and the desktop app always does. They then say which keys paste, as those

@@ -252,6 +252,26 @@ describe('Properties edits', () => {
     expect(after.type === 'foreign' && after.markup).not.toContain('onclick')
   })
 
+  it('a web picture typed into the markup is not loaded, and a notice says so once', () => {
+    const { editor, view, node } = setup(
+      createForeign({ id: 'f', tag: 'switch', markup: '<switch/>' }),
+    )
+    const toast = vi.spyOn(editor, 'showToast')
+    const apply = (text: string) => {
+      const markup = view.getByRole('textbox', { name: 'Markup' }) as HTMLTextAreaElement
+      markup.value = text
+      fireEvent.input(markup)
+      flushSync()
+      view.getByRole('button', { name: 'Apply' }).click()
+      flushSync()
+    }
+    apply('<switch><image href="https://x.example/a.png"/></switch>')
+    const inert = '<image data-gladoffice-href="https://x.example/a.png"/>'
+    expect(node()).toMatchObject({ markup: `<switch>${inert}</switch>` })
+    apply(`<switch>${inert}<rect width="4"/></switch>`)
+    expect(toast.mock.calls).toEqual([[{ key: 'io.svg.linkedPictures', vars: { count: 1 } }]])
+  })
+
   it("in Animate a property's keyframe button keys it at the playhead", () => {
     const { editor, view } = setup()
     enterMode(editor, 'animate')

@@ -499,8 +499,10 @@ Source: `getSlideAnimations(slide)` (E/animation.ts:1110) returns `SlideAnimatio
 
 PowerPoint's **Zoom** (preset 53, entrance and exit; 23 is its Basic Zoom) is unmodelled, and its
 nearest effect is `zoom` or `zoom-out`, not a fade: it plays as one, and a slide written again
-has a Basic Zoom. Acceptance: `a Zoom stays a Zoom when another shape of its slide is written
-again` (`packages/pptx-artboard/tests/motion.test.ts`).
+has a Basic Zoom. A save that writes the slide's timing again names, as animation effects played
+as others (Lossy on export), the effects it wrote in place of such presets and of `splitIn`,
+`bounce` and `flipIn`. Acceptance: `a Zoom stays a Zoom when another shape of its slide is written
+again`, `a save names no replaced preset that the user took off or left on an untouched slide` (`packages/pptx-artboard/tests/motion.test.ts`).
 
 The play order follows the main sequence:
 
@@ -604,6 +606,35 @@ layout`.
   text is one group; a table is one table; a chart is one picture). Each element in a
   top-level PowerPoint group, in nested groups too, also gets the spid it has in its group
   (`children`); a child a save wrote again maps to the shapes it became.
+- **Shapes that share an id.** A file may give several shapes of a slide one id (pandoc does).
+  Import and save then see each with an id of its own (`shape-ids.ts`): the first in document
+  order keeps it, since animations, connectors and comments name that one; each other gets a
+  free id, children of groups too, and so on masters and layouts. The two branches of a
+  markup-compatibility block are one shape. The save writes the new ids only on a slide that
+  it writes; on the others the Office repair of the finished file separates them. The command line and MCP server use the same
+  function before they list or edit, so `slides read`, `slides audit` and `slides apply` name every
+  shape apart. Acceptance (`packages/pptx-artboard/tests/shape-ids.test.ts`): `moving or deleting
+shape %i of three with one id leaves the others`, `a slide nobody edited keeps its bytes, and an
+edited one has no shared id left`, `a second save, onto the first, still finds each shape`,
+  `animations and connectors stay with the first of the shapes`, `a child of a group with the id of
+another shape is changed alone`, `both branches of a markup-compatibility block keep one id between
+them`, `a master shape is moved or deleted alone`; (`packages/cli/tests/slides-shared-ids.test.ts`)
+  `slides read names each of the shapes that share an id, and apply changes the named one`,
+  `a dry run and a refused batch write nothing`, `a layout's shapes too`, `the audit names the same shapes`.
+- **Hidden objects.** `hidden="1"` on `p:cNvPr` (PowerPoint's Selection pane), and on the
+  `p14:cNvPr` of ink, is the element's
+  `hidden` (Layers, Hide), on groups and on objects in them, both ways (`hidden.ts`). Hiding or
+  showing an object of the file changes that attribute alone, so a chart keeps its workbook; a new
+  hidden object is written, hidden. Pictures, PDF and the show leave it out as before. The engine
+  reads a hidden shape as bytes only, so while a slide is read or saved the attribute has another
+  name (an engine option to read hidden shapes like the others would replace that). PowerPoint cannot hide a group a save wrote as its children: they are hidden each. Master
+  graphics hidden by Hide background graphics are not written, and hidden shapes of a master
+  or layout keep their bytes and are not shown in Slide Master view. Acceptance
+  (`tests/hidden.test.ts`): `hiding an object keeps it in the file, hidden, and changes nothing
+else of it`, `new hidden objects are written hidden, on a save and in an export`, `the file's own
+hidden objects open hidden, and an edit keeps their bytes`, `hiding or changing one object of a
+group leaves the group and the others`, `ink is hidden for PowerPoint, which shows the ink, and in
+its picture`, `locking an object does not write it again`.
 - **Snapshot.** The editor keeps the document as loaded (after the store normalised it)
   and compares pages and top-level elements with a canonical deep equality (key order
   and undefined keys do not matter), so an edit that is undone counts as unchanged.
@@ -678,7 +709,9 @@ changes`, `a moved, resized or animated Office chart keeps its workbook and its 
      `a moved object without a picture stays on its slide`). A chart changed in more (its
      data, its look) is written again without a workbook: the old one would contradict it.
      The save's notice says so when it had one (`a chart whose data changed is written without
-its old workbook, and the save says so`). A text box on the
+its old workbook, and the save says so`). A SmartArt diagram changed in one of its shapes, hidden
+     ones too, is written as loose shapes, and counts in the notice as not exported (`SmartArt child
+bullets are markers, saved as PowerPoint bullets`). A text box on the
      slide whose only change is typed text (the same paragraphs, each run formatted as
      before, in its frame) is not written again either, when its original shape's runs
      spell the text it had and the typing in each paragraph falls inside one of them, inside
@@ -726,11 +759,13 @@ other children`, `a child of a nested group keeps its animation when a sibling i
      changed video or sound in the group is written again like any other child and
      keeps its playback options (mute, volume and the rest of its timing node), as on
      the slide. A group's lock and roles are not in a `.pptx`, so they change nothing
-     there; a child hidden in the group writes nothing, so it keeps its XML. Whenever a
+     there; a child is hidden in place (Hidden objects). Whenever a
      kept group's child is written again, the slide's timing is
-     rebuilt so its animations follow it. A group written again as a whole, flattened
-     as in Export, is one with no `chOff`/`chExt`, an empty one, one whose other
-     properties changed (hidden), one whose kept children changed order, or
+     rebuilt so its animations follow it. A group flattened by an earlier save has its own
+     effects on each of its shapes, as in Export, whenever the timing is written again (`a group
+written in one save keeps its own animation on every shape in the next`). A group written
+     again as a whole, flattened as in Export, is one with no `chOff`/`chExt`, an empty one, one whose other
+     properties changed, one whose kept children changed order, or
      one with a changed video or sound in a nested group. Acceptance: `a scaled group keeps its SVG
 picture, chart and OLE object, only its frame changes`, `changing one child of a group
 keeps the others, only that child is written again`, `a child moved in its group keeps
@@ -1073,7 +1108,8 @@ Details for text elements:
 These cases go in a short export notice, not in the import report.
 
 The notice lists what the file leaves out (an element of a kind PowerPoint has no place for,
-a clip or a 3D model that could not be written, a picture that could not be read) and, apart,
+a clip or a 3D model that could not be written, a picture that could not be read, a SmartArt
+diagram saved as loose shapes) and, apart,
 the animation effects it plays as another one or leaves out. Only the first count as left
 out (`exportLosses` in `packages/pptx-artboard/src/export-paint.ts`, shared by the app's
 toast, the save onto a .pptx and the CLI's warning): the second leave their element in the
@@ -1094,8 +1130,6 @@ element left out and counts no animation` (`packages/cli/tests/design-exports.te
 - **Font weights** other than 400 and 700 become bold or not bold.
 - **One family per run.** The engine writes it into the latin, ea and cs slots. Fonts are
   not embedded.
-- **Text colour alpha and text opacity:** `generateRunXml` passes the colour through
-  `hex6` (E/generate.ts:944-952).
 - **Run-level shadow** is not written by `generateRunXml` (E/generate.ts:878); only the box shadow is.
 - **Element opacity** on shapes is multiplied into the solid or pattern fill's alpha. A
   picture's opacity is its blip's `<a:alphaModFix amt>` (`setPictureOpacity`), among the
@@ -1103,8 +1137,10 @@ element left out and counts no animation` (`packages/cli/tests/design-exports.te
   schema puts the extension list last); its border stays opaque, as PowerPoint fades
   only the image. A shape's picture or texture fill gets `alphaModFix` at opacity × (1 −
   the fill's `transparency`), so it comes back as that transparency, which draws the
-  same. A group's opacity is multiplied into its children first. Opacity is lost on
-  text, on gradient fills, on outlines, and on plain lines and connectors (a drawn line
+  same. A group's opacity is multiplied into its children first. A text box's opacity goes into
+  its letters' colour (`a:alpha`), as does a run's own translucent colour, and comes back as
+  that colour (`a translucent text box fades its letters, and a run's own translucent colour
+stays`). Opacity is lost on gradient fills, on outlines, and on plain lines and connectors (a drawn line
   keeps it in its layers' alpha). Acceptance (`tests/opacity.test.ts`): `a translucent
 picture writes its opacity as alphaModFix in its blip`, `an opaque picture writes no
 alphaModFix`, `a translucent recoloured SVG picture keeps its effects before

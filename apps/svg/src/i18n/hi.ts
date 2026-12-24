@@ -397,6 +397,7 @@ export default {
   'toast.openFailed': 'वह फ़ाइल खोली नहीं जा सकी।',
   'toast.importLottieFailed': 'वह Lottie फ़ाइल आयात नहीं की जा सकी।',
   'toast.placeImageFailed': 'वह इमेज सम्मिलित नहीं की जा सकी।',
+  'toast.pressToPaste': 'पेस्ट करने के लिए {key} दबाएँ',
 
   'io.importedLottieName': 'आयातित Lottie',
 
@@ -547,6 +548,8 @@ export default {
   'io.svg.definitionHoisted': '{count} परिभाषाएँ <defs> में ले जाई गईं।',
   'io.svg.cssUnsupported': 'असमर्थित CSS नियम स्टाइलशीट के रूप में रखे गए: {selectors}।',
   'io.svg.scriptStripped': 'आयात किए गए मार्कअप से स्क्रिप्ट और इवेंट हैंडलर हटा दिए गए।',
+  'io.svg.linkedPictures':
+    '{count} लिंक की गई इमेज लोड नहीं होतीं और खाली दिखती हैं। उनके पते फ़ाइल में बने रहते हैं।',
   'io.svg.scriptPreserved':
     'रूट-स्तर का <script> एलिमेंट दस्तावेज़ के हेडर में रखा गया; वह एडिटर में नहीं चलाया जाता।',
   'io.svg.scriptSaved': 'फ़ाइल की अपनी स्क्रिप्ट उसके साथ सहेजी जाती है।',

@@ -32,11 +32,11 @@ arrive as subset names.
    the laid-out DOM, filled and stroked paths from the document model placed by the DOM,
    and pictures captured from the rendered elements (`export/docx-page.ts` holds the pure
    mapping).
-3. `convertExtractedPagesToDocx` (`packages/pdf2docx/src/convert-pages.ts`) runs the same
+3. `convertExtractedPagesToDocx` (`packages/pdf2docx/src/glad/convert-pages.ts`) runs the same
    stages a PDF goes through after PDFium: header/footer dedup, `analyzePage`, the
    degrade guards, canvas classification, cross-page stitching, then `rebuildDocx`.
-   `extractIrDocument` (PDF) calls the same loop with its PDFium renders, so both paths
-   share one conversion policy.
+   Both paths run the one loop in `src/pipeline.ts`, each with its own reader of the pages,
+   so they share one conversion policy.
 
 `withRenderedPage` only waits for fonts already requested, so the caller loads the
 document's fonts first (`ensureDocumentFonts`; the harness renders every page once), or

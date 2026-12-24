@@ -9,6 +9,7 @@
     readClipboardPayload,
     type ClipboardPayload,
   } from '@gladoffice/docs-core/editor/paste-actions'
+  import { withRtfPictures } from '@gladoffice/docs-core/editor/paste-word'
   import {
     applyPasteSpecial,
     availableFlavors,
@@ -77,7 +78,7 @@
     event.preventDefault()
     event.stopPropagation()
     payload = {
-      html: data.getData('text/html'),
+      html: withRtfPictures(data.getData('text/html'), data.getData('text/rtf')).html,
       text: data.getData('text/plain'),
       image: Array.from(data.files).find((file) => file.type.startsWith('image/')) ?? null,
     }
