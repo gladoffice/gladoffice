@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import { mergePPrFormat, parseDocx } from '../src/index'
 import { buildDocx } from './helpers/build-docx'

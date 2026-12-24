@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { describe, it, expect } from 'vitest'
 import JSZip from 'jszip'
 import { readFileSync } from 'node:fs'

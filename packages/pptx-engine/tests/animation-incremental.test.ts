@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Incremental animation write-back: appends and single edits at the tail use surgical patches,
  * keeping original bytes of unmodeled timing nodes; delete/reorder/trigger changes fall back to full rebuild.
