@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
+import { randomBytes } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
+import { addAttachment } from '@/engine/pdfium/attachments';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { reorderPages } from '@/engine/pdfdoc/reorder';
 import { RawPdf } from '@/engine/text/pdfdoc/raw';
@@ -29,6 +31,21 @@ describe('reorderPages', () => {
     // Identity order returns the very same bytes.
     expect(await reorderPages(original, [0, 1, 2])).toBe(original);
     await expect(reorderPages(original, [0, 0, 1])).rejects.toThrow();
+  });
+
+  it('a file with a 20 MB attachment, reordered twice and saved, grows by the change only', async () => {
+    const start = await PdfDocument.open(await distinctPages(3));
+    addAttachment(start, 'data.bin', new Uint8Array(randomBytes(20_000_000)));
+    const original = start.save();
+    start.dispose();
+    const once = await reorderPages(original, [2, 0, 1]);
+    const twice = await reorderPages(once, [2, 0, 1]);
+    const doc = await PdfDocument.open(twice);
+    const saved = doc.save();
+    expect(doc.allPageInfos().map((p) => Math.round(p.width))).toEqual([200, 300, 100]);
+    doc.dispose();
+    for (const bytes of [once, twice, saved])
+      expect(bytes.length - original.length).toBeLessThan(2000);
   });
 
   it('flattens a nested page tree and materialises inherited boxes', async () => {

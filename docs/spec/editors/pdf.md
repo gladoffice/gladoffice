@@ -186,6 +186,11 @@ count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`
     - The operation holds the document as any other, is one step to undo, and what the worker sends
       is dropped when the document was closed or replaced meanwhile. Pages are drawn by the same
       worker, so a drawing asked for meanwhile waits for the operation, under its overlay.
+    - Reorder appends a revision (`RawPdf`, `appendRevision`). The catalogue, the file ID, whether
+      the file is protected and how many objects it counts come from its trailers and
+      cross-reference streams, by the chain from `startxref`, never from the same words elsewhere:
+      an attachment's `/Size` once made the next save list as many objects as the attachment has
+      bytes. New objects are numbered above every revision's count.
     - What the worker refuses is done again on the page, which words the refusal, unless memory ran
       out: that ends every operation with its message. A worker that fails
       or gives no answer for 60 s leaves the operation to the page, which then draws and works alone
@@ -272,7 +277,10 @@ minutes, then ends with a message and is not begun again; a cancelled one ends a
 operation lost one`, `N-up is done on the page where a worker is refused` (or fails before its script
     runs); `the next version of a file of 100 MB or more gets a new worker, which draws it`
     (`tests/app/page-mirror.test.ts`); `PDF operations on a large document run in the PDFium worker`
-    (`e2e/web/pdf-page-tools.spec.ts`).
+    (`e2e/web/pdf-page-tools.spec.ts`); `a file with a 20 MB attachment, reordered twice and saved,
+grows by the change only` (`tests/engine/reorder.test.ts`); `reads the root, the ID, the encryption
+and the object count from trailers, not from an attached file`, `numbers past an earlier revision that
+counted more objects than the newest` (`tests/engine/text/rawPdf.test.ts`).
   - Acceptance of the copy that is drawn: `the PDFium mirror renders, searches and rasterizes a copy opened from
 bytes` (`tests/engine/pdfium-mirror.test.ts`); `PDF pages are drawn on the page thread
 until the worker starts, then in the worker`, `a page changed in place is drawn on the

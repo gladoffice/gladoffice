@@ -46,9 +46,7 @@ const PAGES = 5;
 async function open(password?: string, change?: (doc: PdfDocument) => void) {
   const doc = await PdfDocument.open(await numberedPages(PAGES));
   change?.(doc);
-  // in parts: Reorder takes an attachment's /Size for the number of objects (raw.ts), which the
-  // next write then lists
-  for (let i = 0; i < 30; i++) addAttachment(doc, `${i}.bin`, new Uint8Array(randomBytes(20_000)));
+  addAttachment(doc, 'data.bin', new Uint8Array(randomBytes(600_000)));
   if (password) encryptDocument(doc, { userPassword: password, ownerPassword: `${password}!` });
   const bytes = doc.save();
   doc.dispose();

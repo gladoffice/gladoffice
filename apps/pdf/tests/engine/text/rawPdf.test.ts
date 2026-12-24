@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { fromLatin1, toLatin1, undoPngPredictor } from '@/engine/text/pdfdoc/bytes';
 import { RawPdf } from '@/engine/text/pdfdoc/raw';
+import { appendRevision } from '@/engine/text/pdfdoc/revision';
 import {
   buildClassicPdf,
   buildXrefStreamPdf,
@@ -35,6 +36,49 @@ describe('RawPdf.parse', () => {
     const pdf = await RawPdf.parse(bytes);
     expect(pdf?.rootNum).toBe(1);
     expect(pdf?.usesXrefStream).toBe(true);
+  });
+
+  it.each([buildClassicPdf, buildXrefStreamPdf])(
+    'reads the root, the ID, the encryption and the object count from trailers, not from an attached file (%o)',
+    async (build) => {
+      const attached =
+        'trailer\n<< /Size 900000 /Root 7 0 R /Encrypt 8 0 R /ID [<00> <00>] >>\nstartxref\n0\n';
+      const file = build(
+        [
+          { num: 1, body: '<< /Type /Catalog /Pages 2 0 R >>' },
+          { num: 2, body: '<< /Type /Pages /Kids [3 0 R] /Count 1 >>' },
+          { num: 3, body: '<< /Type /Page /Parent 2 0 R >>' },
+          { num: 4, body: streamBody('/Params << /Size 20000000 >>', attached) },
+        ],
+        1,
+      );
+      const highest = build === buildClassicPdf ? 4 : 5;
+      // in the file, and in a revision after its trailer
+      const first = (await RawPdf.parse(file))!;
+      const added = { num: 4, body: fromLatin1(streamBody('', attached)) };
+      for (const pdf of [first, (await RawPdf.parse(appendRevision(first, [added])!))!]) {
+        expect(pdf.rootNum).toBe(1);
+        expect(pdf.trailerId).toBe('[<AABB> <AABB>]');
+        expect(pdf.encrypted).toBe(false);
+        expect(pdf.highestObjectNumber).toBe(pdf === first ? highest : 2 * highest - 4);
+      }
+    },
+  );
+
+  it('numbers past an earlier revision that counted more objects than the newest', async () => {
+    const old = fromLatin1(toLatin1(singleContentPdf()).replace('/Size 6', '/Size 60'));
+    const added = appendRevision((await RawPdf.parse(old))!, [{ num: 5, body: fromLatin1('1') }])!;
+    const text = toLatin1(added);
+    const at = text.lastIndexOf('/Size 60');
+    const newest = `${text.slice(0, at)}/Size 6${text.slice(at + 8)}`;
+    expect((await RawPdf.parse(fromLatin1(newest)))?.highestObjectNumber).toBe(59);
+  });
+
+  it('finds the catalogue of a file whose startxref points nowhere', async () => {
+    const lost = toLatin1(singleContentPdf()).replace(/startxref\n\d+/, 'startxref\n7');
+    const pdf = await RawPdf.parse(fromLatin1(lost));
+    expect(pdf?.rootNum).toBe(1);
+    expect(pdf?.trailerId).toBe('[<AABB> <AABB>]');
   });
 
   it('returns null for bytes that are not a PDF', async () => {

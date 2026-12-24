@@ -112,53 +112,31 @@ export class RawPdf {
     })();
     const usesXrefStream = startXref >= 0 && src.slice(startXref, startXref + 4) !== 'xref';
 
-    // /Root lives in a trailer dictionary, or - for cross-reference-stream
-    // files, which have no `trailer` keyword at all - in the xref stream's
-    // own dictionary. Updated files chain trailers and the newest one may
-    // carry only /Size and /ID, so walk backwards until /Root turns up.
-    let rootNum = -1;
-    let trailerId: string | null = null;
-    for (let at = src.length; ;) {
-      at = src.lastIndexOf('trailer', at - 1);
-      if (at < 0) break;
-      const chunk = src.slice(at, at + 2048);
-      if (trailerId === null) {
-        const idm = chunk.match(/\/ID\s*(\[[^\]]*\])/);
-        if (idm) trailerId = idm[1];
-      }
-      const rm = chunk.match(/\/Root\s+(\d+)\s+\d+\s+R/);
-      if (rm) {
-        rootNum = parseInt(rm[1], 10);
-        break;
-      }
-      if (at === 0) break;
-    }
-    if (rootNum < 0) {
-      const rm = src.match(/\/Root\s+(\d+)\s+\d+\s+R/);
-      if (rm) rootNum = parseInt(rm[1], 10);
-    }
-    if (trailerId === null) {
-      const idm = src.match(/\/ID\s*(\[[^\]]*\])/);
-      if (idm) trailerId = idm[1];
-    }
-    if (rootNum < 0) return null;
+    // Updated files chain trailers and the newest one may carry only /Size
+    // and /ID, so each key comes from the newest trailer that has it.
+    const values = (trailers: string[], key: string) =>
+      trailers.flatMap((at) => RawPdf.prototype.valueSpan(at, key)?.text ?? []);
+    let trailers = trailerChain(src, startXref);
+    if (!values(trailers, 'Root').length) trailers = looseTrailers(src);
+    const root = /^(\d+)\s+\d+\s+R\b/.exec(values(trailers, 'Root')[0] ?? '');
+    if (!root) return null;
 
     // Appended objects must number past every revision the file has, not
-    // just the newest one, so /Size takes the maximum found anywhere.
-    for (const m of src.matchAll(/\/Size\s+(\d+)/g)) {
-      const n = parseInt(m[1], 10);
+    // just the newest one, so /Size takes the maximum of all trailers.
+    for (const size of values(trailers, 'Size')) {
+      const n = parseInt(size, 10);
       if (Number.isFinite(n) && n - 1 > maxObjNum) maxObjNum = n - 1;
     }
 
     const pdf = new RawPdf({
       bytes,
       src,
-      rootNum,
+      rootNum: parseInt(root[1], 10),
       maxObjNum,
       usesXrefStream,
       startXref,
-      trailerId,
-      encrypted: /\/Encrypt\s+\d+\s+\d+\s+R/.test(src),
+      trailerId: values(trailers, 'ID')[0] ?? null,
+      encrypted: values(trailers, 'Encrypt').length > 0,
       objects,
     });
     await pdf.indexObjectStreams();
@@ -541,6 +519,34 @@ export class RawPdf {
     const m = span.text.match(/^(\d+)\s+\d+\s+R\b/);
     return m ? [parseInt(m[1], 10)] : [];
   }
+}
+
+/**
+ * The file from each of its trailers on, newest first, by the chain a reader follows: a `trailer`
+ * after a table, or a cross-reference stream's own dictionary. An attached PDF or a text about
+ * PDF holds the same words, so the file is not searched for them.
+ */
+function trailerChain(src: string, startXref: number): string[] {
+  const out: string[] = [];
+  const sections = new Set([startXref]);
+  for (const at of sections) {
+    const head = at < 0 ? null : /^\s*(?:(xref)\b|\d+\s+\d+\s+obj\b)/.exec(src.slice(at, at + 64));
+    const from = head?.[1] ? src.indexOf('trailer', at) : at;
+    if (!head || from < 0) continue;
+    const trailer = src.slice(from);
+    out.push(trailer);
+    for (const key of ['XRefStm', 'Prev']) {
+      const next = RawPdf.prototype.dictInt(trailer, key);
+      if (next !== null) sections.add(next);
+    }
+  }
+  return out;
+}
+
+/** The same in a file whose chain is broken: whatever looks like a trailer, newest first. */
+function looseTrailers(src: string): string[] {
+  const found = [...src.matchAll(/\btrailer\s*<<|\/Type\s*\/XRef\b/g)].reverse();
+  return found.map((m) => src.slice(m[0][0] === 't' ? m.index : src.lastIndexOf('obj', m.index)));
 }
 
 /**
