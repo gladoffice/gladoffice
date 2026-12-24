@@ -1,15 +1,21 @@
 // @vitest-environment jsdom
 // SPDX-License-Identifier: Apache-2.0
-// Rows and columns inserted and deleted in the grid and in the file: every conditional format and
-// validation reads the same cells in both (docs/spec/editors/spreadsheet.md, Formats of several
-// ranges).
+// Cells moved in the grid and in the file: every conditional format and validation reads the same
+// cells in both (docs/spec/editors/spreadsheet.md, What moves with rows and columns).
 import { DataValidationModel } from '@univerjs/data-validation'
 import { strFromU8, unzipSync } from 'fflate'
 import { afterEach, expect, it } from 'vitest'
 import { applyStructuralOps } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import { formatInFile } from '@gladoffice/xlsx-gateway/glad/format-origin'
 import { areasOf, areaText, type Area } from '@gladoffice/xlsx-gateway/glad/move-references'
-import { changeLines, formatBook, gridRules, type Lines } from './helpers/format-grid'
+import {
+  anyMove,
+  changeLines,
+  formatBook,
+  gridRules,
+  moveCells,
+  type CellsMoved,
+} from './helpers/format-grid'
 import { closeWorkbooks, liveWorkbook } from './helpers/live-workbook'
 import { randomBelow } from './helpers/random-below'
 
@@ -104,12 +110,12 @@ for (const kind of KINDS)
   }, 120_000)
 
 for (const seed of [1, 2, 3, 4])
-  it(`any order of them, of Undo and of Redo does too (${seed})`, async () => {
+  it(`any order of them, of dragged rows, moved blocks, Undo and Redo does too (${seed})`, async () => {
     const bytes = await book()
     const xml = strFromU8(unzipSync(bytes)['xl/worksheets/sheet1.xml']!)
     const live = await liveWorkbook(bytes)
     const pick = randomBelow(seed)
-    let ops: Lines[] = []
+    let ops: CellsMoved[] = []
     let undone: typeof ops = []
     for (let step = 0; step < 25; step++) {
       const turn = pick(20)
@@ -120,10 +126,8 @@ for (const seed of [1, 2, 3, 4])
         await live.run('univer.command.redo')
         ops.push(undone.pop()!)
       } else {
-        const kind = KINDS[pick(4)]!
-        const op = { kind, index: pick(kind.endsWith('rows') ? 24 : 14), count: 1 + pick(3) }
-        // false for a line the grid does not have any more
-        if (!(await changeLines(live, SHEET, op))) continue
+        const op = anyMove(pick, 24, 14)
+        if (!(await moveCells(live, SHEET, op))) continue
         ops = [...ops, op]
         undone = []
       }

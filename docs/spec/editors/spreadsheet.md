@@ -613,7 +613,8 @@ last column (XFD) are LET names, not a column range`.
   (347.99232604148267 under fifteen decimals is 347.992326041483000, 0.0595 under `0.0%` is 6.0%,
   1.87e-8 under ten decimals is 0.0000000187), `#` decimals dropping their trailing zeros
   (3174499.9999999995 under `#0.#################` is `3174500.`, the point kept as Excel
-  keeps it), and elapsed seconds (`[s]`) count as a duration; an extended LCID's numeral shape (`[$-NNCCLLLL]`, NN
+  keeps it), a scientific pattern rounds its mantissa the same way (1035 under `0.00E+00` is
+  `1.04E+03`, in `TEXT` too), and elapsed seconds (`[s]`) count as a duration; an extended LCID's numeral shape (`[$-NNCCLLLL]`, NN
   02 to 10) gives that script's digits (123 under `[$-3000401]0` is U+0661 U+0662 U+0663;
   Persian 03 under an Arabic locale is the Eastern Arabic digits, as LibreOffice reads it); a
   `[$-411]` date spells out the Japanese era (`g` its letter, `gg` its first character, `ggg`
@@ -624,6 +625,7 @@ last column (XFD) are LET names, not a column range`.
   `display-text.test.ts`, `apps/sheets/tests/numfmt-fix.test.ts`, the reader's Rust tests):
   `keeps 15 significant digits and pads the rest with zeros`,
   `rounds the decimal digits half away from zero`,
+  `rounds the mantissa of a scientific format on its decimal digits`,
   `rebuilds tiny values numfmt prints in exponent form`,
   `drops trailing zeros down to the required decimals under # placeholders`,
   `tells calendar dates from times`,
@@ -673,7 +675,8 @@ last column (XFD) are LET names, not a column range`.
   writes it, or not at all:
   - a number: `-`, digits with the region's group separator only between groups of three
     (`1.234,5`, never `192.168.1.1` or `1.5` in Germany), the region's decimal separator, an
-    exponent; a typed one may end in `%`, also after a space (`12,5 %`), and may begin with `+`
+    exponent; where the region writes them (India, Bangladesh, Nepal), a typed one may have groups
+    of two before the last three digits (`1,23,456`); a typed one may end in `%`, also after a space (`12,5 %`), and may begin with `+`
     unless spaces group it (`+33 123 456` is a telephone number). A space-like group separator accepts any space, the
     Swiss `’` also `'`. A CSV's `+`, a leading `0` (`007`) and integers past 15 digits are not read;
   - a date: day, month and year in the order of the region's short date, split by `.`, `/` or
@@ -694,30 +697,44 @@ last column (XFD) are LET names, not a column range`.
   Typing (`apps/sheets/src/renderer/region-typing.ts`; in en-US only the amounts above, the
   rest stays Univer's own reading): the cell editor and the formula bar show a number with the
   region's decimal separator (`1,5`, a percent `150,5%`), and Enter reads the text with
-  `regionValue` before Univer does. A text the reader declines that holds a digit and `.`, `,` or `/` stays text,
-  as Univer would read it as en-US, unless it names a month (`May 5, 2024`); anything else (`TRUE`, `14:30`, `5 %`) goes on to
-  Univer (a typed `007` or `+49` becomes 7 or 49, as in Excel and in en-US). A cell, row or
-  column formatted as Text is left to Univer (which, as in en-US, checks the cell's own
-  format only); rich text Univer keeps as text (a superscript `10²`, a link, two paragraphs)
+  `regionValue` before Univer does. Of the texts the reader declines, Univer's en-US reader gets only those every
+  region reads alike (`sameEverywhere`): digits alone, with a sign, an exponent or a percent
+  (`007`, `5 %`), a time (`14:30`), a month with its four-digit year (`2024-05`), and a month in
+  words (`May 5, 2024`; not with two short numbers, `24 May 05`, where the region's date starts
+  with the year). Whatever else Univer would read (`1.5`, `01-05-24` in Japan, `1 5 2024`) stays text (a typed `007` or `+49` becomes 7 or 49, as in Excel and in en-US). In every
+  region a text for a cell that shows the Text format, its own or its row's or column's, stays
+  that text (`1.10`, `1/2`, `007`, `TRUE`, `=1+2`, as in Excel); `regionTypedCell` holds this rule for typing, a paste, Text
+  to Columns, Replace and the agent alike; rich text Univer keeps as text (a superscript `10²`, a link, two paragraphs)
   is left to it; formulas keep en-US syntax (`=1.5*2`); a date in a
   1904 date system workbook is 1,462 days less.
 
   Text that arrives in other ways is read as if it were typed, by the same
   `regionTypedCell`:
   - a paste from outside, plain text or HTML (`region-paste.ts`). A number format that
-    Excel's HTML names is used, but outside en-US not where the cell's text has a digit and
-    `.`, `,` or `/`, as Univer would read it as en-US. A cell or column formatted as Text keeps
+    Excel's HTML names is used; outside en-US, where not every region reads the cell's text
+    alike, only when the format draws the number read as that text (`1,5 kg`); a date is read in
+    the Region's order, else in its format's (`mm-dd-yyyy`). A cell of an Excel Text column stays text and brings the Text format
+    (Paste Values: only to a cell without a number format; Paste Formats: the format alone). A text cell
+    marked by Google Sheets (`data-sheets-value` of type 2), which LibreOffice (seen in 26.2) writes
+    too, stays text in the cell's own format; their Text format (`data-sheets-numberformat` 1,
+    `sdnum` with `@`) comes along as Excel's does. A cell or column formatted as Text keeps
     the text, Paste Values keeps the cell's own format, and one
     Undo restores everything. Cells copied inside GladOffice keep their values and types;
   - the fields of Text to Columns, on the ribbon and in the agent's op;
-  - a text that Find and Replace leaves, in loaded and unloaded cells; a number stays a
-    number;
+  - a text that Find and Replace leaves, in loaded and unloaded cells (these by the format of
+    this session, else the file's, else the row's or column's); a number stays a number;
   - a text the agent's `find_replace` leaves, in a small range and a large one. These
     three also read what only Univer reads of typing (`1,234` and `12%` in en-US, `12:30`), by `typedText` (`text-to-columns.ts`).
 
   Acceptance: `a column pasted in Germany is read as Germany writes it`, `cells copied inside
-GladOffice keep their values` (`apps/sheets/tests/region-paste.test.ts`), `reads each field
+GladOffice keep their values`, `cells of Excel's Text columns stay text and keep the format`,
+  `text cells of Google Sheets and LibreOffice stay text, their numbers numbers`,
+  `the Text format of Google Sheets and LibreOffice comes along`,
+  `a number Excel's format draws in the Region keeps that format`,
+  `a text in a column formatted as Text stays text, whatever it looks like`, `a date with hyphens
+is read in the Region's order, or its Excel format's` (`apps/sheets/tests/region-paste.test.ts`), `reads each field
 by the Region` (`text-to-columns.test.ts`), `an unloaded cell is read by the Region`,
+  `an unloaded cell formatted as Text stays text`,
   `letters that grow in lower case do not shift the replacement` (`lazy-find.test.ts`),
   `the assistant's replace reads 1,5 as the Region does` (`editor-ops-data.test.ts`).
 
@@ -837,10 +854,12 @@ auto|point|comma` for csv→xlsx (MCP `convert`'s `decimal`) and `sheet --decima
   cases.
 
   Not region-dependent: formulas and chart labels.
-  Acceptance (unit, `packages/sheets-core/tests/region-input.test.ts`): `the region reads
+  Acceptance (unit, `packages/sheets-core/tests/region-input.test.ts`): `India groups by two before the last three digits`, `the region reads
 numbers and dates as it writes them`, `Mexico reads a decimal point`, `en-US reads nothing`,
   `a typed date may end in a time`;
   (`apps/sheets/tests/region-typing.test.ts`) `a typed value is read as the Region writes it`,
+  `a text typed into a column formatted as Text stays text`, `no region reads a date or a number
+in the order or marks of another`,
   `the editor shows a number with the Region's decimal separator`, `styled rich text is left
 to Univer`,
   `Data From Text/CSV reads by the Region`; (`apps/sheets/tests/edit-journal.test.ts`)
@@ -1348,6 +1367,12 @@ cell edit on a dialog sheet by name` (`xlsx-producer-compat.test.ts`); Rust:
       (`http://schemas.microsoft.com/office/excel/2006/2`) is read and saved like one in
       the SpreadsheetML namespace. Acceptance: `saves a workbook in the main namespace of
 the Excel 2007 beta`.
+    - Labels of a changed chart: a combo that becomes one type keeps each series' labels as its
+      own plot had them. A label place the new type or stacking does not have (outside the end
+      of stacked bars, any place in an area or doughnut chart) is left out, and the labels go
+      where Excel puts them. Acceptance (`packages/xlsx-gateway/tests/chart-labels.test.ts`):
+      `a combo that becomes one plot keeps the labels of the plot that showed them`,
+      `stacked bars have no place outside their end, and other edits leave the places alone`.
     - A chart's data table (`c:plotArea/c:dTable`) is drawn under the plot of a column
       chart, on a sheet or a chart sheet, as Excel draws it (2026-11-07, checked against
       Excel 2024's PDF of `fixtures/sheets/21`): a header row of the categories, which
@@ -2166,15 +2191,23 @@ stale cache sidecar converts without values`; (`packages/cli/tests/xlsx-write-on
     none is. A duplicated sheet's relationships are those of its own part's `_rels` part,
     wherever the part is stored. The copy gets its own charts, tables (under new names),
     notes and threads, and shares pictures with its source; its printer settings are left
-    out. A sheet with a PivotTable, slicer, form control, embedded object or a table loaded
-    from a query is not duplicated. What the reader does not show yet, no save loses
+    out. Its charts (the full ranges of a filtered one too), sparklines and linked text boxes
+    read the copy's cells; a cell's formula keeps the sheet it names. A sheet with a PivotTable,
+    slicer, form control, embedded object or a table loaded from a query is not duplicated: the
+    editor refuses the copy with the reason the save would give (`sheetCopyProblem`,
+    `src/glad/sheet-copy.ts` in the gateway). A copy shows its charts, pictures and shapes once
+    saved and reopened, as the file has them, and the editor says so
+    (`packages/xlsx-gateway/tests/sheet-copy.test.ts`). What the reader does not show yet, no save loses
     (`src/glad/unread-parts.ts` in the gateway): a full list of validation rules is refused
-    for a sheet with extended (x14) rules, a new rule that names another sheet is written in
-    the plain form, and the edited note of a thread leaves the thread as it is
+    for a sheet with extended (x14) rules, and a new rule that names another sheet is written
+    in the plain form
     (`refuses to replace rules it could not show, and keeps them when rules are added`).
     Order of a sheet's elements: Excel repairs a sheet part whose elements stand in another
     order than the schema's, so one function (`placeSheetChild`, `src/glad/sheet-children.ts`)
-    puts every new one in its place among the sheet's own. An element of the same name inside
+    puts every new one in its place among the sheet's own, by the order table of
+    `ooxml-repair`, and one (`sheetChild`) asks for one of them
+    (`a saved view's filter is not the sheet's: a table may stand there`,
+    `a new filter goes after the scenarios and before what sorts by it`). An element of the same name inside
     a data bar's rule or a saved custom view is never taken for the sheet's, and page setup and
     filter edits leave the views as they are
     (`goes to its place, a data bar and a saved view stay as they are`). Every sheet the
@@ -2363,7 +2396,7 @@ reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gatew
     `a rule whose first row is deleted is written for the first cell that stays`,
     `a rule stays with its cells when its first row moves inside it`,
     `an x14 rule whose first row is deleted is written for the first cell that stays`,
-    `a column format to the last column stays inside the grid`,
+    `a column format to the last column stays inside the grid, a merged row stays whole`,
     `an insert that pushes a value off the grid is refused, a format goes`,
     `a range whose second end is a name keeps its first end`,
     `a range written as two qualified ends shrinks as one range when its first row goes`,
@@ -2373,7 +2406,7 @@ reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gatew
     `an x14 range ending at the last row stays inside the grid`,
     `a deleted row takes its sparklines with it before the others move`,
     `a range written high to low survives a deletion elsewhere as written`,
-    `a row move that would split a link destination is still refused`,
+    `a link destination follows a row moved out of it as a formula does`,
     `appending a validation keeps a rule whose anchor is single-quoted`,
     `an x14 rule list keeps its count equal to its rules when one goes with a row`,
     `a sparkline moves with its row`,
@@ -2423,8 +2456,8 @@ reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gatew
   that the Undo is its exact inverse; if not, the Undo is recorded as an operation. So the
   save writes the file as if nothing had been deleted, with its charts, pictures, links,
   row heights and tables. What the session had changed on those lines before the delete
-  (cells, fills, links, page breaks), the places of pictures, the references of charts and
-  which sheets count as having changed rules, notes or filters are again as they were; the
+  (cells, fills, links, page breaks), the places of pictures, allow-edit ranges and the
+  filter, and the references of charts are again as they were; the
   other cells an undo step writes, as after an AI batch, are recorded like any edit. Rows
   or columns inserted by hand where some were deleted are blank ones. Acceptance:
   `random edits with a height, undone and redone: the save writes what the grid shows`, the
@@ -2437,7 +2470,8 @@ giving the lines back`, `Redo deletes the lines again, and Undo brings them back
 more`, `rows inserted by hand where rows were deleted stay blank rows`, `one Undo of a batch
 that wrote cells and then deleted rows takes the cells back too`, `a picture added this
 session stands where it stood, whatever was inserted and undone meanwhile`, `rules and notes
-that a delete moved count as unchanged after its Undo, and as changed when they were`; in
+that a delete and its Undo move count as changed only when they were`, `allow-edit ranges cut or
+deleted with their rows are whole again after Undo`; in
   the whole app
   `a deleted row brought back by Undo saves the charts and the sheet as they were`
   (`e2e/web/sheets-undo-delete.spec.ts`).
@@ -2669,16 +2703,82 @@ saves its drawing and undoes`;
   move by themselves, so any of these saves the sheet's notes again. While no note of the
   sheet is new or edited, the save changes only the cell and the box's place of each one, so
   their fonts, box sizes and which are always shown stay; a new or edited note writes the
-  sheet's notes anew, as plain text in default boxes. A threaded comment
-  keeps its thread and replies at the note's cell, and goes with a deleted note, as Excel
-  deletes a comment with all its replies; the note's text shows them before. Acceptance
-  (`moved-block-save.test.ts`, `collect-note-states-author.test.ts`, `xlsx-notes.test.ts`):
-  `notes of a moved block are saved where they moved, over the notes that were there, and back with Undo`,
+  sheet's notes anew, as plain text in default boxes. The CLI and MCP move and delete the
+  notes of changed rows and columns in the same way (`moveSheetNotes`,
+  `src/glad/move-notes.ts` in the gateway).
+  A threaded comment keeps its thread and replies at the note's cell. Its words never stay
+  in the file once its note is deleted, with its cell, its row or its sheet, or another note
+  is written in its place: the thread goes with its replies, an empty thread part with its
+  relationship and content type, and a person no thread names any more from the workbook's
+  list (`src/glad/threads.ts`). An edited one becomes an ordinary note: a thread's words are
+  signed, and GladOffice does not know who is typing. A name stands only on words that are
+  exactly as they were: the note keeps its author only while the first comment is there whole,
+  and a reply has its writer's name before it ("Anna Berg: …") only as a whole reply; with the
+  same words by two people and one of them gone, there is no name. The save says that threads became notes, as their dates and
+  "resolved" mark go (`appThreadsBecameNotes`; once, and again when there are more). A copied
+  sheet has threads of its own, each known by the one it was copied from. Acceptance
+  (`threads-removed.test.ts` in the gateway, `moved-block-save.test.ts`,
+  `collect-note-states-author.test.ts`, `xlsx-notes.test.ts`):
+  `leaves no word, no reply and no person nobody else names in any part`,
+  `goes with its row, also when another note takes its cell`,
+  `goes with its sheet, and the last one takes the list of people`,
+  `becomes an ordinary note, as nobody else may write in a thread`,
+  `names a writer only before exactly their words`,
+  `gives no name to words of two people when one of them is gone`,
+  `are known in a copied sheet by the thread they were copied from, where rows moved too`,
+  `of a copied sheet stay the note of their thread, moved and edited before the save`,
+  `are a copied sheet's own, and a deleted one leaves the copy only`,
+  `notes of a moved block are the file's own where they moved, over the notes that were there, and back with Undo`,
   `notes of a moved block are saved with the row a sort or an inserted row gave them`,
   `keeps the author of a file note that moved, edited or not`,
   `a thread and its replies follow the cell of its note`,
   `notes that only moved keep their fonts, their box and that they are shown`,
   `a removed note goes with its box and leaves the other one as it was`.
+- **What moves with rows and columns.** A conditional format, validation, note, filter or
+  name of the file stays the file's until the user edits it: rows or columns inserted, deleted
+  or dragged are no edit of it. The save moves the file's own (its formulas, Excel 2010 rules,
+  sort order and top-ten filters with it), and an Undo leaves nothing to save. On the screen
+  the rules of every sheet move by the same function (`moveRule`, Moved references), in place
+  of Univer's own movers, which kept a rule's formulas as they were and split its ranges
+  (`line-moves.ts`). An edit of a rule writes the sheet's whole set, so it waits until the file
+  has given its own; rules read after rows moved are put where they are now
+  (`moved-file-state.ts`). Acceptance (`line-moves.test.ts`):
+  `the file is saved as the CLI saves it, and Undo leaves nothing to save` (six workbooks, each
+  move), `is an edit, also after rows moved and came back` and `is an edit after a moved row`
+  (each kind of edit); `rules read after rows moved stand where the save will have them`
+  (`protected-ranges.test.ts`),
+  `blocks changes of conditional formats until the file has given its own`
+  (`lazy-gate.test.ts`).
+  A link stands with its cell on the screen too, and opens the cells it opened, from every
+  sheet; an Undo of deleted rows brings both back (`moveLinks`, `edit-journal-structure.ts`).
+  Acceptance (`moved-block-save.test.ts`):
+  `stand with their cells and open the cells they opened, also from another sheet`,
+  `go with a deleted row and come back with Undo, their own place too`,
+  `open the cells of a moved block where it went`. So do a print area and title rows set before
+  the save (`edit-journal.test.ts`:
+  `a print area and title rows set in the session follow rows and columns, also with Undo`).
+  In the file one function moves every place of a sheet that holds a cell position
+  (`moveSheetParts`, `src/glad/move-sheet.ts`): one line of a table for each element, so that a
+  new one is one more line. Beside merges, links, rules and sparklines these are allow-edit
+  ranges, ignored errors, watched cells, scenarios, the filter with its columns and sort, page
+  breaks, consolidation sources and the cells of a control. A list that loses its last entry
+  goes with it. Outside the sheet follow linked text boxes, charts of both kinds with the ranges
+  of a filtered chart, form controls, the input cells of a data table, and a pivot table, which
+  goes with its first cell and keeps its size. A name, formula or text box whose cell is deleted
+  reads `#REF!`; a filter whose header row is deleted goes and shows the rows it hid; a break on
+  a deleted line goes. An insert that would push content past the last row or column is
+  refused, one that pushes only formats is not. An array formula cut in two is refused too.
+  Every note goes to its new cell before the editor's list of notes is written, so notes with
+  the same words keep each its own look and picture. Acceptance (`move-sheet.test.ts` and
+  `move-save.test.ts` in the gateway):
+  `in linked text boxes, whose own sheet is the one they stand on`,
+  `in charts of both kinds and in the ranges of a filtered chart`,
+  `in the cells of a form control, and leaves those of another sheet`,
+  `in the place of a pivot table, which keeps its size`,
+  `in the input cell of a data table, which is marked when it is deleted`,
+  `and a name, formula or text box whose cell is deleted reads #REF!`,
+  `keep each its own look when the first is deleted`,
+  `a moved note keeps its picture when another one is written`.
 - **Moved blocks.** What belongs to a block of cells follows it when it is moved on its
   sheet (a drag, a cut and paste, cells inserted or deleted), on the screen, in the file and
   back with Undo: its links, the chart ranges and names wholly inside it, its notes, data
@@ -2688,8 +2788,8 @@ saves its drawing and undoes`;
   dragged there and back by hand is two moves); the
   moved cells and formulas are cell edits. The save moves the links (a link the block
   covered goes), every reference of the chart parts and the names the editor cannot hold;
-  print areas, print titles and filters stay where they were. One rule serves both sides
-  (`xlsx-move-range.ts`). A block moved to another sheet takes only its cells and
+  print areas, print titles, filters and page breaks stay where they were. Both sides ask the
+  same function (`move-references.ts`). A block moved to another sheet takes only its cells and
   formats along; its notes stay on the old sheet. Acceptance (`moved-block-save.test.ts`):
   `links and chart ranges of a moved block follow it on the screen and come back with Undo`,
   `links and chart ranges of a moved block Undo brings back what the block covered, and leaves the chart that reads it alone`,
@@ -2698,6 +2798,8 @@ saves its drawing and undoes`;
   `links and chart ranges of a moved block are saved as one move, in order with the inserted rows`,
   `a moved block in the file takes its links along, over the links that were there`,
   `a moved block in the file takes along the chart ranges and names wholly inside it`;
+  (`line-moves.test.ts`: such a move is no edit of the rules and notes)
+  `a dragged block takes its rules and notes along in the file, and Undo leaves nothing to save`;
   (E2E, `sheets-notes.nightly.spec.ts`)
   `Sheets a moved block takes its conditional format, link and note along in the saved file`.
 - **Formats of several ranges (2026-12-24).** The formulas of a conditional format are written
@@ -2724,36 +2826,32 @@ saves its drawing and undoes`;
   `is saved for the cell Excel counts from when it is made here`; (E2E,
   `sheets-dialogs.nightly.spec.ts`)
   `Sheets a format made in the dialog for two ranges is saved for the cell Excel counts from`.
-- **Rules among inserted and deleted lines (2026-12-24).** When whole rows or columns are inserted
-  or deleted, one function (`moveRule`) moves the conditional formats and the validations, in the
-  grid (`apps/sheets/src/renderer/format-rules.ts`) and in the file (`glad/ranged-elements.ts`).
-  Univer's own mover changes no rule then: it wrote the formula of the next row for the cells below
-  a row inserted among a rule's, and did not follow `$F$1`. Rows a filter hides are not deleted.
+- **Rules among moved cells (2026-12-24).** Rows and columns inserted, deleted or dragged, moved
+  blocks and cells inserted or deleted move the conditional formats and the validations by one
+  function (`moveRule`), in the grid (`apps/sheets/src/renderer/line-moves.ts`) and in the file
+  (`glad/move-sheet.ts`). A sort moves no rule.
   - Every cell keeps what its rule reads, as a formula in the cell would. A rule stays one rule
     where that is one formula for all its cells. A rule that reads another row than its cell's own
     (`A5:A8` with `A4<>A5`) is split at an inserted or deleted row, as in Excel (described by its
     users; not opened in Excel): the cell below it reads the cell two rows up, or `#REF!`.
   - New cells inside a rule's ranges belong to it; a line inserted before its first one moves it.
-  - Still moved by Univer: dragged rows, cells inserted or deleted, moved blocks and sorts. There a
-    rule can come out as two, and cells below the place can be judged by the wrong row; the saved
-    file has what the grid shows. Undo restores the rule.
     Acceptance (`apps/sheets/tests/format-lines.test.ts`, the grid compared with the file):
     `insert-rows changes the rules of the grid as those of the file` and its three neighbours,
-    `any order of them, of Undo and of Redo does too`; (`apps/sheets/tests/format-rules.test.ts`)
-    `a rule among inserted and deleted lines`; (`structural-ranged-features.test.ts`)
-    `a rule some of whose cells come to read differently`.
+    `any order of them, of dragged rows, moved blocks, Undo and Redo does too`;
+    (`apps/sheets/tests/format-rules.test.ts`) `a rule among inserted and deleted lines`;
+    (`structural-ranged-features.test.ts`) `a rule some of whose cells come to read differently`.
 - **Rules of the file (2026-12-24).** A conditional format nobody edited stays the file's: a save
   leaves its XML and moves its references by `moveRule`; only new and edited rules are written from
   the grid. Two places decide it. `savedFormats` (`apps/sheets/src/renderer/format-rules.ts`)
-  moves each rule as it came in by the rows and columns inserted and deleted since, and looks
+  moves each rule as it came in by everything that moved cells since, as the grid did, and looks
   whether the grid has the result. `keepFileFormats` (`glad/file-formats.ts`) takes out of the
   file only the rules the grid showed and no longer has. Nothing is marked in the grid, so Undo, a
   second save and a copied, renamed or deleted sheet need nothing of their own.
   - What the grid cannot show stays without a list of kinds: date rules, "contains" without its
     text, the rules of the extension list. The dialog does not name them, and "Clear rules" leaves
     them.
-  - When the file's rules cannot be told apart for sure (the reader counted them otherwise, or
-    lines moved before they came in), all of them stay.
+  - When the file's rules cannot be told apart for sure (the reader counted them otherwise), all of
+    them stay.
   - An edited rule keeps the style of the file, with the borders and number format the grid does
     not show. One whose settings are in the extension list (most data bars of Excel) cannot be
     edited: the save is refused with a message that says so. It can be deleted, and its part of the
@@ -2762,9 +2860,8 @@ saves its drawing and undoes`;
     with these numbers. An untouched one keeps "lowest" and "highest" in the file.
   - The order is the grid's, a new rule first; what the grid does not show keeps its place among the
     others. When that changes a number, all rules of the sheet are numbered from 1, as Excel does.
-  - Written from the grid with the file's style: rules that Univer moved (dragged rows, cells
-    inserted or deleted, moved blocks, sorts), and rules that read another sheet whose rows or
-    columns were inserted or deleted.
+  - Written from the grid with the file's style, as the save does not know the move: rules moved by
+    inserted or deleted cells or by a block that went to another sheet.
     Acceptance: (`packages/xlsx-gateway/tests/file-formats.test.ts`) the cases of
     `the rules of the file in a save`; (`apps/sheets/tests/format-file.test.ts`) the cases of
     `the rules of the file`; (`apps/sheets/tests/format-model.test.ts`, random edits of real
@@ -2795,6 +2892,29 @@ saves its drawing and undoes`;
     `edits in a striped table give no cell a style the file did not` (sort, move, fill and
     paste); and
     `packages/xlsx-gateway/tests/move-references.test.ts`.
+- **Table headers.** A table's header cell and its column's name are one text in the file, or
+  Excel repairs it. A save that writes a header cell (the editor, the CLI and MCP alike, also
+  for a table made in the same session) renames the `tableColumn` and every structured
+  reference to it (`Sales[Old]`, `Sales[[#This Row],[Old]]`) in cell formulas, calculated
+  columns and defined names. As in Excel, a header is always text, unique and never empty: a
+  number or date becomes the text the cell shows, a duplicate gets a
+  number (`Amount2`), an emptied one the first free `ColumnN`; the save writes that text into
+  the cell too. Where a block of cells was dragged on the sheet, a name that still stands over a
+  column of the table keeps its formulas. A line break is `_x000a_` in the column's name. A
+  table without a header row (`headerRowCount="0"`) keeps its names, and so does a column whose
+  header is a formula: a save does not know results. On the screen the formulas go on naming the
+  column as it was until the file is opened again; they calculate the same. Acceptance
+  (`table-headers.test.ts`):
+  `a renamed header renames the table column and every formula that names it`,
+  `two headers that change places keep each formula on its own column`,
+  `a header dragged over another keeps the formulas that name it, and the lost one is renamed`,
+  `an emptied header gets a ColumnN name, a duplicate one a number, as in Excel`,
+  `a number or a date as header becomes the text the cell shows`,
+  `a formula as header stays, with the column name it had`,
+  `a large sheet that names the column refuses the save instead of keeping the lost name`,
+  `a line break is written in the column name as Excel writes it`,
+  `a table with a hidden header row, and an edit below the header, keep the names`,
+  `a header typed after the table was made in the same session names its column`.
 - **Formula bar focus.** A cell edited in the formula bar keeps the focus there: the keys
   typed next edit the formula where the caret is, and only the formula bar shows function
   help. Univer's in-cell editor, open beside it, took the focus in three ways (CI,
@@ -2836,7 +2956,9 @@ the function just typed, before the list has followed the last key`).
   its first row again (2026-12-23; `Enter enters the formula while the suggestions show, unless the arrows chose
 one`; `Suggestions in the formula bar, by mouse and during an IME composition`). A formula field
   of a data validation or conditional formatting rule has nothing to enter: there Enter takes the
-  first row too (2026-12-24; `Enter accepts the first suggestion in a rule's formula field`). The 300 ms
+  first row too (2026-12-24; `Enter accepts the first suggestion in a rule's formula field`). An
+  accepted function's caret stands between its brackets at once, in every formula field: before, it
+  came 30 ms later, and keys typed right away landed inside the name (`=SU1,2)BTOTAL(`; same test). The 300 ms
   stay: until the list shows, Tab keeps `=TRUE` or a defined name as typed, and with the list
   it accepts the first row, so a faster list would change those quick entries.
 - **Language and theme.** The chrome reads the language from its store; the island

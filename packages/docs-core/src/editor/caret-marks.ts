@@ -18,6 +18,7 @@
 import { Extension } from '@tiptap/core'
 import type { Mark, Node as PmNode } from '@tiptap/pm/model'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
+import { isIgnored } from './revision-fields'
 
 /// Only pending FORMATTING survives; structural/annotation marks (comments,
 /// links, revisions) must never re-materialize from a caret memory.
@@ -149,8 +150,10 @@ export const CaretMarksMemory = Extension.create({
             // selection): Word keeps the formatting of the START of the
             // removed text on the pilcrow, so typing or pasting here must not
             // fall back to the theme font (r172; the typing-over and
-            // Enter-over paths carry marks already — plain deletion did not)
-            if (!transactions.some((tr) => tr.docChanged) || oldState.selection.empty) return null
+            // Enter-over paths carry marks already — plain deletion did not).
+            // Accept, Reject and Undo are no deletion: they leave the format that belongs there
+            const deletes = transactions.some((tr) => tr.docChanged && !isIgnored(tr))
+            if (!deletes || oldState.selection.empty) return null
             const { from, to } = oldState.selection
             const kept = (firstTextMarksIn(oldState.doc, from, to) ?? []).filter((mark) =>
               FORMAT_MARKS.has(mark.type.name),

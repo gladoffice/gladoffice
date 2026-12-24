@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { basename, resolve } from 'node:path'
 import { expect, test, type BrowserContext, type Locator, type Page } from '@playwright/test'
+import JSZip from 'jszip'
 import { writeWav } from '../../packages/audio-core/src/wav'
 import { withWavLabels } from '../../packages/audio-core/src/wav-labels'
 import {
@@ -259,6 +260,40 @@ for (const item of [
     await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)
   })
 }
+
+// architecture.md, Service worker: the shell's late parts, the write guard among them, are precached
+test('the first save to a picked file works offline in Docs', async ({
+  page,
+  context,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'only Chromium has the file pickers')
+  if (!(await prefetchedThenOffline(page, context, browserName, 'docs'))) return
+  await page.evaluate(() =>
+    Object.defineProperty(window, 'showSaveFilePicker', {
+      configurable: true,
+      value: async () =>
+        (await navigator.storage.getDirectory()).getFileHandle('picked.docx', { create: true }),
+    }),
+  )
+  await page.getByRole('link', { name: homeCardName('New Doc') }).click()
+  const frame = await editor(page, 'docs')
+  const text = frame.locator('.tiptap').first()
+  await text.click()
+  await page.keyboard.type('Saved without a network')
+  await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
+  await page.keyboard.press('ControlOrMeta+s')
+  const saved = () =>
+    page.evaluate(async () => {
+      const root = await navigator.storage.getDirectory()
+      const handle = await root.getFileHandle('picked.docx').catch(() => null)
+      return handle && [...new Uint8Array(await (await handle.getFile()).arrayBuffer())]
+    })
+  await expect.poll(async () => (await saved())?.length ?? 0).toBeGreaterThan(0)
+  await expect(page.locator('.tab.is-dirty')).toHaveCount(0)
+  const zip = await JSZip.loadAsync((await saved())!)
+  expect(await zip.file('word/document.xml')!.async('string')).toContain('Saved without a network')
+})
 
 // docs/spec/audio.md, Budgets: the on-use parts and the encode Worker's own parts offline
 test("Audio opened once online shows a WAV's labels and saves it as FLAC, MP3 and Ogg offline", async ({

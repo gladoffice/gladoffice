@@ -139,6 +139,9 @@ export interface LazyWorkbookState {
   /// Parsed pivot definitions keyed by part path, loaded eagerly at open so
   /// pivot refresh stays synchronous.
   readonly pivotDefinitions: Map<string, WorkbookPivotDefinition>
+  /// Sheets of the file a save cannot duplicate, by id, with the gateway's reason;
+  /// read once the first cells are shown.
+  readonly sheetCopyProblems?: Map<string, string>
   /// File-declared hidden rows per sheet, recorded as row properties stream
   /// in — lets the viewport loader budget its window by VISIBLE rows.
   readonly hiddenFileRows: Map<string, Set<number>>
@@ -214,6 +217,14 @@ export function lazyFileSheetId(state: LazyWorkbookState, sheetId: string): stri
     current = source
   }
   return current
+}
+
+/// Whether the sheet has charts, pictures or shapes, the file's or this session's: its
+/// duplicate shows none before it is saved and opened again, then the file's.
+export function holdsVisuals(state: LazyWorkbookState, sheetId: string): boolean {
+  return [...state.file.visuals, ...state.editJournal.visualAdds].some(
+    (visual) => visual.sheetId === sheetId,
+  )
 }
 
 /// A duplicate's saved part is a clone of its source's (or blank, like its

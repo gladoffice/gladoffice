@@ -602,6 +602,45 @@ describe('package folders', () => {
     ).rejects.toThrow(/media\.png.*save under another name/)
   })
 
+  it('a file named by the hash of its bytes that holds them already counts as written; any other is refused', async () => {
+    const picture = 'media/0123456789abcdef.png'
+    const fragment = 'raw/0123456789abcdef.xml'
+    const next = new Map([
+      ['mimetype', bytes('m')],
+      [picture, bytes('pixels')],
+      [fragment, bytes('<a/>')],
+    ])
+    // the manifest there is the one from before the stopped save: it names neither
+    const before = listing(() => new Set(['mimetype']))
+    const stopped = async (left: Record<string, string>) => {
+      const dir = join(tempDir(), 'doc.gladdoc')
+      await writePackageFolder(dir, new Map([['mimetype', bytes('m')]]))
+      for (const [path, text] of Object.entries(left)) {
+        mkdirSync(join(dir, path.split('/')[0]!), { recursive: true })
+        writeFileSync(join(dir, path), text)
+      }
+      return dir
+    }
+    const dir = await stopped({ [picture]: 'pixels', [fragment]: '<a/>' })
+    expect((await writePackageFolder(dir, next, undefined, before)).written).toEqual([])
+    const cut = await stopped({ [picture]: '', [fragment]: '' })
+    await writePackageFolder(cut, next, undefined, before)
+    expect(readPackageFolder(cut)).toEqual(next)
+    // other bytes, at the same size too, are someone's: kept, the save refused
+    for (const [path, text] of [
+      [picture, 'PIXELS'],
+      [picture, 'more pixels'],
+      [fragment, '<b/>'],
+    ] as const) {
+      const theirs = await stopped({ [path]: text })
+      await expect(writePackageFolder(theirs, next, undefined, before)).rejects.toThrow(
+        /save under another name/,
+      )
+      expect(readFileSync(join(theirs, path), 'utf-8')).toBe(text)
+      expect(readdirSync(theirs).sort()).toEqual([path.split('/')[0]!, 'mimetype'].sort())
+    }
+  })
+
   it.skipIf(!canChmod)(
     'a save run again after one that stopped is refused over what it wrote, and leaves no marker',
     async () => {

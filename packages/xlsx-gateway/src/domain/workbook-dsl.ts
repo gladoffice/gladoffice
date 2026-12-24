@@ -6,11 +6,8 @@ import {
   type SheetProtectionPermission,
 } from '../gateway/xlsx-protection'
 import { MAX_GRID_COLUMNS, MAX_GRID_ROWS } from '../shared/grid-bounds'
-import {
-  normalizePivotPageFields,
-  PIVOT_AGGREGATIONS,
-  PIVOT_SHOW_DATA_AS,
-} from './pivot-value-modes'
+import { normalizePivotPageFields, PIVOT_AGGREGATIONS } from './pivot-value-modes'
+import { savedShowDataAs } from '../glad/pivot-show-as'
 import { ADDABLE_SHAPE_TYPES } from '../shared/shape-types'
 import { CELL_STYLE_PRESETS } from '../glad/cell-styles'
 import { OOXML_ICON_SET_NAMES } from '../gateway/xlsx-cf'
@@ -593,17 +590,13 @@ const addPivotSchema = z.object({
         numFmt: z.string().min(1).max(255).optional(),
         /**
          * "Show values as" mode: percentOfTotal / percentOfRow / percentOfCol
-         * divide by the grand, row, or column total; percentOfParentRow /
-         * percentOfParentCol divide by the parent level's total; index =
+         * divide by the grand, row, or column total; index =
          * (cell × grand total) / (row total × column total); difference /
          * percentDiff compare against a base item of a base field (value−base,
-         * (value−base)/base); percentOf = value/base; percentOfParent divides
-         * by the base field's parent-level subtotal; runTotal /
-         * percentOfRunningTotal accumulate along the base field's items;
-         * rankAscending / rankDescending rank the cell among the base field's
-         * items. Defaults to the plain aggregate value.
+         * (value−base)/base); percentOf = value/base; runTotal accumulates
+         * along the base field's items. Defaults to the plain aggregate value.
          */
-        showDataAs: z.enum(PIVOT_SHOW_DATA_AS).optional(),
+        showDataAs: savedShowDataAs.optional(),
         /**
          * Base field of the showDataAs calculation (a row/column dimension
          * header). Required by the base-field modes above; ignored otherwise.

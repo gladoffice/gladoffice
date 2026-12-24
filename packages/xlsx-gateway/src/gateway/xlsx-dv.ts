@@ -9,7 +9,7 @@
 /// instead, paired with nothing in the legacy section — the fallback shape
 /// Excel itself writes for those rules.
 
-import { onFewerRanges } from '../glad/ranged-elements'
+import { onFewerRanges } from '../glad/formula-locations'
 import { placeSheetChild } from '../glad/sheet-children'
 import {
   escapeAttribute,

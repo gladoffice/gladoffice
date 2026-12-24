@@ -14,6 +14,7 @@ import {
   addOverride,
   addRelationship,
   EMPTY_RELATIONSHIPS,
+  officeRelationshipKind,
   readDefaultExtensions,
   readOverrides,
   readRelationships,
@@ -39,7 +40,7 @@ import {
 } from './xlsx-threaded-comments'
 
 export type { SheetThread, SheetThreadReply } from './xlsx-threaded-comments'
-import { followNotes, NOTE_SHAPES } from '../glad/move-notes'
+import { asBefore, followNotes, NOTE_SHAPES, notesDrawing } from '../glad/move-notes'
 
 export class NoteEditError extends Error {}
 
@@ -91,7 +92,7 @@ export interface MutableNotePackage {
   remove(path: string): void
 }
 
-const COMMENTS_REL_TYPE =
+export const COMMENTS_REL_TYPE =
   'http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments'
 const VML_REL_TYPE =
   'http://schemas.openxmlformats.org/officeDocument/2006/relationships/vmlDrawing'
@@ -115,8 +116,16 @@ export function columnName(index: number): string {
   return label
 }
 
-function relTarget(relsXml: string, type: string): string | null {
-  return readRelationships(relsXml).find((rel) => rel.type === type)?.target ?? null
+/// GladOffice: a type of Office's in either namespace, transitional or strict.
+function relationshipOf(relsXml: string, type: string) {
+  const kind = officeRelationshipKind(type) ?? type
+  return readRelationships(relsXml).find(
+    (rel) => (officeRelationshipKind(rel.type) ?? rel.type) === kind,
+  )
+}
+
+export function relTarget(relsXml: string, type: string): string | null {
+  return relationshipOf(relsXml, type)?.target ?? null
 }
 
 async function nextFreePath(
@@ -380,7 +389,7 @@ function appendRel(relsXml: string, id: string, type: string, target: string): s
 
 /// The first relationship of `type`, removed by its span.
 function removeRel(relsXml: string, type: string): string {
-  const found = readRelationships(relsXml).find((rel) => rel.type === type)
+  const found = relationshipOf(relsXml, type)
   return found ? withoutSpans(relsXml, [found]) : relsXml
 }
 
@@ -419,7 +428,8 @@ export async function applySheetNotes(
   const existingCommentsTarget = relTarget(relsXml, COMMENTS_REL_TYPE)
   const existingCommentsPath =
     existingCommentsTarget === null ? null : resolveRelTarget(worksheetPath, existingCommentsTarget)
-  const existingVmlTarget = relTarget(relsXml, VML_REL_TYPE)
+  const drawing = await notesDrawing(pkg, worksheetPath, relsXml, existingCommentsPath !== null)
+  const existingVmlTarget = drawing?.target ?? null
   const existingVmlPath =
     existingVmlTarget === null ? null : resolveRelTarget(worksheetPath, existingVmlTarget)
   let relsChanged = false
@@ -429,7 +439,7 @@ export async function applySheetNotes(
       ? parseLegacyComments(await pkg.readText(existingCommentsPath))
       : new Map<string, LegacyCommentEntry>()
   const threadsTarget = relTarget(relsXml, THREADED_COMMENTS_REL_TYPE)
-  const onlyMoved = await followNotes(
+  const followed = await followNotes(
     pkg,
     {
       comments: existingCommentsPath,
@@ -440,6 +450,7 @@ export async function applySheetNotes(
     existingLegacy,
     touchedEntries,
   )
+  notes = followed.notes
   const threaded = await syncThreadedComments(
     pkg,
     worksheetPath,
@@ -476,7 +487,10 @@ export async function applySheetNotes(
         pkg.write(existingVmlPath, remaining)
       } else {
         pkg.remove(existingVmlPath)
-        relsXml = removeRel(relsXml, VML_REL_TYPE)
+        relsXml = withoutSpans(
+          relsXml,
+          readRelationships(relsXml).filter((rel) => rel.id === drawing?.id),
+        )
         const worksheetXml = await pkg.readText(worksheetPath)
         const withoutLegacy = worksheetXml.replace(/<legacyDrawing\b[^>]*\/>/, '')
         if (withoutLegacy !== worksheetXml) {
@@ -491,7 +505,7 @@ export async function applySheetNotes(
     return
   }
 
-  if (onlyMoved) {
+  if (followed.done) {
     if (relsChanged) {
       pkg.write(relsPath, relsXml)
       touchedEntries.add(relsPath)
@@ -513,7 +527,8 @@ export async function applySheetNotes(
     relsChanged = true
     pkg.add(commentsPath, buildCommentsXml(notes, threaded.legacy))
   } else {
-    pkg.write(commentsPath, buildCommentsXml(notes, threaded.legacy))
+    const old = await pkg.readText(commentsPath)
+    pkg.write(commentsPath, asBefore(old, buildCommentsXml(notes, threaded.legacy)))
   }
   touchedEntries.add(commentsPath)
 

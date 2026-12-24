@@ -95,6 +95,21 @@ export function taskText(task: Task, lang: string): string {
   return `${task.label()} ${percent.format(task.progress)}`
 }
 
+/** the ops that add a take at `at` seconds, under the first free name `nameOf` gives */
+export function takeOps(doc: AudioDoc, nameOf: (n: number) => string, at: number) {
+  const names = new Set(doc.tracks.map((t) => t.name))
+  let n = 1
+  while (names.has(nameOf(n))) n++
+  const name = nameOf(n)
+  const [only] = doc.tracks
+  const empty = doc.tracks.length === 1 && only && !only.clips.length
+  const ops = [
+    ...(empty ? [{ op: 'removeTrack', track: only.id }] : []),
+    { op: 'addTrack', name, file: name, at },
+  ]
+  return { name, ops }
+}
+
 /** the sound last played, for a seek or a resume that goes on with it */
 export interface Heard {
   channels: Channels

@@ -1,5 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-import { LocaleService, LocaleType } from '@univerjs/core'
+import {
+  DOCS_FORMULA_BAR_EDITOR_UNIT_ID_KEY,
+  DOCS_NORMAL_EDITOR_UNIT_ID_KEY,
+  ICommandService,
+  LocaleService,
+  LocaleType,
+} from '@univerjs/core'
+import { RichTextEditingMutation } from '@univerjs/docs'
 import { IEditorService } from '@univerjs/docs-ui'
 import type { UniverRuntime } from './univer-state'
 
@@ -25,7 +32,7 @@ export function ensureFormulaDescriptions(runtime: UniverRuntime): Promise<void>
   return pending
 }
 
-/** Formula input in either editor also refreshes any popup opened during loading. */
+/** Formula input in any editor also refreshes any popup opened during loading. */
 export function installFormulaDescriptions(
   runtime: UniverRuntime,
   onError: (message: string) => void,
@@ -82,9 +89,22 @@ export function installFormulaDescriptions(
       if (worksheet.getRange(row, column).getFormula()) load()
     },
   )
+  // the formula fields of Univer's panels (data validation, conditional formatting) are editors
+  // of their own; the cell's two also change when a cell is only selected, so they stay out
+  const field = injector.get(ICommandService).onCommandExecuted(({ id, params }) => {
+    if (id !== RichTextEditingMutation.id) return
+    const { unitId } = params as { unitId: string }
+    if (
+      unitId !== DOCS_NORMAL_EDITOR_UNIT_ID_KEY &&
+      unitId !== DOCS_FORMULA_BAR_EDITOR_UNIT_ID_KEY &&
+      editors.getEditor(unitId)?.getDocumentData().body?.dataStream.startsWith('=')
+    )
+      load()
+  })
   return {
     dispose() {
       disposed = true
+      field.dispose()
       language.unsubscribe()
       changing.dispose()
       starting.dispose()

@@ -12,13 +12,14 @@ import { applyStructuralOps } from '@gladoffice/xlsx-gateway/gateway/xlsx-struct
 import { areaText } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { applyAiConditionalFormat } from '../src/renderer/univer-sync/ai-apply'
 import {
-  changeLines,
+  anyMove,
   fileRules,
   gridRules,
+  moveCells,
   painted,
   paste,
   select,
-  type Lines,
+  type CellsMoved,
 } from './helpers/format-grid'
 import { closeWorkbooks, liveWorkbook } from './helpers/live-workbook'
 import { randomBelow } from './helpers/random-below'
@@ -71,8 +72,6 @@ const look = async (live: Live, sheet: string) =>
     ),
   ) as Record<string, string>
 
-const KINDS = ['insert-rows', 'insert-cols', 'remove-rows', 'remove-cols'] as const
-
 for (const [file, sheets] of BOOKS)
   for (const [place, sheet] of sheets.entries())
     for (let seed = FROM + 1; seed <= FROM + SEEDS; seed++)
@@ -91,7 +90,7 @@ for (const [file, sheets] of BOOKS)
         const pick = randomBelow(seed * 100 + place)
         const cell = () => ({ row: pick(18), column: pick(14) })
         const a1 = ({ row, column }: ReturnType<typeof cell>) => `${columnLabel(column)}${row + 1}`
-        let now = { ops: [] as Lines[], touched: new Set<number>() }
+        let now = { ops: [] as CellsMoved[], touched: new Set<number>() }
         const [undo, redo] = [[] as (typeof now)[], [] as (typeof now)[]]
         const log: string[] = []
         /** One step of Undo; the rules it changes are no longer the file's. */
@@ -119,13 +118,12 @@ for (const [file, sheets] of BOOKS)
         for (let turn = 0; turn < STEPS; turn++) {
           const does = pick(20)
           if (does < 8) {
-            const kind = KINDS[pick(4)]!
-            const op = { kind, index: pick(kind.endsWith('rows') ? 18 : 14), count: 1 + pick(2) }
-            if (!(await changeLines(live, sheet, op))) continue
+            const op = anyMove(pick, 18, 14)
+            if (!(await moveCells(live, sheet, op))) continue
             undo.push(now)
             now = { ...now, ops: [...now.ops, op] }
             redo.length = 0
-            log.push(`${kind} ${op.index} ${op.count}`)
+            log.push(JSON.stringify(op))
           } else if (does < 12) {
             const [from, to] = [cell(), cell()]
             // the settings a data bar has in the extension list go with it nowhere

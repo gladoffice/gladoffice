@@ -161,6 +161,7 @@ export function lazyWorkbookOpener(deps: LazyWorkbookOpenerDeps) {
       formulaText: new Map(),
       cachedFormulaValues: new Map(),
       pivotDefinitions: new Map(),
+      sheetCopyProblems: new Map(),
       hiddenFileRows: new Map(),
       hiddenRowsCoveredThrough: new Map(),
       outline: new Map(),
@@ -351,20 +352,20 @@ export function lazyWorkbookOpener(deps: LazyWorkbookOpenerDeps) {
           // skipping the reset is harmless.
         }
         // the scroll above may have asked for these cells already
-        void loadVisibleRange(
-          runtime,
-          lazyWorkbookRef,
-          worksheet,
-          setMessage,
-          undefined,
-          true,
-        ).then(
-          () => opts?.onInitialRangeLoaded?.(),
-          (error: unknown) => {
-            setMessage(error instanceof Error ? error.message : t('appLoadRangeFailed'))
-            opts?.onInitialRangeLoaded?.()
-          },
-        )
+        void loadVisibleRange(runtime, lazyWorkbookRef, worksheet, setMessage, undefined, true)
+          .then(
+            () => opts?.onInitialRangeLoaded?.(),
+            (error: unknown) => {
+              setMessage(error instanceof Error ? error.message : t('appLoadRangeFailed'))
+              opts?.onInitialRangeLoaded?.()
+            },
+          )
+          // best effort, as the pivots above: without it the save still refuses
+          .then(() => window.desktopApi.readSheetCopyProblems?.(selected.sessionId))
+          .then((problems) =>
+            problems?.forEach((problem, id) => state.sheetCopyProblems?.set(id, problem)),
+          )
+          .catch(() => undefined)
         if (state.formulaMode) {
           void preloadEntireWorkbook(runtime, lazyWorkbookRef, setMessage)
         } else {

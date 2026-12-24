@@ -1,0 +1,291 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+// Accept and Reject (docs-word-fidelity.md, 10): first what stands in the paragraphs, then their
+// marks, each of which is the end of its paragraph.
+import type { Editor } from '@tiptap/core'
+import type { Node as PmNode } from '@tiptap/pm/model'
+import type { Transaction } from '@tiptap/pm/state'
+import { renumberAfterLoss } from '../ai/note-ops'
+import {
+  EAST_ASIAN_FIELDS,
+  isParagraph,
+  joinedAnchors,
+  markRevision,
+  PARAGRAPH_FORMAT_FIELDS,
+  PARAGRAPH_STRUCTURE_FIELDS,
+  type RevisionRange,
+  stripTrackMarker,
+  takesFormat,
+  TEXT_STYLE_FIELDS,
+  TRACK_IGNORE,
+} from './revision-fields'
+
+/** a paragraph mark that is settled; `end`: the end of its text in the document before */
+interface SettledMark {
+  end: number
+  /** the mark goes: its paragraph joins the next */
+  goes: boolean
+  /** the change it no longer has when it stays */
+  attr: 'paraMarkIns' | 'paraMarkDel'
+}
+
+/** the file's record of a format change, with the run properties before it */
+const RPR_CHANGE = /<w:rPrChange\b(?:[^>]*\/>|[^>]*>([\s\S]*?)<\/w:rPrChange>)/
+
+/** The attributes of `first` joined with `last`: Word keeps those of the last mark. */
+function joinedAttrs(first: PmNode, last: PmNode, deleted: boolean) {
+  const attrs: Record<string, unknown> = { ...last.attrs }
+  // the bookmarks and comments of a paragraph deleted as a whole go with it
+  if (!deleted || first.content.size) Object.assign(attrs, joinedAnchors(first, last))
+  // a section keeps its break: its page setup is the original paragraph's (save-plan.ts)
+  if (first.attrs.sectionBreak && !last.attrs.sectionBreak) {
+    attrs.sectionBreak = true
+    attrs.docxIndex = first.attrs.docxIndex
+  }
+  return attrs
+}
+
+function settleMarks(tr: Transaction, marks: SettledMark[]): void {
+  // last first: a paragraph joins one that has already taken what follows it
+  for (const { end, goes, attr } of [...marks].sort((a, b) => b.end - a.end)) {
+    const at = tr.mapping.mapResult(end, -1)
+    if (at.deletedAcross) continue
+    const $end = tr.doc.resolve(at.pos)
+    const node = $end.parent
+    const pos = $end.before()
+    if (!goes) {
+      tr.setNodeMarkup(pos, undefined, { ...node.attrs, [attr]: null })
+      continue
+    }
+    const $after = tr.doc.resolve($end.after())
+    const next = $after.nodeAfter
+    if (next && isParagraph(next)) {
+      tr.setNodeMarkup(pos, next.type, joinedAttrs(node, next, attr === 'paraMarkIns'))
+      tr.join($after.pos)
+      continue
+    }
+    // nothing to join, before a table or at the very end: an empty paragraph goes, unless it holds
+    // a section break or its container needs it (a cell ends with a paragraph)
+    const before = tr.doc.resolve(pos).nodeBefore
+    const empty = !node.content.size && !node.attrs.sectionBreak
+    if (empty && (next || (before && isParagraph(before)))) tr.delete(pos, $after.pos)
+    else tr.setNodeMarkup(pos, undefined, { ...node.attrs, paraMarkIns: null, paraMarkDel: null })
+  }
+}
+
+export function applyRevisions(
+  editor: Editor,
+  ranges: RevisionRange[],
+  mode: 'accept' | 'reject',
+  /** Accept All or Reject All: an insertion under a deletion goes with it */
+  all = false,
+): void {
+  if (ranges.length === 0) return
+  const { state } = editor
+  const tr = state.tr
+  tr.setMeta(TRACK_IGNORE, true)
+  const marks: SettledMark[] = []
+  const formats = ranges.filter((r) => r.kind === 'rPrChange')
+  const others = ranges.filter((r) => r.kind !== 'rPrChange').sort((a, b) => b.from - a.from)
+  // a text's format first, as its insertion or deletion may take it away; then in reverse order,
+  // which keeps earlier positions valid while later ranges mutate
+  for (const r of [...formats, ...others]) {
+    // changes inside it, settled above, may have made it shorter
+    const to = tr.mapping.map(r.to, -1)
+    if (r.kind === 'blockIns' || r.kind === 'blockDel') {
+      const revisionKind = r.kind === 'blockIns' ? 'ins' : 'del'
+      const nodePos = tr.mapping.map(r.from, -1)
+      const node = tr.doc.nodeAt(nodePos)
+      if (!node) continue
+      const over = node.attrs.blockRevision?.over ?? null
+      const removeNode =
+        mode === 'accept' ? revisionKind === 'del' : revisionKind === 'ins' || (all && over)
+      if (removeNode) {
+        if (tr.doc.childCount > 1) tr.delete(nodePos, nodePos + node.nodeSize)
+      } else {
+        tr.setNodeMarkup(nodePos, undefined, { ...node.attrs, blockRevision: over })
+        // text of the same kind inside is no change of its own (collectRevisions leaves it out)
+        tr.removeMark(nodePos, nodePos + node.nodeSize, state.schema.marks[revisionKind])
+      }
+      continue
+    }
+
+    if (r.kind === 'pPrChange') {
+      const inside = tr.mapping.mapResult(r.from + 1)
+      const nodePos = inside.pos - 1
+      const node = inside.deletedAcross ? null : tr.doc.nodeAt(nodePos) // null: gone above
+      if (node?.attrs.pPrChange != null) {
+        if (mode === 'reject') {
+          const oldFormatStr = node.attrs.pPrChange as string
+          let old: Record<string, unknown> = {}
+          try {
+            const info = JSON.parse(oldFormatStr)
+            old = (info?.old ?? {}) as Record<string, unknown>
+            if (info?.oldAlign !== undefined) old = { ...old, align: info.oldAlign }
+          } catch {
+            /* ignore */
+          }
+          const oldFormat = (
+            old.format && typeof old.format === 'object' ? old.format : old
+          ) as Record<string, unknown>
+          // a file's record that names no style and no list is of a plain paragraph
+          const oldType = state.schema.nodes[String(old.type ?? 'docParagraph')] ?? node.type
+          const restore: Record<string, unknown> = {}
+          const restoreFrom = (from: Record<string, unknown>, fields: readonly string[]) => {
+            for (const field of fields) {
+              const value = from[field] ?? oldType.spec.attrs?.[field]?.default ?? null
+              // the file's own record holds a list or an object where the editor holds its JSON
+              restore[field] = value && typeof value === 'object' ? JSON.stringify(value) : value
+            }
+          }
+          restoreFrom(oldFormat, PARAGRAPH_FORMAT_FIELDS)
+          restoreFrom(old, PARAGRAPH_STRUCTURE_FIELDS)
+          tr.setNodeMarkup(nodePos, oldType, { ...node.attrs, pPrChange: null, ...restore })
+        } else {
+          // accept: just clear the pPrChange attr (keep current format)
+          tr.setNodeMarkup(nodePos, undefined, { ...node.attrs, pPrChange: null })
+        }
+      }
+      continue
+    }
+
+    if (r.kind === 'rPrChange') {
+      // accept = keep the current format; reject = restore the pre-revision modeled format subset.
+      // Both clear the rprChange mark and the file's own record in rawRPr (takes effect on save)
+      state.doc.nodesBetween(r.from, r.to, (node, pos) => {
+        if (!takesFormat(node)) return
+        const from = Math.max(pos, r.from)
+        const to = Math.min(pos + node.nodeSize, r.to)
+        const rpr = node.marks.find((m) => m.type.name === 'rprChange')
+        const ts = node.marks.find((m) => m.type.name === 'docTextStyle')
+        const raw = (ts?.attrs.rawRPr ?? null) as string | null
+        const record = RPR_CHANGE.exec(raw ?? '')
+        if (mode === 'reject' && rpr) {
+          const old = (rpr.attrs.old ?? {}) as Record<string, unknown>
+          for (const flag of ['bold', 'italic', 'underline', 'strike'] as const) {
+            const markType = state.schema.marks[flag]
+            if (!markType) continue
+            if (old[flag]) tr.addMark(from, to, markType.create())
+            else tr.removeMark(from, to, markType)
+          }
+          const tsType = state.schema.marks.docTextStyle
+          if (tsType) {
+            const baseAttrs = ts ? { ...ts.attrs } : {}
+            const nextAttrs: Record<string, unknown> = { ...baseAttrs }
+            for (const field of [...TEXT_STYLE_FIELDS, ...EAST_ASIAN_FIELDS])
+              nextAttrs[field] = old[field] ?? null
+            // a file's record gives it as `font`
+            if (/ w:eastAsia=/.test(record?.[1] ?? '')) nextAttrs.eastAsiaFont = old.font ?? null
+            // what the model has no field for (a language) is as the file's record says, or
+            // was never changed; the save writes the fields over it
+            nextAttrs.rawRPr = record ? (record[1] ?? null) : raw
+            const hasAny = TEXT_STYLE_FIELDS.some(
+              (field) => nextAttrs[field] !== null && nextAttrs[field] !== undefined,
+            )
+            if (ts || hasAny) tr.addMark(from, to, tsType.create(nextAttrs))
+          }
+        }
+        if (mode === 'accept' && ts && record)
+          tr.addMark(
+            from,
+            to,
+            ts.type.create({ ...ts.attrs, rawRPr: raw!.replace(record[0], () => '') }),
+          )
+      })
+      tr.removeMark(r.from, r.to, state.schema.marks.rprChange)
+      continue
+    }
+
+    if (
+      r.kind === 'rowIns' ||
+      r.kind === 'rowDel' ||
+      r.kind === 'cellIns' ||
+      r.kind === 'cellDel'
+    ) {
+      const isRow = r.kind === 'rowIns' || r.kind === 'rowDel'
+      const revKind = r.kind === 'rowIns' || r.kind === 'cellIns' ? 'ins' : 'del'
+      const removeNode = mode === 'accept' ? revKind === 'del' : revKind === 'ins'
+      const node = state.doc.nodeAt(r.from)
+      if (!node) continue
+      if (removeNode && isRow) {
+        // accepting a deleted row / rejecting an inserted row = remove the whole row; if it is the only row, remove the whole table
+        const $pos = state.doc.resolve(r.from)
+        if ($pos.parent.childCount <= 1) tr.delete($pos.before(), tr.mapping.map($pos.after(), -1))
+        else tr.delete(r.from, to)
+      } else if (removeNode) {
+        // a cell cannot be removed outright (table grid self-repair would re-add an empty one): clear it in place and strip the marker
+        tr.setNodeMarkup(r.from, undefined, {
+          ...node.attrs,
+          cellRevision: null,
+          rawTcPr: stripTrackMarker(
+            node.attrs.rawTcPr as string | null,
+            revKind === 'ins' ? 'w:cellIns' : 'w:cellDel',
+            'w:tcPr',
+          ),
+        })
+        const empty = state.schema.nodes.docParagraph.createAndFill()
+        if (empty) tr.replaceWith(r.from + 1, to - 1, empty)
+      } else {
+        // keep the content: clear the revision marker and strip the record from the raw trPr/tcPr bytes (takes effect on save)
+        const attrs = isRow
+          ? {
+              ...node.attrs,
+              rowRevision: null,
+              rawTrPr: stripTrackMarker(
+                node.attrs.rawTrPr as string | null,
+                revKind === 'ins' ? 'w:ins' : 'w:del',
+                'w:trPr',
+              ),
+            }
+          : {
+              ...node.attrs,
+              cellRevision: null,
+              rawTcPr: stripTrackMarker(
+                node.attrs.rawTcPr as string | null,
+                revKind === 'ins' ? 'w:cellIns' : 'w:cellDel',
+                'w:tcPr',
+              ),
+            }
+        tr.setNodeMarkup(r.from, undefined, attrs)
+        const markType = state.schema.marks[revKind]
+        if (markType) tr.removeMark(r.from + 1, to - 1, markType)
+      }
+      continue
+    }
+
+    // content and paragraph marks
+    const deletes = r.kind === 'del' || r.kind === 'moveFrom'
+    const goesWith = (insertion: { author?: unknown } | null | undefined) =>
+      mode === 'accept'
+        ? deletes || r.kind === 'both'
+        : // rejecting one author's deletion of what another inserted leaves that insertion pending
+          !deletes && (r.kind !== 'both' || all || (insertion?.author ?? '') === r.author)
+    const settled = mode === 'accept' ? 'ins' : 'del'
+    const content: Array<{ from: number; to: number; goes: boolean }> = []
+    state.doc.nodesBetween(r.from, r.to, (node, pos) => {
+      if (node.isTextblock) {
+        const end = pos + node.nodeSize - 1
+        if (end >= r.from && end < r.to)
+          marks.push({
+            end,
+            goes: goesWith(markRevision(node, 'ins')),
+            attr: settled === 'ins' ? 'paraMarkIns' : 'paraMarkDel',
+          })
+      }
+      if (!node.isInline) return true
+      const from = Math.max(pos, r.from)
+      const end = Math.min(pos + node.nodeSize, r.to)
+      const goes = goesWith(node.marks.find((m) => m.type.name === 'ins')?.attrs)
+      const last = content.at(-1)
+      if (last && last.to === from && last.goes === goes) last.to = end
+      else content.push({ from, to: end, goes })
+      return false
+    })
+    for (const { from, to: end, goes } of content.reverse())
+      if (goes) tr.delete(from, end)
+      else tr.removeMark(from, end, state.schema.marks[settled])
+  }
+  settleMarks(tr, marks)
+  renumberAfterLoss(tr)
+  if (tr.docChanged) editor.view.dispatch(tr)
+}

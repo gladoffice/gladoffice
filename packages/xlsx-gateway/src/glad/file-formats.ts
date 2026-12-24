@@ -6,7 +6,12 @@ import { setAttribute, strictTagAttributes } from '@gladoffice/ooxml-repair/opc'
 import { CfEditError, linkedMessage, removeX14CfTwins, type CfWireRule } from '../gateway/xlsx-cf'
 import type { SheetCfState } from '../gateway/xlsx-gateway'
 import { areasOf } from './move-references'
-import { elementsNamed, OPEN_TAG } from './ranged-elements'
+
+// an open tag read quote by quote, so a '>' inside an attribute value never ends it
+const TAG_BODY = String.raw`(?:[^>"']|"[^"]*"|'[^']*')*`
+const OPEN_TAG = new RegExp(`^<${TAG_BODY}>`)
+const elementsNamed = (tag: string) =>
+  new RegExp(`<${tag}\\b${TAG_BODY}/>|<${tag}\\b${TAG_BODY}>[\\s\\S]*?</${tag}>`, 'g')
 
 interface FileRule {
   readonly own: number

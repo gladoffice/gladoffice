@@ -392,7 +392,7 @@ describe('the rotate handle', () => {
     fireEvent.pointerUp(viewport, { button: 0, pointerId: 1, clientX: 0, clientY: 0 })
     flushSync()
     expect(viewport.classList.contains('is-rotating')).toBe(false)
-    // a second pointer that takes over the gesture does not leave the cursor behind
+    // a second finger does not leave the cursor behind
     const again = view.container.querySelector('.canvas-hit.selection-rotate-handle')!
     fireEvent.pointerDown(again, { button: 0, pointerId: 1, clientX: 0, clientY: 0 })
     fireEvent.pointerDown(viewport, { button: 0, pointerId: 2, clientX: 5, clientY: 5 })

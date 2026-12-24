@@ -25,6 +25,7 @@ import {
 import { coerceReplaceValue } from '../src/renderer/find-replaced-cells'
 import { scalarToText } from '../src/renderer/find-replace-session'
 import { ensureLazyRangeLoaded, readSheetRangeMapped } from '../src/renderer/univer-sync'
+import type { JournalEntry } from '../src/renderer/edit-journal'
 import type { LazyWorkbookState } from '../src/renderer/univer-state'
 
 vi.mock('../src/renderer/univer-sync', () => ({
@@ -226,6 +227,7 @@ function state(overrides: FakeOverrides): LazyWorkbookState {
     file: {
       sessionId: 'session-1',
       sheets: [{ id: 's1', name: 'Sheet1', rowCount: overrides.rowCount ?? 1000, columnCount: 8 }],
+      styles: [{}, { numberFormat: '@' }],
     },
     generation: 1,
     loadedRanges: new Map<string, IRange>([
@@ -386,6 +388,11 @@ function facade(
   const worksheet = {
     getSheetId: () => 's1',
     getSheetName: () => 'Sheet1',
+    // column H is formatted as Text
+    getSheet: () => ({
+      getComposedCellStyle: (_row: number, column: number) =>
+        column === 7 ? { n: { pattern: '@' } } : {},
+    }),
     scrollToCell: vi.fn(),
     getRange: vi.fn((row: number, column: number) => ({
       activate: () => {
@@ -474,6 +481,7 @@ function mapped(
     column: number
     value: string | number | boolean | null
     formula?: string
+    styleIndex?: number
   }[],
 ): MappedResult {
   return {
@@ -849,15 +857,24 @@ describe('what Replace leaves', () => {
   afterEach(() => useRegionFormats(undefined))
 
   /** Replaces `findString` in one unloaded cell and returns the cell written. */
-  async function replacedOutside(value: string, findString: string, replaceString: string) {
-    const harness = facade(state({}))
+  async function replacedOutside(
+    value: string,
+    findString: string,
+    replaceString: string,
+    cell: { column?: number; styleIndex?: number } = {},
+    journaled?: Partial<JournalEntry>,
+  ) {
+    const at = { row: 500, column: 3, ...cell }
+    const entry = { row: at.row, column: at.column, hasValue: false, value: null, ...journaled }
+    const entries = new Map(journaled && [[`${at.row}:${at.column}`, entry]])
+    const harness = facade(state({ journalCells: new Map([['s1', entries]]) }))
     const builtin = {
       find: vi.fn().mockResolvedValue([new FakeInnerModel([])]),
       terminate: vi.fn(),
     }
     harness.providers.add(builtin)
     const bridge = installLazyFindBridge(harness)
-    mockRead.mockResolvedValue(mapped([{ row: 500, column: 3, value }]))
+    mockRead.mockResolvedValue(mapped([{ ...at, value }]))
     const model = (await harnessLookup(harness)(query({ findString })))[0]!
     await settle(model)
     expect(await model.replaceAll(replaceString)).toEqual({ success: 1, failure: 0 })
@@ -869,6 +886,22 @@ describe('what Replace leaves', () => {
     useRegionFormats('DE')
     expect(await replacedOutside('1.234 €', '€', '')).toMatchObject({ v: 1234, t: 2 })
     expect(await replacedOutside('v1.56', 'v', '')).toEqual({ v: '1.56', t: 4 })
+  })
+
+  it('an unloaded cell formatted as Text stays text', async () => {
+    const text = { v: '1/2', t: 1 }
+    const replaced = (...cell: [object?, object?]) => replacedOutside('v1/2', 'v', '', ...cell)
+    expect(await replaced({ styleIndex: 1 })).toEqual(text)
+    expect(await replaced({ column: 7 })).toEqual(text)
+    // the cell's own General format goes before its column's
+    expect(await replaced({ column: 7, styleIndex: 0 })).toMatchObject({ t: 2 })
+    // a format given this session goes before the file's
+    expect(await replaced({}, { style: { numberFormat: '@' } })).toEqual(text)
+    expect(await replaced({ styleIndex: 1 }, { style: { numberFormat: 'General' } })).toMatchObject(
+      { t: 2 },
+    )
+    // a value written this session keeps the file's format under it
+    expect(await replaced({ styleIndex: 1 }, { hasValue: true, value: 'v1/2' })).toEqual(text)
   })
 
   it('en-US reads what is left as typing does', async () => {

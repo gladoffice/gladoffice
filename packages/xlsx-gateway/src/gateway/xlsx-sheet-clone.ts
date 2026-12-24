@@ -9,12 +9,20 @@ import {
   resolveRelTarget,
   type MutablePackage,
 } from './xlsx-drawing-add'
-import { escapeRegExp, renameSheetReferencesInChart, SheetEditError } from './xlsx-sheets'
+import {
+  escapeRegExp,
+  renameSheetReferencesInChart,
+  renameSheetReferencesInWorksheet,
+  SheetEditError,
+} from './xlsx-sheets'
+import { sheetCopyProblem } from '../glad/sheet-copy'
+import { rememberThreadCopies } from '../glad/threads'
+import { PartNames } from '../glad/xlsx-part-names'
 
 /// Relationship kinds (last segment of the Type URI) whose target belongs to
-/// one owner and is copied for a duplicated sheet. Anything else below the
-/// sheet level (images, embedded packages, theme overrides) stays shared.
-const SHEET_OWNED = new Set(['comments', 'vmlDrawing', 'threadedComment', 'drawing', 'table'])
+/// one owner below the sheet level and is copied for a duplicated sheet; a sheet's
+/// own are in glad/sheet-copy.ts. Anything else (images, embedded packages, theme
+/// overrides) stays shared.
 const NESTED_OWNED = new Set([
   'chart',
   'chartEx',
@@ -33,6 +41,7 @@ export interface ClonedSheetParts {
 
 interface CloneContext {
   readonly pkg: MutablePackage
+  readonly names: PartNames
   readonly touchedEntries: Set<string>
   readonly sourceName: string
   readonly cloneName: string
@@ -56,16 +65,25 @@ export async function cloneSheetParts(
   cloneName: string,
   touchedEntries: Set<string>,
 ): Promise<ClonedSheetParts> {
-  const sourceRelsPath = relsPathFor(sourcePath)
-  if (!(await pkg.has(sourceRelsPath))) {
+  const paths = await pkg.paths()
+  const names = new PartNames(paths)
+  const problem = await sheetCopyProblem(pkg, names, sourcePath, sourceName)
+  if (problem !== undefined) throw new SheetEditError(problem)
+  const sourceRelsPath = names.find(relsPathFor(sourcePath))
+  if (sourceRelsPath === undefined) {
+    if (/\s\w+:id="/.test(await pkg.readText(sourcePath))) {
+      throw new SheetEditError(
+        `Sheet "${sourceName}" cannot be duplicated: its relationships part is missing.`,
+      )
+    }
     return { relsXml: null, droppedPrinterSettings: false, tableNames: new Map() }
   }
-  const paths = await pkg.paths()
   const tablePaths = paths.filter((path) => /^xl\/tables\/[^/]+\.xml$/.test(path))
   const tableXmls = await Promise.all(tablePaths.map((path) => pkg.readText(path)))
   const workbookXml = await pkg.readText('xl/workbook.xml')
   const context: CloneContext = {
     pkg,
+    names,
     touchedEntries,
     sourceName,
     cloneName,
@@ -97,15 +115,10 @@ export async function cloneSheetParts(
       relsXml = relsXml.replace(relationship.tag, '')
       continue
     }
-    if (!SHEET_OWNED.has(relationship.kind)) {
-      throw new SheetEditError(
-        `Sheet "${sourceName}" carries PivotTables, slicers, form controls, or embedded ` +
-          'objects — duplicating it is not supported yet.',
-      )
-    }
     const copyPath = await clonePart(
       context,
-      resolveRelTarget(sourcePath, relationship.target),
+      names.target(sourcePath, relationship.target) ??
+        resolveRelTarget(sourcePath, relationship.target),
       relationship.kind,
     )
     relsXml = relsXml.replace(
@@ -121,6 +134,7 @@ export async function cloneSheetParts(
       if (id && !threadIds.has(id)) threadIds.set(id, `{${randomUUID().toUpperCase()}}`)
     }
   }
+  rememberThreadCopies(pkg, threadIds)
   for (const [path, content] of context.pending) {
     // table formulas wait for every table of the sheet to have its new name
     let text = content.replace(
@@ -173,28 +187,25 @@ async function clonePart(context: CloneContext, path: string, kind: string): Pro
   const { pkg } = context
   const copyPath = allocatePath(context.taken, path)
   let content = await pkg.readText(path)
-  const relsPath = relsPathFor(path)
-  const hasRels = await pkg.has(relsPath)
+  const relsPath = context.names.find(relsPathFor(path))
 
   if (kind === 'table') {
-    if (hasRels) {
-      throw new SheetEditError(
-        `Sheet "${context.sourceName}" carries a table loaded from a query — ` +
-          'duplicating it is not supported yet.',
-      )
-    }
     content = renameClonedTable(context, content)
   } else if (kind === 'chart' || kind === 'chartEx') {
     content = renameSheetReferencesInChart(content, context.sourceName, context.cloneName)
+  } else if (kind === 'drawing' || kind === 'chartUserShapes') {
+    // the cells its linked text boxes show
+    content = renameSheetReferencesInWorksheet(content, context.sourceName, context.cloneName)
   }
 
-  if (hasRels) {
+  if (relsPath !== undefined) {
     let relsXml = await pkg.readText(relsPath)
     for (const relationship of parseRelationshipTags(relsXml)) {
       if (relationship.external || !NESTED_OWNED.has(relationship.kind)) continue
       const nestedCopy = await clonePart(
         context,
-        resolveRelTarget(path, relationship.target),
+        context.names.target(path, relationship.target) ??
+          resolveRelTarget(path, relationship.target),
         relationship.kind,
       )
       relsXml = relsXml.replace(

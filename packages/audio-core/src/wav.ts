@@ -69,7 +69,10 @@ export function* readWavSteps(
       const width = bits / 8
       if (![1, 2, 3, 4, 8].includes(width) || align < width * count)
         throw new Error('This WAV encoding is not supported.')
-      const frames = Math.floor(Math.min(size, bytes.length - body) / align)
+      const held = bytes.length - body
+      // a recorder that never closed its file left both sizes as it began them
+      const open = !size && view.getUint32(4, true) + 8 <= body
+      const frames = Math.floor((open ? held : Math.min(size, held)) / align)
       check?.({ sampleRate, count, frames })
       const channels = Array.from({ length: count }, () => new Float32Array(frames))
       for (let i = 0; i < frames; i++) {

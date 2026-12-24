@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import * as numfmt from 'numfmt'
 
+import { blanksOf } from '../glad/chart-values'
 import { columnLabel, parseAddress, parseRange, type RangeBounds } from './cell-address'
 
 /// Chart visual built from a data range. Structurally a subset of the shared
@@ -339,6 +340,7 @@ export interface ChartStateEdit {
         index: number
         name?: string | undefined
         values?: number[] | undefined
+        blanks?: number[] | undefined
         categories?: string[] | undefined
         valuesRef?: string | undefined
         categoriesRef?: string | undefined
@@ -350,6 +352,7 @@ export interface ChartStateEdit {
     | {
         name: string
         values: number[]
+        blanks?: number[] | undefined
         categories?: string[] | undefined
         valuesRef?: string | undefined
         categoriesRef?: string | undefined
@@ -516,6 +519,7 @@ export function applyChartStateEdit(
         name: entry.name,
         categories: entry.categories ?? fallbackCategories.slice(0, entry.values.length),
         values: entry.values,
+        ...(entry.blanks === undefined ? {} : { blanks: entry.blanks }),
         ...(entry.valuesRef === undefined ? {} : { valuesRef: entry.valuesRef }),
         ...(entry.categoriesRef === undefined ? {} : { categoriesRef: entry.categoriesRef }),
         ...(entry.color === undefined ? {} : { color: entry.color }),
@@ -563,9 +567,8 @@ export function applyChartStateEdit(
           ? { explosionPct: edit.explosionPct }
           : {}),
         ...(data?.name === undefined ? {} : { name: data.name }),
-        // New values are dense numbers — stale blank markers must not
-        // survive them.
-        ...(data?.values === undefined ? {} : { values: data.values, blanks: undefined }),
+        // New values bring their own blank markers.
+        ...(data?.values === undefined ? {} : { values: data.values, blanks: data.blanks }),
         // Replacing the categories orphans the parsed outer-level spans.
         ...(data?.categories === undefined
           ? {}
@@ -587,7 +590,7 @@ export interface ParsedChartData {
   readonly hasCategoryColumn: boolean
   readonly categories: string[]
   /// Offset within the selection along the series axis (for range refs).
-  readonly series: { name: string; values: number[]; column: number }[]
+  readonly series: { name: string; values: number[]; blanks?: number[]; column: number }[]
   /// The label column's own offset within the selection, when named columns
   /// placed it somewhere other than the conventional first column. Unset for
   /// detected layouts, which always label the first column.
@@ -657,6 +660,7 @@ export function chartDataFromValues(
     series.push({
       name: isBlank(header) ? `Series ${series.length + 1}` : String(header),
       values: body.map((row) => toNumber(row[column])),
+      ...blanksOf(body.map((row) => row[column])),
       column,
     })
     if (series.length >= MAX_CHART_SERIES) break
@@ -675,6 +679,7 @@ export function chartDataFromValues(
         {
           name: isBlank(header) ? 'Series 1' : String(header),
           values: body.map((row) => toNumber(row[0])),
+          ...blanksOf(body.map((row) => row[0])),
           column: 0,
         },
       ],
@@ -755,6 +760,7 @@ export function chartDataFromColumns(
           ? `Series ${series.length + 1}`
           : String(header),
       values: body.map((row) => toNumber(row[offset])),
+      ...blanksOf(body.map((row) => row[offset])),
       column: offset,
     })
     if (series.length >= MAX_CHART_SERIES) break
@@ -941,6 +947,7 @@ export function buildChartVisual(input: BuildChartVisualInput): SheetVisual {
         name: series.name,
         categories: parsed.categories,
         values: series.values,
+        ...(series.blanks === undefined ? {} : { blanks: series.blanks }),
         ...(parsed.byRow
           ? {
               valuesRef: a1RowRangeRef(

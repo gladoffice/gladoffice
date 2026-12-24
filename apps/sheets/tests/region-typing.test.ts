@@ -1,13 +1,23 @@
 // SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
 // docs/spec/editors/spreadsheet.md, Region formats, Typed values and CSV files
-import { CellValueType } from '@univerjs/core'
+import { CellValueType, getNumfmtParseValueFilter, type ICellData } from '@univerjs/core'
+import { AFTER_CELL_EDIT, SheetInterceptorService } from '@univerjs/sheets'
 import { afterEach, expect, it, vi } from 'vitest'
-import { useRegionFormats } from '@gladoffice/sheets-core/region-formats'
+import { regionFormats, useRegionFormats } from '@gladoffice/sheets-core/region-formats'
 import * as csv from '@gladoffice/xlsx-gateway/glad/csv-import'
 import { csvImportValues } from '../src/renderer/data-tools-actions'
-import { regionEditorCell, regionTypedCell } from '../src/renderer/region-typing'
+import {
+  installRegionTyping,
+  regionEditorCell,
+  regionTypedCell,
+} from '../src/renderer/region-typing'
+import { disposeGrids, openedCsv } from './helpers/live-grid'
 
-afterEach(() => useRegionFormats(undefined))
+afterEach(() => {
+  disposeGrids()
+  useRegionFormats(undefined)
+})
 const NUMBER = CellValueType.NUMBER
 
 it('a typed value is read as the Region writes it', () => {
@@ -26,7 +36,9 @@ it('a typed value is read as the Region writes it', () => {
     regionTypedCell({ p: { body: { dataStream: '1.234,5\r\n' } } } as never, undefined, false),
   ).toMatchObject({ v: 1234.5, s: { n: { pattern: '#,##0.00' } } })
   // Univer would read these as en-US: they stay text
-  for (const v of ['192.168.1.1', '1.56', '3/31/2016'])
+  const address = { v: '192.168.1.1' }
+  expect(regionTypedCell(address, undefined, false)).toBe(address)
+  for (const v of ['1.56', '3/31/2016'])
     expect(regionTypedCell({ v }, undefined, false)).toEqual({ v, t: CellValueType.FORCE_STRING })
   // Univer's own reading goes on for the rest, a Text format and formulas keep the text
   expect(regionTypedCell({ v: '9.3.2016 14:30' }, undefined, false)).toMatchObject({
@@ -34,8 +46,7 @@ it('a typed value is read as the Region writes it', () => {
   })
   const kept = [{ v: 'Apfel' }, { v: '14:30' }, { v: '007' }, { v: '=1.5*2' }, { f: '=A1' }]
   for (const cell of kept) expect(regionTypedCell(cell, undefined, false)).toBe(cell)
-  const text = { v: '1,5' }
-  expect(regionTypedCell(text, '@', false)).toBe(text)
+  expect(regionTypedCell({ v: '1,5' }, '@', false)).toEqual({ v: '1,5', t: CellValueType.STRING })
 
   useRegionFormats(undefined)
   const typed = { v: '3/9/2016' }
@@ -67,6 +78,92 @@ it('a month in words is no en-US date: Univer reads it', () => {
   // a weekday's name does not say which number is the month
   const v = 'Mon 3/4/2024'
   expect(regionTypedCell({ v }, undefined, false)).toEqual({ v, t: CellValueType.FORCE_STRING })
+})
+
+it('a text typed into a column formatted as Text stays text', async () => {
+  const { runtime, sheet } = await openedCsv('x,y\n')
+  installRegionTyping(runtime, () => false)
+  sheet.setColumnDefaultStyle(1, { n: { pattern: '@' } })
+  const cells = runtime.univer.__getInjector().get(SheetInterceptorService).writeCellInterceptor
+  // Univer's own reader (sheets-numfmt-ui) leaves only this type alone there
+  cells.intercept(AFTER_CELL_EDIT, { priority: 0, handler: (value) => value })
+  const typed = (column: number, cell: ICellData) =>
+    cells.fetchThroughInterceptors(AFTER_CELL_EDIT)(cell, {
+      worksheet: sheet.getSheet(),
+      row: 4,
+      col: column,
+    } as never)
+  for (const v of ['1.10', '1/2', '007'])
+    expect(typed(1, { v })).toEqual({ v, t: CellValueType.FORCE_STRING })
+  expect(typed(1, { v: '007', t: CellValueType.STRING })?.t).toBe(CellValueType.STRING)
+  // as in Excel, a formula too
+  expect(typed(1, { f: '=A1' })).toMatchObject({ v: '=A1', f: null, t: CellValueType.FORCE_STRING })
+  expect(typed(2, { f: '=A1' })).toEqual({ f: '=A1' })
+  expect(typed(2, { v: '007' })).toEqual({ v: '007' })
+})
+
+/** What a typed text becomes, Univer's en-US reading included; null for a text. */
+function valueOf(text: string): number | null {
+  const cell = regionTypedCell({ v: text }, undefined, false)!
+  if (cell.t) return cell.t === NUMBER ? Number(cell.v) : null
+  return (getNumfmtParseValueFilter(text)?.v as number | undefined) ?? null
+}
+
+it('no region reads a date or a number in the order or marks of another', () => {
+  const names = new Intl.DisplayNames(['en'], { type: 'region', fallback: 'none' })
+  const letters = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']
+  const regions = letters.flatMap((a) => letters.map((b) => a + b)).filter((r) => names.of(r))
+  expect(regions.length).toBeGreaterThan(240)
+  const serial = (y: number, m: number, d: number) =>
+    m > 12 ? null : Date.UTC(y, m - 1, d) / 86_400_000 + 25_569
+  const wrong: string[] = []
+  const check = (region: string, text: string, right: (number | null)[]) => {
+    const value = valueOf(text)
+    if (!right.includes(value)) wrong.push(`${region} ${text}: ${value}`)
+  }
+  const thisYear = new Date().getFullYear()
+  for (const region of regions.filter((r) => r !== 'US')) {
+    useRegionFormats(region)
+    const { shortDate, decimal, group } = regionFormats()
+    const order = [...new Set(shortDate.replace(/[^dmy]/g, ''))].join('')
+    const dayFirst = order.indexOf('d') < order.indexOf('m')
+    for (const [a, b] of [
+      [1, 5],
+      [5, 1],
+      [25, 5],
+      [5, 25],
+      [11, 12],
+    ] as const) {
+      const [day, month] = dayFirst ? [a, b] : [b, a]
+      const date = serial(2024, month, day)
+      const [aa, bb] = [a, b].map((n) => String(n).padStart(2, '0')) as [string, string]
+      for (const mark of ['-', '/', '.', ' ']) {
+        const last = [aa, bb, '2024'].join(mark)
+        // a space is no date's mark: the text stays
+        check(region, last, order.startsWith('y') || mark === ' ' ? [date, null] : [date])
+        check(region, [a, b, '24'].join(mark), [date, null])
+        check(region, `${last} 14:30`, [date && date + 14.5 / 24, null])
+        const first = order === 'ydm' ? serial(2024, b, a) : serial(2024, a, b)
+        check(region, ['2024', aa, bb].join(mark), mark === ' ' ? [first, null] : [first])
+        // `1.5` is a number where the point is the decimal mark
+        const tenths = mark === decimal ? [Number(`${a}.${b}`)] : []
+        check(region, [a, b].join(mark), [serial(thisYear, month, day), null, ...tenths])
+      }
+    }
+    const named = serial(2024, 5, 1)
+    for (const text of ['1 May 2024', 'May 1, 2024', '1-May-2024', '2024 May 1'])
+      check(region, text, [named])
+    check(region, '1-May-24', order.startsWith('y') ? [null] : [named])
+    check(region, 'Mon 05-01-2024', [null])
+    for (const [mark, text] of [
+      [',', '1,234'],
+      ['.', '1.234'],
+    ] as const)
+      check(region, text, [mark === group ? 1234 : mark === decimal ? 1.234 : null])
+    for (const text of ['007', '+49', '5 %', '14:30', '1E5', '2024-05'])
+      check(region, text, [getNumfmtParseValueFilter(text)!.v as number])
+  }
+  expect(wrong).toEqual([])
 })
 
 it('styled rich text is left to Univer', () => {

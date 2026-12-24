@@ -14,9 +14,10 @@ import type { AnyExtension, Attributes, Extensions, GlobalAttributes } from '@ti
 /** Attributes with their own validating parseHTML, per node/mark type. A test
  *  enumerates every attribute of the editor lists against this list. */
 export const HTML_PARSED_ATTRIBUTES: Readonly<Record<string, readonly string[]>> = {
-  // merged cells from our own copies and from Word/web tables (positive integers)
-  docTableCell: ['colspan', 'rowspan'],
-  docTableHeader: ['colspan', 'rowspan'],
+  // merged cells from our own copies and from Word/web tables (positive integers), and
+  // their borders (a known line style, a width in range, a hex colour: paste-word.ts)
+  docTableCell: ['colspan', 'rowspan', 'borders'],
+  docTableHeader: ['colspan', 'rowspan', 'borders'],
   // an inline equation copied within GladOffice, by its token (math-clipboard.ts)
   docInlineMath: ['omml', 'latex', 'text'],
   // a field copied within GladOffice, by its token (math-clipboard.ts)

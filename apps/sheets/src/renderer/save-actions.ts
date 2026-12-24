@@ -32,6 +32,7 @@ import {
   collectDvStates,
   collectFilterStates,
   collectNoteStates,
+  editedThreads,
 } from './univer-sync'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 
@@ -47,6 +48,9 @@ export interface SaveContext {
  * A background capture (the shell's recovery copy) shows no status and no toast.
  */
 type SaveResult = 'saved' | 'unchanged' | 'failed'
+
+/** The threads a save of this workbook was said to turn into notes: said again only for more. */
+const saidThreads = new WeakMap<LazyWorkbookState, number>()
 
 export async function handleSave(
   ctx: SaveContext,
@@ -247,7 +251,13 @@ export async function handleSave(
     }
     if (ctx.lazyWorkbookRef.current !== state) return 'failed'
     // The shell writes the file next and reports it (gladoffice-save-complete).
-    if (!background) ctx.setMessage('')
+    if (!background) {
+      ctx.setMessage('')
+      const threads = editedThreads(state.file, noteStates)
+      if (threads > (saidThreads.get(state) ?? 0))
+        showToast(t('appThreadsBecameNotes', { count: threads }), 'info')
+      saidThreads.set(state, threads)
+    }
     return 'saved'
   } catch (error: unknown) {
     if (ctx.lazyWorkbookRef.current !== state) return 'failed'

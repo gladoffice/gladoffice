@@ -1001,7 +1001,7 @@
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
       "tests": [
         "apps/sheets/tests/ribbon-loaded-structure.test.ts › delete-col-here removes the active column, journals it and undoes",
-        "apps/sheets/tests/ribbon-loaded-structure.test.ts › delete-col-here refuses a column a formula depends on entirely"
+        "apps/sheets/tests/ribbon-loaded-structure.test.ts › delete-col-here deletes a column a formula reads, and Undo brings the formula back"
       ],
       "status": "covered"
     },
@@ -3305,7 +3305,7 @@
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
       "tests": [
         "apps/sheets/tests/ribbon-loaded-structure.test.ts › delete-col-here removes the active column, journals it and undoes",
-        "apps/sheets/tests/ribbon-loaded-structure.test.ts › delete-col-here refuses a column a formula depends on entirely"
+        "apps/sheets/tests/ribbon-loaded-structure.test.ts › delete-col-here deletes a column a formula reads, and Undo brings the formula back"
       ],
       "status": "covered"
     },

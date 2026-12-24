@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
 import { applyDvRules, DvEditError } from '../src/gateway/xlsx-dv'
-import { handsMirrorBack, unreadRules } from '../src/glad/unread-parts'
+import { unreadRules } from '../src/glad/unread-parts'
 
 const X14 =
   '<extLst><ext uri="{CCE6A557-97BC-4b89-ADB6-D9C93CAAB3DF}"><x14:dataValidations count="1"><x14:dataValidation type="list"><x14:formula1><xm:f>Other!A1:A3</xm:f></x14:formula1><xm:sqref>B2</xm:sqref></x14:dataValidation></x14:dataValidations></ext></extLst>'
@@ -21,12 +21,5 @@ describe('parts our reader does not show yet', () => {
     const xml = applyDvRules(sheet(), [rule], unreadRules(sheet(), {}))
     expect(xml).toContain('<formula1>Other!$A$1:$A$3</formula1>')
     expect(xml).not.toContain('x14:')
-  })
-
-  it("knows a thread's mirror text by its notice, in any language, edited or not", () => {
-    const mirror = { author: 'tc={1}', text: '[Kommentarthread]\n\nHinweis\n\nComment:\n    Hallo' }
-    expect(handsMirrorBack(mirror.text + ' mehr', mirror)).toBe(true)
-    expect(handsMirrorBack('Hallo mehr', mirror)).toBe(false)
-    expect(handsMirrorBack('A note\nB', { author: 'Ann', text: 'A note\nC' })).toBe(false)
   })
 })

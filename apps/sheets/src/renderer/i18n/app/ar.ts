@@ -307,6 +307,10 @@ export const ar = {
   appDvNeedsIndexed:
     'يتطلب تحرير التحقق من صحة البيانات فهرسة الورقة بالكامل أولاً — أعد المحاولة لاحقًا.',
   appPivotSheetNoDuplicate: 'تحتوي هذه الورقة على جدول محوري — تكرارها غير مدعوم بعد.',
+  appDuplicateObjects:
+    'تحتوي هذه الورقة على مقسمات طريقة العرض أو عناصر تحكم نموذج أو كائنات مضمنة أو جدول محمّل من استعلام — تكرارها غير مدعوم بعد.',
+  appDuplicateVisuals:
+    'ستعرض النسخة مخططاتها وصورها وأشكالها بعد حفظ المصنف وفتحه من جديد، كما هي في الملف الآن.',
   appDuplicateScopedNames:
     'تحتوي هذه الورقة على أسماء معرفة على مستوى الورقة — تكرارها غير مدعوم بعد.',
   appMoveRowsColsUnsaved:
@@ -314,6 +318,10 @@ export const ar = {
   appNoWorkbookOpen: 'لا يوجد مصنف مفتوح.',
   appDvListOptions: 'قائمة: {items}',
   appDvListFromRange: 'قائمة (من النطاق {range})',
+  appDvListTooLong:
+    'يتجاوز مجموع الخيارات {max} حرفًا، ولا يفتح Excel ملفًا كهذا. ضعها في خلايا ثم اختر ذلك النطاق.',
+  appDvMessageTooLong:
+    'يمكن أن تحتوي الرسالة على {max} حرفًا، كما في Excel. لن يتم الاحتفاظ بالباقي.',
   appRuleBrokenRef: 'مرجع معطوب (#REF!) — لن تُطبَّق هذه القاعدة أبدًا',
   appApplyTxFailed: 'يتعذر تطبيق المعاملة.',
   appPreviewOtherWorkbook: 'كانت المعاينة تخص مصنفًا آخر — أنشئ معاينة جديدة.',
@@ -550,6 +558,8 @@ export const ar = {
   appSavingEdits: 'جارٍ حفظ {count} من التعديلات…',
   appSaved: 'تم الحفظ.',
   appSavingAs: 'جارٍ الحفظ بتنسيق {format}…',
+  appThreadsBecameNotes:
+    'تم حفظ سلاسل التعليقات المعدّلة كملاحظات، دون التواريخ وعلامة «تم الحل»: {count}',
   appSaveFailed: 'يتعذر حفظ المصنف.',
   appCfRuleUnsaveable: 'لا يمكن حفظ قاعدة التنسيق الشرطي هذه في xlsx — استخدم نوع قاعدة آخر.',
   appSaveErrX14Dv:

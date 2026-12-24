@@ -36,6 +36,7 @@ import { installCachedValueFallbackInterceptor } from '../../src/renderer/formul
 import { installFormulaExcelFixes } from '../../src/renderer/formula-excel-fixes'
 import { installDateFunctions } from '../../src/renderer/formula-functions'
 import { installFormatRules } from '../../src/renderer/format-rules'
+import { installLineMoves } from '../../src/renderer/line-moves'
 import { installFormulaLexerFix } from '../../src/renderer/formula-lexer-fix'
 import { installFormulaNullResultFix } from '../../src/renderer/formula-null-result'
 import {
@@ -128,6 +129,7 @@ export async function liveWorkbook(bytes: Uint8Array, name = 'book.xlsx') {
   installFormulaLexerFix(runtime)
   installFormulaNullResultFix(runtime)
   installFormatRules(runtime)
+  installLineMoves(runtime)
   installFormatControllers(runtime)
   const chrome = { openDialog() {}, closeDialog() {}, dialog: null }
   installJournalListener({

@@ -20,6 +20,9 @@ import {
   installJournalListener,
   installStructuralListener,
 } from '../src/renderer/app/sheet-listeners'
+import { ConditionalFormattingRuleModel } from '@univerjs/preset-sheets-conditional-formatting'
+import { installFormatRules } from '../src/renderer/format-rules'
+import { installLineMoves } from '../src/renderer/line-moves'
 import type { SheetsChrome } from '../src/chrome/store.svelte'
 import { workbookFixture } from './shared-agent-fixture'
 
@@ -60,7 +63,10 @@ export function ribbonOpsFixture(full = true, configure?: (univer: Univer) => vo
     layers: { current: new Map<string, { dispose(): void }[]>() },
     draw: (_sheetId: string) => {},
   }
+  if (f.runtime.univer.__getInjector().has(ConditionalFormattingRuleModel))
+    installFormatRules(f.runtime)
   const listeners = [
+    installLineMoves(f.runtime),
     installJournalListener({
       runtime: f.runtime,
       editingCellRef: { current: false },

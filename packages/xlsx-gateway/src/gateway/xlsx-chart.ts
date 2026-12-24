@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { fitLabelPlaces, plotsWithOwnLabels } from '../glad/chart-labels'
+import { numPoints } from '../glad/chart-values'
 import type { WorkbookChartEdit } from '../shared/edit-schemas'
 
 /// GladOffice: chart-part writers that live outside this engine (the major unit, secondary
@@ -219,6 +221,7 @@ export function applyChartEdit(chartXml: string, edit: WorkbookChartEdit): strin
     }
   }
   if (edit.grouping !== undefined) xml = setGrouping(xml, edit.grouping)
+  if (edit.chartType !== undefined || edit.grouping !== undefined) xml = fitLabelPlaces(xml)
   if (edit.gridlines !== undefined) xml = setGridlines(xml, edit.gridlines)
   if (edit.valueAxis !== undefined) xml = setValueAxisBounds(xml, edit.valueAxis)
   if (edit.gapWidthPct !== undefined) xml = setGapWidth(xml, edit.gapWidthPct)
@@ -402,8 +405,10 @@ function setHoleSize(chartXml: string, pct: number): string {
   if (existing.test(inner)) {
     next = inner.replace(existing, () => element)
   } else {
-    const extLst = /<c:extLst[\s/>]/.exec(inner)
-    const at = extLst ? extLst.index : inner.length
+    // the plot's own extLst ends it; a series has one as well
+    const at = inner.trimEnd().endsWith('</c:extLst>')
+      ? inner.lastIndexOf('<c:extLst')
+      : inner.length
     next = inner.slice(0, at) + element + inner.slice(at)
   }
   return spliceMatch(chartXml, plotMatch, `<c:doughnutChart>${next}</c:doughnutChart>`)
@@ -680,7 +685,7 @@ function buildSeriesReplacement(
             `<c:strCache><c:ptCount val="${categories.length}"/>${catPoints}</c:strCache></c:strRef>`
           : `<c:strLit><c:ptCount val="${categories.length}"/>${catPoints}</c:strLit>`) +
         '</c:cat>'
-  const val = `<c:val>${numDataXml(entry.valuesRef, entry.values)}</c:val>`
+  const val = `<c:val>${numDataXml(entry.valuesRef, entry.values, entry.blanks)}</c:val>`
   return (
     `<c:ser><c:idx val="${index}"/><c:order val="${index}"/>` +
     `<c:tx><c:v>${escapeXmlText(entry.name)}</c:v></c:tx>${spPr}${cat}${val}</c:ser>`
@@ -688,10 +693,12 @@ function buildSeriesReplacement(
 }
 
 /// numRef with cache when a ref is given, numLit otherwise.
-function numDataXml(ref: string | undefined, values: readonly number[]): string {
-  const points =
-    `<c:ptCount val="${values.length}"/>` +
-    values.map((value, idx) => `<c:pt idx="${idx}"><c:v>${value}</c:v></c:pt>`).join('')
+function numDataXml(
+  ref: string | undefined,
+  values: readonly number[],
+  blanks?: readonly number[],
+): string {
+  const points = `<c:ptCount val="${values.length}"/>${numPoints(values, blanks)}`
   return ref !== undefined
     ? `<c:numRef><c:f>${escapeXmlText(ref)}</c:f>` +
         `<c:numCache><c:formatCode>General</c:formatCode>${points}</c:numCache></c:numRef>`
@@ -718,7 +725,7 @@ function buildScatterSeriesReplacement(
     numericCategories.every((value) => Number.isFinite(value))
   const xValues = categoriesAreNumeric ? numericCategories : entry.values.map((_, idx) => idx)
   const xVal = `<c:xVal>${numDataXml(categoriesAreNumeric ? entry.categoriesRef : undefined, xValues)}</c:xVal>`
-  const yVal = `<c:yVal>${numDataXml(entry.valuesRef, entry.values)}</c:yVal>`
+  const yVal = `<c:yVal>${numDataXml(entry.valuesRef, entry.values, entry.blanks)}</c:yVal>`
   return (
     `<c:ser><c:idx val="${index}"/><c:order val="${index}"/>` +
     `<c:tx><c:v>${escapeXmlText(entry.name)}</c:v></c:tx>${spPr}${xVal}${yVal}` +
@@ -969,9 +976,7 @@ function setSeriesData(
     }
     if (entry.values !== undefined) {
       const tag = isScatter ? 'yVal' : 'val'
-      const points = entry.values
-        .map((value, idx) => `<c:pt idx="${idx}"><c:v>${value}</c:v></c:pt>`)
-        .join('')
+      const points = numPoints(entry.values, entry.blanks)
       // Keep the original number format: the axis-scale renderer reads it.
       const valPattern = new RegExp(`<c:${tag}/>|<c:${tag}>[\\s\\S]*?</c:${tag}>`)
       const previousVal = valPattern.exec(next)?.[0] ?? ''
@@ -1106,7 +1111,7 @@ function convertChartType(
     throw new ChartEditError(`Converting a ${plotMatch.family} is not supported.`)
   }
   const current = plotMatch.family
-  const inner = combo ? plots.map((plot) => plot.inner).join('') : plotMatch.inner
+  const inner = combo ? plotsWithOwnLabels(plots.map((plot) => plot.inner)) : plotMatch.inner
   const targetElement = TARGET_PLOTS[target]
   const currentIsPie = !combo && (current === 'pieChart' || current === 'doughnutChart')
   const targetIsPie = targetElement === 'pieChart' || targetElement === 'doughnutChart'

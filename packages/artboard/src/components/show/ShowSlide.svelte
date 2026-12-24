@@ -4,14 +4,14 @@
   import { transitionAnimation } from '../../animation/keyframes'
   import { artboardPlayer, type Player } from '../../animation/player'
   import { livePieces } from '../../animation/pieces'
-  import type { Step } from '../../animation/timeline'
+  import type { Step, Timeline } from '../../animation/timeline'
   import { documentSeed } from '../../animation/random'
   import type { MotionLevel } from '../../animation/reduce'
   import { provideShowMedia } from '../../media/playing.svelte'
   import { provideLiveLightFields } from '../../lightfield/live.svelte'
   import { pageHeight } from '../../utils/pages'
   import PageRenderer from '../canvas/PageRenderer.svelte'
-  import { showTimeline, type ShowStep } from './stage'
+  import { firedSteps, showTimeline, ZOOM_MS, type ShowStep } from './stage'
   import type { ShowClips } from './show-clips'
   import { slidesOf } from '../../fly-through/slides'
   import type FlyThroughShow from './FlyThroughShow.svelte'
@@ -58,7 +58,8 @@
     const all = showTimeline(step.doc, page, motion)
     if (!silent) return all
     const still = (steps: Step[]) => steps.map((s) => (s.kind === 'media' ? { ...s, id: '' } : s))
-    return { ...all, auto: still(all.auto), clicks: all.clicks.map(still) }
+    const triggers = all.triggers?.map((t) => ({ ...t, clicks: t.clicks.map(still) }))
+    return { ...all, auto: still(all.auto), clicks: all.clicks.map(still), triggers }
   }
   // light fields play live at the show's level (docs/spec/editors/design-objects.md, Light fields)
   provideLiveLightFields(() => motion)
@@ -66,7 +67,15 @@
   const height = $derived(pageHeight(step.doc, page))
   let node = $state<HTMLElement>()
   let player: Player | null = null
+  let shown: Timeline
   let played = 0
+  let ran = 0
+  /** play the clicks this window's slide has not played yet */
+  const catchUp = () => {
+    while (player && played < step.clicks && player.next()) played++
+    const fired = step.fired ?? []
+    while (player && ran < fired.length) player.run(firedSteps(shown, fired, ran++))
+  }
 
   /**
    * a deck's fly-through (docs/spec/fly-through.md, 2.4): its move replaces the slide
@@ -75,6 +84,7 @@
   const hasFlyThrough = $derived(!!step.doc.flyThrough && step.doc.kind === 'deck')
   const flatSlides = $derived(slidesOf(step.doc.flyThrough) === 'flat')
   const flyThroughPlanes = $derived(hasFlyThrough && !flatSlides)
+  const transitionMotion = $derived(flatSlides && motion !== 'full' ? 'off' : motion)
   let flyThroughShow = $state<FlyThroughShow>()
   let arrival: Promise<void> | null = null
   let flyThroughMoving = $state(false)
@@ -99,7 +109,8 @@
     const el = node
     if (!el) return
     return untrack(() => {
-      const p = artboardPlayer(el, timeline(), livePieces)
+      shown = timeline()
+      const p = artboardPlayer(el, shown, livePieces)
       let stopped = false
       player = p
       if (step.nav === 'back') {
@@ -115,7 +126,8 @@
       }
       // builds already played when this window's slide was drawn
       played = 0
-      while (played < step.clicks && p.next()) played++
+      ran = 0
+      catchUp()
       return () => {
         stopped = true
         player = null
@@ -125,10 +137,9 @@
   })
   // the next click build, in every window at once
   $effect(() => {
-    const clicks = step.clicks
-    untrack(() => {
-      while (player && played < clicks && player.next()) played++
-    })
+    void step.clicks
+    void step.fired
+    untrack(catchUp)
   })
 </script>
 
@@ -163,15 +174,17 @@
       style:width="{step.doc.width * scale}px"
       style:height="{height * scale}px"
       style:visibility={flyThroughPlanes && flyThroughMoving ? 'hidden' : undefined}
-      style:animation={page.transition && !flyThroughPlanes && step.nav === 'forward'
-        ? transitionAnimation(
-            page.transition.effect,
-            page.transition.duration,
-            flatSlides && motion !== 'full' ? 'off' : motion,
-            `${documentSeed(step.doc)}:${page.id}:${show}`,
-            page.transition.params,
-          )
-        : undefined}
+      style:animation={step.zoomed && !flyThroughPlanes
+        ? transitionAnimation('zoom', ZOOM_MS, transitionMotion)
+        : page.transition && !flyThroughPlanes && step.nav === 'forward'
+          ? transitionAnimation(
+              page.transition.effect,
+              page.transition.duration,
+              transitionMotion,
+              `${documentSeed(step.doc)}:${page.id}:${show}`,
+              page.transition.params,
+            )
+          : undefined}
     >
       <div
         bind:this={node}

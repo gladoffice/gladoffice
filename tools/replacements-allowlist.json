@@ -56,7 +56,7 @@
   "packages/sheets-core/src/op-catalog.ts": 1,
   "packages/xlsx-gateway/src/gateway/xlsx-cell-image-add.ts": 2,
   "packages/xlsx-gateway/src/gateway/xlsx-external-links.ts": 2,
-  "packages/xlsx-gateway/src/gateway/xlsx-gateway.ts": 2,
+  "packages/xlsx-gateway/src/gateway/xlsx-gateway.ts": 1,
   "packages/xlsx-gateway/src/gateway/xlsx-page-setup.ts": 4,
   "packages/xlsx-gateway/src/gateway/xlsx-protection.ts": 2,
   "packages/xlsx-gateway/src/gateway/xlsx-redaction.ts": 2,

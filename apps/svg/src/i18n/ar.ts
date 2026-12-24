@@ -391,6 +391,7 @@ export default {
   'toast.openFailed': 'تعذّر فتح هذا الملف.',
   'toast.importLottieFailed': 'تعذّر استيراد ملف Lottie هذا.',
   'toast.placeImageFailed': 'تعذّر إدراج تلك الصورة.',
+  'toast.pressToPaste': 'اضغط {key} للصق',
 
   'io.importedLottieName': 'Lottie مستورد',
 
@@ -539,6 +540,8 @@ export default {
   'io.svg.definitionHoisted': 'تم نقل {count} من التعريفات إلى <defs>.',
   'io.svg.cssUnsupported': 'تم الاحتفاظ بقواعد CSS غير المدعومة كورقة أنماط: {selectors}.',
   'io.svg.scriptStripped': 'تمت إزالة النصوص البرمجية ومعالجات الأحداث من الترميز المستورد.',
+  'io.svg.linkedPictures':
+    'لم تُحمَّل الصور المرتبطة ({count}) وتظهر فارغة. تبقى عناوينها في الملف.',
   'io.svg.scriptPreserved':
     'تم الاحتفاظ بعنصر <script> في المستوى الجذري داخل ترويسة المستند؛ ولا يُنفَّذ في المحرر.',
   'io.svg.scriptSaved': 'يُحفظ النص البرمجي الخاص بالملف معه.',

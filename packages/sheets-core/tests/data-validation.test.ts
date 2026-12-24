@@ -1,6 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { dvRuleModel, dvRuleSummary, fileDvRuleModel } from '../src/data-validation'
+import {
+  dvRuleModel,
+  dvRuleSummary,
+  fileDvRuleModel,
+  iso1904,
+  serial1904,
+} from '../src/data-validation'
+
+describe('iso1904', () => {
+  it('reads back what serial1904 writes, and leaves other text as it is', () => {
+    for (const iso of ['1904-01-01', '2026-01-01', '2026-12-31 12:00:07', '9999-12-31'])
+      expect(iso1904(serial1904(iso))).toBe(iso)
+    for (const text of ['', ' ', '=B1', '2026-01-01', '-1', '1e9']) expect(iso1904(text)).toBe(text)
+  })
+})
 
 describe('fileDvRuleModel', () => {
   it('reads a literal list "1,0" as the dropdown the file holds, with its messages', () => {
@@ -18,6 +32,26 @@ describe('fileDvRuleModel', () => {
     const model = fileDvRuleModel(rule)!
     expect(model).toMatchObject({ type: 'list', formula1: '1,0', showDropDown: true })
     expect(dvRuleSummary(model)).toBe('list 1,0; input "Done": "1 or 0"')
+  })
+
+  it('reads a limit that is a cell or a formula as one, and a number as it is', () => {
+    const limits = (ruleType: string, formulas: string[]) => {
+      const { formula1, formula2 } = fileDvRuleModel({
+        ranges: [{ startRow: 0, endRow: 4, startColumn: 0, endColumn: 0 }],
+        ruleType,
+        formulas,
+        allowBlank: true,
+        suppressDropdown: false,
+        showInputMessage: false,
+        showErrorMessage: true,
+      })!
+      return [formula1, formula2]
+    }
+    expect(limits('whole', ['1', '$C$1'])).toEqual(['1', '=$C$1'])
+    expect(limits('date', ['46023', 'TODAY()'])).toEqual(['46023', '=TODAY()'])
+    expect(limits('time', ['0.25', 'Hours!B2+1/24'])).toEqual(['0.25', '=Hours!B2+1/24'])
+    expect(limits('textLength', ['-1', '=LEN(C1)'])).toEqual(['-1', '=LEN(C1)'])
+    expect(limits('decimal', ['1.5E3'])).toEqual(['1.5E3', undefined])
   })
 })
 

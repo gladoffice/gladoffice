@@ -440,6 +440,8 @@ export function proposeOperations(
               error: 'This sheet contains a PivotTable — duplicating it is not supported yet.',
             }
           }
+          const problem = state.sheetCopyProblems?.get(operation.sheetId)
+          if (problem !== undefined) return { ok: false, error: problem }
           // The save clones the worksheet part with its hidden and _xlnm.*
           // scoped names but fails closed on modeled sheet-scoped names;
           // catching those here keeps the failure out of the

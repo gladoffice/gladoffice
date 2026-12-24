@@ -15,13 +15,11 @@ const GRAPHEME_SEGMENTER: Intl.Segmenter | null =
     ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
     : null
 
-/** the last character of `text` as a reader counts them (an emoji of several code points is one) */
-export function lastGrapheme(text: string): string {
-  const all = GRAPHEME_SEGMENTER
+/** the characters of `text` as a reader counts them (an emoji of several code points is one) */
+export const graphemes = (text: string): string[] =>
+  GRAPHEME_SEGMENTER
     ? Array.from(GRAPHEME_SEGMENTER.segment(text), ({ segment }) => segment)
     : Array.from(text)
-  return all.at(-1) ?? ''
-}
 
 /** the word-like segment containing `off`, or the one ending exactly at it (caret right after a word) */
 export function wordSegmentAt(text: string, off: number): Span | null {

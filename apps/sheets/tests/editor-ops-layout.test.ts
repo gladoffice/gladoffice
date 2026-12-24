@@ -9,6 +9,8 @@ import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook
 import { toSaveStructuralOps } from '../src/renderer/edit-journal-structure'
 import { toSavePageSetupStates, toSaveSheetOps } from '../src/renderer/edit-journal'
 import { collectDefinedNamesState } from '../src/renderer/univer-sync'
+import { proposeOperations } from '../src/renderer/plan-operations'
+import { en } from '../src/renderer/i18n/app/en'
 import { ribbonOpsFixture, settle } from './ribbon-ops-harness'
 
 const fixtures: ReturnType<typeof ribbonOpsFixture>[] = []
@@ -162,6 +164,53 @@ describe('sheets', () => {
         sourceSheetId: 'data',
       },
     ])
+  })
+
+  it('a sheet a save cannot duplicate is refused in the grid with its reason', async () => {
+    const f = fixture()
+    const reason = 'Sheet "Data" carries slicers'
+    Object.assign(f.state, { sheetCopyProblems: new Map([['data', reason]]) })
+    const planned = proposeOperations(
+      { ...f.executorContext(), univerRef: f.refs.univerRef } as never,
+      [{ op: 'duplicate_sheet', sheetId: 'data' }],
+      'test',
+    )
+    expect(planned).toEqual({ ok: false, error: reason })
+    await f.runtime.univerAPI
+      .executeCommand('sheet.command.copy-sheet', { subUnitId: 'data' })
+      .catch(() => false)
+    await settle()
+    expect(names(f)).toEqual(['Data', 'Total'])
+    expect(f.messages).toEqual([en.appDuplicateObjects])
+  })
+
+  it('duplicate_sheet says that the copy shows its charts and pictures only once reopened', async () => {
+    const f = fixture()
+    expect(await apply(f, { op: 'duplicate_sheet', sheetId: 'total', name: 'Bare' })).toEqual({
+      ok: true,
+    })
+    f.state.file.visuals.push({
+      id: 'picture-1',
+      sheetId: 'data',
+      kind: 'image',
+      drawingPath: 'xl/drawings/drawing1.xml',
+      drawingIndex: 0,
+      anchor: {
+        fromRow: 0,
+        fromColumn: 3,
+        toRow: 10,
+        toColumn: 8,
+        fromRowOffset: 0,
+        fromColumnOffset: 0,
+        toRowOffset: 0,
+        toColumnOffset: 0,
+      },
+    })
+    expect(await apply(f, { op: 'duplicate_sheet', sheetId: 'data' })).toEqual({
+      ok: true,
+      notices: [`duplicate_sheet: ${en.appDuplicateVisuals}`],
+    })
+    expect(f.messages).toContain(en.appDuplicateVisuals)
   })
 
   it('Undo after duplicate_sheet removes the copy from the grid and the save', async () => {

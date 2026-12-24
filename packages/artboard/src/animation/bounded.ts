@@ -33,6 +33,11 @@ const bound = (s: Step): Step => {
 /** the timeline with every loop bounded */
 export function boundLoops(t: Timeline): Timeline {
   const out: Timeline = { ...t, auto: t.auto.map(bound), clicks: t.clicks.map((c) => c.map(bound)) }
+  if (t.triggers)
+    out.triggers = t.triggers.map(({ on, clicks }) => ({
+      on,
+      clicks: clicks.map((c) => c.map(bound)),
+    }))
   if (t.loops) out.loops = t.loops.map(bound)
   return out
 }

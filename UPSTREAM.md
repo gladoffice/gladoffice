@@ -16,12 +16,12 @@ The commit above is the clone. The engine packages have moved on since; each has
 | zip-gate     | `6f20ab6380`    | 6             |
 | font-metrics | `6f20ab6380`    | 14            |
 | html2docx    | `6f20ab6380`    | 229           |
-| file-parse   | `6f20ab6380`    | 6             |
+| file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 136           |
 | pptx-engine  | `2490e20db8`    | open          |
 | pptx-ops     | `2490e20db8`    | open          |
 | pptx-render  | `2490e20db8`    | open          |
-| xlsx-gateway | `6f20ab6380`    | 5431          |
+| xlsx-gateway | `6f20ab6380`    | 5933          |
 | docx-engine  | `2490e20db8`    | open          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
@@ -105,9 +105,10 @@ Per engine: file, why, and the test that fails without it.
 ### file-parse
 
 - `src/docx.ts`: one call before the scan. `src/glad/other-text.ts` writes equations, symbols, form
-  dropdowns, WordArt, note numbers, chart titles and SmartArt into the parts as `w:t`, as the AI
-  panel reads Word attachments with it (`packages/ai-web/src/agent-attachments-office.ts`). Test:
-  `tests/glad/other-text.test.ts`.
+  dropdowns and check boxes, WordArt, note numbers, chart titles and SmartArt into the parts as
+  `w:t`, as the AI panel reads Word attachments with it
+  (`packages/ai-web/src/agent-attachments-office.ts`). Test: `tests/glad/other-text.test.ts`.
+- `package.json`: the two packages it uses for them, i18n (note numbers) and math-latex.
 - `tests/docx-text-light.test.ts`: a Wingdings symbol reads as the sign it shows, not as its
   private-use code.
 
@@ -159,25 +160,45 @@ comments, any order of attributes. Upstream's patterns miss those files or write
 - `src/gateway/xlsx-gateway.ts`: the save calls our steps (`src/glad/save-parts.ts`, kept formula
   results, table growth, spilled formulas) and keeps untouched parts byte for byte. Tests:
   `tests/non-value-saves.test.ts`, `tests/formula-results.test.ts`, `tests/self-closing-cell-patch.test.ts`.
-- `src/gateway/xlsx-structure.ts`: deleted cells become `#REF!` in place of a refused save; every
-  part with a formula follows. Tests: `tests/structural-deleted-references.test.ts`,
+- `src/gateway/xlsx-sheet-clone.ts`: a copy's sparklines, linked text boxes and filtered charts read the
+  copy; what cannot be copied is told before the copy (`src/glad/sheet-copy.ts`). Test: `tests/sheet-copy.test.ts`.
+- `src/domain/workbook-dsl.ts` (`showDataAs`): only the modes `dataField@showDataAs` can hold
+  (`src/glad/pivot-show-as.ts`); goes when upstream writes the others as Excel does.
+- `src/gateway/xlsx-structure.ts`: upstream's movers of references and ranged elements are gone for
+  ours, which the editor uses too (`src/glad/move-references.ts`, `src/glad/move-sheet.ts`,
+  `src/glad/formula-locations.ts`): deleted cells become `#REF!` in place of a refused save, every
+  place that holds a position follows. A fix of upstream's to one of those movers is looked at in
+  ours. Tests: `tests/move-sheet.test.ts`, `tests/move-save.test.ts`,
+  `tests/structural-deleted-references.test.ts`, `tests/structural-shared-group-cut.test.ts`,
   `tests/structural-cross-sheet.test.ts` and `tests/structural-pivot-source.test.ts`.
 - `src/gateway/xlsx-sheets.ts`, `src/gateway/xlsx-defined-names.ts`, `src/gateway/xlsx-page-setup.ts`,
   `src/gateway/xlsx-protection.ts`, `src/gateway/xlsx-table-add.ts`, `src/gateway/xlsx-hyperlinks.ts`,
   `src/gateway/xlsx-namespace.ts`: XML reader.
-- `src/gateway/xlsx-notes.ts`: notes follow moved cells (`src/glad/move-notes.ts`); XML reader.
+- `src/gateway/xlsx-notes.ts`: notes follow moved cells (`src/glad/move-notes.ts`), threads go or become
+  notes before upstream's writer sees them (`src/glad/threads.ts`); the notes' own drawing beside a
+  header's; strict files; XML reader. Test: `tests/threads-removed.test.ts`.
+- `tests/threaded-comments-sync.test.ts`: a note without a thread's id is an ordinary note, never an
+  edit in its writer's name.
 - `src/gateway/xlsx-drawing-add.ts`, `src/gateway/xlsx-drawing-edit.ts`: a shape's text and a picture's
   source (`src/glad/shape-content.ts`); XML reader. Tests: `tests/xlsx-drawing-shape-edit.test.ts`,
   `tests/picture-replacement.test.ts`.
-- `src/gateway/xlsx-chart.ts`: calls our chart writers for axis units, secondary axes and trendlines.
+- `src/gateway/xlsx-chart.ts`: calls our chart writers for axis units, secondary axes and trendlines, and
+  `src/glad/chart-labels.ts` where the type or stacking changes. Test: `tests/chart-labels.test.ts`.
+- `src/gateway/xlsx-chart.ts`, `src/gateway/xlsx-drawing-add.ts`, `src/domain/chart-visual.ts`,
+  `src/shared/edit-schemas.ts`: a blank cell of a chart has no point in the file
+  (`src/glad/chart-values.ts`). Test: `tests/chart-values.test.ts`.
 - `src/gateway/xlsx-cf.ts`, `src/gateway/xlsx-dv.ts`: rules of a range replaced alone; formula
   thresholds without `=`; XML reader. Test: `tests/cf-threshold-finite.test.ts`.
-- `src/gateway/xlsx-dv.ts` (`plainForm`), `src/gateway/xlsx-threaded-comments.ts`: until our reader shows
-  extended validation rules and threads, a save neither drops nor rewrites them
+- `src/gateway/xlsx-dv.ts` (`plainForm`): until our reader shows extended validation rules, a save
+  neither drops nor rewrites them
   (`src/glad/unread-parts.ts`; goes with the Rust engine's update). Test: `tests/unread-parts.test.ts`.
-- The writers of links, validation, conditional formats, notes, drawings, page setup, merges, filters,
-  the dimension and `src/gateway/xlsx-sparkline.ts`: a new element is placed by `src/glad/sheet-children.ts`,
-  not before the first tag of a list found anywhere in the text. Test: `tests/sheet-children.test.ts`.
+- The writers of links, validation, conditional formats, notes, drawings, page setup, merges, filters
+  (`src/gateway/xlsx-filter.ts`), the dimension and `src/gateway/xlsx-sparkline.ts`: a new element is
+  placed by `src/glad/sheet-children.ts`, not before the first tag of a list found anywhere in the text;
+  `src/gateway/xlsx-table-add.ts` asks it for the sheet's own filter. Test: `tests/sheet-children.test.ts`.
+- `src/gateway/xlsx-gateway.ts`, `src/gateway/xlsx-structure.ts`: a written header cell renames its
+  table column and the formulas that name it (`src/glad/table-headers.ts`). Test:
+  `tests/table-headers.test.ts`.
 - `vitest.config.ts`: checks the order of the elements of every sheet a test saves
   (`tests/sheet-order.ts`).
 - `src/gateway/xlsx-styles.ts`: distributed alignment. `src/gateway/xlsx-theme.ts`: a `$` in a theme's

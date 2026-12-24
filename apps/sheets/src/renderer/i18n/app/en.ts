@@ -319,6 +319,10 @@ export const en = {
     'Editing data validation needs this sheet fully indexed first — try again in a moment.',
   appPivotSheetNoDuplicate:
     'This sheet contains a PivotTable — duplicating it is not supported yet.',
+  appDuplicateObjects:
+    'This sheet has slicers, form controls, embedded objects or a table loaded from a query — duplicating it is not supported yet.',
+  appDuplicateVisuals:
+    'The copy shows its charts, pictures and shapes once the workbook is saved and opened again, as they are in the file now.',
   appDuplicateScopedNames:
     'This sheet has sheet-scoped defined names — duplicating it is not supported yet.',
   appMoveRowsColsUnsaved:
@@ -326,6 +330,9 @@ export const en = {
   appNoWorkbookOpen: 'No workbook is open.',
   appDvListOptions: 'List: {items}',
   appDvListFromRange: 'List (from range {range})',
+  appDvListTooLong:
+    'The choices hold more than {max} characters together, which Excel does not open. Put them in cells and choose that range.',
+  appDvMessageTooLong: 'The message can hold {max} characters, as in Excel. The rest is not kept.',
   appRuleBrokenRef: 'Broken reference (#REF!) — this rule can never apply',
   appApplyTxFailed: 'Unable to apply the transaction.',
   appPreviewOtherWorkbook: 'The preview belonged to a different workbook — create a new one.',
@@ -590,6 +597,8 @@ export const en = {
   appSavingEdits: 'Saving {count} edit(s)…',
   appSaved: 'Saved.',
   appSavingAs: 'Saving as {format}…',
+  appThreadsBecameNotes:
+    'Edited comment threads were saved as notes, without dates and the “resolved” mark: {count}',
   appSaveFailed: 'Unable to save the workbook.',
   appCfRuleUnsaveable:
     'This conditional formatting rule cannot be saved to xlsx — switch to another rule type.',

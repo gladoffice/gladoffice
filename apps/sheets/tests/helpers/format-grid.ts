@@ -19,6 +19,7 @@ import {
   type IConditionFormattingRule,
 } from '@univerjs/preset-sheets-conditional-formatting'
 import { SheetsSelectionsService } from '@univerjs/sheets'
+import type { StructuralOp } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/glad/csv-import'
 import { areasOf, areaText } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
@@ -29,12 +30,9 @@ import { sheetClipboard } from './sheet-clipboard'
 
 type AnyClass = new (...args: unknown[]) => object
 type Live = Awaited<ReturnType<typeof liveWorkbook>>
-/** An operation of the save on whole lines. */
-export interface Lines {
-  readonly kind: 'insert-rows' | 'insert-cols' | 'remove-rows' | 'remove-cols'
-  readonly index: number
-  readonly count: number
-}
+/** An operation of the save that moves cells. */
+export type CellsMoved = Extract<StructuralOp, { index: number } | { kind: 'move-range' }>
+type Lines = Exclude<CellsMoved, { kind: 'move-range' | 'move-rows' }>
 interface PainterHook {
   onStatusChange(status: number): void
   onApply(
@@ -91,6 +89,50 @@ export function paintFormat(live: Live, toSheet: string, target: IRange): void {
   injector
     .get(IUndoRedoService)
     .pushUndoRedo({ unitID: unitId, undoMutations: undos, redoMutations: redos })
+}
+
+/** One of all kinds, among the first rows and columns. */
+export function anyMove(
+  pick: (below: number) => number,
+  rows: number,
+  columns: number,
+): CellsMoved {
+  const kind = (
+    ['insert-rows', 'insert-cols', 'remove-rows', 'remove-cols', 'move-rows', 'move-range'] as const
+  )[pick(6)]!
+  if (kind === 'move-range') {
+    const [height, width] = [pick(5), pick(3)]
+    const area = () => {
+      const [startRow, startColumn] = [pick(rows), pick(columns)]
+      return { startRow, endRow: startRow + height, startColumn, endColumn: startColumn + width }
+    }
+    return { kind, from: area(), to: area() }
+  }
+  const op = { index: pick(kind.endsWith('rows') ? rows : columns), count: 1 + pick(3) }
+  return kind === 'move-rows' ? { kind, ...op, before: pick(rows) } : { kind, ...op }
+}
+
+/** Does it as the person would; false when the grid refuses. */
+export async function moveCells(live: Live, sheet: string, op: CellsMoved): Promise<boolean> {
+  if (op.kind === 'move-range') {
+    const { startRow, startColumn } = op.to
+    if (startRow === op.from.startRow && startColumn === op.from.startColumn) return false
+    select(live, sheet, 'A1')
+    return live.run('sheet.command.move-range', { fromRange: op.from, toRange: op.to })
+  }
+  if (op.kind !== 'move-rows') return changeLines(live, sheet, op)
+  const { index: startRow, count, before } = op
+  if (before >= startRow && before <= startRow + count) return false
+  select(live, sheet, 'A1')
+  const endColumn = live.sheet(sheet).getSheet().getColumnCount() - 1
+  const at = { endColumn, startColumn: 0, rangeType: RANGE_TYPE.ROW }
+  const range = { ...at, startRow, endRow: startRow + count - 1 }
+  // the drag of a row header names no sheet
+  return live.run('sheet.command.move-rows', {
+    range,
+    fromRange: range,
+    toRange: { ...at, startRow: before, endRow: before + count - 1 },
+  })
 }
 
 /** Inserts or deletes whole lines; false when the grid refuses. */

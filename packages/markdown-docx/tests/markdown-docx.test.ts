@@ -460,6 +460,43 @@ describe('markdown pipeline', () => {
     expect(math).toContain('"type":"blockMath","attrs":{"latex":"y^2"}')
   })
 
+  it('a picture keeps the link around it, to Markdown, HTML and Word', async () => {
+    const written = async (md: string) => (await serializeMarkdown(await parseMarkdown(md))).trim()
+    for (const md of [
+      '[![Build](https://ci.example/badge.svg)](https://ci.example/run)',
+      'see [![a](a.png "T")](https://example.com/a_(b) "Go \\"on\\"") there',
+      '[![a](a.png)](https://a.example) [![b](b.png)](https://b.example)',
+      '| [![a](a.png)](https://a.example) |\n| --- |\n| x |',
+      '# [![Logo](logo.png)](https://example.com) Title',
+      '- [![a](a.png)](https://a.example) in a list',
+    ])
+      expect(await parseMarkdown(await written(md)), md).toEqual(await parseMarkdown(md))
+    expect(await written('[![a](a.png)](https://a.example)')).toBe(
+      '[![a](a.png)](https://a.example)',
+    )
+    // text and picture in one link: each keeps it
+    expect(await written('[see ![a](a.png) here](https://a.example)')).toBe(
+      '[see](https://a.example) [![a](a.png)](https://a.example) [here](https://a.example)',
+    )
+    // around emphasis, and from HTML
+    expect(await written('[**![a](a.png)**](https://a.example)')).toBe(
+      '[![a](a.png)](https://a.example)',
+    )
+    expect(
+      (
+        await htmlToMarkdown('<p><a href="https://a.example"><img src="a.png" alt="a"></a></p>')
+      ).trim(),
+    ).toBe('[![a](a.png)](https://a.example)')
+    const linked = await markdownToHtml('[![a](a.png)](https://a.example)', 'x')
+    expect(linked).toMatch(/<a [^>]*href="https:\/\/a\.example"[^>]*><img [^>]*><\/a>/)
+    // a picture Word cannot get is its alt text, linked
+    const files = unzipSync(await markdownToDocx('[![The logo](a.png)](https://a.example/run)'))
+    expect(strFromU8(files['word/_rels/document.xml.rels']!)).toContain('https://a.example/run')
+    expect(strFromU8(files['word/document.xml']!)).toMatch(
+      /<w:hyperlink [^>]*>(?:(?!<\/w:hyperlink>)[\s\S])*The logo/,
+    )
+  })
+
   it('converts between Markdown and HTML', async () => {
     expect(await markdownToHtml('# Hi', 'Notes')).toContain('<h1>Hi</h1>')
     expect((await htmlToMarkdown('<h2>Sub</h2><p><strong>bold</strong></p>')).trim()).toBe(
