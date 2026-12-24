@@ -3,6 +3,7 @@
 import { type IRange, BooleanNumber, RANGE_TYPE } from '@univerjs/core'
 import type { IFilterColumn } from '@univerjs/preset-sheets-filter'
 import { SheetsFilterService, type CustomFilterOperator } from '@univerjs/sheets-filter'
+import { regionValue } from '@gladoffice/sheets-core/region-input'
 import { columnIndex, columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { WorkbookRangeResult, WorkbookFilterState } from '../../shared/desktop-api'
 import { isSheetRemoved } from '../edit-journal'
@@ -100,7 +101,8 @@ function restoreFilterCriteria(
           }
         : undefined
     const toCustom = (custom: { val: string | number; operator?: string | undefined }) => ({
-      val: custom.val,
+      // versions before 2026-12-24 saved a typed `2,5` as it was
+      val: (Number.isNaN(Number(custom.val)) && regionValue(`${custom.val}`)?.v) || custom.val,
       ...(custom.operator === undefined || custom.operator === 'equal'
         ? {}
         : { operator: custom.operator as CustomFilterOperator }),

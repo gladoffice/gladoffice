@@ -1,0 +1,22 @@
+diff --git a/lib/es/index.js b/lib/es/index.js
+index 0c811b6..438a608 100644
+--- a/lib/es/index.js
++++ b/lib/es/index.js
+@@ -2074,6 +2074,8 @@ function FilterByCondition(props) {
+ 		model.onConditionFormChange(diffParams);
+ 	}, [model]);
+ 	const placeholder = localeService.t("sheets-filter-ui.panel.input-values-placeholder");
++	// Modified by GladOffice: a number is typed and shown as the Region writes it
++	const NumberInput = useDependency(ComponentManager).get("gladoffice-typed-value") || Input;
+ 	function renderSecondaryCondition(operator, val, name) {
+ 		const shouldRenderInput = FilterConditionItems.getItemByOperator(operator).numOfParameters === 1;
+ 		return /* @__PURE__ */ jsxs(Fragment, { children: [
+@@ -2093,7 +2095,7 @@ function FilterByCondition(props) {
+ 				options: secondaryOptions,
+ 				onChange: (operator) => onFormParamsChange({ [name]: operator })
+ 			}),
+-			shouldRenderInput && /* @__PURE__ */ jsx("div", { children: /* @__PURE__ */ jsx(Input, {
++			shouldRenderInput && /* @__PURE__ */ jsx("div", { children: /* @__PURE__ */ jsx(Object.values(CustomFilterOperator).includes(operator) ? NumberInput : Input, {
+ 				className: "univer-mt-2",
+ 				value: val,
+ 				placeholder,

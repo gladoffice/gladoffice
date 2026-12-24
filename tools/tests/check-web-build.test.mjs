@@ -249,7 +249,7 @@ test('Sheets first open excludes Find and Replace', () => {
 })
 
 test('Sheets first open excludes the reader of a paste and Text to Columns', () => {
-  for (const module of ['region-paste', 'text-to-columns', 'validation-limits']) {
+  for (const module of ['region-paste', 'text-to-columns', 'validation-limits', 'panel-numbers']) {
     const build = {
       ...report([]),
       firstOpen: { sheets: ['assets/sheets.js'] },

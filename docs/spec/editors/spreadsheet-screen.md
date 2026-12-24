@@ -81,6 +81,26 @@ the format of its neighbour, not the colour a rule shows`.
 - Acceptance (unit, `apps/sheets/tests/table-filter-notice.test.ts`): `a filter of a file's table
 that cannot be changed says so where it is seen`.
 
+### Numbers typed in the grid library's panels
+
+- A number, percentage or date typed in a panel of Univer (conditional formats, data validation, the
+  filters, and every number field elsewhere) is read by the function that reads one typed in a cell
+  (`typedText`), and shown as the Region writes it. The rule or filter, and the file, hold the plain
+  number. Univer's fields read English notation only: `2,5` became 25 or 0, a validation rule was
+  refused, and a filter hid every row (hand test, 2026-12-24).
+- What is typed stays as typed while the field has it. A date becomes its serial number, as Excel
+  stores it. A formula keeps English notation, as in a cell; a condition on texts keeps its text.
+- One module does it, loaded with the first panel (`apps/sheets/src/renderer/panel-numbers.ts`): it
+  gives the library's number field its reader. The filter panel's plain text field takes the
+  module's own field instead, for the conditions on numbers
+  (`patches/@univerjs%2Fsheets-filter-ui@0.25.1.patch`).
+- A filter saved with `2,5` by an older version is read as 2.5 in a Region that writes it so.
+- Acceptance (unit, `apps/sheets/tests/panel-numbers.test.ts`): `a number field reads what is typed
+as a cell does and shows the Region's decimal`, `Data Validation takes a decimal comma and keeps the
+plain number`, `a filter condition with a decimal comma hides the smaller numbers only`, `the rule
+list writes a rule's number as the Region does`, `a filter an older version saved with a decimal
+comma is read as its number`.
+
 ### A new PivotTable
 
 - Refresh, Edit PivotTable, slicers and timelines work on what the file held when it was opened, so
