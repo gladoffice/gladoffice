@@ -386,25 +386,23 @@ export function runSetOutlineLevel(op: Op, env: RunEnv, touched = new Set<number
 /**
  * Every occurrence of `needle` in a block's inline content, also across formatting runs
  * (Word's Find matches "with bold and" over plain, bold and plain runs). Non-text inline
- * nodes break a match. `offset` is relative to the block's content start; `marks` are
- * those of the run the match starts in; `struck` says it touches tracked-deleted text.
+ * nodes break a match. `offset` is relative to the block's content start; `struck` says it
+ * touches tracked-deleted text.
  */
 export function textMatches(
   node: PmDocNode,
   needle: string,
   matchCase: boolean,
   blockDeleted: boolean,
-): Array<{ offset: number; end: number; marks: PmDocNode['marks']; struck: boolean }> {
+): Array<{ offset: number; end: number; struck: boolean }> {
   // one character per position: text as-is, any other inline node a separator
   let hay = ''
-  const runs: Array<{ offset: number; end: number; marks: PmDocNode['marks']; struck: boolean }> =
-    []
+  const runs: Array<{ offset: number; end: number; struck: boolean }> = []
   node.forEach((child, offset) => {
     if (child.isText && child.text) {
       runs.push({
         offset,
         end: offset + child.text.length,
-        marks: child.marks,
         struck: blockDeleted || child.marks.some((m) => m.type.name === 'del'),
       })
       hay += child.text
@@ -414,9 +412,7 @@ export function textMatches(
   })
   return findComposed(hay, needle, matchCase).flatMap(({ start, end }) => {
     const touched = runs.filter((r) => r.offset < end && r.end > start)
-    const first = touched[0]
-    if (!first) return []
-    return [{ offset: start, end, marks: first.marks, struck: touched.some((r) => r.struck) }]
+    return touched.length ? [{ offset: start, end, struck: touched.some((r) => r.struck) }] : []
   })
 }
 

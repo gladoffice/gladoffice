@@ -71,6 +71,7 @@ async function harness(): Promise<Harness> {
   let pending: PendingNumbering = EMPTY_PENDING_NUMBERING
   const styleUpserts: StyleUpsert[] = []
   const ctx: NumberingContext = {
+    withStoreUndo: (change) => change(),
     editor,
     doc: { parsed } as never,
     pendingNumbering: pending,

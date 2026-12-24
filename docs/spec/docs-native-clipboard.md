@@ -79,7 +79,8 @@ document still holds when the paste arrives (after a copy, a second paste, or a 
 Track Changes only marked) is not held twice:
 
 - a footnote, endnote or comment (with its replies) is copied under a new id, as in Word; its
-  body joins the list with its mark, and Undo and Redo take it out and back, as last edited;
+  body joins the list with its mark, and Undo and Redo take it out and back;
+- a footnote, endnote or comment deleted since the copy is left out of the paste;
 - a bookmark or content control stays with the original. A bookmark whose paragraph is empty in
   the document, as its text alone was cut, is no original: the paste takes it off that line and
   gives it to the pasted paragraph, or to the one the text joined.

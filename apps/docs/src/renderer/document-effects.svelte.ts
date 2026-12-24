@@ -8,6 +8,7 @@ import { captureDocumentSaveSnapshot } from './document-save-snapshot'
 import { applyParagraphStyle } from './style-actions'
 import { setParaAttrs, clearParagraphFormatting } from './paragraph-actions'
 import { toggleAllFieldCodes } from '@gladoffice/docs-core/editor/field-codes'
+import { clearFormatting } from '@gladoffice/docs-core/editor/caret-marks'
 import { applyCase, nextCaseMode, selectionText } from '@gladoffice/docs-core/editor/case-transform'
 import { stepParagraphIndent } from '@gladoffice/docs-core/editor/indent'
 import { getActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
@@ -288,7 +289,8 @@ export function createDocumentEffects(
         // Clear character formatting ⌃␣ (Word uses Ctrl+Space on both platforms)
         if (e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && e.code === 'Space' && canEdit) {
           e.preventDefault()
-          ;(getActiveSubEditor() ?? editor)?.chain().focus().unsetAllMarks().run()
+          const target = getActiveSubEditor() ?? editor
+          if (target) clearFormatting(target)
         }
         // Indent ⌃M / outdent ⌃⇧M. Ctrl-only on both
         // platforms: ⌘M minimizes the window, and indenting a paragraph on the way

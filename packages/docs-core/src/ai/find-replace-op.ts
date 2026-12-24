@@ -13,6 +13,7 @@ import {
   type FindMode,
   type FindOptions,
 } from '../editor/find'
+import { replaceText } from '../editor/caret-marks'
 import { validateShape } from './ops/validate'
 import {
   topLevelBlocks,
@@ -72,12 +73,7 @@ function runFindReplace(op: Op, env: RunEnv): OpResult {
   const matchCase = op.matchCase !== false
   const places: FindPlace[] = op.target ? [] : (ctx.outsideBody?.() ?? [])
   const blocks = op.target ? matchTarget(tr.doc, targetOf(op), sel) : topLevelBlocks(tr.doc)
-  const replacements: Array<{
-    from: number
-    to: number
-    marks: PmDocNode['marks']
-    text: string
-  }> = []
+  const replacements: Array<{ from: number; to: number; text: string }> = []
   const touchedIndexes = new Set<number>()
   let skippedProtected = 0
   let skippedDeleted = 0
@@ -115,8 +111,7 @@ function runFindReplace(op: Op, env: RunEnv): OpResult {
           if (deleted || (del && tr.doc.rangeHasMark(match.from, match.to, del))) skippedDeleted++
           else if (inScope(b, match.from, match.to)) {
             const text = expandReplacement(replace, match, options.mode!)[0]!
-            const marks = tr.doc.nodeAt(match.from)?.marks ?? []
-            replacements.push({ from: match.from, to: match.to, marks, text })
+            replacements.push({ from: match.from, to: match.to, text })
             touchedIndexes.add(b.index)
           }
         }
@@ -128,7 +123,7 @@ function runFindReplace(op: Op, env: RunEnv): OpResult {
         if (match.struck) {
           skippedDeleted++
         } else if (inScope(b, from, to)) {
-          replacements.push({ from, to, marks: match.marks, text: replace })
+          replacements.push({ from, to, text: replace })
           touchedIndexes.add(b.index)
         }
       }
@@ -137,7 +132,7 @@ function runFindReplace(op: Op, env: RunEnv): OpResult {
 
   // apply back-to-front so earlier positions stay valid
   for (const r of [...replacements].reverse()) {
-    if (r.text) tr.replaceWith(r.from, r.to, schema.text(r.text, r.marks))
+    if (r.text) replaceText(tr, r.from, r.to, r.text)
     else tr.delete(r.from, r.to)
   }
   if (touchedIndexes.size > 0) {

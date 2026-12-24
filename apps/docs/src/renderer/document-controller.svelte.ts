@@ -38,6 +38,8 @@ export interface DocumentControllerOptions {
 export interface StoreUndo {
   /** runs a change of the state outside the body as one undo step */
   withStoreUndo(change: () => void): void
+  /** runs one that the next edit of the text belongs to, as part of that edit's undo step */
+  withNextEdit<T>(change: () => T): T
 }
 /**
  * One open document's state and actions. The parts live in document-*.svelte.ts and are
@@ -154,17 +156,19 @@ export function createDocumentController(options: DocumentControllerOptions) {
     dirtyRef,
   } = panels
 
+  // made last, and only called by the user's actions
+  const late: StoreUndo = {
+    withStoreUndo: (change) => agent.withStoreUndo(change),
+    withNextEdit: (change) => agent.withNextEdit(change),
+  }
   const ed = createDocumentEditor(options, panels, st, {
+    ...late,
     get isProtected() {
       return file.isProtected
     },
   })
   const { editor, pickDocumentImage } = ed
 
-  // made last, and only called by the user's actions
-  const late: StoreUndo = {
-    withStoreUndo: (change) => agent.withStoreUndo(change),
-  }
   const hf = createDocumentHf(options, ed, st, panels, late)
   const { hfLinkedAt, hfImagesOf, commitHfAt, scrollPosRef } = hf
 

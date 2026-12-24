@@ -10,6 +10,7 @@ import { holdContent, isContentHeld } from '@gladoffice/docs-core/phased-content
 import { closeHistory } from '@tiptap/pm/history'
 import type { SelectionBookmark, Transaction } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
+import type { StoreUndo } from './document-controller.svelte'
 import type { DocumentPanels } from './document-panels.svelte'
 
 /** the code, once it is in; `load` never rejects */
@@ -61,9 +62,9 @@ function keep(source: DataTransfer) {
   return { getData: (type: string) => texts.get(type) ?? '', items }
 }
 
-export function createPasteQueue(panels: DocumentPanels) {
+export function createPasteQueue(panels: DocumentPanels, withNextEdit: StoreUndo['withNextEdit']) {
   let handling: ReturnType<typeof import('./paste-html').createPasteHandling> | undefined
-  const now = () => (handling ??= pasteCode.now?.(panels, hold))
+  const now = () => (handling ??= pasteCode.now?.(panels, hold, withNextEdit))
   /** the waiting pastes in document order where they share a place, and while one lands the
    *  user's own selection */
   let places: Place[] = []

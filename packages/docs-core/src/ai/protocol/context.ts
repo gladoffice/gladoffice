@@ -248,10 +248,7 @@ export function commentAnchors(editor: Editor): Map<string, CommentAnchor> {
         found.set(id, entry)
       }
     })
-    const starts = Array.isArray(block.attrs?.commentStarts)
-      ? (block.attrs.commentStarts as string[])
-      : []
-    for (const id of starts) {
+    for (const id of [...(block.attrs.commentStarts ?? []), ...(block.attrs.commentEnds ?? [])]) {
       if (!found.has(id)) found.set(id, { blockIndex: index, text: block.textContent })
     }
     index++
