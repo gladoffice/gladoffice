@@ -25,6 +25,7 @@ export default {
   'Paste data': '데이터 붙여넣기',
   'No table on the clipboard': '클립보드에 표가 없습니다',
   // ── canvas
+  'Cells left empty, as they hold no number: {count}': '숫자가 없어 비워 둔 셀: {count}',
   'Your page is empty': '페이지가 비어 있습니다',
   'Press T for text, R for a rectangle — or drop an image here':
     'T를 눌러 텍스트, R을 눌러 사각형을 추가하세요 — 또는 이미지를 여기에 끌어다 놓으세요',

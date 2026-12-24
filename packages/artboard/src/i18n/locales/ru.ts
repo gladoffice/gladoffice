@@ -25,6 +25,8 @@ export default {
   'Paste data': 'Вставить данные',
   'No table on the clipboard': 'В буфере обмена нет таблицы',
   // ── canvas
+  'Cells left empty, as they hold no number: {count}':
+    'Ячейки, оставленные пустыми, так как в них нет числа: {count}',
   'Your page is empty': 'Ваша страница пуста',
   'Press T for text, R for a rectangle — or drop an image here':
     'Нажмите T для текста, R для прямоугольника — или перетащите сюда изображение',
