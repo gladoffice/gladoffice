@@ -129,17 +129,6 @@ describe('a field without a result', () => {
     )
     expect(xml).toContain(/MERGEFIELD|REF|DATE|PAGE|CITATION/.exec(inner)![0])
   })
-
-  it('text typed at its placeholder is all that is written', async () => {
-    const { xml } = saved(
-      await editAndSave(p(field('MERGEFIELD Name') + run('end')), (editor) => {
-        const at = after(editor, '«Name»')
-        editor.view.dispatch(editor.state.tr.insertText('Ann', at))
-      }),
-    )
-    expect(xml).toContain('Ann')
-    expect(xml).not.toContain('«')
-  })
 })
 
 it('a font for the high ANSI range alone stays when its paragraph is edited', async () => {

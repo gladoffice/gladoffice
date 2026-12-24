@@ -506,6 +506,35 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   - `a new picture is stored under a name made from its bytes, and the same bytes once`
   - `two separate edits that add different pictures take different names and docPr ids`
 
+## Fields without a result
+
+Word may keep a field with no result: a MERGEFIELD of a letter that was never merged, a REF
+never updated, a NEXT (decision, 2026-12-24). The page shows a label for it: `«Name»` for a
+merge field, the bookmark's name for a REF, nothing for any other. The label is never text.
+
+- **In the engine** such a field is a run with the text `''`, its instruction (`instrField`) and
+  the field as read (`fldXml`). A SET or ASK that Word has run shows nothing either: the same run,
+  with the text of its bookmark (`fldBookmarkText`) and its format (`fldFormat`).
+- **In the document** it is one node (`docXeMark`, the node of an index entry), so nothing can be
+  typed into it, two equal ones side by side are two, and a reader of text sees nothing: word
+  count, Markdown, HTML, the outline, the text of the CLI and the assistant. The label is an
+  attribute drawn by CSS, on the page and in print. The HTML export leaves it out.
+- **In the file** it is written as read. `docs read --fields` lists it with an empty result.
+- **Update Field, Edit Field and `updateField`** put the result in its place, as text under the
+  field's mark.
+- **A field's id** says what belongs together, not its code: two equal fields of a file with a
+  result side by side stay two.
+- **A copy into another document** brings the field by a token (docs-native-clipboard.md).
+- **Limits.** A result put in takes the format of the text beside it, not the one of the field's
+  code; bold over the whole paragraph does not reach an empty field. A header draws no label. A
+  field with a result pasted right against a copy of itself becomes one field with it, its text
+  kept.
+
+Tests: `apps/docs/tests/empty-fields.test.ts` (each edit with and without Track Changes, and random
+series of edits), `own-copy-paste.test.ts` (`Docs copy and paste twice of a
+field without a result makes three, and Undo two again`), `packages/cli/tests/docx-field-guard.test.ts` (`a field without a
+result is in the field list, not in the text`), `packages/docx-engine/tests/merge-field.test.ts`.
+
 ## Every field written once
 
 The Alpha Word save checks the writer's output (owner decision, 2026-12-07: the
@@ -536,6 +565,11 @@ bytes written. Keywords are read case-insensitively (`eq` is EQ).
   instruction (white space collapsed outside quotes) and lock. A save refuses when a part of that name holds
   fewer of any of them than the file's did. More (a field copied or made) never refuses. No
   block, row or note mapping, and no layout comparison.
+- **What the document holds.** At the save the check also compares the codes of the fields the
+  body of the document holds then, a field with a result once for its id, with the codes in the
+  written body: a code the file had, written fewer times than the document holds it, refuses. So
+  a field the user deleted is no refusal and a lost one is. Merge fields inside a rule's own code
+  are left out of the comparison, and so is a form field, whose box is its text.
 - **Fast path.** A part whose text holds none of `fldChar`, `fldSimple` or `instrText` is not
   read further; a file with none of them is not compared at all, bytes written as read are
   not unpacked, and a part written byte for byte as read is passed over.

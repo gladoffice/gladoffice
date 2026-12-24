@@ -17,6 +17,7 @@ export { PLUGIN_CITATION_FIELD_RE, RUN_GROUP_FIELD_RE } from './citation-fields'
 export type { DocumentPass } from './document-pass'
 export { drawingRunImage, hfDrawingImage } from './drawing-images'
 export { isAnchorRun } from './hf-picture-lines'
+export { emptyFieldLabel } from './field-code'
 export { LINKED_PICTURE_PLACEHOLDER } from './linked-picture'
 export { displayMathAlign } from './math'
 export {

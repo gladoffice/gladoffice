@@ -70,8 +70,7 @@ describe('conditional formats before an agent PDF', () => {
     const wait = settleConditionalFormats(r, 'book', 'sheet').then(() => (settled = true))
     // after Univer's 100 ms batch of invalidations the rules' first cell is read, which
     // starts the computing
-    await new Promise((resolve) => setTimeout(resolve, 150))
-    expect(reads).toHaveBeenCalledWith('book', 'sheet', 1, 5)
+    await vi.waitFor(() => expect(reads).toHaveBeenCalledWith('book', 'sheet', 1, 5))
     expect(settled).toBe(false)
     // a reset without the result (a rule change) is read again and still waits
     computing.reset()

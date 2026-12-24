@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Compare two documents the way Word's Review > Compare does: the revised
  * document's content with the differences marked as tracked insertions and
@@ -2292,6 +2294,7 @@ function foreignRuns(runs: Run[]): Run[] {
       fldBeginXml: _fldBeginXml,
       fldDirty: _fldDirty,
       fldLock: _fldLock,
+      fldXml: _fldXml,
       sdtCheckboxXml: _sdtCheckboxXml,
       ...rest
     } = run

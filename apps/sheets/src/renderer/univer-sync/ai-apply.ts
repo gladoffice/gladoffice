@@ -15,11 +15,14 @@ import { dvRuleModel } from '@gladoffice/sheets-core/data-validation'
 import type { CfHighlightBuilder } from './conditional-format'
 import { setRangeStyleKey } from './load'
 
+/// 2,083 characters with the https:// a bare domain gets
+const LINK_MAX = 2083 - 'https://'.length
+
 /// Normalizes dialog input into the wire target format: '#Sheet!A1' for
 /// internal anchors, a full URL otherwise. Bare domains get https://.
 export function normalizeLinkTarget(input: string): string | null {
   const trimmed = input.trim()
-  if (trimmed.length === 0 || trimmed.length > 2083) return null
+  if (trimmed.length === 0 || trimmed.length > LINK_MAX) return null
   if (/^(https?:\/\/|mailto:)/i.test(trimmed)) return trimmed
   if (/^#?'?[^'!]+'?!\$?[A-Za-z]{1,3}\$?[0-9]+$/.test(trimmed)) {
     return trimmed.startsWith('#') ? trimmed : `#${trimmed}`

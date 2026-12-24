@@ -127,8 +127,9 @@ const slot = (el: El, name: string, inArray = false): string =>
 function arg(latex: string): string {
   const t = latex.trim()
   if (/^(?:[A-Za-z0-9]|\\[A-Za-z]+|\\.|[^\s\\{}^_&%$#])$/u.test(t)) return t
-  // \mathrm{H}, \mathbb{R}: a font command on one letter is one token too
-  if (/^\\(?:math[a-z]+|boldsymbol)\{(?:[A-Za-z0-9]|\\[A-Za-z]+)\}$/.test(t)) return t
+  // \mathrm{H}, \mathbb{R}: a font command on one letter is one token too; \boldsymbol is
+  // none to KaTeX, which refuses a_\boldsymbol{0}
+  if (/^\\math[a-z]+\{(?:[A-Za-z0-9]|\\[A-Za-z]+)\}$/.test(t)) return t
   return `{${t}}`
 }
 

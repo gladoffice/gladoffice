@@ -355,6 +355,8 @@ export interface Run {
     numFmt?: string
     /** bookmarks that wrap this mark alone: what a NOTEREF field names */
     bookmarks?: string[]
+    /** the mark is hidden text (w:vanish): an export has neither it nor its note */
+    hidden?: true
   }
   /**
    * An index entry (XE) field attached AFTER this run's text. Invisible in

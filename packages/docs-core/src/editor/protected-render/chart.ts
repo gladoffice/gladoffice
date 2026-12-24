@@ -4,6 +4,7 @@ import { isCjk } from '../../line-metrics'
 import { t } from '../../i18n/locale'
 import { lumHex, type ChartDisplay } from '@gladoffice/docx-engine'
 import type { DomSpec } from '../extensions/block-attrs'
+import { NOT_EXPORTED } from '../not-exported'
 
 // ---- embedded charts: SVG preview + editable data grid ----
 
@@ -142,7 +143,7 @@ export function renderChartSpec(chart: ChartDisplay): DomSpec {
     }
     rows.push(['tr', {}, ...cells])
   })
-  children.push(['table', { class: 'doc-chart-data' }, ...rows])
+  children.push(['table', { class: 'doc-chart-data', ...NOT_EXPORTED }, ...rows])
 
   return ['div', { class: 'doc-chart' }, ...children]
 }

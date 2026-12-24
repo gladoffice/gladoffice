@@ -7,6 +7,7 @@ import { resolve } from 'node:path'
 import { PDFDict, PDFDocument, PDFName } from 'pdf-lib'
 import { createDocument, createImage, createText } from '../../packages/artboard/src/utils/factory'
 import {
+  allowClipboard,
   closeActive,
   dropFile,
   editor,
@@ -24,6 +25,7 @@ import {
   useTemplate,
   homeCardName,
 } from './helpers'
+import { carryPictures } from './helpers/clipboard'
 import { independentlyReadPdfText } from './pdf-helpers'
 import { configureProvider } from './agent-helpers'
 import { listHomeCards } from '../../apps/web/src/home-layout'
@@ -185,9 +187,13 @@ test('a design exports as PNG and JPG at its size, and copies as an image', asyn
   context,
   browserName,
 }, testInfo) => {
-  // Only Chromium lets a test read the clipboard back.
-  const readClipboard = browserName === 'chromium'
-  if (readClipboard) await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  // Linux WebKit's clipboard cannot be read back
+  const readClipboard = browserName !== 'webkit'
+  if (readClipboard) {
+    await allowClipboard(context)
+    await carryPictures(page)
+    await page.goto('/')
+  }
   await page.locator('.create-card.design').click()
   const frame = await designReady(page)
   const exportAs = async (format: 'PNG' | 'JPG') => {

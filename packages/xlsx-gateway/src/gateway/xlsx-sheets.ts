@@ -6,6 +6,7 @@ import {
   renameSheetInLocation,
   splitSheetLocation,
 } from './xlsx-structure'
+import { isReservedSheetName } from '../glad/excel-limits'
 import { editFormulaLocations, someFormulaLocation } from '../glad/formula-locations'
 import { ensureRelationshipNamespace } from './xlsx-namespace'
 import { isUnmodeledDefinedName } from './xlsx-defined-names'
@@ -85,6 +86,9 @@ export function validateSheetName(name: string): void {
   }
   if (name.startsWith("'") || name.endsWith("'")) {
     throw new SheetEditError(`Sheet name "${name}" cannot start or end with an apostrophe.`)
+  }
+  if (isReservedSheetName(name)) {
+    throw new SheetEditError(`Excel keeps the sheet name "${name}" for itself. Use another one.`)
   }
 }
 
@@ -302,23 +306,15 @@ function relationshipIds(relationshipsXml: string): Set<string> {
   return new Set([...relationshipsXml.matchAll(RELATIONSHIP_ID)].map((match) => `rId${match[2]}`))
 }
 
-function firstFreeRelationshipId(used: ReadonlySet<string>): string {
-  let index = 1
-  while (used.has(`rId${index}`)) index += 1
-  return `rId${index}`
-}
-
 export function nextFreeRelationshipId(relationshipsXml: string): string {
-  return firstFreeRelationshipId(relationshipIds(relationshipsXml))
+  return nextFreeRelationshipIds(relationshipsXml, 1)[0]!
 }
 
 export function nextFreeRelationshipIds(relationshipsXml: string, count: number): string[] {
   const used = relationshipIds(relationshipsXml)
   const ids: string[] = []
-  for (let index = 0; index < count; index += 1) {
-    const id = firstFreeRelationshipId(used)
-    used.add(id)
-    ids.push(id)
+  for (let index = 1; ids.length < count; index += 1) {
+    if (!used.has(`rId${index}`)) ids.push(`rId${index}`)
   }
   return ids
 }

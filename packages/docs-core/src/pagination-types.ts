@@ -564,6 +564,7 @@ export interface PageNoteItem {
   richParas?: Array<
     Array<{
       text: string
+      label?: string
       vertAlign?: 'superscript' | 'subscript'
       bold?: boolean
       italic?: boolean

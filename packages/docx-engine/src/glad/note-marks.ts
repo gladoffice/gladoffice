@@ -25,3 +25,10 @@ export function ownNoteMarkXml(run: Run, made: string): string {
   const mark = run.noteMark ?? made
   return run.del && !run.del.move ? mark.replace(/(<\/?w:)t(?=[\s/>])/g, '$1delText') : mark
 }
+
+/** the properties of a mark the file did not have */
+export const newMarkRPr = ({ hidden }: NonNullable<Run['noteRef']>): string =>
+  `<w:rPr>${hidden ? '<w:vanish/>' : ''}<w:vertAlign w:val="superscript"/></w:rPr>`
+
+export const holdsNoteMark = (run: XNode): boolean =>
+  childrenOf(run).some((node) => /^w:(?:foot|end)noteReference$/.test(nameOf(node) ?? ''))

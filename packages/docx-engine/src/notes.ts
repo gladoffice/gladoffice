@@ -101,7 +101,7 @@ export function parseNotesXml(xml: string, kind: NoteKind, read?: NoteParagraphR
       // the first paragraph opens with the self-reference mark and a spacer; a
       // spacer that was its own run empties out and is dropped entirely
       richParas[0][0] = { ...richParas[0][0], text: richParas[0][0].text.replace(/^\s+/, '') }
-      if (richParas[0][0].text === '') richParas[0].shift()
+      if (richParas[0][0].text === '' && !richParas[0][0].label) richParas[0].shift()
     }
     const styleId = first ? first.styleId : /<w:pStyle w:val="([^"]+)"/.exec(entryXml)?.[1]
     // Word draws the entry number only where a self-reference mark run exists

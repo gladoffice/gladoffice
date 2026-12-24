@@ -24,6 +24,7 @@ import {
   runSpanSpecs,
   textSpecs,
 } from '../protected-render'
+import { NOT_EXPORTED } from '../not-exported'
 import { svgPictureSrc } from '../svg-picture'
 import {
   foldQuarterTurnMargins,
@@ -262,11 +263,12 @@ export function protectedDomSpec(node: PmNode): DomSpec {
       // With the paragraph's own format at hand the line carries its style,
       // spacing and line rule like Word's empty anchor paragraph
       const line = node.attrs.anchorLine as Record<string, unknown> | null
-      let strut: DomSpec = ['div', { class: 'doc-anchor-strut' }, ['br']]
+      let strut: DomSpec = ['div', { class: 'doc-anchor-strut', ...NOT_EXPORTED }, ['br']]
       if (line) {
         strut = anchorLineSpec(line)
         const lineAttrs = strut[1] as Record<string, string>
         lineAttrs.class += ' doc-anchor-strut'
+        Object.assign(lineAttrs, NOT_EXPORTED)
       }
       // the band float opens at the paragraph top, so the line follows it in
       // source (it then sits above the box, or below it when the box is higher)
@@ -276,7 +278,10 @@ export function protectedDomSpec(node: PmNode): DomSpec {
     if (drawing && !sideDrawing) children.push(drawingSpec())
     // corner resize handle; multi-box nodes keep per-box autogrow semantics only
     if (boxes.length === 1 && !drawing) {
-      children.push(['span', { class: 'box-resize-handle', contenteditable: 'false' }])
+      children.push([
+        'span',
+        { class: 'box-resize-handle', contenteditable: 'false', ...NOT_EXPORTED },
+      ])
     }
     // page-type w:br the anchor paragraph carries next to the boxes: Word keeps
     // the anchor's flow line, so render the break chip as a stray line (nonzero
@@ -292,6 +297,7 @@ export function protectedDomSpec(node: PmNode): DomSpec {
   // shows nothing here, so render a near-invisible strip (hover reveals it)
   if (label === 'Section break paragraph' && !previewText) {
     attrs.class += ' doc-protected-sectbreak'
+    Object.assign(attrs, NOT_EXPORTED)
     // a page break the section-break paragraph holds still turns the page
     const kids: DomSpec[] = [['span', { class: 'doc-sectbreak-label' }, t('editorSectionBreak')]]
     if ((fieldDisplay as FieldDisplay | null)?.kind === 'pageBreak')
@@ -307,6 +313,7 @@ export function protectedDomSpec(node: PmNode): DomSpec {
     (label === 'Auto TOC (updates when opened in Word)' || label === 'Field end marker')
   ) {
     attrs.class += ' doc-protected-sectbreak'
+    Object.assign(attrs, NOT_EXPORTED)
     return ['div', attrs, ['span', { class: 'doc-sectbreak-label' }, String(label)]]
   }
   if (blockType === 'image' && imageDataUrl) {
@@ -700,7 +707,7 @@ export function protectedDomSpec(node: PmNode): DomSpec {
       ...(before ? captionSpec : []),
       renderChartSpec(chartDisplay as ChartDisplay),
       ...(before ? [] : captionSpec),
-      ['span', { class: 'box-resize-handle', contenteditable: 'false' }],
+      ['span', { class: 'box-resize-handle', contenteditable: 'false', ...NOT_EXPORTED }],
     ]
   }
   if (fieldDisplay) {
@@ -768,7 +775,11 @@ export function protectedDomSpec(node: PmNode): DomSpec {
     return [
       'div',
       attrs,
-      ['span', { class: 'doc-broken-img-frame', style }, String(previewText || label || '')],
+      [
+        'span',
+        { class: 'doc-broken-img-frame', style, ...NOT_EXPORTED },
+        String(previewText || label || ''),
+      ],
     ]
   }
   // OLE embed with a packaged preview picture: Word draws just the preview at
@@ -798,7 +809,7 @@ export function protectedDomSpec(node: PmNode): DomSpec {
   const children: unknown[] = [
     [
       'span',
-      { class: 'doc-protected-label' },
+      { class: 'doc-protected-label', ...NOT_EXPORTED },
       oleCaption ?? String(label || t('editorProtectedContent')),
     ],
   ]
@@ -822,6 +833,7 @@ function moveHandleSpec(label: string): DomSpec {
     'span',
     {
       class: 'doc-move-handle',
+      ...NOT_EXPORTED,
       title: label,
       'aria-label': label,
       contenteditable: 'false',
@@ -836,6 +848,7 @@ function imageSelectionControlsSpec(): DomSpec[] {
     {
       class: `img-resize-handle img-resize-handle-${direction}`,
       'data-resize-handle': direction,
+      ...NOT_EXPORTED,
       contenteditable: 'false',
       draggable: 'false',
       'aria-hidden': 'true',
@@ -848,6 +861,7 @@ function imageAnchorMarkerSpec(): DomSpec {
     'span',
     {
       class: 'doc-image-anchor-marker',
+      ...NOT_EXPORTED,
       contenteditable: 'false',
       'aria-hidden': 'true',
     },

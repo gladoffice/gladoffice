@@ -11,7 +11,7 @@ import {
   unwrapBlockRevision,
 } from '../src/glad/block-revision-xml'
 import { generateTableModelXml, parseDocx, saveDocx } from '../src/index'
-import { buildDocx } from './helpers/build-docx'
+import { buildDocx, IMAGE_PARAGRAPH_XML } from './helpers/build-docx'
 
 const mark = { kind: 'del' as const, author: 'Ann & Co', date: '2026-10-28T00:00:00Z' }
 
@@ -45,6 +45,23 @@ describe('the tracked changes of a paragraph mark', () => {
 })
 
 describe('whole-paragraph revisions in Word form', () => {
+  it('a picture deleted with the words beside it is a deleted run, as they are', async () => {
+    const del = '<w:del w:id="1" w:author="Ann">'
+    const picture = IMAGE_PARAGRAPH_XML.replace(/^<w:p>|<\/w:p>$/g, '')
+    const bytes = await buildDocx({
+      withImage: true,
+      bodyXml:
+        `<w:p><w:pPr><w:rPr>${del.replace('>', '/>')}</w:rPr></w:pPr>${del}` +
+        `<w:r><w:delText>words</w:delText></w:r>${picture}</w:del></w:p><w:p/>`,
+    })
+    const [block] = (await parseDocx(bytes)).blocks
+    expect(block!.type).toBe('paragraph')
+    expect(block!.runs!.map((run) => [run.text, !!run.image, run.del?.author])).toEqual([
+      ['words', false, 'Ann'],
+      ['', true, 'Ann'],
+    ])
+  })
+
   it('marks every run (also inside a hyperlink) and the paragraph mark, and reads it back', () => {
     const plain =
       '<w:p><w:pPr><w:jc w:val="center"/><w:rPr><w:b/></w:rPr></w:pPr>' +

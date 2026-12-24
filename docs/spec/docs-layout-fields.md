@@ -13,8 +13,9 @@ With styles.xml present but no `w:docDefaults` in it, Word uses Aptos / DengXian
 body glyphs at 48 pt wide, and `pdftohtml -xml -zoom 1` reports 12 pt (the review's
 11 pt was approximate). Existing font fallback chains provide both faces.
 Explicit run, character-style and paragraph-style sizes still override this
-display default. A `w:docDefaults` that names no Latin font, in a document without a theme, is
-Times New Roman at 10 pt (GenOffice's measurement of docx-npm's `<w:rPrDefault/>`).
+display default. A `w:docDefaults` without `w:rPrDefault` is the same, with the theme's body
+font when the document has a theme; a `w:rPrDefault` that names no Latin font is Times New Roman
+at 10 pt (both GenOffice's measurements in Word).
 Saving an empty font patch must not create empty default run properties or an
 empty docDefaults; existing defaults remain unchanged without a font edit.
 
@@ -28,7 +29,7 @@ Acceptance:
 - `renders fixture-simple.docx with Word's 12pt absent-run defaults`
 - `explicit sizes override absent-run defaults at every level`
 - `present empty run defaults keep the 10pt fallback`
-- `document defaults without run properties are Times New Roman 10pt, their paragraph defaults kept`
+- `document defaults without run properties are Word's own, Aptos 12pt, their paragraph defaults kept`
 
 ## East Asian line boxes
 
