@@ -338,7 +338,8 @@ one; an unedited paragraph costs nothing.
   as their other end is elsewhere, and so does a picture the text does not show (a header's logo). A bookmark goes when the document no longer has it. A comment
   stays at the place of its text until it is deleted or its text stands in another paragraph.
 - **New content** goes in place of the text it replaces, or beside the text it was typed at. Text
-  joins a run of the same look that holds nothing but text, tabs and breaks. Everything else, and
+  joins a run of the same look that holds nothing but text, tabs and breaks, and letters of a
+  field's code one that holds nothing but code. Everything else, and
   text beside anything else (a field's part, a picture, a note's mark, a reading over a word),
   stands in a run of its own, in what holds runs there.
 - **A last check of every paragraph written:** text and the parts of a field stand in runs, no
