@@ -2233,19 +2233,28 @@ reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gatew
     `an edited save of a byte-order-marked workbook sets fullCalcOnLoad`.
 - **Undo of deleted rows and columns (2026-12-24):** the save replays the session's row and
   column operations on the original file, so an Undo recorded as an insert would write
-  blank lines and lose what the file had there. Undo of a delete takes the delete itself
-  back instead (`edit-journal-structure.ts`): the save writes the file as if nothing had
-  been deleted, with its charts, pictures, links, row heights and tables; what the session
-  had changed on those lines before the delete (cells, fills, links, page breaks), the
-  places of pictures and the references of charts are again as they were. A size, a merge
-  or a hidden row set after the delete does not hide it. Rows or columns inserted by hand
-  where some were deleted are blank ones. Acceptance (`undo-delete-save.test.ts`):
+  blank lines and lose what the file had there. Undo always reverses the newest row or
+  column operation, and whatever was recorded after it has been undone too: the list of
+  operations is cut back to just before it (`edit-journal-structure.ts`), after a check
+  that the Undo is its exact inverse; if not, the Undo is recorded as an operation. So the
+  save writes the file as if nothing had been deleted, with its charts, pictures, links,
+  row heights and tables. What the session had changed on those lines before the delete
+  (cells, fills, links, page breaks), the places of pictures, the references of charts and
+  which sheets count as having changed rules, notes or filters are again as they were; the
+  other cells an undo step writes, as after an AI batch, are recorded like any edit. Rows
+  or columns inserted by hand where some were deleted are blank ones. Acceptance:
+  `random edits with a height, undone and redone: the save writes what the grid shows`, the
+  same `with a merge` (seeded, `undo-random.test.ts`); in `undo-delete-save.test.ts`
   `a delete that was undone leaves every part of the saved file as it was` (rows and
-  columns, seven real workbooks), `what was edited on the deleted lines before the delete
-is back after Undo, and nothing else`, `a file's chart and picture stand where they stood
+  columns, seven real workbooks, also with a save in between), `what was edited on the
+deleted lines before the delete is back after Undo, and nothing else`, `a file's chart and picture stand where they stood
 after the Undo`, `merged cells and a size set after the delete do not keep the Undo from
 giving the lines back`, `Redo deletes the lines again, and Undo brings them back once
-more`, `rows inserted by hand where rows were deleted stay blank rows`; in the whole app
+more`, `rows inserted by hand where rows were deleted stay blank rows`, `one Undo of a batch
+that wrote cells and then deleted rows takes the cells back too`, `a picture added this
+session stands where it stood, whatever was inserted and undone meanwhile`, `rules and notes
+that a delete moved count as unchanged after its Undo, and as changed when they were`; in
+  the whole app
   `a deleted row brought back by Undo saves the charts and the sheet as they were`
   (`e2e/web/sheets-undo-delete.spec.ts`).
 - **Pasted HTML (2026-10-15):** a paste requests nothing from another origin, whatever

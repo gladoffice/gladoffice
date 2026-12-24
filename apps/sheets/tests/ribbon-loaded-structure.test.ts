@@ -194,7 +194,9 @@ describe('merge and freeze on an opened file', () => {
     ])
     await undo(f)
     expect(f.sheet().getMergedRanges()).toEqual([])
-    expect(toSaveStructuralOps(f.state.editJournal)).toEqual([])
+    expect(toSaveStructuralOps(f.state.editJournal).at(-1)).toMatchObject({
+      kind: 'unmerge-cells',
+    })
   })
 
   it('merge:unmerge splits a merge and journals the unmerge', async () => {

@@ -6,6 +6,11 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { afterAll, afterEach, beforeEach, expect, it } from 'vitest'
+import { FUniver } from '@univerjs/core/lib/facade'
+import { UniverDataValidationPlugin } from '@univerjs/data-validation'
+import { UniverSheetsDataValidationPlugin } from '@univerjs/sheets-data-validation'
+import '@univerjs/sheets-data-validation/facade'
+import { UniverSheetsNotePlugin } from '@univerjs/preset-sheets-note'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { workbookMetadata } from '../src/web/bridge'
 import {
@@ -45,6 +50,15 @@ const remove = async (axis: 'row' | 'col', start: number, end: number) => {
       ? { startRow: start, endRow: end, startColumn: 0, endColumn: 9, rangeType: 1 }
       : { startRow: 0, endRow: 39, startColumn: start, endColumn: end, rangeType: 2 }
   await f.runtime.univerAPI.executeCommand(`sheet.command.remove-${axis}`, { range })
+  await settle()
+}
+const insert = async (startRow: number, endRow: number) => {
+  await f.runtime.univerAPI.executeCommand('sheet.command.insert-row-by-range', {
+    unitId: f.workbook.getId(),
+    subUnitId: 'data',
+    range: { startRow, endRow, startColumn: 0, endColumn: 9 },
+    direction: 0,
+  })
   await settle()
 }
 const undo = async () => {
@@ -96,6 +110,10 @@ it.each([
     const expected = await saved(name)
     await remove(axis, start, end)
     expect(journal().structuralOps).not.toEqual([])
+    // a save in between, also one refused for a table's header, changes nothing: each one
+    // writes the whole journal on the opened file
+    const between = await saved(name).then((file) => cleanSaveProblems(expected, file), String)
+    expect(between).not.toEqual([])
     await undo()
     expect(cleanSaveProblems(expected, await saved(name))).toEqual([])
   },
@@ -134,6 +152,88 @@ it("a file's chart and picture stand where they stood after the Undo", async () 
   expect(f.state.file.visuals[0]).toEqual(visual)
 })
 
+it('a picture added this session stands where it stood, whatever was inserted and undone meanwhile', async () => {
+  const anchor = {
+    fromRow: 3,
+    toRow: 6,
+    fromColumn: 1,
+    toColumn: 4,
+    fromRowOffset: 5,
+    toRowOffset: 6,
+    fromColumnOffset: 7,
+    toColumnOffset: 8,
+  }
+  const { visualAdds, visualEdits } = f.state.editJournal
+  visualAdds.push({ id: 'new', sheetId: 'data', anchor } as never)
+  visualEdits.set('moved', { sheetId: 'data', anchor } as never)
+  await remove('row', 3, 4)
+  await insert(0, 1)
+  await undo()
+  await undo()
+  expect(visualAdds[0]!.anchor).toEqual(anchor)
+  expect(visualEdits.get('moved')!.anchor).toEqual(anchor)
+})
+
+it('one Undo of a batch that wrote cells and then deleted rows takes the cells back too', async () => {
+  f.sheet()
+    .getRange('A1:B2')
+    .setValues([
+      ['a', 'b'],
+      ['c', 'd'],
+    ])
+  f.sheet().getRange('A12:B13').setValue('own')
+  f.sheet().getRange('A4').setValue('on the deleted row')
+  await settle()
+  const before = journal().edits
+  await f.runOps([
+    { op: 'copy_range', sheetId: 'data', source: 'A1:B2', target: 'A12' },
+    { op: 'copy_range', sheetId: 'data', source: 'A1', target: 'A4' },
+    { op: 'delete_rows', sheetId: 'data', row: 4, count: 1 },
+    { op: 'delete_rows', sheetId: 'data', row: 2, count: 1 },
+  ])
+  await settle()
+  expect(journal().structuralOps).toHaveLength(2)
+  await undo()
+  const values = (edits: typeof before) => edits.map((e) => [e.row, e.column, e.value])
+  expect(values(journal().edits)).toEqual(values(before))
+  expect(journal().structuralOps).toEqual([])
+})
+
+it('rules and notes that a delete moved count as unchanged after its Undo, and as changed when they were', async () => {
+  f.dispose()
+  f = ribbonOpsFixture(true, (univer) => {
+    univer.registerPlugin(UniverDataValidationPlugin)
+    univer.registerPlugin(UniverSheetsDataValidationPlugin)
+    univer.registerPlugin(UniverSheetsNotePlugin)
+  })
+  const api = FUniver.newAPI(f.runtime.univer)
+  f.runtime.univerAPI.newDataValidation = api.newDataValidation.bind(api)
+  f.sheet('total').getRange('A1').clear()
+  await f.runOps([
+    {
+      op: 'set_data_validation',
+      sheetId: 'data',
+      range: 'B3:B6',
+      validation: { kind: 'list', values: ['W', 'E'] },
+    },
+    { op: 'set_note', sheetId: 'data', address: 'A4', text: 'hello' },
+  ])
+  await settle()
+  const { dvDirty, noteDirty } = f.state.editJournal
+  expect([dvDirty.size, noteDirty.size]).toEqual([1, 1])
+  // from here on the rule and the note are the file's
+  dvDirty.clear()
+  noteDirty.clear()
+  await remove('row', 3, 4)
+  expect([dvDirty.size, noteDirty.size]).toEqual([1, 1])
+  await undo()
+  expect([dvDirty.size, noteDirty.size]).toEqual([0, 0])
+  dvDirty.add('data')
+  await remove('row', 3, 4)
+  await undo()
+  expect([dvDirty.size, noteDirty.size]).toEqual([1, 0])
+})
+
 it('merged cells and a size set after the delete do not keep the Undo from giving the lines back', async () => {
   f.sheet().getRange('B3:C6').merge()
   f.sheet().getRange('E4:F5').merge()
@@ -147,9 +247,8 @@ it('merged cells and a size set after the delete do not keep the Undo from givin
   const ops = journal().structuralOps
   expect(ops.slice(0, before.length)).toEqual(before)
   expect(ops.some((op) => op.kind === 'remove-rows' || op.kind === 'insert-rows')).toBe(false)
-  // the size the grid gave back never names the deleted lines: theirs is still the file's
-  for (const op of ops)
-    if (op.kind === 'set-row-size') expect(op.end < 3 || op.start > 4).toBe(true)
+  // a size the grid had to give back would replace the file's own
+  expect(ops.some((op) => op.kind === 'set-row-size')).toBe(false)
 })
 
 it('Redo deletes the lines again, and Undo brings them back once more', async () => {
@@ -165,13 +264,7 @@ it('Redo deletes the lines again, and Undo brings them back once more', async ()
 
 it('rows inserted by hand where rows were deleted stay blank rows', async () => {
   await remove('row', 3, 4)
-  await f.runtime.univerAPI.executeCommand('sheet.command.insert-row-by-range', {
-    unitId: f.workbook.getId(),
-    subUnitId: 'data',
-    range: { startRow: 3, endRow: 4, startColumn: 0, endColumn: 9 },
-    direction: 0,
-  })
-  await settle()
+  await insert(3, 4)
   const kinds = () => journal().structuralOps.map((op) => op.kind)
   expect(kinds()).toEqual(['remove-rows', 'insert-rows'])
   // deleted again and brought back they are still the blank ones; then each step goes back
