@@ -40,7 +40,8 @@
     onplayed?: () => void
     /** no presenter window is open: "Open presenter view" opens one */
     onPresenter?: () => void
-    /** the presenter's ink, laser and blank screen, mirrored */
+    /** the show's ink, laser and blank screen: the presenter's mirrored, and the pen and
+     * laser picked here (their keys) draw and point here too */
     tools?: ShowTools
     /** the clips, playing as one with the presenter's copies */
     clips?: ShowClips
@@ -87,9 +88,11 @@
         e.stopPropagation()
       } else onKey(e)
     }
-    // a click on the slides in the window puts them full screen (not on a button of its own)
+    // a click on the slides in the window puts them full screen (not on a button of its own,
+    // nor with the pen or laser, whose clicks draw or point; F still does)
     const click = (e: MouseEvent) => {
       if (document.fullscreenElement) onFollow?.(e)
+      else if (tools && tools.tool !== 'arrow') return
       else if (!(e.target as Element).closest?.('button')) void audienceFullScreen(window)
     }
     const wheel = (e: WheelEvent) => onWheel?.(e, root)
@@ -114,7 +117,7 @@
   style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:black;overflow:hidden"
 >
   <ShowSlide step={show} {motion} show={number} {scale} {clips} {onplayed}>
-    {#if tools}<InkLayer {tools} page={page.id} width={show.doc.width} {height} />{/if}
+    {#if tools}<InkLayer {tools} page={page.id} width={show.doc.width} {height} interactive />{/if}
   </ShowSlide>
   {#if tools && tools.screen !== 'none'}
     <div

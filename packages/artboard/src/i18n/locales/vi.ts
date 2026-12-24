@@ -296,6 +296,8 @@ export default {
   'Pictures without alt text: {list}': 'Hình ảnh không có văn bản thay thế: {list}',
   'Picture|missing alt text': 'Hình ảnh',
   '{count} more|missing alt text': 'và {count} hình ảnh khác',
+  'Loop until Esc and Show without animation could not be saved in this PowerPoint file':
+    'Không thể lưu “Lặp đến khi nhấn Esc” và “Trình chiếu không có hiệu ứng chuyển động” trong tệp PowerPoint này',
   '{count} elements could not be exported to PowerPoint':
     'Không thể xuất {count} phần tử sang PowerPoint',
   'Show or hide the page strip': 'Hiện hoặc ẩn dải trang',

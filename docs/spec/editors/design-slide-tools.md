@@ -34,7 +34,9 @@ saved`.
   slide's time is how long it stayed; at the end "Keep the new slide timings?" saves
   them on every slide shown (one undo step). The show ends the same way, asking once,
   whether it is left with the page's Esc, the end of the show or the browser's own Esc
-  out of full screen.
+  out of full screen. Alt+F5 does nothing while rehearsing: a hand-off to presenter view
+  would end the rehearsal and open that question over the audience's show (test: Alt+F5
+  while rehearsing keeps the rehearsal and asks nothing over the show).
 - **PowerPoint:** `<p:transition advTm>` imports and exports as `advanceAfter`.
 - **Acceptance:** `slide timings round-trip through PowerPoint`, `a timed slide advances
 on its own`, `leaving a rehearsal with the browser's Esc asks about the timings and ends
@@ -296,11 +298,17 @@ Beginning and From Current Slide rows).
   animation, motion.md 9.27); the part is edited as an XML tree, so an attribute in
   either quote style is read and replaced (never written twice) and a new `p:showPr` goes
   directly in `p:presentationPr`, before `p:clrMru` and `p:extLst`. A relationship to a
-  missing part gets the part written where it points; a part in Strict OOXML or not well
-  formed is left as it is (the setting is then not saved; a save note for it is a TODO).
-  A looping one-slide show waits on its slide without polling its timer. Agents set it with
-  the `setShowSettings` op (agent-editors.md), which takes any document the editor reads
-  as a deck (several landscape pages without a kind too).
+  missing part gets the part written where it points (a target relative to `ppt/`, `./`
+  included, or absolute), and its content-type Override is matched in either quote style,
+  so neither is written twice; a part in Strict OOXML, not well formed or not UTF-8 is left
+  as it is, and the save says so: a `show-setting` notice (element `loop` or
+  `showAnimation`) and the note "Loop until Esc and Show without animation could not be
+  saved in this PowerPoint file" (test: a show setting a presProps part cannot take is
+  named in the save notice).
+  A looping one-slide show waits on its slide without polling its timer, also while paused
+  or blanked (`a looping show of one slide timed at 0 s does not poll while blanked`).
+  Agents set it with the `setShowSettings` op (agent-editors.md), which takes any
+  document the editor reads as a deck (several landscape pages without a kind too).
 - A design keeps its plain Present button and a video its Play full screen button; neither
   has the arrow.
 - AI parity: the button and menu are chrome; starting a show has no agent op, and none
@@ -335,7 +343,10 @@ a kind and refuses a design`.
   order).
 - **Playing one:** the show starts on its first slide and moves only through its slides,
   in its order (a slide listed twice plays at its first place; hidden slides stay
-  hidden); Home and End go to its first and last slide. Ending the show forgets it.
+  hidden); Home and End go to its first and last slide, and stay on the slide shown when
+  the show has no shown slide (all of its slides hidden), never on a slide of the deck
+  outside it (`showEnd`; test: Home and End stay put in a custom show whose slides are
+  all hidden). Ending the show forgets it.
 - **PowerPoint:** `p:custShowLst` in presentation.xml (`p:custShow name id` with
   `p:sldLst` of slide relationships) imports and exports; a deck whose shows did not
   change keeps presentation.xml as it was. A show from the file keeps its `id`

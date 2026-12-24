@@ -295,6 +295,8 @@ export default {
   'Pictures without alt text: {list}': '缺少替代文字的图片：{list}',
   'Picture|missing alt text': '图片',
   '{count} more|missing alt text': '另有{count}张',
+  'Loop until Esc and Show without animation could not be saved in this PowerPoint file':
+    '无法在此PowerPoint文件中保存“循环放映，按Esc键退出”和“放映时不加动画”设置',
   '{count} elements could not be exported to PowerPoint': '有{count}个元素无法导出到PowerPoint',
   'Show or hide the page strip': '显示或隐藏页面栏',
   'Undo / redo': '撤销 / 重做',

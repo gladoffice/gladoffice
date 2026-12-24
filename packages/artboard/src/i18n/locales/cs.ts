@@ -296,6 +296,8 @@ export default {
   'Pictures without alt text: {list}': 'Obrázky bez alternativního textu: {list}',
   'Picture|missing alt text': 'Obrázek',
   '{count} more|missing alt text': 'a ještě {count}',
+  'Loop until Esc and Show without animation could not be saved in this PowerPoint file':
+    'Do tohoto souboru PowerPoint se nepodařilo uložit nastavení „Opakovat do stisknutí Esc“ a „Zobrazit bez animací“',
   '{count} elements could not be exported to PowerPoint':
     'Prvky, které se nepodařilo exportovat do PowerPointu: {count}',
   'Show or hide the page strip': 'Zobrazit nebo skrýt pás stránek',

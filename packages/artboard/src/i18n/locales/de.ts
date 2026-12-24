@@ -295,6 +295,8 @@ export default {
   'Pictures without alt text: {list}': 'Bilder ohne Alternativtext: {list}',
   'Picture|missing alt text': 'Bild',
   '{count} more|missing alt text': 'noch {count}',
+  'Loop until Esc and Show without animation could not be saved in this PowerPoint file':
+    '„Bis Esc wiederholen“ und „Ohne Animation anzeigen“ konnten in dieser PowerPoint-Datei nicht gespeichert werden',
   '{count} elements could not be exported to PowerPoint':
     '{count} Elemente konnten nicht nach PowerPoint exportiert werden',
   'Show or hide the page strip': 'Seitenleiste ein- oder ausblenden',

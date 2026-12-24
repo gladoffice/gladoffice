@@ -295,6 +295,8 @@ export default {
   'Pictures without alt text: {list}': '代替テキストのない画像：{list}',
   'Picture|missing alt text': '画像',
   '{count} more|missing alt text': 'ほか{count}件',
+  'Loop until Esc and Show without animation could not be saved in this PowerPoint file':
+    '「Escキーを押すまで繰り返す」と「アニメーションを表示しない」の設定は、このPowerPointファイルに保存できませんでした',
   '{count} elements could not be exported to PowerPoint':
     '{count}個の要素をPowerPointにエクスポートできませんでした',
   'Show or hide the page strip': 'ページ一覧の表示/非表示',

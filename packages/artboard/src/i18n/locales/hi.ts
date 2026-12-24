@@ -295,6 +295,8 @@ export default {
   'Pictures without alt text: {list}': 'बिना वैकल्पिक पाठ वाली तस्वीरें: {list}',
   'Picture|missing alt text': 'तस्वीर',
   '{count} more|missing alt text': 'और {count}',
+  'Loop until Esc and Show without animation could not be saved in this PowerPoint file':
+    '“Esc दबाने तक दोहराएँ” और “बिना एनिमेशन दिखाएँ” इस PowerPoint फ़ाइल में सहेजे नहीं जा सके',
   '{count} elements could not be exported to PowerPoint':
     '{count} तत्व PowerPoint में निर्यात नहीं हो सके',
   'Show or hide the page strip': 'पेज स्ट्रिप दिखाएँ या छिपाएँ',

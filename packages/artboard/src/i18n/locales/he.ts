@@ -295,6 +295,8 @@ export default {
   'Pictures without alt text: {list}': 'תמונות ללא טקסט חלופי: {list}',
   'Picture|missing alt text': 'תמונה',
   '{count} more|missing alt text': 'ועוד {count}',
+  'Loop until Esc and Show without animation could not be saved in this PowerPoint file':
+    'לא ניתן לשמור את ״חזרה עד להקשה על Esc״ ואת ״הצגה ללא הנפשה״ בקובץ PowerPoint זה',
   '{count} elements could not be exported to PowerPoint':
     'לא ניתן היה לייצא {count} רכיבים אל PowerPoint',
   'Show or hide the page strip': 'הצגה או הסתרה של סרגל העמודים',

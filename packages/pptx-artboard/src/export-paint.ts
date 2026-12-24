@@ -20,7 +20,9 @@ export type LoadImage = (src: string) => Promise<{ bytes: Uint8Array; ext: strin
 
 export interface ExportNotice {
   page: number
-  kind: CanvasElement['type'] | 'image-source' | 'animation-effect'
+  /** `show-setting`: a Set Up Slide Show setting (`element`: `loop` or `showAnimation`) the
+   * deck's presProps part could not take */
+  kind: CanvasElement['type'] | 'image-source' | 'animation-effect' | 'show-setting'
   /** the element's name or id */
   element: string
 }
@@ -28,17 +30,23 @@ export interface ExportNotice {
 /**
  * What an export notice says (docs/spec/pptx-mapping.md, Lossy on export): each element, or
  * element's picture, the file leaves out, by 1-based slide and kind, and apart the animation
- * effects played as another or left out, whose elements are in the file.
+ * effects played as another or left out, whose elements are in the file, and whether a save
+ * could not write a Set Up Slide Show setting.
  */
 export function exportLosses(notice: readonly ExportNotice[]): {
   lost: { slide: number; kind: string }[]
   effects: string[]
+  showSettings?: true
 } {
   const lost = notice
-    .filter((n) => n.kind !== 'animation-effect')
+    .filter((n) => n.kind !== 'animation-effect' && n.kind !== 'show-setting')
     .map((n) => ({ slide: n.page + 1, kind: n.kind === 'image-source' ? 'picture' : n.kind }))
   const effects = notice.filter((n) => n.kind === 'animation-effect').map((n) => n.element)
-  return { lost, effects: [...new Set(effects)] }
+  return {
+    lost,
+    effects: [...new Set(effects)],
+    ...(notice.some((n) => n.kind === 'show-setting') ? { showSettings: true as const } : {}),
+  }
 }
 
 export const EXTENSIONS = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'tiff'])

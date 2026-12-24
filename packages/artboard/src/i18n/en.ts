@@ -494,6 +494,8 @@ export const en = {
   'No notes for this slide': 'No notes for this slide',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'Editable slides (.pptx)',
+  'Loop until Esc and Show without animation could not be saved in this PowerPoint file':
+    'Loop until Esc and Show without animation could not be saved in this PowerPoint file',
   '{count} elements could not be exported to PowerPoint':
     '{count} elements could not be exported to PowerPoint',
   'PowerPoint plays {count} animation effects as others or leaves them out':

@@ -296,6 +296,8 @@ export default {
   'Pictures without alt text: {list}': 'Imej tanpa teks alternatif: {list}',
   'Picture|missing alt text': 'Imej',
   '{count} more|missing alt text': '{count} lagi',
+  'Loop until Esc and Show without animation could not be saved in this PowerPoint file':
+    '“Ulang sehingga Esc ditekan” dan “Tayang tanpa animasi” tidak dapat disimpan dalam fail PowerPoint ini',
   '{count} elements could not be exported to PowerPoint':
     '{count} elemen tidak dapat dieksport ke PowerPoint',
   'Show or hide the page strip': 'Tunjukkan atau sembunyikan jalur halaman',

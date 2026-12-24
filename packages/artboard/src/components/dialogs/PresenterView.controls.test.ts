@@ -93,6 +93,29 @@ describe('presenter view controls', () => {
     expect(reopen()).toBeNull()
   })
 
+  it('Alt+F5 from a custom show starts presenter view at the slide on show', async () => {
+    const ids = editor.doc.pages.map((p) => p.id)
+    editor.mapDocument(
+      (d) => (d.customShows = [{ id: 'cs', name: 'Two', pages: [ids[1]!, ids[3]!] }]),
+      {
+        noHistory: true,
+      },
+    )
+    // Present left the editor on the show's second slide, the deck's fourth
+    editor.setPageIndex(3)
+    ui.customShow = 'cs'
+    await start()
+    expect(shownIndex()).toBe('3')
+    // a slide outside the show: its first slide
+    void unmount(app!)
+    editor.setPageIndex(0)
+    ui.presenter = true
+    ui.customShow = 'cs'
+    await start()
+    expect(shownIndex()).toBe('1')
+    ui.customShow = null
+  })
+
   it('Previous page and Next page move both windows', async () => {
     await start()
     expect(byLabel('Previous page').disabled).toBe(true)
@@ -205,6 +228,30 @@ describe('presenter view controls', () => {
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'w' }))
     flushSync()
     expect(document.querySelector('[data-show-screen="white"]')).not.toBeNull()
+  })
+
+  it('the pen draws on the audience page too, and the presenter window shows the ink', async () => {
+    await start()
+    press(byLabel('Pen'))
+    const ink = document.querySelector<SVGSVGElement>('[data-show-ink]')!
+    ink.setPointerCapture = () => undefined
+    ink.getBoundingClientRect = () => new DOMRect(0, 0, 100, 100)
+    const pointer = (type: string, x: number) =>
+      ink.dispatchEvent(
+        new MouseEvent(type, { clientX: x, clientY: 10, bubbles: true, cancelable: true }),
+      )
+    const full = vi.fn(() => Promise.resolve())
+    document.documentElement.requestFullscreen = full
+    pointer('pointerdown', 10)
+    pointer('pointermove', 50)
+    pointer('pointerup', 50)
+    pointer('click', 50)
+    flushSync()
+    expect(console_().querySelectorAll('[data-show-ink] path').length).toBeGreaterThan(0)
+    // a stroke is no click: no full screen, no turned page
+    expect(full).not.toHaveBeenCalled()
+    expect(shownIndex()).toBe('0')
+    Reflect.deleteProperty(document.documentElement, 'requestFullscreen')
   })
 
   it('F in the audience window asks for full screen there; other keys move the show', async () => {

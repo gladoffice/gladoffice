@@ -298,6 +298,8 @@ export default {
   'Pictures without alt text: {list}': 'Afbeeldingen zonder alternatieve tekst: {list}',
   'Picture|missing alt text': 'Afbeelding',
   '{count} more|missing alt text': 'nog {count}',
+  'Loop until Esc and Show without animation could not be saved in this PowerPoint file':
+    '‘Herhalen tot Esc’ en ‘Geen animatie’ konden niet worden opgeslagen in dit PowerPoint-bestand',
   '{count} elements could not be exported to PowerPoint':
     '{count} elementen konden niet naar PowerPoint worden geëxporteerd',
   'Show or hide the page strip': 'Paginastrook tonen of verbergen',

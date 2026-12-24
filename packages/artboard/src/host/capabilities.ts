@@ -47,6 +47,8 @@ export interface PptxModule {
   exportLosses(notice: readonly unknown[]): {
     lost: { slide: number; kind: string }[]
     effects: string[]
+    /** a save: a Set Up Slide Show setting it could not write */
+    showSettings?: true
   }
   loadDataUrl: PptxLoadImage
   /** starts the import worker the next `importPptxOffThread` uses, while the editor boots */

@@ -14,10 +14,11 @@ export type ToSaver =
   | { kind: 'picture'; id: number; picture: Picture }
 
 /**
- * the saved file, how many objects or changes it could not hold and the elements whose
- * animations it plays as others or leaves out (the save notice)
+ * the saved file, how many objects or changes it could not hold, the elements whose
+ * animations it plays as others or leaves out, and whether a Set Up Slide Show setting could
+ * not be written (the save notice)
  */
-type SavedPptx = { bytes: Uint8Array; skipped: number; effects: string[] }
+type SavedPptx = { bytes: Uint8Array; skipped: number; effects: string[]; showSettings?: true }
 
 export type FromSaver =
   | ({ kind: 'saved'; id: number } & SavedPptx)
@@ -70,8 +71,7 @@ export function pptxSaver(
       }
       const job = pending.get(m.id)
       pending.delete(m.id)
-      if (m.kind === 'saved')
-        job?.resolve({ bytes: m.bytes, skipped: m.skipped, effects: m.effects })
+      if (m.kind === 'saved') job?.resolve(m)
       else job?.reject(new Error(m.message))
     })
     w.addEventListener('error', fail)
@@ -108,8 +108,8 @@ function pageSaver(base: PptxBase, loadImage: (src: string) => Promise<Picture>)
       const { savePptxOnto, exportLosses } = await pptx()
       const saved = await savePptxOnto(doc, base, { loadImage })
       base = { bytes: saved.bytes, source: saved.source, snapshot: doc }
-      const { lost, effects } = exportLosses(saved.notice)
-      return { bytes: saved.bytes, skipped: lost.length, effects }
+      const { lost, ...losses } = exportLosses(saved.notice)
+      return { bytes: saved.bytes, skipped: lost.length, ...losses }
     },
   }
 }

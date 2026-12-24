@@ -298,6 +298,8 @@ export default {
   'Pictures without alt text: {list}': 'Images sans texte de remplacement : {list}',
   'Picture|missing alt text': 'Image',
   '{count} more|missing alt text': '{count} de plus',
+  'Loop until Esc and Show without animation could not be saved in this PowerPoint file':
+    'Les options « Lire en boucle jusqu’à Esc » et « Afficher sans animation » n’ont pas pu être enregistrées dans ce fichier PowerPoint',
   '{count} elements could not be exported to PowerPoint':
     '{count} éléments n’ont pas pu être exportés vers PowerPoint',
   'Show or hide the page strip': 'Afficher ou masquer la bande des pages',

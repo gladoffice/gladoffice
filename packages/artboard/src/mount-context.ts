@@ -25,8 +25,14 @@ export interface PptxImport {
   loaded(doc: ArtboardDocument): void
   /** the deck as .pptx bytes, written onto the last saved package; `skipped` counts
    * the objects or changes the file could not hold, `effects` names the elements whose
-   * animations PowerPoint plays as others or leaves out */
-  save(doc: ArtboardDocument): Promise<{ bytes: Uint8Array; skipped: number; effects?: string[] }>
+   * animations PowerPoint plays as others or leaves out; `showSettings`: a Set Up Slide Show
+   * setting (Loop until Esc, Show without animation) its presProps part could not take */
+  save(doc: ArtboardDocument): Promise<{
+    bytes: Uint8Array
+    skipped: number
+    effects?: string[]
+    showSettings?: true
+  }>
 }
 
 /**

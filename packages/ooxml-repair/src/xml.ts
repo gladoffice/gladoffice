@@ -158,24 +158,38 @@ export const children = (el: El, name?: string) =>
   el.kids.filter((k): k is El => typeof k !== 'string' && (!name || k.name === name))
 export const child = (el: El, name: string) => children(el, name)[0]
 
+/**
+ * Attribute `name` in an open tag, read attribute by attribute so a name inside another
+ * attribute's quoted value is never taken for it: where it starts (its leading space), where
+ * its value starts and ends, and the value.
+ */
+function findAttr(
+  open: string,
+  name: string,
+): { start: number; valueAt: number; end: number; value: string } | undefined {
+  const re = /(\s+)([^\s=/>]+)(\s*=\s*)("([^"]*)"|'([^']*)')/g
+  for (let m = re.exec(open); m; m = re.exec(open))
+    if (m[2] === name) {
+      const valueAt = m.index + m[1]!.length + m[2].length + m[3]!.length
+      return { start: m.index, valueAt, end: re.lastIndex, value: m[5] ?? m[6]! }
+    }
+  return undefined
+}
 export function attr(el: El, name: string): string | undefined {
-  const m = el.open.match(
-    new RegExp(`\\s${name.replace(/[.:]/g, '\\$&')}\\s*=\\s*("([^"]*)"|'([^']*)')`),
-  )
-  return m ? (m[2] ?? m[3]) : undefined
+  return findAttr(el.open, name)?.value
 }
 export function setAttr(el: El, name: string, value: string): void {
-  const re = new RegExp(`(\\s${name.replace(/[.:]/g, '\\$&')}\\s*=\\s*)("[^"]*"|'[^']*')`)
-  el.open = re.test(el.open)
-    ? el.open.replace(re, (_m, before: string) => `${before}"${value}"`)
+  const at = findAttr(el.open, name)
+  el.open = at
+    ? `${el.open.slice(0, at.valueAt)}"${value}"${el.open.slice(at.end)}`
     : el.open.replace(/\s*(\/?>)$/, (_m, end: string) => ` ${name}="${value}"${end}`)
   touch(el)
 }
 /** Take attribute `name` off `el`'s open tag, in either quote style. */
 export function removeAttr(el: El, name: string): void {
-  const re = new RegExp(`\\s+${name.replace(/[.:]/g, '\\$&')}\\s*=\\s*(?:"[^"]*"|'[^']*')`)
-  if (!re.test(el.open)) return
-  el.open = el.open.replace(re, '')
+  const at = findAttr(el.open, name)
+  if (!at) return
+  el.open = el.open.slice(0, at.start) + el.open.slice(at.end)
   touch(el)
 }
 

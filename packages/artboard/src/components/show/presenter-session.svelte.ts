@@ -11,6 +11,7 @@ import {
   hiddenNext,
   nextShown,
   pageHeight,
+  showEnd,
   showOrder,
   showStart,
   stepShown,
@@ -28,7 +29,12 @@ export class PresenterSession {
   readonly order = untrack(() => showOrder(editor.doc, ui.customShow))
   readonly show = $state<ShowStep>({
     doc: untrack(() => editor.doc),
-    index: untrack(() => showStart(editor.doc.pages, this.order) ?? editor.pageIndex),
+    // a custom show comes from Present (Alt+F5), which left the editor on the slide on show
+    index: untrack(() =>
+      this.order?.includes(editor.pageIndex)
+        ? editor.pageIndex
+        : (showStart(editor.doc.pages, this.order) ?? editor.pageIndex),
+    ),
     nav: 'forward',
     clicks: 0,
   })
@@ -173,8 +179,8 @@ export class PresenterSession {
   readonly moves: Record<ShowMove, () => void> = {
     next: () => this.forward(),
     previous: () => this.go(this.prevIndex, 'back'),
-    first: () => this.go(stepShown(this.show.doc.pages, -1, 1, this.order)),
-    last: () => this.go(stepShown(this.show.doc.pages, this.show.doc.pages.length, -1, this.order)),
+    first: () => this.go(showEnd(this.show.doc.pages, 1, this.show.index, this.order)),
+    last: () => this.go(showEnd(this.show.doc.pages, -1, this.show.index, this.order)),
     end: () => this.end(),
     pause: () => (this.#paused = !this.#paused),
     hidden: () => {
