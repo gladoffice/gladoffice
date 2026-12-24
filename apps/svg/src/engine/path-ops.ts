@@ -10,6 +10,16 @@ import type { AnchorRef, EditablePath, EditableSubpath, PathAnchor } from './pat
 
 const JOIN_EPSILON = 1e-6
 
+/** Offset path's corners (`agent/path-offset.ts`), here so the editor's panel need not load it. */
+export const OFFSET_JOINS = ['round', 'bevel', 'miter'] as const
+export type OffsetJoin = (typeof OFFSET_JOINS)[number]
+/** `miterLimit` as SVG's stroke-miterlimit: a sharper corner is bevelled. */
+export interface OffsetCorners {
+  join: OffsetJoin
+  miterLimit?: number
+}
+export const DEFAULT_MITER_LIMIT = 4
+
 const distance = (a: Vec2, b: Vec2) => Math.hypot(a.x - b.x, a.y - b.y)
 
 /** The anchor run backwards: each anchor's handles swap sides. */

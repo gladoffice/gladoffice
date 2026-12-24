@@ -817,4 +817,24 @@ export default {
   'code.error': 'No se modificó el dibujo: {error}',
   'code.loadFailed':
     'No se pudo cargar el editor de código. Recarga la página para volver a intentarlo.',
+  // English until Dot translates them (TODO.md, SVG offset path and opacity masks)
+  'menu.edit.makeMask': 'Crear máscara de opacidad',
+  'menu.edit.releaseMask': 'Soltar máscara de opacidad',
+  'io.lottie.maskIgnored':
+    'Las máscaras de opacidad no son compatibles con el subconjunto de Lottie. Las capas afectadas se exportaron sin máscara.',
+  'nodeEdit.offset': 'Desplazar trazado',
+  'nodeEdit.offsetDistance': 'Desfase',
+  'nodeEdit.offsetJoin': 'Esquinas',
+  'nodeEdit.offsetJoin.round': 'Redonda',
+  'nodeEdit.offsetJoin.bevel': 'Biselada',
+  'nodeEdit.offsetJoin.miter': 'Inglete',
+  'nodeEdit.offsetMiterLimit': 'Límite de inglete',
+  'nodeEdit.offsetRefused.empty': 'No se aplicó el desfase: no quedaría nada de «{name}».',
+  'nodeEdit.offsetRefused.keyframes':
+    'No se aplicó el desfase: «{name}» tiene fotogramas clave de trazado y el desfase no puede seguirlos.',
+  'nodeEdit.offsetRefused.unreadable':
+    'No se aplicó el desfase: no se pueden leer los datos del trazado de «{name}».',
+  'props.maskMode': 'Máscara de opacidad',
+  'props.maskMode.luminance': 'Luminancia',
+  'props.maskMode.alpha': 'Alfa',
 } satisfies Record<EnglishKey, string>

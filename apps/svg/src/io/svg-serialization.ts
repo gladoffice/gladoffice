@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { hasBackground } from '../model/background'
-import { clipShapeOf } from '../model/clip'
+import { clipShapeOf, maskLayerOf } from '../model/clip'
 import { shapeMarkupAttributes } from './shape-file'
 import { blendStyle, filterMarkup, filterRegion, hasEffects } from '../model/effects'
 import { drawnMarkers, markerColor, markerMarkup } from '../model/markers'
@@ -86,6 +86,8 @@ export interface SvgSerializationContext {
   filterIds: Map<string, string>
   /** The `<clipPath>` id of each clipping group (docs/spec/svg-effects.md, Clipping). */
   clipIds: Map<string, string>
+  /** The `<mask>` ids of masked groups (docs/spec/svg-effects.md, Opacity masks). */
+  maskIds: Map<string, string>
   /** The `<marker>` ids by `nodeId:start` and `nodeId:end` (docs/spec/svg-effects.md, Markers). */
   markerIds: Map<string, string>
   reachable: SceneNode[]
@@ -174,6 +176,7 @@ function paintAttributes(
     opacity: node.opacity === 1 ? undefined : formatSvgNumber(node.opacity),
     filter: context.filterIds.has(node.id) ? `url(#${context.filterIds.get(node.id)})` : undefined,
     'clip-path': context.clipIds.has(node.id) ? `url(#${context.clipIds.get(node.id)})` : undefined,
+    mask: context.maskIds.has(node.id) ? `url(#${context.maskIds.get(node.id)})` : undefined,
     'marker-start': context.markerIds.has(`${node.id}:start`)
       ? `url(#${context.markerIds.get(`${node.id}:start`)})`
       : undefined,
@@ -303,6 +306,7 @@ export function createSvgSerializationContext(
     gradientIds,
     filterIds: definitionIds('filter', hasEffects),
     clipIds: definitionIds('clip', (node) => clipShapeOf(project, node) !== null),
+    maskIds: definitionIds('mask', (node) => maskLayerOf(project, node) !== null),
     markerIds: new Map(
       (['start', 'end'] as const).flatMap((end) =>
         [...definitionIds(`marker-${end}`, (node) => drawnMarkers(node)[end] !== undefined)].map(
@@ -473,6 +477,26 @@ export function serializeClipDefinitions(context: SvgSerializationContext): stri
       return shape
         ? `<clipPath id="${escapeMarkup(id!)}">${clipShapeMarkup(shape, transformToSvg(shape.transform))}</clipPath>`
         : ''
+    })
+    .join('')
+}
+
+/**
+ * The `<mask>` of every masked group (docs/spec/svg-effects.md, Opacity masks), its mask
+ * layer written in full by `render`. Content units stay userSpaceOnUse, the group's own
+ * coordinates; the region is the default (the group's box and 10 % around it).
+ */
+export function serializeMaskDefinitions(
+  context: SvgSerializationContext,
+  render: (id: string) => string,
+): string {
+  return context.reachable
+    .map((node) => {
+      const id = context.maskIds.get(node.id)
+      const layer = id ? maskLayerOf(context.project, node) : null
+      if (!layer || node.type !== 'group') return ''
+      const type = node.mask === 'alpha' ? ' mask-type="alpha"' : ''
+      return `<mask id="${escapeMarkup(id!)}"${type}>${render(layer.id)}</mask>`
     })
     .join('')
 }

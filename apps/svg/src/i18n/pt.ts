@@ -817,4 +817,24 @@ export default {
   'code.error': 'O desenho não foi alterado: {error}',
   'code.loadFailed':
     'Não foi possível carregar o editor de código. Recarregue a página para tentar novamente.',
+  // English until Dot translates them (TODO.md, SVG offset path and opacity masks)
+  'menu.edit.makeMask': 'Criar máscara de opacidade',
+  'menu.edit.releaseMask': 'Liberar máscara de opacidade',
+  'io.lottie.maskIgnored':
+    'O subconjunto de Lottie usado na exportação não aceita máscaras de opacidade. As camadas foram exportadas sem essas máscaras.',
+  'nodeEdit.offset': 'Criar traçado com deslocamento',
+  'nodeEdit.offsetDistance': 'Deslocamento',
+  'nodeEdit.offsetJoin': 'Cantos',
+  'nodeEdit.offsetJoin.round': 'Arredondado',
+  'nodeEdit.offsetJoin.bevel': 'Chanfrado',
+  'nodeEdit.offsetJoin.miter': 'Esquadria',
+  'nodeEdit.offsetMiterLimit': 'Limite de esquadria',
+  'nodeEdit.offsetRefused.empty': 'Deslocamento não aplicado: não sobraria nada de “{name}”.',
+  'nodeEdit.offsetRefused.keyframes':
+    'Deslocamento não aplicado: “{name}” tem quadros-chave de traçado que o deslocamento não consegue acompanhar.',
+  'nodeEdit.offsetRefused.unreadable':
+    'Deslocamento não aplicado: não foi possível ler os dados do traçado de “{name}”.',
+  'props.maskMode': 'Máscara de opacidade',
+  'props.maskMode.luminance': 'Luminância',
+  'props.maskMode.alpha': 'Alfa',
 } satisfies Record<EnglishKey, string>

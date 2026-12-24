@@ -31070,6 +31070,31 @@
         },
         "group": "path"
       },
+      "mask": {
+        "fields": {
+          "id": {
+            "type": "string"
+          },
+          "ids": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 2,
+            "required": true,
+            "type": "array"
+          },
+          "mode": {
+            "enum": [
+              "luminance",
+              "alpha"
+            ]
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "group": "shapes"
+      },
       "moveInto": {
         "fields": {
           "ids": {
@@ -31156,11 +31181,32 @@
             "minItems": 1,
             "required": true,
             "type": "array"
+          },
+          "join": {
+            "enum": [
+              "round",
+              "bevel",
+              "miter"
+            ]
+          },
+          "miterLimit": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "number"
           }
         },
         "group": "path"
       },
       "releaseClip": {
+        "fields": {
+          "id": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "shapes"
+      },
+      "releaseMask": {
         "fields": {
           "id": {
             "required": true,
@@ -31645,6 +31691,22 @@
           "locked": {
             "required": true,
             "type": "boolean"
+          }
+        },
+        "group": "shapes"
+      },
+      "setMaskMode": {
+        "fields": {
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "luminance",
+              "alpha"
+            ],
+            "required": true
           }
         },
         "group": "shapes"

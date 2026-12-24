@@ -452,6 +452,29 @@
       "status": "covered"
     },
     {
+      "id": "menu.edit.makeMask",
+      "label": "Make Opacity Mask",
+      "surface": "menu",
+      "defined": "apps/svg/src/components/MenuBar/MenuBar.svelte",
+      "tests": [
+        "apps/svg/src/components/MenuBar/MenuBar.svelte.test.ts › the Edit menu makes and releases an opacity mask",
+        "apps/svg/src/io/svg-mask.test.ts › make opacity mask groups the layers and masks them with the top layer",
+        "e2e/web/svg-effects.spec.ts › make opacity mask from the Edit menu masks the canvas and the saved file"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "menu.edit.releaseMask",
+      "label": "Release Opacity Mask",
+      "surface": "menu",
+      "defined": "apps/svg/src/components/MenuBar/MenuBar.svelte",
+      "tests": [
+        "apps/svg/src/components/MenuBar/MenuBar.svelte.test.ts › the Edit menu makes and releases an opacity mask",
+        "apps/svg/src/io/svg-mask.test.ts › release opacity mask draws the mask layer again"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "menu.edit.reversePath",
       "label": "Reverse Path Direction",
       "surface": "menu",
@@ -3226,6 +3249,36 @@
       "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
       "tests": [
         "apps/svg/src/agent/svg-ops.test.ts › clip and releaseClip make and release a clipping group"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.svg_apply.mask",
+      "label": "mask",
+      "surface": "ai-op",
+      "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
+      "tests": [
+        "apps/svg/src/agent/svg-ops.test.ts › mask and releaseMask make and release an opacity mask"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.svg_apply.releaseMask",
+      "label": "releaseMask",
+      "surface": "ai-op",
+      "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
+      "tests": [
+        "apps/svg/src/agent/svg-ops.test.ts › mask and releaseMask make and release an opacity mask"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.svg_apply.setMaskMode",
+      "label": "setMaskMode",
+      "surface": "ai-op",
+      "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
+      "tests": [
+        "apps/svg/src/agent/svg-ops.test.ts › mask and releaseMask make and release an opacity mask"
       ],
       "status": "covered"
     },

@@ -795,4 +795,24 @@ export default {
   'code.notApplied': '적용되지 않음',
   'code.error': '그림이 변경되지 않았습니다: {error}',
   'code.loadFailed': '코드 편집기를 불러올 수 없습니다. 페이지를 새로고침한 후 다시 시도하세요.',
+  // English until Dot translates them (TODO.md, SVG offset path and opacity masks)
+  'menu.edit.makeMask': '불투명도 마스크 만들기',
+  'menu.edit.releaseMask': '불투명도 마스크 해제',
+  'io.lottie.maskIgnored':
+    '이 Lottie 내보내기는 불투명도 마스크를 지원하지 않아 해당 레이어를 마스크 없이 내보냈습니다.',
+  'nodeEdit.offset': '패스 오프셋',
+  'nodeEdit.offsetDistance': '오프셋',
+  'nodeEdit.offsetJoin': '모서리',
+  'nodeEdit.offsetJoin.round': '둥글게',
+  'nodeEdit.offsetJoin.bevel': '베벨',
+  'nodeEdit.offsetJoin.miter': '마이터',
+  'nodeEdit.offsetMiterLimit': '마이터 한계',
+  'nodeEdit.offsetRefused.empty': '오프셋하면 “{name}”에 남는 부분이 없어 적용하지 않았습니다.',
+  'nodeEdit.offsetRefused.keyframes':
+    '“{name}”에 패스 키프레임이 있어 오프셋이 변화를 따라갈 수 없으므로 적용하지 않았습니다.',
+  'nodeEdit.offsetRefused.unreadable':
+    '“{name}”의 패스 데이터를 읽을 수 없어 오프셋을 적용하지 않았습니다.',
+  'props.maskMode': '불투명도 마스크',
+  'props.maskMode.luminance': '휘도',
+  'props.maskMode.alpha': '알파',
 } satisfies Record<EnglishKey, string>

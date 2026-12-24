@@ -782,4 +782,23 @@ export default {
   'code.notApplied': 'لم تُطبَّق التغييرات',
   'code.error': 'لم يتغير شيء: {error}',
   'code.loadFailed': 'تعذّر تحميل محرّر الشفرة. أعد تحميل الصفحة للمحاولة مرة أخرى.',
+  // English until Dot translates them (TODO.md, SVG offset path and opacity masks)
+  'menu.edit.makeMask': 'إنشاء قناع تعتيم',
+  'menu.edit.releaseMask': 'فك قناع التعتيم',
+  'io.lottie.maskIgnored':
+    'أقنعة التعتيم غير مدعومة في مجموعة ميزات Lottie المتاحة، لذا صُدّرت الطبقات المعنية دون أقنعة تعتيم.',
+  'nodeEdit.offset': 'إزاحة المسار',
+  'nodeEdit.offsetDistance': 'الإزاحة',
+  'nodeEdit.offsetJoin': 'الزوايا',
+  'nodeEdit.offsetJoin.round': 'مستديرة',
+  'nodeEdit.offsetJoin.bevel': 'مشطوف',
+  'nodeEdit.offsetJoin.miter': 'حاد',
+  'nodeEdit.offsetMiterLimit': 'حدّ الزاوية الحادة',
+  'nodeEdit.offsetRefused.empty': 'لم تُطبّق الإزاحة: لن يتبقّى شيء من «{name}».',
+  'nodeEdit.offsetRefused.keyframes':
+    'لم تُطبّق الإزاحة: في «{name}» إطارات رئيسية للمسار لا يمكن للإزاحة اتباعها.',
+  'nodeEdit.offsetRefused.unreadable': 'لم تُطبّق الإزاحة: تعذّرت قراءة بيانات مسار «{name}».',
+  'props.maskMode': 'قناع التعتيم',
+  'props.maskMode.luminance': 'اللمعان',
+  'props.maskMode.alpha': 'ألفا',
 } satisfies Record<EnglishKey, string>

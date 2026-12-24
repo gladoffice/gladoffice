@@ -6,9 +6,13 @@
  */
 import { isEndAnchor } from '../engine/path-ops'
 import { parseEditablePath } from '../engine/path-edit'
+import { msg } from '../i18n'
 import type { Project } from '../model/types'
 import type { Editor } from './editor.svelte'
 import { breakPathAt, joinPathEnds, reversePaths, simplifyPaths } from './path-ops'
+import { loadClipper, type Clipper } from '../engine/region'
+import type { OffsetCorners } from '../engine/path-ops'
+import type { OffsetRefusalReason } from '../agent/path-ops'
 
 function run(editor: Editor, label: string, edit: (project: Project) => Project): void {
   const next = edit(editor.document.project)
@@ -27,6 +31,40 @@ export function reverseSelectedPaths(editor: Editor): void {
 
 export function simplifySelectedPaths(editor: Editor): void {
   run(editor, 'Simplify path', (project) => simplifyPaths(project, selectedPaths(editor)))
+}
+
+/**
+ * Offset path on the selected paths as one undo step; the clipper loads on first use. A path
+ * with `pathD` keys, unreadable data or nothing left after the offset refuses the whole
+ * step: the result names the layer and the reason (null when it was applied, or the code did
+ * not load, which a toast says).
+ */
+export async function offsetSelectedPaths(
+  editor: Editor,
+  distance: number,
+  corners: OffsetCorners,
+): Promise<{ name: string; reason: OffsetRefusalReason } | null> {
+  if (!canEditSelectedPaths(editor) || distance === 0) return null
+  let engine: typeof import('../agent/path-ops')
+  let clip: Clipper
+  try {
+    // the offset code is the agent's, which stays out of the editor's first chunk
+    ;[engine, clip] = await Promise.all([import('../agent/path-ops'), loadClipper()])
+  } catch {
+    editor.showToast(msg('boolean.loadFailed'), 'error')
+    return null
+  }
+  // read after the load: the selection may have changed meanwhile
+  const ids = selectedPaths(editor)
+  try {
+    const next = engine.offsetPaths(editor.document.project, ids, distance, clip, corners)
+    run(editor, 'Offset path', () => next)
+    return null
+  } catch (error) {
+    if (!(error instanceof engine.OffsetRefusal)) throw error
+    const name = editor.document.project.nodes[error.nodeId]?.name ?? error.nodeId
+    return { name, reason: error.cause }
+  }
 }
 
 /** The one selected anchor, when it can break its subpath (a closed one, or an inner anchor). */

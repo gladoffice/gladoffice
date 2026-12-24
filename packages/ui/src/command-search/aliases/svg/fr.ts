@@ -14,6 +14,10 @@ export default {
   'svg.edit.ungroup': 'dissocier le groupe, dégrouper, séparer les objets',
   'svg.edit.makeClip': 'masque d’écrêtage, chemin de découpe, découper selon une forme, écrêter',
   'svg.edit.releaseClip': 'libérer le masque d’écrêtage, enlever le masque, retirer la découpe',
+  'svg.edit.makeMask':
+    'masque d’opacité, masque de transparence, fondu, masque de luminance, masque alpha, masque progressif',
+  'svg.edit.releaseMask':
+    'annuler le masque d’opacité, retirer le masque, dissocier le masque, démasquer',
   'svg.edit.bringForward': 'avancer d’un niveau, monter d’un cran, avancer le calque',
   'svg.edit.sendBackward': 'reculer d’un niveau, descendre d’un cran, reculer le calque',
   'svg.edit.bringToFront': 'premier plan, placer devant, mettre par-dessus',

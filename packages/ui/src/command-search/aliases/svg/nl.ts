@@ -14,6 +14,9 @@ export default {
   'svg.edit.ungroup': 'groepering opheffen, groep opheffen, objecten losmaken',
   'svg.edit.makeClip': 'knipmasker maken, bijsnijden op vorm, knippad maken, uitknipmasker',
   'svg.edit.releaseClip': 'knipmasker opheffen, knippad verwijderen, vorm vrijmaken',
+  'svg.edit.makeMask':
+    'transparantiemasker, vervagen, luminantiemasker, alfamasker, zacht masker, zachte randen',
+  'svg.edit.releaseMask': 'dekkingsmasker verwijderen, masker opheffen, maskering verwijderen',
   'svg.edit.bringForward': 'één laag omhoog, één positie naar voren, een niveau hoger',
   'svg.edit.sendBackward': 'één laag omlaag, één positie naar achteren, een niveau lager',
   'svg.edit.bringToFront': 'naar voorgrond, helemaal vooraan, boven alle objecten',

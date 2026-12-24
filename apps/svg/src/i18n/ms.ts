@@ -815,4 +815,24 @@ export default {
   'code.notApplied': 'Belum digunakan',
   'code.error': 'Lukisan tidak berubah: {error}',
   'code.loadFailed': 'Editor kod tidak dapat dimuatkan. Muat semula halaman untuk mencuba lagi.',
+  // English until Dot translates them (TODO.md, SVG offset path and opacity masks)
+  'menu.edit.makeMask': 'Cipta topeng kelegapan',
+  'menu.edit.releaseMask': 'Lepaskan topeng kelegapan',
+  'io.lottie.maskIgnored':
+    'Ciri Lottie yang disokong tidak merangkumi topeng kelegapan. Lapisan dieksport tanpa topeng.',
+  'nodeEdit.offset': 'Ofset laluan',
+  'nodeEdit.offsetDistance': 'Ofset',
+  'nodeEdit.offsetJoin': 'Sudut',
+  'nodeEdit.offsetJoin.round': 'Bulat',
+  'nodeEdit.offsetJoin.bevel': 'Serong',
+  'nodeEdit.offsetJoin.miter': 'Mitre',
+  'nodeEdit.offsetMiterLimit': 'Had mitre',
+  'nodeEdit.offsetRefused.empty': 'Ofset tidak dibuat: tiada bahagian “{name}” akan tinggal.',
+  'nodeEdit.offsetRefused.keyframes':
+    'Ofset tidak dibuat: “{name}” mempunyai bingkai kunci laluan yang tidak dapat diikuti oleh ofset.',
+  'nodeEdit.offsetRefused.unreadable':
+    'Ofset tidak dibuat: data laluan “{name}” tidak dapat dibaca.',
+  'props.maskMode': 'Topeng kelegapan',
+  'props.maskMode.luminance': 'Luminans',
+  'props.maskMode.alpha': 'Alfa',
 } satisfies Record<EnglishKey, string>

@@ -807,4 +807,24 @@ export default {
   'code.notApplied': 'Chưa áp dụng',
   'code.error': 'Bản vẽ không thay đổi: {error}',
   'code.loadFailed': 'Không tải được trình soạn thảo mã. Hãy tải lại trang để thử lại.',
+  // English until Dot translates them (TODO.md, SVG offset path and opacity masks)
+  'menu.edit.makeMask': 'Tạo mặt nạ độ mờ đục',
+  'menu.edit.releaseMask': 'Gỡ mặt nạ độ mờ đục',
+  'io.lottie.maskIgnored':
+    'Tập tính năng Lottie được hỗ trợ không bao gồm mặt nạ độ mờ đục; các lớp được xuất mà không có mặt nạ.',
+  'nodeEdit.offset': 'Tạo đường dẫn lệch',
+  'nodeEdit.offsetDistance': 'Độ lệch',
+  'nodeEdit.offsetJoin': 'Góc',
+  'nodeEdit.offsetJoin.round': 'Tròn',
+  'nodeEdit.offsetJoin.bevel': 'Vát',
+  'nodeEdit.offsetJoin.miter': 'Nhọn',
+  'nodeEdit.offsetMiterLimit': 'Giới hạn góc nhọn',
+  'nodeEdit.offsetRefused.empty': 'Không tạo đường dẫn lệch: “{name}” sẽ không còn phần nào.',
+  'nodeEdit.offsetRefused.keyframes':
+    'Không tạo đường dẫn lệch: “{name}” có keyframe của đường dẫn mà phép dịch biên không thể bám theo.',
+  'nodeEdit.offsetRefused.unreadable':
+    'Không tạo đường dẫn lệch: không đọc được dữ liệu đường dẫn của “{name}”.',
+  'props.maskMode': 'Mặt nạ độ mờ đục',
+  'props.maskMode.luminance': 'Độ chói',
+  'props.maskMode.alpha': 'Alpha',
 } satisfies Record<EnglishKey, string>

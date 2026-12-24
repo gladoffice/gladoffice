@@ -10,6 +10,7 @@ import { displayProjectAt } from '../engine/apply'
 import { pathDataToCubicPaths } from '../engine/path'
 import { shapeToPathData } from '../engine/to-path'
 import { hasBackground } from '../model/background'
+import { drawnChildren, maskLayerOf } from '../model/clip'
 import { matrixForTransform, multiplyMatrices, type Matrix } from '../model/geometry'
 import type { Paint, Project, SceneNode, Stroke, TextNode } from '../model/types'
 import type { TranslationMessage } from '../i18n'
@@ -148,7 +149,10 @@ async function drawNode(
     lib.concatTransformationMatrix(local.a, local.b, local.c, local.d, local.e, local.f),
   )
   if (node.type === 'group') {
-    for (const child of node.children) await drawNode(w, project, child, world, opacity, seen)
+    const masked = maskLayerOf(project, node) !== null
+    if (masked) w.notes.add('keptMarkup')
+    for (const child of masked ? drawnChildren(project, node) : node.children)
+      await drawNode(w, project, child, world, opacity, seen)
   } else if (node.type === 'image') {
     await drawImage(w, node.href, node.width, node.height, node.attrs, opacity)
   } else if (node.type === 'text' && w.text?.outlines?.get(node.id) === undefined) {

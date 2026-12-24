@@ -805,4 +805,24 @@ export default {
   'code.notApplied': 'बदलाव लागू नहीं हुए',
   'code.error': 'कुछ नहीं बदला: {error}',
   'code.loadFailed': 'कोड एडिटर लोड नहीं हो सका। फिर कोशिश करने के लिए पेज रीलोड करें।',
+  // English until Dot translates them (TODO.md, SVG offset path and opacity masks)
+  'menu.edit.makeMask': 'अपारदर्शिता मास्क बनाएँ',
+  'menu.edit.releaseMask': 'अपारदर्शिता मास्क अलग करें',
+  'io.lottie.maskIgnored':
+    'Lottie के समर्थित फ़ीचरों में अपारदर्शिता मास्क शामिल नहीं हैं। उनकी लेयर बिना मास्क के निर्यात की गईं।',
+  'nodeEdit.offset': 'पाथ ऑफ़सेट करें',
+  'nodeEdit.offsetDistance': 'ऑफ़सेट',
+  'nodeEdit.offsetJoin': 'कोने',
+  'nodeEdit.offsetJoin.round': 'गोल',
+  'nodeEdit.offsetJoin.bevel': 'बेवल',
+  'nodeEdit.offsetJoin.miter': 'माइटर',
+  'nodeEdit.offsetMiterLimit': 'माइटर की सीमा',
+  'nodeEdit.offsetRefused.empty': 'ऑफ़सेट नहीं किया गया: “{name}” का कुछ भी नहीं बचेगा।',
+  'nodeEdit.offsetRefused.keyframes':
+    'ऑफ़सेट नहीं किया गया: “{name}” में पाथ के कीफ़्रेम हैं, जिनका ऑफ़सेट अनुसरण नहीं कर सकता।',
+  'nodeEdit.offsetRefused.unreadable':
+    'ऑफ़सेट नहीं किया गया: “{name}” का पाथ डेटा पढ़ा नहीं जा सका।',
+  'props.maskMode': 'अपारदर्शिता मास्क',
+  'props.maskMode.luminance': 'ल्यूमिनेंस',
+  'props.maskMode.alpha': 'ऐल्फ़ा',
 } satisfies Record<EnglishKey, string>

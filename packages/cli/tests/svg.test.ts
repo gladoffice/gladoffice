@@ -492,8 +492,8 @@ describe('svg command', () => {
     // 25,375 together; 27,280 with the parity ops (applyMotion, setSwatch, importLottie,
     // transform's anchor, the Trace image dialog's settings; 2026-12-07); 27,631 with
     // applyMotion's blending fields (svg-asset-library.md, 10, Blending); 28,101 with
-    // setEasing (the curve editor's op)
-    expect(total).toBeLessThan(28_200)
+    // setEasing (the curve editor's op), mask, releaseMask, setMaskMode and offsetPath's corners
+    expect(total).toBeLessThan(29_200)
     const json = await cli(['guide', 'svg', '--json'], dir)
     expect(json.json().detail.domain).toBe('svg')
     expect(json.json().detail.fingerprint).toMatch(/^[0-9a-f]{12}$/)

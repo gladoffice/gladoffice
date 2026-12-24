@@ -5,6 +5,7 @@
  */
 import { clampBlur, isBlendMode, normalizeShadow } from '../model/effects'
 import { isMarkerKind, MARKER_ATTRIBUTE } from '../model/markers'
+import { isMaskMode, type MaskMode } from '../model/clip'
 import type { DropShadow, SceneNode } from '../model/types'
 import { isSvgElement } from './svg-preserve'
 import { parseColor, URL_REFERENCE, type ImportContext } from './svg-import-style'
@@ -201,6 +202,61 @@ export function mapImportedClips(
       context.nodes[nodeId] = next
     }
     taken.add(clipPath)
+  }
+  context.definitions = context.definitions.filter((definition) => !taken.has(definition))
+}
+
+const MASK_ATTRIBUTES = new Set(['id', 'mask-type', 'style', 'maskUnits', 'maskContentUnits'])
+
+/** A `<mask>`'s mode when the model can hold it (default region and units), else null. */
+function maskMode(mask: Element): MaskMode | null {
+  if (!isSvgElement(mask, 'mask') || !only(mask, MASK_ATTRIBUTES)) return null
+  if ((mask.getAttribute('maskUnits') ?? 'objectBoundingBox') !== 'objectBoundingBox') return null
+  if ((mask.getAttribute('maskContentUnits') ?? 'userSpaceOnUse') !== 'userSpaceOnUse') return null
+  const style = mask.getAttribute('style')
+  const declared = style?.match(/^\s*mask-type\s*:\s*(alpha|luminance)\s*;?\s*$/)?.[1]
+  if (style && !declared) return null
+  const mode = declared ?? mask.getAttribute('mask-type') ?? 'luminance'
+  return mask.children.length > 0 && isMaskMode(mode) ? mode : null
+}
+
+/**
+ * Turns a `<g mask="url(#id)">` whose `<mask>` has the default region and units into a masked
+ * group with the mask's content on top, one layer or a group of them (docs/spec/svg-effects.md,
+ * Opacity masks); the `<mask>` then leaves the definitions. The content is imported as any
+ * layer. Only a mask with that one reference: a copy for each of many groups would let a small
+ * file grow without a limit.
+ */
+export function* mapImportedMasks(
+  context: ImportContext,
+  importLayer: (element: Element) => Generator<void, string | null>,
+): Generator<void, void> {
+  const masks = new Map<string, Element>()
+  for (const definition of context.definitions) {
+    const id = definition.getAttribute('id')
+    if (id && maskMode(definition)) masks.set(id, definition)
+  }
+  if (masks.size === 0) return
+  const root = context.preservation.root
+  const taken = new Set<Element>()
+  for (const [nodeId, node] of Object.entries(context.nodes)) {
+    const id = node.attrs?.mask?.trim().match(URL_REFERENCE)?.[1]
+    const mask = id ? masks.get(id) : undefined
+    // a clipping group's top layer is its shape, so its mask stays an attribute
+    if (node.type !== 'group' || node.clip || !id || !mask) continue
+    if (referenceCount(root, id) !== 1) continue
+    const content = mask.ownerDocument.createElementNS(mask.namespaceURI, 'g')
+    for (const child of Array.from(mask.children)) content.append(child.cloneNode(true))
+    const layerId = yield* importLayer(
+      content.children.length === 1 ? content.firstElementChild! : content,
+    )
+    if (!layerId) continue
+    const { mask: _mask, ...attrs } = node.attrs!
+    const next = { ...node, children: [...node.children, layerId], mask: maskMode(mask)! }
+    if (Object.keys(attrs).length > 0) next.attrs = attrs
+    else delete next.attrs
+    context.nodes[nodeId] = next
+    taken.add(mask)
   }
   context.definitions = context.definitions.filter((definition) => !taken.has(definition))
 }

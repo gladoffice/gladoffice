@@ -816,4 +816,24 @@ export default {
   'code.error': 'Niets gewijzigd: {error}',
   'code.loadFailed':
     'De code-editor kon niet worden geladen. Laad de pagina opnieuw om het nogmaals te proberen.',
+  // English until Dot translates them (TODO.md, SVG offset path and opacity masks)
+  'menu.edit.makeMask': 'Dekkingsmasker maken',
+  'menu.edit.releaseMask': 'Dekkingsmasker opheffen',
+  'io.lottie.maskIgnored':
+    'Deze Lottie-export ondersteunt geen dekkingsmaskers. De lagen zijn zonder masker geëxporteerd.',
+  'nodeEdit.offset': 'Verschoven pad maken',
+  'nodeEdit.offsetDistance': 'Verschuiving',
+  'nodeEdit.offsetJoin': 'Hoeken',
+  'nodeEdit.offsetJoin.round': 'Rond',
+  'nodeEdit.offsetJoin.bevel': 'Afgeschuind',
+  'nodeEdit.offsetJoin.miter': 'Punt',
+  'nodeEdit.offsetMiterLimit': 'Puntlimiet',
+  'nodeEdit.offsetRefused.empty': 'Niet verschoven: van ‘{name}’ zou niets overblijven.',
+  'nodeEdit.offsetRefused.keyframes':
+    'Niet verschoven: ‘{name}’ bevat sleutelframes voor het pad die bij een verschuiving niet gevolgd kunnen worden.',
+  'nodeEdit.offsetRefused.unreadable':
+    'Niet verschoven: de padgegevens van ‘{name}’ kunnen niet worden gelezen.',
+  'props.maskMode': 'Dekkingsmasker',
+  'props.maskMode.luminance': 'Luminantie',
+  'props.maskMode.alpha': 'Alfa',
 } satisfies Record<EnglishKey, string>

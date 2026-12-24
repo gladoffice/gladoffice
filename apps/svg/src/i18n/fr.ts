@@ -824,4 +824,24 @@ export default {
   'code.notApplied': 'Modifications non appliquées',
   'code.error': 'Dessin inchangé : {error}',
   'code.loadFailed': 'Impossible de charger l’éditeur de code. Rechargez la page pour réessayer.',
+  // English until Dot translates them (TODO.md, SVG offset path and opacity masks)
+  'menu.edit.makeMask': 'Créer un masque d’opacité',
+  'menu.edit.releaseMask': 'Annuler le masque d’opacité',
+  'io.lottie.maskIgnored':
+    'Les masques d’opacité ne sont pas pris en charge par le sous-ensemble Lottie. Les calques concernés ont été exportés sans masque.',
+  'nodeEdit.offset': 'Décaler le tracé',
+  'nodeEdit.offsetDistance': 'Décalage',
+  'nodeEdit.offsetJoin': 'Jointures',
+  'nodeEdit.offsetJoin.round': 'Arrondie',
+  'nodeEdit.offsetJoin.bevel': 'Biseautée',
+  'nodeEdit.offsetJoin.miter': 'Angle vif',
+  'nodeEdit.offsetMiterLimit': 'Limite de l’angle vif',
+  'nodeEdit.offsetRefused.empty': 'Décalage impossible : il ne resterait rien de « {name} ».',
+  'nodeEdit.offsetRefused.keyframes':
+    'Décalage impossible : « {name} » contient des images clés de tracé que le décalage ne peut pas suivre.',
+  'nodeEdit.offsetRefused.unreadable':
+    'Décalage impossible : les données de tracé de « {name} » sont illisibles.',
+  'props.maskMode': 'Masque d’opacité',
+  'props.maskMode.luminance': 'Luminance',
+  'props.maskMode.alpha': 'Alpha',
 } satisfies Record<EnglishKey, string>

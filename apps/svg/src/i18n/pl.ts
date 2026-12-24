@@ -821,4 +821,24 @@ export default {
   'code.notApplied': 'Nie zastosowano',
   'code.error': 'Nic się nie zmieniło: {error}',
   'code.loadFailed': 'Nie udało się wczytać edytora kodu. Odśwież stronę, aby spróbować ponownie.',
+  // English until Dot translates them (TODO.md, SVG offset path and opacity masks)
+  'menu.edit.makeMask': 'Utwórz maskę krycia',
+  'menu.edit.releaseMask': 'Usuń maskę krycia',
+  'io.lottie.maskIgnored':
+    'Używany podzbiór funkcji Lottie nie obsługuje masek krycia. Warstwy zapisano bez masek.',
+  'nodeEdit.offset': 'Przesunięcie ścieżki',
+  'nodeEdit.offsetDistance': 'Przesunięcie',
+  'nodeEdit.offsetJoin': 'Narożniki',
+  'nodeEdit.offsetJoin.round': 'Okrągłe',
+  'nodeEdit.offsetJoin.bevel': 'Ścięte',
+  'nodeEdit.offsetJoin.miter': 'Ostre',
+  'nodeEdit.offsetMiterLimit': 'Limit ostrych narożników',
+  'nodeEdit.offsetRefused.empty': 'Nie przesunięto: z elementu „{name}” nic by nie pozostało.',
+  'nodeEdit.offsetRefused.keyframes':
+    'Nie przesunięto: „{name}” ma klatki kluczowe ścieżki, których nie da się uwzględnić przy przesunięciu.',
+  'nodeEdit.offsetRefused.unreadable':
+    'Nie przesunięto: nie można odczytać danych ścieżki „{name}”.',
+  'props.maskMode': 'Maska krycia',
+  'props.maskMode.luminance': 'Luminancja',
+  'props.maskMode.alpha': 'Alfa',
 } satisfies Record<EnglishKey, string>

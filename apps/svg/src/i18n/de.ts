@@ -829,4 +829,24 @@ export default {
   'code.error': 'Nichts geändert: {error}',
   'code.loadFailed':
     'Der Code-Editor konnte nicht geladen werden. Lade die Seite neu, um es noch einmal zu versuchen.',
+  // English until Dot translates them (TODO.md, SVG offset path and opacity masks)
+  'menu.edit.makeMask': 'Deckkraftmaske erstellen',
+  'menu.edit.releaseMask': 'Deckkraftmaske lösen',
+  'io.lottie.maskIgnored':
+    'Der unterstützte Lottie-Funktionsumfang umfasst keine Deckkraftmasken. Die betroffenen Ebenen wurden ohne Masken exportiert.',
+  'nodeEdit.offset': 'Pfad versetzen',
+  'nodeEdit.offsetDistance': 'Versatz',
+  'nodeEdit.offsetJoin': 'Ecken',
+  'nodeEdit.offsetJoin.round': 'Rund',
+  'nodeEdit.offsetJoin.bevel': 'Abgeflacht',
+  'nodeEdit.offsetJoin.miter': 'Spitz',
+  'nodeEdit.offsetMiterLimit': 'Grenze für spitze Ecken',
+  'nodeEdit.offsetRefused.empty': 'Nicht versetzt: Von „{name}“ würde nichts übrig bleiben.',
+  'nodeEdit.offsetRefused.keyframes':
+    'Nicht versetzt: „{name}“ hat Pfad-Keyframes, denen ein Versatz nicht folgen kann.',
+  'nodeEdit.offsetRefused.unreadable':
+    'Nicht versetzt: Die Pfaddaten von „{name}“ sind nicht lesbar.',
+  'props.maskMode': 'Deckkraftmaske',
+  'props.maskMode.luminance': 'Luminanz',
+  'props.maskMode.alpha': 'Alpha',
 } satisfies Record<EnglishKey, string>

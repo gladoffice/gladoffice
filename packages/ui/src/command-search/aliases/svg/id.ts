@@ -15,6 +15,9 @@ export default {
   'svg.edit.makeClip':
     'masker potong, pangkas sesuai bentuk, jalur pemotong, clipping mask, clipPath',
   'svg.edit.releaseClip': 'lepas masker potong, batalkan potongan, hapus jalur pemotong, unclip',
+  'svg.edit.makeMask':
+    'masker transparansi, pudarkan, masker luminans, masker alfa, masker lembut, tepi lembut',
+  'svg.edit.releaseMask': 'hapus masker opasitas, lepas masker, hilangkan masker',
   'svg.edit.bringForward':
     'majukan satu tingkat, naikkan satu lapisan, geser satu lapisan ke depan',
   'svg.edit.sendBackward':

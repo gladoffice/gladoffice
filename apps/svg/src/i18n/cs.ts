@@ -808,4 +808,23 @@ export default {
   'code.notApplied': 'Nepoužito',
   'code.error': 'Nic se nezměnilo: {error}',
   'code.loadFailed': 'Editor kódu se nepodařilo načíst. Obnovte stránku a zkuste to znovu.',
+  // English until Dot translates them (TODO.md, SVG offset path and opacity masks)
+  'menu.edit.makeMask': 'Vytvořit masku neprůhlednosti',
+  'menu.edit.releaseMask': 'Zrušit masku neprůhlednosti',
+  'io.lottie.maskIgnored':
+    'Podporovaná podmnožina formátu Lottie neumožňuje masky neprůhlednosti. Vrstvy byly uloženy bez masek.',
+  'nodeEdit.offset': 'Odsadit cestu',
+  'nodeEdit.offsetDistance': 'Odsazení',
+  'nodeEdit.offsetJoin': 'Rohy',
+  'nodeEdit.offsetJoin.round': 'Kulaté',
+  'nodeEdit.offsetJoin.bevel': 'Zkosené',
+  'nodeEdit.offsetJoin.miter': 'Ostré',
+  'nodeEdit.offsetMiterLimit': 'Limit ostrých rohů',
+  'nodeEdit.offsetRefused.empty': 'Odsazení se neprovedlo: z prvku „{name}“ by nic nezbylo.',
+  'nodeEdit.offsetRefused.keyframes':
+    'Odsazení se neprovedlo: klíčové snímky cesty „{name}“ nelze při odsazení zachovat.',
+  'nodeEdit.offsetRefused.unreadable': 'Odsazení se neprovedlo: data cesty „{name}“ nelze přečíst.',
+  'props.maskMode': 'Maska neprůhlednosti',
+  'props.maskMode.luminance': 'Jas',
+  'props.maskMode.alpha': 'Alfa',
 } satisfies Record<EnglishKey, string>

@@ -776,4 +776,23 @@ export default {
   'code.notApplied': 'ยังไม่ได้ใช้',
   'code.error': 'รูปวาดไม่เปลี่ยนแปลง: {error}',
   'code.loadFailed': 'โหลดตัวแก้ไขโค้ดไม่ได้ โหลดหน้านี้ใหม่เพื่อลองอีกครั้ง',
+  // English until Dot translates them (TODO.md, SVG offset path and opacity masks)
+  'menu.edit.makeMask': 'สร้างมาสก์ความทึบ',
+  'menu.edit.releaseMask': 'ยกเลิกมาสก์ความทึบ',
+  'io.lottie.maskIgnored':
+    'ชุดฟังก์ชัน Lottie ที่ใช้อยู่ไม่รองรับมาสก์ความทึบ จึงส่งออกเลเยอร์เหล่านั้นโดยไม่มีมาสก์',
+  'nodeEdit.offset': 'เลื่อนขอบพาธ',
+  'nodeEdit.offsetDistance': 'ระยะเลื่อน',
+  'nodeEdit.offsetJoin': 'มุม',
+  'nodeEdit.offsetJoin.round': 'มน',
+  'nodeEdit.offsetJoin.bevel': 'ตัดมุม',
+  'nodeEdit.offsetJoin.miter': 'แหลม',
+  'nodeEdit.offsetMiterLimit': 'ขีดจำกัดมุมแหลม',
+  'nodeEdit.offsetRefused.empty': 'ไม่ได้เลื่อนขอบพาธ: “{name}” จะไม่เหลือส่วนใดเลย',
+  'nodeEdit.offsetRefused.keyframes':
+    'ไม่ได้เลื่อนขอบพาธ: “{name}” มีคีย์เฟรมของพาธที่การเลื่อนขอบทำตามไม่ได้',
+  'nodeEdit.offsetRefused.unreadable': 'ไม่ได้เลื่อนขอบพาธ: อ่านข้อมูลพาธของ “{name}” ไม่ได้',
+  'props.maskMode': 'มาสก์ความทึบ',
+  'props.maskMode.luminance': 'ความส่องสว่าง',
+  'props.maskMode.alpha': 'อัลฟา',
 } satisfies Record<EnglishKey, string>

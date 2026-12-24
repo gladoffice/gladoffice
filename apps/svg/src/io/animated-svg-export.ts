@@ -40,6 +40,7 @@ import {
   formatSvgNumber,
   serializeAttributes,
   serializeClipDefinitions,
+  serializeMaskDefinitions,
   serializeFilterDefinitions,
   serializeMarkerDefinitions,
   serializeGradientDefinitions,
@@ -807,7 +808,7 @@ export function exportAnimatedSvg(
   const css = [...styleRules, ...keyframeRules].join('\n')
   const escapedCss = css.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
   const style = escapedCss ? `<style>${escapedCss}</style>` : ''
-  const gradients = `${serializeGradientDefinitions(context)}${serializeFilterDefinitions(context)}${serializeClipDefinitions(context)}${serializeMarkerDefinitions(context)}`
+  const gradients = `${serializeGradientDefinitions(context)}${serializeFilterDefinitions(context)}${serializeClipDefinitions(context)}${serializeMaskDefinitions(context, (id) => renderNode(id, context, animatedNodes, boneGroups, new Set()))}${serializeMarkerDefinitions(context)}`
   const content = project.rootIds
     .map((id) => renderNode(id, context, animatedNodes, boneGroups, new Set()))
     .join('')

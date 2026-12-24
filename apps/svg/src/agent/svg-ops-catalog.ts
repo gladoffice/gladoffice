@@ -456,6 +456,30 @@ export const OPS = {
     fields: { id: ref('clipping group') },
     required: ['id'],
   },
+  mask: {
+    group: 'shapes',
+    note: 'Make an opacity mask: the top-most layer is not drawn and masks the others by its luminance (white shows, black hides) or alpha',
+    fields: {
+      ids: refs('layer', 2),
+      id: newId,
+      name: text('the group name'),
+      mode: { enum: ['luminance', 'alpha'], description: 'default luminance' },
+    },
+    required: ['ids'],
+    examples: ['{"op":"mask","ids":["photo","fade"],"mode":"luminance"}'],
+  },
+  releaseMask: {
+    group: 'shapes',
+    note: 'Release an opacity mask: it stays a group and draws its mask layer again',
+    fields: { id: ref('masked group') },
+    required: ['id'],
+  },
+  setMaskMode: {
+    group: 'shapes',
+    note: 'Set a masked group’s mode: luminance (white shows, black hides) or alpha (the mask’s opacity)',
+    fields: { id: ref('masked group'), mode: { enum: ['luminance', 'alpha'] } },
+    required: ['id', 'mode'],
+  },
   moveInto: {
     group: 'shapes',
     note: 'Move layers into a group (or to the top level with null), keeping how they look',
@@ -610,10 +634,18 @@ export const OPS = {
   },
   offsetPath: {
     group: 'path',
-    note: 'Grow paths’ filled area by distance px (negative shrinks), round corners; curves are flattened within 0.1 px',
+    note: 'Grow paths’ filled area by distance px (negative shrinks), round, bevel or miter corners; curves are flattened within 0.1 px',
     fields: {
       ids: refs('path'),
       distance: num('px, own units', { minimum: -1000, maximum: 1000 }),
+      join: { enum: ['round', 'bevel', 'miter'], description: 'corner style; default round' },
+      miterLimit: num(
+        'miter corners longer than this many times the distance are bevelled; default 4',
+        {
+          minimum: 1,
+          maximum: 100,
+        },
+      ),
     },
     required: ['ids', 'distance'],
     examples: ['{"op":"offsetPath","ids":["logo"],"distance":4}'],

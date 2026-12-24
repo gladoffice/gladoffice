@@ -808,4 +808,25 @@ export default {
   'code.error': 'Ничего не изменилось: {error}',
   'code.loadFailed':
     'Не удалось загрузить редактор кода. Чтобы повторить попытку, обновите страницу.',
+  // English until Dot translates them (TODO.md, SVG offset path and opacity masks)
+  'menu.edit.makeMask': 'Создать маску непрозрачности',
+  'menu.edit.releaseMask': 'Снять маску непрозрачности',
+  'io.lottie.maskIgnored':
+    'В доступном подмножестве Lottie нет поддержки масок непрозрачности. Слои сохранены без масок.',
+  'nodeEdit.offset': 'Смещение контура',
+  'nodeEdit.offsetDistance': 'Смещение',
+  'nodeEdit.offsetJoin': 'Углы',
+  'nodeEdit.offsetJoin.round': 'Скруглённые',
+  'nodeEdit.offsetJoin.bevel': 'Срезанные',
+  'nodeEdit.offsetJoin.miter': 'Острые',
+  'nodeEdit.offsetMiterLimit': 'Предел длины острого угла',
+  'nodeEdit.offsetRefused.empty':
+    'Смещение не выполнено: от объекта «{name}» ничего не осталось бы.',
+  'nodeEdit.offsetRefused.keyframes':
+    'Смещение не выполнено: у контура «{name}» есть ключевые кадры, которые нельзя учесть при смещении.',
+  'nodeEdit.offsetRefused.unreadable':
+    'Смещение не выполнено: не удалось прочитать данные контура «{name}».',
+  'props.maskMode': 'Маска непрозрачности',
+  'props.maskMode.luminance': 'Яркость',
+  'props.maskMode.alpha': 'Альфа',
 } satisfies Record<EnglishKey, string>

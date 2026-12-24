@@ -770,4 +770,23 @@ export default {
   'code.notApplied': 'השינויים לא הוחלו',
   'code.error': 'דבר לא השתנה: {error}',
   'code.loadFailed': 'לא ניתן היה לטעון את עורך הקוד. יש לטעון את הדף מחדש כדי לנסות שוב.',
+  // English until Dot translates them (TODO.md, SVG offset path and opacity masks)
+  'menu.edit.makeMask': 'יצירת מסכת אטימות',
+  'menu.edit.releaseMask': 'שחרור מסכת אטימות',
+  'io.lottie.maskIgnored':
+    'מסכות אטימות אינן נתמכות במימוש החלקי של Lottie; השכבות שלהן יוצאו ללא מסכה.',
+  'nodeEdit.offset': 'היסט נתיב',
+  'nodeEdit.offsetDistance': 'היסט',
+  'nodeEdit.offsetJoin': 'פינות',
+  'nodeEdit.offsetJoin.round': 'מעוגל',
+  'nodeEdit.offsetJoin.bevel': 'קטום',
+  'nodeEdit.offsetJoin.miter': 'מחודד',
+  'nodeEdit.offsetMiterLimit': 'מגבלת חוד הפינה',
+  'nodeEdit.offsetRefused.empty': 'ההיסט לא בוצע: לא יישאר דבר מ-״{name}״.',
+  'nodeEdit.offsetRefused.keyframes':
+    'ההיסט לא בוצע: ל-״{name}״ יש פריימי מפתח של הנתיב, וההיסט אינו יכול לעקוב אחריהם.',
+  'nodeEdit.offsetRefused.unreadable': 'ההיסט לא בוצע: לא ניתן לקרוא את נתוני הנתיב של ״{name}״.',
+  'props.maskMode': 'מסכת אטימות',
+  'props.maskMode.luminance': 'לומיננס',
+  'props.maskMode.alpha': 'אלפא',
 } satisfies Record<EnglishKey, string>

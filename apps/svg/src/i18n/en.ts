@@ -17,6 +17,8 @@ export const en = {
   'menu.edit.ungroup': 'Ungroup',
   'menu.edit.makeClip': 'Make Clipping Mask',
   'menu.edit.releaseClip': 'Release Clipping Mask',
+  'menu.edit.makeMask': 'Make Opacity Mask',
+  'menu.edit.releaseMask': 'Release Opacity Mask',
   'menu.edit.convertToPath': 'Convert to Path',
   'menu.edit.traceImage': 'Trace image…',
   'menu.edit.reversePath': 'Reverse Path Direction',
@@ -201,6 +203,20 @@ export const en = {
   'nodeEdit.breakHint': 'Select one point inside a path, or any point of a closed path',
   'nodeEdit.join': 'Join end points',
   'nodeEdit.joinHint': 'Select two end points of open paths in one layer',
+  'nodeEdit.offset': 'Offset path',
+  'nodeEdit.offsetDistance': 'Offset',
+  'nodeEdit.offsetJoin': 'Corners',
+  'nodeEdit.offsetJoin.round': 'Round',
+  'nodeEdit.offsetJoin.bevel': 'Bevel',
+  'nodeEdit.offsetJoin.miter': 'Miter',
+  'nodeEdit.offsetMiterLimit': 'Miter limit',
+  'nodeEdit.offsetRefused.empty': 'Not offset: nothing of “{name}” would be left.',
+  'nodeEdit.offsetRefused.keyframes':
+    'Not offset: “{name}” has path keyframes, which an offset cannot follow.',
+  'nodeEdit.offsetRefused.unreadable': 'Not offset: the path data of “{name}” cannot be read.',
+  'props.maskMode': 'Opacity mask',
+  'props.maskMode.luminance': 'Luminance',
+  'props.maskMode.alpha': 'Alpha',
   'nodeEdit.openPath': 'Open path',
   'nodeEdit.keyframeSkipped': '1 keyframe has a different path structure and was not changed',
   'nodeEdit.keyframesSkipped':
@@ -642,6 +658,8 @@ export const en = {
     'Blur and drop shadow are not supported by the Lottie subset and were left out.',
   'io.lottie.clipIgnored':
     'Clipping groups are not supported by the Lottie subset; their layers were written unclipped.',
+  'io.lottie.maskIgnored':
+    'Opacity masks are not supported by the Lottie subset; their layers were written unmasked.',
   'io.lottie.blendIgnored': 'Blend modes are not supported by the Lottie subset and were left out.',
   'io.lottie.markersIgnored':
     'Line end markers are not supported by the Lottie subset and were left out.',

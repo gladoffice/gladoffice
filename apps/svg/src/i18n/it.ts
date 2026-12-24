@@ -820,4 +820,24 @@ export default {
   'code.notApplied': 'Modifiche non applicate',
   'code.error': 'Nessuna modifica: {error}',
   'code.loadFailed': 'Impossibile caricare l’editor di codice. Ricarica la pagina per riprovare.',
+  // English until Dot translates them (TODO.md, SVG offset path and opacity masks)
+  'menu.edit.makeMask': 'Crea maschera di opacità',
+  'menu.edit.releaseMask': 'Rilascia maschera di opacità',
+  'io.lottie.maskIgnored':
+    'Le maschere di opacità non rientrano nelle funzioni Lottie supportate: i livelli sono stati esportati senza maschera.',
+  'nodeEdit.offset': 'Crea tracciato con offset',
+  'nodeEdit.offsetDistance': 'Offset',
+  'nodeEdit.offsetJoin': 'Angoli',
+  'nodeEdit.offsetJoin.round': 'Arrotondato',
+  'nodeEdit.offsetJoin.bevel': 'Smussato',
+  'nodeEdit.offsetJoin.miter': 'Vivo',
+  'nodeEdit.offsetMiterLimit': 'Limite spigolo vivo',
+  'nodeEdit.offsetRefused.empty': 'Offset non applicato: non rimarrebbe nulla di «{name}».',
+  'nodeEdit.offsetRefused.keyframes':
+    'Offset non applicato: «{name}» ha fotogrammi chiave del tracciato che l’offset non può seguire.',
+  'nodeEdit.offsetRefused.unreadable':
+    'Offset non applicato: impossibile leggere i dati del tracciato di «{name}».',
+  'props.maskMode': 'Maschera di opacità',
+  'props.maskMode.luminance': 'Luminanza',
+  'props.maskMode.alpha': 'Alfa',
 } satisfies Record<EnglishKey, string>

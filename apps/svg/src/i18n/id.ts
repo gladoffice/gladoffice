@@ -806,4 +806,25 @@ export default {
   'code.notApplied': 'Belum diterapkan',
   'code.error': 'Gambar tidak berubah: {error}',
   'code.loadFailed': 'Editor kode tidak dapat dimuat. Muat ulang halaman untuk mencoba lagi.',
+  // English until Dot translates them (TODO.md, SVG offset path and opacity masks)
+  'menu.edit.makeMask': 'Buat masker opasitas',
+  'menu.edit.releaseMask': 'Lepaskan masker opasitas',
+  'io.lottie.maskIgnored':
+    'Masker opasitas tidak didukung oleh subset Lottie; lapisannya diekspor tanpa masker.',
+  'nodeEdit.offset': 'Geser batas path',
+  'nodeEdit.offsetDistance': 'Pergeseran',
+  'nodeEdit.offsetJoin': 'Sudut',
+  'nodeEdit.offsetJoin.round': 'Bulat',
+  'nodeEdit.offsetJoin.bevel': 'Serong',
+  'nodeEdit.offsetJoin.miter': 'Siku',
+  'nodeEdit.offsetMiterLimit': 'Batas sudut siku',
+  'nodeEdit.offsetRefused.empty':
+    'Batas path tidak digeser: tidak ada bagian “{name}” yang akan tersisa.',
+  'nodeEdit.offsetRefused.keyframes':
+    'Batas path tidak digeser: “{name}” memiliki keyframe path yang tidak dapat diikuti oleh hasil pergeseran.',
+  'nodeEdit.offsetRefused.unreadable':
+    'Batas path tidak digeser: data path “{name}” tidak dapat dibaca.',
+  'props.maskMode': 'Masker opasitas',
+  'props.maskMode.luminance': 'Luminans',
+  'props.maskMode.alpha': 'Alfa',
 } satisfies Record<EnglishKey, string>

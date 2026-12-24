@@ -187,6 +187,9 @@ export function editorControlChunk(path: string): string | undefined {
     )
   )
     return 'EasingEditor'
+  // SVG Vector's Offset path joins the shape combining (svg-effects.md, Path operations).
+  if (/\/apps\/svg\/src\/agent\/(?:boolean|path-ops|path-offset)\.ts(?:\?|$)/.test(path))
+    return 'boolean'
   // The canvas's right-click layer menu joins the Layers panel's chunk, which shows it too.
   if (
     /\/apps\/svg\/src\/components\/LayersPanel\/(?:LayersPanel|LayerContextMenu)\.svelte(?:\?|$)/.test(

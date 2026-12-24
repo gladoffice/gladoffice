@@ -12,6 +12,7 @@ import {
   createText,
 } from '../model/factories'
 import type { Project, SceneNode } from '../model/types'
+import { MakeMaskCommand } from '../store/clip-actions'
 import { exportPdf } from './pdf-export'
 
 function projectOf(nodes: SceneNode[], overrides: Partial<Project> = {}): Project {
@@ -226,5 +227,21 @@ describe('exportPdf', () => {
       'export.pdf.pictures',
     ])
     expect(streams(result.bytes)).toMatch(/\/Subtype\s*\/Image/)
+  })
+
+  it('the PDF export leaves the mask layer out and says so', async () => {
+    const photo = createRect({ id: 'photo', width: 10, height: 10 })
+    const fade = createRect({ id: 'fade', width: 20, height: 20 })
+    const project = projectOf([photo, fade])
+    const masked = MakeMaskCommand(
+      ['photo', 'fade'],
+      createGroup({ id: 'm', name: 'Mask group' }),
+      'alpha',
+    ).apply(project)
+    const result = await exportPdf(masked)
+    expect(result.notices.map((notice) => notice.key)).toEqual(['export.pdf.keptMarkup'])
+    const alone = await exportPdf(projectOf([photo]))
+    const curves = (bytes: Uint8Array) => streams(bytes).match(/ [cl]\n/g)!.length
+    expect(curves(result.bytes)).toBe(curves(alone.bytes))
   })
 })

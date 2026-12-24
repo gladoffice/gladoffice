@@ -18,7 +18,7 @@ import {
   createRect,
   createText,
 } from '../model/factories'
-import { clipRefusal } from '../model/clip'
+import { clipRefusal, isMaskMode, maskRefusal } from '../model/clip'
 import { takesMarkers } from '../model/markers'
 import { clampBlur, DEFAULT_SHADOW, normalizeShadow } from '../model/effects'
 import { findParentId } from '../model/geometry'
@@ -40,7 +40,13 @@ import type {
 } from '../model/types'
 import { forAll, SetNodePropsCommand, type NodePropsPatch } from '../store/commands'
 import { AddSnapshotCommand, cloneSnapshot, collectSubtrees } from '../store/editor-actions'
-import { MakeClipCommand, ReleaseClipCommand } from '../store/clip-actions'
+import {
+  MakeClipCommand,
+  MakeMaskCommand,
+  ReleaseClipCommand,
+  ReleaseMaskCommand,
+  SetMaskModeCommand,
+} from '../store/clip-actions'
 import { ConvertToPathCommand } from '../store/path-commands'
 import { SetProjectTimingCommand } from '../store/project-commands'
 import {
@@ -63,6 +69,7 @@ import { arcOf } from './arc-op'
 import { anchored, ASSET_APPLY } from './asset-ops'
 import { BOOLEAN_MODES, booleanShapes, type Clipper } from './boolean'
 import { breakPathOp, joinPathOp, offsetPaths, reversePathsOp, simplifyPathsOp } from './path-ops'
+import { OFFSET_JOINS, type OffsetJoin } from '../engine/path-ops'
 import { shapeFromOp, updateShape, type ShapeKit } from './shape-ops'
 import { BONE_PROPERTIES, type SvgOpName } from './svg-ops-catalog'
 import { setInfo } from './info-op'
@@ -708,6 +715,33 @@ export const APPLY = {
     if (!group.clip) throw new OpError(`"${group.id}" is no clipping group`)
     return ReleaseClipCommand(group.id).apply(project)
   },
+  mask(project, op, context) {
+    nodesOf(project, ids(op))
+    const refusal = maskRefusal(project, ids(op))
+    if (refusal) throw new OpError(refusal)
+    const mode = s(op, 'mode') ?? 'luminance'
+    if (!isMaskMode(mode)) throw new OpError(`mode must be luminance or alpha, not "${mode}"`)
+    const id = freshId(project, op.id, 'mask')
+    const next = MakeMaskCommand(
+      ids(op),
+      createGroup({ id, name: s(op, 'name') ?? 'Mask group' }),
+      mode,
+    ).apply(project)
+    context.created.push(id)
+    return unchanged(project, next, 'these layers cannot be grouped (a group with its own layer?)')
+  },
+  releaseMask(project, op) {
+    const group = groupOf(project, s(op, 'id')!)
+    if (!group.mask) throw new OpError(`"${group.id}" is no masked group`)
+    return ReleaseMaskCommand(group.id).apply(project)
+  },
+  setMaskMode(project, op) {
+    const group = groupOf(project, s(op, 'id')!)
+    if (!group.mask) throw new OpError(`"${group.id}" is no masked group`)
+    const mode = s(op, 'mode')
+    if (!isMaskMode(mode)) throw new OpError(`mode must be luminance or alpha, not "${mode}"`)
+    return SetMaskModeCommand([group.id], mode).apply(project)
+  },
   ungroup(project, op) {
     const group = groupOf(project, s(op, 'id')!)
     return UngroupCommand(group.id).apply(project)
@@ -815,7 +849,13 @@ export const APPLY = {
     joinPathOp(project, s(op, 'id')!, op.from as AnchorRef, op.to as AnchorRef),
   offsetPath(project, op, context) {
     if (!context.clip) throw new OpError('offsetPath needs the async batch runner')
-    return offsetPaths(project, ids(op), n(op, 'distance')!, context.clip)
+    const join = (s(op, 'join') ?? 'round') as OffsetJoin
+    if (!OFFSET_JOINS.includes(join))
+      throw new OpError(`join must be round, bevel or miter, not "${join}"`)
+    return offsetPaths(project, ids(op), n(op, 'distance')!, context.clip, {
+      join,
+      miterLimit: n(op, 'miterLimit'),
+    })
   },
   traceImage: traceImageOp,
   boolean(project, op, context) {

@@ -801,4 +801,25 @@ export default {
   'code.error': '変更されていません：{error}',
   'code.loadFailed':
     'コードエディターを読み込めませんでした。ページを再読み込みして、もう一度お試しください。',
+  // English until Dot translates them (TODO.md, SVG offset path and opacity masks)
+  'menu.edit.makeMask': '不透明度マスクを作成',
+  'menu.edit.releaseMask': '不透明度マスクを解除',
+  'io.lottie.maskIgnored':
+    'このLottie出力は不透明度マスクに対応していないため、該当するレイヤーをマスクなしで書き出しました。',
+  'nodeEdit.offset': 'パスのオフセット',
+  'nodeEdit.offsetDistance': 'オフセット',
+  'nodeEdit.offsetJoin': '角',
+  'nodeEdit.offsetJoin.round': 'ラウンド',
+  'nodeEdit.offsetJoin.bevel': 'ベベル',
+  'nodeEdit.offsetJoin.miter': 'マイター',
+  'nodeEdit.offsetMiterLimit': 'マイター制限',
+  'nodeEdit.offsetRefused.empty':
+    '「{name}」はオフセットすると何も残らないため、オフセットしませんでした。',
+  'nodeEdit.offsetRefused.keyframes':
+    '「{name}」にはパスのキーフレームがあり、オフセットではその変化に追従できないため、オフセットしませんでした。',
+  'nodeEdit.offsetRefused.unreadable':
+    '「{name}」のパスデータを読み込めないため、オフセットしませんでした。',
+  'props.maskMode': '不透明度マスク',
+  'props.maskMode.luminance': '輝度',
+  'props.maskMode.alpha': 'アルファ',
 } satisfies Record<EnglishKey, string>
