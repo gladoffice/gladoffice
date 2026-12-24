@@ -8,7 +8,7 @@
   import { viewStore, MARKUP_TOOLS, type AnnotTool } from '@/app/stores/viewStore';
   import { annotationActions, hexToRgb } from '@/app/annotations/annotationActions';
   import { protectActions } from '@/app/protect/protectActions';
-  import { holdsHidden } from '@/engine/pdfium/text';
+  import { isScan } from '@/engine/pdfium/scan';
   import { showToast } from '@gladoffice/ui/toast-bus';
   import { capturePdfAgentSelection } from '../ai/pdf-agent-entry';
   import PdfSelectionAiHost from '../ai/PdfSelectionAiHost.svelte';
@@ -171,8 +171,7 @@
       const quads = selectionRects(captured, pageIndex, sel.start, sel.count);
       annotationStore.getState().setTextSelection(null);
       rects = [];
-      if (holdsHidden(captured, pageIndex, sel.start, sel.count))
-        showToast(t('protect.redactScan'), 'error');
+      if (isScan(captured, pageIndex)) showToast(t('protect.redactScan'), 'error');
       else void protectActions.markText(pageIndex, quads);
       return;
     }

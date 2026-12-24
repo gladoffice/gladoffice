@@ -378,12 +378,16 @@ command line (pdf-agent.md).
   - **A hidden text layer never tells where the printed letters are, so nothing is placed or kept by it** (review, 2026-12-24).
     A scan's recognized text lies only roughly over its print, by as much as a letter or a line in the layers that real programs write.
     Three designs that derived the place of the print from it each left a part of a redacted word readable, and nothing in the file could tell when.
-    - Hidden is every letter that does not surely print itself (`hiddenLetters`): what draws it leaves no ink (an invisible
-      mode, a font without outlines, no opacity, clipped away), or its middle lies under a picture that is drawn later. In doubt it is
-      hidden. Text drawn visibly over a picture is ordinary text.
-    - A text mark takes ordinary text only. Mark text over any hidden letter makes no mark and says that the page is a scan and an area must be
-      drawn over the words; `pdf_redact_text` refuses such a phrase, names it and its page, and changes nothing.
-    - An area mark covers exactly the area. A marked page that holds any hidden letter becomes a picture, so its whole layer goes.
+    - A letter is hidden when the page drawn without its text looks the same at that letter, whatever the reason. A page is a scan when
+      a hidden letter lies on a picture, drawn before or after it (`isScan`, `scan.ts`). Only pages with a letter on a picture are drawn for this.
+    - A scan takes area marks only. Mark text anywhere on it makes no mark and says that an area must be drawn over the words;
+      `pdf_redact_text` refuses a phrase on it, names it and its page, and changes nothing.
+    - An area mark covers exactly the area. A marked scan becomes a picture, so its whole layer goes.
+    - Hidden letters beside a picture (chart or cell text cut off at an edge, white text) are ordinary text: they go where a mark touches them.
+    - A layer at about 0.2 opacity counts as visible.
+    - A scan that is drawn as a tiling pattern is not seen as a picture.
+  - All phrases of one request are marked before any is applied, as the page of the first can become a picture without text; when one is refused,
+    nothing is changed.
   - Letters are read from the drawing (`readLetters`), never from an `/ActualText`, as PDFium puts all the words of one where the
     first text it stands for is.
   - **A form field or note goes whole** when a mark touches it, or when it holds the marked words as whole words, on any page
@@ -472,8 +476,8 @@ is left, whatever it touches, and no other page changes`, for every kind of cont
   not, protected and with an older revision; (`apps/pdf/tests/engine/redaction-shared.test.ts`): `a redaction
 changes nothing on another page`, for each thing pages can share; (`apps/pdf/tests/engine/redaction-picture.test.ts`): the
   picture of a page (rotation, crop box, links); (`apps/pdf/tests/engine/redaction-letters.test.ts`): the words found under a mark;
-  (`apps/pdf/tests/engine/redaction-scan.test.ts`): `a phrase in hidden text is refused` and `an area on a scan covers
-exactly the area and leaves no hidden text`, for every kind of layer; command line
+  (`apps/pdf/tests/engine/redaction-scan.test.ts`): `a phrase on a scan is refused` and `an area on a scan covers
+exactly the area and leaves no hidden text`, for every kind of layer, and `is not a scan, and takes several phrases at once`; command line
   (`apps/pdf/tests/app/pdf-headless-redact.test.ts`): `pdf apply refuses metadata removal on a
 signed source`, `pdf apply refuses an area outside the visible page`; assistant
   (`apps/pdf/tests/app/pdf-agent-redaction-area.test.ts`): `PDF agent refuses metadata removal

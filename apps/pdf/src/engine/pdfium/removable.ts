@@ -11,6 +11,7 @@ import type { Rect } from './links';
 import { readF32, withAlloc } from './memory';
 import { generateContent, objectBounds } from './objects';
 import { compose, IDENTITY, matrix, placed, type Matrix } from './page-images';
+import { isScan } from './scan';
 import { FPDF_PAGEOBJ_FORM, FPDF_PAGEOBJ_PATH, FPDF_PAGEOBJ_TEXT, readLetters } from './text';
 
 /** Text render modes from this one on add the text to the clip. */
@@ -90,7 +91,7 @@ export function removablePages(
       m.FPDFTextObj_GetTextRenderMode(object) >= FIRST_CLIPPING_MODE;
     if (objects.some(clips)) continue;
     // which words of a hidden layer stand for the print under a mark cannot be told: all go
-    if (readLetters(doc, index).some(({ hidden }) => hidden)) continue;
+    if (isScan(doc, index)) continue;
     const others = objects.filter((object) => !touches(doc, object, rects));
     off.set(index, others);
     switchObjects(doc, others, false);

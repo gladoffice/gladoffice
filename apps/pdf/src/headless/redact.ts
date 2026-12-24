@@ -5,7 +5,7 @@
  * pdf_redact_text and pdf_redact_area mark and apply in one step, as in the app;
  * pdf_redactions_apply applies the Redact marks already saved in the file. All three refuse
  * a signed source, and text redaction reopens its result to check that nothing outside the
- * phrase moved (redactExactText).
+ * phrases moved (redactExactTexts).
  */
 import { PdfError } from '../engine/errors';
 import type { JpegEncoder } from '../engine/pdfium/compress';
@@ -22,7 +22,7 @@ import {
 } from '../engine/pdfium/redact';
 import { picturesNote, removedNote, type Redacted } from '../engine/pdfium/text-places';
 import { canModifyDocument, userPermissions } from '../engine/pdfium/security';
-import { redactExactText } from '../engine/pdfdoc/page-tools-redaction';
+import { redactExactTexts } from '../engine/pdfdoc/page-tools-redaction';
 import { isSigned } from '../app/document/saveDocument';
 import { PENDING_MARKS, SIGNED_REDACTION } from '../app/ai/redaction-tools';
 
@@ -89,20 +89,15 @@ export const REDACTION_EXECUTORS: Record<string, Run> = {
       refuse('give page and find, or targets');
     if (input.targets && (input.page !== undefined || input.find !== undefined))
       refuse('give page and find, or targets, not both');
-    let bytes = state.doc.save();
-    const pictures = new Set<number>();
-    const removed = new Set<string | number>();
-    for (const target of targets) {
-      const page = pageIndex(target.page!, state.doc);
-      const done = await redactExactText(bytes, page, target.find!, env.password, env.encodeJpeg);
-      bytes = done.bytes;
-      if (done.picture) pictures.add(page);
-      for (const what of done.removed) removed.add(what);
-    }
-    tell(out, [...pictures], [...removed]);
-    for (const target of targets) state.redacted.add(target.find!);
+    const texts = targets.map(({ page, find }) => ({
+      index: pageIndex(page!, state.doc),
+      find: find!,
+    }));
+    const done = await redactExactTexts(state.doc.save(), texts, env.password, env.encodeJpeg);
+    tell(out, done.pictures, done.removed);
+    for (const { find } of texts) state.redacted.add(find);
     state.doc.dispose();
-    state.doc = await PdfDocument.open(bytes, env.password);
+    state.doc = await PdfDocument.open(done.bytes, env.password);
     state.edited = true;
     return `redacted ${plural(targets.length, 'phrase')}`;
   },

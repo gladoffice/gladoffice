@@ -6,7 +6,8 @@ import './helpers/pdfium';
 import { addInvisibleText } from '@/engine/ocr/textLayer';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { renderPage } from '@/engine/pdfium/render';
-import { extractPageText, holdsHidden, readLetters } from '@/engine/pdfium/text';
+import { isScan } from '@/engine/pdfium/scan';
+import { extractPageText } from '@/engine/pdfium/text';
 import { applyPdfOps } from '@/headless/apply';
 import { buildClassicPdf, streamBody } from './text/pdfFixtures';
 
@@ -15,16 +16,27 @@ const words = (mode: number, more = '', size = 16) =>
   `${more} BT ${mode} Tr /F1 ${size} Tf 40 200 Td (Mister Smithson 1984) Tj ET`;
 const EMPTY_GLYPHS = `/Type3 /FontBBox [0 0 500 1000] /FontMatrix [0.001 0 0 0.001 0 0] /CharProcs << /g 8 0 R >> /Encoding << /Differences [32 ${'/g '.repeat(95)}] >> /FirstChar 32 /LastChar 126 /Widths [${'500 '.repeat(95)}] /Resources << >> /ToUnicode 9 0 R`;
 
-function page(content: string, font = '/Type1 /BaseFont /Helvetica'): Uint8Array {
+function page(content: string, font = HELVETICA, more = ''): Uint8Array {
   const resources =
-    '/Font << /F1 6 0 R /F2 10 0 R >> /ExtGState << /Clear << /ca 0 >> >> /XObject << /Im 5 0 R /Fm 7 0 R /Small 11 0 R >>';
+    '/Font << /F1 6 0 R /F2 10 0 R >> /ExtGState << /Clear << /ca 0 >> /Faint << /ca 0.2 >> >> /Properties << /Off 12 0 R >> /XObject << /Im 5 0 R /Fm 7 0 R /Small 11 0 R /ScanForm 13 0 R >>';
   return buildClassicPdf(
     [
-      { num: 1, body: '<< /Type /Catalog /Pages 2 0 R >>' },
+      {
+        num: 1,
+        body: '<< /Type /Catalog /Pages 2 0 R /OCProperties << /OCGs [12 0 R] /D << /OFF [12 0 R] >> >> >>',
+      },
+      { num: 12, body: '<< /Type /OCG /Name (Off) >>' },
+      {
+        num: 13,
+        body: streamBody(
+          '/Type /XObject /Subtype /Form /BBox [0 0 300 300] /Resources << /XObject << /Im 5 0 R >> >>',
+          SCAN,
+        ),
+      },
       { num: 2, body: '<< /Type /Pages /Kids [3 0 R] /Count 1 /MediaBox [0 0 300 300] >>' },
       {
         num: 3,
-        body: `<< /Type /Page /Parent 2 0 R /Contents 4 0 R /Resources << ${resources} >> >>`,
+        body: `<< /Type /Page /Parent 2 0 R /Contents 4 0 R ${more} /Resources << ${resources} >> >>`,
       },
       { num: 4, body: streamBody('', content) },
       {
@@ -75,6 +87,12 @@ async function recognized(text: string): Promise<Uint8Array> {
   return out;
 }
 
+// light grey: in a result only the boxes are black, and the edges of letters drawn anew change little
+const VISIBLE = '0.65 g BT 0 Tr /F2 12 Tf 40 30 Td (Seen by Quigley today) Tj ET';
+const SCAN_OF_ITS_END = 'q 60 0 0 40 130 190 cm /Im Do Q';
+const INLINE = 'q 300 0 0 300 0 0 cm BI /W 1 /H 1 /CS /G /BPC 8 ID \xc0 EI Q';
+const HELVETICA = '/Type1 /BaseFont /Helvetica';
+
 const LAYERS: [string, () => Uint8Array | Promise<Uint8Array>, string?][] = [
   ['our own', () => recognized('Mister Smithson 1984')],
   ['our own, Chinese', () => recognized('合同 王小明 1984'), '王小明'],
@@ -85,25 +103,91 @@ const LAYERS: [string, () => Uint8Array | Promise<Uint8Array>, string?][] = [
   ['no outlines, turned', () => page(`${SCAN} q 0 1 -1 0 300 0 cm ${words(0)} Q`, EMPTY_GLYPHS)],
   ['no outlines, under the scan', () => page(`${words(0)} ${SCAN}`, EMPTY_GLYPHS)],
   ['a visible font under the scan', () => page(`${words(0, '', 11)} ${SCAN}`)],
+  ['under a scan in a form', () => page(`${words(0, '', 11)} /ScanForm Do`)],
+  ['a layer that is off', () => page(`${SCAN} /OC /Off BDC ${words(0)} EMC`)],
+  ['under an inline picture', () => page(`${words(0)} ${INLINE}`)],
+  ['the colour of the scan', () => page(`${SCAN} ${words(0, '0.753 g')}`)],
+  ['a part of the phrase', () => page(`${SCAN} ${words(0, '0.65 g')} ${SCAN_OF_ITS_END}`)],
+  ['beside visible text', () => page(`${SCAN} ${words(3)} ${VISIBLE}`)],
+  ['beside visible text, that chosen', () => page(`${SCAN} ${words(3)} ${VISIBLE}`), 'Quigley'],
 ];
 
 const apply = (bytes: Uint8Array, op: Record<string, unknown>) =>
   applyPdfOps(bytes, [op], { readFile: () => new Uint8Array() });
 
-it.each(LAYERS)('a phrase in hidden text is refused: %s', async (_, make, find = 'Smithson') => {
+it.each(LAYERS)('a phrase on a scan is refused: %s', async (_, make, find = 'Smithson') => {
   const bytes = await make();
   const done = await apply(bytes, { op: 'pdf_redact_text', page: 1, find });
   expect(done).toMatchObject({
     ok: false,
     failure: {
-      error: expect.stringMatching(new RegExp(`"${find}" .* page 1, a scan.*pdf_redact_area`)),
+      error: expect.stringMatching(
+        new RegExp(`"${find}" .* page 1 is hidden or lies under a picture.*pdf_redact_area`),
+      ),
     },
   });
-  const doc = await PdfDocument.open(bytes);
-  // what Mark text asks
-  const at = extractPageText(doc, 0).indexOf(find);
-  expect(holdsHidden(doc, 0, at, find.length)).toBe(true);
+});
+
+const CLIPPED = `q 0 0 9 9 re W n ${words(0)} Q`;
+it.each([
+  ['text on a picture', `${SCAN} ${VISIBLE}`],
+  [
+    'text on a picture, in a scaled form too',
+    `${SCAN} ${VISIBLE} q 300 0 0 300 100 200 cm /Small Do Q`,
+  ],
+  ['text on a picture of a turned page', `${SCAN} ${VISIBLE}`, '/Rotate 90'],
+  ['text on a picture of a cropped page', `${SCAN} ${VISIBLE}`, '/CropBox [20 10 280 290]'],
+  [
+    'text under a white rectangle beside no picture',
+    `${VISIBLE} ${words(0)} 1 g 0 150 300 99 re f`,
+  ],
+  ['white text beside no picture', `${VISIBLE} ${words(0, '1 g')}`],
+  ['faint text on a picture', `${SCAN} ${VISIBLE} ${words(0, '0 g /Faint gs')}`],
+  ['a picture on a layer that is off', `${VISIBLE} /OC /Off BDC ${SCAN} EMC`],
+  ['a picture clipped to a corner', `${VISIBLE} q 200 200 50 50 re W n ${SCAN} Q`],
+  ['clipped text beside no picture', `${VISIBLE} ${CLIPPED}`],
+  ['invisible text beside a picture', `q 50 0 0 50 200 20 cm /Im Do Q ${VISIBLE} ${words(3)}`],
+])('is not a scan, and takes several phrases at once: %s', async (_, content, more = '') => {
+  const bytes = page(content, HELVETICA, more);
+  const source = await PdfDocument.open(bytes);
+  expect(isScan(source, 0)).toBe(false);
+  source.dispose();
+  const targets = ['Seen', 'Quigley'].map((find) => ({ page: 1, find }));
+  const done = await apply(bytes, { op: 'pdf_redact_text', targets });
+  if (!done.ok) throw new Error(done.failure.error);
+  const doc = await PdfDocument.open(done.bytes!);
+  const text = extractPageText(doc, 0);
+  expect(text).not.toMatch(/Seen|Quigley/);
+  if (done.warnings.length)
+    expect([text, done.warnings]).toMatchObject(['', [{ code: 'redacted_page_became_picture' }]]);
+  else expect(text).toContain('today');
   doc.dispose();
+});
+
+it('text cut off beside no picture stays when a mark does not touch it, and goes where one does', async () => {
+  const bytes = page(`${VISIBLE} ${CLIPPED}`);
+  for (const [find, stays] of [
+    ['Quigley', 'Smithson'],
+    ['Smithson', 'Quigley'],
+  ] as const) {
+    const done = await apply(bytes, { op: 'pdf_redact_text', page: 1, find });
+    if (!done.ok) throw new Error(done.failure.error);
+    expect(done.warnings).toEqual([]);
+    const doc = await PdfDocument.open(done.bytes!);
+    expect(extractPageText(doc, 0)).toContain(stays);
+    expect(extractPageText(doc, 0)).not.toContain(find);
+    doc.dispose();
+  }
+});
+
+it('of several phrases nothing is written when one is refused', async () => {
+  const targets = ['Quigley', 'Nobody'].map((find) => ({ page: 1, find }));
+  const done = await apply(page(VISIBLE), { op: 'pdf_redact_text', targets });
+  expect(done).toMatchObject({
+    ok: false,
+    failure: { error: expect.stringContaining('"Nobody"') },
+  });
+  expect(done).not.toHaveProperty('bytes');
 });
 
 const AREA = { left: 100, bottom: 190, right: 180, top: 220 };
@@ -158,24 +242,6 @@ it.each(LAYERS)(
     });
   },
 );
-
-it('a phrase in ordinary text beside a scan is redacted, and the hidden text of the page goes', async () => {
-  const visible = 'BT 0 Tr /F2 12 Tf 40 30 Td (Seen by Quigley today) Tj ET';
-  const bytes = page(`${SCAN} ${words(3)} ${visible}`);
-  const done = await apply(bytes, { op: 'pdf_redact_text', page: 1, find: 'Quigley' });
-  if (!done.ok) throw new Error(done.failure.error);
-  expect(done.warnings).toMatchObject([{ code: 'redacted_page_became_picture' }]);
-  const doc = await PdfDocument.open(done.bytes!);
-  expect(extractPageText(doc, 0)).toBe('');
-  doc.dispose();
-});
-
-it('text drawn visibly over a picture, in a scaled form too, is not hidden', async () => {
-  const doc = await PdfDocument.open(page(`${SCAN} ${words(0)} q 300 0 0 300 0 0 cm /Small Do Q`));
-  expect(extractPageText(doc, 0)).toContain('Tiny');
-  expect(readLetters(doc, 0).filter(({ hidden }) => hidden)).toEqual([]);
-  doc.dispose();
-});
 
 it('an area on a scan still looks for the words under it in the rest of the file', async () => {
   const bytes = page(`${SCAN} ${words(3)}`);

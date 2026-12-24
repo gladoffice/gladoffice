@@ -68,7 +68,7 @@ it.each([false, true])(
       rect: { left: 50, bottom: 200, right: 200, top: 230 },
     });
     markTextRedaction(doc, 0, characterQuads(doc, 'True'));
-    await applyRedactions(doc, explicit ? { phrase: 'True' } : {});
+    await applyRedactions(doc, explicit ? { phrases: ['True'] } : {});
     expect(await contents(doc)).toEqual(['Keep this note']);
     const reopened = await PdfDocument.open(doc.save());
     expect(readFields(reopened, 0)).toEqual([

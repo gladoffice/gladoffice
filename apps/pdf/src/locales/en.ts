@@ -668,7 +668,7 @@ export const en = {
   'protect.redactTextHint': 'Drag across text to mark it for redaction.',
   'protect.redactAreaHint': 'Drag a box to mark an area for redaction.',
   'protect.redactScan':
-    'This page is a scan, and its text does not show where the words are printed. Use Mark area and draw a box over them.',
+    'Text on this page is hidden or lies under a picture, so Mark text cannot be used here. Use Mark area and draw a box over the words.',
   'signatures.none': 'This document has no digital signatures.',
   'signatures.status.valid': 'Signature valid',
   'signatures.status.modified': 'Document changed after signing',

@@ -108,7 +108,7 @@ interface ApplyOptions {
   /** Replace each affected page's content with a flattened image (safest). */
   rasterizePages?: boolean;
   /** The very words that were chosen; without them, the text under the marks. */
-  phrase?: string;
+  phrases?: string[];
   /** Stores the pages that JPEGs filled, a scan or a photo; where it cannot, they are PNG. */
   encodeJpeg?: JpegEncoder;
 }
@@ -325,7 +325,7 @@ export async function applyRedactions(doc: PdfDocument, opts: ApplyOptions = {})
   }
   const applied: Applied = { pages: [...regions.keys()], pictures: [], removed: [] };
   if (!regions.size) return applied;
-  const terms = opts.phrase ? new Set([opts.phrase]) : selectedSensitiveTerms(doc, regions);
+  const terms = opts.phrases ? new Set(opts.phrases) : selectedSensitiveTerms(doc, regions);
   const removable = opts.rasterizePages
     ? new Map<number, number[]>()
     : removablePages(doc, regions);

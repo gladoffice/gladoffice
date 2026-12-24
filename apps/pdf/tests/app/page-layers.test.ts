@@ -188,7 +188,7 @@ it('PDF Mark text over the hidden text of a scan marks nothing and asks for an a
   pointer(layer, 'pointermove', 160, 92);
   pointer(layer, 'pointerup', 160, 92);
   expect(toasts).toMatchObject([
-    { text: expect.stringMatching(/^This page is a scan.*Use Mark area/), kind: 'error' },
+    { text: expect.stringMatching(/hidden or lies under a picture.*Use Mark area/), kind: 'error' },
   ]);
   expect(readAnnotations(documentStore.getState().doc!, 0)).toEqual([]);
 });
