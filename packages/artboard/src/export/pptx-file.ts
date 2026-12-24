@@ -17,14 +17,24 @@ export type Picture = { bytes: Uint8Array; ext: string } | null
 let pictures = new Map<string, Promise<Picture>>()
 
 /**
- * A deck as PowerPoint, its pictures from the document itself (nothing is fetched). A
+ * A deck as a new PowerPoint file, its slides of one size that PowerPoint takes
+ * (`pptxDocument`), its pictures from the document itself (nothing is fetched). A
  * shader background goes as its still frame, rendered here in the browser
  * (docs/spec/motion.md, 9.14). No picture keeps its camera data (office-hidden-data.md).
  */
 export async function toPptx(source: ArtboardDocument) {
-  const [{ exportPptx, exportLosses }, { withShaderStills }, { inlineBlobImages, upright }] =
-    await Promise.all([pptx(), import('../animation/shader-still'), import('./picture-metadata')])
-  const doc = await inlineBlobImages(source)
+  const [
+    { exportPptx, exportLosses },
+    { withShaderStills },
+    { inlineBlobImages, upright },
+    { pptxDocument },
+  ] = await Promise.all([
+    pptx(),
+    import('../animation/shader-still'),
+    import('./picture-metadata'),
+    import('./pptx-pages'),
+  ])
+  const doc = await inlineBlobImages(pptxDocument(source))
   const previous = pictures
   pictures = new Map()
   // a fly-through: each slide's still and the transition that maps, and what it loses

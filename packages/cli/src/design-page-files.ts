@@ -16,7 +16,6 @@ import {
   svgExport,
 } from '@gladoffice/artboard/export/dialog-exports'
 import { exportRemotion } from '@gladoffice/artboard/export/remotion/index'
-import { pptxDocument } from '@gladoffice/artboard/export/pptx-pages'
 import { toPptx } from '@gladoffice/artboard/export/pptx-file'
 import { resolveKind } from '@gladoffice/artboard/export/html/kind'
 import { useArtboardCss } from './design-page-css'
@@ -72,7 +71,7 @@ async function exportPictures(
 async function exportPptxFile(doc: ArtboardDocument) {
   begin()
   exportProgress(0, 1)
-  const { bytes, skipped, lost, effects, flyThroughLosses } = await toPptx(pptxDocument(doc))
+  const { bytes, skipped, lost, effects, flyThroughLosses } = await toPptx(doc)
   exportProgress(1, 1)
   return {
     bytes: keepExport(bytes),

@@ -612,7 +612,8 @@ As built (2026-11-12):
 - A presentation has one slide size: Design → PowerPoint gives every slide the first
   page's size, and a page of another height is fitted to it with the layout-aware resize
   (`pptxDocument`, `packages/artboard/src/export/pptx-pages.ts`, which also scales a
-  design's px to PowerPoint's). PowerPoint is offered
+  design's px to PowerPoint's, and one outside its 1 to 56 inches into them; `toPptx` calls it
+  for every new file). PowerPoint is offered
   for designs (not websites and apps) when the host can write it, as for decks.
 - Word is offered for designs (not decks, websites and apps); see
   [design-docx-export.md](design-docx-export.md), Status.

@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
 import { scaleTable } from './table'
-import type { ArtboardDocument, CanvasElement, LineElement, Page } from '../types'
+import {
+  CHART_STYLE_RANGES,
+  type ArtboardDocument,
+  type CanvasElement,
+  type LineElement,
+  type Page,
+} from '../types'
 import { elementAabb } from './geometry'
 import { uid } from './id'
 import { copyId } from './sample'
@@ -30,8 +36,12 @@ import { rekeyFlyThrough } from '../fly-through/sanitize'
 const SPAN = 0.9
 const CENTER_TOLERANCE = 0.04
 
-/** Scale everything an element draws (type, text margins, strokes, radii, shadows) by s. */
+/** Scale everything an element draws (type, text margins, strokes, radii, effects) by s. */
 export function scaleInternals(el: CanvasElement, s: number) {
+  if ('glow' in el && el.glow) el.glow = { ...el.glow, size: el.glow.size * s }
+  if ('softEdge' in el && el.softEdge) el.softEdge *= s
+  if ('reflection' in el && el.reflection)
+    el.reflection = { ...el.reflection, distance: el.reflection.distance * s }
   if ('shadow' in el && el.shadow) {
     el.shadow = {
       ...el.shadow,
@@ -45,6 +55,7 @@ export function scaleInternals(el: CanvasElement, s: number) {
       el.fontSize = Math.max(4, round2(el.fontSize * s))
       scaleRunSizes(el, s, 4)
       if (el.strokeWidth) el.strokeWidth *= s
+      if (el.columnGap) el.columnGap *= s
       if (el.insets)
         el.insets = {
           l: el.insets.l * s,
@@ -55,7 +66,22 @@ export function scaleInternals(el: CanvasElement, s: number) {
       break
     case 'shape':
       el.strokeWidth *= s
+      if (el.bevel)
+        el.bevel = { ...el.bevel, width: el.bevel.width * s, height: el.bevel.height * s }
       break
+    case 'chart': {
+      // a chart left at its size keeps its default type and lines unsaid
+      if (s === 1) break
+      const within = ([min, max]: readonly [number, number], px: number) =>
+        Math.min(max, Math.max(min, round2(px * s)))
+      const { fontSize, lineWidth } = CHART_STYLE_RANGES
+      el.chart = {
+        ...el.chart,
+        fontSize: within(fontSize, el.chart.fontSize ?? 20),
+        lineWidth: within(lineWidth, el.chart.lineWidth ?? 3),
+      }
+      break
+    }
     case 'form':
       el.fontSize = Math.max(4, round2(el.fontSize * s))
       el.strokeWidth *= s

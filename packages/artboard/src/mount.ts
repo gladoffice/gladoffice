@@ -894,8 +894,7 @@ export async function mountEditor(
         ).exportHandouts(doc, { label: (n) => t('Slide {n}', { n }), onProgress })
         file = `${name}-handouts.docx`
       } else if (format === 'pptx' && toPptx && toSlides(doc)) {
-        const { pptxDocument } = await import('./export/pptx-pages')
-        const { bytes } = await toPptx(pptxDocument(doc))
+        const { bytes } = await toPptx(doc)
         blob = new Blob([bytes.slice()], { type: PPTX_MIME })
       } else if (format === 'docx' && kind === 'design') {
         // the document's fonts first (docs/spec/design-docx-export.md)

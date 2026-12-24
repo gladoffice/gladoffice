@@ -71,6 +71,53 @@ describe('Design → PowerPoint', () => {
     ])
   })
 
+  // PowerPoint's slides are 1 to 56 inches a side
+  it('a design too small or too large for a PowerPoint slide is scaled whole into its limits', async () => {
+    const banner = { ...createDocument({ width: 728, height: 90 }), kind: 'design' as const }
+    banner.guides = [{ orient: 'h', pos: 45 }]
+    banner.pages[0]!.elements = [
+      createText({ text: 'Sale', fontSize: 15, x: 91, y: 45, width: 300 }),
+      createShape({
+        ...{ x: 364, y: 45, width: 182, height: 30, stroke: '#112233', strokeWidth: 3 },
+        shadow: { x: 3, y: 0, blur: 6, color: '#000000' },
+        glow: { color: '#ff0000', size: 6 },
+      }),
+    ]
+    // 0.94 in high: 16/15 of its inches, 10,160 EMU a px
+    const { bytes } = await exportPptx(pptxDocument(banner))
+    expect(slideSize(bytes)).toEqual([728 * 10160, 914400])
+    const slide = strFromU8(unzipSync(bytes)['ppt/slides/slide1.xml']!)
+    expect(slide).toMatch(/sz="1200"/)
+    expect(slide).toContain(`<a:off x="${364 * 10160}" y="${45 * 10160}"/>`)
+    expect(slide).toContain(`<a:ln w="${3 * 10160}"`)
+    expect(slide).toContain(`blurRad="${6 * 10160}" dist="${3 * 10160}"`)
+    expect(slide).toContain(`<a:glow rad="${6 * 10160}"`)
+    const back = (await importPptx(bytes)).doc
+    expect(back.guides).toEqual([{ orient: 'h', pos: 72 }])
+
+    // a strip of 83 in is 56 in, and as narrow in proportion
+    const strip = { ...createDocument({ width: 800, height: 8000 }), kind: 'design' as const }
+    const long = await exportPptx(pptxDocument(strip))
+    expect(slideSize(long.bytes)).toEqual([5.6 * 914400, 56 * 914400])
+  })
+
+  it('a deck out of the limits is scaled with its masters, layouts and comments', () => {
+    const deck = { ...createDocument({ width: 720, height: 72 }), kind: 'deck' as const }
+    const shape = () => createShape({ x: 36, y: 18, width: 72, height: 36 })
+    deck.masters = [
+      { id: 'm', name: 'Master', kind: 'master', page: { ...createPage(), elements: [shape()] } },
+    ]
+    const box = { role: 'title' as const, x: 36, y: 18, width: 72, height: 36, fontSize: 20 }
+    deck.layouts = [{ id: 'l', name: 'Title', placeholders: [box] }]
+    deck.pages[0]!.comments = [{ id: 'c', author: 'Ann', text: 'Hi', at: '', x: 36, y: 18 }]
+    const twice = pptxDocument(deck)
+    expect(twice).toMatchObject({ width: 1440, height: 144 })
+    const placed = { x: 72, y: 36, width: 144, height: 72 }
+    expect(twice.masters![0]!.page.elements[0]).toMatchObject(placed)
+    expect(twice.layouts![0]!.placeholders[0]).toMatchObject({ ...placed, fontSize: 40 })
+    expect(twice.pages[0]!.comments![0]).toMatchObject({ x: 72, y: 36 })
+  })
+
   it('a deck keeps 6350 EMU a px, and its px through PowerPoint and back', async () => {
     const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
     doc.pages[0]!.elements = [createShape({ x: 100, y: 200, width: 300, height: 150 })]

@@ -353,9 +353,7 @@
       const pageIndex = currentIndex
       if (format === 'pptx') {
         if (!config.toPptx) return
-        // one slide size: a design's pages of other heights fit the first page's
-        const { pptxDocument } = await import('../../export/pptx-pages')
-        const { bytes, skipped, effects, flyThroughLosses } = await config.toPptx(pptxDocument(doc))
+        const { bytes, skipped, effects, flyThroughLosses } = await config.toPptx(doc)
         saved = await save(
           new Blob([bytes.slice()], {
             type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
