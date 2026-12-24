@@ -8,7 +8,7 @@ import { homeReady } from './desktop-helpers'
 import { launchApp } from './electron'
 
 const PNG =
-  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
 
 const openNew = async (page: Page, action: string, kind: 'design' | 'sheets' | 'svg') => {
   await homeReady(page)
@@ -76,7 +76,12 @@ test('SVG Vector’s Edit › Paste places the picture another program copied', 
     const { page, app } = launched
     const svg = await openNew(page, 'New SVG Vector', 'svg')
     await app.evaluate(
-      ({ clipboard, nativeImage }, png) => clipboard.writeImage(nativeImage.createFromDataURL(png)),
+      ({ clipboard, ClipboardItem }, png) =>
+        clipboard.write([
+          new ClipboardItem({
+            'image/png': new Blob([Buffer.from(png, 'base64')], { type: 'image/png' }),
+          }),
+        ]),
       PNG,
     )
     const layers = svg.locator('.layer-row')
