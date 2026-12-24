@@ -4,6 +4,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, isAbsolute, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { cutText } from '@gladoffice/platform/cut-text'
 import { ensureDom } from '../dom'
 import { isAllowed, type PathContext } from '../fs'
 import type { Warning } from '../result'
@@ -28,16 +29,30 @@ interface MarkdownImageSource {
   ctx: PathContext
 }
 
+export const picturesDropped = (sources: string[]): Warning => ({
+  code: 'pictures_dropped',
+  message: `${sources.length} picture(s) could not be read and are left out with their alt text: ${sources
+    .slice(0, 3)
+    .map((src) => cutText(src, 200))
+    .join(', ')}${sources.length > 3 ? ', …' : ''}`,
+  suggestion: 'put the pictures next to the source file',
+})
+
 export async function markdownToDocx(
   markdown: string,
   images?: MarkdownImageSource,
   warn?: (warning: Warning) => void,
   diagrams = diagramSession(),
 ): Promise<Uint8Array> {
+  const dropped: string[] = []
+  const load = async (src: string) => {
+    const found = await loadLocalImage(src, images).catch(() => null)
+    if (!found) dropped.push(src || '(no source)')
+    return found
+  }
   try {
-    const bytes = await (
-      await pipeline()
-    ).markdownToDocx(markdown, async (src) => loadLocalImage(src, images), diagrams.draw)
+    const bytes = await (await pipeline()).markdownToDocx(markdown, load, diagrams.draw)
+    if (dropped.length) warn?.(picturesDropped(dropped))
     const { fences, drawn, reason } = diagrams.report()
     if (fences > drawn)
       warn?.({
@@ -91,8 +106,10 @@ async function loadLocalImage(src: string, images?: MarkdownImageSource) {
   } catch {
     // a literal % in the file name is not an escape; the raw spelling is tried
   }
+  // a Mac writes names with their accents apart (NFD), which a copied folder or text keeps;
   // only candidates inside the roots are looked at: nothing outside them is probed
   const path = candidates
+    .flatMap((c) => [c, c.normalize('NFC'), c.normalize('NFD')])
     .map((c) => (isAbsolute(c) ? c : resolve(dirname(images.file), c)))
     .find((c) => isAllowed(c, images.ctx.env) && existsSync(c))
   if (!path) return null
@@ -121,4 +138,4 @@ export async function renderMathInHtml(html: string): Promise<string> {
 }
 
 /** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
-export const MARKDOWN_WARNING_CODES = ['diagrams_kept_as_code'] as const
+export const MARKDOWN_WARNING_CODES = ['diagrams_kept_as_code', 'pictures_dropped'] as const

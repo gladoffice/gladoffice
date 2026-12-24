@@ -4917,6 +4917,7 @@ dependencies = [
  "base64 0.22.1",
  "calamine",
  "cfb",
+ "iana-time-zone",
  "ironcalc",
  "quick-xml 0.41.0",
  "roxmltree 0.21.1",

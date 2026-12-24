@@ -93,7 +93,7 @@ function usedFonts(doc: ArtboardDocument): { family: string; weights: number[] }
   for (const p of doc.pages) visit(p.elements)
   return [...byFamily]
     .map(([family, w]) => ({ family, weights: [...w].sort((a, b) => a - b) }))
-    .sort((a, b) => a.family.localeCompare(b.family))
+    .sort((a, b) => a.family.localeCompare(b.family, 'en'))
 }
 
 function tokensCss(doc: ArtboardDocument, colors: string[], fonts: { family: string }[]): string {

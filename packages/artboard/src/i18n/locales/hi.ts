@@ -25,6 +25,8 @@ export default {
   'Paste data': 'डेटा पेस्ट करें',
   'No table on the clipboard': 'क्लिपबोर्ड पर कोई तालिका नहीं है',
   // ── canvas
+  'Cells left empty, as they hold no number: {count}':
+    'संख्या न होने के कारण खाली छोड़े गए सेल: {count}',
   'Your page is empty': 'आपका पेज खाली है',
   'Press T for text, R for a rectangle — or drop an image here':
     'टेक्स्ट के लिए T, आयत के लिए R दबाएँ — या यहाँ कोई इमेज छोड़ें',

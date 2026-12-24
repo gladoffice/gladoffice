@@ -25,6 +25,8 @@ export default {
   'Paste data': 'لصق البيانات',
   'No table on the clipboard': 'لا يوجد جدول في الحافظة',
   // ── canvas
+  'Cells left empty, as they hold no number: {count}':
+    'الخلايا التي تُركت فارغة لأنها لا تحتوي على رقم: {count}',
   'Your page is empty': 'صفحتك فارغة',
   'Press T for text, R for a rectangle — or drop an image here':
     'اضغط T لإضافة نص أو R لإضافة مستطيل — أو أفلت صورة هنا',

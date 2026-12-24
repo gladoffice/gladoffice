@@ -25,6 +25,8 @@ export default {
   'Paste data': 'Vložit data',
   'No table on the clipboard': 'Ve schránce není žádná tabulka',
   // ── canvas
+  'Cells left empty, as they hold no number: {count}':
+    'Buňky ponechané prázdné, protože neobsahují číslo: {count}',
   'Your page is empty': 'Vaše stránka je prázdná',
   'Press T for text, R for a rectangle — or drop an image here':
     'Stiskněte T pro text, R pro obdélník — nebo sem přetáhněte obrázek',
