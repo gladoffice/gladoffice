@@ -23,6 +23,8 @@ export function readPrintedText() {
         absolute: cs.position === 'absolute' || cs.position === 'fixed',
         holds: cs.position !== 'static' || cs.transform !== 'none',
         clips: cs.overflowY !== 'visible' || cs.overflowX !== 'visible',
+        // a row split over sheets shows its part of each cell this way (rowSplitCss)
+        inset: /^inset\((-?[\d.]+)px(?: \S+)?(?: (-?[\d.]+)px)?/.exec(cs.clipPath),
         hidden: cs.visibility !== 'visible' || cs.opacity === '0' || cs.display === 'none',
       }
       styles.set(el, style)
@@ -44,6 +46,15 @@ export function readPrintedText() {
       const style = styleOf(e)
       if (escaped && style.holds) escaped = false
       if (style.clips && !escaped) box = cross(box, e.getBoundingClientRect())
+      if (style.inset) {
+        const { top, bottom } = e.getBoundingClientRect()
+        const [, above, below = above] = style.inset
+        box = cross(box, {
+          ...EVERYWHERE,
+          top: top + Number(above),
+          bottom: bottom - Number(below),
+        })
+      }
       if (style.absolute) escaped = true
     }
     return box
