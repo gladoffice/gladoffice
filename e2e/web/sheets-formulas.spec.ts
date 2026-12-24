@@ -324,6 +324,9 @@ test("Enter accepts the first suggestion in a rule's formula field", async ({ pa
   await page.keyboard.type('+SU')
   const rows = frame.locator('ul[data-u-comp="sheets-formula-editor"] li')
   await expect(rows.first()).toBeVisible()
+  await expect(
+    rows.filter({ hasText: english['sheets-formula'].functionList.SUMSQ.abstract }),
+  ).toHaveCount(1)
   const first = (await rows.first().locator('span').first().innerText()).trim()
   await page.keyboard.press('Enter')
   await expect(rows).toHaveCount(0)
