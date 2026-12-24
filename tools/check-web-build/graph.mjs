@@ -451,13 +451,30 @@ const svgOnUse = [
   [/(?:apps\/svg\/src\/(?:trace|i18n\/trace)\/|packages\/trace-wasm\/)/, 'the image tracer'],
 ]
 
-export function svgFontEmbedOpeningErrors(preload, report) {
+/**
+ * What the Music editor loads on use, never at its opening (music/editor.md, Selection): the
+ * reader of MusicXML from another application's clipboard, and the ZIP code of a compressed one.
+ * @type {[RegExp, string][]}
+ */
+const musicOnUse = [
+  [
+    /packages\/music-core\/src\/interchange\/(?:musicxml|musicxml-import)\.ts$/,
+    'the MusicXML reader',
+  ],
+  [/node_modules\/fflate\//, 'the ZIP code'],
+]
+
+export function onUseOpeningErrors(preload, report) {
   const errors = []
-  for (const file of new Set(preload.opening?.svg ?? []))
-    for (const id of report.modules?.[file] ?? [])
-      for (const [pattern, what] of svgOnUse)
-        if (pattern.test(id.replaceAll('\\', '/')))
-          errors.push(`SVG first open holds ${what}: ${id}`)
+  for (const [kind, name, onUse] of [
+    ['svg', 'SVG', svgOnUse],
+    ['music', 'Music', musicOnUse],
+  ])
+    for (const file of new Set(preload.opening?.[kind] ?? []))
+      for (const id of report.modules?.[file] ?? [])
+        for (const [pattern, what] of onUse)
+          if (pattern.test(id.replaceAll('\\', '/')))
+            errors.push(`${name} first open holds ${what}: ${id}`)
   return errors
 }
 
