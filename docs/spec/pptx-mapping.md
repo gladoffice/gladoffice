@@ -527,6 +527,14 @@ without its background step keeps its bldGraphic when another animation changes`
 build takes its bldGraphic along when other animations stay`, `the written build lists follow the
 schema`.
 
+### Threaded comments
+
+PowerPoint 365 keeps its comments in a part of its own (relationship `…/office/2018/10/relationships/comments`).
+They are not shown yet: the import report counts a slide's comments and replies
+(`comment.threaded`, lost), the strip says "Threaded comments (kept in the file, not shown)", and
+a save keeps the part. Acceptance: `the import report counts a slide's threaded comments of
+PowerPoint 365, and a save keeps them` (`packages/pptx-artboard/tests/comments.test.ts`).
+
 ### Hyperlinks
 
 Element links come from `getElementLink(opened, slideIndex, elementId)`
