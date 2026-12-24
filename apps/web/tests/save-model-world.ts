@@ -158,6 +158,117 @@ export class PlayedEditor {
   }
 }
 
+/** The browser's Web Locks, one manager for every window (docs/spec/shell.md, several windows). */
+class Locks {
+  private held: { name: string; owner: object; end(): void; stolen(): void }[] = []
+  private free(entry: { end(): void } | undefined) {
+    this.held = this.held.filter((each) => each !== entry)
+  }
+  owner = (name: string) => this.held.find((entry) => entry.name === name)?.owner
+  /** a window that goes lets go of its locks */
+  leave(owner: object) {
+    this.held = this.held.filter((entry) => entry.owner !== owner)
+  }
+  /** what `navigator.locks` is in the window `owner` */
+  of(owner: object) {
+    return {
+      query: async () => ({ held: this.held.map(({ name }) => ({ name })), pending: [] }),
+      request: async (
+        name: string,
+        options: LockOptions,
+        run: (lock: object | null) => unknown,
+      ) => {
+        const holder = this.held.find((entry) => entry.name === name)
+        if (holder && options.mode !== 'shared') {
+          if (!options.steal) return run(null)
+          this.free(holder)
+          holder.stolen()
+        }
+        return new Promise((resolve, reject) => {
+          const entry = {
+            name,
+            owner,
+            end: () => this.free(entry),
+            stolen: () => reject(new DOMException('stolen', 'AbortError')),
+          }
+          this.held.push(entry)
+          void Promise.resolve(run({ name })).then((value) => {
+            entry.end()
+            resolve(value)
+          })
+        })
+      },
+    }
+  }
+}
+
+/**
+ * Another window of the app on the same file, played: it has the file's lock, writes its unsaved
+ * work to the file's recovery copy as this window does, saves, and loses the lock to Edit here.
+ */
+export class OtherWindow {
+  /** what its recovery copy holds, while it has unsaved work */
+  copied?: string
+  private editing = true
+  constructor(
+    private readonly world: World,
+    private readonly id: string,
+    readonly path: string,
+    readonly words: string[],
+    private base: string,
+  ) {
+    void world.locks
+      .of(this)
+      .request(`gladoffice-file:${id}`, { steal: true }, () => new Promise(() => {}))
+      .catch(() => (this.editing = false))
+  }
+  get holds() {
+    return this.editing
+  }
+  copy = () => this.world.storage.stores.get('autosaves')?.get(this.id) as OfficeFile | undefined
+  private file(): OfficeFile {
+    const format = extensionOf(this.path)
+    return {
+      id: this.id,
+      name: this.path,
+      bytes: encode(textOf({ format, marks: [], words: this.words })),
+      mimeType: `application/${format}`,
+      lastModified: 2,
+    }
+  }
+  async edit() {
+    const word = this.world.word('w')
+    this.world.owed.add(word)
+    this.words.push(word)
+    this.world.trace.push(`  the other window types ${word} in ${this.path}`)
+    const base = createHash('sha256').update(this.base).digest('hex')
+    // the browser's storage, not this window's view of it: its own writes always go through
+    await this.world.storage.write([
+      { store: 'autosaves', key: this.id, value: { ...this.file(), base } },
+    ])
+    this.copied = read(this.file())!
+  }
+  /** its Save; a file another program changed since it asks about, and is left alone here */
+  async save() {
+    if (!this.copied || this.world.disk.get(this.path) !== this.base) return
+    const file = this.file()
+    this.base = read(file)!
+    this.world.saysOther(this.path, this.base)
+    await this.world.storage.write([
+      { store: 'files', key: this.id, value: { id: this.id, file, accessedAt: 2 } },
+      { store: 'autosaves', key: this.id, delete: true },
+    ])
+    this.copied = undefined
+  }
+  /** it closes once it has nothing unsaved, or after Discard when this window edits now */
+  close() {
+    this.world.trace.push('  the other window closes')
+    if (!this.editing) this.world.forgiveOther(this.words)
+    this.world.locks.leave(this)
+    this.world.other = undefined
+  }
+}
+
 /** One run of the app, from its start to its end or crash: its modules, platform and timers. */
 export class Process {
   alive = true
@@ -185,6 +296,7 @@ export class Process {
 
   end() {
     this.alive = false
+    this.world.locks.leave(this)
     this.crash()
   }
 
@@ -366,6 +478,10 @@ export class Process {
     storage.keys = gated(keys)
     storage.write = async (mutations) => {
       await this.gate()
+      if (world.full && mutations.some((mutation) => !mutation.delete)) {
+        world.refusedRecord()
+        throw new DOMException('no room', 'QuotaExceededError')
+      }
       if (mutations.some(({ store }) => store === 'files') && world.take('storage'))
         throw new DOMException('storage failed', 'UnknownError')
       await write.call(storage, mutations)
@@ -456,6 +572,10 @@ export class Process {
       '$state',
       Object.assign((value: unknown) => value, { raw: (value: unknown) => value }),
     )
+    Object.defineProperty(navigator, 'locks', {
+      value: this.world.locks.of(this),
+      configurable: true,
+    })
     vi.stubGlobal('requestAnimationFrame', (run: () => void) => void setImmediate(run))
     vi.stubGlobal('setTimeout', (run: () => void, ms = 0) => {
       if (!ms) return void setImmediate(run)
@@ -494,6 +614,11 @@ export type Fault = 'capture' | 'hang' | 'write' | 'storage'
 export class World {
   readonly disk = new Map<string, string>()
   readonly storage = new MemoryStorage()
+  readonly locks = new Locks()
+  /** another window on a file this one shows */
+  other?: OtherWindow
+  /** the browser's storage takes no new record */
+  full = false
   /** the texts the version history keeps of what a save replaced */
   readonly kept = new Set<string>()
   private readonly downloads = new Set<string>()
@@ -548,6 +673,10 @@ export class World {
     return fails
   }
 
+  refusedRecord() {
+    this.storageFailed = true
+  }
+
   begin(step: Random, { typing = 0, crash = Infinity, closing = false } = {}) {
     this.random = step
     this.typing = { chance: typing, left: typing ? 2 : 0, closing }
@@ -575,6 +704,7 @@ export class World {
     return new Set([
       ...[...this.disk.values(), ...this.downloads].flatMap((text) => docOf(text).words),
       ...this.copies().flat(),
+      ...(this.other?.words ?? []),
     ])
   }
 
@@ -613,7 +743,8 @@ export class World {
   typeNow(process: Process) {
     if (process !== this.process || !process.alive) return
     const open = [...process.editors.values()].filter(
-      ({ tab }) => !tab.closed && tab.mounted && !(tab.closing && !this.typing.closing),
+      ({ tab }) =>
+        !tab.closed && tab.mounted && !tab.openElsewhere && !(tab.closing && !this.typing.closing),
     )
     if (open.length) this.type(this.random.pick(open))
   }
@@ -660,6 +791,33 @@ export class World {
     this.writes += 1
     this.downloads.add(text)
     this.seen.add(docOf(text).words.join(' '))
+  }
+  /** the other window saved: its document was made from the file, so nothing is lost by it */
+  saysOther(name: string, text: string) {
+    this.trace.push(`  the other window writes ${name} = ${text}`)
+    this.foreign.add(name)
+    this.disk.set(name, text)
+    this.seen.add(docOf(text).words.join(' '))
+  }
+  /** the other window goes with work it could not save any more: the person let it go */
+  forgiveOther(words: readonly string[]) {
+    const copied = new Set(this.copies().flat())
+    const live = new Set([...this.process.editors.values()].flatMap(({ doc }) => doc.words))
+    const files = new Set([...this.disk.values()].flatMap((text) => docOf(text).words))
+    this.forgive(words.filter((word) => !copied.has(word) && !live.has(word) && !files.has(word)))
+  }
+  /** the other window opens, or edits here again, the file a tab shows */
+  async otherOpens(tab: Tab, path: string) {
+    const { docId } = tab
+    const there = this.disk.get(path)
+    if (!docId || there === undefined || docOf(there).marks.length) return
+    this.trace.push(`  another window edits ${path}`)
+    const other = new OtherWindow(this, docId, path, [], there)
+    this.other = other
+    // this window's unsaved work is in the copy before the other one reads it
+    await this.process.settle()
+    const copy = other.copy()
+    other.words.push(...docOf(copy ? read(copy)! : there).words)
   }
   /** another program writes `name` */
   outside(name: string) {
@@ -770,6 +928,10 @@ export class World {
     for (const words of [...this.disk.values(), ...this.downloads].map((text) => docOf(text).words))
       for (const word of words) held.add(word)
     for (const words of this.copies()) for (const word of words) held.add(word)
+    const { other } = this
+    for (const word of other?.words ?? []) held.add(word)
+    if (other?.holds && other.copied && read(other.copy()) !== other.copied)
+      this.fault("a read-only window replaced or removed the editing window's recovery copy")
     for (const [tab, { doc }] of process.editors) {
       if (tab.closed || !tab.mounted) continue
       if (tab.dirty) for (const word of doc.words) held.add(word)
@@ -800,6 +962,7 @@ export class World {
     const held = new Set(
       [...this.disk.values(), ...this.downloads].flatMap((text) => docOf(text).words),
     )
+    for (const word of this.other?.words ?? []) held.add(word)
     for (const [tab, { doc }] of process.editors)
       if (!tab.closed) for (const word of doc.words) held.add(word)
     for (const word of this.owed)

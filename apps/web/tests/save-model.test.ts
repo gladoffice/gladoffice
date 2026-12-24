@@ -33,7 +33,10 @@ const agentError = { agent: true, onError: () => {} }
 
 /** what a person, an agent or another program does; undefined when it cannot be done now */
 const OPS: Record<string, (world: World, process: Process, r: Random) => unknown> = {
-  type: (world, process, r) => each(process, r, (editor) => world.type(editor)),
+  type: (world, process, r) =>
+    each(process, r, (editor) => {
+      if (!editor.tab.openElsewhere) world.type(editor)
+    }),
   save: (_w, process, r) => saves(process, r, (tab) => process.shell.saveTab(tab)),
   saveAs: (_w, process, r) => saves(process, r, (tab) => process.shell.saveTab(tab, true)),
   saveFormat: (_w, process, r) =>
@@ -126,6 +129,35 @@ const OPS: Record<string, (world: World, process: Process, r: Random) => unknown
       if (editor.tab.kind === 'docs' && editor.doc.words.length)
         editor.openPart(r.pick(editor.doc.words))
     }),
+  // a file this window shows is edited in another one, which then saves, goes on or closes
+  otherWindow: async (world, process, r) => {
+    const { other } = world
+    if (!other) {
+      const shown = ready(process).flatMap(({ tab }) => {
+        const path = !tab.link && tab.file && process.platform.files.path?.(tab.file.id)
+        return path ? [{ tab, path }] : []
+      })
+      if (shown.length) {
+        const { tab, path } = r.pick(shown)
+        await world.otherOpens(tab, path)
+      }
+    } else if (!other.holds) other.close()
+    else if (r.chance(0.5)) await other.edit()
+    else {
+      await other.save()
+      if (!other.copied && r.chance(0.5)) other.close()
+    }
+  },
+  editHere: async (_w, process, r) => {
+    const { takeOver } = await import('../src/lib/workspace/file-lock')
+    const elsewhere = ready(process).filter(({ tab }) => tab.openElsewhere)
+    if (elsewhere.length) takeOver(r.pick(elsewhere).tab)
+  },
+  // the browser's storage is full, until there is room again
+  storageFull: (world) => {
+    world.full = !world.full
+    world.trace.push(world.full ? '  storage is full' : '  storage has room')
+  },
   hide: (_w, process) => {
     const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true)
     process.fire('visibilitychange')
@@ -166,6 +198,9 @@ const WEIGHTS: [string, number][] = [
   ['hide', 2],
   ['quit', 4],
   ['reload', 2],
+  ['otherWindow', 6],
+  ['editHere', 2],
+  ['storageFull', 2],
 ]
 const BAG = WEIGHTS.flatMap(([op, weight]) => Array.from({ length: weight }, () => op))
 
@@ -273,6 +308,7 @@ async function play(steps: Step[], seed: number): Promise<World> {
   if (!world.faults.length && world.process.alive) {
     world.begin(first)
     world.trace.push('20 s, then the app is killed')
+    world.full = false
     // a save whose editor never answers ends first
     await world.process.advance(130_000)
     await world.process.advance(20_000)
