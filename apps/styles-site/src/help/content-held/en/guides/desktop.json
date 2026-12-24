@@ -10,7 +10,7 @@
       "steps": [
         {
           "title": "Download it",
-          "text": "Press **Download & storage** in the top bar. The desktop column offers an installer for Windows and two downloads for Linux, an AppImage and a `.deb`, your own system first.",
+          "text": "Press **Download & storage** in the top bar. The desktop column offers an installer for Windows and two downloads for Linux, a `.deb` for Debian and Ubuntu and an AppImage for other systems, your own system first.",
           "src": [
             "docs/spec/shell.md › Install (Desktop downloads)",
             "apps/web/src/install-offer.ts DESKTOP_DOWNLOADS",
@@ -27,7 +27,7 @@
         },
         {
           "title": "On Linux",
-          "text": "Install the `.deb` with your software installer, or run `sudo apt install ./GladOffice-linux-amd64.deb` in the folder you downloaded it to. It adds GladOffice’s package repository, so that your system’s updater keeps the app current; if it asks first, you can say no. An AppImage needs no installing: make the file executable and start it.",
+          "text": "Install the `.deb` with your software installer, or run `sudo apt install ./GladOffice-linux-amd64.deb` in the folder you downloaded it to. It adds GladOffice’s package repository, so that your system’s updater keeps the app current; if it asks first, you can say no. An AppImage needs no installing: allow it to run as a program in its file properties, or with `chmod +x GladOffice-linux-x86_64.AppImage`, then open it.",
           "src": [
             "docs/spec/desktop.md › Apt repository (The question)",
             "general: an AppImage is a single executable file (AppImage documentation, Running an AppImage)"

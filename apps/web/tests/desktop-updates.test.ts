@@ -24,6 +24,16 @@ describe('desktop updates', () => {
     })
   })
 
+  it('an AppImage that cannot replace its own file says so beside Download', () => {
+    const status = { state: 'available', version: '0.2.0', action: 'download' } as const
+    expect(updateNotice(status, 'appimage')).toEqual({
+      key: 'appUpdatesCannotReplace',
+      version: '0.2.0',
+      button: { key: 'appUpdatesDownload', command: 'updates_open_download' },
+    })
+    expect(updateNotice(status, 'deb')?.key).toBe('appUpdatesAvailable')
+  })
+
   it('a check that finds nothing or fails shows no notice, only a line in the dialog', () => {
     for (const state of ['current', 'failed', 'checking', 'idle'] as const)
       expect(updateNotice({ state })).toBeUndefined()

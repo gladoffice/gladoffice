@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterAll, describe, expect, it } from 'vitest'
 import { CloseGuard } from './close-guard'
+import { PageRestarts } from './page-restarts'
 import { DEFAULT_STATE, placeOn, readWindowState, writeWindowState } from './window-state'
 import { debuggingSwitch, launchArgv } from './launch'
 
@@ -21,6 +22,18 @@ it("every close request waits for the page's pending version", () => {
   expect(guard.request(), 'after the page asked the user, a new request goes to it').toBe('first')
   guard.pageLoading()
   expect(guard.request(), 'a reloaded page arms it again').toBe('pass')
+})
+
+it('a page whose process dies opens again twice in ten minutes, then the user is asked', () => {
+  const restarts = new PageRestarts()
+  const minute = 60_000
+  expect(restarts.unasked(0)).toBe(true)
+  expect(restarts.unasked(minute)).toBe(true)
+  expect(restarts.unasked(2 * minute)).toBe(false)
+  // Try again starts the count anew
+  expect(restarts.unasked(3 * minute)).toBe(true)
+  // once in a while is not again and again
+  for (const time of [14, 25, 36, 47]) expect(restarts.unasked(time * minute)).toBe(true)
 })
 
 describe('window state', () => {

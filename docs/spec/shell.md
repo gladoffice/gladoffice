@@ -4017,7 +4017,9 @@ null, "macos": null }`; null = not yet). The web app goes live before any deskto
   and with none shipped the Desktop column is hidden. The dialog asks no other site
   which releases exist (AGENTS.md, No third-party requests at runtime): the file is part
   of the build, so a system appears with the next web deploy after its release. Linux
-  offers two links, AppImage and .deb. Each link opens that release's download in a new
+  offers two links, .deb first (Debian and Ubuntu) and AppImage, with a short note under them
+  that the AppImage must be allowed to run as a program (`installAppImageNote`), as a
+  downloaded file is not. Each link opens that release's download in a new
   tab (`target="_blank" rel="noopener noreferrer"`):
   `https://github.com/gladoffice/gladoffice/releases/download/<tag>/<asset>`, so a later
   release without that system's packages never breaks it; the app it installs updates

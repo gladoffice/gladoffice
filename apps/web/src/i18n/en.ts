@@ -567,6 +567,7 @@ export const en = {
   installMarkOffline: 'Works offline after install',
   installMarkOnUse: 'Downloads on first use, then works offline',
   installWithSize: 'Install (about {size})',
+  installAppImageNote: 'AppImage: allow it to run as a program in its file properties first.',
   installWindowsNote: 'Not signed yet: if Windows warns, choose More info › Run anyway.',
   installCurrent: 'Installed',
   installSwitchFull: 'Switch to full',
@@ -627,12 +628,14 @@ export const en = {
   appUpdatesCurrent: 'GladOffice is up to date.',
   appUpdatesFailed: 'Could not check for updates. Check the connection and try again.',
   appUpdatesAvailable: 'GladOffice {version} is available.',
+  appUpdatesCannotReplace:
+    'GladOffice {version} is available. GladOffice cannot replace its own file here, so download the new version.',
   appUpdatesInstall: 'Download and install',
   appUpdatesDownload: 'Download',
   appUpdatesSystemUpdater:
     "GladOffice {version} is available. Update it with your system's software updater.",
   appUpdatesDownloading: 'Downloading GladOffice {version}…',
-  appUpdatesReady: 'GladOffice {version} installs the next time you start GladOffice.',
+  appUpdatesReady: 'GladOffice {version} installs when you close GladOffice.',
   appUpdatesSetting: 'Updates',
   appUpdatesMode_auto: 'Check and install automatically',
   appUpdatesMode_notify: 'Check and tell me',
