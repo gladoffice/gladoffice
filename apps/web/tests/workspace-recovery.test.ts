@@ -1853,6 +1853,8 @@ it('a failed Save As record never lets Save write the source', async () => {
   expect([elsewhere, disk]).toEqual(['v1', 'v0'])
   expect(tab.asks?.saveAsFirst).toBe(true)
   pickers = {}
+  // a reload forgets what only the window knew
+  f.platform = platform = createPlatform({ storage, pickers: () => pickers })
   expect(await reloadAndSave('v2')).toMatchObject({ saveAs: true })
   expect(disk).toBe('v0')
 })

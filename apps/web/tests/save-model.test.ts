@@ -46,7 +46,7 @@ const OPS: Record<string, (world: World, process: Process, r: Random) => unknown
   agentSave: (_w, process, r) =>
     saves(process, r, (tab) => process.shell.saveTab(tab, false, agentError)),
   failingSave: (world, process, r) => {
-    world.fail(r.pick<Fault>(['capture', 'hang', 'write', 'storage']))
+    world.fail(r.pick<Fault>(['capture', 'hang', 'write', 'storage', 'permission']))
     return saves(process, r, (tab) => process.shell.saveTab(tab, r.chance(0.2)))
   },
   outside: (world, _p, r) => {
@@ -125,6 +125,28 @@ const OPS: Record<string, (world: World, process: Process, r: Random) => unknown
       if (editor.tab.kind === 'docs' && editor.doc.words.length)
         editor.openPart(r.pick(editor.doc.words))
     }),
+  // the picture of a linked tab is deleted from its document; its Save offers Save As
+  deletePart: async (world, process, r) => {
+    const parts = ready(process).filter(({ tab }) => tab.link && tab.dirty)
+    if (!parts.length) return
+    const { tab } = r.pick(parts)
+    const host = ready(process).find((editor) => editor.tab.id === tab.link!.hostId)
+    if (!host) return
+    host.deleteParts()
+    await process.shell.saveTab(tab)
+    const { actions } = world.notices.find(({ text }) => /gone/i.test(text)) ?? {}
+    actions?.[0]!.run()
+  },
+  // File › Open with: the document in an editor of its format, in the tab's place
+  openWith: (world, process, r) =>
+    each(process, r, async ({ tab }) => {
+      if (r.chance(0.3)) world.fail('load')
+      await process.tabs.reopenTab(tab, tab.kind)
+    }),
+  retry: (_w, process) =>
+    process.open().forEach((tab) => {
+      if (tab.failure) process.tabs.retryTab(tab)
+    }),
   // a file this window shows is edited in another one, which then saves, goes on or closes
   otherWindow: async (world, process, r) => {
     const { other } = world
@@ -163,7 +185,6 @@ const OPS: Record<string, (world: World, process: Process, r: Random) => unknown
 }
 async function openDisk(world: World, process: Process, name: string, kind?: EditorKind) {
   process.allowed.add(name)
-  if (world.pickers) world.opening(name)
   const { files } = process.platform
   const opening = world.pickers
     ? files.openHandles([process.handleOf(name) as never]).then(([file]) => file!)
@@ -203,7 +224,10 @@ const WEIGHTS: [string, number][] = [
   ['inspect', 3],
   ['restore', 3],
   ['outsideSave', 2],
-  ['part', 2],
+  ['part', 3],
+  ['deletePart', 4],
+  ['openWith', 5],
+  ['retry', 4],
   ['hide', 2],
   ['quit', 4],
   ['reload', 2],
@@ -284,6 +308,7 @@ async function play(steps: Step[], seed: number): Promise<World> {
         if (process.fire('beforeunload') && r.chance(0.6)) continue
       }
       process.end()
+      if (r.chance(0.2)) world.fail('load')
       await restart(world)
     } else {
       const before = new Map(process.shell.workspace.tabs.map((tab) => [tab, state(tab)]))
@@ -722,6 +747,87 @@ it('a file opened from Recent files is never tied to the file an unrecorded save
   const [again] = process.open()
   expect(again!.title).toBe('b.docx')
   expect(process.platform.files.path?.(again!.file!.id)).toBeUndefined()
+})
+
+it.each(['the picker', 'Recent files'])(
+  'a file opened again from %s before the Save As of its tab is recorded opens in a tab of its own',
+  async (from) => {
+    const { world, process, tab } = await opened({ 'a.docx': 'docx::a' })
+    world.answerPicker = () => 'new.docx'
+    let opening: unknown
+    const { written } = world
+    world.written = (name, text) => {
+      written.call(world, name, text)
+      opening ??=
+        from === 'the picker'
+          ? openDisk(world, process, 'a.docx')
+          : process.shell.openRecent(process.shell.recent.files[0]!)
+    }
+    await process.shell.saveTab(tab, true, { agent: true, format: 'docx' })
+    await opening
+    await process.settle()
+    await process.mountAll()
+    const paths = process.open().map(({ file }) => process.platform.files.path?.(file!.id))
+    expect(paths).toEqual(['new.docx', 'a.docx'])
+    world.type(process.editors.get(tab)!)
+    expect(await process.shell.saveTab(tab)).toBe(true)
+    expect([world.disk.get('a.docx'), world.disk.get('new.docx')]).toEqual([
+      'docx::a',
+      'docx::a e1',
+    ])
+  },
+)
+
+it('Open with after a Save As storage did not record goes on with the saved document, and asks where', async () => {
+  const { world, process, tab, editor } = await opened({ 'a.docx': 'docx::a' })
+  world.type(editor)
+  const picks = vi.spyOn(world, 'answerPicker').mockReturnValue('new.docx')
+  world.fail('storage')
+  expect(await process.shell.saveTab(tab, true, { agent: true, format: 'docx' })).toBe(true)
+  const next = (await process.tabs.reopenTab(tab, 'docs'))!
+  await process.settle()
+  await process.mountAll()
+  expect([next.title, process.editors.get(next)!.doc.words]).toEqual(['new.docx', ['a', 'e1']])
+  await process.shell.saveTab(next)
+  expect(picks).toHaveBeenCalledTimes(2)
+})
+
+it('Save As of a linked tab whose part was deleted makes it a document of its own', async () => {
+  const { world, process, editor, part } = await linkedPart()
+  editor.deleteParts()
+  world.answerPicker = () => 'part.png'
+  world.answerType = (formats, current) => current ?? formats[0]
+  expect(await process.shell.saveTab(part.tab)).toBe(false)
+  world.notices.find(({ text }) => /gone/i.test(text))!.actions[0]!.run()
+  await process.settle()
+  expect([part.tab.link, part.tab.dirty, part.tab.file?.name]).toEqual([
+    undefined,
+    false,
+    'part.png',
+  ])
+  world.type(part)
+  world.answerClose = () => 'save'
+  await process.shell.closeTab(part.tab)
+  expect([part.tab.closed, world.disk.get('part.png')]).toEqual([true, 'png::a e1 e2'])
+})
+
+it("a document that goes on in a reopened tab removes a linked tab's copy once it is saved", async () => {
+  const { process, editor, part, copies } = await linkedPart()
+  const { save } = editor.handle
+  editor.handle.save = async (options) => {
+    if (options?.background) throw new Error('busy')
+    return save(options)
+  }
+  expect(await process.shell.saveTab(part.tab)).toBe(true)
+  await process.shell.closeTab(part.tab)
+  const host = editor.tab
+  const file = await process.shell.captureTab(host)
+  const next = (await process.tabs.reopenUnsaved(host, file, { carried: true }))!
+  await process.settle()
+  await process.mountAll()
+  expect(await process.shell.saveTab(next)).toBe(true)
+  await process.settle()
+  expect(await copies()).toEqual([])
 })
 
 it('an outside tool cannot save a tab whose file is edited in another window', async () => {

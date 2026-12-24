@@ -235,6 +235,8 @@ function carry(tab: Tab, next: Tab): void {
   next.asks = tab.asks
   next.firstVersion = tab.firstVersion
   next.link = tab.link
+  // the document holds their work: its next copy or save makes them obsolete
+  next.handed = tab.handed.map(({ file }) => ({ file, rev: next.editRev }))
 }
 
 /** Reopen a tab's file in its place; `saved`: `from` is what it just saved in another format. */
@@ -250,18 +252,16 @@ export async function reopenTab(
   if (!file) return
   // a restored never-saved tab has no start to reopen: a Discard would reopen the restored text
   const noDiscard = !from && !tab.file && tab.seedIsRecovery
-  return replaceBy(tab, { ...options, noDiscard }, async (front) => {
-    // a Save in the close question may have given it a file; the stored copy is the latest
-    const own = from ? undefined : tab.file
-    const latest = own && (await platform.files.get(own.id).catch(() => undefined))
-    const next = createTab(kind, latest ?? own ?? file, undefined, front())
-    // a seeded tab stays seeded, and unsaved if its document exists in no file
-    if (!from && !own) {
-      next.seedFromFile()
-      next.seedIsRecovery = tab.seedIsRecovery
-      if (tab.savedRev < 0) next.dirty = true
-    }
-    if (saved) next.asks = null
+  return replaceBy(tab, { ...options, noDiscard }, (front) => {
+    // a Save in the close question may have given it a file
+    const next = createTab(kind, from ?? tab.file ?? file, undefined, front())
+    // another file, or this one as another program left it
+    if (from && !saved) return next
+    carry(tab, next)
+    // the person has just picked the file, unless storage did not record that
+    if (saved && !tab.asks?.saveAsFirst) next.asks = null
+    // a seeded tab stays unsaved if its document exists in no file
+    if (!tab.file && tab.savedRev < 0) next.dirty = true
     return next
   })
 }

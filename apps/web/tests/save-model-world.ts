@@ -56,6 +56,7 @@ function docOf(text: string): Doc {
 export const encode = (text: string) => new Uint8Array(new TextEncoder().encode(text))
 const read = (file: { bytes: Uint8Array } | undefined) =>
   file && new TextDecoder().decode(file.bytes)
+const digestOf = (text: string) => createHash('sha256').update(text).digest('hex')
 const extensionOf = (name: string) => name.split('.').pop()!
 const stemOf = (name: string) => name.replace(/\.[^.]*$/, '')
 const same = (a: readonly string[], b: readonly string[]) => a.join(' ') === b.join(' ')
@@ -95,6 +96,12 @@ export class PlayedEditor {
     this.formats = formatsOf(tab.kind, extensionOf(this.name))
   }
   readonly formats: SaveFormat[]
+  /** the pictures opened in linked tabs, and since deleted here */
+  private parts = { deleted: false }
+  deleteParts() {
+    this.parts.deleted = true
+    this.parts = { deleted: false }
+  }
   edit(...words: string[]) {
     this.doc.words.push(...words)
     this.rev += 1
@@ -103,6 +110,7 @@ export class PlayedEditor {
   /** a double click on a picture in the document: it opens in a linked tab */
   openPart(word: string) {
     this.process.world.seen.add(word)
+    const { parts } = this
     this.context.openLinked!(
       {
         id: crypto.randomUUID(),
@@ -115,6 +123,7 @@ export class PlayedEditor {
         label: 'part.png',
         save: async (file) => {
           await this.process.gate()
+          if (parts.deleted) return 'gone'
           const { words } = docOf(read(file)!)
           this.edit(...words.filter((each) => !this.doc.words.includes(each)))
           this.process.world.seen.add(words.join(' '))
@@ -364,6 +373,7 @@ export class Process {
       queryPermission: ask,
       requestPermission: async () => {
         await this.gate()
+        if (world.take('permission')) return 'denied'
         this.allowed.add(name)
         return 'granted'
       },
@@ -612,9 +622,10 @@ export class Process {
   /** every open tab gets its editor, as it does once it is shown */
   async mountAll() {
     for (const tab of this.open()) {
-      if (tab.mounted || this.editors.has(tab)) continue
+      if (tab.mounted || tab.failure || this.editors.has(tab)) continue
       await this.shell.mountInPage(tab, document.createElement('div'), async () => ({
         mountEditor: async (_container: HTMLElement, context: EditorContext) => {
+          if (this.world.take('load')) throw new Error('the editor could not load')
           const editor = new PlayedEditor(this, tab, context)
           // a newer GladOffice's file (shell.md, A file that must not be saved over)
           if (editor.doc.marks.includes('newer')) context.onSaveAsFirst?.()
@@ -629,7 +640,7 @@ export class Process {
   }
 }
 
-export type Fault = 'capture' | 'hang' | 'write' | 'storage'
+export type Fault = 'capture' | 'hang' | 'write' | 'storage' | 'permission' | 'load'
 
 export class World {
   readonly disk = new Map<string, string>()
@@ -672,13 +683,8 @@ export class World {
   readonly unrecorded = new Set<string>()
   /** tabs whose file the person had another tab write over: their next Save asks */
   private readonly under = new WeakSet<Tab>()
-  /** the file each tab's last save wrote, and the writes there were by then */
-  private readonly wrote = new WeakMap<Tab, { name: string; at: number }>()
-  private order = 0
-  /** the files opened in the step under way: the writes before, and those with no record then */
-  private readonly openings = new Map<string, { at: number; unrecorded: Set<string> }>()
-  /** tabs tied back to the file they had, by the save `wrote` holds */
-  private readonly tiedBack = new WeakMap<Tab, { path: string; by: object }>()
+  /** the digests of files a crash left without a record */
+  private readonly neverRecorded = new Set<string>()
   /** typed in the step under way */
   typed = 0
   writes = 0
@@ -718,7 +724,6 @@ export class World {
     this.typed = 0
     this.writes = 0
     this.replaced = []
-    this.openings.clear()
     this.storageFailed = false
   }
   endStep() {
@@ -746,7 +751,10 @@ export class World {
     // a version is written after the file: one a crash cut off is not asked for
     this.replaced = []
     // a file written as the app went, before its record: as if another program had written it
-    for (const name of this.unrecorded) this.foreign.add(name)
+    for (const name of this.unrecorded) {
+      this.foreign.add(name)
+      this.neverRecorded.add(digestOf(this.disk.get(name)!))
+    }
     this.unrecorded.clear()
     const now = this.durable()
     for (const word of this.owed)
@@ -797,27 +805,18 @@ export class World {
     for (const word of words) this.owed.delete(word)
   }
 
-  opening(name: string) {
-    this.openings.set(name, { at: this.order, unrecorded: new Set(this.unrecorded) })
-  }
-  /**
-   * A known fault (TODO.md, Shell: a file opened again before a Save As of its tab is recorded):
-   * the tab is tied back to `path`, though its last save wrote another file.
-   */
-  private isTiedBack(tab: Tab, path: string): boolean {
-    const by = this.wrote.get(tab)
-    if (!by || by.name === path) return false
-    const opened = this.openings.get(path)
-    if (opened && (by.at > opened.at || opened.unrecorded.has(by.name)))
-      this.tiedBack.set(tab, { path, by })
-    const tied = this.tiedBack.get(tab)
-    return tied?.path === path && tied.by === by
-  }
-
   /** the shell wrote `text` to `name` */
   written(name: string, text: string) {
     const before = this.disk.get(name)
     const doc = docOf(text)
+    const saving = this.process.open().filter((tab) => tab.saveRunning)
+    if (
+      saving.length === 1 &&
+      !this.asked.picked.has(name) &&
+      !saving[0]!.renamed &&
+      saving[0]!.title !== name
+    )
+      this.fault('a Save nobody was asked about wrote another file than its tab names')
     if (extensionOf(name) !== doc.format)
       this.fault(`a ${doc.format} was written as ${extensionOf(name)}`)
     if (before !== undefined && before !== text) {
@@ -836,12 +835,9 @@ export class World {
     this.writes += 1
     this.foreign.delete(name)
     this.unrecorded.add(name)
-    this.order += 1
     for (const tab of this.process.open()) {
-      if (tab.saveRunning) {
-        this.under.delete(tab)
-        this.wrote.set(tab, { name, at: this.order })
-      } else if (tab.file && this.process.platform.files.path?.(tab.file.id) === name)
+      if (tab.saveRunning) this.under.delete(tab)
+      else if (tab.file && this.process.platform.files.path?.(tab.file.id) === name)
         this.under.add(tab)
     }
     this.disk.set(name, text)
@@ -930,11 +926,11 @@ export class World {
     const unknown = tab?.base?.digest === 'unknown'
     if (editor && there && !unknown && startsWith(editor.doc.words, docOf(there).words)) {
       const { base } = tab!
-      const alike = base?.digest === createHash('sha256').update(there).digest('hex')
+      const unrecorded = base?.digest === digestOf(there) && this.neverRecorded.has(base.digest)
       // restored after a save storage did not record, a tab knows its file by the digest only,
       // and asks (shell.md)
       void Promise.resolve(base?.bytes).then((bytes) => {
-        if (!alike || bytes !== null)
+        if (!unrecorded || bytes !== null)
           this.fault('the question about a changed file was raised by the file the tab knows')
       })
     }
@@ -1030,7 +1026,6 @@ export class World {
       const path = tab.file && process.platform.files.path?.(tab.file.id)
       const there = path === undefined ? undefined : this.disk.get(path)
       if (tab.link || there === undefined || this.under.has(tab)) continue
-      if (this.isTiedBack(tab, path!)) continue
       if (!tab.dirty && !same(docOf(there).words, doc.words) && !this.foreign.has(path!))
         this.fault(`the dot says saved, but the tab's file holds something else`)
       if (!tab.renamed && !tab.asks?.saveAsFirst && tab.title !== path)
@@ -1045,6 +1040,10 @@ export class World {
       }
   }
 
+  /** what a tab whose editor failed opens once it loads (Try again) */
+  private failed = () =>
+    this.process.open().flatMap((tab) => (tab.failure ? docOf(read(tab.opens) ?? '').words : []))
+
   /** after a restart: each owed word is on disk or in an open document */
   checkRestored() {
     const { process } = this
@@ -1052,7 +1051,7 @@ export class World {
     const held = new Set(
       [...this.disk.values(), ...this.downloads].flatMap((text) => docOf(text).words),
     )
-    for (const word of this.other?.words ?? []) held.add(word)
+    for (const word of [...(this.other?.words ?? []), ...this.failed()]) held.add(word)
     for (const [tab, { doc }] of process.editors)
       if (!tab.closed) for (const word of doc.words) held.add(word)
     for (const word of this.owed)

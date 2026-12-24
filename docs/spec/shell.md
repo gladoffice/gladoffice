@@ -3030,7 +3030,10 @@ replace the saved file unasked`, `save-model.test.ts`).
       prompt: from Recent files, and as a tab without unsaved work comes back after a restart;
       the stored copy follows it. It is tied to the file its stored handle names, never to one an
       unrecorded save of it wrote (`a file opened from Recent files is never tied to the file an
-unrecorded save of it wrote`, `save-model.test.ts`). Where reading it would ask, the stored copy opens and the
+unrecorded save of it wrote`, `save-model.test.ts`). An id is the file its tab has now: until
+      storage has recorded a Save As, what it holds under that id is the file before, which
+      opens under an id of its own (`a file opened again from the picker before the Save As of its
+tab is recorded opens in a tab of its own`, also from Recent files). Where reading it would ask, the stored copy opens and the
       check above protects the file. So it does for a file that is gone or was emptied (a save
       picker empties the file it is given): the copy may be the only one left. A network drive or
       a cloud folder that does not answer is given 3 s, then the stored copy opens too. A file
@@ -3128,7 +3131,9 @@ marks the tab saved, but not a document in no file` (`apps/web/tests/save-state.
       is dropped by its `captureId`; it never replaces kept bytes or answers a later `saved`.
     - **The tab's file.** `own`: the tab's file (id, handle, name, format, form) or none. A
       recovery copy is a separate record (`copy`, with its revision) and is never assigned to
-      `own`; Open with, rename, Save As and Discard read `own` only.
+      `own`; Open with, rename, Save As and Discard read `own` only. Open with goes on with the
+      tab's own record, not with storage's, which may lack its last save (`Open with after a Save
+As storage did not record goes on with the saved document, and asks where`).
     - **A tab that takes another's place** (Restore, Inspect document, Try again) goes on with the
       document as it is once the old tab has closed (`carry`): its file and name, what that file
       held (`base`), what its next Save asks and the first version kept. A Save in the close
@@ -3704,7 +3709,10 @@ openLinked?(file: OfficeFile, link: {
 The shell opens the file in a new tab of its kind, remembers the host tab, and routes that
 tab's Save to `link.save` (Save As stays a file save). A Save As in the editor's own project
 (an Audio tab saved as `.gladaudio`) makes that project the tab's file and drops the link, so
-the next Save writes the project and never puts its ZIP into the host as the clip's sound. It shows the "Linked to <document>"
+the next Save writes the project and never puts its ZIP into the host as the clip's sound. When
+the part was deleted from its document, Save says so and offers Save As, which makes the tab an
+ordinary one first, so that it can be saved and closed (`Save As of a linked tab whose part was
+deleted makes it a document of its own`, `save-model.test.ts`). It shows the "Linked to <document>"
 chip, tells the linked tab when the host closes (the link is dropped), asks before closing a
 host whose linked tabs have unsaved changes, and shows the host's notice after a save.
 What `save` writes back is part of the host document and is saved with it: the picture,

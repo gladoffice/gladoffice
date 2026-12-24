@@ -69,6 +69,13 @@ export function receive(
   if (data.unsaved) tab.dirty = true
 }
 
+/** What it was linked to is gone: it goes on as an unsaved document, whose Save asks where. */
+function standAlone(tab: Tab): void {
+  tab.link = undefined
+  tab.dirty = true
+  tab.seedFromFile()
+}
+
 /** Save in a linked tab: the host writes the tab's content into its document. */
 export async function saveLinked(tab: Tab): Promise<boolean> {
   const link = tab.link
@@ -99,7 +106,10 @@ export async function saveLinked(tab: Tab): Promise<boolean> {
     if (answer.outcome === 'gone') {
       notify(() => t(notices.gone, { document: host.title }), true, {
         label: () => t('saveAs'),
-        run: () => void saveTab(tab, true),
+        run: () => {
+          if (tab.link) standAlone(tab)
+          void saveTab(tab, true)
+        },
       })
       return false
     }
@@ -134,12 +144,7 @@ export function hostClosed(host: Tab): void {
       entry.resolve({ type: 'linked-saved', requestId: id, outcome: 'gone' })
     }
   const linked = workspace.tabs.filter((tab) => tab.link?.hostId === host.id)
-  for (const tab of linked) {
-    tab.link = undefined
-    tab.dirty = true
-    // Save asks where: its file exists nowhere yet
-    tab.seedFromFile()
-  }
+  linked.forEach(standAlone)
   const name = host.title
   if (linked.length) notify(() => t('linkedHostClosed', { document: name }))
 }

@@ -248,6 +248,13 @@ it('Save in a linked tab whose target is gone offers Save As', async () => {
   expect(noticeText(call)).toContain('Report.docx')
   const action = call[2] as { label: () => string; run(): void }
   expect(action.label()).toBe('saveAs')
+  // the link stays until then: once the picture is back (undo in the host), Save works again
+  answer = 'saved'
+  expect(await workspace.saveTab(tab)).toBe(true)
+  expect(tab.dirty).toBe(false)
+  answer = 'gone'
+  edit([4])
+  expect(await workspace.saveTab(tab)).toBe(false)
   action.run()
   await vi.waitFor(() =>
     expect(f.files.save).toHaveBeenCalledWith(
@@ -255,12 +262,7 @@ it('Save in a linked tab whose target is gone offers Save As', async () => {
       expect.objectContaining({ saveAs: true }),
     ),
   )
-  // the link stays: once the picture is back (undo in the host), Save works again
-  expect(tab.link).toBeDefined()
-  answer = 'saved'
-  edit([4])
-  expect(await workspace.saveTab(tab)).toBe(true)
-  expect(tab.dirty).toBe(false)
+  expect(tab.link).toBeUndefined()
 })
 
 it('closing a host with an unsaved linked tab asks first', async () => {
