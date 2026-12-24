@@ -299,8 +299,6 @@ export const ms = {
     'Jadual Pangsi membaca datanya daripada helaian yang baris atau lajurnya telah disisipkan atau dipadam — ini tidak boleh disimpan. Buat asal perubahan tersebut, kemudian simpan.',
   appSaveSerializeFailed:
     'Buku kerja tidak dapat disimpan; suntingan anda kekal dalam dokumen yang dibuka',
-  appDeleteSpanFormulas:
-    'Ada formula yang hanya merujuk baris/lajur yang dipadam — kemas kini atau padam formula itu dahulu.',
   appIconSetUnsupported: 'Gabungan ikon ini tidak boleh disimpan ke xlsx — pilih set ikon lain.',
   appNeedFullLoadSort:
     'Mengisih, menapis, mengalihkan julat dan memisahkan teks memerlukan mod muat penuh — buku kerja ini terlalu besar dan distrim sebahagian.',

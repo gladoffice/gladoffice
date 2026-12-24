@@ -298,8 +298,6 @@ export const id = {
     'PivotTable membaca datanya dari lembar yang baris atau kolomnya telah disisipkan atau dihapus — hal ini tidak dapat disimpan. Urungkan perubahan tersebut, lalu simpan.',
   appSaveSerializeFailed:
     'Buku kerja tidak dapat disimpan; perubahan Anda tetap ada di dokumen yang terbuka',
-  appDeleteSpanFormulas:
-    'Ada rumus yang hanya merujuk baris/kolom yang dihapus — perbarui atau hapus rumus itu dahulu.',
   appIconSetUnsupported: 'Kombinasi ikon ini tidak dapat disimpan ke xlsx — pilih set ikon lain.',
   appNeedFullLoadSort:
     'Mengurutkan, memfilter, memindahkan rentang, dan memisahkan teks ke kolom memerlukan mode muat penuh — buku kerja ini terlalu besar dan dimuat sebagian secara streaming.',

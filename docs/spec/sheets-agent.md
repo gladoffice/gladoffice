@@ -96,11 +96,8 @@ formula keeps the grid's last result").
   table is refused, and `setFilterCriteria` on a sheet whose only filter is a table's
   says that table filters cannot be set yet. Such a batch used to leave the workbook
   unsaveable (recovery and Save As failed).
-- Deleting rows or columns is refused before it applies when a formula outside the
-  deleted span references only that span (the save cannot rewrite it to `#REF!` yet).
-  Formulas inside the deleted span go with it and do not count. The rows a filter hides stay
-  when the rows around them are deleted, so formulas that read only those do not count either,
-  and the refusal names the cell of the formula, in the status line too (2026-12-24).
+- Deleting rows or columns is never refused for a formula: one that reads only deleted cells
+  becomes `#REF!`, as in Excel, in the grid and in the saved file (decision 2026-12-24).
 - `formatRange` alignment maps to the grid's own values (`right` is the facade's
   `normal`); a null alignment clears it.
 - `formatRange` and `setHyperlink` change only the style, as the ribbon does: a formula
@@ -136,7 +133,7 @@ formula keeps the grid's last result").
   makes earlier runs `gone`.
 - The dock asks "Allow this action?" for a large deletion or overwrite only when the
   batch passes the same checks `propose_operations` applies (the DSL, the pivot-source
-  and other gates, the formula check of a deletion); a batch that would be refused is
+  and other gates); a batch that would be refused is
   refused without asking.
 - An edit is not a save: the adapter never calls save, Save As, download or export.
   The shell's recovery capture keeps its existing policy.

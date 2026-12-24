@@ -2141,8 +2141,16 @@ stale cache sidecar converts without values`; (`packages/cli/tests/xlsx-write-on
     (spaces around the `:` allowed) moves as one range. One grid-edge rule serves the save writer and the
     CLI (`clampToGrid`): a range's far end pushed past the last row or column stops there,
     as Excel keeps `$B$2:$B$1048576` as `$B$3:$B$1048576` when a row goes in above it;
-    only a single cell or a range's near end pushed off the grid becomes `#REF!` (in the
-    save writer, a deleted reference that fails the save). A range written high to low is read low to high. Anchors are read
+    only a single cell or a range's near end pushed off the grid becomes `#REF!`.
+    A reference whose cells are all deleted becomes `#REF!` too, as Excel writes it (after its
+    sheet's name when it has one: `Data!#REF!`), in cells, rules, validation, names, print
+    areas and titles, charts and sparklines alike: deleting is never refused for a formula, in
+    the app, the CLI and MCP (decision 2026-12-24), and Undo brings the old reference back. The
+    grid's edge holds for column formats and rows too: what is pushed past XFD or row 1,048,576
+    goes when it is only a format, and the save is refused when it is a value or a formula, as
+    Excel refuses the insert. A rule's formulas are written for the first cell of its first
+    range: when that cell is deleted or another takes its place, they are written for the new
+    first cell before they move (`A2>5` on `A2:A9` stays `A2>5` when row 2 goes). A range written high to low is read low to high. Anchors are read
     with the attribute reader (a `>` inside a quoted value never ends a tag), range lists
     split on any whitespace, and `xm:sqref` (sparklines, x14 rules) moves like `sqref`
     under the same grid-edge rule; a sparkline or x14 rule whose cells are all deleted goes
@@ -2335,6 +2343,12 @@ reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gatew
     `a link to a tab made later in the batch binds to that tab` (CLI),
     `a link to whole columns follows a delete like a formula; a name never moves` (CLI),
     `deleting a row that holds a link and its destination removes the link`,
+    `a reference whose cells are deleted becomes #REF! in every formula of the package`,
+    `a rule whose first row is deleted is written for the first cell that stays`,
+    `a rule stays with its cells when its first row moves inside it`,
+    `an x14 rule whose first row is deleted is written for the first cell that stays`,
+    `a column format to the last column stays inside the grid`,
+    `an insert that pushes a value off the grid is refused, a format goes`,
     `a range whose second end is a name keeps its first end`,
     `a range written as two qualified ends shrinks as one range when its first row goes`,
     `a range ending at the last row stays inside the grid`,

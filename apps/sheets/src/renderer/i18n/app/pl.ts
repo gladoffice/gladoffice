@@ -311,8 +311,6 @@ export const pl = {
     'Tabela przestawna czyta dane z arkusza, w którym wstawiono lub usunięto wiersze albo kolumny — nie można tego zapisać. Cofnij te zmiany, a potem zapisz.',
   appSaveSerializeFailed:
     'Nie można zapisać skoroszytu; wprowadzone zmiany pozostają w otwartym dokumencie',
-  appDeleteSpanFormulas:
-    'Formuła odwołuje się wyłącznie do usuwanych wierszy/kolumn — najpierw ją zaktualizuj lub usuń.',
   appIconSetUnsupported:
     'Tej kombinacji ikon nie można zapisać w pliku xlsx — wybierz inny zestaw ikon.',
   appNeedFullLoadSort:

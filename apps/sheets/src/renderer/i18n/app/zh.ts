@@ -266,7 +266,6 @@ export const zh = {
   appSaveErrPivotSourceShift:
     '数据透视表的数据来自一个行或列被插入或删除过的工作表——这样无法保存。请先撤销这些改动，再保存。',
   appSaveSerializeFailed: '无法保存工作簿；你的改动仍保留在打开的文档中',
-  appDeleteSpanFormulas: '有公式仅引用被删除的行/列——请先更新或删除这些公式。',
   appIconSetUnsupported: '该图标组合无法保存为xlsx文件，请换用其他图标集。',
   appNeedFullLoadSort:
     '排序、筛选、移动区域和分列需要完整加载模式——这个工作簿太大，只做了流式加载。',

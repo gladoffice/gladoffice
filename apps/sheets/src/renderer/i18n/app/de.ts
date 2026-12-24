@@ -316,8 +316,6 @@ export const de = {
     'Eine PivotTable liest ihre Daten aus einem Blatt, in dem Zeilen oder Spalten eingefügt oder gelöscht wurden — das lässt sich nicht speichern. Machen Sie diese Änderungen rückgängig und speichern Sie dann.',
   appSaveSerializeFailed:
     'Die Arbeitsmappe konnte nicht gespeichert werden; Ihre Änderungen bleiben im geöffneten Dokument erhalten',
-  appDeleteSpanFormulas:
-    'Eine Formel verweist nur auf die gelöschten Zeilen/Spalten — aktualisieren oder entfernen Sie sie zuerst.',
   appIconSetUnsupported:
     'Diese Symbolkombination kann nicht als xlsx gespeichert werden — bitte wählen Sie einen anderen Symbolsatz.',
   appNeedFullLoadSort:

@@ -1058,7 +1058,6 @@
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
       "tests": [
-        "apps/sheets/tests/table-row-delete-precheck.test.ts › actually removes",
         "apps/sheets/tests/editor-ops-objects.test.ts › $op changes table bounds columns and cells in the live sheet and save",
         "apps/sheets/tests/editor-ops-objects.test.ts › $op undo restores table bounds columns and cells"
       ],

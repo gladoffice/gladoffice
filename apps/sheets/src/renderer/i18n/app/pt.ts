@@ -317,8 +317,6 @@ export const pt = {
     'Uma Tabela Dinâmica lê seus dados de uma planilha em que linhas ou colunas foram inseridas ou excluídas — isso não pode ser salvo. Desfaça essas alterações e depois salve.',
   appSaveSerializeFailed:
     'Não foi possível salvar a pasta de trabalho; suas alterações continuam no documento aberto',
-  appDeleteSpanFormulas:
-    'Uma fórmula referencia apenas as linhas/colunas excluídas — atualize-a ou remova-a primeiro.',
   appIconSetUnsupported:
     'Esta combinação de ícones não pode ser salva em xlsx — escolha outro conjunto de ícones.',
   appNeedFullLoadSort:

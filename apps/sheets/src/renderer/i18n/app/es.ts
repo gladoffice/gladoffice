@@ -314,8 +314,6 @@ export const es = {
   appSaveErrPivotSourceShift:
     'Una tabla dinámica lee sus datos de una hoja en la que se insertaron o eliminaron filas o columnas — esto no se puede guardar. Deshaz esos cambios y luego guarda.',
   appSaveSerializeFailed: 'No se pudo guardar el libro; tus cambios siguen en el documento abierto',
-  appDeleteSpanFormulas:
-    'Una fórmula solo hace referencia a las filas/columnas eliminadas: actualízala o elimínala primero.',
   appIconSetUnsupported:
     'Esta combinación de iconos no se puede guardar en xlsx — elige otro conjunto de iconos.',
   appNeedFullLoadSort:

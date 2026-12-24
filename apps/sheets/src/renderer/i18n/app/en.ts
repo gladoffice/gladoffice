@@ -297,8 +297,6 @@ export const en = {
     "The saved workbook would exceed the browser's 256 MiB expanded limit, so it could not be opened again.",
   appSaveOverPartLimit:
     "The saved workbook would exceed the browser's 10,000-part limit, so it could not be opened again.",
-  appDeleteSpanFormulas:
-    'A formula references only the deleted rows/columns — update or remove it first.',
   appIconSetUnsupported:
     'This icon combination cannot be saved to xlsx — please choose a different icon set.',
   appNeedFullLoadSort:
