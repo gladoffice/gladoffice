@@ -136,7 +136,11 @@ export function psdOnly(layer: Layer): boolean {
   const raw = layer.text && (layer.psdKept?.text as LayerTextData | undefined)
   if (!raw) return false
   const { style, styleRuns = [], paragraphStyle, paragraphStyleRuns = [] } = raw
+  // Latin letters in a vertical text stand or lie by it
+  const lies = (s?: TextStyle) =>
+    raw.orientation === 'vertical' && (s?.baselineDirection ?? 2) !== 2
   return !(
+    ![style, ...styleRuns.map((r) => r.style)].some(lies) &&
     all(raw, TEXT) &&
     all(style, STYLE) &&
     styleRuns.every((r) => all(r.style, RUN)) &&

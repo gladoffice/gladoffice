@@ -109,6 +109,10 @@ describe('PSD type layers', () => {
     ).toBe(false)
     // optical kerning shows
     expect(own({ ...typed, style: { ...style, autoKerning: false } })).toBe(true)
+    // which way Latin letters stand shows in a vertical text only
+    const vertical = { ...typed, orientation: 'vertical', styleRuns: [] }
+    expect(own(vertical)).toBe(true)
+    expect(own({ ...vertical, style: { ...style, baselineDirection: 2 } })).toBe(false)
   })
 
   it('PSD round trip of runs keeps the runs and the pixels', () => {
