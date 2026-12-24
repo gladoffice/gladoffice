@@ -60,6 +60,21 @@ describe('paste a table', () => {
     ).toBe('own')
   })
 
+  it('text around a table is not dropped: the clipboard pastes as its text', () => {
+    const table = '<table><tr><td>a</td><td>b</td></tr><tr><td>1</td><td>2</td></tr></table>'
+    const text = 'a\tb\n1\t2\n'
+    expect(
+      tableFromClipboard(`<p>Intro</p>${table}<p>End</p>`, `Intro\n${text}End`, true),
+    ).toBeNull()
+    const second = '<table><tr><td>second</td></tr></table>'
+    expect(tableFromClipboard(table + second, `${text}second`, true)).toBeNull()
+    expect(tableFromClipboard(`<style>td{}</style>${table}<p>&nbsp;</p>`, text, true)).toHaveLength(
+      2,
+    )
+    // chart data takes the first table wherever it is
+    expect(tableFromClipboard(`<p>Intro</p>${table}`, text)).toHaveLength(2)
+  })
+
   it('text pasted inside a text box stays text', () => {
     const html = '<table><tr><td>a</td><td>b</td></tr><tr><td>c</td><td>d</td></tr></table>'
     expect(

@@ -16,6 +16,7 @@
   import { menuAt, submenuOf } from '@gladoffice/ui/menu-position'
   import { loadAiMark } from '@gladoffice/ui/ai-mark-load'
   import { isComposing } from '@gladoffice/ui/composing'
+  import { sayPasteKeys } from './paste-keys'
 
   let { props }: { props: EditorContextMenuProps & { lang: Lang } } = $props()
   const source = untrack(() => props.editor)
@@ -202,6 +203,7 @@
         const payload = await readClipboardPayload()
         if (disposed || closed || !targetValid(true)) return
         close(true, true)
+        if (payload.refused) return sayPasteKeys(props.lang)
         source.view.dispatch(closeHistory(source.state.tr))
         pastePayload(
           source,
