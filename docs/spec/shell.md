@@ -3120,6 +3120,13 @@ marks the tab saved, but not a document in no file` (`apps/web/tests/save-state.
     - **The tab's file.** `own`: the tab's file (id, handle, name, format, form) or none. A
       recovery copy is a separate record (`copy`, with its revision) and is never assigned to
       `own`; Open with, rename, Save As and Discard read `own` only.
+    - **What the next Save asks** (`Tab.asks`, 2026-12-24) is one value (`SaveQuestions`): where to
+      save (`saveAsFirst`), whether to end a signature behind a password (`signedInside`), whether
+      the version Restore opened replaces the file (`restoredFrom`). The session, the recovery copy
+      and a tab that takes this one's place keep it whole; a written file empties it. On a file
+      just written where the user picked it, it is `null`: what the editor reports as it opens
+      then asks nothing. Test: `a version git Restore opened still asks before it replaces the file
+once inspected` (`apps/web/tests/save-model.test.ts`).
     - **Phases.** `idle` → `choosing` (type dialog, picker) → `writing` → `idle`. Before the
       editor is asked, the shell decides the target once: **own** (Save, or Save As in the same
       format), **copy** (another format while `own` exists, an export format, a viewer: a new id,

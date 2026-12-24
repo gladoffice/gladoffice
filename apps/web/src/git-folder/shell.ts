@@ -319,7 +319,7 @@ export async function editGitNote(path: string, version: GitVersion): Promise<bo
  * Restore in a git folder (Alpha; docs/spec/git-folder.md, Version history): nothing on disk
  * changes. The tab reopens on the version, unsaved, as a local Restore does (asking about
  * unsaved changes first); until a Save of it has written, each Save asks before it writes
- * (`Tab.restoredFrom`), and that save is the next version.
+ * (`Tab.asks`), and that save is the next version.
  */
 export async function restoreGitVersion(
   tab: Tab,
@@ -330,7 +330,7 @@ export async function restoreGitVersion(
   if (!tab.file) return undefined
   const bytes = await readGitVersion(path, version)
   const next = await reopenUnsaved(tab, { ...tab.file, bytes, lastModified: version.time })
-  if (next) next.restoredFrom = time
+  if (next) next.asks = { ...next.asks, restoredFrom: time }
   return next
 }
 
@@ -340,7 +340,7 @@ export async function restoreGitVersion(
  * The mark stays until the save has written (the save clears it).
  */
 export async function askRestoredSave(tab: Tab): Promise<string | undefined | false> {
-  const time = tab.restoredFrom
+  const time = tab.asks?.restoredFrom
   if (time === undefined) return undefined
   const agreed = await askConfirm({
     title: t('versionRestore'),

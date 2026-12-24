@@ -680,7 +680,7 @@ it.each([
       ...(keepsTags ? { keepsTags } : {}),
     })
     await reload([{ id: 'a', kind: 'audio', fileId: 'talk', dirty: true }])
-    expect(workspace.workspace.tabs[0]!.saveAsFirst).toBe(asks)
+    expect(!!workspace.workspace.tabs[0]!.asks?.saveAsFirst).toBe(asks)
   },
 )
 
@@ -701,7 +701,7 @@ it.each([
     ])
     await platform.autosave.put(officeFile('people', copy, 'edited'))
     await reload([{ id: 'p', kind, fileId: 'people', dirty: true }])
-    expect(workspace.workspace.tabs[0]!.saveAsFirst).toBe(asks)
+    expect(!!workspace.workspace.tabs[0]!.asks?.saveAsFirst).toBe(asks)
   },
 )
 
@@ -716,7 +716,7 @@ it.each([
     const { restoredFrom } = await import('../src/lib/workspace/save')
     const tab = workspace.createTab(kind, officeFile('own', name, 'original'))
     restoredFrom(tab, { ...officeFile('own', name, 'edited'), ...(base ? { base } : {}) })
-    expect(tab.saveAsFirst).toBe(asks)
+    expect(!!tab.asks?.saveAsFirst).toBe(asks)
   },
 )
 
@@ -1573,7 +1573,7 @@ it('a failed Save As record never lets Save write the source', async () => {
   context.onDirty(true)
   expect(await workspace.saveTab(tab, true)).toBe(true)
   expect([elsewhere, disk]).toEqual(['v1', 'v0'])
-  expect(tab.saveAsFirst).toBe(true)
+  expect(tab.asks?.saveAsFirst).toBe(true)
   pickers = {}
   expect(await reloadAndSave('v2')).toMatchObject({ saveAs: true })
   expect(disk).toBe('v0')

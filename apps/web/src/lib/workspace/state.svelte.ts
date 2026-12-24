@@ -15,7 +15,9 @@ import {
   type PlaybackDetail,
   type RecentFile,
   type SaveFormat,
+  type SaveQuestions,
   platform,
+  questionsOf,
 } from '@gladoffice/platform'
 import type { AgentSession } from '@gladoffice/ai-web/agent-session'
 import type { NewerFormat } from '@gladoffice/platform/newer-format'
@@ -53,7 +55,7 @@ export interface RecoveryCopy {
   rev: number
 }
 
-export interface SessionTab {
+export interface SessionTab extends SaveQuestions {
   id: string
   kind: EditorKind
   fileId: string
@@ -63,10 +65,6 @@ export interface SessionTab {
   dirty: boolean
   /** the user named the tab (`Tab.renamed`) */
   renamed?: boolean
-  /** Restore reopened it on a version (`Tab.restoredFrom`): its Save still asks first */
-  restoredFrom?: string
-  /** its next Save asks where (`Tab.saveAsFirst`): a newer file's tab opens its recovery copy */
-  saveAsFirst?: boolean
 }
 /** A new tab with nothing in it and no recovery copy yet, made again after a reload. */
 type EmptyTab = Pick<Tab, 'id' | 'kind' | 'title' | 'blank' | 'template' | 'templateLang'>
@@ -211,8 +209,12 @@ export class Tab {
   base?: Promise<Uint8Array | null> | undefined
   /** those bytes' digest once counted, for its recovery copies (`OfficeFile.base`) */
   baseDigest?: string | undefined
-  /** its file is protected with a password and the package inside is signed (conversions.md, 11) */
-  signedInside = false
+  /**
+   * What its next Save asks before it writes over the file; the session, its recovery copy and a
+   * tab that takes its place keep it. Null: the tab opened on a file just written where the user
+   * picked it, so nothing its editor reports as it opens makes a Save ask.
+   */
+  asks?: SaveQuestions | null | undefined
   /** the seed is a restored recovery copy: the start it was made from is gone (shell.md, Restore) */
   seedIsRecovery = false
   frame?: HTMLIFrameElement
@@ -294,8 +296,6 @@ export class Tab {
    * is removed, and are forgotten when the close fails (the tab stays with them; review r7)
    */
   libraryTakenWhileClosing: LibraryInsertItem[] = []
-  /** Restore reopened it on the version of this time: its next Save asks first (git-folder.md) */
-  restoredFrom?: string
   /** name, time and size of the file as opened: a second pick of it is this tab */
   /** what the opened file was, to find it again when it is picked a second time */
   openedAs?: { name: string; lastModified: number; size: number; digest: Promise<string> }
@@ -303,13 +303,6 @@ export class Tab {
   source?: OfficeFile
   /** Slides: what opening a .pptx found, shown above the editor */
   importSummary = $state<ImportSummary | undefined>()
-  /** the next save asks where though the tab has its own file (a rename the file cannot follow) */
-  saveAsFirst = false
-  /**
-   * The tab was reopened on the file its editor just wrote, where the user picked it (a
-   * cross-format Save As): an import report does not make its next save ask where.
-   */
-  reopenedOnSave = false
   /**
    * the formats Save As offers, when the editor writes more than its own; state, so the File
    * menu offer of a page editor follows them (they arrive after the offer is first made)
@@ -555,8 +548,7 @@ function saveSession(): Promise<void> {
         title: tab.title,
         dirty: tab.dirty,
         ...(tab.renamed ? { renamed: true } : {}),
-        ...(tab.restoredFrom !== undefined ? { restoredFrom: tab.restoredFrom } : {}),
-        ...(tab.saveAsFirst ? { saveAsFirst: true } : {}),
+        ...questionsOf(tab.asks ?? {}),
       })),
     active: workspace.active,
     ...(empty.length ? { empty } : {}),
@@ -812,8 +804,7 @@ export async function restoreSession(startupRoute: string): Promise<void> {
       }
       // a document that was never saved is unsaved work only if the session says so
       const dirty = saved.dirty || (!!original && hasRecoveryChanges(original, recovery))
-      const tab = restoredTab(saved.kind, original, recovery, { ...saved, dirty })
-      tab.restoredFrom = saved.restoredFrom
+      restoredTab(saved.kind, original, recovery, { ...saved, dirty })
       if (dirty) recovered += 1
     }
     for (const { blank, template, templateLang, ...tab } of session.empty ?? [])

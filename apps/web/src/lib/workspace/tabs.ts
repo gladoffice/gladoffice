@@ -6,6 +6,7 @@ import {
   type OfficeFile,
   copyOfficeFile,
   platform,
+  questionsOf,
 } from '@gladoffice/platform'
 import { FEATURE_SVG } from '@gladoffice/platform/features'
 import { endSheetsEngines } from '@gladoffice/platform/native-sheets-engines'
@@ -238,7 +239,7 @@ export async function reopenTab(
     next.seedIsRecovery = tab.seedIsRecovery
     if (tab.savedRev < 0) next.dirty = true
   }
-  next.reopenedOnSave = saved
+  if (saved) next.asks = null
   workspace.tabs.splice(workspace.tabs.indexOf(next), 1)
   workspace.tabs.splice(Math.min(index, workspace.tabs.length), 0, next)
   return next
@@ -277,11 +278,11 @@ export async function reopenUnsaved(
     next.title = tab.title
     next.named = tab.named
     next.renamed = tab.renamed
-    next.saveAsFirst = tab.saveAsFirst
+    // Restore replaces what an earlier Restore opened
+    next.asks = options.carried ? tab.asks : { ...tab.asks, restoredFrom: undefined }
     next.versionKept = tab.versionKept
     next.firstReplaced = tab.firstReplaced
     next.base = tab.base ?? Promise.resolve(own.bytes)
-    next.signedInside = tab.signedInside
     if (copy) next.copy = { file: copy, rev: next.editRev }
     void noteBase(next)
   }
@@ -456,7 +457,7 @@ export async function renameTab(tab: Tab, input: string): Promise<void> {
   try {
     const outcome = (await platform.files.rename?.(file.id, name)) ?? 'none'
     if (outcome === 'save-as') {
-      tab.saveAsFirst = true
+      tab.asks = { ...tab.asks, saveAsFirst: true }
       const notice = platform.app === 'desktop' ? 'renameSavesAnewDesktop' : 'renameSavesAnew'
       notify(() => t(notice, { name }))
     }
@@ -566,7 +567,7 @@ export function createTab(
     saved?.dirty ?? false,
   )
   tab.renamed = !!saved?.renamed
-  tab.saveAsFirst = !!saved?.saveAsFirst
+  if (saved) tab.asks = questionsOf(saved)
   tab.template = template
   tab.templateLang = template ? templateLang : undefined
   // a new deck, however it was started, is named as its tab (docs/spec/editors.md)

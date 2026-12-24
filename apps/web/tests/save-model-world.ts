@@ -776,7 +776,7 @@ export class World {
       if (tab.link || there === undefined) continue
       if (!tab.dirty && !same(docOf(there).words, doc.words) && !this.foreign.has(path!))
         this.fault(`the dot says saved, but the tab's file holds something else`)
-      if (!tab.renamed && !tab.saveAsFirst && tab.title !== path)
+      if (!tab.renamed && !tab.asks?.saveAsFirst && tab.title !== path)
         this.fault(
           `${restarted ? 'after a restart ' : ''}the tab names another file than a Save writes`,
         )

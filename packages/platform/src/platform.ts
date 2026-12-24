@@ -26,6 +26,7 @@ import type {
   RecentFile,
   RenameOutcome,
   SaveOptions,
+  SaveQuestions,
   ExportMethod,
   SaveResult,
   StorageMutation,
@@ -83,6 +84,13 @@ export class SavePersistenceError extends PlatformError {
   }
 }
 
+/** What a stored tab's or recovery copy's next Save asks. */
+export const questionsOf = (kept: SaveQuestions): SaveQuestions => ({
+  ...(kept.saveAsFirst === true ? { saveAsFirst: true } : {}),
+  ...(kept.signedInside === true ? { signedInside: true } : {}),
+  ...(kept.restoredFrom !== undefined ? { restoredFrom: kept.restoredFrom } : {}),
+})
+
 export function copyOfficeFile(file: OfficeFile): OfficeFile {
   if (
     !file.id ||
@@ -99,9 +107,8 @@ export function copyOfficeFile(file: OfficeFile): OfficeFile {
     mimeType: file.mimeType || mimeTypeForName(file.name),
     lastModified: file.lastModified,
     ...(file.form === 'folder' ? { form: 'folder' as const } : {}),
-    ...(file.saveAsFirst === true ? { saveAsFirst: true as const } : {}),
     ...(file.keepsTags === true ? { keepsTags: true as const } : {}),
-    ...(file.signedInside === true ? { signedInside: true as const } : {}),
+    ...questionsOf(file),
     ...(file.base ? { base: file.base } : {}),
   }
 }

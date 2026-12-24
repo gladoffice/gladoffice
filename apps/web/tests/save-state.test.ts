@@ -419,7 +419,7 @@ it('Inspect document › Remove on an imported PowerPoint removes the notes', as
   expect(hiddenDataKind(tab)).toBe('pptx')
   const cleaned = await reopenUnsaved(tab, file('cleaned', 'Deck.pptx', [9]), { carried: true })
   expect(cleaned?.file).toMatchObject({ id: 'deck', bytes: new Uint8Array([9]) })
-  expect([cleaned?.dirty, cleaned?.saveAsFirst]).toEqual([true, true])
+  expect([cleaned?.dirty, cleaned?.asks?.saveAsFirst]).toEqual([true, true])
 })
 
 it('the first save of an imported file keeps the version it overwrites', async () => {

@@ -16,6 +16,7 @@ import {
   isPlatformCancellation,
   isSaveRefused,
   platform,
+  questionsOf,
 } from '@gladoffice/platform'
 import {
   type RecoveryCopy,
@@ -116,8 +117,8 @@ export function serialize(
   // a legacy editor's capture holds at least what it reported before it was asked
   const asked = tab.editRev
   return new Promise<OfficeFile>((resolve, reject) => {
-    // the mark is the tab's to give: an editor may answer with the fields of the copy it opened
-    const resolved = ({ rev, signedInside: _, ...file }: EditorCapture) => {
+    // these questions are the tab's to ask: an editor may answer with the fields of the copy it opened
+    const resolved = ({ rev, signedInside: _, restoredFrom: _at, ...file }: EditorCapture) => {
       // a recovery capture that answers with the very bytes of a capture the host keeps (an
       // unchanged SVG) never takes that capture's id: the host keeps only the other one
       if (ArrayBuffer.isView(file.bytes) && !(background && captures.has(file.bytes)))
@@ -201,7 +202,6 @@ export async function noteBase(tab: Tab, saved = false): Promise<void> {
  */
 export function restoredFrom(tab: Tab, recovery: OfficeFile): void {
   tab.copy = { file: recovery, rev: tab.editRev }
-  if (recovery.signedInside) tab.signedInside = true
   // its edits were made on another file than the tab's: a Save asks first
   const own = tab.file?.bytes
   if (own && recovery.base) {
@@ -215,8 +215,8 @@ export function restoredFrom(tab: Tab, recovery: OfficeFile): void {
   // a picture's or 3D model's copy from before copies had a `base` does not say that its file
   // held parts a save leaves out
   const unsaid = !recovery.base && (tab.kind === 'image' || tab.kind === 'scene3d')
-  if (recovery.saveAsFirst || (tab.file && (unsaid || lacksOwn(tab.file, recovery))))
-    tab.saveAsFirst = true
+  tab.asks = { ...tab.asks, ...questionsOf(recovery) }
+  if (tab.file && (unsaid || lacksOwn(tab.file, recovery))) tab.asks.saveAsFirst = true
 }
 
 /** @public tests reach it through `typeof import()` */
@@ -259,8 +259,7 @@ export function autosaveWhenIdle(tab: Tab, wanted: () => boolean): void {
 /** `captured` as the tab's recovery copy: what its next Save asks first stays so when restored. */
 export const recoveryCopy = (tab: Tab, captured: OfficeFile): OfficeFile => ({
   ...captured,
-  ...(tab.saveAsFirst ? { saveAsFirst: true as const } : {}),
-  ...(tab.signedInside ? { signedInside: true as const } : {}),
+  ...questionsOf(tab.asks ?? {}),
   ...(tab.baseDigest ? { base: tab.baseDigest } : {}),
 })
 
@@ -557,7 +556,7 @@ export async function saveTab(
   tab.savedCopy = undefined
   // a linked tab's Save writes back into its host (docs/spec/shell.md, Linked tabs)
   // (never a newer GladOffice's file, which asks where first: editor.ts, keepNewerFile)
-  if (tab.link && !saveAs && !tab.saveAsFirst) return (await linkedTabs()).saveLinked(tab)
+  if (tab.link && !saveAs && !tab.asks?.saveAsFirst) return (await linkedTabs()).saveLinked(tab)
   // a viewer's Save is Save As: it only converts (docs/spec/viewers.md, The viewer frame)
   const viewer = isViewer(tab.kind)
   if (viewer) saveAs = true
@@ -592,9 +591,9 @@ export async function saveTab(
     // reopened tab's own bytes may have lost it (Inspect document, Restore)
     const base = await (tab.base ?? tab.file?.bytes)
     const onDisk = base ?? tab.file?.bytes
-    const signed = !viewer && !!onDisk && (tab.signedInside || hasSignature(onDisk))
+    const signed = !viewer && !!onDisk && (tab.asks?.signedInside || hasSignature(onDisk))
     const ends = signed && tab.dirty
-    const warns = !options.agent && (ends || (tab.saveAsFirst && !!current?.macros))
+    const warns = !options.agent && (ends || (!!tab.asks?.saveAsFirst && !!current?.macros))
     const format = options.format
       ? tab.saveFormats?.find((entry) => entry.id === options.format)
       : viewer || needsSaveFormatChoice(saveAs || warns, tab.saveFormats, options.agent)
@@ -617,7 +616,7 @@ export async function saveTab(
     const plan = !saveAs && !format ? here : undefined
     // an AI edit's version is made only in a git folder: never an AI save outside one, nor a
     // question where to save, which waits for the user's own Save
-    if (options.message !== undefined && (!plan || tab.saveAsFirst || ends)) return false
+    if (options.message !== undefined && (!plan || tab.asks?.saveAsFirst || ends)) return false
     // a version Restore reopened replaces the file on disk only when the user agrees, also
     // when the folder stopped keeping history since
     const restored = git && !saveAs && !format ? await git.askRestoredSave(tab) : undefined
@@ -701,7 +700,7 @@ export async function saveTab(
     let asksWhere =
       saveAs ||
       (!tab.file && !!tab.seed) ||
-      tab.saveAsFirst ||
+      !!tab.asks?.saveAsFirst ||
       !!changedFormat ||
       (signed && !untouched)
     const toWrite =
@@ -788,15 +787,16 @@ export async function saveTab(
     }
     // an unrecorded destination's id has no stored handle naming it (the source's, or none),
     // so after a reload a plain Save could not write it: the next Save asks where again
-    tab.saveAsFirst = !!unrecorded && asksWhere
+    tab.asks = {
+      ...(unrecorded && asksWhere ? { saveAsFirst: true } : {}),
+      ...(untouched && tab.asks?.signedInside ? { signedInside: true } : {}),
+    }
     // the versions of the file the tab leaves follow it to the file it reopens on
     const from = reopens ? tab.file?.id : undefined
     tab.seed = undefined
     // the editor's own project is the tab's file now: a linked tab's next Save writes it, never
     // the project's ZIP into the host as the linked part (shell.md, Linked tabs)
     if (target?.project) tab.link = undefined
-    // a version Restore reopened is written: later saves are ordinary ones
-    tab.restoredFrom = undefined
     markSaved(tab, rev)
     // a file adopted in another format: the editor reopens on it in its place
     if (reopens) reopen = saved
@@ -806,7 +806,6 @@ export async function saveTab(
     if (asksWhere || result?.picked) tab.openedAs = undefined
     tab.file = saved
     tab.base = undefined
-    if (!untouched) tab.signedInside = false
     void noteBase(tab, true)
     tab.title = saved.name
     tab.named = true

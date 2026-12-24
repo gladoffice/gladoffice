@@ -43,8 +43,28 @@ export type EditorKind =
   // a file nothing else opens, shown as hex (docs/spec/conversions.md, Unknown files)
   | 'hex'
 
+/**
+ * What the next Save of a document asks before it writes over its file (docs/spec/shell.md, Save
+ * state); a recovery copy and the session keep it, so a restored tab asks too.
+ */
+export interface SaveQuestions {
+  /**
+   * Where to save: the file was rebuilt as it opened, comes from a newer GladOffice, cannot follow
+   * a rename, or no save check passed a recovery copy (Docs' Word field guard,
+   * docs/spec/docs-source-roundtrip.md).
+   */
+  saveAsFirst?: true
+  /**
+   * Whether to end the signature: the file is protected with a password and signed inside, which
+   * its recovery copy no longer is (docs/spec/conversions.md, 11).
+   */
+  signedInside?: true
+  /** Whether the version of this time, which Restore opened, replaces the file (git-folder.md) */
+  restoredFrom?: string | undefined
+}
+
 /** IDs are opaque browser-local references. They are never operating-system paths. */
-export interface OfficeFile {
+export interface OfficeFile extends SaveQuestions {
   id: string
   name: string
   bytes: Uint8Array
@@ -57,21 +77,11 @@ export interface OfficeFile {
    */
   form?: 'folder'
   /**
-   * A recovery copy no save check passed (Docs' Word field guard): a tab restored from it
-   * never saves over its own file unasked (docs/spec/docs-source-roundtrip.md).
-   */
-  saveAsFirst?: true
-  /**
    * A sound's recovery copy, a WAV, that holds what its own MP3, FLAC or Opus file has beside
    * the sound, so a tab restored from it saves in place (docs/spec/audio.md, Recovery); a WAV
    * copy without it (an older version's) never does so unasked.
    */
   keepsTags?: true
-  /**
-   * A recovery copy's: its file is protected with a password and signed inside, which the copy
-   * no longer is, so a Save still says so (docs/spec/conversions.md, 11).
-   */
-  signedInside?: true
   /**
    * A recovery copy's: the digest of the file its edits were made on, so that a file changed on
    * disk is not taken for it after a restart (docs/spec/shell.md, A file changed on disk).

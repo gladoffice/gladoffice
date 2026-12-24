@@ -797,7 +797,7 @@ it('a tab reopened after a cross-format Save As saves in place', async () => {
   const reopened = workspace.workspace.tabs.find((other) => other.file?.name === 'Talk.pptx')!
   expect(reopened.file?.id).not.toBe('talk')
   await workspace.mountInPage(reopened, document.createElement('div'), slides())
-  expect(reopened.saveAsFirst).toBe(false)
+  expect(reopened.asks?.saveAsFirst).toBeUndefined()
   f.files.save.mockClear()
   expect(await workspace.saveTab(reopened)).toBe(true)
   expect(f.files.save).toHaveBeenCalledExactlyOnceWith(expect.anything(), {
@@ -818,13 +818,13 @@ const newerLoader = () => async () => ({
 it('an editor that reports save-as-first makes the first Save a Save As', async () => {
   const tab = workspace.createTab('docs', source)
   await workspace.mountInPage(tab, document.createElement('div'), newerLoader())
-  expect(tab.saveAsFirst).toBe(true)
+  expect(tab.asks?.saveAsFirst).toBe(true)
   expect(await workspace.saveTab(tab)).toBe(true)
   expect(f.files.save).toHaveBeenCalledExactlyOnceWith(expect.anything(), {
     ...phases,
     saveAs: true,
   })
-  expect(tab.saveAsFirst).toBe(false)
+  expect(tab.asks?.saveAsFirst).toBeUndefined()
 })
 
 it("a first Save whose own type drops the macros says so before it asks where; an AI's save does not", async () => {
@@ -982,9 +982,9 @@ it('a signed file its editor writes as another type never puts its own bytes und
 
 it('a tab reopened after a cross-format Save As ignores save-as-first', async () => {
   const tab = workspace.createTab('docs', source)
-  tab.reopenedOnSave = true
+  tab.asks = null
   await workspace.mountInPage(tab, document.createElement('div'), newerLoader())
-  expect(tab.saveAsFirst).toBe(false)
+  expect(tab.asks?.saveAsFirst).toBeUndefined()
   expect(await workspace.saveTab(tab)).toBe(true)
   expect(f.files.save).toHaveBeenCalledExactlyOnceWith(expect.anything(), {
     ...phases,

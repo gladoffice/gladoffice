@@ -180,7 +180,7 @@ function sequence(seed: number, length: number): Step[] {
 }
 
 const state = (tab: Tab) =>
-  [tab.file?.id, tab.file?.name, tab.seed?.id, tab.title, tab.dirty, tab.saveAsFirst].join()
+  [tab.file?.id, tab.file?.name, tab.seed?.id, tab.title, tab.dirty, tab.asks?.saveAsFirst].join()
 
 async function restart(world: World) {
   world.afterCrash()
@@ -308,7 +308,6 @@ afterEach(() => void vi.unstubAllGlobals())
 
 /** the faults it finds in today's code (their own tests: below); the redesign empties this list */
 const KNOWN: string[] = [
-  'a locked file was replaced unasked',
   'the question about a changed file was raised by the file the tab knows',
   "the dot says saved, but the tab's file holds something else",
   'the tab names another file than a Save writes',
@@ -514,17 +513,14 @@ it.fails(
   },
 )
 
-it.fails(
-  'a version git Restore opened still asks before it replaces the file once inspected',
-  async () => {
-    const { process, tab } = await opened({ 'a.docx': 'docx::a' })
-    tab.restoredFrom = 'monday'
-    const next = (await process.tabs.reopenUnsaved(tab, holding(tab, 'docx::a'), {
-      carried: true,
-    }))!
-    expect(next.restoredFrom).toBe('monday')
-  },
-)
+it('a version git Restore opened still asks before it replaces the file once inspected', async () => {
+  const { process, tab } = await opened({ 'a.docx': 'docx::a' })
+  tab.asks = { restoredFrom: 'monday' }
+  const next = (await process.tabs.reopenUnsaved(tab, holding(tab, 'docx::a'), {
+    carried: true,
+  }))!
+  expect(next.asks?.restoredFrom).toBe('monday')
+})
 
 it.fails('a tab closed right after a Save As comes back under the file it saves to', async () => {
   const { world, process, tab } = await opened({ 'a.docx': 'docx::a' })
