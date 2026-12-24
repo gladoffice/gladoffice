@@ -7,7 +7,7 @@ import { buildBlankDocx, parseDocx, saveDocx, type Block } from '@gladoffice/doc
 import { describe, expect, it } from 'vitest'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
-import { checkFields } from '@gladoffice/docs-core/editor/convert/field-check'
+import { checkFields, heldFields } from '@gladoffice/docs-core/editor/convert/field-check'
 
 type Parsed = Awaited<ReturnType<typeof parseDocx>>
 
@@ -51,7 +51,7 @@ async function saveAndReopen(editor: Editor, parsed: Parsed) {
   const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
   const bytes = await saveDocx(parsed, plan.saveBlocks)
   // saved as the app saves: the field check after the writer
-  checkFields(parsed.internal.originalBytes, bytes, [])
+  checkFields(parsed.internal.originalBytes, bytes, heldFields(editor.getJSON() as PmNode))
   const xml = await (await JSZip.loadAsync(bytes)).file('word/document.xml')!.async('string')
   const blocks = (await parseDocx(bytes)).blocks.filter((block) => !block.hidden)
   return { xml, blocks }
@@ -142,6 +142,41 @@ describe('Zotero field parts are recomputed before saving', () => {
       const { xml, blocks } = await saveAndReopen(editor, parsed)
       expect([tokenCount(xml, 'begin'), tokenCount(xml, 'end')]).toEqual([1, 1])
       expect(partsOf(blocks)).toEqual(['single'])
+    } finally {
+      editor.destroy()
+    }
+  })
+
+  it('text typed at the start and end of its paragraphs leaves a bibliography one field', async () => {
+    const parsed = await bibliographyDoc()
+    const editor = openEditor(parsed.blocks)
+    try {
+      for (const index of [2, 1, 0]) {
+        const { from, to } = blockRange(editor, index)
+        const { tr } = editor.state
+        editor.view.dispatch(tr.insertText('!', to - 1).insertText('Z', from + 1))
+      }
+      const { xml, blocks } = await saveAndReopen(editor, parsed)
+      expect([tokenCount(xml, 'begin'), tokenCount(xml, 'end')]).toEqual([1, 1])
+      expect(textsOf(blocks)).toEqual(BIBLIOGRAPHY.map((text) => `Z${text}!`))
+      // before the first piece and behind the last one, it stands outside
+      expect(xml).toMatch(/>Z<\/w:t><\/w:r><w:r><w:fldChar w:fldCharType="begin"/)
+      expect(xml).toMatch(/fldCharType="end"\/><\/w:r><w:r>(?:<w:rPr>.*?<\/w:rPr>)?<w:t[^>]*>!</)
+    } finally {
+      editor.destroy()
+    }
+  })
+
+  it('a paragraph moved between the pieces of a bibliography stays outside', async () => {
+    const parsed = await bibliographyDoc()
+    const editor = openEditor(parsed.blocks)
+    try {
+      const { to } = blockRange(editor, 0)
+      const own = editor.state.doc.child(0).type.create(null, editor.schema.text('Mine'))
+      editor.view.dispatch(editor.state.tr.insert(to, own))
+      const { xml } = await saveAndReopen(editor, parsed)
+      expect([tokenCount(xml, 'begin'), tokenCount(xml, 'end')]).toEqual([2, 2])
+      expect(xml).toMatch(/fldCharType="end"\/><\/w:r><\/w:p><w:p>(?:(?!fldChar).)*Mine/)
     } finally {
       editor.destroy()
     }

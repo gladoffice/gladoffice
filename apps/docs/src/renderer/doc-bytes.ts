@@ -122,7 +122,7 @@ export async function buildDocBytes(
       saveBlocks,
       options: saveOptions,
       pmJson,
-      heldFields: heldFields(pmJson),
+      heldFields: heldFields(pmJson, saveOptions),
       chartPatches: plan.chartPatches,
       docInfo: infoToSave(ctx),
       recovery: options.recovery,

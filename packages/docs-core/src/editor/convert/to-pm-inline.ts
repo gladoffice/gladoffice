@@ -150,8 +150,10 @@ function markLeadRule(nodes: PmNode[]): void {
 
 /** above those the reader gives a file's citations, which it counts from 1 */
 let nextFieldId = 2 ** 32
-/** tells equal fields side by side apart; the runs of one citation share theirs */
-const fieldIdOf = (run: Run) => run.zoteroFieldId ?? nextFieldId++
+/** tells equal fields side by side apart */
+export const newFieldId = () => nextFieldId++
+/** the runs of one citation share theirs */
+const fieldIdOf = (run: Run) => run.zoteroFieldId ?? newFieldId()
 
 function runMarks(run: Run): PmMark[] {
   const marks: PmMark[] = []

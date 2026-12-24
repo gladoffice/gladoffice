@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The save's field check (docs/spec/docs-source-roundtrip.md, Every field written once): the
-// writer is next's; after it, no part holds fewer of the fields the editor does not model
-// than the file did. Else the save refuses.
+// written file has the fields the document holds, or the save refuses.
 import { PAGE_MARK, parseDocx, readSections } from '@gladoffice/docx-engine'
 import {
   blocksToPmDoc,
@@ -9,7 +8,11 @@ import {
   pmDocToSavePlan,
   type PmNode,
 } from '@gladoffice/docs-core/editor/convert'
-import { checkFields, unmodeledFields } from '@gladoffice/docs-core/editor/convert/field-check'
+import {
+  checkFields,
+  heldFields,
+  readFields,
+} from '@gladoffice/docs-core/editor/convert/field-check'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { Editor } from '@tiptap/core'
 import { deleteColumn, deleteRow } from '@tiptap/pm/tables'
@@ -121,7 +124,9 @@ const partAfter = (bytes: Uint8Array, path: string, edit: (xml: string) => strin
 const NAME_END = '<w:r><w:fldChar w:fldCharType="end"/></w:r>'
 const refusal = { code: 'paragraph-markup-kept' }
 
-describe('the fields the editor does not model', () => {
+const codesOf = (xml: string) => readFields(xml).fields.map((f) => f.code)
+
+describe('the fields of a part', () => {
   it('reads formulas, captions, IF, form fields and locked fields, under any prefix', () => {
     const xml =
       field('=50*40', '2000') +
@@ -140,45 +145,18 @@ describe('the fields the editor does not model', () => {
       'FORMTEXT',
       'locked DATE \\@ "d.M.yyyy"',
     ]
-    expect(unmodeledFields(xml)).toEqual(expected)
+    expect(codesOf(xml)).toEqual(expected)
     const wml = xml.replace(/(<\/?)w:/g, '$1wml:').replace(/ w:/g, ' wml:')
-    expect(unmodeledFields(wml)).toEqual(expected)
-  })
-
-  it('leaves out what the editor models, and the fields a table of contents holds', () => {
-    const toc = field(
-      'TOC \\o "1-3" \\h',
-      `${field('HYPERLINK \\l "_Toc1"', 'Intro')}${field('PAGEREF _Toc1 \\h', '1')}`,
-    )
-    const xml =
-      field('DATE', '2026') +
-      simple('PAGE', '1') +
-      field('REF Target \\h', 'x') +
-      field('XE "Dog"', '') +
-      field('ADDIN ZOTERO_ITEM CSL_CITATION {}', '(A, 2024)') +
-      field('STYLEREF "Heading 1"', 'H') +
-      field('MERGEFIELD Name \\* MERGEFORMAT', '«Name»') +
-      ifField(field('MERGEFIELD Sum', '3'), 'yes') +
-      toc
-    expect(unmodeledFields(xml)).toEqual([])
-  })
-
-  it('in a header or footer, reads every field but page numbers, running heads and dates', () => {
-    const xml =
-      field('PAGE \\* ROMAN', 'i') +
-      field('STYLEREF 1', 'H') +
-      field('DATE', '2026') +
-      field('MERGEFIELD Name', 'Ann')
-    expect(unmodeledFields(xml, 'hf')).toEqual(['MERGEFIELD Name'])
+    expect(codesOf(wml)).toEqual(expected)
   })
 
   it('a file without field markup is not read further', async () => {
     const source = await buildDocx({ bodyXml: `<w:p>${run('Text')}</w:p>` })
-    expect(() => checkFields(source, new Uint8Array(), [])).not.toThrow()
+    expect(() => checkFields(source, new Uint8Array(), {})).not.toThrow()
   })
 })
 
-describe('a field the editor does not model, lost, refuses', () => {
+describe('a field the document holds, lost by the writer, refuses', () => {
   it.each([
     ['a formula', field('=50*40', '2000')],
     ['a caption number', field('SEQ Abbildung \\* ARABIC', '1')],
@@ -193,8 +171,9 @@ describe('a field the editor does not model, lost, refuses', () => {
     ],
     ['a locked DATE', field('DATE', '2026', ' w:fldLock="true"')],
   ])('%s written as its text refuses', async (_, inner) => {
+    // in a cell: a body paragraph holding most of these is copied as read, never written anew
     const outcome = await editAndSave(
-      `<w:p>${run('Before ')}${inner}${run(' after')}</w:p>`,
+      table([[`${run('Before ')}${inner}${run(' after')}`, run('x')]]),
       () => {},
       finisher(frozen),
     )
@@ -203,7 +182,7 @@ describe('a field the editor does not model, lost, refuses', () => {
 
   it('a locked DATE written unlocked refuses', async () => {
     const outcome = await editAndSave(
-      `<w:p>${field('DATE', '2026', ' w:fldLock="true"')}</w:p>`,
+      table([[field('DATE', '2026', ' w:fldLock="true"'), run('x')]]),
       () => {},
       finisher((xml) => xml.replace(' w:fldLock="true"', '')),
     )
@@ -232,19 +211,19 @@ describe('a field the editor does not model, lost, refuses', () => {
 
   it('a footer link held as a HYPERLINK field, written as its text, refuses', async () => {
     const source = await hf('footer', field('HYPERLINK "https://example.com/guide"', 'Guide'))
-    expect(() => checkFields(source, partAfter(source, 'word/footer1.xml', frozen), [])).toThrow(
+    expect(() => checkFields(source, partAfter(source, 'word/footer1.xml', frozen), {})).toThrow(
       expect.objectContaining(refusal),
     )
   })
 
   it('a note holding a MERGEFIELD, written without it, refuses', async () => {
     const source = await notes({ '1': field('MERGEFIELD Name', '«Name»') })
-    expect(() => checkFields(source, partAfter(source, 'word/footnotes.xml', frozen), [])).toThrow(
+    expect(() => checkFields(source, partAfter(source, 'word/footnotes.xml', frozen), {})).toThrow(
       expect.objectContaining(refusal),
     )
   })
 
-  it('a formula column deleted refuses (a known limit: deleted content is not excused)', async () => {
+  it('a formula column deleted saves', async () => {
     const outcome = await editAndSave(
       table([[field('=SUM(ABOVE)', '0'), field('DATE', '2026')]]),
       (editor) => {
@@ -252,7 +231,7 @@ describe('a field the editor does not model, lost, refuses', () => {
         deleteColumn(editor.state, editor.view.dispatch)
       },
     )
-    expect(outcome.refused).toMatch(/=SUM\(ABOVE\)/)
+    expect(codesOf(saved(outcome).xml)).toEqual(['DATE'])
   })
 })
 
@@ -301,6 +280,8 @@ describe('the recovery copy', () => {
       content: blocksToPmDoc(parsed.blocks, readSections(parsed), pmDocOptions(parsed)) as never,
     })
     try {
+      // a refused save: the check asks for the fields held before the column went
+      const held = heldFields(editor.getJSON() as PmNode)
       editor.commands.setTextSelection(after(editor, '0'))
       deleteColumn(editor.state, editor.view.dispatch)
       const pmJson = editor.getJSON() as PmNode
@@ -311,7 +292,7 @@ describe('the recovery copy', () => {
           saveBlocks: plan.saveBlocks,
           options: {},
           pmJson,
-          heldFields: [],
+          heldFields: held,
           chartPatches: [],
           recovery,
         })
@@ -349,7 +330,7 @@ describe('edits that keep every field save (review round 3)', () => {
     const written = partAfter(source, 'word/header1.xml', (xml) =>
       xml.replace('</w:p>', `${field('PAGE', '1')}${field('DATE', '2026')}</w:p>`),
     )
-    expect(() => checkFields(source, written, [])).not.toThrow()
+    expect(() => checkFields(source, written, {})).not.toThrow()
   })
 
   it('Enter between two fields saves', async () => {
@@ -402,7 +383,7 @@ describe('edits that keep every field save (review round 3)', () => {
     const written = partAfter(source, 'word/footnotes.xml', () =>
       notesXml({ '1': run('New'), '2': merge, '3': run('Plain') }),
     )
-    expect(() => checkFields(source, written, [])).not.toThrow()
+    expect(() => checkFields(source, written, {})).not.toThrow()
   })
 
   const NAME = field('MERGEFIELD Name', 'Ann')
@@ -414,10 +395,7 @@ describe('edits that keep every field save (review round 3)', () => {
       'commented in part',
       (e) => void e.chain().setTextSelection(part(e)).setMark('comment', { ids: '9' }).run(),
     ],
-    [
-      'with text put into it',
-      (e) => e.view.dispatch(e.state.tr.insert(part(e).from, e.schema.text('new'))),
-    ],
+    ['with text typed into it', (e) => e.view.dispatch(e.state.tr.insertText('new', part(e).from))],
   ]
   const FIELDS: [string, number][] = [
     [field('MERGEFIELD Name', 'Result'), 1],
@@ -430,7 +408,7 @@ describe('edits that keep every field save (review round 3)', () => {
     for (const [xml, count] of FIELDS)
       for (const body of [`<w:p>${run('Dear ')}${xml}</w:p>`, table([[xml, run('x')]])]) {
         const outcome = saved(await editAndSave(body, act))
-        expect(unmodeledFields(outcome.xml, 'all')).toHaveLength(count)
+        expect(codesOf(outcome.xml)).toHaveLength(count)
         expect(outcome.xml.split('"end"')).toHaveLength(count + 1)
       }
   })
@@ -467,12 +445,12 @@ describe('edits that keep every field save (review round 3)', () => {
       const { doc, tr } = e.state
       e.view.dispatch(tr.insert(doc.content.size, doc.child(0)))
     })
-    expect(unmodeledFields(saved(copied).xml, 'all')).toHaveLength(3)
+    expect(codesOf(saved(copied).xml)).toHaveLength(3)
     const split = await editAndSave(body, (e) => {
       e.commands.setTextSelection(after(e, 'Ann', 2))
       e.commands.splitBlock()
     })
-    expect(unmodeledFields(saved(split).xml, 'all')).toHaveLength(3)
+    expect(codesOf(saved(split).xml)).toHaveLength(3)
   })
 
   it('a field lost in one place and the same written twice elsewhere passes (a known limit)', async () => {
@@ -500,10 +478,10 @@ describe('edits that keep every field save (review round 4)', () => {
   it('a link whose quoted target holds two spaces, its paragraph centred, saves', async () => {
     const link = field('HYPERLINK "file:///Shared/Budget  Final.docx"', 'Budget')
     saved(await editAndSave(`<w:p>${link}</w:p>`, (e) => align(e, 'Budget')))
-    expect(unmodeledFields(field('DOCPROPERTY  "A  B"', 'x'))).toEqual(['DOCPROPERTY "A  B"'])
+    expect(codesOf(field('DOCPROPERTY  "A  B"', 'x'))).toEqual(['DOCPROPERTY "A  B"'])
   })
 
-  it('a field-stored link given a new target refuses (a known limit)', async () => {
+  it('a field-stored link given a new target saves', async () => {
     const link = field('HYPERLINK "https://example.com/old"', 'Guide')
     const outcome = await editAndSave(`<w:p>${link}</w:p>`, (editor) => {
       editor.commands.setTextSelection({
@@ -512,10 +490,10 @@ describe('edits that keep every field save (review round 4)', () => {
       })
       editor.commands.setMark('link', { href: 'https://example.com/new' })
     })
-    expect(outcome.refused).toMatch(/example\.com\/old/)
+    expect(saved(outcome).xml).not.toMatch(/example\.com\/old/)
   })
 
-  it('two field-stored links to one target joined into one refuse (a known limit)', async () => {
+  it('two field-stored links to one target joined into one save', async () => {
     const url = 'HYPERLINK "https://example.com/guide"'
     const outcome = await editAndSave(
       `<w:p>${field(url, 'User')}${run('-')}${field(url, 'Guide')}</w:p>`,
@@ -524,11 +502,80 @@ describe('edits that keep every field save (review round 4)', () => {
         editor.commands.deleteRange({ from: at, to: at + 1 })
       },
     )
-    expect(outcome.refused).toMatch(/example\.com\/guide/)
+    expect(codesOf(saved(outcome).xml)).toEqual([url])
   })
+
+  /** a body's text with its fields as {code|result}, deleted text in [], paragraphs ended by / */
+  const shape = (xml: string) =>
+    [
+      ...xml.matchAll(
+        /"(begin|separate|end)"|<\/w:(p|del)>|<w:del |<w:(?:t|delText|instrText|delInstrText)(?: [^>]*)?>([^<]*)/g,
+      ),
+    ]
+      .map((m) =>
+        m[3] === undefined
+          ? ({ begin: '{', separate: '|', end: '}', p: '/', del: ']' }[m[1] ?? m[2] ?? ''] ?? '[')
+          : m[3].trim(),
+      )
+      .join('')
+  const KINDS = [
+    'MERGEFIELD Name',
+    'REF Total \\h',
+    'PAGE',
+    'DATE',
+    'DOCPROPERTY Title',
+    'CITATION Lee24',
+    'ADDIN ZOTERO_BIBL CSL_BIBLIOGRAPHY',
+    'HYPERLINK "https://example.com/a"',
+    'TOC \\o "1-3"',
+    'BIBLIOGRAPHY',
+  ]
+
+  it.each(KINDS)(
+    '%s over three paragraphs of a cell, one typed in five times, saves',
+    async (code) => {
+      const whole = `${run('Lead ')}${field(code, 'Line one</w:t></w:r></w:p><w:p><w:r><w:t>Line two</w:t></w:r></w:p><w:p><w:r><w:t>Line three')}${run(' tail')}`
+      for (const line of ['one', 'two', 'three']) {
+        let bytes: Uint8Array | string = table([[whole, run('x')]])
+        let xml = ''
+        for (let i = 0; i < 5; i++)
+          ({ xml, bytes } = saved(
+            await editAndSave(bytes, (e) =>
+              e.view.dispatch(e.state.tr.insertText('Z', after(e, line, 0))),
+            ),
+          ))
+        const text = `Lead{${code}|Line one/Line two/Line three}tail/`.replace(line, `ZZZZZ${line}`)
+        expect(shape(xml)).toContain(text)
+      }
+    },
+  )
+
+  it.each(KINDS)(
+    'part of a %s deleted under Track Changes leaves its two ends outside',
+    async (code) => {
+      for (const [from, to, left] of [
+        [0, 2, '[Re]sult'],
+        [4, 6, 'Resu[lt]'],
+      ] as const) {
+        const first = await editAndSave(
+          table([[run('Lead ') + field(code, 'Result'), run('x')]]),
+          (e) => {
+            Object.assign(e.storage.trackChanges, { enabled: true, author: 'Ann' })
+            const at = after(e, 'Result', 0)
+            e.view.dispatch(e.state.tr.delete(at + from, at + to))
+          },
+        )
+        const again = await editAndSave(saved(first).bytes, (e) =>
+          e.view.dispatch(e.state.tr.insertText('Z', after(e, 'x'))),
+        )
+        for (const outcome of [first, again])
+          expect(shape(saved(outcome).xml)).toContain(`Lead{${code}|${left}}/`)
+      }
+    },
+  )
 
   it('bytes written as read are not unpacked', () => {
     const notAZip = strToU8('fldChar')
-    expect(() => checkFields(notAZip, notAZip.slice(), [])).not.toThrow()
+    expect(() => checkFields(notAZip, notAZip.slice(), {})).not.toThrow()
   })
 })
