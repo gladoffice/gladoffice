@@ -575,7 +575,10 @@ exports as an HTML page`.
   Ctrl/⌘+V, whose paste event needs none. A grid smaller than two by two, or a clipboard
   with no table, leaves the data as it is and says "No table on the clipboard"; a single
   value pasted into a field stays in that field. Numbers, typed ones too, are read as the
-  Region writes them (shell.md, Numbers in chart tables), a scatter chart's x values too; cells with a text that is no number are left empty and counted in a message.
+  Region writes them (shell.md, Numbers in chart tables), a scatter chart's x values too;
+  cells with a text that is no number are left empty and counted in a message. A scatter
+  chart's row without an x keeps its values in the data sheet and is drawn nowhere: not on the
+  canvas, in the .pptx or in any other export.
 
 As built (2026-11-12):
 

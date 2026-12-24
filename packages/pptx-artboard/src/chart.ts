@@ -32,6 +32,19 @@ const lineFamily = (type: ChartData['type']) =>
 const flatBars = (data: ChartData) =>
   (data.type === 'column' || data.type === 'bar' || data.type === 'combo') && !data.threeD
 
+/** a scatter chart's x values; null where a category is blank or a text */
+const xValues = (data: ChartData) =>
+  data.categories.map((c) => (c.trim() && Number.isFinite(+c) ? +c : null))
+
+/**
+ * A series' values as they are drawn: none for a scatter chart's point without an x, which
+ * the layout and the .pptx writer would each put somewhere of their own.
+ */
+function drawnValues(data: ChartData, values: (number | null)[]): (number | null)[] {
+  const xs = data.type === 'scatter' ? xValues(data) : undefined
+  return values.map((v, i) => (v == null || !Number.isFinite(v) || xs?.[i] === null ? null : v))
+}
+
 /** The engine's model of a chart: what pptx-render lays out and the PPTX parser returns. */
 export function chartModel(data: ChartData): ChartModel {
   const pie = data.type === 'pie' || data.type === 'doughnut'
@@ -46,10 +59,10 @@ export function chartModel(data: ChartData): ChartModel {
   }
   const series = (pie ? data.series.slice(0, 1) : data.series).map((s) => ({
     name: s.name,
-    values: s.values.map((v) => (v == null || !Number.isFinite(v) ? null : v)),
+    values: drawnValues(data, s.values),
     ...(hex(s.color) ? { color: hex(s.color) } : {}),
     ...(s.pointColors?.some(hex) ? { pointColors: s.pointColors.map((c) => hex(c)) } : {}),
-    ...(scatter ? { xValues: data.categories.map((c) => (Number.isFinite(+c) ? +c : null)) } : {}),
+    ...(scatter ? { xValues: xValues(data) } : {}),
     ...(lineFamily(data.type) ? lineStyle : {}),
   }))
   // a combo: each series columns or a line, on the primary or the secondary axis
@@ -435,7 +448,7 @@ export function chartOptions(data: ChartData, offset: EmuRect): NewChartOptions 
     ...(bars ? { barDir: data.type === 'bar' ? ('bar' as const) : ('col' as const) } : {}),
     ...(data.title ? { title: data.title } : {}),
     categories: [...data.categories],
-    series: series.map((s) => ({ name: s.name, values: s.values as number[] })),
+    series: series.map((s) => ({ name: s.name, values: drawnValues(data, s.values) as number[] })),
     offset,
     legendPos: data.legend === 'none' ? 'none' : LEGEND[data.legend],
     ...(data.dataLabels ? { dataLabels: true } : {}),
