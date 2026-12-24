@@ -56,7 +56,7 @@ export function listReplaceableFonts(opened: OpenedPptx, slideXml: string[]): st
     const scheme = FONT_SCHEME_RE.exec(opened.archive.readText(path) ?? '')?.[0]
     if (scheme) collectFonts(scheme, fonts)
   }
-  return [...fonts].sort((a, b) => a.localeCompare(b))
+  return [...fonts].sort((a, b) => a.localeCompare(b, 'en'))
 }
 
 /**
