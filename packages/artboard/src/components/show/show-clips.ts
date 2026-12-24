@@ -31,6 +31,14 @@ export class ShowClips {
   join(id: string, copy: HTMLMediaElement, silent = false): () => void {
     const copies = this.#copies.get(id) ?? new Set()
     this.#copies.set(id, copies)
+    // a loop's restart is a jump of the player's own, back from its last second
+    let before = 0
+    let restarted = false
+    const looped = (e: Event) => {
+      if (e.type === 'seeking')
+        restarted = copy.loop && before > copy.duration - 1 && copy.currentTime < 1
+      else if (!copy.seeking) before = copy.currentTime
+    }
     const changed = (e: Event) => {
       if (e.type === 'seeked') {
         const sent = this.#sent.get(copy)
@@ -38,6 +46,7 @@ export class ShowClips {
         // a playing copy may have run on a little before this event came
         const ran = sent === undefined ? NaN : copy.currentTime - sent
         if (ran > -DRIFT && ran < (copy.paused ? DRIFT : 1)) return
+        if (restarted) return
       }
       // at its end it pauses: the other, a little behind, plays to its own
       if (e.type === 'pause' && copy.ended) return
@@ -62,12 +71,14 @@ export class ShowClips {
         if (other !== copy && !other.paused && !other.seeking) this.#match(other, copy)
     }
     if (!silent) copy.addEventListener('timeupdate', follow)
+    else for (const type of LOOP) copy.addEventListener(type, looped)
     for (const other of copies) this.#match(copy, other)
     copies.add(copy)
     for (const type of EVENTS) copy.addEventListener(type, changed)
     return () => {
       copies.delete(copy)
       copy.removeEventListener('timeupdate', follow)
+      for (const type of LOOP) copy.removeEventListener(type, looped)
       for (const type of EVENTS) copy.removeEventListener(type, changed)
     }
   }
@@ -85,4 +96,5 @@ export class ShowClips {
   }
 }
 
+const LOOP = ['timeupdate', 'seeking'] as const
 const EVENTS = ['play', 'pause', 'seeked', 'ratechange'] as const
