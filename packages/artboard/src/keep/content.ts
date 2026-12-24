@@ -63,6 +63,7 @@ export interface ContentPicture {
   role: ElementRole
   box: Box
   el: ImageElement
+  own: boolean
   /** the centre of what the picture showed, as fractions of the picture */
   focus: { x: number; y: number }
   /** its size over the size that just covers its box, at least 1 */
@@ -75,6 +76,7 @@ export interface ContentObject {
   role: ElementRole
   box: Box
   el: CanvasElement
+  own: boolean
 }
 
 export interface ContentCollection {
@@ -102,7 +104,8 @@ const some = (item: ContentItem, is: (part: ContentItem) => boolean): boolean =>
   item.kind === 'collection' ? item.items.flat().some((part) => some(part, is)) : is(item)
 
 /** the user's: anything but a template's sample as it came (Samples) */
-export const isOwn = (item: ContentItem) => some(item, ({ el }) => !el || !isSample(el))
+export const isOwn = (item: ContentItem) =>
+  some(item, (i) => ('own' in i ? i.own : !i.el || !isSample(i.el)))
 
 /** some of the template's sample words are still there: the page is not finished */
 export const holdsSample = (item: ContentItem) =>
@@ -196,8 +199,11 @@ function item(slot: Slot, page: Box, copies: Map<TextElement, TextElement>): Con
   }
   if (el.type === 'text')
     return { ...textContent(el, role, box), ...(slot.card ? { card: slot.card } : {}) }
+  // asked here, once: a copy's picture would be hashed again
+  const own = !isSample(el)
   if (el.type === 'image' && role === 'picture' && !el.generated && !el.equation && !el.zoom)
     return {
+      own,
       kind: 'picture',
       role,
       box,
@@ -206,7 +212,7 @@ function item(slot: Slot, page: Box, copies: Map<TextElement, TextElement>): Con
       zoom: pictureZoom(el),
     }
   if (el.type === 'group') return null
-  return { kind: 'object', role, box, el: { ...copy(el), x: box.x, y: box.y } }
+  return { kind: 'object', own, role, box, el: { ...copy(el), x: box.x, y: box.y } }
 }
 
 /** A page's content in reading order. */

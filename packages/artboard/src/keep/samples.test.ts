@@ -4,6 +4,8 @@
 import { describe, expect, it } from 'vitest'
 import { halfEmMeasurer as measurer, posterTemplate, textsOf } from '../agent/test-deck'
 import { createChart } from '../chart/data'
+import { ELEMENT_FIELDS } from '../export/glad-fields'
+import { NESTED_FIELDS } from '../export/glad-nested-fields'
 import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 import { createMedia } from '../media/media'
 import type {
@@ -18,6 +20,7 @@ import type {
 import {
   cloneElements,
   createDocument,
+  createFormControl,
   createGroup,
   createImage,
   createLine,
@@ -29,7 +32,7 @@ import { elementAabb, rectsIntersect } from '../utils/geometry'
 import { forEachElement } from '../utils/pages'
 import { placedElements } from '../utils/placed'
 import { clonePageWithNewIds } from '../utils/resize'
-import { isSample, mainPage, sampleId } from '../utils/sample'
+import { isSample, LOOK, mainPage, sampleId } from '../utils/sample'
 import { createTable } from '../utils/table'
 import { keepInTemplate, putKept, takeTemplate } from '../utils/take-template'
 import { keepContent } from './apply'
@@ -113,6 +116,85 @@ describe("a template's samples", () => {
     // of a page, its notes
     const page = { ...d.pages[0]!, notes: 'Say hello' }
     expect([isSample(d.pages[0]!), isSample(page)]).toEqual([true, false])
+  })
+
+  it('the print covers every field an element can have but its look and place', () => {
+    const look = (path: string) => path.split(/[.[\]]+/).some((key) => LOOK.has(key))
+    const list = (of: Readonly<Record<string, readonly string[]>>) =>
+      Object.entries(of).flatMap(([at, keys]) => keys.map((key) => `${at}.${key}`))
+    const nested = Object.entries(NESTED_FIELDS).map(([at, keys]) => [at, keys.split(' ')])
+    const fields = [...list(ELEMENT_FIELDS), ...list(Object.fromEntries(nested))].filter(
+      (path) => !/^(doc|page)\./.test(path) && !look(path),
+    )
+    /** an element with `value` at the path, `a.b[].c` */
+    const at = (path: string, value: string) => {
+      const [type, ...keys] = path.split('.')
+      const inner = keys.reduceRight<unknown>((v, key) => {
+        for (const _ of key.matchAll(/\[\]/g)) v = [v]
+        return { [key.replaceAll('[]', '')]: v }
+      }, value)
+      const el = { id: 'a', type: type === 'element' ? 'shape' : type, custom: ['generated'] }
+      return Object.assign(el, inner) as unknown as CanvasElement
+    }
+    const missed = fields.filter((path) => {
+      const el = at(path, 'a')
+      return isSample({ ...at(path, 'b'), id: sampleId(el) })
+    })
+    // a link to a page goes with its page; a plain run repeats the element's own text
+    const known = /^(element\.link\.(page|element)|(text|table)\..*\.runs\[\]\.text)$/
+    expect(missed.filter((path) => !known.test(path))).toEqual([])
+    // and the list names only fields there are
+    const names = new Set(
+      [...list(ELEMENT_FIELDS), ...list(Object.fromEntries(nested))].join('.').split('.'),
+    )
+    expect([...LOOK].filter((key) => !names.has(key))).toEqual([])
+  })
+
+  it('a link, a form field, a formula, a parameter or one character changed is the person’s', () => {
+    const cell = { text: 'Site' }
+    const table = createTable({ rows: 1, cols: 1 })
+    table.rows[0]!.cells[0] = cell
+    const long = 'data:text/javascript;base64,' + 'a'.repeat(9000)
+    const code = {
+      ...createShape(),
+      type: 'code',
+      src: `${long}1${long}`,
+      params: { color: '#fff' },
+    }
+    const linked = [{ runs: [{ text: 'Si' }, { text: 'te', href: 'https://example.com' }] }]
+    const calc = { formula: 'a*b', decimals: 0, prefix: '', suffix: '' }
+    const cases: [CanvasElement, object][] = [
+      [createText({ text: 'Site' }), { paragraphs: linked }],
+      [table, { rows: [{ height: 9, cells: [{ ...cell, paragraphs: linked }] }] }],
+      [createText({ calc }), { calc: { ...calc, formula: 'a*b*1.2' } }],
+      [createText(), { link: { show: 'next' } }],
+      [code as CanvasElement, { src: `${long}2${long}` }],
+      [code as CanvasElement, { params: { color: '#000' } }],
+      ...[
+        { placeholder: 'You' },
+        { fieldName: 'me' },
+        { control: 'date' },
+        { checked: true },
+        { min: 0 },
+      ].map((change): [CanvasElement, object] => [createFormControl('checkbox'), change]),
+    ]
+    for (const [el, change] of cases) {
+      const sample = { ...el, id: sampleId(el) }
+      expect(isSample(sample)).toBe(true)
+      expect(isSample({ ...sample, ...change } as CanvasElement), JSON.stringify(change)).toBe(
+        false,
+      )
+    }
+    // what the app writes itself: a result, words recoloured, a link that follows its page
+    const run = { text: 'Site', color: '#ff0000' }
+    const page = [{ runs: [{ text: 'Site', href: 'page:x' }] }]
+    const kept: [CanvasElement, object][] = [
+      [createText({ calc }), { text: '12' }],
+      [createText({ text: 'Site' }), { paragraphs: [{ runs: [run] }] }],
+      [createText({ text: 'Site' }), { link: { page: 'x' }, paragraphs: page }],
+    ]
+    for (const [el, change] of kept)
+      expect(isSample({ ...el, id: sampleId(el), ...change } as CanvasElement)).toBe(true)
   })
 
   it('every way in marks the samples', () => {

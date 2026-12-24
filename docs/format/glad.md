@@ -398,7 +398,8 @@ Every element has these fields:
 
 An id is any string, and a reader needs to know nothing about its form. GladOffice gives an
 element that comes in with a template an id of 10 letters or digits, `_` and 7 characters, a
-print of what the element holds, and gives the template's pages such an id for their notes. While
+print of the element's fields without its look and place, and gives the template's pages such an
+id for their notes. While
 the print fits, another template takes the element away as a sample; an element with any other id,
 or changed since, is the user's and is kept
 ([docs/spec/template-semantics.md](../spec/template-semantics.md), Samples). A program that writes

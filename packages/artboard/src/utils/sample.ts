@@ -3,40 +3,82 @@
 // comes in with a template gets an id ending in a print of what it holds, and is a sample while
 // the print fits. Whatever else a document holds is the person's.
 import { fnv1a } from '../animation/random'
-import type { CanvasElement, ImageElement, Page, TextElement } from '../types'
+import type { CanvasElement, Page } from '../types'
 import { uid } from './id'
 
 const STAMPED = /^[A-Za-z0-9]{10}_[0-9a-z]{7}$/
 
-/** the fields, at any depth, that hold something; the others are place and look */
-const HOLDS = (
-  'text rows cells chart categories series name values title axisTitles category value ' +
-  'label options code src fillImage'
-).split(' ')
+/**
+ * The look and place, at any depth, that a template, another page size, a style or the
+ * editor's drawing writes itself; a print covers every other field (samples.test.ts)
+ */
+export const LOOK: ReadonlySet<string> = new Set(
+  (
+    'id custom children connector x y width height rotation layout responsive columns ' +
+    'padding insets align autoHeight fontScale lnSpcReduction poster posterOf ' +
+    'fontFamily fontSize fontWeight color colors bulletColor borderColor borderWidth background fill ' +
+    'fillPattern fillSketch stroke strokeCap strokeCompound strokeGradient strokeKind ' +
+    'strokeParams strokeStyle strokeWidth shapeId adjust plateCorners mask radius shadow glow ' +
+    'filters recolor animation animations pointColors gridlines gridColor lineWidth barRadius ' +
+    'dataLabels marker texture'
+  ).split(' '),
+)
+const NONE: ReadonlySet<string> = new Set()
 
-function held(of: CanvasElement | Page): string {
-  if ('elements' in of) return of.notes ?? ''
-  const el = of as Partial<TextElement> & Pick<ImageElement, 'generated' | 'picture'>
-  // a style swaps ornaments, textures and icons for its own, and a field or formula counts itself
-  const swapped =
-    of.type !== 'text' &&
-    /^(ornament|texture)$/.test(of.deco ?? '') &&
-    !(of.type === 'image' && !of.picture && !of.src.startsWith('data:image/svg+xml;charset'))
-  if (
-    (swapped || el.generated || el.field || el.calc) &&
-    !el.custom?.some((k) => /^(generated|picture|fillImage)$/.test(k))
-  )
-    return el.generated?.kind === 'qr' ? el.generated.text : ''
-  // not a link to a page: that goes with its page, whoever's the element is
-  const all = JSON.stringify(of, HOLDS) + (el.link && 'url' in el.link ? el.link.url : '')
-  // a picture by its ends: hashing megabytes on every question would be felt
-  return all.length < 9000 ? all : all.length + all.slice(0, 4000) + all.slice(-4000)
+/** the hash of an object's long text (a picture), kept beside it */
+const hashes = new WeakMap<object, { text: string; hash: number }>()
+function hashOf(of: object, text: string): number {
+  let kept = hashes.get(of)
+  if (kept?.text !== text) hashes.set(of, (kept = { text, hash: fnv1a(text) }))
+  return kept.hash
 }
 
-const print = (of: CanvasElement | Page) => fnv1a(held(of)).toString(36).padStart(7, '0')
+/** `v` without its look, its fields in one order, and an empty or false one like none */
+function held(v: unknown, look = LOOK): unknown {
+  if (!v || typeof v !== 'object') return v
+  if (Array.isArray(v)) return v.map((x) => held(x, look))
+  const of = v as Record<string, unknown>
+  // not a link to a page: that goes with its page, whoever's the element is
+  if ('page' in of && look === LOOK) return []
+  const keys = Object.keys(of).filter((key) => !look.has(key))
+  return keys.sort().flatMap((key) => {
+    const x = of[key]
+    if (key === 'href' && String(x).startsWith('page:')) return []
+    if (typeof x === 'string' && x.length > 999) return [key, hashOf(of, x)]
+    // a code's parameters have names of their own
+    let h = held(x, key === 'params' ? NONE : look)
+    // a run of words and nothing else says what the text already says: saving drops it
+    if (key === 'runs' && Array.isArray(h)) h = h.filter((run) => run[2] || run[0] !== 'text')
+    return isEmpty(h) ? [] : [key, h]
+  })
+}
+const isEmpty = (h: unknown): boolean =>
+  Array.isArray(h) ? h.every(isEmpty) : h === undefined || h === null || h === false || h === ''
 
-/** the id of an element or page that comes in with a template: every way in gives it */
-export const sampleId = (of: CanvasElement | Page): string => `${uid()}_${print(of)}`
+/** what the app keeps up itself is not what an element holds */
+function content(of: CanvasElement | Page): unknown {
+  if ('elements' in of) return of.notes
+  // a style swaps ornaments, textures and icons for its own, unless the user chose them
+  if (!of.custom?.some((k) => /^(generated|picture|fillImage)$/.test(k))) {
+    const photo =
+      of.type === 'image' && !of.picture && !of.src.startsWith('data:image/svg+xml;charset')
+    if (/^(ornament|texture)$/.test(of.deco ?? '') && of.type !== 'text' && !photo)
+      return { link: of.link }
+    if (of.type === 'image' && of.generated)
+      return { ...of, src: '', generated: of.generated.kind === 'qr' && of.generated }
+  }
+  // a field or a formula counts itself
+  if (of.type === 'text' && (of.field || of.calc)) return { ...of, text: '', paragraphs: [] }
+  return of
+}
+
+const print = (of: CanvasElement | Page) =>
+  fnv1a(JSON.stringify(held(content(of))) ?? '')
+    .toString(36)
+    .padStart(7, '0')
+
+/** the id of what the app puts on a page, with a template or a style: every way in gives it */
+export const sampleId = (of: CanvasElement | Page, id = uid()): string => `${id}_${print(of)}`
 
 /** as it came with its template; of a page, its notes. Any id not made here is the person's */
 export const isSample = (of: CanvasElement | Page): boolean =>

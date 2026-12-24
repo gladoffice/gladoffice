@@ -2052,13 +2052,16 @@ English fails and is never cached, so a later try loads French`
   template", "Replace the …" and "Add as new pages", Add this page, a kept page's own design,
   the agent's and the CLI's calls) gives each element and page the id
   `<10 random characters>_<7 characters>` (`sampleId`, `packages/artboard/src/utils/sample.ts`).
-  The last seven are a print of what the element holds: its words, web, mail or phone link,
-  picture, table, chart, form options or code; for a page, its notes. An element is a
-  **sample** while its print still fits (`isSample`); everything else is the user's.
+  The last seven are a print of the element: of every field it has, in one order, but the look
+  and place that a template, another page size, a style or the editor's drawing writes itself
+  (`LOOK`, one list), so a new field is covered from its first day; for a page, of its notes. An
+  element is a **sample** while its print still fits (`isSample`); everything else is the user's.
   - A sample that was only moved, resized, turned, recoloured, set in another font or given
-    another animation is still the template's: its design goes with the template. The print
-    leaves out a link to a page and what a style or the app itself changes (an ornament's and a
-    texture's picture, an icon's colours, a field's and a formula's result).
+    another shape, animation or picture filter is still the template's: its design goes with the
+    template. Anything else changed, a link on one word, a form field's name, an alt text, makes
+    it the user's. The print leaves out a link to a page, plain runs that repeat the
+    text, and what a style or the app itself writes (an ornament's and a texture's picture, an
+    icon's drawing, a field's and a formula's result).
   - A copy or paste of an element, a new element, a changed text or picture, and anything in a
     file of no template (a PowerPoint file, a document of blank pages) are the user's, also when
     the words are the template's. A copy of a page (Duplicate page, a page pasted in another
