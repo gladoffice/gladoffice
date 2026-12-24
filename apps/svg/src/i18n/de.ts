@@ -556,8 +556,12 @@ export default {
   'io.svg.definitionHoisted': '{count} Definition(en) wurden in <defs> verschoben.',
   'io.svg.cssUnsupported':
     'Nicht unterstützte CSS-Regeln wurden als Stylesheet beibehalten: {selectors}.',
+  'io.svg.cssStripped':
+    'Teile des Stylesheets, die von außerhalb der Datei geladen werden, etwa eine verknüpfte Schriftart, wurden entfernt.',
   'io.svg.scriptStripped':
     'Skripte und Ereignis-Handler wurden aus dem importierten Markup entfernt.',
+  'io.svg.nestedTooDeep':
+    'Diese Zeichnung kann nicht geöffnet werden: Ihre Gruppen sind tiefer als {levels} Ebenen verschachtelt. Heben Sie in der App, in der sie erstellt wurde, einige Gruppierungen auf.',
   'io.svg.linkedPictures':
     '{count} verknüpfte(s) Bild(er) werden nicht geladen und bleiben leer. Ihre Adressen bleiben in der Datei.',
   'io.svg.scriptPreserved':
