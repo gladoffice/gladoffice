@@ -71,8 +71,9 @@ durations display negatives and rounded zero`.
     at 255 characters.
   - A cell's text is cut at 32,767 characters, as Excel does when pasting, and a message says
     so: a refusal would lose the typed text or the whole paste, while Undo and the source
-    still hold the rest. Formats inside a cut text go. Ops and the CLI refuse it with the cell,
-    as an agent can send another.
+    still hold the rest. Formats inside a cut text go. Undo gives back what was there uncut, a
+    CSV field past the limit too. Ops and the CLI refuse it with the cell, as an agent can send
+    another.
   - A formula over 8,192 characters is not entered, and a header or footer whose parts pass 255
     together (with `&L`, `&C`, `&R`) is refused: cutting either would change what it means.
   - Quoted text over 255 characters in a formula is written as pieces joined with `&`; one in
@@ -84,7 +85,8 @@ durations display negatives and rounded zero`.
   Acceptance (`apps/sheets/tests/excel-limits.test.ts`): `a copy of a sheet with a 25-character
 name fits 31 and the workbook saves`, `row height 0 and column width 0 hide, as in Excel, and
 Undo shows them again`, `a text over 32,767 characters is cut and said, and Undo takes the edit
-back`, `any sequence of grid operations gives a request the save takes`;
+back`, `Undo gives back the whole text of a CSV cell past the limit, and it is saved whole`,
+  `any sequence of grid operations gives a request the save takes`;
   (`apps/sheets/tests/save-request-schema.test.ts`) `takes any number of changes, and rows and
 columns only at Excel's limits`; (`apps/sheets/tests/save-refused.test.ts`) `says the sheet and
 the cell in a sentence, never the check's own words`, `a recovery copy is written without the

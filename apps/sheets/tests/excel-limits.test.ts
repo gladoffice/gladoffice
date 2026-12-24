@@ -153,6 +153,27 @@ describe('cell contents', () => {
     expect(f.sheet().getRange('B2').getValue()).toBe('before')
   })
 
+  it('Undo gives back the whole text of a CSV cell past the limit, and it is saved whole', async () => {
+    const f = open()
+    const whole = 'c'.repeat(40_000)
+    // as loaded: no command, so nothing is held or recorded
+    f.grid().getCellMatrix().setValue(1, 1, { v: whole, t: 1 })
+    const b2 = f.sheet().getRange('B2')
+    const long = 'x'.repeat(50_000)
+    b2.setValue(long)
+    await settle()
+    expect(String(b2.getValue())).toHaveLength(32_767)
+    for (let round = 0; round < 2; round += 1) {
+      f.runtime.univerAPI.undo()
+      await settle()
+      expect(b2.getValue() === whole).toBe(true)
+      expect(await values(f)).toEqual([40_000])
+      f.runtime.univerAPI.redo()
+      await settle()
+      expect(String(b2.getValue())).toHaveLength(32_767)
+    }
+  })
+
   it('lines typed in one cell are cut as one text', async () => {
     const f = open()
     const text = `${'a'.repeat(20_000)}\r${'b'.repeat(20_000)}`

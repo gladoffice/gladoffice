@@ -4,7 +4,7 @@
  * Limits). The parameters are the objects the grid, the journal and the history then use,
  * so a corrected value is the one the person sees, saves, undoes and redoes.
  */
-import type { ICellData, IRange } from '@univerjs/core'
+import { IUndoRedoService, type ICellData, type IRange } from '@univerjs/core'
 import { CELL_TEXT_MAX, dedupeSheetName } from '@gladoffice/xlsx-gateway/glad/excel-limits'
 import { getWorkbookMdw, SET_RANGE_VALUES_MUTATION } from './app-constants'
 import { t } from './i18n/locale'
@@ -73,6 +73,9 @@ export function holdToExcelLimits(
     if (params.colWidth !== undefined)
       params.colWidth = held(params.colWidth, 255 * getWorkbookMdw())
   } else if (id === SET_RANGE_VALUES_MUTATION) {
+    // an Undo gives back what was there, a CSV file's longer text too
+    const undo = runtime.univer.__getInjector().get(IUndoRedoService).pitchTopUndoElement()
+    if (undo?.undoMutations.some((mutation) => mutation.params === given)) return
     let left = false
     for (const row of Object.values(params.cellValue ?? {}))
       for (const cell of Object.values(row ?? {})) left = cutCell(cell) || left
