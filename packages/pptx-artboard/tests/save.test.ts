@@ -15,6 +15,7 @@ import {
   elementSpid,
   getSlideAnimations,
   openPptx,
+  resolveTarget,
   type TextElement as PptxShape,
 } from '@gladoffice/pptx-engine'
 import { resizePageContent } from '@gladoffice/artboard/utils/resize'
@@ -224,6 +225,26 @@ describe('saving onto the original pptx', () => {
     const slide = (await slideXml(saved.bytes))[0]!
     expect(slide).toContain(`<a:off x="${6217920 + 40 * 6350}" y="1280160"/>`)
     expect(slide).toMatch(/spid="3"[\s\S]*spid="4"/)
+  })
+
+  it('deleting a slide others link to leaves no link to it, and keeps the text that was linked', async () => {
+    const { doc, base } = await open(read('fixtures/slides/10-notes-sections-links.pptx'))
+    const agenda = textOf(doc, 1)
+    // the agenda links to it; the last slide goes first, so the slides move too
+    doc.pages.splice(4, 1)
+    doc.pages.unshift(doc.pages.pop()!)
+    const saved = await savePptxOnto(doc, base)
+    const { archive } = await openPptx(saved.bytes)
+    for (const part of archive.entries.keys())
+      for (const rel of archive.readRels(part).values())
+        if (rel.targetMode !== 'External')
+          expect(archive.has(resolveTarget(part, rel.target)), `${part}: ${rel.target}`).toBe(true)
+    const back = (await importPptx(saved.bytes)).doc
+    expect(textOf(back, 2)).toEqual(agenda)
+    // saved again after an edit there, the other links still lead where they did
+    const xml = archive.readText('ppt/slides/slide2.xml')!
+    expect(xml.match(/<a:hlinkClick\b/g)).toHaveLength(5)
+    expect(saved.notice).toEqual([])
   })
 
   it('a chart whose data changed is written without its old workbook, and the save says so', async () => {

@@ -575,7 +575,13 @@ layout`.
   and undefined keys do not matter), so an edit that is undone counts as unchanged.
 - **Save** (`savePptxOnto(doc, base)`), on the parsed base package:
   1. Slides no page comes from are deleted; slides are moved into page order
-     (`deleteSlide`, `moveSlide`). A page without a source (new, duplicated or pasted)
+     (`deleteSlide`, `moveSlide`). What pointed at a deleted slide goes with it, since
+     PowerPoint repairs a file with a relationship to a part it has not got: click and hover
+     links on slides, notes, layouts and masters (their text, shape or picture stays), its
+     places in custom shows and sections, and a slide zoom, which becomes its picture
+     (`deleting a slide others link to leaves no link to it, and keeps the text that was
+linked`; engine: `removes what pointed at the slide elsewhere, and keeps its text, shapes and
+pictures`). A page without a source (new, duplicated or pasted)
      becomes a new slide after the previous one, on the layout `Page.layout` names when
      the package has that layout (`insertSlideWithLayout`; the layout's empty
      placeholders are not kept, the page's own are written, as that layout's: below). A
