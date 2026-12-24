@@ -18,6 +18,8 @@ import { withStill } from '../still'
 import type { FlyThroughData } from './runtime'
 import { dataUrlBytes } from '@gladoffice/platform/base64'
 import { fillToCss } from '../../utils/fills'
+import { stripTheme } from '../strip/themes'
+import { roadTheme } from '../road/themes'
 
 /** the CSS of a page with a fly-through: the live layer replaces the slides' stills and fills */
 const FLY_THROUGH_CSS =
@@ -54,6 +56,16 @@ async function artData(flyThrough: FlyThrough): Promise<Pick<FlyThroughData, 'ar
   return {
     art: { ...Object.fromEntries(looks.map((l) => [l.key, decorationSvg(l, l.key)])), ...art },
   }
+}
+
+/** the one strip or road theme the fly-through draws, under the id it asks for it by */
+export function themesData(flyThrough: FlyThrough): Pick<FlyThroughData, 'themes'> {
+  if (flyThrough.kind === 'strip')
+    return { themes: { strip: { ...stripTheme(flyThrough.theme), id: flyThrough.theme } } }
+  // a space's environment draws its road theme's light field and landscape (`themeField`)
+  const env = flyThrough.kind === 'space' ? flyThrough.environment : undefined
+  const road = flyThrough.kind === 'road' ? flyThrough.theme : env && (env.theme ?? '')
+  return road === undefined ? {} : { themes: { road: { ...roadTheme(road), id: road } } }
 }
 
 /**
@@ -161,6 +173,7 @@ export async function withFlyThrough(
         ),
         ...(await assetsOf(doc.flyThrough, single, out)),
         ...(await artData(doc.flyThrough)),
+        ...themesData(doc.flyThrough),
         ...revealData(
           doc.flyThrough,
           flyThroughStops(doc),
@@ -201,6 +214,7 @@ export async function withFlyThrough(
         stills,
         ...(await assetsOf(flyThrough, single, out)),
         ...(await artData(flyThrough)),
+        ...themesData(flyThrough),
         ...revealData(flyThrough, rest.stops, (id) => {
           const section = page.elements.find((el) => el.id === id)
           return section?.type === 'group' ? section.children : undefined

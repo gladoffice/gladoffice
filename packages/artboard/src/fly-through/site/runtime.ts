@@ -22,6 +22,7 @@ import { revealAt } from '../reveal'
 import { slidesOf } from '../slides'
 import { canvasRuntime } from './canvas-hook'
 import type { SiteBoards } from './boards'
+import { useThemes, type FlyThroughThemes } from '../theme-registry'
 
 /** what the export writes into `#gladoffice-fly-through` */
 export interface FlyThroughData {
@@ -42,6 +43,8 @@ export interface FlyThroughData {
   art?: Record<string, string>
   /** zoom reveal: the ids of the elements that reveal, by the index of their stop (11.3) */
   reveal?: Record<string, string[]>
+  /** the one strip or road theme it draws (the runtime carries none of its own) */
+  themes?: FlyThroughThemes
 }
 
 /**
@@ -482,7 +485,9 @@ export function startFlyThrough(
   doc: Document = document,
   boardsOf?: (sections: readonly HTMLElement[], win: Window) => SiteBoards,
 ): void {
-  for (const { data, root } of readFlyThroughBlocks(doc)) {
+  const blocks = readFlyThroughBlocks(doc)
+  for (const { data } of blocks) useThemes(data.themes)
+  for (const { data, root } of blocks) {
     if (name && flyThroughRuntime(data.flyThrough) !== name) continue
     if (data.host === 'deck') runDeck(kind, data, doc)
     else runSite(kind, data, doc, linked, root, boardsOf)

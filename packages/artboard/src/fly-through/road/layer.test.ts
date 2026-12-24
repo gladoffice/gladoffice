@@ -7,6 +7,8 @@ import { flyThroughTrack } from '../track'
 import { setFlyThroughFaces } from '../faces'
 import { kind } from './index'
 import * as props from './landscape-props'
+// every theme, as the app's kind loader gives the editor (../load)
+import './themes'
 
 /** the light field's drawings (the scenery's cameras), recorded instead of drawn */
 const drawn = vi.hoisted(() => [] as { z: number; layers: number; w: number; h: number }[])

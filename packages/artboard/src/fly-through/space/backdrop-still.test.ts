@@ -10,6 +10,8 @@ import * as part from '../layers/part'
 import { setLayersPart } from '../layers/hook'
 import { kind as road } from '../road/index'
 import { kind as space } from './index'
+// every theme, as the app's kind loader gives the editor (../load)
+import '../road/themes'
 
 /** the light field as `drawField` documents it: the canvas cleared, then its light */
 vi.mock('../../lightfield/draw', () => ({

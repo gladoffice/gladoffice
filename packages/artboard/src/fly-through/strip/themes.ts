@@ -2,6 +2,7 @@
 // The platformer's terrain themes (docs/spec/fly-through.md, 3.1): matched sets, the hero and
 // the world in one style family of the SVG asset library. Data only.
 import type { StripRole } from '../../types-fly-through'
+import { stripThemes } from '../theme-registry'
 
 /** a library style family; a theme's hero and every piece it draws are of it */
 export type StripStyle = 'pixel' | 'flat-cut' | 'rounded-cartoon'
@@ -799,6 +800,9 @@ export const STRIP_THEMES: StripTheme[] = [
     heroes: choices(['surf-rider', 'surfer', 'beachgoer', 'lifeguard'], roundedCast),
   }),
 ]
+
+// the drawing code reads the themes from the registry (an exported runtime carries one)
+stripThemes.add(STRIP_THEMES)
 
 /** the theme by id; an unknown id is the first theme */
 export function stripTheme(id: string | undefined): StripTheme {
