@@ -125,7 +125,7 @@ function pair(
   return at.map((i, j) => ({ i, same: i >= 0 && keys[j] === was[i] }))
 }
 
-const MARKER = /^( *)(?:[-*+]|(\d+)([.)]))( *)/
+const MARKER = /^( *)(?:[-*+]|(\d+)([.)]))([ \t]*)/
 const FENCE = /^ {0,3}(`{3,}|~{3,})/
 const isEmpty = (node?: JSONContent) => node?.type === 'paragraph' && !node.content?.length
 const textsAround = ({ lead, gap, content }: SourceBlock): string[] => [
@@ -133,6 +133,18 @@ const textsAround = ({ lead, gap, content }: SourceBlock): string[] => [
   ...(content ?? []).flatMap(textsAround),
   gap ?? '',
 ]
+
+/** marked reads a tab as spaces: the lines and indents of `raw` that have them get them back. */
+function withTabs(text: string, raw?: string | false): string {
+  const tabs = new Map<string, string>()
+  for (const [line, indent] of (raw || '').matchAll(/^([ \t]*\t[ \t]*).*/gm))
+    for (const each of [line, indent!]) tabs.set(each.replace(/\t/g, '    '), each)
+  if (!tabs.size) return text
+  return text.replace(
+    /^( +)(.*)/gm,
+    (line, indent, rest) => tabs.get(line) ?? (tabs.get(indent) ?? indent) + rest,
+  )
+}
 
 /**
  * A document as Markdown: its containers here, any other block by `leaf`. `was` is the document as
@@ -177,7 +189,9 @@ export function writeBlocks(
       const kept = !!block && i === before + 1 && (!j || before >= 0)
       const followed = at[j + 1] ? at[j + 1]!.i === i + 1 : i === blocks.length - 1
       const asIs = same ? asRead(block!.raw!, kept || !afterList || list, followed) : undefined
-      const text = list ? writeItem(parent, j, blocks, i, asIs) : (asIs ?? write(node, block))
+      const text = list
+        ? writeItem(parent, j, blocks, i, asIs)
+        : (asIs ?? withTabs(write(node, block), root && block?.raw))
       const afterText = nodes[j - 1]?.type === 'paragraph' && !isEmpty(nodes[j - 1])
       const parted = [before, i - 1].filter(
         (each) =>
@@ -258,13 +272,13 @@ export function writeBlocks(
       if (Number(own) !== parseInt(marker)) asIs = undefined
     }
     if (asIs !== undefined) return asIs
-    const prefix = `${indent}${marker}${/^ {1,4}$/.test(space) ? space : ' '}`
+    const prefix = `${indent}${marker}${/^(?: {1,4}|\t)$/.test(space) ? space : ' '}`
     let body = children(node, blocks[i])
     if (node.type === 'taskItem') body = `[${node.attrs?.checked ? 'x' : ' '}] ${body}`
     // a box in a numbered list is text here, but not to every reader
     else if (blocks[i] && /^\s*\d+[.)]\s+\[[ xX]\]\s/.test(raw))
       body = body.replace(/^\\\[([ xX])\\\] /, '[$1] ')
-    body = body.replace(/\n(?=[^\n])/g, '\n'.padEnd(prefix.length + 1))
+    body = body.replace(/\n(?=[^\n])/g, '\n'.padEnd(prefix.replace('\t', '   ').length + 1))
     // marked takes a marker with nothing but a space after it for text
     return /^(?:\n|$)/.test(body) ? prefix.trimEnd() + body : prefix + body
   }

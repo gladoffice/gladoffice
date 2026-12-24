@@ -216,6 +216,19 @@ describe('the source text of blocks', () => {
     expect(await edited('b\n\na [r]\n\n[r]: x\n', (blocks) => blocks.pop())).toBe('b\n')
   })
 
+  it('a list indented with tabs keeps them', async () => {
+    const file = '- a\n\t- b\n\t\t- c\n\t\t- d\n\n\t  more\n-\te\n\n\tf\n\n1. g\n\t- h\n\t- i\n'
+    for (const word of ['a', 'b', 'c', 'more', 'e', 'f', 'g', 'i'])
+      expect(await edited(file, (blocks) => change(blocks, word, 'X')), word).toBe(
+        file.replace(word, 'X'),
+      )
+    const nested = (blocks: JSONContent[]) => blocks[0]!.content![0]!.content![1]!.content!
+    const item = { type: 'listItem', content: [paragraph('new')] }
+    expect(await edited('- a\n\t- b\n', (blocks) => nested(blocks).push(item))).toBe(
+      '- a\n\t- b\n\t- new\n',
+    )
+  })
+
   it('the items of a numbered list keep counting', async () => {
     const item = (text: string) => ({ type: 'listItem', content: [paragraph(text)] })
     const insert = (blocks: JSONContent[]) => blocks[0]!.content!.splice(1, 0, item('new'))
