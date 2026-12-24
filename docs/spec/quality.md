@@ -306,6 +306,13 @@ code cannot load says so and can be tried again`, `apps/scene3d/tests/render-loa
   A dialog closed while it works changes nothing when the work ends, says nothing and leaves
   a dialog opened since alone (background music, the equation, Print; Sheets' equation and
   icons: `apps/sheets/tests/late-picture-dialogs.test.ts`).
+- **A failed download is tried again.** Code that keeps a downloaded engine or font for the
+  session forgets it when the download fails, so the next use asks again, with no reload:
+  the PDF font subsetter (`a font is embedded once the network is back, after its first try
+failed`, `packages/pdf-text/tests/subset-retry.test.ts`), Music's notation font (`the
+notation font is asked for again after its download failed`,
+  `apps/music/tests/notation-font-retry.test.ts`), the picture editor's AVIF encoder and
+  PDFium (`packages/image-editor/tests/formats-retry.test.ts`).
 - **Templates stop after 30 s without bytes.** The template JSON and its translation
   shard have a 30 s quiet limit, including a request that never sends headers. A failed
   translation keeps the original language, as usual. Each non-empty body chunk restarts
