@@ -76,6 +76,11 @@ export interface Layer {
   style?: LayerStyle
   /** Photoshop's Lock all: no pixel or position edit, no delete (docs/spec/image-editor.md, Layer model › Lock) */
   locked?: boolean
+  /**
+   * what a PSD says of the layer (or, on a mask, of the mask) that is not drawn here: Fill
+   * opacity, Blend If, a mask's density and feather, as ag-psd has them, written back unchanged
+   */
+  psdKept?: Readonly<Record<string, unknown>>
 }
 
 /**

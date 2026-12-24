@@ -273,5 +273,6 @@ export default {
   lossComps: '레이어 구성 요소',
   lossMotion: '모션 포토의 동영상',
   lossHdr: '저장하면 HDR 게인 맵이 빠지므로 HDR 화면에서 사진이 덜 밝게 보입니다.',
+  restoredFlat: '복구 사본에서 복원했습니다. 다음 조정 레이어는 이제 픽셀입니다: {layers}',
   lossColors: 'sRGB를 벗어난 색상은 sRGB로 변환되었습니다. 저장하면 변환된 색상이 기록됩니다.',
 } satisfies Record<keyof typeof en, string>

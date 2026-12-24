@@ -233,6 +233,24 @@ test('a layered photo comes back with its layers after a reload and saves over i
   expect(await onDisk(page, 'picked-photo.jpeg'), 'no save picker').toBeNull()
 })
 
+test('a restored picture says once which adjustment layer came back as pixels', async ({
+  page,
+}) => {
+  await openOnDisk(page, 'photo.jpeg', await cameraPhoto(page))
+  const opened = await editor(page, 'image')
+  await opened.locator('[data-pe-new-adjustment]').click()
+  await opened.locator('[data-pe-adjustment-desaturate]').click()
+  await expect(opened.locator('[data-pe-layer]')).toHaveCount(2)
+  await expect.poll(() => recoveryBytes(page, 'photo.jpeg')).not.toBeNull()
+
+  await page.reload()
+  const image = await editor(page, 'image')
+  await expect(image.locator('.pe-notice')).toHaveText(
+    'Restored from a recovery copy. These adjustment layers are now pixels: Desaturate',
+  )
+  await expect(image.locator('[data-pe-layer]')).toHaveCount(2)
+})
+
 async function editAndSave(page: Page, name: string, json: string) {
   await page.addInitScript(() => localStorage.setItem('gladoffice.shell.openWith:json', 'sheets'))
   await openOnDisk(page, name, enc(json))

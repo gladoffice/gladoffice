@@ -208,10 +208,11 @@ async function apply(
       format: wanted!,
       bytes: new Uint8Array(),
       loses: [],
+      undrawn: [],
     }
   }
   const source = creating ? new Uint8Array() : readInput(path)
-  const { doc, format, scaled, animation, loses } = await load()
+  const { doc, format, scaled, animation, loses, undrawn } = await load()
   const target = wanted ?? format
   const flags = saveFlags(args, target, source)
   // the Info is written into a PNG only (image-editor.md, Formats › Info): refused before
@@ -340,7 +341,8 @@ async function apply(
     flags.colors === undefined &&
     ran.length > 0 &&
     ran.every((op) => (op as { op?: string } | null)?.op === INFO_OP || reads(op))
-  if (!infoOnly && !readsOnly) warnLosses(ctx, path, loses)
+  if (!infoOnly && !readsOnly)
+    warnLosses(ctx, path, target === 'psd' ? loses : [...loses, ...undrawn])
   if (flagBool(args, 'dry-run'))
     return done({
       summary: `dry run: ${applied} op(s) validated, nothing written`,

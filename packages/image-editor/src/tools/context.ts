@@ -13,6 +13,12 @@ import type { Box } from '../transform'
 import type { View } from '../view'
 import type { ToolDef, ToolId } from './registry'
 
+/**
+ * the parts opened on use (docs/spec/image-editor.md, Budgets), through this one loader: every
+ * `import()` of its own adds the list of the chunk's files to the first open
+ */
+export const loadOnUse = () => import('../editor/on-use')
+
 /** the options the brush-like tools share (and the `[` `]` and digit keys change), in % except size */
 export interface BrushOptions {
   /** diameter in picture pixels, 1–300 */
