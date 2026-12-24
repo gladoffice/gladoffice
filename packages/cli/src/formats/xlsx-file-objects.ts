@@ -12,7 +12,7 @@ import {
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { workbookOperationSchema } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import type { StructuralChange } from '@gladoffice/xlsx-gateway/domain/workbook.types'
-import type { SheetTableEdit } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
+import type { SheetTableGrowth } from '@gladoffice/xlsx-gateway/glad/table-growth'
 import { shiftCellArea, type StructuralOp } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import type { WorkbookVisualEdit } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
 import { toEngineSheetOp } from '@gladoffice/sheets-core/op-catalog'
@@ -195,7 +195,7 @@ export function fileTables(tables: readonly FileTable[], idByName: ReadonlyMap<s
     },
 
     /** The save's table edits, by the sheets' final names. */
-    edits(namesById: ReadonlyMap<string, string>): SheetTableEdit[] {
+    edits(namesById: ReadonlyMap<string, string>): SheetTableGrowth[] {
       return [...edits].flatMap(([table, edit]) => {
         const sheetName = namesById.get(table.sheetId)
         if (sheetName === undefined) return []

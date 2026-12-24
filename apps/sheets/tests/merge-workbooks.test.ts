@@ -1,6 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /** Merge-workbooks helpers: Excel-style name dedupe and IPC chunk sizing. */
 import { describe, expect, it } from 'vitest'
-import { chunkRowsFor, dedupeSheetName } from '../src/renderer/merge-workbooks'
+import { dedupeSheetName } from '@gladoffice/xlsx-gateway/glad/excel-limits'
+import { chunkRowsFor } from '../src/renderer/merge-workbooks'
 
 describe('dedupeSheetName', () => {
   it('keeps an unused name', () => {

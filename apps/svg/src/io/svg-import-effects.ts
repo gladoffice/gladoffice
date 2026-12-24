@@ -8,6 +8,7 @@ import { isMarkerKind, MARKER_ATTRIBUTE } from '../model/markers'
 import type { DropShadow, SceneNode } from '../model/types'
 import { elementIds, idsIn, renameCssIds, renameNodeIds } from './render-ids'
 import { isSvgElement, preserveDefinition } from './svg-preserve'
+import { keepsPreservedPaint } from './svg-serialization'
 import { parseColor, URL_REFERENCE, type ImportContext } from './svg-import-style'
 
 type Effects = { blur?: number; shadow?: DropShadow }
@@ -208,7 +209,8 @@ export function mapImportedBlends(context: ImportContext): void {
 /**
  * A `marker-start` or `marker-end` that names a marker this editor wrote (it carries
  * `data-gladoffice-marker`) becomes the layer's marker (docs/spec/svg-effects.md, Markers).
- * Markers from other tools stay verbatim.
+ * Markers from other tools stay verbatim, as does any beside a kept stroke paint, where the
+ * model draws none (`drawnMarkers`).
  */
 export function mapImportedMarkers(context: ImportContext): void {
   const markers = new Map<string, Element>()
@@ -224,6 +226,7 @@ export function mapImportedMarkers(context: ImportContext): void {
   if (markers.size === 0) return
   for (const [nodeId, node] of Object.entries(context.nodes)) {
     if (node.type !== 'line' && node.type !== 'path' && node.type !== 'polygon') continue
+    if (keepsPreservedPaint(node, 'stroke')) continue
     let next: SceneNode = node
     for (const [attribute, field] of [
       ['marker-start', 'markerStart'],

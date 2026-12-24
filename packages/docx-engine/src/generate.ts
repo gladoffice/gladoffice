@@ -3388,7 +3388,7 @@ function runFragmentXml(run: Run, insideLink: boolean): string {
     let mark = run.noteRef.mark
     if (run.del && !run.del.move) mark = mark?.replace(/(<\/?w:)t(?=[\s/>])/g, '$1delText')
     return (
-      '<w:r><w:rPr><w:vertAlign w:val="superscript"/></w:rPr>' +
+      `<w:r><w:rPr>${run.noteRef.hidden ? '<w:vanish/>' : ''}<w:vertAlign w:val="superscript"/></w:rPr>` +
       `<${tag}${mark === undefined ? '' : ' w:customMarkFollows="1"'}` +
       ` w:id="${escapeXmlAttr(run.noteRef.id)}"/>${mark ?? ''}</w:r>`
     )

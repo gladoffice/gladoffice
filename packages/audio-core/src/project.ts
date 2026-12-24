@@ -445,9 +445,11 @@ async function mediaFor(
   render: typeof renderSourceBytes,
 ): Promise<SourceMedia> {
   const known = sourceMediaOf(channels)
-  // an opened project's source was read back already; a video among them is still left out
+  // an opened project's source was read back already; a video among them is still left out, and
+  // so is a sound of more channels than a source may have: the document holds it mixed down
   if (
     known &&
+    known.channels <= LIMITS.channels &&
     (known.file ? keepsNoPictures(known.bytes) : keepableSource(known.bytes, known.frames))
   )
     return known
@@ -481,6 +483,11 @@ export async function writeProject(
   notes?: Map<string, SourceMedia>,
   render = renderSourceBytes,
 ): Promise<ProjectEntries> {
+  // before its sounds are rendered, whose encoder would refuse them in words of its own
+  if (doc.channelCount > LIMITS.channels)
+    throw new ProjectWriteError(
+      `the sound has ${doc.channelCount} channels, and a project holds at most ${LIMITS.channels}`,
+    )
   const rate = doc.sampleRate
   const sources = new Map<string, ProjectSource>()
   const media: ProjectEntries = new Map()

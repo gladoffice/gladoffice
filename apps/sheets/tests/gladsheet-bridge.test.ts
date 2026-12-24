@@ -90,8 +90,8 @@ vi.mock('@gladoffice/xlsx-wasm', () => ({
     dispose() {}
   },
 }))
-vi.mock('@gladoffice/xlsx-gateway/gateway/csv-import', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@gladoffice/xlsx-gateway/gateway/csv-import')>()),
+vi.mock('@gladoffice/xlsx-gateway/glad/csv-import', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@gladoffice/xlsx-gateway/glad/csv-import')>()),
   blankXlsxBuffer: async () => new Uint8Array([1]).buffer,
 }))
 vi.mock('../src/web/archive-source', () => ({
@@ -111,7 +111,8 @@ vi.mock('../src/web/print-pages', () => ({ removePrintFrame: vi.fn() }))
 vi.mock('../src/web/screen-capture', () => ({ captureDisplayFrame: vi.fn() }))
 vi.mock('../src/web/lazy-fonts', () => ({ loadValueFonts: vi.fn() }))
 vi.mock('../src/shared/desktop-api', () => {
-  const identity = { parse: (value: unknown) => value }
+  const parse = (value: unknown) => value
+  const identity = { parse, safeParse: (data: unknown) => ({ success: true, data }) }
   return { workbookFileSchema: identity, workbookSaveRequestSchema: identity }
 })
 

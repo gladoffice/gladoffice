@@ -16,7 +16,7 @@ const WIDTH = 390
 test.use({ viewport: { width: WIDTH, height: 844 }, hasTouch: true, isMobile: true })
 
 test.beforeEach(({ browserName }) => {
-  test.skip(browserName !== 'chromium', 'touch emulation: Chromium')
+  test.skip(browserName === 'firefox', 'Playwright has no isMobile in Firefox')
 })
 
 function video(): ArtboardDocument {

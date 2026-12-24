@@ -19,8 +19,11 @@ import {
 /** Fails unless the menu's box is inside its window and the editor area, and scrolls if tall. */
 async function expectInside(menu: Locator): Promise<void> {
   await expect(menu).toBeVisible()
-  // let a ResizeObserver placement and an opening animation settle
-  await menu.page().waitForTimeout(250)
+  // the opening animation is over, and a ResizeObserver has placed the menu (the next frame)
+  await menu.evaluate(async (node) => {
+    await Promise.allSettled(node.getAnimations().map((animation) => animation.finished))
+    for (let frame = 0; frame < 2; frame++) await new Promise((done) => requestAnimationFrame(done))
+  })
   const report = await menu.evaluate((node) => {
     const box = node.getBoundingClientRect()
     const area = node.closest('.editor-page')?.getBoundingClientRect() ?? {

@@ -2,7 +2,7 @@
 // JSON as a table (docs/spec/conversions.md, 6. Sheets: JSON and HTML): a JSON list
 // becomes the CSV the engine's text import opens, and the active sheet becomes records.
 import { describe, expect, it } from 'vitest'
-import { parseCsv } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import { parseCsv } from '@gladoffice/xlsx-gateway/glad/csv-import'
 import {
   cellModelValues,
   jsonSavesWhole,

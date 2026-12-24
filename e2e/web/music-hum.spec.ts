@@ -54,7 +54,6 @@ const voice = join(folder, 'sung.wav')
 writeFileSync(voice, sungLine())
 
 // the fake microphone: Chromium flags, a launch option, so for the whole file
-test.skip(({ browserName }) => browserName !== 'chromium', 'a fake microphone is Chromium’s')
 test.use({
   launchOptions: [
     async ({ browserName }, use) =>
@@ -77,7 +76,9 @@ test.setTimeout(120_000)
 
 test('Record melody counts in, records, previews and inserts as one undo step', async ({
   page,
+  browserName,
 }) => {
+  test.skip(browserName !== 'chromium', 'a fake microphone is Chromium’s')
   await page.goto('/')
   await page.locator('.create-card[data-kind="music"]').click()
   const root = await editor(page, 'music')

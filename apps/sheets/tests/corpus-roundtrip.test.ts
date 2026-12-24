@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs'
 import { basename } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
-import { blankXlsxBuffer, decodeCsvBuffer } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import { blankXlsxBuffer, decodeCsvBuffer } from '@gladoffice/xlsx-gateway/glad/csv-import'
 import { partPath } from '@gladoffice/platform/part-path'
 import {
   workbookFileSchema,

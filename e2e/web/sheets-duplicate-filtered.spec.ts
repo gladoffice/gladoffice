@@ -112,3 +112,41 @@ test('duplicates a filtered sheet with its own _FilterDatabase and print area', 
   const copy = await zip.file(`xl/${target}`)!.async('string')
   expect(copy).toContain('<autoFilter ref="A1:B4"/>')
 })
+
+// docs/spec/editors/spreadsheet.md, Limits
+test('a duplicated sheet with a 25-character name saves and opens again', async ({
+  page,
+}, testInfo) => {
+  const path = testInfo.outputPath('long-name.xlsx')
+  await writeFile(path, await filteredWorkbook())
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await openFile(page, path)
+  const sheetNames = async () => {
+    const frame = await editor(page, 'sheets')
+    await expect(frame.locator('#univer-container canvas').first()).toBeVisible()
+    return frame.locator('body').evaluate(() =>
+      (window as any).__gladofficeDebug.univerAPI
+        .getActiveWorkbook()
+        .getSheets()
+        .map((sheet: any) => sheet.getSheetName() as string),
+    )
+  }
+  expect(await sheetNames()).toEqual(['Data', 'Other'])
+  const frame = await editor(page, 'sheets')
+  await frame.locator('body').evaluate(async () => {
+    const { univerAPI } = (window as any).__gladofficeDebug
+    const workbook = univerAPI.getActiveWorkbook()
+    const target = { unitId: workbook.getId(), subUnitId: workbook.getSheets()[0].getSheetId() }
+    const name = 'Regional Sales by Quarter'
+    await univerAPI.executeCommand('sheet.command.set-worksheet-name', { ...target, name })
+    await univerAPI.executeCommand('sheet.command.copy-sheet', target)
+  })
+  const names = await sheetNames()
+  expect(names).toHaveLength(3)
+  expect(names[0]).toBe('Regional Sales by Quarter')
+  expect(names[1].length).toBeLessThanOrEqual(31)
+  const saved = await saveDownload(page, testInfo, 'long-name-saved.xlsx')
+  await openFile(page, saved.path)
+  expect(await sheetNames()).toEqual(names)
+})

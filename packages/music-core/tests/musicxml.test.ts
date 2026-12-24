@@ -1644,6 +1644,32 @@ describe('MusicXML import fidelity (schema 4)', () => {
     full(doc)
   })
 
+  it('musicxml ends a tuplet without marks where its notes fill a span', async () => {
+    const n = (type: string, d: number, ratio: string) =>
+      `<note><pitch><step>C</step><octave>4</octave></pitch><duration>${d}</duration><voice>1</voice><type>${type}</type><time-modification><actual-notes>${ratio[0]}</actual-notes><normal-notes>${ratio[2]}</normal-notes></time-modification></note>`
+    const read = async (notes: string) => {
+      const { doc, report } = await importMusicXml(
+        score(
+          `<measure number="1"><attributes><divisions>480</divisions><time><beats>2</beats><beat-type>4</beat-type></time></attributes>${notes}</measure>`,
+        ),
+      )
+      expect(report.filter((r) => /flattened|moved|rounded/.test(r.what))).toEqual([])
+      return track(doc, 0).map((e) => [e.dur.base, ...(e.tuplet ? [e.tuplet.unit] : [])])
+    }
+    const eighth = n('eighth', 160, '3:2')
+    const quarter = n('quarter', 320, '3:2')
+    // two triplets in a row, of eighths, and of a quarter and an eighth each way round
+    expect(await read(eighth.repeat(6))).toEqual([[8, 8], [8], [8], [8, 8], [8], [8]])
+    expect(await read(eighth + quarter + quarter + eighth)).toEqual([[8, 8], [4], [4, 8], [8]])
+    // three quarters fill no span before the last
+    expect(await read(quarter.repeat(3))).toEqual([[4, 4], [4], [4]])
+    // 480 divisions round a septuplet's notes
+    const seven = n('16th', 69, '7:4').repeat(6) + n('16th', 66, '7:4')
+    expect((await read(seven + seven)).map((e) => e.length)).toEqual([
+      2, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1,
+    ])
+  })
+
   it('musicxml keeps a triplet whose notes slip by less than half a tick, either way', async () => {
     // eighth triplets at 480 divisions; 5 divisions are half a tick
     const triplet = (move: string) =>

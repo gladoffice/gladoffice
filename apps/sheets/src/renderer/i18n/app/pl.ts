@@ -311,8 +311,6 @@ export const pl = {
     'Tabela przestawna czyta dane z arkusza, w którym wstawiono lub usunięto wiersze albo kolumny — nie można tego zapisać. Cofnij te zmiany, a potem zapisz.',
   appSaveSerializeFailed:
     'Nie można zapisać skoroszytu; wprowadzone zmiany pozostają w otwartym dokumencie',
-  appDeleteSpanFormulas:
-    'Formuła odwołuje się wyłącznie do usuwanych wierszy/kolumn — najpierw ją zaktualizuj lub usuń.',
   appIconSetUnsupported:
     'Tej kombinacji ikon nie można zapisać w pliku xlsx — wybierz inny zestaw ikon.',
   appNeedFullLoadSort:
@@ -338,6 +336,10 @@ export const pl = {
     'Edycja poprawności danych wymaga najpierw pełnego zaindeksowania tego arkusza — spróbuj ponownie za chwilę.',
   appPivotSheetNoDuplicate:
     'Ten arkusz zawiera tabelę przestawną — jego duplikowanie nie jest jeszcze obsługiwane.',
+  appDuplicateObjects:
+    'Ten arkusz zawiera fragmentatory, formanty formularza, obiekty osadzone lub tabelę załadowaną z zapytania — jego duplikowanie nie jest jeszcze obsługiwane.',
+  appDuplicateVisuals:
+    'Kopia pokaże swoje wykresy, obrazy i kształty po zapisaniu i ponownym otwarciu skoroszytu — w takiej postaci, w jakiej są teraz w pliku.',
   appDuplicateScopedNames:
     'Ten arkusz zawiera nazwy zdefiniowane o zasięgu arkusza — jego duplikowanie nie jest jeszcze obsługiwane.',
   appMoveRowsColsUnsaved:
@@ -345,6 +347,10 @@ export const pl = {
   appNoWorkbookOpen: 'Żaden skoroszyt nie jest otwarty.',
   appDvListOptions: 'Lista: {items}',
   appDvListFromRange: 'Lista (z zakresu {range})',
+  appDvListTooLong:
+    'Opcje mają łącznie więcej niż {max} znaków, a takiego pliku Excel nie otworzy. Wpisz je w komórkach i wybierz ten zakres.',
+  appDvMessageTooLong:
+    'Komunikat może mieć do {max} znaków, tak jak w programie Excel. Reszta nie zostanie zachowana.',
   appRuleBrokenRef: 'Uszkodzone odwołanie (#REF!) — ta reguła nigdy nie zadziała',
   appApplyTxFailed: 'Nie można zastosować transakcji.',
   appPreviewOtherWorkbook: 'Podgląd należał do innego skoroszytu — utwórz nowy.',
@@ -417,6 +423,7 @@ export const pl = {
   appSelectTargetCellFirst: 'Najpierw zaznacz komórkę docelową.',
   appConsolidateBadRef: 'Nieprawidłowe odwołanie: {ref}.',
   appNoSheetNamed: 'Brak arkusza o nazwie „{name}”.',
+  appSheetNameChanged: 'Excel nie przyjmuje takiej nazwy arkusza. Teraz nazwa to „{name}”.',
   appConsolidateEmptySources: 'Obszary źródłowe są puste.',
   appConsolidateOverlap:
     'Obszar wyników nakłada się na obszar źródłowy — wybierz inną komórkę docelową.',
@@ -606,6 +613,16 @@ export const pl = {
   appSavingEdits: 'Zapisywanie zmian: {count}…',
   appSaved: 'Zapisano.',
   appSavingAs: 'Zapisywanie jako {format}…',
+  appThreadsBecameNotes:
+    'Edytowane wątki komentarzy zapisano jako notatki, bez dat i oznaczenia „rozwiązane”: {count}',
+  appFormulaTooLong:
+    'Excel przyjmuje w formule najwyżej 8192 znaki. Ta formuła nie została wprowadzona.',
+  appCellTextCut:
+    'Excel mieści w komórce najwyżej 32\u00a0767 znaków. Tekst został w tym miejscu obcięty, a formatowanie wewnątrz niego pominięto.',
+  appHfTooLong:
+    'Lewa, środkowa i prawa część mogą łącznie zawierać 255 znaków wraz z kodami pól. Skróć jedną z nich.',
+  appSaveErrAt:
+    'Nie zapisano skoroszytu, ponieważ plik programu Excel nie może pomieścić tego, co znajduje się w {place}. Zmień to lub cofnij, a następnie zapisz ponownie.',
   appSaveFailed: 'Nie można zapisać skoroszytu.',
   appCfRuleUnsaveable:
     'Tej reguły formatowania warunkowego nie można zapisać w xlsx — użyj innego typu reguły.',
