@@ -9,11 +9,11 @@ import { exportFrameSequence } from '@gladoffice/svg/io/frames-export'
 import { exportProgress, keepExport, startExport } from './design-page-export'
 
 interface SvgMediaOptions {
-  format: 'mp4' | 'webm' | 'gif' | 'frames'
+  format: 'mp4' | 'webm' | 'gif' | 'apng' | 'webp' | 'frames'
   /** times the artboard's size */
   scale: number
   fps: number
-  /** null: transparent frames, a white video or GIF ground */
+  /** null: transparent frames, APNG and WebP; a white video or GIF ground */
   background: string | null
   /** GladOffice fonts as data-URL @font-face rules: a frame is an image and sees no page font */
   fontCss?: string

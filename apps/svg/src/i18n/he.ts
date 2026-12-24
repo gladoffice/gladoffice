@@ -359,6 +359,10 @@ export default {
   'export.video.mp4': 'וידאו (MP4)',
   'export.video.webm': 'וידאו (WebM)',
   'export.gif': 'GIF מונפש',
+  'export.apng': 'PNG מונפש (APNG)',
+  'export.animatedWebp': 'WebP מונפש',
+  'export.animated.tooLarge':
+    'ההנפשה גדולה מכדי לשמור אותה כתמונה מונפשת. יש לבחור קנה מידה קטן יותר או פחות פריימים לשנייה, או לייצא וידאו.',
   'export.frames': 'רצף פריימים (ZIP)',
   'export.fps': 'פריימים לשנייה',
   'export.progress': 'פריים {n} מתוך {total}',

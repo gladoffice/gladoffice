@@ -363,6 +363,10 @@ export default {
   'export.video.mp4': 'Video (MP4)',
   'export.video.webm': 'Video (WebM)',
   'export.gif': 'GIF beranimasi',
+  'export.apng': 'PNG beranimasi (APNG)',
+  'export.animatedWebp': 'WebP beranimasi',
+  'export.animated.tooLarge':
+    'Animasi ini terlalu besar untuk disimpan sebagai gambar beranimasi. Pilih skala yang lebih kecil atau kurangi bingkai per detik, atau ekspor sebagai video.',
   'export.frames': 'Urutan frame (ZIP)',
   'export.fps': 'Frame per detik',
   'export.progress': 'Frame {n} dari {total}',

@@ -59,8 +59,8 @@ Alpha ships it on, with no Preview label. With it off:
   a new file is `Untitled.svg`, a blank 800 × 600 artboard.
 - **Home:** an SVG card that opens `.svg .lottie .json` (Lottie through File › Import
   Lottie…, `imports` in the shell registry, never routed by the shell), saves `.svg` and
-  exports `.png .pdf .json .lottie .mp4 .webm .gif` (shell.md, Format bubbles; owner
-  decisions, 2026-11-12 and 2026-11-24), placed after Image (before Audio) in the create cards and wherever the kinds are listed in that order (New menu, new-file links
+  exports `.png .pdf .json .lottie .mp4 .webm .gif .apng .webp` (shell.md, Format bubbles; owner
+  decisions, 2026-11-12 and 2026-11-24; `.apng .webp` in Beta), placed after Image (before Audio) in the create cards and wherever the kinds are listed in that order (New menu, new-file links
   `/new/svg` with the aliases `svg`, `vector`, `drawing`). It follows whatever the Image
   card does on narrow screens.
 - **Editor choice:** `.svg` is a three-editor format (`editorChoices`, id `svg`). On
@@ -1205,6 +1205,46 @@ just before the release still snaps the rotation`;
   the animated SVG adds "-animated", so it never replaces the static one. A frame export
   says "Preparing…" until its first frame. The preview frame is sandboxed with no script:
   nothing of the editor runs in it.
+- **APNG and animated WebP** (Beta, owner 2026-11-12):
+  two tabs after GIF, **Animated PNG (APNG)** and **Animated WebP**, with the GIF's options
+  (Scale, Background, Frames per second; disabled without animation, as GIF). The frames
+  come from the same loop as GIF, Cancel and the progress line included; the browser encodes
+  each frame (PNG or still WebP) and the artboard's animated picture sink
+  (`@gladoffice/artboard/export/video/animated-image`, over the shared writer
+  `@gladoffice/platform/animated-image`, Design's and Slides' own) puts them together, so no
+  encoder is added. Unlike video and GIF they keep the exact size and transparency: None or
+  a see-through ground stays transparent. They repeat as the drawing's Loop, as the GIF
+  (play once: the APNG's `acTL` plays and the WebP's `ANIM` loop count are 1). The APNG is
+  a `.png` named "-animated", so it never replaces the still PNG (`exportAs`, the CLI and the
+  batch name it `<stem>.apng`, the conversion table's `ext`); the WebP tab, and its command
+  in the editor's command search, show only where the canvas writes WebP (the artboard's
+  `canEncodeWebpFrames`, as Design; not in Safari). `exportAs` offers them as `apng` and `animated-webp` (`webp` is the picture
+  batch's still frame), with the GIF option group.
+  **Memory:** unlike a video or GIF encoder, the writer holds every distinct encoded frame
+  until the file is written, then writes the file once into one buffer of its size (no
+  further copies; the editor hands those bytes to the save as they are). So an export has a
+  budget: it stops as soon as its distinct frames pass 512 MB (artboard `MAX_FRAME_BYTES`;
+  repeated frames cost nothing), and is refused before the first frame when its raw pixels
+  (frames × width × height × 4 bytes) pass 16 GiB, which would need more than 32:1
+  compression to fit, or a WebP side passes 16,383 px (WebP's limit). Both say "This
+  animation is too large to save as an animated picture. Choose a smaller scale or fewer
+  frames per second, or export a video." (`export.animated.tooLarge`) and save nothing; the
+  CLI fails with the same reason. An APNG frame held longer than 65.5 s counts its delay in
+  hundredths of a second. No frame is shorter than 20 ms: Chrome and Firefox play a frame of
+  10 ms or less for 100 ms, so above 50 fps a frame holds on through the next ones (some are
+  dropped) and the length stays the same (Design's animated pictures too).
+  Acceptance (`io/video-export.test.ts`): `an APNG and an animated WebP have every frame,
+the exact size, the transparency and the Loop`, `Cancel stops an APNG export and returns
+nothing`, `an APNG or WebP too large to hold is refused with the dialog message, before its
+first frame when surely so`; (`components/ExportDialog/ExportDialog.test.ts`) `APNG and animated WebP save
+beside GIF with its options, transparency kept`, `a browser that writes no WebP frames is
+not offered the WebP tab`, `an APNG or WebP too large to hold says so and saves nothing`; (`mount-export.test.ts`) `a headless APNG and animated WebP take
+the GIF settings and are named as the conversion table says`; (`command-search.test.ts`) `a browser that writes no WebP frames has no Animated WebP command`; (`packages/artboard/src/export/video/animated-image.test.ts`)
+  `an APNG or animated WebP asked to play once says so`, `above 50 fps frames hold for at least 20 ms, so browsers play them at their speed`, `an animated picture stops past its
+frame budget, counting each distinct frame once`; (`packages/platform/tests/animated-image.test.ts`)
+  `an APNG frame held past 65.5 s keeps its length in hundredths of a second`. E2E
+  (`e2e/web/svg-export.spec.ts`): `the APNG and WebP tabs download animated
+pictures that keep transparency`.
 - **Optimized SVG** (owner decisions, 2026-11-24, Alpha; like Inkscape's "Optimized SVG"):
   a tab after Animated SVG that writes the drawing as the saved file's artwork (animated
   when it has tracks or attached parts, else static; the Text choice applies) run through
@@ -2381,7 +2421,7 @@ tag>": "…" } }`, keys sorted. zh-TW is generated from zh by `tools/zh-tw.mjs` 
   `node packages/cli/bin/gladoffice svg export …`):
 
   ```text
-  gladoffice svg export <file.svg> --format png|webp|pdf|lottie|dotlottie|gif|mp4|webm|frames
+  gladoffice svg export <file.svg> --format png|webp|pdf|lottie|dotlottie|gif|apng|animated-webp|mp4|webm|frames
     --out <file|folder> [--time <ms>] [--width <px> | --height <px> | --scale <n>]
     [--fps <n>] [--background #rrggbb|none] [--max-bytes <n>] [--force] [--json]
   ```
@@ -2416,6 +2456,15 @@ tag>": "…" } }`, keys sorted. zh-TW is generated from zh by `tools/zh-tw.mjs` 
     warning. A drawing that does not move is refused (`invalid_argument`, "add animation
     first: svg apply setKeys"), as the dialog disables those tabs; no browser: exit code 4,
     code `unavailable`.
+  - `apng`, `animated-webp` (Beta, owner 2026-11-12): the Export dialog's APNG and Animated
+    WebP (Export, APNG and animated WebP above) through the same `exportMedia` on the
+    design page, with the GIF's options; transparency kept (`--background none` or a drawing
+    without a ground), the drawing's Loop. The APNG is named `.apng` or `.png`, the WebP
+    `.webp`. `convert` takes `--to apng`, and `--to webp --animated` for the animated WebP
+    (`--to webp` alone stays one frame; MCP: the `convert` tool's `animated`); `--animated`
+    with another target is refused. Acceptance (`packages/cli/tests/svg-export-media.test.ts`):
+    `svg export names APNG and animated WebP files, and --animated is only for svg→webp`,
+    `svg export --format apng|animated-webp writes every frame, the Loop and the transparency`.
   - `lottie`: the editor's Lottie JSON; `dotlottie`: the `.lottie` container. Both are the
     app's headless export (`exportSvgAs` in `apps/svg/src/io/headless-export.ts`, the
     Export dialog's `lottieText` and `dotLottieBytes`), the one path for `svg export` and

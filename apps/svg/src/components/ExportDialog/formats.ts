@@ -3,7 +3,7 @@
 // without loading it (docs/spec/command-search.md, Save as and export types).
 
 /** Formats rendered frame by frame (docs/spec/svg-editor.md, Export). */
-export type MediaFormat = 'mp4' | 'webm' | 'gif' | 'frames'
+export type MediaFormat = 'mp4' | 'webm' | 'gif' | 'apng' | 'webp' | 'frames'
 export type ExportFormat =
   | 'animated-svg'
   | 'optimized-svg'
@@ -39,12 +39,15 @@ export const FORMAT_DETAILS: Record<
   mp4: { extension: '.mp4', mimeType: 'video/mp4', labelKey: 'export.video.mp4' },
   webm: { extension: '.webm', mimeType: 'video/webm', labelKey: 'export.video.webm' },
   gif: { extension: '.gif', mimeType: 'image/gif', labelKey: 'export.gif' },
+  // an APNG is a .png to every viewer, as Design writes it
+  apng: { extension: '.png', mimeType: 'image/apng', labelKey: 'export.apng' },
+  webp: { extension: '.webp', mimeType: 'image/webp', labelKey: 'export.animatedWebp' },
   frames: { extension: '.zip', mimeType: 'application/zip', labelKey: 'export.frames' },
 }
 
 export const FORMATS = Object.keys(FORMAT_DETAILS) as ExportFormat[]
 
-export const MEDIA_FORMATS = new Set<ExportFormat>(['mp4', 'webm', 'gif', 'frames'])
+export const MEDIA_FORMATS = new Set<ExportFormat>(['mp4', 'webm', 'gif', 'apng', 'webp', 'frames'])
 
 /** a tab's `data-command`, and its search entry's id */
 export const exportCommand = (format: ExportFormat) => `svg.export.${format}`

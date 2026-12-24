@@ -235,6 +235,86 @@ test('an animation exports to MP4, WebM, GIF and a frame sequence with the plann
   }
 })
 
+/** A PNG's or RIFF's chunks: their type and data offset (docs/spec/svg-editor.md, APNG and animated WebP). */
+function chunks(bytes: Buffer, riff: boolean): { type: string; at: number }[] {
+  const found: { type: string; at: number }[] = []
+  let at = riff ? 12 : 8
+  while (at + 8 <= bytes.length) {
+    const size = riff ? bytes.readUInt32LE(at + 4) : bytes.readUInt32BE(at)
+    const type = bytes.subarray(riff ? at : at + 4, riff ? at + 4 : at + 8).toString('latin1')
+    found.push({ type, at: at + 8 })
+    at += 8 + size + (riff ? size & 1 : 4)
+  }
+  return found
+}
+
+/** the first frame's top-left pixel's alpha, decoded by the browser */
+function cornerAlpha(page: Page, bytes: Buffer, mimeType: string): Promise<number> {
+  return page.evaluate(
+    async ({ base64, type }) => {
+      const data = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))
+      const bitmap = await createImageBitmap(new Blob([data], { type }))
+      const canvas = document.createElement('canvas')
+      canvas.width = bitmap.width
+      canvas.height = bitmap.height
+      const context = canvas.getContext('2d')!
+      context.drawImage(bitmap, 0, 0)
+      return context.getImageData(0, 0, 1, 1).data[3]!
+    },
+    { base64: bytes.toString('base64'), type: mimeType },
+  )
+}
+
+test('the APNG and WebP tabs download animated pictures that keep transparency', async ({
+  page,
+}, testInfo) => {
+  const planned = planFrames(project, { scale: 1, fps: project.fps }).count
+  const dialog = await openExport(page)
+  await dialog.getByRole('tab', { name: 'Animated PNG (APNG)', exact: true }).click()
+  await dialog.getByRole('combobox', { name: 'Background' }).click()
+  await page.getByRole('option', { name: 'Transparent', exact: true }).click()
+
+  const apng = await exportAs(page, dialog, 'Animated PNG (APNG)', testInfo)
+  // named apart from the still PNG
+  expect(apng.name).toBe('rig-animated.png')
+  const png = chunks(apng.bytes, false)
+  const ihdr = png.find((chunk) => chunk.type === 'IHDR')!.at
+  expect([apng.bytes.readUInt32BE(ihdr), apng.bytes.readUInt32BE(ihdr + 4)]).toEqual([120, 80])
+  // colour type 6: RGBA
+  expect(apng.bytes[ihdr + 9]).toBe(6)
+  const actl = png.find((chunk) => chunk.type === 'acTL')!.at
+  // every frame differs here; the drawing loops, so it plays forever (0)
+  expect([apng.bytes.readUInt32BE(actl), apng.bytes.readUInt32BE(actl + 4)]).toEqual([planned, 0])
+  expect(png.filter((chunk) => chunk.type === 'fcTL')).toHaveLength(planned)
+  expect(await cornerAlpha(page, apng.bytes, 'image/apng')).toBe(0)
+
+  // Safari's canvas writes no WebP: the tab is not offered (the artboard's canEncodeWebpFrames)
+  const webpTab = dialog.getByRole('tab', { name: 'Animated WebP', exact: true })
+  const canWebp = await page.evaluate(() =>
+    document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp'),
+  )
+  if (!canWebp) {
+    await expect(webpTab).toHaveCount(0)
+    return
+  }
+  const webp = await exportAs(page, dialog, 'Animated WebP', testInfo)
+  expect(webp.name).toBe('rig.webp')
+  expect(webp.bytes.subarray(8, 12).toString('latin1')).toBe('WEBP')
+  const riff = chunks(webp.bytes, true)
+  expect(riff[0]!.type).toBe('VP8X')
+  const flags = webp.bytes[riff[0]!.at]!
+  // alpha (0x10) and animation (0x02)
+  expect(flags & 0x12).toBe(0x12)
+  expect([
+    webp.bytes.readUIntLE(riff[0]!.at + 4, 3) + 1,
+    webp.bytes.readUIntLE(riff[0]!.at + 7, 3) + 1,
+  ]).toEqual([120, 80])
+  const anim = riff.find((chunk) => chunk.type === 'ANIM')!.at
+  expect(webp.bytes.readUInt16LE(anim + 4)).toBe(0)
+  expect(riff.filter((chunk) => chunk.type === 'ANMF')).toHaveLength(planned)
+  expect(await cornerAlpha(page, webp.bytes, 'image/webp')).toBe(0)
+})
+
 test('an SVG exports to dotLottie with its manifest', async ({ page }, testInfo) => {
   const dialog = await openExport(page)
   const exported = await exportAs(page, dialog, 'dotLottie', testInfo)

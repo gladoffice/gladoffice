@@ -359,6 +359,10 @@ export default {
   'export.video.mp4': 'วิดีโอ (MP4)',
   'export.video.webm': 'วิดีโอ (WebM)',
   'export.gif': 'GIF แบบเคลื่อนไหว',
+  'export.apng': 'PNG แบบเคลื่อนไหว (APNG)',
+  'export.animatedWebp': 'WebP แบบเคลื่อนไหว',
+  'export.animated.tooLarge':
+    'แอนิเมชันนี้ใหญ่เกินกว่าจะบันทึกเป็นรูปภาพเคลื่อนไหวได้ ให้ลดสเกลหรือลดจำนวนเฟรมต่อวินาที หรือส่งออกเป็นวิดีโอ',
   'export.frames': 'ลำดับเฟรม (ZIP)',
   'export.fps': 'เฟรมต่อวินาที',
   'export.progress': 'เฟรม {n} จาก {total}',

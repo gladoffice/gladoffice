@@ -341,7 +341,9 @@ export async function exportFile(
       reason: 'missing_argument',
       suggestion: `name the output, such as --out frame.${SVG_EXPORT_EXTENSIONS[format]}`,
     })
-  const wanted = SVG_EXPORT_EXTENSIONS[format]
+  // an APNG is a .png to every viewer, as the Export dialog names it
+  const wanted =
+    format === 'apng' && extension(out) === 'png' ? 'png' : SVG_EXPORT_EXTENSIONS[format]
   // frames: a folder, or the dialog's ZIP
   if (format !== 'frames' && extension(out) !== wanted)
     throw new CliError(
@@ -395,12 +397,24 @@ export async function exportFile(
       },
     }
   }
-  if (format === 'gif' || format === 'mp4' || format === 'webm' || format === 'frames') {
+  if (
+    format === 'gif' ||
+    format === 'apng' ||
+    format === 'animated-webp' ||
+    format === 'mp4' ||
+    format === 'webm' ||
+    format === 'frames'
+  ) {
     const { mediaFile, writeFrames } = await import('../formats/svg-media')
     const size = exportSize(project, { width, height, scale })
     const made = await mediaFile(
       project,
-      { format, scale: size.width / project.width, fps: fps ?? project.fps, background },
+      {
+        format: format === 'animated-webp' ? 'webp' : format,
+        scale: size.width / project.width,
+        fps: fps ?? project.fps,
+        background,
+      },
       ctx.env,
       () => findBrowser(ctx.env),
     )
@@ -409,8 +423,9 @@ export async function exportFile(
     let files: number | undefined
     if (folder) files = await writeFrames(output, made.bytes, force)
     else {
-      // a video the browser wrote as WebM is written beside the asked name, an output too
-      if (made.extension !== wanted)
+      // a video the browser wrote as WebM is written beside the asked name, an output too;
+      // the APNG writer calls its file a png
+      if (made.extension !== wanted && format !== 'apng')
         written = resolveOutput(
           `${output.slice(0, -extname(output).length)}.${made.extension}`,
           ctx,
@@ -419,7 +434,7 @@ export async function exportFile(
       await writeChecked(written, made.bytes)
     }
     return {
-      summary: `exported ${basename(path)} as ${format === 'frames' ? `${files ?? 'a ZIP of'} PNG frames` : made.extension.toUpperCase()} at ${size.width}×${size.height} px to ${basename(written)}${files === undefined ? ` (${made.bytes.length} bytes)` : ''}`,
+      summary: `exported ${basename(path)} as ${format === 'frames' ? `${files ?? 'a ZIP of'} PNG frames` : format === 'apng' ? 'APNG' : format === 'animated-webp' ? 'animated WebP' : made.extension.toUpperCase()} at ${size.width}×${size.height} px to ${basename(written)}${files === undefined ? ` (${made.bytes.length} bytes)` : ''}`,
       outputPath: written,
       detail: {
         format,

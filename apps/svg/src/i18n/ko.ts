@@ -361,6 +361,10 @@ export default {
   'export.video.mp4': '비디오 (MP4)',
   'export.video.webm': '비디오 (WebM)',
   'export.gif': '애니메이션 GIF',
+  'export.apng': '움직이는 PNG (APNG)',
+  'export.animatedWebp': '움직이는 WebP',
+  'export.animated.tooLarge':
+    '애니메이션이 너무 커서 움직이는 이미지로 저장할 수 없습니다. 배율이나 초당 프레임 수를 낮추거나 비디오로 내보내세요.',
   'export.frames': '프레임 시퀀스 (ZIP)',
   'export.fps': '초당 프레임 수',
   'export.progress': '프레임 {n}/{total}',

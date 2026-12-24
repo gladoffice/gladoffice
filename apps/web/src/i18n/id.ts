@@ -695,6 +695,7 @@ export default {
   saveFormat_apng: 'PNG Animasi (.apng)',
   saveFormat_slides_webp: 'WebP Animasi (.webp)',
   saveFormat_design_webp: 'WebP Animasi (.webp)',
+  'saveFormat_svg_animated-webp': 'WebP Animasi (.webp)',
   saveFormat_hyperframes: 'Komposisi HyperFrames (.zip)',
   saveFormat_remotion: 'Proyek Remotion (.zip)',
   saveFormat_astro: 'Proyek Astro (.zip)',

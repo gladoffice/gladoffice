@@ -426,6 +426,10 @@ export const en = {
   'export.video.mp4': 'Video (MP4)',
   'export.video.webm': 'Video (WebM)',
   'export.gif': 'Animated GIF',
+  'export.apng': 'Animated PNG (APNG)',
+  'export.animatedWebp': 'Animated WebP',
+  'export.animated.tooLarge':
+    'This animation is too large to save as an animated picture. Choose a smaller scale or fewer frames per second, or export a video.',
   'export.frames': 'Frame sequence (ZIP)',
   'export.fps': 'Frames per second',
   'export.progress': 'Frame {n} of {total}',

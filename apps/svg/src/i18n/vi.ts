@@ -363,6 +363,10 @@ export default {
   'export.video.mp4': 'Video (MP4)',
   'export.video.webm': 'Video (WebM)',
   'export.gif': 'GIF động',
+  'export.apng': 'PNG động (APNG)',
+  'export.animatedWebp': 'WebP động',
+  'export.animated.tooLarge':
+    'Hoạt ảnh này quá lớn để lưu dưới dạng ảnh động. Hãy giảm tỉ lệ hoặc số khung hình mỗi giây, hoặc xuất thành video.',
   'export.frames': 'Chuỗi khung hình (ZIP)',
   'export.fps': 'Khung hình mỗi giây',
   'export.progress': 'Khung hình {n} trên {total}',

@@ -365,6 +365,10 @@ export default {
   'export.video.mp4': 'Video (MP4)',
   'export.video.webm': 'Video (WebM)',
   'export.gif': 'Animovaný GIF',
+  'export.apng': 'Animovaný PNG (APNG)',
+  'export.animatedWebp': 'Animovaný WebP',
+  'export.animated.tooLarge':
+    'Tato animace je příliš velká na uložení jako animovaný obrázek. Zvolte menší měřítko nebo méně snímků za sekundu, případně animaci exportujte jako video.',
   'export.frames': 'Sekvence snímků (ZIP)',
   'export.fps': 'Snímků za sekundu',
   'export.progress': 'Snímek {n} z {total}',

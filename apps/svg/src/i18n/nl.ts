@@ -367,6 +367,10 @@ export default {
   'export.video.mp4': 'Video (MP4)',
   'export.video.webm': 'Video (WebM)',
   'export.gif': 'Geanimeerde GIF',
+  'export.apng': 'Geanimeerde PNG (APNG)',
+  'export.animatedWebp': 'Geanimeerde WebP',
+  'export.animated.tooLarge':
+    'Deze animatie is te groot om als geanimeerde afbeelding op te slaan. Kies een kleinere schaal of minder frames per seconde, of exporteer als video.',
   'export.frames': 'Framereeks (ZIP)',
   'export.fps': 'Frames per seconde',
   'export.progress': 'Frame {n} van {total}',

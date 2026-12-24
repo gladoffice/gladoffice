@@ -409,7 +409,7 @@ describe('Home categories', () => {
       code: '.docx .epub .json .yaml .toml .xml .csv .tsv .srt .vtt',
       music: '.musicxml .mid .abc .mp3 .wav .ogg .m4a .flac .pdf .svg .png',
       image: '.ico',
-      svg: '.png .pdf .svg .json .lottie .mp4 .webm .gif',
+      svg: '.png .pdf .svg .json .lottie .mp4 .webm .gif .apng .webp',
       audio: '',
       scene3d: '.obj .stl .png .jpg .webp .mp4 .webm .gif',
     })

@@ -361,6 +361,10 @@ export default {
   'export.video.mp4': 'वीडियो (MP4)',
   'export.video.webm': 'वीडियो (WebM)',
   'export.gif': 'ऐनिमेटेड GIF',
+  'export.apng': 'ऐनिमेटेड PNG (APNG)',
+  'export.animatedWebp': 'ऐनिमेटेड WebP',
+  'export.animated.tooLarge':
+    'यह ऐनिमेशन ऐनिमेटेड इमेज के रूप में सहेजने के लिए बहुत बड़ा है। छोटा स्केल या प्रति सेकंड कम फ़्रेम चुनें, या वीडियो निर्यात करें।',
   'export.frames': 'फ़्रेम सीक्वेंस (ZIP)',
   'export.fps': 'फ़्रेम प्रति सेकंड',
   'export.progress': 'फ़्रेम {n} / {total}',

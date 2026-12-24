@@ -364,6 +364,10 @@ export default {
   'export.video.mp4': 'Video (MP4)',
   'export.video.webm': 'Video (WebM)',
   'export.gif': 'GIF teranimasi',
+  'export.apng': 'PNG beranimasi (APNG)',
+  'export.animatedWebp': 'WebP beranimasi',
+  'export.animated.tooLarge':
+    'Animasi ini terlalu besar untuk disimpan sebagai imej beranimasi. Pilih skala yang lebih kecil, kurangkan bilangan bingkai sesaat atau eksport sebagai video.',
   'export.frames': 'Jujukan bingkai (ZIP)',
   'export.fps': 'Bingkai sesaat',
   'export.progress': 'Bingkai {n} daripada {total}',

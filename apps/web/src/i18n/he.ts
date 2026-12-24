@@ -669,6 +669,7 @@ export default {
   saveFormat_apng: 'PNG מונפש (.apng)',
   saveFormat_slides_webp: 'WebP מונפש (.webp)',
   saveFormat_design_webp: 'WebP מונפש (.webp)',
+  'saveFormat_svg_animated-webp': 'WebP מונפש (.webp)',
   saveFormat_hyperframes: 'קומפוזיציית HyperFrames (.zip)',
   saveFormat_remotion: 'פרויקט Remotion (.zip)',
   saveFormat_astro: 'פרויקט Astro (.zip)',

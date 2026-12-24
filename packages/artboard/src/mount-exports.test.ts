@@ -362,7 +362,8 @@ describe('the Export dialog without its dialog (conversions.md 10.7)', () => {
     const handle = await deck()
     // APNG and WebP: the Animated GIF's own path, its width and frame rate, never sound
     const apng = await handle.exportAs!('apng', { settings: { width: 360, fps: 10 } })
-    expect(apng).toMatchObject({ name: 'Talk.png', mimeType: 'image/apng' })
+    // .apng, as the conversion table names it (.png is the still page there)
+    expect(apng).toMatchObject({ name: 'Talk.apng', mimeType: 'image/apng' })
     expect(calls.video[0]).toMatchObject({
       format: 'apng',
       resolution: 203,

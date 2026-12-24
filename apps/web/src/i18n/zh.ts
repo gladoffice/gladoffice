@@ -651,6 +651,7 @@ export default {
   saveFormat_apng: 'PNG动图(.apng)',
   saveFormat_slides_webp: 'WebP动图(.webp)',
   saveFormat_design_webp: 'WebP动图(.webp)',
+  'saveFormat_svg_animated-webp': 'WebP动图(.webp)',
   saveFormat_hyperframes: 'HyperFrames合成(.zip)',
   saveFormat_remotion: 'Remotion项目(.zip)',
   saveFormat_astro: 'Astro项目(.zip)',

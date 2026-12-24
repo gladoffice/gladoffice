@@ -2466,6 +2466,26 @@
       "status": "covered"
     },
     {
+      "id": "export.apng",
+      "label": "Animated PNG (APNG)",
+      "surface": "dialog",
+      "defined": "apps/svg/src/components/ExportDialog/ExportDialog.svelte",
+      "tests": [
+        "e2e/web/svg-export.spec.ts › the APNG and WebP tabs download animated pictures that keep transparency"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "export.animatedWebp",
+      "label": "Animated WebP",
+      "surface": "dialog",
+      "defined": "apps/svg/src/components/ExportDialog/ExportDialog.svelte",
+      "tests": [
+        "e2e/web/svg-export.spec.ts › the APNG and WebP tabs download animated pictures that keep transparency"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "export.frames",
       "label": "PNG frame sequence (ZIP)",
       "surface": "dialog",

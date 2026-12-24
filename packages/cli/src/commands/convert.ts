@@ -240,6 +240,7 @@ export const convertCommand: CommandDef = {
     { name: 'height', value: 'px', description: 'svg: output height' },
     { name: 'background', value: '#rrggbb|none', description: 'svg: the background' },
     { name: 'max-bytes', value: 'n', description: 'svg→png/webp: at most n bytes' },
+    { name: 'animated', description: 'svg→webp: the animation as an animated WebP, not one frame' },
     // svg → svg (docs/spec/svg-editor.md, Optimized SVG)
     {
       name: 'svgo',

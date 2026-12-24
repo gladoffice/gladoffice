@@ -683,6 +683,7 @@ export default {
   saveFormat_apng: '애니메이션 PNG (.apng)',
   saveFormat_slides_webp: '애니메이션 WebP (.webp)',
   saveFormat_design_webp: '애니메이션 WebP (.webp)',
+  'saveFormat_svg_animated-webp': '애니메이션 WebP (.webp)',
   saveFormat_hyperframes: 'HyperFrames 컴포지션 (.zip)',
   saveFormat_remotion: 'Remotion 프로젝트 (.zip)',
   saveFormat_astro: 'Astro 프로젝트 (.zip)',

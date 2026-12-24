@@ -358,6 +358,10 @@ export default {
   'export.video.mp4': '视频（MP4）',
   'export.video.webm': '视频（WebM）',
   'export.gif': 'GIF动画',
+  'export.apng': '动态PNG(APNG)',
+  'export.animatedWebp': '动态WebP',
+  'export.animated.tooLarge':
+    '动画太大，无法保存为动图。请选择较小的缩放比例或较低的帧率，或改为导出视频。',
   'export.frames': '帧序列（ZIP）',
   'export.fps': '每秒帧数',
   'export.progress': '第{n}帧，共{total}帧',

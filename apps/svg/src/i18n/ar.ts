@@ -361,6 +361,10 @@ export default {
   'export.video.mp4': 'فيديو (MP4)',
   'export.video.webm': 'فيديو (WebM)',
   'export.gif': 'صورة GIF متحركة',
+  'export.apng': 'PNG متحرك (APNG)',
+  'export.animatedWebp': 'WebP متحرك',
+  'export.animated.tooLarge':
+    'هذا الرسم المتحرك كبير جدًا ولا يمكن حفظه كصورة متحركة. اختر مقياسًا أصغر أو عددًا أقل من الإطارات في الثانية، أو صدّره كفيديو.',
   'export.frames': 'تسلسل الإطارات (ZIP)',
   'export.fps': 'إطارات في الثانية',
   'export.progress': 'الإطار {n} من {total}',

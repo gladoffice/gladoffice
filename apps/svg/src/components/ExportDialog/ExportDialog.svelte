@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script module lang="ts">
+  import { canEncodeWebpFrames } from '@gladoffice/artboard/export/video/webp-probe'
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
   import { isComposing } from '@gladoffice/ui/composing'
@@ -88,17 +89,18 @@
   const PNG_SCALES = [1, 2, 3]
 
   function withoutExtension(filename: string): string {
-    return filename.trim().replace(/\.(json|lottie|svg|png|pdf|mp4|webm|gif|zip)$/i, '')
+    return filename.trim().replace(/\.(json|lottie|svg|png|pdf|mp4|webm|gif|webp|zip)$/i, '')
   }
 
   function filenameWithExtension(filename: string, extension: string, untitled: string): string {
     return `${filenameStem(withoutExtension(filename), untitled)}${extension}`
   }
 
-  /** The animated and optimized SVGs are named apart, so neither replaces the static one. */
+  /** The animated and optimized SVGs and the APNG are named apart, so none replaces a still one. */
   const SUFFIXES: Partial<Record<ExportFormat, string>> = {
     'animated-svg': '-animated',
     'optimized-svg': '-optimized',
+    apng: '-animated',
   }
 
   function defaultFilename(stem: string, format: ExportFormat): string {
@@ -193,6 +195,10 @@
     return () => editor.host.onBusy?.(null)
   })
   let fps = $state(untrack(() => project.fps))
+  // a browser whose canvas writes no WebP (Safari) is not offered the tab, as in Design
+  let webpOk = $state(false)
+  void canEncodeWebpFrames().then((ok) => (webpOk = ok))
+  const tabs = $derived(FORMATS.filter((option) => option !== 'webp' || webpOk))
   /** The frame export in progress: the footer shows it with Cancel. */
   let progress = $state<{ frame: number; total: number; realtime: boolean } | null>(null)
   let cancelExport: AbortController | null = null
@@ -471,7 +477,11 @@
           file = result
           notice = result.notice
         } catch (error) {
-          if (!(error instanceof video.VideoUnsupportedError)) throw error
+          if (!(
+            error instanceof video.VideoUnsupportedError ||
+            error instanceof video.AnimationTooLargeError
+          ))
+            throw error
           status = t(error.key)
           return
         }
@@ -610,7 +620,7 @@
     </header>
 
     <div class="export-dialog-tabs" role="tablist" aria-label={t('export.format')}>
-      {#each FORMATS as option (option)}
+      {#each tabs as option (option)}
         {@const needsAnimation = MEDIA_FORMATS.has(option) && !animated}
         <button
           type="button"

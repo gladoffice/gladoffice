@@ -368,6 +368,10 @@ export default {
   'export.video.mp4': 'Wideo (MP4)',
   'export.video.webm': 'Wideo (WebM)',
   'export.gif': 'Animowany GIF',
+  'export.apng': 'Animowany PNG (APNG)',
+  'export.animatedWebp': 'Animowany WebP',
+  'export.animated.tooLarge':
+    'Ta animacja jest za duża, aby zapisać ją jako animowany obraz. Wybierz mniejszą skalę lub mniej klatek na sekundę albo wyeksportuj wideo.',
   'export.frames': 'Sekwencja klatek (ZIP)',
   'export.fps': 'Klatki na sekundę',
   'export.progress': 'Klatka {n} z {total}',
