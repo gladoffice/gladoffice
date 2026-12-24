@@ -5,6 +5,7 @@ import { ICommandService } from '@univerjs/core'
 import { SplitDelimiterEnum } from '@univerjs/sheets'
 import { customFilters } from '@gladoffice/sheets-core/filter-conditions'
 import {
+  mergeRange,
   nextSheetName,
   applyAiTableAdd,
   applyAiTableRowAdd,
@@ -147,8 +148,10 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
         : undefined,
     )
   } else if (op.op === 'delete_sheet') workbook.deleteSheet(op.sheetId)
-  else if (op.op === 'merge_cells') sheetById(op.sheetId).getRange(op.range).merge()
-  else if (op.op === 'unmerge_cells') sheetById(op.sheetId).getRange(op.range).breakApart()
+  else if (op.op === 'merge_cells') {
+    const notes = run.userFacing ? undefined : notices
+    mergeRange(sheetById(op.sheetId).getRange(op.range), false, notes)
+  } else if (op.op === 'unmerge_cells') sheetById(op.sheetId).getRange(op.range).breakApart()
   else if (op.op === 'set_row_height') {
     sheetById(op.sheetId).setRowHeights(
       op.row - 1,
