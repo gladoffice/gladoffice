@@ -16,7 +16,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | zip-gate     | `6f20ab6380`    | 6             |
 | font-metrics | `6f20ab6380`    | 14            |
 | html2docx    | `6f20ab6380`    | 229           |
-| file-parse   | `6f20ab6380`    | 6             |
+| file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 136           |
 | pptx-engine  | `2490e20db8`    | open          |
 | pptx-ops     | `2490e20db8`    | open          |
@@ -105,9 +105,10 @@ Per engine: file, why, and the test that fails without it.
 ### file-parse
 
 - `src/docx.ts`: one call before the scan. `src/glad/other-text.ts` writes equations, symbols, form
-  dropdowns, WordArt, note numbers, chart titles and SmartArt into the parts as `w:t`, as the AI
-  panel reads Word attachments with it (`packages/ai-web/src/agent-attachments-office.ts`). Test:
-  `tests/glad/other-text.test.ts`.
+  dropdowns and check boxes, WordArt, note numbers, chart titles and SmartArt into the parts as
+  `w:t`, as the AI panel reads Word attachments with it
+  (`packages/ai-web/src/agent-attachments-office.ts`). Test: `tests/glad/other-text.test.ts`.
+- `package.json`: the two packages it uses for them, i18n (note numbers) and math-latex.
 - `tests/docx-text-light.test.ts`: a Wingdings symbol reads as the sign it shows, not as its
   private-use code.
 
