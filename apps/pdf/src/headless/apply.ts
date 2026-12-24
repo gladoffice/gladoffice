@@ -21,8 +21,9 @@ import { isPdfError } from '../engine/errors';
 import { COMPRESS_PRESETS } from '../app/document/compress-presets';
 import { compressDocument, type JpegEncoder } from '../engine/pdfium/compress';
 import { createBlankDocument } from '../engine/pdfium/create';
-import { resetFallbackFonts } from '../engine/fonts/fallback';
+import { FallbackFontError, resetFallbackFonts } from '../engine/fonts/fallback';
 import { PdfDocument } from '../engine/pdfium/document';
+import { drawUndrawnText } from '../engine/pdfium/undrawn-text';
 import { pageHasText } from '../engine/pdfium/page-content';
 import type { ImageSource } from '../engine/pdfium/objects';
 import { canModifyDocument, userPermissions } from '../engine/pdfium/security';
@@ -464,7 +465,12 @@ function failure(index: number, op: string, err: unknown, def?: PdfHeadlessOp): 
   const usage = def ? { usage: pdfOpUsage(def) } : {};
   if (err instanceof Rejected)
     return { index, op, error: err.message, reason: err.reason, ...usage, ...err.extra };
-  const message = isPdfError(err) ? err.message : ((err as Error)?.message ?? String(err));
+  const message =
+    err instanceof FallbackFontError && err.reason === 'coverage'
+      ? `The text could not render these characters: ${err.characters}.`
+      : isPdfError(err)
+        ? err.message
+        : ((err as Error)?.message ?? String(err));
   return { index, op, error: message, reason: 'op_rejected', ...usage };
 }
 
@@ -577,6 +583,7 @@ async function applyOps(
               ? await pageOp(op, input, state, env, out)
               : (await runEditOp(op, input, state, env))!,
         );
+        await drawUndrawnText(state.doc);
       } catch (err) {
         return { ok: false, failure: failure(index, op, err, def) };
       }

@@ -9,7 +9,7 @@ import {
   type PDFFont,
 } from 'pdf-lib'
 import { loadFontkit } from './faces'
-import { shapeText, type ShapedText } from './shaping'
+import { GlyphCodes, shapeText, type ShapedText } from './shaping'
 import type { Word } from './words'
 
 export interface EncodedShape extends ShapedText {
@@ -17,34 +17,10 @@ export interface EncodedShape extends ShapedText {
   outlines: Map<number, string>
 }
 
-const hex = (value: number) => value.toString(16).padStart(4, '0')
-const unicodeHex = (text: string) =>
-  text
-    .split('')
-    .map((c) => hex(c.charCodeAt(0)))
-    .join('')
-
-/** A CMap uses at most 100 entries per section (PDF 1.7, 9.10.3). */
-function cmap(name: string, type: number, entries: string[], operator: string): string {
-  const sections: string[] = []
-  for (let at = 0; at < entries.length; at += 100) {
-    const chunk = entries.slice(at, at + 100)
-    sections.push(`${chunk.length} begin${operator}\n${chunk.join('\n')}\nend${operator}`)
-  }
-  return `/CIDInit /ProcSet findresource begin
-12 dict begin begincmap
-/CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> def
-/CMapName /${name} def /CMapType ${type} def
-1 begincodespacerange <0000> <ffff> endcodespacerange
-${sections.join('\n')}
-endcmap CMapName currentdict /CMap defineresource pop end end`
-}
-
 /**
- * PDF character codes identify (glyph, Unicode) pairs, not just glyph IDs: Arabic
- * fonts can reuse one undotted outline for several letters. The Encoding CMap maps
- * codes to glyph IDs, while ToUnicode preserves each occurrence's text. This also
- * works with CFF faces, where a TrueType-only CIDToGIDMap would not apply.
+ * The Encoding CMap maps the `GlyphCodes` to glyph IDs, while ToUnicode preserves each
+ * occurrence's text. This also works with CFF faces, where a TrueType-only CIDToGIDMap
+ * would not apply.
  */
 export async function embedShapedFont(
   pdf: PDFDocument,
@@ -53,8 +29,7 @@ export async function embedShapedFont(
   words: Word[],
 ): Promise<Map<Word, EncodedShape>> {
   const parsed = (await loadFontkit()).create(bytes)
-  const entries: { id: number; text: string }[] = []
-  const codes = new Map<string, number>()
+  const codes = new GlyphCodes()
   const shapes = new Map<Word, EncodedShape>()
   const blank = parsed.glyphForCodePoint(32).id
   for (const word of words) {
@@ -82,15 +57,8 @@ export async function embedShapedFont(
       if (word.direction === 'rtl') chars.reverse()
       let advance = 0
       for (const { char, id } of chars) {
-        const key = `${id}:${char}`
-        let code = codes.get(key)
-        if (code === undefined) {
-          entries.push({ id, text: char })
-          code = entries.length
-          codes.set(key, code)
-        }
         if (advance) text.push(PDFNumber.of((advance * 1000) / parsed.unitsPerEm))
-        text.push(PDFHexString.of(hex(code)))
+        text.push(PDFHexString.of(codes.code(id, char)))
         // PDF.js drops the first half of a ligature across lines when its width is
         // exactly zero. One PDF font unit, cancelled by TJ, keeps it selectable.
         advance = id === blank ? parsed.unitsPerEm / 1000 : parsed.getGlyph(id).advanceWidth
@@ -104,30 +72,10 @@ export async function embedShapedFont(
   await font.embed()
   const dict = pdf.context.lookup(font.ref, PDFDict)
   const register = (value: string) => pdf.context.register(pdf.context.flateStream(value))
-  dict.set(
-    PDFName.of('Encoding'),
-    register(
-      cmap(
-        'GladOfficeGlyphs',
-        1,
-        entries.map((entry, i) => `<${hex(i + 1)}> ${entry.id}`),
-        'cidchar',
-      ),
-    ),
-  )
-  dict.set(
-    PDFName.of('ToUnicode'),
-    register(
-      cmap(
-        'GladOfficeUnicode',
-        2,
-        entries.map((entry, i) => `<${hex(i + 1)}> <${unicodeHex(entry.text)}>`),
-        'bfchar',
-      ),
-    ),
-  )
+  dict.set(PDFName.of('Encoding'), register(codes.encoding()))
+  dict.set(PDFName.of('ToUnicode'), register(codes.toUnicode()))
   const cid = dict.lookup(PDFName.of('DescendantFonts'), PDFArray).lookup(0, PDFDict)
-  const ids = [...new Set(entries.map((e) => e.id))].sort((a, b) => a - b)
+  const ids = [...new Set(codes.entries.map((e) => e.id))].sort((a, b) => a - b)
   cid.set(
     PDFName.of('W'),
     pdf.context.obj(

@@ -6,6 +6,7 @@ import { PdfDocument } from '@/engine/pdfium/document';
 import { rasterizePage } from '@/engine/pdfium/redact';
 import { insertBlankPages } from '@/engine/pdfium/pages';
 import { extractPageText } from '@/engine/pdfium/text';
+import { searchPage } from '@/engine/pdfium/textsel';
 import type { OcrRenderer } from '@/engine/ocr/rasterClient';
 import { makeFixture } from './helpers/fixtures';
 
@@ -267,4 +268,40 @@ it('cancelling OCR ends every worker', async () => {
   });
   expect(tesseract.created).toBe(4);
   doc.dispose();
+});
+
+it('OCR adds text in scripts the fallback fonts lack, and a page that cannot be written fails alone', async () => {
+  const { ocrPages } = await import('@/engine/ocr');
+  const words = ['Page', 'محمد', 'שלום', 'กรุงเทพ', '홍길동', '中文', 'Привет'];
+  const renderer: OcrRenderer = {
+    async render(page) {
+      return { png: new Uint8Array(), width: 595, height: 842, label: words[page]! };
+    },
+    dispose() {},
+  };
+  const doc = await blankPages(words.length);
+  const pages = words.map((_, i) => i);
+  // no font is configured here, as without a connection
+  const result = await ocrPages(doc, pages, { assets: { langPath: '/x' }, renderer });
+  expect(result).toMatchObject({
+    pagesProcessed: words.length,
+    pagesFailed: 0,
+    words: words.length,
+  });
+  const reopened = await PdfDocument.open(doc.save());
+  expect(pages.map((page) => extractPageText(reopened, page).trim())).toEqual(words);
+  // the word covers its box: the left half and the top quarter of the page
+  const hit = searchPage(reopened, 1, 'محمد')[0]!.rects[0]!;
+  expect(hit.left).toBeCloseTo(0, 0);
+  expect(hit.right).toBeCloseTo(297.5, 0);
+  reopened.dispose();
+  doc.dispose();
+
+  const broken = await blankPages(3);
+  const load = vi.spyOn(broken.m, 'FPDFText_LoadCidType2Font').mockReturnValue(0);
+  const kept = await ocrPages(broken, [0, 1], { assets: { langPath: '/x' }, renderer });
+  load.mockRestore();
+  expect(kept).toMatchObject({ pagesProcessed: 1, pagesFailed: 1 });
+  expect(extractPageText(broken, 0)).toContain('Page');
+  broken.dispose();
 });

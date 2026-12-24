@@ -19,6 +19,20 @@ Previous/Next wrap. Focus requests remain pending while a virtual page mounts,
 then focus the exact matching widget and scroll it into view. New requests,
 document replacement and disposal invalidate stale focus work.
 
+A value belongs to the field, not to the widget it was typed in: every widget of the field, on
+whatever page, is redrawn with it (`setFieldValue`, which form scripts, XFDF import, the agent
+and the CLI fill through too). Acceptance (`apps/pdf/tests/engine/form-text.test.ts`): `a field
+shown on two pages shows the typed value on both`.
+
+A drop-down shows the label of its choice and stores the choice's export value (`FR` for
+France), as Acrobat does: the control, the appearance and `pdf_read` give the label, and the
+file, XFDF and form scripts have the export value. A fill takes either: the label first, and the
+export value first in an XFDF import and a form script, as one may be another choice's label. A drop-down whose field
+allows typing (the Edit flag) is a text input that offers its choices, and stores other text as
+typed. Acceptance: `a drop-down stores the export value of its choice and shows the label`
+(`form-text.test.ts`), `an editable drop-down takes typed text and offers its choices`
+(`apps/pdf/tests/app/page-layers.test.ts`).
+
 Finish first awaits the focused control's actual commit, including any blur
 commit already running. A rejected validation script cannot report success.
 A validation script sees the proposed value as the text typed (`event.value`), so a

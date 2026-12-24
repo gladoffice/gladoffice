@@ -308,3 +308,28 @@ it('PDF form choices and text drafts retain their values through field refreshes
   await committed(4);
   expect(field).toHaveStyle({ width: '210px', height: '100px' });
 });
+
+it('an editable drop-down takes typed text and offers its choices', async () => {
+  const doc = await PdfDocument.open(await makeFixture('blank'));
+  createField(doc, 0, {
+    type: FIELD.COMBOBOX,
+    name: 'country',
+    value: 'Alpha',
+    flags: FIELD_FLAG.EDIT,
+    options: ['Alpha', 'Beta'],
+    rect: { left: 10, bottom: 600, right: 200, top: 620 },
+  });
+  await open(doc.save());
+  doc.dispose();
+  const props = createComponentProps({ pageIndex: 0, zoom: 1, revision: 0, design: false });
+  const view = renderSvelte(FormLayer, props);
+  const combo = view.getByTestId('fill-0-0') as HTMLInputElement;
+  expect(combo).toHaveValue('Alpha');
+  expect(Array.from(combo.list!.options, (option) => option.value)).toEqual(['Alpha', 'Beta']);
+  fireEvent.input(combo, { target: { value: 'Something else' } });
+  fireEvent.blur(combo);
+  await committed(1);
+  const saved = await PdfDocument.open(documentStore.getState().file!.bytes);
+  expect(allFields(saved)[0]!.field.value).toBe('Something else');
+  saved.dispose();
+});
