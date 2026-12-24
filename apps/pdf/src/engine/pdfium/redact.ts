@@ -31,7 +31,7 @@ import type { JpegEncoder } from './compress';
 import { readPageImages } from './page-images';
 import { readLetters } from './text';
 import { wholeWords } from './text-places';
-import { intersects, leftUnder, removablePages, switchObjects } from './removable';
+import { intersects, lettersUnder, pathsUnder, removablePages, switchObjects } from './removable';
 
 export const FPDF_ANNOT_REDACT = 28;
 
@@ -335,27 +335,29 @@ export async function applyRedactions(doc: PdfDocument, opts: ApplyOptions = {})
   applied.removed = removeSensitiveAnnotations(doc, regions, terms);
   let stored = 0;
   for (const [p, rects] of regions) {
+    // PDFium leaves the space blank; the usual black box shows that something was removed
+    const cover = (by: number) => {
+      for (const r of boxes.get(p)!) {
+        const [width, height] = [r.right - r.left + 2 * by, r.top - r.bottom + 2 * by];
+        const fill = { r: 0, g: 0, b: 0, a: 255 };
+        const box = createRectObject(doc, r.left - by, r.bottom - by, width, height, { fill });
+        insertObject(doc, p, box);
+      }
+    };
     const others = removable.get(p);
     if (others) {
       if (!m.EPDFPage_ApplyRedactions(doc.page(p)))
         throw new PdfError('INTERNAL', `Redaction failed on page ${p + 1}`);
       switchObjects(doc, others, true);
-      generateContent(doc, p);
+      if (!pathsUnder(doc, p, rects)) {
+        cover(0);
+        // written once: a page of 4,400 pictures takes PDFium 15 s, and four times that again
+        generateContent(doc, p);
+        if (!lettersUnder(doc, p, rects)) continue;
+      }
     }
-    const picture = !others || leftUnder(doc, p, rects);
-    // PDFium leaves the space blank; the usual black box shows that something was removed. In a
-    // picture it is all that covers the content, also in the pixels that its edges run through.
-    const by = picture ? 0.5 : 0;
-    for (const r of boxes.get(p)!) {
-      const [width, height] = [r.right - r.left + 2 * by, r.top - r.bottom + 2 * by];
-      const fill = { r: 0, g: 0, b: 0, a: 255 };
-      const box = createRectObject(doc, r.left - by, r.bottom - by, width, height, { fill });
-      insertObject(doc, p, box);
-    }
-    if (!picture) {
-      generateContent(doc, p);
-      continue;
-    }
+    // in a picture the box is all that covers the content, also in the pixels its edges run through
+    cover(0.5);
     const { dpi, photo } = pictureOf(doc, p);
     stored += await rasterizePage(doc, p, dpi, photo ? opts.encodeJpeg : undefined);
     // a save reads the file as one string, at most 512 MB in Chrome; ten pages tell what many

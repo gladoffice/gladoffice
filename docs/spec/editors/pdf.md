@@ -509,7 +509,9 @@ command line (pdf-agent.md).
   a mark, and no path or clipping path may have a point there, or a curve whose handles' box reaches it (the top of a bar in a chart is a value);
   otherwise the page becomes a picture too. A straight line that crosses a whole mark may stay: it tells no more
   than its ends outside. A page with text used as a clip becomes a picture as well, as PDFium writes a page anew
-  without that clip.
+  without that clip. The whole page is written once, black boxes included, and the letters are read back from that
+  (`a redacted page is written whole once`): a Word table whose borders are 4,400 pictures took PDFium
+  15 s to write, and a second writing of the same page 62 s.
   - **A page as a picture holds nothing of the old drawing**: the black boxes are laid over the marks, the page is drawn (200 dpi, 300
     where it has a sharper picture, at most 32 million pixels), every object is taken off it, and the picture is laid over the
     crop box, turned back by the page's rotation. A page that JPEG or JPEG 2000 pictures fill for more than half, a scan or a photo, is
