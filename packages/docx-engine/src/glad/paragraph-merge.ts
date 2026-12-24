@@ -73,11 +73,13 @@ export function itemsOf(xml: string): Item[] {
     if (last < i) return []
     const attrs = attrsOfTag(tag)
     // a run opens with its properties, a control with all that stands before its content
+    let child = i + 1
+    while (toks[child] && /^#/.test(toks[child]!.name)) child++
     const first =
       name === 'w:sdt'
         ? toks.findIndex((tok, at) => at > i && at < last && tok.name === 'w:sdtContent')
-        : name === 'w:r' && toks[i + 1]?.name === 'w:rPr'
-          ? closeOf(toks, i + 1)
+        : name === 'w:r' && toks[child]?.name === 'w:rPr'
+          ? closeOf(toks, child)
           : i
     if (kind === 'open' && HOLDER.test(name) && first >= i && toks[first]!.kind !== 'empty') {
       const close = xml.slice(
@@ -143,28 +145,56 @@ export function spaceKept(items: readonly Item[], space: RegExp): Item[] {
   return items.filter(({ key, mark, path }) => key || mark || !path.some((f) => spaced.has(f)))
 }
 
+/** where a stretch begins that stands once in `x` and once in `y`, one amid them */
+function landmark(x: readonly number[], y: readonly number[]) {
+  const once = (ids: readonly number[]) => {
+    const at = new Map<string, number>()
+    for (let i = 0; i + 24 <= ids.length; i++) {
+      const key = ids.slice(i, i + 24).join()
+      at.set(key, at.has(key) ? -1 : i)
+    }
+    return at
+  }
+  const inY = once(y)
+  const both = [...once(x)].map(([key, i]) => ({ i, j: inY.get(key) ?? -1 }))
+  const marks = both.filter(({ i, j }) => i >= 0 && j >= 0)
+  return marks[marks.length >> 1]
+}
+
 /** each of `a` with its like in `b`, in order: the longest common sequence by `keyOf` */
 export function pairs(a: readonly Item[], b: readonly Item[], keyOf: (item: Item) => string) {
-  const [x, y] = [a.map(keyOf), b.map(keyOf)]
+  const ids = new Map<string, number>()
+  const idOf = (item: Item) => {
+    const key = keyOf(item)
+    if (!ids.has(key)) ids.set(key, ids.size)
+    return ids.get(key)!
+  }
+  const [x, y] = [a.map(idOf), b.map(idOf)]
   const out = new Map<Item, Item>()
-  let from = 0
-  while (from < x.length && from < y.length && x[from] === y[from]) out.set(a[from]!, b[from++]!)
-  let [n, m] = [x.length - from, y.length - from]
-  while (n && m && x[from + n - 1] === y[from + m - 1]) out.set(a[from + --n]!, b[from + --m]!)
-  // two long texts with nothing in common at either end are one edit
-  if (n * m > 4e6) n = m = 0
-  const w = m + 1
-  const longest = new Uint32Array((n + 1) * w)
-  for (let i = n - 1; i >= 0; i--)
-    for (let j = m - 1; j >= 0; j--)
-      longest[i * w + j] =
-        x[from + i] === y[from + j]
-          ? longest[(i + 1) * w + j + 1]! + 1
-          : Math.max(longest[(i + 1) * w + j]!, longest[i * w + j + 1]!)
-  for (let i = 0, j = 0; i < n && j < m;)
-    if (x[from + i] === y[from + j]) out.set(a[from + i++]!, b[from + j++]!)
-    else if (longest[(i + 1) * w + j]! >= longest[i * w + j + 1]!) i++
-    else j++
+  const stretch = (p: number, q: number, n: number, m: number): void => {
+    for (; n && m && x[p] === y[q]; n--, m--) out.set(a[p++]!, b[q++]!)
+    while (n && m && x[p + n - 1] === y[q + m - 1]) out.set(a[p + --n]!, b[q + --m]!)
+    if (n * m > 4e6) {
+      // too long to compare as one: apart on either side of a landmark, or without one an edit
+      const mark = landmark(x.slice(p, p + n), y.slice(q, q + m))
+      if (!mark) return
+      stretch(p, q, mark.i, mark.j)
+      return stretch(p + mark.i, q + mark.j, n - mark.i, m - mark.j)
+    }
+    const w = m + 1
+    const longest = new Uint32Array((n + 1) * w)
+    for (let i = n - 1; i >= 0; i--)
+      for (let j = m - 1; j >= 0; j--)
+        longest[i * w + j] =
+          x[p + i] === y[q + j]
+            ? longest[(i + 1) * w + j + 1]! + 1
+            : Math.max(longest[(i + 1) * w + j]!, longest[i * w + j + 1]!)
+    for (let i = 0, j = 0; i < n && j < m;)
+      if (x[p + i] === y[q + j]) out.set(a[p + i++]!, b[q + j++]!)
+      else if (longest[(i + 1) * w + j]! >= longest[i * w + j + 1]!) i++
+      else j++
+  }
+  stretch(0, 0, x.length, y.length)
   return new Map(a.flatMap((item) => (out.has(item) ? [[item, out.get(item)!]] : [])))
 }
 
@@ -197,6 +227,22 @@ function framePairs(own: readonly Frame[], was: readonly Frame[]): { own?: Frame
   }
   return out
 }
+
+const isChar = (item: Item) => item.key.startsWith('char')
+const runOf = (item: Item) => item.path.find((frame) => frame.name === 'w:r')
+
+/** whether text and the parts of a field stand in runs, and no run in a run */
+const isInRuns = (items: readonly Item[]) =>
+  items.every(
+    ({ xml, key, path }) =>
+      !xml ||
+      !/^(?:char|code|w:fldChar)/.test(key) ||
+      /^(?:w:(?!r )\w+ )*w:r (?:w:(?:t|\w+Text) )?$/.test(path.map((f) => `${f.name} `).join('')),
+  )
+
+/** the fields `items` begin and do not end */
+const openFields = (items: readonly Item[]) =>
+  items.reduce((n, { key }) => n + +(key === 'w:fldCharbegin') - +(key === 'w:fldCharend'), 0)
 
 /** the marks of `items`, each with the number of pieces before it */
 function marksOf(items: readonly Item[]): Map<string, number> {
@@ -248,9 +294,12 @@ export const editedParagraph = (
   opened: string | undefined,
   now: string,
   carried?: ReadonlySet<string>,
-): string =>
-  (opened === undefined ? null : mergeParagraph(original, opened, now, carried)) ??
-  overParagraph(original, opened, now, carried)
+): string => {
+  const merged = opened === undefined ? null : mergeParagraph(original, opened, now, carried)
+  if (merged !== null) return merged
+  const over = overParagraph(original, opened, now, carried)
+  return isInRuns(itemsOf(partsOf(over)[2])) ? over : now
+}
 
 /**
  * `now` for an `original` that cannot be merged: written whole, and at its ends, starts first,
@@ -360,13 +409,15 @@ export function mergeParagraph(
       if (!frame && link!.name === 'w:hyperlink')
         if (!isOf.get(from)?.path.some((f) => frameKey(f) === frameKey(link!))) return null
 
-  /** the path of `item`, of now, beside `mine`: the original's frames as far as they are the same */
-  const pathBy = (mine: Item, item: Item, other: Item | undefined) => {
+  // no run, or one that holds something else than text, tabs and breaks
+  const mixed = new Set([undefined, ...keyed(own).flatMap((i) => (isChar(i) ? [] : [runOf(i)]))])
+  /** the path of `item`, of now, beside `mine`: the original's frames as far as they are the same.
+   * What is `typed` joins a run only as text a run of text: else it stands apart in its own */
+  const pathBy = (mine: Item, item: Item, other: Item | undefined, typed = true) => {
     const path: Frame[] = []
     let extra: Frame[] = []
     let shared = 0
-    // text beside a field's begin or end has a run of its own, as in Word
-    const apart = mine.key.startsWith('w:fldChar') && item.key !== mine.key
+    const apart = typed && (!isChar(item) || mixed.has(runOf(mine)))
     for (const { own: frame, was: from } of framePairs(mine.path, wasOf.get(mine)!.path)) {
       if (apart && (frame ?? from)!.name === 'w:r') break
       if (!from) extra.push(frame!)
@@ -424,7 +475,7 @@ export function mergeParagraph(
     const item = isOf.get(from)!
     const xml = from.xml === item.xml ? next.xml : item.xml
     // a piece of a simple field writes nothing, so nothing goes round it
-    out.push({ ...next, xml, path: next.xml ? pathBy(next, item, next).path : next.path })
+    out.push({ ...next, xml, path: next.xml ? pathBy(next, item, next, false).path : next.path })
   }
   const ownOf = new Map([...wasOf].map(([mine, from]) => [isOf.get(from), mine]))
   const before = new Set(isOf.values())
@@ -452,8 +503,16 @@ export function mergeParagraph(
   if (result === null) return null
   const unread = (items: readonly Item[]) =>
     objects(items).filter((item) => !wasOf.has(item)).length
-  const [has, wants] = [objects(itemsOf(result)), objects(is)]
+  const made = itemsOf(result)
+  const [has, wants] = [objects(made), objects(is)]
   const same = pairs(wants, has, kindOf).size === wants.length
-  if (!same || has.length !== wants.length + unread(own) - unread(lost)) return null
+  const balanced = openFields(made) - openFields(is) === openFields(own) - openFields(was)
+  if (
+    !same ||
+    !balanced ||
+    !isInRuns(made) ||
+    has.length !== wants.length + unread(own) - unread(lost)
+  )
+    return null
   return `${pTag}${wasPPr === isPPr ? pPr : isPPr}${result}</w:p>`
 }

@@ -236,6 +236,67 @@ describe('an edited paragraph keeps its original XML', () => {
     })
   })
 
+  describe('new content joins only a run of nothing but text', () => {
+    const number = field(' NUMPAGES ', r('3'))
+    it('a field put behind a simple one has runs of its own', () => {
+      const own = r('Page ') + `<w:fldSimple w:instr=" PAGE ">${r('1')}</w:fldSimple>`
+      const was = r('Page ') + field(' PAGE ', r('1'))
+      expect(mergeParagraph(p(own), p(was), p(was + number))).toBe(p(own + number))
+    })
+
+    const beside: Record<string, string> = {
+      ruby: '<w:ruby><w:rt><w:r><w:t>ka</w:t></w:r></w:rt><w:rubyBase><w:r><w:t>K</w:t></w:r></w:rubyBase></w:ruby>',
+      picture: '<w:drawing><wp:inline/></w:drawing>',
+      note: '<w:footnoteReference w:id="2"/>',
+      field: '<w:fldChar w:fldCharType="end"/>',
+    }
+    for (const [name, xml] of Object.entries(beside))
+      it(`text typed beside a ${name} stands apart from it`, () => {
+        const [start, end] = [r('one', '<w:b/>'), r('two', '<w:b/>')]
+        const own = `<w:r w:rsidR="9">${xml}</w:r>`
+        const was = p(`${start}<w:r>${xml}</w:r>${end}`)
+        for (const [left, right] of [
+          [r('new'), ''],
+          ['', r('new')],
+        ])
+          expect(
+            mergeParagraph(
+              p(start + own + end),
+              was,
+              p(`${start}${left}<w:r>${xml}</w:r>${right}${end}`),
+            ),
+          ).toBe(p(start + left + own + right + end))
+      })
+
+    it('a run parted by a field has its look on both sides, however it is spaced', () => {
+      const run = (text: string) =>
+        `<w:r>\n  <w:rPr><w:b/></w:rPr>\n  <w:t xml:space="preserve">${text}</w:t></w:r>`
+      const was = p(r('onetwo', '<w:b/>'))
+      const now = p(r('one', '<w:b/>') + number + r('two', '<w:b/>'))
+      const out = mergeParagraph(p(run('onetwo')), was, now)!
+      expect(out.replace(/\n\s*/g, '')).toBe(now)
+    })
+  })
+
+  it('marks between two edits of a long paragraph keep their places', () => {
+    const words = Array.from({ length: 700 }, (_, i) => `word ${i} `).join('')
+    const text = (start: string, end: string) => [r(start + words), r('middle'), r(words + end)]
+    const [one, two, three] = text('Start ', 'end')
+    const [left, , right] = text('Begin ', 'close')
+    const out = mergeParagraph(
+      p(one + a + two + z + three),
+      p(r(`Start ${words}middle${words}end`)),
+      p(r(`Begin ${words}middle${words}close`)),
+    )
+    expect(out).toBe(p(left + a + two + z + right))
+  })
+
+  it('text or a part of a field outside a run is never written', () => {
+    const was = p(r('one'))
+    const now = p(r('one') + '<w:fldChar w:fldCharType="begin"/>')
+    expect(mergeParagraph(was, was, now)).toBeNull()
+  })
+
   it('markup that is not whole ends the reading, never hangs it', () => {
     const was = p(r('one'))
     for (const own of [
