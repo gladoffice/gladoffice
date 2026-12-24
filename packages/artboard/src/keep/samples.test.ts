@@ -264,6 +264,18 @@ describe("the person's own", () => {
     for (const t of sample) expect(after).toContain(t.text)
   })
 
+  it('what is written on a form’s blank travels, in letters or not; the blank does not', () => {
+    const t = structuredClone(bare)
+    const line = (y: number) =>
+      createText({ role: 'blank', text: '__________', x: 60, y, width: 400, height: 40 })
+    t.pages[0]!.elements.push(line(300), line(400), createLine({ role: 'blank', x: 60, y: 500 }))
+    const d = edited(t, ([title, date]) => {
+      title!.text = 'My form'
+      date!.text = '24/12/2026'
+    })
+    expect(words(apply(d, B)).filter((w) => /[\d_]/.test(w))).toEqual(['24/12/2026'])
+  })
+
   it('a group keeps its turn, opacity and animation, and a diagram its words', () => {
     const fade = { effect: 'fade', duration: 500, delay: 0, trigger: 'click', order: 1 } as const
     const group = createGroup({

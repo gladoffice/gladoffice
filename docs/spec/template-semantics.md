@@ -2082,7 +2082,7 @@ English fails and is never cached, so a later try loads French`
   slot, so no sample copy survives; shapes, lines, icons, fields and slide-master shapes
   are decoration. On a page with roles, elements without one are decoration. A `blank`
   is the form's design, as decoration is: it stays on a template page and is not
-  carried from the user's page, unless words were written in it. A hidden element is no slot.
+  carried from the user's page while it is a sample. A hidden element is no slot.
 - **Groups left empty:** a template group whose slots all went (unused sample text) goes
   too, innermost first: a group needs children (`a group whose sample texts all went
 goes too`; websites written with `write_content` had 9–11 such schema errors). A group

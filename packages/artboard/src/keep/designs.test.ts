@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { halfEmMeasurer, posterTemplate, siteTemplate, textsOf } from '../agent/test-deck'
 import type { CanvasElement, ImageElement, Page } from '../types'
 import { createImage, createShape, createText } from '../utils/factory'
+import { sampleId } from '../utils/sample'
 import { keepContent } from './apply'
 import { pageContent } from './content'
 
@@ -207,9 +208,10 @@ describe('keeping content in designs, websites and apps', () => {
       createText({ role: 'blank', text: line, x: 60, y: 1250, width: 900, height: 40 }),
     )
     const source = handmadePoster()
+    const blank = createText({ role: 'blank', text: '____', x: 60, y: 1200, width: 300 })
     source.pages[0]!.elements.push(
       createText({ role: 'title', text: 'Jazz night', x: 60, y: 60, fontSize: 100 }),
-      createText({ role: 'blank', text: '____', x: 60, y: 1200, width: 300, height: 40 }),
+      { ...blank, id: sampleId(blank) },
     )
     source.pages[0]!.elements.splice(0, 1)
     const result = keepContent(source, template, { measurer: halfEmMeasurer, spill: true })

@@ -201,12 +201,9 @@ function hasOwnRoles(els: CanvasElement[]): boolean {
   return els.some((e) => !!e.role || (e.type === 'group' && hasOwnRoles(e.children)))
 }
 
-/** holds something of the user's; a form's blank is its design until it is written in */
-export function holdsOwn(el: CanvasElement): boolean {
-  if (el.type === 'group') return el.children.some(holdsOwn)
-  const blank = el.role === 'blank' && !(el.type === 'text' && LETTER.test(el.text))
-  return !blank && holdsContent([el]) && !isSample(el)
-}
+/** holds something of the user's */
+export const holdsOwn = (el: CanvasElement): boolean =>
+  el.type === 'group' ? el.children.some(holdsOwn) : holdsContent([el]) && !isSample(el)
 
 /** the user's, and no content for a slot: a shape, a line, a drawing or a group of their own */
 function isThing(el: CanvasElement): boolean {
