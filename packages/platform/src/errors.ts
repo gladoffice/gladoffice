@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import type { AgentErrorCode } from './agent'
 import { errorName } from './browser-limit'
 
 // the errors an editor throws, in a module of their own (browser-limit.ts)
@@ -71,6 +72,15 @@ export class UnsupportedCapabilityError extends PlatformError {
   constructor(capability: string) {
     super(`${capability} is not available in this browser.`, 'unsupported', capability)
     this.name = 'UnsupportedCapabilityError'
+  }
+}
+
+/** A failure the editor explains to an AI; its message reaches the model. Other throws do not. */
+export class AgentSurfaceError extends Error {
+  readonly code: AgentErrorCode
+  constructor(code: AgentErrorCode, message: string) {
+    super(message)
+    this.code = code
   }
 }
 

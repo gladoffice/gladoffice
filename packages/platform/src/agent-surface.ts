@@ -21,6 +21,10 @@ import type {
   UndoStatus,
 } from './agent'
 import { COMPARED, type DocumentEdits } from './document-edits'
+import { AgentSurfaceError } from './errors'
+
+// from errors.ts: an editor's export throws it too, and its first open must not load this module
+export { AgentSurfaceError }
 
 /**
  * The sentence every editor's agent prompt carries about files (docs/spec/ai.md, Undo
@@ -28,15 +32,6 @@ import { COMPARED, type DocumentEdits } from './document-edits'
  */
 export const SAVE_THROUGH_WORKSPACE =
   "This editor's tools never save or export files: to save, save as or write a copy in another format, use the workspace tools document_save, document_save_as and document_export."
-
-/** A failure the editor explains; its message reaches the model. Other throws do not. */
-export class AgentSurfaceError extends Error {
-  readonly code: AgentErrorCode
-  constructor(code: AgentErrorCode, message: string) {
-    super(message)
-    this.code = code
-  }
-}
 
 export interface AgentSurfaceRun<S> {
   readonly id: string

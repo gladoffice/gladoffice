@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import {
   dialogShared,
   editorHelpers,
-  opCatalog,
+  opCheck,
   sharedHelpers,
   shapeGeometry,
   uiShapes,
@@ -359,17 +359,23 @@ describe('the design editor in the export-fonts chunk', () => {
   })
 })
 
-describe('the op catalogue chunk', () => {
-  it("the op aliases join the op catalogue's chunk", () => {
+describe("the op checks' chunk", () => {
+  it("the op aliases join the op checks' chunk", () => {
     // op-alias.ts on its own was one request more in Code's, Music's and Audio's first opens
-    for (const file of ['packages/platform/src/op-catalog.ts', 'packages/platform/src/op-alias.ts'])
-      expect(sharedLibraryChunk(`/repo/${file}`)).toBe('op-catalog')
-    // the normalizer imports nothing, so it takes nothing else into the chunk
-    expect(readFileSync(resolve(repo, 'packages/platform/src/op-alias.ts'), 'utf8')).not.toMatch(
-      /^\s*import\s(?!type\s)[^'"]*['"]/m,
-    )
-    expect(opCatalog.test('/repo/packages/platform/tests/op-alias.test.ts')).toBe(false)
-    expect(opCatalog.test('/repo/packages/platform/src/op-schema.ts')).toBe(false)
+    for (const file of ['packages/platform/src/op-check.ts', 'packages/platform/src/op-alias.ts']) {
+      expect(sharedLibraryChunk(`/repo/${file}`)).toBe('op-check')
+      // neither imports anything, so they take nothing else into the chunk
+      expect(readFileSync(resolve(repo, file), 'utf8')).not.toMatch(
+        /^\s*import\s(?!type\s)[^'"]*['"]/m,
+      )
+    }
+    expect(opCheck.test('/repo/packages/platform/tests/op-alias.test.ts')).toBe(false)
+    expect(opCheck.test('/repo/packages/platform/src/op-schema.ts')).toBe(false)
+  })
+
+  it("the gate and the tool schemas share the agent surface's chunk", () => {
+    for (const file of ['agent-surface', 'op-catalog'])
+      expect(sharedLibraryChunk(`/repo/packages/platform/src/${file}.ts`)).toBe('agent-surface')
   })
 })
 

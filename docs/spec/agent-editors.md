@@ -47,9 +47,11 @@ editor yet" state disappears for these editors because the handle now has a surf
   properties OK ([document-info.md](document-info.md), Agents). Each domain's read gives
   the Info.
 - Generic catalog helpers (`signatureOf`, `didYouMean`, `compactSchema`,
-  `opsSchemaFromCatalog` for schema catalogs, the op failure shape) live in
-  `packages/platform/src/op-catalog.ts`, a subpath export that the shell index does
-  not re-export.
+  `opsSchemaFromCatalog` for schema catalogs, the op failure shape) come from
+  `@gladoffice/platform/op-catalog`, a subpath export that the shell index does
+  not re-export. What running an op needs (its refusal, the unknown-field check, the typo
+  suggestion) is in `op-check.ts`; the tool schemas and guides stay in `op-catalog.ts`, which
+  loads with the agent surface, not with an editor's first open.
 - The template validator's pure rules live in
   `packages/artboard/src/template-rules/validate-rules.mjs`; `validate-core.mjs` adds the Node
   catalog loader and template-asset checks. The browser catalog takes the
@@ -803,10 +805,10 @@ frozen at Alpha; a better name later is added as an alias
 agent and `live_tab_execute`, which runs the tab's tool) call before validating, so an op is
 read the same way everywhere; an editor that loads an op's code on use decides that by the
 canonical name too (`a first apply_ops with find_replace loads its code and runs`,
-`packages/docs-core/tests/more-ops-alias-load.test.ts`). `op-alias.ts` is bundled in the op catalogue's chunk
-(`opCatalog` in `apps/web/config/shared-helpers.ts`): every opening that loads one loads the
+`packages/docs-core/tests/more-ops-alias-load.test.ts`). `op-alias.ts` is bundled in the op checks' chunk
+(`opCheck` in `apps/web/config/shared-helpers.ts`): every opening that loads one loads the
 other, and a chunk of its own was one request more for Code, Music and Audio (2026-11-20;
-acceptance: `the op aliases join the op catalogue's chunk`). It turns each op into its canonical form:
+acceptance: `the op aliases join the op checks' chunk`). It turns each op into its canonical form:
 
 - **Name.** In this order: the exact name; an entry of the op's `aliases`
   (`OpEntry.aliases` in the domain's catalogue); the same name in the other casing
@@ -846,7 +848,7 @@ Unknown fields: every domain refuses an op field it does not take, with the fail
 `code: "unknown_field"`, `field` (the first unknown one, with its path for a nested field) and
 `did_you_mean` (the closest allowed field, or the one it shortens), after field aliases are
 resolved. One helper builds the refusal (`unknownFieldError` in
-`packages/platform/src/op-catalog.ts`; the CLI's checks for slides, docs and design use it
+`packages/platform/src/op-check.ts`; the CLI's checks for slides, docs and design use it
 too), so the message reads `unknown field "colour" (did you mean "color"?); fields: …` in
 every domain.
 
