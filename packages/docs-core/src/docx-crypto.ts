@@ -400,17 +400,39 @@ async function encryptAgile(profile: AgileProfile, plain: Uint8Array) {
   return { info, pkg }
 }
 
-function writeContainer(source: CFB.CFB$Container, info: Uint8Array, pkg: Uint8Array) {
-  const container = CFB.read(CFB.write(source, { type: 'array' }) as Uint8Array, { type: 'array' })
-  for (const [name, content] of [
-    ['EncryptionInfo', info],
-    [ENCRYPTED_PACKAGE, pkg],
-  ] as const) {
+/**
+ * `container` written with a new package. cfb writes a stream byte by byte, seconds at 40 MB:
+ * it only gets the package's length, and the bytes are copied into the place it leaves.
+ */
+function writeContainer(container: CFB.CFB$Container, info: Uint8Array, pkg: Uint8Array) {
+  const put = (name: string, content: { length: number }, size = content.length) => {
     const entry = CFB.find(container, `/${name}`)!
     entry.content = content as unknown as CFB.CFB$Blob
-    entry.size = content.length
+    entry.size = size
+    return entry
   }
-  return new Uint8Array(CFB.write(container, { type: 'array' }) as ArrayLike<number>)
+  const write = () => new Uint8Array(CFB.write(container, { type: 'array' }) as Uint8Array)
+  put('EncryptionInfo', info)
+  put(ENCRYPTED_PACKAGE, [])
+  // the first write orders the entries and gives them their own sizes again
+  write()
+  // a stream below 4096 bytes lies among the small ones
+  const small = pkg.length < 4096
+  const entry = put(ENCRYPTED_PACKAGE, small ? pkg : { length: pkg.length }, small ? pkg.length : 0)
+  const out = write()
+  if (small) return out
+  const view = new DataView(out.buffer)
+  const sector = (index: number) => (index + 1) * 512
+  const at = sector(entry.start)
+  const end = at + Math.ceil(pkg.length / 512) * 512
+  // the small streams follow the last large one: written too early when that is the package
+  const root = container.FileIndex[0]!
+  if (sector(root.start) === end) out.copyWithin(end, at, at + root.size)
+  out.fill(0, at + pkg.length, end)
+  out.set(pkg, at)
+  const directory = sector(view.getUint32(48, true))
+  view.setUint32(directory + container.FileIndex.indexOf(entry) * 128 + 120, pkg.length, true)
+  return out
 }
 
 /**

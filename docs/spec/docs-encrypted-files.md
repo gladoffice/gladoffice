@@ -52,7 +52,9 @@ The saved file keeps its password, as in Word:
   password hash runs on save; the package gets a fresh `keyData` salt and a new
   `dataIntegrity` HMAC. Every other stream and storage of the source compound file
   (`\x06DataSpaces`, summary information) is copied unchanged; the `cfb` writer
-  adds its own 4-byte `\x01Sh33tJ5` marker stream, which readers ignore.
+  adds its own 4-byte `\x01Sh33tJ5` marker stream, which readers ignore. `cfb` lays the
+  file out and writes the other streams; the package is copied into its place, as `cfb`
+  writes byte by byte and held the page for seconds at 40 MB.
 - A standard-encrypted source is saved with agile encryption (what Word 2013 and
   later do): opening it also derives a new agile key encryptor (AES-256, SHA-512,
   100 000 rounds) from the password, which the editor keeps instead of the password.
@@ -145,6 +147,7 @@ Acceptance criteria:
 - `re-encrypts with the source key encryptor and a fresh package salt`
 - `a standard-encrypted source re-encrypts as agile`
 - `the HMAC of a re-encrypted package verifies`
+- `writes the compound file as cfb does, whatever the size and place of the package`
 - `keeps the other compound-file streams when re-encrypting`
 - `Docs browser entry opens an encrypted docx after asking for its password`
 - `Docs browser entry saves an edited encrypted docx with the same password`

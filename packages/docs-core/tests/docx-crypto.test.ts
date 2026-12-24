@@ -140,6 +140,33 @@ describe('encrypted Word files', () => {
     await expect(decryptDocx(saved, PASSWORD)).resolves.toBeDefined()
   })
 
+  it('writes the compound file as cfb does, whatever the size and place of the package', async () => {
+    const { plain } = await decryptDocx(fixture('agile.docx'), PASSWORD)
+    // as Office writes it: a second large stream, before or after the package
+    const withLarge = (name: string) => {
+      const container = CFB.read(fixture('agile.docx'), { type: 'array' })
+      CFB.utils.cfb_add(container, `/${name}`, new Uint8Array(5000).fill(9))
+      return new Uint8Array(CFB.write(container, { type: 'array' }) as ArrayLike<number>)
+    }
+    const sources = [
+      fixture('agile.docx'),
+      fixture('standard.docx'),
+      withLarge('A'),
+      withLarge('Z'),
+    ]
+    for (const source of sources) {
+      const opened = await decryptDocx(source, PASSWORD)
+      for (const size of [900, 4080, 4096, 60_001, plain.length]) {
+        const saved = await opened.encrypt(new Uint8Array(size).fill(5))
+        expect(new Uint8Array((await decryptDocx(saved, PASSWORD)).plain)).toEqual(
+          new Uint8Array(size).fill(5),
+        )
+        const again = CFB.read(saved, { type: 'array' })
+        expect(new Uint8Array(CFB.write(again, { type: 'array' }) as Uint8Array)).toEqual(saved)
+      }
+    }
+  }, 60_000)
+
   it('keeps the other compound-file streams when re-encrypting', async () => {
     const bytes = fixture('agile.docx')
     const opened = await decryptDocx(bytes, PASSWORD)
