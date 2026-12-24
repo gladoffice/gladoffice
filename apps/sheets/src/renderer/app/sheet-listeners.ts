@@ -25,6 +25,7 @@ import type { SheetsChrome } from '../../chrome/store.svelte'
 import {
   DOCS_NORMAL_EDITOR_UNIT_ID_KEY,
   DOCS_FORMULA_BAR_EDITOR_UNIT_ID_KEY,
+  IUndoRedoService,
   type IRange,
 } from '@univerjs/core'
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
@@ -52,6 +53,9 @@ import {
   recordSetNumfmt,
   recordRemoveNumfmt,
   recordSetRangeValues,
+  type StructuralJournalOp,
+  restoreJournaledCells,
+  undidDelete,
 } from '../edit-journal'
 import {
   COPY_SHEET_COMMAND,
@@ -131,6 +135,13 @@ export function installJournalListener(deps: JournalListenerDeps) {
     sparklineDisposablesRef,
     sparklineTimerRef,
   } = deps
+  /** the undo step a mutation runs in; undefined outside Undo (Redo and new edits) */
+  const undoStepOf = (params: unknown) => {
+    const step = runtime.univer.__getInjector().get(IUndoRedoService).pitchTopUndoElement()
+    return step?.undoMutations.some((mutation) => mutation.params === params) ? step : undefined
+  }
+  /** the undo step that brought deleted rows or columns back, and the insert that did it */
+  let restoring: { step: unknown; insert: StructuralJournalOp } | undefined
   return runtime.univerAPI.addEvent(runtime.univerAPI.Event.CommandExecuted, (event) => {
     if (journalSuppression.active) return
     // The formula engine re-applies cached results with these execution
@@ -471,7 +482,16 @@ export function installJournalListener(deps: JournalListenerDeps) {
           ?.getSheetBySheetId(structuralSheetId)
           ?.getSheetName() ??
         state.file.sheets.find((sheet) => sheet.id === structuralSheetId)?.name
-      recordStructuralOp(state.editJournal, structuralSheetId, structuralOp, structuralSheetName)
+      const undoStep = undoStepOf(params)
+      recordStructuralOp(
+        state.editJournal,
+        structuralSheetId,
+        structuralOp,
+        structuralSheetName,
+        undoStep !== undefined,
+      )
+      restoring =
+        undoStep && undidDelete(structuralOp) ? { step: undoStep, insert: structuralOp } : undefined
       // File visuals shift on-screen too (the save shifts the file's own
       // anchors and c:f refs independently); keeping the in-memory copy in
       // the new space keeps the preview and the live data sync honest.
@@ -528,17 +548,17 @@ export function installJournalListener(deps: JournalListenerDeps) {
       return
     }
     if (merge) {
+      const undoing = undoStepOf(params) !== undefined
       for (const range of params.ranges ?? []) {
         if (range.endRow < range.startRow || range.endColumn < range.startColumn) continue
-        recordStructuralOp(state.editJournal, params.subUnitId, {
-          kind: merge,
-          range: {
-            startRow: range.startRow,
-            endRow: range.endRow,
-            startColumn: range.startColumn,
-            endColumn: range.endColumn,
-          },
-        })
+        const { startRow, endRow, startColumn, endColumn } = range
+        recordStructuralOp(
+          state.editJournal,
+          params.subUnitId,
+          { kind: merge, range: { startRow, endRow, startColumn, endColumn } },
+          undefined,
+          undoing,
+        )
       }
       setPendingEdits(journalSize(state.editJournal))
       return
@@ -554,6 +574,18 @@ export function installJournalListener(deps: JournalListenerDeps) {
       (event.params as { __splitChunk__?: boolean } | undefined)?.__splitChunk__ &&
       chunkOptions?.onlyLocal
     ) {
+      return
+    }
+    if (
+      restoring &&
+      event.id === SET_RANGE_VALUES_MUTATION &&
+      undoStepOf(params) === restoring.step
+    ) {
+      const { subUnitId, cellValue } = params
+      restoreJournaledCells(state.editJournal, restoring.insert, subUnitId, cellValue)
+      setPendingEdits(journalSize(state.editJournal))
+      const bounds = cellValueBounds(cellValue)
+      if (bounds) queueChartDataSync(subUnitId, bounds)
       return
     }
     const recorded =

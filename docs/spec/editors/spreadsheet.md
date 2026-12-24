@@ -2231,6 +2231,23 @@ reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gatew
     `a cell edit drops the calculation chain with an absolute relationship target`,
     `a cell edit drops a mis-cased calculation chain` and
     `an edited save of a byte-order-marked workbook sets fullCalcOnLoad`.
+- **Undo of deleted rows and columns (2026-12-24):** the save replays the session's row and
+  column operations on the original file, so an Undo recorded as an insert would write
+  blank lines and lose what the file had there. Undo of a delete takes the delete itself
+  back instead (`edit-journal-structure.ts`): the save writes the file as if nothing had
+  been deleted, with its charts, pictures, links, row heights and tables; what the session
+  had changed on those lines before the delete (cells, fills, links, page breaks), the
+  places of pictures and the references of charts are again as they were. A size, a merge
+  or a hidden row set after the delete does not hide it. Rows or columns inserted by hand
+  where some were deleted are blank ones. Acceptance (`undo-delete-save.test.ts`):
+  `a delete that was undone leaves every part of the saved file as it was` (rows and
+  columns, seven real workbooks), `what was edited on the deleted lines before the delete
+is back after Undo, and nothing else`, `a file's chart and picture stand where they stood
+after the Undo`, `merged cells and a size set after the delete do not keep the Undo from
+giving the lines back`, `Redo deletes the lines again, and Undo brings them back once
+more`, `rows inserted by hand where rows were deleted stay blank rows`; in the whole app
+  `a deleted row brought back by Undo saves the charts and the sheet as they were`
+  (`e2e/web/sheets-undo-delete.spec.ts`).
 - **Pasted HTML (2026-10-15):** a paste requests nothing from another origin, whatever
   headers the host serves. Univer reads clipboard HTML in an inert document, but its grid
   converter then puts the HTML's `<style>` into the live page to read the rules, and an

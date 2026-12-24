@@ -40,6 +40,8 @@ export {
   toSwapSpans,
   swapPosition,
   shiftVisualForStructuralOp,
+  restoreJournaledCells,
+  undidDelete,
   removeStructuralOp,
   recordStructuralOp,
   toSaveStructuralOps,
