@@ -240,9 +240,9 @@ export function openModel3dDocx(
         am3d: record as unknown as Record<string, unknown>,
       },
     })
-    // the GLB relationship is written again on save
-    const glbRId = /<(?:[\w.-]+:)?model3d\b[^>]*\br:embed="([^"]*)"/.exec(altXml)?.[1]
-    if (glbRId) dropped.add(glbRId)
+    // the save writes the GLB's relationship and the raster's picture again
+    const kept = nameCounts([record.spPrExtra, record.attrSrcUrl, record.extLst].join())
+    for (const id of nameCounts(altXml).keys()) if (!kept.has(id)) dropped.add(id)
   }
   if (!found.size) return null
   out += xml.slice(at)

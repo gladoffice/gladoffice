@@ -51,8 +51,8 @@
     {
       "h2": "Co GladOffice zapisuje jako MP3",
       "paragraphs": [
-        "Aplikace Zvuk zapisuje stereofonní MP3 s konstantním datovým tokem zvoleným v Uložit jako (96 až 320 kbit/s, výchozí 192) při 32, 44,1 nebo 48 kHz. Zvuk s jinou frekvencí se nejprve převzorkuje na 48 kHz. Monofonní soubor se uloží se stejným zvukem v obou kanálech.",
-        "První rámec zaznamenává zpoždění kodéru a výplň na konci, takže přehrávače, které ho čtou, oříznou soubor na přesnou délku. Aplikace nezapisuje tag ID3."
+        "Aplikace Zvuk zapisuje stereofonní MP3 s konstantním datovým tokem zvoleným v Uložit jako (96 až 320 kbit/s, výchozí 192) při 32, 44,1 nebo 48 kHz. Zvuk s jinou frekvencí se nejprve převzorkuje na 48 kHz. Monofonní soubor jiného formátu se uloží se stejným zvukem v obou kanálech; otevřený MP3, který uložíte, si ponechá vzorkovací frekvenci a zůstane monofonní.",
+        "První rámec zaznamenává zpoždění kodéru a výplň na konci, takže přehrávače, které ho čtou, oříznou soubor na přesnou délku. Tag ID3 obsahuje název, interpreta, album a další textové tagy otevřeného souboru a také obal, pokud to byl rovněž MP3."
       ]
     }
   ],

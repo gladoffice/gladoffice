@@ -41,7 +41,7 @@
   ],
   "changes": [
     {
-      "text": "Eksportowany jest tylko aktywny arkusz."
+      "text": "Eksportowany jest tylko aktywny arkusz, bez ukrytych wierszy i kolumn oraz wierszy ukrytych przez filtr."
     },
     {
       "text": "Jeden eksport obejmuje najwyżej 50,000 komórek. Większy arkusz wymaga mniejszego Obszaru wydruku, o czym aplikacja informuje."
@@ -72,7 +72,7 @@
     },
     {
       "q": "Jakiego rozmiaru papieru używa PDF?",
-      "a": "Tego ustawionego w skoroszycie. Skoroszyt bez rozmiaru papieru używa pionowego A4 przy 100 %. Zmień go przez Układ strony › Rozmiar."
+      "a": "Tego ustawionego w skoroszycie. Arkusz bez rozmiaru papieru używa rozmiaru Twojego regionu z Ustawień, Letter lub A4. Zmień go przez Układ strony › Rozmiar."
     }
   ],
   "related": [

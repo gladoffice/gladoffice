@@ -3145,7 +3145,8 @@ file changed on disk answers Replace, Save As or nothing`
       tab follows the form the user chose; in a git folder the tracked form is the one versions
       are made of, so the other form is a copy that makes no version (git-folder.md, Opening).
     - **Revisions.** The editor numbers its document: `rev` starts at 0 and grows by one on every
-      change the user or an agent makes, an undo and a redo included, never back. It reports
+      change the user or an agent makes, an undo and a redo included, never back
+      (`documentEdits`, which counts for the AI's gate too: agent-rpc.md, Places). It reports
       `onEdit(rev)` (replacing `onDirty`; a clean report no longer exists). The tab keeps
       `editRev` (last reported), `savedRev` (what its own file holds) and `copy.rev` (what its
       recovery copy holds). **Unsaved is `editRev > savedRev`**, nothing else; an undo back to
@@ -3496,7 +3497,8 @@ under any name`).
   file's editor kind, the light theme so the export never depends on the theme, the
   current language, a new agent session id, no AI) and, once it has mounted, asks for
   the agent RPC export `exportAs({ format: 'pdf' })` (the same export as File › Export
-  PDF), asking again while the editor answers that it is not ready or busy. Export
+  PDF; of a workbook, every visible sheet: conversions.md, Which sheets), asking again while
+  the editor answers that it is not ready or busy. Export
   progress reaches `onProgress(done, total)`. The frame is disposed and removed when the
   export arrives, fails, times out or the signal aborts. That editor talks only to the
   asking frame, never to the shell: it opens no tab and leaves no recent file or

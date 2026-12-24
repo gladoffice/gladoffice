@@ -55,7 +55,7 @@
     {
       "h2": "Cara aplikasi Imej mengendalikan WebP",
       "paragraphs": [
-        "Apl Imej membuka WebP dengan penyahkod pelayar dan menyimpan WebP dengan kelutsinaran. Simpan dengan kehilangan pada kualiti pilihan anda (nilai awal 90) atau tandakan **Tanpa kehilangan** untuk mengekalkan setiap piksel. WebP beranimasi dibuka sebagai bingkai dengan masa tundanya dan disimpan semula sebagai animasi. Apabila imej yang diubah disimpan, metadata EXIF dan XMP serta profil warna tidak ditulis.",
+        "Aplikasi Imej membuka WebP dengan penyahkod pelayar dan menyimpan WebP dengan kelutsinaran. Simpan dengan kehilangan pada kualiti pilihan anda (nilai awal 90) atau tandakan **Tanpa kehilangan** untuk mengekalkan setiap piksel. WebP beranimasi dibuka sebagai bingkai dengan masa tundanya dan disimpan semula sebagai animasi. Apabila imej yang diubah disimpan, metadata EXIF dan XMP dikekalkan, dan warnanya ditukar kepada sRGB tanpa profil warna.",
         "WebP dengan kehilangan ditulis menggunakan pengekod pelayar yang tersedia pada Chrome, Edge dan Firefox. Oleh itu, hasilnya mungkin sedikit berbeza antara pelayar. WebP tanpa kehilangan menggunakan pengekod GladOffice. Safari tidak boleh menulis WebP: Simpan Sebagai tidak menawarkan WebP di situ dan fail `.webp` yang disunting disimpan sebagai PNG di sebelah asal."
       ]
     }

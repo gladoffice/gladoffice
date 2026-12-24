@@ -77,7 +77,7 @@
           "text": "Lapisan bentuk dengan isian gradasi atau pola serta objek cerdas terbuka sebagai piksel."
         },
         {
-          "text": "Efek lapisan lain seperti bayangan dalam, bevel, satin, atau hamparan gradasi tidak ditampilkan dan hilang saat berkas disimpan."
+          "text": "Efek lapisan lain seperti bayangan dalam, bevel, satin, atau hamparan gradasi tidak ditampilkan, tetapi menyimpan sebagai PSD mempertahankannya. Efek dengan pola akan hilang."
         },
         {
           "text": "Lapisan penyesuaian lain seperti Vibrance atau Exposure tidak disertakan saat berkas dibuka."

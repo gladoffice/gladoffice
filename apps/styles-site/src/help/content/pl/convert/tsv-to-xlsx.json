@@ -38,10 +38,10 @@
   ],
   "changes": [
     {
-      "text": "Daty są odczytywane jako tekst i zachowują dokładnie pierwotną postać."
+      "text": "Daty stają się datami tylko wtedy, gdy są zapisane tak, jak pisze je Twój region z Ustawień; przy Stanach Zjednoczonych pozostają tekstem."
     },
     {
-      "text": "Liczby z przecinkiem dziesiętnym, takie jak `3,14`, pozostają tekstem."
+      "text": "Liczby z przecinkiem dziesiętnym, takie jak `3,14`, pozostają tekstem, chyba że tak pisze je Twój region."
     },
     {
       "text": "Wiersze powyżej 1,048,576 nie są otwierane, o czym aplikacja informuje."

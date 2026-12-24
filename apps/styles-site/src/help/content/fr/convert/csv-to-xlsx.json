@@ -41,13 +41,13 @@
   ],
   "changes": [
     {
-      "text": "Les dates sont lues comme du texte, pas comme des dates, et conservent donc exactement leur forme d’origine."
+      "text": "Quand Paramètres › Région est sur États-Unis, les dates sont lues comme du texte et conservent exactement leur forme d’origine. Avec une autre Région, les dates écrites à sa manière deviennent des dates."
     },
     {
       "text": "Les lignes au-delà de 1,048,576 et colonnes au-delà de 16,384 ne sont pas ouvertes ; l’application le signale à l’ouverture."
     },
     {
-      "text": "Les nombres d’autres conventions régionales, comme `1.234,5`, restent du texte."
+      "text": "Les nombres écrits à la manière d’une autre Région restent du texte, comme `1.234,5` quand la vôtre est États-Unis."
     }
   ],
   "sections": [

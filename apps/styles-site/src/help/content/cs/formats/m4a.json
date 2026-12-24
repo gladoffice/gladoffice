@@ -52,14 +52,14 @@
       "h2": "Co GladOffice zapisuje jako M4A",
       "paragraphs": [
         "Aplikace Zvuk zapisuje AAC-LC při 192 kbit/s, mono nebo stereo, při 44,1 či 48 kHz; jiné frekvence převzorkuje na 48 kHz. Vlastní zapisovač MP4 umístí popis stopy před zvuk, aby přehrávání mohlo začít před načtením celého souboru, a přidá seznam úprav přeskakující počáteční vzorky kodéru.",
-        "Kódování AAC provádí kodér WebCodecs vašeho prohlížeče. Firefox nemá kodér AAC, takže M4A nenabízí. Tam, kde nelze M4A zapsat, Uložit převede otevřený M4A na WAV stejného jména a původní soubor zůstane beze změny."
+        "Kódování AAC provádí kodér WebCodecs vašeho prohlížeče nebo, v prohlížeči bez něj, jako je Firefox, kodér, který je součástí GladOffice. M4A tak umí uložit každý současný prohlížeč."
       ]
     }
   ],
   "apps": [
     {
       "app": "audio",
-      "text": "Otevírá M4A v rozsahu, který prohlížeč dekóduje, a ukládá ho jako M4A, pokud prohlížeč kóduje AAC, nebo jako MP3, WAV, FLAC či Ogg Opus."
+      "text": "Otevírá M4A v rozsahu, který prohlížeč dekóduje, a ukládá ho jako M4A, MP3, WAV, FLAC či Ogg Opus."
     }
   ],
   "compare": {
@@ -86,7 +86,7 @@
   "faq": [
     {
       "q": "Co se stane se souborem M4A v Apple Lossless, když ho uložím?",
-      "a": "Pokud ho prohlížeč otevře a kóduje AAC, Uložit ho zapíše zpět jako AAC, který je ztrátový; pokud AAC kódovat neumí, Uložit vytvoří WAV stejného názvu. Chcete-li zachovat bezeztrátovost, vyberte Soubor › Uložit jako… a FLAC nebo WAV."
+      "a": "Po úpravě Uložit otevře Uložit jako, protože aplikace Zvuk nezapisuje Apple Lossless. M4A tam zapíše AAC, který je ztrátový. Chcete-li zvuk zachovat bezeztrátově, vyberte FLAC nebo WAV."
     },
     {
       "q": "Zachovají se obrázek obalu a tagy?",

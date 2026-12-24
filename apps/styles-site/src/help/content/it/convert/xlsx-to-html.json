@@ -34,7 +34,7 @@
   ],
   "changes": [
     {
-      "text": "Fogli nascosti e fogli grafico vengono omessi, così come immagini e grafici."
+      "text": "Vengono omessi fogli nascosti, righe e colonne nascoste, righe nascoste da un filtro e fogli grafico, così come immagini e grafici."
     },
     {
       "text": "La tabella è fissa: nella pagina non funzionano formule, ordinamenti o filtri."

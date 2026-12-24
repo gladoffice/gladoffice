@@ -55,7 +55,7 @@
       "h2": "Cara GladOffice membuka ODT",
       "paragraphs": [
         "Aplikasi Dokumen menyunting dokumen sebagai DOCX. ODT melalui penukar dokumen, iaitu LibreOffice yang dibina untuk WebAssembly dan berjalan dalam pelayar anda: ia menjadi DOCX apabila dibuka dan ODT semula apabila disimpan. Simpan mengekalkan format `.odt`.",
-        "Penukar bersaiz kira-kira 35 MB dan dimuat turun dari laman GladOffice sendiri apabila anda mula-mula membuka atau menyimpan fail sedemikian, kemudian disimpan untuk kegunaan luar talian. Sesetengah pemformatan mungkin berubah semasa penukaran pergi balik, dan penukar belum menyenaraikan perkara yang tidak dipindahkan."
+        "Penukar bersaiz kira-kira 35 MB dan dimuat turun dari laman GladOffice sendiri apabila anda mula-mula membuka atau menyimpan fail sedemikian, kemudian disimpan untuk kegunaan luar talian. Sesetengah pemformatan mungkin berubah semasa penukaran pergi balik. Perkara yang tidak dipindahkan dinamakan apabila fail dibuka, dan Simpan yang pertama bertanya di mana hendak disimpan."
       ]
     }
   ],

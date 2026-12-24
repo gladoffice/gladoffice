@@ -41,7 +41,7 @@
       "text": "Una registrazione mono, come un memo vocale, diventa un MP3 stereo con lo stesso suono in entrambi i canali."
     },
     {
-      "text": "Titolo, artista e immagine di copertina non vengono copiati."
+      "text": "Titolo, artista e album vengono copiati; l'immagine di copertina no."
     },
     {
       "text": "I capitoli di un audiolibro M4A non vengono conservati."

@@ -17,6 +17,10 @@ import { addLink, readLinks } from '@/engine/pdfium/links';
 import { extractDocumentText } from '@/engine/pdfium/text';
 import { isEncrypted } from '@/engine/pdfium/security';
 import { RawPdf } from '@/engine/text/pdfdoc/raw';
+import { fromLatin1, toLatin1 } from '@/engine/text/pdfdoc/bytes';
+import { readMetadata } from '@/engine/pdfium/metadata';
+import { saveDocument } from '@/app/document/saveDocument';
+import { buildClassicPdf, buildXrefStreamPdf } from '../engine/text/pdfFixtures';
 
 async function source(): Promise<Uint8Array> {
   const doc = await PdfDocument.open(await makeFixture('text'));
@@ -91,6 +95,50 @@ describe('PDF Reverse', () => {
     expect(await undoDocumentOp()).toBe(true);
     expect(documentStore.getState().file!.bytes).toEqual(bytes);
   });
+
+  it.each([
+    ['a table', buildClassicPdf, false],
+    ['a cross-reference stream', buildXrefStreamPdf, false],
+    ['a protected file', buildClassicPdf, true],
+  ])(
+    'the title, author and dates stay when pages move and the PDF is saved: %s',
+    async (_, build, isProtected) => {
+      const page = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] >>';
+      const plain = build(
+        [
+          { num: 1, body: '<< /Type /Catalog /Pages 2 0 R >>' },
+          { num: 2, body: '<< /Type /Pages /Kids [3 0 R 4 0 R 5 0 R] /Count 3 >>' },
+          ...[3, 4, 5].map((num) => ({ num, body: page })),
+          {
+            num: 6,
+            body: '<< /Title (Plan) /Author (Ann) /CreationDate (D:20200102030405Z) /ModDate (D:20210102030405Z) >>',
+          },
+        ],
+        1,
+      );
+      const named = fromLatin1(
+        toLatin1(plain).replace(/\/Root 1 0 R(?! \/Info)/, '$& /Info 6 0 R'),
+      );
+      const bytes = isProtected ? await encryptFixture(named, 'reader', 'owner') : named;
+      const password = isProtected ? 'reader' : undefined;
+      await documentStore.getState().openBytes({ name: 'named.pdf', bytes }, password);
+      const before = readMetadata(documentStore.getState().doc!);
+      expect(before).toMatchObject({ title: 'Plan', author: 'Ann' });
+      expect(await pageActions.moveTo([0], 2)).toBe(true);
+      expect(await pageActions.reverse()).toBe(true);
+      const { file, doc } = documentStore.getState();
+      for (const written of [file!.bytes, saveDocument(doc!)]) {
+        // PDFium looks in the older trailers too, most readers in the newest alone
+        const text = toLatin1(written);
+        const newest = text.slice(Number(/startxref\s+(\d+)\s+%%EOF\s*$/.exec(text)![1]));
+        expect(newest).toMatch(/\/Info \d+ 0 R/);
+        const saved = await PdfDocument.open(written, password);
+        expect(readMetadata(saved)).toEqual(before);
+        expect(isEncrypted(saved)).toBe(isProtected);
+        saved.dispose();
+      }
+    },
+  );
 
   it('PDF Reverse leaves a one-page document and empty history unchanged', async () => {
     const bytes = await makeFixture('blank');

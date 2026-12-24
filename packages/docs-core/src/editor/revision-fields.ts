@@ -36,14 +36,6 @@ export interface RevisionRange {
   date?: string
 }
 
-export const TRACKED_FORMAT_MARKS = new Set([
-  'bold',
-  'italic',
-  'underline',
-  'strike',
-  'docTextStyle',
-])
-
 export const TEXT_STYLE_FIELDS = [
   'color',
   'sizeHalfPoints',

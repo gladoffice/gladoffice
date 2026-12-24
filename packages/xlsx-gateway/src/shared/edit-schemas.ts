@@ -36,6 +36,7 @@ export const drawingAnchorSchema = z
     /// of walking past it like synthesized oneCellAnchor/absoluteAnchor
     /// encodings.
     explicitTo: z.boolean().optional(),
+    editAs: z.enum(['oneCell', 'absolute']).optional(),
   })
   .strict()
 

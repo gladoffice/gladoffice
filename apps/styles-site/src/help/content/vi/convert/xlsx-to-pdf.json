@@ -41,7 +41,7 @@
   ],
   "changes": [
     {
-      "text": "Chỉ xuất trang tính đang hoạt động."
+      "text": "Chỉ xuất trang tính đang hoạt động, không gồm hàng và cột ẩn cũng như hàng bị bộ lọc ẩn."
     },
     {
       "text": "Tối đa 50,000 ô trong một lần xuất. Trang tính lớn hơn cần Vùng in nhỏ hơn và ứng dụng sẽ thông báo."
@@ -72,7 +72,7 @@
     },
     {
       "q": "PDF dùng khổ giấy nào?",
-      "a": "Khổ đã đặt trong sổ làm việc. Sổ không có khổ giấy dùng A4 dọc ở 100 %. Đổi bằng Bố cục trang › Khổ giấy."
+      "a": "Khổ đã đặt trong sổ làm việc. Trang tính không có khổ giấy dùng khổ theo Khu vực của bạn trong Cài đặt, Letter hoặc A4. Đổi bằng Bố cục trang › Khổ giấy."
     }
   ],
   "related": [

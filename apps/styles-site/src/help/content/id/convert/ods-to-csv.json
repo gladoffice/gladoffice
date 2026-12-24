@@ -51,7 +51,7 @@
     },
     {
       "q": "Bisakah saya memilih titik koma sebagai pemisah?",
-      "a": "Tidak, Ekspor CSV selalu memakai koma. File › Ekspor TSV… menulis tab."
+      "a": "Ya, melalui Pengaturan › Wilayah: Wilayah dengan koma desimal, seperti Jerman atau Prancis, menghasilkan titik koma. File › Ekspor TSV… menulis tab."
     }
   ],
   "related": [

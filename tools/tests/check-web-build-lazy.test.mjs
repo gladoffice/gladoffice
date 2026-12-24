@@ -93,10 +93,16 @@ test('Docs fails the build when its navigation pane, text-file, chart, shape-gal
     '/r/packages/ui/src/shape-library.ts',
     '/r/apps/docs/src/web-svelte/AiAskPopover.svelte',
     '/r/apps/docs/src/web-svelte/ContextMenu.svelte',
+    '/r/packages/platform/src/agent-surface.ts',
+    '/r/packages/platform/src/op-catalog.ts',
   ]
   const report = {
     modules: {
-      'assets/docs.js': ['/r/apps/docs/src/renderer/nav-pane-pref.ts'],
+      'assets/docs.js': [
+        '/r/apps/docs/src/renderer/nav-pane-pref.ts',
+        '/r/packages/platform/src/document-edits.ts',
+        '/r/packages/platform/src/op-check.ts',
+      ],
       'assets/on-use.js': parts,
     },
     initialJavaScript: [],

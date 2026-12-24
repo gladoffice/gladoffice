@@ -34,7 +34,7 @@
       "text": "PNG通常比WebP大，照片往往会大数倍。"
     },
     {
-      "text": "不复制WebP中的元数据（EXIF、XMP、色彩配置文件）。"
+      "text": "WebP中的元数据（EXIF、XMP）会复制，但色彩配置文件不会：颜色会转换为sRGB。"
     }
   ],
   "sections": [

@@ -264,7 +264,6 @@ export default {
   'dialogs.extract.remove': 'Seiten nach dem Extrahieren aus diesem Dokument löschen',
   'dialogs.extract.submit': 'Extrahieren…',
   'dialogs.extract.notCopied': 'Nicht aus dem Original übernommen: {parts}',
-  'dialogs.extract.pageLabels': 'Seitenbeschriftungen',
   'dialogs.extract.tags': 'Tags',
   'dialogs.replace.title': 'Seiten ersetzen',
   'dialogs.replace.file': 'Ersatzdatei',
@@ -631,6 +630,8 @@ export default {
   'forms.signatureHint':
     'Ziehen, um ein leeres Signaturfeld zu platzieren; signieren Sie es mit Schützen ▸ Signieren.',
   'forms.name': 'Name',
+  'forms.nameTaken': 'Ein anderes Feld heißt bereits „{name}“. Wählen Sie einen anderen Namen.',
+  'forms.nameDot': 'Der Name eines Felds darf keinen Punkt enthalten.',
   'forms.tooltip': 'QuickInfo',
   'forms.tooltipSigned':
     'Dieses PDF ist digital signiert. Das Ändern der QuickInfo eines Felds würde die Signaturen ungültig machen, daher wurde die QuickInfo nicht geändert.',

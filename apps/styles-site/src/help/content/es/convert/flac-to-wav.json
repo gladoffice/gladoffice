@@ -37,7 +37,7 @@
       "text": "El WAV ocupa aproximadamente el doble que el FLAC, a menudo más."
     },
     {
-      "text": "Las etiquetas y la imagen de portada no se copian al WAV."
+      "text": "El título, el artista y el álbum se copian al WAV; la portada no."
     },
     {
       "text": "Guardar como lee la profundidad de bits de la cabecera del FLAC y la muestra primero en la lista. Así, para un FLAC de 24 bits aparece de entrada **Audio WAV, 24 bits**."

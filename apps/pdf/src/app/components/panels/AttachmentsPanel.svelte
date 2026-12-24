@@ -32,7 +32,7 @@
       filters: [{ name: 'All files', extensions: ['*'] }],
     });
     if (!files.length) return;
-    await runDocumentOp('attach', (d) => {
+    await runDocumentOp(`attach: ${files.map((f) => f.name).join(', ')}`, (d) => {
       for (const f of files) addAttachment(d, f.name, f.bytes);
     });
   }
@@ -41,7 +41,7 @@
     await exportAttachment(doc, a, revision);
   }
   const remove = (a: Attachment) =>
-    void runDocumentOp('detach', (d) => deleteAttachment(d, a.index));
+    void runDocumentOp(`detach: ${a.name}`, (d) => deleteAttachment(d, a.index));
 </script>
 
 <div class="attachments" data-testid="attachments-panel">

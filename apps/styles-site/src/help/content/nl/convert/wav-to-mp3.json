@@ -49,7 +49,7 @@
       "text": "De bitdiepte van een 24-bits of floating-point-WAV wordt niet overgenomen: MP3 heeft geen eigen bitdiepte."
     },
     {
-      "text": "Tags in de WAV, zoals een titel in een `LIST`-chunk, worden niet naar de MP3 geschreven."
+      "text": "Tags in de WAV, zoals een titel in een `LIST`-chunk, worden ID3-tags in de MP3."
     }
   ],
   "sections": [

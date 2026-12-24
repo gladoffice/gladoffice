@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { PDFDocument, PDFName } from 'pdf-lib'
 import { expect, it } from 'vitest'
-import { joinPdfs } from '../src/exports/office'
+import { joinPdfs } from '../src/index'
 
 const CREATED = new Date('2026-12-01T10:00:00Z')
 const MODIFIED = new Date('2026-12-02T11:00:00Z')
@@ -24,10 +24,7 @@ async function part(title: string): Promise<Uint8Array> {
 it("the joined PDF of several sheets keeps the editor's document properties", async () => {
   const first = await part('Budget 2027')
   const second = await part('Other')
-  const bytes = new Uint8Array(first.length + second.length)
-  bytes.set(first)
-  bytes.set(second, first.length)
-  const joined = await PDFDocument.load(await joinPdfs(bytes, [first.length, second.length]), {
+  const joined = await PDFDocument.load(await joinPdfs([first, second]), {
     updateMetadata: false,
   })
   expect(joined.getPageCount()).toBe(2)

@@ -1,11 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The `<style>` subset the importer understands (spec §6.2.1): simple selectors
- * (`tag`, `.class`, `#id`, `tag.class`, `tag#id`, `*` and comma-separated lists of
- * those) with the usual specificity cascade. Everything else — combinators,
- * attribute selectors, pseudo-classes and at-rules — is kept as raw text so the
- * exporter can re-emit it untouched, and so are a simple rule's declarations that are no
- * attribute (`isAttributeProperty`).
+ * The `<style>` rules the importer applies (docs/spec/svg-editor.md, Import safety): those
+ * whose selector the drawing alone decides (tags, classes, ids, attributes, combinators,
+ * `:nth-child()`…), with the usual cascade. A rule of a state (`:hover`) and every at-rule
+ * is kept as raw text so the exporter can re-emit it untouched, and so are an applied rule's
+ * declarations that are no attribute (`isAttributeProperty`).
  */
 
 export interface CssRule {
@@ -16,41 +15,60 @@ export interface CssRule {
   order: number
 }
 
-/** `tag`, `*`, and any run of `#id` / `.class` parts appended to either. */
-const SIMPLE_SELECTOR = /^(\*|[A-Za-z_][\w-]*)?((?:[#.][\w-]+)*)$/
-const SELECTOR_PART = /[#.][\w-]+/g
+/** A balanced `(…)`, up to three deep. */
+const PARENS = String.raw`\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)`
+const ATTRIBUTE = String.raw`\[(?:"[^"]*"|'[^']*'|[^\]"'])*\]`
+const LIST_ITEM = new RegExp(`(?:${PARENS}|${ATTRIBUTE}|[^,([])+`, 'g')
+const PLACE =
+  /:(?:(?:first|last|only)-(?:child|of-type)|root|empty|nth-(?:last-)?(?:child|of-type)\([-+\s\dnevod]*\))(?![\w(-])/gi
 
-interface ParsedSelector {
-  tag: string | null
-  ids: string[]
-  classes: string[]
-  specificity: number
-}
+const NESTED = new RegExp(`:(is|not|where)(${PARENS})`, 'gi')
+const ATTRIBUTES = new RegExp(ATTRIBUTE, 'g')
 
-function parseSelector(selector: string): ParsedSelector | null {
-  const match = SIMPLE_SELECTOR.exec(selector.trim())
-  if (!match) return null
-  const [, head, rest] = match
-  if (!head && !rest) return null
+const selectorItems = (list: string): string[] =>
+  (list.match(LIST_ITEM) ?? []).map((item) => item.trim()).filter(Boolean)
 
-  const ids: string[] = []
-  const classes: string[] = []
-  for (const part of rest?.match(SELECTOR_PART) ?? []) {
-    if (part.startsWith('#')) ids.push(part.slice(1))
-    else classes.push(part.slice(1))
+/** A selector's specificity, or null when more than the drawing decides whether it matches. */
+function specificityOf(selector: string): number | null {
+  let weight = 0
+  let decided = true
+  const add = (more: number) => {
+    weight += more
+    return ''
   }
-  const tag = !head || head === '*' ? null : head
-  return {
-    tag,
-    ids,
-    classes,
-    specificity: ids.length * 100 + classes.length * 10 + (tag ? 1 : 0),
-  }
+  const rest = selector
+    .replace(NESTED, (_, name: string, list: string) => {
+      const weights = selectorItems(list.slice(1, -1)).map((item) => specificityOf(item) ?? NaN)
+      if (weights.some(Number.isNaN)) decided = false
+      return name.toLowerCase() === 'where' ? '' : add(Math.max(0, ...weights))
+    })
+    .replace(ATTRIBUTES, () => add(10))
+    .replace(PLACE, () => add(10))
+  // a state, a namespace or an escape
+  if (!decided || /[^\w\s#.>+~*\u0080-\uffff-]/.test(rest)) return null
+  const tags = rest.replace(/[#.][^\s#.>+~*]+/g, (part) => add(part[0] === '#' ? 100 : 10))
+  return weight + (tags.match(/[^\s>+~*]+/g)?.length ?? 0)
 }
 
 export interface Declarations {
   declarations: Record<string, string>
   important: Set<string>
+}
+
+const FONT =
+  /^((?:(?:normal|italic|oblique|bold|\d+)\s+)*)([\d.]+(?:px|pt|pc|in|cm|mm|em|ex|%))(?:\s*\/\s*(\S+))?\s+([^/]+)$/i
+
+/** A `font` as the longhands the model has; one it cannot split (`caption`) stays as it is. */
+function fontLonghands(value: string): [property: string, value: string][] {
+  const [, words = '', size, lineHeight, family] = FONT.exec(value) ?? []
+  if (!size || !family) return [['font', value]]
+  return [
+    ['font-style', /italic|oblique/i.exec(words)?.[0] ?? 'normal'],
+    ['font-weight', /bold|\d+/i.exec(words)?.[0] ?? 'normal'],
+    ['font-size', size],
+    ...(lineHeight ? [['line-height', lineHeight] as [string, string]] : []),
+    ['font-family', family],
+  ]
 }
 
 /**
@@ -77,15 +95,18 @@ export function parseDeclarations(
     const property = name.startsWith('--') ? name : name.toLowerCase()
     let value = declaration.slice(separator + 1).trim()
     if (!property || !value) continue
-    written.push([property, value])
     const flagged = /!\s*important$/i.exec(value)
+    const flag = flagged?.[0] ?? ''
     if (flagged) value = value.slice(0, flagged.index).trim()
-    if (!value || (!flagged && important.has(property))) continue
-    if (flagged) important.add(property)
-    // the winner takes the last place, so a shorthand between two of its longhands keeps
-    // its order against the later one when the block is written back
-    delete declarations[property]
-    declarations[property] = value
+    for (const [name, own] of property === 'font' ? fontLonghands(value) : [[property, value]]) {
+      written.push([name!, flag ? `${own} ${flag}` : own!])
+      if (!own || (!flagged && important.has(name!))) continue
+      if (flagged) important.add(name!)
+      // the winner takes the last place, so a shorthand between two of its longhands keeps
+      // its order against the later one when the block is written back
+      delete declarations[name!]
+      declarations[name!] = own
+    }
   }
   return { declarations, important, written }
 }
@@ -141,18 +162,16 @@ export function parseStyleSheet(css: string): {
     if (brace < 0) break
     const end = blockEnd(text, brace)
     const raw = text.slice(cursor, end).trim()
-    const selectors = text
-      .slice(cursor, brace)
-      .split(',')
-      .map((part) => part.trim())
-      .filter(Boolean)
-    const parsed = selectors.map(parseSelector)
+    const listed = selectorItems(text.slice(cursor, brace))
+    const selectors = listed.filter((selector) => specificityOf(selector) !== null)
+    const states = listed.filter((selector) => !selectors.includes(selector))
     cursor = end
 
-    if (selectors.length === 0 || parsed.some((selector) => selector === null)) {
-      unsupported.push(raw)
-      kept.push(raw)
-      continue
+    if (states.length > 0 || listed.length === 0) {
+      const rule = selectors.length > 0 ? `${states.join(', ')} ${text.slice(brace, end)}` : raw
+      unsupported.push(rule)
+      kept.push(rule)
+      if (selectors.length === 0) continue
     }
     const { declarations, important, written } = parseDeclarations(text.slice(brace + 1, end - 1))
     // Only attribute properties (and custom properties, which the importer resolves) are
@@ -170,12 +189,12 @@ export function parseStyleSheet(css: string): {
       kept.push(`${selectors.join(', ')} { ${body.join('; ')} }`)
       for (const name of rest) delete declarations[name]
     }
-    selectors.forEach((selector, index) => {
+    selectors.forEach((selector) => {
       rules.push({
         selector,
         declarations,
         important,
-        specificity: parsed[index]!.specificity,
+        specificity: specificityOf(selector)!,
         order: order++,
       })
     })
@@ -209,24 +228,28 @@ const PRESENTATION = new Set(
 export const isAttributeProperty = (name: string) =>
   PRESENTATION.has(name) || name === 'mix-blend-mode'
 
-/** True when `element` matches one of the simple selectors of the subset. */
-export function matchesSelector(element: Element, selector: string): boolean {
-  const parsed = parseSelector(selector)
-  if (!parsed) return false
-  if (parsed.tag !== null && parsed.tag !== element.localName) return false
-  if (parsed.ids.some((id) => element.getAttribute('id') !== id)) return false
-  if (parsed.classes.length > 0) {
-    const classes = (element.getAttribute('class') ?? '').split(/\s+/).filter(Boolean)
-    if (parsed.classes.some((name) => !classes.includes(name))) return false
+/**
+ * The rules that match each element, found while the document is still as written: the import
+ * takes elements out, which changes what `:nth-child()` or `a + b` matches.
+ */
+export function matchRules(document: Document, rules: CssRule[]): Map<Element, CssRule[]> {
+  const matched = new Map<Element, CssRule[]>()
+  for (const rule of rules) {
+    try {
+      // asked of the document: from the root, jsdom does not match `svg .k`
+      for (const element of Array.from(document.querySelectorAll(rule.selector)))
+        matched.set(element, [...(matched.get(element) ?? []), rule])
+    } catch {
+      // not a selector: no program applies the rule
+    }
   }
-  return true
+  return matched
 }
 
-/** Cascade of the matched rules only, with the properties an `!important` rule won. */
-export function resolveMatchedStyle(element: Element, rules: CssRule[]): Declarations {
+/** Cascade of an element's rules, with the properties an `!important` one won. */
+export function resolveMatchedStyle(rules: CssRule[] = []): Declarations {
   const winners = new Map<string, { weight: number; order: number; value: string }>()
   for (const rule of rules) {
-    if (!matchesSelector(element, rule.selector)) continue
     for (const [property, value] of Object.entries(rule.declarations)) {
       const weight = rule.specificity + (rule.important.has(property) ? 1000 : 0)
       const current = winners.get(property)

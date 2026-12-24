@@ -39,7 +39,7 @@
   ],
   "changes": [
     {
-      "text": "Sem ajustes, PDF é A4 retrato a 100 %, sem grade, pois CSV não contém configuração de página."
+      "text": "Sem ajustes, o PDF é retrato a 100 % no papel da sua Região, Carta ou A4, sem grade, pois CSV não contém configuração de página."
     },
     {
       "text": "Colunas mantêm as larguras da planilha, então texto maior que a coluna é cortado na próxima célula preenchida. Amplie essas colunas antes de exportar."

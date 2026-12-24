@@ -198,7 +198,7 @@ export function createDocumentHf(
         }
         if (docChanged) {
           dirtyRef.current = true
-          host.onDirty(true)
+          host.changed('a header, footer or text box the user is typing in')
         }
         forceRender()
       }),

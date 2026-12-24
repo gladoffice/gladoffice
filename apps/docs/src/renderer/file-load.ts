@@ -27,7 +27,6 @@ import { TRACK_IGNORE } from '@gladoffice/docs-core/editor/revisions'
 import { setContentPhased, type PhasedContentHost } from '@gladoffice/docs-core/phased-content'
 import { annotationsFromParsed } from '@gladoffice/docs-core/editor/ink'
 import { t } from '@gladoffice/docs-core/i18n/locale'
-import { carryDocSeen } from '@gladoffice/docs-core/ai/tools/tool-helpers'
 import { resetCrossDocEditState } from './doc-dirty'
 import { checkMissingFonts, collectDocFonts } from '@gladoffice/docs-core/font-check'
 import { setDocFontTable } from '@gladoffice/docs-core/line-metrics'
@@ -105,11 +104,10 @@ export function applyDocLayoutSettings(editor: Editor, parsed: ParsedDocFull): v
  */
 type LoadFileOutcome = 'ok' | 'canceled' | 'failed' | 'superseded'
 
-/** appends a streamed tail chunk at the document end, outside undo history and the AI freshness baseline */
+/** appends a streamed tail chunk at the document end, outside undo history: no one's edit */
 export function appendStreamedNodes(editor: Editor, nodes: PmNode[]): void {
-  const before = editor.state.doc
   const tr = editor.state.tr.insert(
-    before.content.size,
+    editor.state.doc.content.size,
     nodes.map((n) => editor.schema.nodeFromJSON(n)),
   )
   tr.setMeta('addToHistory', false)
@@ -118,7 +116,6 @@ export function appendStreamedNodes(editor: Editor, nodes: PmNode[]): void {
   tr.setMeta(TRACK_IGNORE, true)
   tr.setMeta(TABLE_TRAILING_SKIP, true)
   editor.view.dispatch(tr)
-  carryDocSeen(editor, before)
 }
 
 /** binds the phased content streamer to the editor and App state behind ctx */
@@ -286,7 +283,7 @@ export async function loadFile(
     ctx.setShowComments(hasUnanchoredComments(parsed.comments, parsed.blocks))
     ctx.setReadMode(tier === 'readOnly')
     ctx.setLargeDocSpellOff(tier !== 'normal')
-    ctx.forgetDeleted?.()
+    ctx.forgetCopy?.()
     ctx.setComments(parsed.comments)
     ctx.setCommentsDirty(false)
     ctx.setWatermark(parsed.watermarkText ?? null)

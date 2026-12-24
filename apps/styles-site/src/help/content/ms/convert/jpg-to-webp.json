@@ -34,7 +34,7 @@
       "text": "Safari tidak boleh menulis WebP. Simpan Sebagai hanya menawarkannya dalam Chrome, Edge, Firefox dan pelayar lain yang mengekod WebP. Pengekod pelayar menulis fail termampat dengan kehilangan kualiti."
     },
     {
-      "text": "Data EXIF foto (tarikh diambil, kamera, lokasi) tidak disalin, maka ia juga tidak masuk ke laman web anda."
+      "text": "Data EXIF foto (tarikh diambil, kamera, lokasi) disalin ke dalam WebP. Supaya ia tidak masuk ke laman web anda, buat WebP dengan Fail › Tukar kelompok…."
     },
     {
       "text": "Foto yang sisi panjangnya melebihi 4096 piksel dikecilkan kepada 4096 apabila dibuka."

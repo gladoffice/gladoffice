@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { IUndoRedoService, ICommandService, CommandType } from '@univerjs/core'
+import { IUndoRedoService, ICommandService, CommandType, type IUndoRedoItem } from '@univerjs/core'
 import { IRenderManagerService } from '@univerjs/engine-render'
 import { SheetSkeletonManagerService } from '@univerjs/sheets-ui'
 import { parseRange, rangeCellCount } from '@gladoffice/xlsx-gateway/domain/cell-address'
@@ -30,6 +30,7 @@ import type {
 import { isVisualDragActive, isChartEditorOpen, setInstalledVisualFrames } from '../visual-state'
 import { loadedWorkbookVisuals, loadWorkbookVisuals } from '../visuals-loader'
 import type { UniverRuntime, LazyWorkbookState } from '../univer-state'
+import { lazyRangeEditable } from './lazy-window'
 import { readSheetRangeMapped } from './sidecar-read'
 
 /// Reads a single-row/column vector for chart data-range edits. In lazy mode
@@ -83,15 +84,24 @@ function registerVisualUndoStep(step: VisualUndoStep): number {
 /// unrelated edit).
 export function topUndoElement(runtime: UniverRuntime): unknown {
   try {
-    const injector = (
-      runtime.univer as unknown as {
-        __getInjector(): { get<T>(token: unknown): T }
-      }
-    ).__getInjector()
-    return injector.get<{ pitchTopUndoElement(): unknown }>(IUndoRedoService).pitchTopUndoElement()
+    return runtime.univer.__getInjector().get(IUndoRedoService).pitchTopUndoElement()
   } catch {
     return null
   }
+}
+
+/** `step` as an item of Univer's history; null without an open workbook. */
+function undoItem(runtime: UniverRuntime, step: VisualUndoStep): IUndoRedoItem | null {
+  const workbook = runtime.univerAPI.getActiveWorkbook()
+  const unitID = workbook?.getId()
+  if (!workbook || !unitID) return null
+  ensureVisualUndoCommand(runtime)
+  const token = registerVisualUndoStep(step)
+  const mutation = (direction: 'undo' | 'redo') => ({
+    id: VISUAL_UNDO_COMMAND_ID,
+    params: { token, direction },
+  })
+  return { unitID, undoMutations: [mutation('undo')], redoMutations: [mutation('redo')] }
 }
 
 export function attachVisualUndoToLastStep(
@@ -101,68 +111,30 @@ export function attachVisualUndoToLastStep(
   /// when the top is unchanged the step gets its own standalone entry instead
   notThisElement?: unknown,
 ): void {
-  const unitId = runtime.univerAPI.getActiveWorkbook()?.getId()
-  if (!unitId) return
-  const injector = (
-    runtime.univer as unknown as {
-      __getInjector(): { get<T>(token: unknown): T }
-    }
-  ).__getInjector()
-  ensureVisualUndoCommand(injector, runtime)
-  const token = registerVisualUndoStep(step)
-  const mutation = (direction: 'undo' | 'redo') => ({
-    id: VISUAL_UNDO_COMMAND_ID,
-    params: { token, direction },
-  })
-  const service = injector.get<{
-    pitchTopUndoElement(): {
-      unitID: string
-      undoMutations: { id: string; params: unknown }[]
-      redoMutations: { id: string; params: unknown }[]
-    } | null
-    pushUndoRedo(item: {
-      unitID: string
-      undoMutations: { id: string; params: unknown }[]
-      redoMutations: { id: string; params: unknown }[]
-    }): void
-  }>(IUndoRedoService)
+  const item = undoItem(runtime, step)
+  if (!item) return
+  const service = runtime.univer.__getInjector().get(IUndoRedoService)
   const top = service.pitchTopUndoElement()
-  if (top && top.unitID === unitId && top !== notThisElement) {
-    top.undoMutations.push(mutation('undo'))
-    top.redoMutations.push(mutation('redo'))
-    return
-  }
-  service.pushUndoRedo({
-    unitID: unitId,
-    undoMutations: [mutation('undo')],
-    redoMutations: [mutation('redo')],
-  })
+  if (top && top.unitID === item.unitID && top !== notThisElement) {
+    top.undoMutations.push(...item.undoMutations)
+    top.redoMutations.push(...item.redoMutations)
+  } else service.pushUndoRedo(item)
 }
 
 /// Interactive visual ops (chart edits, moves, deletes, inserts) enter
 /// Univer's own undo stack as a custom mutation pair, so ⌘Z interleaves
 /// them correctly with cell edits.
-function ensureVisualUndoCommand(
-  injector: { get<T>(token: unknown): T },
-  runtime: UniverRuntime,
-): void {
+function ensureVisualUndoCommand(runtime: UniverRuntime): void {
   if (visualUndoRuntimes.has(runtime)) return
   visualUndoRuntimes.add(runtime)
-  injector
-    .get<{
-      registerCommand(command: {
-        id: string
-        type: unknown
-        handler: (
-          accessor: unknown,
-          params?: { token: number; direction: 'undo' | 'redo' },
-        ) => boolean
-      }): unknown
-    }>(ICommandService)
+  runtime.univer
+    .__getInjector()
+    .get(ICommandService)
     .registerCommand({
       id: VISUAL_UNDO_COMMAND_ID,
       type: CommandType.MUTATION,
-      handler: (_accessor, params) => {
+      handler: (_accessor, step) => {
+        const params = step as { token: number; direction: 'undo' | 'redo' } | undefined
         const entry = params ? visualUndoRegistry.get(params.token) : undefined
         if (!entry || !params) return false
         // Refresh recency so a step the user is stepping through is never the
@@ -177,28 +149,8 @@ function ensureVisualUndoCommand(
 }
 
 export function pushVisualUndo(runtime: UniverRuntime, step: VisualUndoStep): void {
-  const unitId = runtime.univerAPI.getActiveWorkbook()?.getId()
-  if (!unitId) return
-  const injector = (
-    runtime.univer as unknown as {
-      __getInjector(): { get<T>(token: unknown): T }
-    }
-  ).__getInjector()
-  ensureVisualUndoCommand(injector, runtime)
-  const token = registerVisualUndoStep(step)
-  injector
-    .get<{
-      pushUndoRedo(item: {
-        unitID: string
-        undoMutations: { id: string; params: { token: number; direction: 'undo' | 'redo' } }[]
-        redoMutations: { id: string; params: { token: number; direction: 'undo' | 'redo' } }[]
-      }): void
-    }>(IUndoRedoService)
-    .pushUndoRedo({
-      unitID: unitId,
-      undoMutations: [{ id: VISUAL_UNDO_COMMAND_ID, params: { token, direction: 'undo' } }],
-      redoMutations: [{ id: VISUAL_UNDO_COMMAND_ID, params: { token, direction: 'redo' } }],
-    })
+  const item = undoItem(runtime, step)
+  if (item) runtime.univer.__getInjector().get(IUndoRedoService).pushUndoRedo(item)
 }
 
 /// Bounding box of a set-range-values `cellValue` payload ({row: {col: …}}).
@@ -508,6 +460,17 @@ export function resolveRenderedSheetId(runtime: UniverRuntime): string | undefin
   return sheetId
 }
 
+/// Whether the lines under an object are loaded and those its anchor was written for: the file's
+/// as nobody changed them, or for a move or resize of this session the present ones.
+export const linesAreItsOwn =
+  (state: LazyWorkbookState, sheetId: string) =>
+  ({ id, anchor }: WorkbookVisualObject, startRow: number, endRow: number, at: number): boolean => {
+    const { structuralOps, filterDirty, visualEdits } = state.editJournal
+    const changed = structuralOps.get(sheetId)?.length || filterDirty.has(sheetId)
+    if (changed && visualEdits.get(id)?.anchor !== anchor) return false
+    return lazyRangeEditable(state, sheetId, { startRow, endRow, startColumn: at, endColumn: at })
+  }
+
 export function queueVisualInstall(
   runtime: UniverRuntime,
   lazyWorkbookRef: { current: LazyWorkbookState | null },
@@ -620,6 +583,7 @@ export function queueVisualInstall(
       shapeEditRef
         ? { onEdit: (visualId, changes) => shapeEditRef.current(visualId, changes) }
         : undefined,
+      linesAreItsOwn(state, sheetId),
     )
   }, 100)
 }

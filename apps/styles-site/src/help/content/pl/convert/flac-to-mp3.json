@@ -44,7 +44,7 @@
       "text": "Dźwięk 24-bitowy jest kodowany tak jak każdy inny: MP3 nie ma głębi bitowej do zachowania."
     },
     {
-      "text": "Znaczniki (tytuł, wykonawca, album, numer utworu) i okładka nie są kopiowane do MP3."
+      "text": "Tytuł, wykonawca i album są kopiowane do MP3; numer utworu i okładka nie, o czym informuje powiadomienie."
     },
     {
       "text": "Wielokanałowy FLAC zachowuje tylko dwa pierwsze kanały."
@@ -54,7 +54,7 @@
     {
       "h2": "Twoja biblioteka muzyki",
       "paragraphs": [
-        "Ponieważ znaczniki i okładka nie są przenoszone, biblioteka muzyki pokaże nowy MP3 według nazwy pliku. Dodaj tytuł, wykonawcę i okładkę w tej aplikacji albo zachowaj nazwę opisującą utwór."
+        "Biblioteka muzyki pokaże nowy MP3 z tytułem, wykonawcą i albumem, ale bez okładki i numeru utworu. Dodaj je ponownie w tej aplikacji."
       ]
     }
   ],

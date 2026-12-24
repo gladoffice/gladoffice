@@ -34,7 +34,7 @@
   ],
   "changes": [
     {
-      "text": "Planilhas ocultas e planilhas de gráfico são omitidas, assim como imagens e gráficos."
+      "text": "Planilhas ocultas, linhas e colunas ocultas, linhas ocultadas por um filtro e planilhas de gráfico são omitidas, assim como imagens e gráficos."
     },
     {
       "text": "A tabela é fixa: fórmulas, ordenação e filtros não funcionam na página."

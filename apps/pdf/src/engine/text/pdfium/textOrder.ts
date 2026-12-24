@@ -39,6 +39,8 @@ export function restoreTextOrder(doc: EditorDocument, snapshots: PageOrder[]): v
       m.FPDFPage_GetObject(page.pagePtr, i),
     );
     const current = new Set(actual);
+    // an object that was on the page keeps its slot, also when a merge gave it to another run
+    const before = new Set(objects);
     const desired = [...actual];
     const moved = new Set<number>();
     for (const run of page.runs) {
@@ -50,7 +52,7 @@ export function restoreTextOrder(doc: EditorDocument, snapshots: PageOrder[]): v
         // A newly inserted line has no source slot. Find its visual successor,
         // but preserve its foreground paint order if any crossed object overlaps.
         const members = [...new Set(collectMemberPtrs(run))].filter((p) => current.has(p));
-        if (!members.length || run.containerPtr) continue;
+        if (!members.some((p) => !before.has(p)) || run.containerPtr) continue;
         const bounds = (ptr: number) =>
           withAlloc(m, 16, (p) => {
             if (!m.FPDFPageObj_GetBounds(ptr, p, p + 4, p + 8, p + 12)) return null;
@@ -115,12 +117,12 @@ export function restoreTextOrder(doc: EditorDocument, snapshots: PageOrder[]): v
       }
       const old = new Set(previous);
       const members = [...new Set(collectMemberPtrs(run))].filter((p) => current.has(p));
-      const inserted = members.filter((p) => !old.has(p));
+      const inserted = members.filter((p) => !before.has(p));
       if (!inserted.length) continue;
       for (const ptr of inserted) desired.splice(desired.indexOf(ptr), 1);
       for (let i = 0; i < members.length; i++) {
         const ptr = members[i]!;
-        if (old.has(ptr)) continue;
+        if (before.has(ptr)) continue;
         const next = members.slice(i + 1).find((p) => desired.includes(p));
         const prior = members
           .slice(0, i)

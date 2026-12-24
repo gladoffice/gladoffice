@@ -3,6 +3,7 @@
   import { tick } from 'svelte'
   import type { Label } from '@gladoffice/audio-core'
   import { isComposing } from '@gladoffice/ui/composing'
+  import { keepFocus } from '@gladoffice/ui/keep-focus'
   import type { AudioController } from './controller.svelte'
 
   /**
@@ -61,6 +62,9 @@
     } else if (event.key === 'Delete' || event.key === 'Backspace') {
       event.preventDefault()
       event.stopPropagation()
+      // the strip goes with its last label
+      if (labels.length === 1)
+        (event.currentTarget as HTMLElement).closest<HTMLElement>('.au-editor')?.focus()
       c.removeLabel(label.id)
     }
   }
@@ -76,7 +80,12 @@
 
 <div class="au-labels-row">
   <div class="au-labels-name">{c.t('labels')}</div>
-  <div class="au-labels" role="group" aria-label={c.t('labels')}>
+  <div
+    class="au-labels"
+    role="group"
+    aria-label={c.t('labels')}
+    {@attach (list) => keepFocus(list, list.closest<HTMLElement>('.au-editor') ?? undefined)}
+  >
     {#each labels as label (label.id)}
       {#if visible(label) || c.editingLabel === label.id}
         {@const left = x(label.at + shift(label))}

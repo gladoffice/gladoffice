@@ -44,7 +44,7 @@
           "text": "Salva WebM com vídeo VP9, ou VP8 se o navegador não codificar VP9, e áudio Opus ou Vorbis."
         },
         {
-          "text": "Ao salvar um WebM como MP4, a imagem VP9, VP8 ou AV1 é recodificada como H.264. O áudio Opus vira AAC se o navegador codificar AAC."
+          "text": "Ao salvar um WebM como MP4, a imagem VP9, VP8 ou AV1 é recodificada como H.264. O áudio Opus vira AAC."
         },
         {
           "text": "Transparência de WebM VP9 ou VP8 não é mantida ao salvar."

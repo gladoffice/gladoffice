@@ -14,6 +14,7 @@ import {
   type MusicDoc,
   type NoteEvent,
 } from '@gladoffice/music-core'
+import { COMPARED, documentEdits } from '@gladoffice/platform/document-edits'
 import type { OpFailure } from '@gladoffice/platform/op-catalog'
 import { voiceOf } from './entry'
 
@@ -71,6 +72,8 @@ export class MusicController {
   canUndo = $state(false)
   canRedo = $state(false)
   onChange: (doc: MusicDoc) => void = () => {}
+  /** The song's changes; the mount gives the ones it tells the shell. */
+  edits = documentEdits({ onDirty() {} })
   /**
    * A file of a newer minor version opens read-only until Save As (docs/spec/music/editor.md,
    * Files of a newer version): every edit is refused, the AI's included.
@@ -229,6 +232,7 @@ export class MusicController {
       this.track = notesTracks(doc)[0]?.id ?? ''
     this.selection = this.selection && this.clamp(this.selection)
     this.revision++
+    this.edits.changed(COMPARED)
     this.onChange(doc)
   }
 

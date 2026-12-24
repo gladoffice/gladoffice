@@ -266,13 +266,21 @@ export const unitFields =
   /\/packages\/ui\/src\/(?:units\.ts|unit-box\.css\?inline|svelte\/(?:UnitBox|UnitField)\.svelte)$/
 
 /**
- * The agent op catalogue and its op-alias normalizer (`@gladoffice/platform/op-catalog`, which
- * re-exports `op-alias.ts`; docs/spec/agent-editors.md, Op aliases) as one chunk: an editor
- * that imports only `normalizeOps` made Rollup cut the normalizer (about 0.6 KB Brotli) into a
- * chunk of its own, one request more in Code's, Music's and Audio's first opens. Every
- * opening that loads the normalizer loads the catalogue too. The normalizer imports nothing.
+ * What running an op needs (`op-check.ts`) and the op-alias normalizer (`op-alias.ts`, both
+ * imported as `@gladoffice/platform/op-catalog`; docs/spec/agent-editors.md, Op aliases) as one
+ * chunk: an editor that imports only `normalizeOps` made Rollup cut the normalizer (about
+ * 0.6 KB Brotli) into a chunk of its own, one request more in Code's, Music's and Audio's
+ * first opens. Every opening that loads one loads the other. Neither imports anything.
  */
-export const opCatalog = /\/packages\/platform\/src\/op-(?:catalog|alias)\.ts$/
+export const opCheck = /\/packages\/platform\/src\/op-(?:check|alias)\.ts$/
+
+/**
+ * What every editor's agent surface is built on, the gate of its runs and the tool schemas
+ * and guides (`op-catalog.ts`), as one chunk, loaded with the first agent call: only Code and
+ * PDF open with their surface. In the chunk of the op checks the schemas and guides, about
+ * 1.3 KB, put Audio's first open over its budget (812 ms of 810, 2026-12-24).
+ */
+export const agentSurface = /\/packages\/platform\/src\/(?:agent-surface|op-catalog)\.ts$/
 
 /**
  * Command search (docs/spec/command-search.md), loaded on its first use as ONE chunk for every

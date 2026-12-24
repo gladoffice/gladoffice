@@ -52,14 +52,14 @@
       "h2": "Ce que GladOffice écrit en M4A",
       "paragraphs": [
         "L’application Audio écrit de l’AAC-LC à 192 kbit/s, mono ou stéréo, à 44.1 ou 48 kHz ; les autres fréquences sont rééchantillonnées à 48 kHz. Son propre module MP4 place la description de piste avant le son pour commencer la lecture avant le chargement complet, et ajoute une liste d’édition ignorant les échantillons de démarrage de l’encodeur.",
-        "L’encodage AAC est assuré par WebCodecs dans votre navigateur. Firefox n’a pas d’encodeur AAC et ne propose donc pas M4A. Là où M4A ne peut pas être écrit, Enregistrer transforme le M4A ouvert en WAV du même nom, en laissant l’original tel quel."
+        "L’encodage AAC est assuré par l’encodeur WebCodecs de votre navigateur ou, dans un navigateur qui n’en a pas, comme Firefox, par l’encodeur fourni avec GladOffice. Tous les navigateurs actuels peuvent donc enregistrer en M4A."
       ]
     }
   ],
   "apps": [
     {
       "app": "audio",
-      "text": "Ouvre M4A si votre navigateur le décode et l’enregistre en M4A là où le navigateur encode AAC, ou en MP3, WAV, FLAC ou Ogg Opus."
+      "text": "Ouvre M4A si votre navigateur le décode et l’enregistre en M4A, MP3, WAV, FLAC ou Ogg Opus."
     }
   ],
   "compare": {
@@ -86,7 +86,7 @@
   "faq": [
     {
       "q": "Que devient un M4A Apple Lossless à l’enregistrement ?",
-      "a": "Si votre navigateur l’ouvre et encode AAC, Enregistrer le réécrit en AAC avec perte ; s’il n’encode pas AAC, Enregistrer crée un WAV du même nom. Choisissez Fichier › Enregistrer sous… puis FLAC ou WAV pour rester sans perte."
+      "a": "Après une modification, Enregistrer ouvre Enregistrer sous, car l’application Audio n’écrit pas d’Apple Lossless. M4A y écrit de l’AAC, avec perte. Choisissez FLAC ou WAV pour garder le son sans perte."
     },
     {
       "q": "La pochette et les métadonnées sont-elles conservées ?",

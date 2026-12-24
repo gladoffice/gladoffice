@@ -41,7 +41,7 @@
           "text": "Um `.tsv` sempre abre com tabulação como delimitador. O conjunto de caracteres é detectado como no CSV."
         },
         {
-          "text": "Salvar grava TSV novamente: valores exibidos da planilha ativa, em UTF-8 com marca de ordem de bytes."
+          "text": "Salvar grava TSV novamente: valores exibidos da planilha ativa, no conjunto de caracteres e com os finais de linha que o arquivo tinha. Um TSV novo é UTF-8 com marca de ordem de bytes."
         },
         {
           "text": "Um campo com tabulação, quebra de linha ou aspas fica entre aspas duplas, como CSV."

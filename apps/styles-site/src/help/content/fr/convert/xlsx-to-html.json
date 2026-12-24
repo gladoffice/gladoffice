@@ -34,7 +34,7 @@
   ],
   "changes": [
     {
-      "text": "Les feuilles masquées et feuilles de graphique sont omises, tout comme les images et graphiques."
+      "text": "Les feuilles masquées, les lignes et colonnes masquées, les lignes qu’un filtre masque et les feuilles de graphique sont omises, tout comme les images et graphiques."
     },
     {
       "text": "Le tableau est fixe : aucune formule, aucun tri ni filtre ne fonctionne dans la page."

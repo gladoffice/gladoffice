@@ -70,11 +70,8 @@
       ]
     },
     {
-      "text": "The Vorbis comments (title, artist) are not copied into the MP3.",
-      "src": [
-        "tools/mp3-wasm/README.md rewrites no metadata",
-        "apps/audio/src/decode.ts decodeAudio"
-      ]
+      "text": "The title, artist and album from the Vorbis comments are copied into the MP3; a cover image is not.",
+      "src": ["packages/audio-core/src/sound-write.ts writeSoundInfo"]
     },
     {
       "text": "A mono file becomes a stereo MP3; a file with more than two channels keeps the first two.",

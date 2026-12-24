@@ -40,7 +40,7 @@
       "text": "Detail yang dihilangkan enkoder MP3 tidak kembali: WAV terdengar sama dengan MP3."
     },
     {
-      "text": "Tag ID3 dengan judul, artis, dan gambar sampul tidak disalin ke WAV."
+      "text": "Judul, artis, dan album dari tag ID3 disalin ke WAV; gambar sampul tidak."
     }
   ],
   "sections": [

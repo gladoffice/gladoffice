@@ -34,7 +34,7 @@
       "text": "Safari kan geen WebP schrijven. Opslaan als biedt het daarom alleen aan in Chrome, Edge, Firefox en andere browsers die WebP kunnen coderen. De encoder van de browser schrijft daar het bestand met verlies."
     },
     {
-      "text": "De EXIF-gegevens van de foto (opnamedatum, camera, locatie) worden niet gekopieerd en komen daardoor ook niet op je website."
+      "text": "De EXIF-gegevens van de foto (opnamedatum, camera, locatie) worden naar de WebP gekopieerd. Wil je ze van je website houden, maak de WebP dan met Bestand › Bulkconversie…."
     },
     {
       "text": "Foto's met meer dan 4096 pixels aan de langste zijde worden bij het openen verkleind tot 4096."

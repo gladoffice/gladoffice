@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Editor } from '@tiptap/core'
 import type { DocsCommand } from '@gladoffice/docs-core/commands'
+import { clearFormatting } from '@gladoffice/docs-core/editor/caret-marks'
 import {
   activeBidi,
   setParagraphDirection,
@@ -63,7 +64,7 @@ export function homeCommandDefinitions(context: HomeCommandContext): DocsCommand
       id: 'clear-formatting',
       labelKey: 'ribbonClearFormatting',
       enabled: canEdit,
-      run: () => target().chain().focus().unsetAllMarks().run(),
+      run: () => clearFormatting(target()),
     },
     ...(
       [

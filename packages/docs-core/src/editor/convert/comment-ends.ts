@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// A comment over paragraphs whose last one was deleted or joined keeps its range
+// A comment over paragraphs whose last one was deleted or joined keeps its range, or its place
 // (docs-source-roundtrip.md, Fields and comment ranges stay).
-import type { Block } from '@gladoffice/docx-engine'
+import type { Block, CommentInfo } from '@gladoffice/docx-engine'
 import type { PmNode } from '../convert'
 
 const PARAGRAPHS = new Set(['docParagraph', 'docHeading', 'docListItem'])
@@ -12,7 +12,7 @@ const listOf = (node: PmNode, attr: 'commentStarts' | 'commentEnds') =>
  * `doc` with the end of each comment whose end paragraph went put on the last paragraph left of
  * its range: the engine writes the range's end and the comment's reference there.
  */
-export function keepCommentEnds(doc: PmNode, blocks: readonly Block[]): PmNode {
+export function keepCommentEnds(doc: PmNode, blocks: Block[], comments: CommentInfo[] = []) {
   // only a file with a comment over paragraphs pays for the walk
   if (!blocks.some((block) => block.commentStarts?.length)) return doc
   const nodes = doc.content ?? []
@@ -42,6 +42,17 @@ export function keepCommentEnds(doc: PmNode, blocks: readonly Block[]): PmNode {
       added.set(at, [...(added.get(at) ?? []), id])
     }
   })
+  for (const { id, parentId } of comments.filter((c) => !done.has(c.id) && !ended.has(c.id))) {
+    const known = parentId && !inFile('commentStarts', id) ? parentId : id
+    const from = inFile('commentStarts', known)?.docxIndex ?? NaN
+    const end = inFile('commentEnds', known)?.docxIndex ?? NaN
+    let at = -1
+    nodes.forEach(({ type, attrs }, i) => {
+      const index = Number(attrs?.docxIndex ?? NaN)
+      if (PARAGRAPHS.has(type) && index > from && index < end) at = i
+    })
+    if (at >= 0) added.set(at, [...(added.get(at) ?? []), id])
+  }
   if (!added.size) return doc
   return {
     ...doc,

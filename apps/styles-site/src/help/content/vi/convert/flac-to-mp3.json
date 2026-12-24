@@ -44,7 +44,7 @@
       "text": "Âm thanh 24-bit được mã hóa như loại khác: MP3 không có độ sâu bit để giữ."
     },
     {
-      "text": "Thẻ thông tin (tiêu đề, nghệ sĩ, album, số bài) và ảnh bìa không được sao chép vào MP3."
+      "text": "Tiêu đề, nghệ sĩ và album được sao chép vào MP3; số bài và ảnh bìa thì không, và có thông báo cho biết."
     },
     {
       "text": "FLAC âm thanh vòm chỉ giữ hai kênh đầu."
@@ -54,7 +54,7 @@
     {
       "h2": "Thư viện nhạc của bạn",
       "paragraphs": [
-        "Vì không chuyển thẻ thông tin và bìa, ứng dụng thư viện nhạc liệt kê MP3 mới theo tên tệp. Thêm lại tiêu đề, nghệ sĩ và bìa trong ứng dụng đó hoặc giữ tên tệp cho biết bài nhạc."
+        "Ứng dụng thư viện nhạc liệt kê MP3 mới theo tiêu đề, nghệ sĩ và album, nhưng không có bìa và số bài. Hãy thêm lại hai mục này trong ứng dụng đó."
       ]
     }
   ],

@@ -7,8 +7,7 @@ import { Editor } from '@tiptap/core'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import FindPanel from '../src/web-svelte/Find.svelte'
 import { findMatches } from '../src/renderer/find-panel-actions'
-import { foldCase } from '@gladoffice/docs-core/editor/find'
-import { SCAN_THRESHOLD } from '@gladoffice/docs-core/editor/find'
+import { foldCase, SCAN_THRESHOLD } from '@gladoffice/docs-core/editor/find'
 import {
   clampPictureTwips,
   PICTURE_TWIPS_MAX,

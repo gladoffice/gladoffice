@@ -59,7 +59,7 @@
       "h2": "Cara aplikasi Gambar menangani JPG",
       "paragraphs": [
         "Aplikasi Gambar membuka JPG dengan decoder browser. File › Simpan Sebagai… JPEG meminta kualitas dari 1 hingga 100 dan menampilkan ukuran hasil berkas; nilai awalnya 90. Simpan biasa mempertahankan kualitas terakhir yang Anda pilih untuk JPG itu, atau 92 jika belum memilih. JPEG tidak mendukung transparansi, sehingga area transparan disimpan dengan latar putih.",
-        "Saat menyimpan gambar yang diubah, hanya piksel yang ditulis: data EXIF seperti tanggal, kamera, dan lokasi dihapus. Jika gambar tidak diubah, Simpan mempertahankan berkas asli."
+        "Saat menyimpan gambar yang diubah, data EXIF seperti tanggal, kamera, dan lokasi tetap ada dalam berkas; hanya pratinjau kecil yang dihapus. Jika gambar tidak diubah, Simpan mempertahankan berkas asli."
       ]
     }
   ],
@@ -109,7 +109,7 @@
     },
     {
       "q": "Bagaimana menghapus lokasi dari foto?",
-      "a": "Buka JPG di aplikasi Gambar, lakukan perubahan apa pun, lalu simpan. Hasilnya hanya memuat piksel, tanpa data EXIF seperti lokasi GPS."
+      "a": "Di aplikasi Gambar, pilih File › Konversi massal…, tambahkan foto, lalu buat salinan baru. Salinan hanya memuat piksel, tanpa data EXIF seperti lokasi GPS. Simpan dan Simpan Sebagai mempertahankan data itu dalam JPG."
     },
     {
       "q": "Bagaimana memperkecil JPG?",

@@ -53,11 +53,13 @@ async function openRun() {
   const agent = createDocsAgentSurface({
     getEditor: () => doc.editor,
     getSourceGeneration: () => currentDocGeneration(doc.editor),
+    edits: doc.edits,
     editable: () => true,
     getNumIds: () => ({ bullet: null, ordered: null }),
     stores: doc.agentStores,
   })
   cleanup.push(() => agent.dispose())
+  await agent.surface.inspect({})
   ok(await agent.surface.beginRun({ runId: 'e1', attachmentIds: [] }))
   const offered = ok(await agent.surface.inspect({})).manifest.tools.map((tool) => tool.name)
   let seq = 0

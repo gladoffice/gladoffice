@@ -551,6 +551,34 @@ fn zero_extent_anchor_detection() {
     assert!(!absolute.explicit_to);
 }
 
+#[test]
+fn an_anchor_says_when_its_object_does_not_size_with_the_cells() {
+    let edit_as = |xml: &str| {
+        let xml = format!(r#"<xdr:wsDr xmlns:xdr="d">{xml}</xdr:wsDr>"#);
+        let document = Document::parse(&xml).unwrap();
+        parse_anchor(document.root_element().first_element_child().unwrap())
+            .unwrap()
+            .edit_as
+    };
+    let from = "<xdr:from><xdr:col>0</xdr:col><xdr:row>0</xdr:row></xdr:from>";
+    let two = |attribute: &str| {
+        let to = "<xdr:to><xdr:col>2</xdr:col><xdr:row>2</xdr:row></xdr:to>";
+        edit_as(&format!(
+            "<xdr:twoCellAnchor {attribute}>{from}{to}</xdr:twoCellAnchor>"
+        ))
+    };
+    assert_eq!(two(r#"editAs="oneCell""#), Some("oneCell"));
+    assert_eq!(two(r#"editAs="absolute""#), Some("absolute"));
+    assert_eq!(two(r#"editAs="twoCell""#), None);
+    assert_eq!(two(""), None);
+    let ext = r#"<xdr:ext cx="9" cy="9"/>"#;
+    let one = format!("<xdr:oneCellAnchor>{from}{ext}</xdr:oneCellAnchor>");
+    assert_eq!(edit_as(&one), Some("oneCell"));
+    let pos = r#"<xdr:pos x="1" y="1"/>"#;
+    let absolute = format!("<xdr:absoluteAnchor>{pos}{ext}</xdr:absoluteAnchor>");
+    assert_eq!(edit_as(&absolute), Some("absolute"));
+}
+
 fn opacity_of(blip_body: &str) -> Option<f64> {
     let xml = format!(
         r#"<a:blip xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="rId1">{blip_body}</a:blip>"#
@@ -590,6 +618,7 @@ fn shape_with_blip_fill_keeps_geometry_and_carries_fill_media() {
         to_row_offset: 0,
         to_column_offset: 0,
         explicit_to: false,
+        edit_as: None,
     };
     let visual = shape_visual(
         document.root_element(),
@@ -699,6 +728,7 @@ fn expands_group_children_through_child_space() {
         to_row_offset: 0,
         to_column_offset: 0,
         explicit_to: false,
+        edit_as: None,
     };
     let mut visuals = Vec::new();
     let mut counter = 0;
@@ -764,6 +794,7 @@ fn expands_group_chart_children_with_their_part_path() {
         to_row_offset: 0,
         to_column_offset: 0,
         explicit_to: false,
+        edit_as: None,
     };
     let relationships = HashMap::from([(
         "rId7".to_owned(),
@@ -828,6 +859,7 @@ fn rotated_shape_reports_true_frame_extent() {
         to_row_offset: 0,
         to_column_offset: 0,
         explicit_to: false,
+        edit_as: None,
     };
     let visual = shape_visual(
         shape,
@@ -868,6 +900,7 @@ fn text_box_visual(body_pr: &str) -> VisualObject {
         to_row_offset: 0,
         to_column_offset: 0,
         explicit_to: true,
+        edit_as: None,
     };
     shape_visual(
         shape,
@@ -1701,6 +1734,7 @@ fn blip_fill_shape_never_falls_back_to_style_fill_ref() {
         to_row_offset: 0,
         to_column_offset: 0,
         explicit_to: true,
+        edit_as: None,
     };
     let relationships = HashMap::from([(
         "rId1".to_owned(),

@@ -22,6 +22,7 @@ import {
   type AgentSurfaceRun,
   type HostedAgentSurface,
 } from '@gladoffice/platform/agent-surface';
+import { pdfEdits } from '@/app/document/edits';
 import { documentStore } from '@/app/stores/documentStore';
 import { readFields } from '@/engine/pdfium/forms';
 import { historyStore } from '@/app/stores/historyStore';
@@ -285,13 +286,24 @@ function labelled(tool: string, input: Record<string, unknown>): Record<string, 
   }
 }
 
+/** The gate's refusal as the kind that shows the person no error dialog. */
+function checkLook(run: AgentSurfaceRun<PdfAgentSelection>): void {
+  try {
+    run.check();
+  } catch (error) {
+    throw new PdfAgentFailure('stale', (error as Error).message);
+  }
+}
+
 export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): PdfAgentSurface {
   const runs = new Map<string, RunEdits>();
   /** Counts edits that bypass the PDF history (text typed in edit mode). */
   let unrecorded = 0;
   const stopWatching = documentStore.subscribe((state, previous) => {
-    if (state.sourceGeneration !== previous.sourceGeneration) surface.abortRun();
-    else if (
+    if (state.sourceGeneration !== previous.sourceGeneration) {
+      surface.abortRun();
+      pdfEdits.replaced();
+    } else if (
       state.doc === previous.doc &&
       state.revision === previous.revision &&
       state.pageRevisions !== previous.pageRevisions
@@ -378,6 +390,7 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
     const pageCount = state.pages.length;
     const assertCurrent = () => {
       if (run.signal.aborted) throw new PdfAgentFailure('stale', 'The run was stopped.');
+      if (listed?.effect === 'edit') checkLook(run);
       const now = documentStore.getState();
       if (now.doc !== doc || now.sourceGeneration !== sourceGeneration || doc.isDisposed)
         throw new PdfAgentFailure('stale', 'The PDF was replaced.');
@@ -395,6 +408,7 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
     const guard: DocumentOpGuard & { assertCurrent(): void } = {
       assertCurrent,
       run: run.id,
+      commit: run.commit,
       onCommitted: () => {
         committed++;
         recordEdit(run.id, sourceGeneration);
@@ -552,14 +566,7 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
     domain: 'pdf',
     systemPrompt: () => SYSTEM_PROMPT,
     tools: (selection) => advertised(catalog(selection)),
-    // the history's last step: the document also counts repairs the editor makes by itself
-    places: {
-      now: () => historyStore.getState().past.at(-1),
-      used: (call) => /"(?:pages?|after|beforePage|order)":/.test(JSON.stringify(call.input)),
-      shown: /^(pdf_read_pages|pdf_text_search|pdf_\w+_list|render)$/,
-      words: 'page numbers',
-      read: 'pdf_pages_list or pdf_read_pages',
-    },
+    edits: () => pdfEdits,
     // A selection comes from the PDF's own Ask AI capture, never the dock's inspect.
     selection: () => null,
     summarize: (selection) => {
@@ -615,7 +622,7 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
         throw error;
       }
     },
-    async undoRun(runId): Promise<UndoStatus> {
+    async undoRun(runId, commit): Promise<UndoStatus> {
       const edits = runs.get(runId);
       if (!edits || edits.sourceGeneration !== documentStore.getState().sourceGeneration)
         return 'gone';
@@ -628,7 +635,7 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
         tail.some((snapshot) => snapshot.run !== runId)
       )
         return 'not-latest';
-      if (uiStore.getState().busy || !(await undoRunEntries(runId, edits.count)))
+      if (uiStore.getState().busy || !(await undoRunEntries(runId, edits.count, commit)))
         throw new AgentSurfaceError('busy', 'The PDF is busy with another operation. Try again.');
       runs.delete(runId);
       return 'undone';

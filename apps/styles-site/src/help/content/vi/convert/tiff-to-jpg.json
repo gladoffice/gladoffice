@@ -40,7 +40,7 @@
       "text": "Vùng trong suốt thành trắng và JPG mất dữ liệu ở chất lượng bạn chọn."
     },
     {
-      "text": "Không sao chép các thẻ TIFF như độ phân giải (dpi), EXIF và hồ sơ màu."
+      "text": "Không sao chép các thẻ TIFF như độ phân giải (dpi) và EXIF; dữ liệu XMP và hồ sơ màu RGB thì được sao chép."
     }
   ],
   "sections": [

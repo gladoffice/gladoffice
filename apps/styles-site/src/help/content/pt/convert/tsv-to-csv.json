@@ -34,7 +34,7 @@
   ],
   "changes": [
     {
-      "text": "Tabulações entre campos viram vírgulas."
+      "text": "Tabulações entre campos viram vírgulas, ou ponto e vírgula quando sua Região escreve decimais com vírgula."
     },
     {
       "text": "Linhas terminam com fins de linha Windows (CRLF), independentemente do usado no TSV."

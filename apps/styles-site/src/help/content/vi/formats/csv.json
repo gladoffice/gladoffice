@@ -44,7 +44,7 @@
           "text": "Bộ ký tự được nhận diện từ megabyte đầu: dấu thứ tự byte, UTF-8 hoặc UTF-16, rồi GB18030, Shift_JIS, Big5, EUC-KR hoặc Windows-1252."
         },
         {
-          "text": "Số thông thường trở thành số. Số 0 đầu (`007`), dấu `+` và số nguyên dài hơn 15 chữ số giữ dạng văn bản để bảo toàn mã, số điện thoại và ID. Ngày giữ dạng văn bản."
+          "text": "Số thông thường trở thành số. Số 0 đầu (`007`), dấu `+` và số nguyên dài hơn 15 chữ số giữ dạng văn bản để bảo toàn mã, số điện thoại và ID. Ngày giữ dạng văn bản khi Cài đặt › Khu vực là Hoa Kỳ; với Khu vực khác, ngày và số viết theo kiểu của khu vực đó được đọc đúng là ngày và số."
         },
         {
           "text": "Mở tối đa 1,048,576 hàng và 16,384 cột như Excel. Nếu tệp dài hơn, ứng dụng mở những hàng đầu và báo rõ."
@@ -54,7 +54,7 @@
     {
       "h2": "GladOffice lưu CSV thế nào",
       "paragraphs": [
-        "Lưu ghi lại CSV: giá trị đang hiển thị của trang tính hiện tại, bằng UTF-8 có dấu thứ tự byte và kết thúc dòng Windows để Excel đọc đúng. Nếu sổ làm việc có nhiều hơn giá trị thuần (công thức, định dạng, thêm trang tính), ứng dụng hỏi giữ CSV hay lưu thành `.xlsx` trước.",
+        "Lưu ghi lại CSV: giá trị đang hiển thị của trang tính hiện tại, với dấu phân cách, bộ ký tự và kết thúc dòng mà tệp vốn có. Nếu một ký tự mới không nằm trong bộ ký tự đó, tệp chuyển thành UTF-8 và có thông báo. CSV mới tạo từ định dạng khác là UTF-8 có dấu thứ tự byte và kết thúc dòng Windows để Excel đọc đúng. Nếu sổ làm việc có nhiều hơn giá trị thuần (công thức, định dạng, thêm trang tính), ứng dụng hỏi giữ CSV hay lưu thành `.xlsx` trước.",
         "Dữ liệu › Từ văn bản/CSV nhập CSV vào vùng chọn hiện tại của sổ làm việc khác, tối đa 50,000 ô."
       ]
     }

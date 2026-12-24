@@ -37,7 +37,7 @@
       "text": "Szczegóły pominięte przez koder MP3 nie wracają."
     },
     {
-      "text": "Znacznik ID3 i okładka nie są kopiowane; FLAC ma tylko blok `STREAMINFO`."
+      "text": "Tytuł, wykonawca i album ze znacznika ID3 są kopiowane; okładka nie."
     }
   ],
   "sections": [

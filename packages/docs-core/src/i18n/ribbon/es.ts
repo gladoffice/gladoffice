@@ -625,6 +625,8 @@ export const es = {
     'No hay títulos (Título 1-6) en el documento; no se puede generar la tabla de contenido.',
   ribbonTocNotFound:
     'No se encontró ningún campo de tabla de contenido para actualizar; insértala primero con el botón «Tabla de contenido».',
+  ribbonTocFieldUnread:
+    'La tabla no se actualizó: no se pudo leer el marcador o los niveles que indica su campo.',
   ribbonTocFieldLabel: 'Campo de tabla de contenido',
   ribbonIndexFieldLabel: 'Campo de índice',
   ribbonFootnote: 'Insertar nota al pie',

@@ -7,6 +7,8 @@ import { PHASED_CONTENT_SETTLED_EVENT, isPhasedContentPending } from '../phased-
 
 /** set on the transactions that append a streamed chunk */
 export const PHASED_APPEND = 'phasedAppend'
+/** The transaction's meta that names a change nobody made (docs/spec/agent-rpc.md, Places). */
+export const NOBODYS = 'nobodysChange'
 
 /**
  * A phased open streams the document tail in behind the first screens. The

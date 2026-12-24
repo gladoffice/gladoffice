@@ -6,6 +6,7 @@
 import type { EditorHandle, OfficeFile, SaveFormat } from '@gladoffice/platform'
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
 import type { ChromeActions } from '../chrome/types'
+import { t } from '../renderer/i18n/locale'
 import type { WorkbookExportPdfRequest } from '../shared/desktop-api'
 
 /** What writes the Export menu's files (the bridge), here without writing them. */
@@ -59,21 +60,38 @@ export function sheetsControlHooks(
       await actions().fullLoad()
       if (closed()) throw new AgentSurfaceError('disposed', 'The workbook was closed.')
       if (format === 'pdf') {
-        const request = await actions().pdfExportRequest(options?.settings?.sheet)
-        if (!request) throw opening()
-        if (typeof request === 'string') throw new AgentSurfaceError('invalid', request)
-        // still loading: the caller may ask again (docs/spec/agent-rpc.md)
-        if ('loading' in request) throw new AgentSurfaceError('stale', request.loading)
-        // a long sheet reports each page, which keeps the control's request alive
-        const { bytes } = await writer.renderPdf(request, (done, total) =>
-          options?.onProgress?.({ done, total }),
-        )
-        const pdf = file(request.fileName, bytes, 'application/pdf')
-        const notices = [
-          ...(request.formulasPending ? [FORMULAS_PENDING] : []),
-          ...(request.visualsMissing ? [VISUALS_MISSING] : []),
-        ]
-        return notices.length ? { ...pdf, notices } : pdf
+        const book = options?.settings?.workbook ? await actions().pdfSheets() : undefined
+        if (book === null) throw opening()
+        // an empty workbook prints its active sheet's blank page
+        const sheets = book?.shown.length ? book.shown : [options?.settings?.sheet]
+        const parts: Uint8Array[] = []
+        const notices = new Set<string>()
+        let name = ''
+        for (const sheet of sheets) {
+          const request = await actions().pdfExportRequest(sheet)
+          if (!request) throw opening()
+          if (typeof request === 'string') {
+            // one of several sheets with every row hidden prints no page; other reasons fail
+            const more = parts.length > 0 || sheet !== sheets.at(-1)
+            if (more && request === t('appPrintNothing')) continue
+            throw new AgentSurfaceError('invalid', request)
+          }
+          // still loading: the caller may ask again (docs/spec/agent-rpc.md)
+          if ('loading' in request) throw new AgentSurfaceError('stale', request.loading)
+          name ||= request.fileName
+          // a long sheet reports each page, which keeps the control's request alive
+          const { bytes } = await writer.renderPdf(request, (done, total) =>
+            options?.onProgress?.({ done, total }),
+          )
+          parts.push(bytes)
+          if (request.formulasPending) notices.add(FORMULAS_PENDING)
+          if (request.visualsMissing) notices.add(VISUALS_MISSING)
+        }
+        if (book?.hidden.length)
+          notices.add(`Hidden sheets are not in the PDF: ${book.hidden.join(', ')}`)
+        const { joinPdfs } = await import('@gladoffice/pdf-text')
+        const pdf = file(name, await joinPdfs(parts), 'application/pdf')
+        return notices.size ? { ...pdf, notices: [...notices] } : pdf
       }
       if (format === 'csv' || format === 'tsv') {
         const request = await actions().csvExportRequest(format)

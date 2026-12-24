@@ -4,6 +4,7 @@
 // Electron's spellchecker. The web keeps the browser's own spelling.
 import type { Editor } from '@tiptap/core'
 import { closeHistory } from '@tiptap/pm/history'
+import { replaceText } from '@gladoffice/docs-core/editor/caret-marks'
 import { appIpc } from '@gladoffice/platform/desktop-window'
 
 interface SpellingApp {
@@ -273,7 +274,7 @@ export function replaceSpelling(target: SpellTarget, suggestion: string): void {
   if (editor.isDestroyed || !editor.isEditable) return
   if (to > editor.state.doc.content.size || editor.state.doc.textBetween(from, to) !== word) return
   // its own undo step: typing just before or after it never joins it
-  editor.view.dispatch(closeHistory(editor.state.tr.insertText(suggestion, from, to)))
+  editor.view.dispatch(closeHistory(replaceText(editor.state.tr, from, to, suggestion)))
   editor.view.dispatch(closeHistory(editor.state.tr))
 }
 

@@ -38,10 +38,10 @@
   ],
   "changes": [
     {
-      "text": "Datums worden als tekst gelezen en behouden hun exacte vorm."
+      "text": "Datums worden alleen datums als ze zijn geschreven zoals je Regio in Instellingen dat doet; met Verenigde Staten blijven ze tekst."
     },
     {
-      "text": "Getallen met een decimale komma, zoals `3,14`, blijven tekst."
+      "text": "Getallen met een decimale komma, zoals `3,14`, blijven tekst, tenzij je Regio ze zo schrijft."
     },
     {
       "text": "Rijen na 1,048,576 worden niet geopend en de app meldt dat."

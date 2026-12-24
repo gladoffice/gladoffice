@@ -98,14 +98,22 @@ strings are encrypted for its own object) the copies keep sharing the original's
 
 ## What extracted pages leave behind
 
-Extract and Split copy pages, not what belongs to the whole document. After the save, a notice
-names what the document has of these and the new files do not: bookmarks, page labels, tags,
-attached files, password protection (`notCopied`). The assistant's answer to
+Extract and Split copy pages, not what belongs to the whole document. The bookmarks that open a
+page go with it (2026-12-24), at the same height; a title above them whose own page is left out
+stays without a target. So do the page labels, and the links between the copied pages, to
+a named place too (`mendLinks`: PDFium's import drops the target of a link to a page that comes
+later; pages inserted from another PDF get theirs back as well). Split writes a file for each
+range: two that would have one name are numbered. After the save, a notice
+names what the document has of these and the new files do not: tags, attached files, password protection, and bookmarks where one opens a link or another file or the
+outline is too large to be read whole (`notCopied`). The assistant's answer to
 `pdf_pages_extract` and `pdf_pages_split` names them too; the command line does not yet. The
 document properties are left out as well and not named, since nearly every PDF has some.
 
 - `Extract and Split name what they leave out of the new files, and nothing for a plain PDF`
 - `PDF agent says what extracted and split pages leave behind`
+- `extracted pages keep their bookmarks, under the titles above them`
+- `extracted and inserted pages keep their links to each other, to later pages and named places too`
+- `Split saves a file of each range, of two equal ones too`
 
 ## Form fields in extracted pages
 
@@ -137,10 +145,10 @@ save. They join the form the file already has: its `/Fields`, its calculation or
 and, where a name is free, its `/DR`; the other form's `/DA` and `/Q` go on the added fields. A
 comment's pop-up names its comment in the new file. The added PDF stays open until the document
 closes, since PDFium's copies of its annotations refer to it; one whose pages have no
-annotations (scans, plain pages) is closed at once, so combining many of them holds none. In a
-protected document (its strings are encrypted for their own object) the added widgets stay
-without their parent fields. A signed document is saved as an incremental update, which cannot
-take fields in, so the added form is flattened first: its answers show as fixed text. All
+annotations (scans, plain pages) is closed at once, so combining many of them holds none. A
+signed document is saved as an incremental update, which cannot take fields in, and the strings of
+a protected one are encrypted for their own object, so there the added form is flattened first: its
+answers show as fixed text, not as boxes that no longer take any (protected: 2026-12-24). All
 added files are served by one rewrite of the output.
 
 - `PDF merge keeps fields with a parent and comments with pop-ups of the added file`
@@ -163,6 +171,34 @@ the batch sees the new names.
 - `PDF merge keeps the other pages of an open form apart and undamaged on a second save`
 - `two filled copies of one form keep their own values, choices and calculations`
 - `pdf apply gives the fields of inserted and replacing pages their own names at once`
+
+## Page labels
+
+A label (iii, A-1) belongs to its page: it stays when other pages are deleted, added, replaced or
+moved (2026-12-24). PDFium leaves `/PageLabels` as it is, so `keepLabels` (`page-labels.ts`)
+remembers what readers call each page before the first change, and the save writes a new tree for
+the pages' present order. The app, the assistant, the command line and Create all go through it.
+The labels go to `finishSave` as plain data, so an operation or a save finished in a worker
+writes the same ones.
+
+- Extracted and split-off pages take their labels along.
+- Pages from another PDF bring their labels. A page of a file without labels brings the number it
+  had there, which is what readers show for it; a copied page has the label of its original. An empty page
+  has no label. Adobe's PDF Library merges the label trees of both files on insert; what
+  Acrobat itself writes for an empty page or a file without labels has not been compared.
+- Where no file has labels, none are written. Labels that all only repeat the page numbers, as
+  LaTeX writes them, count as none: after a change the pages count 1, 2, 3 again. One label that
+  differs keeps them all.
+- Pages whose numbers follow each other share a range; Roman numerals and letters are written out
+  as text, so they look the same but no longer count on by themselves.
+- A signed document only grows by a revision: Reorder and Reverse write the labels anew in theirs,
+  and after any other change of the pages the labels stay as they were.
+
+- `page labels` (`apps/pdf/tests/engine/page-labels.test.ts`)
+- `random operations, undos and redos have the bytes of the same done on the page`, with labelled
+  files (`apps/pdf/tests/app/named-operations.test.ts`)
+- `a page deleted from a file protected in the same session is in no object of the save`, with its
+  labels (`apps/pdf/tests/app/finish-off-page.test.ts`)
 
 ## Dialog and operation lifetime
 

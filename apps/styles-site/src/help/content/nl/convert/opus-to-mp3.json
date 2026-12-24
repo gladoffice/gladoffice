@@ -44,7 +44,7 @@
       "text": "Spraakberichten hebben vaak een lage bitsnelheid. Daarom is de MP3 meestal meerdere keren groter dan het `.opus`-bestand, zelfs met 96 kbit/s."
     },
     {
-      "text": "Tags in de `OpusTags`-header worden niet gekopieerd."
+      "text": "De titel, artiest en het album in de `OpusTags`-header worden gekopieerd; een omslagafbeelding niet."
     }
   ],
   "sections": [

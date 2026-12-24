@@ -37,7 +37,7 @@
       "text": "De WAV is veel groter: ongeveer 10 MB per minuut stereogeluid op 44.1 kHz en 16 bits."
     },
     {
-      "text": "Titel, artiest, omslagafbeelding en hoofdstukken worden niet gekopieerd."
+      "text": "De titel, artiest en het album worden gekopieerd; de omslagafbeelding en hoofdstukken niet."
     },
     {
       "text": "Details die een AAC-M4A heeft weggelaten, komen niet terug."
@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Kan ik M4A omzetten in Firefox?",
-      "a": "Ja. Omzetten vanuit M4A vereist alleen dat de browser het kan decoderen, wat actuele browsers voor AAC doen. Alleen opslaan als M4A vereist een AAC-encoder, die Firefox mist."
+      "a": "Ja. Omzetten vanuit M4A vereist alleen dat de browser het kan decoderen, wat actuele browsers voor AAC doen."
     }
   ],
   "related": [

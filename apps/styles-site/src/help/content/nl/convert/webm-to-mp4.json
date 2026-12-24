@@ -30,7 +30,7 @@
       "text": "De hele opname of het gedeelte tussen Begin instellen en Einde instellen."
     },
     {
-      "text": "Het geluid blijft behouden: in AAC als je browser die codec ondersteunt voor codering, anders in Opus."
+      "text": "Het geluid, opnieuw als AAC gecodeerd."
     }
   ],
   "changes": [
