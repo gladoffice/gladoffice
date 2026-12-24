@@ -287,6 +287,8 @@ comments, any order of attributes. Upstream's patterns miss those files or write
 - `src/gateway/xlsx-chart.ts`, `src/gateway/xlsx-drawing-add.ts`, `src/domain/chart-visual.ts`,
   `src/shared/edit-schemas.ts`: a blank cell of a chart has no point in the file
   (`src/glad/chart-values.ts`). Test: `tests/chart-values.test.ts`.
+- `src/shared/edit-schemas.ts` (`drawingAnchorSchema`): an anchor carries `editAs`, for
+  pictures that do not size with the cells. Test: `apps/sheets/tests/kept-visual-size.test.ts`.
 - `src/gateway/xlsx-cf.ts`, `src/gateway/xlsx-dv.ts`: rules of a range replaced alone; formula
   thresholds without `=`; XML reader. Test: `tests/cf-threshold-finite.test.ts`.
 - `src/gateway/xlsx-cf.ts`: a data bar with extended settings is not moved to other cells
