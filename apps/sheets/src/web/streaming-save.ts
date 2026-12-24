@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { EntrySource, MutationPlan } from '@gladoffice/xlsx-gateway/gateway/xlsx-core'
-import { canonicalPart } from '@gladoffice/xlsx-gateway/gateway/canonical-xml'
-import { sheetParts } from '@gladoffice/xlsx-gateway/gateway/formula-results'
+import type { EntrySource, MutationPlan } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
+import { canonicalPart } from '@gladoffice/xlsx-gateway/glad/canonical-xml'
+import { sheetParts } from '@gladoffice/xlsx-gateway/glad/formula-results'
 import type { PartPatch, SheetRows } from '@gladoffice/xlsx-wasm'
 
 export interface StreamingEntrySource extends EntrySource {

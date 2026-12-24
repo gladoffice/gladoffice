@@ -19366,7 +19366,7 @@
                               },
                               "type": "object"
                             },
-                            "maxItems": 256,
+                            "maxItems": 1024,
                             "type": "array"
                           },
                           "required": true,
@@ -22960,6 +22960,14 @@
             "required": true,
             "type": "string"
           },
+          "columns": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 13,
+            "minItems": 2,
+            "type": "array"
+          },
           "dataRange": {
             "required": true,
             "type": "string"
@@ -23647,7 +23655,23 @@
           },
           "pageFields": {
             "items": {
-              "type": "string"
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "properties": {
+                    "field": {
+                      "required": true,
+                      "type": "string"
+                    },
+                    "item": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
             },
             "maxItems": 4,
             "type": "array"
@@ -23691,9 +23715,21 @@
                     "count",
                     "average",
                     "max",
-                    "min"
+                    "min",
+                    "product",
+                    "countNums",
+                    "stdDev",
+                    "stdDevp",
+                    "var",
+                    "varp"
                   ],
                   "required": true,
+                  "type": "string"
+                },
+                "baseField": {
+                  "type": "string"
+                },
+                "baseItem": {
                   "type": "string"
                 },
                 "field": {
@@ -23703,6 +23739,9 @@
                 "formula": {
                   "type": "string"
                 },
+                "name": {
+                  "type": "string"
+                },
                 "numFmt": {
                   "type": "string"
                 },
@@ -23710,7 +23749,12 @@
                   "enum": [
                     "percentOfTotal",
                     "percentOfRow",
-                    "percentOfCol"
+                    "percentOfCol",
+                    "index",
+                    "percentOf",
+                    "difference",
+                    "percentDiff",
+                    "runTotal"
                   ],
                   "type": "string"
                 }
@@ -25287,6 +25331,28 @@
           }
         },
         "group": "layout"
+      },
+      "moveRange": {
+        "aliases": [
+          "move_range"
+        ],
+        "fields": {
+          "sheet": {
+            "type": "string"
+          },
+          "source": {
+            "required": true,
+            "type": "string"
+          },
+          "sourceSheet": {
+            "type": "string"
+          },
+          "target": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "content"
       },
       "moveSheet": {
         "aliases": [
@@ -35363,6 +35429,7 @@
     "array_formulas_not_recomputed",
     "audio_opus",
     "audit_failed",
+    "cell_text_cut",
     "code_not_run",
     "colors_converted",
     "command_not_on_path",

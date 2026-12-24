@@ -8,7 +8,7 @@
 /// their bytes; anything ambiguous returns the input unchanged (the save
 /// then fails exactly as it did before this pass existed).
 import { readXmlTags, startTagText, xmlTags, XmlUnreadable } from '@gladoffice/platform/xml-tag'
-import { NonCanonicalPart } from './canonical-xml'
+import { NonCanonicalPart } from '../glad/canonical-xml'
 
 const NORMALIZABLE_NAMESPACES = new Set([
   'http://schemas.openxmlformats.org/spreadsheetml/2006/main',

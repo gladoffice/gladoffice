@@ -266,7 +266,6 @@ export const zh = {
   appSaveErrPivotSourceShift:
     '数据透视表的数据来自一个行或列被插入或删除过的工作表——这样无法保存。请先撤销这些改动，再保存。',
   appSaveSerializeFailed: '无法保存工作簿；你的改动仍保留在打开的文档中',
-  appDeleteSpanFormulas: '有公式仅引用被删除的行/列——请先更新或删除这些公式。',
   appIconSetUnsupported: '该图标组合无法保存为xlsx文件，请换用其他图标集。',
   appNeedFullLoadSort:
     '排序、筛选、移动区域和分列需要完整加载模式——这个工作簿太大，只做了流式加载。',
@@ -283,12 +282,18 @@ export const zh = {
   appAutofillStreaming: '暂不允许向仍在流式加载的区域自动填充。',
   appDvNeedsIndexed: '编辑数据验证需要该工作表先完成索引——稍后再试。',
   appPivotSheetNoDuplicate: '该工作表含数据透视表——暂不支持复制该表。',
+  appDuplicateObjects: '该工作表含切片器、表单控件、嵌入对象或从查询加载的表格——暂不支持复制该表。',
+  appDuplicateVisuals:
+    '保存工作簿并重新打开后，副本会显示其图表、图片和形状，内容与文件中现有的一致。',
   appDuplicateScopedNames: '该工作表含表级定义名称——暂不支持复制该表。',
   appMoveRowsColsUnsaved: '整列移动暂时无法保存到导入的工作簿——整行移动已支持。',
   // Preview / apply / undo
   appNoWorkbookOpen: '当前没有打开的工作簿。',
   appDvListOptions: '列表：{items}',
   appDvListFromRange: '列表（来自区域{range}）',
+  appDvListTooLong:
+    '各选项合计超过{max}个字符，Excel无法打开这样的文件。请将选项填入单元格，然后选择该区域。',
+  appDvMessageTooLong: '消息最多可包含{max}个字符，与Excel相同。超出部分不会保留。',
   appRuleBrokenRef: '引用已失效（#REF!），此规则永不生效',
   appApplyTxFailed: '无法应用该事务。',
   appPreviewOtherWorkbook: '该预览属于另一个工作簿——请重新创建。',
@@ -359,6 +364,7 @@ export const zh = {
   appSelectTargetCellFirst: '请先选中目标单元格。',
   appConsolidateBadRef: '引用无效：{ref}。',
   appNoSheetNamed: '没有名为“{name}”的工作表。',
+  appSheetNameChanged: 'Excel不接受该工作表名称。现在的名称是“{name}”。',
   appConsolidateEmptySources: '源区域都是空的。',
   appConsolidateOverlap: '输出区域与源区域重叠——请换一个目标单元格。',
   appConsolidateWriteFailed: '无法写入合并计算结果。',
@@ -523,6 +529,12 @@ export const zh = {
   appSavingEdits: '正在保存{count}处编辑…',
   appSaved: '已保存。',
   appSavingAs: '正在保存为{format}…',
+  appThreadsBecameNotes: '已编辑的批注串已另存为备注，不含日期和“已解决”标记：{count}',
+  appFormulaTooLong: 'Excel的公式最多包含8,192个字符。此公式未输入。',
+  appCellTextCut: 'Excel的一个单元格最多容纳32,767个字符。文本已在此处截断，其内部的格式未保留。',
+  appHfTooLong: '左、中、右三部分连同域代码合计最多255个字符。请缩短其中一部分。',
+  appSaveErrAt:
+    '工作簿未保存，因为Excel文件无法容纳{place}处的内容。请修改或撤销该内容，然后重新保存。',
   appSaveFailed: '无法保存工作簿。',
   appCfRuleUnsaveable: '这种条件格式规则无法保存到xlsx——请换用其他规则类型。',
   appSaveErrX14Dv: '这个工作表带有扩展(x14)数据验证，暂不支持编辑它的验证规则。',

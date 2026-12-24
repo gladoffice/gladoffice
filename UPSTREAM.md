@@ -21,7 +21,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `2490e20db8`    | open          |
 | pptx-ops     | `2490e20db8`    | open          |
 | pptx-render  | `2490e20db8`    | open          |
-| xlsx-gateway | `2490e20db8`    | open          |
+| xlsx-gateway | `6f20ab6380`    | 5999          |
 | docx-engine  | `2490e20db8`    | open          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
@@ -134,3 +134,80 @@ Per engine: file, why, and the test that fails without it.
 - `tests/canvas-rebuild.test.ts`, `tests/links.test.ts`, `tests/rebuild.test.ts`: a saved `<w:p>` has a
   `w14:paraId`, which is our docx-engine's.
 - Given up: our wording of the note on repeated headers; upstream's says the same.
+
+### xlsx-gateway
+
+Packages and workbooks are read as XML by our reader (`@gladoffice/ooxml-repair/opc`,
+`src/glad/canonical-xml.ts`, `src/glad/xlsx-workbook-xml.ts`): either quote, any prefix, end tags,
+comments, any order of attributes. Upstream's patterns miss those files or write them wrongly.
+"XML reader" below means that. Tests: `tests/xml-attribute-edits.test.ts`,
+`tests/workbook-parts.test.ts`, `tests/canonical-xml.test.ts`, `tests/package-xml-anchors.test.ts`.
+
+- `src/domain/workbook-dsl.ts`, `src/domain/in-memory-workbook.ts`, `src/domain/workbook.types.ts`,
+  `src/shared/edit-schemas.ts`: the ops of our app, CLI and MCP and their messages
+  (docs/spec/sheets-agent.md). `protect_sheet` takes no password and `add_image` no `placement`, which
+  nothing of ours carries out yet. Tests: apps/sheets/tests, packages/cli/tests/xlsx-dsl.test.ts.
+- `src/domain/sort-range.ts`: more than one sort key. Test: `tests/sort-range.test.ts`.
+- `src/domain/formula-shift.ts`: one reader of references (`src/glad/sheet-references.ts`); a range's
+  far end stops at the edge of the grid, as in Excel. Test: `tests/formula-shift.test.ts`, where
+  upstream expects `#REF!`.
+- `src/domain/chart-visual.ts`: a new chart has one size over any column widths. Test:
+  `tests/chart-visual-size.test.ts`.
+- `src/domain/pivot-layout.ts`, `src/gateway/xlsx-pivot.ts`, `src/gateway/xlsx-pivot-add.ts`,
+  `src/gateway/xlsx-pivot-expand.ts`: the caption row, header texts and number formats as Excel
+  writes them; XML reader. Tests: `tests/pivot-layout-excel.test.ts`,
+  `tests/pivot-relayout-roundtrip.test.ts`.
+- `src/gateway/xlsx-gateway.ts`: the save calls our steps (`src/glad/save-parts.ts`, kept formula
+  results, table growth, spilled formulas) and keeps untouched parts byte for byte. Tests:
+  `tests/non-value-saves.test.ts`, `tests/formula-results.test.ts`, `tests/self-closing-cell-patch.test.ts`.
+- `src/gateway/xlsx-sheet-clone.ts`: a copy's sparklines, linked text boxes and filtered charts read the
+  copy; what cannot be copied is told before the copy (`src/glad/sheet-copy.ts`). Test: `tests/sheet-copy.test.ts`.
+- `src/domain/workbook-dsl.ts` (`showDataAs`): only the modes `dataField@showDataAs` can hold
+  (`src/glad/pivot-show-as.ts`); goes when upstream writes the others as Excel does.
+- `src/gateway/xlsx-structure.ts`: deleted cells become `#REF!` in place of a refused save; every
+  part with a formula follows. Tests: `tests/structural-deleted-references.test.ts`,
+  `tests/structural-cross-sheet.test.ts` and `tests/structural-pivot-source.test.ts`.
+- `src/gateway/xlsx-structure.ts`, `src/gateway/xlsx-filter.ts`, `src/gateway/xlsx-hyperlinks.ts`,
+  `src/gateway/xlsx-defined-names.ts`: rows, merges, links and names take one pass for all their
+  changes (`src/glad/batched-ops.ts`), as a save has no count limit. Test: `tests/batched-ops.test.ts`.
+- `src/gateway/xlsx-sheets.ts`, `src/gateway/xlsx-gateway.ts` (`formulaXml`),
+  `src/gateway/xlsx-cf.ts` (`element`), `src/gateway/xlsx-defined-names.ts`,
+  `src/gateway/xlsx-pivot-add.ts` and `src/gateway/xlsx-pivot-expand.ts` (`longText`),
+  `src/shared/edit-schemas.ts` (chart texts), `src/domain/workbook-dsl.ts`: Excel's
+  limits (`src/glad/excel-limits.ts`). Test: `tests/excel-limits.test.ts`.
+- `src/gateway/xlsx-sheets.ts`, `src/gateway/xlsx-defined-names.ts`, `src/gateway/xlsx-page-setup.ts`,
+  `src/gateway/xlsx-protection.ts`, `src/gateway/xlsx-table-add.ts`, `src/gateway/xlsx-hyperlinks.ts`,
+  `src/gateway/xlsx-namespace.ts`: XML reader.
+- `src/gateway/xlsx-notes.ts`: notes follow moved cells (`src/glad/move-notes.ts`), threads go or become
+  notes before upstream's writer sees them (`src/glad/threads.ts`); the notes' own drawing beside a
+  header's; strict files; XML reader. Test: `tests/threads-removed.test.ts`.
+- `tests/threaded-comments-sync.test.ts`: a note without a thread's id is an ordinary note, never an
+  edit in its writer's name.
+- `src/gateway/xlsx-drawing-add.ts`, `src/gateway/xlsx-drawing-edit.ts`: a shape's text and a picture's
+  source (`src/glad/shape-content.ts`); XML reader. Tests: `tests/xlsx-drawing-shape-edit.test.ts`,
+  `tests/picture-replacement.test.ts`.
+- `src/gateway/xlsx-chart.ts`: calls our chart writers for axis units, secondary axes and trendlines, and
+  `src/glad/chart-labels.ts` where the type or stacking changes. Test: `tests/chart-labels.test.ts`.
+- `src/gateway/xlsx-cf.ts`, `src/gateway/xlsx-dv.ts`: rules of a range replaced alone; formula
+  thresholds without `=`; XML reader. Test: `tests/cf-threshold-finite.test.ts`.
+- `src/gateway/xlsx-dv.ts` (`plainForm`): until our reader shows extended validation rules, a save
+  neither drops nor rewrites them
+  (`src/glad/unread-parts.ts`; goes with the Rust engine's update). Test: `tests/unread-parts.test.ts`.
+- The writers of links, validation, conditional formats, notes, drawings, page setup, merges, filters,
+  the dimension and `src/gateway/xlsx-sparkline.ts`: a new element is placed by `src/glad/sheet-children.ts`,
+  not before the first tag of a list found anywhere in the text. Test: `tests/sheet-children.test.ts`.
+- `vitest.config.ts`: checks the order of the elements of every sheet a test saves
+  (`tests/sheet-order.ts`).
+- `src/gateway/xlsx-styles.ts`: distributed alignment. `src/gateway/xlsx-theme.ts`: a `$` in a theme's
+  name is text.
+- `src/gateway/csv-import.ts`: `sep=` before a CR alone; a CR in a quoted field can stay. Test:
+  `tests/csv-delimiters.test.ts`.
+- `src/gateway/future-functions.ts`: the REGEX functions, and which formulas spill
+  (`src/glad/spill-rule.ts`).
+- `package.json`, `src/gateway/xlsx-sheet-clone.ts`, `src/gateway/xlsx-default-styles.ts`: Node through
+  `#node` (`src/glad/node.ts`, `src/glad/node-browser.ts`), as we run in a browser.
+- Upstream's tests that expect another result: `tests/pivot-show-values-as.test.ts` (our caption row),
+  `tests/read-basic-workbook-dangling-sheet.test.ts` (another message),
+  `tests/read-sheet-rows.test.ts` (a package needs its `_rels/.rels`),
+  `tests/structural-shared-group-cut.test.ts` (an unchanged formula keeps its `&quot;`),
+  `tests/sheet-protection.test.ts` (more time for 200,000 digests).

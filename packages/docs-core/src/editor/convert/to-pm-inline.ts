@@ -45,6 +45,7 @@ export function runsToInline(runs: Run[]): PmNode[] {
           id: run.noteRef.id,
           num: parseInt(run.text, 10) || 1,
           ...(run.noteRef.mark === undefined ? {} : { mark: run.noteRef.mark }),
+          ...(run.noteRef.hidden ? { hidden: true } : {}),
           ...(run.noteRef.mark === undefined && /^\d+$/.test(run.text) ? {} : { label: run.text }),
         },
       })

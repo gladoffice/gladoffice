@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { MAX_ENTRY_BYTES, type XlsxWorkerClient, type SheetRows } from '@gladoffice/xlsx-wasm'
-import { FormulaResultsError } from '@gladoffice/xlsx-gateway/gateway/formula-results'
+import { FormulaResultsError } from '@gladoffice/xlsx-gateway/glad/formula-results'
 
 import {
   finishStreamingPlan,

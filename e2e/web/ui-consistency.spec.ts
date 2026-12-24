@@ -261,17 +261,12 @@ for (const target of [...cards, ...viewers]) {
 
     if (!viewer)
       test(`${tile}: quick access comes right after File`, async () => {
-        test.fixme(
-          tile === 'image',
-          'feat/toolbar-family-svg: Image puts its menus before Quick access',
-        )
         await view('light')
         expect((await measure(page, 'rows')).slice(0, 2)).toEqual(['file', 'quick-access'])
       })
 
     if (libraries.includes(tile))
       test(`${tile}: the library button comes right after quick access`, async () => {
-        test.fixme(tile !== 'music', 'feat/toolbar-family-svg: the shared library button')
         await view('light')
         expect((await measure(page, 'rows')).slice(0, 3)).toEqual([
           'file',

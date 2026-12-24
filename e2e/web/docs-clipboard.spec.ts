@@ -307,8 +307,8 @@ test.describe('before the code that reads pastes is in', () => {
     await content.press('End')
     await content.evaluate((element) => {
       const data = new DataTransfer()
-      data.setData('text/html', '<b> and the paste</b>')
-      data.setData('text/plain', ' and the paste')
+      data.setData('text/html', '<b>, then the paste</b>')
+      data.setData('text/plain', ', then the paste')
       const event = new ClipboardEvent('paste', { bubbles: true, cancelable: true })
       // Firefox drops the data a script gives a paste event
       Object.defineProperty(event, 'clipboardData', { value: data })
@@ -322,7 +322,7 @@ test.describe('before the code that reads pastes is in', () => {
     arrive()
     const path = await (await next).path()
     const xml = strFromU8(unzipSync(await readFile(path))['word/document.xml']!)
-    expect(xml.replace(/<[^>]+>/g, '')).toContain('Original clipboard target and the paste')
-    await expect(content.locator('strong')).toHaveText('and the paste')
+    expect(xml.replace(/<[^>]+>/g, '')).toContain('Original clipboard target, then the paste')
+    await expect(content.locator('strong')).toHaveText(', then the paste')
   })
 })

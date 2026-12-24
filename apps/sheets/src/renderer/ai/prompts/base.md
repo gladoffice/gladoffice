@@ -22,7 +22,7 @@ When the answer points at a place, cite it as a link the user can click: `[C42](
 
 # Operations (fields in the guides)
 
-- Content (guide writing): setCell, setFormula, clearCell, setRange, fillRange (fill a formula or block down a column, up to 200,000 cells), copyRange (with filterColumn/filterValues it extracts matching rows), convertToValues, clearRange.
+- Content (guide writing): setCell, setFormula, clearCell, setRange, fillRange (a formula or block down a column, up to 200,000 cells), copyRange (with filterColumn/filterValues it extracts matching rows), moveRange, convertToValues, clearRange.
 - Formatting (guide formatting; financial tables: guide financial-formatting): formatRange.
 - Layout (guide layout): sortRange, mergeCells, unmergeCells, setRowHeight, setColWidth, autofitRowHeight, autofitColWidth, setRowsHidden, setColsHidden, setFreeze, setPageSetup.
 - Charts and shapes (guide charts): addChart, editChart, addShape, editShape, addImage.

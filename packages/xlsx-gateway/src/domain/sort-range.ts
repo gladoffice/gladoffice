@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { columnIndex, formatAddress, parseRange } from './cell-address'
-import { sortKeyError, sortKeyOffsets, type SortKey, type SortKeyOffset } from './sort-keys'
+import { sortKeyError, sortKeyOffsets, type SortKey, type SortKeyOffset } from '../glad/sort-keys'
 import type { CellScalar, CellState } from './workbook.types'
 
 /**

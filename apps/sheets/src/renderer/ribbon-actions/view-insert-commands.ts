@@ -14,7 +14,7 @@ import {
   handleApplyFormula,
   handleCreateNamesFromSelection,
 } from '../data-tools-actions'
-import { CELL_STYLE_PRESETS } from '@gladoffice/xlsx-gateway/domain/cell-styles'
+import { CELL_STYLE_PRESETS } from '@gladoffice/xlsx-gateway/glad/cell-styles'
 import { isSheetRemoved, recordPageSetup, journalSize } from '../edit-journal'
 import { formulaViewSheets, applyShowFormulasView } from '../formula-view'
 import { t, getLang, type StringKey } from '../i18n/locale'
@@ -582,19 +582,19 @@ export function handleViewInsertCommand(
     // file units: points for rows (max 409.5), character width for columns (max 255)
     if (!Number.isFinite(value) || value < 0 || value > (isRow ? 409.5 : 255)) return
     const area = active.getRange()
-    if (isRow) {
-      worksheet.setRowHeightsForced(
-        area.startRow,
-        area.endRow - area.startRow + 1,
-        Math.round((value * 96) / 72),
-      )
-    } else {
-      worksheet.setColumnWidths(
-        area.startColumn,
-        area.endColumn - area.startColumn + 1,
-        Math.round(characterWidthToPixels(value)),
-      )
+    const [start, end] = isRow ? [area.startRow, area.endRow] : [area.startColumn, area.endColumn]
+    const count = end - start + 1
+    const pixels = Math.round(isRow ? (value * 96) / 72 : characterWidthToPixels(value))
+    if (pixels > 0) {
+      if (isRow) worksheet.setRowHeightsForced(start, count, pixels)
+      else worksheet.setColumnWidths(start, count, pixels)
+      return
     }
+    // a line without a size is a hidden one, as in Excel
+    if (isRow) worksheet.hideRows(start, count)
+    else worksheet.hideColumns(start, count)
+    // Univer selects the line beside the hidden ones; the next command is for the same cells
+    runtime.univerAPI.getActiveWorkbook()?.setActiveRange(active)
     return
   }
   if (command.startsWith('zoom:')) {
