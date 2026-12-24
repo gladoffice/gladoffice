@@ -42,8 +42,7 @@ import {
   countNodes,
   dataOf,
   insert,
-  keepCamera,
-  keepLight,
+  keepProps,
   lightProps,
   lightValues,
   makeCamera,
@@ -949,7 +948,7 @@ export class SceneDoc {
       case 'light': {
         const light = o as Light
         const next = lightValues(params)
-        const r: Ran = { ids: [id], undo: keepLight(light), redo: () => setLight(light, next) }
+        const r: Ran = { ids: [id], undo: keepProps(light), redo: () => setLight(light, next) }
         r.redo()
         return r
       }
@@ -966,7 +965,7 @@ export class SceneDoc {
     const next = { ...cameraProps(camera, (n) => n), ...given }
     if (next.far <= next.near) fail('far must be more than near')
     if (next.camera === cameraType(camera)) {
-      const r: Ran = { ids: [id], undo: keepCamera(camera), redo: () => setCamera(camera, given) }
+      const r: Ran = { ids: [id], undo: keepProps(camera), redo: () => setCamera(camera, given) }
       r.redo()
       return r
     }

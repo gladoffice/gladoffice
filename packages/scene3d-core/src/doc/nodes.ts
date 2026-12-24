@@ -185,15 +185,18 @@ export function setLight(light: Light, props: Partial<LightProps>) {
   if (props.penumbra !== undefined && spot.isSpotLight) spot.penumbra = props.penumbra
 }
 
-/** what puts the light's properties back as they are now, unrounded */
-export function keepLight(light: Light): () => void {
-  const { intensity, castShadow, distance, angle, penumbra } = light as SpotLight
-  const color = light.color.clone()
+const KEPT =
+  'intensity castShadow distance angle penumbra near far fov left right top bottom'.split(' ')
+/** what puts a light's or camera's properties back as they are now, unrounded */
+export function keepProps(o: Light | Camera): () => void {
+  const live = o as Object3D & Record<string, unknown> & Partial<Light & PerspectiveCamera>
+  const kept = Object.fromEntries(KEPT.filter((key) => key in o).map((key) => [key, live[key]]))
+  const color = live.color?.clone()
+  const data = { ...o.userData }
   return () => {
-    light.color.copy(color)
-    Object.assign(light, { intensity, castShadow })
-    if ('distance' in light) light.distance = distance
-    if ('angle' in light) Object.assign(light, { angle, penumbra })
+    Object.assign(o, kept, { userData: { ...data } })
+    if (color) live.color!.copy(color)
+    live.updateProjectionMatrix?.()
   }
 }
 
@@ -247,19 +250,6 @@ export function setCamera(camera: Camera, props: Partial<CameraProps>) {
     }
   }
   c.updateProjectionMatrix()
-}
-
-/** what puts the camera's properties back as they are now, unrounded */
-export function keepCamera(camera: Camera): () => void {
-  const { near, far, fov, left, right, top, bottom } = camera as PerspectiveCamera &
-    OrthographicCamera
-  const ortho = cameraType(camera) === 'orthographic'
-  const own = { near, far, ...(ortho ? { left, right, top, bottom } : { fov }) }
-  const data = { ...camera.userData }
-  return () => {
-    Object.assign(camera, own).userData = { ...data }
-    ;(camera as PerspectiveCamera).updateProjectionMatrix()
-  }
 }
 
 /** the camera's properties as shown, or with `round` given otherwise (the identity: exact) */
