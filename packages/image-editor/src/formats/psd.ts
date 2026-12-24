@@ -82,9 +82,7 @@ const blendsIf = (r: NonNullable<PsdLayer['blendingRanges']>) =>
   ].some((range) => range.join() !== '0,0,255,255')
 
 /** a mask's density under 100 % or a feather, which Photoshop applies as it draws */
-const softens = (m: NonNullable<PsdLayer['mask']>) =>
-  Math.min(m.userMaskDensity ?? 1, m.vectorMaskDensity ?? 1) < 1 ||
-  !!(m.userMaskFeather || m.vectorMaskFeather)
+const softens = (density = 1, feather = 0) => density < 1 || feather > 0
 
 /** our blend modes as PSD names them */
 const BLENDS: Record<BlendMode | 'passThrough', PsdBlend> = {
@@ -143,6 +141,8 @@ export function decodePsd(file: Uint8Array): {
   paper?: PaperId
   /** what the file holds that encodePsd cannot write back */
   loses: Loss[]
+  /** what encodePsd writes back as it was (`Layer.psdKept`), but no picture shows */
+  undrawn: Loss[]
 } {
   const psd = readPsd(file, { useImageData: true, skipThumbnail: true, skipLinkedFilesData: true })
   const { width, height } = psd
@@ -151,6 +151,7 @@ export function decodePsd(file: Uint8Array): {
   const textRecords = textsFromXmp(psd.imageResources?.xmpMetadata)
   const layers: LayerData[] = []
   const loses = new Set<Loss>()
+  const undrawn = new Set<Loss>()
   if ((psd.bitsPerChannel ?? 8) > 8) loses.add('bits')
   // CMYK, the one colour mode ag-psd reads whose colours RGB cannot hold
   if (psd.colorMode === 4) loses.add('cmyk')
@@ -168,19 +169,40 @@ export function decodePsd(file: Uint8Array): {
       if (effectsLost(layer.effects, !layer.children && !layer.adjustment)) loses.add('effects')
       if (layer.blendMode && !FROM_PSD.has(layer.blendMode)) loses.add('blends')
       if (layer.clipping) loses.add('masks')
-      if ((layer.fillOpacity ?? 1) < 1) loses.add('fill')
-      if (layer.blendingRanges && blendsIf(layer.blendingRanges)) loses.add('blendIf')
-      if (layer.mask && softens(layer.mask)) loses.add('maskEdges')
+      const kept: Pick<PsdLayer, 'fillOpacity' | 'blendingRanges'> = {}
+      if ((layer.fillOpacity ?? 1) < 1) {
+        kept.fillOpacity = layer.fillOpacity!
+        undrawn.add('fill')
+      }
+      if (layer.blendingRanges && blendsIf(layer.blendingRanges)) {
+        // a range for each channel of the file: only an RGB file's fit the RGB one we write
+        if (psd.colorMode === 3) kept.blendingRanges = layer.blendingRanges
+        ;(psd.colorMode === 3 ? undrawn : loses).add('blendIf')
+      }
       const data: LayerData = {
         name: layer.name ?? '',
         visible: !layer.hidden,
         opacity: layer.opacity ?? 1,
         pixels: blank(0, 0),
+        ...(Object.keys(kept).length ? { psdKept: kept } : {}),
       }
       if (parent !== undefined) data.parent = parent
       const blend = layer.blendMode && FROM_PSD.get(layer.blendMode)
       if (layer.mask?.imageData || layer.mask?.defaultColor !== undefined)
         data.mask = { visible: !layer.mask.disabled, pixels: placeMask(layer.mask, width, height) }
+      const edges: NonNullable<PsdLayer['mask']> = layer.mask ?? {}
+      const { userMaskDensity, userMaskFeather } = edges
+      if (softens(edges.vectorMaskDensity, edges.vectorMaskFeather)) loses.add('maskEdges')
+      if (softens(userMaskDensity, userMaskFeather)) {
+        // drawn from a vector mask, the mask's pixels have them already
+        if (data.mask && !edges.fromVectorData) {
+          data.mask.psdKept = {
+            ...(userMaskDensity !== undefined ? { userMaskDensity } : {}),
+            ...(userMaskFeather !== undefined ? { userMaskFeather } : {}),
+          }
+          undrawn.add('maskEdges')
+        } else loses.add('maskEdges')
+      }
       if (layer.id !== undefined && selected.has(layer.id)) data.active = true
       // Photoshop's lock all (Layer model › Lock)
       const lock = layer.protected
@@ -232,7 +254,14 @@ export function decodePsd(file: Uint8Array): {
     })
   if (!layers.some((l) => !l.kind)) throw new Error('the PSD has no pictures')
   const paper = paperFromXmp(psd.imageResources?.xmpMetadata)
-  return { width, height, layers, loses: [...loses], ...(paper ? { paper } : {}) }
+  return {
+    width,
+    height,
+    layers,
+    loses: [...loses],
+    undrawn: [...undrawn],
+    ...(paper ? { paper } : {}),
+  }
 }
 
 // ag-psd writes only a mask's red channel, while the editor reads grey times alpha (an eraser
@@ -281,6 +310,7 @@ export function encodePsd(
       hidden: !layer.visible,
       opacity: layer.opacity,
       id: i + 1,
+      ...layer.psdKept,
     })
     if (layer.active) selected = i + 1
     if (layer.locked) out.protected = { transparency: true, composite: true, position: true }
@@ -309,6 +339,7 @@ export function encodePsd(
         defaultColor: 0,
         disabled: !layer.mask.visible,
         imageData: psdMask(layer.mask.pixels),
+        ...layer.mask.psdKept,
       }
     const into =
       layer.parent !== undefined && known.has(layer.parent) ? groupOf(layer.parent).children! : root
