@@ -4,12 +4,13 @@
 // (docs/spec/editors/spreadsheet.md, Moved blocks).
 import { cellMover, moveFormula, type Area } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { moveOf, type RangeMove } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
-import type { StructuralJournalOp } from './edit-journal'
+import { shiftCellArea } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
+import { updateTableAdd, type StructuralJournalOp } from './edit-journal'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 import { targetAfter } from './moved-file-state'
 import { editChartRefs } from './workbook-ops'
 
-/** what a move did, for its Undo: the chart references it moved, the links it covered */
+/** what a move did, for its Undo: the chart references and tables it moved, the links it covered */
 interface Traces {
   readonly refs: ReadonlySet<string>
   readonly covered: readonly (() => void)[]
@@ -69,6 +70,14 @@ export function recordRangeMove(
     if (moved !== ref) refs.add(key)
     return moved
   })
+  // a table made in this session is written where it stands at the save
+  for (const table of state.editJournal.tableAdds) {
+    const area = shiftCellArea(table.area, [move])!
+    if (table.sheetId !== sheetId || same(area, table.area)) continue
+    if (undone && !undone.refs.has(table.name)) continue
+    refs.add(table.name)
+    updateTableAdd(state.editJournal, sheetId, table.name, { area })
+  }
   const covered: (() => void)[] = []
   // inserted or deleted rows give the journal a new map, so Undo looks it up again
   const moveKeys = <T>(current: () => Map<string, T> | undefined): void => {

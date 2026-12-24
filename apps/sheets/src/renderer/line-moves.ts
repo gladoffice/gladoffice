@@ -12,6 +12,7 @@ import {
   UniverInstanceType,
   type ICommandInfo,
   type IMutationInfo,
+  type Injector,
   type IRange,
   type Workbook,
   type Worksheet,
@@ -38,8 +39,19 @@ import {
 } from '@univerjs/data-validation'
 import { SheetDataValidationModel } from '@univerjs/sheets-data-validation'
 import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
-import { moveRule, type Move, type MoveAxis } from '@gladoffice/xlsx-gateway/glad/move-references'
+import {
+  AddSheetTableMutation,
+  DeleteSheetTableMutation,
+  TableManager,
+} from '@univerjs/preset-sheets-table'
+import {
+  moveRange,
+  moveRule,
+  type Move,
+  type MoveAxis,
+} from '@gladoffice/xlsx-gateway/glad/move-references'
 import { areaText } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
+import { areasOverlap } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
 import {
   CF_MUTATIONS,
   DEFINED_NAME_MUTATIONS,
@@ -284,6 +296,36 @@ function onlyDeletedNotes(undos: readonly IMutationInfo[], hidden: (row: number)
   }
 }
 
+/** Univer's tables stay where a dragged block left them; from another sheet the save writes the
+ *  cells, and its table stays. */
+function moveTables(injector: Injector, unitId: string, subUnitId: string, move?: Move | null) {
+  if (move?.kind !== 'block' || move.toSheet !== move.sheet || !injector.has(TableManager))
+    return []
+  const tables = injector.get(TableManager).getTablesBySubunitId(unitId, subUnitId)
+  return tables.map((table) => {
+    const { id: tableId, name, range, columns, options: more, filters } = table.toJSON()
+    const header = columns.map((column) => column.displayName)
+    const options = { ...more, columns, filters: filters.tableColumnFilterList }
+    const at = { unitId, subUnitId, tableId }
+    const from = areaText(range)
+    const to = moveRange(from, move.sheet, move) ?? from
+    const put = (range: IRange): IMutationInfo[] => [
+      { id: DeleteSheetTableMutation.id, params: at },
+      { id: AddSheetTableMutation.id, params: { ...at, name, header, range, options } },
+    ]
+    const area = parseRange(to)
+    return { area, redos: to === from ? [] : put(area), undos: to === from ? [] : put(range) }
+  })
+}
+
+/** Whether a dragged block would lay a table over another, which no file can hold. */
+export function laysTableOnTable(runtime: UniverRuntime, info: ICommandInfo, sheetId: string) {
+  const unitId = runtime.univerAPI.getActiveWorkbook()!.getId()
+  const move = moveOfCommand(info, sheetId, String)
+  const tables = moveTables(runtime.univer.__getInjector(), unitId, sheetId, move)
+  return tables.some((a, at) => tables.slice(at + 1).some((b) => areasOverlap(a.area, b.area)))
+}
+
 const isRule = ({ id }: IMutationInfo): boolean => CF_MUTATIONS.has(id) || DV_MUTATIONS.has(id)
 const isMark = (info: IMutationInfo): boolean =>
   isRule(info) ||
@@ -324,6 +366,8 @@ export function installLineMoves(runtime: UniverRuntime): { dispose(): void } {
     const validations =
       injector.has(SheetDataValidationModel) && injector.get(SheetDataValidationModel)
     for (const sheet of move ? sheets : []) {
+      if (sheet.getName() === move!.sheet)
+        moveTables(injector, unitId, sheet.getSheetId(), move).forEach(add)
       if (formats)
         add(
           moveFormats(formats, unitId, sheet, move!, (params) =>

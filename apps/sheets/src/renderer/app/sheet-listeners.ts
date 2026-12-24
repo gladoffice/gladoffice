@@ -21,12 +21,14 @@ import {
   pivotSourceSheetName,
 } from '../univer-state'
 import { recordRangeMove } from '../range-move'
+import { laysTableOnTable } from '../line-moves'
 import { renameChartRefsForSheet } from '../workbook-ops'
 import type { SheetsChrome } from '../../chrome/store.svelte'
 import {
   DOCS_NORMAL_EDITOR_UNIT_ID_KEY,
   DOCS_FORMULA_BAR_EDITOR_UNIT_ID_KEY,
   IUndoRedoService,
+  LocaleService,
   type IRange,
 } from '@univerjs/core'
 import { collectCellFormulaTexts, quadraticFormulaError } from '../formula-cost'
@@ -836,6 +838,12 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
       ) {
         event.cancel = true
         setMessage(t('appPivotSheetNoMove'))
+        return
+      }
+      if (event.id === MOVE_RANGE_COMMAND && laysTableOnTable(runtime, event, subUnitId ?? '')) {
+        event.cancel = true
+        const locale = runtime.univer.__getInjector().get(LocaleService)
+        setMessage(locale.t('sheets-table-ui.tableRangeWithOtherTableError'))
         return
       }
       if (

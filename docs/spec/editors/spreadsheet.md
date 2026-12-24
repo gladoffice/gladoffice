@@ -2789,12 +2789,16 @@ saves its drawing and undoes`;
   a validation or conditional format the block takes only a part of, that part goes along and
   the range is split (B3:B5 moved out of B2:B9 to F3 leaves `B2 F3:F5 B6:B9`), and the cells it
   covers lose theirs, as in Excel
-  (`takes along the part of a rule whose cells move, and drops the part a block covers`). The journal keeps the move as one `move-range`
+  (`takes along the part of a rule whose cells move, and drops the part a block covers`). A table
+  wholly inside goes along with its filter and its sort, also one made in the same session; of a
+  table the block takes only a part of nothing moves but the cells. A drag that would lay a table
+  over another is refused at once, and by the save. The journal keeps the move as one `move-range`
   operation in order with inserted and deleted rows, and an Undo takes it out again (a block
   dragged there and back by hand is two moves); the
   moved cells and formulas are cell edits. The save moves the links (a link the block
   covered goes), every reference of the chart parts and the names the editor cannot hold;
-  print areas, print titles, filters and page breaks stay where they were. Both sides ask the
+  print areas, print titles, the sheet's own filter in the file and page breaks stay where they
+  were. Both sides ask the
   same function (`move-references.ts`). A block moved to another sheet takes only its cells and
   formats along; its notes stay on the old sheet. Acceptance (`moved-block-save.test.ts`):
   `links and chart ranges of a moved block follow it on the screen and come back with Undo`,
@@ -2806,6 +2810,12 @@ saves its drawing and undoes`;
   `a moved block in the file takes along the chart ranges and names wholly inside it`;
   (`line-moves.test.ts`: such a move is no edit of the rules and notes)
   `a dragged block takes its rules and notes along in the file, and Undo leaves nothing to save`;
+  (`table-drag.test.ts`) `Undo and Redo take the table back and forth`,
+  `a part of a table leaves it where it is`,
+  `a table made in the same session goes along, and none lands on another`;
+  (`table-headers.test.ts`, a table on a dragged block)
+  `goes along with its filter and its sort, and keeps its columns`,
+  `is refused where another table stands`;
   (E2E, `sheets-notes.nightly.spec.ts`)
   `Sheets a moved block takes its conditional format, link and note along in the saved file`.
 - **Table headers.** A table's header cell and its column's name are one text in the file, or

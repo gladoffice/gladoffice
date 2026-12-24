@@ -325,9 +325,9 @@ describe('moveRange, moveRanges, moveRule and moveLocation', () => {
     expect(moveFormat(rule, S, block(area(20, 21, 1, 3), 4, 1))).toEqual([
       { ranges: 'B2:B3 B6:B9', formulas: ['B2>1'] },
     ])
-    expect(moveFormat({ ranges: 'A1:C9', formulas: [] }, S, block(area(4, 5, 2, 2), 4, 8))).toEqual([
-      { ranges: 'A1:C3 A4:B5 I4:I5 A6:C9', formulas: [] },
-    ])
+    expect(moveFormat({ ranges: 'A1:C9', formulas: [] }, S, block(area(4, 5, 2, 2), 4, 8))).toEqual(
+      [{ ranges: 'A1:C3 A4:B5 I4:I5 A6:C9', formulas: [] }],
+    )
     const cells: Move = {
       kind: 'insert-cells',
       axis: 'row',
