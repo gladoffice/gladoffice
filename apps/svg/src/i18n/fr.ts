@@ -260,6 +260,17 @@ export default {
   'timeline.loopHint':
     'Désactivé : le fichier enregistré est lu une fois puis s’arrête sur la dernière image',
   'timeline.autoKey': 'Image clé auto',
+  'curves.toggle': 'Courbes',
+  'curves.toggleHint':
+    'Afficher les images clés sous forme de courbes de valeurs pour ajuster leur interpolation',
+  'curves.empty':
+    'Sélectionnez un calque ou un os doté d’images clés numériques pour afficher ses courbes.',
+  'curves.legend': 'Courbes affichées',
+  'curves.graph': 'Courbes de valeurs',
+  'curves.axis': 'Axe des valeurs de {track}',
+  'curves.axisHint': 'Afficher les valeurs de cette courbe sur l’axe',
+  'curves.key': 'Image clé de {track} à {time}',
+  'curves.handle': 'Poignée d’interpolation {handle} de {track} après l’image clé à {time}',
   'timeline.autoKeyHint': 'Créer automatiquement des images clés quand une propriété animée change',
   'timeline.currentTimeDuration': 'Temps actuel et durée',
   'timeline.duration': 'Durée',

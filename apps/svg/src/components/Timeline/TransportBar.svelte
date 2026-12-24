@@ -63,6 +63,15 @@
       onclick={() => editor.timeline.setAutoKey(!autoKey)}
       ><Icon name="record" /><span>{t('timeline.autoKey')}</span></button
     >
+    <button
+      class={['curves-button', editor.timeline.curves && 'is-active']}
+      type="button"
+      aria-pressed={editor.timeline.curves}
+      title={t('curves.toggleHint')}
+      data-command="svg.timeline.curves"
+      onclick={() => (editor.timeline.curves = !editor.timeline.curves)}
+      ><span>{t('curves.toggle')}</span></button
+    >
   </div>
 
   <div class="timeline-transport-right">

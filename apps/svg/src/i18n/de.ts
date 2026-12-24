@@ -260,6 +260,16 @@ export default {
   'timeline.loopHint':
     'Aus: Die gespeicherte Datei wird einmal abgespielt und bleibt beim letzten Bild stehen',
   'timeline.autoKey': 'Auto-Keyframe',
+  'curves.toggle': 'Kurven',
+  'curves.toggleHint': 'Keyframes als Wertkurven anzeigen, um ihr Easing anzupassen',
+  'curves.empty':
+    'Wählen Sie eine Ebene oder einen Knochen mit numerischen Keyframes aus, um die zugehörigen Kurven anzuzeigen.',
+  'curves.legend': 'Angezeigte Kurven',
+  'curves.graph': 'Wertkurven',
+  'curves.axis': 'Wertachse für {track}',
+  'curves.axisHint': 'Die Werte dieser Kurve auf der Achse anzeigen',
+  'curves.key': 'Keyframe für {track} bei {time}',
+  'curves.handle': 'Easing-Griff {handle} für {track} nach dem Keyframe bei {time}',
   'timeline.autoKeyHint':
     'Änderungen an animierbaren Eigenschaften automatisch als Keyframe setzen',
   'timeline.currentTimeDuration': 'Aktuelle Zeit und Dauer',

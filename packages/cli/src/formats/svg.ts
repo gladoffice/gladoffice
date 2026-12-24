@@ -205,10 +205,12 @@ export function svgGuideText(group?: string): string {
     const properties: Record<string, JsonSchema> = {}
     for (const [key, field] of fields) {
       const type = JSON.stringify(field)
-      const first = shown.get(type)
+      const long = type.length > 200
+      // also inside another op's field: setKeys' keys hold the easing setEasing takes
+      const first = long && [...shown].find(([seen]) => seen.includes(type))?.[1]
       if (first) properties[key] = { type: `as in ${first}` }
       else {
-        if (type.length > 200) shown.set(type, entry.op)
+        if (long) shown.set(type, entry.op)
         properties[key] = field
       }
     }

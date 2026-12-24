@@ -31444,6 +31444,74 @@
         },
         "group": "document"
       },
+      "setEasing": {
+        "fields": {
+          "bone": {
+            "type": "string"
+          },
+          "easing": {
+            "anyOf": [
+              {
+                "enum": [
+                  "linear",
+                  "hold",
+                  "easeInQuad",
+                  "easeOutQuad",
+                  "easeInOutQuad",
+                  "easeInCubic",
+                  "easeOutCubic",
+                  "easeInOutCubic",
+                  "easeInBack",
+                  "easeOutBack",
+                  "easeInOutBack",
+                  "easeOutBounce",
+                  "easeOutElastic"
+                ]
+              },
+              {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "type": "array"
+              }
+            ],
+            "required": true
+          },
+          "node": {
+            "type": "string"
+          },
+          "property": {
+            "enum": [
+              "x",
+              "y",
+              "rotation",
+              "scaleX",
+              "scaleY",
+              "opacity",
+              "fillColor",
+              "strokeColor",
+              "strokeWidth",
+              "pathD",
+              "dashOffset",
+              "ikMix",
+              "ikBend"
+            ],
+            "required": true
+          },
+          "times": {
+            "items": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "minItems": 1,
+            "required": true,
+            "type": "array"
+          }
+        },
+        "group": "animate"
+      },
       "setHidden": {
         "fields": {
           "hidden": {

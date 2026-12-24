@@ -339,14 +339,18 @@ function numericValues(example: Record<string, unknown>): Record<string, unknown
 
 /**
  * The `Try:` for a key op naming a property a bone cannot take: setKeys on its rotation; an
- * op on existing keys (moveKey, removeKeys, removeTrack) on a bone property whose track has
+ * op on existing keys (moveKey, setEasing, removeKeys, removeTrack) on a bone property whose track has
  * the keys it names, or none when no such track exists.
  */
 function boneKeyExample(project: Project, op: Fields, bone: string): string {
   if (op.op === 'setKeys')
     return tryOp(numericValues(keyOpExample(op, { bone, property: 'rotation' })))
   const times =
-    op.op === 'moveKey' ? [op.time] : op.op === 'removeKeys' ? (op.times as unknown[]) : []
+    op.op === 'moveKey'
+      ? [op.time]
+      : op.op === 'removeKeys' || op.op === 'setEasing'
+        ? (op.times as unknown[])
+        : []
   const property = BONE_PROPERTIES.find((candidate) => {
     const track = trackOf(project, { boneId: bone }, candidate)
     return track && times.every((at) => track.keyframes.some((key) => key.time === at))
@@ -881,6 +885,12 @@ export const APPLY = {
         valid_range: [0, project.duration],
       })
     return MoveKeyframesCommand([key.id], to - key.time).apply(project)
+  },
+  setEasing(project, op) {
+    const target = keyTarget(project, op)
+    const prop = op.property as AnimatableProperty
+    const keys = (op.times as number[]).map((at) => keyAt(project, target, prop, at).id)
+    return SetKeyframeEasingCommand(keys, easingOf(op.easing)).apply(project)
   },
   removeKeys(project, op) {
     const target = keyTarget(project, op)

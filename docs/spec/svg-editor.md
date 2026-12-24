@@ -1424,6 +1424,42 @@ list`, tools/check-web-build).
   key's menu (Delete, Easing) as a right-click does. "No keyframes yet…" shows once, in the
   first layer row without keys. In Animate the shortcut hint (Space Play, `,` `.` Step
   frame) sits in the transport bar, not on the canvas.
+- **Curve editor** (owner, 2026-12-02; Beta): the transport bar's **Curves** button
+  (`svg.timeline.curves`, pressed while on; editor UI state, not saved) shows a graph in place
+  of the timeline's rows: the value of each number track of the selected layers and the
+  selected bone over the whole duration (else of the tracks with a selected key), overlaid,
+  each scaled to its own range with its easing's overshoot (a flat track ±1), in one of four
+  colours named in a legend; the playhead is a line. A **value axis** at the left shows round
+  ticks (1, 2 or 5 times a power of ten, about five) with grid lines for one track, in its
+  colour: the one clicked in the legend (its name pressed), else the one last dragged or
+  focused, else the first. Path data, colours and an IK bend have
+  no curve. Each segment is drawn through its own easing (a hold as a step); a linear, preset
+  or Bézier segment shows its two Bézier handles at the easing's points of the segment, hold,
+  bounce and elastic none (the Easing menu still sets those). **Drag** a handle: the segment
+  becomes a Bézier easing (x kept inside the segment, 0 to 1; y −1 to 2 of the value change, as
+  the easing editor; a flat segment keeps the handle's y). Drag a key: its value and its time, the time on whole frames inside the animation and never onto another key of its track (it stops at the last free frame); the value (opacity and IK mix 0 to 1, stroke width ≥ 0); the scale holds still during a drag. A drag is
+  one undo step. **Keys:** a key or handle takes focus (Tab); on a key ↑ ↓ change its value by a
+  hundredth of the track's range (Shift a tenth) and ← → move it a frame, never past 0 or the
+  duration nor onto another key; on a handle the arrows move it 0.01 (Shift 0.1); each press
+  is one undo step. **F** (the graph focused: a click on it, or a key or handle) frames the
+  selected keys, or every shown key when none is selected: the time window spans them with a
+  tenth more each side (at least 2.5 frames), and each track's range fits the keys drawn in it
+  and their neighbours; F again on the same keys shows the whole animation. Focusing or dragging a key selects it in the timeline, so Delete, copy and
+  paste work as there. The model is unchanged (the keys' `easing`); the agent's `setEasing`
+  (`node|bone, property, times, easing`) sets the same easing without the app (CLI `svg
+apply`, MCP `svg_apply`). The graph loads on first use, in the easing editor's chunk; the rows
+  stay until it is there. Acceptance
+  (`components/CurveEditor/CurveEditor.test.ts`): `shows the selected layer's number tracks
+overlaid, with keys and easing handles`, `with nothing selected it says how to show curves`,
+  `dragging a handle shapes the easing as a Bézier, in one undo step`, `dragging a key changes
+its value at its time, in the property's range`, `arrows nudge a key by a hundredth of its range
+or a frame, and a handle by 0.01`, `a hold, bounce or elastic segment has no handles`, `a scale
+holds the easing's overshoot, and a flat track is never zero high`, `a hold segment draws a
+step`, `a handle keeps its x inside the segment and its y in the easing range`, `dragging a key moves it in time on frames too, never onto another key`, `the axis shows the dragged or chosen track's values with round ticks`, `F frames the selected keys, and F again shows the whole animation`, `axis ticks are round values inside the range`, `a key lands on a frame inside the animation, never on another key`, `framing pads the keys, and a window fits the values of the keys it shows`;
+  (`agent/svg-ops.test.ts`) `animate: timing, keys with easing, moving and removing keys and
+tracks` (setEasing). E2E (written, to run at the next Chromium run,
+  `e2e/web/svg-curve-editor.spec.ts`): `the curve editor shapes a key's easing by dragging its
+handle, and undo takes it back`.
 
 ## Trace image
 

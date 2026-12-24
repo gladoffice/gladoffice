@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script module lang="ts">
   import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
-  import { EASING_PRESETS } from '../../engine/easing'
+  import { EASING_PRESETS, easingHandles } from '../../engine/easing'
 
   import type { Easing, EasingPresetName, Project, Vec2 } from '../../model/types'
   import { SetKeyframeEasingCommand } from '../../store/track-commands'
@@ -12,10 +12,10 @@
 
   type Handles = { p1: Vec2; p2: Vec2 }
 
-  function easingHandles(easing: Easing | undefined): Handles {
-    if (easing?.kind === 'bezier') return { p1: { ...easing.p1 }, p2: { ...easing.p2 } }
+  // bounce and elastic start from their presets' approximations, hold from the straight line
+  function handlesOf(easing: Easing | undefined): Handles {
     if (easing?.kind === 'preset') return EASING_PRESETS[easing.name]
-    return { p1: { x: 0.25, y: 0.25 }, p2: { x: 0.75, y: 0.75 } }
+    return (easing && easingHandles(easing)) ?? easingHandles({ kind: 'linear' })!
   }
 
   function graphPoint(point: Vec2): Vec2 {
@@ -65,7 +65,7 @@
   let dragging: 'p1' | 'p2' | null = null
   let mergeKey = ''
   // Writable: follows the stored easing, overridden while a handle moves.
-  let handles = $derived(easingHandles(selectedEasing(editor.document.project, keyframeIds)))
+  let handles = $derived(handlesOf(selectedEasing(editor.document.project, keyframeIds)))
   const points = $derived({ p1: graphPoint(handles.p1), p2: graphPoint(handles.p2) })
   const safeLeft = $derived(Math.max(8, Math.min(position.x, window.innerWidth - 304)))
   const safeTop = $derived(Math.max(48, Math.min(position.y, window.innerHeight - 530)))
@@ -87,7 +87,7 @@
     const command = SetKeyframeEasingCommand(keyframeIds, easing)
     command.mergeKey = commandMergeKey
     editor.document.execute(command)
-    handles = easingHandles(easing)
+    handles = handlesOf(easing)
   }
 
   function applyHandles(next: Handles) {

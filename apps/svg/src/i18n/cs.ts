@@ -257,6 +257,16 @@ export default {
   'timeline.loopHint':
     'Vypnuto: uložený soubor se přehraje jednou a zastaví se na posledním snímku',
   'timeline.autoKey': 'Automatické klíčování',
+  'curves.toggle': 'Křivky',
+  'curves.toggleHint': 'Zobrazit klíčové snímky jako křivky hodnot a nastavit jejich easing',
+  'curves.empty':
+    'Vyberte vrstvu nebo kost s číselnými klíčovými snímky, aby se zobrazily její křivky.',
+  'curves.legend': 'Zobrazené křivky',
+  'curves.graph': 'Křivky hodnot',
+  'curves.axis': 'Osa hodnot stopy {track}',
+  'curves.axisHint': 'Zobrazit hodnoty této křivky na ose',
+  'curves.key': '{track}: klíčový snímek v čase {time}',
+  'curves.handle': '{track}: úchyt easingu {handle} za klíčovým snímkem v čase {time}',
   'timeline.autoKeyHint': 'Automaticky vytvářet klíčové snímky při změně animovaných vlastností',
   'timeline.currentTimeDuration': 'Aktuální čas a trvání',
   'timeline.duration': 'Trvání',

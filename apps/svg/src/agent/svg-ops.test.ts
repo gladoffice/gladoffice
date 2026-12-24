@@ -477,6 +477,28 @@ describe('svg op catalog', () => {
       [0, '#ff0000'],
       [800, '#0000ff'],
     ])
+    // setEasing changes only the easing of the keys it names
+    const eased = run(project, [
+      {
+        op: 'setEasing',
+        node: 'ball',
+        property: 'y',
+        times: [0, 2000],
+        easing: [0.1, 0.5, 0.9, 0.5],
+      },
+    ]).tracks.find((track) => track.property === 'y')!
+    expect(eased.keyframes.map((key) => [key.time, key.value, key.easing])).toEqual([
+      [0, 100, { kind: 'bezier', p1: { x: 0.1, y: 0.5 }, p2: { x: 0.9, y: 0.5 } }],
+      [1000, 400, y.keyframes[1]!.easing],
+      [2000, 100, { kind: 'bezier', p1: { x: 0.1, y: 0.5 }, p2: { x: 0.9, y: 0.5 } }],
+    ])
+    expect(
+      applySvgOpsWith(project, [
+        { op: 'setEasing', node: 'ball', property: 'y', times: [500], easing: 'hold' },
+      ]),
+    ).toEqual({
+      failure: expect.objectContaining({ error: expect.stringContaining('no y key at 500 ms') }),
+    })
     project = run(project, [
       { op: 'removeKeys', node: 'ball', property: 'y', times: [1000] },
       { op: 'removeTrack', node: 'ball', property: 'fillColor' },

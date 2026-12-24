@@ -24,6 +24,7 @@
   import { coarsePointer } from '../../hooks/coarse-pointer'
   import { isEditableTarget } from '@gladoffice/ui/editable-target'
   import { letterKey } from '@gladoffice/ui/letter-key'
+  import { curveEditor } from '../../lazy-parts'
   import { boneEntries } from '../BonesPanel/tree'
   import Icon, { NODE_ICONS } from '../Icon.svelte'
   import {
@@ -150,6 +151,7 @@
 <script lang="ts">
   import { getEditor } from '../../store/editor.svelte'
   const editor = getEditor()
+  const CurveEditor = $derived(editor.timeline.curves ? curveEditor.need() : undefined)
   const { t } = editor
 
   function presetLabel(name: EasingPresetName): string {
@@ -693,8 +695,12 @@
     }}
   ></div>
   <TransportBar />
+  {#if CurveEditor}
+    <CurveEditor />
+  {/if}
   <div
     class="timeline-scroll"
+    style:display={CurveEditor ? 'none' : null}
     bind:this={scroll}
     onscroll={(event) => {
       scrollLeft = event.currentTarget.scrollLeft

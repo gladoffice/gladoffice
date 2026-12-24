@@ -258,6 +258,17 @@ export default {
   'timeline.loop': 'Pętla',
   'timeline.loopHint': 'Wyłączone: zapisany plik odtworzy się raz i zatrzyma na ostatniej klatce',
   'timeline.autoKey': 'Auto-klatki',
+  'curves.toggle': 'Krzywe',
+  'curves.toggleHint':
+    'Pokaż klatki kluczowe na krzywych wartości, aby ustawić wygładzanie animacji',
+  'curves.empty':
+    'Zaznacz warstwę lub kość z liczbowymi klatkami kluczowymi, aby zobaczyć jej krzywe.',
+  'curves.legend': 'Wyświetlane krzywe',
+  'curves.graph': 'Krzywe wartości',
+  'curves.axis': 'Oś wartości toru {track}',
+  'curves.axisHint': 'Pokaż wartości tej krzywej na osi',
+  'curves.key': '{track}: klatka kluczowa w czasie {time}',
+  'curves.handle': '{track}: uchwyt wygładzania {handle} po klatce kluczowej w czasie {time}',
   'timeline.autoKeyHint':
     'Automatycznie dodawaj klatki kluczowe przy zmianach animowanych właściwości',
   'timeline.currentTimeDuration': 'Bieżący czas i czas trwania',

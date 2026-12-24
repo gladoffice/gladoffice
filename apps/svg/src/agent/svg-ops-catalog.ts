@@ -700,6 +700,20 @@ export const OPS = {
     fields: { ...target, property, time, to: time },
     required: ['property', 'time', 'to'],
   },
+  setEasing: {
+    group: 'animate',
+    note: 'Set how existing keys move on to the next key, keeping their values (the curve editor’s handles)',
+    fields: {
+      ...target,
+      property,
+      times: { type: 'array', items: time, minItems: 1 },
+      easing,
+    },
+    required: ['property', 'times', 'easing'],
+    examples: [
+      '{"op":"setEasing","node":"ball","property":"y","times":[0],"easing":[0.2,0,0.4,1]}',
+    ],
+  },
   removeKeys: {
     group: 'animate',
     note: 'Remove keyframes at the given times',

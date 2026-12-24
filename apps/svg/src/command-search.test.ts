@@ -205,6 +205,7 @@ describe('command search', () => {
       'svg.shadow.toggle',
       'svg.stroke.toggle',
       'svg.timeline.autoKey',
+      'svg.timeline.curves',
       'svg.timeline.loop',
       'svg.timeline.play',
       'svg.timeline.start',

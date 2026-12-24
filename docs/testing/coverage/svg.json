@@ -3027,6 +3027,16 @@
       "status": "covered"
     },
     {
+      "id": "ai.svg_apply.setEasing",
+      "label": "setEasing",
+      "surface": "ai-op",
+      "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
+      "tests": [
+        "apps/svg/src/agent/svg-ops.test.ts › animate: timing, keys with easing, moving and removing keys and tracks"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "ai.svg_apply.removeTrack",
       "label": "removeTrack",
       "surface": "ai-op",

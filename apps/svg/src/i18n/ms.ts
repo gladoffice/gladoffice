@@ -257,6 +257,16 @@ export default {
   'timeline.loopHint':
     'Dimatikan: fail yang disimpan dimainkan sekali dan berhenti pada bingkai terakhir',
   'timeline.autoKey': 'Kunci auto',
+  'curves.toggle': 'Lengkung',
+  'curves.toggleHint': 'Tunjukkan bingkai kunci sebagai lengkung nilai untuk melaras pelicinan',
+  'curves.empty':
+    'Pilih lapisan atau tulang yang mempunyai bingkai kunci bernilai angka untuk melihat lengkungnya.',
+  'curves.legend': 'Lengkung yang ditunjukkan',
+  'curves.graph': 'Lengkung nilai',
+  'curves.axis': 'Paksi nilai {track}',
+  'curves.axisHint': 'Tunjukkan nilai lengkung ini pada paksi',
+  'curves.key': 'Bingkai kunci {track} pada {time}',
+  'curves.handle': 'Pemegang pelicinan {handle} bagi {track} selepas bingkai kunci pada {time}',
   'timeline.autoKeyHint': 'Kunci auto perubahan sifat teranimasi',
   'timeline.currentTimeDuration': 'Masa semasa dan tempoh',
   'timeline.duration': 'Tempoh',

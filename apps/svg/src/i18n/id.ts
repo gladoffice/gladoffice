@@ -256,6 +256,16 @@ export default {
   'timeline.loopHint':
     'Nonaktif: file yang disimpan diputar sekali lalu berhenti di frame terakhir',
   'timeline.autoKey': 'Auto-key',
+  'curves.toggle': 'Kurva',
+  'curves.toggleHint': 'Tampilkan keyframe sebagai kurva nilai untuk mengatur easing',
+  'curves.empty':
+    'Pilih lapisan atau tulang yang memiliki keyframe bernilai angka untuk melihat kurvanya.',
+  'curves.legend': 'Kurva yang ditampilkan',
+  'curves.graph': 'Kurva nilai',
+  'curves.axis': 'Sumbu nilai {track}',
+  'curves.axisHint': 'Tampilkan nilai kurva ini pada sumbu',
+  'curves.key': 'Keyframe {track} pada {time}',
+  'curves.handle': 'Pegangan easing {handle} untuk {track} setelah keyframe pada {time}',
   'timeline.autoKeyHint': 'Otomatis buat keyframe saat properti animasi diubah',
   'timeline.currentTimeDuration': 'Waktu saat ini dan durasi',
   'timeline.duration': 'Durasi',

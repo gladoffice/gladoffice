@@ -180,6 +180,13 @@ export function editorControlChunk(path: string): string | undefined {
     )
   )
     return 'settings'
+  // The SVG timeline's curve editor joins the easing editor's chunk (svg-editor.md, Curve editor).
+  if (
+    /\/apps\/svg\/src\/components\/(?:EasingEditor\/EasingEditor|CurveEditor\/CurveEditor)\.svelte(?:\?|$)/.test(
+      path,
+    )
+  )
+    return 'EasingEditor'
   // The canvas's right-click layer menu joins the Layers panel's chunk, which shows it too.
   if (
     /\/apps\/svg\/src\/components\/LayersPanel\/(?:LayersPanel|LayerContextMenu)\.svelte(?:\?|$)/.test(

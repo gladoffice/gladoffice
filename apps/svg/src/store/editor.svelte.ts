@@ -329,6 +329,8 @@ class TimelineState {
   /** A height the user dragged the timeline to, in px; null sizes it to its rows. */
   height = $state<number | null>(null)
   selectedKeyframeIds = $state.raw<string[]>([])
+  /** The curve editor shows in place of the rows (docs/spec/svg-editor.md, Curve editor). */
+  curves = $state(false)
   expandedNodeIds = $state.raw<NodeId[]>([])
 
   setAutoKey(enabled: boolean): void {

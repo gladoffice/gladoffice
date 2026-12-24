@@ -259,6 +259,16 @@ export default {
   'timeline.loopHint':
     'Disattivato: il file salvato viene riprodotto una volta e si ferma sull’ultimo fotogramma',
   'timeline.autoKey': 'Chiave auto',
+  'curves.toggle': 'Curve',
+  'curves.toggleHint': 'Mostra i fotogrammi chiave come curve di valori per regolare l’easing',
+  'curves.empty':
+    'Seleziona un livello o un osso con fotogrammi chiave numerici per visualizzarne le curve.',
+  'curves.legend': 'Curve visualizzate',
+  'curves.graph': 'Curve di valori',
+  'curves.axis': 'Asse dei valori di {track}',
+  'curves.axisHint': 'Mostra sull’asse i valori di questa curva',
+  'curves.key': 'Fotogramma chiave di {track} a {time}',
+  'curves.handle': 'Maniglia di easing {handle} di {track} dopo il fotogramma chiave a {time}',
   'timeline.autoKeyHint': 'Crea fotogrammi chiave automatici quando cambiano le proprietà animate',
   'timeline.currentTimeDuration': 'Tempo corrente e durata',
   'timeline.duration': 'Durata',

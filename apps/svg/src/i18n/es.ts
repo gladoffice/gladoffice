@@ -259,6 +259,17 @@ export default {
   'timeline.loopHint':
     'Desactivado: el archivo guardado se reproduce una vez y se detiene en el último fotograma',
   'timeline.autoKey': 'Clave automática',
+  'curves.toggle': 'Curvas',
+  'curves.toggleHint':
+    'Mostrar los fotogramas clave como curvas de valores para ajustar el suavizado',
+  'curves.empty':
+    'Selecciona una capa o un hueso con fotogramas clave numéricos para ver sus curvas.',
+  'curves.legend': 'Curvas visibles',
+  'curves.graph': 'Curvas de valores',
+  'curves.axis': 'Eje de valores de {track}',
+  'curves.axisHint': 'Mostrar los valores de esta curva en el eje',
+  'curves.key': 'Fotograma clave de {track} en {time}',
+  'curves.handle': 'Control de suavizado {handle} de {track} tras el fotograma clave en {time}',
   'timeline.autoKeyHint': 'Crear fotogramas clave automáticamente al cambiar propiedades animadas',
   'timeline.currentTimeDuration': 'Tiempo actual y duración',
   'timeline.duration': 'Duración',

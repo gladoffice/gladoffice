@@ -258,6 +258,16 @@ export default {
   'timeline.loopHint':
     'Uit: het opgeslagen bestand wordt één keer afgespeeld en stopt op het laatste frame',
   'timeline.autoKey': 'Auto-keyframe',
+  'curves.toggle': 'Curven',
+  'curves.toggleHint': 'Toon sleutelframes als waardecurven om hun easing aan te passen',
+  'curves.empty':
+    'Selecteer een laag of bot met numerieke sleutelframes om de curven ervan te bekijken.',
+  'curves.legend': 'Weergegeven curven',
+  'curves.graph': 'Waardecurven',
+  'curves.axis': 'Waardeas van {track}',
+  'curves.axisHint': 'De waarden van deze curve op de as tonen',
+  'curves.key': 'Sleutelframe van {track} op {time}',
+  'curves.handle': 'Easing-handgreep {handle} van {track} na het sleutelframe op {time}',
   'timeline.autoKeyHint':
     'Wijzigingen in geanimeerde eigenschappen automatisch als keyframe vastleggen',
   'timeline.currentTimeDuration': 'Huidig tijdstip en duur',
