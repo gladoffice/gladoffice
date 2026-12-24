@@ -545,6 +545,16 @@ export const imageOnUse =
   /\/packages\/image-editor\/src\/(?:(?:editor\/(?:long-actions|inert-except|modal-answer|on-use)|selection-shapes|frame-reach|key-sections|align-offset|shape\/drop-source|paste|cutout|stroke|brush\/(?:preview|choice|media|presets|begin|fields|bristles|grain|ink|random|wet))\.ts$|(?:formats\/PdfPage|brush\/(?:BrushSettings|AngleDial|PresetPicker|PresetButton))\.svelte(?:\?|$))/
 
 /**
+ * The image editor's pixel filters (`src/filters/<name>.ts`, 0.3 to 1.4 KB Brotli each) as ONE
+ * chunk, `image-filters`, loaded with the first filter chosen: 4.4 KB instead of 7.9 KB in 14
+ * chunks, as they compress together. Not `look.ts`, which imports the looks and through them
+ * these filters, nor `blur-background.ts`, which has a chunk with its command's parts, nor
+ * `blur.ts` and `def.ts`, which layer styles and the filter dialog import without a filter.
+ */
+export const imageFilters =
+  /\/packages\/image-editor\/src\/filters\/(?:add-noise|auto-enhance|emboss|film-grain|find-edges|gaussian-blur|high-pass|median|motion-blur|pixelate|reduce-noise|remove-scratches|unsharp-mask|vignette)\.ts$/
+
+/**
  * The image editor's late strings in one language (`late/locales/<lang>.ts`, loaded when a
  * late part first shows a word): a chunk per language, English left with its importer. Left to
  * Rollup, the other 20 joined the 287 KB Brotli chunk above (2026-12-12), so the first late

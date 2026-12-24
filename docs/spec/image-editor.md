@@ -4353,6 +4353,11 @@ with a permissive licence); load everything on use.
   Colorize, the shortcuts list and the command search move to `src/editor/on-use.ts` in the
   long actions' chunk, so the first open no longer carries the list of files each of them
   loads. No chunk is added.
+- **The pixel filters are one chunk** (2026-12-24): `image-filters` (`imageFilters`,
+  apps/web/config/shared-helpers.ts), loaded with the first filter chosen; 14 chunks of 0.3 to
+  1.4 KB each compress worse apart, 3.5 KB Brotli in all. Test:
+  `the pixel filters are one chunk, without what layer styles, looks or the dialog load alone`
+  (`apps/web/tests/shared-helpers.test.ts`).
 - The next feature added to the image editor first moves other code out to a later tier to make
   room: neither budget below is raised for it (owner decision, 2026-12-10, with the last raise).
 - The whole editor with every module loaded may reach 287,400 B Brotli (289 KiB + 200 B until
