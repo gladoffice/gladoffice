@@ -22,7 +22,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-ops     | `2490e20db8`    | open          |
 | pptx-render  | `2490e20db8`    | open          |
 | xlsx-gateway | `6f20ab6380`    | 5999          |
-| docx-engine  | `6f20ab6380`    | 3081          |
+| docx-engine  | `6f20ab6380`    | 3084          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has more than its number, or when a
@@ -258,7 +258,8 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
 - `src/blank.ts`, `src/doc-properties.ts`: three styles of our gallery, any page size, settings always
   written, our name as the application. Test: `tests/blank-template.test.ts`.
 - `src/chart.ts`: colours of the chart area and title, labels off, a workbook that inflates past the
-  limits. Tests: `tests/chart-insert.test.ts`, `tests/chart-workbook-bomb.test.ts`.
+  limits, a chart of the 2014 extension marked as shown only. Tests: `tests/chart-insert.test.ts`,
+  `tests/chart-workbook-bomb.test.ts`, `apps/docs/tests/ai-chart-tools.test.ts`.
 - `src/parse-block-passes.ts`: the order of a drawing at the base. Test: `tests/drawing-shapes-fidelity.test.ts`.
 - `src/parse-drawing-geometry.ts`, `src/parse-vml.ts`, `src/watermark.ts`: line strokes, and WordArt
   as painted. Tests: `tests/drawing-shapes-fidelity.test.ts`, `tests/watermark-paint.test.ts`.

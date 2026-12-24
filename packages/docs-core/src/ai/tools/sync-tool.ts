@@ -354,6 +354,11 @@ export function executeSyncTool(
           t('aiSumEditChart'),
           `block ${idx} is not a chart (or the chart has no editable data cache)`,
         )
+      if (display.displayOnly)
+        return fail(
+          t('aiSumEditChart'),
+          `block ${idx} is a ${display.layout ?? 'newer'} chart of the file: this chart type is shown only, and new data could not be saved in it; change it in Word`,
+        )
       const isNative = display.partPath !== '' // native chart part from docx: data-point structure is immutable
       const next: ChartDisplay = {
         ...display,

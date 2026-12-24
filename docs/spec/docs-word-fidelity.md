@@ -492,6 +492,10 @@ paragraph's earlier lines`
   a line below it).
 - The chart-space fill (`c:chartSpace/c:spPr` solid fill, theme colours and `lumMod`/`lumOff`
   applied) fills the chart area, and the title takes its text colour.
+- A chart of the 2014 extension read from a file (waterfall, funnel, treemap, sunburst, box and
+  whisker, histogram, Pareto, map) is shown only: the save cannot write new data into its part,
+  so a double-click opens nothing to edit and `edit_chart` refuses with the reason. One just
+  inserted can be edited until the document is opened again.
 
 Not yet: 3-D charts (`c:bar3DChart`, `c:view3D`) draw as 2-D; a lone anchored chart without
 text keeps its flow place; series and axis text colours inside the plot.
@@ -506,6 +510,8 @@ paragraph text floats to its column side`, `an inline chart is left-aligned unle
 paragraph is centred or right-aligned`, `a chart draws its chart-space fill and title colour`
 - `apps/docs/tests/chart-caption-render.test.ts`: `text before an inline chart stays on the
 chart's line, before the plot`
+- `apps/docs/tests/ai-chart-tools.test.ts`: `a chart of the 2014 extension in the file offers no
+data to edit, and edit_chart says why`
 
 ## 9. Multi-column sections, floating tables and table rows
 
