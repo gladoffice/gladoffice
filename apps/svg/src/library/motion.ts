@@ -351,6 +351,25 @@ function travelSpeed(
   return duration > 0 ? distance / duration : 0
 }
 
+/**
+ * Each frame's drop: the largest of the frames' `need`s, each fading to nothing `width` ms
+ * away, never below 0. `times` are in order, so only the frames within the width are
+ * weighed, a window moved along them: a long loop is not weighed against every frame at
+ * every frame (Codex svg-blend2-r1, P2).
+ */
+export function spreadDrops(need: readonly number[], times: readonly number[], width: number) {
+  let from = 0
+  let to = 0
+  return times.map((time) => {
+    while (times[from] <= time - width) from += 1
+    while (to < times.length && times[to] < time + width) to += 1
+    let most = 0
+    for (let j = from; j < to; j += 1)
+      most = Math.max(most, need[j] * (1 - Math.abs(times[j] - time) / width))
+    return most
+  })
+}
+
 /** An extra bone on the root named for a ball or wheel rolls with the travel (spec, section 6). */
 const ROLLS = /(^|-)(ball|wheels?)(-|$)/
 
@@ -456,12 +475,20 @@ export function applyMotion(
           fixed[i] = { x: x - now[i].point.x, y: s.ground - now[i].point.y }
         }
       }
+      // the planted frames on either side of each frame, in two passes: a long stretch
+      // without a plant is not searched again from every frame in it
+      const next: number[] = []
+      for (let i = fixed.length - 1, at = fixed.length; i >= 0; i -= 1) {
+        next[i] = at
+        if (fixed[i]) at = i
+      }
+      let before = -1
       const result = fixed.map((value, i) => {
-        if (value) return value
-        let before = i - 1
-        while (before >= 0 && !fixed[before]) before -= 1
-        let after = i + 1
-        while (after < fixed.length && !fixed[after]) after += 1
+        if (value) {
+          before = i
+          return value
+        }
+        const after = next[i]
         const a = before >= 0 ? fixed[before]! : null
         const b = after < fixed.length ? fixed[after]! : null
         if (!a || !b) return a ?? b ?? { x: 0, y: 0 }
@@ -509,9 +536,7 @@ export function applyMotion(
     if (Math.max(...need) < 0.25) break
     // spread to the neighbouring frames, so the body eases down and up again
     const width = Math.max(step, 0.15 * motion.duration)
-    const extra = allTimes.map((time) =>
-      Math.max(0, ...need.map((n, j) => n * (1 - Math.abs(allTimes[j] - time) / width))),
-    )
+    const extra = spreadDrops(need, allTimes, width)
     frames = frames.map((frame, i) =>
       extra[i] > 0 ? frameAt(frame.time, frame.drop + extra[i]) : frame,
     )

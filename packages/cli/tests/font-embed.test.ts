@@ -147,6 +147,21 @@ describe('--embed-fonts', () => {
     const face = readDocxFontEmbedding(out.bytes).stored.find((f) => f.family === 'Noto Sans TC')
     expect(new TextDecoder().decode(face?.bytes.subarray(FACE.length))).toBe('中文')
   })
+
+  it("a docx's one walk of the runs gives the faces' characters and the writer's charsets", async () => {
+    const zip = await JSZip.loadAsync(readFileSync(DOCX))
+    const document = await zip.file('word/document.xml')!.async('string')
+    zip.file(
+      'word/document.xml',
+      document.replace(
+        '</w:body>',
+        '<w:p><w:r><w:rPr><w:rFonts w:eastAsia="Noto Sans JP"/></w:rPr><w:t>かな</w:t></w:r></w:p></w:body>',
+      ),
+    )
+    const file = await readFileFonts(await zip.generateAsync({ type: 'uint8array' }), 'docx')
+    expect(file.uses.map((use) => use.family)).toContain('Noto Sans JP')
+    expect(file.charsets?.get('noto sans jp')).toBe('80')
+  })
 })
 
 describe('fonts in reads', () => {
