@@ -1118,8 +1118,11 @@ export class World {
         const { hostId, label } = tab.link
         const host = process.open().find(({ id }) => id === hostId)
         const part = host && process.editors.get(host)?.parts.find((each) => each.label === label)
-        // an outside tool's save made its own file the tab's
-        if (part && !tab.dirty && !tab.outside && !same(part.words, doc.words))
+        // what an outside tool saved is in its own file, not in the document
+        const elsewhere = [...this.disk].some(
+          ([name, held]) => name.startsWith('agent') && same(docOf(held).words, doc.words),
+        )
+        if (part && !tab.dirty && !elsewhere && !same(part.words, doc.words))
           this.fault('the dot says saved, but the document holds another picture than its tab')
         continue
       }
