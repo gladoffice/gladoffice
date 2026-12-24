@@ -1,12 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-// docs/spec/editors/spreadsheet.md, Filters: what a file's filter says beside the criteria the
-// grid shows (date groups, top 10, colours, icons, hidden buttons, the sort) outlasts a change
-// of another column's filter.
+// docs/spec/editors/spreadsheet.md, Filters: a criterion of the file the grid has no form for
+// (date groups, top 10, colours, icons) stays with its column until the person sets or clears it.
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { afterAll, afterEach, expect, it } from 'vitest'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { applyFilterCriteria } from '../src/renderer/univer-sync/filters'
-import { applyRowProperties } from '../src/renderer/univer-sync/row-properties'
 import { editWorkbook, madeWorkbook } from './helpers/edit-workbook'
 import { InProcessWorker } from './helpers/in-process-worker'
 
@@ -36,12 +34,17 @@ const hiding = (bytes: Uint8Array, ...rows: number[]) => {
   return zipSync({ ...files, [SHEET]: strToU8(xml) })
 }
 const open = async (inside: string, ...hidden: number[]) => {
-  f = await editWorkbook(client, hiding(madeWorkbook(filter(inside)), ...hidden))
-  const rows = hidden.map((row) => ({ row: row - 1, hidden: true }))
-  applyRowProperties(f.runtime, f.worksheet, f.state, 'data', rows)
+  const bytes = hiding(madeWorkbook(filter(inside)), ...hidden)
+  f = await editWorkbook(client, bytes, 0, { rows: true })
 }
+const clearAll = () => f.command('sheet.command.clear-filter-criteria')
+const undo = () => f.command('univer.command.undo')
 const only = (column: string, ...shown: number[]) =>
   applyFilterCriteria(f.worksheet, column, { values: shown.map(String) })
+const onScreen = () =>
+  Array.from({ length: 10 }, (_, row) => row + 1).filter(
+    (row) => !f.worksheet.getSheet().getRowVisible(row - 1),
+  )
 const saved = async () => {
   const { parts } = await f.saved()
   const xml = parts[SHEET]!
@@ -69,16 +72,45 @@ it('the rows a date group hides stay hidden in the file as on the screen', async
   expect((await saved()).hidden).toEqual([2, 3, 6, 7, 8, 9, 10])
 })
 
-it('a criterion set on the column of a date group takes its place', async () => {
-  await open(DATES + TOP)
+it('a criterion set on the column of a date group takes its place and shows its rows', async () => {
+  await open(DATES, 2, 3)
   only('A', 20)
-  expect((await saved()).filter).toBe(filter(values(0, 20) + TOP))
+  expect(await saved()).toEqual({
+    filter: filter(values(0, 20)),
+    hidden: [3, 4, 5, 6, 7, 8, 9, 10],
+  })
+  applyFilterCriteria(f.worksheet, 'A', null)
+  expect(await saved()).toEqual({ filter: '<autoFilter ref="A1:D10"/>', hidden: [] })
+})
+
+it('all criteria cleared are gone with the rows they hid, and Undo brings both back', async () => {
+  await open(DATES + TOP + SORT, 3, 4)
+  await clearAll()
+  expect(onScreen()).toEqual([])
+  expect(await saved()).toEqual({ filter: filter(SORT), hidden: [] })
+  await undo()
+  expect(onScreen()).toEqual([3, 4])
+  expect(await saved()).toEqual({ filter: filter(DATES + TOP + SORT), hidden: [3, 4] })
+})
+
+it('another column cleared leaves the date group and its rows', async () => {
+  await open(DATES + values(1, 21), 3, 4)
+  applyFilterCriteria(f.worksheet, 'B', null)
+  expect(await saved()).toEqual({ filter: filter(DATES), hidden: [3, 4] })
 })
 
 it('a filter taken off goes with all its criteria', async () => {
-  await open(DATES + values(1, 21), 3, 4)
+  await open(DATES, 3, 4)
   f.worksheet.getFilter()!.remove()
+  expect(onScreen()).toEqual([])
   expect(await saved()).toMatchObject({ filter: undefined, hidden: [] })
+})
+
+it('a filter taken off and set again over the same cells starts without the old criteria', async () => {
+  await open(DATES + TOP + SORT, 3, 4)
+  f.worksheet.getFilter()!.remove()
+  f.worksheet.getRange('A1:D10').createFilter()
+  expect(await saved()).toEqual({ filter: filter(SORT), hidden: [] })
 })
 
 it('a filter set over other cells starts without the old criteria', async () => {
@@ -103,7 +135,7 @@ it('a hidden button of a column stays hidden, filtered or not', async () => {
   only('B', 21)
   expect((await saved()).filter).toBe(
     filter(
-      '<filterColumn colId="0" hiddenButton="1"/><filterColumn colId="1" hiddenButton="1"><filters><filter val="21"/></filters></filterColumn>',
+      '<filterColumn colId="0" hiddenButton="1"></filterColumn><filterColumn colId="1" hiddenButton="1"><filters><filter val="21"/></filters></filterColumn>',
     ),
   )
 })

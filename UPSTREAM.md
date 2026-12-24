@@ -201,8 +201,8 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   (`src/gateway/xlsx-filter.ts`), the dimension and `src/gateway/xlsx-sparkline.ts`: a new element is
   placed by `src/glad/sheet-children.ts`, not before the first tag of a list found anywhere in the text;
   `src/gateway/xlsx-table-add.ts` asks it for the sheet's own filter. Test: `tests/sheet-children.test.ts`.
-- `src/gateway/xlsx-filter.ts`: a filter written from the editor keeps what the grid does not show
-  (`src/glad/filter-parts.ts`). Test: `apps/sheets/tests/filter-kept-criteria.test.ts`.
+- `src/gateway/xlsx-filter.ts`: a filter written over the same cells keeps the sort and the hidden
+  buttons (`src/glad/filter-parts.ts`), and a column can say its criterion as the file does. Test: `apps/sheets/tests/filter-kept-criteria.test.ts`.
 - `src/gateway/xlsx-gateway.ts`, `src/gateway/xlsx-structure.ts`: a written header cell renames its
   table column and the formulas that name it (`src/glad/table-headers.ts`). Test:
   `tests/table-headers.test.ts`.
@@ -250,6 +250,8 @@ are `src/glad/*_tests.rs`; "reader tests" below means `src/glad/reader_tests.rs`
   string share its text and runs; fields for chart sheets and for the average rules. Reader tests.
 - `src/workbook.rs`: a shared string is cut to Excel's limit and its runs spell its text
   (`src/glad/shared_text.rs`); only the names the save cannot copy block a sheet's copy. Reader tests.
+- `src/worksheet.rs`, `src/lib.rs`, `src/types.rs`: the filter criteria the grid has no form for, as the
+  file writes them (`src/glad/file_criteria.rs`). Reader tests.
 - `src/worksheet.rs`: page breaks of a saved custom view are not the sheet's; an empty logical value is
   none; ISO dates; the average rules' attributes; `#`, `@` and LET names as Excel shows them
   (`src/glad/display_forms.rs`). Reader tests.

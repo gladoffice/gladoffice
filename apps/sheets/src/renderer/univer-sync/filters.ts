@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { type IRange, BooleanNumber, RANGE_TYPE } from '@univerjs/core'
+import { type IRange, BooleanNumber, extractPureTextFromCell, RANGE_TYPE } from '@univerjs/core'
 import type { IFilterColumn } from '@univerjs/preset-sheets-filter'
 import { SheetsFilterService, type CustomFilterOperator } from '@univerjs/sheets-filter'
 import { columnIndex, columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
@@ -19,6 +19,41 @@ import {
   journalSuppression,
 } from '../univer-state'
 import { forEachRowRun } from './row-properties'
+
+/// `file` is a criterion the grid has no form for, as the file writes it: it stays with its
+/// column, through Undo and moved columns too, until another one takes its place.
+type FilterColumn = IFilterColumn & { file?: string }
+
+const filterModelOf = (runtime: UniverRuntime, worksheet: UniverWorksheet) =>
+  runtime.univer
+    .__getInjector()
+    .get(SheetsFilterService)
+    .getFilterModel(worksheet.getSheet().getUnitId(), worksheet.getSheetId())
+
+/// The file's own criteria let through the values their columns show in the rows it leaves
+/// visible, learned from each block of cells as it comes.
+export function learnFileCriteria(
+  runtime: UniverRuntime,
+  worksheet: UniverWorksheet,
+  loaded: Omit<IRange, 'rangeType'>,
+): void {
+  const model = filterModelOf(runtime, worksheet)
+  for (const [col, column] of model?.getAllFilterColumns() ?? []) {
+    const criteria = column.getColumnData() as FilterColumn
+    if (criteria.file === undefined || col < loaded.startColumn || col > loaded.endColumn) continue
+    const { startRow, endRow } = model!.getRange()
+    const texts = new Set(criteria.filters?.filters)
+    for (
+      let row = Math.max(startRow + 1, loaded.startRow);
+      row <= Math.min(endRow, loaded.endRow);
+      row += 1
+    )
+      if (!model!.isRowFiltered(row))
+        texts.add(extractPureTextFromCell(worksheet.getSheet().getCell(row, col)))
+    const blank = texts.has('') ? { blank: true as const } : {}
+    model!.setCriteria(col, { ...criteria, filters: { ...blank, filters: [...texts] } }, false)
+  }
+}
 
 export function applySheetFilter(
   runtime: UniverRuntime,
@@ -83,17 +118,14 @@ function restoreFilterCriteria(
 ): void {
   const unitId = worksheet.getSheet().getUnitId()
   const subUnitId = worksheet.getSheetId()
-  const filterModel = runtime.univer
-    .__getInjector()
-    .get(SheetsFilterService)
-    .getFilterModel(unitId, subUnitId)
+  const filterModel = filterModelOf(runtime, worksheet)
   if (!filterModel) return
   for (const column of autoFilterColumns) {
     // The wire colId is the OOXML offset; the model keys columns absolutely.
     const col = range.startColumn + column.colId
     if (col > range.endColumn) continue
     const filters: IFilterColumn['filters'] =
-      column.values !== undefined || column.blank
+      column.file !== undefined || column.values !== undefined || column.blank
         ? {
             ...(column.blank ? { blank: true as const } : {}),
             ...(column.values === undefined ? {} : { filters: [...column.values] }),
@@ -117,8 +149,9 @@ function restoreFilterCriteria(
       }
     }
     if (!filters && !customFilters) continue
-    const criteria: IFilterColumn = {
+    const criteria: FilterColumn = {
       colId: col,
+      ...(column.file === undefined ? {} : { file: column.file }),
       ...(filters === undefined ? {} : { filters }),
       ...(customFilters === undefined ? {} : { customFilters }),
     }
@@ -257,8 +290,12 @@ export function collectFilterStates(
     }
     const columns: NonNullable<WorkbookFilterState['filter']>['columns'] = []
     for (let column = range.startColumn; column <= range.endColumn; column += 1) {
-      const criteria = filter.getColumnFilterCriteria(column)
+      const criteria = filter.getColumnFilterCriteria(column) as FilterColumn | null
       if (!criteria) continue
+      if (criteria.file !== undefined) {
+        columns.push({ colId: column - range.startColumn, file: criteria.file })
+        continue
+      }
       if (criteria.colorFilters) {
         throw new Error(t('appColorFiltersUnsaveable'))
       }
@@ -288,7 +325,7 @@ export function collectFilterStates(
           endColumn: Math.max(range.endColumn, origin.range.endColumn),
         }
       : range
-    // rows hidden by a criterion the grid does not show are hidden on the screen all the same
+    // a row hidden by hand is not the filter's to show
     const hidden = new Set(filter.getFilteredOutRows())
     for (let row = range.startRow + 1; row <= range.endRow; row += 1)
       if (!worksheet.getSheet().getRowRawVisible(row)) hidden.add(row)

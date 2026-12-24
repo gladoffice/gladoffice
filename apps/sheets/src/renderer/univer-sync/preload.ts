@@ -225,7 +225,7 @@ async function preloadEntireWorkbookInner(
       } else {
         trackPreIndexMeasuredRows(sheetKey, qualifying)
       }
-      await installDecorations(runtime, worksheet, state, sheetId, result)
+      await installDecorations(runtime, worksheet, state, sheetId, result, screenRange)
       if (result.indexingComplete) captureSheetFileState(state, sheetId, result)
     }
     const finalOps = state.editJournal.structuralOps.get(sheet.id) ?? []

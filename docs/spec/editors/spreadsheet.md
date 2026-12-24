@@ -937,8 +937,9 @@ notice`, `names at most eight cells, then how many more`; E2E
     `print-html.ts` page.
   - Insert › Screenshot through the browser's screen capture.
   - First step (done): xlsm opens and saves as xlsm; xls, xlsb and ods open
-    as new xlsx copies (the engine's calamine converter: values, formulas and date
-    formats), so the first save asks where and the original stays as it is. `.csv`
+    as new xlsx copies (the engine's own converter: values, formulas and date formats; of
+    an xls also its cell formats, column widths, row heights, merged cells and pictures, of
+    an ods the same without pictures, with the page's margins, header and footer), so the first save asks where and the original stays as it is. `.csv`
     opens in Sheets, not Code & Text. (Where the
     office converter writes them, xls and ods now open as themselves; below.)
   - Acceptance: `xls opens as a converted workbook that saves as xlsx`,
@@ -1055,7 +1056,7 @@ a delimited warning` and the same for conditional formatting, a validation rule 
       screen does not cover the box. Cancel fails the opening with "The workbook
       conversion was cancelled." in the interface language. Where the converter cannot
       run (not deployed, the page not cross-origin isolated) the file opens through the
-      engine's calamine converter as before (values, formulas, date formats) as a new
+      engine's own converter (what it carries: above, First step) as a new
       xlsx copy, without an error, and `.xls` and `.ods` are not offered for saving. A
       converter that is only not downloaded yet, with no connection, fails the opening and
       says so (architecture.md, The converter): bare values would lose the formatting without
@@ -1341,8 +1342,7 @@ MiB and decodes the whole file with it` (`csv-import.test.ts`); unit
       `xls_formulas_with_unknown_functions_or_references_past_iv65536_are_dropped`;
       `apps/sheets/tests/bridge-engine.test.ts`: `an imported ods keeps its formulas in
 Excel syntax, and they recalculate`. Left for Beta: xls formulas calamine does not
-      expose at all (most of them; values only), and ods number formats beyond dates
-      and times.
+      expose at all (most of them; values only).
     - A chart sheet (`xl/chartsheets/`) opens as a tab showing its chart, marked
       `chartSheet` in the sheet metadata. It has no cells: the grid refuses to edit
       one ("This is a chart sheet — its cells cannot be edited."), the save plan refuses
@@ -2739,13 +2739,17 @@ saves its drawing and undoes`;
   `a thread and its replies follow the cell of its note`,
   `notes that only moved keep their fonts, their box and that they are shown`,
   `a removed note goes with its box and leaves the other one as it was`.
-- **Filters.** The grid shows a filter's values and conditions. What a file's filter says beside
-  them stays when another column's filter changes: date groups, top 10, dynamic, colour and icon
-  criteria, hidden buttons and the sort (`keepFilterParts`). A criterion set on such a column takes
-  its place, and a filter taken off goes with all of them. A row the screen shows hidden is hidden
-  in the saved file too. When such a criterion and shown values hide rows together, a change of the
-  values shows them all until Excel applies the filter again. A table's filter cannot be changed in
-  the editor. Acceptance: `filter-kept-criteria.test.ts`.
+- **Filters.** The grid shows a filter's values and conditions. A criterion of the file it has no
+  form for (date groups, top 10, dynamic, colour and icon ones) stays in the grid's filter as the file
+  writes it, with its column. Setting or clearing that column's filter, clearing the whole filter or
+  taking it off removes it, and Undo brings it back; until then every save writes it. In the grid it
+  lets through the values its column shows in the rows the file leaves visible, so after a change a
+  colour or icon criterion treats two equal values alike until Excel applies the filter again. Rows a
+  filter hides show again once none of its criteria hides them, on the screen and in the file. The
+  sort and the hidden buttons are kept by the save, while a filter covers the same cells
+  (`keepFilterParts`): one taken off and set again over the same cells has them back, though neither
+  hides a row. A table's filter cannot be changed in the editor. Acceptance:
+  `filter-kept-criteria.test.ts`; Rust: `a_filters_unshown_criteria_come_as_the_file_writes_them`.
 - **What moves with rows and columns.** A conditional format, validation, note, filter or
   name of the file stays the file's until the user edits it: rows or columns inserted, deleted
   or dragged are no edit of it. The save moves the file's own (its formulas, Excel 2010 rules,

@@ -1,9 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { parseRange } from '../domain/cell-address'
-
 const COLUMN = /<filterColumn\b([^>]*?)(?:\/>|>([\s\S]*?)<\/filterColumn>)/g
-/** The criteria the grid shows: values and conditions. */
-const SHOWN = /<\/?(?:filters?|customFilters?)\b[^>]*>/g
 
 const columnsOf = (filter: string) =>
   Array.from(filter.matchAll(COLUMN), ([, attributes = '', criteria = '']) => ({
@@ -11,30 +7,24 @@ const columnsOf = (filter: string) =>
     attributes: attributes.trimEnd(),
     criteria,
   }))
-const refOf = (filter: string) => /\bref="([^"]*)"/.exec(filter)?.[1] ?? ''
+const refOf = (filter: string) => /\bref="([^"]*)"/.exec(filter)?.[1]
 
-/** The filter `written` from the grid with what the file's own one says beside it: date groups,
- *  top 10, colours and icons of the columns it leaves alone, hidden buttons and the sort. */
+/** The filter `written` with the hidden buttons and the sort of the file's own one over the
+ *  same cells: no grid or command here holds either, and neither hides a row. */
 export function keepFilterParts(file: string, written: string): string {
-  const [was, now] = [refOf(file), refOf(written)]
-  if (was.split(':')[0] !== now.split(':')[0]) return written
-  const { startColumn, endColumn } = parseRange(now)
-  const columns = new Map(columnsOf(written).map((column) => [column.id, column]))
-  for (const { id, attributes, criteria } of columnsOf(file)) {
-    const kept = criteria.replace(SHOWN, '').trim() === '' ? '' : criteria
-    const own = columns.get(id)?.criteria ?? kept
-    if (id <= endColumn - startColumn && (own || attributes.includes('Button=')))
-      columns.set(id, { id, attributes, criteria: own })
-  }
+  if (refOf(file) !== refOf(written)) return written
+  const buttons = columnsOf(file).filter(({ attributes }) => attributes.includes('Button='))
+  const rest = (/^<[^>]*[^/]>([\s\S]*)<\//.exec(file)?.[1] ?? '').replace(COLUMN, '')
+  if (buttons.length === 0 && rest === '') return written
+  const columns = new Map(buttons.map((column) => [column.id, { ...column, criteria: '' }]))
+  for (const column of columnsOf(written))
+    columns.set(column.id, {
+      ...column,
+      attributes: columns.get(column.id)?.attributes ?? column.attributes,
+    })
   const inside = [...columns.values()]
     .sort((left, right) => left.id - right.id)
-    .map(({ attributes, criteria }) =>
-      criteria
-        ? `<filterColumn${attributes}>${criteria}</filterColumn>`
-        : `<filterColumn${attributes}/>`,
-    )
+    .map(({ attributes, criteria }) => `<filterColumn${attributes}>${criteria}</filterColumn>`)
     .join('')
-  const rest =
-    was === now ? (/^<[^>]*[^/]>([\s\S]*)<\//.exec(file)?.[1] ?? '').replace(COLUMN, '') : ''
-  return `<autoFilter ref="${now}">${inside}${rest}</autoFilter>`
+  return `<autoFilter ref="${refOf(written)}">${inside}${rest}</autoFilter>`
 }

@@ -145,7 +145,6 @@ export async function planWorkbookChanges(
     filter: state.filter,
     hiddenRows: state.hiddenRows,
     visibilityRange: state.visibilityRange,
-    keepsFileParts: true,
   }))
   const linksBySheet = new Map<string, { row: number; column: number; target: string | null }[]>()
   for (const link of request.hyperlinkEdits) {

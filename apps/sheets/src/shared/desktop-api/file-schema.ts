@@ -106,6 +106,8 @@ export const filterColumnStateSchema = z
   .object({
     /// 0-based offset from the filter range's first column, per OOXML.
     colId: z.number().int().nonnegative().max(16_383),
+    /// What the file's <filterColumn> says when the grid has no form for it.
+    file: z.string().optional(),
     /// Filter values are cell texts, so they share the cell's 32,767 cap.
     values: z.array(z.string().max(32_767)).max(10_000).optional(),
     blank: z.boolean().optional(),
@@ -130,7 +132,10 @@ export const filterColumnStateSchema = z
   .strict()
   .refine(
     (column) =>
-      column.values !== undefined || column.blank !== undefined || column.customs !== undefined,
+      column.file !== undefined ||
+      column.values !== undefined ||
+      column.blank !== undefined ||
+      column.customs !== undefined,
     { message: 'A filter column needs values, a blank flag, or custom criteria.' },
   )
 

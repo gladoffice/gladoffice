@@ -611,7 +611,7 @@ export async function loadRange(
         trackPreIndexMeasuredRows(sheetKey, freshRows)
       }
     }
-    await installDecorations(runtime, worksheet, state, sheetId, result)
+    await installDecorations(runtime, worksheet, state, sheetId, result, range)
     if (result.indexingComplete) captureSheetFileState(state, sheetId, result)
     const sheet = sheetMeta
     if (!result.indexingComplete) {

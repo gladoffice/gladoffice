@@ -72,7 +72,11 @@ fn spill_and_implicit_intersection_storage_forms_read_as_excel_shows_them() {
 /// The sixth byte of these names is inside a letter.
 #[test]
 fn names_in_other_scripts_read_as_they_are() {
-    for formula in ["Sheet・1!$A$1:$A$9", "Moyenè(A1)", "_xlfn.IFS(Sheet・1!A1,2)"] {
+    for formula in [
+        "Sheet・1!$A$1:$A$9",
+        "Moyenè(A1)",
+        "_xlfn.IFS(Sheet・1!A1,2)",
+    ] {
         assert_eq!(
             strip_future_function_markers(formula),
             formula.replace("_xlfn.", "")
@@ -566,4 +570,55 @@ fn an_empty_logical_or_error_value_is_no_value() {
     assert!(value(1).is_none(), "{:?}", value(1));
     assert!(value(2).is_none(), "{:?}", value(2));
     assert!(matches!(value(3), Some(CellValue::Boolean(false))));
+}
+
+/// The criteria the grid has no form for come as the file writes them, beside the shown ones.
+#[test]
+fn a_filters_unshown_criteria_come_as_the_file_writes_them() {
+    let (_dir, path) = open_fixture(&[
+        (
+            "xl/workbook.xml",
+            r#"<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="S" sheetId="1" r:id="rId1"/></sheets></workbook>"#,
+        ),
+        (
+            "xl/_rels/workbook.xml.rels",
+            r#"<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>"#,
+        ),
+        (
+            "xl/worksheets/sheet1.xml",
+            r#"<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1"><v>1</v></c></row></sheetData><autoFilter ref="A1:E9"><filterColumn colId="0"><filters blank="1"><filter val="R&amp;D"/><dateGroupItem year="2026" dateTimeGrouping="year"/></filters></filterColumn><filterColumn colId="1"><filters><filter val="kept"/></filters></filterColumn><filterColumn colId="2" hiddenButton="1"/><filterColumn colId="3"><top10 val="3" filterVal="81"/></filterColumn></autoFilter><customSheetViews><customSheetView guid="{1}"><autoFilter ref="A1:A2"><filterColumn colId="0"><colorFilter dxfId="0"/></filterColumn></autoFilter></customSheetView></customSheetViews></worksheet>"#,
+        ),
+    ]);
+    let mut sessions = WorkbookSessions::new();
+    let metadata = sessions.open(&path).unwrap();
+    let range = CellRange {
+        start_row: 0,
+        end_row: 0,
+        start_column: 0,
+        end_column: 0,
+    };
+    let result = sessions
+        .read_range(&metadata.session_id, "sheet-1", &range)
+        .unwrap();
+    let kept: Vec<_> = result
+        .auto_filter_file_criteria
+        .iter()
+        .map(|criterion| (criterion.col_id, criterion.file.as_str()))
+        .collect();
+    assert_eq!(
+        kept,
+        [
+            (
+                0,
+                r#"<filters blank="1"><filter val="R&amp;D"/><dateGroupItem year="2026" dateTimeGrouping="year"/></filters>"#
+            ),
+            (3, r#"<top10 val="3" filterVal="81"/>"#),
+        ]
+    );
+    let shown: Vec<_> = result
+        .auto_filter_columns
+        .iter()
+        .map(|c| c.col_id)
+        .collect();
+    assert_eq!(shown, [1]);
 }
