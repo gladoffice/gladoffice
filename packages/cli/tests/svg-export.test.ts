@@ -211,12 +211,12 @@ describe('svg export', () => {
     // the picture formats with no SVG export of their own go through the image editor's
     for (const [to, magic] of [
       ['jpg', 'ffd8'],
-      ['tif', '4949'],
+      ['tif', '4d4d'],
       ['bmp', '424d'],
     ] as const) {
       const r = await cli(['convert', path, '--to', to, '--width', '320'], dir)
       expect(r.code, r.stderr).toBe(0)
-      expect(r.json().detail).toMatchObject({ width: 320, height: 180 })
+      expect(r.json().detail).toMatchObject({ from: 'svg', width: 320, height: 180 })
       expect(readFileSync(join(dir, `ball.${to}`)).toString('hex', 0, 2)).toBe(magic)
     }
   })

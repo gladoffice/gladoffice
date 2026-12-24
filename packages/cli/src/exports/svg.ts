@@ -22,7 +22,9 @@ export async function produce(call: ExportCall): Promise<Produced> {
     return withTempDir(async (dir) => {
       const input = join(dir, 'frame.png')
       await produce({ ...call, to: 'png', output: input })
-      return (await import('./image')).produce({ ...call, from: 'png', input })
+      const image = await import('./image')
+      const made = await image.produce({ ...call, from: 'png', input })
+      return { ...made, detail: { ...made.detail, from: call.from } }
     })
   const { exportFile } = await import('../commands/svg-run')
   // --resolution, as for a design's MP4: the output height in pixels, or the page's

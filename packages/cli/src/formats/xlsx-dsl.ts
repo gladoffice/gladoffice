@@ -426,7 +426,7 @@ export async function runWorkbookDsl(
             : normalized.op === 'textToColumns'
               ? expandTextToColumns(normalized, adapter.getSnapshot())
               : normalized.op === 'subtotal'
-                ? expandSubtotal(normalized, valued!)
+                ? expandSubtotal(normalized, valued ?? adapter.getSnapshot())
                 : normalized.op === 'mergeCells'
                   ? expandMerge(normalized, adapter.getSnapshot(), convertWarnings)
                   : [normalized]
