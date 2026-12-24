@@ -297,7 +297,7 @@ function removeSensitiveAnnotations(
   // a field's widget on another page shows its value in that page's thumbnail too
   doc.scrubOnSave({ pageIndices: removed.map((record) => record.page) });
   // Indices are stable until this point; delete backwards on each page.
-  for (const { page, index } of removed.toReversed())
+  for (const { page, index } of [...removed].reverse())
     if (!m.EPDFPage_RemoveAnnot(doc.page(page), index))
       throw new PdfError('INTERNAL', 'Cannot remove redacted annotation');
   return [...new Set(removed.flatMap(({ told }) => told || []))];
