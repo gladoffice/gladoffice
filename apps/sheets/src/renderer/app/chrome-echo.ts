@@ -6,8 +6,8 @@ import { BooleanNumber } from '@univerjs/core'
 import {
   applyChartStateEdit,
   chartSupportsDataLabels,
-  chartSupportsSeriesReplace,
 } from '@gladoffice/xlsx-gateway/domain/chart-visual'
+import { canReplaceSeries } from '@gladoffice/sheets-core/chart-series'
 import type { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
 import type { WorkbookVisualObject } from '../../shared/desktop-api'
 import type { ChartDialogKind } from '../WorkbookVisuals'
@@ -114,7 +114,7 @@ export function chartDialogTargetEcho(deps: ChartDialogTargetEchoDeps) {
     return {
       visualId: live.id,
       chart: applyChartStateEdit(live.chart, pending),
-      supported: chartSupportsSeriesReplace(live.chart.chartTypes),
+      supported: canReplaceSeries(live.chart.chartTypes),
     }
   })()
 }

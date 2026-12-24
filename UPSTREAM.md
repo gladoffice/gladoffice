@@ -21,7 +21,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `2490e20db8`    | open          |
 | pptx-ops     | `2490e20db8`    | open          |
 | pptx-render  | `2490e20db8`    | open          |
-| xlsx-gateway | `6f20ab6380`    | 5819          |
+| xlsx-gateway | `6f20ab6380`    | 5902          |
 | docx-engine  | `2490e20db8`    | open          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
@@ -183,14 +183,18 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   `tests/picture-replacement.test.ts`.
 - `src/gateway/xlsx-chart.ts`: calls our chart writers for axis units, secondary axes and trendlines, and
   `src/glad/chart-labels.ts` where the type or stacking changes. Test: `tests/chart-labels.test.ts`.
+- `src/gateway/xlsx-chart.ts`, `src/gateway/xlsx-drawing-add.ts`, `src/domain/chart-visual.ts`,
+  `src/shared/edit-schemas.ts`: a blank cell of a chart has no point in the file
+  (`src/glad/chart-values.ts`). Test: `tests/chart-values.test.ts`.
 - `src/gateway/xlsx-cf.ts`, `src/gateway/xlsx-dv.ts`: rules of a range replaced alone; formula
   thresholds without `=`; XML reader. Test: `tests/cf-threshold-finite.test.ts`.
 - `src/gateway/xlsx-dv.ts` (`plainForm`): until our reader shows extended validation rules, a save
   neither drops nor rewrites them
   (`src/glad/unread-parts.ts`; goes with the Rust engine's update). Test: `tests/unread-parts.test.ts`.
-- The writers of links, validation, conditional formats, notes, drawings, page setup, merges, filters,
-  the dimension and `src/gateway/xlsx-sparkline.ts`: a new element is placed by `src/glad/sheet-children.ts`,
-  not before the first tag of a list found anywhere in the text. Test: `tests/sheet-children.test.ts`.
+- The writers of links, validation, conditional formats, notes, drawings, page setup, merges, filters
+  (`src/gateway/xlsx-filter.ts`), the dimension and `src/gateway/xlsx-sparkline.ts`: a new element is
+  placed by `src/glad/sheet-children.ts`, not before the first tag of a list found anywhere in the text;
+  `src/gateway/xlsx-table-add.ts` asks it for the sheet's own filter. Test: `tests/sheet-children.test.ts`.
 - `vitest.config.ts`: checks the order of the elements of every sheet a test saves
   (`tests/sheet-order.ts`).
 - `src/gateway/xlsx-styles.ts`: distributed alignment. `src/gateway/xlsx-theme.ts`: a `$` in a theme's

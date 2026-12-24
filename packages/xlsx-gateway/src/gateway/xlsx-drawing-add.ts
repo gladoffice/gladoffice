@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { numPoints } from '../glad/chart-values'
 import { placeSheetChild } from '../glad/sheet-children'
 import { Buffer } from 'buffer'
 /// Persists visuals created in the editor (charts for now) as brand-new
@@ -34,6 +35,7 @@ export interface ChartAddSeries {
   readonly name: string
   readonly categories: readonly string[]
   readonly values: readonly number[]
+  readonly blanks?: readonly number[] | undefined
   readonly valuesRef?: string | undefined
   readonly categoriesRef?: string | undefined
   readonly color?: string | undefined
@@ -802,8 +804,8 @@ function buildSeriesXml(
     (series.valuesRef
       ? `<c:numRef><c:f>${escapeXmlText(series.valuesRef)}</c:f>` +
         `<c:numCache><c:formatCode>General</c:formatCode>` +
-        `${pointCount(series.values.length)}${numPoints(series.values)}</c:numCache></c:numRef>`
-      : `<c:numLit>${pointCount(series.values.length)}${numPoints(series.values)}</c:numLit>`) +
+        `${pointCount(series.values.length)}${numPoints(series.values, series.blanks)}</c:numCache></c:numRef>`
+      : `<c:numLit>${pointCount(series.values.length)}${numPoints(series.values, series.blanks)}</c:numLit>`) +
     '</c:val>'
   const isPieLike = chartType === 'pie' || chartType === 'doughnut'
   const isLineLike = chartType === 'line' || chartType === 'radar'
@@ -899,8 +901,8 @@ function buildScatterSeriesXml(series: ChartAddSeries, index: number): string {
     (series.valuesRef
       ? `<c:numRef><c:f>${escapeXmlText(series.valuesRef)}</c:f>` +
         `<c:numCache><c:formatCode>General</c:formatCode>` +
-        `${pointCount(series.values.length)}${numPoints(series.values)}</c:numCache></c:numRef>`
-      : `<c:numLit>${pointCount(series.values.length)}${numPoints(series.values)}</c:numLit>`) +
+        `${pointCount(series.values.length)}${numPoints(series.values, series.blanks)}</c:numCache></c:numRef>`
+      : `<c:numLit>${pointCount(series.values.length)}${numPoints(series.values, series.blanks)}</c:numLit>`) +
     '</c:yVal>'
   return (
     '<c:ser>' +
@@ -922,10 +924,6 @@ function strPoints(values: readonly string[]): string {
   return values
     .map((value, i) => `<c:pt idx="${i}"><c:v>${escapeXmlText(value)}</c:v></c:pt>`)
     .join('')
-}
-
-function numPoints(values: readonly number[]): string {
-  return values.map((value, i) => `<c:pt idx="${i}"><c:v>${String(value)}</c:v></c:pt>`).join('')
 }
 
 // ---- package plumbing ----

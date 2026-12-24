@@ -12,6 +12,7 @@ import {
   type ChartGridValue,
   type ChartSeriesVisualState,
 } from '@gladoffice/xlsx-gateway/domain/chart-visual'
+import { blanksOf } from '@gladoffice/xlsx-gateway/glad/chart-values'
 import type { WorkbookChartEdit } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
 
 /// The cells of a range, in order, and its absolute reference (`'Sheet 1'!$B$2:$B$5`).
@@ -91,10 +92,14 @@ export async function buildSeriesSet(
     if (!original && !valuesRange)
       throw new ChartSeriesError('needs-values', `The series "${name}" needs a values range.`, name)
     let values = original?.values ?? []
+    let blanks: { blanks?: number[] | undefined } = original?.blanks
+      ? { blanks: original.blanks }
+      : {}
     let valuesRef = original?.valuesRef
     if (valuesRange) {
       const got = await read(valuesRange, row.sheetId)
       values = numbers(got.vector)
+      blanks = blanksOf(got.vector)
       valuesRef = got.ref
     }
     let categories = original?.categories
@@ -107,6 +112,7 @@ export async function buildSeriesSet(
     entries.push({
       name: name.slice(0, 255),
       values,
+      ...blanks,
       ...(categories === undefined ? {} : { categories }),
       ...(valuesRef === undefined ? {} : { valuesRef }),
       ...(categoriesRef === undefined ? {} : { categoriesRef }),
@@ -119,6 +125,11 @@ export async function buildSeriesSet(
 
 const reshapes = (count: number, entries: readonly SeriesDataEntry[]) =>
   entries.some((entry) => entry.remove || entry.index >= count)
+
+/// One plot only: the engine takes a combo too, but only when every series names its plot and
+/// its axis, and the reader does not give the axis; without them all lines became columns.
+export const canReplaceSeries = (chartTypes: readonly string[]): boolean =>
+  chartTypes.length === 1 && chartSupportsSeriesReplace(chartTypes)
 
 /// Why editChart.seriesData cannot apply to a chart with these series and plot types, if it cannot.
 export function seriesDataProblem(
@@ -139,7 +150,7 @@ export function seriesDataProblem(
     }
   }
   if (!reshapes(count, entries)) return undefined
-  if (!chartSupportsSeriesReplace(chartTypes))
+  if (!canReplaceSeries(chartTypes))
     return 'adding or removing a series needs a chart with one plot (not a combo chart)'
   const removed = new Set(entries.filter((e) => e.remove).map((e) => e.index))
   if (removed.size >= count && !entries.some((e) => e.index >= count))
@@ -174,7 +185,9 @@ export async function seriesDataEdit(
     series.push({
       index: entry.index,
       ...(entry.name === undefined ? {} : { name: entry.name }),
-      ...(values ? { values: numbers(values.vector), valuesRef: values.ref } : {}),
+      ...(values
+        ? { values: numbers(values.vector), ...blanksOf(values.vector), valuesRef: values.ref }
+        : {}),
       ...(categories
         ? { categories: labels(categories.vector), categoriesRef: categories.ref }
         : {}),
