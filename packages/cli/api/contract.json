@@ -26662,12 +26662,14 @@
           "duration": {},
           "durationMs": {},
           "effect": {},
+          "group": {},
           "kind": {},
           "motionPath": {},
           "paragraph": {},
           "presetXml": {},
           "target": {},
-          "trigger": {}
+          "trigger": {},
+          "variant": {}
         },
         "group": "slide"
       },
@@ -26685,6 +26687,7 @@
         },
         "fields": {
           "barDir": {},
+          "catAxisTickOut": {},
           "categories": {},
           "color": {},
           "colorScheme": {},
@@ -26692,10 +26695,13 @@
           "dataSource": {},
           "fontFamily": {},
           "fontSize": {},
+          "gapWidthPct": {},
+          "gridlines": {},
           "holeSizePct": {},
           "kind": {},
           "legend": {},
           "offset": {},
+          "overlapPct": {},
           "series": {},
           "target": {},
           "title": {}
@@ -26791,6 +26797,7 @@
           "items": {},
           "layout": {},
           "offset": {},
+          "real": {},
           "target": {}
         },
         "group": "insert"
@@ -26833,6 +26840,21 @@
         },
         "group": "deck"
       },
+      "convertSmartArt": {
+        "fields": {
+          "target": {},
+          "to": {}
+        },
+        "group": "insert"
+      },
+      "convertToSmartArt": {
+        "fields": {
+          "layout": {},
+          "real": {},
+          "target": {}
+        },
+        "group": "insert"
+      },
       "deleteComment": {
         "fields": {
           "authorId": {},
@@ -26846,6 +26868,8 @@
           "removeElement"
         ],
         "fields": {
+          "els": {},
+          "group": {},
           "target": {}
         },
         "group": "element"
@@ -26875,6 +26899,17 @@
           "target": {}
         },
         "group": "slide"
+      },
+      "editSmartArtNode": {
+        "fields": {
+          "action": {},
+          "id": {},
+          "keepChildren": {},
+          "node": {},
+          "target": {},
+          "text": {}
+        },
+        "group": "insert"
       },
       "findReplace": {
         "fields": {
@@ -26920,6 +26955,14 @@
         },
         "group": "text"
       },
+      "mergeShapes": {
+        "fields": {
+          "ids": {},
+          "mode": {},
+          "target": {}
+        },
+        "group": "element"
+      },
       "moveSection": {
         "fields": {
           "dir": {},
@@ -26949,6 +26992,7 @@
       },
       "removeAnimation": {
         "fields": {
+          "group": {},
           "seq": {},
           "target": {}
         },
@@ -26995,18 +27039,52 @@
       "reorderElement": {
         "fields": {
           "dir": {},
-          "target": {}
+          "group": {},
+          "target": {},
+          "to": {}
         },
         "group": "element"
       },
       "replacePicture": {
         "fields": {
+          "background": {},
           "bytes": {},
           "ext": {},
+          "fill": {},
+          "group": {},
+          "keepEffects": {},
           "keepSrcRect": {},
+          "layerBytes": {},
+          "layerExt": {},
+          "target": {},
+          "tileScale": {}
+        },
+        "group": "insert"
+      },
+      "rerouteConnectors": {
+        "fields": {
+          "group": {},
+          "target": {}
+        },
+        "group": "element"
+      },
+      "resetSmartArt": {
+        "fields": {
           "target": {}
         },
         "group": "insert"
+      },
+      "setAction": {
+        "fields": {
+          "click": {},
+          "group": {},
+          "highlight": {},
+          "hover": {},
+          "link": {},
+          "sound": {},
+          "target": {}
+        },
+        "group": "element"
       },
       "setAdvanceTime": {
         "fields": {
@@ -27034,20 +27112,27 @@
         "fields": {
           "barDir": {},
           "catAxisTitle": {},
+          "catGridlines": {},
           "categories": {},
           "color": {},
           "colorScheme": {},
           "dataLabels": {},
+          "dataTable": {},
           "fontFamily": {},
           "fontSize": {},
           "gapWidthPct": {},
           "gridlines": {},
+          "group": {},
           "holeSizePct": {},
           "kind": {},
           "legend": {},
+          "minorGridlines": {},
+          "overlapPct": {},
           "patch": {},
           "pointColors": {},
           "series": {},
+          "seriesColors": {},
+          "seriesShapes": {},
           "switchRowCol": {},
           "target": {},
           "title": {},
@@ -27126,7 +27211,11 @@
       },
       "setEffects": {
         "fields": {
+          "contour": {},
           "effects": {},
+          "extrusion": {},
+          "group": {},
+          "material": {},
           "target": {}
         },
         "group": "element"
@@ -27141,9 +27230,12 @@
       },
       "setFont": {
         "fields": {
+          "cells": {},
           "font": {},
+          "glow": {},
           "group": {},
           "italic": {},
+          "reflection": {},
           "strike": {},
           "target": {},
           "underline": {}
@@ -27182,6 +27274,7 @@
       },
       "setParagraphFormat": {
         "fields": {
+          "cells": {},
           "format": {},
           "group": {},
           "target": {}
@@ -27198,6 +27291,8 @@
       "setPictureSrcRect": {
         "fields": {
           "box": {},
+          "frame": {},
+          "group": {},
           "srcRect": {},
           "target": {}
         },
@@ -27250,6 +27345,45 @@
         },
         "group": "deck"
       },
+      "setSmartArtBranch": {
+        "fields": {
+          "branch": {},
+          "id": {},
+          "node": {},
+          "target": {}
+        },
+        "group": "insert"
+      },
+      "setSmartArtColors": {
+        "fields": {
+          "accent": {},
+          "colors": {},
+          "recolorPictures": {},
+          "target": {}
+        },
+        "group": "insert"
+      },
+      "setSmartArtDirection": {
+        "fields": {
+          "rtl": {},
+          "target": {}
+        },
+        "group": "insert"
+      },
+      "setSmartArtLayout": {
+        "fields": {
+          "layout": {},
+          "target": {}
+        },
+        "group": "insert"
+      },
+      "setSmartArtStyle": {
+        "fields": {
+          "style": {},
+          "target": {}
+        },
+        "group": "insert"
+      },
       "setStroke": {
         "fields": {
           "group": {},
@@ -27270,9 +27404,26 @@
       "setTableCellAnchor": {
         "fields": {
           "anchor": {},
+          "centered": {},
           "col": {},
           "row": {},
           "target": {}
+        },
+        "group": "table"
+      },
+      "setTableCellMargins": {
+        "fields": {
+          "cells": {},
+          "margins": {},
+          "target": {}
+        },
+        "group": "table"
+      },
+      "setTableCellTextDirection": {
+        "fields": {
+          "cells": {},
+          "target": {},
+          "vert": {}
         },
         "group": "table"
       },
@@ -27325,12 +27476,14 @@
       "setTextAnchor": {
         "fields": {
           "anchor": {},
+          "group": {},
           "target": {}
         },
         "group": "element"
       },
       "setTextBodyProps": {
         "fields": {
+          "group": {},
           "props": {},
           "target": {}
         },
@@ -27354,15 +27507,21 @@
         "fields": {
           "duration": {},
           "kind": {},
-          "target": {}
+          "target": {},
+          "variant": {}
         },
         "group": "slide"
       },
       "tableMerge": {
         "fields": {
+          "cells": {},
           "col": {},
+          "col2": {},
+          "cols": {},
           "kind": {},
           "row": {},
+          "row2": {},
+          "rows": {},
           "target": {}
         },
         "group": "table"
@@ -27370,6 +27529,7 @@
       "tableStructure": {
         "fields": {
           "before": {},
+          "count": {},
           "index": {},
           "kind": {},
           "target": {}
@@ -35430,6 +35590,7 @@
     "audio_opus",
     "audit_failed",
     "cell_text_cut",
+    "chart_workbooks_replaced",
     "code_not_run",
     "colors_converted",
     "command_not_on_path",

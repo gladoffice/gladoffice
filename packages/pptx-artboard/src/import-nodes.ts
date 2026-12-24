@@ -44,7 +44,7 @@ import {
   type TableRenderNode,
 } from '@gladoffice/pptx-render'
 import { chartSvg } from './chart-svg'
-import { chartData, chartRepresentable } from './chart'
+import { chartData, chartRepresentable, fileChartMark } from './chart'
 import { chartExSvg, parseChartEx } from './chartex'
 import { mediaFromPart } from './media'
 import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
@@ -753,6 +753,7 @@ function nodeElementInner(node: RenderNode, ctx: SlideContext): CanvasElement | 
           rotation: round(node.box.rotationDeg),
           opacity: 1,
           chart: chartData(src.chart),
+          extensions: fileChartMark(),
           ...(name ? { name } : {}),
         }
       }

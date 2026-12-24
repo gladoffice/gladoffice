@@ -10,6 +10,7 @@ import {
   type SaveOptions,
 } from '@gladoffice/docx-engine'
 import { pmDocToSavePlanInSteps, type PmNode } from '@gladoffice/docs-core/editor/convert'
+import { heldFields } from '@gladoffice/docs-core/editor/convert/field-check'
 import { buildInkImages } from '@gladoffice/docs-core/editor/ink'
 import { EMPTY_PENDING_NUMBERING, infoToSave } from './doc-state'
 import { hfSaveOptions } from './hf-sections'
@@ -121,6 +122,7 @@ export async function buildDocBytes(
       saveBlocks,
       options: saveOptions,
       pmJson,
+      heldFields: heldFields(pmJson),
       chartPatches: plan.chartPatches,
       docInfo: infoToSave(ctx),
       recovery: options.recovery,

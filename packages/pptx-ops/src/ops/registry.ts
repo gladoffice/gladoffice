@@ -22,27 +22,74 @@ import { Buffer } from 'buffer'
  * parts back once per transaction (the flush also re-materializes every deck
  * slide, because slides resolve inherited styles against the chrome).
  */
-import { NAMED_ACTIONS } from '@gladoffice/pptx-engine'
+import { NAMED_ACTIONS, LINKABLE_SCHEME_SLOTS } from '@gladoffice/pptx-engine'
 import {
+  cNvPrIdsInXml,
   elementDurableId,
+  elementSpid,
+  findGroupMember,
   groupChildDurableId,
   listMasterParts,
+  pageMasterPath,
   matchesElementRef,
+  diagramNodeLook,
   parseMasterPart,
+  setDiagramFormat,
+  setDiagramNodeFormat,
   slideDurableId,
+  type DiagramFormatPatch,
 } from '@gladoffice/pptx-engine'
 export { elementDurableId, matchesElementRef, slideDurableId }
-import type { OpenedPptx, Slide, SlideElement } from '@gladoffice/pptx-engine'
+import type { OpenedPptx, PassthroughElement, Slide, SlideElement } from '@gladoffice/pptx-engine'
 
 export class GuidedError extends Error {}
 
 /** Color payloads go straight into srgbClr @val after a '#' strip — anything
     but 6/8 hex digits produces schema-invalid XML PowerPoint flags for repair. */
 export function requireHexColor(value: unknown, opName: string, field: string): void {
-  if (typeof value !== 'string' || !/^#?[0-9A-Fa-f]{6}(?:[0-9A-Fa-f]{2})?$/.test(value)) {
+  if (typeof value !== 'string' || !/^#?[0-9A-Fa-f]{6}(?:[0-9A-Fa-f]{2})?$/.test(value.trim())) {
     throw new GuidedError(
       `op "${opName}": "${field}" must be a hex color "#RRGGBB" (or "#RRGGBBAA"), got ${JSON.stringify(value)}.`,
     )
+  }
+}
+
+/** A theme-linked color pick: a slot from the engine's allow-list plus optional
+    whole-number shade modifiers 0..100000. The engine's writer owns the allow-list
+    and the range rules; this surfaces its refusal as a guided plan-time error. */
+export function requireSchemeColor(value: unknown, opName: string, field: string): void {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    throw new GuidedError(
+      `op "${opName}": "${field}" must be { scheme, lumMod?, lumOff? } (a theme slot and optional 0..100000 modifiers).`,
+    )
+  }
+  const spec = value as { scheme?: unknown; lumMod?: unknown; lumOff?: unknown; color?: unknown }
+  if (spec.color !== undefined) {
+    throw new GuidedError(
+      `op "${opName}": "${field}" takes no "color": the shade is worked out from the slide's theme.`,
+    )
+  }
+  if (!(LINKABLE_SCHEME_SLOTS as readonly unknown[]).includes(spec.scheme)) {
+    throw new GuidedError(
+      `op "${opName}": "${field}.scheme" must be one of ${LINKABLE_SCHEME_SLOTS.join(', ')}, got ${JSON.stringify(spec.scheme)}.`,
+    )
+  }
+  for (const mod of ['lumMod', 'lumOff'] as const) {
+    const v = spec[mod]
+    if (v !== undefined && (typeof v !== 'number' || !Number.isInteger(v) || v < 0 || v > 100000)) {
+      throw new GuidedError(`op "${opName}": "${field}.${mod}" must be a whole number 0..100000.`)
+    }
+  }
+}
+
+/** Each run's `colorScheme` in EditParagraphs, checked like a setFont theme pick. */
+export function requireRunColorSchemes(paragraphs: unknown, opName: string): void {
+  if (!Array.isArray(paragraphs)) return
+  for (const p of paragraphs as Array<{ runs?: Array<{ colorScheme?: unknown }> }>) {
+    for (const r of p?.runs ?? []) {
+      if (r?.colorScheme !== undefined)
+        requireSchemeColor(r.colorScheme, opName, 'runs[].colorScheme')
+    }
   }
 }
 
@@ -173,8 +220,6 @@ export interface OpRecord {
   after?: unknown
   /** ids minted by additive ops */
   created?: string[]
-  /** findReplace over the deck: where the text is still read, as the op does not reach there */
-  remaining?: string[]
   /** Durable id of the slide the op acted on, stamped by the executor at apply
       time — post-txn consumers must use this, not target.slide: a numeric index
       drifts once a later structural op (delete/move/duplicate) shifts pages. */
@@ -222,10 +267,16 @@ export function opNames(): string[] {
 function resolvePart(ctx: OpContext, op: Op, part: string): Slide {
   let slide = ctx.parts.get(part)
   if (!slide) {
-    const known = listMasterParts(ctx.opened.archive)
-    if (!known.some((p) => p.partPath === part)) {
+    // slide masters and layouts, then the notes and handout masters the deck has
+    const known = [
+      ...listMasterParts(ctx.opened.archive).map((p) => p.partPath),
+      ...(['notes', 'handout'] as const)
+        .map((kind) => pageMasterPath(ctx.opened.archive, kind))
+        .filter((p): p is string => !!p),
+    ]
+    if (!known.includes(part)) {
       throw new GuidedError(
-        `op "${op.op}": no master/layout part "${part}". Available: [${known.map((p) => p.partPath).join(', ')}].`,
+        `op "${op.op}": no master/layout part "${part}". Available: [${known.join(', ')}].`,
       )
     }
     const parsed = parseMasterPart(ctx.opened.archive, part)
@@ -315,6 +366,51 @@ export function resolveElement(
   return { index, slide, el }
 }
 
+/**
+ * The target when it is a real diagram in one of this app's layouts: a format op
+ * on it is laid on the diagram's own parts, for every step at once. Null for any
+ * other element, which the op then resolves as it always did.
+ */
+export function resolveDiagram(
+  ctx: OpContext,
+  op: Op,
+): { index: number; el: PassthroughElement } | null {
+  if (op.group || op.target?.part) return null
+  const { index, slide } = resolveSlide(ctx, op)
+  const id = op.target?.el
+  const el = typeof id === 'string' ? slide.elements.find((x) => matchesElementRef(x, id)) : null
+  return el?.type === 'passthrough' && el.diagram && !el.diagram.textOnly ? { index, el } : null
+}
+
+/**
+ * A format pick on a diagram: on the one item `op.node` names (indexes from the top), else
+ * on every item at once. False when nothing changed.
+ */
+export function formatDiagram(
+  ctx: OpContext,
+  op: Op,
+  diagram: { index: number; el: PassthroughElement },
+  patch: DiagramFormatPatch,
+): boolean {
+  if (op.node === undefined)
+    return setDiagramFormat(ctx.opened, diagram.index, diagram.el.id, patch)
+  const path = op.node
+  if (!Array.isArray(path) || !path.length || !path.every((i) => Number.isInteger(i) && i >= 0)) {
+    throw new GuidedError(
+      `op "${op.op}": "node" is the place of one item of the diagram as indexes from the top, e.g. [1] or [1, 0]; leave it out for every item.`,
+    )
+  }
+  if (patch.fill || patch.lineColor) {
+    const look = diagramNodeLook(ctx.opened, diagram.index, diagram.el.id, path as number[])
+    if (look && !look.hasShape) {
+      throw new GuidedError(
+        `op "${op.op}": that item of the diagram has no shape of its own to fill or outline; it is text in the shape of the item above it.`,
+      )
+    }
+  }
+  return setDiagramNodeFormat(ctx.opened, diagram.index, diagram.el.id, path as number[], patch)
+}
+
 /** Group ops carry the group's top-level id (parse-time or durable); returns the
     parse-time id the engine matches, with a guided listing on a miss. */
 export function resolveGroup(op: Op, slideIdx: number, groups: SlideElement[]): string {
@@ -337,20 +433,53 @@ export function resolveGroup(op: Op, slideIdx: number, groups: SlideElement[]): 
   return grp.id
 }
 
-/** Group-child references may be durable too: translate to the child's parse-time
-    id (what the engine matches) by walking the group's children. Unknown refs pass
-    through unchanged — the engine call then fails with its own guided error. */
+/** Group-member references may be durable too: translate to the member's parse-time
+    id (what the engine matches) by walking the group's members, through the groups
+    inside it. Unknown refs pass through unchanged — the engine call then fails with
+    its own guided error. */
 export function resolveGroupChildId(slide: Slide, groupId: string, ref: string): string {
   const grp = slide.elements.find((x) => x.id === groupId && x.type === 'group')
-  const children = (grp as { children?: SlideElement[] } | undefined)?.children
-  const child = children?.find(
-    (c) =>
-      c.id === ref ||
-      (grp && groupChildDurableId(grp, c) === ref) ||
-      // nvId form: what children showed before creationId continuity landed
-      elementDurableId(c) === ref,
-  )
+  const find = (children: SlideElement[] | undefined): SlideElement | undefined => {
+    for (const c of children ?? []) {
+      if (
+        c.id === ref ||
+        (grp && groupChildDurableId(grp, c) === ref) ||
+        // nvId form: what children showed before creationId continuity landed
+        elementDurableId(c) === ref
+      )
+        return c
+      const below = find((c as { children?: SlideElement[] }).children)
+      if (below) return below
+    }
+    return undefined
+  }
+  const child = find((grp as { children?: SlideElement[] } | undefined)?.children)
   return child ? child.id : ref
+}
+
+/**
+ * The shape id an animation names for an object: a top-level element, or with `group`
+ * (the top-level group's id) a member of that group at any depth. A member the model
+ * leaves out because it is hidden is named `nv:<cNvPr id>`, as the Selection Pane does.
+ */
+export function resolveAnimTarget(
+  slide: Slide,
+  ref: string,
+  group?: string,
+): { spid: number; el: SlideElement | null } | null {
+  if (!group) {
+    const el = slide.elements.find((x) => matchesElementRef(x, ref))
+    const spid = el ? elementSpid(el) : null
+    return el && spid != null ? { spid, el } : null
+  }
+  const grp = slide.elements.find((g) => g.type === 'group' && matchesElementRef(g, group))
+  if (!grp) return null
+  const el = findGroupMember(slide, grp.id, resolveGroupChildId(slide, grp.id, ref))?.chain.at(-1)
+  if (el?.nvId != null) return { spid: Number(el.nvId), el }
+  const held = /^nv:(\d+)$/.exec(ref)
+  if (!held || Number(held[1]) === elementSpid(grp)) return null
+  const spid = Number(held[1])
+  return cNvPrIdsInXml(grp.anchor.originalXml).has(spid) ? { spid, el: null } : null
 }
 
 /** A `link` value: url / slide / named show action, or null to remove. */

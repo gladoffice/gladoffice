@@ -91,3 +91,89 @@
 .doc-formula-edit.doc-formula-edit-line {
   top: auto;
 }
+
+/* ---- Enclosed and combined characters (an EQ field) ---- */
+
+/* a field without a result: its label, which is not text */
+[data-field-label]::before {
+  content: attr(data-field-label);
+  --not-exported: 1;
+}
+
+.doc-kept-mark {
+  font-size: 0;
+}
+
+.doc-enclose {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.15em;
+  height: 1.15em;
+  line-height: 1;
+  text-indent: 0;
+  white-space: nowrap;
+}
+
+/* a drawn shape; its character stays in the text, out of sight, for copy and search */
+.doc-enclosure {
+  position: absolute;
+  inset: 0.04em;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 0.06em solid currentColor;
+  text-indent: -10em;
+}
+
+.doc-enclosure.circle {
+  border-radius: 50%;
+}
+
+.doc-enclosure.diamond {
+  inset: 0.17em;
+  transform: rotate(45deg);
+}
+
+.doc-enclosure.triangle {
+  border: 0;
+  background: currentColor;
+  clip-path: polygon(evenodd, 50% 0, 100% 100%, 0 100%, 50% 0, 50% 14%, 11% 94%, 89% 94%, 50% 14%);
+}
+
+.doc-enclosed {
+  position: relative;
+  font-size: 0.66em;
+}
+
+.doc-enclosure.triangle + .doc-enclosed {
+  top: 0.22em;
+}
+
+.doc-enclosure:is(.triangle, .diamond) + .doc-enclosed {
+  font-size: 0.5em;
+}
+
+.doc-enclose.two .doc-enclosed {
+  font-size: 0.46em;
+}
+
+.doc-enclose.enlarge {
+  width: 1.6em;
+  height: 1.6em;
+}
+
+.doc-enclose.enlarge .doc-enclosed {
+  font-size: 0.9em;
+}
+
+.doc-combine {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 0.5em;
+  line-height: 1;
+  text-indent: 0;
+  vertical-align: middle;
+  white-space: nowrap;
+}

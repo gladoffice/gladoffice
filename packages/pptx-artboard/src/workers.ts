@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The PowerPoint save worker, created here so its entry stays in this package: a worker
 // runs in a realm of its own, where the editor's capabilities are not registered. The
-// design editor gets it through its `pptx()` capability (docs/spec/architecture.md,
+// design editor gets it through its `pptxOpen()` capability (docs/spec/architecture.md,
 // Artboard capabilities).
 
 /** Saving a deck onto its .pptx (docs/spec/pptx-mapping.md, Saving onto the original). */

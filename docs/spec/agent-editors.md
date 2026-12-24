@@ -150,6 +150,9 @@ budget, MCP coverage below).
   Music's reference mix, Code's encoding and line endings, the video viewer's Save frame and
   marks, Batch convert and hidden data in the in-app agent). Every key must name a command of
   its coverage map. The list only grows by an owner decision (Only shrinks, below).
+- **Not run** (`notRun`): an op of the PowerPoint engine that every surface refuses, with its
+  reason. `setRedaction` only marks a picture as hidden from GenOffice's assistant and leaves it
+  in the file, which people would take for a real redaction.
 - **Twins** (`same`): an in-app name mapped to the headless tool or op that does its job
   (`get_document_context` → `docs_read`), or `n/a: <why>` when the job has no meaning on a
   file (the user's selection, the editor's view, the app's web search). A twin that is an
@@ -180,6 +183,7 @@ Acceptance (`packages/cli/tests/headless-parity.test.ts`):
 `every conversion-table target has a CLI route or is a listed gap`,
 `every twin is a headless tool or op, and every listed gap is still a gap`,
 `every op an apply refuses is a listed gap, and every listed one is still refused`,
+`an engine op that no surface runs is in no catalogue, and its apply refuses it`,
 `every headless op is in the in-app assistant or a listed app gap`,
 `every command no AI surface offers names a command of the coverage map`,
 `a twin is one of the domain's own tools or a shared one`,
@@ -658,7 +662,7 @@ paragraph id (`w14:paraId`), and the docs ops take it as a target.
   (`OpContext.paraIdOf`, from the parsed blocks); a host without the file refuses an id
   target and says to use `blockIndexes`.
 - **Save.** A save that writes the body (any change; an unchanged document keeps its
-  bytes) gives every body paragraph without a `w14:paraId` one, as Word does on its first
+  bytes) in Docs, the CLI and the Markdown export (`SaveOptions.paraIds`) gives every body paragraph without a `w14:paraId` one, as Word does on its first
   save: 8 upper-case hex digits, above 0 and below 0x80000000, unique among the part's
   paragraph ids and the comments' ids. They are derived from the paragraph's place and
   XML (the same save gives the same bytes). The part's root declares `w14` (and `mc`,
@@ -1912,7 +1916,9 @@ ids differed from the ids `slides read` shows. Decisions (agent Alpha pack, 2026
   default the chart's own 10 pt) with design_apply's names, plus the chart text's `color`
   and `fontFamily` (a deck on a dark ground needs light chart text). The engine writes the text
   size, colour and typeface as the chart space's `c:txPr` (`ChartStyleOptions`
-  `defaultTextPt`, `defaultTextColor`, `fontFamily`), and a `setChart` rebuild keeps them.
+  `defaultTextPt`, `defaultTextColor`, `fontFamily`), and a `setChart` rebuild keeps them, as it does whatever an earlier `setChart`
+  set: the chart is read again from its part after each edit. Acceptance
+  (`packages/pptx-engine/tests/glad/chart-text.test.ts`): `a second edit in a session keeps the first`.
 - **Bars and columns** (trial, 2026-12-11). `addChart` `kind: "bar"` is PowerPoint's and
   the design chart's bar chart: horizontal bars. `kind: "column"` draws vertical columns, and
   `barDir: "col"` keeps a `bar` upright. The page spec's `bar` stays columns (it passes
@@ -1923,6 +1929,11 @@ series: [{name, values}]}`), and a picture that is a clip or a 3D model says so
   (`media: "video" | "audio" | "model3d"`). Acceptance: `slides read --full gives chart
 data` (same file), `slides read --full says which pictures are clips or 3D models`
   (`packages/cli/tests/slides-ops-media.test.ts`).
+- **`slides read`** lists what the SmartArt ops and `setAction` name: a diagram's items
+  (`diagram: {edit: "all" | "text", items: [{node, id?, text, children?}]}`) and the deck's
+  `customShows` (`[{id, name, slideIndexes}]`, when it has any). Acceptance: `slides read lists
+a diagram's items as editSmartArtNode names them` (`packages/cli/tests/slides-ops-tables.test.ts`),
+  `slides read lists the custom shows an action links to` (same file).
 - **`setChart`** is a documented op of the table group with a validated patch: `kind`,
   `barDir`, `categories`, `series`, `title`, `colorScheme`, `legend`, `dataLabels`,
   `fontSize`, `color`, `fontFamily`, `gridlines`, `catAxisTitle`, `valAxisTitle`, `gapWidthPct`, `holeSizePct`,

@@ -2,7 +2,7 @@
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { fromBase64 } from '@gladoffice/platform/base64'
 import type { resolveTarget } from '@gladoffice/ooxml-repair/opc'
-import { readDocxPartBase64 } from '@gladoffice/docx-engine'
+import { docxPartBase64 } from '@gladoffice/docx-engine'
 import { PartTooLargeError, assertXmlPartsWithinLimit } from '@gladoffice/platform/zip-parts'
 import { isGladdocPackage } from '@gladoffice/platform/zip-head'
 import type { StringKey } from '@gladoffice/docs-core/i18n/locale'
@@ -66,7 +66,7 @@ export const isDocsLegacy = (format: DocsFormat): format is DocsLegacyFormat =>
   ['doc', 'odt', 'rtf'].includes(format)
 
 async function readXmlPart(bytes: Uint8Array, path: string): Promise<Document | null> {
-  const part = await readDocxPartBase64(bytes, path)
+  const part = await docxPartBase64(bytes, path)
   if (part === null) return null
   // TextDecoder drops a UTF-8 byte-order mark, which DOMParser refuses before the prolog
   const text = new TextDecoder().decode(fromBase64(part))
@@ -235,7 +235,7 @@ export async function convertLegacyDocs(
     )
       throw badOutput()
   } else {
-    const mime = await readDocxPartBase64(result.bytes, 'mimetype')
+    const mime = await docxPartBase64(result.bytes, 'mimetype')
     if (!mime || atob(mime) !== mimeTypes.odt) throw badOutput()
   }
   guard()

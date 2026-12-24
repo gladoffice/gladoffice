@@ -68,6 +68,9 @@ export function slidesCssErrors(preload, sizeOf) {
 // Docs loads picture decoders, the engine's save, extra ribbon tabs, dialogs, side panels,
 // navigation, text-file and chart parts, React, the paste parser, the PPTX writer, the export
 // language detector and the agent surface with its tools and guide on use.
+// The page's own Word parser and JSZip too: the parse worker has its copy. A `?slice` of the
+// parser, its small helpers alone, may stay (apps/web/config/engine-slices.ts).
+const docsWholeEngine = /packages\/docx-engine\/src\/parse\.ts$|node_modules\/jszip\//
 const docsOnUse = new RegExp(
   [
     /packages\/docx-engine\/src\/(?:metafile|tiff|patch)\.ts$|packages\/docx-engine\/src\/vendor\/emf-converter\/|node_modules\/utif2\//,
@@ -256,7 +259,7 @@ export function checkModuleGraph(report) {
       const path = id.replaceAll('\\', '/')
       if (docsOtherLanguage.test(path))
         errors.push(`Another language's dictionary entered Docs first open: ${id}`)
-      if (docsOnUse.test(path.split('?')[0]))
+      if (docsOnUse.test(path.split('?')[0]) || docsWholeEngine.test(path))
         errors.push(`A part Docs loads on use entered Docs first open: ${id}`)
       if (path.endsWith('packages/pdf-text/src/subset.ts'))
         errors.push(`The font subsetter entered Docs first open: ${id}`)

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import type { SaveBlock } from '@gladoffice/docx-engine'
+import type { EditorSaveBlock as SaveBlock } from '@gladoffice/docx-engine'
 
 export interface SectPrRewrite {
   /** the parsed sectPr fragment as it sits in the block's original bytes */

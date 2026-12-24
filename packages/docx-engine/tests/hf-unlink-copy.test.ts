@@ -166,7 +166,7 @@ it('a copy unlinked again goes to a new part and leaves the part another section
   }
 })
 
-it('a section unlinked from a header with a picture watermark keeps, drops or replaces it in its copy only', async () => {
+it('a section unlinked from a header with a picture watermark keeps, drops or replaces it in both parts', async () => {
   const bytes = await letterheadWithWatermark()
   const image = { base64: TINY_PNG_BASE64, mime: 'image/png' as const, widthPx: 96, heightPx: 48 }
   for (const watermark of [undefined, null, { image }]) {
@@ -183,12 +183,12 @@ it('a section unlinked from a header with a picture watermark keeps, drops or re
       },
     )
     const zip = await JSZip.loadAsync(saved)
-    // the part it was copied from keeps its watermark
+    // a watermark change is one for the whole document, so the part it was copied from has it too
     const source = await zip.file('word/header1.xml')!.async('string')
-    expect(source, label).toContain('<v:imagedata r:id="rId2"')
-    expect(await zip.file('word/_rels/header1.xml.rels')!.async('string'), label).toContain(
-      'Target="media/wm.png"',
-    )
+    const sourceRels = await zip.file('word/_rels/header1.xml.rels')!.async('string')
+    expect(source.match(/<v:imagedata/g)?.length ?? 0, label).toBe(watermark === null ? 0 : 1)
+    expect(sourceRels.includes('Target="media/wm.png"'), label).toBe(watermark === undefined)
+    expect(source, label).toContain('Letterhead')
     const [copyName] = Object.keys(zip.files).filter((f) => /^word\/header([2-9])\.xml$/.test(f))
     const copy = await zip.file(copyName!)!.async('string')
     const copyRels = await zip
