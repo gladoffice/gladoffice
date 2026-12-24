@@ -26,6 +26,7 @@ const NAMED_KINDS = new Set([
   'header',
   'hyperlink',
   'image',
+  'model3d',
   'oleobject',
   'package',
 ])

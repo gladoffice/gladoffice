@@ -208,6 +208,7 @@ describe('a deleted paragraph takes with it', () => {
   it.each([
     ['an embedded workbook', 'package', 'embeddings/book.xml'],
     ['an inserted HTML block', 'aFChunk', 'chunk1.xml'],
+    ['a 3D model', `${MS}/2017/06/relationships/model3d`, 'media/model3d1.xml'],
     ['a new-style chart', `${MS}/2014/relationships/chartEx`, 'charts/chartEx1.xml'],
   ])('%s', async (_name, type, target) => {
     const built = await buildDocx({
