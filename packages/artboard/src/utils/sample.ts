@@ -7,7 +7,8 @@ import type { CanvasElement, Page } from '../types'
 import { uid } from './id'
 import { placedElements } from './placed'
 
-const STAMPED = /^[A-Za-z0-9]{10}_[0-9a-z]{7}$/
+/** the id has a print: of a sample, or of the page after a page */
+export const hasPrint = (of: { id: string }) => /^([^_]{10}|.+_rest)_[0-9a-z]{7}$/.test(of.id)
 
 /**
  * The look and place, at any depth, that a template, another page size, a style or the
@@ -19,7 +20,7 @@ export const LOOK: ReadonlySet<string> = new Set(
   colors bulletColor borderColor borderWidth background fill fillPattern fillSketch stroke strokeCap
   strokeCompound strokeGradient strokeKind strokeParams strokeStyle strokeWidth shapeId adjust
   plateCorners mask radius shadow glow filters recolor animation animations pointColors gridlines
-  gridColor lineWidth barRadius dataLabels marker texture`.split(/\s+/),
+  gridColor lineWidth barRadius dataLabels marker texture naturalAspect`.split(/\s+/),
 )
 
 /** the hash of an object's long text (a picture), kept beside it */
@@ -81,11 +82,10 @@ export const sampleId = (of: CanvasElement | Page, name?: string): string =>
 
 /** as it came with its template; of a page, its notes. Any id not made here is the person's */
 export const isSample = (of: CanvasElement | Page): boolean =>
-  STAMPED.test(of.id) && of.id.endsWith(print(of))
+  hasPrint(of) && of.id.endsWith(print(of))
 
 /** a new id for a copy that is what its original is: a page's copy holds the same samples */
-export const copyId = ({ id }: { id: string }): string =>
-  uid() + (STAMPED.test(id) ? id.slice(10) : '')
+export const copyId = (of: { id: string }): string => uid() + (hasPrint(of) ? of.id.slice(-8) : '')
 
 /** the id of the page after `id` for what had no room on it: a print of all the user's on it */
 export function restId(id: string, { elements, name, notes, comments }: Page): string {

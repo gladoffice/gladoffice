@@ -1858,7 +1858,8 @@ are unsure; PowerPoint imports and older documents get the confident ones when o
   `--roles` draws roles.
 - **Imports and older documents:** opening a PowerPoint deck or a `.glad` file fills `deco`
   where the inference is confident (`fillDeco`, `packages/artboard/src/utils/deco.ts`);
-  an element with a role or a `deco` keeps it, and an unsure one gets nothing.
+  an element with a role or a `deco` keeps it, and an unsure one gets nothing. A page with prints
+  (Keeping content, Samples) came after the kinds: opening writes nothing into it.
 - Acceptance (`packages/templates/src/infer-deco.test.ts`,
   `packages/artboard/src/utils/deco.test.ts`): `a page-filling shape is the ground and a
 translucent shape over a picture is a scrim`, `a shape behind content is a card and
@@ -1869,7 +1870,8 @@ texture picture at the bottom is the texture`, `text and groups holding content 
 decoration kind`, `writes decoration kinds into either file layout without changing
 anything else`, `keeps authored kinds and applies reviewed decisions`, `refreshes
 inferred kinds while keeping authored ones`, `an import gets only confident decoration
-kinds and keeps its own`, `an imported chart line drawn in segments is a drawing`.
+kinds and keeps its own`, `an imported chart line drawn in segments is a drawing`, `a page with
+prints gets nothing`.
 
 ## Keeping content
 
@@ -2063,6 +2065,11 @@ English fails and is never cached, so a later try loads French`
     it the user's. The print leaves out a link to a page, plain runs that repeat the
     text, and what a style or the app itself writes (an ornament's and a texture's picture, an
     icon's drawing, a field's and a formula's result).
+  - To open a file, look at its pages and save it is no edit: what the editor works out then is
+    not written into a page with prints (decoration kinds) or is on the list (a text's height, a
+    picture's proportions). The test opens templates and things of a person in the real editor
+    twice and compares every print (`what opening a file and drawing it write is never an edit`,
+    `mount.test.ts`).
   - A copy or paste of an element, a new element, a changed text or picture, and anything in a
     file of no template (a PowerPoint file, a document of blank pages) are the user's, also when
     the words are the template's. A copy of a page (Duplicate page, a page pasted in another
