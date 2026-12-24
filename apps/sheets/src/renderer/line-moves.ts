@@ -326,9 +326,13 @@ export function installLineMoves(runtime: UniverRuntime): { dispose(): void } {
       preUndos: others(result.preUndos),
       undos: [...others(result.undos), ...rules.undos],
     }
-    // a sort's notes are written by the save, which knows no sort; and a moved block still marks
-    // what it takes along: the save does not move all of that yet
-    if (move && ['insert', 'delete', 'reorder'].includes(move.kind))
+    // the save knows no sort, no inserted or deleted cells and no block that goes to another
+    // sheet: what those move is written
+    const saved =
+      move?.kind === 'block'
+        ? move.toSheet === move.sheet
+        : move && ['insert', 'delete', 'reorder'].includes(move.kind)
+    if (saved)
       for (const mutation of Object.values(all).flat())
         if (isMark(mutation)) followers.add(mutation.params as object)
     return all

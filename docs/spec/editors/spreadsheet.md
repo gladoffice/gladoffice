@@ -2728,7 +2728,7 @@ saves its drawing and undoes`;
   `are known in a copied sheet by the thread they were copied from, where rows moved too`,
   `of a copied sheet stay the note of their thread, moved and edited before the save`,
   `are a copied sheet's own, and a deleted one leaves the copy only`,
-  `notes of a moved block are saved where they moved, over the notes that were there, and back with Undo`,
+  `notes of a moved block are the file's own where they moved, over the notes that were there, and back with Undo`,
   `notes of a moved block are saved with the row a sort or an inserted row gave them`,
   `keeps the author of a file note that moved, edited or not`,
   `a thread and its replies follow the cell of its note`,
@@ -2798,6 +2798,8 @@ saves its drawing and undoes`;
   `links and chart ranges of a moved block are saved as one move, in order with the inserted rows`,
   `a moved block in the file takes its links along, over the links that were there`,
   `a moved block in the file takes along the chart ranges and names wholly inside it`;
+  (`line-moves.test.ts`: such a move is no edit of the rules and notes)
+  `a dragged block takes its rules and notes along in the file, and Undo leaves nothing to save`;
   (E2E, `sheets-notes.nightly.spec.ts`)
   `Sheets a moved block takes its conditional format, link and note along in the saved file`.
 - **Table headers.** A table's header cell and its column's name are one text in the file, or

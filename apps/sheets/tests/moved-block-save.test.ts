@@ -243,9 +243,15 @@ describe('notes of a moved block', () => {
       note.text,
     ])
 
-  it('are saved where they moved, over the notes that were there, and back with Undo', async () => {
+  const edited = () => f.state.editJournal.noteDirty.add('data')
+
+  it("are the file's own where they moved, over the notes that were there, and back with Undo", async () => {
+    await move('A1:B3', 'A7:B9')
+    expect(notes()).toBeUndefined()
+    await undo()
     expect(notes()).toBeUndefined()
     await move('A1:B3', 'A7:B9')
+    edited()
     expect(notes()).toEqual([[7, 1, 'Ann', 'check this one']])
     await undo()
     expect(notes()).toHaveLength(2)

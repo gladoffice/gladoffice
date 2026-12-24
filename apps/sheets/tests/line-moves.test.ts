@@ -104,6 +104,67 @@ describe.each([
   )
 })
 
+describe.each([
+  ['13-cf-cell-rules.xlsx', 0],
+  ['14-cf-scales-bars-icons.xlsx', 1],
+  ['15-cf-formula-rules.xlsx', 0],
+  ['16-data-validation.xlsx', 0],
+  ['23-comments-hyperlinks.xlsx', 0],
+])('%s, sheet %i', (name, at) => {
+  // the second place covers cells with rules, and a note
+  it.each([
+    ['B1:C60', 'T5:U64'],
+    ['C1:C60', 'A1:A60'],
+  ])(
+    'a dragged block takes its rules and notes along in the file, and Undo leaves nothing to save: %s to %s',
+    async (from, to) => {
+      const bytes = fixture(name)
+      f = await editWorkbook(client, bytes, at)
+      const all = () => [copiesInOrder(rulesOf(f)), notesOf(f)]
+      const before = all()
+      const range = (a1: string) => f.worksheet.getRange(a1).getRange()
+      await f.command('sheet.command.move-range', {
+        fromRange: range(from),
+        toRange: range(to),
+      })
+      await settle()
+      const { editJournal } = f.state
+      expect(editJournal.structuralOps.get('data')).toHaveLength(1)
+      expect(MARKS.flatMap((mark) => [...editJournal[mark]])).toEqual([])
+      const moved = all()
+      expect(moved).not.toEqual(before)
+      const { bytes: saved } = await f.saved()
+      await f.runtime.univerAPI.undo()
+      await settle()
+      expect(editJournal.structuralOps.size).toBe(0)
+      expect(MARKS.flatMap((mark) => [...editJournal[mark]])).toEqual([])
+      expect(all()).toEqual(before)
+      f.dispose()
+      f = await editWorkbook(client, saved, at)
+      expect(all()).toEqual(moved)
+    },
+    60_000,
+  )
+})
+
+const notesOf = ({ worksheet }: Grid) =>
+  worksheet
+    .getNotes()
+    .map(({ row, col, note }) => [row, col, note])
+    .sort()
+
+/** A rule torn by a move is several of one priority on different cells: their order says nothing. */
+function copiesInOrder(sheets: { rules: { rule: { style?: object } }[] }[]) {
+  return sheets.map(({ rules, ...sheet }) => {
+    const looks = rules.map(({ rule }) => JSON.stringify(rule.style))
+    const key = (at: number) => [
+      String(looks.indexOf(looks[at]!)).padStart(3),
+      JSON.stringify(rules[at]),
+    ]
+    return { ...sheet, rules: rules.map((_, at) => key(at)).sort() }
+  })
+}
+
 /** The grid's rules as a save would write them, without the ids each session makes. */
 function rulesOf({ runtime, state }: Grid) {
   const { cfDirty, dvDirty } = state.editJournal
