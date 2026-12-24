@@ -5,9 +5,8 @@
  * range, its length (`ltxt`, purpose `rgn `), as sound editors that keep markers in a WAV
  * write them. Reading takes any cue point; one without a text gets "Marker n".
  */
-import { cut } from '@gladoffice/gladformat/metadata'
 import type { Label } from './model'
-import { LIMITS } from './project-fields'
+import { firstChars, LIMITS } from './project-fields'
 
 const tag = (bytes: Uint8Array, at: number) => String.fromCharCode(...bytes.subarray(at, at + 4))
 const utf8 = new TextDecoder('utf-8', { fatal: true })
@@ -60,7 +59,7 @@ export function readWavLabels(bytes: Uint8Array): Label[] {
       id: `l${i + 1}`,
       at: frame,
       end: frame + (lengths.get(name) ?? 0),
-      text: cut(texts.get(name) ?? '', LIMITS.text) || `Marker ${i + 1}`,
+      text: firstChars(texts.get(name) ?? '', LIMITS.text) || `Marker ${i + 1}`,
     }))
   return labels
 }
