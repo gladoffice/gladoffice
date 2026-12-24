@@ -1267,10 +1267,11 @@
       "name": "@gladoffice/pptx-engine",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/agent-core": "*",
         "@gladoffice/zip-gate": "*",
         "@noble/hashes": "^2.0.1",
         "buffer": "^6.0.3",
-        "fast-xml-parser": "^5.3.4",
+        "fast-xml-parser": "^5.12.0",
         "fflate": "^0.8.2",
         "jszip": "^3.10.1",
       },

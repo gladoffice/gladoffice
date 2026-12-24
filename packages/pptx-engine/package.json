@@ -25,10 +25,8 @@
     "buffer": "^6.0.3",
     "@gladoffice/zip-gate": "*",
     "@noble/hashes": "^2.0.1",
-    "fast-xml-parser": "^5.3.4",
-    "fflate": "^0.8.2",
-    "jszip": "^3.10.1"
     "fast-xml-parser": "^5.12.0",
+    "fflate": "^0.8.2",
     "jszip": "^3.10.1",
     "@gladoffice/agent-core": "*"
   },
