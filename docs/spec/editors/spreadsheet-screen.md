@@ -126,6 +126,9 @@ statistics, whichever they are`.
   a copy of the data. Until then a row inserted above it was accepted, and the save wrote the
   PivotTable at its old cells. Subtotal, which inserts rows, is refused before it writes: beside a
   PivotTable of the file, or in its source, it wrote its totals over the data.
+- The cells of a PivotTable, new or the file's, are not cleared, sorted or split into columns, as in
+  Excel; a selection that holds the whole of it can be cleared. Until 2026-12-25 the grid did all of
+  it, and Refresh then gave numbers without labels.
 - A PivotTable, new or the file's, reads its source sheet whatever the sheet is called now, also when
   another sheet has taken the old name (`pivotSourceSheetId`). Until 2026-12-25 it said that the
   sheet was missing, or read the other one.
@@ -137,7 +140,8 @@ and the file has it once`, `Refresh of a new PivotTable takes a region its sourc
 takes the slicer back, then the PivotTable, which no command finds any more`, `GETPIVOTDATA reads a
 new PivotTable`, `the assistant is told of a new PivotTable`, `Subtotal beside a PivotTable or in its
 source is refused before it writes`, `a PivotTable reads its source sheet by any name, not the sheet
-that took the old one`, `rows do not move and
+that took the old one`, `Delete, Clear All and Sort leave the cells of a PivotTable, and a whole one
+can be cleared`, `rows do not move and
 the sheet is not copied under a new PivotTable, as under a file's`
   (`apps/sheets/tests/new-pivot.test.ts`).
 

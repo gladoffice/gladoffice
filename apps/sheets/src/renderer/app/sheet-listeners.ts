@@ -23,7 +23,7 @@ import {
 } from '../univer-state'
 import { tableOverlapping } from '../plan-operations/gates'
 import { recordRangeMove } from '../range-move'
-import { pivotAreas } from '../sheet-pivots'
+import { changesPivotCells, pivotAreas } from '../sheet-pivots'
 import { renameChartRefsForSheet } from '../workbook-ops'
 import type { SheetsChrome } from '../../chrome/store.svelte'
 import {
@@ -792,6 +792,11 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
         event.cancel = true
         setMessage(t('appPivotSourceNoStructural'))
       }
+      return
+    }
+    if (changesPivotCells(runtime, state, event)) {
+      event.cancel = true
+      setMessage(t('appPivotCellNoEdit'))
       return
     }
     if (

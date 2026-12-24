@@ -2,10 +2,12 @@
 // The PivotTables of a sheet, the file's and those made since, as one list
 // (docs/spec/editors/spreadsheet-screen.md, A new PivotTable). A new one lives in the journal
 // alone, which the save writes and Undo keeps: its definition is read from there each time.
+import { type IRange, Rectangle } from '@univerjs/core'
 import { newPivotDefinition } from '@gladoffice/xlsx-gateway/glad/pivot-definition'
 import { areaText } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import type { WorkbookFile, WorkbookPivotDefinition } from '../shared/desktop-api'
-import type { LazyWorkbookState } from './univer-state'
+import { CLEAR_COMMAND_PATTERN, SORT_COMMAND_PATTERN } from './app-constants'
+import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 
 type FileSheet = WorkbookFile['sheets'][number]
 export type SheetPivot = FileSheet['pivotTables'][number]
@@ -37,6 +39,25 @@ export const pivotAreas = (state: LazyWorkbookState, sheetId: string): FileSheet
   ...(sheetOf(state, sheetId)?.pivotRanges ?? []),
   ...newPivots(state, sheetId).map(({ location }) => location),
 ]
+
+/** Whether a command clears or sorts cells of a PivotTable. As in Excel, a whole one can be cleared. */
+export function changesPivotCells(
+  runtime: UniverRuntime,
+  state: LazyWorkbookState,
+  { id, params }: { id: string; params?: unknown },
+): boolean {
+  const clears = CLEAR_COMMAND_PATTERN.test(id)
+  if (!clears && !SORT_COMMAND_PATTERN.test(id)) return false
+  const at = params as { subUnitId?: string; range?: IRange; ranges?: IRange[] } | undefined
+  const sheet = runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()
+  const selected = () => sheet?.getSelection()?.getActiveRangeList() ?? []
+  const ranges = at?.ranges ?? (at?.range ? [at.range] : selected().map((one) => one.getRange()))
+  return pivotAreas(state, at?.subUnitId ?? sheet?.getSheetId() ?? '').some((area) =>
+    ranges.some(
+      (range) => Rectangle.intersects(range, area) && !(clears && Rectangle.contains(range, area)),
+    ),
+  )
+}
 
 export function pivotDefinition(
   state: LazyWorkbookState,

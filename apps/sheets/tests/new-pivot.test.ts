@@ -139,6 +139,32 @@ it('Subtotal beside a PivotTable or in its source is refused before it writes', 
   expect(cells('A2:C2')).toEqual([['East', 'Ann', 1]])
 })
 
+it('Delete, Clear All and Sort leave the cells of a PivotTable, and a whole one can be cleared', async () => {
+  const before = cells('F1:G4')
+  const over = async (id: string, ...addresses: string[]) => {
+    f.messages.length = 0
+    const ranges = addresses.map((address) => f.worksheet.getRange(address).getRange())
+    const orderRules = [{ colIndex: 6, type: 'desc' }]
+    await f.command(id, id.endsWith('sort-range') ? { range: ranges[0], orderRules } : { ranges })
+    return f.messages.at(-1)
+  }
+  const refusal = t('appPivotCellNoEdit')
+  expect(await over('sheet.command.clear-selection-content', 'J1:J2', 'E3:F9')).toBe(refusal)
+  expect(await over('sheet.command.clear-selection-all', 'G2')).toBe(refusal)
+  expect(await over('sheet.command.sort-range', 'F1:G4')).toBe(refusal)
+  // what the Delete key runs
+  f.select('F3')
+  await f.command('sheet.command.clear-selection-content')
+  expect(f.messages.at(-1)).toBe(refusal)
+  expect(cells('F1:G4')).toEqual(before)
+  expect(await over('sheet.command.clear-selection-content', 'E1:H9')).toBeUndefined()
+  expect(
+    cells('F1:G4')
+      .flat()
+      .every((value) => value === null),
+  ).toBe(true)
+})
+
 it('a PivotTable reads its source sheet by any name, not the sheet that took the old one', async () => {
   // the same as one of the file, whose definition keeps the file's name
   const [path] = sheetPivots(f.state, 'data').map((pivot) => pivot.path)

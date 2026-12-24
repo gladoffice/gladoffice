@@ -134,6 +134,7 @@ export const MOVE_RANGE_COMMAND = 'sheet.command.move-range'
 export const RANGE_SHIFT_COMMAND_PATTERN =
   /^sheet\.command\.(insert|delete)-range-move-(left|right|up|down)$/
 export const CF_RULE_COMMAND_PATTERN = /^sheet\.command\.(add|set)-conditional-rule$/
+export const CLEAR_COMMAND_PATTERN = /^sheet\.command\.clear-selection-(content|all)$/
 export const SORT_COMMAND_PATTERN =
   /^(?:sheet\.command\.(?:sort-range|reorder-range|split-text-to-columns)|gladoffice\.command\.split-text-to-columns)$/
 // Filter changes mark the sheet dirty; the save snapshots the live filter
