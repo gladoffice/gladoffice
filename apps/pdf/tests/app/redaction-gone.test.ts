@@ -188,7 +188,8 @@ it('a redacted word is gone from the saved file, or its place is named', async (
     if (made.named) expect(left, why).toContain('Smith');
     else expect(left, why).not.toContain('Smith');
     expect(extractPageText(store().doc!, 1), why).toMatch(/Jones Ltd[^]*Page 15/);
-    if (!images) expect(extractPageText(store().doc!, 0), why).toContain('Page 10');
+    const kept = images || redacted?.pictures.length ? '' : 'Page 10';
+    expect(extractPageText(store().doc!, 0).trim(), why).toBe(kept);
 
     if (reopened) await store().openBytes({ name: 'a.pdf', bytes: store().file!.bytes }, password);
     const next = await protectActions.applyRedactions(images, {}, [{ index: 1, rect: LINE }]);

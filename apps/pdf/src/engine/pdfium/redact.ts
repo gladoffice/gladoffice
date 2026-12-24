@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Redaction: mark text/areas with /Redact annotations and apply (true content removal). */
-import type { OcrWord } from '@gladoffice/ocr';
 import { PdfError } from '../errors';
 import type { PdfDocument } from './document';
 import {
@@ -23,7 +22,7 @@ import {
   unionRect,
   type AnnotationInfo,
 } from './annots';
-import { deviceToPage, rectToDevice } from './coords';
+import { deviceToPage } from './coords';
 import { renderPage, type RenderedBitmap } from './render';
 import { ocrScale } from '../ocr/raster';
 import { createImageObject, createRectObject, generateContent, insertObject } from './objects';
@@ -32,7 +31,7 @@ import type { JpegEncoder } from './compress';
 import { readPageImages } from './page-images';
 import { readLetters } from './text';
 import { wholeWords } from './text-places';
-import { intersects, leftUnder, removablePages, switchObjects, underMark } from './removable';
+import { intersects, leftUnder, removablePages, switchObjects } from './removable';
 
 export const FPDF_ANNOT_REDACT = 28;
 
@@ -109,7 +108,7 @@ interface ApplyOptions {
   /** Replace each affected page's content with a flattened image (safest). */
   rasterizePages?: boolean;
   /** The very words that were chosen; without them, the text under the marks. */
-  phrase?: string;
+  phrases?: string[];
   /** Stores the pages that JPEGs filled, a scan or a photo; where it cannot, they are PNG. */
   encodeJpeg?: JpegEncoder;
 }
@@ -326,8 +325,7 @@ export async function applyRedactions(doc: PdfDocument, opts: ApplyOptions = {})
   }
   const applied: Applied = { pages: [...regions.keys()], pictures: [], removed: [] };
   if (!regions.size) return applied;
-  const terms = opts.phrase ? new Set([opts.phrase]) : selectedSensitiveTerms(doc, regions);
-  const letters = new Map([...regions.keys()].map((page) => [page, readLetters(doc, page)]));
+  const terms = opts.phrases ? new Set(opts.phrases) : selectedSensitiveTerms(doc, regions);
   const removable = opts.rasterizePages
     ? new Map<number, number[]>()
     : removablePages(doc, regions);
@@ -356,47 +354,16 @@ export async function applyRedactions(doc: PdfDocument, opts: ApplyOptions = {})
       continue;
     }
     const { dpi, photo } = pictureOf(doc, p);
-    const size = await rasterizePage(doc, p, dpi, photo ? opts.encodeJpeg : undefined);
-    stored += size.bytes;
+    stored += await rasterizePage(doc, p, dpi, photo ? opts.encodeJpeg : undefined);
     // a save reads the file as one string, at most 512 MB in Chrome; ten pages tell what many
     // alike come to
     const alike = applied.pages[9] === p ? (stored / 10) * regions.size : 0;
     if (Math.max(stored, alike / 2) > 500e6)
       throw new PdfError('OUT_OF_MEMORY', 'The redacted PDF would be too large: split it first');
-    if (opts.rasterizePages) continue;
-    applied.pictures.push(p);
-    const { addInvisibleText } = await import('../ocr/textLayer');
-    addInvisibleText(doc, p, wordsOutside(doc, p, letters.get(p)!, boxes.get(p)!, size), size);
+    if (!opts.rasterizePages) applied.pictures.push(p);
   }
   doc.scrubOnSave({ pageIndices: applied.pages, xfa: true });
   return applied;
-}
-
-/** The words of `letters` that no mark touches, placed on a picture of the page. */
-function wordsOutside(
-  doc: PdfDocument,
-  page: number,
-  letters: ReturnType<typeof readLetters>,
-  marks: Rect[],
-  { scale }: { scale: number },
-): Omit<OcrWord, 'block' | 'line'>[] {
-  const words: Omit<OcrWord, 'block' | 'line'>[] = [];
-  let word: (typeof words)[number] | null = null;
-  for (const { text, box } of letters) {
-    // PDFium gives a line break or a control character where a word ends
-    if (text.trim() <= ' ' || !box || underMark(box, marks)) {
-      word = null;
-      continue;
-    }
-    const { left, top, width, height } = rectToDevice(doc, page, box, scale);
-    if (!word) words.push((word = { text: '', x0: left, y0: top, x1: 0, y1: 0, confidence: 100 }));
-    word.text += text;
-    word.x0 = Math.min(word.x0, left);
-    word.y0 = Math.min(word.y0, top);
-    word.x1 = Math.max(word.x1, left + width);
-    word.y1 = Math.max(word.y1, top + height);
-  }
-  return words;
 }
 
 /** Dots per inch of a page as a picture, more where one on it is sharper, and if JPEGs fill it. */
@@ -450,14 +417,14 @@ function compressedImage(doc: PdfDocument, { data, width, height }: RenderedBitm
 /**
  * Replace a page's content with a single image of itself (drops all text/vectors) and take off
  * its redaction marks. Its other annotations stay as they are: the redaction already removed the
- * ones it touched. Returns the size of the image, and of what it is stored in.
+ * ones it touched. Returns how many bytes the image is stored in.
  */
 export async function rasterizePage(
   doc: PdfDocument,
   pageIndex: number,
   dpi = 200,
   encodeJpeg?: JpegEncoder,
-): Promise<{ width: number; height: number; scale: number; bytes: number }> {
+): Promise<number> {
   const m = doc.m;
   const info = doc.pageInfo(pageIndex);
   const scale = ocrScale(info.width, info.height, dpi);
@@ -488,5 +455,5 @@ export async function rasterizePage(
   insertObject(doc, pageIndex, img);
   generateContent(doc, pageIndex);
   doc.releasePage(pageIndex);
-  return { width, height, scale, bytes };
+  return bytes;
 }

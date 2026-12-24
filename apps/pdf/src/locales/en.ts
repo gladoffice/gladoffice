@@ -386,7 +386,7 @@ export const en = {
   'dialogs.applyRedactions.submit': 'Apply',
   'dialogs.applyRedactions.done': '{count} redaction(s) applied.',
   'dialogs.applyRedactions.pictures':
-    'Converted to images, because a mark there touches more than plain text and lines: page {pages}',
+    'Converted to images, because hidden text or more than plain text and lines had to go (Recognize text makes them searchable again): page {pages}',
   'dialogs.applyRedactions.removed': 'Form fields and comments also removed: {items}',
   'dialogs.applyRedactions.elsewhere': 'The redacted text is still in: {places}',
   'dialogs.applyRedactions.unsearched': 'Not searched: {places}',
@@ -669,6 +669,8 @@ export const en = {
   'protect.certifyHint': 'Certify the document and restrict later changes.',
   'protect.redactTextHint': 'Drag across text to mark it for redaction.',
   'protect.redactAreaHint': 'Drag a box to mark an area for redaction.',
+  'protect.redactScan':
+    'Text on this page is hidden or lies under a picture, so Mark text cannot be used here. Use Mark area and draw a box over the words.',
   'signatures.none': 'This document has no digital signatures.',
   'signatures.status.valid': 'Signature valid',
   'signatures.status.modified': 'Document changed after signing',

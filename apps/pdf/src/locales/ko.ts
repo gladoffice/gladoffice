@@ -73,7 +73,7 @@ export default {
   'ribbon.convert.toPowerPoint': 'PowerPoint로 변환',
   'ribbon.convert.toImages': '이미지로 변환',
   'ribbon.convert.toText': '텍스트로 변환',
-  'ribbon.convert.ocr': 'Recognize text',
+  'ribbon.convert.ocr': '텍스트 인식',
   'ribbon.convert.extractImages': '이미지 추출',
   'ribbon.convert.extractText': '텍스트 추출',
   'ribbon.review.highlight': '형광펜',
@@ -386,7 +386,7 @@ export default {
   'dialogs.applyRedactions.submit': '적용',
   'dialogs.applyRedactions.done': '{count}개의 가림 처리를 적용했습니다.',
   'dialogs.applyRedactions.pictures':
-    '표시가 일반 텍스트와 선 이외의 내용에도 걸쳐 있어 이미지로 변환했습니다: {pages}페이지',
+    '숨겨진 텍스트나 일반 텍스트와 선 이외의 내용을 제거해야 해서 이미지로 변환했습니다(텍스트 인식을 사용하면 다시 검색할 수 있습니다): {pages}페이지',
   'dialogs.applyRedactions.removed': '양식 필드와 주석도 제거했습니다: {items}',
   'dialogs.applyRedactions.elsewhere':
     '가림 처리한 텍스트가 아직 다음 위치에 남아 있습니다: {places}',
@@ -670,6 +670,8 @@ export default {
   'protect.certifyHint': '문서를 인증하고 이후 변경을 제한합니다.',
   'protect.redactTextHint': '텍스트 위로 끌어서 가림 처리할 부분을 표시합니다.',
   'protect.redactAreaHint': '끌어서 상자를 지정하여 가림 처리할 영역을 표시합니다.',
+  'protect.redactScan':
+    '이 페이지의 텍스트는 숨겨져 있거나 그림 아래에 있어 여기서는 텍스트 표시를 사용할 수 없습니다. 영역 표시를 사용해 단어 위에 상자를 그리세요.',
   'signatures.none': '이 문서에는 디지털 서명이 없습니다.',
   'signatures.status.valid': '서명이 유효합니다',
   'signatures.status.modified': '서명 후 문서가 변경되었습니다',

@@ -74,7 +74,7 @@ export default {
   'ribbon.convert.toPowerPoint': 'Vers PowerPoint',
   'ribbon.convert.toImages': 'Vers images',
   'ribbon.convert.toText': 'Vers texte',
-  'ribbon.convert.ocr': 'Recognize text',
+  'ribbon.convert.ocr': 'Reconnaître le texte',
   'ribbon.convert.extractImages': 'Extraire les images',
   'ribbon.convert.extractText': 'Extraire le texte',
   'ribbon.review.highlight': 'Surligner',
@@ -391,7 +391,7 @@ export default {
   'dialogs.applyRedactions.submit': 'Appliquer',
   'dialogs.applyRedactions.done': '{count} caviardage(s) appliqué(s).',
   'dialogs.applyRedactions.pictures':
-    'Conversion en images, car une marque y touche autre chose que du texte simple et des lignes : page(s) {pages}',
+    'Conversion en images, car il fallait retirer du texte masqué ou autre chose que du texte simple et des lignes (« Reconnaître le texte » permet d’y refaire des recherches) : page(s) {pages}',
   'dialogs.applyRedactions.removed':
     'Champs de formulaire et commentaires également supprimés : {items}',
   'dialogs.applyRedactions.elsewhere': 'Le texte caviardé figure encore dans : {places}',
@@ -687,6 +687,8 @@ export default {
   'protect.certifyHint': 'Certifiez le document et restreignez les modifications ultérieures.',
   'protect.redactTextHint': 'Faites glisser sur le texte pour le marquer en vue du caviardage.',
   'protect.redactAreaHint': 'Tracez un cadre pour marquer une zone à caviarder.',
+  'protect.redactScan':
+    'Le texte de cette page est masqué ou se trouve sous une image : « Marquer le texte » ne peut donc pas être utilisé ici. Utilisez « Marquer une zone » et tracez un rectangle sur les mots.',
   'signatures.none': 'Ce document ne contient aucune signature numérique.',
   'signatures.status.valid': 'Signature valide',
   'signatures.status.modified': 'Document modifié après la signature',

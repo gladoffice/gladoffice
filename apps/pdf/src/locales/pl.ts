@@ -73,7 +73,7 @@ export default {
   'ribbon.convert.toPowerPoint': 'Do PowerPoint',
   'ribbon.convert.toImages': 'Do obrazów',
   'ribbon.convert.toText': 'Do tekstu',
-  'ribbon.convert.ocr': 'Recognize text',
+  'ribbon.convert.ocr': 'Rozpoznaj tekst',
   'ribbon.convert.extractImages': 'Wyodrębnij obrazy',
   'ribbon.convert.extractText': 'Wyodrębnij tekst',
   'ribbon.review.highlight': 'Zakreślacz',
@@ -388,7 +388,7 @@ export default {
   'dialogs.applyRedactions.submit': 'Zastosuj',
   'dialogs.applyRedactions.done': 'Zastosowano oznaczenia usunięcia treści: {count}.',
   'dialogs.applyRedactions.pictures':
-    'Przekonwertowano na obrazy, ponieważ oznaczenie obejmuje tam coś więcej niż zwykły tekst i linie: strony: {pages}',
+    'Przekonwertowano na obrazy, ponieważ trzeba było usunąć ukryty tekst lub coś więcej niż zwykły tekst i linie (polecenie Rozpoznaj tekst przywraca możliwość wyszukiwania): strony: {pages}',
   'dialogs.applyRedactions.removed': 'Usunięto także pola formularza i komentarze: {items}',
   'dialogs.applyRedactions.elsewhere': 'Usunięta treść nadal znajduje się w: {places}',
   'dialogs.applyRedactions.unsearched': 'Nie przeszukano: {places}',
@@ -681,6 +681,8 @@ export default {
   'protect.certifyHint': 'Uwierzytelnij dokument i ogranicz późniejsze zmiany.',
   'protect.redactTextHint': 'Przeciągnij po tekście, aby zaznaczyć go do trwałego usunięcia.',
   'protect.redactAreaHint': 'Zaznacz prostokąt, aby wskazać obszar do trwałego usunięcia.',
+  'protect.redactScan':
+    'Tekst na tej stronie jest ukryty lub leży pod obrazem, więc nie można tu użyć polecenia Zaznacz tekst. Użyj polecenia Zaznacz obszar i narysuj ramkę na słowach.',
   'signatures.none': 'Ten dokument nie zawiera podpisów cyfrowych.',
   'signatures.status.valid': 'Podpis ważny',
   'signatures.status.modified': 'Dokument zmieniono po podpisaniu',

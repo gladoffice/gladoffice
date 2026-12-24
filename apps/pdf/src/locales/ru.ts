@@ -73,7 +73,7 @@ export default {
   'ribbon.convert.toPowerPoint': 'В PowerPoint',
   'ribbon.convert.toImages': 'В изображения',
   'ribbon.convert.toText': 'В текст',
-  'ribbon.convert.ocr': 'Recognize text',
+  'ribbon.convert.ocr': 'Распознать текст',
   'ribbon.convert.extractImages': 'Извлечь изображения',
   'ribbon.convert.extractText': 'Извлечь текст',
   'ribbon.review.highlight': 'Выделение цветом',
@@ -386,7 +386,7 @@ export default {
   'dialogs.applyRedactions.submit': 'Применить',
   'dialogs.applyRedactions.done': 'Применено пометок для скрытия: {count}.',
   'dialogs.applyRedactions.pictures':
-    'Преобразовано в изображения, так как пометка там затрагивает не только обычный текст и линии: стр. {pages}',
+    'Преобразовано в изображения, так как требовалось удалить скрытый текст или не только обычный текст и линии (команда «Распознать текст» вернёт возможность поиска): стр. {pages}',
   'dialogs.applyRedactions.removed': 'Также удалены поля форм и комментарии: {items}',
   'dialogs.applyRedactions.elsewhere': 'Скрытый текст всё ещё есть здесь: {places}',
   'dialogs.applyRedactions.unsearched': 'Поиск не выполнялся здесь: {places}',
@@ -677,6 +677,8 @@ export default {
   'protect.certifyHint': 'Заверьте документ и ограничьте последующие изменения.',
   'protect.redactTextHint': 'Проведите по тексту, чтобы пометить его для скрытия.',
   'protect.redactAreaHint': 'Выделите рамку, чтобы пометить область для скрытия.',
+  'protect.redactScan':
+    'Текст на этой странице скрыт или находится под изображением, поэтому команду «Пометить текст» здесь использовать нельзя. Выберите «Пометить область» и нарисуйте рамку поверх слов.',
   'signatures.none': 'В этом документе нет цифровых подписей.',
   'signatures.status.valid': 'Подпись действительна',
   'signatures.status.modified': 'Документ изменён после подписания',

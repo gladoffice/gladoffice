@@ -6,14 +6,12 @@ import './helpers/pdfium';
 import { RED_JPEG } from './helpers/red-jpeg';
 import { extractImages } from '@/engine/convert/extractImages';
 import { PdfDocument } from '@/engine/pdfium/document';
-import { unionRect } from '@/engine/pdfium/annots';
 import { addLink, readLinks, type Rect } from '@/engine/pdfium/links';
 import { placed, readPageImages, type Matrix } from '@/engine/pdfium/page-images';
 import { applyRedactions, markAreaRedaction } from '@/engine/pdfium/redact';
 import { renderPage } from '@/engine/pdfium/render';
 import { extractPageText } from '@/engine/pdfium/text';
 import { withNotes } from '@/engine/pdfium/text-places';
-import { searchPage } from '@/engine/pdfium/textsel';
 import { applyPdfOps } from '@/headless/apply';
 import { buildClassicPdf, streamBody } from './text/pdfFixtures';
 
@@ -75,7 +73,7 @@ async function redact(doc: PdfDocument, mark: Rect) {
 }
 
 it.each([0, 90, 180, 270])(
-  'a page as a picture looks the same and can be searched, turned by %i degrees and cropped',
+  'a page as a picture looks the same and holds no text, turned by %i degrees and cropped',
   async (turn) => {
     const doc = await PdfDocument.open(page(turn, '/CropBox [20 20 380 460]'));
     const at = (rect: Rect) => placed(UPRIGHT[turn]!, rect);
@@ -83,17 +81,10 @@ it.each([0, 90, 180, 270])(
       uri: 'https://example.com/',
     });
     const before = renderPage(doc, 0, { scale: 1 });
-    const places = (from: PdfDocument) =>
-      ['Public words', 'In a form'].map((text) => unionRect(searchPage(from, 0, text)[0]!.rects));
-    const found = places(doc);
     const { applied, saved } = await redact(doc, at(MARK));
     expect(applied).toEqual({ pages: [0], pictures: [0], removed: [] });
 
-    expect(extractPageText(saved, 0)).not.toContain('Secret');
-    places(saved).forEach((rect, i) => {
-      for (const side of ['left', 'right', 'bottom', 'top'] as const)
-        expect(Math.abs(rect[side] - found[i]![side]), side).toBeLessThan(3);
-    });
+    expect(extractPageText(saved, 0)).toBe('');
     expect(readLinks(saved, 0).map((link) => link.uri)).toEqual(['https://example.com/']);
 
     const after = renderPage(saved, 0, { scale: 1 });
@@ -142,7 +133,7 @@ it('the command line and the assistant name the pages that became pictures', asy
     applyPdfOps(bytes, [op], { readFile: () => new Uint8Array() });
   const told = {
     code: 'redacted_page_became_picture',
-    message: expect.stringMatching(/^page 1 became a picture with searchable text, because /),
+    message: expect.stringMatching(/^page 1 became a picture without any text, because /),
   };
   expect(await run({ op: 'pdf_redact_area', areas: [{ page: 1, rect: MARK }] })).toMatchObject({
     ok: true,

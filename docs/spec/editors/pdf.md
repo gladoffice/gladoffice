@@ -453,18 +453,31 @@ command line (pdf-agent.md).
     crop box, turned back by the page's rotation. A page that JPEG or JPEG 2000 pictures fill for more than half, a scan or a photo, is
     stored as a JPEG again (quality 85; the app's own encoder, on the command line the local browser's), which is about its old size;
     every other page, and every page where no browser can make a JPEG, is stored without loss. Pictures that would come to
-    more than 500 MB, which no save can hold, are refused, after ten pages when those tell it, and nothing is changed. The words outside the marks go over it as new invisible text, as OCR writes
-    it, so the page can still be searched and copied from. Only a letter whose own place is known and outside every mark goes
-    there: letters are read from the drawing (`readLetters`), never from an `/ActualText`, as PDFium puts all the words of one where the
-    first text it stands for is (review, 2026-12-24). Text on hidden layers counts as text; the layers' drawings
-    go. Links, fields and notes that no mark touches stay.
+    more than 500 MB, which no save can hold, are refused, after ten pages when those tell it, and nothing is changed. No text is
+    written on it, also none that lay outside the marks: Recognize text makes the page searchable again. Links, fields and notes that no mark touches stay.
+  - **A hidden text layer never tells where the printed letters are, so nothing is placed or kept by it** (review, 2026-12-24).
+    A scan's recognized text lies only roughly over its print, by as much as a letter or a line in the layers that real programs write.
+    Three designs that derived the place of the print from it each left a part of a redacted word readable, and nothing in the file could tell when.
+    - A letter is unseen when the page drawn without its text looks the same at that letter, whatever the reason (`printCheck`, `scan.ts`). It is
+      over print when, besides, the page without its text is not of one colour there, whatever draws the print: a picture, outlines, a pattern.
+      A letter without a pixel on the page does not count. Only pages that are to be redacted are drawn for this.
+    - A text mark is refused when one of its own letters is unseen: Mark text makes no mark and says that an area must be drawn over the
+      words; `pdf_redact_text` names the phrase and its page, and changes nothing.
+    - A page with a letter over print is a scan (`isScan`) and takes area marks only. A marked scan becomes a picture, so its whole layer goes.
+    - An area mark covers exactly the area. Unseen letters that are not over print (chart or cell text cut off at an edge, white text) go where it
+      touches them, and do not hinder marks on other text.
+    - A layer at about 0.2 opacity counts as visible.
+  - All phrases of one request are marked before any is applied, as the page of the first can become a picture without text; when one is refused,
+    nothing is changed.
+  - Letters are read from the drawing (`readLetters`), never from an `/ActualText`, as PDFium puts all the words of one where the
+    first text it stands for is.
   - **A form field or note goes whole** when a mark touches it, or when it holds the marked words as whole words, on any page
     (redacting "5" leaves the field "1500.00" and a note on "paragraph 15"; in Chinese, Japanese, Korean, Thai, Lao, Khmer and
     Burmese, where spaces do not end every word, anywhere in the text), with its replies and its window. Every one that goes is
     named, a field by its name, a note by its page: in the toast, the assistant's answer and the warning `redacted_fields_and_notes`
     (review, 2026-12-24). A name that holds the marked words is given as its page.
-  - **The person is told which pages became pictures, and why**: the toast after Apply, the assistant's answer, and the
-    command line's and MCP's warning `redacted_page_became_picture`.
+  - **The person is told which pages became pictures without text, why, and that Recognize text makes them searchable again**: the
+    toast after Apply, the assistant's answer, and the command line's and MCP's warning `redacted_page_became_picture`.
   - **No other page changes**: a page's own text and paths are in its own contents, which PDFium writes anew; what pages can
     share (pictures, forms, patterns, tables of resources) is never written.
   - **Nothing that only the redacted parts used stays**: the save takes out of every table of resources (`/XObject`, `/Font`,
@@ -515,8 +528,8 @@ command line (pdf-agent.md).
   points): an area of `pdf_redact_area` outside it is refused, not counted as applied.
   `pdf_pages_list` (and `pdf read`'s page sizes) give each page's crop box as `box`
   (`left`, `bottom`, `right`, `top`), the space areas are given in.
-- **Convert affected pages to images** makes a picture of every redacted page, whatever its marks touch, and without the
-  invisible text: the person who ticks it wants no text there (the page's other annotations stay, as above).
+- **Convert affected pages to images** makes a picture of every redacted page, whatever its marks touch (the
+  page's other annotations stay, as above).
 - **Remove metadata** (`clearMetadata`, also Compress's Remove document metadata) clears
   the Info dictionary but Producer and removes every XMP metadata stream (of the
   document, its pages and pictures; not XMP inside a JPEG's own bytes), and the save is a full rewrite, so no earlier revision keeps the old Info.
@@ -543,8 +556,9 @@ from the saved file, or its place is named`; (`apps/pdf/tests/app/redaction-rema
 is left, whatever it touches, and no other page changes`, for every kind of content, alone and in forms, shared and
   not, protected and with an older revision; (`apps/pdf/tests/engine/redaction-shared.test.ts`): `a redaction
 changes nothing on another page`, for each thing pages can share; (`apps/pdf/tests/engine/redaction-picture.test.ts`): the
-  picture of a page (rotation, crop box, text, links); (`apps/pdf/tests/engine/redaction-letters.test.ts`): the words found under a mark
-  and those written on a picture; command line
+  picture of a page (rotation, crop box, links); (`apps/pdf/tests/engine/redaction-letters.test.ts`): the words found under a mark;
+  (`apps/pdf/tests/engine/redaction-scan.test.ts`): `a phrase on a scan is refused` and `an area on a scan covers
+exactly the area and leaves no hidden text`, for every kind of layer, and `is not a scan, and takes several phrases at once`; command line
   (`apps/pdf/tests/app/pdf-headless-redact.test.ts`): `pdf apply refuses metadata removal on a
 signed source`, `pdf apply refuses an area outside the visible page`; assistant
   (`apps/pdf/tests/app/pdf-agent-redaction-area.test.ts`): `PDF agent refuses metadata removal
