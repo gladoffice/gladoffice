@@ -243,14 +243,12 @@ export function createAudioAgentSurface(
         isError: true,
         summary: t('aiEditRejected'),
       }
-    const result = await run.commit(() =>
-      controller.apply(ops, {
-        load: (file) => loadAttachment(controller, run, readAttachment, file),
-        speak: async (request) =>
-          (await import('@gladoffice/tts-ui/agent-speech')).agentSpeech(request, run),
-        ready: run.check,
-      }),
-    )
+    const result = await controller.apply(ops, {
+      load: (file) => loadAttachment(controller, run, readAttachment, file),
+      speak: async (request) =>
+        (await import('@gladoffice/tts-ui/agent-speech')).agentSpeech(request, run),
+      commit: run.commit,
+    })
     if ('failure' in result)
       return {
         output: JSON.stringify({ applied: false, failure: result.failure }),

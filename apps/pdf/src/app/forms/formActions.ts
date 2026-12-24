@@ -260,7 +260,7 @@ async function applyFieldValue(
         if (!outcome.accepted) throw new DocumentOpCancelled();
       }
     },
-    { assertCurrent, onCommitted: guard.onCommitted, run: guard.run },
+    { ...guard, assertCurrent },
   );
   if (documentStore.getState().sourceGeneration === captured.sourceGeneration) {
     report(outcome);

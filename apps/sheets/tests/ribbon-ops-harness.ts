@@ -35,12 +35,38 @@ export const settle = async (): Promise<void> => {
   for (let i = 0; i < 20; i++) await new Promise((resolve) => setTimeout(resolve, 0))
 }
 
+/** The engine's part of a Goal Seek: a moment after each guess in I6, I7 is twice that. */
+export function doublesLater(f: ReturnType<typeof ribbonOpsFixture>): void {
+  f.sheet().getRange('I6').setValue(1)
+  f.sheet().getRange('I7').setFormula('=I6*2')
+  const calculationEnd = (done: () => void) => {
+    const timer = setTimeout(() => {
+      const cells = f.workbook.getWorkbook().getSheetBySheetId('data')?.getCellMatrix()
+      if (cells) cells.getValue(6, 8)!.v = Number(cells.getValue(5, 8)!.v) * 2
+      done()
+    }, 8)
+    return { dispose: () => clearTimeout(timer) }
+  }
+  Object.assign(f.formula, { calculationEnd })
+}
+
 /** `configure` registers more Univer plugins (filter, notes, conditional formats, …). */
 export function ribbonOpsFixture(
   full = true,
   configure?: (univer: Univer) => void,
   extra: Partial<SheetsAgentOptions> = {},
 ) {
+  // the AI's operations on charts and shapes go the App's way too
+  const appContext = () => {
+    const ctx = f.executorContext()
+    ctx.shapeEditRef = { current: (id, changes) => applyShapeEdit(visuals, id, changes) }
+    ctx.chartEditRef = { current: (path, edit) => applyChartEdit(visuals, path, edit) }
+    ctx.visualContext = () =>
+      ({ ...f.executorContext().visualContext(), ...visuals }) as ReturnType<
+        typeof ctx.visualContext
+      >
+    return ctx
+  }
   // the facade's events need the render engine, as in the App
   const f = workbookFixture(
     full,
@@ -51,20 +77,7 @@ export function ribbonOpsFixture(
       configure?.(univer)
     },
     undefined,
-    // the AI's operations on charts and shapes go the App's way too
-    {
-      executorContext() {
-        const ctx = f.executorContext()
-        ctx.shapeEditRef = { current: (id, changes) => applyShapeEdit(visuals, id, changes) }
-        ctx.chartEditRef = { current: (path, edit) => applyChartEdit(visuals, path, edit) }
-        ctx.visualContext = () =>
-          ({ ...f.executorContext().visualContext(), ...visuals }) as ReturnType<
-            typeof ctx.visualContext
-          >
-        return ctx
-      },
-      ...extra,
-    },
+    { executorContext: appContext, ...extra },
     'ribbon-ops',
   )
   const { setPendingEdits } = f
@@ -192,6 +205,7 @@ export function ribbonOpsFixture(
   return {
     ...f,
     dispose,
+    appContext,
     pageBreaks,
     visuals,
     ribbon,

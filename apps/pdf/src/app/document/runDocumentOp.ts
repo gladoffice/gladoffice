@@ -91,7 +91,8 @@ async function withBusy<T>(label: string, fn: () => Promise<T>): Promise<T> {
 }
 
 /** A label without a place ("compress") names nothing the AI could go by. */
-const placeOf = (label: string) => (label.includes(': ') ? label : null);
+const placeOf = (label: string, undone = '') => (label.includes(': ') ? undone + label : null);
+const byPerson = (write: () => void) => write();
 
 function acknowledgeCommit(
   label: string,
@@ -123,7 +124,7 @@ function acknowledgeCommit(
     historyStore.getState().push(label, before, options.run, beforePassword);
     assertAdopted();
     documentStore.getState().setDirty(true);
-    pdfEdits.changed(placeOf(label));
+    (options.commit ?? byPerson)(() => pdfEdits.changed(placeOf(label)));
     assertAdopted();
     options.onCommitted?.({ document, before, after });
   } catch {
@@ -254,6 +255,7 @@ async function restoreSnapshot(
   direction: 'undo' | 'redo',
   steps = 1,
   matches: (entries: readonly Snapshot[]) => boolean = () => true,
+  commit = byPerson,
 ): Promise<boolean> {
   while (restoring) await restoring;
   if (running || uiStore.getState().busy) return false;
@@ -298,8 +300,8 @@ async function restoreSnapshot(
           )!;
           bytes = popped.bytes;
           password = popped.password;
-          const place = placeOf(popped.label);
-          pdfEdits.changed(place && direction === 'undo' ? `undone: ${place}` : place);
+          const undone = direction === 'undo' ? 'undone: ' : '';
+          commit(() => pdfEdits.changed(placeOf(popped.label, undone)));
         }
         documentStore.getState().setDirty(true);
       });
@@ -319,8 +321,9 @@ export function undoDocumentOp(): Promise<boolean> {
 }
 
 /** Undo the newest `count` entries as one step, only when they are all `run`'s. */
-export function undoRunEntries(run: string, count: number): Promise<boolean> {
-  return restoreSnapshot('undo', count, (entries) => entries.every((entry) => entry.run === run));
+export function undoRunEntries(run: string, count: number, commit = byPerson): Promise<boolean> {
+  const own = (entries: readonly Snapshot[]) => entries.every((entry) => entry.run === run);
+  return restoreSnapshot('undo', count, own, commit);
 }
 
 export function redoDocumentOp(): Promise<boolean> {

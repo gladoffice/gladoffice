@@ -39,8 +39,8 @@ export interface ApplyOptions {
   library?: ModelLibrary
   /** the undo step's label */
   label?: string
-  /** asked right before the batch runs, after every wait: a throw stops it */
-  ready?(): void
+  /** runs `write`, which records the built batch as one step: a throw takes the batch back */
+  commit?(write: () => void): void
 }
 
 export type ApplyResult =

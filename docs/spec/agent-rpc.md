@@ -163,11 +163,12 @@ number is named anywhere:
   layout, spelling marks, autosave and recalculation raise nothing.
 - **A change is the person's, or another AI's,** unless it is one of these two:
   - **The calling AI's own:** what its tool changes inside **`run.commit(write)`**, the only way a
-    tool changes the document. A write that waits (rows that stream in, a file, a recalculation)
-    calls `run.check()` again right before the change; from there to its end the change is its own.
-    A write in parts calls `run.wrote()` before each wait, and nothing after its last part is its
-    own. A write that fails, or takes itself back, is the AI's own as well, up to the person's
-    first change.
+    tool changes the document. `write` makes the change before it returns: the gate looks at the
+    count, writes and moves its caller's look to the new count in one unbroken run, so nobody else
+    can act in between. A tool waits (for rows that stream in, a file, a recalculation) outside of
+    it and commits each part of its change by itself; a write that waits inside is a type error and
+    is refused when it runs. Everything outside of `commit` is the person's from the moment it
+    happens. So a tool that forgets it is refused at its next change, and overwrites nobody.
   - **Nobody's**, `nobody(change)`: what follows by itself from a change that was already counted as
     whose it was. It is saved, so it raises the revision, and only that. It covers the effect's own
     write and nothing made at the same time. A person's change taken for one of these would be
@@ -183,9 +184,14 @@ number is named anywhere:
   | `chart data after its cells` | a chart keeps a copy of its cells' values, written half a second after them                 |
   | `sheet zoom`                 | Excel keeps a sheet's zoom in the file; each step of the wheel is one                       |
 
+- **A tool takes back what it made** with `run.ifAlone(write)`: `commit` while nobody else changed
+  the document, and nothing at all after somebody did. Then the part stays, and the AI hears so.
 - **An edit call is refused** (`stale`) when the count rose since its caller's last look, at
-  its start and again in `run.commit`. Each caller is a reader of its own: the app's assistant, and
-  one per workspace control (each outside AI, a dock or Home acting on another tab). Connections of
+  its start and again in `run.commit`. The refusal is worded once the call is over, whatever its
+  tool made of it, so it names every change up to then, and it says whether a part the call had
+  made before stands. After such a part the caller reads again first. Each caller is a reader of
+  its own: the app's assistant, and one per workspace control (each outside AI, a dock or Home
+  acting on another tab). Connections of
   an outside client that send the same `token` in their `hello` are one reader: on the command
   line each command is a connection, and its `look` is the token
   ([browser-bridge.md](browser-bridge.md), CLI). A caller that has never looked
@@ -242,13 +248,16 @@ the AI reads, is named by its place`, `the person's Undo, of their own step and 
 the gate once`, `Undo of every kind of step is told; Undo run is the AI's own`, `a batch that takes
 itself back refuses nothing`, `what follows an AI's edit refuses nothing, and hides nothing the
 person does meanwhile`, `what is saved and nobody did refuses nothing, and hides no change made with
-it`,
-`what the person does while an edit waits stays, is told, and outlives Undo of the run`, `a new
-connection of an AI goes on where it was; another AI, and the dock, look for themselves`, `a look
-the person alone is shown is none of the AI`, `a read and an edit written in one turn overwrite
-nothing`, `what is nobody's edit refuses nothing`, `an untouched document refuses none of 200
-calls`, `the person, two AIs and Undo: an edit goes through only when its AI was told of every
-change`. In the browser: `the real CLI works in the page through the real relay and the extension`
+it`, `what the person does while an edit waits stays, is told, and outlives Undo of the run`, `a
+change of any other kind while an edit waits is told, their own Undo too`, `a new connection of an AI
+goes on where it was; another AI, and the dock, look for themselves`, `a look the person alone is
+shown is none of the AI`, `a read and an edit written in one turn overwrite nothing`, `what is
+nobody's edit refuses nothing`, `an untouched document refuses none of 200 calls`, `the person, two
+AIs and Undo: an edit goes through only when its AI was told of every change`. The two
+cases of an edit that waits play every such edit an editor has: one that waits first, one that waits
+between two of its parts, one that fails after its first. Sheets' operations have tests of their own
+([sheets-agent.md](sheets-agent.md), Edits and undo). In the browser: `the real CLI works in the page
+through the real relay and the extension`
 (`live inspect`, then `live run --look`).
 
 ## RPC

@@ -12,7 +12,16 @@ const spliced = <T>(all: readonly T[], at: number, count: number, ...put: T[]): 
 ]
 const numbered = (lines: readonly string[]) => lines.map((line, i) => `${i + 1}: ${line}`)
 
-/** Lines a person types in and AIs write by number; `slow` waits until `release`. */
+interface Part {
+  line: number
+  text: string
+  /** the tool finds that it cannot make it */
+  fails?: true
+}
+/**
+ * Lines a person types in and AIs write by number. A call waits for `release` before it writes
+ * (`slow`), before each of its `parts` but the first, and before it answers (`lingers`).
+ */
 function text(options: { names?: boolean; swallows?: boolean } = {}) {
   const edits = documentEdits({ onEdit() {}, onDirty() {} })
   let lines: readonly string[] = ['one', 'two', 'three']
@@ -52,34 +61,34 @@ function text(options: { names?: boolean; swallows?: boolean } = {}) {
         const [from = 0, to = 99] = (input.lines ?? []) as number[]
         return { output: numbered(st.lines).slice(from, to).join('\n'), summary: '' }
       }
-      if (input.slow) await new Promise<void>((resolve) => waiting.push(resolve))
+      const go = () => new Promise<void>((resolve) => waiting.push(resolve))
+      if (input.slow) await go()
       if (input.meanwhile) {
         await Promise.resolve()
         st.person()
       }
-      const write = () => {
+      const at = st.lines
+      const write = ({ line, text }: Part) => {
         const before = st.lines
-        st.lines = spliced(before, Number(input.line) - 1, 1, String(input.text))
+        st.lines = spliced(before, line - 1, 1, text)
         wrote.set(run.id, { before, after: st.lines })
       }
-      try {
-        // a write that waits itself looks again before it changes anything
-        if (input.late)
-          await run.commit(async () => {
-            await new Promise<void>((resolve) => waiting.push(resolve))
-            if (input.fails) throw new Error('no such font')
-            run.check()
-            write()
-            if (!input.parts) return
-            run.wrote()
-            await new Promise<void>((resolve) => waiting.push(resolve))
-          })
-        else run.commit(write)
-      } catch (error) {
-        if (!options.swallows && !input.fails) throw error
-        return { output: 'no such font', isError: true, summary: '' }
-      }
-      return { output: 'done', summary: '', mutated: true }
+      const parts = (input.parts ?? [input]) as Part[]
+      let failed: unknown
+      for (const [index, part] of parts.entries())
+        try {
+          if (index) await go()
+          if (part.fails) throw new Error('no such font')
+          run.commit(() => write(part))
+        } catch (error) {
+          failed = error
+          if (!input.stubborn) break
+        }
+      if (input.lingers) await go()
+      if (!failed) return { output: 'done', summary: '', mutated: true }
+      run.ifAlone(() => void (st.lines === at || (st.lines = at)))
+      if (!options.swallows && !parts.some((part) => part.fails)) throw failed
+      return { output: 'no such font', isError: true, summary: '' }
     },
     undoRun(runId) {
       const last = wrote.get(runId)
@@ -102,7 +111,8 @@ function text(options: { names?: boolean; swallows?: boolean } = {}) {
     waiting.splice(0).forEach((go) => go())
   }
   const set = (line: number, word: string) => ({ line, text: word })
-  return { st, edits, wrote, surface, call, type, release, set }
+  const waits = () => waiting.length
+  return { st, edits, wrote, surface, call, type, release, waits, set }
 }
 /** An app's own run that has read the document. */
 async function own(options?: Parameters<typeof text>[0]) {
@@ -216,37 +226,127 @@ describe('the gate of a tool call', () => {
   })
 
   it('an edit that waits looks again right before it writes', async () => {
-    for (const wait of ['slow', 'late']) {
-      const t = await own()
-      const reply = t.call('r', 'set', { ...t.set(1, 'x'), [wait]: true }, 1)
-      await Promise.resolve()
-      t.type(0, 'typed')
-      await t.release()
-      expect(await reply).toMatch(/^stale: [^]*1: typed/)
-      expect(t.st.lines).toEqual(['typed', 'one', 'two', 'three'])
-    }
+    const t = await own()
+    const reply = t.call('r', 'set', { ...t.set(1, 'x'), slow: true }, 1)
+    await Promise.resolve()
+    t.type(0, 'typed')
+    await t.release()
+    expect(await reply).toMatch(/^stale: [^]*1: typed/)
+    expect(t.st.lines).toEqual(['typed', 'one', 'two', 'three'])
+  })
+
+  it('a write that waits is refused, and what it writes late is nobody’s it knows', async () => {
+    const edits = documentEdits({ onEdit() {}, onDirty() {} })
+    let write: () => unknown
+    let late = Promise.resolve()
+    const surface = createAgentSurface<string>({
+      domain: 'text',
+      systemPrompt: () => '',
+      tools: () => [{ tool: { name: 'set', description: '', inputSchema: {} }, effect: 'edit' }],
+      edits: () => edits,
+      selection: () => null,
+      summarize: (s) => s,
+      document: () => '',
+      execute(_call, run) {
+        // @ts-expect-error a write that waits is a type error
+        void (() => run.commit(async () => {}))
+        // a caller without types has nothing else to stop it
+        run.commit(write as () => void)
+        return { output: 'done', summary: '' }
+      },
+      undoRun: () => 'gone',
+    })
+    await surface.inspect({})
+    await surface.beginRun({ runId: 'r', attachmentIds: [] })
+    let id = 0
+    const call = () =>
+      surface.execute({ runId: 'r', call: { id: String(++id), name: 'set', input: {} } })
+    write = () =>
+      (late = Promise.resolve().then(() => {
+        edits.changed('late')
+      }))
+    expect(await call()).toMatchObject({ ok: false, code: 'invalid' })
+    await late
+    write = () => edits.changed('mine')
+    expect(await call()).toMatchObject({ ok: false, code: 'stale' })
+    await surface.inspect({})
+    expect(await call()).toMatchObject({ ok: true })
+    expect(await call()).toMatchObject({ ok: true })
   })
 
   it('a write that fails after a wait does not take the person’s change for its own', async () => {
     const t = await own()
-    const reply = t.call('r', 'set', { ...t.set(1, 'x'), late: true, fails: true }, 1)
+    const fails = { ...t.set(1, 'x'), fails: true }
+    const reply = t.call('r', 'set', { ...fails, slow: true }, 1)
     await Promise.resolve()
     t.type(0, 'typed')
     await t.release()
     expect(await reply).toBe('no such font')
-    expect(await t.call('r', 'set', t.set(1, 'x'), 2)).toMatch(/^stale: [^]*0: typed|1: typed/)
+    expect(await t.call('r', 'set', t.set(1, 'x'), 2)).toMatch(/^stale: [^]*1: typed/)
   })
 
   it('what comes after the last part of a write is not the caller’s own', async () => {
     const t = await own()
-    const reply = t.call('r', 'set', { ...t.set(1, 'x'), late: true, parts: true }, 1)
-    await t.release()
+    const reply = t.call('r', 'set', { ...t.set(1, 'x'), lingers: true }, 1)
     await vi.waitFor(() => expect(t.st.lines[0]).toBe('x'))
     t.type(0, 'typed')
     await t.release()
     expect(await reply).toBe('done')
     expect(await t.call('r', 'set', t.set(1, 'y'), 2)).toMatch(/^stale: [^]*1: typed/)
     expect(await t.call('r', 'set', t.set(2, 'y'), 3)).toBe('done')
+  })
+
+  it('a tool takes back what it made only while nobody else changed the document', async () => {
+    const parts = [
+      { line: 1, text: 'x' },
+      { line: 2, text: 'y', fails: true },
+    ]
+    for (const typed of [false, true]) {
+      const t = await own()
+      const reply = t.call('r', 'set', { parts }, 1)
+      await vi.waitFor(() => expect(t.st.lines[0]).toBe('x'))
+      if (typed) t.type(3, 'typed')
+      await t.release()
+      expect(await reply).toBe('no such font')
+      expect(t.st.lines).toEqual(typed ? ['x', 'two', 'three', 'typed'] : ['one', 'two', 'three'])
+      const next = await t.call('r', 'set', t.set(2, 'y'), 2)
+      expect(next).toMatch(typed ? /^stale: [^]*4: typed/ : /^done$/)
+    }
+  })
+
+  it('a refusal between two parts says that the first stands, and is no look', async () => {
+    const t = await own()
+    const parts = [t.set(1, 'x'), t.set(2, 'y')]
+    const reply = t.call('r', 'set', { parts }, 1)
+    await vi.waitFor(() => expect(t.st.lines[0]).toBe('x'))
+    t.type(0, 'typed')
+    await t.release()
+    const words = await reply
+    expect(words).toMatch(/^stale: [^]*1: typed/)
+    expect(words).toContain('What this call had done before that stands. Read the document again')
+    expect(words).not.toContain('Nothing was changed')
+    expect(t.st.lines).toEqual(['typed', 'x', 'two', 'three'])
+    // a part that went twice would be worse than one more read
+    expect(await t.call('r', 'set', t.set(3, 'y'), 2)).toMatch(/^stale/)
+    expect(await t.call('r', 'read', {}, 3)).toContain('1: typed')
+    expect(await t.call('r', 'set', t.set(3, 'y'), 4)).toBe('done')
+  })
+
+  it('a tool refused twice in one call tells of all that changed until its end', async () => {
+    const t = await own({ swallows: true })
+    const parts = [t.set(1, 'x'), t.set(2, 'y'), t.set(3, 'z')]
+    const reply = t.call('r', 'set', { parts, slow: true, stubborn: true, lingers: true }, 1)
+    for (const word of ['first', 'second', 'third', 'last']) {
+      await vi.waitFor(() => expect(t.waits()).toBe(1))
+      t.type(0, word)
+      await t.release()
+    }
+    const words = await reply
+    for (const word of ['first', 'second', 'third', 'last']) expect(words).toContain(word)
+    expect(words).toContain('Nothing was changed')
+    expect(t.st.lines.slice(4)).toEqual(['one', 'two', 'three'])
+    // all told: the next edit goes through
+    expect(await t.call('r', 'set', t.set(5, 'x'), 2)).toBe('done')
   })
 
   it('a refusal reaches the model whatever the tool makes of it', async () => {

@@ -124,8 +124,8 @@ export interface ApplyEnv {
   filter?(name: string, values: FilterValues, src: Pixels): Promise<Pixels>
   /** why an op of this need cannot run here (the catalogue's reason without it) */
   unavailable?(need: Need): string
-  /** throws when the batch may not begin any more; nothing else changes the picture while it runs */
-  ready?(): void
+  /** runs `write`, which records the batch as one step: a throw takes the batch back */
+  commit?(write: () => void): void
 }
 
 /** what an op did that the caller may not expect */
@@ -982,13 +982,13 @@ export async function applyImageOps(
     const step = await doc.group(
       labelOf(defs[0]!, ops[0] as Raw, env),
       async () => {
-        env.ready?.()
         for (; index < ops.length; index++)
           summary.push(
             await run(doc, defs[index]!, ops[index] as Raw, env, (w) => warnings.push(w)),
           )
       },
       AI_PREFIX,
+      env.commit,
     )
     return { summary, changed: !!step, ...(warnings.length ? { warnings } : {}) }
   } catch (err) {

@@ -62,16 +62,18 @@ export interface OpRun {
   readonly markApplied: () => void
   readonly userFacing: boolean
   readonly assertCurrent: () => void
+  /** A part an op makes after a wait: `apply` changes the workbook before it returns. */
+  readonly write: (apply: () => void) => void
+  /** Runs `write` as the agent's own unless the user changed the workbook meanwhile: then false. */
+  readonly ifAlone: (write: () => void) => boolean
 }
 
 export interface ApplyPlanOptions {
-  /**
-   * Shared agent only: `assertCurrent` throws to stop the plan, `wrote` takes what it changed so
-   * far for the agent's own, `landed` takes its undo step.
-   */
+  /** Shared agent only: its run's gate (agent-rpc.md, Places); `landed` takes the undo step. */
   agentGuard?: {
     assertCurrent(): void
-    wrote(): void
+    commit(write: () => void): void
+    ifAlone(write: () => void): boolean
     landed(step: IUndoRedoItem | null): void
   }
 

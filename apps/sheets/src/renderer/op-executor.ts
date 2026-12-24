@@ -7,8 +7,7 @@
  * AI proposes; every function receives its App-scope context explicitly.
  * The ops themselves live in op-executor/.
  */
-import { IUniverInstanceService } from '@univerjs/core'
-import { beginUndoBatch } from './undo-batch'
+import { beginUndoBatch, undoLastStep } from './undo-batch'
 import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import type { ChangePlan, ApplyOutcome } from '@gladoffice/xlsx-gateway/domain/workbook.types'
@@ -31,7 +30,6 @@ import {
   pinStreamedPrecedents,
   applyFormatPatchToRange,
   pushVisualUndo,
-  topUndoElement,
 } from './univer-sync'
 import type {
   PlannedOp,
@@ -162,16 +160,8 @@ async function applyChangePlanNow(
   if (stale) return stale
   const undoBatch = beginUndoBatch(runtime)
   let anyApplied = false
-  /** the history as the batch's own last write left it: another one, after a wait, is the person's */
-  const history = () => [aiBulkUndoGate.pushed, topUndoElement(runtime)]
-  let own: unknown[] = []
-  const mark = () => {
-    own = history()
-    options.agentGuard?.wrote()
-  }
-  // before the first write too: what comes while that one waits is not the agent's
-  mark()
-  let edited = false
+  const { agentGuard } = options
+  const commit = agentGuard?.commit ?? ((write: () => void) => write())
   // what a part writes beside the grid has no other report than this
   let part: object = {}
   const cutsBefore = textCuts.count
@@ -213,14 +203,15 @@ async function applyChangePlanNow(
       markApplied: () => {
         anyApplied = true
         setPendingEdits(journalSize(state.editJournal), JSON.stringify(part).slice(0, 200))
-        mark()
       },
-      assertCurrent() {
-        if (!options.agentGuard) return
-        edited ||= history().some((part, index) => part !== own[index])
-        if (edited) throw new Error('The user edited the workbook while this change was waiting.')
-        options.agentGuard.assertCurrent()
-      },
+      assertCurrent: () => agentGuard?.assertCurrent(),
+      write: (apply) =>
+        commit(() => {
+          const result: unknown = apply()
+          run.markApplied()
+          return result
+        }),
+      ifAlone: agentGuard?.ifAlone ?? ((write) => (write(), true)),
       userFacing: options.userFacing ?? false,
     }
     // Checked for the whole batch BEFORE anything applies — a mid-loop
@@ -229,9 +220,10 @@ async function applyChangePlanNow(
       throw new Error(t('appWorkbookStructureLocked'))
     }
     for (const op of plannedOps) {
-      run.assertCurrent()
       part = op
-      await executeOp(op, run)
+      let ended: Promise<void> | undefined
+      commit(() => void (ended = executeOp(op, run)))
+      await ended
     }
     // Streaming mode: formulas in this batch may reference file cells the
     // engine does not hold — load & pin them first so the formulas compute
@@ -261,48 +253,46 @@ async function applyChangePlanNow(
       }
     }
     for (const change of plan.cellChanges) {
-      run.assertCurrent()
       part = change
       const sheet = sheetById(change.sheetId)
       const range = sheet.getRange(change.address)
-      if (change.after.formula) range.setFormula(change.after.formula)
-      else if (change.after.value === null) range.clearContent()
-      else {
-        // Explicit f/si null mirrors the cell editor: overwriting a formula
-        // cell with a value must clear the formula (in Univer and journal).
-        // A rich-text target also needs p cleared, or setValues merges and
-        // the old document keeps rendering over the new value.
-        const wasRich = range.getCellDatas()[0]?.[0]?.p != null
-        const { value } = change.after
-        const cell =
-          change.typed && typeof value === 'string'
-            ? typedCellAt(
-                sheet,
-                range.getRow(),
-                range.getColumn(),
-                value,
-                state.file.date1904 === true,
-              )
-            : { v: value }
-        range.setValues([[{ ...cell, f: null, si: null, ...(wasRich && { p: null }) }]])
-      }
-      run.markApplied()
+      run.write(() => {
+        if (change.after.formula) range.setFormula(change.after.formula)
+        else if (change.after.value === null) range.clearContent()
+        else {
+          // Explicit f/si null mirrors the cell editor: overwriting a formula
+          // cell with a value must clear the formula (in Univer and journal).
+          // A rich-text target also needs p cleared, or setValues merges and
+          // the old document keeps rendering over the new value.
+          const wasRich = range.getCellDatas()[0]?.[0]?.p != null
+          const { value } = change.after
+          const cell =
+            change.typed && typeof value === 'string'
+              ? typedCellAt(
+                  sheet,
+                  range.getRow(),
+                  range.getColumn(),
+                  value,
+                  state.file.date1904 === true,
+                )
+              : { v: value }
+          range.setValues([[{ ...cell, f: null, si: null, ...(wasRich && { p: null }) }]])
+        }
+      })
     }
     // Same facade setters as the ribbon, so the edit journal records them
     // (indent included — it lands as a pd patch in set-range-values).
     for (const formatChange of plan.formatChanges) {
-      run.assertCurrent()
       part = formatChange
       const range = sheetById(formatChange.sheetId).getRange(formatChange.range)
-      applyFormatPatchToRange(range, formatChange.format)
-      journalCellProtection(ctx, formatChange)
-      run.markApplied()
+      run.write(() => {
+        applyFormatPatchToRange(range, formatChange.format)
+        journalCellProtection(ctx, formatChange)
+      })
     }
     for (const rename of plan.sheetRenames) {
-      run.assertCurrent()
       part = rename
-      sheetById(rename.sheetId).setName(rename.after)
-      run.markApplied()
+      run.write(() => sheetById(rename.sheetId).setName(rename.after))
     }
     const cut = textCuts.count > cutsBefore
     if (cut) notices.push('a text over 32,767 characters, the most Excel holds in a cell, was cut')
@@ -325,11 +315,9 @@ async function applyChangePlanNow(
     // An AI plan is all or nothing: undo the part that landed, so the model never
     // works on a half-applied batch (docs/spec/sheets-agent.md, Edits and undo); not over an
     // edit of the person's, which joined the batch.
-    if (anyApplied && options.agentGuard && !edited && undoBatch.step()) {
+    if (anyApplied && agentGuard && undoBatch.step()) {
       try {
-        runtime.univer.__getInjector().get(IUniverInstanceService).focusUnit(workbook.getId())
-        await runtime.univerAPI.undo()
-        options.agentGuard.wrote()
+        await undoLastStep(runtime, workbook.getId(), agentGuard.ifAlone)
         if (!undoBatch.step()) return { ok: false, reason }
       } catch {
         // fall through: report the partial apply
@@ -340,7 +328,7 @@ async function applyChangePlanNow(
       : { ok: false, reason }
   } finally {
     undoBatch.settle()
-    if (!edited) options.agentGuard?.landed(undoBatch.step())
+    agentGuard?.landed(undoBatch.step())
   }
 }
 

@@ -32,10 +32,14 @@ interface GateDocument {
   slow?: GateCall
   /** The editor takes no edit of the person's while `slow` runs, so it never has to stop one. */
   holds?: true
+  /** More edits that wait, between two of their parts too. */
+  waits?: Record<string, () => GateCall>
   /** The AI's edits of every other kind, each after the ones it needs: Undo takes back the last. */
   steps?: Record<string, (() => GateCall)[]>
   /** An edit whose second part fails after the first was made, which is taken back. */
   fails?: () => GateCall
+  /** The same, where the second part waits first for what never comes (rows, a model). */
+  failsWaiting?: () => GateCall
   /** The document held that first part for a moment, and the shell was told. */
   failsLate?: true
   /** The AI's edits that something follows by itself, while they run or late. */
@@ -194,6 +198,7 @@ export function agentGateContract(
       const kinds = {
         'an edit': [() => t.edit(++turn)],
         ...(t.slow ? { 'a slow edit': [() => t.slow!] } : {}),
+        ...Object.fromEntries(Object.entries(t.waits ?? {}).map(([what, call]) => [what, [call]])),
         ...t.steps,
       }
       for (const [what, calls] of Object.entries(kinds)) {
@@ -215,20 +220,23 @@ export function agentGateContract(
     })
 
     it('a batch that takes itself back refuses nothing', async () => {
-      const t = await start()
-      if (!t.fails) return
-      await t.look()
-      await t.begin()
-      const before = await t.content()
-      const told = t.shell()
-      expect(value(await t.call(t.fails(), 1)).isError).toBe(true)
-      expect(await t.content()).toEqual(before)
-      if (t.failsLate) expect(t.shell()).toBeGreaterThan(told)
-      done(await t.call(t.edit(1), 2))
-      await t.call(t.fails(), 3)
-      const words = await t.person(1)
-      const refused = await t.call(t.edit(2), 4)
-      expect(refused.ok ? '' : refused.message).toContain(words)
+      for (const way of ['fails', 'failsWaiting'] as const) {
+        const t = await start()
+        const fails = t[way]
+        if (!fails) continue
+        await t.look()
+        await t.begin()
+        const before = await t.content()
+        const told = t.shell()
+        expect(value(await t.call(fails(), 1)).isError, way).toBe(true)
+        expect(await t.content(), way).toEqual(before)
+        if (t.failsLate) expect(t.shell(), way).toBeGreaterThan(told)
+        done(await t.call(t.edit(1), 2))
+        await t.call(fails(), 3)
+        const words = await t.person(1)
+        const refused = await t.call(t.edit(2), 4)
+        expect(refused.ok ? '' : refused.message, way).toContain(words)
+      }
     })
 
     it("what follows an AI's edit refuses nothing, and hides nothing the person does meanwhile", async () => {
@@ -278,56 +286,75 @@ export function agentGateContract(
       }
     })
 
+    const wait = async (ticks: number) => {
+      for (let tick = 0; tick < Math.min(ticks, 12); tick++) await Promise.resolve()
+      if (ticks > 12) await new Promise((resolve) => setTimeout(resolve, ticks - 13))
+    }
+    /** Every edit that waits: the slow one, those of more parts, one that fails after its first. */
+    const waiting = (t: GateDocument): Record<string, () => GateCall> => ({
+      'a slow edit': () => t.slow ?? t.edit(1),
+      ...t.waits,
+      ...(t.failsWaiting ? { 'an edit that fails': t.failsWaiting } : {}),
+    })
     it('what the person does while an edit waits stays, is told, and outlives Undo of the run', async () => {
-      const wait = async (ticks: number) => {
-        for (let tick = 0; tick < Math.min(ticks, 12); tick++) await Promise.resolve()
-        if (ticks > 12) await new Promise((resolve) => setTimeout(resolve, ticks - 13))
-      }
-      let refused = 0
-      for (const ticks of [0, 1, 2, 4, 7, 12, 13, 14, 23, 43]) {
-        const t = await start()
-        const at = `typed after ${ticks}`
-        await t.look()
-        await t.begin()
-        const going = t.call(t.slow ?? t.edit(1), 1)
-        await wait(ticks)
-        const words = await t.person(1)
-        const reply = await going
-        expect(t.kept(), at).toBe(true)
-        const said = reply.ok ? reply.value.output : reply.message
-        if (!reply.ok || reply.value.isError) refused++
-        // told at once, or by the refusal of the next edit
-        if (!said.includes(words)) {
-          const next = await t.call(t.edit(2), 2)
-          expect(next, `${at}: ${said}`).toMatchObject({ ok: false, code: 'stale' })
-          expect(next.ok ? '' : next.message, at).toContain(words)
-          expect(t.kept(), at).toBe(true)
-        }
-        await t.end()
-        await t.undo()
-        expect(t.kept(), `${at}, then Undo`).toBe(true)
-      }
-      if (doc!.slow && !doc!.holds) expect(refused).toBeGreaterThan(0)
-      // a change of any other kind, which may be no undo step
-      const t = await start()
-      let turn = 0
-      for (const ticks of [0, 14])
-        for (const [what, change] of Object.entries((!doc!.holds && t.others) || {})) {
-          const at = `${what} after ${ticks}`
+      for (const kind of Object.keys(waiting(await start()))) {
+        let refused = 0
+        for (const ticks of [0, 1, 2, 4, 7, 12, 13, 14, 23, 43]) {
+          const t = await start()
+          const at = `typed after ${ticks}, ${kind}`
           await t.look()
           await t.begin()
-          const going = t.call(t.slow ?? t.edit(1), ++turn)
+          const going = t.call(waiting(t)[kind]!(), 1)
           await wait(ticks)
-          const words = await change()
+          const words = await t.person(1)
           const reply = await going
+          expect(t.kept(), at).toBe(true)
           const said = reply.ok ? reply.value.output : reply.message
+          if (!reply.ok || reply.value.isError) refused++
+          // told at once, or by the refusal of the next edit
           if (!said.includes(words)) {
-            const next = await t.call(t.edit(2), ++turn)
+            const next = await t.call(t.edit(2), 2)
             expect(next, `${at}: ${said}`).toMatchObject({ ok: false, code: 'stale' })
             expect(next.ok ? '' : next.message, at).toContain(words)
+            expect(t.kept(), at).toBe(true)
           }
           await t.end()
+          await t.undo()
+          expect(t.kept(), `${at}, then Undo`).toBe(true)
         }
+        if (doc!.slow && !doc!.holds) expect(refused, kind).toBeGreaterThan(0)
+      }
+    }, 120_000)
+
+    it('a change of any other kind while an edit waits is told, their own Undo too', async () => {
+      if ((await start()).holds) return
+      for (const kind of Object.keys(waiting(await start()))) {
+        const t = await start()
+        let turn = 0
+        const undo = async () => {
+          await t.takeBack()
+          return ''
+        }
+        const others = { ...t.others, 'their own Undo': undo }
+        for (const ticks of [0, 2, 14, 23])
+          for (const [what, change] of Object.entries(others)) {
+            const at = `${what} after ${ticks}, ${kind}`
+            await t.person(++turn)
+            await t.look()
+            await t.begin()
+            const going = t.call(waiting(t)[kind]!(), ++turn)
+            await wait(ticks)
+            const words = await saved(at, change)
+            const reply = await going
+            const said = reply.ok ? reply.value.output : reply.message
+            if (!said.includes('changed since') || !said.includes(words)) {
+              const next = await t.call(t.edit(2), ++turn)
+              expect(next, `${at}: ${said}`).toMatchObject({ ok: false, code: 'stale' })
+              expect(next.ok ? '' : next.message, at).toContain(words)
+            }
+            await t.end()
+          }
+      }
     }, 120_000)
 
     it('a new connection of an AI goes on where it was; another AI, and the dock, look for themselves', async () => {

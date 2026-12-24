@@ -5,7 +5,7 @@
  * one native undo batch; "Undo run" replays the editor's own undo for the run's
  * batches while they are still the newest entries of the workbook's history.
  */
-import { IUndoRedoService, IUniverInstanceService, type IUndoRedoItem } from '@univerjs/core'
+import { IUndoRedoService, type IUndoRedoItem } from '@univerjs/core'
 import { z } from 'zod'
 import { workbookOperationSchema } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import type {
@@ -32,6 +32,7 @@ import { planStillMatches } from '../lazy-plan'
 import { lazyWorkbookCellReader, measureImage } from '../univer-sync'
 import { csvSheetById, serializeActiveSheetCsv } from '../csv-export'
 import { mergeAttachedWorkbooks } from '../merge-workbooks'
+import { undoLastStep } from '../undo-batch'
 import type { LazyWorkbookState } from '../univer-state'
 import type { WorkbookFile } from '../../shared/desktop-api'
 import {
@@ -132,8 +133,9 @@ interface RunEdits {
   items: IUndoRedoItem[]
 }
 
-const landedIn = (edits: RunEdits) => (step: IUndoRedoItem | null) =>
-  void (step && edits.items.push(step))
+/** A step an edit of the user's joined while the plan waited is not the run's to undo. */
+const landedIn = (edits: RunEdits, run: AgentSurfaceRun<unknown>) => (step: IUndoRedoItem | null) =>
+  void (step && run.ifAlone(() => edits.items.push(step)))
 
 /** Univer's undo stack of a workbook; the shared AI path read it before too. */
 function undoStack(ctx: OpExecutorContext): IUndoRedoItem[] {
@@ -314,23 +316,19 @@ export function createSheetsAgentSurface(
               }
               assertCurrent()
               const ctx = context()
-              return run.commit(() =>
-                applyChangePlan(plan, ctx, {
-                  images,
-                  agentGuard: {
-                    assertCurrent() {
-                      assertCurrent()
-                      run.check()
-                    },
-                    wrote: run.wrote,
-                    landed: landedIn(edits),
-                  },
-                  verifyBeforeApply: () =>
-                    planStillMatches(plan, lazyWorkbookCellReader(ctx.workbook))
-                      ? null
-                      : { ok: false, reason: 'The workbook cells changed after planning.' },
-                }),
-              )
+              return applyChangePlan(plan, ctx, {
+                images,
+                agentGuard: {
+                  assertCurrent: () => (assertCurrent(), run.check()),
+                  commit: (write) => (assertCurrent(), run.commit(write)),
+                  ifAlone: run.ifAlone,
+                  landed: landedIn(edits, run),
+                },
+                verifyBeforeApply: () =>
+                  planStillMatches(plan, lazyWorkbookCellReader(ctx.workbook))
+                    ? null
+                    : { ok: false, reason: 'The workbook cells changed after planning.' },
+              })
             },
           },
           operations,
@@ -411,24 +409,20 @@ export function createSheetsAgentSurface(
     const ctx = context()
     const before = edits.items.length
     let failure: unknown
-    const result = await run
-      .commit(() =>
-        mergeAttachedWorkbooks(
-          {
-            runtime: ctx.runtime,
-            lazyWorkbookRef: ctx.lazyWorkbookRef,
-            setMessage: ctx.setMessage,
-            ready: run.check,
-            landed: landedIn(edits),
-          },
-          // The structure lock is checked first, so nothing is read when locked.
-          async () => options.openForMerge!(await load()),
-        ),
-      )
-      .catch((error: unknown) => {
-        failure = error
-        return undefined
-      })
+    const result = await mergeAttachedWorkbooks(
+      {
+        runtime: ctx.runtime,
+        lazyWorkbookRef: ctx.lazyWorkbookRef,
+        setMessage: ctx.setMessage,
+        commit: run.commit,
+        landed: landedIn(edits, run),
+      },
+      // The structure lock is checked first, so nothing is read when locked.
+      async () => options.openForMerge!(await load()),
+    ).catch((error: unknown) => {
+      failure = error
+      return undefined
+    })
     const mutated = edits.items.length > before
     const error = failure instanceof Error ? failure.message : 'The merge failed'
     if (!result && !read && !mutated)
@@ -515,7 +509,7 @@ export function createSheetsAgentSurface(
       for (const [id, edits] of runs)
         if (edits.state !== state || (id === runId && edits.items.length === 0)) runs.delete(id)
     },
-    async undoRun(runId): Promise<UndoStatus> {
+    async undoRun(runId, commit): Promise<UndoStatus> {
       const edits = runs.get(runId)
       const ctx = options.executorContext()
       if (!edits?.items.length || !ctx || ctx.state !== edits.state) {
@@ -530,13 +524,8 @@ export function createSheetsAgentSurface(
       )
         return 'not-latest'
       if (!editable()) throw new AgentSurfaceError('forbidden', 'The workbook is busy.')
-      for (let step = 0; step < edits.items.length; step++) {
-        ctx.runtime.univer
-          .__getInjector()
-          .get(IUniverInstanceService)
-          .focusUnit(ctx.workbook.getId())
-        await ctx.runtime.univerAPI.undo()
-      }
+      for (let step = 0; step < edits.items.length; step++)
+        await undoLastStep(ctx.runtime, ctx.workbook.getId(), commit)
       runs.delete(runId)
       return 'undone'
     },

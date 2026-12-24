@@ -51,7 +51,7 @@ import {
   recordHyperlinkEdit,
 } from '../edit-journal'
 import { refreshPivotTables } from '../pivot-actions'
-import { holdsVisuals } from '../univer-state'
+import { aiBulkUndoGate, holdsVisuals } from '../univer-state'
 import { lazyGateFailure, editPivotTarget, tableOverlapping } from '../plan-operations'
 import {
   absRangeRef,
@@ -112,7 +112,10 @@ const SPLIT_DELIMITERS = {
   custom: SplitDelimiterEnum.Custom,
 } as const
 
-/** One structural / layout / range-level op against the live workbook. */
+/**
+ * One structural / layout / range-level op against the live workbook. It changes the workbook
+ * before its first wait, or in parts of its own after one (`run.write`).
+ */
 export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
   const { ctx, workbook, sheetById, imageData, notices } = run
   const { runtime, state, lazyWorkbookRef } = ctx
@@ -157,7 +160,7 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
   } else if (op.op === 'set_col_width') {
     sheetById(op.sheetId).setColumnWidths(columnIndex(op.column), op.count, Math.round(op.widthPx))
   } else if (op.op === 'autofit_col_width' || op.op === 'autofit_row_height') {
-    await executeAutofit(op, run)
+    executeAutofit(op, run)
   } else if (op.op === 'set_rows_hidden') {
     if (op.hidden) sheetById(op.sheetId).hideRows(op.row - 1, op.count)
     else sheetById(op.sheetId).showRows(op.row - 1, op.count)
@@ -230,16 +233,9 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     if (!visual) throw new Error(`Unknown visual: ${op.visualId}`)
     ctx.shapeEditRef.current(visual.id, { remove: true })
   } else if (op.op === 'delete_table') {
-    await applyAiTableDelete(runtime, state, op)
+    applyAiTableDelete(runtime, state, op)
   } else if (op.op === 'add_chart') {
-    await insertAiChartVisual(
-      ctx.visualContext(),
-      runtime,
-      state,
-      op,
-      run.assertCurrent,
-      run.markApplied,
-    )
+    await insertAiChartVisual(ctx.visualContext(), runtime, state, op, run.write)
     return
   } else if (op.op === 'add_shape') {
     insertAiShapeVisual(ctx.visualContext(), runtime, state, op)
@@ -367,8 +363,6 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
       else state.editJournal.sheetProtection.set(op.sheetId, desired)
     }
     pushVisualUndo(runtime, { undo: restore(before), redo: restore(after) })
-    run.markApplied()
-    return
   } else if (op.op === 'set_filter') {
     const target = sheetById(op.sheetId)
     const existing = target.getFilter()
@@ -520,7 +514,7 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
       ...(op.treatConsecutiveAsOne ? { treatMultipleDelimitersAsOne: true } : {}),
       date1904: state?.file.date1904 === true,
     }
-    if (!(await commands.executeCommand(SPLIT_TEXT_TO_COLUMNS_ID, params))) {
+    if (!commands.syncExecuteCommand(SPLIT_TEXT_TO_COLUMNS_ID, params)) {
       throw new Error(`text_to_columns could not split ${op.range}.`)
     }
   } else if (op.op === 'insert_cells' || op.op === 'delete_cells') {
@@ -532,11 +526,12 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     const choice =
       op.shift === 'right' || op.shift === 'left' ? 'shift-horizontal' : 'shift-vertical'
     const mode = op.op === 'insert_cells' ? 'insert' : 'delete'
-    if (
-      !(await commands.executeCommand(cellsCommandId(mode, choice), {
-        range: parseRange(op.range),
-      }))
-    ) {
+    // the command answers late, though it has changed the grid and pushed its step at once
+    const { pushed } = aiBulkUndoGate
+    void commands
+      .executeCommand(cellsCommandId(mode, choice), { range: parseRange(op.range) })
+      .catch(() => false)
+    if (aiBulkUndoGate.pushed === pushed) {
       throw new Error(
         `${op.op} ${op.range} was refused — merged cells, a table or an array formula across the shifted cells can block it.`,
       )
@@ -573,6 +568,7 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     notices.push(
       `goal_seek: ${op.setCell} = ${result.reached} with ${op.byCell} = ${result.solution} (${result.iterations} steps)`,
     )
+    return
   } else if (op.op === 'set_theme') {
     // Page Layout › Themes (page-layout-actions.ts), with an undo step that
     // restores the palette, fonts, styles and the journaled scheme.
@@ -733,8 +729,8 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     pushVisualUndo(runtime, { undo: showNote(before && { ...before }), redo: showNote(after) })
   } else {
     const edit = await buildAiChartEdit(ctx.visualContext(), state, workbook, op)
-    run.assertCurrent()
-    ctx.chartEditRef.current(op.chartPath, edit)
+    run.write(() => ctx.chartEditRef.current(op.chartPath, edit))
+    return
   }
   run.markApplied()
 }

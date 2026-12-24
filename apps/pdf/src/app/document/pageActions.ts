@@ -89,12 +89,11 @@ function sourceGuard(
 ): DocumentOpGuard {
   const pageGuard = capturePageTool(guard, need);
   return {
+    ...guard,
     assertCurrent: () => {
       pageGuard();
       guard.assertCurrent?.();
     },
-    onCommitted: guard.onCommitted,
-    run: guard.run,
   };
 }
 

@@ -83,12 +83,19 @@ formula keeps the grid's last result").
   for ribbon actions) so a value and a format written to the same cell both revert. Invalid DSL leaves the workbook, the edit
   journal and the history unchanged. Formulas recalculate as for a manual edit, in
   fully loaded and streaming (lazy) workbooks alike.
-- Stop is checked between operations of a plan; operations already applied stay.
+- Stop is checked between the operations of a plan, and between the parts of one that waits: the
+  plan is rolled back.
 - What the person does while a plan waits (rows that stream in, results, Goal Seek's
-  recalculations) stops it there. Univer merges an edit of the person's into the open batch's undo
-  item, so nothing is rolled back and the item is not the run's: the tool says which part landed,
-  and Undo run leaves the item alone. After a change without an undo step (a header, a page setup)
-  the plan is rolled back ([agent-rpc.md](agent-rpc.md), Places).
+  recalculations) stops it there, a header or a page setup as much as a cell
+  ([agent-rpc.md](agent-rpc.md), Places). Nothing is rolled back then: the part of the plan that
+  landed stays, the tool says so, and Undo run is not offered for it. Univer has one undo step for
+  the open plan and puts what the person does meanwhile into the same step, so taking back the plan
+  would take the person's words with it. For the same reason one Ctrl/Cmd+Z of the person's takes
+  back both.
+- Goal Seek stopped by the person leaves no guess behind: the changing cell gets its number back
+  while it still holds the last guess. When the person typed in that very cell, theirs stays.
+- An operation of a plan changes the workbook before its first wait, or in parts of its own after
+  one: `every operation changes the workbook and tells of it before its first wait`.
 - A plan that fails part-way (an operation the grid refuses after others landed) is
   rolled back with the batch's own undo item: the workbook is unchanged and the tool
   says so. Only when the batch was too large for the undo history does the result

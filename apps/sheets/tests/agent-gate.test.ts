@@ -18,16 +18,18 @@ import {
   queueChartDataSync,
 } from '../src/renderer/visual-edit-sync'
 import type { WorkbookVisualObject } from '../src/shared/desktop-api'
-import { ribbonOpsFixture, settle } from './ribbon-ops-harness'
+import { doublesLater, ribbonOpsFixture, settle } from './ribbon-ops-harness'
 
 agentGateContract('Sheets', () => {
   // a workbook whose rows stream in: a formula over rows not loaded yet waits for them
   const readWorkbookRange = vi.fn(async ({ sheetId, range }: Record<string, unknown>) => {
     await new Promise((resolve) => setTimeout(resolve, 15))
+    if (gone) throw new Error('the file is gone')
     const none = { cells: [], rows: [], columns: [], merges: [], hyperlinks: [] }
     const rules = { conditionalFormats: [], dataValidations: [] }
     return { sheetId, range, ...none, ...rules, indexingComplete: true, indexedThroughRow: 1000 }
   })
+  let gone = false
   vi.stubGlobal('window', { desktopApi: { readWorkbookRange } })
   let info: DocInfo | null = null
   const choose = (next: DocInfo) => {
@@ -101,6 +103,7 @@ agentGateContract('Sheets', () => {
   const shape = step('add_shape', { shapeType: 'rect', text: 'Draft', anchorCell: 'E5' })
   const drawn = () => journal.visualAdds.at(-1)!.id
   let n = 0
+  doublesLater(f)
   sheet()
     .getRange('E12:F14')
     .setValues([
@@ -183,6 +186,16 @@ agentGateContract('Sheets', () => {
       operation('setFormula', 'B1', { formula: '=SUM(A20:A35)' }),
       operation('setCell', 'A5', { value: 'AI' }),
     ),
+    waits: {
+      'Goal Seek': () => {
+        whole()
+        return propose(
+          { op: 'set_tab_color', sheetId: 'data', color: `#00000${++n % 10}` },
+          { op: 'goal_seek', sheetId: 'data', setCell: 'I7', toValue: 40, byCell: 'I6' },
+          operation('setCell', 'B5', { value: 'AI' }),
+        )
+      },
+    },
     read: { name: 'read_range', input: { range: 'A1:A2' } },
     steps: {
       'a table': [table],
@@ -219,6 +232,14 @@ agentGateContract('Sheets', () => {
       )
     },
     failsLate: true,
+    failsWaiting() {
+      gone = true
+      f.state.loadedRanges.set('data', { ...all, endRow: 9 })
+      return propose(
+        { op: 'set_tab_color', sheetId: 'data', color: `#0000F${++n % 10}` },
+        operation('setFormula', 'B1', { formula: '=SUM(A20:A35)' }),
+      )
+    },
     effects: {
       "a chart's copy of the cells it shows": {
         call: propose(operation('setCell', 'J2', { value: 50 })),

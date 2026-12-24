@@ -1,8 +1,23 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { IUndoRedoService, type IUndoRedoItem } from '@univerjs/core'
+import { IUndoRedoService, IUniverInstanceService, type IUndoRedoItem } from '@univerjs/core'
 import { aiBulkUndoGate, type UniverRuntime } from './univer-state'
 import { preserveStyleReplay } from './style-replay-undo'
+
+/**
+ * Takes back the last step of a workbook inside `own` (agent-rpc.md, Places): Univer's Undo has
+ * changed the grid by the time it returns its promise.
+ */
+export async function undoLastStep(
+  runtime: UniverRuntime,
+  unitId: string,
+  own: (write: () => void) => unknown,
+): Promise<void> {
+  runtime.univer.__getInjector().get(IUniverInstanceService).focusUnit(unitId)
+  let undone: Promise<boolean> | undefined
+  own(() => void (undone = runtime.univerAPI.undo()))
+  await undone
+}
 
 /**
  * All commands of one batch merge into a single undo item (⌘Z / [Undo] rolls

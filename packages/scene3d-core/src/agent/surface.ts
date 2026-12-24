@@ -225,27 +225,23 @@ export function createSceneAgentSurface(
 
   async function apply(
     ops: unknown,
-    { id: runId, check, commit }: AgentSurfaceRun<string[]>,
+    { id: runId, commit }: AgentSurfaceRun<string[]>,
   ): Promise<ToolExecution> {
-    let last = 0
-    const result = await commit(() =>
-      applyOps(doc, ops, {
-        recipes,
-        ready() {
-          check()
-          last = doc.stepId
-        },
-        ...(hooks.library ? { library: hooks.library } : {}),
-      }),
-    )
+    let own: Step | undefined
+    const result = await applyOps(doc, ops, {
+      recipes,
+      commit(record) {
+        commit(record)
+        own = doc.done.at(-1)
+      },
+      ...(hooks.library ? { library: hooks.library } : {}),
+    })
     if (!result.applied)
       return {
         output: JSON.stringify(result),
         isError: true,
         summary: 'The edit was rejected',
       }
-    // the person's edit that waited behind the batch may be there already
-    const own = doc.done.find(({ id }) => id > last)
     if (own) runs.set(runId, [...(runs.get(runId) ?? []), own])
     return {
       mutated: true,

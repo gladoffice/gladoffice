@@ -53,7 +53,6 @@ const SUBCOMMANDS: [string, string, string][] = [
 /** The calls that read or edit a document as an AI (docs/spec/agent-rpc.md, Places). */
 const LOOKS = ['tab_inspect', 'tab_execute']
 
-const CLIENT = 'gladoffice CLI'
 const USAGE = SUBCOMMANDS.map(([name, args]) => `live ${name}${args ? ` ${args}` : ''}`).join(' | ')
 
 export const liveCommand: CommandDef = {
@@ -149,11 +148,12 @@ export const liveCommand: CommandDef = {
     const tool = { inspect: 'tab_inspect', run: 'tab_execute', call: rest[0]! }[sub]
     // each command is a connection of its own: what one AI has read goes from command to command
     // by this token, and never to another AI of the same computer
-    const look = tool && LOOKS.includes(tool) ? (flagString(args, 'look') ?? newLook()) : undefined
+    const fresh = randomUUID().slice(0, 8)
+    const look = tool && LOOKS.includes(tool) ? (flagString(args, 'look') ?? fresh) : undefined
     const session = await LiveSession.start(ctx.env, {
       ...(app ? { app } : {}),
       ...(page ? { pageId: page } : {}),
-      client: { name: CLIENT, version: VERSION, ...(look ? { token: look } : {}) },
+      client: { name: 'gladoffice CLI', version: VERSION, ...(look ? { token: look } : {}) },
     })
     try {
       const answer = await perform(session, sub, rest, args, ctx)
@@ -228,8 +228,6 @@ async function callTool(session: LiveSession, tool: string, input: JsonObject, a
   const how = `run \`gladoffice live inspect ${String(input.tabId)}\` and pass its look: --look <id>`
   throw refused(reply, blind ? how : undefined)
 }
-
-const newLook = () => randomUUID().slice(0, 8)
 
 /** A JSON object argument, or `@file` holding one. */
 function jsonArg(text: string, ctx: CommandContext): JsonObject {

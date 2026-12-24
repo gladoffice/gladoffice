@@ -408,6 +408,7 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
     const guard: DocumentOpGuard & { assertCurrent(): void } = {
       assertCurrent,
       run: run.id,
+      commit: run.commit,
       onCommitted: () => {
         committed++;
         recordEdit(run.id, sourceGeneration);
@@ -602,9 +603,7 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
     },
     async execute(call, run) {
       try {
-        const edits =
-          catalog(run.selection).find((c) => c.tool.name === call.name)?.effect === 'edit';
-        return await (edits ? run.commit(() => execute(call, run)) : execute(call, run));
+        return await execute(call, run);
       } catch (error) {
         if (error instanceof PdfAgentFailure) {
           const pageCount = documentStore.getState().pages.length;
@@ -623,7 +622,7 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
         throw error;
       }
     },
-    async undoRun(runId): Promise<UndoStatus> {
+    async undoRun(runId, commit): Promise<UndoStatus> {
       const edits = runs.get(runId);
       if (!edits || edits.sourceGeneration !== documentStore.getState().sourceGeneration)
         return 'gone';
@@ -636,7 +635,7 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
         tail.some((snapshot) => snapshot.run !== runId)
       )
         return 'not-latest';
-      if (uiStore.getState().busy || !(await undoRunEntries(runId, edits.count)))
+      if (uiStore.getState().busy || !(await undoRunEntries(runId, edits.count, commit)))
         throw new AgentSurfaceError('busy', 'The PDF is busy with another operation. Try again.');
       runs.delete(runId);
       return 'undone';

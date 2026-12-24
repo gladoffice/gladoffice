@@ -14,7 +14,6 @@ import {
   type TrackPatch,
 } from '@gladoffice/audio-core'
 import {
-  applyAudioOps,
   applyAudioOpsSync,
   prepareAudioOps,
   type AudioOpEnv,
@@ -50,6 +49,8 @@ const effectRun = () => import('./effect-run')
 
 /** frames whose copy to the player alone would hold the page (about 100 s) */
 const LONG = 5_000_000
+
+type Land = (write: () => AudioOpsResult) => AudioOpsResult
 
 export class AudioController {
   /** the document; `version` changes whenever it does */
@@ -215,26 +216,37 @@ export class AudioController {
     return result
   }
 
+  /** ops with all they need at hand, as one undo step; false when one failed */
+  #do(ops: Record<string, unknown>[], modules?: AudioOpModules): boolean {
+    return !('failure' in this.#took(applyAudioOpsSync(this.doc, ops, this.#env(), modules)))
+  }
+
   /** ops that need no code or file loaded (the edit commands); false when one failed */
   #run(ops: Record<string, unknown>[], modules?: AudioOpModules): boolean {
     if (!this.doc.tracks.length) return false
     this.stop()
     this.message = ''
-    return !('failure' in this.#took(applyAudioOpsSync(this.doc, ops, this.#env(), modules)))
+    return this.#do(ops, modules)
   }
 
   /**
    * A batch of ops (docs/spec/audio.md, AI): one undo step, or nothing and the failing
-   * op's index. The agent edits through this, as the effects do.
+   * op's index. The agent edits through this, as the effects do, with its run's `commit`.
    */
-  async apply(ops: readonly unknown[], host?: Partial<AudioOpEnv>): Promise<AudioOpsResult> {
+  async apply(
+    ops: readonly unknown[],
+    { commit = (write) => write(), ...host }: Partial<AudioOpEnv> & { commit?: Land } = {},
+  ): Promise<AudioOpsResult> {
     this.stop()
     this.busy = true
     this.message = ''
     try {
       // "Working…" shows before the work holds the page (docs/spec/shell.md, Long actions)
       await nextPaint()
-      return this.#took(await applyAudioOps(this.doc, ops, this.#env(host)))
+      const env = this.#env(host)
+      const batch = await prepareAudioOps(ops, env)
+      if ('failure' in batch) return this.#took(batch)
+      return commit(() => this.#took(applyAudioOpsSync(this.doc, batch.ops, env, batch.modules)))
     } finally {
       this.busy = false
     }
@@ -469,25 +481,14 @@ export class AudioController {
   #newTrack(name: string, channels: Channels, at: number): void {
     this.stop()
     this.message = ''
-    this.#took(
-      applyAudioOpsSync(
-        this.doc,
-        [{ op: 'addTrack', name, file: name, at: at / this.rate }],
-        this.#env(),
-        { files: new Map([[name, channels]]) },
-      ),
-    )
+    this.#do([{ op: 'addTrack', name, file: name, at: at / this.rate }], {
+      files: new Map([[name, channels]]),
+    })
   }
 
   addTrack(): void {
     this.stop()
-    this.#took(
-      applyAudioOpsSync(
-        this.doc,
-        [{ op: 'addTrack', name: this.t('trackName', { n: this.doc.tracks.length + 1 }) }],
-        this.#env(),
-      ),
-    )
+    this.#do([{ op: 'addTrack', name: this.t('trackName', { n: this.doc.tracks.length + 1 }) }])
   }
 
   async importAudio(): Promise<void> {
@@ -539,9 +540,7 @@ export class AudioController {
       const ops = [this.#soundOp(id, name)]
       this.stop()
       this.message = ''
-      return !(
-        'failure' in this.#took(applyAudioOpsSync(this.doc, ops, this.#env(), prepared.modules))
-      )
+      return this.#do(ops, prepared.modules)
     }
   }
 
@@ -567,10 +566,7 @@ export class AudioController {
     const spoken = { ...result.speech }
     const name = this.doc.tracks.length ? {} : { name: this.t('speechTrack') }
     const op = { ...speechOp(result), at: at / this.rate, ...name }
-    return !(
-      'failure' in
-      this.#took(applyAudioOpsSync(this.doc, [op], this.#env(), { speech: () => spoken }))
-    )
+    return this.#do([op], { speech: () => spoken })
   }
 
   removeTrack(id: string): void {

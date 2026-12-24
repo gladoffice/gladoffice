@@ -33,8 +33,8 @@ interface MergeWorkbooksDeps {
   runtime: UniverRuntime
   lazyWorkbookRef: { readonly current: LazyWorkbookState | null }
   setMessage: (message: string) => void
-  /** asked once every source is read, right before the workbook changes: a throw stops the merge */
-  ready?: () => void
+  /** runs `write`, which adds the sheets once every source is read: a throw adds none */
+  commit?: (write: () => void) => void
   /** takes the merge's undo step */
   landed?: (step: IUndoRedoItem | null) => void
 }
@@ -208,87 +208,94 @@ async function mergeSourcesIntoCurrent(
         reads.push(await readSourceSheet(file, sheetMeta))
       }
     }
-    deps.ready?.()
+    const { commit = (write: () => void) => write() } = deps
     const undoBatch = beginUndoBatch(runtime, { userAction: true })
+    // merged by the time each is called; awaited only for their errors
+    const merging: Promise<boolean>[] = []
     try {
-      // Every new sheet first, then their contents: the batch's Undo runs newest first, so
-      // it clears them all before it removes any. Univer's render listener reads the active
-      // sheet's layout for each value change, and none is ready right after the active
-      // sheet is removed mid-Undo (docs/spec/sheets-agent.md, Merging attached workbooks).
-      const sheetIds: string[] = []
-      for (const imported of reads) {
-        const name = dedupeSheetName(imported.name, taken)
-        taken.add(name)
-        sheetNames.push(name)
-        const sheetId = `merge-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e9).toString(36)}`
-        sheetIds.push(sheetId)
-        const inserted = await commandService.executeCommand(InsertSheetCommand.id, {
-          unitId,
-          index: workbook.getSheets().length,
-          sheet: {
-            id: sheetId,
-            name,
-            rowCount: Math.max(1000, imported.rowCount + 100),
-            columnCount: Math.max(26, imported.columnCount + 5),
-          },
-        })
-        if (!inserted) throw new Error(t('appMergeWorkbooksInsertFailed', { sheet: name }))
-      }
-      for (const [index, imported] of reads.entries()) {
-        const sheetId = sheetIds[index]!
-        const bandRows = chunkRowsFor(Math.max(1, imported.columnCount))
-        for (const band of matrixBands(imported.matrix, bandRows)) {
-          const bounds = boundsOf(band)
-          if (!bounds) continue
-          await commandService.executeCommand(SET_RANGE_VALUES_COMMAND, {
+      commit(() => {
+        // Every new sheet first, then their contents: the batch's Undo runs newest first, so
+        // it clears them all before it removes any. Univer's render listener reads the active
+        // sheet's layout for each value change, and none is ready right after the active
+        // sheet is removed mid-Undo (docs/spec/sheets-agent.md, Merging attached workbooks).
+        const sheetIds: string[] = []
+        for (const imported of reads) {
+          const name = dedupeSheetName(imported.name, taken)
+          taken.add(name)
+          sheetNames.push(name)
+          const sheetId = `merge-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e9).toString(36)}`
+          sheetIds.push(sheetId)
+          const inserted = commandService.syncExecuteCommand(InsertSheetCommand.id, {
             unitId,
-            subUnitId: sheetId,
-            range: bounds,
-            value: band as Nullable<Record<number, Record<number, ICellData>>>,
+            index: workbook.getSheets().length,
+            sheet: {
+              id: sheetId,
+              name,
+              rowCount: Math.max(1000, imported.rowCount + 100),
+              columnCount: Math.max(26, imported.columnCount + 5),
+            },
           })
+          if (!inserted) throw new Error(t('appMergeWorkbooksInsertFailed', { sheet: name }))
         }
-        for (const width of imported.columnWidths) {
-          await commandService.executeCommand(SET_COL_WIDTH_COMMAND, {
-            unitId,
-            subUnitId: sheetId,
-            ranges: [
-              {
-                startRow: 0,
-                endRow: 0,
-                startColumn: width.startColumn,
-                endColumn: width.endColumn,
-                rangeType: 2,
-              },
-            ],
-            width: width.width,
-          })
+        for (const [index, imported] of reads.entries()) {
+          const sheetId = sheetIds[index]!
+          const bandRows = chunkRowsFor(Math.max(1, imported.columnCount))
+          for (const band of matrixBands(imported.matrix, bandRows)) {
+            const bounds = boundsOf(band)
+            if (!bounds) continue
+            commandService.syncExecuteCommand(SET_RANGE_VALUES_COMMAND, {
+              unitId,
+              subUnitId: sheetId,
+              range: bounds,
+              value: band as Nullable<Record<number, Record<number, ICellData>>>,
+            })
+          }
+          for (const width of imported.columnWidths) {
+            commandService.syncExecuteCommand(SET_COL_WIDTH_COMMAND, {
+              unitId,
+              subUnitId: sheetId,
+              ranges: [
+                {
+                  startRow: 0,
+                  endRow: 0,
+                  startColumn: width.startColumn,
+                  endColumn: width.endColumn,
+                  rangeType: 2,
+                },
+              ],
+              width: width.width,
+            })
+          }
+          for (const rowHeight of imported.rowHeights) {
+            commandService.syncExecuteCommand(SET_ROW_HEIGHT_COMMAND, {
+              unitId,
+              subUnitId: sheetId,
+              ranges: [
+                {
+                  startRow: rowHeight.row,
+                  endRow: rowHeight.row,
+                  startColumn: 0,
+                  endColumn: 0,
+                  rangeType: 1,
+                },
+              ],
+              value: rowHeight.height,
+            })
+          }
+          if (imported.merges.length > 0) {
+            merging.push(
+              commandService.executeCommand(AddWorksheetMergeCommand.id, {
+                unitId,
+                subUnitId: sheetId,
+                selections: imported.merges,
+                defaultMerge: true,
+              }),
+            )
+          }
+          importedSheets += 1
         }
-        for (const rowHeight of imported.rowHeights) {
-          await commandService.executeCommand(SET_ROW_HEIGHT_COMMAND, {
-            unitId,
-            subUnitId: sheetId,
-            ranges: [
-              {
-                startRow: rowHeight.row,
-                endRow: rowHeight.row,
-                startColumn: 0,
-                endColumn: 0,
-                rangeType: 1,
-              },
-            ],
-            value: rowHeight.height,
-          })
-        }
-        if (imported.merges.length > 0) {
-          await commandService.executeCommand(AddWorksheetMergeCommand.id, {
-            unitId,
-            subUnitId: sheetId,
-            selections: imported.merges,
-            defaultMerge: true,
-          })
-        }
-        importedSheets += 1
-      }
+      })
+      await Promise.all(merging)
     } finally {
       undoBatch.settle()
       deps.landed?.(undoBatch.step())

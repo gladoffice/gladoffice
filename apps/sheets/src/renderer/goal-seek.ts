@@ -88,8 +88,8 @@ export async function solveGoalSeek(
   input: { readonly setCell: string; readonly toValue: number; readonly byCell: string },
   /** the sheet both cells are on; the active sheet when omitted (the dialog) */
   sheet?: UniverWorksheet,
-  /** an AI plan's: throws once the person edited the workbook during a recalculation */
-  run?: { assertCurrent(): void; markApplied(): void },
+  /** an AI plan's: `write` throws once the user edited the workbook during a recalculation */
+  run?: { write(apply: () => void): void; ifAlone(write: () => void): boolean },
 ): Promise<GoalSeekResult> {
   const worksheet = sheet ?? runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()
   if (!worksheet) throw new Error(t('appNoActiveSheet'))
@@ -106,25 +106,24 @@ export async function solveGoalSeek(
   }
   const original = typeof originalRaw === 'number' ? originalRaw : 0
   const history = solverHistory(runtime)
-  let guess: unknown
-  const write = async (value: Parameters<typeof changingRange.setValue>[0]): Promise<void> => {
-    await mutateAndAwaitRecalc(runtime, () => {
-      changingRange.setValue(value)
-      history.track()
-      run?.markApplied()
-    })
-    run?.assertCurrent()
+  // equal to no cell until the first one is written
+  let guess: unknown = Number.NaN
+  const put = (value: Parameters<typeof changingRange.setValue>[0]) => (): void => {
+    changingRange.setValue(value)
+    history.track()
+    guess = value
   }
-  /// Not over what the person typed there during a recalculation.
+  /// Not over what the person typed there during a recalculation, whatever they changed elsewhere.
   const restore = async (): Promise<void> => {
-    if (changingRange.getValue() === guess)
-      await write(originalRaw == null ? { v: null } : original)
+    if (changingRange.getValue() !== guess) return
+    const back = put(originalRaw == null ? { v: null } : original)
+    await mutateAndAwaitRecalc(runtime, () => void (run?.ifAlone(back) || back()))
   }
 
   /// NaN when the formula errors for this guess (#DIV/0! mid-solve is
   /// normal); the secant guards treat it as a dead end, not a crash.
   const evaluate = async (x: number): Promise<number> => {
-    await write((guess = x))
+    await mutateAndAwaitRecalc(runtime, () => (run ? run.write(put(x)) : put(x)()))
     const value = targetRange.getValue()
     return typeof value === 'number' ? value : Number.NaN
   }

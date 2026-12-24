@@ -198,11 +198,11 @@ function withTableEntryUndo(
  * cells stay), as one undo step. Tables from the file are refused (the save cannot
  * remove them).
  */
-export async function applyAiTableDelete(
+export function applyAiTableDelete(
   runtime: UniverRuntime,
   state: LazyWorkbookState,
   op: { sheetId: string; tableName: string },
-): Promise<void> {
+): void {
   const journal = state.editJournal
   const entry = journal.tableAdds.find(
     (table) =>
@@ -212,7 +212,8 @@ export async function applyAiTableDelete(
   const top = topUndoElement(runtime)
   const workbook = runtime.univerAPI.getActiveWorkbook()
   const live = workbook?.getTableInfoByName?.(entry.name)
-  if (live) await workbook?.getSheetBySheetId(op.sheetId)?.removeTable(live.id)
+  // not awaited: the table is gone already, and the rest belongs to the same write
+  if (live) void workbook?.getSheetBySheetId(op.sheetId)?.removeTable(live.id)
   removeTableAdd(journal, op.sheetId, entry.name)
   attachVisualUndoToLastStep(
     runtime,

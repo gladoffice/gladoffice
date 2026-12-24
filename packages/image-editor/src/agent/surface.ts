@@ -228,9 +228,7 @@ export function createPictureAgentSurface(
     let result: Awaited<ReturnType<typeof applyImageOps>>
     try {
       const late = await lateTexts(host.lang?.() ?? 'en')
-      result = await run.commit(() =>
-        applyImageOps(doc, ops, { ...env(run), late, ready: run.check }),
-      )
+      result = await applyImageOps(doc, ops, { ...env(run), late, commit: run.commit })
     } finally {
       host.busy?.(false)
     }
@@ -314,7 +312,7 @@ export function createPictureAgentSurface(
         return { ...readGuide(topics, call.input), summary: 'Read the guide' }
       throw new AgentSurfaceError('unsupported', `Unknown tool ${call.name}.`)
     },
-    async undoRun(runId): Promise<UndoStatus> {
+    async undoRun(runId, commit): Promise<UndoStatus> {
       const steps = runs.get(runId)
       if (!steps) return 'gone'
       const isLatest = () => {
@@ -327,7 +325,7 @@ export function createPictureAgentSurface(
       await host.finishPending?.()
       // what the settling applied is the user's latest step now
       if (!isLatest()) return 'not-latest'
-      for (let i = 0; i < steps.length; i++) host.undo()
+      commit(() => steps.forEach(() => host.undo()))
       runs.delete(runId)
       return 'undone'
     },

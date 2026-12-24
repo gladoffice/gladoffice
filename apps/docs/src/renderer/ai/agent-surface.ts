@@ -122,11 +122,8 @@ export interface DocsAgentReads {
   extras?: AiDocExtras
   notes?: AiNotesAccess
 }
-interface DocsContent {
-  body: ProseMirrorNode
-  stores: DocsStoreSnapshot | undefined
-  info: unknown
-}
+/** what `changes` compares: the body by its blocks, the rest by its values */
+type DocsContent = { body: ProseMirrorNode }
 export interface DocsAgentOptions {
   /** Every change of the document, its settings included. */
   edits: DocumentEdits
