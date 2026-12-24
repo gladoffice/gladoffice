@@ -27,7 +27,8 @@ Part of [editors.md](../editors.md).
   an untouched cell must not lose text. Where it becomes an `.xlsx`, whose cells hold no
   more, the repair that ends every save cuts it at 32,767 characters (architecture.md, Office
   compatibility on save); the app says so until a save that said it is written, the
-  CLI warns `cell_text_cut`.
+  CLI warns `cell_text_cut`. A CSV's recovery copy is such an `.xlsx` and is cut as well: the
+  first one says so, and that a save keeps the whole text.
   An edited cell saves the cut text it shows.
   Acceptance (Rust): `oversized_shared_strings_are_cut_to_excels_cell_limit`,
   `cells_naming_one_shared_string_share_its_text_and_runs`,

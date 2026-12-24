@@ -243,7 +243,7 @@ export async function createSheetsBridge(
   /** The last capture's repair: null `changed` when the package needed none. */
   let lastRepair: { from: Uint8Array; changed: Repaired | null } | undefined
   /** That a cell's text is cut: `said` once a save that says it is written, as each cuts it again. */
-  const cut = { saying: false, said: false }
+  const cut = { saying: false, said: false, inCopy: false }
   /** the Info chosen in this session; null = the workbook's own (docs/spec/document-info.md) */
   let chosenInfo: DocInfo | null = null
   /** Sessions whose every save leaves formula values out: opened from a conversion, or on
@@ -871,7 +871,13 @@ export async function createSheetsBridge(
           ]),
         }
       let repaired = lastRepair.changed?.bytes.slice() ?? captured.bytes
-      if (!options?.background) cut.saying = !cut.said && lastRepair.changed?.textCut === true
+      const textCut = lastRepair.changed?.textCut === true
+      if (!options?.background) cut.saying = !cut.said && textCut
+      // the CSV itself is saved whole, but not from its recovery copy, which is a workbook
+      else if (textCut && isTextFormat(own) && !cut.inCopy) {
+        cut.inCopy = true
+        showToast(t('appRecoveryTextCut'), 'error')
+      }
       // an .xlsx never holds a VBA project: Save As xlsx (or xls, ods through the converter)
       // from a workbook with macros drops them (docs/spec/gladsheet.md, Macros; Save as type
       // shows the macros notice)

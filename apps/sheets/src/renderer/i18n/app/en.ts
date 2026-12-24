@@ -503,6 +503,8 @@ export const en = {
   appCsvSavedUtf8: 'Saved as UTF-8, as some characters do not exist in {encoding}.',
   appInvalidBytes:
     'Some bytes are not {encoding} text and show as \uFFFD. The first Save asks where, so the original stays as it is.',
+  appRecoveryTextCut:
+    'The recovery copy keeps only 32,767 characters of a cell. Save the file to keep the whole text.',
   // an ambiguous CSV's notice and its button (spreadsheet.md, CSV delimiter)
   appCsvOpenedDecimal: 'Opened with commas as decimal marks.',
   appCsvOpenSeparators: 'Open with commas as separators',
