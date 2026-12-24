@@ -11,52 +11,16 @@ import {
   type splitXmlChildren,
 } from '../generate'
 import { resolveRelationshipTargetPath } from '../parse-package'
-import { rawPPrOf } from '../parse-props'
-import {
-  PAGE_MARK,
-  SECTION_PAGES_MARK,
-  TOTAL_PAGES_MARK,
-  type HeaderFooter,
-  type HfParagraph,
-  type HfPartInfo,
-  type Run,
-} from '../types'
+import { PAGE_MARK, type HeaderFooter, type HfParagraph, type HfPartInfo } from '../types'
 import { isPictureWatermarkShape, isWatermarkChild, WATERMARK_NS } from '../watermark'
 import { escapeXmlAttr } from '../xml-utils'
 import { hfTextboxPatches } from './hf-boxes'
-import { hfPartParagraphs, withHiddenRuns, withoutStaleBindings } from './hf-paragraphs'
-import { lostMarkers, withMarkers } from './markers'
+import { editedLine, hfPartParagraphs, holdsPicture, lineRunsXml } from './hf-paragraphs'
 import { boxesFound } from './textbox-text'
 import { EMPTY_SDT } from './values'
 
 type Kind = 'header' | 'footer'
 type XmlChildren = ReturnType<typeof splitXmlChildren>
-
-/** the runs with every page mark (and, for `typed`, the first '#') a field in that run's format */
-function withPageFields(runs: Run[], results: Record<string, string>, typed: () => boolean): Run[] {
-  return runs.flatMap((run) =>
-    run.text
-      .split(new RegExp(`([${PAGE_MARK}${TOTAL_PAGES_MARK}${SECTION_PAGES_MARK}#])`))
-      .reduce<Run[]>((out, piece) => {
-        const instr =
-          piece === TOTAL_PAGES_MARK
-            ? 'NUMPAGES'
-            : piece === SECTION_PAGES_MARK
-              ? 'SECTIONPAGES'
-              : piece === PAGE_MARK || (piece === '#' && typed())
-                ? 'PAGE'
-                : null
-        if (instr) out.push({ ...run, text: results[instr]!, instrField: instr })
-        else if (piece) {
-          const last = out.at(-1)
-          if (last && last.instrField === run.instrField && last.text !== '')
-            out[out.length - 1] = { ...last, text: last.text + piece }
-          else out.push({ ...run, text: piece })
-        } else if (run.text === '') out.push(run)
-        return out
-      }, []),
-  )
-}
 
 /**
  * The part's XML. `originalXml` and `read` are the part the lines were read from; without
@@ -108,17 +72,7 @@ export function hfPartXml(
       (para) => !para.cells && !(originalXml && (para.boxAnchored || para.txbxIndex !== undefined)),
     )
     .map((para) => {
-      // the parsed format, not just w:jc: hand-building it here dropped w:bidi and wrote the
-      // visual align back as the logical one, flipping RTL headers to LTR
-      let pPr = mergePPrFormat(
-        para.styleId
-          ? `<w:pPr><w:pStyle w:val="${escapeXmlAttr(para.styleId)}"/></w:pPr>`
-          : '<w:pPr/>',
-        para,
-      )
-      let runs = para.runs
-      // the line's own paragraph: its bytes when nothing changed, else its properties, bookmarks
-      // and what the model does not show around the new text. A line split in two has them once.
+      // the line's own paragraph with the edit in it. A line split in two has it once.
       const own = para.source ?? -1
       const model = originals[own] && !taken.has(own) ? models.get(own) : undefined
       if (model) {
@@ -126,12 +80,17 @@ export function hfPartXml(
         const numbers = !pageEmitted && para.runs.some((r) => r.text.includes('#'))
         const same = !numbers && JSON.stringify(para) === JSON.stringify(model)
         if (same || model.locked) return { xml: bytes(own), source: own }
-        pPr = mergePPrFormat(rawPPrOf(bytes(own)) ?? '<w:pPr/>', para, model)
-        runs = withHiddenRuns(para.runs, bytes(own), model)
+        return { xml: editedLine(bytes(own), model, para, results, typedNumber), source: own }
       }
-      const written = withPageFields(withoutStaleBindings(runs), results, typedNumber)
-      const xml = `<w:p>${pPr}${inlineRunsXml([...(para.anchors ?? []), ...written])}</w:p>`
-      return model ? { xml: withMarkers(xml, lostMarkers(bytes(own), xml)), source: own } : { xml }
+      // the parsed format, not just w:jc: hand-building it here dropped w:bidi and wrote the
+      // visual align back as the logical one, flipping RTL headers to LTR
+      const pPr = mergePPrFormat(
+        para.styleId
+          ? `<w:pPr><w:pStyle w:val="${escapeXmlAttr(para.styleId)}"/></w:pPr>`
+          : '<w:pPr/>',
+        para,
+      )
+      return { xml: `<w:p>${pPr}${lineRunsXml(para, results, typedNumber)}</w:p>` }
     })
   if (!pageEmitted) {
     const field = inlineRunsXml([{ text: results.PAGE, instrField: 'PAGE' }])
@@ -165,8 +124,8 @@ export function hfPartXml(
       if (!model || model.lineOnly || model.locked) xml += bytes(i)
       else {
         // its text was deleted; what the model does not show was not there to delete
-        const left = withHiddenRuns([], bytes(i), model)
-        if (left.length) xml += `<w:p>${rawPPrOf(bytes(i)) ?? ''}${inlineRunsXml(left)}</w:p>`
+        const left = editedLine(bytes(i), model, { ...model, runs: [], anchors: [] }, results)
+        if (holdsPicture(left)) xml += left
       }
     }
     if (xml === bytes(i)) return

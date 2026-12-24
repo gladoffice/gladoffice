@@ -80,7 +80,7 @@ interface Token {
 }
 
 /** The markup of a fragment in order: tags, comments/CDATA/PIs (`misc`) and the text between. */
-function tokens(xml: string): Token[] {
+export function tokens(xml: string): Token[] {
   const out: Token[] = []
   let at = 0
   while (at < xml.length) {
@@ -107,7 +107,7 @@ function tokens(xml: string): Token[] {
 }
 
 /** The token that closes the element opened at `i` (`i` for an empty one); -1 when unclosed. */
-function closeOf(toks: Token[], i: number): number {
+export function closeOf(toks: Token[], i: number): number {
   if (toks[i]!.kind !== 'open') return i
   let depth = 0
   for (let j = i; j < toks.length; j++) {
@@ -118,7 +118,7 @@ function closeOf(toks: Token[], i: number): number {
 }
 
 /** Open tag, inner xml and close tag of one element (null for a self-closing one). */
-function splitElement(xml: string): { open: string; inner: string; close: string } | null {
+export function splitElement(xml: string): { open: string; inner: string; close: string } | null {
   if (/\/>$/.test(xml) && markupEnd(xml, 0) === xml.length) return null
   const openEnd = markupEnd(xml, 0)
   const closeStart = xml.lastIndexOf('</')
@@ -409,7 +409,7 @@ export function unwrapBlockRevision(xml: string): string {
 }
 
 /** Attribute values of a raw tag, references decoded (escaped again on write). */
-function attrsOfTag(tag: string): Record<string, string> {
+export function attrsOfTag(tag: string): Record<string, string> {
   const out: Record<string, string> = {}
   const open = tag.slice(0, markupEnd(tag, 0))
   for (const m of open.matchAll(/([A-Za-z0-9:_-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g))

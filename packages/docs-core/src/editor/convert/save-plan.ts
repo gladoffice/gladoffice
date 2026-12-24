@@ -59,6 +59,7 @@ import {
   formulaXmlPatch,
 } from './save-patches'
 import { applyRawPPr, pmNodeToGeneratedBlock, mergeRuns } from './generated-blocks'
+import { blockToPmNode } from './to-pm'
 import { PARAGRAPH_ANCHORS } from '../revision-fields'
 import { signatureOfBlock, signatureOfGenerated } from './signatures'
 import { normalizeZoteroFieldParts } from './zotero-fields'
@@ -153,6 +154,13 @@ export function pmDocToSavePlan(
   let step = steps.next()
   while (!step.done) step = steps.next()
   return step.value
+}
+
+/** the block as it was opened, by the way an edited one takes: the save compares the two */
+function openedBlock(original: Block) {
+  const opened = pmNodeToGeneratedBlock(blockToPmNode(original))
+  applyRawPPr(opened, original)
+  return opened
 }
 
 /** Build the same plan, giving other tasks time between top-level blocks. */
@@ -404,9 +412,11 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
             ? tableTextsPatchFromModel(model, original, runsOnly)
             : null
         let unpatched = false
+        // the table as it was opened, by the way an edited one takes: the save compares the two
+        const opened = () => pmTableToModel(blockToPmNode(original))
         const patched =
           tableTexts && tableTexts !== 'regenerate' && baseXml
-            ? patchTableCellTexts(baseXml, tableTexts, original.table, () => (unpatched = true))
+            ? patchTableCellTexts(baseXml, tableTexts, opened(), () => (unpatched = true))
             : null
         if (patched !== null && !unpatched) {
           changedCount++
@@ -816,7 +826,7 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
       pushBlock({
         kind: 'generated',
         block: generated,
-        ...(replacesOriginal ? { docxIndex: idx! } : {}),
+        ...(replacesOriginal ? { docxIndex: idx!, opened: openedBlock(original!) } : {}),
       })
     }
   }

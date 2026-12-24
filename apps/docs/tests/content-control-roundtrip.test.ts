@@ -106,7 +106,7 @@ describe('content controls through edits', () => {
     expect(inside(xml, 3)).toEqual(['kept'])
     expect(inside(xml, 4)).toEqual(['gam'])
     expect(xml).toMatch(
-      />alphabeta<[^]*<w:id w:val="4"\/>[^]*<\/w:sdt><w:p\b[^>]*>(?:(?!<\/w:p>)[^])*>ma</,
+      />alpha<(?:(?!<\/w:p>)[^])*>beta<[^]*<w:id w:val="4"\/>[^]*<\/w:sdt><w:p\b[^>]*>(?:(?!<\/w:p>)[^])*>ma</,
     )
     expect(xml).not.toContain('<w:id w:val="2"/>')
     expect(xml).not.toMatch(/<w:sdtContent>\s*<\/w:sdtContent>/)

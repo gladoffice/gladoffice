@@ -15,6 +15,7 @@ export function keepsChanges(doc: Node, blocks: Block[]): boolean {
   const kept = new Set(saveBlocks.map((b) => (b.kind === 'original' ? b.docxIndex : null)))
   return (
     held.some((block) => block.hidden || kept.has(block.docxIndex)) ||
-    saveBlocks.some((block) => CHANGE.test(JSON.stringify(block)))
+    // a paragraph as it was opened is not written
+    saveBlocks.some((block) => CHANGE.test(JSON.stringify({ ...block, opened: undefined })))
   )
 }

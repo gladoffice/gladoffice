@@ -22,7 +22,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-ops     | `6f20ab6380`    | 21            |
 | pptx-render  | `6f20ab6380`    | 27            |
 | xlsx-gateway | `6f20ab6380`    | 6431          |
-| docx-engine  | `6f20ab6380`    | 3074          |
+| docx-engine  | `6f20ab6380`    | 3218          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when
@@ -344,7 +344,8 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
   (`tests/sections.test.ts`), the link around an equation, note mark or field, and the grid space
   after a short row, what an export leaves out of a note, and a note marked in a field's result
   (`tests/notes.test.ts`, `apps/docs/tests/citation-fields.test.ts`). In its lines: a picture deleted
-  with the words beside it (`tests/block-revision-xml.test.ts`); a field's end without its begin is a mark
+  with the words beside it (`tests/block-revision-xml.test.ts`); text after a picture in its run read
+  after it (`tests/hf-paragraphs.test.ts`); a field's end without its begin is a mark
   where it stands, and a result only part of which is a tracked change keeps the revision of each run
   (`apps/docs/tests/field-guard.test.ts`); a form field in a header
   (`apps/docs/tests/field-comment-roundtrip.test.ts`); a field without a result is a run without text that holds the
@@ -411,6 +412,10 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
 - `tests/compare-leftovers.test.ts`, `tests/compare-merged-columns.test.ts`,
   `tests/compare.test.ts`: a changed table is its old rows deleted and its new rows inserted, as
   Word writes it, not one wrapper around the table (docs/spec/docs-source-roundtrip.md).
+- `tests/out-of-body-revisions.test.ts`: a header line beside an edit keeps the file's own bytes.
+- `tests/protected-text-edit.test.ts`: the text of a caption is compared, not dealt out by length
+  (`src/glad/field-text.ts`), so a letter that stays keeps its run.
+  Test: `apps/docs/tests/field-paragraph-text.test.ts`.
 - `tests/blank-template.test.ts`, `tests/bugfix-regressions.test.ts`,
   `tests/built-in-doc-defaults.test.ts`, `tests/caption-number-format.test.ts`,
   `tests/chart-insert.test.ts`, `tests/comments.test.ts`,
