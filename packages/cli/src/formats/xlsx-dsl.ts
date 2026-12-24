@@ -6,6 +6,8 @@ import {
   parseRange,
   rangeAddresses,
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { regionLocale } from '@gladoffice/platform/region'
+import { setSortLocale } from '@gladoffice/xlsx-gateway/glad/text-order'
 import type { SheetVisual } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
 import type { ChangePlan, WorkbookSnapshot } from '@gladoffice/xlsx-gateway/domain/workbook.types'
@@ -299,6 +301,7 @@ export async function runWorkbookDsl(
   ctx?: PathContext,
   opts: { sourcePath?: string } = {},
 ): Promise<DslOutcome> {
+  setSortLocale(regionLocale())
   const resolved = await resolveChartIds(rawOps, opts.sourcePath)
   rawOps = resolved.ops
   // one opening of the package for the cells and the metadata (Codex review 15), checking

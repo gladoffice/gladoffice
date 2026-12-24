@@ -30,6 +30,7 @@ import {
   type BaseReferenceObject,
   type BaseValueObject,
 } from '@univerjs/engine-formula'
+import { regionFormats } from '@gladoffice/sheets-core/region-formats'
 import type { PivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
 
 import { arrayOf, firstValue } from './formula-functions'
@@ -290,7 +291,7 @@ const compareKeys = (a: Cell, b: Cell): number => {
     typeof x === 'number' ? 0 : typeof x === 'string' ? 1 : typeof x === 'boolean' ? 2 : 3
   if (rank(a) !== rank(b)) return rank(a) - rank(b)
   if (typeof a === 'number' && typeof b === 'number') return a - b
-  return `${a ?? ''}`.localeCompare(`${b ?? ''}`, 'en', { sensitivity: 'base' })
+  return `${a ?? ''}`.localeCompare(`${b ?? ''}`, regionFormats().locale, { sensitivity: 'base' })
 }
 
 /**
