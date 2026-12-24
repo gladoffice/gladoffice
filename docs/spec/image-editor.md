@@ -1045,10 +1045,14 @@ run of outline nudges with the arrow keys less than a second apart is one step (
 outline). A selection that does not change (Deselect without a selection) records nothing.
 One press-and-drag of Quick selection is one step. A change of the selection inside a pending
 operation (a free transform, a warp) is part of that operation's step. The AI's selection ops
-are part of its batch step. Steps hold their masks by reference (a mask is never changed in
+are part of its batch step, whose undo and redo also bring back the active layer and the paint
+target (layer or mask) from before and after the batch; a batch that only selects is no step. Steps hold their masks by reference (a mask is never changed in
 place) and count a new mask's bytes towards the history's memory limit. Acceptance
 (`tests/history-selection.test.ts`): `undoing a Move brings the selection back with the
-pixels`, `redo moves the selection again`, `a new selection is its own step and undo brings
+pixels`, `undo and redo of a batch bring back its selection, active layer and paint target`,
+`a batch's selection alone is no step, and the next step's undo keeps it`, `random batches of ops
+undo and redo to the same picture` (`tests/undo-walk.test.ts`),
+`redo moves the selection again`, `a new selection is its own step and undo brings
 back the previous one`, `Deselect is a step and undo selects again`, `an unchanged selection
 records no step`, `a drag of Quick selection is one step`, `nudges of the outline join into
 one step`, `a joined nudge run keeps the selection from before the run`; E2E

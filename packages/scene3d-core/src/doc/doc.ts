@@ -42,6 +42,7 @@ import {
   countNodes,
   dataOf,
   insert,
+  keepProps,
   lightProps,
   lightValues,
   makeCamera,
@@ -883,10 +884,14 @@ export class SceneDoc {
     const before = placementOf(o)
     const target = new Group()
     place(target, before)
-    if (op.position) target.position.fromArray(op.position)
-    if (op.rotation)
-      target.rotation.set(...(op.rotation.map((d) => MathUtils.degToRad(d)) as Vec3), 'XYZ')
-    if (op.scale) target.scale.fromArray(op.scale)
+    // a value as it is described (rounded) is not a change: the exact one stays
+    const put = (to: Vector3 | Euler, given?: Vec3, unit = 1) =>
+      (['x', 'y', 'z'] as const).forEach((axis, i) => {
+        if (given && given[i] !== round(to[axis] / unit)) to[axis] = given[i]! * unit
+      })
+    put(target.position, op.position)
+    put(target.rotation, op.rotation, MathUtils.DEG2RAD)
+    put(target.scale, op.scale)
     const after = placementOf(target)
     const r: Ran = { ids: [op.id], undo: () => place(o, before), redo: () => place(o, after) }
     r.redo()
@@ -943,13 +948,9 @@ export class SceneDoc {
       case 'light': {
         const light = o as Light
         const next = lightValues(params)
-        const before = lightProps(light)
-        return this.swap(
-          o,
-          () => before,
-          (v) => setLight(light, v),
-          { ...before, ...next },
-        )
+        const r: Ran = { ids: [id], undo: keepProps(light), redo: () => setLight(light, next) }
+        r.redo()
+        return r
       }
       case 'camera':
         return this.setCameraProps(o as Camera, params)
@@ -960,16 +961,14 @@ export class SceneDoc {
 
   private setCameraProps(camera: Camera, params: Record<string, unknown>): Ran {
     const id = dataOf(camera)!.id
-    const before = cameraProps(camera)
-    const next = { ...before, ...cameraValues(params) }
+    const given = cameraValues(params)
+    const next = { ...cameraProps(camera, (n) => n), ...given }
     if (next.far <= next.near) fail('far must be more than near')
-    if (next.camera === cameraType(camera))
-      return this.swap(
-        camera,
-        () => before,
-        (v) => setCamera(camera, v),
-        next,
-      )
+    if (next.camera === cameraType(camera)) {
+      const r: Ran = { ids: [id], undo: keepProps(camera), redo: () => setCamera(camera, given) }
+      r.redo()
+      return r
+    }
     // another kind of camera: a new object in the same place, with the same id
     const other = makeCamera(next)
     other.name = camera.name

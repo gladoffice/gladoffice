@@ -220,6 +220,7 @@ class DocumentState {
     this.#redoStack = [...this.#redoStack, entry]
     this.project = entry.undoProject
     this.historyRevision = entry.previousRevision
+    this.#editor.keepViewState()
     this.#changed()
   }
 
@@ -230,6 +231,7 @@ class DocumentState {
     this.#undoStack = [...this.#undoStack, entry]
     this.project = entry.after
     this.historyRevision = entry.revision
+    this.#editor.keepViewState()
     this.#changed()
   }
 
@@ -645,6 +647,22 @@ export class Editor {
       this.timeline.poseNoticeShown = true
       this.showToast(msg('bones.poseNotSaved'))
     }
+  }
+
+  /** The selection, keyframe selection, node editing and playhead, where they still exist. */
+  keepViewState(): void {
+    const { selection: chosen, timeline, nodeEdit, playback } = this
+    const { project } = this.document
+    const layers = chosen.selectedIds.filter((id) => project.nodes[id])
+    if (layers.length !== chosen.selectedIds.length) chosen.selectedIds = layers
+    if (chosen.selectedBoneId !== null && !project.bones?.[chosen.selectedBoneId])
+      chosen.selectedBoneId = null
+    const keys = new Set(project.tracks.flatMap((track) => track.keyframes.map((key) => key.id)))
+    const keptKeys = timeline.selectedKeyframeIds.filter((id) => keys.has(id))
+    if (keptKeys.length !== timeline.selectedKeyframeIds.length) timeline.selectKeyframes(keptKeys)
+    const anchors = nodeEdit.selected.filter((ref) => project.nodes[ref.nodeId]?.type === 'path')
+    if (anchors.length !== nodeEdit.selected.length) nodeEdit.select(anchors)
+    if (playback.currentTime > project.duration) playback.seek(project.duration)
   }
 
   /**
