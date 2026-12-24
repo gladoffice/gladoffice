@@ -7,6 +7,7 @@ import {
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import type { SheetEditPlan } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { extractFunctionNames } from '@gladoffice/sheets-core/formula-functions'
 import { XlsxEngineClient } from './xlsx-engine'
 import { CliError, EXIT } from '../result'
 import {
@@ -246,8 +247,9 @@ export async function withEngineValues(path: string, bytes: Uint8Array): Promise
 
 /**
  * The engine's results for formula cells of `sheet` (sheet check, xlsx-check.ts ComputeCells):
- * none in a workbook with array formulas, and none for a function the engine lacks or a
- * formula it cannot parse.
+ * none in a workbook with array formulas, and none for a function the engine lacks, wherever
+ * it stands in the formula (`=IFERROR(AGGREGATE(…),0)` answers 0), a reference the engine
+ * cannot read or a formula it cannot parse.
  */
 export async function computeFormulaCells(
   path: string,
@@ -257,6 +259,7 @@ export async function computeFormulaCells(
   // the workbook opens once for every sheet
   await withOpenWorkbook(path, async (client, wb) => {
     if ((await arrayFormulaCells(client, wb)).length) return
+    const functions = new Map<string, (() => void)[]>()
     for (const [sheet, cells] of cellsBySheet) {
       const wanted = new Set(cells.map((c) => `${c.row}|${c.column}`))
       const results = new Map<string, { isError: boolean; formatted: string } | undefined>()
@@ -279,9 +282,51 @@ export async function computeFormulaCells(
           unknown ? undefined : { isError: cell.isError === true, formatted: cell.formatted },
         )
       }
+      const source = wb.sheets.find(({ name }) => name === sheet)
+      for (const { row, column, formula } of source
+        ? await sheetFormulaCells(client, wb.sessionId, source)
+        : []) {
+        const key = `${row}|${column}`
+        if (!formula || !results.get(key)) continue
+        const drop = () => results.set(key, undefined)
+        if (UNREAD_REFERENCE.test(formula.replace(/"(?:[^"]|"")*"/g, '""'))) drop()
+        for (const name of extractFunctionNames(formula)) {
+          const drops = functions.get(name)
+          if (drops) drops.push(drop)
+          else functions.set(name, [drop])
+        }
+      }
     }
+    const [sheet = ''] = cellsBySheet.keys()
+    for (const name of await missingFunctions(client, path, sheet, [...functions.keys()]))
+      for (const drop of functions.get(name)!) drop()
   })
   return out
+}
+
+/** A reference over several sheets (`Jan:Mar!A1`) or into another workbook, which the engine cannot read. */
+const UNREAD_REFERENCE =
+  /'[^'!]*[:[][^'!]*'!|\[\d+\][^!\s(),]*!|(?<![!\p{L}\p{N}_.$])[\p{L}_][\p{L}\p{N}_.]*:[\p{L}_][\p{L}\p{N}_.]*!/u
+
+/** The functions of `names` the engine does not know: `=NAME()` in a free row answers `#NAME?`. */
+async function missingFunctions(
+  client: XlsxEngineClient,
+  path: string,
+  sheet: string,
+  names: readonly string[],
+): Promise<string[]> {
+  if (!names.length) return []
+  const row = 1_048_575
+  const { cells } = (await client.recalcCells({
+    path,
+    edits: names.map((name, column) => ({ sheet, row, column, input: `=${name}()` })),
+    reads: [
+      { sheet, range: { startRow: row, endRow: row, startColumn: 0, endColumn: names.length - 1 } },
+    ],
+  })) as RecalcResult
+  return cells
+    .filter((cell) => cell.formatted === UNKNOWN_FUNCTION_RESULT)
+    .map((cell) => names[cell.column]!)
 }
 
 /**
