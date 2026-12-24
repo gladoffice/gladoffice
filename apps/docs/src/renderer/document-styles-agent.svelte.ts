@@ -225,13 +225,19 @@ export function createDocumentStylesAgent(
   // editor step, the same store step AI edits use
   const withStoreUndo = (change: () => void) => {
     const before = agentStores.capture()
+    const body = editor.state.doc
     change()
     if (editor.isDestroyed) return
     const patch = { before, after: agentStores.capture() }
     if (!storesChanged(patch)) return
     installDocsStoreHistory(editor, agentStores)
+    const tr = editor.state.tr.step(new DocsStoreStep(patch)).setMeta(TRACK_IGNORE, true)
     editor.view.dispatch(
-      closeHistory(editor.state.tr.step(new DocsStoreStep(patch)).setMeta(TRACK_IGNORE, true)),
+      // prosemirror-history puts an appended transaction in the event before it: a change
+      // that also edited the body (a section break) is one undo step
+      editor.state.doc === body
+        ? closeHistory(tr)
+        : tr.setMeta('appendedTransaction', editor.state.tr),
     )
   }
 

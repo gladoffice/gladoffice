@@ -130,9 +130,10 @@ export function createDocumentSections(
         for (let i = 0; i <= afterBlockIndex && i < pmDoc.childCount; i++)
           pos += pmDoc.child(i).nodeSize
       }
-      editor
-        .chain()
-        .focus()
+      const chain = editor.chain().focus()
+      // the paragraph and the type written above are one undo step
+      if (pendingXml) chain.setMeta('appendedTransaction', editor.state.tr)
+      chain
         .insertContentAt(pos, {
           type: 'docProtected',
           attrs: {

@@ -85,4 +85,7 @@ borders; mirror margins; page color; watermark; theme fonts and colors) is one u
 per change, in order with typing. The change is recorded in the editor's history as a
 store step, the same step AI edits use (`DocsStoreStep`,
 `apps/docs/src/renderer/ai/document-stores.ts`), so Undo or Redo puts those values back.
-Choosing a theme sets its fonts and colors in one step.
+Choosing a theme sets its fonts and colors in one step. A change that also edits the body
+is one step with it: Undo of a section break takes the break away and gives the section
+after it its own start back
+(`Undo of a section break gives the section after it its own start back, in one step`).
