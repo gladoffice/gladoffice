@@ -97,7 +97,7 @@ test('hidden slides stay out of a deck’s handouts and pictures until asked for
   await frame.getByRole('menuitem', { name: /^Export / }).click()
   const dialog = frame.getByRole('dialog', { name: 'Export', exact: true })
   await dialog.getByTitle('Export as Handouts (Word)', { exact: true }).click()
-  await dialog.locator('label', { hasText: 'Print hidden slides' }).click()
+  await dialog.locator('label', { hasText: 'Include hidden slides' }).click()
   const next = page.waitForEvent('download', { timeout: 60_000 })
   await dialog.getByRole('button', { name: 'Export', exact: true }).click()
   const all = unzipSync(await readFile((await (await next).path())!))

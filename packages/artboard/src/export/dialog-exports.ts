@@ -280,7 +280,7 @@ export async function motionExport(
   format: 'mp4' | 'webm' | 'gif' | 'apng' | 'webp',
   settings: ExportSettings,
   onProgress: (done: number, total: number) => void,
-  pages = doc.pages.map((_, i) => i),
+  pages = shownPages(doc),
   signal?: AbortSignal,
 ): Promise<
   Written & { told: { notes: string[]; simplified: string[]; skipped: string[]; ext: string } }

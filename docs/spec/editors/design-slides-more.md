@@ -121,7 +121,7 @@ Two fields PowerPoint decks need most, both optional and absent by default
   shown slides only (`shownPages`, `export/print.ts`, one list for the Export dialog,
   `exportAs`, Batch convert, the CLI and MCP); a deck whose slides are all hidden exports them
   all. Handouts keep each slide’s own number; picture files are numbered as they go out. **Current page** exports the slide on
-  screen, hidden or not. The Export dialog offers Print's switch, Print hidden slides, for
+  screen, hidden or not. The Export dialog offers a switch, Include hidden slides, for
   All and for Handouts when the deck has a hidden slide; it is off again for the next
   export, and All shows the number that goes out. In a typed range of the CLI, MCP and an agent (`pages`) a hidden slide goes out
   only when named by its own number: `2` takes it, `1-3` runs past it. Print has the switch

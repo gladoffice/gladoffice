@@ -93,7 +93,7 @@
   const multiPage = $derived(doc.pages.length > 1)
   /** hidden slides stay out unless this export asks for them, as in Print */
   let withHidden = $state(false)
-  const allPages = $derived(withHidden ? doc.pages.map((_, i) => i) : shownPages(doc))
+  const allPages = $derived(withHidden && !animated ? doc.pages.map((_, i) => i) : shownPages(doc))
   const chosenPages = $derived(range === 'all' && multiPage ? allPages : [currentIndex])
   // a notice, never blocking (docs/spec/editors/website-app.md, Semantic HTML export)
   const noAlt = $derived(
@@ -719,7 +719,7 @@
 
   {#if !animated && (format === 'handouts' || (['pdf', 'png', 'jpeg', 'svg', 'docx'].includes(format) && range === 'all')) && shownPages(doc).length < doc.pages.length}
     <label class="artboard-toggle-row spaced">
-      <span class="artboard-option-label">{t('Print hidden slides')}</span>
+      <span class="artboard-option-label">{t('Include hidden slides')}</span>
       <input
         type="checkbox"
         class="sr-only"

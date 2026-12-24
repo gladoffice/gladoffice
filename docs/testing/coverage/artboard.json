@@ -7888,7 +7888,7 @@
     },
     {
       "id": "dialog.export.hidden-slides",
-      "label": "Export: Print hidden slides",
+      "label": "Export: Include hidden slides",
       "surface": "dialog",
       "defined": "packages/artboard/src/components/dialogs/ExportDialog.svelte",
       "manual": true,

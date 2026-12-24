@@ -74,9 +74,9 @@
       ]
     },
     {
-      "text": "Hidden slides are left out unless you turn on Print hidden slides. Animations and video show as a still image.",
+      "text": "Hidden slides are left out unless you turn on Include hidden slides. Animations and video show as a still image.",
       "src": [
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte (Print hidden slides)",
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte (Include hidden slides)",
         "packages/artboard/src/export/rasterize.ts"
       ]
     },
