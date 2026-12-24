@@ -48,7 +48,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
   {
     name: 'get_document_context',
     description:
-      'Get the latest state of the current document: block list (index|type|content preview), full-text stats (word/character counts) and the current selection. Block indexes change after modifications; call this when you need up-to-date indexes.',
+      'Get the latest state of the current document: block list (index|type|content preview), full-text stats (word/character counts) and the current selection.',
     inputSchema: { type: 'object', properties: {}, required: [] },
   },
   {
@@ -192,7 +192,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
   {
     name: 'read_revisions',
     description:
-      'List every pending tracked revision (insertions, deletions, formatting/move/table changes) with its id, type, author, date, block index, the affected text and, for formatting changes, what changed. Ids are positional (r1 = first in document order) and renumber after every edit, so read again before accept_changes / reject_changes.',
+      'List every pending tracked revision (insertions, deletions, formatting/move/table changes) with its id, type, author, date, block index, the affected text and, for formatting changes, what changed. A change keeps its id until it is edited.',
     inputSchema: { type: 'object', properties: {}, required: [] },
   },
   {

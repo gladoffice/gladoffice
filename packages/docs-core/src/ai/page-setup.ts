@@ -7,7 +7,9 @@ import {
   type SectionInfo,
   type SectionSettings,
 } from '@gladoffice/docx-engine'
+import type { Node as PmNode } from '@tiptap/pm/model'
 import type { AgentToolDef } from '../shared/ipc'
+import { blockNumber } from './block-numbers'
 
 /**
  * Page setup as the AI sees it: one entry per section, block ranges in live
@@ -167,16 +169,17 @@ export function sectionLine(s: AiSectionState): string {
   return parts.join(', ')
 }
 
+export const sectionWithBlocks = (s: AiSectionState, doc: PmNode): string =>
+  `section ${s.index} (blocks ${blockNumber(doc, s.firstBlock)}-${blockNumber(doc, s.lastBlock)}): ${sectionLine(s)}`
+
 /** model context: one line per section (a single section stays one line) */
-export function pageSetupContextLines(sections: AiSectionState[]): string[] {
+export function pageSetupContextLines(sections: AiSectionState[], doc: PmNode): string[] {
   if (sections.length === 0) return []
   if (sections.length === 1)
     return [`Page setup (change with set_page_setup): ${sectionLine(sections[0]!)}`]
   return [
     `Page setup: ${sections.length} sections (set_page_setup takes section or blockIndex; insert_section_break adds one):`,
-    ...sections.map(
-      (s) => `- section ${s.index} (blocks ${s.firstBlock}-${s.lastBlock}): ${sectionLine(s)}`,
-    ),
+    ...sections.map((s) => `- ${sectionWithBlocks(s, doc)}`),
   ]
 }
 
@@ -259,7 +262,12 @@ export const PAGE_SETUP_TOOL: AgentToolDef = {
         type: 'object',
         description: 'text columns of the section',
         properties: {
-          count: { type: 'integer', minimum: 1, maximum: 12, description: 'number of columns, 1-12' },
+          count: {
+            type: 'integer',
+            minimum: 1,
+            maximum: 12,
+            description: 'number of columns, 1-12',
+          },
           spacing: {
             type: ['string', 'number'],
             description: `gap between columns, ${LENGTH_HINT}`,

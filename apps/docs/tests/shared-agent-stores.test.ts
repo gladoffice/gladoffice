@@ -46,8 +46,8 @@ afterEach(async () => {
   previews.clear()
 })
 
-it('a page setup changed while a library picture loads makes the indexed call stale', async () => {
-  // review r8 P2: an edit outside the body (page setup, notes…) is a change of the document
+it('a page setup changed while a library picture loads is kept, and the picture goes in', async () => {
+  // review r8 P2: an edit outside the body (page setup, notes…) meanwhile
   vi.stubGlobal(
     'Image',
     class {
@@ -62,7 +62,6 @@ it('a page setup changed while a library picture loads makes the indexed call st
   const f = await fixture()
   let release!: () => void
   download.gate = new Promise((done) => (release = done))
-  const body = f.controller.editor.state.doc
   const pending = f.adapter.surface.execute({
     runId: 'run',
     call: { id: 'p', name: 'insert_picture', input: { name: 'lake.png', afterBlockIndex: 0 } },
@@ -71,8 +70,9 @@ it('a page setup changed while a library picture loads makes the indexed call st
   f.stores.install({ ...f.stores.capture(), pageColor: 'FF0000', pageColorDirty: true })
   release()
   download.gate = undefined
-  expect(await pending).toMatchObject({ ok: false, code: 'stale' })
-  expect(f.controller.editor.state.doc).toBe(body)
+  expect(value(await pending).mutated).toBe(true)
+  expect(f.controller.editor.state.doc.child(1).attrs.blockType).toBe('image')
+  expect(f.stores.capture()).toMatchObject({ pageColor: 'FF0000', pageColorDirty: true })
   vi.unstubAllGlobals()
 }, 120_000)
 
@@ -441,17 +441,33 @@ it("set_track_changes switches the document's Track Changes mode outside the run
   expect(f.save).not.toHaveBeenCalled()
 })
 
-it('a section number is refused after the user changed the blocks, a page setup without one is not', async () => {
+it('a section number is refused only when another section has it now', async () => {
   const f = await fixture()
-  value(await f.adapter.surface.inspect({}))
+  const { surface } = f.adapter
+  const run = async (
+    runId: string,
+    name: string,
+    input: Record<string, unknown>,
+    outside = false,
+  ) => {
+    value(await surface.beginRun({ runId, attachmentIds: [], outside }))
+    const reply = await surface.execute({ runId, call: { id: runId, name, input } })
+    value(await surface.endRun({ runId }))
+    return reply
+  }
+  value(await surface.endRun({ runId: 'run' }))
+  value(await surface.inspect({}))
   f.controller.editor.commands.insertContentAt(0, { type: 'docParagraph' })
-  const setup = (input: Record<string, unknown>) =>
-    f.adapter.surface.execute({ runId: 'run', call: { id: 's', name: 'set_page_setup', input } })
-  expect(await setup({ section: 0, orientation: 'landscape' })).toMatchObject({
-    ok: false,
-    code: 'stale',
-  })
-  expect(value(await setup({ orientation: 'landscape' })).mutated).toBe(true)
+  const landscape = { section: 0, orientation: 'landscape' }
+  expect(value(await run('a', 'set_page_setup', landscape)).mutated).toBe(true)
+  // somebody else splits the section
+  const split = { afterBlockIndex: 0, type: 'continuous' }
+  expect(value(await run('b', 'insert_section_break', split, true)).mutated).toBe(true)
+  flushSync()
+  const portrait = { section: 0, orientation: 'portrait' }
+  expect(await run('c', 'set_page_setup', portrait)).toMatchObject({ ok: false, code: 'stale' })
+  value(await run('d', 'get_document_context', {}))
+  expect(value(await run('e', 'set_page_setup', portrait)).mutated).toBe(true)
 })
 
 it('set_design and set_page_setup pageBorder write the Design tab state in the run undo', async () => {

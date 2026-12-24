@@ -3,6 +3,7 @@
 import type { Editor } from '@tiptap/core'
 import type { Node as PmDocNode } from '@tiptap/pm/model'
 import { t } from '../../i18n/locale'
+import { blockNumber } from '../block-numbers'
 import { blockRangePositions } from '../doc-utils'
 import type { OpContext, OpResult, ExecuteOutcome, SelRange } from '../ops'
 import { blockText } from './targets'
@@ -92,7 +93,7 @@ export function summarize(results: OpResult[]): string {
 }
 
 /** Ops that change only how blocks look: a long batch of them reads "Formatted …". */
-const FORMAT_OPS = new Set([
+export const FORMAT_OPS = new Set([
   'setFont',
   'setMatchedFont',
   'setParagraphFormat',
@@ -162,7 +163,7 @@ function describeBlock(node: PmDocNode): string {
 
 /**
  * The top-level blocks an op changed, for the model (docs/spec/docs-shared-agent.md,
- * Edits by block index): so a miscounted blockIndexes list shows. Empty when nothing
+ * Block numbers): so a miscounted blockIndexes list shows. Empty when nothing
  * changed or the op added or removed blocks (indexes no longer line up).
  */
 export function changedBlocksLine(before: PmDocNode, after: PmDocNode): string {
@@ -171,7 +172,8 @@ export function changedBlocksLine(before: PmDocNode, after: PmDocNode): string {
   let more = 0
   after.forEach((node, _offset, index) => {
     if (node.eq(before.child(index))) return
-    if (changed.length < REPORT_BLOCKS) changed.push(`${index} (${describeBlock(node)})`)
+    if (changed.length < REPORT_BLOCKS)
+      changed.push(`${blockNumber(after, index)} (${describeBlock(node)})`)
     else more++
   })
   return changed.join(', ') + (more > 0 ? ` and ${more} more` : '')

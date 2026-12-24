@@ -3,6 +3,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { carryNumbers, numberBlocks } from '@gladoffice/docs-core/ai/block-numbers'
 import { navigateToBlock, parseDocNavHref } from '@gladoffice/docs-core/ai/doc-nav'
 import { AGENT_SYSTEM_PROMPT } from '@gladoffice/docs-core/ai/protocol'
 
@@ -47,6 +48,21 @@ describe('navigateToBlock', () => {
     navigateToBlock(editor, 1)
     const { from, to } = editor.state.selection
     expect(editor.state.doc.textBetween(from, to)).toBe('second target')
+  })
+
+  it('a cited block is found after the user added one before it, a deleted one leaves the view', () => {
+    const editor = createEditor([para('first'), para('second target'), para('third')])
+    numberBlocks(editor.state.doc)
+    editor.on('transaction', ({ transaction }) => carryNumbers(transaction))
+    editor.commands.insertContentAt(0, para('typed'))
+    navigateToBlock(editor, 1)
+    const { from, to } = editor.state.selection
+    expect(editor.state.doc.textBetween(from, to)).toBe('second target')
+    editor.commands.deleteRange({ from: 0, to: editor.state.doc.child(0).nodeSize * 2 })
+    editor.commands.setTextSelection(editor.state.doc.content.size - 1)
+    const { selection } = editor.state
+    navigateToBlock(editor, 0)
+    expect(editor.state.selection.eq(selection)).toBe(true)
   })
 
   it('does not throw on atom blocks (images) or out-of-range indexes', () => {

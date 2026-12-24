@@ -90,8 +90,11 @@ export interface AgentSurfaceHost<S> {
   /** The live selection, captured by value; null when nothing is selected. */
   selection(): S | null
   summarize(selection: S): string
-  /** Bounded, untrusted document context for the model. */
-  document(selection: S | null): string | Promise<string>
+  /**
+   * Bounded, untrusted document context for the model. `reader` is who is shown it: the app's
+   * own assistant, an outside AI, or nobody (the dock looking for itself during its run).
+   */
+  document(selection: S | null, reader: 'own' | 'outside' | null): string | Promise<string>
   execute(call: AgentToolCall, run: AgentSurfaceRun<S>): ToolExecution | Promise<ToolExecution>
   /** Called once when a run ends, after its last tool call (close its undo group). */
   endRun?(runId: string): void
@@ -211,6 +214,7 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
         }
         const entries = catalog(selection)
         const at = places?.now()
+        const reader = outside ? 'outside' : active && !active.outside ? null : 'own'
         const context: AgentContext = {
           manifest: {
             domain: host.domain,
@@ -220,11 +224,10 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
               .map((entry) => entry.tool.name),
             systemPrompt: await host.systemPrompt(),
           },
-          document: await host.document(selection),
+          document: await host.document(selection, reader),
           selection: id && selection !== null ? { id, summary: host.summarize(selection) } : null,
         }
-        // during its run the dock may look for itself: the model sees only its own reads
-        if (active?.outside !== !!outside) seen[caller(outside)] = { at }
+        if (reader) seen[reader] = { at }
         return ok(context)
       } catch (error) {
         return failure(error)

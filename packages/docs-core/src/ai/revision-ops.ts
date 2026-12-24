@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
+import { changeIds, isNumbered } from './block-numbers'
 import {
   applyRevisions,
   collectRevisions,
@@ -20,7 +21,7 @@ export const REVISION_TYPES: readonly RevisionType[] = [
 ]
 
 export interface RevisionEntry {
-  /** positional id (r1 = first pending change in document order); renumbered after every edit */
+  /** r1 = the first pending change in document order; in the app a change keeps it (block-numbers.ts) */
   id: string
   type: RevisionType
   kind: RevisionRange['kind']
@@ -129,7 +130,16 @@ function paragraphFormatChange(doc: PmNode, r: RevisionRange): string | undefine
 
 /** Every pending tracked change with a positional id and enough context to pick it. */
 export function listRevisionEntries(doc: PmNode): RevisionEntry[] {
-  return collectRevisions(doc).map((r, i) => {
+  const revisions = collectRevisions(doc)
+  const ids = changeIds(
+    doc,
+    revisions.map(({ from, to, kind, author, date }) => ({
+      from,
+      to,
+      key: [kind, author, date, doc.textBetween(from, to, '\n', ' ')].join('|'),
+    })),
+  )
+  return revisions.map((r, i) => {
     const change =
       r.kind === 'rPrChange'
         ? runFormatChange(doc, r)
@@ -137,7 +147,7 @@ export function listRevisionEntries(doc: PmNode): RevisionEntry[] {
           ? paragraphFormatChange(doc, r)
           : undefined
     return {
-      id: `r${i + 1}`,
+      id: ids[i]!,
       type: TYPE_OF[r.kind],
       kind: r.kind,
       // moves and some importers leave no author; one spelling so `author: "unknown"` selects them
@@ -230,7 +240,7 @@ export function selectRevisions(
     const unknown = sel.ids.filter((id) => !known.has(id))
     if (unknown.length)
       return {
-        error: `unknown revision id(s) ${unknown.join(', ')}; valid ids are r1–r${all.length} (call read_revisions after every edit, ids are positional)`,
+        error: `unknown revision id(s) ${unknown.join(', ')}; ${isNumbered(doc) ? 'the change is gone or was altered; call read_revisions' : `valid ids are r1–r${all.length} (call read_revisions after every edit, ids are positional)`}`,
       }
   }
   const beforeMs = sel.before ? Date.parse(sel.before) : null

@@ -2,6 +2,8 @@
 import type { Node as PmNode } from '@tiptap/pm/model'
 import { TableMap } from '@tiptap/pm/tables'
 import type { AgentToolDef } from '../shared/ipc'
+import { blockNumber } from './block-numbers'
+import { liveMatches } from './doc-utils'
 import type { FindPlace } from './ops'
 import type { AiCommentsAccess, AiHeaderFooterAccess } from './tools'
 import type { AiNotesAccess } from './note-ops'
@@ -36,7 +38,7 @@ export const textOutsideBody = (
 export const FIND_TEXT_TOOL: AgentToolDef = {
   name: 'find_text',
   description:
-    'Search the document body like the Find panel and list the matches: block index, table cell (when the match is inside a table), character offset in the paragraph (a picture, field or line break counts as one character), which occurrence of that text it is within the block, and the surrounding words. Read-only: it never changes the document. Use it to locate passages before editing, commenting or styling them; findReplace / setMatchedFont in apply_ops do the edits. Headers, footers, notes, text boxes and protected blocks (pictures, fields, charts) are not searched.',
+    'Search the document body like the Find panel and list the matches: block index, table cell (when the match is inside a table), character offset in the paragraph (a picture, field or line break counts as one character), which occurrence of that text it is within the block (none for a tracked deletion), and the surrounding words. Read-only: it never changes the document. Use it to locate passages before editing, commenting or styling them; findReplace / setMatchedFont in apply_ops do the edits. Headers, footers, notes, text boxes and protected blocks (pictures, fields, charts) are not searched.',
   inputSchema: {
     type: 'object',
     properties: {
@@ -112,13 +114,16 @@ export function findText(
   let shown = 0
   for (const match of matches.slice(0, limit)) {
     const where = locate(doc, match.from)
-    const occurrence = match.blockText.slice(0, match.offset).split(match.text).length
+    const $from = doc.resolve(match.from)
+    const start = match.from - $from.parentOffset
+    const occurrence =
+      liveMatches($from.parent, match.text).findIndex((hit) => start + hit.from === match.from) + 1
     const context = matchContext(match)
     const notes = [
-      `block ${where.block}`,
+      `block ${blockNumber(doc, where.block)}`,
       ...(where.cell ? [`table cell row ${where.cell.row} col ${where.cell.col}`] : []),
       `offset ${match.offset}`,
-      `occurrence ${occurrence}`,
+      ...(occurrence ? [`occurrence ${occurrence}`] : []),
       ...(del && doc.rangeHasMark(match.from, match.to, del) ? ['tracked deletion'] : []),
     ]
     const line = `- ${notes.join(', ')}: ${quote(match.text)} in "${context.before}[${context.hit}]${context.after}"`

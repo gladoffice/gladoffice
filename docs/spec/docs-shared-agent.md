@@ -440,35 +440,54 @@ picture in the browser (`e2e/web/agent-render.spec.ts`): `Docs render says an em
 document's page is blank`, while `render shows the AI Docs pages from the page preview`
 finds ink on a page with text (no blank note).
 
-## Edits by block index
+## Block numbers
 
-One rule for whatever the model names by number (2026-12-24): the number means what it
-meant in the document the model last saw, or the call is refused. That document is the
-context of the message, the last block read (`get_document_context`, `read_blocks`,
-`find_text`), or the result of the run's own edit of a document that still matched it; an
-own edit made after the user changed something vouches for nothing, and neither does a read
-that shows no blocks. When the document differs, a call whose input holds a block index
-(`startBlockIndex`, `afterBlockIndex`, `blockIndexes`, `blockRange`…), a table row or
-column, a section number or a match number is refused as `stale` with "the document changed
-since you last read it … read the blocks again", and nothing changes. The next block read
-clears it and says that earlier numbers no longer count.
+A `blockIndex` in the app is a block's name, not its place (2026-12-24;
+`packages/docs-core/src/ai/block-numbers.ts`). The first look at the document numbers its
+blocks 0, 1, 2…; from then on a number stays with its block, whoever types, adds, moves or
+deletes, and a new block gets a number no block ever had. So calls of one turn and the ops
+of one batch never shift each other, a `docnav://block/N` link leads to the block it was
+written for, and a number from any read means what was read. The block list keeps document
+order (`4, 57, 5`), a range `4-5` takes what stands between the two now, and an edit's answer
+names the new blocks. An untouched block is the same ProseMirror node before and after a
+step; one changed in place keeps its number; a block taken out and put back is a new one.
+Tracked changes (`r1`, `r2`…) keep their ids in the same way: accepting one renames no other,
+and a change that is gone or was edited since is refused by its id. A document nobody
+numbered counts from its top, so `docs apply` and its batches are as before (stable ids there:
+[agent-editors.md](agent-editors.md), Docs block ids).
 
-Two documents match when they hold the same blocks, table rows and cells, texts, pictures
-and other objects in the same order (`sameNumbers`, `agent-steps.ts`): two swapped pictures
-or an added empty row differ, text formatting does not. What the app changes by itself does
-not count either: the AI-change highlight going away, a contents line's page number, a 3D
-model's picture drawn again. Tracked-change ids (`r1`, `r2`…) are positions that every edit
-renumbers, so `accept_changes` and `reject_changes` with `ids` need a `read_revisions` of the
-document as it is. Comments, notes, sources and block ids (`id`) are names that stay, and
-selection-based edits are mapped: neither is refused this way.
+A call is refused as `stale`, with nothing changed, only when a block it names is gone, or when
+somebody else changed the text, rows, pictures or other objects of a block whose content the
+call changes or counts in (a table's row or column, an `occurrence`), also when the target
+names that table by its type. Then reading that block is enough. Formatting or moving a block
+and inserting after it only need it to be there. Text formatting and what the app does by
+itself are no change: the AI-change highlight going away, a contents line's page number, a
+note's number, a 3D model's picture drawn again. A `section` is refused when another section
+has that number than the one shown. The third change of the user that refuses a call, with no edit of the
+model's between, asks the model to stop: the user is still editing there.
 
-- `an edit by block index after the user changed the blocks is refused until the model reads again`
-- `an own edit without an index never vouches for block indexes the user moved`
-- `two pictures the user swapped after the model saw them: nothing replaced`
-- `a table row number is refused after the user added an empty row, a block range after a block`
-- `a section number is refused after the user changed the blocks, a page setup without one is not`
-- `tracked-change ids are refused unless the model listed them in the document as it is`
-- `a 3D model the app draws again leaves the block indexes valid, another model does not`
+What a model knows is kept for the app's assistant and for an outside AI each: the document
+at its first look, then every block it was shown whole or edited itself, over all its runs. A
+block list or `find_text` line cut with "…" does not show the block, nor does a line of a
+table or a picture; `read_blocks` in pages counts with its last page. The dock's own look
+during the assistant's run counts for nobody. Matches are counted by one function (`liveMatches`) for
+`find_text`, `setLink` and `add_comment`: in the text without tracked deletions, also across
+formatting. Rows and columns have no names: after a call that adds a row, the next one counts
+the table as it then is.
+
+- `a block keeps its number while the user types, adds and moves blocks around it`
+- `two calls of one turn: an added or removed block shifts no number of the second`
+- `a block the user changed inside is refused until the model reads that block, a deleted one for good`
+- `the third change of the user that refuses a call asks the model to stop, an edit between starts anew`
+- `a changed block counts as read only where it was shown whole`
+- `an outside AI does not know what only the app's assistant was shown`
+- `a table row number is refused after the user added a row to that table`
+- `a section number is refused only when another section has it now`
+- `a tracked change keeps its id while others are accepted, a changed one is refused`
+- `a 3D model the app draws again is the same block, another model is not`
+- `find_text, setLink and add_comment count the same matches, without tracked deletions`
+- `a paragraph typed while the library picture loads does not change which picture is replaced`
+- `a cited block is found after the user added one before it, a deleted one leaves the view`
 
 Step summaries (the dock shows them as given) are in the interface language and never
 show block indexes: they count paragraphs and name the heading the range sits under

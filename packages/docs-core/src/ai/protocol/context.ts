@@ -4,6 +4,7 @@ import type { Editor } from '@tiptap/core'
 import type { CommentInfo } from '@gladoffice/docx-engine'
 import type { RevisionRange } from '../../editor/revisions'
 import { countWords } from '../../word-count'
+import { blockNumber, isNumbered } from '../block-numbers'
 import { isTrackedDeleted, liveText } from '../doc-utils'
 import { runPicturesIn } from '../../editor/run-picture'
 import { pageSetupContextLines, type AiSectionState } from '../page-setup'
@@ -77,10 +78,11 @@ export function buildDocumentContext(
   hf?: AiHfState,
 ): string {
   const entries: ContextEntry[] = []
-  let index = 0
   let fullText = ''
   let hasPendingDeletions = false
-  editor.state.doc.forEach((node) => {
+  const doc = editor.state.doc
+  doc.forEach((node, _offset, at) => {
+    const index = blockNumber(doc, at)
     let type: string
     let preview: string
     let isHeading = false
@@ -120,7 +122,6 @@ export function buildDocumentContext(
       }
     }
     entries.push({ index, type, preview: preview.replace(/\s+/g, ' ').trim(), isHeading, deleted })
-    index++
   })
 
   const render = (bodyMax: number) =>
@@ -145,7 +146,11 @@ export function buildDocumentContext(
     }
     lines = [
       ...lines.slice(0, dropStart),
-      `…(${dropEnd - dropStart} blocks elided here; numbering is continuous, extrapolate indexes if needed)…`,
+      `…(${dropEnd - dropStart} blocks elided here; ${
+        entries.every((entry, at) => entry.index === at)
+          ? 'numbering is continuous, extrapolate indexes if needed'
+          : `read_blocks ${entries[dropStart]!.index}-${entries[dropEnd - 1]!.index} reads them, find_text finds their indexes`
+      })…`,
       ...lines.slice(dropEnd),
     ]
   }
@@ -154,11 +159,13 @@ export function buildDocumentContext(
   const partialNote = partialSelection(editor, scope)
     ? ' (part of the text only — see the <sel> markers in the selected content)'
     : ''
+  const start = blockNumber(doc, scope.startIndex)
+  const end = blockNumber(doc, scope.endIndex)
   const selLine = scope.isRange
-    ? scope.startIndex === scope.endIndex
-      ? `Current selection: block ${scope.startIndex}${partialNote}`
-      : `Current selection: blocks ${scope.startIndex}-${scope.endIndex}${partialNote}`
-    : `No selection; cursor is in block ${scope.startIndex}`
+    ? start === end
+      ? `Current selection: block ${start}${partialNote}`
+      : `Current selection: blocks ${start}-${end}${partialNote}`
+    : `No selection; cursor is in block ${start}`
 
   // authoritative stats for answer mode (previews above may be clipped)
   const statsLine = `Full-text stats: words ${countWords(fullText)}, characters (no spaces) ${
@@ -214,9 +221,9 @@ export function buildRevisionsContext(editor: Editor): string {
     const date = rev.date ? ` on ${rev.date.slice(0, 10)}` : ''
     const excerpt = rev.text ? `: "${clip(rev.text, 200)}"` : ''
     const change = rev.change ? ` (${rev.change})` : ''
-    return `- ${rev.id} | block ${rev.blockIndex} | ${REVISION_KIND_LABEL[rev.kind]} by ${rev.author || 'unknown'}${date}${change}${excerpt}`
+    return `- ${rev.id} | block ${blockNumber(editor.state.doc, rev.blockIndex)} | ${REVISION_KIND_LABEL[rev.kind]} by ${rev.author || 'unknown'}${date}${change}${excerpt}`
   })
-  const header = `Tracked revisions (${revisions.length} pending; deleted text shows what will disappear on accept; ids are positional and renumber after every edit):`
+  const header = `Tracked revisions (${revisions.length} pending; deleted text shows what will disappear on accept; ${isNumbered(editor.state.doc) ? 'an id stays with its change' : 'ids are positional and renumber after every edit'}):`
   const overflow =
     revisions.length > shown.length
       ? [`…and ${revisions.length - shown.length} more revision(s) not listed.`]
@@ -286,7 +293,7 @@ export function buildCommentsContext(editor: Editor, comments: CommentInfo[], al
   for (const root of shown) {
     const anchor = anchors.get(root.id)
     const where = anchor
-      ? `block ${anchor.blockIndex}, anchored text "${anchor.excerpt}"`
+      ? `block ${blockNumber(editor.state.doc, anchor.blockIndex)}, anchored text "${anchor.excerpt}"`
       : 'anchor missing'
     const state = all && root.done === true ? ' [resolved]' : ''
     lines.push(`- id ${root.id} by ${root.author} (${where})${state}: ${clip(root.text, 300)}`)
@@ -325,6 +332,8 @@ export function buildDocContext(
   const isEmptyDoc = isBlankDocument(editor)
   scope ??= getSelectionScope(editor)
   const partial = partialSelection(editor, scope)
+  const { doc } = editor.state
+  const selected = `blocks ${blockNumber(doc, scope.startIndex)}-${blockNumber(doc, scope.endIndex)}`
   const selectionHtml = scope.isRange
     ? clip(
         serializeRangeToHtml(editor, scope.startIndex, scope.endIndex, partial),
@@ -336,21 +345,18 @@ export function buildDocContext(
     : ''
   const selectionLines = partial
     ? [
-        `Content selected by the user (blocks ${scope.startIndex}-${scope.endIndex}; ONLY the span inside <sel>…</sel> is selected, the rest of these blocks is shown for context):`,
+        `Content selected by the user (${selected}; ONLY the span inside <sel>…</sel> is selected, the rest of these blocks is shown for context):`,
         selectionHtml,
         `Selected text (${selectedText.length} characters): "${clip(selectedText, 1000)}"`,
       ]
-    : [
-        `Content selected by the user (blocks ${scope.startIndex}-${scope.endIndex}):`,
-        selectionHtml,
-      ]
+    : [`Content selected by the user (${selected}):`, selectionHtml]
   return [
     isEmptyDoc
       ? 'The document is currently blank.'
       : `Document block list:\n${buildDocumentContext(editor, scope, hf)}`,
     // a blank body can still carry headers/footers (template setup): keep them visible
     isEmptyDoc && hf ? hfContextLines(hf).join('\n') : '',
-    sections ? pageSetupContextLines(sections).join('\n') : '',
+    sections ? pageSetupContextLines(sections, doc).join('\n') : '',
     selectionHtml ? selectionLines.join('\n') : '',
     comments && comments.length > 0 ? buildCommentsContext(editor, comments) : '',
   ]

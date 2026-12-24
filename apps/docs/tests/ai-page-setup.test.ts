@@ -276,7 +276,9 @@ describe('page setup tools', () => {
   it('the document context carries one page-setup line per section', () => {
     const editor = createEditor(['a', 'b'])
     const single = [describeSection(section(), 0, 0, 1)]
-    expect(pageSetupContextLines(single)[0]).toContain('Letter portrait, margins top 2.54cm')
+    expect(pageSetupContextLines(single, editor.state.doc)[0]).toContain(
+      'Letter portrait, margins top 2.54cm',
+    )
     const ctx = buildDocContext(editor, undefined, undefined, undefined, single)
     expect(ctx).toContain('Page setup (change with set_page_setup)')
   })
