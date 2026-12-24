@@ -358,8 +358,18 @@ frame onto the page`). Dropping them is no stripping: no notice;
   - CSS (`<style>`, `style=""`, the kept stylesheet): `@keyframes`, `animation` and
     every other rule stay; `@import`, `url(…)` to anything but a fragment or an embedded
     picture, `image-set()`, `expression()`, `behavior` and `-moz-binding` go, CSS escapes
-    read first. A rule the importer consumes (a simple selector) writes onto the elements
-    only the declarations that work as attributes: SVG 2's presentation attributes (but
+    read first. The importer consumes every rule whose selector the drawing alone decides:
+    tags, classes, ids, attributes, combinators, `:is()`, `:not()`, `:where()` and the
+    `:nth-child()` family, matched on the document as written. So the canvas and the command
+    line show what it sets, and the saved file has it as attributes with no rule left that
+    outranks an edit (`io/svg-save-keeps.test.ts`: `an edit of css.svg shows in every program:
+no rule of the file outranks it`). A rule of a state (`:hover`, `:focus`…), one with a
+    namespace or an escape, and every at-rule stay as written; of a list that mixes both, only
+    the states stay (`keeps only the state of a list that holds one`). An edit changes the
+    look at rest: a kept `:hover` or `@media` rule still shows in its own state, over the
+    edit too. A `font` shorthand is read as its longhands (`reads a font shorthand as its
+longhands`); `font: caption` and other forms the model has no parts for stay CSS. A
+    consumed rule writes onto the elements only the declarations that work as attributes: SVG 2's presentation attributes (but
     `transform-origin`, which pairs with `transform-box`), `mix-blend-mode` (the blend mode)
     and custom properties. Every other declaration (`animation`, `-webkit-animation`,
     `transition`, `transform-box`, `transform-origin`, `offset-*`…) stays a rule of the

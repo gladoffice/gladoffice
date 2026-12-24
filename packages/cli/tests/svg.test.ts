@@ -592,6 +592,23 @@ describe('svg over MCP', () => {
     expect((await ok('svg_read', { file: out })).detail.layers[1]).toEqual(before[1])
   })
 
+  it('svg_apply recolours a shape that a stylesheet rule named by its place', async () => {
+    const file = join(dir, 'chart.svg')
+    writeFileSync(
+      file,
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 90"><style>.bars rect{fill:#4682b4}' +
+        '.bars > rect:hover{fill:orange}</style><g class="bars"><rect id="a" width="9" height="9"/>' +
+        '<rect id="b" x="20" width="9" height="9"/></g></svg>',
+    )
+    await ok('svg_apply', { file, ops: [{ op: 'setStyle', ids: ['b'], fill: '#ff0000' }] })
+    const saved = readFileSync(file, 'utf8')
+    const tag = (id: string) => saved.match(/<rect[^>]*>/g)?.find((t) => t.includes(`id="${id}"`))
+    expect(tag('a')).toContain('fill="#4682b4"')
+    expect(tag('b')).toContain('fill="#ff0000"')
+    expect(saved).not.toContain('.bars rect{')
+    expect(saved).toContain('rect:hover{fill:orange}')
+  })
+
   it('svg_apply rigs a two-bone leg with IK and keys it', async () => {
     expect(client.getInstructions()).toContain('svg_read → guide("svg", <group>) → svg_apply')
     const file = join(dir, 'leg.svg')
