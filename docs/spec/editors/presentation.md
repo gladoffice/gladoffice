@@ -169,7 +169,9 @@ video sizes`.
       first. A click beside a link turns no page here. A zoom with Return to zoom comes back
       to its slide after its target (a section's last shown slide), as in Present; the presenter's
       next-slide preview shows that slide. A followed zoom zooms into its slide in both windows,
-      in place of that slide's transition, as in Present.
+      in place of that slide's transition, as in Present. Where no link is, a click on an object
+      that starts effects plays them in both windows (design-slide-tools.md, Effects started by a
+      click on an object).
     - **Clips** (2026-12-24): a clip's copies in the two windows are one clip (`ShowClips`,
       `components/show/show-clips.ts`, held by the session): play, pause, a jump and the speed in
       either window's player reach the other; a copy that ends leaves the other its own end, and

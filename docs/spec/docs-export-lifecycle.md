@@ -43,7 +43,10 @@ writes what the walk gives:
   strikes through) marks it itself, with the attribute `data-not-exported` of
   `@gladoffice/docs-core/editor/not-exported`: `NOT_EXPORTED` in a DOM spec, `notExported()`
   around an element or a widget. These exports leave out exactly what has it and guess nothing
-  from classes or texts; besides it they know only what ProseMirror draws itself. Two widgets are
+  from classes or texts; besides it they know only what ProseMirror draws itself. A label the
+  stylesheet draws (`::before`, `::after`) has `--not-exported: 1` in its rule. A copy gives
+  other programs none of it either (`dropOwnDrawing`, `math-clipboard.ts`); there an equation's
+  letters and a chart's data stay, as the drawing they stand in for is only on the page. Two widgets are
   of the page and stay: a header's floating pictures and a computed page number.
   A kept block whose drawing shows no word, though the document has some (text beside a page
   break), is written after them.
@@ -54,6 +57,9 @@ writes what the walk gives:
 
 What the walk leaves out and keeps:
 
+- **A paragraph whose mark is deleted** goes on in the next one, whose properties stay, over
+  deleted blocks between them and in table cells too (`joinDeletedMarks`); its bookmarks go along.
+  Before a table, or as the last one, it stays a paragraph, unless nothing is left in it.
 - Text, blocks, table rows and cells deleted with Track Changes stay out, as do hidden text
   (Word's Hidden, `w:vanish`, in a note's own text as well), comments, index marks, field codes
   (their result is written), the headers, footers and notes drawn at page gaps, and the editor's
@@ -152,6 +158,11 @@ Acceptance criteria:
   `… is its words in every export` (each kind), `a node that no writer knows comes out as its words`,
   `what each node draws outside the editor has no control without the mark either`,
   `every widget of the editor is marked, but for those that are of the page`,
+  `every label of the stylesheet is marked, but for a list’s numbers and what is not on the page`,
+  `a label the stylesheet marks as its own is not written, a list’s number is`,
+  `of a page reference the number the layout computed is written, not the file’s beside it`,
+  `joins a paragraph whose mark is deleted with the next one`,
+  `Docs copy gives other programs nothing the editor draws of its own`,
   `a text box's editor knows every kind of node a line can hold`,
   `a kept block is written without the labels the editor draws on it, and with words it does not
 draw`,

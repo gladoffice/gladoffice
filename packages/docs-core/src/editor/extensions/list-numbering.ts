@@ -368,15 +368,14 @@ export const ListNumberingExtension = Extension.create<object, ListNumberingStor
         const kind = (node.attrs.rowRevision ?? node.attrs.cellRevision)?.kind
         if (kind && kind === hides) return false
         if (node.type.name === 'docListItem') {
-          const revision = (node.attrs.blockRevision as { kind?: string } | null)?.kind
           // Original shows the document as if every change were rejected: a deleted or
           // moved-away item is back in the sequence, an inserted or moved-here one is gone
           // (an empty data-marker also keeps the CSS counter fallback off it)
-          if (original && (revision === 'ins' || node.attrs.paraMarkIns)) {
+          if (original && node.attrs.paraMarkIns) {
             decos.push(Decoration.node(pos, pos + node.nodeSize, { 'data-marker': '' }))
             return false
           }
-          const deleted = !original && (!!node.attrs.paraMarkDel || revision === 'del')
+          const deleted = !original && !!node.attrs.paraMarkDel
           refs.push({
             numId: (node.attrs.numId as string | null) ?? null,
             ilvl: Number(node.attrs.ilvl) || 0,

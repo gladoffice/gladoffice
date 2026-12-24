@@ -37,18 +37,15 @@ import {
 function besidePage({ doc, editor, footnotes, endnotes }: ExportCtx) {
   const { blocks, noteNumbers = {} } = doc!.parsed
   const source = editor!.getJSON()
-  const { document, notes, leftOut } = exportContent(
-    source,
-    { footnote: footnotes, endnote: endnotes },
-    blocks,
-  )
+  const walk = exportContent(source, { footnote: footnotes, endnote: endnotes }, blocks)
+  const { document, notes } = walk
   // once notes were added or removed, the marks in the text count on without those in captions
   // and text boxes
   const numberRead = ({ kind, id }: ExportNote) => noteNumbers[`${kind}:${id}`]
   const read = notes.every((note) => note.num === undefined || note.num === numberRead(note))
   const count = { footnote: 0, endnote: 0 }
   return {
-    leftOut: leftOutOfPage(editor!, source, leftOut),
+    leftOut: leftOutOfPage(editor!, source, walk),
     notes: notes.map((note) => {
       const number = () => (read && numberRead(note)) || ++count[note.kind]
       return { ...note, label: note.mark || noteMarkText(note.kind, number()) }

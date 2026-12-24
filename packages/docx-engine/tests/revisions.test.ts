@@ -126,7 +126,7 @@ describe('tracked change parsing', () => {
 })
 
 describe('tracked change save fidelity', () => {
-  it('writes and reopens top-level paragraph and table revision wrappers', async () => {
+  it('writes and reopens the revision of a whole paragraph and of a table', async () => {
     const parsed = await parseDocx(
       await buildDocx({ bodyXml: '<w:p><w:r><w:t>base</w:t></w:r></w:p>' }),
     )
@@ -143,8 +143,11 @@ describe('tracked change save fidelity', () => {
       },
     ])
     const reopenedParagraph = await parseDocx(paragraph)
-    expect(reopenedParagraph.blocks[0].blockRevision).toMatchObject(revision)
-    expect(reopenedParagraph.blocks[0].runs?.[0].text).toBe('inserted paragraph')
+    const { kind: _, ...by } = revision
+    expect(reopenedParagraph.blocks[0].paraMarkIns).toMatchObject(by)
+    expect(reopenedParagraph.blocks[0].runs).toMatchObject([
+      { text: 'inserted paragraph', ins: by },
+    ])
 
     const table = await saveDocx(parsed, [{ kind: 'xml', xml: TABLE_XML, revision }])
     const reopenedTable = await parseDocx(table)

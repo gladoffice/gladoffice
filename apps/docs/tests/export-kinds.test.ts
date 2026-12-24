@@ -12,7 +12,16 @@ import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { textboxSubExtensions } from '@gladoffice/docs-core/editor/extensions/inline-nodes'
 import { exportContent } from '@gladoffice/docs-core/export-content'
 import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
-import { EQUATION, everyExport, letters, opened, walkWords } from './export-harness'
+import { setBodyFieldResults } from '@gladoffice/docs-core/editor/layout-field-decos'
+import {
+  EQUATION,
+  everyExport,
+  exported,
+  letters,
+  lettersOf,
+  opened,
+  walkWords,
+} from './export-harness'
 
 beforeAll(async () => {
   setModuleLang('en')
@@ -68,7 +77,14 @@ const KINDS: Record<string, [JSONContent, words: string][]> = {
   docParagraph: [[line(text('Line')), 'Line']],
   docHeading: [
     [{ type: 'docHeading', attrs: { level: 1 }, content: [text('Head')] }, 'Head'],
-    [{ type: 'docHeading', attrs: { blockRevision: gone }, content: [text('GONE')] }, ''],
+    [
+      {
+        type: 'docHeading',
+        attrs: { paraMarkDel: '{"author":"Ann"}' },
+        content: [{ ...text('GONE'), marks: [{ type: 'del', attrs: { author: 'Ann' } }] }],
+      },
+      '',
+    ],
   ],
   docListItem: [[{ type: 'docListItem', attrs: { numId: '1' }, content: [text('Item')] }, 'Item']],
   docNoteRef: [
@@ -205,6 +221,15 @@ function unmarkedControls(root: Element): string[] {
     .map((el) => (el.cloneNode(false) as Element).outerHTML)
 }
 
+/** The signs drawn without the mark that are not among the words; a contents line's leader is. */
+function unmarkedSigns(root: Element, words: string): string[] {
+  const drawn = root.cloneNode(true) as Element
+  drawn
+    .querySelectorAll('[data-not-exported], math, svg, .doc-toc-dots')
+    .forEach((el) => el.remove())
+  return [...drawn.textContent!.replace(/[\p{L}\p{N}\s]/gu, '')].filter((c) => !words.includes(c))
+}
+
 it.each(samples)('$name is its words in every export', async ({ node, words }) => {
   const notes = { footnotes: [{ id: '1', text: '' }], endnotes: [] }
   const content = [line(text('First')), node, line(text('Last'))]
@@ -219,15 +244,17 @@ it.each(samples)('$name is its words in every export', async ({ node, words }) =
     expect(parts(written), format).toBe(parts(expected))
   expect(letters(markdown).replaceAll('dataimagepngbase64iVBORw0KGgo', '')).toBe(all + listed)
   expect(unmarkedControls(made.editor.view.dom)).toEqual([])
+  expect(unmarkedSigns(made.editor.view.dom, walkWords(walk.document) + '+')).toEqual([])
 })
 
 it('what each node draws outside the editor has no control without the mark either', () => {
   const schema = getSchema(editorExtensions)
   const serializer = DOMSerializer.fromSchema(schema)
-  for (const { name, node } of samples) {
+  for (const { name, node, words } of samples) {
     const drawn = document.createElement('div')
     drawn.append(serializer.serializeNode(schema.nodeFromJSON(node)))
     expect(unmarkedControls(drawn), name).toEqual([])
+    expect(unmarkedSigns(drawn, words + '+'), name).toEqual([])
   }
 })
 
@@ -243,6 +270,31 @@ it('a node that no writer knows comes out as its words', () => {
     ['docParagraph', 'block', 'docNewBlock'],
     ['docParagraph', 'atom', 'docNewAtom'],
   ])
+})
+
+it('of a page reference the number the layout computed is written, not the file’s beside it', async () => {
+  const reference = {
+    ...text('3'),
+    marks: [{ type: 'instrField', attrs: { instr: 'PAGEREF here' } }],
+  }
+  const { editor, ctx } = await opened({ type: 'doc', content: [line(text('See '), reference)] })
+  setBodyFieldResults(editor.view, { bodyField: () => '12' } as never)
+  const { page, book } = await exported(ctx)
+  expect([page, book].map(lettersOf)).toEqual(['See12', 'See12'])
+})
+
+it('every label of the stylesheet is marked, but for a list’s numbers and what is not on the page', () => {
+  const css = readFileSync(join(__dirname, '../src/renderer/styles.css'), 'utf8')
+  const unmarked = [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .filter(([, selector, rule]) => {
+      const content = /(?:^|[\s;])content:\s*([^;]+)/.exec(rule!)?.[1]
+      return /::(before|after)/.test(selector!) && content && !/^(''|none)$/.test(content)
+    })
+    .filter(([, , rule]) => !/--not-exported: 1/.test(rule!))
+    .map(([, selector]) => selector!.replace(/\s+/g, ' ').trim())
+  const known =
+    /\.doc-li|data-marker|\.doc-tab-leader|^\.show-marks|^\.view-outline|\.rb-|formula-token|hf-num|\.hf-field/
+  expect(unmarked.filter((selector) => !known.test(selector))).toEqual([])
 })
 
 it('every widget of the editor is marked, but for those that are of the page', () => {

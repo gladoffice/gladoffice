@@ -1375,7 +1375,8 @@ slide step`).
     Animate panel's From left; motion/effects.md 2.1). `addAnimation` and `setAnimation` also
     take the text effects (`text-rise`, `text-blur`, `text-pop`, `word-swap`, text boxes
     only), Custom motion (`keyframes`) and Draw on (`draw-on`, its range and direction:
-    motion/build-foundation.md, Draw range; video gaps, 2026-11-18), `params` (they replace the effect's others,
+    motion/build-foundation.md, Draw range; video gaps, 2026-11-18), `clickOn` (decks: the element
+    a click on which starts it; editors/design-slide-tools.md), `params` (they replace the effect's others,
     `{}` removes them; checked by the `.glad` parser's own rule, `animation/params.ts`,
     so a keyframes effect's `kf` may be long) and `at` (an automatic step's absolute
     start, video.md 1, Absolute starts; `null` removes it). `guide animation` lists the

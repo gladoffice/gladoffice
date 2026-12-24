@@ -16,6 +16,7 @@ import {
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import { runsToInline } from './editor/convert/to-pm-inline'
 import { tableModelToPmNode } from './editor/convert/to-pm'
+import { joinDeletedMarks } from './editor/revision-fields'
 import { leftOutSplitter } from './editor/left-out'
 import { formatNoteNumber, type NoteKind } from './note-format'
 
@@ -107,11 +108,13 @@ function keptLines({ attrs = {} }: JSONContent): JSONContent[][][] {
  * as they are), and with `notes` each note mark with its `label`. `blocks`,
  * the file's, have the bookmarks of tables and kept blocks; a block with bookmarks that links lead
  * to has their names as `attrs.targets`. Of the other kinds of node, which no writer knows, the
- * words are left. `leftOut` has the nodes deleted or hidden, `hidden` says that some were hidden.
+ * words are left. `leftOut` has the nodes deleted or hidden, `hidden` says that some were hidden;
+ * `joined` has, for a paragraph, those before it that go on in it, as their marks are deleted.
  */
 export function exportContent(document: JSONContent, notes?: DocumentNotes, blocks: Block[] = []) {
   let hidden = false
   const leftOut = new Set<JSONContent>()
+  const joined = new Map<JSONContent, JSONContent[]>()
   const links = new Set<unknown>()
   const cited = { footnote: new Map<string, ExportNote>(), endnote: new Map<string, ExportNote>() }
 
@@ -157,19 +160,46 @@ export function exportContent(document: JSONContent, notes?: DocumentNotes, bloc
       const words = node.attrs?.text ?? node.attrs?.base
       const out = words
         ? [{ type: 'text', text: String(words), marks: node.marks }]
-        : (node.content ?? []).flatMap(visit)
+        : written(node.content ?? []).flatMap((each) => each.out)
       return out.map((each) => withMark(each, { type: node.type! }))
     }
-    return [node.content ? { ...node, content: node.content.flatMap(visit) } : node]
+    return [
+      node.content ? { ...node, content: written(node.content).flatMap((each) => each.out) } : node,
+    ]
   }
+  /** What is written of the nodes beside one another, each with the nodes it is `from`. */
+  const written = (nodes: JSONContent[]) =>
+    joinDeletedMarks(
+      nodes.flatMap((node) => {
+        const out = visit(node)
+        return leftOut.has(node) ? [] : { type: node.type, attrs: node.attrs, from: [node], out }
+      }),
+      ({ from, out: [paragraph] }) => {
+        if (paragraph!.content?.length) return false
+        for (const node of from) leftOut.add(node)
+        return true
+      },
+      (first, next) => {
+        const [before, after] = [first.out[0]!, next.out[0]!]
+        joined.set(next.from[0]!, first.from)
+        const content = [...(before.content ?? []), ...(after.content ?? [])]
+        const { bookmarks, hiddenBookmarks } = before.attrs ?? {}
+        const names = [bookmarks, hiddenBookmarks, after.attrs?.bookmarks].flatMap((n) => n ?? [])
+        const attrs = names.length ? { ...after.attrs, bookmarks: names } : after.attrs
+        const from = [...first.from, ...next.from]
+        return { ...next, from, out: [{ ...after, attrs, content }] }
+      },
+    )
   const line = (parts: JSONContent[][]) => paragraph(parts.map((part) => part.flatMap(visit)))
 
-  const content = (document.content ?? []).flatMap((node) =>
+  const content = written(document.content ?? []).flatMap(({ type, from, out }) => {
+    const inline = TEXT_BLOCKS.has(type!) ? from.flatMap((node) => node.content ?? []) : []
+    if (!inline.length || !inline.every(isDeleted))
+      return out.map((each) => (each.type === 'text' ? paragraph([[each]]) : each))
     // a paragraph deleted as a whole leaves no empty one behind
-    TEXT_BLOCKS.has(node.type!) && node.content?.length && node.content.every(isDeleted)
-      ? (leftOut.add(node), [])
-      : visit(node).map((each) => (each.type === 'text' ? paragraph([[each]]) : each)),
-  )
+    for (const node of from) leftOut.add(node)
+    return []
+  })
   if (links.size) setTargets(content, links, blocks)
   const listed = (['footnote', 'endnote'] as const).flatMap((kind) =>
     [...cited[kind].values()].flatMap((mark): ExportNote[] => {
@@ -181,7 +211,7 @@ export function exportContent(document: JSONContent, notes?: DocumentNotes, bloc
       return [{ ...mark, text: text.trim() }]
     }),
   )
-  return { document: { ...document, content }, notes: listed, hidden, leftOut }
+  return { document: { ...document, content }, notes: listed, hidden, leftOut, joined }
 }
 
 /** A node whose texts have one more mark: a writer that lacks it says so. */

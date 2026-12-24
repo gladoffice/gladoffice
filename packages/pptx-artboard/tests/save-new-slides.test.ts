@@ -449,7 +449,9 @@ describe('saving new slides onto the original', () => {
       copy.elements.unshift(createText({ text: 'Added', x: 40, y: 40, width: 300 }))
       doc.pages.splice(at + 1, 0, copy)
       const saved = await savePptxOnto(doc, base)
-      expect(saved.notice, name).toEqual([])
+      // the timing is written again, with a Zoom as our own (pptx-mapping.md, Animations)
+      const zoom = { page: at + 1, kind: 'animation-effect', element: 'zoom' }
+      expect(saved.notice, name).toEqual(name.startsWith('09') ? [zoom] : [])
       const { deck, archive } = await openPptx(saved.bytes)
       const xml = [at, at + 1].map((i) => archive.readText(deck.slides[i]!.path)!)
       const [was, now] = xml.map((x) => x.match(pattern)?.length ?? 0)
@@ -498,9 +500,14 @@ describe('saving new slides onto the original', () => {
 
   // a new slide that only looks like one of the original is not a copy of it
   it('a new slide with the elements of another by type and name, their content changed, is written afresh', async () => {
-    const { doc, base } = await load(
+    const zip = unzipSync(
       new Uint8Array(readFileSync(resolve(repo, 'fixtures/slides/09-transitions-animations.pptx'))),
     )
+    // effects that repeat stay in their slide only: a copy of it would have them
+    edit(zip, 'ppt/slides/slide5.xml', (xml) =>
+      xml.replaceAll(' presetClass=', ' repeatCount="2000" presetClass='),
+    )
+    const { doc, base } = await load(zipSync(zip))
     const copy = clonePageWithNewIds(doc.pages[4]!)
     for (const e of copy.elements) e.opacity = 0.5
     doc.pages.push(copy)

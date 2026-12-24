@@ -32,6 +32,7 @@
   },
   "devDependencies": {
     "@astrojs/svelte": "9.1.2",
+    "@gladoffice/docs-core": "*",
     "@sveltejs/vite-plugin-svelte": "^6.2.4",
     "@testing-library/svelte": "^5.4.2",
     "@types/node": "^24.10.1",

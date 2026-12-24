@@ -21,7 +21,7 @@ import { dropActiveSubEditor, notifySubEditorState, setActiveSubEditor } from '.
 import { inlineToRuns, runsToInline, textboxParaSignature, type PmNode as PmJson } from '../convert'
 import { formulaLatex, inlineMathML } from '../equation'
 import { notExported } from '../not-exported'
-import { namePastedMissing } from '../paste-word'
+import { namePastedMissing } from '../paste-source'
 import { textboxBoxStyle, textboxIsFilled } from '../protected-render'
 import { textboxSubExtensions } from './inline-nodes'
 // added where a box's editor mounts: in inline-nodes' module-level list it closed an import

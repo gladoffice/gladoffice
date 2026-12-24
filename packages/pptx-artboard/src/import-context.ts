@@ -46,6 +46,9 @@ export interface PptxSource {
       elements: Record<string, number[] | 'decoration'>
       /** each child of a top-level group: the shape ids of what it is in that group */
       children?: Record<string, number[]>
+      /** the time node ids of the sequences the model has: clicks on objects start them, and a
+       * save writes them again (docs/spec/pptx-mapping.md, Triggers) */
+      triggers?: number[]
       /** each comment's place in the slide's comments part */
       comments?: Record<string, CommentRef>
     }

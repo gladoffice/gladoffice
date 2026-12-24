@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { setMarkRevisions } from './block-revision-xml'
 import { sdtCheckboxGlyphs, sdtCheckboxIsChecked, syncSdtCheckbox } from './checkbox-control'
 import type {
   CellMargins,
@@ -2420,7 +2421,7 @@ export function generateParagraphXml(block: GeneratedBlock, ctx: GenerateContext
   }
   children.sort((a, b) => PPR_CHILD_ORDER.indexOf(a.name) - PPR_CHILD_ORDER.indexOf(b.name))
   const pPr = children.length > 0 ? `<w:pPr>${children.map((c) => c.xml).join('')}</w:pPr>` : ''
-  return `<w:p>${pPr}${content}</w:p>`
+  return `<w:p>${setMarkRevisions(pPr, block)}${content}</w:p>`
 }
 
 /**

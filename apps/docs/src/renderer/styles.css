@@ -2457,6 +2457,7 @@ th.cell-rev-del {
 /* pPrChange badge: "format revision" label at paragraph end via ::after */
 .has-ppr-change::after {
   content: attr(data-ppr-change-label);
+  --not-exported: 1;
   margin-left: 6px;
   font-size: 8px;
   color: var(--docs-paper-ppr-ink);
@@ -2478,9 +2479,12 @@ th.cell-rev-del {
 }
 
 /* SDT alias label: tiny floating tag in the top-left corner via ::before.
-   Only the first block of a multi-block control carries the attribute */
-.has-sdt[data-sdt-alias]::before {
+   Only the first block of a multi-block control carries the attribute. A list item's
+   ::before is its number, so it has the tag on ::after */
+.has-sdt[data-sdt-alias]:where(:not(.doc-li))::before,
+.doc-li.has-sdt[data-sdt-alias]::after {
   content: attr(data-sdt-alias);
+  --not-exported: 1;
   position: absolute;
   top: -10px;
   left: 0;
@@ -3825,6 +3829,7 @@ th.cell-rev-del {
 .doc-page .page-break-before:where(:not(.doc-li))::before,
 .doc-page .doc-li.page-break-before::after {
   content: attr(data-page-break-label);
+  --not-exported: 1;
   position: absolute;
   top: -19px;
   left: 0;

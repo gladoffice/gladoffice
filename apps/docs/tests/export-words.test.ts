@@ -93,7 +93,8 @@ it('drops text, rows, cells and blocks deleted with Track Changes, index marks a
   const { ctx } = await opened({
     type: 'doc',
     content: [
-      { ...line(text('BLOCK')), attrs: { blockRevision: gone } },
+      { type: 'docProtected', attrs: { previewText: 'BLOCK', blockRevision: gone } },
+      { ...line(text('MARK', del)), attrs: { paraMarkDel: '{"author":"Ann"}' } },
       line(text('PARAGRAPH', del)),
       line(
         text('Kept'),
@@ -117,6 +118,42 @@ it('drops text, rows, cells and blocks deleted with Track Changes, index marks a
   expect(page.innerHTML).not.toMatch(/TERM|<sup/)
   expect(page.querySelectorAll('p')).toHaveLength(2)
   expect(page.querySelectorAll('td')).toHaveLength(1)
+})
+
+it('joins a paragraph whose mark is deleted with the next one', async () => {
+  const del = { type: 'del', attrs: { author: 'Ann' } }
+  const joins = (content: JSONContent, bookmarks: string[] | null = null) => ({
+    ...content,
+    attrs: { paraMarkDel: '{"author":"Ann"}', bookmarks },
+  })
+  const cell = (...content: JSONContent[]) => ({
+    type: 'docTable',
+    content: [{ type: 'docTableRow', content: [{ type: 'docTableCell', content }] }],
+  })
+  const made = await opened({
+    type: 'doc',
+    content: [
+      line(text('To two', { type: 'link', attrs: { href: '#two' } })),
+      joins(line(text('gone', del))),
+      joins(line(text('One '))),
+      joins(line(text('two '), text('gone', del)), ['two']),
+      line(text('three')),
+      joins(line(text('Last'))),
+      cell(joins(line(text('in '))), line(text('cell'))),
+      joins(line(text('gone', del))),
+      line(text('gone', del)),
+      line(text('End')),
+    ],
+  })
+  const { page, exports, markdown } = await everyExport(made)
+  const lines = (selector: string) =>
+    [...page.querySelectorAll(selector)].map((each) => each.textContent)
+  expect(lines('.doc > p')).toEqual(['To two', 'One two three', 'Last', 'End'])
+  expect(lines('td p')).toEqual(['in cell'])
+  expect(page.querySelector('#two')!.parentElement!.textContent).toBe('One two three')
+  expect(markdown).toContain('One two three\n\nLast\n\n')
+  for (const [format, [written, expected]] of Object.entries(exports))
+    expect(written, format).toBe(expected)
 })
 
 it('a kept block is written without the labels the editor draws on it, and with words it does not draw', async () => {

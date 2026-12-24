@@ -76,6 +76,7 @@ import { showConversionProgress, type ConversionProgress } from './convert-progr
 import { DOCS_EXPORT_FORMATS, GLADDOC_FOLDER, docsSaveFormats, legacyMacrosFirst } from './save-as'
 import type { CaptureAsMount } from './capture-as'
 import type { DecryptedDocx } from '@gladoffice/docs-core/docx-crypto'
+import { waitForFullContent } from '@gladoffice/docs-core/phased-content'
 
 interface DocsFormatOptions {
   converter?: DocsLegacyConverter
@@ -569,8 +570,13 @@ export async function mountEditor(
     const closedError = () => new Error(translate(currentLanguage, 'appDocsClosed'))
     const waitUntilReady = async () => {
       if (disposed) throw closedError()
-      if (readyToken) return
-      await new Promise<void>((resolve, reject) => {
+      if (!readyToken) await becomesReady()
+      // everything that waits here reads the document for a file: with a paste still on its way
+      if (controller && !controller.editor.isDestroyed)
+        await waitForFullContent(controller.editor.view)
+    }
+    const becomesReady = () =>
+      new Promise<void>((resolve, reject) => {
         const clear = () => {
           clearTimeout(timeout)
           off()
@@ -589,7 +595,6 @@ export async function mountEditor(
           reject(closedError())
         })
       })
-    }
     type Capture = { receipt: DocumentSaveReceipt; markdownReceipt?: MarkdownSaveReceipt }
     let operation: Promise<unknown> = Promise.resolve()
     const enqueue = <T>(work: () => Promise<T>): Promise<T> => {

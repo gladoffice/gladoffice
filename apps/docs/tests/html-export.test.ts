@@ -11,7 +11,7 @@ import { resolve } from 'node:path'
 import { dataUrlBytes, toBase64 } from '@gladoffice/platform/base64'
 import { jpegMetadata, jpegOrientation } from '@gladoffice/ooxml-repair/jpeg'
 import { unzipSync } from 'fflate'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   buildBookHtml,
   buildStandaloneHtml,
@@ -289,6 +289,35 @@ describe('buildStandaloneHtml', () => {
     expect(out).toContain('<title>A &amp; B</title>')
     expect(wrap.classList.contains('page-dark')).toBe(true)
   })
+})
+
+it('a label the stylesheet marks as its own is not written, a list’s number is', () => {
+  const computed = window.getComputedStyle.bind(window)
+  const spy = vi.spyOn(window, 'getComputedStyle').mockImplementation((el, pseudo) => {
+    if (!pseudo) return computed(el)
+    // jsdom has no pseudo-elements: the rule's declarations on an element of their own
+    const drawn = document.body.appendChild(document.createElement('span'))
+    const label = el.getAttribute(pseudo === '::before' ? 'data-marker' : 'data-label')
+    const own = computed(drawn)
+    return new Proxy(own, {
+      get: (style, key) => {
+        if (key === 'content') return label ? `"${label}"` : 'none'
+        if (key === 'getPropertyValue')
+          return (name: string) =>
+            name === '--not-exported'
+              ? pseudo === '::after'
+                ? '1'
+                : ''
+              : own.getPropertyValue(name)
+        return Reflect.get(style, key)
+      },
+    })
+  })
+  const root = mount('<p data-marker="1." data-label="Page Break">Item</p>')
+  const out = buildStandaloneHtml(root, { title: 'T' })
+  spy.mockRestore()
+  expect(out).toMatch(/<p><span[^>]*>1\.<\/span>Item<\/p>/)
+  expect(out).not.toContain('Page Break')
 })
 
 describe('resolveContent', () => {

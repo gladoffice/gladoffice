@@ -89,6 +89,7 @@ export default {
   transport: 'ניגון',
   microphoneBlocked:
     'הדפדפן חסם את המיקרופון. יש לאפשר אותו לאתר הזה בשורת הכתובת, ואז ללחוץ שוב על “הקלטה”.',
+  recordingNotKept: 'ההקלטה לא נשמרה.',
   savedAsWav: 'דפדפן זה אינו יכול לשמור קבצי {format}; הצליל יישמר בשם {name}.',
   damaged: '{name} ריק או פגום.',
   mutedLeftOut:

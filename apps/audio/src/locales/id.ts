@@ -90,6 +90,7 @@ export default {
   transport: 'Pemutaran',
   microphoneBlocked:
     'Browser memblokir mikrofon. Izinkan mikrofon untuk situs ini di bilah alamat, lalu tekan Rekam lagi.',
+  recordingNotKept: 'Rekaman tidak disimpan.',
   savedAsWav:
     'Browser ini tidak dapat menyimpan file {format}; audio akan disimpan sebagai {name}.',
   damaged: '{name} kosong atau rusak.',

@@ -33,13 +33,33 @@ it('an export leaves out hidden text and what Track Changes deleted, rows and ta
       { type: 'docTable', content: [row('Row C', rowDel)] },
       { ...line(text('Block')), attrs: { blockRevision: { kind: 'del' } } },
       line(text('GONE', del)),
+      { ...line(text('Gone', del)), attrs: { paraMarkDel: '{}' } },
+      { ...line(text('Joined ')), attrs: { paraMarkDel: '{}' } },
+      { type: 'docTable', content: [row('Row D', rowDel)] },
+      { ...line(text('to ')), attrs: { paraMarkDel: '{}' } },
+      line(text('text')),
+      { ...line(text('Before ')), attrs: { paraMarkDel: '{}' } },
+      { type: 'docTable', content: [row('Row E')] },
+      { ...line(text('Alone')), attrs: { paraMarkDel: '{}' } },
+      line(text('GONE', del)),
+      line(text('Last')),
     ],
   }
   expect(exportContent(doc).document).toEqual({
     type: 'doc',
-    content: [line(text('Kept '), text('end')), { type: 'docTable', content: [row('Row A')] }],
+    content: [
+      line(text('Kept '), text('end')),
+      { type: 'docTable', content: [row('Row A')] },
+      line(text('Joined '), text('to '), text('text')),
+      { ...line(text('Before ')), attrs: { paraMarkDel: '{}' } },
+      { type: 'docTable', content: [row('Row E')] },
+      line(text('Alone')),
+      line(text('Last')),
+    ],
   })
-  expect(documentPlainText(doc).text).toBe('Kept end\nRow A\n')
+  expect(documentPlainText(doc).text).toBe(
+    'Kept end\nRow A\nJoined to text\nBefore \nRow E\nAlone\nLast\n',
+  )
   expect(hasHiddenText(doc)).toBe(true)
   expect(hasHiddenText(line(text('Kept'), text('GONE', del)))).toBe(false)
   // text the run itself shows again under a hidden style

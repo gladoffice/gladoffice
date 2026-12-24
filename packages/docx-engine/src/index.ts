@@ -109,6 +109,7 @@ export {
 export {
   paragraphRevisionXml,
   readParagraphRevision,
+  setMarkRevisions,
   unwrapBlockRevision,
 } from './block-revision-xml'
 export { scanBody, type BodyElement, type BodyScan } from './scan'

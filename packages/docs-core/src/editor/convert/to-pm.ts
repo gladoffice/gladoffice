@@ -21,6 +21,15 @@ import {
 } from './pm-table-model'
 import { runsToInline } from './to-pm-inline'
 
+const trackedAttrs = (block: Block) => {
+  const json = (info: object | undefined) => (info ? JSON.stringify(info) : null)
+  return {
+    pPrChange: json(block.pPrChangeInfo),
+    paraMarkIns: json(block.paraMarkIns),
+    paraMarkDel: json(block.paraMarkDel),
+  }
+}
+
 export function blockToPmNode(
   block: Block,
   rowCapTwips: number | null = null,
@@ -46,9 +55,7 @@ export function blockToPmNode(
           // a heading in a content control (a bibliography's title) carries the control's
           // shell like a paragraph, or regenerating it drops the control's opening tags
           sdtShell: block.sdtShell ? JSON.stringify(block.sdtShell) : null,
-          pPrChange: block.pPrChangeInfo ? JSON.stringify(block.pPrChangeInfo) : null,
-          paraMarkDel: block.paraMarkDel ? JSON.stringify(block.paraMarkDel) : null,
-          blockRevision: block.blockRevision ?? null,
+          ...trackedAttrs(block),
           ...(block.rawPPr?.includes('<w:sectPr') && { sectionBreak: true }),
           ...formatAttrs(block.format, block.runs),
         },
@@ -69,10 +76,7 @@ export function blockToPmNode(
           commentStarts: block.commentStarts ?? null,
           commentEnds: block.commentEnds ?? null,
           sdtShell: block.sdtShell ? JSON.stringify(block.sdtShell) : null,
-          pPrChange: block.pPrChangeInfo ? JSON.stringify(block.pPrChangeInfo) : null,
-          paraMarkDel: block.paraMarkDel ? JSON.stringify(block.paraMarkDel) : null,
-          paraMarkIns: block.paraMarkIns ?? null,
-          blockRevision: block.blockRevision ?? null,
+          ...trackedAttrs(block),
           ...(block.rawPPr?.includes('<w:sectPr') && { sectionBreak: true }),
           ...formatAttrs(block.format, block.runs),
         },
@@ -90,10 +94,7 @@ export function blockToPmNode(
           commentStarts: block.commentStarts ?? null,
           commentEnds: block.commentEnds ?? null,
           sdtShell: block.sdtShell ? JSON.stringify(block.sdtShell) : null,
-          moveRevision: block.moveRevision ?? null,
-          pPrChange: block.pPrChangeInfo ? JSON.stringify(block.pPrChangeInfo) : null,
-          paraMarkDel: block.paraMarkDel ? JSON.stringify(block.paraMarkDel) : null,
-          blockRevision: block.blockRevision ?? null,
+          ...trackedAttrs(block),
           ...(block.rawPPr?.includes('<w:sectPr') && { sectionBreak: true }),
           ...formatAttrs(block.format, block.runs),
         },
@@ -456,7 +457,10 @@ function cellContentNodes(cell: TableCell): PmNode[] {
     const list = 'list' in paragraph ? paragraph.list : undefined
     const styleId = ('styleId' in paragraph ? paragraph.styleId : undefined) ?? null
     const markHidden = !!cell.hideMark && pi === all.length - 1
-    const paraMarkIns = ('paraMarkIns' in paragraph && paragraph.paraMarkIns) || null
+    const paraMarkIns =
+      'paraMarkIns' in paragraph && paragraph.paraMarkIns
+        ? JSON.stringify(paragraph.paraMarkIns)
+        : null
     const cellSdt =
       'control' in paragraph && paragraph.control ? JSON.stringify(paragraph.control) : null
     return list

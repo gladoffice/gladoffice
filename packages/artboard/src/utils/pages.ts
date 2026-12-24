@@ -106,7 +106,7 @@ export function remapCtaBar(page: Page, ids: Map<string, string>): void {
 }
 
 /**
- * effects synced or linked to an element that got a new id follow it (`ids`: old id → new
+ * effects synced or linked to, or started by a click on, an element that got a new id follow it (`ids`: old id → new
  * id), in place; one outside `ids` stays (docs/spec/motion.md, 9.7 Sync;
  * custom-motion-extras.md, 12.10)
  */
@@ -114,6 +114,7 @@ export function remapSync(els: CanvasElement[], ids: Map<string, string>): void 
   visit(els, (el) => {
     for (const a of [el.animation, ...(el.animations ?? [])]) {
       if (a?.sync !== undefined && ids.has(a.sync)) a.sync = ids.get(a.sync)
+      if (a?.clickOn !== undefined && ids.has(a.clickOn)) a.clickOn = ids.get(a.clickOn)
       if (typeof a?.params?.link === 'string') a.params.link = remapLink(a.params.link, ids)
     }
   })

@@ -173,9 +173,6 @@ const INITIAL: Record<string, string> = {
 
 const BIDI_KEEP = new Set(['bidi-override', 'isolate-override', 'plaintext', 'embed'])
 
-/** Review / content-control badges drawn by the editor, not document text. */
-const CHROME_PSEUDO_CONTENT = /attr\(\s*data-(?:ppr-change-label|sdt-alias)\s*\)/
-
 const INTERNAL_FONTS = /,\s*"(?:[A-Za-z ]+ GO|GladOffice [A-Za-z ]+)"/g
 
 /** tab leaders are an absolutely positioned glyph run clipped to the tab
@@ -558,8 +555,9 @@ function bookDecls(decls: string[], parentCs: CSSStyleDeclaration): string[] {
 function serializeNode(node: Node, parentCs: CSSStyleDeclaration, out: string[], walk: Walk): void {
   const { win, styleElement } = walk
   if (!isWritten(node, walk.leftOut)) return
-  const undrawn = walk.leftOut.get(node) ?? []
-  out.push(...undrawn.map((line) => `<p>${escapeMarkup(line)}</p>`))
+  const first = walk.leftOut.get(node) ?? []
+  const joined = first.filter((each) => each instanceof HTMLElement)
+  for (const line of first) if (typeof line === 'string') out.push(`<p>${escapeMarkup(line)}</p>`)
   if (node.nodeType === Node.TEXT_NODE) {
     out.push(escapeMarkup(node.nodeValue ?? ''))
     return
@@ -659,7 +657,7 @@ function serializeNode(node: Node, parentCs: CSSStyleDeclaration, out: string[],
   }
   // the bookmarks starting here, for the links to them
   const names = [
-    ...(el.dataset.bookmarks?.split(' ') ?? []),
+    ...[...joined, el].flatMap((each) => each.dataset.bookmarks?.split(' ') ?? []),
     ...(walk.targets.get(el.dataset.idx ?? '') ?? []),
   ].filter((name) => !walk.ids.has(name) && walk.ids.add(name))
   const ids = names.map((name) => `<span id="${escapeMarkup(name)}"></span>`).join('')
@@ -669,6 +667,9 @@ function serializeNode(node: Node, parentCs: CSSStyleDeclaration, out: string[],
   // a table has no place for them itself
   out.push(tag === 'table' ? ids + open : open + ids)
   if (before) out.push(before)
+  for (const paragraph of joined)
+    for (const child of Array.from(paragraph.childNodes))
+      serializeNode(child, win.getComputedStyle(paragraph), out, walk)
   if (!note) for (const child of Array.from(el.childNodes)) serializeNode(child, cs, out, walk)
   if (after) out.push(after)
   out.push(`${inner && `</${inner}>`}</${tag}>`)
@@ -682,7 +683,8 @@ function pseudo(
 ): string {
   const cs = walk.win.getComputedStyle(el, which)
   if (!cs || cs.display === 'none' || cs.visibility === 'hidden') return ''
-  if (CHROME_PSEUDO_CONTENT.test(cs.content)) return ''
+  // the stylesheet's mark on what it draws of its own, as data-not-exported is an element's
+  if (cs.getPropertyValue('--not-exported')) return ''
   const text = resolveContent(cs.content, el)
   if (!text) return ''
   const own = styleDecls(cs, {

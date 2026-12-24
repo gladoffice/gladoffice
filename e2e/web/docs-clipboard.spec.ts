@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
+import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
+import { strFromU8, unzipSync } from 'fflate'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { dropFile, editor, fallbackFileApis } from './helpers'
 
-async function openPasteSpecial(page: Page, focusDocument = false) {
+async function openTarget(page: Page) {
   await fallbackFileApis(page)
   await page.goto('/')
   const bytes = await buildDocx({
@@ -18,6 +20,11 @@ async function openPasteSpecial(page: Page, focusDocument = false) {
   const frame = await editor(page, 'docs')
   const content = frame.locator('.editor-scroll .tiptap')
   await expect(content).toHaveText('Original clipboard target')
+  return { frame, content }
+}
+
+async function openPasteSpecial(page: Page, focusDocument = false) {
+  const { frame, content } = await openTarget(page)
   await frame.locator('body').evaluate(() => {
     const canvas = document.createElement('canvas')
     canvas.width = 24
@@ -269,7 +276,8 @@ test('Docs paste from Word keeps its pictures and cell borders', async ({ page }
   })
   const pictures = content.locator('img[src^="data:image/png"]')
   await expect(pictures).toHaveCount(2)
-  await expect(content.locator('td img')).toHaveCount(1)
+  // ProseMirror puts empty images of its own on both sides of a picture alone in its line
+  await expect(content.locator('td img:not(.ProseMirror-separator)')).toHaveCount(1)
   await expect
     .poll(() =>
       pictures.evaluateAll((all) =>
@@ -282,4 +290,39 @@ test('Docs paste from Word keeps its pictures and cell borders', async ({ page }
     ])
   await expect(content.locator('td')).toHaveCSS('border-top-color', 'rgb(192, 0, 0)')
   await expect(frame.getByText('Some images are missing', { exact: false })).toHaveCount(0)
+})
+
+test.describe('before the code that reads pastes is in', () => {
+  // the page's own requests, so that the code can be held back
+  test.use({ serviceWorkers: 'block' })
+
+  test('Docs paste at once, save at once: the file holds the paste', async ({ page }) => {
+    let arrive!: () => void
+    const held = new Promise<void>((resolve) => (arrive = resolve))
+    await page.route(/\/docs-text[^/]*\.js/, async (route) => {
+      await held
+      await route.continue()
+    })
+    const { content } = await openTarget(page)
+    await content.press('End')
+    await content.evaluate((element) => {
+      const data = new DataTransfer()
+      data.setData('text/html', '<b> and the paste</b>')
+      data.setData('text/plain', ' and the paste')
+      const event = new ClipboardEvent('paste', { bubbles: true, cancelable: true })
+      // Firefox drops the data a script gives a paste event
+      Object.defineProperty(event, 'clipboardData', { value: data })
+      element.dispatchEvent(event)
+    })
+    // unsaved while it waits
+    await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
+    await expect(content).toHaveText('Original clipboard target')
+    const next = page.waitForEvent('download')
+    await content.press('ControlOrMeta+s')
+    arrive()
+    const path = await (await next).path()
+    const xml = strFromU8(unzipSync(await readFile(path))['word/document.xml']!)
+    expect(xml.replace(/<[^>]+>/g, '')).toContain('Original clipboard target and the paste')
+    await expect(content.locator('strong')).toHaveText('and the paste')
+  })
 })

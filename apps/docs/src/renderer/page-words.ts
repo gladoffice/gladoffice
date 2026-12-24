@@ -9,8 +9,12 @@ import { exportContent } from '@gladoffice/docs-core/export-content'
 const NOT_WRITTEN =
   '[data-not-exported], .ProseMirror-separator, .ProseMirror-gapcursor, .column-resize-handle'
 
-/** The page's nodes that are left out, and the lines of a block that does not draw its words. */
-export type LeftOut = Map<Node, string[]>
+/**
+ * What the page draws otherwise than the export has it, each node with what is written first: for
+ * one left out, nothing; for a block that does not draw its words, their lines; for a paragraph,
+ * those that go on in it.
+ */
+export type LeftOut = Map<Node, (string | HTMLElement)[]>
 
 export const isWritten = (node: Node, leftOut: LeftOut): boolean =>
   leftOut.get(node)?.length !== 0 && !(node instanceof Element && node.matches(NOT_WRITTEN))
@@ -34,9 +38,10 @@ const textOf = ({ text, attrs, content = [] }: JSONContent): string =>
 export function leftOutOfPage(
   { view }: Editor,
   document: JSONContent,
-  nodes: Set<JSONContent>,
+  { leftOut: nodes, joined }: ReturnType<typeof exportContent>,
   leftOut: LeftOut = new Map(),
 ): LeftOut {
+  const paragraphs = new Map<JSONContent, HTMLElement>()
   const drop = (node: Node) => {
     leftOut.set(node, [])
     const around = node.parentElement!
@@ -49,7 +54,7 @@ export function leftOutOfPage(
     // each text box has an editor of its own
     for (const box of block.querySelectorAll<TiptapEditorHTMLElement>('.ProseMirror')) {
       const content = box.editor!.getJSON()
-      leftOutOfPage(box.editor!, content, exportContent(content).leftOut, leftOut)
+      leftOutOfPage(box.editor!, content, exportContent(content), leftOut)
     }
     if (hasWords(block, leftOut)) return
     // words the editor does not draw, as those beside a page break
@@ -66,7 +71,16 @@ export function leftOutOfPage(
         if (nodes.has(json)) cuts.push({ from, to: from + node.nodeSize })
       } else if (nodes.has(json)) drop(view.nodeDOM(from)!)
       else if (node.type.name === 'docProtected') kept(view.nodeDOM(from) as HTMLElement, json)
-      else if (node.childCount) visit(node, json, from + 1)
+      else {
+        if (node.childCount) visit(node, json, from + 1)
+        if (!joined.size || !node.isTextblock) return
+        const paragraph = view.nodeDOM(from) as HTMLElement
+        paragraphs.set(json, paragraph)
+        const before = joined.get(json)?.map((each) => paragraphs.get(each)!)
+        if (!before) return
+        before.forEach(drop)
+        leftOut.set(paragraph, before)
+      }
     })
     if (!cuts.length) return
     for (const text of textIn(view.domAtPos(start, 0).node, leftOut)) {

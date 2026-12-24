@@ -45,17 +45,20 @@ export {
   type StepRef,
 } from './timeline-starts'
 
+/** a listed step; `on`: the element a click on which plays it */
+type ListedStep = Step & { click: boolean; effect: AnimationEffect; on?: string }
+
 /** The steps the Animations pane lists, in play order (a By Paragraph build once). */
-export function listedSteps(page: Page): (Step & { click: boolean; effect: AnimationEffect })[] {
-  const timeline = buildTimeline(page)
+export function listedSteps(page: Page): ListedStep[] {
+  const timeline = buildTimeline(page, { ...DEFAULT_CONTEXT, triggers: true })
   // the auto and click groups hold the elements' own effects (the camera has its own)
   return [
     ...timeline.auto.map((s) => ({ ...s, click: false })),
     ...timeline.clicks.flat().map((s) => ({ ...s, click: true })),
-  ].filter((s) => !s.more && !s.chartPart && !s.member) as (Step & {
-    click: boolean
-    effect: AnimationEffect
-  })[]
+    ...(timeline.triggers ?? []).flatMap(({ on, clicks }) =>
+      clicks.flat().map((s) => ({ ...s, click: true, on })),
+    ),
+  ].filter((s) => !s.more && !s.chartPart && !s.member) as ListedStep[]
 }
 
 /**
@@ -80,19 +83,22 @@ export function moveStep(page: Page, i: number, dir: -1 | 1): void {
   }
   walk(page.elements, 0)
   // effectsOf returns the element's own effect objects: setting `order` edits the page
-  const groups: { effect: ElementAnimation; click: boolean }[][] = []
+  const groups: { effect: ElementAnimation; click: boolean; on?: string }[][] = []
   for (const s of listedSteps(page)) {
     const effect = effects.get(s.id)?.[s.index ?? 0]
     if (!effect) continue
     const last = groups.at(-1)?.[0]
-    if (last && last.click === s.click && last.effect.order === effect.order)
-      groups.at(-1)!.push({ effect, click: s.click })
-    else groups.push([{ effect, click: s.click }])
+    const step = { effect, click: s.click, on: s.on }
+    if (last && last.click === s.click && last.on === s.on && last.effect.order === effect.order)
+      groups.at(-1)!.push(step)
+    else groups.push([step])
   }
   const moved = groups.flat()[i]
   const from = groups.findIndex((group) => group.some((step) => step === moved))
   const to = from + dir
   if (from < 0 || to < 0 || to >= groups.length) return
+  // each element's clicks are a sequence of their own
+  if (groups[from]![0]!.on !== groups[to]![0]!.on) return
   const auto = (g: (typeof groups)[number]) => !g[0]!.click
   if (
     auto(groups[from]!) &&

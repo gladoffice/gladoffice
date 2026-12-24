@@ -626,8 +626,12 @@ older kinds stay valid.
   assignment would never reach Univer's callers. A date is written as its serial
   number in the workbook's date system: the op's model (`dvRuleModel(rule, date1904)`) gives
   the grid and the save that serial in a 1904-dated workbook (1,462 less), so Excel and the
-  grid check the date asked. The Data Validation panel keeps Univer's 1900 reading of a
-  typed date (TODO). The bound, `value2` and calendar-date checks (the
+  grid check the date asked. A date typed in the Data Validation panel is stored as that
+  serial too, where Univer would store text it reads in the 1900 system; a serial the panel
+  gives back stays as it is, and so does a formula. The panel shows such a serial as its date,
+  in the rule's name and fields (`validation-panel-dates.test.ts`). Univer 0.25.1 names a date
+  rule's fields by a key it never registers, so the editor registers them: without that the
+  panel has no field for a date, in any workbook. The bound, `value2` and calendar-date checks (the
   shorthands' too) are in the op's schema, so `sheet apply`, which does not expand this
   op, refuses them as the dock does. A file's rule is installed with the OOXML defaults
   Excel leaves out (`toUniverDvRule`): no operator is `between` and no error style is Stop,
@@ -643,8 +647,8 @@ older kinds stay valid.
   no other mark, so `sheet read` reads such a list as the dropdown Excel shows, while the
   editor reopens it as a checkbox that keeps the rule's messages. A table column a list
   names (`tblStaff[NAME]`, or a defined name aliasing one) reads as the column's data rows
-  in both readers, from one resolver in sheets-core (`resolveDvListSource`). Left (TODO): the panel's dates in a 1904-dated
-  workbook and `showDropdown: false` in the grid.
+  in both readers, from one resolver in sheets-core (`resolveDvListSource`). Left (TODO): `showDropdown: false`
+  in the grid.
 
 Acceptance (test names):
 
@@ -659,6 +663,9 @@ operators, text length, input message and error alert`, `writes a data-validatio
 1904-dated workbook's own system`.
 - `apps/sheets/tests/editor-ops-data.test.ts › set_data_validation installs textLength and
 null removes it from grid and save with undo`.
+- `apps/sheets/tests/validation-dates.test.ts › a date typed in the panel of a 1904-dated
+workbook is that system's serial`, `a date typed in the panel of any other workbook counts
+from 1900, as before`.
 - `apps/sheets/tests/univer-data-validation.test.ts › a reopened %s rule takes the defaults
 the file leaves out`, `reopens the checkbox the save wrote as the list "1,0", with its input
 message`, `Stop alert title › titles Univer's rejection dialog with the rule's error title`.
