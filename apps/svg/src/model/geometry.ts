@@ -33,7 +33,7 @@ export function multiplyMatrices(left: Matrix, right: Matrix): Matrix {
   }
 }
 
-export function translation(x: number, y: number): Matrix {
+function translation(x: number, y: number): Matrix {
   return { a: 1, b: 0, c: 0, d: 1, e: x, f: y }
 }
 

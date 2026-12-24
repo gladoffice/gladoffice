@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-import { applyMatrix, translation, type Matrix } from '../model/geometry'
+import { applyMatrix, type Matrix } from '../model/geometry'
 import type { SceneNode, Vec2 } from '../model/types'
-import { pathDataToCubicPaths } from './path'
+import { parsePathData, pathDataToCubicPaths } from './path'
 
 export type AnchorKind = 'corner' | 'smooth' | 'symmetric'
 
@@ -243,9 +243,26 @@ export function transformedPath(d: string, matrix: Matrix): string {
   })
 }
 
-/** A layer's path data where it is drawn: its own, moved to its `origin`. */
+/**
+ * A layer's path data where it is drawn: its own, moved to its `origin`. Every command stays,
+ * as the keys of an outline morph only while they share theirs.
+ */
 export function drawnPath({ origin }: Pick<SceneNode, 'origin'>, d: string): string {
-  return origin ? transformedPath(d, translation(origin.x, origin.y)) : d
+  const segments = origin && parsePathData(d)
+  if (!segments) return d
+  return segments
+    .map(({ command, values }, index) => {
+      const upper = command.toUpperCase()
+      // relative data follows its start; the first m is absolute
+      const absolute = command === upper || index === 0
+      const moved = values.map((value, at) => {
+        if (!absolute || (upper === 'A' && at < 5)) return value
+        const vertical = upper === 'V' || (upper === 'A' ? at === 6 : at % 2 === 1)
+        return value + (vertical ? origin.y : origin.x)
+      })
+      return command + moved.map(num).join(' ')
+    })
+    .join(' ')
 }
 
 function oppositeHandle(anchor: PathAnchor, moved: Vec2, opposite: Vec2 | null): Vec2 | null {

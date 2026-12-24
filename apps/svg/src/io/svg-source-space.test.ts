@@ -11,7 +11,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import CanvasNode from '../components/CanvasStage/CanvasNode.svelte'
 import SceneDefs from '../components/CanvasStage/SceneDefs.svelte'
 import { isConvertibleToPath } from '../engine/to-path'
-import type { Project, SceneNode } from '../model/types'
+import type { AnimTrack, PathNode, Project, SceneNode } from '../model/types'
 import { byNode, SetNodePropsCommand } from '../store/commands'
 import { ConvertToPathCommand } from '../store/path-commands'
 import { exportAnimatedSvg } from './animated-svg-export'
@@ -317,6 +317,32 @@ describe('source coordinates', () => {
       ],
     }
     expect(exportAnimatedSvg(outlined, { loop: true })).toMatch(/values="M20 20 ?L80 20/)
+  })
+
+  it("a clipped path's keyed outlines keep their commands, so a circle morphs into a diamond", () => {
+    const { project } = importSvg(
+      svg(
+        `<defs><clipPath id="c">${HALF}</clipPath></defs><circle cx="50" cy="50" r="30" clip-path="url(#c)"/>`,
+      ),
+    )
+    const nodeId = project.rootIds[0]!
+    const converted = ConvertToPathCommand(project, [nodeId])!.apply(project)
+    const linear = { kind: 'linear' as const }
+    // the same commands, every handle on its own point
+    const diamond = 'M30 0 C30 0 0 30 0 30 C0 30 -30 0 -30 0 C-30 0 0 -30 0 -30 C0 -30 30 0 30 0 Z'
+    const circle = (converted.nodes[nodeId] as PathNode).d
+    expect(circle.replace(/[^A-Z]/g, '')).toBe(diamond.replace(/[^A-Z]/g, ''))
+    const keyframes = [circle, diamond].map((value, index) => ({
+      id: `k${index}`,
+      time: index * 1000,
+      value,
+      easing: linear,
+    }))
+    const tracks: AnimTrack[] = [{ id: 'd', nodeId, property: 'pathD', keyframes }]
+    const saved = exportAnimatedSvg({ ...converted, tracks }, { loop: true })
+    expect(saved).not.toContain('incompatible')
+    expect(saved).toContain('calcMode="spline"')
+    expect(saved).toContain('M80 50 C80 50 50 80 50 80')
   })
 
   it('a clipped shape turned into a path keeps its x and y, so setting x places it as before', () => {
