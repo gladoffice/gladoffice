@@ -7,7 +7,7 @@ import type { Node as PmNode } from '@tiptap/pm/model'
 import { NodeSelection, Plugin } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
 import { isEditableRunPicture, selectedPicture } from '../run-picture'
-import { findFloatImageAt, runPicturePos } from './pictures'
+import { findFloatImageAt, runPicturePos, zoomOf } from './pictures'
 
 const ARROWS: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0],
@@ -20,11 +20,6 @@ const NUDGE_PX = 9.6
 
 export const floatingRunPicture = (node: PmNode | null | undefined) =>
   !!node && isEditableRunPicture(node) && !!node.attrs.wrap
-
-export const zoomOf = (el: Element) => {
-  const zoomEl = el.closest('.doc-zoom')
-  return zoomEl ? parseFloat(getComputedStyle(zoomEl).zoom || '1') || 1 : 1
-}
 
 export const imgAt = (view: EditorView, pos: number) => {
   const dom = view.nodeDOM(pos)
