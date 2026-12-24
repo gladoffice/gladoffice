@@ -9,8 +9,8 @@ export interface SourceBlock extends JSONContent {
   gap?: string
   lead?: string
   content?: SourceBlock[]
-  /** of a document: what each block reads as, and its link definitions */
-  reads?: JSONContent[][]
+  /** of a document: its blocks as the parser gave them, and its link definitions */
+  reads?: JSONContent[]
   definitions?: string[]
 }
 
@@ -22,11 +22,7 @@ const DEFINITIONS = new RegExp(DEFINITION, 'gm')
 export function definitionsOf(tokens: MarkdownToken[], text: string): string[] {
   const all = (from: string) => [...from.matchAll(DEFINITIONS)].map(([each]) => each)
   const others = tokens.flatMap((token) => (token.type === 'def' ? [] : all(token.raw!)))
-  return all(text).filter((each) => {
-    const at = others.indexOf(each)
-    if (at >= 0) others.splice(at, 1)
-    return at < 0
-  })
+  return all(text).filter((each) => !others.includes(each))
 }
 
 /**
@@ -71,7 +67,7 @@ export function keepSource(
 }
 
 /** What a reader sees of `nodes`: no empty paragraphs, and neighbouring lists are one. */
-export function seen(nodes: JSONContent[] = []): JSONContent[] {
+function seen(nodes: JSONContent[] = []): JSONContent[] {
   const out: JSONContent[] = []
   for (const { type, attrs, marks, text, content } of nodes) {
     const inner = type === 'codeBlock' ? content : seen(content)
@@ -139,11 +135,8 @@ export function writeBlocks(
       else if (node.content?.length) at[j] = was.indexOf(keys[j]!)
       // the rest of a list or quote that was split
       if (at[j]! < 0 && /List$|quote$/.test(node.type!)) {
-        const parts = new Set(node.content?.map(dataOf))
-        at[j] = blocks.findIndex(
-          ({ type, content }) =>
-            type === node.type && content?.some((part) => parts.has(dataOf(part))),
-        )
+        const part = dataOf(node.content![0]!)
+        at[j] = blocks.findIndex(({ content }) => content?.some((each) => dataOf(each) === part))
       }
     })
     return at.map((i, j) => ({ i, same: i >= 0 && keys[j] === was[i] }))
@@ -171,14 +164,11 @@ export function writeBlocks(
       const text = list ? writeItem(parent, j, blocks, i, asIs) : (asIs ?? write(node, block))
       const afterText = nodes[j - 1]?.type === 'paragraph' && !isEmpty(nodes[j - 1])
       // definitions stay between the blocks that are new neighbours
-      const parted = [before, i - 1].filter(
-        (each) =>
-          !(kept || each === end || written.has(each)) && DEFINITION.test(gapAfter(each).trim()),
-      )
+      const parted = kept ? [] : [before, i - 1].filter((i) => i !== end && !written.has(i))
+      const between = parted.map((i) => gapAfter(i).trim()).filter(Boolean)
       let gap = '\n\n'
       if (kept) gap = gapAfter(before)
-      else if (parted.length)
-        gap = `${out && gap}${parted.map((each) => gapAfter(each).trim()).join('\n\n')}\n\n`
+      else if (between.length) gap = `${out && gap}${between.join('\n\n')}\n\n`
       else if (!j) gap = ''
       else if (list) gap = /^\n+$/.test(blocks[0]?.gap ?? '') ? blocks[0]!.gap! : '\n'
       else if (item && afterText && /^(?:[-*+] |1[.)] |`{3}|~{3}|>)/.test(text)) gap = '\n'
@@ -281,12 +271,12 @@ export function writeProven(
     const end = missing.length ? `\n\n${missing.join('\n')}\n` : ''
     return { text: content && !end ? text : text.trimEnd() + (end || '\n'), definitions }
   }
-  const readsAs = (reads: JSONContent[], definitions: string[]) =>
-    JSON.stringify([seen(reads), [...definitions].sort()])
+  const readsAs = (nodes: JSONContent[], definitions: string[]) =>
+    JSON.stringify([seen(nodes), definitions.sort()])
   const known = new Map(blocks.map((block, i) => [dataOf(block), was.reads?.[i]]))
   // a changed block as its own whole form reads: the writer cannot hold a space at an end
   const alone = (node: JSONContent) =>
-    parse(writeBlocks({ type: 'doc', content: [node] }, undefined, leaf)).reads!.flat()
+    parse(writeBlocks({ type: 'doc', content: [node] }, undefined, leaf)).content!
   let reads: JSONContent[] | undefined
   // the sources inside of a list or quote are given up first
   const outer = blocks.map((block) => ({ ...block, content: block.content?.map(plain) }))
@@ -295,8 +285,7 @@ export function writeProven(
     if (text === file) return text
     reads ??= document.content!.flatMap((node) => known.get(dataOf(node)) ?? alone(node))
     const again = parse(text)
-    if (readsAs(again.reads!.flat(), again.definitions!) === readsAs(reads, definitions))
-      return text
+    if (readsAs(again.content!, again.definitions!) === readsAs(reads, definitions)) return text
   }
   return propose().text
 }

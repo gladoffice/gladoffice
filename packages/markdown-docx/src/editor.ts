@@ -13,7 +13,6 @@ import { writeAddresses } from './markdown-address'
 import {
   definitionsOf,
   keepSource,
-  seen,
   withSource,
   writeBlocks,
   writeProven,
@@ -179,7 +178,7 @@ async function modules() {
           definitions = []
           formulas = markdown.includes('$$')
           const document = parse((whole = markdown))
-          return { ...document, definitions, reads: document.content!.map((node) => seen([node])) }
+          return { ...document, reads: document.content, definitions }
         }
         const parseTokens = manager.parseTokens.bind(manager)
         manager.parseTokens = (tokens, ...rest) => {
