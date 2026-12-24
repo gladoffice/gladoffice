@@ -5,14 +5,7 @@ import type { Editor as TiptapEditor, JSONContent, MarkdownToken } from '@tiptap
 import type { marked } from 'marked'
 import { holdsEscapedPipe, matchHtmlCode, writtenHtmlCode } from './html-code'
 import { writeAddresses } from './markdown-address'
-import {
-  definitionsOf,
-  keepSource,
-  withSource,
-  writeBlocks,
-  writeProven,
-  type SourceBlock,
-} from './source-blocks'
+import { keepSource, withSource, writeBlocks, writeProven, type SourceBlock } from './source-blocks'
 import {
   decodeAttr,
   decodeReferences,
@@ -38,20 +31,32 @@ type MarkWriter = (type: string, mark?: { attrs?: JSONContent['attrs'] }, mode?:
  * Markdown into JSON needs none, so it also runs in a worker.
  */
 async function modules() {
-  const [core, starter, table, list, image, math, markdown, { Lexer, Marked }] = await Promise.all([
-    import('@tiptap/core'),
-    import('@tiptap/starter-kit'),
-    import('@tiptap/extension-table'),
-    import('@tiptap/extension-list'),
-    import('@tiptap/extension-image'),
-    import('@tiptap/extension-mathematics'),
-    import('@tiptap/markdown'),
-    import('marked'),
-  ])
+  const [core, starter, table, list, image, math, markdown, { Lexer, Marked, Tokenizer }] =
+    await Promise.all([
+      import('@tiptap/core'),
+      import('@tiptap/starter-kit'),
+      import('@tiptap/extension-table'),
+      import('@tiptap/extension-list'),
+      import('@tiptap/extension-image'),
+      import('@tiptap/extension-mathematics'),
+      import('@tiptap/markdown'),
+      import('marked'),
+    ])
   const tableReader = table.Table.config.markdownTokenizer!
   const tableStart = tableReader.start as (src: string) => number
   // marked asks at each paragraph, and the search goes through all the rest of the file
   let formulas = false
+  // marked gives no token for a definition whose label is taken: it gets one no link can have
+  let repeated = 0
+  const reader = new Marked({
+    tokenizer: {
+      def(src) {
+        const token = Tokenizer.prototype.def.call(this, src)
+        if (token && this.lexer.tokens.links[token.tag]) token.tag += `\n${repeated++}`
+        return token
+      },
+    },
+  })
   const extensions = [
     starter.StarterKit.configure({ underline: false, orderedList: false }),
     // lists as marked reads them: upstream's readers split a wrapped task and indent code more
@@ -181,7 +186,7 @@ async function modules() {
           whole = undefined
           const nodes = parseTokens(tokens, ...rest)
           keepSource(nodes, read, tokens, text)
-          definitions.push(...definitionsOf(tokens, text))
+          for (const { type, raw } of tokens) if (type === 'def') definitions.push(raw!.trim())
           read = outer
           return nodes
         }
@@ -278,7 +283,7 @@ async function modules() {
         }
       },
       // its own marked: the shared one would keep the tokenizers of every editor made
-    }).configure({ marked: new Marked() as unknown as typeof marked }),
+    }).configure({ marked: reader as unknown as typeof marked }),
   ]
   return { Editor: core.Editor, extensions }
 }

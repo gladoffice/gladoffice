@@ -14,17 +14,6 @@ export interface SourceBlock extends JSONContent {
   definitions?: string[]
 }
 
-// an address or title may follow on lines of their own
-const DEFINITION = /^ {0,3}(\[.+?\]):.*(?:\n[ \t]+(?:["'(<]|\w+:).*)*/
-const DEFINITIONS = new RegExp(DEFINITION, 'gm')
-
-/** The definitions among `tokens`, by the text: marked leaves out one with the label of another. */
-export function definitionsOf(tokens: MarkdownToken[], text: string): string[] {
-  const all = (from: string) => [...from.matchAll(DEFINITIONS)].map(([each]) => each)
-  const others = tokens.flatMap((token) => (token.type === 'def' ? [] : all(token.raw!)))
-  return all(text).filter((each) => !others.includes(each))
-}
-
 /**
  * Notes on `nodes` where they stand in `text`, the source `tokens` were made from; `read` has the
  * nodes of each token but blank space, whose further lines are empty paragraphs. A cut can be wrong,
@@ -46,11 +35,6 @@ export function keepSource(
     else if (nodes[0]) nodes[0].lead += part
   }
   for (const token of tokens) {
-    // marked leaves out a definition with the label of another
-    if (DEFINITION.test(text.slice(end)))
-      while (end < text.length && !text.startsWith(token.raw!.split('\n', 1)[0]!, end))
-        end = text.indexOf('\n', end) + 1 || text.length
-    rest(end)
     let to = end
     end += token.raw!.length
     for (const node of token.type === 'space' ? [] : read[k++]!) {
@@ -246,6 +230,15 @@ export function writeBlocks(
   return children(document, was)
 }
 
+/** `all` without one for each of `some`. */
+function without(all: string[], some: string[]): string[] {
+  const left = [...some]
+  return all.filter((each) => {
+    const at = left.indexOf(each)
+    return at < 0 || !left.splice(at, 1)
+  })
+}
+
 /**
  * A document as Markdown with the sources of `was`, the document as it was read: they are written
  * only when `parse` reads the text as the document, with each link definition once.
@@ -256,36 +249,42 @@ export function writeProven(
   leaf: (node: JSONContent) => string,
   parse: (text: string) => SourceBlock,
 ): string {
-  const blocks = was.content ?? []
+  const { content: blocks = [], definitions = [] } = was
   const file = blocks.map(({ lead = '', raw, gap }) => `${lead}${raw}${gap}`).join('')
+  // a label with a colon after it is a definition, or shows one in a code block
   const uses = (text: string, label: string) =>
-    text.replace(DEFINITIONS, '').toLowerCase().includes(label.toLowerCase())
-  const propose = (content?: SourceBlock[]) => {
-    const text = writeBlocks(document, content && { ...was, content }, leaf)
-    // one goes with the last link to it, not one that had none: a comment is written as a definition
-    const definitions = (was.definitions ?? []).filter((each) => {
-      const label = DEFINITION.exec(each)![1]!
-      return text.includes(each) || uses(text, label) || !uses(file, label)
+    text.split(label).some((after, i) => i && !after.startsWith(':'))
+  // one goes with the last link to it, not one that had none: a comment is written as a definition
+  const needed = (now: string, then: string) =>
+    definitions.filter((each) => {
+      const label = each.slice(0, each.indexOf(']:') + 1).toLowerCase()
+      return uses(now, label) || !uses(then, label)
     })
-    const missing = definitions.filter((each) => !content || !text.includes(each))
-    const end = missing.length ? `\n\n${missing.join('\n')}\n` : ''
-    return { text: content && !end ? text : text.trimEnd() + (end || '\n'), definitions }
-  }
-  const readsAs = (nodes: JSONContent[], definitions: string[]) =>
-    JSON.stringify([seen(nodes), definitions.sort()])
   const known = new Map(blocks.map((block, i) => [dataOf(block), was.reads?.[i]]))
   // a changed block as its own whole form reads: the writer cannot hold a space at an end
   const alone = (node: JSONContent) =>
     parse(writeBlocks({ type: 'doc', content: [node] }, undefined, leaf)).content!
-  let reads: JSONContent[] | undefined
-  // the sources inside of a list or quote are given up first
+  const unchanged = blocks.map(dataOf).join() === document.content!.map(dataOf).join()
+  let reads: string | undefined
+  let text = ''
+  // the sources inside of a list or quote are given up first, then all
   const outer = blocks.map((block) => ({ ...block, content: block.content?.map(plain) }))
-  for (const content of [blocks, outer]) {
-    const { text, definitions } = propose(content)
-    if (text === file) return text
-    reads ??= document.content!.flatMap((node) => known.get(dataOf(node)) ?? alone(node))
-    const again = parse(text)
-    if (readsAs(again.content!, again.definitions!) === readsAs(reads, definitions)) return text
+  for (const content of [blocks, outer, undefined]) {
+    text = writeBlocks(document, content && { ...was, content }, leaf)
+    if (text === file && unchanged) return text
+    if (!content) text = `${text.trimEnd()}\n`
+    const need = needed(text.toLowerCase(), file.toLowerCase())
+    let again = parse(text)
+    const missing = without(need, again.definitions!)
+    if (missing.length) again = parse((text = `${text.trimEnd()}\n\n${missing.join('\n')}\n`))
+    const wrong = [
+      ...without(need, again.definitions!),
+      ...without(again.definitions!, definitions),
+    ]
+    reads ??= JSON.stringify(
+      seen(document.content!.flatMap((node) => known.get(dataOf(node)) ?? alone(node))),
+    )
+    if (!wrong.length && JSON.stringify(seen(again.content)) === reads) break
   }
-  return propose().text
+  return text
 }

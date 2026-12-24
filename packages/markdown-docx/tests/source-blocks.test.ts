@@ -222,6 +222,31 @@ describe('the source text of blocks', () => {
     expect(await edited('b\n\na [r]\n\n[r]: x\n', (blocks) => blocks.pop())).toBe('b\n')
   })
 
+  it('a definition of several lines is kept with all of them where its place is gone', async () => {
+    for (const definition of [
+      '[//]: # (first line\nsecond line)',
+      '[u]:\n  docs/a.md',
+      '[u]: http://u.u\n"Title"',
+    ]) {
+      const around = `A\n\nB\n\n${definition}\n\nC\n\nD\n`
+      expect(await edited(around, (blocks) => blocks.splice(0, 3)), definition).toBe(
+        `D\n\n${definition}\n`,
+      )
+      // an item emptied right under a line: no source proves right
+      const list = `Items:\n- aa\n- __b__\n\n${definition}\n\nC\n`
+      expect(await edited(list, (b) => (b[1]!.content![0]!.content![0]!.content = []))).toBe(
+        `Items:\n\n-\n- **b**\n\nC\n\n${definition}\n`,
+      )
+    }
+  })
+
+  it('a definition whose line also stands in a code block is kept', async () => {
+    const file = 'Items:\n- aa\n- b\n\n```\n[//]: # (note)\n```\n\n[//]: # (note)\n\nC\n'
+    expect(await edited(file, (b) => (b[1]!.content![0]!.content![0]!.content = []))).toBe(
+      'Items:\n\n-\n- b\n\n```\n[//]: # (note)\n```\n\nC\n\n[//]: # (note)\n',
+    )
+  })
+
   it('tabs stay in the items and code that did not change', async () => {
     const file = '- __a__\n\t- b\n-\t__e__\n\n\tf\n\n1. __g__\n\t- h\n'
     expect(await edited(file, (blocks) => change(blocks, 'f', 'X'))).toBe(
@@ -336,10 +361,12 @@ describe('the source text of blocks', () => {
       }
       return parts
     }
+    const kept = ['[//]: # (kept\nby hand)', '[u]:\nhttp://u.u\n"T"', '[//]: # (kept too)']
     const files = [
       FILE,
       'a\n- b\n- c\n# d\ne\n> f\n\n1. g\n\n   h\n\n       i\n2. j\n\nk [ref]\n\n[ref]: l',
-      '# a\n\n[//]: # (kept)\n\n* __b__\n* c\n\n  > d\n  > e\n\n[//]: # (kept too)\n\nf\n',
+      `# a\n\n${kept[0]}\n\n* __b__\n* c\n\n  > d\n  > e\n\n${kept[1]}\n${kept[2]}\n\nf\n\n` +
+        `\`\`\`\n${kept[2]}\n\`\`\`\n\ng\n`,
     ]
     const inputs = await Promise.all(files.map(read))
     // one cut between two blocks a few letters too early
@@ -362,8 +389,9 @@ describe('the source text of blocks', () => {
       if (i % 2) move(was)
       await withEditor(document, 'html', (editor) => {
         const saved = writtenMarkdown(editor, was)
-        const comments = saved.match(/^\[\/\/\]: # \(kept(?: too)?\)$/gm)
-        expect(comments ?? [], saved).toHaveLength(i % files.length === 2 ? 2 : 0)
+        const outside = saved.replace(/^ *(`{3,})[^]*?^ *\1$/gm, '')
+        if (i % files.length === 2)
+          for (const each of kept) expect(outside.split(each), saved).toHaveLength(2)
         const [again, wanted] = [editor.markdown!.parse(saved), editor.getJSON()]
         expect(shape(again), saved).toEqual(shape(wanted))
         saves.push([wanted, saved])

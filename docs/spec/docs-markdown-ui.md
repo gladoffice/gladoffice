@@ -84,7 +84,8 @@ blocks anew, so one changed word changes one line or one paragraph.
   compared in the same way inside, so only the item, inner block or table row that changed is
   written anew, with the list's own markers and spacing, the table's alignment and the code's own
   fence. Both halves of a list or quote that was split are compared with it. Indents made of tabs
-  stay in the items that did not change.
+  stay in the blocks that did not change; one letter in a list nested with tabs writes its nested
+  indents as spaces, which mean the same.
 - **Between blocks.** Two blocks that followed each other in the file keep what stood between them;
   any others get a blank line. Definitions that stood between two blocks stay there when a block is
   added or deleted beside them, and those whose place is gone go to the end of the file. A
@@ -97,7 +98,10 @@ blocks anew, so one changed word changes one line or one paragraph.
   written without sources reads, and each definition must be there once. Empty paragraphs and the
   seam of two neighbouring lists do not count. If it does not prove right, the sources inside of
   lists and quotes are given up, and then all of them: the document is written whole, with the
-  definitions at its end. A document that was not changed is the file's own text and needs no proof.
+  definitions at its end, which are proved in the same way. The whole form can change the bullets
+  and the emphasis marks of the file, never what they mean. Definitions and comments are the
+  parser's own, with all their lines; a repeated label counts too. A document that was not changed
+  is the file's own text and needs no proof.
 - A document the texts do not fit (another number of blocks than were read) is written anew as a
   whole, as is one that never was a Markdown file (HTML, e-books, a Word document's Save As).
   A file that mixes line ends is saved with its first kind once it is edited.
@@ -165,6 +169,8 @@ Acceptance criteria (test names):
 - `the texts of the blocks join up to the file, whatever marked takes for its own`
 - `a definition stays where it is, and goes only with the last link to it`
 - `tabs stay in the items and code that did not change`
+- `a definition of several lines is kept with all of them where its place is gone`
+- `a definition whose line also stands in a code block is kept`
 - `a list that marked reads into the quote before it is not joined to its text`
 - `where no source proves right the file is written whole, with its definitions once`
 - `a list or quote split by a paragraph keeps the source of both halves`
