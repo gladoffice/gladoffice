@@ -461,7 +461,7 @@ blocks 0, 1, 2…; from then on a number stays with its block, whoever types, ad
 deletes or undoes, and a new block gets a number no block ever had. So calls of one turn and
 the ops of one batch never shift each other, a `docnav://block/N` link leads to the block it
 was written for, and a number from any read means what was read. The block list keeps document
-order (`4, 57, 5`), a range `4-5` takes what stands between the two now, an edit's answer
+order (`4, 57, 5`), a range `4-5` reads what stands between the two now, an edit's answer
 names the new blocks by their numbers, and a call that names a block that is gone is refused.
 Whether the model has seen what the block holds now is another question (above).
 
@@ -472,8 +472,10 @@ their ids too: accepting one renames no other, and one that is gone or was edite
 refused by its id. Track Changes marks only the blocks a `moveBlocks` moves, and their numbers
 go with the inserted ones. A document nobody numbered counts from its top, so `docs apply` and
 its batches are as before (stable ids there: [agent-editors.md](agent-editors.md), Docs block
-ids). Table rows, columns and sections have no names: a call after one that adds a row counts
-the table as it then is.
+ids). A `section` keeps its number by its last block, so a break added before it does not shift
+it; one whose break is gone is refused. Table rows and columns have no names: a call after one
+that adds a row counts the table as it then is. `replace_blocks` refuses a range when other blocks
+stand between its two now, or one it names stands elsewhere.
 
 Matches are counted by one function (`liveMatches`) for `find_text`, `setLink` and
 `add_comment`: in the text without tracked deletions, also across formatting.
@@ -483,6 +485,10 @@ Matches are counted by one function (`liveMatches`) for `find_text`, `setLink` a
 - `when a move is undone and redone`
 - `and a deleted one has it again after Undo`
 - `and the ops of one batch and the calls of one turn never shift it`
+- `an index written as text is the number too, not a place`
+- `a moved paragraph without words keeps its number`
+- `a range whose blocks were moved apart is not replaced`
+- `a section keeps its number when a section break is added before it`
 - `the answer of setCoverPage gives the numbers its blocks have`
 - `a tracked move marks only the moved block, and its number goes with it`
 - `a tracked change keeps its id while others are accepted, a changed one is refused`

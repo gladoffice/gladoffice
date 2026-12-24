@@ -410,12 +410,8 @@ function insertionPos(b: TopBlock, op: Op, doc: PmNode): number {
   const contentStart = b.pos + 1
   const contentEnd = b.pos + b.node.nodeSize - 1
   if (typeof op.afterText !== 'string') return op.position === 'start' ? contentStart : contentEnd
-  const where = posAfterText(
-    b.node,
-    contentStart,
-    op.afterText,
-    `block ${blockNumber(doc, b.index)}`,
-  )
+  const name = `block ${blockNumber(doc, b.index)}`
+  const where = posAfterText(b.node, contentStart, op.afterText, name)
   if ('error' in where) throw new Error(`insertField: ${where.error}`)
   return where.pos
 }

@@ -149,10 +149,9 @@ export function listRevisionEntries(doc: PmNode): RevisionEntry[] {
   const revisions = collectRevisions(doc)
   const ids = changeIds(
     doc,
-    revisions.map(({ from, to, kind, author, date }) => ({
-      from,
-      to,
-      key: [kind, author, date, doc.textBetween(from, to, '\n', ' ')].join('|'),
+    revisions.map((r) => ({
+      ...r,
+      key: [r.kind, r.author, r.date, doc.textBetween(r.from, r.to, '\n', ' ')].join('|'),
     })),
   )
   return revisions.map((r, i) => {

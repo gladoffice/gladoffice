@@ -18,7 +18,10 @@ const paragraph = (text: string): JSONContent => ({
   content: [{ type: 'text', text }],
 })
 const WORDS = ['Alpha', 'Beta', 'Gamma', 'Delta', 'Eps']
-async function numbered(options: Partial<DocsAgentOptions> = {}, content = WORDS.map(paragraph)) {
+async function numbered(
+  options: Partial<DocsAgentOptions> = {},
+  content: JSONContent[] | string = WORDS.map(paragraph),
+) {
   const f = await fixture(content, options)
   const { editor } = f.controller
   value(await f.adapter.surface.inspect({}))
@@ -109,6 +112,50 @@ describe('a block keeps its number', () => {
         .join(),
     ).toBe(',,,,center')
   })
+})
+
+it('an index written as text is the number too, not a place', async () => {
+  const f = await numbered()
+  await f.op(move(0, 3))
+  // refused if it meant the first paragraph, now Beta
+  await f.call('add_comment', { blockIndex: '0', text: 'Alpha', comment: 'Here' })
+})
+
+it('a moved paragraph without words keeps its number', async () => {
+  const f = await numbered({}, [...WORDS.map(paragraph), { type: 'docParagraph' }])
+  await f.op(move(5, 1))
+  expect(f.list().slice(1, 4)).toEqual(['1:Beta', '5:', '2:Gamma'])
+})
+
+it('a range whose blocks were moved apart is not replaced', async () => {
+  const f = await numbered()
+  await f.op(move(3, 4))
+  const before = f.doc()
+  const input = { startBlockIndex: 1, endBlockIndex: 3, html: '<p>One</p>' }
+  const call = { id: 'torn', name: 'replace_blocks', input }
+  const reply = value(await f.adapter.surface.execute({ runId: 'run', call }))
+  expect(reply).toMatchObject({ isError: true, output: expect.stringContaining('side by side') })
+  expect(f.doc()).toBe(before)
+})
+
+it('a section keeps its number when a section break is added before it', async () => {
+  const f = await numbered({}, '09-sections-orientation.docx')
+  const lines = async () =>
+    (await f.call('get_document_context', {})).output.match(/(?<=^- )section \d+/gm)
+  expect((await lines())!.slice(0, 2)).toEqual(['section 0', 'section 1'])
+  const count = f.controller.sections.length
+  const [, set] = await Promise.all([
+    f.call('insert_section_break', { afterBlockIndex: 0, type: 'nextPage' }),
+    f.call('set_page_setup', { section: 1, margins: { top: '5cm' } }),
+  ])
+  expect(set!.output).toMatch(/section 1 \(.*margins top 5cm/)
+  await f.call('set_header_footer', { kind: 'header', section: 1, text: 'Second' })
+  const changed = f.controller.sections.map(({ settings }) => settings.marginTop === 2835)
+  expect(changed.indexOf(true)).toBe(2)
+  expect(changed.filter(Boolean)).toHaveLength(1)
+  expect((await lines())!.slice(0, 3)).toEqual([`section ${count}`, 'section 0', 'section 1'])
+  const find = { op: 'findReplace', find: 'Second', replace: 'Third' }
+  expect((await f.op(find)).output).toContain('header of section 1')
 })
 
 it('the answer of setCoverPage gives the numbers its blocks have', async () => {

@@ -90,7 +90,7 @@ export function readHf(store: HfStore): AiHfState {
 }
 
 /** Every header and footer the document holds, each section's own, for findReplace's answer. */
-export function hfTexts(store: HfStore): FindPlace[] {
+export function hfTexts(store: HfStore, numbers?: readonly number[]): FindPlace[] {
   const state = store.state()
   const count = Math.max(1, state.sections.length)
   return Array.from({ length: count }, (_, si) =>
@@ -99,7 +99,8 @@ export function hfTexts(store: HfStore): FindPlace[] {
         const { value, owner } = resolveHf(state, si, kind, view)
         if (!value || owner !== si) return []
         const name = view === 'default' ? kind : `${view}-page ${kind}`
-        return [{ name: count > 1 ? `${name} of section ${si}` : name, text: hfEditText(value) }]
+        const section = count > 1 ? ` of section ${numbers?.[si] ?? si}` : ''
+        return [{ name: name + section, text: hfEditText(value) }]
       }),
     ),
   ).flat()
@@ -116,7 +117,7 @@ export function setHf(store: HfStore, req: HfRequest): string | null {
   const ownsFlag = view === 'even' || (req.off ? (req.section ?? last) : si) === last
   if (req.off) {
     if (view === 'default') return 'off needs view "first" or "even"'
-    if (!ownsFlag) return `use set_page_setup { section: ${si}, titlePg: false }`
+    if (!ownsFlag) return `use set_page_setup { section, titlePg: false }`
     store.setVariant(view, false)
     return null
   }

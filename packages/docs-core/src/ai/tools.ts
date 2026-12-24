@@ -22,7 +22,7 @@ import { canonicalDocOps } from './ops'
 import type { AiNotesAccess } from './note-ops'
 import type { HfRequest } from './hf-access'
 import type { ParaIdLookup } from './block-ids'
-import { atIndexes } from './block-numbers'
+import { atIndexes, isNumbered, sectionNumbers } from './block-numbers'
 import { DraftLanding, type AiDocWriter, type DocWriteResult } from './doc-writer'
 import {
   insertBlocksAfter,
@@ -55,8 +55,8 @@ export { sniffImageMime } from './tools/image-tools'
  */
 export interface AiHeaderFooterAccess {
   read(): AiHfState
-  /** every header and footer with its text (hf-access.ts hfTexts) */
-  texts?(): FindPlace[]
+  /** every header and footer with its text, its section named by `sections` (hf-access.ts hfTexts) */
+  texts?(sections?: readonly number[]): FindPlace[]
   /** returns an error message, or null on success (hf-access.ts setHf) */
   set(req: HfRequest): string | null
 }
@@ -220,7 +220,14 @@ export function executeTool(
     )
   if (call.name !== 'write_document')
     try {
-      call = { ...call, input: atIndexes(call.input, editor.state.doc) }
+      const { doc } = editor.state
+      call = { ...call, input: atIndexes(call.input, doc) }
+      if (pageSetup && isNumbered(doc) && Number.isInteger(call.input.section)) {
+        const numbers = sectionNumbers(doc, pageSetup.list())
+        const section = numbers.indexOf(Number(call.input.section))
+        if (section < 0) throw new Error(`section must be one of ${numbers.join(', ')}`)
+        call.input.section = section
+      }
     } catch (error) {
       return fail(call.name, (error as Error).message)
     }
