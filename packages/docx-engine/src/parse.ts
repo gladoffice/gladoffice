@@ -373,6 +373,7 @@ import { hfPictureLine, hfPictureLineRanges } from './glad/hf-picture-lines'
 import { hfRowBoxes, pushHfRows } from './glad/hf-row-boxes'
 import { passOnOpen, type DocumentPass } from './glad/document-pass'
 import {
+  asRead,
   dropdownField,
   emptyField,
   wholeField,
@@ -5214,6 +5215,8 @@ function extractRuns(
   /** the outer field's code run by run, with each run's direct formatting */
   let fieldInstrRuns: FieldTextRun[] = []
   let fieldSeparated = zoteroField !== undefined && zoteroField.part !== 'begin'
+  // how many of the open fields, from the outermost, are past their code: what stands there shows
+  let shownDepth = fieldDepth
   let fieldCached = ''
   // a mail-merge IF: the instruction with each nested MERGEFIELD operand as
   // «Name», or null once the field turns out not to be one
@@ -5321,6 +5324,7 @@ function extractRuns(
           fieldRevs = new Set([rev])
         }
       } else if (type === 'separate') {
+        if (shownDepth === fieldDepth - 1) shownDepth = fieldDepth
         if (fieldDepth === 1) fieldSeparated = true
         else if (fieldDepth === 2) nestedSeparated = true
       } else if (type === 'end' && fieldDepth === 0) {
@@ -5328,6 +5332,7 @@ function extractRuns(
         pushRun({ text: '', xeTerm: '', linkEnd: true }, rev)
       } else if (type === 'end') {
         fieldDepth = Math.max(0, fieldDepth - 1)
+        shownDepth = Math.min(shownDepth, fieldDepth)
         // each run of a result only part of which is a tracked change has its own (fieldCachedRuns)
         if (fieldDepth === 0 && fieldRevs.size > 1) rev = undefined
         if (fieldDepth === 1 && mergeIf !== null) {
@@ -5563,7 +5568,7 @@ function extractRuns(
           fieldInstrRuns.push({ text, ...instrRunFormat(node) })
           if (mergeIf !== null) mergeIf = /[«»]/.test(text) ? null : mergeIf + text
         } else if (fieldDepth === 2 && !nestedSeparated) nestedInstr += text
-      } else if (fieldSeparated && fieldDepth === 1) {
+      } else if (fieldSeparated && shownDepth === fieldDepth) {
         // REF/HYPERLINK cached result is the display text; other fields' caches are dropped
         const cached = buildRun(
           node,
@@ -5928,7 +5933,7 @@ function extractRuns(
     // a field whose result runs on into the next paragraph (BIBLIOGRAPHY) has no
     // fldChar end here; Word still shows the cached result of this paragraph
     for (const cached of openFieldRuns(fieldCachedRuns, fieldInstr, fieldRunNodes)) pushRun(cached)
-  }
+  } else if (fieldDepth > 0) pushRun(asRead(fieldInstr, fieldRunNodes))
   return mergeRuns(runs)
 }
 

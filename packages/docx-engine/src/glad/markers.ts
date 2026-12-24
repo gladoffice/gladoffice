@@ -35,6 +35,9 @@ function strayFieldRuns(xml: string) {
 }
 
 const countOf = (xml: string, part: string) => xml.split(part).length - 1
+/** `written`, a rewrite of `original`, with the code of a field begun in an earlier paragraph */
+export const withStrayCode = (original: string, written: string) =>
+  withMarkers(written, { starts: strayFieldRuns(original).code.join(''), ends: '' })
 /** the ends of the fields `xml` ends without beginning them, less those it begins only */
 const endsOver = (xml: string) =>
   [...xml.matchAll(FIELD_TOKEN_RE)].reduce(
