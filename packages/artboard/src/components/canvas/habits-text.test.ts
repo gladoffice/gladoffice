@@ -243,22 +243,41 @@ it('Escape out of a text gives the canvas the focus', async () => {
 
 it('typing on a phone with its keyboard open hides the slide strip and the notes', async () => {
   const media = window.matchMedia
-  // 375 by 400 px
   window.matchMedia = ((query: string) => ({
     ...media(query),
-    matches: query.includes('max-width: 639px') || query.includes('max-height'),
+    matches: query.includes('max-width: 639px'),
   })) as never
+  // the keyboard covers the page: the window keeps its height, only what is seen gets lower
+  vi.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(667)
+  const view = Object.assign(new EventTarget(), { height: 667, scale: 1 })
+  vi.stubGlobal('visualViewport', view)
+  const see = (height: number, scale = 1) => {
+    Object.assign(view, { height, scale }).dispatchEvent(new Event('resize'))
+    flushSync()
+  }
   try {
     const { host } = await openEditor([createText({ id: 'text', text: 'Title' })], { kind: 'deck' })
-    const shown = () => ['.add-slide', '[data-notes-pane]'].map((s) => !!host.querySelector(s))
-    expect(shown()).toEqual([true, true])
+    const root = host.querySelector<HTMLElement>('.artboard-root')!
+    const shown = () => [
+      ...['.add-slide', '[data-notes-pane]'].map((s) => !!host.querySelector(s)),
+      root.style.paddingBottom,
+    ]
     editText('text')
-    expect(shown()).toEqual([false, false])
+    expect(shown()).toEqual([true, true, ''])
+    see(367)
+    // the editor ends where the keyboard begins
+    expect(shown()).toEqual([false, false, '300px'])
+    // two fingers that zoom the page are no keyboard
+    see(333.5, 2)
+    expect(shown()).toEqual([true, true, ''])
+    see(367)
     editor.stopTextEdit()
     flushSync()
-    expect(shown()).toEqual([true, true])
+    expect(shown()).toEqual([true, true, ''])
   } finally {
     window.matchMedia = media
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
   }
 })
 

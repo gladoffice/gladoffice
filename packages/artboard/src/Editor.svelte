@@ -7,6 +7,7 @@
   import { ensureDocumentFonts } from './fonts/loader'
   import { setEditorConfig, type EditorConfig } from './components/config'
   import { host } from './components/host.svelte'
+  import { seen } from './components/seen.svelte'
   import { bindShortcuts } from './components/shortcuts'
   import { ui } from './components/uiState.svelte'
   import { bindGeneratedEditToast } from './components/overlays.svelte'
@@ -61,8 +62,8 @@
   /** phone-sized layout: bottom tabs + sheets instead of side rail + drawer */
   const narrow = new MediaQuery('(max-width: 639px)')
   /** a phone's keyboard, or a phone on its side, leaves the slide no room beside the strips */
-  const low = new MediaQuery('(max-height: 560px)')
-  const typing = $derived(low.current && !!editor.editingTextId)
+  const typing = $derived(!!editor.editingTextId && seen.height <= 560)
+  const covered = $derived(editor.editingTextId ? seen.covered : 0)
 
   const kind = $derived(resolveKind(editor.doc))
   $effect(() => (kind === 'site' ? bindGeneratedEditToast(editor) : undefined))
@@ -164,7 +165,11 @@
   data-kind={accentKind}
   style="display: contents"
 >
-  <div bind:this={root} class="artboard-root">
+  <div
+    bind:this={root}
+    class="artboard-root"
+    style:padding-bottom={covered ? `${covered}px` : undefined}
+  >
     <TopBar />
     <ContextToolbar />
     <div class="workspace" bind:clientWidth={rowWidth}>
