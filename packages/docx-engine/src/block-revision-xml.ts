@@ -15,6 +15,8 @@ export interface BlockRevisionMark {
   author: string
   date?: string
   id?: string
+  /** another author's insertion this deletes: both are written */
+  over?: BlockRevisionMark
 }
 
 /** Elements whose children are runs (walked for runs to wrap or unwrap). */
@@ -456,18 +458,21 @@ export function readTableRevision(xml: string): BlockRevision | null {
     const attrs = attrsOfTag(first.xml)
     const author = attrs['w:author'] ?? ''
     if (!rows.every((row) => row.some((c) => isMarkBy(c, kind, author)))) continue
+    const plainXml = editTable(
+      xml,
+      (row) => editChild(row, 'w:trPr', (trPr) => withoutMarks(trPr, kind, author)),
+      (p) => unmarkParagraph(p, kind, author),
+    )
+    const under = kind === 'del' ? readTableRevision(plainXml) : null
     return {
       mark: {
         kind,
         author,
         ...(attrs['w:date'] ? { date: attrs['w:date'] } : {}),
         ...(attrs['w:id'] ? { id: attrs['w:id'] } : {}),
+        ...(under?.mark.kind === 'ins' ? { over: under.mark } : {}),
       },
-      plainXml: editTable(
-        xml,
-        (row) => editChild(row, 'w:trPr', (trPr) => withoutMarks(trPr, kind, author)),
-        (p) => unmarkParagraph(p, kind, author),
-      ),
+      plainXml: under?.mark.kind === 'ins' ? under.plainXml : plainXml,
     }
   }
   return null

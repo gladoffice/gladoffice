@@ -6,6 +6,7 @@ import {
   readParagraphRevision,
   splitSdtShell,
   tableRevisionXml,
+  type BlockRevisionMark,
 } from './block-revision-xml'
 import { assignParaIds, paraIdKeeper } from './para-id'
 import { loadSha256Hex } from './sha256-hex'
@@ -414,7 +415,7 @@ export type SaveBlock = (
   | { kind: 'chart'; chart: NewChart; extentPx?: { w: number; h: number } }
 ) & {
   /** Top-level tracked insertion/deletion wrapper. */
-  revision?: { kind: 'ins' | 'del'; author: string; date?: string; id?: string }
+  revision?: BlockRevisionMark
 }
 
 export interface SaveOptions {
@@ -1726,7 +1727,7 @@ export async function saveDocx(
       const { head, inner, tail } = single ? split : { head: '', inner: xml, tail: '' }
       if (
         !new RegExp(`^<w:${fb.revision.kind}(?:\\s|>)`).test(inner) &&
-        !readParagraphRevision(inner)
+        (fb.revision.over || !readParagraphRevision(inner))
       ) {
         // a revision without an id (a new tracked block) takes a fresh one: ids are unique,
         // also beside the ids the block's runs kept from the model
@@ -1739,12 +1740,16 @@ export async function saveDocx(
           (revision.date ? ` w:date="${escapeXmlAttr(revision.date)}"` : '')
         // a paragraph or table is written Word's way (its runs, paragraph marks and rows
         // marked); other blocks keep the block-level wrapper
+        const marked = (block: string, mark: BlockRevisionMark) =>
+          paragraphRevisionXml(block, mark, nextRevisionId) ??
+          (/^<w:tbl[\s>]/.test(block) ? tableRevisionXml(block, mark, nextRevisionId) : null)
+        const { over } = revision
+        const under = over
+          ? (marked(inner, { ...over, id: over.id ?? nextRevisionId() }) ?? inner)
+          : inner
         xml =
           head +
-          (paragraphRevisionXml(inner, revision, nextRevisionId) ??
-            (/^<w:tbl[\s>]/.test(inner)
-              ? tableRevisionXml(inner, revision, nextRevisionId)
-              : `<w:${revision.kind}${attrs}>${inner}</w:${revision.kind}>`)) +
+          (marked(under, revision) ?? `<w:${revision.kind}${attrs}>${inner}</w:${revision.kind}>`) +
           tail
       }
     }

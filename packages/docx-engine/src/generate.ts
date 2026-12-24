@@ -2971,16 +2971,23 @@ export interface TocEntry {
  * marked dirty so Word recalculates entries and page numbers on open; the
  * static entry texts serve as the visible result until then.
  */
-export function generateTocFieldXml(entries: TocEntry[]): string[] {
+export function generateTocFieldXml(
+  entries: TocEntry[],
+  /** the instruction and the w:tab of the field these lines replace */
+  field?: { instruction: string; tab?: string },
+): string[] {
   if (entries.length === 0) return []
-  let deepest = 1
+  // three levels as Word's own, so that a deeper heading written later is listed too
+  let deepest = 3
   for (const entry of entries) {
     if (entry.level > deepest) deepest = entry.level
   }
   const maxLevel = Math.min(deepest, 9)
+  const instruction = field?.instruction ?? ` TOC \\o "1-${maxLevel}" \\h \\z \\u `
+  const tab = field?.tab ?? '<w:tab w:val="right" w:leader="dot" w:pos="9350"/>'
   const pPr = (level: number) =>
     `<w:pPr><w:pStyle w:val="TOC${Math.min(Math.max(level, 1), 9)}"/>` +
-    '<w:tabs><w:tab w:val="right" w:leader="dot" w:pos="9350"/></w:tabs>' +
+    (tab && `<w:tabs>${tab}</w:tabs>`) +
     '<w:rPr><w:noProof/></w:rPr></w:pPr>'
   const entryRuns = (text: string, pageNo?: number) =>
     `<w:r><w:rPr><w:noProof/></w:rPr><w:t xml:space="preserve">${escapeXmlText(text)}</w:t></w:r>` +
@@ -2988,7 +2995,7 @@ export function generateTocFieldXml(entries: TocEntry[]): string[] {
     (pageNo !== undefined ? `<w:r><w:rPr><w:noProof/></w:rPr><w:t>${pageNo}</w:t></w:r>` : '')
   const begin =
     '<w:r><w:fldChar w:fldCharType="begin" w:dirty="true"/></w:r>' +
-    `<w:r><w:instrText xml:space="preserve"> TOC \\o "1-${maxLevel}" \\h \\z \\u </w:instrText></w:r>` +
+    `<w:r><w:instrText xml:space="preserve">${escapeXmlText(instruction)}</w:instrText></w:r>` +
     '<w:r><w:fldChar w:fldCharType="separate"/></w:r>'
   const end = '<w:r><w:fldChar w:fldCharType="end"/></w:r>'
 
@@ -3377,9 +3384,12 @@ function runFragmentXml(run: Run, insideLink: boolean): string {
   }
   if (run.noteRef) {
     const tag = run.noteRef.kind === 'footnote' ? 'w:footnoteReference' : 'w:endnoteReference'
+    let mark = run.noteRef.mark
+    if (run.del && !run.del.move) mark = mark?.replace(/(<\/?w:)t(?=[\s/>])/g, '$1delText')
     return (
       '<w:r><w:rPr><w:vertAlign w:val="superscript"/></w:rPr>' +
-      `<${tag} w:id="${escapeXmlAttr(run.noteRef.id)}"/></w:r>`
+      `<${tag}${mark === undefined ? '' : ' w:customMarkFollows="1"'}` +
+      ` w:id="${escapeXmlAttr(run.noteRef.id)}"/>${mark ?? ''}</w:r>`
     )
   }
   if (run.refField !== undefined) {
@@ -3495,9 +3505,10 @@ function runFragmentXml(run: Run, insideLink: boolean): string {
   if (run.xeTerm !== undefined) {
     // embedded quotes would break the field instruction syntax; drop them
     const term = run.xeTerm.replace(/"/g, '')
+    const switches = run.xeSwitches ? `${run.xeSwitches} ` : ''
     xml +=
       '<w:r><w:fldChar w:fldCharType="begin"/></w:r>' +
-      `<w:r><w:instrText xml:space="preserve"> XE "${escapeXmlText(term)}" </w:instrText></w:r>` +
+      `<w:r><w:instrText xml:space="preserve"> XE "${escapeXmlText(term)}" ${escapeXmlText(switches)}</w:instrText></w:r>` +
       '<w:r><w:fldChar w:fldCharType="end"/></w:r>'
   }
   return xml

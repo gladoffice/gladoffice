@@ -265,21 +265,17 @@ export function applyRevisionSelection(
 ): { entries: RevisionEntry[] } | { error: string } {
   const picked = selectRevisions(editor.state.doc, sel)
   if ('error' in picked) return picked
-  // rejecting one author's deletion of text another inserted leaves that insertion pending
-  const insertedBy = (e: RevisionEntry) =>
-    editor.state.doc.nodeAt(e.from)?.marks.find((m) => m.type.name === 'ins')?.attrs.author
-  const deletionOnly = (e: RevisionEntry) =>
-    mode === 'reject' && !sel.all && e.kind === 'both' && insertedBy(e) !== e.author
   applyRevisions(
     editor,
     picked.entries.map((e) => ({
       from: e.from,
       to: e.to,
-      kind: deletionOnly(e) ? 'del' : e.kind,
+      kind: e.kind,
       author: e.author,
       ...(e.date ? { date: e.date } : {}),
     })),
     mode,
+    mode === 'reject' && !!sel.all,
   )
   return picked
 }

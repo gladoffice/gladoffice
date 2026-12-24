@@ -13,7 +13,11 @@ is a browser app and cannot reach Zotero's word-processor bridge (owner decision
 
 Table of Contents uses the existing heading collector and generated TOC fields.
 Page numbers are included only when their count matches the heading entries.
-Update Table replaces the matching field region and retains a trailing page break;
+A new field lists at least three heading levels, as Word's does, and more when the document has them.
+Update Table replaces the first table of contents (never a list of figures or tables, a `TOC` field
+with `\c` or `\a`) and retains a trailing page break. The field keeps its own instruction and right tab
+stop, and lists what the instruction names: the heading levels of `\o` and the styles of `\t`
+(for a name the file has no style of, as a localised Word writes it, the headings of that level);
 missing headings or fields show the existing translated messages without mutation.
 Footnote and endnote insertion dispatch their existing callbacks. Citations use the
 engine formatter, and bibliography insertion retains its heading and source order.
@@ -57,6 +61,10 @@ Acceptance criteria:
 - `Docs Svelte References inserts and updates TOC fields with matching page numbers`
 - `Docs Svelte References preserves an original TOC trailing page break on update`
 - `Docs Svelte References reports missing headings TOC sources and index terms`
+- `Update Table passes over a list of figures`, `Update Table keeps the instruction, its levels and the
+tab stop`, `Update Table lists the paragraphs of the styles the instruction names`
+  (`apps/docs/tests/toc-update.test.ts`)
+- `Update Table takes the headings of the level when a named style is not in the file`
 - `References messages go to the status line, not a native alert`
 - `Docs Svelte References inserts notes citations and ordered bibliographies`
 - `Docs Svelte References creates every source type with trimmed unique tags`

@@ -97,6 +97,51 @@ test('Docs Review comments and tracked changes persist through save and reopen',
   expect((await parseDocx(accepted.bytes)).comments.every((comment) => comment.done)).toBe(true)
 })
 
+test('an input method that types over paragraphs while tracking strikes them, and one Undo brings them back', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', "Chrome's protocol composes the text")
+  await fallbackFileApis(page)
+  await page.goto('/')
+  const lines = ['Alpha one', 'Between', 'Beta two']
+  const bodyXml = lines.map((s) => `<w:p><w:r><w:t>${s}</w:t></w:r></w:p>`).join('')
+  await dropFile(page, 'Compose.docx', Buffer.from(await buildDocx({ bodyXml })), MIME)
+  const frame = await editor(page, 'docs')
+  const content = frame.locator('.editor-scroll .tiptap')
+  const paragraphs = content.locator('p')
+  await expect(paragraphs).toHaveText(lines)
+  await openRibbonTab(frame, 'review')
+  const tracking = frame.getByRole('button', { name: 'Track Changes', exact: true })
+  await tracking.click()
+  await expect(tracking).toHaveAttribute('aria-pressed', 'true')
+  await content.click()
+  await page.keyboard.press('ControlOrMeta+Home')
+  for (let i = 0; i < 'Alpha '.length; i++) await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('ControlOrMeta+Shift+End')
+  for (let i = 0; i < ' two'.length; i++) await page.keyboard.press('Shift+ArrowLeft')
+  await expect
+    .poll(() => content.evaluate((el) => el.ownerDocument.getSelection()!.toString()))
+    .toMatch(/^one\s+Between\s+Beta$/)
+
+  const cdp = await page.context().newCDPSession(page)
+  for (const text of ['n', 'ni']) {
+    await cdp.send('Input.imeSetComposition', {
+      text,
+      selectionStart: text.length,
+      selectionEnd: text.length,
+    })
+    await expect(content).toContainText(`Alpha ${text}`)
+  }
+  await cdp.send('Input.insertText', { text: '你' })
+  await expect(content.locator('.doc-ins')).toHaveText(['你'])
+  await expect(paragraphs).toHaveText(['Alpha 你one', 'Between', 'Beta two'])
+  await expect(content.locator('.doc-del').first()).toHaveText('one')
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect(paragraphs).toHaveText(lines)
+  await expect(content.locator('.doc-ins, .doc-del')).toHaveCount(0)
+})
+
 test('a deleted comment comes back with Undo, and stays through save and reopen', async ({
   page,
 }, info) => {

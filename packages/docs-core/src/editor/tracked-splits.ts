@@ -25,6 +25,59 @@ export const NEW_PARAGRAPH = {
   paraMarkIns: null,
 }
 
+/** the range an input method changed in `base`, the document before the composition */
+export interface PendingIme {
+  from: number
+  to: number
+  base: PmNode
+  mapping: Mapping
+}
+
+/** inline content of [from,to) as 1 char per position, else null (not a single textblock, or an
+ *  exotic inline node): lets the end of a composition diff by text */
+export const inlineText = (
+  doc: PmNode,
+  from: number,
+  to: number,
+): { text: string; children: PmNode[] } | null => {
+  if (from >= to) return { text: '', children: [] }
+  const $from = doc.resolve(from)
+  if (!$from.sameParent(doc.resolve(to)) || !$from.parent.isTextblock) return null
+  let ok = true
+  let text = ''
+  const children: PmNode[] = []
+  doc.nodesBetween(from, to, (node, pos) => {
+    if (!node.isInline) return true
+    if (node.isText) {
+      const a = Math.max(from - pos, 0)
+      const b = Math.min(to - pos, node.text!.length)
+      const cut = a > 0 || b < node.text!.length ? node.cut(a, b) : node
+      text += cut.text
+      children.push(cut)
+    } else if (node.isLeaf && node.nodeSize === 1) {
+      text += '￼'
+      children.push(node)
+    } else ok = false
+    return false
+  })
+  return ok ? { text, children } : null
+}
+
+/**
+ * A composition over several paragraphs as one typed replacement in the document before it, so
+ * that it is recorded like one; null: inside one paragraph, whose text is compared instead.
+ */
+export function composedStep(pending: PendingIme, doc: PmNode): TrackedStep | null {
+  const { from, to, base, mapping } = pending
+  const back = mapping.invert()
+  const [start, end] = [back.map(from, -1), back.map(to, 1)]
+  if (inlineText(base, start, end)) return null
+  const step = new ReplaceStep(start, end, doc.slice(from, to))
+  // the positions after it must be the document's own
+  const size = step.apply(base).doc?.content.size
+  return size === doc.content.size ? { step, docBefore: base } : null
+}
+
 const isParagraph = (node: PmNode | null | undefined): node is PmNode =>
   !!node && PARAGRAPH_NODE_TYPES.has(node.type.name)
 
@@ -139,6 +192,18 @@ export function placesOf(old: PmNode, from: number, to: number, doc: PmNode, map
 export const ownBlock = (node: PmNode, author: string) =>
   node.attrs.blockRevision?.kind === 'ins' && node.attrs.blockRevision.author === author
 
+/** The block tracked as deleted. Another's pending insertion stays pending under it (`over`), so
+ *  that rejecting the deletion does not accept the block; a deletion stays its author's. */
+export const deletedBlock = (node: PmNode, author: string, date: string) => {
+  const held = node.attrs.blockRevision
+  const revision = { kind: 'del', author, date, ...(held?.kind === 'ins' ? { over: held } : {}) }
+  return node.type.create(
+    { ...node.attrs, blockRevision: held?.kind === 'del' ? held : revision },
+    node.content,
+    node.marks,
+  )
+}
+
 /**
  * Put back what a deletion over paragraphs took, at the join `at`: the paragraphs stand apart
  * again, their text struck, those between them deleted blocks. A paragraph made since the file
@@ -193,13 +258,9 @@ export function restoreJoin(
     return insert([...strike(first.content), ...strike(last.content)])
   }
   const struck = (node: PmNode) => node.copy(Fragment.from(strike(node.content)))
-  const deleted = (node: PmNode) =>
-    node.type.create(
-      { ...node.attrs, blockRevision: node.attrs.blockRevision ?? { kind: 'del', author, date } },
-      node.content,
-      node.marks,
-    )
-  const middle = topLevel ? between.map(deleted) : nodes.slice(1, -1).map(struck)
+  const middle = topLevel
+    ? between.map((node) => deletedBlock(node, author, date))
+    : nodes.slice(1, -1).map(struck)
   const back = [struck(first), ...middle, struck(last)]
   // a cell cannot save a deleted paragraph; its paragraphs join when no text goes with them
   if (!topLevel && back.every((node) => !node.content.size)) return null
