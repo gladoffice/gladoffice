@@ -322,6 +322,8 @@ the ones it made or replaced in the session, such as the drawing of a line delet
 rewrite also takes out what still refers to deleted content:
 
 - **A deleted note** goes with its pop-up window (Acrobat writes one for each note), whose `/Parent` would keep it.
+- **A changed note** has its formatted copy of the text (`/RC`, which Acrobat writes and shows) written anew from the new words, and
+  its drawing made again (review, 2026-12-24).
 - **A deleted page or picture**: the `/Alt`, `/ActualText`, `/E` and `/T` of its structure elements, and
   what shared resources name and nothing draws (`dropUndrawn`, below).
 - **A page edited in the text editor**: its thumbnail and `/PieceInfo` (a program's private copy of the page), and the `/ActualText`, `/E` and `/T` of its elements,

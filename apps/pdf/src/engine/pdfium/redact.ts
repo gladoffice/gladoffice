@@ -275,9 +275,9 @@ function removeSensitiveAnnotations(
         const remove =
           (regions.get(p) ?? []).some((r) => intersects(r, readAnnotRect(doc, a))) ||
           held.test(texts.join('\n'));
-        const silent = subtype === ANNOT.POPUP || subtype === ANNOT.LINK;
         // never the redacted words themselves
-        const told = silent ? '' : name && !held.test(name) ? name : p + 1;
+        const named = name && !held.test(name) ? name : p + 1;
+        const told = subtype === ANNOT.POPUP || subtype === ANNOT.LINK ? '' : named;
         records.push({ page: p, index: i, told, own, ties, remove });
       } finally {
         m.FPDFPage_CloseAnnot(a);
@@ -466,10 +466,9 @@ export async function rasterizePage(
   const scale = ocrScale(info.width, info.height, dpi);
   const drawn = renderPage(doc, pageIndex, { scale, annotations: false, forms: false });
   const { width, height } = drawn;
+  const rgba = new Uint8Array(drawn.data.buffer);
   // without a browser the command line's encoder fails
-  const jpeg = await encodeJpeg?.(new Uint8Array(drawn.data.buffer), width, height, 85).catch(
-    () => null,
-  );
+  const jpeg = await encodeJpeg?.(rgba, width, height, 85).catch(() => null);
   const page = doc.page(pageIndex);
   for (let i = m.FPDFPage_CountObjects(page) - 1; i >= 0; i--) {
     const obj = m.FPDFPage_GetObject(page, i);
