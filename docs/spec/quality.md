@@ -1629,18 +1629,27 @@ load`). The shell loads it on first use (the image editor's
   **A stored copy is not copied once more** (2026-12-24, `packages/platform/src/platform.ts`): a
   copy of half an hour of sound (345 MB) holds the page for about 0.4 s. Bytes just read from disk
   and IndexedDB's own clone belong to nobody else, so opening, reading a stored or recovery copy
-  and exporting hand them on, and a save makes one snapshot. IndexedDB's own clone
-  held the page for about 1 s at that size to store and 0.7 s to read, so more than 8 MiB of bytes
-  is stored and read in parts of 8 MiB, each in its own task (`packages/platform/src/storage.ts`):
+  and exporting hand them on, and a save makes one snapshot at most. IndexedDB's own clone
+  held the page for about 1 s at that size to store and 0.7 s to read, so more than 4 MiB of bytes
+  is stored and read in parts of 4 MiB, each in its own task (`packages/platform/src/storage.ts`):
   the value holds `{ parts: length }` in place of its bytes, and the parts lie in the same store
   under the array keys `[key, offset]`, which no list of keys or values shows. All of it is one
   transaction, so a page closed half-way keeps the older copy whole. Values stored before are read
   as they are; the database's version is the same, but an older build cannot read a copy in parts.
-  Acceptance: `stores and reads a large file in parts, one short task each, as one value`, `a
-large file whose buffer is given away while it is stored is not stored`
-  (`packages/platform/tests/storage.test.ts`), `a file over 8 MiB is stored in parts and opens
+  Reading goes by each part's own length, so the size may change.
+  Storing copies each part, so a save and a recovery copy of more than 4 MiB make no snapshot
+  either: whoever hands such a file over leaves its bytes unchanged (an editor's capture is a new
+  array or the opened file's own), and a buffer given away meanwhile stores nothing. A stored
+  recovery copy is compared with the saved file part by part too. For 350 MB the snapshot held
+  the page for 0.3 to 0.5 s and the comparison for 0.2 to 0.4 s; a part takes 30 to 50 ms on a
+  busy machine, below the 100 ms that a task may take here.
+  Acceptance: `stores and reads a large file in parts, one short task each, as one value`, `reads
+a file stored in parts of another size`, `a large file whose buffer is given away while it is
+stored is not stored`, `a large recovery copy is compared part by part, and only an equal one is
+removed` (`packages/platform/tests/storage.test.ts`), `a file over 4 MiB is stored in parts and opens
 whole after a restart` (`e2e/web/recent-files.spec.ts`), `opens and reads a file without one more copy of
-its bytes`, `a save makes one snapshot of the bytes` (`packages/platform/tests/platform.test.ts`).
+its bytes`, `a save makes one snapshot of the bytes`, `a file over 4 MiB is saved and
+kept for recovery without a copy of its bytes` (`packages/platform/tests/platform.test.ts`).
 
 The work is the same code the page ran: the same bytes, the same document, the same
 errors. A worker's error comes back with its name and message, so the user sees the same

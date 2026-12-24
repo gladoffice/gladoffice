@@ -15,8 +15,9 @@ export function equalFileContent(left: OfficeFile | undefined, right: OfficeFile
 /**
  * More bytes are stored and read in parts of this size, a task each: IndexedDB clones a value on
  * the page, which half an hour of sound held for 1 to 2.6 s (docs/spec/quality.md, A stored copy).
+ * Reading goes by each part's own length, so this may change.
  */
-const PART = 8 * 1024 * 1024
+export const PART = 4 * 1024 * 1024
 /** where `key`'s parts are; an array sorts after every string, so `names` leaves them out */
 const partsOf = (key: string) => IDBKeyRange.bound([key], [key, []])
 const names = () => IDBKeyRange.upperBound([], true)
@@ -53,6 +54,29 @@ function put(store: IDBObjectStore, value: unknown, key: string): void {
   next(0)
 }
 
+/** how many bytes `value` has in parts; undefined when it holds its bytes itself */
+const inParts = (value: unknown): number | undefined =>
+  (bytesIn(value as Holder) as { parts?: number } | undefined)?.parts
+
+/** hands `take` each part of `key`, a task each, until it answers false; `done` follows the last */
+function eachPart(
+  store: IDBObjectStore,
+  key: string,
+  length: number,
+  take: (part: Uint8Array, at: number) => boolean | void,
+  done: () => void,
+): void {
+  const next = (at: number) => {
+    if (at >= length) return done()
+    const request = store.get([key, at])
+    request.onsuccess = () => {
+      const part = request.result as Uint8Array
+      if (take(part, at) !== false) next(at + part.length)
+    }
+  }
+  next(0)
+}
+
 /** hands `done` the stored `value` of `key` with its parts put together */
 function whole(
   store: IDBObjectStore,
@@ -60,19 +84,37 @@ function whole(
   value: unknown,
   done: (value: unknown) => void,
 ): void {
-  const length = (bytesIn(value as Holder) as { parts?: unknown } | undefined)?.parts
-  if (typeof length !== 'number') return done(value)
+  const length = inParts(value)
+  if (length === undefined) return done(value)
   const bytes = new Uint8Array(length)
-  const next = (at: number) => {
-    if (at >= bytes.length)
-      return done((value as { bare?: true }).bare ? bytes : withBytes(value as Holder, bytes))
-    const request = store.get([key, at])
-    request.onsuccess = () => {
-      bytes.set(request.result as Uint8Array, at)
-      next(at + PART)
-    }
-  }
-  next(0)
+  eachPart(
+    store,
+    key,
+    length,
+    (part, at) => bytes.set(part, at),
+    () => done((value as { bare?: true }).bare ? bytes : withBytes(value as Holder, bytes)),
+  )
+}
+
+/** remove the stored `file` of `key` if it equals `other`; parts are compared a task each */
+function removeEqual(
+  store: IDBObjectStore,
+  key: string,
+  file: OfficeFile | undefined,
+  other: OfficeFile,
+): void {
+  const { bytes } = other
+  const length = inParts(file)
+  if (length === undefined) {
+    if (equalFileContent(file, other)) remove(store, key)
+  } else if (length === bytes.length && equalFileContent({ ...file!, bytes }, other))
+    eachPart(
+      store,
+      key,
+      length,
+      (part, at) => sameBytes(part, bytes.subarray(at, at + part.length)),
+      () => remove(store, key),
+    )
 }
 
 const remove = (store: IDBObjectStore, key: string) => {
@@ -300,11 +342,7 @@ function apply(tx: IDBTransaction, mutations: StorageMutation[]): void {
     const store = tx.objectStore(entry.store)
     if (entry.delete && entry.ifFileEquals) {
       const request = store.get(entry.key)
-      request.onsuccess = () =>
-        whole(store, entry.key, request.result, (file) => {
-          if (equalFileContent(file as OfficeFile | undefined, entry.ifFileEquals!))
-            remove(store, entry.key)
-        })
+      request.onsuccess = () => removeEqual(store, entry.key, request.result, entry.ifFileEquals!)
     } else if (entry.delete) remove(store, entry.key)
     else put(store, entry.value, entry.key)
   }

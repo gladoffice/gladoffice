@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { downloadFile, inputFiles, mimeTypeForName, pickerTypes } from './browser'
 import { awayMutations, forgetMutations, keepMutations, recentFiles } from './recent-files'
-import { equalFileContent, IndexedDbStorage } from './storage'
+import { equalFileContent, IndexedDbStorage, PART } from './storage'
 import { sameBytes } from './same-bytes'
 import { isTextFile } from './text'
 import { isDirectoryHandle, type DirectoryHandleLike } from './directory-handle'
@@ -86,6 +86,10 @@ export class SavePersistenceError extends PlatformError {
 /** A snapshot: later changes to the file's own bytes do not reach it. */
 export const copyOfficeFile = (file: OfficeFile): OfficeFile =>
   officeFile(file, (bytes) => new Uint8Array(bytes))
+
+/** The same to store or save; large bytes stay the caller's, who leaves them unchanged (`PART`). */
+const heldFile = (file: OfficeFile): OfficeFile =>
+  file.bytes?.length > PART ? officeFile(file) : copyOfficeFile(file)
 
 /**
  * The file's known fields, checked, with its bytes as they are. For bytes nothing else holds
@@ -891,7 +895,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       },
       save(file, saveOptions = {}) {
         // Snapshot immediately, before the caller can mutate a view into engine-owned memory.
-        const snapshot = copyOfficeFile(file)
+        const snapshot = heldFile(file)
         const previous = saves.get(file.id)
         const run = () => visible('Save file', () => saveFile(snapshot, saveOptions))
         const pending = previous ? previous.then(run, run) : run()
@@ -936,7 +940,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     },
     autosave: {
       put(file) {
-        const snapshot = copyOfficeFile(file)
+        const snapshot = heldFile(file)
         return visible('Autosave document', () =>
           storage.write([{ store: 'autosaves', key: snapshot.id, value: snapshot }]),
         )

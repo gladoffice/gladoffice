@@ -168,7 +168,7 @@ test('over 1 GB the oldest copies go, and their files open from disk', async ({
   await expect.poll(() => storedCopies(page)).toContain('old.txt')
 })
 
-test('a file over 8 MiB is stored in parts and opens whole after a restart', async ({ page }) => {
+test('a file over 4 MiB is stored in parts and opens whole after a restart', async ({ page }) => {
   await page.goto('/')
   const line = `${'0123456789'.repeat(10)}\n`
   const text = `${line.repeat(90_000)}the last line`
@@ -190,7 +190,8 @@ test('a file over 8 MiB is stored in parts and opens whole after a restart', asy
           }
         }),
     )
-  await expect.poll(stored).toEqual([8 * 1024 ** 2, text.length - 8 * 1024 ** 2])
+  const part = 4 * 1024 ** 2
+  await expect.poll(stored).toEqual([part, part, text.length - 2 * part])
   await page.reload()
   await page.getByRole('button', { name: 'GladOffice home' }).click()
   await expect(page.locator('.recent-file-name')).toHaveText(['long.txt'])
