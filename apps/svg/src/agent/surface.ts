@@ -208,21 +208,6 @@ export function createSvgAgentSurface(
     }
   }
 
-  /** The selection, keyframe selection, node editing and playhead, where they still exist. */
-  function keepViewState(project: Project): void {
-    const { selection: chosen, timeline, nodeEdit, playback } = editor
-    const layers = chosen.selectedIds.filter((id) => project.nodes[id])
-    if (layers.length !== chosen.selectedIds.length) chosen.selectedIds = layers
-    if (chosen.selectedBoneId !== null && !project.bones?.[chosen.selectedBoneId])
-      chosen.selectedBoneId = null
-    const keys = new Set(project.tracks.flatMap((track) => track.keyframes.map((key) => key.id)))
-    const keptKeys = timeline.selectedKeyframeIds.filter((id) => keys.has(id))
-    if (keptKeys.length !== timeline.selectedKeyframeIds.length) timeline.selectKeyframes(keptKeys)
-    const anchors = nodeEdit.selected.filter((ref) => project.nodes[ref.nodeId]?.type === 'path')
-    if (anchors.length !== nodeEdit.selected.length) nodeEdit.select(anchors)
-    if (playback.currentTime > project.duration) playback.seek(project.duration)
-  }
-
   /**
    * The batch with each attached picture of an addImage and Lottie file of an importLottie put
    * in as its data URL (svg-editor.md, AI: shapes, Assets), or the failure naming the op whose
@@ -327,7 +312,7 @@ export function createSvgAgentSurface(
         summary: said('agent.unchanged'),
       }
     step(run)(() => editor.document.execute(AgentBatchCommand(base, result.project)))
-    keepViewState(result.project)
+    editor.keepViewState()
     const checks = newChecks(base, result.project)
     return {
       mutated: true,
@@ -379,7 +364,6 @@ export function createSvgAgentSurface(
       if (!chained || document.historyRevision !== steps.at(-1)!.after) return 'not-latest'
       for (let i = 0; i < steps.length; i++) document.undo()
       runs.delete(runId)
-      keepViewState(document.project)
       return 'undone'
     },
   })
