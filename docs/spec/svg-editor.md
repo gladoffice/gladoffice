@@ -1988,6 +1988,7 @@ its own tab`, `an .ai dropped on Home opens in SVG Vector`.
   `a font written inside the resources is outlined as one with a number of its own`,
   `a full-width comma of a Unicode-coded font has its label`,
   `the copy by code holds no pictures`,
+  `a page over the object budget keeps the text before the limit, pictures or not`,
   `text used as a clip is noted on what it would have cut`,
   `a soft-masked picture under a slanted clip keeps its pixels`,
   `a radial gradient that ends at a point or starts at a circle keeps its colours`,

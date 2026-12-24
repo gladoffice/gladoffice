@@ -322,6 +322,18 @@ describe('text', () => {
     expect(reading!.byCode!.length).toBeLessThan(50_000)
   })
 
+  it('a page over the object budget keeps the text before the limit, pictures or not', async () => {
+    const picture = ({ doc, put }: Kit) => {
+      const image = { Type: 'XObject', Subtype: 'Image', Width: 1, Height: 1, BitsPerComponent: 8 }
+      const dict = { ...image, ColorSpace: 'DeviceGray' }
+      put('XObject', 'Im', doc.context.register(doc.context.stream('x', dict as never)))
+    }
+    const text = 'BT /F1 20 Tf 10 40 Td (A) Tj ET '
+    const page = await draw(text + '/Im Do '.repeat(3) + text, picture, { budget: { objects: 3 } })
+    expect(outline(page)).toBeDefined()
+    expect(page.warnings).toEqual(['budget'])
+  })
+
   it('text used as a clip is noted on what it would have cut', async () => {
     const page = await draw('q BT /F1 60 Tf 7 Tr 10 20 Td (HI) Tj ET 1 0 0 rg 0 0 99 90 re f Q')
     expect(page.svg).toContain('fill="#ff0000"')

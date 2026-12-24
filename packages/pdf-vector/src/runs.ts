@@ -31,12 +31,11 @@ export interface Run {
   text: string | null
 }
 
-/** The page's text objects, those in forms too, in drawing order. */
+/** The page's first `max` text objects, those in forms too, in drawing order. */
 function textObjects(m: VectorPdfium, page: number, max: number): number[] {
   const found: number[] = []
-  let left = max
   const walk = (count: number, get: (index: number) => number, depth: number) => {
-    for (let i = 0; i < count && left-- > 0; i++) {
+    for (let i = 0; i < count && found.length < max; i++) {
       const obj = get(i)
       const type = m._FPDFPageObj_GetType(obj)
       if (type === PAGEOBJ_TEXT) found.push(obj)
