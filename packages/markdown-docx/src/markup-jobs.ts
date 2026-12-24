@@ -29,7 +29,7 @@ export async function runMarkupJob(request: MarkupRequest): Promise<MarkdownRead
   if (request.op === 'tiptap') {
     // What `parseMarkdown` does, in two steps: its editor's Markdown extension parses the
     // text when it is created, and keeps the result only when it has blocks.
-    const { sourceOf, withEditor } = await import('./editor')
+    const { withEditor } = await import('./editor')
     const blank: JSONContent = { type: 'doc', content: [{ type: 'paragraph' }] }
     const parsed = await withEditor(blank, 'html', (editor) => {
       const manager = (editor as unknown as { markdown: TiptapMarkdown }).markdown
@@ -47,8 +47,7 @@ export async function runMarkupJob(request: MarkupRequest): Promise<MarkdownRead
       return manager.parse(request.markdown)
     })
     if (!parsed.content?.length) return null
-    const source = sourceOf(parsed)
-    return withEditor(parsed, 'html', (editor) => ({ ...editor.getJSON(), source }))
+    return withEditor(parsed, 'html', (editor) => ({ ...editor.getJSON(), source: parsed }))
   }
   // A fresh instance: Tiptap registers its tokenizers on the shared `marked`.
   const [{ Marked }, { mathTokenizers }] = await Promise.all([

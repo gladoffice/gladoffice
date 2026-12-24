@@ -1,11 +1,24 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice. Moved from index.ts, so the Markdown parse worker
 // (markup-worker.ts) loads the editor without the Word exporter.
-import type { Editor as TiptapEditor, JSONContent, MarkdownToken, MarkdownTokenizer } from '@tiptap/core'
+import type {
+  Editor as TiptapEditor,
+  JSONContent,
+  MarkdownToken,
+  MarkdownTokenizer,
+} from '@tiptap/core'
 import type { marked } from 'marked'
 import { holdsEscapedPipe, matchHtmlCode, writtenHtmlCode } from './html-code'
 import { writeAddresses } from './markdown-address'
-import { keepSource, sourceOf, withSource, writeBlocks, type SourceBlock } from './source-blocks'
+import {
+  definitionsOf,
+  keepSource,
+  seen,
+  withSource,
+  writeBlocks,
+  writeProven,
+  type SourceBlock,
+} from './source-blocks'
 import {
   decodeAttr,
   decodeReferences,
@@ -21,8 +34,6 @@ import {
   matchInlineMath,
   strictInlineMathStart,
 } from './math-syntax'
-
-export { sourceOf }
 
 type MarkWriter = (type: string, mark?: { attrs?: JSONContent['attrs'] }, mode?: string) => string
 
@@ -161,7 +172,12 @@ async function modules() {
         let read: JSONContent[][] = []
         let whole: string | undefined
         const parse = manager.parse.bind(manager)
-        manager.parse = (markdown) => parse((whole = markdown))
+        let definitions: string[] = []
+        manager.parse = (markdown) => {
+          definitions = []
+          const document = parse((whole = markdown))
+          return { ...document, definitions, reads: document.content!.map((node) => seen([node])) }
+        }
         const parseTokens = manager.parseTokens.bind(manager)
         manager.parseTokens = (tokens, ...rest) => {
           const [outer, text] = [read, whole ?? tokens.map((token) => token.raw).join('')]
@@ -169,6 +185,7 @@ async function modules() {
           whole = undefined
           const nodes = parseTokens(tokens, ...rest)
           keepSource(nodes, read, tokens, text)
+          definitions.push(...definitionsOf(tokens, text))
           read = outer
           return nodes
         }
@@ -378,9 +395,11 @@ export async function withEditor<T>(
 /** The editor's document as Markdown, with the source of what is still as it was read in `was`. */
 export const writtenMarkdown = (editor: TiptapEditor, was?: SourceBlock): string => {
   const manager = editor.markdown!
+  const leaf = (node: JSONContent) => manager.renderNodeToMarkdown(node)
+  if (!was) return writeBlocks(editor.getJSON(), undefined, leaf)
   // cut into nodes as the editor cuts the document
-  const read = was && withSource(editor.schema.nodeFromJSON(was).toJSON(), sourceOf(was))
-  return writeBlocks(editor.getJSON(), read, (node) => manager.renderNodeToMarkdown(node))
+  const read = withSource(editor.schema.nodeFromJSON(was).toJSON(), was)
+  return writeProven(editor.getJSON(), read, leaf, (text) => manager.parse(text))
 }
 
 /** Shared Markdown syntax tree for browser editors that preserve format metadata. */

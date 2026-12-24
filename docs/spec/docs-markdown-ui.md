@@ -72,27 +72,32 @@ A save writes the file's own text of every block that is still what was read, an
 blocks anew, so one changed word changes one line or one paragraph.
 
 - **What is remembered.** The parse notes on each block its text in the file (`raw`) and what
-  follows it up to the next block (`gap`: blank lines and link definitions). The text is cut by
-  position, not searched for, and the pieces join up to the file exactly; where they do not, no
-  block has a source and the file is written anew. `MarkdownSource.read`
-  holds the document as it was read, as the serializer's tree, with these texts; the items of a list
-  and the blocks of a quote have theirs too. It stays beside the document, never in it: undo, copy
-  and paste, split, join, the assistant and the recovery copy have nothing to keep up, and no
-  `.docx`, HTML or clipboard can hold it.
-- **What is unchanged.** At a save the edited document's tree is compared with the one read, by what
-  the writer makes of each block without its source, so no change a file can show is missed. Blocks equal as data are not written for this. An equal block is written as its source wherever it stands now, a copy too; any
-  other block takes the place of the block of its kind that is missing there. A changed list, item,
-  quote or table is compared in the same way inside, so only the item, inner block or table row that
-  changed is written anew, with the list's own markers and spacing, the table's alignment and the
-  code's own fence. Both halves of a list or quote that was split are compared with it, and indents
-  made of tabs stay tabs.
+  follows it up to the next block (`gap`: blank lines and link definitions), cut by position.
+  `MarkdownSource.read` holds the document as it was read, as the serializer's tree, with these
+  texts, what each top-level block reads as, and the link definitions; the items of a list and the
+  blocks of a quote have their texts too. It stays beside the document, never in it: undo, copy and
+  paste, split, join, the assistant and the recovery copy have nothing to keep up, and no `.docx`,
+  HTML or clipboard can hold it.
+- **What is unchanged.** At a save the edited document's tree is compared with the one read, as data.
+  An equal block is written as its source wherever it stands now, a copy too; any other block takes
+  the place of the block of its kind that is missing there. A changed list, item, quote or table is
+  compared in the same way inside, so only the item, inner block or table row that changed is
+  written anew, with the list's own markers and spacing, the table's alignment and the code's own
+  fence. Both halves of a list or quote that was split are compared with it. Indents made of tabs
+  stay in the items that did not change.
 - **Between blocks.** Two blocks that followed each other in the file keep what stood between them;
   any others get a blank line. Definitions that stood between two blocks stay there when a block is
   added or deleted beside them, and those whose place is gone go to the end of the file. A
   definition is dropped only with the last `[label]` that used it: one that had none, such as the
   comment `[//]: # (…)`, is kept.
-- **Where a source would read otherwise** in its new place (an indent under a list, a fence that only
-  the end of the file closes, an item whose number moved), the block is written anew.
+- **A source is a proposal; the save proves it.** marked rebuilds the text of some blocks, so a cut
+  can be wrong, and a source can read otherwise in a new place (an indent under a list, a fence that
+  only the end of the file closes). The text with the sources is therefore parsed again: each
+  unchanged block must read as it did when the file was opened, each changed one as its own text
+  written without sources reads, and each definition must be there once. Empty paragraphs and the
+  seam of two neighbouring lists do not count. If it does not prove right, the sources inside of
+  lists and quotes are given up, and then all of them: the document is written whole, with the
+  definitions at its end. A document that was not changed is the file's own text and needs no proof.
 - A document the texts do not fit (another number of blocks than were read) is written anew as a
   whole, as is one that never was a Markdown file (HTML, e-books, a Word document's Save As).
   A file that mixes line ends is saved with its first kind once it is edited.

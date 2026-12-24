@@ -150,12 +150,12 @@ describe('the source text of blocks', () => {
     )
     // a definition goes with the last link to it
     expect(await edited(file, (blocks) => blocks.pop())).toBe('# A\ntext\n* a\n* b\n')
-    // under a list, an indent would belong to its last item
+    // under a list, an indent would belong to its last item: the file is written whole
     expect(
       await edited('  a\n\n- b\n\nc\n\n    d\n', (b) =>
         b.push(...b.splice(0, 1), b.splice(1, 1)[0]!),
       ),
-    ).toBe('- b\n\n```\nd\n```\n\n  a\n\nc\n')
+    ).toBe('- b\n\n```\nd\n```\n\n&#32; a\n\nc\n')
   })
 
   it('every attribute and mark a file can show is saved when it changes', async () => {
@@ -222,16 +222,35 @@ describe('the source text of blocks', () => {
     expect(await edited('b\n\na [r]\n\n[r]: x\n', (blocks) => blocks.pop())).toBe('b\n')
   })
 
-  it('a list indented with tabs keeps them', async () => {
-    const file = '- a\n\t- b\n\t\t- c\n\t\t- d\n\n\t  more\n-\te\n\n\tf\n\n1. g\n\t- h\n\t- i\n'
-    for (const word of ['a', 'b', 'c', 'more', 'e', 'f', 'g', 'i'])
-      expect(await edited(file, (blocks) => change(blocks, word, 'X')), word).toBe(
-        file.replace(word, 'X'),
-      )
-    const nested = (blocks: JSONContent[]) => blocks[0]!.content![0]!.content![1]!.content!
-    const item = { type: 'listItem', content: [paragraph('new')] }
-    expect(await edited('- a\n\t- b\n', (blocks) => nested(blocks).push(item))).toBe(
-      '- a\n\t- b\n\t- new\n',
+  it('tabs stay in the items and code that did not change', async () => {
+    const file = '- __a__\n\t- b\n-\t__e__\n\n\tf\n\n1. __g__\n\t- h\n'
+    expect(await edited(file, (blocks) => change(blocks, 'f', 'X'))).toBe(
+      '- __a__\n\t- b\n- __e__\n\n  X\n\n1. __g__\n\t- h\n',
+    )
+    const code = '```yaml\nx:\n\tone: 1\n\ttwo: 2\n```\n'
+    expect(await edited(code, (blocks) => change(blocks, '\tone', '    one'))).toBe(
+      code.replace('\tone', '    one'),
+    )
+  })
+
+  it('a list that marked reads into the quote before it is not joined to its text', async () => {
+    const list = '1. Do a\n> Note: careful\n2. Do b\n'
+    expect(await edited(list, (blocks) => change(blocks, 'careful', 'be careful'))).toBe(
+      '1. Do a\n> Note: be careful\n>\n> 2. Do b\n',
+    )
+    const quote = '> quoted\n2. item\n3. item b\n'
+    expect(await edited(quote, (blocks) => change(blocks, 'quoted', 'Xquoted'))).toBe(
+      '> Xquoted\n>\n> 2. item\n> 3. item b\n',
+    )
+  })
+
+  it('where no source proves right the file is written whole, with its definitions once', async () => {
+    const was = await read('__A__\n\n[//]: # (one)\n\nB [r]\n\n[//]: # (two)\n[r]: x\n')
+    const document = JSON.parse(JSON.stringify(was)) as JSONContent
+    change(document.content!, 'B', 'C')
+    was.content![0]!.raw = '__A'
+    expect(await serializeMarkdown(document, was)).toBe(
+      '**A**\n\nC [r](x)\n\n[//]: # (one)\n[//]: # (two)\n[r]: x\n',
     )
   })
 
@@ -259,7 +278,7 @@ describe('the source text of blocks', () => {
     expect(await edited('0. a\n1. b\n', insert)).toBe('0. a\n1. new\n2. b\n')
   })
 
-  it('any edits of a file read back as what was edited', async () => {
+  it('any edits of a file read back as what was edited, wherever its cuts are', async () => {
     let seed = 20261224
     const next = (n: number) => (seed = (seed * 48271) % 2147483647) % n
     const texts = ['new', '- x', '1. y', '[ ] z', '    w', '===', '| p |', '[ref]', 'a\nb', '```']
@@ -317,14 +336,31 @@ describe('the source text of blocks', () => {
     const files = [
       FILE,
       'a\n- b\n- c\n# d\ne\n> f\n\n1. g\n\n   h\n\n       i\n2. j\n\nk [ref]\n\n[ref]: l',
+      '# a\n\n[//]: # (kept)\n\n* __b__\n* c\n\n  > d\n  > e\n\n[//]: # (kept too)\n\nf\n',
     ]
     const inputs = await Promise.all(files.map(read))
+    // one cut between two blocks a few letters too early
+    function move({ content = [] }: SourceBlock): void {
+      const at = next(content.length)
+      const [block, after] = [content[at], content[at + 1]]
+      if (block?.content?.[0]?.raw !== undefined && (!after || next(2))) return move(block)
+      if (!after) return
+      const text = block!.raw! + block!.gap!
+      const to = Math.max(text.length - 1 - next(4), 0)
+      block!.raw = text.slice(0, to)
+      block!.gap = ''
+      after.raw = text.slice(to) + after.raw
+    }
     const saves: [SourceBlock, string][] = []
-    for (let i = 0; i < 300; i++) {
-      const document = JSON.parse(JSON.stringify(inputs[i % files.length])) as JSONContent
+    for (let i = 0; i < 600; i++) {
+      const was = JSON.parse(JSON.stringify(inputs[i % files.length])) as SourceBlock
+      const document = JSON.parse(JSON.stringify(was)) as JSONContent
       for (let edits = 1 + next(4); edits > 0; edits--) edit(document)
+      if (i % 2) move(was)
       await withEditor(document, 'html', (editor) => {
-        const saved = writtenMarkdown(editor, inputs[i % files.length])
+        const saved = writtenMarkdown(editor, was)
+        const comments = saved.match(/^\[\/\/\]: # \(kept(?: too)?\)$/gm)
+        expect(comments ?? [], saved).toHaveLength(i % files.length === 2 ? 2 : 0)
         const [again, wanted] = [editor.markdown!.parse(saved), editor.getJSON()]
         expect(shape(again), saved).toEqual(shape(wanted))
         saves.push([wanted, saved])
