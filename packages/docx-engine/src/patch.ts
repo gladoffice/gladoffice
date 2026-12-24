@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import JSZip from 'jszip'
-import { pictureLinkToken, resolvePictureLinkTokens, withPictureLink } from './link-fields'
+import {
+  applyLinkFieldEdits,
+  pictureLinkToken,
+  resolvePictureLinkTokens,
+  withPictureLink,
+} from './link-fields'
 import { bindUnboundPrefixes, ignorePrefix, rootNamespaces } from './xml-namespaces'
 import { maxDrawingId, regroupDrawings, type DrawingGroup } from './group-drawings'
 import {
@@ -156,6 +161,7 @@ import { escapeXmlAttr, escapeXmlText } from './xml-utils'
 import {
   buildContentControlXml,
   nextContentControlId,
+  splitContentControlHalves,
   type ContentControlSpec,
 } from './content-control'
 import {
@@ -171,6 +177,7 @@ import {
   paragraphPermMarkers,
   restoreParagraphPermMarkers,
 } from './perm-ranges'
+import { restoreLostInlineControls } from './inline-sdt-restore'
 import { saveMathPr, type MathPrEdit } from './math-pr'
 
 /**
@@ -1006,6 +1013,7 @@ export async function saveDocx(
   const { documentXml, originalBytes, bodyContentStart, bodyContentEnd } = parsed.internal
   const { elements, opaqueRegions } = parsed.extras
   const scrubPersonalInfo = options.removePersonalInfo ?? parsed.removePersonalInfo ?? false
+  const scrubDates = parsed.removeDateAndTime ?? false
 
   const visibleOriginalOrder = parsed.blocks.filter((b) => !b.hidden).map((b) => b.docxIndex)
   const isUnchanged =
@@ -1159,12 +1167,14 @@ export async function saveDocx(
   )
   const styleUpserts = [...(options.styleUpserts ?? []), ...headingUpserts, ...hfUpserts]
 
-  // Pre-rendered xml blocks (a rebuilt table's model xml) carry bookmark ids an
-  // editor-side allocator minted above the original document's: seed past those
-  // too, or a generated paragraph's bookmark would collide with one of them.
+  // A rebuilt table or pasted numbering field can already own bookmark IDs
+  // above the original document's. Reserve them before generating new bookmarks.
   const preRenderedXml = finalBlocks
-    .filter((b) => b.kind === 'xml')
-    .map((b) => b.xml)
+    .flatMap((b) => {
+      if (b.kind === 'xml') return b.xml
+      if (b.kind === 'generated') return b.block.runs.flatMap((r) => r.mathTypeFieldXml ?? [])
+      return []
+    })
     .join('')
   const genCtx = {
     headingStyleIds,
@@ -1572,13 +1582,15 @@ export async function saveDocx(
     relsXml = relsXml.replace(/<Relationships\b([^>]*)\/>/, '<Relationships$1></Relationships>')
     const rIds = new Map<string, string>()
     const docPrIds = new Map<string, number>()
+    // a Target resolves against the part's folder, and media sits under word/
+    const up = '../'.repeat(Math.max(0, partPath.split('/').length - 2))
     const relate = (key: string, mediaPath: string): string => {
       let rId = rIds.get(key)
       if (rId === undefined) {
         rId = nextFreeRelId(relsXml)
         relsXml = relsXml.replace(
           '</Relationships>',
-          `<Relationship Id="${rId}" Type="${IMAGE_REL_TYPE}" Target="${mediaPath.replace(/^word\//, '')}"/></Relationships>`,
+          `<Relationship Id="${rId}" Type="${IMAGE_REL_TYPE}" Target="${up}${mediaPath.replace(/^word\//, '')}"/></Relationships>`,
         )
         rIds.set(key, rId)
       }
@@ -1631,7 +1643,9 @@ export async function saveDocx(
       originalXml && hf.pictureEdits
         ? patchHfPicturesXml(originalXml, hf.pictureEdits)
         : originalXml
-    const base = moved && hf.pictureLinks ? patchHfPictureLinksXml(moved, hf.pictureLinks) : moved
+    const linked = moved && hf.pictureLinks ? patchHfPictureLinksXml(moved, hf.pictureLinks) : moved
+    const base =
+      linked && hf.linkFieldEdits ? applyLinkFieldEdits(linked, hf.linkFieldEdits) : linked
     if (base && (hf.pictureOnly || hf.keepContent)) return base
     return headerFooterPartXml(kind, hf, undefined, base, options.pageCount)
   }
@@ -2384,21 +2398,30 @@ export async function saveDocx(
     }
     if (fb.revision && !new RegExp(`^<w:${fb.revision.kind}(?:\\s|>)`).test(xml)) {
       const revision = fb.revision
-      const attrs =
-        ` w:id="${escapeXmlAttr(revision.id ?? '0')}"` +
-        ` w:author="${escapeXmlAttr(revision.author)}"` +
-        (revision.date ? ` w:date="${escapeXmlAttr(revision.date)}"` : '') +
-        (revision.dateUtc ? ` w16du:dateUtc="${escapeXmlAttr(revision.dateUtc)}"` : '')
+      const attrs = revisionAttributes(revision)
       // Word's shape for a whole text paragraph is the run marks plus the
       // record on the paragraph mark (w:pPr/w:rPr) — a w:ins wrapper around
       // w:p is the shape for tables, and neither Word nor LibreOffice
       // resolves it as a tracked change on a paragraph. A paragraph without
       // run marks of its own (a deleted image paragraph has none to carry
       // the strikethrough) stays on the wrapper.
-      if (/^<w:p[\s/>]/.test(xml) && new RegExp(`<w:${revision.kind}[\\s>]`).test(xml)) {
-        xml = markParagraphRevision(xml, revision.kind, attrs)
+      // a control that opens or closes on this block stays around the record
+      const { head, body, tail } = splitContentControlHalves(xml)
+      if (/^<w:p[\s/>]/.test(body) && new RegExp(`<w:${revision.kind}[\\s>]`).test(body)) {
+        xml = head + markParagraphRevision(body, revision.kind, attrs) + tail
+      } else if (revision.kind === 'ins' && isLoneParagraph(body) && /<w:r[\s>]/.test(body)) {
+        // Word stops responding on a table of contents under one insertion around its paragraphs
+        const open = `<w:ins${attrs}>`
+        xml = head + markParagraphRevision(wrapRuns(body, open, '</w:ins>'), 'ins', attrs) + tail
       } else {
-        xml = `<w:${revision.kind}${attrs}>${xml}</w:${revision.kind}>`
+        // Word does not open a file with live text (w:t) inside a deletion
+        const held =
+          revision.kind === 'del'
+            ? body.replace(/<(\/?)w:(t|instrText)(?=[\s>/])/g, (_, slash: string, name: string) =>
+                name === 't' ? `<${slash}w:delText` : `<${slash}w:delInstrText`,
+              )
+            : body
+        xml = `${head}<w:${revision.kind}${attrs}>${held}</w:${revision.kind}>${tail}`
       }
     }
     if (fbDocxIndex !== undefined && fb.kind !== 'original') {
@@ -2421,6 +2444,8 @@ export async function saveDocx(
   }
   // before regrouping: `placed` indexes `parts` as built above
   if (documentXml.includes('<w:perm')) rehomeLostPermMarkers(parts, placed, elements, documentXml)
+  if (documentXml.includes('<w:sdt'))
+    restoreLostInlineControls(parts, placed, elements, documentXml)
   if (options.groups?.length || options.carried?.length) {
     const lead = detachedOpaque.length
     const at = <T extends { block: number }>(item: T): T => ({ ...item, block: item.block + lead })
@@ -3116,6 +3141,7 @@ export async function saveDocx(
     }
   }
   if (scrubPersonalInfo) await scrubPersonalMetadata(out)
+  if (scrubDates) await scrubCommentAndRevisionDates(out)
   // metadata scrubs come after every generated/copied part is in place, so a
   // customXml store the save itself created (bibliography sources) is covered too
   if (options.removeParts) await applyRemoveParts(out, options.removeParts)
@@ -3915,6 +3941,38 @@ async function scrubPersonalMetadata(zip: JSZip): Promise<void> {
   }
 }
 
+const COMMENTS_EXTENSIBLE_NAMESPACE = 'http://schemas.microsoft.com/office/word/2018/wordml/cex'
+
+/** drop the qualified attributes of these namespaces' prefixes (elements stay) */
+function removeQualifiedAttributes(
+  xml: string,
+  namespaces: readonly string[],
+  localNames: readonly string[],
+): string {
+  const prefixes = namespacePrefixes(xml, namespaces).filter(Boolean)
+  if (prefixes.length === 0) return xml
+  const attribute = new RegExp(
+    `\\s(?:${prefixes.map(regexEscape).join('|')}):(?:${localNames.map(regexEscape).join('|')})\\s*=\\s*(["'])[\\s\\S]*?\\1`,
+    'g',
+  )
+  return mapXmlStartTags(xml, (tag) => tag.replace(attribute, ''))
+}
+
+/**
+ * settings.xml removeDateAndTime: Word saves comments and tracked changes with no
+ * w:date and no comment dateUtc while the flag is set. Only the attributes go;
+ * a content control's <w:date> element stays.
+ */
+async function scrubCommentAndRevisionDates(zip: JSZip): Promise<void> {
+  for (const [name, entry] of Object.entries(zip.files)) {
+    if (entry.dir || !/^word\/.*\.xml$/i.test(name)) continue
+    const original = await entry.async('string')
+    let scrubbed = removeQualifiedAttributes(original, WORDPROCESSINGML_NAMESPACES, ['date'])
+    scrubbed = removeQualifiedAttributes(scrubbed, [COMMENTS_EXTENSIBLE_NAMESPACE], ['dateUtc'])
+    if (scrubbed !== original) zip.file(name, scrubbed, { date: entry.date })
+  }
+}
+
 /** set or remove <w:titlePg/> ("different first page"), before w:docGrid per schema order */
 /** drop a sectPr's header/footer reference of one variant (default also covers Word's odd and untyped) */
 export function removeHfReference(
@@ -4055,12 +4113,52 @@ export function nextBookmarkIdAllocator(documentXml: string): (name: string) => 
  * drops the paragraph, reject keeps it. An existing record of the same kind
  * is left alone.
  */
-function markParagraphRevision(paragraphXml: string, kind: 'ins' | 'del', attrs: string): string {
+const RUN_TAG = /<(\/?)w:r(?=[\s>/])[^>]*?(\/?)>/g
+
+/** one paragraph with no paragraph inside it */
+export function isLoneParagraph(xml: string): boolean {
+  return /^<w:p[\s>]/.test(xml) && !/<w:p[\s>]/.test(xml.slice(4))
+}
+
+/** each outermost run of a fragment between `open` and `close` */
+export function wrapRuns(xml: string, open: string, close: string): string {
+  let out = ''
+  let kept = 0
+  let depth = 0
+  for (const tag of xml.matchAll(RUN_TAG)) {
+    const closing = tag[1] === '/'
+    if (tag[2] === '/' || (closing && depth === 0)) continue
+    if (!closing && depth++ === 0) {
+      out += xml.slice(kept, tag.index) + open
+      kept = tag.index
+    } else if (closing && --depth === 0) {
+      const end = tag.index + tag[0].length
+      out += xml.slice(kept, end) + close
+      kept = end
+    }
+  }
+  return out + xml.slice(kept)
+}
+
+export const revisionAttributes = (revision: RevisionInfo): string =>
+  ` w:id="${escapeXmlAttr(revision.id ?? '0')}"` +
+  ` w:author="${escapeXmlAttr(revision.author)}"` +
+  (revision.date ? ` w:date="${escapeXmlAttr(revision.date)}"` : '') +
+  (revision.dateUtc ? ` w16du:dateUtc="${escapeXmlAttr(revision.dateUtc)}"` : '')
+
+export function markParagraphRevision(
+  paragraphXml: string,
+  kind: 'ins' | 'del',
+  attrs: string,
+): string {
   const record = `<w:${kind}${attrs}/>`
   const selfClosed = /^<w:p\/>/.test(paragraphXml)
   const open = selfClosed ? '<w:p>' : paragraphXml.slice(0, paragraphXml.indexOf('>') + 1)
   const rest = selfClosed ? paragraphXml.slice('<w:p/>'.length) : paragraphXml.slice(open.length)
-  const pPrAt = rest.search(/<w:pPr(?:\s|>)/)
+  const pPrAt = rest.search(/<w:pPr(?:\s|>|\/)/)
+  const empty = pPrAt === -1 ? null : /^<w:pPr(?:\s[^>]*)?\/>/.exec(rest.slice(pPrAt))
+  if (empty)
+    return `${open}${rest.slice(0, pPrAt)}<w:pPr><w:rPr>${record}</w:rPr></w:pPr>${rest.slice(pPrAt + empty[0].length)}`
   if (pPrAt !== -1) {
     // already marked: a redline saved again must not grow a second record
     const marked = new RegExp(`<w:rPr[\\s>]((?:(?!</w:rPr>)[\\s\\S])*)<w:${kind}[\\s/]`).test(rest)
@@ -4074,7 +4172,9 @@ function markParagraphRevision(paragraphXml: string, kind: 'ins' | 'del', attrs:
   if (rPrAt !== -1 && (pPrCloseAt === -1 || rPrAt < pPrCloseAt)) {
     // CT_ParaRPr order: w:ins/w:del come first
     const rPrOpenEnd = rest.indexOf('>', rPrAt) + 1
-    return rest.slice(0, rPrOpenEnd) + record + rest.slice(rPrOpenEnd)
+    if (rest[rPrOpenEnd - 2] === '/')
+      return `${open}${rest.slice(0, rPrOpenEnd - 2)}>${record}</w:rPr>${rest.slice(rPrOpenEnd)}`
+    return open + rest.slice(0, rPrOpenEnd) + record + rest.slice(rPrOpenEnd)
   }
   // no rPr yet: it goes before a pPrChange if one is there (CT_PPr order),
   // else right before the pPr closes
@@ -4180,7 +4280,7 @@ export function retargetImageBlip(xml: string, rId: string, svgRId?: string): st
   else if (/r:link="/.test(tag)) tag = tag.replace(/r:link="[^"]*"/, `r:embed="${rId}"`)
   else tag = tag.replace(/<a:blip\b/, `<a:blip r:embed="${rId}"`)
   const out = (xml.slice(0, blip.index) + tag + xml.slice(blip.index + blip[0].length))
-    .replace(/<a:srcRect\b[^>]*\/>/, '')
+    .replace(/<a:srcRect\b[^>]*?(?:\/>|>\s*<\/a:srcRect>)/, '')
     // A non-default fill window would clip the swapped bytes the same way a
     // crop would — reset it (the editor clears its imageFillRect in step)
     .replace(/<a:fillRect\b[^>]+\/>/, '<a:fillRect/>')

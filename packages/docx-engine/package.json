@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./math": "./src/math.ts",
+    "./doc-properties": "./src/doc-properties.ts",
     "./metafile": "./src/metafile.ts",
     "./zip-splice": "./src/zip-splice.ts",
     "./lazy-media": "./src/lazy-media.ts"
@@ -21,7 +22,7 @@
   "dependencies": {
     "@gladoffice/pptx-engine": "*",
     "@gladoffice/zip-gate": "*",
-    "fast-xml-parser": "^5.12.0",
+    "fast-xml-parser": "^5.12.1",
     "jszip": "^3.10.1",
     "utif2": "^4.1.0",
     "@gladoffice/agent-core": "*"

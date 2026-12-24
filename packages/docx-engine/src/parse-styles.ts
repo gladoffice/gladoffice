@@ -5,6 +5,7 @@ import JSZip from 'jszip'
 import {
   attrsOf,
   boolProp,
+  childrenOf,
   findChild,
   findChildren,
   nameOf,
@@ -33,6 +34,7 @@ import { xmlFlagOn } from './section'
 import type {
   DocDefaults,
   Run,
+  RunOpenType,
   StyleDisplay,
   ListStyleInfo,
   StyleInfo,
@@ -50,6 +52,13 @@ const BUILT_IN_PARA_DEFAULTS: Pick<
   DocDefaults,
   'spaceAfterTwips' | 'lineRawTwips' | 'lineRule' | 'lineSpacing'
 > = { spaceAfterTwips: 160, lineRawTwips: 276, lineRule: 'auto', lineSpacing: 1.15 }
+
+const WORD_RPR_DEFAULT_RFONTS: Record<string, string | undefined> = {
+  'w:asciiTheme': 'minorHAnsi',
+  'w:hAnsiTheme': 'minorHAnsi',
+  'w:eastAsiaTheme': 'minorEastAsia',
+  'w:cstheme': 'minorBidi',
+}
 
 /** Word probe 2026-09-12 (Word 365): a package with no styles part at all lays its
  *  text out in Word's built-in Normal — Aptos 12pt on top of the spacing above. */
@@ -176,17 +185,31 @@ export async function parseStyles(
   if (!defaultsNode) docDefaults = { ...BUILT_IN_PARA_DEFAULTS }
   else {
     const dd: DocDefaults = {}
-    const rPr = findChild(findChild(defaultsNode, 'w:rPrDefault') ?? {}, 'w:rPr')
-    const sz = rPr ? attrsOf(findChild(rPr, 'w:sz') ?? {})['w:val'] : undefined
+    const rPrDefault = findChild(defaultsNode, 'w:rPrDefault')
+    const rPr = findChild(rPrDefault ?? {}, 'w:rPr')
+    // no rPrDefault element: Word supplies its own, the theme body faces at 12 pt
+    const sz = rPrDefault
+      ? rPr
+        ? attrsOf(findChild(rPr, 'w:sz') ?? {})['w:val']
+        : undefined
+      : '24'
     if (sz) dd.sizeHalfPoints = parseInt(sz, 10) || undefined
-    const szCs = rPr ? attrsOf(findChild(rPr, 'w:szCs') ?? {})['w:val'] : undefined
+    const szCs = rPrDefault
+      ? rPr
+        ? attrsOf(findChild(rPr, 'w:szCs') ?? {})['w:val']
+        : undefined
+      : '24'
     if (szCs) dd.sizeCsHalfPoints = parseInt(szCs, 10) || undefined
-    const rfAttrs = rPr ? attrsOf(findChild(rPr, 'w:rFonts') ?? {}) : {}
+    const rfAttrs = !rPrDefault
+      ? WORD_RPR_DEFAULT_RFONTS
+      : rPr
+        ? attrsOf(findChild(rPr, 'w:rFonts') ?? {})
+        : {}
     const ddRf = themedRFonts(rfAttrs, themeFonts)
     if (ddRf.ascii ?? ddRf.hAnsi) dd.asciiFont = ddRf.ascii ?? ddRf.hAnsi
-    // no Latin slot at all and no theme to take it from (docx-npm output):
-    // Word falls back to its legacy Times New Roman, not the Office theme body face
-    else if (!themeFonts?.minor && !rfAttrs['w:asciiTheme'] && !rfAttrs['w:hAnsiTheme']) {
+    // an rPrDefault naming no Latin slot is Times New Roman in Word (10 pt without
+    // w:sz): the theme body face applies only through a theme reference
+    else if (!rfAttrs['w:asciiTheme'] && !rfAttrs['w:hAnsiTheme']) {
       dd.asciiFont = 'Times New Roman'
       if (!sz) dd.sizeHalfPoints = 20
     }
@@ -206,10 +229,7 @@ export async function parseStyles(
       if (eaDefault) {
         const ddEaTheme =
           ddRf.eaSlotEmpty && themeFonts
-            ? themeLangEaSlotFont(
-                themeFonts,
-                rPr ? attrsOf(findChild(rPr, 'w:rFonts') ?? {})['w:eastAsiaTheme'] : undefined,
-              )
+            ? themeLangEaSlotFont(themeFonts, rfAttrs['w:eastAsiaTheme'])
             : undefined
         dd.eastAsiaFont = ddEaTheme ?? eaDefault
         dd.eaFromLang = true
@@ -225,6 +245,8 @@ export async function parseStyles(
       if (color) dd.color = color
       const kern = attrsOf(findChild(rPr, 'w:kern') ?? {})['w:val']
       if (kern !== undefined) dd.kernHalfPoints = parseInt(kern, 10) || 0
+      const otf = w14OpenTypeOf(rPr)
+      if (otf) dd.otf = otf
       const lang = attrsOf(findChild(rPr, 'w:lang') ?? {})['w:val']
       if (lang) dd.lang = lang
       if (onOffOf(rPr, 'w:rtl')) dd.rtl = true
@@ -414,6 +436,10 @@ export async function parseStyles(
       // w:ind keeps the parent's *Chars, a child's explicit zero cancels it
       if (parent.display.indentChars && own?.indentChars) {
         info.display.indentChars = mergeCharIndents(parent.display.indentChars, own.indentChars)
+      }
+      // w14 typography merges per element: a child's ligatures keep the parent's stylistic sets
+      if (parent.display.otf && own?.otf) {
+        info.display.otf = { ...parent.display.otf, ...own.otf }
       }
       // pBdr merges per side too: a child's explicit none cancels one parent side only
       if (parent.display.borderSides && own?.borderSides) {
@@ -783,6 +809,8 @@ function styleDisplayOf(
     if (!Number.isNaN(spc)) display.charSpacingTwips = spc
     const kern = attrsOf(findChild(rPr, 'w:kern') ?? {})['w:val']
     if (kern !== undefined) display.kernHalfPoints = parseInt(kern, 10) || 0
+    const otf = w14OpenTypeOf(rPr)
+    if (otf) display.otf = otf
     const langAttrs = attrsOf(findChild(rPr, 'w:lang') ?? {})
     if (langAttrs['w:eastAsia']) display.eastAsiaLang = langAttrs['w:eastAsia']
     if (langAttrs['w:val']) display.lang = langAttrs['w:val']
@@ -889,4 +917,31 @@ function styleDisplayOf(
     }
   }
   return Object.keys(display).length > 0 ? display : undefined
+}
+
+/** the w14 OpenType elements of an rPr (run, style or rPrDefault); a key is present only when its element is */
+export function w14OpenTypeOf(rPr: XNode): RunOpenType | undefined {
+  const val = (tag: string) => {
+    const node = findChild(rPr, tag)
+    return node ? (attrsOf(node)['w14:val'] ?? '') : undefined
+  }
+  const off = (v: string) => v === '0' || v === 'false' || v === 'off'
+  const out: RunOpenType = {}
+  const ligatures = val('w14:ligatures')
+  if (ligatures) out.ligatures = ligatures
+  const numForm = val('w14:numForm')
+  if (numForm === 'default' || numForm === 'lining' || numForm === 'oldStyle') out.numForm = numForm
+  const numSpacing = val('w14:numSpacing')
+  if (numSpacing === 'default' || numSpacing === 'proportional' || numSpacing === 'tabular')
+    out.numSpacing = numSpacing
+  const sets = findChild(rPr, 'w14:stylisticSets')
+  if (sets) {
+    out.stylisticSets = childrenOf(sets)
+      .filter((n) => nameOf(n) === 'w14:styleSet' && !off(attrsOf(n)['w14:val'] ?? ''))
+      .map((n) => parseInt(attrsOf(n)['w14:id'] ?? '', 10))
+      .filter((id) => id >= 1 && id <= 20)
+  }
+  const alts = val('w14:cntxtAlts')
+  if (alts !== undefined) out.cntxtAlts = !off(alts)
+  return Object.keys(out).length > 0 ? out : undefined
 }
