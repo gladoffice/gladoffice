@@ -22,7 +22,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-ops     | `2490e20db8`    | open          |
 | pptx-render  | `2490e20db8`    | open          |
 | xlsx-gateway | `6f20ab6380`    | 5999          |
-| docx-engine  | `6f20ab6380`    | 3022          |
+| docx-engine  | `6f20ab6380`    | 3043          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has more than its number, or when a
@@ -226,7 +226,8 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
   (`tests/sections.test.ts`), the link around an equation, note mark or field, and the grid space
   after a short row, what an export leaves out of a note, and a note marked in a field's result
   (`tests/notes.test.ts`, `apps/docs/tests/citation-fields.test.ts`). In its lines: a picture deleted
-  with the words beside it (`tests/block-revision-xml.test.ts`); a field without a result is a run without text that holds the
+  with the words beside it (`tests/block-revision-xml.test.ts`); a field's end without its begin is no field
+  (`apps/docs/tests/field-guard.test.ts`); a field without a result is a run without text that holds the
   field as read (`tests/merge-field.test.ts`, `tests/citation-fields.test.ts`,
   `tests/field-eq-result.test.ts`, `tests/mail-merge-main-document.test.ts`,
   `tests/field-chars-one-run.test.ts`); a colour read from the run's fill marked as read, conditions of a table style that switch bold or a colour
@@ -273,11 +274,13 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
 - `src/notes.ts`: the indent of a note, and a field without a result at its start. Test: `tests/note-styles.test.ts`.
 - `src/list-markers.ts`: Arabic letters as numbers. Test: `tests/numbering-defs.test.ts`.
 - `src/compare.ts`: a field without a result taken from the other document leaves nothing.
-- `src/resource-cleanup.ts`: the picture under Word's artistic effect; its readers of relationships exported
-  for `src/glad/unreachable.ts`, which takes out what a save left without a reference (one call in
-  `src/patch.ts`). Tests: `tests/replace-image-vml.test.ts`, `tests/glad/unreachable.test.ts`.
+- `src/resource-cleanup.ts`: its readers of relationships exported for `src/glad/unreachable.ts`, which
+  takes out what a save left without a reference (one call in `src/patch.ts`). Tests: `tests/replace-image-vml.test.ts`, `tests/glad/unreachable.test.ts`.
 - `src/run-picture.ts`: turned and resized in one step. Test: `tests/image-edit.test.ts`.
 - `src/revision-xml.ts`: a table that loses its last row goes.
+- `src/blank.ts`, `src/chart.ts`: JSZip loads with the first zip they write or patch, and
+  `src/index.ts`: the small helpers Docs' first open calls come from `src/glad/page-helpers.ts`
+  (docs/spec/quality.md, What Docs loads only on use). Test: `apps/web/tests/engine-slices.test.ts`.
 - `src/index.ts`, `src/types.ts`: our exports, and fields inside upstream's nested types.
 - `src/zip-load.ts`, `tests/roundtrip.test.ts`: only line breaks, which `bun run format:check` asks for.
 - `tests/compare-leftovers.test.ts`, `tests/compare-merged-columns.test.ts`,

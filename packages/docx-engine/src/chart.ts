@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import JSZip from 'jszip'
+import type JSZip from 'jszip'
 import { assertZipInflatesWithinLimits } from '@gladoffice/zip-gate'
 import { chartWorkbookParts, colLetter } from '@gladoffice/pptx-engine/chart-workbook'
 import type {
@@ -1137,7 +1137,7 @@ export async function buildChartWorkbookXlsxBase64(
   /** a scatter chart's x of each point: column A holds these numbers instead of the category names */
   xValues?: number[],
 ): Promise<string> {
-  const zip = new JSZip()
+  const zip = new (await import('jszip')).default()
   const parts = chartWorkbookParts({ categories, series, ...(xValues ? { xValues } : {}) })
   for (const [path, xml] of Object.entries(parts)) {
     zip.file(path, xml)
@@ -1173,7 +1173,7 @@ export async function patchChartWorkbookXlsxBase64(
 
     // the workbook is a zip inside a part that passed the gate: it passes it too
     await assertZipInflatesWithinLimits(bytes)
-    const zip = await JSZip.loadAsync(bytes)
+    const zip = await (await import('jszip')).default.loadAsync(bytes)
     const sheetFile = zip.file('xl/worksheets/sheet1.xml')
     if (!sheetFile) return null
 

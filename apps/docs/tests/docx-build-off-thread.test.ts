@@ -12,10 +12,12 @@ import {
   type SaveBlock,
 } from '@gladoffice/docx-engine'
 import { blocksToPmDoc, pmDocToSavePlan } from '@gladoffice/docs-core/editor/convert'
+import { heldFields } from '@gladoffice/docs-core/editor/convert/field-check'
 import { embedDocxFonts, readDocxFontEmbedding } from '@gladoffice/docs-core/font-embed/docx'
 import { readDocInfo } from '@gladoffice/ooxml-repair/doc-info'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { serveTimedWorker, type WorkerScope } from '@gladoffice/platform/timed-worker'
+import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { createDocxBuildHandler } from '../src/renderer/docx-build-handler'
 import {
   runDocxBuild,
@@ -42,6 +44,7 @@ async function requestFor(bytes: Uint8Array = fixture): Promise<DocxBuildRequest
     ),
     options: {},
     pmJson: { type: 'doc', content: [] },
+    heldFields: [],
     chartPatches: [],
   }
 }
@@ -143,6 +146,33 @@ it('an edited paragraph keeps its original XML through the save worker', async (
   expect(body((await parseDocx(bytes)).internal.documentXml)).toBe(
     body(internal.documentXml).replace(`>${old}<`, `>Typed ${old}<`),
   )
+})
+
+it('the save worker writes a field formatted in part once', async () => {
+  const mark = (type: string) => `<w:r><w:fldChar w:fldCharType="${type}"/></w:r>`
+  const request = await requestFor(
+    await buildDocx({
+      bodyXml: `<w:p>${mark('begin')}<w:r><w:instrText> REF Total \\h </w:instrText></w:r>${mark('separate')}<w:r><w:t>Result</w:t></w:r>${mark('end')}</w:p>`,
+    }),
+  )
+  const pmJson = blocksToPmDoc(request.parsed.blocks)
+  const paragraph = pmJson.content!.find((node) => node.content?.[0]?.text === 'Result')!
+  const [result] = paragraph.content!
+  paragraph.content = [
+    { ...result!, text: 'Res' },
+    { ...result!, text: 'ult', marks: [...result!.marks!, { type: 'bold' }] },
+  ]
+  const { saveBlocks } = pmDocToSavePlan(pmJson, request.parsed.blocks)
+  const { buildDocxOffThread } = await onPage()
+  const { bytes } = await buildDocxOffThread({
+    ...request,
+    saveBlocks,
+    heldFields: heldFields(pmJson),
+  })
+  expect(FakeWorker.instances[0]!.requests).toHaveLength(1)
+  const xml = strFromU8(unzipSync(bytes)['word/document.xml']!)
+  expect(xml.split('REF Total')).toHaveLength(2)
+  expect(xml).toMatch(/<w:b\/>.*>ult</)
 })
 
 it('the parsed document goes to the save worker once', async () => {

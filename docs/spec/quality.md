@@ -947,7 +947,24 @@ none of the parts it loads on use` (`tools/tests/check-web-build.test.mjs`).
     worker cannot start, and for Markdown and HTML files: `renderer/doc-bytes.ts` in
     `docs-text` imports it statically, so it comes with that chunk while idle and is in the
     offline copy. The opening reads single parts with `docxPartBase64`, which is in
-    `glad/read-part.ts` for this reason (2026-12-22);
+    `glad/read-part.ts` for this reason (2026-12-22) and inflates the one part itself, without
+    JSZip (2026-12-24);
+  - the page's own copy of the engine's parser (`docx-engine/src/parse.ts`) and JSZip
+    (2026-12-24, about 100 KB). The parse worker reads every opened file and makes and reads
+    every new document (`parseBlankOffThread`, `renderer/parse-off-thread.ts`); the page parses
+    only when the worker cannot, through `renderer/engine-on-use.ts`, which is in `docs-text`
+    and so comes while idle and is in the offline copy. When it cannot load, the open fails with
+    the worker's own reason. The small helpers of large engine modules that the opening calls
+    (`glad/drawing-images.ts`, `glad/field-code.ts`, `glad/page-helpers.ts`) get instances of those
+    modules to themselves, of which the build keeps the helpers only
+    (`apps/web/config/engine-slices.ts`), as upstream's text does not move to other files.
+    Acceptance: `the Word engine's page helpers bring neither its parser nor a module variable`
+    (`apps/web/tests/engine-slices.test.ts`), `a new document is made and parsed in the worker`,
+    `a new document is made on the page after a worker crash, which loses a file`, `a file the
+worker refuses shows the worker's reason when the page's parser cannot load`
+    (`apps/docs/tests/parse-off-thread.test.ts`);
+  - the worker that reads Markdown and HTML (`markup-worker` with `marked`), which starts with
+    a paste or such a file (`docsWorkers`, `apps/web/src/kind-build-rules.ts`);
   - the ribbon tabs but Home, the dialogs and the side panels but Find (editors.md, Docs,
     First open), which the idle preload fetches for an open Docs tab (shell.md);
   - React, which only the editors written in it load: its own chunk (`react` in

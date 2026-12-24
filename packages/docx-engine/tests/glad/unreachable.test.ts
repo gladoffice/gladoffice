@@ -59,14 +59,25 @@ const picture = (name: string) => ({
   contentType: 'image/png',
 })
 
+const task = (comment: number, title: string) =>
+  `<t:Task id="{${comment}}"><t:Anchor><t:Comment id="${comment}"/></t:Anchor><t:History>` +
+  `<t:Event id="{1}"><t:Attribution userId="S::${title}" userName="x"/><t:Anchor><t:Comment id="7"/></t:Anchor>` +
+  `<t:SetTitle title="${title}"/></t:Event></t:History></t:Task>`
+
 const COMMENTS: Partial<BuildDocxOptions> = {
   extraRels:
     rel('c1', 'comments', 'comments.xml') +
     rel('c2', `${MS}/2011/relationships/commentsExtended`, 'commentsExtended.xml') +
     rel('c3', `${MS}/2016/09/relationships/commentsIds`, 'commentsIds.xml') +
     rel('c4', `${MS}/2018/08/relationships/commentsExtensible`, 'commentsExtensible.xml') +
-    rel('c5', `${MS}/2011/relationships/people`, 'people.xml'),
+    rel('c5', `${MS}/2011/relationships/people`, 'people.xml') +
+    rel('c6', `${MS}/2019/05/relationships/documenttasks`, 'documenttasks/documenttasks1.xml'),
   extraParts: [
+    {
+      path: 'word/documenttasks/documenttasks1.xml',
+      xml: `<t:Tasks xmlns:t="${MS}/tasks/2019/documenttasks">${task(0xaaaaaaaa, 'SECRET TASK')}${task(0xcccccccc, 'KEPT TASK')}</t:Tasks>`,
+      contentType: 'application/vnd.ms-office.documenttasks+xml',
+    },
     story(
       'comments',
       'comments',
@@ -156,9 +167,32 @@ describe('a deleted paragraph takes with it', () => {
     const text = all(parts)
     for (const word of ['SECRET', 'REPLY', '0000000A', '0000000B', 'AAAAAAAA', '"Ann"', '"Bo"'])
       expect(text).not.toContain(word)
-    for (const word of ['KEPT', 'UNUSED', '0000000C', 'CCCCCCCC', '"Cy"', '"Eve"'])
+    for (const word of [
+      'UNUSED',
+      '0000000C',
+      'CCCCCCCC',
+      '"Cy"',
+      '"Eve"',
+      task(0xcccccccc, 'KEPT TASK'),
+    ])
       expect(text).toContain(word)
     expect([...parts.keys()]).not.toContain('word/media/note.png')
+    const none = await without(built, [1, 2])
+    expect(all(none)).not.toContain('documenttasks')
+  })
+
+  it('nothing else, but a comment deleted by itself takes its entries and its task too', async () => {
+    const built = await buildDocx({
+      bodyXml: p(run('one')) + commented('two', 3),
+      ...COMMENTS,
+    })
+    const { comments } = await parseDocx(built)
+    const kept = comments.filter((comment) => comment.author !== 'Ann' && comment.author !== 'Bo')
+    const text = all(await without(built, [], { comments: kept }))
+    for (const word of ['SECRET', '0000000A', '0000000B', 'AAAAAAAA'])
+      expect(text).not.toContain(word)
+    for (const word of ['0000000C', 'CCCCCCCC', task(0xcccccccc, 'KEPT TASK')])
+      expect(text).toContain(word)
   })
 
   it('a reply that has no anchor of its own, and one stays with its comment', async () => {
@@ -210,6 +244,9 @@ describe('a deleted paragraph takes with it', () => {
     ['an inserted HTML block', 'aFChunk', 'chunk1.xml'],
     ['a 3D model', `${MS}/2017/06/relationships/model3d`, 'media/model3d1.xml'],
     ['a new-style chart', `${MS}/2014/relationships/chartEx`, 'charts/chartEx1.xml'],
+    ['a form control', 'control', 'activeX/activeX1.xml'],
+    ['ink', 'customXml', 'ink/ink1.xml'],
+    ['the printer settings of its section', 'printerSettings', 'printerSettings1.xml'],
   ])('%s', async (_name, type, target) => {
     const built = await buildDocx({
       bodyXml: p(run('stays')) + p(`<w:r><w:object><w:x r:id="x1"/></w:object></w:r>`),
@@ -223,6 +260,35 @@ describe('a deleted paragraph takes with it', () => {
 })
 
 describe('what stays', () => {
+  it('the theme, where a deleted picture has the same relationship id', async () => {
+    const built = await buildDocx({
+      bodyXml: p(run('stays')) + p(blip('p1')),
+      extraRels: rel('p1', 'theme', 'theme/theme9.xml') + rel('p1', 'image', 'media/note.png'),
+      extraParts: [{ path: 'word/theme/theme9.xml', xml: '<x/>', contentType: 'x/y' }],
+      binaryParts: [picture('note')],
+    })
+    const names = [...(await without(built, [1])).keys()]
+    expect(names).toContain('word/theme/theme9.xml')
+    expect(names).not.toContain('word/media/note.png')
+  })
+
+  it.each([
+    ['a percent-encoded target', 'media/no%74e.png', 'media/note.png', 'media/note.png'],
+    ['a percent-encoded part name', 'media/a%20b.png', 'media/a%20b.png', 'media/a%20b.png'],
+    ['a target in another case', 'Media/NOTE.png', 'media/note.png', 'media/other.png'],
+    ['a second relationship to the part', 'media/note.png', 'media/note.png', 'media/note.png'],
+  ])('a picture still shown, with %s', async (_name, target, path, deleted) => {
+    const built = await buildDocx({
+      bodyXml: p(run('gone') + blip('p1')) + p(blip('p2')),
+      extraRels: rel('p1', 'image', deleted) + rel('p2', 'image', target),
+      binaryParts: [{ ...picture('note'), path: `word/${path}` }],
+    })
+    const parts = await without(built, [0])
+    expect([...parts.keys()]).toContain(`word/${path}`)
+    expect(parts.get('word/_rels/document.xml.rels')).toContain(`Target="${target}"`)
+    expect(parts.get('word/_rels/document.xml.rels')).not.toContain('Id="p1"')
+  })
+
   it('a comment and a note whose anchor stands in a tracked deletion', async () => {
     const del = (inner: string) => `<w:del w:id="9" w:author="Ann">${inner}</w:del>`
     const built = await buildDocx({
