@@ -106,3 +106,19 @@ export function rememberOcrLanguage(
     // storage blocked: the choice lasts as long as the dialog
   }
 }
+
+/** scripts written without spaces between words */
+const UNSPACED = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]/u
+
+/** a line's words as text: a space between them, none between two words of an unspaced script */
+export function joinOcrWords(words: readonly string[]): string {
+  return words.reduce(
+    (text, word) =>
+      !text
+        ? word
+        : UNSPACED.test(text.at(-1)!) && UNSPACED.test(word[0]!)
+          ? text + word
+          : `${text} ${word}`,
+    '',
+  )
+}

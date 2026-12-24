@@ -2,19 +2,14 @@
 // Recognize text's reading (docs/spec/image-editor.md, Recognize text): the shared OCR
 // (`@gladoffice/ocr`, the PDF editor's Tesseract and own-origin files), loaded on the first
 // Recognize, reading the area in the best orientation. Abort terminates the worker.
-import type { OcrPass, OcrRotation } from '@gladoffice/ocr'
+import type { OcrPass } from '@gladoffice/ocr'
 import { untilAborted } from '@gladoffice/platform/worker-task'
 import type { Pixels } from '../pixels'
-import { turnPixels, type Turn } from '../size/turn'
+import { readPicture } from './read'
 
-const TURNS: Record<Exclude<OcrRotation, 0>, Turn> = { 1: 'right', 2: 'half', 3: 'left' }
-
-/** `pixels` turned `rotation` quarter turns clockwise, as a PNG */
-async function raster(pixels: Pixels, rotation: OcrRotation) {
-  const turned = rotation ? turnPixels(pixels, TURNS[rotation]) : pixels
+async function encodePng(pixels: Pixels): Promise<Uint8Array> {
   const { encode } = await import('../codec')
-  const png = new Uint8Array(await (await encode(turned, 'image/png')).arrayBuffer())
-  return { png, width: turned.width, height: turned.height }
+  return new Uint8Array(await (await encode(pixels, 'image/png')).arrayBuffer())
 }
 
 /** reads `pixels` in `langs`; `progress` hears each stage's share (0–1) */
@@ -24,7 +19,7 @@ export async function recognize(
   signal: AbortSignal,
   progress: (share: number) => void,
 ): Promise<OcrPass> {
-  const [{ createOcrWorker, recognizeBestOrientation }, { browserOcrAssets }] = await untilAborted(
+  const [{ createOcrWorker }, { browserOcrAssets }] = await untilAborted(
     Promise.all([import('@gladoffice/ocr'), import('@gladoffice/ocr/browser-assets')]),
     signal,
   )
@@ -32,7 +27,7 @@ export async function recognize(
   try {
     const worker = await untilAborted(made, signal)
     return await untilAborted(
-      recognizeBestOrientation(worker, (rotation) => raster(pixels, rotation), true, () => signal.throwIfAborted()),
+      readPicture(worker, pixels, encodePng, () => signal.throwIfAborted()),
       signal,
     )
   } finally {

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Recognized words as lines of text, in picture pixels, and the text layers they become
 // (docs/spec/image-editor.md, Recognize text).
+import { joinOcrWords } from '@gladoffice/i18n/ocr-languages'
 import type { OcrRotation, OcrWord } from '@gladoffice/ocr'
 import type { TextSpec } from '../text/commit'
 import type { Box } from './area'
@@ -43,22 +44,6 @@ function unturnBox(
   return [Math.min(ax, bx), Math.min(ay, by), Math.max(ax, bx), Math.max(ay, by)]
 }
 
-/** scripts written without spaces between words */
-const UNSPACED = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]/u
-
-/** a line's words as text: a space between them, none between two words of an unspaced script */
-function joinWords(words: readonly string[]): string {
-  return words.reduce(
-    (text, word) =>
-      !text
-        ? word
-        : UNSPACED.test(text.at(-1)!) && UNSPACED.test(word[0]!)
-          ? text + word
-          : `${text} ${word}`,
-    '',
-  )
-}
-
 /**
  * The words of a reading as lines in reading order, their boxes back in the picture: the
  * reading was of an area of `width` × `height` at `offset`, turned `rotation`.
@@ -84,7 +69,7 @@ export function linesOf(
       ]
       const [x0, y0, x1, y1] = unturnBox(read, rotation, width, height)
       return {
-        text: joinWords(line.map((w) => w.text)),
+        text: joinOcrWords(line.map((w) => w.text)),
         block: line[0]!.block,
         box: [x0 + offset[0], y0 + offset[1], x1 + offset[0], y1 + offset[1]],
         thickness: read[3] - read[1],

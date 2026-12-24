@@ -4,14 +4,15 @@
  * on the first document read only. Every parser is an existing GladOffice one; this
  * module checks signatures, bounds the output and owns cancellation.
  */
-import { OCR_LANGUAGE_CODES } from '@gladoffice/i18n/ocr-languages'
+import { joinOcrWords, OCR_LANGUAGE_CODES } from '@gladoffice/i18n/ocr-languages'
+import type { OcrAssets, OcrWord } from '@gladoffice/ocr'
 import type { AgentAttachmentOcrSettings, AttachmentExtractionLimits } from './agent-attachments'
 import type {
   OfficeKind,
   OfficeWorkerRequest,
   OfficeWorkerResponse,
 } from './agent-attachments-office-types'
-import { attachmentAssetUrls, type AttachmentOcrAssets } from './agent-attachments-assets'
+import { attachmentAssetUrls } from './agent-attachments-assets'
 
 export type DocumentKind = OfficeKind | 'workbook' | 'pdf' | 'image'
 type PdfJs = typeof import('pdfjs-dist/legacy/build/pdf.mjs')
@@ -250,27 +251,32 @@ async function pdfText(
   }
 }
 
-/** tesseract.js with explicit paths: any path left out would default to a CDN. */
-export async function tesseractRecognizer(
+/** the words as text: a line each, a blank line between blocks */
+function textOfWords(words: readonly OcrWord[]): string {
+  const lines: OcrWord[][] = []
+  for (const w of words) (lines[w.line] ??= []).push(w)
+  return lines
+    .filter(Boolean)
+    .map((line, i, all) => {
+      const text = joinOcrWords(line.map((w) => w.text))
+      return i && all[i - 1]![0]!.block !== line[0]!.block ? `\n${text}` : text
+    })
+    .join('\n')
+}
+
+/** The shared OCR worker (`@gladoffice/ocr`), which takes files of the page's own origin only. */
+export async function ocrRecognizer(
   languages: readonly string[],
-  assets: Partial<AttachmentOcrAssets> & { cacheMethod?: string },
+  assets: OcrAssets,
 ): Promise<AttachmentRecognizer> {
-  const browser = typeof document !== 'undefined'
-  if (!assets.langPath || (browser && (!assets.workerPath || !assets.corePath)))
-    throw new Error('OCR assets must come from the page origin.')
-  const { createWorker, OEM } = await import('tesseract.js')
-  const worker = await createWorker([...languages], OEM.LSTM_ONLY, {
-    gzip: true,
-    langPath: assets.langPath,
-    ...(assets.workerPath ? { workerPath: assets.workerPath } : {}),
-    ...(assets.corePath ? { corePath: assets.corePath } : {}),
-    ...(assets.cacheMethod ? { cacheMethod: assets.cacheMethod } : {}),
-  })
+  const { createOcrWorker, wordsOf } = await import('@gladoffice/ocr')
+  const worker = await createOcrWorker([...languages], assets)
   let terminated: Promise<unknown> | undefined
   return {
     async recognize(image) {
       const { data } = await worker.recognize(image as never)
-      return data.text
+      // the desktop app's own Tesseract answers words only
+      return data.text ?? textOfWords(wordsOf(data))
     },
     terminate: () => (terminated ??= worker.terminate().catch(() => {})),
   }
@@ -354,7 +360,8 @@ const defaultBackends: AttachmentBackends = {
     if (!blob) throw new Error('The page could not be rendered.')
     return blob
   },
-  recognizer(languages) {
-    return tesseractRecognizer(languages, pageAssets('').ocr)
+  async recognizer(languages) {
+    const { browserOcrAssets } = await import('@gladoffice/ocr/browser-assets')
+    return ocrRecognizer(languages, browserOcrAssets())
   },
 }

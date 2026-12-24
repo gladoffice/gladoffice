@@ -16,11 +16,12 @@ import {
 import { OCR_LANGUAGE_CODES } from '@gladoffice/i18n/ocr-languages'
 import {
   extractAttachmentText,
-  tesseractRecognizer,
+  ocrRecognizer,
   type AttachmentBackends,
 } from '../src/agent-attachments-extract'
 import { extractOfficeText } from '../src/agent-attachments-office'
 import { attachmentAssetUrls } from '../src/agent-attachments-assets'
+import { browserOcrAssets } from '@gladoffice/ocr/browser-assets'
 import { initSync, XlsxEngine } from '@gladoffice/xlsx-wasm/engine'
 
 const repo = (path: string) => fileURLToPath(new URL(`../../../${path}`, import.meta.url))
@@ -76,7 +77,7 @@ function nodeBackends(overrides: Partial<AttachmentBackends> = {}): Partial<Atta
     },
     rasterize: async () => new Blob([smokePng()], { type: 'image/png' }),
     recognizer: (languages) =>
-      tesseractRecognizer(languages, { langPath: tessdata, cacheMethod: 'none' }),
+      ocrRecognizer(languages, { langPath: tessdata, cacheMethod: 'none' }),
     ...overrides,
   }
 }
@@ -110,6 +111,7 @@ const ocrOn: () => AgentAttachmentOcrSettings = () => ({ languages: ['eng'] })
 afterEach(() => {
   vi.restoreAllMocks()
   vi.useRealTimers()
+  vi.unstubAllGlobals()
 })
 
 describe('document attachments', () => {
@@ -250,7 +252,7 @@ describe('document attachments', () => {
         rasterize,
         recognizer: (codes) => {
           languages.push([...codes])
-          return tesseractRecognizer(codes, { langPath: tessdata, cacheMethod: 'none' })
+          return ocrRecognizer(codes, { langPath: tessdata, cacheMethod: 'none' })
         },
       }),
     }
@@ -282,23 +284,46 @@ describe('document attachments', () => {
 
   it('OCR and pdf.js assets come only from the page origin', async () => {
     const urls = attachmentAssetUrls('https://office.example/app/', '6.2.108')
+    vi.stubGlobal('document', { baseURI: 'https://office.example/app/' })
+    const ocr = browserOcrAssets()
     const all = [
       urls.pdfWorker,
       urls.cMapUrl,
       urls.standardFontDataUrl,
-      urls.ocr.workerPath,
-      urls.ocr.corePath,
-      urls.ocr.langPath,
+      ocr.workerPath!,
+      ocr.corePath!,
+      ocr.langPath!,
     ]
     for (const url of all) expect(new URL(url).origin).toBe('https://office.example')
-    expect(urls.ocr.langPath).toBe('https://office.example/app/pdf/tessdata')
+    expect(ocr.langPath).toBe('https://office.example/app/pdf/tessdata')
     expect(urls.cMapUrl).toBe('https://office.example/app/pdfjs/6.2.108/cmaps/')
 
     // Every accepted OCR language is one the PDF editor serves from pdf/tessdata.
     for (const code of OCR_LANGUAGE_CODES)
       expect(existsSync(join(tessdata, `${code}.traineddata.gz`)), code).toBe(true)
-    // tesseract.js falls back to a CDN for any path left out; the recognizer refuses that.
-    await expect(tesseractRecognizer(['eng'], { langPath: '' })).rejects.toThrow()
+    // tesseract.js falls back to a CDN for any path left out; the shared worker refuses that.
+    vi.unstubAllGlobals()
+    await expect(ocrRecognizer(['eng'], { langPath: '' })).rejects.toThrow()
+  })
+
+  it('the desktop app’s own OCR, which answers words only, gives the same kind of text', async () => {
+    const at = { x0: 0, y0: 0, x1: 9, y1: 9 }
+    const line = (...words: string[]) => ({
+      lines: [{ words: words.map((text) => ({ text, bbox: at, confidence: 90 })) }],
+    })
+    const blocks = [
+      { paragraphs: [line('Total', '42'), line('发', '票')] },
+      { paragraphs: [line('Paid')] },
+    ]
+    const recognizer = await ocrRecognizer(['eng'], { langPath: tessdata, cacheMethod: 'none' })
+    await recognizer.terminate()
+    const shared = await import('@gladoffice/ocr')
+    vi.spyOn(shared, 'createOcrWorker').mockResolvedValue({
+      recognize: async () => ({ data: { blocks } }),
+      terminate: async () => {},
+    } as never)
+    const native = await ocrRecognizer(['eng'], { langPath: tessdata })
+    expect(await native.recognize(new Uint8Array())).toBe('Total 42\n发票\n\nPaid')
   })
 
   it('extracted text stops at the character and page limits', async () => {

@@ -3810,7 +3810,7 @@
         "packages/image-editor/tests/agent-ocr.test.ts › reads the selection box and adds a text layer a line at its place, as one step",
         "packages/image-editor/tests/agent-ocr.test.ts › says when there is no text, and is refused where no recognizer runs",
         "packages/image-editor/tests/agent-ocr.test.ts › the Image tab's surface reads in the chosen language and English, else the interface language's",
-        "packages/cli/tests/image-ml.test.ts › image apply refuses recognizeText and names the live connection"
+        "packages/cli/tests/ocr-node.test.ts › image apply recognizeText reads a picture here and leaves its file as it is"
       ],
       "status": "covered"
     },

@@ -15707,8 +15707,7 @@
             ]
           }
         },
-        "group": "picture",
-        "needs": "app"
+        "group": "picture"
       },
       "reduceNoise": {
         "fields": {

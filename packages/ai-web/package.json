@@ -40,13 +40,12 @@
     "@gladoffice/agent-core": "*",
     "@gladoffice/bridge-protocol": "*",
     "@gladoffice/i18n": "*",
+    "@gladoffice/ocr": "*",
     "@gladoffice/platform": "*",
     "@gladoffice/ui": "*",
     "@gladoffice/xlsx-wasm": "*",
     "pdfjs-dist": "^6.2.108",
-    "svelte": "^5.57.2",
-    "tesseract.js": "^7.0.0",
-    "tesseract.js-core": "^7.0.0"
+    "svelte": "^5.57.2"
   },
   "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0"
 }

@@ -62,12 +62,24 @@ describe('recognizeText', () => {
     const { seen, ocr } = reader()
     const result = await applyImageOps(doc, [{ op: 'recognizeText', language: 'deu' }], { ocr })
     expect(result).toMatchObject({ changed: false })
-    expect('summary' in result && result.summary[0]).toBe(
-      '2 line(s) read in the picture: "Total 42\\n\\nPaid"',
+    expect('summary' in result && result.summary[0]).toMatch(
+      /^2 line\(s\) read in the picture: "Total 42\\n\\nPaid"; lines: /,
     )
     expect(seen).toEqual([{ width: 120, height: 80, language: 'deu' }])
     expect(doc.layers.length).toBe(1)
     expect(doc.history.size).toBe(0)
+  })
+
+  it('the summary gives each line with its box', async () => {
+    const doc = picture()
+    doc.selection = rectMask(120, 80, 10, 20, 100, 70)
+    const result = await applyImageOps(doc, [{ op: 'recognizeText' }], { ocr: reader().ocr })
+    const summary = 'summary' in result ? result.summary[0]! : ''
+    // in picture pixels: offset by the selection's corner
+    expect(JSON.parse(summary.slice(summary.indexOf('; lines: ') + 9))).toEqual([
+      { text: 'Total 42', box: [10, 20, 80, 32], block: 0 },
+      { text: 'Paid', box: [10, 40, 40, 52], block: 1 },
+    ])
   })
 
   it('reads the selection box and adds a text layer a line at its place, as one step', async () => {

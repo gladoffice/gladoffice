@@ -21,6 +21,7 @@ import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult, type Warning } from '../result'
 import type { Need } from '@gladoffice/image-editor/agent'
+import { RECOGNIZE_TEXT_OP } from '@gladoffice/image-editor/agent/ocr'
 import { NEW_IMAGE_OP } from '@gladoffice/image-editor/agent/new-image'
 import {
   encodePicture,
@@ -250,6 +251,7 @@ async function apply(
   // the ops change the picture in place: every run after the first starts from the file again
   let picture = doc
   let first = true
+  let ocrAdvice: string | undefined
   // the ops of the last run: the ones applied once the batch settles
   let ran: unknown[] = []
   // an empty batch with --out only converts: nothing to run
@@ -276,6 +278,21 @@ async function apply(
                 run_in: 'live_tab_execute',
               },
             }
+          // language data that cannot be had rejects its recognizeText alone, before the run
+          for (const [index, op] of some.entries()) {
+            if (names[index] !== RECOGNIZE_TEXT_OP) continue
+            const missing = await (await import('../formats/ocr-node')).ocrMissing(op, ctx)
+            if (!missing) continue
+            ocrAdvice = missing.suggestion
+            return {
+              failure: {
+                index,
+                op: RECOGNIZE_TEXT_OP,
+                code: 'unavailable',
+                message: missing.message,
+              },
+            }
+          }
           // a retry opens the very bytes the run read first, never the file again
           if (!first) picture = (await load()).doc
           first = false
@@ -290,6 +307,8 @@ async function apply(
               (await import('../formats/image-text')).headlessText(doc, spec),
             ...(find ? { subject: (p: Pixels) => subject(p, find) } : {}),
             ...(denoise ? { denoise } : {}),
+            ocr: async (pixels, language) =>
+              (await import('../formats/ocr-node')).readPixels(pixels, language, ctx),
             library: async (name) => {
               const path = libraryPicturePath(name) ?? resolveInput(name, ctx)
               const { doc } = await loadPicture(path, browser, ctx)
@@ -298,7 +317,9 @@ async function apply(
           })
           return 'failure' in r ? { failure: r.failure } : { ok: r }
         },
-        (f) => (f.code === 'unavailable' ? APP_ONLY : suggestion(f)),
+        (f) =>
+          (f.op === RECOGNIZE_TEXT_OP && f.code === 'unavailable' ? ocrAdvice : undefined) ??
+          (f.code === 'unavailable' ? APP_ONLY : suggestion(f)),
       )
   const saved = savedAs(target, flags, await qualityStart())
   const detail: Record<string, unknown> = {
@@ -312,13 +333,14 @@ async function apply(
   }
   const warnings = (result as { warnings?: Warning[] }).warnings
   const warned = warnings?.length ? { warnings } : {}
-  // reads and selections (pickColor, autoEnhance's analyse, the select group) change nothing
+  // reads and selections (pickColor, recognizeText, autoEnhance's analyse, the select group) change nothing
   // a file keeps
   const selecting = new Set(imageOps().flatMap((d) => (d.group === 'select' ? [d.op] : [])))
   const reads = (op: unknown) => {
-    const o = op as { op?: unknown; analyse?: unknown } | null
+    const o = op as { op?: unknown; analyse?: unknown; addLayers?: unknown } | null
     return (
       o?.op === 'pickColor' ||
+      (o?.op === RECOGNIZE_TEXT_OP && !o.addLayers) ||
       (o?.op === 'autoEnhance' && o.analyse === true) ||
       selecting.has(String(o?.op))
     )

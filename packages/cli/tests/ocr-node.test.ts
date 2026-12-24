@@ -96,6 +96,58 @@ describe('OCR without the app', () => {
     expect(harbour).toMatchObject({ line: 0, confidence: expect.any(Number) })
   }, 120_000)
 
+  it('image apply recognizeText reads a picture here and leaves its file as it is', async () => {
+    const dir = tempDir()
+    const path = join(dir, 'scan.png')
+    copyFileSync(resolve(__dirname, '../../pdf2docx/ocr-helper/fixtures/smoke-en.png'), path)
+    const before = readFileSync(path)
+    const apply = (ops: unknown[], ...rest: string[]) => {
+      writeFileSync(join(dir, 'ops.json'), JSON.stringify(ops))
+      return run(['image', 'apply', path, '--ops', join(dir, 'ops.json'), ...rest, '--json'])
+    }
+    const r = await apply([{ op: 'recognizeText' }])
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    const record = String(r.json().detail.records[0])
+    expect(record).toMatch(/QUICK BROWN FOX/i)
+    const lines = JSON.parse(record.slice(record.indexOf('; lines: ') + 9))
+    expect(lines.length).toBeGreaterThan(0)
+    for (const { box } of lines) {
+      expect(box[2]).toBeGreaterThan(box[0])
+      expect(box[3]).toBeGreaterThan(box[1])
+    }
+    expect(readFileSync(path).equals(before)).toBe(true)
+    // the lines as text layers, a line each, in a file that keeps them
+    const out = join(dir, 'layers.psd')
+    const added = await apply([{ op: 'recognizeText', addLayers: true }], '--out', out)
+    expect(added.code, added.stdout + added.stderr).toBe(0)
+    expect(added.json().detail.layers).toBe(1 + lines.length)
+  }, 300_000)
+
+  it('recognizeText without its language data is refused alone, with what to do', async () => {
+    const dir = tempDir()
+    const path = join(dir, 'scan.png')
+    copyFileSync(resolve(__dirname, '../../pdf2docx/ocr-helper/fixtures/smoke-en.png'), path)
+    const ops = join(dir, 'ops.json')
+    writeFileSync(ops, JSON.stringify([{ op: 'recognizeText' }, { op: 'fill', color: '#00ff00' }]))
+    const before = readFileSync(path)
+    const env = noLanguageData()
+    const strict = await run(['image', 'apply', path, '--ops', ops, '--json'], { env })
+    expect(strict.json()).toMatchObject({
+      code: 'unavailable',
+      suggestion: expect.stringContaining('GLADOFFICE_TESSDATA_DIR'),
+    })
+    expect(readFileSync(path).equals(before)).toBe(true)
+    const best = await run(
+      ['image', 'apply', path, '--ops', ops, '--mode', 'best-effort', '--json'],
+      { env },
+    )
+    expect(best.code, best.stdout + best.stderr).toBe(0)
+    expect(best.json().detail).toMatchObject({
+      batch: { total: 2, applied: 1, failed: 1 },
+      failures: [{ index: 0, op: 'recognizeText', code: 'unavailable' }],
+    })
+  })
+
   const served = (body: (lang: string) => Uint8Array) => {
     const asked: string[] = []
     const fetch = (async (url: string, init?: RequestInit) => {

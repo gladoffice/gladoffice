@@ -2035,7 +2035,8 @@ the canvas, like the other Image-menu dialogs (`ToolContext.dialog`):
   (English is read beside it, as `ocrLanguagesWith` gives); without it, the language last
   chosen in either OCR dialog, else the interface language's. The text comes back in the
   op's summary line (lines and blocks as the Result shows them; "no text found" when there is
-  none), and the picture is unchanged. `addLayers: true` adds the lines as text layers as Add
+  none), followed by `; lines: ` and the lines as JSON, each `{ "text", "box": [left, top,
+right, bottom], "block" }` in picture pixels, and the picture is unchanged. `addLayers: true` adds the lines as text layers as Add
   as text layers does (sans-serif, not bold, the foreground colour), one step of the batch.
   Every layer holds the whole picture's pixels, so the op refuses, adding none, when the
   lines' layers would take more than 512 MB together (lines × width × height × 4 bytes; a
@@ -2043,17 +2044,24 @@ the canvas, like the other Image-menu dialogs (`ToolContext.dialog`):
   or read without `addLayers` (review 2026-12-16: 60 lines at 600 dpi took about 7.5 GB and
   crashed the tab). The Image tab's summary of a run that changed neither the picture nor the
   selection is "Read the picture".
-  It runs in the Image tab and through the live connection; the command line refuses it as
-  `unavailable` ("needs the app's browser runtime; offered through the live connection";
-  the recognizer's worker and language files are the app's).
+- **One core.** Reading a picture (`readPicture`, `src/ocr/read.ts`: the best orientation, each
+  turn encoded as PNG) is shared: the Image tab encodes with the browser's codec and takes its
+  own origin's language files; the command line (`gladoffice image apply`, MCP `image_apply`)
+  runs the same `@gladoffice/ocr` in Node with the language data of `image read --ocr`
+  (pdf-agent.md, OCR without the app). There the default language is English; a batch of
+  recognizeText without `addLayers` and other reads writes nothing; and language data that
+  cannot be had refuses the op as `unavailable` with what to do, so best-effort keeps the
+  other ops.
 
 Acceptance (`tests/agent-ocr.test.ts`, the recognizer faked): `returns the text of the whole
 picture and changes nothing`, `reads the selection box and adds a text layer a line at its
 place, as one step`, `refuses text layers that would take more memory than the bound, adding
 none`, `says when there is no text, and is refused where no recognizer runs`,
 `the Image tab's surface reads in the chosen language and English, else the interface
-language's`; CLI (`packages/cli/tests/image-ml.test.ts`): `image apply refuses recognizeText
-and names the live connection`.
+language's`, `the summary gives each line with its box`; CLI
+(`packages/cli/tests/ocr-node.test.ts`): `image apply recognizeText reads a picture here and
+leaves its file as it is` (the real recognizer), `recognizeText without its language data is
+refused alone, with what to do`.
 
 Acceptance (`tests/ocr.test.ts`, with a stub engine, never real tessdata):
 `the Image menu has Recognize text after Remove background`,
@@ -4988,7 +4996,7 @@ fills exact colour without anti-aliasing`, `imageSize with nearest makes no new 
 - **CLI and MCP** (`packages/cli`): `gladoffice image read|apply <file>` and the MCP tools
   `image_read`, `image_apply`, `guide("image", …)` work on a picture file on disk,
   everything local; ops that need a browser or a model the command line lacks (by
-  description, upscale, editText, recognizeText) are rejected there with that reason
+  description, upscale, editText) are rejected there with that reason
   unless a live tab is connected (`live_connect`), in which case the same ops run in the tab.
   **Text without the app** (owner decision, Alpha, 2026-12-11): the CLI and MCP run `text` in
   their own process. The editor's own layout (`drawnLines`: the same line boxes and paragraph
