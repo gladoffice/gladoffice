@@ -535,6 +535,8 @@ export default {
   'io.svg.definitionHoisted': '{count} הגדרות הועברו אל <defs>.',
   'io.svg.cssUnsupported': 'כללי CSS שאינם נתמכים נשמרו כגיליון סגנונות: {selectors}.',
   'io.svg.scriptStripped': 'סקריפטים ומטפלי אירועים הוסרו מהסימון המיובא.',
+  'io.svg.linkedPictures':
+    '{count} תמונות מקושרות לא נטענות ומוצגות ריקות. הכתובות שלהן נשארות בקובץ.',
   'io.svg.scriptPreserved': 'רכיב <script> ברמת השורש נשמר בכותרת המסמך; הוא אינו מופעל בעורך.',
   'io.svg.scriptSaved': 'הסקריפט של הקובץ נשמר יחד איתו.',
   'io.lottie.imported': 'אנימציית Lottie יובאה.',

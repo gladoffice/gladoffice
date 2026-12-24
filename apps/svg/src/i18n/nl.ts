@@ -553,6 +553,8 @@ export default {
   'io.svg.cssUnsupported': 'Niet-ondersteunde CSS-regels zijn behouden als stijlblad: {selectors}.',
   'io.svg.scriptStripped':
     'Scripts en gebeurtenis-handlers zijn verwijderd uit de geïmporteerde markup.',
+  'io.svg.linkedPictures':
+    '{count} gekoppelde afbeelding(en) worden niet geladen en blijven leeg. Hun adressen blijven in het bestand staan.',
   'io.svg.scriptPreserved':
     'Een <script>-element op rootniveau is behouden in de documentkop; het wordt niet uitgevoerd in de editor.',
   'io.svg.scriptSaved': 'Het eigen script van het bestand wordt mee opgeslagen.',
