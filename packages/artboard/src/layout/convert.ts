@@ -949,10 +949,10 @@ function withoutIds(page: Page, ids: Set<string>): Page {
  * One group turned to auto layout (the editor's "auto layout" on a selected group): its
  * children cut into rows and columns as the converter does for a section, then laid out at
  * the group's width so its stored geometry stays where it was. The group keeps its id,
- * place, role, link and motion; its children keep theirs; a hive is one no more (the flow lays it out, also after Fix positions).
+ * place, role, link and motion; its children keep theirs; a hive or a SmartArt is one no more (the flow lays it out, also after Fix positions).
  */
 export function convertGroup(
-  { honeycomb: _hive, ...group }: GroupElement,
+  { honeycomb: _hive, diagram: _diagram, diagramParts: _parts, ...group }: GroupElement,
   measure: MeasureText,
   opts: { rtl?: boolean; designWidth?: number; kind?: LayoutKind; taken?: Iterable<string> } = {},
 ): GroupElement {

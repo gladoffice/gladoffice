@@ -98,6 +98,8 @@ const INDEX_WRITE_SUMMARIES: Record<string, () => string> = {
   apply_ops: () => t('aiSumApplyCommands'),
   insert_chart: () => t('aiSumInsertChart'),
   edit_chart: () => t('aiSumEditChart'),
+  insert_smart_art: () => t('aiSumSmartArt'),
+  edit_smart_art: () => t('aiSumSmartArt'),
   insert_section_break: () => t('aiSumInsertSectionBreak'),
   insert_break: () => t('aiSumInsertBreak'),
   accept_changes: () => t('aiSumAcceptChanges'),
@@ -199,4 +201,18 @@ export function imageSizeOf(dataUrl: string): Promise<{ width: number; height: n
     img.onerror = () => reject(new Error('image load failed'))
     img.src = dataUrl
   })
+}
+
+/** top-level index of the block containing the caret (doc end as fallback);
+ *  a frozen scope wins over the live caret — it is what the prompt described */
+export function getCursorBlockIndex(editor: Editor, scope?: SelectionScope | null): number {
+  if (scope) return Math.min(Math.max(scope.endIndex, 0), editor.state.doc.childCount - 1)
+  const { from } = editor.state.selection
+  let result = editor.state.doc.childCount - 1
+  let index = 0
+  editor.state.doc.forEach((node, offset) => {
+    if (from >= offset && from <= offset + node.nodeSize) result = index
+    index++
+  })
+  return result
 }

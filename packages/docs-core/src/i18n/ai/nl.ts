@@ -77,6 +77,7 @@ export const nl = {
   aiSumInsertedChart: 'Grafiek "{title}" ingevoegd',
   aiSumEditChart: 'Grafiek bewerken',
   aiSumEditedChartData: 'Grafiekgegevens bewerkt',
+  aiSumSmartArt: 'SmartArt bewerken',
   aiSumSetHeader: 'Koptekst bijgewerkt',
   aiSumSetFooter: 'Voettekst bijgewerkt',
   aiSumSetPageSetup: 'Pagina-instelling bijgewerkt',

@@ -1,0 +1,225 @@
+// SPDX-License-Identifier: Apache-2.0
+import { describe, expect, it } from 'vitest'
+import {
+  applyDiagramOp,
+  checkDiagramOp,
+  createDiagram,
+  DIAGRAM_LAYOUTS,
+  DiagramOpError,
+  MAX_DIAGRAM_LEVEL,
+  MAX_DIAGRAM_NODES,
+  normalizeDiagram,
+  type Diagram,
+  type DiagramOp,
+} from '../src'
+import { checkLayout } from './check'
+
+const outline = (d: Diagram) => d.nodes.map((n) => `${'-'.repeat(n.level)}${n.text}`)
+// A
+// -a1
+// -a2
+// --x
+// B
+const sample = () => createDiagram('basic-list', ['A', 'a1', 'a2', 'x', 'B'], [0, 1, 1, 2, 0])
+const run = (d: Diagram, op: DiagramOp) => applyDiagramOp(d, op)
+
+describe('diagram ops', () => {
+  it('add puts a node after the subtree or as a last child', () => {
+    const d = sample()
+    const r = run(d, { op: 'add', after: 'n2', text: 'new' })
+    expect(r.nodeId).toBe('n6')
+    expect(outline(r.diagram)).toEqual(['A', '-a1', '-new', '-a2', '--x', 'B'])
+    expect(outline(run(d, { op: 'add', after: 'n3', text: 'new' }).diagram)).toEqual([
+      'A',
+      '-a1',
+      '-a2',
+      '--x',
+      '-new',
+      'B',
+    ])
+    expect(outline(run(d, { op: 'add', after: 'n1', text: 'c', child: true }).diagram)).toEqual([
+      'A',
+      '-a1',
+      '-a2',
+      '--x',
+      '-c',
+      'B',
+    ])
+    expect(outline(run(d, { op: 'add', text: 'end' }).diagram)).toEqual([
+      'A',
+      '-a1',
+      '-a2',
+      '--x',
+      'B',
+      'end',
+    ])
+  })
+
+  it('remove takes the subtree and keeps the last top-level node', () => {
+    expect(outline(run(sample(), { op: 'remove', id: 'n3' }).diagram)).toEqual(['A', '-a1', 'B'])
+    const one = createDiagram('basic-list', ['A', 'a'], [0, 1])
+    expect(() => run(one, { op: 'remove', id: 'n1' })).toThrow(DiagramOpError)
+    expect(outline(run(one, { op: 'remove', id: 'n2' }).diagram)).toEqual(['A'])
+  })
+
+  it('promote and demote move the subtree one level', () => {
+    const d = sample()
+    expect(outline(run(d, { op: 'promote', id: 'n3' }).diagram)).toEqual([
+      'A',
+      '-a1',
+      'a2',
+      '-x',
+      'B',
+    ])
+    expect(outline(run(d, { op: 'demote', id: 'n3' }).diagram)).toEqual([
+      'A',
+      '-a1',
+      '--a2',
+      '---x',
+      'B',
+    ])
+    expect(outline(run(d, { op: 'demote', id: 'n5' }).diagram)).toEqual([
+      'A',
+      '-a1',
+      '-a2',
+      '--x',
+      '-B',
+    ])
+    expect(() => run(d, { op: 'promote', id: 'n1' })).toThrow(DiagramOpError)
+    expect(() => run(d, { op: 'demote', id: 'n2' })).toThrow(DiagramOpError)
+    expect(() => run(d, { op: 'demote', id: 'n1' })).toThrow(DiagramOpError)
+  })
+
+  it('move up and down swap sibling subtrees', () => {
+    const d = sample()
+    expect(outline(run(d, { op: 'moveUp', id: 'n5' }).diagram)).toEqual([
+      'B',
+      'A',
+      '-a1',
+      '-a2',
+      '--x',
+    ])
+    expect(outline(run(d, { op: 'moveDown', id: 'n2' }).diagram)).toEqual([
+      'A',
+      '-a2',
+      '--x',
+      '-a1',
+      'B',
+    ])
+    expect(() => run(d, { op: 'moveUp', id: 'n2' })).toThrow(DiagramOpError)
+    expect(() => run(d, { op: 'moveDown', id: 'n3' })).toThrow(DiagramOpError)
+    expect(() => run(d, { op: 'moveDown', id: 'n5' })).toThrow(DiagramOpError)
+  })
+
+  it('set layout keeps the outline', () => {
+    const r = run(sample(), { op: 'setLayout', layout: 'radial' })
+    expect(r.diagram.layout).toBe('radial')
+    expect(r.diagram.nodes).toEqual(sample().nodes)
+  })
+
+  it('set text and picture change one node', () => {
+    const d = run(sample(), { op: 'setText', id: 'n4', text: 'y' }).diagram
+    expect(outline(d)[3]).toBe('--y')
+    const p = run(d, { op: 'setPicture', id: 'n1', picture: 'data:x' }).diagram
+    expect(p.nodes[0]!.picture).toBe('data:x')
+    expect(
+      'picture' in run(p, { op: 'setPicture', id: 'n1', picture: null }).diagram.nodes[0]!,
+    ).toBe(false)
+  })
+
+  it('ops never change their input and refuse what cannot apply', () => {
+    const d = sample()
+    const before = JSON.stringify(d)
+    for (const op of ['remove', 'promote', 'demote', 'moveUp', 'moveDown'] as const)
+      for (const n of d.nodes) {
+        try {
+          run(d, { op, id: n.id })
+        } catch (e) {
+          expect(e).toBeInstanceOf(DiagramOpError)
+        }
+      }
+    expect(JSON.stringify(d)).toBe(before)
+    expect(() => run(d, { op: 'setText', id: 'nope', text: '' })).toThrow(/no node "nope"/)
+  })
+
+  it('a diagram keeps its node and depth limits', () => {
+    const many = normalizeDiagram({
+      layout: 'basic-list',
+      nodes: Array.from({ length: MAX_DIAGRAM_NODES + 10 }, (_, k) => ({
+        id: `n${k + 1}`,
+        text: '',
+        level: k,
+      })),
+    })
+    expect(many.nodes).toHaveLength(MAX_DIAGRAM_NODES)
+    expect(Math.max(...many.nodes.map((n) => n.level))).toBe(MAX_DIAGRAM_LEVEL)
+    expect(() => run(many, { op: 'add' })).toThrow(DiagramOpError)
+    const deep = normalizeDiagram({ ...many, nodes: many.nodes.slice(0, MAX_DIAGRAM_LEVEL + 2) })
+    const last = deep.nodes[deep.nodes.length - 1]!
+    expect(() => run(deep, { op: 'add', after: last.id, child: true })).toThrow(/levels deep/)
+  })
+
+  it('normalize restores the outline invariants', () => {
+    const d = normalizeDiagram({
+      layout: 'unknown',
+      nodes: [
+        { id: 'a', text: 'A', level: 2 },
+        null,
+        { id: 'a', text: 'B', level: 5 },
+        { text: 7 },
+      ],
+    })
+    expect(d.layout).toBe('basic-list')
+    expect(d.nodes.map((n) => n.level)).toEqual([0, 1, 0])
+    expect(new Set(d.nodes.map((n) => n.id)).size).toBe(3)
+    expect(d.nodes[2]!.text).toBe('')
+    expect(normalizeDiagram(undefined).nodes).toHaveLength(1)
+  })
+
+  it('every op re-lays out inside the box', () => {
+    const ops: DiagramOp[] = [
+      { op: 'add', after: 'n1', child: true, text: 'c' },
+      { op: 'demote', id: 'n5' },
+      { op: 'moveUp', id: 'n3' },
+      { op: 'promote', id: 'n4' },
+      { op: 'remove', id: 'n2' },
+      { op: 'add', text: 'z' },
+    ]
+    for (const layout of DIAGRAM_LAYOUTS) {
+      let d = { ...sample(), layout }
+      for (const op of ops) {
+        d = run(d, op).diagram
+        expect(normalizeDiagram(d)).toEqual(d)
+        checkLayout(d, 640, 360)
+      }
+    }
+  })
+})
+
+describe('checkDiagramOp', () => {
+  it('an op from outside is checked field by field with a sentence that says what is wrong', () => {
+    const bad = (op: unknown) => {
+      try {
+        checkDiagramOp(op)
+      } catch (e) {
+        expect(e).toBeInstanceOf(DiagramOpError)
+        return (e as Error).message
+      }
+      return null
+    }
+    expect(bad({ op: 'setLayout', layout: 'process' })).toMatch(/layout must be one of basic-list/)
+    expect(bad({ op: 'setLayout', layout: 'constructor' })).toMatch(/layout must be one of/)
+    expect(bad({ op: 'explode', id: 'n1' })).toMatch(/op must be one of add/)
+    expect(bad({ op: 'setText', id: 'n1', text: 3 })).toMatch(/text must be a string/)
+    expect(bad({ op: 'remove' })).toMatch(/id must be a string/)
+    expect(bad({ op: 'add', child: 'yes' })).toMatch(/child must be true or false/)
+    expect(bad({ op: 'setPicture', id: 'n1', picture: 5 })).toMatch(/picture must be/)
+    expect(bad(null)).toMatch(/op must be one of/)
+    expect(checkDiagramOp({ op: 'setText', id: 'n1', text: 'A' })).toEqual({
+      op: 'setText',
+      id: 'n1',
+      text: 'A',
+    })
+    expect(bad({ op: 'add', after: 'n1', text: 'A' })).toBeNull()
+  })
+})

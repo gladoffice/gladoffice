@@ -3,6 +3,7 @@
 import type { Editor } from '@tiptap/core'
 import type { Mark } from '@tiptap/pm/model'
 import type { ChartDisplay, NewChart, NoteInfo } from '@gladoffice/docx-engine'
+import { runSmartArtTool } from './smartart-tool'
 import type { AgentToolCall } from '../../shared/ipc'
 import { t } from '../../i18n/locale'
 import { executeOps } from '../ops'
@@ -68,6 +69,7 @@ import type {
 } from '../tools'
 import {
   fail,
+  getCursorBlockIndex,
   clipText,
   toolEchoError,
   contextMarkerError,
@@ -437,6 +439,10 @@ export function executeSyncTool(
         summary: t('aiSumEditedChartData'),
       }
     }
+
+    case 'insert_smart_art':
+    case 'edit_smart_art':
+      return runSmartArtTool(editor, call, getCursorBlockIndex(editor, scope))
 
     case 'read_revisions':
       return {
@@ -979,18 +985,4 @@ function withTrackRecorder(
     storage.enabled = prev.enabled
     storage.author = prev.author
   }
-}
-
-/** top-level index of the block containing the caret (doc end as fallback);
- *  a frozen scope wins over the live caret — it is what the prompt described */
-function getCursorBlockIndex(editor: Editor, scope?: SelectionScope | null): number {
-  if (scope) return Math.min(Math.max(scope.endIndex, 0), editor.state.doc.childCount - 1)
-  const { from } = editor.state.selection
-  let result = editor.state.doc.childCount - 1
-  let index = 0
-  editor.state.doc.forEach((node, offset) => {
-    if (from >= offset && from <= offset + node.nodeSize) result = index
-    index++
-  })
-  return result
 }

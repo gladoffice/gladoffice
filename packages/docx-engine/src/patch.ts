@@ -1,6 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import JSZip from 'jszip'
+import { parseLazyMediaUrl } from './lazy-media'
+import { pictureBytes, type Diagram } from '@gladoffice/diagram-core'
+import {
+  relIdsXml,
+  smartArtPartXmls,
+  SMARTART_PARTS,
+  type SmartArtPart,
+} from '@gladoffice/diagram-core/ooxml'
 import {
   paragraphRevisionXml,
   readParagraphRevision,
@@ -378,6 +386,12 @@ export const nextFreeRelId = (relsXml: string): string => {
 
 export type ParsedDocFull = ParsedDoc & { extras: ParseExtras }
 
+/** a SmartArt outline and the box our layout draws it in */
+export interface SizedDiagram {
+  diagram: Diagram
+  extentPx: { w: number; h: number }
+}
+
 /** Body content in final editor order (hidden trailing elements are appended automatically). */
 export type SaveBlock = (
   | { kind: 'original'; docxIndex: number }
@@ -405,6 +419,8 @@ export type SaveBlock = (
       /** run pictures given new bytes (a table cell's, written by the cell patch): each
        *  drawing, found by its exact XML, points at its new media part */
       retarget?: { xml: string; image: NewImage }[]
+      /** the fragment's SmartArt, edited: it is written anew and the fragment points at it */
+      replaceDiagram?: SizedDiagram
     }
   /** a new inline image; bytes become word/media/... + relationship */
   | { kind: 'image'; image: NewImage }
@@ -413,6 +429,8 @@ export type SaveBlock = (
   | { kind: 'images'; images: NewImage[] }
   /** a new embedded chart; data becomes word/charts/chartN.xml + relationship */
   | { kind: 'chart'; chart: NewChart; extentPx?: { w: number; h: number } }
+  /** a new SmartArt diagram, drawn by our layout (docs/spec/smartart.md, Word files) */
+  | ({ kind: 'diagram' } & SizedDiagram)
 ) & {
   /** Top-level tracked insertion/deletion wrapper. */
   revision?: BlockRevisionMark
@@ -1018,6 +1036,81 @@ export async function saveDocx(
       '<a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart">' +
       `<c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" r:id="${rId}"/>` +
       '</a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>'
+    )
+  }
+
+  // ---- new SmartArt diagrams: the shared parts (diagram-core ooxml) ----
+  const newDiagramParts: Array<{ path: string; xml: string; type?: string }> = []
+  /** lands a diagram's parts and returns what its paragraph's dgm:relIds names */
+  const embedDiagram = ({ diagram, extentPx }: SizedDiagram) => {
+    const names = Object.keys(SMARTART_PARTS) as SmartArtPart[]
+    let n = 1
+    const taken = (path: string) =>
+      zip.file(path) !== null || newDiagramParts.some((p) => p.path === path)
+    while (names.some((part) => taken(`word/diagrams/${part}${n}.xml`))) n++
+    const ids = {} as Record<SmartArtPart, string>
+    for (const part of names) {
+      ids[part] = `rId${nextRelNum++}`
+      newRels.push({
+        rId: ids[part],
+        type: SMARTART_PARTS[part].rel,
+        target: `diagrams/${part}${n}.xml`,
+        external: false,
+      })
+    }
+    // a node picture is a media part named by the data and the drawing part's own rels
+    const pictures = new Map<string, string>()
+    const rels: string[] = []
+    for (const node of diagram.nodes) {
+      if (!node.picture) continue
+      // a large file's pictures stay in the source file; its part is written back as it is
+      const lazy = parseLazyMediaUrl(node.picture)
+      const bytes = lazy
+        ? { base64: '', mime: 'image/png' as const, sourcePart: lazy.partPath }
+        : pictureBytes(node.picture)
+      if (!bytes || (lazy && !zip.file(lazy.partPath))) continue
+      const rId = `rId${pictures.size + 1}`
+      pictures.set(node.id, rId)
+      const target = landMedia(bytes).replace(/^word\//, '../')
+      rels.push(`<Relationship Id="${rId}" Type="${IMAGE_REL_TYPE}" Target="${target}"/>`)
+    }
+    const parts = smartArtPartXmls(diagram, n, extentPx.w, extentPx.h, ids.drawing, pictures)
+    if (rels.length) {
+      const relsXml =
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+        `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rels.join('')}</Relationships>`
+      for (const part of ['data', 'drawing'])
+        newDiagramParts.push({ path: `word/diagrams/_rels/${part}${n}.xml.rels`, xml: relsXml })
+    }
+    for (const part of names)
+      newDiagramParts.push({
+        path: `word/diagrams/${part}${n}.xml`,
+        xml: parts[part],
+        type: SMARTART_PARTS[part].type,
+      })
+    return { dm: ids.data, lo: ids.layout, qs: ids.quickStyle, cs: ids.colors }
+  }
+  const newDiagramXml = (sized: SizedDiagram): string => {
+    const refs = embedDiagram(sized)
+    const { w, h } = sized.extentPx
+    const id = docPrId(bytesHash(new TextEncoder().encode(JSON.stringify(refs))))
+    return (
+      '<w:p><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0">' +
+      `<wp:extent cx="${Math.max(1, Math.round(w * EMU_PER_PX))}" cy="${Math.max(1, Math.round(h * EMU_PER_PX))}"/>` +
+      `<wp:docPr id="${id}" name="Diagram ${id}"/>` +
+      '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">' +
+      relIdsXml(refs) +
+      '</a:graphic></wp:inline></w:drawing></w:r></w:p>'
+    )
+  }
+  /** the paragraph keeps all it holds; only its diagram's part references move */
+  const retargetDiagram = (xml: string, sized: SizedDiagram): string => {
+    const refs = embedDiagram(sized)
+    return xml.replace(/<(?:\w+:)?relIds\b[^>]*>/, (tag) =>
+      tag.replace(
+        /\b(\w+:)(dm|lo|qs|cs)="[^"]*"/g,
+        (_, prefix: string, name: keyof typeof refs) => `${prefix}${name}="${refs[name]}"`,
+      ),
     )
   }
 
@@ -1695,8 +1788,11 @@ export async function saveDocx(
       }
       for (const { xml: drawing, image } of fb.retarget ?? [])
         xml = xml.replace(drawing, () => retargetImageBlip(drawing, embedImageMedia(image)))
+      if (fb.replaceDiagram) xml = retargetDiagram(xml, fb.replaceDiagram)
     } else if (fb.kind === 'chart') {
       xml = await embedChart(fb.chart, fb.extentPx)
+    } else if (fb.kind === 'diagram') {
+      xml = newDiagramXml(fb)
     } else if (fb.kind === 'images') {
       xml = embedImages(fb.images)
     } else {
@@ -1963,6 +2059,7 @@ export async function saveDocx(
     hfOverrides.length > 0 ||
     newChartParts.length > 0 ||
     newChartWorkbooks.length > 0 ||
+    newDiagramParts.length > 0 ||
     settingsIsNew ||
     commentsIsNew ||
     commentsExtIsNew ||
@@ -2027,6 +2124,7 @@ export async function saveDocx(
       }
       for (const part of newChartParts) addOverride(`/${part.path}`, CHART_CONTENT_TYPE)
       for (const wb of newChartWorkbooks) addOverride(`/${wb.xlsxPath}`, XLSX_CONTENT_TYPE)
+      for (const part of newDiagramParts) if (part.type) addOverride(`/${part.path}`, part.type)
       for (const part of notesParts) {
         if (part.isNew) addOverride(`/${part.path}`, NOTE_CONTENT_TYPE[part.kind])
       }
@@ -2135,6 +2233,7 @@ export async function saveDocx(
   for (const part of newChartParts) {
     out.file(part.path, part.xml)
   }
+  for (const part of newDiagramParts) out.file(part.path, part.xml)
   for (const wb of newChartWorkbooks) {
     if (!zip.file(wb.relsPath)) {
       out.file(wb.relsPath, wb.relsXml)

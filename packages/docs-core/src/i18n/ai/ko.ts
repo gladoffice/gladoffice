@@ -75,6 +75,7 @@ export const ko = {
   aiSumInsertedChart: '차트 "{title}" 삽입',
   aiSumEditChart: '차트 편집',
   aiSumEditedChartData: '차트 데이터 편집',
+  aiSumSmartArt: 'SmartArt 편집',
   aiSumSetHeader: '머리글 업데이트',
   aiSumSetFooter: '바닥글 업데이트',
   aiSumSetPageSetup: '페이지 설정 업데이트',

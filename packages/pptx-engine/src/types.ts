@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * pptx-engine data model
  *
@@ -616,6 +618,10 @@ export interface PassthroughElement extends ElementBase {
    * ext (the diagram canvas). Render-only; save still uses the anchor's original bytes.
    */
   previewShapes?: SlideElement[]
+  /** SmartArt: the data part (diagrams/dataN.xml) and the layout's uniqueId, last segment
+   * (`default`, `process1`…), and the data part's pictures (rel id → package path), for an
+   * editor that lays the node tree out itself */
+  diagramData?: { xml: string; layoutId?: string; media?: Record<string, string> }
   /** OLE read-only preview: the preview picture embedded in the graphicFrame (stretched to fill the frame when rendering). */
   previewPicture?: PictureElement
   /** Render nothing (no placeholder chip): unparseable mc:AlternateContent kept only for byte fidelity */

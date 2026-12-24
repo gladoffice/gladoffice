@@ -46,7 +46,7 @@ const TOOL_TOPICS: Record<string, { summary: string; tools: string[] }> = {
   styles: { summary: 'define_style', tools: ['define_style'] },
   objects: {
     summary:
-      'insert_text_box, insert_picture, replace_picture, crop_picture, insert_chart, edit_chart',
+      'insert_text_box, insert_picture, replace_picture, crop_picture, insert_chart, edit_chart, insert_smart_art, edit_smart_art',
     tools: [
       'insert_text_box',
       'insert_picture',
@@ -54,6 +54,8 @@ const TOOL_TOPICS: Record<string, { summary: string; tools: string[] }> = {
       'crop_picture',
       'insert_chart',
       'edit_chart',
+      'insert_smart_art',
+      'edit_smart_art',
     ],
   },
   review: {

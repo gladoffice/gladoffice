@@ -6855,6 +6855,59 @@
         "depth": {
           "$ref": "#/$defs/element-depth"
         },
+        "diagram": {
+          "type": "object",
+          "required": ["layout", "nodes"],
+          "properties": {
+            "layout": {
+              "enum": [
+                "basic-list",
+                "vertical-bullet-list",
+                "basic-process",
+                "chevron-process",
+                "basic-cycle",
+                "org-chart",
+                "basic-pyramid",
+                "basic-matrix",
+                "basic-venn",
+                "radial"
+              ]
+            },
+            "nodes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["id", "text", "level"],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "level": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 32
+                  },
+                  "picture": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "minItems": 1,
+              "maxItems": 500
+            }
+          },
+          "additionalProperties": false
+        },
+        "diagramParts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
         "drawScale": false,
         "extensions": {
           "type": "object"

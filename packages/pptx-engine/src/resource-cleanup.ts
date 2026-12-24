@@ -297,6 +297,17 @@ export function cleanupSupersededSlideResources(
     if (!previousValues.has(id) || currentValues.has(id)) continue
     ids.add(id)
   }
+  // only a SmartArt's data part names its stored drawing: the row goes with the last one that does
+  const drawings = (rows: Iterable<string>) =>
+    [...rows].flatMap((id) => {
+      const rel = rels.get(id)
+      if (!rel?.type.endsWith('/diagramData')) return []
+      const data = archive.readText(resolveTarget(slide.path, rel.target)) ?? ''
+      const drawing = /<dsp:dataModelExt\b[^>]*\brelId="([^"]+)"/.exec(data)?.[1] ?? ''
+      return rels.get(drawing)?.type.endsWith('/diagramDrawing') ? [drawing] : []
+    })
+  const live = new Set(drawings([...rels.keys()].filter((id) => !ids.has(id))))
+  for (const id of drawings(ids)) if (!live.has(id)) ids.add(id)
 
   const currentModels = model3dRefs(currentXml)
   for (const target of model3dRefs(previousXml)) {

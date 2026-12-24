@@ -43,10 +43,12 @@ export interface PptxModule {
     doc: ArtboardDocument,
     options?: { loadImage?: PptxLoadImage },
   ): Promise<{ bytes: Uint8Array; notice: unknown[] }>
-  /** what a notice says: the elements left out by slide and kind, the effects played otherwise */
+  /** what a notice says: the elements left out by slide and kind, the effects played
+   * otherwise, the slides whose SmartArt is written as shapes */
   exportLosses(notice: readonly unknown[]): {
     lost: { slide: number; kind: string }[]
     effects: string[]
+    smartArtAsShapes: number[]
     workbooks: number
   }
   loadDataUrl: PptxLoadImage

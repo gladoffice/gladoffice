@@ -28,6 +28,7 @@ import {
   type SlideElement,
 } from '@gladoffice/pptx-engine'
 import { linkTarget, writeElements, writeLinks, type ExportNotice, type LoadImage } from './export'
+import { lostOutlines } from './export-smartart'
 import { emu, EMU_PER_PX } from './units'
 import { canonicalMediaTargetXml } from './media-timing'
 import { frameMarkers } from './frame'
@@ -55,6 +56,10 @@ export const unframed = (el: CanvasElement) => ({
   ...{ animation: undefined, animations: undefined },
 })
 
+/** A turned diagram is written as shapes: its frame cannot turn (docs/spec/smartart.md). */
+const turnedDiagram = (el: CanvasElement, was: CanvasElement) =>
+  el.type === 'group' && !!el.diagram && el.rotation !== was.rotation
+
 /** A picture or chart changed only in its frame (position, size, rotation) or animations, or
  * a group only moved or turned: a resized group scales its children, which the group's frame cannot say;
  * nor can a resized picture cut to a shape say its outline at the new size (a pill's
@@ -63,7 +68,10 @@ export const frameOnly = (el: CanvasElement, was: CanvasElement): boolean =>
   ((el.type === 'image' &&
     was.type === 'image' &&
     !(el.mask && (el.width !== was.width || el.height !== was.height))) ||
-    (el.type === 'group' && el.width === was.width && el.height === was.height) ||
+    (el.type === 'group' &&
+      el.width === was.width &&
+      el.height === was.height &&
+      !turnedDiagram(el, was)) ||
     (el.type === 'chart' && was.type === 'chart') ||
     // a 3D model's block takes the new frame in both branches (docs/spec/pptx-3d.md)
     (el.type === 'model3d' && was.type === 'model3d')) &&
@@ -358,7 +366,10 @@ export async function patchGroup(
   const stay = now.filter((c) => before.has(c.id)).map((c) => c.id)
   if (stay.join() !== [...before.keys()].filter((id) => stay.includes(id)).join()) return null
   const changed = new Set(
-    now.filter((c) => !before.has(c.id) || !same(content(c), content(before.get(c.id)!))),
+    now.filter((c) => {
+      const w = before.get(c.id)
+      return !w || !same(content(c), content(w)) || turnedDiagram(c, w)
+    }),
   )
   if ([...changed].some((c) => c.type === 'group' && hasMedia(c))) return null
   // setElementLink writes on a slide's top-level shape only
@@ -446,6 +457,7 @@ export async function patchGroup(
       return null
     }
     writeLinks(opened, index, doc, written)
+    notice.push(...lostOutlines(index, [c], written))
     // a connector written again keeps its glue to the group's other children (the import
     // glues top-level shapes only); its glue to shapes outside the group is written once
     // the page is (rebindConnectors)

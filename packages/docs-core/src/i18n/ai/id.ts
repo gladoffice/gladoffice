@@ -75,6 +75,7 @@ export const id = {
   aiSumInsertedChart: 'Bagan "{title}" disisipkan',
   aiSumEditChart: 'Edit bagan',
   aiSumEditedChartData: 'Data bagan diedit',
+  aiSumSmartArt: 'Edit SmartArt',
   aiSumSetHeader: 'Header diperbarui',
   aiSumSetFooter: 'Footer diperbarui',
   aiSumSetPageSetup: 'Pengaturan halaman diperbarui',

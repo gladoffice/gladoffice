@@ -85,6 +85,7 @@ function collectRuns(el: SlideElement, out: TextRun[]): void {
       for (const cell of row) for (const p of cell.text?.paragraphs ?? []) out.push(...p.runs)
     return
   }
+  if (el.type === 'passthrough') for (const s of el.previewShapes ?? []) collectRuns(s, out)
   if (el.type === 'text' || el.type === 'shape')
     for (const p of (el as TextElement).text?.paragraphs ?? []) out.push(...p.runs)
 }

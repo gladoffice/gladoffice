@@ -61,6 +61,7 @@ export { documentSeed } from './animation/random'
 export { marksAsRuns } from './animation/parts'
 export { cutoutDepths } from './animation/depth'
 export { smartArt, SMARTART_LAYOUTS } from './smartart/smartart'
+export { editDiagram, isDiagram, syncDiagramText, type DiagramGroup } from './smartart/element'
 export { absoluteCommands, scalePath } from './utils/pathCommands'
 export {
   drawnGeometry,

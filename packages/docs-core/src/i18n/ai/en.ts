@@ -76,6 +76,7 @@ export const en = {
   aiSumInsertedChart: 'Inserted chart "{title}"',
   aiSumEditChart: 'Edit chart',
   aiSumEditedChartData: 'Edited chart data',
+  aiSumSmartArt: 'Edit SmartArt',
   aiSumSetHeader: 'Updated header',
   aiSumSetFooter: 'Updated footer',
   aiSumSetPageSetup: 'Updated page setup',

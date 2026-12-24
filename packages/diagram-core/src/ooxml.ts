@@ -1,0 +1,343 @@
+// SPDX-License-Identifier: Apache-2.0
+// SmartArt parts, shared by PowerPoint and Word (docs/spec/smartart.md,
+// SmartArt in opened files): a data part read into our diagram model when its layout is one
+// of ours (the points of type node in their parOf order give the outline; anything else
+// keeps the drawing passthrough), and the data, layout, quick style and colours parts
+// written from it.
+import { XMLParser } from 'fast-xml-parser'
+import {
+  MAX_DIAGRAM_LEVEL,
+  MAX_DIAGRAM_NODES,
+  normalizeDiagram,
+  type Diagram,
+  type DiagramLayout,
+} from './model'
+import { diagramDrawing, type DrawnShape } from './drawing'
+
+/** PowerPoint's built-in layout id (the uniqueId's last segment) of each of our layouts
+ * (sources in docs/spec/smartart.md, Layouts) */
+const LAYOUT_IDS: Record<DiagramLayout, string> = {
+  'basic-list': 'default',
+  'vertical-bullet-list': 'vList2',
+  'basic-process': 'process1',
+  'chevron-process': 'chevron1',
+  'basic-cycle': 'cycle2',
+  'org-chart': 'orgChart1',
+  'basic-pyramid': 'pyramid1',
+  'basic-matrix': 'matrix3',
+  'basic-venn': 'venn1',
+  radial: 'radial1',
+}
+
+const LAYOUTS: Record<string, DiagramLayout> = {
+  ...Object.fromEntries(Object.entries(LAYOUT_IDS).map(([ours, id]) => [id, ours])),
+  hierarchy1: 'org-chart',
+}
+
+// as the engine reads text: spaces at a run's ends matter, and "2026" stays a string
+const parser = new XMLParser({
+  ignoreAttributes: false,
+  attributeNamePrefix: '@_',
+  trimValues: false,
+  parseTagValue: false,
+})
+const list = (v: unknown): Record<string, unknown>[] =>
+  (Array.isArray(v) ? v : v ? [v] : []) as Record<string, unknown>[]
+
+// a soft line break and a field (a slide number, a date) hold text beside the runs: read as
+// runs they keep their place, which the parsed tree loses
+const asRuns = (xml: string) =>
+  xml
+    .replace(/<a:br\b[^>]*\/>|<a:br\b[^>]*>[\s\S]*?<\/a:br>/g, '<a:r><a:t>\n</a:t></a:r>')
+    .replace(/<(\/?)a:fld\b[^>]*>/g, '<$1a:r>')
+
+/** a point's text, its paragraphs joined by line breaks */
+function textOf(pt: Record<string, unknown>): string {
+  const body = pt['dgm:t'] as Record<string, unknown> | undefined
+  return list(body?.['a:p'])
+    .map((p) =>
+      list(p['a:r'])
+        .map((r) => {
+          const t = r['a:t']
+          return typeof t === 'object' && t
+            ? String((t as { '#text'?: unknown })['#text'] ?? '')
+            : String(t ?? '')
+        })
+        .join(''),
+    )
+    .join('\n')
+}
+
+/** the picture rel id a point's own fill names */
+const embedOf = (pt: Record<string, unknown>): string | undefined => {
+  const spPr = pt['dgm:spPr'] as Record<string, unknown> | undefined
+  const fill = spPr?.['a:blipFill'] as Record<string, unknown> | undefined
+  const blip = fill?.['a:blip'] as Record<string, unknown> | undefined
+  const id = blip?.['@_r:embed']
+  return typeof id === 'string' && id ? id : undefined
+}
+
+/**
+ * The diagram of a data part, or null when the layout is not ours, the part has no nodes or
+ * holds more than a diagram of ours can (an edit would drop the rest). A node's picture is its point's fill, or (as PowerPoint writes a picture
+ * placeholder) the fill of a presentation point associated with it; `picture` turns its
+ * rel id into a picture source. One it cannot read makes the diagram null too.
+ */
+export function diagramFromData(
+  xml: string,
+  layoutId: string | undefined,
+  picture: (relId: string) => string | undefined = () => undefined,
+): Diagram | null {
+  const layout = layoutId && Object.hasOwn(LAYOUTS, layoutId) ? LAYOUTS[layoutId] : undefined
+  if (!layout) return null
+  let model: Record<string, unknown> | undefined
+  try {
+    model = parser.parse(asRuns(xml))?.['dgm:dataModel']
+  } catch {
+    return null
+  }
+  const pts = list((model?.['dgm:ptLst'] as Record<string, unknown> | undefined)?.['dgm:pt'])
+  const doc = pts.find((p) => p['@_type'] === 'doc')?.['@_modelId']
+  // a point's type defaults to node
+  const nodes = new Map(
+    pts
+      .filter((p) => p['@_type'] === undefined || p['@_type'] === 'node' || p['@_type'] === 'asst')
+      .map((p) => [String(p['@_modelId']), p]),
+  )
+  const children = new Map<string, { id: string; ord: number }[]>()
+  for (const c of list(
+    (model?.['dgm:cxnLst'] as Record<string, unknown> | undefined)?.['dgm:cxn'],
+  )) {
+    if ((c['@_type'] ?? 'parOf') !== 'parOf' || !nodes.has(String(c['@_destId']))) continue
+    const src = String(c['@_srcId'])
+    if (!children.has(src)) children.set(src, [])
+    children.get(src)!.push({ id: String(c['@_destId']), ord: Number(c['@_srcOrd']) || 0 })
+  }
+  const embeds = new Map<string, string>()
+  for (const p of pts) {
+    const embed = embedOf(p)
+    const prSet = p['dgm:prSet'] as Record<string, unknown> | undefined
+    const owner = nodes.has(String(p['@_modelId']))
+      ? String(p['@_modelId'])
+      : String(prSet?.['@_presAssocID'] ?? '')
+    if (embed && nodes.has(owner) && !embeds.has(owner)) embeds.set(owner, embed)
+  }
+  const out: Diagram['nodes'] = []
+  const seen = new Set<string>()
+  let fits = true
+  const walk = (id: string, level: number) => {
+    for (const k of (children.get(id) ?? []).sort((a, b) => a.ord - b.ord)) {
+      if (seen.has(k.id)) continue
+      seen.add(k.id)
+      if (level > MAX_DIAGRAM_LEVEL || out.length >= MAX_DIAGRAM_NODES) {
+        fits = false
+        return
+      }
+      const embed = embeds.get(k.id)
+      const src = embed ? picture(embed) : undefined
+      if (embed && !src) fits = false
+      out.push({
+        id: `n${out.length + 1}`,
+        text: textOf(nodes.get(k.id)!),
+        level,
+        ...(src ? { picture: src } : {}),
+      })
+      walk(k.id, level + 1)
+    }
+  }
+  if (doc !== undefined) walk(String(doc), 0)
+  return fits && out.length ? normalizeDiagram({ layout, nodes: out }) : null
+}
+
+const DGM_NS = 'http://schemas.openxmlformats.org/drawingml/2006/diagram'
+const DSP_NS = 'http://schemas.microsoft.com/office/drawing/2008/diagram'
+const A = 'http://schemas.openxmlformats.org/drawingml/2006/main'
+const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+const OFFICEART = 'urn:microsoft.com/office/officeart/2005/8'
+const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n'
+
+const dml = (t: string) => `application/vnd.openxmlformats-officedocument.drawingml.${t}+xml`
+
+/** each part (its file name stem): content type and relationship type */
+export const SMARTART_PARTS = {
+  data: { type: dml('diagramData'), rel: `${R}/diagramData` },
+  layout: { type: dml('diagramLayout'), rel: `${R}/diagramLayout` },
+  quickStyle: { type: dml('diagramStyle'), rel: `${R}/diagramQuickStyle` },
+  colors: { type: dml('diagramColors'), rel: `${R}/diagramColors` },
+  drawing: {
+    type: 'application/vnd.ms-office.drawingml.diagramDrawing+xml',
+    rel: 'http://schemas.microsoft.com/office/2007/relationships/diagramDrawing',
+  },
+} as const
+export type SmartArtPart = keyof typeof SMARTART_PARTS
+
+// XML 1.0 cannot hold these; PowerPoint copies a soft line break as U+000B
+// eslint-disable-next-line no-control-regex -- the characters XML 1.0 cannot hold
+const XML_INVALID = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g
+const escapeText = (s: string) =>
+  s.replace(XML_INVALID, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+// the schema's GUID pattern takes upper-case hex only
+export const smartArtGuid = (n: number, i: number) =>
+  `{${n.toString(16).padStart(8, '0')}-0000-4000-8000-${i.toString(16).padStart(12, '0')}}`.toUpperCase()
+
+function textBody(text: string): string {
+  const paras = text
+    .split('\n')
+    .map((line) =>
+      line
+        ? `<a:p><a:r><a:rPr lang="en-US"/><a:t>${escapeText(line)}</a:t></a:r></a:p>`
+        : '<a:p><a:endParaRPr lang="en-US"/></a:p>',
+    )
+  return `<dgm:t><a:bodyPr/><a:lstStyle/>${paras.join('')}</dgm:t>`
+}
+
+const blipFill = (rel: string) =>
+  `<a:blipFill><a:blip r:embed="${rel}"/><a:stretch><a:fillRect/></a:stretch></a:blipFill>`
+
+/**
+ * The data part: a doc point, a node point per node (its picture, by `pictures` rel id, as
+ * its fill) with its parOf connection in outline order, and the drawing part's rel id.
+ */
+export function dataModelXml(
+  diagram: Diagram,
+  n: number,
+  drawingRel: string,
+  pictures: ReadonlyMap<string, string> = new Map(),
+): string {
+  const doc = smartArtGuid(n, 0)
+  const pts = [
+    `<dgm:pt modelId="${doc}" type="doc"><dgm:prSet loTypeId="${OFFICEART}/layout/${LAYOUT_IDS[diagram.layout]}" loCatId="" qsTypeId="${OFFICEART}/quickstyle/simple1" qsCatId="simple" csTypeId="${OFFICEART}/colors/accent1_2" csCatId="accent1"/><dgm:spPr/>${textBody('')}</dgm:pt>`,
+  ]
+  const cxns: string[] = []
+  const parents: string[] = [doc]
+  const order = new Map<string, number>()
+  diagram.nodes.forEach((node, i) => {
+    const id = smartArtGuid(n, 4 * i + 1)
+    const [par, sib, cxn] = [4 * i + 2, 4 * i + 3, 4 * i + 4].map((k) => smartArtGuid(n, k))
+    parents.length = node.level + 1
+    const parent = parents[node.level]!
+    parents.push(id)
+    const ord = order.get(parent) ?? 0
+    order.set(parent, ord + 1)
+    const picture = pictures.get(node.id)
+    pts.push(
+      `<dgm:pt modelId="${id}"><dgm:prSet phldrT="[Text]"/><dgm:spPr>${picture ? blipFill(picture) : ''}</dgm:spPr>${textBody(node.text)}</dgm:pt>`,
+      `<dgm:pt modelId="${par}" type="parTrans" cxnId="${cxn}"><dgm:prSet/><dgm:spPr/>${textBody('')}</dgm:pt>`,
+      `<dgm:pt modelId="${sib}" type="sibTrans" cxnId="${cxn}"><dgm:prSet/><dgm:spPr/>${textBody('')}</dgm:pt>`,
+    )
+    cxns.push(
+      `<dgm:cxn modelId="${cxn}" srcId="${parent}" destId="${id}" srcOrd="${ord}" destOrd="0" parTransId="${par}" sibTransId="${sib}"/>`,
+    )
+  })
+  return (
+    `${HEAD}<dgm:dataModel xmlns:dgm="${DGM_NS}" xmlns:a="${A}" xmlns:r="${R}">` +
+    `<dgm:ptLst>${pts.join('')}</dgm:ptLst><dgm:cxnLst>${cxns.join('')}</dgm:cxnLst><dgm:bg/><dgm:whole/>` +
+    `<dgm:extLst><a:ext uri="http://schemas.microsoft.com/office/drawing/2008/diagram"><dsp:dataModelExt xmlns:dsp="${DSP_NS}" relId="${drawingRel}" minVer="http://schemas.openxmlformats.org/drawingml/2006/diagram"/></a:ext></dgm:extLst>` +
+    '</dgm:dataModel>'
+  )
+}
+
+// the parts the schema asks of each definition (a style needs one label)
+const BODY: Record<string, string> = {
+  layoutDef: '<dgm:layoutNode name="diagram"/>',
+  styleDef: '<dgm:styleLbl name="node0"/>',
+  colorsDef: '',
+}
+
+// a definition by its uniqueId only: Office's own definitions are not ours to ship
+const definition = (root: string, uniqueId: string, cat: string) =>
+  `${HEAD}<dgm:${root} xmlns:dgm="${DGM_NS}" xmlns:a="${A}" uniqueId="${uniqueId}"><dgm:title val=""/><dgm:desc val=""/><dgm:catLst><dgm:cat type="${cat}" pri="1000"/></dgm:catLst>${BODY[root]}</dgm:${root}>`
+
+/** the layout, quick style and colours parts: Office's built-ins, by uniqueId */
+export const definitionParts = (diagram: Diagram) => ({
+  layout: definition('layoutDef', `${OFFICEART}/layout/${LAYOUT_IDS[diagram.layout]}`, 'list'),
+  quickStyle: definition('styleDef', `${OFFICEART}/quickstyle/simple1`, 'simple'),
+  colors: definition('colorsDef', `${OFFICEART}/colors/accent1_2`, 'accent1'),
+})
+
+/** the drawing part around its `dsp:sp` shapes */
+export const drawingPartXml = (shapes: readonly string[]) =>
+  `${HEAD}<dsp:drawing xmlns:dgm="${DGM_NS}" xmlns:dsp="${DSP_NS}" xmlns:a="${A}" xmlns:r="${R}"><dsp:spTree><dsp:nvGrpSpPr><dsp:cNvPr id="0" name=""/><dsp:cNvGrpSpPr/></dsp:nvGrpSpPr><dsp:grpSpPr/>${shapes.join('')}</dsp:spTree></dsp:drawing>`
+
+const EMU = 9525
+const emu = (px: number) => Math.round(px * EMU)
+
+function geometryXml(s: DrawnShape, cx: number, cy: number): string {
+  if (!s.points) return `<a:prstGeom prst="${s.prst ?? 'rect'}"><a:avLst/></a:prstGeom>`
+  const pt = ([x, y]: [number, number]) =>
+    `<a:pt x="${Math.round(x * cx)}" y="${Math.round(y * cy)}"/>`
+  const [first, ...rest] = s.points
+  const path = first
+    ? `<a:moveTo>${pt(first)}</a:moveTo>${rest.map((p) => `<a:lnTo>${pt(p)}</a:lnTo>`).join('')}<a:close/>`
+    : ''
+  return `<a:custGeom><a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:rect l="0" t="0" r="r" b="b"/><a:pathLst><a:path w="${cx}" h="${cy}">${path}</a:path></a:pathLst></a:custGeom>`
+}
+
+/** flat drawn shapes (diagram-core `diagramDrawing`) as the drawing part's `dsp:sp` shapes */
+export function drawingShapesXml(
+  shapes: readonly DrawnShape[],
+  n: number,
+  pictures: ReadonlyMap<string, string> = new Map(),
+): string[] {
+  return shapes.map((s, i) => {
+    const [cx, cy] = [emu(s.wPx), emu(s.hPx)]
+    const rot =
+      (s.rotDeg ? ` rot="${Math.round(s.rotDeg * 60000)}"` : '') + (s.flipH ? ' flipH="1"' : '')
+    const alpha =
+      s.fillAlpha !== undefined ? `<a:alpha val="${Math.round(s.fillAlpha * 100000)}"/>` : ''
+    const picture = s.imageDataUrl && s.nodeId ? pictures.get(s.nodeId) : undefined
+    const fill = picture
+      ? `<a:blipFill><a:blip r:embed="${picture}"/><a:stretch><a:fillRect/></a:stretch></a:blipFill>`
+      : s.fillHex
+        ? `<a:solidFill><a:srgbClr val="${s.fillHex}">${alpha}</a:srgbClr></a:solidFill>`
+        : '<a:noFill/>'
+    const ln = s.lnHex
+      ? `<a:ln w="${emu(s.lnWPx ?? 1)}"><a:solidFill><a:srgbClr val="${s.lnHex}"/></a:solidFill></a:ln>`
+      : '<a:ln><a:noFill/></a:ln>'
+    const algn = s.align === 'left' ? 'l' : 'ctr'
+    const size = Math.round((s.fontSizePt ?? 12) * 100)
+    const body = s.texts
+      ? `<dsp:txBody><a:bodyPr wrap="square" lIns="0" tIns="0" rIns="0" bIns="0" anchor="${s.align === 'left' ? 't' : 'ctr'}"/><a:lstStyle/>${s.texts
+          .map(
+            (line) =>
+              `<a:p><a:pPr algn="${algn}"/>${
+                line
+                  ? `<a:r><a:rPr lang="en-US" sz="${size}"><a:solidFill><a:srgbClr val="${s.textColorHex ?? '000000'}"/></a:solidFill></a:rPr><a:t>${escapeText(line)}</a:t></a:r>`
+                  : `<a:endParaRPr lang="en-US" sz="${size}"/>`
+              }</a:p>`,
+          )
+          .join('')}</dsp:txBody>`
+      : ''
+    return (
+      `<dsp:sp modelId="${smartArtGuid(n, 0x100000 + i)}"><dsp:nvSpPr><dsp:cNvPr id="0" name=""/><dsp:cNvSpPr/></dsp:nvSpPr>` +
+      `<dsp:spPr><a:xfrm${rot}><a:off x="${emu(s.xPx)}" y="${emu(s.yPx)}"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm>${geometryXml(s, cx, cy)}${fill}${ln}</dsp:spPr>` +
+      `<dsp:style><a:lnRef idx="0"><a:scrgbClr r="0" g="0" b="0"/></a:lnRef><a:fillRef idx="0"><a:scrgbClr r="0" g="0" b="0"/></a:fillRef><a:effectRef idx="0"><a:scrgbClr r="0" g="0" b="0"/></a:effectRef><a:fontRef idx="minor"/></dsp:style>` +
+      `${body}</dsp:sp>`
+    )
+  })
+}
+
+/**
+ * Every part of a diagram drawn by our own layout in a `wPx` × `hPx` box (Word's writer;
+ * Slides draws its own shapes): the data part names the drawing by `drawingRel`; a node's
+ * picture is rel `pictures.get(nodeId)` in both the data and the drawing part's own rels.
+ */
+export function smartArtPartXmls(
+  diagram: Diagram,
+  n: number,
+  wPx: number,
+  hPx: number,
+  drawingRel: string,
+  pictures: ReadonlyMap<string, string> = new Map(),
+): Record<SmartArtPart, string> {
+  return {
+    data: dataModelXml(diagram, n, drawingRel, pictures),
+    ...definitionParts(diagram),
+    drawing: drawingPartXml(drawingShapesXml(diagramDrawing(diagram, wPx, hPx), n, pictures)),
+  }
+}
+
+/** the graphic data of a drawing frame naming the four parts by rel id */
+export const relIdsXml = (ids: { dm: string; lo: string; qs: string; cs: string }) =>
+  `<a:graphicData uri="${DGM_NS}"><dgm:relIds xmlns:dgm="${DGM_NS}" xmlns:r="${R}" r:dm="${ids.dm}" r:lo="${ids.lo}" r:qs="${ids.qs}" r:cs="${ids.cs}"/></a:graphicData>`

@@ -184,6 +184,7 @@
       },
       "devDependencies": {
         "@gladoffice/agent-core": "*",
+        "@gladoffice/diagram-core": "*",
         "@gladoffice/docx-engine": "*",
         "@gladoffice/ebook": "*",
         "@gladoffice/i18n": "*",
@@ -604,6 +605,7 @@
         "@gladoffice/ai-web": "*",
         "@gladoffice/audio-core": "*",
         "@gladoffice/cutout": "*",
+        "@gladoffice/diagram-core": "*",
         "@gladoffice/docx-engine": "*",
         "@gladoffice/fonts": "*",
         "@gladoffice/geo": "*",
@@ -790,6 +792,17 @@
         "vitest": "^4.1.12",
       },
     },
+    "packages/diagram-core": {
+      "name": "@gladoffice/diagram-core",
+      "version": "0.1.0",
+      "dependencies": {
+        "fast-xml-parser": "^5.3.4",
+      },
+      "devDependencies": {
+        "typescript": "~6.0.3",
+        "vitest": "^4.1.12",
+      },
+    },
     "packages/djvu": {
       "name": "@gladoffice/djvu",
       "version": "0.1.0",
@@ -804,6 +817,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@gladoffice/agent-core": "*",
+        "@gladoffice/diagram-core": "*",
         "@gladoffice/docx-engine": "*",
         "@gladoffice/fonts": "*",
         "@gladoffice/i18n": "*",
@@ -835,6 +849,7 @@
       "name": "@gladoffice/docx-engine",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/diagram-core": "*",
         "@gladoffice/math-latex": "*",
         "@gladoffice/ooxml-repair": "*",
         "@gladoffice/pptx-engine": "*",
@@ -1275,6 +1290,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@gladoffice/artboard": "*",
+        "@gladoffice/diagram-core": "*",
         "@gladoffice/fonts": "*",
         "@gladoffice/music-core": "*",
         "@gladoffice/ooxml-repair": "*",
@@ -1505,6 +1521,7 @@
       "name": "@gladoffice/ui",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/diagram-core": "*",
         "@gladoffice/gladformat": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/ooxml-repair": "*",
@@ -2167,6 +2184,8 @@
     "@gladoffice/cutout": ["@gladoffice/cutout@workspace:packages/cutout"],
 
     "@gladoffice/desktop": ["@gladoffice/desktop@workspace:apps/desktop"],
+
+    "@gladoffice/diagram-core": ["@gladoffice/diagram-core@workspace:packages/diagram-core"],
 
     "@gladoffice/djvu": ["@gladoffice/djvu@workspace:packages/djvu"],
 

@@ -259,10 +259,11 @@ async function pptx({ input, ctx }: ExportCall): Promise<Produced> {
 interface PptxLosses {
   lost: { slide: number; kind: string }[]
   effects: string[]
+  smartArtAsShapes: number[]
 }
 
 /** The PowerPoint export's notice as warnings, each loss named (pptx-mapping.md, Lossy on export). */
-export function pptxLossWarnings({ lost, effects }: PptxLosses) {
+export function pptxLossWarnings({ lost, effects, smartArtAsShapes }: PptxLosses) {
   const warnings = []
   if (lost.length)
     warnings.push({
@@ -277,6 +278,11 @@ export function pptxLossWarnings({ lost, effects }: PptxLosses) {
       code: 'animations_changed',
       message: `PowerPoint plays these animation effects as others or leaves them out: ${effects.join(', ')}`,
       suggestion: 'export to HTML (--to html) or a video (--to mp4) to keep them as they are',
+    })
+  if (smartArtAsShapes.length)
+    warnings.push({
+      code: 'smartart_as_shapes',
+      message: `SmartArt that is turned, in another group, or whose shapes have links or animations of their own is saved as plain shapes: slide ${smartArtAsShapes.join(', ')}`,
     })
   return warnings
 }
@@ -567,6 +573,7 @@ export const DESIGN_EXPORTS_WARNING_CODES = [
   'cta_no_target',
   'option_ignored',
   'pictures_not_converted',
+  'smartart_as_shapes',
   'fly_through_not_in_pptx',
   'svg_pages_zip',
   'missing_alt',

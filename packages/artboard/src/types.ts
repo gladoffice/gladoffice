@@ -15,6 +15,7 @@ export * from './types-link'
 import type { Extensible } from './types-extensions'
 import type { FontsDoc, InfoDoc } from './types-fonts'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
+import type { GroupArrangement } from './types-group'
 import type { DocMotion, FilmSettings, PageCamera } from './types-motion'
 export type * from './types-motion'
 import type { DesignStates, PageDecor, PlateMarks } from './types-style'
@@ -1195,16 +1196,13 @@ export interface LineElement extends ElementBase, Pick<Effects, 'glow'> {
   endCapSize?: { length: number; width: number }
 }
 
-export interface GroupElement extends ElementBase, AssetGroup, MapGroup {
+export interface GroupElement extends ElementBase, AssetGroup, MapGroup, GroupArrangement {
   type: 'group'
   children: CanvasElement[]
   /** lays out its children in a row or column (docs/spec/auto-layout.md) */
   autoLayout?: AutoLayout
   /** without auto layout: the content scales as one picture with the group's width */
   scaleContent?: true
-  /** without auto layout: a hive, its children the cells of interlocking hexagon rows
-   * (utils/honeycomb.ts; docs/spec/auto-layout.md, Honeycomb) */
-  honeycomb?: { columns: number; gap: number }
   /** drawn only (layout/render.ts, never stored): the factor its content is drawn at */
   drawScale?: number
   /** a native SVG asset (svg-asset-library.md, 11): its swatches and rig; a part's bone pivot (% of its box) */

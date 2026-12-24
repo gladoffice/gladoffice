@@ -45,7 +45,8 @@
   import { createEmbed, embedSize, type ParsedEmbed } from '../../embed/embed'
   import { canRecordScreen, startScreenRecording } from '../../media/screenRecording'
   import { insertSummaryZoom } from '../dialogs/zoom'
-  import { SMARTART_LAYOUTS, smartArt, type SmartArtLayout } from '../../smartart/smartart'
+  import { smartArt, type SmartArtLayout } from '../../smartart/smartart'
+  import DiagramLayoutGallery from '@gladoffice/ui/svelte/DiagramLayoutGallery.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
 
   /** the host's libraries, opened to insert here (docs/spec/libraries.md, 5); none without it */
@@ -438,16 +439,12 @@
     {/await}
   {/if}
   {@render sectionLabel(t('SmartArt'))}
-  <div class="pairs" data-insert-smartart>
-    {#each SMARTART_LAYOUTS as layout (layout.id)}
-      <button
-        type="button"
-        data-smartart={layout.id}
-        data-command="panel.elements.smartart.{layout.id}"
-        class="zoom-btn"
-        onclick={() => addSmartArt(layout.id)}>{t(layout.label)}</button
-      >
-    {/each}
+  <div class="smartart-gallery">
+    <DiagramLayoutGallery
+      label={(english) => t(english)}
+      commandPrefix="panel.elements.smartart"
+      onpick={addSmartArt}
+    />
   </div>
   {@render sectionLabel(t('Symbols'))}
   <div class="inset">
@@ -639,6 +636,10 @@
 
   .elements {
     padding-bottom: 1rem;
+  }
+
+  .smartart-gallery {
+    padding-inline: 0.75rem;
   }
 
   .pairs {

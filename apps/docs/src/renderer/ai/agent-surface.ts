@@ -230,6 +230,8 @@ const WRITES = new Set([
   'reject_changes',
   'insert_chart',
   'edit_chart',
+  'insert_smart_art',
+  'edit_smart_art',
   'insert_text_box',
   'crop_picture',
   'insert_break',

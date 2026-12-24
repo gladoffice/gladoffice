@@ -76,6 +76,7 @@ export const de = {
   aiSumInsertedChart: 'Diagramm „{title}“ eingefügt',
   aiSumEditChart: 'Diagramm bearbeiten',
   aiSumEditedChartData: 'Diagrammdaten bearbeitet',
+  aiSumSmartArt: 'SmartArt bearbeiten',
   aiSumSetHeader: 'Kopfzeile aktualisiert',
   aiSumSetFooter: 'Fußzeile aktualisiert',
   aiSumSetPageSetup: 'Seiteneinrichtung aktualisiert',

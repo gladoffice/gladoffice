@@ -2937,6 +2937,17 @@
       "note": "kinds bar/line/pie; Add Category / Add Series edit the draft only"
     },
     {
+      "id": "insert.smartart",
+      "label": "SmartArt",
+      "surface": "menu",
+      "defined": "apps/docs/src/web-svelte/Insert.svelte",
+      "tests": [
+        "packages/ui/tests/diagram-panels.svelte.test.ts › the layout gallery draws every layout and picks one",
+        "packages/docs-core/tests/smartart-docs.test.ts › a click on a drawn node picks it for the node panel, whose action is one undo step"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "insert.shape",
       "label": "Shapes",
       "surface": "ribbon",
@@ -7230,6 +7241,26 @@
       ],
       "status": "covered",
       "note": "Headless (docs_apply SIDE_TOOLS, executeTool with the CLI access) and in-app tool; both run the shared executeTool."
+    },
+    {
+      "id": "ai.insert_smart_art",
+      "surface": "ai-op",
+      "defined": "packages/docs-core/src/ai/tools/agent-tools.ts",
+      "tests": [
+        "packages/docs-core/tests/smartart-docs.test.ts › insert_smart_art and edit_smart_art build a diagram the save writes as Word SmartArt",
+        "packages/cli/tests/docx-smartart.test.ts › docs apply insertSmartArt then editSmartArt saves Word SmartArt with the edited outline"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.edit_smart_art",
+      "surface": "ai-op",
+      "defined": "packages/docs-core/src/ai/tools/agent-tools.ts",
+      "tests": [
+        "packages/docs-core/tests/smartart-docs.test.ts › insert_smart_art and edit_smart_art build a diagram the save writes as Word SmartArt",
+        "packages/cli/tests/docx-smartart.test.ts › docs apply insertSmartArt then editSmartArt saves Word SmartArt with the edited outline"
+      ],
+      "status": "covered"
     },
     {
       "id": "ai.edit_chart",

@@ -272,6 +272,8 @@ export const ELEMENT_FIELDS: Readonly<Record<string, readonly string[]>> = {
     'custom',
     'deco',
     'depth',
+    'diagram',
+    'diagramParts',
     'drawScale',
     'extensions',
     'height',

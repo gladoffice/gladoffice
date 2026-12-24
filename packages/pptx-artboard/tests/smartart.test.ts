@@ -101,6 +101,7 @@ describe('SmartArt', () => {
     expect(paragraphMarkers(again.paragraphs!)).toEqual(['', '•', '•'])
   })
 
+  // as SmartArt now: its drawing is the shapes and text (docs/spec/smartart.md, PowerPoint files)
   it('inserted SmartArt round-trips through PowerPoint as its shapes and text', async () => {
     const doc = createDocument({ width: 1920, height: 1080, name: 'SmartArt' })
     doc.pages = SMARTART_LAYOUTS.map(({ id }) => {
@@ -114,7 +115,7 @@ describe('SmartArt', () => {
     expect(compatReasons(await openPptx(bytes))).toEqual([])
     const { doc: back } = await importPptx(bytes)
     back.pages.forEach((page, i) => {
-      const texts = page.elements.filter((e) => e.type === 'text') as TextElement[]
+      const texts = flat(page.elements).filter((e) => e.type === 'text') as TextElement[]
       const want = doc.pages[i]!.elements[0]!
       const count =
         want.type === 'group' ? want.children.filter((c) => c.type === 'text').length : 0

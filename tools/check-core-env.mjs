@@ -44,6 +44,7 @@ const CORE = [
   'agent-core',
   'audio-core',
   'bridge-protocol',
+  'diagram-core',
   'docs-core',
   'gladdoc',
   'gladformat',

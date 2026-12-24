@@ -50,6 +50,8 @@
 
 ### Added
 
+- SmartArt diagrams (docs/spec/smartart.md): `design apply` `addSmartArt` takes `levels` and ten layouts (`basic-list`, `vertical-bullet-list`, `basic-process`, `chevron-process`, `basic-cycle`, `org-chart`, `basic-pyramid`, `basic-matrix`, `basic-venn`, `radial`; `vertical-list` still works as the former name of `vertical-bullet-list`) and returns `nodes` and `texts`; the new `editSmartArt {id, action, node?, text?, child?, layout?, picture?}` adds, removes, promotes, demotes and moves nodes, sets their text and picture and changes the layout; `design read` shows a SmartArt group's `diagram`. A diagram exports to `.pptx` as real SmartArt; one a graphic frame cannot hold is written as its shapes, with the new warning `smartart_as_shapes`.
+- `docs apply` (MCP `docs_apply`): `insertSmartArt {layout, items, afterBlockIndex?}` and `editSmartArt {blockIndex, ops}` add and edit Word SmartArt, node pictures (PNG, JPEG or GIF `data:image` URLs) included; `docs read` lists a diagram's node ids.
 - `--password` for an encrypted `.xlsx` or `.pptx`: `sheet read|apply|check`, `slides read|apply|audit|replace`, `info`, `convert`, `export` and `render` (MCP `password` in `sheet_read`, `sheet_apply`, `sheet_check`, `slides_read`, `slides_apply`, `slides_audit` and `slides_replace`); an edit keeps the password, a converted file has none.
 - `sheet read --stats` (MCP `sheet_read.stats`) and `info` say `hidden: true` for each hidden sheet of the list.
 - The new error code `not_writable` (exit 2): the output's folder or drive refuses the write; it was `conversion_failed` with the name of a temporary file.

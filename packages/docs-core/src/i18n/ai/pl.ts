@@ -76,6 +76,7 @@ export const pl = {
   aiSumInsertedChart: 'Wstawiono wykres „{title}”',
   aiSumEditChart: 'Edytuj wykres',
   aiSumEditedChartData: 'Edytowano dane wykresu',
+  aiSumSmartArt: 'Edytuj SmartArt',
   aiSumSetHeader: 'Zaktualizowano nagłówek',
   aiSumSetFooter: 'Zaktualizowano stopkę',
   aiSumSetPageSetup: 'Zaktualizowano ustawienia strony',

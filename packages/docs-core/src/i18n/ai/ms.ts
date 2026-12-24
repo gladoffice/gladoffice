@@ -76,6 +76,7 @@ export const ms = {
   aiSumInsertedChart: 'Carta "{title}" disisipkan',
   aiSumEditChart: 'Edit carta',
   aiSumEditedChartData: 'Data carta diedit',
+  aiSumSmartArt: 'Edit SmartArt',
   aiSumSetHeader: 'Pengepala dikemas kini',
   aiSumSetFooter: 'Pengaki dikemas kini',
   aiSumSetPageSetup: 'Persediaan halaman dikemas kini',

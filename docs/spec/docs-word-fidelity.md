@@ -20,7 +20,8 @@ and style. The diagram sits at its anchor (`wp:positionH`/`wp:positionV` offsets
   beside it, as in Word.
 - otherwise (`wrapTopAndBottom`, multi-column): the text comes first, the diagram below it.
 
-A paragraph whose only content is the SmartArt renders as before. Charts: section 8.
+A paragraph whose only content is the SmartArt renders as before. Charts: section 8. Editing a
+diagram's nodes: [smartart.md](smartart.md), Word files.
 
 **A SmartArt without Word's drawing part** (`diagrams/drawingN.xml`, written by other
 programs, e.g. docx4j or the Open XML SDK) has no resolved layout to draw. It still takes the

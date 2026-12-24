@@ -1397,6 +1397,18 @@ function graphicFramePassthrough(node: any, anchor: ByteAnchor, ctx: ParseContex
   // SmartArt read-only preview: dgm:relIds@r:dm → prerendered drawing part (assembled in index.ts)
   if (kind === 'smartart') {
     const dm = data?.['dgm:relIds']?.['@_r:dm']
+    const dataPart = dm ? ctx.diagramDatas?.get(String(dm)) : undefined
+    if (dataPart) {
+      const lo = data?.['dgm:relIds']?.['@_r:lo']
+      const layoutPart = lo ? ctx.diagramLayouts?.get(String(lo)) : undefined
+      const layoutId = layoutPart && /\buniqueId="([^"]+)"/.exec(layoutPart)?.[1]?.split('/').pop()
+      const media = ctx.diagramDataMediaRels?.get(String(dm))
+      el.diagramData = {
+        xml: dataPart,
+        ...(layoutId ? { layoutId } : {}),
+        ...(media?.size ? { media: Object.fromEntries(media) } : {}),
+      }
+    }
     const drawingXml = dm ? ctx.diagramDrawings?.get(String(dm)) : undefined
     if (drawingXml) {
       // Picture-fill rIds inside the drawing resolve against the drawing part's own rels

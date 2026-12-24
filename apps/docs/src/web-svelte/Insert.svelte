@@ -39,7 +39,12 @@
     TEXTBOX_WIDTH_EMU,
     TEXTBOX_HEIGHT_EMU,
     insertWordArtAt,
+    insertTopLevelBlockAtSelection,
   } from '../renderer/insert-actions'
+  import DiagramLayoutGallery from '@gladoffice/ui/svelte/DiagramLayoutGallery.svelte'
+  import type { DiagramLayout } from '@gladoffice/diagram-core'
+  import { newSmartArtAttrs } from '@gladoffice/docs-core/editor/smartart'
+  import { smartArtLabel } from './smartart-labels'
   import EquationGallery from './InsertEquationGallery.svelte'
   import { pickModelFile } from './model3d-pick'
   import { loadModel3dActions } from './model3d-load'
@@ -276,6 +281,7 @@
       ribbonField: 'field',
       ribbonBookmark: 'bookmark',
       ribbonDropCap: 'dropCap',
+      ribbonSmartArt: 'chart',
     }
     const feature = features[label]
     return !feature || supportsInsert(target, feature)
@@ -285,6 +291,13 @@
     returnFocus = opener ?? menus[props.dropdown ?? ''] ?? (document.activeElement as HTMLElement)
     modal = kind
     close()
+  }
+  /** Insert › SmartArt: the layout's sample at the selection (docs/spec/smartart.md, Editing in Docs) */
+  function insertSmartArt(layout: DiagramLayout) {
+    command((editor) => {
+      const attrs = newSmartArtAttrs(layout, undefined, undefined, t('ribbonSmartArtText'))
+      insertTopLevelBlockAtSelection(editor, { type: 'docProtected', attrs })
+    })
   }
   function insertTable(rows: number, cols: number) {
     command((editor) => {
@@ -545,6 +558,25 @@
         (opener) => openDialog('chart', opener),
         'ribbonChartTip',
       )}
+      <div class="rb-split-wrap">
+        {@render opener(
+          'smartart',
+          'ribbonSmartArt',
+          'SmartArt',
+          'ribbonSmartArtTip',
+        )}{#if props.dropdown === 'smartart'}<div
+            data-rb-panel=""
+            class="shape-palette"
+            data-smartart-gallery=""
+          >
+            <DiagramLayoutGallery
+              label={smartArtLabel(t)}
+              commandPrefix="insert.smartart"
+              disabled={!writable}
+              onpick={insertSmartArt}
+            />
+          </div>{/if}
+      </div>
       <div class="rb-split-wrap">
         {@render opener(
           'shape',

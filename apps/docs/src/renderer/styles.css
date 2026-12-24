@@ -6227,6 +6227,15 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
   padding: 0 4px;
 }
 
+/* the node the SmartArt panel acts on (docs/spec/smartart.md, Editing in Docs) */
+.doc-diagram-shape[data-node-id] {
+  cursor: pointer;
+}
+.doc-diagram-shape.doc-diagram-picked {
+  outline: 2px dashed var(--color-btn-primary);
+  outline-offset: -2px;
+}
+
 /* drawing canvas (lockedCanvas): text keeps its raw font size and overflows
    the scaled child geometry downward instead of clipping (LO behavior) */
 .doc-diagram-canvas,

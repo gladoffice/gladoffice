@@ -57,6 +57,7 @@ import { pictureRecolor } from './recolor'
 import { frameFields } from './frame'
 import {
   ARROW_CAPS,
+  MIME,
   RASTERIZE,
   RASTER_URL,
   type SlideContext,
@@ -77,6 +78,7 @@ import {
   strokeStyle,
 } from './import-fill'
 import { runStyle, textElement } from './import-text'
+import { diagramFromData } from '@gladoffice/diagram-core/ooxml'
 
 function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | null {
   const src = ctx.byId.get(node.sourceId) as PptxText | undefined
@@ -541,6 +543,17 @@ function groupNode(node: GroupRenderNode, ctx: SlideContext): CanvasElement | nu
     children.forEach((c) => mirror(c, w, h))
   }
   const src = ctx.byId.get(node.sourceId)
+  // its outline too when we lay its layout out ourselves: PowerPoint's drawing shows until
+  // the first node edit (docs/spec/smartart.md, PowerPoint files)
+  const data = src?.type === 'passthrough' ? src.diagramData : undefined
+  const diagram =
+    data &&
+    diagramFromData(data.xml, data.layoutId, (rel) => {
+      const path = data.media?.[rel]
+      const bytes = path ? ctx.media.get(path) : undefined
+      const mime = path ? MIME[extOf(path)] : undefined
+      return bytes && mime ? `data:${mime};base64,${toBase64(bytes)}` : undefined
+    })
   return {
     id: uid(),
     type: 'group',
@@ -552,6 +565,7 @@ function groupNode(node: GroupRenderNode, ctx: SlideContext): CanvasElement | nu
     opacity: 1,
     children,
     ...(src?.name ? { name: src.name } : {}),
+    ...(diagram ? { diagram } : {}),
   }
 }
 

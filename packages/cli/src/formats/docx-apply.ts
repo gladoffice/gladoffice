@@ -45,6 +45,8 @@ const HTML_TOOLS = new Set(['insert_content', 'replace_blocks'])
 const SIDE_TOOLS = new Set([
   'insert_chart',
   'edit_chart',
+  'insert_smart_art',
+  'edit_smart_art',
   'set_header_footer',
   'set_page_setup',
   'insert_section_break',
@@ -351,7 +353,7 @@ function docOpFields(): Promise<Map<string, readonly string[]>> {
   return opFieldsCache
 }
 
-/** insert_content / insert_chart without a position append at the end; the in-app default ("after the cursor") has no meaning headless. */
+/** insert_content / insert_chart / insert_smart_art without a position append at the end; the in-app default ("after the cursor") has no meaning headless. */
 function htmlToolInput(
   doc: OpenDocument,
   name: string,
@@ -370,7 +372,10 @@ function sideToolInput(
   op: Record<string, unknown>,
 ): Record<string, unknown> {
   const { op: _op, ...input } = op
-  if (name === 'insert_chart' && input.afterBlockIndex === undefined) {
+  if (
+    (name === 'insert_chart' || name === 'insert_smart_art') &&
+    input.afterBlockIndex === undefined
+  ) {
     input.afterBlockIndex = doc.editor.state.doc.childCount - 1
   }
   return input

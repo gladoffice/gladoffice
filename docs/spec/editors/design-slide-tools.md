@@ -175,13 +175,15 @@ by color makes a transparent picture` (`e2e/web/slides-editing.spec.ts`).
 
 ### SmartArt (Slides P3)
 
-- **Insert › SmartArt** (the Elements panel): Vertical List, Basic Process, Basic Cycle,
-  Organization Chart, Basic Pyramid, Basic Matrix and Basic Venn, each a group of shapes
-  with their own text boxes in PowerPoint's default look (Office accents, white text and
-  outlines; Venn circles half transparent with dark text), every text "Text" to type over.
-- **PowerPoint:** saved as its shapes and text boxes (groups flatten, as every group
-  does), not as a diagram part. Diagrams in opened files import from their stored
-  drawing as shapes (see PPTX fidelity).
+- **Insert › SmartArt** (the Elements panel): the ten layouts of
+  [smartart.md](../smartart.md) (Beta), each a diagram group of shapes with their own text
+  boxes in PowerPoint's default look (Office accents, white text and outlines; Venn
+  circles half transparent with dark text), every text "Text" to type over; the node panel
+  in the context toolbar adds, removes, promotes, demotes and moves nodes and changes the
+  layout.
+- **PowerPoint:** saved as SmartArt, and as its shapes where a graphic frame cannot hold
+  what the group does; a file's own diagrams keep their parts until they are edited
+  ([smartart.md](../smartart.md), SmartArt in opened files).
 - **Acceptance:** `every layout is a group of shapes with text in its box`, `inserted
 SmartArt round-trips through PowerPoint as its shapes and text`.
 

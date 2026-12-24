@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
+import type { Diagram } from '@gladoffice/diagram-core'
 import { effectsOf } from '../animation/effects'
 import { isNumberInput, isResult } from '../calc/model'
 import { autofitOf } from '../components/canvas/textResize'
+import { isDiagram, syncDiagramText } from '../smartart/element'
 import { isSlot, slotSummary } from '../media/slot'
 import { soundSummary } from '../sound/sounds'
 import type {
@@ -116,6 +118,7 @@ export interface ElementSummary {
   calc?: TextCalc
   /** websites and apps (auto-layout.md): a group's auto layout, a child's sizing, the breakpoints */
   autoLayout?: AutoLayout
+  diagram?: Diagram
   layout?: LayoutChild
   responsive?: Responsive
   children?: ElementSummary[]
@@ -157,6 +160,17 @@ export function summarize(el: CanvasElement): ElementSummary {
     ...(el.hidden ? { hidden: true } : {}),
     ...(el.link ? { link: el.link } : {}),
     ...(el.type === 'group' && el.autoLayout ? { autoLayout: el.autoLayout } : {}),
+    // SmartArt: its layout and outline, the node ids editSmartArt takes (pictures by size)
+    ...(isDiagram(el)
+      ? {
+          diagram: {
+            layout: el.diagram.layout,
+            nodes: syncDiagramText(el).nodes.map((n) =>
+              n.picture ? { ...n, picture: srcSummary(n.picture) } : n,
+            ),
+          },
+        }
+      : {}),
     ...(el.layout ? { layout: el.layout } : {}),
     ...(el.responsive ? { responsive: el.responsive } : {}),
     // a sound shows as its id, an imported one by its name (never its bytes)
