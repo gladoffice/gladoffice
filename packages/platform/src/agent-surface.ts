@@ -307,7 +307,11 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
       if (active) return fail('busy', 'Wait for the AI run to finish.')
       return serialized(async () => {
         try {
-          return ok(await host.undoRun(runId))
+          const fresh = !moved()
+          const status = await host.undoRun(runId)
+          // taking the run back is no edit of the person's, but it shows none either
+          if (status === 'undone' && fresh) seen = { at: places?.now() }
+          return ok(status)
         } catch (error) {
           return failure<UndoStatus>(error)
         }

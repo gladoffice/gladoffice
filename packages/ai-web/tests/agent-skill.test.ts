@@ -128,7 +128,7 @@ describe('surface-backed agent skill', () => {
       document: () => lines.join('\n'),
       execute(call) {
         if (call.name === 'read') return { output: lines.join('\n'), summary: 'Read' }
-        lines = lines.with(Number(call.input.line), 'TWO')
+        lines = lines.map((line, at) => (at === call.input.line ? 'TWO' : line))
         return { output: 'ok', summary: 'Edited', mutated: true }
       },
       undoRun: () => 'gone',

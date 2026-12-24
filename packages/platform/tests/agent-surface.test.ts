@@ -273,7 +273,10 @@ describe('places', () => {
         lines = [...lines, 'mine']
         return { output: '', summary: '', mutated: true }
       },
-      undoRun: () => 'gone',
+      undoRun() {
+        lines = lines.slice(0, -1)
+        return 'undone'
+      },
     })
     const context = await surface.inspect({})
     const selectionId = context.ok ? context.value.selection!.id : ''
@@ -308,6 +311,20 @@ describe('places', () => {
     loaded!()
     expect(await slow).toMatchObject({ ok: false, code: 'stale' })
     expect(lines).toBe(now)
+
+    // the run's own undo is no edit of the person's, and shows none
+    const again = async (runId: string) => {
+      await surface.endRun({ runId: 'r' })
+      expect(await surface.undoRun({ runId: 'r' })).toEqual({ ok: true, value: 'undone' })
+      await surface.beginRun({ runId, attachmentIds: [] })
+      const reply = await surface.execute({ runId, call: call('set', { line: 1 }) })
+      await surface.endRun({ runId })
+      await surface.beginRun({ runId: 'r', attachmentIds: [] })
+      return reply
+    }
+    expect(await again('typed')).toMatchObject({ ok: false, code: 'stale' })
+    await run('read')
+    expect(await again('undone')).toMatchObject({ ok: true })
   })
 })
 

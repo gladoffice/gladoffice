@@ -147,7 +147,8 @@ read or after its own edit. An edit the person makes moves them, and the person'
 wins: an edit tool's call that names such a place is then refused as `stale`, nothing changes,
 and the message says what may have moved and which tool to read with. A read clears it, so the
 run goes on. The host's `places` (`AgentPlaces`) says what to compare, which calls name a place
-and which tools show them; the helper does the rest:
+and which tools show them; the helper does the rest. The run's own edits and its Undo run move
+nothing the model does not know:
 
 - An edit that names no place (text found by its words, an element by its id) still runs,
   but it does not show the model what the person changed: places stay refused.
@@ -159,7 +160,7 @@ and which tools show them; the helper does the rest:
 | ----------- | -------------------------------------- | ------------------------------------------------------------------------------- |
 | Code & Text | the text changes                       | `text_apply` with any op but `replaceText`                                      |
 | Artboard    | pages are added, removed or moved      | ops with a page index, `movePage`; `write_…` and `apply_template` (whole pages) |
-| Sheets      | the person makes any undoable step     | `propose_operations`, except the workbook's Info                                |
+| Sheets      | the person makes any undoable step     | `propose_operations`                                                            |
 | PDF         | the person makes a step of the history | edits with page numbers                                                         |
 
 Docs has its own check of block indexes ([docs-shared-agent.md](docs-shared-agent.md), Edits by

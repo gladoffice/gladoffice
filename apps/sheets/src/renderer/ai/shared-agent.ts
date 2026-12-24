@@ -508,7 +508,7 @@ export function createSheetsAgentSurface(
         const ctx = options.executorContext()
         return ctx ? undoStack(ctx).at(-1) : undefined
       },
-      used: (call) => call.name === 'propose_operations' && !hasDocInfoOp(call.input.operations),
+      used: (call) => call.name === 'propose_operations',
       shown: /^(get_workbook_context|read_\w+|find_cells)$/,
       words: 'cell addresses',
       read: 'read_range',
