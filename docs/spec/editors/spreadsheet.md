@@ -2683,6 +2683,32 @@ saves its drawing and undoes`;
   `is saved for the cell Excel counts from when it is made here`; (E2E,
   `sheets-dialogs.nightly.spec.ts`)
   `Sheets a format made in the dialog for two ranges is saved for the cell Excel counts from`.
+- **Moved references (2026-12-24).** A formula of the file belongs to the file. When cells
+  move, a sheet or a name is renamed or a sheet goes, one function of ours says what a
+  formula reads afterwards, for the grid, the save and the CLI
+  (`packages/xlsx-gateway/src/glad/move-references.ts`). Univer computes, but its own two
+  rewriters are not used: they read a formula through its lexer, and lose what that does
+  not know (`Items['# Cost]`, `Jan:Mar!B2`, the markers of newer functions).
+  - A reference keeps naming the cells it named. A range follows a block only when it lies
+    wholly inside it, and shrinks when a part of it is deleted; one with nothing left is
+    `#REF!`. A reference to cells that a moved block covers stays as it is, on the screen
+    and in the file. What refers to no moved cell is kept byte for byte.
+  - A sorted formula is read as a copy so many rows further, as Excel does; other formulas do
+    not follow a sort.
+  - **In the file** the cell itself moves: its `<c>` with its own style, array range, rich
+    text and marks (`cm`), whether by whole rows and columns, a sort, a block or cells
+    inserted and deleted. The journal has the operation, in order across all sheets, and the
+    cells the user wrote, never what the grid shows: a table's stripes are drawn as the
+    cells' style and must not become it.
+  - A block cut out of a sheet that is deleted later still comes from the opened file: the
+    sheet is replayed and then left out. For a copy made in the session that is the sheet it
+    was copied from.
+    Acceptance (`apps/sheets/tests/formula-model.test.ts`):
+    `a run of edits saves every formula and value where it belongs` (random runs against an
+    oracle that shares no code with the app; `SEEDS` and `FROM` run more by hand),
+    `edits in a striped table give no cell a style the file did not` (sort, move, fill and
+    paste); and
+    `packages/xlsx-gateway/tests/move-references.test.ts`.
 - **Formula bar focus.** A cell edited in the formula bar keeps the focus there: the keys
   typed next edit the formula where the caret is, and only the formula bar shows function
   help. Univer's in-cell editor, open beside it, took the focus in three ways (CI,
