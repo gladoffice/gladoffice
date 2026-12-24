@@ -23,7 +23,6 @@ import {
   deleteSlide,
   deleteSlideComment,
   duplicateSlide,
-  getSlideNotes,
   insertBlankSlide,
   insertSlideWithLayout,
   autofitGeneratedTextBoxes,
@@ -54,10 +53,7 @@ import {
   ANIM_EFFECTS,
   ANIM_TRIGGERS,
   TRANSITION_KINDS,
-  type HeaderFooterOptions,
   type SectionInfo,
-  type Slide,
-  type SlideElement,
   type ThemeSpec,
   type SlideAnimation,
   type SlideTransitionKind,
@@ -485,30 +481,13 @@ register({
     // An unmapped kind would serialize as literal element text ("undefined")
     if (!TRANSITION_KINDS.includes(op.kind as (typeof TRANSITION_KINDS)[number])) {
       throw new GuidedError(
-        op.kind === undefined
-          ? `op "setTransition" needs "kind": one of [${TRANSITION_KINDS.join(', ')}].`
-          : `op "setTransition": unknown kind ${JSON.stringify(op.kind)}; one of [${TRANSITION_KINDS.join(', ')}].`,
+        `op "setTransition" needs "kind": one of [${TRANSITION_KINDS.join(', ')}].`,
       )
     }
-    if (op.duration !== undefined && !(typeof op.duration === 'number' && op.duration >= 0))
-      throw new GuidedError('op "setTransition": "duration" is milliseconds, 0 or more.')
   },
   apply(op, ctx): OpRecord {
     const { slide } = resolveSlide(ctx, op)
     setSlideTransition(slide, op.kind as SlideTransitionKind)
-    // PowerPoint's three speeds, nearest to the duration (as the pptx-artboard export writes
-    // them), over the engine's own (a morph's spd="slow" p14:dur="800"), and the exact length
-    // where the engine writes one
-    const ms = op.duration as number | undefined
-    if (ms !== undefined && op.kind !== 'none') {
-      const spd = `spd="${ms <= 600 ? 'fast' : ms <= 875 ? 'med' : 'slow'}"`
-      slide.bodySuffix = slide.bodySuffix.replace(/<p:transition\b[^>]*>/g, (tag) =>
-        (/\bspd="/.test(tag)
-          ? tag.replace(/\bspd="[^"]*"/, spd)
-          : tag.replace('<p:transition', `<p:transition ${spd}`)
-        ).replace(/\bp14:dur="[^"]*"/, `p14:dur="${Math.round(ms)}"`),
-      )
-    }
     return { op, after: op.kind }
   },
 })
@@ -606,39 +585,6 @@ register({
 
 // ── deck-level ──────────────────────────────────────────────────────────
 
-/** Where the text is still read in the slides searched, though findReplace does not reach it. */
-function remainingMatches(ctx: OpContext, op: Op): string[] {
-  if (op.elementId != null || op.firstOnly) return []
-  const fold = (s: string) => (op.matchCase ? s : s.toLowerCase())
-  const has = (texts: Array<string | undefined>) =>
-    texts.some((text) => text && fold(text).includes(fold(String(op.find))))
-  const textOf = (el: SlideElement): string[] => {
-    if (el.type === 'group') return el.children.flatMap(textOf)
-    if (el.type !== 'text' && el.type !== 'shape') return []
-    return (el.text?.paragraphs ?? []).map((p) => p.runs.map((r) => r.text).join(''))
-  }
-  const { archive, deck } = ctx.opened
-  return deck.slides.flatMap((slide, i) => {
-    if (op.slideIndex != null && op.slideIndex !== i) return []
-    const inside = (el: SlideElement): string[] => {
-      if (el.type === 'group') return el.children.flatMap(inside)
-      if (el.type === 'chart') {
-        const { title, categories, series } = el.chart
-        const texts = [title, ...categories, ...series.map((s) => s.name)]
-        return has(texts) ? [`chart ${el.id} on slide ${i}`] : []
-      }
-      if (el.type !== 'passthrough' || !has((el.previewShapes ?? []).flatMap(textOf))) return []
-      return [`SmartArt ${el.id} on slide ${i}`]
-    }
-    return [
-      ...(has([getSlideNotes(archive, slide.path)])
-        ? [`speaker notes of slide ${i} (setNotes)`]
-        : []),
-      ...slide.elements.flatMap(inside),
-    ]
-  })
-}
-
 register({
   name: 'findReplace',
   validate(op) {
@@ -654,36 +600,12 @@ register({
       slideIndex: op.slideIndex as number | undefined,
       elementId: op.elementId as string | undefined,
     })
-    const remaining = remainingMatches(ctx, op)
     if (!count) {
-      throw new GuidedError(
-        remaining.length
-          ? `op "findReplace": "${op.find}" is only where findReplace does not reach: ${remaining.join(', ')}.`
-          : `op "findReplace": "${op.find}" was not found anywhere in the deck.`,
-      )
+      throw new GuidedError(`op "findReplace": "${op.find}" was not found anywhere in the deck.`)
     }
-    return { op, after: { count }, ...(remaining.length ? { remaining } : {}) }
+    return { op, after: { count } }
   },
 })
-
-function hasHeaderFooter(slide: Slide, index: number, settings: HeaderFooterOptions): boolean {
-  const slots = [
-    { type: 'ftr', text: settings.footer },
-    { type: 'dt', text: settings.date, field: settings.dateAuto ? 'datetime1' : undefined },
-    { type: 'sldNum', text: settings.slideNum ? String(index + 1) : '', field: 'slidenum' },
-  ]
-  return slots.every(({ type, text, field }) => {
-    const placeholders = slide.elements.filter((el) => el.placeholder === type)
-    if (!text) return placeholders.length === 0
-    const [el] = placeholders
-    if (placeholders.length !== 1 || (el?.type !== 'text' && el?.type !== 'shape')) return false
-    const paragraphs = el.text?.paragraphs
-    return (
-      paragraphs?.map((p) => p.runs.map((r) => r.text).join('')).join('\n') === text &&
-      paragraphs.every((p) => p.runs.every((r) => r.field === field))
-    )
-  })
-}
 
 register({
   name: 'applyHeaderFooter',
@@ -693,11 +615,7 @@ register({
     }
   },
   apply(op, ctx): OpRecord {
-    const settings = op.settings as HeaderFooterOptions
-    const unchanged = ctx.opened.deck.slides.every((slide, i) =>
-      hasHeaderFooter(slide, i, settings),
-    )
-    if (unchanged || !applyHeaderFooter(ctx.opened, settings)) {
+    if (!applyHeaderFooter(ctx.opened, op.settings as Parameters<typeof applyHeaderFooter>[1])) {
       throw new GuidedError('op "applyHeaderFooter": nothing changed (same settings as before).')
     }
     return { op, after: op.settings }

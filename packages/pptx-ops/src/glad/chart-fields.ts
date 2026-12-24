@@ -6,7 +6,7 @@
  * here and mapped to the engine's options.
  */
 import type { NewChartOptions } from '@gladoffice/pptx-engine'
-import { GuidedError, requireHexColor, type Op } from './registry'
+import { GuidedError, requireHexColor, type Op } from '../ops/registry'
 
 const LEGEND = { none: 'none', bottom: 'b', top: 't', right: 'r', left: 'l' } as const
 

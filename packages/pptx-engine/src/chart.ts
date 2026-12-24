@@ -16,6 +16,7 @@
  * c:axId) carry secondaryAxis, with the secondary axis style/range parsed into
  * valAxis2.
  */
+import { readLabelStyle, readSeriesStyle } from './glad/chart-style'
 import { XMLParser } from 'fast-xml-parser'
 import { resolveFontRef, type Theme } from './theme'
 import { applyColorMods, resolveColorNode, scaleLuminance } from './color'
@@ -83,13 +84,6 @@ export interface ChartSeries {
   /** Whether to draw data point markers (line defaults to false; scatter/radar default
    *  comes from the style; only set when <c:marker><c:symbol> is explicit) */
   marker?: boolean
-  /** The explicit <c:marker><c:symbol> value (circle, square, diamond, none …) */
-  markerSymbol?: string
-  markerSizePt?: number
-  markerColor?: string
-  noLine?: boolean
-  /** name: the trendline's own <c:name> (PowerPoint's legend shows "Linear (series)" without one) */
-  linearTrendline?: { color?: string; widthPt?: number; dash?: string; name?: string }
   /** Explicit per-point colors <c:dPt> (common for pies; render layer palette otherwise) */
   pointColors?: Array<string | undefined>
   /** Per-point picture/gradient/pattern fills <c:dPt><c:spPr> (bars painted with a bitmap) */
@@ -234,10 +228,6 @@ export interface ChartModel {
   dataLabelNoValue?: boolean
   /** Data-label number format (c:dLbls/c:numFmt formatCode, else the value axis's; omitted for "General") */
   dataLabelFmt?: string
-  /** c:dLbls/c:separator; absent uses the default comma and space. */
-  dataLabelSeparator?: string
-  /** c:dLbls/c:dLblPos (outEnd, bestFit, ctr, inEnd, …); pies draw outEnd and unfitting bestFit labels outside */
-  dataLabelPos?: string
   /** Data-label text size (pt) / bold from c:dLbls/c:txPr */
   dataLabelPt?: number
   dataLabelBold?: boolean
@@ -495,22 +485,7 @@ export function parseChartXml(
         if (labs.some((v) => v)) s.pointLabels = labs
       }
       const serLn = ser['c:spPr']?.['a:ln']
-      if (serLn && 'a:noFill' in serLn) s.noLine = true
-      const marker = ser['c:marker']
-      if (marker?.['c:size']) s.markerSizePt = Number(marker['c:size']['@_val'])
-      s.markerColor = resolveColorNode(marker?.['c:spPr']?.['a:solidFill'], theme)
-      const trend = ser['c:trendline']
-      if (trend?.['c:trendlineType']?.['@_val'] === 'linear') {
-        const ln = trend['c:spPr']?.['a:ln']
-        s.linearTrendline = {
-          color: resolveColorNode(ln?.['a:solidFill'], theme),
-          widthPt: ln?.['@_w'] ? Number(ln['@_w']) / 12700 : undefined,
-          dash: ln?.['a:prstDash']?.['@_val'],
-          ...(typeof trend['c:name'] === 'string' || typeof trend['c:name'] === 'number'
-            ? { name: String(trend['c:name']) }
-            : {}),
-        }
-      }
+      readSeriesStyle(s, ser, theme)
       const serDash = serLn?.['a:prstDash']?.['@_val']
       if (typeof serDash === 'string' && serDash !== 'solid') s.dash = serDash
       const serLnW = parseInt(serLn?.['@_w'], 10)
@@ -572,7 +547,6 @@ export function parseChartXml(
         }
       }
       const markerSym = ser['c:marker']?.['c:symbol']?.['@_val']
-      if (typeof markerSym === 'string' && markerSym) s.markerSymbol = markerSym
       if (plotKind === 'line')
         // Stock OHLC series show markers by default (PowerPoint draws marker-only lines);
         // otherwise a series without an explicit c:symbol takes the automatic marker when the
@@ -825,8 +799,7 @@ export function parseChartXml(
       const idx: number[] = []
       for (let i = g.start; i < g.end; i++) idx.push(i)
       // horizontal bars beside a side legend list bottom-up (Series N first), like the
-      // renderer stacks them; above or below the plot they go in series order (PowerPoint's
-      // PDF of fixtures/slides/05-charts.pptx)
+      // renderer stacks them; above or below the plot they go in series order
       return ((g.hbar && !catReversed) || g.stacked) && sideLegend ? idx.reverse() : idx
     })
     const entriesRaw = legendNode['c:legendEntry']
@@ -998,7 +971,6 @@ export function parseChartXml(
     val?: boolean
     fmt?: string
     sizePt?: number
-    pos?: string
     bold?: boolean
   } => {
     const d = owner?.['c:dLbls']
@@ -1022,7 +994,6 @@ export function parseChartXml(
       ...(typeof fmt === 'string' && fmt && fmt !== 'General' ? { fmt } : {}),
       ...(Number.isFinite(dSz) && dSz > 0 ? { sizePt: dSz / 100 } : {}),
       ...(dRPr?.['@_b'] === '1' ? { bold: true } : {}),
-      ...(typeof d['c:dLblPos']?.['@_val'] === 'string' ? { pos: d['c:dLblPos']['@_val'] } : {}),
     }
   }
   // Series-level c:dLbls override the plot-level block (PowerPoint reads the series first)
@@ -1057,10 +1028,7 @@ export function parseChartXml(
   if (fontFamily) model.fontFamily = fontFamily
   const found = dLblResults.find((r) => r.on)
   if (found) {
-    const separator = dLblOwners.find((o) => o?.['c:dLbls']?.['c:separator'] != null)?.['c:dLbls'][
-      'c:separator'
-    ]
-    if (separator != null) model.dataLabelSeparator = String(separator)
+    readLabelStyle(model, dLblOwners)
     model.dataLabels = true
     if (found.pct) model.dataLabelsPct = true
     if (found.valPct) model.dataLabelsValPct = true
@@ -1072,8 +1040,6 @@ export function parseChartXml(
     const sizePt = found.sizePt ?? dLblResults.find((r) => r.sizePt)?.sizePt
     if (sizePt) model.dataLabelPt = sizePt
     if (found.bold ?? dLblResults.some((r) => r.bold)) model.dataLabelBold = true
-    const pos = found.pos ?? dLblResults.find((r) => r.pos)?.pos
-    if (pos) model.dataLabelPos = pos
   }
 
   // Axes: scatter charts have dual value axes (x at the bottom axPos=b, y on the left); the x axis goes in the catAxis slot

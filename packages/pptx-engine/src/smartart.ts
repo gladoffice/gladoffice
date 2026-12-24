@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice.
 /**
  * SmartArt (simplified) — instead of writing real diagram parts (the
  * data/layout/colors/quickStyle quartet is too heavy), generate a <p:grpSp> shape
@@ -11,7 +9,7 @@
  */
 import type { EmuRect, Slide } from './types'
 import { creationIdXml, escapeXmlAttr, escapeXmlText } from './xml-utils'
-import { appendRawElements, type OpenedPptx } from './core'
+import { appendRawElements, type OpenedPptx } from './index'
 import { nextCNvPrId } from './insert'
 import { layoutShapes, type SmartArtChildShape, type SmartArtLayout } from './smartart-layout'
 

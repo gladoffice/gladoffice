@@ -17,12 +17,11 @@
  * Read-only: layout/master geometry is used only for render inheritance, never
  * written back to the original pptx.
  */
-import { XMLParser } from 'fast-xml-parser'
+import { XMLParser } from './glad/parse-memo'
 import type { Transform, TextAlign } from './types'
 import { type EaScript, type Theme, eaScriptOfLang, resolveFontRef } from './theme'
 import { resolveColorNode } from './color'
 import { asXmlNode, decodeNumericCharRefs, xmlArray, type XmlNode } from './xml-utils'
-import { parseShared } from './parse-memo'
 
 const phParser = new XMLParser({
   ignoreAttributes: false,
@@ -190,7 +189,7 @@ export function parsePlaceholderMap(
   const entries: PlaceholderGeom[] = []
   let doc: XmlNode
   try {
-    doc = asXmlNode(parseShared(phParser, layoutOrMasterXml))
+    doc = asXmlNode(phParser.parse(layoutOrMasterXml))
   } catch {
     return { entries }
   }
@@ -431,7 +430,7 @@ export function parseDefaultTextStyle(
 ): TextStyleLevels | undefined {
   let doc: XmlNode
   try {
-    doc = asXmlNode(parseShared(phParser, presentationXml))
+    doc = asXmlNode(phParser.parse(presentationXml))
   } catch {
     return undefined
   }
@@ -447,7 +446,7 @@ export function parseMasterTextStyles(
   const src: LstStyleSource = { mediaRels, foreignPart: true }
   let doc: XmlNode
   try {
-    doc = asXmlNode(parseShared(phParser, masterXml))
+    doc = asXmlNode(phParser.parse(masterXml))
   } catch {
     return {}
   }

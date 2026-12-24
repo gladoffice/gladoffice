@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: Apache-2.0; Modified by GladOffice. -->
-
 # Text ops
 
 > Replace or restyle the text of a text box, shape or table: whole-body rewrite (setText), run-level font patch (setFont), paragraph format patch (setParagraphFormat), typeset math (insertEquation).
@@ -26,7 +24,7 @@ never had text gets a text body created (autoshapes default to centered text).
 | paragraphs[].align                                       | `"left"` / `"center"` / `"right"` / `"justify"`                                               | Optional                                                                                                                                                                                                               |
 | paragraphs[].level                                       | 0..8                                                                                          | Indent level for multi-level lists                                                                                                                                                                                     |
 | paragraphs[].bullet                                      | `"char"` / `"number"` / `"none"`                                                              | Optional; `bulletChar` sets a custom glyph                                                                                                                                                                             |
-| paragraphs[].lineSpacingPct, spaceBeforePt, spaceAfterPt | number                                                                                        | Optional paragraph spacing, ≥ 0 (percent of single, points)                                                                                                                                                            |
+| paragraphs[].lineSpacingPct, spaceBeforePt, spaceAfterPt | number                                                                                        | Optional paragraph spacing                                                                                                                                                                                             |
 | paragraphs[].rtl                                         | boolean                                                                                       | Optional base direction                                                                                                                                                                                                |
 | group                                                    | string                                                                                        | Only for a direct child of a group: the group id                                                                                                                                                                       |
 
@@ -134,7 +132,7 @@ Common mistakes
 Adds a typeset equation (PowerPoint's own math format) as a centered paragraph
 at the `position` (`"end"`, default, or `"start"`) of a text or shape element,
 or in a new text box at `box` (EMU, unit suffixes allowed). Older readers and
-the GladOffice preview show the linearized text (`E=mc²`); PowerPoint 2010+
+the GenOffice preview show the linearized text (`E=mc²`); PowerPoint 2010+
 renders the formula. LaTeX subset: `\frac`, `\sqrt[n]`, `^`, `_`,
 `\sum`/`\int`/`\prod` with limits, `\left(` `\right)`, matrices, Greek
 letters, accents, `\text{}`.

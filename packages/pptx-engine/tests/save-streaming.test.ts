@@ -1,28 +1,14 @@
-// SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice.
-import { describe, it, expect, afterAll } from 'vitest'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { describe, it, expect } from 'vitest'
+import { mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import JSZip from 'jszip'
 import { openPptx, savePptx, savePptxToFile, commitSaved, addElement } from '../src/index'
 
-const tempDirs: string[] = []
-afterAll(() => {
-  for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true })
-})
-
-/** a new folder in the OS temp dir, removed after this file's tests */
-function tempDir(prefix: string) {
-  const dir = mkdtempSync(join(tmpdir(), prefix))
-  tempDirs.push(dir)
-  return dir
-}
-
 const here = dirname(fileURLToPath(import.meta.url))
 const fx = (name: string) => readFileSync(join(here, 'fixtures', name))
-const out = () => join(tempDir('save-stream-'), 'out.pptx')
+const out = () => join(mkdtempSync(join(tmpdir(), 'save-stream-')), 'out.pptx')
 
 describe('savePptxToFile', () => {
   it('writes a package that reopens with the same slides as the in-memory save', async () => {

@@ -1,0 +1,59 @@
+// SPDX-License-Identifier: Apache-2.0
+// The package's entry: upstream's engine, with what GladOffice adds to it (UPSTREAM.md)
+import * as engine from '../index'
+import { beginParseMemo, endParseMemo, withParseMemo } from './parse-memo'
+import { checkSlides, trustSlides } from './save-check'
+import { removeLinksToSlide, slideRef } from './slide-links'
+
+export * from '../index'
+export {
+  getSlideAnimations,
+  patchSlideTimingXml,
+  readSlideTimingXml,
+  setSlideAnimations,
+} from './chart-build'
+export {
+  addChart,
+  buildChartSpaceXml,
+  editChartElement,
+  type ChartText,
+  type NewChartOptions,
+} from './chart-text'
+export { timingInsertPos } from './timing-position'
+export { withParseMemo } from './parse-memo'
+export { nextCNvPrId } from '../insert'
+export {
+  removePartWithOwnedResources,
+  removeRelationshipAndCollectOwnedTarget,
+} from '../resource-cleanup'
+export { decodeNumericCharRefs } from '../xml-utils'
+export { resolveTarget } from '../zip'
+
+export const openPptx: typeof engine.openPptx = (...args) =>
+  withParseMemo(async () => {
+    const opened = await engine.openPptx(...args)
+    trustSlides(opened)
+    return opened
+  })
+
+export const reparseDeck: typeof engine.reparseDeck = (opened) => {
+  beginParseMemo()
+  try {
+    return engine.reparseDeck(opened)
+  } finally {
+    endParseMemo()
+  }
+}
+
+export const savePptx: typeof engine.savePptx = async (opened) => {
+  checkSlides(opened)
+  return engine.savePptx(opened)
+}
+
+export const deleteSlide: typeof engine.deleteSlide = (opened, index) => {
+  const slide = opened.deck.slides[index]
+  const ref = slide && slideRef(opened, slide.path)
+  if (!ref || !engine.deleteSlide(opened, index)) return false
+  removeLinksToSlide(opened, ref)
+  return true
+}

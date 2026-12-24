@@ -113,40 +113,8 @@ function barFaces(
   ]
 }
 
-/** What a legend entry draws for a series beside its text (docs/spec/pptx-mapping.md, Charts). */
-type LegendKey = Pick<ChartRenderNode['swatches'][number], 'line' | 'marker'>
-
-/**
- * PowerPoint's legend key for a series drawn as a line: a sample of the line (colour,
- * width, dash) with its marker in the middle, or the marker alone when the series has no
- * line. The marker keeps its size up to about the legend text's x-height.
- */
-function lineLegendKey(
-  ser: ChartModel['series'][number],
-  drawsLine: boolean,
-  drawsMarker: boolean,
-  lineWidthPx: number,
-  markerR: number,
-  color: string,
-  textPx: number,
-): LegendKey {
-  const key: LegendKey = {}
-  if (drawsLine)
-    key.line = {
-      widthPx: lineWidthPx,
-      ...(ser.dash ? { dash: dashArray(ser.dash, lineWidthPx) } : {}),
-    }
-  if (drawsMarker)
-    key.marker = {
-      r: Math.min(markerR, textPx * 0.35),
-      color: ser.markerColor ?? color,
-      ...(ser.markerSymbol ? { symbol: ser.markerSymbol } : {}),
-    }
-  return key
-}
-
 /** prstDash → Konva dash array, scaled by line width (PowerPoint-like proportions). */
-function dashArray(val: string | undefined, widthPx: number): number[] {
+export function dashArray(val: string | undefined, widthPx: number): number[] {
   const u = Math.max(widthPx, 1)
   switch (val) {
     case 'dot':
@@ -508,12 +476,9 @@ function buildChartNodeInner(
   // Side legends claim their true width (swatch + text at the legend's own size), so
   // the plot area shrinks instead of the legend clipping at the frame edge. Overlay
   // legends keep the same column width for positioning but reserve no plot space.
-  // a line series' key is a sample of its line, wider than a swatch
-  const keyW = (ser: (typeof model.series)[number]) =>
-    serKind(ser) === 'line' && !ser.fromStock ? legendSizePx * 1.5 : legendSizePx * 0.5
   const legendColW =
     legendItems.length && (legendPos === 'r' || legendPos === 'l' || legendPos === 'tr')
-      ? arrayMax(model.series.map(keyW), legendSizePx * 0.5) +
+      ? legendSizePx * 0.5 +
         4 +
         Math.max(
           ...legendItems.map((t) =>
@@ -1203,14 +1168,7 @@ function buildChartNodeInner(
         }
         const y = yOfSer(vv)
         pts.push(x, y)
-        if (k === 'line' && ser.marker)
-          node.markers.push({
-            x,
-            y,
-            r: ser.markerSizePt ? ptToPx(ser.markerSizePt / 2, vp.scale) : markerR,
-            color: ser.markerColor ?? color,
-            symbol: ser.markerSymbol,
-          })
+        if (k === 'line' && ser.marker) node.markers.push({ x, y, r: markerR, color })
         dLbl(si, i, x, y - dlSize * 1.3, v, false)
       })
       if (pts.length < 4) return
@@ -1293,42 +1251,22 @@ function buildChartNodeInner(
       italic: false,
     }
     const legendMeasure = (t: string) => metrics.measure(t, legendTextStyle)
-    const lineW = defaultLineWidthPx(model, vp.scale)
-    const markerR = Math.max(2, ptToPx(3, vp.scale))
-    const items = (model.legendOrder ?? model.series.map((_, i) => i)).map((i) => {
-      const ser = model.series[i]
-      const color = seriesColor(i)
-      const line = !!ser && serKind(ser) === 'line' && !ser.fromStock
-      return {
-        label: ser?.name ?? '',
-        color,
-        w: ser ? keyW(ser) : sw,
-        key: line
-          ? lineLegendKey(
-              ser,
-              true,
-              !!ser.marker,
-              ser.lineWidthPt ? Math.max(1, ptToPx(ser.lineWidthPt, vp.scale)) : lineW,
-              ser.markerSizePt ? ptToPx(ser.markerSizePt / 2, vp.scale) : markerR,
-              color,
-              legendSizePx,
-            )
-          : {},
-      }
-    })
-    const itemWs = items.map((it) => it.w + 4 + legendMeasure(it.label) + legendSizePx * 0.5)
+    const items = (model.legendOrder ?? model.series.map((_, i) => i)).map((i) => ({
+      label: model.series[i]?.name ?? '',
+      color: seriesColor(i),
+    }))
+    const itemWs = items.map((it) => sw + 4 + legendMeasure(it.label) + legendSizePx * 0.5)
     const legendEntry = (x: number, y: number, it: (typeof items)[number]) => {
       node.swatches.push({
         x,
         y: y + legendSizePx * 0.3,
-        w: it.w,
+        w: sw,
         h: legendSizePx * 0.5,
         color: it.color,
-        ...it.key,
       })
       node.labels.push({
         text: it.label,
-        x: x + it.w + 4,
+        x: x + sw + 4,
         y,
         fontSizePx: legendSizePx,
         color: labelColor,
@@ -1572,25 +1510,8 @@ function buildPieNode(
   box: PlacedBox,
   vp: Viewport,
   metrics: FontMetricsProvider,
-  /** one ring of a doughnut with several: its place from the hole outwards */
-  ring?: { index: number; count: number },
 ): ChartRenderNode | null {
   // Pie uses the first series; wedge colors prefer per-point colors (c:dPt), default palette by category index
-  if (model.holePct && !ring) {
-    // a series without a positive value has no ring
-    const drawn = model.series.filter((s) => s.values.some((v) => v != null && v > 0))
-    const [node, ...outer] = drawn.map((s, index) =>
-      buildPieNode(id, sourceId, { ...model, series: [s] }, box, vp, metrics, {
-        index,
-        count: drawn.length,
-      })!,
-    )
-    for (const more of outer) {
-      node!.wedges!.push(...more.wedges!)
-      node!.labels.push(...more.labels)
-    }
-    return node ?? null
-  }
   const ser = model.series[0]
   if (!ser) return null
   if (model.ofPie) return buildOfPieNode(id, sourceId, model, box, vp, metrics)
@@ -1710,132 +1631,12 @@ function buildPieNode(
   if (legendPos === 't') pieHalfPx = Math.min(pieHalfPx, plotH / 2)
   // A deck-authored inner rect already IS the pie's bounding area — the frame-
   // relative 4mm ring and pad correction don't apply on top of it
-  let outerR = L
+  const outerR = L
     ? Math.max(Math.min(plotW, plotH) / 2, 5) / (1 + 2 * maxExpl)
     : Math.max(pieHalfPx - pieReservePx, 5) / (1 + 2 * maxExpl)
   const cx = plotX + plotW / 2
   let cy = plotY + plotH / 2
-  let holeK = Math.min(Math.max(model.holePct ?? 0, 0), 90) / 100
-  const labelsOn = !!(model.series[0]?.dataLabels ?? model.dataLabels)
-  const pos = model.dataLabelPos
-  const flat = !(model.pseudo3D && holeK === 0)
-
-  /**
-   * One slice's data label for a pie of radius R centred at (ox, oy): its text, and with
-   * c:dLblPos outEnd (or bestFit when it does not fit the slice) its box outside the slice
-   * (docs/spec/pptx-mapping.md, Charts).
-   */
-  const pieLabel = (
-    i: number,
-    v: number,
-    start: number,
-    sweep: number,
-    R: number,
-    ox: number,
-    oy: number,
-  ) => {
-    const pctText = `${Math.round((v / pctTotal) * 100)}%`
-    const ov = pointLabelOverride(model, 0, i)
-    const showPct = ov ? ov.pct : model.dataLabelsPct || model.dataLabelsValPct
-    const showVal = ov ? ov.val : !model.dataLabelsPct
-    const valueText = [showVal ? fmtDataLabel(v, labelFmt(model, 0)) : '', showPct ? pctText : '']
-      .filter(Boolean)
-      .join(', ')
-    const text = composeDataLabel(model, 0, i, valueText)
-    const dlPt = ov?.sizePt ?? model.dataLabelPt
-    const dlSize = dlPt ? ptToPx(dlPt, vp.scale) : labelSizePx * 0.9
-    const dlBold = !!model.dataLabelBold
-    const dlStyle = { ...style, fontSizePx: dlSize, bold: dlBold }
-    const dlW = metrics.measure(text, dlStyle)
-    const lineH = dlSize * 1.2
-    const midRad = ((start + sweep / 2) * Math.PI) / 180
-    const cos = Math.cos(midRad)
-    const sin = Math.sin(midRad)
-    const inR = R * holeK
-    // At the wedge midline radius: doughnut uses the ring-band midpoint, pie uses 2/3 radius
-    const r = inR > 0 ? (inR + R) / 2 : R * 0.66
-    const fitsInside = () => {
-      if (sweep >= 359.999) return true
-      return [-1, 1].every((sx) =>
-        [-1, 1].every((sy) => {
-          const x = cos * r + (sx * dlW) / 2
-          const y = sin * r + (sy * lineH) / 2
-          const d = Math.hypot(x, y)
-          const deg = ((((Math.atan2(y, x) * 180) / Math.PI - start) % 360) + 360) % 360
-          return d <= R && d >= inR && deg <= sweep
-        }),
-      )
-    }
-    const base = { text, dlSize, dlBold, dlW, ov, midRad, r }
-    if (!text || !flat || !(pos === 'outEnd' || (pos === 'bestFit' && !fitsInside())))
-      return { ...base, outside: null }
-    // PowerPoint breaks a label wider than a fifth of the chart at its spaces
-    const lines: string[] = []
-    if (dlW <= box.w / 5) lines.push(text)
-    else
-      for (const word of text.split(' ')) {
-        const joined = lines.length ? `${lines[lines.length - 1]} ${word}` : word
-        if (lines.length && metrics.measure(joined, dlStyle) <= box.w / 5)
-          lines[lines.length - 1] = joined
-        else lines.push(word)
-      }
-    const widths = lines.map((t) => metrics.measure(t, dlStyle))
-    const bw = arrayMax(widths, 0)
-    const bh = lines.length * lineH
-    // the label's nearest edge a small gap off the rim, on the slice's mid-angle
-    const gap = dlSize * 0.3
-    let bx = ox + cos * (R + gap) + ((cos - 1) * bw) / 2
-    let by = oy + sin * (R + gap) + ((sin - 1) * bh) / 2
-    // a box off the axes can still cut the rim with a corner: push it out until clear
-    for (let k = 0; k < 4; k++) {
-      const nx = Math.min(Math.max(ox, bx), bx + bw) - ox
-      const ny = Math.min(Math.max(oy, by), by + bh) - oy
-      const short = R + gap - Math.hypot(nx, ny)
-      if (short <= 0.5) break
-      bx += cos * short
-      by += sin * short
-    }
-    return { ...base, outside: { lines, widths, bx, by, bw, bh, lineH } }
-  }
-  // Outside labels take room from the pie: PowerPoint shrinks it until they fit in the
-  // chart (below the title; they may run over a side legend, as in PowerPoint)
-  if (labelsOn && flat && !L && (pos === 'outEnd' || pos === 'bestFit')) {
-    const fits = (R: number) => {
-      let a = -90 + (model.firstSliceAngDeg ?? 0)
-      return vals.every((v, i) => {
-        if (v <= 0) return true
-        const sweep = (v / total) * 360
-        const mid = ((a + sweep / 2) * Math.PI) / 180
-        const off = explAt(i) * 2 * R
-        const o = pieLabel(
-          i,
-          v,
-          a,
-          sweep,
-          R,
-          cx + Math.cos(mid) * off,
-          cy + Math.sin(mid) * off,
-        ).outside
-        a += sweep
-        return (
-          !o ||
-          (o.bx >= pad * 0.5 &&
-            o.bx + o.bw <= box.w - pad * 0.5 &&
-            o.by >= plotY - pad &&
-            o.by + o.bh <= box.h - pad * 0.5)
-        )
-      })
-    }
-    const full = outerR
-    while (outerR > full * 0.3 && !fits(outerR)) outerR *= 0.97
-  }
-  let innerR = outerR * holeK
-  if (ring) {
-    const thickness = (outerR - innerR) / ring.count
-    innerR += thickness * ring.index
-    outerR = innerR + thickness
-    holeK = innerR / outerR
-  }
+  const innerR = (outerR * Math.min(Math.max(model.holePct ?? 0, 0), 90)) / 100
 
   // Pseudo-3D pie: the tilted disc projects to an ellipse (ry = sin(rotX) · rx) with a darker
   // side rim below the front-facing arcs; wedges become elliptical sector paths.
@@ -1933,23 +1734,23 @@ function buildPieNode(
         ...wedgeStroke(i),
       })
     }
-    if (labelsOn) {
-      const lab = pieLabel(i, v, angle, sweep, outerR, cx + dx, cy + dy)
-      const { text, dlSize, dlBold, dlW, ov, midRad, r } = lab
-      const o = lab.outside
-      if (o)
-        o.lines.forEach((t, k) =>
-          node.labels.push({
-            text: t,
-            x: o.bx + (o.bw - o.widths[k]!) / 2,
-            y: o.by + k * o.lineH + (o.lineH - dlSize * 1.1) / 2,
-            fontSizePx: dlSize,
-            color: ov?.color ?? labelColor,
-            ...(dlBold ? { bold: true } : {}),
-            ...labelBoxOf(model, 0, i, o.widths[k]!),
-          }),
-        )
-      else if (text)
+    if (model.series[0]?.dataLabels ?? model.dataLabels) {
+      // At the wedge midline radius: doughnut uses the ring-band midpoint, pie uses 2/3 radius
+      const midRad = ((angle + sweep / 2) * Math.PI) / 180
+      const r = innerR > 0 ? (innerR + outerR) / 2 : outerR * 0.66
+      const pctText = `${Math.round((v / pctTotal) * 100)}%`
+      const ov = pointLabelOverride(model, 0, i)
+      const showPct = ov ? ov.pct : model.dataLabelsPct || model.dataLabelsValPct
+      const showVal = ov ? ov.val : !model.dataLabelsPct
+      const valueText = [showVal ? fmtDataLabel(v, labelFmt(model, 0)) : '', showPct ? pctText : '']
+        .filter(Boolean)
+        .join(', ')
+      const text = composeDataLabel(model, 0, i, valueText)
+      const dlPt = ov?.sizePt ?? model.dataLabelPt
+      const dlSize = dlPt ? ptToPx(dlPt, vp.scale) : labelSizePx * 0.9
+      const dlBold = !!model.dataLabelBold
+      const dlW = metrics.measure(text, { ...style, fontSizePx: dlSize, bold: dlBold })
+      if (text)
         node.labels.push({
           text,
           x: cx + dx + Math.cos(midRad) * (p3d ? rx * 0.66 : r) - dlW / 2,
@@ -1963,8 +1764,8 @@ function buildPieNode(
     angle += sweep
   })
 
-  // Legend, once for all rings
-  if (legendPos && !ring?.index) {
+  // Legend
+  if (legendPos) {
     const sw = labelSizePx * 0.5
     const lay = model.legendLayout
     const rtl = !!model.legendRtl
@@ -2956,8 +2757,8 @@ function buildHBarNode(
     })
   }
 
-  // a side legend mirrors the series stacking: bottom-up (Series N first) unless a reversed
-  // category axis put series 1 on top; above or below the plot it goes in series order
+  // legend order mirrors the series stacking: bottom-up (Series N first) unless a reversed
+  // category axis put series 1 on top
   addSeriesLegend(
     node,
     model,
@@ -2967,7 +2768,7 @@ function buildHBarNode(
     measure,
     pad,
     seriesColor,
-    !model.catAxis?.reversed && sideLegendPos(model.legendPos),
+    !model.catAxis?.reversed,
   )
   return node
 }
@@ -3041,62 +2842,7 @@ function buildScatterNode(
 
   const pad = Math.max(4, box.w * 0.01)
   const legendPos = model.legendPos
-  // a series drawn as markers only shows its marker colour in the legend
-  const legendColor = (i: number) =>
-    (model.series[i]?.noLine && model.series[i]?.markerColor) || seriesColor(i)
-  // each linear trendline is listed after the series, under its own name or PowerPoint's
-  const trendEntries: LineLegendEntry[] = model.series.flatMap((s, i) => {
-    const t = s.linearTrendline
-    if (!t) return []
-    const widthPx = ptToPx(t.widthPt ?? 1.5, vp.scale)
-    return [
-      {
-        label: t.name ?? `Linear (${s.name ?? `Series${i + 1}`})`,
-        color: t.color ?? seriesColor(i),
-        widthPx,
-        ...(t.dash ? { dash: dashArray(t.dash, widthPx) } : {}),
-      },
-    ]
-  })
-  // each series' legend key: its line sample and marker, as drawn (bubbles: a swatch)
-  const scatterSt = model.scatterStyle ?? 'lineMarker'
-  const legendKeys = (i: number): LegendKey => {
-    const s = model.series[i]
-    if (!s || s.bubbleSizes?.length) return {}
-    const drawsLine = (scatterSt.startsWith('line') || scatterSt.startsWith('smooth')) && !s.noLine
-    const drawsMarker =
-      s.marker ?? (scatterSt !== 'line' && scatterSt !== 'smooth' && scatterSt !== 'none')
-    return lineLegendKey(
-      s,
-      drawsLine,
-      drawsMarker,
-      s.lineWidthPt
-        ? Math.max(1, ptToPx(s.lineWidthPt, vp.scale))
-        : defaultLineWidthPx(model, vp.scale),
-      s.markerSizePt ? ptToPx(s.markerSizePt / 2, vp.scale) : Math.max(2, ptToPx(3, vp.scale)),
-      legendColor(i),
-      labelSizePx,
-    )
-  }
-  // a top or bottom legend too wide for one row takes more
-  const legendRowCount =
-    (legendPos === 't' || legendPos === 'b') && model.series.some((s) => s.name)
-      ? legendRows(
-          legendItemWidths(
-            [
-              ...model.series.map((s, i) => ({ label: s.name ?? '', key: legendKeys(i) })),
-              ...trendEntries.map((line) => ({ label: line.label, line })),
-            ],
-            labelSizePx,
-            measure,
-          ),
-          box.w - 2 * pad,
-        ).length
-      : 1
-  const legendH =
-    legendPos === 't' || legendPos === 'b'
-      ? labelSizePx * 1.6 + labelSizePx * 1.2 * (legendRowCount - 1)
-      : 0
+  const legendH = legendPos === 't' || legendPos === 'b' ? labelSizePx * 1.6 : 0
   const yLabelW = arrayMax(
     yTicksR.ticks.map((t) => measure(fmtNum(t), labelSizePx)),
     0,
@@ -3217,14 +2963,7 @@ function buildScatterNode(
               (model.bubbleSizeIsWidth ? size / maxBubbleSize : Math.sqrt(size / maxBubbleSize)),
             color,
           })
-      } else if (showMarker)
-        node.markers.push({
-          x,
-          y,
-          r: ser.markerSizePt ? ptToPx(ser.markerSizePt / 2, vp.scale) : markerR,
-          color: ser.markerColor ?? color,
-          symbol: ser.markerSymbol,
-        })
+      } else if (showMarker) node.markers.push({ x, y, r: markerR, color })
       const cellLab = ser.pointLabels?.[p.i]
       if (cellLab) {
         // PowerPoint's default bubble/scatter label slot: right of the point, centered
@@ -3256,46 +2995,17 @@ function buildScatterNode(
         })
       }
     })
-    const trend = ser.linearTrendline
-    if (trend && pts.length > 1) {
-      const mx = pts.reduce((a, p) => a + p.x, 0) / pts.length
-      const my = pts.reduce((a, p) => a + p.y, 0) / pts.length
-      const xx = pts.reduce((a, p) => a + (p.x - mx) ** 2, 0)
-      const slope = pts.reduce((a, p) => a + (p.x - mx) * (p.y - my), 0) / xx
-      const lo = arrayMin(pts.map((p) => p.x))
-      const hi = arrayMax(pts.map((p) => p.x))
-      const widthPx = ptToPx(trend.widthPt ?? 1.5, vp.scale)
-      if (xx > 0)
-        node.polylines.push({
-          points: [xOf(lo), yOf(my + slope * (lo - mx)), xOf(hi), yOf(my + slope * (hi - mx))],
-          color: trend.color ?? color,
-          widthPx,
-          ...(trend.dash ? { dash: dashArray(trend.dash, widthPx) } : {}),
-        })
-    }
     if (hasLine && !ser.noLine && !bubbles?.length && flat.length >= 4) {
       node.polylines.push({
         points: flat,
         color,
-        widthPx: ser.lineWidthPt ? Math.max(1, ptToPx(ser.lineWidthPt, vp.scale)) : lineW,
+        widthPx: lineW,
         ...(smooth || ser.smooth ? { smooth: true } : {}),
       })
     }
   })
 
-  addSeriesLegend(
-    node,
-    model,
-    box,
-    plot,
-    labelSizePx,
-    measure,
-    pad,
-    legendColor,
-    false,
-    trendEntries,
-    legendKeys,
-  )
+  addSeriesLegend(node, model, box, plot, labelSizePx, measure, pad, seriesColor)
   return node
 }
 
@@ -3621,7 +3331,7 @@ function buildRadarNode(
       node.polylines.push({
         points: flat,
         color,
-        widthPx: ser.lineWidthPt ? Math.max(1, ptToPx(ser.lineWidthPt, vp.scale)) : lineW,
+        widthPx: lineW,
         closed: true,
         ...(filled ? { fill: withAlpha(color, 0.4) } : {}),
       })
@@ -3650,56 +3360,7 @@ function emptyChartNode(id: string, sourceId: string, box: PlacedBox): ChartRend
   }
 }
 
-const sideLegendPos = (pos: ChartModel['legendPos']): boolean =>
-  pos === 'r' || pos === 'l' || pos === 'tr'
-
-/** A legend entry that is not a series: a trendline, drawn as a sample of its line. */
-interface LineLegendEntry {
-  label: string
-  color: string
-  widthPx: number
-  dash?: number[]
-}
-
-/** The rows of a top or bottom legend: entries wrap onto another row when they do not fit. */
-function legendRows(widths: number[], avail: number): number[][] {
-  const rows: number[][] = []
-  let used = Infinity
-  widths.forEach((w, i) => {
-    if (used + w > avail && rows.length && rows[rows.length - 1]!.length) used = Infinity
-    if (used === Infinity) {
-      rows.push([])
-      used = 0
-    }
-    rows[rows.length - 1]!.push(i)
-    used += w
-  })
-  return rows
-}
-
-/** A legend key's width: a line sample, a marker or a square swatch. */
-function legendKeyW(key: LegendKey | undefined, textPx: number): number {
-  return key?.line ? textPx * 1.5 : key?.marker ? textPx * 0.7 : textPx * 0.5
-}
-
-/** Each legend entry's width: its swatch (or line sample), the gap and its text. */
-function legendItemWidths(
-  items: Array<{ label: string; line?: unknown; key?: LegendKey }>,
-  labelSizePx: number,
-  measure: (text: string, sizePx: number) => number,
-): number[] {
-  return items.map(
-    (it) =>
-      (it.line ? labelSizePx * 1.5 : legendKeyW(it.key, labelSizePx)) +
-      4 +
-      measure(it.label, labelSizePx) +
-      labelSizePx * 0.5,
-  )
-}
-
-/** Series legend (shared by the newer chart types; t/b centered horizontally and wrapped
- * onto more rows when too wide, l/r/tr as a top-right column). `lines` follow the series:
- * PowerPoint lists trendlines after them, each with a sample of its line. */
+/** Series legend (shared by the newer chart types; t/b centered horizontally, l/r/tr as a top-right column). */
 function addSeriesLegend(
   node: ChartRenderNode,
   model: ChartModel,
@@ -3710,69 +3371,56 @@ function addSeriesLegend(
   pad: number,
   seriesColor: (i: number) => string,
   reverse = false,
-  lines: LineLegendEntry[] = [],
-  /** each series' key (a line sample, a marker); a square swatch when absent */
-  keys: (i: number) => LegendKey = () => ({}),
 ): void {
   const legendPos = model.legendPos
   if (!legendPos || !model.series.some((s) => s.name)) return
-  const series = (model.legendOrder ?? model.series.map((_, i) => i)).map((i) => ({
+  const sw = labelSizePx * 0.5
+  const items = (model.legendOrder ?? model.series.map((_, i) => i)).map((i) => ({
     label: model.series[i]?.name ?? '',
     color: seriesColor(i),
-    key: keys(i),
   }))
-  if (reverse && !model.legendOrder) series.reverse()
-  const items: Array<{ label: string; color: string; line?: LineLegendEntry; key?: LegendKey }> = [
-    ...series,
-    ...lines.map((line) => ({ label: line.label, color: line.color, line })),
-  ]
-  // a line sample is wider than a swatch
-  const sampleW = (it: (typeof items)[number]) =>
-    it.line ? labelSizePx * 1.5 : legendKeyW(it.key, labelSizePx)
-  const itemWs = legendItemWidths(items, labelSizePx, measure)
+  if (reverse && !model.legendOrder) items.reverse()
+  const itemWs = items.map((it) => sw + 4 + measure(it.label, labelSizePx) + labelSizePx * 0.5)
   const labelColor = model.valAxis?.labelColor ?? chartLabelDefault(model)
-  const entry = (it: (typeof items)[number], x: number, y: number) => {
-    if (it.line)
-      node.polylines.push({
-        points: [x, y + labelSizePx * 0.55, x + sampleW(it), y + labelSizePx * 0.55],
-        color: it.color,
-        widthPx: it.line.widthPx,
-        ...(it.line.dash ? { dash: it.line.dash } : {}),
-      })
-    else
+  if (legendPos === 't' || legendPos === 'b') {
+    const total = itemWs.reduce((a, b) => a + b, 0)
+    let x = Math.max((box.w - total) / 2, pad)
+    const y = legendPos === 't' ? pad : box.h - pad - labelSizePx * 1.2
+    items.forEach((it, i) => {
       node.swatches.push({
         x,
         y: y + labelSizePx * 0.3,
-        w: sampleW(it),
+        w: sw,
         h: labelSizePx * 0.5,
         color: it.color,
-        ...it.key,
       })
-    node.labels.push({
-      text: it.label,
-      x: x + sampleW(it) + 4,
-      y,
-      fontSizePx: labelSizePx,
-      color: labelColor,
-    })
-  }
-  if (legendPos === 't' || legendPos === 'b') {
-    const rows = legendRows(itemWs, box.w - 2 * pad)
-    const rowH = labelSizePx * 1.2
-    const top = legendPos === 't' ? pad : box.h - pad - rowH * rows.length
-    rows.forEach((row, r) => {
-      const total = row.reduce((a, i) => a + itemWs[i]!, 0)
-      let x = Math.max((box.w - total) / 2, pad)
-      for (const i of row) {
-        entry(items[i]!, x, top + r * rowH)
-        x += itemWs[i]!
-      }
+      node.labels.push({
+        text: it.label,
+        x: x + sw + 4,
+        y,
+        fontSizePx: labelSizePx,
+        color: labelColor,
+      })
+      x += itemWs[i]!
     })
   } else {
     let y = plot.y
     const x = plot.x + plot.w + 8
     items.forEach((it) => {
-      entry(it, x, y)
+      node.swatches.push({
+        x,
+        y: y + labelSizePx * 0.3,
+        w: sw,
+        h: labelSizePx * 0.5,
+        color: it.color,
+      })
+      node.labels.push({
+        text: it.label,
+        x: x + sw + 4,
+        y,
+        fontSizePx: labelSizePx,
+        color: labelColor,
+      })
       y += labelSizePx * 1.5
     })
   }
@@ -3974,7 +3622,6 @@ function fmtDataLabel(v: number, code: string | undefined): string {
   if (!m) return fmtNum(round12(v))
   const dec = m[2]?.length ?? 0
   const pct = m[3] === '%'
-  const literalPct = /"%"/.test(code)
   const scaled = pct ? v * 100 : v
   const text = m[1]!.includes(',')
     ? Number(scaled.toFixed(dec)).toLocaleString('en-US', {
@@ -3982,7 +3629,7 @@ function fmtDataLabel(v: number, code: string | undefined): string {
         maximumFractionDigits: dec,
       })
     : scaled.toFixed(dec)
-  return pct || literalPct ? `${text}%` : text
+  return pct || /"%"/.test(code) ? `${text}%` : text
 }
 
 function fmtNum(v: number): string {

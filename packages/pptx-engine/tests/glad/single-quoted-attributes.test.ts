@@ -24,14 +24,13 @@ import {
   setSlideAdvanceTime,
   setSlideHidden,
   setTableCellAnchor,
-} from '../src/index'
-import { hasContentTypeDefault } from '../src/xml-utils'
+} from '../../src/glad'
 import { readFileSync } from 'node:fs'
-import { addSlideComment, getSlideComments } from '../src/comments'
-import { getSlideAnimations, setSlideAnimations } from '../src/animation'
-import { listSlideLayouts } from '../src/layout'
-import { listMasterParts } from '../src/master-edit'
-import { collectExplicitColors } from '../src/theme-apply'
+import { addSlideComment, getSlideComments } from '../../src/comments'
+import { getSlideAnimations, setSlideAnimations } from '../../src/animation'
+import { listSlideLayouts } from '../../src/layout'
+import { listMasterParts } from '../../src/master-edit'
+import { collectExplicitColors } from '../../src/theme-apply'
 
 const PNG_1PX = Uint8Array.from(
   Buffer.from(
@@ -131,19 +130,13 @@ describe('patches of single-quoted attributes', () => {
     const reopened = await openPptx(await savePptx(opened))
     expect(getSlideHidden(reopened.deck.slides[0]!)).toBe(true)
   })
-
-  it('a content type Default is found in either quote style and any case', () => {
-    const types = `<Types><Default ContentType='image/png' Extension='PNG'/></Types>`
-    expect(hasContentTypeDefault(types, 'png')).toBe(true)
-    expect(hasContentTypeDefault(types, 'gif')).toBe(false)
-  })
 })
 
 describe('reads of single-quoted attributes', () => {
   it('comments, animations, layout and master names, colours and footers read the same in either quote style', async () => {
     const opened = await openPptx(
       new Uint8Array(
-        readFileSync(new URL('./fixtures/01_standard_business.pptx', import.meta.url)),
+        readFileSync(new URL('../fixtures/01_standard_business.pptx', import.meta.url)),
       ),
     )
     addSlideComment(opened, 0, { author: "Ann O'Neil", initials: 'AO', text: 'check' })

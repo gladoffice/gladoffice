@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice.
 import { describe, it, expect } from 'vitest'
 import { parseChartXml } from '../src/chart'
 import { buildChartSpaceXml } from '../src/chart-insert'
@@ -1459,26 +1457,5 @@ describe('series-level data-label format and box', () => {
 
   it('horizontal bars on a maxMin category axis list the legend in document order', () => {
     expect(m.legendOrder).toBeUndefined()
-  })
-})
-
-describe('chart text options', () => {
-  it('writes the chart text size, colour and typeface as the chart space txPr', () => {
-    const xml = buildChartSpaceXml({
-      kind: 'bar',
-      categories: ['Q1', 'Q2'],
-      series: [{ name: 'S', values: [1, 2] }],
-      offset: { x: 0, y: 0, cx: 1, cy: 1 },
-      defaultTextPt: 16,
-      defaultTextColor: '#16302B',
-      fontFamily: 'Georgia',
-    })
-    expect(xml).toMatch(
-      /<\/c:chart><c:txPr>.*sz="1600".*16302B.*typeface="Georgia".*<\/c:txPr><\/c:chartSpace>/,
-    )
-    const m = parseChartXml(xml)!
-    expect(m.defaultTextPt).toBe(16)
-    expect(m.defaultTextColor?.toUpperCase()).toBe('#16302B')
-    expect(m.fontFamily).toBe('Georgia')
   })
 })

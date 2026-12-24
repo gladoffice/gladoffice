@@ -8,8 +8,7 @@
  * simple shapes; everything else → passthrough.
  */
 import { namedActionOf } from './named-action'
-import { XMLParser } from 'fast-xml-parser'
-import { parseShared } from './parse-memo'
+import { XMLParser } from './glad/parse-memo'
 import { layoutHierTree, parseHierConstraints } from './dgm-hier'
 import { scanSlide, type SpElement } from './scan'
 import { tableRowGridCols } from './table-grid'
@@ -368,7 +367,7 @@ function parseShapeFragment(
   }
   let doc: any
   try {
-    doc = parseShared(parser, semanticXml)
+    doc = parser.parse(semanticXml)
   } catch (err) {
     if (sp.name === 'p:grpSp') return passthrough(anchor, 'unknown', undefined)
     throw err

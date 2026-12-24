@@ -8,8 +8,8 @@ import {
   parseMasterPart,
   savePptx,
 } from '@gladoffice/pptx-engine'
-import { runTxn } from '../src/ops/executor'
-import '../src/ops/index'
+import { runTxn } from '../../src/ops/executor'
+import '../../src/ops/index'
 
 const names = (opened: Awaited<ReturnType<typeof openPptx>>) =>
   listSlideLayouts(opened.archive).map((l) => [l.path, l.name])

@@ -12,7 +12,7 @@ import { Buffer } from 'buffer'
  * All changes land in archive.entries: savePptx persists automatically, and the
  * main process's snapshot-style undo (shallow copy of entries) covers them.
  */
-import type { OpenedPptx } from './core'
+import type { OpenedPptx } from './index'
 import { relsPathFor, resolveTarget, type PackageArchive } from './zip'
 import {
   decodeNumericCharRefs,
@@ -170,7 +170,7 @@ export function appendRelationship(
   const rid = `rId${maxRid + 1}`
   xml = xml.replace(
     '</Relationships>',
-    () => `<Relationship Id="${rid}" Type="${type}" Target="${target}"/></Relationships>`,
+    `<Relationship Id="${rid}" Type="${type}" Target="${target}"/></Relationships>`,
   )
   setEntry(archive, relsPath, xml)
   return rid

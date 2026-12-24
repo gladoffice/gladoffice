@@ -11,17 +11,13 @@ import { Buffer } from 'buffer'
  * Both change the spTree structure, driving a full-slide rebuild via
  * slide.structureDirty.
  */
+import { sharedPictureExt } from './glad/picture-ext'
 import { cNvPrIdsInXml, pruneTimingForSpids } from './animation'
 import type { EmuRect, Paragraph, PictureElement, Slide, SlideElement, TextElement } from './types'
 import { clampPosEmu, generateParagraphXml, generateXfrmXml } from './generate'
-import {
-  creationIdXml,
-  escapeXmlAttr,
-  hasContentTypeDefault,
-  maxRelationshipIdNumber,
-} from './xml-utils'
+import { creationIdXml, escapeXmlAttr, maxRelationshipIdNumber } from './xml-utils'
 import { relsPathFor } from './zip'
-import type { OpenedPptx } from './core'
+import type { OpenedPptx } from './index'
 import { cleanupDeletedElementResources } from './resource-cleanup'
 
 /**
@@ -538,12 +534,11 @@ export function addImageMediaAndRel(
   bytes: Uint8Array,
   extRaw: string,
 ): { rid: string; mediaPath: string } | null {
+  extRaw = sharedPictureExt(opened.archive, bytes, extRaw.toLowerCase())
   const { archive } = opened
-  let ext = extRaw.toLowerCase()
+  const ext = extRaw.toLowerCase()
   const mime = IMAGE_MIME[ext]
   if (!mime) return null
-  // .jpg and .jpeg are one format: either spelling of the same picture is shared
-  const kind = (e: string) => (e === 'jpeg' ? 'jpg' : e)
 
   // 1) media part: identical bytes already in the package (a logo on every
   // slide, a converter re-embedding one scan twice) share the part; otherwise
@@ -554,11 +549,8 @@ export function addImageMediaAndRel(
     const m = /^ppt\/media\/image(\d+)\./.exec(path)
     if (!m) continue
     maxNum = Math.max(maxNum, Number(m[1]))
-    const own = path.slice(path.lastIndexOf('.') + 1).toLowerCase()
-    if (mediaPath === undefined && kind(own) === kind(ext) && sameBytes(existing, bytes)) {
+    if (mediaPath === undefined && path.endsWith(`.${ext}`) && sameBytes(existing, bytes)) {
       mediaPath = path
-      // the shared part keeps its own extension, whose content type the package has
-      ext = own
     }
   }
   if (mediaPath === undefined) {
@@ -569,7 +561,7 @@ export function addImageMediaAndRel(
   // 2) [Content_Types] Default (added the first time this extension appears)
   const ctPath = '[Content_Types].xml'
   const ct = archive.readText(ctPath)
-  if (ct && !hasContentTypeDefault(ct, ext)) {
+  if (ct && !new RegExp(`<Default Extension="${ext}"`).test(ct)) {
     const dflt = `<Default Extension="${ext}" ContentType="${mime}"/>`
     archive.entries.set(
       ctPath,
@@ -610,9 +602,7 @@ export function addPicture(
   // 4) <p:pic> fragment
   const id = nextCNvPrId(slide)
   const name = opts.name ?? `Picture ${id}`
-  // a reader turns a line break written as such in an attribute into a space
-  const descr = escapeXmlAttr(opts.descr ?? '').replace(/\r\n?|\n/g, '&#10;')
-  const descrAttr = descr ? ` descr="${descr}"` : ''
+  const descrAttr = opts.descr ? ` descr="${escapeXmlAttr(opts.descr)}"` : ''
   const xml =
     `<p:pic><p:nvPicPr><p:cNvPr id="${id}" name="${escapeXmlAttr(name)}"${descrAttr}>${creationIdXml()}</p:cNvPr>` +
     '<p:cNvPicPr/><p:nvPr/></p:nvPicPr>' +

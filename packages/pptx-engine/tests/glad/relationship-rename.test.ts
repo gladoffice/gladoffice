@@ -11,9 +11,9 @@ import {
   openPptx,
   pasteElements,
   type OpenedPptx,
-} from '../src/index'
+} from '../../src/glad'
 
-const file = join(dirname(fileURLToPath(import.meta.url)), 'fixtures/01_standard_business.pptx')
+const file = join(dirname(fileURLToPath(import.meta.url)), '../fixtures/01_standard_business.pptx')
 const IMAGE = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/image'
 const picture = (id: number, name: string, rid: string) =>
   `<p:pic><p:nvPicPr><p:cNvPr id="${id}" name="${name}"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="9" cy="9"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`

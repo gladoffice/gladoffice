@@ -3,16 +3,19 @@
 // <p:bldGraphic> when the slide's animations are written again, and a removed build leaves none.
 import { describe, expect, it } from 'vitest'
 import JSZip from 'jszip'
-import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
-import { addElement, createBlankPptx, openPptx, pruneTimingForSpids, savePptx } from '../src/index'
-import type { Slide } from '../src/index'
+import { validatePptx, xmllintAvailable } from '../../../../tools/ooxml-validate/validate-pptx.mjs'
 import {
-  buildTimingXml,
+  addElement,
+  createBlankPptx,
+  openPptx,
   patchSlideTimingXml,
+  pruneTimingForSpids,
   readSlideTimingXml,
+  savePptx,
   setSlideAnimations,
+  type Slide,
   type SlideAnimation,
-} from '../src/animation'
+} from '../../src/glad'
 
 const CHART = 4
 const BOX = 5
@@ -28,6 +31,8 @@ const box = fade({ spid: BOX })
 const steps = (step: 'category' | 'series', effect: SlideAnimation['effect'] = 'fade') =>
   [0, 1].map((index) => fade({ effect, chart: { step, index } }))
 const background = fade({ chart: { step: 'gridLegend' } })
+const buildTimingXml = (anims: SlideAnimation[]) =>
+  patchSlideTimingXml('</p:sld>', anims).slice(0, -8)
 const body = (timing: string) => `<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>${timing}</p:sld>`
 const builds = (xml: string) =>
   [...xml.matchAll(/<p:bldGraphic\b[\s\S]*?<\/p:bldGraphic>/g)].map((m) => m[0])

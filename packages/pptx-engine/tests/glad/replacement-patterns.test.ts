@@ -12,16 +12,17 @@ import {
   type Slide,
   type TableElement,
   type TextElement,
-} from '../src/index'
-import { parseSlide } from '../src/parse'
-import { patchThemeXml } from '../src/theme-apply'
+} from '../../src/glad'
+import { parseSlide } from '../../src/parse'
+import { ensureTableStyleXml } from '../../src/table-edit'
+import { patchThemeXml } from '../../src/theme-apply'
 
 const TEXT = "Cost $'000 $$"
 
 describe('replacement patterns in user text', () => {
   it('a merged table cell', async () => {
     const opened = await openPptx(
-      readFileSync(new URL('fixtures/01_standard_business.pptx', import.meta.url)),
+      readFileSync(new URL('../fixtures/01_standard_business.pptx', import.meta.url)),
     )
     const table = addTable(opened, 0, {
       rows: 2,
@@ -78,5 +79,13 @@ describe('replacement patterns in user text', () => {
     const slide = { bodySuffix: timing(effect(5) + kept), structureDirty: false } as Slide
     expect(pruneTimingForSpids(slide, new Set([5]))).toBe(true)
     expect(slide.bodySuffix).toBe(timing(kept))
+  })
+
+  it('a table style name from the file', () => {
+    const def = `<a:tblStyle styleId="{X}" styleName="Cost $&amp; $' $$"/>`
+    const list = '<a:tblStyleLst xmlns:a="a" def="{Y}"/>'
+    expect(ensureTableStyleXml(list, '{X}', def)).toBe(
+      `<a:tblStyleLst xmlns:a="a" def="{Y}">${def}</a:tblStyleLst>`,
+    )
   })
 })

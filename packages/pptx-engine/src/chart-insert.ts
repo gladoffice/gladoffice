@@ -19,7 +19,7 @@ import {
   maxRelationshipIdNumber,
 } from './xml-utils'
 import { relsPathFor } from './zip'
-import { appendRawElements, type OpenedPptx } from './core'
+import { appendRawElements, type OpenedPptx } from './index'
 import { nextCNvPrId } from './insert'
 
 export type NewChartKind =
@@ -52,12 +52,6 @@ export interface ChartStyleOptions {
   valAxisTitle?: string
   /** Gap between bars (% of bar width, c:gapWidth, PowerPoint default 150) */
   gapWidthPct?: number
-  /** Chart text size in pt (chart space c:txPr defRPr sz); unset = PowerPoint's 10 pt */
-  defaultTextPt?: number
-  /** Chart text color #RRGGBB (chart space c:txPr); unset = the theme's text color */
-  defaultTextColor?: string
-  /** Chart text typeface (chart space c:txPr latin/ea/cs); unset = the theme's */
-  fontFamily?: string
 }
 
 export interface NewChartOptions extends ChartStyleOptions {
@@ -77,9 +71,7 @@ export interface NewChartOptions extends ChartStyleOptions {
 }
 
 const CHART_CONTENT_TYPE = 'application/vnd.openxmlformats-officedocument.drawingml.chart+xml'
-/** The slide relationship type of a chart part. */
-export const CHART_REL_TYPE =
-  'http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart'
+const CHART_REL_TYPE = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart'
 const C_NS = 'http://schemas.openxmlformats.org/drawingml/2006/chart'
 const A_NS = 'http://schemas.openxmlformats.org/drawingml/2006/main'
 const R_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
@@ -315,27 +307,8 @@ export function buildChartSpaceXml(opts: NewChartOptions): string {
     `<c:chart>${title}${view3D}<c:plotArea><c:layout/>${plot}</c:plotArea>` +
     legend +
     '<c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart>' +
-    chartTextXml(opts) +
     '</c:chartSpace>'
   return injectSeriesColors(xml, opts)
-}
-
-/** Chart space default text (c:txPr after c:chart, its schema place): size, color and typeface. */
-function chartTextXml(opts: ChartStyleOptions): string {
-  const pt = opts.defaultTextPt
-  const color = opts.defaultTextColor?.replace('#', '').slice(0, 6).toUpperCase()
-  const font = opts.fontFamily ? escapeXmlAttr(opts.fontFamily) : ''
-  if (!pt && !color && !font) return ''
-  const sz = pt ? ` sz="${Math.round(pt * 100)}"` : ''
-  const fill = color ? `<a:solidFill><a:srgbClr val="${color}"/></a:solidFill>` : ''
-  const faces = font
-    ? `<a:latin typeface="${font}"/><a:ea typeface="${font}"/><a:cs typeface="${font}"/>`
-    : ''
-  return (
-    '<c:txPr><a:bodyPr/><a:lstStyle/>' +
-    `<a:p><a:pPr><a:defRPr${sz}>${fill}${faces}</a:defRPr></a:pPr><a:endParaRPr lang="en-US"/></a:p>` +
-    '</c:txPr>'
-  )
 }
 
 /**
@@ -365,37 +338,6 @@ function injectSeriesColors(xml: string, opts: NewChartOptions): string {
 }
 
 /**
- * A new chart part (`ppt/charts/chart<N>.xml`, N = the highest + 1) holding `xml`, with its
- * [Content_Types].xml Override. Shared by addChart and the one-slide merge.
- */
-export function addChartPart(
-  archive: OpenedPptx['archive'],
-  xml: string,
-): { chartPath: string; num: number } {
-  let maxNum = 0
-  for (const path of archive.entries.keys()) {
-    const m = /^ppt\/charts\/chart(\d+)\.xml$/.exec(path)
-    if (m) maxNum = Math.max(maxNum, Number(m[1]))
-  }
-  const num = maxNum + 1
-  const chartPath = `ppt/charts/chart${num}.xml`
-  archive.entries.set(chartPath, Buffer.from(xml, 'utf8'))
-  const ctPath = '[Content_Types].xml'
-  const ct = archive.readText(ctPath)
-  if (ct && !hasContentTypeOverride(ct, chartPath)) {
-    const override = `<Override PartName="/${chartPath}" ContentType="${CHART_CONTENT_TYPE}"/>`
-    archive.entries.set(
-      ctPath,
-      Buffer.from(
-        ct.replace('</Types>', () => `${override}</Types>`),
-        'utf8',
-      ),
-    )
-  }
-  return { chartPath, num }
-}
-
-/**
  * Insert a chart: part surgery + graphicFrame fragment append + reparse.
  * Returns the new slide and element id (all ids on the slide refreshed).
  */
@@ -408,8 +350,28 @@ export function addChart(
   const slide = opened.deck.slides[slideIndex]
   if (!slide || !opts.categories.length || !opts.series.length) return null
 
-  // 1) chart part + 2) its [Content_Types].xml Override
-  const { num } = addChartPart(archive, buildChartSpaceXml(opts))
+  // 1) chart part: number = current max + 1
+  let maxNum = 0
+  for (const path of archive.entries.keys()) {
+    const m = /^ppt\/charts\/chart(\d+)\.xml$/.exec(path)
+    if (m) maxNum = Math.max(maxNum, Number(m[1]))
+  }
+  const chartPath = `ppt/charts/chart${maxNum + 1}.xml`
+  archive.entries.set(chartPath, Buffer.from(buildChartSpaceXml(opts), 'utf8'))
+
+  // 2) [Content_Types].xml Override
+  const ctPath = '[Content_Types].xml'
+  const ct = archive.readText(ctPath)
+  if (ct && !hasContentTypeOverride(ct, chartPath)) {
+    const override = `<Override PartName="/${chartPath}" ContentType="${CHART_CONTENT_TYPE}"/>`
+    archive.entries.set(
+      ctPath,
+      Buffer.from(
+        ct.replace('</Types>', () => `${override}</Types>`),
+        'utf8',
+      ),
+    )
+  }
 
   // 3) slide rels
   const relsPath = relsPathFor(slide.path)
@@ -418,7 +380,7 @@ export function addChart(
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>'
   const maxRid = maxRelationshipIdNumber(rels)
   const rid = `rId${maxRid + 1}`
-  const relXml = `<Relationship Id="${rid}" Type="${CHART_REL_TYPE}" Target="../charts/chart${num}.xml"/>`
+  const relXml = `<Relationship Id="${rid}" Type="${CHART_REL_TYPE}" Target="../charts/chart${maxNum + 1}.xml"/>`
   archive.entries.set(
     relsPath,
     Buffer.from(

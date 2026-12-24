@@ -14,11 +14,11 @@ import { Buffer } from 'buffer'
  * no am3d extension XML is written (the schema is complex and easily triggers
  * repair); shows as the poster image in PowerPoint.
  */
-import { zlibSync as deflateSync } from 'fflate'
+import { deflateSync } from './glad/node-zlib'
 import type { EmuRect, Slide } from './types'
 import { creationIdXml, escapeXmlAttr, maxRelationshipIdNumber } from './xml-utils'
 import { relsPathFor } from './zip'
-import { appendRawElements, type OpenedPptx } from './core'
+import { appendRawElements, type OpenedPptx } from './index'
 import { nextCNvPrId } from './insert'
 
 const R_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'

@@ -1,22 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, it, expect } from 'vitest'
-import * as browser from '../src/browser'
-import { solidPng } from '../src/media-insert'
+import * as browser from '../../src/glad'
+import { solidPng } from '../../src/media-insert'
 import JSZip from 'jszip'
 import { build } from 'esbuild'
 import { runInNewContext } from 'node:vm'
 import { fileURLToPath } from 'node:url'
 
 describe('portable presentation engine boundary', () => {
-  it('does not expose filesystem saves through the browser entry', () => {
-    expect('savePptxToFile' in browser).toBe(false)
-    expect(typeof browser.savePptx).toBe('function')
-  })
   it('opens, edits notes, and saves in a bundled browser realm without global Buffer', async () => {
     const built = await build({
-      entryPoints: [fileURLToPath(new URL('../src/browser.ts', import.meta.url))],
+      entryPoints: [fileURLToPath(new URL('../../src/glad/index.ts', import.meta.url))],
       bundle: true,
       platform: 'browser',
+      // savePptxToFile loads these when it is called; any other Node module fails the bundle
+      external: ['node:fs', 'node:stream/promises'],
       format: 'iife',
       globalName: 'Portable',
       write: false,

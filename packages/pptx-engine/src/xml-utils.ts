@@ -50,7 +50,10 @@ export function escapeXmlText(text: string): string {
 }
 
 export function escapeXmlAttr(text: string): string {
-  return escapeXmlText(text).replace(/"/g, '&quot;')
+  // a reader turns a line break written as such in an attribute into a space
+  return escapeXmlText(text)
+    .replace(/"/g, '&quot;')
+    .replace(/\r\n?|\n/g, '&#10;')
 }
 
 const RELATIONSHIP_ID = /\bId\s*=\s*(["'])rId(\d+)\1/g
@@ -85,29 +88,6 @@ export function hasContentTypeOverride(contentTypes: string, partPath: string): 
   return false
 }
 
-const DEFAULT_EXTENSION = /<Default\b[^>]*\bExtension\s*=\s*(["'])(.*?)\1/g
-
-/**
- * Whether [Content_Types].xml already declares a Default for the extension (compared
- * case-insensitively, as OPC does). Quote-agnostic like hasContentTypeOverride: a second
- * Default for one extension makes the package invalid.
- */
-export function hasContentTypeDefault(contentTypes: string, ext: string): boolean {
-  for (const match of contentTypes.matchAll(DEFAULT_EXTENSION)) {
-    if (match[2]!.toLowerCase() === ext.toLowerCase()) return true
-  }
-  return false
-}
-
-/**
- * An attribute in an open tag, with the whitespace before it, in either quote style. A
- * patch that strips or replaces an attribute must match both: a single-quoted one it
- * missed would stay beside the new one, a duplicate attribute (not well-formed XML).
- */
-export function attrRe(name: string, flags?: string): RegExp {
-  return new RegExp(`\\s+${name}\\s*=\\s*(?:"[^"]*"|'[^']*')`, flags)
-}
-
 /**
  * a16:creationId extLst for a newborn <p:cNvPr> — durable identity from birth
  * (design step 0): the GUID is written into the file bytes, so ids survive
@@ -124,17 +104,4 @@ export function creationIdExtXml(): string {
 
 export function creationIdXml(): string {
   return `<a:extLst>${creationIdExtXml()}</a:extLst>`
-}
-
-/**
- * Single-quoted attributes written double-quoted (XML allows both quotes), so a reader that
- * looks for `name="…"` also finds `name='…'`. For reading only: never write the result back.
- * GladOffice.
- */
-export function dq(xml: string): string {
-  return xml.replace(
-    /(\s[\w:.-]+)\s*=\s*(?:"[^"]*"|'([^']*)')/g,
-    (all, name: string, single?: string) =>
-      single === undefined ? all : `${name}="${single.replace(/"/g, '&quot;')}"`,
-  )
 }

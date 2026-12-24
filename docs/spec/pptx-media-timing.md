@@ -3,7 +3,7 @@
 # PowerPoint media loop and autoplay timing
 
 Task 4 extends `packages/pptx-artboard`. The engine changes only where a new
-`p:timing` goes (`timingInsertPos` in `packages/pptx-engine/src/animation.ts`), which
+`p:timing` goes (`timingInsertPos` in `packages/pptx-engine/src/glad/timing-position.ts`), which
 both writers share.
 
 ## Model and XML mapping

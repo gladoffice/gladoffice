@@ -1,0 +1,49 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+### setChart
+
+`{patch:{kind?,barDir?,categories?,series?,title?,colorScheme?,legend?,dataLabels?,fontSize?,color?,fontFamily?,gridlines?,catAxisTitle?,valAxisTitle?,gapWidthPct?,holeSizePct?,switchRowCol?,pointColors?}}`
+
+Changes a native chart's type, data, colors or elements, keeping its frame and
+z-order. The chart is rebuilt from the patch; every field the patch leaves out
+keeps its current value. A chart made outside GladOffice is converted on the
+first edit (its data and the fields below survive; finer formatting does not).
+
+| Field                      | Type                                                                                                                 | Notes                                                         |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| kind                       | `"bar"` / `"barStacked"` / `"line"` / `"area"` / `"pie"` / `"doughnut"` / `"scatter"` / `"radar"` / `"comboBarLine"` | As in `addChart`                                              |
+| barDir                     | `"bar"` / `"col"`                                                                                                    | Horizontal bars or columns                                    |
+| categories                 | string[]                                                                                                             | Replaces the labels; send `series` too when the count changes |
+| series                     | array of `{name, values:number[]}`                                                                                   | Replaces every series; one value per category                 |
+| title                      | string                                                                                                               | `""` keeps no title                                           |
+| colorScheme                | `"#RRGGBB"[]`                                                                                                        | Series colors, cycled                                         |
+| legend                     | `"none"` / `"bottom"` / `"top"` / `"right"` / `"left"`                                                               | As in `addChart`                                              |
+| dataLabels                 | boolean                                                                                                              | Values on the bars, points or slices                          |
+| fontSize                   | number, pt                                                                                                           | Chart text 6..72                                              |
+| color, fontFamily          | `"#RRGGBB"`, string                                                                                                  | Chart text color and typeface                                 |
+| gridlines                  | boolean                                                                                                              | Major gridlines on the value axis                             |
+| catAxisTitle, valAxisTitle | string                                                                                                               | Axis titles; `""` removes one                                 |
+| gapWidthPct                | number                                                                                                               | Gap between bars, % of a bar's width (0..500, PowerPoint 150) |
+| holeSizePct                | number                                                                                                               | Doughnut hole (10..90)                                        |
+| switchRowCol               | boolean                                                                                                              | Swap categories and series                                    |
+| pointColors                | `{ "<series>": { "<point>": "#RRGGBB" \| null } }`                                                                   | One bar's or slice's color by 0-based index; null clears it   |
+
+```json
+{
+  "op": "setChart",
+  "target": { "slide": 0, "el": "e_CHART" },
+  "patch": {
+    "categories": ["Q1", "Q2", "Q3", "Q4"],
+    "series": [{ "name": "Installs", "values": [40, 85, 150, 260] }],
+    "legend": "none",
+    "dataLabels": true,
+    "fontSize": 16
+  }
+}
+```
+
+Common mistakes
+
+- `values` longer or shorter than `categories`: send both when the count changes.
+- A field outside the table (`legendPos`, `colors`): the op is refused with the list.
+- Re-adding the chart with `addChart` to change it: that makes a second chart.

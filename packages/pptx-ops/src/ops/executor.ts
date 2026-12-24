@@ -27,7 +27,6 @@ import {
 import { opUsage } from '../op-docs'
 import {
   assertXmlSafeStrings,
-  elementDurableId,
   GuidedError,
   lookup,
   resolveElement,
@@ -53,28 +52,7 @@ function applyStamped(op: Op, ctx: OpContext): OpRecord {
     }
   }
   const rec = lookup(op.op).apply(op, ctx)
-  const created = rec.created?.length ? durableCreated(rec.created, op, ctx) : rec.created
-  return {
-    ...rec,
-    ...(created !== rec.created ? { created } : {}),
-    ...(slideId ? { slideId } : {}),
-  }
-}
-
-/** New elements as the durable ids `slides read` shows (e_<guid8>); an id not found on
-    the op's slide (a new slide, a group child) stays as the op reported it. */
-function durableCreated(created: string[], op: Op, ctx: OpContext): string[] {
-  let slide: Slide
-  try {
-    if (op.target?.part || op.target?.slide == null) return created
-    slide = resolveSlide(ctx, op).slide
-  } catch {
-    return created
-  }
-  return created.map((id) => {
-    const el = slide.elements.find((e) => e.id === id)
-    return (el && elementDurableId(el)) ?? id
-  })
+  return slideId ? { ...rec, slideId } : rec
 }
 
 export interface TxnRequest {

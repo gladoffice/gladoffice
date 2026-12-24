@@ -9,10 +9,10 @@ import { Buffer } from 'buffer'
  * unmodified entries are written back byte-for-byte (handled by the patch layer).
  * This module only handles reading and metadata.
  */
+import { plainAttributes } from './glad/quotes'
 import JSZip from 'jszip'
 import { assertZipInflatesWithinLimits } from '@gladoffice/zip-gate'
-import { sha256 } from '@noble/hashes/sha2.js'
-import { bytesToHex } from '@noble/hashes/utils.js'
+import { createHash } from './glad/node-crypto'
 import { XMLParser } from 'fast-xml-parser'
 import type { SlideSize } from './types'
 import { asXmlNode, xmlArray } from './xml-utils'
@@ -74,7 +74,7 @@ export class PackageArchive {
   ) {}
 
   static async open(bytes: Uint8Array): Promise<PackageArchive> {
-    const originalHash = bytesToHex(sha256(bytes))
+    const originalHash = createHash('sha256').update(bytes).digest('hex')
     // The declared-size pass below is advisory; this metered gate is the one
     // that holds when a part lies about its size (GH #759, measured at
     // 1.2 GB of RSS from a 1.1 MB deck).
@@ -99,7 +99,7 @@ export class PackageArchive {
   readText(path: string): string | null {
     const bytes = this.entries.get(path)
     if (!bytes) return null
-    return Buffer.from(bytes).toString('utf8')
+    return plainAttributes(Buffer.from(bytes).toString('utf8'))
   }
 
   readBytes(path: string): Uint8Array | null {

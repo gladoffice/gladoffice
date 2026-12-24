@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { describe, it, expect } from 'vitest'
 import JSZip from 'jszip'
 import { readFileSync } from 'node:fs'
@@ -270,7 +272,7 @@ describe('stripEmbeddedFonts', () => {
     expect(rels).toContain('slides/slide1.xml')
     const ct = archive.readText('[Content_Types].xml')!
     expect(ct).not.toContain('fntdata')
-    expect(ct).toContain("Extension='xml'")
+    expect(ct).toMatch(/Extension=["']xml["']/)
     expect(archive.has('ppt/fonts/font1.fntdata')).toBe(false)
     expect(archive.has('ppt/fonts/font3.fntdata')).toBe(false)
   })

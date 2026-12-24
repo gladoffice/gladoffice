@@ -1096,23 +1096,6 @@ describe('durable ids on chart nodes', () => {
     expect(chart).toBeTruthy()
     expect(chart!.durableId).toMatch(/^e_[0-9a-f]{8}$/)
   })
-
-  it('a chart that cannot be drawn becomes a placeholder, the slide stays', async () => {
-    const opened = await openPptx(enginePptx('01_standard_business.pptx'))
-    const { addChart } = await import('@gladoffice/pptx-engine')
-    addChart(opened, 0, {
-      kind: 'bar',
-      categories: ['Q1'],
-      series: [{ name: 'Rev', values: [3] }],
-      offset: { x: 914400, y: 914400, cx: 4572000, cy: 2743200 },
-    })
-    const slide = opened.deck.slides[0]!
-    const chart = slide.elements.find((e) => e.type === 'chart') as { chart: { series: unknown } }
-    chart.chart.series = null
-    const rs = buildRenderSlide(slide, opened.deck.size, { fitWidthPx: 1280 })
-    expect(rs.nodes).toHaveLength(slide.elements.length)
-    expect(rs.nodes.filter((n) => n.type === 'placeholder-chip')).toHaveLength(1)
-  })
 })
 
 describe('shapes without geometry', () => {

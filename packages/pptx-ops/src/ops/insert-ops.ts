@@ -6,6 +6,7 @@
  * are reported via the record's `created` — additive ops are how identity is
  * born, so the journal always knows what a transaction minted.
  */
+import { chartTextFields } from '../glad/chart-fields'
 import {
   addChart,
   addElement,
@@ -35,7 +36,6 @@ import {
   type Op,
   type OpRecord,
 } from './registry'
-import { chartTextFields } from './chart-fields'
 
 function reqRect(op: Op): { x: number; y: number; cx: number; cy: number } {
   const b = op.offset as { x?: unknown; y?: unknown; cx?: unknown; cy?: unknown } | undefined
@@ -256,23 +256,19 @@ register({
     if (op.holeSizePct !== undefined) {
       requireFinite(op.holeSizePct, 'addChart', 'holeSizePct')
     }
-    chartTextFields(op, 'addChart')
   },
   apply(op, ctx): OpRecord {
     const { index } = resolveSlide(ctx, op)
-    // PowerPoint's and the design chart's "bar" lies on its side; "column" stands up
-    const barDir =
-      op.kind === 'column' ? 'col' : op.kind === 'bar' && op.barDir !== 'col' ? 'bar' : op.barDir
     const r = addChart(ctx.opened, index, {
-      kind: (op.kind === 'column' ? 'bar' : op.kind) as NewChartKind,
-      ...(barDir ? { barDir: barDir as 'col' | 'bar' } : {}),
+      kind: op.kind as NewChartKind,
+      ...(op.barDir ? { barDir: op.barDir as 'bar' } : {}),
       ...(typeof op.title === 'string' && op.title ? { title: op.title } : {}),
       categories: op.categories as string[],
       series: op.series as NewChartOptions['series'],
       offset: reqRect(op),
+      ...chartTextFields(op, 'addChart'),
       ...(op.colorScheme ? { colorScheme: op.colorScheme as string[] } : {}),
       ...(typeof op.holeSizePct === 'number' ? { holeSizePct: op.holeSizePct } : {}),
-      ...chartTextFields(op, 'addChart'),
     })
     if (!r) throw new GuidedError('op "addChart": the chart could not be inserted.')
     return { op, created: [r.elementId] }
@@ -286,12 +282,6 @@ register({
     reqRect(op)
     if (typeof op.layout !== 'string' || !Array.isArray(op.items)) {
       throw new GuidedError('op "addSmartArt" needs "layout" and "items".')
-    }
-    // a venn draws at most four circles: more would be dropped from the slide
-    if (op.layout === 'venn' && op.items.length > 4) {
-      throw new GuidedError(
-        `op "addSmartArt": a venn draws 2-4 overlapping groups, not ${op.items.length}; keep the four that overlap, or use "matrix" or "list".`,
-      )
     }
   },
   apply(op, ctx): OpRecord {

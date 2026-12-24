@@ -6,10 +6,7 @@
   "type": "module",
   "description": "pptx parsing (Slide element tree with byte anchors + inheritance resolution), OOXML fragment generation, element-patch save",
   "exports": {
-    ".": {
-      "browser": "./src/browser.ts",
-      "default": "./src/index.ts"
-    },
+    ".": "./src/glad/index.ts",
     "./custgeom": "./src/custgeom.ts",
     "./table-grid": "./src/table-grid.ts",
     "./identity": "./src/identity.ts",
@@ -22,19 +19,19 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@gladoffice/zip-gate": "*",
-    "fast-xml-parser": "^5.3.4",
-    "jszip": "^3.10.1",
     "buffer": "^6.0.3",
+    "@gladoffice/zip-gate": "*",
     "@noble/hashes": "^2.0.1",
-    "fflate": "^0.8.2"
+    "fast-xml-parser": "^5.3.4",
+    "fflate": "^0.8.2",
+    "jszip": "^3.10.1"
   },
   "devDependencies": {
+    "esbuild": "^0.25.12",
     "@types/node": "^24.10.1",
     "pptxgenjs": "^4.0.1",
     "typescript": "~6.0.3",
-    "vitest": "^4.1.12",
-    "esbuild": "^0.25.12"
+    "vitest": "^4.1.11"
   },
   "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; Modified by GladOffice."
 }

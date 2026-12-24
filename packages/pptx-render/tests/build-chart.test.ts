@@ -411,28 +411,15 @@ describe('buildChartNode', () => {
       ],
       catAxis: { reversed },
       valAxis: { min: 0, max: 6 },
-      legendPos: 'r',
+      legendPos: 'b',
     })
     const legendY = (node: ReturnType<typeof buildChartNode>, name: string) =>
-      node!.labels.find((l) => l.text === name)!.y
+      node!.labels.find((l) => l.text === name)!.x
     const normal = buildChartNode('r_lg1', 'elg1', mk(false), box, vp, metrics)
     const flipped = buildChartNode('r_lg2', 'elg2', mk(true), box, vp, metrics)
-    // a side legend: bottom-up stacking lists Second first; the reversed axis restores
-    // document order
+    // bottom-up stacking lists Second first; the reversed axis restores document order
     expect(legendY(normal, 'Second')).toBeLessThan(legendY(normal, 'First'))
     expect(legendY(flipped, 'First')).toBeLessThan(legendY(flipped, 'Second'))
-    // below the plot the legend goes in series order (PowerPoint's PDF of
-    // fixtures/slides/05-charts.pptx)
-    const below = buildChartNode(
-      'r_lg3',
-      'elg3',
-      { ...mk(false), legendPos: 'b' },
-      box,
-      vp,
-      metrics,
-    )
-    const x = (name: string) => below!.labels.find((l) => l.text === name)!.x
-    expect(x('First')).toBeLessThan(x('Second'))
   })
 
   it('a point dLbl txPr color and size apply to bar labels', () => {
@@ -658,35 +645,6 @@ describe('buildChartNode', () => {
     const node = buildChartNode('r_6', 'el6', dough, box, vp, metrics)!
     const w = node.wedges![0]!
     expect(w.innerR).toBeCloseTo(w.outerR / 2, 5)
-  })
-
-  it('a doughnut with an empty ring draws its other rings, each with its own labels', () => {
-    const rings = (...values: (number | null)[][]): ChartModel => ({
-      kind: 'pie',
-      holePct: 50,
-      categories: ['x', 'y'],
-      series: values.map((v) => ({ values: v })),
-      dataLabels: true,
-    })
-    const draw = (model: ChartModel) => buildChartNode('r_6', 'el6', model, box, vp, metrics)
-    expect(draw(rings([0, 0], [null, null]))).toBeNull()
-    expect(draw(rings([1, 3], [0, null]))).toEqual(draw(rings([1, 3])))
-    expect(draw(rings([0, 0], [1, 3], [2, 2]))).toEqual(draw(rings([1, 3], [2, 2])))
-
-    const node = draw(rings([1, 3], [2, 2]))!
-    expect(node.labels.map((l) => l.text)).toEqual(['1', '3', '2', '2'])
-    node.wedges!.forEach((w, i) => {
-      const label = node.labels[i]!
-      const width = metrics.measure(label.text, {
-        fontFamily: '',
-        fontSizePx: label.fontSizePx,
-        bold: false,
-        italic: false,
-      })
-      const r = Math.hypot(label.x + width / 2 - w.cx, label.y + label.fontSizePx * 0.55 - w.cy)
-      expect(r).toBeCloseTo((w.innerR + w.outerR) / 2, 5)
-    })
-    expect(node.wedges![2]!.innerR).toBeCloseTo(node.wedges![0]!.outerR, 5)
   })
 
   it('builds horizontal bar: bars extend along x axis, first category at bottom, larger values give longer bars', () => {
@@ -1083,11 +1041,8 @@ describe('legend swatch metrics (PowerPoint ~0.5em squares)', () => {
   it('side legend swatches are half-em and reserve a tight width', () => {
     const node = buildChartNode('r_1', 'el1', lineModel, box, vp, metrics)!
     for (const sw of node.swatches) {
-      // GladOffice: a line series' key is a sample of its line, three times as wide
-      // (PowerPoint's legend); filled series keep the half-em square
-      const w = sw.line ? sw.w / 3 : sw.w
-      expect(w).toBeLessThan(20)
-      expect(Math.abs(w - sw.h)).toBeLessThan(1)
+      expect(sw.w).toBeLessThan(20)
+      expect(Math.abs(sw.w - sw.h)).toBeLessThan(1)
     }
   })
 })

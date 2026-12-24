@@ -904,11 +904,11 @@ describe('the motion policy in PowerPoint (docs/spec/motion.md, 9.27)', () => {
     if (xmllintAvailable()) expect(await validatePptx(on)).toEqual([])
     expect(showPr(on).match(/\sloop\s*=/g)).toHaveLength(1)
     expect(showPr(on)).toContain('loop="1"')
-    expect(showPr(on)).toContain("showNarration='1'")
+    expect(showPr(on)).toContain('showNarration="1"')
     expect((await importPptx(on)).doc.show).toEqual({ loop: true })
     const off = await saveLoop(withPresProps("<p:showPr loop='1' showNarration='1'/>"), false)
     expect(showPr(off)).not.toContain('loop')
-    expect(showPr(off)).toContain("showNarration='1'")
+    expect(showPr(off)).toContain('showNarration="1"')
   })
 
   it('show loop leaves a Strict part alone and writes a missing part where its link points', async () => {

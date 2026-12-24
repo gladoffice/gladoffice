@@ -24,15 +24,14 @@ Common sizes: 16:9 is 12192000 x 6858000, 4:3 is 9144000 x 6858000.
 
 Text substitution inside runs across text boxes, shapes, table cells and direct
 group children. Matches that span two differently formatted runs are not
-replaced. Speaker notes, chart and SmartArt text stay as they are: `remaining` in
-the answer names where the text is still found (change notes with `setNotes`).
+replaced.
 
 | Field      | Type             | Notes                                       |
 | ---------- | ---------------- | ------------------------------------------- |
 | find       | non-empty string |                                             |
 | replace    | string           | May be empty to delete the text             |
 | matchCase  | boolean          | Default false                               |
-| slideIndex | integer          | Restrict to one page (0-based index)        |
+| slideIndex | integer          | Restrict to one page                        |
 | elementId  | string           | Restrict to one element (with `slideIndex`) |
 | firstOnly  | boolean          | Replace only the first match                |
 
@@ -77,7 +76,7 @@ placeholders).
 
 Common mistakes
 
-- Re-sending identical settings: the op reports "nothing changed" when the footer, slide-number visibility and date settings already match on every slide.
+- Re-sending identical settings: the op reports "nothing changed" as an error; skip it when the values are already in place.
 
 ### setSections
 

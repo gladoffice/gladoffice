@@ -8,8 +8,8 @@ import {
   listSlideLayouts,
   removePartWithOwnedResources,
 } from '@gladoffice/pptx-engine'
-import { GuidedError, register, type Op, type OpContext } from './registry'
-import { resolveLayoutPath } from './slide-ops'
+import { GuidedError, register, type Op, type OpContext } from '../ops/registry'
+import { resolveLayoutPath } from '../ops/slide-ops'
 
 const LAYOUT_REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout'
 const LAYOUT_TYPE = 'application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml'
@@ -87,7 +87,7 @@ function addLayout(op: Op, ctx: OpContext, source: string, name: string): string
     '[Content_Types].xml',
     types.replace(
       '</Types>',
-      `<Override PartName="/${path}" ContentType="${LAYOUT_TYPE}"/></Types>`,
+      () => `<Override PartName="/${path}" ContentType="${LAYOUT_TYPE}"/></Types>`,
     ),
   )
   const master = untouched(op, ctx, masterOf(ctx, source))
@@ -99,7 +99,8 @@ function addLayout(op: Op, ctx: OpContext, source: string, name: string): string
     relsOf(master),
     masterRels.replace(
       '</Relationships>',
-      `<Relationship Id="rId${rid}" Type="${LAYOUT_REL}" Target="../slideLayouts/${fileOf(path)}"/></Relationships>`,
+      () =>
+        `<Relationship Id="rId${rid}" Type="${LAYOUT_REL}" Target="../slideLayouts/${fileOf(path)}"/></Relationships>`,
     ),
   )
   // layout ids share one number space with the master ids, from 2147483648 up
@@ -114,10 +115,10 @@ function addLayout(op: Op, ctx: OpContext, source: string, name: string): string
     ctx,
     master,
     masterXml.includes('</p:sldLayoutIdLst>')
-      ? masterXml.replace('</p:sldLayoutIdLst>', `${entry}</p:sldLayoutIdLst>`)
+      ? masterXml.replace('</p:sldLayoutIdLst>', () => `${entry}</p:sldLayoutIdLst>`)
       : masterXml.replace(
           /(<\/p:cSld>\s*<p:clrMap\b[^>]*\/>)/,
-          `$1<p:sldLayoutIdLst>${entry}</p:sldLayoutIdLst>`,
+          (map) => `${map}<p:sldLayoutIdLst>${entry}</p:sldLayoutIdLst>`,
         ),
   )
   return path

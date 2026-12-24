@@ -17,7 +17,7 @@ export default defineConfig({
         here,
         '../pptx-engine/src/background-promote.ts',
       ),
-      '@gladoffice/pptx-engine': resolve(here, '../pptx-engine/src/index.ts'),
+      '@gladoffice/pptx-engine': resolve(here, '../pptx-engine/src/glad/index.ts'),
       '@gladoffice/docx-engine/math': resolve(here, '../docx-engine/src/math.ts'),
     },
   },

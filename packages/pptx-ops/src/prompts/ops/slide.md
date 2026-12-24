@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: Apache-2.0; Modified by GladOffice. -->
-
 # Slide ops
 
 > Whole-page operations: delete, duplicate, insert blank or by layout, move, background, hide, transition, auto-advance, animations, speaker notes, comments.
@@ -101,39 +99,6 @@ positions.
 { "op": "setSlideLayout", "target": { "slide": 0 }, "layout": 0 }
 ```
 
-### addLayout
-
-`{copy:<name>|<index>|<path>,name} — no target`
-
-Adds a layout: a copy of `copy` under the same master, named `name` (a name
-another layout has is refused). Its part path is in `created`. To change its
-shapes, use element ops with `target:{part}` in a later batch.
-
-```json
-{ "op": "addLayout", "copy": "Blank", "name": "Two pictures" }
-```
-
-### renameLayout
-
-`{layout:<name>|<index>|<path>,name} — no target`
-
-Renames a layout; a name another layout has is refused.
-
-```json
-{ "op": "renameLayout", "layout": "ppt/slideLayouts/slideLayout2.xml", "name": "Agenda" }
-```
-
-### removeLayout
-
-`{layout:<name>|<index>|<path>} — no target`
-
-Deletes a layout no slide is on and that is not its master's last one; move
-its slides with `setSlideLayout` first.
-
-```json
-{ "op": "removeLayout", "layout": "Quote" }
-```
-
 ### setBackground
 
 `{kind:"solid"|"gradient"|"reset"|"graphics"|"image",color?,from?,to?,angleDeg?,radial?,hidden?} — image kind needs a bytes source (use set_slide_background)`
@@ -186,14 +151,13 @@ Hides or shows the page in the slide show (it stays in the deck).
 
 ### setTransition
 
-`{kind:"none"|"fade"|"push"|"wipe"|…,duration?}`
+`{kind:"none"|"fade"|"push"|"wipe"|…}`
 
 Slide transition. Accepted kinds: `none`, `morph`, `fade`, `push`, `wipe`,
-`split`, `circle`, `cover`, `pull`, `dissolve`, `zoom`, `random`. `duration` (ms) becomes
-PowerPoint's speed: fast up to 600, medium up to 875, slow above.
+`split`, `circle`, `cover`, `pull`, `dissolve`, `zoom`, `random`.
 
 ```json
-{ "op": "setTransition", "target": { "slide": 0 }, "kind": "fade", "duration": 1000 }
+{ "op": "setTransition", "target": { "slide": 0 }, "kind": "fade" }
 ```
 
 Common mistakes
@@ -306,9 +270,8 @@ Adds a review comment to the page.
 `{authorId,idx}`
 
 Removes a comment identified by its author id and index within that author's
-comments on the page (both come from the comments pane data; an author's first
-comment has idx 1).
+comments on the page (both come from the comments pane data).
 
 ```json
-{ "op": "deleteComment", "target": { "slide": 0 }, "authorId": 0, "idx": 1 }
+{ "op": "deleteComment", "target": { "slide": 0 }, "authorId": 0, "idx": 0 }
 ```

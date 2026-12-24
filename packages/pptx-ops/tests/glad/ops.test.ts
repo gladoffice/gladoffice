@@ -1,0 +1,83 @@
+// SPDX-License-Identifier: Apache-2.0
+import { createBlankPptx, openPptx, type OpenedPptx, setSlideNotes } from '@gladoffice/pptx-engine'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { type Op, runTxn } from '../../src/ops'
+
+let opened: OpenedPptx
+beforeEach(async () => {
+  opened = await openPptx(await createBlankPptx())
+})
+const target = { slide: 0 }
+const offset = { x: 0, y: 0, cx: 4572000, cy: 4572000 }
+const chart = {
+  op: 'addChart',
+  target,
+  offset,
+  categories: ['A', 'B'],
+  series: [{ name: 'S', values: [1, 2] }],
+}
+const run = (...ops: Op[]) => runTxn(opened, { ops })
+const drawn = () => {
+  const el = opened.deck.slides[0]!.elements.at(-1)!
+  return el.type === 'chart' ? el.chart : undefined
+}
+
+describe('our additions to the ops', () => {
+  it('a bar chart lies on its side, a column chart stands up', () => {
+    run({ ...chart, kind: 'bar' })
+    expect(drawn()).toMatchObject({ kind: 'bar', barDir: 'bar' })
+    run({ ...chart, kind: 'column' })
+    expect(drawn()).toMatchObject({ kind: 'bar', barDir: 'col' })
+  })
+
+  it('addChart sets the legend, labels and text; a wrong field is refused', () => {
+    const op = { ...chart, kind: 'line', legend: 'right', dataLabels: true, fontSize: 16 }
+    expect(run(op).records![0]!.op).toEqual(op)
+    expect(drawn()).toMatchObject({ kind: 'line', legendPos: 'r', dataLabels: true })
+    expect(run({ ...op, fontSize: 200 }).failures![0]!.error).toMatch(/6 to 72/)
+    expect(
+      run({ op: 'setChart', target: { slide: 0, el: 'x' }, patch: { colors: [] } }).applied,
+    ).toBe(false)
+  })
+
+  it('refuses a venn of more than four groups instead of dropping the rest', () => {
+    const venn = (items: string[]) =>
+      runTxn(opened, {
+        dryRun: true,
+        ops: [{ op: 'addSmartArt', target, offset, layout: 'venn', items }],
+      }).failures ?? []
+    expect(venn(['A', 'B', 'C', 'D'])).toEqual([])
+    expect(venn(['A', 'B', 'C', 'D', 'E'])[0]!.error).toMatch(/venn.*2-4/)
+  })
+
+  it("a transition's duration becomes PowerPoint's speed", () => {
+    run({ op: 'setTransition', target, kind: 'fade', duration: 700 })
+    expect(opened.deck.slides[0]!.bodySuffix).toMatch(/<p:transition[^>]*\sspd="med"/)
+    expect(run({ op: 'setTransition', target, kind: 'wink' }).failures![0]!.error).toMatch(
+      /unknown kind "wink"/,
+    )
+  })
+
+  it('findReplace says where the text is still read', () => {
+    setSlideNotes(opened, 0, 'the old name')
+    const only = { op: 'findReplace', find: 'old name', replace: 'new' }
+    expect(run(only).failures![0]!.error).toMatch(/only where findReplace does not reach.*notes/)
+    run({ ...chart, kind: 'bar', title: 'old name' })
+    run({
+      op: 'addElement',
+      kind: 'rect',
+      target,
+      offset,
+      paragraphs: [{ runs: [{ text: 'old name' }] }],
+    })
+    const { records, failures } = run(only)
+    expect(failures ?? []).toEqual([])
+    expect(records![0]!.remaining).toHaveLength(2)
+  })
+
+  it('the same header and footer settings again are refused', () => {
+    const op = { op: 'applyHeaderFooter', settings: { footer: 'Draft', slideNum: true } }
+    expect(run(op).applied).toBe(true)
+    expect(run(op).failures![0]!.error).toMatch(/nothing changed/)
+  })
+})

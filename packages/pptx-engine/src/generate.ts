@@ -28,7 +28,7 @@ import type {
   Transform,
   PPrDirty,
 } from './types'
-import { attrRe, escapeXmlText, escapeXmlAttr } from './xml-utils'
+import { escapeXmlText, escapeXmlAttr } from './xml-utils'
 
 type BulletModel = NonNullable<Paragraph['bullet']>
 /** buSzPts wins over buSzPct (both never round-trip together). */
@@ -162,7 +162,7 @@ export function patchParagraphPPrXml(paraXml: string, p: Paragraph, which: PPrDi
 
   // Attribute patch
   const setPPrAttr = (name: string, value: string | undefined) => {
-    const re = attrRe(name)
+    const re = new RegExp(`\\s${name}="[^"]*"`)
     if (value === undefined) {
       openTag = openTag.replace(re, '')
       return
@@ -354,11 +354,6 @@ function patchRun(runXml: string, run: TextRun): string {
 }
 
 /** Patch or inject the b/i/u/sz attributes and color on <a:rPr>. */
-const U_ATTR = attrRe('u')
-const STRIKE_ATTR = attrRe('strike')
-const BASELINE_ATTR = attrRe('baseline')
-const SZ_ATTR = attrRe('sz')
-
 function patchRunProps(runXml: string, run: TextRun): string {
   const attrPatch = (rprOpen: string): string => {
     let tag = rprOpen
@@ -373,29 +368,29 @@ function patchRunProps(runXml: string, run: TextRun): string {
       ? run.underlineImplicit
         ? undefined
         : (run.underlineStyle ?? 'sng')
-      : U_ATTR.test(tag) || run.underlineExplicitNone
+      : /\su="[^"]*"/.test(tag) || run.underlineExplicitNone
         ? 'none'
         : undefined
-    tag = setAttr(tag, 'u', uVal, U_ATTR)
+    tag = setAttr(tag, 'u', uVal, /\su="[^"]*"/)
     // Strikethrough: same semantics as underline — on removal an existing strike becomes noStrike, none injected when absent
     const strikeVal = run.strike
       ? (run.strikeStyle ?? 'sngStrike')
-      : STRIKE_ATTR.test(tag)
+      : /\sstrike="[^"]*"/.test(tag)
         ? 'noStrike'
         : undefined
-    tag = setAttr(tag, 'strike', strikeVal, STRIKE_ATTR)
+    tag = setAttr(tag, 'strike', strikeVal, /\sstrike="[^"]*"/)
     // Superscript/subscript: 0 = none (with an existing attribute write an explicit 0 to disable; none injected when absent)
     const blVal = run.baseline
       ? String(Math.round(run.baseline * 1000))
-      : BASELINE_ATTR.test(tag)
+      : /\sbaseline="[^"]*"/.test(tag)
         ? '0'
         : undefined
-    tag = setAttr(tag, 'baseline', blVal, BASELINE_ATTR)
+    tag = setAttr(tag, 'baseline', blVal, /\sbaseline="[^"]*"/)
     tag = setAttr(
       tag,
       'sz',
       run.fontSize != null && !run.fontSizeImplicit ? szAttr(run.fontSize) : undefined,
-      SZ_ATTR,
+      /\ssz="[^"]*"/,
     )
     return tag
   }
@@ -724,17 +719,17 @@ function buildRPrAttrs(run: TextRun): string {
 /** Set a boolean attribute (true→="1", false→explicit ="0" overriding inheritance, undefined→untouched). */
 function setBoolAttr(tag: string, name: string, val: boolean | undefined): string {
   if (val === undefined) return tag
-  return setAttr(tag, name, val ? '1' : '0', attrRe(name))
+  return setAttr(tag, name, val ? '1' : '0', new RegExp(`\\s${name}="[^"]*"`))
 }
 
 /** Set/replace/delete an attribute. value=undefined means untouched (keep the original value). */
 function setAttr(tag: string, name: string, value: string | undefined, existingRe: RegExp): string {
   if (value === undefined) return tag
   if (existingRe.test(tag)) {
-    return tag.replace(existingRe, () => ` ${name}="${escapeXmlAttr(value)}"`)
+    return tag.replace(existingRe, ` ${name}="${escapeXmlAttr(value)}"`)
   }
   // Inject after the tag name (after <a:rPr)
-  return tag.replace(/^<a:rPr/, () => `<a:rPr ${name}="${escapeXmlAttr(value)}"`)
+  return tag.replace(/^<a:rPr/, `<a:rPr ${name}="${escapeXmlAttr(value)}"`)
 }
 
 /**
@@ -1245,7 +1240,7 @@ function strokeFillXml(stroke: StrokePatch | null): string {
 
 /** Set/replace/remove one attribute inside an <a:ln> attribute string. */
 function setLnAttr(attrs: string, name: string, value: string | null): string {
-  const re = attrRe(name)
+  const re = new RegExp(`\\s${name}="[^"]*"`)
   if (value === null) return attrs.replace(re, '')
   const decl = `${name}="${value}"`
   return re.test(attrs) ? attrs.replace(re, ` ${decl}`) : ` ${decl}${attrs}`
@@ -1570,7 +1565,7 @@ export function readSlideTransitionXml(bodySuffix: string): SlideTransitionKind 
 /** Set/remove advTm on every <p:transition> open tag in the block (both Choice/Fallback in morph's AC wrapper). */
 function patchAdvTmAttr(block: string, ms: number | null): string {
   return block.replace(/<p:transition\b[^>]*>/g, (tag) => {
-    const cleaned = tag.replace(attrRe('advTm'), '')
+    const cleaned = tag.replace(/\s+advTm="[^"]*"/, '')
     if (ms == null) return cleaned
     return cleaned.replace(
       /(\s*\/)?>$/,
@@ -1605,8 +1600,8 @@ export function patchSlideAdvanceTimeXml(bodySuffix: string, ms: number | null):
 /** Read the auto-advance time from the bodySuffix (ms; null when unset). */
 export function readSlideAdvanceTimeXml(bodySuffix: string): number | null {
   const m = AC_TRANSITION_RE.exec(bodySuffix) ?? TRANSITION_RE.exec(bodySuffix)
-  const adv = m && /\badvTm\s*=\s*(["'])(\d+)\1/.exec(m[0])
-  return adv ? Number(adv[2]) : null
+  const adv = m && /\badvTm="(\d+)"/.exec(m[0])
+  return adv ? Number(adv[1]) : null
 }
 
 // ── Hidden slide patch (<p:sld show="0">, skipped during slideshow) ─────
@@ -1617,7 +1612,7 @@ const SLD_OPEN_RE = /<p:sld\b[^>]*>/
 export function patchSlideHiddenXml(bodyPrefix: string, hidden: boolean): string {
   const m = SLD_OPEN_RE.exec(bodyPrefix)
   if (!m) return bodyPrefix
-  let tag = m[0].replace(attrRe('show'), '')
+  let tag = m[0].replace(/\s+show="[^"]*"/, '')
   if (hidden) tag = `${tag.slice(0, -1)} show="0">`
   return bodyPrefix.slice(0, m.index) + tag + bodyPrefix.slice(m.index + m[0].length)
 }
@@ -1625,7 +1620,7 @@ export function patchSlideHiddenXml(bodyPrefix: string, hidden: boolean): string
 /** Read whether the bodyPrefix marks the slide as hidden. */
 export function readSlideHiddenXml(bodyPrefix: string): boolean {
   const m = SLD_OPEN_RE.exec(bodyPrefix)
-  return !!m && /\sshow\s*=\s*(?:"(?:0|false)"|'(?:0|false)')/.test(m[0])
+  return !!m && /\sshow="(?:0|false)"/.test(m[0])
 }
 
 // ── Geometry patch (dirtyTransform) ─────────────────────────────────────

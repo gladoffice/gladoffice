@@ -9,7 +9,6 @@ import './slide-ops'
 import './arrange-ops'
 import './animation-ops'
 import './equation-ops'
-import './layout-ops'
 export { listSlideAnimations, type AnimationEntry } from './animation-ops'
 export { equationRun } from './equation-ops'
 export { runTxn, type TxnRequest, type TxnResult, type OpFailure } from './executor'
@@ -25,3 +24,4 @@ export {
   type OpRecord,
   type OpTarget,
 } from './registry'
+import '../glad/ops'

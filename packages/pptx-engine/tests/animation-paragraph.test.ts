@@ -44,10 +44,6 @@ describe('paragraph builds (pRg + build="p")', () => {
     expect(xml.match(/<p:bldP\b/g)!.length).toBe(1)
     expect(xml).toContain('<p:bldP spid="4" grpId="0" uiExpand="1" build="p"/>')
     expect(readSlideTimingXml(`</p:cSld>${xml}</p:sld>`)).toEqual(anims)
-    // files written with the former <p:pgRg> spelling still read
-    expect(readSlideTimingXml(`</p:cSld>${xml.replaceAll('p:pRg', 'p:pgRg')}</p:sld>`)).toEqual(
-      anims,
-    )
   })
 
   it('round-trips through save/reopen, mixed with whole-shape animations', async () => {

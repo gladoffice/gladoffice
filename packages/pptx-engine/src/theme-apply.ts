@@ -14,7 +14,7 @@ import { Buffer } from 'buffer'
  * layout/master/theme" rule — the whole point of the theme gallery is to replace
  * the theme; layout/master themselves are still untouched.
  */
-import type { OpenedPptx } from './core'
+import type { OpenedPptx } from './index'
 import { escapeXmlAttr } from './xml-utils'
 
 /** One theme definition: 12 scheme colors + optional heading/body fonts. */
@@ -57,13 +57,23 @@ export function patchThemeXml(xml: string, spec: ThemeSpec): string {
       `<a:${key}><a:srgbClr val="${hex6(color)}"/></a:${key}>`,
     )
   }
-  const put = (pattern: RegExp, value: string) => {
-    out = out.replace(pattern, (_m, before: string) => `${before}${escapeXmlAttr(value)}"`)
-  }
-  put(/(<a:clrScheme name=")[^"]*"/, spec.name)
+  out = out.replace(
+    /(<a:clrScheme name=")[^"]*(")/,
+    (_all, a, b) => a + escapeXmlAttr(spec.name) + b,
+  )
   // Fonts: replace only the major/minor Latin typeface; East Asian / cs kept
-  if (spec.majorFont) put(/(<a:majorFont>[\s\S]*?<a:latin[^>]*typeface=")[^"]*"/, spec.majorFont)
-  if (spec.minorFont) put(/(<a:minorFont>[\s\S]*?<a:latin[^>]*typeface=")[^"]*"/, spec.minorFont)
+  if (spec.majorFont) {
+    out = out.replace(
+      /(<a:majorFont>[\s\S]*?<a:latin[^>]*typeface=")[^"]*(")/,
+      (_all, a, b) => a + escapeXmlAttr(spec.majorFont!) + b,
+    )
+  }
+  if (spec.minorFont) {
+    out = out.replace(
+      /(<a:minorFont>[\s\S]*?<a:latin[^>]*typeface=")[^"]*(")/,
+      (_all, a, b) => a + escapeXmlAttr(spec.minorFont!) + b,
+    )
+  }
   return out
 }
 
@@ -157,7 +167,7 @@ const hueDist = (a: number, b: number): number => {
 /** Low saturation / near black-white counts as neutral (mapped along the dk1↔lt1 axis) */
 const isNeutral = ({ s, l }: Hsl) => s < 0.15 || l > 0.95 || l < 0.07
 
-const SRGB_RE = /<a:srgbClr val=["']([0-9A-Fa-f]{6})["']/g
+const SRGB_RE = /<a:srgbClr val="([0-9A-Fa-f]{6})"/g
 
 /** Count explicit srgbClr colors in a batch of slide XML (uppercase hex → occurrence count). */
 export function collectExplicitColors(xmls: string[]): Map<string, number> {

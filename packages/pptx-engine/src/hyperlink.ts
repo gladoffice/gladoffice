@@ -19,7 +19,7 @@ import { escapeXmlAttr, maxRelationshipIdNumber } from './xml-utils'
 import { sliceGroupChildXmls } from './parse'
 import { relsPathFor, resolveTarget } from './zip'
 import { cleanupSupersededSlideResources } from './resource-cleanup'
-import { materializeSlide, patchedElementXml, patchSlideXml, type OpenedPptx } from './core'
+import { materializeSlide, patchedElementXml, patchSlideXml, type OpenedPptx } from './index'
 import { namedActionAttr, namedActionOf, type NamedAction } from './named-action'
 
 const HYPERLINK_REL_TYPE =
