@@ -28,6 +28,7 @@ import {
 import {
   EffectRefRangId,
   FormulaRefRangeService,
+  getVisibleRanges,
   SheetInterceptorService,
 } from '@univerjs/preset-sheets-core'
 import {
@@ -77,6 +78,7 @@ function movesOfCommand(
   { id, params }: ICommandInfo,
   here: string,
   nameOf: (sheetId: string | undefined) => string,
+  visible: (rows: IRange, sheetId: string) => IRange[],
 ): Move[] | undefined {
   if (id === EffectRefRangId.ReorderRangeCommandId) return []
   const { range, fromRange, toRange, subUnitId, fromSubUnitId, toSubUnitId } = (params ?? {}) as {
@@ -90,9 +92,13 @@ function movesOfCommand(
   const lines = LINE_SHIFTS[id]
   if (lines && range) {
     const [kind, axis] = lines
-    const [at, end] =
-      axis === 'row' ? [range.startRow, range.endRow] : [range.startColumn, range.endColumn]
-    return [{ kind, axis, sheet: nameOf(subUnitId ?? here), at, count: end - at + 1 }]
+    // rows a filter hides are not deleted; the last go first
+    const hides = kind === 'delete' && axis === 'row'
+    const spans = hides ? visible(range, subUnitId ?? here).reverse() : [range]
+    return spans.map(({ startRow, endRow, startColumn, endColumn }) => {
+      const [at, end] = axis === 'row' ? [startRow, endRow] : [startColumn, endColumn]
+      return { kind, axis, sheet: nameOf(subUnitId ?? here), at, count: end - at + 1 }
+    })
   }
   const cells = RANGE_SHIFTS[id]
   if (cells && range)
@@ -245,12 +251,12 @@ export function installLineMoves(runtime: UniverRuntime): { dispose(): void } {
   const instances = injector.get(IUniverInstanceService)
   const interceptors = injector.get(SheetInterceptorService)
   const own = interceptors.onCommandExecute.bind(interceptors)
-  // Univer hands the deletes on without the sheet they were asked for
+  // Univer hands the deletes on without the sheet they were asked for; a dragged row has none
   let asked: string | undefined
   const listener = runtime.univerAPI.addEvent(
     runtime.univerAPI.Event.BeforeCommandExecute,
     ({ id, params }) => {
-      if (/^sheet\.command\.(?:remove-(?:row|col)|(?:insert|delete)-range)/.test(id))
+      if (id.startsWith('sheet.command.'))
         asked = (params as { subUnitId?: string } | undefined)?.subUnitId
     },
   )
@@ -264,7 +270,9 @@ export function installLineMoves(runtime: UniverRuntime): { dispose(): void } {
       sheets.find((sheet) => sheet.getSheetId() === sheetId)?.getName() ?? ''
     const unitId = workbook.getUnitId()
     const here = asked ?? workbook.getActiveSheet().getSheetId()
-    const moves = movesOfCommand(info, here, nameOf)
+    const moves = movesOfCommand(info, here, nameOf, (rows, sheetId) =>
+      getVisibleRanges([rows], injector, unitId, sheetId),
+    )
     if (moves === undefined) return result
     const rules: Mutations = { redos: [], undos: [] }
     const add = ({ redos, undos }: Mutations) => {

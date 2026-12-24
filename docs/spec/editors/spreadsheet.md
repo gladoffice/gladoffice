@@ -2829,7 +2829,8 @@ saves its drawing and undoes`;
 - **Rules among moved cells (2026-12-24).** Rows and columns inserted, deleted or dragged, moved
   blocks and cells inserted or deleted move the conditional formats and the validations by one
   function (`moveRule`), in the grid (`apps/sheets/src/renderer/line-moves.ts`) and in the file
-  (`glad/move-sheet.ts`). A sort moves no rule.
+  (`glad/move-sheet.ts`). A sort moves no rule. Rows a filter hides are not deleted with the rows
+  around them, so their rules stay.
   - Every cell keeps what its rule reads, as a formula in the cell would. A rule stays one rule
     where that is one formula for all its cells. A rule that reads another row than its cell's own
     (`A5:A8` with `A4<>A5`) is split at an inserted or deleted row, as in Excel (described by its
@@ -2837,7 +2838,9 @@ saves its drawing and undoes`;
   - New cells inside a rule's ranges belong to it; a line inserted before its first one moves it.
     Acceptance (`apps/sheets/tests/format-lines.test.ts`, the grid compared with the file):
     `insert-rows changes the rules of the grid as those of the file` and its three neighbours,
-    `any order of them, of dragged rows, moved blocks, Undo and Redo does too`;
+    `any order of them, of dragged rows, moved blocks, Undo and Redo does too`,
+    `rows a filter hides stay where they are deleted around, and a column goes once`,
+    `dragged rows move the rules of their own sheet after rows were deleted on another`;
     (`apps/sheets/tests/format-rules.test.ts`) `a rule among inserted and deleted lines`;
     (`structural-ranged-features.test.ts`) `a rule some of whose cells come to read differently`.
 - **Rules of the file (2026-12-24).** A conditional format nobody edited stays the file's: a save

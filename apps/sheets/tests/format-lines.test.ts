@@ -136,3 +136,45 @@ for (const seed of [1, 2, 3, 4])
     }
     await live.settle()
   }, 120_000)
+
+it('rows a filter hides stay where they are deleted around, and a column goes once', async () => {
+  const bytes = await book()
+  const xml = strFromU8(unzipSync(bytes)['xl/worksheets/sheet1.xml']!)
+  const live = await liveWorkbook(bytes)
+  const sheet = live.sheet(SHEET)
+  sheet
+    .getRange('B4:B9')
+    .createFilter()!
+    .setColumnFilterCriteria(1, {
+      colId: 0,
+      filters: { filters: ['20'], blank: true },
+    })
+  await live.settle()
+  const ops: CellsMoved[] = [
+    { kind: 'remove-rows', index: 5, count: 1 },
+    { kind: 'remove-rows', index: 3, count: 1 },
+    { kind: 'remove-cols', index: 3, count: 1 },
+  ]
+  expect(await changeLines(live, SHEET, { kind: 'remove-rows', index: 3, count: 3 })).toBe(true)
+  expect(await changeLines(live, SHEET, { kind: 'remove-cols', index: 3, count: 1 })).toBe(true)
+  expect(live.state().editJournal.structuralOps.get(live.at(SHEET).subUnitId)).toEqual(ops)
+  expect(inGrid(live)).toEqual(inFile(applyStructuralOps(xml, ops, SHEET)))
+  await live.settle()
+}, 60_000)
+
+it('dragged rows move the rules of their own sheet after rows were deleted on another', async () => {
+  const bytes = await book()
+  const xml = strFromU8(unzipSync(bytes)['xl/worksheets/sheet1.xml']!)
+  const live = await liveWorkbook(bytes)
+  await live.run('sheet.command.copy-sheet', live.at(SHEET))
+  const copy = live.runtime.univerAPI
+    .getActiveWorkbook()!
+    .getSheets()
+    .find((sheet) => sheet.getSheetName() !== SHEET)!
+    .getSheetName()
+  await changeLines(live, copy, { kind: 'remove-rows', index: 20, count: 1 })
+  const op: CellsMoved = { kind: 'move-rows', index: 5, count: 2, before: 14 }
+  expect(await moveCells(live, SHEET, op)).toBe(true)
+  expect(inGrid(live)).toEqual(inFile(applyStructuralOps(xml, [op], SHEET)))
+  await live.settle()
+}, 60_000)
