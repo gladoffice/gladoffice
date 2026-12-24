@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import * as numfmt from 'numfmt'
 
-import { columnLabel, parseAddress, parseRange, rangeCellCount } from './cell-address'
+import { columnLabel, parseAddress, parseRange, type RangeBounds } from './cell-address'
 
 /// Chart visual built from a data range. Structurally a subset of the shared
 /// WorkbookVisualObject so both the demo snapshot and the lazy edit journal
@@ -66,6 +66,9 @@ export interface ChartSeriesVisualState {
   /// Parent plot group (barChart, lineChart, ...); combo charts draw each
   /// series with its own group's type.
   plot?: string | undefined
+  /// Combo Select Data: this series rides the secondary axis pair. Only the
+  /// edit pipeline sets it; a reloaded file infers the axis from the group.
+  secondaryAxis?: boolean | undefined
 }
 
 /// One plot axis keyed by its side (b/t → x, l/r → y).
@@ -213,16 +216,22 @@ export function valueAxisScale(
   // non-negative default rather than scaling to -Infinity. Folding dataMax in
   // keeps the invariant that the axis always contains the data it was given:
   // a bare valueAxisScale(-100) can only be scaled by a negative floor.
-  const floor = Math.min(Number.isFinite(dataMin) ? dataMin : 0, dataMax)
-  // Below-zero data pushes the axis down to a nice floor, exactly as
-  // scatterAxisBounds does with -niceCeiling(-dataMin); non-negative data
-  // still starts at 0.
-  const min = explicit?.min ?? (floor >= 0 ? 0 : -niceCeiling(-floor))
+  const finiteMax = Number.isFinite(dataMax) ? dataMax : 0
+  const floor = Math.min(Number.isFinite(dataMin) ? dataMin : 0, finiteMax)
+  // Below-zero data gets the same 5% headroom under its floor that the
+  // maximum gets above (Excel: -100 -> -120, -500 -> -600).
+  const autoMin =
+    floor >= 0
+      ? 0
+      : explicit?.majorUnit
+        ? -Math.ceil((-floor * 1.05) / explicit.majorUnit) * explicit.majorUnit
+        : -niceCeiling(-floor * 1.05)
+  const min = explicit?.min ?? autoMin
   // Data that never rises above zero tops out AT zero, not above it: Excel
   // shows no headroom over a zero baseline, and a bar/column needs that
   // baseline inside the plot to have something to stand on.
-  const zeroTop = explicit?.max === undefined && dataMax <= 0
-  const target = explicit?.max ?? (zeroTop ? 0 : Math.max(dataMax, min))
+  const zeroTop = explicit?.max === undefined && finiteMax <= 0
+  const target = explicit?.max ?? (zeroTop ? 0 : Math.max(finiteMax, min))
   const span = target - min
   // Flat data (all zeros, or one repeated negative value): Excel scales
   // 0..1 in 0.2 steps.
@@ -345,9 +354,22 @@ export interface ChartStateEdit {
         valuesRef?: string | undefined
         categoriesRef?: string | undefined
         color?: string | undefined
+        /// Combo Select Data: plot group the series joins. A fully-tagged
+        /// set re-derives the chart's plot groups (a single family collapses
+        /// the combo into a plain chart).
+        plot?: ComboPlotFamily | undefined
+        /// Combo Select Data: the series rides the secondary axis pair.
+        secondaryAxis?: boolean | undefined
       }[]
     | undefined
 }
+
+/// Plot families a combo series replacement can group into (the suite's
+/// combo model is bars + lines, mirroring Insert Chart).
+export type ComboPlotFamily = 'barChart' | 'lineChart'
+
+/// Document order the save pipeline writes combo plot groups in.
+const COMBO_PLOT_ORDER: readonly ComboPlotFamily[] = ['barChart', 'lineChart']
 
 /// Switch Row/Column: cache-based transpose — old series names become the
 /// categories, each old category becomes a series (cell references cannot
@@ -364,6 +386,23 @@ export function transposeChartSeries(
     values: series.map((entry) => entry.values[index] ?? 0),
     categories: seriesNames,
   }))
+}
+
+/// Combo tagging for a full series replacement that carries no plot tags
+/// (Switch Row/Column): clustered columns on the primary axes, the last
+/// series a line on the secondary axis — Insert Chart's combo shape, so a
+/// transposed combo stays a combo instead of degrading to all-bars.
+export function comboSeriesSetDefaults(
+  entries: NonNullable<ChartStateEdit['seriesSet']>,
+): NonNullable<ChartStateEdit['seriesSet']> {
+  return entries.map((entry, index) => {
+    const line = entries.length >= 2 && index === entries.length - 1
+    return {
+      ...entry,
+      plot: (line ? 'lineChart' : 'barChart') as ComboPlotFamily,
+      secondaryAxis: line,
+    }
+  })
 }
 
 /// Chart families whose plot-level data labels the save pipeline can write
@@ -386,8 +425,18 @@ const SERIES_REPLACEABLE_PLOTS = new Set([
   'scatterChart',
 ])
 
+/// The multi-group combos the save pipeline can rebuild: exactly a bar and a
+/// line group, the suite's Insert Chart combo shape. Richer Excel combos
+/// (three families, scatter groups, 3D) fail closed.
+export function isComboChartTypes(chartTypes: readonly string[]): boolean {
+  return (
+    chartTypes.length === 2 && chartTypes.includes('barChart') && chartTypes.includes('lineChart')
+  )
+}
+
 export function chartSupportsSeriesReplace(chartTypes: readonly string[]): boolean {
-  return chartTypes.length === 1 && SERIES_REPLACEABLE_PLOTS.has(chartTypes[0] ?? '')
+  if (chartTypes.length === 1) return SERIES_REPLACEABLE_PLOTS.has(chartTypes[0] ?? '')
+  return isComboChartTypes(chartTypes)
 }
 
 export const CHART_EDIT_TYPES: Record<
@@ -453,6 +502,13 @@ export function applyChartStateEdit(
       ? 'standard'
       : edit.grouping
   const fallbackCategories = chart.series[0]?.categories ?? []
+  // A fully-tagged series set re-derives the plot groups: mixed families
+  // stay a combo, a single family collapses it into a plain chart.
+  const taggedPlots = edit.seriesSet?.map((entry) => entry.plot)
+  const derivedTypes =
+    taggedPlots !== undefined && taggedPlots.every((plot) => plot !== undefined)
+      ? COMBO_PLOT_ORDER.filter((family) => taggedPlots.includes(family))
+      : undefined
   // A full replacement drops every existing series (and their per-point
   // styling — matching the save-side rewrite).
   const baseSeries: ChartSeriesVisualState[] = edit.seriesSet
@@ -463,11 +519,14 @@ export function applyChartStateEdit(
         ...(entry.valuesRef === undefined ? {} : { valuesRef: entry.valuesRef }),
         ...(entry.categoriesRef === undefined ? {} : { categoriesRef: entry.categoriesRef }),
         ...(entry.color === undefined ? {} : { color: entry.color }),
+        ...(entry.plot === undefined ? {} : { plot: entry.plot }),
+        ...(entry.secondaryAxis === undefined ? {} : { secondaryAxis: entry.secondaryAxis }),
       }))
     : chart.series
   const valueAxis = mergeValueAxis(chart.valueAxis, edit.valueAxis)
   return {
     ...chart,
+    ...(derivedTypes === undefined ? {} : { chartTypes: derivedTypes }),
     ...(edit.title === undefined ? {} : { title: edit.title }),
     ...(edit.legend === undefined ? {} : { legend: edit.legend }),
     ...(edit.dataLabels === undefined ? {} : { dataLabels: edit.dataLabels }),
@@ -492,6 +551,11 @@ export function applyChartStateEdit(
       const data = edit.series?.find((entry) => entry.index === index)
       return {
         ...series,
+        // A type conversion lands on one plot group — stale combo tags
+        // (which group the series used to ride) must not survive it.
+        ...(typeOverride.chartTypes === undefined
+          ? {}
+          : { plot: undefined, secondaryAxis: undefined }),
         ...(color === undefined ? {} : { color }),
         ...(pointColors === undefined ? {} : { pointColors }),
         ...(pointExplosions === undefined ? {} : { pointExplosions }),
@@ -524,6 +588,10 @@ export interface ParsedChartData {
   readonly categories: string[]
   /// Offset within the selection along the series axis (for range refs).
   readonly series: { name: string; values: number[]; column: number }[]
+  /// The label column's own offset within the selection, when named columns
+  /// placed it somewhere other than the conventional first column. Unset for
+  /// detected layouts, which always label the first column.
+  readonly categoryColumnOffset?: number
 }
 
 const MAX_CHART_ROWS = 500
@@ -615,15 +683,101 @@ export function chartDataFromValues(
   return series.length > 0 ? { byRow, hasHeaderRow, hasCategoryColumn, categories, series } : null
 }
 
+/// The 2000-cell gate shared by the visual builder, the demo workbook and the
+/// sheets plan. With `columns` only those columns are charted — first the labels,
+/// then the series — so the cells between them are never read. Counting the whole
+/// rectangle refused a wide table whose first and last columns are charted even
+/// when far fewer than 2000 cells are used; count the named columns over the
+/// range's rows instead, and keep the rectangle count for the detected layout.
+export function chartCellLimitError(
+  bounds: RangeBounds,
+  columns?: readonly string[] | undefined,
+): string | null {
+  const rows = bounds.endRow - bounds.startRow + 1
+  const cells = columns ? columns.length * rows : rows * (bounds.endColumn - bounds.startColumn + 1)
+  return cells > 2000
+    ? columns
+      ? 'add_chart columns cover more than 2000 cells.'
+      : 'add_chart dataRange covers more than 2000 cells.'
+    : null
+}
+
+/// Named-columns chart data (genoffice#2528): the caller knows the table's shape and
+/// names the columns of the dataRange to chart — first the labels, then one
+/// series each. Nothing is detected: the first row is the header, every named
+/// column after the first is one series (so a table no taller than it is wide
+/// still charts per column), and a named column with no numbers is refused
+/// rather than silently skipped (with none left the detected layout would
+/// chart the labels as the values, the exact guess naming columns avoids).
+export function chartDataFromColumns(
+  source: readonly (readonly ChartGridValue[])[],
+  columns: readonly string[],
+  bounds: { startColumn: number; endColumn: number },
+): ParsedChartData {
+  if (columns.length < 2) {
+    throw new Error('add_chart columns needs a label column and at least one series column.')
+  }
+  const offsets = columns.map((letter) => {
+    const address = parseAddress(`${letter.toUpperCase()}1`)
+    const offset = address.column - bounds.startColumn
+    if (offset < 0 || bounds.startColumn + offset > bounds.endColumn) {
+      throw new Error(`add_chart column ${letter.toUpperCase()} lies outside the dataRange.`)
+    }
+    return offset
+  })
+  const label = offsets[0]!
+  if (new Set(offsets).size !== offsets.length) {
+    throw new Error('add_chart columns must name distinct columns of the dataRange.')
+  }
+  const firstRow = source[0]
+  if (!firstRow || firstRow.length === 0) {
+    throw new Error('The chart dataRange needs at least one numeric column.')
+  }
+  const isNumeric = (v: ChartGridValue): boolean =>
+    typeof v === 'number' ||
+    (typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v)))
+  const toNumber = (v: ChartGridValue): number =>
+    typeof v === 'number' ? v : isNumeric(v) ? Number(String(v).trim()) : 0
+  const body = source.slice(1, MAX_CHART_ROWS + 1)
+  if (body.length === 0) {
+    throw new Error('The chart dataRange needs at least one numeric column.')
+  }
+  const series: ParsedChartData['series'] = []
+  for (let at = 1; at < offsets.length; at++) {
+    const offset = offsets[at]!
+    if (!body.some((row) => isNumeric(row[offset]))) {
+      throw new Error(`add_chart column ${columns[at]!.toUpperCase()} has no numbers to chart.`)
+    }
+    const header = firstRow[offset]
+    series.push({
+      name:
+        header === null || header === undefined || header === ''
+          ? `Series ${series.length + 1}`
+          : String(header),
+      values: body.map((row) => toNumber(row[offset])),
+      column: offset,
+    })
+    if (series.length >= MAX_CHART_SERIES) break
+  }
+  return {
+    byRow: false,
+    hasHeaderRow: true,
+    hasCategoryColumn: true,
+    categoryColumnOffset: label,
+    categories: body.map((row) => String(row[label] ?? '')),
+    series,
+  }
+}
+
 /// `'Sheet Name'!$B$2:$B$13` (chart `c:f` style) → sheet name + plain range.
-/// A range is a cell, a cell range, or a whole-column range (`$A:$A`) — the
-/// same three shapes the save side shifts (FORMULA_REFERENCE_PATTERN). Case
+/// A range is a cell, a cell range, a whole-column range (`$A:$A`) or a
+/// whole-row range (`$1:$1`), the shapes Excel writes into `c:f`. Case
 /// is accepted because parseAddress downstream is case-strict, so the range is
 /// normalised here. A defined name names no sheet and stays null: rewriting
 /// one would need the defined-names table, not a sheet rename.
 export function splitSheetRef(ref: string): { sheetName: string; range: string } | null {
   const match =
-    /^'?((?:[^'!]|'')+?)'?!(\$?[A-Z]{1,3}\$?[0-9]+(?::\$?[A-Z]{1,3}\$?[0-9]+)?|\$?[A-Z]{1,3}:\$?[A-Z]{1,3})$/i.exec(
+    /^'?((?:[^'!]|'')+?)'?!(\$?[A-Z]{1,3}\$?[0-9]+(?::\$?[A-Z]{1,3}\$?[0-9]+)?|\$?[A-Z]{1,3}:\$?[A-Z]{1,3}|\$?[0-9]+:\$?[0-9]+)$/i.exec(
       ref.trim(),
     )
   if (!match?.[1] || !match[2]) return null
@@ -693,6 +847,10 @@ export interface BuildChartVisualInput {
   readonly dataRange: string
   readonly title?: string | undefined
   readonly anchorCell?: string | undefined
+  /// Columns of the dataRange to chart, first the labels then one series each
+  /// (genoffice#2528). With them nothing is detected: the first row is the header and
+  /// each named column is one series. Unset keeps the detected layout.
+  readonly columns?: readonly string[] | undefined
   readonly values: readonly (readonly ChartGridValue[])[]
   /** the sheet's column widths (0-based column), so the chart keeps one width over any */
   readonly columnWidthPx?: ((column: number) => number) | undefined
@@ -739,10 +897,11 @@ const CHART_KIND_TO_TYPES: Record<BuildChartVisualInput['chartType'], string[]> 
 /// Insert Chart. The default anchor sits two columns right of the data.
 export function buildChartVisual(input: BuildChartVisualInput): SheetVisual {
   const bounds = parseRange(input.dataRange)
-  if (rangeCellCount(bounds) > 2000) {
-    throw new Error('add_chart dataRange covers more than 2000 cells.')
-  }
-  const parsed = chartDataFromValues(input.values)
+  const limit = chartCellLimitError(bounds, input.columns)
+  if (limit) throw new Error(limit)
+  const parsed = input.columns
+    ? chartDataFromColumns(input.values, input.columns, bounds)
+    : chartDataFromValues(input.values)
   if (!parsed) throw new Error('The chart dataRange needs at least one numeric column.')
   const anchorBase = input.anchorCell === undefined ? null : parseAddress(input.anchorCell)
   const fromRow = anchorBase === null ? bounds.startRow : anchorBase.row
@@ -812,7 +971,7 @@ export function buildChartVisual(input: BuildChartVisualInput): SheetVisual {
                 ? {
                     categoriesRef: a1RangeRef(
                       input.sheetName,
-                      bounds.startColumn,
+                      (parsed.categoryColumnOffset ?? 0) + bounds.startColumn,
                       dataStartRow,
                       bounds.endRow,
                     ),

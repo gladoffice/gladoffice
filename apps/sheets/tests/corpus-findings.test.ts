@@ -10,7 +10,7 @@ import {
   blankXlsxBuffer,
   csvToXlsxBufferForOpen,
   decodeCsvBuffer,
-} from '@gladoffice/xlsx-gateway/gateway/csv-import'
+} from '@gladoffice/xlsx-gateway/glad/csv-import'
 import { workbookFileSchema, type WorkbookFile } from '../src/shared/desktop-api'
 import { workbookMetadata } from '../src/web/bridge'
 import { save, saveRequest } from './helpers/browser-save'

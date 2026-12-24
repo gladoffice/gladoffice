@@ -2,7 +2,7 @@
 // The workbook as an HTML page (docs/spec/conversions.md, 6. Sheets: JSON and HTML): the
 // visible sheets' cells as the CSV export writes them, hidden rows and columns left out, in
 // the page the editor's Export HTML writes. Node has no grid layout, so the tables carry no merges or cell formats.
-import { parseCsv } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import { parseCsv } from '@gladoffice/xlsx-gateway/glad/csv-import'
 import {
   VALUES_TABLE_CSS,
   valuesTable,

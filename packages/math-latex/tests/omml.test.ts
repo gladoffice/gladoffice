@@ -49,6 +49,12 @@ describe('ommlToLatex', () => {
     expect(ommlToLatex(WORD.accentBar)).toBe(String.raw`\bar{x}`)
   })
 
+  it('a bold symbol is braced as a script: KaTeX refuses a_\\boldsymbol{0}', () => {
+    expect(ommlToLatex(`<m:oMath>${latexToOmml('a_{\\boldsymbol{0}}')}</m:oMath>`)).toBe(
+      'a_{\\boldsymbol{0}}',
+    )
+  })
+
   it('Unicode math letters read back as font commands', () => {
     expect(ommlToLatex(`<m:oMath>${r('ℝ')}${r('𝐯')}${r('𝒜')}</m:oMath>`)).toBe(
       String.raw`\mathbb{R}\mathbf{v}\mathcal{A}`,

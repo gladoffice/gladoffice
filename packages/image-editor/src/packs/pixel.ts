@@ -3,16 +3,15 @@
 // after the selections', the eraser's and the Move tool's own. Each loads on first use.
 import type { Pack } from '../tools/context'
 import { defineTool, type ToolId } from '../tools/registry'
+import { onUse } from './load'
 
 const option = (tool: ToolId, which: 'antiAlias' | 'eraser' | 'snap') => ({
   tool,
-  load: () => import('../pixel/options').then((m) => m.optionFor(which)),
+  load: () => onUse().then(async (m) => (await m.pixelOptions()).optionFor(which)),
 })
 
 export const pixel: Pack = {
-  tools: [
-    defineTool('pencil', { load: () => import('../pixel/pencil.svelte').then((m) => m.pencil) }),
-  ],
+  tools: [defineTool('pencil', { load: () => onUse().then((m) => m.pencil()) })],
   commands: [],
   panels: [],
   options: [

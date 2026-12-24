@@ -21,6 +21,7 @@ import {
   type AudioOpModules,
   type AudioOpsResult,
 } from '@gladoffice/audio-core/ops'
+import { LIMITS } from '@gladoffice/audio-core/project-fields'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import type { EditorContext, LibraryApply } from '@gladoffice/platform'
 import { inSlices } from '@gladoffice/platform/slices'
@@ -481,7 +482,9 @@ export class AudioController {
   async importAudio(): Promise<void> {
     const file = await this.pickFile()
     const channels = file && (await this.#load(file))
-    if (channels) this.#newTrack(file.name.replace(/\.[^.]+$/, ''), channels, this.selection.start)
+    if (!channels) return
+    const name = [...file.name.replace(/\.[^.]+$/, '')].slice(0, LIMITS.trackName).join('')
+    this.#newTrack(name, channels, this.selection.start)
   }
 
   /** a built-in sound effect, rendered at the document's rate, played once on its own */

@@ -9,7 +9,7 @@
  */
 import { CellValueType, type ICellData } from '@univerjs/core'
 import type { RangeBounds } from '@gladoffice/xlsx-gateway/domain/cell-address'
-import { dedupeRows, type DedupeValue } from '@gladoffice/xlsx-gateway/domain/dedupe'
+import { dedupeRows, type DedupeValue } from '@gladoffice/xlsx-gateway/glad/dedupe'
 import type { UniverWorksheet } from './univer-state'
 
 /** A cell's comparable value: booleans as booleans, rich text as its text. */

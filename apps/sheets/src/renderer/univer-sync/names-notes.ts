@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { WorkbookFile, WorkbookNoteState } from '../../shared/desktop-api'
-import { isSheetRemoved } from '../edit-journal'
+import { isSheetRemoved, resolveDuplicateSource } from '../edit-journal'
 import { type UniverRuntime, type LazyWorkbookState, journalSuppression } from '../univer-state'
 
 /// Installs the file's defined names into Univer with their scope. Names the
@@ -193,10 +193,15 @@ export function collectNoteStates(
     // the file's encoding is that file comment, so its author and text are
     // recovered exactly; anything else was written this session (the AI
     // set_note op and the note editor never write a marker) and is taken whole.
-    const fileSheet = state.file.sheets.find((sheet) => sheet.id === sheetId)
+    const fileId = resolveDuplicateSource(state.editJournal, sheetId) ?? sheetId
+    const comments = state.file.sheets.find((sheet) => sheet.id === fileId)?.comments ?? []
     const fromFile = new Map(
-      (fileSheet?.comments ?? []).map((comment) => [
-        fileNoteId(sheetId, comment.row, comment.column),
+      comments.map((comment) => [fileNoteId(fileId, comment.row, comment.column), comment]),
+    )
+    // a copied sheet's notes have new ids: one that moved is known by its words
+    const byWords = new Map(
+      (fileId === sheetId ? [] : comments).map((comment) => [
+        encodeNoteText(comment.author, comment.text),
         comment,
       ]),
     )
@@ -204,7 +209,9 @@ export function collectNoteStates(
       const cell = { row: note.row, column: note.col }
       // the id outlives a move of the note; a note typed anew may have another one
       const comment =
-        fromFile.get(note.id ?? '') ?? fromFile.get(fileNoteId(sheetId, note.row, note.col))
+        fromFile.get(note.id ?? '') ??
+        byWords.get(note.note) ??
+        fromFile.get(fileNoteId(fileId, note.row, note.col))
       // Untouched since the load: that IS the file comment, so take it exactly.
       if (comment && encodeNoteText(comment.author, comment.text) === note.note) {
         return { ...cell, author: comment.author, text: comment.text }
@@ -216,9 +223,25 @@ export function collectNoteStates(
       if (comment && comment.author && note.note.startsWith(`${comment.author}:\n`)) {
         return { ...cell, author: comment.author, text: note.note.slice(comment.author.length + 2) }
       }
-      return { ...cell, author: '', text: note.note }
+      // the line that names a thread is no name of a person: without it the note is still
+      // that thread's, and the save says who wrote which words (threads.ts in the gateway)
+      const thread = fromFile.get(note.id ?? '')?.author
+      return { ...cell, author: thread?.startsWith('tc=') ? thread : '', text: note.note }
     })
     noteStates.push({ sheetId, notes })
   }
   return noteStates
+}
+
+/** How many threaded comments (their note's author is `tc={id}`) a save turns into ordinary
+ *  notes, as their words were edited. */
+export function editedThreads(
+  file: Pick<WorkbookFile, 'sheets'>,
+  noteStates: readonly WorkbookNoteState[],
+): number {
+  const inFile = (author: string, text: string) =>
+    file.sheets.some(({ comments }) => comments.some((c) => c.author === author && c.text === text))
+  return noteStates
+    .flatMap(({ notes }) => notes)
+    .filter(({ author, text }) => author.startsWith('tc=') && !inFile(author, text)).length
 }

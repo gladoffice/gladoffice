@@ -525,7 +525,6 @@ test.describe('music score and lossless exports', () => {
   test.use({ colorScheme: 'dark' })
 
   test('music editor exports FLAC, a PDF score and score images', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== 'chromium', 'Chromium only (docs/spec/music.md)')
     test.setTimeout(900_000)
     // GLADOFFICE_EXPORT_DEMOS: the restored Canon, with its outputs and screenshots kept there
     const demos = process.env.GLADOFFICE_EXPORT_DEMOS

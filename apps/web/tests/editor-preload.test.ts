@@ -331,6 +331,34 @@ it("a worker's modules chunk goes wherever its worker goes, its lazy parts too",
   }
 })
 
+// docs/spec/quality.md, What Docs loads only on use
+it('the worker that reads Markdown and HTML stays out of the opening of Docs, and offline', async () => {
+  vi.resetModules()
+  const { editorSources } = await import('../config/build-env')
+  const { workerImportGraph, workerStaticImports } = await import('../config/capture-worker-graph')
+  const { editorPreload } = await import('../config/editor-preload')
+  const { bundle, chunks } = bundleFor(editorSources)
+  const [entry, modules] = ['assets/markup-worker-W.js', 'assets/markup-worker-modules-M.js']
+  ;(bundle['assets/docs.js'] as OutputChunk).code = 'new URL("markup-worker-W.js",import.meta.url)'
+  for (const fileName of [entry, modules])
+    bundle[fileName] = { type: 'asset', fileName, source: '' } as unknown as OutputBundle[string]
+  Object.assign(workerStaticImports, { [`worker:${entry}`]: [modules] })
+  Object.assign(workerImportGraph, {
+    [`worker:${entry}`]: [modules],
+    [`worker:${modules}`]: [],
+  })
+  const fail = (message: string): never => {
+    throw new Error(message)
+  }
+  const preload = editorPreload(bundle, chunks, [], fail)
+  const lists = JSON.parse(preload.source) as Record<string, Record<string, string[]>>
+  for (const file of [entry, modules]) {
+    expect(preload.editorAssets.docs, file).toContain(file)
+    expect(lists.onUse!.docs, file).toContain(file)
+    expect(lists.opening!.docs, file).not.toContain(file)
+  }
+})
+
 // docs/spec/shell.md, The first edit of a document: it and the installed app fetch `editors`
 it('Docs, Slides and Design keep the embedded-font code of their saves, outside the opening', async () => {
   const { editorSources } = await import('../config/build-env')

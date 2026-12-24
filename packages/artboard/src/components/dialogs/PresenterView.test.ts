@@ -154,7 +154,8 @@ describe('presenter view plays the show', () => {
       const app = await start(win)
       // the audience page's own keys drive the show too
       key(window, 'ArrowRight')
-      await new Promise((r) => setTimeout(r, 20))
+      // the build starts, and its sound with it
+      await vi.waitFor(() => expect(played).toHaveLength(1))
       key(win ?? window, 'ArrowRight')
       expect(played).toEqual([
         { sound: 'pop', where: 'audience' },
@@ -213,13 +214,16 @@ describe('presenter view plays the show', () => {
     expect(mine.muted).toBe(true)
     expect(theirs.muted).toBe(false)
     key(win, 'ArrowRight')
-    await new Promise((r) => setTimeout(r, 20))
+    await vi.waitFor(() => expect(plays).toHaveLength(2))
     expect(plays.sort((a, b) => a.where.localeCompare(b.where))).toEqual([
       { where: 'audience', muted: false },
       { where: 'presenter', muted: true },
     ])
     void unmount(app)
   })
+
+  /** the media events told and not yet heard */
+  let telling = 0
 
   /** a deck whose first slide holds one clip, with a player's state (jsdom plays nothing) */
   const clipDeck = (animation?: object) => {
@@ -240,8 +244,13 @@ describe('presenter view plays the show', () => {
       if (!states.has(el)) states.set(el, { paused: true, at: 0, ended: false })
       return states.get(el)!
     }
-    const says = (el: HTMLMediaElement, type: string) =>
-      setTimeout(() => el.dispatchEvent(new Event(type)))
+    const says = (el: HTMLMediaElement, type: string) => {
+      telling++
+      setTimeout(() => {
+        el.dispatchEvent(new Event(type))
+        telling--
+      })
+    }
     const proto = HTMLMediaElement.prototype
     const refused = { sound: false }
     vi.spyOn(proto, 'paused', 'get').mockImplementation(function (this: HTMLMediaElement) {
@@ -270,7 +279,11 @@ describe('presenter view plays the show', () => {
     })
     return { of, says, refused }
   }
-  const later = () => new Promise((r) => setTimeout(r, 30))
+  /** every media event is heard, and what each made the other window's clip say */
+  const later = async () => {
+    do await new Promise((r) => setTimeout(r))
+    while (telling)
+  }
   const theirClip = () => document.querySelector<HTMLVideoElement>('[data-audience-slide] video')!
   const myClip = (win: Window) =>
     win.document.querySelector<HTMLVideoElement>('[data-presenter-slide] video')!
@@ -405,6 +418,34 @@ describe('presenter view plays the show', () => {
     await time(theirClip(), 1e12 + 18000)
     expect([at(), myClip(win).paused]).toEqual([[10, 3], true])
     now.mockRestore()
+    void unmount(app)
+  })
+
+  it("a loop that starts again in the presenter's copy never moves the audience's", async () => {
+    const { of, says } = clipDeck()
+    const win = presenterWindow()
+    const app = await start(win)
+    for (const clip of [theirClip(), myClip(win)]) {
+      clip.loop = true
+      Object.defineProperty(clip, 'duration', { value: 10 })
+    }
+    void theirClip().play()
+    await later()
+    of(theirClip()).at = 9.4
+    of(myClip(win)).at = 9.9
+    says(myClip(win), 'timeupdate')
+    await later()
+    of(myClip(win)).at = 0
+    for (const type of ['seeking', 'timeupdate', 'seeked']) says(myClip(win), type)
+    await later()
+    expect(theirClip().currentTime).toBe(9.4)
+    // a jump the presenter makes in the middle still reaches it
+    of(myClip(win)).at = 5
+    for (const type of ['timeupdate', 'seeking']) says(myClip(win), type)
+    await later()
+    myClip(win).currentTime = 0
+    await later()
+    expect(theirClip().currentTime).toBe(0)
     void unmount(app)
   })
 

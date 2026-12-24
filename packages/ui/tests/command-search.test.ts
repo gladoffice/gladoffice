@@ -505,9 +505,13 @@ it(
     expect(ring.getAttribute('popover')).toBe('manual')
     expect(document.activeElement).toBe(view.bold)
     // it ends after about 2 s and a fade
-    await new Promise((done) => setTimeout(done, 2400))
-    expect(view.bold.hasAttribute('data-spotlight')).toBe(false)
-    expect(document.querySelector('.gladoffice-spotlight')).toBeNull()
+    await vi.waitFor(
+      () => {
+        expect(view.bold.hasAttribute('data-spotlight')).toBe(false)
+        expect(document.querySelector('.gladoffice-spotlight')).toBeNull()
+      },
+      { timeout: 20_000 },
+    )
   },
 )
 

@@ -3,7 +3,7 @@
 // docs/spec/editors/spreadsheet.md, Part names in any letter case).
 import { expect, it } from 'vitest'
 import { unzipSync, zipSync } from 'fflate'
-import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/glad/csv-import'
 import { partCaseRenames, renameZipEntries } from '../src/web/part-case'
 import { partCaseFixed } from '../src/web/engine-tasks'
 

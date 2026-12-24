@@ -131,6 +131,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] Typing under a table does not extend it
     - [ ] Print: a picture set to move but not size still changes size over hidden rows; editAs is not read
     - [ ] Blank or text cells in a chart series are cached as 0, so the line drops where Excel leaves a gap (chart-series.ts)
+    - [ ] Add or remove series, and Switch Row/Column, in a combo chart: refused; the engine can rebuild a bar and line combo once the chart's reader says which axis each series is on (chart-series.ts, seriesReplaceable)
     - [ ] The data validation panel accepts a list over 255 characters, a prompt of 300 or a title of 40, which the assistant refuses
     - [ ] Every note of a sheet is written anew, as plain text in default boxes, when one note is new or edited (spec'd, spreadsheet.md)
     - [ ] The assistant's set_cell texts are read as en-US in other regions: decide whether they count as typed

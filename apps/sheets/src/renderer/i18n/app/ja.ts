@@ -311,8 +311,6 @@ export const ja = {
   appSaveErrPivotSourceShift:
     'ピボットテーブルは、行または列が挿入または削除されたシートからデータを読み込んでいます — このままでは保存できません。これらの変更を元に戻してから保存してください。',
   appSaveSerializeFailed: 'ブックを保存できませんでした。編集内容は開いたままです',
-  appDeleteSpanFormulas:
-    '削除対象の行/列のみを参照する数式があります — 先にその数式を更新または削除してください。',
   appIconSetUnsupported:
     'このアイコンの組み合わせはxlsxに保存できません。別のアイコンセットを選択してください。',
   appNeedFullLoadSort:
@@ -336,6 +334,10 @@ export const ja = {
     'データの入力規則を編集するには、このシートのインデックス作成が完了している必要があります — しばらくしてからお試しください。',
   appPivotSheetNoDuplicate:
     'このシートにはピボットテーブルが含まれています — このシートのコピーには未対応です。',
+  appDuplicateObjects:
+    'このシートにはスライサー、フォーム コントロール、埋め込みオブジェクト、またはクエリから読み込まれたテーブルが含まれています — このシートのコピーには未対応です。',
+  appDuplicateVisuals:
+    'コピーのグラフ、画像、図形は、ブックを保存して開き直すと、現在ファイルにある状態で表示されます。',
   appDuplicateScopedNames:
     'このシートにはシート スコープの定義済み名前があるため、複製はまだサポートされていません。',
   appMoveRowsColsUnsaved:
@@ -344,6 +346,10 @@ export const ja = {
   appNoWorkbookOpen: '開いているブックがありません。',
   appDvListOptions: 'リスト：{items}',
   appDvListFromRange: 'リスト（範囲{range}から）',
+  appDvListTooLong:
+    '選択肢の合計が{max}文字を超えています。この状態のファイルはExcelで開けません。選択肢をセルに入力し、その範囲を指定してください。',
+  appDvMessageTooLong:
+    'メッセージはExcelと同様に{max}文字まで入力できます。超えた分は保持されません。',
   appRuleBrokenRef: '参照が無効です（#REF!）。このルールは適用されません',
   appApplyTxFailed: 'このトランザクションを適用できません。',
   appPreviewOtherWorkbook: 'このプレビューは別のブックのものです — 作成し直してください。',
@@ -422,6 +428,7 @@ export const ja = {
   appSelectTargetCellFirst: '先に対象セルを選択してください。',
   appConsolidateBadRef: '参照が無効です：{ref}。',
   appNoSheetNamed: '"{name}"という名前のシートはありません。',
+  appSheetNameChanged: 'Excelではそのシート名を使用できません。現在の名前は「{name}」です。',
   appConsolidateEmptySources: 'ソース範囲がすべて空です。',
   appConsolidateOverlap: '出力範囲がソース範囲と重なります — 別の対象セルを選んでください。',
   appConsolidateWriteFailed: '統合の結果を書き込めません。',
@@ -608,6 +615,15 @@ export const ja = {
   appSavingEdits: '{count}件の編集を保存中…',
   appSaved: '保存しました。',
   appSavingAs: '{format}形式で保存中…',
+  appThreadsBecameNotes:
+    '編集したコメント スレッドはメモとして保存されました。日付と「解決済み」のマークは含まれません：{count}',
+  appFormulaTooLong: 'Excelの数式は8,192文字までです。この数式は入力されませんでした。',
+  appCellTextCut:
+    'Excelの1つのセルに入るのは32,767文字までです。テキストはそこで切り捨てられ、テキスト内の書式は除かれました。',
+  appHfTooLong:
+    '左、中央、右の各部分は、フィールドコードを含めて合計255文字までです。いずれかを短くしてください。',
+  appSaveErrAt:
+    'ブックは保存されませんでした。{place}にある内容はExcelファイルに保存できません。その内容を変更するか元に戻してから、もう一度保存してください。',
   appSaveFailed: 'ブックを保存できません。',
   appCfRuleUnsaveable:
     'この条件付き書式ルールはxlsxに保存できません — 別のルールの種類をお使いください。',
