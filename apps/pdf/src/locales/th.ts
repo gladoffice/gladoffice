@@ -380,6 +380,8 @@ export default {
     'ลบข้อความและออบเจ็กต์เวกเตอร์ทั้งหมดในหน้าเหล่านั้นเพื่อไม่ให้กู้คืนได้ โดยแลกกับการค้นหาข้อความ',
   'dialogs.applyRedactions.submit': 'ใช้',
   'dialogs.applyRedactions.done': 'ใช้การปกปิดข้อมูลแล้ว {count} รายการ',
+  'dialogs.applyRedactions.pictures':
+    'แปลงเป็นรูปภาพแล้ว เพราะมีเครื่องหมายในนั้นที่โดนมากกว่าข้อความธรรมดาและเส้น: หน้า {pages}',
   'dialogs.applyRedactions.elsewhere': 'ข้อความที่ปกปิดยังคงอยู่ใน: {places}',
   'dialogs.applyRedactions.unsearched': 'ไม่ได้ค้นหาใน: {places}',
   'dialogs.removeMetadata.signed':

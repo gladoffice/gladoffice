@@ -383,6 +383,8 @@ export default {
     'Usuwa wszystkie obiekty tekstowe i wektorowe na tych stronach, aby nic nie dało się odzyskać, kosztem tekstu z możliwością wyszukiwania.',
   'dialogs.applyRedactions.submit': 'Zastosuj',
   'dialogs.applyRedactions.done': 'Zastosowano oznaczenia usunięcia treści: {count}.',
+  'dialogs.applyRedactions.pictures':
+    'Przekonwertowano na obrazy, ponieważ oznaczenie obejmuje tam coś więcej niż zwykły tekst i linie: strony: {pages}',
   'dialogs.applyRedactions.elsewhere': 'Usunięta treść nadal znajduje się w: {places}',
   'dialogs.applyRedactions.unsearched': 'Nie przeszukano: {places}',
   'dialogs.removeMetadata.signed':

@@ -382,6 +382,8 @@ export default {
     'उन पृष्ठों के सभी टेक्स्ट और वेक्टर ऑब्जेक्ट हटा देता है ताकि कुछ भी पुनर्प्राप्त न हो सके, पर खोजने योग्य टेक्स्ट नहीं रहेगा.',
   'dialogs.applyRedactions.submit': 'लागू करें',
   'dialogs.applyRedactions.done': '{count} रिडैक्शन लागू किए गए.',
+  'dialogs.applyRedactions.pictures':
+    'छवियों में बदला गया, क्योंकि वहाँ कोई चिह्न सादे टेक्स्ट और रेखाओं से अधिक को छूता है: पृष्ठ {pages}',
   'dialogs.applyRedactions.elsewhere': 'रिडैक्ट किया गया टेक्स्ट अब भी यहाँ मौजूद है: {places}',
   'dialogs.applyRedactions.unsearched': 'इनमें खोज नहीं की गई: {places}',
   'dialogs.removeMetadata.signed':

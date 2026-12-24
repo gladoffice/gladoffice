@@ -381,6 +381,8 @@ export default {
     'Odstraní všechny textové a vektorové objekty na těchto stránkách, aby nebylo možné nic obnovit, na úkor prohledávatelného textu.',
   'dialogs.applyRedactions.submit': 'Použít',
   'dialogs.applyRedactions.done': 'Začerněno oblastí: {count}.',
+  'dialogs.applyRedactions.pictures':
+    'Převedeno na obrázky, protože označení tam zasahuje i do něčeho jiného než prostého textu a čar: strany: {pages}',
   'dialogs.applyRedactions.elsewhere': 'Začerněný text se stále nachází zde: {places}',
   'dialogs.applyRedactions.unsearched': 'Neprohledáno: {places}',
   'dialogs.removeMetadata.signed':

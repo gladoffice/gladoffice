@@ -384,6 +384,8 @@ export default {
     'Verwijdert alle tekst- en vectorobjecten op die pagina’s zodat niets kan worden hersteld, ten koste van doorzoekbare tekst.',
   'dialogs.applyRedactions.submit': 'Toepassen',
   'dialogs.applyRedactions.done': '{count} markering(en) weggelakt.',
+  'dialogs.applyRedactions.pictures':
+    'Omgezet in afbeeldingen omdat een markering daar meer raakt dan gewone tekst en lijnen: pagina(’s) {pages}',
   'dialogs.applyRedactions.elsewhere': 'De weggelakte tekst staat nog in: {places}',
   'dialogs.applyRedactions.unsearched': 'Niet doorzocht: {places}',
   'dialogs.removeMetadata.signed':

@@ -383,6 +383,8 @@ export default {
     'これらのページのテキストとベクター オブジェクトをすべて削除して復元できないようにします。その代わり、テキスト検索はできなくなります。',
   'dialogs.applyRedactions.submit': '適用',
   'dialogs.applyRedactions.done': '{count}件の墨消しを適用しました。',
+  'dialogs.applyRedactions.pictures':
+    'マークが通常のテキストと線以外にもかかっているため、画像に変換しました：{pages}ページ',
   'dialogs.applyRedactions.elsewhere': '墨消ししたテキストは次の場所に残っています：{places}',
   'dialogs.applyRedactions.unsearched': '検索していない場所：{places}',
   'dialogs.removeMetadata.signed':

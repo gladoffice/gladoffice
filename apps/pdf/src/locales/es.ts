@@ -384,6 +384,8 @@ export default {
     'Elimina todos los objetos de texto y vectoriales de esas páginas para impedir su recuperación. El texto dejará de ser buscable.',
   'dialogs.applyRedactions.submit': 'Aplicar',
   'dialogs.applyRedactions.done': 'Se aplicaron {count} censura(s).',
+  'dialogs.applyRedactions.pictures':
+    'Convertido en imágenes porque allí una marca afecta a algo más que texto sin formato y líneas: páginas: {pages}',
   'dialogs.applyRedactions.elsewhere': 'El texto censurado sigue estando en: {places}',
   'dialogs.applyRedactions.unsearched': 'No se buscó en: {places}',
   'dialogs.removeMetadata.signed':

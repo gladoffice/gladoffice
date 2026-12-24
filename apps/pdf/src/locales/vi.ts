@@ -380,6 +380,8 @@ export default {
     'Xóa mọi đối tượng văn bản và vectơ trên các trang đó để không thể khôi phục gì, đổi lại không còn văn bản tìm kiếm được.',
   'dialogs.applyRedactions.submit': 'Áp dụng',
   'dialogs.applyRedactions.done': 'Đã áp dụng {count} vùng che giấu.',
+  'dialogs.applyRedactions.pictures':
+    'Đã chuyển thành hình ảnh vì có vùng đánh dấu ở đó chạm tới nhiều thứ hơn văn bản thuần và đường kẻ: trang {pages}',
   'dialogs.applyRedactions.elsewhere': 'Văn bản đã che giấu vẫn còn trong: {places}',
   'dialogs.applyRedactions.unsearched': 'Chưa được tìm kiếm: {places}',
   'dialogs.removeMetadata.signed':

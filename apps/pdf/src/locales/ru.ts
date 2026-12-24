@@ -381,6 +381,8 @@ export default {
     'Удаляет все текстовые и векторные объекты на этих страницах, чтобы ничего нельзя было восстановить, ценой потери возможности поиска по тексту.',
   'dialogs.applyRedactions.submit': 'Применить',
   'dialogs.applyRedactions.done': 'Применено пометок для скрытия: {count}.',
+  'dialogs.applyRedactions.pictures':
+    'Преобразовано в изображения, так как пометка там затрагивает не только обычный текст и линии: стр. {pages}',
   'dialogs.applyRedactions.elsewhere': 'Скрытый текст всё ещё есть здесь: {places}',
   'dialogs.applyRedactions.unsearched': 'Поиск не выполнялся здесь: {places}',
   'dialogs.removeMetadata.signed':

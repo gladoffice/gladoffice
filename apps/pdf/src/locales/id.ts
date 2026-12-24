@@ -383,6 +383,8 @@ export default {
     'Menghapus semua objek teks dan vektor di halaman tersebut agar tidak ada yang dapat dipulihkan, dengan konsekuensi teks tidak lagi dapat dicari.',
   'dialogs.applyRedactions.submit': 'Terapkan',
   'dialogs.applyRedactions.done': '{count} penyensoran diterapkan.',
+  'dialogs.applyRedactions.pictures':
+    'Diubah menjadi gambar, karena ada tanda di sana yang mengenai lebih dari teks biasa dan garis: halaman {pages}',
   'dialogs.applyRedactions.elsewhere': 'Teks yang disensor masih ada di: {places}',
   'dialogs.applyRedactions.unsearched': 'Tidak dicari: {places}',
   'dialogs.removeMetadata.signed':

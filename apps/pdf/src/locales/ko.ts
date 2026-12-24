@@ -381,6 +381,8 @@ export default {
     '해당 페이지의 모든 텍스트와 벡터 개체를 제거하여 복구할 수 없게 합니다. 대신 텍스트 검색은 할 수 없게 됩니다.',
   'dialogs.applyRedactions.submit': '적용',
   'dialogs.applyRedactions.done': '{count}개의 가림 처리를 적용했습니다.',
+  'dialogs.applyRedactions.pictures':
+    '표시가 일반 텍스트와 선 이외의 내용에도 걸쳐 있어 이미지로 변환했습니다: {pages}페이지',
   'dialogs.applyRedactions.elsewhere':
     '가림 처리한 텍스트가 아직 다음 위치에 남아 있습니다: {places}',
   'dialogs.applyRedactions.unsearched': '검색하지 않은 위치: {places}',

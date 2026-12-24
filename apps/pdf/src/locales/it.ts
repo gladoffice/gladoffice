@@ -383,6 +383,8 @@ export default {
     'Rimuove tutti gli oggetti di testo e vettoriali da quelle pagine in modo che nulla possa essere recuperato, a scapito del testo ricercabile.',
   'dialogs.applyRedactions.submit': 'Applica',
   'dialogs.applyRedactions.done': '{count} oscuramento/i applicato/i.',
+  'dialogs.applyRedactions.pictures':
+    'Conversione in immagini, perché lì un segno tocca altro oltre a testo semplice e linee: pagine: {pages}',
   'dialogs.applyRedactions.elsewhere': 'Il testo oscurato è ancora presente in: {places}',
   'dialogs.applyRedactions.unsearched': 'Ricerca non eseguita in: {places}',
   'dialogs.removeMetadata.signed':

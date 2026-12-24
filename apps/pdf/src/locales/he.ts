@@ -377,6 +377,8 @@ export default {
     'מסיר כל אובייקט טקסט ווקטור בעמודים אלה כך שלא ניתן לשחזר דבר, במחיר אובדן האפשרות לחפש בטקסט.',
   'dialogs.applyRedactions.submit': 'החל',
   'dialogs.applyRedactions.done': '{count} השחרות הוחלו.',
+  'dialogs.applyRedactions.pictures':
+    'הומר לתמונות, כי סימון שם נוגע ביותר מטקסט רגיל וקווים: עמודים: {pages}',
   'dialogs.applyRedactions.elsewhere': 'הטקסט שהושחר עדיין מופיע ב: {places}',
   'dialogs.applyRedactions.unsearched': 'לא נערך חיפוש במקומות הבאים: {places}',
   'dialogs.removeMetadata.signed':

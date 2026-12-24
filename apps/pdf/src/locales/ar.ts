@@ -378,6 +378,8 @@ export default {
     'يزيل كل كائن نصي ومتجهي في تلك الصفحات حتى لا يمكن استرداد أي شيء، على حساب إمكانية البحث في النص.',
   'dialogs.applyRedactions.submit': 'تطبيق',
   'dialogs.applyRedactions.done': 'تم تطبيق {count} علامة حجب.',
+  'dialogs.applyRedactions.pictures':
+    'تم التحويل إلى صور لأن علامة هناك تمس أكثر من النص العادي والخطوط: الصفحات: {pages}',
   'dialogs.applyRedactions.elsewhere': 'لا يزال النص المحجوب موجودًا في: {places}',
   'dialogs.applyRedactions.unsearched': 'لم يتم البحث في: {places}',
   'dialogs.removeMetadata.signed':

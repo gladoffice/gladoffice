@@ -390,6 +390,8 @@ export default {
     'Entfernt alle Text- und Vektorobjekte auf diesen Seiten, sodass nichts wiederhergestellt werden kann; durchsuchbarer Text geht dabei verloren.',
   'dialogs.applyRedactions.submit': 'Anwenden',
   'dialogs.applyRedactions.done': '{count} Schwärzung(en) angewendet.',
+  'dialogs.applyRedactions.pictures':
+    'In Bilder umgewandelt, da eine Markierung dort mehr als einfachen Text und Linien berührt: Seite(n) {pages}',
   'dialogs.applyRedactions.elsewhere': 'Der geschwärzte Text steht noch hier: {places}',
   'dialogs.applyRedactions.unsearched': 'Nicht durchsucht: {places}',
   'dialogs.removeMetadata.signed':

@@ -386,6 +386,8 @@ export default {
     'Supprime tous les objets texte et vectoriels de ces pages pour empêcher leur récupération. Le texte ne pourra plus être recherché.',
   'dialogs.applyRedactions.submit': 'Appliquer',
   'dialogs.applyRedactions.done': '{count} caviardage(s) appliqué(s).',
+  'dialogs.applyRedactions.pictures':
+    'Conversion en images, car une marque y touche autre chose que du texte simple et des lignes : page(s) {pages}',
   'dialogs.applyRedactions.elsewhere': 'Le texte caviardé figure encore dans : {places}',
   'dialogs.applyRedactions.unsearched': 'Recherche non effectuée dans : {places}',
   'dialogs.removeMetadata.signed':
