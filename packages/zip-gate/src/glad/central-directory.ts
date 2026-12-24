@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice.
 /**
  * The central directory as JSZip reads it, ZIP64 included, shared by the zip bomb gate and
  * by `unzipCapped` (@gladoffice/platform), so the entries a cap checks are the entries a

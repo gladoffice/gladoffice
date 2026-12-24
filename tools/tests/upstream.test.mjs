@@ -52,6 +52,7 @@ function updated(t, ours = lines([3, 'export const v3 = "ours"'])) {
     'packages/zip-gate/src/b.ts': "import { x } from '@genoffice/x'\n",
     'packages/zip-gate/src/c.ts': 'export {}\n',
   })
+  r.git('update-ref', 'refs/remotes/upstream/main', second)
   r.git('checkout', '-q', '--orphan', 'main')
   r.git('rm', '-rfq', '.')
   r.commit({ 'README.md': 'ours\n', [FILE]: HEADER + ours })
@@ -88,6 +89,13 @@ test('an engine that runs in the browser imports the Buffer it uses', () => {
   )
   assert.equal(vendorText('docx-engine', 'packages/docx-engine/src/a.ts', source), source)
   assert.equal(vendorText('pptx-engine', 'packages/pptx-engine/tests/a.ts', source), source)
+})
+
+test('an engine runs its tests with one temp folder that is removed after them', () => {
+  assert.equal(
+    vendorText('zip-gate', 'packages/zip-gate/vitest.config.ts', 'x({\n  test: {\n    a: 1,\n'),
+    `${HEADER}x({\n  test: {\n    globalSetup: ['../../tools/vitest-temp.mjs'],\n    a: 1,\n`,
+  )
 })
 
 test('a manifest gets our toolchain and the notice, and nothing else', () => {
@@ -140,6 +148,30 @@ test('an update refuses a worktree with changes, and a commit it does not have',
   assert.throws(() => update(root, 'zip-gate', second), /uncommitted changes/)
   git('checkout', '-q', '.')
   assert.throws(() => update(root, 'no-engine', second), /not an engine package/)
+})
+
+test('an update refuses our own commits, and one that is not newer', (t) => {
+  const { root, git, first, second } = updated(t)
+  assert.throws(() => update(root, 'zip-gate', 'HEAD'), /not on upstream\/main/)
+  assert.throws(() => update(root, 'zip-gate', first), /not newer/)
+  update(root, 'zip-gate', second)
+  git('commit', '-q', '--no-edit')
+  assert.throws(() => update(root, 'zip-gate', first), /not newer/)
+})
+
+test('a squash that carries the trailers is not taken for a vendor commit', (t) => {
+  const { root, git, first, second } = updated(t)
+  const before = git('rev-parse', 'HEAD')
+  update(root, 'zip-gate', second)
+  git('commit', '-q', '--no-edit')
+  const trailers = `Upstream-Engine: zip-gate\nUpstream-Commit: ${second}`
+  const tree = git('rev-parse', 'HEAD^{tree}')
+  git('reset', '-q', '--hard', git('commit-tree', tree, '-p', before, '-m', `x\n\n${trailers}`))
+  assert.equal(vendorCommit(root, 'zip-gate').upstream, first)
+  // the way back: the same update again, onto the text that has it already
+  assert.deepEqual(update(root, 'zip-gate', second).conflicts, [])
+  git('commit', '-q', '--no-edit')
+  assert.equal(vendorCommit(root, 'zip-gate').upstream, second)
 })
 
 test('the distance counts changed lines in upstream files, and our own files apart', (t) => {

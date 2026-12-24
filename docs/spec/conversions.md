@@ -644,7 +644,7 @@ exports all pages as a ZIP of PNG files`, `a design exports as PowerPoint`;
   kept in Excel's cells (2026-12-22).
 
 Acceptance (`apps/pdf/tests/engine/convert.test.ts`, `apps/web/tests/file-kind.test.ts`,
-`packages/pdf2docx/tests/convert-pages.test.ts`):
+`packages/pdf2docx/tests/glad/convert-pages.test.ts`):
 
 - `AVIF, TIFF, HEIC and PSD pictures are decoded before they become PDF pages`
 - `the picture decoder loads only for those formats`
@@ -654,7 +654,7 @@ Acceptance (`apps/pdf/tests/engine/convert.test.ts`, `apps/web/tests/file-kind.t
 - `Excel carries the running header as each sheet’s print header, page number as &P`
 - `a two-page letterhead loses only the lines that became the header` and
   `only numbers that count with the pages are page numbers without a seat`
-  (`packages/pdf2docx/tests/furniture.test.ts`)
+  (`packages/pdf2docx/tests/glad/furniture.test.ts`)
 
 E2E (`e2e/web/pdf-images.spec.ts`): `a TIFF picture becomes a PDF page`.
 

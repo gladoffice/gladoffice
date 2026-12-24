@@ -24,7 +24,8 @@
   removes that exact folder again (`afterAll`, `onTestFinished`, node:test `after` or
   `try`/`finally`): leaked site builds of thousands of files each once filled the temp file
   system's inodes and stopped every run on the machine. Acceptance: `every test and tool
-that makes a temp folder removes it` (`tools/tests/temp-dirs.test.mjs`). So does the code
+that makes a temp folder removes it` (`tools/tests/temp-dirs.test.mjs`). An engine package's tests, which are
+  upstream's, share one folder that `tools/vitest-temp.mjs` removes. So does the code
   for its own folders: the stdio MCP server removes its scratch folder when the client
   closes stdin or on SIGINT or SIGTERM (`the stdio MCP server removes its scratch folder
 when the client closes stdin`), and the diagram browser asks Chrome to quit before it
@@ -181,7 +182,7 @@ nothing, or is refused
 any entry declares. A local header that differs from
 its central record in name, flags or method is refused too: JSZip opens the local name. Only the data-descriptor and UTF-8 flag bits (3 and 11) may differ, as real writers do (owner decision, 2026-12-03; `tolerates the data-descriptor and UTF-8 flag bits differing between the two records`). The
 gate caps the part count, directory entries included, from the end record before it reads
-any record (`packages/zip-gate/tests/zip64.test.ts`; `packages/platform/tests/unzip-capped.test.ts`:
+any record (`packages/zip-gate/tests/glad/zip64.test.ts`; `packages/platform/tests/unzip-capped.test.ts`:
 `a small zip written as ZIP64 opens within the same caps`, `a directory with records past
 its count, or another count on this disk, is refused`).
 

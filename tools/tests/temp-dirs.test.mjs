@@ -4,7 +4,7 @@
 // inodes and stopped every test run on the machine.
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
@@ -20,6 +20,16 @@ function leakingFiles(files, read) {
     const text = read(file)
     return MAKES_TEMP.test(text) && !REMOVES.test(text)
   })
+}
+
+/** Whether a package's test runs in a temp folder that its Vitest setup removes. */
+function inRemovedFolder(file) {
+  const config = join(root, file.replace(/\/tests\/.*/, ''), 'vitest.config.ts')
+  return (
+    file.includes('/tests/') &&
+    existsSync(config) &&
+    readFileSync(config, 'utf8').includes('tools/vitest-temp.mjs')
+  )
 }
 
 test('a file that makes a temp folder also removes one', () => {
@@ -43,7 +53,7 @@ test('every test and tool that makes a temp folder removes it', () => {
     { cwd: root, encoding: 'utf8' },
   )
     .split('\n')
-    .filter((f) => SOURCE.test(f))
+    .filter((f) => SOURCE.test(f) && !inRemovedFolder(f))
   assert.deepEqual(
     leakingFiles(files, (f) => readFileSync(join(root, f), 'utf8')),
     [],

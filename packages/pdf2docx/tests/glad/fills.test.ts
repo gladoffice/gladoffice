@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { repaintsEarlierFill } from '../src/rebuild-pptx/rebuild'
+import { repaintsEarlierFill } from '../../src/glad/fills'
 
 const fill = (x0: number, color = 'DDEBF7', alpha?: number) => ({
   box: { x0, y0: 100, x1: x0 + 50, y1: 115 },

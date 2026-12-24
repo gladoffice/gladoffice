@@ -186,6 +186,13 @@
       }
     },
     {
+      // upstream's text: an index that never moves, as panels leave the front of the list
+      "files": ["packages/pdf2docx/src/analyze/shapes.ts"],
+      "rules": {
+        "prefer-const": "off"
+      }
+    },
+    {
       "files": ["packages/docs-core/**/*.ts"],
       "rules": {
         "no-restricted-imports": [
