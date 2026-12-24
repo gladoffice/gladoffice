@@ -19,7 +19,7 @@
     },
     {
       "title": "Esporta",
-      "text": "Premi **Esporta**. Una diapositiva produce un `.png`; tutte le diapositive producono un unico ZIP di immagini `.png`."
+      "text": "Premi **Esporta**. Una diapositiva produce un `.png`; tutte le diapositive producono un unico ZIP di immagini `.png`, senza quelle nascoste a meno che tu non selezioni **Includi diapositive nascoste**."
     }
   ],
   "kept": [

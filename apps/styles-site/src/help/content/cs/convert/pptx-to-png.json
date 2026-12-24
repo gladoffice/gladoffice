@@ -19,7 +19,7 @@
     },
     {
       "title": "Exportujte",
-      "text": "Stiskněte **Exportovat**. Jeden snímek vytvoří `.png`; všechny snímky vytvoří jeden ZIP s obrázky `.png`."
+      "text": "Stiskněte **Exportovat**. Jeden snímek vytvoří `.png`; všechny snímky vytvoří jeden ZIP s obrázky `.png`, bez skrytých, pokud nezaškrtnete **Zahrnout skryté snímky**."
     }
   ],
   "kept": [

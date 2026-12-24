@@ -40,7 +40,7 @@
       "text": "Le aree trasparenti diventano bianche e il JPG usa compressione con perdita alla qualità scelta."
     },
     {
-      "text": "I tag TIFF, come risoluzione (dpi), EXIF e profili colore, non vengono copiati."
+      "text": "I tag TIFF, come risoluzione (dpi) ed EXIF, non vengono copiati; i dati XMP e un profilo colore RGB sì."
     }
   ],
   "sections": [

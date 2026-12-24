@@ -34,7 +34,7 @@
   ],
   "changes": [
     {
-      "text": "Tab antara medan menjadi koma."
+      "text": "Tab antara medan menjadi koma, atau koma bernoktah jika Rantau anda menulis perpuluhan dengan koma."
     },
     {
       "text": "Baris berakhir dengan pengakhiran baris Windows (CRLF), tanpa mengira yang digunakan TSV."

@@ -115,8 +115,8 @@ programs the poster:
   loaded only when a document has a 3D model:
   - **Open** (`openModel3dDocx(bytes)`): a package whose zip names a `.glb` part. Each
     body paragraph whose only content is one `am3d` `mc:AlternateContent` becomes its
-    Fallback picture, the model is read (`readModel3d`), its GLB relationship and part are
-    taken out, and the engine parses the result. `attachModel3d(pmJson, blocks, found)`
+    Fallback picture, the model is read (`readModel3d`), its GLB part and what only
+    its `am3d` block named are taken out, and the engine parses the result. `attachModel3d(pmJson, blocks, found)`
     then puts `model3d` on the picture whose drawing names that Fallback picture. Two
     models whose Fallbacks name one relationship each get their own: the second picture is
     given a new relationship to the same part (`two models whose pictures share one

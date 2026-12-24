@@ -38,10 +38,10 @@
   ],
   "changes": [
     {
-      "text": "Tanggal dibaca sebagai teks dan mempertahankan bentuk aslinya secara persis."
+      "text": "Tanggal menjadi tanggal hanya jika ditulis menurut cara Wilayah Anda di Pengaturan; dengan Amerika Serikat, tanggal tetap berupa teks."
     },
     {
-      "text": "Angka dengan koma desimal, seperti `3,14`, tetap sebagai teks."
+      "text": "Angka dengan koma desimal, seperti `3,14`, tetap sebagai teks kecuali Wilayah Anda menulisnya demikian."
     },
     {
       "text": "Baris setelah 1,048,576 tidak dibuka, dan aplikasi memberitahukannya."

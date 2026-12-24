@@ -52,14 +52,14 @@
       "h2": "Cosa scrive GladOffice in M4A",
       "paragraphs": [
         "L'app Audio scrive AAC-LC a 192 kbit/s, mono o stereo, a 44.1 o 48 kHz; altre frequenze vengono ricampionate a 48 kHz. Il generatore MP4 colloca la descrizione della traccia prima dell'audio, così la riproduzione può iniziare prima del caricamento completo, e aggiunge una lista di montaggio che salta i campioni iniziali del codificatore.",
-        "La codifica AAC avviene tramite il codificatore WebCodecs del browser. Firefox non ha un codificatore AAC, quindi non offre M4A. Dove M4A non può essere scritto, Salva trasforma l'M4A aperto in un WAV con lo stesso nome e l'originale resta com'era."
+        "La codifica AAC avviene tramite il codificatore WebCodecs del browser oppure, in un browser che non ne ha, come Firefox, tramite l'encoder incluso in GladOffice. Così tutti i browser attuali possono salvare M4A."
       ]
     }
   ],
   "apps": [
     {
       "app": "audio",
-      "text": "Apre M4A se il browser lo decodifica e lo salva in M4A dove il browser codifica AAC oppure in MP3, WAV, FLAC o Ogg Opus."
+      "text": "Apre M4A se il browser lo decodifica e lo salva in M4A, MP3, WAV, FLAC o Ogg Opus."
     }
   ],
   "compare": {
@@ -86,7 +86,7 @@
   "faq": [
     {
       "q": "Cosa succede a un M4A Apple Lossless quando lo salvo?",
-      "a": "Se il browser lo apre e codifica AAC, Salva lo riscrive in AAC, con perdita; se non può codificare AAC, crea un WAV con lo stesso nome. Scegli File › Salva con nome e FLAC o WAV per mantenerlo senza perdita."
+      "a": "Dopo una modifica, Salva apre Salva con nome, perché l'app Audio non scrive Apple Lossless. Lì M4A scrive AAC, con perdita. Scegli FLAC o WAV per mantenere l'audio senza perdita."
     },
     {
       "q": "Copertina e tag vengono conservati?",

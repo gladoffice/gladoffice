@@ -49,8 +49,11 @@
       "src": ["general: differences between OpenDocument and Office Open XML"]
     },
     {
-      "text": "The converter does not yet list what did not carry over.",
-      "src": ["docs/spec/architecture.md › The converter"]
+      "text": "Parts of the ODT that Word documents cannot hold are left out, and the app names them when the file opens.",
+      "src": [
+        "packages/office-convert/src/odt.ts",
+        "docs/spec/docs-format-entry.md › OpenDocument text"
+      ]
     },
     {
       "text": "Line and page breaks can move, because the Document app lays out the pages itself and may use other fonts than your computer.",

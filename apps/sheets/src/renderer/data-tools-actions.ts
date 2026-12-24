@@ -70,7 +70,7 @@ export interface DataToolsContext {
   univerRef: { readonly current: UniverRuntime | null }
   lazyWorkbookRef: { readonly current: LazyWorkbookState | null }
   setMessage: (message: string) => void
-  setPendingEdits: (count: number) => void
+  setPendingEdits: (count: number, place: string) => void
   /// Opens the chrome's Advanced Filter dialog on these column choices.
   openAdvancedFilter: (columns: readonly AdvancedFilterColumn[]) => void
 }
@@ -648,10 +648,8 @@ export function handleOutline(
   if (isSheetRemoved(state.editJournal, worksheet.getSheetId())) return
   const start = axis === 'rows' ? range.getRow() : range.getColumn()
   const end = axis === 'rows' ? start + range.getHeight() - 1 : start + range.getWidth() - 1
-  const result = applyOutline(runtime, state, worksheet, { start, end }, action, axis, () => {
-    if (ctx.lazyWorkbookRef.current === state) ctx.setPendingEdits(journalSize(state.editJournal))
-  })
-  ctx.setPendingEdits(journalSize(state.editJournal))
+  const result = applyOutline(runtime, state, worksheet, { start, end }, action, axis)
+  ctx.setPendingEdits(journalSize(state.editJournal), `${worksheet.getSheetId()} outline`)
   ctx.setMessage(t(result.message))
 }
 
@@ -669,8 +667,6 @@ export function applyOutline(
   span: { start: number; end: number },
   action: OutlineAction,
   axis: 'rows' | 'cols',
-  /** after the step is undone or redone (the pending-edit count) */
-  refresh: () => void,
 ): { changed: boolean; message: StringKey } {
   const { start, end } = span
   const sheetId = worksheet.getSheetId()
@@ -693,7 +689,6 @@ export function applyOutline(
         if (value) entries.set(index, value)
         else entries.delete(index)
       }
-      refresh()
     }
     const step = {
       undo: () => {
@@ -819,7 +814,7 @@ export function handleFormatAsTable(ctx: DataToolsContext, style: string): void 
         bandedRows: true,
       }),
     )
-    ctx.setPendingEdits(journalSize(state.editJournal))
+    ctx.setPendingEdits(journalSize(state.editJournal), `${sheetId} a new table`)
     ctx.setMessage(t('appTableCreated'))
   } catch (error: unknown) {
     ctx.setMessage(error instanceof Error ? error.message : t('appTableCreateFailed'))

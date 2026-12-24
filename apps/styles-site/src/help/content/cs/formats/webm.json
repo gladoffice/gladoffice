@@ -44,7 +44,7 @@
           "text": "Ukládá WebM s obrazem VP9, případně VP8, pokud prohlížeč neumí kódovat VP9, a zvukem Opus nebo Vorbis."
         },
         {
-          "text": "Při uložení jako MP4 se obraz WebM ve VP9, VP8 nebo AV1 znovu zakóduje jako H.264. Zvuk Opus se převede na AAC, pokud prohlížeč umí AAC kódovat."
+          "text": "Při uložení jako MP4 se obraz WebM ve VP9, VP8 nebo AV1 znovu zakóduje jako H.264. Zvuk Opus se převede na AAC."
         },
         {
           "text": "Průhlednost ve WebM s VP9 či VP8 se při uložení nezachová."

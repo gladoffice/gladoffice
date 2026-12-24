@@ -40,7 +40,7 @@
       "text": "Un WAV de 8 bits est écrit en FLAC de 16 bits."
     },
     {
-      "text": "Le FLAC ne contient ni métadonnées descriptives ni pochette ; son seul bloc de métadonnées est `STREAMINFO`, avec une somme MD5 du son."
+      "text": "Le titre, l’artiste et l’album du bloc `LIST` du WAV deviennent des métadonnées FLAC."
     }
   ],
   "sections": [

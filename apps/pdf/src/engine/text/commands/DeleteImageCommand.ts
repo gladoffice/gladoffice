@@ -98,4 +98,8 @@ export class DeleteImageCommand implements Command {
     page.markDirty();
     page.markNeedsGenerate();
   }
+
+  revertedExactly(): boolean {
+    return this.originalIndex >= 0;
+  }
 }

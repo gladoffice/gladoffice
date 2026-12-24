@@ -19,7 +19,7 @@
     },
     {
       "title": "Ekspor",
-      "text": "Tekan **Ekspor**. Satu slide menghasilkan `.jpg`; semua slide menghasilkan satu ZIP berisi gambar `.jpg`."
+      "text": "Tekan **Ekspor**. Satu slide menghasilkan `.jpg`; semua slide menghasilkan satu ZIP berisi gambar `.jpg`, tanpa slide tersembunyi kecuali Anda mencentang **Sertakan slide tersembunyi**."
     }
   ],
   "kept": [

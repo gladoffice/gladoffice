@@ -51,7 +51,7 @@
     },
     {
       "q": "Kan ik puntkomma's als scheidingsteken kiezen?",
-      "a": "Nee, CSV exporteren gebruikt altijd komma's. Bestand › TSV exporteren… schrijft in plaats daarvan tabs."
+      "a": "Ja, via Instellingen › Regio: een Regio met een decimale komma, zoals Duitsland of Frankrijk, geeft puntkomma's. Bestand › TSV exporteren… schrijft in plaats daarvan tabs."
     }
   ],
   "related": [

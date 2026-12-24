@@ -55,7 +55,7 @@
       "h2": "Como o GladOffice abre ODT",
       "paragraphs": [
         "O app Documento edita documentos como DOCX. ODT passa pelo conversor de documentos, LibreOffice compilado para WebAssembly, que roda no navegador: vira DOCX ao abrir e ODT novamente ao salvar. Salvar mantém `.odt`.",
-        "O conversor tem cerca de 35 MB e é baixado do próprio site GladOffice na primeira abertura ou salvamento desse tipo de arquivo, sendo mantido para uso offline. Parte da formatação pode mudar na ida e volta, e o conversor ainda não lista o que não foi preservado."
+        "O conversor tem cerca de 35 MB e é baixado do próprio site GladOffice na primeira abertura ou salvamento desse tipo de arquivo, sendo mantido para uso offline. Parte da formatação pode mudar na ida e volta. O que não foi preservado é informado quando o arquivo abre, e o primeiro Salvar pergunta onde salvar."
       ]
     }
   ],

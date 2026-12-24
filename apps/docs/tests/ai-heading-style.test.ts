@@ -12,7 +12,7 @@ import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
 /**
  * A heading the AI makes takes the document's own style for its level at once, so the
  * live view shows the document's heading look before a save
- * (docs/spec/docs-shared-agent.md, Edits by block index).
+ * (docs/spec/docs-shared-agent.md, Block numbers).
  */
 
 setModuleLang('en')

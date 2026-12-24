@@ -7,7 +7,7 @@ import { pageActions } from '@/app/document/pageActions';
 import { documentStore } from '@/app/stores/documentStore';
 import { historyStore } from '@/app/stores/historyStore';
 import { PdfDocument } from '@/engine/pdfium/document';
-import { writeBookmarks } from '@/engine/pdfium/bookmarks';
+import { addAttachment } from '@/engine/pdfium/attachments';
 import { getPageBoxes } from '@/engine/pdfium/pages';
 import { ALL_PERMISSIONS, encryptDocument, PERMISSION } from '@/engine/pdfium/security';
 import { extractPageText } from '@/engine/pdfium/text';
@@ -240,7 +240,7 @@ it('PDF agent offers page outputs only with new tabs and caps the number of part
 
 it('PDF agent says what extracted and split pages leave behind', async () => {
   const doc = await PdfDocument.open(await textPdf());
-  writeBookmarks(doc, [{ title: 'Two', pageIndex: 1, children: [] }]);
+  addAttachment(doc, 'data.txt', new Uint8Array([1]));
   const bytes = doc.save();
   doc.dispose();
   agent = await openAgent(bytes, { openOutput: () => true });
@@ -249,7 +249,7 @@ it('PDF agent says what extracted and split pages leave behind', async () => {
     call('pdf_pages_split', { every: 1 }),
   ]);
   for (const reply of replies)
-    expect(reply.ok && reply.value.output).toContain('Not copied from the original: bookmarks.');
+    expect(reply.ok && reply.value.output).toContain('Not copied from the original: attachments.');
 });
 
 it('PDF agent crops and restores pages through the crop command', async () => {

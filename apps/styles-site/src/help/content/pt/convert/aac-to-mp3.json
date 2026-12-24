@@ -44,7 +44,7 @@
     {
       "h2": "Salvar AAC como está",
       "paragraphs": [
-        "O app Áudio não grava `.aac` avulsos. Se você editar AAC e pressionar Salvar, ele vira WAV de mesmo nome, mantendo o original intacto. Para manter som AAC, salve como **Áudio M4A, AAC** em navegador que codifique AAC."
+        "O app Áudio não grava `.aac` avulsos. Se você editar AAC e pressionar Salvar, ele vira WAV de mesmo nome, mantendo o original intacto. Para manter som AAC, salve como **Áudio M4A, AAC**."
       ]
     }
   ],

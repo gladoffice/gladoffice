@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { AgentLoop, type AgentTransport } from '@gladoffice/agent-core'
 import type { AgentContext, AgentSurface, Reply, ToolExecution } from '@gladoffice/platform'
 import { createAgentSurface } from '@gladoffice/platform/agent-surface'
+import { COMPARED, documentEdits } from '@gladoffice/platform/document-edits'
 import { EDITOR_TIMEOUT_OUTPUT, createSurfaceAgentSkill } from '../src/agent-skill'
 const context: AgentContext = {
   document: 'untrusted document',
@@ -106,8 +107,13 @@ describe('surface-backed agent skill', () => {
     expect(confirm.mock.calls[0]![1]).toBeNull()
   })
 
-  it('a run refused after the user typed reads again and goes on', async () => {
+  it('a run refused after the user typed is told what changed and goes on', async () => {
     let lines = ['one', 'two']
+    const edits = documentEdits({ onDirty() {} })
+    const write = (now: string[]) => {
+      lines = now
+      edits.changed(COMPARED)
+    }
     const tool = (name: string) => ({ name, description: name, inputSchema: { type: 'object' } })
     const surface = createAgentSurface<string>({
       domain: 'text',
@@ -116,19 +122,14 @@ describe('surface-backed agent skill', () => {
         { tool: tool('read'), effect: 'read' },
         { tool: tool('edit'), effect: 'edit' },
       ],
-      places: {
-        now: () => lines,
-        used: () => true,
-        shown: /^read$/,
-        words: 'line numbers',
-        read: 'read',
-      },
+      edits: () => edits,
+      content: () => lines,
       selection: () => null,
       summarize: () => '',
       document: () => lines.join('\n'),
-      execute(call) {
+      execute(call, run) {
         if (call.name === 'read') return { output: lines.join('\n'), summary: 'Read' }
-        lines = lines.map((line, at) => (at === call.input.line ? 'TWO' : line))
+        run.commit(() => write(lines.map((line, at) => (at === call.input.line ? 'TWO' : line))))
         return { output: 'ok', summary: 'Edited', mutated: true }
       },
       undoRun: () => 'gone',
@@ -145,10 +146,9 @@ describe('surface-backed agent skill', () => {
         results.push(last)
         queueMicrotask(() => {
           if (results.length === 1) {
-            lines = ['MINE', ...lines]
+            write(['MINE', ...lines])
             call('edit', { line: 1 })
-          } else if (last.includes('read it again (read)')) call('read')
-          else if (last.includes('MINE')) call('edit', { line: 2 })
+          } else if (last.includes('MINE')) call('edit', { line: 2 })
           else cb.onDelta('Done.')
           cb.onDone()
         })
@@ -170,7 +170,7 @@ describe('surface-backed agent skill', () => {
       loop.run('Write line two in capitals')
     })
     expect(done).toBeDefined()
-    expect(results).toHaveLength(4)
+    expect(results).toHaveLength(3)
     expect(results[1]).toContain('(stale)')
     expect(lines).toEqual(['MINE', 'one', 'TWO'])
   })

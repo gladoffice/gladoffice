@@ -63,6 +63,7 @@ const value = <T>(reply: Reply<T>): T => {
 }
 async function render(input: Record<string, unknown>): Promise<Reply<ToolExecution>> {
   const agent = open()
+  await agent.inspect({})
   value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
   return agent.execute({ runId: 'r', call: { id: 'c', name: 'render', input } })
 }
@@ -149,6 +150,7 @@ describe('artboard render', () => {
     doc.pages.push(createPage())
     editor.loadDoc(doc)
     const agent = createArtboardAgentSurface()
+    await agent.inspect({})
     value(await agent.beginRun({ runId: 'k', attachmentIds: [] }))
     const call = (input: Record<string, unknown>) =>
       agent.execute({ runId: 'k', call: { id: 'c', name: 'design_check', input } })
@@ -203,6 +205,7 @@ describe('artboard render', () => {
     })
     try {
       const agent = createArtboardAgentSurface()
+      await agent.inspect({})
       value(await agent.beginRun({ runId: 's', attachmentIds: [] }))
       const result = value(
         await agent.execute({ runId: 's', call: { id: 'c', name: 'design_check', input: {} } }),
@@ -245,6 +248,7 @@ describe('artboard render', () => {
     doc.pages.push(createPage())
     editor.loadDoc(doc)
     const agent = createArtboardAgentSurface()
+    await agent.inspect({})
     value(await agent.beginRun({ runId: 'f', attachmentIds: [] }))
     // the run writes the second page; the first was the user's before the run
     const element = {
@@ -310,6 +314,7 @@ describe('artboard render', () => {
     doc.pages.push(alone, clash)
     editor.loadDoc(doc)
     const agent = createArtboardAgentSurface()
+    await agent.inspect({})
     value(await agent.beginRun({ runId: 'v', attachmentIds: [] }))
     const result = value(
       await agent.execute({
@@ -334,6 +339,7 @@ describe('artboard render', () => {
     ]
     editor.loadDoc(doc)
     const agent = createArtboardAgentSurface()
+    await agent.inspect({})
     value(await agent.beginRun({ runId: 's', attachmentIds: [] }))
     const call = (name: string, input: Record<string, unknown>) =>
       agent.execute({ runId: 's', call: { id: name, name, input } })
@@ -364,15 +370,18 @@ describe('artboard render', () => {
       ]
       editor.loadDoc(doc)
       const agent = createArtboardAgentSurface()
+      await agent.inspect({})
       value(await agent.beginRun({ runId: 'p', attachmentIds: [] }))
-      const call = async (name: string, input: Record<string, unknown>) =>
-        value(await agent.execute({ runId: 'p', call: { id: name, name, input } }))
+      const call = async (name: string, input: Record<string, unknown>, turn?: 'app') =>
+        value(await agent.execute({ runId: 'p', call: { id: name, name, input, turn } }))
       return {
-        snapshot: () => call('design_check', { snapshot: true }),
+        read: () => call('design_read', {}),
+        // the app's own calls, as the design review makes them
+        snapshot: () => call('design_check', { snapshot: true }, 'app'),
         fix: (text: string) =>
           call('design_apply', { ops: [{ op: 'setText', id: 'title', text }] }),
         restore: async () =>
-          JSON.parse((await call('design_check', { restore: true })).output) as unknown,
+          JSON.parse((await call('design_check', { restore: true }, 'app')).output) as unknown,
       }
     }
     const addSlide = () =>
@@ -384,8 +393,10 @@ describe('artboard render', () => {
       const run = await setup()
       await run.snapshot()
       if (at === 0) addSlide()
+      await run.read()
       await run.fix('One')
       if (at === 1) addSlide()
+      await run.read()
       await run.fix('Two')
       if (at === 2) addSlide()
       const now = editor.doc
@@ -424,6 +435,7 @@ describe('artboard render', () => {
     await earlier.fix('One')
     addSlide()
     await earlier.snapshot()
+    await earlier.read()
     await earlier.fix('Two')
     expect(await earlier.restore()).toMatchObject({ restored: true })
     expect(mine()).toBe(true)

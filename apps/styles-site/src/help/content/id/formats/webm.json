@@ -44,7 +44,7 @@
           "text": "WebM disimpan dengan video VP9, atau VP8 jika browser tidak dapat mengodekan VP9, serta audio Opus atau Vorbis."
         },
         {
-          "text": "Jika disimpan sebagai MP4, gambar VP9, VP8, atau AV1 dari WebM dikodekan ulang menjadi H.264. Audio Opus menjadi AAC jika browser dapat mengodekan AAC."
+          "text": "Jika disimpan sebagai MP4, gambar VP9, VP8, atau AV1 dari WebM dikodekan ulang menjadi H.264, dan audio Opus-nya menjadi AAC."
         },
         {
           "text": "Transparansi dalam WebM VP9 atau VP8 tidak dipertahankan saat disimpan."

@@ -119,6 +119,7 @@ async function rightClickReplacesPicture(label: string, finish: () => Promise<vo
       lazyWorkbookRef: { current: state },
       univerRef: { current: runtime },
       setMessage: vi.fn(),
+      setPendingEdits: vi.fn(),
       refreshLazyVisuals: () =>
         queueVisualInstall(runtime, { current: state }, disposables, timer, undefined, undefined, {
           current: (id, changes) => applyShapeEdit(ctx, id, changes),

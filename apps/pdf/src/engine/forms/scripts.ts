@@ -21,6 +21,7 @@ import {
   type FieldType,
   type FormField,
 } from '../pdfium/forms';
+import { DECIMAL_COMMA } from './number-format';
 import type { FormScriptResult, ScriptFieldValue } from './sandbox';
 import type { FormScriptRunner } from './scriptRunner';
 
@@ -68,9 +69,6 @@ const TYPE_NAME: Record<number, ScriptFieldValue['type']> = {
   [FIELD.TEXTFIELD]: 'text',
   [FIELD.SIGNATURE]: 'signature',
 };
-
-/** AFNumber_Format(decimals, style, …): styles 2 and 3 write 1.234,56 and 1234,56. */
-const DECIMAL_COMMA = /AF(?:Number|Percent)_Format\s*\(\s*\d+\s*,\s*[23]\b/;
 
 /** Calculations may only write fields that hold free text. */
 const WRITABLE = new Set<number>([FIELD.TEXTFIELD, FIELD.COMBOBOX]);

@@ -69,7 +69,7 @@ export interface PivotActionContext {
   /// Opens the "Insert Slicer" / "Insert Timeline" field picker.
   openFieldPicker: (kind: PivotFilterKind, picker: PivotFieldPicker) => void
   setMessage: (message: string) => void
-  setPendingEdits: (count: number) => void
+  setPendingEdits: (count: number, place: string) => void
 }
 
 function pivotSourceValueFields(definition: WorkbookPivotDefinition): string[] {
@@ -246,7 +246,7 @@ function refreshSheetPivots(ctx: PivotActionContext, sheetId: string): number {
     }
     refreshed += 1
   }
-  ctx.setPendingEdits(journalSize(state.editJournal))
+  ctx.setPendingEdits(journalSize(state.editJournal), `${sheetId} pivot tables`)
   return refreshed
 }
 
@@ -298,7 +298,7 @@ export function handleCreatePivot(
         ...parts,
       }),
     )
-    ctx.setPendingEdits(journalSize(state.editJournal))
+    ctx.setPendingEdits(journalSize(state.editJournal), `${sheetId} a new pivot table`)
     ctx.setMessage(t('appPivotCreated', { cell: config.targetCell || 'A1' }))
     return null
   } catch (e) {
@@ -446,7 +446,7 @@ export function handleEditPivotApply(
         },
       ),
     )
-    ctx.setPendingEdits(journalSize(state.editJournal))
+    ctx.setPendingEdits(journalSize(state.editJournal), `${context.targetSheetId} pivot table`)
     ctx.setMessage(t('appPivotLayoutUpdated'))
     return null
   } catch (error) {
@@ -708,7 +708,7 @@ function applySlicerSelection(
       recordPivotCacheRefresh(state.editJournal, pivot.cachePath)
     }
     adoptPivotOutput(state, sheetMeta, pivot, next, bounds, newOutputRef)
-    ctx.setPendingEdits(journalSize(state.editJournal))
+    ctx.setPendingEdits(journalSize(state.editJournal), `${slicer.sheetId} pivot table`)
     return null
   } catch (error) {
     return error instanceof Error ? error.message : t('appSlicerFilterFailed')

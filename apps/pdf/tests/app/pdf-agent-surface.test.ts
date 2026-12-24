@@ -62,6 +62,7 @@ async function run(
   calls: ReturnType<typeof call>[],
   selectionId?: string,
 ) {
+  await agent.inspect({});
   expect(
     await agent.beginRun({ runId, attachmentIds: [], ...(selectionId ? { selectionId } : {}) }),
   ).toEqual({ ok: true, value: null });
@@ -174,6 +175,7 @@ it('PDF agent Undo run answers not-latest after a later manual edit and Undo wor
 it('PDF agent Undo run answers not-latest when a manual edit came between two edits of the same run', async () => {
   // pdf-agent.md, Undo run: the run's entries are not one unbroken block
   const agent = await setup();
+  await agent.inspect({});
   expect(await agent.beginRun({ runId: 'run', attachmentIds: [] })).toEqual({
     ok: true,
     value: null,
@@ -261,6 +263,7 @@ it('PDF agent output opens a background tab and leaves the source unchanged', as
 
 it('PDF agent stops a run when the source is replaced', async () => {
   const agent = await setup();
+  await agent.inspect({});
   expect(await agent.beginRun({ runId: 'run', attachmentIds: [] })).toEqual({
     ok: true,
     value: null,
@@ -282,6 +285,7 @@ function editText(find: string, nextText: string) {
 it('PDF agent preserves manual text entered during an asynchronous AI replacement', async () => {
   const agent = await setup({ bytes: await makeFixture('text') });
   await attachToCurrentDocument();
+  await agent.inspect({});
   await agent.beginRun({ runId: 'run', attachmentIds: [] });
   let reached!: () => void;
   const opened = new Promise<void>((resolve) => {
@@ -330,6 +334,7 @@ it('PDF captured selection refuses another matching run after manual edits', asy
   const agent = await setup({ bytes });
   await attachToCurrentDocument();
   const selectionId = agent.captureSelection(pdfSelection('One True', [1]))!;
+  await agent.inspect({});
   await agent.beginRun({ runId: 'run', selectionId, attachmentIds: [] });
   editText('One True', 'Hello ORIGINAL EDIT PDF');
   editText('Another paragraph', 'Another One True paragraph');
@@ -377,6 +382,7 @@ it('PDF captured selection follows its own successful replacements', async () =>
 
 it('PDF agent marks page deletion, redaction, flattening and compression for the dock to confirm', async () => {
   const agent = await setup();
+  await agent.inspect({});
   await agent.beginRun({ runId: 'assess', attachmentIds: [] });
   const assess = (name: string, input: Record<string, unknown> = {}) =>
     agent.assess!({ runId: 'assess', call: call(name, input) });
@@ -557,6 +563,7 @@ it('PDF step summaries follow the interface language with one-based pages', asyn
 
 it('PDF agent confirmations name the deleted pages and the redacted phrases', async () => {
   const agent = await setup();
+  await agent.inspect({});
   await agent.beginRun({ runId: 'assess', attachmentIds: [] });
   const assess = (name: string, input: Record<string, unknown> = {}) =>
     agent.assess!({ runId: 'assess', call: call(name, input) });

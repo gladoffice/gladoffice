@@ -7,6 +7,7 @@ import { dateResult, switchOf } from '../editor/date-field'
 import { toBase26Letters, toRoman } from '@gladoffice/i18n/numbering'
 import { fieldMarks } from '../editor/field-codes'
 import { posAfterText } from './after-text'
+import { blockNumber } from './block-numbers'
 import { validateShape } from './ops/validate'
 import { markChanged, matchTarget } from './ops/targets'
 
@@ -310,11 +311,12 @@ function resolveField(op: Op, doc: PmNode, pos: number, lang: string | undefined
 }
 
 /** position inside the block where the field goes: end, start, or right after `afterText` */
-function insertionPos(b: TopBlock, op: Op): number {
+function insertionPos(b: TopBlock, op: Op, doc: PmNode): number {
   const contentStart = b.pos + 1
   const contentEnd = b.pos + b.node.nodeSize - 1
   if (typeof op.afterText !== 'string') return op.position === 'start' ? contentStart : contentEnd
-  const where = posAfterText(b.node, contentStart, op.afterText, `block ${b.index}`)
+  const name = `block ${blockNumber(doc, b.index)}`
+  const where = posAfterText(b.node, contentStart, op.afterText, name)
   if ('error' in where) throw new Error(`insertField: ${where.error}`)
   return where.pos
 }
@@ -336,7 +338,7 @@ function singleTextBlock(op: Op, env: RunEnv, name: string): TopBlock {
   const b = blocks[0]!
   if (!TEXT_BLOCKS.has(b.node.type.name)) {
     throw new Error(
-      `${name}: block ${b.index} is ${b.node.type.name === 'docProtected' ? 'protected' : `a ${b.node.type.name}`}; target a paragraph, heading or list item`,
+      `${name}: block ${blockNumber(env.tr.doc, b.index)} is ${b.node.type.name === 'docProtected' ? 'protected' : `a ${b.node.type.name}`}; target a paragraph, heading or list item`,
     )
   }
   return b
@@ -345,7 +347,7 @@ function singleTextBlock(op: Op, env: RunEnv, name: string): TopBlock {
 function runInsertField(op: Op, env: RunEnv): OpResult {
   const { tr, schema } = env
   const b = singleTextBlock(op, env, 'insertField')
-  const pos = insertionPos(b, op)
+  const pos = insertionPos(b, op, tr.doc)
   const r = resolveField(op, tr.doc, pos, env.ctx.styles?.lang)
   const fieldMark = r.refName
     ? schema.marks.refField!.create({ name: r.refName, instr: ` ${r.instr.trim()} `, dirty: false })

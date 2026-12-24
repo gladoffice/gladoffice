@@ -37,7 +37,7 @@
       "text": "WAV jauh lebih besar: kira-kira 10 MB untuk setiap minit bunyi stereo pada 44.1 kHz dan 16 bit."
     },
     {
-      "text": "Tajuk, artis, imej kulit dan bab tidak disalin."
+      "text": "Tajuk, artis dan album disalin; imej kulit dan bab tidak."
     },
     {
       "text": "Butiran yang dibuang oleh M4A AAC tidak kembali."
@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Bolehkah saya menukar M4A dalam Firefox?",
-      "a": "Ya. Menukar daripada M4A hanya memerlukan pelayar menyahkodnya, yang dilakukan oleh pelayar semasa untuk AAC. Hanya menyimpan sebagai M4A memerlukan pengekod AAC, yang tiada pada Firefox."
+      "a": "Ya. Menukar daripada M4A hanya memerlukan pelayar menyahkodnya, yang dilakukan oleh pelayar semasa untuk AAC."
     }
   ],
   "related": [

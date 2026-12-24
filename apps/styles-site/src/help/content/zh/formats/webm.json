@@ -44,7 +44,7 @@
           "text": "保存WebM时使用VP9视频；如果浏览器无法编码VP9，则使用VP8。音频采用Opus或Vorbis。"
         },
         {
-          "text": "将WebM另存为MP4时，VP9、VP8或AV1画面会重新编码为H.264；如果浏览器支持AAC编码，其Opus音频会转为AAC。"
+          "text": "将WebM另存为MP4时，VP9、VP8或AV1画面会重新编码为H.264，其Opus音频会转为AAC。"
         },
         {
           "text": "保存时不会保留VP9或VP8 WebM中的透明度。"

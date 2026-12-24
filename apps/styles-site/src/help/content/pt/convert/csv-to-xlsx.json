@@ -41,13 +41,13 @@
   ],
   "changes": [
     {
-      "text": "Datas são lidas como texto, não como datas, mantendo a forma exata do arquivo."
+      "text": "Quando Configurações › Região é Estados Unidos, datas são lidas como texto e mantêm a forma exata do arquivo. Com outra Região, datas escritas à maneira dela viram datas."
     },
     {
       "text": "Linhas após 1,048,576 e colunas após 16,384 não abrem; o app avisa na abertura."
     },
     {
-      "text": "Formatos numéricos de outras localidades, como `1.234,5`, permanecem texto."
+      "text": "Números escritos como em outra Região permanecem texto, como `1.234,5` quando a sua é Estados Unidos."
     }
   ],
   "sections": [

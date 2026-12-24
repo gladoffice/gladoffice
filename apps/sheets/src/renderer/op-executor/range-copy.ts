@@ -80,15 +80,11 @@ export async function executeCopyRange(
   // dominated bulk-copy time and transient memory. Filter matching
   // needs the grid's display text, so filtered copies keep the grid
   // path; so does full-load mode (already resident, no load cost).
-  if (paste === 'values') {
-    await awaitFormulaResults(state, sourceSheet, src)
-    run.assertCurrent()
-  }
+  if (paste === 'values') await awaitFormulaResults(state, sourceSheet, src)
   const directSource =
     op.filterColumn === undefined && lazyWorkbookRef.current && !lazyWorkbookRef.current.formulaMode
       ? await readCopySourceDirect(lazyWorkbookRef, op.sourceSheetId ?? op.sheetId, src, setMessage)
       : null
-  run.assertCurrent()
   if (directSource) {
     for (let row = 0; row < directSource.length; row += 1) {
       const rowIn = directSource[row]

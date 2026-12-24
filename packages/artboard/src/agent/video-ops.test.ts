@@ -84,6 +84,7 @@ describe('video ops', () => {
     const agent = createArtboardAgentSurface({
       piece: async (id) => ({ src: MP3, name: `Piece ${id}`, duration: 20_000 }),
     })
+    await agent.inspect({})
     value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
     const ops = [
       { op: 'setSceneLength', page: 1, length: 6000 },
@@ -148,6 +149,7 @@ describe('video ops', () => {
     options.piece = async () => {
       throw new Error('renderer B')
     }
+    await agent.inspect({})
     value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
     const ops = [{ op: 'addAudioClip', piece: 'calm-sea', start: 0, id: 'm2' }]
     const result = value(
@@ -424,6 +426,7 @@ describe('video ops', () => {
     })
     editor.loadDoc(video())
     const agent = createArtboardAgentSurface()
+    await agent.inspect({})
     value(await agent.beginRun({ runId: 'f', attachmentIds: [] }))
     const refused = value(
       await agent.execute({
@@ -505,6 +508,7 @@ describe('video ops', () => {
     expect(checkDesign(video()).errors).toEqual([])
     editor.loadDoc(video())
     const agent = createArtboardAgentSurface()
+    await agent.inspect({})
     value(await agent.beginRun({ runId: 'write', attachmentIds: [] }))
     const call = async (name: string, input: Record<string, unknown>) =>
       value(await agent.execute({ runId: 'write', call: { id: name, name, input } }))
@@ -535,6 +539,7 @@ describe('video ops', () => {
     editor.loadDoc(video())
     const before = editor.doc
     const agent = createArtboardAgentSurface()
+    await agent.inspect({})
     value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
     const ops = [
       {
@@ -663,6 +668,7 @@ describe('video ops', () => {
     editor.loadDoc(doc)
     const before = editor.doc
     const agent = createArtboardAgentSurface({})
+    await agent.inspect({})
     value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
     const ops = [
       { op: 'setMediaClip', id: 'v', offset: 1000, rate: 2, muted: true, fadeIn: 200, volume: 0.5 },

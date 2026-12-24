@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+import { readCentralDirectory, type CentralEntry } from '@gladoffice/zip-gate'
+
 /**
  * The XML part limit (docs/spec/quality.md, Malformed files): zip-gate, the engines'
  * shared gate, allows 512 MiB a part, and an honest 400 MB XML part (a 400 KB file)
@@ -29,9 +31,6 @@ export class PartTooLargeError extends Error {
   }
 }
 
-const EOCD = 0x06054b50
-const CENTRAL = 0x02014b50
-
 /**
  * Throws `PartTooLargeError` for the first XML part declaring more than `limit` bytes.
  * Anything that is not a readable zip directory passes: the engines refuse it in their
@@ -41,31 +40,15 @@ export function assertXmlPartsWithinLimit(
   bytes: Uint8Array,
   limit: number = MAX_XML_PART_BYTES,
 ): void {
-  if (bytes.length < 22) return
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-  let eocd = -1
-  for (let at = bytes.length - 22; at >= Math.max(0, bytes.length - 22 - 0xffff); at--) {
-    if (view.getUint32(at, true) === EOCD) {
-      eocd = at
-      break
-    }
+  let entries: CentralEntry[]
+  try {
+    // zip-gate's own reader, ZIP64 included: a layout it refuses here it refuses again in the engines
+    entries = readCentralDirectory(bytes)
+  } catch {
+    return
   }
-  if (eocd < 0) return
-  const count = view.getUint16(eocd + 10, true)
-  const end = Math.min(
-    bytes.length,
-    view.getUint32(eocd + 16, true) + view.getUint32(eocd + 12, true),
-  )
-  let pos = view.getUint32(eocd + 16, true)
-  const names = new TextDecoder()
-  for (let i = 0; i < count; i++) {
-    if (pos + 46 > end || view.getUint32(pos, true) !== CENTRAL) return
-    const nameLength = view.getUint16(pos + 28, true)
-    if (pos + 46 + nameLength > end) return
-    const name = names.decode(bytes.subarray(pos + 46, pos + 46 + nameLength))
-    const size = view.getUint32(pos + 24, true)
-    // 0xffffffff is a zip64 size, which the engines refuse themselves
-    if (size > limit && XML_PART.test(name)) throw new PartTooLargeError(name, size, limit)
-    pos += 46 + nameLength + view.getUint16(pos + 30, true) + view.getUint16(pos + 32, true)
+  for (const { rawName, usize } of entries) {
+    const name = new TextDecoder().decode(rawName)
+    if (usize > limit && XML_PART.test(name)) throw new PartTooLargeError(name, usize, limit)
   }
 }

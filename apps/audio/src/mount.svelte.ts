@@ -11,12 +11,13 @@ import type {
   OfficeFile,
   SaveFormat,
 } from '@gladoffice/platform'
-import { AudioDoc, keepSourceMedia, mp3Kbps } from '@gladoffice/audio-core'
+import { AudioDoc, keepSourceMedia } from '@gladoffice/audio-core'
 import type { ProjectInfo, ProjectWarning } from '@gladoffice/audio-core/project'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import type { EncodingId, HowWritten } from '@gladoffice/audio-core/sound-write'
 import type { RecoverySource } from '@gladoffice/audio-core/recovery-source'
 import AudioEditor from './AudioEditor.svelte'
+import { duckingFields } from './Track.svelte'
 import Opening from './Opening.svelte'
 import { createLazyAudioAgentSurface } from './agent/lazy'
 import { AudioController } from './controller.svelte'
@@ -33,6 +34,7 @@ import {
   type FormatId,
 } from './formats'
 import { stringsFor, text, uiLang, type Key } from './i18n'
+import { documentEdits } from '@gladoffice/platform/document-edits'
 import type { ExportSettings } from '@gladoffice/platform/export-settings'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { playbackReporter } from '@gladoffice/platform/playback'
@@ -191,6 +193,9 @@ export async function mountEditor(
     info = opened.info
     warnings = opened.warnings
     bits = info.bits
+    // the settings of a track that ducks stand with it when the editor shows; a failed load
+    // is said by the track (Track.svelte)
+    if (doc.tracks.some((track) => track.ducking)) await duckingFields.load().catch(() => {})
   } else if (original) {
     const file = original
     // the decoder and the tag reader load together, out of the first open (loadTagParts;
@@ -307,11 +312,6 @@ export async function mountEditor(
     onSave: () => context.request?.('save'),
     onSaveAs: () => context.request?.('save-as'),
   })
-  // the project's revision for the shell: one more on every change of its state, an undo and a
-  // redo included (docs/spec/shell.md, Save state); a converted file is a change from the file
-  let rev = converted ? 1 : 0
-  let current = doc.state
-  const tell = () => (context.onEdit ? context.onEdit(rev) : context.onDirty(true))
   const controller = new AudioController(
     doc,
     () => {
@@ -320,20 +320,13 @@ export async function mountEditor(
       // the tab stays unsaved until a save, even when undo comes back to the saved sound, as
       // the shell's does
       props.unsaved ||= doc.dirty || converted
-      const now = doc.state
-      if (
-        now.tracks === current.tracks &&
-        now.labels === current.labels &&
-        now.meta === current.meta
-      )
-        return
-      current = now
-      rev += 1
-      tell()
     },
     () => sound.update(),
     pickFile,
   )
+  // the project's revision for the shell: one more on every change of its state, an undo and a
+  // redo included (docs/spec/shell.md, Save state); a converted file is a change from the file
+  controller.edits = documentEdits(context, converted ? 1 : 0)
   // the tab's speaker and its playback control (docs/spec/shell.md, Playback control on the tab)
   const sound = playbackReporter(context.onPlaying, () => ({
     playing: controller.playing,
@@ -429,7 +422,7 @@ export async function mountEditor(
     )
   const app = mount(AudioEditor, { target: container, props })
   context.onTitle(name)
-  if (converted) tell()
+  if (converted) controller.edits.tell()
   // a project of a newer minor: read-only until Save As, with the shell's newer-minor strip
   if (info?.newer) {
     context.onSaveAsFirst?.()
@@ -477,7 +470,7 @@ export async function mountEditor(
       // written stays unsaved (docs/spec/audio.md, Long actions)
       const write = async () => {
         const state = doc.state
-        const at = rev
+        const at = controller.edits.rev
         const frozen = new AudioDoc(
           doc.sampleRate,
           doc.channelCount,
@@ -504,7 +497,7 @@ export async function mountEditor(
         ...(onProgress ? { onProgress } : {}),
         ...(signal ? { signal } : {}),
         doc,
-        revision: () => rev,
+        revision: () => controller.edits.rev,
         controller,
         source: ownSource(),
         tagSource: tagSource(),
@@ -532,7 +525,7 @@ export async function mountEditor(
   /** the bitrate chosen last in each lossy format: the next Save As preselects it */
   const bitrates: Partial<Record<FormatId, number>> = {}
   // a restored MP3's own rate, or the next one offered
-  const ownKbps = restored && mp3Kbps(restored.head)
+  const ownKbps = restored && tags().mp3Kbps(restored.head)
   if (ownKbps) bitrates.mp3 = BITRATES.mp3!.choices.find((kbps) => kbps >= ownKbps) ?? 320
   const bitrateOf = (id: FormatId) => bitrates[id] ?? BITRATES[id]?.start
   /** a batch's or an agent's chosen rate when the format offers it (conversions.md 10.3) */
@@ -598,7 +591,7 @@ export async function mountEditor(
     async save(options): Promise<EditorCapture> {
       // the revision of the state handed back unencoded; an encoded save answers with the one
       // it mixed (docs/spec/shell.md, Save state)
-      const captured = rev
+      const captured = controller.edits.rev
       // a plain Save that names the format the document is in already chooses nothing
       const plain = options?.ownFormat && options.format === format
       const chosen = plain ? undefined : FORMATS.find((f) => f.id === options?.format)
@@ -668,7 +661,10 @@ export async function mountEditor(
         intoOwn || (!chosen && !options?.background && onDisk && !converted && !!original)
       // an MP3 encoded back into itself keeps its own bitrate (docs/spec/audio.md, Bitrate)
       const kbps =
-        (inPlace && writing === 'mp3' && original && mp3Kbps(restored?.head ?? original.bytes)) ||
+        (inPlace &&
+          writing === 'mp3' &&
+          original &&
+          tags().mp3Kbps(restored?.head ?? original.bytes)) ||
         kbpsFor(writing, options?.settings?.bitrate)
       // a recovery copy is written quietly, with no status, and stops for a newer one or a
       // save (stopRecoveryCopy), so a long sound's encodes never pile up

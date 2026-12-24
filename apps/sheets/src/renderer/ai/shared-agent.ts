@@ -5,7 +5,7 @@
  * one native undo batch; "Undo run" replays the editor's own undo for the run's
  * batches while they are still the newest entries of the workbook's history.
  */
-import { IUndoRedoService, IUniverInstanceService } from '@univerjs/core'
+import { IUndoRedoService, type IUndoRedoItem } from '@univerjs/core'
 import { z } from 'zod'
 import { workbookOperationSchema } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import type {
@@ -24,14 +24,15 @@ import {
   type AgentSurfaceRun,
   type HostedAgentSurface,
 } from '@gladoffice/platform/agent-surface'
+import type { DocumentEdits } from '@gladoffice/platform/document-edits'
 import type { ApplyOutcome, ChangePlan } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { proposeOperations, type PlanContext } from '../plan-operations'
 import { applyChangePlan, type OpExecutorContext } from '../op-executor'
 import { planStillMatches } from '../lazy-plan'
 import { lazyWorkbookCellReader, measureImage } from '../univer-sync'
-import { journalSize } from '../edit-journal'
 import { csvSheetById, serializeActiveSheetCsv } from '../csv-export'
 import { mergeAttachedWorkbooks } from '../merge-workbooks'
+import { undoLastStep } from '../undo-batch'
 import type { LazyWorkbookState } from '../univer-state'
 import type { WorkbookFile } from '../../shared/desktop-api'
 import {
@@ -107,6 +108,8 @@ const MERGE_TOOL: AgentToolDef = {
 }
 
 export interface SheetsAgentOptions {
+  /** The workbook's changes as the shell is told them (docs/spec/agent-rpc.md, Places). */
+  edits: DocumentEdits
   planContext(): PlanContext
   executorContext(): OpExecutorContext | null
   readers(): SheetsSkillDeps
@@ -123,22 +126,21 @@ export interface SheetsAgentOptions {
   /** File › Document properties' Info, the bridge's (docs/spec/document-info.md, Agents) */
   info?(): DocInfoAccess | undefined
 }
-interface HistoryItem {
-  unitID: string
-  undoMutations: unknown[]
-  redoMutations: unknown[]
-}
 /** One run's native undo batches on one workbook. */
 interface RunEdits {
   state: LazyWorkbookState
   sheetId: string
-  items: HistoryItem[]
+  items: IUndoRedoItem[]
 }
 
+/** A step an edit of the user's joined while the plan waited is not the run's to undo. */
+const landedIn = (edits: RunEdits, run: AgentSurfaceRun<unknown>) => (step: IUndoRedoItem | null) =>
+  void (step && run.ifAlone(() => edits.items.push(step)))
+
 /** Univer's undo stack of a workbook; the shared AI path read it before too. */
-function undoStack(ctx: OpExecutorContext): HistoryItem[] {
+function undoStack(ctx: OpExecutorContext): IUndoRedoItem[] {
   const service = ctx.runtime.univer.__getInjector().get(IUndoRedoService) as unknown as {
-    _undoStacks?: Map<string, HistoryItem[]>
+    _undoStacks?: Map<string, IUndoRedoItem[]>
   }
   return service._undoStacks?.get(ctx.workbook.getId()) ?? []
 }
@@ -202,18 +204,6 @@ export function createSheetsAgentSurface(
       throw new AgentSurfaceError('stale', 'The workbook was replaced.')
     return edits
   }
-  /** Run one native change and add the undo batches it pushed to the run. */
-  async function recorded<T>(edits: RunEdits, change: () => Promise<T>): Promise<T> {
-    const ctx = context()
-    const before = new Set(undoStack(ctx))
-    try {
-      return await change()
-    } finally {
-      if (context().state === edits.state)
-        edits.items.push(...undoStack(ctx).filter((item) => !before.has(item)))
-    }
-  }
-
   /** Whether propose_operations would refuse the batch before changing anything:
    * the dock asks only about a batch that would apply (docs/spec/sheets-agent.md). */
   function refusedBeforeApply(input: Record<string, unknown>): boolean {
@@ -288,7 +278,7 @@ export function createSheetsAgentSurface(
         read: () => access.read(),
         choose(next: Parameters<typeof access.choose>[0]) {
           assertCurrent()
-          access.choose(next)
+          run.commit(() => access.choose(next))
         },
       }
       const done = await runDocInfoOps(call.input.operations as unknown[], guarded, {
@@ -311,34 +301,35 @@ export function createSheetsAgentSurface(
           {
             ...options.planContext(),
             lazyPreviewRef: { current: null },
-            autoApplySafePlan: (plan: ChangePlan): Promise<ApplyOutcome> =>
-              recorded(edits, async () => {
-                assertCurrent()
-                let images
-                try {
-                  images = await readAttachmentImages(
-                    pictures.paths,
-                    run,
-                    options.readAttachment,
-                    measureImage,
-                  )
-                } catch (error) {
-                  return { ok: false, reason: (error as Error).message }
-                }
-                assertCurrent()
-                run.assertPlaces()
-                const ctx = context()
-                const outcome = await applyChangePlan(plan, ctx, {
-                  images,
-                  agentGuard: { assertCurrent },
-                  verifyBeforeApply: () =>
-                    planStillMatches(plan, lazyWorkbookCellReader(ctx.workbook))
-                      ? null
-                      : { ok: false, reason: 'The workbook cells changed after planning.' },
-                })
-                ctx.setPendingEdits(journalSize(ctx.state.editJournal))
-                return outcome
-              }),
+            async autoApplySafePlan(plan: ChangePlan): Promise<ApplyOutcome> {
+              assertCurrent()
+              let images
+              try {
+                images = await readAttachmentImages(
+                  pictures.paths,
+                  run,
+                  options.readAttachment,
+                  measureImage,
+                )
+              } catch (error) {
+                return { ok: false, reason: (error as Error).message }
+              }
+              assertCurrent()
+              const ctx = context()
+              return applyChangePlan(plan, ctx, {
+                images,
+                agentGuard: {
+                  assertCurrent: () => (assertCurrent(), run.check()),
+                  commit: (write) => (assertCurrent(), run.commit(write)),
+                  ifAlone: run.ifAlone,
+                  landed: landedIn(edits, run),
+                },
+                verifyBeforeApply: () =>
+                  planStillMatches(plan, lazyWorkbookCellReader(ctx.workbook))
+                    ? null
+                    : { ok: false, reason: 'The workbook cells changed after planning.' },
+              })
+            },
           },
           operations,
           summary,
@@ -418,17 +409,20 @@ export function createSheetsAgentSurface(
     const ctx = context()
     const before = edits.items.length
     let failure: unknown
-    const result = await recorded(edits, () =>
-      mergeAttachedWorkbooks(
-        { runtime: ctx.runtime, lazyWorkbookRef: ctx.lazyWorkbookRef, setMessage: ctx.setMessage },
-        // The structure lock is checked first, so nothing is read when locked.
-        async () => options.openForMerge!(await load()),
-      ).catch((error: unknown) => {
-        failure = error
-        return undefined
-      }),
-    )
-    ctx.setPendingEdits(journalSize(ctx.state.editJournal))
+    const result = await mergeAttachedWorkbooks(
+      {
+        runtime: ctx.runtime,
+        lazyWorkbookRef: ctx.lazyWorkbookRef,
+        setMessage: ctx.setMessage,
+        commit: run.commit,
+        landed: landedIn(edits, run),
+      },
+      // The structure lock is checked first, so nothing is read when locked.
+      async () => options.openForMerge!(await load()),
+    ).catch((error: unknown) => {
+      failure = error
+      return undefined
+    })
     const mutated = edits.items.length > before
     const error = failure instanceof Error ? failure.message : 'The merge failed'
     if (!result && !read && !mutated)
@@ -498,20 +492,15 @@ export function createSheetsAgentSurface(
     systemPrompt: () => (merging() && editable() ? `${PROMPT}\n\n${MERGE_PROMPT}` : PROMPT),
     tools,
     editable,
-    // any step of the person's: a row moves the addresses, a value may stand where the AI writes
-    places: {
-      now() {
-        const ctx = options.executorContext()
-        return ctx ? undoStack(ctx).at(-1) : undefined
-      },
-      used: (call) => call.name === 'propose_operations',
-      shown: /^(get_workbook_context|read_\w+|find_cells)$/,
-      words: 'cell addresses',
-      read: 'read_range',
-    },
+    edits: () => options.edits,
     selection: options.selection,
     summarize: (selection) => `${selection.sheetId}!${selection.a1}`,
-    document: (selection) => buildWorkbookContext(readers(selection)).slice(0, 64_000),
+    document(selection) {
+      const all = buildWorkbookContext(readers(selection))
+      return all.length <= 64_000
+        ? all
+        : `${all.slice(0, 64_000)}\n(cut here: read the rest with read_range)`
+    },
     execute,
     // Runs that changed nothing, and runs on a workbook that was since replaced,
     // can never be undone: the table keeps only runs Undo run can still revert.
@@ -520,7 +509,7 @@ export function createSheetsAgentSurface(
       for (const [id, edits] of runs)
         if (edits.state !== state || (id === runId && edits.items.length === 0)) runs.delete(id)
     },
-    async undoRun(runId): Promise<UndoStatus> {
+    async undoRun(runId, commit): Promise<UndoStatus> {
       const edits = runs.get(runId)
       const ctx = options.executorContext()
       if (!edits?.items.length || !ctx || ctx.state !== edits.state) {
@@ -535,14 +524,8 @@ export function createSheetsAgentSurface(
       )
         return 'not-latest'
       if (!editable()) throw new AgentSurfaceError('forbidden', 'The workbook is busy.')
-      for (let step = 0; step < edits.items.length; step++) {
-        ctx.runtime.univer
-          .__getInjector()
-          .get(IUniverInstanceService)
-          .focusUnit(ctx.workbook.getId())
-        await ctx.runtime.univerAPI.undo()
-      }
-      ctx.setPendingEdits(journalSize(ctx.state.editJournal))
+      for (let step = 0; step < edits.items.length; step++)
+        await undoLastStep(ctx.runtime, ctx.workbook.getId(), commit)
       runs.delete(runId)
       return 'undone'
     },

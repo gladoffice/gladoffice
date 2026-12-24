@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 /** The op executor's context, per-batch scratch and options (op-executor.ts). */
+import type { IUndoRedoItem } from '@univerjs/core'
 import type { CellBounds } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import type { StructuralChange, ApplyOutcome } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import type { PivotActionContext } from '../pivot-actions'
@@ -35,7 +36,7 @@ export interface OpExecutorContext {
   shapeEditRef: { current: (visualId: string, changes: ShapeEditChanges) => void }
   chartEditRef: { current: (chartPath: string, edit: ChartEditData) => void }
   setMessage: (message: string) => void
-  setPendingEdits: (count: number) => void
+  setPendingEdits: (count: number, place: string) => void
   visualContext: () => VisualActionContext
   pivotContext: () => PivotActionContext
   queueChartDataSync: (sheetId: string, bounds: CellBounds) => void
@@ -61,11 +62,20 @@ export interface OpRun {
   readonly markApplied: () => void
   readonly userFacing: boolean
   readonly assertCurrent: () => void
+  /** A part an op makes after a wait: `apply` changes the workbook before it returns. */
+  readonly write: (apply: () => void) => void
+  /** Runs `write` as the agent's own unless the user changed the workbook meanwhile: then false. */
+  readonly ifAlone: (write: () => void) => boolean
 }
 
 export interface ApplyPlanOptions {
-  /** Shared agent only: throws to stop the plan between operations (Stop). */
-  agentGuard?: { assertCurrent(): void }
+  /** Shared agent only: its run's gate (agent-rpc.md, Places); `landed` takes the undo step. */
+  agentGuard?: {
+    assertCurrent(): void
+    commit(write: () => void): void
+    ifAlone(write: () => void): boolean
+    landed(step: IUndoRedoItem | null): void
+  }
 
   /** Runs after the async prechecks and right before the first mutation; a
    * non-null outcome aborts with that outcome untouched. */

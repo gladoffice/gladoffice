@@ -109,9 +109,13 @@ test('the AI panel runs a local agent through the extension and the agent edits 
       input: { html: '<p>Written by the local agent.</p>' },
     }
     await composer.fill(
-      ['mcp live_connect {}', `mcp live_tab_execute ${JSON.stringify(insert)}`, 'say Done.'].join(
-        '\n',
-      ),
+      [
+        'mcp live_connect {}',
+        // an AI looks at a document before it edits it (docs/spec/agent-rpc.md, Places)
+        `mcp live_tab_inspect ${JSON.stringify({ tabId })}`,
+        `mcp live_tab_execute ${JSON.stringify(insert)}`,
+        'say Done.',
+      ].join('\n'),
     )
     await composer.press('Enter')
     await expect(

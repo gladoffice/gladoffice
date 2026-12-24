@@ -78,7 +78,7 @@ const docsOnUse = new RegExp(
     /apps\/docs\/src\/web-svelte\/(?:Shortcuts|InsertDialog|FieldDialog|Zoom|InsertEquation|ImageViewer|FontDialog|ParagraphDialog|TablePropertiesDialog|TableCellsDialog|DefineBulletDialog|DefineNumberFormatDialog|DefineMultilevelDialog|SetNumberingValueDialog|AdjustListIndentsDialog)\.svelte$/,
     /apps\/docs\/src\/web-svelte\/(?:PromptModal|PagePreview|Print|WordCount|AutoCorrect|Preferences|ProtectDialog|PasswordDialog|PageNumberFormat|PasteSpecial|StyleDialog|CropDialog|NavigationPane|MarkdownTools|CommentsPanel|StylesPane|ComparePanel|AiAskPopover|ContextMenu)\.svelte$/,
     /apps\/docs\/src\/renderer\/(?:navigation-session|markdown-files|html-import|html-export)\.ts$/,
-    /apps\/docs\/src\/renderer\/ai\/(?:agent-surface|guide)\.ts$|packages\/docs-core\/src\/ai\/tools\/agent-tools\.ts$/,
+    /apps\/docs\/src\/renderer\/ai\/(?:agent-surface|guide)\.ts$|packages\/docs-core\/src\/ai\/tools\/agent-tools\.ts$|packages\/platform\/src\/(?:agent-surface|op-catalog)\.ts$/,
     /apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)\.ts$/,
     /packages\/docs-core\/src\/editor\/(?:nav-outline|protected-render\/chart-(?:svg|axes|plots))\.ts$/,
     /packages\/ui\/src\/shape-(?:clip|library)\.ts$/,
@@ -463,7 +463,8 @@ export function svgFontEmbedOpeningErrors(preload, report) {
 
 /**
  * The effect runner's Worker, and the effect runner with the effect dialog (one chunk,
- * `effect-run`), load with the first effect, never at Audio's opening (audio.md, Budgets).
+ * `effect-run`), load with the first effect, never at Audio's opening; nor does it hold the
+ * unit field they draw, the save code or a Select (audio.md, Budgets).
  */
 export function audioEffectOpeningErrors(preload) {
   return (preload.opening?.audio ?? []).flatMap((file) =>
@@ -471,7 +472,9 @@ export function audioEffectOpeningErrors(preload) {
       ? [`Audio's first open holds the effect Worker ${file}.`]
       : /(?:^|\/)effect-run-[\w-]+\.js$/.test(file)
         ? [`Audio's first open holds the effect runner and dialog ${file}.`]
-        : [],
+        : /(?:^|\/)(?:unit-field|sound-tags|menu-select)-[\w-]+\.js$/.test(file)
+          ? [`Audio's first open holds ${file.split('/').pop()}.`]
+          : [],
   )
 }
 

@@ -55,7 +55,7 @@
     {
       "h2": "Cara aplikasi Gambar menangani WebP",
       "paragraphs": [
-        "Aplikasi Gambar membuka WebP dengan dekoder bawaan browser dan menyimpan WebP dengan transparansi pada kualitas yang Anda pilih (awalnya 90) dengan kehilangan data. Centang **Tanpa kehilangan** untuk mempertahankan setiap piksel. WebP animasi dibuka sebagai rangkaian bingkai beserta jedanya dan disimpan kembali sebagai animasi. Saat Anda menyimpan gambar yang telah diubah, metadata EXIF dan XMP serta profil warna tidak ditulis.",
+        "Aplikasi Gambar membuka WebP dengan dekoder bawaan browser dan menyimpan WebP dengan transparansi pada kualitas yang Anda pilih (awalnya 90) dengan kehilangan data. Centang **Tanpa kehilangan** untuk mempertahankan setiap piksel. WebP animasi dibuka sebagai rangkaian bingkai beserta jedanya dan disimpan kembali sebagai animasi. Saat Anda menyimpan gambar yang telah diubah, metadata EXIF dan XMP dipertahankan, dan warnanya dikonversi ke sRGB tanpa profil warna.",
         "WebP dengan kehilangan data menggunakan pengode bawaan browser yang tersedia di Chrome, Edge, dan Firefox, sehingga hasilnya dapat sedikit berbeda antarbrowser. WebP tanpa kehilangan data menggunakan pengode GladOffice sendiri. Safari tidak dapat menulis WebP. Di sana, Simpan Sebagai tidak menampilkan WebP, dan `.webp` yang diedit disimpan sebagai PNG terpisah di lokasi yang sama."
       ]
     }

@@ -51,7 +51,7 @@
     },
     {
       "q": "Bolehkah saya memilih koma bertitik sebagai pembatas?",
-      "a": "Tidak, Eksport CSV sentiasa menggunakan koma. Fail › Eksport TSV… menulis tab sebagai gantinya."
+      "a": "Ya, melalui Tetapan › Rantau: Rantau dengan koma perpuluhan, seperti Jerman atau Perancis, menghasilkan koma bernoktah. Fail › Eksport TSV… menulis tab sebagai gantinya."
     }
   ],
   "related": [

@@ -82,12 +82,8 @@
       "src": ["general: MP3 stores frequency-domain data, ISO/IEC 11172-3"]
     },
     {
-      "text": "The tags (title, artist, album, track number) and the cover image are not copied into the MP3.",
-      "src": [
-        "tools/mp3-wasm/README.md rewrites no metadata",
-        "apps/audio/src/decode.ts decodeAudio",
-        "apps/audio/src/decode.ts decodeAudio"
-      ]
+      "text": "The title, artist and album are copied into the MP3; the track number and the cover image are not, and a notice says so.",
+      "src": ["packages/audio-core/src/sound-write.ts writeSoundInfo"]
     },
     {
       "text": "A surround FLAC keeps only its first two channels.",
@@ -98,12 +94,9 @@
     {
       "h2": "Your music library",
       "paragraphs": [
-        "Because the tags and cover are not carried over, a music library app will list the new MP3 by its file name. Add the title, artist and cover again in that app, or keep a file name that says what the track is."
+        "A music library app lists the new MP3 by its title, artist and album, but without the cover and the track number. Add those again in that app."
       ],
-      "src": [
-        "tools/mp3-wasm/README.md rewrites no metadata",
-        "apps/audio/src/decode.ts decodeAudio"
-      ]
+      "src": ["packages/audio-core/src/sound-write.ts writeSoundInfo"]
     }
   ],
   "related": [

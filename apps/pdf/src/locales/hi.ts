@@ -258,7 +258,6 @@ export default {
   'dialogs.extract.remove': 'निकालने के बाद इन पृष्ठों को इस दस्तावेज़ से हटाएँ',
   'dialogs.extract.submit': 'निकालें…',
   'dialogs.extract.notCopied': 'मूल फ़ाइल से कॉपी नहीं हुआ: {parts}',
-  'dialogs.extract.pageLabels': 'पृष्ठ लेबल',
   'dialogs.extract.tags': 'टैग',
   'dialogs.replace.title': 'पृष्ठ बदलें',
   'dialogs.replace.file': 'प्रतिस्थापन फ़ाइल',
@@ -614,6 +613,8 @@ export default {
   'forms.signatureHint':
     'रिक्त हस्ताक्षर फ़ील्ड रखने के लिए खींचें; इस पर सुरक्षित करें ▸ हस्ताक्षर करें से हस्ताक्षर करें.',
   'forms.name': 'नाम',
+  'forms.nameTaken': 'किसी दूसरी फ़ील्ड का नाम पहले से “{name}” है. कोई अलग नाम चुनें.',
+  'forms.nameDot': 'फ़ील्ड के नाम में डॉट नहीं हो सकता.',
   'forms.tooltip': 'टूलटिप',
   'forms.tooltipSigned':
     'यह PDF डिजिटल रूप से हस्ताक्षरित है. फ़ील्ड का टूलटिप बदलने से इसके हस्ताक्षर अमान्य हो जाएँगे, इसलिए टूलटिप नहीं बदला गया.',

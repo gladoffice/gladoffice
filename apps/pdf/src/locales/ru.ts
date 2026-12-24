@@ -257,7 +257,6 @@ export default {
   'dialogs.extract.remove': 'Удалить страницы из этого документа после извлечения',
   'dialogs.extract.submit': 'Извлечь…',
   'dialogs.extract.notCopied': 'Не скопировано из оригинала: {parts}',
-  'dialogs.extract.pageLabels': 'Метки страниц',
   'dialogs.extract.tags': 'Теги',
   'dialogs.replace.title': 'Замена страниц',
   'dialogs.replace.file': 'Файл-замена',
@@ -618,6 +617,8 @@ export default {
   'forms.signatureHint':
     'Перетащите, чтобы разместить пустое поле подписи; подпишите его через Защита ▸ Подписать.',
   'forms.name': 'Имя',
+  'forms.nameTaken': 'Другое поле уже называется «{name}». Выберите другое имя.',
+  'forms.nameDot': 'Имя поля не может содержать точку.',
   'forms.tooltip': 'Подсказка',
   'forms.tooltipSigned':
     'Этот PDF подписан цифровой подписью. Изменение подсказки поля сделало бы его подписи недействительными, поэтому подсказка не была изменена.',

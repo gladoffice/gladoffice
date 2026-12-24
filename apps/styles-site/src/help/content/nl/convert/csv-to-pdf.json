@@ -39,7 +39,7 @@
   ],
   "changes": [
     {
-      "text": "Zonder pagina-instellingen is de PDF staand A4 op 100 %, zonder rasterlijnen, omdat CSV geen pagina-instellingen bevat."
+      "text": "Zonder pagina-instellingen is de PDF staand op 100 % op het papier van je Regio, Letter of A4, zonder rasterlijnen, omdat CSV geen pagina-instellingen bevat."
     },
     {
       "text": "Kolommen behouden de breedte van het blad. Tekst die langer is dan de kolom wordt daarom afgekapt bij de volgende gevulde cel. Maak die kolommen vóór het exporteren breder."

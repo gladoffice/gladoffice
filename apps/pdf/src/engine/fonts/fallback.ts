@@ -120,6 +120,8 @@ export async function subsetOf(
   engineSubsetter ??= import('@gladoffice/pdf-text/subset').then(({ fetchSubsetWasm, subsetter }) =>
     subsetter(() => (getSubsetWasmSource() ?? fetchSubsetWasm)()),
   );
+  // one that did not arrive is asked for again
+  engineSubsetter.catch(() => (engineSubsetter = null));
   return (await engineSubsetter).subset(bytes, chars, { glyphs });
 }
 

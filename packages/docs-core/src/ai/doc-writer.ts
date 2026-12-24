@@ -3,8 +3,10 @@
 import type { Editor } from '@tiptap/core'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
+import type { NobodysChange } from '@gladoffice/platform/document-edits'
 import { TABLE_TRAILING_SKIP } from '../editor/extensions'
 import { TRACK_IGNORE } from '../editor/revisions'
+import { NOBODYS } from '../editor/streaming-tail-guard'
 import { withHeadingStyles } from './heading-style'
 import { blockRangePositions, parseHtmlFragment, type NumIds } from './protocol'
 
@@ -112,6 +114,7 @@ export class DraftLanding {
   private draftTr(): Transaction {
     return this.editor.state.tr
       .setMeta(DRAFT_META, true)
+      .setMeta(NOBODYS, 'live draft' satisfies NobodysChange)
       .setMeta('addToHistory', false)
       .setMeta(TRACK_IGNORE, true)
       .setMeta(TABLE_TRAILING_SKIP, true)

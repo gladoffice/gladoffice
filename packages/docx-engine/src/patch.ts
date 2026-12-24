@@ -175,6 +175,7 @@ import { applyPropertyChanges, type PropertyChanges } from './doc-properties'
 import { patchHfPicturesXml } from './run-picture'
 import type { BlockRevisionMark } from './glad/block-revision-xml'
 import { passOnSave, withoutOldContent } from './glad/document-pass'
+import { dropUnreachable } from './glad/unreachable'
 import { hfPartCopy, hfPartXml, withoutWatermark } from './glad/hf-part'
 import { loadHash, mediaPathFor, settleDrawingIds } from './glad/ids'
 import { settleComments } from './glad/markers'
@@ -3181,6 +3182,7 @@ export async function saveDocx(
       : undefined,
   )
   await cleanStoryMoveRanges(out, docPath)
+  await dropUnreachable(zip, out, docPath)
   if (removedStyleIds.length > 0) {
     for (const [name, entry] of Object.entries(out.files)) {
       if (entry.dir || (name !== docPath && !STORY_PART_RE.test(name))) continue

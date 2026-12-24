@@ -53,7 +53,6 @@ import { showToast } from '@gladoffice/ui/toast-bus'
 import type { OoXmlPivotConfig, PivotField } from './dialog-models'
 import type { PivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
 import { applyFormatPatchToRange } from './univer-sync'
-import { inOneStep } from './undo-batch'
 import { aiBulkUndoGate } from './univer-state'
 import type { LazyWorkbookState, UniverRuntime, UniverWorksheet } from './univer-state'
 
@@ -151,11 +150,11 @@ export function applyAiTableAdd(
  * AI delete_table: drops a session-added table from the save and from the grid (its
  * cells stay). Tables from the file are refused (the save cannot remove them).
  */
-export async function applyAiTableDelete(
+export function applyAiTableDelete(
   runtime: UniverRuntime,
   state: LazyWorkbookState,
   op: { sheetId: string; tableName: string },
-): Promise<void> {
+): void {
   const journal = state.editJournal
   const entry = journal.tableAdds.find(
     (table) =>
@@ -164,8 +163,9 @@ export async function applyAiTableDelete(
   if (!entry) throw new Error(t('appTableNotDeletable', { name: op.tableName }))
   const workbook = runtime.univerAPI.getActiveWorkbook()
   const live = workbook?.getTableInfoByName?.(entry.name)
-  if (live) await workbook?.getSheetBySheetId(op.sheetId)?.removeTable(live.id)
-  inOneStep(runtime, state, () => removeTableAdd(journal, op.sheetId, entry.name))
+  // not awaited: the table is gone already, and the rest belongs to the same write
+  if (live) void workbook?.getSheetBySheetId(op.sheetId)?.removeTable(live.id)
+  removeTableAdd(journal, op.sheetId, entry.name)
 }
 
 /// AI add_table_row: inserts one or more rows into a session-added table.

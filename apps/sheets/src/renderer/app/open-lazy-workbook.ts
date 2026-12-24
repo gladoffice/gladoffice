@@ -31,6 +31,7 @@ import { t } from '../i18n/locale'
 import { resetCalculationMode } from '../calc-options'
 import type { SlicerUiState, TimelineUiState } from '../panel-models'
 import type { ChartEditData, ChartVectorRead, ShapeEditChanges } from '../WorkbookVisuals'
+import type { pendingEditsReporter } from './save-status'
 
 export interface LazyWorkbookOpenerDeps {
   readonly commitActiveEditor: () => Promise<boolean>
@@ -52,7 +53,7 @@ export interface LazyWorkbookOpenerDeps {
     sheetId: string
     plan: ChangePlan
   } | null>
-  readonly setPendingEdits: (count: number, opened?: boolean) => void
+  readonly setPendingEdits: ReturnType<typeof pendingEditsReporter>
   readonly setSlicers: Dispatch<SetStateAction<readonly SlicerUiState[]>>
   readonly setTimelines: Dispatch<SetStateAction<readonly TimelineUiState[]>>
   readonly chrome: SheetsChrome
@@ -245,7 +246,7 @@ export function lazyWorkbookOpener(deps: LazyWorkbookOpenerDeps) {
     }
     setRevision(0)
     lazyPreviewRef.current = null
-    setPendingEdits(0, true)
+    setPendingEdits(0, null)
     // Slicers/timelines belong to the previous workbook's session only;
     // switching files invalidates them.
     setSlicers([])

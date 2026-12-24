@@ -636,6 +636,8 @@ export const ja = {
   ribbonTocNoHeadings: 'ドキュメントに見出し(見出し1-6)がないため、目次を作成できません。',
   ribbonTocNotFound:
     '更新できる目次フィールドが見つかりません。まず「目次」ボタンで目次を挿入してください。',
+  ribbonTocFieldUnread:
+    '目次は更新されませんでした。フィールドに指定されたブックマークまたはレベルを読み取れませんでした。',
   ribbonTocFieldLabel: '目次フィールド',
   ribbonIndexFieldLabel: '索引フィールド',
   ribbonFootnote: '脚注の挿入',

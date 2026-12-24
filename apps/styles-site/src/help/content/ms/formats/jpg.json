@@ -59,7 +59,7 @@
       "h2": "Cara aplikasi Imej mengendalikan JPG",
       "paragraphs": [
         "Aplikasi Imej membuka JPG dengan penyahkod pelayar sendiri. Fail › Simpan Sebagai… JPEG meminta kualiti antara 1 hingga 100 dan menunjukkan saiz fail yang dihasilkan; ia bermula pada 90. Simpan biasa bagi JPG mengekalkan kualiti terakhir yang anda pilih untuknya, atau 92 jika anda belum memilih. JPEG tiada ketelusan, jadi kawasan lut sinar disimpan di atas putih.",
-        "Apabila anda menyimpan imej yang diubah, hanya piksel ditulis: data EXIF seperti tarikh, kamera dan lokasi dibuang. Jika anda tidak mengubah imej, Simpan mengekalkan fail asal."
+        "Apabila anda menyimpan imej yang diubah, data EXIFnya kekal dalam fail, seperti tarikh, kamera dan lokasi; hanya pratonton kecil dibuang. Jika anda tidak mengubah imej, Simpan mengekalkan fail asal."
       ]
     }
   ],
@@ -105,7 +105,7 @@
     },
     {
       "q": "Bagaimanakah saya membuang lokasi daripada foto?",
-      "a": "Buka JPG dalam aplikasi Imej, buat sebarang perubahan dan simpan. Fail tersimpan hanya mengandungi piksel, tanpa data EXIF seperti lokasi GPS."
+      "a": "Dalam aplikasi Imej, pilih Fail › Tukar kelompok…, tambah foto dan buat salinan baharu. Salinan itu hanya mengandungi piksel, tanpa data EXIF seperti lokasi GPS. Simpan dan Simpan Sebagai mengekalkan data itu dalam JPG."
     },
     {
       "q": "Bagaimanakah saya mengecilkan JPG?",

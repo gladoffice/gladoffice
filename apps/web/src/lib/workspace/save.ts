@@ -606,7 +606,7 @@ export async function saveTab(
   if (unavailable(tab)) return false
   // the file is edited in another window: Edit here first (shell.md, Same file in several windows)
   if (tab.openElsewhere) {
-    notify(() => t('openElsewhereSaveBlocked', { name: tab.title }), true)
+    notify(() => t('openElsewhereSaveBlocked', { name: tab.title }), { input: true })
     return false
   }
   // an earlier Save As's copy is not what this save wrote, a linked save's included

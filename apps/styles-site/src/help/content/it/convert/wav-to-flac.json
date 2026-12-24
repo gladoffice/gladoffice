@@ -40,7 +40,7 @@
       "text": "Un WAV a 8 bit viene scritto in FLAC a 16 bit."
     },
     {
-      "text": "Il FLAC non ha tag né copertina; il solo blocco metadati è `STREAMINFO` con somma MD5 dell'audio."
+      "text": "Titolo, artista e album nel blocco `LIST` del WAV diventano tag FLAC."
     }
   ],
   "sections": [

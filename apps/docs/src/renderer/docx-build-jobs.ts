@@ -41,7 +41,7 @@ export async function runDocxBuild(request: DocxBuildRequest): Promise<Uint8Arra
       ...(partBinary ? { partBinary: { ...options.partBinary, ...partBinary } } : {}),
     }
   }
-  if (request.parsed.internal.documentXml.includes('<w:dataBinding')) {
+  if (request.parsed.internal.documentXml.includes('<w:sdtPr>')) {
     const { writeDataBindings } = await import('@gladoffice/docs-core/docx-data-binding')
     const { docInfo } = request
     // the Document Properties are written after the save, over the properties parts

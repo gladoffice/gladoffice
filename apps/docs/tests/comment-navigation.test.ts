@@ -238,7 +238,7 @@ describe('Review › Delete ▾ in the Docs root', () => {
     controller.submitNewComment('Done note')
     flushSync()
     const done = controller.comments.find((c) => c.text === 'Done note')!.id
-    expect(controller.replyToComment(done, 'Done reply')).toBe(true)
+    controller.replyToComment(done, 'Done reply')
     controller.resolveComment(done, true)
     // the deletion under test is its own undo step
     controller.editor.view.dispatch(closeHistory(controller.editor.state.tr))

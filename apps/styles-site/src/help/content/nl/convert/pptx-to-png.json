@@ -19,7 +19,7 @@
     },
     {
       "title": "Exporteren",
-      "text": "Druk op **Exporteren**. Eén dia geeft een `.png`; alle dia's geven één ZIP met `.png`-afbeeldingen."
+      "text": "Druk op **Exporteren**. Eén dia geeft een `.png`; alle dia's geven één ZIP met `.png`-afbeeldingen, zonder de verborgen dia's, tenzij je **Verborgen dia’s opnemen** aanvinkt."
     }
   ],
   "kept": [

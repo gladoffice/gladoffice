@@ -37,7 +37,7 @@
       "text": "De WAV is ongeveer tweemaal zo groot als de FLAC, vaak meer."
     },
     {
-      "text": "Tags en omslagafbeelding worden niet naar de WAV gekopieerd."
+      "text": "De titel, artiest en het album worden naar de WAV gekopieerd; de omslagafbeelding niet."
     },
     {
       "text": "Opslaan als leest de bitdiepte uit de kop van de FLAC en zet die bovenaan. Bij een 24-bits FLAC wordt dus meteen **WAV-audio, 24-bits** aangeboden."

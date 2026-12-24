@@ -622,6 +622,8 @@ export const ms = {
     'Tiada tajuk (Tajuk 1-6) dalam dokumen; jadual kandungan tidak dapat dijana.',
   ribbonTocNotFound:
     'Tiada medan jadual kandungan untuk dikemas kini; sisipkan satu dahulu dengan butang "Jadual Kandungan".',
+  ribbonTocFieldUnread:
+    'Jadual tidak dikemas kini: penanda buku atau aras yang dinyatakan oleh medannya tidak dapat dibaca.',
   ribbonTocFieldLabel: 'Medan jadual kandungan',
   ribbonIndexFieldLabel: 'Medan indeks',
   ribbonFootnote: 'Sisipkan Nota Kaki',

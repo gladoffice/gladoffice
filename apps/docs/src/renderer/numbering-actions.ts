@@ -35,6 +35,8 @@ export interface NumberingContext {
   setPendingNumbering: (update: (prev: PendingNumbering) => PendingNumbering) => void
   numIdFloorRef: { current: number }
   setStatus: (status: string) => void
+  /** runs a change of the pending numbering, and of the list items with it, as one undo step */
+  withStoreUndo: (change: () => void) => void
   /** a level linked to a paragraph style also puts w:numPr on that style (Word writes both) */
   linkStyle?: (styleId: string, numId: string, ilvl: number) => void
 }
@@ -200,22 +202,24 @@ export function restartNumbering(ctx: NumberingContext): void {
   if (oldNumId == null) return
   const store = ctx.editor.storage.listNumbering as { defs: Map<string, NumberingDef> }
   const def = store.defs.get(String(oldNumId)) ?? ctx.doc.parsed.numbering.get(String(oldNumId))
-  let numId: string
-  if (def) {
-    const ilvl = Number(attrs.ilvl) || 0
-    numId = nextNumId(ctx)
-    ctx.setPendingNumbering((p) => ({
-      ...p,
-      restartNums: [
-        ...p.restartNums,
-        { numId, abstractNumId: def.abstractNumId, startOverrides: { [ilvl]: 1 } },
-      ],
-    }))
-    overlayNumberingDef(ctx, { ...def, numId, startOverrides: { [ilvl]: 1 } })
-  } else {
-    numId = createNumberingDef(ctx, (attrs.kind as 'bullet' | 'ordered') ?? 'ordered')
-  }
-  rewriteNumIdForward(ctx, String(oldNumId), numId)
+  ctx.withStoreUndo(() => {
+    let numId: string
+    if (def) {
+      const ilvl = Number(attrs.ilvl) || 0
+      numId = nextNumId(ctx)
+      ctx.setPendingNumbering((p) => ({
+        ...p,
+        restartNums: [
+          ...p.restartNums,
+          { numId, abstractNumId: def.abstractNumId, startOverrides: { [ilvl]: 1 } },
+        ],
+      }))
+      overlayNumberingDef(ctx, { ...def, numId, startOverrides: { [ilvl]: 1 } })
+    } else {
+      numId = createNumberingDef(ctx, (attrs.kind as 'bullet' | 'ordered') ?? 'ordered')
+    }
+    rewriteNumIdForward(ctx, String(oldNumId), numId)
+  })
   ctx.setStatus(t('appNumberingRestarted'))
 }
 

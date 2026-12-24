@@ -11,6 +11,7 @@ import { free, readF32, readUtf16, withAlloc, writeBytes } from './memory';
 import { FULL, INCREMENTAL, WITHOUT_SECURITY, writeDocument } from './write';
 import { readCanonicalPdf, type CanonicalPdf, type Value } from '../pdfdoc/compact';
 import { finishSave, needAppearances, needsReadable, type RawSave } from '../pdfdoc/finish-save';
+import { labelNames, type PageLabels } from '../pdfdoc/page-labels';
 import type { Scrub } from '../pdfdoc/scrub';
 import type { UndrawnText } from './undrawn-text';
 
@@ -54,6 +55,8 @@ export class PdfDocument {
   readonly undrawnText = new Map<number, UndrawnText>();
   /** What completes the bookmarks in each full save, once one was added, moved or deleted (bookmarks.ts). */
   outlineStyles?: () => (Value | undefined)[];
+  /** Set by the first change of the pages, so that each full save labels them (page-labels.ts). */
+  pageLabels?: PageLabels;
   /** The dictionary a moved bookmark had, by PDFium's handle of the new one. */
   readonly movedBookmarks = new Map<number, Value>();
   private disposed = false;
@@ -93,6 +96,13 @@ export class PdfDocument {
     const doc = new PdfDocument(m, handle, ptr, bytes.length);
     doc.rememberPassword(password ?? '');
     return doc;
+  }
+
+  /** A new document, still without pages. */
+  static empty(m: Pdfium): PdfDocument {
+    const handle = m.FPDF_CreateNewDocument();
+    if (!handle) throw new PdfError('INTERNAL', 'FPDF_CreateNewDocument failed');
+    return new PdfDocument(m, handle, 0, 0);
   }
 
   get pageCount(): number {
@@ -219,6 +229,7 @@ export class PdfDocument {
       ...(needsReadable(bytes, this.scrub) ? { readable: this.write(WITHOUT_SECURITY) } : {}),
       removed: this.redactedObjects,
       outline: this.outlineStyles?.(),
+      labels: this.pageLabels?.used && !copying ? labelNames(this) : undefined,
       copiedFields: this.copiedFields,
       deletedWidgets: this.deletedWidgets,
       sources: this.sources.map(({ doc, pages }) => ({

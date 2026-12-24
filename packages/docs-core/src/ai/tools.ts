@@ -22,6 +22,7 @@ import { canonicalDocOps } from './ops'
 import type { AiNotesAccess } from './note-ops'
 import type { HfRequest } from './hf-access'
 import type { ParaIdLookup } from './block-ids'
+import { atIndexes, isNumbered, sectionNumbers } from './block-numbers'
 import { DraftLanding, type AiDocWriter, type DocWriteResult } from './doc-writer'
 import {
   insertBlocksAfter,
@@ -33,18 +34,11 @@ import {
   type NumIds,
   type SelectionScope,
 } from './protocol'
-import {
-  fail,
-  markDocSeen,
-  editedExternally,
-  staleSummaryOf,
-  STALE_DOC_ERROR,
-  resolveWritePosition,
-} from './tools/tool-helpers'
+import { fail, resolveWritePosition } from './tools/tool-helpers'
 import { executeAsyncTool, headerFooterPicture, setPictureWatermark } from './tools/image-tools'
 import { executeSyncTool } from './tools/sync-tool'
 export { AGENT_TOOLS } from './tools/agent-tools'
-export { markDocSeen, carryDocSeen, resolveWritePosition } from './tools/tool-helpers'
+export { resolveWritePosition } from './tools/tool-helpers'
 export { sniffImageMime } from './tools/image-tools'
 
 /**
@@ -54,8 +48,8 @@ export { sniffImageMime } from './tools/image-tools'
  */
 export interface AiHeaderFooterAccess {
   read(): AiHfState
-  /** every header and footer with its text (hf-access.ts hfTexts) */
-  texts?(): FindPlace[]
+  /** every header and footer with its text, its section named by `sections` (hf-access.ts hfTexts) */
+  texts?(sections?: readonly number[]): FindPlace[]
   /** returns an error message, or null on success (hf-access.ts setHf) */
   set(req: HfRequest): string | null
 }
@@ -217,9 +211,20 @@ export function executeTool(
         notes,
       ),
     )
+  if (call.name !== 'write_document')
+    try {
+      const { doc } = editor.state
+      call = { ...call, input: atIndexes(call.input, doc) }
+      if (pageSetup && isNumbered(doc) && Number.isInteger(call.input.section)) {
+        const numbers = sectionNumbers(doc, pageSetup.list())
+        const section = numbers.indexOf(Number(call.input.section))
+        if (section < 0) throw new Error(`section must be one of ${numbers.join(', ')}`)
+        call.input.section = section
+      }
+    } catch (error) {
+      return fail(call.name, (error as Error).message)
+    }
   const scope = frozen && frozen.doc === editor.state.doc ? frozen.scope : null
-  const staleSummary = staleSummaryOf(call)
-  if (staleSummary && editedExternally(editor)) return fail(staleSummary(), STALE_DOC_ERROR)
   // some edits have no revision form here (headers, notes, page setup…): the answer says so
   const tracked =
     (track || editor.storage.trackChanges?.enabled) && !NOT_CONTENT.test(call.name)
@@ -233,18 +238,8 @@ export function executeTool(
     recordedChanges(editor.state.doc) !== tracked
       ? exec
       : { ...exec, output: `${exec.output}\n${UNTRACKED_NOTE}` }
-  const settle = (exec: ToolExecution): ToolExecution => {
-    const readsDoc =
-      call.name === 'get_document_context' ||
-      call.name === 'read_blocks' ||
-      call.name === 'find_text'
-    if (exec.mutated || (readsDoc && !exec.isError)) markDocSeen(editor)
-    return noted(exec)
-  }
   // Async tools take a separate Promise branch; the other sync tools keep returning
-  // synchronously (doesn't break existing tests). No settle here: marking the doc
-  // seen after the long download would baptize user edits made meanwhile —
-  // insert_image maintains the baseline itself right at its synchronous write.
+  // synchronously (doesn't break existing tests).
   if (
     call.name === 'insert_image' ||
     call.name === 'insert_picture' ||
@@ -288,7 +283,7 @@ export function executeTool(
         if (error instanceof DocsHostUnavailableError) return fail(call.name, error.message)
         throw error
       })
-  return settle(
+  return noted(
     executeSyncTool(editor, call, numIds, track, scope, comments, hf, pageSetup, extras, notes),
   )
 }
@@ -356,12 +351,11 @@ async function writeDocument(
   } else {
     insertBlocksAfter(editor, draft.indexBefore(), nodes, track)
   }
-  markDocSeen(editor)
   const note = result.truncated
     ? ' The stream ended early, so the content is INCOMPLETE (the user chose to keep it): the tail is missing. Say so and offer to finish the missing sections with write_document (afterBlockIndex at the end) or insert_content.'
     : ''
   return {
-    output: `Content written by the system (${nodes.length} block(s), ${result.html.length} chars). Block indexes have changed; use get_document_context if needed.${note}\nReply with one or two sentences describing what was written; do not paste the content.`,
+    output: `Content written by the system (${nodes.length} block(s), ${result.html.length} chars).${note}\nReply with one or two sentences describing what was written; do not paste the content.`,
     mutated: true,
     summary: result.truncated ? t('aiSumWriteDocumentPartial') : summary,
   }

@@ -271,9 +271,9 @@ export function createDocumentRibbonActions(
     onShowNav: setShowNav,
     onShowComments: () => setShowComments(true),
     onNewComment: startNewComment,
-    onDeleteComment: () => deleteCommentAtCaretImpl(reviewCtxRef.current),
+    onDeleteComment: () => withStoreUndo(() => deleteCommentAtCaretImpl(reviewCtxRef.current)),
     onDeleteAllComments: (resolvedOnly: boolean) =>
-      deleteAllCommentsImpl(reviewCtxRef.current, resolvedOnly),
+      withStoreUndo(() => deleteAllCommentsImpl(reviewCtxRef.current, resolvedOnly)),
     onGotoComment: (dir: 1 | -1) => gotoCommentImpl(reviewCtxRef.current, dir),
     onTrackChanges: setTrackChanges,
     onSpellcheck: (on: boolean) => {

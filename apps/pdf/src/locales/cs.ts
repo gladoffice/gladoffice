@@ -256,7 +256,6 @@ export default {
   'dialogs.extract.remove': 'Po extrahování stránky z tohoto dokumentu odstranit',
   'dialogs.extract.submit': 'Extrahovat…',
   'dialogs.extract.notCopied': 'Z originálu se nezkopírovalo: {parts}',
-  'dialogs.extract.pageLabels': 'Popisky stránek',
   'dialogs.extract.tags': 'Značky',
   'dialogs.replace.title': 'Nahradit stránky',
   'dialogs.replace.file': 'Náhradní soubor',
@@ -613,6 +612,8 @@ export default {
   'forms.signatureHint':
     'Přetažením umístíte prázdné pole podpisu; podepište jej přes Ochrana ▸ Podepsat.',
   'forms.name': 'Název',
+  'forms.nameTaken': 'Jiné pole se už jmenuje „{name}“. Zvolte jiný název.',
+  'forms.nameDot': 'Název pole nesmí obsahovat tečku.',
   'forms.tooltip': 'Popisek',
   'forms.tooltipSigned':
     'Toto PDF je digitálně podepsané. Změna popisku pole by zneplatnila jeho podpisy, proto popisek nebyl změněn.',

@@ -55,7 +55,7 @@
       "h2": "MP4 in GladOffice",
       "paragraphs": [
         "Die [App Video](apps/video) spielt MP4 mit dem eigenen Player Ihres Browsers und damit mit den Codecs, die Ihr Browser dekodiert.",
-        "„Als MP4 speichern“ erfordert einen H.264-Encoder im Browser. Fehlt er, erscheint MP4 nicht unter Datei › Speichern unter. Für den Ton wird AAC verwendet, in Browsern ohne AAC-Encoder Opus. Bei mit WebCodecs geschriebenen MP4-Dateien steht der Index am Anfang."
+        "Das Speichern als MP4 erfordert einen H.264-Encoder im Browser. Fehlt er, erscheint MP4 nicht unter Datei › Speichern unter. Für den Ton wird AAC verwendet; ein Browser ohne AAC-Encoder nutzt den in GladOffice. Bei mit WebCodecs geschriebenen MP4-Dateien steht der Index am Anfang."
       ]
     }
   ],

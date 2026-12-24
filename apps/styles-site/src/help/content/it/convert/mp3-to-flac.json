@@ -37,7 +37,7 @@
       "text": "I dettagli esclusi dall'encoder MP3 non ritornano."
     },
     {
-      "text": "Il tag ID3 e la copertina non vengono copiati; il FLAC contiene solo il blocco `STREAMINFO`."
+      "text": "Titolo, artista e album del tag ID3 vengono copiati; la copertina no."
     }
   ],
   "sections": [

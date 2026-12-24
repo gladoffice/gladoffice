@@ -40,7 +40,7 @@
       "text": "Transparente Bereiche werden weiß, und die JPG ist bei der gewählten Qualität verlustbehaftet."
     },
     {
-      "text": "TIFF-Tags wie Auflösung (dpi), EXIF und Farbprofile werden nicht übernommen."
+      "text": "TIFF-Tags wie Auflösung (dpi) und EXIF werden nicht übernommen; XMP-Daten und ein RGB-Farbprofil schon."
     }
   ],
   "sections": [

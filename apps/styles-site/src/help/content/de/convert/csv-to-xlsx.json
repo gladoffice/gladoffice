@@ -41,13 +41,13 @@
   ],
   "changes": [
     {
-      "text": "Datumsangaben werden als Text, nicht als Datum gelesen und behalten daher exakt ihre Schreibweise."
+      "text": "Ist unter Einstellungen › Region „Vereinigte Staaten“ gewählt, werden Datumsangaben als Text gelesen und behalten exakt ihre Schreibweise. Bei einer anderen Region werden in deren Schreibweise geschriebene Datumsangaben zu Datumswerten."
     },
     {
       "text": "Zeilen nach 1,048,576 und Spalten nach 16,384 werden nicht geöffnet; die App meldet dies beim Öffnen."
     },
     {
-      "text": "Zahlenformate anderer Regionen wie `1.234,5` bleiben Text."
+      "text": "Zahlen in der Schreibweise einer anderen Region bleiben Text, etwa `1.234,5`, wenn Ihre Region „Vereinigte Staaten“ ist."
     }
   ],
   "sections": [

@@ -39,8 +39,9 @@
   ],
   "kept": [
     {
-      "text": "One PDF page per slide, in the deck's order and shape. A 16:9 slide becomes a 13.33 × 7.5 inch page, as in PowerPoint.",
+      "text": "One PDF page per slide, in the deck's order and shape. A 16:9 slide becomes a 13.33 × 7.5 inch page, as in PowerPoint. Hidden slides are left out unless you tick **Include hidden slides**.",
       "src": [
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte Include hidden slides",
         "packages/artboard/src/utils/pages.ts pxPerInch (a deck: 144 px to the inch)",
         "docs/spec/pptx-mapping.md › Decisions (6350 EMU per px)"
       ]

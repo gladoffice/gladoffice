@@ -39,6 +39,7 @@ async function setup() {
   await attachToCurrentDocument();
   viewStore.getState().setTool('edit');
   surface = createPdfAgentSurface();
+  await surface.inspect({});
   await surface.beginRun({ runId: 'run', attachmentIds: [] });
   expect(
     await surface.execute({

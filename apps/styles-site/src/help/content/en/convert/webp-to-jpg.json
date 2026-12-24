@@ -82,8 +82,8 @@
       "src": ["general: WebP and JPEG compression efficiency, Google WebP documentation"]
     },
     {
-      "text": "Metadata in the WebP (EXIF, XMP) is not copied.",
-      "src": ["packages/image-editor/src/codec.ts encode (pixels only)"]
+      "text": "Metadata in the WebP (EXIF, XMP) is copied, but not the colour profile: colours are converted to sRGB.",
+      "src": ["packages/image-editor/src/formats/carry.ts carried"]
     }
   ],
   "sections": [

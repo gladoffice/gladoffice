@@ -477,7 +477,8 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   - `a reference Word wrote on its own line is kept`
   - `joining the paragraphs of a comment over two paragraphs keeps the comment`
   - `deleting the last paragraph of a comment over several keeps the comment`: the range then
-    ends with the last paragraph left of it; the comment goes only with its first paragraph
+    ends with the last paragraph left of it; without its first paragraph its reference stays
+    at its last (docs-review-ui.md)
   - `deleting all but the first paragraph of a comment keeps the comment and its reply there`
   - `deleting every paragraph of a comment writes no marker of it`
   - `a reply to a comment over several paragraphs gets the same range`
@@ -508,6 +509,34 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   - `a new picture is stored under a name made from its bytes, and the same bytes once`
   - `two separate edits that add different pictures take different names and docPr ids`
 
+## What was deleted is gone
+
+What the edit took away is not in the saved file, in no part of it: the last step of a save
+(`packages/docx-engine/src/glad/unreachable.ts`) takes out what this save made unreachable, and
+nothing else. It compares the package as opened with the package as written:
+
+- **Notes and comments** whose last reference or range mark went from the body, headers, footers
+  and notes, with a comment's replies and its entries in `commentsExtended`, `commentsIds` and
+  `commentsExtensible`. An anchor inside a tracked deletion is still an anchor; accepting the
+  deletion takes it away. A comment deleted by itself takes its entries too.
+- **Tasks** (`documenttasks`) of such a comment; the part goes with its last task. The others keep
+  their bytes.
+- **Relationships** their part names no more, in every part and not only the body: pictures, links,
+  charts, 3D models, embedded files, form controls, ink, inserted HTML (`w:altChunk`), headers,
+  footers and printer settings. Styles, theme and the like stay, also where a file gives them the
+  id of a picture that went.
+- **Parts** nothing leads to any more, such as a header's picture or a chart's workbook. The data
+  store (`customXml`) stays, as in Word.
+- **People** (`people.xml`) whose last comment or tracked change went.
+
+What was unreachable when the file was opened stays, and so does what it leads to. Only the bytes
+written change, never the open document, so Undo after a save brings a comment or note back with
+its paragraph, and the next save has it again. A comment or note the caller lists without an anchor
+in the text is not written. Acceptance (`packages/docx-engine/tests/glad/unreachable.test.ts`):
+`a deleted paragraph takes with it`, `what stays`, `the open document is not changed: the next save with
+the paragraph has its comment again`; through the editor and the CLI's save
+(`packages/cli/tests/docx-deleted-content.test.ts`): `a comment follows its paragraph through save and undo`.
+
 ## Fields without a result
 
 Word may keep a field with no result: a MERGEFIELD of a letter that was never merged, a REF
@@ -536,6 +565,23 @@ Tests: `apps/docs/tests/empty-fields.test.ts` (each edit with and without Track 
 series of edits), `own-copy-paste.test.ts` (`Docs copy and paste twice of a
 field without a result makes three, and Undo two again`), `packages/cli/tests/docx-field-guard.test.ts` (`a field without a
 result is in the field list, not in the text`), `packages/docx-engine/tests/merge-field.test.ts`.
+
+## Undo and the file
+
+What is saved follows from the document as it stands: after Undo the file is, part by part, the
+one from before the edit, also when a save lay between, and after Redo the one from after it.
+Nothing of what was undone is in it. For that, what lies outside the body changes only in a step
+of the history: with the edit it belongs to, or as one of its own. The one exception is a built-in
+style's definition, which stays after Undo, as in Word (docs-built-in-styles.md). Acceptance
+(`apps/docs/tests/undo-save.test.ts`):
+
+- `Undo before a save` and `Undo after a save`, each `of <edit>`: a comment, a reply, a footnote,
+  an endnote, a header's text, a text box, a tracked insertion, a content control, a bookmark, a
+  picture, the assistant's comment and footnote, deleted comments, notes and paragraphs, lists
+- `Undo skips no step of the lists, whatever list was made between`
+- `a value set on the first item of a list defined just before is saved with its list`
+- `the file is always the one of that place in the history, whatever was edited, undone, redone and
+saved`: random walks against the files saved at each step
 
 ## Every field written once
 
@@ -604,6 +650,8 @@ Known limits (accepted, 2026-12-07):
   was copied from; the original part is compared as any other.
 - A page number's format switch (`PAGE \* ROMAN`) in a header or footer is not compared.
 - A field pasted twice, side by side, from another document is written as one.
+- An entry dragged, or cut and pasted, to another place within a bibliography parts the
+  bibliography into several fields, as the entry has an id of its own from then on.
 - A tracked deletion of the whole first paragraph, or of the whole result, of a field over several
   paragraphs takes the field's begin along; once accepted, the end is left alone, which Word and
   the reader pass over. One of its last paragraph takes the end along; once accepted outside

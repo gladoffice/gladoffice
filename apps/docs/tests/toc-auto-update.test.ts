@@ -76,46 +76,22 @@ describe('applyTocPageDisplays', () => {
     const { editor } = await openBlankDoc()
     editor.commands.insertContentAt(0, tocLineNode('Preface', '2'))
     const tr = editor.state.tr
-    const changed = applyTocPageDisplays(
-      editor.state.doc,
-      tr,
-      [{ text: 'Preface', level: 1, pos: 0 }],
-      ['iv'],
-    )
-    expect(changed).toBe(true)
+    expect(applyTocPageDisplays(tr, new Map([[0, 1]]), () => 'iv')).toBe(true)
     editor.view.dispatch(tr)
     expect(tocRights(editor)).toEqual(['iv'])
   })
 
-  it('assigns duplicate titles their own pages in document order', async () => {
-    const { editor } = await openBlankDoc()
-    editor.commands.insertContentAt(0, [
-      tocLineNode('Summary', '1'),
-      tocLineNode('Summary', '1'),
-    ] as never)
-    const headings = [
-      { text: 'Summary', level: 1, pos: 0 },
-      { text: 'Summary', level: 1, pos: 10 },
-    ]
-    const tr = editor.state.tr
-    expect(applyTocPageDisplays(editor.state.doc, tr, headings, ['2', '7'])).toBe(true)
-    editor.view.dispatch(tr)
-    expect(tocRights(editor)).toEqual(['2', '7'])
-  })
-
   it('skips unmeasured headings and reports no change when values match', async () => {
     const { editor } = await openBlankDoc()
-    editor.commands.insertContentAt(0, tocLineNode('Chapter', '5'))
+    editor.commands.insertContentAt(0, [
+      tocLineNode('Chapter', '4'),
+      tocLineNode('Chapter', '5'),
+    ] as never)
     const tr = editor.state.tr
-    const changed = applyTocPageDisplays(
-      editor.state.doc,
-      tr,
-      [
-        { text: 'Chapter', level: 1, pos: 0 },
-        { text: 'Chapter', level: 1, pos: 10 },
-      ],
-      [undefined, '5'],
-    )
-    expect(changed).toBe(false)
+    const targets = new Map([
+      [0, 10],
+      [1, 20],
+    ])
+    expect(applyTocPageDisplays(tr, targets, (pos) => (pos === 10 ? undefined : '5'))).toBe(false)
   })
 })

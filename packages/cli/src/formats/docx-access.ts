@@ -517,7 +517,6 @@ export async function insertImage(
     built = { ...frame, widthPx: built.widthPx, heightPx: built.heightPx }
   }
   doc.editor.chain().insertContentAt(at.pos, built.node).run()
-  doc.mods.tools.markDocSeen(doc.editor)
   return {
     output: `Inserted the ${float ? 'floating ' : ''}${picture ? 'picture' : 'image'} (${built.widthPx}x${built.heightPx}px) after block ${at.after}.`,
   }
@@ -592,7 +591,6 @@ export async function replacePicture(
   const attrs = imageActions.replacedPictureAttrs(target.attrs, image, size)
   const { tr } = doc.editor.state
   doc.editor.view.dispatch(pictureTools.setPictureAttrs(tr, target.pos, target.node, attrs))
-  doc.mods.tools.markDocSeen(doc.editor)
   return {
     output: `Updated the picture in block ${op.blockIndex} (now ${attrs.imageWidthPx}x${attrs.imageHeightPx}px).`,
   }

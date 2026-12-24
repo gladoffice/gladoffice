@@ -38,7 +38,7 @@
       "text": "Afbeeldingen met meer dan 4096 pixels aan de langste zijde worden bij het openen verkleind tot 4096."
     },
     {
-      "text": "De EXIF-gegevens van de foto (opnamedatum, camera, locatie) worden niet naar de PNG gekopieerd."
+      "text": "De EXIF-gegevens van de foto (opnamedatum, camera, locatie) worden naar de PNG gekopieerd. Gebruik Bestand › Bulkconversie… voor een PNG zonder die gegevens."
     }
   ],
   "sections": [

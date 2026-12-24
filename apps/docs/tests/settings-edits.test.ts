@@ -12,7 +12,7 @@ it('every Docs setting change is reported as an edit', () => {
   seen(doc, ['FFFFFF', sections], false)
   // the first change makes the document unsaved
   seen(doc, ['FFEEDD', sections], true)
-  expect(report).toHaveBeenCalledTimes(1)
+  expect(report).toHaveBeenCalledExactlyOnceWith('section')
   // later changes while it is already unsaved are edits too
   seen(doc, ['DDEEFF', sections], true)
   seen(doc, ['DDEEFF', [{ pageColor: 'DDEEFF' }]], true)
@@ -22,6 +22,9 @@ it('every Docs setting change is reported as an edit', () => {
   report.mockClear()
   seen(doc, ['DDEEFF', sections], true)
   expect(report).not.toHaveBeenCalled()
+  // back at the saved values the document is clean, but it did change
+  seen(doc, ['FFFFFF', sections], false)
+  expect(report).toHaveBeenCalledExactlyOnceWith('section')
 })
 
 it('a document opened in place of another is not an edit', () => {
