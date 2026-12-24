@@ -9950,7 +9950,9 @@
                           "first",
                           "last",
                           "next",
-                          "previous"
+                          "previous",
+                          "last-viewed",
+                          "end"
                         ],
                         "required": true,
                         "type": "string"
