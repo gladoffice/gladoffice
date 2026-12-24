@@ -16,7 +16,9 @@ import {
   walkMarker,
 } from '../visual-state'
 import {
+  CORNER,
   markerSpan,
+  shownLines,
   anchorMarkers,
   floatDomLayout,
   EditableShapeVisual,
@@ -176,9 +178,10 @@ export function installWorkbookVisuals(
   const disposables: Disposable[] = []
   const frames: InstalledVisualFrame[] = []
   setInstalledVisualFrames(sheetId, frames)
+  const worksheet = workbook.getSheetBySheetId(sheetId)
+  if (!worksheet) return []
+  const shown = shownLines(worksheet)
   for (const visual of file.visuals.filter((candidate) => candidate.sheetId === sheetId)) {
-    const worksheet = workbook.getSheetBySheetId(visual.sheetId)
-    if (!worksheet) continue
     const componentKey = `xlsx-${file.sessionId}-${visual.id}`
     const editable =
       isEditableShape(visual) ||
@@ -205,14 +208,34 @@ export function installWorkbookVisuals(
     // Pixel-exact frame (Excel twoCellAnchor semantics): each marker is a
     // cell plus an EMU offset inside it, so the box runs from the `from`
     // marker to the `to` marker — not across the whole cell range.
-    const { columnWidth, rowHeight, ...at } = anchorMarkers(worksheet, visual.anchor)
+    const { columnWidth, rowHeight, ...at } = anchorMarkers(worksheet, visual.anchor, shown)
     let marginX = at.fromX.offset
     let marginY = at.fromY.offset
     let width = markerSpan(at.fromX, at.toX, columnWidth)
     let height = markerSpan(at.fromY, at.toY, rowHeight)
-    if (visual.anchor.editAs) {
-      if (!keptSizes.has(visual.anchor) && measurable(visual, fromRow, toRow, fromColumn))
-        keptSizes.set(visual.anchor, { width, height })
+    // nothing but hidden lines under it
+    if (width <= 0 && columnWidth(fromColumn) === 0) continue
+    if (height <= 0 && rowHeight(fromRow) === 0) continue
+    const { editAs } = visual.anchor
+    if (editAs) {
+      const fixed = editAs === 'absolute'
+      if (
+        !keptSizes.has(visual.anchor) &&
+        measurable(visual, fixed ? 0 : fromRow, toRow, fromColumn)
+      ) {
+        const left = markerSpan(CORNER, at.fromX, columnWidth)
+        const top = markerSpan(CORNER, at.fromY, rowHeight)
+        keptSizes.set(visual.anchor, { width, height, ...(fixed && { left, top }) })
+      }
+      if (fixed) {
+        ;({ index: fromColumn, offset: marginX } = walkMarker(
+          at.fromX,
+          0,
+          columnWidth,
+          maxColumns - 1,
+        ))
+        ;({ index: fromRow, offset: marginY } = walkMarker(at.fromY, 0, rowHeight, maxRows - 1))
+      }
       toColumn = walkMarker(at.toX, 0, columnWidth, maxColumns - 1).index
       toRow = walkMarker(at.toY, 0, rowHeight, maxRows - 1).index
     }

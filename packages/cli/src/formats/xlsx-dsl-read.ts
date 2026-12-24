@@ -76,7 +76,7 @@ export async function readWorkbookMeta(source: Buffer | EntrySource): Promise<Wo
     const filtered = /\bref="([^"]+)"/.exec(filter ?? '')?.[1]
     states.set(sheet.name, {
       conditionalFormats: (xml.match(/<conditionalFormatting\b/g) ?? []).length,
-      dataValidations: (xml.match(/<dataValidation\b/g) ?? []).length,
+      validated: /dataValidation\b/.test(xml),
       autoFilter: filtered
         ? { range: parseRange(filtered), hasCriteria: /<filterColumn\b/.test(filter!) }
         : null,
@@ -91,8 +91,9 @@ export async function readWorkbookMeta(source: Buffer | EntrySource): Promise<Wo
   const tableNames: string[] = []
   for (const path of (await entries.paths()).filter((f) => /^xl\/tables\/[^/]+\.xml$/.test(f))) {
     const xml = await entries.readText(path)
-    const name = /<table\b[^>]*\b(?:displayName|name)="([^"]+)"/.exec(xml)?.[1]
-    if (name) tableNames.push(unescapeXml(name))
+    const root = /<table\b[^>]*>/.exec(xml)?.[0] ?? ''
+    for (const [, name] of root.matchAll(/\s(?:displayName|name)="([^"]+)"/g))
+      tableNames.push(unescapeXml(name!))
   }
   return {
     activeSheet: sheets[active]?.name ?? sheets[0]?.name ?? null,

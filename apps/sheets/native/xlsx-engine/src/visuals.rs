@@ -1,17 +1,23 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-use crate::source_file::SourceFile as File;
 use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
+use std::io::{BufRead, BufReader, Read};
 use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use base64::Engine;
+use quick_xml::events::Event;
+use quick_xml::{Reader, Writer};
 use roxmltree::{Document, Node};
 use serde::Serialize;
 use zip::ZipArchive;
 
 use crate::SidecarError;
-use crate::xml_util::copy_entry_bounded;
+use crate::glad::memory_files::File;
+use crate::glad::visuals::{ChartDataTable, data_table, picture_part, trendline_flag};
+use crate::types::{ThreadInfo, ThreadReplyInfo};
+use crate::xml_util::{copy_entry_bounded, is_utf8_xml, xml_reader_from_buf};
 
 mod charts;
 mod colors;
@@ -41,18 +47,20 @@ pub struct CellStyle {
     pub bold: bool,
     pub italic: bool,
     pub underline: bool,
+    /// font <u val> beyond single: "double" | "singleAccounting" |
+    /// "doubleAccounting"; absent for single. A bare <u/> reads as single.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub underline_style: Option<String>,
+    pub strikethrough: bool,
+    /// font <vertAlign val>: "superscript" | "subscript"; absent for baseline.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub vert_align: Option<String>,
-    pub strikethrough: bool,
     pub wrap_text: bool,
     /// alignment/@shrinkToFit — Excel scales the font down to fit the column
     /// instead of clipping. Omitted when false to keep payloads small.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub shrink_to_fit: bool,
-    /// alignment/@justifyLastLine — Excel's "Justify distributed" for
-    /// distributed text. Omitted when false.
+    /// alignment/@justifyLastLine: Excel's "Justify distributed".
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub justify_last_line: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -97,6 +105,12 @@ pub struct CellStyle {
     pub border_diagonal: Option<BorderEdge>,
     pub diagonal_up: bool,
     pub diagonal_down: bool,
+    /// protection/@locked — Some(false) only when the xf unlocks the cell.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub locked: Option<bool>,
+    /// protection/@hidden — Some(true) only when the xf hides the formula.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub hidden: Option<bool>,
     /// Table-style dxf inner grid edges (<horizontal>/<vertical>) — consumed
     /// by the custom table palette only, never serialized per cell.
     #[serde(skip)]
@@ -127,8 +141,8 @@ impl CellStyle {
             || self.italic != default.italic
             || self.underline != default.underline
             || self.underline_style != default.underline_style
-            || self.vert_align != default.vert_align
             || self.strikethrough != default.strikethrough
+            || self.vert_align != default.vert_align
             || self.font_color != default.font_color
             || self.horizontal_alignment != default.horizontal_alignment
             || self.vertical_alignment != default.vertical_alignment
@@ -137,6 +151,8 @@ impl CellStyle {
             || self.wrap_text != default.wrap_text
             || self.shrink_to_fit != default.shrink_to_fit
             || self.justify_last_line != default.justify_last_line
+            || self.locked != default.locked
+            || self.hidden != default.hidden
     }
 }
 
@@ -312,6 +328,9 @@ pub struct ShapeRun {
     pub italic: bool,
     #[serde(skip_serializing_if = "is_false")]
     pub underline: bool,
+    /// a:rPr/@u beyond single ("dbl" in DrawingML); absent for single/none.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub underline_style: Option<String>,
     /// Points (a:rPr/@sz / 100).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub size: Option<f64>,
@@ -463,20 +482,9 @@ pub struct ChartMetadata {
     /// c:dLbls/c:txPr//a:defRPr shorthand (Numbers' white inside labels).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub data_label_style: Option<ChartTitleStyle>,
-    /// `c:plotArea/c:dTable`: the data table Excel draws under the plot.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub data_table: Option<ChartDataTable>,
     pub series: Vec<ChartSeries>,
-}
-
-/// `c:dTable` flags; an absent flag is off.
-#[derive(Clone, Debug, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct ChartDataTable {
-    pub horz_border: bool,
-    pub vert_border: bool,
-    pub outline: bool,
-    pub keys: bool,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -492,7 +500,6 @@ pub struct VisualObject {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub chart_path: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    // Images without package media render the remote-picture placeholder.
     pub media_path: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub media_type: Option<String>,
@@ -581,6 +588,15 @@ pub struct VisualObject {
     pub drawing_path: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub drawing_index: Option<usize>,
+    /// xdr:cNvPr/@descr — the object's alt text.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub alt_text: Option<String>,
+    /// twoCellAnchor/@editAs (twoCell when absent); None for other anchor kinds.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub edit_as: Option<String>,
+    /// cNvPr/a:hlinkClick target resolved through the drawing rels.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub hyperlink: Option<String>,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -620,6 +636,7 @@ pub struct MediaResult {
 pub struct SheetVisualSource {
     pub sheet_id: String,
     pub worksheet_path: String,
+    pub(crate) ole_objects: Vec<OleObjectRecord>,
 }
 
 #[derive(Clone)]
@@ -636,9 +653,10 @@ pub(crate) struct FontStyle {
     bold: bool,
     italic: bool,
     underline: bool,
+    /// font <u val> beyond single ("double" et al.); absent for single.
     underline_style: Option<String>,
-    vert_align: Option<String>,
     strikethrough: bool,
+    vert_align: Option<String>,
     color: Option<String>,
     color_theme: Option<usize>,
     color_tint: Option<f64>,
@@ -837,7 +855,6 @@ pub fn read_visual_objects(
     sheets: &[SheetVisualSource],
     colors: &ColorContext,
     formats: &mut SourceFormats,
-    worksheet_metadata: &HashMap<String, crate::browser::SheetRows>,
 ) -> Result<Vec<VisualObject>, SidecarError> {
     // Warm the source-format cache for every chart reference first: the
     // per-lookup fallback reopens a sheet part and streams it from byte zero,
@@ -862,12 +879,7 @@ pub fn read_visual_objects(
     let mut ole_serial = 0usize;
     for sheet in sheets {
         let sheet_relationships = read_relationships(archive, &sheet.worksheet_path)?;
-        let ole_objects = read_ole_objects(
-            archive,
-            &sheet.worksheet_path,
-            &sheet_relationships,
-            worksheet_metadata,
-        )?;
+        let ole_objects = sheet.ole_objects.clone();
         let ole_shape_ids: HashSet<u32> = ole_objects.iter().map(|ole| ole.shape_id).collect();
         let slicer_captions =
             read_slicer_captions(archive, &sheet.worksheet_path, &sheet_relationships);
@@ -971,6 +983,9 @@ pub fn read_visual_objects(
                 // rewrites — so it stays read-only and round-trips untouched.
                 drawing_path: None,
                 drawing_index: None,
+                alt_text: None,
+                edit_as: None,
+                hyperlink: None,
             };
             match slot {
                 Some(at) => visuals[at] = visual,
@@ -1047,21 +1062,14 @@ const EMU_PER_PIXEL: i64 = 9525;
 /// drawing supplies the anchor and preview picture.
 pub(crate) fn read_ole_objects(
     archive: &mut ZipArchive<File>,
+    worksheet_without_cells: &str,
     worksheet_path: &str,
-    sheet_relationships: &HashMap<String, Relationship>,
-    worksheet_metadata: &HashMap<String, crate::browser::SheetRows>,
 ) -> Result<Vec<OleObjectRecord>, SidecarError> {
-    let entry = crate::zip_entry(archive, worksheet_path)?;
-    let metadata = worksheet_metadata.get(entry.name()?.as_ref());
-    drop(entry);
-    let xml = match metadata {
-        Some(metadata) => metadata.prefix.xml.clone() + &metadata.suffix.xml,
-        None => crate::xml_util::read_worksheet_metadata(archive, worksheet_path)?,
-    };
-    if !xml.contains("oleObject") {
+    if !worksheet_without_cells.contains("oleObject") {
         return Ok(Vec::new());
     }
-    let document = parse_document(&xml, worksheet_path)?;
+    let sheet_relationships = read_relationships(archive, worksheet_path)?;
+    let document = parse_document(worksheet_without_cells, worksheet_path)?;
     let mut records: Vec<OleObjectRecord> = Vec::new();
     for node in document
         .descendants()
@@ -1307,8 +1315,6 @@ pub fn read_media(
     let media_type = media_type_for_path(media_path)
         .ok_or_else(|| SidecarError::Workbook("Unsupported embedded image type.".into()))?;
     let mut bytes = Vec::with_capacity(declared as usize);
-    // The cap above reads only the declaration; the copy is what keeps a part
-    // that under-declares from delivering its whole payload.
     copy_entry_bounded(&mut entry, declared, MAX_MEDIA_BYTES, &mut bytes)?;
     Ok(MediaResult {
         media_type: media_type.to_owned(),
@@ -1476,10 +1482,122 @@ pub fn read_pivot_tables(
     Ok(infos)
 }
 
+/// One comment as the reader found it, before it becomes a `CommentInfo`.
+pub struct ReadComment {
+    pub reference: String,
+    pub author: String,
+    pub text: String,
+    pub thread: Option<ThreadInfo>,
+    /// Where the picture this note's shape is showing lives in the package.
+    pub image_media_path: Option<String>,
+}
+
+/// The picture each note is showing, by cell reference.
+///
+/// Excel draws a note's picture onto the note's own VML shape as a picture
+/// fill — `<v:fill type="frame">` carrying the relationship on `o:relid` —
+/// resolved through the VML part's own rels, the same place
+/// `read_header_footer_pictures` looks. A relationship on an `imagedata`
+/// child is the older spelling; WPS writes an empty `imagedata` on every
+/// note, and with no relationship behind it, it matches nothing. A picture
+/// that is in the package but belongs to no note shape is not a note
+/// picture, and a shape whose relationship no longer resolves is skipped
+/// rather than guessed at.
+fn note_picture_paths(
+    archive: &mut ZipArchive<File>,
+    worksheet_path: &str,
+) -> HashMap<String, String> {
+    let mut pictures = HashMap::new();
+    let Ok(relationships) = read_relationships(archive, worksheet_path) else {
+        return pictures;
+    };
+    let Some(vml) = relationships
+        .values()
+        .find(|relationship| relationship.relationship_type.ends_with("/vmlDrawing"))
+    else {
+        return pictures;
+    };
+    let Ok(vml_path) = resolve_part_target(worksheet_path, &vml.target) else {
+        return pictures;
+    };
+    let Ok(media_relationships) = read_relationships(archive, &vml_path) else {
+        return pictures;
+    };
+    let Some(xml) = read_optional_xml(archive, &vml_path).ok().flatten() else {
+        return pictures;
+    };
+    let Ok(document) = Document::parse(&xml) else {
+        return pictures;
+    };
+    for shape in document
+        .descendants()
+        .filter(|node| node.has_tag_name("shape"))
+    {
+        // Only a note shape names the cell it is anchored to.
+        let Some(client) = direct_child(shape, "ClientData") else {
+            continue;
+        };
+        if client.attribute("ObjectType") != Some("Note") {
+            continue;
+        }
+        let (Some(row), Some(column)) = (
+            direct_child(client, "Row").and_then(|node| node.text()),
+            direct_child(client, "Column").and_then(|node| node.text()),
+        ) else {
+            continue;
+        };
+        let (Ok(row), Ok(column)) = (row.trim().parse::<usize>(), column.trim().parse::<usize>())
+        else {
+            continue;
+        };
+        // The fill only carries a picture when it is a frame fill and names
+        // the relationship; the yellow note fill is a plain color2 element.
+        let painted = direct_child(shape, "fill").filter(|fill| {
+            fill.attributes()
+                .any(|attribute| attribute.name() == "type" && attribute.value() == "frame")
+                && fill
+                    .attributes()
+                    .any(|attribute| attribute.name() == "relid" || attribute.name() == "id")
+        });
+        let carrying = painted.or_else(|| direct_child(shape, "imagedata"));
+        // Excel writes o:relid; some producers use r:id instead.
+        let Some(relationship_id) = carrying.and_then(|node| {
+            node.attributes()
+                .find(|attribute| attribute.name() == "relid" || attribute.name() == "id")
+                .map(|attribute| attribute.value().to_owned())
+        }) else {
+            continue;
+        };
+        let Some(media) = media_relationships.get(relationship_id.as_str()) else {
+            continue;
+        };
+        let Ok(media_path) = resolve_part_target(&vml_path, &media.target) else {
+            continue;
+        };
+        if media_type_for_path(&media_path).is_none() {
+            continue;
+        }
+        pictures.insert(format!("{}{}", column_label(column), row + 1), media_path);
+    }
+    pictures
+}
+
+/// Column 0 as `A`, 26 as `AA`.
+fn column_label(mut index: usize) -> String {
+    let mut label = String::new();
+    loop {
+        label.insert(0, char::from(b'A' + (index % 26) as u8));
+        if index < 26 {
+            return label;
+        }
+        index = index / 26 - 1;
+    }
+}
+
 pub fn read_comments(
     archive: &mut ZipArchive<File>,
     worksheet_path: &str,
-) -> Result<Vec<(String, String, String)>, SidecarError> {
+) -> Result<Vec<ReadComment>, SidecarError> {
     let relationships = read_relationships(archive, worksheet_path)?;
     let Some(comments_relationship) = relationships
         .values()
@@ -1490,6 +1608,16 @@ pub fn read_comments(
     let comments_path = resolve_part_target(worksheet_path, &comments_relationship.target)?;
     let Some(xml) = read_optional_xml(archive, &comments_path)? else {
         return Ok(Vec::new());
+    };
+    let threads = match relationships
+        .values()
+        .find(|relationship| relationship.relationship_type.ends_with("/threadedComment"))
+    {
+        Some(relationship) => {
+            let path = resolve_part_target(worksheet_path, &relationship.target)?;
+            read_threaded_comments(archive, &path)?
+        }
+        None => HashMap::new(),
     };
     let document = parse_document(&xml, &comments_path)?;
     let authors = document
@@ -1502,23 +1630,126 @@ pub fn read_comments(
                 .collect::<Vec<_>>()
         })
         .unwrap_or_default();
+    let pictures = note_picture_paths(archive, worksheet_path);
     Ok(document
         .descendants()
         .filter(|node| node.has_tag_name("comment"))
         .filter_map(|comment| {
             let reference = comment.attribute("ref")?.to_owned();
+            let picture = pictures
+                .get(
+                    reference
+                        .split(':')
+                        .next()
+                        .unwrap_or(&reference)
+                        .replace('$', "")
+                        .as_str(),
+                )
+                .cloned();
             let author = comment
                 .attribute("authorId")
                 .and_then(|id| id.parse::<usize>().ok())
                 .and_then(|id| authors.get(id))
                 .cloned()
                 .unwrap_or_default();
-            let text = comment
+            let mut text = comment
                 .descendants()
                 .filter(|node| node.has_tag_name("t"))
                 .filter_map(|node| node.text())
                 .collect::<String>();
-            Some((reference, author, text))
+            crate::normalize_cell_text(&mut text);
+            // the editor and the save know a thread by its note: `tc={id}` and Excel's text
+            let thread = threads.get(&reference).cloned();
+            Some(ReadComment {
+                reference,
+                author,
+                text,
+                thread,
+                image_media_path: picture,
+            })
+        })
+        .collect())
+}
+
+/// Modern (threaded) comments per cell. The legacy comments part only
+/// mirrors them with Excel's "[Threaded comment]" boilerplate, so the thread
+/// part is what the viewer shows. Replies (entries with a parentId) attach
+/// to their cell's root in document order.
+fn read_threaded_comments(
+    archive: &mut ZipArchive<File>,
+    path: &str,
+) -> Result<HashMap<String, ThreadInfo>, SidecarError> {
+    let Some(xml) = read_optional_xml(archive, path)? else {
+        return Ok(HashMap::new());
+    };
+    let persons = read_persons(archive)?;
+    let document = parse_document(&xml, path)?;
+    let mut threads: HashMap<String, ThreadInfo> = HashMap::new();
+    for node in document
+        .descendants()
+        .filter(|node| node.has_tag_name("threadedComment"))
+    {
+        let Some(reference) = node.attribute("ref") else {
+            continue;
+        };
+        let text = node
+            .children()
+            .find(|child| child.has_tag_name("text"))
+            .and_then(|child| child.text())
+            .unwrap_or_default()
+            .to_owned();
+        let person_id = node.attribute("personId").unwrap_or_default().to_owned();
+        let author = persons.get(&person_id).cloned().unwrap_or_default();
+        let id = node.attribute("id").unwrap_or_default().to_owned();
+        let d_t = node.attribute("dT").unwrap_or_default().to_owned();
+        let is_reply = node.attribute("parentId").is_some();
+        match threads.get_mut(reference) {
+            Some(thread) if is_reply => thread.replies.push(ThreadReplyInfo {
+                id,
+                person_id,
+                author,
+                d_t,
+                text,
+            }),
+            Some(_) => {}
+            None => {
+                threads.insert(
+                    reference.to_owned(),
+                    ThreadInfo {
+                        id,
+                        person_id,
+                        author,
+                        d_t,
+                        done: node.attribute("done") == Some("1"),
+                        text,
+                        replies: Vec::new(),
+                    },
+                );
+            }
+        }
+    }
+    Ok(threads)
+}
+
+fn read_persons(archive: &mut ZipArchive<File>) -> Result<HashMap<String, String>, SidecarError> {
+    let path = read_relationships(archive, "xl/workbook.xml")?
+        .values()
+        .find(|relationship| relationship.relationship_type.ends_with("/person"))
+        .map(|relationship| resolve_part_target("xl/workbook.xml", &relationship.target))
+        .transpose()?
+        .unwrap_or_else(|| "xl/persons/person.xml".to_owned());
+    let Some(xml) = read_optional_xml(archive, &path)? else {
+        return Ok(HashMap::new());
+    };
+    let document = parse_document(&xml, &path)?;
+    Ok(document
+        .descendants()
+        .filter(|node| node.has_tag_name("person"))
+        .filter_map(|node| {
+            Some((
+                node.attribute("id")?.to_owned(),
+                node.attribute("displayName")?.to_owned(),
+            ))
         })
         .collect())
 }
@@ -1726,6 +1957,148 @@ pub(crate) fn resolve_part_target(source_path: &str, target: &str) -> Result<Str
     crate::archive::resolve_relationship_target(source_path, target)
 }
 
+/// The worksheet part with its `<sheetData>` subtree left out. Everything
+/// read_ole_objects looks at (`oleObjects`, `legacyDrawing`) sits outside the
+/// cell data, and the cell data is nearly the whole part: reading it into a
+/// String for every sheet on every open kept a copy of a 293 MB sheet resident
+/// in the sidecar (600 MB) for a check that usually finds nothing.
+///
+/// Open reads this once per sheet and hands it to every reader that only
+/// needs what follows the cells (OLE objects, sparklines). Each of them
+/// streaming the part on its own cost one more pass over every cell.
+pub(crate) fn read_worksheet_without_cells(
+    archive: &mut ZipArchive<File>,
+    path: &str,
+    cancelled: &AtomicBool,
+) -> Result<String, SidecarError> {
+    let entry = crate::zip_entry(archive, path)?;
+    // The XML parser can spend seconds inside read_to_end_into. Check for
+    // cancellation on buffer refills so parallel scans can stop promptly.
+    let input = WorksheetScanReader { entry, cancelled };
+    let result = (|| {
+        let mut reader = xml_reader_from_buf(BufReader::with_capacity(64 * 1024, input))?;
+        let mut writer = Writer::new(Vec::new());
+        let mut buffer = Vec::new();
+        let mut skipped = Vec::new();
+        loop {
+            match reader.read_event_into(&mut buffer)? {
+                Event::Eof => break,
+                Event::Start(start) if start.local_name().as_ref() == "sheetData" => {
+                    let end = start.to_end().into_owned();
+                    reader.read_to_end_into(end.name(), &mut skipped)?;
+                    skipped.clear();
+                }
+                Event::Empty(empty) if empty.local_name().as_ref() == "sheetData" => {}
+                event => writer.write_event(event)?,
+            }
+            buffer.clear();
+        }
+        String::from_utf8(writer.into_inner())
+            .map_err(|_| SidecarError::Workbook(format!("{path} is not valid UTF-8.")))
+    })();
+    if cancelled.load(Ordering::Acquire) {
+        Err(SidecarError::cancelled())
+    } else {
+        result
+    }
+}
+
+/// A range edit needs the worksheet's tail, even while the cell index is
+/// still running. Common UTF-8 exports have plain, unprefixed sheetData.
+/// In its cell markup a raw less-than sign is markup, so the exact closing
+/// tag can be found in inflated blocks. Fall back to the XML parser for
+/// comments, CDATA, processing instructions and other unusual forms.
+pub(crate) fn read_worksheet_envelope(
+    archive: &mut ZipArchive<File>,
+    path: &str,
+    cancelled: &AtomicBool,
+) -> Result<String, SidecarError> {
+    {
+        let entry = crate::zip_entry(archive, path)?;
+        let input = WorksheetScanReader { entry, cancelled };
+        let mut input = BufReader::with_capacity(128 * 1024, input);
+        if is_utf8_xml(input.fill_buf()?)
+            && let Some(xml) = try_read_utf8_worksheet_envelope(input)?
+        {
+            return String::from_utf8(xml)
+                .map_err(|_| SidecarError::Workbook(format!("{path} is not valid UTF-8.")));
+        }
+    }
+    read_worksheet_without_cells(archive, path, cancelled)
+}
+
+fn try_read_utf8_worksheet_envelope(input: impl BufRead) -> Result<Option<Vec<u8>>, SidecarError> {
+    let mut reader = Reader::from_reader(input);
+    let mut writer = Writer::new(Vec::new());
+    let mut buffer = Vec::new();
+    loop {
+        match reader.read_event_into(&mut buffer)? {
+            Event::Start(tag) if tag.name().as_ref() == "sheetData" => {
+                return Ok(skim_cell_data(reader.into_inner())?.map(|tail| {
+                    let mut xml = writer.into_inner();
+                    xml.extend(tail);
+                    xml
+                }));
+            }
+            Event::Start(tag) if tag.local_name().as_ref() == "sheetData" => return Ok(None),
+            Event::Empty(tag) if tag.local_name().as_ref() == "sheetData" => {}
+            Event::Eof => return Ok(Some(writer.into_inner())),
+            event => writer.write_event(event)?,
+        }
+        buffer.clear();
+    }
+}
+
+fn skim_cell_data(mut input: impl Read) -> std::io::Result<Option<Vec<u8>>> {
+    use memchr::memmem::Finder;
+    const CLOSE: &[u8] = b"</sheetData>";
+    const OVERLAP: usize = CLOSE.len() - 1;
+    let end = Finder::new(CLOSE);
+    let special = [
+        Finder::new(b"<!"),
+        Finder::new(b"<?"),
+        Finder::new(b"<sheetData"),
+    ];
+    let mut block = vec![0; 128 * 1024 + OVERLAP];
+    let mut carry = 0;
+    loop {
+        let read = input.read(&mut block[carry..])?;
+        if read == 0 {
+            return Ok(None);
+        }
+        let filled = carry + read;
+        let end_at = end.find(&block[..filled]);
+        if special
+            .iter()
+            .any(|tag| tag.find(&block[..end_at.unwrap_or(filled)]).is_some())
+        {
+            return Ok(None);
+        }
+        if let Some(at) = end_at {
+            let mut tail = block[at + CLOSE.len()..filled].to_vec();
+            input.read_to_end(&mut tail)?;
+            return Ok(Some(tail));
+        }
+        carry = filled.min(OVERLAP);
+        block.copy_within(filled - carry..filled, 0);
+    }
+}
+
+struct WorksheetScanReader<'a, R> {
+    entry: R,
+    cancelled: &'a AtomicBool,
+}
+
+impl<R: Read> Read for WorksheetScanReader<'_, R> {
+    fn read(&mut self, buffer: &mut [u8]) -> std::io::Result<usize> {
+        if self.cancelled.load(Ordering::Acquire) {
+            // Interrupted is retried by buffered readers.
+            return Err(std::io::Error::other("Worksheet metadata scan cancelled."));
+        }
+        self.entry.read(buffer)
+    }
+}
+
 fn read_xml(archive: &mut ZipArchive<File>, path: &str) -> Result<String, SidecarError> {
     read_optional_xml(archive, path)?
         .ok_or_else(|| SidecarError::Workbook(format!("Workbook is missing {path}.")))
@@ -1735,10 +2108,10 @@ pub(crate) fn read_optional_xml(
     archive: &mut ZipArchive<File>,
     path: &str,
 ) -> Result<Option<String>, SidecarError> {
-    let Ok(mut entry) = crate::zip_entry(archive, path) else {
+    if crate::zip_entry(archive, path).is_err() {
         return Ok(None);
-    };
-    crate::xml_util::read_part_string(&mut entry).map(Some)
+    }
+    crate::read_zip_string(archive, path).map(Some)
 }
 
 pub(crate) fn parse_document<'a>(xml: &'a str, path: &str) -> Result<Document<'a>, SidecarError> {
@@ -1768,7 +2141,7 @@ fn drawing_name(anchor: Node<'_, '_>) -> Option<String> {
         .map(ToOwned::to_owned)
 }
 
-fn media_type_for_path(path: &str) -> Option<&'static str> {
+pub(crate) fn media_type_for_path(path: &str) -> Option<&'static str> {
     // Some writers name parts after the full content type, leaving its
     // parameters in the extension (`image1.jpeg;charset=iso-8859-1`).
     let extension = Path::new(path)
@@ -1900,7 +2273,7 @@ fn builtin_number_format(id: u32, locale: &str) -> Option<&'static str> {
         // builtins with a leading zero on the hour (09:30, matching
         // LibreOffice's HH:MM mapping) — verified against Excel output,
         // 22 against the prod refs (02:18). 22's date part is the locale short
-        // date like 14's (m/d/yyyy under en-US), not the spec's two-digit year.
+        // date like 14's, not the two-digit year of the specification.
         20 => Some("hh:mm"),
         21 => Some("hh:mm:ss"),
         22 => Some("m/d/yyyy hh:mm"),
@@ -1948,5 +2321,59 @@ fn locale_short_date_format(locale: &str) -> &'static str {
         "de" | "pl" | "ru" => "d.m.yyyy",
         "nl" => "d-m-yyyy",
         _ => "d/m/yyyy",
+    }
+}
+
+#[cfg(test)]
+mod worksheet_without_cells_tests {
+    use super::read_worksheet_without_cells;
+    use crate::glad::memory_files::File;
+    use crate::tests::open_fixture;
+    use std::sync::atomic::AtomicBool;
+    use zip::ZipArchive;
+
+    const CELLS: &str = r#"<sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1"><v>2</v></c></row><row r="2"><c r="A2"><f>B1*2</f><v>4</v></c></row></sheetData>"#;
+
+    fn trimmed(xml: &str) -> String {
+        let (_dir, path) = open_fixture(&[("xl/worksheets/sheet1.xml", xml)]);
+        let mut archive = ZipArchive::new(File::open(&path).unwrap()).unwrap();
+        read_worksheet_without_cells(
+            &mut archive,
+            "xl/worksheets/sheet1.xml",
+            &AtomicBool::new(false),
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn drops_the_cells_and_keeps_the_objects_around_them() {
+        let xml = format!(
+            r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><tabColor rgb="FF00FF00"/></sheetPr><cols><col min="1" max="1" width="12"/></cols>{CELLS}<legacyDrawing r:id="rId2"/><oleObjects><oleObject progId="Word.Document" shapeId="1025" r:id="rId3"/></oleObjects></worksheet>"#
+        );
+        let out = trimmed(&xml);
+        assert!(!out.contains("<row"), "{out}");
+        assert!(!out.contains("<c "), "{out}");
+        assert!(!out.contains("sheetData"), "{out}");
+        assert!(out.contains(r#"<tabColor rgb="FF00FF00"/>"#), "{out}");
+        assert!(out.contains(r#"<legacyDrawing r:id="rId2"/>"#), "{out}");
+        assert!(
+            out.contains(r#"<oleObject progId="Word.Document" shapeId="1025" r:id="rId3"/>"#),
+            "{out}"
+        );
+        assert!(roxmltree::Document::parse(&out).is_ok(), "{out}");
+    }
+
+    #[test]
+    fn handles_a_prefixed_and_an_empty_sheet_data_element() {
+        let prefixed = format!(
+            r#"<x:worksheet xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><x:sheetData><x:row r="1"><x:c r="A1"><x:v>1</x:v></x:c></x:row></x:sheetData><x:pageMargins left="0.7"/></x:worksheet>"#
+        );
+        let out = trimmed(&prefixed);
+        assert!(!out.contains("<x:c "), "{out}");
+        assert!(out.contains(r#"<x:pageMargins left="0.7"/>"#), "{out}");
+        let empty = r#"<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData/><drawing r:id="rId1" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"/></worksheet>"#;
+        let out = trimmed(empty);
+        assert!(out.contains("<drawing"), "{out}");
+        assert!(!out.contains("sheetData"), "{out}");
     }
 }

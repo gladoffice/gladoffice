@@ -177,8 +177,9 @@ test('Sheets first open stays within its Brotli budget', () => {
   )
 })
 
-test('Sheets first open excludes the function catalogue and AI surface', () => {
+test('Sheets first open excludes the function catalogue, the AI surface and opentype.js', () => {
   for (const module of [
+    'node_modules/opentype.js/dist/opentype.mjs',
     'node_modules/@univerjs/sheets-formula/lib/es/locale/en-US.js',
     'apps/sheets/src/renderer/ai/shared-agent.ts',
     'apps/sheets/src/renderer/plan-operations.ts',

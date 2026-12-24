@@ -63,6 +63,7 @@ import { installPastePrivacy } from '../paste-privacy'
 import { installRemoteImageGuard } from '../remote-image'
 import { installFilteredCopyHook } from '../filtered-copy'
 import { installFormulaSafeFormatPaste } from '../style-replay-undo'
+import { keepFileCriteria } from '../filter-panel'
 import { installFilterRangeOutlineSuppression } from '../filter-range-outline'
 import { installFormulaBarAutosize } from '../formula-bar-autosize'
 import { installFormulaDescriptions } from '../formula-descriptions'
@@ -265,6 +266,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   // must precede the first render: the filter render module registers at
   // lifecycle Rendered, and Excel draws no outline around a filtered range
   installFilterRangeOutlineSuppression(runtime)
+  keepFileCriteria(runtime.univer.__getInjector())
   // the grid stays light in a dark interface (shell.md, UI consistency)
   installLightCanvas(runtime)
   loadSnapshotIntoUniver(runtime, initialWorkbook, 'new-workbook', 'Untitled')
@@ -483,7 +485,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   installMenuInputEnter(runtime)
   // Pasting into an anchor-shaped target (rows a multiple, columns
   // narrower than the copy — or vice versa) repeats like Excel.
-  installClipboardAnchorTile(runtime)
+  installClipboardAnchorTile(runtime, lazyWorkbookRef)
   // Row-header double-click autofits every selected row, like Excel.
   const multiRowAutofitDisposable = installMultiRowAutofit(runtime)
   const formatPainterDisposable = installFormatPainter(runtime, (active, turnedOff) => {
