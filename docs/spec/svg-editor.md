@@ -364,7 +364,12 @@ frame onto the page`). Dropping them is no stripping: no notice;
   - CSS (`<style>`, `style=""`, the kept stylesheet): `@keyframes`, `animation` and
     every other rule stay; `@import`, `url(…)` to anything but a fragment or an embedded
     picture, `image-set()`, `expression()`, `behavior` and `-moz-binding` go, CSS escapes
-    read first. A rule the importer consumes (a simple selector) writes onto the elements
+    read first. An `@font-face` keeps an embedded font too (`data:font/…`,
+    `data:application/font-…`, `data:application/x-font-…`), as Excalidraw and the Optimized export
+    with Embed fonts write it (`an embedded font keeps its bytes through an edit and a Save`,
+    `io/svg-import-safety.test.ts`; `svg apply keeps the bytes of an embedded font`, the CLI's
+    `svg.test.ts`). What goes from the kept stylesheet has its own notice, "Parts of the stylesheet
+    that load from outside the file, such as a linked font, were removed." A rule the importer consumes (a simple selector) writes onto the elements
     only the declarations that work as attributes: SVG 2's presentation attributes (but
     `transform-origin`, which pairs with `transform-box`), `mix-blend-mode` (the blend mode)
     and custom properties. Every other declaration (`animation`, `-webkit-animation`,
