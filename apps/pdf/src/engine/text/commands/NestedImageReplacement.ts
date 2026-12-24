@@ -9,7 +9,7 @@ import type { Affine } from '../types';
 import { composeAffine, imageMatrixBounds, invertAffine } from '../model/affine';
 import { readCanonicalPdf, get, set, type Value, type CanonicalPdf } from '../../pdfdoc/compact';
 import { concatBytes, fromLatin1, toLatin1 } from '../pdfdoc/bytes';
-import { withAlloc, readF32 } from '../../pdfium/memory';
+import { heapU8, withAlloc, readF32 } from '../../pdfium/memory';
 import { WITHOUT_SECURITY, writeDocument } from '../../pdfium/write';
 import { decodeFormContent } from '../pdfdoc/formContent';
 import { parseOps, tokenize, type ContentOp } from '../pdfdoc/contentOps';
@@ -276,6 +276,7 @@ function invertChecked(matrix: Affine): Affine {
   if (!Number.isFinite(determinant) || Math.abs(determinant) < 1e-12) fail();
   return invertAffine(matrix);
 }
+
 function replacementPage(
   m: WrappedPdfiumModule,
   pdf: CanonicalPdf,
@@ -430,7 +431,7 @@ function inlineSafeOps(m: WrappedPdfiumModule, content: string, objects: number[
     if (size <= 0 || size > 64 * 1024 * 1024) fail();
     const data = withAlloc(m, size, (pointer) => {
       if (m.FPDFImageObj_GetImageDataRaw(object, pointer, size) !== size) fail();
-      return toLatin1(heap(m).slice(pointer, pointer + size));
+      return toLatin1(heapU8(m).slice(pointer, pointer + size));
     });
     const headerStart = inline.end + offset;
     const id = tokenize(content.slice(headerStart)).find((token) => token.text === 'ID');
@@ -574,7 +575,7 @@ function importReplacement(
     textPage = 0,
     detached = 0;
   try {
-    heap(m).set(bytes, pointer);
+    heapU8(m).set(bytes, pointer);
     source = m.FPDF_LoadMemDocument64(pointer, bytes.length, '');
     if (!source) fail();
     xobject = m.FPDF_NewXObjectFromPage(doc.docPtr, source, 0);
