@@ -391,6 +391,7 @@ export default {
   'toast.openFailed': 'تعذّر فتح هذا الملف.',
   'toast.importLottieFailed': 'تعذّر استيراد ملف Lottie هذا.',
   'toast.placeImageFailed': 'تعذّر إدراج تلك الصورة.',
+  'toast.pressToPaste': 'اضغط {key} للصق',
 
   'io.importedLottieName': 'Lottie مستورد',
 

@@ -2,6 +2,7 @@
 // WebKit fires paste, copy and cut for Ctrl/⌘+V, C and X only with the focus in an editable
 // element; a canvas editor moves the focus to a hidden text area for the key's own event
 // (docs/spec/editors/design-editing.md, Canvas clipboard keys in Safari).
+import { appIpc } from '@gladoffice/platform/desktop-window'
 import { isEditableTarget } from './editable-target'
 import { letterKey } from './letter-key'
 import { inModal } from './modal'
@@ -29,9 +30,17 @@ export function markCopy(
   copied.marked()
 }
 
-/** A menu's Paste: what the system clipboard holds, as a paste event on `target`; false where
- * it may not be read. */
-export async function pasteFromMenu(target: EventTarget): Promise<boolean> {
+/**
+ * A menu's Paste: what the system clipboard holds, as a paste event on `target`. Where it may
+ * not be read, `sayKeys` names the keys, which paste without asking: the editor's own last copy
+ * may be older than what the clipboard holds. The desktop and mobile apps refuse every read, so
+ * there that copy pastes (`pasteOwn`, false without one).
+ */
+export async function pasteFromMenu(
+  target: EventTarget,
+  pasteOwn: () => boolean,
+  sayKeys: () => void,
+): Promise<void> {
   const data: Record<string, string> = {}
   const files: File[] = []
   try {
@@ -42,7 +51,8 @@ export async function pasteFromMenu(target: EventTarget): Promise<boolean> {
         else files.push(new File([blob], 'clipboard', { type }))
       }
   } catch {
-    return false
+    if (!appIpc() || !pasteOwn()) sayKeys()
+    return
   }
   const clipboardData = {
     types: [...Object.keys(data), ...(files.length ? ['Files'] : [])],
@@ -52,7 +62,6 @@ export async function pasteFromMenu(target: EventTarget): Promise<boolean> {
   }
   const event = new Event('paste', { bubbles: true, cancelable: true })
   target.dispatchEvent(Object.assign(event, { clipboardData }))
-  return true
 }
 
 /**

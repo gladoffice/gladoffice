@@ -383,17 +383,21 @@ export async function openWith(tab: Tab, kind: EditorKind, front = false): Promi
  * Home's Open with on a recent file: the file in the chosen editor of its format, which
  * the format opens in from now on; a file already open in a tab reopens in its place.
  */
-export async function openFileWith(file: OfficeFile, kind: EditorKind): Promise<void> {
+export async function openFileWith(
+  file: OfficeFile,
+  kind: EditorKind,
+  options: { background?: boolean } = {},
+): Promise<void> {
   const choice = editorChoiceFor(file.name)
   if (!choice?.editors.includes(kind)) return
   const open = workspace.tabs.find((tab) => tab.file?.id === file.id)
   if (open) {
-    if (open.kind === kind) await openFile(file, { kind })
-    else await openWith(open, kind, true)
+    if (open.kind === kind) await openFile(file, { kind, ...options })
+    else await openWith(open, kind, !options.background)
     return
   }
   rememberEditor(choice, kind)
-  await openFile(file)
+  await openFile(file, options)
 }
 
 /**
@@ -641,6 +645,7 @@ function armLoading(tab: Tab): void {
     tab.failure = true
     tab.saveOnMount = undefined
     tab.failureLimit = false
+    tab.failureInput = false
     tab.failureStack = undefined
     tab.failureMessage = undefined
   }, 15_000)

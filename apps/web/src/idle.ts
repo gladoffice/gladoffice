@@ -38,9 +38,10 @@ export function noteInput(): void {
 /**
  * Count keys and held pointers on `target` (the shell's window, a same-origin editor frame's
  * window) as input. A window that loses focus or goes away ends its held pointers, since
- * their release may never reach it.
+ * their release may never reach it. `touched`: a press or typing, which may have begun an edit the
+ * editor reports only once it ends.
  */
-export function watchInput(target: EventTarget): void {
+export function watchInput(target: EventTarget, touched?: () => void): void {
   const down = new Set<number>()
   const options = { capture: true, passive: true }
   const release = (event: Event) => {
@@ -54,6 +55,8 @@ export function watchInput(target: EventTarget): void {
     holding.delete(down)
     noteInput()
   }
+  if (touched)
+    for (const type of ['pointerdown', 'input']) target.addEventListener(type, touched, options)
   target.addEventListener('keydown', noteInput, options)
   target.addEventListener(
     'pointerdown',

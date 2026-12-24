@@ -7,6 +7,7 @@
   import { isGradient, type GradientPaint, type Project } from '../../model/types'
   import { filterMarkup, filterRegion, hasEffects } from '../../model/effects'
   import { clipShapeOf } from '../../model/clip'
+  import { drawnPaint } from '../../model/geometry'
   import { clipShapeMarkup } from '../../io/svg-serialization'
   import { canvasMarkup } from '../../io/svg-preserve'
   import { drawnMarkers, markerColor, markerMarkup } from '../../model/markers'
@@ -20,9 +21,15 @@
     Object.values(project.nodes).flatMap((node) => {
       const result: Array<{ id: string; paint: GradientPaint }> = []
       if (isGradient(node.fill))
-        result.push({ id: gradientId(node.id, 'fill', idPrefix), paint: node.fill })
+        result.push({
+          id: gradientId(node.id, 'fill', idPrefix),
+          paint: drawnPaint(node, node.fill),
+        })
       if (node.stroke && isGradient(node.stroke.paint))
-        result.push({ id: gradientId(node.id, 'stroke', idPrefix), paint: node.stroke.paint })
+        result.push({
+          id: gradientId(node.id, 'stroke', idPrefix),
+          paint: drawnPaint(node, node.stroke.paint),
+        })
       return result
     }),
   )

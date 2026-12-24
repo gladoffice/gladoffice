@@ -386,8 +386,9 @@ map are carried byte for byte into a file written with the same kind of tags: un
 frames into the new ID3v2.4 tag (an ID3v2.3 frame with its size made synchsafe), unknown
 Vorbis comments into the new comment list (FLAC and Ogg Opus; a FLAC's picture, cue sheet and
 application blocks as before), unknown `LIST INFO` items into the new `LIST INFO`. The reader
-names what it read but cannot carry: an ID3 frame with flags set, an ID3v2.3-only frame, a
-second value of a mapped field. Such tags refuse an encode in place, as unreadable ones do (Save
+names what it read but cannot carry: an ID3 frame with flags set, an ID3v2.3-only frame, an
+ID3v2.3 tag's chapters (`CHAP`, `CTOC`: the frames inside have v2.3 sizes), a second value of a
+mapped field. Such tags refuse an encode in place, as unreadable ones do (Save
 becomes Save As; an Info edit is refused); into another file, or a file with another kind of
 tags, every tag not carried is named in `infoDropped`. An encoder's name (`TSSE`, `ENCODER`,
 `ISFT`) and the ID3 length (`TLEN`), which an edit makes wrong, are left out without a word.

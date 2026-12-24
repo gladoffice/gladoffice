@@ -128,6 +128,12 @@ describe('the text editing box', () => {
       drawn: { left: -25, width: 60, setLength: true },
     })
     expect(measured.font).toMatchObject({ 'font-family': 'serif', 'font-style': 'italic' })
+    // drawn at its source x and y (Source coordinates): the box is in the text's own
+    const placed = { ...text, origin: { x: 5, y: 6 } }
+    expect(measureTextEditBox(element, placed, at(1, 2))).toMatchObject({
+      lineTop: -20,
+      drawn: { left: -30 },
+    })
     // emptied: the line stays, the box takes its own width about the anchor
     run = { x: 0, y: 0, width: 0, height: 0 }
     const empty = measureTextEditBox(element, text, at(1, 2), measured)

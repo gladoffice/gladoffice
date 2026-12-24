@@ -1,10 +1,23 @@
 // SPDX-License-Identifier: Apache-2.0
-import { LocaleService, LocaleType, LogLevel, Univer, UniverInstanceType } from '@univerjs/core'
+import {
+  DOCS_NORMAL_EDITOR_UNIT_ID_KEY,
+  ICommandService,
+  LocaleService,
+  LocaleType,
+  LogLevel,
+  Univer,
+  UniverInstanceType,
+} from '@univerjs/core'
+import { RichTextEditingMutation } from '@univerjs/docs'
+import { IEditorService } from '@univerjs/docs-ui'
 import { UniverFormulaEnginePlugin } from '@univerjs/engine-formula'
 import { UniverSheetsPlugin } from '@univerjs/sheets'
 import { IDescriptionService, UniverSheetsFormulaPlugin } from '@univerjs/sheets-formula'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { ensureFormulaDescriptions } from '../src/renderer/formula-descriptions'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+import {
+  ensureFormulaDescriptions,
+  installFormulaDescriptions,
+} from '../src/renderer/formula-descriptions'
 import { applyUniverLocale } from '../src/renderer/univer-locales'
 import type { UniverRuntime } from '../src/renderer/univer-state'
 
@@ -73,4 +86,64 @@ describe('formula descriptions load on demand and follow every UI language', () 
     if (['th', 'nl', 'ms', 'he', 'hi', 'cs', 'en'].includes(lang))
       expect(info.description).toBe(english)
   })
+})
+
+it("a formula in a rule's field loads the descriptions, a selected cell's does not", async () => {
+  type Listener = (command: { id: string; params: { unitId: string } }) => void
+  let executed: Listener = () => {}
+  let languageChanged = () => {}
+  const refreshed = vi.fn()
+  const load = vi.fn()
+  const editor = {
+    isFocus: () => true,
+    getDocumentData: () => ({ body: { dataStream: '=SU\r\n' } }),
+    getSelectionRanges: () => [],
+    setSelectionRanges: () => {},
+    _input$: { next: refreshed },
+  }
+  const nothing = { dispose: () => {} }
+  const services = new Map<unknown, unknown>([
+    [IEditorService, { getEditor: () => editor, getFocusEditor: () => editor }],
+    [
+      LocaleService,
+      {
+        load,
+        getCurrentLocale: () => LocaleType.FR_FR,
+        setLocale: () => {},
+        localeChanged$: {
+          subscribe: (listener: () => void) => {
+            languageChanged = listener
+            return { unsubscribe: () => {} }
+          },
+        },
+      },
+    ],
+    [
+      ICommandService,
+      {
+        onCommandExecuted: (listener: Listener) => {
+          executed = listener
+          return nothing
+        },
+      },
+    ],
+  ])
+  const runtime = {
+    univer: { __getInjector: () => ({ get: (token: unknown) => services.get(token) }) },
+    univerAPI: { Event: {}, addEvent: () => nothing },
+  } as unknown as UniverRuntime
+  const installed = installFormulaDescriptions(runtime, (message) => expect.fail(message))
+  const change = (unitId: string) =>
+    executed({ id: RichTextEditingMutation.id, params: { unitId } })
+
+  change(DOCS_NORMAL_EDITOR_UNIT_ID_KEY)
+  await vi.dynamicImportSettled()
+  expect(load).not.toHaveBeenCalled()
+  change('rule-field')
+  await vi.waitFor(() => expect(refreshed).toHaveBeenCalledTimes(1))
+  expect(load).toHaveBeenCalledTimes(1)
+  // the list open in the field follows the language
+  languageChanged()
+  expect(refreshed).toHaveBeenCalledTimes(2)
+  installed.dispose()
 })

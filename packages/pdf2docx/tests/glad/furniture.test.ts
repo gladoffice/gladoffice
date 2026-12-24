@@ -1,0 +1,59 @@
+// SPDX-License-Identifier: Apache-2.0
+import { describe, expect, it } from 'vitest'
+import { detectFurniture, type FurniturePage } from '../../src/analyze/furniture'
+import type { PdfChar } from '../../src/ir'
+import { mkText } from '../helpers/chars'
+
+const HEIGHT = 792
+
+function pageOf(index: number, ...lineChars: PdfChar[][]): FurniturePage {
+  return { index, heightPt: HEIGHT, chars: lineChars.flat() }
+}
+
+const header = (text: string) => mkText(text, 72, { y: HEIGHT - 40 }).chars
+const footer = (text: string) => mkText(text, 280, { y: 40 }).chars
+const body = (text: string, y = 400) => mkText(text, 72, { y }).chars
+
+const line = (text: string, y: number) => mkText(text, 72, { y }).chars
+
+describe('detectFurniture: what leaves the page', () => {
+  it('treats a line repeated at the top of both pages of a two-page document as its header', () => {
+    const pages = [0, 1].map((i) => pageOf(i, header('ACME Corp Confidential'), body(`p${i}`)))
+    const { drop, hf } = detectFurniture(pages)
+    expect(drop.every((s) => s.size > 0)).toBe(true)
+    expect(hf).toEqual([expect.objectContaining({ band: 'top', text: 'ACME Corp Confidential' })])
+  })
+
+  it('a two-page letterhead loses only the lines that became the header', () => {
+    const head = [
+      'ACME LTD',
+      '12 High Street',
+      'London N1 1AA',
+      'Tel 020 7946 0000',
+      'VAT 123456789',
+    ]
+    const { drop, hf } = detectFurniture(
+      [0, 1].map((i) =>
+        pageOf(
+          i,
+          ...head.map((text, n) => line(text, HEIGHT - 22 - n * 14)),
+          body(`Receipt ${i + 1}`),
+        ),
+      ),
+    )
+    for (const page of drop) {
+      const dropped = [...page].map((c) => c.text).join('')
+      expect(dropped).toBe(hf.map((h) => h.text).join(''))
+    }
+  })
+
+  it('only numbers that count with the pages are page numbers without a seat', () => {
+    const dropped = (...numbers: string[]) =>
+      detectFurniture(numbers.map((n, i) => pageOf(i, footer(n), body(`Body ${'q'.repeat(i)}`))))
+        .droppedLines
+    expect(dropped('i', 'ii', 'iii', 'iv', '1', '2', '3')).toBe(7)
+    expect(dropped('Page 7 of 20', 'Page 8 of 20', 'Page 9 of 20')).toBe(3)
+    expect(dropped('2024', '2024')).toBe(0)
+    expect(dropped('250', '1200', '40')).toBe(0)
+  })
+})

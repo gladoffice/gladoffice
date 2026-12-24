@@ -63,6 +63,8 @@ export class ConverterUnavailableError extends Error {
  * connection, or the file has a password. The reasons are keys of `open-errors`.
  */
 export class ConvertRefusedError extends Error {
+  /** told, never offered for a bug report (`isInputError`) */
+  readonly input = true
   constructor(
     readonly reason: 'converterOffline' | 'needsPassword',
     options?: ErrorOptions,

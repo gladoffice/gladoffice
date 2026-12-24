@@ -6,7 +6,7 @@
   "type": "module",
   "description": "Metered-inflation zip bomb gate shared by the docx and pptx engines: reject archives whose parts inflate past what they declare, before any caller materialises them",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/glad/index.ts"
   },
   "scripts": {
     "typecheck": "node ../../tools/tsgo.mjs --noEmit",

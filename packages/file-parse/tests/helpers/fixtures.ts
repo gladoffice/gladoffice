@@ -1,10 +1,7 @@
-// SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice.
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import JSZip from 'jszip'
-import { afterAll } from 'vitest'
 
 /** 1x1 red PNG */
 export const TINY_PNG_BASE64 =
@@ -13,10 +10,6 @@ export const TINY_PNG_BASE64 =
 const XML_DECL = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n'
 
 let fixtureDir: string | undefined
-afterAll(() => {
-  if (fixtureDir) rmSync(fixtureDir, { recursive: true, force: true })
-  fixtureDir = undefined
-})
 
 /** write a fixture into a per-run temp dir and return its absolute path */
 export function writeFixture(name: string, contents: string | Uint8Array): string {

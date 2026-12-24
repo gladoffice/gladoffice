@@ -29,6 +29,8 @@ const drawing = Buffer.from(
   </g>
   <text id="rtl" x="310" y="228" direction="rtl" font-family="sans-serif" font-size="18" fill="#ff0000">שלום עולם</text>
   <text id="stretched" x="200" y="200" textLength="100" lengthAdjust="spacingAndGlyphs" font-family="sans-serif" font-size="14" fill="#ff0000">AB</text>
+  <clipPath id="page"><rect width="320" height="240"/></clipPath>
+  <text id="clipped" x="10" y="170" clip-path="url(#page)" font-family="sans-serif" font-size="16" fill="#ff0000">Clipped</text>
 </svg>
 `,
 )
@@ -224,6 +226,7 @@ for (const [zoom, steps] of [
       'grouped',
       'rtl',
       'stretched',
+      'clipped',
     ]
     const report: Record<string, { shown: Edges; layout: Edges }> = {}
     for (const id of ids) {

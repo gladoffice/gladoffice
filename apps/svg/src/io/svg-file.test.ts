@@ -95,12 +95,12 @@ describe('SVG file format', () => {
     const project = createDefaultProject()
     const text = serializeSvgFile(project).replace(
       '"schema": 1,',
-      '"schema": 1,\n  "minor": 2,\n  "futureSetting": true,',
+      '"schema": 1,\n  "minor": 3,\n  "futureSetting": true,',
     )
     const opened = readSvgFile(text, 'future.svg')
     expect(opened).toMatchObject({
       fromMetadata: true,
-      newer: { schema: 1, minor: 2 },
+      newer: { schema: 1, minor: 3 },
       warnings: [],
     })
     expect(opened.project).toEqual(project)

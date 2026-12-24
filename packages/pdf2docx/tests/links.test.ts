@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 /**
- * PDF link annotations → docx hyperlinks (gladoffice#1096): URI actions become
+ * PDF link annotations → docx hyperlinks (genoffice#1096): URI actions become
  * external relationships, in-document GoTo destinations become anchors on a
  * per-page bookmark.
  */
@@ -178,7 +178,6 @@ describe('link annotations', () => {
     const zip = await JSZip.loadAsync(result.docx)
     const xml = await zip.file('word/document.xml')!.async('string')
     expect(xml).toContain('<w:hyperlink w:anchor="_pdfpage2"')
-    // every saved paragraph carries a w14:paraId, so <w:p> may have attributes
     const paras = xml.split(/<w:p[ >]/).filter((p) => p.includes('w:name="_pdfpage2"'))
     expect(paras).toHaveLength(1)
     expect(paras[0]).toContain('<w:pageBreakBefore/>')
