@@ -15,6 +15,10 @@ test("a call that takes the computer's locale is refused", () => {
     'a.name.localeCompare(name(b, 1))',
     "a.localeCompare(\n  b,\n  undefined,\n  { sensitivity: 'base' },\n)",
     '<span>{date.toLocaleDateString()}</span>',
+    'date?.toLocaleDateString?.()',
+    'a.localeCompare(b, null)',
+    'count.toLocaleString(void 0)',
+    'new Intl.NumberFormat([], { style: "percent" })',
   ])
     assert.deepEqual(refused(`\n${line}`), [2], line)
 })
@@ -36,10 +40,16 @@ test('only shipped sources are read', () => {
     'apps/docs/src/a.ts',
     'apps/docs/tests/a.ts',
     'packages/ui/src/b.test.ts',
+    'apps/desktop/electron/d.ts',
+    'apps/styles-site/src/components/E.astro',
     'tools/c.mjs',
   ]
   assert.deepEqual(
     check(files, () => 'a.localeCompare(b)'),
-    ['apps/docs/src/a.ts:1'],
+    [
+      'apps/docs/src/a.ts:1',
+      'apps/desktop/electron/d.ts:1',
+      'apps/styles-site/src/components/E.astro:1',
+    ],
   )
 })

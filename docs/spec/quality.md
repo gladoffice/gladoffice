@@ -1303,12 +1303,14 @@ preview worker, within its gzip budget`.
   orders elsewhere. A date written into a document or an export is `writtenDate`
   (`@gladoffice/platform/region`): the document's language or, without one, the Region,
   always Gregorian with Latin digits. An order that is saved or compared takes `'en'`; a list on
-  screen, the interface language. A time a file keeps without its zone (Word's `w:date`, a ZIP
+  screen, the interface language; a sort of the user's own cells, the Region
+  (editors/spreadsheet.md, Region formats). A time a file keeps without its zone (Word's `w:date`, a ZIP
   entry's date, a calendar event without a zone) goes through `@gladoffice/platform/wall-time`.
   `bun run check:locale-calls` (`tools/check-locale-calls.mjs`, in CI and `test:affected`)
   refuses `toLocaleString`, `toLocaleDateString`, `toLocaleTimeString` and `Intl` formats and
-  collators without a locale, and `localeCompare` without its second argument, in
-  `apps/*/src` and `packages/*/src`. Acceptance, `tools/tests/check-locale-calls.test.mjs`:
+  collators without a locale (`undefined`, `null`, `void 0` and `[]` are none), and
+  `localeCompare` without its second argument, in `apps/*/src`, `packages/*/src` and
+  `apps/desktop/electron`. Acceptance, `tools/tests/check-locale-calls.test.mjs`:
   `a call that takes the computer's locale is refused`,
   `a named locale and the computer's time zone are fine`.
 - **Replacement text.** `.replace(from, to)` with a string `to` expands `$&`, `$'`, `$1` and

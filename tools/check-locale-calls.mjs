@@ -6,7 +6,7 @@
 //   - toLocaleString(), toLocaleDateString() and toLocaleTimeString() without a locale;
 //   - Intl.DateTimeFormat, NumberFormat, Collator, ListFormat, RelativeTimeFormat likewise
 //     (`Intl.DateTimeFormat().resolvedOptions()`, which asks for the time zone, may stay);
-//   - localeCompare() without its second argument, or with undefined there.
+//   - localeCompare() without its second argument, or with undefined, null, void 0 or [] there.
 // A date in a document is `writtenDate` (@gladoffice/platform/region); an order that is saved
 // or compared takes 'en', a list on screen the interface language.
 //   node tools/check-locale-calls.mjs    exit 1 and a list when a call is refused
@@ -17,11 +17,14 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import ts from 'typescript'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
-const SHIPPED = /^(?:apps|packages)\/[^/]+\/src\/.*\.(?:ts|mts|mjs|js|svelte)$/
+const SHIPPED =
+  /^(?:(?:apps|packages)\/[^/]+\/src|apps\/desktop\/electron)\/.*\.(?:ts|mts|mjs|js|svelte|astro)$/
 const SKIP = /\/vendor\/|\.(?:test|spec)\.\w+$|\.d\.m?ts$/
 
 const CALL =
-  /\.(localeCompare|toLocale(?:Date|Time)?String)\s*\(|\bIntl\.(?:DateTimeFormat|NumberFormat|Collator|ListFormat|RelativeTimeFormat)\s*\(/g
+  /\.(localeCompare|toLocale(?:Date|Time)?String)\s*(?:\?\.\s*)?\(|\bIntl\.(?:DateTimeFormat|NumberFormat|Collator|ListFormat|RelativeTimeFormat)\s*\(/g
+
+const UNNAMED = /^(?:undefined|null|void 0|\[\s*\])$/
 
 /** the arguments of the call whose `(` ends at `from`; only the call is parsed, as a Svelte
  *  file has markup around it */
@@ -51,7 +54,7 @@ export function refused(text) {
     const end = match.index + match[0].length
     if (/^\)\s*\.resolvedOptions\(/.test(text.slice(end, end + 40))) continue
     const locale = argumentsAt(text, end)[match[1] === 'localeCompare' ? 1 : 0]
-    if (!locale || locale === 'undefined') out.push(text.slice(0, match.index).split('\n').length)
+    if (!locale || UNNAMED.test(locale)) out.push(text.slice(0, match.index).split('\n').length)
   }
   return out
 }
