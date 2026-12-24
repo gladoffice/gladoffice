@@ -790,7 +790,7 @@ async function readAudio(page: Page, bytes: Buffer) {
   }, bytes.toString('base64'))
 }
 
-test.describe(() => {
+test.describe('without native AAC', () => {
   // the routes that refuse AAC in Workers see each Worker script (helpers/without-native-aac.ts)
   test.use({ serviceWorkers: 'block' })
 
