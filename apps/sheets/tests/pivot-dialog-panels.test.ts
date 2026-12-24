@@ -324,6 +324,9 @@ describe('Undo of a pivot changed in a dialog or a panel', () => {
       await f.runtime.univerAPI.redo()
       await settle()
       expect(look()).toEqual(after)
+      await f.runtime.univerAPI.undo()
+      await settle()
+      expect(look()).toEqual(before)
     },
   )
 })

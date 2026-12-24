@@ -2576,14 +2576,16 @@ deleted with their rows are whole again after Undo`; in
   changes them runs in `inOneStep` (`undo-batch.ts`): the state is read before and after,
   and what differs, value by value, goes to the end of the edit's step, or is the step when
   the grid changed nothing. It is put back after the mutations, so it stands over what they
-  calculate on the way. No edit has a restore of its own. A filter command of the grid's menu
-  is read the same way where it runs (`app/sheet-listeners.ts`). What was not changed is not
-  in the step: a zoom, Show Formulas and Headings are display preferences and no steps, and
+  calculate on the way. The commands of the grid's own menu that change what a filter hides
+  (filter commands, rows and columns: a deleted header row takes the filter off) are read the
+  same way where they run (`app/sheet-listeners.ts`). What was not changed is not in the step: a zoom, Show Formulas and Headings are display preferences and no steps, and
   outlive the Undo of the print setting before them. What loads from the file, or a person
   does, while an assistant's run waits is not read into the run's step by it; a person's own
-  edit in that time shares the step, as its cells do. Links, sparklines, charts and row and
-  column groups keep a step of their own. Acceptance: `undo-steps.test.ts`, which compares
-  the saved file for each edit after Undo, Redo and Undo.
+  edit in that time shares the step, as its cells do. Links, cell protection, sparklines,
+  charts, slicer and timeline panels and row and column groups put themselves back, in the
+  same step. Not right yet: Undo of a row height or column width saves a fixed size where the
+  file had none. Acceptance: `undo-steps.test.ts`, which compares the saved file for each edit
+  after Undo, Redo and Undo, and `pivot-dialog-panels.test.ts`.
 - **Pasted HTML (2026-10-15):** a paste requests nothing from another origin, whatever
   headers the host serves. Univer reads clipboard HTML in an inert document, but its grid
   converter then puts the HTML's `<style>` into the live page to read the rules, and an

@@ -326,6 +326,19 @@ describe('the rows a filter hides', () => {
     expect(await hidden(), 'Filter undone').toEqual(rows(3, 4))
   })
 
+  it('the header row deleted, which takes the filter off: Undo hides the same rows', async () => {
+    f.worksheet.getRange('A6').setValue(65)
+    f.worksheet.deleteRows(0, 1)
+    await settle()
+    expect(await hidden()).toEqual(rows())
+    await undo()
+    expect(await hidden()).toEqual(rows(3, 4))
+    await redo()
+    expect(await hidden()).toEqual(rows())
+    await undo()
+    expect(await hidden()).toEqual(rows(3, 4))
+  })
+
   it('two columns filtered in one step of the assistant: one Undo, one Redo', async () => {
     f.worksheet.getRange('A6').setValue(65)
     await settle()

@@ -17,6 +17,10 @@ vi.mock('../src/renderer/workbook-ops', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../src/renderer/workbook-ops')>()),
   applyAiPivotAdd: vi.fn(),
 }))
+// the stand-in workbook has no history to put a step in
+vi.mock('../src/renderer/undo-batch', () => ({
+  inOneStep: (_runtime: unknown, _state: unknown, edit: () => unknown) => edit(),
+}))
 
 type TestRange = {
   getRow(): number

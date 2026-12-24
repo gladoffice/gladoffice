@@ -34,8 +34,8 @@ import type {
 } from './panel-models'
 import { resolvePivotSource } from './pivot-source'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
-import { beginUndoBatch } from './undo-batch'
-import { attachVisualUndoToLastStep, topUndoElement } from './univer-sync'
+import { inOneStep } from './undo-batch'
+import { pushVisualUndo } from './univer-sync'
 import {
   applyAiPivotAdd,
   applyGrownPivotOutput,
@@ -157,63 +157,16 @@ function adoptPivotOutput(
 /// Recomputes every pivot table on the sheet from fresh source values and
 /// writes the data area back (journaled like manual edits). The layout is
 /// the file's own — drift fails closed inside the engine.
-/**
- * Refreshes every pivot on the sheet as one undo step: the grid writes undo natively,
- * the bookkeeping the save writes (definitions, output bounds, cache refresh) with them.
- */
+/** Refreshes every pivot on the sheet as one undo step. */
 export function refreshPivotTables(ctx: PivotActionContext, sheetId: string): number {
-  return withPivotRefreshUndo(ctx, () => refreshSheetPivots(ctx, sheetId))
+  return pivotStep(ctx, () => refreshSheetPivots(ctx, sheetId))
 }
 
-/**
- * Runs pivot refreshes in one undo batch and attaches to it the restore of the pivot
- * bookkeeping they change (sheets-agent.md, Undo).
- */
-function withPivotRefreshUndo<T>(ctx: PivotActionContext, refresh: () => T): T {
-  const state = ctx.lazyWorkbookRef.current
+/** Runs a pivot edit as one undo step; without a workbook the edit itself says so. */
+function pivotStep<T>(ctx: PivotActionContext, edit: () => T): T {
   const runtime = ctx.univerRef.current
-  if (!state || !runtime) return refresh()
-  const snapshot = () => ({
-    cacheRefresh: new Set(state.editJournal.pivotCacheRefresh),
-    refreshUpdates: new Map(state.editJournal.pivotRefreshUpdates),
-    definitions: new Map(state.pivotDefinitions),
-    sheets: state.file.sheets.map((sheet) => ({
-      ranges: sheet.pivotRanges.map((range) => ({ ...range })),
-      outputs: sheet.pivotTables.map((pivot) => pivot.outputRef),
-    })),
-  })
-  const restore = (to: ReturnType<typeof snapshot>) => () => {
-    const journal = state.editJournal
-    journal.pivotCacheRefresh.clear()
-    for (const path of to.cacheRefresh) journal.pivotCacheRefresh.add(path)
-    journal.pivotRefreshUpdates.clear()
-    for (const [path, update] of to.refreshUpdates) journal.pivotRefreshUpdates.set(path, update)
-    state.pivotDefinitions.clear()
-    for (const [path, definition] of to.definitions) state.pivotDefinitions.set(path, definition)
-    state.file.sheets.forEach((sheet, index) => {
-      const saved = to.sheets[index]
-      if (!saved) return
-      sheet.pivotRanges.forEach((range, at) => Object.assign(range, saved.ranges[at]))
-      sheet.pivotTables.forEach((pivot, at) => {
-        pivot.outputRef = saved.outputs[at] ?? pivot.outputRef
-      })
-    })
-    if (ctx.lazyWorkbookRef.current === state) ctx.setPendingEdits(journalSize(journal))
-  }
-  const before = snapshot()
-  const top = topUndoElement(runtime)
-  const batch = beginUndoBatch(runtime, { userAction: true })
-  let result: T
-  try {
-    result = refresh()
-  } catch (error) {
-    batch.settle()
-    restore(before)()
-    throw error
-  }
-  batch.settle()
-  attachVisualUndoToLastStep(runtime, { undo: restore(before), redo: restore(snapshot()) }, top)
-  return result
+  const state = ctx.lazyWorkbookRef.current
+  return runtime && state ? inOneStep(runtime, state, edit) : edit()
 }
 
 function refreshSheetPivots(ctx: PivotActionContext, sheetId: string): number {
@@ -330,13 +283,15 @@ export function handleCreatePivot(
   const parts = pivotConfigToOpParts(config, pivotFieldOptions(ctx, config.sourceRange))
   if (typeof parts === 'string') return parts
   try {
-    applyAiPivotAdd(runtime, state, {
-      op: 'add_pivot',
-      sheetId,
-      sourceRange: config.sourceRange,
-      targetCell: config.targetCell || 'A1',
-      ...parts,
-    })
+    inOneStep(runtime, state, () =>
+      applyAiPivotAdd(runtime, state, {
+        op: 'add_pivot',
+        sheetId,
+        sourceRange: config.sourceRange,
+        targetCell: config.targetCell || 'A1',
+        ...parts,
+      }),
+    )
     ctx.setPendingEdits(journalSize(state.editJournal))
     ctx.setMessage(t('appPivotCreated', { cell: config.targetCell || 'A1' }))
     return null
@@ -464,24 +419,26 @@ export function handleEditPivotApply(
   const parts = pivotConfigToOpParts(config, context.fields)
   if (typeof parts === 'string') return parts
   try {
-    applyAiPivotAdd(
-      runtime,
-      state,
-      {
-        op: 'add_pivot',
-        sheetId: context.sourceSheetId,
-        ...(context.targetSheetId === context.sourceSheetId
-          ? {}
-          : { targetSheetId: context.targetSheetId }),
-        sourceRange: context.sourceRange,
-        targetCell: config.targetCell,
-        ...parts,
-      },
-      {
-        pivotPath: context.pivotPath,
-        cachePath: context.cachePath,
-        oldBounds: context.oldBounds,
-      },
+    inOneStep(runtime, state, () =>
+      applyAiPivotAdd(
+        runtime,
+        state,
+        {
+          op: 'add_pivot',
+          sheetId: context.sourceSheetId,
+          ...(context.targetSheetId === context.sourceSheetId
+            ? {}
+            : { targetSheetId: context.targetSheetId }),
+          sourceRange: context.sourceRange,
+          targetCell: config.targetCell,
+          ...parts,
+        },
+        {
+          pivotPath: context.pivotPath,
+          cachePath: context.cachePath,
+          oldBounds: context.oldBounds,
+        },
+      ),
     )
     ctx.setPendingEdits(journalSize(state.editJournal))
     ctx.setMessage(t('appPivotLayoutUpdated'))
@@ -544,7 +501,7 @@ export function handleRefreshAllPivots(ctx: PivotActionContext): string | null {
   let count = 0
   try {
     // every pivot of the workbook in one undo step
-    withPivotRefreshUndo(ctx, () => {
+    pivotStep(ctx, () => {
       for (const sheet of pivotSheets) count += refreshSheetPivots(ctx, sheet.id)
     })
   } catch (e) {
@@ -746,6 +703,38 @@ function applySlicerSelection(
   }
 }
 
+/**
+ * A panel's new filter on its pivot, and the panel as it is then (null: taken away), as one
+ * undo step. A filter that cannot be applied changes neither; the user is told why.
+ */
+function filterFromPanel<P extends SlicerUiState | TimelineUiState>(
+  ctx: PivotActionContext,
+  setPanels: (update: (current: readonly P[]) => readonly P[]) => void,
+  panels: readonly P[],
+  panel: P,
+  selected: readonly number[] | null,
+  next: P | null,
+): boolean {
+  const failure = pivotStep(ctx, () => {
+    const refused = applySlicerSelection(ctx, panel, selected)
+    if (refused !== null) return refused
+    // panels made or taken away since are no part of the step: only this one is put back
+    const at = panels.indexOf(panel)
+    const put = (to: P | null) => () =>
+      setPanels((current) => {
+        const others = current.filter((entry) => entry.id !== panel.id)
+        return to ? [...others.slice(0, at), to, ...others.slice(at)] : others
+      })
+    // Select all with all of them selected
+    if (JSON.stringify(next) === JSON.stringify(panel)) return null
+    put(next)()
+    pushVisualUndo(ctx.univerRef.current!, { undo: put(panel), redo: put(next) })
+    return null
+  })
+  if (failure !== null) ctx.setMessage(failure)
+  return failure === null
+}
+
 export function handleSlicerToggle(
   ctx: PivotActionContext,
   slicerId: string,
@@ -760,45 +749,24 @@ export function handleSlicerToggle(
     ctx.setMessage(t('appSlicerKeepOne'))
     return
   }
-  const failure = applySlicerSelection(ctx, slicer, next)
-  if (failure !== null) {
-    ctx.setMessage(failure)
-    return
-  }
-  ctx.setSlicers((current) =>
-    current.map((entry) => (entry.id === slicerId ? { ...entry, selected: next } : entry)),
-  )
-  ctx.setMessage(t('appSlicerApplied', { name: slicer.fieldName }))
+  const panel = { ...slicer, selected: next }
+  if (filterFromPanel(ctx, ctx.setSlicers, ctx.slicers, slicer, next, panel))
+    ctx.setMessage(t('appSlicerApplied', { name: slicer.fieldName }))
 }
 
 export function handleSlicerSelectAll(ctx: PivotActionContext, slicerId: string): void {
   const slicer = ctx.slicers.find((entry) => entry.id === slicerId)
   if (!slicer) return
-  const failure = applySlicerSelection(ctx, slicer, null)
-  if (failure !== null) {
-    ctx.setMessage(failure)
-    return
-  }
-  ctx.setSlicers((current) =>
-    current.map((entry) =>
-      entry.id === slicerId
-        ? { ...entry, selected: entry.members.map((item) => item.member) }
-        : entry,
-    ),
-  )
-  ctx.setMessage(t('appSlicerCleared', { name: slicer.fieldName }))
+  const panel = { ...slicer, selected: slicer.members.map((item) => item.member) }
+  if (filterFromPanel(ctx, ctx.setSlicers, ctx.slicers, slicer, null, panel))
+    ctx.setMessage(t('appSlicerCleared', { name: slicer.fieldName }))
 }
 
 export function handleRemoveSlicer(ctx: PivotActionContext, slicerId: string): void {
   const slicer = ctx.slicers.find((entry) => entry.id === slicerId)
   if (!slicer) return
-  const failure = applySlicerSelection(ctx, slicer, null)
-  if (failure !== null) {
-    ctx.setMessage(failure)
-    return
-  }
-  ctx.setSlicers((current) => current.filter((entry) => entry.id !== slicerId))
-  ctx.setMessage(t('appSlicerRemoved', { name: slicer.fieldName }))
+  if (filterFromPanel(ctx, ctx.setSlicers, ctx.slicers, slicer, null, null))
+    ctx.setMessage(t('appSlicerRemoved', { name: slicer.fieldName }))
 }
 
 /// Insert timeline: like the slicer picker, but only ungrouped fields whose
@@ -876,14 +844,8 @@ export function handleTimelineRange(
     ctx.setMessage(t('appTimelineEmptyRange'))
     return
   }
-  const failure = applySlicerSelection(ctx, timeline, selected)
-  if (failure !== null) {
-    ctx.setMessage(failure)
-    return
-  }
-  ctx.setTimelines((current) =>
-    current.map((entry) => (entry.id === timelineId ? { ...entry, range } : entry)),
-  )
+  const panel = { ...timeline, range }
+  if (!filterFromPanel(ctx, ctx.setTimelines, ctx.timelines, timeline, selected, panel)) return
   ctx.setMessage(
     range === null
       ? t('appTimelineCleared', { name: timeline.fieldName })
@@ -894,11 +856,6 @@ export function handleTimelineRange(
 export function handleRemoveTimeline(ctx: PivotActionContext, timelineId: string): void {
   const timeline = ctx.timelines.find((entry) => entry.id === timelineId)
   if (!timeline) return
-  const failure = applySlicerSelection(ctx, timeline, null)
-  if (failure !== null) {
-    ctx.setMessage(failure)
-    return
-  }
-  ctx.setTimelines((current) => current.filter((entry) => entry.id !== timelineId))
-  ctx.setMessage(t('appTimelineRemoved', { name: timeline.fieldName }))
+  if (filterFromPanel(ctx, ctx.setTimelines, ctx.timelines, timeline, null, null))
+    ctx.setMessage(t('appTimelineRemoved', { name: timeline.fieldName }))
 }

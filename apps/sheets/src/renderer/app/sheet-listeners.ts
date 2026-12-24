@@ -110,8 +110,11 @@ import { netAxisDelta } from '../view-transform'
 // Source sheet id of an in-flight copy-sheet command; the next insert-sheet
 // mutation is that copy and must journal as a duplicate, not a blank add.
 let pendingCopySource: string | undefined
-// Ends the reading of the filter command that runs: the grid's own menu runs it in no batch.
-let endFilterStep: (() => void) | undefined
+// Ends the reading of the command that runs: the grid's own menu runs those that change what a
+// filter hides in no batch (filter commands, and rows or columns, as the header row deleted).
+let endCommandStep: (() => void) | undefined
+const changesFilter = (id: string) =>
+  FILTER_COMMAND_PATTERN.test(id) || STRUCTURAL_EDIT_COMMAND_PATTERN.test(id)
 
 interface JournalListenerDeps {
   readonly runtime: UniverRuntime
@@ -174,9 +177,9 @@ export function installJournalListener(deps: JournalListenerDeps) {
       pendingCopySource = undefined
       return
     }
-    if (endFilterStep && FILTER_COMMAND_PATTERN.test(event.id)) {
-      endFilterStep()
-      endFilterStep = undefined
+    if (endCommandStep && changesFilter(event.id)) {
+      endCommandStep()
+      endCommandStep = undefined
       return
     }
     // an Undo or Redo put state back that no mutation carries
@@ -783,6 +786,7 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
         setMessage(t('appPivotSourceNoStructural'))
         return
       }
+      endCommandStep = watchKeptState(runtime, state)
       return
     }
     if (
@@ -858,7 +862,7 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
         event.cancel = true
         setMessage(t('appTableFilterNoEdit'))
       } else if (FILTER_COMMAND_PATTERN.test(event.id)) {
-        endFilterStep = watchKeptState(runtime, state)
+        endCommandStep = watchKeptState(runtime, state)
       }
       return
     }
