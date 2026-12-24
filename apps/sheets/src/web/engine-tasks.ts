@@ -75,7 +75,7 @@ export const sheetsTasks = {
     options: TextOpenOptions,
   ): Promise<TextOpened | null> {
     const { blankXlsxBuffer, decodeCsvBuffer } =
-      await import('@gladoffice/xlsx-gateway/gateway/csv-import')
+      await import('@gladoffice/xlsx-gateway/glad/csv-import')
     const { regionCsvMarks, regionFormats, useRegionFormats } =
       await import('@gladoffice/sheets-core/region-formats')
     useRegionFormats(options.region)
@@ -124,6 +124,24 @@ export const sheetsTasks = {
       (name) => names.has(name),
     )
     return [root!, ...(wanted.length ? await client.readEntries(bytes, wanted) : [])]
+  },
+  /** The sheets that cannot be duplicated: sheet id → why (glad/sheet-copy.ts in the gateway). */
+  async copyProblems(
+    context: EngineTaskContext,
+    bytes: Uint8Array,
+    sheetNames: [id: string, name: string][],
+    generated: boolean,
+  ): Promise<Map<string, string>> {
+    const { browserEntrySource } = await import('./archive-source')
+    const { sheetCopyProblems } = await import('@gladoffice/xlsx-gateway/glad/sheet-copy')
+    const source = await browserEntrySource(archiveClient(context, generated), bytes)
+    const problems = await sheetCopyProblems(source)
+    return new Map(
+      sheetNames.flatMap(([id, name]) => {
+        const problem = problems.get(name)
+        return problem === undefined ? [] : [[id, problem] as const]
+      }),
+    )
   },
   /** A save request planned and written against the session's archive. */
   async planSave(

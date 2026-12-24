@@ -8,7 +8,7 @@ import { heldBytes } from '../fs'
 import { xlsxWasmPath } from '../resources'
 import { CliError, EXIT } from '../result'
 import { csvToXlsx, sheetNameFromStem } from './csv'
-import type { CsvChoice } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import type { CsvChoice } from '@gladoffice/xlsx-gateway/glad/csv-import'
 
 /**
  * The spreadsheet engine (Calamine reader, IronCalc recalculation) as the

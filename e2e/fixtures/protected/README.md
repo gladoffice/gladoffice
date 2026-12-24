@@ -10,3 +10,5 @@
 
 `excel-own.xlsx` is `fixtures/blank/blank.xlsx` under Excel's own password, `VelvetSweatshop`,
 encrypted by the same code. Used by `apps/docs/tests/protected-file.test.ts`.
+`excel-own-hidden-data.xlsx` is `packages/ooxml-repair/tests/fixtures/hidden-data.xlsx` under the
+same password. Used by `e2e/web/office-hidden-data.spec.ts`.

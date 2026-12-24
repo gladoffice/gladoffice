@@ -74,15 +74,15 @@ describe('applyStructuralOps rows', () => {
     expect(xml).toContain('sqref="A1:A8"')
   })
 
-  it('aborts when a formula references only deleted cells', async () => {
-    expect(() =>
+  it('a reference to deleted cells only becomes #REF!', async () => {
+    expect(
       shiftFormulaText(
         'A5*2',
         SHEET,
         { boundary: 4, delta: -2, deleted: { start: 4, end: 5 } },
         'row',
       ),
-    ).toThrow(StructuralShiftError)
+    ).toBe('#REF!*2')
   })
 
   it('clamps a range formula that straddles the deleted rows', () => {
@@ -251,10 +251,10 @@ describe('cross-sheet reference rewriting', () => {
     expect(shifted).not.toContain('&lt;v&gt;')
   })
 
-  it('fails closed when a qualified reference lands in a deleted range', () => {
-    expect(() =>
+  it('a qualified reference to a deleted range becomes #REF!', () => {
+    expect(
       shiftCrossSheetFormulas(otherSheet, SHEET, [{ kind: 'remove-rows', index: 7, count: 1 }]),
-    ).toThrow(StructuralShiftError)
+    ).toContain('Data!#REF!')
   })
 
   it('shifts defined names', () => {
@@ -797,7 +797,7 @@ describe('structural save integration', () => {
     expect(other).toContain('<f>Data!A8</f>')
   })
 
-  it('still fails closed when a cross-sheet reference is deleted', async () => {
+  it('a cross-sheet reference to deleted cells is saved as #REF!', async () => {
     const zip = await JSZip.loadAsync(await buildStructureFixture())
     zip.file(
       'xl/worksheets/sheet2.xml',
@@ -805,13 +805,14 @@ describe('structural save integration', () => {
       { createFolders: false },
     )
     const buffer = await zip.generateAsync({ type: 'nodebuffer' })
-    await expect(
-      applyCellEditsToXlsx(
-        buffer,
-        [],
-        [{ sheetName: SHEET, ops: [{ kind: 'remove-rows', index: 0, count: 1 }] }],
-      ),
-    ).rejects.toThrow('deleted range')
+    const mutation = await applyCellEditsToXlsx(
+      buffer,
+      [],
+      [{ sheetName: SHEET, ops: [{ kind: 'remove-rows', index: 0, count: 1 }] }],
+    )
+    const saved = await JSZip.loadAsync(mutation.buffer)
+    const other = await saved.file('xl/worksheets/sheet2.xml')?.async('text')
+    expect(other).toContain('<f>Data!#REF!</f>')
   })
 
   const anchoredTable =

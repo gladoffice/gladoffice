@@ -38,6 +38,7 @@ import {
 import { connect, dropAgentLaunch } from './editor'
 import { openFolder } from './open'
 import { currentKind } from '../../renamed-kinds'
+import { fileNameFor } from '../../doc-name'
 import { editorKinds, kindForFile, learnGladKind } from '../../file-kind'
 import { install } from '../install.svelte'
 import { messageForError } from '../error-message'
@@ -701,21 +702,34 @@ const withCopiesLimit = (text: string): string =>
 
 /**
  * A tab restored on its stored file, or seeded when it had none, showing its recovery copy:
- * that copy is never its own file (docs/spec/shell.md, Save state).
+ * that copy is never its own file (docs/spec/shell.md, Save state). One marked `asNew` is no
+ * version of the file: a document of its own, stored so before the old copy goes, in the editor
+ * of its format (Restore).
  */
-function restoredTab(
+export async function restoredTab(
   kind: EditorKind,
   original: OfficeFile | undefined,
   recovery: OfficeFile | undefined,
   saved: SessionTab,
-): Tab {
-  const tab = createTab(kind, (original ?? recovery)!, saved, false)
+  show = false,
+): Promise<Tab> {
+  const old = recovery?.asNew && recovery
+  if (old) {
+    recovery = { ...old, id: crypto.randomUUID(), asNew: undefined }
+    const stored = platform.autosave.put(recovery)
+    // not stored (no room): the old copy stays, and is offered again
+    await stored.then(() => platform.autosave.remove(old.id, old)).catch(() => {})
+    original = undefined
+    kind = kindForFile(old) ?? kind
+    saved = { ...saved, title: fileNameFor(saved.title, old.name, true) }
+  }
+  const tab = createTab(kind, (original ?? recovery)!, saved, show)
   if (!original) {
     tab.seedFromFile()
     tab.seedIsRecovery = true
   }
-  // a file of its own, not only a recovery copy (shell.md, Save as type)
-  else tab.named = true
+  // the name of a file, not only a recovery copy's (shell.md, Save as type)
+  tab.named = !!original || !!old
   if (recovery) restoredFrom(tab, recovery)
   return tab
 }
@@ -739,9 +753,9 @@ function offerRecovery(
     [
       {
         label: () => t('restore'),
-        run: () => {
+        run: async () => {
           for (const { recovery, kind, original } of unclaimed)
-            restoredTab(kind, original, recovery, {
+            await restoredTab(kind, original, recovery, {
               id: crypto.randomUUID(),
               kind,
               fileId: recovery.id,
@@ -815,7 +829,7 @@ export async function restoreSession(startupRoute: string): Promise<void> {
       }
       // a document that was never saved is unsaved work only if the session says so
       const dirty = saved.dirty || (!!original && hasRecoveryChanges(original, recovery))
-      const tab = restoredTab(saved.kind, original, recovery, { ...saved, dirty })
+      const tab = await restoredTab(saved.kind, original, recovery, { ...saved, dirty })
       tab.restoredFrom = saved.restoredFrom
       if (dirty) recovered += 1
     }

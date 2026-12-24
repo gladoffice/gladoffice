@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import { BooleanNumber, ICommandService, WrapStrategy, type ICellData } from '@univerjs/core'
 import { SetRangeValuesMutation, type ISetRangeValuesMutationParams } from '@univerjs/sheets'
 import { afterEach, describe, expect, it } from 'vitest'
-import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/glad/csv-import'
 import {
   createEditJournal,
   recordBulkConstantFill,

@@ -8,7 +8,7 @@ import {
   NonCanonicalPart,
   packagePart,
   relationshipTargets,
-} from '../src/gateway/canonical-xml'
+} from '../src/glad/canonical-xml'
 
 const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
 const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'

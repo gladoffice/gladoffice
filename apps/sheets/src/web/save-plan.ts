@@ -6,7 +6,7 @@ import {
   planCellEditsToXlsx,
   type CellEdit,
   type SheetStructuralOps,
-} from '@gladoffice/xlsx-gateway/gateway/xlsx-core'
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import type { SheetEditPlan } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import { setChartPartPatch } from '@gladoffice/xlsx-gateway/gateway/xlsx-chart'
 import { chartAxesPatch } from '@gladoffice/sheets-core/chart-axes'
@@ -206,6 +206,8 @@ export async function planWorkbookChanges(
     rowFieldIndices: pivot.rowFieldIndices,
     columnFieldIndex: pivot.columnFieldIndex,
     pageFieldIndices: pivot.pageFieldIndices,
+    pageLevelItems: pivot.pageLevelItems,
+    pageItems: pivot.pageItems,
     rowItems: pivot.rowItems,
     rowLevelItems: pivot.rowLevelItems,
     rowLines: pivot.rowLines,

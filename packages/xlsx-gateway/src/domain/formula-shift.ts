@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { MAX_GRID_COLUMNS, MAX_GRID_ROWS } from '../shared/grid-bounds'
 import { columnIndex, columnLabel } from './cell-address'
 import type { StructuralOperation } from './workbook-dsl'
 import {
@@ -7,7 +8,7 @@ import {
   sameSheetName,
   scanSheetRanges,
   type SheetReference,
-} from '../gateway/sheet-references'
+} from '../glad/sheet-references'
 
 /**
  * Rewrites A1-style references in a formula after rows/columns shift, the way
@@ -86,13 +87,11 @@ function clampRefPart(part: RefPart, spec: ShiftSpec, side: 'start' | 'end'): Re
   return spec.axis === 'row' ? { ...part, row: clamped } : { ...part, col: clamped }
 }
 
-// sheet prefix (optional) + first ref + optional ":second ref". Boundaries:
-// not preceded by [A-Za-z0-9_.$] (protects LOG10, names) and the ref itself
-// must not be followed by a letter/digit/( (protects ABC1DEF, functions).
-// Quoted sheet names use Excel '' escaping (Bob''s for Bob's), mirroring the
-// save-path FORMULA_REFERENCE_PATTERN in gateway/xlsx-structure.ts.
+// Match unquoted Unicode sheet names as in the save path (FORMULA_REFERENCE_PATTERN).
+// Guard both ends against matching part of a defined name. Keep column letters
+// explicitly ASCII: /iu would also match the Kelvin sign as K.
 const REF_RE =
-  /(?<![A-Za-z0-9_.$!])(?:(?:'((?:[^']|'')+)'|([A-Za-z0-9_.]+))!)?(\$?)([A-Z]{1,3})(\$?)([0-9]{1,7})(?::(\$?)([A-Z]{1,3})(\$?)([0-9]{1,7}))?(?![A-Za-z0-9(])/gi
+  /(?<![\p{L}\p{N}_.\\$!])(?:(?:'((?:[^']|'')+)'|([\p{L}\p{N}_.]+))!)?(\$?)([A-Za-z]{1,3})(\$?)([0-9]{1,7})(?::(\$?)([A-Za-z]{1,3})(\$?)([0-9]{1,7}))?(?![\p{L}\p{N}_.\\(!])/gu
 
 // Split a formula into the parts REF_RE may rewrite and the parts it must not
 // touch: string literals, and a structured reference's bracketed contents.
@@ -101,7 +100,14 @@ const REF_RE =
 // must `[[#Headers],[Q1]]`. ONE capturing group around the whole alternation, so
 // every protected run lands at an odd index of a split and the existing
 // `index % 2` guard covers both kinds. One level of nesting covers [[...],[...]].
-const REWRITE_SKIP_RE = /((?:"(?:[^"]|"")*")|(?:\[(?:[^\][]|\[[^\][]*\])*\]))/
+// A table may omit its name inside the table (e.g. [@Q1]). Keep an
+// external workbook prefix with its sheet name so the qualifier stays intact.
+const REWRITE_SKIP_RE =
+  /("(?:[^"]|"")*"|(?<!['\\])\[(?:'.|[^\][']|\[(?:'.|[^\]['])*\])*\](?![\p{L}\p{N}_.]))/su
+
+export function splitFormulaForRewrite(formula: string): string[] {
+  return formula.split(REWRITE_SKIP_RE)
+}
 
 export interface FormulaShiftResult {
   readonly formula: string
@@ -114,10 +120,6 @@ export interface FormulaShiftResult {
  *        on the sheet the structural op targets (bare refs are rewritten)
  * @param opSheetName name of the op's target sheet (matches explicit prefixes)
  */
-/// Excel grid bounds — copy/fill references pushed past them become #REF!.
-const MAX_GRID_ROWS = 1_048_576
-const MAX_GRID_COLUMNS = 16_384
-
 function offsetRefPart(part: RefPart, rowDelta: number, columnDelta: number): RefPart | null {
   const row = part.rowAbs === '$' ? part.row : part.row + rowDelta
   const col = part.colAbs === '$' ? part.col : part.col + columnDelta
@@ -130,12 +132,12 @@ function offsetRefPart(part: RefPart, rowDelta: number, columnDelta: number): Re
 // The `:` in the lookbehind stops the second column of one span (or the end
 // cell of B2:D4) from starting a new match. Quoted names use '' escaping like REF_RE.
 const COLUMN_SPAN_RE =
-  /(?<![A-Za-z0-9_.$!:])(?:(?:'((?:[^']|'')+)'|([A-Za-z0-9_.]+))!)?(\$?)([A-Z]{1,3}):(\$?)([A-Z]{1,3})(?![A-Za-z0-9($!:])/gi
+  /(?<![\p{L}\p{N}_.\\$!:])(?:(?:'((?:[^']|'')+)'|([\p{L}\p{N}_.]+))!)?(\$?)([A-Za-z]{1,3}):(\$?)([A-Za-z]{1,3})(?![\p{L}\p{N}_.\\($!:])/gu
 
 // Whole-row spans (2:4) — the row-axis mirror of COLUMN_SPAN_RE, same
 // lookbehind and '' sheet-name escaping.
 const ROW_SPAN_RE =
-  /(?<![A-Za-z0-9_.$!:])(?:(?:'((?:[^']|'')+)'|([A-Za-z0-9_.]+))!)?(\$?)([0-9]{1,7}):(\$?)([0-9]{1,7})(?![A-Za-z0-9($!:])/g
+  /(?<![\p{L}\p{N}_.\\$!:])(?:(?:'((?:[^']|'')+)'|([\p{L}\p{N}_.]+))!)?(\$?)([0-9]{1,7}):(\$?)([0-9]{1,7})(?![\p{L}\p{N}_.\\($!:])/gu
 
 /**
  * Rewrites A1-style references for COPY/FILL semantics (Excel's fill handle):
@@ -147,7 +149,7 @@ const ROW_SPAN_RE =
  */
 export function offsetFormulaRefs(formula: string, rowDelta: number, columnDelta: number): string {
   if (rowDelta === 0 && columnDelta === 0) return formula
-  const segments = formula.split(REWRITE_SKIP_RE)
+  const segments = splitFormulaForRewrite(formula)
   const rewritten = segments.map((segment, index) => {
     if (index % 2 === 1) return segment
     let out = segment.replace(

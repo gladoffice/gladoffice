@@ -1,0 +1,369 @@
+// SPDX-License-Identifier: Apache-2.0
+// The parts a save reads and writes: their text in the spelling the engine's patterns take,
+// and which part is which, by relationship and never by file name (docs/spec/editors/spreadsheet.md,
+// Canonical parts).
+import {
+  addOverride,
+  addRelationship,
+  officeRelationshipKind,
+  readOverrides,
+  withoutSpans,
+} from '@gladoffice/ooxml-repair/opc'
+import { relsPathFor, resolveRelTarget } from '../gateway/xlsx-drawing-add'
+import type { EntrySource } from '../gateway/xlsx-gateway'
+import { normalizeOoxmlPartPrefix } from '../gateway/xlsx-namespace'
+import {
+  nextFreeRelationshipId,
+  parseRelationships,
+  parseSheetElements,
+  partPathForRels,
+  SheetEditError,
+  tableDisplayName,
+  type ParsedRelationship,
+  type SheetElement,
+} from '../gateway/xlsx-sheets'
+import { canonicalKind, canonicalPart, NonCanonicalPart, packagePart } from './canonical-xml'
+import {
+  FormulaResultsError,
+  STORED_TWICE,
+  workbookParts,
+  type WorkbookParts,
+} from './workbook-parts'
+import { PartNames, removePartOverrides } from './xlsx-part-names'
+
+/** `strict` false: a save that writes no values, which reads a part the canonical reader refuses. */
+export type WorkbookReader = Pick<EntrySource, 'readText' | 'paths'> & { readonly strict?: boolean }
+/** The package editor of xlsx-gateway.ts, as far as our code beside it uses it */
+export interface SavePackage extends WorkbookReader {
+  has(path: string): Promise<boolean>
+  canPatch(path: string): Promise<boolean>
+  containsText(path: string, needle: string): Promise<boolean>
+  write(path: string, content: string): void
+  remove(path: string): void
+}
+
+/**
+ * GladOffice: a part as the save planner reads it. A worksheet in the canonical spelling;
+ * the workbook and relationships parts canonical where they can be, else as the
+ * namespace-aware writers take them (packagePart): with a comment or processing
+ * instruction exactly as written, with only prefixes or defined names inside
+ * mc:AlternateContent through the upstream prefix normalization; any other part through
+ * that normalization. A part the canonical reader refuses goes through that normalization
+ * too: the planner writes it as the writers always have, and only the values pass, which
+ * runs when the save writes values, refuses it (docs/spec/editors/spreadsheet.md,
+ * Canonical parts).
+ */
+export function savedPartText(raw: string, path: string, strict: boolean): string {
+  try {
+    const kind = canonicalKind(raw, path)
+    if (kind === 'worksheet') return canonicalPart(raw, path)
+    if (kind === undefined) return normalizeOoxmlPartPrefix(raw)
+    const { text, kept } = packagePart(raw, path)
+    return kept === 'markup' ? raw : kept === 'spelling' ? normalizeOoxmlPartPrefix(raw) : text
+  } catch (error) {
+    if (!strict && error instanceof NonCanonicalPart) return normalizeOoxmlPartPrefix(raw)
+    throw error
+  }
+}
+
+/// Part names compare without letter case (Open Packaging Conventions): a plan never
+/// adds a part whose name differs from another part's only in case.
+export function assertNoCaseCollisions(paths: readonly string[], added: ReadonlySet<string>): void {
+  if (added.size === 0) return
+  const spellings = new Map<string, Set<string>>()
+  for (const path of paths) {
+    const key = path.toLowerCase()
+    spellings.set(key, (spellings.get(key) ?? new Set()).add(path))
+  }
+  for (const path of added) {
+    const other = [...(spellings.get(path.toLowerCase()) ?? [])].find((name) => name !== path)
+    if (other !== undefined)
+      throw new Error(
+        `The workbook has a part named ${other}, so ${path} cannot be added: part names ignore letter case.`,
+      )
+  }
+}
+
+/// GladOffice: each new part is sheet{k}.xml with the smallest k whose name, letter case
+/// ignored, no entry of the package has, neither the part nor its relationships part (the
+/// parts a save removes are still there); no number in another part's name is read
+/// (Codex reviews 14 to 16)
+export function newSheetPaths(paths: readonly string[], count: number): string[] {
+  const taken = new Set(paths.map((path) => path.replace(/^\//, '').toLowerCase()))
+  const partPaths: string[] = []
+  for (let k = 1; partPaths.length < count; k++) {
+    const path = `xl/worksheets/sheet${k}.xml`
+    if (!taken.has(path) && !taken.has(`xl/worksheets/_rels/sheet${k}.xml.rels`))
+      partPaths.push(path)
+  }
+  return partPaths
+}
+
+/// A part too large to read whole is scanned for the name in any letter case, in text
+/// and attributes; a quoted name doubles its apostrophes, so the longest piece without
+/// one is what the scan looks for. A hit means the part cannot be rewritten safely.
+export async function mayReferenceSheet(
+  pkg: SavePackage,
+  path: string,
+  sheetName: string,
+): Promise<boolean> {
+  const needle = sheetName
+    .split("'")
+    .reduce((longest, piece) => (piece.length > longest.length ? piece : longest), '')
+  return needle === '' || (await pkg.containsText(path, needle))
+}
+
+interface WorkbookTarget {
+  readonly id: string | undefined
+  readonly type: string
+  /// the part as the package stores it (part names ignore letter case)
+  readonly path: string
+  /// the relationship's span in the workbook relationships part
+  readonly start: number
+  readonly end: number
+}
+interface WorkbookIndex {
+  readonly workbookXml: string
+  readonly relsXml: string
+  readonly sheets: ReadonlyMap<string, SheetElement>
+  readonly targets: readonly WorkbookTarget[]
+  readonly byId: ReadonlyMap<string, ParsedRelationship>
+  readonly names: PartNames
+}
+const workbookIndexes = new WeakMap<WorkbookReader, WorkbookIndex>()
+const parsedRelationships = new WeakMap<
+  WorkbookReader,
+  Map<string, { readonly text: string; readonly rels: ParsedRelationship[] }>
+>()
+
+/// The tables a worksheet's relationships name (stored part → table name), wherever and in
+/// whatever capitals the table parts are stored.
+export async function tablesOnSheet(
+  pkg: SavePackage,
+  worksheetPath: string | undefined,
+): Promise<Map<string, string>> {
+  const out = new Map<string, string>()
+  if (worksheetPath === undefined) return out
+  const names = new PartNames(await pkg.paths())
+  const relsPath = names.find(relsPathFor(worksheetPath))
+  if (relsPath === undefined) return out
+  for (const rel of await relationshipsOf(pkg, relsPath)) {
+    if (rel.external || officeRelationshipKind(rel.type) !== 'table') continue
+    const part = names.target(worksheetPath, rel.target)
+    const name = part === undefined ? undefined : tableDisplayName(await pkg.readText(part))
+    if (part !== undefined && name !== undefined) out.set(part, name)
+  }
+  return out
+}
+
+/// A relationships part's relationships, parsed once per reader while its text is unchanged
+/// (a save reads the workbook's for every lookup, chart discovery and the removal scans).
+export async function relationshipsOf(
+  reader: WorkbookReader,
+  path: string,
+): Promise<ParsedRelationship[]> {
+  const text = await reader.readText(path)
+  let byPath = parsedRelationships.get(reader)
+  if (!byPath) parsedRelationships.set(reader, (byPath = new Map()))
+  const cached = byPath.get(path)
+  if (cached?.text === text) return cached.rels
+  const rels = parseRelationships(text)
+  byPath.set(path, { text, rels })
+  return rels
+}
+
+/// The workbook's sheets and relationships, parsed once per reader while neither part's
+/// text changes (one save reads them for every sheet it touches).
+export async function workbookIndex(reader: WorkbookReader): Promise<WorkbookIndex> {
+  const workbookXml = await reader.readText('xl/workbook.xml')
+  const relsXml = await reader.readText('xl/_rels/workbook.xml.rels')
+  const cached = workbookIndexes.get(reader)
+  if (cached?.workbookXml === workbookXml && cached.relsXml === relsXml) return cached
+  const names = new PartNames(await reader.paths())
+  const rels = await relationshipsOf(reader, 'xl/_rels/workbook.xml.rels')
+  const targets: WorkbookTarget[] = []
+  for (const rel of rels) {
+    if (rel.external) continue
+    let path = names.target('xl/workbook.xml', rel.target)
+    try {
+      // a target no entry has keeps its decoded name (a dangling chain still goes)
+      path ??= resolveRelTarget('xl/workbook.xml', rel.target)
+    } catch {
+      // an unusable target names no part
+    }
+    if (path !== undefined)
+      targets.push({ id: rel.id, type: rel.type, path, start: rel.start, end: rel.end })
+  }
+  const index: WorkbookIndex = {
+    workbookXml,
+    relsXml,
+    sheets: new Map(parseSheetElements(workbookXml).map((sheet) => [sheet.name, sheet])),
+    targets,
+    byId: new Map(rels.flatMap((rel) => (rel.id === undefined ? [] : [[rel.id, rel]]))),
+    names,
+  }
+  workbookIndexes.set(reader, index)
+  return index
+}
+
+/// Every worksheet part the workbook's worksheet relationships name, as stored.
+export async function worksheetPartPaths(reader: WorkbookReader): Promise<Set<string>> {
+  const { targets } = await workbookIndex(reader)
+  return new Set(
+    targets
+      .filter((rel) => officeRelationshipKind(rel.type) === 'worksheet')
+      .map((rel) => rel.path),
+  )
+}
+
+/// Every part a relationship of Office's `kind` names from any relationships part, as stored.
+export async function partsNamedBy(pkg: SavePackage, kind: string): Promise<Set<string>> {
+  const paths = await pkg.paths()
+  const names = new PartNames(paths)
+  const named = new Set<string>()
+  for (const relsPath of paths) {
+    if (!/(^|\/)_rels\/[^/]*\.rels$/i.test(relsPath)) continue
+    const owner = names.find(partPathForRels(relsPath)) ?? partPathForRels(relsPath)
+    for (const rel of await relationshipsOf(pkg, relsPath)) {
+      if (rel.external || officeRelationshipKind(rel.type) !== kind) continue
+      const path = names.target(owner, rel.target)
+      if (path !== undefined) named.add(path)
+    }
+  }
+  return named
+}
+
+/// The calculation chain's relationship type, transitional and strict.
+const CALC_CHAIN_TYPES = new Set([
+  'http://schemas.openxmlformats.org/officeDocument/2006/relationships/calcChain',
+  'http://purl.oclc.org/ooxml/officeDocument/relationships/calcChain',
+])
+
+/// Drops the calculation chain: the part the workbook's calcChain relationship names (any
+/// path, any letter case), with its content-type override and relationship. Only that
+/// relationship type names the chain, never a file name, and a part another workbook
+/// relationship also names (a worksheet stored under that name) is never the chain.
+export async function dropCalcChain(pkg: SavePackage, touched: Set<string>) {
+  const { targets } = await workbookIndex(pkg)
+  const isChain = (type: string) => CALC_CHAIN_TYPES.has(type)
+  const otherTargets = new Set(targets.filter((rel) => !isChain(rel.type)).map((rel) => rel.path))
+  const chains = targets.filter((rel) => isChain(rel.type) && !otherTargets.has(rel.path))
+  // nothing to drop: no content-types read (that part may be too large to materialise)
+  if (chains.length === 0) return
+  // exactly the entries the relationships resolved to: a part stored under the same name in
+  // other capitals is another part and stays
+  const wanted = new Set(chains.map((rel) => rel.path))
+  const contentTypesPath = '[Content_Types].xml'
+  const contentTypes = await pkg.readText(contentTypesPath)
+  const paths = await pkg.paths()
+  for (const path of wanted) if (await pkg.has(path)) pkg.remove(path)
+  const strippedTypes = removePartOverrides(contentTypes, wanted, paths)
+  if (strippedTypes !== contentTypes) {
+    pkg.write(contentTypesPath, strippedTypes)
+    touched.add(contentTypesPath)
+  }
+  // removed by the spans the index read them at (the same text): no second parse
+  const workbookRelsPath = 'xl/_rels/workbook.xml.rels'
+  const workbookRels = await pkg.readText(workbookRelsPath)
+  const strippedRels = withoutSpans(workbookRels, chains)
+  if (strippedRels !== workbookRels) {
+    pkg.write(workbookRelsPath, strippedRels)
+    touched.add(workbookRelsPath)
+  }
+}
+
+// GladOffice: the one lookup every save path uses (workbook-parts.ts): the <sheet>'s id in
+// the Office relationships namespace, a relationship of exactly a sheet type, through the
+// canonical reader (Codex reviews 11 and 12). Built once per state of the workbook and its
+// relationships, not once per sheet (Codex review 13).
+const resolvedParts = new WeakMap<
+  object,
+  { workbook: string; relationships: string; parts: Promise<WorkbookParts> }
+>()
+export async function savedParts(reader: WorkbookReader): Promise<WorkbookParts> {
+  // the memo's key; workbookParts itself finds both by the package's relationships
+  const workbook = await reader.readText('xl/workbook.xml').catch(() => '')
+  const relationships = await reader.readText('xl/_rels/workbook.xml.rels').catch(() => '')
+  const known = resolvedParts.get(reader)
+  if (known && known.workbook === workbook && known.relationships === relationships)
+    return known.parts
+  const parts = plannedParts(reader)
+  resolvedParts.set(reader, { workbook, relationships, parts })
+  return parts
+}
+
+/**
+ * The parts as the save resolves them; where the strict resolver refuses the package's
+ * relationships, as a read resolves them (the workbook at xl/workbook.xml), so a save that
+ * writes no values goes through as the writers always took it and the values pass refuses
+ * the rest. A part stored twice in different letter case refuses every save.
+ */
+export async function plannedParts(reader: WorkbookReader) {
+  try {
+    return await workbookParts(reader)
+  } catch (error) {
+    if (reader.strict !== false) throw error
+    const ambiguous = error instanceof FormulaResultsError && error.why === STORED_TWICE
+    if (ambiguous || !(error instanceof NonCanonicalPart || error instanceof FormulaResultsError))
+      throw error
+    return workbookParts(reader, { read: true })
+  }
+}
+
+/**
+ * A sheet's part for an edit: a worksheet, or a refusal naming the sheet; a chart, dialog
+ * or macro sheet is edited by no write path (Codex review 14). `any` is for the removal of
+ * a sheet, which takes every kind.
+ */
+export async function resolveWorksheetPath(
+  reader: WorkbookReader,
+  sheetName: string,
+  kind: 'worksheet' | 'any' = 'worksheet',
+): Promise<string> {
+  const parts = await savedParts(reader)
+  const part = parts.sheets.get(sheetName)
+  if (part === undefined) throw new Error(`Sheet "${sheetName}" was not found in workbook.xml.`)
+  const tab = parts.kinds.get(sheetName)
+  if (kind === 'worksheet' && tab !== 'worksheet')
+    throw new SheetEditError(
+      tab === 'chartsheet'
+        ? `"${sheetName}" is a chart sheet; its cells cannot be edited.`
+        : `"${sheetName}" is a dialog or macro sheet; its cells cannot be edited or duplicated.`,
+    )
+  return part
+}
+
+/// A part the workbook relationship of Office's `kind` names, added with that relationship
+/// (unless one is there) and its override (unless the part has one), each written by span.
+export async function addWorkbookPart(
+  pkg: SavePackage,
+  touchedEntries: Set<string>,
+  kind: string,
+  target: string,
+  contentType: string,
+): Promise<void> {
+  const relationshipsPath = 'xl/_rels/workbook.xml.rels'
+  const relationships = await pkg.readText(relationshipsPath)
+  const rels = await relationshipsOf(pkg, relationshipsPath)
+  if (!rels.some((rel) => officeRelationshipKind(rel.type) === kind)) {
+    pkg.write(
+      relationshipsPath,
+      addRelationship(relationships, {
+        id: nextFreeRelationshipId(relationships),
+        type: `http://schemas.openxmlformats.org/officeDocument/2006/relationships/${kind}`,
+        target,
+      }),
+    )
+    touchedEntries.add(relationshipsPath)
+  }
+
+  const contentTypesPath = '[Content_Types].xml'
+  const contentTypes = await pkg.readText(contentTypesPath)
+  const partName = `xl/${target}`.toLowerCase()
+  if (
+    !readOverrides(contentTypes).some((override) => override.partName.toLowerCase() === partName)
+  ) {
+    pkg.write(contentTypesPath, addOverride(contentTypes, `xl/${target}`, contentType))
+    touchedEntries.add(contentTypesPath)
+  }
+}

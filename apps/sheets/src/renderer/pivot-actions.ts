@@ -19,7 +19,12 @@ import {
 import type { WorkbookFile, WorkbookPivotDefinition } from '../shared/desktop-api'
 import { journalSize, recordPivotCacheRefresh, recordPivotRefreshUpdate } from './edit-journal'
 import { t, type StringKey } from './i18n/locale'
-import type { OoXmlPivotConfig, PivotEditSeed, PivotField } from './dialog-models'
+import {
+  isPivotShowOption,
+  type OoXmlPivotConfig,
+  type PivotEditSeed,
+  type PivotField,
+} from './dialog-models'
 import type {
   PivotFieldPicker,
   PivotFilterKind,
@@ -391,7 +396,8 @@ export function pivotEditTarget(
       (field) => field.grouping !== undefined || field.formula !== undefined,
     ) ||
     definition.filters.length > 0 ||
-    definition.pageFields.length > 0
+    definition.pageFields.length > 0 ||
+    definition.dataFields.some(({ showDataAs }) => !isPivotShowOption(showDataAs))
   ) {
     return { refusal: 'appPivotEditHasFeatures' }
   }
@@ -438,7 +444,7 @@ export function pivotEditTarget(
         values: definition.dataFields.map((dataField) => ({
           fieldIndex: dataField.field,
           agg: dataField.subtotal as 'sum' | 'count' | 'average' | 'max' | 'min',
-          ...(dataField.showDataAs !== undefined ? { showDataAs: dataField.showDataAs } : {}),
+          ...(isPivotShowOption(dataField.showDataAs) ? { showDataAs: dataField.showDataAs } : {}),
           ...(dataField.numFmt !== undefined ? { numFmt: dataField.numFmt } : {}),
         })),
         targetCell: `${columnLabel(bounds.startColumn)}${bounds.startRow + 1}`,

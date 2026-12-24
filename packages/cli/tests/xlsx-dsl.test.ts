@@ -133,6 +133,25 @@ describe('gladoffice sheet apply --ops (workbook DSL)', () => {
     expect(guide.stdout).not.toContain('sourceSheetId')
   })
 
+  it('moves a block to another place and empties its old cells', async () => {
+    const dir = tempDir()
+    const out = await book(dir, [
+      ['a', 1],
+      ['b', 2],
+    ])
+    const ops = join(dir, 'move.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([{ op: 'moveRange', sheet: 'table', source: 'A1:B2', target: 'D4' }]),
+    )
+    expect((await run(['sheet', 'apply', out, '--ops', ops])).code).toBe(0)
+    const sheet = await cells(out, 'xl/worksheets/sheet1.xml')
+    expect(sheet.get('D4')).toEqual({ value: 'a' })
+    expect(sheet.get('E5')).toEqual({ value: 2 })
+    expect(sheet.get('A1')?.value ?? null).toBeNull()
+    expect(sheet.get('B2')?.value ?? null).toBeNull()
+  })
+
   it('pastes transposed and refuses Paste Special formats headless', async () => {
     const dir = tempDir()
     const out = await book(dir, [

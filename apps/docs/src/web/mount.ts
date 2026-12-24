@@ -721,6 +721,11 @@ export async function mountEditor(
         flushSync(() => window.dispatchEvent(new Event('ai-docs-commit-tables')))
         const receipt = controller.captureSaveReceipt()
         onSnapshot?.()
+        if (purpose === 'recovery' && receipt) {
+          const { textRecoveryCopy } = await import('./capture-as')
+          const copy = await textRecoveryCopy(captureAsMount, markdown, onSnapshot)
+          if (copy) return copy
+        }
         const capture = await markdown.serialize()
         if (!capture.ok || !receipt) {
           if (!capture.ok) reportFormat(capture.diagnostics)

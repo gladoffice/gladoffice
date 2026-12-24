@@ -7,7 +7,7 @@ import {
   moveReferences,
   type MovedBlock,
   type RangeMove,
-} from '@gladoffice/xlsx-gateway/gateway/xlsx-move-range'
+} from '@gladoffice/xlsx-gateway/glad/xlsx-move-range'
 import type { StructuralJournalOp } from './edit-journal'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 import { editChartRefs } from './workbook-ops'

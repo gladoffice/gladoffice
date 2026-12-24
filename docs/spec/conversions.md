@@ -63,7 +63,7 @@ only that. `@gladoffice/platform/text-legacy` has the full `decodeText`, `encode
 encoding loads it with a dynamic `import()` only when a file is not UTF-8 or UTF-16 with a
 BOM, or a save is in a legacy encoding: Code & Text's mount and Save, Docs' Markdown, text
 and HTML sessions, and the unknown-file text step. Sheets' CSV import
-(`packages/xlsx-gateway/src/gateway/csv-import.ts`) imports it statically: it is already
+(`packages/xlsx-gateway/src/glad/csv-import.ts`) imports it statically: it is already
 loaded only when a CSV is opened or imported, never in Sheets' first open. Outside the
 unknown-file routing, the shell's own text checks (`kindForFile` for a textual MIME type,
 Save As's own-extension rule) take UTF-8 and UTF-16 with a BOM only.
@@ -95,11 +95,9 @@ Save As's own-extension rule) take UTF-8 and UTF-16 with a BOM only.
   occurs by chance, so a UTF-8 file cut inside a character stays UTF-8. Central European,
   Cyrillic and Greek code pages are not offered: such a file opens as Western, which keeps every
   byte, sign and column, never as East Asian text. A text of two or three characters can still
-  be read wrong. Sheets' CSV import calls the same function; the duplicate is deleted
-  (`apps/sheets/src/shared/csv-charset.ts` and the scorer in
-  `packages/xlsx-gateway/src/gateway/csv-import.ts`, an engine file already marked
-  `Modified by GladOffice.`; when the gateway cannot import the platform package without
-  a cycle, it keeps a thin copy and the reason is recorded here). As built: there is no
+  be read wrong. Sheets' CSV import calls the same function
+  (`packages/xlsx-gateway/src/glad/csv-import.ts`); the scorer in the engine's own
+  `gateway/csv-import.ts` is upstream's and nothing of ours calls it. As built: there is no
   cycle; the gateway imports `@gladoffice/platform/text-legacy` (a subpath with no browser-only
   code, so the CLI bundles it too) and `decodeCsvBuffer` is a thin wrapper that still
   decodes bytes the reader calls binary, with the best-scoring encoding.
@@ -136,9 +134,11 @@ Code & Text (`apps/code`):
   (coordinator decision, 2026-12-07: a file is never rewritten in another encoding unasked):
   the save fails with "Not saved: some characters do not exist in {encoding}. Choose another
   encoding under Save with encoding." (`notInEncoding`), the status line shows the same, and
-  the tab stays unsaved. A background recovery capture is declined meanwhile (retried later,
-  never shown as an error): a UTF-8 recovery copy would let a restored tab save over the file
-  in another encoding.
+  the tab stays unsaved. The recovery copy is in UTF-8 meanwhile (quality.md, Recovery copies)
+  and names both encodings in its type
+  (`text/plain;x-save-encoding=utf-8;x-chosen-encoding=windows-1252`): the restored tab keeps
+  the chosen encoding, so its Save still writes that or nothing, and its first Save asks where
+  (`saveAsFirst`), so the file is never rewritten in another encoding unasked.
 - A capture written in an encoding other than UTF-8 (a recovery copy or a saved file) names
   it in its type (`text/plain;x-save-encoding=gb18030`); a tab restored from it after a
   reload reads it in that encoding and keeps it as the save encoding, so the next Save does
@@ -191,6 +191,7 @@ Acceptance (`apps/code/tests/encoding.test.ts`):
 - `the outline goes to a heading's own line in a mixed file` (`apps/code/tests/chrome.test.ts`)
 - `an unedited file is saved byte for byte`
 - `a recovery copy keeps the chosen save encoding after a reload`
+- `text the chosen encoding cannot hold is in a UTF-8 recovery copy, which keeps the choice`
 - `a file's own charset parameter is not a save encoding the user chose`
 
 Acceptance (`apps/sheets/tests/csv-import.test.ts`, existing tests keep passing):

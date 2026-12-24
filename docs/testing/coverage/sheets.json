@@ -1001,7 +1001,7 @@
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
       "tests": [
         "apps/sheets/tests/ribbon-loaded-structure.test.ts › delete-col-here removes the active column, journals it and undoes",
-        "apps/sheets/tests/ribbon-loaded-structure.test.ts › delete-col-here refuses a column a formula depends on entirely"
+        "apps/sheets/tests/ribbon-loaded-structure.test.ts › delete-col-here deletes a column a formula reads, and Undo brings the formula back"
       ],
       "status": "covered"
     },
@@ -1058,7 +1058,6 @@
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
       "tests": [
-        "apps/sheets/tests/table-row-delete-precheck.test.ts › actually removes",
         "apps/sheets/tests/editor-ops-objects.test.ts › $op changes table bounds columns and cells in the live sheet and save",
         "apps/sheets/tests/editor-ops-objects.test.ts › $op undo restores table bounds columns and cells"
       ],
@@ -2308,6 +2307,15 @@
       "status": "covered"
     },
     {
+      "id": "op.move_range",
+      "surface": "ai-op",
+      "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
+      "tests": [
+        "packages/cli/tests/xlsx-dsl.test.ts › moves a block to another place and empties its old cells"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.move_sheet",
       "surface": "ai-op",
       "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
@@ -3297,7 +3305,7 @@
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
       "tests": [
         "apps/sheets/tests/ribbon-loaded-structure.test.ts › delete-col-here removes the active column, journals it and undoes",
-        "apps/sheets/tests/ribbon-loaded-structure.test.ts › delete-col-here refuses a column a formula depends on entirely"
+        "apps/sheets/tests/ribbon-loaded-structure.test.ts › delete-col-here deletes a column a formula reads, and Undo brings the formula back"
       ],
       "status": "covered"
     },

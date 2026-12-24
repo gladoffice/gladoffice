@@ -3,9 +3,7 @@
 // document… in Docs, Sheets and Slides lists what the next save would carry; Remove reopens
 // the tab on the cleaned file, unsaved. Chromium.
 import { expect, test, type Page } from '@playwright/test'
-import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { decryptDocx } from '../../packages/docs-core/src/docx-crypto'
 import {
   chooseFileCommand,
   editor,
@@ -88,11 +86,8 @@ test('Sheets inspects and removes hidden data', async ({ page }) => {
 
 test("Sheets inspects a workbook under Excel's own password, and again after Remove", async ({
   page,
-}, testInfo) => {
-  const own = readFileSync(join(repoRoot, 'e2e/fixtures/protected/excel-own.xlsx'))
-  const { encrypt } = await decryptDocx(new Uint8Array(own), 'VelvetSweatshop')
-  const file = testInfo.outputPath('hidden-data.xlsx')
-  writeFileSync(file, await encrypt(new Uint8Array(readFileSync(fixture('xlsx')))))
+}) => {
+  const file = join(repoRoot, 'e2e/fixtures/protected/excel-own-hidden-data.xlsx')
   await inspectAndRemove(page, 'sheets', 'xlsx', 'comments', file)
 })
 
