@@ -610,6 +610,8 @@ export default {
   'quickSign.visualHint': 'Thao tác này đặt một dấu hiển thị vào trường. Nó không ký số cho PDF.',
   'forms.signatureHint': 'Kéo để đặt trường chữ ký trống; ký bằng Bảo vệ ▸ Ký.',
   'forms.name': 'Tên',
+  'forms.nameTaken': 'Đã có một trường khác tên là “{name}”. Hãy chọn tên khác.',
+  'forms.nameDot': 'Tên trường không được chứa dấu chấm.',
   'forms.tooltip': 'Chú giải công cụ',
   'forms.tooltipSigned':
     'PDF này đã được ký số. Thay đổi chú giải công cụ của trường sẽ làm mất hiệu lực các chữ ký của nó, nên chú giải công cụ không được thay đổi.',

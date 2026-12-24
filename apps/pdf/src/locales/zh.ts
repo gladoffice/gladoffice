@@ -593,6 +593,8 @@ export default {
   'quickSign.visualHint': '这会在表单域中放置一个可视标记，不会对PDF进行数字签名。',
   'forms.signatureHint': '拖动以放置空白签名域；请通过“保护 ▸ 签名”为其签名。',
   'forms.name': '名称',
+  'forms.nameTaken': '已有另一个字段名为“{name}”。请换一个名称。',
+  'forms.nameDot': '字段名称不能包含点号。',
   'forms.tooltip': '提示文字',
   'forms.tooltipSigned':
     '此PDF已进行数字签名。更改域的提示文字会使其签名失效，因此未更改提示文字。',

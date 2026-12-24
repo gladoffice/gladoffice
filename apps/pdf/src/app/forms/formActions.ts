@@ -8,9 +8,12 @@ import {
   FIELD,
   freeSignatureName,
   readFields,
+  renamedTo,
   resetFields,
   setFieldValue,
+  typedValue,
   updateField,
+  type FieldInput,
   type FieldPatch,
   type FieldSpec,
   type FieldType,
@@ -209,7 +212,7 @@ async function recalculate(doc: PdfDocument): Promise<ScriptOutcome | null> {
 async function applyFieldValue(
   pageIndex: number,
   index: number,
-  value: string | boolean | string[],
+  value: FieldInput,
   guard: DocumentOpGuard,
 ): Promise<boolean> {
   const captured = documentStore.getState();
@@ -246,9 +249,10 @@ async function applyFieldValue(
       const target = readFields(doc, pageIndex).find((item) => item.index === index);
       if (!target || target.name !== field.name || target.type !== field.type || target.readOnly)
         throw new DocumentOpCancelled();
-      if (!captured.formScripts) setFieldValue(doc, pageIndex, index, value);
+      const typed = typedValue(doc, pageIndex, index, value);
+      if (!captured.formScripts) setFieldValue(doc, pageIndex, index, typed);
       else {
-        outcome = await commitFieldValue(doc, pageIndex, index, value, getFormScriptRunner());
+        outcome = await commitFieldValue(doc, pageIndex, index, typed, getFormScriptRunner());
         if (!outcome.accepted) throw new DocumentOpCancelled();
       }
     },
@@ -304,13 +308,18 @@ export const formActions = {
     patch: FieldPatch,
     guard: DocumentOpGuard = {},
   ): Promise<boolean> {
-    return commitTyped(() => {
-      if (patch.name !== undefined) {
-        const sel = formStore.getState().selected;
-        if (sel && sel.pageIndex === pageIndex && sel.index === index)
-          formStore.getState().select({ ...sel, name: patch.name });
-      }
-      return runDocumentOp(
+    return commitTyped(async () => {
+      const { selected: sel, select } = formStore.getState();
+      const { doc } = documentStore.getState();
+      let name: string | undefined;
+      if (doc && patch.name && sel?.pageIndex === pageIndex && sel.index === index)
+        try {
+          ({ name } = renamedTo(doc, pageIndex, index, patch.name));
+        } catch {
+          // the operation refuses the name with its sentence
+        }
+      if (name) select({ ...sel!, name });
+      const ok = await runDocumentOp(
         `field: ${onPages([pageIndex])}, ${JSON.stringify(patch)}`,
         (doc) => {
           // A tooltip edit rewrites the file, which would invalidate its signatures.
@@ -320,12 +329,14 @@ export const formActions = {
         },
         { ...guard, typing: true },
       );
+      if (!ok && name && formStore.getState().selected?.name === name) select(sel);
+      return ok;
     });
   },
   setValue(
     pageIndex: number,
     index: number,
-    value: string | boolean | string[],
+    value: FieldInput,
     guard: DocumentOpGuard = {},
   ): Promise<boolean> {
     return commitTyped(() => applyFieldValue(pageIndex, index, value, guard));

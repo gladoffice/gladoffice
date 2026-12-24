@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Convert tab actions: PDF to images, text and Office files, image extraction, OCR. */
+import { isPlatformCancellation } from '@gladoffice/platform/errors';
+import { untilAborted } from '@gladoffice/platform/worker-task';
 import { showToast } from '@gladoffice/ui/toast-bus';
 import { zipSync } from 'fflate';
 import {
@@ -68,7 +70,7 @@ async function withBusy<T>(label: string, fn: () => Promise<T>): Promise<T | nul
   try {
     return await fn();
   } catch (e) {
-    if (e instanceof DOMException && e.name === 'AbortError') return null;
+    if (isPlatformCancellation(e)) return null;
     ui.showError(t('dialogs.error.title'), errorMessage(e));
     return null;
   } finally {
@@ -125,10 +127,10 @@ export const convertActions = {
     const result = await withCancellableBusy('toOffice', async (options) => {
       // Loaded on first use: the converter and its worker, and the OCR language map, stay out
       // of the editor's first download.
-      const [{ pdfToOffice }, { ocrLanguagesFor }] = await Promise.all([
-        import('@/engine/convert/office'),
-        import('@gladoffice/i18n/ocr-languages'),
-      ]);
+      const [{ pdfToOffice }, { ocrLanguagesFor }] = await untilAborted(
+        Promise.all([import('@/engine/convert/office'), import('@gladoffice/i18n/ocr-languages')]),
+        options.signal,
+      );
       return pdfToOffice(bytes, target, {
         ...options,
         onProgress: (page, total) => {
@@ -297,19 +299,25 @@ export const convertActions = {
     const ok = await runDocumentOp(
       `ocr: ${onPages(opts.pages)}`,
       async (doc) => {
+        // Cancel ends the download, and every Tesseract worker mid-page (native-compute.md,
+        // Multi-core OCR)
+        const cancel = new AbortController();
+        uiStore.getState().setBusyCancel(() => cancel.abort(new DocumentOpCancelled()));
         // Loaded on first use, with tesseract.js.
         const [{ ocrPages, createOcrRenderer, workerOcrRenderer }, { browserOcrAssets }] =
-          await Promise.all([import('@/engine/ocr'), import('@gladoffice/ocr/browser-assets')]);
+          await untilAborted(
+            Promise.all([import('@/engine/ocr'), import('@gladoffice/ocr/browser-assets')]),
+            cancel.signal,
+          );
         // the warm PDFium worker renders: its copy of the open document when that is the
         // document as stored (OCR only adds invisible text, after each page is drawn)
         const shared = await openDocumentWorker();
         const renderer = shared?.slot
           ? workerOcrRenderer(shared.worker, shared.slot)
           : await createOcrRenderer(doc, shared?.worker);
-        // Cancel ends every Tesseract worker mid-page (native-compute.md, Multi-core OCR)
-        const cancel = new AbortController();
-        uiStore.getState().setBusyCancel(() => cancel.abort(new DocumentOpCancelled()));
         try {
+          // ocrPages hears only a Cancel that comes after it starts
+          cancel.signal.throwIfAborted();
           result = await ocrPages(doc, opts.pages, {
             renderer,
             signal: cancel.signal,

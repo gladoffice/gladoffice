@@ -137,10 +137,10 @@ save. They join the form the file already has: its `/Fields`, its calculation or
 and, where a name is free, its `/DR`; the other form's `/DA` and `/Q` go on the added fields. A
 comment's pop-up names its comment in the new file. The added PDF stays open until the document
 closes, since PDFium's copies of its annotations refer to it; one whose pages have no
-annotations (scans, plain pages) is closed at once, so combining many of them holds none. In a
-protected document (its strings are encrypted for their own object) the added widgets stay
-without their parent fields. A signed document is saved as an incremental update, which cannot
-take fields in, so the added form is flattened first: its answers show as fixed text. All
+annotations (scans, plain pages) is closed at once, so combining many of them holds none. A
+signed document is saved as an incremental update, which cannot take fields in, and the strings of
+a protected one are encrypted for their own object, so there the added form is flattened first: its
+answers show as fixed text, not as boxes that no longer take any (protected: 2026-12-24). All
 added files are served by one rewrite of the output.
 
 - `PDF merge keeps fields with a parent and comments with pop-ups of the added file`

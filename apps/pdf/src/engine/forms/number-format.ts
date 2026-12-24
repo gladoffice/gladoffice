@@ -10,6 +10,18 @@ const CALL =
 /** The thousands and decimal marks of each separator style. */
 const MARKS = [',.', ' .', '.,', ' ,', "'."] as const;
 
+/** A format script that writes 1.234,56 or 1234,56, also among other code. */
+export const DECIMAL_COMMA = /AF(?:Number|Percent)_Format\s*\(\s*\d+\s*,\s*[23]\b/;
+
+/**
+ * What a person who types `value` into a field with the format `script` means: with a decimal comma
+ * 1.500 is 1500, though a calculated result written so is one and a half. 0.500 groups nothing.
+ */
+export const typedNumber = (value: string, script: string): string =>
+  DECIMAL_COMMA.test(script)
+    ? value.replace(/^([^\d.,]*[1-9]\d{0,2})\.(\d{3}[^\d.,]*)$/, '$1$2')
+    : value;
+
 /** `value` as the format `script` shows it; `value` itself when either is anything else. */
 export function formattedNumber(value: string, script: string): string {
   const call = CALL.exec(script);

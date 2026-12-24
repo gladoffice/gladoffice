@@ -610,6 +610,8 @@ export default {
     '필드에 시각적 표시를 배치합니다. PDF에 디지털 서명을 적용하지는 않습니다.',
   'forms.signatureHint': '끌어서 빈 서명 필드를 배치합니다. 서명하려면 보호 ▸ 서명을 사용하세요.',
   'forms.name': '이름',
+  'forms.nameTaken': '“{name}”(이)라는 다른 필드가 이미 있습니다. 다른 이름을 선택하세요.',
+  'forms.nameDot': '필드 이름에는 마침표를 사용할 수 없습니다.',
   'forms.tooltip': '풍선 도움말',
   'forms.tooltipSigned':
     '이 PDF는 디지털 서명되어 있습니다. 필드의 풍선 도움말을 변경하면 서명이 무효화되므로 풍선 도움말을 변경하지 않았습니다.',

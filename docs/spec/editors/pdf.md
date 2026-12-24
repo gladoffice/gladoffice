@@ -55,7 +55,9 @@ language download in a browser, never in the desktop app`
   connection) is added all the same, in a font without outlines that only says which
   characters it stands for (`src/engine/ocr/glyphless.ts`), so it is found and copied,
   and Cancel (the busy overlay's, or the AI run's stop) ends every
-  worker at once. Acceptance: `OCR keeps one Tesseract worker between runs and lets it go when
+  worker at once. The overlay's Cancel also works while the code of OCR or of PDF to Word, Excel or
+  PowerPoint still downloads (`Cancel ends … at once while its code downloads`,
+  `tests/app/convert-cancel-load.test.ts`). Acceptance: `OCR keeps one Tesseract worker between runs and lets it go when
 idle`, `OCR recognises pages on several workers and adds the text in page order`,
   `OCR keeps the other pages when one page fails`, `OCR adds text in scripts the fallback fonts
 lack, and a page that cannot be written fails alone`, `cancelling OCR ends every worker`,
@@ -308,7 +310,11 @@ copy and closing stops the worker` (`tests/app/page-mirror.test.ts`).
   Digits that are no one amount (12.05.2024, 3 x 4, an amount in brackets) leave the total empty
   rather than count as 0. Other viewers differ (from the date PDF.js takes 12.05; in MuPDF neither
   text gives a total), and what Acrobat does with either has not been checked. A lone full stop is always decimal, as
-  calculated results are written with one
+  calculated results are written with one; but 1.500 typed into a text field whose format has a
+  decimal comma, by a person, the assistant or the command line, is stored as 1500, as its format
+  writes it (0.500, and a value left as it was, stay; a JSON number of `pdf_fields_set` is stored
+  as given; 1.500,- is 1500 in every field; 2026-12-24; `a full stop typed before three
+digits groups thousands in a field with a decimal comma`, `apps/pdf/tests/app/typed-number.test.ts`)
   (`a decimal comma counts as one, and a comma that groups thousands does not`, `an
 amount is read with its currency, percent sign, spaces, apostrophes and minus`, `event.value is a
 number in a field whose format has a decimal comma`, `reads the decimal comma from the format of a

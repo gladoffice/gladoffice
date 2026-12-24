@@ -618,6 +618,8 @@ export default {
   'forms.signatureHint':
     'Seret untuk menempatkan bidang tanda tangan kosong; tandatangani dengan Lindungi ▸ Tanda tangani.',
   'forms.name': 'Nama',
+  'forms.nameTaken': 'Bidang lain sudah bernama “{name}”. Pilih nama yang berbeda.',
+  'forms.nameDot': 'Nama bidang tidak boleh mengandung titik.',
   'forms.tooltip': 'Teks petunjuk',
   'forms.tooltipSigned':
     'PDF ini ditandatangani secara digital. Mengubah teks petunjuk bidang akan membatalkan tanda tangannya, sehingga teks petunjuk tidak diubah.',

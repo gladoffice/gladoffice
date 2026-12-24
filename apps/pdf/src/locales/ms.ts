@@ -618,6 +618,8 @@ export default {
   'forms.signatureHint':
     'Seret untuk meletakkan medan tandatangan kosong; tandatangani dengan Lindungi ▸ Tandatangani.',
   'forms.name': 'Nama',
+  'forms.nameTaken': 'Medan lain sudah dinamakan “{name}”. Pilih nama yang berbeza.',
+  'forms.nameDot': 'Nama medan tidak boleh mengandungi titik.',
   'forms.tooltip': 'Petua alat',
   'forms.tooltipSigned':
     'PDF ini ditandatangani secara digital. Menukar petua alat medan akan membatalkan tandatangannya, jadi petua alat tidak ditukar.',

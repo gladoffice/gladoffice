@@ -620,6 +620,8 @@ export default {
   'forms.signatureHint':
     'Przeciągnij, aby umieścić puste pole podpisu; podpisz je poleceniem Zabezpieczenia ▸ Podpisz.',
   'forms.name': 'Nazwa',
+  'forms.nameTaken': 'Inne pole ma już nazwę „{name}”. Wybierz inną nazwę.',
+  'forms.nameDot': 'Nazwa pola nie może zawierać kropki.',
   'forms.tooltip': 'Podpowiedź',
   'forms.tooltipSigned':
     'Ten plik PDF jest podpisany cyfrowo. Zmiana podpowiedzi pola unieważniłaby jego podpisy, dlatego podpowiedź nie została zmieniona.',

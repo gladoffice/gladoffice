@@ -10,6 +10,9 @@ type PdfErrorCode =
   | 'NOT_FOUND'
   | 'INVALID_ARGUMENT'
   | 'UNSUPPORTED'
+  /** `detail`, the name asked for a form field, is another field's */
+  | 'NAME_TAKEN'
+  | 'NAME_DOT'
   /** an outline past the read limits, which is never rewritten (bookmarks.ts) */
   | 'OUTLINE_LIMIT'
   | 'OUT_OF_MEMORY'
