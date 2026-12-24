@@ -223,6 +223,20 @@ it('pixels outside the canvas survive the round trip, a layer’s and a mask’s
   })
 })
 
+it('a picture whose layers a reader would refuse as too large together is not written', () => {
+  // the sizes alone are counted, before a pixel is read
+  const pixels = { width: 8192, height: 6100, data: new Uint8ClampedArray(0) }
+  const layers = Array.from({ length: 22 }, (_, i) => ({
+    name: `L${i}`,
+    visible: true,
+    opacity: 1,
+    pixels,
+  }))
+  expect(() => gladImageEntries({ width: 8192, height: 6100, layers })).toThrow(
+    'the layers are too large to open together',
+  )
+})
+
 it('the paper and the Info survive the round trip', () => {
   const info = { title: 'Harbour', authors: [{ name: 'Ada Lovelace' }] }
   expect(readGladImage(entriesOf(stack(), { paper: 'canvas', info }))).toMatchObject({

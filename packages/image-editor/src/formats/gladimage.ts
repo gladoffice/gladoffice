@@ -9,6 +9,7 @@ import {
   enc,
   isObj,
   MEDIA_ENTRY,
+  mediaName,
   packForm,
   readInfoBlock,
   readVersion,
@@ -31,6 +32,8 @@ import { onPathOf } from '../text/on-path'
 
 const MANIFEST = 'image.json'
 const VERSION = { format: 'gladimage', schema: 1, minor: 0 }
+/** `color` of a picture without a profile; with one it is the profile's media path */
+const SRGB = 'srgb'
 
 /** the bytes of pixels a file's layers may hold in all once open */
 const MAX_PIXEL_BYTES = 4 * 1024 ** 3
@@ -84,10 +87,27 @@ const LAYER_KEYS = new Set([
   ...'id name visible opacity pixels outside mask layers'.split(' '),
   ...OPTIONAL_KEYS,
 ])
-const ENVELOPE_KEYS = new Set('format schema minor info width height paper layers'.split(' '))
+const ENVELOPE_KEYS = new Set('format schema minor info width height color paper layers'.split(' '))
+
+/** `held` bytes of pixels and a `width` × `height` picture's more, within what opens together */
+function withinHeld(held: number, width: number, height: number): number {
+  const all = held + width * height * 4
+  if (all > MAX_PIXEL_BYTES) bad('the layers are too large to open together')
+  return all
+}
 
 /** The entries of a `.gladimage` of the picture. */
 export function gladImageEntries({ width, height, layers, paper, info }: GladImage): Entries {
+  // counted before anything is encoded, as the reader counts it
+  let held = 0
+  for (const { kind, pixels, outside, mask } of layers)
+    for (const p of [
+      kind ? undefined : pixels,
+      kind ? undefined : outside?.pixels,
+      mask?.pixels,
+      mask?.outside?.pixels,
+    ])
+      if (p) held = withinHeld(held, p.width, p.height)
   const files: Entries = new Map([['mimetype', enc(GLADIMAGE_MIMETYPE)]])
   const media = (pixels: Pixels) => {
     const png = encodePng(pixels.width, pixels.height, pixels.data)
@@ -138,6 +158,7 @@ export function gladImageEntries({ width, height, layers, paper, info }: GladIma
     info,
     width,
     height,
+    color: SRGB,
     paper: paper === 'smooth' ? undefined : paper,
     layers: childrenOf(undefined),
   }
@@ -173,6 +194,38 @@ function envelopeOf(files: Entries): { manifest: Record<string, unknown>; newer:
   return { manifest, newer: readVersion(manifest, VERSION, (_, message) => bad(message)) }
 }
 
+/** the ICC profile image.json's `color` names; none for sRGB */
+function profileIn(
+  manifest: Record<string, unknown>,
+  files: Entries,
+  newer: boolean,
+): Uint8Array | undefined {
+  const { color } = manifest
+  if (color === undefined || color === SRGB) return undefined
+  if (typeof color !== 'string' || !MEDIA_ENTRY.test(color))
+    return newer ? undefined : bad('color is not valid')
+  const icc = files.get(color)
+  if (!icc) throw new GladImageError('the colour profile is missing', color)
+  return icc
+}
+
+/** the ICC profile of a `.gladimage` (formats/carry.ts) */
+export function gladImageProfile(zip: Uint8Array): Uint8Array | undefined {
+  const files = unpackGladImage(zip)
+  const { manifest, newer } = envelopeOf(files)
+  return profileIn(manifest, files, newer)
+}
+
+/** `zip`, a `.gladimage` just written, with the profile its samples are in */
+export function withProfile(zip: Uint8Array, icc: Uint8Array): Uint8Array {
+  const files = unpackGladImage(zip)
+  const { manifest } = envelopeOf(files)
+  const color = mediaName(icc, 'icc')
+  files.set(color, icc)
+  files.set(MANIFEST, enc(stableJson({ ...manifest, color }) + '\n'))
+  return packGladImage(files)
+}
+
 /**
  * The picture of a `.gladimage`'s entries; `newer` when a newer minor version wrote it, so what
  * this one does not know is left out of it. Without `decode` only the stack is checked: each
@@ -192,6 +245,7 @@ export function readGladImage(files: Entries, decode = true): GladImage & { newe
     if (other !== undefined) bad(`unknown field "${other}"`)
   }
   known(ENVELOPE_KEYS, manifest)
+  profileIn(manifest, files, newer)
   let held = 0
   const pixelsAt = (path: unknown, fits: (width: number, height: number) => boolean): Pixels => {
     if (typeof path !== 'string' || !MEDIA_ENTRY.test(path))
@@ -205,8 +259,7 @@ export function readGladImage(files: Entries, decode = true): GladImage & { newe
         `the layer is ${width} × ${height} px, the picture ${w} × ${h}`,
         path,
       )
-    held += width * height * 4
-    if (held > MAX_PIXEL_BYTES) bad('the layers are too large to open together')
+    held = withinHeld(held, width, height)
     return decodeRows(data, width, height, channels, path)
   }
   const canvas = (width: number, height: number) => width === w && height === h
@@ -279,27 +332,16 @@ export function readGladImage(files: Entries, decode = true): GladImage & { newe
   }
 }
 
-/** the media image.json names (layer and mask pixels, at any depth) */
+/** the media files `v`, a part of image.json, names at any depth */
+const mediaIn = (v: unknown): string[] =>
+  [...JSON.stringify(v).matchAll(/"(media\/[^"\\]*)"/g)]
+    .map(([, path]) => path!)
+    .filter((path) => MEDIA_ENTRY.test(path))
+
+/** the media image.json names: the layers' and masks' pixels and the colour profile */
 function mediaNamed(files: Entries): string[] {
   const raw = files.get(MANIFEST)
-  const manifest: unknown = raw ? JSON.parse(dec(raw)) : {}
-  const out: string[] = []
-  const add = (v: unknown) => {
-    if (!isObj(v)) return
-    if (typeof v.pixels === 'string') out.push(v.pixels)
-    add(v.outside)
-    add(v.mask)
-  }
-  const walk = (list: unknown) => {
-    if (!Array.isArray(list)) return
-    for (const layer of list) {
-      if (!isObj(layer)) continue
-      add(layer)
-      walk(layer.layers)
-    }
-  }
-  if (isObj(manifest)) walk(manifest.layers)
-  return out
+  return raw ? mediaIn(JSON.parse(dec(raw))) : []
 }
 
 /**

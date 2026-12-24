@@ -9,8 +9,8 @@ a ZIP or an identical folder, pretty stable JSON, media by hash. It keeps everyt
 image editor's layer model has ([image-editor.md](image-editor.md), Full image editor ›
 Layer model): groups, blend modes, opacity, masks, adjustment layers with their values,
 text and shape sources, layer styles, locks, frame delays, the Frames group and the pixels
-outside the canvas; and the picture's paper and Info. It does not keep an opened photo's EXIF,
-XMP, colour profile or save options.
+outside the canvas; and the picture's paper, Info and colour profile. It does not keep an opened
+photo's EXIF, XMP or save options.
 
 ## Entries
 
@@ -20,10 +20,15 @@ XMP, colour profile or save options.
 | `image.json`         | the picture: format version, size and the layer stack                                                                   |
 | `media/<sha256>.png` | one 8-bit RGBA PNG of the picture's size per layer pixels and per mask, and one of each one's pixels outside the canvas |
 
-- **`image.json`**: `{ "format": "gladimage", "schema": 1, "info", "width", "height", "paper",
-"layers" }`, the envelope of the other formats (docs/format/README.md, Versions and
+- **`image.json`**: `{ "format": "gladimage", "schema": 1, "info", "width", "height", "color",
+"paper", "layers" }`, the envelope of the other formats (docs/format/README.md, Versions and
   extensions; `minor` only when above 0); `info` (document-info.md, Image) and `paper` (a
   paper's id) only when set.
+  `color` says what the samples of every layer mean, and is always written: `"srgb"`, or the
+  media path of an ICC profile (`media/<sha256-16>.icc`) when the opened file's samples are in
+  its RGB profile unconverted (image-editor.md, What a file holds beside the picture › Colour
+  profile). The next saves keep it, and a PNG, JPEG, WebP, TIFF or PSD made from the picture
+  takes it (`src/formats/carry.ts`). A file without the field is read as sRGB.
   `layers` is the stack **top first** (as the Layers panel shows it); a group holds its
   layers in its own `layers`, so no ids are needed for nesting. Each layer has `id`, `name`,
   `visible`, `opacity` (0–1) and, when it has pixels, `pixels` (the media path); then, only
@@ -62,7 +67,8 @@ missing or unparsable `image.json`, another `format`, a size outside 1–8192 px
 scaled down, as a PSD does), a layer whose media entry is missing or is not
 `media/<16 hex>.png`, a field that holds the wrong kind of value or that this version does not
 know (a save would drop it), or a PNG it cannot read or of another size. A PNG is unpacked to at
-most the bytes its size needs, and all layers together to 4 GiB. Pixels outside the canvas
+most the bytes its size needs, and all layers together to 4 GiB; a picture past that is not
+written either, with the same sentence. Pixels outside the canvas
 follow the editor's own rule for how far a layer reaches (image-editor.md, Pixels outside the
 canvas › Limit), so a file the editor wrote opens with all of them. A text layer's box takes its CSS from our own code, never from
 the file.
@@ -89,7 +95,7 @@ nothing writes over or removes the entries of a folder a newer version made, nor
   Folder (.gladimage)" (`saveFormat_gladimage`, `saveFormat_gladimage_folder`). Both are
   read and written in the formats worker (`decode-gladimage`, `encode-gladimage`), like PSD.
   The folder save asks `gladimageFolderFormat` (the shell's `PACKAGE_FORMATS`): the picture
-  owns `mimetype`, `image.json` and the layer files image.json names, so a save removes a
+  owns `mimetype`, `image.json` and the media files image.json names, so a save removes a
   layer file no longer named and leaves anything else in the folder alone; a stack whose
   named layer file is missing is refused. A layered picture saved in it says nothing about
   flattening (it keeps its layers, as PSD).
@@ -98,7 +104,7 @@ nothing writes over or removes the entries of a folder a newer version made, nor
   blend mode or an opacity, or hidden) and whose file's type does not keep the layers is a `.gladimage` (a PNG with layers is restored with its layers), named after it. One
   that cannot be written (past a package's limits) falls back to the file's own type. A plain Save of the
   restored tab writes its own file's format, without the options card, and asks where first, as
-  the copy has no EXIF, colour profile or save options of the photo (shell.md, Restore).
+  the copy has no EXIF or save options of the photo (shell.md, Restore).
 - **Left (Beta):** E2E of the editor's open, Save As (file and folder) and restore; on the
   desktop, opening a `.gladimage` or its folder with a double click and the git folder's
   `.gitattributes` lines ([git-folder.md](git-folder.md)); a page and schema in `docs/format/`.
@@ -110,7 +116,8 @@ file and the bytes are the same on every save`, `image.json is stable pretty JSO
 first, groups nested`, `a .gladimage with a missing layer file is refused with its entry`,
 `a layer PNG saved by another program is read`, `a layer keeps its id across saves; a
 duplicate and a new layer get their own`, `pixels outside the canvas survive the round trip, a
-layer’s and a mask’s, cut to what a layer keeps`, `the paper and the Info survive the round trip`, `a newer
+layer’s and a mask’s, cut to what a layer keeps`, `a picture whose layers a reader would refuse as too large together is not written`, `the
+paper and the Info survive the round trip`, `a newer
 major version is refused as every format’s, a newer minor opens and is named`, `a folder of a
 newer version owns nothing, so no save writes over or removes its files`, `a file with a wrong
 size, value or layer file is refused before its pixels are read`, `a text box takes its CSS from
@@ -118,7 +125,10 @@ us, never from the file` (`packages/image-editor/tests/gladimage.test.ts`);
 `convert writes and reads a .gladimage, ZIP and folder`, `the CLI writes a .gladimage
 folder: convert --folder, and apply in place`, `a .gladimage folder of a newer version is never
 written over`, `the Info and pixels outside the canvas go into a .gladimage and come back`
-(`packages/cli/tests/gladimage.test.ts`);
+and `a colour profile goes from a PNG into a .gladimage, through an edit of its folder, and out
+again` (`packages/cli/tests/gladimage.test.ts`); `a .gladimage states sRGB, or holds the
+profile and gives it back` (`packages/image-editor/tests/carry.test.ts`); `a recovery copy
+keeps the colour profile of the file it was opened from`,
 `a .gladimage opens with its layers`, `Save As .gladimage keeps every layer and the active
 one`, `Save As offers .gladimage as a file and as a folder`, `a layered picture's recovery copy is
 a .gladimage, a Save its own format`, `one layer gets a layered recovery copy when a flat file

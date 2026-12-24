@@ -2,6 +2,9 @@
 // docs/spec/gladimage.md, Where it is used: the CLI reads and writes .gladimage like any picture.
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { deflateSync } from 'node:zlib'
+import { concat, encodePng, pngChunk } from '@gladoffice/platform/png'
+import { pngParts } from '@gladoffice/image-editor/formats/png-info'
 import { expect, it } from 'vitest'
 import {
   gladImageEntries,
@@ -62,6 +65,35 @@ it('convert writes and reads a .gladimage, ZIP and folder', async () => {
   expect(
     readGladImage(unpackGladImage(readFileSync(join(dir, 'd.gladimage')))).layers,
   ).toHaveLength(1)
+})
+
+it('a colour profile goes from a PNG into a .gladimage, through an edit of its folder, and out again', async () => {
+  const dir = tempDir()
+  const icc = new Uint8Array(200)
+  icc.set(new TextEncoder().encode('RGB '), 16)
+  const plain = encodePng(8, 6, new Uint8Array(filled([9, 8, 7, 255]).data))
+  writeFileSync(
+    join(dir, 'wide.png'),
+    concat([
+      plain.subarray(0, 33),
+      pngChunk('iCCP', concat([new TextEncoder().encode('P\0\0'), deflateSync(icc)])),
+      plain.subarray(33),
+    ]),
+  )
+  writeFileSync(join(dir, 'ops.json'), '[{"op":"flip","direction":"horizontal"}]')
+  const steps = [
+    ['convert', 'wide.png', '--to', 'gladimage', '--out', 'w.gladimage', '--folder'],
+    ['image', 'apply', 'w.gladimage', '--ops', 'ops.json'],
+    ['convert', 'w.gladimage', '--to', 'png', '--out', 'back.png'],
+  ]
+  for (const argv of steps) {
+    const done = await cli(argv, dir)
+    expect(done.code, done.stdout).toBe(0)
+  }
+  const profiles = readdirSync(join(dir, 'w.gladimage', 'media')).filter((n) => n.endsWith('.icc'))
+  expect(profiles).toHaveLength(1)
+  expect(new Uint8Array(readFileSync(join(dir, 'w.gladimage', 'media', profiles[0]!)))).toEqual(icc)
+  expect(pngParts(new Uint8Array(readFileSync(join(dir, 'back.png')))).icc).toEqual(icc)
 })
 
 it('the CLI writes a .gladimage folder: convert --folder, and apply in place', async () => {

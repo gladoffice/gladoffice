@@ -4,6 +4,7 @@
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import type { EditorContext, Platform } from '@gladoffice/platform'
 import { GLADIMAGE_MIMETYPE } from '@gladoffice/platform/zip-head'
+import { icc, page, tiffBlock } from './file-parts'
 import { press, stubBrowser } from './harness'
 import type { LayerData } from '../src/codec'
 import type { FormatRequest } from '../src/formats/formats.worker'
@@ -145,6 +146,20 @@ describe('.gladimage in the editor', () => {
       { visible: false },
     ])
       expect(await copyOf(more), Object.keys(more)[0]).toBe('Beach.gladimage')
+  })
+
+  it('a recovery copy keeps the colour profile of the file it was opened from', async () => {
+    const doc = {
+      layers: layers.map((l, id) => ({ id, ...l })),
+      width: 4,
+      height: 3,
+      active: 0,
+      paper: 'smooth',
+    }
+    const wide = tiffBlock([page(4, 8, [[34675, 7, icc('p3')]])])
+    const copy = await layeredCopy(doc as never, 'image/tiff', 'Scan.tif', new Map(), wide)
+    const files = unpackGladImage(copy!.bytes)
+    expect(files.get(JSON.parse(dec(files.get('image.json')!)).color)).toEqual(icc('p3'))
   })
 
   it('a plain Save of a tab restored from its .gladimage copy writes the own format, no card', async () => {

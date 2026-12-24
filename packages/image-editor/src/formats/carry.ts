@@ -2,11 +2,13 @@
 // The EXIF, XMP and colour profile of the opened file in the file a save writes (docs/spec/
 // image-editor.md, What a file holds beside the picture). Loaded by a save of an opened file.
 import { concat, pngChunk } from '@gladoffice/platform/png'
+import { isGladimagePackage } from '@gladoffice/platform/zip-head'
 import { jpegSegments } from '@gladoffice/ooxml-repair/jpeg'
 import { webpChunks } from '@gladoffice/ooxml-repair/webp'
 import { zlibSync } from 'fflate'
 import { latin1 as text, tiffAt, viewOf } from './ifd'
 import { ICC_ID, isRgbProfile, jpegParts, tiffPage, XMP_ID } from './losses'
+import { gladImageProfile, withProfile } from './gladimage'
 import { pngParts, withChunksAfterHead, withPngChunks } from './png-info'
 
 /** a TIFF tag: its number, its field type and its bytes, or its numbers (SHORT and RATIONAL) */
@@ -140,6 +142,7 @@ function partsOf(b: Uint8Array, raw: boolean): Parts {
     const { icc, ...parts } = pngParts(b)
     return raw ? { ...parts, icc } : { ...parts, converted: !!icc }
   }
+  if (isGladimagePackage(b)) return { icc: gladImageProfile(b) }
   if (isPsd(b)) {
     const { all } = psdResources(b)
     return {
@@ -369,6 +372,7 @@ function withParts(bytes: Uint8Array, parts: Parts, fromPng: boolean): Uint8Arra
     if (icc) tags.push([ICC_TAG, 7, icc])
     return tags.length ? tiffWith(bytes, tags) : bytes
   }
+  if (isGladimagePackage(bytes)) return icc ? withProfile(bytes, icc) : bytes
   if (isPsd(bytes))
     return exif || xmp || iptc || icc || resolution
       ? psdWith(bytes, { exif, xmp, iptc, icc, resolution })

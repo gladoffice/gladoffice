@@ -5324,7 +5324,8 @@ fully transparent pixels` (`apps/pdf/tests/engine/convert.test.ts`).
     photo's video and a gain map, which are not in the saved file. Where the browser converted
     the pixels by a profile, the EXIF says sRGB.
   - **Colour profile:** where our reader hands on the samples as stored (TIFF, PSD, and the
-    command line's PNG), an RGB profile goes into the saved JPEG, WebP, PNG, TIFF or PSD. Where
+    command line's PNG), an RGB profile goes into the saved JPEG, WebP, PNG, TIFF, PSD or `.gladimage` ([gladimage.md](gladimage.md),
+    `color`; its samples are handed on as stored too). Where
     the browser decodes, the pixels are already sRGB: the file's own profile on them would
     show wrong colours, so it is never written. A carried profile takes the place of the sRGB
     one that Chromium's and Safari's canvases write into a JPEG and a WebP. A file whose profile reaches outside sRGB (Display P3,

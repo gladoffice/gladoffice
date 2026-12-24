@@ -370,7 +370,7 @@ export async function mountEditor(
         ? { layers: doc.layers.map(cloneLayer), width, height, active, paper, info }
         : doc
       const { layeredCopy, saveBytes } = await codec()
-      const layered = background && (await layeredCopy(picture, type, fileName, chosen))
+      const layered = background && (await layeredCopy(picture, type, fileName, chosen, opened))
       if (layered) ({ bytes, fileName, type } = layered)
       else
         bytes = await saveBytes(

@@ -631,6 +631,7 @@ const CARRIES: ReadonlySet<SaveType> = new Set([
   'image/webp',
   'image/tiff',
   'image/vnd.adobe.photoshop',
+  GLADIMAGE_MIMETYPE,
 ])
 
 type SavedPicture = Pick<PictureDoc, 'layers' | 'width' | 'height' | 'active' | 'paper' | 'info'>
@@ -690,13 +691,15 @@ export async function layeredCopy(
   type: SaveType,
   name: string,
   chosen: ReadonlyMap<SaveType, SaveOptions>,
+  /** the file the picture was opened from: its colour profile goes with the samples */
+  source?: Uint8Array | undefined,
 ): Promise<{ bytes: Uint8Array; fileName: string; type: SaveType } | undefined> {
   if (isFlat(doc.layers)) return
   const { keepsLayers } = await import('./formats/save-options')
   if (keepsLayers(doc.layers, type, chosen)) return
   try {
     return {
-      bytes: await saveBytes(doc, GLADIMAGE_MIMETYPE),
+      bytes: await saveBytes(doc, GLADIMAGE_MIMETYPE, undefined, source),
       fileName: `${name.replace(/\.[^.]+$/, '')}.gladimage`,
       type: GLADIMAGE_MIMETYPE,
     }

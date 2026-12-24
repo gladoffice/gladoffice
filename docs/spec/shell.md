@@ -3146,7 +3146,7 @@ comments`, `a mono 22.05 kHz MP3 saves over its file as one, unasked, after a re
 has a recovery copy` (`e2e/web/save-over-original.spec.ts`). A copy that lacks what the file holds makes that first Save a Save As
       (`saveAsFirst`): a sound's WAV copy without the tags of its MP3, FLAC or Opus (audio.md,
       Recovery; `a restored sound saves over its file only when its copy kept the tags`), a
-      layered picture's `.gladimage` copy, which has no EXIF, colour profile or save options
+      layered picture's `.gladimage` copy, which has no EXIF or save options
       (gladimage.md, Recovery; `a picture restored from a .gladimage copy is never saved over
 its photo unasked`), or
       the workbook of a JSON, CSV or TSV file (conversions.md, 6; spreadsheet.md, CSV and TSV

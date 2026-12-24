@@ -207,7 +207,7 @@ async function apply(
     }
   }
   const source = creating ? new Uint8Array() : pictureInput(path)
-  const { doc, format, scaled, animation, loses, newer } = await load()
+  const { doc, format, scaled, animation, loses, newer, bytes: opened } = await load()
   const target = wanted ?? format
   const flags = saveFlags(args, target)
   // the Info is written into a PNG or .gladimage only (image-editor.md, Formats › Info): refused
@@ -408,7 +408,7 @@ async function apply(
     )
   const bytes = infoOnly
     ? (await import('@gladoffice/image-editor/formats/png-info')).withPngInfo(source, picture.info)
-    : await encodePicture(picture, target, flags, browser, source)
+    : await encodePicture(picture, target, flags, browser, opened)
   if (folder) detail.gladimage = await writeGladImageFolder(output, bytes)
   else await writeChecked(output, bytes)
   const what = ops.length ? `applied ${applied} op(s) to` : 'wrote'

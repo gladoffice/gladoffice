@@ -8,6 +8,12 @@ import { concat, encodePng, pngChunk } from '@gladoffice/platform/png'
 import { jpegMetadata, jpegOrientation } from '@gladoffice/ooxml-repair/jpeg'
 import { webpMetadata } from '@gladoffice/ooxml-repair/webp'
 import { carried } from '../src/formats/carry'
+import {
+  gladImageEntries,
+  packGladImage,
+  readGladImage,
+  unpackGladImage,
+} from '../src/formats/gladimage'
 import { pngParts } from '../src/formats/png-info'
 import { decodePsd, encodePsd } from '../src/formats/psd'
 import { decodeTiff, encodeTiff } from '../src/formats/tiff'
@@ -90,6 +96,25 @@ describe('carried', () => {
     }
     const grey = tiffBlock([page(4, 8, [[34675, 7, icc('srgb', 'GRAY')]])])
     expect(carried(encodeTiff(picture), grey)).toEqual(encodeTiff(picture))
+  })
+
+  it('a .gladimage states sRGB, or holds the profile and gives it back', () => {
+    const layer = { name: 'a', visible: true, opacity: 1, pixels: picture }
+    const plain = packGladImage(gladImageEntries({ width: 5, height: 3, layers: [layer] }))
+    const manifest = (zip: Uint8Array) =>
+      JSON.parse(new TextDecoder().decode(unpackGladImage(zip).get('image.json')))
+    expect(manifest(plain).color).toBe('srgb')
+    // the browser converted the photo's samples: sRGB is what they are
+    expect(carried(plain, photo)).toEqual(plain)
+    const wide = carried(plain, tiffBlock([page(4, 8, [[34675, 7, icc('p3')]])]))
+    expect(manifest(wide).color).toMatch(/^media\/[0-9a-f]{16}\.icc$/)
+    expect(readGladImage(unpackGladImage(wide)).layers).toHaveLength(1)
+    // into the next save of it, and out into another format
+    expect(carried(plain, wide)).toEqual(wide)
+    expect(pngParts(carried(png, wide)).icc).toEqual(icc('p3'))
+    const files = unpackGladImage(wide)
+    files.delete(manifest(wide).color)
+    expect(() => readGladImage(files)).toThrow(manifest(wide).color)
   })
 
   it('a PSD keeps its RGB profile', () => {

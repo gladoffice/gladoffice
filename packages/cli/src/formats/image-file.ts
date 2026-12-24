@@ -67,7 +67,7 @@ const NAMES: Record<PictureFormat, string> = {
 export const formatName = (format: PictureFormat): string => NAMES[format]
 
 /** the formats with room for the opened file's EXIF, XMP and profile (image-editor formats/carry.ts) */
-const CARRIES = new Set<PictureFormat>(['png', 'jpeg', 'webp', 'tiff', 'psd'])
+const CARRIES = new Set<PictureFormat>(['png', 'jpeg', 'webp', 'tiff', 'psd', 'gladimage'])
 
 const text = (bytes: Uint8Array, from: number, to: number) =>
   String.fromCharCode(...bytes.subarray(from, to))
@@ -228,13 +228,11 @@ export async function loadPicture(
         if (gif.layers.length > 1) animation = `an animated GIF of ${gif.layers.length} frames`
         pixels = gif.layers[0]!.pixels
       } else if (format === 'gladimage') {
-        const { gladimageFolderFormat, readGladImage, unpackGladImage } =
+        const { gladimageFolderFormat, packGladImage, readGladImage, unpackGladImage } =
           await import('@gladoffice/image-editor/formats/gladimage')
-        const picture = readGladImage(
-          bytes.length
-            ? unpackGladImage(bytes)
-            : await readFolderInput(path, gladimageFolderFormat),
-        )
+        // a folder as its ZIP, so a save carries from it as from a file
+        if (!bytes.length) bytes = packGladImage(await readFolderInput(path, gladimageFolderFormat))
+        const picture = readGladImage(unpackGladImage(bytes))
         ;({ layers, paper, info, newer } = picture)
         pixels = blank(picture.width, picture.height)
       } else {
