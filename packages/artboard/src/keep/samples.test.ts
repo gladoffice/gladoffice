@@ -1,0 +1,374 @@
+// SPDX-License-Identifier: Apache-2.0
+// What is the template's and what is the person's, and where the person's goes when the template
+// changes (docs/spec/template-semantics.md, Samples, Nothing is lost).
+import { describe, expect, it } from 'vitest'
+import { halfEmMeasurer as measurer, posterTemplate, textsOf } from '../agent/test-deck'
+import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
+import type {
+  ArtboardDocument,
+  CanvasElement,
+  GroupElement,
+  Page,
+  ShapeElement,
+  Template,
+  TextElement,
+} from '../types'
+import {
+  cloneElements,
+  createDocument,
+  createGroup,
+  createImage,
+  createLine,
+  createShape,
+  createText,
+  docFromTemplate,
+} from '../utils/factory'
+import { elementAabb, rectsIntersect } from '../utils/geometry'
+import { forEachElement } from '../utils/pages'
+import { placedElements } from '../utils/placed'
+import { clonePageWithNewIds } from '../utils/resize'
+import { isSample, mainPage, sampleId } from '../utils/sample'
+import { keepInTemplate, putKept, takeTemplate } from '../utils/take-template'
+import { keepContent } from './apply'
+import { addTemplatePage } from './template-page'
+
+const A = posterTemplate('a', 'A', '#aa3300')
+const B = posterTemplate('b', 'B', '#003366')
+/** a template of a title and nothing else */
+const bare: Template = {
+  ...A,
+  id: 'bare',
+  pages: [
+    {
+      id: 'only',
+      background: '#101820',
+      elements: [
+        createText({
+          role: 'title',
+          text: 'S',
+          x: 60,
+          y: 60,
+          width: 900,
+          height: 100,
+          fontSize: 80,
+          color: '#ffffff',
+        }),
+      ],
+    },
+  ],
+}
+
+const elements = (d: Pick<ArtboardDocument, 'pages'>) => {
+  const out: CanvasElement[] = []
+  for (const p of d.pages) forEachElement(p, (el) => void out.push(el))
+  return out
+}
+const byId = (d: Pick<ArtboardDocument, 'pages'>, id: string) =>
+  elements(d).filter((el) => el.id === id)
+const words = (d: Pick<ArtboardDocument, 'pages'>) => d.pages.flatMap(textsOf).map((t) => t.text)
+
+/** the document in the template, saved and opened again */
+function apply(d: ArtboardDocument, t: Template, only?: number): ArtboardDocument {
+  const { pages } = keepContent(d, t, { measurer, spill: d.kind !== 'deck', only })
+  const next = structuredClone(d)
+  if (only === undefined) keepInTemplate(next, pages, t.id)
+  else putKept(next, pages, only)
+  return parseGladOfficeFile(serializeDoc(next))
+}
+function edited(t: Template, change: (texts: TextElement[], page: Page) => void) {
+  const d = docFromTemplate(t)
+  change(textsOf(d.pages[0]!), d.pages[0]!)
+  return parseGladOfficeFile(serializeDoc(d))
+}
+const own = (elements: CanvasElement[], kind: ArtboardDocument['kind'] = 'design') => {
+  const d: ArtboardDocument = { ...createDocument({ width: 1080, height: 1350 }), kind }
+  d.pages[0]!.elements = elements
+  return d
+}
+const box = (o: Partial<ShapeElement> = {}) =>
+  createShape({ x: 100, y: 300, width: 200, height: 120, fill: '#cc3344', ...o })
+
+describe("a template's samples", () => {
+  it('an element that comes in with a template is a sample while it holds what it held', () => {
+    const d = docFromTemplate(A)
+    expect(elements(d).every(isSample)).toBe(true)
+    const [title] = textsOf(d.pages[0]!)
+    Object.assign(title!, {
+      x: 5,
+      color: '#ff00ff',
+      fontFamily: 'Lobster',
+      rotation: 9,
+      custom: ['color'],
+    })
+    title!.link = { page: d.pages[0]!.id }
+    expect(isSample(title!)).toBe(true)
+    title!.link = { url: 'https://example.com' }
+    expect(isSample(title!)).toBe(false)
+    delete title!.link
+    title!.text += '!'
+    expect(isSample(title!)).toBe(false)
+    // of a page, its notes
+    const page = { ...d.pages[0]!, notes: 'Say hello' }
+    expect([isSample(d.pages[0]!), isSample(page)]).toEqual([true, false])
+  })
+
+  it('every way in marks the samples', () => {
+    const taken = createDocument({ width: 1080, height: 1350 })
+    takeTemplate(taken, A)
+    const added = createDocument({ width: 1920, height: 1080 })
+    addTemplatePage(added, A, 0, 0, false)
+    const laid = own([createText({ text: 'Mine', fontSize: 90 })])
+    const kept = keepContent(laid, A, { measurer })
+    for (const page of [taken.pages[0]!, added.pages[1]!])
+      expect(elements({ pages: [page] }).every(isSample)).toBe(true)
+    // the design round the person's text is the template's, the text is not
+    expect(
+      elements(kept)
+        .filter((el) => !isSample(el))
+        .map((el) => el.id),
+    ).toEqual([laid.pages[0]!.elements[0]!.id])
+  })
+
+  it('an id written by hand, or one that only looks like a print, is the person’s', () => {
+    const el = createText({ text: 'Mine' })
+    for (const id of ['t1', 'a_b', 'abcdefghij_1234567', 'abcdefghij_', '_0ztntfp', ''])
+      expect(isSample({ ...el, id })).toBe(false)
+    // a print on an id of another form is no sample either
+    const print = sampleId(el).slice(-7)
+    expect(isSample({ ...el, id: `abcdefghij_${print}` })).toBe(true)
+    expect(isSample({ ...el, id: `my-id_${print}` })).toBe(false)
+    expect(isSample({ ...el, id: `abcdefghij_${print}_rest` })).toBe(false)
+  })
+
+  it('a copied page holds the same samples; a pasted or duplicated element is the person’s', () => {
+    const d = docFromTemplate(A)
+    const copy = clonePageWithNewIds(d.pages[0]!)
+    expect(elements({ pages: [copy] }).every(isSample)).toBe(true)
+    expect(new Set([...elements({ pages: [copy] }), ...elements(d)].map((el) => el.id)).size).toBe(
+      2 * elements(d).length,
+    )
+    expect(cloneElements(d.pages[0]!.elements).some(isSample)).toBe(false)
+  })
+
+  it('a document with nothing of the person’s becomes the new template', () => {
+    const d = docFromTemplate(A)
+    // moved and recoloured, still the template's
+    Object.assign(textsOf(d.pages[0]!)[0]!, { x: 5, color: '#ff00ff' })
+    expect(words(apply(d, B))).toEqual(words(docFromTemplate(B)))
+    expect(apply(d, B).pages).toHaveLength(1)
+  })
+})
+
+describe("the person's own", () => {
+  it('fills the slots first; the page keeps samples only while it is not finished', () => {
+    const d = edited(A, ([title]) => {
+      title!.text = 'Jazz night'
+      delete title!.paragraphs
+    })
+    const half = words(apply(d, B))
+    expect(half).toContain('Jazz night')
+    expect(half).toHaveLength(words(docFromTemplate(B)).length)
+    const whole = own([createText({ text: 'Jazz night', fontSize: 90 })])
+    expect(words(apply(whole, B))).toEqual(['Jazz night'])
+  })
+
+  it('words that are the template’s are kept when the person pasted them', () => {
+    const sample = textsOf(docFromTemplate(A).pages[0]!)
+    const d = own([createText({ text: 'My title', fontSize: 90 }), ...cloneElements(sample)])
+    const after = words(apply(d, B))
+    for (const t of sample) expect(after).toContain(t.text)
+  })
+
+  it('a group keeps its turn, opacity and animation, and a diagram its words', () => {
+    const fade = { effect: 'fade', duration: 500, delay: 0, trigger: 'click', order: 1 } as const
+    const group = createGroup({
+      x: 500,
+      y: 500,
+      width: 300,
+      height: 100,
+      rotation: 30,
+      opacity: 0.4,
+      animation: fade,
+      custom: ['animation'],
+      children: [box({ x: 0, y: 0 }), box({ x: 220, y: 0, width: 80 })],
+    })
+    const step = box({ x: 100, y: 900 })
+    const label = createText({
+      text: 'Step one',
+      x: 110,
+      y: 910,
+      width: 180,
+      height: 40,
+      fontSize: 24,
+      color: '#ffffff',
+    })
+    let d = own([createText({ text: 'My title', fontSize: 90 }), group, step, label])
+    for (const t of [B, bare, A]) {
+      d = apply(d, t)
+      const [g] = byId(d, group.id) as GroupElement[]
+      expect(g).toMatchObject({ rotation: 30, opacity: 0.4, animation: fade })
+      expect(g!.children).toHaveLength(2)
+      const page = d.pages.find((p) => p.elements.some((el) => el.id === step.id))!
+      const [s, l] = [step.id, label.id].map((id) => page.elements.find((el) => el.id === id)!)
+      const k = s!.width / step.width
+      expect((l!.x - s!.x) / k).toBeCloseTo(10, 0)
+      expect((l!.y - s!.y) / k).toBeCloseTo(10, 0)
+      expect(l).toMatchObject({ color: '#ffffff', text: 'Step one' })
+      expect(byId(d, step.id)).toHaveLength(1)
+    }
+  })
+
+  it('what has no room goes to one page after it, which the next template takes back', () => {
+    const extra = Array.from({ length: 9 }, (_, i) =>
+      createText({
+        text: `Line ${i} ${'of my own words '.repeat(12)}`,
+        x: 60,
+        y: 100 + 90 * i,
+        width: 900,
+        fontSize: 30,
+      }),
+    )
+    const start = own([createText({ text: 'My title', x: 60, y: 10, fontSize: 90 }), ...extra])
+    start.customShows = [{ id: 's', name: 'Show', pages: [start.pages[0]!.id] }]
+    const mine = words(start).sort()
+    let d = start
+    for (const t of [bare, B, A, bare, B]) {
+      d = apply(d, t)
+      expect(d.pages.map((p) => p.id)).toEqual([start.pages[0]!.id, `${start.pages[0]!.id}_rest`])
+      expect(d.customShows![0]!.pages).toEqual(d.pages.map((p) => p.id))
+      expect(
+        words(d)
+          .filter((w) => mine.includes(w))
+          .sort(),
+      ).toEqual(mine)
+      for (const p of d.pages) {
+        const texts = placedElements(p.elements).filter(({ el }) => el.type === 'text')
+        const boxes = texts.map(({ el, x, y }) => elementAabb({ ...el, x, y }))
+        for (const [i, a] of boxes.entries())
+          for (const b of boxes.slice(i + 1)) expect(rectsIntersect(a, b)).toBe(false)
+      }
+    }
+    // the second page of a pair alone in a template keeps to itself
+    const alone = apply(d, A, 1)
+    expect(
+      words(alone)
+        .filter((w) => mine.includes(w))
+        .sort(),
+    ).toEqual(mine)
+    expect(new Set(alone.pages.map((p) => p.id)).size).toBe(alone.pages.length)
+    // and without the first page it is a page like any other
+    d.pages.shift()
+    expect(apply(d, A).pages[0]!.id).toBe(`${start.pages[0]!.id}_rest`)
+    expect(mainPage(new Set(['x', 'x_rest']), 'x_rest_rest')).toBe('x')
+  })
+
+  it('notes and comments of the page after it come back with its content', () => {
+    const texts = Array.from({ length: 6 }, (_, i) =>
+      createText({ text: `Word ${i}`, x: 60, y: 200 + 150 * i, width: 400, fontSize: 30 }),
+    )
+    const d = own([createText({ text: 'My title', x: 60, y: 10, fontSize: 90 }), ...texts], 'deck')
+    const main = d.pages[0]!
+    main.notes = 'First'
+    const comment = { id: 'c', author: 'a', text: 'Mine', at: '2026-12-24T00:00:00Z', x: 1, y: 1 }
+    d.pages.push({
+      ...main,
+      id: `${main.id}_rest`,
+      notes: 'Second',
+      comments: [comment],
+      elements: [],
+    })
+    const after = apply(d, B)
+    expect(after.pages[0]!.notes).toBe(after.pages.length === 1 ? 'First\n\nSecond' : 'First')
+    expect(after.pages.flatMap((p) => p.comments ?? [])).toEqual([comment])
+  })
+
+  it('A, then B, then A gives A’s page back', () => {
+    const a = edited(A, (texts) => {
+      for (const t of texts) {
+        t.text = `My ${t.text}`
+        delete t.paragraphs
+      }
+    })
+    const back = apply(apply(a, B), A)
+    expect(back.pages).toHaveLength(1)
+    const at = (d: ArtboardDocument) =>
+      textsOf(d.pages[0]!).map((t) => [t.id, t.text, t.role, t.x, t.y, t.fontFamily, t.color])
+    expect(at(back)).toEqual(at(a))
+  })
+
+  it('links, triggers, synced effects and connectors still name the person’s element', () => {
+    const [from, to] = [box({ x: 100, y: 1000 }), box({ x: 700, y: 1000 })]
+    const title = createText({ text: 'My title', fontSize: 90 })
+    const click = { effect: 'fade', duration: 500, delay: 0, trigger: 'click', order: 1 } as const
+    const line = createLine({
+      x: 300,
+      y: 1060,
+      width: 400,
+      height: 4,
+      connector: { kind: 'straight', start: { id: from.id, site: 3 }, end: { id: to.id, site: 1 } },
+      animation: { ...click, clickOn: title.id, sync: from.id },
+    })
+    let d = own([title, from, to, line])
+    from.link = { page: d.pages[0]!.id, element: title.id }
+    for (const t of [B, bare, A]) {
+      d = apply(d, t)
+      const ids = new Set(elements(d).map((el) => el.id))
+      const [l] = byId(d, line.id) as (typeof line)[]
+      expect(l!.connector).toMatchObject({ start: { id: from.id }, end: { id: to.id } })
+      expect(l!.animation).toMatchObject({ clickOn: title.id, sync: from.id })
+      for (const id of [title.id, from.id, to.id]) expect(ids).toContain(id)
+      expect(byId(d, from.id)[0]!.link).toMatchObject({ element: title.id })
+    }
+  })
+
+  it('a hidden element is no slot, and the old background is hidden behind the new one', () => {
+    const t = structuredClone(bare)
+    t.pages[0]!.elements.unshift({ ...createImage({ role: 'picture', src: '' }), hidden: true })
+    const photo = createImage({
+      src: 'data:image/png;base64,AAAA',
+      x: 60,
+      y: 300,
+      width: 300,
+      height: 200,
+    })
+    const ground = box({ x: 0, y: 0, width: 1080, height: 1350 })
+    const secret = createText({ text: 'Later', hidden: true, x: 60, y: 60 })
+    const d = apply(own([ground, createText({ text: 'My title', fontSize: 90 }), photo, secret]), t)
+    expect(elements(d).filter((el) => el.type === 'image' && el.src === photo.src)).toMatchObject([
+      { id: photo.id },
+    ])
+    expect(byId(d, photo.id)[0]!.hidden).toBeFalsy()
+    expect([ground.id, secret.id].map((id) => byId(d, id)[0]!.hidden)).toEqual([true, true])
+  })
+
+  it('a colour and font set by hand stay, unless the colour cannot be read there', () => {
+    const custom = ['color', 'fontFamily']
+    const title = (color: string) =>
+      own([createText({ text: 'My title', fontSize: 90, color, fontFamily: 'Lobster', custom })])
+    // on the dark page of the title template
+    expect(textsOf(apply(title('#ffcc00'), bare).pages[0]!)[0]).toMatchObject({
+      color: '#ffcc00',
+      fontFamily: 'Lobster',
+    })
+    expect(textsOf(apply(title('#111111'), bare).pages[0]!)[0]).toMatchObject({
+      color: '#ffffff',
+      fontFamily: 'Lobster',
+    })
+  })
+
+  it('a file from before, without prints, keeps all it holds on one page more at most', () => {
+    let d = docFromTemplate(A)
+    for (const el of elements(d)) el.id = el.id.slice(0, 10)
+    d.pages[0]!.id = 'old'
+    const all = words(d).sort()
+    for (const t of [B, bare, A, B, A]) {
+      d = apply(d, t)
+      expect(d.pages.length).toBeLessThanOrEqual(2)
+      expect(
+        words(d)
+          .filter((w) => all.includes(w))
+          .sort(),
+      ).toEqual(all)
+    }
+  })
+})

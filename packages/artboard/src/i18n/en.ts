@@ -841,12 +841,8 @@ export const en = {
   'Keeps your content': 'Keeps your content',
   'Use the template’s sample content': 'Use the template’s sample content',
   'Replaces every slide': 'Replaces every slide',
-  'Template applied. Moved to the notes: {count}.':
-    'Template applied. Moved to the notes: {count}.',
   'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'Template applied. Images or objects with no frame, kept at their size: {count}.',
-  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
-    'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.',
   'Apply to every page': 'Apply to every page',
   'Apply to this page': 'Apply to this page',
   'Template applied. Text with no place in it is on new pages: {count}.':

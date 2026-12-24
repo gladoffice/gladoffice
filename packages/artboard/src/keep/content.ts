@@ -17,7 +17,8 @@ import type {
   TextElement,
 } from '../types'
 import { cropGeometry } from '../utils/crop'
-import { itemSlots, pageRoles, type Box, type Side, type Slot } from './infer'
+import { isSample } from '../utils/sample'
+import { itemSlots, pageRoles, type Box, type Slot } from './infer'
 
 /** the inline emphasis a run keeps on a new design */
 interface ContentRun {
@@ -45,6 +46,8 @@ export interface ContentText {
   kind: 'text'
   role: ElementRole
   box: Box
+  /** the text box it was, unless it was made from several */
+  el?: TextElement
   motion?: Motion
   paragraphs: ContentParagraph[]
   /** plain text, paragraphs joined by \n */
@@ -78,6 +81,7 @@ export interface ContentCollection {
   kind: 'collection'
   role: 'collection'
   box: Box
+  el: CanvasElement
   motion?: Motion
   items: ContentItem[][]
 }
@@ -88,9 +92,21 @@ export interface PageContent {
   role?: PageRole
   ownRole: boolean
   items: ContentItem[]
+  /** the user's drawings, which travel as they are */
+  things: CanvasElement[]
 }
 
 const copy = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T
+
+const some = (item: ContentItem, is: (part: ContentItem) => boolean): boolean =>
+  item.kind === 'collection' ? item.items.flat().some((part) => some(part, is)) : is(item)
+
+/** the user's: anything but a template's sample as it came (Samples) */
+export const isOwn = (item: ContentItem) => some(item, ({ el }) => !el || !isSample(el))
+
+/** some of the template's sample words are still there: the page is not finished */
+export const holdsSample = (item: ContentItem) =>
+  some(item, (i) => i.kind === 'text' && !isOwn(i) && /\p{L}{2}/u.test(i.text))
 
 /** the animations the user set on the element by hand, if any (a template's are not theirs) */
 export function motionOf(el: CanvasElement): Motion | undefined {
@@ -125,6 +141,7 @@ function textContent(el: TextElement, role: ElementRole, box: Box): ContentText 
     kind: 'text',
     role,
     box,
+    el,
     ...(motion ? { motion } : {}),
     paragraphs,
     text: el.text,
@@ -171,6 +188,7 @@ function item(slot: Slot, page: Box, copies: Map<TextElement, TextElement>): Con
       kind: 'collection',
       role: 'collection',
       box,
+      el: { ...copy(el), x: box.x, y: box.y },
       ...(motion ? { motion } : {}),
       items: items.filter((i) => i.length),
     }
@@ -196,13 +214,13 @@ export function pageContent(
   size: { width: number; height: number },
   index: number,
   count: number,
-  side: Side = 'source',
 ): PageContent {
-  const roles = pageRoles(page, size, side, index, count)
+  const roles = pageRoles(page, size, 'source', index, count)
   const area = { x: 0, y: 0, width: size.width, height: page.height ?? size.height }
   return {
     ...(roles.role ? { role: roles.role } : {}),
     ownRole: roles.ownRole,
+    things: copy(roles.things),
     items: roles.slots.map((s) => item(s, area, roles.copies)).filter((i): i is ContentItem => !!i),
   }
 }

@@ -509,7 +509,7 @@ function embedAssetPictures(entries: PackageFiles): void {
  * Embed each `asset:` picture from the first directory that has it. A missing picture
  * leaves an empty image frame or drops the background or fill that names it.
  */
-function inlineAssetPictures(doc: ArtboardDocument, dirs: AssetDir[]): string[] {
+function inlineAssetPictures(doc: Pick<ArtboardDocument, 'pages'>, dirs: AssetDir[]): string[] {
   const missingAssets: string[] = []
   const inline = (source: { src: string }): boolean => {
     if (!source.src.startsWith('asset:')) return true
@@ -526,7 +526,10 @@ function inlineAssetPictures(doc: ArtboardDocument, dirs: AssetDir[]): string[] 
   for (const p of doc.pages) {
     if (p.backgroundImage && !inline(p.backgroundImage)) delete p.backgroundImage
     forEachElement(p, (el) => {
-      if (el.type === 'image') inline(el)
+      const name = el.type === 'image' && el.src.replace(/^asset:/, '')
+      // the picture's library name, as the editor keeps it
+      if (el.type === 'image' && inline(el) && name && name !== el.src)
+        el.picture = el.pictureOrigin = name
       if (el.type === 'shape' && el.fillImage && !inline(el.fillImage)) delete el.fillImage
     })
   }
@@ -538,8 +541,10 @@ export function designFromTemplate(t: LoadedTemplate): {
   doc: ArtboardDocument
   missingAssets: string[]
 } {
-  const doc = docFromTemplate(t)
-  const missingAssets = inlineAssetPictures(doc, t.assetDirs)
+  // the pictures first: a sample's id is a print of what it holds
+  const { pages } = structuredClone({ pages: t.pages })
+  const missingAssets = inlineAssetPictures({ pages }, t.assetDirs)
+  const doc = docFromTemplate({ ...t, pages })
   // the library models (`model:<id>`) from the fetched model library, as the editor embeds
   // them (docs/spec/fly-through.md, 4.1); one that is not there is taken out
   const models = modelLibraryDir()
