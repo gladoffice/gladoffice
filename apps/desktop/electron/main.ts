@@ -485,6 +485,7 @@ function startUpdates(native: Addon): Updates {
     quit: () => app.quit(),
     feed,
     key: updateKey,
+    cache: join(getAppCacheDir(), UPDATER_CACHE),
     appImage: installedAs === 'appimage' ? process.env.APPIMAGE : undefined,
   })
   network.webRequest.onBeforeRequest((details, callback) => {
@@ -597,7 +598,7 @@ function serveCommands(
       await offline?.remove()
       await offline?.setNoNetwork(false)
       spellingNetwork(session.defaultSession, true)
-      updating.forget(join(getAppCacheDir(), UPDATER_CACHE))
+      updating.forget()
       await spelling.forget(app.getLocale())
     },
     quickbar_settings: () => quickbar?.settings(),

@@ -1,9 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  readlinkSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { trimToolset } from './package.mjs'
 import { verifyAppImage } from './verify-appimage.mjs'
 
 const PT_LOAD = 1
@@ -48,4 +58,30 @@ test('the AppImage is built with the static runtime its notices describe', () =>
   // another toolset may carry other libraries: update licenses/APPIMAGE-NOTICES.txt with it
   assert.equal(toolsets?.appimage, '1.0.3')
   assert.ok(read('../licenses/APPIMAGE-NOTICES.txt').includes('toolset 1.0.3'))
+})
+
+test('the AppImage carries libnotify alone of the toolset libraries, and no GPL-3 one', (t) => {
+  if (process.platform === 'win32') return t.skip('the AppImage is built on Linux')
+  const dir = mkdtempSync(join(tmpdir(), 'gladoffice-toolset-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const [from, to] = [join(dir, 'from'), join(dir, 'to')]
+  for (const folder of ['lib/x64', 'linux/x64/lib', 'runtimes'])
+    mkdirSync(join(from, folder), { recursive: true })
+  for (const name of ['libnotify', 'libindicator3', 'libappindicator3', 'libgconf-2', 'libXss']) {
+    writeFileSync(join(from, 'lib/x64', `${name}.so.1.0`), '')
+    symlinkSync(`${name}.so.1.0`, join(from, 'lib/x64', `${name}.so.1`))
+  }
+  // the packing tools' own libraries stay
+  writeFileSync(join(from, 'linux/x64/lib/liblzo2.so.2'), '')
+  writeFileSync(join(from, 'runtimes/runtime-x64'), '')
+  writeFileSync(join(from, 'appimage-tool'), '')
+  symlinkSync('appimage-tool', join(from, 'mksquashfs'))
+  trimToolset(from, to)
+  assert.deepEqual(readdirSync(join(to, 'lib/x64')).sort(), ['libnotify.so.1', 'libnotify.so.1.0'])
+  assert.deepEqual(readdirSync(join(to, 'linux/x64/lib')), ['liblzo2.so.2'])
+  assert.deepEqual(readdirSync(join(to, 'runtimes')), ['runtime-x64'])
+  assert.equal(readlinkSync(join(to, 'mksquashfs')), 'appimage-tool')
+  const notices = readFileSync(new URL('../licenses/APPIMAGE-NOTICES.txt', import.meta.url), 'utf8')
+  assert.match(notices, /\nlibnotify 0\.7\.7\n/)
+  assert.doesNotMatch(notices, /indicator|gconf|libxss|libxtst|GENERAL PUBLIC LICENSE\s+Version 3/i)
 })

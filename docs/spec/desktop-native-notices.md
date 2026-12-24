@@ -92,16 +92,18 @@ generation. Acceptance: `native notices refuse a crate licence outside the revie
 
 electron-builder's AppImage toolset puts a runtime in front of the AppImage (type2-runtime
 20251108, MIT, with libfuse, LGPL-2.1, squashfuse, musl, zstd, zlib and mimalloc linked in) and
-six Ubuntu 18.04 libraries in its `usr/lib` (libXss, libXtst, libnotify, GConf,
-libappindicator, libindicator). `apps/desktop/licenses/APPIMAGE-NOTICES.txt` holds their
-licences and where their source is; `package.mjs` copies it to `resources/licenses/` on Linux
+Ubuntu 18.04 libraries in its `usr/lib`, of which ours carries libnotify alone (LGPL-2.1).
+`apps/desktop/licenses/APPIMAGE-NOTICES.txt` holds their licences and where their source is; `package.mjs` copies it to `resources/licenses/` on Linux
 and the deb inspector requires it. The texts come from the toolset's 1.2.1 release, whose x64
 runtime and libraries are byte for byte those of 1.0.3, which carries no licence files. A new
 `toolsets.appimage` needs the file made again.
 
-The app needs none of the six to start: Electron 45 names only libnotify, for notifications, and
-our own binaries name none (2026-12-24). electron-builder has no option to leave them out; it copies
-the whole folder of its toolset, or of the one `APPIMAGE_TOOLS_PATH` names.
+The toolset has six: libXss, libXtst, libnotify, GConf, libappindicator and libindicator (GPL-3).
+The app needs none of them to start: Electron 45 names only libnotify, for notifications, and our own
+binaries name none (2026-12-24). electron-builder has no option to leave them out; it copies the
+whole folder of its toolset, or of the one `APPIMAGE_TOOLS_PATH` names, so `package.mjs` gives it a
+copy without the other five (`trimToolset`). Acceptance (`verify-appimage.test.mjs`): `the AppImage
+carries libnotify alone of the toolset libraries, and no GPL-3 one`.
 
 ## ONNX Runtime and ort
 

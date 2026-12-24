@@ -4,7 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { _electron, type ElectronApplication, type Page } from '@playwright/test'
+import { _electron, errors, type ElectronApplication, type Page } from '@playwright/test'
 
 const desktop = resolve(__dirname, '../../apps/desktop')
 const MAIN = resolve(desktop, 'electron/out/main.cjs')
@@ -43,6 +43,37 @@ function runOf(userData: string, extraSwitches: string[], extraEnv: Record<strin
   return { env, switches }
 }
 
+const START_MS = 60_000
+
+/**
+ * Playwright waits three minutes for a start by default, the whole time of a test. One that
+ * hangs is killed after a minute and tried once more; an app that ends by itself is not.
+ */
+async function start(
+  options: Parameters<typeof _electron.launch>[0],
+): Promise<ElectronApplication> {
+  const limited = { ...options, timeout: START_MS }
+  // Playwright leaves promises of its own unhandled when a launch times out, and its runner
+  // would fail the test for them whatever the second start does
+  const listeners = process.listeners('unhandledRejection')
+  const others = (reason: unknown, promise: Promise<unknown>) => {
+    if (reason instanceof Error && reason.message.startsWith(`Timeout ${START_MS}ms exceeded`))
+      return
+    for (const listener of listeners) listener(reason, promise)
+  }
+  process.removeAllListeners('unhandledRejection').on('unhandledRejection', others)
+  try {
+    return await _electron.launch(limited)
+  } catch (error) {
+    if (!(error instanceof errors.TimeoutError)) throw error
+    console.warn(`The app did not start within ${START_MS / 1000} s: started once more`)
+  } finally {
+    process.off('unhandledRejection', others)
+    for (const listener of listeners) process.on('unhandledRejection', listener)
+  }
+  return _electron.launch(limited)
+}
+
 /**
  * The app from its development bundle (`bun run --filter @gladoffice/desktop electron:build`)
  * with a temporary userData folder (or an earlier run's, to start the app again), `files` on
@@ -58,7 +89,7 @@ export async function launchApp(
 ): Promise<Launched> {
   const userData = earlierUserData ?? (await mkdtemp(join(tmpdir(), 'gladoffice-electron-')))
   const { env, switches } = runOf(userData, extraSwitches, extraEnv)
-  const app = await _electron.launch({
+  const app = await start({
     executablePath: electron,
     args: [...switches, MAIN, ...files],
     env,

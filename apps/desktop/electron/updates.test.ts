@@ -9,11 +9,12 @@ import {
   renameSync,
   rmSync,
   statSync,
+  truncateSync,
   writeFileSync,
 } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { stagedPath } from './appimage'
 import {
@@ -24,6 +25,16 @@ import {
   type Status,
   type UpdatesAddon,
 } from './updates'
+
+// a rename the system refuses, which no folder of this account's own shows
+const failing = vi.hoisted(() => ({ rename: undefined as (() => void) | undefined }))
+vi.mock('node:fs', async (original) => {
+  const fs = await original<typeof import('node:fs')>()
+  return {
+    ...fs,
+    renameSync: (from: string, to: string) => (failing.rename ?? fs.renameSync)(from, to),
+  }
+})
 
 const folders: string[] = []
 afterEach(() => {
@@ -75,6 +86,7 @@ function setup(action: Status['action'], valid: boolean[], appImage?: string) {
     quit: vi.fn(),
     feed: 'http://127.0.0.1:4190/feed',
     key: null,
+    cache: dirname(file),
     appImage,
   }
   const updates = new Updates(options)
@@ -150,7 +162,7 @@ describe('updates in the main process', () => {
     const { updates, updater, settled, status, file } = setup('install', [true])
     await updates.check(true)
     await settled()
-    updates.forget(join(file, '..'))
+    updates.forget()
     expect(existsSync(file)).toBe(false)
     expect(status()).toEqual({ state: 'idle' })
     updates.quitting()
@@ -293,7 +305,7 @@ describe.skipIf(process.platform === 'win32')('replacing the AppImage', () => {
   })
 
   it('a new AppImage that cannot be put beside the installed one offers the download page and quits nothing', async () => {
-    const { updates, options, settled, status, appImage, staged, old } = installed('offer')
+    const { updates, updater, options, settled, status, appImage, staged, old } = installed('offer')
     const found = await updates.check(true)
     // as a full disk: the copy fails
     mkdirSync(staged)
@@ -306,6 +318,56 @@ describe.skipIf(process.platform === 'win32')('replacing the AppImage', () => {
     expect(options.quit).not.toHaveBeenCalled()
     updates.quitting()
     expect(readFileSync(appImage, 'utf8')).toBe(old)
+    // the next day's check does not download it again
+    rmSync(staged, { recursive: true })
+    expect(await updates.check(true)).toEqual(offered)
+    expect(updater.downloadUpdate).toHaveBeenCalledOnce()
+  })
+
+  it('without room for the new AppImage, or in a sticky folder where another account owns the file, nothing is downloaded', async () => {
+    const offered = { state: 'available', version: '1.1.0', action: 'download' }
+    const full = installed('install')
+    // the new version takes about as much room as the installed one: a sparse file of 8 TB
+    truncateSync(full.appImage, 8e12)
+    expect(await full.updates.check(true)).toEqual(offered)
+    expect(full.updater.downloadUpdate).not.toHaveBeenCalled()
+
+    const sticky = installed('install')
+    chmodSync(dirname(sticky.appImage), 0o1777)
+    const uid = vi.spyOn(process, 'getuid').mockReturnValue(process.getuid!() + 1)
+    expect(await sticky.updates.check(true)).toEqual(offered)
+    expect(sticky.updater.downloadUpdate).not.toHaveBeenCalled()
+    uid.mockRestore()
+    expect((await sticky.updates.check(true)).state).toBe('downloading')
+    await sticky.settled()
+  })
+
+  it('a version that could not be installed is only offered by hand, after a restart too, and a newer one installs again', async () => {
+    const { updates, updater, options, settled, status, feed, appImage, staged } =
+      installed('install')
+    await updates.check(true)
+    await settled()
+    expect(status().state).toBe('ready')
+    // the rename at quit fails, though the folder looked fine
+    const { rename } = failing
+    failing.rename = () => {
+      throw new Error('EPERM')
+    }
+    updates.quitting()
+    failing.rename = rename
+    expect(existsSync(staged)).toBe(true)
+
+    const again = new Updates(options)
+    const offered = { state: 'available', version: '1.1.0', action: 'download' }
+    expect(await again.check(true)).toEqual(offered)
+    expect(again.install({ ...offered, action: 'offer' } as Status)).toEqual(offered)
+    expect(updater.downloadUpdate).toHaveBeenCalledOnce()
+    feed.version = '1.2.0'
+    expect((await again.check(true)).state).toBe('downloading')
+    await settled()
+    expect(status().state).toBe('ready')
+    again.quitting()
+    expect(readFileSync(appImage, 'utf8')).toBe(NEW)
   })
 
   it('a verified package cleaned away meanwhile is downloaded again, and one a crash left is deleted at start', async () => {

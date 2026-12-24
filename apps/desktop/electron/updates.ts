@@ -2,9 +2,9 @@
 // Updates in the main process (docs/spec/desktop-electron.md, Updates): electron-updater
 // checks and downloads, the addon keeps the policy and checks each package's signature, and
 // only a verified package installs, when the app quits.
-import { existsSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
-import { dropStaged, identity, replaceable, stage, swapIn } from './appimage'
+import { dropStaged, identity, replaceable, roomFor, stage, swapIn } from './appimage'
 import { within } from './paths'
 
 export interface Status {
@@ -41,6 +41,8 @@ interface Options {
   feed?: string
   /** another public key, a development run's only */
   key: string | null
+  /** electron-updater's folder, where it downloads */
+  cache: string
   /** the running AppImage's own file, which this module replaces itself (appimage.ts) */
   appImage?: string
 }
@@ -146,6 +148,8 @@ export class Updates {
   private ready?: { version: string; file: string }
   /** a verified update installs when the app quits; true starts the new version */
   private installAtQuit?: boolean
+  /** the version an AppImage could not install, kept in the cache folder over a restart */
+  private failed?: string
   /** the AppImage's file as the app started from it */
   private readonly ownFile?: string
 
@@ -181,8 +185,7 @@ export class Updates {
   /** Update now: download and verify, then quit, install and start the new version. */
   install(current: Status): Status {
     if (this.downloading || !current.version) return current
-    const { appImage } = this.options
-    if (appImage && !replaceable(appImage, this.ownFile)) {
+    if (this.byHand(current.version)) {
       const status = this.set({ state: 'available', version: current.version, action: 'download' })
       this.options.send(status)
       return status
@@ -204,16 +207,43 @@ export class Updates {
     return !!this.ready && this.ready.version === version && existsSync(this.ready.file)
   }
 
-  /** Clear all data: an update waiting to install goes, and `cache`, where they download. */
-  forget(cache: string): void {
+  private get failedFile(): string {
+    return join(this.options.cache, 'not-installed')
+  }
+
+  /** An AppImage that cannot be replaced with this version: the user downloads it by hand. */
+  private byHand(version: string): boolean {
+    const { appImage, cache } = this.options
+    if (!appImage) return false
+    if (!replaceable(appImage, this.ownFile)) return true
+    if (this.waiting(version)) return false
+    if (!this.failed && existsSync(this.failedFile))
+      this.failed = readFileSync(this.failedFile, 'utf8')
+    return this.failed === version || !roomFor(appImage, cache)
+  }
+
+  /** Not downloaded again every day only to fail again. */
+  private remember(version: string): void {
+    this.failed = version
+    try {
+      mkdirSync(this.options.cache, { recursive: true })
+      writeFileSync(this.failedFile, version)
+    } catch (error) {
+      console.error('GladOffice: the failed update could not be noted', error)
+    }
+  }
+
+  /** Clear all data: an update waiting to install goes, and the folder where they download. */
+  forget(): void {
     // a running download ends as it would have
     if (this.downloading) return
     this.ready = undefined
     this.installAtQuit = undefined
+    this.failed = undefined
     if (this.options.appImage) dropStaged(this.options.appImage)
     this.set({ state: 'idle' })
     try {
-      rmSync(cache, { recursive: true, force: true })
+      rmSync(this.options.cache, { recursive: true, force: true })
     } catch (error) {
       // the rest is cleared: a file in use must not keep the page from starting anew
       console.error("GladOffice: the updater's cache could not be deleted", error)
@@ -224,7 +254,12 @@ export class Updates {
   quitting(): void {
     if (this.installAtQuit === undefined) return
     const { appImage } = this.options
-    if (appImage) return swapIn(appImage, this.ownFile, this.installAtQuit)
+    if (appImage) {
+      swapIn(appImage, this.ownFile, this.installAtQuit)
+      // still beside the installed one: the rename was refused
+      if (this.waiting(this.ready?.version)) this.remember(this.ready!.version)
+      return
+    }
     try {
       // never silent: electron-builder's installer removes the old version before it unpacks the
       // new one, and only with its window does it hold Windows back from shutting down meanwhile
@@ -265,9 +300,8 @@ export class Updates {
     let status = addon.updatesFound(latest, automatic)
     if (status.state === 'available' && this.waiting(status.version))
       return this.set({ state: 'ready', version: status.version })
-    const { appImage } = this.options
     // looked at before hundreds of megabytes are downloaded for nothing
-    if (status.state === 'available' && appImage && !replaceable(appImage, this.ownFile))
+    if (status.state === 'available' && this.byHand(status.version!))
       status = this.set({ ...status, action: 'download' })
     if (status.state === 'available' && status.action === 'install')
       return this.download(status.version!, false)
@@ -315,6 +349,7 @@ export class Updates {
       status = { state: 'ready', version }
     } catch (error) {
       console.error('GladOffice: the update was not installed', error)
+      if (status.action === 'download') this.remember(version)
     } finally {
       this.downloading = false
     }
