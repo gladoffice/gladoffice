@@ -648,17 +648,16 @@ describe('final regression check (Codex r11)', () => {
     expect(await otherXml(saved.buffer)).toContain('<f>SUM(Data!A10:Data!A5)</f>')
   })
 
-  it('a row move that would split a link destination is still refused', async () => {
+  it('a link destination follows a row moved out of it as a formula does', async () => {
     const source = await otherWith(
       '<hyperlinks><hyperlink ref="B1" location="Data!A2:A4"/></hyperlinks>',
     )
-    await expect(
-      applyCellEditsToXlsx(
-        source,
-        [],
-        [{ sheetName: 'Data', ops: [{ kind: 'move-rows', index: 2, count: 1, before: 5 }] }],
-      ),
-    ).rejects.toThrow(/partially overlaps/)
+    const { buffer } = await applyCellEditsToXlsx(
+      source,
+      [],
+      [{ sheetName: 'Data', ops: [{ kind: 'move-rows', index: 2, count: 1, before: 5 }] }],
+    )
+    expect(await otherXml(buffer)).toContain('<hyperlink ref="B1" location="Data!A2:A3"/>')
   })
 
   it('an x14 rule list keeps its count equal to its rules when one goes with a row', async () => {

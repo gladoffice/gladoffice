@@ -163,6 +163,14 @@ it("editor-preload.json lists the website parts for design and not for slides, a
     expect(matches(kindBuild.design.onUseAfterOpen, id), part).toBe(true)
     expect(matches(kindBuild.slides.onUseAfterOpen, id), part).toBe(false)
   }
+  // a first offline PowerPoint save finds what cuts its photos' camera data
+  for (const kind of ['design', 'slides'] as const)
+    expect(
+      matches(
+        kindBuild[kind].onUseAfterOpen,
+        '/repo/packages/artboard/src/export/picture-metadata.ts',
+      ),
+    ).toBe(true)
   // the first page-turning wheel finds its pager cached in both
   for (const kind of ['design', 'slides'] as const)
     expect(matches(kindBuild[kind].onUseAfterOpen, '/repo/packages/ui/src/wheel-zoom.ts')).toBe(

@@ -41,6 +41,7 @@ function lazyState(overrides: Record<string, unknown> = {}): LazyWorkbookState {
     formulaMode: true,
     flags: { preloadComplete: true },
     filterOrigins: new Map(),
+    appliedCfSheets: new Set(['sh1', 'sh2']),
     appliedDvSheets: new Set(['sh1', 'sh2']),
     ...overrides,
   } as unknown as LazyWorkbookState
@@ -318,6 +319,14 @@ describe('lazyGateError', () => {
         validation: null,
       }),
     ).toBeNull()
+  })
+
+  it('blocks changes of conditional formats until the file has given its own', () => {
+    const change = { op: 'clear_conditional_formats', sheetId: 'sh1' } as const
+    expect(lazyGateError(lazyState({ appliedCfSheets: new Set() }), change)).toContain(
+      'still being indexed',
+    )
+    expect(lazyGateError(lazyState(), change)).toBeNull()
   })
 })
 

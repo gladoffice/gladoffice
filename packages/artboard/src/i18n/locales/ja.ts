@@ -1521,6 +1521,8 @@ export default {
   'The AI reply had no HTML file.': 'AIの返信にHTMLファイルがありませんでした。',
   Gray: 'グレー',
   'Dark red': '暗い赤',
+  'The image could not be edited. Check your connection and try again.':
+    '画像を編集できませんでした。接続を確認して、もう一度お試しください。',
   'Could not draw the equation': '数式を描画できませんでした',
   Hue: '色相',
   'Saturation {s}%, brightness {v}%': '彩度{s}%、明度{v}%',
@@ -1570,12 +1572,8 @@ export default {
   'Keeps your content': '内容はそのまま残ります',
   'Use the template’s sample content': 'テンプレートのサンプル内容を使用',
   'Replaces every slide': 'すべてのスライドを置き換えます',
-  'Template applied. Moved to the notes: {count}.':
-    'テンプレートを適用しました。ノートに移動：{count}。',
   'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'テンプレートを適用しました。枠がなく元のサイズのままにした画像・オブジェクト：{count}。',
-  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
-    'テンプレートを適用しました。ノートに移動：{notes}。元のサイズのままにした画像・オブジェクト：{placed}。',
   'Apply to every page': 'すべてのページに適用',
   'Apply to this page': 'このページに適用',
   'Template applied. Text with no place in it is on new pages: {count}.':

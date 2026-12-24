@@ -4,6 +4,7 @@ import { scaleTable } from './table'
 import type { ArtboardDocument, CanvasElement, LineElement, Page } from '../types'
 import { elementAabb } from './geometry'
 import { uid } from './id'
+import { copyId } from './sample'
 import { remapCtaBar, remapPageLinks, remapSync } from './pages'
 import { scaleRunSizes } from '../text/runs'
 import { rekeyFlyThrough } from '../fly-through/sanitize'
@@ -168,14 +169,21 @@ export function clonePageWithNewIds(page: Page): Page {
   return clonePageMappingIds(page, new Map())
 }
 
-/** `clonePageWithNewIds`, filling `ids` with each old element id's new one */
-export function clonePageMappingIds(page: Page, ids: Map<string, string>): Page {
+/**
+ * `clonePageWithNewIds`, filling `ids` with each old element id's new one, which `idOf` makes:
+ * `sampleId` where a template's page comes into a document (template-semantics.md, Samples)
+ */
+export function clonePageMappingIds(
+  page: Page,
+  ids: Map<string, string>,
+  idOf: (of: Page | CanvasElement) => string = copyId,
+): Page {
   const copy: Page = JSON.parse(JSON.stringify(page))
-  copy.id = uid()
+  copy.id = idOf(copy)
   const lines: LineElement[] = []
   const visit = (els: CanvasElement[]) => {
     for (const e of els) {
-      const id = uid()
+      const id = idOf(e)
       ids.set(e.id, id)
       e.id = id
       if (e.type === 'group') visit(e.children)
@@ -193,17 +201,18 @@ export function clonePageMappingIds(page: Page, ids: Map<string, string>): Page 
 /**
  * Copies of a document's (or template's) pages with fresh ids — page links follow the
  * copies — optionally re-laid-out for another size. A long page keeps its proportion to
- * the document height.
+ * the document height. `idOf` as in `clonePageMappingIds`.
  */
 export function copyPages(
   doc: Pick<ArtboardDocument, 'width' | 'height' | 'pages'>,
   to?: { width: number; height: number },
+  idOf?: (of: Page | CanvasElement) => string,
 ): Page[] {
   const idMap = new Map<string, string>()
   const elementIds = new Map<string, Map<string, string>>()
   const pages = doc.pages.map((p) => {
     const ids = new Map<string, string>()
-    const copy = clonePageMappingIds(p, ids)
+    const copy = clonePageMappingIds(p, ids, idOf)
     // a website page's fly-through, its stops the sections (fly-through.md, 4.1)
     if (copy.flyThrough) copy.flyThrough = rekeyFlyThrough(copy.flyThrough, ids)
     idMap.set(p.id, copy.id)

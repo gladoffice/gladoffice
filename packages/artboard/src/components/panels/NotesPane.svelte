@@ -56,9 +56,8 @@
       aria-label={t('Speaker notes')}
       placeholder={t('Click to add speaker notes')}
       value={editor.page.notes ?? ''}
-      onfocus={() => editor.beginGesture()}
-      onblur={() => editor.endGesture()}
-      oninput={(e) => editor.setPageNotes(e.currentTarget.value)}
+      onblur={() => editor.stopNotes()}
+      oninput={(e) => editor.typeNotes(e.currentTarget.value)}
       class="artboard-scroll notes"></textarea>
   {/if}
 </section>

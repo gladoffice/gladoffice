@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { fromBase64 } from '@gladoffice/platform/base64'
+import { mainPart } from '@gladoffice/ooxml-repair/main-part'
 import type { resolveTarget } from '@gladoffice/ooxml-repair/opc'
 import { readDocxPartBase64 } from '@gladoffice/docx-engine'
 import { PartTooLargeError, assertXmlPartsWithinLimit } from '@gladoffice/platform/zip-parts'
@@ -73,11 +74,7 @@ async function readXmlPart(bytes: Uint8Array, path: string): Promise<Document | 
   return new DOMParser().parseFromString(trustedHtml(text), 'application/xml')
 }
 
-/**
- * A Word package's main part as Word finds it: the package relationship's officeDocument
- * target (`/word/document.xml` without one), typed by its Override, else by the Default
- * for its extension. Null when the manifest is not a content-types document.
- */
+/** A Word package's main part; null when the manifest is not a content-types document. */
 function wordMainPart(
   types: Document,
   rels: Document | null = null,
@@ -89,23 +86,8 @@ function wordMainPart(
     types.getElementsByTagName('parsererror').length
   )
     return null
-  const target = [...(rels?.getElementsByTagNameNS('*', 'Relationship') ?? [])]
-    .find((node) => node.getAttribute('Type')?.endsWith('/officeDocument'))
-    ?.getAttribute('Target')
-  const path = `/${target && resolve ? resolve('_rels/.rels', target) : 'word/document.xml'}`
-  const override =
-    [...types.getElementsByTagNameNS('*', 'Override')].find(
-      (node) => node.getAttribute('PartName')?.toLowerCase() === path.toLowerCase(),
-    ) ?? null
-  const extension = path.split('.').at(-1)?.toLowerCase()
-  const fallback = [...types.getElementsByTagNameNS('*', 'Default')].find(
-    (node) => node.getAttribute('Extension')?.toLowerCase() === extension,
-  )
-  return {
-    path,
-    override,
-    contentType: (override ?? fallback)?.getAttribute('ContentType') ?? null,
-  }
+  const entries = (part: Document | null) => [...(part?.documentElement.children ?? [])]
+  return mainPart(entries(types), entries(rels), (node, name) => node.getAttribute(name), resolve)
 }
 
 /**

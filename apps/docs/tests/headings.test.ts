@@ -102,6 +102,24 @@ describe('collectHeadings', () => {
     editor.destroy()
   })
 
+  it('lists the visible words of a heading, and none whose words are all hidden', () => {
+    const hidden = (t: string) => ({
+      ...text(t),
+      marks: [{ type: 'docTextStyle', attrs: { vanish: true } }],
+    })
+    const editor = createEditor([
+      { ...heading('', 1), content: [hidden('Secret')] },
+      { ...heading('', 2), content: [text('Open'), hidden(' secret')] },
+      heading('', 1),
+    ])
+    const texts = (includeEmpty: boolean) =>
+      collectHeadings(editor.state.doc, STYLES, includeEmpty).map((each) => each.text)
+    expect(texts(false)).toEqual(['Open'])
+    // the navigation pane: a new heading without words, never a hidden one
+    expect(texts(true)).toEqual(['Open', ''])
+    editor.destroy()
+  })
+
   it('skips empty headings', () => {
     const editor = createEditor([heading('', 1), numberedHeading('  ', '2')])
     expect(collectHeadings(editor.state.doc, STYLES)).toEqual([])

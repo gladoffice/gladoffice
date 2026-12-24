@@ -12,7 +12,7 @@ import { csvField, regionCsvDelimiter } from '@gladoffice/sheets-core/csv-field'
 import { displayText, valueText } from '@gladoffice/sheets-core/display-text'
 import { regionFormats } from '@gladoffice/sheets-core/region-formats'
 import { awaitsResults } from './calc-options'
-import type { CsvSourceField } from './csv-source'
+import type { CsvForm } from './csv-source'
 import { MAX_CSV_EXPORT_CHARS } from '../shared/ipc-channels'
 import type { WorkbookExportCsvRequest } from '../shared/desktop-api'
 import { formulaViewSheets } from './formula-view'
@@ -88,6 +88,7 @@ function csvCellText(
   pattern: string,
   shown: () => string,
   date1904: boolean,
+  decimal = regionFormats().decimal,
 ): string {
   const { v, t: type } = cell
   if (cell.p || v === undefined || v === null || v === '') return cellText(cell, shown)
@@ -96,7 +97,9 @@ function csvCellText(
   const value = Number(v)
   if (!(type === 2 || (!type && typeof v === 'number')) || !Number.isFinite(value))
     return cellText(cell, shown)
-  if (!pattern) return valueText(value, undefined, date1904, regionFormats().decimal as '.' | ',')
+  // a format draws the Region's separators, which a file with the other decimal would misread
+  if (!pattern || decimal !== regionFormats().decimal)
+    return valueText(value, pattern || undefined, date1904, decimal as '.' | ',')
   const text = pattern.includes('*') ? '#' : shown()
   return /^#+$/.test(text) ? displayText(value, pattern, date1904) : text
 }
@@ -149,7 +152,7 @@ function* csvSteps(
   sheet: CsvWorksheet,
   state: LazyWorkbookState | null,
   delimiter: string = regionCsvDelimiter(),
-  source?: CsvSourceField,
+  form?: CsvForm,
 ): Generator<void, string | 'too-large'> {
   const date1904 = state?.file?.date1904 === true
   const rowCount = Math.max(sheet.getLastRow(), 0) + 1
@@ -167,22 +170,27 @@ function* csvSteps(
         // slow to read, and an untouched row needs none
         let display: string[] | undefined
         return cells.map((cell, column) => {
-          if (!cell) return ''
+          if (!cell) return form ? form.field(row, column, '') : ''
           const own = styles.getStyleByCell(cell)?.n?.pattern ?? ''
           const pattern = /^general$/i.test(own) ? '' : own
           const shown = () =>
             (display ??= sheet.getRange(row, 0, 1, columnCount).getDisplayValues()[0]!)[column]!
-          return source?.(row, column, cell, pattern) ?? csvCellText(cell, pattern, shown, date1904)
+          const untouched = form?.untouched(row, column, cell, pattern)
+          if (untouched !== undefined) return untouched
+          const text = csvCellText(cell, pattern, shown, date1904, form?.decimal)
+          return form ? form.field(row, column, text) : text
         })
       })
-      return csvFromDisplayRows(rows, delimiter)
+      if (!form) return csvFromDisplayRows(rows, delimiter)
+      return rows.map((fields, offset) => form.line(start + offset, fields)).join('')
     })
     length += part.length
     if (length > MAX_CSV_EXPORT_CHARS) return 'too-large'
     parts.push(part)
     yield
   }
-  return parts.join('')
+  const text = parts.join('')
+  return form ? form.whole(text, rowCount) : text
 }
 
 /// The active FWorksheet through the structural CsvWorksheet slice, plus the
@@ -230,11 +238,11 @@ const MESSAGES = {
 
 /// Export CSV's (or Export TSV's) request for the active sheet (the File menu's and the
 /// workspace control's export), the reason it cannot be made, or null without an active
-/// sheet. `source`: the opened file's own text (csv-source.ts).
+/// sheet. `form`: a save's, as the opened file has it (csv-source.ts).
 export async function activeSheetCsvRequest(
   ctx: Pick<CsvExportContext, 'univerRef' | 'lazyWorkbookRef'>,
   format: DelimitedFormat = 'csv',
-  source?: CsvSourceField,
+  form?: CsvForm,
 ): Promise<WorkbookExportCsvRequest | string | null> {
   const runtime = ctx.univerRef.current
   const active = activeCsvSheet(runtime)
@@ -244,7 +252,7 @@ export async function activeSheetCsvRequest(
   if (state && !state.flags.preloadComplete) return t(MESSAGES[format].needsFullLoad)
   const delimiter = format === 'tsv' ? '\t' : regionCsvDelimiter()
   const content = await readInSlices(runtime, state, t(MESSAGES[format].failed), () =>
-    csvSteps(sheet, state, delimiter, source),
+    csvSteps(sheet, state, delimiter, form),
   )
   if (content === 'too-large') return t(MESSAGES[format].tooLarge)
   const baseName = (state?.file.name ?? 'Book1').replace(/\.[^.]+$/, '')

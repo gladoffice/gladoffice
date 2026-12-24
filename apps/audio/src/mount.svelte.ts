@@ -14,7 +14,7 @@ import type {
 import { AudioDoc, keepSourceMedia, mp3Kbps } from '@gladoffice/audio-core'
 import type { ProjectInfo, ProjectWarning } from '@gladoffice/audio-core/project'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
-import type { EncodingId } from '@gladoffice/audio-core/sound-write'
+import type { EncodingId, HowWritten } from '@gladoffice/audio-core/sound-write'
 import type { RecoverySource } from '@gladoffice/audio-core/recovery-source'
 import AudioEditor from './AudioEditor.svelte'
 import Opening from './Opening.svelte'
@@ -281,7 +281,7 @@ export async function mountEditor(
   const tagged = (
     bytes: Uint8Array,
     meta: AudioDoc['meta'],
-    how: { toSource: boolean; source?: Uint8Array } = { toSource: false },
+    how: HowWritten = { toSource: false },
   ) => {
     const { writeSoundInfo, InfoNotWritten } = tags()
     try {
@@ -361,7 +361,8 @@ export async function mountEditor(
   // Edit › Export label ranges and the agent's export
   async function labelsFile() {
     const [{ labelZip }] = await Promise.all([import('./label-export'), loadTagParts()])
-    const zip = labelZip(doc, bits, tagged)
+    const how = { toSource: false, source: tagSource(), from: doc }
+    const zip = labelZip(doc, bits, (part, meta) => tagged(part, meta, how))
     const file: OfficeFile = {
       id: crypto.randomUUID(),
       name: `${base(name)} labels.zip`,
@@ -506,7 +507,7 @@ export async function mountEditor(
         revision: () => rev,
         controller,
         source: ownSource(),
-        tagSource: restored?.head,
+        tagSource: tagSource(),
         diskMeta,
         tagged,
       },
@@ -516,6 +517,8 @@ export async function mountEditor(
   /** the opened file's bytes, when the file on disk holds this document's sound */
   const ownSource = () =>
     original && onDisk && !foreign && !converted && !adoptedUnknown ? original.bytes : undefined
+  /** the file whose tags a save keeps or names, also in a codec not written here */
+  const tagSource = () => restored?.head ?? (foreign && onDisk ? original?.bytes : ownSource())
 
   /** the WAV of a recovery copy with what the tab's own file holds beside its sound */
   const recoveryCopy = (wav: Uint8Array, meta: AudioDoc['meta']) =>
@@ -605,6 +608,9 @@ export async function mountEditor(
       // encoding under its name, so Save is Save As (One save rule)
       const unwritable = onDisk && !converted && doc.soundEdited && !sourceTarget()
       if ((foreign || unwritable) && !chosen && !options?.background) {
+        // only tags it would lose: for a coding not written here Save As offers the same format
+        const reason = !foreign && original && tags().tagLoss(original.bytes)
+        if (reason) controller.inform(controller.t('infoNotWritten', { reason }))
         // never rewritten in place silently: asked again as Save As, once this save ends
         setTimeout(() => context.request?.('save-as'))
         throw new DOMException('Save as another codec', 'AbortError')

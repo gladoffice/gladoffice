@@ -1512,6 +1512,8 @@ export default {
   'The AI reply had no HTML file.': 'AI的回复中没有HTML文件。',
   Gray: '灰色',
   'Dark red': '深红色',
+  'The image could not be edited. Check your connection and try again.':
+    '无法编辑图片。请检查网络连接后重试。',
   'Could not draw the equation': '无法绘制公式',
   Hue: '色相',
   'Saturation {s}%, brightness {v}%': '饱和度{s}%，亮度{v}%',
@@ -1560,11 +1562,8 @@ export default {
   'Keeps your content': '保留你的内容',
   'Use the template’s sample content': '使用模板的示例内容',
   'Replaces every slide': '替换所有幻灯片',
-  'Template applied. Moved to the notes: {count}.': '已应用模板。已移至备注：{count}。',
   'Template applied. Images or objects with no frame, kept at their size: {count}.':
     '已应用模板。无对应框架、保持原尺寸的图片或对象：{count}。',
-  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
-    '已应用模板。已移至备注：{notes}。保持原尺寸的图片或对象：{placed}。',
   'Apply to every page': '应用到所有页面',
   'Apply to this page': '应用到此页面',
   'Template applied. Text with no place in it is on new pages: {count}.':

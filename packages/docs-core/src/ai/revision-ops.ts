@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
+import { wordDate } from '@gladoffice/platform/wall-time'
 import {
   applyRevisions,
   collectRevisions,
@@ -249,7 +250,8 @@ export function selectRevisions(
         error: `unknown revision id(s) ${unknown.join(', ')}; valid ids are r1–r${all.length} (call read_revisions after every edit, ids are positional)`,
       }
   }
-  const beforeMs = sel.before ? Date.parse(sel.before) : null
+  // a day alone begins at the writer's midnight, as the dates of the changes are the writer's clock
+  const before = sel.before?.replace(/^\d{4}-\d\d-\d\d$/, '$&T00:00')
   const entries = all.filter((e) => {
     if (sel.ids && !sel.ids.includes(e.id)) return false
     if (sel.author !== undefined && e.author.toLowerCase() !== sel.author.toLowerCase())
@@ -258,7 +260,7 @@ export function selectRevisions(
     if (sel.blockIndex !== undefined && e.blockIndex !== sel.blockIndex) return false
     if (sel.blockRange && (e.blockIndex < sel.blockRange[0] || e.blockIndex > sel.blockRange[1]))
       return false
-    if (beforeMs !== null && (!e.date || Date.parse(e.date) >= beforeMs)) return false
+    if (before && !(e.date && wordDate(e.date) < new Date(before))) return false
     return true
   })
   if (entries.length === 0) {

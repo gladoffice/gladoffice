@@ -4,7 +4,7 @@
 // (docs/spec/template-semantics.md, Keeping content, One template page).
 import { afterEach, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
-import type { ArtboardDocument, Template } from '../../types'
+import type { ArtboardDocument, Page, Template } from '../../types'
 import {
   createDocument,
   createImage,
@@ -152,11 +152,11 @@ it('applying a template is one undo step', async () => {
   await useTemplate(presentation(), 'keep')
   const [first, second] = editor.doc.pages
   expect(first!.background).toBe('#0b3d2e')
-  expect(texts()).toEqual(['My title', 'My point'])
-  expect(first!.notes).toBe('A third text')
+  expect(texts()).toEqual(['My title', 'My point', 'A third text'])
+  expect(first!.notes).toBeUndefined()
   expect(second!.elements.map((e) => (e.type === 'text' ? e.text : ''))).toEqual(['Second slide'])
   expect(editor.doc.pages.map((p) => p.id)).toEqual(doc.pages.map((p) => p.id))
-  expect(lastToast()?.text).toBe('Template applied. Moved to the notes: 1.')
+  expect(lastToast()?.text).toBe('Template applied')
   editor.undo()
   expect(editor.doc).toBe(before)
 
@@ -250,9 +250,8 @@ function designWithContent(pages = 1) {
 
 it('applying a template to one page of a design is one undo step', async () => {
   const doc = designWithContent(2)
-  // 300 characters or more with no slot get a page of their own; less stays in the notes
-  // (docs/spec/template-semantics.md, Nothing is lost)
-  const long = `Bring a friend. ${'Tickets at the door. '.repeat(15)}`.trim()
+  // more than the page has room for (docs/spec/template-semantics.md, Nothing is lost)
+  const long = `Bring a friend. ${'Tickets at the door. '.repeat(60)}`.trim()
   const third = doc.pages[0]!.elements[2]!
   if (third.type === 'text') third.text = long
   editor.loadDoc(doc)
@@ -278,9 +277,15 @@ it("the preview page draws a template page with the page's own content", async (
   expect(page!.elements.map((e) => (e.type === 'text' ? e.text : ''))).toEqual([
     'Jazz night',
     'Doors at seven',
+    'Bring a friend',
   ])
   // the document is not touched
   expect(editor.doc.pages[0]).toBe(doc.pages[0])
+  // and the change itself gives the same page
+  await layoutFrom(posterTemplate(), 0)
+  const look = (p: Page) => p.elements.map(({ id: _, ...el }) => el)
+  expect(look(editor.doc.pages[0]!)).toEqual(look(page!))
+  editor.undo()
   // a template of another kind, or a page with nothing on it: the template's own page
   expect(
     await previewPage(editor.doc, 0, { ...posterTemplate(), category: 'website' }, 0),

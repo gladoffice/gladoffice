@@ -15,11 +15,23 @@ export function equalFileContent(left: OfficeFile | undefined, right: OfficeFile
 /**
  * More bytes are stored and read in parts of this size, a task each: IndexedDB clones a value on
  * the page, which half an hour of sound held for 1 to 2.6 s (docs/spec/quality.md, A stored copy).
+ * Reading goes by each part's own length, so this may change.
  */
-const PART = 8 * 1024 * 1024
-/** where `key`'s parts are; an array sorts after every string, so `names` leaves them out */
-const partsOf = (key: string) => IDBKeyRange.bound([key], [key, []])
+export const PART = 4 * 1024 * 1024
+/**
+ * A tab of a version before parts may be open beside this one: it takes every key of `files` for a
+ * file and every value of `autosaves` for a whole one, but reads `settings` by names alone. So the
+ * parts lie there, under `[0, store, key, offset]`, and the head of a recovery copy in parts under
+ * `[key]`. An array sorts after every string, so `names` leaves both out.
+ */
+const side = (store: IDBObjectStore) => store.transaction.objectStore('settings')
+const partsOf = ({ name }: IDBObjectStore, key: string) =>
+  IDBKeyRange.bound([0, name, key], [0, name, key, []])
 const names = () => IDBKeyRange.upperBound([], true)
+/** `stores` for a transaction, with the one that holds their parts (a handle has none) */
+const scope = (stores: StoreName[]) => [
+  ...new Set(stores.some((name) => name !== 'handles') ? [...stores, 'settings'] : stores),
+]
 
 type Bytes = Uint8Array | { parts: number } | undefined
 type Holder = { bytes?: Bytes; file?: { bytes?: Bytes } } | Uint8Array | undefined
@@ -35,49 +47,96 @@ const withBytes = (value: Holder, bytes: Bytes): unknown =>
 
 /** store `value`, all its parts in the one transaction */
 function put(store: IDBObjectStore, value: unknown, key: string): void {
-  store.delete(partsOf(key))
+  remove(store, key)
   const bytes = bytesIn(value as Holder)
   if (!(bytes instanceof Uint8Array) || bytes.length <= PART) {
     store.put(value, key)
     return
   }
   const { length } = bytes
-  store.put(withBytes(value as Holder, { parts: length }), key)
+  const head = withBytes(value as Holder, { parts: length })
+  if (store.name === 'autosaves') side(store).put(head, [key])
+  else store.put(head, key)
   const next = (at: number) => {
     if (at >= length) return
     // the caller gave its buffer away meanwhile: nothing is stored
     if (bytes.length !== length) return store.transaction.abort()
     // a copy of the part alone: a clone of a view takes the whole buffer with it
-    store.put(bytes.slice(at, at + PART), [key, at]).onsuccess = () => next(at + PART)
+    const request = side(store).put(bytes.slice(at, at + PART), [0, store.name, key, at])
+    request.onsuccess = () => next(at + PART)
   }
   next(0)
 }
 
-/** hands `done` the stored `value` of `key` with its parts put together */
-function whole(
+/** hands `done` the value of `key` without its parts; a whole copy an older tab stored is newer */
+function find(store: IDBObjectStore, key: string, done: (value: unknown) => void): void {
+  const own = store.get(key)
+  const last = store.name === 'autosaves' ? side(store).get([key]) : own
+  last.onsuccess = () => done(own.result ?? last.result)
+}
+
+function ids(store: IDBObjectStore, done: (ids: string[]) => void): void {
+  const own = store.getAllKeys(names())
+  const heads = IDBKeyRange.bound([''], [[]])
+  const last = store.name === 'autosaves' ? side(store).getAllKeys(heads) : own
+  last.onsuccess = () => done([...new Set([...own.result, ...last.result].map(String))])
+}
+
+/** how many bytes `value` has in parts; undefined when it holds its bytes itself */
+const inParts = (value: unknown): number | undefined =>
+  (bytesIn(value as Holder) as { parts?: number } | undefined)?.parts
+
+/** hands `take` the parts of `key` in order, a task each, while it answers true */
+function eachPart(
   store: IDBObjectStore,
   key: string,
-  value: unknown,
-  done: (value: unknown) => void,
+  take: (part: Uint8Array, at: number, end: number) => boolean,
+  at = 0,
 ): void {
-  const length = (bytesIn(value as Holder) as { parts?: unknown } | undefined)?.parts
-  if (typeof length !== 'number') return done(value)
-  const bytes = new Uint8Array(length)
-  const next = (at: number) => {
-    if (at >= bytes.length)
-      return done((value as { bare?: true }).bare ? bytes : withBytes(value as Holder, bytes))
-    const request = store.get([key, at])
-    request.onsuccess = () => {
-      bytes.set(request.result as Uint8Array, at)
-      next(at + PART)
-    }
+  const request = side(store).get([0, store.name, key, at])
+  request.onsuccess = () => {
+    const part = request.result as Uint8Array
+    const end = at + part.length
+    if (take(part, at, end)) eachPart(store, key, take, end)
   }
-  next(0)
+}
+
+/** hands `done` the stored value of `key`, its parts put together */
+function whole(store: IDBObjectStore, key: string, done: (value: unknown) => void): void {
+  find(store, key, (value) => {
+    const length = inParts(value)
+    if (length === undefined) return done(value)
+    const bytes = new Uint8Array(length)
+    eachPart(store, key, (part, at, end) => {
+      bytes.set(part, at)
+      if (end < length) return true
+      done((value as { bare?: true }).bare ? bytes : withBytes(value as Holder, bytes))
+      return false
+    })
+  })
+}
+
+/** remove the stored file of `key` if it equals `other`; parts are compared a task each */
+function removeEqual(store: IDBObjectStore, key: string, other: OfficeFile): void {
+  find(store, key, (value) => {
+    const file = value as OfficeFile | undefined
+    const { bytes } = other
+    const length = inParts(file)
+    if (length === undefined) {
+      if (equalFileContent(file, other)) remove(store, key)
+    } else if (length === bytes.length && equalFileContent({ ...file!, bytes }, other))
+      eachPart(store, key, (part, at, end) => {
+        const same = sameBytes(part, bytes.subarray(at, end))
+        if (same && end === length) remove(store, key)
+        return same && end < length
+      })
+  })
 }
 
 const remove = (store: IDBObjectStore, key: string) => {
-  store.delete(partsOf(key))
   store.delete(key)
+  if (store.name !== 'handles') side(store).delete(partsOf(store, key))
+  if (store.name === 'autosaves') side(store).delete([key])
 }
 
 /** Every write resolves after transaction completion, never just after a request succeeds. */
@@ -157,34 +216,29 @@ export class IndexedDbStorage implements PlatformStorage {
 
   async get<T>(store: StoreName, key: string): Promise<T | undefined> {
     const db = await this.open()
-    return this.read<T | undefined>(db, store, (objectStore, done) => {
-      const request = objectStore.get(key)
-      request.onsuccess = () => whole(objectStore, key, request.result, done)
-    })
+    return this.read<T | undefined>(db, store, (from, done) => whole(from, key, done))
   }
 
   async all<T>(store: StoreName, prefix?: string): Promise<T[]> {
     const db = await this.open()
-    const range = prefix === undefined ? names() : IDBKeyRange.bound(prefix, `${prefix}\uffff`)
-    return this.read<T[]>(db, store, (objectStore, done) => {
-      const values = objectStore.getAll(range)
-      const keys = objectStore.getAllKeys(range)
-      keys.onsuccess = () => {
-        const all = values.result
-        all.forEach((value, index) =>
-          whole(objectStore, String(keys.result[index]), value, (file) => (all[index] = file)),
-        )
-        done(all)
+    return this.read<T[]>(db, store, (from, done) => {
+      // records and handles hold no bytes: in one read, four times as fast as a read each
+      if (prefix !== undefined || store === 'handles') {
+        const range = prefix === undefined ? names() : IDBKeyRange.bound(prefix, `${prefix}\uffff`)
+        const values = from.getAll(range)
+        values.onsuccess = () => done(values.result)
+        return
       }
+      const all: unknown[] = []
+      done(all)
+      ids(from, (keys) =>
+        keys.forEach((key, index) => whole(from, key, (value) => (all[index] = value))),
+      )
     })
   }
 
   async keys(store: StoreName): Promise<string[]> {
-    const db = await this.open()
-    return this.read<string[]>(db, store, (objectStore, done) => {
-      const request = objectStore.getAllKeys(names())
-      request.onsuccess = () => done(request.result)
-    })
+    return this.read<string[]>(await this.open(), store, ids)
   }
 
   /** what `query` has handed to its `done` when the transaction ends */
@@ -196,7 +250,7 @@ export class IndexedDbStorage implements PlatformStorage {
     return new Promise((resolve, reject) => {
       let tx: IDBTransaction
       try {
-        tx = db.transaction(store, 'readonly')
+        tx = db.transaction(scope([store]), 'readonly')
       } catch (error) {
         reject(platformError(error, 'Read local storage'))
         return
@@ -220,9 +274,8 @@ export class IndexedDbStorage implements PlatformStorage {
 
   async write(mutations: StorageMutation[]): Promise<void> {
     if (!mutations.length) return
-    return this.transact([...new Set(mutations.map((entry) => entry.store))], (tx) =>
-      apply(tx, mutations),
-    )
+    const stores = mutations.map((entry) => entry.store)
+    return this.transact(stores, (tx) => apply(tx, mutations))
   }
 
   async update<T>(
@@ -230,20 +283,18 @@ export class IndexedDbStorage implements PlatformStorage {
     keysOf: StoreName[],
     plan: (value: T | undefined, ...keys: string[][]) => StorageMutation[],
   ): Promise<void> {
-    return this.transact([...new Set([read.store, ...keysOf])], (tx, fail) => {
+    return this.transact([read.store, ...keysOf], (tx, fail) => {
       const from = tx.objectStore(read.store)
-      const stored = from.get(read.key)
-      const keys = keysOf.map((store) => tx.objectStore(store).getAllKeys(names()))
-      // requests in one transaction succeed in order: all results are in by the last one's
-      keys.at(-1)!.onsuccess = () =>
-        whole(from, read.key, stored.result, (value) => {
-          try {
-            const found = keys.map(({ result }) => result.map(String))
-            apply(tx, plan(value as T | undefined, ...found))
-          } catch (error) {
-            fail(error)
-          }
-        })
+      const keys: string[][] = []
+      keysOf.forEach((store, index) => ids(tx.objectStore(store), (found) => (keys[index] = found)))
+      // requests in one transaction succeed in order: all keys are in by the value's
+      whole(from, read.key, (value) => {
+        try {
+          apply(tx, plan(value as T | undefined, ...keys))
+        } catch (error) {
+          fail(error)
+        }
+      })
     })
   }
 
@@ -256,7 +307,7 @@ export class IndexedDbStorage implements PlatformStorage {
     return new Promise((resolve, reject) => {
       let tx: IDBTransaction
       try {
-        tx = db.transaction(stores, 'readwrite')
+        tx = db.transaction(scope(stores), 'readwrite')
       } catch (error) {
         reject(platformError(error, 'Write local storage'))
         return
@@ -298,14 +349,8 @@ export class IndexedDbStorage implements PlatformStorage {
 function apply(tx: IDBTransaction, mutations: StorageMutation[]): void {
   for (const entry of mutations) {
     const store = tx.objectStore(entry.store)
-    if (entry.delete && entry.ifFileEquals) {
-      const request = store.get(entry.key)
-      request.onsuccess = () =>
-        whole(store, entry.key, request.result, (file) => {
-          if (equalFileContent(file as OfficeFile | undefined, entry.ifFileEquals!))
-            remove(store, entry.key)
-        })
-    } else if (entry.delete) remove(store, entry.key)
+    if (entry.delete && entry.ifFileEquals) removeEqual(store, entry.key, entry.ifFileEquals)
+    else if (entry.delete) remove(store, entry.key)
     else put(store, entry.value, entry.key)
   }
 }

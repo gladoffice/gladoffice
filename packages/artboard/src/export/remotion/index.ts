@@ -7,7 +7,7 @@ import { collectFonts, embeddedFontCss } from '../../fonts/embed'
 import type { ArtboardDocument, Page } from '../../types'
 import { captionMeasurer } from '../video/captions'
 import { captionFontPage } from '../hyperframes/captions'
-import { inlineBlobImages } from '../html/bundle'
+import { inlineBlobImages } from '../picture-metadata'
 import { renderPageMarkup } from '../html/render'
 import { writeRemotion, zipRemotion, type LeftOut } from './write'
 

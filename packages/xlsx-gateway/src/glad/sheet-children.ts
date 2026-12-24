@@ -3,15 +3,9 @@
 // Order of a sheet's elements): by the schema's order, and never inside a child, as a data
 // bar's rule holds an extLst and a saved custom view a pageSetup of its own.
 
-/// CT_Worksheet, ECMA-376 Part 1, 18.3.1.99
-export const SHEET_CHILDREN = (
-  'sheetPr dimension sheetViews sheetFormatPr cols sheetData sheetCalcPr sheetProtection ' +
-  'protectedRanges scenarios autoFilter sortState dataConsolidate customSheetViews mergeCells ' +
-  'phoneticPr conditionalFormatting dataValidations hyperlinks printOptions pageMargins ' +
-  'pageSetup headerFooter rowBreaks colBreaks customProperties cellWatches ignoredErrors ' +
-  'smartTags drawing legacyDrawing legacyDrawingHF drawingHF picture oleObjects controls ' +
-  'webPublishItems tableParts extLst'
-).split(' ')
+import ORDER from '@gladoffice/ooxml-repair/order.json' with { type: 'json' }
+
+export const SHEET_CHILDREN = [...ORDER['x:worksheet'].split(' '), 'extLst']
 
 const TAG = /<!--[\s\S]*?-->|<(\/?)([\w:.-]+)(?:[^>"']|"[^"]*"|'[^']*')*?(\/?)>/g
 
@@ -52,6 +46,17 @@ export function placeSheetChild(worksheetXml: string, name: string, element: str
     break
   }
   return worksheetXml.slice(0, at) + element + worksheetXml.slice(at)
+}
+
+/** The sheet's own child called `name`, whole; never the one a saved custom view holds. */
+export function sheetChild(worksheetXml: string, name: string): string | undefined {
+  for (const child of sheetChildren(worksheetXml)) {
+    if (child.name !== name) continue
+    const whole = new RegExp(`<${name}\\b[^>]*?(?:/>|>[\\s\\S]*?</${name}>)`, 'g')
+    whole.lastIndex = child.start
+    return whole.exec(worksheetXml)?.[0]
+  }
+  return undefined
 }
 
 const CUSTOM_VIEWS = /<customSheetViews\b[^>]*?(?:\/>|>[\s\S]*?<\/customSheetViews>)/
