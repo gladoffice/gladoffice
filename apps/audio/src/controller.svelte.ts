@@ -656,6 +656,8 @@ export class AudioController {
       : this.range()
     if (b <= a) return
     this.stop()
+    // as a Play still mixing: a Stop, or the dialog's close, before it is ready wins
+    const pending = (this.#pending = { from: this.playhead })
     this.busy = true
     try {
       await nextPaint()
@@ -673,8 +675,10 @@ export class AudioController {
         op: crossfade ? this.#crossfadeOp(values[0]!, cursor - a) : effectOp(effect, values),
         ...(this.noiseProfile ? { noiseProfile: this.noiseProfile } : {}),
       })
-      this.#play(out, 0, undefined, undefined, true)
+      if (pending === this.#pending) this.#play(out, 0, undefined, undefined, true)
     } catch (error) {
+      if (pending !== this.#pending) return
+      this.#pending = undefined
       this.message = error instanceof Error ? error.message : String(error)
     } finally {
       this.busy = false

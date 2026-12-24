@@ -495,7 +495,8 @@ undoes` and `Audio: an effect dialog takes the dialog frame`. An
   keys do not act behind it, and a message in the toolbar goes when it opens. A value
   outside its field's range is brought to the nearest end, an empty field takes its
   default; an effect that still fails keeps the dialog open with its settings and says
-  why there.
+  why there. A dialog closed while its Preview is still being made plays nothing (`Cancel
+before a Preview is ready leaves it silent`).
 - **Noise reduction in two steps** (owner decision #25, A-N5, 2026-11-14). Its dialog is
   modeless: it floats at the top right of the tracks with no backdrop, so the selection
   can be changed on the waveform, and the editor's keys work, while it is open. It reads
