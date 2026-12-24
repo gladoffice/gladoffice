@@ -76,6 +76,7 @@ import './design-page-video-gif'
 registerArtboardCapabilities({
   pptxChart: () => import('@gladoffice/pptx-artboard/chart'),
   pptx: () => import('@gladoffice/pptx-artboard'),
+  pptxOpen: () => import('@gladoffice/pptx-artboard/open'),
 })
 
 let shown:

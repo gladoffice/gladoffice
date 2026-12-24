@@ -464,6 +464,31 @@ test('a .pptx opens, presents and saves with a new picture for the first time of
   await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)
 })
 
+// the exporter comes while idle after the opening (kind-build-rules.ts, artboardLikely), its
+// slide size and package code on use: all are in the offline copy
+test('a new deck exports to PowerPoint for the first time offline', async ({
+  page,
+  context,
+  browserName,
+}, testInfo) => {
+  if (!(await prefetchedThenOffline(page, context, browserName, 'slides'))) return
+  await page.getByRole('link', { name: homeCardName('New Slides') }).click()
+  const frame = await editor(page, 'slides')
+  await expect(frame.locator('[data-slide-rail]').first()).toBeVisible()
+  await frame.locator('.gladoffice-file-menu-trigger').click()
+  await frame.getByRole('menuitem', { name: /^Export design/ }).click()
+  const dialog = frame.getByRole('dialog', { name: 'Export' })
+  await dialog.locator('[data-command="export.pptx"]').click()
+  const next = page.waitForEvent('download')
+  await dialog.locator('[data-command="dialog.export.Export"]').click()
+  const file = await next
+  const path = testInfo.outputPath('deck.pptx')
+  await file.saveAs(path)
+  const { unzipSync } = await import('fflate')
+  expect(Object.keys(unzipSync(readFileSync(path)))).toContain('ppt/slides/slide1.xml')
+  await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)
+})
+
 // docs/spec/docs-model3d.md, Laziness and budgets: the 3D passes of a .docx's open and save,
 // and the stale check of a shown 3D picture, are in Docs' offline copy; three.js is not, so a
 // stale poster stays as it is offline. The fixture is docs-core's own save of a picture made by

@@ -1062,8 +1062,15 @@ Image bytes come through `exportPptx(doc, { loadImage })`, where
 `loadImage(src) → Promise<{ bytes, ext } | null>`. This mirrors the metafile callback on
 import:
 
-- the browser host decodes `data:` URLs, reads `blob:` URLs, fetches same-origin URLs and
-  returns `null` for cross-origin ones;
+- the browser host decodes `data:` URLs and fetches nothing;
+- `null` is a picture that cannot be exported (another scheme, data no decoder reads): it is
+  left out and named in the notice. A rejection is a picture that could not be loaded now, as
+  when the connection was lost before its code came: the save or export fails, so the picture
+  never counts as saved, and the next one writes it. Acceptance: `a save whose picture could not
+be loaded is refused, and the next one writes the picture`
+  (`packages/artboard/src/pptx/pptxSaver.test.ts`), `a picture whose code cannot be loaded is a
+failure; one that cannot be drawn is left out` and `an export whose picture could not be loaded
+is refused, and the next one has the picture` (`packages/artboard/src/export/pptx-picture.test.ts`);
 - Node tests resolve template images from `packages/templates/assets`.
 
 The templates' images are `.webp`. `addPicture` accepts webp (E/insert.ts:495), but

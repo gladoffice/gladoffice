@@ -218,10 +218,12 @@ export const middleClick =
  * anyway, instead of a tiny chunk of their own: the island's entry, the template shelf, file
  * thumbnails and the editor's own chunks share it. It imports nothing (types only), so it
  * takes nothing else into that chunk; never the `svelte` chunk, which would put editor code
- * in the shell's initial JavaScript. Its id helper stays out: the editor's core chunk,
+ * in the shell's initial JavaScript. The loader of a .pptx's pictures joins it: the opening's
+ * PowerPoint code and the exporter share it, and it needs base64 alone. Its id helper stays out: the editor's core chunk,
  * which `export-fonts` imports, imports it (architecture.md, Chunk grouping rules 9).
  */
-export const artboardShared = /\/packages\/artboard\/src\/host\/capabilities\.ts$/
+export const artboardShared =
+  /\/packages\/(?:artboard\/src\/host\/capabilities|pptx-artboard\/src\/load-data-url)\.ts$/
 
 /**
  * `@gladoffice/ui`'s shape gallery and shape clip paths as one chunk: Sheets (Insert > Shapes)

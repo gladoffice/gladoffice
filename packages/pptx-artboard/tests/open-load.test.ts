@@ -57,6 +57,17 @@ it("a deck opened in the worker does not load the page's importer", async () => 
   expect(page.loads).toBe(0)
 })
 
+it("a picture for the save worker is read without the page's importer", async () => {
+  const { loadDataUrl } = await import('../src/open')
+  expect(await loadDataUrl('data:image/png;base64,AQID')).toEqual({
+    bytes: new Uint8Array([1, 2, 3]),
+    ext: 'png',
+  })
+  // no picture at all: left out with the notice, where a failed load refuses the save
+  expect(await loadDataUrl('data:image/png;base64,A')).toBeNull()
+  expect(page.loads).toBe(0)
+})
+
 it('when the worker fails the deck opens on the page; with that load refused too it is told, and the next open works', async () => {
   vi.stubGlobal('Worker', DeadWorker)
   vi.stubGlobal('document', {})

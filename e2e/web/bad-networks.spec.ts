@@ -276,17 +276,10 @@ test.describe('a .pptx before the code after the opening is there', () => {
     const original = mediaOf(await partsOf(await first))
     await expect(activeTab(page)).toHaveAttribute('aria-busy', 'false')
 
-    // the save worker asks the page for a new picture, and the page's code is still on its way
-    // (an import; the shell's idle fetch of the same file is no script request)
-    const asked = page.waitForRequest(
-      (request) => request.resourceType() === 'script' && pageCode(new URL(request.url())),
-      { timeout: 60_000 },
-    )
+    // the save worker asks the page for a new picture; the opening's code reads it, while the
+    // page's own PowerPoint code stays on its way
     await insertPicture(frame)
-    const second = save(page)
-    await asked
-    net.release()
-    expect(mediaOf(await partsOf(await second))).toHaveLength(original.length + 1)
+    expect(mediaOf(await partsOf(await save(page)))).toHaveLength(original.length + 1)
     await expect(frame.getByText(/could not be exported to PowerPoint/)).toHaveCount(0)
   })
 

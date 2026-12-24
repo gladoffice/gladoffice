@@ -165,8 +165,8 @@ export const artboardOnUse: AfterOpenRule[] = [
     why: 'the dialogs, the show, the sorter and outline views, the side panels, the template library, the mode bars except Annotate for AI, the colour picker and the wheel pager',
   },
   {
-    module: /\/packages\/artboard\/src\/export\/glad-package\.ts$/,
-    why: 'the .glad worker every .glad and .pptx save goes through',
+    module: /\/packages\/artboard\/src\/export\/(?:glad-package|pptx-pages)\.ts$/,
+    why: 'the .glad worker every .glad and .pptx save goes through, and the one slide size of every export to PowerPoint',
   },
   fontEmbedding,
   colorField,

@@ -49,7 +49,6 @@ export interface PptxModule {
     effects: string[]
     workbooks: number
   }
-  loadDataUrl: PptxLoadImage
   savePptxOnto(
     doc: ArtboardDocument,
     base: PptxBase,
@@ -82,6 +81,8 @@ export interface PptxOpenModule {
   }>
   /** the worker that saves a deck onto its .pptx; null where there are no workers */
   createPptxSaveWorker(): Worker | null
+  /** a `data:` picture's bytes, for the save worker and an export */
+  loadDataUrl: PptxLoadImage
 }
 
 /** `@gladoffice/pptx-artboard/embedded-fonts` */

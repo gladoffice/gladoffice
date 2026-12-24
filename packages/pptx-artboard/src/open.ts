@@ -4,3 +4,4 @@
 // cannot run (docs/spec/architecture.md, Artboard capabilities).
 export { importPptxOffThread, warmPptxImport } from './import-off-thread'
 export { createPptxSaveWorker } from './workers'
+export { loadDataUrl } from './load-data-url'

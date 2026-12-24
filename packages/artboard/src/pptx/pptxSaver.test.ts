@@ -85,6 +85,24 @@ describe('pptx saver', () => {
     expect((await missing.save(edited)).skipped).toBe(1)
   })
 
+  it.each(['in the worker', 'on the page'])(
+    'a save whose picture could not be loaded is refused, and the next one writes the picture (%s)',
+    async (where) => {
+      const { opened, base } = await deck()
+      const loadImage = vi.fn(async (): Promise<Picture> => ({ bytes: PNG, ext: 'png' }))
+      loadImage.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      const saver = pptxSaver(base, loadImage, () =>
+        where === 'in the worker' ? (new LocalWorker() as unknown as Worker) : null,
+      )
+      const edited = structuredClone(opened)
+      edited.pages[0]!.elements.push(createImage({ src: SVG, width: 100, height: 100 }))
+      await expect(saver.save(edited)).rejects.toThrow('Failed to fetch')
+      const { bytes, skipped } = await saver.save(edited)
+      expect(skipped).toBe(0)
+      expect((await importPptx(bytes)).doc.pages[0]!.elements.map((e) => e.type)).toEqual(['image'])
+    },
+  )
+
   it("a save whose worker failed while the page's own copy cannot load is refused, and the next save works", async () => {
     const { opened, base } = await deck()
     const broken = new LocalWorker()

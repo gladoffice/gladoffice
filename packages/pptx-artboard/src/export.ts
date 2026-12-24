@@ -133,7 +133,7 @@ async function picture(
   load: LoadImage,
   name?: string,
 ) {
-  const image = await load(el.src).catch(() => null)
+  const image = await load(el.src)
   if (!image || !EXTENSIONS.has(image.ext)) return false
   const box = offset(el)
   const added = addPicture(opened, slide, {
@@ -293,7 +293,7 @@ export async function writeElements(
       else if (el.type === 'media') {
         const bytes = await urlBytes(el.src)
         const ext = mediaExtension(el.mimeType)
-        const loaded = el.poster ? await load(el.poster).catch(() => null) : null
+        const loaded = el.poster ? await load(el.poster) : null
         const poster = loaded && EXTENSIONS.has(loaded.ext) ? loaded : null
         if (el.poster && !poster) notice.push({ page: index, kind: 'image-source', element: name })
         const added =

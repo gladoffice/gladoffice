@@ -3148,12 +3148,13 @@ registration rejects with an error naming the capability. The roots:
   Rollup (Chunk grouping rules 9);
 - the artboard dev harness (`packages/artboard/dev/src/capabilities.ts`, also the render
   page of the template tools), which artboard's unit tests load as a Vitest setup file;
-- the CLI's page renderer (`packages/cli/src/design-page.ts`, the chart only).
+- the CLI's page renderer (`packages/cli/src/design-page.ts`, the chart and PowerPoint).
 
 The PowerPoint workers (the import, saving onto the original) run in realms of their own,
 so their entries live in pptx-artboard (`src/pptxImport.worker.ts`, `src/pptxSave.worker.ts`)
 and `pptxOpen()` (`@gladoffice/pptx-artboard/open`) reaches them (`importPptxOffThread`,
-`createPptxSaveWorker`). It holds no importer or exporter: the page's own, `pptx()`, comes
+`createPptxSaveWorker`), with the loader of the pictures a save or export writes (`loadDataUrl`).
+It holds no importer or exporter: the page's own, `pptx()`, comes
 while the opened editor is idle (`likelyAfterOpen`), for an export and for when a worker
 cannot run; the first open does without it. Test files may import these packages directly (a dev edge);
 non-test code may not, and none of the four is in artboard's `dependencies` (they are
