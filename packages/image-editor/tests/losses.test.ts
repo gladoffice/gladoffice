@@ -6,6 +6,7 @@ import { zlibSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import { riffChunk, riffWebp, writeAnimatedWebp } from '@gladoffice/platform/animated-image'
 import { concat, encodePng, pngChunk } from '@gladoffice/platform/png'
+import { encodeIco } from '../src/formats/ico'
 import { lossesOf, toldBy } from '../src/formats/losses'
 import { pngLosses } from '../src/formats/png-info'
 import { decodePsd, encodePsd } from '../src/formats/psd'
@@ -71,6 +72,24 @@ describe('lossesOf', () => {
 
   it("a TIFF's reduced copy is no page", async () => {
     expect(await lossesOf(tiffBlock([page(4), page(2, 8, [[254, 4, 1]])]))).toEqual([])
+  })
+
+  it('a GeoTIFF is named', () => {
+    const doubles = new Uint8Array(new Float64Array([10, 10, 0]).buffer)
+    expect(lossesOf(tiffBlock([page(4, 8, [[33550, 12, doubles]])]))).toEqual(['geo'])
+  })
+
+  it('an icon of several drawings is named and its sizes are told', () => {
+    const icon = (...sizes: number[]) =>
+      encodeIco(sizes.map((size) => ({ size, png: Uint8Array.of(1) })))
+    expect(toldBy(icon(24, 256, 16, 16))).toEqual({
+      loses: ['drawings'],
+      chosen: [['image/x-icon', { sizes: [16, 24, 256] }]],
+    })
+    expect(toldBy(icon(32))).toEqual({
+      loses: [],
+      chosen: [['image/x-icon', { sizes: [32] }]],
+    })
   })
 
   it('a wide-gamut profile is named, sRGB is not', async () => {

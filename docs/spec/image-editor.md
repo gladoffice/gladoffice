@@ -3531,7 +3531,8 @@ such a file is first opened or saved; the first bytes decide, not the name.
 format`. Acceptance: `Save As ICO writes the icon and leaves the picture and
 its tab as they were`. **BMP out:** 32-bit BGRA
   (`BITMAPV4HEADER`), uncompressed. Our own code (`formats/ico.ts`, `formats/bmp.ts`); a BMP
-  or ICO file now saves in its own format.
+  or ICO file now saves in its own format, an ICO with the sizes it had (its own drawing for each
+  size is not kept: the notice says so).
 - **GIF in as frames:** an animated GIF opens with each frame as a layer (the frames
   composed, so each layer is the full picture at that moment), bottom first, through
   `gifuct-js` (MIT, about 6 KB) in the format worker, in a Frames group (Animation, below),
@@ -5210,9 +5211,10 @@ fully transparent pixels` (`apps/pdf/tests/engine/convert.test.ts`).
     screenshots are such files, and a save dialog on each would teach people to ignore it. The
     same for a photo with an HDR gain map, as most new Android phones take them.
   - **Not kept** (`lossesOf`, `src/formats/losses.ts`; a PSD's from `decodePsd`): the other
-    pages of a TIFF (its reduced copies and masks do not count), its Photoshop layers, an
+    pages of a TIFF (its reduced copies and masks do not count), the other drawings of an ICO, its Photoshop layers, an
     animated AVIF's frames (it opens as a still), more than 8 bits a channel, CMYK colours,
-    the EXIF and XMP of an AVIF, the EXIF of a TIFF, a motion photo's video, and a PSD's smart
+    the EXIF and XMP of an AVIF, the EXIF of a TIFF, a GeoTIFF's position on the map (a cut or
+    turned picture would lie elsewhere), a motion photo's video, and a PSD's smart
     objects, layer effects we do not draw, blend modes we do not have, clipping and vector
     masks, a vector mask's density and feather, the Blend If of a file that is not RGB, what a layer shows outside the
     picture (not a shape layer's, whose outline is kept whole), adjustment and fill layers we do
@@ -5237,19 +5239,24 @@ fully transparent pixels` (`apps/pdf/tests/engine/convert.test.ts`).
 AVIF metadata are named`, `a motion photo and an HDR gain map are named`, `a TIFF's reduced copy is no page`, `a PSD names what it loses, and
 our own PSD nothing`, `a PSD keeps Fill opacity, Blend If, mask density and feather as they
 were`, `a layer merged into one with Fill opacity is saved as it was shown`, `a PSD names the
-Blend If and mask edges it cannot keep, and parts outside`, `a wide-gamut profile is named, sRGB is not`; (`tests/carry.test.ts`):
+Blend If and mask edges it cannot keep, and parts outside`, `a GeoTIFF is named`, `an icon of
+several drawings is named and its sizes are told`, `a wide-gamut profile is named, sRGB is not`; (`tests/psd-kept.test.ts`): a PSD's effects,
+    type layers, structure and adjustment layers `go back as they were read`, and `a changed setting
+changes only itself`; (`tests/carry.test.ts`): `a PNG and a JPEG keep their dots per inch`,
     `EXIF and XMP go into JPEG, WebP and PNG upright and without thumbnails`, `a TIFF keeps
 its text tags, XMP and RGB profile`, `a PSD keeps its RGB profile`, `a profile the browser
 already applied is not written`, `a PSD keeps its resolution, XMP, EXIF and IPTC beside the
 editor's own XMP`, `a JPEG keeps its IPTC, without Photoshop's other data`, `a TIFF keeps its
 resolution in the saved file's byte order`, `XMP and EXIF say nothing of parts and colours the
 saved file has not`, `the browser's own sRGB profile gives way to the carried one`;
-    (`tests/open-notices.test.ts`): `every Save of the tab carries what the opened file held,
+    (`tests/open-notices.test.ts`): `a PSD says what it keeps though the picture shows without it, and
+saves in place`, `every Save of the tab carries what the opened file held,
 not what the last Save wrote` (and `tests/save-bytes.test.ts`: `a save fails where the opened file's EXIF and profile cannot be carried`), `a photo with an HDR gain map says so and saves in place, a
 motion photo asks`, `a file with content a save
 drops says so and asks where its first Save goes`, `a linked tab says what a save drops and
 saves back into its host`, `a wide-gamut photo says its colours are converted and saves in
-place`; (`packages/cli/tests/image-losses.test.ts`): `image apply never writes a multi-page
+place`; (`packages/cli/tests/image-losses.test.ts`): `image read says what a PSD keeps though no picture shows
+it, as the app does`, `image apply never writes a multi-page
 TIFF or a 16-bit PNG over itself`, `image apply warns of content only where the written file
 lacks it`, `image apply keeps a PSD's Fill opacity in place, and warns where another format shows
 none`, `image apply turns a PNG as its EXIF says`, `image apply keeps a PNG's colour profile, gamma and EXIF`.

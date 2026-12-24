@@ -5,7 +5,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { EditorContext, Platform } from '@gladoffice/platform'
 import { mountEditor } from '../src/shell.svelte'
-import { press, stubBrowser } from './harness'
+import { encodeLayers } from '../src/codec'
+import { toldBy } from '../src/formats/losses'
+import { press, solid, stubBrowser } from './harness'
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -27,7 +29,9 @@ function fakeCanvas() {
           putImageData() {},
           drawImage() {},
           fillRect() {},
-          getImageData: (_x: number, _y: number, w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+          getImageData: (_x: number, _y: number, w: number, h: number) => ({
+            data: new Uint8ClampedArray(w * h * 4),
+          }),
         }
       }
       async convertToBlob({ type = 'image/png' }: { type?: string } = {}) {
@@ -46,7 +50,13 @@ describe('ICO export', () => {
     document.body.append(container)
     const onDirty = vi.fn()
     const onTitle = vi.fn()
-    const context = { platform: {} as Platform, lang: 'en', onDirty, onTitle, exportFile: async () => {} } as unknown as EditorContext
+    const context = {
+      platform: {} as Platform,
+      lang: 'en',
+      onDirty,
+      onTitle,
+      exportFile: async () => {},
+    } as unknown as EditorContext
     const handle = await mountEditor(container, context)
     expect(handle.saveFormats!().find((f) => f.id === 'ico')?.export).toBe(true)
     // an edit, so the picture is unsaved
@@ -70,6 +80,16 @@ describe('ICO export', () => {
     handle.dispose()
   })
 
+  it('an icon saves with the sizes the opened one had', async () => {
+    stubBrowser()
+    fakeCanvas()
+    const pixels = solid(24, 24, [1, 2, 3, 255])
+    const layers = [{ name: 'a', visible: true, opacity: 1, pixels }]
+    const icon = await encodeLayers(layers, 24, 24, 'image/x-icon', { sizes: [16, 24] })
+    const { chosen } = toldBy(new Uint8Array(await icon.arrayBuffer()))
+    expect(chosen).toEqual([['image/x-icon', { sizes: [16, 24] }]])
+  })
+
   it('Save As in another format writes a copy and the picture keeps its name and format', async () => {
     stubBrowser()
     fakeCanvas()
@@ -77,7 +97,13 @@ describe('ICO export', () => {
     const container = document.createElement('div')
     document.body.append(container)
     const onTitle = vi.fn()
-    const context = { platform: {} as Platform, lang: 'en', onDirty: vi.fn(), onTitle, exportFile: async () => {} } as unknown as EditorContext
+    const context = {
+      platform: {} as Platform,
+      lang: 'en',
+      onDirty: vi.fn(),
+      onTitle,
+      exportFile: async () => {},
+    } as unknown as EditorContext
     const handle = await mountEditor(container, context)
     await press('i', { ctrlKey: true })
 

@@ -530,7 +530,8 @@ export async function encodeLayers(
   // BMP and ICO: our own small writers, on the page
   if (type === 'image/bmp')
     return new Blob([(await import('./formats/bmp')).encodeBmp(await flat()).slice()], { type })
-  if (type === 'image/x-icon') return new Blob([(await icoBytes(await flat())).slice()], { type })
+  if (type === 'image/x-icon')
+    return new Blob([(await icoBytes(await flat(), o.sizes)).slice()], { type })
   const { runFormat } = await import('./formats/run')
   if (type === 'image/avif') {
     const pixels = await flat()
@@ -718,14 +719,17 @@ const withActive = (layers: readonly LayerData[], active?: number): readonly Lay
 /** the sizes of an ICO's pictures */
 export const ICO_SIZES = [16, 32, 48, 256] as const
 
-/** an ICO of PNGs at 16, 32, 48 and 256 px, each the picture resized to fit its square */
-export async function icoBytes(p: Pixels): Promise<Uint8Array> {
+/** an ICO of PNGs at `sizes`, each the picture resized to fit its square */
+export async function icoBytes(
+  p: Pixels,
+  sizes: readonly number[] = ICO_SIZES,
+): Promise<Uint8Array> {
   const [{ encodeIco }, { resizePixels }] = await Promise.all([
     import('./formats/ico'),
     import('./size/resize'),
   ])
   const pngs = []
-  for (const size of ICO_SIZES) {
+  for (const size of sizes) {
     const k = size / Math.max(p.width, p.height)
     const w = Math.max(1, Math.round(p.width * k))
     const h = Math.max(1, Math.round(p.height * k))
