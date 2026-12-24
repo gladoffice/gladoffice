@@ -9,7 +9,7 @@ import {
   platform,
   sameFileContent,
 } from '@gladoffice/platform'
-import { Tab, activate, workspace } from './state.svelte'
+import { Tab, activate, restoredTab, workspace } from './state.svelte'
 import {
   type ViewerKind,
   editorChoiceFor,
@@ -17,7 +17,6 @@ import {
   fileKind,
   supportedExtensions,
   isTemplate,
-  kindForFile,
 } from '../../file-kind'
 import { contentDigest } from './editor'
 import { createTab, openFileWith, reopenTab, replaceTab } from './tabs'
@@ -28,7 +27,6 @@ import { messageForError } from '../error-message'
 import { dismiss, notify } from '../notices.svelte'
 import { askConfirmAnswer } from '../dialogs.svelte'
 import { notifyNotKept, refreshRecent } from './recent'
-import { restoredFrom } from './save'
 import { routeFile } from '../../route-file'
 import { t } from '../../i18n/runtime.svelte'
 
@@ -170,19 +168,9 @@ export async function openFile(
         other: { label: t('discardRecovery'), pick: () => (discard = true) },
       })
       if (recover) {
-        // the file stays the tab's own; the editor shows the copy (shell.md, Save state), in its
-        // own format's editor where that is another one's (Restore)
-        const shows = (recovery!.asNew && kindForFile(recovery!)) || kind
-        const restored = createTab(
-          shows,
-          file,
-          { id: crypto.randomUUID(), kind: shows, fileId: file.id, title: file.name, dirty: true },
-          show,
-        )
-        restoredFrom(restored, recovery!)
-        // the file it opened is its own; the recovery copy only holds its edits
-        restored.named = true
-        return restored
+        const id = crypto.randomUUID()
+        const saved = { id, kind, fileId: file.id, title: file.name, dirty: true }
+        return await restoredTab(kind, file, recovery, saved, show)
       }
       // closed or replaced by a newer question: nothing opens, as edits in the file would
       // replace the copy, and opening the file asks again
