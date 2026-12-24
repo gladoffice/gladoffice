@@ -22,7 +22,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-ops     | `2490e20db8`    | open          |
 | pptx-render  | `2490e20db8`    | open          |
 | xlsx-gateway | `6f20ab6380`    | 5585          |
-| docx-engine  | `6f20ab6380`    | 2849          |
+| docx-engine  | `6f20ab6380`    | 2863          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has more than its number, or when a
@@ -260,7 +260,9 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
 - `src/metafile.ts`, `src/tiff.ts`: limits before the decoders. Test: `tests/tiff-dims.test.ts`.
 - `src/notes.ts`: the indent of a note. Test: `tests/note-styles.test.ts`.
 - `src/list-markers.ts`: Arabic letters as numbers. Test: `tests/numbering-defs.test.ts`.
-- `src/resource-cleanup.ts`: the picture under Word's artistic effect. Test: `tests/replace-image-vml.test.ts`.
+- `src/resource-cleanup.ts`: the picture under Word's artistic effect; its readers of relationships exported
+  for `src/glad/unreachable.ts`, which takes out what a save left without a reference (one call in
+  `src/patch.ts`). Tests: `tests/replace-image-vml.test.ts`, `tests/glad/unreachable.test.ts`.
 - `src/run-picture.ts`: turned and resized in one step. Test: `tests/image-edit.test.ts`.
 - `src/revision-xml.ts`: a table that loses its last row goes.
 - `src/index.ts`, `src/types.ts`: our exports, and fields inside upstream's nested types.
