@@ -169,10 +169,8 @@
 
 /* No fade from an editor's blanket button rule (SVG Vector has one): this sheet can reach a
    button already drawn without it (menu-bar-styles.ts), and the button then faded in from the
-   browser's own grey. */
-.gladoffice-menubar-button.gladoffice-menubar-button,
-.gladoffice-tool-button.gladoffice-tool-button,
-.gladoffice-library-button.gladoffice-library-button {
+   browser's own grey. `:not(._)` counts as one more class. */
+:is(.gladoffice-menubar-button, .gladoffice-tool-button, .gladoffice-library-button):not(._) {
   transition: none;
 }
 
