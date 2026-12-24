@@ -28,6 +28,7 @@ export const ENGINES = [
 /** the engines whose source runs in a browser, where Buffer is a package and no global */
 const BROWSER = new Set(['pptx-engine', 'pptx-ops', 'pptx-render', 'xlsx-gateway'])
 
+const UPSTREAM_BRANCH = 'refs/remotes/upstream/main'
 const NOTICE = 'Modified by GladOffice.'
 const NO_HEADER = /\/(?:vendor|generated|fixtures|__snapshots__|snapshots)\//
 const comment = (path) =>
@@ -81,21 +82,32 @@ function git(cwd, args, options) {
   return result.stdout
 }
 
-/** The newest vendor commit of an engine in the history of HEAD, with its upstream commit */
+/**
+ * The newest vendor commit of an engine in the history of HEAD, with its upstream commit. A
+ * squash or a rebase can carry the trailers into a commit that holds our files: that is none.
+ */
 export function vendorCommit(cwd, engine) {
   const log = git(cwd, [
     'log',
     '--topo-order',
-    '-1',
     `--grep=^Upstream-Engine: ${engine}$`,
     '--format=%H %(trailers:key=Upstream-Commit,valueonly,separator=)',
     'HEAD',
-  ]).trim()
-  if (!log) return undefined
-  const [commit, upstream] = log.split(' ')
-  return { commit, upstream }
+  ])
+  for (const line of log.split('\n').filter(Boolean)) {
+    const [commit, upstream] = line.split(' ')
+    const outside = git(cwd, ['ls-tree', '-r', '--name-only', commit])
+      .split('\n')
+      .some((path) => path && !path.startsWith(`packages/${engine}/`))
+    if (!outside) return { commit, upstream }
+  }
+  return undefined
 }
 
+const isAncestor = (cwd, commit, of) =>
+  run(cwd, ['merge-base', '--is-ancestor', commit, of]).status === 0
+
+/** A commit of upstream's own branch: any other would be taken for upstream's text */
 function upstreamCommit(cwd, ref) {
   const found = run(cwd, [
     'rev-parse',
@@ -106,7 +118,12 @@ function upstreamCommit(cwd, ref) {
   ])
   if (found.status !== 0)
     throw new Error(`No commit ${ref} here: run \`git fetch upstream\` first (UPSTREAM.md)`)
-  return found.stdout.trim()
+  const commit = found.stdout.trim()
+  if (!isAncestor(cwd, commit, UPSTREAM_BRANCH))
+    throw new Error(
+      `${ref} is not on upstream/main: run \`git fetch upstream\` first (UPSTREAM.md)`,
+    )
+  return commit
 }
 
 /** Write a vendor commit: the engine's package at an upstream commit, after the rules */
@@ -164,6 +181,9 @@ export function update(cwd, engine, ref) {
   const upstream = upstreamCommit(cwd, ref)
   const last = vendorCommit(cwd, engine)
   if (!last) throw new Error(`${engine} has no vendor commit: run init first`)
+  // an older commit would take upstream's later fixes away without a conflict
+  if (upstream === last.upstream || !isAncestor(cwd, last.upstream, upstream))
+    throw new Error(`${ref} is not newer than ${engine}'s ${last.upstream.slice(0, 10)}`)
   const commit = writeVendorCommit(cwd, engine, upstream, last.commit)
   const message = `Upstream: ${engine} to GenOffice ${upstream.slice(0, 10)}`
   // renames off: a similar file elsewhere in the repository must not take an engine's change
