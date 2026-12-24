@@ -65,7 +65,7 @@ async function changedUnder(tab: Tab, file: OfficeFile): Promise<OfficeFile | un
   if (await same(file)) return
   // read again: a save may have ended since
   const now = (await platform.files.get(file.id, { disk: true })) ?? file
-  return (await same(now)) || tab.saveRunning ? undefined : now
+  return (await same(now)) || tab.saveRunning || tab.file !== own ? undefined : now
 }
 
 /** what a composition's import left out, in a notice (docs/spec/video.md, 5, Import) */

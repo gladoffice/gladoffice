@@ -100,6 +100,9 @@ async function edit(tab: Tab, content: string) {
   tab.dirty = true
 }
 
+/** time for every digest being counted to end, whichever ends last */
+const counted = () => new Promise((resolve) => setTimeout(resolve, 100))
+
 /** the app closed with the tab open, then started */
 async function restart(tab: Tab) {
   const { id, kind, title, dirty } = tab
@@ -251,4 +254,54 @@ it('a tab reopened unsaved on a version saves over the file it was read from wit
   expect(await shell.saveTab(next)).toBe(true)
   expect(f.ask).not.toHaveBeenCalled()
   expect(disk['report.txt']).toBe('older')
+})
+
+it('unsaved work restored on a changed file still asks after a second restart', async () => {
+  let tab = await pick()
+  await edit(tab, 'mine')
+  await vi.waitFor(() => expect(tab.baseDigest).toBeDefined())
+  disk['report.txt'] = 'tuesday'
+  // stores the file as it is now
+  await pick()
+  for (const content of ['mine too', 'mine three']) {
+    await shell.autosave(tab)
+    tab = await restart(tab)
+    expect(await tab.base).toBeNull()
+    await counted()
+    await edit(tab, content)
+  }
+  expect(await shell.saveTab(tab)).toBe(false)
+  expect(f.ask).toHaveBeenCalledTimes(1)
+  expect(disk['report.txt']).toBe('tuesday')
+})
+
+it('a version reopened unsaved saves over the unchanged file after a restart without a question', async () => {
+  const tab = await pick()
+  const { reopenUnsaved } = await import('../src/lib/workspace/tabs')
+  let next = (await reopenUnsaved(tab, { ...tab.file!, bytes: bytesOf('older') }))!
+  await counted()
+  await edit(next, 'older')
+  await shell.autosave(next)
+  next = await restart(next)
+  await edit(next, 'older too')
+  expect(await shell.saveTab(next)).toBe(true)
+  expect(f.ask).not.toHaveBeenCalled()
+  expect(disk['report.txt']).toBe('older too')
+})
+
+it('a save that ends while the changed file is opened again leaves the tab as it is', async () => {
+  const tab = await pick()
+  await edit(tab, 'mine')
+  tab.dirty = false
+  disk['report.txt'] = 'tuesday'
+  f.ask.mockResolvedValue('replace')
+  const get = files.get
+  files.get = async (id, options) => {
+    files.get = get
+    tab.dirty = true
+    expect(await shell.saveTab(tab)).toBe(true)
+    return get(id, options)
+  }
+  expect(await pick()).toBe(tab)
+  expect(textOf(tab.file)).toBe('mine')
 })

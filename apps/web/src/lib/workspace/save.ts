@@ -175,12 +175,13 @@ const lacksOwn = (own: OfficeFile, copy: OfficeFile): boolean =>
  * page's copy is written at once, so it waits for nothing.
  */
 export async function noteBase(tab: Tab): Promise<void> {
-  const file = tab.file
+  const { file, base: source } = tab
   tab.baseDigest = undefined
-  const base = await (tab.base ?? file?.bytes)
+  const base = await (source ?? file?.bytes)
   // not counted: the copy is held to the stored one, as an older app's is
   const digest = base ? await contentDigest(base).catch(() => undefined) : 'unknown'
-  if (file && tab.file === file) tab.baseDigest = digest
+  // a count begun for an earlier base may end last
+  if (file && tab.file === file && tab.base === source) tab.baseDigest = digest
 }
 
 /**
@@ -192,12 +193,14 @@ export function restoredFrom(tab: Tab, recovery: OfficeFile): void {
   tab.copiedRev = tab.editRev
   // its edits were made on another file than the tab's: a Save asks first
   const own = tab.file?.bytes
-  if (own && recovery.base)
+  if (own && recovery.base) {
     tab.base = contentDigest(own).then(
       (digest) => (digest === recovery.base ? own : null),
       () => null,
     )
-  void noteBase(tab)
+    // its next copies are of edits on that same file
+    tab.baseDigest = recovery.base
+  }
   if (recovery.saveAsFirst || (tab.file && lacksOwn(tab.file, recovery))) tab.saveAsFirst = true
 }
 
