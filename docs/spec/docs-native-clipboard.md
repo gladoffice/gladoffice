@@ -56,6 +56,56 @@ Acceptance:
 - `a citation copied and pasted inside the editor keeps its code`
   (`apps/docs/tests/citation-fields.test.ts`)
 
+**Own copies.** What a document cuts or copies comes back whole when it is pasted into the
+same document: equations, text boxes, charts, tables of contents, tables with their widths
+and borders, footnotes and endnotes, comments, bookmarks, fields, index entries, phonetic
+guides, tracked changes. The HTML still supplies none of it. The editor keeps the copied
+slice in memory (`copies` in `math-clipboard.ts`, one per editor, never stored) and the
+copied HTML carries only a random token, `data-docs-clip`. A paste puts the kept slice in
+place of what the HTML parsed to when the token is the one of the editor's latest copy and
+the text of both is the same. Any other token (forged, of an older copy, of the document
+opened before, of another editor) gives nothing, and the HTML is read under the rules
+above. Paste as plain text and Keep Text Only take the text only.
+
+A pasted block is a new block, with new revision ids. After a cut, notes, comments and
+bookmarks keep their names, so a cut footnote or comment survives its paste. What the
+document still holds when the paste arrives (after a copy, a second paste, or a cut that
+Track Changes only marked) is not held twice:
+
+- a footnote, endnote or comment is copied under a new id, as in Word; its body joins the
+  list with its mark, and Undo and Redo take it out and back;
+- a bookmark stays with the original.
+
+A protected block (equation, text box, chart, table of contents) remembers the opened block
+it comes from (`copyOf`) and saves from that block's XML, with the changes made to it. When
+the opened block is gone from the document, the pasted one takes its place, a chart's changed
+data included. A pasted block stands outside a content control over several blocks, which
+stays well formed around the blocks that stay. Pasted note marks are numbered again in
+document order.
+
+Known limits:
+
+- a chart copied from an opened file shares the original's data part: data changed in the
+  copy, while the original is still there, is not saved;
+- content controls inside the cells of a pasted table are lost; their text stays;
+- a pasted table keeps its text, merged cells and column widths, but gets the default borders
+  in place of its table-level ones.
+
+Acceptance (`apps/docs/tests/own-copy-paste.test.ts`):
+
+- `Docs cut and paste keeps a <kind>` for each kind above
+- `Docs cut and paste of a chart saves the data changed before and after`
+- `Docs cut and paste of part of a paragraph keeps its footnote and renumbers`
+- `Docs cut and paste of a picture between text keeps it`
+- `Docs paste of a copied footnote makes a note of its own, and Undo takes it back`
+- `Docs paste of commented text makes a comment of its own`
+- `Docs paste of a copy leaves the bookmark and revision ids with the original`
+- `Docs saves the text changed in a pasted copy of a text box, and leaves the original`
+- `Docs keeps a control over several blocks well formed when a block is moved or copied`
+- `Docs paste restores nothing from a forged or stale token`
+- `Docs paste takes nothing from a copy whose text was changed outside`
+- `Docs paste restores nothing from the document opened before`
+
 A pasted horizontal rule (`span[data-inline-rule]`) keeps only its typed properties:
 colour as six hex digits, thickness, width and alignment as positive numbers. Its
 run XML is never read from the clipboard; the rule's VML `o:hr` rectangle is built

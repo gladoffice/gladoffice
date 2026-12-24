@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import { untrack } from 'svelte'
 import type { TrackChangesStorage } from '@gladoffice/docs-core/editor/revisions'
+import { forgetCopy } from '@gladoffice/docs-core/editor/math-clipboard'
 import { textHasCjk } from '@gladoffice/docs-core/line-metrics'
 import { scriptFontHtml } from '@gladoffice/docs-core/editor/script-fonts'
 import {
@@ -347,6 +348,7 @@ export function createDocumentFile(
           deletedComments.clear()
           deletedNotes.footnote.clear()
           deletedNotes.endnote.clear()
+          forgetCopy(editor.view)
         },
         setShowComments,
         setCommentComposing,

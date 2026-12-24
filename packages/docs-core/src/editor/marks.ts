@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { Extension, Mark, combineTransactionSteps, getChangedRanges } from '@tiptap/core'
-import type { Mark as PmMark } from '@tiptap/pm/model'
+import { DOMSerializer, type Mark as PmMark } from '@tiptap/pm/model'
 import { Plugin, PluginKey, TextSelection } from '@tiptap/pm/state'
 import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view'
 import {} from '@tiptap/pm/tables'
@@ -39,7 +39,7 @@ import {
 } from './text-effects'
 import { CITATION_FIELD_RE, symbolGlyph, symbolPuaChar } from '@gladoffice/docx-engine'
 import { symbolFontCovers } from '../font-check'
-import { heldField, tagCopied } from './math-clipboard'
+import { copySerializer, heldField, notePastedCopy, tagCopied } from './math-clipboard'
 
 /**
  * Custom schema mirroring the docx-engine Block model 1:1.
@@ -482,7 +482,14 @@ export const InstrFieldMark = Mark.create({
   },
   addProseMirrorPlugins() {
     return [
-      new Plugin({ key: new PluginKey('docsClipboard'), props: { transformCopied: tagCopied } }),
+      new Plugin({
+        key: new PluginKey('docsClipboard'),
+        props: {
+          transformCopied: tagCopied,
+          clipboardSerializer: copySerializer(DOMSerializer.fromSchema(this.editor.schema)),
+          transformPastedHTML: (html) => (notePastedCopy(html), html),
+        },
+      }),
     ]
   },
   parseHTML() {

@@ -108,6 +108,30 @@ export function reconcileDeletedNotes(ctx: NotesContext, doc: PmNode): void {
   }
 }
 
+/**
+ * The note or comment a pasted mark names, copied under a new id (its replies with it). The body
+ * waits with the deleted ones: it joins the list with its mark, and Undo takes it out again.
+ */
+export function copyBody(
+  ctx: NotesContext & Required<Pick<ReviewContext, 'comments' | 'deletedComments'>>,
+  kind: 'footnote' | 'endnote' | 'comment',
+  id: string,
+  rename: (kind: 'comment', id: string) => string | null,
+): string | null {
+  const list: CommentInfo[] | NoteInfo[] = ctx[`${kind}s`]
+  const kept: Map<string, Deleted<CommentInfo | NoteInfo>> = kind === 'comment'
+    ? ctx.deletedComments
+    : ctx.deletedNotes[kind]
+  const info: Partial<CommentInfo> | undefined = list.find((entry) => entry.id === id)
+  if (!info) return null
+  const next = nextNoteId([...list, ...[...kept.values()].map((deleted) => deleted.info)])
+  const copy = { ...(info as CommentInfo), id: next }
+  delete copy.paraId
+  if (copy.parentId) copy.parentId = rename('comment', copy.parentId) ?? undefined
+  kept.set(next, { info: copy, index: list.length })
+  return next
+}
+
 export interface ReviewContext {
   pickComparisonFile(): Promise<ComparisonFile | null>
   editor: Editor | null
