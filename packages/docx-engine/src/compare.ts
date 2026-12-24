@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Compare two documents the way Word's Review > Compare does: the revised
  * document's content with the differences marked as tracked insertions and

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import { eqFieldToOmml, inlineEqFieldResults } from '../src/eq-field'
 import { ommlToMathML } from '../src/math'
