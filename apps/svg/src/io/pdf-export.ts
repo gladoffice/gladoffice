@@ -122,8 +122,11 @@ export async function exportPdf(
           ? { key: 'export.pdf.textFont', vars: { fonts: [...w.textFamilies].sort().join(', ') } }
           : { key: `export.pdf.${note}` },
       )
-  if (w.leftOut.size)
-    notices.push({ key: 'export.pdf.leftOut', vars: { characters: [...w.leftOut].join(' ') } })
+  if (w.leftOut.size) {
+    const characters = [...w.leftOut]
+    if (characters.length > 5) characters.splice(5, Infinity, '…')
+    notices.push({ key: 'export.pdf.leftOut', vars: { characters: characters.join(' ') } })
+  }
   return { bytes: await pdf.save(), notices }
 }
 
@@ -310,13 +313,14 @@ function setAlpha(w: Writer, fill: number, stroke: number): void {
 async function drawText(w: Writer, node: TextNode, opacity: number): Promise<void> {
   const { lib } = w
   if (!node.text.trim()) return
-  w.notes.add('textFont')
-  w.textFamilies.add(
-    node.fontFamily
-      .split(',')[0]!
-      .trim()
-      .replace(/^["']|["']$/g, ''),
-  )
+  const family = node.fontFamily
+    .split(',')[0]!
+    .trim()
+    .replace(/^["']|["']$/g, '')
+  if (family.toLowerCase() !== 'helvetica') {
+    w.notes.add('textFont')
+    w.textFamilies.add(family)
+  }
   const bold = node.fontWeight >= 600
   const key = bold ? lib.StandardFonts.HelveticaBold : lib.StandardFonts.Helvetica
   let font = w.fonts.get(key)
@@ -329,7 +333,7 @@ async function drawText(w: Writer, node: TextNode, opacity: number): Promise<voi
   let text = ''
   for (const char of node.text)
     if (drawn.has(char.codePointAt(0)!)) text += char
-    else if (/[^\p{C}\p{Z}]/u.test(char)) w.leftOut.add(char)
+    else if (/[^\p{C}\p{Z}\p{Default_Ignorable_Code_Point}]/u.test(char)) w.leftOut.add(char)
   if (!text) return
   const paint =
     node.fill.kind === 'solid'
