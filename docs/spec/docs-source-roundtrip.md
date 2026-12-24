@@ -519,8 +519,11 @@ bytes written. Keywords are read case-insensitively (`eq` is EQ).
 - **Only fields the editor does not model.** The editor shows and remakes page numbers and
   counts, DATE, TIME, CREATEDATE, SAVEDATE, FILENAME, AUTHOR, PAGEREF, REF, XE, STYLEREF,
   EQ, tables of contents (with the fields inside them) and reference-manager citations; the
-  user may add, edit or delete those, so they are not counted. Everything else is: MERGEFIELD,
-  IF, DOCVARIABLE, DOCPROPERTY, formulas (`=…`), SEQ, form fields, fields nested in those, and
+  user may add, edit or delete those, so they are not counted. In the body the same goes for
+  every field whose paragraph the engine lets the editor change: MERGEFIELD, a mail-merge IF or
+  rule, CITATION, TA, links to files. The check asks the engine's own test (`onlyXeFields`) and
+  has no list of its own of them. Everything else is counted: an IF over a formula, DOCVARIABLE,
+  DOCPROPERTY, formulas (`=…`), SEQ, form fields, fields nested in those, and
   any field with `w:fldLock` on (counted as locked, so a lock lost counts as a field lost). In
   a header or footer only page numbers, counts, running heads and DATE / TIME are modeled
   (the header reader keeps a date or time field with its result, any other field as its
@@ -542,7 +545,7 @@ Known limits (accepted, 2026-12-07):
 - A field lost in one place and the same field written twice elsewhere in the same part
   passes.
 - Deleting content that holds a field the editor does not model (a paragraph with a
-  MERGEFIELD, a formula column, a comment or note holding one, an unlinked link field) is
+  DOCPROPERTY, a formula column, a comment or note holding one, an unlinked link field) is
   refused like a loss: the check does not tell a deletion from a loss.
 - A header or footer part made for a section (unlinking) is not compared with the part it
   was copied from; the original part is compared as any other.
@@ -567,11 +570,12 @@ place is Beta's strict writer (TODO.md).
 
 `apps/docs/tests/field-guard.test.ts`:
 
-- `reads formulas, mail merge, captions, IF, form fields and locked fields, under any prefix`
+- `reads formulas, captions, IF, form fields and locked fields, under any prefix`
 - `leaves out what the editor models, and the fields a table of contents holds`
 - `in a header or footer, reads every field but page numbers, running heads and dates`
 - `a file without field markup is not read further`
-- `%s written as its text refuses` (a MERGEFIELD, a formula, a caption number, an IF, an IF
+- `a field whose paragraph can be edited` › `%s: deleting it saves, its paragraph and its text`
+- `%s written as its text refuses` (a formula, a caption number, an IF, an IF
   holding a formula, a text form field, a locked DATE: the corpus's losses)
 - `a locked DATE written unlocked refuses`
 - `a link folded into a field in a table cell, written as plain text, refuses`

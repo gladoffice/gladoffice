@@ -22,7 +22,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-ops     | `2490e20db8`    | open          |
 | pptx-render  | `2490e20db8`    | open          |
 | xlsx-gateway | `6f20ab6380`    | 5585          |
-| docx-engine  | `6f20ab6380`    | 2825          |
+| docx-engine  | `6f20ab6380`    | 2849          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has more than its number, or when a
@@ -231,7 +231,8 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
   in schema order, comments and white space in tags (`tests/image-edit.test.ts`,
   `tests/hostile-input.test.ts`), a list's second and third level
   (`tests/numbering-defs.test.ts`), `w:em` escaped,
-  a `w:hAnsi` that stands alone kept (`apps/docs/tests/inline-kept.test.ts`), one range around moved text that was changed since.
+  a `w:hAnsi` that stands alone kept, the text the page shows for a field without a result not
+  written (both `apps/docs/tests/inline-kept.test.ts`), one range around moved text that was changed since.
 - `src/section.ts`: a section's tracked older copy is neither read nor changed; A4 is the page of a
   section without one. Test: `tests/sections.test.ts`.
 - `src/parse-sdt.ts`: a control nested in a control, and tracked tables in one. Test: `tests/sdt.test.ts`.

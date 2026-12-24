@@ -41,6 +41,20 @@ export function heldAsHfField(instr: string, code: string, result: string): bool
   return new Set(shown.map((run) => /<w:rPr>[\s\S]*?<\/w:rPr>/.exec(run)?.[0])).size < 2
 }
 
+/** a field's result `cached`, or what the page shows when the file holds none */
+export const resultOr = (cached: string, standIn: string): Pick<Run, 'text' | 'fldStandIn'> =>
+  cached ? { text: cached } : { text: standIn, fldStandIn: standIn }
+
+/** the text of a result run without what the reader made up for it: the file gets only what
+ * the file had or the user typed */
+export function ownText({ text, fldStandIn }: Run): string {
+  if (!fldStandIn) return text
+  // half a merge field's name, as formatting cuts it, is still made up
+  if (text === fldStandIn || (fldStandIn.startsWith('«') && fldStandIn.includes(text))) return ''
+  if (text.startsWith(fldStandIn)) return text.slice(fldStandIn.length)
+  return text.endsWith(fldStandIn) ? text.slice(0, -fldStandIn.length) : text
+}
+
 /** the code, begin through separate, of the field whose runs `nodes` are; `closed` gives a
  * field without a result a separate. Null when the field began in another paragraph. */
 function codeOf(nodes: XNode[], closed = false): string | null {
@@ -126,7 +140,7 @@ export function otherSimpleField(
     ...Object.fromEntries(
       Object.entries(cached[0] ?? {}).filter(([k]) => !RESULT_FORMAT_SKIP.has(k)),
     ),
-    text: cached.map((r) => r.text).join('') || ' ',
+    ...resultOr(cached.map((r) => r.text).join(''), ' '),
     instrField: instr.trim(),
     fldSimple: fldSimpleAttrs(node),
     ...(dirty ? { fldDirty: true } : {}),
