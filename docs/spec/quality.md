@@ -24,7 +24,8 @@
   removes that exact folder again (`afterAll`, `onTestFinished`, node:test `after` or
   `try`/`finally`): leaked site builds of thousands of files each once filled the temp file
   system's inodes and stopped every run on the machine. Acceptance: `every test and tool
-that makes a temp folder removes it` (`tools/tests/temp-dirs.test.mjs`). So does the code
+that makes a temp folder removes it` (`tools/tests/temp-dirs.test.mjs`). An engine package's tests, which are
+  upstream's, share one folder that `tools/vitest-temp.mjs` removes. So does the code
   for its own folders: the stdio MCP server removes its scratch folder when the client
   closes stdin or on SIGINT or SIGTERM (`the stdio MCP server removes its scratch folder
 when the client closes stdin`), and the diagram browser asks Chrome to quit before it

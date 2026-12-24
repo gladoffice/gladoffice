@@ -53,6 +53,11 @@ export function vendorText(engine, path, source) {
         /\n\}\n$/,
         `,\n  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; ${NOTICE}"\n}\n`,
       )
+  if (path === `packages/${engine}/vitest.config.ts`)
+    text = text.replace(
+      /^ {2}test: \{\n/m,
+      (open) => `${open}    globalSetup: ['../../tools/vitest-temp.mjs'],\n`,
+    )
   if (
     BROWSER.has(engine) &&
     /\/src\/.*\.ts$/.test(path) &&

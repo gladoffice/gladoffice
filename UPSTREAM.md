@@ -46,10 +46,11 @@ would say so.
 
 Each engine has a line of vendor commits: upstream's package alone at one commit, after a few
 mechanical rules (`vendorText` in `tools/upstream.mjs`: the package scope, our type checker and
-TypeScript version, the `Buffer` import where the code runs in a browser, and the notice in a file
-the rules changed). They are parents of our own commits, so git merges from the right base in any
-full clone. **Merge a branch that holds one with a merge commit; a rebase, a squash or a
-cherry-pick loses it.** If that happened, run `init` with the commit in the table above.
+TypeScript version, the `Buffer` import where the code runs in a browser, a temp folder for the
+tests, and the notice in a file the rules changed). They are parents of our own commits, so git
+merges from the right base in any full clone. **Merge a branch that holds one with a merge
+commit; a rebase, a squash or a cherry-pick loses it.** If that happened, run `init` with the
+commit in the table above.
 
 ## Update an engine
 
