@@ -94,6 +94,8 @@ that cannot be changed says so where it is seen`.
   gives the library's number field its reader. The filter panel's plain text field takes the
   module's own field instead, for the conditions on numbers
   (`patches/@univerjs%2Fsheets-filter-ui@0.25.1.patch`).
+- The filter's list of values has the numbers by size, whatever text their format or the Region makes
+  of them; Univer sorted the texts, so 30 stood before 1,5 (the same patch).
 - A filter saved with `2,5` by an older version is read as 2.5 in a Region that writes it so.
 - Acceptance (unit, `apps/sheets/tests/panel-numbers.test.ts`): `a number field reads what is typed
 as a cell does and shows the Region's decimal`, `Data Validation takes a decimal comma and keeps the

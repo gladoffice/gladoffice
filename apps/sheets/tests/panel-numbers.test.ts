@@ -8,6 +8,7 @@ import { NEVER } from 'rxjs'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import {
   ICommandService,
+  InterceptorEffectEnum,
   LocaleService,
   type Ctor,
   type Dependency,
@@ -18,6 +19,7 @@ import { DataValidatorRegistryService } from '@univerjs/data-validation'
 import { InputNumber } from '@univerjs/design'
 import { UniverSheetsDataValidationUIPlugin } from '@univerjs/preset-sheets-data-validation'
 import { UniverSheetsFilterUIPlugin } from '@univerjs/preset-sheets-filter'
+import { INTERCEPTOR_POINT, SheetInterceptorService } from '@univerjs/sheets'
 import { UniverSheetsFilterPlugin } from '@univerjs/sheets-filter'
 import '@univerjs/sheets-filter/facade'
 import { ComponentManager, IUIPartsService, RediContext, UIPartsService } from '@univerjs/ui'
@@ -197,6 +199,7 @@ it('a filter condition with a decimal comma hides the smaller numbers only', asy
     changeFilterBy(by: number): void
     filterByModel: {
       filterConditionFormParams: { val1: string }
+      rawFilterItems: { title: string }[]
       onPrimaryConditionChange(operator: string): void
       apply(): Promise<boolean>
     }
@@ -223,6 +226,24 @@ it('a filter condition with a decimal comma hides the smaller numbers only', asy
   act(() => panel.filterByModel.onPrimaryConditionChange('contains'))
   again.type('2,5')
   expect(panel.filterByModel.filterConditionFormParams.val1).toBe('2,5')
+
+  // the list of values has the numbers by size, whatever the Region makes of their text
+  injector.get(SheetInterceptorService).intercept(INTERCEPTOR_POINT.CELL_CONTENT, {
+    priority: 100,
+    effect: InterceptorEffectEnum.Value,
+    handler: (cell, _at, next) =>
+      next(cell && { ...cell, v: String(cell.v ?? '').replace('.', ',') }),
+  })
+  sheet.getRange('A2:A5').setValues([[30], [1.5], ['Rest'], [2.5]])
+  panel.changeFilterBy(0)
+  await vi.waitFor(() =>
+    expect(panel.filterByModel.rawFilterItems.map(({ title }) => title)).toEqual([
+      '1,5',
+      '2,5',
+      '30',
+      'Rest',
+    ]),
+  )
 })
 
 it("the rule list writes a rule's number as the Region does", () => {

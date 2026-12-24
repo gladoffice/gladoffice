@@ -1,8 +1,29 @@
 diff --git a/lib/es/index.js b/lib/es/index.js
-index 0c811b6..438a608 100644
+index 0c811b6..4f3658e 100644
 --- a/lib/es/index.js
 +++ b/lib/es/index.js
-@@ -2074,6 +2074,8 @@ function FilterByCondition(props) {
+@@ -737,8 +737,11 @@ function getFilterTreeByValueItems(filters, localeService, iterateRange, workshe
+ 				const key = value;
+ 				let item = items.get(key);
+ 				if (!item) {
++					const raw = worksheet.getCellRaw(cell.row, cell.col);
+ 					item = {
+ 						title: value,
++						// Modified by GladOffice: a number is sorted as one however its format or the Region writes it
++						order: raw && raw.t === 2 ? `${raw.v}` : value,
+ 						leaf: true,
+ 						checked: isNeedClearCheckedStatus ? false : alreadyChecked.size ? alreadyChecked.has(value) : !blankChecked,
+ 						key,
+@@ -772,7 +775,7 @@ function generateFilterTreeBySort(tree) {
+ 	return Array.from(tree).sort((a, b) => {
+ 		if (a.children && !b.children) return -1;
+ 		if (!a.children && b.children) return 1;
+-		return compare(a.title, b.title);
++		return compare(a.order ?? a.title, b.order ?? b.title);
+ 	}).map((yearItem) => {
+ 		if (yearItem.children) yearItem.children.sort((a, b) => {
+ 			return Number.parseInt(a.key.split("-")[1], 10) - Number.parseInt(b.key.split("-")[1], 10);
+@@ -2074,6 +2077,8 @@ function FilterByCondition(props) {
  		model.onConditionFormChange(diffParams);
  	}, [model]);
  	const placeholder = localeService.t("sheets-filter-ui.panel.input-values-placeholder");
@@ -11,7 +32,7 @@ index 0c811b6..438a608 100644
  	function renderSecondaryCondition(operator, val, name) {
  		const shouldRenderInput = FilterConditionItems.getItemByOperator(operator).numOfParameters === 1;
  		return /* @__PURE__ */ jsxs(Fragment, { children: [
-@@ -2093,7 +2095,7 @@ function FilterByCondition(props) {
+@@ -2093,7 +2098,7 @@ function FilterByCondition(props) {
  				options: secondaryOptions,
  				onChange: (operator) => onFormParamsChange({ [name]: operator })
  			}),
