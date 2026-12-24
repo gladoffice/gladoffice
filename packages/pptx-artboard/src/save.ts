@@ -15,7 +15,6 @@ import {
   listSlideLayouts,
   openPptx,
   reparseDeck,
-  savePptx,
   setSlideAdvanceTime,
   setSlideHidden,
   setSlideNotes,
@@ -41,6 +40,7 @@ import {
 import { dropOldContentFrom } from '@gladoffice/ooxml-repair/old-content'
 import type { PptxSource } from './import'
 import { writeComments } from './comments'
+import { hideInPlace, packPptx, slideWithHidden } from './hidden'
 import { slideOfOwnIds } from './shape-ids'
 import { writeTheme } from './theme'
 import { writeDefaultShape } from './defaults'
@@ -118,7 +118,7 @@ export async function savePptxOnto(
   for (const [index, raw] of doc.pages.entries()) {
     const page = linkedTo(raw, known)
     const from = base.source.pages[page.id] ?? copies.get(page.id)?.from
-    const old = linkedTo(before.get(page.id) ?? copies.get(page.id)?.old, inOriginal)
+    const asOpened = linkedTo(before.get(page.id) ?? copies.get(page.id)?.old, inOriginal)
     const map: PptxSource['pages'][string]['elements'] = {}
     const entry: PptxSource['pages'][string] = {
       slide: opened.deck.slides[index]!.path,
@@ -130,7 +130,7 @@ export async function savePptxOnto(
       if (Object.keys(refs).length) entry.comments = refs
     }
 
-    if (!from || !old) {
+    if (!from || !asOpened) {
       const { written, fits } = await writeNewPage(opened, index, doc, page, base, load, notice)
       const { members } = grouping(page.elements)
       const children: Record<string, number[]> = {}
@@ -143,7 +143,7 @@ export async function savePptxOnto(
       comments()
       continue
     }
-    if (same(page, old)) {
+    if (same(page, asOpened)) {
       Object.assign(map, from.elements)
       if (from.children) entry.children = from.children
       if (from.comments) entry.comments = from.comments
@@ -151,6 +151,11 @@ export async function savePptxOnto(
     }
     // `from` names its shapes by the ids the import gave them
     slideOfOwnIds(opened, index)
+    slideWithHidden(opened, index)
+    const old = {
+      ...asOpened,
+      elements: hideInPlace(opened.deck.slides[index]!, page.elements, asOpened.elements, from),
+    }
 
     // which elements stay as they are, and which the user changed, added or removed
     const oldById = new Map(old.elements.map((e) => [e.id, e]))
@@ -457,7 +462,7 @@ export async function savePptxOnto(
   // Loop until Esc, only when it changed
   if (!!doc.show?.loop !== !!base.snapshot.show?.loop) writeShowLoop(opened, !!doc.show?.loop)
   if (!same(doc, base.snapshot)) await dropOldContentFrom(opened.archive.entries, 'pptx')
-  return { bytes: await savePptx(opened), notice, source }
+  return { bytes: await packPptx(opened), notice, source }
 }
 
 /** the page's groups, nested ones too, and the elements in them */

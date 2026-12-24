@@ -567,13 +567,14 @@ describe('a changed group saved onto the original pptx', () => {
     const saved = await savePptxOnto(doc, base)
     expect(saved.notice).toEqual([])
     const slide = slideOf(saved.bytes)
-    expect(childrenOf(slide)).toEqual(childrenOf(slideOf(original)))
+    const want = childrenOf(slideOf(original).replace('name="TextBox 12"', '$& hidden="1"'))
+    expect(childrenOf(slide)).toEqual(want)
     expect(slide).toContain(`<p:grpSpPr>${GROUP}</p:grpSpPr>`)
     // and the next save still keeps the group
     const next = rebase(saved, doc)
     group.name = 'Locked'
     const again = await savePptxOnto(doc, next)
-    expect(childrenOf(slideOf(again.bytes))).toEqual(childrenOf(slideOf(original)))
+    expect(childrenOf(slideOf(again.bytes))).toEqual(want)
     await valid(again.bytes)
   })
 

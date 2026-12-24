@@ -619,6 +619,18 @@ another shape is changed alone`, `both branches of a markup-compatibility block 
 them`, `a master shape is moved or deleted alone`; (`packages/cli/tests/slides-shared-ids.test.ts`)
   `slides read names each of the shapes that share an id, and apply changes the named one`,
   `a dry run and a refused batch write nothing`, `a layout's shapes too`, `the audit names the same shapes`.
+- **Hidden objects.** `hidden="1"` on `p:cNvPr` (PowerPoint's Selection pane) is the element's
+  `hidden` (Layers, Hide), on groups and on objects in them, both ways (`hidden.ts`). Hiding or
+  showing an object of the file changes that attribute alone, so a chart keeps its workbook; a new
+  hidden object is written, hidden. Pictures, PDF and the show leave it out as before. The engine
+  reads a hidden shape as bytes only, so while a slide is read or saved the attribute has another
+  name. PowerPoint cannot hide a group a save wrote as its children: they are hidden each. Master
+  graphics hidden by Hide background graphics are not written, and hidden shapes of a master
+  or layout keep their bytes and are not shown in Slide Master view. Acceptance
+  (`tests/hidden.test.ts`): `hiding an object keeps it in the file, hidden, and changes nothing
+else of it`, `new hidden objects are written hidden, on a save and in an export`, `the file's own
+hidden objects open hidden, and an edit keeps their bytes`, `hiding or changing one object of a
+group leaves the group and the others`, `locking an object does not write it again`.
 - **Snapshot.** The editor keeps the document as loaded (after the store normalised it)
   and compares pages and top-level elements with a canonical deep equality (key order
   and undefined keys do not matter), so an edit that is undone counts as unchanged.
@@ -741,11 +753,11 @@ other children`, `a child of a nested group keeps its animation when a sibling i
      changed video or sound in the group is written again like any other child and
      keeps its playback options (mute, volume and the rest of its timing node), as on
      the slide. A group's lock and roles are not in a `.pptx`, so they change nothing
-     there; a child hidden in the group writes nothing, so it keeps its XML. Whenever a
+     there; a child is hidden in place (Hidden objects). Whenever a
      kept group's child is written again, the slide's timing is
      rebuilt so its animations follow it. A group written again as a whole, flattened
      as in Export, is one with no `chOff`/`chExt`, an empty one, one whose other
-     properties changed (hidden), one whose kept children changed order, or
+     properties changed, one whose kept children changed order, or
      one with a changed video or sound in a nested group. Acceptance: `a scaled group keeps its SVG
 picture, chart and OLE object, only its frame changes`, `changing one child of a group
 keeps the others, only that child is written again`, `a child moved in its group keeps
@@ -1109,8 +1121,6 @@ element left out and counts no animation` (`packages/cli/tests/design-exports.te
 - **Font weights** other than 400 and 700 become bold or not bold.
 - **One family per run.** The engine writes it into the latin, ea and cs slots. Fonts are
   not embedded.
-- **Text colour alpha and text opacity:** `generateRunXml` passes the colour through
-  `hex6` (E/generate.ts:944-952).
 - **Run-level shadow** is not written by `generateRunXml` (E/generate.ts:878); only the box shadow is.
 - **Element opacity** on shapes is multiplied into the solid or pattern fill's alpha. A
   picture's opacity is its blip's `<a:alphaModFix amt>` (`setPictureOpacity`), among the
@@ -1118,8 +1128,10 @@ element left out and counts no animation` (`packages/cli/tests/design-exports.te
   schema puts the extension list last); its border stays opaque, as PowerPoint fades
   only the image. A shape's picture or texture fill gets `alphaModFix` at opacity × (1 −
   the fill's `transparency`), so it comes back as that transparency, which draws the
-  same. A group's opacity is multiplied into its children first. Opacity is lost on
-  text, on gradient fills, on outlines, and on plain lines and connectors (a drawn line
+  same. A group's opacity is multiplied into its children first. A text box's opacity goes into
+  its letters' colour (`a:alpha`), as does a run's own translucent colour, and comes back as
+  that colour (`a translucent text box fades its letters, and a run's own translucent colour
+stays`). Opacity is lost on gradient fills, on outlines, and on plain lines and connectors (a drawn line
   keeps it in its layers' alpha). Acceptance (`tests/opacity.test.ts`): `a translucent
 picture writes its opacity as alphaModFix in its blip`, `an opaque picture writes no
 alphaModFix`, `a translucent recoloured SVG picture keeps its effects before

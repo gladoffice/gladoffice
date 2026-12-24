@@ -573,8 +573,7 @@ export async function patchGroup(
       }
     }
     const done = await write(c)
-    // what could not be written again, or writes nothing (hidden), stays as it was (a new
-    // child is not added)
+    // what could not be written again stays as it was (a new child is not added)
     if (!done?.spids.length) {
       if (pieces.length) previous = pieces
       continue

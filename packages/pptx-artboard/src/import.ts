@@ -35,6 +35,7 @@ import { assertXmlPartsWithinLimit } from '@gladoffice/platform/zip-parts'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { yieldToMain } from '@gladoffice/platform/yield-to-main'
 import { readMediaTiming } from './media-timing'
+import { hiddenIds, slideWithHidden } from './hidden'
 import { masterOfOwnIds, slideOfOwnIds } from './shape-ids'
 import { readTransitionSound } from './sounds'
 import { compatReasons } from './compat'
@@ -299,6 +300,7 @@ async function importDeck(
       ...(opts.metrics ? { metrics: opts.metrics } : {}),
     })
     const elements: CanvasElement[] = []
+    const hidden = hiddenIds(slide)
     let background: Fill = '#ffffff'
     const from: PptxSource['pages'][string] = { slide: slide.path, elements: {} }
     source.pages[pageIds[index]!] = from
@@ -324,10 +326,12 @@ async function importDeck(
       const engine = ctx.byId.get(node.sourceId)
       const spid = engine ? elementSpid(engine) : null
       from.elements[el.id] = node.decoration ? 'decoration' : spid != null ? [spid] : []
+      if (!node.decoration && spid != null && hidden.has(spid)) el.hidden = true
       const inGroup = (els: CanvasElement[]) => {
         for (const c of els) {
           const id = ctx.childSpids?.get(c.id)
           if (id != null) (from.children ??= {})[c.id] = [id]
+          if (id != null && hidden.has(id)) c.hidden = true
           if (c.type === 'group') inGroup(c.children)
         }
       }
@@ -372,7 +376,8 @@ async function importDeck(
   // PowerPoint files): a large deck is no single long task
   doc.pages = []
   for (const index of deck.slides.keys()) {
-    doc.pages.push(importSlide(slideOfOwnIds(opened, index), index))
+    slideOfOwnIds(opened, index)
+    doc.pages.push(importSlide(slideWithHidden(opened, index), index))
     opts.progress?.(index + 1, deck.slides.length)
     await yieldToMain()
   }
