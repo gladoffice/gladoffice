@@ -42,7 +42,7 @@ import {
   packPackage,
   unpackPackage,
   writePackageFolder,
-} from '../../../packages/platform/src/package-folder'
+} from '@gladoffice/platform/package-folder'
 
 type Shell = typeof import('../src/lib/workspace.svelte')
 type Tab = import('../src/lib/workspace.svelte').Tab

@@ -107,7 +107,6 @@ export const MAX_ZOOM = 5
 
 export type { ReorderOp }
 import type { PanelId } from './panel-id'
-export type { PanelId }
 
 export interface UpdateOpts {
   /** part of an ongoing gesture — no new history entry */
