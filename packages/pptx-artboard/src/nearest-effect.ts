@@ -13,26 +13,20 @@ const OURS = new Set<Effect>([
   ...(['disappear', 'fadeOut', 'flyOut', 'wipeOut', 'zoomOut'] as const),
 ])
 
-/** what the engine calls a preset it keeps verbatim, and PowerPoint's Zoom (its 53) */
-const NEAREST: Partial<Record<Effect, AnimationEffect>> = {
-  fade: 'fade',
-  zoom: 'zoom',
-  pulse: 'pulse',
-  fadeOut: 'fade-out',
-  zoomOut: 'zoom-out',
-  fadedZoom: 'zoom',
-  fadedZoomOut: 'zoom-out',
-}
+/** a preset the engine does not know is read as one of these, whose own ids these are */
+const STAND_IN: Partial<Record<Effect, number>> = { fade: 10, pulse: 26, fadeOut: 10 }
 
 /**
  * The effect a preset we do not have plays as, and is written as once its slide's timing is:
- * the nearest of its class. Null for one we have, and for one a click on an object starts,
- * which does not play and keeps its XML.
+ * the nearest of its class. Null for one we have, and for one a click on an object starts
+ * beside the slide's own, which keeps its XML.
  */
 export function nearestEffect(a: SlideAnimation): AnimationEffect | null {
   if (a.triggerSpid != null || isMediaEffect(a.effect)) return null
-  if (OURS.has(a.effect)) return a.presetXml ? (NEAREST[a.effect] ?? null) : null
+  const id = STAND_IN[a.effect]
+  if (OURS.has(a.effect) && (!a.preset || !id || a.preset.id === id)) return null
+  if (a.effect === 'fadedZoom') return 'zoom'
+  if (a.effect === 'fadedZoomOut') return 'zoom-out'
   const kind = animClassOf(a.effect)
-  const ofClass = kind === 'exit' ? 'fade-out' : kind === 'emphasis' ? 'pulse' : 'fade'
-  return NEAREST[a.effect] ?? ofClass
+  return kind === 'exit' ? 'fade-out' : kind === 'emphasis' ? 'pulse' : 'fade'
 }

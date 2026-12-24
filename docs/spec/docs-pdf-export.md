@@ -133,8 +133,12 @@ cards`). The text is drawn over it as real PDF text with
   quarter wider). Visible spaces are written explicitly, so copying text does not
   depend on a PDF reader inferring gaps between words.
   The PDF text shows what the page shows (`packages/pdf-text/tests/text-style.test.ts`):
-  All caps (`text-transform: uppercase`) is drawn in capitals, in the language of the
-  text, and small caps draws lowercase letters as capitals at 70% of the size, Chromium's
+  `text-transform` is drawn in the case shown, in the language of the text (a Turkish i, a
+  Greek final sigma): all caps, lowercase, and capitalize, which raises the first letter of
+  each word (`don't` is one word, and so is a word across two styles) and leaves the others
+  (`capitalized and lowercase text is drawn in the case the page shows`). One function does
+  it for every export that draws text itself, the SVG and Word exports of a design included
+  (`@gladoffice/platform/text-case`). And small caps draws lowercase letters as capitals at 70% of the size, Chromium's
   synthetic small caps (`All caps and small caps text is drawn in the case the page shows`);
   letter spacing is PDF character spacing, so expanded or condensed text keeps its glyph
   shapes instead of being stretched to its width (`letter spacing is drawn as character

@@ -288,6 +288,11 @@ GLADOFFICE_HARNESS_CHECK=1 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
   (`browser.tabs.remote.useCrossOriginOpenerPolicy`); no test there checks COOP, and
   `apps/styles-site/tests/site-headers.test.ts` checks the headers.
 
+- Headless Firefox's clipboard holds text and HTML only: `clipboard.write` of a PNG resolves,
+  and the read and the paste event then hold nothing. Firefox with a window keeps it: the Image
+  editor's Ctrl+C, Ctrl+X and Ctrl+V were pressed in one on a virtual display (2026-12-24). A
+  test that copies a picture calls `carryPictures` (`e2e/web/helpers/clipboard.ts`).
+
 - Playwright's Firefox keeps WebAssembly at its baseline compiler (its debugger is attached;
   turning the baseline compiler off leaves "no WebAssembly compiler available"), so long WASM
   jobs run 5 to 10 times slower than in a plain Firefox. The MP3 encoder takes about 2 s

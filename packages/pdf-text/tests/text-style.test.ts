@@ -65,6 +65,22 @@ describe('Export PDF text styles', () => {
     expect(words.at(-1)!.x).toBe(210)
   })
 
+  it('capitalized and lowercase text is drawn in the case the page shows', async () => {
+    layOut()
+    const { words } = await exportPage(
+      `<span data-rect="0,0,110,12" style="${text}; text-transform: capitalize">don't stop</span>` +
+        `<br><span lang="tr" data-rect="120,0,80,12" style="${text}; text-transform: capitalize">istanbul</span>` +
+        `<br><span data-rect="220,0,50,12" style="${text}; text-transform: lowercase">LOUD</span>`,
+    )
+    expect(words.map((word) => word.text.trim()).filter(Boolean)).toEqual([
+      "Don't",
+      'Stop',
+      'İstanbul',
+      'loud',
+    ])
+    expect(words.at(-1)).toMatchObject({ x: 220, width: 40, size: 10 })
+  })
+
   it('letter spacing is drawn as character spacing, not as wider glyphs', async () => {
     layOut()
     const { faces, ops } = await exportPage(

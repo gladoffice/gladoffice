@@ -64,6 +64,7 @@ import { FRAME_FILL, FRAME_LINE, frameDescr } from './frame'
 import { addSvgBlip } from './svg-blip'
 import { drawnKey, masterPackage, slotsFor } from './masters-export'
 import { writeTheme } from './theme'
+import { triggerIds } from './triggers'
 import { writeDefaultShape } from './defaults'
 import { writeGuides } from './guides'
 import { writeCustomShows } from './custom-shows'
@@ -449,7 +450,8 @@ export function writeSlideSettings(
     ...cameraAnimated(page, pageContext(doc, page), written, noteEffect),
     ...written.flatMap(({ spid, el }) => animatedOf(spid, el)),
   ]
-  if (animated.length) writeTiming(opened, index, animated, notice)
+  const spidOf = (id: string) => written.find((w) => w.el.id === id || w.top === id)?.spid
+  if (animated.length) writeTiming(opened, index, animated, notice, spidOf)
   if (page.transition || page.transitionSound)
     writeTransition(opened, index, page.transition, noteEffect, page.transitionSound)
   if (page.advanceAfter !== undefined)
@@ -522,6 +524,7 @@ async function exportDeck(
     const entry: PptxSource['pages'][string] = {
       slide: opened.deck.slides[index]!.path,
       elements: {},
+      triggers: triggerIds(opened.deck.slides[index]!),
     }
     for (const w of written) ((entry.elements[w.top] ??= []) as number[]).push(w.spid)
     if (page.comments) {

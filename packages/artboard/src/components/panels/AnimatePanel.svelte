@@ -81,6 +81,11 @@
     if (el.type === 'line') return t('Line')
     return t('Shape')
   }
+  /** the start of a click step, with the element the click is on */
+  function clickLabel(on: string | undefined) {
+    const el = on === undefined ? undefined : findElement(page, on)
+    return el ? t('On click of {name}', { name: el.name || label(el) }) : t('On click')
+  }
   /** an effect as the lists show it: its kind and its name */
   function effectName(step: Pick<ElementAnimation, 'effect' | 'params'>) {
     const { kind, label } = stepName(step)
@@ -182,6 +187,8 @@
     editor.updateElements(ids, (el) => {
       const effects = effectsOf(el).map((a) => ({ ...a }))
       fn(effects, el)
+      // another start has no element to click on
+      for (const a of effects) if (a.trigger !== 'click') delete a.clickOn
       setEffects(el, effects)
     })
 
@@ -355,6 +362,9 @@
             command: `panel.animate.trigger.${v}`,
           }))}
         />
+        {#if !adding && anim?.trigger === 'click' && anim.clickOn}
+          <p class="hint">{clickLabel(anim.clickOn)}</p>
+        {/if}
       </div>
     {/if}
 
@@ -466,14 +476,14 @@
                 <!-- inline: spaces between these would show -->
                 <span class="step-number">{i + 1}.</span>{el ? label(el) : s.id}<span
                   class="step-effect"
-                  >· {effectName(step ?? s)}{s.click ? ` · ${t('On click')}` : ''}</span
+                  >· {effectName(step ?? s)}{s.click ? ` · ${clickLabel(s.on)}` : ''}</span
                 >
               </button>
               <button
                 type="button"
                 aria-label={t('Move up')}
                 onclick={(event) => move(event.currentTarget, i, -1)}
-                disabled={i === 0}
+                disabled={i === 0 || s.on !== steps[i - 1]!.on}
                 class="move"
               >
                 <Icon icon={ArrowUp} size={12} />
@@ -482,7 +492,7 @@
                 type="button"
                 aria-label={t('Move down')}
                 onclick={(event) => move(event.currentTarget, i, 1)}
-                disabled={i === steps.length - 1}
+                disabled={i === steps.length - 1 || s.on !== steps[i + 1]!.on}
                 class="move"
               >
                 <Icon icon={ArrowDown} size={12} />

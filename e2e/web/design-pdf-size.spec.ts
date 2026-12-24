@@ -7,10 +7,11 @@ import { expect, test, type Page, type TestInfo } from '@playwright/test'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { PDFDocument, PDFName, PDFNumber, PDFRawStream } from 'pdf-lib'
-import { createDocument, createShape } from '../../packages/artboard/src/utils/factory'
+import { createDocument, createShape, createText } from '../../packages/artboard/src/utils/factory'
 import type { ArtboardDocument, DocKind } from '../../packages/artboard/src/types'
 import { dropFile, editor, fallbackFileApis } from './helpers'
 import { GLAD_MIME, gladBytes } from './glad-file'
+import { independentlyReadPdfText } from './pdf-helpers'
 
 function paper(kind: DocKind, width: number, height: number): ArtboardDocument {
   const doc = { ...createDocument({ width, height, name: `${kind} ${width}x${height}` }), kind }
@@ -74,6 +75,27 @@ test("a deck's PDF page is its PowerPoint slide size", async ({ page }, info) =>
   const got = measure(await exportPdf(page, info, paper('deck', 1920, 1080), 'deck-16x9'))
   expect([got.width, got.height]).toEqual([960, 540])
   expect(got.dpi).toBeGreaterThanOrEqual(287.5)
+})
+
+test('a PDF writes capitalized and lowercase text as the browser shows it', async ({
+  page,
+}, info) => {
+  const doc = paper('design', 794, 1123)
+  const box = { x: 80, width: 600, fontSize: 32 }
+  doc.pages[0]!.elements = [
+    createText({ ...box, y: 80, text: "don't stop (now) well-known", textTransform: 'capitalize' }),
+    createText({ ...box, y: 200, text: 'QUIET Words', textTransform: 'lowercase' }),
+  ]
+  const pdf = await exportPdf(page, info, doc, 'text-case')
+  // innerText is the text in the case the browser draws
+  const shown = await (
+    await editor(page, 'design')
+  )
+    .locator('.artboard-viewport [data-el-type="text"]')
+    .evaluateAll((els) => els.map((el) => (el as HTMLElement).innerText.trim()))
+  expect(shown).toHaveLength(2)
+  const text = (await independentlyReadPdfText(await pdf.save())).replace(/\s+/g, ' ')
+  for (const line of shown) expect(text).toContain(line)
 })
 
 /** the inch labels of the page's top and side rulers, shown from the canvas menu */

@@ -345,7 +345,7 @@ async function importDeck(
       elements.push(el)
     }
     glueConnectors(ctx, elements)
-    importAnimations(slide, ctx, opened)
+    from.triggers = importAnimations(slide, ctx, opened)
     for (const { spid, loop } of readMediaTiming(slide.bodySuffix)) {
       const el = ctx.bySpid.get(spid)
       if (el?.type === 'media' && loop) el.loop = true

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Shapes of one slide that share an id (docs/spec/pptx-mapping.md, Saving onto the original).
 import {
+  elementSpid,
   materializeSlide,
   parseMasterPart,
   patchSlideXml,
@@ -65,6 +66,13 @@ function separateIds(slide: Slide): boolean {
 export function slideOfOwnIds(opened: OpenedPptx, index: number): Slide {
   const slide = opened.deck.slides[index]!
   return (separateIds(slide) && materializeSlide(opened, index)) || slide
+}
+
+/** The ids `slideOfOwnIds` gives the shapes of `slide`, which itself stays as it is. */
+export function ownIds(slide: Slide): (number | null)[] {
+  const elements = slide.elements.map((e) => ({ ...e, anchor: { ...e.anchor } }))
+  separateIds({ ...slide, elements })
+  return elements.map(elementSpid)
 }
 
 /** `parseMasterPart` of a master or layout, each of its shapes with an id of its own. */

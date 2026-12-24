@@ -737,7 +737,8 @@ describe('animations started by a click on an object (docs/spec/pptx-mapping.md,
   it('the import report names the slide of a click-triggered animation, and a save keeps it', async () => {
     const { bytes, imported } = await deck(
       (question, answer) =>
-        sequence(question, ENTRANCE, answer, 3) + sequence(question, TOGGLE, answer, 13),
+        sequence(question, `${ENTRANCE} repeatCount="2000"`, answer, 3) +
+        sequence(question, TOGGLE, answer, 13),
     )
     const { doc, report, source } = imported
     expect(report.items).toContainEqual({
