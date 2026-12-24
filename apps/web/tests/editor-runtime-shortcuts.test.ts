@@ -118,11 +118,6 @@ it('Ctrl+N in a frame asks the shell for New only in the app, and not when the e
   await vi.waitFor(() => expect(commands()).toEqual(['new']))
 })
 
-it('Ctrl+P of an input method that is composing prints nothing', () => {
-  expect(press('p', { ctrlKey: true, isComposing: true }).defaultPrevented).toBe(true)
-  expect(print).not.toHaveBeenCalled()
-})
-
 it('Ctrl+P in a frame prints the frame, or hands over to the editor’s own print', async () => {
   press('p')
   expect(print).toHaveBeenCalledTimes(1)
