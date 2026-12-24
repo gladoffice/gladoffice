@@ -3055,7 +3055,7 @@ saves its drawing and undoes`;
   every formula.
   - Defined names are computed (`=B2*TaxRate`), by what they stand for: a name is held only if its
     definition is, or if Univer cannot have it: a name several sheets define for themselves, a
-    relative one, one of another workbook. Univer puts the definition in the place of the name as
+    relative one, one that reads the sheet of its cell (`!A1`), one of another workbook. Univer puts the definition in the place of the name as
     text; `formula-lexer-fix.ts` finds the names it misses (`Rate * 2`, `-Rate`, and `Price`,
     `Year` or `Count`, which are functions only before a parenthesis) and puts a definition with
     an operator in parentheses (`Total*2`).
