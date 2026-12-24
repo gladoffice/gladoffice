@@ -6,8 +6,15 @@ import { SHOW_STEPS, type ArtboardDocument, type ElementLink, type SlideStep } f
 export const normalizeLinkUrl = (input: string): string | null => safeLinkUrl(typedUrl(input))
 
 function typedUrl(input: string): string | null {
-  // the characters no file keeps in an address, as a browser writes them
-  const v = input.trim().replace(/[<>"]/g, encodeURIComponent)
+  // the characters no file keeps in an address, as a browser writes them; a space only after
+  // the host, else a sentence would read as an address
+  const v = input
+    .trim()
+    .replace(/[<>"]/g, encodeURIComponent)
+    .replace(
+      /^((?:https?:\/\/)?[^\s/:]+\/|mailto:[^\s?]+\?)(.*)$/i,
+      (_, to, rest) => to + rest.replace(/\s/g, '%20'),
+    )
   if (!v) return null
   if (/^(https?:\/\/)[^\s]+\.[^\s]+/i.test(v)) return v
   if (/^(mailto|tel):[^\s]+$/i.test(v)) return v

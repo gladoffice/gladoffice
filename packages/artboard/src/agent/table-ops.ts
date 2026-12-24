@@ -253,8 +253,8 @@ function chartData(
       throw new OpError(
         `series "${s.name}" has ${s.values.length} values for ${data.categories.length} categories`,
       )
-    if ((s.pointColors?.length ?? 0) > data.categories.length)
-      throw new OpError(`series "${s.name}" has more pointColors than the chart has categories`)
+    // colours past the last category have nothing to colour
+    s.pointColors?.splice(data.categories.length)
   }
   if (op.title === null) delete data.title
   else if (op.title !== undefined) data.title = op.title

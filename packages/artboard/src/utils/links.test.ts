@@ -19,6 +19,13 @@ describe('normalizeLinkUrl', () => {
     expect(normalizeLinkUrl('hi@a.b')).toBe('mailto:hi@a.b')
     expect(normalizeLinkUrl('tel:+33123')).toBe('tel:+33123')
   })
+  it('writes a space after the host as a browser does', () => {
+    expect(normalizeLinkUrl('https://a.com/my file.pdf')).toBe('https://a.com/my%20file.pdf')
+    expect(normalizeLinkUrl('a.com/my file.pdf')).toBe('https://a.com/my%20file.pdf')
+    expect(normalizeLinkUrl('mailto:hi@a.b?subject=A b')).toBe('mailto:hi@a.b?subject=A%20b')
+    expect(normalizeLinkUrl('see a/b x.com')).toBeNull()
+    expect(normalizeLinkUrl('https://exa mple.com/x')).toBeNull()
+  })
   it('rejects scripts, data and junk', () => {
     expect(normalizeLinkUrl('javascript:alert(1)')).toBeNull()
     expect(normalizeLinkUrl('data:text/html,x')).toBeNull()

@@ -196,8 +196,24 @@ describe('an op takes no value the file does not keep', () => {
       const read = await readGladEntries(await gladEntries(doc))
       expect((read.pages[0]!.elements[0] as TextElement).fontFamily).toBe(name)
     }
-    for (const name of ['', 'a"b', 'a\\b', 'a;b', 'a<b', 'a, b', 'x'.repeat(101)])
-      expect(refusal(docs[0]!, set(name)), name).toBeDefined()
+    for (const name of ['', 'a"b', 'a\\b', 'a;b', 'a<b', 'a:b', 'x'.repeat(101)])
+      expect(refusal(docs[0]!, set(name)), name).toContain('a font name has 1 to 100 characters')
+  })
+
+  it('takes the first family of a list, and no colours past the last category', () => {
+    const doc = apply(docs[0]!, [
+      { op: 'updateElement', id: 'text', set: { fontFamily: '"Inter Tight", sans-serif' } },
+      {
+        op: 'addChart',
+        page: 0,
+        type: 'column',
+        categories: ['a', 'b'],
+        series: [{ name: 's', values: [1, 2], pointColors: ['#111111', null, '#222222'] }],
+      },
+    ])
+    expect((doc.pages[0]!.elements[0] as TextElement).fontFamily).toBe('Inter Tight')
+    const { chart } = doc.pages[0]!.elements.at(-1) as ChartElement
+    expect(chart.series[0]!.pointColors).toEqual(['#111111', null])
   })
 
   it('writes a link as a file keeps it, and says when a text is too long for a QR code', () => {

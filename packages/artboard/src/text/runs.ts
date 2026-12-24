@@ -503,6 +503,12 @@ export function isPlainColor(v: unknown): v is string {
  */
 export const FONT_FAMILY = /^[^\p{C}\p{Zl}\p{Zp}"\\,:;{}<>]{1,100}$/u
 
+/** The first family of a CSS `font-family` list, unquoted: the design's own family. */
+export function firstFamily(fontFamily: string): string {
+  const first = fontFamily.split(',')[0] ?? ''
+  return first.trim().replace(/^(['"])(.*)\1$/, '$2')
+}
+
 export function isFontFamilyName(v: unknown): v is string {
   return typeof v === 'string' && FONT_FAMILY.test(v)
 }
