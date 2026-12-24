@@ -19,8 +19,9 @@ import {
   type Entries,
 } from '@gladoffice/gladformat'
 import { ID } from '@gladoffice/gladformat/ids'
+import { METADATA_FIELDS } from '@gladoffice/gladformat/metadata'
 import { checkedFormat } from '@gladoffice/platform/package-entries'
-import { GLADIMAGE_MIMETYPE } from '@gladoffice/platform/zip-head'
+import { GLADIMAGE_MIMETYPE, isGladimagePackage } from '@gladoffice/platform/zip-head'
 import type { ImageInfo } from '../agent/info'
 import { isPaperId, type PaperId } from '../brush/ids'
 import type { LayerData } from '../codec'
@@ -87,6 +88,7 @@ const LAYER_KEYS = new Set([
   ...'id name visible opacity pixels outside mask layers'.split(' '),
   ...OPTIONAL_KEYS,
 ])
+const INFO_KEYS: ReadonlySet<string> = new Set(METADATA_FIELDS)
 const ENVELOPE_KEYS = new Set('format schema minor info width height color paper layers'.split(' '))
 
 /** `held` bytes of pixels and a `width` × `height` picture's more, within what opens together */
@@ -216,14 +218,48 @@ export function gladImageProfile(zip: Uint8Array): Uint8Array | undefined {
   return profileIn(manifest, files, newer)
 }
 
-/** `zip`, a `.gladimage` just written, with the profile its samples are in */
-export function withProfile(zip: Uint8Array, icc: Uint8Array): Uint8Array {
+/** the media files `v`, a part of image.json, names at any depth */
+const mediaIn = (v: unknown): string[] =>
+  [...JSON.stringify(v).matchAll(/"(media\/[^"\\]*)"/g)]
+    .map(([, path]) => path!)
+    .filter((path) => MEDIA_ENTRY.test(path))
+
+/** image.json's layers at any depth */
+const layersIn = (list: unknown): Entry[] =>
+  Array.isArray(list)
+    ? list.filter(isObj).flatMap((layer) => [layer as Entry, ...layersIn(layer.layers)])
+    : []
+
+/**
+ * `zip`, a `.gladimage` just written, with what the model does not hold of `source`, the file
+ * the picture was opened from: the profile its samples are in (`icc`), and a `.gladimage`'s
+ * fields this version does not know, on the picture, its Info and each layer still there, with
+ * the media files they name. Of a newer version's file only what this one knows is kept.
+ */
+export function withKept(zip: Uint8Array, source: Uint8Array, icc?: Uint8Array): Uint8Array {
   const files = unpackGladImage(zip)
   const { manifest } = envelopeOf(files)
-  const color = mediaName(icc, 'icc')
-  files.set(color, icc)
-  files.set(MANIFEST, enc(stableJson({ ...manifest, color }) + '\n'))
-  return packGladImage(files)
+  const before = files.size + stableJson(manifest)
+  if (icc) files.set((manifest.color = mediaName(icc, 'icc')) as string, icc)
+  if (isGladimagePackage(source)) {
+    const from = unpackGladImage(source)
+    const opened = envelopeOf(from)
+    const keep = (to: unknown, was: unknown, known: ReadonlySet<string>) => {
+      if (opened.newer || !isObj(to) || !isObj(was)) return
+      for (const [key, value] of Object.entries(was)) {
+        if (known.has(key)) continue
+        to[key] = value
+        for (const path of mediaIn(value)) if (from.has(path)) files.set(path, from.get(path)!)
+      }
+    }
+    keep(manifest, opened.manifest, ENVELOPE_KEYS)
+    keep(manifest.info, opened.manifest.info, INFO_KEYS)
+    const was = new Map(layersIn(opened.manifest.layers).map((layer) => [layer.id, layer]))
+    for (const layer of layersIn(manifest.layers)) keep(layer, was.get(layer.id), LAYER_KEYS)
+  }
+  const json = stableJson(manifest)
+  if (files.size + json === before) return zip
+  return packGladImage(files.set(MANIFEST, enc(json + '\n')))
 }
 
 /**
@@ -238,13 +274,6 @@ export function readGladImage(files: Entries, decode = true): GladImage & { newe
   const side = (n: number) => Number.isInteger(n) && n >= 1 && n <= LARGEST.side
   if (!side(w) || !side(h) || w * h > LARGEST.area)
     bad(`the size must be 1 to ${LARGEST.side} px a side, ${LARGEST.area} px in all`)
-  // what this version does not know a save would drop: only a newer minor may hold it, as its
-  // file is never saved back over (docs/format/README.md, Versions and extensions)
-  const known = (keys: ReadonlySet<string>, v: object) => {
-    const other = newer ? undefined : Object.keys(v).find((key) => !keys.has(key))
-    if (other !== undefined) bad(`unknown field "${other}"`)
-  }
-  known(ENVELOPE_KEYS, manifest)
   profileIn(manifest, files, newer)
   let held = 0
   const pixelsAt = (path: unknown, fits: (width: number, height: number) => boolean): Pixels => {
@@ -283,7 +312,6 @@ export function readGladImage(files: Entries, decode = true): GladImage & { newe
     if (!Array.isArray(entries)) return bad('layers is not a list')
     for (const entry of [...(entries as unknown[])].reverse()) {
       if (!isObj(entry)) return bad('a layer is not an object')
-      known(LAYER_KEYS, entry)
       const extras: Partial<Record<keyof LayerData, unknown>> = {}
       for (const key of OPTIONAL_KEYS) {
         if (entry[key] === undefined) continue
@@ -321,7 +349,7 @@ export function readGladImage(files: Entries, decode = true): GladImage & { newe
     }
   }
   add(manifest.layers, undefined)
-  const info = readInfoBlock(manifest.info, newer, bad)
+  const info = readInfoBlock(manifest.info, true, bad)
   return {
     width: w,
     height: h,
@@ -331,12 +359,6 @@ export function readGladImage(files: Entries, decode = true): GladImage & { newe
     ...(newer ? { newer } : {}),
   }
 }
-
-/** the media files `v`, a part of image.json, names at any depth */
-const mediaIn = (v: unknown): string[] =>
-  [...JSON.stringify(v).matchAll(/"(media\/[^"\\]*)"/g)]
-    .map(([, path]) => path!)
-    .filter((path) => MEDIA_ENTRY.test(path))
 
 /** the media image.json names: the layers' and masks' pixels and the colour profile */
 function mediaNamed(files: Entries): string[] {

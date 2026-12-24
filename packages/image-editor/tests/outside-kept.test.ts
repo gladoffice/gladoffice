@@ -61,13 +61,14 @@ function seen(layer: Pick<Layer, 'pixels' | 'outside'>) {
 }
 
 /** the marks of a `width` × `height` picture whose corner is at (dx, dy) now */
-const marksAt = (width: number, height: number, dx: number, dy: number) =>
-  seen({ pixels: marked(width, height), outside: undefined } as never)
-    .entries()
-    .reduce((out, [at, mark]) => {
-      const [x, y] = at.split(',').map(Number) as [number, number]
-      return out.set(`${x + dx},${y + dy}`, mark)
-    }, new Map<string, string>())
+function marksAt(width: number, height: number, dx: number, dy: number) {
+  const out = new Map<string, string>()
+  for (const [at, mark] of seen({ pixels: marked(width, height) })) {
+    const [x, y] = at.split(',').map(Number)
+    out.set(`${x! + dx},${y! + dy}`, mark)
+  }
+  return out
+}
 
 const reopened = {
   gladimage: (doc: PictureDoc) =>

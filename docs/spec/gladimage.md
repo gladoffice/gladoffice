@@ -47,7 +47,10 @@ photo's EXIF, XMP or save options.
   of a layer change may take an id off a layer; the next save derives it again.
 - **Media by hash:** a PNG's name is the first 16 hex digits of the SHA-256 of its bytes
   (`media/<sha256-16>.png`, the `.glad` rule), so an unchanged layer keeps
-  its file and two identical layers share one. A group and an adjustment layer have no
+  its file and two identical layers share one. The reader never compares a name with its
+  bytes. A name of the pixels alone would outlive a change of our PNG encoder, but a folder save
+  takes the same name and size for the same bytes (`writePackage`, the `.glad` rule), so the
+  name stays the bytes' own; a changed encoder rewrites each layer file once. A group and an adjustment layer have no
   pixels entry. The PNGs are written by our own encoder (deterministic); a PNG saved by
   another program is read when it is 8-bit RGB or RGBA, not interlaced, of the picture's
   size.
@@ -65,15 +68,21 @@ photo's EXIF, XMP or save options.
 missing or unparsable `image.json`, another `format`, a size outside 1–8192 px a side or
 50 megapixels (the largest picture any engine edits; one larger than this device's limit opens
 scaled down, as a PSD does), a layer whose media entry is missing or is not
-`media/<16 hex>.png`, a field that holds the wrong kind of value or that this version does not
-know (a save would drop it), or a PNG it cannot read or of another size. A PNG is unpacked to at
+`media/<16 hex>.png`, a field that holds the wrong kind of value, or a PNG it cannot read or of another size. A PNG is unpacked to at
 most the bytes its size needs, and all layers together to 4 GiB; a picture past that is not
 written either, with the same sentence. Pixels outside the canvas
 follow the editor's own rule for how far a layer reaches (image-editor.md, Pixels outside the
 canvas › Limit), so a file the editor wrote opens with all of them. A text layer's box takes its CSS from our own code, never from
 the file.
 
-**Versions.** A newer major version is refused as every format's is ("made with a newer version
+**Unknown fields** are ignored, never an error, and a save keeps them: those of the picture,
+of its `info` and of each layer still there (by its `id`), as they were, with the media files
+they name (`withKept`, by `src/formats/carry.ts` from the opened file). One inside another field
+(a mask, an outside) is ignored only. This differs from the other formats, which refuse an
+unknown field and keep `extensions` (docs/format/README.md, Versions and extensions).
+
+**Versions.** A minor version adds fields only: it never drops one, and a layer of a new kind
+still gives `pixels` for a reader that does not know the kind. A newer major version is refused as every format's is ("made with a newer version
 of GladOffice"; the CLI's `newer_format`). A newer minor version opens without the fields this
 version does not know: the first Save asks where to save, `image apply` needs `--out`, and
 nothing writes over or removes the entries of a folder a newer version made, nor of one whose
@@ -118,7 +127,8 @@ first, groups nested`, `a .gladimage with a missing layer file is refused with i
 duplicate and a new layer get their own`, `pixels outside the canvas survive the round trip, a
 layer’s and a mask’s, cut to what a layer keeps`, `a picture whose layers a reader would refuse as too large together is not written`, `the
 paper and the Info survive the round trip`, `a newer
-major version is refused as every format’s, a newer minor opens and is named`, `a folder of a
+major version is refused as every format’s, a newer minor opens and is named`, `an unknown field is ignored, and a save keeps it on the picture, its
+Info and its layer`, `a folder of a
 newer version owns nothing, so no save writes over or removes its files`, `a file with a wrong
 size, value or layer file is refused before its pixels are read`, `a text box takes its CSS from
 us, never from the file` (`packages/image-editor/tests/gladimage.test.ts`);

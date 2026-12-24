@@ -8,7 +8,7 @@ import { webpChunks } from '@gladoffice/ooxml-repair/webp'
 import { zlibSync } from 'fflate'
 import { latin1 as text, tiffAt, viewOf } from './ifd'
 import { ICC_ID, isRgbProfile, jpegParts, tiffPage, XMP_ID } from './losses'
-import { gladImageProfile, withProfile } from './gladimage'
+import { gladImageProfile, withKept } from './gladimage'
 import { pngParts, withChunksAfterHead, withPngChunks } from './png-info'
 
 /** a TIFF tag: its number, its field type and its bytes, or its numbers (SHORT and RATIONAL) */
@@ -354,14 +354,14 @@ function psdWith(b: Uint8Array, { exif, xmp, iptc, icc, resolution }: Parts): Ui
  */
 export function carried(bytes: Uint8Array, source: Uint8Array, raw = false): Uint8Array {
   try {
-    return withParts(bytes, partsOf(source, raw), isPng(source))
+    return withParts(bytes, partsOf(source, raw), source)
   } catch (error) {
     if (error instanceof RangeError) return bytes
     throw error
   }
 }
 
-function withParts(bytes: Uint8Array, parts: Parts, fromPng: boolean): Uint8Array {
+function withParts(bytes: Uint8Array, parts: Parts, source: Uint8Array): Uint8Array {
   const icc = parts.icc && isRgbProfile(parts.icc) ? parts.icc : undefined
   const exif = parts.exif && uprightExif(parts.exif, !!parts.converted)
   const xmp = parts.xmp && uprightXmp(parts.xmp)
@@ -372,7 +372,7 @@ function withParts(bytes: Uint8Array, parts: Parts, fromPng: boolean): Uint8Arra
     if (icc) tags.push([ICC_TAG, 7, icc])
     return tags.length ? tiffWith(bytes, tags) : bytes
   }
-  if (isGladimagePackage(bytes)) return icc ? withProfile(bytes, icc) : bytes
+  if (isGladimagePackage(bytes)) return withKept(bytes, source, icc)
   if (isPsd(bytes))
     return exif || xmp || iptc || icc || resolution
       ? psdWith(bytes, { exif, xmp, iptc, icc, resolution })
@@ -389,7 +389,7 @@ function withParts(bytes: Uint8Array, parts: Parts, fromPng: boolean): Uint8Arra
     ...(icc ? [pngChunk('iCCP', concat([ascii('ICC\0\0'), zlibSync(icc)]))] : []),
     ...(exif ? [pngChunk('eXIf', exif)] : []),
     // a PNG's own text chunks are carried whole already (withPngInfo)
-    ...(xmp && !fromPng
+    ...(xmp && !isPng(source)
       ? [pngChunk('iTXt', concat([ascii('XML:com.adobe.xmp\0\0\0\0\0'), xmp]))]
       : []),
   ])

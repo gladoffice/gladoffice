@@ -54,7 +54,7 @@ export const PACKAGE_ENTRY: Readonly<Record<string, RegExp>> = {
     /^(?:mimetype|workbook\.json|names\.txt|media\.txt|sheets\/[a-km-z2-9]{6}\.gst|styles\/[0-9a-f]{6,64}\.txt|cache\/[a-km-z2-9]{6}\.tsv)$|^(?:marks|parts|media)\//,
   [GLAD_MIMETYPE]: /^(?:mimetype|kind|document\.json|pages\/[^/]+\.json)$/,
   // its media are those image.json names (`later`, formats/gladimage.ts in the image editor)
-  [GLADIMAGE_MIMETYPE]: /^(?:mimetype|image\.json|media\/[0-9a-f]{16}\.(?:png|icc))$/,
+  [GLADIMAGE_MIMETYPE]: /^(?:mimetype|image\.json|media\/[0-9a-f]{16}\.[a-z0-9]{1,10})$/,
 }
 
 /**

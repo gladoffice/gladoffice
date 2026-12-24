@@ -7,6 +7,7 @@ import { dec, enc } from '@gladoffice/gladformat'
 import { newerFormatOf } from '@gladoffice/platform/newer-format'
 import { listingOf } from '@gladoffice/platform/package-entries'
 import { editorLimits } from '../src/doc'
+import { carried } from '../src/formats/carry'
 import { LARGEST, LARGEST_LAYER } from '../src/outside'
 import type { LayerData } from '../src/codec'
 import {
@@ -256,8 +257,42 @@ it('a newer major version is refused as every format’s, a newer minor opens an
   expect(newerFormatOf(error)).toEqual({ format: 'gladimage', fileSchema: 2, appSchema: 1 })
   const minor = edited((m) => Object.assign(m, { minor: 3, sparkle: true }))
   expect(readGladImage(minor)).toMatchObject({ newer: true, width: W })
-  // a field this version does not know would be lost by a save
-  expect(() => readGladImage(edited((m) => (m.sparkle = true)))).toThrow('sparkle')
+})
+
+it('an unknown field is ignored, and a save keeps it on the picture, its Info and its layer', () => {
+  const media = 'media/0123456789abcdef.bin'
+  const opened = edited((m) => {
+    m.sparkle = { glow: media }
+    m.info = { title: 'Harbour', shelf: 4 }
+    m.layers[1].sparkle = 'group'
+    m.layers[1].layers[0].sparkle = 'child'
+  }).set(media, new Uint8Array([1, 2, 3]))
+  const picture = readGladImage(opened)
+  expect(picture.layers).toHaveLength(5)
+  expect(picture.info).toEqual({ title: 'Harbour' })
+  // saved after the group's layer above went: what it had goes with it, the rest stays
+  const group = picture.layers.find((l) => l.kind === 'group')!
+  const child = picture.layers.filter((l) => l.parent === group.id).at(-1)!
+  const save = (layers: LayerData[]) => {
+    const { width, height } = picture
+    // the Info edited meanwhile: the save's own values win
+    const info = { title: 'Pier' }
+    const zip = packGladImage(gladImageEntries({ width, height, layers, info }))
+    const files = unpackGladImage(carried(zip, packGladImage(opened)))
+    return { files, manifest: JSON.parse(dec(files.get('image.json')!)) }
+  }
+  const { files, manifest } = save(picture.layers)
+  expect(manifest).toMatchObject({ sparkle: { glow: media }, info: { title: 'Pier', shelf: 4 } })
+  expect(files.get(media)).toEqual(new Uint8Array([1, 2, 3]))
+  expect(manifest.layers[1].sparkle).toBe('group')
+  expect(manifest.layers[1].layers[0].sparkle).toBe('child')
+  const less = save(picture.layers.filter((l) => l !== child)).manifest
+  expect(less.layers[1].sparkle).toBe('group')
+  expect(JSON.stringify(less)).not.toContain('"child"')
+  // of a newer version's file a copy holds what this version knows
+  const newer = edited((m) => Object.assign(m, { minor: 1, sparkle: 1 }))
+  const copy = carried(packGladImage(entriesOf(stack())), packGladImage(newer))
+  expect(dec(unpackGladImage(copy).get('image.json')!)).not.toContain('sparkle')
 })
 
 it('a folder of a newer version owns nothing, so no save writes over or removes its files', async () => {
