@@ -468,7 +468,10 @@ describe('saving through the shell', () => {
 
   it('a save the editor called off, its reason already shown, ends as cancelled', async () => {
     const { bridge } = await mount({ fails: null })
-    await expect(bridge.save()).rejects.toMatchObject({ name: 'AbortError' })
+    await expect(bridge.save()).rejects.toMatchObject({
+      name: 'AbortError',
+      message: expect.stringMatching(/./),
+    })
     bridge.dispose()
   })
 
