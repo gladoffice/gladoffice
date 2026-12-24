@@ -31,6 +31,9 @@ const NAMES: [name: string, id3: string, wav?: string][] = [
 const EXPORTED =
   /^(?:ALBUMARTIST|TRACKNUMBER|TRACKTOTAL|DISCNUMBER|DISCTOTAL|GENRE|YEAR|COPYRIGHT|TLAN)$/i
 const BLOCKS: Record<number, string> = { 2: 'APPLICATION', 5: 'CUESHEET', 6: 'PICTURE' }
+/** a FLAC's blocks that no other kind of file takes, by name */
+export const blockNames = (source: Uint8Array) =>
+  flacCarried(source).map((block) => BLOCKS[block.type]!)
 
 /** the name and text of a tag as the reader kept it; undefined for one that is no text */
 function textOf(kind: string, id: string, item: Uint8Array): [string, string] | undefined {
@@ -67,7 +70,7 @@ export function projectTags(source: Uint8Array): { tags?: TextTags; left: string
     if (all.length > LIMITS.tagText || tags.size >= LIMITS.tags) left.push(id)
     else if (all) tags.set(name, all)
   }
-  left.push(...flacCarried(source).map((block) => BLOCKS[block.type]!))
+  left.push(...blockNames(source))
   return { ...(tags.size ? { tags: Object.fromEntries(tags) } : {}), left: [...new Set(left)] }
 }
 

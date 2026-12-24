@@ -2,6 +2,7 @@
 // The text tags a project keeps beside `meta` (docs/format/gladaudio.md, The project's other tags).
 import { describe, expect, it } from 'vitest'
 import { chapterComments, id3Frame } from '../src/chapters'
+import { muxOpus } from '../src/encoders/ogg-mux'
 import { encodeFlacFile } from '../src/flac'
 import { decodeProject, projectBytes, readProject, writeProject } from '../src/project'
 import { parseProjectJson } from '../src/project-json'
@@ -77,6 +78,31 @@ describe("a project's other tags", () => {
     // a sound file's own tags are carried as they are, and a project's do not come beside them
     const own = writeSoundInfo(mp3, {}, { toSource: false, source, tags: { GENRE: 'Rock' } })
     expect(projectTags(own.bytes).tags).toEqual(TAGS)
+  })
+
+  it('a file with another kind of tags gets the tags that say what the piece is by name; a cover it does not take is named', () => {
+    const into = (bytes: Uint8Array, from: Uint8Array) => {
+      const { dropped, ...out } = writeSoundInfo(bytes, {}, { toSource: false, source: from })
+      return [dropped, projectTags(out.bytes).tags]
+    }
+    const { TRACKNUMBER, GENRE, ALBUMARTIST } = TAGS
+    const piece = { TRACKNUMBER, GENRE, ALBUMARTIST }
+    expect(into(flac, source)).toEqual([[...NAMED, 'TOFN', 'MOOD'], piece])
+    const wavNamed = [...NAMED, 'ALBUMARTIST', 'TOFN', 'MOOD']
+    expect(into(wav, source)).toEqual([wavNamed, { TRACKNUMBER, GENRE }])
+    const covered = withTags(
+      flac,
+      {},
+      {
+        items: [commentItem('GENRE', 'Jazz')],
+        blocks: [{ type: 6, body: new Uint8Array(32) }],
+      },
+    )
+    expect(into(mp3, covered)).toEqual([['PICTURE'], { GENRE: 'Jazz' }])
+    // Ogg has the same kind of comments, and no such block
+    const opus = muxOpus([{ data: new Uint8Array(3), samples: 960 }], 312, 900, 1)
+    expect(into(opus, covered)).toEqual([['PICTURE'], { GENRE: 'Jazz' }])
+    expect(writeSoundInfo(flac, {}, { toSource: false, source: covered }).dropped).toEqual([])
   })
 
   it('the tags of a FLAC and a WAV read by the same names; a chapter is a label and no tag', () => {

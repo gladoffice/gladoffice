@@ -24,7 +24,7 @@ import {
   tagLoss,
   type Field,
 } from './tags-file'
-import { writtenTags, type TextTags } from './text-tags'
+import { blockNames, projectTags, writtenTags, type TextTags } from './text-tags'
 
 /** an Info write refused: nothing is written; `message` says why */
 export class InfoNotWritten extends Error {}
@@ -210,7 +210,7 @@ export interface HowWritten {
  * InfoNotWritten names them before anything is written. `source`: the opened file the sound
  * came from; a FLAC written from a FLAC carries its pictures (cover art), cue sheet and
  * application blocks, a WAV from a WAV its own chunks, and a file with the source's kind of tags its tags we do not
- * map, byte for byte; a WAV or a FLAC keeps the channel layout. The tags not carried or not read
+ * map, byte for byte (any other file its text tags, by name); a WAV or a FLAC keeps the channel layout. The tags not carried or not read
  * are named in `dropped`, and what a lossy format's mix leaves out of `from`. `held`: the Info the file written holds, what a document records as saved.
  */
 export function writeSoundInfo(
@@ -220,18 +220,18 @@ export function writeSoundInfo(
 ): { bytes: Uint8Array; dropped: string[]; held: ProjectMeta } {
   const kind = soundKind(bytes)
   const { kept, dropped } = fitFields(meta, kind)
-  // the source's tags we do not map go into a file with the same kind of tags as they are;
-  // any other file names them (One save rule)
+  // the source's tags we do not map go into a file with the same kind of tags as they are, into
+  // any other by name, as a project's do; what does not fit is named (One save rule)
   const read = source ? readSoundTags(source) : undefined
   const same = kind && kind !== 'm4a' && read?.kept?.kind === TAG_KIND[kind]
   const items = same ? [...read.kept!.items] : []
   let chunks = same ? read.kept!.chunks : []
-  if (read?.kept) dropped.push(...read.lost, ...(same ? [] : read.kept.ids))
-  else if (read) dropped.push(`any tags of the original (${read.unreadable})`)
-  else if (tags && kind) {
-    const written = writtenTags(tags, kind)
+  if (same) dropped.push(...read.lost!, ...(kind === 'flac' ? [] : blockNames(source!)))
+  else {
+    const named = source ? projectTags(source) : { tags, left: [] }
+    const written = writtenTags(named.tags ?? {}, kind ?? '')
     items.push(...written.items)
-    dropped.push(...written.left)
+    dropped.push(...named.left, ...written.left)
   }
   // a lossy file saved into itself was mixed down when it was made
   if (from && !toSource && kind && !LOSSLESS.includes(kind)) {
@@ -258,7 +258,8 @@ export function writeSoundInfo(
     else if (kind === 'flac' || kind === 'ogg') items.push(...chapterComments(marked))
     else if (kind !== 'wav' && marked.labels.length) dropped.push('labels')
     const unkept = kind === 'mp3' ? left : chapters.flatMap((c) => c.more ?? [])
-    dropped.push(...new Set(unkept.map((frame) => `CHAP ${ascii(frame, 0)}`)))
+    const names = new Set(unkept.map((frame) => `CHAP ${ascii(frame, 0)}`))
+    dropped.push(...[...names].filter((name) => !dropped.includes(name)))
   }
   let blocks = source && kind === 'flac' ? flacCarried(source) : []
   if (
