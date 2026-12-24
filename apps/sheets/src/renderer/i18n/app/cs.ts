@@ -300,8 +300,6 @@ export const cs = {
   appSaveErrPivotSourceShift:
     'Kontingenční tabulka čte data z listu, ve kterém byly vloženy nebo odstraněny řádky či sloupce — to nelze uložit. Vraťte tyto změny zpět a poté uložte.',
   appSaveSerializeFailed: 'Sešit nelze uložit; vaše úpravy zůstávají v otevřeném dokumentu',
-  appDeleteSpanFormulas:
-    'Některý vzorec odkazuje pouze na odstraňované řádky/sloupce — nejprve ho upravte nebo odeberte.',
   appIconSetUnsupported:
     'Tuto kombinaci ikon nelze uložit do xlsx — zvolte prosím jinou sadu ikon.',
   appNeedFullLoadSort:
@@ -325,6 +323,10 @@ export const cs = {
     'Úprava ověření dat vyžaduje nejprve úplné indexování tohoto listu — zkuste to za chvíli znovu.',
   appPivotSheetNoDuplicate:
     'Tento list obsahuje kontingenční tabulku — jeho duplikování zatím není podporováno.',
+  appDuplicateObjects:
+    'Tento list obsahuje průřezy, ovládací prvky formuláře, vložené objekty nebo tabulku načtenou z dotazu — jeho duplikování zatím není podporováno.',
+  appDuplicateVisuals:
+    'Kopie zobrazí své grafy, obrázky a obrazce po uložení a opětovném otevření sešitu, a to v podobě, v jaké jsou nyní v souboru.',
   appDuplicateScopedNames:
     'Tento list má definované názvy s oborem listu — jeho duplikování zatím není podporováno.',
   appMoveRowsColsUnsaved:
@@ -332,6 +334,10 @@ export const cs = {
   appNoWorkbookOpen: 'Není otevřen žádný sešit.',
   appDvListOptions: 'Seznam: {items}',
   appDvListFromRange: 'Seznam (z oblasti {range})',
+  appDvListTooLong:
+    'Možnosti mají dohromady více než {max} znaků a takový soubor Excel neotevře. Zapište je do buněk a vyberte tuto oblast.',
+  appDvMessageTooLong:
+    'Zpráva může mít nejvýše {max} znaků, stejně jako v Excelu. Zbytek se nezachová.',
   appRuleBrokenRef: 'Neplatný odkaz (#REF!) — toto pravidlo se nikdy nemůže uplatnit',
   appApplyTxFailed: 'Transakci nelze použít.',
   appPreviewOtherWorkbook: 'Náhled patřil jinému sešitu — vytvořte nový.',
@@ -588,6 +594,8 @@ export const cs = {
   appSavingEdits: 'Ukládání úprav: {count}…',
   appSaved: 'Uloženo.',
   appSavingAs: 'Ukládání jako {format}…',
+  appThreadsBecameNotes:
+    'Upravená vlákna komentářů byla uložena jako poznámky, bez dat a značky „vyřešeno“: {count}',
   appSaveFailed: 'Sešit nelze uložit.',
   appCfRuleUnsaveable:
     'Toto pravidlo podmíněného formátování nelze uložit do xlsx — přepněte na jiný typ pravidla.',

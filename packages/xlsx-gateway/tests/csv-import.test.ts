@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
+  csvGridShape,
+  csvRows,
   decodeCsvBuffer,
   isNumericCell,
   MAX_CSV_COLS,
@@ -50,6 +52,14 @@ describe('parseCsv with explicit delimiters', () => {
     expect(parseCsv('"a""b",c', ',')).toEqual([['a"b', 'c']])
   })
 
+  it('keeps an explicitly quoted empty field as one empty cell', () => {
+    // `""` is a real A1 in Excel; a bare blank line is still a dropped row
+    expect(parseCsv('""', ',')).toEqual([['']])
+    expect(parseCsv('""\n', ',')).toEqual([['']])
+    expect(parseCsv('\n', ',')).toEqual([])
+    expect(csvGridShape('"",x', ',')).toEqual({ rows: 1, columns: 2 })
+  })
+
   it('keeps line breaks inside quoted fields', () => {
     expect(parseCsv('"a\nb",c\n1,2', ',')).toEqual([
       ['a\nb', 'c'],
@@ -90,6 +100,22 @@ describe('sniffDelimiter', () => {
     expect(sniffDelimiter('a;b;c\n1;2;3')).toBe(';')
     expect(sniffDelimiter('a\tb\tc\n1\t2\t3')).toBe('\t')
     expect(sniffDelimiter('plain text without delimiters')).toBe(',')
+  })
+
+  it('counts complete records across quoted line breaks and ignores empty lines', () => {
+    const text = 'key,notes\r\n\r\n1,"one;two\r\nthree"\r\n2,a;b;c;d;e'
+    expect(sniffDelimiter(text)).toBe(',')
+    expect(parseCsv(text)[3]).toEqual(['2', 'a;b;c;d;e'])
+  })
+
+  it('keeps the frequency fallback for an ambiguous or uneven sample', () => {
+    expect(sniffDelimiter('a,b;c\n1,2;3')).toBe(',')
+    expect(sniffDelimiter('Title\na;b;c\n1;2;3')).toBe(';')
+  })
+
+  it('disregards the partial record at the sample limit', () => {
+    const csv = 'id,notes\n1,red;blue;green;yellow\n' + 'x'.repeat(65_536) + ',tail'
+    expect(sniffDelimiter(csv)).toBe(',')
   })
 
   it('ignores delimiters inside quoted fields', () => {
@@ -150,6 +176,23 @@ describe('decodeCsvBuffer', () => {
   it('decodes UTF-16LE without a BOM from the NUL pattern', () => {
     expect(decodeCsvBuffer(utf16leBytes('a,b'))).toBe('a,b')
   })
+
+  it('decodes BOM-less UTF-16 CJK-only text in either byte order', () => {
+    const text = Array(6)
+      .fill(
+        '\u59d3\u540d\u90e8\u95e8\u804c\u4f4d\u5de5\u53f7\u5907\u6ce8\u90ae\u7bb1\u7535\u8bdd\u5730',
+      )
+      .join('\n')
+    const le = utf16leBytes(text)
+    const be = new Uint8Array(le.length)
+    for (let i = 0; i < le.length; i += 2) {
+      be[i] = le[i + 1]!
+      be[i + 1] = le[i]!
+    }
+    expect(decodeCsvBuffer(le)).toBe(text)
+    expect(decodeCsvBuffer(be)).toBe(text)
+    expect(decodeCsvBuffer(le, 'gb18030')).toBe(text)
+  })
 })
 
 describe('parseCsv row/col caps', () => {
@@ -203,5 +246,32 @@ describe('isNumericCell', () => {
     expect(isNumericCell('12a')).toBe(false)
     expect(isNumericCell('1,000')).toBe(false)
     expect(isNumericCell(' 123')).toBe(false)
+  })
+})
+
+describe('csvRows', () => {
+  it('yields the same rows as the whole-grid parse', () => {
+    const csv = 'name,note\n"Doe, John","says ""hi"""\nAlice,"line one\nline two"\n'
+    expect([...csvRows(csv, ',')]).toEqual(parseCsv(csv, ','))
+  })
+
+  it('drops the empty rows a trailing newline leaves behind', () => {
+    expect([...csvRows('a,b\n\n', ',')]).toEqual([['a', 'b']])
+    expect([...csvRows('a,b\n\n\nc\n', ',')]).toEqual([['a', 'b'], [''], [''], ['c']])
+    expect([...csvRows('a,b\n\nc', ',')]).toEqual([['a', 'b'], [''], ['c']])
+  })
+
+  it('enforces the row and column caps while it streams', () => {
+    expect(() => [...csvRows('a\n'.repeat(MAX_CSV_ROWS + 1), ',')]).toThrow(/too many rows/)
+    expect(() => [...csvRows('a,'.repeat(MAX_CSV_COLS) + 'b', ',')]).toThrow(/too many columns/)
+  })
+})
+
+describe('csvGridShape', () => {
+  it('reports the rows and the columns that carry a value', () => {
+    expect(csvGridShape('a,b,c\n1,2,3\n', ',')).toEqual({ rows: 2, columns: 3 })
+    // a trailing empty cell does not make the sheet wider
+    expect(csvGridShape('a,b,\n1,2,\n', ',')).toEqual({ rows: 2, columns: 2 })
+    expect(csvGridShape('', ',')).toEqual({ rows: 0, columns: 1 })
   })
 })

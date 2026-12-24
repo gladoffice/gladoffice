@@ -7,7 +7,7 @@ import path from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { workbookMetadata } from '../src/web/bridge'
-import { SAVE_OPERATIONS } from '@gladoffice/xlsx-gateway/gateway/formula-results'
+import { SAVE_OPERATIONS } from '@gladoffice/xlsx-gateway/glad/formula-results'
 import {
   changesValues,
   REQUEST_OPERATIONS,

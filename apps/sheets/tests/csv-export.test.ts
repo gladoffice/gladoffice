@@ -3,7 +3,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { handleRibbonCommand } from '../src/renderer/ribbon-actions'
 
-import { csvDelimiter, parseCsv } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import { csvDelimiter, parseCsv } from '@gladoffice/xlsx-gateway/glad/csv-import'
 import { csvField, regionCsvDelimiter } from '@gladoffice/sheets-core/csv-field'
 import { useRegionFormats } from '@gladoffice/sheets-core/region-formats'
 import {

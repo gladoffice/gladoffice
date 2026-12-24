@@ -90,8 +90,8 @@ vi.mock('@gladoffice/xlsx-wasm', () => ({
     dispose() {}
   },
 }))
-vi.mock('@gladoffice/xlsx-gateway/gateway/csv-import', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@gladoffice/xlsx-gateway/gateway/csv-import')>()),
+vi.mock('@gladoffice/xlsx-gateway/glad/csv-import', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@gladoffice/xlsx-gateway/glad/csv-import')>()),
   blankXlsxBuffer: async () => new Uint8Array([1]).buffer,
 }))
 vi.mock('../src/web/archive-source', () => ({

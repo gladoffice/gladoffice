@@ -46,6 +46,7 @@ export {
   univerDefinedNames,
   collectDefinedNamesState,
   collectNoteStates,
+  editedThreads,
 } from './univer-sync/names-notes'
 export {
   getScrollAnchor,

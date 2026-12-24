@@ -6,7 +6,7 @@ import {
   spillsDynamicArray,
   withFutureFunctionMarkers,
 } from '@gladoffice/xlsx-gateway/gateway/future-functions'
-import { dynamicArrayMetadata } from '@gladoffice/xlsx-gateway/gateway/dynamic-array-metadata'
+import { dynamicArrayMetadata } from '@gladoffice/xlsx-gateway/glad/dynamic-array-metadata'
 
 describe('withFutureFunctionMarkers', () => {
   it('prefixes future functions for storage', () => {
@@ -28,6 +28,14 @@ describe('withFutureFunctionMarkers', () => {
     expect(withFutureFunctionMarkers('minifs(A:A,A:A,">0")')).toBe('_xlfn.MINIFS(A:A,A:A,">0")')
     expect(withFutureFunctionMarkers('XLookup(1,A:A,B:B)')).toBe('_xlfn.XLOOKUP(1,A:A,B:B)')
     expect(withFutureFunctionMarkers('sum(A1:A3)')).toBe('sum(A1:A3)')
+  })
+
+  it('prefixes the Microsoft 365 regex and aggregation functions', () => {
+    expect(
+      withFutureFunctionMarkers('IF(REGEXTEST(A1,"^[0-9]+$"),REGEXREPLACE(A1,"0","o"),"")'),
+    ).toBe('IF(_xlfn.REGEXTEST(A1,"^[0-9]+$"),_xlfn.REGEXREPLACE(A1,"0","o"),"")')
+    expect(withFutureFunctionMarkers('PERCENTOF(B2:B3,B2:B9)')).toBe('_xlfn.PERCENTOF(B2:B3,B2:B9)')
+    expect(spillsDynamicArray('REGEXEXTRACT(A1,"[0-9]+",1)')).toBe(true)
   })
 
   it('restores the implicit-intersection and spill storage forms', () => {

@@ -14,7 +14,7 @@ import {
   handleApplyFormula,
   handleCreateNamesFromSelection,
 } from '../data-tools-actions'
-import { CELL_STYLE_PRESETS } from '@gladoffice/xlsx-gateway/domain/cell-styles'
+import { CELL_STYLE_PRESETS } from '@gladoffice/xlsx-gateway/glad/cell-styles'
 import { isSheetRemoved, recordPageSetup, journalSize } from '../edit-journal'
 import { formulaViewSheets, applyShowFormulasView } from '../formula-view'
 import { t, getLang, type StringKey } from '../i18n/locale'
