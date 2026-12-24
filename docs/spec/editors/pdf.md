@@ -115,23 +115,83 @@ count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`
     client (`worker-client.ts`) and its script are not in the opening: they load then, and
     the idle preload fetches them as a likely part (`likelyAfterOpen` in the PDF
     `kindBuild` entry, `apps/web/src/shell-registry.ts`); the client shares the `pdf-idle`
-    chunk with the font subsetter, PDF's other likely part (`apps/web/config/shared-helpers.ts`,
-    `pdfIdle`), so it is no request of its own. A worker that
+    chunk with the client of the worker that finishes saves (`apps/web/config/shared-helpers.ts`,
+    `pdfIdle`), and with nothing that another editor loads. A worker that
     fails, a copy that does not open, or an engine without workers leaves drawing and
     searching on the page thread. Closing the document stops the worker.
   - **Operations and recovery copies.** After an operation (and after undo or redo) the
     worker reopens the result and draws every visible page and thumbnail again, so that
     repaint no longer runs on the page thread. The recovery copy of a document with no
     edit-mode change in place hands over the stored bytes and serializes nothing (as
-    before); one with such changes serializes through the text editor on the page thread.
-    The operation itself (its working copy, its change, its `FPDF_SaveAsCopy`) and the
-    store's reopen of the result stay on the page thread: an operation is code that runs
-    on the page's engine (about 50 call sites, from page tools to form scripts and AI
-    tools), and its bytes can come only from the instance it changed. Moving them needs
-    operations described as data the worker can apply; not done (measured in Node on a
-    41 MB scanned PDF: open 126 ms, save 532 ms, reopen 30 ms; on 160 text pages: save
-    62 ms, reading the page sizes 60 to 80 ms).
-  - Acceptance: `the PDFium mirror renders, searches and rasterizes a copy opened from
+    before).
+  - **What a save costs** (2026-12-24). PDFium writes into a buffer of ours, block by block
+    (`write.ts`): its own file writer doubled in WASM memory that is never given back (1.9 GB
+    for a 300 MB file, now 0.6 GB). A save takes the document again of that memory, and about
+    three times its largest stream, which PDFium copies as it writes: 28 MB for 24 MB in 48
+    pictures, 92 MB for one picture of 24 MB (143 MB before). The clean-up reads only the text
+    around the streams (`compact.ts`), in Node and the CLI too.
+  - **Saves are finished in a worker** (2026-12-24). Only PDFium's write needs the page's
+    instance. What follows, our own additions and taking out what was deleted, is bytes and
+    plain data in, bytes out (`finish-save.ts`), and runs in a worker without PDFium for a Save, a
+    recovery copy, an edit-mode save and an operation of 512 KB or more
+    (`app/document/finishedSave.ts`). Apply redactions still finishes its save on the page. The
+    bytes are moved, so at 300 MB the worker holds what PDFium wrote and the result, and the page
+    no further copy.
+    - The document and its revision are read in one step; an edit made while the worker
+      finishes is a later revision, and an operation or undo it overtakes gives way to it.
+    - **One after the other** (`app/document/turns.ts`): an operation now lasts many tasks, so
+      other requests arrive while it is open. An operation, an undo or a redo holds the document
+      until it is through. A Save asked for meanwhile waits and has its result, however long that
+      takes (it tells the shell that it is waiting); an undo or redo
+      waits for another one; everything else that needs the document (a second operation, print,
+      export, an assistant's operation) is refused as busy, under the overlay. A recovery copy
+      does not wait: it is the document before the operation, whose change is a later revision.
+      A Save asked for first is written without the operation, which stays unsaved. Bytes that no
+      operation made (those of a finished save, which the document is opened from again, and edit
+      mode's repairs) go in only when no operation, print or export is open, and never when the
+      document has changed since; they hold the document too while they are opened, which is one
+      task in the browser. Closing the tab asks while the overlay shows, as before.
+    - **Typed text is never refused.** The overlay leaves the focus where it is, so a form
+      field, a text box, a note, a reply, a property or a bookmark's name can be left while the
+      document is busy. Its text waits for its turn, one after the other, and a Save asked for
+      after it has it. It goes to the field or mark it was typed for, on whichever page that is by
+      then, and nowhere when that is deleted or another file is open.
+    - A worker that fails, cannot start or gives no answer for 60 s, its loading included (a
+      browser short of memory can end one without a word), leaves the clean-up to the page, from
+      a new write: it is never skipped. After one that gave no answer, the page finishes the later
+      saves of the session at once. When the page cannot do it either, as it is short of memory,
+      the save fails with its message, before anything is written: the file on disk is as it was
+      and the tab stays unsaved.
+    - Recovery copies have a worker of their own, so a Save never waits behind one, and
+      `stopRecoveryCopy` ends the one being made.
+    - An undo that also keeps edits undone in edit mode writes those on the page.
+  - **What stays on the page:** an operation is code that runs on the page's engine, so its
+    working copy, its change, PDFium's write and the store's reopen are there. Thread time for
+    Rotate, measured in Node on a machine at load 35, before and after: a 50 MB scan 0.9 s and
+    0.3 s; 2,000 pages of text 0.7 s and 0.4 s; the same tagged 1.8 s and 0.5 s; a 300 MB scan
+    6.9 s and 1.0 s.
+  - Acceptance: `a save takes the document again of PDFium memory, and a few times its largest
+stream`, `an object is read whole wherever the text read at first ends`
+    (`tests/engine/write.test.ts`); `a save finished in a worker has the bytes of one finished on the
+page, and is moved there`, `a worker that dies leaves the clean-up to the page, never out`, `a
+worker that never answers is given a minute, and later saves stay on the page`, `a clean-up short of
+memory is an error, never the bytes with what was deleted`, `a save that the page cannot finish
+either fails, and hands over nothing`, `a Save pressed while a page is deleted waits for that and is
+without the page`, `a page deleted while a Save is finished or written stays deleted, and unsaved`,
+    `a save being taken over holds the document: a deletion is refused, an Undo and a Save wait`, `a
+save is taken over once the operation, print or export that was running is
+through`, `random saves, undos, edits and closings during an operation lose nothing and save what
+was there`, `a page deleted from a file protected in the same
+session is in no object of the save`, `a Save does not wait behind a recovery copy, which stops
+when it is told to`, `an edit made while an undo waits for its worker is kept, and the undo gives
+way`, `random edits, saves, undos, edits during a save and dead workers save what was there`
+    (`tests/app/finish-off-page.test.ts`); `text left in a field, a text box, a reply or a field
+property during an operation is kept, and saved`, `text left while pages are deleted goes where its
+field or mark went, never into another`, `text left during a print or an operation that is given up
+is kept`, `text left as another file is opened goes nowhere`, `a bookmark renamed during an
+operation has its new name` (`tests/app/typed-while-busy.test.ts`); `PDF: an edit made while a save is finished is a later
+revision, and the save still holds` (`tests/app/pdf-host-lifecycle.test.ts`).
+  - Acceptance of the copy that is drawn: `the PDFium mirror renders, searches and rasterizes a copy opened from
 bytes` (`tests/engine/pdfium-mirror.test.ts`); `PDF pages are drawn on the page thread
 until the worker starts, then in the worker`, `a page changed in place is drawn on the
 page thread until the next installed document`, `a new document reopens the worker's
@@ -206,14 +266,26 @@ field`, `apps/pdf/tests/engine/formScripts.test.ts`). A
     this. When the form has it, all its text, drop-down and list fields are drawn as such a
     reader would, once, and the saved file no longer asks for it; an incremental save writes
     that as part of its new revision, so signatures stay valid.
-    Open: an amount a format script wrote (`$1,234.50`) then shows as its bare value (`1234.5`),
-    as PDFium shows it in any such form.
+    PDFium draws the bare value of a field with a format script (`1234.5`), already when it
+    opens such a form. In this one redraw a field whose whole format script is
+    `AFNumber_Format(…)` or `AFPercent_Format(…)` shows its number as that format does
+    (`$1,234.50`), read from the call's arguments without running it (`formattedNumber`); the
+    stored value stays. A negative amount in red shows a minus, in black.
+    The field's length limit counts what is typed and does not cut the formatted number (`the length
+limit of a field does not cut its formatted number`); a comb with too few cells, and a field
+    that inherits its limit, show the bare value instead of a cut one. Bare as before: any
+    other script, a value that is no plain number, and with a decimal comma a value such as
+    `1.500`, which may be either amount (`a form whose fields are all drawn again keeps the
+number format of the others`, `apps/pdf/tests/engine/form-text.test.ts`; `filling a name in
+another script keeps the number format of the amount beside it`, `e2e/web/pdf-forms.spec.ts`).
+    PDFium draws every field of such a form anew when the page loads, so Flatten still bakes
+    the bare value in; in a form without the entry Flatten keeps the file's own drawing.
   - A typed character that no font has refuses the change with the message that names the font
     problem (the CLI and MCP name the characters); text the file already had shows `?` for it.
   - A font that cannot be downloaded refuses the change with the connection message. The field
     is not left empty.
-  - Open: a field whose `/DA` names a font the form does not define stays empty in every script,
-    Latin too, because PDFium draws no text in it.
+  - In a form without font resources PDFium draws no text in a field; its font then becomes
+    Helvetica, in the size and colour it had.
   - Acceptance (`apps/pdf/tests/engine/form-text.test.ts`): `a Japanese value shows in a text
 field` (and Polish and Cyrillic, Arabic, Hebrew, Thai, Korean), `joined letters take their
 shapes and right-to-left text runs from the right`, `long text wraps in a multi-line field,
@@ -222,7 +294,7 @@ and an automatic size fits the box`, `alignment and comb cells are those of the 
 script`, `a syllable typed as separate Korean letters shows whole`, `a field whose own font is a
 subset shows the characters outside it`, `a form that has readers draw its fields again keeps
 the text drawn here`, `a field carries its own characters only, not those of the fields before
-it`, `a character no font has is refused by name, and shows as ? when the file already
+it`, `a field whose font the form does not define shows its text in any script`, `a character no font has is refused by name, and shows as ? when the file already
 had it`, `without a connection the fill fails with a message, not with an empty field`.
 - **Acceptance:**
   - `pdf opens, annotates, edits text and saves`
@@ -302,6 +374,32 @@ gone`; (`apps/pdf/tests/app/runDocumentOp.test.ts`): `a deleted page takes its f
 the file, and Undo brings them back`; (`metadata.test.ts`): `keeps the Info set on a PDF that had
 none`.
 
+### A save keeps nothing that was deleted (audit, 2026-12-24)
+
+Every full save, of the document (`PdfDocument.save`) and of the text editor (`PdfiumSave`), ends in one
+rewrite (`withoutDeleted`, `scrub.ts`) that keeps only the objects the file still refers to: PDFium also writes
+the ones it made or replaced in the session, such as the drawing of a line deleted after an earlier save. The
+rewrite also takes out what still refers to deleted content:
+
+- **A deleted note** goes with its pop-up window (Acrobat writes one for each note), whose `/Parent` would keep it.
+- **A changed note** has its formatted copy of the text (`/RC`, which Acrobat writes and shows) written anew from the new words, and
+  its drawing made again (review, 2026-12-24).
+- **A deleted page or picture**: the `/Alt`, `/ActualText`, `/E` and `/T` of its structure elements, and
+  what shared resources name and nothing draws (`dropUndrawn`, below).
+- **A page edited in the text editor**: its thumbnail and `/PieceInfo` (a program's private copy of the page), and the `/ActualText`, `/E` and `/T` of its elements,
+  which repeat the old text. `/Alt` stays with every picture that is still there.
+- **A changed title, author, subject, keywords or creator**: that entry of the document's XMP, which Acrobat
+  shows. The XMP's other entries stay. An XMP that cannot be read (compressed, UTF-16, or in a protected PDF,
+  whose XMP PDFium does not decrypt) goes whole.
+
+A signed PDF is saved as a new revision, so its earlier revision keeps everything. A save whose structure
+the rewrite cannot read stays as PDFium wrote it; a redaction fails instead. The rewrite adds about 1.5 seconds for
+5,000 pages with 35,000 objects, and under 0.5 seconds for a 40 MB scan.
+Extract and Combine read the fields they copy before the rewrite (`readForCopy`), as they find a page's
+annotations by their place.
+**Tests** (`apps/pdf/tests/app/deleted-content.test.ts`; `tests/engine/pages-merge-forms.test.ts`: `a page that lists
+the pop-up of a deleted note before its fields`).
+
 ### What redaction and Remove metadata take out (review, 2026-12-16)
 
 A privacy command's result must not hold what the user asked to remove, in any copy the
@@ -312,48 +410,121 @@ command line (pdf-agent.md).
   objects (`PdfDocument.save`, `compact.ts`), and that save also removes, on every page a
   redaction touched (including a page that held only a removed annotation, such as another
   widget of a removed field): the page's embedded thumbnail (`/Thumb`), and the `/Alt`,
-  `/ActualText` and `/E` of every structure element tied to that page (its own `/Pg`, else
+  `/ActualText`, `/E` and `/T` of every structure element tied to that page (its own `/Pg`, else
   the one it inherits, or a marked-content or object reference on the page, at any depth).
+  The marked pages' `/PieceInfo` (a program's private copy of the page) goes with the thumbnail.
   Any applied redaction drops the form's XFA data (`/AcroForm /XFA`, with the catalog's
   `/NeedsRendering`), so a hybrid form keeps only its AcroForm fields, which redaction
   cleans. A command-line batch continues from that save after each redaction op, so a later
   op that copies a page takes no thumbnail or alternate text along.
-- **Elsewhere**: a redaction removes nothing from the bookmarks, the document properties
-  (title, author, subject, keywords and custom ones), the attached files or other text on the
-  pages, but says where the redacted text still stands (`findTextPlaces`): bookmarks,
-  properties, attachments and the pages by number, never the text itself. The app says it in
-  the toast after Apply, the assistant in the tool's answer, the command line and MCP once for
+  **In place only what is surely removable; else the page becomes a picture** (`removable.ts`, decision
+  2026-12-24, after three reviews each found a kind of content that stayed without a word). A mark is applied
+  in place, by PDFium, only when all it touches is text and paths that the page itself draws, with fonts other than Type 3
+  and graphic states of plain values. That is an allowlist: everything else (a picture, a stencil or
+  inline picture, a form at any depth, a pattern, a soft mask, a shading, a Type 3 glyph, whatever is not on the list) turns
+  the page into a picture. What is touched is known for certain: the objects that no mark touches are switched off, the
+  page is written, and its resources then name just what the touched ones draw with. After applying, no letter may be left under
+  a mark, and no path or clipping path may have a point there, or a curve whose handles' box reaches it (the top of a bar in a chart is a value);
+  otherwise the page becomes a picture too. A straight line that crosses a whole mark may stay: it tells no more
+  than its ends outside. A page with text used as a clip becomes a picture as well, as PDFium writes a page anew
+  without that clip.
+  - **A page as a picture holds nothing of the old drawing**: the black boxes are laid over the marks, the page is drawn (200 dpi, 300
+    where it has a sharper picture, at most 32 million pixels), every object is taken off it, and the picture is laid over the
+    crop box, turned back by the page's rotation. A page that JPEG or JPEG 2000 pictures fill for more than half, a scan or a photo, is
+    stored as a JPEG again (quality 85; the app's own encoder, on the command line the local browser's), which is about its old size;
+    every other page, and every page where no browser can make a JPEG, is stored without loss. Pictures that would come to
+    more than 500 MB, which no save can hold, are refused, after ten pages when those tell it, and nothing is changed. The words outside the marks go over it as new invisible text, as OCR writes
+    it, so the page can still be searched and copied from. Only a letter whose own place is known and outside every mark goes
+    there: letters are read from the drawing (`readLetters`), never from an `/ActualText`, as PDFium puts all the words of one where the
+    first text it stands for is (review, 2026-12-24). Text on hidden layers counts as text; the layers' drawings
+    go. Links, fields and notes that no mark touches stay.
+  - **A form field or note goes whole** when a mark touches it, or when it holds the marked words as whole words, on any page
+    (redacting "5" leaves the field "1500.00" and a note on "paragraph 15"; in Chinese, Japanese, Korean, Thai, Lao, Khmer and
+    Burmese, where spaces do not end every word, anywhere in the text), with its replies and its window. Every one that goes is
+    named, a field by its name, a note by its page: in the toast, the assistant's answer and the warning `redacted_fields_and_notes`
+    (review, 2026-12-24). A name that holds the marked words is given as its page.
+  - **The person is told which pages became pictures, and why**: the toast after Apply, the assistant's answer, and the
+    command line's and MCP's warning `redacted_page_became_picture`.
+  - **No other page changes**: a page's own text and paths are in its own contents, which PDFium writes anew; what pages can
+    share (pictures, forms, patterns, tables of resources) is never written.
+  - **Nothing that only the redacted parts used stays**: the save takes out of every table of resources (`/XObject`, `/Font`,
+    `/Pattern`, `/ExtGState`, `/Shading`, `/Properties`) the names that no drawing of a page, form, pattern or Type 3 font says (`dropUndrawn`, `scrub.ts`), as pages may
+    share one table (FPDI and other tools that merge PDFs write that), and then what nothing refers to. A drawing that cannot be
+    read counts as drawing all its resources name. A logo that page 2 draws too stays there, and in the file.
+  - Not covered: the outlines and the letter table of an embedded font stay while other text uses the font, so a letter that only
+    the redacted words used can still be found there, though not the words. The help says so (apps/pdf, "Is redaction safe?").
+- **Elsewhere**: a redaction removes nothing outside the drawn content of the page but says
+  where the redacted text still stands (`findTextPlaces`): bookmarks, document properties,
+  attachments and the pages by number, never the text itself. **Every string and stream of the
+  file is searched for certain, or its place is named as not searched, but for the list "Neither searched nor named".** One walk visits every
+  object; an object belongs to the page that reaches it first (its annotations, fields, links,
+  layers, a page's alternative texts), else to the bookmarks (outline, named destinations),
+  the attachments, or the properties (Info, XMP of every object, scripts, page labels and
+  whatever else the document holds).
+  - Read: strings (PDFDocEncoding, UTF-16, UTF-8; an address also with its escapes decoded; rich
+    text also without its tags), names of destinations and button states, XMP that is
+    well-formed XML in UTF-8 or marked UTF-16, attached `.txt`, `.csv` and `.tsv` files in those
+    encodings, the text PDFium reads on each page, and in each form and pattern by itself: the
+    drawing of a field, a stamp or a signature, whatever its value says. A field on no page counts as a property.
+    Resources that pages share belong to the first of them, but a form in them is named only for words
+    that no page's own text has, so a page is not named for what only another one draws.
+  - Named as not searched: attached files of any other kind (by name, with `…` for redacted
+    words) and those that are not surely text; XMP that cannot be read, as in a protected
+    PDF, whose XMP PDFium does not decrypt; a JPEG or JPEG 2000 whose own bytes hold Exif, XMP, IPTC
+    or a comment; every other stream (a script or a field value
+    kept as a stream, a program's private data, sound, 3D). A place that is already named as holding the text is not
+    named again. When the file's structure cannot be read, every place is named.
+  - Neither searched nor named: two things that only a drawing's instructions say, **the
+    alternative text (`/Alt`) of marked content** and **text drawn under another replacement
+    text (`/ActualText`)**, for which PDFium gives the replacement; text in a font without a map to
+    letters; and what holds no words: fonts, colour spaces, functions, dates, ids, language and
+    appearance settings.
+  - Bounds: one text is held at a time, all terms are looked for in one pass over it, and one search decodes at
+    most 16 MB; a stream past that is named.
+
+  The app says it in the toast after Apply, the assistant in the tool's answer, the command line and MCP once for
   the finished batch as the warning `redacted_text_elsewhere`. It looks for each redacted run
-  of text from two characters on, whatever its case and spacing, and for a title or property of
+  of text from two characters on, whatever its case (ß is SS, İ is I), spacing, ligatures, kinds of
+  apostrophe and quotation mark, and hyphens, also one at the end of a line, and for a title or property (in XMP a Dublin Core value) of
   four characters or more that stands whole inside a longer redacted run. **No message does not
-  prove the text is gone**: a part of a redacted line that stands elsewhere among other words,
-  the XMP metadata, text inside an attached Word file or PDF (an attached file is read as plain
-  UTF-8 text, up to 32 MB) and text in pictures are not found.
+  prove the text is gone** outside the redacted places: a part of a redacted line that stands elsewhere among other words
+  and text in pictures are not found.
+
 - **Areas** must overlap the page's visible area (its crop box, inherited from the page
   tree when the page has none, clipped to the media box: `visibleBox`, in native PDF
   points): an area of `pdf_redact_area` outside it is refused, not counted as applied.
   `pdf_pages_list` (and `pdf read`'s page sizes) give each page's crop box as `box`
   (`left`, `bottom`, `right`, `top`), the space areas are given in.
-- **Convert affected pages to images** draws each redacted page's content as one picture
-  placed over the crop box (its origin need not be 0,0); the page's other annotations
-  (comments, links, form fields that the redaction did not touch) stay as they were and are
-  not burned into the picture.
+- **Convert affected pages to images** makes a picture of every redacted page, whatever its marks touch, and without the
+  invisible text: the person who ticks it wants no text there (the page's other annotations stay, as above).
 - **Remove metadata** (`clearMetadata`, also Compress's Remove document metadata) clears
-  the Info dictionary but Producer and removes the XMP metadata stream (the catalog's
-  `/Metadata`), and the save is a full rewrite, so no earlier revision keeps the old Info.
+  the Info dictionary but Producer and removes every XMP metadata stream (of the
+  document, its pages and pictures; not XMP inside a JPEG's own bytes), and the save is a full rewrite, so no earlier revision keeps the old Info.
   On a signed PDF that rewrite makes the signatures invalid: Protect › Remove metadata asks
   first (a dialog saying so, Cancel or Remove metadata), and Compress shows the same warning
   under Remove document metadata while it is ticked; the assistant's and the command
   line's `pdf_metadata_remove`, and `pdf_compress` with `removeMetadata`, refuse a signed
-  source, as redaction does.
+  source, as redaction does there.
+- **Signed PDFs**: the assistant and the command line refuse to redact one. In the app Apply
+  redactions goes on: its dialog says that signatures become invalid, and the person decides.
 - **Tests** (`apps/pdf/tests/engine/redaction-scrub.test.ts`): `redaction drops the thumbnail
 and alternate text of a redacted page and keeps the others`, `redaction scrubs every page a
 removed field's widgets were on`, `a batch that redacts and then copies a page keeps no
 thumbnail of it`, `redaction drops hybrid XFA data`, `a redaction names every place that still
-holds the text`, `an attachment without a file does not stop a redaction`, `rasterizing keeps
+holds the text`, `a redaction names the plain XMP metadata that holds the text` (and the
+  compressed), `a redaction names the attached files it could not search`, `an attachment without a file does not stop a redaction`, `rasterizing keeps
 unrelated annotations and honours the crop box origin`, `an area outside the crop box is
 refused`, `remove metadata drops the XMP and rewrites a signed PDF so no revision keeps the
-old Info`, `remove metadata drops the XMP stream`; command line
+old Info`, `remove metadata drops the XMP streams of the
+document, its pages and pictures`; (`apps/pdf/tests/engine/text-places.test.ts`): a table of
+  every place and encoding, and `a word hidden in any place, encoding and object stream is found,
+or its place is named`; (`apps/pdf/tests/app/redaction-gone.test.ts`): `a redacted word is gone
+from the saved file, or its place is named`; (`apps/pdf/tests/app/redaction-remainder.test.ts`): `nothing under a mark
+is left, whatever it touches, and no other page changes`, for every kind of content, alone and in forms, shared and
+  not, protected and with an older revision; (`apps/pdf/tests/engine/redaction-shared.test.ts`): `a redaction
+changes nothing on another page`, for each thing pages can share; (`apps/pdf/tests/engine/redaction-picture.test.ts`): the
+  picture of a page (rotation, crop box, text, links); (`apps/pdf/tests/engine/redaction-letters.test.ts`): the words found under a mark
+  and those written on a picture; command line
   (`apps/pdf/tests/app/pdf-headless-redact.test.ts`): `pdf apply refuses metadata removal on a
 signed source`, `pdf apply refuses an area outside the visible page`; assistant
   (`apps/pdf/tests/app/pdf-agent-redaction-area.test.ts`): `PDF agent refuses metadata removal
@@ -416,8 +587,9 @@ Insert, Delete, Replace, Rotate and Reverse are off in a PDF whose permissions a
 it nor assembling its pages (that permission is for exactly these: turning, adding, deleting and
 moving pages; protection of revision 2 has no such permission); Crop, Page size, Header & footer,
 Bates numbering, Page numbers, Watermark and Background in one that forbids changing it, even where
-it allows assembling; Extract and Split in one that forbids copying. The assistant and the command
-line still ask for the change permission in all of these. Home's Insert, Rotate and Delete, the Pages
+it allows assembling; Extract and Split in one that forbids copying. The assistant, the command line
+and MCP follow the same rule (`assemble` in `PdfAgentPermissions`): an assemble-only PDF takes their
+page ops, `pdf_pages_resize` and `pdf_pages_crop` excepted. Home's Insert, Rotate and Delete, the Pages
 panel's menu (Insert blank page and Duplicate too), its "+" and dragging of thumbnails, Extract's
 "Delete the pages" option and command search follow the condition of assembling (`documentAllows`); files
 dropped between thumbnails there are refused with a message before any is converted (`PDF Insert
@@ -528,6 +700,7 @@ element took.
 - **Acceptance:**
   - `PDF add-files model mixes kinds, skips unsupported files and keeps the order` (unit)
   - `PDF add-files model reorders, removes and validates page ranges` (unit)
+  - `Create takes the open document as it is, without writing it again` (unit)
   - `PDF add-files model adds blank pages with their size` (unit)
   - `PDF add-files model resolves insert positions` (unit)
   - `PDF add-files build keeps the list order, ranges and blank pages in a new PDF` (unit)

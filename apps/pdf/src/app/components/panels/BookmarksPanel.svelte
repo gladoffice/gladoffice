@@ -16,6 +16,7 @@
   import Icon from '@gladoffice/ui/svelte/Icon.svelte';
   import { t } from '@/web-svelte/reactive';
   import { readBookmarks, type Bookmark } from '@/engine/pdfium/bookmarks';
+  import { commitTyped } from '@/app/document/turns';
   import { documentStore } from '@/app/stores/documentStore';
   import { viewStore } from '@/app/stores/viewStore';
   import { bookmarkActions } from '@/app/navigation/bookmark-actions';
@@ -102,12 +103,13 @@
 
   // the panel shows `next`, and moves the selection to `select`, only once the PDF holds it:
   // a refused write leaves the file's outline and the selection as they were
-  const commit = (next: Bookmark[], select: Path | null = selected) => {
-    void bookmarkActions.write(next).then((written) => {
-      if (!written) return;
+  const commit = async (next: Bookmark[], select: Path | null = selected) => {
+    const written = await bookmarkActions.write(next);
+    if (written) {
       list = next;
       selected = select;
-    });
+    }
+    return written;
   };
 
   const add = () => {
@@ -133,10 +135,14 @@
     commit(next, null);
   };
   const rename = (path: Path, title: string) => {
-    const next = clone(list);
-    const node = at(next, path);
-    if (node) node.title = title || node.title;
-    commit(next);
+    const before = at(list, path)?.title;
+    void commitTyped(async () => {
+      const next = clone(list);
+      const node = at(next, path);
+      if (!node || node.title !== before) return false;
+      node.title = title || node.title;
+      return commit(next);
+    });
   };
   const retarget = () => {
     if (!selected) return;
