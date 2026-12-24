@@ -8,6 +8,7 @@ import {
   defaultParams,
   eventPitches,
   sectionContexts,
+  loosePair,
   voiceEvents,
   voicesIn,
   type Bar,
@@ -872,9 +873,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
       for (const voice of voicesIn(events)) {
         const own = voiceEvents(events, voice)
         own.forEach((event, i) => {
-          if (!event.trem?.pair) return
-          const next = own.slice(i + 1).find((n) => !n.grace)
-          if (next && next.pitch !== null && !next.trem?.pair) return
+          if (!loosePair(own, i)) return
           delete event.trem
           report.push({ kind: 'dropped', what: 'two-note tremolo without its second note' })
         })

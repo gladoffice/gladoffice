@@ -9,6 +9,7 @@ import {
   barSteps,
   clone,
   durationTicks,
+  loosePair,
   rests,
   sectionContexts,
   timeVoice,
@@ -466,6 +467,24 @@ export function resizeDrums(doc: MusicDoc): void {
     for (const p of Object.values(section.patterns ?? {})) resize(p)
     for (const bar of section.bars) for (const p of Object.values(bar.patterns ?? {})) resize(p)
   }
+}
+
+/** Where each two-note tremolo that has no second note is, by its first note. */
+export function loosePairs(doc: MusicDoc): Map<NoteEvent, string> {
+  const out = new Map<NoteEvent, string>()
+  for (const section of doc.sections)
+    section.bars.forEach((bar, b) => {
+      for (const events of Object.values(bar.notes)) {
+        if (!events.some((e) => e.trem?.pair)) continue
+        for (const voice of voicesIn(events)) {
+          const own = voiceEvents(events, voice)
+          own.forEach((event, i) => {
+            if (loosePair(own, i)) out.set(event, `${section.name} bar ${b + 1} note ${i + 1}`)
+          })
+        }
+      }
+    })
+  return out
 }
 
 /** Every bar's length and time signature, by bar. */

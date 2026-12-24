@@ -127,6 +127,17 @@ describe('chart style fields', () => {
   })
 })
 
+it('adds a series to an Office chart of 1,500 categories, and turns it, with nothing cut', () => {
+  const data = sampleChart('line')
+  data.categories = Array.from({ length: 1500 }, (_, i) => `day ${i + 1}`)
+  data.series = [{ name: 'Price', values: data.categories.map((_, i) => i) }]
+  resizeChartData(data, 1500, 2)
+  expect(data.categories.at(-1)).toBe('day 1500')
+  expect(data.series.map((s) => s.values.length)).toEqual([1500, 1500])
+  switchRowColumn(data)
+  expect(data.series).toHaveLength(1500)
+})
+
 describe('switch row and column', () => {
   it('transposes the data; series colours go with the old series', () => {
     const data = sampleChart('column')

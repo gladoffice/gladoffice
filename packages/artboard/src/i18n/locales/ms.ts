@@ -1563,6 +1563,15 @@ export default {
   Calligraphy: 'Kaligrafi',
   Decorative: 'Hiasan',
   // ── export notices (docs/spec/fonts.md, Exports)
+  'This text is too long for a QR code': 'Teks ini terlalu panjang untuk kod QR',
+  'A chart holds at most 1,000 categories and 255 series':
+    'Satu carta memuatkan paling banyak 1,000 kategori dan 255 siri',
+  'Pages scaled to fit slides of 1 to 56 inches':
+    'Halaman diskalakan agar muat pada slaid bersaiz 1 hingga 56 inci',
+  'A PowerPoint chart holds at most 255 series':
+    'Satu carta PowerPoint memuatkan paling banyak 255 siri',
+  'Left out or reset, as the .glad format cannot hold them (values): {count}':
+    'Nilai yang ditinggalkan atau ditetapkan semula kerana format .glad tidak dapat memuatkannya: {count}',
   'Exported. Not embedded, so other devices may show another font: {fonts}':
     'Dieksport. Tidak dibenamkan, jadi peranti lain mungkin memaparkan fon lain: {fonts}',
   'Exported. Text in {fonts} is part of the page image, not selectable text':

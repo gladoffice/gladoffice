@@ -764,7 +764,7 @@ URLs a client passes for its files.
 ## Stability
 
 - **API version.** `api` is an integer, separate from the package version: 1 since
-  2026-11-19. It goes up with every breaking change to the tools, parameters, ops, fields,
+  2026-11-19, 2 since 2026-12-24. It goes up with every breaking change to the tools, parameters, ops, fields,
   error and issue codes or result shapes listed below.
 - **From Alpha on** (`1.0.0-alpha` and every later release) changes are additive and
   compatible (owner decision, 2026-11-27). A rename goes through an alias: the old name

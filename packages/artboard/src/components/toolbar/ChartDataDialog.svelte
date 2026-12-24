@@ -10,6 +10,7 @@
   import { readTypedNumber, typedNumberText } from '@gladoffice/platform/typed-number'
   import { comboLayout, isPie, resizeChartData } from '../../chart/data'
   import { categoryText, fillChartData, readCategory } from '../../chart/data-text'
+  import { chartHolds } from './chart-room'
   import { mayHoldTable } from '../../slides/paste-route'
   import { toast } from '../overlays.svelte'
   import ColorPickerPopover from '../pickers/ColorPickerPopover.svelte'
@@ -51,7 +52,9 @@
     draft.categories[i] = category ?? ''
     field.value = categoryText(draft, draft.categories[i])
   }
-  const resize = (rows: number, cols: number) => resizeChartData(draft, rows, cols)
+  const resize = (rows: number, cols: number) => {
+    if (chartHolds(draft, rows, cols)) resizeChartData(draft, rows, cols)
+  }
   const removeRow = (i: number) => {
     draft.categories.splice(i, 1)
     for (const s of draft.series) {
@@ -64,6 +67,8 @@
   const fillFrom = async (html: string, text: string) => {
     const { tableFromClipboard } = await import('../../slides/paste-table')
     const grid = tableFromClipboard(html, text)?.map((row) => row.map((c) => c.text))
+    const cols = Math.max(0, ...(grid ?? []).map((row) => row.length - 1))
+    if (grid && !chartHolds(draft, grid.length - 1, cols)) return
     const unread = grid ? fillChartData(draft, grid) : null
     if (unread === null) toast(t('No table on the clipboard'))
     else if (unread) sayUnread(unread)

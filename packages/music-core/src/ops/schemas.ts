@@ -390,10 +390,10 @@ export const OP_SCHEMAS = {
       partial: z
         .number()
         .int()
-        .min(1)
+        .min(3)
         .nullable()
         .optional()
-        .describe('ticks (192 a whole) this bar lasts instead: a pickup bar'),
+        .describe('ticks (192 a whole) this bar lasts instead, at least a 64th (3): a pickup bar'),
       tempo: z
         .number()
         .min(BPM_RANGE.min)
@@ -889,7 +889,7 @@ export const OP_SCHEMAS = {
         .min(1)
         .max(4000)
         .describe(
-          'one syllable per note: spaces end words, hyphens split a word ("Hel-lo my friend" fills 4 notes), "_" holds a syllable over one more note',
+          'one syllable per note: spaces end words, hyphens split a word ("Hel-lo my friend" fills 4 notes), "_" holds a syllable over one more note; a line of more than 40 characters without spaces is spread over the notes',
         ),
     })
     .describe('Write a phrase of lyrics over successive notes, skipping rests and tied notes'),
