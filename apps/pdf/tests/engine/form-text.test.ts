@@ -219,6 +219,37 @@ describe('text the font of a field lacks', { timeout: 60_000 }, () => {
     }
   });
 
+  it('the length limit of a field does not cut its formatted number', async () => {
+    const amount = (name: string, more: string) =>
+      widget(
+        '50 600 300 620',
+        `${name} /DA (/Helv 12 Tf 0 g) /V (12345) ${more} /AA << /F << /S /JavaScript /JS (AFNumber_Format\\(2, 0, 0, 0, "", true\\);) >> >>`,
+      );
+    const source = form(
+      [
+        textField('50 700 300 720'),
+        amount('/FT /Tx /T (A)', '/MaxLen 5'),
+        // a comb has a cell for each typed character
+        amount('/FT /Tx /T (B)', '/MaxLen 5 /Ff 16777216'),
+        // the limit of its parent, which PDFium does not tell
+        amount('/Parent 40 0 R', ''),
+      ],
+      '/NeedAppearances true',
+      '',
+      [{ num: 40, body: '<< /FT /Tx /T (C) /V (12345) /MaxLen 5 /Kids [33 0 R] >>' }],
+    );
+    const op = { op: 'pdf_fields_set', page: 1, fieldIndex: 1, name: 'F', value: '山田太郎' };
+    const result = await applyPdfOps(source, [op], { readFile: readFileSync });
+    if (!result.ok) throw new Error(JSON.stringify(result.failure));
+    const doc = await PdfDocument.open(result.bytes!);
+    const drawn = [2, 3, 4].map((index) =>
+      [...appearance(doc, 0, index).matchAll(/\((.*)\) Tj/g)].map((match) => match[1]).join(''),
+    );
+    expect(drawn).toEqual(['12,345.00', '12345', '12345']);
+    expect(readFields(doc, 0)[2]).toMatchObject({ value: '12345', maxLen: 5 });
+    doc.dispose();
+  });
+
   it('a form whose fields are all drawn again keeps the number format of the others', async () => {
     const amount = (name: string, value: string, script: string) =>
       widget(

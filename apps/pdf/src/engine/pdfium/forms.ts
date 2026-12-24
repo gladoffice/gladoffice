@@ -8,7 +8,7 @@ import { readAnnotRect, writeAnnotRect, type Rect } from './links';
 import { ANNOT, newAnnotName } from './annots';
 import { defaultAppearance } from './annot-fields';
 import type { Base14 } from './objects';
-import { appearanceOf, noteUndrawnText } from './undrawn-text';
+import { appearanceOf, drawnFully, noteUndrawnText } from './undrawn-text';
 import { formattedNumber } from '../forms/number-format';
 
 export const FIELD = {
@@ -473,16 +473,30 @@ function drawField(
   m.EPDFAnnot_GenerateFormFieldAP(annot);
   const field = readField(doc, annot, 0);
   const { type, flags, options = [], fontSize } = field;
-  const value = formatted
+  let value = formatted
     ? formattedNumber(field.value, fieldScript(doc, annot, AACTION.FORMAT))
     : field.value;
+  const comb = !!(flags & FIELD_FLAG.COMB);
+  // the limit counts what is typed, not what the format draws
+  const limit = value !== field.value && !comb ? field.maxLen : undefined;
   const note = { pageIndex, size: fontSize ?? 0, typed };
   const render = (target: number, text: string) => {
+    if (limit) m.EPDFAnnot_SetNumberValue(target, 'MaxLen', Math.max(limit, text.length));
     setValue(doc, target, text);
     m.EPDFAnnot_GenerateFormFieldAP(target);
     setValue(doc, target, storedValue(field));
+    if (limit) m.EPDFAnnot_SetNumberValue(target, 'MaxLen', limit);
   };
   if (value !== storedValue(field)) render(annot, value);
+  // cut all the same: a comb has no more cells, or the limit is one the field inherits
+  if (
+    value !== field.value &&
+    (comb || !/\P{ASCII}/u.test(value)) &&
+    !drawnFully(appearanceOf(doc, annot), value)
+  ) {
+    value = field.value;
+    render(annot, value);
+  }
   if (type === FIELD.LISTBOX) {
     const rows = appearanceOf(doc, annot).match(/^BT$/gm)?.length ?? 0;
     const top = withAlloc(m, 4, (p) =>
@@ -499,7 +513,7 @@ function drawField(
         ? 'line'
         : flags & FIELD_FLAG.MULTILINE
           ? 'lines'
-          : flags & FIELD_FLAG.COMB
+          : comb
             ? 'comb'
             : 'line';
     noteUndrawnText(doc, annot, { ...note, text: value, layout, render });
