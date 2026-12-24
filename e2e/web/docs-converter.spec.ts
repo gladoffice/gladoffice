@@ -3,6 +3,7 @@
 // through LibreOffice and save back through it. Runs only on a build made with
 // GLADOFFICE_CONVERT_DIR; docs-save-as-formats.spec.ts covers the build without it.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
+import { readFile } from 'node:fs/promises'
 import JSZip from 'jszip'
 import { buildBlankDocx } from '@gladoffice/docx-engine'
 import {
@@ -12,6 +13,7 @@ import {
   editor,
   fallbackFileApis,
   menuEntries,
+  SAVE_ITEM,
   saveDownload,
 } from './helpers'
 
@@ -200,6 +202,53 @@ for (const format of ['doc', 'odt'] as const) {
     await expect(again).toContainText(EDIT)
   })
 }
+
+test('an .odt with a hidden section keeps its text hidden through an edit and a save', async ({
+  page,
+}, info) => {
+  const ns = ['office', 'text']
+    .map((name) => `xmlns:${name}="urn:oasis:names:tc:opendocument:xmlns:${name}:1.0"`)
+    .join(' ')
+  const zip = new JSZip()
+  zip.file('mimetype', MIME.odt, { compression: 'STORE' })
+  zip.file(
+    'content.xml',
+    `<office:document-content ${ns} office:version="1.3"><office:automatic-styles/><office:body>` +
+      `<office:text><text:p>${PROBE}</text:p><text:section text:name="Prices" text:display="none">` +
+      '<text:p>Secret price</text:p></text:section><text:p>End</text:p>' +
+      '</office:text></office:body></office:document-content>',
+  )
+  zip.file(
+    'META-INF/manifest.xml',
+    '<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0">' +
+      `<manifest:file-entry manifest:full-path="/" manifest:media-type="${MIME.odt}"/>` +
+      '<manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/>' +
+      '</manifest:manifest>',
+  )
+  await dropFile(page, 'Hidden.odt', await zip.generateAsync({ type: 'nodebuffer' }), MIME.odt)
+  const frame = await docs(page)
+  await expect(content(frame)).toContainText(PROBE)
+  await expect(content(frame).getByText('Secret price')).toBeHidden()
+  await expect(frame.getByText(/odt-hidden-section \(Prices\)/)).toBeVisible()
+  await content(frame).click()
+  await page.keyboard.press('ControlOrMeta+End')
+  await page.keyboard.type(EDIT)
+  await expect(content(frame)).toContainText(EDIT)
+  // the first plain Save says what the converter does before it writes
+  await frame.locator('.gladoffice-file-menu-trigger').click()
+  await frame.getByRole('menuitem', { name: SAVE_ITEM }).click()
+  const chooser = page.locator('#save-format-dialog')
+  await expect(chooser).toContainText('The document converter writes this format.')
+  const next = page.waitForEvent('download')
+  await chooser.locator('button[value="save"]').click()
+  const path = info.outputPath('saved.odt')
+  await (await next).saveAs(path)
+  const saved = await JSZip.loadAsync(await readFile(path))
+  const xml = await saved.file('content.xml')!.async('string')
+  const hiding = /style:name="(\w+)"[^>]*><style:text-properties[^>]* text:display="none"/.exec(xml)
+  expect(xml).toContain(EDIT)
+  expect(xml).toMatch(new RegExp(`"${hiding?.[1]}">Secret price`))
+})
 
 test.describe(() => {
   // the held download below must reach the test's route, not the service worker
