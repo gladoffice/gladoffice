@@ -328,8 +328,6 @@ export const fr = {
     'Un tableau croisé dynamique lit ses données dans une feuille où des lignes ou des colonnes ont été insérées ou supprimées — cela ne peut pas être enregistré. Annulez ces modifications, puis enregistrez.',
   appSaveSerializeFailed:
     "Impossible d'enregistrer le classeur ; vos modifications restent dans le document ouvert",
-  appDeleteSpanFormulas:
-    'Une formule ne référence que les lignes/colonnes supprimées — mettez-la à jour ou supprimez-la d’abord.',
   appIconSetUnsupported:
     "Cette combinaison d'icônes ne peut pas être enregistrée en xlsx — choisissez un autre jeu d'icônes.",
   appNeedFullLoadSort:

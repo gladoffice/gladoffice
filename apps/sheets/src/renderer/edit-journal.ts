@@ -4,7 +4,7 @@ import {
   renameSheetInFormula,
   renameSheetInLinkTarget,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
-import type { RangeMove } from '@gladoffice/xlsx-gateway/gateway/xlsx-move-range'
+import type { RangeMove } from '@gladoffice/xlsx-gateway/glad/xlsx-move-range'
 import type {
   WorkbookBulkConstantFill,
   WorkbookChartEdit,

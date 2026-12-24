@@ -745,7 +745,7 @@ saves the file's format`, `a format taken off a cell in a formatted column saves
   **CSV delimiter (owner decision, 2026-12-08).** One rule, in every region, written once per
   engine and kept in step by one case table that both test suites read
   (`packages/xlsx-gateway/tests/fixtures/csv-delimiters.json`): `csvDelimiter`
-  (`@gladoffice/xlsx-gateway/gateway/csv-import`; Data › From Text/CSV, the CLI) and the
+  (`@gladoffice/xlsx-gateway/glad/csv-import`; Data › From Text/CSV, the CLI) and the
   engine's `resolve` (`csv_import.rs`; every opened CSV). It looks at the first 20 non-blank
   lines (of the first 64 Ki characters; a lone CR ends a line too) and counts only characters
   outside quotes, the lines of a quoted field that spans several counting as one record:
@@ -1734,7 +1734,7 @@ user's reach the print, but not with fit to pages`.
     (CT_Workbook: after `sheets`, `functionGroups`, `externalReferences` and
     `definedNames`, before `oleSize` and the rest). A save that changes only formatting
     or metadata keeps every `<v>` byte for byte. The function is the gateway's
-    `formulaResultsRemoved` (`packages/xlsx-gateway/src/gateway/formula-results.ts`),
+    `formulaResultsRemoved` (`packages/xlsx-gateway/src/glad/formula-results.ts`),
     used by the editor's save (`apps/sheets/src/web/bridge.ts`, after the last phase of a
     save, recovery captures included; a split save remembers whether its first phase
     changed values, and forgets it when the session closes) and by every xlsx the CLI
@@ -1749,13 +1749,13 @@ user's reach the print, but not with fit to pages`.
     renaming or reordering sheets, defined names, tables, pivots (added, refreshed or
     relaid out) and hyperlinks. Hidden rows count because `SUBTOTAL(10x, …)` and
     `AGGREGATE` skip them (Codex review 11). Format-only: a cell's formatting, row height,
-    column width, whole-column formats, hiding a sheet, charts, pictures and shapes,
+    column width, whole-column formats, where a group's summary stands, hiding a sheet, charts, pictures and shapes,
     sparklines, conditional formats, data validation, notes, page setup, protection,
     protected ranges, the theme and document properties.
   - **Canonical parts, or no save (round 12, coordinator decision after Codex review
     11).** Every part a save touches (the workbook, its relationships, the package's
     relationships and every worksheet) is read through one strict tokenizer,
-    `canonicalPart` (`packages/xlsx-gateway/src/gateway/canonical-xml.ts`, on the tag
+    `canonicalPart` (`packages/xlsx-gateway/src/glad/canonical-xml.ts`, on the tag
     reader `@gladoffice/platform/xml-tag`). It either gives the part's canonical spelling or
     refuses. Canonical: an XML declaration at the start and nothing else of the kind (no
     comment, processing instruction or DOCTYPE in the part); no SpreadsheetML element at any
@@ -1843,7 +1843,7 @@ user's reach the print, but not with fit to pages`.
     is resolved through the same tokenizer and one resolver (`relationshipTargets`), and
     every lookup of the workbook, its worksheets and a sheet's part (the planner, the
     cross-sheet pass, the removal pass, sheet renames) goes through one function,
-    `workbookParts` (`packages/xlsx-gateway/src/gateway/workbook-parts.ts`): relationship
+    `workbookParts` (`packages/xlsx-gateway/src/glad/workbook-parts.ts`): relationship
     types match exactly (Transitional or Strict `officeDocument` and `worksheet`, never by
     suffix) and a sheet's id is read in the Office relationships namespace under whatever
     prefix binds it, never by the spelling `r:id` (a hand-written part that declares no
@@ -1939,7 +1939,7 @@ user's reach the print, but not with fit to pages`.
     value written inside the old spill is outside every range when the reopened file is
     saved again. Any other array (no `cm`, or one not marked dynamic) and a data table keep their extents.
     One reader (`dynamicArrayMetadata`,
-    `packages/xlsx-gateway/src/gateway/dynamic-array-metadata.ts`) reads the metadata
+    `packages/xlsx-gateway/src/glad/dynamic-array-metadata.ts`) reads the metadata
     part for the planner, which puts the first record marked dynamic on a new spill anchor
     (never a fixed array's record before it), and for the removal pass. The part is read
     as it is, never rewritten (a comment or a vendor extension stays), with namespaces
@@ -2141,8 +2141,16 @@ stale cache sidecar converts without values`; (`packages/cli/tests/xlsx-write-on
     (spaces around the `:` allowed) moves as one range. One grid-edge rule serves the save writer and the
     CLI (`clampToGrid`): a range's far end pushed past the last row or column stops there,
     as Excel keeps `$B$2:$B$1048576` as `$B$3:$B$1048576` when a row goes in above it;
-    only a single cell or a range's near end pushed off the grid becomes `#REF!` (in the
-    save writer, a deleted reference that fails the save). A range written high to low is read low to high. Anchors are read
+    only a single cell or a range's near end pushed off the grid becomes `#REF!`.
+    A reference whose cells are all deleted becomes `#REF!` too, as Excel writes it (after its
+    sheet's name when it has one: `Data!#REF!`), in cells, rules, validation, names, print
+    areas and titles, charts and sparklines alike: deleting is never refused for a formula, in
+    the app, the CLI and MCP (decision 2026-12-24), and Undo brings the old reference back. The
+    grid's edge holds for column formats and rows too: what is pushed past XFD or row 1,048,576
+    goes when it is only a format, and the save is refused when it is a value or a formula, as
+    Excel refuses the insert. A rule's formulas are written for the first cell of its first
+    range: when that cell is deleted or another takes its place, they are written for the new
+    first cell before they move (`A2>5` on `A2:A9` stays `A2>5` when row 2 goes). A range written high to low is read low to high. Anchors are read
     with the attribute reader (a `>` inside a quoted value never ends a tag), range lists
     split on any whitespace, and `xm:sqref` (sparklines, x14 rules) moves like `sqref`
     under the same grid-edge rule; a sparkline or x14 rule whose cells are all deleted goes
@@ -2156,7 +2164,15 @@ stale cache sidecar converts without values`; (`packages/cli/tests/xlsx-write-on
     resolve from the package root. A new sheet's `r:id` is written with the prefix bound
     to the Office relationships namespace on the workbook root, and one is declared when
     none is. A duplicated sheet's relationships are those of its own part's `_rels` part,
-    wherever the part is stored. One part-name lookup serves every caller (worksheet and chart
+    wherever the part is stored. The copy gets its own charts, tables (under new names),
+    notes and threads, and shares pictures with its source; its printer settings are left
+    out. A sheet with a PivotTable, slicer, form control, embedded object or a table loaded
+    from a query is not duplicated. What the reader does not show yet, no save loses
+    (`src/glad/unread-parts.ts` in the gateway): a full list of validation rules is refused
+    for a sheet with extended (x14) rules, a new rule that names another sheet is written in
+    the plain form, and the edited note of a thread leaves the thread as it is
+    (`refuses to replace rules it could not show, and keeps them when rules are added`).
+    One part-name lookup serves every caller (worksheet and chart
     lookups, the parts a deleted sheet takes with it and those another part keeps): a
     target resolves to the stored entry of that name, an exact spelling before one in
     another letter case, its percent escapes decoded, else as written. The workbook's
@@ -2335,6 +2351,12 @@ reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gatew
     `a link to a tab made later in the batch binds to that tab` (CLI),
     `a link to whole columns follows a delete like a formula; a name never moves` (CLI),
     `deleting a row that holds a link and its destination removes the link`,
+    `a reference whose cells are deleted becomes #REF! in every formula of the package`,
+    `a rule whose first row is deleted is written for the first cell that stays`,
+    `a rule stays with its cells when its first row moves inside it`,
+    `an x14 rule whose first row is deleted is written for the first cell that stays`,
+    `a column format to the last column stays inside the grid`,
+    `an insert that pushes a value off the grid is refused, a format goes`,
     `a range whose second end is a name keeps its first end`,
     `a range written as two qualified ends shrinks as one range when its first row goes`,
     `a range ending at the last row stays inside the grid`,
@@ -2640,7 +2662,7 @@ saves its drawing and undoes`;
   sheet is new or edited, the save changes only the cell and the box's place of each one, so
   their fonts, box sizes and which are always shown stay; a new or edited note writes the
   sheet's notes anew, as plain text in default boxes. A threaded comment
-  keeps its thread and replies at the note's cell. Acceptance
+  keeps its thread and replies at the note's cell, and goes with a deleted note. Acceptance
   (`moved-block-save.test.ts`, `collect-note-states-author.test.ts`, `xlsx-notes.test.ts`):
   `notes of a moved block are saved where they moved, over the notes that were there, and back with Undo`,
   `notes of a moved block are saved with the row a sort or an inserted row gave them`,

@@ -298,8 +298,6 @@ export const ko = {
   appSaveErrPivotSourceShift:
     '피벗 테이블은 행 또는 열이 삽입되거나 삭제된 시트에서 데이터를 가져옵니다 — 이 상태로는 저장할 수 없습니다. 해당 변경을 실행 취소한 후 저장하세요.',
   appSaveSerializeFailed: '통합 문서를 저장할 수 없습니다. 편집 내용은 열린 상태로 유지됩니다',
-  appDeleteSpanFormulas:
-    '삭제할 행/열만 참조하는 수식이 있습니다 — 먼저 해당 수식을 수정하거나 삭제하세요.',
   appIconSetUnsupported:
     '이 아이콘 조합은 xlsx로 저장할 수 없습니다. 다른 아이콘 집합을 선택하세요.',
   appNeedFullLoadSort:

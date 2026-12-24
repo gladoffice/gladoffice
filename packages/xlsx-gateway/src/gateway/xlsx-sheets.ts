@@ -1,13 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import {
-  editFormulaLocations,
   formulaReferencesSheet,
   renameSheetInFormula,
   renameSheetInLocation,
-  someFormulaLocation,
   splitSheetLocation,
 } from './xlsx-structure'
+import { editFormulaLocations, someFormulaLocation } from '../glad/formula-locations'
 import { ensureRelationshipNamespace } from './xlsx-namespace'
 import { isUnmodeledDefinedName } from './xlsx-defined-names'
 import {
@@ -16,15 +15,13 @@ import {
   editOpenTag,
   withoutEmptyWorkbookChild,
   workbookElements,
-} from './xlsx-workbook-xml'
+} from '../glad/xlsx-workbook-xml'
 import {
   addOverride,
   addRelationship,
   attributeIn,
   elementMarkup,
-  holdsRelationships,
   OFFICE_RELATIONSHIPS_NAMESPACES,
-  readOverrides,
   readRelationships,
   rootStartTag,
   setAttribute,
@@ -33,9 +30,9 @@ import {
   tagAttributes,
   withoutSpans,
   xmlElements,
-  type XmlElementSpan,
 } from '@gladoffice/ooxml-repair/opc'
-import { PartNames } from './xlsx-part-names'
+import { removePartOverrides } from '../glad/xlsx-part-names'
+import { sourcesOnSheet } from '../glad/pivot-sources'
 
 /// Sheet-level workbook surgery: rename, add, and remove worksheets. Renames
 /// rewrite every qualified reference (other sheets' formulas, defined names,
@@ -91,6 +88,39 @@ export function validateSheetName(name: string): void {
   }
 }
 
+/// Every per-sheet state names an existing sheet by its original file name and
+/// an added sheet by its final name, so a new sheet that takes the old name of
+/// a sheet renamed in the same save makes both read as one: cell values, row
+/// and column operations, formats and page setup meant for the renamed sheet
+/// would land on the new one. Refuse instead of guessing — but only when some
+/// state in the save names that sheet; the rename and the addition alone are
+/// unambiguous (the CLI's `sheet apply` draws the same line). A new sheet
+/// that takes a removed sheet's name is fine: a removed sheet carries no
+/// states.
+export function assertAddedSheetsKeepRenamedNames(
+  plan: SheetEditPlan,
+  addressedSheets: ReadonlySet<string>,
+): void {
+  const renamedAway = new Set(
+    plan.renames
+      .filter((rename) => rename.newName !== rename.sheetName)
+      .map((rename) => rename.sheetName),
+  )
+  const addressed = (name: string): boolean =>
+    addressedSheets.has(name) ||
+    (plan.hiddenChanges ?? []).some((change) => change.sheetName === name) ||
+    plan.additions.some((addition) => addition.sourceSheetName === name)
+  const taken = plan.additions.find(
+    (addition) => renamedAway.has(addition.name) && addressed(addition.name),
+  )
+  if (taken !== undefined) {
+    throw new SheetEditError(
+      `Sheet "${taken.name}" is renamed while a new sheet takes its old name in the same save — ` +
+        'save with the new sheet under another name first, then rename it.',
+    )
+  }
+}
+
 // the sheet-reference parser lives with the other formula readers (one for the gateway,
 // the CLI and the renderer's journal)
 export {
@@ -115,7 +145,19 @@ export function renameSheetReferencesInWorksheet(
   )
 }
 
-export const renameSheetReferencesInChart = renameSheetReferencesInWorksheet
+/// Rewrites qualified references in chart series: `<c:f>` / `<cx:f>` bodies,
+/// whatever prefix the producer bound the chart namespace to.
+export function renameSheetReferencesInChart(
+  chartXml: string,
+  oldName: string,
+  newName: string,
+): string {
+  return chartXml.replace(
+    /(<((?:[A-Za-z_][\w.-]*:)?f)(?:\s[^>]*)?>)([\s\S]*?)(<\/\2>)/g,
+    (_full, open: string, _tag: string, body: string, close: string) =>
+      `${open}${escapeXmlText(renameSheetInFormula(decodeEntities(body), oldName, newName))}${close}`,
+  )
+}
 
 /// Rewrites qualified references in workbook definedName bodies.
 export function renameSheetReferencesInDefinedNames(
@@ -137,36 +179,6 @@ export function worksheetReferencesSheet(partXml: string, sheetName: string): bo
 }
 
 export const chartReferencesSheet = worksheetReferencesSheet
-
-/// Prepares a source sheet's relationships part for its duplicate. Hyperlink
-/// relationships clone verbatim (ids are part-scoped, targets are external or
-/// workbook-internal anchors). Printer settings reference a part the copy
-/// must not share, so they are dropped — the caller strips the matching
-/// r:id attributes. Anything else (drawings, tables, comments, pivots) would
-/// leave the clone pointing at parts that cannot be shared: fail closed.
-export function prepareClonedSheetRels(
-  relsXml: string,
-  sourceName: string,
-): { relsXml: string | null; droppedPrinterSettings: boolean } {
-  const dropped = []
-  for (const relationship of readRelationships(relsXml)) {
-    if (/\/hyperlink$/.test(relationship.type)) continue
-    if (/\/printerSettings$/.test(relationship.type)) {
-      dropped.push(relationship)
-      continue
-    }
-    throw new SheetEditError(
-      `Sheet "${sourceName}" carries charts, images, tables, or comments — ` +
-        'duplicating it is not supported yet.',
-    )
-  }
-  // removed by span; the part is empty only when the reader finds no relationship left
-  const result = withoutSpans(relsXml, dropped)
-  return {
-    relsXml: holdsRelationships(result) ? result : null,
-    droppedPrinterSettings: dropped.length > 0,
-  }
-}
 
 /// Drops pageSetup r:id attributes from a cloned worksheet whose
 /// printerSettings relationship was not cloned; the copy falls back to
@@ -227,6 +239,7 @@ export interface SheetElement {
   readonly name: string
   readonly sheetId: string | undefined
   readonly hidden: boolean
+  readonly veryHidden: boolean
   readonly relationshipId: string | undefined
 }
 
@@ -256,6 +269,7 @@ export function parseSheetElements(workbookXml: string): SheetElement[] {
         name,
         sheetId: attributes.get('sheetId'),
         hidden: state === 'hidden' || state === 'veryHidden',
+        veryHidden: state === 'veryHidden',
         relationshipId,
       },
     ]
@@ -270,20 +284,21 @@ export function maxSheetIdInWorkbook(workbookXml: string): number {
   return max
 }
 
+/// Relationship ids are read quote-agnostically, for the same reason as
+/// pptx-engine's maxRelationshipIdNumber: a .rels part that spells its ids
+/// with single quotes still holds them, so no id may be handed out twice.
+const RELATIONSHIP_ID = /\bId\s*=\s*(["'])rId(\d+)\1/g
+
 export function maxRelationshipId(relationshipsXml: string): number {
   let max = 0
-  for (const id of relationshipIds(relationshipsXml)) max = Math.max(max, Number(id.slice(3)))
+  for (const match of relationshipsXml.matchAll(RELATIONSHIP_ID)) {
+    max = Math.max(max, Number(match[2]))
+  }
   return max
 }
 
-/// The rIdN ids of a relationships part, in either quote (pptx-engine's
-/// maxRelationshipIdNumber reads them the same way), so no id is handed out twice.
 function relationshipIds(relationshipsXml: string): Set<string> {
-  return new Set(
-    readRelationships(relationshipsXml).flatMap(({ id }) =>
-      id !== undefined && /^rId[0-9]+$/.test(id) ? [id] : [],
-    ),
-  )
+  return new Set([...relationshipsXml.matchAll(RELATIONSHIP_ID)].map((match) => `rId${match[2]}`))
 }
 
 function firstFreeRelationshipId(used: ReadonlySet<string>): string {
@@ -292,21 +307,12 @@ function firstFreeRelationshipId(used: ReadonlySet<string>): string {
   return `rId${index}`
 }
 
-/// The first id neither the part holds nor the save has reserved for a relationship it
-/// writes later (one allocator per relationships part per save).
-export function nextFreeRelationshipId(
-  relationshipsXml: string,
-  reserved: ReadonlySet<string> = new Set(),
-): string {
-  return firstFreeRelationshipId(new Set([...relationshipIds(relationshipsXml), ...reserved]))
+export function nextFreeRelationshipId(relationshipsXml: string): string {
+  return firstFreeRelationshipId(relationshipIds(relationshipsXml))
 }
 
-export function nextFreeRelationshipIds(
-  relationshipsXml: string,
-  count: number,
-  reserved: ReadonlySet<string> = new Set(),
-): string[] {
-  const used = new Set([...relationshipIds(relationshipsXml), ...reserved])
+export function nextFreeRelationshipIds(relationshipsXml: string, count: number): string[] {
+  const used = relationshipIds(relationshipsXml)
   const ids: string[] = []
   for (let index = 0; index < count; index += 1) {
     const id = firstFreeRelationshipId(used)
@@ -469,9 +475,11 @@ function officeRelationshipPrefix(
   return { prefix, declare: (text) => ensureRelationshipNamespace(text, 'xl/workbook.xml', prefix) }
 }
 
-/// Toggles a `<sheet>` element's state attribute. Unhiding also clears
-/// veryHidden — the only way a user reaches such a sheet is on purpose.
+/// Toggles a `<sheet>` element's state attribute. A veryHidden sheet stays
+/// veryHidden when re-hidden; unhiding clears either state (the renderer
+/// never emits that for veryHidden, so only an explicit op reaches here).
 function setSheetStateAttribute(sheetXml: string, hidden: boolean): string {
+  if (hidden && /\sstate\s*=\s*["']veryHidden["']/.test(sheetXml)) return sheetXml
   const withoutState = sheetXml.replace(/\s+state\s*=\s*(?:"[^"]*"|'[^']*')/, '')
   if (!hidden) return withoutState
   // any prefix: <x:sheet …> takes the attribute as <sheet …> does
@@ -490,28 +498,11 @@ export function addWorksheetOverride(contentTypesXml: string, partPath: string):
   }
 }
 
-/// Removes the [Content_Types].xml Overrides of the given part paths (worksheets,
-/// drawings, charts, comments, tables) in one pass. Parts covered by a Default extension
-/// mapping have no Override; nothing changes for them.
-/// `partPaths` are stored entry names; `packagePaths` every entry of the package. Each
-/// override's part name resolves to the entry it names by the one lookup (its escapes
-/// decoded first, an exact spelling first), so `/xl/Report%241.xml` (`Report$1.xml`) and
-/// `/xl/Report%25241.xml` (`Report%241.xml`) never stand for each other.
-export function removePartOverrides(
-  contentTypesXml: string,
-  partPaths: Iterable<string>,
-  packagePaths: readonly string[],
-): string {
-  const wanted = new Set(partPaths)
-  if (wanted.size === 0) return contentTypesXml
-  const names = new PartNames([...packagePaths, ...wanted])
-  return withoutSpans(
-    contentTypesXml,
-    readOverrides(contentTypesXml).filter((override) => {
-      const stored = names.override(override.partName)
-      return stored !== undefined && wanted.has(stored)
-    }),
-  )
+/// Removes the [Content_Types].xml Override for any part path (worksheets,
+/// drawings, charts, comments, tables). Parts covered by a Default extension
+/// mapping have no Override; the call is a no-op for them.
+export function removePartOverride(contentTypesXml: string, partPath: string): string {
+  return removePartOverrides(contentTypesXml, [partPath], [partPath])
 }
 
 export function addWorksheetRelationship(
@@ -628,47 +619,10 @@ function survivingDefinedNameBodies(
   )
 }
 
-/// A pivot cache's sources in this workbook, read by namespace and path (any prefix; a
-/// comment or extension data names none): its worksheetSource and each consolidation
-/// rangeSet. One with an r:id lives in another workbook, so local sheets never meet it.
-function localPivotSources(cacheXml: string): XmlElementSpan[] {
-  const source = ['pivotCacheDefinition', 'cacheSource']
-  return [
-    ...xmlElements(cacheXml, SPREADSHEETML_NAMESPACES, [...source, 'worksheetSource']),
-    ...xmlElements(cacheXml, SPREADSHEETML_NAMESPACES, [
-      ...source,
-      'consolidation',
-      'rangeSets',
-      'rangeSet',
-    ]),
-  ].filter((element) => attributeIn(element, OFFICE_RELATIONSHIPS_NAMESPACES, 'id') === undefined)
-}
-
-/// The local sources that name the sheet (worksheetSource@sheet, rangeSet@sheet). Sheet
-/// names compare case-insensitively, matching Excel.
-function sourcesOnSheet(cacheXml: string, sheetName: string): XmlElementSpan[] {
-  const target = sheetName.toLowerCase()
-  return localPivotSources(cacheXml).filter(
-    (source) => source.attributes.get('sheet')?.toLowerCase() === target,
-  )
-}
-
 /// True when a pivotCacheDefinition part reads its source rows from the sheet: a
 /// worksheetSource or consolidation rangeSet that names it.
 export function pivotCacheReadsFromSheet(cacheXml: string, sheetName: string): boolean {
   return sourcesOnSheet(cacheXml, sheetName).length > 0
-}
-
-/// True when a pivotCacheDefinition part reads from one of the tables (worksheetSource@name;
-/// table names compare case-insensitively, matching Excel).
-export function pivotCacheReadsFromTable(
-  cacheXml: string,
-  tableNames: ReadonlySet<string>,
-): boolean {
-  return localPivotSources(cacheXml).some((source) => {
-    const name = source.attributes.get('name')
-    return name !== undefined && tableNames.has(name.toLowerCase())
-  })
 }
 
 /// Rewrites worksheetSource@sheet and rangeSet@sheet in a pivotCacheDefinition part when
@@ -701,7 +655,7 @@ export function definedNamesReferenceSheet(
   )
 }
 
-function readAttribute(elementXml: string, name: string): string | undefined {
+export function readAttribute(elementXml: string, name: string): string | undefined {
   // either quote: XML allows name='value' as well as name="value"
   const match = new RegExp(`(?:^|\\s)${escapeRegExp(name)}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`).exec(
     elementXml,
@@ -735,7 +689,7 @@ function decodeEntities(input: string): string {
   )
 }
 
-function decodeAttribute(input: string): string {
+export function decodeAttribute(input: string): string {
   return decodeEntities(input)
 }
 

@@ -16,7 +16,7 @@ import {
   resolveImportDelimiter,
   sniffDelimiter,
   splitSepDeclaration,
-} from '@gladoffice/xlsx-gateway/gateway/csv-import'
+} from '@gladoffice/xlsx-gateway/glad/csv-import'
 import { LEGACY_ENCODING_BY_LANG } from '@gladoffice/platform/text'
 import { decodeText, detectLegacyEncoding, encodeText } from '@gladoffice/platform/text-legacy'
 
@@ -337,9 +337,8 @@ describe('csvToXlsxBufferForOpen', () => {
 
   it('honors a pinned delimiter so a comma-heavy .tsv keeps its columns', async () => {
     // A UniProt-style export (issue #1140): few columns, and each annotation
-    // field is itself a comma-separated list, so the sniffer counts more
-    // commas than tabs and shatters every row. The .tsv extension already
-    // declares the delimiter — pin it.
+    // field is itself a comma-separated list. The header makes the tabs
+    // unambiguous, but a single data row still needs the .tsv extension.
     const tsv =
       'Entry\tProtein names\tGene names\r\n' +
       'P38398\tBreast cancer protein 1, RING finger E3 ubiquitin protein ligase, BRC1, BRCA1, PARSUM1, PPP2R5S\tBRCA1, RNF3, c.1125dupT, 1253del7TTGGTCTAA\r\n' +
@@ -353,11 +352,15 @@ describe('csvToXlsxBufferForOpen', () => {
     }
 
     const pinned = await csvToXlsxBufferForOpen(tsv, 'Sheet1', '\t')
-    const sniffed = await csvToXlsxBufferForOpen(tsv)
+    const single = tsv.split('\r\n')[1]!
+    const pinnedSingle = await csvToXlsxBufferForOpen(single, 'Sheet1', '\t')
+    const sniffed = await csvToXlsxBufferForOpen(single)
 
     // three tab columns instead of nine comma fragments, each field whole
     expect(pinned.empty).toBe(false)
     expect(await lastColumn(pinned.buffer)).toBe('C')
+    expect(await lastColumn(pinnedSingle.buffer)).toBe('C')
+    // two tabs win over eight commas in one line too; upstream's rule needs two lines
     expect(await lastColumn(sniffed.buffer)).toBe('C')
     const sheet = await sheetWithTexts(pinned.buffer)
     expect(sheet).toContain('<c r="C2" t="s">BRCA1, RNF3, c.1125dupT, 1253del7TTGGTCTAA</c>')

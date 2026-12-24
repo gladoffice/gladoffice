@@ -16,7 +16,7 @@ import { region } from '@gladoffice/platform/region'
 import { regionFormats, useRegionFormats } from '@gladoffice/sheets-core/region-formats'
 import type { TextOpened } from './engine-tasks'
 import { importable, isGladsheet, MIME, type CsvSource, type Source } from './importable'
-import type { CsvChoice } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import type { CsvChoice } from '@gladoffice/xlsx-gateway/glad/csv-import'
 import { selectWorkbookSnapshot } from './snapshot-bytes'
 import { markRefused, saveFailure } from './save-refused'
 import { csvBytes } from './csv-bytes'
@@ -55,7 +55,7 @@ import {
 
 // Opening an xlsx needs only the engine. The CSV pipeline (with its zip writer), save
 // planning, PivotTable parsing and printing load on first use (editors.md, First open).
-const csvImport = () => import('@gladoffice/xlsx-gateway/gateway/csv-import')
+const csvImport = () => import('@gladoffice/xlsx-gateway/glad/csv-import')
 const printing = () => import('./print-pages')
 
 let printLoaded: typeof import('./print-pages') | undefined
@@ -253,7 +253,7 @@ export async function createSheetsBridge(
     {
       original: Uint8Array
       originalGenerated: boolean
-      batch: import('@gladoffice/xlsx-gateway/gateway/formula-results').BatchCells
+      batch: import('@gladoffice/xlsx-gateway/glad/formula-results').BatchCells
     }
   >()
   const open = async (
@@ -820,7 +820,7 @@ export async function createSheetsBridge(
             const request = own
               ? await delimited.request(
                   target,
-                  (await import('@gladoffice/xlsx-gateway/gateway/csv-import')).decodeCsvBuffer(
+                  (await import('@gladoffice/xlsx-gateway/glad/csv-import')).decodeCsvBuffer(
                     csv.raw,
                     csv.options.charset,
                   ),

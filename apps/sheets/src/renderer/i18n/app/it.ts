@@ -318,8 +318,6 @@ export const it = {
     'Una tabella pivot legge i suoi dati da un foglio in cui sono state inserite o eliminate righe o colonne — in questo stato non è possibile salvare. Annulla queste modifiche, poi salva.',
   appSaveSerializeFailed:
     'Impossibile salvare la cartella di lavoro; le tue modifiche restano nel documento aperto',
-  appDeleteSpanFormulas:
-    'Una formula fa riferimento solo alle righe/colonne eliminate — aggiornala o rimuovila prima.',
   appIconSetUnsupported:
     'Questa combinazione di icone non può essere salvata in xlsx — scegli un altro set di icone.',
   appNeedFullLoadSort:

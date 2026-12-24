@@ -13,7 +13,8 @@ import {
   definedNameMarkup,
   definedNameSpans,
   withoutEmptyWorkbookChild,
-} from './xlsx-workbook-xml'
+} from '../glad/xlsx-workbook-xml'
+import { applyTabColor } from './xlsx-tab-color'
 
 export class PageSetupError extends Error {}
 
@@ -42,6 +43,8 @@ export interface SheetPageSetupState {
   readonly zoomScale?: number | undefined
   readonly showFormulas?: boolean | undefined
   readonly showHeadings?: boolean | undefined
+  /// Mirrored grid (column A at the right edge of the sheet).
+  readonly rightToLeft?: boolean | undefined
   readonly printArea?: string | null | undefined
   readonly printTitles?: string | null | undefined
   readonly frozenRows?: number | undefined
@@ -158,26 +161,6 @@ function setFitToPage(xml: string, enabled: boolean): string {
   return `${xml.slice(0, at)}<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>${xml.slice(at)}`
 }
 
-/// The tab color is `<sheetPr><tabColor rgb="FFRRGGBB"/>`, sheetPr's first
-/// child (before outlinePr and pageSetUpPr).
-function setTabColor(xml: string, color: string | null): string {
-  const element = color === null ? '' : `<tabColor rgb="FF${color.slice(1).toUpperCase()}"/>`
-  const existing = /<tabColor\b[^>]*\/>|<tabColor\b[^>]*>[\s\S]*?<\/tabColor>/.exec(xml)
-  if (existing) return xml.replace(existing[0], element)
-  if (color === null) return xml
-  const sheetPr = /<sheetPr\b[^>]*?(\/?)>/.exec(xml)
-  if (sheetPr) {
-    if (sheetPr[1] === '/')
-      return xml.replace(sheetPr[0], (open) => `${open.slice(0, -2)}>${element}</sheetPr>`)
-    const at = sheetPr.index + sheetPr[0].length
-    return `${xml.slice(0, at)}${element}${xml.slice(at)}`
-  }
-  const worksheetOpen = /<worksheet\b[^>]*>/.exec(xml)
-  if (!worksheetOpen) throw new PageSetupError('Worksheet has no root element.')
-  const at = worksheetOpen.index + worksheetOpen[0].length
-  return `${xml.slice(0, at)}<sheetPr>${element}</sheetPr>${xml.slice(at)}`
-}
-
 function setSheetViewAttr(xml: string, name: string, value: string | null): string {
   const sheetView = /<sheetView\b[^>]*?\/?>/.exec(xml)
   if (!sheetView) {
@@ -247,6 +230,13 @@ function setFrozenPane(xml: string, rows: number, columns: number): string {
   return result.slice(0, at) + pane + result.slice(at)
 }
 
+/// A lone `&` that does not start an Excel code (`&&` literal, section,
+/// field, formatting, font size, font spec, `&[Page]` named code) is written
+/// as `&&`, the way Excel's own dialog does; anything else stays verbatim.
+function escapeStrayAmpersands(text: string): string {
+  return text.replace(/&&|&(?![LCRPNDTFAGBIUSEXYZOHK0-9"[])/gi, '&&')
+}
+
 /// Left/center/right → Excel's `&L..&C..&R..` code string, empty sections
 /// omitted; the caller XML-escapes the result.
 function encodeHeaderFooterSections(parts: HeaderFooterParts): string {
@@ -257,7 +247,7 @@ function encodeHeaderFooterSections(parts: HeaderFooterParts): string {
   ]
   return sections
     .filter(([, text]) => text !== undefined && text !== '')
-    .map(([marker, text]) => marker + (text ?? ''))
+    .map(([marker, text]) => marker + escapeStrayAmpersands(text ?? ''))
     .join('')
 }
 
@@ -396,6 +386,10 @@ export function applyPageSetupState(worksheetXml: string, state: SheetPageSetupS
     // showRowColHeaders defaults to true; write "0" to hide.
     xml = setSheetViewAttr(xml, 'showRowColHeaders', state.showHeadings ? null : '0')
   }
+  if (state.rightToLeft !== undefined) {
+    // rightToLeft defaults to false; drop the attribute to restore it.
+    xml = setSheetViewAttr(xml, 'rightToLeft', state.rightToLeft ? '1' : null)
+  }
 
   const printOptions: Record<string, string | null> = {}
   if (state.printGridlines !== undefined) {
@@ -458,7 +452,7 @@ export function applyPageSetupState(worksheetXml: string, state: SheetPageSetupS
     xml = setPageBreaks(xml, 'colBreaks', state.colBreaks, AFTER_COL_BREAKS)
   }
   if (state.tabColor !== undefined) {
-    xml = setTabColor(xml, state.tabColor)
+    xml = applyTabColor(xml, state.tabColor)
   }
   return xml
 }

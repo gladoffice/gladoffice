@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { planCellEditsToXlsx } from '@gladoffice/xlsx-gateway/gateway/xlsx-core'
+import { planCellEditsToXlsx } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import {
   assertManifestPreserved,
   type ArchiveEntry,

@@ -75,7 +75,7 @@ export const sheetsTasks = {
     options: TextOpenOptions,
   ): Promise<TextOpened | null> {
     const { blankXlsxBuffer, decodeCsvBuffer } =
-      await import('@gladoffice/xlsx-gateway/gateway/csv-import')
+      await import('@gladoffice/xlsx-gateway/glad/csv-import')
     const { regionCsvMarks, regionFormats, useRegionFormats } =
       await import('@gladoffice/sheets-core/region-formats')
     useRegionFormats(options.region)

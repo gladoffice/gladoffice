@@ -11,7 +11,7 @@ import {
   scanSheetRanges,
   scanSheetReferences,
   splitSheetLocation,
-} from '../gateway/sheet-references'
+} from './sheet-references'
 
 /** An area of cells; rows and columns 0-based, ends included. */
 export interface Area {

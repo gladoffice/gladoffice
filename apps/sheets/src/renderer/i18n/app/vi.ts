@@ -295,8 +295,6 @@ export const vi = {
     'PivotTable đọc dữ liệu từ một trang tính có hàng hoặc cột đã bị chèn hoặc xóa — không thể lưu như vậy. Hãy hoàn tác các thay đổi đó, rồi lưu.',
   appSaveSerializeFailed:
     'Không thể lưu sổ làm việc; các chỉnh sửa của bạn vẫn còn trong tài liệu đang mở',
-  appDeleteSpanFormulas:
-    'Một công thức chỉ tham chiếu đến các hàng/cột bị xóa — trước tiên hãy cập nhật hoặc xóa công thức đó.',
   appIconSetUnsupported:
     'Tổ hợp biểu tượng này không thể lưu vào xlsx — vui lòng chọn bộ biểu tượng khác.',
   appNeedFullLoadSort:

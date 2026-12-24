@@ -311,8 +311,6 @@ export const ja = {
   appSaveErrPivotSourceShift:
     'ピボットテーブルは、行または列が挿入または削除されたシートからデータを読み込んでいます — このままでは保存できません。これらの変更を元に戻してから保存してください。',
   appSaveSerializeFailed: 'ブックを保存できませんでした。編集内容は開いたままです',
-  appDeleteSpanFormulas:
-    '削除対象の行/列のみを参照する数式があります — 先にその数式を更新または削除してください。',
   appIconSetUnsupported:
     'このアイコンの組み合わせはxlsxに保存できません。別のアイコンセットを選択してください。',
   appNeedFullLoadSort:

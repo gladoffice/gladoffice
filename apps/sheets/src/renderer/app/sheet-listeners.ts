@@ -21,7 +21,6 @@ import {
 } from '../univer-state'
 import { recordRangeMove } from '../range-move'
 import { renameChartRefsForSheet } from '../workbook-ops'
-import { structuralDeleteFormulaErrorSync } from '../structural-delete-formulas'
 import type { SheetsChrome } from '../../chrome/store.svelte'
 import {
   DOCS_NORMAL_EDITOR_UNIT_ID_KEY,
@@ -29,7 +28,6 @@ import {
   IUndoRedoService,
   type IRange,
 } from '@univerjs/core'
-import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { collectCellFormulaTexts, quadraticFormulaError } from '../formula-cost'
 import type { CellBounds } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { iconSetSaveable, cfRuleUnsaveableReason } from '@gladoffice/xlsx-gateway/gateway/xlsx-cf'
@@ -771,36 +769,6 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
         event.cancel = true
         setMessage(t('appPivotSourceNoStructural'))
         return
-      }
-      // The save aborts when a formula references only the deleted span;
-      // reject the removal up front like the AI path does (#1134). The
-      // remove commands act on the selection unless a range is given.
-      if (sheet && /^sheet\.command\.remove-(row|col)/.test(event.id)) {
-        const uiWorkbook = runtime.univerAPI.getActiveWorkbook()
-        const range =
-          (event.params as { range?: IRange } | undefined)?.range ??
-          uiWorkbook?.getActiveRange()?.getRange()
-        if (range && uiWorkbook) {
-          const removeOp = event.id.includes('remove-row')
-            ? {
-                op: 'delete_rows' as const,
-                sheetId: sheet.id,
-                row: range.startRow + 1,
-                count: range.endRow - range.startRow + 1,
-              }
-            : {
-                op: 'delete_cols' as const,
-                sheetId: sheet.id,
-                column: columnLabel(range.startColumn),
-                count: range.endColumn - range.startColumn + 1,
-              }
-          const refused = structuralDeleteFormulaErrorSync(state, uiWorkbook, removeOp)
-          if (refused) {
-            event.cancel = true
-            setMessage(`${t('appDeleteSpanFormulas')} (${refused.cell})`)
-            return
-          }
-        }
       }
       return
     }
