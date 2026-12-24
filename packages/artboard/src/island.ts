@@ -71,17 +71,19 @@ async function convertPresentation(
   to: 'ppt' | 'odp' | 'pptx',
   options: Parameters<NonNullable<ArtboardEditorContext['convertToPptx']>>[2],
 ): Promise<Uint8Array> {
-  const [{ convert, ConverterUnavailableError }, { ConverterUnavailable }] = await Promise.all([
-    import('@gladoffice/office-convert'),
-    import('./mount'),
-  ])
+  const [{ convert, ConverterUnavailableError, refusalIn }, { ConverterUnavailable }, { locale }] =
+    await Promise.all([
+      import('@gladoffice/office-convert'),
+      import('./mount'),
+      import('./i18n/locale.svelte'),
+    ])
   try {
     const result = await convert(bytes.slice(), from, to, options)
     if (result.format !== to) throw new Error(`The converter returned ${result.format}.`)
     return result.bytes
   } catch (error) {
     if (error instanceof ConverterUnavailableError) throw new ConverterUnavailable({ cause: error })
-    throw error
+    throw await refusalIn(locale.current, error)
   }
 }
 

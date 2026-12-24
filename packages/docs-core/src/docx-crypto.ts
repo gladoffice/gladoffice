@@ -114,7 +114,15 @@ function hashOf(name: string | null): (data: Uint8Array) => Uint8Array {
   throw new DocxCryptoError('unsupported', `Unsupported hash ${name}.`)
 }
 /** H0 = H(salt + password), Hn = H(LE32(n - 1) + Hn-1) (MS-OFFCRYPTO 2.3.4.11). */
-const iterate = (...from: Parameters<typeof rounds>) => inSlices(rounds(...from))
+function iterate(
+  hash: (data: Uint8Array) => Uint8Array,
+  salt: Uint8Array,
+  password: string | undefined,
+  spin: number,
+) {
+  if (password === undefined) throw new DocxCryptoError('wrong-password', 'No password.')
+  return inSlices(rounds(hash, salt, password, spin))
+}
 function* rounds(
   hash: (data: Uint8Array) => Uint8Array,
   salt: Uint8Array,
@@ -131,6 +139,21 @@ function* rounds(
     if (i % 100 === 99) yield
   }
   return h
+}
+
+/** The HMAC of a whole package, a second's work at 40 MB: in slices. */
+const packageMac = (...from: Parameters<typeof macSteps>) => inSlices(macSteps(...from))
+function* macSteps(
+  hash: Parameters<typeof hmac>[0],
+  key: Uint8Array,
+  pkg: Uint8Array,
+): Generator<void, Uint8Array> {
+  const mac = hmac.create(hash, key)
+  for (let at = 0; at < pkg.length; at += 2 ** 16) {
+    mac.update(pkg.subarray(at, at + 2 ** 16))
+    yield
+  }
+  return mac.digest()
 }
 
 interface Streams {
@@ -200,7 +223,7 @@ const passwordKey = (data: KeyData, h: Uint8Array, block: number[]) =>
 const blockIv = (data: KeyData, salt: Uint8Array, block: ArrayLike<number>) =>
   resize(hashOf(data.hashAlgorithm)(concat(salt, block)), data.blockSize)
 
-async function decryptAgile(streams: Streams, password: string) {
+async function decryptAgile(streams: Streams, password: string | undefined) {
   const xml = new TextDecoder().decode(streams.info.subarray(8))
   const doc = new DOMParser().parseFromString(trustedHtml(xml), 'application/xml')
   const keyDataNode = doc.getElementsByTagNameNS(NS_ENCRYPTION, 'keyData')[0]
@@ -248,7 +271,7 @@ async function decryptAgile(streams: Streams, password: string) {
       fromBase64(attr(integrity, 'encryptedHmacValue') ?? ''),
     )
     const keyHash = hashOf(keyData.hashAlgorithm) as Parameters<typeof hmac>[0]
-    const actual = hmac(keyHash, hmacKey.slice(0, keyData.hashSize), streams.pkg)
+    const actual = await packageMac(keyHash, hmacKey.slice(0, keyData.hashSize), streams.pkg)
     if (!equal(actual, hmacValue.slice(0, keyData.hashSize)))
       throw new DocxCryptoError('damaged', 'The encrypted package fails its integrity check.')
   }
@@ -281,7 +304,7 @@ function packageSize(pkg: Uint8Array) {
 }
 
 /** ECMA-376 standard encryption: AES-ECB with a SHA-1 key (MS-OFFCRYPTO 2.3.4.5-2.3.4.9). */
-async function decryptStandard(streams: Streams, password: string) {
+async function decryptStandard(streams: Streams, password: string | undefined) {
   const info = streams.info
   const view = new DataView(info.buffer, info.byteOffset, info.byteLength)
   const headerSize = view.getUint32(8, true)
@@ -363,7 +386,7 @@ async function encryptAgile(profile: AgileProfile, plain: Uint8Array) {
   const pkg = concat(...parts)
   const hmacKey = random(keyData.hashSize)
   const keyHash = hashOf(keyData.hashAlgorithm) as Parameters<typeof hmac>[0]
-  const hmacValue = hmac(keyHash, hmacKey, pkg)
+  const hmacValue = await packageMac(keyHash, hmacKey, pkg)
   const sealed = async (block: number[], data: Uint8Array) =>
     toBase64(await cbcEncrypt(key, blockIv(keyData, salt, block), padTo(data, keyData.blockSize)))
   const xml =
@@ -392,9 +415,10 @@ function writeContainer(source: CFB.CFB$Container, info: Uint8Array, pkg: Uint8A
 
 /**
  * Decrypt an encrypted Word file. Throws DocxCryptoError: `wrong-password` (ask
- * again), `unsupported` (another scheme) or `damaged`.
+ * again), `unsupported` (another scheme) or `damaged`. Without a password a file that has
+ * one is `wrong-password`, so `unsupported` is known before anybody is asked.
  */
-export async function decryptDocx(bytes: Uint8Array, password: string): Promise<DecryptedDocx> {
+export async function decryptDocx(bytes: Uint8Array, password?: string): Promise<DecryptedDocx> {
   const streams = readStreams(bytes)
   if (streams.info.length < 8) throw new DocxCryptoError('damaged', 'No encryption information.')
   const major = streams.info[0] | (streams.info[1] << 8)
@@ -406,7 +430,7 @@ export async function decryptDocx(bytes: Uint8Array, password: string): Promise<
   } else if ([2, 3, 4].includes(major) && minor === 2) {
     plain = await decryptStandard(streams, password)
     // saved as agile, as Word 2013 and later do; the password is not kept
-    profile = await newProfile(password)
+    profile = await newProfile(password!)
   } else throw new DocxCryptoError('unsupported', `Unsupported encryption ${major}.${minor}.`)
   return {
     plain,

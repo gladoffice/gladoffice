@@ -428,7 +428,9 @@ requests nothing from another origin` (`e2e/web/remote-content-privacy.spec.ts`)
     cover them. Cancelling fails the opening with "The presentation conversion was
     cancelled."; without the converter (not deployed, or the page is not cross-origin
     isolated) the opening fails with "Opening .ppt and .odp files needs the office
-    converter, which is not available here.", both in the interface language. `.key`
+    converter, which is not available here.", both in the interface language; with no
+    connection to download it, or a password on the file, it says that instead
+    (architecture.md, The converter). `.key`
     opens the same way, always as a new `.pptx` ([viewers.md](../viewers.md), More formats).
     Recovery copies hold what Save writes (the `.ppt` or `.odp`, converted without the
     progress box), as Docs' recovery copies of a `.doc` do: a recovery copy is a file of

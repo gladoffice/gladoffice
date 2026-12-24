@@ -14,7 +14,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@gladoffice/platform": "*"
+    "@gladoffice/platform": "*",
+    "@gladoffice/ui": "*"
   },
   "devDependencies": {
     "typescript": "~6.0.3",

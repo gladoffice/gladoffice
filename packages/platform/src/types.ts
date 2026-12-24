@@ -224,8 +224,9 @@ export interface EditorContext {
   /**
    * Save an export (a PNG, a zip…) through the shell: the save picker, a download or
    * the desktop dialog. True once written; false if the user closed the dialog.
+   * `notices` (what the format could not keep) are shown once it is written.
    */
-  exportFile(file: OfficeFile): Promise<boolean>
+  exportFile(file: OfficeFile & { notices?: string[] }): Promise<boolean>
   /**
    * Lay out a Word, Excel or PowerPoint file (any format Docs, Sheets or Slides opens) in its
    * own editor, out of sight, and hand back that editor's PDF export (docs/spec/editors.md,

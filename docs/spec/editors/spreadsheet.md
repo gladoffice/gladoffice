@@ -1010,7 +1010,11 @@ a delimited warning` and the same for conditional formatting, a validation rule 
       conversion was cancelled." in the interface language. Where the converter cannot
       run (not deployed, the page not cross-origin isolated) the file opens through the
       engine's calamine converter as before (values, formulas, date formats) as a new
-      xlsx copy, without an error, and `.xls` and `.ods` are not offered for saving.
+      xlsx copy, without an error, and `.xls` and `.ods` are not offered for saving. A
+      converter that is only not downloaded yet, with no connection, fails the opening and
+      says so (architecture.md, The converter): bare values would lose the formatting without
+      a word. Acceptance: `an xls whose converter cannot download says so and never opens as
+bare values` (`apps/sheets/tests/web-bridge.test.ts`).
       `.xlsb` always goes through calamine into a new copy (LibreOffice has no xlsb
       filter here). `.numbers` opens only through the converter, always as a new xlsx
       copy ([viewers.md](../viewers.md), More formats). A dock attachment converts the same

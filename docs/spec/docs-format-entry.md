@@ -113,7 +113,8 @@ DOCX; export validates the requested family. No second LibreOffice or RTF engine
 is created. The production converter is the `@gladoffice/office-convert` package
 (`canConvert`, `available`, `convert(bytes, from, to, { signal, onProgress })`,
 `ConverterUnavailableError` with reason `not-deployed` or `not-isolated`); both reasons
-show the same unavailable message. Save as type offers doc, odt and rtf only when
+show the same unavailable message, while a `ConvertRefusedError` (not downloaded yet, or a
+password on the file) says its own reason (architecture.md, The converter). Save as type offers doc, odt and rtf only when
 `available('docx', format)` resolved true at mount (module deployed, page cross-origin
 isolated, runner set); until the modules are hosted it is false. The editor reports itself mounted (when the shell reads the list) only after that probe has answered, or after 5 s at most, so a slow manifest read never leaves the formats out. While converting, the editor shows the phase (downloading the
 converter with its percentage, starting it, converting) with a Cancel button; both

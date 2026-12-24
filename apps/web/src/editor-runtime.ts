@@ -37,6 +37,7 @@ import { createEditorFileBridge } from './editor-file-bridge'
 import { designService, stylePickerService } from './style-service'
 import { isStaleChunkError, watchFailedChunks } from './stale-build'
 import { createFront } from '@gladoffice/platform/front'
+import { isProtectedPackage } from '@gladoffice/platform/compound-file'
 import {
   errorDetails,
   lastUncaughtError,
@@ -82,6 +83,10 @@ const entries = import.meta.glob<EditorModule>([
   '../../pdf/src/web/index.ts',
   './artboard-island.ts',
 ])
+/** the password prompt around Sheets and Slides (docs/spec/docs-encrypted-files.md) */
+const protectedFile = import.meta.glob<typeof import('../../docs/src/web/protected-file')>(
+  '../../docs/src/web/protected-file.ts',
+)['../../docs/src/web/protected-file.ts']!
 const sources: Partial<Record<EditorKind, string>> = {
   docs: '../../docs/src/web/index.ts',
   sheets: '../../sheets/src/web/index.ts',
@@ -467,7 +472,11 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
     if (disposed) return
     // a switch while the editor's code was loading
     context.lang = currentLang
-    handle = await mountEditor(root, context)
+    // Docs asks for the password of its own files
+    handle =
+      message.kind !== 'docs' && context.file && isProtectedPackage(context.file)
+        ? await (await protectedFile()).mountProtected(root, context, mountEditor)
+        : await mountEditor(root, context)
     if (disposed) {
       disposeHandle()
       return

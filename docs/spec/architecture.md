@@ -361,6 +361,15 @@ never stall in Converting`.
   responses are retried on the next conversion attempt. Acceptance
   (`packages/office-convert/tests/convert.test.ts`):
   `a transient HTTP failure does not prevent retrying office conversion`.
+  **Not downloaded yet.** A list that cannot be read, or a module that cannot download while
+  the browser is offline, is not a missing converter: `convert` rejects with
+  `ConvertRefusedError` (`converterOffline`), and Docs, Sheets and Slides say "Connect to the
+  internet once to download it, then try again." A file with a password is the other refusal
+  (`needsPassword`; docs-encrypted-files.md, Old formats). Acceptance
+  (`packages/office-convert/tests/refused.test.ts`): `with no connection the converter is not
+downloaded yet, not missing from the build`, `a module that cannot download with no
+connection says the same`; (E2E, `e2e/web/protected-office-files.spec.ts`) `an old format
+with no connection asks to connect once`.
   **No 3-minute hangs** (office-convert review, 2026-12-17). A frame page that loads and
   does not say `ready` within 5 s (a long-lived tab asking for a release's module folder
   that is gone gets a 404 page) fails its job at once, and every failed conversion forgets

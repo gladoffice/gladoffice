@@ -306,7 +306,10 @@ function exportWithUserGesture(file: OfficeFile, signal?: AbortSignal): Promise<
  * written, false when the user closed the dialog; never a save or a recent file.
  * `signal` closes the "ready to save" prompt (an AI export the user stopped).
  */
-export async function exportFromEditor(file: OfficeFile, signal?: AbortSignal): Promise<boolean> {
+export async function exportFromEditor(
+  { notices = [], ...file }: OfficeFile & { notices?: string[] },
+  signal?: AbortSignal,
+): Promise<boolean> {
   try {
     const method = await exportWithUserGesture(file, signal)
     notify(
@@ -316,6 +319,7 @@ export async function exportFromEditor(file: OfficeFile, signal?: AbortSignal): 
           ? t('downloadStartedFor', { name: file.name })
           : t('savedName', { name: file.name }),
     )
+    for (const notice of notices) notify(notice)
     return true
   } catch (error) {
     if (isPlatformCancellation(error)) return false
