@@ -13,8 +13,11 @@ import { truePeak } from './true-peak'
 const SILENCE_DBFS = -60
 const SILENCE_SECONDS = 1
 
-/** LU of each track against the mix of the tracks, loudest first; null: it is not heard */
-type TrackLevels = Record<string, number | null>
+/** frames a meter takes at once: it keeps a buffer as long */
+const METER_FRAMES = 65_536
+
+/** [track id, LU against the mix of the tracks], loudest first; null: not heard, or too short */
+type TrackLevels = [string, number | null][]
 
 export interface ScoreSound {
   seconds: number
@@ -38,22 +41,17 @@ export interface ScoreSound {
   }[]
 }
 
+/** + 0: a rounded -0 is 0 */
 const round = (x: number, digits = 1) =>
-  Number.isFinite(x) ? Math.round(x * 10 ** digits) / 10 ** digits : null
+  Number.isFinite(x) ? Math.round(x * 10 ** digits) / 10 ** digits + 0 : null
 const seconds = (x: number) => round(x, 2)!
 
 /**
- * Measures `doc` from its start to the score's end, where `music render` ends. `renderer`
- * renders only what it does not hold already. `pause` runs between the steps, for a Worker
- * to hear its messages; what it throws ends the measurement.
+ * The meters of `doc`'s sound from its start to the score's end, where `music render` ends.
+ * `hear` takes each track alone and (null) the mix of the tracks, as `renderScore` gives them
+ * and in any order; `figures` takes the finished render.
  */
-export async function measureScore(
-  renderer: MusicRenderer,
-  doc: MusicDoc,
-  pause: () => Promise<void> | void = () => {},
-): Promise<ScoreSound> {
-  const { left, right, sampleRate: rate } = renderer.update(doc)
-  await pause()
+export function scoreMeter(doc: MusicDoc, rate: number) {
   const arrangement = arrange(playedScore(doc))
   const { bars } = arrangement
   const end = secondsAt(arrangement, arrangement.totalBeats)
@@ -61,53 +59,90 @@ export async function measureScore(
   const toEnd = (x: Channels) => x.map((c) => c.subarray(0, Math.round(end * rate)))
   const metered = (x: Channels) => {
     const meter = loudnessMeter(rate, x.length)
-    meter.add(toEnd(x))
+    const kept = toEnd(x)
+    for (let at = 0; at < kept[0]!.length; at += METER_FRAMES)
+      meter.add(kept.map((c) => c.subarray(at, at + METER_FRAMES)))
     return meter
   }
-  const mix = toEnd([left, right])
-  const silences = quietStretches(mix, rate, SILENCE_DBFS, SILENCE_SECONDS).map(([a, b]) => ({
-    bar: bars[starts.filter((at) => at <= a / rate + 0.01).length - 1]!.bar,
-    from: a / rate,
-    seconds: seconds((b - a) / rate),
-  }))
-  const loud = metered(mix)
-  const dry = metered(renderer.dryMix)
-  const tracks: { id: string; events: { bar: number }[]; meter: typeof dry }[] = []
-  for (const { track, events } of arrangement.tracks) {
-    await pause()
-    tracks.push({ id: track.id, events, meter: metered([renderer.dryTrack(track.id)]) })
+  const heard = new Map<string | null, ReturnType<typeof metered>>()
+  const levels = (of: typeof arrangement.tracks, from: number, to: number): TrackLevels => {
+    const mix = heard.get(null)!.lufs(from, to)
+    return of
+      .map(({ track }): TrackLevels[number] => [
+        track.id,
+        round((heard.get(track.id)?.lufs(from, to) ?? -Infinity) - mix),
+      ])
+      .sort((a, b) => (b[1] ?? -Infinity) - (a[1] ?? -Infinity))
   }
-  await pause()
-  const levels = (of: typeof tracks, from: number, to: number): TrackLevels =>
-    Object.fromEntries(
-      of
-        .map(({ id, meter }) => [id, round(meter.lufs(from, to) - dry.lufs(from, to))] as const)
-        .sort((a, b) => (b[1] ?? -Infinity) - (a[1] ?? -Infinity)),
-    )
 
   const firsts = bars.flatMap((bar, i) =>
     i && bars[i - 1]!.section === bar.section && bars[i - 1]!.pass === bar.pass ? [] : [i],
   )
-  return {
-    seconds: seconds(end),
-    lufs: round(loud.lufs()),
-    truePeakDb: round(20 * Math.log10(truePeak(mix))),
-    tracks: levels(tracks, 0, end),
-    sections: firsts.map((first, i) => {
-      const next = firsts[i + 1] ?? bars.length
-      const from = starts[first]!
-      const to = starts[next] ?? end
-      const playing = tracks.filter((t) => t.events.some((e) => e.bar >= first && e.bar < next))
-      const quiet = silences.filter((s) => s.from >= from && s.from < to)
-      return {
-        section: bars[first]!.section.id,
-        bars: [first + 1, next],
-        from: seconds(from),
-        to: seconds(to),
-        lufs: round(loud.lufs(from, to)),
-        tracks: levels(playing, from, to),
-        ...(quiet.length ? { silences: quiet.map((s) => ({ ...s, from: seconds(s.from) })) } : {}),
-      }
-    }),
+
+  const figures = (render: Channels): ScoreSound => {
+    const mix = toEnd(render)
+    const loud = metered(mix)
+    const silences = quietStretches(mix, rate, SILENCE_DBFS, SILENCE_SECONDS).map(([a, b]) => ({
+      // the bar as played, which also says the section
+      at: starts.filter((start) => start <= a / rate + 0.01).length - 1,
+      from: seconds(a / rate),
+      seconds: seconds((b - a) / rate),
+    }))
+    return {
+      seconds: seconds(end),
+      lufs: round(loud.lufs()),
+      truePeakDb: round(20 * Math.log10(truePeak(mix))),
+      tracks: levels(arrangement.tracks, 0, end),
+      sections: firsts.map((first, i) => {
+        const next = firsts[i + 1] ?? bars.length
+        const from = starts[first]!
+        const to = starts[next] ?? end
+        const playing = arrangement.tracks.filter((t) =>
+          t.events.some((e) => e.bar >= first && e.bar < next),
+        )
+        const quiet = silences.filter((s) => s.at >= first && s.at < next)
+        return {
+          section: bars[first]!.section.id,
+          bars: [first + 1, next],
+          from: seconds(from),
+          to: seconds(to),
+          lufs: round(loud.lufs(from, to)),
+          tracks: levels(playing, from, to),
+          ...(quiet.length
+            ? { silences: quiet.map(({ at, ...s }) => ({ bar: bars[at]!.bar, ...s })) }
+            : {}),
+        }
+      }),
+    }
   }
+
+  return {
+    /** seconds */
+    end,
+    hear(track: string | null, channels: Channels) {
+      heard.set(track, metered(channels))
+    },
+    figures,
+  }
+}
+
+/**
+ * Measures the `doc` a `MusicRenderer` plays: it renders only what it does not hold already.
+ * `pause` runs between the steps, for a Worker to hear its messages; what it throws ends the
+ * measurement.
+ */
+export async function measureScore(
+  renderer: MusicRenderer,
+  doc: MusicDoc,
+  pause: () => Promise<void> | void = () => {},
+): Promise<ScoreSound> {
+  const { left, right, sampleRate } = renderer.update(doc)
+  const meter = scoreMeter(doc, sampleRate)
+  meter.hear(null, renderer.dryMix)
+  for (const { id } of doc.tracks) {
+    await pause()
+    meter.hear(id, [renderer.dryTrack(id)])
+  }
+  await pause()
+  return meter.figures([left, right])
 }

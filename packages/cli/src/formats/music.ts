@@ -17,6 +17,7 @@ import {
   readMusicFile,
   PRESET_NAMES,
   renderScore,
+  SAMPLE_RATE,
   soundTags,
   mixReference,
   type Issue,
@@ -191,24 +192,27 @@ export async function musicSound(doc: MusicDoc): Promise<ScoreSound> {
   const score = JSON.stringify(doc)
   if (measured?.score !== score) {
     await loadMusicData(doc)
-    const { MusicRenderer } = await import('@gladoffice/music-core/engine')
-    const { measureScore } = await import('@gladoffice/audio-core/score-sound')
-    measured = { score, sound: await measureScore(new MusicRenderer(), doc) }
+    const { scoreMeter } = await import('@gladoffice/audio-core/score-sound')
+    // not a `MusicRenderer`, which holds every segment: gigabytes for a long orchestral score
+    const { end, hear, figures } = scoreMeter(doc, SAMPLE_RATE)
+    const { left, right } = renderScore(doc, { to: end, hear })
+    measured = { score, sound: figures([left, right]) }
   }
   return measured.sound
 }
 
 /** The figures as lines, for a person at the terminal. */
 export function musicSoundText(sound: ScoreSound): string {
-  const levels = (tracks: ScoreSound['tracks']) =>
-    Object.entries(tracks).map(([id, level]) => `${id} ${level ?? 'not heard'}`)
+  // a section under half a second may hold no 400 ms block to measure
+  const levels = (tracks: ScoreSound['tracks'], seconds: number) =>
+    tracks.map(([id, level]) => `${id} ${level ?? (seconds < 0.5 ? 'too short' : 'not heard')}`)
   return [
     `sound: ${sound.lufs ?? '-'} LUFS, true peak ${sound.truePeakDb ?? '-'} dBTP, ${sound.seconds} s`,
-    `tracks, LU against the mix: ${levels(sound.tracks).join(', ')}`,
+    `tracks, LU against the mix: ${levels(sound.tracks, sound.seconds).join(', ')}`,
     ...sound.sections.map((s) =>
       [
         `${s.section}, bars ${s.bars.join('-')}, ${s.from}-${s.to} s: ${s.lufs ?? '-'} LUFS`,
-        ...levels(s.tracks),
+        ...levels(s.tracks, s.to - s.from),
         ...(s.silences ?? []).map(
           (q) => `silence of ${q.seconds} s from ${q.from} s (bar ${q.bar})`,
         ),

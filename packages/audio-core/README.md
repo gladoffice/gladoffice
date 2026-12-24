@@ -13,7 +13,8 @@ is `apps/audio`; decoding compressed formats is the browser's job there.
 - `.`: `AudioDoc`, `renderClips`, the effects, `mix`, `peaks`, `resample`, `readWav`,
   `writeWav`, `isWav`, `sniffCodec` and the other sniffers.
 - `./ops`: `AUDIO_OP_NAMES`, `audioOpCatalogBody`, `parseAudioOp`, `applyAudioOps`, `applyAudioOpsSync`.
-- `./score-sound`: `measureScore`, the sound of a rendered score in figures (for `music_check`).
+- `./score-sound`: `scoreMeter` and `measureScore`, the sound of a rendered score in figures
+  (for `music_check`).
 - `./inspect`: `describeAudio` (for `audio_read`) and `checkAudio` (for `audio_check`).
 - `./flac`, `./flac-decode`: the FLAC encoder, and a minimal decoder for the CLI and tests.
 - `./hum-audio`: a hummed take for `transcribeAudio` as mono samples, WAV and FLAC only

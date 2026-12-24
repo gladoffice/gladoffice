@@ -69,7 +69,7 @@ it('the render worker measures the render it holds, and stops when the score cha
   send({ type: 'measure', id: 1, doc })
   const { sound } = await answer(1, 2)
   expect(sound.lufs).toBeLessThan(0)
-  expect(sound.tracks).toEqual({ melody: expect.any(Number) })
+  expect(sound.tracks).toEqual([['melody', expect.any(Number)]])
 
   send({ type: 'measure', id: 1, doc })
   send({ id: 2, doc })

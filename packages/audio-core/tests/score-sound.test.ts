@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/music/synthesizer.md, Sound measurements
 import { expect, it, vi } from 'vitest'
-import { newScore, type MusicDoc } from '@gladoffice/music-core'
+import { newScore, renderScore, type MusicDoc } from '@gladoffice/music-core'
 import { MusicRenderer } from '@gladoffice/music-core/engine'
-import { measureScore } from '../src/score-sound'
+import { measureScore, scoreMeter } from '../src/score-sound'
 
 const RATE = 48_000
 const whole = (pitch: number | null) => [{ pitch, dur: { base: 1 as const } }]
@@ -62,21 +62,70 @@ it('measureScore gives a tone of known level its loudness, true peak, levels, ba
   )
   expect(sound.seconds).toBe(10)
   // the blocks that reach into the rests move a sum by a little
-  expect(sound.tracks.melody).toBeCloseTo(-3, 0)
-  expect(sound.tracks.low).toBeCloseTo(-12, 0)
+  expect(sound.tracks.map(([id]) => id)).toEqual(['melody', 'low'])
+  expect(sound.tracks[0]![1]).toBeCloseTo(-3, 0)
+  expect(sound.tracks[1]![1]).toBeCloseTo(-12, 0)
   expect(sound.sections.map((s) => [s.section, s.bars, s.from, s.to])).toEqual([
     ['a', [1, 2], 0, 4],
     ['a', [3, 4], 4, 8],
     ['b', [5, 5], 8, 10],
   ])
   // only the tracks with notes in the section
-  expect(sound.sections[0]!.tracks).toEqual({ melody: -3 })
-  expect(sound.sections[2]!.tracks).toEqual({ melody: -3, low: -12 })
+  expect(sound.sections[0]!.tracks).toEqual([['melody', -3]])
+  expect(sound.sections[2]!.tracks).toEqual([
+    ['melody', -3],
+    ['low', -12],
+  ])
   expect(sound.sections.map((s) => s.silences)).toEqual([
     [{ bar: 2, from: 2, seconds: 2 }],
     [{ bar: 2, from: 6, seconds: 2 }],
     undefined,
   ])
+})
+
+it('measureScore gives a silence that starts with a section to that section', async () => {
+  const doc = score()
+  doc.global.bpm = 121
+  // section b starts at 7.934 s, inside the 10 ms window the silence is found from
+  const mix = tone(11, -23, [[7.93, 11]])
+  const { sections } = await measureScore(rendered(mix, { mix }), doc)
+  expect(sections.map((s) => s.silences)).toEqual([
+    undefined,
+    undefined,
+    [{ bar: 1, from: 7.93, seconds: 1.99 }],
+  ])
+})
+
+it('measureScore lists the loudest track first, whatever the ids', async () => {
+  const text = JSON.stringify(score()).replaceAll('"melody"', '"10"').replaceAll('"low"', '"2"')
+  const dry = { mix: tone(11, -20), 10: tone(11, -23), 2: tone(11, -32) }
+  const sound = await measureScore(rendered(dry.mix, dry), JSON.parse(text))
+  expect(sound.tracks).toEqual([
+    ['10', -3],
+    ['2', -12],
+  ])
+})
+
+it('renderScore hands scoreMeter one track at a time, for the figures measureScore gives', async () => {
+  const doc = score()
+  doc.tracks.push({ ...structuredClone(doc.tracks[1]!), id: 'off' })
+  doc.tracks[2]!.mix.mute = true
+  doc.sections[1]!.bars[0]!.notes.off = whole(52)
+  const { end, hear, figures } = scoreMeter(doc, 22_050)
+  const heard: [string | null, Float32Array][] = []
+  const { left, right } = renderScore(doc, {
+    to: end,
+    sampleRate: 22_050,
+    hear: (track, channels) => {
+      heard.push([track, channels[0]!])
+      hear(track, channels)
+    },
+  })
+  expect(heard.map(([track]) => track)).toEqual(['melody', 'low', null])
+  expect(heard[1]![1]).toBe(heard[0]![1])
+  const sound = figures([left, right])
+  expect(sound.tracks.at(-1)).toEqual(['off', null])
+  expect(sound).toEqual(await measureScore(new MusicRenderer(22_050), doc))
 })
 
 it('measureScore measures a rendered score, a muted track as not heard, and renders nothing twice', async () => {
@@ -88,8 +137,12 @@ it('measureScore measures a rendered score, a muted track as not heard, and rend
   const sound = await measureScore(renderer, doc)
   expect(update.mock.results[0]!.value.stats.rendered).toBe(0)
   expect(sound.lufs).toBeLessThan(0)
-  expect(sound.tracks).toEqual({ melody: 0, low: null })
-  expect(sound.sections[2]!.tracks).toEqual({ melody: 0, low: null })
+  const levels = [
+    ['melody', 0],
+    ['low', null],
+  ]
+  expect(sound.tracks).toEqual(levels)
+  expect(sound.sections[2]!.tracks).toEqual(levels)
 })
 
 it('measureScore ends when its pause throws, and gives a score without sound no figures', async () => {
@@ -101,5 +154,8 @@ it('measureScore ends when its pause throws, and gives a score without sound no 
   for (const track of doc.tracks) track.mix.mute = true
   const sound = await measureScore(new MusicRenderer(22_050), doc)
   expect([sound.lufs, sound.truePeakDb]).toEqual([null, null])
-  expect(sound.tracks).toEqual({ melody: null, low: null })
+  expect(sound.tracks).toEqual([
+    ['melody', null],
+    ['low', null],
+  ])
 })

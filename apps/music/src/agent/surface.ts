@@ -285,7 +285,7 @@ export function musicTools(): AgentToolCapability[] {
             sound: {
               type: 'boolean',
               description:
-                'measure the rendered score too, seconds of work or more: loudness (LUFS), true peak (dBTP), tracks (LU against the mix of the tracks before reverb and master, loudest first; null: not heard), and per section in play order its bars as played, seconds, loudness, playing tracks and silences of 1 s or more (bar of the section)',
+                'measure the rendered score too, seconds of work or more: loudness (LUFS), true peak (dBTP), tracks ([id, LU against the mix of the tracks before reverb and master], loudest first; null: not heard, or a section under 0.5 s), and per section in play order its bars as played, seconds, loudness, playing tracks and silences of 1 s or more (bar of the section)',
             },
           },
         },
