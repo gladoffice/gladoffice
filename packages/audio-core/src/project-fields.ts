@@ -139,3 +139,7 @@ export const LIMITS = {
   trackName: 200,
   text: 1_000,
 } as const
+
+/** A name or label within its limit, counted in code points as the reader counts it. */
+export const firstChars = (text: string, most: number): string =>
+  text.length > most ? [...text].slice(0, most).join('') : text
