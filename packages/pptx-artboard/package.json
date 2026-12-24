@@ -21,6 +21,7 @@
   },
   "dependencies": {
     "@gladoffice/artboard": "*",
+    "@gladoffice/docx-engine": "*",
     "@gladoffice/fonts": "*",
     "@gladoffice/music-core": "*",
     "@gladoffice/ooxml-repair": "*",
