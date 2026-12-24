@@ -8,6 +8,7 @@ import { PdfDocument } from '@/engine/pdfium/document';
 import { applyRedactions, markAreaRedaction, onVisiblePage } from '@/engine/pdfium/redact';
 import { createAnnotation, readAnnotations, ANNOT } from '@/engine/pdfium/annots';
 import { clearMetadata, readMetadata, writeMetadata } from '@/engine/pdfium/metadata';
+import { encryptDocument } from '@/engine/pdfium/security';
 import { saveDocument } from '@/app/document/saveDocument';
 import { extractPageText } from '@/engine/pdfium/text';
 import { renderPage } from '@/engine/pdfium/render';
@@ -386,6 +387,126 @@ it.each([
   });
 });
 
+/** What a redaction of `find` warns of, in a one-page PDF that shows it. */
+async function warned(
+  find: string,
+  { root = '', page = '', objects = [] as { num: number; body: string }[] },
+  prepare?: (doc: PdfDocument) => void,
+  password?: string,
+): Promise<string> {
+  let source = buildClassicPdf(
+    [
+      { num: 1, body: `<< /Type /Catalog /Pages 2 0 R ${root} >>` },
+      { num: 2, body: '<< /Type /Pages /Kids [3 0 R] /Count 1 /MediaBox [0 0 300 300] >>' },
+      {
+        num: 3,
+        body: `<< /Type /Page /Parent 2 0 R /Contents 5 0 R /Resources << /Font << /F1 6 0 R >> >> ${page} >>`,
+      },
+      { num: 5, body: streamBody('', `BT /F1 12 Tf 50 150 Td (${find}) Tj ET`) },
+      { num: 6, body: FONT },
+      ...objects,
+    ],
+    1,
+  );
+  if (prepare) {
+    const doc = await PdfDocument.open(source);
+    prepare(doc);
+    source = doc.save();
+    doc.dispose();
+  }
+  const op = { op: 'pdf_redact_text', page: 1, find };
+  const result = await applyPdfOps(source, [op], { readFile: () => source, password });
+  if (!result.ok) throw new Error(JSON.stringify(result.failure));
+  return result.warnings.map((warning) => warning.message).join();
+}
+
+const xmp = (title: string) => `<x:xmpmeta><dc:title>${title}</dc:title></x:xmpmeta>`;
+const xmpStream = (data: string, more = '') => ({
+  num: 4,
+  body: streamBody(`/Type /Metadata /Subtype /XML ${more}`, data),
+});
+const utf16 = (text: string) =>
+  toLatin1(
+    new Uint8Array(new Uint16Array([0xfeff, ...[...text].map((c) => c.charCodeAt(0))]).buffer),
+  );
+
+it.each([
+  [
+    'with an entity',
+    'The "Fox" deal',
+    xmpStream(xmp('The &quot;Fox&quot; deal')),
+    'still in: properties (',
+  ],
+  [
+    'with a character number',
+    'The "Fox" deal',
+    xmpStream(xmp('The &#x22;Fox&#34; deal')),
+    'still in: properties (',
+  ],
+  ['in UTF-16', 'Smith Case', xmpStream(utf16(xmp('Smith Case'))), 'still in: properties ('],
+  [
+    'in a filter not read',
+    'Smith Case',
+    xmpStream('3c783e>', '/Filter /ASCIIHexDecode'),
+    'the XMP metadata',
+  ],
+  ['cut off', 'Smith Case', xmpStream('<x:xmpmeta><dc:title>Smi'), 'the XMP metadata'],
+])(
+  'a redaction finds the text in XMP %s, or says it was not searched',
+  async (_kind, find, stream, said) => {
+    expect(await warned(find, { root: '/Metadata 4 0 R', objects: [stream] })).toContain(said);
+    const onPage = await warned(find, { page: '/Metadata 4 0 R', objects: [stream] });
+    expect(onPage).toContain(said.replace('properties', 'page 1'));
+  },
+);
+
+it('a redaction says that the XMP of a protected PDF was not searched', async () => {
+  const objects = [xmpStream(xmp('Smith Case'))];
+  const protect = (doc: PdfDocument) =>
+    encryptDocument(doc, { userPassword: 'u', ownerPassword: 'o' });
+  expect(await warned('Smith Case', { root: '/Metadata 4 0 R', objects }, protect, 'o')).toBe(
+    'these were not searched for the redacted text: the XMP metadata',
+  );
+  expect(await warned('Smith Case', {}, protect, 'o')).toBe('');
+});
+
+it('an attached file counts as searched only when its text is surely read', async () => {
+  const bytes = (text: string) => Uint8Array.from(text, (c) => c.charCodeAt(0));
+  const files: [string, Uint8Array][] = [
+    ['a.csv', bytes('Name;M\xfcller')],
+    ['b.txt', new Uint8Array([0xd5, 0xc5, 0xce, 0xb0])],
+    ['c.rtf', bytes("{\\rtf1 M\\'fcller}")],
+    ['d.eml', bytes('Content-Transfer-Encoding: base64\n\nU21pdGg=')],
+    ['e.html', bytes('<p>M&uuml;ller</p>')],
+    ['f.txt', new TextEncoder().encode('Soup, soupe à l’oignon')],
+    ['g.txt', bytes(utf16('Soup'))],
+    ['h.xml', bytes('<a>Soup</a>')],
+  ];
+  const attach = (list: [string, Uint8Array][]) => (doc: PdfDocument) => {
+    for (const [name, data] of list) addAttachment(doc, name, data);
+  };
+  expect(await warned('Smith Case', {}, attach(files))).toBe(
+    'these were not searched for the redacted text: "a.csv", "b.txt", "c.rtf", "d.eml", "e.html"',
+  );
+  for (const file of [
+    ['g.txt', bytes(utf16('the Smith Case'))],
+    ['h.xml', bytes('<a>Smith&#32;Case</a>')],
+    ['i.html', bytes('<p>Smith Case</p>')],
+  ] as [string, Uint8Array][])
+    expect(await warned('Smith Case', {}, attach([file]))).toContain('still in: attachments (');
+});
+
+it('a redaction names the file of a note as not searched', async () => {
+  const objects = [
+    { num: 10, body: '<< /Type /Annot /Subtype /FileAttachment /Rect [10 10 30 30] /FS 11 0 R >>' },
+    { num: 11, body: '<< /Type /Filespec /F (notes.txt) /UF (notes.txt) /EF << /F 12 0 R >> >>' },
+    { num: 12, body: streamBody('/Type /EmbeddedFile', 'About the Smith Case') },
+  ];
+  expect(await warned('Smith Case', { page: '/Annots [10 0 R]', objects })).toBe(
+    'these were not searched for the redacted text: "notes.txt"',
+  );
+});
+
 it('a redaction names the attached files it could not search', async () => {
   const doc = await PdfDocument.open(taggedPdf());
   const text = new TextEncoder();
@@ -400,8 +521,7 @@ it('a redaction names the attached files it could not search', async () => {
     warnings: [
       {
         code: 'redacted_text_elsewhere',
-        message:
-          'these attached files were not searched for the redacted text: "old.pdf", "report.docx"',
+        message: 'these were not searched for the redacted text: "old.pdf", "report.docx"',
       },
     ],
   });

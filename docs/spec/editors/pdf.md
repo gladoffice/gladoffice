@@ -210,7 +210,10 @@ field`, `apps/pdf/tests/engine/formScripts.test.ts`). A
     opens such a form. In this one redraw a field whose whole format script is
     `AFNumber_Format(…)` or `AFPercent_Format(…)` shows its number as that format does
     (`$1,234.50`), read from the call's arguments without running it (`formattedNumber`); the
-    stored value stays. A negative amount in red shows a minus, in black. Bare as before: any
+    stored value stays. A negative amount in red shows a minus, in black.
+    The field's length limit counts what is typed and does not cut the formatted number (`the length
+limit of a field does not cut its formatted number`); a comb with too few cells, and a field
+    that inherits its limit, show the bare value instead of a cut one. Bare as before: any
     other script, a value that is no plain number, and with a decimal comma a value such as
     `1.500`, which may be either amount (`a form whose fields are all drawn again keeps the
 number format of the others`, `apps/pdf/tests/engine/form-text.test.ts`; `filling a name in
@@ -329,9 +332,13 @@ command line (pdf-agent.md).
   (title, author, subject, keywords and custom ones), the XMP metadata, the attached files or
   other text on the pages, but says where the redacted text still stands (`findTextPlaces`): bookmarks,
   properties (XMP metadata counts as these; `pdf_metadata_remove` drops it), attachments and the
-  pages by number, never the text itself. An attached file is read as plain UTF-8 text; a PDF, a
-  binary file (Office, ZIP, a picture) and one over 32 MB are not searched, and the same message
-  names them as not searched. The app says it in
+  pages by number, never the text itself. A page's own XMP counts as that page. A part
+  counts as searched only when it was surely decoded to its text; the same message names every
+  other part as not searched. XMP: well-formed XML in UTF-8, or UTF-16 with its mark, plain or
+  Flate-compressed; not in a protected PDF whose XMP is encrypted, which PDFium does not decrypt.
+  An attached file: `.txt`, `.csv`, `.tsv`, `.log` and `.xml` in those encodings, up to 32 MB;
+  any other kind (PDF, Office, HTML, RTF, mail) is named, as is the file of a file attachment
+  note. The app says it in
   the toast after Apply, the assistant in the tool's answer, the command line and MCP once for
   the finished batch as the warning `redacted_text_elsewhere`. It looks for each redacted run
   of text from two characters on, whatever its case and spacing, and for a title or property of
@@ -360,7 +367,10 @@ and alternate text of a redacted page and keeps the others`, `redaction scrubs e
 removed field's widgets were on`, `a batch that redacts and then copies a page keeps no
 thumbnail of it`, `redaction drops hybrid XFA data`, `a redaction names every place that still
 holds the text`, `a redaction names the plain XMP metadata that holds the text` (and the
-  compressed), `a redaction names the attached files it could not search`, `an attachment without a file does not stop a redaction`, `rasterizing keeps
+  compressed), `a redaction finds the text in XMP with an entity, or says it was not
+searched`, `a redaction says that the XMP of a protected PDF was not searched`, `an attached file
+counts as searched only when its text is surely read`, `a redaction names the file of a note as
+not searched`, `a redaction names the attached files it could not search`, `an attachment without a file does not stop a redaction`, `rasterizing keeps
 unrelated annotations and honours the crop box origin`, `an area outside the crop box is
 refused`, `remove metadata drops the XMP and rewrites a signed PDF so no revision keeps the
 old Info`, `remove metadata drops the XMP stream`; command line

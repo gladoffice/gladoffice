@@ -29,7 +29,9 @@
       const notes = [
         found.length && t('dialogs.applyRedactions.elsewhere', { places: left }),
         unsearched.length &&
-          t('dialogs.applyRedactions.unsearched', { files: placesText(unsearched) }),
+          t('dialogs.applyRedactions.unsearched', {
+            places: placesText(unsearched, (name) => name ?? t(PLACES.properties)),
+          }),
       ];
       showToast(`${message} ${notes.filter(Boolean).join('; ')}`, 'info');
     } else showToast(message, 'success');

@@ -224,7 +224,7 @@ it('PDF Apply redactions names where the redacted text still stands', async () =
   await waitFor(() => expect(close).toHaveBeenCalledOnce());
   // an earlier test's toast waits for the host and comes first
   expect(toasts.at(-1)).toMatchObject({
-    text: '1 redaction(s) applied. The redacted text is still in: Document properties, Attachments; Attached files not searched: old.pdf',
+    text: '1 redaction(s) applied. The redacted text is still in: Document properties, Attachments; Not searched: old.pdf',
     kind: 'info',
   });
 });
