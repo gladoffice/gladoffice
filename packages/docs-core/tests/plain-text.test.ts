@@ -85,7 +85,7 @@ describe('plain text', () => {
       endnote: [{ id: '4', text: 'End' }],
     }
     expect(documentPlainText(doc, notes).text).toBe(
-      'The review\u00a0covers a year.\nNew!\nBox\nFigure 1. The site\n\nCosts[i][2]漢字\nOld\n' +
+      'The review covers a year.\nNew!\nBox\nFigure 1. The site\n\nCosts[i][2]漢字\nOld\n' +
         '\n[2] Two\nlines\nIn a box\n[i] End\n',
     )
   })
