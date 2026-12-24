@@ -9,7 +9,8 @@ import { expect, it } from 'vitest'
 
 import { applyDvRules, type DvWireRule } from '@gladoffice/xlsx-gateway/gateway/xlsx-dv'
 import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/glad/csv-import'
-import { workbookFileSchema, workbookRangeResultSchema } from '../src/shared/desktop-api'
+import { workbookRangeResultSchema } from '../src/shared/desktop-api'
+import { workbookMetadata } from '../src/web/bridge'
 import { XlsxTestEngine } from './xlsx-wasm-engine'
 
 const SHEET = 'xl/worksheets/sheet1.xml'
@@ -25,9 +26,16 @@ it('an extended validation rule is read, edited and read again', async () => {
   }
   const read = async () => {
     const path = join(directory, 'book.xlsx')
-    await writeFile(path, await zip.generateAsync({ type: 'nodebuffer' }))
-    const { sessionId, sheets } = workbookFileSchema.parse(await engine.open(path))
-    const range = { startRow: 0, endRow: 9, startColumn: 0, endColumn: 1 }
+    const bytes = await zip.generateAsync({ type: 'nodebuffer' })
+    await writeFile(path, bytes)
+    const raw = (await engine.open(path)) as Record<string, unknown>
+    const { sessionId, sheets } = await workbookMetadata(raw, {
+      id: path,
+      name: 'book.xlsx',
+      bytes,
+    })
+    const { rowCount, columnCount } = sheets[0]!
+    const range = { startRow: 0, endRow: rowCount - 1, startColumn: 0, endColumn: columnCount - 1 }
     const { dataValidations } = workbookRangeResultSchema.parse(
       await engine.readRange({ sessionId, sheetId: sheets[0]!.id, range }),
     )
@@ -45,9 +53,7 @@ it('an extended validation rule is read, edited and read again', async () => {
     ] as const) {
       const rule = list(source, endRow)
       expect(await save([rule])).toContain('<x14:dataValidation ')
-      expect(await read()).toEqual([
-        { ruleType: 'list', formulas: [source], ranges: rule.ranges },
-      ])
+      expect(await read()).toEqual([{ ruleType: 'list', formulas: [source], ranges: rule.ranges }])
     }
     expect(await save([])).not.toContain('dataValidation')
     expect(await read()).toEqual([])

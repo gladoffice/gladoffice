@@ -99,6 +99,12 @@ const worksheetMetadataSchema = z
     /// Uncompressed worksheet XML size reported by the sidecar. Optional for
     /// compatibility with an older sidecar binary.
     sourceXmlBytes: z.number().int().nonnegative().optional(),
+    /// Cells the sheet stores, those of them with a value, and the last row and
+    /// column these reach. Absent once the engine has counted enough cells.
+    storedCellCount: z.number().int().nonnegative().optional(),
+    valueCellCount: z.number().int().nonnegative().optional(),
+    valueRowCount: z.number().int().nonnegative().optional(),
+    valueColumnCount: z.number().int().nonnegative().optional(),
     protection: z
       .object({ sheetProtection: sheetProtectionSchema, protectedRanges: protectedRangesSchema })
       .strict()
