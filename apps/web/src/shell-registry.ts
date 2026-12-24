@@ -804,8 +804,9 @@ export const kindBuild = {
     ],
     onUseAfterOpen: [
       {
-        module: /\/apps\/music\/src\/(hum\/HumRecord|Transpose|reference\/ReferenceStrip)\.svelte$/,
-        why: "Record melody (its dialog, capture and analysis, with the Worker its code names; music/hum.md), the Transpose dialog with Note values (music/editor.md) and the reference recording's strip (music/reference.md), so a first offline use finds them",
+        module:
+          /\/apps\/music\/src\/(hum\/HumRecord|Transpose|StemsDialog|reference\/ReferenceStrip)\.svelte$/,
+        why: "Record melody (its dialog, capture and analysis, with the Worker its code names; music/hum.md), the Transpose dialog with Note values (music/editor.md), the dialog and ZIP of Export › Stems (music/interchange.md) and the reference recording's strip (music/reference.md), so a first offline use finds them",
       },
       {
         module: /\/apps\/music\/src\/import-score\.ts$/,
@@ -839,8 +840,8 @@ export const kindBuild = {
       },
       {
         module:
-          /\/packages\/music-core\/src\/flac\.ts$|\/packages\/audio-core\/src\/encoders\/(?:encode|mp3)\.ts$/,
-        why: 'the FLAC and MP3 encoders the audio-export Worker loads with the first export of its format, so a first offline FLAC or MP3 export finds them',
+          /\/packages\/music-core\/src\/(?:flac|synth\/stems)\.ts$|\/packages\/audio-core\/src\/encoders\/(?:encode|mp3)\.ts$/,
+        why: 'the FLAC and MP3 encoders the audio-export Worker loads with the first export of its format, and the renderer of one track alone the render Worker loads with the first Export › Stems (music/interchange.md), so a first offline export finds them',
       },
     ],
     workersOnUse: [

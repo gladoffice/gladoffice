@@ -20,6 +20,8 @@
     "./flac": "./src/flac.ts",
     "./score-text": "./src/score-text.ts",
     "./conform": "./src/conform.ts",
+    "./stems": "./src/synth/stems.ts",
+    "./stem-files": "./src/stem-files.ts",
     "./synth/master": "./src/synth/master.ts",
     "./synth/lossy-headroom": "./src/synth/lossy-headroom.ts",
     "./wav": "./src/wav.ts",

@@ -22,6 +22,7 @@ export const en = {
   exportOgg: 'Ogg (Opus)…',
   exportM4a: 'M4A (AAC)…',
   exportFlac: 'FLAC (lossless)…',
+  exportStems: 'Stems, one file per track…',
   exportPdf: 'PDF score…',
   exportSvg: 'Score image (SVG)…',
   exportPng: 'Score image (PNG)…',
@@ -651,6 +652,7 @@ export const en = {
 export type MusicKey = keyof typeof en
 /** English keys still waiting for their translations: until then they show in English. */
 type PendingKey =
+  | 'exportStems'
   | 'reportMeasures'
   | 'keepSounds'
   | 'issueVoiceSampled'

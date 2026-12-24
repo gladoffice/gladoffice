@@ -10,6 +10,8 @@
 import { MusicRenderer, type ProgressiveRender } from '@gladoffice/music-core/engine'
 import { loadDataFor, setDataSource } from '@gladoffice/music-core/data'
 import type { MusicDoc, Track } from '@gladoffice/music-core'
+import type { StemPart } from '@gladoffice/music-core/stem-files'
+import { wholePercents } from '@gladoffice/platform/worker-task'
 
 // the data files voices need (spectral models, body responses): hashed static assets,
 // fetched only when a score uses them
@@ -43,7 +45,19 @@ export interface SeekRequest {
   id: number
   from: number
 }
-export type WorkerRequest = RenderRequest | PreloadRequest | SeekRequest
+/**
+ * Render one stem (docs/spec/music/synthesizer.md, Stems), in a Worker of its own that ends with
+ * it (`runWorkerTask`): it answers `{progress}`, then a `StemReply`.
+ */
+export interface StemRequest {
+  type: 'stem'
+  doc: MusicDoc
+  index: number
+  muted: boolean
+  lossy: boolean
+}
+export type StemReply = { stem: StemPart | null }
+export type WorkerRequest = RenderRequest | PreloadRequest | SeekRequest | StemRequest
 
 export type RenderReply =
   | { id: number; error: string }
@@ -213,8 +227,33 @@ async function render(request: RenderRequest): Promise<void> {
   }
 }
 
+async function renderStem({ doc, index, muted, lossy }: StemRequest): Promise<void> {
+  try {
+    const [{ scoreStems, stemPeak }] = await Promise.all([
+      import('@gladoffice/music-core/stems'),
+      loadDataFor(doc),
+    ])
+    const stems = scoreStems(doc, { muted })
+    const track = stems.tracks[index]
+    if (!track) return postMessage({ stem: null } satisfies StemReply)
+    const stem = stems.render(
+      index,
+      wholePercents((progress) => postMessage({ progress })),
+    )
+    postMessage(
+      {
+        stem: { ...stem, id: track.id, count: stems.tracks.length, peak: stemPeak(stem, lossy) },
+      } satisfies StemReply,
+      { transfer: [stem.left.buffer, stem.right.buffer] },
+    )
+  } catch (error) {
+    postMessage({ error: error instanceof Error ? error.message : String(error) })
+  }
+}
+
 addEventListener('message', (event: MessageEvent<WorkerRequest>) => {
   const request = event.data
+  if (request.type === 'stem') return void renderStem(request)
   if (request.type === 'preload') {
     // a failed preload is reported by the render that needs the file
     loadDataFor({ tracks: request.tracks as Track[] }).catch(() => {})

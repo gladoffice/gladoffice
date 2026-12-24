@@ -444,6 +444,44 @@ to F5 without a noise tick`).
 - Acceptance: `instrument and sound-effect fingerprints match the released baseline`, `a
 changed sound fails with the rule` (`tests/sound-fingerprints.test.ts`).
 
+### Stems
+
+A stem is one track alone, as it sounds in the mix (decision 2026-12-23).
+`scoreStems(doc, {muted?, to?, sampleRate?})` in `packages/music-core/src/synth/stems.ts`
+(`@gladoffice/music-core/stems`) gives the `tracks` that sound, the `length` every stem has
+and `render(index, progress?)`, which renders one of them; the caller holds one at a time.
+
+- **In a stem:** the track's level, pan, section mix and cut tails, its own share of the
+  reverb (the reverb is linear, so the shares add up to the shared one), and the master's
+  drive and level as plain gains.
+- **Not in a stem:** the compressor and the limiter. They act on the sum, so a share of them
+  belongs to no track, and stems without them can be mixed again. Nor the metronome, the
+  count-in or the reference recording: they are not tracks. Nothing else in the synthesizer
+  reaches from one track to another (there is no side chain).
+- **The sum.** With the compressor and the limiter off, the stems added up are the mix to
+  within −110 dBFS (32-bit float rounding). With them on, the sum less the drive and the
+  level, put through the master, is the finished mix to within −100 dBFS.
+- **Length.** Every stem starts at the first bar and lasts as long as a render of the mix:
+  the last tail of any track, muted ones included, and the reverb's decay. Tempo changes and
+  repeats come from the one arrangement of the whole score.
+- **Tracks.** A track that makes no sound in the mix has no stem: muted, silenced by another
+  track's solo, or without notes. `muted` lifts mute and solo from every track; a section's
+  own mute stays, as it is part of the piece. A drum kit on one track is one stem.
+- **Files** (`writeStems`, `packages/music-core/src/stem-files.ts`, the one loop of the editor and
+  the CLI). Each stem is rendered, handed to the encoder and let go before the next. Without a
+  limiter a stem can be louder than its file holds (some library pieces have one, a
+  solo piano or a choir written loud: up to +9 dBFS measured). Then all are written again at one lower gain, so their
+  balance stays, and the user is told by how many dB. A lossy format's limit is −3.5 dBTP, under
+  which its export changes no sample (`lossyHeadroom`).
+- Acceptance (`packages/music-core/tests/stems.test.ts`): `without the compressor and the
+limiter the stems add up to the mix`, `the stems added up and put through the master are the
+finished mix`, `every stem lasts as long as the mix, tail included, or up to the time asked
+for`, `muted tracks and those another solo silences are left out unless asked for`, `a track
+that plays nothing has no stem`, `a stem tells the share of it rendered`,
+  `stems that fit are written once, as they are`, `a stem too loud for its file lowers every stem
+alike`, `a stem for a lossy file keeps its samples through the encoder headroom`, `a song without
+a sounding track has no stems`.
+
 ### Incremental rendering
 
 `MusicRenderer` (in `music-core`, used by the editor's Worker) keeps rendered segments

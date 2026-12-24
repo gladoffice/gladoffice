@@ -71,7 +71,7 @@
     onSave: () => void
     onSaveAs: () => void
     unsaved: boolean
-    onExport: (format: string, bits?: 16 | 24) => Promise<void>
+    onExport: (format: string, bits?: 16 | 24, stems?: { muted: boolean }) => Promise<void>
     onImport: () => Promise<void>
     audioFormats: AudioFormat[]
     onOpenExample: () => Promise<void>
@@ -137,6 +137,10 @@
     if (player.playing) player.pause()
     return { x: box.left, y: box.bottom, target: controller.recordTarget() }
   }
+
+  // Export › Stems (interchange.md, Stems): its dialog, on the first use
+  const stemsDialog = lazyPart(() => import('./StemsDialog.svelte'))
+  let stemsAt = $state<{ x: number; y: number } | null>(null)
 
   let referenceInput = $state<HTMLInputElement>()
   function addReference() {
@@ -228,6 +232,14 @@
               },
             ]
           : []),
+        {
+          label: t('exportStems'),
+          command: 'music.exportStems',
+          onSelect: () => {
+            const box = row!.getBoundingClientRect()
+            stemsAt = { x: box.left, y: box.bottom }
+          },
+        },
         { label: t('exportPdf'), command: 'music.exportPdf', onSelect: () => void onExport('pdf') },
         { label: t('exportSvg'), command: 'music.exportSvg', onSelect: () => void onExport('svg') },
         { label: t('exportPng'), command: 'music.exportPng', onSelect: () => void onExport('png') },
@@ -287,6 +299,16 @@
       onchange={addReference}
     />
   </div>
+  {#if stemsAt && stemsDialog.need()}
+    <stemsDialog.component
+      {t}
+      {lang}
+      {audioFormats}
+      at={stemsAt}
+      onExport={(...choice) => void onExport(...choice)}
+      onClose={() => (stemsAt = null)}
+    />
+  {/if}
   <QuickAccess
     {lang}
     canSave={unsaved}

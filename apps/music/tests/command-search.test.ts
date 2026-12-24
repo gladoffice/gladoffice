@@ -72,6 +72,7 @@ const DIRECT = [
   'music.exportMusicXml',
   'music.exportPdf',
   'music.exportPng',
+  'music.exportStems',
   'music.exportSvg',
   'music.exportWav16Item',
   'music.exportWav24Item',
