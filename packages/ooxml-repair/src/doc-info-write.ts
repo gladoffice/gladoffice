@@ -8,6 +8,7 @@ import {
   OFFICE_FIELDS,
   PROPERTY_PARTS,
   fieldElements,
+  holdsPlace,
   readOfficeValues,
   toOfficeValues,
   type DocInfo,
@@ -69,7 +70,7 @@ function setField(root: El, place: DocInfoPlace, value: string): void {
     first.kids = [content(value)]
     touch(first)
   } else {
-    const prefix = [...root.scope].find(([, ns]) => ns === place.ns)?.[0]
+    const prefix = [...root.scope].find(([, ns]) => holdsPlace(ns, place))?.[0]
     const tag =
       prefix === undefined
         ? `${place.prefix}:${place.name}`

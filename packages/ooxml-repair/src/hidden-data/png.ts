@@ -26,7 +26,7 @@ function chunks(b: Uint8Array): Chunk[] | null {
   if (b.length < 8 || SIGNATURE.some((v, i) => b[i] !== v)) return null
   const view = new DataView(b.buffer, b.byteOffset, b.byteLength)
   const list: Chunk[] = []
-  for (let at = 8; at < b.length;) {
+  for (let at = 8; at < b.length && list.at(-1)?.type !== 'IEND';) {
     if (at + 12 > b.length) return null
     const end = at + 12 + view.getUint32(at)
     if (end > b.length) return null
@@ -41,18 +41,19 @@ const exifOf = (b: Uint8Array, c: Chunk) => readExif(b, c.start + 8, c.end - 4)
 
 /** What metadata the PNG carries (text, Exif, time), or null when none. */
 export function pngMetadata(b: Uint8Array): { kinds: string[] } | null {
-  const kinds = [
-    ...new Set(
-      (chunks(b) ?? []).flatMap((c) =>
-        c.type === 'eXIf' && exifOf(b, c).onlyOrientation ? [] : (KINDS[c.type] ?? []),
-      ),
+  const list = chunks(b)
+  if (!list?.length) return null
+  const kinds = new Set(
+    list.flatMap((c) =>
+      c.type === 'eXIf' && exifOf(b, c).onlyOrientation ? [] : (KINDS[c.type] ?? []),
     ),
-  ]
-  return kinds.length ? { kinds } : null
+  )
+  if (b.subarray(list.at(-1)!.end).some((v) => v !== 0)) kinds.add('appended data')
+  return kinds.size ? { kinds: [...kinds] } : null
 }
 
 /**
- * The PNG without its metadata chunks; every other chunk keeps its bytes, and a turn the
+ * The PNG without its metadata chunks and anything after its last chunk; every other chunk keeps its bytes, and a turn the
  * Exif gives the picture stays as an Exif of only that.
  */
 export function stripPngMetadata(b: Uint8Array): Uint8Array {
@@ -61,7 +62,7 @@ export function stripPngMetadata(b: Uint8Array): Uint8Array {
   const pieces = [b.subarray(0, 8)]
   for (const c of list) {
     const turn = c.type === 'eXIf' ? (exifOf(b, c).orientation ?? 1) : 1
-    if (turn > 1 && turn <= 8) pieces.push(pngChunk('eXIf', orientationExif(turn)))
+    if (turn > 1) pieces.push(pngChunk('eXIf', orientationExif(turn)))
     if (!(c.type in KINDS)) pieces.push(b.subarray(c.start, c.end))
   }
   return concat(pieces)

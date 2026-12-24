@@ -53,11 +53,13 @@ describe('camera data in exports', () => {
     const doc = {
       base64: `data:image/svg+xml;base64,${toBase64(new TextEncoder().encode(svg))}`,
       text: `data:image/svg+xml,${encodeURIComponent(svg)}`,
+      // as some drawing apps break the lines of a picture's base64
+      lines: `data:image/svg+xml,${encodeURIComponent(svg.replace(SRC, SRC.replace(/.{76}/g, '$&&#10;&#xA;')))}`,
       plain: 'data:image/svg+xml,%3Csvg/%3E',
     }
     await stripPictures(doc)
     expect(doc.plain).toBe('data:image/svg+xml,%3Csvg/%3E')
-    for (const url of [doc.base64, doc.text]) {
+    for (const url of [doc.base64, doc.text, doc.lines]) {
       const out = new TextDecoder().decode(dataUrlBytes(url))
       expect(out).toContain('<title>é</title>')
       clean(dataUrlBytes(/href="([^"]+)"/.exec(out)![1]!))

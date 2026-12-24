@@ -56,6 +56,21 @@ it('a PNG keeps the turn its Exif gives it and nothing else of it', () => {
   expect(stripPngMetadata(png(more))).toEqual(png())
 })
 
+it('a PNG ends with its last chunk', () => {
+  const more = concat([png([...turned(6), 1].with(25, 26)), bytes('CROPPED')])
+  expect(pngMetadata(more)?.kinds).toEqual(['Exif', 'appended data'])
+  expect(stripPngMetadata(more)).toEqual(png(turned(6)))
+  expect(pngMetadata(concat([png(), [0, 0]]))).toBeNull()
+})
+
+it('only 1 to 8 are orientations', () => {
+  for (const value of [0, 9]) {
+    const file = photo(segment(0xe1, concat([bytes('Exif\0\0'), turned(value)])))
+    expect(jpegOrientation(file)).toBe(1)
+    expect(stripJpegMetadata(file)).toEqual(photo())
+  }
+})
+
 it('the orientation of a stripped photo is still read', () => {
   const exif = segment(0xe1, concat([bytes('Exif\0\0'), turned(8)]))
   const note = segment(0xfe, bytes('note'))

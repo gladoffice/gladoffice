@@ -126,9 +126,10 @@ export function readExif(
     const entry = ifd + 2 + i * 12
     if (entry + 12 > end) break
     const tag = u16(entry)
-    if (tag === 0x0112) {
+    const value = u16(entry + 8)
+    if (tag === 0x0112 && value >= 1 && value <= 8) {
       orientationAt = entry + 8
-      orientation = u16(orientationAt)
+      orientation = value
     }
     if (tag === 0x8825) gps = true
   }

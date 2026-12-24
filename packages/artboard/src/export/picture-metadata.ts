@@ -5,8 +5,9 @@ import { dataUrlBytes, toBase64 } from '@gladoffice/platform/base64'
 
 const PICTURE = /^data:image\/(?:jpe?g|png|webp|gif|tiff);base64,/i
 const SVG = /^data:image\/svg\+xml[;,]/i
-/** a picture inside an SVG's text */
-const NESTED = new RegExp(`${PICTURE.source.slice(1)}[\\w+/=\\s]+`, 'gi')
+const BREAK = /&#(?:9|1[03]|x[9ad]);/gi
+/** a picture inside an SVG's text; some apps break its lines with character references */
+const NESTED = new RegExp(`${PICTURE.source.slice(1)}(?:[\\w+/=\\s]+|${BREAK.source})+`, 'gi')
 
 /** Cut the metadata of every picture the document holds as a data URL, in place. */
 export async function stripPictures(doc: object): Promise<void> {
@@ -27,7 +28,7 @@ export async function stripPictures(doc: object): Promise<void> {
   const stripSvg = (src: string) => {
     try {
       const svg = new TextDecoder().decode(dataUrlBytes(src))
-      const cut = svg.replace(NESTED, strip)
+      const cut = svg.replace(NESTED, (url) => strip(url.replace(BREAK, '')))
       return cut === svg
         ? src
         : `data:image/svg+xml;base64,${toBase64(new TextEncoder().encode(cut))}`

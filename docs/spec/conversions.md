@@ -617,6 +617,7 @@ exports all pages as a ZIP of PNG files`, `a design exports as PowerPoint`;
 - **JPEG orientation**: a JPEG keeps its coded picture in the PDF, without its camera data
   (office-hidden-data.md, Pictures in PDF, HTML and SVG exports), and PDF viewers ignore EXIF, so
   `imagesToPdf` reads the EXIF Orientation tag (IFD0, 0x0112, either byte order;
+  `jpegOrientation` in `@gladoffice/ooxml-repair/jpeg`; the turns are in
   `apps/pdf/src/engine/convert/orientation.ts`) and turns or mirrors the picture on its
   page, which takes the picture's seen size (sides swapped for 5 to 8). The SVG editor's PDF
   turns it too; a turned JPEG put on an existing page is coded again upright.
