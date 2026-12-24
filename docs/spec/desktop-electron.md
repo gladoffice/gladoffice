@@ -877,8 +877,13 @@ domain" for this request, and AGENTS.md says so.
   moved or replaced meanwhile is left as it is and the copy is deleted. A copy left by a run that did
   not quit normally is deleted at the next start; a package cleaned away while it waited, on
   Windows too, is downloaded again by Update now.
-- **An AppImage that cannot be replaced.** When its folder takes no new file or the file is no
-  longer the one the app started from (looked at before the download and on Update now), or the copy fails (a full disk), nothing quits and nothing is installed: the
+- **An AppImage that cannot be replaced.** Before the download and on Update now the app looks
+  whether its folder takes a new file, whether the file is still the one the app started from,
+  whether the folder is sticky and both belong to another account (the rename would be refused),
+  and whether the disks have room for the download and its copy, each as large as the installed
+  file. When one of these says no, or the copy fails, nothing quits and nothing is installed. A
+  version whose copy or rename at quit failed is noted in the updater's cache folder
+  (`not-installed`) and not downloaded again; a newer version is tried anew. In each case the
   status becomes `available` with the action `download`, and the notice and the dialog say
   "GladOffice {version} is available. GladOffice cannot replace its own file here, so download
   the new version." with **Download**, the release page.
@@ -985,7 +990,9 @@ quit`, `Update now starts the new AppImage, or the old one when it could not be 
 that share one AppImage keep their updates apart`, `an AppImage that runs unpacked, for want
 of FUSE, starts its new version unpacked too`, `an AppImage in a folder it cannot write offers
 the download page, before anything is downloaded`, `a new AppImage that cannot be put beside the installed one offers the download
-page and quits nothing`, `a verified package cleaned away meanwhile is downloaded again, and
+page and quits nothing`, `without room for the new AppImage, or in a sticky folder where another
+account owns the file, nothing is downloaded`, `a version that could not be installed is only
+offered by hand, after a restart too, and a newer one installs again`, `a verified package cleaned away meanwhile is downloaded again, and
 one a crash left is deleted at start`.
 Installer (`scripts/file-associations.test.mjs`): `the installer opens the app after a first
 install and Update now, not after an update at closing`; on Windows the desktop suite runs the
