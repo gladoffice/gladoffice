@@ -81,12 +81,22 @@ Track Changes only marked) is not held twice:
 
 - a footnote, endnote or comment (with its replies) is copied under a new id, as in Word; its
   body joins the list with its mark, and Undo and Redo take it out and back, as last edited;
-- a bookmark or content control stays with the original. A bookmark whose paragraph is empty in
-  the document, as its text alone was cut, is no original: the paste takes it off that line and
-  gives it to the pasted paragraph, or to the one the text joined.
+- a content control in a line of text, a check box too, is copied without its `w:id`, as are those
+  in a copied text box or table of contents. The attribute is optional and Word gives a new one
+  when it opens the file, so no copy can share an id with another control in the body, a header,
+  a footer, a note or a text box. Each paste is a control of its own, bound to the same data;
+- text pasted into the control it was copied from is that control's text, and an item pasted
+  inside its repeating section is one more item of it;
+- a bookmark, or a content control around whole paragraphs, stays with the original. A bookmark
+  whose paragraph is empty in the document, as its text alone was cut, is no original: the paste
+  takes it off that line and gives it to the pasted paragraph, or to the one the text joined.
 
-A comment over several paragraphs is copied only with both its ends. A table pasted with the
-caret in another table goes into that table's cells.
+A header, a footer, a copied note and a text box take the text of a control only. A comment over
+several paragraphs is copied only with both its ends. A table pasted with the caret in another
+table goes into that table's cells. An opened table the document no longer holds when it is pasted
+(a cut one) is the same table at a new place, so it keeps everything the file has in it, controls
+around its cells' paragraphs and their ids included; not when it goes into another table or a list,
+or comes out of a control over several blocks.
 
 A protected block (equation, text box, chart, table of contents) remembers the opened block
 it comes from (`copyOf`) and saves from that block's XML, with the changes made to it. When
@@ -99,8 +109,10 @@ Known limits:
 
 - a chart copied from an opened file shares the original's data part: data changed in the
   copy, while the original is still there, is not saved;
-- content controls inside the cells of a pasted table are lost; their text stays;
-- a pasted table keeps its text, merged cells, column widths and its cells' own borders, but is
+- controls around whole paragraphs in the cells of a copied table stay with the original; the copy
+  has their text;
+- a copy made by dragging with Ctrl held, and a control split by Enter, are not renewed here;
+- the copy of a table keeps its text, merged cells, column widths and its cells' own borders, but is
   saved with the default borders in place of its table-level ones (`convert/pm-table-model.ts`
   does not hand them on), though the page shows them.
 
@@ -119,6 +131,16 @@ Acceptance (`apps/docs/tests/own-copy-paste.test.ts`):
 - `Docs paste of a copied comment brings its replies, each under its own id`
 - `Docs paste of one end of a commented range makes no comment`
 - `Docs paste of one word leaves the content control with the original`
+- `Docs cut and paste of a table keeps the content controls in its cells`
+- `Docs cut table with content controls pasted into a cell of another keeps its text`
+- `Docs paste of a copy of a line writes no content-control id twice`, and `of a table`
+- `Docs paste of a copied control beside the original makes one of its own`
+- `Docs Undo of a cut and paste of a line brings its content controls back`, and `of a table`
+- `Docs paste of a copied text box or note writes no content-control id twice`
+- `Docs paste in a header brings the text of a content control, not its id`
+- `Docs paste of a copy inside a bound control writes its new text to what it is bound to`
+- `Docs a copy of a bound control stays bound when the original is changed`
+- `Docs paste of a copied item makes an item of the same repeating section, or a section of its own`
 - `Docs paste of a copied note under Track Changes marks no other note`
 - `Docs paste of a copied table inside another table leaves that one whole`
 - `Docs paste of a copy leaves the bookmark and revision ids with the original`
