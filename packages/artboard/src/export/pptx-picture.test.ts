@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The pictures of a .pptx's save (docs/spec/pptx-mapping.md, Saving onto the original).
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import { registerArtboardCapabilities } from '../host/capabilities'
 import { createDocument, createImage } from '../utils/factory'
 import { loadPicture, toPptx } from './pptx-file'
@@ -9,9 +9,17 @@ const PNG =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
 const pptxOpen = vi.fn(() => import('@gladoffice/pptx-artboard/open'))
 
+const register = () =>
+  registerArtboardCapabilities({ pptx: () => import('@gladoffice/pptx-artboard'), pptxOpen })
+
+// the export's code takes longer to load on a busy machine than a test may take
+beforeAll(async () => {
+  register()
+  await toPptx(createDocument({ width: 1920, height: 1080, name: 'Warm' }))
+}, 120_000)
 beforeEach(() => {
   pptxOpen.mockClear()
-  registerArtboardCapabilities({ pptx: () => import('@gladoffice/pptx-artboard'), pptxOpen })
+  register()
 })
 afterEach(() => vi.unstubAllGlobals())
 
