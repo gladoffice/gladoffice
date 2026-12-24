@@ -64,7 +64,7 @@
           ]
         },
         {
-          "text": "Saved as MP4, a WebM's VP9, VP8 or AV1 image is re-encoded as H.264, and its Opus sound becomes AAC where your browser encodes AAC.",
+          "text": "Saved as MP4, a WebM's VP9, VP8 or AV1 image is re-encoded as H.264, and its Opus sound becomes AAC.",
           "src": [
             "packages/viewer-video/src/plan.ts TARGETS mp4 avc",
             "packages/viewer-video/src/plan.ts planAudio (MP4 sound is AAC wherever the browser encodes it)",

@@ -67,9 +67,10 @@
       "h2": "How GladOffice opens ODT",
       "paragraphs": [
         "The Document app edits documents as DOCX. An ODT goes through the document converter, LibreOffice built for WebAssembly, which runs in your browser: it becomes DOCX when you open it and ODT again when you save. Save keeps the `.odt` format.",
-        "The converter is about 35 MB and is downloaded from GladOffice's own site the first time you open or save such a file, then kept for offline use. Some formatting may change in the round trip, and the converter does not yet list what did not carry over."
+        "The converter is about 35 MB and is downloaded from GladOffice's own site the first time you open or save such a file, then kept for offline use. Some formatting may change in the round trip. What did not carry over is named when the file opens, and the first Save asks where to save."
       ],
       "src": [
+        "packages/office-convert/src/odt.ts",
         "docs/spec/architecture.md › The converter",
         "docs/spec/docs-format-entry.md",
         "docs/spec/architecture.md › Heavy files on use",

@@ -69,8 +69,11 @@
   ],
   "changes": [
     {
-      "text": "Only the active sheet is exported.",
-      "src": ["apps/sheets/src/renderer/page-layout-actions.ts activeSheetPdfRequest"]
+      "text": "Only the active sheet is exported, without its hidden rows and columns and the rows a filter hides.",
+      "src": [
+        "apps/sheets/src/renderer/print-html.ts",
+        "apps/sheets/src/renderer/page-layout-actions.ts activeSheetPdfRequest"
+      ]
     },
     {
       "text": "At most 50,000 cells go into one export. A larger sheet needs a smaller Print Area, and the app says so.",
@@ -120,9 +123,9 @@
     },
     {
       "q": "What paper size does the PDF use?",
-      "a": "The one set in the workbook. A workbook without a paper size uses A4 portrait at 100 %. Change it with Page Layout › Size.",
+      "a": "The one set in the workbook. A sheet without a paper size uses that of your Region in Settings, Letter or A4. Change it with Page Layout › Size.",
       "src": [
-        "apps/sheets/src/renderer/print-settings.ts paperSize 9",
+        "apps/sheets/src/renderer/print-settings.ts regionPaperSize",
         "apps/sheets/src/renderer/print-html.ts PAPER_SIZES"
       ]
     }
