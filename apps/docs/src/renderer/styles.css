@@ -2427,7 +2427,6 @@ th.cell-rev-del {
   border-bottom: 2px solid currentColor;
 }
 
-/* Drop cap: first-letter floats to 3 lines height */
 .has-drop-cap::first-letter {
   float: left;
   line-height: 0.85;
@@ -2442,19 +2441,16 @@ th.cell-rev-del {
   font-size: 3em;
 }
 
-/* Margin drop cap (in-margin): negative left margin to push it outside text area */
 [data-drop-cap*='"type":"margin"']::first-letter {
   margin-left: -0.6em;
 }
 
-/* pPrChange (tracked paragraph format change): light amber left border + badge */
 .has-ppr-change {
   border-left: 3px solid var(--docs-paper-ppr);
   padding-left: 4px;
   position: relative;
 }
 
-/* pPrChange badge: "format revision" label at paragraph end via ::after */
 .has-ppr-change::after {
   content: attr(data-ppr-change-label);
   --not-exported: 1;
@@ -2478,9 +2474,8 @@ th.cell-rev-del {
   border-radius: 2px;
 }
 
-/* SDT alias label: tiny floating tag in the top-left corner via ::before.
-   Only the first block of a multi-block control carries the attribute. A list item's
-   ::before is its number, so it has the tag on ::after */
+/* only the first block of a multi-block control carries the attribute; a list item's
+   ::before is its number, so it has the label on ::after */
 .has-sdt[data-sdt-alias]:where(:not(.doc-li))::before,
 .doc-li.has-sdt[data-sdt-alias]::after {
   content: attr(data-sdt-alias);

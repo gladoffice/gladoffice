@@ -154,8 +154,10 @@ const KINDS: Record<string, [JSONContent, words: string][]> = {
     [kept({ blockType: 'table', table: model() }), RUNS + 'Plain'],
     [kept({ textboxes: boxes(), strayRuns: runs }), RUNS + RUNS],
     [kept({ textboxes: boxes({ floating: true }), anchorLine: {} }), RUNS],
+    [kept({ textboxes: boxes({ floating: true }) }), RUNS],
     [kept({ textboxes: boxes({ readOnly: true }) }), RUNS],
     [kept({ fieldDisplay: { kind: 'text', left: 'Field' } }), 'Field'],
+    [kept({ fieldDisplay: { kind: 'text', left: 'GONE', deleted: true } }), ''],
     [kept({ fieldDisplay: { kind: 'tocLine', num: '1', left: 'Title', right: '7' } }), '1Title7'],
     [kept({ fieldDisplay: { kind: 'tocLine', left: 'GONE', right: '7', deleted: true } }), ''],
     [kept({ fieldDisplay: { kind: 'pageBreak' } }), ''],
@@ -207,7 +209,9 @@ const EMPTY = [
   'svg, svg *, math *, .doc-formula-math',
 ].join()
 
-const CONTROLS = 'button, input, select, textarea, [draggable], [class*="handle"], [tabindex]'
+// the empty line at an anchor is of the editor too: the box it holds the place of is written
+const CONTROLS =
+  'button, input, select, textarea, [draggable], [class*="handle"], [tabindex], .doc-anchor-strut'
 
 function unmarkedControls(root: Element): string[] {
   return [...root.querySelectorAll('*')]
@@ -300,17 +304,25 @@ it('every label of the stylesheet is marked, but for a list’s numbers and what
 it('every widget of the editor is marked, but for those that are of the page', () => {
   const root = join(__dirname, '../../../packages/docs-core/src/editor')
   const files = readdirSync(root, { recursive: true, encoding: 'utf8' })
-  const unmarked = files
+  const sources = files
     .filter((name) => name.endsWith('.ts'))
-    .flatMap((name) =>
-      readFileSync(join(root, name), 'utf8')
-        .split('Decoration.widget(')
-        .slice(1)
-        // up to the next decoration: what this one draws
-        .map((rest) => rest.split(/Decoration\.\w+\(/)[0]!)
-        .filter((rest) => !/notExported\(|makeGapEl\(|splitFloatEl\(/.test(rest))
-        .map((rest) => /className = '([^']+)'/.exec(rest)?.[1] ?? `${name}: no class`),
-    )
+    .map((name) => [name, readFileSync(join(root, name), 'utf8')] as const)
+  // the functions that draw a widget, marked in their own body
+  const marking = sources.flatMap(([, source]) =>
+    [...source.matchAll(/^(?:export )?function (\w+El)\([\s\S]*?^}/gm)]
+      .filter(([body]) => body.includes('notExported('))
+      .map(([, name]) => `${name}(`),
+  )
+  expect(marking).toContain('makeGapEl(')
+  const unmarked = sources.flatMap(([name, source]) =>
+    source
+      .split('Decoration.widget(')
+      .slice(1)
+      // up to the next decoration: what this one draws
+      .map((rest) => rest.split(/Decoration\.\w+\(/)[0]!)
+      .filter((rest) => !['notExported(', ...marking].some((call) => rest.includes(call)))
+      .map((rest) => /className = '([^']+)'/.exec(rest)?.[1] ?? `${name}: no class`),
+  )
   // a header's floating pictures, and the page number the layout computed
   expect(unmarked.sort()).toEqual(['doc-field-result', 'page-float-host page-first-floats'])
 })
