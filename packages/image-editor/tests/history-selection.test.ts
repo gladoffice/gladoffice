@@ -4,6 +4,7 @@
 // redo bring the outline back with the pixels; a selection change alone is a step of its own.
 import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { applyImageOps } from '../src/agent'
 import { PictureDoc } from '../src/doc'
 import { select2 } from '../src/packs/select2'
 import { boxMask, mountEditor, press, solid, stubBrowser } from './harness'
@@ -17,6 +18,40 @@ afterEach(() => {
 const mask = (w: number, h: number, box: number[]) => boxMask(w, h, box)
 
 describe('the selection in the history', () => {
+  it('undo and redo of a batch bring back its selection, active layer and paint target', async () => {
+    const doc = new PictureDoc(8, 8, solid(8, 8, [0, 0, 0, 255]))
+    doc.addLayer(solid(8, 8, [9, 9, 9, 255]), 'top')
+    const first = mask(8, 8, [0, 0, 2, 2])
+    doc.selection = first
+    doc.selectionStep('selectRect')
+    const place = () => [doc.width, doc.selection, doc.active, doc.target]
+    // a crop drops the selection and the batch then makes another one
+    const result = await applyImageOps(doc, [
+      { op: 'crop', x: 0, y: 0, width: 4, height: 4 },
+      { op: 'selectRect', x: 1, y: 1, width: 2, height: 2 },
+      { op: 'addMask', layer: 0 },
+    ])
+    expect(result).not.toHaveProperty('failure')
+    const after = place()
+    expect(after.slice(2)).toEqual([0, 'pixels'])
+    doc.undo()
+    expect(place()).toEqual([8, first, 1, 'pixels'])
+    doc.redo()
+    // the next stroke paints the layer, as after the batch, not its mask
+    expect(place()).toEqual(after)
+  })
+
+  it("a batch's selection alone is no step, and the next step's undo keeps it", async () => {
+    const doc = new PictureDoc(8, 8, solid(8, 8, [0, 0, 0, 255]))
+    await applyImageOps(doc, [{ op: 'selectRect', x: 1, y: 1, width: 2, height: 2 }])
+    const selection = doc.selection
+    expect(selection).not.toBeNull()
+    expect(doc.history.size).toBe(0)
+    await applyImageOps(doc, [{ op: 'crop', x: 0, y: 0, width: 4, height: 4 }])
+    doc.undo()
+    expect(doc.selection).toBe(selection)
+  })
+
   it('undoing a Move brings the selection back with the pixels', () => {
     const doc = new PictureDoc(8, 8, solid(8, 8, [0, 0, 0, 255]))
     const before = mask(8, 8, [0, 0, 4, 4])
