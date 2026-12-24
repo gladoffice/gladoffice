@@ -465,12 +465,15 @@ const musicOnUse = [
   [/node_modules\/fflate\//, 'the ZIP code'],
 ]
 
+/** @type {[string, string, [RegExp, string][]][]} */
+const onUseOfKinds = [
+  ['svg', 'SVG', svgOnUse],
+  ['music', 'Music', musicOnUse],
+]
+
 export function onUseOpeningErrors(preload, report) {
   const errors = []
-  for (const [kind, name, onUse] of [
-    ['svg', 'SVG', svgOnUse],
-    ['music', 'Music', musicOnUse],
-  ])
+  for (const [kind, name, onUse] of onUseOfKinds)
     for (const file of new Set(preload.opening?.[kind] ?? []))
       for (const id of report.modules?.[file] ?? [])
         for (const [pattern, what] of onUse)
