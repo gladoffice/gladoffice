@@ -33,7 +33,7 @@ import {
 import { GLAD_MIMETYPE } from '@gladoffice/platform/zip-head'
 import { assertPackageWithinLimits } from './limits'
 import { assertOfficeInput, folderMimetype, packageForm, type OfficeFamily } from './sniff'
-import { assertNotOpen, noteInput, type OwnTab } from './open-files'
+import { assertNotOpen, noteInput, warnOfficeLock, type OwnTab } from './open-files'
 import { assertUnchanged, forgetRead, noteRead, withReads } from './read-files'
 import { CliError, EXIT, type ErrorHints } from './result'
 import { assertWritable } from './write-guard'
@@ -218,6 +218,7 @@ export async function writeChecked(
   // been saved, while the repair ran; the write itself is synchronous from here
   await preflightWrite(abs, options)
   writeOutput(abs, repaired)
+  warnOfficeLock(realizedPath(abs))
 }
 
 /**

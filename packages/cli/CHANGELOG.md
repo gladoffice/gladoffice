@@ -50,6 +50,7 @@
 
 ### Added
 
+- The warning `open_in_office`: the written file has the lock file of Word, Excel, PowerPoint (`~$…`) or LibreOffice (`.~lock.…#`) beside it, so it is probably open there in its older version.
 - The new error code `stale` (exit 2): an edit is not written over a file that another program or command changed or deleted since this one read it, package folders included; it was overwritten without a word. The MCP server runs the edits of one file one after another, so parallel calls all succeed (docs/spec/agent-connector.md, A file changed since it was read).
 - `create --type docx --from x.html` reads the formulas of our own HTML exports (`data-latex`) and MathML that carries its LaTeX as Word equations; the new warning `formulas_as_text` counts the formulas that stay text.
 - `convert x.docx --to txt` writes equations as `$LaTeX$` (`$$LaTeX$$` for a display equation); it dropped them.

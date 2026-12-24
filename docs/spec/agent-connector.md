@@ -337,6 +337,12 @@ refused`, `packages/cli/tests/live.test.ts`).
 - **Reads are allowed.** Read tools read the file on disk; when that file is open with
   unsaved changes, the answer adds the warning `open_in_app_unsaved` (the disk copy is
   older than what the user sees; read the tab with `live_tab_inspect` instead).
+- **Open in an Office program** (2026-12-24). A written file with the lock file of Word, Excel or
+  PowerPoint (`~$` before the name; Word puts it in place of a long name's first two letters) or
+  LibreOffice (`.~lock.<name>#`) beside it gives the warning `open_in_office`: the program shows
+  the older version, and saving there replaces the edit. It is no refusal, as a crash leaves the
+  lock file behind (`a file with the lock file of Word, Excel or LibreOffice beside it is
+written with a warning`, `packages/cli/tests/open-files.test.ts`).
 - **Asking an endpoint** (`open_check`, [browser-bridge.md](browser-bridge.md#protocol-v1)):
   the connector lists the endpoints (no endpoint, no question), sends
   `open_check { id, path }` to each, without `hello` and so without asking the user,

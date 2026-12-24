@@ -6,7 +6,9 @@
  * No endpoint running, no question.
  */
 import { AsyncLocalStorage } from 'node:async_hooks'
+import { existsSync } from 'node:fs'
 import { createConnection } from 'node:net'
+import { basename, dirname, extname, join } from 'node:path'
 import {
   createLineDecoder,
   encodeLine,
@@ -219,6 +221,29 @@ export async function assertNotOpen(
   )
 }
 
+/**
+ * Warn when an Office program's lock file lies beside the written file `real`: the program
+ * still shows the older version, and its next save may replace this one. Only a warning, as a
+ * crash leaves the lock file behind.
+ */
+export function warnOfficeLock(real: string): void {
+  const name = basename(real)
+  // Word puts ~$ in place of a long name's first letters: two of 8 or more, one of 7
+  const letters = name.length - extname(name).length
+  const cut = letters > 7 ? 2 : letters === 7 ? 1 : 0
+  const lock = [`~$${name}`, `~$${name.slice(cut)}`, `.~lock.${name}#`].find((file) =>
+    existsSync(join(dirname(real), file)),
+  )
+  if (!lock) return
+  const program = lock.startsWith('~$') ? 'Microsoft Office' : 'LibreOffice'
+  scope.getStore()?.warn({
+    code: 'open_in_office',
+    message: `${name} seems to be open in ${program} (${lock} lies beside it): what is open there is the older version, and saving it would replace this change`,
+    suggestion:
+      'ask the user to close the file there without saving and to open it again; if it is not open, the lock file is a leftover',
+  })
+}
+
 async function warnUnsavedInputs(current: OpenScope): Promise<void> {
   for (const real of current.inputs) {
     const answer = await askOpen(current.env, real)
@@ -234,4 +259,8 @@ async function warnUnsavedInputs(current: OpenScope): Promise<void> {
 }
 
 /** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
-export const OPEN_FILE_WARNING_CODES = ['open_check_unanswered', 'open_in_app_unsaved'] as const
+export const OPEN_FILE_WARNING_CODES = [
+  'open_check_unanswered',
+  'open_in_app_unsaved',
+  'open_in_office',
+] as const
