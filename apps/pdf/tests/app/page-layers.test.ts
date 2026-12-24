@@ -42,7 +42,7 @@ afterEach(async () => {
 async function open(bytes: Uint8Array) {
   await documentStore.getState().openBytes({ name: 'layers.pdf', bytes });
 }
-function pointer(element: HTMLElement, type: string, x: number, y: number) {
+function pointer(element: HTMLElement, type: string, x: number, y: number, detail = 1) {
   element.setPointerCapture = vi.fn();
   flushSync(() =>
     fireEvent(
@@ -52,6 +52,7 @@ function pointer(element: HTMLElement, type: string, x: number, y: number) {
         button: 0,
         clientX: x,
         clientY: y,
+        detail,
       }),
     ),
   );
@@ -156,8 +157,17 @@ it('PDF text and redaction selections use semantic colours while markup keeps it
   }
 });
 
-it('PDF Mark text over the hidden text of a scan marks nothing and asks for an area', async () => {
-  const draw = 'q 200 0 0 200 0 0 cm /Im Do Q BT /F1 24 Tf 3 Tr 100 100 Td (Secret) Tj ET';
+it.each([
+  ['of a scan', 'q 200 0 0 200 0 0 cm /Im Do Q BT /F1 24 Tf 3 Tr 100 100 Td (Secret) Tj ET', 92],
+  // as recognized over print whose font does not tell its letters; the point is on the layer only
+  [
+    'over printed letters, by a double click',
+    'BT /F1 24 Tf 100 100 Td (VHFUHW) Tj 3 Tr 0 6 Td (Secret) Tj ET',
+    79,
+    2,
+  ],
+])('PDF Mark text over the hidden text %s marks nothing and asks for an area', async (...test) => {
+  const [, draw, y, detail = 1] = test;
   await open(
     buildClassicPdf(
       [
@@ -184,9 +194,9 @@ it('PDF Mark text over the hidden text of a scan marks nothing and asks for an a
   viewStore.getState().setTool('redact-text');
   const view = renderSvelte(TextLayer, { pageIndex: 0, zoom: 1 });
   const layer = view.getByTestId('text-layer-0');
-  pointer(layer, 'pointerdown', 104, 92);
-  pointer(layer, 'pointermove', 160, 92);
-  pointer(layer, 'pointerup', 160, 92);
+  pointer(layer, 'pointerdown', 104, y, detail);
+  pointer(layer, 'pointermove', 160, y);
+  pointer(layer, 'pointerup', 160, y);
   expect(toasts).toMatchObject([
     { text: expect.stringMatching(/hidden or lies under a picture.*Use Mark area/), kind: 'error' },
   ]);

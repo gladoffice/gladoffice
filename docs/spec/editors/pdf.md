@@ -378,7 +378,8 @@ command line (pdf-agent.md).
   - **A hidden text layer never tells where the printed letters are, so nothing is placed or kept by it** (review, 2026-12-24).
     A scan's recognized text lies only roughly over its print, by as much as a letter or a line in the layers that real programs write.
     Three designs that derived the place of the print from it each left a part of a redacted word readable, and nothing in the file could tell when.
-    - A letter is unseen when the page drawn without its text looks the same at that letter, whatever the reason (`printCheck`, `scan.ts`). It is
+    - A letter is unseen when the page drawn without its text looks the same at that letter, whatever the reason (`printCheck`, `scan.ts`),
+      and always in an invisible render mode (3 or 7), as there only other text at the same place can differ. It is
       over print when, besides, the page without its text is not of one colour there, whatever draws the print: a picture, outlines, a pattern.
       A letter without a pixel on the page does not count. Only pages that are to be redacted are drawn for this.
     - A text mark is refused when one of its own letters is unseen: Mark text makes no mark and says that an area must be drawn over the
