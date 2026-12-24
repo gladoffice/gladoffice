@@ -263,8 +263,8 @@ describe('note snapshots', () => {
       expect(vml).toContain(shape(1026, '1, 15, 4, 2, 3, 15, 8, 2', 4, 0))
     })
 
-    it('a note a sort moved keeps its fonts beside an edited one, and a copy has none', async () => {
-      const { comments } = await excelNotes([
+    it('a note a sort moved keeps its fonts and its box beside an edited one, and a copy has none', async () => {
+      const { comments, vml } = await excelNotes([
         { row: 4, column: 0, ...first },
         { row: 0, column: 1, author: 'Ann', text: 'edited' },
         { row: 6, column: 1, ...first },
@@ -273,6 +273,8 @@ describe('note snapshots', () => {
         `<comment ref="A5" authorId="0" shapeId="0"><text>${bold}</text></comment>`,
       )
       expect(comments.match(/<b\/>/g)).toHaveLength(1)
+      expect(vml).toContain(shape(1025, '1, 15, 4, 2, 8, 15, 16, 2', 4, 0))
+      expect(vml.match(/infoBackground/g)).toHaveLength(1)
     })
 
     it('a new note leaves the others as they were and gets a box of its own', async () => {
@@ -352,6 +354,18 @@ describe('note pictures', () => {
     expect(vml).toContain(
       '<v:fill o:relid="rId1" o:title="photo.png" recolor="t" rotate="t" type="frame"/>',
     )
+  })
+
+  it('a picture goes with its note when a sort moves it, and a new note in its cell has none', async () => {
+    const notes = [
+      { row: 4, column: 0, author: 'fixture', text: 'note' },
+      { row: 0, column: 1, author: 'fixture', text: 'new here' },
+    ]
+    const plan = await planNotes([{ sheetName: 'Data', notes }], await workbookWithPictureNote())
+    const shapes = plan.replaced.get('xl/drawings/vmlDrawing1.vml')!.split('<v:shape ').slice(1)
+    const withPicture = shapes.filter((shape) => shape.includes('type="frame"'))
+    expect(withPicture).toHaveLength(1)
+    expect(withPicture[0]).toContain('<x:Row>4</x:Row><x:Column>0</x:Column>')
   })
 
   it('reads back a picture an older producer hung on v:imagedata', async () => {

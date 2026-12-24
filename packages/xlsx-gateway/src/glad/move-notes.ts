@@ -123,10 +123,12 @@ function commentsOf(xml: string) {
 }
 
 /** A comments part written anew keeps the root of the old one, transitional or strict, and with
- *  its fonts every comment that says the same, in the same cell or where a sort took it. */
+ *  its fonts every comment that says the same, in the same cell or where a sort took it: `went`
+ *  has the old cell of each with its new one. */
 export const asBefore = (old: string, xml: string) => {
+  const went = new Map<string, string>()
   const root = /<comments\b[^>]*?\sxmlns="[^>]*>/.exec(old)?.[0]
-  if (!root) return xml
+  if (!root) return { xml, went }
   const left = new Set(commentsOf(old).written.filter(({ prefix }) => !prefix))
   const anew = new Set(commentsOf(xml).written)
   const same = [true, false].flatMap((own) =>
@@ -138,11 +140,12 @@ export const asBefore = (old: string, xml: string) => {
       if (!was) return []
       left.delete(was)
       anew.delete(note)
+      went.set(was.ref, ref)
       const kept = setAttribute(old.slice(was.start, was.end), 'ref', ref)
       return [{ start, end, text: setAttribute(kept, 'authorId', attributes.get('authorId')) }]
     }),
   )
-  return spliceSpans(xml, same).replace(/<comments\b[^>]*>/, () => root)
+  return { xml: spliceSpans(xml, same).replace(/<comments\b[^>]*>/, () => root), went }
 }
 
 function cellOfBox(shape: string) {
@@ -151,13 +154,34 @@ function cellOfBox(shape: string) {
   return { row, column, ref: `${columnName(column)}${row + 1}` }
 }
 
-/** The boxes of a drawing's notes by cell. */
-export const boxesOf = (vml: string) =>
-  new Map(
-    (vml.match(NOTE_SHAPES) ?? [])
-      .filter((shape) => shape.includes('ObjectType="Note"'))
-      .map((shape) => [cellOfBox(shape).ref, shape]),
-  )
+/** The box moved with its note, as far as the note went. */
+function boxAt(shape: string, note: { readonly row: number; readonly column: number }): string {
+  const { row, column } = cellOfBox(shape)
+  if (note.row === row && note.column === column) return shape
+  const by = [note.column - column, 0, note.row - row, 0]
+  return shape
+    .replace(/<x:Row>[^<]*/, () => `<x:Row>${note.row}`)
+    .replace(/<x:Column>[^<]*/, () => `<x:Column>${note.column}`)
+    .replace(/(<x:Anchor>)([^<]*)/, (_match, open: string, marks: string) => {
+      const shifted = marks.split(',').map((mark, i) => Math.max(0, Number(mark) + by[i % 4]!))
+      return open + shifted.join(', ')
+    })
+}
+
+/** The boxes of a drawing's notes by the cells their notes `went` to; an edited note, which is
+ *  not in there, finds the box of its cell. */
+export function boxesOf(vml: string, went: ReadonlyMap<string, string>): Map<string, string> {
+  const boxes = (vml.match(NOTE_SHAPES) ?? [])
+    .filter((shape) => shape.includes('ObjectType="Note"'))
+    .map((shape) => [cellOfBox(shape).ref, shape] as const)
+  return new Map([
+    ...boxes.filter(([ref]) => !went.has(ref)),
+    ...boxes.flatMap(([ref, shape]) => {
+      const to = went.get(ref)
+      return to === undefined ? [] : [[to, boxAt(shape, parseAddress(to))] as const]
+    }),
+  ])
+}
 
 /// Notes that only moved or went (a sort, an inserted row) keep their fonts and boxes: their
 /// comments and shapes change cell in place. Of notes with the same words the one of the
@@ -193,19 +217,10 @@ async function moveNotes(
   let boxes = 0
   const vml = (await pkg.readText(vmlPath)).replace(NOTE_SHAPES, (shape) => {
     if (!shape.includes('ObjectType="Note"')) return shape
-    const { row, column, ref } = cellOfBox(shape)
-    const note = moved.get(ref)
+    const note = moved.get(cellOfBox(shape).ref)
     if (!note) return ''
     boxes += 1
-    if (note.row === row && note.column === column) return shape
-    const by = [note.column - column, 0, note.row - row, 0]
-    return shape
-      .replace(/<x:Row>[^<]*/, () => `<x:Row>${note.row}`)
-      .replace(/<x:Column>[^<]*/, () => `<x:Column>${note.column}`)
-      .replace(/(<x:Anchor>)([^<]*)/, (_match, open: string, marks: string) => {
-        const shifted = marks.split(',').map((mark, i) => Math.max(0, Number(mark) + by[i % 4]!))
-        return open + shifted.join(', ')
-      })
+    return boxAt(shape, note)
   })
   if (left.length > 0 || boxes !== notes.length) return false
   // the name of a deleted note's writer goes too; its place in the list stays, as the others count

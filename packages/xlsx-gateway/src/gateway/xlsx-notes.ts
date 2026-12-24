@@ -516,6 +516,7 @@ export async function applySheetNotes(
   // Comments part: rewrite in place, or allocate a fresh one. Only a part added here needs
   // a content type, so a text edit on existing parts never reads [Content_Types].xml.
   let partAdded = false
+  let went: ReadonlyMap<string, string> = new Map()
   let commentsPath = existingCommentsPath
   if (commentsPath === null) {
     partAdded = true
@@ -528,21 +529,23 @@ export async function applySheetNotes(
     pkg.add(commentsPath, buildCommentsXml(notes, threaded.legacy))
   } else {
     const old = await pkg.readText(commentsPath)
-    pkg.write(commentsPath, asBefore(old, buildCommentsXml(notes, threaded.legacy)))
+    const kept = asBefore(old, buildCommentsXml(notes, threaded.legacy))
+    went = kept.went
+    pkg.write(commentsPath, kept.xml)
   }
   touchedEntries.add(commentsPath)
 
   // VML part: keep foreign shapes, replace the note shapes.
   if (existingVmlPath !== null && (await pkg.has(existingVmlPath))) {
     const original = await pkg.readText(existingVmlPath)
-    const carried = noteShapePictures(original)
+    // GladOffice: a note has its box from the file, picture and all, until its picture changes
+    const boxes = boxesOf(original, went)
+    const carried = noteShapePictures([...boxes.values()].join(''))
     const vml = stripNoteShapes(original)
     const end = vml.lastIndexOf('</xml>')
     if (end === -1) throw new NoteEditError(`${existingVmlPath} is not a VML drawing.`)
     const firstId = nextShapeId(original)
     const pictures = await notePictureFills(pkg, existingVmlPath, notes, carried, touchedEntries)
-    // GladOffice: a note has its box from the file until its picture changes
-    const boxes = boxesOf(original)
     const shapes = notes
       .map(
         (note, index) =>
