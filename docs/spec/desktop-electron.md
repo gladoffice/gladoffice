@@ -336,6 +336,24 @@ same-origin`, `Referrer-Policy: no-referrer` and the web's `Permissions-Policy`.
 - **Permissions.** `setPermissionRequestHandler` and `setPermissionCheckHandler` allow only
   the app's origin and only `clipboard-sanitized-write`, `fullscreen`, `local-fonts`,
   `media` (microphone, for hum to score and recording) and `screen-wake-lock` (Present); everything else is denied.
+  - **A menu's Paste reads the clipboard** (2026-12-24; `electron/menu-paste.ts`). The preload
+    hears the person's own click (`isTrusted`) on an item whose `data-command` is in its list,
+    in the page and in the editors' own frames, and tells the main process on a channel the
+    page cannot reach; the next `clipboard-read` request within three seconds is then allowed,
+    once, and only from the app's origin in the focused window. Every other read is denied, so
+    `navigator.permissions` still says so.
+  - Sheets: the ribbon's Paste and Paste Special count, and the grid's right-click menu, whose
+    items our patch of `@univerjs/ui` gives their `data-command`. Paste chosen in command search
+    does not count yet: a script presses the button (TODO.md).
+  - The threat: a script that got into the app's page could otherwise read, at any moment and
+    unseen, what the person copied in another program, such as a password; now it gets nothing
+    until the person clicks an item that looks to the preload like Paste, and then one read.
+  - Acceptance (`menu-paste.test.ts`): `only the person's own click on a menu's Paste counts`,
+    `one read for each click, soon after it, in the focused window of the app`, `a click counts
+no more once another page loads`; E2E (`e2e/desktop/menu-paste.spec.ts`): `Design's menu
+pastes what another program copied, and no script reads it`, `the Sheets grid's
+right-click Paste pastes what another program copied`, `SVG Vector’s Edit › Paste places
+the picture another program copied`.
 - **No runtime requests of Electron's own.** Spelling: Windows and macOS use the system's
   checker (no download). On Linux Chromium fetches Hunspell dictionaries, from Google by
   default and even with the window's `spellcheck: false` (seen 2026-12-10): the download URL

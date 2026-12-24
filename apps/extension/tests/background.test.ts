@@ -72,6 +72,27 @@ it('extension routes a hello to the last focused page and binds the session', ()
   expect(two.take()).toHaveLength(1)
 })
 
+it("extension never tells a client a page's title", () => {
+  const bg = setup()
+  const popup = bg.openPopup()
+  const one = bg.openPage(1, { title: 'Report.docx', focused: true })
+  bg.openPage(2, { title: 'Letter.docx', focused: false })
+  const titles = (session?: string) => {
+    bg.native.take()
+    bg.native.receive(msg({ type: 'pages', id: 'p', ...(session ? { session } : {}) }))
+    const [answer] = bg.native.take() as { pages: { title: string }[] }[]
+    return answer!.pages.map((page) => page.title)
+  }
+  expect(titles()).toEqual(['', ''])
+  expect(titles('s1')).toEqual(['', ''])
+  // nor once allowed: its tools name the documents
+  bg.native.receive(hello('s1'))
+  one.receive({ msg: welcome('s1') })
+  expect(titles('s1')).toEqual(['', ''])
+  // the extension's own popup is the person's
+  expect(lastStatus(popup).pages.map((page) => page.title)).toEqual(['Report.docx', 'Letter.docx'])
+})
+
 it('extension drops a bye from a client that never said hello', () => {
   const bg = setup()
   const page = bg.openPage(1, { title: 'One', focused: true })
@@ -98,7 +119,7 @@ it('extension answers pages and no-page without a GladOffice tab', () => {
       id: 'p1',
       session: 's1',
       pages: [
-        { pageId: '1', title: 'Report.docx', focused: true },
+        { pageId: '1', title: '', focused: true },
         { pageId: '2', title: '', focused: false },
       ],
     }),
