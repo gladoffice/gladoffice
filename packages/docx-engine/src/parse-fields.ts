@@ -69,7 +69,10 @@ const RUN_RE =
 export function leftOutText(source: string, styles?: Map<string, StyleInfo>): Block['leftOut'] {
   // noncharacters mark the pieces: U+FDD0 moved away, U+FDD1 hidden, U+FDD2 the end
   const mark = (xml: string, start: string) =>
-    xml.replace(/(<w:t(?:\s[^>]*)?>\s*)([^<\s](?:[^<]*[^<\s])?)/g, `$1${start}$2\uFDD2`)
+    xml.replace(
+      /(<w:t(?:\s[^>]*)?>\s*)([^<\s](?:[^<]*[^<\s])?)/g,
+      (_match, open: string, words: string) => `${open}${start}${words}\uFDD2`,
+    )
   const vanishOf = (styleId = '') => styles?.get(styleId)?.display?.vanish
   const inherited = /^<w:p[\s>]/.test(source) && vanishOf(tagAttr(source, 'w:pStyle', 'w:val'))
   const text = plainText(

@@ -256,8 +256,8 @@ async function moveNotes(
     boxes += 1
     const by = [note.column - column, 0, note.row - row, 0]
     return shape
-      .replace(/<x:Row>[^<]*/, `<x:Row>${note.row}`)
-      .replace(/<x:Column>[^<]*/, `<x:Column>${note.column}`)
+      .replace(/<x:Row>[^<]*/, () => `<x:Row>${note.row}`)
+      .replace(/<x:Column>[^<]*/, () => `<x:Column>${note.column}`)
       .replace(/(<x:Anchor>)([^<]*)/, (_match, open: string, marks: string) => {
         const shifted = marks.split(',').map((mark, i) => Math.max(0, Number(mark) + by[i % 4]!))
         return open + shifted.join(', ')
