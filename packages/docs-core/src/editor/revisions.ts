@@ -1000,7 +1000,7 @@ export const TrackChangesExtension = Extension.create<object, TrackChangesStorag
                   return [child.mark([...child.marks, delMark])]
                 })
               const pos = tr.mapping.map(tail.map(from + slice.size, -1), -1)
-              let end: number | null = null
+              let end: number | null
               // a deletion within one paragraph is re-inserted as it was
               if (removed.content.firstChild?.isInline && !removed.openStart && !removed.openEnd) {
                 end = pos
