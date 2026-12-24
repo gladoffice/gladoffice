@@ -1,12 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 // A live Univer sheet filled by the app's own load (patchWorksheetRange) with the app's own
 // rules for writes and line breaks, for tests that open, edit and save. Needs jsdom.
-import { IUniverInstanceService, LocaleType, Univer } from '@univerjs/core'
+import {
+  IUniverInstanceService,
+  LifecycleService,
+  LifecycleStages,
+  LocaleType,
+  Univer,
+} from '@univerjs/core'
 import { FUniver } from '@univerjs/core/lib/facade'
 import { UniverRenderEnginePlugin } from '@univerjs/engine-render'
 import { UniverFormulaEnginePlugin } from '@univerjs/engine-formula'
+import '@univerjs/engine-formula/facade'
 import { UniverSheetsPlugin } from '@univerjs/sheets'
 import '@univerjs/sheets/facade'
+import { UniverSheetsFormulaPlugin } from '@univerjs/sheets-formula'
 import { UniverSheetsNumfmtPlugin } from '@univerjs/sheets-numfmt'
 import '@univerjs/sheets-numfmt/facade'
 import { UniverSheetsConditionalFormattingPlugin } from '@univerjs/preset-sheets-conditional-formatting'
@@ -40,7 +48,12 @@ export interface EngineWorkbook {
 type Engine = Awaited<ReturnType<typeof loadXlsxEngine>>
 
 /** The first sheet of a workbook the engine holds open, loaded; closes the engine's session. */
-export function liveGrid(engine: Engine, workbook: EngineWorkbook, width?: number) {
+export function liveGrid(
+  engine: Engine,
+  workbook: EngineWorkbook,
+  width?: number,
+  calculates = false,
+) {
   const { id, name, rowCount, columnCount } = workbook.sheets[0]!
   const range = { startRow: 0, endRow: rowCount - 1, startColumn: 0, endColumn: columnCount - 1 }
   const { cells } = engine.read_range(workbook.sessionId, id, range) as WorkbookRangeResult
@@ -51,6 +64,7 @@ export function liveGrid(engine: Engine, workbook: EngineWorkbook, width?: numbe
   univer.registerPlugin(UniverRenderEnginePlugin)
   univer.registerPlugin(UniverFormulaEnginePlugin)
   univer.registerPlugin(UniverSheetsPlugin)
+  if (calculates) univer.registerPlugin(UniverSheetsFormulaPlugin)
   univer.registerPlugin(UniverSheetsNumfmtPlugin)
   univer.registerPlugin(UniverSheetsConditionalFormattingPlugin)
   const univerAPI = FUniver.newAPI(univer)
@@ -67,6 +81,8 @@ export function liveGrid(engine: Engine, workbook: EngineWorkbook, width?: numbe
       },
     },
   })
+  // no page draws the grid here, and calculateNowApplied waits for the first draw
+  if (calculates) univer.__getInjector().get(LifecycleService).stage = LifecycleStages.Steady
   const runtime = { univer, univerAPI } as unknown as UniverRuntime
   installCellWriteRule()
   installNumberFormatFix(runtime)
@@ -79,10 +95,17 @@ export function liveGrid(engine: Engine, workbook: EngineWorkbook, width?: numbe
   return { runtime, sheet }
 }
 
-/** `text` opened by the engine and loaded, at `width` characters a column (else the default). */
+/**
+ * `text` opened by the engine and loaded, at `width` characters a column (else the default);
+ * `calculates`: with the formula plugin, as in the app.
+ */
 export async function openedCsv(
   text: string,
-  { delimiter, width }: { delimiter?: string; width?: number | undefined } = {},
+  {
+    delimiter,
+    width,
+    calculates,
+  }: { delimiter?: string; width?: number | undefined; calculates?: boolean } = {},
 ) {
   const marks = regionCsvMarks()
   const engine = await loadXlsxEngine()
@@ -95,7 +118,7 @@ export async function openedCsv(
     regionFormats().shortDate,
     marks,
   ) as { delimiter: string; metadata: EngineWorkbook }
-  const { runtime, sheet } = liveGrid(engine, file.metadata, width)
+  const { runtime, sheet } = liveGrid(engine, file.metadata, width, calculates)
 
   // as sheet-listeners.ts records it
   const moves = new Map<string, CellMove[]>()

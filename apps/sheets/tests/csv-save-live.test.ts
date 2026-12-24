@@ -2,13 +2,16 @@
 // @vitest-environment jsdom
 // docs/spec/editors/spreadsheet.md, CSV and TSV Save: what Save writes for a file the engine
 // opened and the app's own load (patchWorksheetRange) put in a live sheet.
-import type { ICellData } from '@univerjs/core'
+import { CustomCommandExecutionError, ICommandService, type ICellData } from '@univerjs/core'
+import { SetFormulaCalculationResultMutation } from '@univerjs/engine-formula'
 import { FontCache } from '@univerjs/engine-render'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { jsonSavesWhole, jsonTableCsv } from '@gladoffice/sheets-core/json-table'
 import { regionFormats, useRegionFormats } from '@gladoffice/sheets-core/region-formats'
 import { regionCsvDelimiter } from '@gladoffice/sheets-core/csv-field'
 import { parseCsv } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import { setManualCalculation, START_MUTATION } from '../src/renderer/calc-options'
+import { calculateNowApplied } from '../src/renderer/calc-settle'
 import { csvFromDisplayRows } from '../src/renderer/csv-export'
 import { nextTask } from '@gladoffice/platform/yield-to-main'
 import { disposeGrids, openedCsv as opened } from './helpers/live-grid'
@@ -17,6 +20,7 @@ afterEach(() => {
   disposeGrids()
   useRegionFormats(undefined)
   vi.restoreAllMocks()
+  vi.useRealTimers()
 })
 
 /** Text as the cell editor stores it once it holds a line break or partly formatted text. */
@@ -286,6 +290,90 @@ it('a row inserted while a save reads leaves every other field as the file has i
   for (let turn = 0; turn < 10; turn++) await nextTask()
   sheet.insertRowBefore(2)
   expect(await text).toBe([...lines.slice(0, 2), ',\r\n', ...lines.slice(2)].join(''))
+})
+
+describe('an edit while a sheet with formulas is read', () => {
+  /** 300 rows under a heading: a number, its double, and ten times the number in A3 */
+  async function calculated() {
+    const values: (number | null)[] = Array.from({ length: 300 }, (_, row) => row)
+    const grid = await opened(`n,double,tens\r\n${values.map((n) => `${n},,\r\n`).join('')}`, {
+      calculates: true,
+    })
+    grid.sheet
+      .getRange(1, 1, values.length, 2)
+      .setValues(values.map((_, row) => [{ f: `=A${row + 2}*2` }, { f: '=$A$3*10' }]))
+    await calculateNowApplied(grid.runtime)
+    const commands = grid.runtime.univer.__getInjector().get(ICommandService)
+    // each clock reading ends a slice
+    let now = 0
+    vi.spyOn(performance, 'now').mockImplementation(() => (now += 100))
+    /** what `read` gives when `edit` comes once the first rows are read */
+    const during = async <T>(read: () => Promise<T>, edit: () => void) => {
+      const text = read()
+      for (let turn = 0; turn < 8; turn++) await nextTask()
+      edit()
+      return text
+    }
+    return { ...grid, values, commands, during }
+  }
+  /** the CSV of these numbers, an inserted row empty */
+  const csv = (values: (number | null)[], third: number) =>
+    `n,double,tens\r\n${values
+      .map((n) => (n === null ? ',,\r\n' : `${n},${n * 2},${third * 10}\r\n`))
+      .join('')}`
+
+  it('a value set meanwhile is in the CSV and the JSON with the results it gives', async () => {
+    const { sheet, values, exported, json, during } = await calculated()
+    values[1] = 7
+    expect(await during(exported, () => sheet.getRange('A3').setValue(7))).toBe(csv(values, 7))
+    values[1] = 8
+    expect(
+      await during(
+        () => json('[]'),
+        () => sheet.getRange('A3').setValue(8),
+      ),
+    ).toEqual(values.map((n) => ({ n, double: n! * 2, tens: 80 })))
+  })
+
+  it('a row inserted meanwhile leaves no formula without its result', async () => {
+    const { sheet, values, exported, during } = await calculated()
+    values.splice(1, 0, null)
+    expect(await during(exported, () => sheet.insertRowBefore(2))).toBe(csv(values, 1))
+  })
+
+  it('an edit while the first one calculates is waited for too', async () => {
+    const { sheet, values, commands, exported, during } = await calculated()
+    const second = commands.onCommandExecuted(({ id }) => {
+      // the calculation has read the cells: this edit comes too late for it
+      if (id !== SetFormulaCalculationResultMutation.id) return
+      second.dispose()
+      sheet.getRange('A3').setValue(8)
+    })
+    values[1] = 8
+    expect(await during(exported, () => sheet.getRange('A3').setValue(7))).toBe(csv(values, 8))
+  })
+
+  it('Manual calculation writes the results the sheet shows', async () => {
+    const { runtime, sheet, values, exported, during } = await calculated()
+    setManualCalculation(runtime, true)
+    const before = csv(values, 1)
+    expect(await during(exported, () => sheet.getRange('A3').setValue(7))).toBe(
+      before.replace('\r\n1,2,', '\r\n7,2,'),
+    )
+  })
+
+  it('results that do not come in 30 seconds refuse the file', async () => {
+    const { sheet, commands, exported, during } = await calculated()
+    commands.beforeCommandExecuted(({ id }) => {
+      if (id === START_MUTATION) throw new CustomCommandExecutionError('never calculates')
+    })
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const text = during(exported, () => sheet.getRange('A3').setValue(7))
+    const refused = expect(text).rejects.toThrow('Unable to export the CSV.')
+    for (let turn = 0; turn < 40; turn++) await nextTask()
+    vi.advanceTimersByTime(30_000)
+    await refused
+  })
 })
 
 it('random files come back byte for byte, and one edit changes one field', async () => {

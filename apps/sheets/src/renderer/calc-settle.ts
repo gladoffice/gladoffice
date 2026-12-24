@@ -10,6 +10,22 @@ const NOTIFICATION_MUTATION = 'formula.mutation.set-formula-calculation-notifica
 /// FormulaExecutedStateType.STOP_EXECUTION (@univerjs/engine-formula)
 const STOP_EXECUTION = 1
 
+/// How long an export waits for the recalculation.
+const SETTLE_MS = 30_000
+
+/** `applied`, or false when it takes longer than an export waits. */
+export async function inSettleTime(applied: Promise<boolean>): Promise<boolean> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const late = new Promise<false>((resolve) => {
+    timer = setTimeout(() => resolve(false), SETTLE_MS)
+  })
+  try {
+    return await Promise.race([applied, late])
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 /**
  * Calculate Now, resolved once its results are in the cells (conversions.md, Formula results
  * are settled). Univer's onCalculationResultApplied is not used: it ends as "nothing to

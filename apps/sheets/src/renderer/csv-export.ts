@@ -6,11 +6,13 @@
 /// and writes UTF-8 with a BOM so Excel reopens it correctly.
 
 import { CommandType, ICommandService, type ICellData, type IStyleData } from '@univerjs/core'
+import { IActiveDirtyManagerService } from '@univerjs/engine-formula'
 import { atOnce, inSlices } from '@gladoffice/platform/slices'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { csvField, regionCsvDelimiter } from '@gladoffice/sheets-core/csv-field'
 import { displayText, valueText } from '@gladoffice/sheets-core/display-text'
 import { regionFormats } from '@gladoffice/sheets-core/region-formats'
+import { hasFormulas, isManualCalculation } from './calc-options'
 import type { CsvSourceField } from './csv-source'
 import { MAX_CSV_EXPORT_CHARS } from '../shared/ipc-channels'
 import type { WorkbookExportCsvRequest } from '../shared/desktop-api'
@@ -101,26 +103,50 @@ function csvCellText(
 }
 
 /// Runs `read` in slices, so a long sheet leaves the page free. A change to the workbook
-/// meanwhile starts it again, then in one go: the text never holds half an edit.
+/// meanwhile starts it again, then in one go and with an edit's formulas calculated: the text
+/// never holds half an edit. Fails with `late` when the results do not come.
 export async function readInSlices<T>(
   runtime: UniverRuntime,
+  late: string,
   read: () => Generator<void, T>,
 ): Promise<T> {
   let changed = false
-  const commands = runtime.univer.__getInjector().get(ICommandService)
-  const watch = commands.onCommandExecuted(({ type }) => {
-    if (type === CommandType.MUTATION) changed = true
+  let edited = false
+  const injector = runtime.univer.__getInjector()
+  const calculating = injector.get(IActiveDirtyManagerService)
+  const watch = injector.get(ICommandService).onCommandExecuted(({ id, type }, options) => {
+    if (type !== CommandType.MUTATION) return
+    changed = true
+    // what Univer calculates after; the results themselves are local
+    edited ||= !options?.onlyLocal && calculating.get(id) !== undefined
   })
-  function* steps(): Generator<void, T> {
+  function* steps(): Generator<void, { whole: T } | undefined> {
     const reading = read()
     for (let step = reading.next(); ; step = reading.next()) {
-      if (step.done) return step.value
+      if (step.done) return { whole: step.value }
       yield
-      if (changed) return atOnce(read())
+      if (changed) return undefined
     }
   }
+  async function settled(): Promise<boolean> {
+    // only an edit meanwhile needs it: not in the first open (quality.md, Budgets)
+    const { calculateNowApplied, inSettleTime } = await import('./calc-settle')
+    return inSettleTime(
+      (async () => {
+        while (edited) {
+          edited = false
+          await calculateNowApplied(runtime)
+        }
+        return true
+      })(),
+    )
+  }
   try {
-    return await inSlices(steps())
+    const sliced = await inSlices(steps())
+    if (sliced) return sliced.whole
+    const waits = edited && hasFormulas(runtime) && !isManualCalculation(runtime)
+    if (waits && !(await settled())) throw new Error(late)
+    return atOnce(read())
   } finally {
     watch.dispose()
   }
@@ -229,7 +255,9 @@ export async function activeSheetCsvRequest(
   const state = ctx.lazyWorkbookRef.current
   if (state && !state.flags.preloadComplete) return t(MESSAGES[format].needsFullLoad)
   const delimiter = format === 'tsv' ? '\t' : regionCsvDelimiter()
-  const content = await readInSlices(runtime, () => csvSteps(sheet, state, delimiter, source))
+  const content = await readInSlices(runtime, t(MESSAGES[format].failed), () =>
+    csvSteps(sheet, state, delimiter, source),
+  )
   if (content === 'too-large') return t(MESSAGES[format].tooLarge)
   const baseName = (state?.file.name ?? 'Book1').replace(/\.[^.]+$/, '')
   return {

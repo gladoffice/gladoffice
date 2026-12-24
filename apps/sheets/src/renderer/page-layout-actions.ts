@@ -41,7 +41,7 @@ import {
 import type { PageLayoutContext } from './header-footer-apply'
 import { applyWorkbookTheme } from './workbook-theme'
 import { hasFormulas, isManualCalculation } from './calc-options'
-import { calculateNowApplied } from './calc-settle'
+import { calculateNowApplied, inSettleTime } from './calc-settle'
 import { settleConditionalFormats } from './cf-settle'
 // the context and Header & Footer's OK, which the chrome calls at once (header-footer-apply.ts)
 export type { PageLayoutContext } from './header-footer-apply'
@@ -449,14 +449,12 @@ export async function activeSheetPdfRequest(
   }
 }
 
-/// How long an export waits for the recalculation before it prints what there is.
-const SETTLE_MS = 30_000
 /// The runtimes whose export recalculation has applied its results: recalculated once each,
 /// so a PDF of several sheets recalculates once and RAND or NOW in the open app change once
 /// at most.
 const settledRuntimes = new WeakSet<UniverRuntime>()
 /// The recalculation still running for a runtime: the next sheet or export waits for the
-/// same one (again at most SETTLE_MS, again with the notice) instead of starting another.
+/// same one (again at most `inSettleTime`, again with the notice) instead of starting another.
 const pendingRuntimes = new WeakMap<UniverRuntime, Promise<boolean>>()
 
 /// Formulas are computed in the background as the workbook loads: an agent's PDF prints
@@ -480,15 +478,7 @@ async function settleFormulas(runtime: UniverRuntime): Promise<boolean> {
       .finally(() => pendingRuntimes.delete(runtime))
     pendingRuntimes.set(runtime, pending)
   }
-  let timer: ReturnType<typeof setTimeout> | undefined
-  const late = new Promise<false>((resolve) => {
-    timer = setTimeout(() => resolve(false), SETTLE_MS)
-  })
-  try {
-    return await Promise.race([pending, late])
-  } finally {
-    clearTimeout(timer)
-  }
+  return inSettleTime(pending)
 }
 
 /// File → Print: the same layout, handed to the system print dialog.
