@@ -94,7 +94,7 @@ interface LoadedPicture {
   /** an animation, of which only the first frame was opened: what it is ("an animated PNG") */
   animation?: string
   /** what the file holds that a save drops or changes */
-  loses: readonly Loss[]
+  loses: Loss[]
   /** what only a PSD written from it keeps, as it is not drawn */
   undrawn: readonly Loss[]
 }

@@ -289,6 +289,7 @@ export const en = {
   lossAdjustmentParts: 'some settings of adjustment layers',
   lossKnockout: 'knockout',
   lossArtboards: 'artboards',
+  lossArtboardsMoved: 'Cropping, turning, flipping or resizing the image removes the artboards.',
   lossGuides: 'guides',
   lossChannels: 'alpha channels',
   lossPaths: 'saved paths',

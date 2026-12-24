@@ -3531,8 +3531,9 @@ such a file is first opened or saved; the first bytes decide, not the name.
 format`. Acceptance: `Save As ICO writes the icon and leaves the picture and
 its tab as they were`. **BMP out:** 32-bit BGRA
   (`BITMAPV4HEADER`), uncompressed. Our own code (`formats/ico.ts`, `formats/bmp.ts`); a BMP
-  or ICO file now saves in its own format, an ICO with the sizes it had (its own drawing for each
-  size is not kept: the notice says so).
+  or ICO file now saves in its own format, an ICO with the sizes it had, and the larger ones a
+  picture enlarged since has, up to 256 px (its own drawing for each size is not kept: the notice
+  says so). Acceptance: `an icon enlarged since it was opened also gets the sizes it now has`.
 - **GIF in as frames:** an animated GIF opens with each frame as a layer (the frames
   composed, so each layer is the full picture at that moment), bottom first, through
   `gifuct-js` (MIT, about 6 KB) in the format worker, in a Frames group (Animation, below),
@@ -5205,7 +5206,10 @@ fully transparent pixels` (`apps/pdf/tests/engine/convert.test.ts`).
     Save wrote. The picture is saved upright, so the EXIF and XMP orientation is
     set to 1 (the command line turns a PNG as its EXIF says); the thumbnails in them are
     removed, since they show the picture before the edit
-    (a cropped-out face would stay in the file), and so is what the XMP says of a motion
+    (a cropped-out face would stay in the file), and so is what else in the XMP repeats the
+    picture's content: the words of Photoshop's type layers (`photoshop:TextLayers`), its log of
+    the edits, and the documents and files placed in it (who made the picture and its rights
+    stay). So is what the XMP says of a motion
     photo's video and a gain map, which are not in the saved file. Where the browser converted
     the pixels by a profile, the EXIF says sRGB.
   - **Colour profile:** where our reader hands on the samples as stored (TIFF, PSD, and the
@@ -5233,7 +5237,12 @@ fully transparent pixels` (`apps/pdf/tests/engine/convert.test.ts`).
     picture inserted into another.
   - **Kept, not drawn:** a PSD layer's Fill opacity and Blend If and its mask's density and
     feather, a layer's knockout, effects we do not draw, settings of adjustment layers ours have no
-    place for, and artboards (these only while the picture keeps the size it was opened at). The
+    place for, and artboards. What holds places is kept only until the picture is cropped, turned,
+    flipped or resized: that one step (`PictureDoc.resize`) marks it (`moved`), undo takes the mark
+    back, and a picture that opens scaled down loses its artboards at once. The notice says so, and
+    the command line names them as not kept (`image apply` without `--out` refuses). An effect
+    taken off a layer takes every shown one of its kind along, and an adjustment layer whose
+    file values would not give what the editor shows is written as ours. The
     picture shows without them, as we do not draw them, and a save as PSD writes
     them back as they were read (`Layer.psdKept`); a layer that another is merged into loses its
     Fill opacity and Blend If, so that the result stays as shown. The notice names them
@@ -5248,13 +5257,16 @@ were`, `a layer merged into one with Fill opacity is saved as it was shown`, `a 
 Blend If and mask edges it cannot keep, and parts outside`, `a GeoTIFF is named`, `an icon of
 several drawings is named and its sizes are told`, `a wide-gamut profile is named, sRGB is not`; (`tests/psd-kept.test.ts`): a PSD's effects,
     type layers, structure and adjustment layers `go back as they were read`, and `a changed setting
-changes only itself`; (`tests/carry.test.ts`): `a PNG and a JPEG keep their dots per inch`,
+changes only itself`, `an artboard stays until the picture is turned, flipped or cut, and comes
+back on undo`, `an effect taken off takes every shown one of its kind with it`, `a channel mixer
+no longer monochrome is saved as the editor shows it`; (`tests/carry.test.ts`): `a PNG and a JPEG keep their dots per inch`,
     `EXIF and XMP go into JPEG, WebP and PNG upright and without thumbnails`, `a TIFF keeps
 its text tags, XMP and RGB profile`, `a PSD keeps its RGB profile`, `a profile the browser
 already applied is not written`, `a PSD keeps its resolution, XMP, EXIF and IPTC beside the
 editor's own XMP`, `a JPEG keeps its IPTC, without Photoshop's other data`, `a TIFF keeps its
 resolution in the saved file's byte order`, `XMP and EXIF say nothing of parts and colours the
-saved file has not`, `the browser's own sRGB profile gives way to the carried one`;
+saved file has not`, `XMP keeps who made the picture and no words or pictures of its
+layers`, `the browser's own sRGB profile gives way to the carried one`;
     (`tests/open-notices.test.ts`): `a PSD says what it keeps though the picture shows without it, and
 saves in place`, `every Save of the tab carries what the opened file held,
 not what the last Save wrote` (and `tests/save-bytes.test.ts`: `a save fails where the opened file's EXIF and profile cannot be carried`), `a photo with an HDR gain map says so and saves in place, a
@@ -5262,7 +5274,8 @@ motion photo asks`, `a file with content a save
 drops says so and asks where its first Save goes`, `a linked tab says what a save drops and
 saves back into its host`, `a wide-gamut photo says its colours are converted and saves in
 place`; (`packages/cli/tests/image-losses.test.ts`): `image read says what a PSD keeps though no picture shows
-it, as the app does`, `image apply never writes a multi-page
+it, as the app does`, `image apply names the artboards a turn takes, and does not turn them in
+place`, `image apply never writes a multi-page
 TIFF or a 16-bit PNG over itself`, `image apply warns of content only where the written file
 lacks it`, `image apply keeps a PSD's Fill opacity in place, and warns where another format shows
 none`, `image apply turns a PNG as its EXIF says`, `image apply keeps a PNG's colour profile, gamma and EXIF`.

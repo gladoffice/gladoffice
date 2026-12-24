@@ -152,11 +152,14 @@ describe('opening notices', () => {
   it('a PSD says what it keeps though the picture shows without it, and saves in place', async () => {
     const pixels = { width: 40, height: 30, data: new Uint8ClampedArray(4800).fill(9) }
     const layer = { name: 'a', visible: true, opacity: 1, pixels, psdKept: { fillOpacity: 0.4 } }
-    const psd = encodePsd([layer], 40, 30, pixels)
+    const rect = { top: 0, left: 0, bottom: 30, right: 20 }
+    const board = { ...layer, id: 1, kind: 'group' as const, psdKept: { artboard: { rect } } }
+    const psd = encodePsd([board, { ...layer, parent: 1 }], 40, 30, pixels)
     const { handle, context, notice } = await opened('a.psd', psd, 'image/vnd.adobe.photoshop')
     await vi.waitFor(() =>
       expect(notice()).toBe(
-        'The picture shows without this, but saving as PSD keeps it: Fill opacity.',
+        'The picture shows without this, but saving as PSD keeps it: artboards and Fill opacity. ' +
+          'Cropping, turning, flipping or resizing the image removes the artboards.',
       ),
     )
     expect(context.onSaveAsFirst).not.toHaveBeenCalled()

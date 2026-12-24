@@ -719,17 +719,17 @@ const withActive = (layers: readonly LayerData[], active?: number): readonly Lay
 /** the sizes of an ICO's pictures */
 export const ICO_SIZES = [16, 32, 48, 256] as const
 
-/** an ICO of PNGs at `sizes`, each the picture resized to fit its square */
+/** an ICO of PNGs at `sizes` (and larger ones for a larger picture), each the picture resized to fit its square */
 export async function icoBytes(
   p: Pixels,
   sizes: readonly number[] = ICO_SIZES,
 ): Promise<Uint8Array> {
-  const [{ encodeIco }, { resizePixels }] = await Promise.all([
+  const [{ encodeIco, grownSizes }, { resizePixels }] = await Promise.all([
     import('./formats/ico'),
     import('./size/resize'),
   ])
   const pngs = []
-  for (const size of sizes) {
+  for (const size of grownSizes(sizes, Math.max(p.width, p.height))) {
     const k = size / Math.max(p.width, p.height)
     const w = Math.max(1, Math.round(p.width * k))
     const h = Math.max(1, Math.round(p.height * k))

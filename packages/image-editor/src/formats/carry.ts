@@ -89,16 +89,21 @@ function uprightExif(block: Uint8Array, converted: boolean): Uint8Array | undefi
 
 /**
  * the XMP packet for an upright picture, without what the saved file has not: thumbnails, an
- * extended part, a motion photo's video, a gain map, and our own PSD's texts and paper (psd-text.ts)
+ * extended part, a motion photo's video, a gain map, and our own PSD's texts and paper (psd-text.ts);
+ * nor what repeats the picture's layers, which an edit may have taken out: the words of Photoshop's
+ * type layers, its log of the edits, the files and documents placed in it
  */
 function uprightXmp(packet: Uint8Array): Uint8Array {
   const xml = new TextDecoder().decode(packet)
   const out = xml
     .replace(/(tiff:Orientation(?:=["']|>))\d/g, (_, name: string) => `${name}1`)
-    .replace(/<((?:xmp|xap):Thumbnails|Container:Directory)\b[^>]*>[\s\S]*?<\/\1>/g, '')
+    .replace(
+      /<((?:xmp|xap):(?:Thumbnails|PageInfo)|(?:xmp|xap)MM:(?:Ingredients|Manifest|Pantry)|photoshop:(?:TextLayers|DocumentAncestors|History)|Container:Directory)\b[^>]*>[\s\S]*?<\/\1>/g,
+      '',
+    )
     .replace(/<((?:hdrgm|gladoffice):\w+|\w+:(?:MotionPhoto|MicroVideo)\w*)>[^<]*<\/\1>/g, '')
     .replace(
-      /\s+(?:xmpNote:HasExtendedXMP|hdrgm:\w+|\w+:(?:MotionPhoto|MicroVideo)\w*)=(["'])[^"']*\1/g,
+      /\s+(?:xmpNote:HasExtendedXMP|photoshop:History|hdrgm:\w+|\w+:(?:MotionPhoto|MicroVideo)\w*)=(["'])[\s\S]*?\1/g,
       '',
     )
     .replace(/<rdf:Description rdf:about="" xmlns:gladoffice="[^"]*"><\/rdf:Description>/g, '')

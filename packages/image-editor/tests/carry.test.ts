@@ -207,6 +207,26 @@ describe('carried', () => {
     expect(holds(carried(jpegFile(), jpegFile({ exif: adobeRgbExif() })), 'R03')).toBe(true)
   })
 
+  it('XMP keeps who made the picture and no words or pictures of its layers', () => {
+    const bag = (tag: string, body: string) =>
+      `<${tag}><rdf:Bag><rdf:li rdf:parseType="Resource">${body}</rdf:li></rdf:Bag></${tag}>`
+    const words = '<photoshop:LayerText>Secret</photoshop:LayerText>'
+    const xmp =
+      '<x:xmpmeta><rdf:RDF><rdf:Description dc:creator="Ada" ' +
+      `photoshop:History="typed 'Secret' once"><xmpRights:Marked>True</xmpRights:Marked>` +
+      bag('photoshop:TextLayers', words) +
+      bag('photoshop:DocumentAncestors', 'Secret') +
+      bag('xmpMM:Ingredients', '<stRef:filePath>Secret.psd</stRef:filePath>') +
+      bag('xmpMM:Manifest', '<stRef:filePath>Secret.psd</stRef:filePath>') +
+      bag('xmpMM:Pantry', bag('photoshop:TextLayers', words)) +
+      '<photoshop:History>Secret</photoshop:History>' +
+      '<dc:rights>All reserved</dc:rights></rdf:Description></rdf:RDF></x:xmpmeta>'
+    const saved = carried(jpegFile(), jpegFile({ xmp }))
+    for (const kept of ['Ada', 'xmpRights:Marked>True', 'All reserved'])
+      expect(holds(saved, kept), kept).toBe(true)
+    expect(holds(saved, 'Secret')).toBe(false)
+  })
+
   it("the browser's own sRGB profile gives way to the carried one", () => {
     const wide = tiffBlock([page(4, 8, [[34675, 7, icc('p3')]])])
     const count = (b: Uint8Array) => Buffer.from(b).toString('latin1').split('rXYZ').length - 1

@@ -343,8 +343,10 @@ async function apply(
     flags.colors === undefined &&
     ran.length > 0 &&
     ran.every((op) => (op as { op?: string } | null)?.op === INFO_OP || reads(op))
+  // a crop, a turn or a new size took them (image-editor.md, Kept, not drawn)
+  if (doc.layers.some((l) => l.psdKept?.artboard && l.psdKept.moved)) loses.push('artboards')
   if (!infoOnly && !readsOnly)
-    warnLosses(ctx, path, target === 'psd' ? loses : [...loses, ...undrawn])
+    warnLosses(ctx, path, target === 'psd' ? loses : [...new Set([...loses, ...undrawn])])
   if (flagBool(args, 'dry-run'))
     return done({
       summary: `dry run: ${applied} op(s) validated, nothing written`,

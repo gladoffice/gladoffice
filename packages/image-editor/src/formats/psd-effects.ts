@@ -90,7 +90,7 @@ export const effectsPatterned = (effects: LayerEffectsInfo): boolean =>
     .flat()
     .some((e) => on(e) && (e.pattern || e.useTexture || e.fillType === 'pattern'))
 
-const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
+export const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
 /**
  * `raw`, a part of the opened PSD, with only what was changed since: `was` is what we would
@@ -123,8 +123,10 @@ export function effectsToPsd(style: LayerStyle = {}, raw: LayerEffectsInfo = {})
       ...(old && old.angle !== next.angle ? { useGlobalLight: false } : {}),
       ...(next.fillType && !same(old?.color, next.color) ? { fillType: 'color' } : {}),
     }
-    list.splice(at, old ? 1 : 0, ...(made ? [made] : []))
-    out[kind] = kind === 'outerGlow' ? made : list
+    if (made) list.splice(at, old ? 1 : 0, made)
+    // one taken off takes every shown one of its kind along: they would show in its place
+    const left = made ? list : list.filter((e) => !on(e))
+    out[kind] = kind === 'outerGlow' ? made : left
   }
   return out
 }

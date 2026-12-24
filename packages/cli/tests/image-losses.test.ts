@@ -67,6 +67,33 @@ it('image read says what a PSD keeps though no picture shows it, as the app does
   ])
 })
 
+it('image apply names the artboards a turn takes, and does not turn them in place', async () => {
+  const dir = tempDir()
+  const pixels = { width: 4, height: 4, data: new Uint8ClampedArray(64).fill(200) }
+  const rect = { top: 0, left: 0, bottom: 4, right: 2 }
+  const board = {
+    id: 1,
+    kind: 'group' as const,
+    name: 'Board',
+    visible: true,
+    opacity: 1,
+    pixels,
+    psdKept: { artboard: { rect } },
+  }
+  const layer = { name: 'a', visible: true, opacity: 1, pixels, parent: 1 }
+  writeFileSync(join(dir, 'a.psd'), encodePsd([board, layer], 4, 4, pixels))
+  const ops = flip(dir)
+  const refused = await cli(['image', 'apply', 'a.psd', '--ops', ops], dir)
+  expect(refused.code, refused.stdout + refused.stderr).toBe(1)
+  expect(JSON.parse(refused.stdout || refused.stderr).message).toContain(en.lossArtboards)
+  for (const out of ['b.psd', 'b.png']) {
+    const r = await cli(['image', 'apply', 'a.psd', '--ops', ops, '--out', out], dir)
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    const { message } = JSON.parse(r.stdout).warnings[0]
+    expect(message.split(en.lossArtboards)).toHaveLength(2)
+  }
+})
+
 it('image apply never writes a multi-page TIFF or a 16-bit PNG over itself', async () => {
   const dir = tempDir()
   const ops = flip(dir)

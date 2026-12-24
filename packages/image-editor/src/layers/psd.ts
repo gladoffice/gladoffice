@@ -4,7 +4,7 @@
 // PSD has none of goes as its result on a pixel layer. Loaded only for such files.
 import { ADJUSTMENTS, adjustmentDef, renderOf } from '../adjust/registry'
 import { asLayers, type LayerData } from '../codec'
-import { overlaid } from '../formats/psd-effects'
+import { overlaid, same } from '../formats/psd-effects'
 import { blank, type Pixels } from '../pixels'
 import { composite } from './composite'
 
@@ -52,8 +52,15 @@ export async function forPsd(
     }
     const psd = adjustmentDef(l.adjustment?.id ?? '')?.psd
     if (!psd) return []
-    const now = psd.write(l.adjustment!.values)
+    type Written = ReturnType<typeof psd.write> & { gradientType?: string; colorStops?: unknown }
+    const now: Written = psd.write(l.adjustment!.values)
     const raw = l.psdKept?.adjustment as typeof now | undefined
-    return [{ ...l, psd: raw ? (overlaid(raw, psd.write(psd.read(raw)), now) as typeof now) : now }]
+    if (!raw) return [{ ...l, psd: now }]
+    const was: Written = psd.write(psd.read(raw))
+    const over = overlaid(raw, was, now) as Written
+    // what the editor shows is what is saved: a noise gradient holds no colours to change, and a
+    // mixer no longer monochrome has other rows than the file's
+    const noise = over.gradientType === 'noise' && !same(was.colorStops, now.colorStops)
+    return [{ ...l, psd: !noise && same(psd.write(psd.read(over)), now) ? over : now }]
   })
 }

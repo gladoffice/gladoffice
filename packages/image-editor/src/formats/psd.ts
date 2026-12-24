@@ -14,6 +14,7 @@ import {
   type PixelData,
 } from 'ag-psd'
 import type { LayerData } from '../codec'
+import { fitScale } from '../doc'
 import { maskValue } from '../layers/mask-value'
 import { blank, type BlendMode, type Pixels } from '../pixels'
 import type { Loss } from './losses'
@@ -192,8 +193,10 @@ export function decodePsd(file: Uint8Array): {
         undrawn.add('knockout')
       }
       if (layerColor && layerColor !== 'none') kept.layerColor = layerColor
-      if (artboard) {
-        Object.assign(kept, { artboard, page: `${width}x${height}` })
+      // scaled down on opening, the content no longer lies in the boards' places
+      if (artboard && fitScale(width, height) < 1) loses.add('artboards')
+      else if (artboard) {
+        kept.artboard = artboard
         undrawn.add('artboards')
       }
       if ((layer.fillOpacity ?? 1) < 1) {
@@ -277,8 +280,10 @@ export function decodePsd(file: Uint8Array): {
     }
   }
   walk(psd.children ?? [], undefined)
-  if (layers.length === empty && psd.imageData)
-    layers.splice(0, empty, {
+  // nothing here draws the picture: its own one, not the fill layers' absence
+  const drawn = layers.filter((l) => !l.kind).length > empty
+  if (!drawn && psd.imageData && (layers.length === empty || loses.has('adjustments')))
+    layers.splice(0, layers.length, {
       name: 'Background',
       visible: true,
       opacity: 1,
@@ -291,7 +296,7 @@ export function decodePsd(file: Uint8Array): {
     height,
     layers,
     loses: [...loses],
-    undrawn: [...undrawn],
+    undrawn: [...undrawn].filter((loss) => !loses.has(loss)),
     ...(paper ? { paper } : {}),
   }
 }
@@ -335,10 +340,10 @@ export function encodePsd(
       effects,
       text,
       artboard,
-      page,
+      moved,
       adjustment: _,
       ...kept
-    } = (layer.psdKept ?? {}) as PsdLayer & { page?: string }
+    } = (layer.psdKept ?? {}) as PsdLayer & { moved?: true }
     const out: PsdLayer =
       layer.kind === 'group' && layer.id !== undefined
         ? groupOf(layer.id)
@@ -354,8 +359,7 @@ export function encodePsd(
     })
     const styled = layer.kind ? effects : effectsToPsd(layer.style, effects)
     if (styled && Object.keys(styled).length) out.effects = styled
-    // a cropped or resized picture has the boards elsewhere
-    if (artboard && page === `${width}x${height}`) out.artboard = artboard
+    if (artboard && !moved) out.artboard = artboard
     if (layer.active) selected = i + 1
     if (layer.locked) out.protected = { transparency: true, composite: true, position: true }
     if (layer.kind === 'group') {

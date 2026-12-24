@@ -90,6 +90,16 @@ describe('ICO export', () => {
     expect(chosen).toEqual([['image/x-icon', { sizes: [16, 24] }]])
   })
 
+  it('an icon enlarged since it was opened also gets the sizes it now has', async () => {
+    stubBrowser()
+    fakeCanvas()
+    const pixels = solid(100, 80, [1, 2, 3, 255])
+    const layers = [{ name: 'a', visible: true, opacity: 1, pixels }]
+    const icon = await encodeLayers(layers, 100, 80, 'image/x-icon', { sizes: [16] })
+    const { chosen } = toldBy(new Uint8Array(await icon.arrayBuffer()))
+    expect(chosen).toEqual([['image/x-icon', { sizes: [16, 32, 48, 100] }]])
+  })
+
   it('Save As in another format writes a copy and the picture keeps its name and format', async () => {
     stubBrowser()
     fakeCanvas()

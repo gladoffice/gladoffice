@@ -25,6 +25,7 @@ export async function lossText(
   const items = loses.filter((loss) => loss !== 'colors' && loss !== 'hdr')
   return [
     ...(undrawn.length ? [t('lossUndrawn').replace('{items}', () => named(undrawn))] : []),
+    ...(undrawn.includes('artboards') ? [t('lossArtboardsMoved')] : []),
     ...(items.length ? [t('lossNotKept').replace('{items}', () => named(items))] : []),
     ...(items.length && asks ? [t('lossAsks')] : []),
     ...(loses.includes('hdr') ? [t('lossHdr')] : []),

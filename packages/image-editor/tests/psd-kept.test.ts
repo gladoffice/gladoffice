@@ -4,9 +4,12 @@
 import { readPsd, writePsdUint8Array, type Layer as PsdLayer, type Psd } from 'ag-psd'
 import { describe, expect, it } from 'vitest'
 import type { LayerData } from '../src/codec'
+import { docFrom } from '../src/doc'
 import { carried } from '../src/formats/carry'
 import { decodePsd, encodePsd } from '../src/formats/psd'
 import { forPsd, fromPsd } from '../src/layers/psd'
+import { turnImage } from '../src/size/turn'
+import { fitLayersToEditor } from '../src/size/fit-editor'
 import { baseStyle, fromRuns, runsOf } from '../src/text/runs'
 import { solid } from './harness'
 
@@ -94,6 +97,21 @@ describe('layer effects', () => {
     // the stroke was taken off
     expect(after.effects!.stroke ?? []).toEqual([])
     expect(after.effects!.satin).toEqual(before.effects!.satin)
+  })
+
+  it('an effect taken off takes every shown one of its kind with it', async () => {
+    const off = { ...dropShadow[1]!, enabled: false }
+    const { after } = await resaved(
+      [pixels({ effects: { ...effects, dropShadow: [...dropShadow, off] } })],
+      ([layer]) => delete layer!.style!.dropShadow,
+    )
+    expect(after.effects!.dropShadow!.map((e) => e.enabled)).toEqual([false])
+  })
+
+  it('an effect of one layer kept and of another lost is named once', async () => {
+    const patternOverlay = { ...shown, pattern: { name: 'p', id: 'x' }, opacity: 1 }
+    const { opened } = await resaved([pixels({ effects }), pixels({ effects: { patternOverlay } })])
+    expect([opened.loses, opened.undrawn]).toEqual([['effects'], []])
   })
 
   it('a style given to a layer whose effects are switched off shows alone', async () => {
@@ -201,21 +219,63 @@ describe('the layers and the document', () => {
     expect(shut.after.protected).toMatchObject(lock)
   })
 
-  it('an artboard stays while the picture keeps its size', async () => {
-    const artboard = { rect: { top: 0, left: 0, bottom: 20, right: 20 }, presetName: 'iPhone' }
-    const board = { name: 'Board', children: [pixels({})], artboard }
+  const artboard = { rect: { top: 0, left: 0, bottom: 20, right: 20 }, presetName: 'iPhone' }
+  const board = { name: 'Board', children: [pixels({})], artboard }
+  it('an artboard stays until the picture is turned, flipped or cut, and comes back on undo', async () => {
     const { before, after, opened } = await resaved([board])
     expect(before.artboard).toBeDefined()
     expect(after.artboard).toEqual(before.artboard)
     expect(opened.undrawn).toEqual(['artboards'])
-    const smaller = solid(20, 20, [1, 2, 3, 255])
-    const cropped = encodePsd(
-      opened.layers.map((l) => ({ ...l, pixels: smaller })),
-      20,
-      20,
-      smaller,
+    const doc = docFrom({ pixels: image, layers: opened.layers, type: 'psd' }, 'Background')
+    const saved = () => {
+      const file = encodePsd(doc.layers, doc.width, doc.height, image)
+      return readPsd(file, { useImageData: true }).children![0]!.artboard
+    }
+    for (const turn of ['flipH', 'flipV', 'half'] as const) {
+      turnImage(doc, turn)
+      expect(saved(), turn).toBeUndefined()
+      doc.undo()
+      expect(saved(), turn).toEqual(before.artboard)
+      doc.redo()
+      expect(saved(), turn).toBeUndefined()
+      doc.undo()
+    }
+    turnImage(doc, 'half')
+    turnImage(doc, 'half')
+    doc.undo()
+    expect(saved()).toBeUndefined()
+  })
+
+  it('the artboards of a picture that opens scaled down are named as lost', async () => {
+    const [w, h] = [5000, 2]
+    const wide = solid(w, h, [1, 2, 3, 255])
+    const file = writePsdUint8Array({
+      width: w,
+      height: h,
+      imageData: wide,
+      children: [{ ...board, children: [{ name: 'a', imageData: wide }] }],
+    })
+    const opened = decodePsd(file)
+    expect([opened.loses, opened.undrawn]).toEqual([['artboards'], []])
+    const small = fitLayersToEditor(w, h, opened.layers)
+    const saved = encodePsd(
+      small.layers,
+      small.width,
+      small.height,
+      solid(small.width, small.height, [1, 2, 3, 255]),
     )
-    expect(readPsd(cropped, { useImageData: true }).children![0]!.artboard).toBeUndefined()
+    expect(readPsd(saved, { useImageData: true }).children![0]!.artboard).toBeUndefined()
+  })
+
+  it('a file of an empty layer, a fill and an adjustment opens as its picture', async () => {
+    const { opened } = await resaved([
+      { name: 'Retouch' },
+      { name: 'fill', vectorFill: { type: 'color', color: BLACK } },
+      { name: 'adjust', adjustment: { type: 'invert' } },
+    ])
+    expect(opened.layers.map((l) => l.name)).toEqual(['Background'])
+    expect([...opened.layers[0]!.pixels.data.subarray(0, 4)]).toEqual([10, 20, 30, 255])
+    expect(opened.loses).toEqual(['adjustments'])
   })
 
   it('the light, the grid and the pixel shape stay, the guides do not', async () => {
@@ -292,6 +352,46 @@ describe('adjustment layers', () => {
       expect(after.adjustment).toEqual(before.adjustment)
       expect(opened.undrawn).toEqual(inPart ? ['adjustmentParts'] : [])
     }
+  })
+
+  it('a channel mixer no longer monochrome is saved as the editor shows it', async () => {
+    const zero = { red: 0, green: 0, blue: 0, constant: 0 }
+    const gray = { red: 40, green: 40, blue: 20, constant: 0 }
+    const { after } = await resaved(
+      [
+        {
+          name: 'adjust',
+          adjustment: {
+            type: 'channel mixer',
+            monochrome: true,
+            gray,
+            red: zero,
+            green: zero,
+            blue: zero,
+          },
+        },
+        pixels({}),
+      ],
+      ([layer]) => (layer!.adjustment!.values.monochrome = false),
+    )
+    expect(after.adjustment).toMatchObject({ monochrome: false, red: gray })
+  })
+
+  it('a new colour on a noise gradient map makes it a plain one', async () => {
+    const noise = {
+      type: 'gradient map',
+      gradientType: 'noise',
+      min: [0, 0, 0, 0],
+      max: [1, 1, 1, 1],
+    }
+    const adjustment = noise as unknown as NonNullable<PsdLayer['adjustment']>
+    const { before, after } = await resaved([{ name: 'a', adjustment }, pixels({})])
+    expect(after.adjustment).toEqual(before.adjustment)
+    const red = await resaved(
+      [{ name: 'a', adjustment }, pixels({})],
+      ([layer]) => (layer!.adjustment!.values.from = '#ff0000'),
+    )
+    expect(red.after.adjustment).toMatchObject({ gradientType: 'solid' })
   })
 
   it('a changed value changes only itself', async () => {
