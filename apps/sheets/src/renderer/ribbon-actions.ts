@@ -49,7 +49,12 @@ import { openFind } from './find-loader'
  */
 async function openPanel(runtime: UniverRuntime, id: string, params: object): Promise<void> {
   const lifecycle = runtime.univer.__getInjector().get(LifecycleService)
-  if (lifecycle.stage < LifecycleStages.Rendered) await lifecycle.onStage(LifecycleStages.Rendered)
+  try {
+    if (lifecycle.stage < LifecycleStages.Rendered)
+      await lifecycle.onStage(LifecycleStages.Rendered)
+  } catch {
+    return // the workbook closed before it was drawn
+  }
   await runtime.univerAPI.executeCommand(id, params)
 }
 
