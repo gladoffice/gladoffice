@@ -591,6 +591,8 @@ export const en = {
   'io.svg.definitionHoisted': '{count} definition(s) were moved into <defs>.',
   'io.svg.cssUnsupported': 'Unsupported CSS rules were kept as a stylesheet: {selectors}.',
   'io.svg.scriptStripped': 'Scripts and event handlers were removed from the imported markup.',
+  'io.svg.nestedTooDeep':
+    'This drawing cannot be opened: its groups are nested more than {levels} levels deep. Ungroup some of them in the app it was made in.',
   'io.svg.linkedPictures':
     '{count} linked picture(s) are not loaded and show empty. Their addresses stay in the file.',
   'io.svg.scriptPreserved':
