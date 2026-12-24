@@ -76,6 +76,23 @@ describe('audio labels', () => {
     expect(labelButtons().map((b) => b.textContent)).toEqual(['Intro'])
   })
 
+  it('Delete on a label keeps the keys: the focus goes to the next label, after the last to the editor', async () => {
+    await open(soundFile([ramp(2), ramp(2)]))
+    for (const at of [1000, 3000]) {
+      selectFrames(at, at + 500)
+      click('toolbar.addLabel')
+      await strip()
+      key(ui.host.querySelector('.au-label-field')!, 'Enter')
+    }
+    const [first, second] = labelButtons()
+    first!.focus()
+    key(first!, 'Delete')
+    await vi.waitFor(() => expect(document.activeElement).toBe(second))
+    key(second!, 'Delete')
+    expect(labelButtons()).toHaveLength(0)
+    expect(document.activeElement).toBe(ui.host.querySelector('.au-editor'))
+  })
+
   it('dragging a label moves it as one undo step; a double-click renames it', async () => {
     await open(soundFile([ramp(2), ramp(2)]))
     selectFrames(1000, 3000)
