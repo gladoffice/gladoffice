@@ -550,7 +550,11 @@ export default {
   'io.svg.definitionHoisted': '{count} định nghĩa đã được chuyển vào <defs>.',
   'io.svg.cssUnsupported':
     'Các quy tắc CSS không được hỗ trợ đã được giữ lại dưới dạng stylesheet: {selectors}.',
+  'io.svg.cssStripped':
+    'Đã gỡ các phần của stylesheet được tải từ bên ngoài tệp, chẳng hạn như phông chữ liên kết.',
   'io.svg.scriptStripped': 'Đã gỡ script và trình xử lý sự kiện khỏi markup được nhập.',
+  'io.svg.nestedTooDeep':
+    'Không thể mở bản vẽ này: các nhóm lồng nhau sâu hơn {levels} cấp. Hãy bỏ bớt một số nhóm trong ứng dụng đã tạo ra bản vẽ.',
   'io.svg.linkedPictures':
     '{count} hình ảnh liên kết không được tải và hiển thị trống. Địa chỉ của chúng vẫn nằm trong tệp.',
   'io.svg.scriptPreserved':
