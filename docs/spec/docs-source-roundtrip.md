@@ -371,6 +371,24 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
     `moved stays`, `comment stays`, `content control stays`, `link stays`,
     `a comment on it is found, answered, extended and deleted`, `Accept and Reject act on it`
   - `packages/cli/tests/docx-atom-wrappers.test.ts`: `a tracked change and a content control stay, and acceptChanges and rejectChanges act on the equation`
+- **Section breaks stay.** Word keeps a section's end (`w:sectPr`) in the mark of its last
+  paragraph. When that paragraph holds text, the break stays whatever becomes of the paragraph
+  but its deletion as a whole: rebuilt properties (a style, a bullet, a list level) take the
+  break over, with a page setup changed in the same session; Enter or a paste of paragraphs
+  leaves it with the end of the text; joined to the paragraph before, the joined paragraph ends
+  the section. A paragraph whose text is all struck is still opened as text, and Accept leaves it
+  empty rather than taking the section with it.
+  (`apps/docs/tests/section-break-edits.test.ts`, `section-layout-edited-block-save.test.ts`)
+  - `stays when the paragraph becomes a heading, a list item or plain text again`
+  - `stays when several paragraphs are bulleted, and when an item loses its number`
+  - `stays behind paragraphs pasted at the start of its paragraph or inside it`
+  - `stays when all its text is struck: Accept All leaves it, and the reopened text can be rejected`
+  - `goes with the last half of a split`
+  - `stays when the paragraph is joined to the one before`
+  - `is back in its own paragraph when the join is undone`
+  - `goes with the whole paragraph when that is deleted`
+  - `outlives Reject All of what was tracked around it`
+  - `reaches a paragraph restyled in the same session`
 - **Fields and comment ranges stay** (owner decision, 2026-12-08; the round trip found them
   lost, so the field guard refused the save). A field in a table cell or text box that the
   editor does not model (MERGEFIELD, SEQ, a formula, IF with the fields nested in its code,
@@ -399,7 +417,7 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   after the first take its format; a comment the user keeps after deleting all its text stays
   at that paragraph; a table row written again whole (a paragraph format changed in a cell), a
   nested table and a text box paragraph keep neither (the guard refuses where a field goes);
-  joining the paragraphs of a comment over two paragraphs loses its markers; Enter inside a
+  Enter inside a
   kept field's result writes the field in both paragraphs; two adjacent fields with the same
   code are written as one (refused); a field cut and pasted loses its code (refused); a
   field whose result holds a tracked change, or shares a run with text, is not kept
@@ -433,7 +451,12 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   - `typing into a table cell keeps a dropdown form field`
   - `an index entry deleted from a paragraph is not written back`
   - `a reference Word wrote on its own line is kept`
-  - `joining the paragraphs of a comment over two paragraphs leaves no unpaired marker`
+  - `joining the paragraphs of a comment over two paragraphs keeps the comment`
+  - `deleting the last paragraph of a comment over several keeps the comment`: the range then
+    ends with the last paragraph left of it; the comment goes only with its first paragraph
+  - `deleting all but the first paragraph of a comment keeps the comment and its reply there`
+  - `deleting every paragraph of a comment writes no marker of it`
+  - `a reply to a comment over several paragraphs gets the same range`
   - `a simple field result formatted in part writes one field`
   - `a simple field nested in an IF stays in its code`
   - `a field without a result after a finished tracked move is kept`
