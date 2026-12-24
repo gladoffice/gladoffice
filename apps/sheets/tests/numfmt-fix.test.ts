@@ -266,7 +266,7 @@ describe('decimal half-way rounding (Excel rounds the decimal literal)', () => {
     expect(decimalRoundForPattern('#,##0.0;(#,##0.00)', 1.005)).toBeNull()
     expect(decimalRoundForPattern('yyyy-mm-dd', 1.005)).toBeNull()
     expect(decimalRoundForPattern('# ?/?', 1.005)).toBeNull()
-    expect(decimalRoundForPattern('0.00E+00', 1.005)).toBeNull()
+    expect(decimalRoundForPattern('0.00E+00;0E+00', 1.005)).toBeNull()
   })
 })
 

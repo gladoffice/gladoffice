@@ -181,7 +181,6 @@ describe('canvas page assembly (P19)', () => {
     const xml = await docXml(
       await rebuildDocx([canvasPage([...pins, blockAt('form label', 100, 400, 200, 12)])]),
     )
-    // every saved paragraph carries a w14:paraId, so <w:p> may have attributes
     const holder = xml.match(/<w:p[ >](?:(?!<\/w:p>).)*?<wp:anchor.*?<\/w:p>/s)!
     expect(holder).not.toBeNull()
     expect(holder[0].match(/<wp:anchor/g)).toHaveLength(3)

@@ -203,6 +203,16 @@ it("a page editor's browser limit reaches the panel as a limit", async () => {
     },
   }))
   expect(other.failureLimit).toBe(false)
+  expect(other.failureInput).toBe(false)
+  // a password not given, no connection for the converter: told, not reported
+  const refused = workspace.createTab('sheets', file)
+  await workspace.mountInPage(refused, document.createElement('div'), async () => ({
+    mountEditor: async (): Promise<EditorHandle> => {
+      throw Object.assign(new Error('It needs its password.'), { input: true })
+    },
+  }))
+  expect(refused.failure).toBe('It needs its password.')
+  expect(refused.failureInput).toBe(true)
 })
 
 /** The next tab's download, reported and finished by the test. */

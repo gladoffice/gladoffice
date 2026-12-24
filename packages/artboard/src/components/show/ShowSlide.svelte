@@ -11,7 +11,7 @@
   import { provideLiveLightFields } from '../../lightfield/live.svelte'
   import { pageHeight } from '../../utils/pages'
   import PageRenderer from '../canvas/PageRenderer.svelte'
-  import { showTimeline, type ShowStep } from './stage'
+  import { showTimeline, ZOOM_MS, type ShowStep } from './stage'
   import type { ShowClips } from './show-clips'
   import { slidesOf } from '../../fly-through/slides'
   import type FlyThroughShow from './FlyThroughShow.svelte'
@@ -75,6 +75,7 @@
   const hasFlyThrough = $derived(!!step.doc.flyThrough && step.doc.kind === 'deck')
   const flatSlides = $derived(slidesOf(step.doc.flyThrough) === 'flat')
   const flyThroughPlanes = $derived(hasFlyThrough && !flatSlides)
+  const transitionMotion = $derived(flatSlides && motion !== 'full' ? 'off' : motion)
   let flyThroughShow = $state<FlyThroughShow>()
   let arrival: Promise<void> | null = null
   let flyThroughMoving = $state(false)
@@ -163,15 +164,17 @@
       style:width="{step.doc.width * scale}px"
       style:height="{height * scale}px"
       style:visibility={flyThroughPlanes && flyThroughMoving ? 'hidden' : undefined}
-      style:animation={page.transition && !flyThroughPlanes && step.nav === 'forward'
-        ? transitionAnimation(
-            page.transition.effect,
-            page.transition.duration,
-            flatSlides && motion !== 'full' ? 'off' : motion,
-            `${documentSeed(step.doc)}:${page.id}:${show}`,
-            page.transition.params,
-          )
-        : undefined}
+      style:animation={step.zoomed && !flyThroughPlanes
+        ? transitionAnimation('zoom', ZOOM_MS, transitionMotion)
+        : page.transition && !flyThroughPlanes && step.nav === 'forward'
+          ? transitionAnimation(
+              page.transition.effect,
+              page.transition.duration,
+              transitionMotion,
+              `${documentSeed(step.doc)}:${page.id}:${show}`,
+              page.transition.params,
+            )
+          : undefined}
     >
       <div
         bind:this={node}

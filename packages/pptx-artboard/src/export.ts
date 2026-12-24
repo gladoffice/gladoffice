@@ -37,7 +37,6 @@ import {
   insertBlankSlide,
   nextCNvPrId,
   openPptx,
-  savePptx,
   setElementLink,
   setPictureOpacity,
   setSections,
@@ -68,6 +67,7 @@ import { writeTheme } from './theme'
 import { writeDefaultShape } from './defaults'
 import { writeGuides } from './guides'
 import { writeCustomShows } from './custom-shows'
+import { packPptx, setHidden } from './hidden'
 import { SHOW_ACTIONS } from './show-links'
 import { writeShowAnimation, writeShowLoop } from './show-props'
 import { emu, hexColor } from './units'
@@ -239,7 +239,8 @@ export async function writeElements(
 ): Promise<Written> {
   const written: Written = []
   for (const top of elements) {
-    if (top.hidden) continue
+    // Hide background graphics: the slide says so, and needs no copies of them
+    if (top.hidden && top.master) continue
     // a number input is its label and its field holding the default value (form.ts)
     const placed = (top.type === 'group' ? flatten(top) : [top]).flatMap((el) =>
       isNumberField(el) ? flatten(numberInputGroup(el)) : [el],
@@ -249,9 +250,7 @@ export async function writeElements(
       // (docs/spec/editors.md, Embeds)
       const el = each.type === 'embed' ? embedAsTextBox(each) : each
       const ph = placeholders?.get(el.id)
-      // hidden elements and empty placeholders have nothing to show (a layout's
-      // placeholder shows its prompt)
-      if (el.hidden) continue
+      // an empty placeholder has nothing to show (a layout's shows its prompt)
       if (el.type === 'text' && el.placeholder && !el.text && !ph) continue
       const slide = opened.deck.slides[index]!
       const zoomed = zoomName(el, written.length)
@@ -367,6 +366,8 @@ export async function writeElements(
       } else notice.push({ page: index, kind: el.type, element: name })
       const live = opened.deck.slides[index]!
       const added = live.elements.length > count ? live.elements.at(-1) : undefined
+      if (each.hidden)
+        setHidden(live, new Map(live.elements.slice(count).map((e) => [elementSpid(e)!, true])))
       const spid = added ? elementSpid(added) : null
       if (spid != null) {
         written.push({ spid, el, top: top.id })
@@ -541,7 +542,7 @@ async function exportDeck(
   if (doc.motion?.policy === 'never' || doc.motion?.policy === 'hover-only')
     writeShowAnimation(opened, false)
   if (doc.show?.loop) writeShowLoop(opened, true)
-  return { bytes: await savePptx(opened), notice, source }
+  return { bytes: await packPptx(opened), notice, source }
 }
 
 /** the deck's sections as PowerPoint's (p14:sectionLst) */

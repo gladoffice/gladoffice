@@ -96,8 +96,9 @@ describe('lossless SVG round-trip', () => {
     const circle = node(project, 'blurred')
     expect(circle.fill).toMatchObject({
       kind: 'linear-gradient',
-      from: { x: 130, y: 0 },
-      to: { x: 170, y: 0 },
+      // in the circle's own coordinates, its centre being 150 60
+      from: { x: -20, y: -60 },
+      to: { x: 20, y: -60 },
     })
     // a plain Gaussian blur is the layer's own (docs/spec/svg-effects.md, Filters)
     expect(circle.blur).toBe(1.5)

@@ -134,8 +134,13 @@ function installDomMatrixPolyfill(): void {
   g.DOMMatrix = DOMMatrixPolyfill
 }
 
+export interface PdfToTextOptions {
+  /** Prefix each page with a 1-based `[Page N]` heading so downstream citations can locate pages */
+  pageMarkers?: boolean
+}
+
 /** extract text from a pdf with pdfjs-dist (pure JS, no native deps), one section per page */
-export async function pdfToText(bytes: Uint8Array): Promise<string> {
+export async function pdfToText(bytes: Uint8Array, opts: PdfToTextOptions = {}): Promise<string> {
   installDomMatrixPolyfill()
   // Explicitly import the worker module (its top level registers globalThis.pdfjsWorker,
   // which the fake worker prefers) — otherwise pdfjs looks up pdf.worker.mjs by path at
@@ -160,13 +165,28 @@ export async function pdfToText(bytes: Uint8Array): Promise<string> {
       const page = await doc.getPage(i)
       const content = await page.getTextContent()
       let text = ''
+      let prev: { endX: number; y: number; size: number } | undefined
       for (const item of content.items) {
-        if ('str' in item) {
-          text += item.str
-          if (item.hasEOL) text += '\n'
+        if (!('str' in item)) continue
+        const [a, b, , , x, y] = item.transform
+        const size = item.height || Math.hypot(a, b) || 1
+        if (prev && item.str.trim()) {
+          const sameLine = Math.abs(y - prev.y) <= Math.min(size, prev.size) * 0.5
+          if (!sameLine) {
+            if (!text.endsWith('\n')) text += '\n'
+          } else if (
+            Math.abs(x - prev.endX) > size * 0.25 &&
+            !/\s$/.test(text) &&
+            !/^\s/.test(item.str)
+          )
+            text += ' '
         }
+        text += item.str
+        if (item.hasEOL) text += '\n'
+        if (item.str.trim()) prev = { endX: x + item.width, y, size }
       }
-      pages.push(text.trim())
+      const trimmed = text.trim()
+      pages.push(opts.pageMarkers ? (trimmed ? `[Page ${i}]\n${trimmed}` : `[Page ${i}]`) : trimmed)
       page.cleanup()
     }
     return pages.join('\n\n')

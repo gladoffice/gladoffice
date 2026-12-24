@@ -3010,7 +3010,8 @@ front tab only`, `a kept save is dropped when the editor could not open in time`
       differ only in their line ends are the same.
     - The question names the file, with **Replace**, **Save As** (the primary button, so Enter
       never replaces) and **Cancel**. Save As opens the picker on that button's own click; if
-      the browser no longer counts it, "ready to save" asks for another (above). After Replace
+      the browser no longer counts it, "ready to save" asks for another (above), and closes when
+      the AI run that waits for it is stopped (`dialog-frame.test.ts`). After Replace
       the version history also keeps what was replaced (version-history.md). An agent gets the
       error `stale` with the reason instead of a question, and nothing is written.
     - A file whose drive or folder is gone (unplugged, offline, renamed) is said to be so
@@ -3028,15 +3029,21 @@ folder that is gone says so`).
       the stored copy follows it. Where reading it would ask, the stored copy opens and the
       check above protects the file. So it does for a file that is gone or was emptied (a save
       picker empties the file it is given): the copy may be the only one left. A network drive or
-      a cloud folder that does not answer is given 3 s, then the stored copy opens too; the last
-      session's files are read together, so several such files are waited for once. Only the read
+      a cloud folder that does not answer is given 3 s, then the stored copy opens too. A file
+      the person opens from Recent files is read as it comes, and the 3 s count from the last part
+      that came (in the desktop app, parts of 1 MB), so a large one on a slow drive that does answer
+      opens as it is on disk, however long it takes. After 1 s a notice says that it is opening, with
+      Cancel; other work goes on, and whoever has gone to another tab stays there when it opens. The last
+      session's files (and a package folder) have 3 s in all, as the tabs wait for them; they are
+      read together, so several such files are waited for once. Only the read
       for the version Replace keeps has no limit. Opening a changed file that a tab already shows (a double
       click, a pick, Recent files) opens it again in that tab's place when the tab has no
       unsaved changes, and else keeps them and says so (`changedOnDiskOpen`). When storage refuses that
       look, the tab shows as it is (`a file opened again shows its tab when storage refuses the
 look for a change`).
     - Tests: `packages/platform/tests/disk-changes.test.ts` (`a file changed on disk`, `a package
-folder changed on disk`), `apps/web/tests/disk-changes.test.ts`, `shell: the question about a
+folder changed on disk`, `on a slow drive, opened from Recent files`), `a slow recent file says
+that it is opening, and can be given up or left to open` (`apps/web/tests/recent-open.test.ts`), `apps/web/tests/disk-changes.test.ts`, `shell: the question about a
 file changed on disk answers Replace, Save As or nothing`
       (`apps/web/tests/components/dialog-frame.test.ts`), `e2e/web/disk-changes.spec.ts`.
   - A save whose destination the user picked (Save As, or a Save the picker had to place: a

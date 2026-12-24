@@ -1,7 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 import { writeFileSync } from 'node:fs'
 import { expect, test, type FrameLocator } from '@playwright/test'
-import { editor, fallbackFileApis, recoveryBytes, saveDownload, savedSession } from './helpers'
+import {
+  editor,
+  fallbackFileApis,
+  recoveryBytes,
+  saveDownload,
+  savedSession,
+  SAVE_ITEM,
+} from './helpers'
 import { openPdf, inspectPdf } from './pdf-helpers'
 import { xfaFixture } from '../../apps/pdf/tests/engine/helpers/xfa'
 import { readFields } from '../../apps/pdf/src/engine/pdfium/forms'
@@ -57,7 +64,7 @@ test('PDF restored after a reload asks before it saves an edited XFA form', asyn
   page.on('download', (download) => downloads.push(download.suggestedFilename()))
   const save = async () => {
     await restored.locator('.gladoffice-file-menu-trigger').click()
-    await restored.getByRole('menuitem', { name: /^Save(?! As)/ }).click()
+    await restored.getByRole('menuitem', { name: SAVE_ITEM }).click()
   }
   await save()
   const warning = restored.getByRole('dialog', { name: 'Save this XFA form?' })

@@ -399,6 +399,7 @@ export default {
   'toast.openFailed': 'Не удалось открыть этот файл.',
   'toast.importLottieFailed': 'Не удалось импортировать этот файл Lottie.',
   'toast.placeImageFailed': 'Не удалось вставить это изображение.',
+  'toast.pressToPaste': 'Нажмите {key}, чтобы вставить',
 
   'io.importedLottieName': 'Импортированный Lottie',
 

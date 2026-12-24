@@ -3,7 +3,7 @@
 // the one the engines open (retro-hardening review r2, 2026-12-03).
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
-import { assertZipInflatesWithinLimits, readCentralDirectory } from '../src/index'
+import { assertZipInflatesWithinLimits, readCentralDirectory } from '../../src/glad'
 import { toZip64, zip64Records, type Zip64Trigger } from './zip64'
 
 const KB = 1024

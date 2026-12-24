@@ -3,6 +3,7 @@
 // the original): untouched slides and elements keep their bytes; only what changed is
 // rewritten, through the same writers as the export.
 import {
+  effectsOf,
   pageContext,
   sectionRanges,
   type ArtboardDocument,
@@ -12,10 +13,10 @@ import {
 import {
   deleteElement,
   elementSpid,
+  getSlideAnimations,
   listSlideLayouts,
   openPptx,
   reparseDeck,
-  savePptx,
   setSlideAdvanceTime,
   setSlideHidden,
   setSlideNotes,
@@ -40,7 +41,10 @@ import {
 } from './export'
 import { dropOldContentFrom } from '@gladoffice/ooxml-repair/old-content'
 import type { PptxSource } from './import'
+import { nearestEffect } from './nearest-effect'
 import { writeComments } from './comments'
+import { hideInPlace, packPptx, slideWithHidden } from './hidden'
+import { slideOfOwnIds } from './shape-ids'
 import { writeTheme } from './theme'
 import { writeDefaultShape } from './defaults'
 import { writeGuides } from './guides'
@@ -49,6 +53,7 @@ import { writeShowAnimation, writeShowLoop } from './show-props'
 import { emu } from './units'
 import {
   canonicalMediaTargetXml,
+  normalizedTimingXml,
   patchMediaTimingXml,
   readMediaTiming,
   retargetMediaTiming,
@@ -73,6 +78,7 @@ import {
   frameOnly,
   fromFrame,
   hasMissingPicture,
+  hasSmartArt,
   hasWorkbook,
   loadModel3dFrames,
   moveFrame,
@@ -117,7 +123,7 @@ export async function savePptxOnto(
   for (const [index, raw] of doc.pages.entries()) {
     const page = linkedTo(raw, known)
     const from = base.source.pages[page.id] ?? copies.get(page.id)?.from
-    const old = linkedTo(before.get(page.id) ?? copies.get(page.id)?.old, inOriginal)
+    const asOpened = linkedTo(before.get(page.id) ?? copies.get(page.id)?.old, inOriginal)
     const map: PptxSource['pages'][string]['elements'] = {}
     const entry: PptxSource['pages'][string] = {
       slide: opened.deck.slides[index]!.path,
@@ -129,7 +135,7 @@ export async function savePptxOnto(
       if (Object.keys(refs).length) entry.comments = refs
     }
 
-    if (!from || !old) {
+    if (!from || !asOpened) {
       const { written, fits } = await writeNewPage(opened, index, doc, page, base, load, notice)
       const { members } = grouping(page.elements)
       const children: Record<string, number[]> = {}
@@ -142,11 +148,18 @@ export async function savePptxOnto(
       comments()
       continue
     }
-    if (same(page, old)) {
+    if (same(page, asOpened)) {
       Object.assign(map, from.elements)
       if (from.children) entry.children = from.children
       if (from.comments) entry.comments = from.comments
       continue
+    }
+    // `from` names its shapes by the ids the import gave them
+    slideOfOwnIds(opened, index)
+    slideWithHidden(opened, index)
+    const old = {
+      ...asOpened,
+      elements: hideInPlace(opened.deck.slides[index]!, page.elements, asOpened.elements, from),
     }
 
     // which elements stay as they are, and which the user changed, added or removed
@@ -157,6 +170,15 @@ export async function savePptxOnto(
         m,
       ]),
     )
+    // read before a shape written again takes its effects out of the timing
+    const { bodySuffix } = opened.deck.slides[index]!
+    const inexact = getSlideAnimations({
+      ...opened.deck.slides[index]!,
+      bodySuffix: normalizedTimingXml(bodySuffix),
+    }).flatMap((a) => {
+      const effect = nearestEffect(a)
+      return effect ? [{ spid: a.spid, effect }] : []
+    })
     // Change Layout: the slide goes on the page's new layout, and its placeholders that
     // would take their look or place from it are written again as the page has them
     const relaid =
@@ -329,6 +351,8 @@ export async function savePptxOnto(
         const own = elements.filter((e) => mapped.includes(elementSpid(e) ?? -1))
         if (written.length && own.some((e) => hasWorkbook(opened, path, e.anchor.originalXml)))
           notice.push({ page: index, kind: 'workbook', element: el.name ?? el.id })
+        if (written.length && own.some((e) => hasSmartArt(e.anchor.originalXml)))
+          notice.push({ page: index, kind: 'smartart', element: el.name ?? el.id })
         remove(mapped)
       }
       writeLinks(opened, index, doc, written)
@@ -382,8 +406,9 @@ export async function savePptxOnto(
         // flattened children included, as a fresh export does
         const again = kept.has(e.id) ? [] : rewritten.filter((w) => w.top === e.id)
         if (again.length) return again.flatMap((w) => animatedOf(w.spid, w.el))
+        // one written flattened in an earlier save is several shapes: its effects are on each
         const spids = map[e.id]
-        const own = Array.isArray(spids) && spids[0] != null ? animatedOf(spids[0], e) : []
+        const own = Array.isArray(spids) ? spids.flatMap((spid) => animatedOf(spid, e)) : []
         return e.type === 'group' && kept.has(e.id) ? own.concat(inKept(e.children)) : own
       })
       const targets = page.elements.flatMap((e) =>
@@ -395,6 +420,19 @@ export async function savePptxOnto(
         notice.push({ page: index, kind: 'animation-effect', element: effect }),
       )
       writeTiming(opened, index, [...camera, ...animated], notice)
+      // a preset we do not have is now the effect it plays as: the save says so
+      const replacedIn = (els: CanvasElement[]) => {
+        for (const el of els) {
+          const was = [from.elements[el.id], from.children?.[el.id]].flat()
+          for (const effect of new Set(
+            inexact.flatMap((a) => (was.includes(a.spid) ? a.effect : [])),
+          ))
+            if (effectsOf(el).some((a) => a.effect === effect))
+              notice.push({ page: index, kind: 'animation-effect', element: effect })
+          if (el.type === 'group') replacedIn(el.children)
+        }
+      }
+      if (inexact.length) replacedIn(page.elements)
     }
     // Replacing a clip must not reset unmodeled playback settings such as mute.
     const retarget = (el: CanvasElement, before: unknown, after: unknown) => {
@@ -454,7 +492,7 @@ export async function savePptxOnto(
   // Loop until Esc, only when it changed
   if (!!doc.show?.loop !== !!base.snapshot.show?.loop) writeShowLoop(opened, !!doc.show?.loop)
   if (!same(doc, base.snapshot)) await dropOldContentFrom(opened.archive.entries, 'pptx')
-  return { bytes: await savePptx(opened), notice, source }
+  return { bytes: await packPptx(opened), notice, source }
 }
 
 /** the page's groups, nested ones too, and the elements in them */

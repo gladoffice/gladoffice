@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
-import { analyzeExtractedPages, convertExtractedPagesToDocx } from '../src/convert-pages'
-import { rebuildPptx } from '../src/rebuild-pptx'
-import { rebuildXlsx } from '../src/rebuild-xlsx'
-import type { ExtractedPage } from '../src/extract'
-import type { PdfChar, RawPath } from '../src/ir'
-import { mkText } from './helpers/chars'
+import { analyzeExtractedPages, convertExtractedPagesToDocx } from '../../src/glad/convert-pages'
+import { rebuildPptx } from '../../src/rebuild-pptx'
+import { rebuildXlsx } from '../../src/rebuild-xlsx'
+import type { ExtractedPage } from '../../src/extract'
+import type { PdfChar, RawPath } from '../../src/ir'
+import { mkText } from '../helpers/chars'
 
 /** a Letter page (612 × 792 pt) with a heading, two body lines and a shaded panel */
 function syntheticPage(index = 0): ExtractedPage {

@@ -148,7 +148,9 @@ without a callout line draws its fill and keeps its border in the text colour`;
   `apps/pdf/tests/app/pdf-agent-markup.test.ts`: `PDF agent changes a callout's stroke
 colour through the annotation command`);
   `pdf_annotation_remove` deletes one named, unlocked annotation that is not a
-  form widget, link, popup or redaction mark. `pdf_annotation_update` changes
+  form widget, link, popup or redaction mark. An annotation whose contents are locked keeps
+  its text and may be moved, restyled and deleted (`PDF agent keeps the text of an annotation
+whose contents are locked, and may move it`). `pdf_annotation_update` changes
   such an annotation as the annotation properties panel does
   (`annotationActions.update`): stroke `color` (not on notes, stamps and text boxes without a callout line), `fill`
   or `clearFill` (rectangles, ellipses, polygons, lines and text boxes), `width`
@@ -271,7 +273,14 @@ colour through the annotation command`);
   as a flat list (title, one-based level, page and the destination's `y` when it has one,
   or web link), so a list read, edited and set again keeps each position;
   `pdf_bookmarks_set` replaces the whole outline from such a list, as the
-  Bookmarks panel does (`bookmarkActions.write`); a level may go at most one
+  Bookmarks panel does (`bookmarkActions.write`). Only what differs is written
+  (`writeBookmarks`): a bookmark that stays keeps its object in the file, with what the list
+  does not hold (another file it opens, a zoom, a colour, open or closed), and a renamed one
+  keeps its target (`renaming one bookmark leaves the others byte for byte`, `adding, deleting
+and indenting a bookmark leave the others byte for byte`, in
+  `apps/pdf/tests/engine/navigation.test.ts`). A bookmark that opens another file has no page
+  here (`a bookmark to a page of another PDF is no page of this one`); one the panel moves still
+  opens it (`a bookmark that opens another file still does when it moves in the outline`). A level may go at most one
   deeper than the previous item, and links are limited to http, https and
   mailto (its check, `file-ops.ts`, is the command line's too). `pdf_links_list`
   (one-based pages), `pdf_attachments_list` and `pdf_security_read` give the items

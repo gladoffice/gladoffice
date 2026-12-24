@@ -45,9 +45,10 @@ export function copySelection(editor: Editor): void {
   })
 }
 
-export function pasteClipboard(editor: Editor): void {
+/** Pastes the copied layers; false when there are none. */
+export function pasteClipboard(editor: Editor): boolean {
   const clipboard = copied.get()
-  if (!clipboard) return
+  if (!clipboard) return false
   if (editor.pasted.id !== clipboard.id) editor.pasted = { id: clipboard.id, count: 0 }
   editor.pasted.count += 1
   const cloned = cloneSnapshot(clipboard, 10 * editor.pasted.count)
@@ -61,6 +62,7 @@ export function pasteClipboard(editor: Editor): void {
   })
   editor.document.execute(AddSnapshotCommand(cloned, placements))
   editor.selection.select(cloned.roots)
+  return true
 }
 
 /** Copy, then delete, as one undo step for the delete. */

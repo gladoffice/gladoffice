@@ -8,7 +8,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, test, type ElectronApplication } from '@playwright/test'
-import { launchApp } from './electron'
+import { launchAgain, launchApp } from './electron'
 import {
   answerClose,
   answerDialogs,
@@ -63,6 +63,35 @@ test('closing with unsaved changes asks: Save writes the file and closes, Discar
     } finally {
       await next.close()
     }
+  } finally {
+    await launched.close()
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
+test("the Windows installer's ask closes the app as its user would: unsaved changes ask first", async () => {
+  const root = await mkdtemp(join(tmpdir(), 'gladoffice-close-'))
+  const notes = join(root, 'notes.txt')
+  await writeFile(notes, 'first')
+  const launched = await launchApp()
+  try {
+    const { app, page } = launched
+    await stubDialogs(app)
+    await homeReady(page)
+    await editText(app, page, notes, ' second')
+    const ask = () => launchAgain(launched, ['--close-for-installer'])
+    expect(await ask()).toBe(0)
+    await answerClose(page, 'notes.txt', 'Cancel')
+    await expect(page.locator('#close-dialog')).toBeHidden()
+    await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
+
+    const exited = new Promise((done) => app.process().once('exit', done))
+    expect(await ask()).toBe(0)
+    await answerClose(page, 'notes.txt', 'Save')
+    expect(await exited).toBe(0)
+    expect(await readFile(notes, 'utf8')).toBe('first second')
+    // no app runs: the start opens none and ends
+    expect(await ask()).toBe(0)
   } finally {
     await launched.close()
     await rm(root, { recursive: true, force: true })
