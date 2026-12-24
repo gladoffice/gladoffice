@@ -110,6 +110,46 @@ it('a slow recent file says that it is opening, and can be given up or left to o
   }
 })
 
+it('slow recent files say nothing once read, and show unless the person went elsewhere', async () => {
+  vi.useFakeTimers()
+  try {
+    const answers: Record<string, (file: OfficeFile) => void> = {}
+    f.files.get.mockImplementation((id: string) => new Promise((done) => (answers[id] = done)))
+    const click = (id: string, kind?: 'code') => shell.openRecent({ id, name: `${id}.md` }, kind)
+    const markdown = (id: string) => ({ ...file(id), name: `${id}.md` })
+    const shown = () => shell.workspace.tabs.find(({ id }) => id === shell.workspace.active)?.title
+    const [first, second] = [click('a'), click('b')]
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(f.notify).toHaveBeenCalledTimes(2)
+    // its tab is being made: the recovery copy is looked for
+    let look = () => {}
+    f.autosave.get.mockImplementationOnce(
+      () => new Promise((done) => (look = () => done(undefined))),
+    )
+    answers.a!(markdown('a'))
+    await vi.advanceTimersByTimeAsync(0)
+    await click('a')
+    expect(f.notify).toHaveBeenCalledTimes(2)
+    look()
+    await first
+    expect(shown()).toBe('a.md')
+    // the tab shown meanwhile is the other file's, not one the person went to
+    answers.b!(markdown('b'))
+    await second
+    expect(shown()).toBe('b.md')
+    // Open with
+    const third = click('c', 'code')
+    await vi.advanceTimersByTimeAsync(1000)
+    const other = (await shell.openFile(file('d')))!
+    answers.c!(markdown('c'))
+    await third
+    expect(titles()).toContain('c.md')
+    expect(shell.workspace.active).toBe(other.id)
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
 it('a recent file removed in another window opens nothing and leaves the list', async () => {
   await shell.refreshRecent()
   f.files.get.mockResolvedValue(undefined)

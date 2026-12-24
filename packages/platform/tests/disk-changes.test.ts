@@ -264,9 +264,13 @@ describe('a file changed on disk', () => {
       start()
       disk = 'tuesday and what follows'
       const parts = slowly(1000)
+      const [listed] = await platform.files.recent()
+      platform = createPlatform({ storage, now: () => 9 })
       const giveUp = new AbortController()
       setTimeout(() => giveUp.abort(), 2500)
       await recent(id, giveUp.signal)
+      // nor does it move up in the list
+      expect(await platform.files.recent()).toEqual([listed])
       expect(parts.given).toBeLessThan(5)
       expect(new TextDecoder().decode((await platform.files.get(id))!.bytes)).toBe('monday')
     })
