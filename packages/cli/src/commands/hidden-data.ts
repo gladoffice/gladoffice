@@ -26,7 +26,7 @@ export const cleanCommand: CommandDef = {
     { name: 'out', value: 'path', description: 'write here instead of over the file' },
     {
       name: 'force',
-      description: 'overwrite an existing --out file, or write while GladOffice has the file open',
+      description: 'overwrite an existing --out file',
     },
   ],
   run: (args, ctx) => import('./hidden-data-run').then((m) => m.clean(args, ctx)),

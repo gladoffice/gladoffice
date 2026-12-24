@@ -63,8 +63,7 @@ export const sheetCommand: CommandDef = {
     { name: 'out', value: 'path', description: 'apply: write here instead of in place' },
     {
       name: 'force',
-      description:
-        'apply: overwrite an existing --out file, or write while GladOffice has the file open',
+      description: 'apply: overwrite an existing --out file',
     },
   ],
   run: (args, ctx) => import('./sheet-run').then((m) => m.run(args, ctx)),
