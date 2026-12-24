@@ -145,7 +145,6 @@ beforeEach(() => {
     'fetch',
     vi.fn(async (input: RequestInfo | URL) => {
       const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
-      // a build without the converter
       if (url.endsWith('/convert/manifest.json')) return new Response(null, { status: 404 })
       const blob = sourceUrls.get(url)
       if (!blob) throw new Error(`Unexpected request from the Docs entry: ${url}`)
@@ -184,9 +183,8 @@ afterEach(async () => {
     )
   // only local blobs, and the converter's same-origin deployment manifest
   const manifest = new URL('convert/manifest.json', document.baseURI).href
-  expect(requestedUrls.every((url) => url.startsWith('blob:docs-entry-') || url === manifest)).toBe(
-    true,
-  )
+  const local = (url: string) => url.startsWith('blob:docs-entry-') || url === manifest
+  expect(requestedUrls.every(local)).toBe(true)
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
   document.body.replaceChildren()

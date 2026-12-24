@@ -135,6 +135,17 @@ it('a file with a password fails with that reason instead of an unseen prompt', 
     message: expect.stringMatching(/protected with a password/),
   })
   expect(document.querySelector('iframe')).toBeNull()
+
+  // a message that holds a protected attachment is not one itself
+  const mountEditor = vi.fn(async () => {
+    throw new Error('the viewer read it')
+  })
+  await expect(
+    openHidden({ ...file, name: 'Payroll.msg' }, 'email', {
+      lang: 'en',
+      pageEditor: async () => ({ mountEditor }),
+    }),
+  ).rejects.toMatchObject({ message: 'the viewer read it' })
 })
 
 it('an island kind mounts in a hidden frame and talks only to its caller', async () => {

@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // A password-protected workbook or deck (docs/spec/docs-encrypted-files.md, Sheets and
 // Slides): the Docs password prompt over the empty editor, then the editor on the package
-// inside, whose saves are encrypted again.
-import type { EditorContext, EditorHandle } from '@gladoffice/platform'
+// inside, whose saves and exports are encrypted again.
+import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
+import { isPackageName } from '@gladoffice/platform/compound-file'
 import { uiLang } from '@gladoffice/i18n/lazy-strings'
 import { loadDocsStrings, translate } from '@gladoffice/docs-core/i18n/locale'
 import { dialogFrameStyles } from '@gladoffice/ui/dialog-frame-styles'
@@ -10,9 +11,6 @@ import { openErrorText } from '@gladoffice/ui/open-errors'
 import { onShellLanguageChanged } from '@gladoffice/ui/shell-language'
 import '../renderer/password-form.css'
 import { decryptAsked } from './open-password'
-
-/** The Excel and PowerPoint packages, which can hold a password */
-const PACKAGE = /\.(xls[xm]|xlt[xm]|pp[ts][xm]|pot[xm])$/i
 
 export async function mountProtected(
   container: HTMLElement,
@@ -23,6 +21,7 @@ export async function mountProtected(
   let lang = uiLang(context.lang)
   await loadDocsStrings(lang)
   dialogFrameStyles(container)
+  let asked = false
   const prompt = decryptAsked(
     container,
     source,
@@ -32,34 +31,50 @@ export async function mountProtected(
         await openErrorText(lang, unsupported ? 'encryptionUnsupported' : 'encryptedDamaged'),
         { cause },
       ),
+    // in front of the shell's loading screen
+    (shown) => {
+      asked = true
+      context.onOpeningProgress?.(shown)
+    },
   )
   const stop = onShellLanguageChanged((next) => {
     lang = next
     void loadDocsStrings(next).then(prompt.relabel)
   })
-  // in front of the shell's loading screen
-  context.onOpeningProgress?.(true)
-  const opened = await prompt.result.finally(() => context.onOpeningProgress?.(false))
+  const opened = await prompt.result.catch((error: unknown) => {
+    stop()
+    throw error
+  })
   if (!opened) {
     stop()
     throw new Error(translate(lang, 'appDocsPasswordCancelled'))
+  }
+  /** what leaves the editor: a package keeps the password, any other format says it has none */
+  const sealed = async <T extends OfficeFile & { notices?: string[] }>(file: T): Promise<T> => {
+    if (isPackageName(file.name)) return { ...file, bytes: await opened.encrypt(file.bytes) }
+    // Excel's own password: nobody set one
+    if (!asked) return file
+    const format = file.name.split('.').pop()!
+    const notice = await openErrorText(lang, 'savedWithoutPassword', { format })
+    return { ...file, notices: [...(file.notices ?? []), notice] }
   }
   const handle = await mountEditor(container, {
     ...context,
     lang,
     file: { ...source, bytes: opened.plain },
+    exportFile: async (file) => context.exportFile(await sealed(file)),
   })
-  const { save, dispose } = handle
+  const { save, exportAs, dispose } = handle
   return Object.assign(handle, {
     async save(options) {
       const saved = await save.call(handle, options)
       if (!options?.format && saved.rev === 0 && saved.id === source.id)
         return { ...saved, bytes: source.bytes.slice() }
-      if (PACKAGE.test(saved.name)) return { ...saved, bytes: await opened.encrypt(saved.bytes) }
-      const format = saved.name.split('.').pop()!
-      const notice = await openErrorText(lang, 'savedWithoutPassword', { format })
-      return { ...saved, notices: [...(saved.notices ?? []), notice] }
+      return sealed(saved)
     },
+    ...(exportAs && {
+      exportAs: async (format, options) => sealed(await exportAs.call(handle, format, options)),
+    }),
     dispose() {
       stop()
       dispose.call(handle)

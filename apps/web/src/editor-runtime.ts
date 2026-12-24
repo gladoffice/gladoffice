@@ -37,7 +37,7 @@ import { createEditorFileBridge } from './editor-file-bridge'
 import { designService, stylePickerService } from './style-service'
 import { isStaleChunkError, watchFailedChunks } from './stale-build'
 import { createFront } from '@gladoffice/platform/front'
-import { isEncryptedPackage } from '@gladoffice/platform/compound-file'
+import { isProtectedPackage } from '@gladoffice/platform/compound-file'
 import {
   errorDetails,
   lastUncaughtError,
@@ -474,7 +474,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
     context.lang = currentLang
     // Docs asks for the password of its own files
     handle =
-      message.kind !== 'docs' && context.file && isEncryptedPackage(context.file.bytes)
+      message.kind !== 'docs' && context.file && isProtectedPackage(context.file)
         ? await (await protectedFile()).mountProtected(root, context, mountEditor)
         : await mountEditor(root, context)
     if (disposed) {

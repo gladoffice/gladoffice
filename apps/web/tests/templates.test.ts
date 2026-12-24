@@ -2,9 +2,11 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { fileKind } from '../src/file-kind'
 import { fromTemplate, isTemplate } from '../src/templates'
+
+vi.mock('../src/i18n/runtime.svelte', () => ({ currentLang: () => 'en' }))
 
 const blank = new Uint8Array(readFileSync(resolve(__dirname, '../../../fixtures/blank/blank.pptx')))
 const PRESENTATION = 'presentationml.presentation.main+xml'
@@ -30,6 +32,13 @@ describe('templates open as new documents', () => {
     const types = strFromU8(unzipSync(doc.bytes)['[Content_Types].xml']!)
     expect(types).toContain(PRESENTATION)
     expect(types).not.toContain(TEMPLATE)
+  })
+
+  it('a template with a password says so', async () => {
+    const book = resolve(__dirname, '../../../e2e/fixtures/protected/book.xlsx')
+    const bytes = new Uint8Array(readFileSync(book))
+    const file = { id: 'a', name: 'Budget.xltx', bytes, mimeType: '', lastModified: 1 }
+    await expect(fromTemplate(file)).rejects.toThrow(/protected with a password/)
   })
 
   it('a template whose part inflates past its declared size is refused before unzipping', async () => {

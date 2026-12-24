@@ -269,7 +269,6 @@ export async function mountEditor(
       const { decryptAsked } = await import('./open-password')
       if (!isEncryptedPackage(context.file.bytes))
         throw new Error(translate(currentLanguage, 'appDocsEncryptionUnsupported'))
-      context.onOpeningProgress?.(true)
       try {
         const prompt = decryptAsked(
           container,
@@ -283,13 +282,13 @@ export async function mountEditor(
               ),
               { cause: error },
             ),
+          context.onOpeningProgress,
         )
         passwordPrompt = prompt
         cleanups.push(() => prompt.close())
         encryption = await prompt.result
       } finally {
         passwordPrompt = undefined
-        context.onOpeningProgress?.(false)
       }
       if (disposed) throw new Error(translate(currentLanguage, 'appDocsClosed'))
       if (!encryption) throw new Error(translate(currentLanguage, 'appDocsPasswordCancelled'))

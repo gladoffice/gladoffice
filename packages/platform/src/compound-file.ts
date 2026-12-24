@@ -25,6 +25,14 @@ export const ENCRYPTED_PACKAGE = 'EncryptedPackage'
 export const isEncryptedPackage = (bytes: Uint8Array): boolean =>
   isCompoundFile(bytes) && hasStream(bytes, ENCRYPTED_PACKAGE)
 
+/** The names of Office packages: what can keep a password */
+export const isPackageName = (name: string): boolean =>
+  /\.(?:(?:do[ct]|xl[st]|pp[ts]|pot)[xm]|xlsb)$/i.test(name)
+
+/** By its name too: a message or an old file that only holds an encrypted one has its stream. */
+export const isProtectedPackage = (file: { name: string; bytes: Uint8Array }): boolean =>
+  isPackageName(file.name) && isEncryptedPackage(file.bytes)
+
 /**
  * A ppt's VBAInfoContainer and the header of its VBAInfoAtom (MS-PPT 2.4.10, 2.10.27); the
  * container's recVer/recInstance byte varies, so the match starts at its recType.

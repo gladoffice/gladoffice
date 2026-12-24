@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { needsPassword } from '../src/compound-file'
+import { isProtectedPackage, needsPassword } from '../src/compound-file'
 
 const root = join(import.meta.dirname, '../../..')
 const read = (file: string) => new Uint8Array(readFileSync(join(root, file)))
@@ -35,6 +35,25 @@ describe('needsPassword', () => {
 
   it('a password-encrypted package needs one, whatever its name', () => {
     expect(needsPassword(read('packages/docs-core/tests/fixtures/encrypted/agile.docx'))).toBe(true)
+  })
+
+  it('only a file named as an Office package is a protected one', () => {
+    // a message or an old workbook that holds a protected file names the same stream
+    const bytes = read('packages/docs-core/tests/fixtures/encrypted/agile.docx')
+    for (const name of [
+      'a.docx',
+      'a.DOTM',
+      'a.xlsx',
+      'a.xlsb',
+      'a.xltx',
+      'a.pptx',
+      'a.ppsm',
+      'a.potx',
+    ])
+      expect(isProtectedPackage({ name, bytes }), name).toBe(true)
+    for (const name of ['Payroll.msg', 'Old.xls', 'Old.ppt', 'docx'])
+      expect(isProtectedPackage({ name, bytes }), name).toBe(false)
+    expect(isProtectedPackage({ name: 'a.xlsx', bytes: new Uint8Array(9) })).toBe(false)
   })
 
   it('never calls an ordinary file protected', () => {
