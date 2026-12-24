@@ -117,7 +117,43 @@ describe('a tracked table', () => {
     },
     T,
   )
+
+  it(
+    'setTableCell with tracking records the old and the new text',
+    async () => {
+      const docx = await contract()
+      const op = { op: 'setTableCell', target: { blockIndexes: [3] }, row: 1, col: 1, text: 'Bonn' }
+      const r = await apply(docx, [op], ...TRACK)
+      expect(r.code, r.stdout).toBe(0)
+      expect(r.stdout).not.toContain('Not recorded by Track Changes')
+      const xml = documentXml(docx)
+      expect(xml).toMatch(/<w:del [^>]*w:author="Agent"[^>]*>(?:(?!<\/w:del>).)*Berlin/)
+      expect(xml).toMatch(/<w:ins [^>]*w:author="Agent"[^>]*>(?:(?!<\/w:ins>).)*Bonn/)
+    },
+    T,
+  )
 })
+
+it(
+  'an edit Track Changes cannot record says so',
+  async () => {
+    const docx = await contract()
+    const ops = [
+      { op: 'setHeaderFooter', kind: 'header', text: 'New header' },
+      { op: 'editNote', kind: 'footnote', id: 2, find: 'Berlin', replace: 'Bonn' },
+      { op: 'findReplace', find: 'Plain', replace: 'Simple' },
+      { op: 'resolveComment', id: '0' },
+    ]
+    const r = await apply(docx, ops, ...TRACK)
+    expect(r.code, r.stdout).toBe(0)
+    const noted = r
+      .json()
+      .detail.results.map((x: { output: string }) => x.output.includes('Not recorded by'))
+    expect(noted).toEqual([true, true, false, false])
+    expect((await apply(docx, ops.slice(0, 1))).stdout).not.toContain('Not recorded by')
+  },
+  T,
+)
 
 describe('replaceBlocks over notes, comments and tracked changes', () => {
   it(

@@ -569,6 +569,12 @@ From the MCP test pass of 2026-10-28 (Docs and document conversions):
   the table stay. Acceptance (`packages/docx-engine/tests/block-revision-xml.test.ts`:
   whole-table revisions in Word form; `packages/cli/tests/docx-track-ops.test.ts`):
   `a table inserted or deleted with tracking is saved with marks on its rows`.
+- With tracking, `setTableCell` strikes the old text and inserts the new one, in the
+  formatting the cell has: `setTableCell with tracking records the old and the new text`.
+- An edit made while tracking that leaves no tracked change (headers and footers, notes,
+  page setup, styles, pictures…) says in its answer that it was applied directly. This is
+  measured on the document before and after, not kept as a list of ops:
+  `an edit Track Changes cannot record says so`.
 - Marks a rewrite would lose: `docs read` names a block's footnotes, endnotes, comments
   and tracked changes in `holds` (a note mark also reads as `[footnote 2]`), and
   `read_blocks` names them after the HTML. Without tracking, `replace_blocks` refuses a

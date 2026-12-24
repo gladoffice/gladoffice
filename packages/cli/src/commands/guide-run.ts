@@ -44,7 +44,7 @@ const TRACK_HOW =
 const DOCS_REVIEW_GUIDE = [
   'Make tracked changes: docs apply --track --author <name>',
   `Tracked changes and comments (Word's Review tab): ${TRACK_HOW}.`,
-  'Every content edit of that batch (text, blocks, formatting) is recorded as an insertion, deletion or formatting change by that author, as Word records it with Track Changes on; without --track the edits are made directly.',
+  'Every content edit of that batch (text, blocks, formatting) is recorded as an insertion, deletion or formatting change by that author, as Word records it with Track Changes on; without --track the edits are made directly. What cannot be recorded (headers and footers, notes, page setup) is changed directly too, and its answer says so.',
   '`docs read` lists in `holds` the footnotes, endnotes, comments and tracked changes of a block. Without --track, replaceBlocks refuses to delete them: change the words around them with findReplace, or remove them first if the user wants that.',
   '`gladoffice docs read <file> --revisions` lists the pending changes with ids; acceptChanges and rejectChanges take { "all": true }, ids, author, type, blockIndex or blockRange.',
   'Comments: addComment { blockId or blockIndex, text?, comment, author? } starts a thread; replyComment, resolveComment, editComment and deleteComment take the ids `docs read --comments` lists.',

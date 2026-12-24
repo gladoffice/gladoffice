@@ -49,6 +49,20 @@ export function heldMarks(nodes: readonly PmNode[]): string[] {
   return [...held]
 }
 
+/** Every tracked change in the document, to compare before and after an edit. */
+export function recordedChanges(doc: PmNode): string {
+  const changes: unknown[] = []
+  doc.descendants((node) => {
+    for (const key of REVISION_ATTRS) if (node.attrs[key]) changes.push(key, node.attrs[key])
+    for (const mark of node.marks)
+      if (REVISION_MARKS.has(mark.type.name)) changes.push(mark.toJSON(), node.text)
+  })
+  return JSON.stringify(changes)
+}
+
+export const UNTRACKED_NOTE =
+  '\nNot recorded by Track Changes: this edit was applied directly, so accepting or rejecting changes does not cover it. Tell the user.'
+
 /** The blocks from `start` to `end` that hold marks not in `kept`: `block 3: footnote 2, comment 0`. */
 function heldByBlock(doc: PmNode, start: number, end: number, kept: string[] = []): string {
   const lines: string[] = []

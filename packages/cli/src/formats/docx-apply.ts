@@ -6,6 +6,7 @@ import type { BatchMode } from '../batch'
 import { classifyOpError, opSuggestion, unknownFieldError, type OpFailure } from '../op-errors'
 import { CliError, EXIT } from '../result'
 import { outsideApp } from '../surface'
+import { recordedChanges, UNTRACKED_NOTE } from '@gladoffice/docs-core/ai/held-marks'
 import { designMdDocx, designMdError } from './design-md'
 import { pageSetupAccess } from './docx-sections'
 import type { OpenDocument } from './docx'
@@ -161,6 +162,8 @@ export async function applyDocOps(
       failures.push(failure)
     }
     const blocksBefore = doc.editor.state.doc
+    const changesBefore = opts.trackAuthor ? recordedChanges(blocksBefore) : ''
+    let ownPath = true
     // headless, every change is the batch's own: no op may look like a user edit to the
     // in-app stale-document guard (a References op or a picture swap runs outside executeTool)
     doc.mods.tools.markDocSeen(doc.editor)
@@ -218,6 +221,7 @@ export async function applyDocOps(
         : SIDE_TOOLS.has(tool)
           ? { id: `gladoffice-${index}`, name: tool, input: sideToolInput(doc, tool, side) }
           : { id: `gladoffice-${index}`, name: 'apply_ops', input: { ops: [op] } }
+      ownPath = false
       const before = doc.editor.state.doc
       const exec = await doc.mods.tools.executeTool(
         doc.editor,
@@ -249,7 +253,11 @@ export async function applyDocOps(
     }
     // results only gets this op when it applied
     const last = results[results.length - 1]
-    if (last?.index === index) last.output += blockShift(blocksBefore, doc)
+    if (last?.index !== index) continue
+    last.output += blockShift(blocksBefore, doc)
+    // the ops above that do not run in the in-app executor, which says this itself
+    if (opts.trackAuthor && ownPath && recordedChanges(doc.editor.state.doc) === changesBefore)
+      last.output += UNTRACKED_NOTE
   }
   return { results, failures, noops }
 }

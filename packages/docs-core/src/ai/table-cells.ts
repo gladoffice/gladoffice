@@ -4,6 +4,7 @@ import type { Node as PmNode } from '@tiptap/pm/model'
 import { EditorState, type Command } from '@tiptap/pm/state'
 import { CellSelection, TableMap, type Rect } from '@tiptap/pm/tables'
 import type { RunEnv } from './ops'
+import { cellContentWithText } from './inherit-formatting'
 
 /**
  * Runs one of the editor's own table commands (the Layout tab's, Table Properties') on a
@@ -31,6 +32,46 @@ export function runCellCommand(
     applied = true
   })
   return applied
+}
+
+/**
+ * setTableCell: replaces the text of the cell whose content starts at `start`; false when it
+ * holds that text already. The Track Changes recorder records text replaced inside a paragraph,
+ * not whole paragraphs, so while it is on the paragraphs stay and only their text is edited.
+ */
+export function setCellText(env: RunEnv, start: number, cell: PmNode, text: string): boolean {
+  const { tr, ctx, editor } = env
+  const content = cellContentWithText(cell, text)
+  const tracked = !!ctx.track || editor.storage.trackChanges?.enabled
+  const live: string[] = []
+  const runs: Array<{ from: number; to: number }> = []
+  let first: { start: number; end: number } | undefined
+  cell.forEach((para, offset) => {
+    if (!para.isTextblock) return
+    const at = start + offset + 1
+    first ??= { start: at, end: at + para.content.size }
+    let line = ''
+    para.forEach((node, inPara) => {
+      const isText = node.isText || node.type.name === 'hardBreak'
+      if (!isText || node.marks.some((m) => m.type.name === 'del')) return
+      line += node.text ?? '\n'
+      const last = runs.at(-1)
+      if (last?.to === at + inPara) last.to += node.nodeSize
+      else runs.push({ from: at + inPara, to: at + inPara + node.nodeSize })
+    })
+    live.push(line)
+  })
+  if (!tracked || !first) {
+    if (content) tr.replaceWith(start, start + cell.content.size, content)
+    return !!content
+  }
+  if (live.join('\n') === text) return false
+  const next = content?.content.find((node) => node.isTextblock)?.children.find((n) => n.isText)
+  const inserted = next ?? (text ? cell.type.schema.text(text) : [])
+  if (!runs[0] || runs[0].from >= first.end) runs.unshift({ from: first.end, to: first.end })
+  for (const [i, run] of [...runs.entries()].reverse())
+    tr.replaceWith(run.from, run.to, i === 0 ? inserted : [])
+  return true
 }
 
 export interface TableSummary {
