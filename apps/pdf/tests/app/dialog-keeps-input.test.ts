@@ -208,6 +208,7 @@ it('PDF Apply redactions names where the redacted text still stands', async () =
   await runDocumentOp('metadata', (doc) => {
     writeMetadata(doc, { title: 'Page one of two' });
     addAttachment(doc, 'copy.txt', new TextEncoder().encode('Page one'));
+    addAttachment(doc, 'old.pdf', new TextEncoder().encode('%PDF-1.7'));
   });
   const [hit] = searchPage(documentStore.getState().doc!, 0, 'Page one');
   const [box] = hit!.rects;
@@ -223,7 +224,7 @@ it('PDF Apply redactions names where the redacted text still stands', async () =
   await waitFor(() => expect(close).toHaveBeenCalledOnce());
   // an earlier test's toast waits for the host and comes first
   expect(toasts.at(-1)).toMatchObject({
-    text: '1 redaction(s) applied. The redacted text is still in: Document properties, Attachments',
+    text: '1 redaction(s) applied. The redacted text is still in: Document properties, Attachments; Attached files not searched: old.pdf',
     kind: 'info',
   });
 });

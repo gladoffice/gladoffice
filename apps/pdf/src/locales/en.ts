@@ -382,6 +382,7 @@ export const en = {
   'dialogs.applyRedactions.submit': 'Apply',
   'dialogs.applyRedactions.done': '{count} redaction(s) applied.',
   'dialogs.applyRedactions.elsewhere': 'The redacted text is still in: {places}',
+  'dialogs.applyRedactions.unsearched': 'Attached files not searched: {files}',
   'dialogs.removeMetadata.signed':
     'This PDF is digitally signed. Removing its metadata rewrites the whole file, so its signatures will no longer be valid.',
   'dialogs.createId.title': 'New digital ID',

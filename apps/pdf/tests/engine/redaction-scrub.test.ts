@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // What redaction and Remove metadata take out besides the page content
 // (docs/spec/editors/pdf.md, What redaction and Remove metadata take out).
+import { zipSync, zlibSync } from 'fflate';
 import { expect, it } from 'vitest';
 import './helpers/pdfium';
 import { PdfDocument } from '@/engine/pdfium/document';
@@ -340,6 +341,69 @@ it('a redaction names every place that still holds the text', async () => {
   expect(await applyPdfOps(source, [find, ...cleared], env)).toMatchObject({
     ok: true,
     warnings: [],
+  });
+});
+
+it.each([
+  ['plain', (xml: string) => streamBody('/Type /Metadata /Subtype /XML', xml)],
+  [
+    'compressed',
+    (xml: string) =>
+      streamBody(
+        '/Type /Metadata /Subtype /XML /Filter /FlateDecode',
+        toLatin1(zlibSync(new TextEncoder().encode(xml))),
+      ),
+  ],
+])('a redaction names the %s XMP metadata that holds the text', async (_kind, stream) => {
+  const source = buildClassicPdf(
+    [
+      { num: 1, body: '<< /Type /Catalog /Pages 2 0 R /Metadata 4 0 R >>' },
+      { num: 2, body: '<< /Type /Pages /Kids [3 0 R] /Count 1 /MediaBox [0 0 300 300] >>' },
+      {
+        num: 3,
+        body: '<< /Type /Page /Parent 2 0 R /Contents 5 0 R /Resources << /Font << /F1 6 0 R >> >> >>',
+      },
+      { num: 4, body: stream('<x:xmpmeta><dc:title>For Smith &amp; Co</dc:title></x:xmpmeta>') },
+      { num: 5, body: streamBody('', 'BT /F1 12 Tf 50 150 Td (Smith & Co) Tj ET') },
+      { num: 6, body: FONT },
+    ],
+    1,
+  );
+  const find = { op: 'pdf_redact_text', page: 1, find: 'Smith & Co' };
+  const env = { readFile: () => source };
+  expect(await applyPdfOps(source, [find], env)).toMatchObject({
+    ok: true,
+    warnings: [
+      {
+        code: 'redacted_text_elsewhere',
+        message: expect.stringContaining('still in: properties ('),
+      },
+    ],
+  });
+  expect(await applyPdfOps(source, [find, { op: 'pdf_metadata_remove' }], env)).toMatchObject({
+    ok: true,
+    warnings: [],
+  });
+});
+
+it('a redaction names the attached files it could not search', async () => {
+  const doc = await PdfDocument.open(taggedPdf());
+  const text = new TextEncoder();
+  addAttachment(doc, 'notes.txt', text.encode('Soup'));
+  addAttachment(doc, 'report.docx', zipSync({ 'word/document.xml': text.encode('Secret one') }));
+  addAttachment(doc, 'old.pdf', text.encode('%PDF-1.7 Soup'));
+  const source = doc.save();
+  doc.dispose();
+  const find = { op: 'pdf_redact_text', page: 1, find: 'Secret one' };
+  expect(await applyPdfOps(source, [find], { readFile: () => source })).toMatchObject({
+    ok: true,
+    warnings: [
+      {
+        code: 'redacted_text_elsewhere',
+        message:
+          'these attached files were not searched for the redacted text: "old.pdf", "report.docx"',
+      },
+    ],
   });
 });
 

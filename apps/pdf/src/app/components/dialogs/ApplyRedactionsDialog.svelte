@@ -7,7 +7,7 @@
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
   import { protectActions } from '@/app/protect/protectActions';
-  import { placesText } from '@/engine/pdfium/text-places';
+  import { placesText, splitPlaces } from '@/engine/pdfium/text-places';
   const PLACES = {
     bookmarks: 'panels.bookmarks',
     properties: 'dialogs.properties.title',
@@ -22,10 +22,16 @@
     if (!places) return;
     const message = t('dialogs.applyRedactions.done', { count });
     if (places.length) {
-      const left = placesText(places, (place) =>
+      const { found, unsearched } = splitPlaces(places);
+      const left = placesText(found, (place) =>
         typeof place === 'number' ? t('view.pageLabel', { page: place }) : t(PLACES[place]),
       );
-      showToast(`${message} ${t('dialogs.applyRedactions.elsewhere', { places: left })}`, 'info');
+      const notes = [
+        found.length && t('dialogs.applyRedactions.elsewhere', { places: left }),
+        unsearched.length &&
+          t('dialogs.applyRedactions.unsearched', { files: placesText(unsearched) }),
+      ];
+      showToast(`${message} ${notes.filter(Boolean).join('; ')}`, 'info');
     } else showToast(message, 'success');
     done();
   };
