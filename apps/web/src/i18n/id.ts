@@ -530,6 +530,8 @@ export default {
   installMarkOffline: 'Berfungsi offline setelah diinstal',
   installMarkOnUse: 'Diunduh saat pertama kali digunakan, lalu berfungsi offline',
   installWithSize: 'Instal (sekitar {size})',
+  installAppImageNote:
+    'AppImage: izinkan dulu berkasnya dijalankan sebagai program lewat properti berkas.',
   installWindowsNote:
     'Belum ditandatangani: jika Windows memberi peringatan, pilih Info selengkapnya › Tetap jalankan.',
   installMetered: 'Koneksi ini mungkin dikenai biaya data. Unduh sekitar {size} sekarang?',
@@ -594,12 +596,14 @@ export default {
   appUpdatesCurrent: 'GladOffice sudah yang terbaru.',
   appUpdatesFailed: 'Tidak dapat memeriksa pembaruan. Periksa koneksi lalu coba lagi.',
   appUpdatesAvailable: 'GladOffice {version} tersedia.',
+  appUpdatesCannotReplace:
+    'GladOffice {version} tersedia. GladOffice tidak dapat mengganti berkasnya sendiri di sini, jadi unduh versi barunya.',
   appUpdatesInstall: 'Unduh dan pasang',
   appUpdatesDownload: 'Unduh',
   appUpdatesSystemUpdater:
     'GladOffice {version} tersedia. Perbarui lewat pemutakhir perangkat lunak di sistem Anda.',
   appUpdatesDownloading: 'Mengunduh GladOffice {version}…',
-  appUpdatesReady: 'GladOffice {version} akan dipasang saat Anda membuka GladOffice berikutnya.',
+  appUpdatesReady: 'GladOffice {version} akan dipasang saat Anda menutup GladOffice.',
   appUpdatesSetting: 'Pembaruan',
   appUpdatesMode_auto: 'Periksa dan pasang otomatis',
   appUpdatesMode_notify: 'Periksa dan beri tahu saya',

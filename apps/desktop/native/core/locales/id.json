@@ -10,5 +10,8 @@
   "localWarning": "Izinkan hanya alamat yang Anda masukkan sendiri, seperti alamat server model AI lokal.",
   "permissionTitle": "Izinkan agen melakukan tindakan ini?",
   "permissionLead": "Agen AI lokal meminta izin:",
-  "projectFolder": "GladOffice tidak menggunakan folder beranda Anda, folder mana pun yang memuat folder beranda tersebut, atau folder tersembunyi. Pilih folder proyek."
+  "projectFolder": "GladOffice tidak menggunakan folder beranda Anda, folder mana pun yang memuat folder beranda tersebut, atau folder tersembunyi. Pilih folder proyek.",
+  "pageStopped": "GladOffice beberapa kali berhenti berfungsi. Coba buka lagi?",
+  "tryAgain": "Coba lagi",
+  "close": "Tutup"
 }
