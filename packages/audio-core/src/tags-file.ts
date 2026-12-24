@@ -734,11 +734,13 @@ export function soundInfo(given: Uint8Array): SoundInfo {
   const head = ascii(bytes, 0)
   if (head !== 'RIFF' && head !== 'fLaC')
     return { meta: read.meta, locked: `its tags are shown as read, not checked. ${INFO_REFUSED}` }
-  if (read.kept.ids.some((id) => id.toLowerCase() === 'id3'))
+  // a name cleared from the Info would stay in any chunk but these, unseen
+  const named = read.kept.chunks.map((c) => ascii(c, 0).trim())
+  const other = named.filter((id) => !['smpl', 'inst', 'acid', 'strc'].includes(id)).join(', ')
+  if (other)
     return {
       meta: read.meta,
-      locked:
-        'this WAV also holds its tags in an id3 chunk, which an edit would leave as it was: export it as FLAC, or save it as a .gladaudio project, and edit the Info there',
+      locked: `this WAV may also hold its tags in its ${other} chunk, which an edit would leave as it was: export it as FLAC, or save it as a .gladaudio project, and edit the Info there`,
     }
   return { meta: read.meta }
 }

@@ -258,8 +258,8 @@ frames, its date and time frames as one date, and leaves out what a field cannot
 tag for, or an encoding without a writer`, `readSoundTags reports more
 ambiguous tags as unreadable (review r6)`, `readSoundTags reads an ID3v2.3 comment whose
 empty description is UTF-16 with a BOM`, `neither reading nor tagging changes a Node Buffer
-the caller holds`, `a WAV is read only in a layout this version knows; an id3 chunk locks
-its Info`, `a FLAC is read only when every comment is UTF-8`, `a FLAC with a cue sheet,
+the caller holds`, `a WAV is read only in a layout this version knows; an id3 or bext chunk
+locks its Info`, `a FLAC is read only when every comment is UTF-8`, `a FLAC with a cue sheet,
 application or picture block keeps its Info editable: every encode carries them`, `an Info
 edit of a FLAC with cover art keeps its picture blocks byte for byte`, `a sound edit saved into
 a FLAC keeps its cue sheet and application blocks byte for byte, in order`, `writeSoundInfo leaves out and
