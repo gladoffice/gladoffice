@@ -79,14 +79,58 @@ export function deadPreloadRules(
     return !!app && app in kindBuild && !kinds.includes(app)
   }
   return kinds.flatMap((kind) =>
-    (['likelyAfterOpen', 'onUseAfterOpen', 'workerPartsOnUse'] as const).flatMap((list) =>
-      (builds[kind]?.[list] ?? []).flatMap(({ module, why }) =>
-        alternatives(module)
-          .filter((part) => !off(part) && !moduleIds.some((id) => part.test(id)))
-          .map((part) => `${kind} ${list} rule "${why}": ${part.source} matches no module`),
-      ),
+    (['likelyAfterOpen', 'onUseAfterOpen', 'workerPartsOnUse', 'saveCode'] as const).flatMap(
+      (list) =>
+        (builds[kind]?.[list] ?? []).flatMap(({ module, why }) =>
+          alternatives(module)
+            .filter((part) => !off(part) && !moduleIds.some((id) => part.test(id)))
+            .map((part) => `${kind} ${list} rule "${why}": ${part.source} matches no module`),
+        ),
     ),
   )
+}
+
+/**
+ * The parts a kind's save code (`saveCode`) loads that its offline list (`editorAssets`) does
+ * not hold, one message each: a save without its part is refused (docs/spec/shell.md, Idle
+ * preload of the main editors). `imports`: the modules each module loads with `import()`;
+ * `modules`: those of each chunk, a worker's under `worker:`; `workerImports`: the chunks each
+ * worker chunk imports. Page and workers have copies of their own, so each is asked for its
+ * own; a module a worker runs is the page's too only for when that worker fails.
+ */
+export function missingSaveParts(
+  imports: Record<string, readonly string[]>,
+  modules: Record<string, string[]>,
+  workerImports: Record<string, string[]>,
+  editorAssets: Record<string, string[]>,
+  kinds: string[] = Object.keys(editorSources),
+  builds: Record<string, Partial<KindBuild>> = kindBuild,
+): string[] {
+  const isWorker = (file: string) => file.startsWith('worker:')
+  const page = Object.keys(modules).filter((file) => !isWorker(file))
+  const missing = kinds.flatMap((kind) => {
+    const kept = (file: string) => editorAssets[kind]!.includes(file.replace(/^worker:/, ''))
+    return (builds[kind]?.saveCode ?? []).flatMap(({ module, why, notSaves }) =>
+      Object.keys(imports)
+        .filter((from) => module.test(`/${from}`))
+        .flatMap((from) => {
+          const copies = Object.keys(modules).filter((f) => modules[f]!.includes(from) && kept(f))
+          if (!copies.length) return [`${kind}: ${from} (${why})`]
+          const workers = copies.filter(isWorker)
+          const reach = workers.length
+            ? workers.map((file) => [file, ...workerImports[file]!.map((f) => `worker:${f}`)])
+            : [page]
+          return reach.flatMap((files) =>
+            imports[from]!.filter((part) => !notSaves?.test(`/${part}`)).flatMap((part) => {
+              const holding = files.filter((file) => modules[file]?.includes(part))
+              if (!holding.length || holding.some(kept)) return []
+              return `${kind}: ${from} (${why}) loads ${part} (${holding.join(', ')})`
+            }),
+          )
+        }),
+    )
+  })
+  return [...new Set(missing)]
 }
 
 /**
@@ -153,10 +197,11 @@ export function editorPreload(
   // (artboard-island.ts) also holds the editor's capability loaders: of those the SVG
   // editor's and the image editor's load on use, as when the editor imported them
   // itself (docs/spec/architecture.md, Artboard capabilities), and so do a .pptx save's
-  // last step and what cuts its pictures' camera data.
+  // last step and what cuts its pictures' camera data. The page's PowerPoint code comes while
+  // idle (`artboardLikely`, kind-build-rules.ts): the workers open and save.
   const island = findSourceChunk(chunks, editorSources.design!)
   const loadedOnUse =
-    /\/apps\/svg\/src\/|\/packages\/image-editor\/src\/|\/artboard\/src\/export\/(?:glad-package|picture-metadata)\.ts$/
+    /\/apps\/svg\/src\/|\/packages\/image-editor\/src\/|\/packages\/pptx-artboard\/src\/index\.ts$|\/artboard\/src\/export\/(?:glad-package|picture-metadata)\.ts$/
   const islandLazy = (island?.dynamicImports ?? []).filter((lazy) => {
     const target = bundle[lazy]
     return !(

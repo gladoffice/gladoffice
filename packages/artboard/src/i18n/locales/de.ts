@@ -294,8 +294,8 @@ export default {
   'Editable slides (.pptx)': 'Bearbeitbare Folien (.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
     'Animationseffekte, die PowerPoint durch andere ersetzt oder auslässt: {count}',
-  'Changed charts saved without their Excel data: {count}':
-    'Geänderte Diagramme, die ohne ihre Excel-Daten gespeichert wurden: {count}',
+  'Changed charts keep only their values in Excel, without formulas or other sheets: {count}':
+    'Geänderte Diagramme behalten in Excel nur ihre Werte, ohne Formeln oder weitere Blätter: {count}',
   'Pictures without alt text: {list}': 'Bilder ohne Alternativtext: {list}',
   'Picture|missing alt text': 'Bild',
   '{count} more|missing alt text': 'noch {count}',

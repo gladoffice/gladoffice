@@ -9,7 +9,8 @@ import {
 } from '@gladoffice/platform/timed-worker'
 import { MAX_XML_PART_BYTES, PartTooLargeError } from '@gladoffice/platform/zip-parts'
 import { runImportJob, type ImportRequest } from '../src/import-jobs'
-import { importPptx, importPptxOffThread, warmPptxImport } from '../src/index'
+import { importPptx } from '../src/index'
+import { importPptxOffThread, warmPptxImport } from '../src/open'
 
 class ImportWorker implements WorkerLike {
   onmessage: WorkerLike['onmessage'] = null

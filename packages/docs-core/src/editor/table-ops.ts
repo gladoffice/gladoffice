@@ -502,7 +502,14 @@ export function deleteCells(mode: DeleteCellsMode): Command {
           const gone = [...doomed].find((c) => c.top === r && c.left === rect.left + i)!
           placed.push({
             node: gone.node.type.create(
-              { ...gone.node.attrs, gridGap: true, fill: null, borders: null },
+              {
+                ...gone.node.attrs,
+                gridGap: true,
+                fill: null,
+                borders: null,
+                styleFill: null,
+                styleBorders: null,
+              },
               blankCellContent(schema, gone.node),
             ),
             top: r,

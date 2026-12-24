@@ -5,6 +5,7 @@ import type { Op, OpResult, RunEnv, Target, TopBlock } from './ops'
 import type { MoreOpRun } from './more-op-catalog'
 import { dateResult, switchOf } from '../editor/date-field'
 import { toBase26Letters, toRoman } from '@gladoffice/i18n/numbering'
+import { fieldMarks } from '../editor/field-codes'
 import { posAfterText } from './after-text'
 import { validateShape } from './ops/validate'
 import { markChanged, matchTarget } from './ops/targets'
@@ -228,10 +229,6 @@ function liveTextOf(node: PmNode, excludeRef?: string): string {
   return out
 }
 
-function markOf(node: PmNode, name: string): Mark | undefined {
-  return node.marks.find((m) => m.type.name === name)
-}
-
 function seqIdentifier(args: string): string | undefined {
   return tokens(args.replace(/\\\S+(?:\s+"[^"]*"|\s+\S+)?/g, ' '))[0]
 }
@@ -394,13 +391,15 @@ interface FieldRun {
 function fieldRuns(doc: PmNode): FieldRun[] {
   const out: FieldRun[] = []
   doc.descendants((node, pos) => {
-    if (!node.isText) return true
-    const instr = markOf(node, 'instrField')
-    const ref = markOf(node, 'refField')
+    const empty = !node.isText
+    const own = fieldMarks(node)
+    const marks = empty && own.length ? [...inheritedMarks(doc, pos), ...own] : own
+    const instr = marks.find((m) => m.type.name === 'instrField')
+    const ref = marks.find((m) => m.type.name === 'refField')
     const mark = instr ?? ref
     if (!mark) return true
     const prev = out[out.length - 1]
-    if (prev && prev.end === pos && (prev.instr ?? prev.ref)!.eq(mark)) {
+    if (prev && !empty && prev.end === pos && (prev.instr ?? prev.ref)!.eq(mark)) {
       prev.end += node.nodeSize
       prev.text += node.text ?? ''
       prev.split = true
@@ -409,7 +408,7 @@ function fieldRuns(doc: PmNode): FieldRun[] {
         pos,
         end: pos + node.nodeSize,
         text: node.text ?? '',
-        marks: node.marks,
+        marks,
         split: false,
         instr,
         ref,
@@ -436,6 +435,7 @@ function runUpdateFields(op: Op, env: RunEnv): OpResult {
         : m,
     )
   const rewrite = (run: FieldRun, value: string, dirty: boolean | null) => {
+    if (!value && !run.text) return
     const text = value || ' '
     const from = tr.mapping.map(run.pos)
     const to = tr.mapping.map(run.end)

@@ -110,9 +110,11 @@ describe('sounds in PowerPoint files', () => {
   })
 
   it('transition and effect sounds round-trip through PowerPoint', async () => {
-    const { doc } = await importPptx((await exportPptx(deck())).bytes)
+    const { doc, report } = await importPptx((await exportPptx(deck())).bytes)
     expect(doc.pages.map((p) => p.transitionSound)).toEqual(['applause', 'coin', 'applause'])
     const [s1, s2, t1] = doc.pages[0]!.elements
+    // an effect with a sound is still the effect it is
+    expect(report.items.map((item) => item.code)).not.toContain('animation.effect')
     expect(s1!.animation?.sound).toBe('pop')
     expect(s2!.animation?.sound).toBeUndefined()
     expect(t1!.animation).toMatchObject({ byParagraph: true, sound: imported })

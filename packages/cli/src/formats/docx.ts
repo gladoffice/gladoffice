@@ -284,7 +284,7 @@ export async function openDocument(bytes: Uint8Array): Promise<OpenDocument> {
 }
 
 export async function blankDocument(): Promise<OpenDocument> {
-  return openDocument(await buildBlankDocx())
+  return openDocument(await buildBlankDocx({ wordDefaults: true }))
 }
 
 export async function saveDocument(doc: OpenDocument): Promise<Uint8Array> {
@@ -309,13 +309,15 @@ export async function saveDocument(doc: OpenDocument): Promise<Uint8Array> {
     sources: side.sourcesDirty ? side.sources : undefined,
     ...(await chartPartPatches(doc.parsed, plan.chartPatches)),
     documentPass: writeDataBindings,
+    paraIds: true,
   }
   const bytes = await saveDocx(doc.parsed, sectionEdits.saveBlocks, options)
-  // a field the editor does not model, lost, refuses the save and nothing is written
+  // a field the document holds, lost, refuses the save and nothing is written
   // (docs-source-roundtrip.md, Every field written once)
-  const { checkFields } = await import('@gladoffice/docs-core/editor/convert/field-check')
+  const { checkFields, heldFields } =
+    await import('@gladoffice/docs-core/editor/convert/field-check')
   try {
-    checkFields(doc.parsed.internal.originalBytes, bytes)
+    checkFields(doc.parsed.internal.originalBytes, bytes, heldFields(pmJson as never, options))
   } catch (error) {
     const { code, check } = error as { code?: unknown; check?: unknown }
     if (code !== PARAGRAPH_MARKUP_KEPT) throw error
