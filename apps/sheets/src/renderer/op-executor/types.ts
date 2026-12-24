@@ -36,7 +36,7 @@ export interface OpExecutorContext {
   shapeEditRef: { current: (visualId: string, changes: ShapeEditChanges) => void }
   chartEditRef: { current: (chartPath: string, edit: ChartEditData) => void }
   setMessage: (message: string) => void
-  setPendingEdits: (count: number) => void
+  setPendingEdits: (count: number, place: string) => void
   visualContext: () => VisualActionContext
   pivotContext: () => PivotActionContext
   queueChartDataSync: (sheetId: string, bounds: CellBounds) => void
@@ -66,12 +66,12 @@ export interface OpRun {
 
 export interface ApplyPlanOptions {
   /**
-   * Shared agent only: `assertCurrent` throws to stop the plan, `count` is the workbook's changes
-   * so far, `landed` takes the plan's undo step.
+   * Shared agent only: `assertCurrent` throws to stop the plan, `wrote` takes what it changed so
+   * far for the agent's own, `landed` takes its undo step.
    */
   agentGuard?: {
     assertCurrent(): void
-    count(): number
+    wrote(): void
     landed(step: IUndoRedoItem | null): void
   }
 

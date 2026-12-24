@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { say } from '../journal-places'
 import { IUndoRedoService, ICommandService, CommandType, type IUndoRedoItem } from '@univerjs/core'
 import { IRenderManagerService } from '@univerjs/engine-render'
 import { SheetSkeletonManagerService } from '@univerjs/sheets-ui'
@@ -97,11 +96,9 @@ function undoItem(runtime: UniverRuntime, step: VisualUndoStep): IUndoRedoItem |
   if (!workbook || !unitID) return null
   ensureVisualUndoCommand(runtime)
   const token = registerVisualUndoStep(step)
-  // where the step wrote, for the AI (docs/spec/agent-rpc.md, Places)
-  const sheetId = workbook.getActiveSheet()?.getSheetId()
   const mutation = (direction: 'undo' | 'redo') => ({
     id: VISUAL_UNDO_COMMAND_ID,
-    params: { token, direction, sheetId },
+    params: { token, direction },
   })
   return { unitID, undoMutations: [mutation('undo')], redoMutations: [mutation('redo')] }
 }
@@ -239,7 +236,6 @@ export function restoreVisualJournal(
   chartPath: string | undefined,
   snapshot: VisualJournalSnapshot,
 ): void {
-  say(state.editJournal, null, `visual ${chartPath ?? visualId}`)
   const adds = state.editJournal.visualAdds
   const index = adds.findIndex((candidate) => candidate.id === visualId)
   if (snapshot.add === undefined) {

@@ -34,9 +34,8 @@ import {
   type LazyWorkbookState,
   type UniverRuntime,
 } from '../src/renderer/univer-state'
-import { ensureLazyRangeLoaded } from '../src/renderer/univer-sync'
+import { ensureLazyRangeLoaded, VISUAL_UNDO_COMMAND_ID } from '../src/renderer/univer-sync'
 import { pendingEditsReporter } from '../src/renderer/app/save-status'
-import { placesSaid } from '../src/renderer/journal-places'
 import { documentEdits } from '@gladoffice/platform/document-edits'
 import { installCellWriteRule } from '../src/renderer/cell-write-rule'
 import type { OpExecutorContext } from '../src/renderer/op-executor'
@@ -184,15 +183,12 @@ export function workbookFixture(
   const setPendingEdits = pendingEditsReporter({
     setNeedsSave() {},
     setCount() {},
-    said: () =>
-      placesSaid(refs.lazyWorkbookRef.current?.editJournal, (id) =>
-        workbook.getSheetBySheetId(id)?.getSheetName(),
-      ),
-    tell: (place, zoomed) => (zoomed ? edits.nobody('sheet zoom') : edits.changed(place)),
+    tell: (place, nobodys) => (nobodys ? edits.nobody(nobodys) : edits.changed(place)),
   })
   const command = univer.__getInjector().get(ICommandService)
   beforeJournal?.(command)
   const listener = command.onCommandExecuted((event, options) => {
+    if (event.id === VISUAL_UNDO_COMMAND_ID) setPendingEdits(1, 'a step beside the cells')
     if (
       event.id === 'sheet.mutation.set.numfmt' &&
       !journalSuppression.active &&
@@ -200,7 +196,7 @@ export function workbookFixture(
     ) {
       const params = event.params as { subUnitId: string }
       recordSetNumfmt(refs.lazyWorkbookRef.current.editJournal, params.subUnitId, params)
-      setPendingEdits(1)
+      setPendingEdits(1, event.id)
     }
     if (
       event.id === 'sheet.mutation.set-worksheet-name' &&
@@ -215,7 +211,7 @@ export function workbookFixture(
         params.name,
         state.file.sheets.find((sheet) => sheet.id === params.subUnitId)?.name,
       )
-      setPendingEdits(1)
+      setPendingEdits(1, event.id)
     }
     if (
       event.id !== 'sheet.mutation.set-range-values' ||
@@ -230,7 +226,7 @@ export function workbookFixture(
       params.subUnitId,
       params.cellValue,
     )
-    setPendingEdits(1)
+    setPendingEdits(1, event.id)
   })
   let editable = true
   // One set of timer refs for the fixture's life, as in the App, so dispose can clear

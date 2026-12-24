@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 /** One structural / layout / range-level op against the live workbook (op-executor.ts). */
-import { say } from '../journal-places'
 import { ICommandService } from '@univerjs/core'
 import { SplitDelimiterEnum } from '@univerjs/sheets'
 import { customFilters } from '@gladoffice/sheets-core/filter-conditions'
@@ -45,7 +44,6 @@ import {
 import {
   recordSparklineAdd,
   removeSparklineAdd,
-  journalSize,
   recordSheetProtection,
   type PageSetupJournalState,
   recordPageSetup,
@@ -117,7 +115,7 @@ const SPLIT_DELIMITERS = {
 /** One structural / layout / range-level op against the live workbook. */
 export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
   const { ctx, workbook, sheetById, imageData, notices } = run
-  const { runtime, state, lazyWorkbookRef, setPendingEdits } = ctx
+  const { runtime, state, lazyWorkbookRef } = ctx
   // BeforeCommandExecute gates cancel commands silently; re-check them
   // here so a gated op fails loud instead of reporting success.
   const gate = lazyGateFailure(state, op)
@@ -206,7 +204,6 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     }
     recordSparklineAdd(state.editJournal, entry)
     const refreshSparklines = (): void => {
-      setPendingEdits(journalSize(state.editJournal))
       queueSparklineInstall(
         runtime,
         lazyWorkbookRef,
@@ -234,7 +231,6 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     ctx.shapeEditRef.current(visual.id, { remove: true })
   } else if (op.op === 'delete_table') {
     await applyAiTableDelete(runtime, state, op)
-    setPendingEdits(journalSize(state.editJournal))
   } else if (op.op === 'add_chart') {
     await insertAiChartVisual(
       ctx.visualContext(),
@@ -315,7 +311,6 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     )
     const after = snapshot()
     const restore = (to: typeof before) => () => {
-      say(state.editJournal, op.sheetId, 'a pivot table')
       if (to.refreshed) state.editJournal.pivotCacheRefresh.add(context.cachePath)
       else state.editJournal.pivotCacheRefresh.delete(context.cachePath)
       if (to.update) state.editJournal.pivotRefreshUpdates.set(context.cachePath, to.update)
@@ -327,10 +322,8 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
         range.endColumn = to.end.column
       }
       if (meta && to.outputRef !== undefined) meta.outputRef = to.outputRef
-      if (lazyWorkbookRef.current === state) setPendingEdits(journalSize(state.editJournal))
     }
     pushVisualUndo(runtime, { undo: restore(before), redo: restore(after) })
-    setPendingEdits(journalSize(state.editJournal))
   } else if (op.op === 'set_hyperlink') {
     // The cell's link style undoes natively; the target lives in the journal and the
     // loaded-link index, so the op takes an undo step for them (sheets-agent.md, Undo).
@@ -355,15 +348,11 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
           cell.column,
           value.journal.target,
         )
-      else {
-        journal?.delete(key)
-        say(state.editJournal, op.sheetId, `${op.address} link`)
-      }
+      else journal?.delete(key)
       const loaded = state.hyperlinkTargets.get(op.sheetId)
       if (value.loaded === undefined) loaded?.delete(key)
       else if (loaded) loaded.set(key, value.loaded)
       else state.hyperlinkTargets.set(op.sheetId, new Map([[key, value.loaded]]))
-      if (lazyWorkbookRef.current === state) setPendingEdits(journalSize(state.editJournal))
     }
     pushVisualUndo(runtime, { undo: restoreLink(before), redo: restoreLink(after) })
   } else if (op.op === 'protect_sheet') {
@@ -374,10 +363,8 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     recordSheetProtection(state.editJournal, op.sheetId, op.protected, original)
     const after = state.editJournal.sheetProtection.get(op.sheetId)
     const restore = (desired: boolean | undefined) => () => {
-      say(state.editJournal, op.sheetId, 'its protection')
       if (desired === undefined) state.editJournal.sheetProtection.delete(op.sheetId)
       else state.editJournal.sheetProtection.set(op.sheetId, desired)
-      if (lazyWorkbookRef.current === state) setPendingEdits(journalSize(state.editJournal))
     }
     pushVisualUndo(runtime, { undo: restore(before), redo: restore(after) })
     run.markApplied()
@@ -477,10 +464,8 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     // One undo step, as every op (sheets-agent.md, Undo): restore the sheet's journal state.
     const after = state.editJournal.pageSetup.get(op.sheetId)
     const restorePageSetup = (value: PageSetupJournalState | undefined) => () => {
-      say(state.editJournal, op.sheetId, `page and view: ${JSON.stringify(value ?? {})}`)
       if (value === undefined) state.editJournal.pageSetup.delete(op.sheetId)
       else state.editJournal.pageSetup.set(op.sheetId, { ...value })
-      if (lazyWorkbookRef.current === state) setPendingEdits(journalSize(state.editJournal))
     }
     pushVisualUndo(runtime, {
       undo: restorePageSetup(hadPrior ? prior : undefined),
@@ -607,7 +592,6 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     }
     const after = snapshot()
     const restore = (to: typeof before) => () => {
-      say(state.editJournal, null, 'theme')
       if (to.journal.colors) state.editJournal.theme.colors = to.journal.colors
       else delete state.editJournal.theme.colors
       if (to.journal.fonts) state.editJournal.theme.fonts = to.journal.fonts
@@ -617,10 +601,8 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
       state.file.styles = to.styles
       if (lazyWorkbookRef.current !== state) return
       restyleForTheme(runtime, lazyWorkbookRef, state)
-      setPendingEdits(journalSize(state.editJournal))
     }
     pushVisualUndo(runtime, { undo: restore(before), redo: restore(after) })
-    setPendingEdits(journalSize(state.editJournal))
   } else if (op.op === 'set_tab_color') {
     // Univer's tab color command paints the tab; the journal's page-setup
     // state carries it to the save (<sheetPr><tabColor>), with an undo step.
@@ -630,15 +612,10 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     const restore = (color: string | null | undefined) => () => {
       const current = state.editJournal.pageSetup.get(op.sheetId)
       if (color !== undefined) recordPageSetup(state.editJournal, op.sheetId, { tabColor: color })
-      else if (current) {
-        delete current.tabColor
-        say(state.editJournal, op.sheetId, 'the color of its tab')
-      }
-      if (lazyWorkbookRef.current === state) setPendingEdits(journalSize(state.editJournal))
+      else if (current) delete current.tabColor
     }
     recordPageSetup(state.editJournal, op.sheetId, { tabColor: op.color })
     pushVisualUndo(runtime, { undo: restore(prior), redo: restore(op.color) })
-    setPendingEdits(journalSize(state.editJournal))
   } else if (op.op === 'protect_workbook') {
     // Review › Protect Workbook (protection-actions.ts), plus the undo step
     // the ribbon's toggle does not take, so the run can revert it.
@@ -658,11 +635,8 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     const after = state.editJournal.workbookProtection.desired
     const restore = (desired: boolean | null) => () => {
       state.editJournal.workbookProtection.desired = desired
-      say(state.editJournal, null, "the sheets' structure, its protection")
-      if (lazyWorkbookRef.current === state) setPendingEdits(journalSize(state.editJournal))
     }
     pushVisualUndo(runtime, { undo: restore(before), redo: restore(after) })
-    setPendingEdits(journalSize(state.editJournal))
   } else if (op.op === 'set_allow_edit_ranges') {
     // Review › Allow Edit Ranges (protection-actions.ts), with an undo step.
     sheetById(op.sheetId)
@@ -686,13 +660,10 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
       () => {
         if (list) state.sheetProtectedRanges.set(op.sheetId, list)
         else state.sheetProtectedRanges.delete(op.sheetId)
-        say(state.editJournal, op.sheetId, 'the ranges open for editing')
         if (dirty) state.editJournal.protectedRangesDirty.add(op.sheetId)
         else state.editJournal.protectedRangesDirty.delete(op.sheetId)
-        if (lazyWorkbookRef.current === state) setPendingEdits(journalSize(state.editJournal))
       }
     pushVisualUndo(runtime, { undo: restore(ranges, wasDirty), redo: restore(next, true) })
-    setPendingEdits(journalSize(state.editJournal))
   } else if (op.op === 'group_rows' || op.op === 'group_cols') {
     // The ribbon's Data › Outline core (data-tools-actions.ts).
     const start = op.op === 'group_rows' ? op.row - 1 : columnIndex(op.column)
@@ -703,9 +674,6 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
       { start, end: start + op.count - 1 },
       OUTLINE_ACTIONS[op.action ?? 'group'],
       op.op === 'group_rows' ? 'rows' : 'cols',
-      () => {
-        if (lazyWorkbookRef.current === state) setPendingEdits(journalSize(state.editJournal))
-      },
     )
     if (!result.changed) {
       throw new Error(
@@ -714,7 +682,6 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
           : `${op.op}: the span is not grouped, nothing to ungroup.`,
       )
     }
-    setPendingEdits(journalSize(state.editJournal))
   } else if (op.op === 'subtotal') {
     // The Data › Subtotal dialog's core (data-tools-actions.ts).
     const result = insertSubtotals(runtime, sheetById(op.sheetId), parseRange(op.range), {

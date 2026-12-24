@@ -1,38 +1,32 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { Dispatch, SetStateAction } from 'react'
+import type { NobodysChange } from '@gladoffice/platform/document-edits'
 import { t } from '../i18n/locale'
 
 interface PendingEditsDeps {
   readonly setNeedsSave: (needs: boolean) => void
   /// the journal size: a change re-renders the chrome snapshot
   readonly setCount: (count: number) => void
-  /// the places changed since the last report (journal-places.ts)
-  readonly said: () => string | null
   /// tells the shell and the AI
-  readonly tell: (place: string | null, zoomed: boolean) => void
+  readonly tell: (place: string, nobodys?: NobodysChange) => void
 }
 
-/// The journal size as the shell's unsaved state. `opened`: a workbook just opened with an
-/// empty journal, which is no edit (a Reopen as… after edits would otherwise mark the
-/// reopened file unsaved again). `zoomed`: only the zoom of a sheet, saved but nobody's edit.
+/// The journal size as the shell's unsaved state, and what changed, in words for the AI
+/// (docs/spec/agent-rpc.md, Places). null: a workbook just opened with an empty journal, which is
+/// no edit (a Reopen as… after edits would otherwise mark the reopened file unsaved again).
 export function pendingEditsReporter(deps: PendingEditsDeps) {
   let previous = 0
-  let told = false
-  return (count: number, opened = false, zoomed = false): void => {
+  return (count: number, place: string | null, nobodys?: NobodysChange): void => {
     const before = previous
     previous = count
     deps.setCount(count)
     // React suppresses an equal count, but overwriting the same cell/shape is
     // still a new edit that must advance the shell's save generation.
-    const place = deps.said()
-    if (opened || (count === 0 && before === 0)) return
-    // the grid's listener and the command that ran it may both report one change
-    if (!place && told) return
-    told = !!place && !zoomed
-    if (told) queueMicrotask(() => (told = false))
-    deps.setNeedsSave(true)
-    deps.tell(place, zoomed)
+    if (place !== null && (count > 0 || before > 0)) {
+      deps.setNeedsSave(true)
+      deps.tell(place, nobodys)
+    }
   }
 }
 

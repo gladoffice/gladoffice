@@ -66,7 +66,6 @@ import {
   type VisualSyncContext,
 } from './visual-edit-sync'
 
-import { journalSize } from './edit-journal'
 import { getLang, t } from './i18n/locale'
 import { selectionFormatEquals, toSelectionFormat, type SelectionFormat } from './selection-format'
 import type { SlicerUiState, TimelineUiState } from './panel-models'
@@ -97,7 +96,6 @@ import { registerSheetsAgent } from './app/agent-binding'
 import { ribbonDispatch, type RibbonDispatchDeps } from './app/ribbon-dispatch'
 import { inspectWorkbook, type InspectWorkbookDeps } from './app/inspect-workbook'
 import { listenSaveComplete, listenSaving, pendingEditsReporter } from './app/save-status'
-import { placesSaid } from './journal-places'
 import { lazyOnUse } from './lazy-on-use'
 
 // The selection Ask loads on first use (editors.md, Sheets chrome, First open); the
@@ -172,14 +170,7 @@ export function App({
     pendingEditsReporter({
       setNeedsSave,
       setCount: setPendingEditsState,
-      said: () =>
-        placesSaid(lazyWorkbookRef.current?.editJournal, (sheetId) =>
-          univerRef.current?.univerAPI
-            .getActiveWorkbook()
-            ?.getSheetBySheetId(sheetId)
-            ?.getSheetName(),
-        ),
-      tell: (place, zoomed) => window.desktopApi?.notifyPendingEdits?.(place, zoomed),
+      tell: (place, nobodys) => window.desktopApi?.notifyPendingEdits?.(place, nobodys),
     }),
   )
   useEffect(() => listenSaveComplete({ setNeedsSave, setMessage }), [])
@@ -377,6 +368,7 @@ export function App({
       lazyWorkbookRef,
       chartSyncRef,
       setMessage,
+      setPendingEdits,
       refreshLazyVisuals,
       refreshDemoVisuals,
     }
@@ -786,7 +778,6 @@ export function App({
   function refreshLazyVisuals(state: LazyWorkbookState): void {
     const runtime = univerRef.current
     if (!runtime || lazyWorkbookRef.current !== state) return
-    setPendingEdits(journalSize(state.editJournal))
     setVisualEditTick((tick) => tick + 1)
     queueVisualInstall(
       runtime,

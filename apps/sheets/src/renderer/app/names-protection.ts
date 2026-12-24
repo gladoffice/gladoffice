@@ -12,7 +12,7 @@ export interface NamesProtectionDeps {
   readonly univerRef: RefObject<UniverRuntime | null>
   readonly lazyWorkbookRef: RefObject<LazyWorkbookState | null>
   readonly setMessage: Dispatch<SetStateAction<string>>
-  readonly setPendingEdits: (count: number) => void
+  readonly setPendingEdits: (count: number, place: string) => void
 }
 
 /// Defined names and sheet/workbook protection for the chrome dialogs; the App
@@ -129,7 +129,7 @@ export function namesProtection(deps: NamesProtectionDeps) {
     if (!state || !sheetId) return t('appProtectionNeedsFile')
     const refused = setAllowEditRanges(state, sheetId, ranges)
     if (refused !== null) return t(refused)
-    setPendingEdits(journalSize(state.editJournal))
+    setPendingEdits(journalSize(state.editJournal), `${sheetId} ranges open for editing`)
     setMessage(t('appRangesRecorded', { count: ranges.length }))
     return null
   }

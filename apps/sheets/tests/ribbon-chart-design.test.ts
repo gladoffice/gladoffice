@@ -72,6 +72,7 @@ function boot(xml: string, chart: ChartSelection | null = { isPie: false, canLab
     lazyWorkbookRef: book.data.lazyWorkbookRef,
     chartSyncRef: { current: { timer: null, dirty: new Map(), pending: new Map() } },
     setMessage: (message) => book.messages.push(message),
+    setPendingEdits() {},
     refreshLazyVisuals: () => {},
     refreshDemoVisuals: () => {},
   }

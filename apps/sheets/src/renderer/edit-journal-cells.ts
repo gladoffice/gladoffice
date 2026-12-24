@@ -4,8 +4,6 @@
 import { CellValueType } from '@univerjs/core'
 import type { WorkbookCellEdit, WorkbookRichRun, WorkbookStyleEdit } from '../shared/desktop-api'
 import type { SharedFormulaResolver } from './shared-formula-journal'
-import { boundsToA1 } from './ai/selection-scope'
-import { say, sayCells } from './journal-places'
 import {
   type JournalEntry,
   type EditJournal,
@@ -48,7 +46,6 @@ export function recordSetRangeValues(
       if (entry) recorded.push(entry)
     }
   }
-  sayCells(journal, sheetId, recorded)
   return recorded
 }
 
@@ -89,7 +86,6 @@ export function recordSetNumfmt(
       }
     }
   }
-  sayCells(journal, sheetId, recorded)
   return recorded
 }
 
@@ -128,7 +124,6 @@ export function recordRemoveNumfmt(
       if (entry) recorded.push(entry)
     }
   }
-  sayCells(journal, sheetId, recorded)
   return recorded
 }
 
@@ -180,8 +175,6 @@ export function recordNeutralStyleRange(
       recordNeutralStyleEdit(journal, sheetId, row, column, delta)
     }
   }
-  const saySo = () => say(journal, sheetId, `${boundsToA1(bounds)} format`)
-  saySo()
   // undo puts back only the delta's keys: Format Cells writes protection without an undo step,
   // and a later write of another key must survive
   return () => {
@@ -198,7 +191,6 @@ export function recordNeutralStyleRange(
         entries?.delete(key)
       } else entries?.set(key, { ...current, style })
     }
-    saySo()
   }
 }
 

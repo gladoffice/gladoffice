@@ -4,6 +4,7 @@
 import type { z } from 'zod'
 import type { PivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
 import type { CsvChoice } from '@gladoffice/xlsx-gateway/glad/csv-import'
+import type { NobodysChange } from '@gladoffice/platform/document-edits'
 import type { AiPanelPrefs } from '@gladoffice/ui'
 import type {
   workbookFileSchema,
@@ -221,8 +222,8 @@ export interface DesktopApi {
   exportHtml(request: WorkbookExportCsvRequest): Promise<WorkbookExportCsvResult>
   closeWorkbook(sessionId: string): Promise<void>
   openExternal(url: string): Promise<void>
-  /// A change to save, by its place for the AI (null: it has no name); `zoomed`: nobody's edit.
-  notifyPendingEdits(place: string | null, zoomed?: boolean): void
+  /// A change to save, in words for the AI; `nobodys`: what follows by itself, no edit of anybody's.
+  notifyPendingEdits(place: string, nobodys?: NobodysChange): void
   /// The shell asks for the workbook's bytes (a save, or with `background` its
   /// recovery copy); reply via reportCloseSaveResult.
   onCloseSaveRequest(callback: (request?: { background?: boolean }) => void): () => void

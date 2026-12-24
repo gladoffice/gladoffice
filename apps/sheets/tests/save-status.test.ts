@@ -3,32 +3,26 @@
 import { expect, it, vi } from 'vitest'
 import { pendingEditsReporter } from '../src/renderer/app/save-status'
 
-it('a workbook opened with an empty journal is no edit, even after edits to the one before', async () => {
+it('a workbook opened with an empty journal is no edit, even after edits to the one before', () => {
   const tell = vi.fn()
-  let place: string | null = 'Data A1 one'
   const setNeedsSave = vi.fn()
   const setCount = vi.fn()
-  const report = pendingEditsReporter({ setNeedsSave, setCount, said: () => place, tell })
-  report(2)
-  expect(tell).toHaveBeenLastCalledWith('Data A1 one', false)
+  const report = pendingEditsReporter({ setNeedsSave, setCount, tell })
+  report(2, 'Data A1 one')
+  expect(tell).toHaveBeenLastCalledWith('Data A1 one', undefined)
   // Reopen as… after edits: the reopened file is not marked unsaved again
   tell.mockClear()
   setNeedsSave.mockClear()
-  report(0, true)
+  report(0, null)
   expect(tell).not.toHaveBeenCalled()
   expect(setNeedsSave).not.toHaveBeenCalled()
   expect(setCount).toHaveBeenLastCalledWith(0)
   // the first edit after it is one, and so is the same cell written again
-  report(1)
-  report(1)
+  report(1, 'Data A1 one')
+  report(1, 'Data A1 one')
   expect(tell).toHaveBeenCalledTimes(2)
   expect(setNeedsSave).toHaveBeenCalledWith(true)
-  // the command's own report, after the listener's, is the same change
-  place = null
-  report(1)
-  expect(tell).toHaveBeenCalledTimes(2)
-  // later it is a change whose place nobody said
-  await Promise.resolve()
-  report(1)
-  expect(tell).toHaveBeenLastCalledWith(null, false)
+  // what follows by itself is saved, and nobody's
+  report(1, '', 'sheet zoom')
+  expect(tell).toHaveBeenLastCalledWith('', 'sheet zoom')
 })

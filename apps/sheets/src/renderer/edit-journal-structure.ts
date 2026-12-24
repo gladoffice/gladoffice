@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 // The edit journal's structural ops: inserted, deleted and moved rows and columns, and the visuals they shift (edit-journal.ts).
-import { sayStructure } from './journal-places'
 import type { WorkbookStructuralOp, WorkbookVisualObject } from '../shared/desktop-api'
 import { columnLabel, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { splitSheetRef } from '@gladoffice/xlsx-gateway/domain/chart-visual'
@@ -249,7 +248,6 @@ export function removeStructuralOp(
   if (!ops) return
   const index = ops.lastIndexOf(op)
   if (index === -1) return
-  sayStructure(journal, sheetId, op, true)
   ops.splice(index, 1)
   if (ops.length === 0) journal.structuralOps.delete(sheetId)
 }
@@ -281,7 +279,6 @@ export function recordStructuralOp(
   sheetName?: string,
   undoing = false,
 ): (() => void) | undefined {
-  sayStructure(journal, sheetId, op)
   const ops = journal.structuralOps.get(sheetId) ?? []
   // Undo runs the exact inverse of the newest row or column op, and whatever was recorded
   // after that op has been undone too: the list goes back to where it stood before it.

@@ -318,16 +318,17 @@ export function createSheetsAgentSurface(
                 applyChangePlan(plan, ctx, {
                   images,
                   agentGuard: {
-                    assertCurrent,
-                    count: () => options.edits.count,
+                    assertCurrent() {
+                      assertCurrent()
+                      run.check()
+                    },
+                    wrote: run.wrote,
                     landed: landedIn(edits),
                   },
-                  verifyBeforeApply() {
-                    run.check()
-                    return planStillMatches(plan, lazyWorkbookCellReader(ctx.workbook))
+                  verifyBeforeApply: () =>
+                    planStillMatches(plan, lazyWorkbookCellReader(ctx.workbook))
                       ? null
-                      : { ok: false, reason: 'The workbook cells changed after planning.' }
-                  },
+                      : { ok: false, reason: 'The workbook cells changed after planning.' },
                 }),
               )
             },

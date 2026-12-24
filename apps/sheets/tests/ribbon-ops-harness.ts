@@ -22,6 +22,12 @@ import {
 } from '../src/renderer/app/sheet-listeners'
 import type { SheetsChrome } from '../src/chrome/store.svelte'
 import type { SheetsAgentOptions } from '../src/renderer/ai/shared-agent'
+import {
+  applyChartEdit,
+  applyShapeEdit,
+  queueChartDataSync,
+  type VisualSyncContext,
+} from '../src/renderer/visual-edit-sync'
 import { workbookFixture } from './shared-agent-fixture'
 
 /** Waits until the executor's queue and the commands' promises have settled. */
@@ -45,10 +51,32 @@ export function ribbonOpsFixture(
       configure?.(univer)
     },
     undefined,
-    extra,
+    // the AI's operations on charts and shapes go the App's way too
+    {
+      executorContext() {
+        const ctx = f.executorContext()
+        ctx.shapeEditRef = { current: (id, changes) => applyShapeEdit(visuals, id, changes) }
+        ctx.chartEditRef = { current: (path, edit) => applyChartEdit(visuals, path, edit) }
+        ctx.visualContext = () =>
+          ({ ...f.executorContext().visualContext(), ...visuals }) as ReturnType<
+            typeof ctx.visualContext
+          >
+        return ctx
+      },
+      ...extra,
+    },
     'ribbon-ops',
   )
   const { setPendingEdits } = f
+  // charts and shapes as in the App, which also draws them
+  const visuals: VisualSyncContext = {
+    ...f.refs,
+    chartSyncRef: { current: { timer: null, dirty: new Map(), pending: new Map() } },
+    setMessage: (message) => messages.push(message),
+    setPendingEdits,
+    refreshLazyVisuals() {},
+    refreshDemoVisuals() {},
+  }
   // the App's own listeners below record everything
   f.standInJournal.dispose()
   const messages: string[] = []
@@ -72,12 +100,12 @@ export function ribbonOpsFixture(
       editingCellRef: { current: false },
       setNeedsSave: () => {},
       lazyWorkbookRef: f.refs.lazyWorkbookRef,
-      queueChartDataSync: () => {},
+      queueChartDataSync: (sheetId, bounds) => queueChartDataSync(visuals, sheetId, bounds),
       setMessage: (message) => messages.push(String(message)),
       setPendingEdits,
       pageBreakLayersRef: pageBreaks.layers,
       installPageBreakLayers: (sheetId) => pageBreaks.draw(sheetId),
-      refreshLazyVisuals: () => {},
+      refreshLazyVisuals: visuals.refreshLazyVisuals,
       sparklineDisposablesRef: { current: [] },
       sparklineTimerRef: { current: null },
     }),
@@ -158,12 +186,14 @@ export function ribbonOpsFixture(
   }
   const dispose = () => {
     listeners.forEach((listener) => listener.dispose())
+    clearTimeout(visuals.chartSyncRef.current.timer ?? undefined)
     f.dispose()
   }
   return {
     ...f,
     dispose,
     pageBreaks,
+    visuals,
     ribbon,
     pageLayout,
     data,

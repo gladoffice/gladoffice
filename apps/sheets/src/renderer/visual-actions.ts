@@ -30,7 +30,6 @@ import {
   journalSize,
   recordVisualAdd,
   removeVisualAdd,
-  sayVisual,
   updateVisualAdd,
 } from './edit-journal'
 import { t } from './i18n/locale'
@@ -67,7 +66,7 @@ export interface VisualActionContext {
   shapeEditRef: { current: (visualId: string, changes: ShapeEditChanges) => void }
   setMessage: (message: string) => void
   setRevision: (revision: number) => void
-  setPendingEdits: (count: number) => void
+  setPendingEdits: (count: number, place: string) => void
   pivotContext: () => PivotActionContext
   queueDemoVisualInstall: (runtime: UniverRuntime) => void
   refreshLazyVisuals: (state: LazyWorkbookState) => void
@@ -92,6 +91,10 @@ function pushVisualAddUndo(
   visual: WorkbookVisualObject,
 ): void {
   recordVisualAdd(state.editJournal, visual)
+  ctx.setPendingEdits(
+    journalSize(state.editJournal),
+    `${visual.sheetId} ${visual.kind} ${visual.id}`,
+  )
   pushVisualUndo(runtime, {
     undo: () => {
       removeVisualAdd(state.editJournal, visual.id)
@@ -284,7 +287,6 @@ export async function handleInsertChart(
     },
   }
   pushVisualAddUndo(ctx, runtime, state, visual)
-  ctx.setPendingEdits(journalSize(state.editJournal))
   queueCtxVisualInstall(ctx, runtime)
   ctx.setMessage(t('appChartInserted'))
 }
@@ -376,7 +378,6 @@ export async function handleInsertPivotChart(
     },
   }
   pushVisualAddUndo(ctx, runtime, state, visual)
-  ctx.setPendingEdits(journalSize(state.editJournal))
   queueCtxVisualInstall(ctx, runtime)
   ctx.setMessage(
     chartData.truncated ? t('appPivotChartInsertedTruncated') : t('appPivotChartInserted'),
@@ -426,7 +427,6 @@ function insertShapeAtAnchor(
     fillColor: '#DDEBF7',
   }
   pushVisualAddUndo(ctx, runtime, state, visual)
-  ctx.setPendingEdits(journalSize(state.editJournal))
   queueCtxVisualInstall(ctx, runtime)
   ctx.setMessage(t('appShapeInserted'))
 }
@@ -474,7 +474,6 @@ export function handleInsertShape(
       : { fillColor: '#DDEBF7' }),
   }
   pushVisualAddUndo(ctx, runtime, state, visual)
-  ctx.setPendingEdits(journalSize(state.editJournal))
   queueCtxVisualInstall(ctx, runtime)
   ctx.setMessage(isTextBox ? t('appTextBoxInserted') : t('appShapeInserted'))
 }
@@ -595,10 +594,7 @@ export function applyAiShapeEdit(
     const index = state.editJournal.visualAdds.findIndex(
       (candidate) => candidate.id === op.visualId,
     )
-    if (entry && index >= 0) {
-      state.editJournal.visualAdds[index] = entry
-      sayVisual(state.editJournal, entry)
-    }
+    if (entry && index >= 0) state.editJournal.visualAdds[index] = entry
     queueCtxVisualInstall(ctx, runtime)
   }
   pushVisualUndo(runtime, { undo: put(visual), redo: put(after) })
@@ -889,7 +885,6 @@ function insertPictureVisual(
     name: fileName,
   }
   pushVisualAddUndo(ctx, runtime, state, visual)
-  ctx.setPendingEdits(journalSize(state.editJournal))
   queueCtxVisualInstall(ctx, runtime)
   ctx.setMessage(t('appPictureInserted'))
 }

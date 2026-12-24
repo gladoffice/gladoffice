@@ -6,7 +6,6 @@
  * the App component passes a VisualSyncContext built fresh per call so refs
  * and state never go stale.
  */
-import { say } from './journal-places'
 import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { chartCategoryVector, seriesOrientation } from './chart-category-vector'
 import {
@@ -27,10 +26,10 @@ import {
 } from './chart-sync-pending'
 import {
   isSheetRemoved,
+  journalSize,
   recordChartEdit,
   recordVisualEdit,
   removeVisualAdd,
-  sayVisual,
   updateVisualAdd,
 } from './edit-journal'
 import { t } from './i18n/locale'
@@ -43,6 +42,7 @@ import {
   restoreVisualJournal,
 } from './univer-sync'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
+import type { pendingEditsReporter } from './app/save-status'
 import type { ChartEditData, ChartVectorRead, ShapeEditChanges } from './WorkbookVisuals'
 import { clearVisualSelection } from './visual-state'
 
@@ -59,6 +59,7 @@ export interface VisualSyncContext {
     }
   }
   setMessage: (message: string) => void
+  setPendingEdits: ReturnType<typeof pendingEditsReporter>
   refreshLazyVisuals: (state: LazyWorkbookState) => void
   refreshDemoVisuals: () => void
 }
@@ -275,8 +276,10 @@ async function runChartDataSync(ctx: VisualSyncContext): Promise<void> {
     }
   }
   if (!changed) return
-  if (state) ctx.refreshLazyVisuals(state)
-  else ctx.refreshDemoVisuals()
+  if (state) {
+    ctx.setPendingEdits(journalSize(state.editJournal), '', 'chart data after its cells')
+    ctx.refreshLazyVisuals(state)
+  } else ctx.refreshDemoVisuals()
 }
 
 /// The silent chart↔data sync records no undo step, so an undo/redo that
@@ -359,14 +362,12 @@ export function applyChartEdit(ctx: VisualSyncContext, editKey: string, edit: Ch
     const after = state.editJournal.chartEdits.get(editKey)
     pushVisualUndo(runtime, {
       undo: () => {
-        say(state.editJournal, null, `chart ${editKey}`)
         if (before === undefined) state.editJournal.chartEdits.delete(editKey)
         else state.editJournal.chartEdits.set(editKey, before)
         ctx.refreshLazyVisuals(state)
         queueChartRefResync(ctx, state, editKey)
       },
       redo: () => {
-        say(state.editJournal, null, `chart ${editKey}`)
         if (after === undefined) state.editJournal.chartEdits.delete(editKey)
         else state.editJournal.chartEdits.set(editKey, after)
         ctx.refreshLazyVisuals(state)
@@ -388,24 +389,22 @@ export function applyChartEdit(ctx: VisualSyncContext, editKey: string, edit: Ch
       chart: applyChartStateEdit(before.chart, edit) as WorkbookVisualObject['chart'],
     }
     adds[index] = after
-    sayVisual(state.editJournal, after)
     pushVisualUndo(runtime, {
       undo: () => {
         const at = state.editJournal.visualAdds.findIndex((candidate) => candidate.id === editKey)
         if (at >= 0) state.editJournal.visualAdds[at] = before
-        sayVisual(state.editJournal, before)
         ctx.refreshLazyVisuals(state)
         queueChartRefResync(ctx, state, editKey)
       },
       redo: () => {
         const at = state.editJournal.visualAdds.findIndex((candidate) => candidate.id === editKey)
         if (at >= 0) state.editJournal.visualAdds[at] = after
-        sayVisual(state.editJournal, after)
         ctx.refreshLazyVisuals(state)
         queueChartRefResync(ctx, state, editKey)
       },
     })
   }
+  ctx.setPendingEdits(journalSize(state.editJournal), `chart ${editKey}`)
   ctx.setMessage(t('appChartEditRecorded'))
   ctx.refreshLazyVisuals(state)
 }
@@ -517,6 +516,7 @@ export function applyShapeEdit(
     }
   }
   const after = captureVisualJournal(state, visualId, chartPath)
+  ctx.setPendingEdits(journalSize(state.editJournal), `visual ${visualId}`)
   pushVisualUndo(runtime, {
     undo: () => {
       restoreVisualJournal(state, visualId, chartPath, before)

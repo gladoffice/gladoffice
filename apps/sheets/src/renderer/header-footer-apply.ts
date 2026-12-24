@@ -19,7 +19,7 @@ export interface PageLayoutContext {
   /// guards compare against `.current` after awaits.
   lazyWorkbookRef: { current: LazyWorkbookState | null }
   setMessage: (message: string) => void
-  setPendingEdits: (count: number) => void
+  setPendingEdits: (count: number, place: string) => void
   /// Re-renders the Page Break Preview overlay when page geometry changed.
   refreshPageBreakPreview?: () => void
   /// Re-queues the floating visuals' install so a print right after load finds
@@ -48,7 +48,10 @@ export function handleApplyHeaderFooter(
     return t('appActiveSheetUnavailable')
   }
   recordPageSetup(state.editJournal, sheetId, { header: result.header, footer: result.footer })
-  ctx.setPendingEdits(journalSize(state.editJournal))
+  ctx.setPendingEdits(
+    journalSize(state.editJournal),
+    `${sheetId} header and footer: ${JSON.stringify(result)}`,
+  )
   ctx.setMessage(t('appHfUpdated'))
   return null
 }

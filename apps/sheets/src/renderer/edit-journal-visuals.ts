@@ -13,14 +13,12 @@ import {
 } from '../shared/desktop-api'
 import { ADDABLE_SHAPE_TYPES } from '@gladoffice/xlsx-gateway/shared/shape-types'
 import { type EditJournal, isSheetRemoved } from './edit-journal'
-import { say } from './journal-places'
 
 export function recordChartEdit(
   journal: EditJournal,
   chartPath: string,
   edit: Omit<WorkbookChartEdit, 'chartPath'>,
 ): void {
-  say(journal, null, `chart ${chartPath}`)
   let previous = journal.chartEdits.get(chartPath)
   if (edit.seriesSet && previous) {
     // A full series replacement invalidates any earlier per-index series
@@ -90,7 +88,6 @@ function mergeSeriesEdits(
 
 export function recordTableAdd(journal: EditJournal, table: WorkbookTableAdd): void {
   journal.tableAdds.push(table)
-  say(journal, table.sheetId, `table ${table.name}`)
 }
 
 /// Updates the stored area and optionally columnNames of a session-added table.
@@ -108,7 +105,6 @@ export function updateTableAdd(
     (t) => t.sheetId === sheetId && t.name.toLowerCase() === name.toLowerCase(),
   )
   if (index < 0) return false
-  say(journal, sheetId, `table ${name}`)
   const existing = journal.tableAdds[index]!
   ;(journal.tableAdds as WorkbookTableAdd[])[index] = {
     ...existing,
@@ -120,7 +116,6 @@ export function updateTableAdd(
 
 export function recordPivotAdd(journal: EditJournal, pivot: WorkbookPivotAdd): void {
   journal.pivotAdds.push(pivot)
-  say(journal, pivot.sheetId, 'a new pivot table')
 }
 
 export interface SparklineAddEntry {
@@ -133,13 +128,11 @@ export interface SparklineAddEntry {
 
 export function recordSparklineAdd(journal: EditJournal, entry: SparklineAddEntry): void {
   journal.sparklineAdds.push(entry)
-  say(journal, entry.sheetId, `sparklines ${entry.cells[0]?.cell}`)
 }
 
 export function removeSparklineAdd(journal: EditJournal, id: string): boolean {
   const index = journal.sparklineAdds.findIndex((entry) => entry.id === id)
   if (index < 0) return false
-  say(journal, journal.sparklineAdds[index]!.sheetId, 'sparklines removed')
   journal.sparklineAdds.splice(index, 1)
   return true
 }
@@ -168,7 +161,6 @@ export function removeTableAdd(journal: EditJournal, sheetId: string, name: stri
   )
   if (index < 0) return false
   journal.tableAdds.splice(index, 1)
-  say(journal, sheetId, `table ${name} removed`)
   return true
 }
 
@@ -200,15 +192,6 @@ export function toSavePivotAdds(journal: EditJournal): WorkbookPivotAdd[] {
 
 export function recordVisualAdd(journal: EditJournal, visual: WorkbookVisualObject): void {
   journal.visualAdds.push(visual)
-  sayVisual(journal, visual)
-}
-
-/// A visual changed where the journal is written by hand (undo closures, chart data).
-export function sayVisual(
-  journal: EditJournal,
-  visual: Pick<WorkbookVisualObject, 'id' | 'sheetId'> & Partial<WorkbookVisualObject>,
-): void {
-  say(journal, visual.sheetId, `${visual.kind ?? 'visual'} ${visual.id}`)
 }
 
 export interface VisualEditEntry {
@@ -236,7 +219,6 @@ export function recordVisualEdit(
   },
 ): boolean {
   if (visual.drawingPath === undefined || visual.drawingIndex === undefined) return false
-  sayVisual(journal, visual)
   const previous = journal.visualEdits.get(visual.id)
   // A removal wins over any earlier move; a later move revives nothing.
   const remove = changes.remove ?? previous?.remove
@@ -259,7 +241,6 @@ export function recordVisualEdit(
 export function removeVisualAdd(journal: EditJournal, visualId: string): boolean {
   const index = journal.visualAdds.findIndex((visual) => visual.id === visualId)
   if (index < 0) return false
-  sayVisual(journal, journal.visualAdds[index]!)
   journal.visualAdds.splice(index, 1)
   return true
 }
@@ -280,7 +261,6 @@ export function updateVisualAdd(
   const index = journal.visualAdds.findIndex((visual) => visual.id === visualId)
   const current = journal.visualAdds[index]
   if (!current) return false
-  sayVisual(journal, current)
   journal.visualAdds[index] = {
     ...current,
     ...(changes.anchor === undefined ? {} : { anchor: changes.anchor }),

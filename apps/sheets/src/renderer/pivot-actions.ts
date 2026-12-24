@@ -5,7 +5,6 @@
  * Extracted from App.tsx; the App component passes a PivotActionContext built
  * fresh per call so refs and state never go stale.
  */
-import { say } from './journal-places'
 import { columnLabel, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import {
   applyPivotSlicer,
@@ -70,7 +69,7 @@ export interface PivotActionContext {
   /// Opens the "Insert Slicer" / "Insert Timeline" field picker.
   openFieldPicker: (kind: PivotFilterKind, picker: PivotFieldPicker) => void
   setMessage: (message: string) => void
-  setPendingEdits: (count: number) => void
+  setPendingEdits: (count: number, place: string) => void
 }
 
 function pivotSourceValueFields(definition: WorkbookPivotDefinition): string[] {
@@ -185,7 +184,6 @@ function withPivotRefreshUndo<T>(ctx: PivotActionContext, refresh: () => T): T {
   })
   const restore = (to: ReturnType<typeof snapshot>) => () => {
     const journal = state.editJournal
-    say(journal, null, 'pivot tables')
     journal.pivotCacheRefresh.clear()
     for (const path of to.cacheRefresh) journal.pivotCacheRefresh.add(path)
     journal.pivotRefreshUpdates.clear()
@@ -200,7 +198,6 @@ function withPivotRefreshUndo<T>(ctx: PivotActionContext, refresh: () => T): T {
         pivot.outputRef = saved.outputs[at] ?? pivot.outputRef
       })
     })
-    if (ctx.lazyWorkbookRef.current === state) ctx.setPendingEdits(journalSize(journal))
   }
   const before = snapshot()
   const top = topUndoElement(runtime)
@@ -289,7 +286,7 @@ function refreshSheetPivots(ctx: PivotActionContext, sheetId: string): number {
     }
     refreshed += 1
   }
-  ctx.setPendingEdits(journalSize(state.editJournal))
+  ctx.setPendingEdits(journalSize(state.editJournal), `${sheetId} pivot tables`)
   return refreshed
 }
 
@@ -339,7 +336,7 @@ export function handleCreatePivot(
       targetCell: config.targetCell || 'A1',
       ...parts,
     })
-    ctx.setPendingEdits(journalSize(state.editJournal))
+    ctx.setPendingEdits(journalSize(state.editJournal), `${sheetId} a new pivot table`)
     ctx.setMessage(t('appPivotCreated', { cell: config.targetCell || 'A1' }))
     return null
   } catch (e) {
@@ -485,7 +482,7 @@ export function handleEditPivotApply(
         oldBounds: context.oldBounds,
       },
     )
-    ctx.setPendingEdits(journalSize(state.editJournal))
+    ctx.setPendingEdits(journalSize(state.editJournal), `${context.targetSheetId} pivot table`)
     ctx.setMessage(t('appPivotLayoutUpdated'))
     return null
   } catch (error) {
@@ -741,7 +738,7 @@ function applySlicerSelection(
       recordPivotCacheRefresh(state.editJournal, pivot.cachePath)
     }
     adoptPivotOutput(state, sheetMeta, pivot, next, bounds, newOutputRef)
-    ctx.setPendingEdits(journalSize(state.editJournal))
+    ctx.setPendingEdits(journalSize(state.editJournal), `${slicer.sheetId} pivot table`)
     return null
   } catch (error) {
     return error instanceof Error ? error.message : t('appSlicerFilterFailed')

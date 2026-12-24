@@ -179,7 +179,7 @@ export function handleViewInsertCommand(
       const state = ctx.lazyWorkbookRef.current
       if (state && !isSheetRemoved(state.editJournal, sheetId)) {
         recordPageSetup(state.editJournal, sheetId, { showHeadings: !nextHidden })
-        ctx.setPendingEdits(journalSize(state.editJournal))
+        ctx.setPendingEdits(journalSize(state.editJournal), `${sheetId} headings`)
       }
       ctx.setMessage(t(nextHidden ? 'appHeadingsHidden' : 'appHeadingsShown'))
       return
@@ -248,7 +248,7 @@ export function handleViewInsertCommand(
       applyShowFormulasView(runtime, state, sheetId)
       if (state && !isSheetRemoved(state.editJournal, sheetId)) {
         recordPageSetup(state.editJournal, sheetId, { showFormulas: next })
-        ctx.setPendingEdits(journalSize(state.editJournal))
+        ctx.setPendingEdits(journalSize(state.editJournal), `${sheetId} formulas shown`)
       }
       ctx.setMessage(next ? t('appShowingFormulas') : t('appShowingValues'))
       return

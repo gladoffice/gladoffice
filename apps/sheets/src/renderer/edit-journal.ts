@@ -16,10 +16,7 @@ import type {
   WorkbookTableAdd,
   WorkbookVisualObject,
 } from '../shared/desktop-api'
-import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
-import { boundsToA1 } from './ai/selection-scope'
 import type { SparklineAddEntry, VisualEditEntry } from './edit-journal-visuals'
-import { say, sayCells, type JournalPlace } from './journal-places'
 export {
   recordChartEdit,
   recordTableAdd,
@@ -33,7 +30,6 @@ export {
   recordVisualAdd,
   recordVisualEdit,
   removeVisualAdd,
-  sayVisual,
   updateVisualAdd,
   toSaveTableAdds,
   toSaveVisualEdits,
@@ -196,8 +192,6 @@ export interface SheetJournal {
 }
 
 export interface EditJournal {
-  /// The places of the writes no report has told yet (journal-places.ts).
-  readonly said: JournalPlace[]
   readonly cells: Map<string, Map<string, JournalEntry>>
   /// Constant range fills stay declarative so whole-column AI operations do
   /// not allocate one JournalEntry (and one save object) per cell.
@@ -331,7 +325,6 @@ export interface CellRange {
 
 export function createEditJournal(): EditJournal {
   return {
-    said: [],
     cells: new Map(),
     bulkConstantFills: new Map(),
     structuralOps: new Map(),
@@ -367,12 +360,10 @@ export function createEditJournal(): EditJournal {
 
 export function recordNoteChange(journal: EditJournal, sheetId: string): void {
   journal.noteDirty.add(sheetId)
-  say(journal, sheetId, 'notes')
 }
 
 export function recordPivotCacheRefresh(journal: EditJournal, cachePath: string): void {
   journal.pivotCacheRefresh.add(cachePath)
-  say(journal, null, 'a pivot table refreshed')
 }
 
 /// Records one pivot output-area expansion after layout growth (location ref
@@ -390,7 +381,6 @@ export function recordPivotRefreshUpdate(
     newOutputRef,
     ...(relayout === undefined ? {} : { relayout }),
   })
-  say(journal, sheetId, `pivot table ${newOutputRef}`)
 }
 
 export function recordPageSetup(
@@ -400,7 +390,6 @@ export function recordPageSetup(
 ): void {
   const state = journal.pageSetup.get(sheetId) ?? {}
   journal.pageSetup.set(sheetId, { ...state, ...patch })
-  say(journal, sheetId, `page and view: ${JSON.stringify(patch)}`)
 }
 
 export function toSavePageSetupStates(
@@ -414,7 +403,6 @@ export function toSavePageSetupStates(
 
 export function recordDefinedNamesChange(journal: EditJournal): void {
   journal.definedNames.dirty = true
-  say(journal, null, 'defined names')
 }
 
 export function recordWorkbookProtection(
@@ -423,12 +411,10 @@ export function recordWorkbookProtection(
   original: boolean,
 ): void {
   journal.workbookProtection.desired = desired === original ? null : desired
-  say(journal, null, `the sheets' structure, ${desired ? '' : 'un'}protected`)
 }
 
 export function recordProtectedRangesChange(journal: EditJournal, sheetId: string): void {
   journal.protectedRangesDirty.add(sheetId)
-  say(journal, sheetId, 'the ranges open for editing')
 }
 
 export function recordThemeColors(
@@ -437,7 +423,6 @@ export function recordThemeColors(
   values: readonly string[],
 ): void {
   journal.theme.colors = { name, values: [...values] }
-  say(journal, null, `theme colors ${name}`)
 }
 
 export function recordThemeFonts(
@@ -447,7 +432,6 @@ export function recordThemeFonts(
   minor: string,
 ): void {
   journal.theme.fonts = { name, major, minor }
-  say(journal, null, `theme fonts ${name}`)
 }
 
 export function recordSheetProtection(
@@ -458,17 +442,14 @@ export function recordSheetProtection(
 ): void {
   if (desired === original) journal.sheetProtection.delete(sheetId)
   else journal.sheetProtection.set(sheetId, desired)
-  say(journal, sheetId, desired ? 'protected' : 'unprotected')
 }
 
 export function recordCfChange(journal: EditJournal, sheetId: string): void {
   journal.cfDirty.add(sheetId)
-  say(journal, sheetId, 'conditional formats')
 }
 
 export function recordDvChange(journal: EditJournal, sheetId: string): void {
   journal.dvDirty.add(sheetId)
-  say(journal, sheetId, 'data validation')
 }
 
 export function recordHyperlinkEdit(
@@ -481,7 +462,6 @@ export function recordHyperlinkEdit(
   const links = journal.hyperlinks.get(sheetId) ?? new Map<string, string | null>()
   links.set(`${row}:${column}`, target)
   journal.hyperlinks.set(sheetId, links)
-  say(journal, sheetId, `${columnLabel(column)}${row + 1} link ${target ?? 'removed'}`)
 }
 
 export function hyperlinkEditAt(
@@ -508,11 +488,9 @@ export function toSaveHyperlinkEdits(journal: EditJournal): WorkbookHyperlinkEdi
 
 export function recordFilterChange(journal: EditJournal, sheetId: string): void {
   journal.filterDirty.add(sheetId)
-  say(journal, sheetId, 'filter')
 }
 
 export function recordSheetInsert(journal: EditJournal, sheetId: string, name: string): void {
-  say(journal, null, `sheet "${name}" added`)
   // A re-insert of a previously removed sheet (undo of the removal) just
   // clears the mark; its journal entries were kept and stay valid.
   if (journal.sheets.removed.delete(sheetId)) return
@@ -521,7 +499,6 @@ export function recordSheetInsert(journal: EditJournal, sheetId: string, name: s
 
 export function recordSheetRemove(journal: EditJournal, sheetId: string): void {
   journal.sheets.removed.add(sheetId)
-  say(journal, sheetId, 'sheet removed')
 }
 
 /// Records a sheet copy. The save clones the source's worksheet part, so the
@@ -533,7 +510,6 @@ export function recordSheetDuplicate(
   name: string,
   sourceSheetId: string,
 ): void {
-  say(journal, sourceSheetId, `copied as "${name}"`)
   if (journal.sheets.removed.delete(sheetId)) return
   journal.sheets.added.set(sheetId, { name, sourceSheetId })
   const sourceCells = journal.cells.get(sourceSheetId)
@@ -612,7 +588,6 @@ export function recordSheetRename(
 ): void {
   const added = journal.sheets.added.get(sheetId)
   const previous = added?.name ?? journal.sheets.renamed.get(sheetId) ?? originalName
-  say(journal, null, `sheet "${previous}" is now "${name}"`)
   // The grid rewrites the formulas it holds; the journal rewrites its own, so a formula
   // evicted from the loaded window follows the rename too (the save receives final names).
   if (previous !== undefined && previous !== name) renameSheetInJournal(journal, previous, name)
@@ -660,7 +635,6 @@ export function isSheetRemoved(journal: EditJournal, sheetId: string): boolean {
 
 export function recordSheetOrderChange(journal: EditJournal): void {
   journal.sheets.orderDirty = true
-  say(journal, null, 'the order of the sheets')
 }
 
 export function recordSheetHidden(
@@ -671,7 +645,6 @@ export function recordSheetHidden(
 ): void {
   if (hidden === originallyHidden) journal.sheets.hidden.delete(sheetId)
   else journal.sheets.hidden.set(sheetId, hidden)
-  say(journal, sheetId, hidden ? 'hidden' : 'shown')
 }
 
 export function sheetOpCount(journal: EditJournal): number {
@@ -731,7 +704,6 @@ export function recordBulkConstantFill(
   const fills = journal.bulkConstantFills.get(fill.sheetId) ?? []
   fills.push(entry)
   journal.bulkConstantFills.set(fill.sheetId, fills)
-  say(journal, fill.sheetId, `${boundsToA1(fill)} filled`)
   // Earlier per-cell value entries under the fill (a clear_range that emptied
   // the column, a stale write) must not outlive it: reads give cell entries
   // priority and the save planner applies them after fills, so leaving them
@@ -780,13 +752,11 @@ export function restoreJournalCells(
     journal.cells.set(sheetId, cells)
   }
   for (const entry of entries) cells.set(`${entry.row}:${entry.column}`, entry)
-  sayCells(journal, sheetId, entries)
 }
 
 export function removeBulkConstantFill(journal: EditJournal, fill: WorkbookBulkConstantFill): void {
   const fills = journal.bulkConstantFills.get(fill.sheetId)
   if (!fills) return
-  say(journal, fill.sheetId, `undone: ${boundsToA1(fill)} filled`)
   const journalId =
     'journalId' in fill && typeof fill.journalId === 'number' ? fill.journalId : undefined
   if (journalId === undefined) {

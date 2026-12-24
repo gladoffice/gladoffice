@@ -12,7 +12,7 @@ import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { loadReadFonts } from './range-fonts'
 import { createBrowserServices } from './browser-services'
 import { contentDigest } from '@gladoffice/platform/content-digest'
-import { documentEdits } from '@gladoffice/platform/document-edits'
+import { documentEdits, type NobodysChange } from '@gladoffice/platform/document-edits'
 import { region } from '@gladoffice/platform/region'
 import { regionFormats, useRegionFormats } from '@gladoffice/sheets-core/region-formats'
 import type { TextOpened } from './engine-tasks'
@@ -592,9 +592,9 @@ export async function createSheetsBridge(
       splitPhases.delete(id)
       await client.close(id)
     },
-    notifyPendingEdits: (place: string | null, zoomed = false) => {
+    notifyPendingEdits: (place: string, nobodys?: NobodysChange) => {
       edited = true
-      if (zoomed) edits.nobody('sheet zoom')
+      if (nobodys) edits.nobody(nobodys)
       else edits.changed(place)
     },
     reportCloseSaveResult: (ok: boolean, reason?: string | null) => {

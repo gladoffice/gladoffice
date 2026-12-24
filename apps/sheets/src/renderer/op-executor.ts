@@ -108,21 +108,9 @@ function journalCellProtection(
     ...(locked === undefined ? {} : { protectionLocked: locked }),
     ...(hidden === undefined ? {} : { protectionHidden: hidden }),
   }
-  const { state, runtime, setPendingEdits } = ctx
+  const { state, runtime } = ctx
   const record = () => recordNeutralStyleRange(state.editJournal, change.sheetId, bounds, delta)
-  const restore = record()
-  const settle = () => setPendingEdits(journalSize(state.editJournal))
-  pushVisualUndo(runtime, {
-    undo: () => {
-      restore()
-      settle()
-    },
-    redo: () => {
-      record()
-      settle()
-    },
-  })
-  settle()
+  pushVisualUndo(runtime, { undo: record(), redo: record })
 }
 
 /**
@@ -173,17 +161,18 @@ async function applyChangePlanNow(
   if (stale) return stale
   const undoBatch = beginUndoBatch(runtime)
   let anyApplied = false
-  /**
-   * The workbook as the batch's own last write left it: another one, after a wait, is the
-   * person's. The count tells what is no undo step (a header, a page setup).
-   */
-  const history = () => [
-    aiBulkUndoGate.pushed,
-    topUndoElement(runtime),
-    options.agentGuard?.count(),
-  ]
-  let own = history()
+  /** the history as the batch's own last write left it: another one, after a wait, is the person's */
+  const history = () => [aiBulkUndoGate.pushed, topUndoElement(runtime)]
+  let own: unknown[] = []
+  const mark = () => {
+    own = history()
+    options.agentGuard?.wrote()
+  }
+  // before the first write too: what comes while that one waits is not the agent's
+  mark()
   let edited = false
+  // what a part writes beside the grid has no other report than this
+  let part: object = {}
   try {
     // Structural and layout changes go through the same facade commands as
     // the ribbon, so BeforeCommandExecute gating and the edit journal apply.
@@ -221,7 +210,8 @@ async function applyChangePlanNow(
       notices,
       markApplied: () => {
         anyApplied = true
-        own = history()
+        setPendingEdits(journalSize(state.editJournal), JSON.stringify(part).slice(0, 200))
+        mark()
       },
       assertCurrent() {
         if (!options.agentGuard) return
@@ -238,9 +228,8 @@ async function applyChangePlanNow(
     }
     for (const op of plannedOps) {
       run.assertCurrent()
+      part = op
       await executeOp(op, run)
-      if (state.editJournal.said.length) setPendingEdits(journalSize(state.editJournal))
-      own = history()
     }
     // Streaming mode: formulas in this batch may reference file cells the
     // engine does not hold — load & pin them first so the formulas compute
@@ -271,6 +260,7 @@ async function applyChangePlanNow(
     }
     for (const change of plan.cellChanges) {
       run.assertCurrent()
+      part = change
       const sheet = sheetById(change.sheetId)
       const range = sheet.getRange(change.address)
       if (change.after.formula) range.setFormula(change.after.formula)
@@ -300,6 +290,7 @@ async function applyChangePlanNow(
     // (indent included — it lands as a pd patch in set-range-values).
     for (const formatChange of plan.formatChanges) {
       run.assertCurrent()
+      part = formatChange
       const range = sheetById(formatChange.sheetId).getRange(formatChange.range)
       applyFormatPatchToRange(range, formatChange.format)
       journalCellProtection(ctx, formatChange)
@@ -307,6 +298,7 @@ async function applyChangePlanNow(
     }
     for (const rename of plan.sheetRenames) {
       run.assertCurrent()
+      part = rename
       sheetById(rename.sheetId).setName(rename.after)
       run.markApplied()
     }
@@ -333,7 +325,7 @@ async function applyChangePlanNow(
       try {
         runtime.univer.__getInjector().get(IUniverInstanceService).focusUnit(workbook.getId())
         await runtime.univerAPI.undo()
-        if (state.editJournal.said.length) setPendingEdits(journalSize(state.editJournal))
+        options.agentGuard.wrote()
         if (!undoBatch.step()) return { ok: false, reason }
       } catch {
         // fall through: report the partial apply
