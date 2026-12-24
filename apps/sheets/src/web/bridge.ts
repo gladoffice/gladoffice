@@ -937,6 +937,7 @@ export async function createSheetsBridge(
     },
     // File › Document properties' Info (docs/spec/document-info.md, Editors)
     docInfo: {
+      chosen: () => chosenInfo,
       read: async (): Promise<DocInfo> => {
         if (chosenInfo) return chosenInfo
         // a .gladsheet's in full: roles, license, every language (docs/spec/gladsheet.md, Info)

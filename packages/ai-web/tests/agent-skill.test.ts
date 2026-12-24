@@ -106,7 +106,7 @@ describe('surface-backed agent skill', () => {
     expect(confirm.mock.calls[0]![1]).toBeNull()
   })
 
-  it('a run refused after the user typed reads again and goes on', async () => {
+  it('a run refused after the user typed is told what changed and goes on', async () => {
     let lines = ['one', 'two']
     const tool = (name: string) => ({ name, description: name, inputSchema: { type: 'object' } })
     const surface = createAgentSurface<string>({
@@ -116,7 +116,7 @@ describe('surface-backed agent skill', () => {
         { tool: tool('read'), effect: 'read' },
         { tool: tool('edit'), effect: 'edit' },
       ],
-      now: () => [lines],
+      now: () => ({ lines }),
       selection: () => null,
       summarize: () => '',
       document: () => lines.join('\n'),
@@ -143,8 +143,7 @@ describe('surface-backed agent skill', () => {
           if (results.length === 1) {
             lines = ['MINE', ...lines]
             call('edit', { line: 1 })
-          } else if (last.includes('Read the document again')) call('read')
-          else if (last.includes('MINE')) call('edit', { line: 2 })
+          } else if (last.includes('MINE')) call('edit', { line: 2 })
           else cb.onDelta('Done.')
           cb.onDone()
         })
@@ -166,7 +165,7 @@ describe('surface-backed agent skill', () => {
       loop.run('Write line two in capitals')
     })
     expect(done).toBeDefined()
-    expect(results).toHaveLength(4)
+    expect(results).toHaveLength(3)
     expect(results[1]).toContain('(stale)')
     expect(lines).toEqual(['MINE', 'one', 'TWO'])
   })

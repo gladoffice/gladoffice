@@ -18,6 +18,7 @@ import type {
 import {
   AgentSurfaceError,
   changedParts,
+  changedValues,
   createAgentSurface,
   type AgentSurfaceRun,
 } from '@gladoffice/platform/agent-surface'
@@ -315,7 +316,7 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
     current()
     const after = options.stores?.capture()
     if (after && (!stores || storesChanged({ before: stores, after }))) stores = after
-    return [body, stores, source] as const
+    return { body, stores, source, info: options.stores?.info?.() }
   }
   const follow = ({ transaction, appendedTransactions = [] }: EditorEvents['transaction']) => {
     for (const tr of [transaction, ...appendedTransactions])
@@ -551,7 +552,7 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
         choose(next: Parameters<NonNullable<AiDocExtras['info']>['choose']>[0]) {
           gate()
           if (!editable()) throw new AgentSurfaceError('forbidden', 'The document is read-only.')
-          live.info!.choose(next)
+          run.commit(() => live.info!.choose(next))
         },
       }
       const execution = await whileActive(
@@ -758,13 +759,14 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
     tools,
     editable,
     now: content,
-    changes([before, ...rest], [now, ...restNow]) {
-      if (rest.some((part, i) => part !== restNow[i])) return ''
-      const blocks = (now as ProseMirrorNode).children
-      return changedParts((before as ProseMirrorNode).children, blocks, (block) => {
-        const index = blocks.indexOf(block)
+    changes({ body: was, ...before }, { body: is, ...now }) {
+      if (before.source !== now.source) return null
+      const [old, blocks] = [was, is].map((doc) => (doc as ProseMirrorNode).children)
+      const describe = (block: ProseMirrorNode) => {
+        const index = blocks!.indexOf(block)
         return index < 0 ? block.textContent : serializeRangeToHtml(editor, index, index)
-      })
+      }
+      return `${changedParts(old!, blocks!, describe, 'block')}\n${changedValues(before, now)}`.trim()
     },
     selection: () => {
       const now = current()

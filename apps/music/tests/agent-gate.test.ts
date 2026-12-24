@@ -4,29 +4,33 @@ import { agentGateContract } from '../../../packages/platform/tests/agent-gate-c
 import { createMusicAgentSurface } from '../src/agent/surface'
 import { MusicController } from '../src/controller.svelte'
 
-agentGateContract(
-  'Music',
-  () => {
-    const controller = new MusicController(newScore('Song'))
-    const surface = createMusicAgentSurface(controller)
-    return {
-      surface,
-      person(n) {
-        controller.apply([{ op: 'setMeta', title: `Typed ${n}` }])
-        return `Typed ${n}`
-      },
-      content: () => scoreText(controller.doc),
-      edit: (n) => ({
-        name: 'music_apply',
-        input: { ops: [{ op: 'setMeta', description: `AI ${n}` }] },
-      }),
-      read: { name: 'music_read', input: {} },
-      idle: {
-        'the caret': () => controller.step(1),
-        'a check': () => surface.inspect({}),
-      },
-      dispose: () => surface.dispose(),
-    }
-  },
-  { names: true },
-)
+const ABC = 'X:1\nT:Imported\nM:4/4\nL:1/4\nK:C\nC D E F|\n'
+
+agentGateContract('Music', () => {
+  const controller = new MusicController(newScore('Song'))
+  const surface = createMusicAgentSurface(controller, undefined, async () => {
+    await new Promise((resolve) => setTimeout(resolve, 15))
+    return { ok: true, value: { name: 'song.abc', bytes: new TextEncoder().encode(ABC) } }
+  })
+  return {
+    surface,
+    person(n) {
+      controller.apply([{ op: 'setMeta', title: `Typed ${n}` }])
+      return `Typed ${n}`
+    },
+    kept: () => controller.doc.meta.title === 'Typed 1',
+    slow: { name: 'music_apply', input: { ops: [{ op: 'importScore', file: 'attachment:0' }] } },
+    attachmentIds: ['a1'],
+    content: () => scoreText(controller.doc),
+    edit: (n) => ({
+      name: 'music_apply',
+      input: { ops: [{ op: 'setMeta', description: `AI ${n}` }] },
+    }),
+    read: { name: 'music_read', input: {} },
+    idle: {
+      'the caret': () => controller.step(1),
+      'a check': () => surface.inspect({}),
+    },
+    dispose: () => surface.dispose(),
+  }
+})

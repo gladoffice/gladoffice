@@ -76,7 +76,7 @@ import { fitScriptFonts } from './script-fonts'
 import { imageTarget, locate, message, type OpContext, type ResolvedAudio } from './op-common'
 import { needsPictures } from './picture-ops'
 import { hostData } from './batch-host'
-import { changedPages, designContent } from './changes'
+import { designContent } from './changes'
 import { designCheck } from './design-check'
 import { attachedSound, giveLengths, inlineAttachments } from './attachments'
 import { sampleTextOf, wordsOf } from './sample-text'
@@ -535,7 +535,6 @@ export function createArtboardAgentSurface(
       ].join('\n'),
     editable: () => !store.masterView,
     now: () => designContent(store),
-    changes: ([, stamp]) => changedPages(store, stamp, describe),
     selection: () => {
       const page = store.page
       if (!page || store.masterView) return null
@@ -1173,7 +1172,8 @@ export function createArtboardAgentSurface(
             return refuse(`no template "${id}": use template_search`)
           const template = await loadTemplate(id)
           // one page (agent-editors.md, One template page); a Stop while it loads installs nothing
-          if (input.templatePage !== undefined && !store.masterView) endGestures(store)
+          if (input.templatePage !== undefined && !store.masterView)
+            commit(() => endGestures(store))
           const step = await pageStep(() => store.doc, template, input, store.pageIndex, fitted)
           if (run.signal.aborted) return stopped()
           if (store.masterView || step === null) throw masterViewOpen()

@@ -88,6 +88,8 @@ export async function solveGoalSeek(
   input: { readonly setCell: string; readonly toValue: number; readonly byCell: string },
   /** the sheet both cells are on; the active sheet when omitted (the dialog) */
   sheet?: UniverWorksheet,
+  /** an AI plan's: throws once the person edited the workbook during a recalculation */
+  run?: { assertCurrent(): void; markApplied(): void },
 ): Promise<GoalSeekResult> {
   const worksheet = sheet ?? runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()
   if (!worksheet) throw new Error(t('appNoActiveSheet'))
@@ -104,20 +106,25 @@ export async function solveGoalSeek(
   }
   const original = typeof originalRaw === 'number' ? originalRaw : 0
   const history = solverHistory(runtime)
-  const restore = (): Promise<void> =>
-    mutateAndAwaitRecalc(runtime, () => {
-      if (originalRaw == null) changingRange.setValue({ v: null })
-      else changingRange.setValue(original)
+  let guess: unknown
+  const write = async (value: Parameters<typeof changingRange.setValue>[0]): Promise<void> => {
+    await mutateAndAwaitRecalc(runtime, () => {
+      changingRange.setValue(value)
       history.track()
+      run?.markApplied()
     })
+    run?.assertCurrent()
+  }
+  /// Not over what the person typed there during a recalculation.
+  const restore = async (): Promise<void> => {
+    if (changingRange.getValue() === guess)
+      await write(originalRaw == null ? { v: null } : original)
+  }
 
   /// NaN when the formula errors for this guess (#DIV/0! mid-solve is
   /// normal); the secant guards treat it as a dead end, not a crash.
   const evaluate = async (x: number): Promise<number> => {
-    await mutateAndAwaitRecalc(runtime, () => {
-      changingRange.setValue(x)
-      history.track()
-    })
+    await write((guess = x))
     const value = targetRange.getValue()
     return typeof value === 'number' ? value : Number.NaN
   }

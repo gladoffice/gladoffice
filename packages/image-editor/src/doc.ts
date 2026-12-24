@@ -362,6 +362,7 @@ export class PictureDoc {
     }
     return {
       label: step.label,
+      layer: this.layer.name,
       ...(step.prefix ? { prefix: step.prefix } : {}),
       ...(step.noPixels ? { noPixels: true } : {}),
       bytes: step.bytes + (after && after !== before ? after.byteLength : 0),

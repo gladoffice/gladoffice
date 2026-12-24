@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 /** The op executor's context, per-batch scratch and options (op-executor.ts). */
+import type { IUndoRedoItem } from '@univerjs/core'
 import type { CellBounds } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import type { StructuralChange, ApplyOutcome } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import type { PivotActionContext } from '../pivot-actions'
@@ -64,8 +65,8 @@ export interface OpRun {
 }
 
 export interface ApplyPlanOptions {
-  /** Shared agent only: throws to stop the plan between operations (Stop). */
-  agentGuard?: { assertCurrent(): void }
+  /** Shared agent only: `assertCurrent` throws to stop the plan, `landed` takes its undo step. */
+  agentGuard?: { assertCurrent(): void; landed(step: IUndoRedoItem | null): void }
 
   /** Runs after the async prechecks and right before the first mutation; a
    * non-null outcome aborts with that outcome untouched. */

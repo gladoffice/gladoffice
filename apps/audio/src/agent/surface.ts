@@ -279,7 +279,10 @@ export function createAudioAgentSurface(
           ? { ...entry, destructive: (input) => deletedSeconds(controller, input) }
           : entry,
       ),
-    now: () => [controller.doc.tracks, controller.doc.labels, controller.doc.meta],
+    now() {
+      const { tracks, labels, meta } = controller.doc
+      return { tracks, labels, meta }
+    },
     selection: () => (controller.hasRange ? { ...controller.selection } : null),
     summarize: (selection) => {
       const track = controller.doc.tracks.find((t) => t.id === selection.track)

@@ -24,7 +24,7 @@ import {
 } from '@gladoffice/platform/agent-surface';
 import { documentStore } from '@/app/stores/documentStore';
 import { readFields } from '@/engine/pdfium/forms';
-import { historyStore } from '@/app/stores/historyStore';
+import { historyStore, type Snapshot } from '@/app/stores/historyStore';
 import { uiStore } from '@/app/stores/uiStore';
 import {
   DocumentOpCommittedError,
@@ -563,11 +563,20 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
     systemPrompt: () => SYSTEM_PROMPT,
     tools: (selection) => advertised(catalog(selection)),
     // the history's last step: the document also counts repairs the editor makes by itself
-    now: () => [
-      documentStore.getState().sourceGeneration,
-      historyStore.getState().past.at(-1),
-      unrecorded,
-    ],
+    now() {
+      const { sourceGeneration: doc, pageRevisions: pages } = documentStore.getState();
+      const { past } = historyStore.getState();
+      return { doc, step: past.at(-1), unrecorded, also: { pages, past } };
+    },
+    changes(before, now) {
+      const [was, is] = [before.also, now.also] as { pages: number[]; past: Snapshot[] }[];
+      const pages = is!.pages.flatMap((revision, i) => (revision === was!.pages[i] ? [] : i + 1));
+      if (before.doc !== now.doc || !pages.length) return null;
+      const steps = is!.past.slice(is!.past.lastIndexOf(before.step as Snapshot) + 1);
+      // an operation writes the whole file anew: which pages it meant, its name says at best
+      const where = pages.length < is!.pages.length ? `pages ${pages.join(', ')}` : 'all pages';
+      return `${steps.map(({ label }) => label).join(', ') || 'edit'}: ${where}`;
+    },
     // A selection comes from the PDF's own Ask AI capture, never the dock's inspect.
     selection: () => null,
     summarize: (selection) => {

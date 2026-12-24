@@ -15,7 +15,7 @@
  */
 import { beginUndoBatch } from './undo-batch'
 import { CellValueType, ICommandService } from '@univerjs/core'
-import type { ICellData, IRange, Nullable } from '@univerjs/core'
+import type { ICellData, IRange, IUndoRedoItem, Nullable } from '@univerjs/core'
 import { AddWorksheetMergeCommand, InsertSheetCommand } from '@univerjs/sheets'
 import type { WorkbookFile } from '../shared/desktop-api'
 import { t } from './i18n/locale'
@@ -34,6 +34,8 @@ interface MergeWorkbooksDeps {
   setMessage: (message: string) => void
   /** asked once every source is read, right before the workbook changes: a throw stops the merge */
   ready?: () => void
+  /** takes the merge's undo step */
+  landed?: (step: IUndoRedoItem | null) => void
 }
 
 /** Excel's sheet-name cap; the save path's sheetNameSchema enforces the same limit. */
@@ -309,6 +311,7 @@ async function mergeSourcesIntoCurrent(
       }
     } finally {
       undoBatch.settle()
+      deps.landed?.(undoBatch.step())
     }
     setMessage(t('appMergeWorkbooksDone', { sheets: importedSheets, files: sources.length }))
     return { importedSheets, files: sources.length, sheetNames }

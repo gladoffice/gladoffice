@@ -9,15 +9,25 @@ interface GateCall {
   name: string
   input: Record<string, unknown>
 }
-export interface GateDocument {
+interface GateDocument {
   surface: AgentSurface
-  /** One change by the person, on the editor's own way; the words it wrote. */
+  /** One change by the person, on the editor's own way; the words that name it to the AI. */
   person(n: number): string | Promise<string>
+  /** Whether the document still has what `person(1)` wrote. */
+  kept(): boolean
+  /** Changes of every other kind the person makes, wordless ones too; what names each to the AI. */
+  others?: Record<string, () => string | Promise<string>>
   /** What the document holds, to see that a refused edit changed nothing. */
   content(): unknown
   /** An edit by the AI that changes the document in any state of it. */
   edit(n: number): GateCall
+  /** An edit where `person` writes that waits (rows, a file, a picture) before it changes anything. */
+  slow?: GateCall
+  /** The editor takes no edit of the person's while `slow` runs, so it never has to stop one. */
+  holds?: true
   read: GateCall
+  /** Files the runs have, for `slow`. */
+  attachmentIds?: string[]
   /** What happens in an open document and is nobody's edit. */
   idle: Record<string, () => unknown>
   dispose?(): unknown
@@ -36,7 +46,7 @@ const numbers = (seed: number) => () => {
 export function agentGateContract(
   editor: string,
   open: () => GateDocument | Promise<GateDocument>,
-  { names, rounds = 200 }: { names: boolean; rounds?: number },
+  { rounds = 200 }: { rounds?: number } = {},
 ) {
   describe(`the gate of the AI's edits: ${editor}`, () => {
     let doc: GateDocument | undefined
@@ -47,6 +57,7 @@ export function agentGateContract(
     let runs = 0
     let calls = 0
     const start = async () => {
+      await doc?.dispose?.()
       doc = await open()
       const { surface } = doc
       let run = ''
@@ -58,7 +69,7 @@ export function agentGateContract(
           value(
             await surface.beginRun({
               runId: run,
-              attachmentIds: [],
+              attachmentIds: doc!.attachmentIds ?? [],
               ...(reader ? { reader, outside: true } : {}),
             }),
           )
@@ -88,10 +99,96 @@ export function agentGateContract(
       const refused = await t.call(t.edit(2), 4)
       expect(refused).toMatchObject({ ok: false, code: 'stale' })
       expect(await t.content()).toEqual(before)
-      if (names) expect(refused.ok ? '' : refused.message).toContain(words)
-      // what the refusal could not name is read first
-      else expect(done(await t.call(t.read, 5)).output).toContain('The document changed since')
-      expect(done(await t.call(t.edit(2), 6)).mutated).toBe(true)
+      expect(refused.ok ? '' : refused.message).toContain(words)
+      expect(done(await t.call(t.edit(2), 5)).mutated).toBe(true)
+    })
+
+    it('a change of any kind, out of sight of what the AI reads, is named by its place', async () => {
+      const t = await start()
+      await t.look()
+      await t.begin()
+      let turn = 0
+      let typed = 0
+      const others = { typing: () => t.person(++typed), ...t.others }
+      for (const [what, change] of Object.entries(others)) {
+        const words = await change()
+        const before = await t.content()
+        const refused = await t.call(t.edit(++turn), turn)
+        expect(refused, what).toMatchObject({ ok: false, code: 'stale' })
+        expect(refused.ok ? '' : refused.message, what).toContain(words)
+        expect(await t.content(), what).toEqual(before)
+        done(await t.call(t.edit(++turn), turn))
+        // a read of any part names it too
+        expect(done(await t.call(t.read, ++turn)).output, what).not.toContain('changed since')
+        await change()
+        expect(done(await t.call(t.read, ++turn)).output, what).toContain('changed since')
+        done(await t.call(t.edit(++turn), turn))
+      }
+    })
+
+    it('what the person does while an edit waits stays, is told, and outlives Undo of the run', async () => {
+      const wait = async (ticks: number) => {
+        for (let tick = 0; tick < Math.min(ticks, 12); tick++) await Promise.resolve()
+        if (ticks > 12) await new Promise((resolve) => setTimeout(resolve, ticks - 13))
+      }
+      let refused = 0
+      for (const ticks of [0, 1, 2, 4, 7, 12, 13, 14, 23, 43]) {
+        const t = await start()
+        const at = `typed after ${ticks}`
+        await t.look()
+        await t.begin()
+        const going = t.call(t.slow ?? t.edit(1), 1)
+        await wait(ticks)
+        const words = await t.person(1)
+        const reply = await going
+        expect(t.kept(), at).toBe(true)
+        const said = reply.ok ? reply.value.output : reply.message
+        if (!reply.ok || reply.value.isError) refused++
+        // told at once, or by the refusal of the next edit
+        if (!said.includes(words)) {
+          const next = await t.call(t.edit(2), 2)
+          expect(next, `${at}: ${said}`).toMatchObject({ ok: false, code: 'stale' })
+          expect(next.ok ? '' : next.message, at).toContain(words)
+          expect(t.kept(), at).toBe(true)
+        }
+        await t.end()
+        await t.undo()
+        expect(t.kept(), `${at}, then Undo`).toBe(true)
+      }
+      if (doc!.slow && !doc!.holds) expect(refused).toBeGreaterThan(0)
+    }, 120_000)
+
+    it('a new connection of an AI goes on where it was; another AI, and the dock, look for themselves', async () => {
+      const t = await start()
+      const edit = async (reader: string | undefined, n: number) => {
+        await t.begin(reader)
+        const reply = await t.call(t.edit(n))
+        await t.end()
+        return reply.ok ? 'done' : reply.message
+      }
+      await t.look('cli')
+      expect(await edit('cli', 1)).toBe('done')
+      expect(await edit('cli', 2)).toBe('done')
+      expect(await edit('other', 3)).toContain('You have not looked')
+      const words = await t.person(1)
+      await t.look()
+      await t.look('other')
+      expect(await edit('cli', 4)).toContain(words)
+      expect(await edit(undefined, 5)).toBe('done')
+      expect(await edit('other', 6)).toContain('changed since')
+    })
+
+    it('a look the person alone is shown is none of the AI', async () => {
+      const t = await start()
+      await t.look()
+      const words = await t.person(1)
+      value(await t.surface.inspect({ unseen: true }))
+      await t.begin()
+      const refused = await t.call(t.edit(1), 1)
+      expect(refused.ok ? '' : refused.message).toContain(words)
+      await t.person(2)
+      value(await t.surface.inspect({ unseen: true }))
+      expect(value(await t.surface.inspect({})).document).toContain('changed since')
     })
 
     it('a read and an edit written in one turn overwrite nothing', async () => {
@@ -161,8 +258,13 @@ export function agentGateContract(
           await t.person(round)
           version++
         } else if (pick < 0.4) {
-          done(await t.call(t.read, turn))
-          next[ai] = [version, turn]
+          const { output } = done(await t.call(t.read, turn))
+          if (output.includes('cannot be listed')) {
+            // more than the editor's history holds: the whole document is read again
+            await t.look(ai)
+            told[ai] = version
+            delete next[ai]
+          } else next[ai] = [version, turn]
         } else if (pick < 0.5) {
           await t.end()
           if (random() < 0.5) {

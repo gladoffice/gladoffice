@@ -77,7 +77,9 @@ contract.
 - **`client.token`.** Optional, 1 to 128 characters without control characters: the
   run token an agent host gave the AI panel's MCP server (`GLADOFFICE_LIVE_TOKEN`;
   docs/spec/ai-acp.md, The approval prompt). The CLI's live client sends it when that
-  variable is set. Only the page reads it; it is never shown or kept.
+  variable is set; else its one-shot commands send their client name, and the MCP server
+  none. Sessions with one token are one reader of the documents (agent-rpc.md, Places); it
+  allows nothing. Only the page reads it; it is never shown or stored.
 - **Reasons.** `bye`: `disconnect` (the user pressed Disconnect, or the client quits),
   `closed` (the socket client went away), `page-closed`, `unsupported-version`,
   `too-large`, `agent-ended` (the AI panel's agent whose run welcomed it ended;
@@ -349,7 +351,9 @@ the page is still loading`).
   `--app <kind|pid>` and `--page-id <id>`. They print the control's answer (with
   `--json`, the CLI's usual envelope with the answer under `detail`). Each invocation
   is one session named `gladoffice CLI` (asked once per page load) that ends with
-  `bye { reason: 'disconnect' }`, so each `live run` is its own AI run, undone with
+  `bye { reason: 'disconnect' }`; all send the same `client.token`, so a `live run` may edit
+  what a `live inspect` before it read ([agent-rpc.md](agent-rpc.md), Places). Each
+  `live run` is its own AI run, undone with
   `tab_undo_run` or the editor's Undo. A refused call exits 1 with the control's own code under
   `detail.app_code` (code `live_refused`); no endpoint, a declined `hello` or a lost
   connection is `live_unavailable` (exit 4, `detail.needs: "app"`). The MCP `live_*` tools

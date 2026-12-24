@@ -881,6 +881,7 @@ describe('audio agent', () => {
 
   it('deleting most of a track asks first, whatever sound the batch adds', async () => {
     const agent = (await open()).agent!
+    await agent.inspect({})
     await agent.beginRun({ runId: 'r1', attachmentIds: [] })
     const call = (ops: unknown[]) => ({
       runId: 'r1',

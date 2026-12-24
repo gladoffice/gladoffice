@@ -238,7 +238,9 @@ export interface WorkspaceControlHost {
  * conversation on Home, bound to no tab: only the tools marked `home`, with the dock's limits.
  */
 export type ControlCaller =
-  { caller: 'dock'; tabId: string } | { caller: 'home' } | { caller: 'bridge' }
+  | { caller: 'dock'; tabId: string }
+  | { caller: 'home' }
+  | { caller: 'bridge'; reader?: string | undefined }
 export interface ControlCallOptions {
   /**
    * Dock callers: ask the user before a destructive call (Allow once or Deny). A dock
@@ -339,7 +341,7 @@ export function createWorkspaceControl(
   const bridge = caller.caller === 'bridge'
   const own = caller.caller === 'dock' ? caller.tabId : undefined
   const home = caller.caller === 'home'
-  const reader = `control:${globalThis.crypto.randomUUID()}`
+  const reader = `control:${(bridge && caller.reader) || globalThis.crypto.randomUUID()}`
   const specs = TOOLS.filter((spec) =>
     bridge ? true : home ? spec.home === true : spec.bridgeOnly !== true,
   )

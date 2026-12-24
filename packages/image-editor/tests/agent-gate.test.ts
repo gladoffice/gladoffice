@@ -4,33 +4,43 @@ import { createPictureAgentSurface } from '../src/agent/surface'
 import { PictureDoc } from '../src/doc'
 import { solid } from './harness'
 
-agentGateContract(
-  'Image',
-  () => {
-    const doc = new PictureDoc(8, 6, solid(8, 6, [0, 0, 255, 255]))
-    const surface = createPictureAgentSurface({
-      doc: () => doc,
-      colors: () => ({ foreground: '#000000', background: '#ffffff' }),
-      readsPictures: () => false,
-      selectionChanged: () => {},
-      finishPending: () => {},
-      undo: () => doc.undo(),
-    })
-    return {
-      surface,
-      person(n) {
-        doc.edit('stepFill', (pixels) => pixels.data.fill(n % 256, 0, 4))
-        return `${n}`
-      },
-      content: () => [doc.layers.length, [...doc.layers[0]!.pixels.data.slice(0, 4)]],
-      edit: (n) => ({
-        name: 'image_apply',
-        input: { ops: [{ op: 'renameLayer', layer: 0, name: `AI ${n}` }] },
-      }),
-      read: { name: 'image_read', input: {} },
-      idle: { 'the active layer': () => void (doc.active = 0) },
-      dispose: () => surface.dispose(),
-    }
-  },
-  { names: false },
-)
+agentGateContract('Image', () => {
+  const doc = new PictureDoc(8, 6, solid(8, 6, [0, 0, 255, 255]))
+  // as in the app, the person's edit waits while a batch of the AI runs
+  let free = Promise.resolve()
+  let release = () => {}
+  const surface = createPictureAgentSurface({
+    busy: async (on) => {
+      if (on) free = new Promise((resolve) => (release = resolve))
+      else release()
+    },
+    doc: () => doc,
+    colors: () => ({ foreground: '#000000', background: '#ffffff' }),
+    readsPictures: () => false,
+    selectionChanged: () => {},
+    finishPending: () => {},
+    undo: () => doc.undo(),
+  })
+  return {
+    surface,
+    async person(n) {
+      await free
+      doc.edit('stepFill', (pixels) => pixels.data.fill(n % 256, 0, 4))
+      return `, layer "${doc.layer.name}"`
+    },
+    kept: () => doc.layers[0]!.pixels.data[0] === 1,
+    others: {
+      'a new layer': () => `, layer "${doc.addLayer(solid(8, 6, [0, 0, 0, 0]), 'Mine').name}"`,
+    },
+    slow: { name: 'image_apply', input: { ops: [{ op: 'gaussianBlur', layer: 0, radius: 1 }] } },
+    holds: true,
+    content: () => [doc.layers.length, [...doc.layers[0]!.pixels.data.slice(0, 4)]],
+    edit: (n) => ({
+      name: 'image_apply',
+      input: { ops: [{ op: 'renameLayer', layer: 0, name: `AI ${n}` }] },
+    }),
+    read: { name: 'image_read', input: {} },
+    idle: { 'the active layer': () => void (doc.active = 0) },
+    dispose: () => surface.dispose(),
+  }
+})

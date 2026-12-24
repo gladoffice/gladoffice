@@ -36,6 +36,7 @@ import {
   pinStreamedPrecedents,
   applyFormatPatchToRange,
   pushVisualUndo,
+  topUndoElement,
 } from './univer-sync'
 import type {
   PlannedOp,
@@ -253,6 +254,10 @@ async function applyChangePlanNow(
   if (stale) return stale
   const undoBatch = beginUndoBatch(runtime)
   let anyApplied = false
+  /** the history as the batch's own last write left it: another one, after a wait, is the person's */
+  const history = () => [aiBulkUndoGate.pushed, topUndoElement(runtime)]
+  let own = history()
+  let edited = false
   try {
     // Structural and layout changes go through the same facade commands as
     // the ribbon, so BeforeCommandExecute gating and the edit journal apply.
@@ -290,8 +295,14 @@ async function applyChangePlanNow(
       notices,
       markApplied: () => {
         anyApplied = true
+        own = history()
       },
-      assertCurrent: () => options.agentGuard?.assertCurrent(),
+      assertCurrent() {
+        if (!options.agentGuard) return
+        edited ||= history().some((part, index) => part !== own[index])
+        if (edited) throw new Error('The user edited the workbook while this change was waiting.')
+        options.agentGuard.assertCurrent()
+      },
       userFacing: options.userFacing ?? false,
     }
     // Checked for the whole batch BEFORE anything applies — a mid-loop
@@ -389,13 +400,14 @@ async function applyChangePlanNow(
     // and a budget-dropped batch must not advertise the ⌘Z rollback.
     undoBatch.settle()
     // An AI plan is all or nothing: undo the part that landed, so the model never
-    // works on a half-applied batch (docs/spec/sheets-agent.md, Edits and undo).
-    if (anyApplied && options.agentGuard && !aiBulkUndoGate.dropped && undoBatch.pushed()) {
+    // works on a half-applied batch (docs/spec/sheets-agent.md, Edits and undo); not over an
+    // edit of the person's, which joined the batch.
+    if (anyApplied && options.agentGuard && !edited && undoBatch.step()) {
       try {
         runtime.univer.__getInjector().get(IUniverInstanceService).focusUnit(workbook.getId())
         await runtime.univerAPI.undo()
         setPendingEdits(journalSize(state.editJournal))
-        if (!undoBatch.pushed()) return { ok: false, reason }
+        if (!undoBatch.step()) return { ok: false, reason }
       } catch {
         // fall through: report the partial apply
       }
@@ -405,6 +417,7 @@ async function applyChangePlanNow(
       : { ok: false, reason }
   } finally {
     undoBatch.settle()
+    if (!edited) options.agentGuard?.landed(undoBatch.step())
   }
 }
 

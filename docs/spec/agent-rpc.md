@@ -21,8 +21,13 @@ this editor yet" in the dock.
 
 ```ts
 interface AgentSurface {
-  // reader: which AI asks, where several share one document (Places)
-  inspect(request: { selectionId?: string; reader?: string }): Promise<Reply<AgentContext>>
+  // reader: which AI asks, where several share one document; unseen: the answer goes to no
+  // model (Places)
+  inspect(request: {
+    selectionId?: string
+    reader?: string
+    unseen?: boolean
+  }): Promise<Reply<AgentContext>>
   beginRun(request: {
     runId: string
     selectionId?: string
@@ -149,55 +154,72 @@ it last looked, and never hits another place because the person's change moved t
 in `createAgentSurface`, which every tool call passes, keeps this for every editor; no tool, op or
 number is named anywhere:
 
-- Every host gives **`now()`**: the document's content as identities (its tree, its stores, its
-  last history step) that differ after every change of the content. It stays the same for what is
-  nobody's edit: selection, scrolling, zoom, layout, spelling marks, autosave, recalculation and a
-  result that arrives late from an edit already made. The type requires it.
+- Every host gives **`now()`**: the document's content as named identities (its tree, its stores,
+  its Info, its last history step) that differ after every change of the content, a wordless one
+  too (an empty table row, a page break, a colour). It stays the same for what is nobody's edit:
+  selection, scrolling, zoom, layout, spelling marks, autosave, recalculation and a result that
+  arrives late from an edit already made. The type requires it.
 - A tool changes the document only inside **`run.commit(write)`**. The gate knows by it which
   changes are the AI's own; every other change is the person's, or another AI's. A tool that waits
-  while it writes calls `run.check()` again right before the change.
+  while it writes (rows that stream in, a file, a recalculation) calls `run.check()` again right
+  before the change. A write that waited and failed is not taken for the AI's own.
 - **An edit call is refused** (`stale`) when the content changed since its caller's last look, at
   its start and again in `run.commit`. Each caller is a reader of its own: the app's assistant, and
-  one per workspace control (each outside AI, a dock or Home acting on another tab). A caller that
-  has never looked reads first.
-- **The refusal says what changed**, from the host's optional `changes(before, now)`, up to 8,000
-  characters. Without it, or when it is longer, the refusal only says that the document changed.
-- **What counts as a look:** the context (`inspect`), any answer of a read tool, an own edit, and a
-  refusal that printed the whole change. An answer counts from the model's next turn on (`turn` in
-  the call): calls written in one turn were written before its answers. An outside AI's calls carry
-  no turn, so a call counts what its caller had been answered when it arrived, and a refusal is no
-  look for it: it reads again. A read after a change says what changed as well, so a read of
-  another part, or a cut one, hides nothing.
-- **The end.** A refusal counts when the person changed something since the refusal before it; an
-  edit that goes through starts the count again. The third says that the user is still editing and
-  asks the model to stop. After it, a read opens the gate as before.
-- Undo run is the caller's own change. The dock's `inspect` during its run shows the model nothing,
-  and neither does a call the app makes itself (`turn: 'app'`, the design review), whose answer names
-  no change. A call that will be refused is not asked about (`assess` answers null).
+  one per workspace control (each outside AI, a dock or Home acting on another tab). Connections of
+  an outside client that send the same `token` in their `hello` are one reader: the commands
+  `gladoffice live inspect` and `live run` are a connection each. A caller that has never looked
+  reads first.
+- **The answer names the change.** The host's `changes(before, now)` gives every place that changed
+  (sheet and range, page, block, layer, track, line), with a short text where there is one, from
+  what it knows already: its immutable tree, its history steps, its revisions. A refusal and a read
+  begin with it. Above 5,000 characters the places come without their words. When it is still
+  longer than 12,000 characters, or the host cannot say (another file, a step the history has
+  forgotten), the notice says so and asks for a look at the whole document.
+- **What counts as a look:** only what a model is shown. The context (`inspect`) always does; an
+  answer of a read tool, or a refusal, only when nothing changed or the change was named in it, so
+  a read of another part hides nothing. After a read whose notice could not name it, only a
+  look at the whole document counts, even when the person takes the change back.
+  `inspect({ unseen: true })` is the interface's own (the dock's context, Ask AI on a selection)
+  and is nobody's look. An own edit counts too. An answer counts from the model's next turn on
+  (`turn` in the call): calls written in one turn were written before its answers. An outside AI's
+  calls carry no turn, so a call counts what its caller had been answered when it arrived, and a
+  refusal is no look for it: it reads again.
+- **The end.** A refusal counts when the person changed something since the refusal before it, or
+  when the change could not be named; an edit that goes through starts the count again. The third
+  says that the user is still editing and asks the model to stop. After it, a read opens the gate as
+  before.
+- Undo run is the caller's own change, and never takes back what the person did. A call the app
+  makes itself (`turn: 'app'`, the design review) shows the model nothing, and its answer names no
+  change. A call that will be refused is not asked about (`assess` answers null).
 
-| Editor      | `now()`                                                       | Names the change       |
-| ----------- | ------------------------------------------------------------- | ---------------------- |
-| Code & Text | the text                                                      | the changed lines      |
-| Artboard    | the stamp of the last edit                                    | the changed pages      |
-| Docs        | the body without layout-only updates, and the document stores | the changed blocks     |
-| Music       | the score                                                     | the changed text lines |
-| Sheets      | the last undo step                                            | no                     |
-| PDF         | the last history step, and text typed in edit mode            | no                     |
-| Audio       | tracks, labels and tags                                       | no                     |
-| SVG         | the drawing                                                   | no                     |
-| Image       | the last history step                                         | no                     |
-| 3D          | the last step                                                 | no                     |
-| Viewers     | never changes                                                 | no                     |
+| Editor      | `now()`                                                             | Names the change by                                     |
+| ----------- | ------------------------------------------------------------------- | ------------------------------------------------------- |
+| Code & Text | the text                                                            | the changed lines (a diff)                              |
+| Artboard    | the document opened, the stamp of the last edit                     | page, element, field and its value                      |
+| Docs        | the body without layout-only updates, the document stores, the Info | block with its HTML; store or Info field and its value  |
+| Music       | the score                                                           | the changed text lines                                  |
+| Sheets      | the workbook, the last undo step, the Info                          | sheet, ranges, the kind of change, a range's first text |
+| PDF         | the file, the last history step, text typed in edit mode            | the step's name and the pages it wrote                  |
+| Audio       | tracks, labels and tags                                             | track, clip or label, field and its value               |
+| SVG         | the drawing                                                         | node, field and its value                               |
+| Image       | the picture, the last history step                                  | the step's name and layer                               |
+| 3D          | the scene, the last step                                            | the nodes' ids                                          |
+| Viewers     | never changes                                                       | nothing                                                 |
 
-The document's Info (title, author) is not part of `now()` in Docs and Sheets, nor are a sheet's
-page setup, theme and protection: they are no undo step there.
+A sheet's page setup, theme and protection are not part of `now()`: they are no undo step there.
+Sheets, Image and 3D name the steps their history still holds (20 in Sheets).
 
 Acceptance: every editor runs one contract on its own surface
 (`packages/platform/tests/agent-gate-contract.ts`): `an edit after the person changed something is
-refused once, then goes through`, `a read and an edit written in one turn overwrite nothing`,
-`what is nobody's edit refuses nothing`, `an untouched document refuses none of 200 calls`, `the
-person, two AIs and Undo: an edit goes through only when its AI was told of every change`. An editor
-without it fails `apps/web/tests/agent-gate-registry.test.ts`.
+refused once, then goes through`, `a change of any kind, out of sight of what the AI reads, is named
+by its place`, `what the person does while an edit waits stays, is told, and outlives Undo of the
+run`, `a new connection of an AI goes on where it was; another AI, and the dock, look for
+themselves`, `a look the person alone is shown is none of the AI`, `a read and an edit written in one
+turn overwrite nothing`, `what is nobody's edit refuses nothing`, `an untouched document refuses none
+of 200 calls`, `the person, two AIs and Undo: an edit goes through only when its AI was told of every
+change`. An editor without it fails `apps/web/tests/agent-gate-registry.test.ts`. In the browser:
+`the real CLI works in the page through the real relay and the extension` (`live inspect`, then
+`live run`).
 
 ## RPC
 

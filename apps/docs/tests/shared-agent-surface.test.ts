@@ -164,7 +164,7 @@ describe('Docs shared agent surface', () => {
       )
     const refused = await over(1, '<p>Overwrites the wrong block.</p>', 3)
     expect(refused).toMatchObject({ ok: false, code: 'stale' })
-    expect(!refused.ok && refused.message).toContain('+ 0: <p>Typed by the user.</p>')
+    expect(!refused.ok && refused.message).toContain('+ block 0: <p>Typed by the user.</p>')
     expect(f.text(1)).toBe('AI first.')
     // written before the refusal was read: it knows no more than the first
     expect(await over(1, '<p>Overwrites it too.</p>', 3)).toMatchObject({ code: 'stale' })

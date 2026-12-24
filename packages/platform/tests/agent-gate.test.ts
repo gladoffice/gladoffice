@@ -1,9 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // The one gate every tool call takes (docs/spec/agent-rpc.md, Places), on a text of lines.
 import { describe, expect, it, vi } from 'vitest'
-import { changedParts, createAgentSurface } from '../src/agent-surface'
+import { changedParts, changedSteps, changedValues, createAgentSurface } from '../src/agent-surface'
 import type { AgentToolCapability } from '../src/agent'
 
+const spliced = <T>(all: readonly T[], at: number, count: number, ...put: T[]): readonly T[] => [
+  ...all.slice(0, at),
+  ...put,
+  ...all.slice(at + count),
+]
 const numbered = (lines: readonly string[]) => lines.map((line, i) => `${i + 1}: ${line}`)
 
 /** Lines a person types in and AIs write by number; `slow` waits until `release`. */
@@ -25,10 +30,9 @@ function text(options: { names?: boolean; swallows?: boolean } = {}) {
     domain: 'text',
     systemPrompt: () => '',
     tools: () => [tool('read', 'read'), tool('set', 'edit'), tool('none', 'edit')],
-    now: () => [st.lines],
-    ...(options.names === false
-      ? {}
-      : { changes: (_before, [lines]) => numbered(lines as string[]).join('\n') }),
+    now: () => ({ lines: st.lines }),
+    changes: (_before, { lines }) =>
+      options.names === false ? null : numbered(lines as string[]).join('\n'),
     selection: () => st.selected,
     summarize: (s) => s,
     document: () => numbered(st.lines).join('\n'),
@@ -46,7 +50,7 @@ function text(options: { names?: boolean; swallows?: boolean } = {}) {
       }
       const write = () => {
         const before = st.lines
-        st.lines = before.with(Number(input.line) - 1, String(input.text))
+        st.lines = spliced(before, Number(input.line) - 1, 1, String(input.text))
         wrote.set(run.id, { before, after: st.lines })
       }
       try {
@@ -80,7 +84,7 @@ function text(options: { names?: boolean; swallows?: boolean } = {}) {
     })
     return reply.ok ? reply.value.output : `${reply.code}: ${reply.message}`
   }
-  const type = (at: number, word: string) => (st.lines = st.lines.toSpliced(at, 0, word))
+  const type = (at: number, word: string) => (st.lines = spliced(st.lines, at, 0, word))
   const release = async () => {
     await vi.waitFor(() => expect(waiting).not.toHaveLength(0))
     waiting.splice(0).forEach((go) => go())
@@ -131,24 +135,30 @@ describe('the gate of a tool call', () => {
     expect(await t.call('r', 'set', t.set(2, 'y'), 3)).toContain('Fit your edit')
   })
 
-  it('without words for the change only a read opens the gate', async () => {
+  it('a change nobody can name opens the gate only for a look at the whole document', async () => {
     const t = await own({ names: false })
+    const before = t.st.lines
     t.type(0, 'typed')
-    expect(await t.call('r', 'set', t.set(1, 'x'), 1)).toContain('Read the document again')
-    expect(await t.call('r', 'set', t.set(1, 'x'), 2)).toMatch(/^stale/)
-    expect(await t.call('r', 'read', { bad: true }, 3)).toBe('no such line')
+    const refused = await t.call('r', 'set', t.set(1, 'x'), 1)
+    expect(refused).toContain('look at the whole document again (tab_inspect)')
+    expect(await t.call('r', 'read', { lines: [2, 3] }, 2)).toContain('cannot be listed')
+    expect(await t.call('r', 'set', t.set(1, 'x'), 3)).toMatch(/^stale/)
+    // taken back: the look before it is right again, what the read showed is not
+    t.st.lines = before
     expect(await t.call('r', 'set', t.set(1, 'x'), 4)).toMatch(/^stale/)
-    await t.call('r', 'read', {}, 5)
-    expect(await t.call('r', 'set', t.set(1, 'x'), 6)).toBe('done')
+    const context = await t.surface.inspect({})
+    expect(context.ok && context.value.document).toMatch(/edited it\.\n\n1: one/)
+    expect(await t.call('r', 'set', t.set(1, 'x'), 5)).toBe('done')
   })
 
-  it('a change longer than a refusal prints is not taken as read', async () => {
+  it('a change longer than an answer prints is not taken as told', async () => {
     const t = await own()
-    t.type(0, 'w'.repeat(9000))
+    t.type(0, 'w'.repeat(13_000))
     const refused = await t.call('r', 'set', t.set(1, 'x'), 1)
-    expect(refused).toContain('Read the document again')
+    expect(refused).toContain('look at the whole document again')
     expect(refused.length).toBeLessThan(500)
-    expect(await t.call('r', 'set', t.set(1, 'x'), 2)).toMatch(/^stale/)
+    expect(await t.call('r', 'read', { lines: [2, 3] }, 2)).toContain('cannot be listed')
+    expect(await t.call('r', 'set', t.set(1, 'x'), 3)).toMatch(/^stale/)
   })
 
   it('a read of another part, and the context, say what changed too', async () => {
@@ -272,14 +282,24 @@ describe('the gate of a tool call', () => {
   })
 
   it('refusals of an unchanged document do not count, and an edit starts the count again', async () => {
-    const t = await own({ names: false })
+    const t = await own()
     for (let round = 0; round < 3; round++) {
       t.type(0, 'typed')
-      for (let turn = 1; turn < 5; turn++)
-        expect(await t.call('r', 'set', t.set(1, 'x'), turn)).not.toContain('Stop here')
-      await t.call('r', 'read', {}, 5)
-      expect(await t.call('r', 'set', t.set(1, 'x'), 6)).toBe('done')
+      // without a turn a refusal is no look
+      for (let call = 1; call < 5; call++)
+        expect(await t.call('r', 'set', t.set(1, 'x'))).toMatch(/^stale: The document changed/)
+      await t.call('r', 'read')
+      expect(await t.call('r', 'set', t.set(1, 'x'))).toBe('done')
     }
+  })
+
+  it('a model that does not look at the whole document is stopped, not refused for ever', async () => {
+    const t = await own({ names: false })
+    t.type(0, 'typed')
+    const refusals: string[] = []
+    for (let turn = 1; turn <= 3; turn++)
+      refusals.push(await t.call('r', 'set', t.set(1, 'x'), turn))
+    expect(refusals.map((words) => words.includes('Stop here'))).toEqual([false, false, true])
   })
 
   it("Undo run is the caller's own change, and shows none of the person's", async () => {
@@ -298,11 +318,12 @@ describe('the gate of a tool call', () => {
     expect(await t.call('r3', 'set', t.set(1, 'x'))).toMatch(/^stale/)
   })
 
-  it('the dock looking for itself during its run shows the model nothing', async () => {
+  it('what only the interface is shown is no look of the model', async () => {
     const t = await own()
     t.type(0, 'typed')
-    await t.surface.inspect({})
-    expect(await t.call('r', 'set', t.set(1, 'x'))).toMatch(/^stale/)
+    const context = await t.surface.inspect({ unseen: true })
+    expect(context.ok && context.value.document).toMatch(/^1: typed/)
+    expect(await t.call('r', 'set', t.set(1, 'x'))).toMatch(/^stale: [^]*1: typed/)
   })
 
   it("the app's own call in a run shows the model nothing, and its answer is as the tool gave it", async () => {
@@ -347,20 +368,67 @@ it('changedParts names what went and came, and lists moved or repeated parts who
       .split('\n')
       .slice(1)
   expect(words('abcd', 'abcd')).toEqual([])
-  expect(words('abcd', 'aXcYd')).toEqual(['- 1: b', '+ 1: X', '+ 3: Y'])
-  expect(words('abcd', 'acbd')).toEqual(['- 1: b', '- 2: c', '+ 1: c', '+ 2: b'])
-  expect(words('abbc', 'abc')).toEqual(['- 2: b'])
-  expect(words('xabab', 'yab')).toEqual(['- 0: x', '- 1: a', '- 2: b', '+ 0: y'])
-  // too much to print is not described to its end
+  expect(words('abcd', 'aXcYd')).toEqual(['- line 1: b', '+ line 1: X', '+ line 3: Y'])
+  expect(words('abcd', 'acbd')).toEqual([
+    '- line 1: b',
+    '- line 2: c',
+    '+ line 1: c',
+    '+ line 2: b',
+  ])
+  expect(words('abbc', 'abc')).toEqual(['- line 2: b'])
+  expect(words('xabab', 'yab')).toEqual([
+    '- line 0: x',
+    '- line 1: a',
+    '- line 2: b',
+    '+ line 0: y',
+  ])
+  // too much to print is named to its end, and not described
   const long = vi.fn(() => 'x'.repeat(5000))
-  expect(
-    changedParts(
-      [],
-      Array.from({ length: 300 }, (_, i) => i),
-      long,
-    ).length,
-  ).toBeGreaterThan(8000)
-  expect(long).toHaveBeenCalledTimes(2)
+  const many = changedParts(
+    [],
+    Array.from({ length: 300 }, (_, i) => i),
+    long,
+    'block',
+  )
+  expect(many).toMatch(/\+ block 299$/)
+  expect(many.length).toBeLessThan(12_000)
+  expect(long).toHaveBeenCalledTimes(1)
+})
+
+it('changedValues names the path of all that differs, with its value now', () => {
+  const box = (id: string, x: number) => ({ id, x, pixels: new Uint8Array([x]) })
+  const kept = box('b1', 1)
+  const before = { pages: [{ id: 'p1', boxes: [kept, box('b2', 2)] }], notes: new Map([['n', 1]]) }
+  const now = { pages: [{ id: 'p1', boxes: [kept] }], notes: new Map([['n', 2]]), title: 'Mine' }
+  expect(changedValues(before, now).split('\n')).toEqual([
+    '/pages/0 (p1)/boxes/1 (b2): removed',
+    '/notes/n: 2',
+    '/title: "Mine"',
+    '',
+  ])
+  expect(changedValues(now, now)).toBe('')
+  expect(changedValues(null, { title: 'x'.repeat(900), data: new Uint8Array(9) }, 'Info')).toMatch(
+    /^Info: \{"title":"x{190}\n$/,
+  )
+  // a list with too many changes is named as a whole
+  const rows = (n: number) => ({ rows: Array.from({ length: 2000 }, (_, i) => i + n), other: n })
+  expect(changedValues(rows(0), rows(1))).toBe('/rows: in many places\n/other: 1\n')
+})
+
+it('changedSteps names each step that went or came, and nothing once the history forgot', () => {
+  const [a, b, c, d] = ['a', 'b', 'c', 'd'].map((name) => ({ name }))
+  const doc = {}
+  const words = (before: unknown[], now: unknown[], other: object = doc) =>
+    changedSteps(
+      { doc, also: before },
+      { doc: other, also: now },
+      ({ name }: { name: string }) => name,
+    )
+  expect(words([0], [0, a, b])).toBe('a\nb\n')
+  expect(words([0, a, b], [0, a, c])).toBe('b\nc\n')
+  expect(words([0, a, b], [1, b, c, d])).toBe('c\nd\n')
+  expect(words([0, a, b], [2, c, d])).toBeNull()
+  expect(words([0, a], [0, a, b], {})).toBeNull()
 })
 
 it('nothing the person did is lost without having been told, in random order', async () => {
@@ -381,9 +449,9 @@ it('nothing the person did is lost without having been told, in random order', a
       const at = rnd(lines.length)
       const what = rnd(5)
       if (what < 2) t.type(at, `p${++word}`)
-      else if (what === 2 && lines.length > 1) t.st.lines = lines.toSpliced(at, 1)
+      else if (what === 2 && lines.length > 1) t.st.lines = spliced(lines, at, 1)
       else if (what === 3)
-        t.st.lines = lines.toSpliced(at, 1).toSpliced(rnd(lines.length), 0, lines[at]!)
+        t.st.lines = spliced(spliced(lines, at, 1), rnd(lines.length), 0, lines[at]!)
       else if (past.length) t.st.lines = past.splice(rnd(past.length), 1)[0]!
       past.push(lines)
     }
@@ -392,6 +460,12 @@ it('nothing the person did is lost without having been told, in random order', a
     for (let step = 0; step < 6; step++) {
       const reader = rnd(2) ? 'A' : 'B'
       const runId = `${reader}${step}`
+      const look = async () => {
+        await t.surface.inspect({ reader })
+        minds[reader] = t.st.lines
+      }
+      // the app's own run begins with a look
+      if (reader === 'A' && rnd(2)) await look()
       await t.surface.beginRun({ runId, attachmentIds: [], reader })
       for (let turn = 1; turn < 5; turn++) {
         // every call of a turn is written before the first of its answers; B is an outside AI,
@@ -416,7 +490,7 @@ it('nothing the person did is lost without having been told, in random order', a
           if (answer === 'done') {
             written++
             expect(t.wrote.get(runId)!.before[line - 1]).toBe(mind[line - 1])
-            const known = (lines: Mind) => lines.with(line - 1, own)
+            const known = (lines: Mind) => spliced(lines, line - 1, 1, own)
             mind = known(mind)
             next = next.length >= line ? known(next) : next
           } else {
@@ -426,6 +500,7 @@ it('nothing the person did is lost without having been told, in random order', a
           }
         }
         minds[reader] = next
+        if (reader === 'B' && rnd(4) === 0) await look()
       }
       await t.surface.endRun({ runId })
       if (rnd(4) === 0) {
