@@ -2,7 +2,6 @@
 // Modified by GladOffice.
 /** Edits and the save request sent over the bridge (desktop-api.ts). */
 import { z } from 'zod'
-import { MAX_SAVE_EDITS } from '../ipc-channels'
 import { ADDABLE_SHAPE_TYPES } from '@gladoffice/xlsx-gateway/shared/shape-types'
 import { PIVOT_AGGREGATIONS } from '@gladoffice/xlsx-gateway/domain/pivot-value-modes'
 import { savedShowDataAs } from '@gladoffice/xlsx-gateway/glad/pivot-show-as'
@@ -30,7 +29,7 @@ export const workbookCellEditSchema = z
     formula: z.string().min(1).max(8_192).optional(),
     style: workbookStyleEditSchema.optional(),
     /// Per-run styling for a rich-text value; `value` holds the joined text.
-    rich: z.array(richRunSchema).max(1_000).optional(),
+    rich: z.array(richRunSchema).optional(),
     /// Clear Formats / Clear All: reset the cell to the default style before
     /// applying any `style` delta.
     styleReset: z.boolean().optional(),
@@ -57,6 +56,8 @@ export const workbookBulkConstantFillSchema = z
     message: 'Invalid bulk constant-fill range.',
   })
 
+const inOrder = (span: { start: number; end: number }) => span.end >= span.start
+
 /// One structural operation, in the coordinate space produced by all
 /// preceding operations (they replay in order at save time).
 export const workbookStructuralOpSchema = z.union([
@@ -65,7 +66,7 @@ export const workbookStructuralOpSchema = z.union([
       sheetId: z.string().min(1),
       kind: z.enum(['insert-rows', 'remove-rows', 'insert-cols', 'remove-cols']),
       index: z.number().int().nonnegative().max(1_048_575),
-      count: z.number().int().positive().max(10_000),
+      count: z.number().int().positive(),
     })
     .strict(),
   z
@@ -73,7 +74,7 @@ export const workbookStructuralOpSchema = z.union([
       sheetId: z.string().min(1),
       kind: z.literal('move-rows'),
       index: z.number().int().nonnegative().max(1_048_575),
-      count: z.number().int().positive().max(10_000),
+      count: z.number().int().positive(),
       /// Pre-move insertion row; must lie outside the moved block.
       before: z.number().int().nonnegative().max(1_048_576),
     })
@@ -104,12 +105,10 @@ export const workbookStructuralOpSchema = z.union([
       end: z.number().int().nonnegative().max(1_048_575),
       /// File units: points for rows (Excel max 409.5), character width for
       /// columns (max 255). null resets to the sheet default.
-      size: z.union([z.number().positive().max(500), z.null()]),
+      size: z.union([z.number().positive().max(409.5), z.null()]),
     })
     .strict()
-    .refine((op) => op.end >= op.start && op.end - op.start < 100_000, {
-      message: 'Invalid axis span.',
-    }),
+    .refine(inOrder, 'Invalid axis span.'),
   z
     .object({
       sheetId: z.string().min(1),
@@ -121,9 +120,7 @@ export const workbookStructuralOpSchema = z.union([
       style: workbookStyleEditSchema,
     })
     .strict()
-    .refine((op) => op.end >= op.start && op.end - op.start < 100_000, {
-      message: 'Invalid axis span.',
-    }),
+    .refine(inOrder, 'Invalid axis span.'),
   z
     .object({
       sheetId: z.string().min(1),
@@ -133,9 +130,7 @@ export const workbookStructuralOpSchema = z.union([
       hidden: z.boolean(),
     })
     .strict()
-    .refine((op) => op.end >= op.start && op.end - op.start < 100_000, {
-      message: 'Invalid axis span.',
-    }),
+    .refine(inOrder, 'Invalid axis span.'),
   z
     .object({
       sheetId: z.string().min(1),
@@ -148,9 +143,7 @@ export const workbookStructuralOpSchema = z.union([
       collapsed: z.boolean().optional(),
     })
     .strict()
-    .refine((op) => op.end >= op.start && op.end - op.start < 100_000, {
-      message: 'Invalid axis span.',
-    }),
+    .refine(inOrder, 'Invalid axis span.'),
 ])
 
 /// Declarative conditional-formatting snapshot for one sheet: the FULL rule
@@ -160,17 +153,15 @@ export const workbookStructuralOpSchema = z.union([
 export const workbookCfStateSchema = z
   .object({
     sheetId: z.string().min(1),
-    rules: z
-      .array(
-        z
-          .object({
-            ranges: z.array(cellAreaSchema).min(1).max(100),
-            stopIfTrue: z.boolean(),
-            rule: z.record(z.string(), z.unknown()),
-          })
-          .strict(),
-      )
-      .max(500),
+    rules: z.array(
+      z
+        .object({
+          ranges: z.array(cellAreaSchema).min(1),
+          stopIfTrue: z.boolean(),
+          rule: z.record(z.string(), z.unknown()),
+        })
+        .strict(),
+    ),
   })
   .strict()
 
@@ -180,16 +171,14 @@ export const workbookCfStateSchema = z
 export const workbookDvStateSchema = z
   .object({
     sheetId: z.string().min(1),
-    rules: z
-      .array(
-        z
-          .object({
-            ranges: z.array(cellAreaSchema).min(1).max(100),
-            rule: z.record(z.string(), z.unknown()),
-          })
-          .strict(),
-      )
-      .max(500),
+    rules: z.array(
+      z
+        .object({
+          ranges: z.array(cellAreaSchema).min(1),
+          rule: z.record(z.string(), z.unknown()),
+        })
+        .strict(),
+    ),
   })
   .strict()
 
@@ -225,7 +214,7 @@ const workbookPageSetupStateSchema = z
     zoomScale: z.number().int().min(10).max(400).optional(),
     showFormulas: z.boolean().optional(),
     showHeadings: z.boolean().optional(),
-    printArea: z.union([z.string().min(1).max(255), z.null()]).optional(),
+    printArea: z.union([z.string().min(1).max(8_192), z.null()]).optional(),
     printTitles: z.union([z.string().regex(/^\d{1,7}:\d{1,7}$/), z.null()]).optional(),
     /// Frozen pane counts; both present together, 0/0 removes the pane.
     frozenRows: z.number().int().min(0).max(1_048_575).optional(),
@@ -267,11 +256,11 @@ export const workbookFilterStateSchema = z
     filter: z
       .object({
         range: cellAreaSchema,
-        columns: z.array(filterColumnStateSchema).max(1_000),
+        columns: z.array(filterColumnStateSchema),
       })
       .strict()
       .nullable(),
-    hiddenRows: z.array(z.number().int().nonnegative().max(1_048_575)).max(100_000),
+    hiddenRows: z.array(z.number().int().nonnegative().max(1_048_575)),
     visibilityRange: cellAreaSchema,
   })
   .strict()
@@ -424,18 +413,16 @@ export const workbookVisualAddSchema = z
 export const workbookNoteStateSchema = z
   .object({
     sheetId: z.string().min(1),
-    notes: z
-      .array(
-        z
-          .object({
-            row: z.number().int().nonnegative().max(1_048_575),
-            column: z.number().int().nonnegative().max(16_383),
-            author: z.string().max(255),
-            text: z.string().max(32_767),
-          })
-          .strict(),
-      )
-      .max(1_000),
+    notes: z.array(
+      z
+        .object({
+          row: z.number().int().nonnegative().max(1_048_575),
+          column: z.number().int().nonnegative().max(16_383),
+          author: z.string().max(255),
+          text: z.string().max(32_767),
+        })
+        .strict(),
+    ),
   })
   .strict()
 
@@ -484,16 +471,16 @@ export const workbookPivotAddSchema = z
     pageFieldIndices: z.array(z.number().int().nonnegative()).max(4).optional(),
     /// Their member lists (parallel), and the selected member per field (null = all).
     pageLevelItems: z
-      .array(z.array(z.string().max(255)).max(10_000))
+      .array(z.array(z.string().max(255)))
       .max(4)
       .optional(),
     pageItems: z.array(z.number().int().nonnegative().nullable()).max(4).optional(),
     /// Distinct row/column item captions in baked (first-appearance) order.
-    rowItems: z.array(z.string().max(255)).min(1).max(10_000),
+    rowItems: z.array(z.string().max(255)).min(1),
     /// Deduplicated member lists per row level (required for multi-level rows;
     /// omissible for single level = [rowItems]).
     rowLevelItems: z
-      .array(z.array(z.string().max(255)).max(10_000))
+      .array(z.array(z.string().max(255)))
       .max(8)
       .optional(),
     /// Row-by-row layout of the output data rows (required for multi-level rows):
@@ -508,7 +495,6 @@ export const workbookPivotAddSchema = z
           })
           .strict(),
       )
-      .max(20_000)
       .optional(),
     columnItems: z.array(z.string().max(255)).max(1_000).optional(),
     /// Multi-level columns: column dimension field indices (outer → inner). Takes
@@ -566,7 +552,7 @@ export const workbookPivotAddSchema = z
       .optional(),
     /// Filter-hidden member indices per row/column level (matching level items
     /// order).
-    rowHiddenItems: z.array(z.array(z.number().int().nonnegative()).max(10_000)).max(8).optional(),
+    rowHiddenItems: z.array(z.array(z.number().int().nonnegative())).max(8).optional(),
     colHiddenItems: z.array(z.array(z.number().int().nonnegative()).max(1_000)).max(8).optional(),
     /// Grouping rules for dimension fields (dates by year/quarter/month, numbers by
     /// fixed-step intervals).
@@ -606,7 +592,7 @@ export const workbookPivotAddSchema = z
             /// Its base field (an index into fieldNames, on rows or columns) and base item
             /// (an index into that field's member list), for the modes that have them.
             baseFieldIndex: z.number().int().nonnegative().max(199).optional(),
-            baseItemIndex: z.number().int().nonnegative().max(9_999).optional(),
+            baseItemIndex: z.number().int().nonnegative().optional(),
             /// Custom data-field caption; absent = "Sum of <field>".
             name: z.string().min(1).max(255).optional(),
             /// Calculated field: formula (referencing source field names) plus the new
@@ -621,6 +607,8 @@ export const workbookPivotAddSchema = z
   })
   .strict()
 
+/// Holds the shapes and Excel's own limits, no counts: it is the app's own data for its own
+/// worker, and a count refused here would leave the person unable to save (spreadsheet.md, Limits).
 export const workbookSaveRequestSchema = z
   .object({
     sessionId: z.string().uuid(),
@@ -628,25 +616,25 @@ export const workbookSaveRequestSchema = z
     /// The first phase of a two-phase save: open its output as a session of its
     /// own, so the second phase can apply to it.
     reopen: z.boolean().optional(),
-    edits: z.array(workbookCellEditSchema).max(MAX_SAVE_EDITS),
-    bulkConstantFills: z.array(workbookBulkConstantFillSchema).max(1_000).optional(),
-    structuralOps: z.array(workbookStructuralOpSchema).max(1_000),
-    chartEdits: z.array(workbookChartEditSchema).max(100),
-    visualEdits: z.array(workbookVisualEditSchema).max(100),
-    visualAdditions: z.array(workbookVisualAddSchema).max(50),
-    tableAdditions: z.array(workbookTableAddSchema).max(50),
-    pivotAdditions: z.array(workbookPivotAddSchema).max(20),
-    sheetOps: z.array(workbookSheetOpSchema).max(100),
+    edits: z.array(workbookCellEditSchema),
+    bulkConstantFills: z.array(workbookBulkConstantFillSchema).optional(),
+    structuralOps: z.array(workbookStructuralOpSchema),
+    chartEdits: z.array(workbookChartEditSchema),
+    visualEdits: z.array(workbookVisualEditSchema),
+    visualAdditions: z.array(workbookVisualAddSchema),
+    tableAdditions: z.array(workbookTableAddSchema),
+    pivotAdditions: z.array(workbookPivotAddSchema),
+    sheetOps: z.array(workbookSheetOpSchema),
     /// Final tab order (Univer sheet ids); required with any sheet op.
-    sheetOrder: z.array(z.string().min(1)).max(1_000),
-    filterStates: z.array(workbookFilterStateSchema).max(1_000),
-    hyperlinkEdits: z.array(workbookHyperlinkEditSchema).max(1_000),
-    cfStates: z.array(workbookCfStateSchema).max(1_000),
-    dvStates: z.array(workbookDvStateSchema).max(1_000),
-    pageSetupStates: z.array(workbookPageSetupStateSchema).max(1_000),
-    noteStates: z.array(workbookNoteStateSchema).max(1_000),
+    sheetOrder: z.array(z.string().min(1)),
+    filterStates: z.array(workbookFilterStateSchema),
+    hyperlinkEdits: z.array(workbookHyperlinkEditSchema),
+    cfStates: z.array(workbookCfStateSchema),
+    dvStates: z.array(workbookDvStateSchema),
+    pageSetupStates: z.array(workbookPageSetupStateSchema),
+    noteStates: z.array(workbookNoteStateSchema),
     /// pivotCacheDefinition paths to flag refreshOnLoad (recomputed pivots).
-    pivotCacheRefreshPaths: z.array(z.string().regex(/^xl\/[A-Za-z0-9._/-]+\.xml$/)).max(100),
+    pivotCacheRefreshPaths: z.array(z.string().regex(/^xl\/[A-Za-z0-9._/-]+\.xml$/)),
     /// Pivot output-area expansion after layout growth: on save, the
     /// pivotTableDefinition's location ref is widened to newOutputRef (conflict
     /// checks fail closed in the gateway). When relayout (an A3 layout edit) is
@@ -654,29 +642,25 @@ export const workbookSaveRequestSchema = z
     /// layout (original name/cacheId/records rel kept; records are emptied and
     /// rebuilt via refreshOnLoad); its name is a placeholder — the saver uses the
     /// original name from the file.
-    pivotRefreshUpdates: z
-      .array(
-        z
-          .object({
-            cachePath: z.string().regex(/^xl\/[A-Za-z0-9._/-]+\.xml$/),
-            sheetId: z.string().min(1),
-            newOutputRef: z.string().min(3).max(64),
-            relayout: workbookPivotAddSchema.optional(),
-          })
-          .strict(),
-      )
-      .max(100),
+    pivotRefreshUpdates: z.array(
+      z
+        .object({
+          cachePath: z.string().regex(/^xl\/[A-Za-z0-9._/-]+\.xml$/),
+          sheetId: z.string().min(1),
+          newOutputRef: z.string().min(3).max(64),
+          relayout: workbookPivotAddSchema.optional(),
+        })
+        .strict(),
+    ),
     /// Desired worksheet-protection state per sheet (no password support).
-    sheetProtections: z
-      .array(
-        z
-          .object({
-            sheetId: z.string().min(1),
-            protected: z.boolean(),
-          })
-          .strict(),
-      )
-      .max(1_000),
+    sheetProtections: z.array(
+      z
+        .object({
+          sheetId: z.string().min(1),
+          protected: z.boolean(),
+        })
+        .strict(),
+    ),
     /// x14 sparkline groups created this session (defaulted so older callers
     /// keep working).
     sparklineAdditions: z
@@ -696,39 +680,33 @@ export const workbookSaveRequestSchema = z
                   })
                   .strict(),
               )
-              .min(1)
-              .max(500),
+              .min(1),
           })
           .strict(),
       )
-      .max(50)
       .default([]),
     /// Declarative defined-names snapshot (null = untouched). `preserveNames`
     /// lists file names the editor could not model — they stay verbatim, as do
     /// _xlnm.* built-ins and hidden names.
     definedNamesState: z
       .object({
-        names: z
-          .array(
-            z
-              .object({
-                name: z.string().min(1).max(255),
-                formula: z.string().min(1).max(8_192),
-                sheetIndex: z.number().int().nonnegative().optional(),
-              })
-              .strict(),
-          )
-          .max(2_000),
-        preserveNames: z
-          .array(
-            z
-              .object({
-                name: z.string().min(1).max(255),
-                sheetIndex: z.number().int().nonnegative().optional(),
-              })
-              .strict(),
-          )
-          .max(2_000),
+        names: z.array(
+          z
+            .object({
+              name: z.string().min(1).max(255),
+              formula: z.string().min(1).max(8_192),
+              sheetIndex: z.number().int().nonnegative().optional(),
+            })
+            .strict(),
+        ),
+        preserveNames: z.array(
+          z
+            .object({
+              name: z.string().min(1).max(255),
+              sheetIndex: z.number().int().nonnegative().optional(),
+            })
+            .strict(),
+        ),
       })
       .strict()
       .nullable(),
@@ -767,20 +745,17 @@ export const workbookSaveRequestSchema = z
         z
           .object({
             sheetId: z.string().min(1),
-            ranges: z
-              .array(
-                z
-                  .object({
-                    name: z.string().min(1).max(255),
-                    sqref: z.string().min(1).max(1_024),
-                  })
-                  .strict(),
-              )
-              .max(1_000),
+            ranges: z.array(
+              z
+                .object({
+                  name: z.string().min(1).max(255),
+                  sqref: z.string().min(1).max(1_024),
+                })
+                .strict(),
+            ),
           })
           .strict(),
       )
-      .max(1_000)
       .default([]),
   })
   .strict()

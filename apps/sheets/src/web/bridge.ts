@@ -18,7 +18,7 @@ import type { TextOpened } from './engine-tasks'
 import { importable, isGladsheet, MIME, type CsvSource, type Source } from './importable'
 import type { CsvChoice } from '@gladoffice/xlsx-gateway/glad/csv-import'
 import { selectWorkbookSnapshot } from './snapshot-bytes'
-import { markRefused, saveFailure } from './save-refused'
+import { markRefused, readSaveRequest, saveFailure } from './save-refused'
 import { csvBytes } from './csv-bytes'
 import { captureDisplayFrame } from './screen-capture'
 import { showConversionProgress } from './convert-progress'
@@ -45,7 +45,6 @@ import {
 } from './sheets-converter'
 import {
   workbookFileSchema,
-  workbookSaveRequestSchema,
   type DesktopApi,
   type WorkbookExportCsvRequest,
   type WorkbookExportPdfRequest,
@@ -216,6 +215,7 @@ export async function createSheetsBridge(
   let useOriginal = false
   let queued = true
   let exporting = false
+  let recovering = false
   let closed = false
   /** an edit since the tab opened its file, also one saved since: a reopen asks first */
   let edited = false
@@ -386,8 +386,8 @@ export async function createSheetsBridge(
   let lastWrite: { from: Uint8Array; request: string; bytes: Uint8Array } | undefined
   /** Applies a save request to its session's bytes; the shell writes the result. */
   const write = async (raw: WorkbookSaveRequest) => {
-    const request = workbookSaveRequestSchema.parse(raw)
-    const sourceSession = sessionFor(request.sessionId)
+    const sourceSession = sessionFor(raw.sessionId)
+    const request = readSaveRequest(raw, sourceSession.sheetNames, recovering)
     const from = sourceSession.file.bytes
     const key = request.reopen ? undefined : JSON.stringify(request)
     let bytes: Uint8Array
@@ -735,7 +735,12 @@ export async function createSheetsBridge(
   window.addEventListener('gladoffice-save-complete', saved)
   /** The workbook as xlsx (or xlsm) bytes, from the renderer's save path. */
   const capture = async (options?: EditorSaveOptions): Promise<EditorCapture> => {
-    if (savePromise) return savePromise
+    if (savePromise) {
+      if (options?.background || !recovering) return savePromise
+      // a recovery copy may lack what the save check refused: a save by the person never takes it
+      await savePromise.catch(() => {})
+      return capture(options)
+    }
     journalRev = rev
     if (queued) {
       // the editor has not shown it yet: the file as opened, without converted values
@@ -752,6 +757,7 @@ export async function createSheetsBridge(
       return { ...current.file, bytes: stripped ?? current.file.bytes.slice(), rev: held }
     }
     exporting = true
+    recovering = options?.background === true
     useOriginal = false
     savePromise = new Promise<OfficeFile>((resolve, reject) => {
       saveResolve = resolve

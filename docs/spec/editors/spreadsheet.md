@@ -58,6 +58,41 @@ part read brings the small parts along`, `whole-part reads above the engine's al
   Acceptance: `yearfrac_matches_excel_cached_whole_days`, `live date formulas use the
 workbook epoch`, `YEARFRAC truncates times and uses actual/actual`, `1904 formula
 durations display negatives and rounded zero`.
+- **Limits (2026-12-24):** a workbook can always be saved. The save request holds shapes and
+  Excel's own limits, never a count of changes: it is the app's own data for its own worker.
+  Row heights, hidden rows, merges, links and names each take one pass over their part, so
+  thousands of them save in seconds; what is left to bound is the page's memory.
+  Excel's limits are held where an edit is recorded (`apps/sheets/src/renderer/excel-limits.ts`,
+  over `@gladoffice/xlsx-gateway/glad/excel-limits`), so the grid shows what is saved:
+  - A sheet name has at most 31 characters, none of `\ / ? * [ ] :`, no apostrophe at an end,
+    and is not `History`, which Excel keeps. A name is corrected and numbered; a copy that
+    would pass 31 is numbered after its sheet, cut to make room. Ops refuse such a name.
+  - Row height 0 and column width 0 hide the lines. A height stops at 409.5 points, a width
+    at 255 characters.
+  - A cell's text is cut at 32,767 characters, as Excel does when pasting, and a message says
+    so: a refusal would lose the typed text or the whole paste, while Undo and the source
+    still hold the rest. Formats inside a cut text go. Ops and the CLI refuse it with the cell,
+    as an agent can send another.
+  - A formula over 8,192 characters is not entered, and a header or footer whose parts pass 255
+    together (with `&L`, `&C`, `&R`) is refused: cutting either would change what it means.
+  - Quoted text over 255 characters in a formula is written as pieces joined with `&`; one in
+    an array constant, which takes no `&`, stays whole.
+
+  A save the check refuses all the same says at which sheet and cell in a sentence. A recovery
+  copy is then written without that part (not when it is a row, column or sheet operation, on
+  which the rest depends), and a save by the person never takes such a copy.
+  Acceptance (`apps/sheets/tests/excel-limits.test.ts`): `a copy of a sheet with a 25-character
+name fits 31 and the workbook saves`, `row height 0 and column width 0 hide, as in Excel, and
+Undo shows them again`, `a text over 32,767 characters is cut and said, and Undo takes the edit
+back`, `any sequence of grid operations gives a request the save takes`;
+  (`apps/sheets/tests/save-request-schema.test.ts`) `takes any number of changes, and rows and
+columns only at Excel's limits`; (`apps/sheets/tests/save-refused.test.ts`) `says the sheet and
+the cell in a sentence, never the check's own words`, `a recovery copy is written without the
+part at fault`; (`packages/xlsx-gateway/tests/batched-ops.test.ts`,
+  `packages/xlsx-gateway/tests/excel-limits.test.ts`); (browser,
+  `e2e/web/sheets-duplicate-filtered.spec.ts`) `a duplicated sheet with a 25-character name saves
+and opens again`.
+
 - **Closing a workbook (2026-12-15):** the editor disposes Univer through one helper
   (`disposeUniver`, `apps/sheets/src/renderer/univer-dispose.ts`, which the Sheets tests
   use too). A workbook closed within a second of a formula calculation starting raised an
