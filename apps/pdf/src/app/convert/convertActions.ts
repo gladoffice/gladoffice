@@ -10,6 +10,7 @@ import {
   type ExtractImagesOptions,
 } from '@/engine/convert';
 import { getPlatform, type Platform } from '@/platform';
+import { onPages } from '@/app/document/edits';
 import { openDocumentWorker } from '@/app/render/pageMirror';
 import { encodeJpegInBrowser } from '@/engine/text/util/jpegEncoder';
 import { captureCopySource } from '@/app/document/exportActions';
@@ -294,7 +295,7 @@ export const convertActions = {
     let reported = -1;
     let nothing = false;
     const ok = await runDocumentOp(
-      'ocr',
+      `ocr: ${onPages(opts.pages)}`,
       async (doc) => {
         // Loaded on first use, with tesseract.js.
         const [{ ocrPages, createOcrRenderer, workerOcrRenderer }, { browserOcrAssets }] =

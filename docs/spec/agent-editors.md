@@ -651,8 +651,8 @@ paragraph id (`w14:paraId`), and the docs ops take it as a target.
   `{ "id": ["1A2B3C4D", "…"] }`, 8 hex digits in either case, next to `blockIndexes`,
   `nodeType`, `headingLevel`, `containsText` and `scope`; conditions are ANDed as before.
   The ops catalogue is shared, so the CLI's `docs apply`, MCP `docs_apply` and the in-app
-  `apply_ops` all take it (the in-app block list stays by index: it is rebuilt for every
-  request). An id is looked up in the document as the ops before it left it, so it
+  `apply_ops` all take it (in the app a `blockIndex` stays with its block as well:
+  [docs-shared-agent.md](docs-shared-agent.md), Block numbers). An id is looked up in the document as the ops before it left it, so it
   survives an earlier op's added or removed blocks; an id no block has is refused
   (`target_not_found`, naming the id and `docs read`). Ids are read from the opened file
   (`OpContext.paraIdOf`, from the parsed blocks); a host without the file refuses an id
@@ -948,9 +948,7 @@ Docs: [docs-shared-agent.md](docs-shared-agent.md), Browser adapter mount;
   stay with the mount's save path. Its step summary, which the dock shows as given, is
   in the interface language and says what changed where ("Inserted 3 lines at line 12",
   "Deleted …", "Changed …"), as are the read and render summaries (`text step summaries
-say which lines changed, in the interface language`). Ops by line number are refused once the
-  user typed, until the agent reads again ([agent-rpc.md](agent-rpc.md), Places; the artboard's
-  page indexes, Sheets' addresses and PDF's page numbers alike).
+say which lines changed, in the interface language`).
 - `text_diff {}` returns the unified diff from the file as it is on disk now to the open
   text (the shared `textDiff`; editors/code-text.md, Compare), or says the file has none on
   disk. The MCP `text_diff {file, from}` diffs two files with the same function.
@@ -1689,10 +1687,10 @@ subject and for a frame`, `picture_replace puts a library picture into a frame`)
   - A name or an id that is not in the library is refused with the search tool to use; the
     library files come from GladOffice's own sites (no third-party request). Each insert is
     one undoable edit, as before. The model never gives an SVG itself: only the library's
-    asset becomes an SVG picture, at the menu's size when no size is given. A download
-    ends with the same check as an index named before it: a document edited meanwhile (its
-    body in any way, pictures swapped included, or its page setup, notes, styles and other
-    stores; review rounds 7 and 8) makes the call stale. The PDF searches are offered only
+    asset becomes an SVG picture, at the menu's size when no size is given. The call
+    checks the document again after its download, as every edit does
+    ([agent-rpc.md](agent-rpc.md), Places): one edited meanwhile, in its body or its page setup,
+    notes, styles and other stores, makes the call stale. The PDF searches are offered only
     where the PDF may change, and their 512-character query counts characters (code
     points). The searches keep all their fields (`kinds`, `type`), and an editor
     frame provides the search lexicon, so a word in any language finds the assets (review

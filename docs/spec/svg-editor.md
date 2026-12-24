@@ -1980,9 +1980,7 @@ do`). Here the insert is the Assets
     `svg_trace`'s fields and result (the new group in `created`, named "Traced image").
     Because the trace is async, `applySvgOps` traces the picture of every traceImage op
     first, from the drawing as the batch finds it, so the image must be in the drawing
-    before the batch (`agent/trace-op.ts`). In the app the op runs in `svg_trace`'s worker;
-    a batch the app runs again because the user edited meanwhile reuses its traces (`a trace
-run again after an edit meanwhile traces its picture once`).
+    before the batch (`agent/trace-op.ts`). In the app the op runs in `svg_trace`'s worker.
     On the command line the same pipeline runs in Node (`@gladoffice/trace-wasm/headless`:
     the asked Quality's long edge, Automatic or the preset, the WASM tracer, which the
     CLI ships as `trace.wasm`) on the picture decoded as `image read` decodes it. The

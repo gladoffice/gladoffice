@@ -2,6 +2,7 @@
 /** Pages tab actions shared by the ribbon, the Pages pane context menu and dialogs. */
 import { zipSync } from 'fflate';
 import { showToast } from '@gladoffice/ui/toast-bus';
+import { onPages } from '@/app/document/edits';
 import { t } from '@/app/i18n.svelte';
 import type { ActionMenuEntry } from '@/web-svelte/action-menu-entry';
 import { A4 } from '@/engine/pdfium/create';
@@ -81,12 +82,11 @@ function sourceGuard(
 ): DocumentOpGuard {
   const pageGuard = capturePageTool(guard, need);
   return {
+    ...guard,
     assertCurrent: () => {
       pageGuard();
       guard.assertCurrent?.();
     },
-    onCommitted: guard.onCommitted,
-    run: guard.run,
   };
 }
 
@@ -111,12 +111,12 @@ async function saveCopies(name: string, bytes: Uint8Array, left: NotCopied[]): P
 
 export const pageActions = {
   rotate(indices: number[], quarterTurns: number, guard: SourcePageGuard = {}) {
-    return runNamedOp('rotate', [indices, quarterTurns], sourceGuard(guard));
+    return runNamedOp('rotate', [indices, quarterTurns], onPages(indices), sourceGuard(guard));
   },
 
   async delete(indices: number[], guard: SourcePageGuard = {}) {
     const ok = await runDocumentOp(
-      'delete',
+      `delete: ${onPages(indices)}`,
       (doc) => deletePages(doc, indices),
       sourceGuard(guard),
     );
@@ -131,7 +131,7 @@ export const pageActions = {
     guard: SourcePageGuard = {},
   ) {
     return runDocumentOp(
-      'insert',
+      `insert: ${onPages(Array.from({ length: count }, (_, i) => index + i))}`,
       (doc) => insertBlankPages(doc, index, count, size),
       sourceGuard(guard),
     );
@@ -147,7 +147,8 @@ export const pageActions = {
     if (!picked) return false;
     const { name, bytes } = picked;
     const piece = { type: 'pdf' as const, name, bytes, ...(indices ? { indices } : {}) };
-    return runNamedOp('insert', [[piece], index], sourceGuard(guard));
+    const place = `from ${onPages([index])} on, ${name}`;
+    return runNamedOp('insert', [[piece], index], place, sourceGuard(guard));
   },
 
   /** Replace Pages: `indices` give way to `sourceIndices` of `bytes` (all when omitted). */
@@ -158,7 +159,7 @@ export const pageActions = {
     guard: SourcePageGuard = {},
   ) {
     return runDocumentOp(
-      'replace',
+      `replace: ${onPages(indices)}`,
       (doc) => replacePages(doc, indices, bytes, sourceIndices),
       sourceGuard(guard),
     );
@@ -170,23 +171,24 @@ export const pageActions = {
     margins: { top: number; right: number; bottom: number; left: number },
     guard: SourcePageGuard = {},
   ) {
-    return runNamedOp('crop', [indices, margins], sourceGuard(guard, 'modify'));
+    return runNamedOp('crop', [indices, margins], onPages(indices), sourceGuard(guard, 'modify'));
   },
 
   /** Restore the full page (crop box = media box). */
   clearCrop(indices: number[], guard: SourcePageGuard = {}) {
-    return runNamedOp('crop', [indices, null], sourceGuard(guard, 'modify'));
+    return runNamedOp('crop', [indices, null], onPages(indices), sourceGuard(guard, 'modify'));
   },
 
   duplicate(indices: number[], guard: SourcePageGuard = {}) {
     if (!indices.length) return Promise.resolve(false);
-    return runNamedOp('duplicate', [indices], sourceGuard(guard));
+    return runNamedOp('duplicate', [indices], onPages(indices), sourceGuard(guard));
   },
 
   async reorder(order: number[], guard: SourcePageGuard = {}) {
     const { doc } = documentStore.getState();
     const encrypted = !!doc && isEncrypted(doc);
-    const ok = await runNamedOp('reorder', [order, encrypted], sourceGuard(guard));
+    const place = `now ${onPages(order)}`;
+    const ok = await runNamedOp('reorder', [order, encrypted], place, sourceGuard(guard));
     if (ok) viewStore.getState().setSelectedPages([]);
     return ok;
   },
@@ -197,7 +199,7 @@ export const pageActions = {
   },
 
   scaleToPaper(size: PaperSize, guard: SourcePageGuard = {}) {
-    return runNamedOp('pageSize', [size], sourceGuard(guard, 'modify'));
+    return runNamedOp('pageSize', [size], 'every page', sourceGuard(guard, 'modify'));
   },
 
   nup(options: NupOptions, guard: PageToolGuard = {}) {

@@ -52,7 +52,7 @@ export interface ApplyHandlerDeps {
   readonly setMessage: Dispatch<SetStateAction<string>>
   readonly sparklineDisposablesRef: RefObject<{ dispose(): void }[]>
   readonly sparklineTimerRef: RefObject<ReturnType<typeof setTimeout> | null>
-  readonly setPendingEdits: (count: number) => void
+  readonly setPendingEdits: (count: number, place: string) => void
   readonly visualContext: () => VisualActionContext
   readonly pivotContext: () => PivotActionContext
   readonly univerHist: { canUndo: boolean; canRedo: boolean }

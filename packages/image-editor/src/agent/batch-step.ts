@@ -5,12 +5,17 @@
 import type { PictureDoc } from '../doc'
 import type { Key } from '../i18n'
 
-export async function batchStep(doc: PictureDoc, label: Key, change: () => Promise<void>) {
+export async function batchStep(
+  doc: PictureDoc,
+  label: Key,
+  change: () => Promise<void>,
+  commit?: (write: () => void) => void,
+) {
   const place = () => ({ selection: doc.selection, active: doc.active, target: doc.target })
   let before = place()
   // taken again once what was pending is applied
   const run = () => ((before = place()), change())
-  const step = await doc.group(label, run, 'AI') // M: move to the dictionary
+  const step = await doc.group(label, run, 'AI', commit) // M: move to the dictionary
   if (step) {
     const { undo, redo } = step
     const after = place()

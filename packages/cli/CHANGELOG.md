@@ -6,6 +6,7 @@
 
 ### Breaking
 
+- `live inspect` answers with a `look`, and an edit by `live run` (or `live call tab_execute`) needs it: `--look <id>`; every `live run` answers with the look for the next one. Without it the edit is refused (`live_refused`, `detail.app_code` `stale`): the commands of every AI on one computer shared what one of them had read, so one could overwrite what the user did after another had looked. The MCP `live_*` tools stay as they are: their session is the look.
 - `slides apply` and `create --type pptx` cut the camera data and location of the photos and videos their ops add, and draw a photo its Exif orientation turns upright (with a local Chrome, Chromium or Edge; else it keeps its orientation).
 - `live status` (MCP `live_status`) no longer names the browser's pages: `title` is `""`, since the user has allowed nothing yet, and `detail.hint` says so. After Allow, `live tabs` (`live_tabs_list`) lists the documents.
 - An argument that starts with one dash (`-f`) is a usage error (`unknown_option`, exit 1); it was ignored, so a command could write over its input. `-h`, a lone `-`, a negative number as an option's value and everything after `--` work as before.

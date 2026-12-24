@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { Fragment, type Node as PmNode } from '@tiptap/pm/model'
-import { EditorState } from '@tiptap/pm/state'
-import type { Transaction } from '@tiptap/pm/state'
+import { EditorState, type Transaction } from '@tiptap/pm/state'
 import {
   CellSelection,
   TableMap,
@@ -16,6 +15,7 @@ import {
   type TableRect,
 } from '@tiptap/pm/tables'
 import type { CellBorder, CellBorders, StyleInfo, TableLook } from '@gladoffice/docx-engine'
+import { blockNumber } from './block-numbers'
 import type { Op, OpDef, OpResult, RunEnv, Target, TopBlock } from './ops'
 import { runCellCommand, setCellText } from './table-cells'
 export { describeTable, type TableSummary } from './table-cells'
@@ -112,7 +112,7 @@ export function resolveTable(op: Op, env: RunEnv, helpers: TableOpHelpers): Tabl
   }
   if (tables.length > 1) {
     throw new Error(
-      `${op.op}: the target matches ${tables.length} tables (blocks ${tables.map((b) => b.index).join(', ')}); narrow it to one with blockIndexes`,
+      `${op.op}: the target matches ${tables.length} tables (blocks ${tables.map((b) => blockNumber(env.tr.doc, b.index)).join(', ')}); narrow it to one with blockIndexes`,
     )
   }
   const { node, pos, index } = tables[0]

@@ -232,13 +232,6 @@ export function createAudioAgentSurface(
   const runs = new Map<string, AudioDoc['state'][]>()
   const same = (a: AudioDoc['state'], b: AudioDoc['state'] | undefined) =>
     a.tracks === b?.tracks && a.labels === b.labels && a.meta === b.meta
-  /** one identity for the tracks and labels, a new one when either changed */
-  let sound = { tracks: controller.doc.tracks, labels: controller.doc.labels }
-  const soundNow = () => {
-    const { tracks, labels } = controller.doc
-    if (tracks !== sound.tracks || labels !== sound.labels) sound = { tracks, labels }
-    return sound
-  }
   const topics = opGroupTopics(audioOpCatalogBody(SFX_IDS, VOICE_IDS, SOUND_GUIDE))
   const t = (key: 'aiEdited' | 'aiEditRejected', params?: Record<string, number>) =>
     text(controller.strings, uiLang(controller.lang), key, params)
@@ -254,8 +247,7 @@ export function createAudioAgentSurface(
       load: (file) => loadAttachment(controller, run, readAttachment, file),
       speak: async (request) =>
         (await import('@gladoffice/tts-ui/agent-speech')).agentSpeech(request, run),
-      // the run may have ended, and the person edited, while a file or the speech was made
-      ready: () => run.assertPlaces(),
+      commit: run.commit,
     })
     if ('failure' in result)
       return {
@@ -285,12 +277,10 @@ export function createAudioAgentSurface(
           ? { ...entry, destructive: (input) => deletedSeconds(controller, input) }
           : entry,
       ),
-    places: {
-      now: soundNow,
-      used: (call) => call.name === 'audio_apply',
-      shown: /^audio_read$/,
-      words: 'times and tracks',
-      read: 'audio_read',
+    edits: () => controller.edits,
+    content() {
+      const { tracks, labels, meta } = controller.doc
+      return { tracks, labels, meta }
     },
     selection: () => (controller.hasRange ? { ...controller.selection } : null),
     summarize: (selection) => {

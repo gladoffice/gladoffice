@@ -433,10 +433,12 @@ zip whose XML part (`.xml`, `.rels`, `.vml`, `.musicxml`) declares more than 64 
 inflated, before any engine reads it: the Docs mount (`validateDocsFamily`), the Slides
 import (`importPptx` in `@gladoffice/pptx-artboard`) and the MusicXML `.mxl` reader
 (`@gladoffice/music-core`). Media parts keep zip-gate's limits. The check reads the
-central directory only (`assertXmlPartsWithinLimit`, `@gladoffice/platform/zip-parts`);
+central directory only (`assertXmlPartsWithinLimit`, `@gladoffice/platform/zip-parts`)
+through zip-gate's own reader, so a ZIP64 file is held to the same limit (2026-12-24);
 a part that declares less than it inflates to is still caught by zip-gate's metered
 inflate, which every engine runs before parsing. Each editor names the limit in the UI
-language. Acceptance: `an XML part over 64 MiB is refused before the engines`, `media
+language. Acceptance: `an XML part over 64 MiB is refused before the engines`, `an XML part
+over 64 MiB is refused in a ZIP64 file too`, `media
 parts keep the engines' limits` (`packages/platform/tests/zip-parts.test.ts`); `a pptx
 with an oversized XML part is refused before import`
 (`packages/pptx-artboard/tests/xml-part-limit.test.ts`); `an mxl with an oversized XML part

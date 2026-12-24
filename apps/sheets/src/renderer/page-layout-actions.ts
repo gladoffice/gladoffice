@@ -75,7 +75,10 @@ export function handlePageLayoutCommand(
   if (!sheetId || isSheetRemoved(state.editJournal, sheetId)) return
   const recordDirect = (patch: PageSetupJournalState, note: string): void => {
     recordPageSetup(state.editJournal, sheetId, patch)
-    ctx.setPendingEdits(journalSize(state.editJournal))
+    ctx.setPendingEdits(
+      journalSize(state.editJournal),
+      `${sheetId} page setup: ${JSON.stringify(patch)}`,
+    )
     ctx.setMessage(t('appPageSetupRecorded', { note }))
     ctx.refreshPageBreakPreview?.()
   }
@@ -204,7 +207,7 @@ export function handlePageLayoutCommand(
         ctx.setMessage(t('appThemeNeedsThemePart'))
         return
       }
-      ctx.setPendingEdits(journalSize(state.editJournal))
+      ctx.setPendingEdits(journalSize(state.editJournal), 'the theme')
       ctx.setMessage(t('appThemeApplied', { name: applied.name || value }))
       return
     }

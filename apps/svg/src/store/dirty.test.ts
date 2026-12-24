@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { beforeEach, describe, expect, it } from 'vitest'
+import { documentEdits } from '@gladoffice/platform/document-edits'
 import { createDefaultProject } from '../model/factories'
 import type { Project } from '../model/types'
 import type { Command } from './commands'
@@ -69,7 +70,7 @@ describe('document dirty state', () => {
     // every change is a new revision, an undo too, and a save is none (docs/spec/shell.md,
     // Save state)
     const reports: number[] = []
-    editor.document.onEdit = (edits) => reports.push(edits)
+    editor.document.edits = documentEdits({ onEdit: (rev) => reports.push(rev), onDirty() {} })
     editor.document.execute(renameCommand('First'))
     editor.document.execute(renameCommand('Second'))
     editor.document.undo()

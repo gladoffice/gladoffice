@@ -3109,7 +3109,8 @@ file changed on disk answers Replace, Save As or nothing`
       tab follows the form the user chose; in a git folder the tracked form is the one versions
       are made of, so the other form is a copy that makes no version (git-folder.md, Opening).
     - **Revisions.** The editor numbers its document: `rev` starts at 0 and grows by one on every
-      change the user or an agent makes, an undo and a redo included, never back. It reports
+      change the user or an agent makes, an undo and a redo included, never back
+      (`documentEdits`, which counts for the AI's gate too: agent-rpc.md, Places). It reports
       `onEdit(rev)` (replacing `onDirty`; a clean report no longer exists). The tab keeps
       `editRev` (last reported), `savedRev` (what its own file holds) and `copy.rev` (what its
       recovery copy holds). **Unsaved is `editRev > savedRev`**, nothing else; an undo back to

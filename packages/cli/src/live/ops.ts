@@ -5,7 +5,7 @@
  * file bytes, which the CLI turns into paths.
  */
 import { basename } from 'node:path'
-import { MAX_FILE_BYTES, type Json, type Reply } from '@gladoffice/bridge-protocol'
+import { MAX_FILE_BYTES, type ClientInfo, type Json, type Reply } from '@gladoffice/bridge-protocol'
 import {
   extension,
   readInput,
@@ -23,12 +23,12 @@ import { listEndpoints } from '@gladoffice/bridge-protocol/node'
 export type JsonObject = { [key: string]: Json }
 
 /** A refused control call: the control's own code goes to `detail.app_code`. */
-export function refused(reply: Extract<Reply, { ok: false }>): CliError {
+export function refused(reply: Extract<Reply, { ok: false }>, suggestion?: string): CliError {
   return new CliError(
     EXIT.usage,
     reply.message,
     { app_code: reply.code },
-    { reason: 'live_refused' },
+    { reason: 'live_refused', ...(suggestion ? { suggestion } : {}) },
   )
 }
 
@@ -79,7 +79,7 @@ export class LiveSession {
 
   static async start(
     env: NodeJS.ProcessEnv,
-    options: { app?: string; pageId?: string; client: { name: string; version: string } },
+    options: { app?: string; pageId?: string; client: ClientInfo },
   ): Promise<LiveSession> {
     // an agent host pins its agent's MCP server to one page (docs/spec/ai-acp.md)
     const app = options.app ?? (env.GLADOFFICE_LIVE_APP || undefined)

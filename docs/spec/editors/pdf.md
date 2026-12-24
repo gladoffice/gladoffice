@@ -186,6 +186,8 @@ count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`
     - The operation holds the document as any other, is one step to undo, and what the worker sends
       is dropped when the document was closed or replaced meanwhile. Pages are drawn by the same
       worker, so a drawing asked for meanwhile waits for the operation, under its overlay.
+    - An assistant's operation asks its gate again once the worker has answered, and its bytes go
+      in through the gate's one step (`docs/spec/agent-rpc.md`, Places).
     - What the worker refuses is done again on the page, which words the refusal, unless memory ran
       out: that ends every operation with its message. A worker that fails
       or gives no answer for 60 s leaves the operation to the page, which then draws and works alone
@@ -261,7 +263,8 @@ typed, and give the input and the focus back` (`e2e/web/pdf-forms.spec.ts`); `PD
 revision, and the save still holds` (`tests/app/pdf-host-lifecycle.test.ts`).
   - Acceptance of the operations by name (`tests/app/named-operations.test.ts`): `random operations,
 undos and redos have the bytes of the same done on the page`, `an operation in the worker is one
-step, and what is asked for meanwhile waits or is refused`, `pages in the order they have are no step,
+step, and what is asked for meanwhile waits or is refused`, `an assistant asks its gate after the
+worker is done, and its write goes through the one step`, `pages in the order they have are no step,
 and a protected document keeps its password`, `a document closed while the worker has its bytes gets
 nothing of them`, `an operation the worker refuses says why, and changes nothing`, `a worker that dies
 leaves the operation to the page, and the next file has one again`, `a large file inserted into a

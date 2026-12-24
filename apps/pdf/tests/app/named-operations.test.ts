@@ -7,7 +7,8 @@ import { numberedPages } from '../engine/helpers/page-tools';
 import { FakePdfiumWorker, isPdfiumWorker } from './helpers/pdfium-worker';
 import { operate, type OperationCall } from '@/app/document/operations';
 import { pageActions } from '@/app/document/pageActions';
-import { redoDocumentOp, undoDocumentOp } from '@/app/document/runDocumentOp';
+import { pdfEdits } from '@/app/document/edits';
+import { DocumentOpCancelled, redoDocumentOp, undoDocumentOp } from '@/app/document/runDocumentOp';
 import { documentStore } from '@/app/stores/documentStore';
 import { historyStore } from '@/app/stores/historyStore';
 import { uiStore } from '@/app/stores/uiStore';
@@ -186,7 +187,10 @@ it('random operations, undos and redos have the bytes of the same done on the pa
 it('an operation in the worker is one step, and what is asked for meanwhile waits or is refused', async () => {
   await open();
   const op = await begin(() => pageActions.reverse());
-  expect(uiStore.getState()).toMatchObject({ busy: 'reorder', inert: true });
+  expect(uiStore.getState()).toMatchObject({
+    busy: 'reorder: now page 5, 4, 3, 2, 1',
+    inert: true,
+  });
   expect(await pageActions.rotate([0], 1)).toBe(false);
   expect(names()[0]).toBe('P01');
   op.start();
@@ -195,6 +199,30 @@ it('an operation in the worker is one step, and what is asked for meanwhile wait
   expect(steps()).toBe(1);
   expect(await undoDocumentOp()).toBe(true);
   expect(names()[0]).toBe('P01');
+});
+
+it('an assistant asks its gate after the worker is done, and its write goes through the one step', async () => {
+  await open();
+  let stopped = false;
+  const commit = vi.fn((write: () => void) => write());
+  const guard = {
+    run: 'ai',
+    commit,
+    assertCurrent: () => {
+      if (stopped) throw new DocumentOpCancelled();
+    },
+  };
+  const { rev } = pdfEdits;
+  const op = await begin(() => pageActions.rotate([0], 1, guard));
+  stopped = true;
+  op.start();
+  expect(await op.done).toBe(false);
+  expect([steps(), commit.mock.calls.length, pdfEdits.rev]).toEqual([0, 0, rev]);
+  stopped = false;
+  expect(await pageActions.rotate([0], 1, guard)).toBe(true);
+  expect([steps(), commit.mock.calls.length, pdfEdits.rev]).toEqual([1, 1, rev + 1]);
+  expect(historyStore.getState().past[0]).toMatchObject({ label: 'rotate: page 1', run: 'ai' });
+  expect(FakePdfiumWorker.ran).toEqual(['rotate', 'rotate']);
 });
 
 it('pages in the order they have are no step, and a protected document keeps its password', async () => {

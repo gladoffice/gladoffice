@@ -63,8 +63,8 @@ export function guardedChunk<T>(
   mutates = true,
 ): (chunk: T) => void {
   return (chunk) => {
+    if (mutates) return run.write(() => apply(chunk))
     run.assertCurrent()
     apply(chunk)
-    if (mutates) run.markApplied()
   }
 }
