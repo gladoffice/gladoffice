@@ -48,6 +48,7 @@
   const fromOffset = () => {
     if (!clip || !player) return
     if (player.currentTime < clip.offset / 1000) player.currentTime = clip.offset / 1000
+    player.preservesPitch = false
     player.playbackRate = clip.rate
   }
   // a video's fit, crop and filters (docs/spec/video.md, 11, Framing a clip); a poster
