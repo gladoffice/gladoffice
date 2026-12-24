@@ -52,7 +52,6 @@ export function addNarration<D extends ArtboardDocument>(
   if (!made.ok) return { refusal: made.reason }
   const clip = made.clip
   const withClip = addClip(doc, clip)
-  const gone = new Set(overlappingCues(doc, clip.start, clip.duration).map((c) => c.id))
-  const kept = (doc.captions?.cues ?? []).filter((c) => !gone.has(c.id))
-  return { doc: replaceCues(withClip, [...kept, ...cues]), clip }
+  const under = { start: clip.start, end: clip.start + clip.duration }
+  return { doc: replaceCues(withClip, cues, under), clip }
 }

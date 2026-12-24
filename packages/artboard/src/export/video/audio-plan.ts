@@ -21,6 +21,8 @@ import type { VideoPlan } from './plan'
 export interface PlannedSound {
   /** effect and transition sounds, a page's background music, a clip's sound, an audio track's clip */
   role: 'effect' | 'transition' | 'music' | 'media' | 'track'
+  /** the media element or audio clip it is */
+  id?: string
   /** what the notice calls it when it cannot be read */
   name: string
   /**
@@ -184,6 +186,7 @@ export function planAudio(doc: ArtboardDocument, plan: VideoPlan): PlannedSound[
         out.push(
           sound({
             role: el.music ? 'music' : 'media',
+            id: el.id,
             name: el.name ?? el.music?.name ?? el.kind,
             src: el.src,
             start: p.start + a,
@@ -209,6 +212,7 @@ export function planAudio(doc: ArtboardDocument, plan: VideoPlan): PlannedSound[
       out.push(
         sound({
           role: 'track',
+          id: c.id,
           name: c.name,
           src: clipSource(c),
           ...(c.synth ? { synth: c.synth } : {}),

@@ -4,7 +4,7 @@
 // checkout's `packages/stt/files/`; the media decoded as the audio command decodes it.
 import { readFileSync } from 'node:fs'
 import type { ResolvedTranscript } from '@gladoffice/artboard/agent/op-common'
-import { transcribeRequests } from '@gladoffice/artboard/agent/video-transcribe'
+import { noSpeechSound, transcribeRequests } from '@gladoffice/artboard/agent/video-transcribe'
 import type { ArtboardDocument } from './design'
 import { dataUrlBytes } from '@gladoffice/platform/base64'
 import type { SttModel, Transcriber, Transcript } from '@gladoffice/stt'
@@ -67,8 +67,8 @@ export async function readTranscripts(
   const out = new Map<string, ResolvedTranscript>()
   const requests = transcribeRequests(ops)
   if (!requests.length) return out
-  const { speechSound } = await import('@gladoffice/artboard/export/video/speech-sound')
-  const sound = await speechSound(doc, async (src) => {
+  const { speechPlan, speechSound } = await import('@gladoffice/artboard/export/video/speech-sound')
+  const decode = async (src: string) => {
     const bytes = dataUrlBytes(src)
     // the file name only tells a browser decoder the type
     const decoded = await decodeAudioFile(
@@ -77,16 +77,23 @@ export async function readTranscripts(
       env,
     )
     return { channels: decoded.channels, sampleRate: decoded.sampleRate }
-  })
-  if (!sound)
-    throw new CliError(EXIT.usage, 'transcribeCaptions: the video has no sound', undefined, {
-      reason: 'invalid_argument',
-    })
+  }
   const { transcriptCues } = await import('@gladoffice/stt')
   for (const { key, request } of requests) {
     if (out.has(key)) continue
-    const transcript = await transcribeSamples([sound], 16_000, request, env)
-    out.set(key, { language: transcript.language, cues: transcriptCues(transcript) })
+    const { from, ...options } = request
+    const plan = speechPlan(doc, from)
+    const sound = plan && (await speechSound(plan, decode))
+    if (!sound)
+      throw new CliError(EXIT.usage, `transcribeCaptions: ${noSpeechSound(request)}`, undefined, {
+        reason: 'invalid_argument',
+      })
+    const transcript = await transcribeSamples([sound], 16_000, options, env)
+    out.set(key, {
+      language: transcript.language,
+      cues: transcriptCues(transcript),
+      ...(plan.within ? { within: plan.within } : {}),
+    })
   }
   return out
 }

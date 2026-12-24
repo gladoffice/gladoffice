@@ -50,33 +50,15 @@ export async function importSubtitles(file: File): Promise<boolean> {
   return true
 }
 
-/**
- * A transcript of the video's speech into the captions as one undo step (docs/spec/stt.md,
- * 4); asks first when the video has captions. False when nothing was replaced.
- */
-export async function applyTranscript(result: ResolvedTranscript | 'silent'): Promise<boolean> {
-  if (result === 'silent' || !result.cues.length) {
-    toast(t('No speech was heard in this video.'))
-    return false
-  }
-  if (editor.doc.captions?.cues.length) {
-    const ok = await choiceDialog({
-      title: t('Transcribe speech'),
-      message: t('Replace the captions of this video with the transcript?'),
-      choices: [
-        { id: 'cancel', label: t('Cancel') },
-        { id: 'replace', label: t('Replace'), primary: true },
-      ],
-    })
-    if (ok !== 'replace') return false
-  }
-  replaceCaptions(result.cues)
+/** A transcript into the captions as one undo step (docs/spec/stt.md, 4); null: nothing was heard. */
+export function applyTranscript(result: ResolvedTranscript | null): void {
+  if (!result?.cues.length) return toast(t('No speech was heard in this video.'))
+  replaceCaptions(result.cues, result.within)
   toast(
     t('{count, plural, one {Transcribed # caption} other {Transcribed # captions}}', {
-      count: editor.doc.captions?.cues.length ?? 0,
+      count: result.cues.length,
     }),
   )
-  return true
 }
 
 /** the captions as a subtitle file, named after the document */

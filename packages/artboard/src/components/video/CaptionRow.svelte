@@ -15,7 +15,7 @@
   import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import CaptionStyle from './CaptionStyle.svelte'
   import LaneLabel from './LaneLabel.svelte'
-  import { applyTranscript, importSubtitles, isSubtitleFile, subtitleFile } from './captions-io'
+  import { importSubtitles, isSubtitleFile, subtitleFile } from './captions-io'
   import { drag } from './drag'
   import { timeline } from './state.svelte'
 
@@ -52,7 +52,11 @@
   let styleBox = $state<HTMLElement>()
   let picker = $state<HTMLInputElement>()
   /** Transcribe speech…'s dialog, loaded on first use (docs/spec/stt.md, 4) */
-  let transcribe = $state<Promise<typeof import('./TranscribeDialog.svelte')> | null>(null)
+  let transcribe = $state.raw<typeof import('./TranscribeDialog.svelte') | null>(null)
+  async function openTranscribe() {
+    const dialog = await import('./TranscribeDialog.svelte')
+    if (!dialog.joinTranscription()) transcribe = dialog
+  }
 
   // a cue deleted or undone away is not selected
   $effect(() => {
@@ -232,7 +236,7 @@
       { label: t('Import subtitles…'), onClick: () => picker?.click() },
       {
         label: t('Transcribe speech…'),
-        onClick: () => (transcribe = import('./TranscribeDialog.svelte')),
+        onClick: () => void openTranscribe(),
       },
       { label: t('Export subtitles (.srt)'), onClick: () => void save('srt'), disabled: none },
       { label: t('Export subtitles (.vtt)'), onClick: () => void save('vtt'), disabled: none },
@@ -329,14 +333,13 @@
       }}
     />
     {#if transcribe}
-      {#await transcribe then { default: TranscribeDialog }}
-        <TranscribeDialog
-          onDone={(result) => {
-            transcribe = null
-            if (result) void applyTranscript(result)
-          }}
-        />
-      {/await}
+      {@const { default: TranscribeDialog, transcribeInBackground } = transcribe}
+      <TranscribeDialog
+        onDone={(request) => {
+          transcribe = null
+          if (request) void transcribeInBackground(request, config)
+        }}
+      />
     {/if}
     {#if styleOpen}
       <div

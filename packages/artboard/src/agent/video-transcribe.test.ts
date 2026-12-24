@@ -46,6 +46,36 @@ it('transcribeCaptions replaces captions with the transcript', () => {
   expect(result.records[0]).toMatchObject({ op: 'transcribeCaptions', changed: 1, language: 'en' })
 })
 
+it('transcribeCaptions of one clip leaves the captions elsewhere', () => {
+  const ops = [{ op: 'transcribeCaptions', from: 'clip-1' }]
+  const [request] = transcribeRequests(ops)
+  expect(request!.request).toEqual({ from: 'clip-1' })
+  const doc = video()
+  doc.captions!.cues.push({ id: 'under', start: 5500, end: 6500, text: 'Under the clip' })
+  const result = applyDesignOps(doc, ops, {
+    transcripts: new Map([
+      [
+        transcribeKey(request!.request),
+        {
+          ...TRANSCRIPT,
+          cues: TRANSCRIPT.cues.map(({ words: _w, ...c }) => ({ ...c, start: 6000, end: 6900 })),
+          within: { start: 5000, end: 7000 },
+        },
+      ],
+    ]),
+  })
+  if ('failure' in result) throw new Error(result.failure.error)
+  expect(result.doc.captions!.cues.map((c) => c.text)).toEqual(['Old caption', 'Hello there.'])
+})
+
+it('transcribeCaptions takes Chinese by its script', () => {
+  const asked = (language: string) =>
+    transcribeRequests([{ op: 'transcribeCaptions', language }])[0]!.request
+  expect(asked('zh-Hant')).toEqual({ language: 'zh', traditional: true })
+  expect(asked('zh-Hans')).toEqual({ language: 'zh', traditional: false })
+  expect(asked('fr')).toEqual({ language: 'fr' })
+})
+
 it('transcribeCaptions without a transcript is refused, and a design refuses it', () => {
   expect(applyDesignOps(video(), [{ op: 'transcribeCaptions' }])).toMatchObject({
     failure: { index: 0, op: 'transcribeCaptions' },

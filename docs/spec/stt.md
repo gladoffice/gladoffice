@@ -5,8 +5,8 @@
 Speech turned into timed text on the user's device, with no request to anyone else. Beta,
 batch 1 (owner decisions, 2026-12-10, "all as recommended" on
 `docs/research/beta-plans/speech-to-text.md`): the core package, the Video editor's
-**Transcribe speech…**, the agent op `transcribeCaptions`, and the CLI and MCP `transcribe`.
-Later: the desktop app's native path, Audio transcript panel, the subtitle editor's Transcribe,
+**Transcribe speech…**, the agent op `transcribeCaptions`, the CLI and MCP `transcribe`, and
+the desktop app's native runtime (6). Later: Audio transcript panel, the subtitle editor's Transcribe,
 Docs and Notebook dictation, the turbo model.
 
 ## 1. Decisions (owner, 2026-12-10)
@@ -90,21 +90,38 @@ cache and the alignment heads' attention), then int8 dynamic quantisation.
 ## 4. Video: Transcribe speech
 
 The Captions row's menu gets **Transcribe speech…** after Import subtitles. Its dialog,
-loaded on use (`data-captions-transcribe`): Language (Detect automatically, then Whisper's
-languages, the UI language's first), Model (Standard: base, Better: small, each with its
-download size), Transcribe and Cancel; a first use downloads the model with progress (in
-the apps too). The in-app agent never starts that download. The source
-is the video's speech mixed as the export mixes it: the Voice lane and the video clips' own
-sound, without music and effect sounds (Whisper reads them as words); a video with neither
-gives its whole sound. The result replaces the captions after a confirmation when there are
-any, one undo step, with word times, so Spoken words and Words to come work at once. Nothing
-found: a toast says no speech was heard.
+loaded on use (`data-captions-transcribe`), only chooses:
+
+- **Sound**, shown when there is a choice: All speech (the Voice lane and the video clips' own
+  sound, mixed as the export mixes them, without music and effect sounds, which Whisper reads
+  as words; a video with neither gives its whole sound), Voice (the lane alone, when video
+  clips sound too), or one clip.
+- **Language:** Detect automatically, then Whisper's languages, the UI language's first.
+  Chinese is there twice, in simplified and in traditional characters (`zh-Hans`,
+  `zh-Hant`); detected Chinese follows the UI language (1).
+- **Model:** Standard (base) or Better (small), each with its download size. When the list of
+  models cannot be fetched, the button is Retry.
+
+**Transcribe** closes the dialog. When there are captions to replace, a confirmation comes
+first, before the minutes of work: all of them, or for one clip those that show while it
+plays (the others stay). The work then runs behind the editor
+(`transcribe-job.svelte.ts`), which stays usable: a notice over the canvas
+(`data-transcribe-step`) shows the first use's download (in the apps too), then the
+transcription, with percent and Cancel. One runs at a time; choosing the row again leads to
+its Cancel. Closing the tab asks first (`onBusy`), and closing the editor stops it.
+
+The result goes in as one undo step, with word times, so Spoken words and Words to come work
+at once. If the captions, or the sound that was transcribed, changed meanwhile, the notice
+asks before it replaces anything. Nothing found: a toast says no speech was heard, and the
+captions stay. The in-app agent never starts the download.
 
 ## 5. Agent, CLI and MCP
 
-- **Op** `transcribeCaptions { language?, model? }` on a video document: the video's sound
-  transcribed, the captions replaced (one undo step). The host transcribes before the batch
-  runs (as `tts`).
+- **Op** `transcribeCaptions { language?, model?, from? }` on a video document: the video's
+  sound transcribed, the captions replaced (one undo step). The dialog's choices: `language`
+  takes `zh-Hans` and `zh-Hant` too; `from` is `voice` or the id of an audio clip or media
+  element, whose transcript replaces only the captions under it; one that makes no sound is
+  refused by name. The host transcribes before the batch runs (as `tts`).
 - **CLI** `gladoffice transcribe <media> [--out file] [--format srt|vtt|ass|txt|json]
 [--lang auto|en|zh…] [--model base|small] [--traditional] [--force]`: WAV and FLAC read
   directly, other sound and video formats through the CLI's audio decoding (a local Chrome);
@@ -117,7 +134,29 @@ found: a toast says no speech was heard.
   budget (owner decision, 2026-12-03), and the smallest tool definition puts it about
   330 bytes over (measured 2026-12-10, `mcp.test.ts`).
 
-## 6. Acceptance
+## 6. Desktop: the native runtime
+
+In the desktop app Whisper's two graphs run in the app's ONNX Runtime
+([native-compute.md](native-compute.md), ONNX Runtime), on the CPU too; Silero VAD, a small
+model run thousands of times on 32 ms, stays in WebAssembly, where a call costs no crossing.
+
+- **The caches stay in the app.** A token's caches are megabytes: sent to the page and back
+  for every token they would cost more than the run. Each run keeps them in its session under
+  a name (native-compute.md, Kept values) and only the logits come back. `src/native.ts` does
+  it behind the same `WhisperModel` as the web, so decoding, retries and word times are the
+  same code.
+- **Processor only.** It asks for the `cpu` provider alone. The int8 graphs have not run on
+  CUDA, DirectML or Core ML; none is asked for before its text and its speed are measured
+  there (`PROVIDERS`, `src/worker.ts`). **Not run: CUDA, DirectML, Core ML.**
+- **Fallback.** A native runtime that is missing, or fails to open, leaves the WebAssembly one.
+  One that fails during a recording: the recording is transcribed again in WebAssembly, and
+  later ones start there. Cancel is not a failure. The console says which runtime runs.
+- **Not proven yet (2026-12-24):** the native code was written but neither compiled nor run; its
+  tests (`onnx_tests.rs`, `native.test.ts` with the built addon) come first.
+- **Speed: not measured** (the machine was held at 15 W). The measurement rule applies before
+  a release: the native path ships only with numbers that beat WebAssembly's.
+
+## 7. Acceptance
 
 - `packages/stt/tests/mel.test.ts`: `log-mel matches Whisper's reference values`,
   `mel filters match Whisper's mel_filters.npz`.
@@ -134,15 +173,29 @@ stored`, `in the apps the models download from our site and the runtime is there
 that lists no model says so, and a list that cannot be fetched rejects`.
 - `protocol.test.ts`: `a cancelled first download answers AbortError and the next request opens
 again`, `a model that failed to open is opened again for the next request`.
+- `native.test.ts`: with a stand-in session, the caches stay in the app and each step reads the
+  right ones; with the built addon and a recording (`GLADOFFICE_ADDON`,
+  `GLADOFFICE_NATIVE_RESOURCES`, `GLADOFFICE_STT_SPEECH`), the native runtime gives the text and
+  the times of the WebAssembly one.
 - `packages/heavy-files/tests/files.test.ts`: `the dev server answers a model by its name after
 the hash, folders included`.
 - `model.test.ts` (runs when `files/` holds the models): `transcribes English speech`,
   `transcribes Chinese speech in simplified characters`.
-- Video: `CaptionRow-menu.test.ts` `Transcribe speech replaces the captions`; agent
-  `transcribeCaptions replaces captions with the transcript`; CLI `transcribe.test.ts`
+- Video: `CaptionRow-menu.test.ts` `Transcribe speech replaces the captions, one undo step`,
+  `Transcribe speech runs behind the editor, and Cancel stops it`, `a video changed while it was
+transcribed asks before its captions go in`, `Transcribe speech offers Retry when the models
+cannot be checked`; `speech-sound.test.ts` `takes one clip alone, at its place in the video, and
+says where it plays`, `tells a moved or replaced clip from an unrelated change`; browser
+  (`e2e/web/video-transcribe.spec.ts`) `Transcribe speech runs behind the editor, and Cancel
+stops it`, `Transcribe speech replaces the captions with the words of a narration` (skipped
+  while the build has no `stt` pack).
+- Agent: `transcribeCaptions replaces captions with the transcript`, `transcribeCaptions of one
+clip leaves the captions elsewhere`, `transcribeCaptions takes Chinese by its script`; CLI `transcribe.test.ts`
   `writes SRT from a WAV file`; `design apply` `transcribeCaptions` in
   `design-transcribe.test.ts`.
 
-## 7. Measured (batch 1 proof of concept, reference machine, 20 threads)
+## 8. Measured (batch 1 proof of concept, reference machine, 20 threads)
 
-See `tools/stt/model/README.md` (Measured).
+See `tools/stt/model/README.md` (Measured). Checked 2026-12-24 for its result, not its speed:
+`gladoffice transcribe` with base on a real recording of a person (11 s, noisy, 1961) gave every
+one of its 22 words right.

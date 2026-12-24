@@ -3418,6 +3418,12 @@ export default {
   'Better, slower ({size})': 'Better, slower ({size})',
   'Speech to text is not available in this build.':
     'Speech to text is not available in this build.',
+  'All speech': 'All speech',
+  'Closing this tab stops the transcription.': 'Closing this tab stops the transcription.',
+  'The video changed while its speech was transcribed. Replace the captions anyway?':
+    'The video changed while its speech was transcribed. Replace the captions anyway?',
+  'Replace the captions under this clip with the transcript?':
+    'Replace the captions under this clip with the transcript?',
   'The speech stays on this device.': 'The speech stays on this device.',
   'Downloading the speech model… {percent}%': 'Downloading the speech model… {percent}%',
   'Transcribing… {percent}%': 'Transcribing… {percent}%',

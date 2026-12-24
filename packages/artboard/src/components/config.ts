@@ -87,6 +87,10 @@ export interface EditorConfig {
    * nothing says data lives in the browser (My templates' note)
    */
   desktop?: boolean
+  /** a long action runs that closing the tab would stop: the sentence that says so; null when it ends */
+  onBusy?: (message: string | null) => void
+  /** aborted when the editor closes: work that goes on behind it stops */
+  closed?: AbortSignal
   /** the unsaved-changes flag changed */
   onDirty?: (dirty: boolean) => void
   /** the design was renamed (also called once on open) */

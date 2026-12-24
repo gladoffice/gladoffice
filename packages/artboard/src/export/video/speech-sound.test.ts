@@ -5,7 +5,7 @@ import type { ArtboardDocument } from '../../types'
 import { createDocument, createPage } from '../../utils/factory'
 import * as mix from './audio-mix'
 import { RATE } from './audio-mix'
-import { SPEECH_RATE, speechSound } from './speech-sound'
+import { sameSpeech, SPEECH_RATE, speechChoices, speechPlan, speechSound } from './speech-sound'
 
 vi.mock('./audio-mix', async (original) => {
   const real = await original<typeof import('./audio-mix')>()
@@ -47,7 +47,7 @@ const decode = async (src: string, seconds = 2) => ({
 describe('speechSound', () => {
   it('mixes the Voice lane without the music, mono at 16 kHz', async () => {
     const sound = await speechSound(
-      video([clip('voice', VOICE, 0), clip('music', MUSIC, 0)]),
+      speechPlan(video([clip('voice', VOICE, 0), clip('music', MUSIC, 0)]))!,
       decode,
     )
     expect(sound!.length).toBe(3 * SPEECH_RATE)
@@ -57,13 +57,13 @@ describe('speechSound', () => {
   })
 
   it('takes the whole sound when there is no voice, and null when there is none', async () => {
-    const sound = await speechSound(video([clip('music', MUSIC, 500)]), decode)
+    const sound = await speechSound(speechPlan(video([clip('music', MUSIC, 500)]))!, decode)
     expect(Math.abs(sound![SPEECH_RATE])).toBeGreaterThan(0)
-    expect(await speechSound(video([]), decode)).toBeNull()
+    expect(speechPlan(video([]))).toBeNull()
   })
 
   it('mixes a long video in blocks, never its whole length at once, and stops on Cancel', async () => {
-    const long = video([clip('voice', VOICE, 0, 100_000)], 100_000)
+    const long = speechPlan(video([clip('voice', VOICE, 0, 100_000)], 100_000))!
     const longDecode = (src: string) => decode(src, 100)
     vi.mocked(mix.mixWindow).mockClear()
     const sound = await speechSound(long, longDecode)
@@ -77,5 +77,38 @@ describe('speechSound', () => {
     const stop = new AbortController()
     stop.abort()
     await expect(speechSound(long, longDecode, stop.signal)).rejects.toThrow()
+  })
+
+  it('takes one clip alone, at its place in the video, and says where it plays', async () => {
+    const doc = video([
+      clip('voice', VOICE, 0),
+      clip('voice', VOICE, 1500),
+      clip('music', MUSIC, 0),
+    ])
+    const plan = speechPlan(doc, 'voice-1500')!
+    expect(plan.within).toEqual({ start: 1500, end: 2500 })
+    const sound = await speechSound(plan, decode)
+    expect(sound![SPEECH_RATE / 2]).toBe(0)
+    expect(sound![SPEECH_RATE * 2]).toBeCloseTo(0.5, 2)
+    expect(speechPlan(doc, 'gone')).toBeNull()
+    expect(speechPlan(doc, 'voice')!.sounds.map((s) => s.id)).toEqual(['voice-0', 'voice-1500'])
+    expect(speechPlan(video([clip('music', MUSIC, 0)]), 'voice')).toBeNull()
+  })
+
+  it('offers the clips when there is more than one', () => {
+    const one = video([clip('voice', VOICE, 0), clip('music', MUSIC, 0)])
+    expect(speechChoices(one)).toEqual({ voice: false, clips: [] })
+    const two = video([clip('voice', VOICE, 0), clip('voice', VOICE, 1500)])
+    expect(speechChoices(two).clips.map((c) => c.id)).toEqual(['voice-0', 'voice-1500'])
+  })
+
+  it('tells a moved or replaced clip from an unrelated change', () => {
+    const doc = video([clip('voice', VOICE, 0), clip('music', MUSIC, 0)])
+    const plan = speechPlan(doc)
+    expect(sameSpeech(plan, speechPlan({ ...doc, name: 'Renamed' }))).toBe(true)
+    expect(sameSpeech(plan, speechPlan(video([clip('voice', VOICE, 0)])))).toBe(true)
+    expect(sameSpeech(plan, speechPlan(video([clip('voice', VOICE, 500)])))).toBe(false)
+    expect(sameSpeech(plan, speechPlan(video([clip('voice', MUSIC, 0)])))).toBe(false)
+    expect(sameSpeech(plan, null)).toBe(false)
   })
 })

@@ -241,12 +241,18 @@ export interface ResolvedSpeech {
 export interface TranscribeRequest {
   language?: string
   model?: 'base' | 'small'
+  /** Chinese in traditional characters; absent: the host's choice */
+  traditional?: boolean
+  /** `speechPlan`'s (export/video/speech-sound.ts); absent: all speech */
+  from?: string
 }
 
 /** a host's transcript of a video's speech as caption cues, ms on the video's clock */
 export interface ResolvedTranscript {
   language: string
   cues: CueInput[]
+  /** the captions it replaces: those that show between these times (one clip); absent: all */
+  within?: { start: number; end: number }
 }
 
 /** what a host gives a batch beyond the document: audio it read, by `piece:<id>` or `file:<path>` */

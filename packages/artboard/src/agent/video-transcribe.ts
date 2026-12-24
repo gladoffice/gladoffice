@@ -16,13 +16,22 @@ export const TRANSCRIBE_SCHEMAS = {
       op: z.literal('transcribeCaptions'),
       language: z
         .string()
-        .regex(/^[a-z]{2,3}$/)
+        .regex(/^([a-z]{2,3}|zh-Han[st])$/)
         .optional()
-        .describe("Whisper's language code, e.g. en, zh (default: detected)"),
+        .describe(
+          "Whisper's language code, e.g. en; zh-Hans or zh-Hant for Chinese in simplified or traditional characters (default: detected)",
+        ),
       model: z
         .enum(['base', 'small'])
         .optional()
         .describe('base (default) or small: slower, better'),
+      from: z
+        .string()
+        .min(1)
+        .optional()
+        .describe(
+          'voice: the Voice lane only; or the id of one audio clip or media element, and only the captions under it are replaced (default: all speech)',
+        ),
     })
     .strict()
     .describe(
@@ -35,10 +44,24 @@ export type TranscribeOp = z.infer<(typeof TRANSCRIBE_SCHEMAS)['transcribeCaptio
 export const isTranscribeOp = (op: { op: string }): op is TranscribeOp =>
   op.op === 'transcribeCaptions'
 
+/** a language as it is chosen: Whisper's code, but for Chinese with its script */
+export const languageRequest = (
+  code: string,
+): Pick<TranscribeRequest, 'language' | 'traditional'> => {
+  const script = /^zh-Han([st])$/.exec(code)?.[1]
+  return script ? { language: 'zh', traditional: script === 't' } : { language: code }
+}
+
 const requestOf = (op: Record<string, unknown>): TranscribeRequest => ({
-  ...(typeof op.language === 'string' ? { language: op.language } : {}),
+  ...(typeof op.language === 'string' ? languageRequest(op.language) : {}),
   ...(op.model === 'base' || op.model === 'small' ? { model: op.model } : {}),
+  ...(typeof op.from === 'string' ? { from: op.from } : {}),
 })
+
+/** why a host has nothing to transcribe */
+export const noSpeechSound = ({ from }: TranscribeRequest): string =>
+  from ? `"${from}" makes no sound in this video` : 'the video has no sound'
+
 export const transcribeKey = (request: TranscribeRequest): string => JSON.stringify(request)
 
 /** the transcripts a batch's transcribeCaptions ops ask for, which the host makes before it runs */
@@ -60,7 +83,7 @@ export function applyTranscribeOp(
 ): OpRecord {
   const transcript = context.transcripts?.get(transcribeKey(requestOf(op)))
   if (!transcript) throw new OpError('transcribeCaptions: speech to text is not available here')
-  const next = replaceCues(doc, transcript.cues)
+  const next = replaceCues(doc, transcript.cues, transcript.within)
   if (next.captions) doc.captions = next.captions
   else delete doc.captions
   return { op: op.op, changed: doc.captions?.cues.length ?? 0, language: transcript.language }

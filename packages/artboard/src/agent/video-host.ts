@@ -18,7 +18,7 @@ import {
 } from './op-common'
 import { audioRequests } from './video-ops'
 import { speechRequests } from './video-speech'
-import { transcribeRequests } from './video-transcribe'
+import { noSpeechSound, transcribeRequests } from './video-transcribe'
 import type { ArtboardDocument } from '../types'
 import { storedScore } from '../video/clips'
 
@@ -111,10 +111,10 @@ export async function videoContext(
           )
         const made = await transcribeVideo(
           doc,
-          { ...request, traditional: locale.current === 'zh-TW' },
+          { traditional: locale.current === 'zh-TW', ...request },
           { signal },
         )
-        if (!made) return failure('the video has no sound')
+        if (!made) return failure(noSpeechSound(request))
         transcripts.set(key, made)
       } catch (error) {
         if (signal.aborted) return 'stopped'

@@ -447,7 +447,10 @@ export async function mountEditor(
   let rev = 0
   // this document's packed media: a capture re-packs only the media that changed
   const gladMedia: GladMediaCache = new Map()
+  const closed = new AbortController()
   const config: EditorConfig = {
+    closed: closed.signal,
+    onBusy: context.onBusy?.bind(context),
     templates: context.templates,
     request: context.request ? (command) => context.request?.(command) : undefined,
     openLibrary: context.openLibrary
@@ -584,6 +587,7 @@ export async function mountEditor(
   const dispose = () => {
     if (disposed) return
     disposed = true
+    closed.abort()
     sound.stop()
     annotating()
     unwatchFront?.()

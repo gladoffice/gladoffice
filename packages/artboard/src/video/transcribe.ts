@@ -9,19 +9,21 @@ import type { ArtboardDocument } from '../types'
 /** null when the video makes no sound */
 export async function transcribeVideo(
   doc: ArtboardDocument,
-  request: TranscribeRequest & { traditional?: boolean },
+  { from, ...request }: TranscribeRequest,
   options: { signal?: AbortSignal; onProgress?: (progress: SttProgress) => void } = {},
 ): Promise<ResolvedTranscript | null> {
-  const [{ speechSound }, { decodeAudio }, { transcriptCues }, { transcriber }] = await Promise.all(
-    [
+  const [{ speechPlan, speechSound }, { decodeAudio }, { transcriptCues }, { transcriber }] =
+    await Promise.all([
       import('../export/video/speech-sound'),
       import('../export/video/audio-decode'),
       import('@gladoffice/stt'),
       import('@gladoffice/stt/client'),
-    ],
-  )
-  const audio = await speechSound(doc, (src) => decodeAudio(src, { copy: false }), options.signal)
+    ])
+  const plan = speechPlan(doc, from)
+  const decode = (src: string) => decodeAudio(src, { copy: false })
+  const audio = plan && (await speechSound(plan, decode, options.signal))
   if (!audio) return null
-  const transcript = await transcriber.transcribe({ ...request, audio }, options)
-  return { language: transcript.language, cues: transcriptCues(transcript) }
+  const { language, ...transcript } = await transcriber.transcribe({ ...request, audio }, options)
+  const cues = transcriptCues({ language, ...transcript })
+  return { language, cues, ...(plan.within ? { within: plan.within } : {}) }
 }

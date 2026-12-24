@@ -2365,8 +2365,8 @@ background?, position? }`: the font family (absent: the document's body font), t
 - **Timeline.** A **Captions** row above the audio rows: each cue a block with its text;
   drag to move, an edge to trim, double-click or Enter to edit the text in place, Delete
   removes, `+` adds a two-second cue at the playhead (cut at the next cue). Snapping and
-  the keyboard as for clips. The row's menu: Import subtitles (`.srt`, `.vtt`), Export
-  subtitles (`.srt`, `.vtt`), Caption style (the fields above, in a small popover with a
+  the keyboard as for clips. The row's menu: Import subtitles (`.srt`, `.vtt`), Transcribe
+  speech ([stt.md](stt.md), 4), Export subtitles (`.srt`, `.vtt`), Caption style (the fields above, in a small popover with a
   live preview on the stage; beside Text color, Spoken words and Words to come set
   `readColor` and `unreadColor`, each showing the text colour while absent; acceptance
   `Spoken words and Words to come set readColor and unreadColor`,

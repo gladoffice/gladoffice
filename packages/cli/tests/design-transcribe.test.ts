@@ -58,4 +58,10 @@ it('design apply transcribeCaptions replaces the captions with the video speech'
   const read = await run(['design', 'read', file, '--json'])
   const cues = read.json().detail.video.captions.cues
   expect(cues).toEqual([expect.objectContaining({ start: 3200, end: 4000, text: 'Hello there.' })])
+
+  // a clip the video does not have
+  writeFileSync(ops, JSON.stringify([{ op: 'transcribeCaptions', from: 'nowhere' }]))
+  const gone = await run(['design', 'apply', file, '--ops', ops, '--json'])
+  expect(gone.code).not.toBe(0)
+  expect(gone.stdout + gone.stderr).toContain('nowhere')
 })
