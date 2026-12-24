@@ -1,9 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // Slides PowerPoint opens: 1 to 56 in a side (docs/spec/pptx-mapping.md, Decisions 1).
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
-import { createDocument, createShape, createText } from '@gladoffice/artboard/model'
+import {
+  createDocument,
+  createShape,
+  createText,
+  type ShapeElement,
+} from '@gladoffice/artboard/model'
 import { openPptx } from '@gladoffice/pptx-engine'
-import { exportPptx, savePptxOnto } from '../src/index'
+import { exportPptx, importPptx, savePptxOnto } from '../src/index'
 
 const IN = 914_400
 
@@ -35,10 +41,12 @@ describe('slide size', () => {
     ['56 in', 1080, 8064, 1080 * 6350, 56 * IN],
   ])(
     'a document under 1 in or over 56 in is scaled as a whole: %s',
-    async (_, width, height, cx, cy) => {
+    async (name, width, height, cx, cy) => {
       const doc = sized(width, height)
       const as = structuredClone(doc)
-      const { size, elements } = await slide((await exportPptx(doc)).bytes)
+      const { bytes, scaled } = await exportPptx(doc)
+      expect(scaled).toBe(!['1 in', '56 in'].includes(name))
+      const { size, elements } = await slide(bytes)
       expect(doc).toEqual(as)
       expect(Math.abs(size.cx - cx)).toBeLessThanOrEqual(1)
       expect(size.cy).toBe(cy)
@@ -50,16 +58,26 @@ describe('slide size', () => {
     },
   )
 
-  it('a save onto a scaled export keeps its scale', async () => {
-    const doc = sized(128, 128)
-    const { bytes, source } = await exportPptx(doc)
+  it('an opened deck keeps its size, and what is on it, over 56 in', async () => {
+    // a deck of 40 × 30 in, every measure doubled
+    const files = unzipSync((await exportPptx(sized(5760, 4320))).bytes)
+    for (const name of Object.keys(files))
+      if (/presentation\.xml$|slides\/slide1\.xml$/.test(name))
+        files[name] = strToU8(
+          strFromU8(files[name]!).replace(/<(?:p:sldSz|a:off|a:ext) [^>]*>/g, (tag) =>
+            tag.replace(/="(\d+)"/g, (_, n) => `="${Number(n) * 2}"`),
+          ),
+        )
+    const bytes = zipSync(files)
+    const { doc, source } = await importPptx(bytes)
     const base = { bytes, source, snapshot: structuredClone(doc) }
-    const box = doc.pages[0]!.elements[0]!
-    box.x = 64
-    const { size, elements } = await slide((await savePptxOnto(doc, base)).bytes)
-    expect(size).toMatchObject({ cx: IN, cy: IN })
-    const moved = elements.map((e) => e.transform.offset.x)
-    expect(moved).toContain(IN / 2)
+    const shape = doc.pages[0]!.elements[0] as ShapeElement
+    shape.fill = '#ff0000'
+    const [was, now] = [await slide(bytes), await slide((await savePptxOnto(doc, base)).bytes)]
+    expect(now.size).toEqual(was.size)
+    expect(now.size).toMatchObject({ cx: 80 * IN, cy: 60 * IN })
+    const places = (of: typeof was) => of.elements.map((e) => e.transform.offset)
+    expect(places(now)).toEqual(places(was))
   })
 
   it('a page no slide can hold is refused', async () => {

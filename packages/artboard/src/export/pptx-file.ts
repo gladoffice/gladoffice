@@ -35,19 +35,23 @@ export async function toPptx(doc: ArtboardDocument) {
   const flyThroughLosses = flyThrough
     ? flyThrough.flyThroughPptxLosses(doc.flyThrough!).map((key) => t(key))
     : []
-  const { bytes, notice } = await exportPptx(await withStills(withShaderStills(withFlyThrough)), {
-    loadImage: (src) => {
-      const picture = previous.get(src) ?? pictures.get(src) ?? loadPicture(src)
-      pictures.set(src, picture)
-      return picture
+  const { bytes, notice, scaled } = await exportPptx(
+    await withStills(withShaderStills(withFlyThrough)),
+    {
+      loadImage: (src) => {
+        const picture = previous.get(src) ?? pictures.get(src) ?? loadPicture(src)
+        pictures.set(src, picture)
+        return picture
+      },
     },
-  })
+  )
   const { lost, effects } = exportLosses(notice)
   return {
     bytes: await officeRepaired(bytes),
     skipped: lost.length,
     lost,
     effects,
+    scaled,
     flyThroughLosses,
   }
 }

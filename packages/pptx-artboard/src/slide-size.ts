@@ -9,7 +9,7 @@ const MAX_SIDE = 8064
 /**
  * The document as PowerPoint can hold it: scaled as a whole when a side is under 1 in or over
  * 56 in, as the PDF export does past 200 in; itself when it fits (docs/spec/pptx-mapping.md,
- * Decisions 1). An export and every later save onto its file scale alike.
+ * Decisions 1). For an export: a save onto an opened deck keeps that file's size.
  */
 export function inSlideSize(doc: ArtboardDocument): ArtboardDocument {
   const [short, long] = [Math.min(doc.width, doc.height), Math.max(doc.width, doc.height)]

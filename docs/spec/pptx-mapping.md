@@ -35,10 +35,10 @@ Classes used in the tables:
      12191695 EMU → 1919.95 px) changes by less than 1 px on a round trip. We accept that.
    - PowerPoint opens slides of 1 to 56 in a side (144 to 8064 px). A document with a side
      outside that is scaled as a whole into it (`inSlideSize`), as the PDF export scales a page
-     past 200 in: a 90 px high banner's slide is 1 in high. A later save onto the exported file
-     scales alike. A page over 56 times as long as wide fits at no scale and is refused with a
+     past 200 in, and the notice says so: a 90 px high banner's slide is 1 in high. A deck
+     opened from PowerPoint keeps its size, whatever it is. A page over 56 times as long as wide fits at no scale and is refused with a
      sentence. Acceptance (`slide-size.test.ts`): `a document under 1 in or over 56 in is scaled
-as a whole`, `a save onto a scaled export keeps its scale`, `a page no slide can hold is
+as a whole`, `an opened deck keeps its size, and what is on it, over 56 in`, `a page no slide can hold is
 refused`.
 2. **Geometry comes from the render tree, content comes from the engine model.**
    - Import calls `buildRenderSlide(slide, deck.size, { fitWidthPx: cx / 6350 })`

@@ -355,7 +355,9 @@
         if (!config.toPptx) return
         // one slide size: a design's pages of other heights fit the first page's
         const { pptxDocument } = await import('../../export/pptx-pages')
-        const { bytes, skipped, effects, flyThroughLosses } = await config.toPptx(pptxDocument(doc))
+        const { bytes, skipped, effects, scaled, flyThroughLosses } = await config.toPptx(
+          pptxDocument(doc),
+        )
         saved = await save(
           new Blob([bytes.slice()], {
             type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
@@ -366,7 +368,7 @@
         // (docs/spec/fly-through.md, 5): the closing toast, in place of "Exported"
         losses =
           [
-            pptxLossNotice(skipped, effects),
+            pptxLossNotice(skipped, effects, 0, scaled),
             flyThroughLosses?.length
               ? t('PowerPoint leaves out: {list}|fly-through pptx notice', {
                   list: flyThroughLosses.join(', '),

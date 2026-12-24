@@ -462,11 +462,21 @@ export function writeSlideSettings(
 }
 
 // every slide re-reads its layout and master; one parse of each serves the whole export
-export function exportPptx(
+export async function exportPptx(
   doc: ArtboardDocument,
   options: { loadImage?: LoadImage } = {},
-): Promise<{ bytes: Uint8Array; notice: ExportNotice[]; source: PptxSource }> {
-  return withParseMemo(() => exportDeck(inSlideSize(doc), options))
+): Promise<{
+  bytes: Uint8Array
+  notice: ExportNotice[]
+  source: PptxSource
+  /** the pages were scaled into the sizes PowerPoint opens */
+  scaled: boolean
+}> {
+  const sized = inSlideSize(doc)
+  return withParseMemo(async () => ({
+    ...(await exportDeck(sized, options)),
+    scaled: sized !== doc,
+  }))
 }
 
 async function exportDeck(

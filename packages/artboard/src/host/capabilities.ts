@@ -42,7 +42,7 @@ export interface PptxModule {
   exportPptx(
     doc: ArtboardDocument,
     options?: { loadImage?: PptxLoadImage },
-  ): Promise<{ bytes: Uint8Array; notice: unknown[] }>
+  ): Promise<{ bytes: Uint8Array; notice: unknown[]; scaled: boolean }>
   /** what a notice says: the elements left out by slide and kind, the effects played otherwise */
   exportLosses(notice: readonly unknown[]): {
     lost: { slide: number; kind: string }[]

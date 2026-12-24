@@ -259,11 +259,18 @@ async function pptx({ input, ctx }: ExportCall): Promise<Produced> {
 interface PptxLosses {
   lost: { slide: number; kind: string }[]
   effects: string[]
+  scaled?: boolean
 }
 
 /** The PowerPoint export's notice as warnings, each loss named (pptx-mapping.md, Lossy on export). */
-export function pptxLossWarnings({ lost, effects }: PptxLosses) {
+export function pptxLossWarnings({ lost, effects, scaled }: PptxLosses) {
   const warnings = []
+  if (scaled)
+    warnings.push({
+      code: 'pages_scaled',
+      message: 'PowerPoint slides are 1 to 56 inches a side, so the pages were scaled to fit',
+      suggestion: 'set a page size between 1 and 56 inches to keep the measurements',
+    })
   if (lost.length)
     warnings.push({
       code: 'elements_skipped',
@@ -566,6 +573,7 @@ export const DESIGN_EXPORTS_WARNING_CODES = [
   'form_unsent',
   'cta_no_target',
   'option_ignored',
+  'pages_scaled',
   'pictures_not_converted',
   'fly_through_not_in_pptx',
   'svg_pages_zip',

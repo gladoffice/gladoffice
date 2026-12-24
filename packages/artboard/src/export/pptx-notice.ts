@@ -18,6 +18,7 @@ export function pptxLossNotice(
   skipped: number,
   effects: readonly string[] = [],
   workbooks = 0,
+  scaled = false,
 ): string | null {
   const parts = [
     skipped ? t('{count} elements could not be exported to PowerPoint', { count: skipped }) : '',
@@ -29,6 +30,7 @@ export function pptxLossNotice(
     workbooks
       ? t('Changed charts saved without their Excel data: {count}', { count: workbooks })
       : '',
+    scaled ? t('PowerPoint slides are 1 to 56 inches a side, so the pages were scaled to fit') : '',
   ].filter(Boolean)
   return parts.length ? parts.join('. ') : null
 }
