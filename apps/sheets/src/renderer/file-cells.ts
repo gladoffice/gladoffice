@@ -183,8 +183,7 @@ export function isOrdinaryFormula(
   const text = fileFormulaAt(state, sheetId, row, column)
   if (!text || spillsDynamicArray(text)) return false
   if (fileFormulaAt(state, sheetId, row, column, state.arrayFormulas)) return false
-  const written = journalCellContentAt(state.editJournal, sheetId, row, column)
-  return !written.found || written.formula === `=${text}`
+  return !journalCellContentAt(state.editJournal, sheetId, row, column).found
 }
 
 /** The sheet to read for the cells the file has on one: a sheet this session made has none of its
