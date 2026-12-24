@@ -11,7 +11,7 @@ import { isCompositionFile, isPptx } from './export/formats'
 import { warmGladWorker } from './export/glad-worker'
 import type { SemanticAsk } from './export/semantic'
 import { pptx, templates } from './host/capabilities'
-import { loadPicture, officeRepaired, toPptx, upright, withStills } from './export/pptx-file'
+import { loadPicture, officeRepaired, toPptx, withStills } from './export/pptx-file'
 import type { ArtboardEditorContext, ArtboardEditorHandle, PptxImport } from './mount'
 
 export async function mountEditor(
@@ -121,16 +121,15 @@ async function fromPptx(
   let own: Set<string> | undefined
   const picture = async (src: string) => {
     const loaded = await loadPicture(src)
-    return own?.has(src) ? loaded : upright(loaded)
+    return own?.has(src) ? loaded : (await import('./export/picture-metadata')).upright(loaded)
   }
   const saver = pptxSaver({ bytes, source, snapshot: doc }, picture, createPptxSaveWorker)
   return {
     doc,
     loaded: (loaded) => saver.loaded((original = loaded)),
     save: async (current) => {
-      const { stringsOf, stripPictures } = await import('./export/picture-metadata')
-      const deck = structuredClone(await withStills(current))
-      await stripPictures(deck, (own ??= stringsOf(original)))
+      const { stringsOf, inlineBlobImages } = await import('./export/picture-metadata')
+      const deck = await inlineBlobImages(await withStills(current), (own ??= stringsOf(original)))
       const saved = await saver.save(deck)
       return { ...saved, bytes: await officeRepaired(saved.bytes) }
     },

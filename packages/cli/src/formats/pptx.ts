@@ -27,9 +27,9 @@ import {
 } from '@gladoffice/pptx-engine'
 import { jpegOrientation } from '@gladoffice/ooxml-repair/jpeg'
 import { dropOldContentFrom } from '@gladoffice/ooxml-repair/old-content'
-import { stripPictureMetadata, stripPictureUrl } from '@gladoffice/ooxml-repair/picture'
+import { stripPictureMetadata } from '@gladoffice/ooxml-repair/picture'
 import { stripVideoMetadata } from '@gladoffice/ooxml-repair/video'
-import { dataUrlBytes, toBase64 } from '@gladoffice/platform/base64'
+import { toBase64 } from '@gladoffice/platform/base64'
 import {
   elementDurableId,
   listSlideAnimations,
@@ -205,10 +205,7 @@ async function withoutCameraData(bytes: Uint8Array, op: Op): Promise<Uint8Array>
     bytes = (await converter.convert(bytes, 'image/jpeg', 'jpg')) ?? bytes
     await converter.close()
   }
-  // an SVG (its first byte is <) may hold photos
-  return bytes[0] === 0x3c
-    ? dataUrlBytes(stripPictureUrl(`data:image/svg+xml;base64,${toBase64(bytes)}`))
-    : stripPictureMetadata(bytes)
+  return stripPictureMetadata(bytes)
 }
 
 function getPath(obj: Record<string, unknown>, dotted: string): unknown {

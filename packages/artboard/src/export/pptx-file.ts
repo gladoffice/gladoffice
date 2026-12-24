@@ -11,7 +11,7 @@ import { t } from '../i18n'
 import { pptx } from '../host/capabilities'
 import type { ArtboardDocument } from '../types'
 
-type Picture = { bytes: Uint8Array; ext: string } | null
+export type Picture = { bytes: Uint8Array; ext: string } | null
 
 /** Decoded pictures of the last export: a .pptx tab rebuilds its file on every save. */
 let pictures = new Map<string, Promise<Picture>>()
@@ -22,8 +22,8 @@ let pictures = new Map<string, Promise<Picture>>()
  * (docs/spec/motion.md, 9.14). No picture keeps its camera data (office-hidden-data.md).
  */
 export async function toPptx(source: ArtboardDocument) {
-  const [{ exportPptx, exportLosses }, { withShaderStills }, { inlineBlobImages }] =
-    await Promise.all([pptx(), import('../animation/shader-still'), import('./html/bundle')])
+  const [{ exportPptx, exportLosses }, { withShaderStills }, { inlineBlobImages, upright }] =
+    await Promise.all([pptx(), import('../animation/shader-still'), import('./picture-metadata')])
   const doc = await inlineBlobImages(source)
   const previous = pictures
   pictures = new Map()
@@ -49,16 +49,6 @@ export async function toPptx(source: ArtboardDocument) {
     effects,
     flyThroughLosses,
   }
-}
-
-/** A photo the camera turned, drawn upright: not every reader applies its Exif orientation. */
-export async function upright(picture: Picture): Promise<Picture> {
-  if (picture?.ext !== 'jpg') return picture
-  const { jpegOrientation } = await import('@gladoffice/ooxml-repair/jpeg')
-  if (jpegOrientation(picture.bytes) === 1) return picture
-  const { browserConvertPicture } = await import('@gladoffice/ooxml-repair')
-  const bytes = await browserConvertPicture()?.(picture.bytes, 'image/jpeg', 'jpg')
-  return bytes ? { bytes, ext: 'jpg' } : picture
 }
 
 /** Animated SVG pictures' still PNGs of earlier saves, by their still SVG. */

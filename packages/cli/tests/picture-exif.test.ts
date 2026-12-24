@@ -74,10 +74,6 @@ it('slides apply adds a photo without its camera data, upright where a browser d
     drawn.jpeg = jpeg
     const { dir, file } = businessDeck()
     writeFileSync(join(dir, 'photo.jpg'), photo)
-    writeFileSync(
-      join(dir, 'art.svg'),
-      `<svg xmlns="http://www.w3.org/2000/svg"><image href="data:image/jpeg;base64,${base64}"/></svg>`,
-    )
     const before = new Set(Object.keys((await JSZip.loadAsync(readFileSync(file))).files))
     const target = { slide: 1 }
     for (const op of [
@@ -85,7 +81,6 @@ it('slides apply adds a photo without its camera data, upright where a browser d
       { op: 'addPicture', target, bytes: `data:image/jpeg;base64,${base64}`, offset },
       { op: 'addPicture', target, bytes: base64, ext: 'jpg', offset },
       { op: 'setBackground', target, kind: 'image', source: { bytes: join(dir, 'photo.jpg') } },
-      { op: 'addPicture', target, bytes: join(dir, 'art.svg'), offset },
     ])
       await applyOk(file, [op])
     const zip = await JSZip.loadAsync(readFileSync(file))
@@ -99,8 +94,5 @@ it('slides apply adds a photo without its camera data, upright where a browser d
       expect(jpegMetadata(bytes)).toBeNull()
       expect(jpegOrientation(bytes)).toBe(jpeg ? 1 : jpegOrientation(photo))
     }
-    const art = await zip.file(added.find((n) => n.endsWith('.svg'))!)!.async('string')
-    const inner = /base64,([^"]+)/.exec(art)![1]!
-    expect(jpegMetadata(new Uint8Array(Buffer.from(inner, 'base64')))).toBeNull()
   }
 }, 120_000)

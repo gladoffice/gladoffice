@@ -72,6 +72,10 @@ onto its own file, by Save and by Export, and keeps its own pictures byte for by
 document covers them); a photo or video added to it is cut, and turned, the same way. So is one an
 op of `slides apply` or `create --type pptx` puts in; with no local browser to draw it, a turned
 photo keeps its orientation. A slide pasted from another deck keeps its pictures as they are.
+The app loads what cuts the pictures (`picture-metadata.ts`) with the first save or export, or while
+idle, never with the first open. When it cannot be loaded, the save or export fails with its usual
+message and writes nothing: no picture goes out uncut, and the document keeps its photo and its
+unsaved mark.
 
 A Word document's HTML (one file, website folder, Save As, the CLI's), EPUB and Markdown copies
 cut it too (`stripPicturesIn`, on the text that holds the pictures as data URLs), and so do Code
@@ -236,7 +240,8 @@ as last saved` and `inspect names a workbook's folder path and clean removes it`
 
 Pictures and videos in exports: `packages/artboard/src/export/picture-metadata.test.ts`,
 `picture-metadata-pptx.test.ts` (`a PowerPoint export carries its photos without it`, `a photo the camera turned is drawn upright in a
-PowerPoint export`, `a photo added to a deck opened from PowerPoint loses it, the deck’s own keep
+PowerPoint export`, `a save or export whose cleaning code cannot load fails and writes nothing; the next one works`,
+`a photo added to a deck opened from PowerPoint loses it, the deck’s own keep
 theirs`); `slides apply adds a photo without its camera data, upright where a browser draws it`
 (`packages/cli/tests/picture-exif.test.ts`); `a deck opened from PowerPoint exports PowerPoint onto its own file, keeping
 what it cannot edit` (`packages/artboard/src/mount.test.ts`);

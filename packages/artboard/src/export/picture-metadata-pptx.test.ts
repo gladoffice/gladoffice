@@ -112,3 +112,32 @@ it('a photo added to a deck opened from PowerPoint loses it, the deck’s own ke
   // the document in the editor keeps the photo as it was added
   expect(JSON.stringify(doc)).toContain(url(OTHER))
 })
+
+it('a save or export whose cleaning code cannot load fails and writes nothing; the next one works', async () => {
+  const { exportPptx } = await pptx()
+  const deck = (await exportPptx(design())).bytes
+  vi.stubGlobal('document', { fonts: { add() {} } })
+  vi.stubGlobal('FontFace', class {})
+  await mountEditor({} as HTMLElement, { lang: 'en' } as EditorContext)
+  const context = shell.mountEditor.mock.lastCall![1] as ArtboardEditorContext
+  const opened = await context.fromPptx!(deck, 'deck.pptx')
+  opened.loaded(structuredClone(opened.doc))
+  const doc = structuredClone(opened.doc)
+  doc.pages[0]!.elements.push(image(url(OTHER)))
+  vi.doMock('./picture-metadata', () => {
+    throw new Error('offline')
+  })
+  try {
+    await expect(opened.save(doc)).rejects.toThrow()
+    await expect(toPptx(doc)).rejects.toThrow()
+  } finally {
+    vi.doUnmock('./picture-metadata')
+  }
+  // the document still holds the photo, and the next save writes it cleaned
+  expect(JSON.stringify(doc)).toContain(url(OTHER))
+  canvas()
+  for (const { bytes } of [await opened.save(doc), await toPptx(doc)]) {
+    expect(photos(bytes).some((photo) => same(photo, DRAWN))).toBe(true)
+    expect(photos(bytes).some((photo) => same(photo, OTHER))).toBe(false)
+  }
+})
