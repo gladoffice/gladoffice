@@ -109,6 +109,7 @@ heading and its acceptance test names; the anchors below keep old links to this 
   - <a id="check-spelling-and-translate-slide-slides-ai"></a>[Check spelling and Translate slide (Slides, AI)](editors/design-slides-more.md#check-spelling-and-translate-slide-slides-ai)
   - <a id="my-templates-slides"></a>[My templates (Slides)](editors/design-slides-more.md#my-templates-slides)
   - <a id="powerpoint-keys-font-sizes-and-theme-colours-slides"></a>[PowerPoint keys, font sizes and theme colours (Slides)](editors/design-slides-more.md#powerpoint-keys-font-sizes-and-theme-colours-slides)
+- [Editors: Sheets on screen](editors/spreadsheet-screen.md)
 - [Editors: Website & App design](editors/website-app.md)
   - <a id="website--app-design-glad-kind-site-or-app"></a>[Website & App design (`.glad`, kind `site` or `app`)](editors/website-app.md#website--app-design-glad-kind-site-or-app)
     - <a id="auto-layout-and-breakpoints-websites"></a>[Auto layout and breakpoints (websites)](editors/website-app.md#auto-layout-and-breakpoints-websites)

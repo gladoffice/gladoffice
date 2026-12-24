@@ -10,6 +10,7 @@ import { columnLabel, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-ad
 import type { WorkbookPagePrintSettings } from '../shared/desktop-api'
 import type { HeaderFooterParts, PageSetupJournalState, StructuralJournalOp } from './edit-journal'
 import { regionPaperSize } from './paper-sizes'
+import type { LazyWorkbookState } from './univer-state'
 import { fileRangeToScreenRange, fileToScreen } from './view-transform'
 
 export interface PrintMargins {
@@ -214,6 +215,19 @@ export function resolveEffectivePageSetup(
     headerFooterScaleWithDoc: file?.headerFooterFixedSize !== true,
     headerFooterPictures: file?.headerFooterPictures ?? [],
   }
+}
+
+/// The page setup a sheet prints with now: this session's Page Layout over the file's.
+export function sheetPageSetup(
+  state: LazyWorkbookState | null,
+  sheetId: string,
+): EffectivePageSetup {
+  return resolveEffectivePageSetup(
+    state?.editJournal.pageSetup.get(sheetId) ?? {},
+    state?.sheetFilePageSetups.get(sheetId) ?? null,
+    state?.file.sheets.find((sheet) => sheet.id === sheetId) ?? null,
+    state?.editJournal.structuralOps.get(sheetId) ?? [],
+  )
 }
 
 /// Splits a defined-name formula on commas outside quoted sheet names.

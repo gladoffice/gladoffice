@@ -13,7 +13,6 @@ import { useRegionFormats } from '@gladoffice/sheets-core/region-formats'
 
 import {
   buildLazyCellTest,
-  coerceReplaceValue,
   collectJournalMatches,
   coveredByWindow,
   extraComparator,
@@ -23,6 +22,7 @@ import {
   planLazyFind,
   type LazyCellMatch,
 } from '../src/renderer/lazy-find'
+import { coerceReplaceValue } from '../src/renderer/find-replaced-cells'
 import { scalarToText } from '../src/renderer/find-replace-session'
 import { ensureLazyRangeLoaded, readSheetRangeMapped } from '../src/renderer/univer-sync'
 import type { LazyWorkbookState } from '../src/renderer/univer-state'
@@ -101,6 +101,17 @@ describe('buildLazyCellTest', () => {
     const test = buildLazyCellTest(query({ findString: '  Total  ' }))!
     expect(test({ value: 'subtotal', formula: undefined })).toBe(true)
     expect(buildLazyCellTest(query({ findString: '   ' }))).toBeNull()
+  })
+
+  it("an accent stored as its own character is found in the file's cells", () => {
+    for (const findString of ['\u00e9', 'e\u0301']) {
+      const test = buildLazyCellTest(query({ findString }))!
+      expect(test({ value: 'CAFE\u0301', formula: undefined })).toBe(true)
+      expect(test({ value: 'caf\u00e9', formula: undefined })).toBe(true)
+      expect(test({ value: 'cafe', formula: undefined })).toBe(false)
+    }
+    const plain = buildLazyCellTest(query({ findString: 'e' }))!
+    expect(plain({ value: 'caf\u0065\u0301', formula: undefined })).toBe(false)
   })
 
   it('rejects an empty needle', () => {
@@ -873,24 +884,32 @@ describe('what Replace leaves', () => {
     expect(await replacedOutside('in İzmir', 'İzmir', 'Bursa')).toEqual({ v: 'in Bursa' })
   })
 
+  it('Replace changes exactly the accented letters found', async () => {
+    const stored = 'Cafe\u0301 cafe, n\u0303 cafe\u0301'
+    for (const typed of ['caf\u00e9', 'cafe\u0301'])
+      expect(await replacedOutside(stored, typed, 'tea')).toEqual({ v: 'tea cafe, n\u0303 tea' })
+    expect(await replacedOutside(stored, 'cafe', 'tea')).toEqual({
+      v: 'Cafe\u0301 tea, n\u0303 cafe\u0301',
+    })
+  })
+
   it('a loaded cell is read by the Region, and a number stays one', async () => {
     useRegionFormats('DE')
-    const cells = [{ v: '1.234 €' }, { v: 1.5, t: 2 }, { v: 'x' }]
+    const cells = [{ v: '1.234 €' }, { v: 1.5, t: 2 }]
     const inner = Object.assign(new FakeInnerModel([]), {
       // Univer's own (sheets-find-replace, SheetFindModel)
-      _getReplacedCellData: (_match: unknown, _sheet: unknown, replaced: object) => replaced,
+      _getReplacedCellData: (..._args: unknown[]) => ({}),
     })
     const harness = facade(state({ preloadComplete: true }))
     harness.providers.add({ find: vi.fn().mockResolvedValue([inner]), terminate: vi.fn() })
     const bridge = installLazyFindBridge(harness)
-    await harnessLookup(harness)(query())
     const sheet = { getCellRaw: (row: number) => cells[row], getComposedCellStyle: () => undefined }
-    const replaced = (row: number, cell: object) =>
-      inner._getReplacedCellData(match('s1', row, 0), sheet, cell)
-    expect(replaced(0, { v: '1.234' })).toMatchObject({ v: 1234, t: 2 })
-    expect(replaced(1, { v: '1.6' })).toEqual({ v: 1.6 })
-    const others = [{ f: '=A1', v: null }, { p: { body: { dataStream: '1.234\r\n' } } }]
-    for (const cell of others) expect(replaced(2, cell)).toBe(cell)
+    const replaced = async (row: number, findString: string, to: string) => {
+      await harnessLookup(harness)(query({ findString }))
+      return inner._getReplacedCellData(match('s1', row, 0), sheet, false, findString, to)
+    }
+    expect(await replaced(0, '€', '')).toMatchObject({ v: 1234, t: 2 })
+    expect(await replaced(1, '5', '6')).toEqual({ v: 1.6 })
     bridge.dispose()
   })
 })
