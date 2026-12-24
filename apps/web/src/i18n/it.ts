@@ -433,6 +433,7 @@ export default {
   importAnimations: 'Animazioni',
   importSlides: 'Transizioni e impostazioni delle diapositive',
   importObjects: 'Grafici (ora immagini) e oggetti non supportati',
+  importComments: 'Commenti in thread (conservati nel file, non mostrati)',
   agentDock: 'Assistente AI',
   agentDockOpen: 'Apri l’assistente AI',
   agentDockClose: 'Chiudi l’assistente AI',
@@ -459,7 +460,7 @@ export default {
   bridgeConnected: 'AI esterna connessa: {name}',
   bridgeDisconnect: 'Disconnetti',
   errorPermissionDenied:
-    'Il browser ha negato l’autorizzazione. Il documento è ancora aperto: consenti l’accesso o usa Salva con nome.',
+    'L’autorizzazione a scrivere nel file è stata negata. Il documento è ancora aperto: consenti l’accesso o usa Salva con nome.',
   errorReadDenied:
     'La lettura del file non è stata consentita. Aprilo di nuovo e consenti l’accesso.',
   errorStorageFull:
@@ -475,6 +476,8 @@ export default {
   errorPermissionsNotKept:
     'Impossibile mantenere i permessi di questo file. Salvalo con un altro nome.',
   errorFileInUse: 'Il file è in uso da un altro programma. Riprova.',
+  errorFolderMissing:
+    'Impossibile trovare l’unità o la cartella del file. Collegala e riprova, oppure salva altrove un documento aperto con Salva con nome.',
   starFile: 'Contrassegna «{name}» con una stella',
   unstarFile: 'Rimuovi la stella da «{name}»',
   removeRecent: 'Rimuovi «{name}» dall’elenco',

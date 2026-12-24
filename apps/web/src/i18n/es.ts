@@ -437,6 +437,7 @@ export default {
   importAnimations: 'Animaciones',
   importSlides: 'Transiciones y ajustes de las diapositivas',
   importObjects: 'Gráficos (ahora imágenes) y objetos no compatibles',
+  importComments: 'Comentarios en hilos (se conservan en el archivo, no se muestran)',
   agentDock: 'Asistente de IA',
   agentDockOpen: 'Abrir el asistente de IA',
   agentDockClose: 'Cerrar el asistente de IA',
@@ -463,7 +464,7 @@ export default {
   bridgeConnected: 'IA externa conectada: {name}',
   bridgeDisconnect: 'Desconectar',
   errorPermissionDenied:
-    'El navegador denegó el permiso. Tu documento sigue abierto; permite el acceso o usa Guardar como.',
+    'Se denegó el permiso para escribir en el archivo. Tu documento sigue abierto; permite el acceso o usa Guardar como.',
   errorReadDenied: 'No se permitió leer el archivo. Ábrelo de nuevo y permite el acceso.',
   errorStorageFull:
     'El almacenamiento del navegador está lleno. Descarga tu documento antes de borrar el almacenamiento o cerrar esta pestaña.',
@@ -478,6 +479,8 @@ export default {
   errorPermissionsNotKept:
     'No se pueden conservar los permisos del archivo. Guárdalo con otro nombre.',
   errorFileInUse: 'Otro programa está usando el archivo. Inténtalo de nuevo.',
+  errorFolderMissing:
+    'No se encuentra su unidad o carpeta. Conéctala e inténtalo de nuevo, o guarda un documento abierto en otro lugar con Guardar como.',
   starFile: 'Marcar «{name}» con una estrella',
   unstarFile: 'Quitar la estrella de «{name}»',
   removeRecent: 'Quitar «{name}» de la lista',

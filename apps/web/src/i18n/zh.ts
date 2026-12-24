@@ -414,6 +414,7 @@ export default {
   importAnimations: '动画',
   importSlides: '切换效果和幻灯片设置',
   importObjects: '图表（现为图片）和不支持的对象',
+  importComments: '对话式批注（保留在文件中，不显示）',
   agentDock: 'AI助手',
   agentDockOpen: '打开AI助手',
   agentDockClose: '关闭AI助手',
@@ -439,7 +440,7 @@ export default {
   bridgeDeny: '拒绝',
   bridgeConnected: '外部AI已连接：{name}',
   bridgeDisconnect: '断开连接',
-  errorPermissionDenied: '浏览器拒绝了权限。文档仍处于打开状态，请允许访问或使用“另存为”。',
+  errorPermissionDenied: '写入文件的权限被拒绝。文档仍处于打开状态，请允许访问或使用“另存为”。',
   errorReadDenied: '未获准读取文件。请重新打开并允许访问。',
   errorStorageFull: '浏览器存储空间已满。请先下载文档，再清除存储或关闭此标签页。',
   errorStorageUnavailable: '此浏览器无法打开本地存储，因此标签页关闭后将无法恢复文档。',
@@ -449,6 +450,8 @@ export default {
   errorNotAPackage: '“{name}”不是GladOffice文档文件夹。',
   errorPermissionsNotKept: '无法保留此文件的权限。请换个文件名保存。',
   errorFileInUse: '其他程序正在使用此文件。请重试。',
+  errorFolderMissing:
+    '找不到文件所在的磁盘或文件夹。请接好后重试，或用“另存为”将打开的文档保存到其他位置。',
   starFile: '为“{name}”加星标',
   unstarFile: '移除“{name}”的星标',
   removeRecent: '从列表中移除“{name}”',
@@ -648,7 +651,7 @@ export default {
   errorUncheckedTarget:
     '无法读取“{name}”，因此无法确认它是否为较新版本的GladOffice项目。请换个文件名保存。',
   errorChangedOnDisk: '在此处打开“{name}”之后，其他程序在磁盘上修改了它。',
-  changedOnDiskAsk: '要用你的版本替换它，还是将你的版本另存为其他名称？',
+  changedOnDiskAsk: '要用你的版本替换它，还是用其他名称保存你的版本？',
   changedOnDiskReplace: '替换',
   changedOnDiskOpen:
     '其他程序在磁盘上修改了“{name}”。此标签页保留着你未保存的更改，“保存”会在替换文件前先询问。',

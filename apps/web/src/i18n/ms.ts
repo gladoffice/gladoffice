@@ -433,6 +433,7 @@ export default {
   importAnimations: 'Animasi',
   importSlides: 'Peralihan dan tetapan slaid',
   importObjects: 'Carta (kini imej) dan objek yang tidak disokong',
+  importComments: 'Komen berbenang (disimpan dalam fail, tidak dipaparkan)',
   agentDock: 'Pembantu AI',
   agentDockOpen: 'Buka pembantu AI',
   agentDockClose: 'Tutup pembantu AI',
@@ -459,7 +460,7 @@ export default {
   bridgeConnected: 'AI luaran bersambung: {name}',
   bridgeDisconnect: 'Putuskan sambungan',
   errorPermissionDenied:
-    'Pelayar menolak kebenaran. Dokumen anda masih terbuka; benarkan akses atau gunakan Simpan Sebagai.',
+    'Kebenaran untuk menulis fail itu ditolak. Dokumen anda masih terbuka; benarkan akses atau gunakan Simpan Sebagai.',
   errorReadDenied: 'Pembacaan fail tidak dibenarkan. Buka semula fail itu dan benarkan akses.',
   errorStorageFull:
     'Storan pelayar penuh. Muat turun dokumen anda sebelum mengosongkan storan atau menutup tab ini.',
@@ -473,6 +474,8 @@ export default {
   errorNotAPackage: '“{name}” bukan folder dokumen GladOffice.',
   errorPermissionsNotKept: 'Keizinan fail ini tidak dapat dikekalkan. Simpan dengan nama lain.',
   errorFileInUse: 'Fail sedang digunakan oleh program lain. Cuba lagi.',
+  errorFolderMissing:
+    'Pemacu atau foldernya tidak dapat ditemui. Sambungkannya dan cuba lagi, atau simpan dokumen yang terbuka di tempat lain dengan Simpan Sebagai.',
   starFile: 'Tandakan “{name}” dengan bintang',
   unstarFile: 'Alih keluar bintang daripada “{name}”',
   removeRecent: 'Alih keluar “{name}” daripada senarai',

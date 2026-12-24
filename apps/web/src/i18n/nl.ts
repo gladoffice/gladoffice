@@ -438,6 +438,7 @@ export default {
   importAnimations: 'Animaties',
   importSlides: 'Overgangen en diainstellingen',
   importObjects: 'Grafieken (nu afbeeldingen) en niet-ondersteunde objecten',
+  importComments: 'Opmerkingenthreads (blijven in het bestand, worden niet weergegeven)',
   agentDock: 'AI-assistent',
   agentDockOpen: 'AI-assistent openen',
   agentDockClose: 'AI-assistent sluiten',
@@ -464,7 +465,7 @@ export default {
   bridgeConnected: 'Externe AI verbonden: {name}',
   bridgeDisconnect: 'Loskoppelen',
   errorPermissionDenied:
-    'De browser heeft de toestemming geweigerd. Je document is nog geopend; sta toegang toe of gebruik Opslaan als.',
+    'De toestemming om naar het bestand te schrijven is geweigerd. Je document is nog geopend; sta toegang toe of gebruik Opslaan als.',
   errorReadDenied:
     'Er is geen toestemming gegeven om het bestand te lezen. Open het opnieuw en sta toegang toe.',
   errorStorageFull:
@@ -480,6 +481,8 @@ export default {
   errorPermissionsNotKept:
     'De toegangsrechten van dit bestand kunnen niet behouden blijven. Sla het onder een andere naam op.',
   errorFileInUse: 'Een ander programma gebruikt dit bestand. Probeer het opnieuw.',
+  errorFolderMissing:
+    'Het station of de map van het bestand is niet gevonden. Sluit het aan en probeer het opnieuw, of sla een geopend document elders op met Opslaan als.',
   starFile: '‘{name}’ een ster geven',
   unstarFile: 'De ster van ‘{name}’ verwijderen',
   removeRecent: '‘{name}’ uit de lijst verwijderen',

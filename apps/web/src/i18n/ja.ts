@@ -434,6 +434,7 @@ export default {
   importAnimations: 'アニメーション',
   importSlides: '画面切り替えとスライドの設定',
   importObjects: 'グラフ（現在は画像）とサポートされていないオブジェクト',
+  importComments: 'スレッド形式のコメント（ファイルには残りますが、表示されません）',
   agentDock: 'AIアシスタント',
   agentDockOpen: 'AIアシスタントを開く',
   agentDockClose: 'AIアシスタントを閉じる',
@@ -460,7 +461,7 @@ export default {
   bridgeConnected: '外部AIに接続中: {name}',
   bridgeDisconnect: '切断',
   errorPermissionDenied:
-    'ブラウザーがアクセス許可を拒否しました。ドキュメントは開いたままです。アクセスを許可するか、名前を付けて保存を使用してください。',
+    'ファイルへの書き込みが許可されませんでした。ドキュメントは開いたままです。アクセスを許可するか、名前を付けて保存を使用してください。',
   errorReadDenied:
     'ファイルの読み取りが許可されませんでした。もう一度開いて、アクセスを許可してください。',
   errorStorageFull:
@@ -475,6 +476,8 @@ export default {
   errorNotAPackage: '「{name}」はGladOffice文書フォルダーではありません。',
   errorPermissionsNotKept: 'このファイルのアクセス権を維持できません。別の名前で保存してください。',
   errorFileInUse: '別のプログラムがこのファイルを使用しています。もう一度お試しください。',
+  errorFolderMissing:
+    'ファイルのあるドライブまたはフォルダーが見つかりません。接続してもう一度試すか、開いている文書を「名前を付けて保存」で別の場所に保存してください。',
   starFile: '「{name}」にスターを付ける',
   unstarFile: '「{name}」のスターを外す',
   removeRecent: '「{name}」をリストから削除',

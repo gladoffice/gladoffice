@@ -433,6 +433,7 @@ export default {
   importAnimations: 'Animace',
   importSlides: 'Přechody a nastavení snímků',
   importObjects: 'Grafy (nyní obrázky) a nepodporované objekty',
+  importComments: 'Komentáře ve vláknech (zůstávají v souboru, nezobrazují se)',
   agentDock: 'Asistent AI',
   agentDockOpen: 'Otevřít asistenta AI',
   agentDockClose: 'Zavřít asistenta AI',
@@ -459,7 +460,7 @@ export default {
   bridgeConnected: 'Externí AI připojena: {name}',
   bridgeDisconnect: 'Odpojit',
   errorPermissionDenied:
-    'Prohlížeč odepřel oprávnění. Dokument zůstává otevřený; povolte přístup nebo použijte Uložit jako.',
+    'Oprávnění k zápisu do souboru bylo odepřeno. Dokument zůstává otevřený; povolte přístup nebo použijte Uložit jako.',
   errorReadDenied: 'Čtení souboru nebylo povoleno. Otevřete ho znovu a povolte přístup.',
   errorStorageFull:
     'Úložiště prohlížeče je plné. Než úložiště vymažete nebo tuto kartu zavřete, stáhněte si dokument.',
@@ -473,6 +474,8 @@ export default {
   errorNotAPackage: '„{name}“ není složka dokumentu GladOffice.',
   errorPermissionsNotKept: 'Oprávnění tohoto souboru nelze zachovat – uložte ho pod jiným názvem.',
   errorFileInUse: 'Soubor používá jiný program – zkuste to znovu.',
+  errorFolderMissing:
+    'Jeho jednotku nebo složku nelze najít. Připojte ji a zkuste to znovu, nebo otevřený dokument uložte jinam pomocí Uložit jako.',
   starFile: 'Označit „{name}“ hvězdičkou',
   unstarFile: 'Odebrat hvězdičku u „{name}“',
   removeRecent: 'Odebrat „{name}“ ze seznamu',

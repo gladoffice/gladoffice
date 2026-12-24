@@ -437,6 +437,7 @@ export default {
   importAnimations: 'Animations',
   importSlides: 'Transitions et paramètres des diapositives',
   importObjects: 'Graphiques (désormais des images) et objets non pris en charge',
+  importComments: 'Fils de commentaires (conservés dans le fichier, non affichés)',
   agentDock: 'Assistant IA',
   agentDockOpen: 'Ouvrir l’assistant IA',
   agentDockClose: 'Fermer l’assistant IA',
@@ -463,7 +464,7 @@ export default {
   bridgeConnected: 'IA externe connectée : {name}',
   bridgeDisconnect: 'Déconnecter',
   errorPermissionDenied:
-    'Le navigateur a refusé l’autorisation. Votre document reste ouvert ; autorisez l’accès ou utilisez Enregistrer sous.',
+    'L’autorisation d’écrire dans le fichier a été refusée. Votre document reste ouvert ; autorisez l’accès ou utilisez Enregistrer sous.',
   errorReadDenied:
     'La lecture du fichier n’a pas été autorisée. Ouvrez-le à nouveau et autorisez l’accès.',
   errorStorageFull:
@@ -478,6 +479,8 @@ export default {
   errorPermissionsNotKept:
     'Impossible de conserver les autorisations de ce fichier. Enregistrez-le sous un autre nom.',
   errorFileInUse: 'Un autre programme utilise ce fichier. Réessayez.',
+  errorFolderMissing:
+    'Le lecteur ou le dossier du fichier est introuvable. Connectez-le et réessayez, ou enregistrez un document ouvert ailleurs avec Enregistrer sous.',
   errorNotAPackage: '« {name} » n’est pas un dossier de document GladOffice.',
   starFile: 'Marquer « {name} » d’une étoile',
   unstarFile: 'Retirer l’étoile de « {name} »',

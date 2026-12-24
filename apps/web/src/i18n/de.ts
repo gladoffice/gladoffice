@@ -438,6 +438,7 @@ export default {
   importAnimations: 'Animationen',
   importSlides: 'Übergänge und Folieneinstellungen',
   importObjects: 'Diagramme (jetzt Bilder) und nicht unterstützte Objekte',
+  importComments: 'Kommentarthreads (bleiben in der Datei, werden nicht angezeigt)',
   agentDock: 'KI-Assistent',
   agentDockOpen: 'KI-Assistenten öffnen',
   agentDockClose: 'KI-Assistenten schließen',
@@ -464,7 +465,7 @@ export default {
   bridgeConnected: 'Externe KI verbunden: {name}',
   bridgeDisconnect: 'Trennen',
   errorPermissionDenied:
-    'Der Browser hat die Berechtigung verweigert. Ihr Dokument ist weiterhin geöffnet; erlauben Sie den Zugriff oder verwenden Sie „Speichern unter“.',
+    'Die Berechtigung zum Schreiben der Datei wurde verweigert. Ihr Dokument ist weiterhin geöffnet; erlauben Sie den Zugriff oder verwenden Sie „Speichern unter“.',
   errorReadDenied:
     'Das Lesen der Datei wurde nicht erlaubt. Öffnen Sie sie erneut und erlauben Sie den Zugriff.',
   errorStorageFull:
@@ -480,6 +481,8 @@ export default {
   errorPermissionsNotKept:
     'Die Dateiberechtigungen lassen sich nicht beibehalten. Speichern Sie die Datei unter einem anderen Namen.',
   errorFileInUse: 'Ein anderes Programm verwendet die Datei. Versuchen Sie es erneut.',
+  errorFolderMissing:
+    'Das Laufwerk oder der Ordner der Datei wurde nicht gefunden. Schließen Sie das Laufwerk an und versuchen Sie es erneut, oder speichern Sie ein geöffnetes Dokument mit „Speichern unter“ an einem anderen Ort.',
   starFile: '„{name}“ mit einem Stern markieren',
   unstarFile: 'Stern von „{name}“ entfernen',
   removeRecent: '„{name}“ aus der Liste entfernen',

@@ -433,6 +433,7 @@ export default {
   importAnimations: 'Animacje',
   importSlides: 'Przejścia i ustawienia slajdów',
   importObjects: 'Wykresy (teraz obrazy) i nieobsługiwane obiekty',
+  importComments: 'Komentarze w wątkach (pozostają w pliku, nie są wyświetlane)',
   agentDock: 'Asystent AI',
   agentDockOpen: 'Otwórz asystenta AI',
   agentDockClose: 'Zamknij asystenta AI',
@@ -459,7 +460,7 @@ export default {
   bridgeConnected: 'Połączono zewnętrzną AI: {name}',
   bridgeDisconnect: 'Rozłącz',
   errorPermissionDenied:
-    'Przeglądarka odmówiła uprawnień. Dokument jest nadal otwarty; zezwól na dostęp lub użyj opcji Zapisz jako.',
+    'Odmówiono uprawnień do zapisu pliku. Dokument jest nadal otwarty; zezwól na dostęp lub użyj opcji Zapisz jako.',
   errorReadDenied: 'Nie zezwolono na odczyt pliku. Otwórz go ponownie i zezwól na dostęp.',
   errorStorageFull:
     'Pamięć przeglądarki jest pełna. Pobierz dokument, zanim wyczyścisz pamięć lub zamkniesz tę kartę.',
@@ -473,6 +474,8 @@ export default {
   errorNotAPackage: '„{name}” nie jest folderem dokumentu GladOffice.',
   errorPermissionsNotKept: 'Nie można zachować uprawnień tego pliku. Zapisz go pod inną nazwą.',
   errorFileInUse: 'Inny program używa tego pliku. Spróbuj ponownie.',
+  errorFolderMissing:
+    'Nie można znaleźć dysku lub folderu tego pliku. Podłącz go i spróbuj ponownie albo zapisz otwarty dokument w innym miejscu za pomocą opcji Zapisz jako.',
   starFile: 'Oznacz „{name}” gwiazdką',
   unstarFile: 'Usuń gwiazdkę z „{name}”',
   removeRecent: 'Usuń „{name}” z listy',

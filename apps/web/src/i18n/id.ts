@@ -433,6 +433,7 @@ export default {
   importAnimations: 'Animasi',
   importSlides: 'Transisi dan pengaturan slide',
   importObjects: 'Bagan (sekarang berupa gambar) dan objek yang tidak didukung',
+  importComments: 'Utas komentar (tetap ada di file, tidak ditampilkan)',
   agentDock: 'Asisten AI',
   agentDockOpen: 'Buka asisten AI',
   agentDockClose: 'Tutup asisten AI',
@@ -459,7 +460,7 @@ export default {
   bridgeConnected: 'AI eksternal terhubung: {name}',
   bridgeDisconnect: 'Putuskan',
   errorPermissionDenied:
-    'Browser menolak izin. Dokumen Anda masih terbuka; izinkan akses atau gunakan Simpan Sebagai.',
+    'Izin untuk menulis file ditolak. Dokumen Anda masih terbuka; izinkan akses atau gunakan Simpan Sebagai.',
   errorReadDenied: 'Pembacaan file tidak diizinkan. Buka lagi file tersebut dan izinkan akses.',
   errorStorageFull:
     'Penyimpanan browser penuh. Unduh dokumen Anda sebelum mengosongkan penyimpanan atau menutup tab ini.',
@@ -473,6 +474,8 @@ export default {
   errorNotAPackage: '“{name}” bukan folder dokumen GladOffice.',
   errorPermissionsNotKept: 'Izin file ini tidak dapat dipertahankan — simpan dengan nama lain.',
   errorFileInUse: 'File sedang digunakan oleh program lain — coba lagi.',
+  errorFolderMissing:
+    'Drive atau foldernya tidak dapat ditemukan. Sambungkan lalu coba lagi, atau simpan dokumen yang terbuka di tempat lain dengan Simpan Sebagai.',
   starFile: 'Beri bintang pada “{name}”',
   unstarFile: 'Hapus bintang dari “{name}”',
   removeRecent: 'Hapus “{name}” dari daftar',

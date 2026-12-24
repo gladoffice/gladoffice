@@ -421,6 +421,7 @@ export default {
   importAnimations: 'הנפשות',
   importSlides: 'מעברים והגדרות שקופית',
   importObjects: 'תרשימים (כעת תמונות) ואובייקטים שאינם נתמכים',
+  importComments: 'שרשורי הערות (נשמרים בקובץ, לא מוצגים)',
   agentDock: 'עוזר AI',
   agentDockOpen: 'פתיחת עוזר ה-AI',
   agentDockClose: 'סגירת עוזר ה-AI',
@@ -447,7 +448,7 @@ export default {
   bridgeConnected: 'AI חיצוני מחובר: {name}',
   bridgeDisconnect: 'ניתוק',
   errorPermissionDenied:
-    'הדפדפן דחה את ההרשאה. המסמך שלך עדיין פתוח; אפשר גישה או השתמש ב״שמירה בשם״.',
+    'ההרשאה לכתוב לקובץ נדחתה. המסמך שלך עדיין פתוח; אפשר גישה או השתמש ב״שמירה בשם״.',
   errorReadDenied: 'קריאת הקובץ לא אושרה. פתח אותו שוב ואפשר גישה.',
   errorStorageFull:
     'אחסון הדפדפן מלא. יש להוריד את המסמך לפני ניקוי האחסון או סגירת הכרטיסייה הזו.',
@@ -460,6 +461,8 @@ export default {
   errorNotAPackage: 'התיקייה "{name}" אינה תיקיית מסמך GladOffice.',
   errorPermissionsNotKept: 'לא ניתן לשמור על ההרשאות של הקובץ הזה. יש לשמור אותו בשם אחר.',
   errorFileInUse: 'הקובץ נמצא בשימוש של תוכנה אחרת. יש לנסות שוב.',
+  errorFolderMissing:
+    'לא ניתן למצוא את הכונן או את התיקייה של הקובץ. חברו אותם ונסו שוב, או שמרו מסמך פתוח במקום אחר באמצעות ״שמירה בשם״.',
   starFile: 'סימון „{name}” בכוכב',
   unstarFile: 'הסרת הכוכב מ-„{name}”',
   removeRecent: 'הסרת „{name}” מהרשימה',

@@ -437,6 +437,7 @@ export default {
   importAnimations: 'Animações',
   importSlides: 'Transições e configurações dos slides',
   importObjects: 'Gráficos (agora imagens) e objetos não compatíveis',
+  importComments: 'Comentários encadeados (mantidos no arquivo, não exibidos)',
   agentDock: 'Assistente de IA',
   agentDockOpen: 'Abrir o assistente de IA',
   agentDockClose: 'Fechar o assistente de IA',
@@ -463,7 +464,7 @@ export default {
   bridgeConnected: 'IA externa conectada: {name}',
   bridgeDisconnect: 'Desconectar',
   errorPermissionDenied:
-    'O navegador negou a permissão. Seu documento continua aberto; permita o acesso ou use Salvar Como.',
+    'A permissão para gravar o arquivo foi negada. Seu documento continua aberto; permita o acesso ou use Salvar Como.',
   errorReadDenied: 'A leitura do arquivo não foi permitida. Abra-o novamente e permita o acesso.',
   errorStorageFull:
     'O armazenamento do navegador está cheio. Baixe seu documento antes de limpar o armazenamento ou fechar esta aba.',
@@ -478,6 +479,8 @@ export default {
   errorPermissionsNotKept:
     'Não é possível manter as permissões deste arquivo. Salve com outro nome.',
   errorFileInUse: 'Outro programa está usando o arquivo. Tente novamente.',
+  errorFolderMissing:
+    'Não foi possível encontrar a unidade ou a pasta do arquivo. Conecte-a e tente novamente, ou salve um documento aberto em outro lugar com Salvar Como.',
   starFile: 'Marcar “{name}” com estrela',
   unstarFile: 'Remover a estrela de “{name}”',
   removeRecent: 'Remover “{name}” da lista',

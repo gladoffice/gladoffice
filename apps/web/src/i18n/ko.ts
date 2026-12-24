@@ -428,6 +428,7 @@ export default {
   importAnimations: '애니메이션',
   importSlides: '화면 전환 및 슬라이드 설정',
   importObjects: '차트(이제 이미지) 및 지원되지 않는 개체',
+  importComments: '스레드 메모(파일에 그대로 남으며 표시되지 않음)',
   agentDock: 'AI 도우미',
   agentDockOpen: 'AI 도우미 열기',
   agentDockClose: 'AI 도우미 닫기',
@@ -454,7 +455,7 @@ export default {
   bridgeConnected: '외부 AI 연결됨: {name}',
   bridgeDisconnect: '연결 끊기',
   errorPermissionDenied:
-    '브라우저에서 권한을 거부했습니다. 문서는 계속 열려 있습니다. 액세스를 허용하거나 다른 이름으로 저장을 사용하세요.',
+    '파일에 쓸 수 있는 권한이 거부되었습니다. 문서는 계속 열려 있습니다. 액세스를 허용하거나 다른 이름으로 저장을 사용하세요.',
   errorReadDenied: '파일 읽기가 허용되지 않았습니다. 파일을 다시 열고 액세스를 허용하세요.',
   errorStorageFull:
     '브라우저 저장소가 가득 찼습니다. 저장소를 비우거나 이 탭을 닫기 전에 문서를 다운로드하세요.',
@@ -468,6 +469,8 @@ export default {
   errorNotAPackage: '‘{name}’ 폴더는 GladOffice 문서 폴더가 아닙니다.',
   errorPermissionsNotKept: '이 파일의 권한을 유지할 수 없습니다. 다른 이름으로 저장하세요.',
   errorFileInUse: '다른 프로그램에서 파일을 사용 중입니다. 다시 시도하세요.',
+  errorFolderMissing:
+    '파일이 있는 드라이브나 폴더를 찾을 수 없습니다. 연결한 다음 다시 시도하거나, 열려 있는 문서를 다른 이름으로 저장을 사용해 다른 곳에 저장하세요.',
   starFile: '“{name}”에 별표 표시',
   unstarFile: '“{name}”의 별표 해제',
   removeRecent: '목록에서 “{name}” 제거',

@@ -430,6 +430,7 @@ export default {
   importAnimations: 'Hoạt ảnh',
   importSlides: 'Chuyển tiếp và cài đặt trang chiếu',
   importObjects: 'Biểu đồ (nay là hình ảnh) và các đối tượng không được hỗ trợ',
+  importComments: 'Chuỗi nhận xét (được giữ trong tệp, không hiển thị)',
   agentDock: 'Trợ lý AI',
   agentDockOpen: 'Mở trợ lý AI',
   agentDockClose: 'Đóng trợ lý AI',
@@ -456,7 +457,7 @@ export default {
   bridgeConnected: 'AI bên ngoài đã kết nối: {name}',
   bridgeDisconnect: 'Ngắt kết nối',
   errorPermissionDenied:
-    'Trình duyệt đã từ chối cấp quyền. Tài liệu của bạn vẫn đang mở; hãy cho phép truy cập hoặc dùng Lưu dưới dạng.',
+    'Quyền ghi tệp đã bị từ chối. Tài liệu của bạn vẫn đang mở; hãy cho phép truy cập hoặc dùng Lưu dưới dạng.',
   errorReadDenied: 'Việc đọc tệp không được cho phép. Hãy mở lại tệp và cho phép truy cập.',
   errorStorageFull:
     'Bộ nhớ của trình duyệt đã đầy. Hãy tải tài liệu xuống trước khi xóa bộ nhớ hoặc đóng thẻ này.',
@@ -470,6 +471,8 @@ export default {
   errorNotAPackage: '“{name}” không phải là thư mục tài liệu GladOffice.',
   errorPermissionsNotKept: 'Không thể giữ nguyên quyền của tệp này. Hãy lưu dưới tên khác.',
   errorFileInUse: 'Tệp đang được chương trình khác sử dụng. Hãy thử lại.',
+  errorFolderMissing:
+    'Không tìm thấy ổ đĩa hoặc thư mục chứa tệp. Hãy kết nối rồi thử lại, hoặc lưu tài liệu đang mở ở nơi khác bằng Lưu dưới dạng.',
   starFile: 'Gắn dấu sao cho “{name}”',
   unstarFile: 'Bỏ dấu sao khỏi “{name}”',
   removeRecent: 'Xóa “{name}” khỏi danh sách',
