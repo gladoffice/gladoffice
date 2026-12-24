@@ -463,6 +463,7 @@ export function mergeParagraph(
       return { ...item, path: best.path }
     })
     fresh = []
+    while (openFields(made.slice(0, withLast)) > 0 && withLast < made.length) withLast++
     out.push(...made.splice(0, withLast))
     between.forEach((item, i) => {
       if (i === first) out.push(...made.splice(0))

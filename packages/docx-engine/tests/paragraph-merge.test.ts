@@ -238,6 +238,11 @@ describe('an edited paragraph keeps its original XML', () => {
 
   describe('new content joins only a run of nothing but text', () => {
     const number = field(' NUMPAGES ', r('3'))
+    it('a mark at the end stands behind a field put there, not in it', () => {
+      const own = p(r('Page') + z)
+      const out = mergeParagraph(own, p(r('Page')), p(r('Page of ') + number))
+      expect(out).toBe(p(r('Page of ') + number + z))
+    })
     it('a field put behind a simple one has runs of its own', () => {
       const own = r('Page ') + `<w:fldSimple w:instr=" PAGE ">${r('1')}</w:fldSimple>`
       const was = r('Page ') + field(' PAGE ', r('1'))
