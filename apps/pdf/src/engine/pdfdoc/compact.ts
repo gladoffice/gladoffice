@@ -22,7 +22,7 @@ function fail(): never {
 }
 const white = { test: (ch: string) => ch === '\0' || /[\t\n\f\r ]/.test(ch) };
 const delimiter = { test: (ch: string) => white.test(ch) || '()<>[]{}/%'.includes(ch) };
-const name = (raw: string) =>
+export const name = (raw: string) =>
   raw
     .slice(1)
     .replace(/#([a-f\d]{2})/gi, (_, hex: string) => String.fromCharCode(parseInt(hex, 16)));
@@ -133,6 +133,8 @@ export interface CanonicalPdf {
   object(num: number): { value: Value; stream?: Uint8Array; gen: number };
 }
 
+export const parseValue = (source: string): Value => new Reader(source, 0).value();
+
 export function resolveValue(pdf: CanonicalPdf, value: Value | undefined): Value | undefined {
   const seen = new Set<number>();
   while (value?.kind === 'ref') {
@@ -143,6 +145,13 @@ export function resolveValue(pdf: CanonicalPdf, value: Value | undefined): Value
     value = object.value;
   }
   return value;
+}
+
+/** The resources a page or form draws from, a page's also from the page tree. */
+export function resourcesOf(pdf: CanonicalPdf, object: Value): Value | undefined {
+  let holder: Value | undefined = object;
+  while (holder && !get(holder, 'Resources')) holder = resolveValue(pdf, get(holder, 'Parent'));
+  return holder && get(holder, 'Resources');
 }
 
 /** The object numbers of the pages in the page tree. */

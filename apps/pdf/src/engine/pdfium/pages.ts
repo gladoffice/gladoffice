@@ -8,7 +8,7 @@ import { assertCopyAllowed, isEncrypted } from './security';
 import { ANNOT } from './annots';
 import { allFields, flattenForms, readFields } from './forms';
 import { countSignatures } from '../sign/verify';
-import { readCanonicalPdf, type CanonicalPdf } from '../pdfdoc/compact';
+import type { CanonicalPdf } from '../pdfdoc/compact';
 import { withCopiedFields } from '../pdfdoc/form-copy';
 
 interface Box {
@@ -61,6 +61,7 @@ export function deletePages(doc: PdfDocument, indices: number[]): void {
   doc.dropWidgets(widgets);
   doc.releaseAllPages();
   for (const i of unique) m.FPDFPage_Delete(doc.handle, i);
+  doc.scrub.deleted = true;
   doc.invalidatePageInfo();
 }
 
@@ -216,7 +217,7 @@ export async function extractPageRanges(
   ranges: number[][],
 ): Promise<Uint8Array[]> {
   let parsed: CanonicalPdf | undefined;
-  const source = () => (parsed ??= readCanonicalPdf(doc.saveWithoutSecurity()));
+  const source = () => (parsed ??= doc.readForCopy());
   const out: Uint8Array[] = [];
   for (const indices of ranges) {
     const { bytes, pages } = copyPages(doc, indices);

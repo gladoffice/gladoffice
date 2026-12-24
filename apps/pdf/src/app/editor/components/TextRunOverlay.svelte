@@ -39,6 +39,7 @@
     resetTextMetricsCache,
   } from '@/engine/text/util/textMetrics';
   import { isComposing } from '@gladoffice/ui/composing';
+  import { commitComposition, setComposed } from '@/app/editor/editorSession';
   import '@/app/editor/components/TextRunOverlay.css';
 
   const RENDER_MODE_INVISIBLE = 3;
@@ -352,6 +353,8 @@
   // True between compositionstart and compositionend (IME). While composing
   // onInput must not dispatch per-keystroke edits; we commit once on end.
   let composing = false;
+  // Its page may unload before the input method ends the word.
+  $effect(() => () => composing && commitComposition());
   // Text content captured when the box gains focus, so blur can tell whether
   // the user actually edited it (and a Wrap reflow is warranted).
   let focusText: string = '';
@@ -873,6 +876,7 @@
   }}
   oncompositionend={(e) => {
     composing = false;
+    setComposed(null);
     // Commit the composed string once, like onInput's non-IME path.
     const el = e.currentTarget as HTMLDivElement;
     onEdit(readOverlayText(el).replace(/\u00A0/g, ' '));
@@ -881,9 +885,10 @@
     touched = true;
     editTick += 1;
     editedAtRevision = pageRevision ?? -1;
-    // Skip intermediate IME steps; compositionend commits the result.
-    if (composing || isComposing(e as unknown as InputEvent)) return;
     const el = e.currentTarget as HTMLDivElement;
+    // Skip intermediate IME steps; compositionend commits the result.
+    if (composing) setComposed({ text: readOverlayText(el), edit: onEdit });
+    if (composing || isComposing(e as unknown as InputEvent)) return;
     // Re-fit the token the user just typed into. Its painted width is the
     // PDF's advance for the ORIGINAL string, so leaving it alone lays the
     // new text out at the browser's own advances and the caret drifts off

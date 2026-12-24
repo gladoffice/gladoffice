@@ -23,7 +23,7 @@ describe('OCR', () => {
   it('adds a searchable, invisible text layer to a scanned page', async () => {
     const doc = await PdfDocument.open(await makeFixture('text'));
     const original = searchPage(doc, 0, 'Hello')[0]!.rects[0]!;
-    rasterizePage(doc, 0, 200);
+    await rasterizePage(doc, 0, 200);
     expect(pageHasText(doc, 0)).toBe(false);
     const before = darkPixels(doc, 0);
     const result = await ocrPages(doc, [0], { assets, dpi: 200 });
@@ -47,7 +47,7 @@ describe('OCR', () => {
     const doc = await PdfDocument.open(await makeFixture('text'));
     const skipped = await ocrPages(doc, [0], { assets });
     expect(skipped).toEqual({ pagesProcessed: 0, pagesSkipped: 1, pagesFailed: 0, words: 0 });
-    rasterizePage(doc, 0, 200);
+    await rasterizePage(doc, 0, 200);
     rotatePages(doc, [0], 1);
     const result = await ocrPages(doc, [0], { assets, dpi: 200 });
     expect(result.pagesProcessed).toBe(1);
