@@ -610,6 +610,31 @@ it('unsaved work that goes on in a reopened tab is in a recovery copy at every m
   expect(next.recoveryFile).toBeUndefined()
 })
 
+it('a Remove given up on a document without unsaved work leaves no recovery copy', async () => {
+  const { reopenUnsaved } = await import('../src/lib/workspace/tabs')
+  const { askConfirm } = await import('../src/lib/dialogs.svelte')
+  const host = await mounted(file('report', 'Report.docx'))
+  const part = await mounted(file('photo', 'photo.png', [2]), { kind: 'image' })
+  part.tab.link = { hostId: host.tab.id, linkId: 'p1', label: 'photo.png' }
+  part.editor.edit()
+  // Cancel at the question about the linked tab's unsaved changes
+  vi.mocked(askConfirm).mockResolvedValueOnce(false)
+  const cleaned = file('cleaned', 'Report.docx', [9])
+  expect(await reopenUnsaved(host.tab, cleaned, { carried: true })).toBeUndefined()
+  await vi.waitFor(() => expect(host.tab.recoveryFile).toBeUndefined())
+  const put = f.autosave.put.mock.calls as unknown as [OfficeFile][]
+  expect(f.autosave.remove).toHaveBeenLastCalledWith('report', put.at(-1)![0])
+  expect([host.tab.closed, host.tab.dirty]).toEqual([false, false])
+})
+
+it("a read-only window's Remove leaves the editing window's recovery copy", async () => {
+  const { reopenUnsaved } = await import('../src/lib/workspace/tabs')
+  const { tab } = await mounted(file('report', 'Report.docx'))
+  tab.openElsewhere = true
+  await reopenUnsaved(tab, file('cleaned', 'Report.docx', [9]), { carried: true })
+  expect(f.autosave.put).not.toHaveBeenCalled()
+})
+
 it("a linked tab's recovery copy goes only once its document has one with the edit", async () => {
   const host = await mounted(file('report', 'Report.docx'))
   const { tab, editor } = await mounted(file('picture', 'photo.png', [2]), { kind: 'image' })
