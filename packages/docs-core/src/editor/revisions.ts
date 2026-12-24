@@ -15,6 +15,7 @@ import { Extension, type Editor } from '@tiptap/core'
 import type { RevisionInfo } from '@gladoffice/docx-engine'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import { Plugin, PluginKey, TextSelection } from '@tiptap/pm/state'
+import { wordNow } from '@gladoffice/platform/wall-time'
 import { t } from '../i18n/locale'
 import { recordable, recordChanges, type TrackedEdit } from './record-changes'
 import {
@@ -361,7 +362,7 @@ export const TrackChangesExtension = Extension.create<object, TrackChangesStorag
           }
           composition = null
           if (edit.steps.every(({ ignored }) => ignored)) return null
-          const date = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')
+          const date = wordNow()
           return recordChanges(newState, edit, { author: storage.author, date })
         },
       }),

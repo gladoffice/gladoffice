@@ -356,7 +356,7 @@ export function scriptFontHint(messages: readonly string[]): string | undefined 
       family === c.fallback ? -1 : c.tags.findIndex((t) => tags.has(t))
     const families = [...FONT_SCRIPTS]
       .filter(([, tags]) => c.tags.some((t) => tags.has(t)))
-      .sort(([a, at], [b, bt]) => rank(a, at) - rank(b, bt) || a.localeCompare(b))
+      .sort(([a, at], [b, bt]) => rank(a, at) - rank(b, bt) || a.localeCompare(b, 'en'))
       .map(([family]) => family)
     const listed = families.slice(0, SCRIPT_FONTS_LISTED).join(', ')
     const more = families.length > SCRIPT_FONTS_LISTED ? ` (${families.length} in all)` : ''

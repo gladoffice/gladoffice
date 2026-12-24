@@ -30,7 +30,8 @@ import {
   numberPresetLevels,
 } from './list-presets'
 import { untrack } from 'svelte'
-import { htmlLang } from '@gladoffice/i18n'
+import { dateLang } from '@gladoffice/docs-core/editor/hf-text'
+import { dateResult } from '@gladoffice/docs-core/ai/field-ops'
 import { insertInlineField } from './inline-field-actions'
 import type { Mark as PmMark } from '@tiptap/pm/model'
 import { getActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
@@ -341,17 +342,18 @@ export function createDocumentSections(
 
   const fieldValue = $derived.by(() => {
     void [st.pageInfo, st.doc]
-    const locale = htmlLang(st.lang)
     return (instr: string): string => {
       const kw = instr.trim().split(/\s+/)[0]?.toUpperCase()
-      const now = new Date()
       switch (kw) {
         case 'DATE':
-        case 'CREATEDATE':
-        case 'SAVEDATE':
-          return now.toLocaleDateString(locale)
         case 'TIME':
-          return now.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
+          if (!editor) return ''
+          return dateResult(
+            kw,
+            instr,
+            new Date(),
+            dateLang(st.doc?.parsed.docDefaults, editor.state.doc),
+          )
         case 'NUMPAGES':
           return String(st.pageInfo.total)
         case 'PAGE':

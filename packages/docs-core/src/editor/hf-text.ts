@@ -15,6 +15,9 @@ import {
   type HfParagraph,
   type Run,
 } from '@gladoffice/docx-engine'
+import type { Node as PmNode } from '@tiptap/pm/model'
+import { writtenDate } from '@gladoffice/platform/region'
+import { eastAsianText } from './script-fonts'
 
 export const PAGE_TOKEN = '{PAGE}'
 export const TOTAL_TOKEN = '{NUMPAGES}'
@@ -39,10 +42,17 @@ const DATE_FIELDS = new Map([
 const keywordOf = (run: Run) => run.instrField?.trim().split(/\s/)[0]?.toUpperCase()
 const tokenOf = (run: Run) =>
   [...DATE_FIELDS].find(([, keyword]) => keyword === keywordOf(run))?.[0]
-const fieldResult = (instr: string) =>
-  instr === 'TIME'
-    ? new Date().toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
-    : new Date().toLocaleDateString()
+
+/** the language of a document's dates; Word names an East Asian one apart, in Western files too */
+export const dateLang = (
+  defaults: { lang?: string; eastAsiaLang?: string } | undefined,
+  doc: PmNode,
+): string | undefined =>
+  (doc.textContent.search(eastAsianText) >= 0 && defaults?.eastAsiaLang) || defaults?.lang
+
+/** a DATE or TIME field's result now, as the document's language writes it */
+export const dateFieldResult = (keyword: string, lang?: string, now = new Date()): string =>
+  writtenDate(now, keyword === 'TIME' ? { timeStyle: 'short' } : {}, lang)
 
 const MAX_PICTURE_HEIGHT_PX = 64 // 48 pt: a header logo, not a page-sized picture
 
@@ -108,7 +118,12 @@ function runStyle(font: HfTextStyle['font']): Partial<Run> {
 
 /** a line's runs: the date and time tokens become fields (one the part had keeps its code and
  *  result, so a `\@ "yyyy-MM-dd"` format survives), the symbols it had stay, the rest is text */
-function lineRuns(line: string, style: Partial<Run>, had: Map<string, Run>): Run[] {
+function lineRuns(
+  line: string,
+  style: Partial<Run>,
+  had: Map<string, Run>,
+  lang: string | undefined,
+): Run[] {
   return line
     .split(/(\{DATE\}|\{TIME\})/)
     .filter((part) => part !== '')
@@ -128,7 +143,7 @@ function lineRuns(line: string, style: Partial<Run>, had: Map<string, Run>): Run
       const old = had.get(keyword)
       return old
         ? { ...style, text: old.text, instrField: old.instrField }
-        : { ...style, text: fieldResult(keyword), instrField: keyword }
+        : { ...style, text: dateFieldResult(keyword, lang), instrField: keyword }
     })
 }
 
@@ -141,6 +156,7 @@ export function applyHfText(
   value: HeaderFooter | null,
   text: string,
   format: HfTextStyle = {},
+  lang?: string,
 ): HeaderFooter {
   const base = value ?? { text: '' }
   const paras = hfParasOf(base)
@@ -179,7 +195,7 @@ export function applyHfText(
       ...template,
       locked: undefined,
       ...(format.align ? { align: format.align } : {}),
-      runs: [...(line === '' ? [] : lineRuns(line, style, had)), ...pictures],
+      runs: [...(line === '' ? [] : lineRuns(line, style, had, lang)), ...pictures],
     }
   })
   const nextParas: HfParagraph[] = []

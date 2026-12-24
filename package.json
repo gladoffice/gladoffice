@@ -57,6 +57,7 @@
     "check:storage-access": "node tools/check-storage-access.mjs",
     "check:replacements": "node tools/check-replacements.mjs",
     "check:composing": "node tools/check-composing.mjs",
+    "check:locale-calls": "node tools/check-locale-calls.mjs",
     "check:timing-asserts": "node tools/check-timing-asserts.mjs",
     "check:sheets-style-writes": "node tools/check-sheets-style-writes.mjs",
     "check:coverage-map": "node tools/check-coverage-map.mjs",
