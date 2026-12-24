@@ -38,15 +38,21 @@ omitted. Editor roots pass `editor.view.dom` (or null while unavailable), and a 
 change updates summaries and subsequent navigation without losing comment drafts.
 Comment dates are formatted in the UI language.
 
-Deleting a comment (one thread, or Delete All) is one undoable step for its anchor and
-its body: Undo lists the comment again at its place and saves it, Redo removes it again.
-The bodies of deleted comments are kept until another document opens.
+The body of a comment, reply, footnote or endnote is added in the undo step of its mark, and
+deleted in one step with it (a thread, or Delete All, in one): Undo and Redo take both, at their
+place in the list, and nothing of an undone one is saved. A reply, a new text and Resolve are
+steps of their own. A missing mark is never read as a deletion: Clear Formatting, a spelling
+correction, Replace, a joined or a cut paragraph leave the list alone, and the comment stays in
+the file until a command deletes it.
 
 Acceptance criteria:
 
 - `shows comment dates in the UI language`
 - `a deleted comment comes back with Undo, and stays through save and reopen` (E2E,
-  `e2e/web/docs-review.spec.ts`), and `reconcileDeletedComments`
+  `e2e/web/docs-review.spec.ts`)
+- `an undone comment and footnote are not in the saved file` (E2E, `e2e/web/docs-review.spec.ts`)
+- `a comment stays in the list and in the file` `through <edit>, its Undo and its Redo`, and
+  `the body of a comment or note is part of the step of its mark`
   (`apps/docs/tests/comment-delete-undo.test.ts`)
 
 - `Docs Svelte Review dispatches comment commands and revision menus`

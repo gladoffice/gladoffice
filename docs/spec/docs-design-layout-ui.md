@@ -94,7 +94,9 @@ The same holds for the other changes outside the body text: a header or footer (
 page numbers, Remove, Link to Previous, distance, Different First Page, Different Odd & Even
 Pages), the page number format, ink (a stroke, an erasure, Clear All), a comment edited,
 resolved or reopened, a note's new text, a modified style, Adjust List Indents, a defined or
-restarted list and a numbering value. A style's definition added
+restarted list and a numbering value. A new list's definition (the toolbar, the galleries, a list
+typed) and the bodies of pasted notes and comments join the step of the edit they are for
+(`withNextEdit`). A style's definition added
 because the style is used for the first time is part of applying it
 (`Undo of … takes back only that, one step after what was typed`, ten actions;
 `store-undo.test.ts`). A step keeps only the values it changed, and of the ink only the

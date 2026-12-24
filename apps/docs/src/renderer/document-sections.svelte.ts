@@ -207,12 +207,13 @@ export function createDocumentSections(
   const createCustomListDef = $derived.by(() => {
     void []
     return (levels: CustomNumberingLevel[]) =>
-      createCustomListDefImpl(numberingCtxRef.current, levels)
+      late.withNextEdit(() => createCustomListDefImpl(numberingCtxRef.current, levels))
   })
 
   const allocateListNumId = $derived.by(() => {
     void []
-    return (kind: 'bullet' | 'ordered') => allocateListNumIdImpl(numberingCtxRef.current, kind)
+    return (kind: 'bullet' | 'ordered') =>
+      late.withNextEdit(() => allocateListNumIdImpl(numberingCtxRef.current, kind))
   })
 
   const restartNumbering = $derived.by(() => {

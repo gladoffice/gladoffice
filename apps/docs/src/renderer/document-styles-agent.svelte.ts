@@ -16,8 +16,15 @@ import {
   clearQueueAnchors,
 } from '@gladoffice/docs-core/editor/ai-queue-anchors'
 import { createDocsAgentStores } from './ai/store-access'
-import { storesChanged, installDocsStoreHistory, DocsStoreStep } from './ai/document-stores'
+import {
+  storesChanged,
+  installDocsStoreHistory,
+  DocsStoreStep,
+  type DocsStoreSnapshot,
+} from './ai/document-stores'
 import { closeHistory } from '@tiptap/pm/history'
+import type { Transaction } from '@tiptap/pm/state'
+import { currentDocGeneration } from './file-actions'
 import { TRACK_IGNORE } from '@gladoffice/docs-core/editor/revisions'
 import type { DocumentState } from './document-state.svelte'
 import type { DocumentPanels } from './document-panels.svelte'
@@ -228,10 +235,26 @@ export function createDocumentStylesAgent(
   // page layout and design are controller state: each change is also one undoable
   // editor step, the same store step AI edits use
   let recording = false
+  /** the stores before a change that waits for its edit, and the document they are of */
+  let waiting: { stores: DocsStoreSnapshot; of: number } | null = null
+  const storesBefore = () => {
+    const stores = waiting?.of === currentDocGeneration(editor) ? waiting.stores : null
+    waiting = null
+    return stores ?? agentStores.capture()
+  }
+  const record = (before: DocsStoreSnapshot, edit: Transaction | null) => {
+    const patch = { before, after: agentStores.capture() }
+    if (!storesChanged(patch)) return
+    installDocsStoreHistory(editor, agentStores)
+    const tr = editor.state.tr.step(new DocsStoreStep(patch)).setMeta(TRACK_IGNORE, true)
+    // prosemirror-history puts an appended transaction in the event before it: a change
+    // that also edited the body (a section break) is one undo step
+    editor.view.dispatch(edit ? tr.setMeta('appendedTransaction', edit) : closeHistory(tr))
+  }
   const withStoreUndo = (change: () => void) => {
     // inside another change: part of its step
     if (recording) return change()
-    const before = agentStores.capture()
+    const before = storesBefore()
     const body = editor.state.doc
     recording = true
     try {
@@ -239,19 +262,15 @@ export function createDocumentStylesAgent(
     } finally {
       recording = false
     }
-    if (editor.isDestroyed) return
-    const patch = { before, after: agentStores.capture() }
-    if (!storesChanged(patch)) return
-    installDocsStoreHistory(editor, agentStores)
-    const tr = editor.state.tr.step(new DocsStoreStep(patch)).setMeta(TRACK_IGNORE, true)
-    editor.view.dispatch(
-      // prosemirror-history puts an appended transaction in the event before it: a change
-      // that also edited the body (a section break) is one undo step
-      editor.state.doc === body
-        ? closeHistory(tr)
-        : tr.setMeta('appendedTransaction', editor.state.tr),
-    )
+    if (!editor.isDestroyed) record(before, editor.state.doc === body ? null : editor.state.tr)
   }
+  const withNextEdit = <T>(change: () => T): T => {
+    if (!recording) waiting = { stores: storesBefore(), of: currentDocGeneration(editor) }
+    return change()
+  }
+  editor.on('update', ({ transaction }) => {
+    if (waiting && !recording) record(storesBefore(), transaction)
+  })
 
   return {
     get formatState() {
@@ -277,6 +296,7 @@ export function createDocumentStylesAgent(
       return upsertStyleDef
     },
     withStoreUndo,
+    withNextEdit,
   }
 }
 

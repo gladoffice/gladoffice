@@ -98,6 +98,12 @@ const insertControl = user((c) =>
   }),
 )
 
+/** the ribbon's Bullets button */
+const toolbarList = (c: Controller) => {
+  const numId = c.ribbonActions.allocateNumId('bullet')
+  c.editor.chain().setNode('docListItem', { kind: 'bullet', numId, ilvl: 0 }).run()
+}
+
 /** each edit puts SECRET into the file, if a text can */
 const ADDS: Record<string, Edit> = {
   'a comment': user((c) => comment(c, 'Beta', SECRET)),
@@ -155,6 +161,14 @@ const CHANGES: Record<string, Edit> = {
   'a new list': user((c) => {
     select(c, 'Gamma')
     c.applyDefinedList([{ numFmt: 'upperRoman', lvlText: '%1)', indentLeft: 900 }], 'numbers')
+  }),
+  'a list of the toolbar': user((c) => {
+    select(c, 'Gamma')
+    toolbarList(c)
+  }),
+  'a list made without a definition': user((c) => {
+    select(c, 'Gamma')
+    c.editor.chain().setNode('docListItem', { kind: 'bullet', numId: null, ilvl: 0 }).run()
   }),
   'a restarted list': user((c) => {
     select(c, 'Item')
@@ -248,23 +262,52 @@ describe.each([
   )
 })
 
-it('a deleted paragraph takes its comment and notes out of the lists and the file', async () => {
-  const f = await open(rich)
+it('Undo skips no step of the lists, whatever list was made between', async () => {
+  const f = await open(plain)
   const { controller: c } = f
-  removeBlock(c, 'Alpha')
-  flushSync()
-  expect([c.comments, c.footnotes, c.endnotes]).toEqual([[], [], []])
-  expect(holding(await save(f), 'Old ')).toEqual([])
+  const define = (on: string, indentLeft: number) => {
+    select(c, on)
+    c.applyDefinedList([{ numFmt: 'upperRoman', lvlText: '%1)', indentLeft }], 'numbers')
+  }
+  const indent = (indentLeft: number) =>
+    listActions.editListLevel(c.numberingCtxRef.current, { indentLeft })
+  const edits = [
+    () => define('Alpha', 900),
+    () => indent(2000),
+    () => {
+      select(c, 'Beta')
+      toolbarList(c)
+    },
+    () => indent(3000),
+    () => define('Gamma', 1100),
+  ]
+  const files = [await save(f)]
+  for (const edit of edits) {
+    edit()
+    flushSync()
+    files.push(await save(f))
+  }
+  expect(undoDepth(c.editor.state)).toBe(edits.length)
+  for (const at of [4, 3, 2, 1, 0, 1, 2, 3, 4, 5]) {
+    c.editor.commands[at < undoDepth(c.editor.state) ? 'undo' : 'redo']()
+    flushSync()
+    expect(changed(files[at]!, await save(f)), `step ${at}`).toEqual([])
+    expect(c.hasUnsavedChanges).toBe(at > 0)
+  }
 })
 
-it('a comment that the file holds without an anchor stays through edits, Undo and a save', async () => {
-  const f = await open(rich)
+it('a value set on the first item of a list defined just before is saved with its list', async () => {
+  const f = await open(plain)
   const { controller: c } = f
-  c.setComments((list) => [...list, { id: '9', author: 'A', text: 'Loose' }])
-  comment(c, 'Beta', SECRET)
-  c.editor.commands.undo()
+  select(c, 'Alpha')
+  c.applyDefinedList([{ numFmt: 'upperRoman', lvlText: '%1)', indentLeft: 900 }], 'numbers')
+  listActions.setNumberingValue(c.numberingCtxRef.current, { mode: 'restart', value: 7 })
   flushSync()
-  expect(c.comments.map(({ text }) => text)).toEqual(['Old comment', 'Old reply', 'Loose'])
+  const parts = await save(f)
+  const numId = /<w:numId w:val="(\d+)"/.exec(parts['word/document.xml']!)![1]
+  const num = new RegExp(`<w:num w:numId="${numId}".*?</w:num>`, 's')
+  expect(num.exec(parts['word/numbering.xml']!)?.[0]).toContain('<w:startOverride w:val="7"/>')
+  expect(parts['word/numbering.xml']).toContain('upperRoman')
 })
 
 /** the edits a walk picks from: those whose place is there at any time, and typing */
@@ -290,6 +333,10 @@ const WALK: Edit[] = [
     if (doc.child(0).textContent.includes('one') && doc.childCount > 4)
       c.editor.view.dispatch(tr.delete(0, doc.child(0).nodeSize))
   }),
+  CHANGES['an adjusted list indent']!,
+  CHANGES['a new list']!,
+  CHANGES['a list of the toolbar']!,
+  CHANGES['a numbering value']!,
 ]
 
 it.each([1, 2, 3, 4])(

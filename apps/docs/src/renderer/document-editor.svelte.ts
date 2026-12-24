@@ -15,8 +15,6 @@ import {
 import { insertImageFromDataUrl } from '@gladoffice/docs-core/editor/image-actions'
 import { createPasteQueue } from './paste-queue'
 import { setActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
-import { commentAnchors } from '@gladoffice/docs-core/editor/comments'
-import { reconcileDeleted, reconcileDeletedNotes } from './review-actions'
 import { NodeSelection } from '@tiptap/pm/state'
 import type { Slice as PmSlice } from '@tiptap/pm/model'
 import { freshDragCopy, noteDrop } from '@gladoffice/docs-core/editor/drag-copy'
@@ -25,10 +23,10 @@ import { watchEquations } from './gladoffice-fonts'
 import { cancelPhasedContent } from '@gladoffice/docs-core/phased-content'
 import type { DocumentPanels } from './document-panels.svelte'
 import type { DocumentState } from './document-state.svelte'
-import type { DocumentControllerOptions } from './document-controller.svelte'
+import type { DocumentControllerOptions, StoreUndo } from './document-controller.svelte'
 
 /** what this part reads from parts of the controller created after it, read on use */
-interface DocumentEditorLate {
+interface DocumentEditorLate extends Pick<StoreUndo, 'withNextEdit'> {
   readonly isProtected: boolean
 }
 
@@ -42,10 +40,9 @@ export function createDocumentEditor(
   st: DocumentState,
   late: DocumentEditorLate,
 ) {
-  const { editorRef, forceRender, dirtyRef, deletedComments, commentsLiveRef, setCommentsDirty } =
-    panels
+  const { editorRef, forceRender, dirtyRef } = panels
   const { host, t } = st
-  const pasting = createPasteQueue(panels)
+  const pasting = createPasteQueue(panels, late.withNextEdit)
   const editor = new Editor({
     // tiptap's stylesheet ships as apps/docs/src/renderer/tiptap.css (Trusted Types)
     injectCSS: false,
@@ -131,21 +128,10 @@ export function createDocumentEditor(
       onSelectionUpdate: () => forceRender(),
       // typing in the main document takes ribbon routing back from any textbox
       onFocus: () => setActiveSubEditor(null),
-      onUpdate: ({ editor: changed, transaction }) => {
+      onUpdate: ({ transaction }) => {
         if (transaction.docChanged) {
           host.onDirty(true)
           dirtyRef.current = true
-          // Undo or Redo of a comment or note deletion brings the body back with its
-          // anchor, or takes it away again
-          reconcileDeletedNotes(panels, changed.state.doc)
-          if (deletedComments.size) {
-            const anchored = new Set(commentAnchors(changed.state.doc).map((a) => a.id))
-            const next = reconcileDeleted(commentsLiveRef.current, deletedComments, anchored)
-            if (next) {
-              panels.setComments(next)
-              setCommentsDirty(true)
-            }
-          }
         }
         forceRender()
       },
