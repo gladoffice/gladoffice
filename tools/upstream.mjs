@@ -30,7 +30,10 @@ const BROWSER = new Set(['pptx-engine', 'pptx-ops', 'pptx-render', 'xlsx-gateway
 
 /** the engines entered through src/glad/index.ts, which has ours around upstream's */
 const OUR_ENTRY = ['zip-gate', 'pptx-engine', 'pptx-render']
-/** imports in upstream's files that lead to ours: the files, upstream's module, ours */
+/**
+ * imports in upstream's files that lead to ours: the files, upstream's module, ours
+ * @type {[RegExp, RegExp, string][]}
+ */
 const STAND_INS = [
   [/^packages\/pptx-engine\/src\/[^/]+\.ts$/, /'node:(crypto|zlib)'/g, "'./glad/node-$1'"],
   [/^packages\/pptx-render\/src\/build-slide\.ts$/, /'\.\/build-chart'/g, "'./glad/chart'"],
