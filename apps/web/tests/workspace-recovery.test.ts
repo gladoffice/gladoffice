@@ -140,7 +140,7 @@ const sessionSaved = () =>
         tabs: { id: string }[]
         active: string
         empty?: unknown[]
-      }>('shell.session')
+      } | null>('shell.session', null)
       const { tabs, active } = workspace.workspace
       expect([saved?.tabs.map((tab) => tab.id), saved?.active]).toEqual([
         tabs.filter((tab) => tab.docId).map((tab) => tab.id),
