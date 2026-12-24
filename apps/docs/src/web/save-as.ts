@@ -2,7 +2,7 @@
 // Save As › Save as type (docs/spec/docs-format-entry.md): the formats Docs writes and
 // the encoders that turn the current document into each of them.
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
-import JSZip from 'jszip'
+import type JSZip from 'jszip'
 import type { JSONContent } from '@tiptap/core'
 import type { EditorContext, SaveFormat } from '@gladoffice/platform'
 import { hasLegacyMacros, withMacrosCaution } from '@gladoffice/platform/compound-file'
@@ -252,7 +252,7 @@ async function repackage(source: Uint8Array, target: DocsFamily): Promise<DocsEn
       diagnostics.push({ code: 'macros-removed', path: 'word/vbaProject.bin', severity: 'warning' })
     }
   }
-  const zip = await JSZip.loadAsync(bytes)
+  const zip = await (await import('jszip')).default.loadAsync(bytes)
   const types = await xmlPart(zip, '[Content_Types].xml')
   const overrides = [...types.document.getElementsByTagNameNS('*', 'Override')]
   const main = overrides.find((node) => node.getAttribute('PartName') === '/word/document.xml')

@@ -19,6 +19,16 @@ export { drawingRunImage, hfDrawingImage } from './drawing-images'
 export { isAnchorRun } from './hf-picture-lines'
 export { LINKED_PICTURE_PLACEHOLDER } from './linked-picture'
 export { displayMathAlign } from './math'
+export {
+  BLANK_BULLET_NUM_ID,
+  BLANK_ORDERED_NUM_ID,
+  customLevelFromNumberingLevel,
+  lumHex,
+  nextNoteId,
+  numberingLevelFromCustom,
+  pictureWatermarkPreviewImage,
+  tocLevelOf,
+} from './page-helpers'
 export type { AnchorPlacement, InlineSdt, LeftOutText, WordArtPaint } from './model'
 export type { EditorSaveBlock } from './new-pictures'
 export { paraIdOf } from './para-id'

@@ -86,7 +86,6 @@ export {
   type KeymapEntry,
 } from './key-customizations'
 export { setAltChunkHtmlConverter, type AltChunkHtmlConverter } from './alt-chunk'
-export { tocLevelOf } from './parse-fields'
 export { readEquationNumberField } from './equation-number-fields'
 export {
   bookmarkNamesOf,
@@ -283,7 +282,6 @@ export {
   patchChartWorkbookXlsxBase64,
   parseChartPartXml,
   patchChartPartXml,
-  lumHex,
   colLetter,
   CHART_WORKBOOK_REL_TYPE,
   type ChartPatch,
@@ -317,15 +315,11 @@ export {
 } from './run-picture'
 export { scanBody, type BodyElement, type BodyScan } from './scan'
 export {
-  BLANK_BULLET_NUM_ID,
-  BLANK_ORDERED_NUM_ID,
   BLANK_STYLES_BY_NAME,
   BLANK_STYLE_ON_TOGGLES_BY_ID,
   buildBlankDocx,
-  customLevelFromNumberingLevel,
   customLevelXml,
   mergeLevelXml,
-  numberingLevelFromCustom,
   paperSizeForLocale,
   paperSizeForRegion,
   type BlankDocxOptions,
@@ -360,10 +354,9 @@ export {
   notePropsFromXml,
   xmlFlagOn,
 } from './section'
-export { nextNoteId, parseNoteSeparator, parseNotesXml, type NoteKind } from './notes'
+export { parseNoteSeparator, parseNotesXml, type NoteKind } from './notes'
 export {
   isPictureWatermark,
-  pictureWatermarkPreviewImage,
   textWatermarkPreviewImage,
   textWatermarkBoxPt,
   readPictureWatermark,

@@ -1,11 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import {
-  type ParsedDocFull,
-  type StyleInfo,
-  previewFontSettings,
-  type StyleUpsert,
-} from '@gladoffice/docx-engine'
+import { type ParsedDocFull, type StyleInfo, type StyleUpsert } from '@gladoffice/docx-engine'
 import { untrack } from 'svelte'
 import { docStyleCss } from './doc-style-css'
 import { computeFormatState } from './components/ribbon-format-state'
@@ -91,7 +86,8 @@ export function createDocumentStylesAgent(
         return
       }
       let cancelled = false
-      previewFontSettings(parsed, upserts, panels.defaultFonts)
+      import('./engine-on-use')
+        .then((engine) => engine.previewFontSettings(parsed, upserts, panels.defaultFonts))
         .then((r) => {
           // a document switch or a save re-parse while resolving: their open path already set fresh styles
           if (cancelled || fileCtxRef.current.doc?.parsed !== parsed) return
