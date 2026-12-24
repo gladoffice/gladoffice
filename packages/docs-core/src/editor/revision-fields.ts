@@ -152,11 +152,17 @@ export function joinedAnchors(first: PmNode, last: PmNode): Record<string, strin
   )
 }
 
-/** the marker of a tracked row, for its raw trPr */
-export const trackMarker = (
+/** a row's raw trPr with the marker of a tracked change behind its own properties */
+export function withTrackMarker(
+  rawTrPr: string | null,
   kind: 'ins' | 'del',
   { author, date }: { author: string; date: string },
-): string => `<w:${kind} w:id="" w:author="${escapeMarkup(author)}" w:date="${date}"/>`
+): string {
+  const marker = `<w:${kind} w:id="" w:author="${escapeMarkup(author)}" w:date="${date}"/>`
+  const raw = rawTrPr?.endsWith('</w:trPr>') ? rawTrPr : '<w:trPr></w:trPr>'
+  const at = raw.search(/<w:trPrChange\b|<\/w:trPr>$/)
+  return raw.slice(0, at) + marker + raw.slice(at)
+}
 
 /** strip a tracked-change marker element from raw trPr/tcPr bytes; empty container → null */
 export function stripTrackMarker(

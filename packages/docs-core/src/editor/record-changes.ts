@@ -19,7 +19,7 @@ import {
   takesFormat,
   isIgnored,
   TRACK_IGNORE,
-  trackMarker,
+  withTrackMarker,
 } from './revision-fields'
 
 export interface TrackedStep {
@@ -663,11 +663,15 @@ export function recordChanges(
       }
       if (olds.some(({ match }) => !match) && news.some(({ match }) => !match)) return
     }
-    const marked = (row: PmNode, kind: 'ins' | 'del') => ({
-      ...row.attrs,
-      rowRevision: { kind, author, date },
-      rawTrPr: `<w:trPr>${trackMarker(kind, { author, date })}</w:trPr>`,
-    })
+    const marked = ({ attrs }: PmNode, kind: 'ins' | 'del') => {
+      // a new row may be a copy with the changes of the row it was made from
+      const [raw, over] = kind === 'del' ? [attrs.rawTrPr, attrs.rowRevision] : []
+      return {
+        ...attrs,
+        rowRevision: { kind, author, date, ...(over ? { over } : {}) },
+        rawTrPr: withTrackMarker(raw ?? null, kind, { author, date }),
+      }
+    }
     const goneBefore = (match: PmNode | undefined) => {
       const end = match ? olds.findIndex(({ node }) => node === match) : olds.length
       const gone: PmNode[] = []

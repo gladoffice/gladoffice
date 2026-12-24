@@ -755,7 +755,8 @@ change were accepted (No Markup likewise; Original as if every change were rejec
   stay in the file as written.
 - **Two authors on the same content.** Deleting a block another author's pending change inserted
   marks it deleted and keeps that insertion under the deletion, in the file too (a table's rows
-  carry both marks): rejecting the deletion leaves the insertion pending, Reject All takes the
+  carry both marks), and so does deleting one row: its `w:trPr` keeps the row's own properties. A
+  file with both marks on a row or on a picture's paragraph is read the same way: rejecting the deletion leaves the insertion pending, Reject All takes the
   block out. Text that one inserted and another deleted follows the same rule, in the Review tab
   and for agents. A deleted table compares none of its cells with what follows it.
 - List numbers follow the view: in Original a list item whose mark is deleted or moved away
@@ -782,7 +783,9 @@ Tests:
 - `apps/docs/tests/tracked-rest.test.ts`: `paragraphs of a table cell` (`Enter is recorded, saved
 and settled`, the same for `a deletion over two paragraphs`, `a deletion of the first
 paragraph` and `an alignment`, `the marks of a file
-are listed, settled and kept by an edit beside them`)
+are listed, settled and kept by an edit beside them`), `two authors on one thing` (`a row inserted by one
+and deleted by another`, `deleting another author's row keeps the insertion under it`, `a picture
+inserted by one and deleted by another`)
 - `apps/docs/tests/tracked-model.test.ts`: `a Word file with tracked text and paragraph marks`
   (seeded random files: `Accept All gives what Word gives, and so does the saved file`, the same for
   Reject All, `accepting one change after another ends like settling all`, …), `a paragraph mark`

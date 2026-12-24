@@ -225,9 +225,10 @@ export function applyRevisions(
     ) {
       const isRow = r.kind === 'rowIns' || r.kind === 'rowDel'
       const revKind = r.kind === 'rowIns' || r.kind === 'cellIns' ? 'ins' : 'del'
-      const removeNode = mode === 'accept' ? revKind === 'del' : revKind === 'ins'
       const node = state.doc.nodeAt(r.from)
       if (!node) continue
+      const over = node.attrs.rowRevision?.over ?? null
+      const removeNode = mode === 'accept' ? revKind === 'del' : revKind === 'ins' || (all && over)
       if (removeNode && isRow) {
         // accepting a deleted row / rejecting an inserted row = remove the whole row; if it is the only row, remove the whole table
         const $pos = state.doc.resolve(r.from)
@@ -251,7 +252,7 @@ export function applyRevisions(
         const attrs = isRow
           ? {
               ...node.attrs,
-              rowRevision: null,
+              rowRevision: over,
               rawTrPr: stripTrackMarker(
                 node.attrs.rawTrPr as string | null,
                 revKind === 'ins' ? 'w:ins' : 'w:del',

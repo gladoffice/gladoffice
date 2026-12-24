@@ -361,6 +361,7 @@ import {
   paragraphRevisionXml,
   readParagraphRevision,
   readTableRevision,
+  type BlockRevisionMark,
 } from './glad/block-revision-xml'
 import { placeByKeyword, placeWrappingBox } from './glad/box-position'
 import { inlineComputedFieldResults } from './glad/computed-fields'
@@ -6709,21 +6710,23 @@ function extractTableModel(
   return model
 }
 
-/** trPr w:ins / w:del → row-level revision (inserted/deleted row) */
-function rowRevisionOf(trPr: XNode): ({ kind: 'ins' | 'del' } & RevisionInfo) | null {
+/** trPr w:ins / w:del → row-level revision (inserted/deleted row); a deletion holds the insertion under it */
+function rowRevisionOf(trPr: XNode): BlockRevisionMark | null {
+  let revision: BlockRevisionMark | null = null
   for (const kind of ['ins', 'del'] as const) {
     const node = findChild(trPr, `w:${kind}`)
     if (!node) continue
     const a = attrsOf(node)
-    return {
+    revision = {
       kind,
       author: a['w:author'] ?? '',
       ...(a['w:date'] ? { date: a['w:date'] } : {}),
       ...(a['w16du:dateUtc'] ? { dateUtc: a['w16du:dateUtc'] } : {}),
       ...(a['w:id'] ? { id: a['w:id'] } : {}),
+      ...(revision ? { over: revision } : {}),
     }
   }
-  return null
+  return revision
 }
 
 /**
