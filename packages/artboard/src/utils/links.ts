@@ -6,7 +6,9 @@ import { SHOW_STEPS, type ArtboardDocument, type ElementLink, type SlideStep } f
 export function normalizeLinkUrl(input: string): string | null {
   const v = input.trim()
   if (!v) return null
-  if (/^(https?:\/\/)[^\s]+\.[^\s]+/i.test(v)) return v
+  // a file's name may have spaces, which a link has as %20; a host or a second address may not
+  if (/^https?:\/\/\S+\.\S+/i.test(v))
+    return /^https?:\/\/[^\s/]*\s|\s[a-z]+:\/\//i.test(v) ? null : v.replace(/\s/g, '%20')
   if (/^(mailto|tel):[^\s]+$/i.test(v)) return v
   if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return `mailto:${v}`
   if (/^[a-z][a-z0-9+.-]*:/i.test(v)) return null // any other scheme

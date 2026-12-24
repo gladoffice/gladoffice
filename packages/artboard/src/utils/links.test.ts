@@ -19,6 +19,15 @@ describe('normalizeLinkUrl', () => {
     expect(normalizeLinkUrl('hi@a.b')).toBe('mailto:hi@a.b')
     expect(normalizeLinkUrl('tel:+33123')).toBe('tel:+33123')
   })
+  it('refuses two addresses in one, and writes the spaces of a file name so the link works', () => {
+    expect(normalizeLinkUrl('https://a.b/c https://d.e/f')).toBeNull()
+    expect(normalizeLinkUrl('https://a.b https://d.e')).toBeNull()
+    expect(normalizeLinkUrl('https://a.b and more')).toBeNull()
+    const file = normalizeLinkUrl('https://a.b/My files/Price list.pdf')!
+    expect(file).toBe('https://a.b/My%20files/Price%20list.pdf')
+    // as a saved document is read again
+    expect(safeLinkUrl(file)).toBe(file)
+  })
   it('rejects scripts, data and junk', () => {
     expect(normalizeLinkUrl('javascript:alert(1)')).toBeNull()
     expect(normalizeLinkUrl('data:text/html,x')).toBeNull()
