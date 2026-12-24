@@ -82,7 +82,10 @@ conflict places. `git merge --abort` gives it up. Then:
    history, so they report false problems before it.
 4. `node tools/upstream.mjs lost <engine> HEAD~1` lists the lines of ours that are gone. Each needs a
    reason: upstream has it now, or it stands there in another form.
-5. `bun run --filter @gladoffice/<engine> typecheck`, and the same for what imports it, also where
+5. `bunx oxlint packages/<engine>` names an import or a function that nothing uses any more: one of
+   ours, or a function of upstream's that held a call of ours, which then belongs in its successor.
+   `bun run check:upstream` names an export of `src/glad/` that no source uses.
+6. `bun run --filter @gladoffice/<engine> typecheck`, and the same for what imports it, also where
    nothing conflicted: a name of upstream's that our files call or stand in for may have changed.
 
    ```bash
@@ -90,12 +93,12 @@ conflict places. `git merge --abort` gives it up. Then:
      --exclude-dir=node_modules | cut -d/ -f1,2 | sort -u
    ```
 
-6. The engine's tests that changed, its `tests/glad/`, every test its list below names, and the
-   tests of what imports it. Only they find a call of ours in a function that upstream no longer
-   uses. The browser tests of html2docx need a short `TMPDIR` (Chrome's socket path has a limit).
+7. The engine's tests that changed, its `tests/glad/`, every test its list below names, and the
+   tests of what imports it. Only they find a call of ours whose place in upstream's code no longer
+   does the work. The browser tests of html2docx need a short `TMPDIR` (Chrome's socket path has a limit).
    A kind that is renamed or new (a transition, an effect, a chart) is often no type error in
    them: import real files with the old and the new engine and compare the result.
-7. Set the engine's commit and changed lines in the table, and correct its list below.
+8. Set the engine's commit and changed lines in the table, and correct its list below.
    `bun run check:upstream` prints the number. `bun run check:licence-headers`, then commit.
 
 ## Our changes

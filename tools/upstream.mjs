@@ -297,6 +297,42 @@ export function lost(cwd, engine, before) {
   })
 }
 
+const TESTS = /(?:^|\/)tests?\/|\.test\.ts$/
+
+/** Exports of an engine's src/glad/ that no source uses: an update can have taken the call away */
+export function uncalled(cwd, engine) {
+  const list = (...paths) =>
+    git(cwd, ['ls-files', '-z', '--', ...paths])
+      .split('\0')
+      .filter((path) => path && !TESTS.test(path))
+  // a list that only hands names on is no use of them
+  const texts = list(`packages/${engine}/src/*.ts`).map((path) => [
+    path,
+    readFileSync(join(cwd, path), 'utf8').replace(/^export \{[^}]*\} from .*/gm, ''),
+  ])
+  const words = new Map()
+  for (const [, text] of texts)
+    for (const word of text.match(/\w+/g) ?? []) words.set(word, (words.get(word) ?? 0) + 1)
+  const alone = texts.flatMap(([path, text]) =>
+    path.includes('/src/glad/')
+      ? [...text.matchAll(/^export (?:async )?(?:function|const|class) (\w+)/gm)]
+          .filter(([, name]) => words.get(name) < 2)
+          .map(([, name]) => ({ path: path.slice(`packages/${engine}/`.length), name }))
+      : [],
+  )
+  if (!alone.length) return []
+  const grep = ['grep', '-howF', ...alone.flatMap(({ name }) => ['-e', name]), '--']
+  const outside = [
+    ':(exclude)packages/' + engine,
+    ':(exclude,glob)**/tests/**',
+    '*.ts',
+    '*.svelte',
+    '*.mjs',
+  ]
+  const used = new Set(run(cwd, [...grep, ...outside]).stdout.split('\n'))
+  return alone.filter(({ name }) => !used.has(name)).map(({ path, name }) => `${path} ${name}`)
+}
+
 const sum = (files) => files.reduce((total, file) => total + file.lines, 0)
 
 /** Compare each engine with its record in UPSTREAM.md */
@@ -343,6 +379,8 @@ export function check(cwd, engines = ENGINES) {
     for (const { path } of now.changed)
       if (path !== 'package.json' && !section?.[1].includes(`\`${path}\``))
         problems.push(`${engine}: ${path} is changed but not listed in UPSTREAM.md`)
+    for (const name of uncalled(cwd, engine))
+      problems.push(`${engine}: ${name}: nothing calls it: a lost call, or code to delete`)
   }
   return { problems, report }
 }

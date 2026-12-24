@@ -1481,6 +1481,7 @@ library controls are links to the library route that handle only a plain click`
   (`tools/tests/upstream.test.mjs`):
   `the check passes at the recorded distance only, and fails for an unlisted file`,
   `the lines of ours that an update took away are listed`,
+  `an export of src/glad that no source uses any more fails the check`,
   `an update keeps both sides where they do not meet, and records the new commit`,
   `the first vendor commit changes no file and is an ancestor afterwards`,
   `licence headers compare an engine with its vendor commit, not with the clone base`.
