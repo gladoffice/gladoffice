@@ -26,7 +26,7 @@ import { TextboxParagraph, textboxSubExtensions } from './extensions'
 import { RunPictureExtension } from './extensions/run-picture-plugin'
 import { hfParasOf, hfPictureSize } from './hf-text'
 import { withHtmlInertAttributes } from './html-inert'
-import { namePastedMissing } from './paste-word'
+import { namePastedMissing } from './paste-source'
 import { isComposing } from '@gladoffice/ui/composing'
 
 export type HfFieldKind = 'PAGE' | 'NUMPAGES'
