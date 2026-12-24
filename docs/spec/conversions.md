@@ -69,9 +69,16 @@ unknown-file routing, the shell's own text checks (`kindForFile` for a textual M
 Save As's own-extension rule) take UTF-8 and UTF-16 with a BOM only.
 
 - `TextEncodingName` is `utf-8`, `utf-16le`, `utf-16be`, `gb18030`, `big5`, `shift_jis`,
-  `euc-kr` or `windows-1252`. The UI names them UTF-8, UTF-16 LE, UTF-16 BE, GBK
-  (GB18030), Big5, Shift-JIS, EUC-KR and Western (Windows-1252); these names are not
-  translated.
+  `euc-kr`, `windows-1252`, or one that is only ever chosen, never detected: `windows-1250`
+  (Central European), `-1251` (Cyrillic), `-1253` (Greek), `-1254` (Turkish), `-1255` (Hebrew),
+  `-1256` (Arabic) and `windows-874` (Thai). The UI names them UTF-8, UTF-16 LE, UTF-16 BE, GBK
+  (GB18030), Big5, Shift-JIS, EUC-KR, Western (Windows-1252), Cyrillic (Windows-1251) and so on;
+  these names are not translated.
+- `isDoubtful(decoded)` says that a legacy encoding found by `decodeText` is only a guess: more
+  than a tenth of a Windows-1252 text's accented letters are foreign to every one Western
+  language, or fewer than a fifth of the East Asian characters are frequent ones. Text in the
+  encodings that are never detected comes out so. The Subtitle editor and the CLI's subtitle
+  commands use it ([subtitles.md](subtitles.md), 5).
 - `decodeText(bytes, preferred?)` tries, in order: a BOM; strict UTF-8; UTF-16 without a
   BOM (NUL bytes almost only at even or only at odd offsets, and the text decodes); then
   binary is refused (a NUL anywhere, or more than a few C0 control bytes other than tab,

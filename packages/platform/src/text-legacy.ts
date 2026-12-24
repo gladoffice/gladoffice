@@ -177,6 +177,47 @@ export function detectLegacyEncoding(bytes: Uint8Array, preferred?: string): Tex
   return best
 }
 
+/** the letters beyond ASCII of the languages Windows-1252 is for, by group */
+const WESTERN = [
+  'àâçéèêëîïôœùûü',
+  'äöüßéà',
+  'áéíóúüñç',
+  'ãõáâàéêíóôúç',
+  'àéèìíîòóùú',
+  'àéèíïòóúüç',
+  'åäöæøéüàó',
+  'áéëïíóöúüèê',
+  'áéíóúýþæöð',
+]
+/** the most frequent characters of Chinese text, in simplified and in traditional form */
+const COMMON_HANZI = new Set(
+  '的一是不了在有我他这中大来上个国到说们为子和你地出道也时年得就那要下以生会自着去之过家学对可她里后小么心多天而能好都然没日于起还发成事只作当想看文无开手用主行方又如前所本见经头面公同三已老从动两长知样现分将外但身些与高意进把法此实回二月明走谢很吗什哪谁這來個國說們為時會著過學對裡後麼沒於還發當無開見經頭從動兩長樣現將與進實謝嗎誰',
+)
+
+/**
+ * Whether the encoding `decodeText` found is no more than a guess. It tells apart the encodings
+ * of East Asia and of Western Europe only; text in any other one (Cyrillic, Greek, Turkish,
+ * Thai…) comes out as one of those, without a meaning.
+ */
+export function isDoubtful({ text, encoding }: DecodedText): boolean {
+  if (isUnicodeEncoding(encoding)) return false
+  const sample = text.slice(0, SCORE_SAMPLE_BYTES)
+  if (encoding === 'windows-1252') {
+    const letters = sample.toLowerCase().match(/[ß-öø-ÿœšž]/g) ?? []
+    const others = WESTERN.map((own) => letters.filter((letter) => !own.includes(letter)).length)
+    // a foreign name now and then is no doubt
+    return Math.min(...others) > letters.length / 10
+  }
+  const letters = sample.match(/[\u3041-\u30ff\u3400-\u9fff\uac00-\ud7af]/g) ?? []
+  const common = letters.filter(
+    (letter) =>
+      COMMON_HANZI.has(letter) ||
+      COMMON_HANGUL.has(letter) ||
+      (letter < '\u3400' && encoding === 'shift_jis'),
+  )
+  return common.length < letters.length / 5
+}
+
 /**
  * The text written in an encoding, with or without its BOM. A legacy encoding returns
  * null when the text has a character it cannot hold.
@@ -235,7 +276,7 @@ function reverseTable(encoding: LegacyEncodingName): Map<number, number> {
     one[0] = byte
     add(decoder.decode(one), byte)
   }
-  if (encoding !== 'windows-1252') {
+  if (!encoding.startsWith('windows-')) {
     const pair = new Uint8Array(2)
     for (let lead = 0x81; lead <= 0xfe; lead++) {
       pair[0] = lead
