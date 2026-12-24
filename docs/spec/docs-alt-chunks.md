@@ -42,9 +42,9 @@ cannot screenshot elements.
 - Editing, deleting or moving any block that came from a chunk turns the whole chunk
   into native content on save, as Word does on every save: each of its surviving
   blocks is written as ordinary paragraphs and tables, and the `w:altChunk` element
-  is not written. Lists the chunk defined are added to the numbering part. The chunk
-  part and its relationship go with it, as the part still holds the old words
-  (docs-source-roundtrip.md).
+  is not written. Lists the chunk defined are added to the numbering part. The chunk's
+  part and relationship go: they hold what the edit took away
+  ([docs-source-roundtrip.md](docs-source-roundtrip.md), What was deleted is gone).
 
 Acceptance criteria:
 
