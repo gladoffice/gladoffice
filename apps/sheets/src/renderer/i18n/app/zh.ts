@@ -334,7 +334,7 @@ export const zh = {
   // Tables
   appTableNeedsRows: '表格需要一行表头加至少一行数据。',
   appTableTooWide: '表格最多1,000列。',
-  appTableNameUsed: '表名“{name}”本次会话已使用过。',
+  appTableNameUsed: '此工作簿中已有名为“{name}”的表格或名称。',
   appTableOverlapsSession: '该区域与本次会话创建的表格“{name}”重叠。',
   appTableOverlapsFilter:
     '该区域与工作表的自动筛选（{range}）重叠——请先关闭筛选；表格自带筛选按钮。',
@@ -358,7 +358,7 @@ export const zh = {
   appPivotOverlapSource: '数据透视表会与其源数据重叠。请选择其他目标单元格。',
   appPivotOverlapExisting: '透视表输出区会与目标工作表上已有的透视表重叠。',
   appPivotOverlapSession: '透视表输出区会与本次会话创建的透视表“{name}”重叠。',
-  appPivotNameUsed: '透视表名“{name}”本次会话已使用过。',
+  appPivotNameUsed: '此工作簿中已有名为“{name}”的数据透视表。',
   // Formulas / subtotal / consolidate
   appActiveCellFallback: '活动单元格',
   appFormulaStartsEquals: '公式要以“=”开头。',

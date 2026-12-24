@@ -392,7 +392,8 @@ export const ja = {
   // Tables
   appTableNeedsRows: 'テーブルにはヘッダー行と少なくとも1行のデータが必要です。',
   appTableTooWide: 'テーブルは最大1,000列までです。',
-  appTableNameUsed: 'テーブル名"{name}"はこのセッションで既に使用されています。',
+  appTableNameUsed:
+    'このブックには"{name}"という名前のテーブルまたは定義された名前が既にあります。',
   appTableOverlapsSession: 'この範囲は、このセッションで作成したテーブル"{name}"と重なっています。',
   appTableOverlapsFilter:
     'この範囲はシートのオートフィルター（{range}）と重なっています。先にフィルターをオフにしてください。テーブルには専用のフィルターボタンがあります。',
@@ -420,7 +421,7 @@ export const ja = {
     'ピボットテーブルの出力範囲が、対象シート上の既存のピボットテーブルと重なります。',
   appPivotOverlapSession:
     'ピボットテーブルの出力範囲が、このセッションで作成したピボットテーブル"{name}"と重なります。',
-  appPivotNameUsed: 'ピボットテーブル名"{name}"はこのセッションで既に使用されています。',
+  appPivotNameUsed: 'このブックには"{name}"という名前のピボットテーブルが既にあります。',
   // Formulas / subtotal / consolidate
   appActiveCellFallback: 'アクティブセル',
   appFormulaStartsEquals: '数式は"="で始める必要があります。',

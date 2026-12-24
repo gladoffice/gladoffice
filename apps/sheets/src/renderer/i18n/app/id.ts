@@ -370,7 +370,7 @@ export const id = {
   appPictureInserted: 'Gambar disisipkan — ditulis ke file saat disimpan (⌘S).',
   appTableNeedsRows: 'Tabel memerlukan satu baris header plus setidaknya satu baris data.',
   appTableTooWide: 'Tabel paling banyak mencakup 1.000 kolom.',
-  appTableNameUsed: 'Nama tabel "{name}" sudah dipakai pada sesi ini.',
+  appTableNameUsed: 'Sudah ada tabel atau nama "{name}" di buku kerja ini.',
   appTableOverlapsSession:
     'Rentang tumpang-tindih dengan tabel "{name}" yang dibuat pada sesi ini.',
   appTableOverlapsFilter:
@@ -398,7 +398,7 @@ export const id = {
     'Keluaran PivotTable akan tumpang-tindih dengan PivotTable yang ada di lembar target.',
   appPivotOverlapSession:
     'Keluaran PivotTable akan tumpang-tindih dengan PivotTable "{name}" yang dibuat pada sesi ini.',
-  appPivotNameUsed: 'Nama PivotTable "{name}" sudah dipakai pada sesi ini.',
+  appPivotNameUsed: 'Sudah ada PivotTable bernama "{name}" di buku kerja ini.',
   appActiveCellFallback: 'sel aktif',
   appFormulaStartsEquals: 'Rumus dimulai dengan "=".',
   appUnbalancedParens: 'Tanda kurung tidak seimbang — lengkapi argumennya.',

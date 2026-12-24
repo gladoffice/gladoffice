@@ -399,7 +399,8 @@ export const pt = {
   appTableNeedsRows:
     'Uma tabela precisa de uma linha de cabeçalho e pelo menos uma linha de dados.',
   appTableTooWide: 'Uma tabela pode ter no máximo 1.000 colunas.',
-  appTableNameUsed: 'O nome de tabela "{name}" já foi usado nesta sessão.',
+  appTableNameUsed:
+    'Já existe uma tabela ou um nome definido chamado "{name}" nesta pasta de trabalho.',
   appTableOverlapsSession: 'O intervalo sobrepõe a tabela "{name}" criada nesta sessão.',
   appTableOverlapsFilter:
     'O intervalo sobrepõe o AutoFiltro da planilha ({range}) — desative primeiro o filtro; a tabela traz seus próprios botões de filtro.',
@@ -427,7 +428,7 @@ export const pt = {
     'A saída da Tabela Dinâmica sobreporia uma Tabela Dinâmica existente na planilha de destino.',
   appPivotOverlapSession:
     'A saída da Tabela Dinâmica sobreporia a Tabela Dinâmica "{name}" criada nesta sessão.',
-  appPivotNameUsed: 'O nome de Tabela Dinâmica "{name}" já foi usado nesta sessão.',
+  appPivotNameUsed: 'Já existe uma Tabela Dinâmica chamada "{name}" nesta pasta de trabalho.',
   appActiveCellFallback: 'a célula ativa',
   appFormulaStartsEquals: 'Uma fórmula começa com "=".',
   appUnbalancedParens: 'Parênteses desbalanceados — complete os argumentos.',

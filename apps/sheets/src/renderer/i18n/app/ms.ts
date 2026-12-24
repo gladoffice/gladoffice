@@ -372,7 +372,7 @@ export const ms = {
   appPictureInserted: 'Imej disisipkan — ditulis ke dalam fail semasa disimpan (⌘S).',
   appTableNeedsRows: 'Jadual memerlukan baris pengepala serta sekurang-kurangnya satu baris data.',
   appTableTooWide: 'Jadual boleh merangkumi paling banyak 1,000 lajur.',
-  appTableNameUsed: 'Nama jadual "{name}" telah digunakan dalam sesi ini.',
+  appTableNameUsed: 'Sudah ada jadual atau nama "{name}" dalam buku kerja ini.',
   appTableOverlapsSession: 'Julat bertindih dengan jadual "{name}" yang dicipta dalam sesi ini.',
   appTableOverlapsFilter:
     'Julat bertindih dengan AutoPenapis helaian ({range}) — matikan penapis dahulu; jadual mempunyai butang penapis sendiri.',
@@ -399,7 +399,7 @@ export const ms = {
     'Output pangsi akan bertindih dengan pangsi sedia ada pada helaian sasaran.',
   appPivotOverlapSession:
     'Output pangsi akan bertindih dengan pangsi "{name}" yang dicipta dalam sesi ini.',
-  appPivotNameUsed: 'Nama pangsi "{name}" telah digunakan dalam sesi ini.',
+  appPivotNameUsed: 'Sudah ada Jadual Pangsi bernama "{name}" dalam buku kerja ini.',
   appActiveCellFallback: 'sel aktif',
   appFormulaStartsEquals: 'Formula bermula dengan "=".',
   appUnbalancedParens: 'Tanda kurung tidak seimbang — lengkapkan argumen.',

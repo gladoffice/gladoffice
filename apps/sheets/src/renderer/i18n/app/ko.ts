@@ -376,7 +376,7 @@ export const ko = {
   // Tables
   appTableNeedsRows: '표에는 머리글 행과 데이터 행이 하나 이상 필요합니다.',
   appTableTooWide: '표는 최대 1,000개 열까지 지원합니다.',
-  appTableNameUsed: '표 이름 "{name}"은(는) 이번 세션에서 이미 사용되었습니다.',
+  appTableNameUsed: '이 통합 문서에는 이름이 "{name}"인 표 또는 정의된 이름이 이미 있습니다.',
   appTableOverlapsSession: '이 범위는 이번 세션에서 만든 표 "{name}"과(와) 겹칩니다.',
   appTableOverlapsFilter:
     '이 범위가 시트의 자동 필터({range})과(와) 겹칩니다 — 먼저 필터를 끄십시오. 표에는 자체 필터 버튼이 있습니다.',
@@ -402,7 +402,7 @@ export const ko = {
   appPivotOverlapExisting: '피벗 테이블 출력 영역이 대상 시트의 기존 피벗 테이블과 겹칩니다.',
   appPivotOverlapSession:
     '피벗 테이블 출력 영역이 이번 세션에서 만든 피벗 테이블 "{name}"과(와) 겹칩니다.',
-  appPivotNameUsed: '피벗 테이블 이름 "{name}"은(는) 이번 세션에서 이미 사용되었습니다.',
+  appPivotNameUsed: '이 통합 문서에는 이름이 "{name}"인 피벗 테이블이 이미 있습니다.',
   // Formulas / subtotal / consolidate
   appActiveCellFallback: '활성 셀',
   appFormulaStartsEquals: '수식은 "="로 시작해야 합니다.',

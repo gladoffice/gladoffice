@@ -369,7 +369,7 @@ export const vi = {
   appPictureInserted: 'Đã chèn hình ảnh — sẽ ghi vào tệp khi lưu (⌘S).',
   appTableNeedsRows: 'Một bảng cần một hàng tiêu đề cùng ít nhất một hàng dữ liệu.',
   appTableTooWide: 'Một bảng có thể mở rộng tối đa 1.000 cột.',
-  appTableNameUsed: 'Tên bảng "{name}" đã được sử dụng trong phiên này.',
+  appTableNameUsed: 'Sổ làm việc này đã có bảng hoặc tên "{name}".',
   appTableOverlapsSession: 'Vùng chọn chồng chéo với bảng "{name}" được tạo trong phiên này.',
   appTableOverlapsFilter:
     'Vùng chọn chồng chéo với Tự động lọc của trang tính ({range}) — trước tiên hãy tắt bộ lọc; bảng có sẵn các nút lọc riêng.',
@@ -395,7 +395,7 @@ export const vi = {
     'Đầu ra PivotTable sẽ chồng chéo với một PivotTable hiện có trên trang tính đích.',
   appPivotOverlapSession:
     'Đầu ra PivotTable sẽ chồng chéo với PivotTable "{name}" được tạo trong phiên này.',
-  appPivotNameUsed: 'Tên PivotTable "{name}" đã được sử dụng trong phiên này.',
+  appPivotNameUsed: 'Sổ làm việc này đã có PivotTable tên "{name}".',
   appActiveCellFallback: 'ô hiện hoạt',
   appFormulaStartsEquals: 'Công thức phải bắt đầu bằng dấu "=".',
   appUnbalancedParens: 'Dấu ngoặc đơn không cân xứng — vui lòng hoàn tất các đối số.',

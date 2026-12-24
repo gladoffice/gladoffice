@@ -389,7 +389,7 @@ export const pl = {
   appPictureInserted: 'Wstawiono obraz — zostanie zapisany w pliku przy zapisywaniu (⌘S).',
   appTableNeedsRows: 'Tabela wymaga wiersza nagłówka i co najmniej jednego wiersza danych.',
   appTableTooWide: 'Tabela może obejmować maksymalnie 1000 kolumn.',
-  appTableNameUsed: 'Nazwa tabeli „{name}” została już użyta w tej sesji.',
+  appTableNameUsed: 'W tym skoroszycie jest już tabela lub nazwa „{name}”.',
   appTableOverlapsSession: 'Zakres nakłada się na tabelę „{name}” utworzoną w tej sesji.',
   appTableOverlapsFilter:
     'Zakres nakłada się na Autofiltr arkusza ({range}) — najpierw wyłącz filtr; tabela ma własne przyciski filtrów.',
@@ -416,7 +416,7 @@ export const pl = {
     'Wyniki tabeli przestawnej nakładałyby się na istniejącą tabelę przestawną w arkuszu docelowym.',
   appPivotOverlapSession:
     'Wyniki tabeli przestawnej nakładałyby się na tabelę przestawną „{name}” utworzoną w tej sesji.',
-  appPivotNameUsed: 'Nazwa tabeli przestawnej „{name}” została już użyta w tej sesji.',
+  appPivotNameUsed: 'W tym skoroszycie jest już tabela przestawna „{name}”.',
   appActiveCellFallback: 'aktywna komórka',
   appFormulaStartsEquals: 'Formuła zaczyna się od „=”.',
   appUnbalancedParens: 'Niesparowane nawiasy — dokończ argumenty.',

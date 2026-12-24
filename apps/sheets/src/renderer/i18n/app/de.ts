@@ -398,7 +398,8 @@ export const de = {
   appPictureInserted: 'Bild eingefügt — wird beim Speichern in die Datei geschrieben (⌘S).',
   appTableNeedsRows: 'Eine Tabelle benötigt eine Kopfzeile plus mindestens eine Datenzeile.',
   appTableTooWide: 'Eine Tabelle kann höchstens 1.000 Spalten umfassen.',
-  appTableNameUsed: 'Der Tabellenname „{name}“ wurde in dieser Sitzung bereits verwendet.',
+  appTableNameUsed:
+    'In dieser Arbeitsmappe gibt es bereits eine Tabelle oder einen Namen „{name}“.',
   appTableOverlapsSession:
     'Der Bereich überschneidet sich mit der in dieser Sitzung erstellten Tabelle „{name}“.',
   appTableOverlapsFilter:
@@ -428,7 +429,7 @@ export const de = {
     'Die PivotTable-Ausgabe würde sich mit einer vorhandenen PivotTable auf dem Zielblatt überschneiden.',
   appPivotOverlapSession:
     'Die PivotTable-Ausgabe würde sich mit der in dieser Sitzung erstellten PivotTable „{name}“ überschneiden.',
-  appPivotNameUsed: 'Der PivotTable-Name „{name}“ wurde in dieser Sitzung bereits verwendet.',
+  appPivotNameUsed: 'In dieser Arbeitsmappe gibt es bereits eine PivotTable „{name}“.',
   appActiveCellFallback: 'die aktive Zelle',
   appFormulaStartsEquals: 'Eine Formel beginnt mit „=“.',
   appUnbalancedParens: 'Klammern nicht paarweise geschlossen — vervollständigen Sie die Argumente.',

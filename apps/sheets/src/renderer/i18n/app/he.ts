@@ -343,7 +343,7 @@ export const he = {
   appPictureInserted: 'תמונה הוספה — נכתבת לקובץ בעת השמירה (⌘S).',
   appTableNeedsRows: 'טבלה דורשת שורת כותרות ולפחות שורת נתונים אחת.',
   appTableTooWide: 'טבלה יכולה להשתרע על 1,000 עמודות לכל היותר.',
-  appTableNameUsed: 'שם הטבלה "{name}" כבר שימש בהפעלה זו.',
+  appTableNameUsed: 'בחוברת העבודה הזו כבר יש טבלה או שם מוגדר בשם "{name}".',
   appTableOverlapsSession: 'הטווח חופף לטבלה "{name}" שנוצרה בהפעלה זו.',
   appTableOverlapsFilter:
     'הטווח חופף לסינון האוטומטי של הגיליון ({range}) — כבה תחילה את הסינון; לטבלה יש לחצני סינון משלה.',
@@ -366,7 +366,7 @@ export const he = {
   appPivotOverlapSource: 'טבלת הציר תחפוף לנתוני המקור שלה. בחר תא יעד אחר.',
   appPivotOverlapExisting: 'פלט טבלת הציר יחפוף לטבלת ציר קיימת בגיליון היעד.',
   appPivotOverlapSession: 'פלט טבלת הציר יחפוף לטבלת הציר "{name}" שנוצרה בהפעלה זו.',
-  appPivotNameUsed: 'שם טבלת הציר "{name}" כבר שימש בהפעלה זו.',
+  appPivotNameUsed: 'בחוברת העבודה הזו כבר יש טבלת ציר בשם "{name}".',
   appActiveCellFallback: 'התא הפעיל',
   appFormulaStartsEquals: 'נוסחה מתחילה ב-"=".',
   appUnbalancedParens: 'סוגריים לא מאוזנים — השלם את הארגומנטים.',

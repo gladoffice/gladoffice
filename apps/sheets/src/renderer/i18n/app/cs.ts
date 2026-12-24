@@ -376,7 +376,7 @@ export const cs = {
   appPictureInserted: 'Obrázek vložen — do souboru se zapíše při uložení (⌘S).',
   appTableNeedsRows: 'Tabulka potřebuje řádek záhlaví a alespoň jeden datový řádek.',
   appTableTooWide: 'Tabulka může mít nejvýše 1 000 sloupců.',
-  appTableNameUsed: 'Název tabulky „{name}“ už byl v této relaci použit.',
+  appTableNameUsed: 'V tomto sešitu už existuje tabulka nebo název „{name}“.',
   appTableOverlapsSession: 'Oblast se překrývá s tabulkou „{name}“ vytvořenou v této relaci.',
   appTableOverlapsFilter:
     'Oblast se překrývá s automatickým filtrem listu ({range}) — nejprve filtr vypněte; tabulka má vlastní tlačítka filtru.',
@@ -403,7 +403,7 @@ export const cs = {
     'Výstup kontingenční tabulky by se překrýval s existující kontingenční tabulkou na cílovém listu.',
   appPivotOverlapSession:
     'Výstup kontingenční tabulky by se překrýval s kontingenční tabulkou „{name}“ vytvořenou v této relaci.',
-  appPivotNameUsed: 'Název kontingenční tabulky „{name}“ už byl v této relaci použit.',
+  appPivotNameUsed: 'V tomto sešitu už existuje kontingenční tabulka „{name}“.',
   appActiveCellFallback: 'aktivní buňka',
   appFormulaStartsEquals: 'Vzorec začíná znakem „=“.',
   appUnbalancedParens: 'Nevyrovnané závorky — dokončete argumenty.',

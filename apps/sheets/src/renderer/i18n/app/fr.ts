@@ -409,7 +409,7 @@ export const fr = {
   appPictureInserted: "Image insérée — écrite dans le fichier à l'enregistrement (⌘S).",
   appTableNeedsRows: "Un tableau nécessite une ligne d'en-tête plus au moins une ligne de données.",
   appTableTooWide: 'Un tableau peut comporter au maximum 1 000 colonnes.',
-  appTableNameUsed: 'Le nom de tableau « {name} » a déjà été utilisé pendant cette session.',
+  appTableNameUsed: 'Un tableau ou un nom « {name} » existe déjà dans ce classeur.',
   appTableOverlapsSession: 'La plage chevauche le tableau « {name} » créé pendant cette session.',
   appTableOverlapsFilter:
     "La plage chevauche le filtre automatique de la feuille ({range}) — désactivez d'abord le filtre ; le tableau apporte ses propres boutons de filtre.",
@@ -441,8 +441,7 @@ export const fr = {
     'La sortie du tableau croisé dynamique chevaucherait un tableau croisé dynamique existant sur la feuille cible.',
   appPivotOverlapSession:
     'La sortie du tableau croisé dynamique chevaucherait le tableau croisé dynamique « {name} » créé pendant cette session.',
-  appPivotNameUsed:
-    'Le nom de tableau croisé dynamique « {name} » a déjà été utilisé pendant cette session.',
+  appPivotNameUsed: 'Un tableau croisé dynamique « {name} » existe déjà dans ce classeur.',
   appActiveCellFallback: 'la cellule active',
   appFormulaStartsEquals: 'Une formule commence par « = ».',
   appUnbalancedParens: 'Parenthèses non équilibrées — complétez les arguments.',
