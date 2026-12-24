@@ -553,6 +553,32 @@ it('a signed file behind a password saved with no change still asks once a versi
   expect(world.disk.get('a.docx')).toBe('docx:locked:a')
 })
 
+it("a signed file behind a password still asks after an outside tool's save of it unchanged", async () => {
+  const { world, process, tab, editor } = await opened({ 'a.docx': 'docx:locked:a' })
+  const saved = async () => {
+    const file = await process.shell.captureTab(tab)
+    await process.shell.markTabSaved(tab, { ...file, name: 'b.docx' }, tab.editRev)
+    await process.settle()
+    return tab.asks?.signedInside
+  }
+  expect(await saved()).toBe(true)
+  // an edit ends the signature, so the file it writes has none
+  world.type(editor)
+  expect(await saved()).toBeUndefined()
+})
+
+it('a duplicate of a signed file behind a password still asks once it is saved unchanged', async () => {
+  const { world, process, tab } = await opened({ 'a.docx': 'docx:locked:a' })
+  await process.shell.duplicateTab(tab)
+  await process.settle()
+  await process.mountAll()
+  await process.settle()
+  const copy = process.open()[1]!
+  world.answerPicker = () => 'b.docx'
+  expect(await process.shell.saveTab(copy)).toBe(true)
+  expect([world.disk.get('b.docx'), copy.asks?.signedInside]).toEqual(['docx:locked:a', true])
+})
+
 it('a version restored after Save in its question asks nothing about its own file', async () => {
   const { world, process, tab, editor } = await opened(
     { 'a.docx': 'docx::a' },

@@ -3141,7 +3141,9 @@ marks the tab saved, but not a document in no file` (`apps/web/tests/save-state.
       and a tab that takes this one's place keep it whole; a written file empties it. On a file
       just written where the user picked it, it is `null`: what the editor reports as it opens
       then asks nothing. A signature behind a password is known from opening the file only, so its
-      question stays for as long as the file keeps the same bytes. Test: `a version git Restore opened still asks before it replaces the file
+      question stays for as long as the file keeps the same bytes, after an outside tool's save too.
+      Tests: `a signed file behind a password still asks after an outside tool's save of it
+unchanged`, `a version git Restore opened still asks before it replaces the file
 once inspected` (`apps/web/tests/save-model.test.ts`).
     - **Phases.** `idle` → `choosing` (type dialog, picker) → `writing` → `idle`. Before the
       editor is asked, the shell decides the target once: **own** (Save, or Save As in the same
@@ -3156,7 +3158,8 @@ saved dot`), or **adopt** (another format while `own` is none: Image, Audio, Mus
       reload the stored record still names the file it came from; else the session keeps the digest
       of what was written, and a restored tab whose stored copy is still the older one is unsaved
       and says that its file changed on disk: `a file written though its record failed is not shown
-as it was before`),
+as it was before`; one restored with later edits knows its file by the digest only, so its Save asks
+      even though nothing else changed the file),
       `savedRev = max(savedRev, capture.rev)`, and the editor gets `saved({ rev, captureId })`
       to mark exactly that step of its history saved. Recovery captures wait in `choosing` and
       `writing`; a recovery copy is removed only if its revision is `<= savedRev`, by the write that

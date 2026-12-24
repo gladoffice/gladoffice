@@ -147,6 +147,20 @@ function took(
   void refreshRecent()
 }
 
+/**
+ * A signature behind a password is only known from opening the file: it is there as long as
+ * `saved` holds the bytes the tab's file had (a duplicate's: those it started from), whatever
+ * the revisions say.
+ */
+const stillSigned = async (
+  tab: Tab,
+  saved: OfficeFile,
+  had = tab.seed?.bytes,
+): Promise<SaveQuestions> =>
+  tab.asks?.signedInside && had && (await sameFileContent(saved, { ...saved, bytes: had }))
+    ? { signedInside: true }
+    : {}
+
 /** One capture at a time per tab: recovery copies queue, and a save pauses that queue. */
 export function serialize(
   tab: Tab,
@@ -790,12 +804,7 @@ export async function saveTab(
         unrecorded = error
         return error.result.file
       })
-    // a signature behind a password is only known from opening the file: it is there as long as
-    // the file holds the same bytes, whatever the revisions say
-    const signedInside =
-      !!tab.asks?.signedInside &&
-      !!onDisk &&
-      (await sameFileContent(saved, { ...saved, bytes: onDisk }))
+    const signature = await stillSigned(tab, saved, onDisk)
     const result = platform.files.lastSaveResult(saved.id) ?? unrecorded?.result
     if (unrecorded) notifyUnrecorded(unrecorded)
     else notify(savedNotice(result, saved.name))
@@ -841,7 +850,7 @@ export async function saveTab(
         ...(unrecorded && !asksWhere
           ? { unrecorded: await contentDigest(saved.bytes).catch(() => '') }
           : {}),
-        ...(signedInside ? { signedInside } : {}),
+        ...signature,
       },
     })
     // in a git folder the version is a commit, not a copy on this device (git-folder.md):
@@ -946,11 +955,13 @@ export async function markTabSaved(
       new File([file.bytes as Uint8Array<ArrayBuffer>], file.name, { type: file.mimeType }),
     )
     const previous = tab.outside?.fileId
+    const had = (await tab.base?.bytes) ?? tab.file?.bytes
     // it holds exactly that revision, even one older than the file it leaves
     took(tab, file, stored, {
       rev: captureRev(file) ?? revision,
       method: 'file-system',
       moved: true,
+      asks: await stillSigned(tab, stored, had),
       outside: { fileId: stored.id, path },
     })
     await removeOwnRecovery(tab)
