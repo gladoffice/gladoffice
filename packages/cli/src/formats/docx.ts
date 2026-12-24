@@ -40,7 +40,7 @@ import {
   type HfDocStrips,
 } from '@gladoffice/docs-core/editor/hf-sections'
 export { documentHtml, warnHiddenText, fillFromHtml } from './docx-html'
-export { notesInHtml, notesMarkdown } from '@gladoffice/docs-core/export-content'
+export { notesHtml, notesMarkdown } from '@gladoffice/docs-core/export-content'
 export { importDesignMdDocx, applyDocOps } from './docx-apply'
 export type { DocOpsOutcome } from './docx-apply'
 export {

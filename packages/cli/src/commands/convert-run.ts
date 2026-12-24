@@ -18,7 +18,7 @@ import {
 import {
   closeDocument,
   documentHtml,
-  notesInHtml,
+  notesHtml,
   notesMarkdown,
   warnHiddenText,
   openDocument,
@@ -503,11 +503,12 @@ async function produce(
   if (from === 'docx' && to === 'html') {
     const doc = await openDocument(readInput(input))
     try {
-      const exported = documentHtml(doc, ctx.warn, { images: true })
+      const exported = documentHtml(doc, { notes: 'html', images: true })
+      warnHiddenText(doc, ctx.warn)
       const title = basename(input, extname(input))
       const { stripPicturesIn } = await import('@gladoffice/ooxml-repair/picture')
       const pictures = stripPicturesIn(exported.html)
-      const body = await renderMathInHtml(notesInHtml(pictures, exported.notes))
+      const body = await renderMathInHtml(pictures + notesHtml(exported.notes))
       const html =
         '<!doctype html>\n<html><head><meta charset="utf-8">' +
         `<title>${escapeMarkup(title)}</title></head>\n<body>\n${body}\n</body></html>\n`
@@ -533,11 +534,11 @@ async function produce(
     const doc = await openDocument(readInput(input))
     try {
       const { documentPlainText } = await import('@gladoffice/docs-core/plain-text')
-      const { text, formatted, hidden } = documentPlainText(doc.editor.getJSON(), {
+      const { text, formatted } = documentPlainText(doc.editor.getJSON(), {
         footnote: doc.side.footnotes,
         endnote: doc.side.endnotes,
       })
-      if (hidden) warnHiddenText(ctx.warn)
+      warnHiddenText(doc, ctx.warn)
       if (formatted)
         ctx.warn({
           code: 'formatting_dropped',
@@ -554,7 +555,8 @@ async function produce(
   if (to === 'md') {
     const doc = await openDocument(readInput(input))
     try {
-      const exported = documentHtml(doc, ctx.warn)
+      const exported = documentHtml(doc, { notes: 'markers' })
+      warnHiddenText(doc, ctx.warn)
       const markdown = notesMarkdown(await htmlToMarkdown(exported.html), exported.notes)
       if (exported.skipped.images > 0) {
         ctx.warn({
