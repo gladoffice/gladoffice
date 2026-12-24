@@ -3,11 +3,10 @@ import type { AgentToolDef } from '@gladoffice/platform';
 import { documentStore } from '@/app/stores/documentStore';
 import { currentDocumentBytes } from '@/app/editor/editorSession';
 import { pageActions } from '@/app/document/pageActions';
-import type { DocumentOpGuard } from '@/app/document/runDocumentOp';
+import { readDocument, type DocumentOpGuard } from '@/app/document/runDocumentOp';
+import { runOperation } from '@/app/document/workerOperation';
 import { PdfAgentFailure, type PdfAgentPermissions } from './agent-failure';
 import { extractPageText } from '@/engine/pdfium/text';
-import { createNup } from '@/engine/pdfdoc/page-tools-nup';
-import { createGridSplit } from '@/engine/pdfdoc/page-tools-grid';
 import { userPermissions } from '@/engine/pdfium/security';
 import type { PdfPageOperation } from './page-operation-catalog';
 
@@ -101,14 +100,14 @@ export async function preparePdfOutput(
 ): Promise<{ name: string; bytes: Uint8Array }> {
   assertCurrent();
   const state = documentStore.getState();
-  const bytes = await currentDocumentBytes();
-  assertCurrent();
-  if (!bytes) throw new PdfAgentFailure('stale', 'The PDF is unavailable');
-  const output =
+  // under the overlay of the reader's own N-up: the worker draws no page until it is done
+  const output = await readDocument(operation.kind, (_doc, bytes) =>
     operation.kind === 'nup'
-      ? await createNup(bytes, operation.options, state.password, signal)
-      : await createGridSplit(bytes, operation.count, state.password, signal);
+      ? runOperation('nup', bytes, state.password, [operation.options], assertCurrent, signal)
+      : runOperation('splitGrid', bytes, state.password, [operation.count], assertCurrent, signal),
+  );
   assertCurrent();
+  if (!output) throw new PdfAgentFailure('busy', 'The PDF is busy or changed. Try again.');
   return {
     name: `${(state.file?.name ?? 'document.pdf').replace(/\.pdf$/i, '')}-${operation.kind === 'nup' ? 'nup' : 'grid'}.pdf`,
     bytes: output,

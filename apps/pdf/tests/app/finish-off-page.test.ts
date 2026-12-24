@@ -174,6 +174,8 @@ const contentsOf = async (bytes: Uint8Array) => {
   return read;
 };
 const now = () => contents(documentStore.getState().doc!);
+/** An operation done on the page, so that its save is finished in a worker. */
+const removePage = (page: number) => runDocumentOp('delete', (doc) => deletePages(doc, [page]));
 
 async function typeOnFirstPage(next: string) {
   await attachToCurrentDocument();
@@ -303,7 +305,7 @@ it('random edits, saves, undos, edits during a save and dead workers save what w
     const page = random(pages);
     const kind = random(7);
     if (kind === 0) await pageActions.rotate([page], 1);
-    else if (kind === 1 && pages > 2) await pageActions.delete([page]);
+    else if (kind === 1 && pages > 2) await removePage(page);
     else if (kind === 2 && pages < 6) await pageActions.duplicate([page]);
     else if (kind === 3) done.undo += Number(await undoEditorOp());
     else if (kind === 4) await redoEditorOp();
@@ -381,7 +383,7 @@ async function begin(op: () => Promise<boolean>) {
   plan = 'finish';
   return { done, end: waiting.pop()! };
 }
-const deleteSecond = () => pageActions.delete([1]);
+const deleteSecond = () => removePage(1);
 
 it('a Save pressed while a page is deleted waits for that and is without the page', async () => {
   await mountLarge();
@@ -511,7 +513,7 @@ it('random saves, undos, edits and closings during an operation lose nothing and
     const after = remove
       ? before.filter((_, i) => i !== page)
       : before.map(([text, turn], i) => [text, i === page ? (Number(turn) + 1) % 4 : turn]);
-    const run = () => (remove ? pageActions.delete([page]) : pageActions.rotate([page], 1));
+    const run = () => (remove ? removePage(page) : pageActions.rotate([page], 1));
     const during = random(6);
     let file: OfficeFile | undefined;
     let expected: State = after as State;

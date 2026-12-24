@@ -2,9 +2,11 @@
 // Operations done in the PDFium worker (docs/spec/editors/pdf.md, PDFium off the page thread).
 import '../engine/helpers/pdfium';
 import { randomBytes } from 'node:crypto';
+import { unzipSync } from 'fflate';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { numberedPages } from '../engine/helpers/page-tools';
 import { FakePdfiumWorker, isPdfiumWorker } from './helpers/pdfium-worker';
+import { preparePdfOutput } from '@/app/ai/page-executor';
 import { operate, type OperationCall } from '@/app/document/operations';
 import { pageActions } from '@/app/document/pageActions';
 import { redoDocumentOp, undoDocumentOp } from '@/app/document/runDocumentOp';
@@ -18,7 +20,7 @@ import { ANNOT, createAnnotation } from '@/engine/pdfium/annots';
 import { addAttachment } from '@/engine/pdfium/attachments';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { createField, FIELD, setFieldValue } from '@/engine/pdfium/forms';
-import { setPlatform, type OpenedFile } from '@/platform';
+import { getPlatform, setPlatform, type OpenedFile } from '@/platform';
 import { encryptDocument } from '@/engine/pdfium/security';
 import { extractPageText } from '@/engine/pdfium/text';
 import { toLatin1 } from '@/engine/text/pdfdoc/bytes';
@@ -115,35 +117,32 @@ it('random operations, undos and redos have the bytes of the same done on the pa
       const size = { width: 300 + random(9), height: 500 + random(9) };
       const at = random(count + 1);
       const guard = {};
-      const [name, args, ask] = (
-        [
-          ['', [], undoDocumentOp],
-          ['', [], undoDocumentOp],
-          ['', [], redoDocumentOp],
-          ['reorder', [order, !!password], () => pageActions.reorder(order)],
-          ['rotate', [some, turns], () => pageActions.rotate(some, turns)],
-          ['crop', [some, margins], () => pageActions.crop(some, margins)],
-          ['crop', [some, null], () => pageActions.clearCrop(some)],
-          ['pageSize', [size], () => pageActions.scaleToPaper(size)],
-          ['flatten', [], () => formActions.flatten()],
-          ...(count > 9
-            ? []
-            : [
-                ['duplicate', [[at % count]], () => pageActions.duplicate([at % count])],
-                [
-                  'insert',
-                  [[{ type: 'pdf', name: 'b.pdf', bytes: inserted, indices: [1, 0] }], at],
-                  () =>
-                    pageActions.insertFromFile(
-                      at,
-                      { name: 'b.pdf', bytes: inserted },
-                      [1, 0],
-                      guard,
-                    ),
-                ],
-              ]),
-        ] as ['' | OperationCall['name'], unknown[], () => Promise<boolean>][]
-      ).at(-1 - random(count > 9 ? 9 : 11))!;
+      const one = [at % count];
+      const kinds = [
+        ['', [], undoDocumentOp],
+        ['', [], undoDocumentOp],
+        ['', [], redoDocumentOp],
+        ['reorder', [order, !!password], () => pageActions.reorder(order)],
+        ['rotate', [some, turns], () => pageActions.rotate(some, turns)],
+        ['crop', [some, margins], () => pageActions.crop(some, margins)],
+        ['crop', [some, null], () => pageActions.clearCrop(some)],
+        ['pageSize', [size], () => pageActions.scaleToPaper(size)],
+        ['flatten', [], () => formActions.flatten()],
+        ['replace', [one, inserted, [1]], () => pageActions.replace(one, inserted, [1])],
+        ...(count > 2 ? [['delete', [one], () => pageActions.delete(one)]] : []),
+        ...(count > 9
+          ? []
+          : [
+              ['duplicate', [one], () => pageActions.duplicate(one)],
+              [
+                'insert',
+                [[{ type: 'pdf', name: 'b.pdf', bytes: inserted, indices: [1, 0] }], at],
+                () =>
+                  pageActions.insertFromFile(at, { name: 'b.pdf', bytes: inserted }, [1, 0], guard),
+              ],
+            ]),
+      ] as ['' | OperationCall['name'], unknown[], () => Promise<boolean>][];
+      const [name, args, ask] = kinds[random(kinds.length)]!;
       if (!name) {
         await ask();
         continue;
@@ -164,7 +163,7 @@ it('random operations, undos and redos have the bytes of the same done on the pa
       asked.push(name);
     }
     expect(FakePdfiumWorker.ran.splice(0)).toEqual(asked);
-    expect(new Set(asked).size).toBe(7);
+    expect(new Set(asked).size).toBe(9);
   }
 }, 120_000);
 
@@ -260,6 +259,44 @@ it.each([
     expect(steps()).toBe(0);
   },
 );
+
+it.each([undefined, 'secret'])(
+  'Extract and Split in the worker save the files of the page (password: %s)',
+  async (password) => {
+    await openForTools(password);
+    const saved: Uint8Array[] = [];
+    setPlatform({
+      ...getPlatform(),
+      saveAs: async (_name, bytes) => ({ ok: saved.push(bytes) > 0 }),
+    });
+    const onPage = (range: number[]) =>
+      operate({ name: 'extract', args: [[range]], bytes: bytesNow(), password });
+    expect(await pageActions.extract([1, 0])).toBe(true);
+    expect(await pageActions.split({ every: 2 })).toBe(true);
+    expect(FakePdfiumWorker.ran).toEqual(['extract', 'extract']);
+    expect(sameId(saved[0]!) === sameId(await onPage([1, 0]))).toBe(true);
+    const files = unzipSync(saved[1]!);
+    expect(Object.keys(files)).toEqual(['large-1-2.pdf', 'large-3-4.pdf', 'large-5-5.pdf']);
+    expect(sameId(files['large-3-4.pdf']!) === sameId(await onPage([2, 3]))).toBe(true);
+  },
+);
+
+it("the assistant's N-up runs in the worker under the overlay, and Stop ends it at once", async () => {
+  await openForTools();
+  const options = { perSheet: 2, direction: 'horizontal', separator: true } as const;
+  const stop = new AbortController();
+  const ask = () => preparePdfOutput({ kind: 'nup', options }, () => {}, stop.signal);
+  const onPage = await operate({ name: 'nup', args: [options], bytes: bytesNow(), password: '' });
+  expect(sameId((await ask()).bytes) === sameId(onPage)).toBe(true);
+  FakePdfiumWorker.hold = (start) => starts.push(start);
+  const stopped = expect(ask()).rejects.toThrow();
+  await vi.waitFor(() => expect(starts).toHaveLength(1));
+  expect(uiStore.getState().busy).toBe('nup');
+  stop.abort();
+  await stopped;
+  expect(uiStore.getState().busy).toBeNull();
+  expect(FakePdfiumWorker.ran).toEqual(['nup', 'nup']);
+});
 
 it.each(['nup', 'splitGrid'] as const)(
   '%s has five minutes, then ends with a message and is not begun again; a cancelled one ends at once',

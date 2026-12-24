@@ -176,13 +176,15 @@ count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`
     - Recovery copies have a worker of their own, so a Save never waits behind one, and
       `stopRecoveryCopy` ends the one being made.
     - An undo that also keeps edits undone in edit mode writes those on the page.
-  - **Operations by name** (`app/document/operations.ts`, `workerOperation.ts`): Rotate, Reorder with
-    Reverse, Crop, Paper size, Duplicate, Flatten forms, N-up and the grid split run whole in the
-    PDFium worker for a document of 512 KB or more, and Insert from files for any, as what is
+  - **Operations by name** (`app/document/operations.ts`, `workerOperation.ts`): Rotate, Delete, Reorder
+    with Reverse, Crop, Paper size, Duplicate, Flatten forms, Extract, Split, N-up and the grid split
+    run whole in the PDFium worker for a document of 512 KB or more, and Insert from files and
+    Replace for any, as what is
     inserted can be large: bytes, password and plain arguments in, finished bytes out. The page
-    copies the document's bytes for it and opens the result. The worker and the page run the same
+    copies the document's bytes for it and opens the result; several files (Split) come as one ZIP.
+    The worker and the page run the same
     function, so the bytes are the same, but for what every write makes anew: half of the file ID,
-    the ciphers' first blocks and the date of a document that is created.
+    the ciphers' first blocks, the date of a document that is created and the time in a ZIP.
     - The operation holds the document as any other, is one step to undo, and what the worker sends
       is dropped when the document was closed or replaced meanwhile. Pages are drawn by the same
       worker, so a drawing asked for meanwhile waits for the operation, under its overlay.
@@ -199,7 +201,8 @@ count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`
       its death they end with a message and are not begun on the page, which they would freeze; nor
       is the next one. A new worker takes the place of one that Cancel, the limit or a failure
       ended, also when another operation lost it. The page does them only where no worker's script
-      can run at all, and for a document under 512 KB. An assistant's N-up still runs there.
+      can run at all, and for a document under 512 KB. The assistant's run the same way, under the
+      same overlay, and end with its Stop.
     - Memory for a 300 MB file: the worker's PDFium grows from 353 MB to 972 MB for Rotate, and to
       1.5 GB for every page duplicated and as large a file inserted, as it holds the copy it draws,
       the operation's and what it writes; the page's stays at 880 MB, where Rotate done there took
@@ -221,13 +224,10 @@ count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`
     | Crop all pages                 | 141, 41            | 1,631, 51                |
     | Rotate all pages               | 179, 58            | 1,339, 60                |
     | Reorder, Reverse               | 913, 66            | 110, 54                  |
-
-    | Operation, on the page       | 50 MB | 2,000 pages |
-    | ---------------------------- | ----- | ----------- |
-    | Split into files of 10 pages | 235   | 320         |
-    | Delete half of the pages     | 52    | 269         |
-    | Extract half of the pages    | 201   | 148         |
-    | Replace a page               | 100   | 127         |
+    | Split into files of 10 pages   | 235, 22            | 320, 1                   |
+    | Delete half of the pages       | 52, 38             | 269, 27                  |
+    | Extract half of the pages      | 201, 30            | 148, 5                   |
+    | Replace a page                 | 100, 56            | 127, 57                  |
 
     What the page keeps of an operation in the worker is the copy of the bytes and the opening of
     the result: at 300 MB 0.3 s and 0.2 s, and 0.8 s to open twice the pages. In Chromium the longest
@@ -272,7 +272,8 @@ nothing of them`, `an operation the worker refuses says why, and changes nothing
 leaves the operation to the page, and the next file has one again`, `a large file inserted into a
 small document goes to the worker`, `nup in the worker opens the bytes of the page`, `nup has five
 minutes, then ends with a message and is not begun again; a cancelled one ends at once` (both for
-    the grid split too), `an operation short of memory in the worker says so and is not begun again`,
+    the grid split too), `Extract and Split in the worker save the files of the page`, `the assistant's
+N-up runs in the worker under the overlay, and Stop ends it at once`, `an operation short of memory in the worker says so and is not begun again`,
     `nup ends with a message when its worker dies, and has a new one the next time, also after another
 operation lost one`, `N-up is done on the page where a worker is refused` (or fails before its script
     runs); `the next version of a file of 100 MB or more gets a new worker, which draws it`

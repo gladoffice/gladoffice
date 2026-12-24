@@ -3,6 +3,7 @@
  * The operations that hold the page for long, by name: bytes and plain data in, bytes out, so the
  * PDFium worker can do them as the page does (docs/spec/editors/pdf.md, PDFium off the page thread).
  */
+import { zipSync } from 'fflate';
 import { finishEdit } from '../../engine/pdfdoc/finish-save';
 import { createGridSplit, type GridCount } from '../../engine/pdfdoc/page-tools-grid';
 import type { NupOptions } from '../../engine/pdfdoc/page-tools-layout';
@@ -11,7 +12,15 @@ import { scalePagesToPaper } from '../../engine/pdfdoc/page-tools-size';
 import { movePages, reorderPages } from '../../engine/pdfdoc/reorder';
 import { PdfDocument } from '../../engine/pdfium/document';
 import { flattenForms } from '../../engine/pdfium/forms';
-import { clearCropBox, cropPages, duplicatePages, rotatePages } from '../../engine/pdfium/pages';
+import {
+  clearCropBox,
+  cropPages,
+  deletePages,
+  duplicatePages,
+  replacePages,
+  rotatePages,
+  splitByRanges,
+} from '../../engine/pdfium/pages';
 import { drawUndrawnText } from '../../engine/pdfium/undrawn-text';
 import { insertPieces } from '../add-files/pieces';
 import { rawDocument } from './saveDocument';
@@ -52,8 +61,23 @@ const crop = (
   margins: Parameters<typeof cropPages>[2] | null,
 ) => (margins ? cropPages(doc, indices, margins) : clearCropBox(doc, indices));
 
+/** `ranges` as PDFs of their own, in a ZIP under `names`; without names the first alone. */
+const extract: Operation<[ranges: number[][], names?: string[]]> = async (
+  bytes,
+  password,
+  ranges,
+  names,
+) => {
+  const files = await splitByRanges(bytes, ranges, password);
+  if (!names) return files[0]!;
+  return zipSync(Object.fromEntries(names.map((name, k) => [name, files[k]!])), { level: 0 });
+};
+
 const operations = {
   rotate: onDocument(rotatePages),
+  delete: onDocument(deletePages),
+  replace: onDocument(replacePages),
+  extract,
   reorder,
   crop: onDocument(crop),
   duplicate: onDocument(duplicatePages),

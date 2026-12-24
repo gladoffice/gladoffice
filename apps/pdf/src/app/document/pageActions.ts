@@ -1,18 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Pages tab actions shared by the ribbon, the Pages pane context menu and dialogs. */
-import { zipSync } from 'fflate';
 import { showToast } from '@gladoffice/ui/toast-bus';
 import { t } from '@/app/i18n.svelte';
 import type { ActionMenuEntry } from '@/web-svelte/action-menu-entry';
 import { A4 } from '@/engine/pdfium/create';
-import {
-  chunkRanges,
-  deletePages,
-  extractPageRanges,
-  extractPages,
-  insertBlankPages,
-  replacePages,
-} from '@/engine/pdfium/pages';
+import type { PdfDocument } from '@/engine/pdfium/document';
+import { chunkRanges, insertBlankPages } from '@/engine/pdfium/pages';
 import { notCopied, type NotCopied } from '@/engine/pdfium/not-copied';
 import type { PaperSize } from '@/engine/pdfdoc/page-tools-size';
 import {
@@ -27,7 +20,14 @@ import { isEncrypted } from '@/engine/pdfium/security';
 import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';
 import { captureCopySource } from './exportActions';
-import { readDocument, runDocumentOp, runNamedOp, type DocumentOpGuard } from './runDocumentOp';
+import {
+  DocumentOpCancelled,
+  readDocument,
+  runDocumentOp,
+  runNamedOp,
+  type DocumentOpGuard,
+} from './runDocumentOp';
+import { runOperation } from './workerOperation';
 
 /** The pages an operation applies to: the explicit selection, else the current page. */
 export function targetPages(): number[] {
@@ -109,17 +109,45 @@ async function saveCopies(name: string, bytes: Uint8Array, left: NotCopied[]): P
   return ok;
 }
 
+/** `extract` of `operations.ts` for a reader of the document (`readDocument`). */
+export const extractRanges = (
+  doc: PdfDocument,
+  bytes: Uint8Array,
+  ranges: number[][],
+  names?: string[],
+) =>
+  runOperation('extract', bytes, documentStore.getState().password, [ranges, names], () => {
+    if (doc.isDisposed) throw new DocumentOpCancelled();
+  });
+
+/** Saves the pages of `ranges`: a file of each in a ZIP where `nameOf` names them, else one PDF. */
+async function saveRanges(
+  label: 'extract' | 'split',
+  suffix: string,
+  ranges: (doc: PdfDocument) => number[][],
+  nameOf?: (range: number[]) => string,
+): Promise<boolean> {
+  const source = await captureCopySource();
+  if (!source) return false;
+  const { name } = source;
+  let left: NotCopied[] = [];
+  const bytes = await readDocument(label, (doc, before) => {
+    left = notCopied(doc);
+    const parts = ranges(doc);
+    const names = nameOf && parts.map((range) => `${name}-${nameOf(range)}.pdf`);
+    return extractRanges(doc, before, parts, names);
+  });
+  if (!bytes || !source.isCurrent()) return false;
+  return saveCopies(`${name}-${suffix}`, bytes, left);
+}
+
 export const pageActions = {
   rotate(indices: number[], quarterTurns: number, guard: SourcePageGuard = {}) {
     return runNamedOp('rotate', [indices, quarterTurns], sourceGuard(guard));
   },
 
   async delete(indices: number[], guard: SourcePageGuard = {}) {
-    const ok = await runDocumentOp(
-      'delete',
-      (doc) => deletePages(doc, indices),
-      sourceGuard(guard),
-    );
+    const ok = await runNamedOp('delete', [indices], sourceGuard(guard));
     if (ok) viewStore.getState().setSelectedPages([]);
     return ok;
   },
@@ -157,11 +185,7 @@ export const pageActions = {
     sourceIndices?: number[],
     guard: SourcePageGuard = {},
   ) {
-    return runDocumentOp(
-      'replace',
-      (doc) => replacePages(doc, indices, bytes, sourceIndices),
-      sourceGuard(guard),
-    );
+    return runNamedOp('replace', [indices, bytes, sourceIndices], sourceGuard(guard));
   },
 
   /** Crop pages by margins in points, measured on the page as displayed. */
@@ -219,49 +243,18 @@ export const pageActions = {
   },
 
   /** Save selected pages as a new PDF (or one file per page inside a ZIP). */
-  async extract(indices: number[], separate = false) {
-    const source = await captureCopySource();
-    if (!source) return false;
-    const { name } = source;
-    let left: NotCopied[] = [];
-    if (!separate) {
-      const bytes = await readDocument('extract', (doc) => {
-        left = notCopied(doc);
-        return extractPages(doc, indices);
-      });
-      if (!bytes || !source.isCurrent()) return false;
-      return saveCopies(`${name}-pages.pdf`, bytes, left);
-    }
-    const files = await readDocument('extract', async (doc) => {
-      left = notCopied(doc);
-      const parts = await extractPageRanges(
-        doc,
-        indices.map((i) => [i]),
-      );
-      return Object.fromEntries(indices.map((i, k) => [`${name}-page-${i + 1}.pdf`, parts[k]!]));
-    });
-    if (!files || !source.isCurrent()) return false;
-    const zip = zipSync(files, { level: 0 });
-    return saveCopies(`${name}-pages.zip`, zip, left);
+  extract(indices: number[], separate = false) {
+    if (!separate) return saveRanges('extract', 'pages.pdf', () => [indices]);
+    const single = () => indices.map((i) => [i]);
+    return saveRanges('extract', 'pages.zip', single, ([i]) => `page-${i! + 1}`);
   },
 
-  async split(mode: { every: number } | { ranges: number[][] }) {
-    const source = await captureCopySource();
-    if (!source) return false;
-    const { name } = source;
-    let left: NotCopied[] = [];
-    const files = await readDocument('split', async (doc) => {
-      left = notCopied(doc);
-      const ranges = 'every' in mode ? chunkRanges(doc.pageCount, mode.every) : mode.ranges;
-      // Use the captured, authorized live document rather than reopening encrypted
-      // snapshot bytes without their password. Source security remains untouched.
-      const parts = await extractPageRanges(doc, ranges);
-      return Object.fromEntries(
-        ranges.map((range, k) => [`${name}-${range[0]! + 1}-${range.at(-1)! + 1}.pdf`, parts[k]!]),
-      );
-    });
-    if (!files || !source.isCurrent()) return false;
-    const zip = zipSync(files, { level: 0 });
-    return saveCopies(`${name}-split.zip`, zip, left);
+  split(mode: { every: number } | { ranges: number[][] }) {
+    return saveRanges(
+      'split',
+      'split.zip',
+      (doc) => ('every' in mode ? chunkRanges(doc.pageCount, mode.every) : mode.ranges),
+      (range) => `${range[0]! + 1}-${range.at(-1)! + 1}`,
+    );
   },
 };
