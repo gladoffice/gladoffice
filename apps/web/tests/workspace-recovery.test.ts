@@ -1336,42 +1336,103 @@ it('a tab with no edit since its last copy is not captured again', async () => {
   }
 })
 
-it('a slow copy is followed by a longer pause, which a hidden page does not wait for', async () => {
+/** a page clock the test moves, with the timers; `hide` hides the page */
+async function onPageClock(
+  run: (page: { step(ms: number): Promise<void>; hide(): void }) => Promise<void>,
+) {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] })
-  const hidden = Object.getOwnPropertyDescriptor(Document.prototype, 'hidden')
   let now = 1000
   const clock = vi.spyOn(performance, 'now').mockImplementation(() => now)
   try {
     workspace.startWorkspace()
-    let captures = 0
-    const tab = workspace.createTab('docs', (await platform.files.get('report'))!)
-    const context = await mount(tab, () => {
-      captures += 1
-      now += 4000
-      return officeFile('report', 'Report.docx', 'edited')
+    await run({
+      async step(ms) {
+        for (let at = 0; at < ms; at += 500) {
+          now += 500
+          await vi.advanceTimersByTimeAsync(500)
+        }
+      },
+      hide() {
+        Object.defineProperty(document, 'hidden', { configurable: true, get: () => true })
+        document.dispatchEvent(new Event('visibilitychange'))
+      },
     })
-    context.onDirty(true)
-    await vi.advanceTimersByTimeAsync(3100)
-    expect(captures).toBe(1)
-    context.onDirty(true)
-    now += 39_000
-    await vi.advanceTimersByTimeAsync(30_000)
-    expect(captures).toBe(1)
-    now += 1000
-    await vi.advanceTimersByTimeAsync(16_000)
-    expect(captures).toBe(2)
-    context.onDirty(true)
-    Object.defineProperty(document, 'hidden', { configurable: true, get: () => true })
-    document.dispatchEvent(new Event('visibilitychange'))
-    await vi.advanceTimersByTimeAsync(0)
-    expect(captures).toBe(3)
   } finally {
     clock.mockRestore()
     delete (document as { hidden?: boolean }).hidden
-    if (hidden) Object.defineProperty(Document.prototype, 'hidden', hidden)
     vi.useRealTimers()
   }
-})
+}
+/** a Docs tab whose copy takes `ms`: when each began, and what each held */
+async function slowCopyTab(ms: number) {
+  const tab = workspace.createTab('docs', (await platform.files.get('report'))!)
+  const state = { text: 'v1', began: [] as number[] }
+  const context = await mount(tab, async () => {
+    state.began.push(performance.now())
+    const held = state.text
+    await new Promise((done) => setTimeout(done, ms))
+    return officeFile('report', 'Report.docx', held)
+  })
+  const edit = (value: string) => {
+    state.text = value
+    context.onDirty(true)
+  }
+  return { tab, state, edit }
+}
+
+it('a slow copy is followed by a pause of three times its own time, at most 20 seconds', () =>
+  onPageClock(async ({ step }) => {
+    const { state, edit } = await slowCopyTab(4000)
+    edit('v1')
+    await step(8000)
+    expect(state.began).toHaveLength(1)
+    edit('v2')
+    await step(9500)
+    expect(state.began).toHaveLength(1)
+    await step(17_000)
+    expect(state.began).toHaveLength(2)
+    expect(state.began[1]! - state.began[0]!).toBeGreaterThanOrEqual(16_000)
+    expect(text(await platform.autosave.get('report'))).toBe('v2')
+  }))
+
+it('a hidden page waits for no pause, and copies once more what was edited during a copy', () =>
+  onPageClock(async ({ step, hide }) => {
+    const { state, edit } = await slowCopyTab(6000)
+    edit('v1')
+    await step(4000)
+    expect(state.began).toHaveLength(1)
+    // an edit while the copy is made, then the page is hidden
+    edit('v2')
+    hide()
+    await step(12_500)
+    expect(text(await platform.autosave.get('report'))).toBe('v2')
+    expect(state.began).toHaveLength(2)
+    // nothing new: no third
+    await step(40_000)
+    expect(state.began).toHaveLength(2)
+    // an agent's edit on the hidden page: no pause after the slow copy either
+    edit('v3')
+    await step(10_000)
+    expect(text(await platform.autosave.get('report'))).toBe('v3')
+  }))
+
+it('copies that do not fit in storage are followed by the same pause', () =>
+  onPageClock(async ({ step }) => {
+    vi.spyOn(storage, 'write').mockImplementation(async (mutations) => {
+      if (mutations[0]?.store === 'autosaves') throw new DOMException('full', 'QuotaExceededError')
+    })
+    const asked: string[] = []
+    const tab = workspace.createTab('image', officeFile('photo', 'photo.png', 'v0'))
+    const context = await mount(tab, async (options) => {
+      asked.push(options?.small ? 'flat' : 'layers')
+      await new Promise((done) => setTimeout(done, 4000))
+      return officeFile('photo', 'photo.png', 'x')
+    })
+    context.onDirty(true)
+    await step(63_000)
+    // one try: 8 s, then 20 s of rest and the 15 s capture's turn
+    expect(asked).toEqual(['layers', 'flat', 'layers', 'flat'])
+  }))
 
 it("a layered picture's copy that storage has no room for is made again as a small one", async () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] })

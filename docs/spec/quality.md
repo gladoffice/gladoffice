@@ -2198,9 +2198,10 @@ drafts of its own.
   first reports the document clean (the copy stays byte for byte what was stored; acceptance:
   `a tab restored from its copy is not captured again until an edit`). A hidden page captures at
   once every tab with an edit since its last copy, and an unsaved one pressed or typed in since: a
-  cell or a header still being typed is no reported edit yet. After a copy that took longer than a
-  second, the tab gets no other for ten times as long, at most a minute; a hidden page does not
-  wait for that. A crash can then lose the edits of that pause too.
+  cell or a header still being typed is no reported edit yet. After a copy, or a try that failed, that
+  took longer than a second, the tab gets no other for three times as long, at most 20 s; a crash
+  can then lose the edits of that pause too. A hidden page has no such pause, and when a copy was
+  being made as it was hidden, another follows if something was edited since.
 - **One file in two windows.** One recovery copy per file, whichever window wrote it last.
   Only one window edits a file at a time (shell.md, Same file in several windows): a window
   that loses editing to Edit here writes its unsaved edit to the copy at once, and a read-only
@@ -2267,7 +2268,9 @@ rest too`, `a hidden page writes the recovery copy at once`,
   `edits after the first are still copied every 15 seconds` (continuous typing, the upper
   bound), `a tab with no edit since
 its last copy is not captured again`, `a hidden page copies an unchanged tab again only when it was
-touched since`, `a slow copy is followed by a longer pause, which a hidden page does not wait for`,
+touched since`, `a slow copy is followed by a pause of three times its own time, at most 20 seconds`, `a hidden
+page waits for no pause, and copies once more what was edited during a copy`, `copies that do not
+fit in storage are followed by the same pause`,
   `a layered picture's copy that storage has no room for is made again as a small one`, `a hidden page captures every unsaved tab at once, not only the active
 one`, `an unsaved new document comes back after a crash`, `a recovery
 copy that cannot be written is reported once and the tab stays unsaved`, `in Safari the

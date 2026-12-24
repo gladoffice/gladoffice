@@ -235,9 +235,9 @@ export const unsavedEdit = (tab: Tab): boolean => tab.dirty && tab.editRev !== t
 
 /** A recovery copy waits for input to rest at most this long (docs/spec/quality.md). */
 const RECOVERY_MAX_WAIT_MS = 15_000
-/** after a copy that took longer than a second, none for ten times that, at most a minute */
+/** after a try that took longer than a second, none for three times that, at most 20 s */
 const SLOW_COPY_MS = 1000
-const COPY_REST_MAX_MS = 60_000
+const COPY_REST_MAX_MS = 20_000
 /** tabs whose recovery copy waits for input to rest, with what must still hold when it may run */
 const resting = new Map<Tab, () => boolean>()
 
@@ -272,6 +272,7 @@ async function persistRecovery(tab: Tab): Promise<void> {
   const started = performance.now()
   const { touched } = tab
   tab.touched = false
+  let stored = false
   try {
     let file = recoveryCopy(tab, await serialize(tab, true))
     if (tab.closed) return
@@ -285,9 +286,7 @@ async function persistRecovery(tab: Tab): Promise<void> {
       if (tab.closed) return
       await platform.autosave.put(file)
     }
-    const now = performance.now()
-    const took = now - started
-    if (took > SLOW_COPY_MS) tab.copyRestsUntil = now + Math.min(COPY_REST_MAX_MS, 10 * took)
+    stored = true
     // a separate record: never the tab's own file (docs/spec/shell.md, Save state)
     tab.recoveryFile = file
     tab.copiedRev = captureRev(file) ?? tab.editRev
@@ -301,7 +300,23 @@ async function persistRecovery(tab: Tab): Promise<void> {
     if (message !== tab.lastAutosaveError)
       notify(() => t('recoveryFailed', { name: tab.title, error: message }), true)
     tab.lastAutosaveError = message
+  } finally {
+    const now = performance.now()
+    const took = now - started
+    // nobody waits for a hidden page, which may be gone at any moment
+    const rests = took > SLOW_COPY_MS && !(stored && document.hidden)
+    tab.copyRestsUntil = rests ? now + Math.min(COPY_REST_MAX_MS, 3 * took) : 0
   }
+}
+
+/** The page is hidden: a copy at once of what no copy holds, also after one still being made. */
+export async function copyHidden(tab: Tab): Promise<void> {
+  const uncopied = () => unsavedEdit(tab) || (tab.dirty && tab.touched)
+  tab.copyRestsUntil = 0
+  if (!uncopied()) return
+  const { running } = tab.recovery
+  await autosave(tab)
+  if (running && uncopied()) await autosave(tab)
 }
 
 /** What a finished save says: written, downloaded, or downloaded because the picker failed. */

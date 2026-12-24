@@ -24,7 +24,7 @@ import { historyStep } from '../history-queue'
 import { RecoveryQueue, hasRecoveryChanges } from '../../recovery'
 import type { EditorToShell, ShellToEditor } from '../../protocol'
 import type { WorkspaceAgentMount } from '../../workspace-agent'
-import { autosave, autosaveWhenIdle, restoredFrom, saveTab, unsavedEdit } from './save'
+import { autosave, autosaveWhenIdle, copyHidden, restoredFrom, saveTab, unsavedEdit } from './save'
 import { watchInput } from '../../idle'
 import { prefetchEditor } from '../../prefetch'
 import {
@@ -189,7 +189,7 @@ export class Tab {
   copiedRev = -1
   /** pressed or typed in since that copy: an edit still open is in no revision yet */
   touched = false
-  /** after a slow copy, no other before this time (`performance.now()`), but for a hidden page */
+  /** after a slow copy, no other before this time (`performance.now()`) */
   copyRestsUntil = 0
   closed = false
   closing = false
@@ -689,9 +689,7 @@ export function startWorkspace(): void {
     if (tab && kind) void openWith(tab, kind)
   })
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden)
-      for (const tab of workspace.tabs)
-        if (unsavedEdit(tab) || (tab.dirty && tab.touched)) void autosave(tab)
+    if (document.hidden) for (const tab of workspace.tabs) void copyHidden(tab)
   })
 }
 
