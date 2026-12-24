@@ -107,6 +107,8 @@ let duringWrite: (() => void) | undefined
 /** the browser's pickers a test offers: none by default */
 let pickers: object
 let workspace: typeof import('../src/lib/workspace.svelte')
+const prepareReload = async () =>
+  (await import('../src/lib/workspace/state.svelte')).prepareReload()
 /** every shell this file loaded: the tabs one of them left open are closed after its test */
 const loaded: (typeof import('../src/lib/workspace.svelte'))[] = []
 /**
@@ -752,7 +754,7 @@ it('a restored import keeps the file it was imported from', async () => {
   // the editor gives the imported document a new id (Song.mid as Song.gladmusic)
   const context = await mount(tab, () => officeFile('score', 'Report.gladmusic', 'edited'))
   context.onDirty(true)
-  await workspace.prepareReload()
+  await prepareReload()
   await loadShell()
   await workspace.restoreSession('home')
   const restored = workspace.workspace.tabs[0]!
@@ -1012,7 +1014,7 @@ it('the leave-page warning stays on for an edit no recovery copy holds, also onc
   content = 'typed'
   context.onDirty(true)
   expect(leave()).toBe(true)
-  await workspace.prepareReload()
+  await prepareReload()
   // the copy holds every edit: the reload may go
   expect(leave()).toBe(false)
   content = 'typed more'
@@ -1519,7 +1521,7 @@ it('a tab whose file is only on disk and may not be read is named, not dropped i
 
 /** Reload on the session the shell saved, edit its one restored tab and Save: where it goes. */
 async function reloadAndSave(content: string) {
-  await workspace.prepareReload()
+  await prepareReload()
   await loadShell()
   await workspace.restoreSession('home')
   const restored = workspace.workspace.tabs[0]!

@@ -66,7 +66,6 @@ export {
   setRecentSort,
 } from './workspace/recent'
 export {
-  prepareReload,
   readyToReload,
   reloadRisksWork,
   confirmReload,
