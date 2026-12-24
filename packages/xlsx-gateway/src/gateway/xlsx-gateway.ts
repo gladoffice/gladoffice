@@ -130,6 +130,7 @@ import { joinLongTexts } from '../glad/excel-limits'
 import { sparklinesOfCopy } from '../glad/sheet-copy'
 import { moveSheetNotes } from '../glad/move-notes'
 import { dropUnnamedPeople } from '../glad/threads'
+import { dropDeleted } from '../glad/drop-deleted'
 import { applyPageSetupState, applyPrintAreas, type SheetPageSetupState } from './xlsx-page-setup'
 import {
   applyProtectedRanges,
@@ -2095,6 +2096,7 @@ export async function planCellEditsToXlsx(
   }
 
   await dropUnnamedPeople(pkg, touchedEntries)
+  await dropDeleted(pkg, source, pivotCacheRefreshPaths, structuralOps, touchedEntries)
   await pkg.assertNoCaseCollisions()
   return pkg.toPlan(touchedEntries)
 }

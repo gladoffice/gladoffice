@@ -81,6 +81,8 @@ export interface JournalEntry {
   /// Clear Formats / Clear All: the cell returns to the default style before
   /// any remaining `style` delta applies.
   readonly styleReset?: boolean
+  /// The parameters of the mutations up to the one that gave the file's cell another value.
+  readonly by?: readonly unknown[]
 }
 
 export interface JournalBulkConstantFill extends WorkbookBulkConstantFill {
