@@ -8,6 +8,7 @@ import { editor } from '../../store/editorStore.svelte'
 import { locale, t } from '../../i18n'
 import { inlineTemplateImages, inlineTemplatePage } from '../../utils/inlineImages'
 import type { TemplateLibrary } from '../config'
+import { toastWithUndo } from '../actions'
 import { errorToast, missingPictures, toast } from '../overlays.svelte'
 import { copyPages } from '../../utils/resize'
 import { resolveKind } from '../../export/html/kind'
@@ -163,8 +164,6 @@ function appliedMessage(moved: number, placed: number, added: number): string {
   return t('Template applied')
 }
 
-const undoAction = () => ({ action: { label: t('Undo'), onClick: () => editor.undo() } })
-
 /** the template with its pictures inlined, as the document keeps them */
 const inlined = (template: Template) => inlineTemplateImages(template, fetch, missingPictures)
 
@@ -199,10 +198,10 @@ export async function useTemplate(
       openNew,
     )
     if (!result) return false
-    toast(appliedMessage(result.moved, result.placed, result.added), {
-      ...undoAction(),
-      ...(result.moved || result.placed ? { duration: 8000 } : {}),
-    })
+    toastWithUndo(
+      appliedMessage(result.moved, result.placed, result.added),
+      result.moved || result.placed ? 8000 : undefined,
+    )
     return true
   }
   // the file taken by another window while the template loaded: never applied here
@@ -211,7 +210,7 @@ export async function useTemplate(
     return false
   }
   applyTemplate(template, mode)
-  toast(t('Template applied'), undoAction())
+  toastWithUndo(t('Template applied'))
   return true
 }
 
@@ -241,7 +240,7 @@ export async function addPageFrom(
   editor.mapDocument((d) => (index = addTemplatePage(d, template, n, at, replaceEmpty).index))
   editor.setPageIndex(index)
   editor.select([])
-  toast(t('Page added'), undoAction())
+  toastWithUndo(t('Page added'))
   return true
 }
 
@@ -259,7 +258,7 @@ export async function layoutFrom(shown: Template, n: number): Promise<boolean> {
   endGestures(editor)
   const result = await keepContent(template, at, undefined, n)
   if (!result) return false
-  toast(appliedMessage(result.moved, result.placed, result.added), undoAction())
+  toastWithUndo(appliedMessage(result.moved, result.placed, result.added))
   return true
 }
 

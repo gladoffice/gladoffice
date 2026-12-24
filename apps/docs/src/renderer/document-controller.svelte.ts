@@ -34,6 +34,11 @@ export interface DocumentControllerOptions {
   aiAvailable?: () => boolean
   active?: () => boolean
 }
+/** what a part made before the styles and agent part needs of it */
+export interface StoreUndo {
+  /** runs a change of the state outside the body as one undo step */
+  withStoreUndo(change: () => void): void
+}
 /**
  * One open document's state and actions. The parts live in document-*.svelte.ts and are
  * created here in their original order (state, panels, editor, headers and footers, file,
@@ -156,7 +161,11 @@ export function createDocumentController(options: DocumentControllerOptions) {
   })
   const { editor, pickDocumentImage } = ed
 
-  const hf = createDocumentHf(options, ed, st, panels)
+  // made last, and only called by the user's actions
+  const late: StoreUndo = {
+    withStoreUndo: (change) => agent.withStoreUndo(change),
+  }
+  const hf = createDocumentHf(options, ed, st, panels, late)
   const { hfLinkedAt, hfImagesOf, commitHfAt, scrollPosRef } = hf
 
   const file = createDocumentFile(panels, ed, st, {
@@ -166,10 +175,10 @@ export function createDocumentController(options: DocumentControllerOptions) {
   })
   const { fileCtxRef, save } = file
 
-  const sect = createDocumentSections(st, ed, panels, file)
+  const sect = createDocumentSections(st, ed, panels, file, late)
   const { numberingCtxRef, setListDialog, pgNumTargetIsCurrent } = sect
 
-  const actions = createDocumentActions(options, file, panels, st, ed)
+  const actions = createDocumentActions(options, file, panels, st, ed, late)
   const {
     exportPdfForUser,
     setNotePrompt,
@@ -214,7 +223,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
     },
   })
 
-  const events = createDocumentEvents(options, st, panels, file, ed, hf, sect, actions)
+  const events = createDocumentEvents(options, st, panels, file, ed, hf, sect, actions, late)
   const { hfSectionLabel } = events
 
   const agent = createDocumentStylesAgent(options, st, panels, ed, file, actions, hf)

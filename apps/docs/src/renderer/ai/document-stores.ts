@@ -67,8 +67,8 @@ const DERIVED = new Set<DocsStoreKey>(['numberingDirty'])
 export type DocsStoreKey = (typeof VALUE_KEYS)[number] | keyof typeof DIRTY_GROUPS
 export type DocsStoreSnapshot = Pick<FileActionContext, DocsStoreKey>
 interface DocsStorePatch {
-  before: DocsStoreSnapshot
-  after: DocsStoreSnapshot
+  before: Partial<DocsStoreSnapshot>
+  after: Partial<DocsStoreSnapshot>
 }
 
 export function equalStoreValue(a: unknown, b: unknown): boolean {
@@ -105,7 +105,7 @@ export function storesChanged(patch: DocsStorePatch): boolean {
   return VALUE_KEYS.some((key) => !equalStoreValue(patch.before[key], patch.after[key]))
 }
 
-const ID_ARRAYS = new Set<DocsStoreKey>(['comments', 'footnotes', 'endnotes'])
+const ID_ARRAYS = new Set<DocsStoreKey>(['comments', 'footnotes', 'endnotes', 'inkAnnotations'])
 const KEYED_RECORDS = new Set<DocsStoreKey>(['styleUpserts', 'sectionHfEdits', 'hfLinks'])
 /**
  * Applies a patch on top of later manual store edits. A value or keyed entry the user
@@ -132,7 +132,10 @@ function rebaseStore(
     if (next.has(id)) live.set(id, structuredClone(next.get(id)))
     else live.delete(id)
   }
-  return arrays ? [...live.values()] : Object.fromEntries(live)
+  if (!arrays) return Object.fromEntries(live)
+  // what comes back does so in its place
+  const inPlace = live.size === next.size && [...next.keys()].every((id) => live.has(id))
+  return inPlace ? [...next.keys()].map((id) => live.get(id)) : [...live.values()]
 }
 
 /** Only writes are compared, so untouched later manual stores survive selective undo. */
@@ -157,10 +160,37 @@ function applyDocsStorePatch(current: DocsStoreSnapshot, patch: DocsStorePatch):
   return next
 }
 
+/**
+ * What the history keeps of a change: the stores it changed, and of the ink on both sides
+ * only the id. Whole snapshots took megabytes a stroke. A change that sets a dirty flag
+ * keeps the flag's stores whole: undoing it compares them with the later ones.
+ */
+function onlyChanged({ before, after }: DocsStorePatch): DocsStorePatch {
+  const differs = (key: DocsStoreKey) => !equalStoreValue(before[key], after[key])
+  const flags = DIRTY_KEYS.filter(differs)
+  const whole = new Set<DocsStoreKey>(flags.flatMap((flag) => DIRTY_GROUPS[flag]))
+  const keys = new Set<DocsStoreKey>([...whole, ...VALUE_KEYS.filter(differs), ...flags])
+  const pick = (from: Partial<DocsStoreSnapshot>, other: Partial<DocsStoreSnapshot>) => {
+    const kept: Record<string, unknown> = Object.fromEntries(
+      [...keys].map((key) => [key, from[key]]),
+    )
+    if (keys.has('inkAnnotations') && !whole.has('inkAnnotations')) {
+      const others = new Map(other.inkAnnotations?.map((ink) => [ink.id, ink]))
+      kept.inkAnnotations = from.inkAnnotations?.map((ink) =>
+        equalStoreValue(ink, others.get(ink.id)) ? { id: ink.id } : ink,
+      )
+    }
+    return kept
+  }
+  return { before: pick(before, after), after: pick(after, before) }
+}
+
 /** A real ProseMirror history step, committed with the body transaction. */
 export class DocsStoreStep extends Step {
-  constructor(readonly patch: DocsStorePatch) {
+  readonly patch: DocsStorePatch
+  constructor(patch: DocsStorePatch) {
     super()
+    this.patch = onlyChanged(patch)
   }
   apply(doc: ProseMirrorNode): StepResult {
     return StepResult.ok(doc)
