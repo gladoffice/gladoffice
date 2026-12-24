@@ -140,7 +140,10 @@ it('Record counts in 3-2-1, records, and Stop puts a Voice recording of its leng
 
 /** the Voice menu at 3000 ms, recording past its count-in */
 async function recording(
-  extra: { onRefused?: (take: Blob, name: string) => Promise<boolean> } = {},
+  extra: {
+    onRefused?: (take: Blob, name: string) => Promise<boolean>
+    onBusy?: (message: string) => () => void
+  } = {},
 ) {
   vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
   mic.stop.mockClear()
@@ -170,9 +173,29 @@ it('Esc while recording stops the take and adds it at the playhead', async () =>
   menu.unmount()
 })
 
+it('the tab is busy while a take records, until it is added or dropped', async () => {
+  const ended = vi.fn()
+  const onBusy = vi.fn(() => ended)
+  const kept = await recording({ onBusy })
+  expect(onBusy.mock.calls).toEqual([['Recording']])
+  kept.add.mockImplementation(() => expect(ended).not.toHaveBeenCalled())
+  await fireEvent.click(kept.menu.container.querySelector('[data-voice-stop]')!)
+  await vi.waitFor(() => expect(kept.add).toHaveBeenCalledOnce())
+  kept.menu.unmount()
+  expect(ended).toHaveBeenCalledOnce()
+  const dropped = await recording({ onBusy })
+  expect(onBusy).toHaveBeenCalledTimes(2)
+  dropped.menu.unmount()
+  expect(ended).toHaveBeenCalledTimes(2)
+})
+
 it('a recording over 50 MB says so while it records and is offered as a file', async () => {
-  const onRefused = vi.fn(async (_take: Blob, _name: string) => true)
-  const { menu, add, onclose } = await recording({ onRefused })
+  const ended = vi.fn()
+  const onRefused = vi.fn(async (_take: Blob, _name: string) => {
+    expect(ended).not.toHaveBeenCalled()
+    return true
+  })
+  const { menu, add, onclose } = await recording({ onRefused, onBusy: () => ended })
   mic.size = 50 * 1024 * 1024 + 1
   mic.blob = new Blob([new Uint8Array(mic.size)], { type: 'audio/webm' })
   try {
@@ -182,6 +205,7 @@ it('a recording over 50 MB says so while it records and is offered as a file', a
     await fireEvent.click(menu.container.querySelector('[data-voice-stop]')!)
     await vi.waitFor(() => expect(onRefused).toHaveBeenCalledOnce())
     expect(onRefused).toHaveBeenCalledWith(mic.blob, 'Voice recording.webm')
+    await vi.waitFor(() => expect(ended).toHaveBeenCalledOnce())
     expect(add).not.toHaveBeenCalled()
     expect(onclose).not.toHaveBeenCalled()
     expect(menu.getByRole('alert').textContent).toBe('An audio clip can be at most 50 MB.')

@@ -1,10 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { t } from '../../i18n'
-  import { getEditorConfig } from '../config'
   import { ui } from '../uiState.svelte'
-
-  const { onBusy } = getEditorConfig()
 
   /** Insert › Screen Recording in progress: how long, and Stop */
   let seconds = $state(0)
@@ -14,7 +11,6 @@
     const timer = setInterval(() => (seconds += 1), 1000)
     return () => clearInterval(timer)
   })
-  $effect(() => (ui.recording ? onBusy?.(t('Recording')) : undefined))
 </script>
 
 {#if ui.recording}

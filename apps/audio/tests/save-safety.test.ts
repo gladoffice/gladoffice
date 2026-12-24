@@ -189,6 +189,23 @@ describe('saves that must not be lost', () => {
     await vi.waitFor(() => expect(ui.host.querySelectorAll('.au-track')).toHaveLength(3))
   })
 
+  it.each(['MediaRecorder', 'AudioContext'])(
+    'a recording that cannot start releases the microphone (%s)',
+    async (broken) => {
+      const released = stubMicrophone()
+      const onBusy = vi.fn()
+      await open(soundFile([ramp(1), ramp(1)]), { onBusy })
+      vi.stubGlobal(broken, function () {
+        throw new DOMException('refused', 'NotSupportedError')
+      })
+      click('toolbar.record')
+      await vi.waitFor(() => expect(released).toHaveBeenCalledOnce())
+      flushSync()
+      expect(ui.host.querySelector('[role="alert"]')).not.toBeNull()
+      expect(onBusy).not.toHaveBeenCalled()
+    },
+  )
+
   it('a take that does not decode is offered as a download', async () => {
     const take = Uint8Array.of(1, 2, 3, 4, 5)
     stubMicrophone(take)

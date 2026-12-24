@@ -46,7 +46,6 @@ export function addClipMenu(
   host: Partial<Pick<EditorConfig, 'openLibrary' | 'saveExport' | 'onBusy'>> = {},
 ): void {
   const at = Math.round(timeline.playhead)
-  let ended: (() => void) | undefined
   void import('./audio/open').then(({ openAddClip }) =>
     openAddClip(track, {
       at,
@@ -55,16 +54,13 @@ export function addClipMenu(
         ? { onLibrary: () => host.openLibrary!('sounds', { insert: true }) }
         : {}),
       onRefused: host.saveExport,
+      onBusy: host.onBusy,
       add: (clip) => void withTempo(clip).then(add),
       onRecordStart: (from) => {
-        ended = host.onBusy?.(t('Recording'))
         timeline.seek(from)
         timeline.play({ muted: true })
       },
-      onRecordStop: () => {
-        ended?.()
-        timeline.pause()
-      },
+      onRecordStop: () => timeline.pause(),
     }),
   )
 }

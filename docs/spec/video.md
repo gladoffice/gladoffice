@@ -722,8 +722,9 @@ recording and adds the take`) adds the take at the playhead, named "Voice record
     can be at most 50 MB; a take the lane refuses is offered as a file of its own bytes
     ("Voice recording.webm"), never dropped (`a recording over 50 MB says so while it records and
 is offered as a file`). A screen recording the design cannot take is offered the same way
-    (`a recording too large for the design is offered as a file, and the tab is busy until it
-stops`).
+    (`a recording too large for the design is offered as a file, and the tab is busy until
+then`). From the count-in's end until the take is added, offered or dropped the tab is busy
+    (shell.md, Long actions; `the tab is busy while a take records, until it is added or dropped`).
   - Voice: **Generate narration from text…** (below Upload audio, `data-voice-narration`;
     docs/spec/tts.md, 7) closes the popover and opens the speech dialog
     (`@gladoffice/tts-ui`, loaded only on this click, as is `@gladoffice/tts`). Its

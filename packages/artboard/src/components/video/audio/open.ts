@@ -20,6 +20,8 @@ interface AddClipOptions {
   onRecordStop?: () => void
   /** a recording the video cannot take, offered as a file (the host's save) */
   onRefused?: (take: Blob, name: string) => Promise<boolean>
+  /** a recording runs, in words, until the function given back (the host's) */
+  onBusy?: (message: string) => () => void
   /** Sound effects: open the sound effects library to insert (the host's; absent without it) */
   onLibrary?: () => void
   /** the menu closed */
@@ -58,6 +60,7 @@ export function openAddClip(lane: AudioLane, options: AddClipOptions): () => voi
       onRecordStart: options.onRecordStart,
       onRecordStop: options.onRecordStop,
       onRefused: options.onRefused,
+      onBusy: options.onBusy,
       onlibrary: options.onLibrary,
       onclose: close,
     },

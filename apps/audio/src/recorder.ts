@@ -24,6 +24,16 @@ export async function startRecording(
     releaseMicrophone(stream)
     signal.throwIfAborted()
   }
+  try {
+    return record(stream, onLevel)
+  } catch (error) {
+    // the browser's microphone indicator must not stay on for a recording that never began
+    releaseMicrophone(stream)
+    throw error
+  }
+}
+
+function record(stream: MediaStream, onLevel: (level: number) => void): Recording {
   const recorder = new MediaRecorder(stream)
   const chunks: Blob[] = []
   recorder.ondataavailable = (event) => {
@@ -52,8 +62,8 @@ export async function startRecording(
       resolve(new Blob(chunks, { type: recorder.mimeType }))
     }
   })
-  meter()
   recorder.start()
+  meter()
   return {
     done,
     meter(on) {

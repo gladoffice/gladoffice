@@ -48,7 +48,7 @@
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
 
   /** the host's libraries, opened to insert here (docs/spec/libraries.md, 5); none without it */
-  const { openLibrary, saveExport } = getEditorConfig()
+  const { openLibrary, saveExport, onBusy } = getEditorConfig()
 
   /** Shape + line library. Click to insert, drag onto the canvas to place. */
   interface LinePreset {
@@ -151,18 +151,22 @@
     const recording = await startScreenRecording().catch(() => null)
     if (!recording) return
     ui.recording = recording
-    const file = await recording.done
-    // the editor closed meanwhile (ui.reset): the recording is dropped
-    if (ui.recording !== recording) return
-    ui.recording = null
-    // one the design cannot take (too large, as a rule) is offered as a file
-    if (file && !(await addMedia(file)))
-      await saveExport(file, file.name).catch((err: unknown) =>
-        errorToast(
-          t('Export failed: {error}', { error: err instanceof Error ? err.message : String(err) }),
-          err,
-        ),
+    const ended = onBusy?.(t('Recording'))
+    try {
+      const file = await recording.done
+      // the editor closed meanwhile (ui.reset): the recording is dropped
+      if (ui.recording !== recording) return
+      ui.recording = null
+      // one the design cannot take (too large, as a rule) is offered as a file
+      if (file && !(await addMedia(file))) await saveExport(file, file.name)
+    } catch (err) {
+      errorToast(
+        t('Export failed: {error}', { error: err instanceof Error ? err.message : String(err) }),
+        err,
       )
+    } finally {
+      ended?.()
+    }
   }
   const addMedia = async (file: File) => {
     const el = await importMedia(file, editor.doc.width)

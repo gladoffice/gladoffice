@@ -51,6 +51,8 @@
     anchor,
     onRecordStart,
     onRecordStop,
+    onRefused,
+    onBusy,
     onlibrary,
     onclose,
   }: {
@@ -65,6 +67,8 @@
     onRecordStop?: () => void
     /** a recording the video cannot take, offered as a file */
     onRefused?: (take: Blob, name: string) => Promise<boolean>
+    /** a recording runs, in words, until the function given back */
+    onBusy?: (message: string) => () => void
     /** Sound effects: open the host's sound effects library to insert (none without it) */
     onlibrary?: () => void
     onclose: () => void
@@ -212,6 +216,8 @@
     })
     onRecordStart?.(at)
   }
+  const taking = $derived(rec.state === 'recording' || rec.state === 'saving')
+  $effect(() => (taking ? onBusy?.(t('Recording')) : undefined))
   // the meter and the clock run while recording in front; behind, the take records on
   // (docs/spec/shell.md, Background tabs rest)
   $effect(() => {
@@ -258,12 +264,13 @@
       const src = audioDataUrl(bytes, blob.type)
       made = clipFromAudio(editor.doc, { lane, name, src, seconds: length || wall, at })
     }
+    if (!take(made)) {
+      const ext = /mp4/.test(blob.type) ? 'm4a' : /ogg/.test(blob.type) ? 'ogg' : 'webm'
+      await onRefused?.(blob, `${name}.${ext}`).catch((e: unknown) => {
+        error = t('Export failed: {error}', { error: e instanceof Error ? e.message : String(e) })
+      })
+    }
     rec = { state: 'idle' }
-    if (take(made)) return
-    const ext = /mp4/.test(blob.type) ? 'm4a' : /ogg/.test(blob.type) ? 'ogg' : 'webm'
-    await onRefused?.(blob, `${name}.${ext}`).catch((e: unknown) => {
-      error = t('Export failed: {error}', { error: e instanceof Error ? e.message : String(e) })
-    })
   }
 
   /** end everything without keeping a take */

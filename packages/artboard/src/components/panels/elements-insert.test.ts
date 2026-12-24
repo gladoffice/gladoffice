@@ -263,8 +263,9 @@ it("the recording bar's Stop recording stops it and inserts the video", async ()
   expect(document.querySelector('[data-recording]')).toBeNull()
 })
 
-it('a recording too large for the design is offered as a file, and the tab is busy until it stops', async () => {
-  const exportFile = vi.fn(async (_file: OfficeFile) => true)
+it('a recording too large for the design is offered as a file, and the tab is busy until then', async () => {
+  let given = (_: boolean) => {}
+  const exportFile = vi.fn((_file: OfficeFile) => new Promise<boolean>((done) => (given = done)))
   const onBusy = vi.fn()
   const { button } = await open(createDocument({ width: 1920, height: 1080 }), {
     exportFile,
@@ -276,7 +277,9 @@ it('a recording too large for the design is offered as a file, and the tab is bu
   await vi.waitFor(() => expect(exportFile).toHaveBeenCalledOnce())
   expect(exportFile.mock.calls[0]![0]).toMatchObject({ name: 'Huge.webm', mimeType: 'video/webm' })
   await settle()
-  expect(onBusy).toHaveBeenLastCalledWith(null)
+  expect(onBusy).toHaveBeenLastCalledWith('Recording')
+  given(true)
+  await vi.waitFor(() => expect(onBusy).toHaveBeenLastCalledWith(null))
   expect(elements()).toHaveLength(0)
 })
 

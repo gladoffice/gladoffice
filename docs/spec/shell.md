@@ -2261,7 +2261,9 @@ piece in place and opens it in the Music editor`.
     - **Storage refused.** A browser that gives no storage at all (site data blocked, a private
       window, a damaged profile) opens files the same way, with its own reason in the notice
       (`a browser that refuses its storage still opens files`,
-      `packages/platform/tests/recent-files.test.ts`; `e2e/web/halfway.spec.ts`).
+      `packages/platform/tests/recent-files.test.ts`; `e2e/web/halfway.spec.ts`). One that fails
+      the write but still reads refuses the file, as a restart could bring back an older copy it
+      holds (`another storage failure still refuses the file`).
     - **A limit on the kept copies** (decision 2026-12-22): about 1 GB in all (`COPY_LIMIT`),
       counted from the records' sizes, never from the browser's storage estimate, which may
       say anything. When a new copy takes the total over it, copies go, the least recently
@@ -3592,7 +3594,8 @@ is cancelled. A click never seems to do nothing. In every editor and in the shel
   changes (`beforeunload`), as do the update's Reload, with that sentence, and the desktop
   window's close, with the tab's own question (`a recording under way asks before the page or
 the window closes`, `apps/web/tests/close-window.test.ts`). Reported, in the words the
-  editor already shows: a recording (Audio, a design's screen recording, a video's Voice lane)
+  editor already shows: a recording until its take is in the document (Audio, a design's
+  screen recording, a video's Voice lane, Music's Record melody)
   and an export from the design editors' and SVG Vector's Export dialogs, Docs' PDF and page
   images, Sheets' PDF, a PDF's page operations and conversions, a 3D model's video, Music's
   exports. A close an AI asked for with `discard` does not ask. A
