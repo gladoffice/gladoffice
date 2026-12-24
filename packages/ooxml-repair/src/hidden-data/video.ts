@@ -31,7 +31,7 @@ export function stripVideoMetadata(b: Uint8Array): Uint8Array {
         (DATA.has(type) && !(type === 'udta' && parent === 'trak')) ||
         (type === 'uuid' && hex(b.subarray(at + head, at + head + 16)) === XMP)
       ) {
-        if (out === b) out = b.slice()
+        if (out === b) out = new Uint8Array(b) // a Buffer's slice() is no copy
         out.set([0x66, 0x72, 0x65, 0x65], at + 4) // free
         out.fill(0, at + head, at + size)
       } else if (type === 'moov' || type === 'trak' || type === 'udta')
