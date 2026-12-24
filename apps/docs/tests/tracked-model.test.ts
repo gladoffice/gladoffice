@@ -234,6 +234,25 @@ describe('a paragraph mark', () => {
     expect(xml.match(/<w:p[ >]/g)).toHaveLength(1)
   })
 
+  it('of a list item in a table cell joins the next item, in the saved file too', async () => {
+    const item = '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>'
+    const cell = p(run('One'), 'ins', item) + p(run('Two'), '', item)
+    const { xml } = saved(
+      await editAndSave(
+        TABLE.replace(`<w:p>${run('cell')}</w:p>`, cell) + p(run('Tail')),
+        rejectAllRevisions,
+      ),
+    )
+    expect(xml).not.toMatch(/<w:ins\b/)
+    await editAndSave(xml.slice('<w:body>'.length), (editor) => {
+      const items: string[] = []
+      editor.state.doc.descendants((node) => {
+        if (node.type.name === 'docListItem') items.push(node.textContent)
+      })
+      expect(items).toEqual(['OneTwo'])
+    })
+  })
+
   it('Enter in a paragraph whose mark is tracked leaves the change at its end', async () => {
     await editAndSave(p(run('OneTwo'), 'del') + p(run('Three')), (editor) => {
       editor.commands.setTextSelection(after(editor, 'One'))
