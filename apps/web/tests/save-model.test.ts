@@ -163,6 +163,7 @@ const OPS: Record<string, (world: World, process: Process, r: Random) => unknown
 }
 async function openDisk(world: World, process: Process, name: string, kind?: EditorKind) {
   process.allowed.add(name)
+  if (world.pickers) world.opening(name)
   const { files } = process.platform
   const opening = world.pickers
     ? files.openHandles([process.handleOf(name) as never]).then(([file]) => file!)

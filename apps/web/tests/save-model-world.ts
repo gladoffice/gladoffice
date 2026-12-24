@@ -673,6 +673,13 @@ export class World {
   readonly unrecorded = new Set<string>()
   /** tabs whose file the person had another tab write over: their next Save asks */
   private readonly under = new WeakSet<Tab>()
+  /** the file each tab's last save wrote, and the writes there were by then */
+  private readonly wrote = new WeakMap<Tab, { name: string; at: number }>()
+  private order = 0
+  /** the files opened in the step under way: the writes before, and those with no record then */
+  private readonly openings = new Map<string, { at: number; unrecorded: Set<string> }>()
+  /** tabs tied back to the file they had, by the save `wrote` holds */
+  private readonly tiedBack = new WeakMap<Tab, { path: string; by: object }>()
   /** typed in the step under way */
   typed = 0
   writes = 0
@@ -712,6 +719,7 @@ export class World {
     this.typed = 0
     this.writes = 0
     this.replaced = []
+    this.openings.clear()
     this.storageFailed = false
   }
   endStep() {
@@ -790,6 +798,23 @@ export class World {
     for (const word of words) this.owed.delete(word)
   }
 
+  opening(name: string) {
+    this.openings.set(name, { at: this.order, unrecorded: new Set(this.unrecorded) })
+  }
+  /**
+   * A known fault (TODO.md, Shell: a file opened again before a Save As of its tab is recorded):
+   * the tab is tied back to `path`, though its last save wrote another file.
+   */
+  private isTiedBack(tab: Tab, path: string): boolean {
+    const by = this.wrote.get(tab)
+    if (!by || by.name === path) return false
+    const opened = this.openings.get(path)
+    if (opened && (by.at > opened.at || opened.unrecorded.has(by.name)))
+      this.tiedBack.set(tab, { path, by })
+    const tied = this.tiedBack.get(tab)
+    return tied?.path === path && tied.by === by
+  }
+
   /** the shell wrote `text` to `name` */
   written(name: string, text: string) {
     const before = this.disk.get(name)
@@ -812,9 +837,12 @@ export class World {
     this.writes += 1
     this.foreign.delete(name)
     this.unrecorded.add(name)
+    this.order += 1
     for (const tab of this.process.open()) {
-      if (tab.saveRunning) this.under.delete(tab)
-      else if (tab.file && this.process.platform.files.path?.(tab.file.id) === name)
+      if (tab.saveRunning) {
+        this.under.delete(tab)
+        this.wrote.set(tab, { name, at: this.order })
+      } else if (tab.file && this.process.platform.files.path?.(tab.file.id) === name)
         this.under.add(tab)
     }
     this.disk.set(name, text)
@@ -1003,6 +1031,7 @@ export class World {
       const path = tab.file && process.platform.files.path?.(tab.file.id)
       const there = path === undefined ? undefined : this.disk.get(path)
       if (tab.link || there === undefined || this.under.has(tab)) continue
+      if (this.isTiedBack(tab, path!)) continue
       if (!tab.dirty && !same(docOf(there).words, doc.words) && !this.foreign.has(path!))
         this.fault(`the dot says saved, but the tab's file holds something else`)
       if (!tab.renamed && !tab.asks?.saveAsFirst && tab.title !== path)

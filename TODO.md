@@ -202,6 +202,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
   - Shell
     - [ ] Windows-1250, 1251 and 1253 are not offered as encodings, and long CJK UTF-16 without a byte-order mark reads as binary
     - [ ] Folder save: after a crash or a failed removal, leftover plainly named files can still block saves
+    - [ ] A file opened again before a Save As of its tab is recorded (the save still runs, or storage is full) ties that tab, which has the new name, back to the old file; no file was seen replaced unasked. `importHandles` (packages/platform/src/platform.ts) knows the picked file by its stored handle though this window holds a newer one. Idea: skip a stored handle whose ID has another one in `handles` (about 3 lines), and look again before the last `handles.set` for the running save; platform.ts is at 1,000 lines, so something moves out first. Seeds 1011297 and 1012135 of apps/web/tests/save-model.test.ts; the model excuses this case (`isTiedBack` in save-model-world.ts), so take the excuse out with the fix
   - AI
     - [ ] AI edits can remove unseen user words in large Sheets pastes and PDF notes; Docs should hold shown text until `turn` changes
     - [ ] After a person's change, a sheet the run adds or cells beyond those read cost one more read; a paged read_blocks counts its whole range
