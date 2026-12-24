@@ -49,6 +49,7 @@ export interface PptxModule {
     lost: { slide: number; kind: string }[]
     effects: string[]
     smartArtAsShapes: number[]
+    workbooks: number
   }
   loadDataUrl: PptxLoadImage
   /** starts the import worker the next `importPptxOffThread` uses, while the editor boots */

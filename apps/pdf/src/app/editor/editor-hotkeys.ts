@@ -6,6 +6,10 @@ import { selectionActions } from '@/app/editor/selection-actions';
 import { editActions } from '@/app/editor/edit-actions';
 import { InsertTextCommand } from '@/engine/text/commands/InsertTextCommand';
 import { readAllPages } from '@/engine/text/session';
+import { readImageObjectPixels } from '@/engine/text/util/imagePixels';
+import { encodeRgbaAsPng } from '@/engine/text/util/externalImageEdit';
+import { showToast } from '@gladoffice/ui/toast-bus';
+import { t } from '@/app/i18n.svelte';
 import { fileActions } from '@/app/hooks/fileActions';
 import { viewStore } from '@/app/stores/viewStore';
 import { redoEditorOp, undoEditorOp } from '@/app/document/runDocumentOp';
@@ -29,6 +33,30 @@ export function listenEditorHotkeys() {
       for (const run of page.runs) if (ids.has(run.id)) texts.push(run.text);
     }
     return texts.length ? texts.join('\n') : null;
+  };
+
+  const cutPicture = async () => {
+    const doc = editorStore.document;
+    const { imageIds } = editorStore.selection.value;
+    const picture = doc
+      ?.loadedPages()
+      .flatMap((page) => page.images)
+      .find((image) => image.id === imageIds[0]);
+    // the clipboard holds one picture
+    if (!doc || !picture || picture.locked || imageIds.length > 1) return;
+    try {
+      const pixels = readImageObjectPixels(doc, picture.pageIndex, picture.pdfiumObjPtr);
+      // The clipboard takes a promise, so the write starts inside the user's gesture.
+      const png = encodeRgbaAsPng(pixels!).then(
+        (bytes) => new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'image/png' }),
+      );
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+    } catch {
+      showToast(t('dialogs.error.unexpected'), 'error');
+      return;
+    }
+    const same = editorStore.document === doc;
+    if (same && editorStore.selection.value.imageIds[0] === picture.id) sel.deleteSelection();
   };
 
   const insertPastedText = (text: string, stripFormatting: boolean) => {
@@ -73,9 +101,12 @@ export function listenEditorHotkeys() {
   });
 
   const stopClipboard = listenEditorClipboard({
-    hasSelection,
     getSelectedText,
-    deleteSelection: () => selectionActions(editorStore).deleteSelection(),
+    cutPicture,
+    deleteText: () => {
+      editorStore.selection.selectMany(editorStore.selection.value.runIds);
+      sel.deleteSelection();
+    },
     insertPastedText,
   });
   return () => {

@@ -1792,7 +1792,7 @@ refused` (`tools/tests/check-composing.test.mjs`). The AI panel's Escape (it sto
   keep their own places; accented letters and the marks `, . ; : ' " ? ! < >`, which those
   layouts have among the letters, are never a letter. A key that types another script (Russian, Greek, Arabic, Hebrew), and
   one macOS turns into a sign with Option, is the letter of its place. The shell, Docs, Design,
-  Slides, SVG, Music, Audio, 3D, the image editor, the PDF editor's Ctrl shortcuts and the video
+  Slides, SVG, Music, Audio, 3D, the image editor, the PDF editor (its H and V too) and the video
   timeline's S read their letters through it. A key an input
   method converts with (`Process`, or any key while it composes) is no letter, so it opens, saves
   and prints nothing. Docs matches its other shortcuts the same way (`shortcutCode`,
@@ -1855,8 +1855,8 @@ where the browser has it`, `yieldToMain falls back to a new task without schedul
   in 12 ms slices, each a task of its own, and `atOnce` where nothing waits (the CLI, a
   worker). Users: the first template search, the SVG import, 7z, zip and WOFF2 in the viewers, the WAV reader,
   the audio mix and the first waveform, the password hash of encrypted Word files, the pages of
-  an HTML export. The last step of a design's export is one long call, so it runs in the
-  `.glad` worker, or on the page where there is none: the zip of an HTML, Astro or SVG export
+  an HTML export, a sheet's CSV, TSV and JSON (spreadsheet.md). The last step of a design's
+  export is one long call, so it runs in the `.glad` worker, or on the page where there is none: the zip of an HTML, Astro or SVG export
   and the Office repair of a PowerPoint file (`packages/artboard/src/export/glad-package.ts`);
   a PowerPoint export yields after each slide. Acceptance: `an export's zip and the Office
 repair run in the .glad worker, byte for byte as on the page`, `an export whose worker stops is

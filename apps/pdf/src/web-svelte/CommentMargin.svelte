@@ -18,6 +18,7 @@
     NOTE_MARGIN_SLOT,
   } from '@/app/annotations/note-margin-layout';
   import { isComposing } from '@gladoffice/ui/composing';
+  import { letterKey } from '@gladoffice/ui/letter-key';
   import './comment-margin.css';
 
   let {
@@ -82,7 +83,7 @@
     const stopPointer = on(node, 'pointerdown', stop);
     const keydown = (event: KeyboardEvent) => {
       const editable = event.target instanceof HTMLTextAreaElement;
-      const key = event.key.toLowerCase();
+      const key = letterKey(event);
       const command = (event.ctrlKey || event.metaKey) && !isComposing(event);
       // Keep native draft undo local, but preserve shell save/print/zoom commands.
       if (!command || key === 'enter' || (editable && ['z', 'y'].includes(key))) stop(event);

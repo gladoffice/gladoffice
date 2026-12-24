@@ -312,9 +312,10 @@ describe('replace_blocks keeps the replaced blocks formatting (issue #175)', () 
       },
       para('Live.', BODY_ATTRS, BODY_STYLE, 1),
     ])
-    await replaceBlocks(editor, 0, 1, '<p>Rewritten.</p>')
-    const [p] = blocks(editor)
-    expect(p.attrs).toMatchObject({ ...BODY_ATTRS, docxIndex: 1 })
+    // untracked, the rewrite is refused: it would settle x's deletion (docs-shared-agent.md)
+    await replaceBlocks(editor, 0, 1, '<p>Rewritten.</p>', TRACK)
+    const p = blocks(editor).at(-1)!
+    expect(p.attrs).toMatchObject(BODY_ATTRS)
     expect(textStyle(p)).toMatchObject(BODY_STYLE)
   })
 

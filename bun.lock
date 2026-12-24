@@ -264,6 +264,7 @@
         "@gladoffice/i18n": "*",
         "@gladoffice/image-editor": "*",
         "@gladoffice/ocr": "*",
+        "@gladoffice/ooxml-repair": "*",
         "@gladoffice/pdf-text": "*",
         "@gladoffice/pdf2docx": "*",
         "@gladoffice/platform": "*",
@@ -447,6 +448,7 @@
         "@gladoffice/fonts": "*",
         "@gladoffice/gladformat": "*",
         "@gladoffice/i18n": "*",
+        "@gladoffice/ooxml-repair": "*",
         "@gladoffice/pdf-text": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/trace-wasm": "*",
@@ -820,6 +822,7 @@
       "dependencies": {
         "@gladoffice/diagram-core": "*",
         "@gladoffice/math-latex": "*",
+        "@gladoffice/ooxml-repair": "*",
         "@gladoffice/pptx-engine": "*",
         "@gladoffice/zip-gate": "*",
         "@noble/hashes": "^2.0.1",
@@ -1178,6 +1181,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@gladoffice/gladformat": "*",
+        "@gladoffice/platform": "*",
         "@gladoffice/zip-gate": "*",
         "fflate": "^0.8.3",
       },
@@ -1259,6 +1263,7 @@
         "@gladoffice/diagram-core": "*",
         "@gladoffice/fonts": "*",
         "@gladoffice/music-core": "*",
+        "@gladoffice/ooxml-repair": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/pptx-engine": "*",
         "@gladoffice/pptx-render": "*",
@@ -1266,7 +1271,6 @@
         "fast-xml-parser": "^5.3.4",
       },
       "devDependencies": {
-        "@gladoffice/ooxml-repair": "*",
         "typescript": "~6.0.3",
         "vitest": "^4.1.12",
       },

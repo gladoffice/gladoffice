@@ -473,8 +473,11 @@ turns a page address into a player address.
   `loads nothing until Preview, then frames it sandboxed for this session`,
   `writes an embed to pptx as a linked box`, `addEmbed checks the code`,
   `the embed frame runs a previewed snippet with https scripts and no isolation`; `an embed loads nothing until Preview` (E2E,
-  Chromium: no request to the embed's host until Preview, then the frame loads, and the
-  exported HTML has a lazy iframe in a responsive wrapper).
+  every browser: no request to the embed's host until Preview; then in Chromium the frame
+  loads, and in Firefox and WebKit the notice shows and still nothing is sent; the exported
+  HTML has a lazy iframe in a responsive wrapper); `.glad website: an embed's Preview loads
+that embed and nothing else` (`e2e/web/no-third-party-hostile.spec.ts`, the same in a
+  file full of outside references).
 
 ### Light fields (Slides, Design, Website & App; owner request, 2026-11-25)
 

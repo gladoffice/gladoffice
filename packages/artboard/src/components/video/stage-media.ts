@@ -42,7 +42,11 @@ export function syncStageMedia(
     if (length) at = el.loop ? at % length : Math.min(at, length)
     const ended = !el.loop && length > 0 && state.seconds >= length
     const run = opts.playing && state.running && !ended
-    if (media.playbackRate !== clip.rate) media.playbackRate = clip.rate
+    if (media.playbackRate !== clip.rate) {
+      // the pitch follows the speed, as in the export; browsers keep it by themselves
+      media.preservesPitch = false
+      media.playbackRate = clip.rate
+    }
     media.muted = opts.muted || clip.muted
     if (Math.abs(media.currentTime - at) > (run ? DRIFT : 0.01)) media.currentTime = at
     if (run && media.paused) void Promise.resolve(media.play()).catch(() => undefined)

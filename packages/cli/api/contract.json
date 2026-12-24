@@ -35497,6 +35497,7 @@
     "pdf_export",
     "pictures_dropped",
     "pictures_not_converted",
+    "redacted_text_elsewhere",
     "reference_mismatch",
     "save_notice",
     "scaled_down",

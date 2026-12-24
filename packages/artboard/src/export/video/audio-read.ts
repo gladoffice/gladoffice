@@ -5,7 +5,7 @@
 // the others decoded, at the mix's 48 kHz (resampled with
 // `@gladoffice/audio-core`). Kept apart from the mix (`audio-mix.ts`), which the encoder
 // loads, so the encoder carries neither the sound list nor the resampler.
-import { resample } from '@gladoffice/audio-core'
+import { remap, resample } from '@gladoffice/audio-core'
 import { isSfxId, type SfxId } from '@gladoffice/music-core/sfx-ids'
 import { RATE, sourceKey, type Source } from './audio-mix'
 import type { AudioSynth } from '../../types'
@@ -65,7 +65,8 @@ export async function readSources(
           sources.set(key, rate === 1 ? mono : resample(mono, RATE * rate, RATE))
         } else {
           const d = await options.decode(s.src)
-          const channels = d.channels.slice(0, 2)
+          // surround is mixed down as the preview's player does it: the centre has the speech
+          const channels = d.channels.length > 2 ? remap(d.channels, 2) : d.channels
           if (!channels.length) throw new Error('no audio')
           const from = d.sampleRate * rate
           sources.set(key, from === RATE ? channels : resample(channels, from, RATE))

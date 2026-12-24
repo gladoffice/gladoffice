@@ -82,6 +82,25 @@ it('an editor error toast offers Report on GitHub', () => {
   expect(handler).toHaveBeenLastCalledWith({ message: 'The file could not be opened' })
 })
 
+it('a toast whose Undo would take back a later change goes at once, and its button does nothing', async () => {
+  const { edits } = await import('./toast-edits.svelte')
+  open()
+  const onClick = vi.fn()
+  showToast('Page deleted', 'info', undefined, {
+    action: { label: 'Undo', onClick },
+    stale: () => edits.count > 0,
+  })
+  flushSync()
+  const undo = document.querySelector<HTMLButtonElement>('.app-toast-action')!
+  edits.count++
+  flushSync()
+  undo.click()
+  expect(onClick).not.toHaveBeenCalled()
+  vi.advanceTimersByTime(200)
+  flushSync()
+  expect(toast()).toBeNull()
+})
+
 it('without a host to take the report, an error toast has no button', () => {
   open()
   showToast('Print failed', 'error')

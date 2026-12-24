@@ -41,7 +41,7 @@
   const hasDoc = $derived(document.current.doc !== null);
   const pageCount = $derived(document.current.pages.length);
   const d = $derived(!hasDoc);
-  const canModify = $derived(documentAllows('modify'));
+  const canAssemble = $derived(documentAllows('assemble'));
   const setFindOpen = annotationStore.getState().setFindOpen;
   const findOpen = $derived(annotation.current.findOpen);
   const openDialog = uiStore.getState().openDialog;
@@ -121,7 +121,7 @@
     label={t('ribbon.layout.insert')}
     command="ribbon.layout.insert"
     hint={t('ribbon.hints.insert')}
-    disabled={!canModify}
+    disabled={!canAssemble}
     onclick={() => openDialog('addFiles', { mode: 'insert' })}
     testId="home-insert"
   />
@@ -130,7 +130,7 @@
     label={t('ribbon.layout.rotate')}
     command="ribbon.layout.rotate"
     hint={t('ribbon.hints.rotate')}
-    disabled={!canModify}
+    disabled={!canAssemble}
     testId="home-rotate"
     entries={rotateEntries()}
   />
@@ -139,7 +139,7 @@
     label={t('ribbon.layout.delete')}
     command="ribbon.layout.delete"
     hint={t('ribbon.hints.delete')}
-    disabled={!canModify || pageCount <= 1}
+    disabled={!canAssemble || pageCount <= 1}
     onclick={() => openDialog('deletePages')}
     testId="home-delete"
   />

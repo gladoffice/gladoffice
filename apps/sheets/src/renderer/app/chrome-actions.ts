@@ -182,9 +182,7 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
         const same = !file?.textDecimal || file.textDecimal === regionFormats().decimal
         const field =
           source !== undefined && file?.textDelimiter && same
-            ? (await import('../csv-source')).csvSourceField(
-                source,
-                file.textDelimiter,
+            ? (await import('../csv-source')).csvSourceField(source, file.textDelimiter, () =>
                 state?.editJournal.cellMoves.get(sheetId ?? ''),
               )
             : undefined

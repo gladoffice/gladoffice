@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { PdfDocument } from '@/engine/pdfium/document';
-import { isOwnerUnlocked, readPermissions } from '@/engine/pdfium/security';
+import { userPermissions } from '@/engine/pdfium/security';
 import { documentStore } from '@/app/stores/documentStore';
 import { DocumentOpCancelled } from '@/app/document/runDocumentOp';
 import { currentDocumentBytes } from '@/app/editor/editorSession';
@@ -16,7 +16,10 @@ export interface PageToolGuard {
   canApply?: () => boolean;
 }
 
-export function capturePageTool(guard: PageToolGuard = {}, output = false): () => void {
+export function capturePageTool(
+  guard: PageToolGuard = {},
+  need: 'modify' | 'copy' | 'assemble' = 'modify',
+): () => void {
   const state = documentStore.getState();
   const owner = guard.document ?? state.doc;
   const generation = state.sourceGeneration;
@@ -30,9 +33,7 @@ export function capturePageTool(guard: PageToolGuard = {}, output = false): () =
       documentStore.getState().doc !== owner
     )
       throw new DocumentOpCancelled();
-    const permissions = readPermissions(owner);
-    if (!isOwnerUnlocked(owner) && !(output ? permissions.copy : permissions.modify))
-      throw new DocumentOpCancelled();
+    if (!userPermissions(owner)[need]) throw new DocumentOpCancelled();
   };
 }
 
@@ -49,7 +50,7 @@ export async function openPageToolResult(
   const cancel = () => cancellation.abort();
   if (guard.signal?.aborted) cancel();
   guard.signal?.addEventListener('abort', cancel, { once: true });
-  const assertCurrent = capturePageTool({ ...guard, signal: cancellation.signal }, true);
+  const assertCurrent = capturePageTool({ ...guard, signal: cancellation.signal }, 'copy');
   let started = false;
   try {
     assertCurrent();

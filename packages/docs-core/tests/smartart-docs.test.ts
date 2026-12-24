@@ -214,7 +214,7 @@ it('a Word diagram in a content control saves in place after an edit, and its co
   const saved = await saveDocx(parsed, plan.saveBlocks, {})
   if (xmllintAvailable()) expect(await validateOoxml(saved)).toEqual([])
   const body = await (await JSZip.loadAsync(saved)).file('word/document.xml')!.async('string')
-  expect(body.match(/<w:tag w:val="keep"\/>/g)).toHaveLength(1)
+  expect(body).toMatch(/<w:tag w:val="keep"\/>.*?r:dm=".*?<\/w:sdt>/s)
   expect(new Set(body.match(/r:dm="[^"]+"/g)).size).toBe(2)
   const outlines = (await parseDocx(saved)).blocks.flatMap((b): Diagram[] =>
     b.diagramDisplay?.diagram ? [b.diagramDisplay.diagram] : [],

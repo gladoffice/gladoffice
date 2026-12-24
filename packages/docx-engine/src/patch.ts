@@ -9,7 +9,12 @@ import {
   SMARTART_PARTS,
   type SmartArtPart,
 } from '@gladoffice/diagram-core/ooxml'
-import { paragraphRevisionXml, readParagraphRevision, splitSdtShell } from './block-revision-xml'
+import {
+  paragraphRevisionXml,
+  readParagraphRevision,
+  splitSdtShell,
+  tableRevisionXml,
+} from './block-revision-xml'
 import { assignParaIds, paraIdKeeper } from './para-id'
 import { loadSha256Hex } from './sha256-hex'
 import {
@@ -1828,12 +1833,14 @@ export async function saveDocx(
           ` w:id="${escapeXmlAttr(revision.id)}"` +
           ` w:author="${escapeXmlAttr(revision.author)}"` +
           (revision.date ? ` w:date="${escapeXmlAttr(revision.date)}"` : '')
-        // a paragraph is written Word's way (runs and paragraph mark marked);
-        // other blocks keep the block-level wrapper
+        // a paragraph or table is written Word's way (its runs, paragraph marks and rows
+        // marked); other blocks keep the block-level wrapper
         xml =
           head +
           (paragraphRevisionXml(inner, revision, nextRevisionId) ??
-            `<w:${revision.kind}${attrs}>${inner}</w:${revision.kind}>`) +
+            (/^<w:tbl[\s>]/.test(inner)
+              ? tableRevisionXml(inner, revision, nextRevisionId)
+              : `<w:${revision.kind}${attrs}>${inner}</w:${revision.kind}>`)) +
           tail
       }
     }
@@ -2251,6 +2258,15 @@ export async function saveDocx(
   }
   await cleanupDocxOwnedResources(out, docPath)
   if (scrubPersonalInfo) await scrubPersonalMetadata(out)
+  const { dropOldContent } = await import('@gladoffice/ooxml-repair/old-content')
+  await dropOldContent(
+    {
+      read: async (name) => out.file(name)?.async('string'),
+      write: (name, xml) => void out.file(name, xml),
+      remove: async (name) => void out.remove(name),
+    },
+    'docx',
+  )
   return out.generateAsync({
     type: 'uint8array',
     compression: 'DEFLATE',

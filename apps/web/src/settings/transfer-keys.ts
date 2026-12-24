@@ -120,6 +120,8 @@ export const EXCLUDED_KEYS: readonly Key[] = [
   'gladoffice.shell.editorUse',
   'gladoffice-stale-build-reload',
   'gladoffice-math-clipboard',
+  'gladoffice-elements',
+  'gladoffice-slides',
   'gladoffice-scene3d-timeline-height',
   'shell.session',
   'shell.thumbnails',

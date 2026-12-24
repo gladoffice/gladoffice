@@ -24,7 +24,8 @@ Common sizes: 16:9 is 12192000 x 6858000, 4:3 is 9144000 x 6858000.
 
 Text substitution inside runs across text boxes, shapes, table cells and direct
 group children. Matches that span two differently formatted runs are not
-replaced.
+replaced. Speaker notes, chart and SmartArt text stay as they are: `remaining` in
+the answer names where the text is still found (change notes with `setNotes`).
 
 | Field      | Type             | Notes                                       |
 | ---------- | ---------------- | ------------------------------------------- |

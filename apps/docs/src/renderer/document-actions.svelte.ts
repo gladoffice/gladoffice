@@ -39,7 +39,7 @@ import type { DocumentFile } from './document-file.svelte'
 import type { DocumentPanels } from './document-panels.svelte'
 import type { DocumentState } from './document-state.svelte'
 import type { DocumentEditor } from './document-editor.svelte'
-import type { DocumentControllerOptions } from './document-controller.svelte'
+import type { DocumentControllerOptions, StoreUndo } from './document-controller.svelte'
 
 /**
  * Export, print, notes, comments, ink and compare actions over the file and review contexts
@@ -51,6 +51,7 @@ export function createDocumentActions(
   panels: DocumentPanels,
   st: DocumentState,
   ed: DocumentEditor,
+  late: StoreUndo,
 ) {
   const { fileCtxRef, pendingMixedExportRef, setShowPrintDialog, printAutoOpenedPreviewRef } = file
   const {
@@ -258,7 +259,12 @@ export function createDocumentActions(
     }
   })
 
-  const submitNote = (text: string) => submitNoteImpl(reviewCtxRef.current, text)
+  /** a new note is its mark's undo step; a note's new text is one of its own */
+  const submitNote = (text: string) => {
+    const submit = () => submitNoteImpl(reviewCtxRef.current, text)
+    if (notePrompt?.id === undefined) submit()
+    else late.withStoreUndo(submit)
+  }
 
   const deleteNote = (kind: 'footnote' | 'endnote', id: string) =>
     deleteNoteImpl(reviewCtxRef.current, kind, id)
@@ -281,21 +287,24 @@ export function createDocumentActions(
   const replyToComment = (parentId: string, text: string) =>
     replyToCommentImpl(reviewCtxRef.current, parentId, text)
 
-  const editComment = (id: string, text: string) => editCommentImpl(reviewCtxRef.current, id, text)
+  const editComment = (id: string, text: string) =>
+    late.withStoreUndo(() => editCommentImpl(reviewCtxRef.current, id, text))
 
   const resolveComment = (id: string, done: boolean) =>
-    resolveCommentImpl(reviewCtxRef.current, id, done)
+    late.withStoreUndo(() => resolveCommentImpl(reviewCtxRef.current, id, done))
 
   const deleteComment = (id: string) => deleteCommentImpl(reviewCtxRef.current, id)
 
   const handleRevision = (action: 'accept' | 'reject', all: boolean) =>
     handleRevisionImpl(reviewCtxRef.current, action, all)
 
-  const addInk = (annotation: InkAnnotation) => addInkImpl(reviewCtxRef.current, annotation)
+  const addInk = (annotation: InkAnnotation) =>
+    late.withStoreUndo(() => addInkImpl(reviewCtxRef.current, annotation))
 
-  const removeInks = (ids: string[]) => removeInksImpl(reviewCtxRef.current, ids)
+  const removeInks = (ids: string[]) =>
+    late.withStoreUndo(() => removeInksImpl(reviewCtxRef.current, ids))
 
-  const clearInks = () => clearInksImpl(reviewCtxRef.current)
+  const clearInks = () => late.withStoreUndo(() => clearInksImpl(reviewCtxRef.current))
 
   const compareWithFile = () => compareWithFileImpl(reviewCtxRef.current)
 

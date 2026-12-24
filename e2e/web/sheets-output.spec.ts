@@ -9,6 +9,8 @@ import JSZip from 'jszip'
 import { PDFDocument } from 'pdf-lib'
 import { editor, fallbackFileApis, openFile, repoRoot, saveDownload } from './helpers'
 import { independentlyReadPdfText } from './pdf-helpers'
+import { cell } from './sheets-helpers'
+import { api, select } from './sheets-nightly-helpers'
 
 type Prints = Window & { __prints?: string[] }
 
@@ -84,6 +86,40 @@ test("Ctrl+P and File › Print print the sheet's pages, not the app", async ({ 
 
   await fileMenu(frame, /^Print/)
   await expect.poll(() => prints(page)).toEqual(['pages', 'pages'])
+})
+
+test('a value typed but not entered is in the print and in an export, with its formula', async ({
+  page,
+}, testInfo) => {
+  const frame = await openSheet(page, 'orders.csv')
+  await api(frame, "api.getActiveWorkbook().getActiveSheet().getRange('C2').setFormula('=B2*2')")
+  await expect.poll(() => cell(frame, 'C2')).toBe(2)
+  const type = async (value: string) => {
+    await select(frame, 'B2')
+    await frame.locator('#univer-container [contenteditable="true"]').first().focus()
+    await page.keyboard.type(value)
+    await expect
+      .poll(() => api<boolean>(frame, 'return api.getActiveWorkbook().isCellEditing()'))
+      .toBe(true)
+  }
+  await type('777')
+  await page.keyboard.press('ControlOrMeta+p')
+  const row = frame.frameLocator('iframe.sheets-print').locator('.sheet-page tbody tr').nth(1)
+  await expect(row.locator('td')).toHaveText(['Item 1', '777', '1554'])
+  await expect.poll(() => prints(page)).toEqual(['pages'])
+
+  await type('888')
+  const next = page.waitForEvent('download')
+  await fileMenu(frame, /^Export CSV/)
+  const path = testInfo.outputPath('orders-exported.csv')
+  await (await next).saveAs(path)
+  expect(await readFile(path, 'utf8')).toContain('Item 1,888,1776')
+
+  // entered, and printed before the formula has calculated
+  await type('999')
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('ControlOrMeta+p')
+  await expect(row.locator('td')).toHaveText(['Item 1', '999', '1998'])
 })
 
 test('File › Export PDF saves one PDF page per print page', async ({ page }, testInfo) => {

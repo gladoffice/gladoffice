@@ -85,12 +85,12 @@ describe('HTML export', () => {
     expect(html.match(/<style>/g)).toHaveLength(1)
   })
 
-  it('the HTML export carries no script and no external address', () => {
+  it('the HTML export carries no script and no external address', async () => {
     const lazy = { current: null }
     const workbook = {
       getSheets: () => [sales, sheet('Hidden', [[{ text: 'secret' }]], [], true), notes],
     }
-    const request = workbookHtmlRequest({
+    const request = await workbookHtmlRequest({
       univerRef: { current: { univerAPI: { getActiveWorkbook: () => workbook } } },
       lazyWorkbookRef: lazy,
     } as never)

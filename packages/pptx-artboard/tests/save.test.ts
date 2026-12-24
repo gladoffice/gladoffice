@@ -2,12 +2,14 @@
 // Saving onto the original package (docs/spec/pptx-mapping.md, Saving onto the original).
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { unzipSync, strFromU8 } from 'fflate'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import {
   createDocument,
   createPage,
   createShape,
+  uid,
+  type Page,
   type ShapeElement,
   type TextElement,
 } from '@gladoffice/artboard/model'
@@ -15,10 +17,12 @@ import {
   elementSpid,
   getSlideAnimations,
   openPptx,
+  resolveTarget,
   type TextElement as PptxShape,
 } from '@gladoffice/pptx-engine'
 import { resizePageContent } from '@gladoffice/artboard/utils/resize'
-import { exportPptx, importPptx, savePptxOnto, type PptxBase } from '../src/index'
+import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
+import { exportLosses, exportPptx, importPptx, savePptxOnto, type PptxBase } from '../src/index'
 
 const repo = resolve(import.meta.dirname, '../../..')
 const read = (path: string) => new Uint8Array(readFileSync(resolve(repo, path)))
@@ -202,6 +206,150 @@ describe('saving onto the original pptx', () => {
     // the chart's own parts are untouched
     for (const [name, bytes] of Object.entries(parts(original)))
       if (name.includes('/charts/')) expect(same(parts(saved.bytes)[name], bytes)).toBe(true)
+  })
+
+  it('a moved, resized or animated Office chart keeps its workbook and its chart part', async () => {
+    const original = read('fixtures/slides/05-charts.pptx')
+    const { doc, base } = await open(original)
+    // the first is shown as a picture, the second is an editable chart
+    const [, picture, chart] = doc.pages[0]!.elements
+    expect([picture!.type, chart!.type]).toEqual(['image', 'chart'])
+    chart!.x += 40
+    chart!.width -= 20
+    for (const [order, el] of [picture!, chart!].entries())
+      el.animation = { effect: 'fade', trigger: 'click', order, duration: 500, delay: 0 }
+    const saved = await savePptxOnto(doc, base)
+    expect(saved.notice).toEqual([])
+    const [before, after] = [parts(original), parts(saved.bytes)]
+    for (const name of Object.keys(before))
+      if (/^ppt\/(charts|embeddings)\//.test(name))
+        expect(same(after[name], before[name]), name).toBe(true)
+    expect(Object.keys(after).filter((n) => /^ppt\/charts\/chart/.test(n))).toHaveLength(8)
+    const slide = (await slideXml(saved.bytes))[0]!
+    expect(slide).toContain(`<a:off x="${6217920 + 40 * 6350}" y="1280160"/>`)
+    expect(slide).toMatch(/spid="3"[\s\S]*spid="4"/)
+  })
+
+  it('deleting a slide others link to leaves no link to it, and keeps the text that was linked', async () => {
+    const { doc, base } = await open(read('fixtures/slides/10-notes-sections-links.pptx'))
+    const agenda = textOf(doc, 1)
+    // the agenda links to it; the last slide goes first, so the slides move too
+    doc.pages.splice(4, 1)
+    doc.pages.unshift(doc.pages.pop()!)
+    const saved = await savePptxOnto(doc, base)
+    const { archive } = await openPptx(saved.bytes)
+    for (const part of archive.entries.keys())
+      for (const rel of archive.readRels(part).values())
+        if (rel.targetMode !== 'External')
+          expect(archive.has(resolveTarget(part, rel.target)), `${part}: ${rel.target}`).toBe(true)
+    const back = (await importPptx(saved.bytes)).doc
+    expect(textOf(back, 2)).toEqual(agenda)
+    // saved again after an edit there, the other links still lead where they did
+    const xml = archive.readText('ppt/slides/slide2.xml')!
+    expect(xml.match(/<a:hlinkClick\b/g)).toHaveLength(5)
+    expect(saved.notice).toEqual([])
+  })
+
+  it('a slide deleted, saved and brought back has the links to it again', async () => {
+    const { doc, base } = await open(read('fixtures/slides/10-notes-sections-links.pptx'))
+    const full = structuredClone(doc)
+    doc.pages.splice(4, 1)
+    const first = await savePptxOnto(doc, base)
+    const links = async (bytes: Uint8Array) =>
+      (await slideXml(bytes))[1]!.match(/hlinksldjump/g)?.length
+    expect(await links(first.bytes)).toBe(4)
+    // saved again without it, nothing is written again for the links that lead nowhere
+    const same = await savePptxOnto(doc, { ...first, snapshot: structuredClone(doc) })
+    expect(await slideXml(same.bytes)).toEqual(await slideXml(first.bytes))
+    const { bytes, notice } = await savePptxOnto(full, { ...first, snapshot: doc })
+    expect(notice).toEqual([])
+    expect(await links(bytes)).toBe(5)
+    const back = (await importPptx(bytes)).doc
+    // a text box and its first run may say the same link, so each target counts once
+    const targets = (d: typeof doc) =>
+      new Set(
+        [...JSON.stringify(d.pages[1]).matchAll(/page"?:"?([\w-]+)/g)].map(([, id]) =>
+          d.pages.findIndex((p) => p.id === id),
+        ),
+      )
+    expect(targets(back)).toEqual(targets(full))
+    expect(targets(full)).toContain(4)
+  })
+
+  it('line breaks in alt text open as such and are written as references, and a decorative picture stays one', async () => {
+    const zip = unzipSync(read('fixtures/slides/07-images-crop-rotate-mask.pptx'))
+    const name = 'ppt/slides/slide1.xml'
+    let n = 0
+    zip[name] = strToU8(
+      strFromU8(zip[name]!).replace(/ descr="[^"]*"\/>/g, (tag) =>
+        ++n === 1
+          ? ' descr="A field&#xA;&#xA;by the &quot;sea&quot;"/>'
+          : n === 2
+            ? ' descr=""><a:extLst><a:ext uri="{C183D7F6-B498-43B3-948B-1728B52AA6E4}"><adec:decorative xmlns:adec="http://schemas.microsoft.com/office/drawing/2017/decorative" val="1"/></a:ext></a:extLst></p:cNvPr>'
+            : tag,
+      ),
+    )
+    const { doc, base } = await open(zipSync(zip))
+    const pictures = doc.pages[0]!.elements.filter((e) => e.type === 'image')
+    expect(pictures.slice(0, 2).map((e) => e.alt)).toEqual(['A field\n\nby the "sea"', ''])
+    for (const e of pictures.slice(0, 2)) e.opacity = 0.5
+    const { bytes } = await savePptxOnto(doc, base)
+    const xml = (await slideXml(bytes))[0]!
+    expect(xml).toContain('descr="A field&#10;&#10;by the &quot;sea&quot;"')
+    expect(xml.match(/<adec:decorative\b[^>]*val="1"/g)).toHaveLength(1)
+    const back = (await importPptx(bytes)).doc.pages[0]!.elements
+    expect(back.flatMap((e) => (e.type === 'image' ? [e.alt] : []))).toEqual(
+      pictures.map((e) => e.alt),
+    )
+    if (xmllintAvailable()) expect(await validatePptx(bytes)).toEqual([])
+  })
+
+  it("a picture's description is its alt text, kept when it is replaced or its slide is duplicated", async () => {
+    const { doc, base } = await open(read('fixtures/slides/07-images-crop-rotate-mask.pptx'))
+    const page = doc.pages[0]!
+    const pictures = page.elements.filter((e) => e.type === 'image')
+    expect(pictures.map((e) => e.alt)).toContain('landscape.jpg')
+    const copy = structuredClone(page)
+    copy.id = uid()
+    for (const e of copy.elements) e.id = uid()
+    doc.pages.push(copy)
+    pictures[0]!.alt = 'A "quiet" harbour'
+    pictures[0]!.src =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+    const { bytes } = await savePptxOnto(doc, base)
+    expect((await slideXml(bytes))[0]).toContain('descr="A &quot;quiet&quot; harbour"')
+    const alts = (p: Page) => p.elements.flatMap((e) => (e.type === 'image' ? [e.alt] : []))
+    const back = (await importPptx(bytes)).doc.pages
+    expect(alts(back[0]!)).toEqual(alts(page))
+    expect(alts(back.at(-1)!)).toEqual(alts(copy))
+  })
+
+  it('a chart whose data changed is written without its old workbook, and the save says so', async () => {
+    const original = read('fixtures/slides/05-charts.pptx')
+    const { doc, base } = await open(original)
+    const chart = doc.pages[0]!.elements.find((el) => el.type === 'chart')!
+    if (chart.type === 'chart') chart.chart.series[0]!.values[0] = 123
+    const saved = await savePptxOnto(doc, base)
+    expect(exportLosses(saved.notice)).toEqual({
+      lost: [],
+      effects: [],
+      workbooks: 1,
+      smartArtAsShapes: [],
+    })
+    const after = parts(saved.bytes)
+    // no workbook that contradicts the chart; the other chart keeps its own
+    expect(after['ppt/embeddings/Microsoft_Excel_Sheet2.xlsx']).toBeUndefined()
+    expect(after['ppt/embeddings/Microsoft_Excel_Sheet1.xlsx']).toBeDefined()
+    // saved again: that chart has no workbook left to lose
+    const again = structuredClone(doc)
+    const next = again.pages[0]!.elements.find((el) => el.type === 'chart')!
+    if (next.type === 'chart') next.chart.series[0]!.values[0] = 124
+    const second = await savePptxOnto(again, {
+      bytes: saved.bytes,
+      source: saved.source,
+      snapshot: doc,
+    })
+    expect(second.notice).toEqual([])
   })
 
   it('a moved or turned group keeps its children, only its frame changes', async () => {

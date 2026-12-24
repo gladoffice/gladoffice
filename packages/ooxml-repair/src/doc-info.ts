@@ -5,7 +5,7 @@
 // read it on open; the writer (doc-info-write.ts) loads on use.
 import { unzipSync } from 'fflate'
 import { joinList, splitKeywords, splitNames } from '@gladoffice/gladformat/metadata'
-import { resolveTarget } from './package'
+import { relType, resolveTarget } from './opc'
 import { attr, children, localName, parse, textOf, type El } from './xml'
 import { cleanDocInfo, type DocInfo } from './doc-info-fields'
 
@@ -64,6 +64,7 @@ export function fromOfficeValues(values: OfficeValues): DocInfo {
 const DC = 'http://purl.org/dc/elements/1.1/'
 const CP = 'http://schemas.openxmlformats.org/package/2006/metadata/core-properties'
 const EP = 'http://schemas.openxmlformats.org/officeDocument/2006/extended-properties'
+const EP_STRICT = 'http://purl.oclc.org/ooxml/officeDocument/extendedProperties'
 
 export interface DocInfoPlace {
   part: 'core' | 'app'
@@ -89,6 +90,10 @@ export const DOC_INFO_PLACES: Record<OfficeField, DocInfoPlace> = {
 /** the relationship type (its last segment) of each properties part */
 export const PROPERTY_PARTS = { core: 'core-properties', app: 'extended-properties' } as const
 
+/** whether `ns` is `place`'s namespace, in a strict package too */
+export const holdsPlace = (ns: string | undefined, place: DocInfoPlace) =>
+  (ns === EP_STRICT ? EP : ns) === place.ns
+
 /** the namespace of an element's own prefix */
 const nsOf = (el: El) => {
   const i = el.name.indexOf(':')
@@ -97,18 +102,18 @@ const nsOf = (el: El) => {
 
 /** The elements of `root` that hold `place`'s field. */
 export const fieldElements = (root: El, place: DocInfoPlace): El[] =>
-  children(root).filter((el) => localName(el) === place.name && nsOf(el) === place.ns)
+  children(root).filter((el) => localName(el) === place.name && holdsPlace(nsOf(el), place))
 
 /** The properties parts the package relationships (`_rels/.rels`) name. */
 export function propertyParts(rels: string | undefined): { core?: string; app?: string } {
   const root = rels ? parse(rels)?.root : undefined
   const out: { core?: string; app?: string } = {}
   for (const rel of root ? children(root) : []) {
-    const type = attr(rel, 'Type') ?? ''
+    const type = relType(attr(rel, 'Type') ?? '')
     const target = attr(rel, 'Target')
     if (!target || attr(rel, 'TargetMode') === 'External') continue
     for (const part of ['core', 'app'] as const)
-      if (!out[part] && type.endsWith(`/${PROPERTY_PARTS[part]}`))
+      if (!out[part] && type === PROPERTY_PARTS[part])
         out[part] = resolveTarget('_rels/.rels', target)
   }
   return out

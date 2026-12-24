@@ -4,10 +4,14 @@
 // Picking and decoding a replacement image. The toolbar renders in the
 // workbench, a different React tree from the panel owning the file inputs.
 import type { DecodedImage } from '@/engine/text/pdfiumBitmapUtils';
+import { encodeJpegInBrowser } from '@/engine/text/util/jpegEncoder';
 
 interface PickedImage {
   decoded: DecodedImage;
-  /** Present for JPEGs, so the embed can pass the original bytes through. */
+  /**
+   * Present for JPEGs: the coded picture as it was, without its camera data; one its Exif
+   * turns is coded again as it is seen, since PDF viewers ignore Exif.
+   */
   jpegBytes?: Uint8Array;
 }
 
@@ -36,15 +40,17 @@ export function pickImageFile(): Promise<File | null> {
 export async function decodeImageForEmbed(file: File): Promise<PickedImage> {
   const decoded = await decodeToRgba(file);
   if (file.type === 'image/jpeg') {
-    return {
-      decoded,
-      jpegBytes: new Uint8Array(await file.arrayBuffer()),
-    };
+    const { jpegOrientation, stripJpegMetadata } = await import('@gladoffice/ooxml-repair/jpeg');
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    if (jpegOrientation(bytes) === 1) return { decoded, jpegBytes: stripJpegMetadata(bytes) };
+    const { rgba, width, height } = decoded;
+    const upright = await encodeJpegInBrowser(rgba, width, height, 95);
+    return upright ? { decoded, jpegBytes: upright } : { decoded };
   }
   return { decoded };
 }
 
-function decodeToRgba(file: File): Promise<DecodedImage> {
+export function decodeToRgba(file: File): Promise<DecodedImage> {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const img = new Image();

@@ -2,6 +2,7 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
 // Modified by GladOffice.
+import { letterKey } from '@gladoffice/ui/letter-key';
 import type { EditorStore } from '@/engine/text/store/EditorStore';
 import { isFocusInContentEditable, isFocusInFormField } from '@/engine/text/util/dom';
 
@@ -47,9 +48,9 @@ export function listenEditorKeyboardShortcuts(cbs: KeyboardShortcutCallbacks) {
 
   function onMetaKey(e: KeyboardEvent) {
     const meta = e.ctrlKey || e.metaKey;
-    if (!meta || ownedElsewhere(e)) return;
-    // Normalise: with Shift or CapsLock the letter arrives UPPERCASE.
-    switch (e.key.toLowerCase()) {
+    // Ctrl+Alt is AltGr on some systems: it types a letter (Polish ż)
+    if (!meta || e.altKey || ownedElsewhere(e)) return;
+    switch (letterKey(e)) {
       case 'z':
         // Form fields (Find/Replace/password) keep their NATIVE undo.
         if (isFocusInFormField()) return;

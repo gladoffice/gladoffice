@@ -686,6 +686,20 @@ change were accepted (No Markup likewise; Original as if every change were rejec
   own lines. One whose text is all deleted as well leaves no trace (`RP045`).
 - Approximation: the joined line keeps each part's own run formatting and takes the flow's
   paragraph spacing; Word gives the joined paragraph the properties of the last paragraph mark.
+- **Splits and joins while tracking.** No text is recorded twice or lost. Enter at the start or
+  the end of a paragraph inserts a new paragraph (`w:ins`); Reject takes it out, whatever format
+  it was given since. Enter inside one splits it, and the split itself is not a change: Reject
+  leaves two paragraphs; so does Enter, or a paste of paragraphs, over words at the start or the
+  end when their struck text would stand in the new paragraph. Paragraphs
+  of the file never join: a deletion over several strikes their text, records those between the
+  first and the last as deleted, and keeps the first and the last apart, so Backspace at a
+  paragraph's start only moves the caret to the end of the one before. A paragraph made since the
+  file was opened joins again for good. The paragraphs of a table cell stay apart likewise when
+  text goes with the deletion; Enter there is not a change. A deletion from text into a table cell,
+  out of one or between two cells is refused: no revision can hold it. Word records each of these as an
+  inserted or deleted paragraph mark; that model is still to come.
+- **Backspace behind struck text** steps over it and strikes the character before it, whole: an
+  emoji of several code points is one character.
 - List numbers follow the view: in Original a list item whose mark is deleted or moved away
   counts again, and one whose mark is inserted or moved here (`paraMarkIns`, or a whole
   inserted paragraph) has no number (`tdf149711`: Item 1, 2, 3, 4 in Original); text moved
@@ -712,6 +726,16 @@ change were accepted (No Markup likewise; Original as if every change were rejec
 
 Tests:
 
+- `apps/docs/tests/tracked-splits.test.ts`: `Enter while tracking` (`at the end of a paragraph,
+then typing, keeps the paragraph once`, `inside a paragraph loses and repeats no text`, `then
+Backspace joins the paragraph again, with no change left`, …) and `a deletion over paragraphs
+while tracking` (`Backspace at the start of a paragraph of the file joins nothing`, `strikes the
+text once and keeps the paragraphs apart`, `in a table cell strikes the text and keeps the
+paragraphs`, `of whole paragraphs keeps their order`, `into a table cell, out of one or between two
+is refused`, …), and `Backspace behind struck text` (`deletes a whole emoji, and Reject All puts
+it back`)
+- `apps/docs/tests/tracked-random-edits.test.ts`: seeded random edits of plain paragraphs, a list,
+  sections and another author's changes, each rejected, accepted, undone, saved and reopened
 - `packages/docs-core/tests/word-fidelity-render.test.ts`: `a whole-paragraph revision and a
 deleted paragraph mark are marked for the Markup views`
 - `apps/docs/tests/track-changes-views-css.test.ts`: `the final views hide deleted paragraphs

@@ -5,7 +5,7 @@
      Shows what `showToast` (`@gladoffice/ui/toast-bus`) sends. A manual popover, so it
      shows over an open modal dialog. Colours come from the `--app-toast-*` tokens. -->
 <script lang="ts">
-  import { onDestroy } from 'svelte'
+  import { onDestroy, untrack } from 'svelte'
   import { setToastEmitter, type ToastData, type ToastReport } from '../toast-bus'
 
   /** copyError: the error toast's Copy error details button; none without it */
@@ -97,6 +97,9 @@
             : 4000)
     hideTimer = window.setTimeout(expire, shownMs)
   })
+  $effect(() => {
+    if (toast?.stale?.()) untrack(hide)
+  })
   onDestroy(() => {
     cancel()
     setToastEmitter(null)
@@ -139,7 +142,8 @@
         class="app-toast-action"
         onclick={() => {
           hide()
-          action.onClick()
+          // still under the pointer while it fades out
+          if (!toast?.stale?.()) action.onClick()
         }}>{action.label}</button
       >
     {/if}

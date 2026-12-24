@@ -12,6 +12,21 @@ import {
   isSheetRemoved,
 } from './edit-journal'
 
+/// What deleting rows or columns takes out of the journal, clamps or cuts short, kept for
+/// the Undo of that delete.
+interface DeletedLines {
+  readonly cells: JournalEntry[]
+  readonly fills: JournalBulkConstantFill[]
+  readonly links: [string, string | null][]
+  readonly breaks: number[]
+  /// anchors and chart references by visual: as they were, and as the delete left them
+  readonly shifted: Map<string, { readonly had: unknown; readonly left: unknown }>
+  /// the sheets marked as changed: rules, notes and filters
+  readonly marks: readonly (readonly [Set<string>, ReadonlySet<string>])[]
+}
+/// by the delete's op, and by the insert that undid it
+const deletedLines = new WeakMap<StructuralJournalOp, DeletedLines>()
+
 interface RowColumnShift {
   readonly axis: 'row' | 'column'
   readonly removing: boolean
@@ -19,6 +34,18 @@ interface RowColumnShift {
   readonly count: number
   /// Present for whole-row moves: the two adjacent blocks that swap places.
   readonly swap?: SwapSpans
+  /// Filled by a delete, read by the insert that undoes it.
+  readonly lines?: DeletedLines | undefined
+}
+
+/// `move(value)`, or for the Undo of a delete the value from before it.
+function shiftOrRestore<T>(shift: RowColumnShift, key: string, value: T, move: (value: T) => T): T {
+  const kept = shift.lines?.shifted.get(key)
+  if (!shift.removing && kept && JSON.stringify(kept.left) === JSON.stringify(value))
+    return kept.had as T
+  const left = move(value)
+  if (shift.removing) shift.lines?.shifted.set(key, { had: value, left })
+  return left
 }
 
 interface SwapSpans {
@@ -50,18 +77,14 @@ export function swapPosition(position: number, swap: SwapSpans): number {
   return position
 }
 
-function toRowColumnShift(op: {
-  kind: string
-  index: number
-  count: number
-  before?: number
-}): RowColumnShift {
+function toRowColumnShift(op: Extract<StructuralJournalOp, { index: number }>): RowColumnShift {
   return {
+    lines: deletedLines.get(op),
     axis: op.kind === 'insert-cols' || op.kind === 'remove-cols' ? 'column' : 'row',
     removing: op.kind === 'remove-rows' || op.kind === 'remove-cols',
     index: op.index,
     count: op.count,
-    ...(op.kind === 'move-rows' && op.before !== undefined
+    ...(op.kind === 'move-rows'
       ? { swap: toSwapSpans({ index: op.index, count: op.count, before: op.before }) }
       : {}),
   }
@@ -171,17 +194,14 @@ function shiftSeriesRef(ref: string, sheetName: string, shift: RowColumnShift): 
 /// A destroyed reference drops so the save falls back to literal values.
 function shiftSeriesEntry<
   T extends { valuesRef?: string | undefined; categoriesRef?: string | undefined },
->(entry: T, sheetName: string, shift: RowColumnShift): T {
+>(entry: T, sheetName: string, shift: RowColumnShift, key: string): T {
   const next = { ...entry }
-  if (entry.valuesRef !== undefined) {
-    const moved = shiftSeriesRef(entry.valuesRef, sheetName, shift)
-    if (moved === null) delete next.valuesRef
-    else next.valuesRef = moved
-  }
-  if (entry.categoriesRef !== undefined) {
-    const moved = shiftSeriesRef(entry.categoriesRef, sheetName, shift)
-    if (moved === null) delete next.categoriesRef
-    else next.categoriesRef = moved
+  for (const field of ['valuesRef', 'categoriesRef'] as const) {
+    const moved = shiftOrRestore(shift, `${key}:${field}`, entry[field], (ref) =>
+      ref === undefined ? ref : (shiftSeriesRef(ref, sheetName, shift) ?? undefined),
+    )
+    if (moved === undefined) delete next[field]
+    else next[field] = moved
   }
   return next
 }
@@ -198,13 +218,17 @@ export function shiftVisualForStructuralOp(
   if (!('index' in op)) return visual
   const shift = toRowColumnShift(op)
   const anchor =
-    visual.sheetId === sheetId ? shiftVisualAnchor(visual.anchor, shift) : visual.anchor
+    visual.sheetId === sheetId
+      ? shiftOrRestore(shift, visual.id, visual.anchor, (at) => shiftVisualAnchor(at, shift))
+      : visual.anchor
   const chart =
     visual.chart === undefined || sheetName === undefined
       ? visual.chart
       : {
           ...visual.chart,
-          series: visual.chart.series.map((series) => shiftSeriesEntry(series, sheetName, shift)),
+          series: visual.chart.series.map((series, at) =>
+            shiftSeriesEntry(series, sheetName, shift, `${visual.id}:${at}`),
+          ),
         }
   return { ...visual, anchor, ...(chart === undefined ? {} : { chart }) }
 }
@@ -228,37 +252,50 @@ export function removeStructuralOp(
   if (ops.length === 0) journal.structuralOps.delete(sheetId)
 }
 
+/// The index of the newest row or column op if `op` is its exact inverse, else -1.
+function inverseAt(ops: readonly StructuralJournalOp[], op: StructuralJournalOp): number {
+  let at = ops.length - 1
+  while (at >= 0 && !('index' in ops[at]!)) at -= 1
+  const past = ops[at]
+  if (!past || !('index' in past) || !('index' in op) || past.count !== op.count) return -1
+  if (past.kind === 'move-rows' && op.kind === 'move-rows') {
+    const down = past.before > past.index
+    return op.index === (down ? past.before - past.count : past.before) &&
+      op.before === (down ? past.index : past.index + past.count)
+      ? at
+      : -1
+  }
+  const [does, axis] = op.kind.split('-')
+  const inverse = `${does === 'insert' ? 'remove' : 'insert'}-${axis}`
+  return past.kind === inverse && past.index === op.index ? at : -1
+}
+
+/// Undo of a delete returns what takes back the marks of changed rules, notes and filters
+/// that the delete set: the rest of the undo step sets them again.
 export function recordStructuralOp(
   journal: EditJournal,
   sheetId: string,
   op: StructuralJournalOp,
   sheetName?: string,
-): void {
+  undoing = false,
+): (() => void) | undefined {
   const ops = journal.structuralOps.get(sheetId) ?? []
-  // Undo of a just-recorded insert arrives as its exact inverse remove: cancel the
-  // pair instead of stacking two shifting ops. Otherwise a refused insert (e.g. the
-  // structural-shift guard) could never be cleared from the journal and every later
-  // save would keep hitting the same guard.
-  const last = ops[ops.length - 1]
+  // Undo runs the exact inverse of the newest row or column op, and whatever was recorded
+  // after that op has been undone too: the list goes back to where it stood before it.
+  // By hand only a delete right after its insert does the same, so that an insert the save
+  // refuses can be cleared; not where the same lines had been deleted before, as Undo would
+  // then take the blank ones for those.
+  const at = inverseAt(ops, op)
+  const past = ops[at]
   const cancels =
-    'index' in op &&
-    last !== undefined &&
-    'index' in last &&
-    ((op.kind === 'remove-rows' || op.kind === 'remove-cols') &&
-    last.kind === (op.kind === 'remove-rows' ? 'insert-rows' : 'insert-cols') &&
-    last.index === op.index &&
-    last.count === op.count
-      ? true
-      : // Undo of a move arrives as its exact inverse move.
-        op.kind === 'move-rows' &&
-        last.kind === 'move-rows' &&
-        op.count === last.count &&
-        op.index === (last.before > last.index ? last.before - last.count : last.before) &&
-        op.before === (last.before > last.index ? last.index : last.index + last.count))
+    past !== undefined &&
+    (undoing ||
+      (at === ops.length - 1 &&
+        !op.kind.startsWith('insert') &&
+        inverseAt(ops.slice(0, at), past) === -1))
   if (cancels) {
-    ops.pop()
+    ops.length = at
     if (ops.length === 0) journal.structuralOps.delete(sheetId)
-    else journal.structuralOps.set(sheetId, ops)
   } else {
     ops.push(op)
     journal.structuralOps.set(sheetId, ops)
@@ -266,11 +303,26 @@ export function recordStructuralOp(
 
   // Merges don't move cells; covered-cell clears arrive as value mutations.
   // (`in` narrowing: TS doesn't compose `||` checks on multi-literal kinds.)
-  if (!('index' in op)) return
+  if (!('index' in op)) return undefined
   const rowColumnOp = op
   const axis = op.kind === 'insert-cols' || op.kind === 'remove-cols' ? 'column' : 'row'
   const removing = op.kind === 'remove-rows' || op.kind === 'remove-cols'
   const swap = rowColumnOp.kind === 'move-rows' ? toSwapSpans(rowColumnOp) : null
+  const back = cancels && !removing ? deletedLines.get(past) : undefined
+  const gone: DeletedLines | undefined = removing
+    ? {
+        cells: [],
+        fills: [],
+        links: [],
+        breaks: [],
+        shifted: new Map(),
+        marks: [journal.cfDirty, journal.dvDirty, journal.noteDirty, journal.filterDirty].map(
+          (marked) => [marked, new Set(marked)],
+        ),
+      }
+    : undefined
+  const lines = gone ?? back
+  if (lines) deletedLines.set(op, lines)
   const movePosition = (position: number): number | null => {
     const { index, count } = rowColumnOp
     if (swap) return swapPosition(position, swap)
@@ -281,22 +333,34 @@ export function recordStructuralOp(
     return position >= index ? position + count : position
   }
   const sheetEntries = journal.cells.get(sheetId)
-  if (sheetEntries && sheetEntries.size > 0) {
+  if (sheetEntries) {
     const shifted = new Map<string, JournalEntry>()
     for (const entry of sheetEntries.values()) {
       const moved = movePosition(axis === 'row' ? entry.row : entry.column)
-      if (moved === null) continue
+      if (moved === null) {
+        gone?.cells.push(entry)
+        continue
+      }
       const next = axis === 'row' ? { ...entry, row: moved } : { ...entry, column: moved }
       shifted.set(`${next.row}:${next.column}`, next)
     }
+    for (const entry of back?.cells ?? []) shifted.set(`${entry.row}:${entry.column}`, entry)
     journal.cells.set(sheetId, shifted)
   }
-  const fills = journal.bulkConstantFills.get(sheetId)
-  if (fills && fills.length > 0) {
-    const shiftedFills: JournalBulkConstantFill[] = []
+  const fills = journal.bulkConstantFills.get(sheetId) ?? []
+  if (fills.length > 0 || back) {
+    const shiftedFills = [...(back?.fills ?? [])]
     for (const fill of fills) {
       const start = axis === 'row' ? fill.startRow : fill.startColumn
       const end = axis === 'row' ? fill.endRow : fill.endColumn
+      const from = Math.max(start, rowColumnOp.index)
+      const to = Math.min(end, rowColumnOp.index + rowColumnOp.count - 1)
+      if (from <= to)
+        gone?.fills.push(
+          axis === 'row'
+            ? { ...fill, startRow: from, endRow: to }
+            : { ...fill, startColumn: from, endColumn: to },
+        )
       let segmentStart: number | null = null
       let segmentEnd: number | null = null
       const flush = () => {
@@ -332,16 +396,20 @@ export function recordStructuralOp(
     else journal.bulkConstantFills.delete(sheetId)
   }
   const links = journal.hyperlinks.get(sheetId)
-  if (links && links.size > 0) {
+  if (links) {
     const shiftedLinks = new Map<string, string | null>()
     for (const [key, target] of links) {
       const [row, column] = key.split(':').map(Number)
       if (row === undefined || column === undefined) continue
       const moved = movePosition(axis === 'row' ? row : column)
-      if (moved === null) continue
+      if (moved === null) {
+        gone?.links.push([key, target])
+        continue
+      }
       const next = axis === 'row' ? `${moved}:${column}` : `${row}:${moved}`
       shiftedLinks.set(next, target)
     }
+    for (const [key, target] of back?.links ?? []) shiftedLinks.set(key, target)
     journal.hyperlinks.set(sheetId, shiftedLinks)
   }
   // Journaled manual page breaks are a screen-space replacement set; a break
@@ -350,10 +418,12 @@ export function recordStructuralOp(
   const breaksKey = axis === 'row' ? 'rowBreaks' : 'colBreaks'
   const breaks = pageSetup?.[breaksKey]
   if (pageSetup && breaks !== undefined) {
+    gone?.breaks.push(...breaks.filter((position) => movePosition(position) === null))
     const moved = [
       ...new Set(
         breaks
           .map(movePosition)
+          .concat(back?.breaks ?? [])
           .filter((position): position is number => position !== null && position > 0),
       ),
     ].sort((a, b) => a - b)
@@ -368,7 +438,10 @@ export function recordStructuralOp(
   })
   for (const [id, entry] of journal.visualEdits) {
     if (entry.sheetId !== sheetId || entry.anchor === undefined) continue
-    journal.visualEdits.set(id, { ...entry, anchor: shiftVisualAnchor(entry.anchor, shift) })
+    const anchor = shiftOrRestore(shift, `edit:${id}`, entry.anchor, (at) =>
+      shiftVisualAnchor(at, shift),
+    )
+    journal.visualEdits.set(id, { ...entry, anchor })
   }
   if (sheetName !== undefined) {
     for (const [chartPath, edit] of journal.chartEdits) {
@@ -377,15 +450,28 @@ export function recordStructuralOp(
         ...edit,
         ...(edit.series === undefined
           ? {}
-          : { series: edit.series.map((entry) => shiftSeriesEntry(entry, sheetName, shift)) }),
+          : {
+              series: edit.series.map((entry) =>
+                shiftSeriesEntry(entry, sheetName, shift, `${chartPath}:${entry.index}`),
+              ),
+            }),
         ...(edit.seriesSet === undefined
           ? {}
           : {
-              seriesSet: edit.seriesSet.map((entry) => shiftSeriesEntry(entry, sheetName, shift)),
+              seriesSet: edit.seriesSet.map((entry, at) =>
+                shiftSeriesEntry(entry, sheetName, shift, `${chartPath}:set:${at}`),
+              ),
             }),
       })
     }
   }
+  return (
+    back &&
+    (() => {
+      for (const [marked, before] of back.marks)
+        for (const id of marked) if (!before.has(id)) marked.delete(id)
+    })
+  )
 }
 
 export function toSaveStructuralOps(journal: EditJournal): WorkbookStructuralOp[] {

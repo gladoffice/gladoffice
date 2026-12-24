@@ -180,7 +180,7 @@ describe('SmartArt data', () => {
     )
     expect(opened.deck.slides[0]!.elements.length).toBeGreaterThan(1)
     // an element in the file is not counted as one left out
-    expect(exportLosses(notice)).toEqual({ lost: [], effects: [], smartArtAsShapes: [1] })
+    expect(exportLosses(notice)).toMatchObject({ lost: [], smartArtAsShapes: [1] })
   })
 
   it('text typed into a node saves in the outline PowerPoint draws from', async () => {

@@ -109,6 +109,16 @@ describe('section layout change on the break paragraph', () => {
     expect((blocks[1] as { xml: string }).xml).toContain('w:orient="landscape"')
   })
 
+  it('reaches a paragraph restyled in the same session', () => {
+    const [from, to] = ['<w:sectPr/>', '<w:sectPr><w:cols w:num="2"/></w:sectPr>']
+    const blocks = applySectPrRewrites(
+      [{ kind: 'generated', block: { type: 'heading', runs: [], sectPr: from } }],
+      new Map([[4, 0]]),
+      new Map([[4, { from, to, originalXml: '' }]]),
+    )
+    expect(blocks[0]).toMatchObject({ block: { sectPr: to } })
+  })
+
   it('reaches the file when the paragraph text was edited in the same session', async () => {
     const { plan, xml } = await saveWithLayoutChange([
       {

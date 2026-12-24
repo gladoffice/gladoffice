@@ -1,14 +1,16 @@
 // SPDX-License-Identifier: MIT
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
+import { letterKey } from '@gladoffice/ui/letter-key';
 import { isFocusInContentEditable } from '@/engine/text/util/dom';
 
 interface EditorClipboardCallbacks {
-  /** True when any run or image is selected (images cut without carrying text). */
-  hasSelection: () => boolean;
+  /** Cut the picture chosen without any text. */
+  cutPicture: () => Promise<void>;
   /** Text of the selected runs, or null when the selection carries none. */
   getSelectedText: () => string | null;
-  deleteSelection: () => void;
+  /** Delete the selected runs: their text is on the clipboard, a picture beside them is not. */
+  deleteText: () => void;
   insertPastedText: (text: string, stripFormatting: boolean) => void;
 }
 
@@ -101,8 +103,9 @@ export function listenEditorClipboard(cbs: EditorClipboardCallbacks): () => void
   }
 
   function onKeyDown(e: KeyboardEvent) {
-    if (!e.ctrlKey && !e.metaKey) return;
-    const key = e.key.toLowerCase();
+    // Ctrl+Alt is AltGr on some systems: it types a letter (Polish ć)
+    if ((!e.ctrlKey && !e.metaKey) || e.altKey) return;
+    const key = letterKey(e);
     if (key === 'v') {
       // Recorded before any bail, or Ctrl+Shift+V would leave the flag set
       // for whatever pastes next.
@@ -129,28 +132,27 @@ export function listenEditorClipboard(cbs: EditorClipboardCallbacks): () => void
     // A caret inside a run (or in Find/Replace/password) keeps native
     // copy/cut over its own text.
     if (isFocusInContentEditable()) return;
-    if (!cbs.hasSelection()) return;
-    flushPending();
     const text = cbs.getSelectedText();
+    if (text === null) {
+      if (key === 'x') void cbs.cutPicture();
+      return;
+    }
+    flushPending();
     const restoreTo = document.activeElement as HTMLElement | null;
     sinkCutObserved = false;
     // Deliberately NOT preventDefault: the browser's own copy/cut of the
     // sink's selection is what reaches the system clipboard.
-    if (text !== null) {
-      const sink = ensureSink();
-      sink.value = text;
-      sink.focus({ preventScroll: true });
-      sink.select();
-    }
+    const sink = ensureSink();
+    sink.value = text;
+    sink.focus({ preventScroll: true });
+    sink.select();
     scheduleRelease(() => {
       // Read the evidence before releaseSink() wipes the sink.
       const clipboardWritten = sinkCutObserved;
       releaseSink(restoreTo);
       window.getSelection()?.removeAllRanges();
       // Only destroy the selection once the text is safely on the clipboard.
-      if (key === 'x' && (text === null || clipboardWritten)) {
-        cbs.deleteSelection();
-      }
+      if (key === 'x' && clipboardWritten) cbs.deleteText();
     });
   }
 
@@ -159,7 +161,7 @@ export function listenEditorClipboard(cbs: EditorClipboardCallbacks): () => void
   window.addEventListener('keydown', onKeyDown);
   return () => {
     // Drop the pending release rather than flushing it: a cut's
-    // deleteSelection() must not fire into a tree that is unmounting.
+    // deleteText() must not fire into a tree that is unmounting.
     if (pendingTimer !== null) clearTimeout(pendingTimer);
     pendingTimer = null;
     pendingRelease = null;

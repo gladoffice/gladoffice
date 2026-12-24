@@ -4,7 +4,7 @@
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import { bulkPages, pageFields, parseCsv, toRecords } from '../../utils/bulk'
-  import { toast } from '../overlays.svelte'
+  import { toastWithUndo } from '../actions'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import Modal from '../ui/Modal.svelte'
   import { ui } from '../uiState.svelte'
@@ -37,9 +37,7 @@
     if (!rows.length || !matched.length) return
     const pages = bulkPages(editor.page, rows)
     editor.insertPages(pages, editor.pageIndex, !keepOriginal)
-    toast(t('{count} pages created', { count: pages.length }), {
-      action: { label: t('Undo'), onClick: () => editor.undo() },
-    })
+    toastWithUndo(t('{count} pages created', { count: pages.length }))
     raw = ''
     close()
   }
