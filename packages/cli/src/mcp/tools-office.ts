@@ -157,7 +157,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     name: 'create_xlsx',
     command: 'create',
     description:
-      'Create a new workbook from data: a 2-D array of cell values, { "sheets": [{ "name", "rows" }] } for several sheets, or a .csv/.json file. Strings starting with "=" are formulas. Give exactly one of data or from. Formatting, charts, more sheets: sheet_apply.',
+      'Create a new workbook from data: a 2-D array of cell values, { "sheets": [{ "name", "rows" }] } for several sheets, or a .csv/.json file. Strings starting with "=" are formulas; a date is the cell { "date": "2026-01-15" }. Give exactly one of data or from. Formatting, charts, more sheets: sheet_apply.',
     fixed: ['--type', 'xlsx'],
     options: [
       {

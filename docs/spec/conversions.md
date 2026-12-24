@@ -1536,6 +1536,12 @@ are refused with the new names. The rows split as the open splits them (its deli
 included: a single-column note whose lines hold semicolons stays one column, where `create`
 used to split it). The sheet is named after the file as before (`sheetNameFromStem`).
 
+In a `.json` table (MCP `create_xlsx` `data`) text stays text, a date too, as the author chose the
+type of every cell: a date is the cell `{ "date": "2026-01-15" }`, with an optional time
+(`2026-01-15 09:30`), written with the same formats as a CSV's. Any other object is refused with
+its cell (`create --type xlsx writes a { "date" } cell as a date and refuses any other object`,
+`xlsx.test.ts`). The sheets guide says how `sheet apply` writes one: its day number and a number format.
+
 Acceptance (`packages/cli/tests/csv-open.test.ts`): `convert csv→xlsx writes the cells Sheets
 opens from the CSV`, `convert csv→xlsx writes an empty CSV as an empty sheet`, `create
 --from csv splits the rows as Sheets opens them and adds its dates and formulas`; the

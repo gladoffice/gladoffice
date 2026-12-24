@@ -125,6 +125,28 @@ export function isoDateSerial(value: string): { serial: number; format: string }
   return { serial, format }
 }
 
+/** A JSON table: its cells as they are, and a `{ "date": … }` cell as the serial Excel stores. */
+export function typedTable(name: string, cells: unknown[][]): TableInput {
+  const formats: Record<string, string> = {}
+  const rows = cells.map((row, r) =>
+    row.map((cell, c): Scalar => {
+      if (cell === null || typeof cell !== 'object') return cell as Scalar
+      const { date } = cell as { date?: unknown }
+      const read = typeof date === 'string' ? isoDateSerial(date) : undefined
+      if (!read)
+        throw new CliError(
+          EXIT.usage,
+          `${name}!${columnLabel(c)}${r + 1}: a cell is text, a number, true, false, null or a date as { "date": "2026-01-15" }, got ${JSON.stringify(cell).slice(0, 80)}`,
+          undefined,
+          { reason: 'invalid_argument' },
+        )
+      formats[`${r}:${c}`] = read.format
+      return read.serial
+    }),
+  )
+  return { name, rows, formats }
+}
+
 const STYLES_XML =
   '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
   '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +

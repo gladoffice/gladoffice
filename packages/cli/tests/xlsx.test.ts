@@ -305,6 +305,41 @@ describe('gladoffice create --type xlsx / sheet', () => {
     })
   })
 
+  it('create --type xlsx writes a { "date" } cell as a date and refuses any other object', async () => {
+    const dir = tempDir()
+    const table = join(dir, 't.json')
+    const out = join(dir, 't.xlsx')
+    const create = async (cell: unknown) => {
+      writeFileSync(
+        table,
+        JSON.stringify({
+          sheets: [
+            {
+              name: 'Log',
+              rows: [
+                ['day', 'as text'],
+                [cell, '2026-01-15'],
+              ],
+            },
+          ],
+        }),
+      )
+      return run(['create', '--type', 'xlsx', '--from', table, '--out', out, '--force', '--json'])
+    }
+    expect((await create({ date: '2026-01-15' })).code).toBe(0)
+    const sheet = await part(out, 'xl/worksheets/sheet1.xml')
+    expect(sheet).toMatch(/<c r="A2" s="\d+"><v>46037<\/v><\/c>/)
+    expect(sheet).toMatch(/<c r="B2"[^>]* t="(?:s|inlineStr)"/)
+    expect(await part(out, 'xl/styles.xml')).toContain('yyyy-mm-dd')
+    for (const bad of [{ date: '15/01/2026' }, { date: '2026-02-30' }, { value: 1 }, [1]]) {
+      const refused = (await create(bad)).json()
+      expect(refused.code, JSON.stringify(bad)).toBe('invalid_argument')
+      expect(refused.message).toContain('Log!A2')
+      expect(refused.message).toContain('{ "date": "2026-01-15" }')
+    }
+    expect((await run(['guide', 'sheets'])).stdout).toContain('2026-01-15 is 46037')
+  })
+
   it('sheet apply writes values, formulas and styles into an existing workbook', async () => {
     const dir = tempDir()
     const table = join(dir, 't.json')
