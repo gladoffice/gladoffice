@@ -159,6 +159,7 @@ added files are served by one rewrite of the output.
   its place, the last of the new ones where there are fewer.
 
 - `bookmarks and links to a replaced page open the page in its place`
+- `links as Word writes them, with /Dest, open the page in the place of a replaced one`
 - `a page that replaces one of a smaller form keeps its fields`
 - `replacing every page of a form leaves none of the old answers`
 

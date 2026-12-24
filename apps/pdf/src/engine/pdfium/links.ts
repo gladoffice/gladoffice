@@ -2,7 +2,7 @@
 /** Link annotations: list, add, remove. */
 import { PdfError } from '../errors';
 import type { PdfDocument } from './document';
-import { readF32, readUtf8, withAlloc, withUtf8, writeF32 } from './memory';
+import { readF32, readUtf8, withAlloc, withUtf16, withUtf8, writeF32 } from './memory';
 import { createPageDestination, PDFACTION_GOTO, PDFACTION_URI, readDest } from './bookmarks';
 
 const FPDF_ANNOT_LINK = 2;
@@ -117,9 +117,20 @@ export function addLink(
 }
 
 function openPage(doc: PdfDocument, annot: number, pageIndex: number, y?: number): void {
+  const { m, handle } = doc;
   const dest = createPageDestination(doc, pageIndex, y);
-  const action = doc.m.EPDFAction_CreateGoTo(doc.handle, dest);
-  if (!action || !doc.m.EPDFAnnot_SetAction(annot, action))
+  // A /Dest, as Word writes it, goes before an action, and PDFium can only make it a name.
+  if (m.FPDFAnnot_HasKey(annot, 'Dest')) {
+    let n = m.FPDF_CountNamedDests(handle);
+    while (m.FPDF_GetNamedDestByName(handle, `page-link-${n}`)) n++;
+    const name = `page-link-${n}`;
+    if (m.EPDFNamedDest_SetDest(handle, name, dest)) {
+      withUtf16(m, name, (ptr) => m.FPDFAnnot_SetStringValue(annot, 'Dest', ptr));
+      return;
+    }
+  }
+  const action = m.EPDFAction_CreateGoTo(handle, dest);
+  if (!action || !m.EPDFAnnot_SetAction(annot, action))
     throw new PdfError('INTERNAL', 'Cannot set link destination');
 }
 

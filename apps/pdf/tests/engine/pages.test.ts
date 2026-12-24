@@ -106,6 +106,45 @@ describe('page operations', () => {
     saved.dispose();
   });
 
+  it('links as Word writes them, with /Dest, open the page in the place of a replaced one', async () => {
+    const dests = ['[4 0 R /XYZ 0 88 0]', '(taken)', '/old', '[5 0 R /Fit]', '[4 0 R /XYZ 0 77 0]'];
+    const bytes = buildClassicPdf(
+      [
+        {
+          num: 1,
+          body: '<< /Type /Catalog /Pages 2 0 R /Names << /Dests << /Names [(taken) [4 0 R /XYZ 0 150 0]] >> >> /Dests << /old [4 0 R /FitH 120] >> >>',
+        },
+        {
+          num: 2,
+          body: '<< /Type /Pages /Kids [3 0 R 4 0 R 5 0 R] /Count 3 /MediaBox [0 0 300 200] >>',
+        },
+        {
+          num: 3,
+          body: `<< /Type /Page /Parent 2 0 R /Annots [${dests.map((_, i) => `${10 + i} 0 R`).join(' ')}] >>`,
+        },
+        { num: 4, body: '<< /Type /Page /Parent 2 0 R >>' },
+        { num: 5, body: '<< /Type /Page /Parent 2 0 R >>' },
+        ...dests.map((dest, i) => ({
+          num: 10 + i,
+          body: `<< /Type /Annot /Subtype /Link /Rect [10 ${20 * i} 90 ${20 * i + 15}] /Dest ${dest} >>`,
+        })),
+      ],
+      1,
+    );
+    let doc = await PdfDocument.open(bytes);
+    const targets = () => readLinks(doc, 0).map((link) => link.pageIndex);
+    for (const width of [100, 200]) {
+      await replacePages(doc, [1], await distinctPages(2), [width / 100 - 1]);
+      expect(targets()).toEqual([1, 1, 1, 2, 1]);
+      const saved = doc.save();
+      doc.dispose();
+      doc = await PdfDocument.open(saved);
+      expect(widths(doc)).toEqual([300, width, 300]);
+      expect(targets()).toEqual([1, 1, 1, 2, 1]);
+    }
+    doc.dispose();
+  });
+
   it('extracted pages keep their bookmarks, under the titles above them', async () => {
     const doc = await PdfDocument.open(await distinctPages(4));
     const leaf = (title: string, pageIndex: number) => ({ title, pageIndex, y: 400, children: [] });
