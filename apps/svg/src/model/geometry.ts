@@ -179,6 +179,30 @@ export function transformPaint(paint: Paint, matrix: Matrix): Paint {
   }
 }
 
+/** `paint` in the coordinates of a shape whose own origin sits at `offset`. */
+export function shiftPaint(paint: Paint, offset: Vec2): Paint {
+  return transformPaint(paint, translation(-offset.x, -offset.y))
+}
+
+/**
+ * The transform of a layer drawn at `origin` in its own coordinates instead of at 0,0, so it
+ * stays in place (docs/spec/svg-editor.md, Source coordinates).
+ */
+export function transformAtOrigin(transform: Transform, origin: Vec2): Transform {
+  return {
+    ...transform,
+    x: transform.x - origin.x,
+    y: transform.y - origin.y,
+    anchorX: transform.anchorX + origin.x,
+    anchorY: transform.anchorY + origin.y,
+  }
+}
+
+/** A layer's paint in the coordinates it is drawn in: its own, moved to its `origin`. */
+export function drawnPaint<T extends Paint>({ origin }: SceneNode, paint: T): T {
+  return origin ? (transformPaint(paint, translation(origin.x, origin.y)) as T) : paint
+}
+
 export function invertMatrix(matrix: Matrix): Matrix | null {
   const determinant = matrix.a * matrix.d - matrix.b * matrix.c
   if (Math.abs(determinant) < Number.EPSILON) return null
@@ -364,6 +388,34 @@ function measureHull(path: string): Vec2[] {
           points.push({ x: vertex.x + tangent.x, y: vertex.y + tangent.y })
     })
   return points
+}
+
+/** A path's box with its curves at their extremes, as SVG's objectBoundingBox measures it. */
+export function pathBounds(path: string): BBox {
+  const cubics = pathDataToCubicPaths(path)
+  if (!cubics) return boundsFromPoints(pathPoints(path))
+  const points: Vec2[] = []
+  for (const { vertices, inTangents, outTangents, closed } of cubics) {
+    points.push(...vertices)
+    for (let i = closed ? 0 : 1; i < vertices.length; i++) {
+      const before = (i || vertices.length) - 1
+      const [p0, p3] = [vertices[before]!, vertices[i]!]
+      const p1 = { x: p0.x + outTangents[before]!.x, y: p0.y + outTangents[before]!.y }
+      const p2 = { x: p3.x + inTangents[i]!.x, y: p3.y + inTangents[i]!.y }
+      const at = (t: number, k: 'x' | 'y') =>
+        (1 - t) ** 3 * p0[k] + 3 * (1 - t) * t * ((1 - t) * p1[k] + t * p2[k]) + t ** 3 * p3[k]
+      for (const k of ['x', 'y'] as const) {
+        // where the curve turns on this axis: a t² + 2 b t + c = 0
+        const c = p1[k] - p0[k]
+        const b = p2[k] - p1[k] - c
+        const a = p3[k] - p2[k] - c - 2 * b
+        const root = Math.sqrt(b * b - a * c)
+        const turns = Math.abs(a) < 1e-9 ? [-c / (2 * b)] : [(root - b) / a, (-root - b) / a]
+        for (const t of turns) if (t > 0 && t < 1) points.push({ x: at(t, 'x'), y: at(t, 'y') })
+      }
+    }
+  }
+  return boundsFromPoints(points)
 }
 
 function pathPoints(path: string): Vec2[] {

@@ -34,13 +34,15 @@ type JsonObject = Record<string, unknown>
 const SVG_FORMAT = 'glad-svg'
 /**
  * the model's version this editor reads, and the newest it writes (docs/spec/svg-editor.md,
- * Model version): minor 1 has gallery shape layers
+ * Model version): minor 1 has gallery shape layers, minor 2 a layer's `origin`
  */
-export const SVG_VERSION = { format: SVG_FORMAT, schema: 1, minor: 1 } as const
+export const SVG_VERSION = { format: SVG_FORMAT, schema: 1, minor: 2 } as const
 
 /** The lowest minor that holds `project`, so a file without the newer parts stays readable. */
 function minorFor(project: Project): number {
-  return Object.values(project.nodes).some((node) => node.type === 'shape') ? 1 : 0
+  const nodes = Object.values(project.nodes)
+  if (nodes.some((node) => node.origin)) return 2
+  return nodes.some((node) => node.type === 'shape') ? 1 : 0
 }
 
 interface WarningList {
@@ -65,6 +67,7 @@ const BASE_NODE_FIELDS = [
   'type',
   'attrs',
   'preservedChildren',
+  'origin',
   'boneId',
   'blur',
   'shadow',
@@ -343,6 +346,9 @@ function readBaseNode(object: JsonObject, path: string, warnings: WarningList) {
     ...(object.preservedChildren === undefined
       ? {}
       : { preservedChildren: stringAt(object.preservedChildren, `${path}.preservedChildren`) }),
+    ...(object.origin === undefined
+      ? {}
+      : { origin: readVec2(object.origin, `${path}.origin`, warnings) }),
     // An unusable bone id is dropped later with the other unknown bone references.
     ...(object.boneId === undefined ? {} : { boneId: textOr(object.boneId) }),
   }

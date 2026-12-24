@@ -153,8 +153,8 @@ picture`, `large SVGs opened together, one closed while it loads, open whole`.
 - **Model version** (owner decision, 2026-11-27): the JSON starts with
   `"format": "glad-svg"` and `"schema": 1`. The optional `minor` follows them and is
   written only above 0: a file writes the lowest minor its content needs. Minor 1
-  (2026-12-04) adds the gallery `shape` layer (Basic shapes); a file without one stays
-  minor 0. The metadata element uses the namespace
+  (2026-12-04) adds the gallery `shape` layer (Basic shapes), minor 2 (2026-12-24) a
+  layer's `origin` (Source coordinates); a file with neither stays minor 0. The metadata element uses the namespace
   `https://gladoffice.com/ns/svg/1` without a `version` attribute. Pre-Alpha files with
   no `format` and `version: 1` in the JSON or `version="1"` on the element open as schema 1.
   A higher major does not read the model (the reader's `NewerFormatError`, format
@@ -426,9 +426,9 @@ origin only`, `Preview original animation plays the Lottie on the content origin
   a `<circle>`, or was drawn with the Ellipse tool as a circle, is written as `<circle>`
   with `r`; it becomes `<ellipse>` only when its radii differ); a pure move folds into
   `cx`/`cy` or `x`/`y` where nothing else depends on the local coordinates (a kept
-  `<animateTransform>` does; a kept `<animate>` of `cx` or `y` needs the fold, its values
-  being the source's own coordinates: `svg-roundtrip.test.ts` › `an animated coordinate
-stays the shape's own, so the animation moves it where it did`); other
+  `<animateTransform>` does; a layer with an `origin` is written there instead, Source
+  coordinates; `svg-roundtrip.test.ts` › `an animated coordinate stays the shape's own, so
+the animation moves it where it did`); other
   transforms leave out identity parts; default attributes (`opacity="1"`, `rx="0"`, an
   initial `stroke="none"`) are not written, except below a group that sets a stroke, where a
   layer's own initial stroke parts (`stroke-dasharray="none"` too) are written so it does not
@@ -1111,6 +1111,31 @@ opening`).
   take `{"type":"radial","center":{x,y},"radius":n,"focal"?,"stops":[...]}`; a linear
   gradient may say `"type":"linear"` (the old form without `type` stays valid); `svg_read`
   shows a radial paint as `{type:"radial", center, radius, focal?, stops}`.
+- **Source coordinates** (one rule for every paint and reference of an imported layer): a
+  layer's own coordinates start at its shape's 0,0, so the import moves a `<rect>`'s,
+  `<text>`'s or `<image>`'s `x` and `y`, a circle's or ellipse's centre and a `<line>`'s
+  first end into the layer's transform.
+  - What the model holds moves with the shape: a `userSpaceOnUse` gradient is stored in the
+    layer's own coordinates.
+  - What stays as written (a kept `url()` pattern, gradient, clip, mask or filter; a kept
+    animation) is measured where the source put the shape. Such a layer keeps that point as
+    its `origin`: the canvas and every export draw the shape at `origin` and its transform
+    takes it back (`translate(-origin)` last), with its gradients and its filter region
+    there too. An unmoved layer is so written with its source `x` and `y` and no transform; a
+    move, turn or scale carries the reference along, as in a browser. A layer without a kept
+    reference has no `origin`.
+  - Convert to Path writes the `origin` into the `d`, the paints, the transform and the keyed
+    position, and drops it; a boolean's result has none.
+  - An `objectBoundingBox` gradient is mapped on the shape's box; a path's is its curve's own
+    box, whatever way its `d` is written (relative, `H` and `V`, arcs, also with their flags
+    unspaced, `a5 5 0 01-5 5`).
+  - Limit: the region of a filter the model takes over (a blur, a shadow) becomes the
+    editor's own (svg-effects.md, Filters).
+  - Acceptance (`io/svg-source-space.test.ts`, by pixels, each shape with each kind of
+    reference and transform): `the canvas and the saved file draw it as the source does`,
+    `moved, turned and scaled, its paint and references go along`, `a path made from it looks
+the same`, `resized, its paint and references stay where they were`, `the gradient spans the
+path itself`.
 - **Kept paints:** a fill or stroke the model cannot hold (a pattern, an unmapped gradient,
   `context-stroke`, `currentColor`) on the element itself stays verbatim in the layer's kept
   attributes, and the model's paint is none. A layer's own kept stroke paint is a normal
@@ -1136,6 +1161,11 @@ against the viewport`).
     the same way: a percentage of the viewport's width (x lengths), height (y lengths) or
     normalised diagonal (`r`), so a `width="100%"` background stays full size
     (`io/svg-import.test.ts` › `a shape sized in percent keeps the viewport's size`).
+    A `<text>`'s `x` and `y` too (`em` of its own size; of a list, the first). A
+    `font-size` in `%`, `em` or `ex` is of the parent's size, in `pt` and the like it is
+    converted, and an `opacity` or `stop-opacity` may be a percentage
+    (`io/svg-import.test.ts` › `text sizes and places read their units`, `an opacity in percent
+is read as one`).
   - **Cascade** (every property the importer reads): presentation attribute < stylesheet
     rule < inline `style` < stylesheet `!important` < inline `!important`; in one block
     comments are dropped and of duplicates the last wins unless an earlier one is
@@ -1163,7 +1193,7 @@ refused as for its own`).
     the layers below write resets (`stroke="none"`, `stroke-dasharray="none"`) that block a
     `<use>`'s stroke and an inherited dash animation (Codex r1–r2 of fix/svg-stroke). A
     `rem` width is of 16 px whatever the root's font size, an `em` one of the font size as
-    the importer reads it (a percentage font size is taken as a number), and an inline
+    the importer reads it (a named size such as `larger` is ignored with a warning), and an inline
     custom property loses its `!important` on save (Codex r2–r3).
   - Acceptance (`io/svg-kept-stroke.test.ts`): `an unedited save writes the stroke parts as
 for a black stroke`, `an edit of other things keeps the kept paint and the parts`, `an edit
