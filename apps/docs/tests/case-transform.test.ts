@@ -35,6 +35,47 @@ describe('transformCase', () => {
 })
 
 describe('applyCase', () => {
+  it("follows the run's language, else the document's, in Turkish and Azeri", () => {
+    const run = (text: string, tag: string) => ({
+      type: 'text',
+      text,
+      marks: [
+        {
+          type: 'docTextStyle',
+          attrs: { rawRPr: `<w:rPr><w:lang w:eastAsia="ja-JP" w:val="${tag}"/></w:rPr>` },
+        },
+      ],
+    })
+    const editor = new Editor({
+      element: document.createElement('div'),
+      extensions: editorExtensions,
+      content: {
+        type: 'doc',
+        content: [
+          {
+            type: 'docParagraph',
+            content: [
+              run('istanbul ', 'tr-TR'),
+              run('ilk ', 'en-US'),
+              { type: 'text', text: 'ılık' },
+            ],
+          },
+        ],
+      },
+    })
+    const change = (mode: 'upper' | 'lower' | 'title' | 'toggle') => {
+      editor.commands.selectAll()
+      applyCase(editor, mode)
+      return editor.state.doc.textContent
+    }
+    expect(change('upper')).toBe('İSTANBUL ILK ILIK')
+    editor.storage.listNumbering.docDefaults = { lang: 'az-Latn-AZ' }
+    expect(change('lower')).toBe('istanbul ilk ılık')
+    expect(change('title')).toBe('İstanbul Ilk Ilık')
+    expect(change('toggle')).toBe('iSTANBUL iLK ıLIK')
+    editor.destroy()
+  })
+
   it('rewrites only the selected run and keeps the selection', () => {
     const editor = new Editor({
       element: document.createElement('div'),

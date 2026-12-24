@@ -573,11 +573,11 @@ export function runChangeCase(op: Op, env: RunEnv): OpResult {
     for (const p of paragraphsIn(b, scopedAll)) {
       const from = Math.max(p.pos + 1, scoped?.from ?? 0)
       const to = Math.min(p.pos + 1 + p.node.content.size, scoped?.to ?? Infinity)
+      if (from >= to) continue
       // positions come from the op's starting document; earlier rewrites may change lengths
-      if (
-        from < to &&
-        rewriteCase(tr, tr.doc, map(from, 1), map(to, -1), op.mode as CaseMode, struck) > 0
-      )
+      const [start, end] = [map(from, 1), map(to, -1)]
+      const mode = op.mode as CaseMode
+      if (rewriteCase(tr, tr.doc, start, end, mode, env.editor.storage, struck) > 0)
         touched.add(b.index)
     }
   }
