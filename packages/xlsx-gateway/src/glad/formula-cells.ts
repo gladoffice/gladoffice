@@ -44,8 +44,10 @@ export function patchFormulaCachedValue(
   const kind = attributeValue(formula, 't')
   if (kind === 'array' || kind === 'dataTable') return cellXml
   // Formula results carry t="str" for text, t="e" for an engine-typed error,
-  // no t (numeric default) otherwise; booleans use t="b" with 1/0. A null
-  // result drops the cached value entirely.
+  // no t (numeric default) otherwise; booleans use t="b" with 1/0. The empty
+  // string is text too, cached as Excel writes it (t="str" with an empty <v>),
+  // so a reader tells it from a formula never computed. A null result drops the
+  // cached value entirely.
   let type: string | null = null
   let valueXml = ''
   if (typeof value === 'number' && Number.isFinite(value)) {
@@ -56,7 +58,7 @@ export function patchFormulaCachedValue(
   } else if (typeof value === 'object' && value !== null) {
     type = 'e'
     valueXml = `<v>${escapeCellText(value.error)}</v>`
-  } else if (value !== null && value !== undefined && value !== '') {
+  } else if (value !== null && value !== undefined) {
     type = 'str'
     valueXml = `<v>${escapeCellText(String(value))}</v>`
   }

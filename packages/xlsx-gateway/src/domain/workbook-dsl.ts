@@ -449,6 +449,7 @@ const addImageSchema = z.object({
   /** "attachment:<index>" in the dock; headless an absolute path (~/ allowed) or an http(s) URL */
   path: z.string().min(1).max(2048),
   anchorCell: cellAddressSchema,
+  // GladOffice: no `placement` ("Place in Cell") until the app or the CLI carries it out
 })
 
 // Creates a real Excel table (ListObject) over a data range (imported

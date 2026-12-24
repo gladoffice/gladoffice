@@ -373,6 +373,7 @@ export async function writeWorkbook(
       null,
       null,
       null,
+      [],
       gateway.tableEdits,
     )
     return assembleWithJsZip(source, mutation)

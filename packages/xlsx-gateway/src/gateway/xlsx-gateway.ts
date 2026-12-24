@@ -48,7 +48,7 @@ import {
 } from './xlsx-external-links'
 import { applyChartEdit } from './xlsx-chart'
 import { applyVisualEdits } from './xlsx-drawing-edit'
-import { applyCellImageAdditions } from './xlsx-cell-image-add'
+import { applyCellImageAdditions, applyCellImageRemovals } from './xlsx-cell-image-add'
 import {
   applyVisualAdditions,
   type ChartAdd,
@@ -929,6 +929,14 @@ export interface SheetCellImageAddition {
   readonly base64: string
 }
 
+/// A cell whose picture was cleared this session, in post-operation
+/// coordinates.
+export interface SheetCellImageRemoval {
+  readonly sheetName: string
+  readonly row: number
+  readonly column: number
+}
+
 export interface SheetTableAddition {
   readonly sheetName: string
   readonly area: TableArea
@@ -1150,6 +1158,7 @@ export async function planCellEditsToXlsx(
   // Truly last (same positional hazard): a nullable object after two array
   // defaults would silently swallow an older caller's array.
   slicerState: SheetSlicerState | null = null,
+  cellImageRemovals: readonly SheetCellImageRemoval[] = [],
   // GladOffice: rows and columns a table gains at its edges, and a table made a plain range
   // while its sheet's rows move (glad/table-growth.ts)
   tableGrowth: readonly SheetTableGrowth[] = [],
@@ -1241,6 +1250,7 @@ export async function planCellEditsToXlsx(
       bulkConstantFills,
       tableEdits,
       cellImageAdditions,
+      cellImageRemovals,
       brokenLinks: externalLinkOps?.broken ?? [],
       tableGrowth,
     }),
@@ -1784,6 +1794,21 @@ export async function planCellEditsToXlsx(
       })
     }
     await applyVisualAdditions(pkg, resolved, touchedEntries)
+  }
+
+  // Before the additions: a new picture on a cleared cell keeps its own link.
+  if (cellImageRemovals.length > 0) {
+    const resolved: { worksheetPath: string; row: number; column: number }[] = []
+    for (const removal of cellImageRemovals) {
+      resolved.push({
+        worksheetPath:
+          additionPaths.get(removal.sheetName) ??
+          (await resolveWorksheetPath(pkg, removal.sheetName)),
+        row: removal.row,
+        column: removal.column,
+      })
+    }
+    await applyCellImageRemovals(pkg, resolved, touchedEntries)
   }
 
   // Pictures placed in cells write Excel's rich-value parts and a vm-marked

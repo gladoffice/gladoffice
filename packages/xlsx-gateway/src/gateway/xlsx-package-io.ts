@@ -37,6 +37,7 @@ import type {
   SheetVisualAddition,
   SheetFormulaValues,
   SheetCellImageAddition,
+  SheetCellImageRemoval,
   ExternalLinkOps,
 } from './xlsx-gateway'
 import { planCellEditsToXlsx, syncFileBestEffort } from './xlsx-gateway'
@@ -108,6 +109,7 @@ export interface StreamingSaveRequest {
   readonly tableEdits?: readonly SheetTableEdit[] | undefined
   /// Session-created pictures in cells ("Place in Cell").
   readonly cellImageAdditions?: readonly SheetCellImageAddition[] | undefined
+  readonly cellImageRemovals?: readonly SheetCellImageRemoval[] | undefined
   readonly pivotAdditions?: readonly SheetPivotAddition[] | undefined
   readonly pivotCacheRefreshPaths?: readonly string[] | undefined
   readonly pivotRefreshUpdates?: readonly PivotRefreshUpdate[] | undefined
@@ -228,6 +230,7 @@ export async function saveWorkbookViaSidecar(
       request.externalLinkOps ?? null,
       request.redactionStates ?? null,
       request.slicerState ?? null,
+      request.cellImageRemovals ?? [],
     )
 
     const replacements = await writePlanContents(workDir, 'replace', plan.replaced)

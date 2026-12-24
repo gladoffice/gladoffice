@@ -416,7 +416,9 @@ export async function runWorkbookDsl(
       ops.push(op)
       const position = ops.length - 1
       bindLinkTarget(op as BatchOp, live, position)
-      const engineOp = toEngineSheetOp(op)
+      // the place in the batch is ours: a strict schema of the engine would refuse it
+      const { __index: _index, ...engineFields } = op
+      const engineOp = toEngineSheetOp(engineFields)
       // the adapter's plan() rehearses every op on its snapshot, which has nowhere
       // to keep links, rules or visuals: gateway ops are validated by schema only
       if (ADAPTER_SKIPS.has(op.op)) {
