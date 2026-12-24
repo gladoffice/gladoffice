@@ -150,9 +150,7 @@ async function roundTrip(mods: Mods, file: string) {
     let out: Uint8Array
     try {
       out = await timed(engine.saveDocx(parsed, plan.saveBlocks))
-      fields?.checkFields(parsed.internal.originalBytes, out, fields.heldFields(json), () =>
-        fields.addedFields(json, convert.blocksToPmDoc(parsed.blocks)),
-      )
+      fields?.checkFields(parsed.internal.originalBytes, out, fields.heldFields(json))
     } catch (error) {
       return { problems: [`save failed: ${String((error as Error)?.message ?? error)}`] }
     }

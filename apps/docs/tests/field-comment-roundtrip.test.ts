@@ -3,7 +3,9 @@
 // (docs/spec/docs-source-roundtrip.md, Fields and comment ranges stay): the real-file round
 // trip (tools/roundtrip) found them lost, so the field guard refused the save.
 import { addReplyToCommentRange } from '@gladoffice/docs-core/editor/comments'
+import { parseDocx } from '@gladoffice/docx-engine'
 import { describe, expect, it } from 'vitest'
+import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { after, editAndSave, run, saved } from './helpers/checked-save'
 
 const field = (instr: string, result: string) =>
@@ -413,9 +415,9 @@ describe('kept fields stay one field', () => {
       const range = fieldRangeAt(editor.state, after(editor, '2000', 1))!
       setFieldInstr(editor, range, '=100*40', '4000')
     })
-    // written with the old code, the guard would pass; the formula it no longer holds refuses
-    // (Every field written once: an edited unmodeled field reads as a loss)
-    expect(outcome.refused).toBe('word/document.xml: =50*40')
+    const { xml } = saved(outcome)
+    expect(xml).not.toContain('=50*40')
+    expect(xml).toMatch(/=100\*40.*separate.*4000.*fldCharType="end"/)
   })
 
   it('a locked simple field keeps its lock', async () => {
@@ -525,7 +527,7 @@ describe('kept fields stay one field', () => {
     expect(xml.match(/OLD|MERGEFIELD Name/g)).toHaveLength(2)
   })
 
-  it('a field whose result holds a tracked change is not written as plain text', async () => {
+  it('a field whose result holds a tracked change keeps both around the change', async () => {
     const outcome = await editAndSave(
       table([
         `${run('Name ')}` +
@@ -537,7 +539,23 @@ describe('kept fields stay one field', () => {
       ]),
       typeAt('Name'),
     )
-    expect(outcome.refused).toBe('word/document.xml: MERGEFIELD Name')
+    expect(saved(outcome).xml).toMatch(
+      /MERGEFIELD Name.*separate.*<w:del .*Ada<\/w:delText>.*<\/w:del><w:ins .*Grace.*<\/w:ins>.*fldCharType="end"/,
+    )
+  })
+
+  it('a form field in a header is read as its text, and the text after it stays', async () => {
+    const text = field('FORMTEXT', run('Ada')).replace(
+      'w:fldCharType="begin"/>',
+      'w:fldCharType="begin"><w:ffData><w:name w:val="F"/><w:textInput/></w:ffData></w:fldChar>',
+    )
+    const { headerParas } = await parseDocx(
+      await buildDocx({
+        bodyXml: `<w:p>${run('Text')}</w:p>`,
+        headerXml: `<w:p>${run('Name ')}${text}${run(' tail')}</w:p>`,
+      }),
+    )
+    expect(headerParas!.map((p) => p.runs.map((r) => r.text).join(''))).toEqual(['Name Ada tail'])
   })
 
   it('a field without a result after a self-closing simple field is kept', async () => {

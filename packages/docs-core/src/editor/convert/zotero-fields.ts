@@ -9,6 +9,8 @@ interface ZoteroTextRef {
   blockIndex: number
   /** ordinal of the leaf among the block's leaves, for adjacency checks */
   leafIndex: number
+  /** ordinal among the document's texts */
+  textIndex: number
   node: PmNode
   markIndex: number
   instr: string
@@ -24,13 +26,18 @@ interface ZoteroTextRef {
  * group without those runs (paragraph deleted, begin run split by Enter, last
  * run's text removed, pasted copy without ids), so the parts are recomputed
  * from document order before saving: the first run begins, the last one ends,
- * and a group interrupted by another field or a non-paragraph block becomes
- * separate fields instead of swallowing what lies between.
+ * and a group interrupted by other text, a paragraph of it or a block that is
+ * none becomes separate fields instead of swallowing what lies between.
  */
 export function normalizeZoteroFieldParts(doc: PmNode): PmNode {
   const blocks = doc.content ?? []
   const refs: ZoteroTextRef[] = []
   const leafCounts: number[] = []
+  let texts = 0
+  const textsBefore: number[] = []
+  // a field that ends in a later paragraph opens once: a piece Enter cut off it is inside anyway
+  const opened = new Set<number>()
+  const inside = new Set<PmNode>()
   const collect = (node: PmNode, blockIndex: number) => {
     if (node.content) {
       for (const child of node.content) collect(child, blockIndex)
@@ -38,15 +45,21 @@ export function normalizeZoteroFieldParts(doc: PmNode): PmNode {
     }
     const leafIndex = leafCounts[blockIndex]++
     if (node.text === undefined) return
-    const markIndex = (node.marks ?? []).findIndex(
-      (m) => m.type === 'instrField' && RUN_GROUP_FIELD_RE.test(String(m.attrs?.instr ?? '')),
-    )
+    texts++
+    const markIndex = (node.marks ?? []).findIndex((m) => m.type === 'instrField')
     if (markIndex < 0) return
     const attrs = node.marks![markIndex].attrs ?? {}
     const id = Number(attrs.fieldId)
+    if (attrs.fieldPart === 'open') {
+      if (opened.has(id)) inside.add(node)
+      opened.add(id)
+      return
+    }
+    if (!RUN_GROUP_FIELD_RE.test(String(attrs.instr ?? ''))) return
     refs.push({
       blockIndex,
       leafIndex,
+      textIndex: texts,
       node,
       markIndex,
       instr: String(attrs.instr ?? ''),
@@ -57,9 +70,10 @@ export function normalizeZoteroFieldParts(doc: PmNode): PmNode {
   }
   blocks.forEach((block, index) => {
     leafCounts[index] = 0
+    textsBefore[index] = texts
     collect(block, index)
   })
-  if (refs.length === 0) return doc
+  if (refs.length === 0 && inside.size === 0) return doc
 
   let nextId = Math.max(0, ...refs.map((ref) => ref.fieldId ?? 0)) + 1
   // runs that lost their id (clipboard round trip) rejoin as one field while they
@@ -93,12 +107,7 @@ export function normalizeZoteroFieldParts(doc: PmNode): PmNode {
     lostId.add(ref)
   }
   const groups = new Map<number, ZoteroTextRef[]>()
-  const idsInBlock = new Map<number, Set<number>>()
-  for (const ref of refs) {
-    const id = ref.fieldId!
-    groups.set(id, [...(groups.get(id) ?? []), ref])
-    idsInBlock.set(ref.blockIndex, new Set([...(idsInBlock.get(ref.blockIndex) ?? []), id]))
-  }
+  for (const ref of refs) groups.set(ref.fieldId!, [...(groups.get(ref.fieldId!) ?? []), ref])
   const isParagraphBlock = (index: number) => {
     const type = blocks[index]?.type
     return type === 'docParagraph' || type === 'docHeading' || type === 'docListItem'
@@ -109,11 +118,13 @@ export function normalizeZoteroFieldParts(doc: PmNode): PmNode {
     for (let i = 1; i < members.length; i++) {
       const prev = members[i - 1]
       const cur = members[i]
-      let split = false
-      for (let b = prev.blockIndex + 1; b < cur.blockIndex && !split; b++) {
-        const others = idsInBlock.get(b)
-        split = !isParagraphBlock(b) || (others !== undefined && [...others].some((o) => o !== id))
-      }
+      // the break between two pieces is inside the field, and so is what is typed at it
+      let split =
+        cur.blockIndex === prev.blockIndex
+          ? cur.textIndex !== prev.textIndex + 1
+          : textsBefore[cur.blockIndex] !== textsBefore[prev.blockIndex + 1]
+      for (let b = prev.blockIndex + 1; b < cur.blockIndex && !split; b++)
+        split = !isParagraphBlock(b)
       if (split) segments.push([cur])
       else segments[segments.length - 1].push(cur)
     }
@@ -134,9 +145,11 @@ export function normalizeZoteroFieldParts(doc: PmNode): PmNode {
       })
     })
   }
-  if (desired.size === 0) return doc
+  if (desired.size === 0 && inside.size === 0) return doc
 
   const rebuild = (node: PmNode): PmNode => {
+    if (inside.has(node))
+      return { ...node, marks: node.marks!.filter((mark) => mark.attrs?.fieldPart !== 'open') }
     const want = desired.get(node)
     if (want) {
       const marks = node.marks!.map((mark, i) =>

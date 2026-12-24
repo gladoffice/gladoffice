@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { saveDocx, type ParsedDocFull, type SaveOptions } from '@gladoffice/docx-engine'
 import type { PmNode, SavePlan } from '@gladoffice/docs-core/editor/convert'
+import type { HeldFields } from '@gladoffice/docs-core/editor/convert/field-check'
 import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import type { OpenedFontEmbedding } from './font-embed-save'
 import { savePass } from './model3d-open'
@@ -10,7 +11,7 @@ export interface DocxBuildInput {
   options: SaveOptions
   pmJson: PmNode
   /** the fields the document holds (field-check.ts) */
-  heldFields: string[]
+  heldFields: HeldFields
   chartPatches: SavePlan['chartPatches']
   docInfo?: DocInfo | null
   recovery?: boolean
@@ -55,7 +56,7 @@ export async function runDocxBuild(request: DocxBuildRequest): Promise<Uint8Arra
     }
   }
   const bytes = await saveDocx(request.parsed, request.saveBlocks, { ...options, paraIds: true })
-  // a field the editor does not model, lost, refuses the save; never the recovery copy, which
+  // a field the document holds, lost, refuses the save; never the recovery copy, which
   // keeps the unsaved edits (docs-source-roundtrip.md, Every field written once)
   if (!request.recovery) {
     const { checkFields } = await import('@gladoffice/docs-core/editor/convert/field-check')

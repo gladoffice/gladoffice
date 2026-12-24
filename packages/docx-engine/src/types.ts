@@ -404,7 +404,8 @@ export interface Run {
   /** Logical Zotero field shared by all cached-result runs, including runs in adjacent paragraphs. */
   zoteroFieldId?: number
   /** Position of this run inside a Zotero field that may span several paragraphs. */
-  zoteroFieldPart?: 'single' | 'begin' | 'inside' | 'end'
+  // open: any field whose end is a mark of its own in a later paragraph (linkEnd)
+  zoteroFieldPart?: 'single' | 'begin' | 'inside' | 'end' | 'open'
   /** Original field-begin run XML (w:fldChar + w:ffData), written back verbatim so form-field
    * definitions survive; when set, the run text is a synthesized glyph (☐/☒), not a cached result */
   fldBeginXml?: string

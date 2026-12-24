@@ -2,9 +2,7 @@
 // The markup of an original paragraph that no run of the model holds, for a rewrite of it
 // (docs/spec/docs-source-roundtrip.md, Writer hygiene).
 import { xmlSegments } from '../generate'
-import { convertibleHyperlink, SIMPLE_INLINE_FIELD_RE } from '../parse-props'
 import { decodeEntities } from '../parse-xml-text'
-import { PLUGIN_CITATION_FIELD_RE } from './citation-fields'
 
 const TEXTBOX_RE = /<w:txbxContent\b[\s\S]*?<\/w:txbxContent>/g
 // a reference is a run of its own: only its properties beside it, never past its run's end
@@ -12,19 +10,10 @@ export const COMMENT_MARKER_RE =
   /<w:commentRange(Start|End)\b[^>]*?(?:\/>|>\s*<\/w:commentRange(?:Start|End)>)|<w:r\b[^>]*>\s*(?:<w:rPr\b[^>]*\/>|<w:rPr\b[^>]*>(?:(?!<\/w:r>)[\s\S])*?<\/w:rPr>)?\s*<w:comment(Reference)\b[^>]*\/>\s*<\/w:r>/g
 const FIELD_TOKEN_RE =
   /<w:(?:fldChar\b[^>]*?\bw:fldCharType=["'](begin|separate|end)["']|(?:instrText|delInstrText)\b)[^>]*>/g
-// what the reader turns into a run or a link whatever its result (extractRuns)
-const MODELED_FIELD_RE = /^\s*(?:XE|TA|TC|REF|MERGEFIELD|STYLEREF|FORMCHECKBOX|FORMDROPDOWN|EQ)\b/i
 const BOOKMARK_RE = /<w:bookmark(Start|End)\b[^>]*\/>/g
 const idOf = (xml: string) => /\bw:id=(["'])(.*?)\1/.exec(xml)?.[2] ?? ''
 const nameOf = (xml: string) => decodeEntities(/\bw:name=(["'])(.*?)\1/.exec(xml)?.[2] ?? '')
 const commentKey = (m: RegExpMatchArray) => `${m[1] ?? m[2]}:${idOf(m[0])}`
-
-/** whether the reader turns a field with instruction `instr` into something of its own */
-export const modeledField = (instr: string) =>
-  MODELED_FIELD_RE.test(instr) ||
-  convertibleHyperlink(instr) !== null ||
-  SIMPLE_INLINE_FIELD_RE.test(instr) ||
-  PLUGIN_CITATION_FIELD_RE.test(instr)
 
 /** the runs of a field begun in an earlier paragraph, which hold no text of this one: its code
  * and separate, and its end */
