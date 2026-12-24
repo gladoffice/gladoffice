@@ -1178,7 +1178,9 @@ text model of Design, Website & App and Slides (PPTX text runs map onto it).
   - With part of the text selected, the text toolbar (font, size, colour, bold, italic,
     underline, strikethrough, letter spacing, uppercase) and Ctrl/Cmd+B/I/U style only the selection,
     and the toolbar shows the selection's common style. Without a selection (or outside
-    editing) they style the whole box and clear that property's run overrides.
+    editing) they style the whole box and clear that property's run overrides; the keys do so
+    for every selected text box. Acceptance (`shortcuts-keys.test.ts`): `Ctrl+B, Ctrl+I and
+Ctrl+U style the selected text boxes, and one undo takes a key back`.
     "Clear formatting" removes every run override.
   - Ctrl/⌘+K in the box opens the Link popover for the selected text, as the text's
     context menu shows.
