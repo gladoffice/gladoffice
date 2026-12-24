@@ -5191,8 +5191,9 @@ fully transparent pixels` (`apps/pdf/tests/engine/convert.test.ts`).
     animated AVIF's frames (it opens as a still), more than 8 bits a channel, CMYK colours,
     the EXIF and XMP of an AVIF, the EXIF of a TIFF, a motion photo's video, and a PSD's smart
     objects, layer effects we do not draw, blend modes we do not have, clipping and vector
-    masks, adjustment and fill layers we do not have, guides, alpha channels, saved paths and
-    layer comps. The Image tab names them in its notice as the file
+    masks, Fill opacity, Blend If, a mask's density and feather, what a layer shows outside the
+    picture (not a shape layer's, whose outline is kept whole), adjustment and fill layers we do
+    not have, guides, alpha channels, saved paths and layer comps. The Image tab names them in its notice as the file
     opens, and its first Save asks where to save (`onSaveAsFirst`, as for a picture scaled
     down), so the original stays as it is until the user chooses to replace it. A linked tab
     says it and saves back into its host. The command line warns (`content_not_kept`, and
@@ -5201,7 +5202,8 @@ fully transparent pixels` (`apps/pdf/tests/engine/convert.test.ts`).
     picture inserted into another.
   - Acceptance (`tests/losses.test.ts`): `a multi-page TIFF, an animated AVIF, 16 bits and
 AVIF metadata are named`, `a motion photo and an HDR gain map are named`, `a TIFF's reduced copy is no page`, `a PSD names what it loses, and
-our own PSD nothing`, `a wide-gamut profile is named, sRGB is not`; (`tests/carry.test.ts`):
+our own PSD nothing`, `a PSD names Fill opacity, Blend If, mask density and feather, and
+parts outside`, `a wide-gamut profile is named, sRGB is not`; (`tests/carry.test.ts`):
     `EXIF and XMP go into JPEG, WebP and PNG upright and without thumbnails`, `a TIFF keeps
 its text tags, XMP and RGB profile`, `a PSD keeps its RGB profile`, `a profile the browser
 already applied is not written`, `a PSD keeps its resolution, XMP, EXIF and IPTC beside the

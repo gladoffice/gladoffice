@@ -520,5 +520,13 @@ describe('audio files the browser decodes', () => {
     expect(m.code, m.stdout).toBe(0)
     expect(m.json().detail).toMatchObject({ format: 'mp3', sample_rate: 44100 })
     expect(m.json().summary).toContain('audio read')
+    // an AAC of 24 kHz or less: its header's rate may be half of what an HE-AAC plays at
+    const aac = join(dir, 'info.aac')
+    const frame = [0xff, 0xf1, 0x58, 0x40, 0x01, 0x1f, 0xfc, 0]
+    writeFileSync(aac, Uint8Array.from([1, 2, 3, 4].flatMap(() => frame)))
+    const a = (await cli(['info', aac], dir)).json()
+    expect(a.detail).toMatchObject({ codec: 'AAC', core_sample_rate: 24000 })
+    expect(a.detail).not.toHaveProperty('sample_rate')
+    expect(a.summary).toContain('24000 Hz (48000 Hz if HE-AAC)')
   })
 })

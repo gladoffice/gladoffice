@@ -2,6 +2,7 @@
 // The desktop app's native MP3 encoder (docs/spec/native-compute.md, MP3 encoding): its call,
 // and the WebAssembly's file it must equal byte for byte (apps/desktop/native/core/src/
 // native/mp3.rs reads the same fixture). UPDATE_FIXTURES=1 rewrites it after a change of the encoder.
+import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 import { NATIVE_MP3_FRAMES, encodeAudio, nativeMp3 } from '../src/encoders/encode'
@@ -33,6 +34,15 @@ describe('native MP3', () => {
     const encoded = await encodeMp3({ left: tone(22050)[0], sampleRate: 22050 }, wasm, 64)
     if (process.env.UPDATE_FIXTURES) writeFileSync(file, encoded)
     expect(Buffer.from(encoded).equals(readFileSync(file))).toBe(true)
+  })
+
+  it('a sound of more than one piece is the file the encoder made of it in one block', async () => {
+    const [left, right] = tone(300_000)
+    const file = await encodeMp3({ left, right, sampleRate: 44100 }, wasm, 128)
+    // the SHA-256 of the 2026-12-22 encoder's file, which took all samples at once
+    expect(createHash('sha256').update(file).digest('hex')).toBe(
+      '7170b82f09fef198f154ff050f0aacea06fa64a451aaf769de07b998cd4b0226',
+    )
   })
 
   it('the call carries the stereo samples interleaved, the rate and the bitrate', async () => {
@@ -68,22 +78,38 @@ describe('native MP3', () => {
     expect(NATIVE_MP3_FRAMES * 8).toBe(1 << 30)
   })
 
-  it('the WebAssembly encoder takes the samples over, and a sound past its memory says so', async () => {
-    // area review 2026-12-17: two copies of the samples, then "unreachable" past about 90 min
-    const freed: number[] = []
-    const codec = (encode: () => number) => ({
-      memory: new WebAssembly.Memory({ initial: 1 }),
-      alloc_pcm: () => 64,
-      free_pcm: (ptr: number) => freed.push(ptr),
-      encode_mp3: encode,
+  it('the WebAssembly encoder takes a long sound in pieces, and a sound past its memory says so', async () => {
+    // one block of more than 2 GiB (93 minutes of 48 kHz stereo) cannot be allocated in it
+    const memory = new WebAssembly.Memory({ initial: 40 })
+    const blocks: number[] = []
+    const heard: number[] = []
+    const codec = (finish: () => number) => ({
+      memory,
+      alloc_pcm: (samples: number) => (blocks.push(samples), 64),
+      open_mp3: () => 8,
+      push_mp3: (_: number, ptr: number, samples: number) => {
+        for (const v of new Float32Array(memory.buffer, ptr, samples)) heard.push(v)
+        return 1
+      },
+      finish_mp3: finish,
       mp3_ptr: () => 0,
       mp3_len: () => 4,
-      free_mp3: () => {},
     })
     const instantiate = vi.spyOn(WebAssembly, 'instantiate')
-    instantiate.mockResolvedValueOnce({ instance: { exports: codec(() => 8) } } as never)
-    await encodeMp3({ left: tone(4)[0], right: tone(4)[1], sampleRate: 44100 }, wasm)
-    expect(freed).toEqual([])
+    const [left, right] = tone(600_000)
+    for (const buffer of [
+      { left, right, sampleRate: 44100 },
+      { left, sampleRate: 44100 },
+    ]) {
+      heard.length = 0
+      instantiate.mockResolvedValueOnce({ instance: { exports: codec(() => 8) } } as never)
+      await encodeMp3(buffer, wasm)
+      const sent = 'right' in buffer ? 2 : 1
+      expect(heard.length).toBe(600_000 * sent)
+      const wrong = heard.findIndex((v, i) => v !== (i % sent ? right : left)[Math.floor(i / sent)])
+      expect(wrong).toBe(-1)
+    }
+    expect(Math.max(...blocks)).toBeLessThan(600_000)
     instantiate.mockResolvedValueOnce({
       instance: {
         exports: codec(() => {
@@ -91,10 +117,7 @@ describe('native MP3', () => {
         }),
       },
     } as never)
-    await expect(
-      encodeMp3({ left: tone(4)[0], right: tone(4)[1], sampleRate: 44100 }, wasm),
-    ).rejects.toThrow(MP3_TOO_LONG)
-    expect(freed).toEqual([])
+    await expect(encodeMp3({ left, right, sampleRate: 44100 }, wasm)).rejects.toThrow(MP3_TOO_LONG)
     instantiate.mockRestore()
   })
 })
