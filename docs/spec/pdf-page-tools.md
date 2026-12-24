@@ -155,6 +155,10 @@ added files are served by one rewrite of the output.
 - `PDF merge into a protected PDF leaves no field pointing at an unrelated object`
 - `a form added to a signed PDF shows its own answers, as fixed text`
 - `combining many PDFs with annotations rewrites the output once`
+  Replace keeps the way to the page: bookmarks and links that opened a replaced page open the one in
+  its place, the last of the new ones where there are fewer.
+
+- `bookmarks and links to a replaced page open the page in its place`
 - `a page that replaces one of a smaller form keeps its fields`
 - `replacing every page of a form leaves none of the old answers`
 

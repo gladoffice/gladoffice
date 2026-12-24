@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { readBookmarks, writeBookmarks } from '@/engine/pdfium/bookmarks';
-import { readLinks } from '@/engine/pdfium/links';
+import { addLink, readLinks } from '@/engine/pdfium/links';
 import { notCopied } from '@/engine/pdfium/not-copied';
 import {
   chunkRanges,
@@ -83,6 +83,27 @@ describe('page operations', () => {
     expect(widths(ex)).toEqual([842, 200]);
     ex.dispose();
     doc.dispose();
+  });
+
+  it('bookmarks and links to a replaced page open the page in its place', async () => {
+    const doc = await PdfDocument.open(await distinctPages(5));
+    const leaf = (title: string, pageIndex: number) => ({ title, pageIndex, y: 400, children: [] });
+    writeBookmarks(doc, [{ ...leaf('One', 0), children: [leaf('Two', 1)] }, leaf('Four', 3)]);
+    const rect = { left: 10, bottom: 10, right: 50, top: 50 };
+    for (const pageIndex of [0, 1, 2, 3, 4]) addLink(doc, 0, rect, { pageIndex, y: 300 });
+    addLink(doc, 4, rect, { pageIndex: 3 });
+    // two pages for the second, the third and the fourth
+    await replacePages(doc, [3, 1, 2], await distinctPages(7), [5, 6]);
+    const saved = await PdfDocument.open(doc.save());
+    doc.dispose();
+    expect(widths(saved)).toEqual([100, 600, 700, 500]);
+    expect(readBookmarks(saved)).toEqual([
+      { ...leaf('One', 0), children: [leaf('Two', 1)] },
+      leaf('Four', 2),
+    ]);
+    const targets = (page: number) => readLinks(saved, page).map((link) => link.pageIndex);
+    expect([targets(0), targets(3)]).toEqual([[0, 1, 2, 2, 3], [2]]);
+    saved.dispose();
   });
 
   it('extracted pages keep their bookmarks, under the titles above them', async () => {

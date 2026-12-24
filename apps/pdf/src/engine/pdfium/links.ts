@@ -123,19 +123,38 @@ function openPage(doc: PdfDocument, annot: number, pageIndex: number, y?: number
     throw new PdfError('INTERNAL', 'Cannot set link destination');
 }
 
+/** The place in its document that `annot` opens: 0 for a link without one, null for no link. */
+function destOf({ m, handle }: PdfDocument, annot: number): number | null {
+  const link = m.FPDFAnnot_GetSubtype(annot) === FPDF_ANNOT_LINK && m.FPDFAnnot_GetLink(annot);
+  if (!link) return null;
+  const action = m.FPDFLink_GetAction(link);
+  const goes = action && m.FPDFAction_GetType(action) === PDFACTION_GOTO;
+  return m.FPDFLink_GetDest(handle, link) || (goes && m.FPDFAction_GetDest(handle, action)) || 0;
+}
+
+/** Every link to a page that `moved` names opens the page it gives. */
+export function moveLinks(doc: PdfDocument, moved: ReadonlyMap<number, number>): void {
+  const m = doc.m;
+  for (let page = 0; page < doc.pageCount; page++)
+    for (let i = m.EPDFPage_GetAnnotCountRaw(doc.handle, page) - 1; i >= 0; i--) {
+      const annot = m.EPDFPage_GetAnnotRaw(doc.handle, page, i);
+      if (!annot) continue;
+      const dest = destOf(doc, annot);
+      if (dest) {
+        const { pageIndex, y } = readDest(doc, dest);
+        const to = moved.get(pageIndex!);
+        if (to !== undefined) openPage(doc, annot, to, y);
+      }
+      m.FPDFPage_CloseAnnot(annot);
+    }
+}
+
 /**
  * PDFium's import leaves a link to a page that comes later in the list without a target, and one
  * to a named place: the copies of `list` in `doc`, from page `at` on, get them back.
  */
 export function mendLinks(doc: PdfDocument, src: PdfDocument, list: number[], at: number): void {
   const m = doc.m;
-  const destOf = ({ handle }: PdfDocument, annot: number) => {
-    const link = m.FPDFAnnot_GetSubtype(annot) === FPDF_ANNOT_LINK && m.FPDFAnnot_GetLink(annot);
-    if (!link) return null;
-    const action = m.FPDFLink_GetAction(link);
-    const goes = action && m.FPDFAction_GetType(action) === PDFACTION_GOTO;
-    return m.FPDFLink_GetDest(handle, link) || (goes && m.FPDFAction_GetDest(handle, action)) || 0;
-  };
   list.forEach((page, k) => {
     for (let i = m.EPDFPage_GetAnnotCountRaw(src.handle, page) - 1; i >= 0; i--) {
       const from = m.EPDFPage_GetAnnotRaw(src.handle, page, i);
