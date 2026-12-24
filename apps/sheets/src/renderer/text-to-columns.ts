@@ -4,7 +4,8 @@
  * column past the split fields (clearing it) and reads its own row index as an
  * absolute row, so a selection below row 1 is not split at all. This is that command
  * corrected: each row writes exactly the fields it splits into, a blank row writes
- * nothing, and the change is one undo step.
+ * nothing, and the change is one undo step. A field is read as if it were typed: by the
+ * Region (region-typing.ts).
  */
 import {
   CommandType,
@@ -28,6 +29,7 @@ import {
   splitRangeText,
   type SplitDelimiterEnum,
 } from '@univerjs/sheets'
+import { regionTypedCell } from './region-typing'
 
 export const SPLIT_TEXT_TO_COLUMNS_ID = 'gladoffice.command.split-text-to-columns'
 
@@ -38,6 +40,7 @@ export interface SplitTextToColumnsParams {
   delimiter?: SplitDelimiterEnum
   customDelimiter?: string
   treatMultipleDelimitersAsOne?: boolean
+  date1904?: boolean
 }
 
 const splitTextToColumnsCommand: ICommand<SplitTextToColumnsParams> = {
@@ -86,9 +89,11 @@ const splitTextToColumnsCommand: ICommand<SplitTextToColumnsParams> = {
       // a blank cell, or text without the delimiter, stays as it is
       if (!fields || fields.length < 2) return
       const row = range.startRow + offset
-      fields.forEach((field, i) =>
-        cells.setValue(row, column + i, { v: field || null, p: null, f: null, si: null }),
-      )
+      fields.forEach((field, i) => {
+        const pattern = worksheet.getComposedCellStyle(row, column + i)?.n?.pattern
+        const read = regionTypedCell({ v: field || null }, pattern, params.date1904 === true)
+        cells.setValue(row, column + i, { ...read, p: null, f: null, si: null })
+      })
     })
     const values = { unitId, subUnitId, cellValue: cells.getMatrix() }
     redo.push({ id: SetRangeValuesMutation.id, params: values })

@@ -204,7 +204,8 @@ answer "not available headless … use the GladOffice app".
   algorithm (`dedupeRows`) runs on the CLI's snapshot.
 - **textToColumns** `{sheetId, range (one column), delimiter, custom?, treatConsecutiveAsOne?}`
   runs the ribbon's corrected split command (`text-to-columns.ts`) addressed to the op's sheet;
-  fields overwrite the cells to the right. **insertCells** / **deleteCells**
+  fields overwrite the cells to the right and are read by the Region, as if typed.
+  **insertCells** / **deleteCells**
   `{sheetId, range, shift}` run Univer's range-shift commands as Home › Insert/Delete Cells
   does (the op's sheet becomes active first; they journal as a move-range, like a drag-move). All three carry the
   App's command gates (the full load with live formulas; range shifts refuse pivot sheets), and

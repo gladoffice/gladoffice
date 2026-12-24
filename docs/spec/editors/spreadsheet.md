@@ -705,10 +705,14 @@ last column (XFD) are LET names, not a column range`.
   - a paste from outside, plain text or HTML (`region-paste.ts`). Outside en-US the number
     formats that Excel's HTML names are not used, as Univer would read their text as en-US. A
     cell formatted as Text keeps the text, Paste Values keeps the cell's own format, and one
-    Undo restores everything. Cells copied inside GladOffice keep their values and types.
+    Undo restores everything. Cells copied inside GladOffice keep their values and types;
+  - the fields of Text to Columns, on the ribbon and in the agent's op;
+  - a text that Find and Replace leaves, in loaded and unloaded cells; a number stays a
+    number.
 
   Acceptance: `a column pasted in Germany is read as Germany writes it`, `cells copied inside
-GladOffice keep their values` (`apps/sheets/tests/region-paste.test.ts`).
+GladOffice keep their values` (`apps/sheets/tests/region-paste.test.ts`), `reads each field
+by the Region` (`text-to-columns.test.ts`), `an unloaded cell is read by the Region` (`lazy-find.test.ts`).
 
   CSV (the engine's `open_csv`, the app and `convert` alike; not in en-US): the delimiter is
   found by the CSV delimiter rule below. Each field, quoted or not (a comma CSV quotes
@@ -2397,10 +2401,10 @@ paints the next selection` (E2E).
     in the status bar. Tests: `Find opens on the first request, before its code has
 loaded`, `Find opens at once after the sheet opens`, `Sheets first open excludes Find and
 Replace`;
-  - the Region's reading of a paste from outside (`region-paste.ts`),
+  - the Region's reading of a paste from outside (`region-paste.ts`) and Text to Columns,
     fetched while idle after the opening. A paste made before that waits for it; if it cannot
     load, the status bar says so and nothing is pasted, as the numbers would be read wrongly.
-    Test: `Sheets first open excludes the reader of a paste`;
+    Test: `Sheets first open excludes the reader of a paste and Text to Columns`;
   - the EMF and WMF picture converter, when a workbook or page header holds such a
     picture;
   - the workbook visuals (`WorkbookVisuals.tsx`: charts, pictures, shapes, text boxes,

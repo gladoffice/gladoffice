@@ -2,6 +2,7 @@
 // docs/spec/editors/spreadsheet.md, Region formats, Typed values and CSV files
 import { expect, test, type Page } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'
+import { ribbonControl } from './sheets-nightly-helpers'
 
 type SheetsWindow = Window & {
   __gladofficeDebug?: {
@@ -106,4 +107,29 @@ test('text pasted in Germany is read as Germany writes it', async ({ page }) => 
   await paste('1.234', '<table><tr><td><b>1.234</b></td><td>192.168.1.1</td></tr></table>')
   await expect.poll(() => read('C1')).toEqual([1234, '1.234'])
   await expect.poll(() => read('D1')).toEqual(['192.168.1.1', '192.168.1.1'])
+})
+
+test('Text to Columns in Germany reads the fields as Germany writes them', async ({ page }) => {
+  const { frame, read, select, paste } = await newSheet(page, 'DE')
+  await select('A1')
+  await paste('1.234;5,50 €')
+  await expect.poll(async () => (await read('A1'))?.[0]).toBe('1.234;5,50 €')
+  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'Data', exact: true }).click()
+  await (await ribbonControl(frame, 'ribbon.menu:appTextToColumns')).click()
+  await frame.getByRole('option', { name: 'Split by Semicolon' }).click()
+  await expect.poll(() => read('A1')).toEqual([1234, '1.234'])
+  await expect.poll(() => read('B1')).toEqual([5.5, '5,50 €'])
+})
+
+test('Replace in Germany leaves the number the cell shows', async ({ page }) => {
+  const { frame, read, select, paste } = await newSheet(page, 'DE')
+  await select('A1')
+  await paste('1.234 EUR')
+  await expect.poll(async () => (await read('A1'))?.[0]).toBe('1.234 EUR')
+  await (await ribbonControl(frame, 'ribbon.replace')).click()
+  await frame.locator('[data-command="find.query"]').fill('EUR')
+  const replaceAll = frame.getByRole('button', { name: 'Replace All', exact: true })
+  await expect(replaceAll).toBeEnabled()
+  await replaceAll.click()
+  await expect.poll(() => read('A1')).toEqual([1234, '1.234'])
 })
