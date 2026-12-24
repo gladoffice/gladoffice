@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// What other parts say of a cell is written again from the cell (docs/spec/editors/spreadsheet.md,
-// Copies of cells): one test for each row of its table.
+// What other parts say of a changed cell is written again where that is certain and goes where not
+// (docs/spec/editors/spreadsheet.md, Copies of cells): one test for each row of its table.
 import { describe, expect, it } from 'vitest'
 import { createBufferEntrySource } from '../src/gateway/xlsx-gateway'
 import {
@@ -22,6 +22,7 @@ import {
 const CHART = 'xl/charts/chart1.xml'
 const SHEET = 'xl/worksheets/sheet1.xml'
 const TABLE = 'xl/tables/table1.xml'
+const WORDS = ['TKcellplainKT', 'TKcelloverKT', 'TKcellreplKT'] as const
 const partOf = async (bytes: Buffer, part: string) => (await partsOf(bytes)).get(part)!
 const after = async (bytes: Buffer, save: Save, part: string) =>
   partOf(await saved(bytes, save), part)
@@ -52,10 +53,7 @@ const charted = (cat = 'Main!$A$2:$A$4', val = 'Main!$B$2:$B$4', bytes = MARKED)
   changed(bytes, (parts) => {
     const xml = parts
       .get(CHART)!
-      .replace(
-        /<c:f>Main!\$A[\s\S]*?<\/c:strCache>/,
-        () => `<c:f>${cat}</c:f>${texts('TKcellplainKT', 'TKcelloverKT', 'TKcellreplKT')}`,
-      )
+      .replace(/<c:f>Main!\$A[\s\S]*?<\/c:strCache>/, () => `<c:f>${cat}</c:f>${texts(...WORDS)}`)
       .replace(/<c:f>Main!\$B[\s\S]*?<\/c:numCache>/, () => `<c:f>${val}</c:f>${numbers(3, 4, 5)}`)
     parts.set(CHART, xml)
   })
@@ -69,29 +67,64 @@ describe('chart caches', () => {
     })
   })
 
-  it('text among numbers counts as 0, a number among texts waits for its format', async () => {
+  it('text among numbers and a number among texts take the cache out', async () => {
     const edits = [cell('Main', 1, 1, 'text'), cell('Main', 1, 0, 45000 as never)]
-    expect(cachesOf(await after(await charted(), { edits }, CHART))).toMatchObject({
-      'Main!$A$2:$A$4': [3, '1 TKcelloverKT', '2 TKcellreplKT'],
-      'Main!$B$2:$B$4': [3, '0 0', '1 4', '2 5'],
+    const xml = await after(await charted(), { edits }, CHART)
+    expect(Object.keys(cachesOf(xml))).toEqual(['Main!$C$1'])
+    expect(xml).toContain('<c:f>Main!$A$2:$A$4</c:f></c:strRef>')
+    expect(xml).toContain('<c:f>Main!$B$2:$B$4</c:f></c:numRef>')
+  })
+
+  it('rows removed inside or over a range, or inserted into it, take the cache out', async () => {
+    const bytes = await charted()
+    for (const [save, ref] of [
+      [rows('remove-rows', 2, 1), 'Main!$A$2:$A$3'],
+      [rows('insert-rows', 2, 1), 'Main!$A$2:$A$5'],
+      [rows('remove-rows', 1, 3), 'Main!#REF!'],
+    ] as const) {
+      const xml = await after(bytes, save, CHART)
+      expect(xml).toContain(`<c:f>${ref}</c:f></c:strRef>`)
+      expect(xml).not.toContain('TKcell')
+    }
+    const above = await after(bytes, rows('remove-rows', 0, 1), CHART)
+    expect(cachesOf(above)).toMatchObject({
+      'Main!$A$1:$A$3': [3, '0 TKcellplainKT', '1 TKcelloverKT', '2 TKcellreplKT'],
     })
   })
 
-  it('rows removed inside, over and above a range, and inserted into it', async () => {
-    const bytes = await charted()
-    expect(cachesOf(await after(bytes, rows('remove-rows', 2, 1), CHART))).toMatchObject({
-      'Main!$A$2:$A$3': [2, '0 TKcellplainKT', '1 TKcellreplKT'],
-      'Main!$B$2:$B$3': [2, '0 3', '1 5'],
-    })
-    expect(cachesOf(await after(bytes, rows('insert-rows', 2, 1), CHART))).toMatchObject({
-      'Main!$A$2:$A$5': [4, '0 TKcellplainKT', '2 TKcelloverKT', '3 TKcellreplKT'],
-    })
-    expect(cachesOf(await after(bytes, rows('remove-rows', 0, 1), CHART))).toMatchObject({
-      'Main!$A$1:$A$3': [3, '0 TKcellplainKT', '1 TKcelloverKT', '2 TKcellreplKT'],
-    })
-    const none = await after(bytes, rows('remove-rows', 1, 3), CHART)
-    expect(none).toContain('#REF!')
-    expect(none).not.toContain('TKcell')
+  // Excel leaves the cells of hidden rows out of the points and of their count
+  const filtered = async () => {
+    const two = await withText(await charted(), CHART, texts(...WORDS), texts(WORDS[0], WORDS[2]))
+    return withText(two, CHART, numbers(3, 4, 5), numbers(3, 5))
+  }
+  it.each<[string, Save, string]>([
+    ['cleared', { edits: [clear(3)] }, 'TKcellreplKT'],
+    ['typed over', { edits: [cell('Main', 3, 0, 'new')] }, 'TKcellreplKT'],
+    ['a number typed over', { edits: [cell('Main', 3, 1, 777 as never)] }, '<c:v>5<'],
+    ['deleted with its row', rows('remove-rows', 3, 1), 'TKcellreplKT'],
+  ])('a cache without the hidden rows, its last cell %s: it goes', async (_name, save, old) => {
+    const xml = await after(await filtered(), save, CHART)
+    expect(xml).not.toContain(old)
+    expect(xml).not.toContain('777')
+  })
+
+  it('a cache without the hidden rows stays until one of its cells changes', async () => {
+    const bytes = await filtered()
+    const chart = await partOf(bytes, CHART)
+    expect(await after(bytes, { edits: [cell('Main', 20, 0, 'x')] }, CHART)).toBe(chart)
+  })
+
+  it('the points of a hidden series whose place did not move with the rows go', async () => {
+    const hidden = `<c:extLst><c:ext uri="u" xmlns:c15="x"><c15:filteredBarSeries><c15:ser><c:cat><c:strRef><c:extLst><c:ext uri="u"><c15:formulaRef><c15:sqref>Main!$A$2:$A$4</c15:sqref></c15:formulaRef></c:ext></c:extLst>${texts(...WORDS)}</c:strRef></c:cat></c15:ser></c15:filteredBarSeries></c:ext></c:extLst>`
+    const bytes = await withText(MARKED, CHART, '</c:barChart>', `${hidden}</c:barChart>`)
+    const series = async (save: Save) =>
+      /<c15:ser>[\s\S]*<\/c15:ser>/.exec(await after(bytes, save, CHART))![0]
+    const inserted = await series(rows('insert-rows', 1, 1))
+    // where the reference moved along, its cells are the same and the points stay
+    if (inserted.includes('$A$2:$A$4<')) expect(inserted).not.toContain('TKcell')
+    expect(await series(rows('remove-rows', 2, 1))).not.toContain('TKcell')
+    expect(await series({ edits: [clear(2)] })).toContain('TKcellreplKT')
+    expect(await series({ edits: [clear(2)] })).not.toContain('TKcelloverKT')
   })
 
   it.each(['[1]Data!$A$2:$A$4', 'Main!#REF!', '[1]!Names', 'Main!Grown'])(
@@ -112,7 +145,8 @@ describe('chart caches', () => {
     ['Main!Labels', [3, '0 3', '2 5']],
     ['[0]!Labels', [3, '0 3', '2 5']],
     ['Main!Local', [3, '0 3', '2 5']],
-    ['(Main!$B$2,Main!$B$3:$B$4)', [3, '0 3', '2 5']],
+    // the points of several areas follow one another: which cell is which is not certain
+    ['(Main!$B$2,Main!$B$3:$B$4)', undefined],
     ["'Main'!$B$2:$B$4", [3, '0 3', '2 5']],
   ] as const)('the copy of a cell behind %s goes with it', async (ref, left) => {
     const bytes = await withText(
@@ -125,19 +159,19 @@ describe('chart caches', () => {
     expect(caches[ref]).toEqual(left)
   })
 
-  it('a whole column grows with a new cell and loses a cleared one', async () => {
-    const edits = [clear(1, 4), cell('Main', 7, 4, 'new')]
+  it('the cache of a whole column goes with a cell of it, and stays with any other', async () => {
     const bytes = await withText(
       await charted(),
       CHART,
       /<c:f>Main!\$A[\s\S]*?<\/c:strCache>/,
       `<c:f>Main!$E:$E</c:f><c:strCache><c:ptCount val="5"/><c:pt idx="4"><c:v>TKcellcolKT</c:v></c:pt></c:strCache>`,
     )
-    expect(cachesOf(await after(bytes, { edits }, CHART))['Main!$E:$E']).toEqual([
-      8,
-      '4 TKcellcolKT',
-      '7 new',
-    ])
+    const chart = await partOf(bytes, CHART)
+    expect(await after(bytes, { edits: [cell('Main', 7, 5, 'x')] }, CHART)).toBe(chart)
+    for (const edit of [clear(4, 4), cell('Main', 7, 4, 'new')])
+      expect(await after(bytes, { edits: [edit] }, CHART)).toContain(
+        '<c:f>Main!$E:$E</c:f></c:strRef>',
+      )
   })
 
   it('a formula’s result stays until its cell changes', async () => {
@@ -208,44 +242,44 @@ describe('chart caches', () => {
 
 describe('charts stay true to their cells', () => {
   it.each([1, 2, 3, 4, 5, 6, 7, 8])(
-    'seed %i: after any edits, the points are the cells of the range',
+    'seed %i: after any save a cache is its cells, or not there',
     async (seed) => {
       const next = random(seed)
       const pick = (n: number) => Math.floor(next() * n)
-      // every cell of the ranges is written once, so every point is there
-      const all = Array.from({ length: 16 }, (_, n) =>
-        cell('Main', 1 + (n >> 1), n % 2, (n % 2 ? 900 + n : `first${n}`) as never),
-      )
-      const start = await charted('Main!$A$2:$A$9', 'Main!$B$2:$B$9')
-      let bytes = await saved(start, { edits: all })
-      for (let step = 0; step < 6; step += 1) {
-        const value = [null, `t${seed}${step}`, pick(900)][pick(3)] as never
-        const save = [
-          { edits: [cell('Main', pick(11), pick(2), value)] },
-          rows('insert-rows', pick(9), 1 + pick(2)),
-          rows('remove-rows', pick(9), 1),
-        ][pick(3)]!
-        bytes = await saved(bytes, save)
-        const parts = await partsOf(bytes)
+      const start = await charted()
+      for (let step = 0; step < 8; step += 1) {
+        const value = () => [null, `t${seed}${step}`, pick(900)][pick(3)] as never
+        const edits = Array.from({ length: 1 + pick(3) }, () =>
+          cell('Main', pick(6), pick(2), value()),
+        )
+        const kind = pick(2) ? 'insert-rows' : 'remove-rows'
+        const moved = pick(3) === 0
+        const save = { edits, ...(moved ? rows(kind, pick(6), 1 + pick(2)) : {}) }
+        const parts = await partsOf(await saved(start, save))
         const strings = parts.get('xl/sharedStrings.xml')!.match(/<si>[\s\S]*?<\/si>/g)!
-        const at = (ref: string) => {
+        const at = (ref: string): [kind: string, text: string] => {
           const found = new RegExp(`<c r="${ref}"([^>]*)>([\\s\\S]*?)</c>`).exec(parts.get(SHEET)!)
-          if (found === null) return undefined
-          const text = found[1]!.includes('t="s"')
-            ? strings[Number(/<v>(\d+)/.exec(found[2]!)![1])]!.replace(/<rPh[\s\S]*?<\/rPh>/g, '')
-            : found[2]!
-          return text.replace(/<f>[^<]*<\/f>|<[^>]*>/g, '')
+          if (found === null) return ['', '']
+          const text = found[2]!.replace(/<[^>]*>/g, '')
+          if (!found[1]!.includes('t="s"')) return [found[1]!.includes('t="') ? 'A' : 'B', text]
+          const item = strings[Number(/<v>(\d+)/.exec(found[2]!)![1])]!
+          return ['A', item.replace(/<rPh[\s\S]*?<\/rPh>|<[^>]*>/g, '')]
         }
-        for (const [ref, [count, ...points]] of Object.entries(cachesOf(parts.get(CHART)!))) {
-          const [, column, first] = /\$([AB])\$(\d+)(?::|$)/.exec(ref) ?? []
-          if (column === undefined) continue
-          const wanted = Array.from({ length: count }, (_, n) => {
-            const text = at(`${column}${Number(first) + n}`)
-            const number = /^\d+$/.test(String(text))
-            if (text === undefined || (column === 'A' && number)) return ''
-            return `${n} ${column === 'B' && !number ? 0 : text}`
-          })
-          expect(points, `${ref}, step ${step}`).toEqual(wanted.filter(Boolean))
+        const xml = parts.get(CHART)!
+        const caches = cachesOf(xml)
+        for (const [, ref, column, first] of xml.matchAll(/<c:f>(Main!\$([AB])\$(\d+):[^<]*)/g)) {
+          const told = `${ref}, step ${step}, ${JSON.stringify(save)}`
+          const [count, ...points] = caches[ref!] ?? [0]
+          const cells = Array.from({ length: 3 }, (_, n) => at(`${column}${Number(first) + n}`))
+          if (count > 0)
+            expect(points, told).toEqual(
+              cells.flatMap(([, text], n) => (text ? [`${n} ${text}`] : [])),
+            )
+          else if (!moved)
+            expect(
+              cells.some(([kind]) => kind && kind !== column),
+              told,
+            ).toBe(true)
         }
       }
     },
@@ -265,11 +299,20 @@ describe('texts and attributes', () => {
     expect(await texts({ edits: [clear(20)] })).toEqual(['TKcellplainKT', ' more'])
     expect(await texts({ edits: [clear(1)] })).toEqual(['', ''])
     expect(await texts({ edits: [cell('Main', 1, 0, 'a & b')] })).toEqual(['a &amp; b', ''])
-    expect(await texts(rows('remove-rows', 1, 1))).not.toContain('TKcellplainKT')
+    expect(await texts({ edits: [cell('Main', 1, 0, 7 as never)] })).toEqual(['', ''])
+    for (const kind of ['remove-rows', 'insert-rows'] as const) {
+      const moved = { ...rows(kind, 1, 1), edits: [clear(2)] }
+      expect(await texts(moved)).not.toContain('TKcellplainKT')
+    }
   })
 
   it('a text with $&, $1 and $$ is copied as it is written', async () => {
-    const drawn = await withText(MARKED, DRAWING, '</xdr:wsDr>', `${box('$A$2')}</xdr:wsDr>`)
+    const drawn = await withText(
+      await charted(),
+      DRAWING,
+      '</xdr:wsDr>',
+      `${box('$A$2')}</xdr:wsDr>`,
+    )
     const bytes = await withText(drawn, SHEET, 'tooltip=', 'display="TKcellplainKT" tooltip=')
     const price = "$& $1 $$5 $` $' $<ref>"
     const parts = await partsOf(await saved(bytes, { edits: [cell('Main', 1, 0, price)] }))

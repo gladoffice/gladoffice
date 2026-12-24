@@ -2552,34 +2552,50 @@ that a delete moved count as unchanged after its Undo, and as changed when they 
   `sheet-deleted-content.test.ts` in the CLI (`.xlsx` and `.gladsheet`).
 
 - **Copies of cells (2026-12-24):** the format keeps copies of a cell's content outside the
-  cell. Every copy names its source, and a save that changed the source writes the copy again
-  from the cells as they are saved (`cell-copies.ts`; `cell-pictures.ts` for pictures). Texts
-  are never compared to find a copy: only its reference says whose copy it is. A reference is
-  read as ranges, unions and whole columns or rows of one sheet, and as a defined name for
-  such cells. Where it leads to another workbook, to `#REF!` or to a name only Excel can
-  compute (`OFFSET`), the copy is all there is and stays. A copy whose reference this save
-  turned into `#REF!`, by deleting its cells, goes with them. A copy the save itself has
-  written (the editor refreshes its charts) stays as written.
+  cell, and every copy names its source. One rule holds for all (`cell-copies.ts`;
+  `cell-pictures.ts` for pictures): while the cells it names hold the same before and after the
+  save, each at its place in the reference, the copy stays byte for byte. Otherwise it goes
+  whole, and the program that opens the file makes it again from the cells. It is written
+  instead only where that is certain:
+  - the save moved no row, column or cell;
+  - the reference is one range, and the copy is one list with a place for each of its cells and
+    a point for each that holds something. Excel leaves hidden rows out of a chart's list, so
+    there a point's number does not say which cell it is;
+  - every value is of the copy's kind: text among texts, numbers among numbers. A number among
+    texts would need its format, and a result that is not known yet has no value.
 
-  A cell's value is written into a copy of its own kind: text into text, a number into
-  numbers, text among numbers as 0, as Excel does. A cell that is empty, whose result is not
-  known yet, or whose number would need its format to become text leaves its place empty; Excel
-  fills it on open, and so does our reader from the cells.
+  Texts are never compared to find a copy: only its reference says whose copy it is. A reference
+  is read as ranges, unions and whole columns or rows of one sheet, and as a defined name for
+  such cells. Where it leads to another workbook, to `#REF!` or to a name only Excel can compute
+  (`OFFSET`), the copy is all there is and stays. A copy whose reference this save turned into
+  `#REF!`, by deleting its cells, goes with them, and so does one whose reference did not move
+  with its cells. A copy the save itself has written (the editor refreshes its charts) stays as
+  written.
 
-  | Copy                                                                                                                                            | Source                                 | At a save                                                                                                                                                                                              |
-  | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-  | chart values, categories, names, titles, labels from cells (`strCache`, `numCache`, `dlblRangeCache`, `dlblFieldTableCache`), hidden series too | the `f` or `sqref` before it           | written, point by point                                                                                                                                                                                |
-  | multi-level categories (`multiLvlStrCache`), the data of the newer charts (`cx:lvl`)                                                            | the `f` before it                      | taken out whole: Excel fills them                                                                                                                                                                      |
-  | title and series names of the newer charts (`cx:v`), the places of a map chart (`geoCache`)                                                     | the `f` before it, the map's data      | written; the places taken out                                                                                                                                                                          |
-  | text of a linked text box or shape, in a sheet or a chart, and of a linked form control                                                         | `textlink`, `FmlaTxbx`                 | written                                                                                                                                                                                                |
-  | `display` of a link                                                                                                                             | the link's `ref`                       | written, or taken out                                                                                                                                                                                  |
-  | a table's `totalsRowLabel`                                                                                                                      | the cell of the totals row             | written, or taken out; without a totals row it is the only copy                                                                                                                                        |
-  | a table's column name                                                                                                                           | the header cell                        | written with the formulas that name it (Table headers)                                                                                                                                                 |
-  | a picture in a cell (`richData`, or WPS `cellimages.xml`)                                                                                       | the cell's `vm`, or its `DISPIMG` name | when no cell names it any more, its alternative text goes and a blank picture takes its place, as the lists are read by place; its file goes when nothing else shows it. Undo before the save keeps it |
-  | the picture of the first sheet (`docProps/thumbnail`) and the sheet names in `app.xml`                                                          | the sheets                             | taken out with every change ([office-hidden-data.md](../office-hidden-data.md), Every changed save)                                                                                                    |
-  | a formula's result in its cell                                                                                                                  | the formula                            | taken out (Formula results)                                                                                                                                                                            |
-  | the text box of a note's shape                                                                                                                  | the note                               | written empty with every change of notes                                                                                                                                                               |
-  | the note that repeats a comment thread                                                                                                          | the thread                             | written (Comments)                                                                                                                                                                                     |
+  A chart without its list still names its cells: Excel, LibreOffice and our editor draw it from
+  them at opening (our editor shows its placeholder for a linked title until Excel has saved the
+  file again). A program that reads only the lists, such as a file manager's preview or a script,
+  shows that series empty until then. This is the price of never keeping a deleted value.
+
+  | Copy                                                                                                                                            | Source                                 | At a save                                                                                                                                                                                                      |
+  | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | chart values, categories, names, titles, labels from cells (`strCache`, `numCache`, `dlblRangeCache`, `dlblFieldTableCache`), hidden series too | the `f` or `sqref` before it           | written, or taken out                                                                                                                                                                                          |
+  | multi-level categories (`multiLvlStrCache`), the data of the newer charts (`cx:lvl`)                                                            | the `f` before it                      | taken out whole: Excel fills them                                                                                                                                                                              |
+  | title and series names of the newer charts (`cx:v`), the places of a map chart (`geoCache`)                                                     | the `f` before it, the map's data      | written, or emptied; the places taken out                                                                                                                                                                      |
+  | text of a linked text box or shape, in a sheet or a chart, and of a linked form control                                                         | `textlink`, `FmlaTxbx`                 | written, or emptied                                                                                                                                                                                            |
+  | `display` of a link                                                                                                                             | the link's `ref`                       | written, or taken out                                                                                                                                                                                          |
+  | a table's `totalsRowLabel`                                                                                                                      | the cell of the totals row             | written, or taken out; without a totals row it is the only copy                                                                                                                                                |
+  | a table's column name                                                                                                                           | the header cell                        | written with the formulas that name it, and as `queryTableField@name` (Table headers)                                                                                                                          |
+  | a picture in a cell (`richData`, or WPS `cellimages.xml`)                                                                                       | the cell's `vm`, or its `DISPIMG` name | when no cell names it any more, its alternative text goes and a blank picture takes its place, as the lists are read by place; its file goes when nothing else shows it. Undo before the save keeps it (below) |
+  | the picture of the first sheet (`docProps/thumbnail`) and the sheet names in `app.xml`                                                          | the sheets                             | taken out with every change ([office-hidden-data.md](../office-hidden-data.md), Every changed save)                                                                                                            |
+  | a formula's result in its cell                                                                                                                  | the formula                            | taken out (Formula results)                                                                                                                                                                                    |
+  | the text box of a note's shape                                                                                                                  | the note                               | written empty with every change of notes                                                                                                                                                                       |
+  | the note that repeats a comment thread                                                                                                          | the thread                             | written (Comments)                                                                                                                                                                                             |
+
+  The grid cannot show a picture in a cell or any other rich value, so an Undo could only write
+  back what stood for it. The journal of edits therefore remembers which steps led to a cell's
+  first new value; when Undo takes one of them back, the cell is the file's again and the save
+  does not write it. Acceptance: `a picture in a cell: …` in `undo-delete-save.test.ts`.
 
   Copies that stay, and why:
 
@@ -2594,6 +2610,9 @@ that a delete moved count as unchanged after its Undo, and as changed when they 
   | the data model (`xl/model`), ActiveX state, custom XML                                        | binary or foreign content no writer of ours reads                                                                                                                                                |
   | values of other workbooks, real-time data, query results                                      | the source is outside the file; until Break Links                                                                                                                                                |
   | the change history of a shared workbook (`xl/revisions`)                                      | keeping what was replaced is its purpose; Inspect Document lists it                                                                                                                              |
+
+  Not copies, though they may read like one: the constant of a defined name, the text of a header
+  or footer, and a sparkline, which has a range and no values.
 
 - **Pasted HTML (2026-10-15):** a paste requests nothing from another origin, whatever
   headers the host serves. Univer reads clipboard HTML in an inert document, but its grid

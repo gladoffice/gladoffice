@@ -55,6 +55,7 @@ export async function dropDeleted(
   pkg: SavePackage & MutablePackage & { removedPaths(): readonly string[] },
   source: EntrySource,
   refreshedPivots: readonly string[],
+  moved: boolean,
   touched: Set<string>,
 ): Promise<void> {
   if (touched.size === 0 && pkg.removedPaths().length === 0) return
@@ -73,7 +74,7 @@ export async function dropDeleted(
   const strings = async () =>
     table && (await pkg.has(table)) && (await readable(table)) ? pkg.readText(table) : ''
   const holders = values ? before : new Map()
-  const writeCopies = await cellCopies(pkg, source, holders, readable, strings)
+  const writeCopies = await cellCopies(pkg, source, holders, moved, readable, strings)
   const pictures = kinds.has('richValueRel') || kinds.has('cellImage')
   /** What the cells of a sheet name: shared strings and pictures. */
   const namedIn = (xml: string) =>

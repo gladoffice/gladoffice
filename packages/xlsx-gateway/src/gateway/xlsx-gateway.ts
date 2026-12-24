@@ -2096,7 +2096,7 @@ export async function planCellEditsToXlsx(
   }
 
   await dropUnnamedPeople(pkg, touchedEntries)
-  await dropDeleted(pkg, source, pivotCacheRefreshPaths, touchedEntries)
+  await dropDeleted(pkg, source, pivotCacheRefreshPaths, structuralOps.length > 0, touchedEntries)
   await pkg.assertNoCaseCollisions()
   return pkg.toPlan(touchedEntries)
 }
