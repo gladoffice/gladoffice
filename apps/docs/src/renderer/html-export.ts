@@ -6,6 +6,8 @@ import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
 import { readImageBytes } from '../web/image-bytes'
 import { builtInStyleId, type StyleMap } from './style-gallery'
 import { escapeMarkup } from '@gladoffice/platform/escape'
+import type { NoteInfo } from '@gladoffice/docx-engine'
+import { notesHtml } from '@gladoffice/docs-core/export-content'
 
 /** The same serialized document and resources, inline or laid out as a website folder. */
 export async function htmlExportFiles(
@@ -105,6 +107,11 @@ const SKIP_CLASSES = new Set([
   'ProseMirror-separator',
   'ProseMirror-gapcursor',
   'doc-del',
+  'doc-block-del',
+  'row-rev-del',
+  'cell-rev-del',
+  'doc-xe-mark',
+  'doc-formula-edit',
   'doc-anchor-origin',
   'doc-anchor-strut',
   'doc-image-anchor-marker',
@@ -130,6 +137,8 @@ const UNWRAP_CLASSES = new Set([
   'has-rpr-change',
   'doc-inactive-selection',
   'doc-comment-flash',
+  // Toggle Field Codes: the export has the result, not the code
+  'doc-field-result-hidden',
 ])
 
 const KEEP_WIDGET_CLASSES = ['page-float-host']
@@ -430,12 +439,27 @@ interface HtmlExportOptions {
   textWidthPx?: number
   /** the document's styles, to recognize Word's built-ins under localized ids */
   styles?: StyleMap
+  /** the document's notes: those whose marks are written follow the text */
+  notes?: Record<NoteKind, Pick<NoteInfo, 'id' | 'text'>[]>
 }
 
-const SCREEN_ONLY_CLASSES = ['page-dark', 'show-marks', 'workspace-dark']
+type NoteKind = 'footnote' | 'endnote'
+type ContentOptions = Pick<HtmlExportOptions, 'styles' | 'notes'>
+
+const SCREEN_ONLY_CLASSES = ['page-dark', 'show-marks', 'workspace-dark', 'rev-display-original']
+
+export const buildStandaloneHtml = (root: HTMLElement, opts: HtmlExportOptions): string =>
+  asExported(root, () => serializeDocument(root, opts))
+
+/**
+ * The same content for an e-book, its blocks at the top level (chapters split at Heading 1):
+ * sizes relative to the text, and no face, line height or width, which the reader's app sets.
+ */
+export const buildBookHtml = (root: HTMLElement, opts: ContentOptions): string =>
+  asExported(root, () => serializeContent(root, opts, true))
 
 /** Screen-only ancestor classes (dark page, marks) are lifted during the synchronous walk so every theme exports the same file. */
-export function buildStandaloneHtml(root: HTMLElement, opts: HtmlExportOptions): string {
+function asExported(root: HTMLElement, write: () => string): string {
   const restore: Array<() => void> = []
   for (let el: HTMLElement | null = root; el; el = el.parentElement) {
     for (const c of SCREEN_ONLY_CLASSES) {
@@ -447,10 +471,38 @@ export function buildStandaloneHtml(root: HTMLElement, opts: HtmlExportOptions):
     }
   }
   try {
-    return serializeDocument(root, opts)
+    return write()
   } finally {
     for (const r of restore) r()
   }
+}
+
+/** what one walk through the page carries along */
+interface Walk {
+  win: Window
+  root: HTMLElement
+  styleElement: StyleElement
+  book: boolean
+  notes: ContentOptions['notes']
+  /** the notes whose marks were written, in the document's order */
+  marked: { kind: NoteKind; anchor: string; label: string; text: string }[]
+}
+
+/** The page's blocks, then the notes: footnotes and endnotes, each in the order of its marks. */
+function serializeContent(root: HTMLElement, opts: ContentOptions, book: boolean): string {
+  const win = root.ownerDocument.defaultView
+  if (!win) return ''
+  const styleElement = (el: Element) => {
+    const id = builtInStyleId(el.getAttribute('data-style'), opts.styles)
+    const element = id ? STYLE_ELEMENTS[id] : undefined
+    return element && element.from === el.tagName.toLowerCase() ? element : undefined
+  }
+  const walk: Walk = { win, root, styleElement, book, notes: opts.notes, marked: [] }
+  const body: string[] = []
+  const rootCs = win.getComputedStyle(root)
+  for (const child of Array.from(root.childNodes)) serializeNode(child, rootCs, body, walk)
+  const of = (kind: NoteKind) => walk.marked.filter((note) => note.kind === kind)
+  return body.join('') + notesHtml([...of('footnote'), ...of('endnote')])
 }
 
 function serializeDocument(root: HTMLElement, opts: HtmlExportOptions): string {
@@ -465,14 +517,6 @@ function serializeDocument(root: HTMLElement, opts: HtmlExportOptions): string {
     skipBorders: true,
     positioned: false,
   }).filter((d) => !/^(margin|padding|width|max-width|min-width|box-sizing|background)/.test(d))
-  const body: string[] = []
-  const styleElement = (el: Element) => {
-    const id = builtInStyleId(el.getAttribute('data-style'), opts.styles)
-    const element = id ? STYLE_ELEMENTS[id] : undefined
-    return element && element.from === el.tagName.toLowerCase() ? element : undefined
-  }
-  for (const child of Array.from(root.childNodes))
-    serializeNode(child, rootCs, win, body, styleElement)
   const width =
     opts.textWidthPx && opts.textWidthPx > 0 ? `${Math.round(opts.textWidthPx)}px` : '8.5in'
   const lang = opts.lang ? ` lang="${escapeMarkup(opts.lang)}"` : ''
@@ -493,19 +537,42 @@ function serializeDocument(root: HTMLElement, opts: HtmlExportOptions): string {
     `.doc{max-width:${width};margin:0 auto;padding:48px 40px;box-sizing:content-box}\n` +
     `img{max-width:100%;height:auto}\ntable{border-collapse:collapse;border-spacing:0}\n` +
     `@media print{.doc{max-width:none;padding:0}}\n</style>\n</head>\n<body>\n` +
-    `<div class="doc"${docDir} style="${escapeMarkup(rootDecls.join(';'))}">${body.join('')}</div>\n</body>\n</html>\n`
+    `<div class="doc"${docDir} style="${escapeMarkup(rootDecls.join(';'))}">${serializeContent(root, opts, false)}</div>\n</body>\n</html>\n`
   )
 }
 
 type StyleElement = (el: Element) => (typeof STYLE_ELEMENTS)[string] | undefined
 
-function serializeNode(
-  node: Node,
-  parentCs: CSSStyleDeclaration,
-  win: Window,
-  out: string[],
-  styleElement: StyleElement,
-): void {
+/** A note mark's note, remembered for the list; none when the document has no such note. */
+function markedNote(el: HTMLElement, walk: Walk): { anchor: string; first: boolean } | null {
+  const { noteRef: id, noteKind } = el.dataset
+  const kind: NoteKind = noteKind === 'endnote' ? 'endnote' : 'footnote'
+  const note = id === undefined ? undefined : walk.notes?.[kind].find((n) => n.id === id)
+  if (!note) return null
+  const anchor = `${kind}-${id}`
+  const first = !walk.marked.some((n) => n.anchor === anchor)
+  if (first) walk.marked.push({ kind, anchor, label: el.textContent ?? '', text: note.text })
+  return { anchor, first }
+}
+
+const BOOK_LEAVES_OUT =
+  /^(font-family|line-height|width|height|min-width|max-width|box-sizing|column-count|column-gap|white-space):/
+
+/** An element's declarations for an e-book (`buildBookHtml`). */
+function bookDecls(decls: string[], parentCs: CSSStyleDeclaration): string[] {
+  const parentSize = parseFloat(parentCs.fontSize)
+  return decls
+    .filter((decl) => !BOOK_LEAVES_OUT.test(decl))
+    .map((decl) => {
+      const px = /^font-size:([\d.]+)px$/.exec(decl)
+      return px && parentSize > 0
+        ? `font-size:${parseFloat((Number(px[1]) / parentSize).toFixed(3))}em`
+        : decl
+    })
+}
+
+function serializeNode(node: Node, parentCs: CSSStyleDeclaration, out: string[], walk: Walk): void {
+  const { win, styleElement } = walk
   if (node.nodeType === Node.TEXT_NODE) {
     out.push(escapeMarkup(node.nodeValue ?? ''))
     return
@@ -514,11 +581,18 @@ function serializeNode(
   const el = node as HTMLElement
   if (hasClass(el, SKIP_CLASSES) && !hasClass(el, KEEP_WIDGET_CLASSES)) return
   const cs = win.getComputedStyle(el)
+  // hidden text included: Word's Hidden is display:none here
   if (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') return
   if (hasClass(el, UNWRAP_CLASSES)) {
     // diff children against the wrapper so its inherited review styling (e.g. insertion
     // color) is dropped rather than re-inlined on nested elements
-    for (const child of Array.from(el.childNodes)) serializeNode(child, cs, win, out, styleElement)
+    for (const child of Array.from(el.childNodes)) serializeNode(child, cs, out, walk)
+    return
+  }
+  if (el.classList.contains('doc-toc-dots')) {
+    // a run of characters longer than the line, clipped on screen only
+    const line = el.textContent ? ';border-bottom:1px dotted currentColor' : ''
+    out.push(walk.book ? ' ' : `<span style="flex:1;margin:0 4px${line}"></span>`)
     return
   }
   const rawTag = el.tagName.toLowerCase()
@@ -534,7 +608,7 @@ function serializeNode(
   const semantic = styleElement(el)
   const tag = semantic?.tag ?? emitTag(el, cs)
   const positioned = cs.position === 'absolute' || cs.position === 'fixed'
-  const decls = styleDecls(cs, {
+  let decls = styleDecls(cs, {
     parent: parentCs,
     tag,
     authoredWidth: !!el.style.width,
@@ -550,10 +624,24 @@ function serializeNode(
   }
   const leader = Object.keys(LEADER_BORDER).find((c) => el.classList.contains(c))
   if (leader) decls.push(`border-bottom:1px ${LEADER_BORDER[leader]} currentColor`)
-  const before = leader ? '' : pseudo(el, cs, '::before', win)
-  const after = pseudo(el, cs, '::after', win)
+  if (walk.book) {
+    decls = bookDecls(decls, parentCs)
+    // the page's own direction, which no wrapper carries in a book
+    if (el.parentElement === walk.root && cs.direction === 'rtl' && parentCs.direction === 'rtl')
+      decls.push('direction:rtl')
+    if (tag === 'img') decls.push('max-width:100%', 'height:auto')
+  }
+  const note = markedNote(el, walk)
+  const before = note
+    ? `<a href="#note-${escapeMarkup(note.anchor)}">`
+    : leader
+      ? ''
+      : pseudo(el, cs, '::before', walk)
+  const after = note ? '</a>' : pseudo(el, cs, '::after', walk)
   const attrs: string[] = []
   for (const a of KEEP_ATTRS) {
+    // other elements' titles are the editor's: jump hints, the author of a tracked row
+    if (a === 'title' && tag !== 'a' && tag !== 'img') continue
     const v = el.getAttribute(a)
     if (v !== null && v !== '') attrs.push(` ${a}="${escapeMarkup(v)}"`)
   }
@@ -563,6 +651,7 @@ function serializeNode(
     const kept = attrs.filter((a) => !a.startsWith(' target='))
     attrs.splice(0, attrs.length, ...kept, ' target="_blank" rel="noopener noreferrer"')
   }
+  if (note?.first) attrs.push(` id="ref-${escapeMarkup(note.anchor)}"`)
   if (semantic?.className) attrs.push(` class="${semantic.className}"`)
   if (tag === 'img') {
     const w = Math.round(parseFloat(cs.width))
@@ -581,7 +670,7 @@ function serializeNode(
   const inner = tag === 'pre' ? 'code' : ''
   out.push(`<${tag}${attrs.join('')}${style}>${inner && `<${inner}>`}`)
   if (before) out.push(before)
-  for (const child of Array.from(el.childNodes)) serializeNode(child, cs, win, out, styleElement)
+  for (const child of Array.from(el.childNodes)) serializeNode(child, cs, out, walk)
   if (after) out.push(after)
   out.push(`${inner && `</${inner}>`}</${tag}>`)
 }
@@ -590,14 +679,14 @@ function pseudo(
   el: HTMLElement,
   elCs: CSSStyleDeclaration,
   which: '::before' | '::after',
-  win: Window,
+  walk: Walk,
 ): string {
-  const cs = win.getComputedStyle(el, which)
+  const cs = walk.win.getComputedStyle(el, which)
   if (!cs || cs.display === 'none' || cs.visibility === 'hidden') return ''
   if (CHROME_PSEUDO_CONTENT.test(cs.content)) return ''
   const text = resolveContent(cs.content, el)
   if (!text) return ''
-  const decls = styleDecls(cs, {
+  const own = styleDecls(cs, {
     parent: elCs,
     tag: 'span',
     authoredWidth: false,
@@ -605,6 +694,7 @@ function pseudo(
     skipBorders: false,
     positioned: false,
   })
+  const decls = walk.book ? bookDecls(own, elCs) : own
   const style = decls.length ? ` style="${escapeMarkup(decls.join(';'))}"` : ''
   return `<span${style}>${escapeMarkup(text)}</span>`
 }

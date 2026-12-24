@@ -124,6 +124,26 @@ export async function htmlToBook(html: string, options: BookOptions): Promise<Bo
     )
     .map((g, i) => ({ ...g, href: `chapter-${i + 1}.xhtml`, title: g.title || title }))
 
+  // a link's target may stand in another chapter; one with no target is plain text
+  const chapterOf = new Map<string, string>()
+  const inside = (nodes: Node[], selector: string) =>
+    nodes.flatMap((node) =>
+      node.nodeType === Node.ELEMENT_NODE
+        ? [node as Element, ...(node as Element).querySelectorAll('*')].filter((el) =>
+            el.matches(selector),
+          )
+        : [],
+    )
+  for (const { nodes, href } of chapters)
+    for (const el of inside(nodes, '[id]')) if (!chapterOf.has(el.id)) chapterOf.set(el.id, href)
+  for (const { nodes, href } of chapters)
+    for (const a of inside(nodes, 'a[href^="#"]')) {
+      const id = a.getAttribute('href')!.slice(1)
+      const target = chapterOf.get(id)
+      if (!target) a.removeAttribute('href')
+      else if (target !== href) a.setAttribute('href', `${target}#${id}`)
+    }
+
   let ids = 0
   const toc: TocEntry[] = []
   const serializer = new XMLSerializer()

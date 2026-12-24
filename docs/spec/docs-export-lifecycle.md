@@ -18,6 +18,28 @@ with relative references. No other UI is added. Both formats follow the lifecycl
 rules below, including when reading embedded resources takes time. Format labels use
 the selected interface language and retain the HTML and .zip format names.
 
+### What an export leaves out
+
+HTML and EPUB are written from one walk of the page (`apps/docs/src/renderer/html-export.ts`:
+`buildStandaloneHtml`, and `buildBookHtml` for the book, whose sizes are relative and whose
+face, line height and widths are the reader's). They hold the document as if every tracked
+change were accepted, whatever markup view is on:
+
+- Text, blocks, table rows and cells deleted with Track Changes stay out, as do hidden text
+  (Word's Hidden, `w:vanish`), comments, index marks, field codes (their result is written),
+  the headers, footers and notes drawn at page gaps, and the editor's own hints (the author
+  of a tracked row, the jump hint of a contents line). A contents line's leader is a drawn rule in HTML.
+- **Notes** follow the text as one list, footnotes before endnotes, each in the order of its
+  marks and linked both ways (`notesHtml` in `@gladoffice/docs-core/export-content`, shared
+  with the CLI). A note whose mark is deleted or hidden stays out with it. A note is plain
+  text with its line breaks.
+- **Markdown, plain text and the CLI** take the same content from `readerContent` (same
+  module): Save As › Markdown, Web Page and Plain text, and `convert` from Word to Markdown,
+  HTML, EPUB and text. Hidden text left out is a warning: `unsupported-mark` or
+  `plain-text-formatting` in Docs, `formatting_dropped` in the CLI. A Markdown file with
+  hidden text is not saved over, as with any mark Markdown lacks. An AI reading the document
+  still sees hidden text, so that a rewrite does not lose it.
+
 An export belongs to the editor that started it. HTML export captures the owning
 editor and document generation before waiting for progressive loading. Closing
 or replacing that document while waiting cancels the export before reading its
@@ -61,4 +83,18 @@ Acceptance criteria:
 - `Docs browser entry cancels HTML export completion after disposal`
 - `Docs browser entry binds image exports to the owning source generation`
 - `Docs HTML export cancels when a newer open starts before content capture`
+- `an export leaves out hidden text and what Track Changes deleted, rows and tables too`
+  (`packages/docs-core/tests/export-content.test.ts`)
+- `lists the notes after the text, linked with their marks; a deleted mark takes its note along`,
+  `drops rows, cells and blocks deleted with Track Changes, index marks and field codes`,
+  `a book keeps relative sizes and leaves face, line height and width to the reader`
+  (`apps/docs/tests/html-export.test.ts`)
+- `an EPUB has the accepted text and its notes, without deletions, headers and page notes`
+  (`apps/docs/tests/epub-export.test.ts`)
+- `Save As Markdown leaves out hidden text and says so; a Markdown file with it is not saved over`
+  (`apps/docs/tests/markdown-files.test.ts`)
+- `Word to %s leaves out hidden text and the notes whose marks are deleted or hidden, and warns`
+  (`packages/cli/tests/docx-html.test.ts`)
+- E2E (`e2e/web/docs-note-exports.spec.ts`): `Docs Export EPUB (.epub) has the notes once, after
+the text, and nothing deleted or hidden`, and the same for HTML
 - `Docs derived exports use the real platform without save receipts or storage mutations`
