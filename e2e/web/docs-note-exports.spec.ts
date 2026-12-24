@@ -2,7 +2,7 @@
 // What Docs' HTML and EPUB exports leave out and append (docs/spec/docs-export-lifecycle.md,
 // What an export leaves out): tracked deletions, hidden text, headers and the notes at a page's
 // foot stay out, and the notes follow the text, linked with their marks.
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
@@ -10,7 +10,7 @@ import { openRibbonTab } from './docs-ribbon-helpers'
 import { dropFile, editor, fallbackFileApis, repoRoot } from './helpers'
 
 /** File > Export > `format`, as its bytes */
-async function exported(page: Page, frame: Locator, format: string): Promise<Buffer> {
+async function exported(page: Page, frame: FrameLocator, format: string): Promise<Buffer> {
   const next = page.waitForEvent('download', { timeout: 60_000 })
   await frame.locator('.gladoffice-file-menu-trigger').click()
   await frame.getByRole('menuitem', { name: 'Export', exact: true }).click()
