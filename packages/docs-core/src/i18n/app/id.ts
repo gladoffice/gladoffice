@@ -56,7 +56,6 @@ export const id = {
   appNewFailed: 'Gagal membuat dokumen: {error}',
   appSaveFailed: 'Gagal menyimpan: {error}',
   appSectionBreakInserted: 'Pemisah bagian disisipkan ({type})',
-  appSectionBreakPending: 'Pemisah bagian disisipkan; bagian baru berlaku setelah disimpan',
   appBreakNextPage: 'Halaman Berikutnya',
   appBreakContinuous: 'Berkelanjutan',
   appBreakEvenPage: 'Halaman Genap',

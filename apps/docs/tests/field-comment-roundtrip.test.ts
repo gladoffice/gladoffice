@@ -104,7 +104,8 @@ describe('fields survive typing', () => {
     const out = saved(await editAndSave(table([`${run('Is ')}${ifField}`]), typeAt('Is')))
     expect(out.xml).toContain('typed')
     expect(out.xml.match(/fldCharType="begin"/g)).toHaveLength(2)
-    expect(out.xml).toMatch(/> IF <.*=A1.*&gt; 2 "yes" "no".*yes/)
+    // the code is the file's own bytes, its > too
+    expect(out.xml).toMatch(/> IF <.*=A1.*> 2 "yes" "no".*yes/)
   })
 
   it('typing into a table cell keeps a mail-merge field without a result', async () => {
@@ -474,7 +475,7 @@ describe('kept fields stay one field', () => {
         typeAt('Is'),
       ),
     )
-    expect(out.xml).toMatch(/> IF <.*<w:fldSimple w:instr=" PAGE ">.*&gt; 2 "yes" "no".*yes/)
+    expect(out.xml).toMatch(/> IF <.*<w:fldSimple w:instr=" PAGE ">.*> 2 "yes" "no".*yes/)
   })
 
   it('a field without a result after a finished tracked move is kept', async () => {
@@ -523,7 +524,8 @@ describe('kept fields stay one field', () => {
       typeAt('Name'),
     )
     const { xml } = saved(outcome)
-    expect(xml).toMatch(/>typed Name OLD<.*fldCharType="begin"/)
+    // still in the run of the field character
+    expect(xml).toMatch(/>typed Name <.*>OLD<\/w:t><w:fldChar w:fldCharType="begin"/)
     expect(xml.match(/OLD|MERGEFIELD Name/g)).toHaveLength(2)
   })
 

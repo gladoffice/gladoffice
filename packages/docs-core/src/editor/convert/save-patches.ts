@@ -218,21 +218,22 @@ export function imagePatchOf(node: PmNode, original: Block): ImageBlockPatch | n
   if (flipV !== (original.imageFlipV ?? false)) patch.flipV = flipV
   const posH = (node.attrs?.imagePosH as ImageBlockPatch['posH'] | null) ?? null
   const posV = (node.attrs?.imagePosV as ImageBlockPatch['posV'] | null) ?? null
-  // null in the attributes, undefined in the block
-  const rebased =
-    node.attrs.imageRelH != original.imageRelH || node.attrs.imageRelV != original.imageRelV
+  const aligned = posH && posV
+  // applyImageWrap, which only runs when wrap is in the patch, writes the position pair, an
+  // offset the file has no place for and one that counts from another base
   if (
-    posH &&
-    posV &&
-    (rebased || posH !== (original.imagePosH ?? null) || posV !== (original.imagePosV ?? null))
-  ) {
+    (aligned && (posH !== (original.imagePosH ?? null) || posV !== (original.imagePosV ?? null))) ||
+    (patch.posOffsetX !== undefined && original.imageOffsetXEmu == null) ||
+    // null in the attributes, undefined in the block
+    node.attrs.imageRelH != original.imageRelH ||
+    node.attrs.imageRelV != original.imageRelV
+  )
+    patch.wrap ??= wrap
+  // it writes the anchor anew, so a picture aligned in the margin says its place each time
+  if (patch.wrap && aligned) {
     patch.posH = posH
     patch.posV = posV
   }
-  // applyImageWrap, which only runs when wrap is in the patch, writes the position pair, an
-  // offset the file has no place for and one that counts from another base
-  if (patch.posH || (patch.posOffsetX !== undefined && original.imageOffsetXEmu == null) || rebased)
-    patch.wrap ??= wrap
   return Object.keys(patch).length > 0 ? patch : null
 }
 
@@ -434,7 +435,7 @@ export function textboxParasPatch(node: PmNode, original: Block): TextboxParasPa
           return null
         }
         // align is always explicit so a removed alignment also clears w:jc
-        return { runs: mergeRuns(p.runs), align: p.align ?? null }
+        return { runs: mergeRuns(p.runs), opened: origParas[j]?.runs, align: p.align ?? null }
       })
     } else if (origBox.shapeId) {
       inject.push({
@@ -541,7 +542,8 @@ export function fieldTextPatch(node: PmNode, original: Block): FieldTextPatch | 
   if (current.kind === 'tocLine' && (current.right ?? '') !== (initial.right ?? '')) {
     patch.right = current.right ?? ''
   }
-  return Object.keys(patch).length > 0 ? patch : null
+  if (!Object.keys(patch).length) return null
+  return { ...patch, opened: { left: initial.left ?? '', right: initial.right ?? '' } }
 }
 
 /** the file's paragraph with its equations replaced by the edited ones; null when unedited */
