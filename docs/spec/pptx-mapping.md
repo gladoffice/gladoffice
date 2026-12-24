@@ -497,6 +497,11 @@ Source: `getSlideAnimations(slide)` (E/animation.ts:1110) returns `SlideAnimatio
 | Paragraph builds: one effect per paragraph (`paragraph`, `pgRg`) on a text box      | one effect with `byParagraph: true` (a range `st != end` or a shape that is not a text box: the whole box, approx)     | (a)                                                               |
 | Other media commands                                                                | none                                                                                                                   | (c) hard trigger                                                  |
 
+PowerPoint's **Zoom** (preset 53, entrance and exit; 23 is its Basic Zoom) is unmodelled, and its
+nearest effect is `zoom` or `zoom-out`, not a fade: it plays as one, and a slide written again
+has a Basic Zoom. Acceptance: `a Zoom stays a Zoom when another shape of its slide is written
+again` (`packages/pptx-artboard/tests/motion.test.ts`).
+
 The play order follows the main sequence:
 
 - `onClick` starts a new click step: `trigger: 'click'` and `order = step`.
