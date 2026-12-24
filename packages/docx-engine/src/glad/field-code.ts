@@ -67,14 +67,17 @@ export function keptCode(nodes: XNode[]): Pick<Run, 'fldCodeXml'> {
 /** fields that show something without a result, or that the reader makes something else of */
 const SHOWN_WITHOUT_RESULT = /^\s*(?:HYPERLINK|FORMCHECKBOX|FORMDROPDOWN|EQ)\b/i
 
-/** a field without a result (`cached`: its result runs), which has no words: one marker, written
- * back as read; null for any other */
+/** a run without text, in an index entry's slot */
+export const MARKER = { text: '', xeTerm: '' }
+
+/** a field that shows no words, as one marker written back as read: one without a result
+ * (`cached`: its result runs), and a SET whose result Word does not draw; null for any other */
 export function emptyField(instr: string, nodes: XNode[], cached: Run[]): Run | null {
-  if (cached.some((r) => r.text || r.image || r.math)) return null
+  if (!/^\s*SET\b/.test(instr) && cached.some((r) => r.text || r.image || r.math)) return null
   const simple = nameOf(nodes[0]!) === 'w:fldSimple'
   if (!simple && (SHOWN_WITHOUT_RESULT.test(instr) || !codeOf(nodes, true))) return null
   const fldXml = nodes.map(serializeXNode).join('')
-  return { text: '', xeTerm: '', instrField: instr.trim(), fldXml }
+  return { ...MARKER, instrField: instr.trim(), fldXml }
 }
 
 /** what the page shows for a field without a result, which is no text; '' for any other run */
@@ -83,12 +86,6 @@ export function emptyFieldLabel({ fldXml, instrField = '' }: Partial<Run>): stri
   if (merge) return `«${merge[1] ?? merge[2]}»`
   const ref = fldXml && REF_INSTR_RE.exec(instrField)
   return ref ? (ref[1] ?? ref[2]!) : ''
-}
-
-/** a SET without its bookmark in its result: Word does not draw it, and it goes back as read */
-export function hiddenSet(instr: string, nodes: XNode[]): Partial<Run> {
-  if (!/^\s*SET\b/.test(instr) || !codeOf(nodes)) return {}
-  return { text: NO_FIELD_RESULT, fldCodeXml: nodes.slice(0, -1).map(serializeXNode).join('') }
 }
 
 /** a legacy dropdown: its chosen entry (Word writes the field without a result), its list in

@@ -82,7 +82,7 @@ function withFieldCodes(input: Run[]): Run[] {
       const open = `<w:fldSimple w:instr=" ${escapeXmlAttr(run.instrField)} "${attrs}>`
       return [markupRun(run, open), result, markupRun(run, '</w:fldSimple>')]
     }
-    // a field that shows nothing has its result in the code (field-code.ts, hiddenSet)
+    // a field without a result has none to write
     const out = run.text === NO_FIELD_RESULT ? [] : [result]
     if (part === 'begin' || part === 'single')
       out.unshift(markupRun(run, codeIn(run, run.fldCodeXml ?? codeOf(` ${run.instrField} `))))

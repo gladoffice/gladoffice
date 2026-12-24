@@ -15,6 +15,8 @@ const KEPT = {
     'fldLock',
     'instrField',
     'fldXml',
+    'fldBookmarkText',
+    'fldFormat',
   ],
   field: ['fldLock', 'fldBookmarkText'],
   noteRef: ['rawRPr', 'noteRef', 'noteMark'],

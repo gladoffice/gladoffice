@@ -1,6 +1,6 @@
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
-import { parseDocx, saveDocx } from '../src/index'
+import { emptyFieldLabel, parseDocx, saveDocx } from '../src/index'
 import { buildDocx } from './helpers/build-docx'
 
 /**
@@ -29,6 +29,14 @@ const mergeFieldParagraph = (
 
 const documentXmlOf = async (bytes: Uint8Array): Promise<string> =>
   (await JSZip.loadAsync(bytes)).file('word/document.xml')!.async('string')
+
+/** the run of a field without a result: no text, the field as read */
+const empty = (instrField: string) => ({
+  text: '',
+  xeTerm: '',
+  instrField,
+  fldXml: expect.stringContaining(` ${instrField} </w:instrText>`),
+})
 
 describe('MERGEFIELD', () => {
   it('keeps the field in a body paragraph instead of falling back to passthrough', async () => {
@@ -65,13 +73,12 @@ describe('MERGEFIELD', () => {
     ])
   })
 
-  it('shows the guillemet placeholder when Word cached no result yet', async () => {
+  it('has no text, and a guillemet label for the page, when Word cached no result yet', async () => {
     const doc = await parseDocx(
       await buildDocx({ bodyXml: mergeFieldParagraph('MERGEFIELD CustomerName', null) }),
     )
-    expect(doc.blocks[0].runs).toEqual([
-      { text: '«CustomerName»', instrField: 'MERGEFIELD CustomerName' },
-    ])
+    expect(doc.blocks[0].runs).toEqual([empty('MERGEFIELD CustomerName')])
+    expect(emptyFieldLabel(doc.blocks[0].runs![0])).toBe('«CustomerName»')
   })
 
   it('keeps surrounding prose and multiple fields in the same paragraph', async () => {
@@ -92,7 +99,7 @@ describe('MERGEFIELD', () => {
     )
     expect(doc.blocks[0].runs).toEqual([
       { text: 'Dear ' },
-      { text: '«FirstName»', instrField: 'MERGEFIELD FirstName' },
+      empty('MERGEFIELD FirstName'),
       { text: ', see you on ' },
       { text: '2026-01-01', instrField: 'DATE \\@ "yyyy-MM-dd"' },
     ])
@@ -104,18 +111,16 @@ describe('MERGEFIELD', () => {
         bodyXml: mergeFieldParagraph('MERGEFIELD "Postal Address" \\* MERGEFORMAT', null),
       }),
     )
-    expect(doc.blocks[0].runs).toEqual([
-      { text: '«Postal Address»', instrField: 'MERGEFIELD "Postal Address" \\* MERGEFORMAT' },
-    ])
+    expect(doc.blocks[0].runs).toEqual([empty('MERGEFIELD "Postal Address" \\* MERGEFORMAT')])
+    expect(emptyFieldLabel(doc.blocks[0].runs![0])).toBe('«Postal Address»')
   })
 
   it('reads a CJK field name', async () => {
     const doc = await parseDocx(
       await buildDocx({ bodyXml: mergeFieldParagraph('MERGEFIELD \u59d3\u540d', null) }),
     )
-    expect(doc.blocks[0].runs).toEqual([
-      { text: '«\u59d3\u540d»', instrField: 'MERGEFIELD \u59d3\u540d' },
-    ])
+    expect(doc.blocks[0].runs).toEqual([empty('MERGEFIELD \u59d3\u540d')])
+    expect(emptyFieldLabel(doc.blocks[0].runs![0])).toBe('«\u59d3\u540d»')
   })
 
   it('folds the w:fldSimple form too', async () => {

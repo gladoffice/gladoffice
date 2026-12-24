@@ -4308,7 +4308,12 @@ function runsXml(
       run.fldBookmarkText !== undefined && run.instrField !== undefined
         ? ruleBookmarkName(run.instrField)
         : undefined
-    if (held) return ranRuleFieldXml(run, bookmarksXml(bookmarkCtx, [held]), insideLink)
+    if (held)
+      return ranRuleFieldXml(
+        { ...run, ...run.fldFormat },
+        bookmarksXml(bookmarkCtx, [held]),
+        insideLink,
+      )
     const onMark = bookmarksXml(bookmarkCtx, run.noteRef?.bookmarks ?? [])
     return onMark.starts + runFragmentXml(run, insideLink) + onMark.ends
   }

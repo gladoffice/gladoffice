@@ -77,6 +77,8 @@ declare module '../types' {
     /** a field without a result, whole as read: the run has no text and stands in an index
      * entry's slot (an empty `xeTerm`), its instruction in `instrField` */
     fldXml?: string
+    /** the format of `fldBookmarkText`, whose run stands in the same slot */
+    fldFormat?: Partial<Run>
     /** A citation's or an unmodeled field's code as read, from its begin run through its
      * separate run (citation-fields.ts); written back in place of a code made from `instrField` */
     fldCodeXml?: string

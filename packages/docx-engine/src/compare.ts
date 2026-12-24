@@ -2292,6 +2292,7 @@ function foreignRuns(runs: Run[]): Run[] {
       fldBeginXml: _fldBeginXml,
       fldDirty: _fldDirty,
       fldLock: _fldLock,
+      fldXml: _fldXml,
       sdtCheckboxXml: _sdtCheckboxXml,
       ...rest
     } = run

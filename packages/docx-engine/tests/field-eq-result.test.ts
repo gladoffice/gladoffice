@@ -176,17 +176,16 @@ describe('inline field result formatting', () => {
     })
   })
 
-  it('a resultless simple field takes the field code rPr', async () => {
+  it('a resultless simple field has no text and keeps the field code rPr', async () => {
     const doc = await parseDocx(
       await buildDocx({
         bodyXml: `<w:p>${field('PAGE', null, '<w:rPr><w:b/><w:sz w:val="28"/></w:rPr>')}</w:p>`,
       }),
     )
     expect(doc.blocks[0].runs?.[0]).toMatchObject({
-      text: ' ',
+      text: '',
       instrField: 'PAGE',
-      bold: true,
-      sizeHalfPoints: 28,
+      fldXml: expect.stringContaining('<w:rPr><w:b/><w:sz w:val="28"/></w:rPr>'),
     })
   })
 

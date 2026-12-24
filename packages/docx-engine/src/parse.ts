@@ -375,7 +375,7 @@ import { passOnOpen, type DocumentPass } from './glad/document-pass'
 import {
   dropdownField,
   emptyField,
-  hiddenSet,
+  MARKER,
   fieldCharParts,
   fldSimpleAttrs,
   heldAsHfField,
@@ -5328,6 +5328,8 @@ function extractRuns(
         if (fieldDepth === 0) {
           let merge: RegExpExecArray | null
           let empty: Run | null
+          const rule = !fieldNested && MERGE_CONTROL_FIELD_RE.test(fieldInstr)
+          const held = rule && ruleHasRun(ruleFields++)
           const xe = XE_INSTR_RE.exec(fieldInstr)
           const ta = TA_INSTR_RE.exec(fieldInstr)
           const tc = TC_INSTR_RE.exec(fieldInstr)
@@ -5351,7 +5353,10 @@ function extractRuns(
             const taRuns = taLongRuns(fieldInstrRuns)
             pushRun({ text: '', xeTerm: '', taInstr: ta[1], ...(taRuns ? { taRuns } : {}) }, rev)
           } else if (tc) pushRun({ text: '', xeTerm: '', tcInstr: tc[1] }, rev)
-          else if ((empty = emptyField(mergeIf ?? fieldInstr, fieldRunNodes, fieldCachedRuns)))
+          else if (
+            !held &&
+            (empty = emptyField(mergeIf ?? fieldInstr, fieldRunNodes, fieldCachedRuns))
+          )
             pushRun({ ...empty, ...(link ? { link } : {}) }, rev)
           else if (ref) {
             const name = ref[1] ?? ref[2]
@@ -5448,13 +5453,12 @@ function extractRuns(
               },
               rev,
             )
-          } else if (!fieldNested && MERGE_CONTROL_FIELD_RE.test(fieldInstr)) {
-            const held = ruleHasRun(ruleFields++)
+          } else if (rule) {
             pushRun(
               {
-                ...resultFormat(),
-                text: held ? NO_FIELD_RESULT : fieldCached || NO_FIELD_RESULT,
-                ...(held ? { fldBookmarkText: fieldCached } : hiddenSet(fieldInstr, fieldRunNodes)),
+                ...(held
+                  ? { ...MARKER, fldBookmarkText: fieldCached, fldFormat: resultFormat() }
+                  : { ...resultFormat(), text: fieldCached || NO_FIELD_RESULT }),
                 instrField: fieldInstr.trim(),
                 ...(link ? { link } : {}),
               },
