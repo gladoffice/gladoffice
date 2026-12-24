@@ -550,6 +550,90 @@ describe('master ops on export', () => {
     }
   })
 
+  /** a layout part's placeholders, as written */
+  const placeholdersOf = async (bytes: Uint8Array, name: string) => {
+    const { archive } = await openPptx(bytes)
+    const xml = archive.readText(listSlideLayouts(archive).find((l) => l.name === name)!.path)!
+    return [...xml.matchAll(/<p:ph\b[^>]*>/g)].map((m) => m[0])
+  }
+
+  it('a deleted layout undone after the save has its part again, date, footer and content boxes included', async () => {
+    const original = drawn()
+    const { doc, source } = await importPptx(original)
+    const layouts = doc.masters!.filter((m) => m.kind === 'layout')
+    const unused = layouts.filter((l) => !doc.pages.some((p) => p.layout === l.layout))
+    const without = run(
+      doc,
+      unused.map((l) => ({ op: 'removeLayout', layout: l.layout })),
+    )
+    const one = await savePptxOnto(without, { bytes: original, source, snapshot: doc })
+    // a save between, which has nothing to do with the layouts, keeps them for the undo
+    const noted = structuredClone(without)
+    noted.pages[0]!.notes = 'Changed'
+    const two = await savePptxOnto(noted, {
+      bytes: one.bytes,
+      source: one.source,
+      snapshot: without,
+    })
+    const three = await savePptxOnto(doc, { bytes: two.bytes, source: two.source, snapshot: noted })
+    const xmlOf = async (bytes: Uint8Array, name: string) => {
+      const { archive } = await openPptx(bytes)
+      return archive.readText(listSlideLayouts(archive).find((l) => l.name === name)!.path)
+    }
+    for (const { name } of unused) {
+      expect((await placeholdersOf(original, name)).length, name).toBeGreaterThan(0)
+      expect(await placeholdersOf(three.bytes, name), name).toEqual(
+        await placeholdersOf(original, name),
+      )
+    }
+    expect((await xmlOf(three.bytes, unused[0]!.name))!.length).toBeGreaterThan(0)
+    expect(listSlideLayouts((await openPptx(three.bytes)).archive)).toHaveLength(layouts.length)
+    if (xmllintAvailable())
+      expect(newProblems(await validatePptx(original), await validatePptx(three.bytes))).toEqual([])
+  })
+
+  it('a copied layout has every placeholder of its original, and the changes made to the copy', async () => {
+    const original = business()
+    const { doc, source } = await importPptx(original)
+    const from = doc.masters!.find((m) => m.layout === 'ppt/slideLayouts/slideLayout2.xml')!
+    const added = run(doc, [
+      { op: 'addLayout', name: 'Same', copy: from.layout },
+      { op: 'addLayout', name: 'Changed', copy: from.layout },
+    ])
+    const index = added.masters!.findIndex((m) => m.name === 'Changed')
+    const title = added.masters![index]!.page.elements.find(
+      (e) => e.type === 'text' && e.placeholder === 'title',
+    )!
+    const bar = { type: 'shape', id: 'bar', x: 0, y: 0, width: 100, height: 20, fill: '#123456' }
+    const edited = run(added, [
+      {
+        op: 'editMasters',
+        ops: [
+          { op: 'updateElement', id: title.id, set: { fontFamily: 'Georgia', x: 200 } },
+          { op: 'addElement', page: index, element: bar },
+          { op: 'setBackground', page: index, fill: '#abcdef', hideGraphics: true },
+        ],
+      },
+    ])
+    const { bytes } = await savePptxOnto(edited, { bytes: original, source, snapshot: doc })
+    const phs = await placeholdersOf(original, from.name)
+    expect(phs.some((ph) => ph.includes('type="dt"'))).toBe(true)
+    expect(await placeholdersOf(bytes, 'Same')).toEqual(phs)
+    expect(await placeholdersOf(bytes, 'Changed')).toEqual(phs)
+    const { archive } = await openPptx(bytes)
+    const xml = archive.readText(listSlideLayouts(archive).find((l) => l.name === 'Changed')!.path)!
+    expect(xml).toContain('typeface="Georgia"')
+    expect(xml.toUpperCase()).toContain('123456')
+    expect(xml.toUpperCase()).toContain('ABCDEF')
+    expect(xml).toMatch(/<p:sldLayout\b[^>]*showMasterSp="0"/)
+    // the original stays as it was
+    expect(archive.readText(from.layout!)).toBe(
+      (await openPptx(original)).archive.readText(from.layout!),
+    )
+    if (xmllintAvailable())
+      expect(newProblems(await validatePptx(original), await validatePptx(bytes))).toEqual([])
+  })
+
   it("an added layout's picture leaves the file with it, and an undo after the save writes both again", async () => {
     const original = business()
     const { doc, source } = await importPptx(original)

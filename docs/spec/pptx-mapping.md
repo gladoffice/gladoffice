@@ -652,7 +652,13 @@ size, weight and alignment of the placeholder's first level in its own `a:lstSty
 them, since the save keeps the master part's text styles as the file has them whatever the
 deck's master now says) and its own background when it has one, its relationship to the first master, that master's
 relationship and `p:sldLayoutId` (the next free id of the range master and layout ids
-share) and a content type override. From there on the save goes by the part: each layout
+share) and a content type override. A layout copied from one of the file's (`addLayout` with
+`copy`: the file's layout with the most equal elements, at least half of its own) is a copy of
+that part instead, and one an earlier save took out, back by an undo, is that part again, kept in
+the source map (`removed`) with the parts it used: date, footer and slide number boxes, a content
+placeholder's kind and whatever else the deck does not hold stay. Only what the deck changed is
+written into it: the name, the background, moved, deleted, changed and new shapes and placeholders;
+a changed date, footer or slide number box is only moved. From there on the save goes by the part: each layout
 id that is not its part's path (`custom-<n>`) is read as that part, on this save and on
 every later one (the source map keys the part to the layout page, whose id no other added
 layout ever has; the deck as saved and the deck now are each read by their own layout
@@ -679,7 +685,9 @@ r2)`, `a slide with the master's shapes moved onto a new layout still shows the 
 (review r2)`, `a slide duplicated as another moves onto an added layout keeps what only its
 file has`, `a copied layout has the frame its original's title takes from the master`, `an
 added layout's picture leaves the file with it, and an undo after the save writes both
-again`.
+again`, `a deleted layout undone after the save has its part again, date, footer and content boxes
+included`, `a copied layout has every placeholder of its original, and the changes made to the
+copy`.
 
 - **Source map.** `importPptx` also returns, per page, the slide part it came from
   (`ppt/slides/slideN.xml`) and, per top-level element, the `p:cNvPr id` (spid) of its

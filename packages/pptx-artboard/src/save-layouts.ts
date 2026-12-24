@@ -10,9 +10,15 @@ import {
   type TextElement,
 } from '@gladoffice/artboard/model'
 import {
+  collectSlideBundle,
+  deleteElement,
   deleteSlide,
+  elementSpid,
   escapeXmlAttr,
   insertBlankSlide,
+  materializeSlideBundle,
+  parseMasterPart,
+  patchedElementXml,
   patchSlideXml,
   removePartWithOwnedResources,
   type OpenedPptx,
@@ -35,7 +41,10 @@ import {
   relsXml,
   scratch,
 } from './masters-export'
-import type { PptxBase } from './save-slides'
+import { toBase64 } from '@gladoffice/platform/base64'
+import type { RemovedLayout } from './import-context'
+import { moveFrame, placementOf, same, unframed } from './save-elements'
+import { named, placeAbove, withIdsOf, type PptxBase } from './save-slides'
 
 type MasterSource = NonNullable<PptxBase['source']['masters']>
 
@@ -103,22 +112,211 @@ export async function writeAddedLayouts(
   for (const mp of doc.masters!) {
     if (mp.kind !== 'layout' || !mp.layout) continue
     if (known[mp.id]) continue
-    const path = await writeLayout(opened, doc, mp, masterPart, style, load, notice, added)
+    const first = Math.max(
+      0,
+      doc.pages.findIndex((p) => p.layout === mp.layout),
+    )
+    const own: ExportNotice[] = []
+    const path = nextLayoutPath(opened)
+    const origin =
+      restoredLayout(opened, mp, masterPart, path, base) ?? copiedLayout(opened, doc, mp, base)
+    const elements = origin
+      ? await writeFrom(opened, mp, path, origin, style, load, own)
+      : await writeAfresh(opened, mp, path, masterPart, style, load, own)
+    notice.push(...own.map((n) => ({ ...n, page: first })))
+    register(opened, path, masterPart)
+    added[mp.id] = { part: path, elements }
     parts.set(mp.layout, path)
   }
   return { parts, added }
 }
 
-async function writeLayout(
+const masterRel = (masterPart: string) =>
+  `<Relationship Id="rIdGladMaster" Type="${REL}/slideMaster" Target="../slideMasters/${masterPart.slice(masterPart.lastIndexOf('/') + 1)}"/>`
+
+/** a layout part a new one goes on from, which keeps what the deck does not hold (its date,
+ * footer and slide number boxes, a content placeholder's kind) */
+interface Origin {
+  xml: string
+  rels: string
+  /** the layout as that part has it, with the ids of the new one's elements */
+  was: MasterPage
+  elements: Record<string, number[]>
+}
+
+/** a layout an earlier save took out, back in the deck by an undo: its part as it was */
+function restoredLayout(
+  opened: OpenedPptx,
+  mp: MasterPage,
+  masterPart: string,
+  path: string,
+  base: PptxBase,
+): Origin | undefined {
+  const kept = base.source.removed?.[mp.id]
+  if (!kept) return undefined
+  // what the file still has is used from there
+  const parts = Object.fromEntries(
+    Object.entries(kept.bundle.parts).filter(([part, base64]) => {
+      const now = opened.archive.readBytes(part)
+      return !now || toBase64(now) !== base64
+    }),
+  )
+  const rels = materializeSlideBundle(opened.archive, { ...kept.bundle, parts }, path, '')
+  return {
+    xml: kept.bundle.slideXml,
+    rels: rels.replace('</Relationships>', () => `${masterRel(masterPart)}</Relationships>`),
+    was: kept.layout,
+    elements: kept.elements,
+  }
+}
+
+/**
+ * The file's layout `mp` is a copy of (addLayout with `copy`): the one with the most equal
+ * elements, at least half of its own; of equals the nearest before it, where a copy is put
+ */
+function copiedLayout(
   opened: OpenedPptx,
   doc: ArtboardDocument,
   mp: MasterPage,
+  base: PptxBase,
+): Origin | undefined {
+  const at = doc.masters!.indexOf(mp)
+  const before = (m: MasterPage) => {
+    const i = doc.masters!.findIndex((x) => x.id === m.id)
+    return i < 0 || i > at ? doc.masters!.length : at - i
+  }
+  const now = new Map(mp.page.elements.map((e) => [e.id, e]))
+  let best: Origin | undefined
+  let most = 0
+  for (const old of [...(base.snapshot.masters ?? [])].sort((a, b) => before(a) - before(b))) {
+    const from = base.source.masters?.[old.id]
+    const xml = old.kind === 'layout' && from && opened.archive.readText(from.part)
+    if (!xml) continue
+    const { ids, page } = withIdsOf(old.page, mp.page)
+    const equal = page.elements.filter((e) => {
+      const x = now.get(e.id)
+      return x && same(unframed(e), unframed(x))
+    }).length
+    if (equal < page.elements.length / 2 || equal <= most) continue
+    most = equal
+    best = {
+      xml,
+      rels: opened.archive.readText(relsOf(from.part)) ?? relsXml([]),
+      was: { ...old, page },
+      elements: Object.fromEntries(
+        Object.entries(from.elements).map(([id, spids]) => [ids.get(id) ?? id, spids]),
+      ),
+    }
+  }
+  return best
+}
+
+/** the layout as a copy of the part it goes on from, with what the deck changed; returns the
+ * shape ids of its elements */
+async function writeFrom(
+  opened: OpenedPptx,
+  mp: MasterPage,
+  path: string,
+  { xml, rels, was, elements: from }: Origin,
+  style: (el: TextElement) => string,
+  load: LoadImage,
+  notice: ExportNotice[],
+): Promise<Record<string, number[]>> {
+  let start = named(xml, mp.name)
+  if (!mp.hidesMaster !== !was.hidesMaster)
+    start = start.replace(/<p:sldLayout\b[^>]*>/, (tag) => {
+      const shown = tag.replace(/\sshowMasterSp=(?:"[^"]*"|'[^']*')/, '')
+      return mp.hidesMaster ? shown.replace(/>$/, ' showMasterSp="0">') : shown
+    })
+  if (!mp.ownBackground) start = start.replace(/<p:bg>[\s\S]*?<\/p:bg>/, '')
+  put(opened, path, start)
+  put(opened, relsOf(path), rels)
+  const part = parseMasterPart(opened.archive, path)!
+  // the slide writers write onto a slide of the deck: the layout stands there meanwhile
+  const at = opened.deck.slides.push(part) - 1
+  const elements: Record<string, number[]> = {}
+  const before = new Map(was.page.elements.map((e) => [e.id, e]))
+  const fresh: TextElement[] = []
+  const liveOf = (id: string) => part.elements.find((e) => from[id]?.includes(elementSpid(e) ?? -1))
+  let below: number | null = null
+  for (const el of mp.page.elements) {
+    const old = before.get(el.id)
+    const live = old && liveOf(el.id)
+    // a date, footer or slide number box stays the file's: written again, it would be a text box
+    const box = el.type === 'text' && !!(el.field || el.footer)
+    if (old && (box || same(unframed(el), unframed(old)))) {
+      if (live && !same(placementOf(el), placementOf(old))) moveFrame(live, el, old)
+      elements[el.id] = from[el.id] ?? []
+      below = elements[el.id]!.at(-1) ?? below
+      continue
+    }
+    if (isPlaceholder(el)) {
+      if (!live) {
+        fresh.push(el)
+        continue
+      }
+      // the slides on the layout name its placeholder by type and index: they stay
+      const ph = /<p:ph\b[^>]*?(?:\/>|>[\s\S]*?<\/p:ph>)/.exec(patchedElementXml(live))
+      const spid = elementSpid(live)!
+      live.anchor.originalXml = placeholderXml(el, spid, style(el)).replace(
+        /<p:ph\b[^>]*\/>/,
+        (own) => ph?.[0] ?? own,
+      )
+      part.structureDirty = true
+      elements[el.id] = [spid]
+      below = spid
+      continue
+    }
+    if (live) deleteElement(opened, part, live.id)
+    if (!graphics(mp).includes(el)) continue
+    const written = await writeElements(opened, at, [el], load, notice)
+    for (const w of written) {
+      placeAbove(opened, at, w.spid, below)
+      below = w.spid
+    }
+    elements[el.id] = written.map((w) => w.spid)
+  }
+  for (const old of was.page.elements) {
+    const live = !mp.page.elements.some((e) => e.id === old.id) && liveOf(old.id)
+    if (live) deleteElement(opened, part, live.id)
+  }
+  const { background: fill, backgroundImage: picture } = mp.page
+  if (
+    mp.ownBackground &&
+    !(was.ownBackground && same([fill, picture], [was.page.background, was.page.backgroundImage]))
+  ) {
+    background(opened, part, fill)
+    if (picture) await backgroundImage(opened, part, picture, load)
+  }
+  opened.deck.slides.splice(at, 1)
+  const done = patchSlideXml(part)
+  let spid = Math.max(1, ...[...done.matchAll(/<p:cNvPr\b[^>]*?\sid="(\d+)"/g)].map((m) => +m[1]!))
+  const phs = fresh.map((el) => {
+    elements[el.id] = [++spid]
+    return placeholderXml(el, spid, style(el))
+  })
+  put(
+    opened,
+    path,
+    // the shape tree's own extension list stays its last child
+    done.replace(
+      /(?:<p:extLst>(?:(?!<\/p:extLst>)[\s\S])*<\/p:extLst>\s*)?<\/p:spTree>/,
+      (end) => phs.join('') + end,
+    ),
+  )
+  return elements
+}
+
+/** the layout as a new part, from the deck alone; returns the shape ids of its elements */
+async function writeAfresh(
+  opened: OpenedPptx,
+  mp: MasterPage,
+  path: string,
   masterPart: string,
   style: (el: TextElement) => string,
   load: LoadImage,
   notice: ExportNotice[],
-  added: MasterSource,
-): Promise<string> {
+): Promise<Record<string, number[]>> {
   // its shapes are written on a scratch slide, whose shape tree and relationships it takes
   insertBlankSlide(opened, 0)
   const slide = opened.deck.slides[1]!
@@ -126,13 +324,7 @@ async function writeLayout(
     background(opened, slide, mp.page.background)
     if (mp.page.backgroundImage) await backgroundImage(opened, slide, mp.page.backgroundImage, load)
   }
-  const first = Math.max(
-    0,
-    doc.pages.findIndex((p) => p.layout === mp.layout),
-  )
-  const own: ExportNotice[] = []
-  const written = await writeElements(opened, 1, graphics(mp), load, own)
-  notice.push(...own.map((n) => ({ ...n, page: first })))
+  const written = await writeElements(opened, 1, graphics(mp), load, notice)
   // the writers change the slide's model; its part is written when the package is saved
   put(opened, slide.path, patchSlideXml(slide))
   const s = scratch(opened, 1)
@@ -146,8 +338,6 @@ async function writeLayout(
       return placeholderXml(el, spid++, style(el))
     })
     .join('')
-  const path = nextLayoutPath(opened)
-  const name = path.slice(path.lastIndexOf('/') + 1)
   const hides = mp.hidesMaster ? ' showMasterSp="0"' : ''
   put(
     opened,
@@ -158,17 +348,15 @@ async function writeLayout(
       `<p:cSld name="${escapeXmlAttr(mp.name)}">${s.bg}${s.tree.replace('</p:spTree>', () => `${phs}</p:spTree>`)}</p:cSld>` +
       '<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>',
   )
-  put(
-    opened,
-    relsOf(path),
-    relsXml([
-      ...s.rels,
-      `<Relationship Id="rIdGladMaster" Type="${REL}/slideMaster" Target="../slideMasters/${masterPart.slice(masterPart.lastIndexOf('/') + 1)}"/>`,
-    ]),
-  )
+  put(opened, relsOf(path), relsXml([...s.rels, masterRel(masterPart)]))
   // the scratch slide goes; the pictures it wrote stay, the layout's relationships hold them
   deleteSlide(opened, 1)
+  return elements
+}
 
+/** lists the layout part in its master and the content types */
+function register(opened: OpenedPptx, path: string, masterPart: string): void {
+  const name = path.slice(path.lastIndexOf('/') + 1)
   const rels = opened.archive.readText(relsOf(masterPart)) ?? relsXml([])
   let n = 1
   while (new RegExp(`Id=["']rIdGladLayout${n}["']`).test(rels)) n++
@@ -203,17 +391,16 @@ async function writeLayout(
       () => `<Override PartName="/${path}" ContentType="${LAYOUT_TYPE}"/></Types>`,
     ),
   )
-  added[mp.id] = { part: path, elements }
-  return path
 }
 
-/** the layout parts of the file whose layout the deck deleted: no new slide goes on one */
-export function deletedLayouts(doc: ArtboardDocument, base: PptxBase): Set<string> {
+/** the layout parts of the file whose layout the deck deleted, and that layout: no new slide
+ * goes on one */
+export function deletedLayouts(doc: ArtboardDocument, base: PptxBase): Map<string, MasterPage> {
   const kept = new Set((doc.masters ?? []).map((m) => m.id))
-  return new Set(
-    (base.snapshot.masters ?? []).flatMap((mp) => {
+  return new Map(
+    (base.snapshot.masters ?? []).flatMap((mp): [string, MasterPage][] => {
       const part = base.source.masters?.[mp.id]?.part
-      return mp.kind === 'layout' && !kept.has(mp.id) && part ? [part] : []
+      return mp.kind === 'layout' && !kept.has(mp.id) && part ? [[part, mp]] : []
     }),
   )
 }
@@ -221,10 +408,16 @@ export function deletedLayouts(doc: ArtboardDocument, base: PptxBase): Set<strin
 /**
  * Each deleted layout's part (deletedLayouts): dropped from its master's list and
  * relationships, then removed with what only it used. A part a slide still uses stays.
+ * Returns what was taken out, by page id, for an undo after the save.
  */
-export function removeDeletedLayouts(opened: OpenedPptx, gone: Set<string>): void {
+export function removeDeletedLayouts(
+  opened: OpenedPptx,
+  gone: Map<string, MasterPage>,
+  base: PptxBase,
+): Record<string, RemovedLayout> {
+  const removed: Record<string, RemovedLayout> = {}
   const used = new Set(opened.deck.slides.map((s) => s.layoutPath))
-  for (const part of gone) {
+  for (const [part, layout] of gone) {
     if (used.has(part)) continue
     const master = [...opened.archive.entries.keys()].find(
       (p) =>
@@ -248,8 +441,18 @@ export function removeDeletedLayouts(opened: OpenedPptx, gone: Set<string>): voi
         rels.replace(new RegExp(`<Relationship\\b[^>]*\\bId=["']${rel.id}["'][^>]*/>`), ''),
       )
     }
+    // its master and that one's layouts are not among the parts it is kept with
+    const own = opened.archive.readText(relsOf(part)) ?? relsXml([])
+    const xml = opened.archive.readText(part)!
+    put(opened, relsOf(part), own.replace(/<Relationship\b[^>]*\/slideMaster["'][^>]*>/, ''))
+    removed[layout.id] = {
+      layout,
+      elements: base.source.masters![layout.id]!.elements,
+      bundle: collectSlideBundle(opened.archive, part, xml),
+    }
     removePartWithOwnedResources(opened.archive, part)
   }
+  return removed
 }
 
 /** the deck with its layout ids as the parts they are saved as (writeAddedLayouts) */

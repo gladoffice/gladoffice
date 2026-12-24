@@ -466,7 +466,12 @@ export async function savePptxOnto(
   await writeMasters(opened, doc, base, load, source)
   if (Object.keys(layoutParts.added).length)
     Object.assign((source.masters ??= {}), layoutParts.added)
-  removeDeletedLayouts(opened, gone)
+  const inDeck = new Set(doc.masters?.map((m) => m.id))
+  const removed = Object.entries({
+    ...base.source.removed,
+    ...removeDeletedLayouts(opened, gone, base),
+  }).filter(([id]) => !inDeck.has(id))
+  if (removed.length) source.removed = Object.fromEntries(removed)
   // sections only when they changed: untouched decks keep presentation.xml as it was
   const shape = (d: ArtboardDocument) =>
     JSON.stringify(sectionRanges(d).map((r) => [r.section.name, r.pages]))

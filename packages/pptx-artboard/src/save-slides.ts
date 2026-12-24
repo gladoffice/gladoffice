@@ -114,6 +114,24 @@ export function seedSlide(opened: OpenedPptx): boolean {
 /** A page as it was, and where its slide has it. */
 type Origin = { from: PptxSource['pages'][string]; old: Page }
 
+/** `was` with the ids of the elements of the same type and name on `page`, its copy. */
+export function withIdsOf(was: Page, page: Page): { ids: Map<string, string>; page: Page } {
+  const ids = new Map<string, string>()
+  const pair = (a: CanvasElement[], b: CanvasElement[]) => {
+    const left = [...b]
+    for (const e of a) {
+      const at = left.findIndex((x) => x.type === e.type && x.name === e.name)
+      if (at < 0) continue
+      const [x] = left.splice(at, 1)
+      ids.set(e.id, x!.id)
+      if (e.type === 'group') pair(e.children, (x as typeof e).children)
+    }
+  }
+  pair(was.elements, page.elements)
+  const text = JSON.stringify(was, (_key, v) => (typeof v === 'string' ? (ids.get(v) ?? v) : v))
+  return { ids, page: JSON.parse(text) as Page }
+}
+
 /**
  * The slide of the original a new page is a copy of (Duplicate, Paste), as if the page came
  * from it: the snapshot's page with the ids of the copy's elements of the same type and name.
@@ -126,21 +144,7 @@ function copiedFrom(page: Page, base: PptxBase): Origin | null {
   for (const was of base.snapshot.pages) {
     const source = base.source.pages[was.id]
     if (!source || was.layout !== page.layout) continue
-    const ids = new Map<string, string>()
-    const pair = (a: CanvasElement[], b: CanvasElement[]) => {
-      const left = [...b]
-      for (const e of a) {
-        const at = left.findIndex((x) => x.type === e.type && x.name === e.name)
-        if (at < 0) continue
-        const [x] = left.splice(at, 1)
-        ids.set(e.id, x!.id)
-        if (e.type === 'group') pair(e.children, (x as typeof e).children)
-      }
-    }
-    pair(was.elements, page.elements)
-    const old = JSON.parse(
-      JSON.stringify(was, (_key, v) => (typeof v === 'string' ? (ids.get(v) ?? v) : v)),
-    ) as Page
+    const { ids, page: old } = withIdsOf(was, page)
     // an unlocked master graphic is still the master's
     old.elements = old.elements.map((e) => {
       const x = now.get(e.id)
@@ -527,6 +531,15 @@ export async function writeNewPage(
   return { written, fits }
 }
 
+/** A master or layout part with another name. */
+export const named = (xml: string, name: string): string =>
+  // the start tag by its quoted attributes (a raw `>` may stand in one); a function, so a
+  // name with `$&` or `$1` stays literal
+  xml.replace(
+    /<p:cSld\b(?:\s+[\w:]+\s*=\s*(?:"[^"]*"|'[^']*'))*\s*>/,
+    () => `<p:cSld name="${escapeXmlAttr(name)}">`,
+  )
+
 /**
  * Slide Master view's edits that PowerPoint's master and layout parts take back: the
  * background, and the moves, resizes and deletions of their own shapes. The rest reaches
@@ -550,18 +563,7 @@ export async function writeMasters(
     source.masters[mp.id] = { part: from.part, elements: map }
     // a renamed layout (the agent's renameLayout): its `<p:cSld name>`
     const xml = mp.name !== old.name ? opened.archive.readText(from.part) : undefined
-    if (xml)
-      opened.archive.entries.set(
-        from.part,
-        new TextEncoder().encode(
-          // the start tag by its quoted attributes (a raw `>` may stand in one); a function,
-          // so a name with `$&` or `$1` stays literal
-          xml.replace(
-            /<p:cSld\b(?:\s+[\w:]+\s*=\s*(?:"[^"]*"|'[^']*'))*\s*>/,
-            () => `<p:cSld name="${escapeXmlAttr(mp.name)}">`,
-          ),
-        ),
-      )
+    if (xml) opened.archive.entries.set(from.part, new TextEncoder().encode(named(xml, mp.name)))
     if (same(mp.page, old.page)) {
       Object.assign(map, from.elements)
       continue
