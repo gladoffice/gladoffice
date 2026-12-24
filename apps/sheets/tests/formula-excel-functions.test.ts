@@ -376,6 +376,13 @@ describe('outside-source functions', () => {
 })
 
 describe('GROUPBY', () => {
+  it('GROUPBY orders its keys as Sort does', () => {
+    expect(groupBy([['item 10'], ['item 2']], [[1], [2]], 'SUM', { totalDepth: 0 })).toEqual([
+      ['item 2', 2],
+      ['item 10', 1],
+    ])
+  })
+
   it('GROUPBY groups the rows, totals them and reads the function by name', async () => {
     // excel-groupby-one.xlsx, 'Basic formula'!E3: =GROUPBY(B2:B32, C2:C32, _xleta.SUM) over a
     // header row, as stored in the file

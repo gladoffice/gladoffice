@@ -142,6 +142,7 @@
   when={ui.chartData === el.id}
   open={ui.chartData === el.id}
   onClose={() => (ui.chartData = null)}
+  onfail={() => (ui.chartData = null)}
   {el}
 />
 {#if !pie && chart.type !== 'scatter'}

@@ -1343,6 +1343,11 @@ export const pt = {
     'A pasta de trabalho salva ultrapassaria o limite de 256 MiB do navegador para dados descompactados e não poderia ser aberta novamente.',
   appSaveOverPartLimit:
     'A pasta de trabalho salva ultrapassaria o limite do navegador de 10.000 partes e não poderia ser aberta novamente.',
+  appCsvSavedUtf8: 'Salvo como UTF-8, pois a codificação {encoding} não aceita alguns caracteres.',
+  appInvalidBytes:
+    'Alguns bytes não são texto {encoding} e aparecem como �. No primeiro salvamento, o local é perguntado, então o original fica como está.',
+  appRecoveryTextCut:
+    'A cópia de recuperação mantém apenas 32.767 caracteres de uma célula. Salve o arquivo para manter o texto inteiro.',
   appCsvOpenedDecimal: 'O arquivo foi aberto com vírgulas como separadores decimais.',
   appCsvOpenSeparators: 'Reabrir com vírgulas como delimitadores de coluna',
   appCsvReopenAsk:

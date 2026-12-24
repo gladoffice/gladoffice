@@ -69,7 +69,7 @@ export const formatVersion =
  * of them (`playback`, below).
  */
 export const editorHelpers =
-  /\/(?:packages\/(?:ui\/src\/(?:editable-target|toast-bus|styles-once|ai-mark-load|optional-load|svelte\/(?:lazy-part|reactive-strings)\.svelte)|platform\/src\/(?:escape|base64|lazy-agent-surface)|i18n\/src\/lazy-strings))\.ts$/
+  /\/(?:packages\/(?:ui\/src\/(?:editable-target|toast-bus|styles-once|ai-mark-load|optional-load|svelte\/(?:lazy-part|reactive-strings)\.svelte)|platform\/src\/(?:escape|base64|lazy-agent-surface)|i18n\/src\/lazy-strings|ooxml-repair\/src\/main-part))\.ts$/
 
 /**
  * The playback report the tab's control reads (`@gladoffice/platform/playback`, about 0.4 KB
@@ -630,7 +630,7 @@ export const audioModelParts = /\/packages\/audio-core\/src\/(?:model|peaks|resa
  * it too: every compressed export loads both, so one request instead of a chunk of its own.
  */
 export const soundTags =
-  /\/(?:packages\/audio-core\/src\/(?:tags-file|sound-write|wav-labels)|apps\/audio\/src\/(?:sound-info|encode\/save)|apps\/music\/src\/audio-encode)\.ts$/
+  /\/(?:packages\/audio-core\/src\/(?:tags-file|sound-write|channel-mask|wav-labels)|apps\/audio\/src\/(?:sound-info|encode\/save)|apps\/music\/src\/audio-encode)\.ts$/
 
 /**
  * The MP4 and M4A writers' small helpers: the AAC encoder choice and the export-time cleaner

@@ -1542,7 +1542,9 @@ other-classical and the groups human and ai`.
   opening: it fetches the piece, and the Worker loads its data files, arranges it and
   renders its first chunk; the click then starts from there. A spinner shows until sound
   starts. ▶ becomes ■ on the playing row; another row's ▶ switches to it; closing the view
-  stops it.
+  stops it. When the Worker cannot load (offline before its code came) or dies, the piece
+  stops with "“{name}” could not play", a whole render is refused, and the next request
+  starts a new Worker.
 - **Whole renders** (background music, editors.md):
   `PreviewPlayer.render(doc, onProgress?, seconds?, onChunk?)` renders a piece whole (or
   its first `seconds`) in the same Worker, in time order (`MusicRenderer.progressive` from the start, equal to the full render sample
@@ -2158,6 +2160,9 @@ Preview (`packages/music-library/tests/preview.test.ts`):
 - `pointing at ▶ prepares the piece without sound and the click reuses it`
 - `a prepared piece plays from the render begun while pointing at it`
 - `a whole render reports rising progress`
+- `a player whose worker cannot load says so and tries a new worker next time`
+  (`tests/preview-worker-error.test.ts`)
+- `a piece still downloading when the view closes starts no worker` (the same file)
 
 View (`packages/music-library/tests/view.test.ts`, jsdom):
 

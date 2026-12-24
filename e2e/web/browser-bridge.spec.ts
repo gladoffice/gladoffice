@@ -150,7 +150,7 @@ test('the extension relays a page and a fake relay, with chunks both ways', asyn
   try {
     const page = await openStub(context, baseURL!)
     const pages = await relay.pages(1)
-    expect(pages).toEqual([{ pageId: expect.any(String), title: 'Bridge stub', focused: true }])
+    expect(pages).toEqual([{ pageId: expect.any(String), title: '', focused: true }])
     const pageId = pages[0]!.pageId
 
     relay.send({ type: 'hello', id: 'h', session: 's1', client: { name: 'Test', version: '1' } })

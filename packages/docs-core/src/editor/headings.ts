@@ -19,6 +19,15 @@ export type HeadingStyles = ReadonlyMap<
 /** Node types that can be a heading without being a docHeading */
 const HEADING_CAPABLE: Record<string, true> = { docParagraph: true, docListItem: true }
 
+/** The words a reader sees: without hidden text (w:vanish, its style's included). */
+export function visibleText(node: PmNode): string {
+  let text = ''
+  node.descendants((child) => {
+    if (child.isLeaf && !child.marks.some((mark) => mark.attrs.vanish)) text += child.textContent
+  })
+  return text
+}
+
 /**
  * Single heading predicate shared by TOC, nav pane and TOC page backfill (document order).
  *
@@ -31,23 +40,22 @@ const HEADING_CAPABLE: Record<string, true> = { docParagraph: true, docListItem:
 export function collectHeadings(
   doc: PmNode,
   styles?: HeadingStyles,
-  /** keep blank headings (the navigation pane lists a just-inserted heading before it has text) */
+  /** keep blank headings (the navigation pane lists a just-inserted one), but not hidden ones */
   includeEmpty = false,
 ): HeadingRef[] {
   const out: HeadingRef[] = []
+  const add = (node: PmNode, level: number, pos: number) => {
+    const text = visibleText(node)
+    if (text.trim() || (includeEmpty && !node.textContent.trim())) out.push({ text, level, pos })
+  }
   doc.forEach((node, offset) => {
-    if (node.type.name === 'docHeading') {
-      if (includeEmpty || node.textContent.trim())
-        out.push({ text: node.textContent, level: Number(node.attrs.level) || 1, pos: offset })
-      return
-    }
+    if (node.type.name === 'docHeading') return add(node, Number(node.attrs.level) || 1, offset)
     if (!styles || HEADING_CAPABLE[node.type.name] !== true) return
     const styleId = typeof node.attrs?.styleId === 'string' ? node.attrs.styleId : ''
     const style = styleId ? styles.get(styleId) : undefined
     // w:outlineLvl 9 on the style means body text even when a basedOn ancestor is a heading
     if (!style?.headingLevel || style.headingOutlineOff) return
-    if (!includeEmpty && !node.textContent.trim()) return
-    out.push({ text: node.textContent, level: style.headingLevel, pos: offset })
+    add(node, style.headingLevel, offset)
   })
   return out
 }

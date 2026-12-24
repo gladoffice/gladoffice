@@ -80,7 +80,7 @@ export function authorGroups(catalog: Authored): AuthorGroups {
     } else models.add(modelOf(catalog.authors[piece.author]!))
   const listed = [...counts]
     .filter(([, count]) => count >= COMPOSER_MIN_PIECES)
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'en'))
     .map(([composer]) => composer)
   const groups = { listed, composers: new Set(counts.keys()), models }
   groupsOf.set(catalog.pieces, groups)

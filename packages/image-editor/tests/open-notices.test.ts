@@ -12,6 +12,7 @@ import { exifBlock, icc, jpegFile } from './file-parts'
 import { press, stubBrowser } from './harness'
 import { webpChunks } from '@gladoffice/ooxml-repair/webp'
 import { webpLossless } from '../src/formats/webp-lossless'
+import { encodePsd } from '../src/formats/psd'
 
 // the format worker's answers, without a worker
 vi.mock('../src/formats/run', async () => ({
@@ -145,6 +146,23 @@ describe('opening notices', () => {
     // not a change of the picture: an untouched Save still hands back the file itself
     expect(context.onDirty).not.toHaveBeenCalledWith(true)
     expect((await handle.save()).bytes).toBe(context.file!.bytes)
+    handle.dispose()
+  })
+
+  it('a PSD says what it keeps though the picture shows without it, and saves in place', async () => {
+    const pixels = { width: 40, height: 30, data: new Uint8ClampedArray(4800).fill(9) }
+    const layer = { name: 'a', visible: true, opacity: 1, pixels, psdKept: { fillOpacity: 0.4 } }
+    const rect = { top: 0, left: 0, bottom: 30, right: 20 }
+    const board = { ...layer, id: 1, kind: 'group' as const, psdKept: { artboard: { rect } } }
+    const psd = encodePsd([board, { ...layer, parent: 1 }], 40, 30, pixels)
+    const { handle, context, notice } = await opened('a.psd', psd, 'image/vnd.adobe.photoshop')
+    await vi.waitFor(() =>
+      expect(notice()).toBe(
+        'The picture shows without this, but saving as PSD keeps it: artboards and Fill opacity. ' +
+          'Cropping, turning, flipping or resizing the image removes the artboards.',
+      ),
+    )
+    expect(context.onSaveAsFirst).not.toHaveBeenCalled()
     handle.dispose()
   })
 

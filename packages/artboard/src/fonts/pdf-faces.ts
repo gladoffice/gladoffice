@@ -132,5 +132,5 @@ export async function pdfFonts(pages: Page[]): Promise<PdfFonts> {
     )!
     return [{ url: face[2], bold, italic }, ...cjk]
   }
-  return { choose, bytes, missing: missing.sort((a, b) => a.localeCompare(b)) }
+  return { choose, bytes, missing: missing.sort((a, b) => a.localeCompare(b, 'en')) }
 }
