@@ -1,5 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
-import { createBlankPptx, openPptx, type OpenedPptx, setSlideNotes } from '@gladoffice/pptx-engine'
+import {
+  addChart,
+  addElement,
+  createBlankPptx,
+  type GroupElement,
+  openPptx,
+  type OpenedPptx,
+  setSlideNotes,
+} from '@gladoffice/pptx-engine'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { type Op, runTxn } from '../../src/ops'
 
@@ -38,6 +46,33 @@ describe('our additions to the ops', () => {
     expect(
       run({ op: 'setChart', target: { slide: 0, el: 'x' }, patch: { colors: [] } }).applied,
     ).toBe(false)
+  })
+
+  it('setChart takes a chart in a group, and warns when its workbook could not be kept', async () => {
+    const deck = await openPptx(await createBlankPptx())
+    const chart = addChart(deck, 0, {
+      kind: 'bar',
+      categories: ['A'],
+      series: [{ name: 'S', values: [1] }],
+      offset,
+    })!.elementId
+    const edit = (patch: object, more: object = {}, el = chart) =>
+      runTxn(deck, { ops: [{ op: 'setChart', target: { slide: 0, el }, patch, ...more }] })
+    const book = [...deck.archive.entries.keys()].find((p) => p.startsWith('ppt/embeddings/'))!
+    const data = { categories: ['B'], series: [{ name: 'S', values: [2] }] }
+    expect(edit(data).records![0]!.warning).toBeUndefined()
+    deck.archive.entries.set(book, new Uint8Array([1, 2, 3]))
+    expect(edit({ title: 'T' }).records![0]!.warning).toBeUndefined()
+    expect(edit({ categories: ['C'] }).records![0]!.warning).toMatch(/replaced by a new workbook/)
+
+    addElement(deck.deck.slides[0]!, { kind: 'rect', offset })
+    const els = deck.deck.slides[0]!.elements.map((e) => e.id)
+    runTxn(deck, { ops: [{ op: 'groupElements', target: { slide: 0 }, els }] })
+    const group = deck.deck.slides[0]!.elements.find((e) => e.type === 'group') as GroupElement
+    const member = group.children.find((e) => e.type === 'chart')!.id
+    const r = edit({ categories: ['D'] }, { group: group.id }, member)
+    expect(r.failures ?? []).toEqual([])
+    expect(r.records![0]!.warning).toBeUndefined()
   })
 
   it('refuses a venn of more than four groups instead of dropping the rest', () => {

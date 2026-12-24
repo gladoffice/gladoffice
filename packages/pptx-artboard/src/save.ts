@@ -23,6 +23,7 @@ import {
   setSlideHidden,
   setSlideNotes,
   setSlideBgGraphicsHidden,
+  type SlideElement,
 } from '@gladoffice/pptx-engine'
 import {
   background,
@@ -84,7 +85,7 @@ import {
   hasEquation,
   hasMissingPicture,
   hasSmartArt,
-  hasWorkbook,
+  keepWorkbooks,
   labelEquation,
   loadModel3dFrames,
   moveFrame,
@@ -373,10 +374,15 @@ export async function savePptxOnto(
       }
       if (!mapped) copiedEquations(index, written)
       if (Array.isArray(mapped) && !kept.has(el.id)) {
-        const { path, elements } = opened.deck.slides[index]!
-        const own = elements.filter((e) => mapped.includes(elementSpid(e) ?? -1))
-        if (written.length && own.some((e) => hasWorkbook(opened, path, e.anchor.originalXml)))
-          notice.push({ page: index, kind: 'workbook', element: el.name ?? el.id })
+        const shapes = (spids: number[]) =>
+          opened.deck.slides[index]!.elements.filter((e) => spids.includes(elementSpid(e) ?? -1))
+        const xmlOf = (list: SlideElement[]) => list.map((e) => e.anchor.originalXml).join('')
+        const own = shapes(mapped)
+        if (written.length) {
+          const was = old.elements.find((e) => e.id === el.id)
+          const now = xmlOf(shapes(written.map((w) => w.spid)))
+          keepWorkbooks(opened, index, [was, xmlOf(own)], [el, now], notice)
+        }
         if (written.length && own.some((e) => hasEquation(e.anchor.originalXml)))
           notice.push({ page: index, kind: 'equation', element: el.name ?? el.id })
         if (written.length && own.some((e) => hasSmartArt(e.anchor.originalXml)))

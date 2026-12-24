@@ -54,46 +54,6 @@ describe('deleted content', () => {
     expect(books).toHaveLength(1)
   })
 
-  it.each([
-    ['xlsb', 'application/vnd.ms-excel.sheet.binary.macroEnabled.12'],
-    ['xlsm', 'application/vnd.ms-excel.sheet.macroEnabled.12'],
-  ])('a chart with an .%s workbook gets an .xlsx one when its data changes', async (ext, type) => {
-    const pres = new PptxGenJS()
-    const old = [{ name: 'Old', labels: ['A', 'B'], values: [1, 2] }]
-    pres.addSlide().addChart('bar', old, { x: 1, y: 1, w: 6, h: 4 })
-    const zip = await JSZip.loadAsync(
-      (await pres.write({ outputType: 'uint8array' })) as Uint8Array,
-    )
-    const book = Object.keys(zip.files).find((p) => p.endsWith('.xlsx'))!
-    const rels = Object.keys(zip.files).find((p) => /charts\/_rels\/./.test(p))!
-    const edit = async (part: string, change: (xml: string) => string) =>
-      zip.file(part, change(await zip.file(part)!.async('string')))
-    zip.file(book.replace(/xlsx$/, ext), 'OLD WORKBOOK').remove(book)
-    await edit(rels, (xml) => xml.replace('.xlsx"', `.${ext}"`))
-    await edit('[Content_Types].xml', (xml) =>
-      xml.replace(
-        /<Default Extension="xlsx"[^>]*>/,
-        `<Default Extension="${ext}" ContentType="${type}"/>`,
-      ),
-    )
-
-    const opened = await openPptx(await zip.generateAsync({ type: 'uint8array' }))
-    const slide = opened.deck.slides[0]!
-    const chart = slide.elements.find((e) => e.type === 'chart')!
-    markChartEditable(slide, chart.id)
-    const patch = { categories: ['Q1'], series: [{ name: 'Sales', values: [41] }] }
-    expect(editChartElement(opened, 0, chart.id, patch)).toBe(true)
-    const saved = await JSZip.loadAsync(await savePptx(opened))
-    const books = Object.keys(saved.files).filter((p) => /embeddings\/./.test(p))
-    expect(books).toEqual([expect.stringMatching(/\.xlsx$/)])
-    expect(await saved.file(rels)!.async('string')).toContain(
-      `"../embeddings/${books[0]!.split('/').pop()}"`,
-    )
-    expect(await saved.file('[Content_Types].xml')!.async('string')).toMatch(
-      /Extension="xlsx" ContentType="[^"]*spreadsheetml\.sheet"/,
-    )
-  })
-
   const standard = () =>
     openPptx(readFileSync(new URL('../fixtures/01_standard_business.pptx', import.meta.url)))
 
@@ -144,7 +104,23 @@ describe('deleted content', () => {
           ),
       )
     }
+    // named only by a like, a reaction or a task of a comment that stays
+    const more = ['{1C}', '{1D}', '{1E}']
+    put(
+      'ppt/authors.xml',
+      archive
+        .readText('ppt/authors.xml')!
+        .replace(
+          '</p188:authorLst>',
+          () => more.map((id) => author(id, `Fan ${id}`)).join('') + '</p188:authorLst>',
+        ),
+    )
+    put(
+      'ppt/comments/modernComment_0.xml',
+      `<p188:cmLst xmlns:p188="x"><p188:cm id="{1}" authorId="{B}" likes="{1c} {9}" assignedTo="{1D}"><p223:rxn xmlns:p223="y"><p223:instance authorId="{1E}"/></p223:rxn></p188:cm></p188:cmLst>`,
+    )
     expect(deleteSlide(opened, 1)).toBe(true)
+    for (const id of more) expect(archive.readText('ppt/authors.xml')).toContain(`name="Fan ${id}"`)
     const saved = await savePptx(opened)
     expect(await holders(saved, 'Gone')).toEqual([])
     expect(await holders(saved, 'Dan Stays')).toEqual(['ppt/authors.xml'])

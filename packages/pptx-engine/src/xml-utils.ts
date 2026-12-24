@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 /** XML escaping utilities (same as docx-engine's, used for patch generation). */
+import { renamePrefixLists } from './glad/prefix-lists'
 
 /**
  * A fast-xml-parser element node: attributes are '@_'-prefixed, text is '#text',
@@ -209,7 +210,7 @@ export function canonicalizeNsPrefixes(xml: string): string {
   const alt = [...renames.keys()].map((p) => p.replace(/[.-]/g, '\\$&')).join('|')
   const decl = new RegExp(`(\\sxmlns):(${alt})=`, 'g')
   const names = new RegExp(`(<\\/?|\\s)(${alt}):(?=[A-Za-z_])`, 'g')
-  return xml
+  return renamePrefixLists(xml, renames)
     .replace(decl, (_, lead: string, p: string) => {
       const want = renames.get(p)!
       return want ? `${lead}:${want}=` : `${lead}=`

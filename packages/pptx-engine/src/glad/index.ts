@@ -13,6 +13,7 @@ export {
   readSlideTimingXml,
   setSlideAnimations,
 } from './chart-build'
+export { holdChartWorkbooks, replacedChartWorkbooks } from './chart-book'
 export {
   addChart,
   buildChartSpaceXml,

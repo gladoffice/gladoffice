@@ -1057,9 +1057,7 @@ export function writeChartWorkbook(
   const current = archive.readText(chartPath) ?? ''
   const linkedId = /<cx?:externalData\b[^>]*\br:id="([^"]+)"/.exec(current)?.[1]
   const linked = linkedId ? archive.readRels(chartPath).get(linkedId) : undefined
-  const held = linked?.type === CHART_WORKBOOK_REL_TYPE && linked.targetMode !== 'External'
-  // an .xlsb or .xlsm part would be declared as what the new bytes are not
-  if (held && /\.xlsx$/i.test(linked.target)) {
+  if (linked?.type === CHART_WORKBOOK_REL_TYPE && linked.targetMode !== 'External') {
     archive.entries.set(resolveTarget(chartPath, linked.target), bytes)
     return linked.id
   }

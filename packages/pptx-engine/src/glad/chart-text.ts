@@ -5,6 +5,7 @@ import * as engine from '../index'
 import type { Slide, SlideElement } from '../types'
 import { escapeXmlAttr } from '../xml-utils'
 import { resolveTarget } from '../zip'
+import { holdChartWorkbooks } from './chart-book'
 
 /** Chart text (chart space c:txPr); what is unset is PowerPoint's 10 pt or the theme's */
 export interface ChartText {
@@ -53,13 +54,19 @@ const elementById = (elements: SlideElement[], id: string): SlideElement | undef
   return undefined
 }
 
+/** The XML of a chart's frame, on the slide or in the top-level group `groupId` */
+function frameXml(slide: Slide, el: SlideElement, groupId?: string): string {
+  const member = groupId ? engine.findGroupMember(slide, groupId, el.id) : null
+  return (member && engine.groupMemberXml(member.grp, member.chain)) ?? el.anchor.originalXml
+}
+
 function writeChartText(
   { archive }: engine.OpenedPptx,
   slide: Slide,
-  el: SlideElement,
+  frame: string,
   text: ChartText,
 ): void {
-  const rid = /<c:chart\b[^>]*\br:id=["']([^"']+)/.exec(el.anchor.originalXml)?.[1]
+  const rid = /<c:chart\b[^>]*\br:id=["']([^"']+)/.exec(frame)?.[1]
   const rel = rid && archive.readRels(slide.path).get(rid)
   const path = rel && resolveTarget(slide.path, rel.target)
   const xml = path && archive.readText(path)
@@ -78,7 +85,7 @@ export function addChart(
   const el = added && elementById(added.slide.elements, added.elementId)
   if (el?.type !== 'chart') return added
   const text = { defaultTextPt, defaultTextColor, fontFamily }
-  writeChartText(opened, added!.slide, el, text)
+  writeChartText(opened, added!.slide, el.anchor.originalXml, text)
   // the model is read before the text is written
   for (const [key, value] of Object.entries(text))
     if (value) Object.assign(el.chart, { [key]: value })
@@ -92,13 +99,16 @@ export function editChartElement(
   slideIndex: number,
   elementId: string,
   { defaultTextPt, defaultTextColor, fontFamily, ...patch }: EditChart[3] & ChartText,
-  ...rest: EditChart extends [unknown, unknown, unknown, unknown, ...infer R] ? R : never
+  groupId?: string,
 ): boolean {
   const slide = opened.deck.slides[slideIndex]
   const el = slide && elementById(slide.elements, elementId)
   if (el?.type !== 'chart') return false
   const text = chartTextOf({ defaultTextPt, defaultTextColor, fontFamily }, el.chart)
-  if (!engine.editChartElement(opened, slideIndex, elementId, patch, ...rest)) return false
-  writeChartText(opened, slide!, el, text)
+  const putWorkbookBack = holdChartWorkbooks(opened, slide!.path, frameXml(slide!, el, groupId))
+  if (!engine.editChartElement(opened, slideIndex, elementId, patch, groupId)) return false
+  const frame = frameXml(slide!, el, groupId)
+  putWorkbookBack(frame, !patch.categories && !patch.series && !patch.switchRowCol)
+  writeChartText(opened, slide!, frame, text)
   return true
 }

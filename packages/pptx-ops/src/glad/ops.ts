@@ -2,6 +2,7 @@
 // What our ops do beyond upstream's: each is upstream's op with a step before or after it.
 import {
   getSlideNotes,
+  replacedChartWorkbooks,
   type HeaderFooterOptions,
   type Slide,
   type SlideElement,
@@ -23,6 +24,8 @@ declare module '../ops/registry' {
   interface OpRecord {
     /** findReplace over the deck: where the text is still read, as the op does not reach there */
     remaining?: string[]
+    /** what the op could not keep */
+    warning?: string
   }
 }
 
@@ -49,13 +52,18 @@ extend('addChart', (theirs) => ({
   },
 }))
 
+const WORKBOOK_REPLACED =
+  "the chart's Excel data were replaced by a new workbook with only its values: the old workbook (its formulas, other sheets or link) could not take the new data"
+
 extend('setChart', (theirs) => ({
   validate: (op, ctx) => theirs.validate({ ...op, patch: chartPatch(op) }, ctx),
-  apply: (op, ctx) => ({
-    ...theirs.apply({ ...op, patch: chartPatch(op) }, ctx),
-    op,
-    after: op.patch,
-  }),
+  apply(op, ctx) {
+    const before = replacedChartWorkbooks(ctx.opened)
+    const record = { ...theirs.apply({ ...op, patch: chartPatch(op) }, ctx), op, after: op.patch }
+    return replacedChartWorkbooks(ctx.opened) > before
+      ? { ...record, warning: WORKBOOK_REPLACED }
+      : record
+  },
 }))
 
 extend('addSmartArt', (theirs) => ({

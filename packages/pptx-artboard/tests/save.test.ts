@@ -324,20 +324,24 @@ describe('saving onto the original pptx', () => {
     expect(alts(back.at(-1)!)).toEqual(alts(copy))
   })
 
-  it('a chart whose data changed gets a new workbook, and the save says that the old one goes', async () => {
+  it('a chart whose data changed gets them in the cells of its workbook, save after save', async () => {
     const original = read('fixtures/slides/05-charts.pptx')
     const { doc, base } = await open(original)
     const chart = doc.pages[0]!.elements.find((el) => el.type === 'chart')!
     if (chart.type === 'chart') chart.chart.series[0]!.values[0] = 123
     const saved = await savePptxOnto(doc, base)
-    expect(exportLosses(saved.notice)).toEqual({ lost: [], effects: [], workbooks: 1 })
-    const after = parts(saved.bytes)
-    // no workbook that contradicts the chart; the other chart keeps its own
-    expect(after['ppt/embeddings/Microsoft_Excel_Sheet2.xlsx']).toBeUndefined()
-    const workbook = unzipSync(after['ppt/embeddings/Microsoft_Excel_Worksheet1.xlsx']!)
-    expect(strFromU8(workbook['xl/worksheets/sheet1.xml']!)).toContain('<v>123</v>')
-    expect(after['ppt/embeddings/Microsoft_Excel_Sheet1.xlsx']).toBeDefined()
-    // saved again: the new one has nothing the chart does not have
+    expect(saved.notice).toEqual([])
+    const books = (bytes: Uint8Array) =>
+      Object.entries(parts(bytes)).filter(([name]) => /^ppt\/embeddings\/./.test(name))
+    const before = books(original)
+    const after = books(saved.bytes)
+    expect(after).toHaveLength(before.length)
+    // the other charts keep theirs byte for byte
+    const changed = after.filter(([, bytes]) => !before.some(([, old]) => same(old, bytes)))
+    expect(changed).toHaveLength(1)
+    const workbook = unzipSync(changed[0]![1])
+    expect(strFromU8(workbook['xl/worksheets/sheet1.xml']!)).toContain('s="1"><v>123</v>')
+    expect(workbook['xl/styles.xml']).toBeDefined()
     const again = structuredClone(doc)
     const next = again.pages[0]!.elements.find((el) => el.type === 'chart')!
     if (next.type === 'chart') next.chart.series[0]!.values[0] = 124
@@ -347,6 +351,34 @@ describe('saving onto the original pptx', () => {
       snapshot: doc,
     })
     expect(second.notice).toEqual([])
+    expect(books(second.bytes)).toHaveLength(before.length)
+  })
+
+  it('a chart whose title changed keeps its workbook, and an .xlsb is replaced, and that said, only for data', async () => {
+    const zip = parts(read('fixtures/slides/05-charts.pptx'))
+    const at = 'ppt/embeddings/Microsoft_Excel_Sheet2.xlsx'
+    const binary = at.replace(/x$/, 'b')
+    zip[binary] = strToU8('BINARY WORKBOOK')
+    delete zip[at]
+    for (const [name, bytes] of Object.entries(zip))
+      if (/^ppt\/charts\/_rels\//.test(name))
+        zip[name] = strToU8(strFromU8(bytes).replace('Sheet2.xlsx', 'Sheet2.xlsb'))
+    zip['[Content_Types].xml'] = strToU8(
+      strFromU8(zip['[Content_Types].xml']!).replace(
+        '</Types>',
+        '<Default Extension="xlsb" ContentType="application/vnd.ms-excel.sheet.binary.macroEnabled.12"/></Types>',
+      ),
+    )
+    const { doc, base } = await open(zipSync(zip))
+    const chart = doc.pages[0]!.elements.find((el) => el.type === 'chart')!
+    if (chart.type === 'chart') chart.chart.title = 'Another title'
+    const titled = await savePptxOnto(structuredClone(doc), base)
+    expect(titled.notice).toEqual([])
+    expect(same(parts(titled.bytes)[binary]!, zip[binary]!)).toBe(true)
+    if (chart.type === 'chart') chart.chart.series[0]!.values[0] = 123
+    const saved = await savePptxOnto(doc, base)
+    expect(exportLosses(saved.notice)).toEqual({ lost: [], effects: [], workbooks: 1 })
+    expect(parts(saved.bytes)[binary]).toBeUndefined()
   })
 
   it('a moved or turned group keeps its children, only its frame changes', async () => {

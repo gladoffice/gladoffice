@@ -2,13 +2,18 @@
 
 ### setChart
 
-`{patch:{kind?,barDir?,categories?,series?,title?,colorScheme?,legend?,dataLabels?,fontSize?,color?,fontFamily?,gridlines?,catAxisTitle?,valAxisTitle?,gapWidthPct?,holeSizePct?,switchRowCol?,pointColors?,seriesColors?,seriesShapes?,overlapPct?,minorGridlines?,catGridlines?,dataTable?}}`
+`{patch:{kind?,barDir?,categories?,series?,title?,colorScheme?,legend?,dataLabels?,fontSize?,color?,fontFamily?,gridlines?,catAxisTitle?,valAxisTitle?,gapWidthPct?,holeSizePct?,switchRowCol?,pointColors?,seriesColors?,seriesShapes?,overlapPct?,minorGridlines?,catGridlines?,dataTable?}} (group members: add group:"<top-level group id>")`
 
 Changes a native chart's type, data, colors or elements, keeping its frame and
 z-order. With `group:"<top-level group id>"` beside `target`, `target.el` is a chart
 in that group. The chart is rebuilt from the patch; every field the patch leaves out
 keeps its current value. A chart made outside GladOffice is converted on the
 first edit (its data and the fields below survive; finer formatting does not).
+
+The chart's Excel workbook stays, with its formulas, formats and other sheets; changed
+data go into its cells. One that cannot take them (an `.xls` or `.xlsb`, a linked file, cells
+in the way) is replaced by a new one with only the chart's values, and the answer has a
+`warning`.
 
 | Field                        | Type                                                                                                                 | Notes                                                             |
 | ---------------------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |

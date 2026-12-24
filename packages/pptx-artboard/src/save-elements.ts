@@ -15,13 +15,14 @@ import {
   escapeXmlText,
   unescapeXml,
   groupChildSlices,
+  holdChartWorkbooks,
   ommlToText,
   patchedElementXml,
   patchElementXfrm,
   patchGroupChildXml,
   patchSlideXml,
   pruneTimingForSpids,
-  resolveTarget,
+  replacedChartWorkbooks,
   setElementConnection,
   setElementLink,
   type GroupElement as PptxGroup,
@@ -102,21 +103,28 @@ export function equationCopies(opened: OpenedPptx, base: PptxBase, notice: Expor
   }
 }
 
-/** Whether a chart in `xml` on this slide has a workbook of its own for Edit Data, which may hold
- *  formulas and more sheets. The one the engine writes has only the chart's values, and unlike
- *  Excel's no styles. */
-export function hasWorkbook({ archive }: OpenedPptx, slide: string, xml: string): boolean {
-  const rels = archive.readRels(slide)
-  return [...xml.matchAll(/<c\w*:chart\b[^>]*\br:id=["']([^"']+)["']/g)].some(([, id]) => {
-    const chart = rels.get(id!)
-    if (!chart) return false
-    const path = resolveTarget(slide, chart.target)
-    return [...archive.readRels(path).values()].some((rel) => {
-      if (!/\/(?:package|oleObject)$/.test(rel.type)) return false
-      const bytes = archive.entries.get(resolveTarget(path, rel.target))
-      return !bytes || new TextDecoder('latin1').decode(bytes).includes('xl/styles.xml')
-    })
-  })
+/** The data of the charts in `el`, apart from their look */
+const chartValues = (el: CanvasElement | undefined): unknown[] =>
+  el?.type === 'chart'
+    ? [[el.chart.categories, el.chart.series.map((s) => [s.name, s.values])]]
+    : el?.type === 'group'
+      ? el.children.flatMap(chartValues)
+      : []
+
+/** Gives the charts of `el`, written again as `xml`, the workbooks of those in `old` (what
+ * `was` is in the file), and says when one could not be kept. */
+export function keepWorkbooks(
+  opened: OpenedPptx,
+  page: number,
+  [was, old]: [CanvasElement | undefined, string],
+  [el, xml]: [CanvasElement, string],
+  notice: ExportNotice[],
+): void {
+  const before = replacedChartWorkbooks(opened)
+  const putBack = holdChartWorkbooks(opened, opened.deck.slides[page]!.path, old)
+  putBack(xml, same(chartValues(was), chartValues(el)))
+  if (replacedChartWorkbooks(opened) > before)
+    notice.push({ page, kind: 'workbook', element: el.name ?? el.id })
 }
 
 /** Whether `xml` holds a SmartArt diagram; written again, it is loose shapes. */
@@ -477,7 +485,7 @@ export async function patchGroup(
   /** replace the group's shapes `old` with `xml` (at the first one), or insert `xml` right
    * after the shapes `after` (at the start without them); the replaced ones go with what
    * only they used and their timing */
-  const splice = (old: number[], xml: string, after: number[] = []) => {
+  const splice = (old: number[], xml: string, after: number[] = [], written?: CanvasElement) => {
     const grp = group()
     let grpXml = grp.anchor.originalXml
     const slices = groupChildSlices(grpXml)
@@ -494,8 +502,14 @@ export async function patchGroup(
     slide().structureDirty = true
     const removed = gone.map((s) => s.xml).join('')
     if (!removed) return
-    if (xml && hasWorkbook(opened, slide().path, removed))
-      notice.push({ page: index, kind: 'workbook', element: el.name ?? el.id })
+    if (xml)
+      keepWorkbooks(
+        opened,
+        index,
+        [written && before.get(written.id), removed],
+        [written ?? el, xml],
+        notice,
+      )
     if (xml && hasEquation(removed))
       notice.push({ page: index, kind: 'equation', element: el.name ?? el.id })
     if (xml && hasSmartArt(removed))
@@ -659,7 +673,7 @@ export async function patchGroup(
       if (pieces.length) previous = pieces
       continue
     }
-    splice(pieces, done.xml, previous)
+    splice(pieces, done.xml, previous, c)
     ids[c.id] = done.spids
     keepNested(c, false)
     previous = done.spids

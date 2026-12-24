@@ -18,7 +18,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | html2docx    | `6f20ab6380`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 136           |
-| pptx-engine  | `6f20ab6380`    | 149           |
+| pptx-engine  | `6f20ab6380`    | 148           |
 | pptx-ops     | `6f20ab6380`    | 19            |
 | pptx-render  | `6f20ab6380`    | 24            |
 | xlsx-gateway | `2490e20db8`    | open          |
@@ -141,7 +141,8 @@ Per engine: file, why, and the test that fails without it.
 
 The package's entry is `src/glad/index.ts`: upstream's functions, with ours around those that
 open, save, delete a slide or a comment, write a chart or write an animation. Beside them stand chart builds
-by category and series (`chart-build.ts`), a chart's text (`chart-text.ts`), links to a deleted
+by category and series (`chart-build.ts`), a chart's text (`chart-text.ts`), the workbook a changed
+chart keeps (`chart-book.ts`, `chart-cells.ts`), links to a deleted
 slide (`slide-links.ts`), the authors of deleted comments (`comment-authors.ts`), the check of
 each changed slide before a save (`save-check.ts`).
 
@@ -165,11 +166,11 @@ each changed slide before a save (`save-check.ts`).
   and the legend of flat horizontal bars, reversed only beside the plot. Tests:
   `tests/chart-series-legend.test.ts`, where upstream reverses it everywhere, and
   `packages/pptx-render/tests/glad/chart.test.ts`.
-- `src/chart-insert.ts`: a chart whose workbook is an `.xlsb` or `.xlsm` gets an `.xlsx` of its own when
-  its data changes. Test: `tests/glad/deleted-content.test.ts`.
 - `src/insert.ts`: a picture already in the deck keeps its part's extension. Test:
   `tests/glad/picture-ext.test.ts`.
 - `src/xml-utils.ts`: a line break in an attribute. Test: `packages/pptx-artboard/tests/save.test.ts`.
+  A renamed prefix is renamed in `mc:Ignorable` too (`src/glad/prefix-lists.ts`). Test:
+  `tests/glad/prefix-lists.test.ts`.
 - `tests/embedded-fonts.test.ts`, `tests/clipboard-quoted-rid.test.ts`, `tests/ole-insert.test.ts`: a part
   is read with its attributes in double quotes (`src/zip.ts`).
 - `package.json`: @noble/hashes and fflate stand in for Node's crypto and zlib; esbuild for our tests;

@@ -185,7 +185,7 @@ export function canonicalMediaTargetXml(bodySuffix: string, spid: number): strin
   if (!timing) return bodySuffix
   const xml = bodySuffix.slice(timing.start, timing.end)
   // a held one is not about to be removed (triggers.ts)
-  const tags = /<!--[\s\S]*?-->|<p:(spTgt(?! kept)|extLst)\b[^>]*>/g
+  const tags = /<!--[\s\S]*?-->|<p:(spTgt(?! held)|extLst)\b[^>]*>/g
   const chunks: string[] = []
   let offset = 0
   for (let m; (m = tags.exec(xml));) {

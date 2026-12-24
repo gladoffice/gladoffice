@@ -95,9 +95,12 @@ describe('slides apply batches', () => {
   )
 
   it(
-    'a setChart patch with an unknown field is refused with the closest patch field',
+    'a setChart patch with an unknown field is refused with the closest patch field, and its group is known',
     async () => {
       const { file } = businessDeck()
+      const inGroup = { target: { slide: 4, el: 'e_2' }, group: 'e_1', patch: { title: 'T' } }
+      const grouped = await applyOps(file, [{ op: 'setChart', ...inGroup }])
+      expect(grouped.json.detail.failures[0].message).not.toContain('unknown field')
       const r = await applyOps(file, [
         { op: 'setChart', target: { slide: 4, el: 'e_2' }, patch: { legnd: 'none' } },
       ])

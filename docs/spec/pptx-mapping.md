@@ -665,6 +665,32 @@ another shape is changed alone`, `both branches of a markup-compatibility block 
 them`, `a master shape is moved or deleted alone`; (`packages/cli/tests/slides-shared-ids.test.ts`)
   `slides read names each of the shapes that share an id, and apply changes the named one`,
   `a dry run and a refused batch write nothing`, `a layout's shapes too`, `the audit names the same shapes`.
+- **Chart workbooks.** A chart of the file has a workbook, which PowerPoint's Edit Data opens;
+  it may hold formulas, formats, other sheets and macros. One rule for Slides and Design, the
+  CLI and MCP (`packages/pptx-engine/src/glad/chart-book.ts`), whenever a chart is written again:
+  - A change that is not of its data (title, colours, type, axes) leaves the workbook as it is,
+    byte for byte, and the chart keeps its references and the values stored with them.
+  - Changed data go into the cells the chart refers to, in an `.xlsx` or `.xlsm`, when every
+    changed part refers to one plain row or column. Only cells whose value changed are written; a
+    changed one that held a formula holds the value. New categories and series take the cells
+    next to the others when those are empty; the cells of removed ones are emptied; the table
+    around the data follows. The stored results of the workbook's formulas are removed, and
+    Excel works them out when it opens; a text no cell shows any more goes too.
+  - Otherwise (an `.xls` or `.xlsb`, a linked file, a shared or array formula or other content in
+    the way) a new `.xlsx` with only the chart's values replaces it. The app's save notice counts
+    it, and `setChart` answers with a `warning`.
+
+  Another chart that uses the same workbook keeps it as it was. Acceptance
+  (`packages/pptx-engine/tests/glad/chart-book.test.ts`): `stays byte for byte, with its
+references, when the title, colours, type or axes change`, `gets the changed values in its cells;
+its other sheets, formulas and formats stay`, `takes new names, a new category and a new series,
+its table with them`, `is replaced, and that is said, when new data would need %s`, `of a copied
+slide's chart is edited apart from the original's`; (`tests/save.test.ts`) `a chart whose data
+changed gets them in the cells of its workbook, save after save`, `a chart whose title changed
+keeps its workbook, and an .xlsb is replaced, and that said, only for data`; (`tests/save-group.test.ts`)
+  `a chart changed in a group keeps its workbook`; (`packages/pptx-ops/tests/glad/ops.test.ts`)
+  `setChart takes a chart in a group, and warns when its workbook could not be kept`.
+
 - **Hidden objects.** `hidden="1"` on `p:cNvPr` (PowerPoint's Selection pane), and on the
   `p14:cNvPr` of ink, is the element's
   `hidden` (Layers, Hide), on groups and on objects in them, both ways (`hidden.ts`). Hiding or
@@ -751,10 +777,8 @@ table gets a shape id no shape on the slide has, group children included`). Back
      what it is (`a moved or resized chart keeps its chart, only its frame
 changes`, `a moved, resized or animated Office chart keeps its workbook and its chart part`,
      `a moved object without a picture stays on its slide`). A chart changed in more (its
-     data, its look) is written again with a new workbook of its values: the old one, with its
-     formulas and other sheets, would contradict it. The save's notice says so when it had one
-     of its own (`a chart whose data changed gets a new workbook, and the save says that the
-old one goes`). A shape that holds a PowerPoint equation (its
+     data, its look) is written again; what becomes of its workbook is below (Chart
+     workbooks). A shape that holds a PowerPoint equation (its
      XML has an `m:oMath`: PowerPoint wraps the box in an `mc:AlternateContent` with the
      equation in the Choice and a picture of it in the Fallback) is patched the same way
      when only its frame or animations changed: the frame moves in both branches, the
