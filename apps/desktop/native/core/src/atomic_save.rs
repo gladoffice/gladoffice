@@ -46,11 +46,7 @@ impl TemporaryFile {
             // A bounded basename also supports destinations near NAME_MAX. The
             // sequence avoids sharing names between simultaneous saves; create_new
             // is the ownership check for stale files, other processes and symlinks.
-            let name = OsString::from(format!(
-                ".gladoffice-save-{}-{}.tmp",
-                std::process::id(),
-                sequence.fetch_add(1, Ordering::Relaxed)
-            ));
+            let name = own_name(sequence, "tmp");
             if name == target {
                 continue;
             }
@@ -93,34 +89,45 @@ impl TemporaryFile {
         // attributes; a rename would give it the folder's inherited ones instead.
         #[cfg(windows)]
         if destination.is_file() {
-            match windows_replace::replace_file(destination, &self.path) {
-                Ok(()) => {
-                    self.owned = false;
-                    return Ok(());
-                }
-                Err((code, error)) => {
-                    // looked at again, not followed: what is really there now
-                    let there = !matches!(
-                        std::fs::symlink_metadata(destination),
-                        Err(missing) if missing.kind() == io::ErrorKind::NotFound
-                    );
-                    let acls = !there || windows_replace::volume_keeps_acls(destination);
-                    match after_replace_failure(code, there, acls) {
-                        AfterReplaceFailure::PutInPlace => {
-                            return self.finish_after_removal(destination, |from, to| std::fs::rename(from, to));
-                        }
-                        // the destination is still there: the save is refused, the temporary
-                        // file removed (Drop)
-                        AfterReplaceFailure::Refuse(Refusal::InUse) => {
-                            return Err(format!("{FILE_IN_USE} ({error})"));
-                        }
-                        AfterReplaceFailure::Refuse(Refusal::PermissionsNotKept) => {
-                            return Err(format!("{PERMISSIONS_NOT_KEPT} ({error})"));
-                        }
-                        // a volume without persistent ACLs that cannot replace: the rename
-                        // below loses nothing
-                        AfterReplaceFailure::Rename => {}
+            let mut first = true;
+            loop {
+                // a name of our own, so the old file never stays under one Windows chose
+                // (error 1177 moves it aside and fails)
+                let backup = self.unused_backup(&NEXT_TEMPORARY)?;
+                let (code, error) = match windows_replace::replace_file(destination, &self.path, &backup) {
+                    Ok(()) => {
+                        self.owned = false;
+                        remove_backup(&backup);
+                        return Ok(());
                     }
+                    Err(failure) => failure,
+                };
+                // looked at again, not followed: what is really there now
+                let there = !matches!(
+                    std::fs::symlink_metadata(destination),
+                    Err(missing) if missing.kind() == io::ErrorKind::NotFound
+                );
+                if first && tried_again(code, there) {
+                    first = false;
+                    std::thread::sleep(PAUSE);
+                    continue;
+                }
+                let acls = !there || windows_replace::volume_keeps_acls(destination);
+                match after_replace_failure(code, there, acls) {
+                    AfterReplaceFailure::PutInPlace => {
+                        return self.finish_after_removal(destination, &backup, |from, to| std::fs::rename(from, to));
+                    }
+                    // the destination is still there: the save is refused, the temporary file
+                    // removed (Drop)
+                    AfterReplaceFailure::Refuse(Refusal::InUse) => {
+                        return Err(refusal(FILE_IN_USE, &error, &backup));
+                    }
+                    AfterReplaceFailure::Refuse(Refusal::PermissionsNotKept) => {
+                        return Err(refusal(PERMISSIONS_NOT_KEPT, &error, &backup));
+                    }
+                    // a volume without persistent ACLs that cannot replace: the rename below
+                    // loses nothing
+                    AfterReplaceFailure::Rename => break,
                 }
             }
         }
@@ -136,22 +143,96 @@ impl TemporaryFile {
     /// The destination is gone, or moved aside, and the new bytes are complete in the
     /// temporary file: renaming it into place finishes the save. The temporary file is no
     /// longer removed whatever happens: if the rename fails it holds the only copy of the
-    /// saved document, so it is kept and named in the error.
+    /// saved document, so it is kept and named in the error, and so is the previous version if
+    /// the replace moved it to `backup`; once the save is in place that backup is removed.
     #[cfg_attr(not(windows), allow(dead_code))]
     fn finish_after_removal(
         mut self,
         destination: &Path,
+        backup: &Path,
         rename: impl FnOnce(&Path, &Path) -> io::Result<()>,
     ) -> Result<(), String> {
         drop(self.file.take());
         self.owned = false;
         rename(&self.path, destination).map_err(|error| {
             format!(
-                "Cannot replace {}: {error}; the saved document is in {}",
+                "Cannot replace {}: {error}; the saved document is in {}{}",
                 destination.display(),
-                self.path.display()
+                self.path.display(),
+                previous_version(backup)
             )
-        })
+        })?;
+        remove_backup(backup);
+        Ok(())
+    }
+
+    /// The name ReplaceFileW moves the old file to: unused, and not created here (an antivirus
+    /// scan of a fresh empty file could make the replace itself fail). Its rename does not
+    /// follow a link planted there meanwhile.
+    #[cfg_attr(not(windows), allow(dead_code))]
+    fn unused_backup(&self, sequence: &AtomicU64) -> Result<PathBuf, String> {
+        (0..MAX_TEMPORARY_ATTEMPTS)
+            .map(|_| own_name(sequence, "old"))
+            .find(|name| {
+                *name != self.target
+                    && matches!(self.dir.stat(name, false), Err(missing) if missing.kind() == io::ErrorKind::NotFound)
+            })
+            .map(|name| self.dir.path().join(name))
+            .ok_or_else(|| {
+                let target = self.dir.path().join(&self.target);
+                format!("Cannot write {}: no unused temporary file name is available.", target.display())
+            })
+    }
+}
+
+/// A name for a save's own file beside the destination.
+fn own_name(sequence: &AtomicU64, extension: &str) -> OsString {
+    let number = sequence.fetch_add(1, Ordering::Relaxed);
+    format!(".gladoffice-save-{}-{number}.{extension}", std::process::id()).into()
+}
+
+/// How long a scanner, indexer, previewer or sync client gets to let go of a file.
+#[cfg_attr(not(windows), allow(dead_code))]
+const PAUSE: std::time::Duration = std::time::Duration::from_millis(100);
+
+/// Whether a failed ReplaceFileW is tried once more after `PAUSE`: the destination is still
+/// there and the error is what a program holding one of the files for a moment gives (access
+/// denied, a sharing or lock violation, 1176).
+#[cfg_attr(not(windows), allow(dead_code))]
+fn tried_again(code: Option<u32>, there: bool) -> bool {
+    there && matches!(code, Some(5 | 32 | 33 | 1176))
+}
+
+/// "; the previous version is in <backup>" when the replace moved the old file there.
+#[cfg_attr(not(windows), allow(dead_code))]
+fn previous_version(backup: &Path) -> String {
+    match std::fs::symlink_metadata(backup) {
+        Ok(_) => format!("; the previous version is in {}", backup.display()),
+        Err(_) => String::new(),
+    }
+}
+
+/// A refused save's error. A previous version the replace moved aside is never removed here (a
+/// sync client may have put a file back at the destination meanwhile): it is named.
+#[cfg_attr(not(windows), allow(dead_code))]
+fn refusal(start: &str, error: &str, backup: &Path) -> String {
+    format!("{start} ({error}){}", previous_version(backup))
+}
+
+/// Removes the old file a complete replace moved aside: tried once more when something still
+/// holds it, then left and logged, as the save itself succeeded.
+#[cfg_attr(not(windows), allow(dead_code))]
+fn remove_backup(backup: &Path) {
+    let gone = || match std::fs::remove_file(backup) {
+        Ok(()) => true,
+        Err(error) => error.kind() == io::ErrorKind::NotFound,
+    };
+    if gone() {
+        return;
+    }
+    std::thread::sleep(PAUSE);
+    if !gone() {
+        eprintln!("GladOffice: the save is complete; the previous version is left in {}", backup.display());
     }
 }
 
@@ -170,8 +251,8 @@ pub const FILE_IN_USE: &str = "file-in-use: The file is in use by another progra
 #[derive(Debug, PartialEq, Eq)]
 #[cfg_attr(not(windows), allow(dead_code))]
 enum AfterReplaceFailure {
-    /// no destination is there any more (ReplaceFileW removed it or moved it aside, errors
-    /// 1176 and 1177, or it was gone): the temporary file is put in its place, kept and
+    /// no destination is there any more (ReplaceFileW moved it aside, error 1177, or it was
+    /// gone): the temporary file is put in its place, kept and
     /// named if that fails (`finish_after_removal`)
     PutInPlace,
     /// a volume without persistent ACLs that cannot replace (1, 50, 87): nothing for a plain
@@ -184,7 +265,9 @@ enum AfterReplaceFailure {
 #[derive(Debug, PartialEq, Eq)]
 #[cfg_attr(not(windows), allow(dead_code))]
 enum Refusal {
-    /// another program holds the file (ERROR_SHARING_VIOLATION, ERROR_LOCK_VIOLATION)
+    /// another program holds a file: ERROR_SHARING_VIOLATION, ERROR_LOCK_VIOLATION, or
+    /// ERROR_UNABLE_TO_MOVE_REPLACEMENT (1176), which with a backup name leaves both files as
+    /// they were (a scanner or sync client holding the new one)
     InUse,
     /// anything else: the file's ACL and streams would be dropped
     PermissionsNotKept,
@@ -200,7 +283,7 @@ fn after_replace_failure(code: Option<u32>, there: bool, volume_keeps_acls: bool
     }
     match code {
         Some(1 | 50 | 87) if !volume_keeps_acls => AfterReplaceFailure::Rename,
-        Some(32 | 33) => AfterReplaceFailure::Refuse(Refusal::InUse),
+        Some(32 | 33 | 1176) => AfterReplaceFailure::Refuse(Refusal::InUse),
         _ => AfterReplaceFailure::Refuse(Refusal::PermissionsNotKept),
     }
 }
@@ -276,15 +359,15 @@ mod windows_replace {
     }
 
     /// Ok, or the Win32 error code (None: not a Win32 failure) and the error's text
-    pub fn replace_file(destination: &Path, replacement: &Path) -> Result<(), (Option<u32>, String)> {
-        let (replaced, with) = (wide(destination), wide(replacement));
-        // SAFETY: both strings are NUL-terminated UTF-16 buffers that outlive the call; no
-        // backup name, no flags, no reserved pointers
+    pub fn replace_file(destination: &Path, replacement: &Path, backup: &Path) -> Result<(), (Option<u32>, String)> {
+        let (replaced, with, aside) = (wide(destination), wide(replacement), wide(backup));
+        // SAFETY: the three strings are NUL-terminated UTF-16 buffers that outlive the call; no
+        // flags, no reserved pointers
         let result = unsafe {
             ReplaceFileW(
                 PCWSTR(replaced.as_ptr()),
                 PCWSTR(with.as_ptr()),
-                PCWSTR::null(),
+                PCWSTR(aside.as_ptr()),
                 REPLACE_FILE_FLAGS(0),
                 None,
                 None,
@@ -513,10 +596,11 @@ mod tests {
         for code in [Some(2), Some(3), Some(1176), Some(1177), Some(5), None] {
             assert_eq!(after_replace_failure(code, false, true), PutInPlace, "{code:?}");
         }
-        for code in [Some(2), Some(3), Some(5), Some(1175), Some(1), Some(50), Some(87), Some(1176), None] {
+        for code in [Some(2), Some(3), Some(5), Some(1175), Some(1), Some(50), Some(87), None] {
             assert_eq!(after_replace_failure(code, true, true), Refuse(Refusal::PermissionsNotKept), "{code:?}");
         }
-        for code in [Some(32), Some(33)] {
+        // 1176 with a backup name and the destination still there: something held the new file
+        for code in [Some(32), Some(33), Some(1176)] {
             assert_eq!(after_replace_failure(code, true, true), Refuse(Refusal::InUse), "{code:?}");
             assert_eq!(after_replace_failure(code, true, false), Refuse(Refusal::InUse), "{code:?}");
         }
@@ -526,6 +610,18 @@ mod tests {
         assert_eq!(after_replace_failure(Some(5), true, false), Refuse(Refusal::PermissionsNotKept));
         assert!(PERMISSIONS_NOT_KEPT.starts_with("permissions-not-kept:"));
         assert!(FILE_IN_USE.starts_with("file-in-use:"));
+    }
+
+    /// what a scanner or sync client holding a file for a moment gives is tried once more
+    #[test]
+    fn a_replace_that_met_a_held_file_is_tried_once_more() {
+        for code in [Some(5), Some(32), Some(33), Some(1176)] {
+            assert!(tried_again(code, true), "{code:?}");
+            assert!(!tried_again(code, false), "{code:?}");
+        }
+        for code in [Some(1), Some(87), Some(1175), Some(1177), None] {
+            assert!(!tried_again(code, true), "{code:?}");
+        }
     }
 
     /// only a Win32 HRESULT (facility 7, 0x8007xxxx) carries a Win32 error code
@@ -548,8 +644,8 @@ mod tests {
     }
 
     /// Windows' ReplaceFileW may remove the destination, or move it aside, and still fail
-    /// (errors 1176 and 1177): the complete temporary file is then renamed into place, and if
-    /// that fails too it is kept and named in the error, never removed
+    /// (error 1177): the complete temporary file is then renamed into place, and if that fails
+    /// too it is kept and named in the error, never removed, and so is the previous version
     #[test]
     fn a_temporary_file_that_cannot_be_renamed_in_after_the_destination_went_is_kept() {
         let scratch = Scratch::new();
@@ -557,17 +653,66 @@ mod tests {
         let mut temporary = TemporaryFile::create(&path, &AtomicU64::new(0), false).unwrap();
         temporary.file.as_mut().unwrap().write_all(b"saved").unwrap();
         let kept = temporary.path.clone();
+        let previous = temporary.unused_backup(&AtomicU64::new(0)).unwrap();
+        std::fs::write(&previous, b"previous").unwrap();
         let error = temporary
-            .finish_after_removal(&path, |_, _| Err(io::Error::other("injected rename failure")))
+            .finish_after_removal(&path, &previous, |_, _| Err(io::Error::other("injected rename failure")))
             .unwrap_err();
         assert!(error.contains("injected rename failure"), "{error}");
         assert!(error.contains(&kept.display().to_string()), "{error}");
         assert_eq!(std::fs::read(&kept).unwrap(), b"saved");
-        // and when the rename works, the save is complete with nothing left behind
+        assert!(error.contains(&previous.display().to_string()), "{error}");
+        assert_eq!(std::fs::read(&previous).unwrap(), b"previous");
+        // the destination went another way: no backup file, so none is named
+        std::fs::remove_file(&previous).unwrap();
+        let temporary = TemporaryFile::create(&path, &AtomicU64::new(10), false).unwrap();
+        let error = temporary
+            .finish_after_removal(&path, &previous, |_, _| Err(io::Error::other("injected rename failure")))
+            .unwrap_err();
+        assert!(!error.contains("previous version"), "{error}");
+    }
+
+    /// error 1177: ReplaceFileW moved the old file to the backup name and failed; once the
+    /// temporary file is renamed in, that backup goes and only the document is left
+    #[test]
+    fn a_moved_aside_old_file_is_removed_once_the_save_is_in_place() {
+        let scratch = Scratch::new();
+        let path = scratch.path("document.txt");
+        std::fs::write(&path, b"previous").unwrap();
         let temporary = TemporaryFile::create(&path, &AtomicU64::new(0), false).unwrap();
-        std::fs::write(&temporary.path, b"second").unwrap();
-        temporary.finish_after_removal(&path, |from, to| std::fs::rename(from, to)).unwrap();
-        assert_eq!(std::fs::read(&path).unwrap(), b"second");
+        std::fs::write(&temporary.path, b"saved").unwrap();
+        let backup = temporary.unused_backup(&AtomicU64::new(0)).unwrap();
+        std::fs::rename(&path, &backup).unwrap();
+        temporary.finish_after_removal(&path, &backup, |from, to| std::fs::rename(from, to)).unwrap();
+        assert_eq!(std::fs::read(&path).unwrap(), b"saved");
+        assert_eq!(scratch.entries(), ["document.txt"]);
+    }
+
+    /// the backup name ReplaceFileW gets is not created beforehand and never one already there
+    #[test]
+    fn a_backup_name_is_unused_and_never_created() {
+        let scratch = Scratch::new();
+        let taken = scratch.path(&format!(".gladoffice-save-{}-0.old", std::process::id()));
+        std::fs::write(&taken, b"someone else's").unwrap();
+        let temporary = TemporaryFile::create(&scratch.path("document.txt"), &AtomicU64::new(0), false).unwrap();
+        let backup = temporary.unused_backup(&AtomicU64::new(0)).unwrap();
+        assert_ne!(backup, taken);
+        assert_eq!(backup.extension(), Some("old".as_ref()), "{backup:?}");
+        assert!(std::fs::symlink_metadata(&backup).is_err());
+        assert_eq!(std::fs::read(&taken).unwrap(), b"someone else's");
+    }
+
+    /// a refused save never removes a previous version the replace moved aside: it is named
+    #[test]
+    fn a_refusal_keeps_and_names_a_previous_version_the_replace_moved_aside() {
+        let scratch = Scratch::new();
+        let backup = scratch.path("moved.old");
+        assert_eq!(refusal(FILE_IN_USE, "denied", &backup), format!("{FILE_IN_USE} (denied)"));
+        std::fs::write(&backup, b"previous").unwrap();
+        let message = refusal(FILE_IN_USE, "denied", &backup);
+        assert!(message.starts_with(FILE_IN_USE), "{message}");
+        assert!(message.contains(&backup.display().to_string()), "{message}");
+        assert_eq!(std::fs::read(&backup).unwrap(), b"previous");
     }
 
     /// the bytes of a private file are never readable by others, not even in its temporary file

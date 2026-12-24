@@ -584,7 +584,9 @@ working folder, which for an AppImage is a mount point). The first of these that
 2. **The last folder** the user saved into or opened from in this app. The app keeps it as
    `last-folder.json` (`{ "folder": "<path>" }`) in its config folder and replaces it after
    every dialog that picked something (the folder of the first file picked). A folder that
-   no longer exists is skipped, and so is a missing or unreadable `last-folder.json`.
+   no longer exists is skipped, and so is a missing or unreadable `last-folder.json`. The
+   file is read only when the current file's folder failed (a roaming config folder can be
+   slow).
 3. **The system's Documents folder**; the home folder where the system has none. Each is
    looked up only when every folder before it failed (a Documents folder redirected to a
    network share can take long to resolve).
@@ -615,7 +617,7 @@ Acceptance. Native (`cargo test`, `native/core/src/start_folder.rs`):
 `documents_then_home_come_last`, `nothing_found_leaves_the_choice_to_the_system`,
 `the_last_folder_is_kept_and_read_back`,
 `a_missing_or_broken_last_folder_file_reads_as_none`,
-`only_a_local_absolute_hint_is_looked_at`,
+`only_a_local_absolute_hint_is_looked_at`, `a_hint_that_is_not_granted_itself_is_dropped`,
 `documents_and_home_are_looked_up_only_when_needed`,
 `a_folder_whose_name_is_not_unicode_is_skipped`,
 `a_save_panel_that_appends_the_name_never_starts_inside_a_folder_of_that_name`,
@@ -623,7 +625,8 @@ Acceptance. Native (`cargo test`, `native/core/src/start_folder.rs`):
 `clearing_the_last_folder_reports_a_record_it_cannot_delete`. Platform
 (`packages/platform/tests/desktop.test.ts`): `Save As of a document with a file asks the
 native dialog to start in that file's folder`, `a copy's Save As starts in its source
-file's folder`, `a new document's Save As and an export send no current path`, `the open
+file's folder`, `a new document's Save As and an export send no current path`, `a file
+reopened from Recent after a restart sends no current path`, `the open
 dialog sends no current path`. Shell: `a copy’s Save As asks the dialog to start beside the
 tab’s own file` (`apps/web/tests/workspace-save-as.test.ts`). Native, also:
 `only_a_plain_suggested_name_reaches_the_dialog`,

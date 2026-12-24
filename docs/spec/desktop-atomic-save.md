@@ -37,7 +37,11 @@ refuse or lose sight of the file), and another reader may find the file held or 
 a moment, never partial. After a failure the destination is looked at
 again (`symlink_metadata`, not followed), never judged from the error code:
 
-- gone (removed or moved aside by `ReplaceFileW`, errors 1176 and 1177, or never there):
+- still there after access denied, a sharing or lock violation or
+  `ERROR_UNABLE_TO_MOVE_REPLACEMENT` (5, 32, 33, 1176: what a scanner, indexer or sync
+  client holding one of the files for a moment gives): `ReplaceFileW` is tried once more
+  after 100 ms, and the result of that try is judged below;
+- gone (moved aside by `ReplaceFileW`, error 1177, or removed by someone else):
   the complete temporary file is renamed into place, and if that fails too it is kept and
   named in the error, never removed (review r17);
 - still there, on a volume without persistent ACLs (`GetVolumeInformationByHandleW` lacks
@@ -45,8 +49,9 @@ again (`symlink_metadata`, not followed), never judged from the error code:
   `ERROR_NOT_SUPPORTED`, `ERROR_INVALID_PARAMETER`: some network shares, WebDAV, virtual
   drives): a plain rename loses nothing, so the save renames (owner decision, 2026-12-04);
 - still there and held by another program (`ERROR_SHARING_VIOLATION`,
-  `ERROR_LOCK_VIOLATION`): refused, "The file is in use by another program — try again"
-  (native `file-in-use:`, platform `file-in-use`, shell `errorFileInUse`);
+  `ERROR_LOCK_VIOLATION`, or `ERROR_UNABLE_TO_MOVE_REPLACEMENT`, which with a backup name
+  given leaves both files as they were): refused, "The file is in use by another program —
+  try again" (native `file-in-use:`, platform `file-in-use`, shell `errorFileInUse`);
 - still there otherwise (access denied, `ERROR_UNABLE_TO_REMOVE_REPLACED`, a volume with
   ACLs, any other error or a failure that is not a Win32 one): a rename would drop its ACL
   and streams, so the save is refused, the temporary file removed and the destination
@@ -58,8 +63,20 @@ Only a Win32 HRESULT (`0x8007xxxx`) gives an error code (`a win32 code is read o
 win32 hresult`; `a replace failure falls back only where nothing can be lost`; `replace
 paths are verbatim`; `a save whose file permissions cannot be kept is refused with its own
 code, the file unchanged`; `a save refused because another program holds the file has its
-own code`). TODO: after error 1177 the old file stays under the name `ReplaceFileW` chose;
-the save does not name or remove it. The destination is never truncated or rewritten in place. A
+own code`).
+
+`ReplaceFileW` is given a backup name, an unused sibling (`.gladoffice-save-<pid>-<n>.old`)
+that is not created beforehand (an antivirus scan of a fresh empty file could make the
+replace itself fail), so the old file is never left under a name Windows chose (error 1177
+moves it aside and fails). Once the save is in place the backup is removed; a removal
+stopped by a program holding the old file is tried once more after 100 ms, then the file is
+left and logged. A refused save never removes a backup: if the replace moved the previous
+version there (a sync client may have put a file back at the destination meanwhile) it is
+kept and the error names it. When the temporary file cannot be renamed in after the
+destination went, the error names the saved document and, if it exists, the previous
+version, and both are kept.
+
+The destination is never truncated or rewritten in place. A
 read-only destination refuses the replacement, so the temporary file stays writable and
 can be removed. The Windows code needs the `windows` crate.
 
@@ -84,7 +101,11 @@ Acceptance criteria:
 - `replacement keeps the destination permissions`
 - `replacement keeps the destination's ACL` (Windows, in Windows CI)
 - `a temporary file that cannot be renamed in after the destination went is kept`
+- `a moved aside old file is removed once the save is in place`
+- `a backup name is unused and never created`
+- `a refusal keeps and names a previous version the replace moved aside`
 - `a replace failure falls back only where nothing can be lost`
+- `a replace that met a held file is tried once more`
 - `a win32 code is read only from a win32 hresult`
 - `replace paths are verbatim`
 - `a long temporary path never drops the destination's ACL` (Windows, in Windows CI)

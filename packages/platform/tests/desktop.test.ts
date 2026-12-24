@@ -280,6 +280,24 @@ describe('desktop files', () => {
       for (const call of asked) expect(call.args).toMatchObject({ currentPath: null })
     })
 
+    it('a file reopened from Recent after a restart sends no current path', async () => {
+      // its handle is not recalled for this: the dialog starts in the last folder instead
+      const calls: { command: string; args: unknown }[] = []
+      fakeDesktop(
+        { '/home/me/notes/today.md': '# Hello' },
+        { open: ['/home/me/notes/today.md'], save: '/home/me/other/copy.md' },
+        calls,
+      )
+      const storage = pathHandleStorage(new MemoryStorage())
+      const before = createPlatform({ pickers: () => desktopPickers, storage })
+      await before.files.open({ accept: ['.md'] })
+      const restarted = createPlatform({ pickers: () => desktopPickers, storage })
+      const [recent] = await restarted.files.recent()
+      expect(recent?.name).toBe('today.md')
+      await restarted.files.save({ ...recent!, bytes }, { saveAs: true })
+      expect(savedAs(calls)).toMatchObject({ currentPath: null })
+    })
+
     it('the open dialog sends no current path', async () => {
       const calls: { command: string; args: unknown }[] = []
       fakeDesktop({ '/home/me/notes.md': '# Hello' }, { open: ['/home/me/notes.md'] }, calls)
