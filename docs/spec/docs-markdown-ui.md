@@ -72,20 +72,25 @@ A save writes the file's own text of every block that is still what was read, an
 blocks anew, so one changed word changes one line or one paragraph.
 
 - **What is remembered.** The parse notes on each block its text in the file (`raw`) and what
-  follows it up to the next block (`gap`: blank lines and link definitions). `MarkdownSource.read`
+  follows it up to the next block (`gap`: blank lines and link definitions). The text is cut by
+  position, not searched for, and the pieces join up to the file exactly; where they do not, no
+  block has a source and the file is written anew. `MarkdownSource.read`
   holds the document as it was read, as the serializer's tree, with these texts; the items of a list
   and the blocks of a quote have theirs too. It stays beside the document, never in it: undo, copy
   and paste, split, join, the assistant and the recovery copy have nothing to keep up, and no
   `.docx`, HTML or clipboard can hold it.
 - **What is unchanged.** At a save the edited document's tree is compared with the one read, by what
-  the writer makes of each block without its source, so no change a file can show is missed. An equal block is written as its source wherever it stands now, a copy too; any
+  the writer makes of each block without its source, so no change a file can show is missed. Blocks equal as data are not written for this. An equal block is written as its source wherever it stands now, a copy too; any
   other block takes the place of the block of its kind that is missing there. A changed list, item,
   quote or table is compared in the same way inside, so only the item, inner block or table row that
   changed is written anew, with the list's own markers and spacing, the table's alignment and the
-  code's own fence.
+  code's own fence. Both halves of a list or quote that was split are compared with it, and indents
+  made of tabs stay tabs.
 - **Between blocks.** Two blocks that followed each other in the file keep what stood between them;
-  any others get a blank line. A link definition whose place is gone goes to the end of the file for
-  as long as a `[label]` in the text needs it.
+  any others get a blank line. Definitions that stood between two blocks stay there when a block is
+  added or deleted beside them, and those whose place is gone go to the end of the file. A
+  definition is dropped only with the last `[label]` that used it: one that had none, such as the
+  comment `[//]: # (…)`, is kept.
 - **Where a source would read otherwise** in its new place (an indent under a list, a fence that only
   the end of the file closes, an item whose number moved), the block is written anew.
 - A document the texts do not fit (another number of blocks than were read) is written anew as a
@@ -152,6 +157,10 @@ Acceptance criteria (test names):
 - `one changed word changes its line only`
 - `a block keeps its source where it goes, and a new one stands between blank lines`
 - `every attribute and mark a file can show is saved when it changes`
+- `the texts of the blocks join up to the file, whatever marked takes for its own`
+- `a definition stays where it is, and goes only with the last link to it`
+- `a list indented with tabs keeps them`
+- `a list or quote split by a paragraph keeps the source of both halves`
 - `the items of a numbered list keep counting`
 - `any edits of a file read back as what was edited`
 - `only a box the reader calls one makes a task`

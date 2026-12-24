@@ -229,6 +229,20 @@ describe('the source text of blocks', () => {
     )
   })
 
+  it('a list or quote split by a paragraph keeps the source of both halves', async () => {
+    const split = (blocks: JSONContent[]) => {
+      const [first] = blocks
+      const rest = { ...first, content: first!.content!.splice(1) }
+      blocks.splice(1, 0, paragraph('new'), rest)
+    }
+    expect(await edited('*   __a__\n*   __b__\n*   c\n\nend\n', split)).toBe(
+      '*   __a__\n\nnew\n\n*   __b__\n*   c\n\nend\n',
+    )
+    expect(await edited('>__a__\n>\n>__b__\n\nend\n', split)).toBe(
+      '> __a__\n\nnew\n\n> __b__\n\nend\n',
+    )
+  })
+
   it('the items of a numbered list keep counting', async () => {
     const item = (text: string) => ({ type: 'listItem', content: [paragraph(text)] })
     const insert = (blocks: JSONContent[]) => blocks[0]!.content!.splice(1, 0, item('new'))

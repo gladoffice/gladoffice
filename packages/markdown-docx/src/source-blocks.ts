@@ -86,6 +86,12 @@ export function withSource(node: JSONContent, { content, ...texts }: SourceBlock
   }
 }
 
+const plain = ({ raw, gap, lead, content, ...node }: SourceBlock): JSONContent => ({
+  ...node,
+  content: content?.[0]?.raw === undefined ? content : content.map(plain),
+})
+const dataOf = (node: SourceBlock) => JSON.stringify(plain(node))
+
 /**
  * For each node the block `i` it was, or -1: the `same` one, wherever it went, or else the changed
  * one in its place.
@@ -96,7 +102,11 @@ function pair(
   keyOf: (node: JSONContent) => string,
 ): { i: number; same: boolean }[] {
   if (!blocks.length) return nodes.map(() => ({ i: -1, same: false }))
-  const [keys, was] = [nodes.map(keyOf), blocks.map(keyOf)]
+  // most blocks are equal as data; only the others are written to be compared
+  const [now, then] = [nodes, blocks].map((all) => all.map(dataOf)) as [string[], string[]]
+  const [inNow, inThen] = [new Set(now), new Set(then)]
+  const keys = now.map((data, j) => (inThen.has(data) ? data : keyOf(nodes[j]!)))
+  const was = then.map((data, i) => (inNow.has(data) ? data : keyOf(blocks[i]!)))
   const at = keys.map(() => -1)
   const free = new Map<string, Set<number>>()
   was.forEach((key, i) => free.set(key, (free.get(key) ?? new Set()).add(i)))
@@ -121,6 +131,14 @@ function pair(
     if (at[j]! >= 0) next = at[j]! + 1
     // a copy of a block that is still there
     else if (node.content?.length) at[j] = was.indexOf(keys[j]!)
+    // the rest of a list or quote that was split
+    if (at[j]! < 0 && /List$|quote$/.test(node.type!)) {
+      const parts = new Set(node.content?.map(dataOf))
+      at[j] = blocks.findIndex(
+        ({ type, content }) =>
+          type === node.type && content?.some((part) => parts.has(dataOf(part))),
+      )
+    }
   })
   return at.map((i, j) => ({ i, same: i >= 0 && keys[j] === was[i] }))
 }
@@ -180,7 +198,7 @@ export function writeBlocks(
     const written = new Set<number>()
     const end = blocks.length - 1
     const gapAfter = (i: number) => (i === -1 ? blocks[0]?.lead : blocks[i]?.gap) ?? ''
-    let out = ''
+    let [out, last] = ['', '']
     let afterList = false
     at.forEach(({ i, same }, j) => {
       const node = nodes[j]!
@@ -218,9 +236,10 @@ export function writeBlocks(
       } else if (list) gap = /^\n+$/.test(blocks[0]?.gap ?? '') ? blocks[0]!.gap! : '\n'
       else if (item && afterText && /^(?:[-*+] |1[.)] |`{3}|~{3}|>)/.test(text)) gap = '\n'
       if (item && j && !out) gap = '\n'
-      out += gap
-      if (text && out && !out.endsWith('\n')) out += '\n\n'
-      out += text
+      // not asked of `out`, which would be joined for each block
+      if (text && out && !(gap || last).endsWith('\n')) gap += '\n\n'
+      out += gap + text
+      last = text || gap || last
       if (text) afterList = /List$/.test(node.type!)
     })
     if (end >= 0 && at.at(-1)?.i === end) {
@@ -329,6 +348,7 @@ export function writeBlocks(
   // a definition goes with the last link to it, not one that had none: a comment is written as one
   for (const text of lost)
     if (
+      !out.includes(text.trim()) &&
       [...text.matchAll(DEFINITIONS)].some(([, label]) => uses(out, label!) || !uses(read, label!))
     )
       out = `${out.trimEnd()}\n\n${text.trim()}\n`
