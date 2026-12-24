@@ -123,15 +123,42 @@ count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`
     worker reopens the result and draws every visible page and thumbnail again, so that
     repaint no longer runs on the page thread. The recovery copy of a document with no
     edit-mode change in place hands over the stored bytes and serializes nothing (as
-    before); one with such changes serializes through the text editor on the page thread.
-    The operation itself (its working copy, its change, its `FPDF_SaveAsCopy`) and the
-    store's reopen of the result stay on the page thread: an operation is code that runs
-    on the page's engine (about 50 call sites, from page tools to form scripts and AI
-    tools), and its bytes can come only from the instance it changed. Moving them needs
-    operations described as data the worker can apply; not done (measured in Node on a
-    41 MB scanned PDF: open 126 ms, save 532 ms, reopen 30 ms; on 160 text pages: save
-    62 ms, reading the page sizes 60 to 80 ms).
-  - Acceptance: `the PDFium mirror renders, searches and rasterizes a copy opened from
+    before).
+  - **What a save costs** (2026-12-24). PDFium writes into a buffer of ours, block by block
+    (`write.ts`): its own file writer doubled in WASM memory that is never given back (1.9 GB
+    for a 300 MB file, now 0.6 GB). The clean-up reads only the text around the streams
+    (`compact.ts`), in Node and the CLI too.
+  - **Saves are finished in a worker** (2026-12-24). Only PDFium's write needs the page's
+    instance. What follows, our own additions and taking out what was deleted, is bytes and
+    plain data in, bytes out (`finish-save.ts`), and runs in a worker without PDFium for every
+    operation, Save, recovery copy and edit-mode save of 512 KB or more
+    (`app/document/finishedSave.ts`). The bytes are moved, so at 300 MB the worker holds what
+    PDFium wrote and the result, and the page no further copy.
+    - The document and its revision are read in one step; an edit made while the worker
+      finishes is a later revision, and an operation or undo it overtakes gives way to it.
+    - A worker that fails, cannot start or gives no answer for 60 s (a browser short of memory
+      can end one without a word) leaves the clean-up to the page, from a new write: it is
+      never skipped. When the page cannot do it either, the save fails with its message, before
+      anything is written: the file on disk is as it was and the tab stays unsaved.
+    - Recovery copies have a worker of their own, so a Save never waits behind one, and
+      `stopRecoveryCopy` ends the one being made.
+    - An undo that also keeps edits undone in edit mode writes those on the page.
+  - **What stays on the page:** an operation is code that runs on the page's engine, so its
+    working copy, its change, PDFium's write and the store's reopen are there. Thread time for
+    Rotate, measured in Node on a machine at load 35, before and after: a 50 MB scan 0.9 s and
+    0.3 s; 2,000 pages of text 0.7 s and 0.4 s; the same tagged 1.8 s and 0.5 s; a 300 MB scan
+    6.9 s and 1.0 s.
+  - Acceptance: `a save takes no more of PDFium memory than the document again`, `an object is
+read whole wherever the text read at first ends` (`tests/engine/write.test.ts`); `a save finished
+in a worker has the bytes of one finished on the page, and is moved there`, `a worker that dies
+leaves the clean-up to the page, never out, also without a word`, `a save that the page cannot
+finish either fails, and hands over nothing`, `a page deleted from a file protected in the same
+session is in no object of the save`, `a Save does not wait behind a recovery copy, which stops
+when it is told to`, `an edit made while an undo waits for its worker is kept, and the undo gives
+way`, `random edits, saves, undos, edits during a save and dead workers save what was there`
+    (`tests/app/finish-off-page.test.ts`); `PDF: an edit made while a save is finished is a later
+revision, and the save still holds` (`tests/app/pdf-host-lifecycle.test.ts`).
+  - Acceptance of the copy that is drawn: `the PDFium mirror renders, searches and rasterizes a copy opened from
 bytes` (`tests/engine/pdfium-mirror.test.ts`); `PDF pages are drawn on the page thread
 until the worker starts, then in the worker`, `a page changed in place is drawn on the
 page thread until the next installed document`, `a new document reopens the worker's

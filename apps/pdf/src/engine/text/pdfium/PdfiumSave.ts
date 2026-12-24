@@ -2,20 +2,13 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
 import type { EditorDocument } from '@/engine/text/model/EditorDocument';
-import { readCanonicalPdf } from '@/engine/pdfdoc/compact';
-import { withoutDeleted } from '@/engine/pdfdoc/scrub';
+import { needsReadable, type RawSave } from '@/engine/pdfdoc/finish-save';
+import type { Scrub } from '@/engine/pdfdoc/scrub';
 import { FULL, INCREMENTAL, WITHOUT_SECURITY, writeDocument } from '@/engine/pdfium/write';
-import { closeXrefGaps } from '@/engine/pdfium/xref';
 
-interface SerializeOptions {
-  // Append a revision instead of rewriting: the only way a signature stays
-  // verifiable for the revision it signed.
-  incremental?: boolean;
-}
-
-/** Serialise the current edited document back to a `Uint8Array`. */
+/** Write the current edited document; `finishEdit` completes it. */
 export class PdfiumSave {
-  static serialize(doc: EditorDocument, options: SerializeOptions = {}): Uint8Array {
+  static raw(doc: EditorDocument, incremental: boolean): RawSave {
     const m = doc.module;
     const failedPages: number[] = [];
     for (const page of doc.loadedPages()) {
@@ -37,8 +30,9 @@ export class PdfiumSave {
       );
     }
 
-    if (options.incremental) return PdfiumSave.write(doc, INCREMENTAL).slice();
-    const edited = new Map(
+    const scrub: Scrub = { pages: new Set(), info: new Set() };
+    if (incremental) return { bytes: PdfiumSave.write(doc, INCREMENTAL), appendedAt: 0, scrub };
+    scrub.edited = new Map(
       doc.regeneratedPages().map((index) => {
         const page = doc.page(index).pagePtr;
         const marked = Array.from({ length: m.FPDFPage_CountObjects(page) }, (_, i) =>
@@ -47,14 +41,9 @@ export class PdfiumSave {
         return [m.EPDFDoc_GetPageObjectNumberByIndex(doc.docPtr, index), new Set(marked)];
       }),
     );
-    const readable = () => readCanonicalPdf(PdfiumSave.write(doc, WITHOUT_SECURITY));
-    return closeXrefGaps(
-      withoutDeleted(
-        PdfiumSave.write(doc, FULL),
-        { pages: new Set(), info: new Set(), edited },
-        readable,
-      ),
-    );
+    const bytes = PdfiumSave.write(doc, FULL);
+    if (!needsReadable(bytes, scrub)) return { bytes, scrub };
+    return { bytes, scrub, readable: PdfiumSave.write(doc, WITHOUT_SECURITY) };
   }
 
   private static write(doc: EditorDocument, flags: number): Uint8Array {

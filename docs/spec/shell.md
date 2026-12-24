@@ -3116,8 +3116,8 @@ marks the tab saved, but not a document in no file` (`apps/web/tests/save-state.
       preview, an open dialog's or tool's state, or a mesh in edit), then encodes from that
       snapshot. An editor whose capture must first wait (a queue, a renderer, a dialog) reads
       `rev` in the step that reads the document, after those waits: Sheets just before the
-      renderer reads its edit journal, PDF with its revision token (a capture an edit overtook
-      is taken again), Docs with its save snapshot (after its operation queue and its fonts
+      renderer reads its edit journal, PDF in the step in which PDFium writes the
+      document, Docs with its save snapshot (after its operation queue and its fonts
       settle), Audio with the state its encoder mixes. Reading `rev` earlier is only ever safe
       (the tab stays unsaved for an edit the file already holds); later never is. The viewers
       cannot edit: they report no revision, and a capture of theirs is a copy. A late answer to a capture the shell stopped waiting for (timeout, closed host)

@@ -21,7 +21,9 @@ import {
   settleTextEdits,
   unrecordedEditBase,
 } from '@/app/editor/editorSession';
-import { saveDocument } from './saveDocument';
+import type { RawSave } from '@/engine/pdfdoc/finish-save';
+import { finishedSave } from './finishedSave';
+import { rawDocument } from './saveDocument';
 import { errorMessage } from '@/app/error-message';
 
 let running = false;
@@ -56,7 +58,7 @@ export type { DocumentOpGuard };
 
 interface DocumentOpOptions extends DocumentOpGuard {
   /** Custom serialisation (e.g. dropping encryption). */
-  save?: (doc: PdfDocument) => Uint8Array;
+  save?: (doc: PdfDocument) => RawSave;
   /** Password to reopen the result with: undefined keeps the current one, null clears it. */
   password?: string | null;
   /** Whether to commit the result; false keeps the current bytes and commits nothing. */
@@ -201,7 +203,7 @@ export function runDocumentOp(
         await op(doc);
         await drawUndrawnText(doc);
         assertCurrent();
-        const after = opts.save ? opts.save(doc) : saveDocument(doc);
+        const after = await finishedSave(() => (opts.save ?? rawDocument)(doc));
         return !opts.keep || opts.keep(before, after) ? after : before;
       } finally {
         doc.dispose();
@@ -260,12 +262,15 @@ async function restoreSnapshot(
     if (!steps || tail.length !== steps || !matches(tail)) return false;
     // Edits undone in edit mode come back with Redo after this step is redone.
     const redone = direction === 'undo' && steps === 1 ? await redoneEditBytes() : null;
+    // an edit made while the current bytes are finished is in no snapshot: the restore gives way
+    const assertCurrent = captureDocumentOp({});
     const current = await currentDocumentBytes();
     if (!current) return false;
     // each entry holds the password that opens its bytes: a protect, a password change or
     // removing security changes it, so the restored bytes open with their own
     const currentPassword = documentStore.getState().password;
     const unchanged = () => {
+      assertCurrent();
       const now = stack();
       if (tail.some((entry, index) => now[now.length - steps + index] !== entry))
         throw new DocumentOpCancelled();

@@ -513,9 +513,13 @@ describe('the image editor on use', () => {
 })
 
 describe("PDF's idle part", () => {
-  it('the font subsetter and the PDFium worker client are one chunk, and nothing else joins it', () => {
+  it('the font subsetter and the clients of the PDF workers are one chunk, and nothing else joins it', () => {
     expect(sharedLibraryChunk('/repo/packages/pdf-text/src/subset.ts')).toBe('pdf-idle')
     expect(sharedLibraryChunk('/repo/apps/pdf/src/engine/pdfium/worker-client.ts')).toBe('pdf-idle')
+    expect(sharedLibraryChunk('/repo/apps/pdf/src/engine/pdfdoc/finish-off-page.ts')).toBe(
+      'pdf-idle',
+    )
+    expect(sharedLibraryChunk('/repo/apps/pdf/src/engine/pdfdoc/finish-save.ts')).toBeUndefined()
     expect(sharedLibraryChunk('/repo/apps/pdf/src/engine/pdfium/pdfium.worker.ts')).toBeUndefined()
     expect(sharedLibraryChunk('/repo/apps/pdf/src/app/render/pageMirror.ts')).toBeUndefined()
     expect(sharedLibraryChunk('/repo/packages/fonts/src/index.ts')).not.toBe('pdf-idle')

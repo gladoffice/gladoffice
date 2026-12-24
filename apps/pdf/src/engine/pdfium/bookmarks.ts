@@ -2,7 +2,7 @@
 /** Read and rewrite the document outline (bookmarks). */
 import { PdfError } from '../errors';
 import { readCanonicalPdf } from '../pdfdoc/compact';
-import { finishOutline, outlineItems } from '../pdfdoc/outline';
+import { outlineItems } from '../pdfdoc/outline';
 import type { PdfDocument } from './document';
 import { readF32, readI32, readUtf16, readUtf8, withAlloc, withUtf16 } from './memory';
 
@@ -280,8 +280,7 @@ function settle(
     for (const dead of [bm, ...handlesUnder(doc, bm)]) doc.movedBookmarks.delete(dead);
     m.EPDFBookmark_Delete(doc.handle, bm);
   }
-  const styles = () => handlesUnder(doc).map((bm) => doc.movedBookmarks.get(bm));
-  doc.finishOutline = (bytes) => finishOutline(bytes, styles());
+  doc.outlineStyles = () => handlesUnder(doc).map((bm) => doc.movedBookmarks.get(bm));
 }
 
 /** Whether `list` is within the read limits, so the outline it writes reads back whole. */

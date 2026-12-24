@@ -21,7 +21,7 @@ export function writeDocument(m: Pdfium, handle: number, flags: number, size = 0
     // an error must not unwind PDFium's stack: 0 has it stop and fail
     try {
       if (used + length > out.length) {
-        const larger = new Uint8Array(2 * (used + length));
+        const larger = new Uint8Array(Math.ceil(1.25 * (used + length)));
         larger.set(out.subarray(0, used));
         out = larger;
       }
