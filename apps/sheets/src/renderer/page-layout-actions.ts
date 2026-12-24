@@ -8,7 +8,7 @@
  * page-layout view), everything lands in the saved file.
  */
 import { mediaDataUrl } from './media-data-url'
-import type { DesktopApi, PdfExportRequest, WorkbookExportPdfRequest } from '../shared/desktop-api'
+import type { DesktopApi, PdfExportRequest } from '../shared/desktop-api'
 import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 
 import { columnLabel, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
