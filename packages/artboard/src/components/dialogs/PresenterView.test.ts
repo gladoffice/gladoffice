@@ -408,6 +408,34 @@ describe('presenter view plays the show', () => {
     void unmount(app)
   })
 
+  it("a loop that starts again in the presenter's copy never moves the audience's", async () => {
+    const { of, says } = clipDeck()
+    const win = presenterWindow()
+    const app = await start(win)
+    for (const clip of [theirClip(), myClip(win)]) {
+      clip.loop = true
+      Object.defineProperty(clip, 'duration', { value: 10 })
+    }
+    void theirClip().play()
+    await later()
+    of(theirClip()).at = 9.4
+    of(myClip(win)).at = 9.9
+    says(myClip(win), 'timeupdate')
+    await later()
+    of(myClip(win)).at = 0
+    for (const type of ['seeking', 'timeupdate', 'seeked']) says(myClip(win), type)
+    await later()
+    expect(theirClip().currentTime).toBe(9.4)
+    // a jump the presenter makes in the middle still reaches it
+    of(myClip(win)).at = 5
+    for (const type of ['timeupdate', 'seeking']) says(myClip(win), type)
+    await later()
+    myClip(win).currentTime = 0
+    await later()
+    expect(theirClip().currentTime).toBe(0)
+    void unmount(app)
+  })
+
   it('a playback speed chosen in one window is taken in the other', async () => {
     const { says } = clipDeck()
     const win = presenterWindow()

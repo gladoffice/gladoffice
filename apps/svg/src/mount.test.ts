@@ -79,6 +79,15 @@ describe('opening', () => {
     host.remove()
   })
 
+  it('groups nested 2,000 deep are refused with a sentence', async () => {
+    const host = document.body.appendChild(document.createElement('div'))
+    const nested = `${'<g>'.repeat(2_000)}${'</g>'.repeat(2_000)}</svg>`
+    await expect(
+      mountEditor(host, context(svgFile(SOURCE.replace('</svg>', nested)))),
+    ).rejects.toThrow(/^This drawing cannot be opened: its groups are nested more than 500 levels/)
+    host.remove()
+  })
+
   it('a tab closed while its file is read stops the reading and shows no notice', async () => {
     const host = document.body.appendChild(document.createElement('div'))
     const closed = new AbortController()

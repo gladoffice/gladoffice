@@ -554,8 +554,12 @@ export default {
     'Elementy, których edytor nie potrafi zamodelować, zachowano jako warstwy obce (liczba: {count}).',
   'io.svg.definitionHoisted': 'Definicje przeniesiono do <defs> (liczba: {count}).',
   'io.svg.cssUnsupported': 'Nieobsługiwane reguły CSS zachowano jako arkusz stylów: {selectors}.',
+  'io.svg.cssStripped':
+    'Usunięto części arkusza stylów wczytywane spoza pliku, takie jak połączona czcionka.',
   'io.svg.scriptStripped':
     'Z zaimportowanych znaczników usunięto skrypty i procedury obsługi zdarzeń.',
+  'io.svg.nestedTooDeep':
+    'Nie można otworzyć tego rysunku: grupy są w nim zagnieżdżone na więcej niż {levels} poziomach. Rozgrupuj niektóre z nich w aplikacji, w której powstał.',
   'io.svg.linkedPictures':
     'Połączone obrazy nie są wczytywane i pozostają puste (liczba: {count}). Ich adresy zostają w pliku.',
   'io.svg.scriptPreserved':

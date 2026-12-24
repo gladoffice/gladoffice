@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { CanvasElement, ElementAnimation, Page } from '../types'
 
-/** references to the group (effects following it or started by a click on it, page links to it) move to `to` (copies) */
-export function retarget(page: Page, from: string, to: string) {
+/** references to the group (effects following it, page links to it) move to `to`, the effects
+ * a click on it starts to `clicked` (copies) */
+export function retarget(page: Page, from: string, to: string, clicked: string) {
   const fix = (els: CanvasElement[]): CanvasElement[] => {
     let changed = false
     const next = els.map((el) => {
@@ -12,7 +13,7 @@ export function retarget(page: Page, from: string, to: string) {
           ? {
               ...a,
               ...(a.sync === from && { sync: to }),
-              ...(a.clickOn === from && { clickOn: to }),
+              ...(a.clickOn === from && { clickOn: clicked }),
             }
           : a
       if (el.animation && swap(el.animation) !== el.animation)

@@ -545,8 +545,12 @@ export default {
     'エディターで扱えない要素{count}個を、外部レイヤーとして保持しました。',
   'io.svg.definitionHoisted': '{count}個の定義を<defs>に移動しました。',
   'io.svg.cssUnsupported': '未対応のCSSルールをスタイルシートとして保持しました：{selectors}。',
+  'io.svg.cssStripped':
+    'スタイルシートのうち、リンクされたフォントなど、ファイルの外部から読み込む部分を削除しました。',
   'io.svg.scriptStripped':
     'インポートしたマークアップからスクリプトとイベントハンドラーを削除しました。',
+  'io.svg.nestedTooDeep':
+    'この図は開けません。グループの入れ子が{levels}階層を超えています。作成に使ったアプリで一部のグループを解除してください。',
   'io.svg.linkedPictures':
     'リンクされた画像{count}個は読み込まれず、空白で表示されます。アドレスはファイルに残ります。',
   'io.svg.scriptPreserved':

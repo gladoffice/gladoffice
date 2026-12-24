@@ -2,7 +2,12 @@
 import type { EditorContext } from '@gladoffice/platform'
 import { openContentPreview } from '@gladoffice/ui/content-preview'
 import { msg } from '../i18n'
-import { readSvgFileInSlices, serializeSvgFile } from '../io/svg-file'
+import {
+  MAX_IMPORT_LEVELS,
+  NestedTooDeepError,
+  readSvgFileInSlices,
+  serializeSvgFile,
+} from '../io/svg-file'
 import type { Project } from '../model/types'
 import type { Command } from '../store/commands'
 import type { Editor, EditorMode } from '../store/editor.svelte'
@@ -31,7 +36,10 @@ export async function openSvgText(
   fileName: string,
   context: Pick<EditorContext, 'onSaveAsFirst' | 'onImportReport' | 'onNewerFormat' | 'closed'>,
 ): Promise<void> {
-  const opened = await readSvgFileInSlices(text, fileName, context.closed)
+  const opened = await readSvgFileInSlices(text, fileName, context.closed).catch((error) => {
+    if (!(error instanceof NestedTooDeepError)) throw error
+    throw new Error(editor.t('io.svg.nestedTooDeep', { levels: MAX_IMPORT_LEVELS }))
+  })
   editor.document.replaceProject(opened.project, true)
   resetView(editor, opened.fromMetadata ? defaultModeForProject(opened.project) : 'design')
   // a newer GladOffice's drawing is never saved over (svg-editor.md, Model version)
