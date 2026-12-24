@@ -2,14 +2,15 @@
 /**
  * The PDFium worker's side (docs/spec/editors/pdf.md, PDFium off the page thread): read-only
  * copies of documents opened from bytes, in named slots, that render pages, search them and
- * rasterize them for OCR. Nothing here edits a document; the page's own PDFium instance stays
- * the document of record. Kept apart from the worker shell so tests run it in Node.
+ * rasterize them for OCR; and operations by name on bytes of their own. Nothing here edits a
+ * document in a slot; the page's own PDFium instance stays the document of record. Kept apart from the worker shell so tests run it in Node.
  */
 import { PdfDocument, type Rotation } from './document';
 import { configurePdfium, type PdfiumSource } from './module';
 import { renderPage, type RenderedBitmap } from './render';
 import { searchPage, type SearchHit } from './textsel';
 import { rasterizeForOcr, type OcrRaster } from '../ocr/raster';
+import type { OperationCall } from '../../app/document/operations';
 
 export interface SearchOptions {
   matchCase?: boolean;
@@ -35,9 +36,10 @@ export type MirrorRequest =
       forms?: boolean;
     }
   | { type: 'search'; slot: string; page: number; query: string; options: SearchOptions }
-  | { type: 'ocrRaster'; slot: string; page: number; dpi: number; rotation: Rotation };
+  | { type: 'ocrRaster'; slot: string; page: number; dpi: number; rotation: Rotation }
+  | ({ type: 'run' } & OperationCall);
 
-export type MirrorResult = null | RenderedBitmap | SearchHit[] | OcrRaster;
+export type MirrorResult = null | RenderedBitmap | SearchHit[] | OcrRaster | Uint8Array;
 
 interface MirrorReply {
   value: MirrorResult;
@@ -100,6 +102,11 @@ export function createMirror(): {
           } finally {
             doc.releasePage(request.page);
           }
+        }
+        case 'run': {
+          const { operate } = await import('../../app/document/operations');
+          const bytes = await operate(request);
+          return { value: bytes, transfer: [bytes.buffer as ArrayBuffer] };
         }
       }
     },

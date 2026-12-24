@@ -559,8 +559,12 @@ export default {
   'io.svg.definitionHoisted': '{count} définition(s) ont été déplacée(s) dans <defs>.',
   'io.svg.cssUnsupported':
     'Des règles CSS non prises en charge ont été conservées dans une feuille de style : {selectors}.',
+  'io.svg.cssStripped':
+    'Les parties de la feuille de style chargées depuis l’extérieur du fichier, comme une police liée, ont été supprimées.',
   'io.svg.scriptStripped':
     'Les scripts et les gestionnaires d’événements ont été supprimés du balisage importé.',
+  'io.svg.nestedTooDeep':
+    'Impossible d’ouvrir ce dessin : ses groupes sont imbriqués sur plus de {levels} niveaux. Dissociez-en certains dans l’application qui a servi à le créer.',
   'io.svg.linkedPictures':
     '{count} image(s) liée(s) ne sont pas chargées et apparaissent vides. Leurs adresses restent dans le fichier.',
   'io.svg.scriptPreserved':

@@ -43,6 +43,8 @@ import {
 import {
   tableHasNewImages,
   retargetOf,
+  asDrawn,
+  offsetsOf,
   imageFromProtectedAttrs,
   stripAnchorMarkers,
   chartPatchOf,
@@ -530,10 +532,8 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
             if (align !== undefined) xml = patchImageParagraphXml(xml, { align })
           }
           if (imagePatch?.wrap !== undefined) {
-            const posOffset =
-              imagePatch.posOffsetX !== undefined && imagePatch.posOffsetY !== undefined
-                ? { x: imagePatch.posOffsetX, y: imagePatch.posOffsetY }
-                : undefined
+            const { imageRelH, imageRelV } = node.attrs!
+            const posOffset = offsetsOf(node.attrs!)
             const marginAlign =
               posOffset === undefined && imagePatch.posH && imagePatch.posV
                 ? { h: imagePatch.posH, v: imagePatch.posV }
@@ -541,15 +541,23 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
             // a wrap-only change must not reset an existing stacking rank: the
             // patch carries zOrder only when the rank itself changed
             const wrap = imagePatch.wrap
-            xml = onPicture(xml, original.imageRId, (run) =>
-              applyImageWrap(
+            xml = onPicture(xml, original.imageRId, (run) => {
+              const placed = applyImageWrap(
                 run,
                 wrap,
                 posOffset,
                 marginAlign,
                 imagePatch.zOrder ?? original.imageZOrder,
-              ),
-            )
+              )
+              // the offsets count from the bases the picture is drawn from
+              return posOffset
+                ? placed.replace(
+                    /([HV]) relativeFrom="(column|paragraph)/g,
+                    (_, axis, base) =>
+                      `${axis} relativeFrom="${(axis === 'H' ? imageRelH : imageRelV) ?? base}`,
+                  )
+                : placed
+            })
           } else if (
             imagePatch?.zOrder !== undefined &&
             (node.attrs?.imageWrap as ImageWrap | null) != null
@@ -729,15 +737,8 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
         }
         // apply wrap changes for floating textboxes/shapes
         const genWrap = node.attrs?.imageWrap as ImageWrap | null
-        const genOffsetX =
-          node.attrs?.imageOffsetXEmu != null ? Number(node.attrs.imageOffsetXEmu) : undefined
-        const genOffsetY =
-          node.attrs?.imageOffsetYEmu != null ? Number(node.attrs.imageOffsetYEmu) : undefined
         if (genWrap !== undefined && genWrap !== null) {
-          const posOffset =
-            genOffsetX !== undefined && genOffsetY !== undefined
-              ? { x: genOffsetX, y: genOffsetY }
-              : undefined
+          const posOffset = offsetsOf(node.attrs!)
           // A moved shape retains its explicit drag offsets; other wrap changes
           // preserve vertical position and apply the requested horizontal side.
           xml = posOffset
@@ -752,15 +753,7 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
         const image = { ...(node.attrs.genImage as NewImage) }
         if (node.attrs.imageWidthPx) image.widthPx = Number(node.attrs.imageWidthPx)
         if (node.attrs.imageHeightPx) image.heightPx = Number(node.attrs.imageHeightPx)
-        const align = node.attrs.imageAlign as NewImage['align'] | null
-        if (align) image.align = align
-        const wrap = node.attrs.imageWrap as ImageWrap | null
-        if (wrap) image.wrap = wrap
-        if (node.attrs.imageZOrder != null) image.zOrder = Number(node.attrs.imageZOrder)
-        if (node.attrs.imageRotDeg) image.rotDeg = Number(node.attrs.imageRotDeg)
-        if (node.attrs.imageFlipH) image.flipH = true
-        if (node.attrs.imageFlipV) image.flipV = true
-        pushBlock({ kind: 'image', image })
+        pushBlock({ kind: 'image', image: asDrawn(image, node.attrs) })
       } else if (node.attrs?.genChart) {
         // in-place edits live in chartDisplay; the saved part reflects them
         changedCount++

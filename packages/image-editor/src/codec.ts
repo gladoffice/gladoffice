@@ -51,9 +51,10 @@ export type LayerData = Pick<Layer, 'name' | 'visible' | 'opacity' | 'pixels'> &
       | 'locked'
       | 'text'
       | 'shape'
+      | 'psdKept'
     >
   > & {
-    mask?: Pick<Layer, 'visible' | 'pixels'>
+    mask?: Pick<Layer, 'visible' | 'pixels' | 'psdKept'>
     psd?: { type: string }
     active?: true
   }
@@ -78,8 +79,12 @@ export interface Decoded {
   chosen?: [SaveType, SaveOptions][]
   /** what the file holds that a save in its format drops (formats/losses.ts) */
   loses?: Loss[]
+  /** what a PSD keeps though the picture shows without it (formats/psd.ts) */
+  undrawn?: Loss[]
   /** a recovery copy in PSD: the parts of its picture's own file (`recoveryBytes`) */
   own?: Uint8Array
+  /** a recovery copy's adjustment layers that came back as pixels, by name */
+  flattened?: string[]
 }
 
 /** the file's own size, when `width` × `height` is larger than the editor's limits */
@@ -193,12 +198,14 @@ async function layered(
   }
   return {
     ...(loses.length ? { loses } : {}),
+    ...(file.undrawn?.length ? { undrawn: file.undrawn } : {}),
     pixels: file.pixels ?? (await flatLayers(sized, w, h)),
     type,
     layers: sized,
     ...scaledFrom(width, height),
     ...(file.paper ? { paper: file.paper } : {}),
     ...(file.own ? { own: file.own } : {}),
+    ...(file.flattened?.length ? { flattened: file.flattened } : {}),
     ...(file.chosen?.length ? { chosen: file.chosen } : {}),
   }
 }
@@ -523,7 +530,8 @@ export async function encodeLayers(
   // BMP and ICO: our own small writers, on the page
   if (type === 'image/bmp')
     return new Blob([(await import('./formats/bmp')).encodeBmp(await flat()).slice()], { type })
-  if (type === 'image/x-icon') return new Blob([(await icoBytes(await flat())).slice()], { type })
+  if (type === 'image/x-icon')
+    return new Blob([(await icoBytes(await flat(), o.sizes)).slice()], { type })
   const { runFormat } = await import('./formats/run')
   if (type === 'image/avif') {
     const pixels = await flat()
@@ -539,12 +547,9 @@ export async function encodeLayers(
     return new Blob([bytes.slice()], { type })
   }
   const plain = (list: readonly LayerData[]) =>
-    list.map(({ mask, ...rest }) => {
-      // what the worker needs: no adjustment values, the mask as its pixels and visibility
-      const layer: LayerData = {
-        ...rest,
-        ...(mask ? { mask: { visible: mask.visible, pixels: mask.pixels } } : {}),
-      }
+    list.map((l) => {
+      // what the worker needs: no adjustment values
+      const layer: LayerData = { ...l }
       delete layer.adjustment
       return layer
     })
@@ -629,14 +634,24 @@ export async function saveBytes(
   return done.bytes
 }
 
+/** the names of the adjustment layers PSD has none of: they go there as pixels (layers/psd.ts, forPsd) */
+async function pixelsInPsd(layers: readonly LayerData[]): Promise<string[]> {
+  if (!layers.some((l) => l.adjustment)) return []
+  const { adjustmentDef } = await import('./adjust/registry')
+  return layers.flatMap((l) =>
+    l.adjustment && !adjustmentDef(l.adjustment.id)?.psd ? [l.name] : [],
+  )
+}
+
 /** a recovery copy of more layer pixels than this is flat: making the PSD takes up to 30 bytes for each */
 const LAYERED_COPY_PIXELS = 64_000_000
 
 /**
  * A recovery copy's bytes (docs/spec/image-editor.md, Recovery copies): as `saveBytes` where the
- * picture's own format `type` holds the picture (a PSD, one plain layer) or its layers are too large,
- * else a PSD of the layers. That takes along what PSD has no place for, and what else a Save writes, as
- * one pixel saved in `type`: a restored tab reads it, and carries from it, as from the opened file.
+ * picture's own format `type` holds the picture (one plain layer, a PSD without an adjustment PSD
+ * has none of) or its layers are too large, else a PSD of the layers. That takes along what PSD has
+ * no place for, and what else a Save writes, as one pixel saved in `type`: a restored tab reads it,
+ * and carries from it, as from the opened file.
  * Where the PSD cannot be made (its layers' memory), the flat picture is still a copy.
  */
 export async function recoveryBytes(
@@ -657,7 +672,9 @@ export async function recoveryBytes(
     first!.opacity === 1 &&
     first!.delay === undefined &&
     (type !== 'image/jpeg' || !hasTransparency(first!.pixels))
-  if (plain || type === 'image/vnd.adobe.photoshop' || pixels > LAYERED_COPY_PIXELS)
+  const flattened = await pixelsInPsd(doc.layers)
+  const own = type === 'image/vnd.adobe.photoshop' && !flattened.length
+  if (plain || own || pixels > LAYERED_COPY_PIXELS)
     return saveBytes(doc, type, options, source, damaged)
   try {
     const pixel = { id: 0, name: '', visible: true, opacity: 1, pixels: blank(1, 1) }
@@ -679,6 +696,7 @@ export async function recoveryBytes(
         own: {
           file,
           chosen: options ? [[type, options]] : [],
+          flattened,
           timing: doc.layers.map(({ delay, anim }) => ({
             ...(delay !== undefined && { delay }),
             ...(anim && { anim }),
@@ -701,14 +719,17 @@ const withActive = (layers: readonly LayerData[], active?: number): readonly Lay
 /** the sizes of an ICO's pictures */
 export const ICO_SIZES = [16, 32, 48, 256] as const
 
-/** an ICO of PNGs at 16, 32, 48 and 256 px, each the picture resized to fit its square */
-export async function icoBytes(p: Pixels): Promise<Uint8Array> {
-  const [{ encodeIco }, { resizePixels }] = await Promise.all([
+/** an ICO of PNGs at `sizes` (and larger ones for a larger picture), each the picture resized to fit its square */
+export async function icoBytes(
+  p: Pixels,
+  sizes: readonly number[] = ICO_SIZES,
+): Promise<Uint8Array> {
+  const [{ encodeIco, grownSizes }, { resizePixels }] = await Promise.all([
     import('./formats/ico'),
     import('./size/resize'),
   ])
   const pngs = []
-  for (const size of ICO_SIZES) {
+  for (const size of grownSizes(sizes, Math.max(p.width, p.height))) {
     const k = size / Math.max(p.width, p.height)
     const w = Math.max(1, Math.round(p.width * k))
     const h = Math.max(1, Math.round(p.height * k))

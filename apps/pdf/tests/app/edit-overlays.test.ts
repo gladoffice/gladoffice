@@ -9,7 +9,13 @@ import EditOverlay from '@/app/editor/components/EditOverlay.svelte';
 import MarqueeSelector from '@/app/editor/components/MarqueeSelector.svelte';
 import AnnotationOutline from '@/app/editor/components/AnnotationOutline.svelte';
 import TextRunOverlay from '@/app/editor/components/TextRunOverlay.svelte';
-import { attachToCurrentDocument, editorStore, detachEditor } from '@/app/editor/editorSession';
+import {
+  attachToCurrentDocument,
+  currentDocumentBytes,
+  editorStore,
+  detachEditor,
+} from '@/app/editor/editorSession';
+import { PdfDocument } from '@/engine/pdfium/document';
 import { viewStore } from '@/app/stores/viewStore';
 import { documentStore } from '@/app/stores/documentStore';
 import { readPage } from '@/engine/text/session';
@@ -83,6 +89,42 @@ it('PDF text overlay commits IME once and restores real PDF text through undo an
   expect(readOverlayText(run)).toBe('Hello EDIT PDF');
   expect(document.activeElement).not.toBe(run);
 });
+
+it.each(['its page unloads', 'the document is saved'])(
+  'PDF text overlay keeps a word still being composed when %s',
+  async (event) => {
+    const ui = show(EditOverlay, { pageIndex: 0, cssScale: 1, paintedRevision: 0 });
+    const snapshot = readPage(editorStore, 0).runs[0]!;
+    const run = ui.getByTestId(`pdf-editor-run-${snapshot.id}`);
+    run.focus();
+    flushSync();
+    fireEvent.compositionStart(run);
+    run.textContent = 'Hello EDI';
+    fireEvent.input(run, { isComposing: true });
+    flushSync();
+    const text = () => extractPageText(documentStore.getState().doc!, 0);
+    if (event === 'its page unloads') {
+      await unmount(mounted.pop()!);
+      expect(text()).toContain('Hello EDI');
+      return;
+    }
+    const saved = await PdfDocument.open((await currentDocumentBytes())!);
+    expect(extractPageText(saved, 0)).toContain('Hello EDI');
+    saved.dispose();
+    flushSync();
+    // the input method goes on in the text it knows
+    expect(document.activeElement).toBe(run);
+    expect(run.textContent).toBe('Hello EDI');
+    run.textContent = 'Hello EDIT';
+    fireEvent.input(run, { isComposing: true });
+    fireEvent.compositionEnd(run);
+    expect(text()).toContain('Hello EDIT');
+    // ended: nothing is left to commit
+    const { undo } = editorStore.history.size();
+    await currentDocumentBytes();
+    expect(editorStore.history.size().undo).toBe(undo);
+  },
+);
 
 it('PDF text overlay preserves caret focus and live spellcheck while blocking native formatting and history', () => {
   const ui = show(EditOverlay, { pageIndex: 0, cssScale: 1, paintedRevision: 0 });

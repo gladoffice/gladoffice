@@ -363,6 +363,15 @@ it('applies case transformations and exposes width conversion only in its existi
     '\uff28\uff25\uff2c\uff2c\uff2f\u3000\uff37\uff2f\uff32\uff2c\uff24',
   )
 })
+it("changes the case of a text box's text by the document's language", async () => {
+  const editor = editorWith([{}], 'ana metin')
+  editor.storage.listNumbering.docDefaults = { lang: 'tr-TR' }
+  const box = editorWith([{}], 'istanbul')
+  const view = ui({ editor, activeEditor: box })
+  await view.click('ribbonChangeCase')
+  await view.click('ribbonCaseUpper')
+  expect(box.getText()).toBe('İSTANBUL')
+})
 it('merges color and highlight patches without overwriting other run formatting', async () => {
   const editor = editorWith([
     { fontAscii: 'Arial', sizeHalfPoints: 24 },

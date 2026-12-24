@@ -86,7 +86,8 @@ export function reportMessage(text: string, fileNames: string[]): string {
   for (const [pattern, shown] of SOURCES) out = out.replace(pattern, shown)
   const line = out.trim().split('\n')[0]!
   const whole = line.length <= MAX_MESSAGE
-  // never half a surrogate pair, which an address cannot hold
+  // never half a surrogate pair, which an address cannot hold; cut-text.ts would bring the
+  // editors' FileMenu chunk into the shell
   const kept = whole ? line : `${line.slice(0, MAX_MESSAGE).replace(/[\uD800-\uDBFF]$/, '')}…`
   return kept
     .split(KEPT)

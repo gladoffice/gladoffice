@@ -119,10 +119,11 @@ function runFindReplace(op: Op, env: RunEnv): OpResult {
       }
       for (const match of textMatches(p.node, find, matchCase, deleted)) {
         const from = p.pos + 1 + match.offset
+        const to = p.pos + 1 + match.end
         if (match.struck) {
           skippedDeleted++
-        } else if (inScope(b, from, from + find.length)) {
-          replacements.push({ from, to: from + find.length, text: replace })
+        } else if (inScope(b, from, to)) {
+          replacements.push({ from, to, text: replace })
           touchedIndexes.add(b.index)
         }
       }

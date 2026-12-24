@@ -5,6 +5,8 @@ import { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { applyCase, nextCaseMode, transformCase } from '@gladoffice/docs-core/editor/case-transform'
+import { mountHfEditor } from '@gladoffice/docs-core/editor/hf-editor'
+import { createDocsAgentSurface } from '../src/renderer/ai/agent-surface'
 
 describe('transformCase', () => {
   it('toggles the case of every cased letter', () => {
@@ -34,7 +36,98 @@ describe('transformCase', () => {
   })
 })
 
+describe("the document's language", () => {
+  const turkish = (text: string) => {
+    const editor = new Editor({
+      element: document.createElement('div'),
+      extensions: editorExtensions,
+      content: {
+        type: 'doc',
+        content: [{ type: 'docParagraph', content: [{ type: 'text', text }] }],
+      },
+    })
+    // as file-load.ts sets it for a Word file whose w:rPrDefault says tr-TR
+    editor.storage.listNumbering.docDefaults = { lang: 'tr-TR' }
+    return editor
+  }
+
+  it("the in-app assistant's Change Case follows it", async () => {
+    const editor = turkish('istanbul')
+    const { surface } = createDocsAgentSurface({
+      getEditor: () => editor,
+      getSourceGeneration: () => 1,
+      editable: () => true,
+      getNumIds: () => ({ bullet: null, ordered: null }),
+    } as never)
+    await surface.inspect({})
+    await surface.beginRun({ runId: 'r', attachmentIds: [] })
+    const ops = [{ op: 'changeCase', target: { blockIndexes: [0] }, mode: 'upper' }]
+    await surface.execute({ runId: 'r', call: { id: 't', name: 'apply_ops', input: { ops } } })
+    expect(editor.state.doc.textContent).toBe('İSTANBUL')
+    editor.destroy()
+  })
+
+  it('a text box or a header, an editor of its own, follows it too', () => {
+    const main = turkish('ana metin')
+    const header = mountHfEditor(document.createElement('div'), {
+      value: { text: 'istanbul', pageNumber: false },
+      pageNo: '1',
+      pageTotal: '1',
+      spellcheck: false,
+      onCommit: () => {},
+      onExit: () => {},
+    })
+    const sub = header.editor as Editor
+    sub.commands.selectAll()
+    applyCase(sub, 'upper', main)
+    expect(sub.state.doc.textContent).toBe('İSTANBUL')
+    header.discard()
+    main.destroy()
+  })
+})
+
 describe('applyCase', () => {
+  it("follows the run's language, else the document's, in Turkish and Azeri", () => {
+    const run = (text: string, tag: string) => ({
+      type: 'text',
+      text,
+      marks: [
+        {
+          type: 'docTextStyle',
+          attrs: { rawRPr: `<w:rPr><w:lang w:eastAsia="ja-JP" w:val="${tag}"/></w:rPr>` },
+        },
+      ],
+    })
+    const editor = new Editor({
+      element: document.createElement('div'),
+      extensions: editorExtensions,
+      content: {
+        type: 'doc',
+        content: [
+          {
+            type: 'docParagraph',
+            content: [
+              run('istanbul ', 'tr-TR'),
+              run('ilk ', 'en-US'),
+              { type: 'text', text: 'ılık' },
+            ],
+          },
+        ],
+      },
+    })
+    const change = (mode: 'upper' | 'lower' | 'title' | 'toggle') => {
+      editor.commands.selectAll()
+      applyCase(editor, mode)
+      return editor.state.doc.textContent
+    }
+    expect(change('upper')).toBe('İSTANBUL ILK ILIK')
+    editor.storage.listNumbering.docDefaults = { lang: 'az-Latn-AZ' }
+    expect(change('lower')).toBe('istanbul ilk ılık')
+    expect(change('title')).toBe('İstanbul Ilk Ilık')
+    expect(change('toggle')).toBe('iSTANBUL iLK ıLIK')
+    editor.destroy()
+  })
+
   it('rewrites only the selected run and keeps the selection', () => {
     const editor = new Editor({
       element: document.createElement('div'),

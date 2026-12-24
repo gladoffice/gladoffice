@@ -288,6 +288,10 @@ export const vi = {
     'Đã ghi lại công thức — công thức sẽ lưu vào tệp, nhưng kết quả trên màn hình có thể chưa đầy đủ vì sổ làm việc lớn này được tải từng phần theo luồng.',
   appFormulaTooExpensive:
     'Công thức này đánh giá một vùng lớn cho từng phần tử — phép tính sẽ làm đơ ứng dụng nên đã bị hủy. Hãy thu hẹp phạm vi tham chiếu và thử lại.',
+  appMergeCleared:
+    'Khi gộp ô, chỉ giá trị đầu tiên được giữ lại. Đã xóa {count, plural, other {# ô}}. Hoàn tác để lấy lại các giá trị.',
+  appMergeClearedNoUndo:
+    'Khi gộp ô, chỉ giá trị đầu tiên được giữ lại. Đã xóa {count, plural, other {# ô}}. Thao tác này quá lớn nên không thể hoàn tác.',
   appPivotSheetNoStructural: 'Trang tính này chứa PivotTable — chưa hỗ trợ thay đổi cấu trúc.',
   appPivotSourceNoStructural:
     'PivotTable đọc dữ liệu từ trang tính này — không thể chèn hoặc xóa hàng, cột và ô tại đây. Hãy đổi giá trị ngay tại chỗ, hoặc làm việc trên bản sao ở trang tính khác.',
@@ -1286,6 +1290,12 @@ export const vi = {
     'Nếu lưu, sổ tính sau khi giải nén sẽ vượt giới hạn 256 MiB của trình duyệt và không thể mở lại.',
   appSaveOverPartLimit:
     'Nếu lưu, sổ tính sẽ vượt giới hạn 10.000 thành phần của trình duyệt và không thể mở lại.',
+  appCsvSavedUtf8:
+    'Đã lưu dưới dạng UTF-8 vì một số ký tự không thể biểu diễn bằng bảng mã {encoding}.',
+  appInvalidBytes:
+    'Một số byte không phải là văn bản {encoding} và hiển thị thành �. Lần lưu đầu tiên sẽ hỏi nơi lưu, nên tệp gốc được giữ nguyên.',
+  appRecoveryTextCut:
+    'Bản sao khôi phục chỉ giữ 32.767 ký tự của một ô. Hãy lưu tệp để giữ toàn bộ văn bản.',
   appCsvOpenedDecimal: 'Đã mở tệp với dấu phẩy làm dấu thập phân.',
   appCsvOpenSeparators: 'Mở với dấu phẩy làm dấu phân cách',
   appCsvReopenAsk: 'Mở lại tệp? Các thay đổi kể từ lúc mở tệp sẽ bị mất.',

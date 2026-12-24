@@ -7,7 +7,11 @@ import { linkRemotePictures } from '@gladoffice/ui/pasted-html'
 import { cleanPastedHtml, htmlFallbackText } from './paste-html-cleanup'
 import { pasteTextSlice, singleCellPasteText } from '@gladoffice/docs-core/editor/paste-text'
 import { noteMissingPictures, pasteReader } from '@gladoffice/docs-core/editor/paste-source'
-import { pastedCellBorders, withRtfPictures } from '@gladoffice/docs-core/editor/paste-word'
+import {
+  pastedCellBorders,
+  pastedControl,
+  withRtfPictures,
+} from '@gladoffice/docs-core/editor/paste-word'
 import {
   beginForeignPaste,
   stashPastePayload,
@@ -46,7 +50,19 @@ import type { StoreUndo } from './document-controller.svelte'
 import type { DocumentPanels } from './document-panels.svelte'
 import type { Hold } from './paste-queue'
 
-pasteReader.cellBorders = pastedCellBorders
+Object.assign(pasteReader, {
+  cellBorders: pastedCellBorders,
+  control: pastedControl,
+  // ProseMirror hands over the HTML only; a text box has no part to put a picture in
+  pictures: (source: string, view: EditorView) => {
+    const event = window.event as ClipboardEvent | undefined
+    const header = view.dom.classList.contains('page-hf-editor')
+    const rtf = header && event?.clipboardData?.getData('text/rtf')
+    const { html, missing } = withRtfPictures(source, rtf || '')
+    if (missing) noteMissingPictures()
+    return html
+  },
+} satisfies Partial<typeof pasteReader>)
 
 const NOTHING_READ = { source: '', html: '', missing: 0 }
 

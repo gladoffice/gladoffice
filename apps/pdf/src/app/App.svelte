@@ -45,6 +45,7 @@
 
 <div
   class="pdf-app"
+  inert={uiStore.current.inert}
   onkeydowncapture={(event) => {
     if (uiStore.getState().busy === 'textFonts') {
       event.preventDefault();
@@ -74,9 +75,10 @@
   <ErrorDialog />
   <Dialogs />
   <XfaWarningHost />
-  <Busy />
   {#if toastHost.component}<toastHost.component />{/if}
 </div>
+<!-- outside, as its Cancel must work while the editor is inert -->
+<Busy />
 
 <style>
   .pdf-app {

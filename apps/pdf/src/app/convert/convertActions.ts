@@ -116,28 +116,27 @@ export const convertActions = {
     target: OfficeTarget,
     dest: { deliver?: Deliver; onProgress?: ExportProgress } = {},
   ): Promise<boolean> {
-    const source = captureCopySource();
+    const source = await captureCopySource();
     if (!source) return false;
     // An unencrypted copy: the converter never needs the document password.
     const bytes = await readDocument('toOffice', (doc) => doc.saveWithoutSecurity());
     if (!bytes || !source.isCurrent()) return false;
-    // Loaded on first use: the converter and its worker, and the OCR language map, stay out of
-    // the editor's first download.
-    const [{ pdfToOffice }, { ocrLanguagesFor }] = await Promise.all([
-      import('@/engine/convert/office'),
-      import('@gladoffice/i18n/ocr-languages'),
-    ]);
-    if (!source.isCurrent()) return false;
-    const result = await withCancellableBusy('toOffice', (options) =>
-      pdfToOffice(bytes, target, {
+    const result = await withCancellableBusy('toOffice', async (options) => {
+      // Loaded on first use: the converter and its worker, and the OCR language map, stay out
+      // of the editor's first download.
+      const [{ pdfToOffice }, { ocrLanguagesFor }] = await Promise.all([
+        import('@/engine/convert/office'),
+        import('@gladoffice/i18n/ocr-languages'),
+      ]);
+      return pdfToOffice(bytes, target, {
         ...options,
         onProgress: (page, total) => {
           options.onProgress?.(page, total);
           dest.onProgress?.(page, total);
         },
         ocrLangs: ocrLanguagesFor(lang()),
-      }),
-    );
+      });
+    });
     if (!result || !source.isCurrent()) return false;
     if (result.scanned) showToast(t('convert.scannedNotice'), 'info');
     const label = target === 'docx' ? 'Word' : target === 'xlsx' ? 'Excel' : 'PowerPoint';
@@ -160,7 +159,7 @@ export const convertActions = {
     /** JPEG or nothing: no PNG when the browser cannot encode JPEG */
     requireJpeg?: boolean;
   }): Promise<boolean> {
-    const source = captureCopySource();
+    const source = await captureCopySource();
     if (!source) return false;
     const files = await readDocument('toImages', async (doc) => {
       const out: Record<string, Uint8Array> = {};
@@ -202,14 +201,14 @@ export const convertActions = {
   },
 
   async text(pages?: number[]): Promise<string | null> {
-    const source = captureCopySource();
+    const source = await captureCopySource();
     if (!source) return null;
     const text = await readDocument('text', (doc) => documentText(doc, pages));
     return source.isCurrent() ? text : null;
   },
 
   async toText(pages?: number[], deliver: Deliver = saveAs): Promise<boolean> {
-    const source = captureCopySource();
+    const source = await captureCopySource();
     if (!source) return false;
     const text = await readDocument('text', (doc) => documentText(doc, pages));
     if (text === null || !source.isCurrent()) return false;
@@ -218,7 +217,7 @@ export const convertActions = {
 
   async extractImages(pages?: number[], options?: ExtractImagesOptions): Promise<boolean> {
     try {
-      const source = captureCopySource();
+      const source = await captureCopySource();
       if (!source) return saveFailed();
       const images = await readDocument('extractImages', (doc) =>
         extractImages(
@@ -246,7 +245,7 @@ export const convertActions = {
   /** Save one image object (Select tool › Save image as…), in its own format. */
   async saveImage(pageIndex: number, objectIndex: number): Promise<boolean> {
     try {
-      const source = captureCopySource();
+      const source = await captureCopySource();
       if (!source) return saveFailed();
       const [img] =
         (await readDocument('extractImages', (doc) =>
@@ -292,14 +291,14 @@ export const convertActions = {
     onPage?: (done: number, total: number) => void;
   }): Promise<OcrResult | null> {
     let result: OcrResult | null = null;
-    // Loaded on first use, with tesseract.js.
-    const [{ ocrPages, createOcrRenderer, workerOcrRenderer }, { browserOcrAssets }] =
-      await Promise.all([import('@/engine/ocr'), import('@gladoffice/ocr/browser-assets')]);
     let reported = -1;
     let nothing = false;
     const ok = await runDocumentOp(
       'ocr',
       async (doc) => {
+        // Loaded on first use, with tesseract.js.
+        const [{ ocrPages, createOcrRenderer, workerOcrRenderer }, { browserOcrAssets }] =
+          await Promise.all([import('@/engine/ocr'), import('@gladoffice/ocr/browser-assets')]);
         // the warm PDFium worker renders: its copy of the open document when that is the
         // document as stored (OCR only adds invisible text, after each page is drawn)
         const shared = await openDocumentWorker();

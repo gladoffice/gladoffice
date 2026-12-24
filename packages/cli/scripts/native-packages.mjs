@@ -39,6 +39,7 @@ export function platformManifest(key, version) {
     version,
     description: `The native part of the gladoffice command line for ${systemOf(key)}`,
     license: 'Apache-2.0',
+    author: cli.author,
     homepage: cli.homepage,
     repository: cli.repository,
     // no `main` and no `exports`: the CLI requires the file by its path

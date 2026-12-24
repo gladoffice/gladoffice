@@ -22,7 +22,8 @@ the strict rule of `math-syntax.ts` that the Code & Text preview uses, so `$5 an
 `Save $5 (20% off), now $20` stay text; text that would read as a formula when written
 back saves with `\$`, judged on the whole run of text between other inline nodes, so a
 formula split by formatting (`$**a**$`) is escaped too. A `$$…$$` block outside the LaTeX subset opens as its source and
-saves as the same block. An inline formula outside it (`$\ce{H2O}$`) opens as its source too,
+saves as the same block for as long as its text is one formula between its `$$` marks; replaced,
+emptied, split or joined with other text it saves as the paragraph it is, its `$` escaped. An inline formula outside it (`$\ce{H2O}$`) opens as its source too,
 under a mark (`markdownFormula`) that saves it unescaped, as a formula, for as long as its text
 is still one, whatever formatting or tracked change splits it; a cut and paste keeps the mark. A
 formula right before another one or a digit saves with a space after it, since its closing `$`
@@ -36,7 +37,7 @@ needs it (`\|` in a cell, `&amp;`, `&lt;`); a line break by reference (`&#10;`) 
 space. In code a reference stays as written. A link's address and title and a picture's address,
 title and alt text are read the same way, before addresses are checked, and saved with what
 Markdown needs escaped. A paragraph's text that starts like a block (`# x`, `- y`, `1. z`,
-`A. z`, `---`, `| a`, an indent; after a line break in it too) saves with an escape and stays a
+`---`, `| a`, an indent; after a line break in it too) saves with an escape and stays a
 paragraph. An address in text that GFM links by itself (http, https, ftp, `www.`, e-mail) saves
 without escapes (`https://x.y/a_b`), so the next reader links the same address; one that would
 not read back bare (`[a]` or `&copy;` in it, inside bold text, more text right after it) saves as
@@ -52,16 +53,65 @@ save as links beside each other with the same address. Embedded
 PNG/JPEG/GIF images use a data-only loader. New image bytes export as data URLs.
 
 A line end inside a paragraph of the source (a wrapped line) shows as a line end in the canvas,
-where the lines stay as the file has them, but it is no break of the text: its `hardBreak` carries
-`markdownSoft`, and a save writes a plain line end back, where a forced break (two spaces, a
-backslash, Shift+Enter) saves as one. In a list item it is written under the item's text. A wrapped line the user empties is not written, since a blank
+where the lines stay as the file has them, but it is no break of the text: its `hardBreak` is a
+`softBreak` (`DocHardBreak`, the one place that says so), and a save writes a plain line end back,
+where a forced break (two spaces, a backslash, Shift+Enter) saves as one. It stays soft through cut
+and paste within a Markdown file; the agent and Word get a space, so a paragraph the agent rewrites
+has no break it did not write, and in any other document it pastes as the break it is shown as. In a
+list item, a task too, it is written under the item's text. Lists are read as CommonMark reads them
+(the shared parser's own marked, not Tiptap's readers), so code in a numbered item keeps its indent and "A. Smith" is text.
+A task is an item marked calls one, or one with nothing but the box on its first line: `[x]` as
+code, in bold, as a link or escaped is text. A numbered list may start at 0, and letters or roman
+numbers (`<ol type="a">` from HTML or an e-book) are written as numbers.
+A wrapped line the user empties, but for a space, is not written, since a blank
 line would end the paragraph, and a heading takes a space there, being one line. The space or line
 end between two pictures of a paragraph is kept too.
 
+### Source text of blocks
+
+A save writes the file's own text of every block that is still what was read, and only the other
+blocks anew, so one changed word changes one line or one paragraph.
+
+- **What is remembered.** The parse notes on each block its text in the file (`raw`) and what
+  follows it up to the next block (`gap`: blank lines and link definitions), cut by position.
+  `MarkdownSource.read` holds the document as it was read, as the serializer's tree, with these
+  texts, what each top-level block reads as, and the link definitions; the items of a list and the
+  blocks of a quote have their texts too. It stays beside the document, never in it: undo, copy and
+  paste, split, join, the assistant and the recovery copy have nothing to keep up, and no `.docx`,
+  HTML or clipboard can hold it.
+- **What is unchanged.** At a save the edited document's tree is compared with the one read, as data.
+  An equal block is written as its source wherever it stands now, a copy too; any other block takes
+  the place of the block of its kind that is missing there. A changed list, item, quote or table is
+  compared in the same way inside, so only the item, inner block or table row that changed is
+  written anew, with the list's own markers and spacing, the table's alignment and the code's own
+  fence. Both halves of a list or quote that was split are compared with it. Indents made of tabs
+  stay in the blocks that did not change; one letter in a list nested with tabs writes its nested
+  indents as spaces, which mean the same.
+- **Between blocks.** Two blocks that followed each other in the file keep what stood between them;
+  any others get a blank line. Definitions that stood between two blocks stay there when a block is
+  added or deleted beside them, and those whose place is gone go to the end of the file. A
+  definition is dropped only with the last `[label]` that used it: one that had none, such as the
+  comment `[//]: # (…)`, is kept.
+- **A source is a proposal; the save proves it.** marked rebuilds the text of some blocks, so a cut
+  can be wrong, and a source can read otherwise in a new place (an indent under a list, a fence that
+  only the end of the file closes). The text with the sources is therefore parsed again: each
+  unchanged block must read as it did when the file was opened, each changed one as its own text
+  written without sources reads, and each definition must be there once. Empty paragraphs and the
+  seam of two neighbouring lists do not count. If it does not prove right, the sources inside of
+  lists and quotes are given up, and then all of them: the document is written whole, with the
+  definitions at its end, which are proved in the same way. The whole form can change the bullets
+  and the emphasis marks of the file, never what they mean. Definitions and comments are the
+  parser's own, with all their lines; a repeated label counts too. A document that was not changed
+  is the file's own text and needs no proof.
+- A document the texts do not fit (another number of blocks than were read) is written anew as a
+  whole, as is one that never was a Markdown file (HTML, e-books, a Word document's Save As).
+  A file that mixes line ends is saved with its first kind once it is edited.
+
+The code is `packages/markdown-docx/src/source-blocks.ts`, which loads with Markdown files only.
+
 YAML frontmatter stays outside the editing canvas and is retained verbatim,
 with the blank lines that follow it (a save adds none).
-Edited files retain source text encoding, BOM and line-ending convention. Markdown
-syntax is canonicalized only on edited saves. The host returns the original file's
+Edited files retain source text encoding, BOM and line-ending convention. The host returns the original file's
 exact bytes when untouched; calling the serializer is not an identity operation.
 
 Import and export return explicit diagnostics. Unsupported content, a missing
@@ -80,6 +130,9 @@ Acceptance criteria (test names):
 - `Markdown files keep the link around a picture, and refuse an unsafe one`
 - `Markdown files keep a wrapped line wrapped, and a forced break forced`
 - `a line emptied or a heading made of wrapped lines stays one block`
+- `a wrapped paragraph gets no forced break when pasted, rewritten by the agent or saved as Word`
+- `a list item keeps its wrapped lines and its code at each save`
+- `a line end inside a paragraph is a space in Word, a forced break stays one`
 - `Markdown files preserve nested loose lists, ordered starts and task state`
 - `Markdown files preserve quotes, code languages, dividers and formulas`
 - `prices stay text with their dollars, and text that would read as math saves with \$`
@@ -91,6 +144,7 @@ Acceptance criteria (test names):
 - `Markdown text that would read as a formula saves with escaped dollars`
 - `Markdown with KaTeX blackboard letters opens with its formula`
 - `Markdown block formulas outside the subset open as source and save`
+- `Markdown block formulas save as one only while their text still is one`
 - `Markdown inline formulas outside the subset open as source and save as formulas`
 - `the source of a formula stays one through cut and paste`
 - `neighbouring formulas, and a digit after one, are kept apart`
@@ -109,7 +163,25 @@ Acceptance criteria (test names):
 - `Markdown lists preserve native item splitting and newly inserted nested lists`
 - `Markdown files refuse merged tables, edited image placeholders and foreign source metadata`
 - `Markdown raw HTML is diagnosed while code containing HTML stays editable`
-- `Markdown files disclose loose item spacing normalization and reject unsafe links`
+- `Markdown files keep the space between list items and reject unsafe links`
+- `a document that was not changed is written as the file has it`
+- `one changed word changes its line only`
+- `a block keeps its source where it goes, and a new one stands between blank lines`
+- `every attribute and mark a file can show is saved when it changes`
+- `the texts of the blocks join up to the file, whatever marked takes for its own`
+- `a definition stays where it is, and goes only with the last link to it`
+- `tabs stay in the items and code that did not change`
+- `a definition of several lines is kept with all of them where its place is gone`
+- `a definition whose line also stands in a code block is kept`
+- `a list that marked reads into the quote before it is not joined to its text`
+- `where no source proves right the file is written whole, with its definitions once`
+- `a list or quote split by a paragraph keeps the source of both halves`
+- `the items of a numbered list keep counting`
+- `any edits of a file read back as what was edited, wherever its cuts are`
+- `only a box the reader calls one makes a task`
+- `a list may start at 0, and lettered lists are written with numbers`
+- `a save changes nothing but what was edited, through undo, moves, copies and paste`
+- `the source of a Markdown file is not in its document`
 - `Markdown files preserve list toggles and diagnose unsupported structure edits`
 
 ## Host integration
@@ -146,9 +218,6 @@ stable codes; any later user-facing strings follow the delegated translation rul
 
 ## Limits and diagnostics
 
-- The shared parser does not retain the tight/loose flag for single-paragraph
-  list items. Blank item spacing may normalize; `list-spacing-normalized` is a
-  persistent warning. Multiple paragraphs within one item remain separate.
 - Task items use editable checkbox glyphs and retained task metadata. This block
   adds no new task toolbar or task-specific Enter behavior. Removing the marker
   returns `edited-task-marker`; it never silently turns the task into prose.

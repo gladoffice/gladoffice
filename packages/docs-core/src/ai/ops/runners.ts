@@ -2,11 +2,13 @@
 // Modified by GladOffice.
 import type { Node as PmDocNode } from '@tiptap/pm/model'
 import { generateTocFieldXml, type TocEntry } from '@gladoffice/docx-engine'
+import { findComposed } from '@gladoffice/platform/composed-text'
 import { isEastAsianFontName } from '../../font-list'
 import { isTrackedDeleted } from '../doc-utils'
 import { headingStyleIdFor } from '../heading-style'
 import { linkRangeAt, safeLinkHref } from '../../editor/link-actions'
 import { rewriteCase, type CaseMode } from '../../editor/case-transform'
+import { foldCase } from '../../editor/find'
 import { charSpacingAttrs, setTextStyleWithScale } from '../../editor/font-dialog-model'
 import { dirFlipAttrs, effectiveBidi } from '../../editor/direction'
 import type { Op, OpResult, SelRange, RunEnv } from '../ops'
@@ -384,15 +386,15 @@ export function runSetOutlineLevel(op: Op, env: RunEnv, touched = new Set<number
 /**
  * Every occurrence of `needle` in a block's inline content, also across formatting runs
  * (Word's Find matches "with bold and" over plain, bold and plain runs). Non-text inline
- * nodes break a match. `offset` is relative to the block's content start; `marks` are
- * those of the run the match starts in; `struck` says it touches tracked-deleted text.
+ * nodes break a match. `offset` is relative to the block's content start; `struck` says it
+ * touches tracked-deleted text.
  */
 export function textMatches(
   node: PmDocNode,
   needle: string,
   matchCase: boolean,
   blockDeleted: boolean,
-): Array<{ offset: number; struck: boolean }> {
+): Array<{ offset: number; end: number; struck: boolean }> {
   // one character per position: text as-is, any other inline node a separator
   let hay = ''
   const runs: Array<{ offset: number; end: number; struck: boolean }> = []
@@ -408,25 +410,10 @@ export function textMatches(
       hay += '\u0000'.repeat(child.nodeSize)
     }
   })
-  // lower-case per character so offsets stay aligned (a few letters change length)
-  const fold = (text: string): string =>
-    matchCase
-      ? text
-      : Array.from(text, (ch) => {
-          const lower = ch.toLowerCase()
-          return lower.length === ch.length ? lower : ch
-        }).join('')
-  const source = fold(hay)
-  const wanted = fold(needle)
-  const out: Array<{ offset: number; struck: boolean }> = []
-  let at = source.indexOf(wanted)
-  while (at !== -1) {
-    const end = at + wanted.length
-    const touched = runs.filter((r) => r.offset < end && r.end > at)
-    if (touched.length) out.push({ offset: at, struck: touched.some((r) => r.struck) })
-    at = source.indexOf(wanted, end)
-  }
-  return out
+  return findComposed(hay, needle, matchCase).flatMap(({ start, end }) => {
+    const touched = runs.filter((r) => r.offset < end && r.end > start)
+    return touched.length ? [{ offset: start, end, struck: touched.some((r) => r.struck) }] : []
+  })
 }
 
 export function runSetMatchedFont(op: Op, env: RunEnv): OpResult {
@@ -451,7 +438,7 @@ export function runSetMatchedFont(op: Op, env: RunEnv): OpResult {
       const deleted = isTrackedDeleted(b.node) || isTrackedDeleted(p.node)
       for (const match of textMatches(p.node, text, matchCase, deleted)) {
         const from = contentFrom + match.offset
-        const to = from + text.length
+        const to = contentFrom + match.end
         if (match.struck) {
           skippedDeleted++
         } else if (insideClip(b, from, to)) {
@@ -513,11 +500,11 @@ export function runSetLink(op: Op, env: RunEnv): OpResult {
           if (run && !found.some((r) => r.from === run.from)) found.push(run)
         })
       } else if (text !== null) {
-        const needle = matchCase ? text : text.toLowerCase()
+        const needle = matchCase ? text : foldCase(text)
         p.node.forEach((child, offset) => {
           if (!child.isText || !child.text) return
           if (child.marks.some((m) => m.type.name === 'del')) return
-          const hay = matchCase ? child.text : child.text.toLowerCase()
+          const hay = matchCase ? child.text : foldCase(child.text)
           for (
             let at = hay.indexOf(needle);
             at !== -1;
@@ -577,11 +564,11 @@ export function runChangeCase(op: Op, env: RunEnv): OpResult {
     for (const p of paragraphsIn(b, scopedAll)) {
       const from = Math.max(p.pos + 1, scoped?.from ?? 0)
       const to = Math.min(p.pos + 1 + p.node.content.size, scoped?.to ?? Infinity)
+      if (from >= to) continue
       // positions come from the op's starting document; earlier rewrites may change lengths
-      if (
-        from < to &&
-        rewriteCase(tr, tr.doc, map(from, 1), map(to, -1), op.mode as CaseMode, struck) > 0
-      )
+      const [start, end] = [map(from, 1), map(to, -1)]
+      const mode = op.mode as CaseMode
+      if (rewriteCase(tr, tr.doc, start, end, mode, env.editor.storage, struck) > 0)
         touched.add(b.index)
     }
   }

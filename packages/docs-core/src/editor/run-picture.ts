@@ -187,7 +187,18 @@ export function selectedPicture(
   return isEditableRunPicture(node) ? { pos, node, attrs: runPictureView(node.attrs) } : null
 }
 
-/** write block-picture `changes` to the picture at `pos`: a run picture through its drawing */
+/** a block picture without a place of its own: no alignment, no offset and no base to count one from */
+export const NO_OWN_PLACE = {
+  imagePosH: null,
+  imagePosV: null,
+  imageOffsetXEmu: null,
+  imageOffsetYEmu: null,
+  imageRelH: null,
+  imageRelV: null,
+}
+
+/** write block-picture `changes` to the picture at `pos`: a run picture through its drawing, and
+ *  one set in line with text gives up its place */
 export function setPictureAttrs(
   tr: Transaction,
   pos: number,
@@ -200,7 +211,7 @@ export function setPictureAttrs(
     undefined,
     node.type.name === 'docInlineImage'
       ? runPictureAttrs(node.attrs, changes)
-      : { ...node.attrs, ...changes },
+      : { ...node.attrs, ...changes, ...(changes.imageWrap === null && NO_OWN_PLACE) },
   )
   // a leaf is replaced whole, which would drop the picture's selection
   return selected ? tr.setSelection(NodeSelection.create(tr.doc, pos)) : tr

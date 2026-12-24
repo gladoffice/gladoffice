@@ -165,6 +165,8 @@ export interface FakeApp {
   loading: number
   /** The paths `open_check` asked about. */
   openChecks: string[]
+  /** The page's title, as the endpoint tells it. */
+  pageTitle: string
   /** The tabs that have `path` open; undefined leaves the check unanswered. */
   openTabs: (path: string) => OpenTab[] | undefined
   /** How long `open_check` waits before it answers (a slow app), ms. */
@@ -254,6 +256,7 @@ export async function startFakeApp(home = shortHome()): Promise<FakeApp> {
     answer: defaultAnswer,
     loading: 0,
     openChecks: [],
+    pageTitle: 'GladOffice',
     openTabs: () => [],
     openDelay: 0,
     closeTab() {
@@ -279,7 +282,7 @@ export async function startFakeApp(home = shortHome()): Promise<FakeApp> {
             message({
               type: 'pages',
               ...(msg.id ? { id: msg.id } : {}),
-              pages: [{ pageId: 'p1', title: 'GladOffice', focused: true }],
+              pages: [{ pageId: 'p1', title: app.pageTitle, focused: true }],
             }),
           )
           break

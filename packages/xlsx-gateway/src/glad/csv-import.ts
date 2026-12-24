@@ -5,7 +5,7 @@
 import JSZip from 'jszip'
 import { Buffer } from 'buffer'
 
-import { decodeTextAs } from '@gladoffice/platform/text'
+import { decodeTextAs, type DecodedText } from '@gladoffice/platform/text'
 import { decodeText, detectLegacyEncoding } from '@gladoffice/platform/text-legacy'
 import { columnLabel } from '../domain/cell-address'
 import { isNumericCell, parseCsv as parseCsvText, splitSepDeclaration } from '../gateway/csv-import'
@@ -24,12 +24,11 @@ export { isNumericCell, splitSepDeclaration }
  * same bytes to plausible-looking but different CJK. Bytes the reader calls binary are
  * still decoded, with the most plausible encoding.
  */
-export function decodeCsvBuffer(bytes: Uint8Array, preferred?: string): string {
-  return (
-    decodeText(bytes, preferred)?.text ??
-    decodeTextAs(bytes, detectLegacyEncoding(bytes, preferred)).text
-  )
-}
+export const decodeCsv = (bytes: Uint8Array, preferred?: string): DecodedText =>
+  decodeText(bytes, preferred) ?? decodeTextAs(bytes, detectLegacyEncoding(bytes, preferred))
+
+export const decodeCsvBuffer = (bytes: Uint8Array, preferred?: string): string =>
+  decodeCsv(bytes, preferred).text
 
 /** The CLI's `--delimiter` names; `auto` (none) is the delimiter rule. */
 export const DELIMITER_CHOICES = { comma: ',', semicolon: ';', tab: '\t' } as const

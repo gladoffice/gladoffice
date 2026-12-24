@@ -59,6 +59,10 @@ An edit that deletes no commented text leaves the comment its anchor, as in Word
 Acceptance criteria:
 
 - `shows comment dates in the UI language`
+- Word writes `w:date` as the writer's clock time, although it ends in `Z`, and the true time as
+  `dateUtc`. We write clock time too, for comments and tracked changes (`wordNow`), and show a
+  comment's `dateUtc` where the file has one, else its clock time (`wordDate`;
+  `packages/platform/tests/wall-time.test.ts`).
 - `a deleted comment comes back with Undo, and stays through save and reopen` (E2E,
   `e2e/web/docs-review.spec.ts`)
 - `an undone comment and footnote are not in the saved file` (E2E, `e2e/web/docs-review.spec.ts`)

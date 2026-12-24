@@ -46,7 +46,7 @@ export const formatVersion =
 
 /**
  * The reuse helpers that the editors' openings share, each well under 1 KB: markup escaping
- * and base64 (`@gladoffice/platform/escape`, `/base64`), the lazy agent surface, the "does
+ * and base64 (`@gladoffice/platform/escape`, `/base64`), the cut of a long text (`/cut-text`), the lazy agent surface, the "does
  * the user type here" check (`@gladoffice/ui/editable-target`), the viewers' lazy
  * dictionaries (`@gladoffice/i18n/lazy-strings`), and the loader of parts used on first
  * use (`@gladoffice/ui/svelte/lazy-part`, Docs and the artboard editor) with the toast bus
@@ -69,7 +69,7 @@ export const formatVersion =
  * of them (`playback`, below).
  */
 export const editorHelpers =
-  /\/(?:packages\/(?:ui\/src\/(?:editable-target|toast-bus|styles-once|ai-mark-load|optional-load|svelte\/(?:lazy-part|reactive-strings)\.svelte)|platform\/src\/(?:escape|base64|lazy-agent-surface)|i18n\/src\/lazy-strings))\.ts$/
+  /\/(?:packages\/(?:ui\/src\/(?:editable-target|toast-bus|styles-once|ai-mark-load|optional-load|svelte\/(?:lazy-part|reactive-strings)\.svelte)|platform\/src\/(?:escape|cut-text|base64|lazy-agent-surface)|i18n\/src\/lazy-strings|ooxml-repair\/src\/main-part))\.ts$/
 
 /**
  * The playback report the tab's control reads (`@gladoffice/platform/playback`, about 0.4 KB
@@ -417,17 +417,18 @@ export const appUpdates =
   /\/apps\/web\/src\/components\/(?:AppUpdatesDialog|UpdateSettingPrompt|UpdateReadyPrompt)\.svelte(?:\?|$)/
 
 /**
- * PDF's idle part (docs/spec/editors/pdf.md, PDFium off the page thread): the font subsetter
- * (`@gladoffice/pdf-text/subset`, PDF's `likelyAfterOpen` chunk) with the PDFium worker's
- * page-side client (`worker-client.ts`, under 1 KB), one chunk fetched when the open page is
- * idle instead of a tiny chunk of its own (AGENTS.md pitfall 9). The client stays out of every
- * first open: its `new Worker(new URL(...))` would put the worker script there.
+ * PDF's idle part (docs/spec/editors/pdf.md, PDFium off the page thread): the page-side clients
+ * of the PDFium worker (`worker-client.ts`) and of the one that finishes saves
+ * (`finish-off-page.ts`), one chunk fetched when the open page is idle instead of two tiny ones
+ * (AGENTS.md pitfall 9). They stay out of every first open: their `new Worker(new URL(...))`
+ * would put the worker scripts there. The font subsetter is a chunk of its own: other editors
+ * and the shell load it, and would load PDF's parts with it.
  */
 export const pdfIdle =
-  /\/(?:packages\/pdf-text\/src\/subset|apps\/pdf\/src\/engine\/pdfium\/worker-client)\.ts$/
+  /\/apps\/pdf\/src\/engine\/(?:pdfium\/worker-client|pdfdoc\/finish-off-page)\.ts$/
 
 /**
- * `@gladoffice/pdf-text` without the subsetter (`pdf-idle`) and the shaper: ONE chunk,
+ * `@gladoffice/pdf-text` without the subsetter and the shaper: ONE chunk,
  * `pdf-text`, which every PDF export loads (Docs' `docs-print`, Sheets' print pages, the
  * artboard's, the e-book's and the email viewer's). Rollup leaves it unnamed; it is named here
  * so the page pictures (`page-svg.ts`), which only Docs' export and Sheets' print pages use,
@@ -468,7 +469,7 @@ export const docsPrintParts = /\/apps\/docs\/src\/web\/pdf-export\/[^/]+\.ts$/
  * `w:altChunk` part and the AI's create_document load on use; the HTML export writer
  * (`renderer/html-export.ts`) with the image, EPUB and HTML export actions
  * (`renderer/file-export-more.ts`, out of Docs' first open, 2026-12-11); the inline save's chart patcher and its data-binding pass, which
- * the inline parse also loads for a file with bound controls (`docx-data-binding.ts`); and the code of the AI's list,
+ * the inline parse also loads for a file with bound controls (`docx-data-binding.ts`); and the code of the AI's field, list,
  * tab-stop, row-height, cover-page, arrange, bookmark-delete and find-replace ops with the list marker overlay they share with the list dialogs
  * (`ai/more-ops.ts` and what it imports, `editor/numbering-overlay.ts`, the number styles
  * `editor/list-formats.ts` the define dialogs share, Word's multilevel list library
@@ -482,7 +483,7 @@ export const docsPrintParts = /\/apps\/docs\/src\/web\/pdf-export\/[^/]+\.ts$/
  * in `docs-print` from 2026-11-25, where a chart or an .md file cost about 208 KiB cold.
  */
 export const docsTextParts =
-  /\/(?:apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)|apps\/docs\/src\/renderer\/(?:doc-bytes|file-export-more|html-export|markdown-files|html-import|paste-html|paste-html-cleanup|multilevel-library|numbering-dialog-actions)|packages\/docs-core\/src\/(?:chart-part-patches|docx-data-binding|i18n\/(?:strings-paste|paste\/zh(?:-TW)?)|editor\/protected-render\/chart-(?:svg|axes|plots)|editor\/(?:numbering-overlay|list-formats|own-copy|paste-(?:text|web-html|word)|markdown-paste)|ai\/(?:more-ops|list-ops|tab-ops|table-row-ops|cover-op|arrange-op|bookmark-delete-op|find-replace-op)))\.ts$/
+  /\/(?:apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)|apps\/docs\/src\/renderer\/(?:doc-bytes|file-export-more|html-export|markdown-files|html-import|paste-html|paste-html-cleanup|multilevel-library|numbering-dialog-actions)|packages\/docs-core\/src\/(?:chart-part-patches|docx-data-binding|i18n\/(?:strings-paste|paste\/zh(?:-TW)?)|editor\/protected-render\/chart-(?:svg|axes|plots)|editor\/(?:numbering-overlay|list-formats|own-copy|paste-(?:text|web-html|word)|markdown-paste)|ai\/(?:more-ops|field-ops|list-ops|tab-ops|table-row-ops|cover-op|arrange-op|bookmark-delete-op|find-replace-op)))\.ts$/
 
 /**
  * The LaTeX parser of equations and the OMML → LaTeX reader (`@gladoffice/math-latex/parse`,
@@ -539,14 +540,14 @@ export const upscaleParts =
  * a press before they arrive waits for them, docs/spec/image-editor.md, Brush engine ›
  * Loading), and the loaders of Smart Upscale, Colorize, the shortcuts list and the command
  * search (`editor/on-use.ts`: their lists of files, 0.2 KB Brotli, left the first open on
- * 2026-12-16): ONE
+ * 2026-12-16) and of the packs' tools, options and commands (`packs/on-use.ts`, about 0.9 KB): ONE
  * chunk, `long-actions`, which the
  * opened editor fetches while idle (shell-registry.ts, `likelyAfterOpen`). Left to Rollup the
  * small modules would be chunks of their own, each a request on first use, and the last three
  * joined a 287 KB Brotli chunk with three.js and Audio's encoders (2026-12-12).
  */
 export const imageOnUse =
-  /\/packages\/image-editor\/src\/(?:(?:editor\/(?:long-actions|inert-except|modal-answer|on-use)|selection-shapes|frame-reach|key-sections|align-offset|shape\/drop-source|paste|cutout|stroke|brush\/(?:preview|choice|media|presets|begin|fields|bristles|grain|ink|random|wet))\.ts$|(?:formats\/PdfPage|brush\/(?:BrushSettings|AngleDial|PresetPicker|PresetButton))\.svelte(?:\?|$))/
+  /\/packages\/image-editor\/src\/(?:(?:editor\/(?:long-actions|inert-except|modal-answer|on-use)|packs\/on-use|selection-shapes|frame-reach|key-sections|align-offset|shape\/drop-source|paste|cutout|stroke|brush\/(?:preview|choice|media|presets|begin|fields|bristles|grain|ink|random|wet))\.ts$|(?:formats\/PdfPage|brush\/(?:BrushSettings|AngleDial|PresetPicker|PresetButton))\.svelte(?:\?|$))/
 
 /**
  * The image editor's pixel filters (`src/filters/<name>.ts`, 0.3 to 1.4 KB Brotli each) as ONE
@@ -630,7 +631,7 @@ export const audioModelParts = /\/packages\/audio-core\/src\/(?:model|peaks|resa
  * it too: every compressed export loads both, so one request instead of a chunk of its own.
  */
 export const soundTags =
-  /\/(?:packages\/audio-core\/src\/(?:tags-file|sound-write|wav-labels)|apps\/audio\/src\/(?:sound-info|encode\/save)|apps\/music\/src\/audio-encode)\.ts$/
+  /\/(?:packages\/audio-core\/src\/(?:tags-file|sound-write|channel-mask|wav-labels)|apps\/audio\/src\/(?:sound-info|encode\/save)|apps\/music\/src\/audio-encode)\.ts$/
 
 /**
  * The MP4 and M4A writers' small helpers: the AAC encoder choice and the export-time cleaner

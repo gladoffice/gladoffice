@@ -14,7 +14,7 @@ const assets = { langPath: join(process.cwd(), 'assets', 'tessdata'), cacheMetho
 it('recognizes a scanned copy without changing the source PDF', async () => {
   const source = await PdfDocument.open(await makeFixture('text'));
   try {
-    rasterizePage(source, 0, 200);
+    await rasterizePage(source, 0, 200);
     const bytes = source.save();
     const original = bytes.slice();
     const converted = await prepareOfficePdf(bytes, { assets });
@@ -34,7 +34,7 @@ it('recognizes a scanned copy without changing the source PDF', async () => {
 it('leaves even short existing text and blank pages unchanged', async () => {
   const source = await PdfDocument.open(await makeFixture('text'));
   try {
-    rasterizePage(source, 0, 150);
+    await rasterizePage(source, 0, 150);
     const text = createTextObject(
       source,
       'Hi',
@@ -55,7 +55,7 @@ it('leaves even short existing text and blank pages unchanged', async () => {
 it('keeps image content when OCR finds no words', async () => {
   const source = await PdfDocument.open(await createBlankDocument(1, { width: 150, height: 100 }));
   try {
-    rasterizePage(source, 0, 72);
+    await rasterizePage(source, 0, 72);
     const bytes = source.save();
     expect(await prepareOfficePdf(bytes, { assets })).toBe(bytes);
   } finally {

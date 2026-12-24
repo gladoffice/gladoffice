@@ -89,6 +89,6 @@
     "vite": "^7.3.1",
     "vitest": "^4.1.12"
   },
-  "author": "GladOffice",
+  "author": "Tom Chen & GladOffice contributors",
   "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; Modified by GladOffice."
 }

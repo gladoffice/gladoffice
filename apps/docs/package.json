@@ -35,7 +35,7 @@
     "vite": "^7.3.1",
     "vitest": "^4.1.12"
   },
-  "author": "GladOffice",
+  "author": "Tom Chen & GladOffice contributors",
   "dependencies": {
     "@gladoffice/ai-web": "*",
     "@gladoffice/cutout": "*",

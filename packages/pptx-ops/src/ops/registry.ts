@@ -24,6 +24,7 @@ import { Buffer } from 'buffer'
  */
 import { NAMED_ACTIONS } from '@gladoffice/pptx-engine'
 import {
+  elementCNvPrId,
   elementDurableId,
   groupChildDurableId,
   listMasterParts,
@@ -284,6 +285,18 @@ export function resolveSlide(
   return { index: ref, slide }
 }
 
+/** The one element `id` names. A file may give several shapes one id: an op that took the first
+    would change another shape than the one meant, so it is refused with the id of each. */
+export function onlyMatch(found: SlideElement[], id: string): SlideElement | undefined {
+  if (found.length > 1) {
+    const each = found.map((x) => `${x.id} (${elementCNvPrId(x)}) "${x.name ?? ''}"`)
+    throw new GuidedError(
+      `the id "${id}" names ${found.length} elements: [${each.join(', ')}]. Target one of them by an id only it has.`,
+    )
+  }
+  return found[0]
+}
+
 export function resolveElement(
   ctx: OpContext,
   op: Op,
@@ -295,7 +308,10 @@ export function resolveElement(
   if (typeof id !== 'string' || !id) {
     throw new GuidedError(`op "${op.op}" needs target.el (an element id on ${where}).`)
   }
-  const el = slide.elements.find((x) => matchesElementRef(x, id))
+  const el = onlyMatch(
+    slide.elements.filter((x) => matchesElementRef(x, id)),
+    id,
+  )
   if (!el) {
     const available = slide.elements
       .map((x) => {
@@ -322,7 +338,10 @@ export function resolveGroup(op: Op, slideIdx: number, groups: SlideElement[]): 
   if (typeof groupId !== 'string' || !groupId) {
     throw new GuidedError(`op "${op.op}": "group" must be the group element's id.`)
   }
-  const grp = groups.find((g) => g.type === 'group' && matchesElementRef(g, groupId))
+  const grp = onlyMatch(
+    groups.filter((g) => g.type === 'group' && matchesElementRef(g, groupId)),
+    groupId,
+  )
   if (!grp) {
     const available = groups
       .filter((g) => g.type === 'group')
@@ -343,12 +362,15 @@ export function resolveGroup(op: Op, slideIdx: number, groups: SlideElement[]): 
 export function resolveGroupChildId(slide: Slide, groupId: string, ref: string): string {
   const grp = slide.elements.find((x) => x.id === groupId && x.type === 'group')
   const children = (grp as { children?: SlideElement[] } | undefined)?.children
-  const child = children?.find(
-    (c) =>
-      c.id === ref ||
-      (grp && groupChildDurableId(grp, c) === ref) ||
-      // nvId form: what children showed before creationId continuity landed
-      elementDurableId(c) === ref,
+  const child = onlyMatch(
+    (children ?? []).filter(
+      (c) =>
+        c.id === ref ||
+        (grp && groupChildDurableId(grp, c) === ref) ||
+        // nvId form: what children showed before creationId continuity landed
+        elementDurableId(c) === ref,
+    ),
+    ref,
   )
   return child ? child.id : ref
 }

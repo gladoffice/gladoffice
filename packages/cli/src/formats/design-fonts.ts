@@ -24,7 +24,9 @@ export function designFontFamilies(doc: ArtboardDocument): string[] {
   const caption = captionFontPage(doc)
   const texts = caption ? { pages: [...doc.pages, caption] } : doc
   const families = new Set([...documentFamilies(texts), ...documentFallbacks(texts)])
-  return [...families].filter((f) => f && !isGenericFamily(f)).sort((a, b) => a.localeCompare(b))
+  return [...families]
+    .filter((f) => f && !isGenericFamily(f))
+    .sort((a, b) => a.localeCompare(b, 'en'))
 }
 
 function hostedFamilies(dir: string): Record<string, HostedFamily> {
@@ -48,7 +50,7 @@ export function localHostedFamilies(dir: string | null): string[] {
     ? Object.entries(hostedFamilies(dir))
         .filter(([, info]) => !localFaces(dir, info.slug).next().done)
         .map(([family]) => family)
-        .sort((a, b) => a.localeCompare(b))
+        .sort((a, b) => a.localeCompare(b, 'en'))
     : []
 }
 

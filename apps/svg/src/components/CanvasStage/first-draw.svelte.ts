@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // A large drawing's first draw in steps (docs/spec/svg-editor.md, A large drawing opens in steps).
-import { untrack } from 'svelte'
+import { flushSync, untrack } from 'svelte'
 import { yieldToMain } from '@gladoffice/platform/yield-to-main'
 import { drawnChildren } from '../../model/clip'
 import type { NodeId, Project } from '../../model/types'
@@ -10,6 +10,10 @@ export const FIRST_DRAW = Symbol('first-draw')
 
 /** how many layers of the whole drawing the first step draws */
 const FIRST_STEP = 500
+/** the fewest layers a later turn adds: every turn also goes over what is drawn already */
+const LEAST_STEP = 250
+/** milliseconds a later turn aims to take */
+const TURN_MS = 100
 
 export class FirstDraw {
   #drawn = $state(Infinity)
@@ -35,13 +39,17 @@ export class FirstDraw {
     $effect(() => {
       let ended = false
       void (async () => {
-        // half as many more each turn: every turn also paints what is drawn already, so
-        // equal steps take far longer to the whole drawing
+        let step = LEAST_STEP
         for (let next = FIRST_STEP; next < size;) {
           await yieldToMain()
           if (ended) return
-          next = Math.ceil(next * 1.5)
+          const start = performance.now()
+          next += step
           this.#drawn = next < size ? next : Infinity
+          flushSync()
+          // a quick turn may be luck (small layers): the next grows by half at most
+          const fits = (step * TURN_MS) / Math.max(1, performance.now() - start)
+          step = Math.ceil(Math.max(LEAST_STEP, Math.min(step * 1.5, fits)))
         }
       })()
       return () => (ended = true)

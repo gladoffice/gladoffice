@@ -127,6 +127,10 @@
     {
       "q": "Apakah Sisipkan suara memerlukan kunci penyedia AI?",
       "a": "Tidak. Model ucapan merupakan bagian dari GladOffice dan berjalan di perangkat Anda. Sisipkan suara tidak pernah mengirim teks Anda ke mana pun. Fitur ini terpisah dari asisten AI, yang memerlukan kunci penyedia Anda sendiri dan tidak ditampilkan sebelum dikonfigurasi."
+    },
+    {
+      "q": "Apakah proyek audio GladOffice masih menyimpan bagian yang sudah saya potong?",
+      "a": "Ya. Proyek .gladaudio menyimpan secara utuh setiap suara yang sebagiannya masih diputar, sehingga bagian yang sudah Anda potong juga ada di dalamnya, dan siapa pun yang Anda beri proyek itu dapat memulihkannya. Untuk membagikan hanya yang terdengar, pilih **File › Simpan Sebagai** lalu WAV atau MP3: file itu berisi campuran akhir tanpa bagian tersebut."
     }
   ],
   "related": ["apps/music", "apps/video", "apps/movie"]

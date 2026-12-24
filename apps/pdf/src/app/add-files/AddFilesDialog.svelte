@@ -138,7 +138,7 @@
 
   async function addCurrent() {
     // with its own security and password, so its copy permission is checked like any file's
-    const bytes = await readDocument('addFiles', (doc) => doc.save());
+    const bytes = await readDocument('addFiles', (_doc, current) => current);
     if (!bytes) return;
     const password = documentStore.getState().password;
     const name = docState.current.file?.name ?? t('addFiles.thisDocument');

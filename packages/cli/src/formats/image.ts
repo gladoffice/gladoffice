@@ -111,6 +111,7 @@ export async function imageOpCatalog(pictures = pictureLibrary() !== null): Prom
 const INTRO = [
   'Image ops (`gladoffice image apply --ops`): a JSON array; every entry has "op". A batch is strict by default (one rejected op changes nothing); best-effort mode applies the ops before the first rejected one and reports it, as later ops act on what the ones before them left; in the app it is one undo step.',
   'Layers are numbered from the bottom (#0, as `gladoffice image read <file>` lists them); an op changes the active layer, or the one given as "layer". Adjustments, filters, fills and gradients keep to the selection when there is one. Coordinates are picture pixels from the top-left corner; colours are #rrggbb (foreground and background where allowed).',
+  'A file may hold more than the picture shows. `image read` warns `content_not_kept` for what a save drops (`image apply` then needs --out) and `content_not_shown` for what a PSD keeps though no picture shows it (Fill opacity, artboards, effects not drawn); a crop, a turn or a new size drops the artboards.',
   FIELD_NOTATION,
 ]
 

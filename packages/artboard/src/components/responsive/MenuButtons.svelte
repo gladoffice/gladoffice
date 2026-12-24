@@ -7,6 +7,7 @@
    * breakpoints). Document content: its colours are the document's, never the chrome's.
    */
   import type { CanvasElement, GroupElement, TextElement } from '../../types'
+  import { fontStack } from '@gladoffice/fonts/fallback'
   import { findElement } from '../../store/editorStore.svelte'
   import { fillToCss } from '../../utils/fills'
   import { t } from '../../i18n'
@@ -74,7 +75,7 @@
     >
       {#each links as link (link.id)}
         <div
-          style:font-family="'{link.fontFamily}', sans-serif"
+          style:font-family={fontStack(link.fontFamily)}
           style:font-weight={link.fontWeight}
           style:font-size="{Math.min(link.fontSize, 22)}px"
         >

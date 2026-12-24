@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /** The PDF editor's PDFium worker: answers `mirror.ts` requests in the order they came. */
+import { isPdfError } from '../errors';
 import { createMirror, type MirrorRequest } from './mirror';
 
 const host = globalThis as unknown as {
@@ -8,6 +9,8 @@ const host = globalThis as unknown as {
 };
 const mirror = createMirror();
 let queue: Promise<void> = Promise.resolve();
+// no request's id: tells the client that this script runs
+host.postMessage({ id: 0 });
 host.onmessage = ({ data: { id, request } }) => {
   // one request at a time: an open's await must not let a render reach the old document
   queue = queue.then(async () => {
@@ -15,7 +18,11 @@ host.onmessage = ({ data: { id, request } }) => {
       const { value, transfer } = await mirror.handle(request);
       host.postMessage({ id, value }, transfer);
     } catch (error) {
-      host.postMessage({ id, error: error instanceof Error ? error.message : String(error) });
+      host.postMessage({
+        id,
+        error: error instanceof Error ? error.message : String(error),
+        code: isPdfError(error) ? error.code : 'INTERNAL',
+      });
     }
   });
 };

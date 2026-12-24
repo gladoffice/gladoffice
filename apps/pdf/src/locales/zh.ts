@@ -5,6 +5,7 @@ export default {
   'app.untitled': '未命名.pdf',
   'app.largeFile': '“{name}”是大文件（{size} MB），打开和编辑可能较慢。',
   'app.saveFailed': '无法保存PDF。你的编辑仍保留在当前文档中。',
+  'app.signedSaveKeeps': '已签名的PDF只能追加内容：签名后你删除的内容仍保留在文件中。',
   'app.signedSaveUndo': '已保存为已签名PDF的新修订版本。保存前对文本和图片所做的编辑已无法撤销。',
   'welcome.open': '打开PDF',
   'welcome.new': '新建空白PDF',
@@ -217,6 +218,8 @@ export default {
   'dialogs.error.invalidFile': '“{name}”不是有效的PDF文件。',
   'dialogs.error.unsupportedSecurity': '“{name}”使用了不受支持的安全处理程序。',
   'dialogs.error.outOfMemory': '“{name}”太大，可用内存不足，无法打开。请关闭其他标签页后重试。',
+  'dialogs.error.tooLarge':
+    '结果文件过大，无法保存，因此未做任何更改。请拆分此PDF，然后分别处理各部分。',
   'dialogs.error.unexpected': '无法完成此操作，请重试。',
   'dialogs.error.copyNotAllowed': '根据此PDF的权限设置，复制页面需要所有者密码。',
   'dialogs.error.copyDetails': '在GitHub上报告',
@@ -371,8 +374,11 @@ export default {
     '删除这些页面上的所有文本和矢量对象，使内容无法恢复，代价是失去可搜索的文本。',
   'dialogs.applyRedactions.submit': '应用',
   'dialogs.applyRedactions.done': '已应用{count}处涂黑。',
+  'dialogs.applyRedactions.pictures':
+    '以下页面已转换为图像，因为需要移除隐藏文本或纯文本和线条以外的内容（使用“识别文本”可使页面重新可搜索）：第{pages}页',
+  'dialogs.applyRedactions.removed': '同时移除了以下表单域和批注：{items}',
   'dialogs.applyRedactions.elsewhere': '涂黑的文字仍存在于：{places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': '未搜索：{places}',
   'dialogs.removeMetadata.signed': '此PDF已添加数字签名。删除元数据会重写整个文件，导致签名失效。',
   'dialogs.createId.title': '新建数字身份',
   'dialogs.createId.body': '创建自签名证书并保存为.p12文件。',
@@ -644,6 +650,8 @@ export default {
   'protect.certifyHint': '认证文档并限制后续更改。',
   'protect.redactTextHint': '拖动选取文本，将其标记为涂黑。',
   'protect.redactAreaHint': '拖出方框，将该区域标记为涂黑。',
+  'protect.redactScan':
+    '此页面上的文本是隐藏的或位于图片下方，因此这里无法使用“标记文本”。请使用“标记区域”，在这些文字上画一个框。',
   'signatures.none': '本文档没有数字签名。',
   'signatures.status.valid': '签名有效',
   'signatures.status.modified': '签名后文档已更改',

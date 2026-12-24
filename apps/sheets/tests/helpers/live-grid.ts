@@ -27,7 +27,7 @@ import { installCellWriteRule } from '../../src/renderer/cell-write-rule'
 import { cellMoveOf, recordCellMove, type CellMoveParams } from '../../src/renderer/cell-moves'
 import type { CellMove } from '../../src/renderer/edit-journal'
 import { activeSheetCsvRequest, type DelimitedFormat } from '../../src/renderer/csv-export'
-import { csvSourceField } from '../../src/renderer/csv-source'
+import { csvForm } from '../../src/renderer/csv-source'
 import { installMultilineText } from '../../src/renderer/multiline-text'
 import { installNumberFormatFix } from '../../src/renderer/numfmt-fix'
 import { activeSheetJsonRequest } from '../../src/renderer/table-export'
@@ -109,9 +109,15 @@ export async function openedCsv(
     delimiter,
     width,
     calculates,
-  }: { delimiter?: string; width?: number | undefined; calculates?: boolean } = {},
+    decimal,
+  }: {
+    delimiter?: string | undefined
+    width?: number | undefined
+    calculates?: boolean
+    decimal?: string
+  } = {},
 ) {
-  const marks = regionCsvMarks()
+  const marks = regionCsvMarks(decimal)
   const engine = await loadXlsxEngine()
   const file = engine.open_csv(
     new TextEncoder().encode(text),
@@ -130,7 +136,13 @@ export async function openedCsv(
     const move = cellMoveOf(id, (params ?? {}) as CellMoveParams)
     if (move) recordCellMove(moves, sheet.getSheetId(), move)
   })
-  const field = () => csvSourceField(text, file.delimiter, () => moves.get(sheet.getSheetId()))
+  const opened = {
+    name: delimiter === '\t' ? 'a.tsv' : 'a.csv',
+    textDelimiter: file.delimiter,
+    textDecimal: decimal,
+  }
+  const form = (format: DelimitedFormat) =>
+    csvForm(text, opened, format, () => moves.get(sheet.getSheetId()) ?? [])
 
   const ctx = { univerRef: { current: runtime }, lazyWorkbookRef: { current: null } }
   const content = (request: unknown) => (request as { content: string }).content
@@ -139,7 +151,7 @@ export async function openedCsv(
     sheet,
     ctx,
     save: async (format: DelimitedFormat = 'csv') =>
-      content(await activeSheetCsvRequest(ctx, format, field())),
+      content(await activeSheetCsvRequest(ctx, format, form(format))),
     /** the sheet's own text without the file's: Export, or another file's Save As */
     exported: async () => content(await activeSheetCsvRequest(ctx)),
     json: async (source: string) => JSON.parse(content(await activeSheetJsonRequest(ctx, source))),

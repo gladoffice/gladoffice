@@ -4,12 +4,15 @@
  * bitmaps and pictures transferred back, every waiting call refused when the worker fails.
  * No timeout: a render or a search ends, and the page never waits on one.
  */
+import { PdfError } from '../errors';
 import type { MirrorRequest, MirrorResult } from './mirror';
 
 export interface PdfiumWorker {
   call<T extends MirrorResult>(request: MirrorRequest, transfer?: Transferable[]): Promise<T>;
   /** False once the worker failed or was disposed; a new one is needed then. */
   readonly alive: boolean;
+  /** Its script has run: when it fails now, it is not for want of workers. */
+  readonly started: boolean;
   dispose(): void;
 }
 
@@ -19,6 +22,7 @@ export function createPdfiumWorker(): PdfiumWorker | null {
   const worker = new Worker(new URL('./pdfium.worker.ts', import.meta.url), { type: 'module' });
   let serial = 0;
   let alive = true;
+  let started = false;
   const waiting = new Map<number, { resolve(value: unknown): void; reject(error: Error): void }>();
   const fail = (error: Error) => {
     alive = false;
@@ -26,11 +30,13 @@ export function createPdfiumWorker(): PdfiumWorker | null {
     for (const entry of waiting.values()) entry.reject(error);
     waiting.clear();
   };
-  worker.onmessage = ({ data }: MessageEvent<{ id: number; value?: unknown; error?: string }>) => {
+  type Answer = { id: number; value?: unknown; error?: string; code: PdfError['code'] };
+  worker.onmessage = ({ data }: MessageEvent<Answer>) => {
+    started = true;
     const entry = waiting.get(data.id);
     if (!entry) return;
     waiting.delete(data.id);
-    if (data.error !== undefined) entry.reject(new Error(data.error));
+    if (data.error !== undefined) entry.reject(new PdfError(data.code, data.error));
     else entry.resolve(data.value ?? null);
   };
   worker.onerror = (event) => {
@@ -41,6 +47,9 @@ export function createPdfiumWorker(): PdfiumWorker | null {
   return {
     get alive() {
       return alive;
+    },
+    get started() {
+      return started;
     },
     call<T extends MirrorResult>(request: MirrorRequest, transfer: Transferable[] = []) {
       return new Promise<T>((resolve, reject) => {

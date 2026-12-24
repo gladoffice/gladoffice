@@ -6,6 +6,7 @@
  * Channel buffers come and go in transfer lists.
  */
 import { channelBuffers, fitChannels, resample, type Channels } from '@gladoffice/audio-core'
+import type { ProjectEntries } from '@gladoffice/audio-core/project'
 import type { FormatId } from '../formats'
 import { wholePercents } from '@gladoffice/platform/worker-task'
 import { encodePcm, type PcmOptions } from './pcm'
@@ -13,6 +14,8 @@ import { encodePcm, type PcmOptions } from './pcm'
 export type EncodeJob =
   | ({ id: FormatId; channels: Channels; rate: number } & PcmOptions)
   | { prepare: { count: number; to: number }; channels: Channels; rate: number }
+  | { render: true; channels: Channels; rate: number }
+  | { pack: ProjectEntries }
 
 /** a job's answer and the buffers it hands back */
 export async function handle(
@@ -22,6 +25,12 @@ export async function handle(
     const { count, to } = job.prepare
     const channels = fitChannels(job.channels, count, (c) => resample(c, job.rate, to))
     return { answer: { channels }, transfer: channelBuffers(channels) }
+  }
+  if ('render' in job || 'pack' in job) {
+    const { packProject, renderSourceBytes } = await import('@gladoffice/audio-core/project')
+    const bytes =
+      'pack' in job ? packProject(job.pack) : await renderSourceBytes(job.channels, job.rate)
+    return { answer: { bytes }, transfer: [bytes.buffer as ArrayBuffer] }
   }
   const { id, channels, rate, ...options } = job
   // the share encoded, as whole percents

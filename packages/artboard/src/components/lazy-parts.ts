@@ -18,6 +18,10 @@ export const lazyParts = {
   zoom: lazyPart(() => import('./dialogs/ZoomDialog.svelte')),
   equation: lazyPart(() => import('./dialogs/EquationDialog.svelte')),
   removeBackground: lazyPart(() => import('./dialogs/RemoveBackgroundDialog.svelte')),
+  // it brings the music library and its synthesizer Worker
+  backgroundMusic: lazyPart(() => import('./dialogs/BackgroundMusicDialog.svelte')),
+  documentProperties: lazyPart(() => import('./dialogs/DocumentPropertiesDialog.svelte')),
+  siteSettings: lazyPart(() => import('./dialogs/SiteSettingsDialog.svelte')),
   recording: lazyPart(() => import('./dialogs/RecordingBar.svelte')),
   resize: lazyPart(() => import('./dialogs/ResizeDialog.svelte')),
   bulk: lazyPart(() => import('./dialogs/BulkCreateDialog.svelte')),

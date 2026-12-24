@@ -260,6 +260,10 @@ export const zh = {
     '公式已记录——会保存进文件，但这个大工作簿是部分流式加载的，屏幕上的结果可能不完整。',
   appFormulaTooExpensive:
     '该公式要对大区间做逐元素统计，计算量过大会导致界面卡死——已取消。请缩小引用区间后重试。',
+  appMergeCleared:
+    '合并单元格时仅保留第一个值。已清除{count, plural, other {#个单元格}}。可通过撤销恢复这些值。',
+  appMergeClearedNoUndo:
+    '合并单元格时仅保留第一个值。已清除{count, plural, other {#个单元格}}。此操作规模过大，无法撤销。',
   appPivotSheetNoStructural: '该工作表含数据透视表——暂不支持结构变更。',
   appPivotSourceNoStructural:
     '数据透视表的数据来自该工作表——这里不能插入或删除行、列和单元格。请直接修改单元格里的值，或在另一个工作表里处理副本。',
@@ -529,7 +533,7 @@ export const zh = {
   appSavingEdits: '正在保存{count}处编辑…',
   appSaved: '已保存。',
   appSavingAs: '正在保存为{format}…',
-  appThreadsBecameNotes: '已编辑的批注串已另存为备注，不含日期和“已解决”标记：{count}',
+  appThreadsBecameNotes: '已编辑的对话式批注已另存为注释，不含日期和“已解决”标记：{count}',
   appFormulaTooLong: 'Excel的公式最多包含8,192个字符。此公式未输入。',
   appCellTextCut: 'Excel的一个单元格最多容纳32,767个字符。文本已在此处截断，其内部的格式未保留。',
   appHfTooLong: '左、中、右三部分连同域代码合计最多255个字符。请缩短其中一部分。',
@@ -1226,6 +1230,10 @@ export const zh = {
   appSaveOverFileLimit: '工作簿保存后会超过浏览器128 MiB的输入大小上限，将无法重新打开。',
   appSaveOverExpandedLimit: '工作簿保存后解压大小会超过浏览器256 MiB的上限，将无法重新打开。',
   appSaveOverPartLimit: '工作簿保存后会超过浏览器10,000个组成部分的上限，将无法重新打开。',
+  appCsvSavedUtf8: '已按UTF-8保存，因为{encoding}无法表示部分字符。',
+  appInvalidBytes:
+    '部分字节不是{encoding}文本，显示为�。首次保存时会询问保存位置，因此原文件保持不变。',
+  appRecoveryTextCut: '恢复副本中每个单元格只保留32,767个字符。请保存文件以保留全部文本。',
   appCsvOpenedDecimal: '已打开文件，逗号按小数点处理。',
   appCsvOpenSeparators: '将逗号作为分隔符重新打开',
   appCsvReopenAsk: '要重新打开文件吗？打开文件后所做的更改将丢失。',

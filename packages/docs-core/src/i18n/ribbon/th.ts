@@ -373,6 +373,7 @@ export const th = {
   ribbonCategoryN: 'ประเภท {n}',
   ribbonSeriesN: 'ชุดข้อมูล {n}',
   ribbonChartAddCategory: '+ ประเภท',
+  ribbonChartNotNumbers: 'ค่าที่ไม่ใช่ตัวเลข: {count}',
   ribbonChartAddSeries: '+ ชุดข้อมูล',
   ribbonLinkInsertTitle: 'แทรกไฮเปอร์ลิงก์',
   ribbonLinkEditTitle: 'แก้ไขไฮเปอร์ลิงก์',

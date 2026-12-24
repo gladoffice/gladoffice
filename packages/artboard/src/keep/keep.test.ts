@@ -14,6 +14,7 @@ import type {
   TextParagraph,
 } from '../types'
 import { createImage, createShape, createText } from '../utils/factory'
+import { elementAabb, rectsIntersect } from '../utils/geometry'
 import { createTable } from '../utils/table'
 import { keepContent } from './apply'
 import { pageContent } from './content'
@@ -429,7 +430,7 @@ describe('keeping content', () => {
     const result = keepContent(source, tpl, { measurer })
     const t = texts(result.pages[1]!)[0]!
     expect([t.text, t.animation, t.animations]).toEqual(['Highlights', fade, [spin]])
-    expect(t.custom).toEqual(['animation'])
+    expect([...t.custom!].sort()).toEqual(['animation', 'color'])
     // the body had none, nor had its slot
     expect(texts(result.pages[1]!)[1]!.animation).toBeUndefined()
     expect(frameOf(result.pages[2]!).animation).toEqual({ ...fade, order: 3 })
@@ -597,7 +598,8 @@ describe('keeping content', () => {
   })
 
   it('text that does not fit shrinks', () => {
-    const long = Array.from({ length: 30 }, (_, i) => `Point number ${i} of the plan`).join('\n')
+    // under twice what the slot holds: a longer one goes to the page after it, at its size
+    const long = Array.from({ length: 20 }, (_, i) => `Point number ${i} of the plan`).join('\n')
     const source = deck([page([text('title', 'Plan'), text('body', long)])])
     const { pages, fit } = keepContent(source, template(), { measurer })
     const body = texts(pages[0]!)[1]!
@@ -651,7 +653,7 @@ describe('keeping content', () => {
     expect(shrunk.height).toBeCloseTo(400 - 48 * 0.3 - 100)
   })
 
-  it('content with no slot goes to the notes', () => {
+  it('content with no slot stays where there is room for it, and never goes to the notes', () => {
     const source = deck([
       page(
         [
@@ -667,19 +669,18 @@ describe('keeping content', () => {
     const tpl = { width: W, height: H, pages: [template().pages[1]!] }
     const result = keepContent(source, tpl)
     const p = result.pages[0]!
-    expect(textOf(p)).toEqual(['Plan', 'First body'])
-    expect(p.notes).toBe('Speaker notes\n\nSecond body\n\nA quote')
-    expect(result.moved).toBe(2)
-    // a picture with no frame stays at its size, moved inside the page
+    expect(textOf(p).sort()).toEqual(['A quote', 'First body', 'Plan', 'Second body'])
+    expect(p.notes).toBe('Speaker notes')
+    expect(result).toMatchObject({ moved: 0, added: 0, placed: 1 })
+    // a picture with no frame keeps its size, moved inside the page
     const img = p.elements.find((e): e is ImageElement => e.type === 'image')!
-    expect([img.src, img.width, img.height, img.x, img.y]).toEqual([
-      'a.png',
-      300,
-      200,
-      W - 300,
-      H - 200,
-    ])
-    expect(result.placed).toBe(1)
+    expect([img.src, img.width, img.height]).toEqual(['a.png', 300, 200])
+    const boxes = p.elements.map(elementAabb)
+    for (const [i, a] of boxes.entries()) {
+      expect([a.x >= 0, a.y >= 0, a.x + a.width <= W, a.y + a.height <= H]).not.toContain(false)
+      // nothing covers anything
+      for (const b of boxes.slice(i + 1)) expect(rectsIntersect(a, b)).toBe(false)
+    }
   })
 
   it('unused sample text goes, an unused placeholder stays empty, sample artwork stays', () => {
@@ -900,7 +901,7 @@ describe('keeping content', () => {
     expect(charts[0]!.chart.series).toEqual([{ name: 'Revenue', values: [3, 5] }])
   })
 
-  it('a table, chart or video with no slot stays at its own size and place', () => {
+  it('a table, chart or video with no slot keeps its own size', () => {
     // a template without a picture page has no frame for them
     const tpl = template()
     tpl.pages.pop()
@@ -914,7 +915,7 @@ describe('keeping content', () => {
     const kept = result.pages.map((p) => objects(p))
     expect(kept.map((els) => els.length)).toEqual([1, 1, 1])
     const [[table], [chart], [video]] = kept
-    expect([table!.x, table!.y, table!.width, table!.height]).toEqual([200, 300, 800, 200])
+    expect([table!.width, table!.height]).toEqual([800, 200])
     expect((table as TableElement).rows[1]!.cells[1]!.text).toBe('12.5')
     expect([chart!.width, chart!.height]).toEqual([900, 500])
     expect((chart as ChartElement).chart).toEqual(chartOf().chart)

@@ -11,6 +11,7 @@ import type {
   OrnamentKind,
   Page,
 } from '@gladoffice/artboard/model'
+import { sampleId } from '@gladoffice/artboard/model'
 import version from '../../data/items/version.json'
 import type { Item } from '../items/types'
 import { applyStyle } from './apply'
@@ -29,9 +30,9 @@ const aspectOf = (piece: unknown) =>
   piece && typeof piece === 'object' && 'aspect' in piece ? Number(piece.aspect) || 1 : 1
 
 /** An empty box the engine fills with the style's piece of `kind` (5.8.6). */
-const slot = (id: string, kind: OrnamentKind, x: number, y: number, w: number, h: number) =>
-  ({
-    id,
+const slot = (name: string, kind: OrnamentKind, x: number, y: number, w: number, h: number) => {
+  const el = {
+    id: '',
     type: 'shape',
     shapeId: 'rect',
     x: Math.round(x),
@@ -44,7 +45,9 @@ const slot = (id: string, kind: OrnamentKind, x: number, y: number, w: number, h
     strokeWidth: 0,
     deco: 'ornament',
     ornamentKind: kind,
-  }) as CanvasElement
+  } as CanvasElement
+  return { ...el, id: sampleId(el, name) }
+}
 
 /**
  * The ornament boxes of a blank page for the first kind of `BLANK_ORNAMENTS` the style has:

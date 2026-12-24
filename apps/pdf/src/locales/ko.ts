@@ -6,6 +6,8 @@ export default {
   'app.largeFile':
     '"{name}" 파일은 용량이 큽니다({size} MB). 열거나 편집하는 데 시간이 오래 걸릴 수 있습니다.',
   'app.saveFailed': 'PDF를 저장할 수 없습니다. 편집 내용은 그대로 열려 있습니다.',
+  'app.signedSaveKeeps':
+    '서명된 PDF에는 내용이 덧붙여지기만 하므로, 서명 후 삭제한 내용은 파일에 그대로 남아 있습니다.',
   'app.signedSaveUndo':
     '서명된 PDF의 새 수정본으로 저장했습니다. 저장 전에 수행한 텍스트 및 이미지 편집은 더 이상 실행 취소할 수 없습니다.',
   'welcome.open': 'PDF 열기',
@@ -71,7 +73,7 @@ export default {
   'ribbon.convert.toPowerPoint': 'PowerPoint로 변환',
   'ribbon.convert.toImages': '이미지로 변환',
   'ribbon.convert.toText': '텍스트로 변환',
-  'ribbon.convert.ocr': 'Recognize text',
+  'ribbon.convert.ocr': '텍스트 인식',
   'ribbon.convert.extractImages': '이미지 추출',
   'ribbon.convert.extractText': '텍스트 추출',
   'ribbon.review.highlight': '형광펜',
@@ -222,6 +224,8 @@ export default {
   'dialogs.error.unsupportedSecurity': '"{name}"은(는) 지원되지 않는 보안 처리기를 사용합니다.',
   'dialogs.error.outOfMemory':
     '"{name}" 파일이 너무 커서 사용 가능한 메모리로는 열 수 없습니다. 다른 탭을 닫고 다시 시도하세요.',
+  'dialogs.error.tooLarge':
+    '결과가 너무 커서 저장할 수 없으므로 아무것도 변경하지 않았습니다. PDF를 분할한 뒤 나눈 파일로 다시 시도하세요.',
   'dialogs.error.unexpected': '작업을 완료할 수 없습니다. 다시 시도하세요.',
   'dialogs.error.copyNotAllowed':
     '이 PDF의 권한 설정상 소유자 암호 없이는 페이지를 복사할 수 없습니다.',
@@ -381,9 +385,12 @@ export default {
     '해당 페이지의 모든 텍스트와 벡터 개체를 제거하여 복구할 수 없게 합니다. 대신 텍스트 검색은 할 수 없게 됩니다.',
   'dialogs.applyRedactions.submit': '적용',
   'dialogs.applyRedactions.done': '{count}개의 가림 처리를 적용했습니다.',
+  'dialogs.applyRedactions.pictures':
+    '숨겨진 텍스트나 일반 텍스트와 선 이외의 내용을 제거해야 해서 이미지로 변환했습니다(텍스트 인식을 사용하면 다시 검색할 수 있습니다): {pages}페이지',
+  'dialogs.applyRedactions.removed': '양식 필드와 주석도 제거했습니다: {items}',
   'dialogs.applyRedactions.elsewhere':
     '가림 처리한 텍스트가 아직 다음 위치에 남아 있습니다: {places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': '검색하지 않은 위치: {places}',
   'dialogs.removeMetadata.signed':
     '이 PDF에는 디지털 서명이 있습니다. 메타데이터를 제거하면 파일 전체를 다시 쓰므로 서명이 무효화됩니다.',
   'dialogs.createId.title': '새 디지털 ID',
@@ -663,6 +670,8 @@ export default {
   'protect.certifyHint': '문서를 인증하고 이후 변경을 제한합니다.',
   'protect.redactTextHint': '텍스트 위로 끌어서 가림 처리할 부분을 표시합니다.',
   'protect.redactAreaHint': '끌어서 상자를 지정하여 가림 처리할 영역을 표시합니다.',
+  'protect.redactScan':
+    '이 페이지의 텍스트는 숨겨져 있거나 그림 아래에 있어 여기서는 텍스트 표시를 사용할 수 없습니다. 영역 표시를 사용해 단어 위에 상자를 그리세요.',
   'signatures.none': '이 문서에는 디지털 서명이 없습니다.',
   'signatures.status.valid': '서명이 유효합니다',
   'signatures.status.modified': '서명 후 문서가 변경되었습니다',
