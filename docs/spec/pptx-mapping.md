@@ -677,10 +677,11 @@ them`, `a master shape is moved or deleted alone`; (`packages/cli/tests/slides-s
     around the data follows. The stored results of the workbook's formulas are removed, and
     Excel works them out when it opens; a text no cell shows any more goes too.
   - Otherwise (an `.xls` or `.xlsb`, a linked file, a shared or array formula or other content in
-    the way) a new `.xlsx` with only the chart's values replaces it. The app's save notice counts
-    it, and `setChart` answers with a `warning`.
+    the way) a new `.xlsx` with only the chart's values replaces it. The app's notice counts
+    it (Lossy on export), and `setChart` answers with a `warning`.
 
-  Another chart that uses the same workbook keeps it as it was.
+  Another chart that uses the same workbook keeps it as it was, and a workbook whose part name
+  another chart has been given meanwhile takes a free one.
 
   In the app the workbook belongs to the chart, not to its place: an imported chart element
   carries a mark (`extensions["com.gladoffice.pptx"].chart`), which every copy of it has too.
@@ -688,7 +689,9 @@ them`, `a master shape is moved or deleted alone`; (`packages/cli/tests/slides-s
   the element with its id in the deck it is saved onto, a copy from that of the element it is a copy
   of (`packages/pptx-artboard/src/chart-books.ts`), and has a part of its own. A marked chart whose
   file is not at hand (pasted from another deck, exported from a `.glad`) gets a new workbook, and
-  the notice counts it; a chart made in the app has no other to lose. Acceptance
+  the notice counts it; a chart made in the app has no other to lose. A chart of a slide master or
+  layout is no element, on slides or in Slide Master view: a save keeps its parts as they are.
+  Acceptance
   (`packages/pptx-engine/tests/glad/chart-book.test.ts`): `stays byte for byte, with its
 references, when the title, colours, type or axes change`, `gets the changed values in its cells;
 its other sheets, formulas and formats stay`, `takes new names, a new category and a new series,
@@ -697,7 +700,8 @@ slide's chart is edited apart from the original's`; (`tests/save.test.ts`) `a ch
 changed gets them in the cells of its workbook, save after save`, `a chart whose title changed
 keeps its workbook, and an .xlsb is replaced, and that said, only for data`; (`tests/save-group.test.ts`)
   `a chart changed in a group keeps its workbook`; (`tests/chart-books.test.ts`) `whatever is moved,
-grouped, copied or undone, each chart has its own workbook`, `a chart pasted from another deck has a
+grouped, copied or undone, each chart has its own workbook`, `a chart of a layout is no element, so
+its part and its workbook stay`, `a chart pasted from another deck has a
 new workbook, and the save says so once`; (`packages/pptx-ops/tests/glad/ops.test.ts`)
   `setChart takes a chart in a group, and warns when its workbook could not be kept`.
 
@@ -1219,8 +1223,9 @@ file. The editor's toast (Export › PowerPoint, where it is the closing toast i
 "Exported", and a save onto a .pptx, the save worker's included) says both in one:
 `{count} elements could not be exported to PowerPoint` and `PowerPoint plays {count}
 animation effects as others or leaves them out` (each effect counted once, as
-`exportLosses` lists them; `export/pptx-notice.ts`), and, on a save onto a .pptx,
-`Changed charts keep only their values in Excel, without formulas or other sheets: {count}` (Saving onto the original). A recovery capture says nothing, and
+`exportLosses` lists them; `export/pptx-notice.ts`), and
+`Changed charts keep only their values in Excel, without formulas or other sheets: {count}` (Chart workbooks). Export › PowerPoint outside the dialog (Save As)
+has the same text as a notice, and the CLI the warning `chart_workbooks_replaced`. A recovery capture says nothing, and
 what it wrote is said at the next save, whose own notice no longer has it (the capture
 already wrote those slides). A save as .ppt or .odp says the same, once the converter has made
 the file: `saving as .ppt or .odp says what PowerPoint cannot hold, once the file is made`,

@@ -293,7 +293,7 @@ export default {
   'PowerPoint plays {count} animation effects as others or leaves them out':
     'PowerPoint จะแทนที่เอฟเฟกต์แอนิเมชัน {count} รายการด้วยเอฟเฟกต์อื่นหรือข้ามไป',
   'Changed charts keep only their values in Excel, without formulas or other sheets: {count}':
-    'Changed charts keep only their values in Excel, without formulas or other sheets: {count}',
+    'แผนภูมิที่เปลี่ยนแปลงจะเก็บเฉพาะค่าใน Excel โดยไม่มีสูตรหรือแผ่นงานอื่น: {count}',
   'Pictures without alt text: {list}': 'รูปภาพที่ไม่มีข้อความแสดงแทน: {list}',
   'Picture|missing alt text': 'รูปภาพ',
   '{count} more|missing alt text': 'อีก {count} รูป',

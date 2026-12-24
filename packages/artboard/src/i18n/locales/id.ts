@@ -295,7 +295,7 @@ export default {
   'PowerPoint plays {count} animation effects as others or leaves them out':
     'PowerPoint mengganti {count} efek animasi dengan efek lain atau melewatinya',
   'Changed charts keep only their values in Excel, without formulas or other sheets: {count}':
-    'Changed charts keep only their values in Excel, without formulas or other sheets: {count}',
+    'Bagan yang diubah hanya menyimpan nilainya di Excel, tanpa rumus atau lembar lain: {count}',
   'Pictures without alt text: {list}': 'Gambar tanpa teks alternatif: {list}',
   'Picture|missing alt text': 'Gambar',
   '{count} more|missing alt text': '{count} lainnya',

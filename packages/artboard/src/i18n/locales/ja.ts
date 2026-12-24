@@ -293,7 +293,7 @@ export default {
   'PowerPoint plays {count} animation effects as others or leaves them out':
     'PowerPointでは{count}個のアニメーション効果が別の効果に置き換えられるか、省略されます',
   'Changed charts keep only their values in Excel, without formulas or other sheets: {count}':
-    'Changed charts keep only their values in Excel, without formulas or other sheets: {count}',
+    '変更されたグラフはExcelでは値のみを保持し、数式やほかのシートは含まれません：{count}',
   'Pictures without alt text: {list}': '代替テキストのない画像：{list}',
   'Picture|missing alt text': '画像',
   '{count} more|missing alt text': 'ほか{count}件',

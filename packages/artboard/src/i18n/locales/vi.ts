@@ -294,7 +294,7 @@ export default {
   'PowerPoint plays {count} animation effects as others or leaves them out':
     'PowerPoint thay {count} hiệu ứng chuyển động bằng hiệu ứng khác hoặc bỏ qua các hiệu ứng đó',
   'Changed charts keep only their values in Excel, without formulas or other sheets: {count}':
-    'Changed charts keep only their values in Excel, without formulas or other sheets: {count}',
+    'Các biểu đồ đã thay đổi chỉ giữ giá trị trong Excel, không có công thức hay trang tính khác: {count}',
   'Pictures without alt text: {list}': 'Hình ảnh không có văn bản thay thế: {list}',
   'Picture|missing alt text': 'Hình ảnh',
   '{count} more|missing alt text': 'và {count} hình ảnh khác',

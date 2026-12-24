@@ -294,7 +294,7 @@ export default {
   'PowerPoint plays {count} animation effects as others or leaves them out':
     'Počet animačních efektů, které PowerPoint nahradí jinými nebo vynechá: {count}',
   'Changed charts keep only their values in Excel, without formulas or other sheets: {count}':
-    'Changed charts keep only their values in Excel, without formulas or other sheets: {count}',
+    'Změněné grafy si v Excelu ponechají jen hodnoty, bez vzorců a dalších listů: {count}',
   'Pictures without alt text: {list}': 'Obrázky bez alternativního textu: {list}',
   'Picture|missing alt text': 'Obrázek',
   '{count} more|missing alt text': 'a ještě {count}',

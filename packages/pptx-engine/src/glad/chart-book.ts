@@ -97,13 +97,14 @@ function putBack(opened: OpenedPptx, chart: string, old: ChartBook, sameData: bo
       .replace(`Id="${id}"`, (attr) => `${attr} TargetMode="External"`)
     archive.entries.set(rels, Buffer.from(linked, 'utf8'))
   } else {
-    // the chart this one is a copy of, or another on the same workbook, keeps it as it was
-    const shared = !!old.path && archive.entries.has(old.path)
-    if (shared && old.bytes) archive.entries.set(old.path!, old.bytes)
+    // still there: another chart's, which may have been given the name meanwhile
+    const taken = !!old.path && archive.entries.has(old.path)
+    // another chart on the same workbook keeps it as it was before this one's values went in
+    if (taken && made.path === old.path && old.bytes) archive.entries.set(old.path!, old.bytes)
     const bytes = next ? (next.bytes ?? old.bytes) : made.bytes
     const ext = next ? old.path!.split('.').pop()! : 'xlsx'
     let path = old.path!
-    if (!next || shared)
+    if (!next || taken)
       for (let n = 1; path === old.path || archive.entries.has(path); n++)
         path = `ppt/embeddings/Microsoft_Excel_Worksheet${n}.${ext}`
     if (bytes) archive.entries.set(path, bytes)

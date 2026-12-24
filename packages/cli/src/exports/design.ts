@@ -259,10 +259,11 @@ async function pptx({ input, ctx }: ExportCall): Promise<Produced> {
 interface PptxLosses {
   lost: { slide: number; kind: string }[]
   effects: string[]
+  workbooks: number
 }
 
 /** The PowerPoint export's notice as warnings, each loss named (pptx-mapping.md, Lossy on export). */
-export function pptxLossWarnings({ lost, effects }: PptxLosses) {
+export function pptxLossWarnings({ lost, effects, workbooks }: PptxLosses) {
   const warnings = []
   if (lost.length)
     warnings.push({
@@ -277,6 +278,12 @@ export function pptxLossWarnings({ lost, effects }: PptxLosses) {
       code: 'animations_changed',
       message: `PowerPoint plays these animation effects as others or leaves them out: ${effects.join(', ')}`,
       suggestion: 'export to HTML (--to html) or a video (--to mp4) to keep them as they are',
+    })
+  if (workbooks)
+    warnings.push({
+      code: 'chart_workbooks_replaced',
+      message: `${workbooks} chart(s) that came from a PowerPoint file have a new Excel workbook with only their values, without the formulas and other sheets of the old one`,
+      suggestion: 'to keep the workbooks, edit the PowerPoint file itself with slides apply',
     })
   return warnings
 }
@@ -559,6 +566,7 @@ function warnFonts(ctx: CommandContext, fonts: FontReport): void {
 /** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
 export const DESIGN_EXPORTS_WARNING_CODES = [
   'animations_changed',
+  'chart_workbooks_replaced',
   'elements_skipped',
   'fonts_in_picture',
   'fonts_not_embedded',

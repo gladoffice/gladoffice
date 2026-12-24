@@ -83,13 +83,21 @@ const chartsIn = (els: CanvasElement[]): ChartElement[] =>
   els.flatMap((el) =>
     el.type === 'chart' ? [el] : el.type === 'group' ? chartsIn(el.children) : [],
   )
+/** A new chart, which has a workbook of its values only; its title says that it is one */
+const newChart = (like: ChartElement): ChartElement => ({
+  ...structuredClone(like),
+  id: uid(),
+  extensions: undefined,
+  chart: { ...structuredClone(like.chart), title: `New ${uid()}` },
+})
 /** what `chartsOf` says when every chart has its own workbook */
 const expected = (doc: ArtboardDocument) =>
   doc.pages.map((page) =>
     chartsIn(page.elements)
       .map(({ chart }) => {
         const value = chart.series[0]!.values[0]
-        return [chart.title, value, value, chart.title, chart.title].join(' ')
+        const own = chart.title!.startsWith('New ') ? undefined : chart.title
+        return [chart.title, value, value, own, own].join(' ')
       })
       .sort(),
   )
@@ -169,6 +177,20 @@ const MOVES: Record<string, (doc: ArtboardDocument, pick: Pick) => void> = {
     page.elements.splice(page.elements.indexOf(el), 1)
     pages[1 - pages.indexOf(page)]!.elements.push(el)
   },
+  exchange({ pages }, pick) {
+    const [a, b] = pages.map((p) => pick(p.elements))
+    if (!a || !b) return
+    pages[0]!.elements.splice(pages[0]!.elements.indexOf(a), 1, b)
+    pages[1]!.elements.splice(pages[1]!.elements.indexOf(b), 1, a)
+  },
+  'move one, add a new one'({ pages }, pick) {
+    const page = pick(pages)!
+    const el = pick(page.elements.filter((e) => e.type === 'chart'))
+    const other = pages[1 - pages.indexOf(page)]!
+    if (!el || other.elements.length > 5) return
+    page.elements.splice(page.elements.indexOf(el), 1, newChart(el))
+    other.elements.push(el)
+  },
   value({ pages }, pick) {
     const el = pick(pages.flatMap((p: Page) => chartsIn(p.elements)))
     if (el) el.chart.series[0]!.values[0]! += 10
@@ -208,6 +230,44 @@ it('whatever is moved, grouped, copied or undone, each chart has its own workboo
     }
   }
 }, 120_000)
+
+it('a chart of a layout is no element, so its part and its workbook stay', async () => {
+  const zip = unzipSync(await deck())
+  const change = (path: string, edit: (text: string) => string) =>
+    (zip[path] = strToU8(edit(strFromU8(zip[path]!))))
+  const rels = 'ppt/slides/_rels/slide2.xml.rels'
+  const layout = /slideLayouts\/([^"]+)/.exec(strFromU8(zip[rels]!))![1]
+  // the second slide's chart becomes its layout's
+  let frame = ''
+  let rel = ''
+  change('ppt/slides/slide2.xml', (xml) => {
+    frame = /<p:graphicFrame>[\s\S]*<\/p:graphicFrame>/.exec(xml)![0]
+    return xml.replace(frame, '')
+  })
+  change(rels, (xml) => {
+    rel = /<Relationship [^>]*relationships\/chart"[^>]*>/.exec(xml)![0]
+    return xml.replace(rel, '')
+  })
+  const named = (xml: string) => xml.replace(/((?:r:id|Id)=")rId\d+/, '$1rIdChart')
+  change(`ppt/slideLayouts/${layout}`, (xml) =>
+    xml.replace('</p:spTree>', () => `${named(frame)}</p:spTree>`),
+  )
+  change(`ppt/slideLayouts/_rels/${layout}.rels`, (xml) =>
+    xml.replace('</Relationships>', () => `${named(rel)}</Relationships>`),
+  )
+  const { doc, base } = await open(zipSync(zip))
+  const shown = [...doc.pages, ...doc.masters!.map((m) => m.page)].flatMap((p) => p.elements)
+  expect(chartsIn(shown).map((el) => el.chart.title)).toEqual(['Alpha', 'Beta'])
+  MOVES.exchange!(doc, ([el]) => el)
+  MOVES['move one, add a new one']!(doc, ([el]) => el)
+  for (const el of chartsIn(doc.pages[1]!.elements)) el.chart.series[0]!.values[0]! += 10
+  const saved = unzipSync((await savePptxOnto(doc, base)).bytes)
+  const chart = /charts\/[^"]+/.exec(rel)![0]
+  const book = /embeddings\/[^"]+/.exec(
+    strFromU8(zip[`ppt/${chart.replace('/', '/_rels/')}.rels`]!),
+  )![0]
+  for (const path of [`ppt/${chart}`, `ppt/${book}`]) expect(saved[path]).toEqual(zip[path])
+})
 
 it('a chart pasted from another deck has a new workbook, and the save says so once', async () => {
   const other = await open(await deck())
