@@ -554,6 +554,10 @@ describe('markdown pipeline', () => {
     expect((await htmlToMarkdown('<h2>Sub</h2><p><strong>bold</strong></p>')).trim()).toBe(
       '## Sub\n\n**bold**',
     )
+    // a line break would end the heading in Markdown
+    expect((await htmlToMarkdown('<h2>1.3 <br>Outputs</h2><p>a<br>b</p>')).trim()).toBe(
+      '## 1.3 Outputs\n\na  \nb',
+    )
   })
 })
 

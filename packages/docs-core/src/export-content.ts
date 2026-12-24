@@ -154,7 +154,12 @@ export function exportContent(document: JSONContent, notes?: DocumentNotes, bloc
       hidden ||= hasHidden(node.attrs?.leftOut)
       const lines = keptLines(node).map(line).filter(showsText)
       const attrs = { kept: true, docxIndex: node.attrs?.docxIndex }
-      return (lines.length ? lines : [{ type: 'docParagraph' }]).map((each) => ({ ...each, attrs }))
+      // the paragraph's place in a list, which numbered-headings.ts counts once
+      const first = node.attrs?.strayList ? { ...attrs, strayList: node.attrs.strayList } : attrs
+      return (lines.length ? lines : [{ type: 'docParagraph' }]).map((each, i) => ({
+        ...each,
+        attrs: i ? attrs : first,
+      }))
     }
     if (!WRITTEN.has(node.type!)) {
       const words = node.attrs?.text ?? node.attrs?.base

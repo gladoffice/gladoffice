@@ -55,6 +55,12 @@ writes what the walk gives:
   its sample in `apps/docs/tests/export-kinds.test.ts`, which takes each through every export and
   fails on a control drawn without the mark.
 
+- **A heading numbered through its style** is a heading, not a list item, and the number Word
+  shows is the start of its text (`## 3.3 Title`), in Markdown, HTML and EPUB, as in the PDF
+  (`withNumberedHeadings` of `@gladoffice/docs-core/numbered-headings`, over the walk's content;
+  the page's exports take the number as drawn). Its number counts the list's other paragraphs too,
+  and the numbers of ordinary lists do not count it.
+
 What the walk leaves out and keeps:
 
 - **A paragraph whose mark is deleted** goes on in the next one, whose properties stay, over

@@ -191,6 +191,18 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
   (`packages/cli/tests/docx-dialog-ops.test.ts`):
   `docs apply findReplace takes whole words and regular expressions`.
 
+- Numbered headings (2026-12-24). A heading that has its number from its style is a list item
+  in the editor's document (`docListItem`), as Word numbers it like one. Whoever asks whether a
+  block is a heading, and of which level, asks `headingLevelOf` (`editor/headings.ts`), which
+  knows the styles; no other code compares node types for it. So such a block is a heading in
+  the assistant's reads (`<h2>`, without its number, which comes from the style), in targets
+  (`nodeType: 'docHeading'` and `headingLevel` match it, `docListItem` does not; `withBlockIndexes`
+  resolves both), in `insertToc`, in `docs read` (`type: "heading"` with `level`, and `list`
+  besides) and in `docs check`. List ops leave it alone, as every heading, and a rewrite of the
+  block keeps its node, style and number. On the page it has `role="heading"` and `aria-level`,
+  by which a table of contents finds its page, and the PDF its bookmarks.
+  Acceptance: `apps/docs/tests/numbered-headings.test.ts` and
+  `packages/cli/tests/docx-numbered-headings.test.ts`.
 - Lists (apply_ops, 2026-12-01; see List numbering below). Levels are 0-based (0 = the
   top level), as `docs read` shows `list.level`:
   - `setListLevel {target, level}`: Home › Change List Level and Tab / Shift+Tab on list

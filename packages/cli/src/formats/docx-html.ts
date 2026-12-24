@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 // The Word document as HTML and Markdown for export and preview, and filling it from HTML (docx.ts).
 import { exportContent, type ExportNote } from '@gladoffice/docs-core/export-content'
+import { withNumberedHeadings } from '@gladoffice/docs-core/numbered-headings'
 import type { PmNode } from '@gladoffice/docs-core/editor/convert'
 import type { FormulaDisplay } from '@gladoffice/docx-engine'
 import { CliError, EXIT, type Warning } from '../result'
@@ -32,11 +33,14 @@ export function documentHtml(
   /** pictures as data: URLs (an HTML file); otherwise they are counted in skipped.images */
   opts: { images?: boolean } = {},
 ): ExportHtml {
-  const { document, notes, hidden } = exportContent(
+  const exported = exportContent(
     doc.editor.getJSON(),
     { footnote: doc.side.footnotes, endnote: doc.side.endnotes },
     doc.parsed.blocks,
   )
+  const { notes, hidden } = exported
+  const { numbering: defs, styles } = doc.parsed
+  const document = withNumberedHeadings(exported.document, { defs, styles })
   if (hidden) warnHiddenText(warn)
   const skipped = { images: 0, fields: 0 }
   let formulasAsText = 0

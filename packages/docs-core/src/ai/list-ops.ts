@@ -6,6 +6,7 @@ import {
 } from '@gladoffice/docx-engine'
 import type { Op, OpResult, RunEnv } from './ops'
 import type { MoreOpRun } from './more-op-catalog'
+import { headingLevelIn } from './heading-style'
 import { validateShape } from './ops/validate'
 import {
   changedAttrs,
@@ -247,7 +248,11 @@ function runDefineList(op: Op, env: RunEnv): OpResult {
   const matched = matchTarget(tr.doc, targetOf(op), sel)
   const protectedCount = matched.filter((b) => b.node.type.name === 'docProtected').length
   // headings keep their role, as setList leaves them
-  const blocks = matched.filter((b) => ['docParagraph', 'docListItem'].includes(b.node.type.name))
+  const blocks = matched.filter(
+    (b) =>
+      ['docParagraph', 'docListItem'].includes(b.node.type.name) &&
+      !headingLevelIn(env.editor, b.node),
+  )
   if (blocks.length === 0) return result(op, matched.length, 0, protectedCount)
   const levels = definedLevels(op.levels as Array<Record<string, unknown>>)
   const numId = lists.create(levels)

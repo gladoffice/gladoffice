@@ -15,6 +15,7 @@ import type {
   StyleDisplay,
   TabStop,
 } from '@gladoffice/docx-engine'
+import { headingLevelOf } from '../headings'
 import { computeListMarkerInfos, markerTabAdvance, type ListItemRef } from '../numbering'
 import { symbolFontCovers } from '../../font-check'
 import { darkPageColor } from '../dark-page'
@@ -367,6 +368,13 @@ export const ListNumberingExtension = Extension.create<object, ListNumberingStor
         const kind = (node.attrs.rowRevision ?? node.attrs.cellRevision)?.kind
         if (kind && kind === hides) return false
         if (node.type.name === 'docListItem') {
+          const level = headingLevelOf('docListItem', node.attrs, storage.styles)
+          // a numbered heading is drawn as a list item; screen readers, contents page numbers,
+          // PDF bookmarks and the HTML export know it by this (shownHeadingLevel)
+          if (level) {
+            const attrs = { role: 'heading', 'aria-level': String(Math.min(level, 6)) }
+            decos.push(Decoration.node(pos, pos + node.nodeSize, attrs))
+          }
           // Original shows the document as if every change were rejected: a deleted or
           // moved-away item is back in the sequence, an inserted or moved-here one is gone
           // (an empty data-marker also keeps the CSS counter fallback off it)

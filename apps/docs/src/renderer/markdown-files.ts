@@ -5,6 +5,10 @@ import {
   type DocumentNotes,
   type ExportNote,
 } from '@gladoffice/docs-core/export-content'
+import {
+  withNumberedHeadings,
+  type HeadingNumbering,
+} from '@gladoffice/docs-core/numbered-headings'
 import type { JSONContent } from '@tiptap/core'
 import {
   decodeText,
@@ -501,6 +505,8 @@ interface MarkdownExportOptions {
   lossy?: boolean
   /** the document's styles, to recognize Word's built-ins under localized ids */
   styles?: StyleMap
+  /** the document's lists, for the numbers of its headings */
+  numbering?: HeadingNumbering
   /** the document's notes, whose marks notesMarkdown or notesInHtml writes; without them a mark
    * has no Markdown form */
   notes?: DocumentNotes
@@ -722,7 +728,12 @@ export async function exportMarkdownFile(
   if (hidden) diagnostics.push(diagnostic('unsupported-mark', 'doc'))
   if (!options.lossy && document.attrs?.markdownId !== source.id)
     return failed([diagnostic('missing-metadata', '')])
-  const root = markdownTree(document, diagnostics, options)
+  const { numbering } = options
+  const root = markdownTree(
+    numbering ? withNumberedHeadings(document, numbering) : document,
+    diagnostics,
+    options,
+  )
   if (options.lossy) {
     const seen = new Set<string>()
     const findings = diagnostics.filter((item) => {

@@ -6,6 +6,7 @@ import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
 import { readImageBytes } from '../web/image-bytes'
 import { builtInStyleId, type StyleMap } from './style-gallery'
 import { escapeMarkup } from '@gladoffice/platform/escape'
+import { shownHeadingLevel } from '@gladoffice/docs-core/editor/headings'
 import { notesHtml, type ExportNote } from '@gladoffice/docs-core/export-content'
 import { hasWords, isWritten, type LeftOut } from './page-words'
 
@@ -591,7 +592,8 @@ function serializeNode(node: Node, parentCs: CSSStyleDeclaration, out: string[],
     return
   }
   const semantic = styleElement(el)
-  const tag = semantic?.tag ?? emitTag(el, cs)
+  const level = shownHeadingLevel(el)
+  const tag = level ? `h${level}` : (semantic?.tag ?? emitTag(el, cs))
   const positioned = cs.position === 'absolute' || cs.position === 'fixed'
   let decls = styleDecls(cs, {
     parent: parentCs,
@@ -697,5 +699,7 @@ function pseudo(
   })
   const decls = walk.book ? bookDecls(own, elCs) : own
   const style = decls.length ? ` style="${escapeMarkup(decls.join(';'))}"` : ''
-  return `<span${style}>${escapeMarkup(text)}</span>`
+  // only the look sets a heading's number apart from its words, which a book's contents lack
+  const gap = shownHeadingLevel(el) && !/\s$/.test(text) ? ' ' : ''
+  return `<span${style}>${escapeMarkup(text)}${gap}</span>`
 }

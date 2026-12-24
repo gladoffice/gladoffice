@@ -56,7 +56,7 @@ import {
   runInsertToc,
 } from './ops/runners'
 import { frozenSelectionRange, summarize, receipt, changedBlocksLine, failure } from './ops/report'
-import { idTargetError, withIdIndexes, type ParaIdLookup } from './block-ids'
+import { idTargetError, withBlockIndexes, type ParaIdLookup } from './block-ids'
 export { MIN_FONT_SIZE_PT, MAX_FONT_SIZE_PT } from './ops/validate'
 export type { TopBlock } from './ops/targets'
 
@@ -639,8 +639,10 @@ export function deletedBlockCount(editor: Editor, given: unknown, paraIdOf?: Par
   for (const raw of ops) {
     if (!raw || typeof raw !== 'object' || (raw as Op).op !== 'deleteBlocks') continue
     try {
-      const op = withIdIndexes(raw as Op, editor.state.doc, paraIdOf)
-      for (const block of matchTarget(editor.state.doc, targetOf(op), { from, to }))
+      const { doc } = editor.state
+      const styles = editor.storage.listNumbering?.styles
+      const op = withBlockIndexes(raw as Op, doc, paraIdOf, styles)
+      for (const block of matchTarget(doc, targetOf(op), { from, to }))
         if (!isTrackedDeleted(block.node)) deleted.add(block.index)
     } catch {
       /* executeOps reports the op */
@@ -701,6 +703,7 @@ export function executeOps(editor: Editor, given: unknown, ctx: OpContext = {}):
 
   const tr = editor.state.tr
   const schema = editor.schema
+  const styles = editor.storage.listNumbering?.styles
   const selection = frozenSelectionRange(editor, ctx.selection) ?? editor.state.selection
   const cells = ctx.selection ? ctx.selection.cells : editor.state.selection.ranges.length > 1
   const results: OpResult[] = []
@@ -716,7 +719,7 @@ export function executeOps(editor: Editor, given: unknown, ctx: OpContext = {}):
       }
       const before = tr.doc
       const done = tr.steps.length
-      const resolved = withIdIndexes(op, tr.doc, ctx.paraIdOf)
+      const resolved = withBlockIndexes(op, tr.doc, ctx.paraIdOf, styles)
       const result = def.apply(resolved, { tr, schema, sel, ctx, editor })
       results.push(result)
       if (tr.steps.length > done)
@@ -724,7 +727,7 @@ export function executeOps(editor: Editor, given: unknown, ctx: OpContext = {}):
       if (result.report && ctx.source !== 'ui')
         reports.push(`op #${ops.indexOf(op)} ${op.op}: ${result.report}`)
       else if (op.target !== undefined && ctx.source !== 'ui') {
-        const line = changedBlocksLine(before, tr.doc)
+        const line = changedBlocksLine(before, tr.doc, styles)
         if (line) reports.push(`op #${ops.indexOf(op)} ${op.op} changed blocks ${line}`)
       }
     }

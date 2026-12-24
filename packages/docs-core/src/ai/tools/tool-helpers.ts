@@ -4,6 +4,7 @@ import type { Editor } from '@tiptap/core'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import type { AgentToolCall } from '../../shared/ipc'
 import { t } from '../../i18n/locale'
+import { headingLevelIn } from '../heading-style'
 import type { SelectionScope } from '../protocol'
 import { isBlankDocument } from '../protocol/context'
 import type { WritePosition } from '../doc-writer'
@@ -116,15 +117,16 @@ const INDEX_WRITE_SUMMARIES: Record<string, () => string> = {
  * heading they sit under, never block indexes.
  */
 export function placeSummary(
-  doc: ProseMirrorNode,
+  editor: Editor,
   index: number,
   count: number,
   key: 'aiSumReadParagraphs' | 'aiSumInsertedParagraphs' | 'aiSumReplacedParagraphs',
 ): string {
+  const { doc } = editor.state
   let heading = ''
   for (let i = Math.min(index, doc.childCount - 1); i >= 0 && !heading; i--) {
     const node = doc.child(i)
-    if (node.type.name === 'docHeading') heading = node.textContent.trim()
+    if (headingLevelIn(editor, node)) heading = node.textContent.trim()
   }
   if (!heading) return t(key, { count })
   const short = heading.length > 40 ? `${heading.slice(0, 39)}…` : heading

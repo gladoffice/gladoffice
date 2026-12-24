@@ -3,6 +3,7 @@
 import type { Editor } from '@tiptap/core'
 import type { CommentInfo } from '@gladoffice/docx-engine'
 import type { RevisionRange } from '../../editor/revisions'
+import { headingLevelOf } from '../../editor/headings'
 import { countWords } from '../../word-count'
 import { isTrackedDeleted, liveText } from '../doc-utils'
 import { runPicturesIn } from '../../editor/run-picture'
@@ -80,6 +81,7 @@ export function buildDocumentContext(
   let index = 0
   let fullText = ''
   let hasPendingDeletions = false
+  const styles = editor.storage.listNumbering?.styles
   editor.state.doc.forEach((node) => {
     let type: string
     let preview: string
@@ -108,8 +110,9 @@ export function buildDocumentContext(
         preview = `(${pictures} picture(s) in the text: pictureIndex 0-${pictures - 1}) ${preview}`
       if (!deleted) fullText += live
       if (deleted || live !== node.textContent) hasPendingDeletions = true
-      if (node.type.name === 'docHeading') {
-        type = `h${Math.min(Math.max(Number(node.attrs.level) || 1, 1), 6)}`
+      const level = headingLevelOf(node.type.name, node.attrs, styles)
+      if (level) {
+        type = `h${Math.min(Math.max(level, 1), 6)}`
         isHeading = true
       } else if (node.type.name === 'docListItem') {
         type = 'li'

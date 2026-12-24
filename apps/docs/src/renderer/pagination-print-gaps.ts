@@ -28,6 +28,7 @@ import {
   type PageSlice,
 } from '@gladoffice/docs-core/pagination'
 import { GAP_BAND, type PageGapSpec } from '@gladoffice/docs-core/editor/pagination-gaps'
+import { shownHeadingLevel } from '@gladoffice/docs-core/editor/headings'
 import { pageMargins } from '@gladoffice/docs-core/page-margins'
 import { revisionDisplayState } from '@gladoffice/docs-core/editor/revision-view'
 import {
@@ -907,8 +908,8 @@ export function tocEntryTops(
   // table of contents (entries in adjacent document blocks; page gaps are not blocks)
   // starts again from the first heading, and an entry only takes a heading of its level
   // (doc-toc-l4 stands for 4 and deeper), as a TOC limited to some levels lists them
-  const headings = blocks.filter((b) => b.el?.matches('h1,h2,h3,h4,h5,h6'))
-  const levelOf = (b: BlockBox) => Math.min(Number(b.el!.tagName[1]), 4)
+  const headings = blocks.filter((b) => b.el && shownHeadingLevel(b.el))
+  const levelOf = (b: BlockBox) => Math.min(shownHeadingLevel(b.el!), 4)
   let nextHeading = 0
   let prevBlock = -1
   return tocLines.map((el) => {

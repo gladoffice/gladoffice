@@ -208,6 +208,13 @@ describe('buildStandaloneHtml', () => {
     expect(buildStandaloneHtml(root, { title: 'T' })).toMatch(/Page <span[^>]*>12<\/span><\/p>/)
   })
 
+  it('a numbered heading, drawn as a list item, is a heading element', () => {
+    const root = mount(
+      '<div class="doc-li" data-marker="1" role="heading" aria-level="1">Intro</div><div class="doc-li" data-marker="1.">Item</div>',
+    )
+    expect(buildBookHtml(root, {})).toMatch(/^<h1[^>]*>Intro<\/h1><div[^>]*>Item<\/div>$/)
+  })
+
   it('a book keeps relative sizes and leaves face, line height and width to the reader', () => {
     const root = mount(
       '<h1 style="margin:0;font-size:30px;font-family:Arial;line-height:2;color:red;width:300px">Head</h1>' +

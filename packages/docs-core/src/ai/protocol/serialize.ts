@@ -3,6 +3,7 @@
 import type { Editor } from '@tiptap/core'
 import { effectiveCellFill, type Run, type TableModel } from '@gladoffice/docx-engine'
 import { pmTableToModel, type PmMark, type PmNode } from '../../editor/convert'
+import { headingLevelOf } from '../../editor/headings'
 import { safeLinkHref } from '../../editor/link-actions'
 import { blockRangePositions, isTrackedDeleted } from '../doc-utils'
 import { clip } from './context'
@@ -224,7 +225,13 @@ export function serializeRangeToHtml(
     const to = Math.min(sel.to, start + pmNode.content.size) - start
     return from < to ? { from, to } : undefined
   }
-  return serializeBlocks((json.content ?? []).slice(startIndex, endIndex + 1), inlineSel, (i) =>
+  // a numbered heading as the heading it is, without its number: that comes from its style
+  const styles = editor.storage.listNumbering?.styles
+  const blocks = (json.content ?? []).slice(startIndex, endIndex + 1).map((node) => {
+    const level = headingLevelOf(node.type, node.attrs, styles)
+    return level ? { ...node, type: 'docHeading', attrs: { ...node.attrs, level } } : node
+  })
+  return serializeBlocks(blocks, inlineSel, (i) =>
     isTrackedDeleted(editor.state.doc.child(startIndex + i)),
   )
 }

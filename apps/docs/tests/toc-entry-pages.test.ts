@@ -46,6 +46,16 @@ describe('TOC entry pages', () => {
     expect(tocEntryTops(lines, parsed as never, blocks)).toEqual([10, 900, 1900, undefined, 2500])
   })
 
+  it('a numbered heading, drawn as a list item, is a heading of its level', () => {
+    const { lines, blocks } = doc(
+      line('Costs', { level: 2 }) +
+        '<div class="doc-li" data-marker="1" role="heading" aria-level="1" data-top="900">Costs</div>' +
+        '<div class="doc-li" data-marker="1." data-top="1200">Costs</div>' +
+        '<div class="doc-li" data-marker="1.1" role="heading" aria-level="2" data-top="1900">Costs</div>',
+    )
+    expect(tocEntryTops(lines, [] as never, blocks)).toEqual([1900])
+  })
+
   it('an anchored entry moves the heading match past its heading', () => {
     const { lines, blocks } = doc(
       line('Costs', { anchor: '_Toc1' }) +

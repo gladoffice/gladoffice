@@ -13,6 +13,7 @@
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import { inlineToRuns, pmTableToModel, type PmMark, type PmNode } from '../editor/convert'
 import { inlineMathLatex } from '../editor/equation'
+import { headingLevelOf, type HeadingStyles } from '../editor/headings'
 import { REVISION_ATTRS, REVISION_MARKS } from './held-marks'
 
 const hasDelMark = (node: ProseMirrorNode) => node.marks.some((m) => m.type.name === 'del')
@@ -96,10 +97,15 @@ function dominantTextStyle(node: ProseMirrorNode): Record<string, unknown> | nul
 }
 
 /** a replaced block can lend its formatting to a new block of the same role */
-export function sameBlockRole(old: ProseMirrorNode, next: PmNode): boolean {
-  if (old.type.name !== next.type) return false
-  if (next.type === 'docHeading') return Number(old.attrs.level) === Number(next.attrs?.level)
-  return true
+export function sameBlockRole(
+  old: ProseMirrorNode,
+  next: PmNode,
+  styles: HeadingStyles | undefined,
+): boolean {
+  const level = headingLevelOf(old.type.name, old.attrs, styles)
+  if (level || next.type === 'docHeading')
+    return level === headingLevelOf(next.type, next.attrs, styles)
+  return old.type.name === next.type
 }
 
 /**
@@ -135,6 +141,13 @@ export function inheritFrom(
     attrs.numId = old.attrs.numId
   }
   attrs.aiChanged = true
+  // a heading that has its level and number from its style stays the list item it is
+  const styled = next.type === 'docHeading' && old.type.name !== 'docHeading'
+  if (styled) {
+    const { styleId, kind, numId, ilvl } = old.attrs
+    delete attrs.level
+    Object.assign(attrs, { styleId, ...(kind ? { kind, numId, ilvl } : {}) })
+  }
 
   const inherited = dominantTextStyle(old)
   const content = next.content?.map((child) => {
@@ -152,7 +165,8 @@ export function inheritFrom(
       ],
     }
   })
-  return { ...next, attrs, ...(content ? { content } : {}) }
+  const type = styled ? old.type.name : next.type
+  return { ...next, type, attrs, ...(content ? { content } : {}) }
 }
 
 /** The equations of a paragraph that a rewrite can keep. */

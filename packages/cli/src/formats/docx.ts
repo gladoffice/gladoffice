@@ -30,6 +30,7 @@ import {
 } from '@gladoffice/docs-core/editor/pending-numbering'
 import { ensureDom } from '../dom'
 import { CliError, EXIT } from '../result'
+import { headingLevelOf } from '@gladoffice/docs-core/editor/headings'
 import { heldMarks } from '@gladoffice/docs-core/ai/held-marks'
 import { PARAGRAPH_MARKUP_KEPT } from '@gladoffice/docs-core/editor/convert/field-refusal'
 import { applySectionEdits, hfState } from './docx-sections'
@@ -513,11 +514,12 @@ export function describeDocument(
     const node = root.child(i)
     const { text, truncated } = clipText(readableText(node, xmlOf), maxChars)
     const holds = heldMarks([node])
+    const level = headingLevelOf(node.type.name, node.attrs, doc.parsed.styles)
     out.push({
       index: i,
       ...(ids[i] ? { id: ids[i] } : {}),
-      type: node.type.name.replace(/^doc/, '').toLowerCase(),
-      ...(typeof node.attrs.level === 'number' ? { level: node.attrs.level } : {}),
+      type: level ? 'heading' : node.type.name.replace(/^doc/, '').toLowerCase(),
+      ...(level ? { level } : {}),
       ...(node.type.name === 'docListItem'
         ? {
             list: {

@@ -3,6 +3,7 @@
 import type { Editor } from '@tiptap/core'
 import type { Node as PmDocNode } from '@tiptap/pm/model'
 import { t } from '../../i18n/locale'
+import { headingLevelOf, type HeadingStyles } from '../../editor/headings'
 import { blockRangePositions } from '../doc-utils'
 import type { OpContext, OpResult, ExecuteOutcome, SelRange } from '../ops'
 import { blockText } from './targets'
@@ -142,10 +143,11 @@ const REPORT_BLOCKS = 12
 const REPORT_TEXT_CHARS = 30
 
 /** a top-level block for the model: its kind and the start of its text */
-function describeBlock(node: PmDocNode): string {
+function describeBlock(node: PmDocNode, styles?: HeadingStyles): string {
   const name = node.type.name
+  const level = headingLevelOf(name, node.attrs, styles)
   let kind: string
-  if (name === 'docHeading') kind = `heading ${Number(node.attrs.level) || 1}`
+  if (level) kind = `heading ${level}`
   else if (name === 'docListItem') kind = 'list item'
   else if (name === 'docTable') kind = 'table'
   else if (name === 'docProtected')
@@ -165,13 +167,17 @@ function describeBlock(node: PmDocNode): string {
  * Edits by block index): so a miscounted blockIndexes list shows. Empty when nothing
  * changed or the op added or removed blocks (indexes no longer line up).
  */
-export function changedBlocksLine(before: PmDocNode, after: PmDocNode): string {
+export function changedBlocksLine(
+  before: PmDocNode,
+  after: PmDocNode,
+  styles?: HeadingStyles,
+): string {
   if (before === after || before.childCount !== after.childCount) return ''
   const changed: string[] = []
   let more = 0
   after.forEach((node, _offset, index) => {
     if (node.eq(before.child(index))) return
-    if (changed.length < REPORT_BLOCKS) changed.push(`${index} (${describeBlock(node)})`)
+    if (changed.length < REPORT_BLOCKS) changed.push(`${index} (${describeBlock(node, styles)})`)
     else more++
   })
   return changed.join(', ') + (more > 0 ? ` and ${more} more` : '')
