@@ -60,8 +60,8 @@ it('every editor key and clipboard handler on window or document skips a modal d
 const NAMED =
   /(?:\b(?:window|document|win)\.addEventListener\(\s*['"](?:keydown|keyup|paste|copy|cut)['"],\s*|<svelte:(?:window|document)[^>]*\bon(?:keydown|keyup|paste|copy|cut)=\{)([A-Za-z_$][\w$]*)\s*[,)}]/g
 
-/** a handler's text: its definition, up to the next one at its indentation, here or in the module it comes from */
-function handlerText(file: string, name: string): string | undefined {
+/** a handler's text and file: its definition, up to the next one at its indentation, here or in the module it comes from */
+function handlerText(file: string, name: string): { text: string; file: string } | undefined {
   const text = readFileSync(file, 'utf8')
   const def = new RegExp(
     `^([ \\t]*)(?:export\\s+)?(?:async\\s+)?(?:function\\s+${name}\\b|(?:const|let)\\s+${name}\\s*=)`,
@@ -73,17 +73,21 @@ function handlerText(file: string, name: string): string | undefined {
       `^${def[1]}(?:export\\s+)?(?:async\\s+)?(?:function|const|let)\\b|^</script>`,
       'm',
     ).exec(rest)
-    return rest.slice(0, next?.index)
+    return { text: rest.slice(0, next?.index), file }
   }
-  const from = new RegExp(
-    `import\\s*\\{[^}]*\\b${name}\\b[^}]*\\}\\s*from\\s*['"](\\.[^'"]+)['"]`,
-  ).exec(text)?.[1]
+  // `name` or `other as name`, from a module of the editor or of @gladoffice/ui
+  const [, other, from] =
+    new RegExp(
+      `import\\s*\\{[^}]*?(?:\\b(\\w+)\\s+as\\s+)?\\b${name}\\b[^}]*\\}\\s*from\\s*['"]((?:\\.|@gladoffice/ui/)[^'"]+)['"]`,
+    ).exec(text) ?? []
   if (!from) return undefined
-  const base = join(dirname(file), from)
+  const base = from.startsWith('.')
+    ? join(dirname(file), from)
+    : join(src, '../../ui/src', from.slice('@gladoffice/ui/'.length))
   const target = [base, `${base}.ts`, `${base}/index.ts`].find(
     (path) => /\.(ts|svelte)$/.test(path) && existsSync(path),
   )
-  return target && handlerText(target, name)
+  return target && handlerText(target, other ?? name)
 }
 
 /** `file: handler` → why it needs no guard */
@@ -93,13 +97,13 @@ const EXEMPT_HANDLERS: Record<string, string> = {
   'components/shortcuts.ts: onKeyUp': 'an arrow let go ends the nudge',
 }
 
-/** the handler checks inModal, itself or in a function of its file it calls */
+/** the handler checks inModal, itself or in a function it calls (one its module imports too) */
 function guarded(file: string, name: string): boolean {
   const own = handlerText(file, name)
   if (!own) return false
-  if (own.includes('inModal(')) return true
-  return [...own.matchAll(/\b([A-Za-z_$][\w$]*)\(/g)].some(
-    ([, called]) => called !== name && !!handlerText(file, called!)?.includes('inModal('),
+  if (own.text.includes('inModal(')) return true
+  return [...own.text.matchAll(/\b([A-Za-z_$][\w$]*)\(/g)].some(
+    ([, called]) => called !== name && !!handlerText(own.file, called!)?.text.includes('inModal('),
   )
 }
 
