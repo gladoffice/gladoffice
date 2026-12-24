@@ -54,7 +54,7 @@ describe("the SmartArt ops on another application's diagram", () => {
     expect(opened.archive.readText(LAYOUT)).toBe(layoutPart)
     const changed = run(opened, { op: 'setSmartArtLayout', layout: 'cycle' })
     expect(changed.applied).toBe(true)
-    expect(opened.archive.readText(LAYOUT)).toContain('urn:genoffice/officeart/layout/basicCycle')
+    expect(opened.archive.readText(LAYOUT)).toContain('urn:gladoffice/officeart/layout/basicCycle')
   })
 
   it('any other layout takes text and a conversion, and says so for the rest', async () => {
