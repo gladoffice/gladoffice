@@ -164,6 +164,24 @@ the batch sees the new names.
 - `two filled copies of one form keep their own values, choices and calculations`
 - `pdf apply gives the fields of inserted and replacing pages their own names at once`
 
+## Page labels
+
+A label (iii, A-1) belongs to its page: it stays when other pages are deleted, added, replaced or
+moved (2026-12-24). PDFium leaves `/PageLabels` as it is, so `keepLabels` (`page-labels.ts`)
+remembers what readers call each page before the first change, and the save writes a new tree for
+the pages' present order. The app, the assistant, the command line and Create all go through it.
+
+- Pages from another PDF bring their labels. A page of a file without labels brings the number it
+  had there, which is what readers show for it; a copied page has the label of its original. An empty page
+  has no label. Adobe's PDF Library merges the label trees of both files on insert; what
+  Acrobat itself writes for an empty page or a file without labels has not been compared.
+- Where no file has labels, none are written.
+- Pages whose numbers follow each other share a range; Roman numerals and letters are written out
+  as text, so they look the same but no longer count on by themselves.
+- A signed document only grows by a revision, and its labels stay as they were.
+
+- `page labels` (`apps/pdf/tests/engine/page-labels.test.ts`)
+
 ## Dialog and operation lifetime
 
 - `PDF paper dialog submits every preset in portrait or landscape`

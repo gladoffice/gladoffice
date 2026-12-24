@@ -18,6 +18,7 @@ import {
 } from '../pdfdoc/compact';
 import { closeXrefGaps, linkInfo } from './xref';
 import { fromLatin1, toLatin1 } from '../text/pdfdoc/bytes';
+import { labelNames, withLabels, type PageLabels } from '../pdfdoc/page-labels';
 import { stringEncryptor } from '../pdfdoc/stringSecurity';
 import { withoutDeleted, type Scrub } from '../pdfdoc/scrub';
 import { withCopiedFields } from '../pdfdoc/form-copy';
@@ -74,6 +75,8 @@ export class PdfDocument {
   readonly undrawnText = new Map<number, UndrawnText>();
   /** Completes the bookmarks in each full save, once one was added, moved or deleted (bookmarks.ts). */
   finishOutline?: (bytes: Uint8Array) => Uint8Array;
+  /** Set by the first change of the pages, so that each full save labels them (page-labels.ts). */
+  pageLabels?: PageLabels;
   /** The dictionary a moved bookmark had, by PDFium's handle of the new one. */
   readonly movedBookmarks = new Map<number, Value>();
   private disposed = false;
@@ -297,6 +300,8 @@ export class PdfDocument {
     // a rewrite would break the signatures an incremental save keeps
     if (incremental) return bytes;
     if (this.finishOutline) bytes = this.finishOutline(bytes);
+    if (this.pageLabels?.used && !copying)
+      bytes = withLabels(bytes, labelNames(this), [...this.passwords]);
     if (this.copiedFields.size) bytes = separateCopiedFields(bytes, this.copiedFields);
     // before added fields take their names, so a replaced page's names are free
     const added = this.sources.flatMap(({ pages }) => pages.map(([, copy]) => copy));
