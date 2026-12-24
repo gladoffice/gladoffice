@@ -676,9 +676,9 @@ from other files is the Add files dialog.
 
 **Dialogs that change or export the document** close once the work is done. When it fails (the
 error dialog says why), is refused because another operation runs, or its save is cancelled, the
-dialog stays open with what the user entered, so a mistyped owner password or range is one
-correction away. Closed while the work runs, it ends without closing a dialog opened since
-(`whileMounted`, `@gladoffice/ui/while-mounted`); Watermark, Header & footer and Page numbers
+dialog stays open with what the user entered, so a mistyped owner password (which the error
+dialog names as the reason) or range is one correction away. Closed while the work runs, it
+ends without closing a dialog opened since (`whileMounted`, `@gladoffice/ui/while-mounted`); Watermark, Header & footer and Page numbers
 abort their work instead (`decorationOperation`), and Create ID then opens no Sign dialog either.
 Insert, Delete, Replace, Rotate and Reverse are off in a PDF whose permissions allow neither changing
 it nor assembling its pages (that permission is for exactly these: turning, adding, deleting and
