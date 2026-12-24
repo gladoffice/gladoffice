@@ -238,7 +238,7 @@ export {
   remapDeckColors,
   type ThemeSpec,
 } from './theme-apply'
-export { escapeXmlText, escapeXmlAttr } from './xml-utils'
+export { decodeNumericCharRefs, escapeXmlText, escapeXmlAttr } from './xml-utils'
 export {
   custGeomXml,
   parseCustGeom,
@@ -2333,8 +2333,8 @@ export function insertSlideWithLayout(
 }
 
 /**
- * Remove the links to a deleted slide from the slides, notes, layouts and masters that had
- * them (GladOffice): a relationship to a part that is gone makes PowerPoint repair the file.
+ * Remove the links to a deleted slide from the slides, notes, layouts, masters and SmartArt
+ * that had them, and its place in the outline view (GladOffice): a relationship to a part that is gone makes PowerPoint repair the file.
  * The text, shape or picture that was the link stays; a slide zoom becomes its picture.
  */
 function removeLinksToSlide(opened: OpenedPptx, path: string, sldId: string): void {
@@ -2349,7 +2349,12 @@ function removeLinksToSlide(opened: OpenedPptx, path: string, sldId: string): vo
     'g',
   )
   for (const part of [...archive.entries.keys()]) {
-    if (!/^ppt\/(?:slides|notesSlides|slideLayouts|slideMasters)\/[^/]+\.xml$/.test(part)) continue
+    if (
+      !/^ppt\/(?:(?:slides|notesSlides|slideLayouts|slideMasters|diagrams)\/[^/]+|viewProps)\.xml$/.test(
+        part,
+      )
+    )
+      continue
     if (!archive.readText(relsPathFor(part))?.includes(name)) continue
     const rels = new Set(
       [...archive.readRels(part).values()]
@@ -2364,6 +2369,9 @@ function removeLinksToSlide(opened: OpenedPptx, path: string, sldId: string): vo
       .replace(zoom, (_all, picture: string) => picture)
       .replace(link, (tag, _name, attrs: string) =>
         rels.has(/\sr:id=["']([^"']*)/.exec(attrs)?.[1] ?? '') ? '' : tag,
+      )
+      .replace(/<p:sld\s[^>]*?\br:id=["']([^"']*)["'][^>]*\/>/g, (tag, id: string) =>
+        rels.has(id) ? '' : tag,
       )
     archive.entries.set(part, Buffer.from(xml, 'utf8'))
     for (const id of rels) removeRelationshipAndCollectOwnedTarget(archive, part, id)

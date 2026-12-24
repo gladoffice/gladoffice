@@ -56,6 +56,7 @@ import {
   type PptxBase,
   arrangeSlides,
   fromLayout,
+  linkedTo,
   mastersFit,
   placeAbove,
   placeholderSlots,
@@ -107,10 +108,15 @@ export async function savePptxOnto(
     writeSlideSize(opened, emu(doc.width), emu(doc.height))
   const before = new Map(base.snapshot.pages.map((p) => [p.id, p]))
   const source: PptxSource = { pages: {} }
+  // The original has no link to a page it has not got: one that is there now (its deletion
+  // undone after a save) makes the element differ, one that is in neither does not.
+  const inOriginal = new Set(before.keys())
+  const known = new Set([...inOriginal, ...doc.pages.map((p) => p.id)])
 
-  for (const [index, page] of doc.pages.entries()) {
+  for (const [index, raw] of doc.pages.entries()) {
+    const page = linkedTo(raw, known)
     const from = base.source.pages[page.id] ?? copies.get(page.id)?.from
-    const old = before.get(page.id) ?? copies.get(page.id)?.old
+    const old = linkedTo(before.get(page.id) ?? copies.get(page.id)?.old, inOriginal)
     const map: PptxSource['pages'][string]['elements'] = {}
     const entry: PptxSource['pages'][string] = {
       slide: opened.deck.slides[index]!.path,

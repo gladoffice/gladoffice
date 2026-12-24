@@ -2,7 +2,7 @@
 // Saving onto the original package (docs/spec/pptx-mapping.md, Saving onto the original).
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { unzipSync, strFromU8 } from 'fflate'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import {
   createDocument,
@@ -21,6 +21,7 @@ import {
   type TextElement as PptxShape,
 } from '@gladoffice/pptx-engine'
 import { resizePageContent } from '@gladoffice/artboard/utils/resize'
+import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { exportLosses, exportPptx, importPptx, savePptxOnto, type PptxBase } from '../src/index'
 
 const repo = resolve(import.meta.dirname, '../../..')
@@ -247,6 +248,60 @@ describe('saving onto the original pptx', () => {
     const xml = archive.readText('ppt/slides/slide2.xml')!
     expect(xml.match(/<a:hlinkClick\b/g)).toHaveLength(5)
     expect(saved.notice).toEqual([])
+  })
+
+  it('a slide deleted, saved and brought back has the links to it again', async () => {
+    const { doc, base } = await open(read('fixtures/slides/10-notes-sections-links.pptx'))
+    const full = structuredClone(doc)
+    doc.pages.splice(4, 1)
+    const first = await savePptxOnto(doc, base)
+    const links = async (bytes: Uint8Array) =>
+      (await slideXml(bytes))[1]!.match(/hlinksldjump/g)?.length
+    expect(await links(first.bytes)).toBe(4)
+    // saved again without it, nothing is written again for the links that lead nowhere
+    const same = await savePptxOnto(doc, { ...first, snapshot: structuredClone(doc) })
+    expect(await slideXml(same.bytes)).toEqual(await slideXml(first.bytes))
+    const { bytes, notice } = await savePptxOnto(full, { ...first, snapshot: doc })
+    expect(notice).toEqual([])
+    expect(await links(bytes)).toBe(5)
+    const back = (await importPptx(bytes)).doc
+    // a text box and its first run may say the same link, so each target counts once
+    const targets = (d: typeof doc) =>
+      new Set(
+        [...JSON.stringify(d.pages[1]).matchAll(/page"?:"?([\w-]+)/g)].map(([, id]) =>
+          d.pages.findIndex((p) => p.id === id),
+        ),
+      )
+    expect(targets(back)).toEqual(targets(full))
+    expect(targets(full)).toContain(4)
+  })
+
+  it('line breaks in alt text open as such and are written as references, and a decorative picture stays one', async () => {
+    const zip = unzipSync(read('fixtures/slides/07-images-crop-rotate-mask.pptx'))
+    const name = 'ppt/slides/slide1.xml'
+    let n = 0
+    zip[name] = strToU8(
+      strFromU8(zip[name]!).replace(/ descr="[^"]*"\/>/g, (tag) =>
+        ++n === 1
+          ? ' descr="A field&#xA;&#xA;by the &quot;sea&quot;"/>'
+          : n === 2
+            ? ' descr=""><a:extLst><a:ext uri="{C183D7F6-B498-43B3-948B-1728B52AA6E4}"><adec:decorative xmlns:adec="http://schemas.microsoft.com/office/drawing/2017/decorative" val="1"/></a:ext></a:extLst></p:cNvPr>'
+            : tag,
+      ),
+    )
+    const { doc, base } = await open(zipSync(zip))
+    const pictures = doc.pages[0]!.elements.filter((e) => e.type === 'image')
+    expect(pictures.slice(0, 2).map((e) => e.alt)).toEqual(['A field\n\nby the "sea"', ''])
+    for (const e of pictures.slice(0, 2)) e.opacity = 0.5
+    const { bytes } = await savePptxOnto(doc, base)
+    const xml = (await slideXml(bytes))[0]!
+    expect(xml).toContain('descr="A field&#10;&#10;by the &quot;sea&quot;"')
+    expect(xml.match(/<adec:decorative\b[^>]*val="1"/g)).toHaveLength(1)
+    const back = (await importPptx(bytes)).doc.pages[0]!.elements
+    expect(back.flatMap((e) => (e.type === 'image' ? [e.alt] : []))).toEqual(
+      pictures.map((e) => e.alt),
+    )
+    if (xmllintAvailable()) expect(await validatePptx(bytes)).toEqual([])
   })
 
   it("a picture's description is its alt text, kept when it is replaced or its slide is duplicated", async () => {

@@ -359,6 +359,49 @@ describe('deleteSlide', () => {
     expect(reopened.archive.readText('[Content_Types].xml')).not.toContain(`/${victim}`)
   })
 
+  it('removes the links to the slide from SmartArt and its place in the outline view', async () => {
+    const opened = await openPptx(
+      readFileSync(join(here, '../../../fixtures/slides/06-smartart.pptx')),
+    )
+    const { archive, deck } = opened
+    const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+    const text = (path: string) => archive.readText(path) ?? ''
+    const write = (path: string, xml: string) => archive.entries.set(path, Buffer.from(xml))
+    const victim = deck.slides.length - 1
+    const name = deck.slides[victim]!.path.slice('ppt/'.length)
+    const link = (part: string, target: string) =>
+      write(
+        relsPathFor(part),
+        `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/slide" Target="${target}"/></Relationships>`,
+      )
+    const diagrams = ['ppt/diagrams/data1.xml', 'ppt/diagrams/drawing1.xml']
+    const words = (part: string) => [...text(part).matchAll(/<a:t>([^<]*)/g)].map((m) => m[1])
+    const before = diagrams.map(words)
+    for (const part of diagrams) {
+      link(part, `../${name}`)
+      write(
+        part,
+        text(part).replace(
+          /<a:rPr\b([^>]*?)(\/>|>)/,
+          (_all, attrs: string, end: string) =>
+            `<a:rPr${attrs}><a:hlinkClick xmlns:r="${R}" r:id="rId1" action="ppaction://hlinksldjump"/>${end === '/>' ? '</a:rPr>' : ''}`,
+        ),
+      )
+      expect(text(part)).toContain('hlinksldjump')
+    }
+    link('ppt/viewProps.xml', name)
+    write(
+      'ppt/viewProps.xml',
+      `<p:viewPr xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:r="${R}"><p:outlineViewPr><p:cViewPr/><p:sldLst><p:sld r:id="rId1" collapse="1"/></p:sldLst></p:outlineViewPr></p:viewPr>`,
+    )
+    expect(deleteSlide(opened, victim)).toBe(true)
+    for (const part of [...diagrams, 'ppt/viewProps.xml']) {
+      expect([...archive.readRels(part).values()], part).toEqual([])
+      expect(text(part), part).not.toMatch(/hlinksldjump|r:id="rId1"/)
+    }
+    expect(diagrams.map(words)).toEqual(before)
+  })
+
   // relationships that name a part the package has not got make PowerPoint repair the file
   it('removes what pointed at the slide elsewhere, and keeps its text, shapes and pictures', async () => {
     const opened = await openPptx(

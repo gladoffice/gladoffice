@@ -41,7 +41,7 @@ import {
 } from './export'
 import type { PptxSource } from './import'
 import { placeholderRoles } from './placeholder-roles'
-import { canonical, cxnRef, moveFrame, placementOf, same } from './save-elements'
+import { canonical, cxnRef, moveFrame, placementOf, same, unframed } from './save-elements'
 
 /** The package a deck was opened from, what each page came from, and the deck as loaded. */
 export interface PptxBase {
@@ -116,35 +116,42 @@ type Origin = { from: PptxSource['pages'][string]; old: Page }
 
 /**
  * The slide of the original a new page is a copy of (Duplicate, Paste), as if the page came
- * from it: the snapshot's page with the copy's ids. A copy has the layout and the elements of
- * its slide, by type and name in order, and at least half of its own unchanged.
+ * from it: the snapshot's page with the ids of the copy's elements of the same type and name.
+ * A copy has the layout of its slide, and at least half of its elements but for their frame.
  */
 function copiedFrom(page: Page, base: PptxBase): Origin | null {
-  const shape = (els: CanvasElement[]): unknown[] =>
-    els.map((e) => [e.type, e.name, e.type === 'group' && shape(e.children)])
-  const own = canonical(shape(page.elements))
+  const now = new Map(page.elements.map((e) => [e.id, e]))
   let best: Origin | null = null
-  let most = page.elements.filter((e) => !e.master).length / 2
+  let most = 0
   for (const was of base.snapshot.pages) {
     const source = base.source.pages[was.id]
-    if (!source || was.layout !== page.layout || canonical(shape(was.elements)) !== own) continue
+    if (!source || was.layout !== page.layout) continue
     const ids = new Map<string, string>()
-    const pair = (a: CanvasElement[], b: CanvasElement[]) =>
-      a.forEach((e, i) => {
-        ids.set(e.id, b[i]!.id)
-        if (e.type === 'group') pair(e.children, (b[i] as typeof e).children)
-      })
+    const pair = (a: CanvasElement[], b: CanvasElement[]) => {
+      const left = [...b]
+      for (const e of a) {
+        const at = left.findIndex((x) => x.type === e.type && x.name === e.name)
+        if (at < 0) continue
+        const [x] = left.splice(at, 1)
+        ids.set(e.id, x!.id)
+        if (e.type === 'group') pair(e.children, (x as typeof e).children)
+      }
+    }
     pair(was.elements, page.elements)
     const old = JSON.parse(
       JSON.stringify(was, (_key, v) => (typeof v === 'string' ? (ids.get(v) ?? v) : v)),
     ) as Page
     // an unlocked master graphic is still the master's
-    old.elements = old.elements.map((e, i) => {
-      const now = page.elements[i]!
-      return e.master && canonical(graphic(e)) === canonical(graphic(now)) ? now : e
+    old.elements = old.elements.map((e) => {
+      const x = now.get(e.id)
+      return x && e.master && canonical(graphic(e)) === canonical(graphic(x)) ? x : e
     })
-    const equal = old.elements.filter((e, i) => !e.master && same(e, page.elements[i])).length
-    if (!equal || equal < most || (best && equal === most)) continue
+    const own = old.elements.filter((e) => !e.master)
+    const equal = own.filter((e) => {
+      const x = now.get(e.id)
+      return x && same(unframed(e), unframed(x))
+    }).length
+    if (equal < own.length / 2 || equal <= most) continue
     const renamed = <T>(map: Record<string, T> = {}) =>
       Object.fromEntries(Object.entries(map).map(([id, v]) => [ids.get(id) ?? id, v]))
     most = equal
@@ -161,6 +168,18 @@ function copiedFrom(page: Page, base: PptxBase): Origin | null {
   return best
 }
 
+/** `value` without its links to pages that are not in `pages`. */
+export function linkedTo<T>(value: T, pages: Set<string>): T {
+  if (!value || typeof value !== 'object') return value
+  if (Array.isArray(value)) return value.map((v) => linkedTo(v, pages)) as T
+  const gone = (key: string, v: unknown) =>
+    (key === 'link' && !!v && typeof v === 'object' && 'page' in v && !pages.has(String(v.page))) ||
+    (key === 'href' && typeof v === 'string' && v.startsWith('page:') && !pages.has(v.slice(5)))
+  return Object.fromEntries(
+    Object.entries(value).flatMap(([k, v]) => (gone(k, v) ? [] : [[k, linkedTo(v, pages)]])),
+  ) as T
+}
+
 /** Copy the slide a new page is a copy of, with what the page does not hold (SmartArt, click
  * triggers, hover links, a chart's workbook), to the place of page `k`. */
 function insertCopy(opened: OpenedPptx, k: number, slide: string): boolean {
@@ -173,6 +192,12 @@ function insertCopy(opened: OpenedPptx, k: number, slide: string): boolean {
   for (const rel of archive.readRels(copy.path).values())
     if (rel.type.endsWith('/comments'))
       removeRelationshipAndCollectOwnedTarget(archive, copy.path, rel.id)
+  // PowerPoint 365 names its comments part in the slide too
+  const mark = /<p:ext\b[^>]*>\s*<\w+:commentRel\b[^>]*\/>\s*<\/p:ext>/
+  if (mark.test(copy.bodySuffix)) {
+    copy.bodySuffix = copy.bodySuffix.replace(mark, '')
+    copy.structureDirty = true
+  }
   const at = deck.slides.indexOf(copy)
   if (at !== k) moveSlide(opened, at, k)
   return true

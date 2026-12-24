@@ -260,7 +260,10 @@ The source is a `PictureElement` (E/types.ts:560). The render node is a `Picture
 back the SVG, not the PNG`.
 - **Alternative text:** `p:cNvPr descr` ↔ `alt`, both ways, so a picture written again (replaced,
   or on a slide written afresh) keeps it. An equation's is its LaTeX (`equation`), and the
-  engine's own marks (`aislides-…`) are not text (`a picture's description is its alt text,
+  engine's own marks (`aislides-…`) are not text. A picture marked as decorative has an empty
+  `alt`, and an empty one is written with that mark. A line break is written as `&#10;`, as an
+  attribute keeps no other (`line breaks in alt text open as such and are written as
+references, and a decorative picture stays one`, `a picture's description is its alt text,
 kept when it is replaced or its slide is duplicated`).
 - **Natural size:** `naturalAspect` comes from `imageSizeFromBytes` (R/image-dpi.ts:105).
 - **EMF and WMF:** browsers cannot draw them. Rasterise them with `metafileToDataUrl`
@@ -585,21 +588,26 @@ layout`.
   1. Slides no page comes from are deleted; slides are moved into page order
      (`deleteSlide`, `moveSlide`). What pointed at a deleted slide goes with it, since
      PowerPoint repairs a file with a relationship to a part it has not got: click and hover
-     links on slides, notes, layouts and masters (their text, shape or picture stays), its
-     places in custom shows and sections, and a slide zoom, which becomes its picture
+     links on slides, notes, layouts, masters and in SmartArt (their text, shape or picture
+     stays), its places in custom shows, sections and the outline view, and a slide zoom, which becomes its picture
      (`deleting a slide others link to leaves no link to it, and keeps the text that was
 linked`; engine: `removes what pointed at the slide elsewhere, and keeps its text, shapes and
-pictures`). A page that is a copy of a slide of the original (Duplicate, or Paste in the
+pictures`, `removes the links to the slide from SmartArt and its place in the outline view`).
+     So a link counts as part of the snapshot only when the snapshot has its page: a slide
+     deleted, saved and brought back by Undo has its links written again (`a slide deleted,
+saved and brought back has the links to it again`). A page that is a copy of a slide of the original (Duplicate, or Paste in the
      same deck) starts as a copy of that slide (`duplicateSlide`, without its notes and
      comments), and the page's changes are saved onto it as onto any slide: what the page
      does not hold stays (SmartArt, click triggers, hover links, End Show actions, a chart's
-     workbook). A page does not say what it was copied from: it is a copy when it has the
-     layout and the elements of a slide, by type and name in order, with at least half of the
-     slide's own unchanged (`copiedFrom`); one changed more is written as a new page, and
-     loses those parts (`a duplicated slide keeps its SmartArt, triggers, hover links, show
+     workbook). A page does not say what it was copied from: its elements are paired with
+     those of each slide on its layout by type and name, and it is a copy of the slide with
+     the most pairs that differ at most in their frame, when these are at least half of the
+     slide's own elements (`copiedFrom`); one changed more is written as a new page, and
+     loses those parts, as a renamed element of a copy loses its own (`a duplicated slide keeps
+them when an element was added, one removed and others moved before the save`, `a duplicated slide keeps its SmartArt, triggers, hover links, show
 actions and workbooks`, `a duplicated slide keeps its comments apart from those of its
-original`, `a new slide with the elements of another by type and name, none of them the same,
-is written afresh`). Another page without a source (new, or pasted from another deck)
+original`, `a duplicated slide names no comments part of PowerPoint 365 it has not got`, `a new
+slide with the elements of another by type and name, their content changed, is written afresh`). Another page without a source (new, or pasted from another deck)
      becomes a new slide after the previous one, on the layout `Page.layout` names when
      the package has that layout (`insertSlideWithLayout`; the layout's empty
      placeholders are not kept, the page's own are written, as that layout's: below). A

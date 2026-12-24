@@ -50,7 +50,7 @@ export const same = (a: unknown, b: unknown) => canonical(a) === canonical(b)
 
 /** An element apart from its frame and its animations, which are the slide's timing: written
  * again for them, a chart would lose its workbook. */
-const unframed = (el: CanvasElement) => ({
+export const unframed = (el: CanvasElement) => ({
   ...{ ...el, x: 0, y: 0, width: 0, height: 0, rotation: 0 },
   ...{ animation: undefined, animations: undefined },
 })

@@ -431,13 +431,78 @@ describe('saving new slides onto the original', () => {
     expect(back.at(-1)!.comments!.map((c) => c.text)).toEqual(['Second'])
   })
 
+  it('a duplicated slide keeps them when an element was added, one removed and others moved before the save', async () => {
+    const kept: [string, number, RegExp][] = [
+      ['05-charts', 0, /<c:chart\b/g],
+      ['06-smartart', 0, /<dgm:relIds/g],
+      ['09-transitions-animations', 4, /nodeType="interactiveSeq"/g],
+      ['10-notes-sections-links', 5, /<a:hlinkHover/g],
+    ]
+    for (const [name, at, pattern] of kept) {
+      const { doc, base } = await load(
+        new Uint8Array(readFileSync(resolve(repo, `fixtures/slides/${name}.pptx`))),
+      )
+      const copy = clonePageWithNewIds(doc.pages[at]!)
+      const title = copy.elements.find((e) => e.type === 'text' && e.placeholder === 'title')!
+      copy.elements = copy.elements.filter((e) => e !== title)
+      for (const e of copy.elements) if (!e.master && e.type !== 'text') e.x += 10
+      copy.elements.unshift(createText({ text: 'Added', x: 40, y: 40, width: 300 }))
+      doc.pages.splice(at + 1, 0, copy)
+      const saved = await savePptxOnto(doc, base)
+      expect(saved.notice, name).toEqual([])
+      const { deck, archive } = await openPptx(saved.bytes)
+      const xml = [at, at + 1].map((i) => archive.readText(deck.slides[i]!.path)!)
+      const [was, now] = xml.map((x) => x.match(pattern)?.length ?? 0)
+      expect(was, name).toBeGreaterThan(0)
+      expect(now, name).toBe(was)
+      expect(xml[1], name).toMatch(/Added/)
+      expect(xml[1]!.match(/type="title"/g) ?? [], name).toEqual([])
+      if (xmllintAvailable()) expect(await validatePptx(saved.bytes), name).toEqual([])
+    }
+  })
+
+  // PowerPoint 365 names the comments part in the slide too
+  it('a duplicated slide names no comments part of PowerPoint 365 it has not got', async () => {
+    const zip = fixture()
+    const NS = 'http://schemas.microsoft.com/office/powerpoint/2018/8/main'
+    zip['ppt/comments/modernComment_1.xml'] = strToU8(`<p188:cmLst xmlns:p188="${NS}"/>`)
+    edit(zip, '[Content_Types].xml', (xml) =>
+      xml.replace(
+        '</Types>',
+        '<Override PartName="/ppt/comments/modernComment_1.xml" ContentType="application/vnd.ms-powerpoint.comments+xml"/></Types>',
+      ),
+    )
+    edit(zip, 'ppt/slides/_rels/slide2.xml.rels', (xml) =>
+      xml.replace(
+        '</Relationships>',
+        '<Relationship Id="rId70" Type="http://schemas.microsoft.com/office/2018/10/relationships/comments" Target="../comments/modernComment_1.xml"/></Relationships>',
+      ),
+    )
+    edit(zip, 'ppt/slides/slide2.xml', (xml) =>
+      xml.replace(
+        '</p:sld>',
+        `<p:extLst><p:ext uri="{6950BFC3-D8DA-4A85-94F7-54DA5524770B}"><p188:commentRel xmlns:p188="${NS}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="rId70"/></p:ext></p:extLst></p:sld>`,
+      ),
+    )
+    const { doc, base } = await load(zipSync(zip))
+    doc.pages.splice(2, 0, clonePageWithNewIds(doc.pages[1]!))
+    const { bytes } = await savePptxOnto(doc, base)
+    const { deck, archive } = await openPptx(bytes)
+    const [was, copy] = [1, 2].map((i) => archive.readText(deck.slides[i]!.path)!)
+    expect(was).toContain('commentRel')
+    expect(copy).not.toContain('commentRel')
+    const ids = [...archive.readRels(deck.slides[2]!.path).values()].map((r) => r.id)
+    for (const [, id] of copy!.matchAll(/\br:(?:id|embed|link)="([^"]+)"/g))
+      expect(ids).toContain(id)
+  })
+
   // a new slide that only looks like one of the original is not a copy of it
-  it('a new slide with the elements of another by type and name, none of them the same, is written afresh', async () => {
+  it('a new slide with the elements of another by type and name, their content changed, is written afresh', async () => {
     const { doc, base } = await load(
       new Uint8Array(readFileSync(resolve(repo, 'fixtures/slides/09-transitions-animations.pptx'))),
     )
     const copy = clonePageWithNewIds(doc.pages[4]!)
-    for (const e of copy.elements) e.x += 5
+    for (const e of copy.elements) e.opacity = 0.5
     doc.pages.push(copy)
     const saved = await savePptxOnto(doc, base)
     const { deck, archive } = await openPptx(saved.bytes)
