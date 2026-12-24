@@ -608,7 +608,8 @@ it('the tab is busy until a PDF is saved, also when it fails', async () => {
   let fail = (_: Error) => {}
   vi.mocked(pagesToPdf).mockReturnValueOnce(new Promise((_, reject) => (fail = reject)))
   const exporting = api.exportPdf({ fileName: 'Book.pdf', html: '' })
-  expect(onBusy.mock.calls).toEqual([['Rendering the PDF…']])
+  // the question about replaced fonts comes before the work
+  await vi.waitFor(() => expect(onBusy.mock.calls).toEqual([['Rendering the PDF…']]))
   // the PDF code has loaded once the pages are asked for
   await vi.waitFor(() => expect(pagesToPdf).toHaveBeenCalled())
   fail(new Error('no fonts'))
