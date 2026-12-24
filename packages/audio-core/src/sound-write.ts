@@ -8,7 +8,8 @@
  */
 import type { Author } from '@gladoffice/gladformat/metadata'
 import type { ProjectMeta } from './project-meta'
-import { channelMask, MASK_COMMENT, withChannelMask } from './channel-mask'
+import { channelMask, MASK_COMMENT, wavFrames, withChannelMask } from './channel-mask'
+import type { AudioDoc } from './model'
 import { commentItem, withTags } from './tags'
 import { sniffCodec } from './sniff'
 import {
@@ -185,11 +186,19 @@ export const unfit = (meta: ProjectMeta, kind: SoundKind | undefined): string[] 
 const cannotHold = (fields: string[]) =>
   `its tags cannot hold ${fields.join('; ')} as asked, so nothing was written`
 
-/** `source`: the file written from; `from`: the sound before a lossy format's mix */
+/** a piece of the sound plays elsewhere than another of the same recording does */
+const swapped = (from: HowWritten['from']) =>
+  from?.tracks.some(({ clips }) =>
+    clips.some((a) =>
+      clips.some((b) => a.source === b.source && a.at - a.offset !== b.at - b.offset),
+    ),
+  )
+
+/** `source`: the file written from; `from`: the document mixed */
 export interface HowWritten {
   toSource: boolean
   source?: Uint8Array
-  from?: { channelCount: number; sampleRate: number }
+  from?: Pick<AudioDoc, 'channelCount' | 'sampleRate' | 'tracks'>
 }
 
 /**
@@ -218,7 +227,8 @@ export function writeSoundInfo(
   const chunks = same ? read.kept!.chunks : []
   if (read?.kept) dropped.push(...read.lost, ...(same ? [] : read.kept.ids))
   else if (read) dropped.push(`any tags of the original (${read.unreadable})`)
-  if (from && kind && !LOSSLESS.includes(kind)) {
+  // a lossy file saved into itself was mixed down when it was made
+  if (from && !toSource && kind && !LOSSLESS.includes(kind)) {
     if (from.channelCount > 2) dropped.push(`${from.channelCount} channels`)
     if (from.sampleRate > 48000) dropped.push(`${from.sampleRate} Hz`)
   }
@@ -233,6 +243,10 @@ export function writeSoundInfo(
       items.push(commentItem(MASK_COMMENT, `0x${mask.toString(16).toUpperCase().padStart(4, '0')}`))
   }
   if (toSource && dropped.length) throw new InfoNotWritten(cannotHold(dropped))
+  // loops, the time of day and beats are carried as they were: named, never a refusal
+  const placed = chunks.map((c) => ascii(c, 0)).filter((id) => /smpl|bext|acid/.test(id))
+  if (placed.length && (wavFrames(source!) !== wavFrames(bytes) || swapped(from)))
+    dropped.push(`new places for its ${placed.join(', ')} chunks`)
   const blocks = source && kind === 'flac' ? flacCarried(source) : []
   // a new encode given no Info holds none (its encoder writes no tags)
   if (!Object.keys(kept).length && !blocks.length && !items.length && !chunks.length)

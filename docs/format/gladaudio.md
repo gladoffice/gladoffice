@@ -297,8 +297,9 @@ with certainty. A WAV is read only in one layout: `RIFF` (an RF64 or BW64 never)
 size exactly the file's, exactly one `data` chunk, every `LIST` at least 4 bytes long, every
 chunk and `LIST INFO` item whole, one `LIST INFO` at most, and no other layout of its sound
 (`LIST wavl`, `slnt`, `plst`). Its other chunks (`smpl` loops, `bext`, `acid`, `iXML`, `id3 `)
-are carried (One save rule, below); an `id3 ` chunk keeps the Info shown and locked, since an
-edit would leave the old title in it. A FLAC is read only when its
+are carried (One save rule, below); any but `smpl`, `inst`, `acid` and `strc` may
+hold a name (`bext`, `iXML`, `_PMX`, `id3 `) and keeps the Info shown and locked, since an edit
+would leave the old one in it. A FLAC is read only when its
 metadata is consistent (STREAMINFO first and once, no block past the file or of type 127, one
 `VORBIS_COMMENT` at most, every comment, ours or another program's, with `=` and UTF-8, the
 vendor string UTF-8, no bytes after the last comment) and an audio frame follows it (unless
@@ -411,8 +412,11 @@ kept**: a WAV of more than two channels written from a file that names their spe
 `WAVE_FORMAT_EXTENSIBLE` mask, a FLAC's channel count or its
 `WAVEFORMATEXTENSIBLE_CHANNEL_MASK`) is `WAVE_FORMAT_EXTENSIBLE` with that mask, a FLAC gets the
 comment; a file that names none gets none made up. **What a lossy format's mix loses** is named
-there too: more than two channels, a rate above 48 kHz. The editor's Save says why it becomes
-Save As (`infoNotWritten`) before the picker opens. Acceptance
+there too: more than two channels, a rate above 48 kHz; not when the lossy file is saved into
+itself. **Carried places**: when an edit moved the sound or changed its length, the `smpl`,
+`bext` and `acid` chunks carried with their old places are named (`new places for its smpl
+chunks`), which refuses no save. A label range's file follows the same rule as a render. The editor's Save says which tags make it a
+Save As (`infoNotWritten`) before the picker opens, and nothing for a coding not written here. Acceptance
 (`packages/audio-core/tests/sound-loss.test.ts`): `its loops, broadcast data and other chunks go
 into a WAV encoded from it, byte for byte`, `a WAV with a channel mask keeps it in a WAV and in
 a FLAC, and a FLAC gives it back`, `channels mixed down and a rate cut by a lossy format are

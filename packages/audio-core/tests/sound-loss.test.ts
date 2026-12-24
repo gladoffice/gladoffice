@@ -104,7 +104,7 @@ describe('a WAV of another program', () => {
       ...Object.entries(own).map(([id, body]) => chunk(id, body)),
       chunk('PEAK', enc('old peak')),
     )
-    expect(soundInfo(source)).toEqual({ meta: { title: 'Song' } })
+    expect(soundInfo(source).meta).toEqual({ title: 'Song' })
     expect(tagLoss(source)).toBeUndefined()
     const out = writeSoundInfo(wav, { title: 'Song' }, { toSource: true, source })
     expect(out.dropped).toEqual([])
@@ -127,9 +127,52 @@ describe('a WAV of another program', () => {
     ])
   })
 
+  it('a chunk that may hold a name locks the Info, as an edit would leave the name there', () => {
+    for (const id of ['bext', 'iXML', '_PMX', 'cart'])
+      expect(soundInfo(grown(wav, chunk(id, enc('Ann')))).locked).toContain(`its ${id} chunk`)
+    // loops and beats name nobody
+    const plain = grown(
+      wav,
+      chunk('smpl', enc('l')),
+      chunk('inst', enc('i')),
+      chunk('acid', enc('a')),
+    )
+    expect(soundInfo(plain)).toEqual({ meta: {} })
+  })
+
+  it('an edit that moves the sound names the loops, time and beats that stayed where they were, once', () => {
+    const source = grown(
+      wav,
+      chunk('smpl', enc('l')),
+      chunk('acid', enc('a')),
+      chunk('inst', enc('i')),
+    )
+    const from = { channelCount: 1, sampleRate: 48000, tracks: [] }
+    const cut = writeWav([Float32Array.of(0.1, 0.2)], 48000)
+    // into the file itself too: the loops are carried, so the save is not refused
+    const out = writeSoundInfo(cut, {}, { toSource: true, source, from })
+    expect(out.dropped).toEqual(['new places for its smpl, acid chunks'])
+    expect(chunksOf(out.bytes).smpl).toEqual(enc('l'))
+    // at another depth the length is the same
+    const deep = writeWav(channels(1), 48000, 24)
+    expect(writeSoundInfo(deep, {}, { toSource: false, source, from }).dropped).toEqual([])
+    // two halves in each other's place: as long as before
+    const half = { source: channels(1), length: 2 }
+    const clips = [
+      { ...half, offset: 2, at: 0 },
+      { ...half, offset: 0, at: 2 },
+    ]
+    const track = { id: 't1', name: '', clips, volume: 1, mute: false, solo: false }
+    const swapped = { ...from, tracks: [track] }
+    expect(writeSoundInfo(wav, {}, { toSource: true, source, from: swapped }).dropped).toHaveLength(
+      1,
+    )
+  })
+
   it('an ID3 tag in it is carried, and locks the Info, as an edit would leave the old title there', () => {
     const source = grown(wav, info('INAM', 'Song'), chunk('id3 ', enc('ID3 old')))
-    expect(soundInfo(source)).toMatchObject({ meta: { title: 'Song' }, locked: /id3/ })
+    expect(soundInfo(source).meta).toEqual({ title: 'Song' })
+    expect(soundInfo(source).locked).toMatch(/id3/)
     const out = writeSoundInfo(wav, { title: 'Song' }, { toSource: true, source })
     expect(chunksOf(out.bytes)['id3 ']).toEqual(enc('ID3 old'))
   })
@@ -195,13 +238,15 @@ describe('the channel layout', () => {
   })
 
   it('channels mixed down and a rate cut by a lossy format are named', () => {
-    const from = { channelCount: 6, sampleRate: 96000 }
+    const from = { channelCount: 6, sampleRate: 96000, tracks: [] }
     expect(writeSoundInfo(mp3, {}, { toSource: false, from }).dropped).toEqual([
       '6 channels',
       '96000 Hz',
     ])
     expect(writeSoundInfo(wav, {}, { toSource: false, from }).dropped).toEqual([])
-    const stereo = { channelCount: 2, sampleRate: 44100 }
+    // saved into itself, the file is mixed down already
+    expect(writeSoundInfo(mp3, {}, { toSource: true, source: mp3, from }).dropped).toEqual([])
+    const stereo = { channelCount: 2, sampleRate: 44100, tracks: [] }
     expect(writeSoundInfo(mp3, {}, { toSource: false, from: stereo }).dropped).toEqual([])
   })
 

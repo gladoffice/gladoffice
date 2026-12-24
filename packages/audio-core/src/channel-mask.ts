@@ -11,6 +11,21 @@ export const MASK_COMMENT = 'WAVEFORMATEXTENSIBLE_CHANNEL_MASK'
 const FLAC_MASKS = [0, 0, 0, 0x7, 0x33, 0x37, 0x3f, 0x70f, 0x63f]
 const flacChannels = (b: Uint8Array) => (ascii(b, 0) === 'fLaC' ? ((b[20]! >> 1) & 7) + 1 : 0)
 
+/** a WAV from its first chunk with this id on */
+function wavChunk(b: Uint8Array, id: string): DataView | undefined {
+  const view = new DataView(b.buffer, b.byteOffset, b.byteLength)
+  for (let at = 12; at + 8 <= b.length;) {
+    if (ascii(b, at) === id) return new DataView(b.buffer, b.byteOffset + at, b.length - at)
+    const size = view.getUint32(at + 4, true)
+    at += 8 + size + (size & 1)
+  }
+  return undefined
+}
+
+/** a WAV's length in frames, by its header */
+export const wavFrames = (b: Uint8Array): number =>
+  (wavChunk(b, 'data')?.getUint32(4, true) ?? 0) / (wavChunk(b, 'fmt ')?.getUint16(20, true) || 1)
+
 /**
  * The mask of `b` for the WAV or FLAC `made` from it, 0 where it names none or has another
  * count of channels; `comment`: its MASK_COMMENT
@@ -18,16 +33,9 @@ const flacChannels = (b: Uint8Array) => (ascii(b, 0) === 'fLaC' ? ((b[20]! >> 1)
 export function channelMask(b: Uint8Array, made: Uint8Array, comment: string): number {
   const count = flacChannels(made) || made[22]!
   if (flacChannels(b)) return flacChannels(b) === count ? Number(comment) || FLAC_MASKS[count]! : 0
-  const view = new DataView(b.buffer, b.byteOffset, b.byteLength)
-  for (let at = 12; count > 2 && ascii(b, 8) === 'WAVE' && at + 48 <= b.length;) {
-    if (ascii(b, at) === 'fmt ')
-      return view.getUint16(at + 8, true) === 0xfffe && view.getUint16(at + 10, true) === count
-        ? view.getUint32(at + 28, true)
-        : 0
-    const size = view.getUint32(at + 4, true)
-    at += 8 + size + (size & 1)
-  }
-  return 0
+  const fmt = count > 2 && ascii(b, 8) === 'WAVE' && wavChunk(b, 'fmt ')
+  if (!fmt || fmt.byteLength < 32 || fmt.getUint16(8, true) !== 0xfffe) return 0
+  return fmt.getUint16(10, true) === count ? fmt.getUint32(28, true) : 0
 }
 
 /** a WAV as our writers make it (`fmt ` first), its header WAVE_FORMAT_EXTENSIBLE */
