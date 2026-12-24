@@ -10,6 +10,8 @@ import { searchPage } from '@/engine/pdfium/textsel';
 import { extractPageText, withTextPage } from '@/engine/pdfium/text';
 import { readF64, withAlloc } from '@/engine/pdfium/memory';
 import { createTextObjects, generateContent, insertObject } from '@/engine/pdfium/objects';
+import { wholeWords } from '@/engine/pdfium/text-places';
+import { applyPdfOps } from '@/headless/apply';
 import { buildClassicPdf, streamBody } from './text/pdfFixtures';
 import type { Rect } from '@/engine/pdfium/links';
 
@@ -66,7 +68,7 @@ it.each([false, true])(
       rect: { left: 50, bottom: 200, right: 200, top: 230 },
     });
     markTextRedaction(doc, 0, characterQuads(doc, 'True'));
-    applyRedactions(doc, explicit ? { sensitiveTerms: ['True'] } : {});
+    await applyRedactions(doc, explicit ? { phrase: 'True' } : {});
     expect(await contents(doc)).toEqual(['Keep this note']);
     const reopened = await PdfDocument.open(doc.save());
     expect(readFields(reopened, 0)).toEqual([
@@ -82,7 +84,7 @@ it('groups only geometrically selected whitespace into a complete phrase', async
   note(doc, 'One True is selected');
   note(doc, 'One is an unrelated partial phrase', 350);
   markTextRedaction(doc, 0, searchPage(doc, 0, 'One True')[0]!.rects);
-  applyRedactions(doc);
+  await applyRedactions(doc);
   expect(await contents(doc)).toEqual(['One is an unrelated partial phrase']);
   doc.dispose();
 });
@@ -92,7 +94,7 @@ it('keeps disconnected selected spans separate instead of leaking either sensiti
   note(doc, 'Doc', 350);
   note(doc, 'True stays unrelated', 400);
   markTextRedaction(doc, 0, [...characterQuads(doc, 'One'), ...characterQuads(doc, 'Doc')]);
-  applyRedactions(doc);
+  await applyRedactions(doc);
   expect(await contents(doc)).toEqual(['True stays unrelated']);
   doc.dispose();
 });
@@ -102,7 +104,7 @@ it('does not bridge unselected whitespace between separate character-quad groups
   note(doc, 'True', 350);
   note(doc, 'Keep this note', 400);
   markTextRedaction(doc, 0, [...characterQuads(doc, 'One'), ...characterQuads(doc, 'True')]);
-  applyRedactions(doc);
+  await applyRedactions(doc);
   expect(await contents(doc)).toEqual(['Keep this note']);
   doc.dispose();
 });
@@ -119,7 +121,7 @@ it('uses full Unicode spans rather than matching every selected accented charact
   note(doc, 'café');
   note(doc, 'c and é are unrelated individually', 350);
   markTextRedaction(doc, 0, characterQuads(doc, 'café'));
-  applyRedactions(doc);
+  await applyRedactions(doc);
   expect(await contents(doc)).toEqual(['c and é are unrelated individually']);
   doc.dispose();
 });
@@ -149,7 +151,7 @@ it('keeps a multi-codepoint ToUnicode ligature together without removing a parti
   note(doc, 'fi');
   note(doc, 'f is unrelated', 350);
   markTextRedaction(doc, 0, characterQuads(doc, 'fi'));
-  applyRedactions(doc);
+  await applyRedactions(doc);
   expect(await contents(doc)).toEqual(['f is unrelated']);
   doc.dispose();
 });
@@ -164,16 +166,49 @@ it('preserves deliberate single-character scope and geometric annotation removal
     contents: 'Geometrically covered',
   });
   markTextRedaction(doc, 0, quads);
-  applyRedactions(doc);
+  await applyRedactions(doc);
   expect(await contents(doc)).toEqual(['Keep this note']);
   doc.dispose();
 });
-it('rejects invalid explicit term overrides before changing pending marks or unrelated annotations', async () => {
+
+it('a field or note goes only when it holds the marked words as whole words, and the answer names it', async () => {
   const doc = await PdfDocument.open(await makeFixture('text'));
-  note(doc, 'Keep this note');
-  markTextRedaction(doc, 0, characterQuads(doc, 'True'));
+  note(doc, 'Is this True?');
+  note(doc, 'Truest of all', 350);
+  for (const [i, [name, value]] of [
+    ['Answer', 'It is True.'],
+    ['Superlative', 'Truest'],
+    ['A True name', 'True'],
+  ].entries()) {
+    const rect = { left: 50, bottom: 200 + i * 40, right: 200, top: 230 + i * 40 };
+    createField(doc, 0, { type: FIELD.TEXTFIELD, name: name!, value, rect });
+  }
   const bytes = doc.save();
-  expect(() => applyRedactions(doc, { sensitiveTerms: [] })).toThrow();
-  expect(doc.save()).toEqual(bytes);
   doc.dispose();
+  const done = await applyPdfOps(bytes, [{ op: 'pdf_redact_text', page: 1, find: 'True' }], {
+    readFile: () => bytes,
+  });
+  if (!done.ok) throw new Error(done.failure.error);
+  const saved = await PdfDocument.open(done.bytes!);
+  expect(await contents(saved)).toEqual(['Truest of all']);
+  expect(readFields(saved, 0).map((field) => field.name)).toEqual(['Superlative']);
+  saved.dispose();
+  // a name that holds the words is not said
+  expect(done.warnings).toContainEqual({
+    code: 'redacted_fields_and_notes',
+    message: expect.stringMatching(/marked words: notes on page 1, the form field "Answer"$/),
+  });
+});
+
+it('whole words end at letters and digits, but in a script without spaces anywhere', () => {
+  const holds = (term: string, text: string) => wholeWords([term]).test(text);
+  expect(['5', 'flat 5', '5.', '第5条', '(5)'].every((text) => holds('5', text))).toBe(true);
+  expect(['1500.00', '15', 'A5', '5ème'].some((text) => holds('5', text))).toBe(false);
+  expect(holds('Lee', 'Leeds')).toBe(false);
+  expect(holds('Müller', 'Frau Müller-Lüdenscheidt')).toBe(true);
+  expect(holds('Иванов', 'Иванова')).toBe(false);
+  expect(holds('王小明', '客户王小明先生')).toBe(true);
+  expect(holds('김철수', '김철수는')).toBe(true);
+  expect(holds('a.b (c)', 'see a.b (c)!')).toBe(true);
+  expect(wholeWords([]).test('anything')).toBe(false);
 });

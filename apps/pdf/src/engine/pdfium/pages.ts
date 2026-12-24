@@ -4,11 +4,12 @@ import { closeXrefGaps } from './xref';
 import { PdfError } from '../errors';
 import { PdfDocument } from './document';
 import { readF32, withAlloc, writeI32 } from './memory';
+import { FULL, writeDocument } from './write';
 import { assertCopyAllowed, isEncrypted } from './security';
 import { ANNOT } from './annots';
 import { allFields, flattenForms, readFields } from './forms';
 import { countSignatures } from '../sign/verify';
-import { readCanonicalPdf, type CanonicalPdf } from '../pdfdoc/compact';
+import type { CanonicalPdf } from '../pdfdoc/compact';
 import { withCopiedFields } from '../pdfdoc/form-copy';
 
 interface Box {
@@ -61,6 +62,7 @@ export function deletePages(doc: PdfDocument, indices: number[]): void {
   doc.dropWidgets(widgets);
   doc.releaseAllPages();
   for (const i of unique) m.FPDFPage_Delete(doc.handle, i);
+  doc.scrub.deleted = true;
   doc.invalidatePageInfo();
 }
 
@@ -216,7 +218,7 @@ export async function extractPageRanges(
   ranges: number[][],
 ): Promise<Uint8Array[]> {
   let parsed: CanonicalPdf | undefined;
-  const source = () => (parsed ??= readCanonicalPdf(doc.saveWithoutSecurity()));
+  const source = () => (parsed ??= doc.readForCopy());
   const out: Uint8Array[] = [];
   for (const indices of ranges) {
     const { bytes, pages } = copyPages(doc, indices);
@@ -253,24 +255,7 @@ function copyPages(doc: PdfDocument, indices: number[]) {
 
 /** Serialise a bare document handle (full rewrite). */
 export function saveHandle(doc: PdfDocument, handle: number): Uint8Array {
-  const m = doc.m;
-  const writer = m.PDFiumExt_OpenFileWriter();
-  try {
-    if (!m.FPDF_SaveAsCopy(handle, writer, 2)) throw new PdfError('SAVE', 'FPDF_SaveAsCopy failed');
-    const size = m.PDFiumExt_GetFileWriterSize(writer);
-    return withAlloc(m, size, (buf) => {
-      m.PDFiumExt_GetFileWriterData(writer, buf, size);
-      return closeXrefGaps(
-        new Uint8Array(
-          (m.pdfium.wasmExports as unknown as { memory: WebAssembly.Memory }).memory.buffer,
-          buf,
-          size,
-        ).slice(),
-      );
-    });
-  } finally {
-    m.PDFiumExt_CloseFileWriter(writer);
-  }
+  return closeXrefGaps(writeDocument(doc.m, handle, FULL).slice());
 }
 
 function readBox(doc: PdfDocument, read: (ptr: number) => boolean): Box | null {

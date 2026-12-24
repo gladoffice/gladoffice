@@ -224,6 +224,8 @@ export default {
     '"{name}" usa um manipulador de segurança que não é compatível.',
   'dialogs.error.outOfMemory':
     '"{name}" é grande demais para ser aberto com a memória disponível. Feche outras guias e tente novamente.',
+  'dialogs.error.tooLarge':
+    'O resultado seria grande demais para salvar, por isso nada foi alterado. Divida o PDF e tente novamente com as partes.',
   'dialogs.error.unexpected': 'Não foi possível concluir a operação. Tente novamente.',
   'dialogs.error.copyNotAllowed':
     'As permissões deste PDF não permitem copiar suas páginas sem a senha do proprietário.',
@@ -384,8 +386,11 @@ export default {
     'Remove todos os objetos de texto e vetoriais dessas páginas para que nada possa ser recuperado, ao custo de perder o texto pesquisável.',
   'dialogs.applyRedactions.submit': 'Aplicar',
   'dialogs.applyRedactions.done': 'Tarjamento aplicado a {count} marcação(ões).',
+  'dialogs.applyRedactions.pictures':
+    'Convertido em imagens, porque uma marcação ali atinge mais do que texto simples e linhas: página(s) {pages}',
+  'dialogs.applyRedactions.removed': 'Campos de formulário e comentários também removidos: {items}',
   'dialogs.applyRedactions.elsewhere': 'O texto tarjado ainda está em: {places}',
-  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.applyRedactions.unsearched': 'Não pesquisado: {places}',
   'dialogs.removeMetadata.signed':
     'Este PDF tem assinatura digital. A remoção dos metadados reescreve todo o arquivo e invalida as assinaturas.',
   'dialogs.createId.title': 'Nova ID digital',

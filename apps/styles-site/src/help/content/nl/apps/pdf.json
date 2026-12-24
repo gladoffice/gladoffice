@@ -131,7 +131,7 @@
     },
     {
       "q": "Is weglakken veilig?",
-      "a": "Ja. Weglakken verwijdert tekst en afbeeldingen onder het zwarte vak uit het bestand zelf in plaats van ze alleen te bedekken. Je kunt dit controleren door in de opgeslagen PDF naar de verwijderde woorden te zoeken."
+      "a": "Ja. Weglakken verwijdert tekst en afbeeldingen onder het zwarte vak uit het bestand zelf in plaats van ze alleen te bedekken. Je kunt dit controleren door in de opgeslagen PDF naar de verwijderde woorden te zoeken. Eén spoor kan achterblijven: een lettertype in de PDF behoudt de vormen van alle letters waarmee het is meegeleverd, dus iemand die het bestand onderzoekt, kan mogelijk zien welke letters de verwijderde tekst gebruikte, maar niet de woorden."
     },
     {
       "q": "Is de handtekening van Ondertekenen digitaal?",
