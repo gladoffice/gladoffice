@@ -8,6 +8,7 @@ import {
   nudgeSelectedAnchors,
   selectAllAnchors,
 } from '../store/node-edit-actions'
+import { letterKey } from '@gladoffice/ui/letter-key'
 import { ConvertToPathCommand, NormalizePathCommand } from '../store/path-commands'
 
 /**
@@ -84,7 +85,7 @@ export function handleNodeEditKeyDown(editor: Editor, event: KeyboardEvent): boo
   if (editor.tool.active !== 'node') return false
   const modifier = event.ctrlKey || event.metaKey
 
-  if (modifier && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'a') {
+  if (modifier && !event.shiftKey && !event.altKey && letterKey(event) === 'a') {
     event.preventDefault()
     selectAllAnchors(editor)
     return true

@@ -121,6 +121,33 @@ it('Docs Ctrl+M and Ctrl+Shift+M keys indent and outdent the paragraph', async (
   expect(view.editor.getText()).toBe('Indented paragraph')
 })
 
+it('Docs letter keys follow the layout: AZERTY Ctrl+A and Dvorak Ctrl+; keep the paragraph formatting', async () => {
+  const attrs = { align: 'center', lineSpacing: 2, indentLeft: 720 }
+  const view = await docs([{ type: 'docParagraph', attrs, content: [text('Titre')] }], 3)
+  const block = () => view.editor.state.doc.firstChild!.attrs
+  // AZERTY: A is on the Q key, Q on the A key, the comma on the M key
+  view.key('KeyQ', 'a', { ctrlKey: true })
+  expect(block()).toMatchObject(attrs)
+  view.key('KeyM', ',', { ctrlKey: true })
+  expect(block()).toMatchObject(attrs)
+  // Dvorak: the apostrophe is on the Q key
+  view.key('KeyQ', "'", { ctrlKey: true })
+  expect(block()).toMatchObject(attrs)
+  view.key('KeyA', 'q', { ctrlKey: true })
+  expect(block()).toMatchObject({ align: null, lineSpacing: null, indentLeft: null })
+})
+
+it('Docs letter keys work on a layout without Latin letters, by the place of the key', async () => {
+  const view = await docs([paragraph(text('Заголовок'))], 3)
+  const block = () => view.editor.state.doc.firstChild!.attrs
+  expect(view.key('KeyE', 'у', { ctrlKey: true }).defaultPrevented).toBe(true)
+  expect(block().align).toBe('center')
+  view.key('KeyQ', 'й', { ctrlKey: true })
+  expect(block().align).toBeNull()
+  view.key('KeyF', 'а', { ctrlKey: true })
+  await vi.waitFor(() => expect(view.controller.showFind).toBe(true))
+})
+
 it('Docs Ctrl+Q key clears the direct paragraph formatting and keeps the text', async () => {
   const view = await docs(
     [

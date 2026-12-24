@@ -3,6 +3,7 @@
 import { tick } from 'svelte'
 import { IS_MAC } from '@gladoffice/i18n'
 import { isEditableTarget } from '@gladoffice/ui/editable-target'
+import { letterKey } from '@gladoffice/ui/letter-key'
 import { inModal } from '@gladoffice/ui/modal'
 import { editor } from '../store/editorStore.svelte'
 import { cellId } from '../utils/table'
@@ -64,6 +65,7 @@ export function bindShortcuts(
     // a Select's open list owns its keys, as a native select's does (type-ahead uses letters)
     if ((e.target as Element | null)?.closest?.('[role="listbox"]')) return
     const mod = e.ctrlKey || e.metaKey
+    const key = letterKey(e)
 
     // the show, presenter view and open dialogs own the keyboard
     if (ui.presenting || ui.presenter || ui.dialog) return
@@ -82,7 +84,7 @@ export function bindShortcuts(
 
     // ── Print (Ctrl/⌘+P) wherever focus is, a text box or a field included: the browser
     // must never print the app page
-    if (mod && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'p') {
+    if (mod && !e.shiftKey && !e.altKey && key === 'p') {
       e.preventDefault()
       ui.dialog = 'print'
       return
@@ -92,7 +94,7 @@ export function bindShortcuts(
     // nor edits; saving and zoom still work
     if (annotate.active) {
       if (!mod || e.altKey || isEditableTarget(e.target)) return
-      if (!['s', '=', '+', '-', '0'].includes(e.key.toLowerCase())) return
+      if (!['s', '=', '+', '-', '0'].includes(key)) return
     }
 
     // ── Slide Show › Start, as PowerPoint: F5 from the beginning, Shift+F5 from here
@@ -119,7 +121,7 @@ export function bindShortcuts(
       !!target.closest('.artboard-viewport')
 
     // ── New page after the current one (PowerPoint's Ctrl/⌘+M), from the canvas or the rail
-    if (mod && !e.altKey && !e.shiftKey && (e.code === 'KeyM' || e.key.toLowerCase() === 'm')) {
+    if (mod && !e.altKey && !e.shiftKey && key === 'm') {
       e.preventDefault()
       newPageAfter()
       return
@@ -166,7 +168,7 @@ export function bindShortcuts(
 
     // ── command search & modes: Ctrl/⌘K opens the search as its quick-access button does
     // (docs/spec/command-search.md, Keys)
-    if (mod && e.key.toLowerCase() === 'k') {
+    if (mod && key === 'k') {
       e.preventDefault()
       root.querySelector<HTMLButtonElement>('[data-command="quick.search"]')?.click()
       return
@@ -176,7 +178,7 @@ export function bindShortcuts(
       ui.dialog = 'shortcuts'
       return
     }
-    if (mod && e.altKey && e.code === 'KeyP') {
+    if (mod && e.altKey && key === 'p') {
       e.preventDefault()
       ui.presenting = true
       return
@@ -197,19 +199,19 @@ export function bindShortcuts(
     }
 
     // ── style painter (PowerPoint's Ctrl+Shift+C / Ctrl+Shift+V; Ctrl+Alt too)
-    if (mod && (e.altKey || e.shiftKey) && e.code === 'KeyC') {
+    if (mod && (e.altKey || e.shiftKey) && key === 'c') {
       e.preventDefault()
       copyStyleAction()
       return
     }
-    if (mod && (e.altKey || e.shiftKey) && e.code === 'KeyV') {
+    if (mod && (e.altKey || e.shiftKey) && key === 'v') {
       e.preventDefault()
       pasteStyleAction()
       return
     }
 
     // ── document
-    if (mod && e.key.toLowerCase() === 's') {
+    if (mod && key === 's') {
       // the host owns saving; without a handler the key reaches the host untouched
       if (!config.request) return
       e.preventDefault()
@@ -218,59 +220,51 @@ export function bindShortcuts(
     }
 
     // ── Find (Ctrl/⌘+F) and Replace (Ctrl/⌘+H)
-    if (
-      mod &&
-      !e.shiftKey &&
-      !e.altKey &&
-      (e.key.toLowerCase() === 'f' || e.key.toLowerCase() === 'h')
-    ) {
+    if (mod && !e.shiftKey && !e.altKey && (key === 'f' || key === 'h')) {
       e.preventDefault()
-      ui.find = e.key.toLowerCase() === 'h' ? 'replace' : 'find'
+      ui.find = key === 'h' ? 'replace' : 'find'
       return
     }
 
     // ── history
-    if (mod && !e.shiftKey && e.key.toLowerCase() === 'z') {
+    if (mod && !e.shiftKey && key === 'z') {
       e.preventDefault()
       editor.undo()
       return
     }
-    if (
-      (mod && e.shiftKey && e.key.toLowerCase() === 'z') ||
-      (mod && e.key.toLowerCase() === 'y')
-    ) {
+    if ((mod && e.shiftKey && key === 'z') || (mod && key === 'y')) {
       e.preventDefault()
       editor.redo()
       return
     }
 
     // ── clipboard & duplication
-    if (mod && e.key.toLowerCase() === 'c') {
+    if (mod && key === 'c') {
       editor.copySelection()
       return
     }
-    if (mod && e.key.toLowerCase() === 'x') {
+    if (mod && key === 'x') {
       editor.cutSelection()
       return
     }
-    if (mod && e.key.toLowerCase() === 'd') {
+    if (mod && key === 'd') {
       e.preventDefault()
       editor.duplicateSelection()
       return
     }
-    if (mod && e.key.toLowerCase() === 'a') {
+    if (mod && key === 'a') {
       e.preventDefault()
       editor.selectAll()
       return
     }
 
     // ── grouping
-    if (mod && !e.shiftKey && e.key.toLowerCase() === 'g') {
+    if (mod && !e.shiftKey && key === 'g') {
       e.preventDefault()
       editor.groupSelection()
       return
     }
-    if (mod && e.shiftKey && e.key.toLowerCase() === 'g') {
+    if (mod && e.shiftKey && key === 'g') {
       e.preventDefault()
       editor.ungroupSelection()
       return
@@ -333,7 +327,7 @@ export function bindShortcuts(
     // ── auto layout on a website (docs/spec/editors.md, Auto layout and breakpoints):
     // Shift+A adds it to the selection; arrows move a child earlier or later inside it
     if (preview.offered && !mod && !e.altKey) {
-      if (e.shiftKey && e.key.toLowerCase() === 'a' && addAutoLayoutToSelection()) {
+      if (e.shiftKey && key === 'a' && addAutoLayoutToSelection()) {
         e.preventDefault()
         return
       }
@@ -384,12 +378,7 @@ export function bindShortcuts(
 
     // ── V, the select tool (Figma, Canva): puts an armed tool down; with none armed a
     // typed V still reaches a selected text box below
-    if (
-      !mod &&
-      !e.altKey &&
-      e.key.toLowerCase() === 'v' &&
-      (ui.pen || ui.drawShape || ui.painter)
-    ) {
+    if (!mod && !e.altKey && key === 'v' && (ui.pen || ui.drawShape || ui.painter)) {
       e.preventDefault()
       ui.painter = null
       ui.putToolsDown()
@@ -458,7 +447,6 @@ export function bindShortcuts(
     // page, cascades instead of stacking, text opens ready to type
     if (!mod && !e.altKey) {
       const k = designScale()
-      const key = e.key.toLowerCase()
       if (key === 't') {
         e.preventDefault()
         const fontSize = textSize(48, 96)

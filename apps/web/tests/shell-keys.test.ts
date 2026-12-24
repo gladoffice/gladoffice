@@ -61,6 +61,21 @@ it('Ctrl+P asks the active editor to print', () => {
   expect(f.tab!.send).toHaveBeenCalledTimes(1)
 })
 
+it('Ctrl+S, Ctrl+O and Ctrl+P work on a layout without Latin letters, by the letter on Dvorak', () => {
+  // Russian, Greek, Arabic and Hebrew S
+  for (const key of ['ы', 'σ', 'س', 'ד'])
+    expect(press(key, { code: 'KeyS' }).defaultPrevented).toBe(true)
+  expect(requestSave).toHaveBeenCalledTimes(4)
+  press('щ', { code: 'KeyO' })
+  expect(openFiles).toHaveBeenCalledTimes(1)
+  press('з', { code: 'KeyP' })
+  expect(f.tab!.send).toHaveBeenCalledWith({ type: 'print' })
+  // Dvorak's O is on the S key
+  press('o', { code: 'KeyS' })
+  expect(openFiles).toHaveBeenCalledTimes(2)
+  expect(requestSave).toHaveBeenCalledTimes(4)
+})
+
 it('Ctrl+K opens the command palette', () => {
   press('k')
   expect(f.ui.paletteOpen).toBe(true)

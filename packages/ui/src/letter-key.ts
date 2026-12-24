@@ -1,0 +1,14 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * A key as a shortcut reads it, in lower case (docs/spec/quality.md, Shortcut letters): the
+ * letter the layout types (AZERTY's A is on the KeyQ place), or the letter of the key's place
+ * where the layout has no Latin letters (Russian, Arabic) or macOS's Option types a sign.
+ * Punctuation is never a letter: Dvorak, AZERTY and Colemak have it on letter places.
+ */
+export function letterKey(e: { key: string; code?: string; altKey?: boolean }): string {
+  // Turkish: the dotless i's key is Ctrl+I's. Chrome's autofill sends a keydown without a key
+  const key = e.key === '\u0131' ? 'i' : (e.key ?? '').toLowerCase()
+  if (/^[a-z]$/.test(key)) return key
+  const typed = !e.altKey && /^[,.;:'"?!<>\p{Script=Latin}]$/u.test(e.key)
+  return (!typed && /^Key([A-Z])$/.exec(e.code ?? '')?.[1]?.toLowerCase()) || key
+}

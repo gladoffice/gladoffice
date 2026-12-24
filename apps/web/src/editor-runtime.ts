@@ -5,6 +5,7 @@ import './connect-meta'
 // next, before any editor module: zod must not probe for code from strings when an editor defines its schemas
 import './zod-jitless'
 import { isRegionKey } from '@gladoffice/ui/region-keys'
+import { letterKey } from '@gladoffice/ui/letter-key'
 import {
   isBrowserLimit,
   platform,
@@ -532,7 +533,7 @@ window.addEventListener(
     // the shell's open popover closes too (shell.md, Playback control on the tab)
     if (event.key === 'Escape') send({ type: 'escape' })
     if (!(event.metaKey || event.ctrlKey) || event.altKey) return
-    const key = event.key.toLowerCase()
+    const key = letterKey(event)
     const command =
       key === 's' ? (event.shiftKey ? 'save-as' : 'save') : key === 'o' ? 'open' : undefined
     if (key === 'k' && !event.shiftKey) {

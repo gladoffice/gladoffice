@@ -23,6 +23,7 @@
   } from '../../store/track-commands'
   import { coarsePointer } from '../../hooks/coarse-pointer'
   import { isEditableTarget } from '@gladoffice/ui/editable-target'
+  import { letterKey } from '@gladoffice/ui/letter-key'
   import { boneEntries } from '../BonesPanel/tree'
   import Icon, { NODE_ICONS } from '../Icon.svelte'
   import {
@@ -484,7 +485,7 @@
   function handleTimelineKeyDown(event: KeyboardEvent) {
     if (isEditableTarget(event.target)) return
     const modifier = event.ctrlKey || event.metaKey
-    if (modifier && event.key.toLowerCase() === 'c') {
+    if (modifier && letterKey(event) === 'c') {
       event.preventDefault()
       event.stopPropagation()
       clipboard = selectedKeyframeIds.flatMap((id) => {
@@ -504,7 +505,7 @@
       })
       return
     }
-    if (modifier && event.key.toLowerCase() === 'v') {
+    if (modifier && letterKey(event) === 'v') {
       event.preventDefault()
       event.stopPropagation()
       if (clipboard.length === 0) return

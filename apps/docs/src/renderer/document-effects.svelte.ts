@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import { untrack } from 'svelte'
 import { IS_MAC } from '@gladoffice/i18n'
+import { letterKey } from '@gladoffice/ui/letter-key'
 import { captureDocumentSaveSnapshot } from './document-save-snapshot'
 import { applyParagraphStyle } from './style-actions'
 import { setParaAttrs, clearParagraphFormatting } from './paragraph-actions'
@@ -107,12 +108,13 @@ export function createDocumentEffects(
           e.shiftKey
         )
           return
+        const key = letterKey(e)
         const open =
-          !e.altKey && e.key === 'd'
+          !e.altKey && key === 'd'
             ? () => setShowFontDialog(true)
-            : e.altKey && e.code === 'KeyM'
+            : e.altKey && key === 'm'
               ? () => setShowParaDialog(true)
-              : !e.altKey && e.key === 'k'
+              : !e.altKey && key === 'k'
                 ? () => setShowLinkModal(true)
                 : null
         if (!open) return
@@ -123,8 +125,9 @@ export function createDocumentEffects(
       const handler = (e: KeyboardEvent) => {
         if (!ownsKeyboardEvent(e)) return
         const canEdit = !!editor?.isEditable && focusInEditor()
+        const key = letterKey(e)
         // Ctrl+Alt+F is Insert Footnote
-        if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key === 'f') {
+        if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && key === 'f') {
           e.preventDefault()
           if (st.doc) {
             // bump even when the panel is already open: focus returns to the find box
@@ -134,7 +137,7 @@ export function createDocumentEffects(
         }
         // Word's replace: Ctrl+H everywhere (macOS Cmd+H is the system hide role,
         // which never reaches the renderer, so this branch is Ctrl+H there too)
-        if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key === 'h') {
+        if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && key === 'h') {
           e.preventDefault()
           if (st.doc) {
             setShowFind(true)
@@ -146,7 +149,7 @@ export function createDocumentEffects(
           (e.metaKey || e.ctrlKey) &&
           !e.shiftKey &&
           e.altKey === IS_MAC &&
-          e.code === 'KeyG' &&
+          key === 'g' &&
           st.doc
         ) {
           e.preventDefault()
@@ -171,14 +174,14 @@ export function createDocumentEffects(
           (e.metaKey || e.ctrlKey) &&
           !e.shiftKey &&
           !e.altKey &&
-          e.key in ALIGN_KEYS &&
+          key in ALIGN_KEYS &&
           editor &&
           canEdit
         ) {
           e.preventDefault()
           // route into a focused textbox sub-editor, like the ribbon does
           const target = getActiveSubEditor() ?? editor
-          setSelectionAlign(target, ALIGN_KEYS[e.key])
+          setSelectionAlign(target, ALIGN_KEYS[key])
         }
         // Word line-spacing shortcuts ⌘1 / ⌘2 / ⌘5; e.code because shifted-digit
         // layouts (AZERTY) make e.key unreliable
@@ -277,12 +280,12 @@ export function createDocumentEffects(
         // Indent ⌃M / outdent ⌃⇧M. Ctrl-only on both
         // platforms: ⌘M minimizes the window, and indenting a paragraph on the way
         // out would be a silent edit.
-        if (e.ctrlKey && !e.metaKey && !e.altKey && e.code === 'KeyM' && editor && canEdit) {
+        if (e.ctrlKey && !e.metaKey && !e.altKey && key === 'm' && editor && canEdit) {
           e.preventDefault()
           if (!getActiveSubEditor()) stepParagraphIndent(editor, e.shiftKey ? -1 : 1)
         }
         // Clear paragraph formatting — Word's Ctrl+Q (⌘Q quits on macOS)
-        if (e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && e.code === 'KeyQ' && canEdit) {
+        if (e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && key === 'q' && canEdit) {
           e.preventDefault()
           if (editor && !getActiveSubEditor()) clearParagraphFormatting(editor)
         }
@@ -292,18 +295,18 @@ export function createDocumentEffects(
           setShowMarks((v) => !v)
         }
         // Track changes ⇧⌘E; forced by an editing restriction it cannot be turned off
-        if ((e.metaKey || e.ctrlKey) && e.shiftKey && !e.altKey && e.code === 'KeyE' && st.doc) {
+        if ((e.metaKey || e.ctrlKey) && e.shiftKey && !e.altKey && key === 'e' && st.doc) {
           e.preventDefault()
           if (!file.trackChangesForced) setTrackChanges((v) => !v)
         }
         // Word count ⇧⌘G
-        if ((e.metaKey || e.ctrlKey) && e.shiftKey && !e.altKey && e.code === 'KeyG' && st.doc) {
+        if ((e.metaKey || e.ctrlKey) && e.shiftKey && !e.altKey && key === 'g' && st.doc) {
           e.preventDefault()
           life.openStats()
         }
         // New comment ⌥⌘A (Word for Mac; Windows Word's Ctrl+Alt+M stays on the
         // Paragraph dialog here)
-        if ((e.metaKey || e.ctrlKey) && e.altKey && e.code === 'KeyA' && st.doc && canEdit) {
+        if ((e.metaKey || e.ctrlKey) && e.altKey && key === 'a' && st.doc && canEdit) {
           e.preventDefault()
           setShowComments(true)
           startNewComment()
@@ -311,8 +314,8 @@ export function createDocumentEffects(
         // Footnote ⌥⌘F, endnote ⌥⌘E on the Mac / Ctrl+Alt+D on Windows. The
         // endnote key is platform-exclusive: ⌥⌘D belongs to the macOS Dock.
         if ((e.metaKey || e.ctrlKey) && e.altKey && st.doc && canEdit) {
-          const endnoteCode = IS_MAC ? 'KeyE' : 'KeyD'
-          const note = e.code === 'KeyF' ? 'footnote' : e.code === endnoteCode ? 'endnote' : null
+          const endnoteKey = IS_MAC ? 'e' : 'd'
+          const note = key === 'f' ? 'footnote' : key === endnoteKey ? 'endnote' : null
           if (note) {
             e.preventDefault()
             actions.insertNote(note)
@@ -320,7 +323,7 @@ export function createDocumentEffects(
         }
         // Date / time fields ⌥⇧D / ⌥⇧T
         if (e.altKey && e.shiftKey && !e.metaKey && !e.ctrlKey && st.doc && canEdit) {
-          const instr = e.code === 'KeyD' ? 'DATE' : e.code === 'KeyT' ? 'TIME' : null
+          const instr = key === 'd' ? 'DATE' : key === 't' ? 'TIME' : null
           if (instr) {
             e.preventDefault()
             sect.insertField(instr)

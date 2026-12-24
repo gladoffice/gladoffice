@@ -328,9 +328,14 @@ describe('music editor interaction fixes', () => {
 
   it('Ctrl or Command A selects every bar', async () => {
     const { key, host } = await open()
-    for (const options of [{ ctrlKey: true }, { metaKey: true }]) {
+    for (const [name, options] of [
+      ['a', { ctrlKey: true }],
+      ['a', { metaKey: true }],
+      // a Russian layout, by the key's place
+      ['ф', { ctrlKey: true, code: 'KeyA' }],
+    ] as const) {
       key('Escape')
-      const event = key('a', options)
+      const event = key(name, options)
       expect(event.defaultPrevented).toBe(true)
       expect(
         [...host.querySelectorAll('.music-bar-number')].map((b) => b.getAttribute('aria-pressed')),

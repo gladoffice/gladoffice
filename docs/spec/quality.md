@@ -1786,6 +1786,23 @@ instruction while an input method commits it, and sends it on Enter`
 refused` (`tools/tests/check-composing.test.mjs`). The AI panel's Escape (it stops a run) and the
   rename fields of Audio's labels, the image editor's layers, the 3D outliner and Music's title
   ask it too.
+- **Shortcut letters** follow the keyboard layout: a key handler asks `letterKey`
+  (`@gladoffice/ui/letter-key`), never `event.code` alone (AZERTY's A is on the `KeyQ` place) nor
+  `event.key` alone (a Russian S types `ы`). A Latin letter is itself, so AZERTY and Dvorak
+  keep their own places; accented letters and the marks `, . ; : ' " ? ! < >`, which those
+  layouts have among the letters, are never a letter. A key that types another script (Russian, Greek, Arabic, Hebrew), and
+  one macOS turns into a sign with Option, is the letter of its place. The shell, Docs, Design,
+  Slides, SVG, Music, Audio, 3D and the image editor read their letters through it. On a Hebrew
+  layout the W place, and on a Greek one the Q place, type punctuation, so those two have no
+  letter there. Acceptance: `a shortcut letter is the one the layout types, on AZERTY and Dvorak
+too`, `a layout without Latin letters, and Option on macOS, give the letter by its place`
+  (`packages/ui/tests/letter-key.test.ts`), `Ctrl+S, Ctrl+O and Ctrl+P work on a layout without
+Latin letters, by the letter on Dvorak` (`apps/web/tests/shell-keys.test.ts`), `Docs letter keys
+follow the layout: AZERTY Ctrl+A and Dvorak Ctrl+; keep the paragraph formatting`
+  (`apps/docs/tests/coverage-a1-shortcuts.test.ts`), `a Russian layout selects all, cuts, undoes
+and saves by the place of the key` (`packages/artboard/src/components/shortcuts-keys.test.ts`),
+  `Docs keeps the paragraph formatting on AZERTY Ctrl+A, and Ctrl+S saves on a Russian layout`
+  (`e2e/web/shortcut-letters.spec.ts`).
 - **Form errors** are announced and named: a field is `aria-invalid` only while its error
   is visible (an empty field that is merely incomplete shows none), and then
   `aria-describedby` points at the error text (`role="alert"`), as in the PDF editor's

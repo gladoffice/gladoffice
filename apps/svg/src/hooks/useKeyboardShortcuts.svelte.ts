@@ -20,6 +20,7 @@ import { toggleMode } from '../store/mode'
 import { pictureFileOf, placeDomFile } from '../store/place-image'
 import { isEditableTarget } from '@gladoffice/ui/editable-target'
 import { isComposing } from '@gladoffice/ui/composing'
+import { letterKey } from '@gladoffice/ui/letter-key'
 import type { ZoomKey } from '@gladoffice/ui/zoom-keys'
 import { handleNodeEditKeyDown } from './useNodeEditing'
 
@@ -35,36 +36,27 @@ const NUDGE_STEP_LARGE = 10
 export const ZOOM_STEP = 1.25
 
 function onKeyDown(editor: Editor, event: KeyboardEvent): void {
-  if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'z') {
+  const key = letterKey(event)
+  if ((event.ctrlKey || event.metaKey) && !event.altKey && key === 'z') {
     event.preventDefault()
     // A pen draft gives back its last point before the document is undone.
     if (event.shiftKey) editor.document.redo()
     else if (!editor.tool.removeDraftPoint()) editor.document.undo()
     return
   }
-  if (
-    (event.ctrlKey || event.metaKey) &&
-    !event.altKey &&
-    !event.shiftKey &&
-    event.key.toLowerCase() === 'y'
-  ) {
+  if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && key === 'y') {
     event.preventDefault()
     editor.document.redo()
     return
   }
   // Saving and opening stay available while a text field has focus; the shell
   // runs them, and a handled key is not run a second time by its own listener.
-  if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 's') {
+  if ((event.ctrlKey || event.metaKey) && !event.altKey && key === 's') {
     event.preventDefault()
     editor.host.request(event.shiftKey ? 'save-as' : 'save')
     return
   }
-  if (
-    (event.ctrlKey || event.metaKey) &&
-    !event.altKey &&
-    !event.shiftKey &&
-    event.key.toLowerCase() === 'o'
-  ) {
+  if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && key === 'o') {
     event.preventDefault()
     editor.host.request('open')
     return
@@ -92,13 +84,7 @@ function onKeyDown(editor: Editor, event: KeyboardEvent): void {
   if (handleNodeEditKeyDown(editor, event)) return
 
   const designMode = editor.mode.mode === 'design'
-  if (
-    event.shiftKey &&
-    !event.ctrlKey &&
-    !event.metaKey &&
-    !event.altKey &&
-    event.key.toLowerCase() === 'a'
-  ) {
+  if (event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey && key === 'a') {
     event.preventDefault()
     toggleMode(editor)
     return
@@ -111,7 +97,7 @@ function onKeyDown(editor: Editor, event: KeyboardEvent): void {
     !event.ctrlKey &&
     !event.metaKey &&
     !event.altKey &&
-    event.key.toLowerCase() === 'o'
+    key === 'o'
   ) {
     event.preventDefault()
     editor.view.onionSkin = !editor.view.onionSkin
@@ -168,40 +154,40 @@ function onKeyDown(editor: Editor, event: KeyboardEvent): void {
       editor.viewport.zoomTo(1)
       return
     }
-    if (!event.shiftKey && event.key.toLowerCase() === 'a') {
+    if (!event.shiftKey && key === 'a') {
       event.preventDefault()
       selectAll(editor)
       return
     }
-    if (!event.shiftKey && event.key.toLowerCase() === 'x') {
+    if (!event.shiftKey && key === 'x') {
       event.preventDefault()
       cutSelection(editor)
       return
     }
   }
-  if (modifier && event.shiftKey && event.key.toLowerCase() === 'c') {
+  if (modifier && event.shiftKey && key === 'c') {
     event.preventDefault()
     convertSelectionToPath(editor)
     return
   }
-  if (modifier && event.key.toLowerCase() === 'c') {
+  if (modifier && key === 'c') {
     event.preventDefault()
     copySelection(editor)
     return
   }
   // With no shapes copied the browser goes on to fire paste, which may hold a picture.
-  if (modifier && event.key.toLowerCase() === 'v') {
+  if (modifier && key === 'v') {
     if (!hasClipboardContent(editor)) return
     event.preventDefault()
     pasteClipboard(editor)
     return
   }
-  if (modifier && event.key.toLowerCase() === 'd') {
+  if (modifier && key === 'd') {
     event.preventDefault()
     duplicateSelection(editor)
     return
   }
-  if (modifier && event.key.toLowerCase() === 'g') {
+  if (modifier && key === 'g') {
     event.preventDefault()
     if (event.shiftKey) ungroupSelection(editor)
     else groupSelection(editor)
@@ -229,7 +215,6 @@ function onKeyDown(editor: Editor, event: KeyboardEvent): void {
     return
   }
 
-  const toolKey = event.key.toLowerCase()
   const shortcuts = {
     v: 'select',
     n: 'node',
@@ -241,10 +226,10 @@ function onKeyDown(editor: Editor, event: KeyboardEvent): void {
     h: 'hand',
     z: 'zoom',
   } as const
-  const tool = shortcuts[toolKey as keyof typeof shortcuts]
+  const tool = shortcuts[key as keyof typeof shortcuts]
   if (tool && !modifier && !event.altKey) editor.tool.setTool(tool)
   // The Bone tool draws the setup pose, so it works in Design mode only.
-  if (toolKey === 'b' && designMode && !modifier && !event.altKey) editor.tool.setTool('bone')
+  if (key === 'b' && designMode && !modifier && !event.altKey) editor.tool.setTool('bone')
 }
 
 /** A picture on the system clipboard, pasted when no shapes are copied (Place image). */
@@ -279,7 +264,7 @@ function onZoomKey(editor: Editor, action: ZoomKey | undefined, event: KeyboardE
  * pressed while an input method composes is the composition's.
  */
 function saveFromField(editor: Editor, event: KeyboardEvent): void {
-  if (!(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== 's') return
+  if (!(event.ctrlKey || event.metaKey) || event.altKey || letterKey(event) !== 's') return
   if (!isEditableTarget(event.target)) return
   // nothing saves while an input method composes: the key is the composition's
   if (isComposing(event)) {
