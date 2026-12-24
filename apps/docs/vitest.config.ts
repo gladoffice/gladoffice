@@ -56,6 +56,9 @@ export default defineConfig({
         '@gladoffice/docx-engine': local('../../packages/docx-engine/src/index.ts'),
         '@gladoffice/i18n': local('../../packages/i18n/src/index.ts'),
         '@gladoffice/ooxml-repair/order.json': local('../../packages/ooxml-repair/src/order.json'),
+        '@gladoffice/ooxml-repair/has-signature': local(
+          '../../packages/ooxml-repair/src/has-signature.ts',
+        ),
         '@gladoffice/ooxml-repair/doc-info-fields': local(
           '../../packages/ooxml-repair/src/doc-info-fields.ts',
         ),

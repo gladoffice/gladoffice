@@ -251,6 +251,8 @@ export interface EditorContext {
    * read-only; docs/spec/shell.md).
    */
   onSaveAsFirst?(): void
+  /** The package inside a password-protected file is signed, which the shell cannot see. */
+  onSigned?(): void
   /**
    * The editor opened the file as a new copy in another format (Sheets' `.xlsx` of an
    * `.xlsb`): the opened file is not the tab's own, so a Save As in another format takes the

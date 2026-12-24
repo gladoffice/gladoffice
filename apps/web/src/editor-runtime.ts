@@ -441,6 +441,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       ...(design ? { onImportReport: (summary) => send({ type: 'import-report', summary }) } : {}),
       onFontReport: (fonts) => send({ type: 'font-report', fonts }),
       onSaveAsFirst: () => send({ type: 'save-as-first' }),
+      onSigned: () => send({ type: 'signed' }),
       onOpenedAsCopy: () => send({ type: 'opened-as-copy' }),
       onNewerFormat: (newer) => send({ type: 'newer-format', newer }),
       ...(design
@@ -483,7 +484,11 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
     // Docs asks for the password of its own files
     handle =
       message.kind !== 'docs' && context.file && isProtectedPackage(context.file)
-        ? await (await protectedFile()).mountProtected(root, context, mountEditor)
+        ? await (
+            await protectedFile()
+          ).mountProtected(root, context, mountEditor, async (bytes) =>
+            (await import('./templates')).asDocument(bytes),
+          )
         : await mountEditor(root, context)
     if (disposed) {
       disposeHandle()

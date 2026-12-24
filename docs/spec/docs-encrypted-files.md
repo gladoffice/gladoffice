@@ -52,7 +52,9 @@ The saved file keeps its password, as in Word:
   password hash runs on save; the package gets a fresh `keyData` salt and a new
   `dataIntegrity` HMAC. Every other stream and storage of the source compound file
   (`\x06DataSpaces`, summary information) is copied unchanged; the `cfb` writer
-  adds its own 4-byte `\x01Sh33tJ5` marker stream, which readers ignore.
+  adds its own 4-byte `\x01Sh33tJ5` marker stream, which readers ignore. `cfb` lays the
+  file out and writes the other streams; the package is copied into its place, as `cfb`
+  writes byte by byte and held the page for seconds at 40 MB.
 - A standard-encrypted source is saved with agile encryption (what Word 2013 and
   later do): opening it also derives a new agile key encryptor (AES-256, SHA-512,
   100 000 rounds) from the password, which the editor keeps instead of the password.
@@ -81,13 +83,21 @@ Only a file named as an Office package is taken for a protected one: a `.msg` wi
 attachment or an `.xls` that embeds one holds the same stream name and opens as ever. A
 workbook under Excel's own password (`VelvetSweatshop`: Excel opens it without asking) opens
 without asking here too, is saved under it again, and no notice speaks
-of a password that nobody set. A file that no password opens (rights management, an unknown
+of a password that nobody set. `docx-crypto` alone knows that password (`unaskedPassword`,
+`openUnasked`). A file that no password opens (rights management, an unknown
 encryption) is refused before any prompt, in Docs too, and the prompt forgets the password as
-it closes. A protected `.xltx`, `.xltm`, `.potx`, `.potm` or `.ppsm`, which would open as a new
-document, and Inspect document on a protected file say that the file is protected with a password.
+it closes. Inspect document on a protected file says that the file is protected with a password.
+
+A protected `.xltx`, `.xltm`, `.potx`, `.potm` or `.ppsm` asks for its password and opens as a new
+document, as an unprotected one does (a `.dotx` opens in Docs as the template it is, with or
+without a password). The shell names the new document without seeing its content, so a `.potm`
+or `.ppsm` without macros becomes a `.pptm`, not a `.pptx`; the editor frame makes the package
+inside a document by its content type (`asDocument`, `apps/web/src/templates.ts`). Its saves keep
+the password, the first one also when nothing was edited.
 
 Nobody sees a hidden editor (Batch convert, Office files to PDF), so there every encrypted
-file, a Word one too, fails at once and says that it is protected with a password.
+file, a Word one too, fails at once and says that it is protected with a password; a workbook
+under Excel's own password is converted as any other.
 
 ## Old formats
 
@@ -145,6 +155,7 @@ Acceptance criteria:
 - `re-encrypts with the source key encryptor and a fresh package salt`
 - `a standard-encrypted source re-encrypts as agile`
 - `the HMAC of a re-encrypted package verifies`
+- `writes the compound file as cfb does, whatever the size and place of the package`
 - `keeps the other compound-file streams when re-encrypting`
 - `Docs browser entry opens an encrypted docx after asking for its password`
 - `Docs browser entry saves an edited encrypted docx with the same password`
@@ -160,7 +171,16 @@ Acceptance criteria:
   (`apps/docs/tests/protected-file.test.ts`)
 - `a file with a password fails with that reason instead of an unseen prompt`
   (`apps/web/tests/hidden-editor.test.ts`)
-- `a template with a password says so` (`apps/web/tests/templates.test.ts`),
+- `a workbook under Excel's own password opens unseen, as the package inside`
+  (`apps/web/tests/hidden-editor.test.ts`),
+  `a template under Excel's own password opens as any other` (`apps/web/tests/templates.test.ts`)
+- `a template with a password becomes a new document still under it`,
+  `a template's package is made a document's by its content type, any other left alone`
+  (`apps/web/tests/templates.test.ts`),
+  `a protected template opens as a document, and its first save is one under the password`
+  (`apps/docs/tests/protected-file.test.ts`),
+  `a protected xltx asks for its password and opens as a new workbook`
+  (`e2e/web/protected-office-files.spec.ts`),
   `a document with a password says that it cannot be inspected`
   (`apps/web/tests/components/hidden-data-dialog.test.ts`),
   `an export tells what its format could not keep, once it is written`

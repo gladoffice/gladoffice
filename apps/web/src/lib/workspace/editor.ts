@@ -252,6 +252,8 @@ function receive(tab: Tab, data: EditorToShell): void {
     // a newer GladOffice's file opens read-only: never saved over, as an import report;
     // a tab reopened after a Save As holds the copy the user just picked
     if (tab.file && !tab.reopenedOnSave) keepNewerFile(tab)
+  } else if (data.type === 'signed') {
+    tab.signedInside = true
   } else if (data.type === 'opened-as-copy') {
     // the opened file is only the copy's source: the tab has no file of its own yet, as a
     // seeded one (shell.md, Save as type)
@@ -632,6 +634,7 @@ export async function mountInPage(
       onImportReport: (summary) => receiveMounted({ type: 'import-report', summary }),
       onFontReport: (fonts) => receiveMounted({ type: 'font-report', fonts }),
       onSaveAsFirst: () => receiveMounted({ type: 'save-as-first' }),
+      onSigned: () => receiveMounted({ type: 'signed' }),
       onOpenedAsCopy: () => receiveMounted({ type: 'opened-as-copy' }),
       onNewerFormat: (newer) => receiveMounted({ type: 'newer-format', newer }),
       onCompositionNotes: (notes) => receiveMounted({ type: 'composition-notes', notes }),

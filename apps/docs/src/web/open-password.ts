@@ -3,9 +3,15 @@
 // the editor mounts (docs/spec/docs-encrypted-files.md).
 import { flushSync, mount, unmount } from 'svelte'
 import type { OfficeFile } from '@gladoffice/platform'
-import { decryptDocx, DocxCryptoError, type DecryptedDocx } from '@gladoffice/docs-core/docx-crypto'
+import {
+  decryptDocx,
+  DocxCryptoError,
+  unaskedPassword,
+  type DecryptedDocx,
+} from '@gladoffice/docs-core/docx-crypto'
 import type { Lang } from '@gladoffice/i18n'
 import { translate } from '@gladoffice/docs-core/i18n/locale'
+import { hasSignature } from '@gladoffice/ooxml-repair/has-signature'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import PasswordDialog from '../web-svelte/PasswordDialog.svelte'
 import type { PasswordDialogProps } from '../web-svelte/protection-props'
@@ -99,8 +105,8 @@ function askOpenPassword<T>(
   }
 }
 
-/** Excel's own password, of workbooks that open there without asking (MS-OFFCRYPTO 2.4.2.3) */
-const EXCEL_OWN = 'VelvetSweatshop'
+/** The opened file, and whether the package inside is signed, which only its editor can see */
+type Opened = DecryptedDocx & { signed: boolean }
 
 /**
  * Ask for `file`'s password and decrypt it; `failure` says why it cannot be decrypted at all.
@@ -113,21 +119,21 @@ export const decryptAsked = (
   lang: () => Lang,
   failure: (error: unknown, unsupported: boolean) => Error | Promise<Error>,
   showing?: (shown: boolean) => void,
-): OpenPasswordPrompt<DecryptedDocx> => {
+): OpenPasswordPrompt<Opened> => {
   const attempt = async (password: string | undefined, wrongPassword: typeof WRONG_PASSWORD) => {
     try {
-      return await decryptDocx(file.bytes, password)
+      const opened = await decryptDocx(file.bytes, password)
+      return { ...opened, signed: hasSignature(opened.plain) }
     } catch (error) {
       const reason = error instanceof DocxCryptoError ? error.reason : undefined
       if (reason === 'wrong-password') return wrongPassword
       throw await failure(error, reason === 'unsupported')
     }
   }
-  let prompt: OpenPasswordPrompt<DecryptedDocx> | undefined
+  let prompt: OpenPasswordPrompt<Opened> | undefined
   let closed = false
-  const unasked = /\.xl\w+$/i.test(file.name) ? EXCEL_OWN : undefined
   return {
-    result: attempt(unasked, WRONG_PASSWORD).then((opened) => {
+    result: attempt(unaskedPassword(file.name), WRONG_PASSWORD).then((opened) => {
       if (opened !== WRONG_PASSWORD) return opened
       if (closed) return null
       prompt = askOpenPassword(container, file.name, lang, attempt)

@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { fileKind } from '../src/file-kind'
-import { fromTemplate, isTemplate } from '../src/templates'
-
-vi.mock('../src/i18n/runtime.svelte', () => ({ currentLang: () => 'en' }))
+import { asDocument, fromTemplate, isTemplate } from '../src/templates'
 
 const blank = new Uint8Array(readFileSync(resolve(__dirname, '../../../fixtures/blank/blank.pptx')))
 const PRESENTATION = 'presentationml.presentation.main+xml'
@@ -34,11 +33,29 @@ describe('templates open as new documents', () => {
     expect(types).not.toContain(TEMPLATE)
   })
 
-  it('a template with a password says so', async () => {
+  it('a template with a password becomes a new document still under it', async () => {
     const book = resolve(__dirname, '../../../e2e/fixtures/protected/book.xlsx')
     const bytes = new Uint8Array(readFileSync(book))
     const file = { id: 'a', name: 'Budget.xltx', bytes, mimeType: '', lastModified: 1 }
-    await expect(fromTemplate(file)).rejects.toThrow(/protected with a password/)
+    const doc = await fromTemplate(file)
+    expect(doc).toMatchObject({ name: 'Budget.xlsx', bytes })
+    expect(doc.id).not.toBe('a')
+  })
+
+  it("a template's package is made a document's by its content type, any other left alone", async () => {
+    const types = strFromU8(unzipSync(await asDocument(potx()))['[Content_Types].xml']!)
+    expect(types).toContain(PRESENTATION)
+    expect(types).not.toContain(TEMPLATE)
+    expect(await asDocument(blank)).toBe(blank)
+  })
+
+  it("a template under Excel's own password opens as any other", async () => {
+    const book = resolve(__dirname, '../../../e2e/fixtures/protected/excel-own.xlsx')
+    const bytes = new Uint8Array(readFileSync(book))
+    const file = { id: 'a', name: 'Budget.xltx', bytes, mimeType: '', lastModified: 1 }
+    const doc = await fromTemplate(file)
+    expect(doc.name).toBe('Budget.xlsx')
+    expect(Object.keys(unzipSync(doc.bytes))).toContain('xl/workbook.xml')
   })
 
   it('a template whose part inflates past its declared size is refused before unzipping', async () => {
