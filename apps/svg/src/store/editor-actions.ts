@@ -3,6 +3,7 @@ import { isConvertibleToPath } from '../engine/to-path'
 import { createGroup } from '../model/factories'
 import { findParentId, topLevelIds } from '../model/geometry'
 import type { NodeId, Project, SceneNode, Vec2 } from '../model/types'
+import { adopt } from './brought-content'
 import { byNode, SetNodePropsCommand } from './commands'
 import type { Command } from './commands'
 import type { ClipboardSnapshot, Editor } from './editor.svelte'
@@ -67,7 +68,7 @@ export function cloneSnapshot(
   const parents = Object.fromEntries(
     snapshot.roots.map((oldId, index) => [roots[index], snapshot.parents[oldId] ?? null]),
   )
-  return { roots, nodes, parents }
+  return { roots, nodes, parents, source: snapshot.source }
 }
 
 function insertAfter(ids: NodeId[], afterId: NodeId, id: NodeId): NodeId[] {
@@ -85,7 +86,8 @@ export function AddSnapshotCommand(
     apply(project) {
       if (Object.keys(snapshot.nodes).some((id) => project.nodes[id])) return project
       let rootIds = project.rootIds
-      const nodes: Record<NodeId, SceneNode> = { ...project.nodes, ...snapshot.nodes }
+      const { nodes: added, ...kept } = adopt(project, snapshot)
+      const nodes: Record<NodeId, SceneNode> = { ...project.nodes, ...added }
 
       snapshot.roots.forEach((id) => {
         const placement = placements?.get(id)
@@ -99,7 +101,7 @@ export function AddSnapshotCommand(
           rootIds = placement ? insertAfter(rootIds, placement.afterId, id) : [...rootIds, id]
         }
       })
-      return { ...project, nodes, rootIds }
+      return { ...project, ...kept, nodes, rootIds }
     },
     invert(preApplyProject) {
       return preApplyProject

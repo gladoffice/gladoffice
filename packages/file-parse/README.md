@@ -28,9 +28,8 @@ One export, `.` (`src/index.ts`):
 
 ## Rules
 
-- Upstream GenOffice code (Apache-2.0): keep edits minimal so upstream fixes cherry-pick
-  cleanly, and put GladOffice additions in other packages. Every edited file says
-  `Modified by GladOffice.` after its SPDX line ([AGENTS.md](../../AGENTS.md)). This README is Apache-2.0.
+- Upstream GenOffice code (Apache-2.0) outside `glad/`: where a change goes and how to update is
+  in [UPSTREAM.md](../../UPSTREAM.md). This README is Apache-2.0.
 
 ## Spec
 

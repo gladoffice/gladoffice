@@ -398,6 +398,7 @@ export default {
   'toast.openFailed': 'Tidak dapat membuka fail itu.',
   'toast.importLottieFailed': 'Tidak dapat mengimport fail Lottie itu.',
   'toast.placeImageFailed': 'Tidak dapat menyisipkan imej itu.',
+  'toast.pressToPaste': 'Tekan {key} untuk menampal',
 
   'io.importedLottieName': 'Lottie diimport',
 
@@ -551,6 +552,8 @@ export default {
     'Peraturan CSS yang tidak disokong dikekalkan sebagai helaian gaya: {selectors}.',
   'io.svg.scriptStripped':
     'Skrip dan pengendali peristiwa telah dialih keluar daripada markup yang diimport.',
+  'io.svg.linkedPictures':
+    '{count} gambar terpaut tidak dimuatkan dan kelihatan kosong. Alamatnya kekal dalam fail.',
   'io.svg.scriptPreserved':
     'Elemen <script> peringkat akar dikekalkan dalam pengepala dokumen; ia tidak dijalankan dalam editor.',
   'io.svg.scriptSaved': 'Skrip milik fail ini turut disimpan bersamanya.',

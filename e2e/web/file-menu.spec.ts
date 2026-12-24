@@ -4,7 +4,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 import { PDFDocument } from 'pdf-lib'
-import { editor, fallbackFileApis, openFile, type Kind, homeCardName } from './helpers'
+import { editor, fallbackFileApis, openFile, type Kind, homeCardName, SAVE_ITEM } from './helpers'
 
 async function emulatePlatform(page: Page, platform: string): Promise<void> {
   await page.addInitScript((value) => {
@@ -52,7 +52,7 @@ for (const [platform, open, saveAs] of [
       await trigger.click()
       const menu = frame.getByRole('menu')
       await expect(menu.getByRole('menuitem', { name: /^Open…/ })).toContainText(open)
-      await expect(menu.getByRole('menuitem', { name: /^Save(?! [Aa]s)/ })).toBeVisible()
+      await expect(menu.getByRole('menuitem', { name: SAVE_ITEM })).toBeVisible()
       await expect(menu.getByRole('menuitem', { name: /^Save As…/ })).toContainText(saveAs)
       await page.keyboard.press('Escape')
       await expect(menu).toHaveCount(0)

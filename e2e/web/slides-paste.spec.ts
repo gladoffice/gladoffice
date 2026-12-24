@@ -82,6 +82,35 @@ test('words copied elsewhere after a box paste as words', async ({ page, context
   await expect(texts.last()).toContainText('Newer words')
 })
 
+test('Paste in the menu names the keys where the browser refuses the clipboard, and pastes no older box', async ({
+  page,
+  context,
+}) => {
+  await allowClipboard(context)
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await page.locator('.create-card.design').click()
+  const frame = await editor(page, 'design')
+  const texts = frame.locator('.artboard-viewport .artboard-page-shell [data-el-type="text"]')
+  const view = (await frame.locator('.artboard-viewport').boundingBox())!
+  await page.mouse.click(view.x + 20, view.y + 20)
+  await frame.locator('body').evaluate(() => navigator.clipboard.writeText('A box'))
+  await page.keyboard.press(`${MOD}+V`)
+  await expect(texts).toHaveCount(1)
+  await page.keyboard.press('Escape')
+  const choose = async (item: RegExp) => {
+    await texts.first().click({ button: 'right' })
+    await frame.getByRole('menuitem').filter({ hasText: item }).click()
+  }
+  await choose(/^\s*Copy(?! style)/)
+  await frame.locator('body').evaluate(() => {
+    navigator.clipboard.read = () => Promise.reject(new DOMException('no', 'NotAllowedError'))
+  })
+  await choose(/^\s*Paste(?! style)/)
+  await expect(frame.getByText(/^Press .+ to paste$/)).toBeVisible()
+  await expect(texts).toHaveCount(1)
+})
+
 // WebKit fires copy only from an editable focus (docs/spec/editors/design-editing.md, Canvas
 // clipboard keys in Safari): without the copy event the older table stays on the clipboard
 // and pastes instead of the copied box

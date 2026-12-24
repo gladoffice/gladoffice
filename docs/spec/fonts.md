@@ -863,10 +863,11 @@ and in every export alike:
   coarser than its files: Noto Sans SC's files hold Hangul, yet it has no `korean` tag,
   so Hangul in it is written in Noto Sans KR. A character belongs to a script by its
   Unicode `Script` property; a combining mark (`Inherited`) goes with the character before it,
-  and so does a sign Arabic or Devanagari shares with other scripts (the Arabic comma, the
-  danda), so the danda of a Bengali text stays in its Bengali family. The baht sign is drawn as
-  Thai text is. None of these signs makes a family lack a script (the validator's check), and punctuation, spaces and digits shared by all scripts (`Common`) stay in
-  the box's own family. The fallbacks are sans faces whatever the family's category.
+  and a sign Arabic or Devanagari shares with other scripts (the Arabic comma, the danda) is
+  drawn as theirs, unless the text before it is of a script the table lacks: the danda of a
+  Bengali text stays in its Bengali family. The baht sign is drawn as Thai text is. None of
+  these signs makes a family lack a script (the validator's check), and punctuation, spaces and
+  digits shared by all scripts (`Common`) stay in the box's own family. The fallbacks are sans faces whatever the family's category.
 - **The CLI's npm package** carries, without the hosted fonts pack, a face for every script
   of the 21 UI languages except kana (owner decision, 2026-12-12; about 4.0 MB more): Noto Sans SC, Noto
   Sans KR (sliced like Noto Sans SC), Heebo, Noto Sans Arabic, Noto Naskh Arabic, Noto Sans

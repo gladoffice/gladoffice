@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice.
 import { ZipLimitError, type CentralRecord } from './central-directory'
 
 type Payload = Pick<CentralRecord, 'name' | 'method' | 'csize' | 'usize'>

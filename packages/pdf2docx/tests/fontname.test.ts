@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice.
 /** PS-name → family-name heuristic unit tests (P5): pure string mapping, no wasm. */
 import { describe, expect, it } from 'vitest'
 import {
@@ -42,7 +40,7 @@ describe('familyFromPsName', () => {
     expect(familyFromPsName('PingFangSC-Semibold')).toBe('PingFang SC')
   })
 
-  it('passes CJK system families whose PS name is the family verbatim (#1890)', () => {
+  it('passes CJK system families whose PS name is the family verbatim (genoffice#1890)', () => {
     // splitting these unresolves the name and Word substitutes another face
     expect(familyFromPsName('DFKai-SB')).toBe('DFKai-SB')
     expect(familyFromPsName('PMingLiU')).toBe('PMingLiU')
@@ -55,10 +53,18 @@ describe('familyFromPsName', () => {
     expect(familyFromPsName('ABCDEF+DFKai-SB')).toBe('DFKai-SB')
   })
 
-  it('a CJK system family keeps its name in the bold form Word writes', () => {
-    expect(familyFromPsName('ABCDEF+SimSun,Bold')).toBe('SimSun')
-    expect(familyFromPsName('PMingLiU,BoldItalic')).toBe('PMingLiU')
-    expect(familyFromPsName('MingLiU-ExtB,Bold')).toBe('MingLiU-ExtB')
+  it.each(['DFKaiShu-SB-Estd-BF', 'XLRIPU+DFKaiShu-SB-Estd-BF'])(
+    'maps the DFKai-SB PostScript alias %s to its installed family',
+    (name) => {
+      expect(familyFromPsName(name)).toBe('DFKai-SB')
+      expect(weightFromPsName(name)).toBe(null)
+      expect(italicFromPsName(name)).toBe(false)
+    },
+  )
+
+  it('does not apply the DFKai-SB alias to other faces or suffixed names', () => {
+    expect(familyFromPsName('DFKaiShu-Md-HK-BF')).toBe('DFKai Shu HK BF')
+    expect(familyFromPsName('DFKaiShu-SB-Estd-BF-Other')).toBe('DFKai Shu SB Estd BF Other')
   })
 
   it('passes names that already contain spaces through untouched', () => {

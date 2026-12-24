@@ -499,8 +499,10 @@ Source: `getSlideAnimations(slide)` (E/animation.ts:1110) returns `SlideAnimatio
 
 PowerPoint's **Zoom** (preset 53, entrance and exit; 23 is its Basic Zoom) is unmodelled, and its
 nearest effect is `zoom` or `zoom-out`, not a fade: it plays as one, and a slide written again
-has a Basic Zoom. Acceptance: `a Zoom stays a Zoom when another shape of its slide is written
-again` (`packages/pptx-artboard/tests/motion.test.ts`).
+has a Basic Zoom. A save that writes the slide's timing again names, as animation effects played
+as others (Lossy on export), the effects it wrote in place of such presets and of `splitIn`,
+`bounce` and `flipIn`. Acceptance: `a Zoom stays a Zoom when another shape of its slide is written
+again`, `a save names no replaced preset that the user took off or left on an untouched slide` (`packages/pptx-artboard/tests/motion.test.ts`).
 
 The play order follows the main sequence:
 
@@ -755,8 +757,10 @@ other children`, `a child of a nested group keeps its animation when a sibling i
      the slide. A group's lock and roles are not in a `.pptx`, so they change nothing
      there; a child is hidden in place (Hidden objects). Whenever a
      kept group's child is written again, the slide's timing is
-     rebuilt so its animations follow it. A group written again as a whole, flattened
-     as in Export, is one with no `chOff`/`chExt`, an empty one, one whose other
+     rebuilt so its animations follow it. A group flattened by an earlier save has its own
+     effects on each of its shapes, as in Export, whenever the timing is written again (`a group
+written in one save keeps its own animation on every shape in the next`). A group written
+     again as a whole, flattened as in Export, is one with no `chOff`/`chExt`, an empty one, one whose other
      properties changed, one whose kept children changed order, or
      one with a changed video or sound in a nested group. Acceptance: `a scaled group keeps its SVG
 picture, chart and OLE object, only its frame changes`, `changing one child of a group

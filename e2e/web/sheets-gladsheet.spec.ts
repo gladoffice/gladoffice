@@ -11,7 +11,14 @@ import {
   packGladsheet,
   unpackGladsheet,
 } from '@gladoffice/gladsheet'
-import { closeActive, fallbackFileApis, fileMenuItem, menuEntries, saveDownload } from './helpers'
+import {
+  closeActive,
+  fallbackFileApis,
+  fileMenuItem,
+  menuEntries,
+  saveDownload,
+  SAVE_ITEM,
+} from './helpers'
 import { cell, keepNotices, openSheet } from './sheets-helpers'
 
 test.beforeEach(async ({ page }) => {
@@ -96,7 +103,7 @@ test('a .gladsheet opens in Sheets and saving it carries the row ids of the open
   await expect.poll(() => cell(frame, 'A2')).toBe('old')
   await editA1(page, frame, 'edited')
   const download = page.waitForEvent('download')
-  await fileMenuItem(page, /^Save(?! As)/)
+  await fileMenuItem(page, SAVE_ITEM)
   const again = await download
   expect(again.suggestedFilename()).toBe('Values.gladsheet')
   const path = info.outputPath('Values-again.gladsheet')
@@ -139,7 +146,7 @@ test('opening a merged .gladsheet shows the review notice', async ({ page }, inf
   // saving marks them as reviewed: the saved file has no review issue
   await editA1(page, frame, 'checked')
   const download = page.waitForEvent('download')
-  await fileMenuItem(page, /^Save(?! As)/)
+  await fileMenuItem(page, SAVE_ITEM)
   const reviewed = info.outputPath('Merged-reviewed.gladsheet')
   await (await download).saveAs(reviewed)
   const issues = checkGladsheet(unpackGladsheet(new Uint8Array(await readFile(reviewed))))

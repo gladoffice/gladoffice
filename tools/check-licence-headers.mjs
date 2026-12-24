@@ -4,9 +4,9 @@
 // file says `SPDX-License-Identifier: Apache-2.0`, except a template (packages/templates,
 // MIT) and a file whose header names third-party code with its copyright (it keeps that
 // code's licence). "GenOffice file" means a path that exists in the clone base
-// (UPSTREAM.md); "changed" means its text differs from the base once the GladOffice header
-// lines are set aside, so a file that only gained the SPDX line is not changed. A GenOffice
-// file rewritten so that no upstream code is left needs no `Modified by GladOffice.` line,
+// (UPSTREAM.md), or for an engine package in its last vendor commit; "changed" means its
+// text differs from the base once the GladOffice header lines are set aside, so a file that
+// only gained the SPDX line is not changed. A GenOffice file rewritten so that no upstream code is left needs no `Modified by GladOffice.` line,
 // and is listed in REWRITTEN with its reason.
 //
 //   node tools/check-licence-headers.mjs              check (exit 1 on a problem)
@@ -17,6 +17,8 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+
+import { ENGINES, vendorCommit } from './upstream.mjs'
 
 /** The GenOffice clone base (UPSTREAM.md): its commit in this repository's history, then the
  * upstream commit with the same tree, for a checkout that has the `upstream` remote. */
@@ -157,6 +159,13 @@ export function check(cwd, bases = BASES) {
     base,
     files.filter((path) => inBase.has(path)),
   )
+  for (const engine of ENGINES) {
+    const vendor = vendorCommit(cwd, engine)
+    if (!vendor) continue
+    const ours = files.filter((path) => path.startsWith(`packages/${engine}/`))
+    for (const path of ours) baseTexts.delete(path)
+    for (const [path, text] of readBase(cwd, vendor.commit, ours)) baseTexts.set(path, text)
+  }
   const problems = []
   for (const path of files) {
     const problem = problemOf(path, readFileSync(join(cwd, path), 'utf8'), baseTexts.get(path))

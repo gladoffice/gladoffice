@@ -6,6 +6,7 @@
   import { getContext } from 'svelte'
   import type { NodeId, Project } from '../../model/types'
   import CanvasNode from './CanvasNode.svelte'
+  import { drawnPath } from '../../engine/path-edit'
   import { arcPathData, isPartialEllipse } from '../../model/arc'
   import { clipShapeOf, drawnChildren } from '../../model/clip'
   import { canvasMarkup } from '../../io/svg-preserve'
@@ -46,6 +47,9 @@
   const shape = $derived(
     node && node.type !== 'group' && node.type !== 'foreign' ? shapeAttributes(node, idPrefix) : {},
   )
+  // where the shape is drawn in its own coordinates (docs/spec/svg-editor.md, Source coordinates)
+  const x = $derived(node?.origin?.x ?? 0)
+  const y = $derived(node?.origin?.y ?? 0)
   const nextAncestors = $derived(new Set(ancestors).add(id))
   // a kept clip-path (preserved attributes) stays unless the group is a clipping group
 </script>
@@ -84,31 +88,39 @@
       style:pointer-events={node.locked ? 'none' : undefined}
     >
       {#if node.type === 'rect'}
-        <rect {...shape} width={node.width} height={node.height} rx={node.rx} ry={node.ry} />
+        <rect
+          {...shape}
+          {x}
+          {y}
+          width={node.width}
+          height={node.height}
+          rx={node.rx}
+          ry={node.ry}
+        />
       {:else if isPartialEllipse(node)}
-        <path {...shape} d={arcPathData(node)} />
+        <path {...shape} d={arcPathData(node, { x, y })} />
       {:else if node.type === 'ellipse'}
-        <ellipse {...shape} cx={0} cy={0} rx={node.rx} ry={node.ry} />
+        <ellipse {...shape} cx={x} cy={y} rx={node.rx} ry={node.ry} />
       {:else if node.type === 'line'}
-        <line {...shape} x1={0} y1={0} x2={node.x2} y2={node.y2} />
+        <line {...shape} x1={x} y1={y} x2={x + node.x2} y2={y + node.y2} />
       {:else if node.type === 'polygon' && node.closed}
         <polygon {...shape} points={polygonPoints(node.points)} />
       {:else if node.type === 'polygon'}
         <polyline {...shape} points={polygonPoints(node.points)} />
       {:else if node.type === 'path' || node.type === 'shape'}
-        <path {...shape} d={node.d} />
+        <path {...shape} d={drawnPath(node, node.d)} />
       {:else if node.type === 'text'}
         <text
           {...shape}
-          x={0}
-          y={0}
+          {x}
+          {y}
           font-family={node.fontFamily}
           font-size={node.fontSize}
           font-weight={node.fontWeight}
           text-anchor={node.textAnchor}>{shownText}</text
         >
       {:else if node.type === 'image'}
-        <image {...shape} href={node.href} width={node.width} height={node.height} />
+        <image {...shape} {x} {y} href={node.href} width={node.width} height={node.height} />
       {/if}
     </g>
   {/if}

@@ -274,6 +274,20 @@ const caretParagraphDom = (editor: Editor): HTMLElement | null => {
   return dom instanceof HTMLElement ? dom : null
 }
 
+/** The first-line indent of a line of text there: a lone equation is drawn without it
+ *  (.doc-math-alone), so it is read from an empty copy of the paragraph beside the page. */
+function textIndentOf(el: HTMLElement): string {
+  const page = el.closest('.doc-page')
+  if (!page || !el.classList.contains('doc-math-alone')) return getComputedStyle(el).textIndent
+  const twin = page.cloneNode(false) as HTMLElement
+  const line = twin.appendChild(el.cloneNode(false) as HTMLElement)
+  line.classList.remove('doc-math-alone')
+  page.after(twin)
+  const indent = getComputedStyle(line).textIndent
+  twin.remove()
+  return indent
+}
+
 /**
  * Word's ruler shows the effective indent: a direct w:ind value when the
  * paragraph has one, else what the style or numbering level lays out (read
@@ -290,14 +304,14 @@ export function paragraphIndents(editor: Editor): ParagraphIndents {
     const el = caretParagraphDom(editor)
     const cs = el ? getComputedStyle(el) : null
     const isList = editor.isActive('docListItem')
-    if (cs) {
+    if (el && cs) {
       if (left === null)
         left =
           (cssLengthToTwips(cs.marginInlineStart) ?? 0) +
           (isList ? (cssLengthToTwips(cs.paddingInlineStart) ?? 0) : 0)
       if (right === null) right = cssLengthToTwips(cs.marginInlineEnd) ?? 0
       if (firstLine === null) {
-        const textIndent = cssLengthToTwips(cs.textIndent) ?? 0
+        const textIndent = cssLengthToTwips(textIndentOf(el)) ?? 0
         if (isList && textIndent <= 0) {
           const hang =
             cssLengthToTwips(cs.getPropertyValue('--li-hang')) ??

@@ -132,6 +132,7 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/platform/package-entries',
   // the React-free subpaths of @gladoffice/ui (React-free subpaths of `@gladoffice/ui`)
   '@gladoffice/ui/color',
+  '@gladoffice/ui/css-colors',
   '@gladoffice/ui/font-list',
   '@gladoffice/ui/pasted-html',
   '@gladoffice/ui/safe-external-url',
