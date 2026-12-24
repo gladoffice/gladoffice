@@ -2843,6 +2843,16 @@ is the same`, `an object whose lines moved is put in again, with those that lie 
 object that is gone, or its whole sheet, is taken out`, `an object a change has marked is put in
 again`; E2E (`e2e/web/sheets-scroll-objects.spec.ts`) `charts and pictures keep their nodes while
 the sheet scrolls`, `an object left in place by a scroll lies where a new one would`.
+- **Charts over formulas.** At the end of a calculation the charts whose ranges hold a cell it has
+  written are read again, all at once, and the new results go into the chart's stored copy as an
+  edited number does. A calculation of a workbook nobody has changed writes nothing into its
+  charts. A chart the file holds no values for reads its cells once they have loaded. Acceptance
+  (`apps/sheets/tests/chart-formula-results.test.ts`): `a chart with cached values shows and saves
+the new results, redrawn once`, `a chart without cached values is redrawn once, and nothing is
+written into it`, `a chart over other cells is left alone`, `a calculation without an edit, as
+after opening, changes no chart of the file`, `a chart without cached values reads its cells once
+they are loaded`. The fallback that calculates a large workbook without the grid's engine
+  announces no results: there a chart follows the cells the user edits only.
 - **Floating panels.** The chart Format pane and Select Data, Find and Replace, the
   slicer and timeline panels, and the Watch Window are Svelte too
   (`src/chrome/panels/`). They render after the frame's `<main>`, where the React

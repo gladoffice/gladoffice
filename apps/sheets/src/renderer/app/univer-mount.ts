@@ -25,7 +25,6 @@ import {
   InterceptorEffectEnum,
   CellValueType,
 } from '@univerjs/core'
-import { FormulaExecutedStateType } from '@univerjs/engine-formula'
 import { UniverSheetsConditionalFormattingPreset } from '@univerjs/preset-sheets-conditional-formatting'
 import UniverPresetSheetsConditionalFormattingEnUS from '@univerjs/preset-sheets-conditional-formatting/locales/en-US'
 import {
@@ -137,7 +136,7 @@ import { installSheetRangeReferences } from '../formula-3d-reference'
 import { installFormulaExcelFixes } from '../formula-excel-fixes'
 import { installExtraFunctions } from '../formula-extra-functions'
 import { cellEditRefusal } from '../sheet-edit-guard'
-import { flushPendingChartDataSync } from '../visual-edit-sync'
+import { followCalculation } from '../visual-edit-sync'
 import { hyperlinkEditAt } from '../edit-journal'
 import { getLang, t } from '../i18n/locale'
 import { lastSurvivingScreenLine, netAxisDelta, screenToFile } from '../view-transform'
@@ -700,11 +699,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
       }
     },
   )
-  const calcEndDisposable = runtime.univerAPI.getFormula().calculationEnd((executed) => {
-    if (executed === FormulaExecutedStateType.SUCCESS) {
-      flushPendingChartDataSync(visualSyncContext())
-    }
-  })
+  const calcEndDisposable = followCalculation(runtime, visualSyncContext)
   const journalDisposable = installJournalListener({
     runtime,
     editingCellRef,

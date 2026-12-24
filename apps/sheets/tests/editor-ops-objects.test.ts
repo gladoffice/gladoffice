@@ -38,7 +38,7 @@ async function apply(f: Fixture, ...ops: WorkbookOperation[]) {
   // The App wires these handlers; the shared headless fixture leaves them empty.
   const visualContext: VisualSyncContext = {
     ...f.refs,
-    chartSyncRef: { current: { timer: null, dirty: new Map(), pending: new Map() } },
+    chartSyncRef: { current: { timer: null, dirty: new Map() } },
     setMessage: (message) => f.messages.push(message),
     setPendingEdits() {},
     refreshLazyVisuals() {},

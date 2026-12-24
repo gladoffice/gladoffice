@@ -34,7 +34,7 @@ import {
   setInstalledVisualFrames,
 } from '../visual-state'
 import { loadedWorkbookVisuals, loadWorkbookVisuals } from '../visuals-loader'
-import type { UniverRuntime, LazyWorkbookState } from '../univer-state'
+import type { UniverRuntime, UniverWorksheet, LazyWorkbookState } from '../univer-state'
 import { lazyRangeEditable } from './lazy-window'
 import { readSheetRangeMapped } from './sidecar-read'
 
@@ -245,6 +245,13 @@ export async function readChartGridValues(
   return (await readChartGrid(state, runtime, sheetId, rangeText)).values
 }
 
+/// A formula's result as the grid has calculated it, else the file's.
+const shownResult = (
+  target: UniverWorksheet,
+  { row, column, value, formula }: StreamedCellLike,
+): ChartGridValue =>
+  formula === undefined ? value : (target.getRange(row, column).getRawValue() ?? value)
+
 /// Also reports formula cells with no value to read, so the chart sync can
 /// keep the series cache rather than bake them as 0.
 export async function readChartGrid(
@@ -281,7 +288,10 @@ export async function readChartGrid(
     ) {
       throw new Error(t('appSheetStillIndexing'))
     }
-    screenCells = mapped?.screen.cells ?? []
+    screenCells = (mapped?.screen.cells ?? []).map((cell) => ({
+      ...cell,
+      value: shownResult(target, cell),
+    }))
   }
   return buildStreamedChartGrid(
     bounds,
@@ -321,6 +331,9 @@ export async function readChartRangeVector(
   if (rangeCellCount(bounds) > 1000)
     throw new Error(t('appRangeTooManyCells', { range, max: 1000 }))
   const ref = absRangeRef(target.getSheetName(), range)
+  // cells that are still to come would read as empty ones
+  const wait = () => new Promise((resolve) => setTimeout(resolve, 150))
+  while (state.flags.preloadRunning) await wait()
   if (state.formulaMode) {
     // Raw values: the view model may hold interceptor display strings.
     const vector = (
@@ -331,16 +344,18 @@ export async function readChartRangeVector(
   const cells = new Map<string, string | number | boolean | null | undefined>()
   const sheetMeta = state.file.sheets.find((candidate) => candidate.id === sheetId)
   if (sheetMeta) {
-    const mapped = await readSheetRangeMapped(state, sheetId, { ...bounds }, sheetMeta)
-    if (
+    const read = () => readSheetRangeMapped(state, sheetId, { ...bounds }, sheetMeta)
+    let mapped = await read()
+    while (
       mapped &&
       !mapped.raw.indexingComplete &&
       (mapped.indexedThroughScreen === null || mapped.indexedThroughScreen < bounds.endRow)
     ) {
-      throw new Error(t('appSheetStillIndexing'))
+      await wait()
+      mapped = await read()
     }
     for (const cell of mapped?.screen.cells ?? []) {
-      cells.set(`${cell.row}:${cell.column}`, cell.value)
+      cells.set(`${cell.row}:${cell.column}`, shownResult(target, cell))
     }
   }
   for (const entry of journalEntriesInRange(state.editJournal, sheetId, bounds)) {
