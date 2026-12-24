@@ -84,23 +84,22 @@ async function authorField(state: PdfApplyState, edit: FieldEdit, env: PdfApplyE
   switch (edit.kind) {
     case 'create':
       createField(doc, edit.pageIndex, edit.spec);
-      return;
+      break;
     case 'signature': {
       const name = edit.name ?? freeSignatureName(doc);
       const bytes = await addSignatureField(saveDocument(doc), edit.pageIndex, edit.rect, name);
       return reopenSaved(state, env, bytes);
     }
     case 'update':
-      if (edit.patch.alternateName !== undefined && isSigned(doc))
-        throw new Rejected('a tooltip edit rewrites the file, which would break its signatures');
       updateField(doc, edit.pageIndex, edit.index, edit.patch);
-      if (edit.patch.name === undefined) return;
-      // the form environment finds a renamed field only in a reopened document
-      await drawUndrawnText(doc);
-      return reopenSaved(state, env);
+      break;
     case 'remove':
-      deleteField(doc, edit.pageIndex, edit.index, !isSigned(doc));
+      return deleteField(doc, edit.pageIndex, edit.index, !isSigned(doc));
   }
+  // the form environment finds a new or renamed field only in a reopened document, and the
+  // save refuses a tooltip on a signed one
+  await drawUndrawnText(doc);
+  return reopenSaved(state, env);
 }
 const op = (name: string, list: readonly SharedPdfOp<unknown>[]) =>
   list.find((entry) => entry.tool.name === name) as Shared;

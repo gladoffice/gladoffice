@@ -15,7 +15,7 @@ import type { PdfDocument } from '../../engine/pdfium/document';
 import type { Rect } from '../../engine/pdfium/links';
 import { PdfAgentFailure } from './agent-failure';
 import { hexColor, opTool, pageIndex, schema, validRect, type SharedPdfOp } from './ops';
-import { FIELD_TYPES } from './form-fill';
+import { FIELD_TYPES, overLimit } from './form-fill';
 
 const TYPES = FIELD_TYPES;
 const name = { type: 'string', minLength: 1, maxLength: 256 };
@@ -144,6 +144,8 @@ export const PDF_FIELD_EDIT_OPS: readonly SharedPdfOp<FieldEdit>[] = [
           done: 'Created the signature field.',
         };
       }
+      if ((input.value as string)?.length > (input.maxLength as number))
+        throw new PdfAgentFailure('invalid', overLimit(input.maxLength as number));
       const flags = withFlags(0, input, type);
       const spec: FieldSpec = {
         type,
