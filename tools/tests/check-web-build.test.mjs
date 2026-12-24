@@ -181,6 +181,9 @@ test('Sheets first open excludes the print layout', () => {
   for (const module of [
     'apps/sheets/src/renderer/print-html.ts',
     'apps/sheets/src/renderer/print-visuals.ts',
+    'apps/sheets/src/renderer/print-scale.ts',
+    'apps/sheets/src/renderer/print-settings.ts',
+    'apps/sheets/src/renderer/page-break-preview.tsx',
   ]) {
     const build = {
       ...report([]),

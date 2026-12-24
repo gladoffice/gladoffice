@@ -2,8 +2,6 @@
 // Modified by GladOffice.
 import type { RefObject, Dispatch, SetStateAction } from 'react'
 import type { UniverRuntime, LazyWorkbookState } from '../univer-state'
-import { effectivePageBreaks, installPageBreakPreview } from '../page-break-preview'
-import { sheetPageSetup } from '../print-settings'
 import { t } from '../i18n/locale'
 import { netAxisDelta } from '../view-transform'
 
@@ -15,6 +13,15 @@ export interface PageBreakPreviewDeps {
   readonly pageBreakPreviewSheets: ReadonlySet<string>
   readonly setMessage: Dispatch<SetStateAction<string>>
   readonly setPageBreakPreviewSheets: Dispatch<SetStateAction<ReadonlySet<string>>>
+}
+
+/// The drawing and the print rules, out of Sheets' first open: loaded when the preview is first
+/// switched on, and kept, so that a sheet that shows it is drawn again at once.
+let preview:
+  (typeof import('../page-break-preview') & typeof import('../print-settings')) | undefined
+async function loadPreview() {
+  preview ??= { ...(await import('../page-break-preview')), ...(await import('../print-settings')) }
+  return preview
 }
 
 /// Page Break Preview overlay layers per sheet; the App controller delegates here with
@@ -46,8 +53,8 @@ export function pageBreakPreview(deps: PageBreakPreviewDeps) {
     const runtime = univerRef.current
     const state = lazyWorkbookRef.current
     const worksheet = runtime?.univerAPI.getActiveWorkbook()?.getSheetBySheetId(sheetId)
-    if (!runtime || !state || !worksheet) return
-    const breaks = effectivePageBreaks(state, sheetId)
+    if (!preview || !runtime || !state || !worksheet) return
+    const breaks = preview.effectivePageBreaks(state, sheetId)
     if (breaks === null) return
     disposePageBreakLayers(sheetId)
     pageBreakIdRef.current += 1
@@ -55,10 +62,10 @@ export function pageBreakPreview(deps: PageBreakPreviewDeps) {
     const ops = state.editJournal.structuralOps.get(sheetId) ?? []
     pageBreakLayersRef.current.set(
       sheetId,
-      installPageBreakPreview(
+      preview.installPageBreakPreview(
         runtime,
         worksheet,
-        sheetPageSetup(state, sheetId),
+        preview.sheetPageSetup(state, sheetId),
         breaks,
         {
           rows: (fileSheet?.rowCount ?? 0) + netAxisDelta(ops, 'row'),
@@ -73,7 +80,7 @@ export function pageBreakPreview(deps: PageBreakPreviewDeps) {
     for (const sheetId of pageBreakPreviewSheets) installPageBreakLayers(sheetId)
   }
 
-  function togglePageBreakPreview(): void {
+  async function togglePageBreakPreview(): Promise<void> {
     const state = lazyWorkbookRef.current
     const worksheet = univerRef.current?.univerAPI.getActiveWorkbook()?.getActiveSheet()
     const sheetId = worksheet?.getSheetId()
@@ -91,7 +98,15 @@ export function pageBreakPreview(deps: PageBreakPreviewDeps) {
       setMessage(t('appPageBreakPreviewOff'))
       return
     }
-    if (effectivePageBreaks(state, sheetId) === null) {
+    try {
+      await loadPreview()
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : String(error))
+      return
+    }
+    // another workbook opened meanwhile
+    if (lazyWorkbookRef.current !== state) return
+    if (preview?.effectivePageBreaks(state, sheetId) === null) {
       setMessage(t('appBreaksNeedIndexed'))
       return
     }

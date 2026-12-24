@@ -8,6 +8,7 @@
  * (docs/spec/editors/spreadsheet-screen.md) against current row heights and column
  * widths — the same pt math the PDF export uses.
  */
+import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { t } from './i18n/locale'
 import { fitToPageScale, MAX_PRINT_SCALE, MIN_PRINT_SCALE } from './print-scale'
 import type { EffectivePageSetup } from './print-settings'
@@ -124,23 +125,31 @@ export function installPageBreakPreview(
   const heightOf = (row: number) => (grid.getRowVisible(row) ? worksheet.getRowHeight(row) : 0)
   const widthOf = (column: number) =>
     grid.getColVisible(column) ? worksheet.getColumnWidth(column) : 0
-  let contentWidthPt = 0
-  for (let column = 0; column < columns; column += 1) {
-    contentWidthPt += widthOf(column) * 0.75
+  const linesPt = (sizeOf: (index: number) => number, start: number, end: number): number[] => {
+    const sizes: number[] = []
+    for (let index = start; index <= end; index += 1) sizes.push(sizeOf(index) * 0.75)
+    return sizes
   }
+  const whole = { startRow: 0, startColumn: 0, endRow: rows - 1, endColumn: columns - 1 }
+  const printed = pageSetup.printAreas.length > 0 ? pageSetup.printAreas.map(parseRange) : [whole]
   const scale = pageSetup.fitToPage
     ? fitToPageScale({
         printableWidthPt: page.width,
         printableHeightPt: page.height,
         fitToWidth: pageSetup.fitToWidth,
         fitToHeight: pageSetup.fitToHeight,
-        contentWidthPt,
-        areas: [
-          {
-            repeatedHeightPt: 0,
-            rowHeightsPt: Array.from({ length: rows }, (_, row) => heightOf(row) * 0.75),
-          },
-        ],
+        contentWidthPt: Math.max(
+          ...printed.map((area) =>
+            linesPt(widthOf, area.startColumn, Math.min(area.endColumn, whole.endColumn)).reduce(
+              (total, width) => total + width,
+              0,
+            ),
+          ),
+        ),
+        areas: printed.map((area) => ({
+          repeatedHeightPt: 0,
+          rowHeightsPt: linesPt(heightOf, area.startRow, Math.min(area.endRow, whole.endRow)),
+        })),
       })
     : Math.min(Math.max(pageSetup.scale / 100, MIN_PRINT_SCALE), MAX_PRINT_SCALE)
   // Excel ignores manual page breaks while the sheet is fitted to pages

@@ -96,12 +96,17 @@ test('Find and Replace All find an accent stored as its own character', async ({
     .toEqual(['tea noir', 'tea', 'cafe'])
 })
 
-test('Paste says that the browser refuses the clipboard', async ({ page }) => {
+test('Paste says that the browser refuses the clipboard, and pastes nothing', async ({ page }) => {
   const frame = await newSheet(page)
+  const sheet = 'const sheet = api.getActiveWorkbook().getActiveSheet()'
+  await api(frame, `${sheet}; sheet.getRange('A1').setValue('older')`)
+  await select(frame, 'A1')
+  await frame.locator('[data-command="ribbon.copy"]').first().click()
   await select(frame, 'B2')
   await frame.locator('body').evaluate(() => {
     navigator.clipboard.read = () => Promise.reject(new DOMException('no', 'NotAllowedError'))
   })
   await frame.locator('[data-command="ribbon.paste"]').first().click()
   await expect(frame.getByText('Please allow GladOffice to access your clipboard.')).toBeVisible()
+  expect(await api(frame, `${sheet}; return sheet.getRange('B2').getValue() ?? ''`)).toBe('')
 })

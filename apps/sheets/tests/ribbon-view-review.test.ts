@@ -217,13 +217,13 @@ describe('Ribbon view toggles', () => {
     }
   })
 
-  it('toggle-page-break-preview draws manual boundaries and removes every overlay when switched off', () => {
+  it('toggle-page-break-preview draws manual boundaries and removes every overlay when switched off', async () => {
     const f = fixture()
     f.state.sheetPageBreaks.set('data', { rowBreaks: [5], colBreaks: [3] })
     const floats = floatLayers(f)
     const app = appDispatch(f)
     app.run('toggle-page-break-preview')
-    expect([...app.previewSheets()]).toEqual(['data'])
+    await vi.waitFor(() => expect([...app.previewSheets()]).toEqual(['data']))
     expect(
       activePageLayoutEcho({ ...f.refs, pageBreakPreviewSheets: app.previewSheets() })
         .pageBreakPreview,
@@ -273,16 +273,15 @@ describe('Ribbon view toggles', () => {
 
   it.each(['file', 'index'] as const)(
     'toggle-page-break-preview explains the missing %s and leaves the preview off',
-    (missing) => {
+    async (missing) => {
       const f = fixture()
       if (missing === 'file') f.refs.lazyWorkbookRef.current = null
       const app = appDispatch(f)
       app.run('toggle-page-break-preview')
+      const why = t(missing === 'file' ? 'appPageSetupNeedsFile' : 'appBreaksNeedIndexed')
+      await vi.waitFor(() => expect(f.messages.at(-1)).toBe(why))
       expect([...app.previewSheets()]).toEqual([])
       expect(app.layers.current.size).toBe(0)
-      expect(f.messages.at(-1)).toBe(
-        t(missing === 'file' ? 'appPageSetupNeedsFile' : 'appBreaksNeedIndexed'),
-      )
     },
   )
 })

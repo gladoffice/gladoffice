@@ -72,20 +72,22 @@ describe('computePageBoundaries', () => {
 })
 
 /** Where the preview's pages start on a sheet of 40 rows of 40px and 16 columns of 100px. */
-function previewStarts(
+async function previewStarts(
   file: Record<string, unknown>,
   journal: Parameters<typeof recordPageSetup>[2] = {},
+  printArea?: string,
 ) {
   const state = stateWith((current) => {
     current.sheetPageBreaks.set('s', { rowBreaks: [3], colBreaks: [] })
     Object.assign(current, {
-      file: { sheets: [{ id: 's', name: 'S', rowCount: 40, columnCount: 16 }] },
+      file: { sheets: [{ id: 's', name: 'S', rowCount: 40, columnCount: 16, printArea }] },
       sheetFilePageSetups: new Map([['s', file]]),
     })
     recordPageSetup(current.editJournal, 's', journal)
   })
   const starts = { rows: [] as number[], columns: [] as number[] }
   const worksheet = {
+    getSheetId: () => 's',
     getLastRow: () => 39,
     getLastColumn: () => 15,
     getRowHeight: () => 40,
@@ -103,10 +105,13 @@ function previewStarts(
     },
   }
   const univerAPI = {
-    getActiveWorkbook: () => ({ getSheetBySheetId: () => worksheet }),
+    getActiveWorkbook: () => ({
+      getSheetBySheetId: () => worksheet,
+      getActiveSheet: () => worksheet,
+    }),
     registerComponent: () => ({ dispose() {} }),
   }
-  pageBreakPreview({
+  await pageBreakPreview({
     pageBreakLayersRef: { current: new Map() },
     univerRef: { current: { univerAPI } },
     lazyWorkbookRef: { current: state },
@@ -114,37 +119,47 @@ function previewStarts(
     pageBreakPreviewSheets: new Set(),
     setMessage: () => {},
     setPageBreakPreviewSheets: () => {},
-  } as never).installPageBreakLayers('s')
+  } as never).togglePageBreakPreview()
   return starts
 }
 
 describe('the page setup of the preview', () => {
   const margins = { left: 0.5, right: 0.5, top: 0.5, bottom: 0.5, header: 0.3, footer: 0.3 }
 
-  it("the preview of a landscape file has the file's orientation, margins and scale", () => {
+  it("the preview of a landscape file has the file's orientation, margins and scale", async () => {
     // 75pt columns and 30pt rows; the manual break before row 4 stays
-    expect(previewStarts({ paperSize: 9 })).toEqual({ rows: [3, 27], columns: [6, 12] })
+    expect(await previewStarts({ paperSize: 9 })).toEqual({ rows: [3, 27], columns: [6, 12] })
     const landscape = { paperSize: 9, orientation: 'landscape' }
-    expect(previewStarts(landscape)).toEqual({ rows: [3, 19, 35], columns: [9] })
-    expect(previewStarts({ ...landscape, margins })).toEqual({ rows: [3, 20, 37], columns: [10] })
-    expect(previewStarts({ ...landscape, margins, scale: 50 })).toEqual({
+    expect(await previewStarts(landscape)).toEqual({ rows: [3, 19, 35], columns: [9] })
+    expect(await previewStarts({ ...landscape, margins })).toEqual({
+      rows: [3, 20, 37],
+      columns: [10],
+    })
+    expect(await previewStarts({ ...landscape, margins, scale: 50 })).toEqual({
       rows: [3, 37],
       columns: [],
     })
     // a choice of this session wins over the file's
-    expect(previewStarts(landscape, { orientation: 'portrait' }).columns).toEqual([6, 12])
+    expect((await previewStarts(landscape, { orientation: 'portrait' })).columns).toEqual([6, 12])
   })
 
-  it('a sheet fitted to one page shows no page break', () => {
+  it('a sheet fitted to one page shows no page break', async () => {
     const none = { rows: [], columns: [] }
-    expect(previewStarts({ paperSize: 9, fitToPage: true })).toEqual(none)
+    expect(await previewStarts({ paperSize: 9, fitToPage: true })).toEqual(none)
     expect(
-      previewStarts({ paperSize: 9 }, { fitToPage: true, fitToWidth: 1, fitToHeight: 1 }),
+      await previewStarts({ paperSize: 9 }, { fitToPage: true, fitToWidth: 1, fitToHeight: 1 }),
     ).toEqual(none)
     // two pages across, as many down as it takes; the manual break is ignored
-    expect(previewStarts({ paperSize: 9, fitToPage: true, fitToWidth: 2, fitToHeight: 0 })).toEqual(
-      { rows: [29], columns: [8] },
-    )
+    expect(
+      await previewStarts({ paperSize: 9, fitToPage: true, fitToWidth: 2, fitToHeight: 0 }),
+    ).toEqual({ rows: [29], columns: [8] })
+  })
+
+  it('a sheet fitted to pages shrinks to its print area alone', async () => {
+    const fit = { paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0 }
+    // the 4 columns of the area fit A4 at 100 %; all 16 would take 41 %
+    expect(await previewStarts(fit, {}, "'S'!$A$1:$D$40")).toMatchObject({ rows: [24] })
+    expect((await previewStarts(fit, { printArea: 'A1:D40' })).rows).toEqual([24])
   })
 })
 
