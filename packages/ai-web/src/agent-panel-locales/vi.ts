@@ -130,4 +130,9 @@ export default {
   copyPromptText: 'Lời nhắc',
   copyPromptAgain: 'Sao chép lại',
   copyPromptClose: 'Đóng',
+  listenGroup: 'Hear the AI edit',
+  listenBefore: 'Before',
+  listenAfter: 'After',
+  listenKeep: 'Keep',
+  listenDiscard: 'Discard',
 } satisfies AgentPanelStrings

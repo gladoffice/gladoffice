@@ -127,4 +127,9 @@ export default {
   copyPromptText: 'הנחיה',
   copyPromptAgain: 'העתקה מחדש',
   copyPromptClose: 'סגירה',
+  listenGroup: 'Hear the AI edit',
+  listenBefore: 'Before',
+  listenAfter: 'After',
+  listenKeep: 'Keep',
+  listenDiscard: 'Discard',
 } satisfies AgentPanelStrings

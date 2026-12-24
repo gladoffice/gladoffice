@@ -124,4 +124,9 @@ export default {
   copyPromptText: '提示词',
   copyPromptAgain: '再次复制',
   copyPromptClose: '关闭',
+  listenGroup: 'Hear the AI edit',
+  listenBefore: 'Before',
+  listenAfter: 'After',
+  listenKeep: 'Keep',
+  listenDiscard: 'Discard',
 } satisfies AgentPanelStrings

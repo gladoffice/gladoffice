@@ -131,4 +131,9 @@ export default {
   copyPromptText: 'プロンプト',
   copyPromptAgain: 'もう一度コピー',
   copyPromptClose: '閉じる',
+  listenGroup: 'Hear the AI edit',
+  listenBefore: 'Before',
+  listenAfter: 'After',
+  listenKeep: 'Keep',
+  listenDiscard: 'Discard',
 } satisfies AgentPanelStrings

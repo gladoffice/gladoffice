@@ -130,4 +130,9 @@ export default {
   copyPromptText: 'Запрос',
   copyPromptAgain: 'Копировать ещё раз',
   copyPromptClose: 'Закрыть',
+  listenGroup: 'Hear the AI edit',
+  listenBefore: 'Before',
+  listenAfter: 'After',
+  listenKeep: 'Keep',
+  listenDiscard: 'Discard',
 } satisfies AgentPanelStrings

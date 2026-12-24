@@ -130,4 +130,9 @@ export default {
   copyPromptText: '프롬프트',
   copyPromptAgain: '다시 복사',
   copyPromptClose: '닫기',
+  listenGroup: 'Hear the AI edit',
+  listenBefore: 'Before',
+  listenAfter: 'After',
+  listenKeep: 'Keep',
+  listenDiscard: 'Discard',
 } satisfies AgentPanelStrings

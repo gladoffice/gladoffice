@@ -131,4 +131,9 @@ export default {
   copyPromptText: 'Prom',
   copyPromptAgain: 'Salin semula',
   copyPromptClose: 'Tutup',
+  listenGroup: 'Hear the AI edit',
+  listenBefore: 'Before',
+  listenAfter: 'After',
+  listenKeep: 'Keep',
+  listenDiscard: 'Discard',
 } satisfies AgentPanelStrings

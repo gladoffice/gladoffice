@@ -132,4 +132,9 @@ export default {
   copyPromptText: 'Polecenie',
   copyPromptAgain: 'Kopiuj ponownie',
   copyPromptClose: 'Zamknij',
+  listenGroup: 'Hear the AI edit',
+  listenBefore: 'Before',
+  listenAfter: 'After',
+  listenKeep: 'Keep',
+  listenDiscard: 'Discard',
 } satisfies AgentPanelStrings
