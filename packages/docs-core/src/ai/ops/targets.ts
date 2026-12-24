@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import type { Node as PmDocNode } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
+import { findComposed } from '@gladoffice/platform/composed-text'
 import { liveText } from '../doc-utils'
 import { runPicturesIn } from '../../editor/run-picture'
 import type { Target, Op, OpContext, SelRange } from '../ops'
@@ -52,12 +53,8 @@ export function matchTarget(doc: PmDocNode, target: Target, sel: SelRange): TopB
       if (Number(b.node.attrs.level) !== target.headingLevel) return false
     }
     if (target.containsText) {
-      const text = blockText(b.node)
-      const hit =
-        target.matchCase === false
-          ? text.toLowerCase().includes(target.containsText.toLowerCase())
-          : text.includes(target.containsText)
-      if (!hit) return false
+      const matchCase = target.matchCase !== false
+      if (!findComposed(blockText(b.node), target.containsText, matchCase).length) return false
     }
     const scoped = scopedRange(target, sel)
     if (scoped) {
