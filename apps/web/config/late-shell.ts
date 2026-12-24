@@ -33,7 +33,8 @@ const LEFT_OUT: Rule[] = [
     why: 'the desktop app has its files on disk; installing needs the network',
   },
   {
-    module: /\/packages\/(?:gladdoc|gladsheet|pptx-engine)\/|\/glad-codec\.ts$/,
+    module:
+      /\/packages\/(?:gladdoc|gladsheet|pptx-engine)\/|\/glad-codec\.ts$|\/packages\/image-editor\/src\/formats\/gladimage\.ts$/,
     why: 'the package-folder formats and a new deck by link: large, for one kind each',
   },
   {

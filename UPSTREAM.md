@@ -21,7 +21,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `2490e20db8`    | open          |
 | pptx-ops     | `2490e20db8`    | open          |
 | pptx-render  | `2490e20db8`    | open          |
-| xlsx-gateway | `6f20ab6380`    | 6430          |
+| xlsx-gateway | `6f20ab6380`    | 6446          |
 | docx-engine  | `2490e20db8`    | open          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
@@ -213,6 +213,8 @@ comments, any order of attributes. Upstream's patterns miss those files or write
 - `src/gateway/xlsx-gateway.ts`, `src/gateway/xlsx-structure.ts`: a written header cell renames its
   table column and the formulas that name it (`src/glad/table-headers.ts`). Test:
   `tests/table-headers.test.ts`.
+- `src/gateway/xlsx-gateway.ts` (`formulaXml`, `decodeFormulaText`), `src/gateway/xlsx-escapes.ts`:
+  formula text carries the cell text's `_xHHHH_` escapes. Test: `tests/formula-escapes.test.ts`.
 - `vitest.config.ts`: checks the order of the elements of every sheet a test saves
   (`tests/sheet-order.ts`).
 - `src/gateway/xlsx-styles.ts`: distributed alignment. `src/gateway/xlsx-theme.ts`: a `$` in a theme's

@@ -40,6 +40,7 @@ export const PUBLISHABLE = [
   'pptx-engine',
   'pptx-render',
   'math-latex',
+  'diagram-core',
   'docx-engine',
   'pptx-ops',
   'pipelines',

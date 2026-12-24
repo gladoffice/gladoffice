@@ -62,7 +62,11 @@ const fontFor = (w: number, h: number) => clamp(Math.min(h / 3, w / 7), 10, 40)
 class Out {
   nodes: DiagramNodeItem[] = []
   connectors: DiagramConnector[] = []
-  constructor(readonly src: readonly DiagramNode[]) {}
+  readonly src: readonly DiagramNode[]
+  // no parameter property: Node reads this file as it is (tools/verify-mp4.mjs)
+  constructor(src: readonly DiagramNode[]) {
+    this.src = src
+  }
 
   /** the descendants of `i`, in outline order */
   below(i: number): number[] {

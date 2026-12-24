@@ -159,6 +159,8 @@
         "application/x-subrip": [".srt"],
         "text/vtt": [".vtt"],
         "text/x-ssa": [".ass", ".ssa"],
+        "text/x-sbv": [".sbv"],
+        "text/x-lrc": [".lrc"],
         "application/ttml+xml": [".ttml", ".dfxp"],
         "application/epub+zip": [".epub"],
         "application/x-mobipocket-ebook": [".mobi", ".azw3", ".azw"],
