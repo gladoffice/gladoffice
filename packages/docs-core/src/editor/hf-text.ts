@@ -15,7 +15,9 @@ import {
   type HfParagraph,
   type Run,
 } from '@gladoffice/docx-engine'
+import type { Node as PmNode } from '@tiptap/pm/model'
 import { writtenDate } from '@gladoffice/platform/region'
+import { eastAsianText } from './script-fonts'
 
 export const PAGE_TOKEN = '{PAGE}'
 export const TOTAL_TOKEN = '{NUMPAGES}'
@@ -40,6 +42,14 @@ const DATE_FIELDS = new Map([
 const keywordOf = (run: Run) => run.instrField?.trim().split(/\s/)[0]?.toUpperCase()
 const tokenOf = (run: Run) =>
   [...DATE_FIELDS].find(([, keyword]) => keyword === keywordOf(run))?.[0]
+
+/** the language of a document's dates; Word names an East Asian one apart, in Western files too */
+export const dateLang = (
+  defaults: { lang?: string; eastAsiaLang?: string } | undefined,
+  doc: PmNode,
+): string | undefined =>
+  (doc.textContent.search(eastAsianText) >= 0 && defaults?.eastAsiaLang) || defaults?.lang
+
 /** a DATE or TIME field's result now, as the document's language writes it */
 export const dateFieldResult = (keyword: string, lang?: string, now = new Date()): string =>
   writtenDate(now, keyword === 'TIME' ? { timeStyle: 'short' } : {}, lang)

@@ -383,9 +383,13 @@ function watermarkState(doc: OpenDocument): WatermarkState {
   return { kind: 'none', text: null }
 }
 
+const docLang = (doc: OpenDocument) =>
+  doc.mods.hfAccess.dateLang(doc.parsed.docDefaults, doc.editor.state.doc)
+
 function hfStore(doc: OpenDocument): HfStore {
   const { side } = doc
   return {
+    lang: () => docLang(doc),
     state: () => hfState(doc),
     setEdits: (edits) => (side.hfEdits = edits),
     setLinks: (links) => (side.hfLinks = links),
@@ -599,7 +603,7 @@ type DocExtras = NonNullable<Parameters<Modules['tools']['executeTool']>[10]>
 export function docExtras(doc: OpenDocument): DocExtras {
   return {
     styles: {
-      lang: doc.parsed.docDefaults?.lang,
+      lang: docLang(doc),
       list: () => listStyles(doc),
       upsert: (up) => {
         const prev = doc.side.styleUpserts.get(up.styleId)

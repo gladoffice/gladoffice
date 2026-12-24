@@ -9,6 +9,7 @@ import { evaluateIf, formatFieldDate } from '../src/ai/field-ops'
 import { setHf } from '../src/ai/hf-access'
 import { loadMoreOps } from '../src/ai/more-op-catalog'
 import { executeOps } from '../src/ai/ops'
+import { dateLang } from '../src/editor/hf-text'
 import { COVER_PRESETS } from '../src/editor/cover-pages'
 import { editorExtensions } from '../src/editor/extensions'
 import type { HfSectionState } from '../src/editor/hf-sections'
@@ -35,13 +36,12 @@ const paragraph = () => {
 }
 
 it('a header date is in the language of the document', () => {
-  const header = (lang: string) => {
+  const header = (lang?: string) => {
     let edits = {}
     const state: HfSectionState = {
       sections: [{ lastBlockIndex: 0, headerRefs: {}, footerRefs: {} } as unknown as SectionInfo],
       edits: {},
       links: {},
-      parsed: { docDefaults: { lang } },
     }
     const error = setHf(
       {
@@ -50,6 +50,7 @@ it('a header date is in the language of the document', () => {
         setLinks: () => {},
         variantOn: () => false,
         setVariant: () => {},
+        lang: () => lang,
       },
       { kind: 'header', view: 'default', text: '{DATE}|{TIME}' },
     )
@@ -131,3 +132,14 @@ it.each(['America/Los_Angeles', 'Europe/Berlin', 'Asia/Tokyo'])(
     }
   },
 )
+
+it('with East Asian text the East Asian language of the document writes its dates', () => {
+  const editor = paragraph()
+  // Word's Chinese template, and that of a Western computer with a Chinese keyboard
+  const word = { lang: 'en-US', eastAsiaLang: 'zh-CN' }
+  expect(dateLang(word, editor.state.doc)).toBe('en-US')
+  editor.commands.insertContent('日期')
+  expect(dateLang(word, editor.state.doc)).toBe('zh-CN')
+  expect(dateLang({ lang: 'ja-JP' }, editor.state.doc)).toBe('ja-JP')
+  editor.destroy()
+})

@@ -19,7 +19,7 @@ export interface AiStyleInfo {
 
 /** App- or CLI-owned style catalog; upserts land in styles.xml on save. */
 export interface AiStyleAccess {
-  /** the document's language (docDefaults), for the dates written into it */
+  /** the language of the dates written into the document (dateLang) */
   lang?: string | undefined
   list(): AiStyleInfo[]
   /** returns an error message, or null on success */
