@@ -6,10 +6,11 @@ import type { CanvasElement, Page } from '../types'
 import { uid } from '../utils/id'
 import { forEachElement } from '../utils/pages'
 
-/** The latest copy of one kind. A frame opened later asks the open ones for it; the tab's
- * session keeps a small one after the frame that made it closed. */
+/** The latest copy of one kind. A frame opened later asks for it, and the one that made it
+ * answers; the tab's session keeps a small one after that frame closed. */
 export function sharedCopy<T extends object>(name: string) {
   let copy: T | null = null
+  let mine = false
   const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(name) : null
   const send = () => {
     try {
@@ -19,8 +20,9 @@ export function sharedCopy<T extends object>(name: string) {
     }
   }
   channel?.addEventListener('message', ({ data }: MessageEvent<T | 'ask' | null>) => {
-    if (data !== 'ask') copy = data ?? copy
-    else if (copy) send()
+    if (data === 'ask') return void (mine && send())
+    copy = data ?? copy
+    mine = false
   })
   try {
     copy = JSON.parse(sessionStorage.getItem(name) ?? 'null') as T | null
@@ -33,6 +35,7 @@ export function sharedCopy<T extends object>(name: string) {
     set(next: T) {
       const json = JSON.stringify(next)
       copy = JSON.parse(json) as T
+      mine = true
       send()
       try {
         sessionStorage.removeItem(name)

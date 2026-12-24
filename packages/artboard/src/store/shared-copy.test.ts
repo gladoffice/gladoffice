@@ -43,6 +43,21 @@ it('a copy too large for the session store reaches a tab opened later from the o
   await vi.waitFor(() => expect(other.copiedElements.get()?.id).toBe(id))
 })
 
+it('one editor alone sends its copy to a tab opened later', async () => {
+  const first = await tab(createShape({ id: 'a' }))
+  const second = await tab()
+  first.editor.copySelection()
+  await vi.waitFor(() => expect(second.copiedElements.get()).not.toBeNull())
+  const sent: unknown[] = []
+  const heard = new BroadcastChannel('gladoffice-elements')
+  heard.addEventListener('message', ({ data }) => void sent.push(data === 'ask' ? data : 'copy'))
+  const third = await tab()
+  third.copiedElements.set({ id: 'last', text: '', elements: [] })
+  await vi.waitFor(() => expect(first.copiedElements.get()!.id).toBe('last'))
+  expect(sent.filter((data) => data === 'copy')).toHaveLength(2)
+  heard.close()
+})
+
 it('slides copied before the other deck is opened paste there', async () => {
   const first = await tab()
   first.editor.copyPage(0)
