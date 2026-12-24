@@ -20,7 +20,8 @@ import { withHtmlInertAttributes } from '../html-inert'
 import { hexColor } from '../text-color'
 import { noteMarkText } from '../../note-format'
 import { t } from '../../i18n/locale'
-import { displayMathAlign, type TextboxListMarker } from '@gladoffice/docx-engine'
+import { displayMathAlign, type EqLayout, type TextboxListMarker } from '@gladoffice/docx-engine'
+import { KEPT_ATTR } from '../convert/run-kept'
 import {
   INLINE_RULE_CLASS,
   inlineRuleDecls,
@@ -31,7 +32,6 @@ import { dkBackground } from '../dark-page'
 import { fillInk } from '../shading-ink'
 import { inlineMathLatex, inlineMathML } from '../equation'
 import { heldMath } from '../math-clipboard'
-import { NOT_EXPORTED } from '../not-exported'
 import {
   BoldMark,
   CommentMark,
@@ -106,9 +106,9 @@ export const DocNoteRef = Node.create({
       num: { default: 1 },
       /** the marker as read when it is not a number (a reference to a note the file lacks) */
       label: { default: null as string | null },
-      /** the custom mark's own run content, as read (never from pasted HTML); it takes no number */
+      /** the text of a custom mark, as read (never from pasted HTML); it takes no number */
       mark: { default: null as string | null, parseHTML: () => null },
-      hidden: { default: null as true | null, parseHTML: () => null },
+      kept: KEPT_ATTR,
     }
   },
   parseHTML() {
@@ -120,7 +120,7 @@ export const DocNoteRef = Node.create({
       {
         'data-note-ref': String(node.attrs.id),
         'data-note-kind': String(node.attrs.kind),
-        class: `doc-note-ref${node.attrs.hidden ? ' doc-left-out' : ''}`,
+        class: 'doc-note-ref',
         title: node.attrs.kind === 'footnote' ? t('editorFootnote') : t('editorEndnote'),
       },
       // bare superscript number, matching Word; hover/selection accents live in CSS
@@ -142,18 +142,20 @@ export const DocXeMark = Node.create({
     return {
       term: { default: '' },
       switches: { default: null as string | null, parseHTML: () => null },
+      kept: KEPT_ATTR,
     }
   },
   parseHTML() {
     return [{ tag: 'span[data-xe-term]' }]
   },
   renderHTML({ node }) {
+    // another invisible field or a range's end in an index entry's place
+    if (!node.attrs.term) return ['span', { class: 'doc-kept-mark' }]
     return [
       'span',
       {
         'data-xe-term': String(node.attrs.term),
         class: 'doc-xe-mark',
-        ...NOT_EXPORTED,
         title: t('editorIndexEntry', { term: String(node.attrs.term) }),
       },
     ]
@@ -189,6 +191,48 @@ export const DocRuby = Node.create({
       { 'data-doc-ruby': 'true', class: 'doc-ruby' },
       String(node.attrs.base),
       ['rt', {}, String(node.attrs.rt)],
+    ]
+  },
+})
+
+/** The shapes are drawn: a Latin font's circle or square is far smaller than the one Word uses. */
+const ENCLOSURES: Record<string, string> = {
+  '\u25cb': 'circle',
+  '\u25a1': 'square',
+  '\u25b3': 'triangle',
+  '\u25c7': 'diamond',
+}
+
+/**
+ * Enclosed or combined characters (an EQ field of the file), shown overlaid, and a MathType
+ * equation number, shown as its cached label: saved as read.
+ */
+export const DocEqLayout = Node.create({
+  name: 'docEqLayout',
+  inline: true,
+  group: 'inline',
+  atom: true,
+  selectable: true,
+  addAttributes() {
+    return { base: { default: '' }, layout: KEPT_ATTR, kept: KEPT_ATTR }
+  },
+  renderText({ node }) {
+    return String(node.attrs.base ?? '')
+  },
+  renderHTML({ node }) {
+    const layout = node.attrs.layout as EqLayout | null
+    if (!layout)
+      return node.attrs.kept
+        ? ['span', String(node.attrs.base)]
+        : ['span', { class: 'doc-kept-mark' }]
+    const { kind, a, b, style } = layout
+    if (kind === 'combine') return ['span', { class: 'doc-combine' }, ['span', a], ['span', b]]
+    const look = `${style === 'enlarge' ? ' enlarge' : ''}${[...b].length > 1 ? ' two' : ''}`
+    return [
+      'span',
+      { class: `doc-enclose${look}` },
+      ['span', { class: `doc-enclosure ${ENCLOSURES[a] ?? ''}` }, a],
+      ['span', { class: 'doc-enclosed' }, b],
     ]
   },
 })
@@ -527,6 +571,7 @@ export const DocInlineMath = Node.create({
       latex: { default: null as string | null, parseHTML: (el) => heldMath(el)?.latex ?? null },
       /** flat token strip (word count / AI read fallback) */
       text: { default: '', parseHTML: (el) => heldMath(el)?.text ?? '' },
+      kept: KEPT_ATTR,
       /** a copy's token, only in the copied HTML; never read back */
       clip: { default: null as string | null, parseHTML: () => null },
     }
@@ -541,7 +586,7 @@ export const DocInlineMath = Node.create({
     return ['span', inlineMathDomAttrs(node), String(node.attrs.text ?? '')]
   },
   addNodeView() {
-    return ({ editor, node, getPos, decorations }) => {
+    return ({ node, getPos, decorations }) => {
       let currentNode = node
       const dom = document.createElement('span')
       const render = (decos: readonly Decoration[]) => {
@@ -563,8 +608,7 @@ export const DocInlineMath = Node.create({
         // the LaTeX it was typed with, or read from a file's OMML (docs/spec/equations.md, 2)
         const latex = inlineMathLatex(currentNode.attrs)
         const pos = (getPos as () => number | undefined)()
-        // the dialog writes to the document, whose schema a box's editor has only a part of
-        if (latex && typeof pos === 'number' && editor.schema.nodes.docProtected) {
+        if (latex && typeof pos === 'number') {
           window.dispatchEvent(
             new CustomEvent('ai-docs-edit-inline-math', {
               detail: { pos, latex: String(latex), kind: 'inline' },
@@ -799,11 +843,6 @@ export const textboxSubExtensions = withHtmlInertAttributes([
   // inline pictures inside textbox paragraphs (form checkboxes): without the
   // node the sub-editor drops them on load and the first commit loses them
   DocInlineImage,
-  // a box with one of these loads empty without its node
-  DocNoteRef,
-  DocInlineMath,
-  DocRuby,
-  DocXeMark,
   BoldMark,
   ItalicMark,
   UnderlineMark,

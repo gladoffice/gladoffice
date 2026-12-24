@@ -6,8 +6,8 @@ import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
 import { readImageBytes } from '../web/image-bytes'
 import { builtInStyleId, type StyleMap } from './style-gallery'
 import { escapeMarkup } from '@gladoffice/platform/escape'
-import { notesHtml, type ExportNote } from '@gladoffice/docs-core/export-content'
-import { hasWords, isWritten, type LeftOut } from './page-words'
+import type { NoteInfo } from '@gladoffice/docx-engine'
+import { notesHtml } from '@gladoffice/docs-core/export-content'
 
 /** The same serialized document and resources, inline or laid out as a website folder. */
 export async function htmlExportFiles(
@@ -103,6 +103,35 @@ export async function htmlExportFiles(
   return files
 }
 
+const SKIP_CLASSES = new Set([
+  'ProseMirror-widget',
+  'ProseMirror-separator',
+  'ProseMirror-gapcursor',
+  'doc-del',
+  'doc-left-out',
+  'doc-block-del',
+  'doc-para-del-collapse',
+  'row-rev-del',
+  'cell-rev-del',
+  'doc-xe-mark',
+  'doc-formula-edit',
+  'doc-anchor-origin',
+  'doc-anchor-strut',
+  'doc-image-anchor-marker',
+  'doc-inline-img-anchor',
+  'ai-queue-anchor',
+  'page-gap',
+  'page-gap-cut',
+  'page-gap-table-fill',
+  'page-cut-overlays',
+  'page-break-lead',
+  'page-hf',
+  'doc-sectbreak-label',
+  'doc-protected-sectbreak',
+  'doc-move-handle',
+  'box-resize-handle',
+])
+
 const UNWRAP_CLASSES = new Set([
   'doc-comment',
   'doc-comment-resolved',
@@ -114,6 +143,12 @@ const UNWRAP_CLASSES = new Set([
   // Toggle Field Codes: the export has the result, not the code
   'doc-field-result-hidden',
 ])
+
+const KEEP_WIDGET_CLASSES = [
+  'page-float-host',
+  // a page number the layout computed again, whose stored one is display:none (layout-field-decos)
+  'doc-field-result',
+]
 
 const KEEP_ATTRS = ['href', 'src', 'alt', 'title', 'colspan', 'rowspan', 'dir', 'lang', 'target']
 
@@ -144,6 +179,7 @@ const INHERITED = [
   'list-style-position',
   'border-collapse',
   'border-spacing',
+  'visibility',
 ] as const
 
 const INITIAL: Record<string, string> = {
@@ -169,9 +205,13 @@ const INITIAL: Record<string, string> = {
   'list-style-position': 'outside',
   'border-collapse': 'separate',
   'border-spacing': '0px',
+  visibility: 'visible',
 }
 
 const BIDI_KEEP = new Set(['bidi-override', 'isolate-override', 'plaintext', 'embed'])
+
+/** Review / content-control badges drawn by the editor, not document text. */
+const CHROME_PSEUDO_CONTENT = /attr\(\s*data-(?:ppr-change-label|sdt-alias)\s*\)/
 
 const INTERNAL_FONTS = /,\s*"(?:[A-Za-z ]+ GO|GladOffice [A-Za-z ]+)"/g
 
@@ -234,8 +274,12 @@ const VOID_TAGS = new Set(['br', 'img', 'hr', 'col'])
 const isZero = (v: string) => v === '0px' || v === '0' || v === ''
 const isTransparent = (v: string) => v === 'rgba(0, 0, 0, 0)' || v === 'transparent' || v === ''
 
-const hasClass = (el: Element, set: Set<string>): boolean =>
-  [...el.classList].some((name) => set.has(name))
+function hasClass(el: Element, set: Set<string> | string[]): boolean {
+  for (const c of el.classList) {
+    if (Array.isArray(set) ? set.includes(c) : set.has(c)) return true
+  }
+  return false
+}
 
 /** fromCodePoint throws on values > 0x10FFFF and lone surrogates: fall back to U+FFFD. */
 function codePointOrReplacement(code: number): string {
@@ -381,7 +425,7 @@ function styleDecls(cs: CSSStyleDeclaration, o: StyleOpts): string[] {
   if (cs.transform && cs.transform !== 'none' && cs.transform !== 'matrix(1, 0, 0, 1, 0, 0)') {
     out.push(`transform:${cs.transform}`)
   }
-  if (Number(cs.opacity) && cs.opacity !== '1') out.push(`opacity:${cs.opacity}`)
+  if (cs.opacity && cs.opacity !== '1') out.push(`opacity:${cs.opacity}`)
   if (cs.columnCount && cs.columnCount !== 'auto') {
     out.push(`column-count:${cs.columnCount}`)
     out.push(`column-gap:${cs.columnGap}`)
@@ -402,22 +446,14 @@ interface HtmlExportOptions {
   textWidthPx?: number
   /** the document's styles, to recognize Word's built-ins under localized ids */
   styles?: StyleMap
-  leftOut?: LeftOut
-  /** the notes to list */
-  notes?: Pick<ExportNote, 'kind' | 'id' | 'label' | 'text'>[]
-  /** the bookmarks links lead to that the page does not have, by `data-idx` */
-  targets?: Map<string, string[]>
+  /** the document's notes: those whose marks are written follow the text */
+  notes?: Record<NoteKind, Pick<NoteInfo, 'id' | 'text'>[]>
 }
 
-type ContentOptions = Pick<HtmlExportOptions, 'styles' | 'leftOut' | 'notes' | 'targets'>
+type NoteKind = 'footnote' | 'endnote'
+type ContentOptions = Pick<HtmlExportOptions, 'styles' | 'notes'>
 
-const SCREEN_ONLY_CLASSES = [
-  'page-dark',
-  'show-marks',
-  'workspace-dark',
-  'rev-display-original',
-  'view-outline',
-]
+const SCREEN_ONLY_CLASSES = ['page-dark', 'show-marks', 'workspace-dark', 'rev-display-original']
 
 export const buildStandaloneHtml = (root: HTMLElement, opts: HtmlExportOptions): string =>
   asExported(root, () => serializeDocument(root, opts))
@@ -454,18 +490,12 @@ interface Walk {
   root: HTMLElement
   styleElement: StyleElement
   book: boolean
-  leftOut: LeftOut
-  notes: NonNullable<HtmlExportOptions['notes']>
-  targets: Map<string, string[]>
-  /** the notes whose marks were written, by anchor */
-  marked: Set<string>
-  /** the bookmarks written */
-  ids: Set<string>
+  notes: ContentOptions['notes']
+  /** the notes whose marks were written, in the document's order */
+  marked: { kind: NoteKind; anchor: string; label: string; text: string }[]
 }
 
-const anchorOf = ({ kind, id }: { kind?: string; id?: string }) => `${kind}-${id}`
-
-/** The page's blocks, then the notes. */
+/** The page's blocks, then the notes: footnotes and endnotes, each in the order of its marks. */
 function serializeContent(root: HTMLElement, opts: ContentOptions, book: boolean): string {
   const win = root.ownerDocument.defaultView
   if (!win) return ''
@@ -474,13 +504,12 @@ function serializeContent(root: HTMLElement, opts: ContentOptions, book: boolean
     const element = id ? STYLE_ELEMENTS[id] : undefined
     return element && element.from === el.tagName.toLowerCase() ? element : undefined
   }
-  const { leftOut = new Map(), notes = [], targets = new Map() } = opts
-  const page = { win, root, styleElement, book, leftOut, notes, targets }
-  const walk: Walk = { ...page, marked: new Set(), ids: new Set() }
+  const walk: Walk = { win, root, styleElement, book, notes: opts.notes, marked: [] }
   const body: string[] = []
   const rootCs = win.getComputedStyle(root)
   for (const child of Array.from(root.childNodes)) serializeNode(child, rootCs, body, walk)
-  return body.join('') + notesHtml(notes.map((note) => ({ ...note, anchor: anchorOf(note) })))
+  const of = (kind: NoteKind) => walk.marked.filter((note) => note.kind === kind)
+  return body.join('') + notesHtml([...of('footnote'), ...of('endnote')])
 }
 
 function serializeDocument(root: HTMLElement, opts: HtmlExportOptions): string {
@@ -521,18 +550,16 @@ function serializeDocument(root: HTMLElement, opts: HtmlExportOptions): string {
 
 type StyleElement = (el: Element) => (typeof STYLE_ELEMENTS)[string] | undefined
 
-/** A note mark's note, none when the document has no such note. */
-function markedNote(el: HTMLElement, walk: Walk) {
-  const { noteRef: id, noteKind: kind } = el.dataset
-  if (id === undefined) return null
-  const anchor = anchorOf({ kind, id })
-  const note = walk.notes.find((each) => anchorOf(each) === anchor)
+/** A note mark's note, remembered for the list; none when the document has no such note. */
+function markedNote(el: HTMLElement, walk: Walk): { anchor: string; first: boolean } | null {
+  const { noteRef: id, noteKind } = el.dataset
+  const kind: NoteKind = noteKind === 'endnote' ? 'endnote' : 'footnote'
+  const note = id === undefined ? undefined : walk.notes?.[kind].find((n) => n.id === id)
   if (!note) return null
-  const first = !walk.marked.has(anchor)
-  walk.marked.add(anchor)
-  // a caption's mark is drawn without its number
-  const label = escapeMarkup(note.label)
-  return { anchor, first, shown: el.textContent ? label : `<sup>${label}</sup>` }
+  const anchor = `${kind}-${id}`
+  const first = !walk.marked.some((n) => n.anchor === anchor)
+  if (first) walk.marked.push({ kind, anchor, label: el.textContent ?? '', text: note.text })
+  return { anchor, first }
 }
 
 // a book's direction is its dir attribute: EPUB allows no CSS direction
@@ -552,22 +579,37 @@ function bookDecls(decls: string[], parentCs: CSSStyleDeclaration): string[] {
     })
 }
 
+const isLeftOut = (el: Element) => hasClass(el, SKIP_CLASSES) && !hasClass(el, KEEP_WIDGET_CLASSES)
+
+const PARAGRAPH = 'p, h1, h2, h3, h4, h5, h6, .doc-li'
+
+/** The paragraph beside `el`, past what the export leaves out. */
+function paragraphBeside(el: Element, side: 'nextElementSibling' | 'previousElementSibling') {
+  let beside = el[side]
+  while (beside && isLeftOut(beside)) beside = beside[side]
+  return beside?.matches(PARAGRAPH) ? beside : null
+}
+
+/** The paragraphs whose deleted marks join them to the paragraph `el`. */
+function joinedBefore(el: Element): Element[] {
+  const before = paragraphBeside(el, 'previousElementSibling')
+  return before?.classList.contains('doc-para-mark-del') ? [...joinedBefore(before), before] : []
+}
+
 function serializeNode(node: Node, parentCs: CSSStyleDeclaration, out: string[], walk: Walk): void {
   const { win, styleElement } = walk
-  if (!isWritten(node, walk.leftOut)) return
-  const first = walk.leftOut.get(node) ?? []
-  const joined = first.filter((each) => each instanceof HTMLElement)
-  for (const line of first) if (typeof line === 'string') out.push(`<p>${escapeMarkup(line)}</p>`)
   if (node.nodeType === Node.TEXT_NODE) {
     out.push(escapeMarkup(node.nodeValue ?? ''))
     return
   }
   if (node.nodeType !== Node.ELEMENT_NODE) return
   const el = node as HTMLElement
+  if (isLeftOut(el)) return
+  if (el.classList.contains('doc-para-mark-del') && paragraphBeside(el, 'nextElementSibling'))
+    return
   const cs = win.getComputedStyle(el)
-  // a view may hide text (Outline, Toggle Field Codes) that the document has
-  const unseen = cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0'
-  if (unseen && !hasWords(el, walk.leftOut)) return
+  // hidden text included: Word's Hidden is display:none here
+  if (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') return
   if (hasClass(el, UNWRAP_CLASSES)) {
     // diff children against the wrapper so its inherited review styling (e.g. insertion
     // color) is dropped rather than re-inlined on nested elements
@@ -619,9 +661,9 @@ function serializeNode(node: Node, parentCs: CSSStyleDeclaration, out: string[],
   }
   const note = markedNote(el, walk)
   // a mark inside a link has no link of its own: HTML nests none
-  const linked = note && !el.closest('a[href]')
+  const linked = note && !el.parentElement?.closest('a[href]')
   const before = note
-    ? (linked ? `<a href="#note-${escapeMarkup(note.anchor)}">` : '') + note.shown
+    ? linked && `<a href="#note-${escapeMarkup(note.anchor)}">`
     : leader
       ? ''
       : pseudo(el, cs, '::before', walk)
@@ -655,22 +697,18 @@ function serializeNode(node: Node, parentCs: CSSStyleDeclaration, out: string[],
     out.push(`<${tag}${attrs.join('')}${style}>`)
     return
   }
-  // the bookmarks starting here, for the links to them
-  const names = [
-    ...[...joined, el].flatMap((each) => each.dataset.bookmarks?.split(' ') ?? []),
-    ...(walk.targets.get(el.dataset.idx ?? '') ?? []),
-  ].filter((name) => !walk.ids.has(name) && walk.ids.add(name))
-  const ids = names.map((name) => `<span id="${escapeMarkup(name)}"></span>`).join('')
   // a code block is <pre><code>, as HTML marks one up
   const inner = tag === 'pre' ? 'code' : ''
-  const open = `<${tag}${attrs.join('')}${style}>${inner && `<${inner}>`}`
-  // a table has no place for them itself
-  out.push(tag === 'table' ? ids + open : open + ids)
+  out.push(`<${tag}${attrs.join('')}${style}>${inner && `<${inner}>`}`)
+  // the bookmarks starting here, for the links to them
+  for (const name of el.dataset.bookmarks?.split(' ') ?? [])
+    out.push(`<span id="${escapeMarkup(name)}"></span>`)
   if (before) out.push(before)
-  for (const paragraph of joined)
-    for (const child of Array.from(paragraph.childNodes))
-      serializeNode(child, win.getComputedStyle(paragraph), out, walk)
-  if (!note) for (const child of Array.from(el.childNodes)) serializeNode(child, cs, out, walk)
+  if (el.parentElement === walk.root && el.matches(PARAGRAPH))
+    for (const joined of joinedBefore(el))
+      for (const child of Array.from(joined.childNodes))
+        serializeNode(child, win.getComputedStyle(joined), out, walk)
+  for (const child of Array.from(el.childNodes)) serializeNode(child, cs, out, walk)
   if (after) out.push(after)
   out.push(`${inner && `</${inner}>`}</${tag}>`)
 }
@@ -683,8 +721,7 @@ function pseudo(
 ): string {
   const cs = walk.win.getComputedStyle(el, which)
   if (!cs || cs.display === 'none' || cs.visibility === 'hidden') return ''
-  // the stylesheet's mark on what it draws of its own, as data-not-exported is an element's
-  if (cs.getPropertyValue('--not-exported')) return ''
+  if (CHROME_PSEUDO_CONTENT.test(cs.content)) return ''
   const text = resolveContent(cs.content, el)
   if (!text) return ''
   const own = styleDecls(cs, {

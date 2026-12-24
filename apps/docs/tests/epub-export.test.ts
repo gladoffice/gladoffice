@@ -95,30 +95,8 @@ it('an EPUB has the accepted text and its notes, without deletions, headers and 
             { type: 'docNoteRef', attrs: { kind: 'footnote', id: '7', num: 1 } },
           ],
         },
-        {
-          type: 'docHeading',
-          attrs: { level: 1, docxIndex: 3, hiddenBookmarks: ['_Ref9', '_Hlk9'] },
-          content: text('Second'),
-        },
-        {
-          type: 'docParagraph',
-          content: [
-            { ...text('Back')[0]!, marks: [{ type: 'link', attrs: { href: '#_Ref9' } }] },
-            ...text(' next page.'),
-          ],
-        },
-        {
-          type: 'docProtected',
-          attrs: {
-            docxIndex: 5,
-            blockType: 'passthrough',
-            previewText: 'Figure 1',
-            fieldDisplay: { kind: 'text', left: 'Figure 1' },
-            leftOut: [
-              { text: '', before: 'Figure 1', hidden: false, note: { kind: 'footnote', id: '8' } },
-            ],
-          },
-        },
+        { type: 'docHeading', attrs: { level: 1 }, content: text('Second') },
+        { type: 'docParagraph', content: text('Next page.') },
       ],
     },
   })
@@ -141,14 +119,7 @@ it('an EPUB has the accepted text and its notes, without deletions, headers and 
       fileName: 'a.docx',
       hash: '',
     },
-    footnotes: [
-      {
-        id: '7',
-        text: 'Without tax. SECRETNOTE',
-        leftOut: [{ text: ' SECRETNOTE', before: 'out tax.', hidden: true }],
-      },
-      { id: '8', text: 'Drawn by hand.' },
-    ],
+    footnotes: [{ id: '7', text: 'Without tax.' }],
     endnotes: [],
     host: { exportFile: vi.fn(async () => true) },
     setStatus: vi.fn(),
@@ -158,9 +129,7 @@ it('an EPUB has the accepted text and its notes, without deletions, headers and 
     .filter((name) => /\.(xhtml|opf|ncx)$/.test(name))
     .map((name) => strFromU8(zip[name]!))
     .join('')
-  expect(book).not.toMatch(
-    /_Hlk9|SECRETNOTE|DELETEDTEXT|OLDTITLE|HEADERTEXT|PAGENOTE|doc-ins|page-gap/,
-  )
+  expect(book).not.toMatch(/DELETEDTEXT|OLDTITLE|HEADERTEXT|PAGENOTE|doc-ins|page-gap/)
   expect(strFromU8(zip['OEBPS/content.opf']!)).toContain('<dc:title>Prices</dc:title>')
   const first = strFromU8(zip['OEBPS/chapter-1.xhtml']!)
   const last = strFromU8(zip['OEBPS/chapter-2.xhtml']!)
@@ -169,11 +138,6 @@ it('an EPUB has the accepted text and its notes, without deletions, headers and 
   expect(first).toContain('href="chapter-2.xhtml#note-footnote-7"')
   expect(last).toContain('Without tax.')
   expect(last).toContain('href="chapter-1.xhtml#ref-footnote-7"')
-  // a caption's note, and a link to one of Word's own bookmarks
-  expect(last).toContain('Drawn by hand.')
-  expect(last).toMatch(/Figure 1<span id="ref-footnote-8"[^>]*><a href="#note-footnote-8"/)
-  expect(last).toContain('<span id="_Ref9"')
-  expect(last).toContain('href="#_Ref9"')
   // the HTML export lists it too
   const page = new TextDecoder().decode((await exportFile(ctx, 'html'))!.bytes)
   expect(page).toContain('Without tax.')

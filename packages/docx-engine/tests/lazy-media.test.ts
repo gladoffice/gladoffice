@@ -1,12 +1,9 @@
-// SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice.
-import { mkdtempSync, rmSync } from 'node:fs'
-import { writeFile } from 'node:fs/promises'
+import { mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { crc32 } from 'node:zlib'
+import { crc32, inflateRawSync } from 'node:zlib'
 import JSZip from 'jszip'
-import { describe, expect, it, afterAll } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { parseDocx, saveDocx } from '../src/index'
 import {
   LAZY_MEDIA_PLACEHOLDER_BYTES,
@@ -22,30 +19,17 @@ import {
   materializeDocx,
   openZipFile,
   readZipEntries,
-  readZipPart,
   slimDocx,
   writeZip,
   type ZipFile,
 } from '../src/zip-splice'
 import { IMAGE_PARAGRAPH_XML, TINY_PNG_BASE64, buildDocx } from './helpers/build-docx'
 
-const tempDirs: string[] = []
-afterAll(() => {
-  for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true })
-})
-
-/** a new folder in the OS temp dir, removed after this file's tests */
-function tempDir(prefix: string) {
-  const dir = mkdtempSync(join(tmpdir(), prefix))
-  tempDirs.push(dir)
-  return dir
-}
-
 const HASH = 'a'.repeat(64)
 const PNG = Buffer.from(TINY_PNG_BASE64, 'base64')
 
 async function tempZipFile(bytes: Uint8Array): Promise<{ file: ZipFile; path: string }> {
-  const dir = tempDir('lazy-media-')
+  const dir = await mkdtemp(join(tmpdir(), 'lazy-media-'))
   const path = join(dir, 'doc.docx')
   await writeFile(path, bytes)
   return { file: await openZipFile(path), path }
@@ -104,16 +88,16 @@ describe('lazy media placeholders', () => {
 
   it('builds and parses URLs', () => {
     const url = lazyMediaUrl(HASH, 'word/media/image1.png')
-    expect(url).toBe(`gladoffice-docx-media://${HASH}/word/media/image1.png`)
+    expect(url).toBe(`genoffice-docx-media://${HASH}/word/media/image1.png`)
     expect(parseLazyMediaUrl(url)).toEqual({ hash: HASH, partPath: 'word/media/image1.png' })
     expect(parseLazyMediaUrl('data:image/png;base64,AAAA')).toBeNull()
   })
 
   it('rejects bad hashes and traversal/overlong part paths', () => {
     expect(() => lazyMediaUrl('not-a-hash', 'word/media/image1.png')).toThrow(/sha256/)
-    expect(parseLazyMediaUrl(`gladoffice-docx-media://${HASH}/word/media/../evil.png`)).toBeNull()
+    expect(parseLazyMediaUrl(`genoffice-docx-media://${HASH}/word/media/../evil.png`)).toBeNull()
     expect(
-      parseLazyMediaUrl(`gladoffice-docx-media://${HASH}/word/media/${'a'.repeat(600)}.png`),
+      parseLazyMediaUrl(`genoffice-docx-media://${HASH}/word/media/${'a'.repeat(600)}.png`),
     ).toBeNull()
   })
 })
@@ -196,7 +180,8 @@ describe('zip splice', () => {
       expect(await lazyMediaHashesIn(slim!.bytes)).toEqual(new Set([HASH]))
 
       const part = file.entries.get('word/media/image2.png')!
-      expect(await readZipPart(file, part)).toEqual(big)
+      const served = await file.read(part.dataOffset, part.csize)
+      expect(part.method === 8 ? inflateRawSync(served) : served).toEqual(big)
 
       const parsed = await parseDocx(slim!.bytes)
       const image = parsed.blocks.find((b) => b.type === 'image')!
@@ -265,7 +250,7 @@ describe('zip splice', () => {
     expect(doc).toMatch(/r:embed="rId\d+"/)
   })
 
-  it('rejects an unresolved ZIP64 marker and encrypted archives', async () => {
+  it('rejects zip64 and encrypted archives', async () => {
     const zip = new JSZip()
     zip.file('a.txt', 'a')
     const bytes = Buffer.from(await zip.generateAsync({ type: 'uint8array' }))

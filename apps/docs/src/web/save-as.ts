@@ -12,7 +12,8 @@ import type { DocsExportFormat } from '../renderer/file-export'
 import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import { latexParserReady } from '@gladoffice/docs-core/editor/equation'
 import {
-  notesInHtml,
+  noteMarker,
+  noteNumbering,
   notesMarkdown,
   type DocumentNotes,
 } from '@gladoffice/docs-core/export-content'
@@ -182,31 +183,24 @@ export async function encodeDocsAs(
   }
   const document = input.document!()
   if (target === 'txt') return plainText(document, input.notes?.())
-  const exported = await lossyMarkdown(document, {
+  const numbering = noteNumbering(input.notes?.())
+  const { markdown, diagnostics } = await lossyMarkdown(document, {
     styles: input.styles?.(),
-    notes: input.notes?.() ?? {},
+    // a Web Page has no notes: a placeholder would join an address before it
+    noteRef: target === 'md' ? (kind, id) => noteMarker(numbering.label(kind, id)) : undefined,
   })
-  const { diagnostics, notes } = exported
   let text: string
-  if (target === 'md') text = notesMarkdown(exported.markdown, notes!)
+  if (target === 'md') text = notesMarkdown(markdown, numbering.list())
   else {
-    const [{ markdownToHtml, renderMathInHtml }, { stripPicturesIn }] = await Promise.all([
-      import('@gladoffice/markdown-docx'),
-      import('@gladoffice/ooxml-repair/picture'),
-    ])
-    text = notesInHtml(
-      await renderMathInHtml(
-        stripPicturesIn(await markdownToHtml(exported.document!, input.title)),
-      ),
-      notes!,
-    )
+    const { markdownToHtml } = await import('@gladoffice/markdown-docx')
+    text = await markdownToHtml(markdown, input.title)
   }
   return { bytes: new TextEncoder().encode(text), diagnostics }
 }
 
 async function lossyMarkdown(
   document: JSONContent,
-  options: { styles?: StyleMap; notes: DocumentNotes },
+  options: { styles?: StyleMap; noteRef?: (kind: unknown, id: unknown) => string },
 ) {
   // the Markdown writer loads on the first such save (docs-text chunk)
   const { exportMarkdownFile } = await import('../renderer/markdown-files')

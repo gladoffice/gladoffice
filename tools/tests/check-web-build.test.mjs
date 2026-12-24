@@ -489,7 +489,7 @@ test('Docs first open holds none of the parts it loads on use', () => {
       /Docs loads on use entered Docs first open/,
     )
   for (const module of [
-    'packages/docx-engine/src/image-decoders.ts',
+    'packages/docx-engine/src/glad/image-decoders.ts',
     'apps/docs/src/web-svelte/Find.svelte',
     'apps/docs/src/web-svelte/Ribbon.svelte',
   ])

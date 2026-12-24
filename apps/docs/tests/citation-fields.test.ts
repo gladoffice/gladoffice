@@ -30,8 +30,8 @@ type Parsed = Awaited<ReturnType<typeof parseDocx>>
 
 async function open(
   allPlugins = false,
-  bytes: Uint8Array = citationFixtureDocx({ allPlugins }),
 ): Promise<{ parsed: Parsed; editor: Editor; bytes: Uint8Array }> {
+  const bytes = citationFixtureDocx({ allPlugins })
   const parsed = await parseDocx(bytes)
   const editor = new Editor({
     element: document.createElement('div'),
@@ -162,30 +162,6 @@ describe('plugin citation fields', () => {
         'Doe J. 2020. FXields and codes.\nRoe R. 2019. Second entry.',
       ])
       expect(now.props).toEqual(was.props)
-    } finally {
-      editor.destroy()
-    }
-  })
-
-  it('a note marked in a citation is kept once, after it, through an edit of its paragraph', async () => {
-    const zip = unzipSync(citationFixtureDocx())
-    const xml = strFromU8(zip['word/document.xml']!)
-    const end = '<w:r><w:fldChar w:fldCharType="end"/></w:r>'
-    expect(xml).toContain(end)
-    zip['word/document.xml'] = strToU8(
-      xml.replace(end, `<w:r><w:footnoteReference w:id="2"/></w:r>${end}`),
-    )
-    const { editor, parsed } = await open(false, zipSync(zip))
-    try {
-      const { pos, node } = paragraph(editor.state.doc, 'Zotero says')
-      const inline: string[] = []
-      node.forEach((child) => inline.push(child.text ?? child.type.name))
-      expect(inline[inline.indexOf('docNoteRef') - 1]).toBe('(Doe, 2020)')
-      editor.view.dispatch(editor.state.tr.insert(pos + 1, editor.schema.text('New ')))
-      const saved = await save(editor, parsed)
-      expect(saved.xml.match(/<w:footnoteReference /g)).toHaveLength(1)
-      expect(saved.fields.map((f) => f.code)).toEqual(original().fields.map((f) => f.code))
-      expect(saved.fields.map((f) => f.result)).toEqual(original().fields.map((f) => f.result))
     } finally {
       editor.destroy()
     }

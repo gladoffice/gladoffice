@@ -5,7 +5,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import JSZip from 'jszip'
 import { expect, it } from 'vitest'
-import { hfPartParagraphs } from '../src/hf-paragraphs'
+import { hfPartParagraphs } from '../src/glad/hf-paragraphs'
 import { parseDocx, saveDocx, type HfParagraph } from '../src/index'
 import { buildDocx } from './helpers/build-docx'
 

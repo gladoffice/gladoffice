@@ -569,6 +569,8 @@ export interface PageNoteItem {
       italic?: boolean
       underline?: boolean
       strike?: boolean
+      /** a tracked deletion: drawn struck through */
+      del?: object
       color?: string
       sizeHalfPoints?: number
       fontAscii?: string

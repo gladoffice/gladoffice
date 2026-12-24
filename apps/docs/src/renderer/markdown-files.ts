@@ -1,10 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { t } from '@gladoffice/docs-core/i18n/locale'
-import {
-  exportContent,
-  type DocumentNotes,
-  type ExportNote,
-} from '@gladoffice/docs-core/export-content'
+import { hasHiddenText, keptLines, readerContent } from '@gladoffice/docs-core/export-content'
 import type { JSONContent } from '@tiptap/core'
 import {
   decodeText,
@@ -32,7 +28,6 @@ import {
 import {
   FILE_TOO_COMPLEX,
   FILE_TOO_LARGE,
-  INVALID_BYTES,
   type MarkdownBlockMetadata,
   type MarkdownContainer,
 } from './markdown-metadata'
@@ -71,10 +66,6 @@ export type MarkdownExportResult =
       bytes: Uint8Array
       markdown: string
       diagnostics: MarkdownDiagnostic[]
-      /** what `markdown` was written from, in the shared Markdown schema */
-      document?: JSONContent
-      /** the notes whose marks the text has */
-      notes?: ExportNote[]
     }
 interface Plan {
   source: JSONContent
@@ -100,7 +91,7 @@ const plain = (node: JSONContent): string =>
     ? (node.text ?? '')
     : node.type === 'hardBreak'
       ? '\n'
-      : String(node.attrs?.text ?? '') + (node.content ?? []).map(plain).join('')
+      : (node.content ?? []).map(plain).join('')
 function unsafeLink(href: unknown): boolean {
   const scheme = /^([a-z][a-z\d+.-]*):/i.exec(
     // eslint-disable-next-line no-control-regex -- URL schemes must not hide behind ASCII controls.
@@ -409,9 +400,7 @@ export async function importMarkdownFile(bytes: Uint8Array): Promise<MarkdownImp
   if (!decoded) return failed([diagnostic('invalid-encoding', '')])
   // $LaTeX$ becomes equations with the parser, which loads just after the editor
   await latexParserReady
-  const diagnostics: MarkdownDiagnostic[] = decoded.lossy
-    ? [diagnostic(INVALID_BYTES, '', 'warning')]
-    : []
+  const diagnostics: MarkdownDiagnostic[] = []
   const frontmatter =
     // the blank lines after it belong to it, so a save keeps them exactly
     /^(---(?:\r\n|\n|\r)[\s\S]*?(?:\r\n|\n|\r)(?:---|\.\.\.)(?:(?:\r\n|\n|\r)+|$))/.exec(
@@ -488,12 +477,13 @@ const isFormulaSource = (node: JSONContent) =>
 const isSoftBreak = (node?: JSONContent) => !!node?.attrs?.markdownSoft
 
 /**
- * The nodes, a formula's source in one node however marks split it, and no wrapped line that was
- * emptied: a blank line would end the paragraph.
+ * The nodes without tracked deletions, a formula's source in one node however marks split it, and
+ * no wrapped line that was emptied: a blank line would end the paragraph.
  */
 function liveNodes(nodes: JSONContent[] = []): JSONContent[] {
   const live: JSONContent[] = []
   for (const node of nodes) {
+    if (node.marks?.some((mark) => mark.type === 'del')) continue
     const last = live.at(-1)
     if (last && isFormulaSource(last) && isFormulaSource(node))
       live[live.length - 1] = { ...last, text: `${last.text}${node.text}` }
@@ -507,23 +497,25 @@ interface MarkdownExportOptions {
   lossy?: boolean
   /** the document's styles, to recognize Word's built-ins under localized ids */
   styles?: StyleMap
-  /** the document's notes, whose marks notesMarkdown or notesInHtml writes; without them a mark
-   * has no Markdown form */
-  notes?: DocumentNotes
+  /** the text of a note mark; without it a mark has no Markdown form */
+  noteRef?: (kind: unknown, id: unknown) => string
 }
 
 function exportInline(
   nodes: JSONContent[] | undefined,
   diagnostics: MarkdownDiagnostic[],
   path: string,
-  { styles, notes }: MarkdownExportOptions,
+  { styles, noteRef }: MarkdownExportOptions,
 ): JSONContent[] {
   return liveNodes(nodes).flatMap((inline): JSONContent[] => {
     const node = isSoftBreak(inline) ? { ...inline, type: 'text', text: '\n' } : inline
     if (node.type === 'hardBreak') return [{ type: 'hardBreak' }]
-    if (node.type === 'docNoteRef' && notes) return [{ ...node, type: 'noteRef' }]
-    const latex = node.type === 'docInlineMath' && inlineMathLatex(node.attrs)
-    if (latex) return [{ type: 'inlineMath', attrs: { latex } }]
+    if (node.type === 'docInlineMath') {
+      const latex = inlineMathLatex(node.attrs)
+      if (latex) return [{ type: 'inlineMath', attrs: { latex } }]
+      diagnostics.push(diagnostic('unsupported-formula', path))
+      return []
+    }
     // a picture inline in a line or in a table cell: an image, as a block picture is
     if (node.type === 'docInlineImage' && node.attrs?.dataUrl && !node.attrs.rule) {
       const src = String(node.attrs.dataUrl)
@@ -533,9 +525,10 @@ function exportInline(
       }
       return [{ type: 'image', attrs: { src, alt: '', title: null } }]
     }
+    if (node.type === 'docNoteRef' && noteRef)
+      return [{ type: 'text', text: noteRef(node.attrs?.kind, node.attrs?.id) }]
     if (node.type !== 'text') {
-      const formula = node.type === 'docInlineMath'
-      diagnostics.push(diagnostic(formula ? 'unsupported-formula' : 'unsupported-node', path))
+      diagnostics.push(diagnostic('unsupported-node', path))
       const text = plain(node)
       return text ? [{ type: 'text', text }] : []
     }
@@ -578,14 +571,6 @@ function exportInline(
     return [{ type: 'text', text: node.text, ...(unique.length ? { marks: unique } : {}) }]
   })
 }
-
-/** A code block's text and note marks. */
-const codeContent = (node: JSONContent, { notes }: MarkdownExportOptions): JSONContent[] =>
-  (node.content ?? []).flatMap((each) => {
-    if (each.type === 'docNoteRef' && notes) return { ...each, type: 'noteRef' }
-    const text = plain(each)
-    return text ? { type: 'text', text } : []
-  })
 
 /** What a format cannot hold is reduced to its text, never silently dropped. */
 const textParagraph = (node: JSONContent): JSONContent => {
@@ -655,11 +640,8 @@ function exportBlock(
     const blockLatex = formulaLatex(node.attrs?.formulaDisplay)
     if (blockLatex) return { type: 'blockMath', attrs: { latex: blockLatex } }
     diagnostics.push(diagnostic('unsupported-node', path))
-    const tokens = node.attrs?.formulaDisplay?.tokens ?? []
-    return textParagraph({ type: 'text', text: tokens.join(' ') })
+    return textParagraph({ type: 'text', text: keptLines(node).join(' ') })
   }
-  // a text box, caption or form line, as text
-  if (node.attrs?.kept) diagnostics.push(diagnostic('unsupported-node', path))
   if (!['docParagraph', 'docHeading', 'docListItem'].includes(node.type ?? '')) {
     diagnostics.push(diagnostic('unsupported-node', path))
     return textParagraph(node)
@@ -673,7 +655,7 @@ function exportBlock(
     return {
       type: 'codeBlock',
       attrs: metadata.attrs,
-      content: codeContent(node, options),
+      content: plain(node) ? [{ type: 'text', text: plain(node) }] : [],
     }
   }
   if (
@@ -681,7 +663,7 @@ function exportBlock(
     node.type === 'docParagraph' &&
     builtInStyleId(node.attrs?.styleId, options.styles) === 'HTMLPreformatted'
   )
-    return { type: 'codeBlock', content: codeContent(node, options) }
+    return { type: 'codeBlock', content: plain(node) ? [{ type: 'text', text: plain(node) }] : [] }
   // a block outside the LaTeX subset opened as its `$$…$$` source (markdown-docx docx.ts)
   if (metadata?.kind === 'blockMath')
     return {
@@ -727,8 +709,8 @@ export async function exportMarkdownFile(
   // a file's equations have their LaTeX read from the OMML with the parser's reader
   await latexParserReady
   const diagnostics: MarkdownDiagnostic[] = [...(source.warnings ?? [])]
-  const { document, notes, hidden } = exportContent(edited, options.notes)
-  if (hidden) diagnostics.push(diagnostic('unsupported-mark', 'doc'))
+  if (hasHiddenText(edited)) diagnostics.push(diagnostic('unsupported-mark', 'doc'))
+  const document = readerContent(edited)
   if (!options.lossy && document.attrs?.markdownId !== source.id)
     return failed([diagnostic('missing-metadata', '')])
   const root: JSONContent = { type: 'doc', content: [] }
@@ -815,7 +797,8 @@ export async function exportMarkdownFile(
       lastLeaf.content!.push(...(leaf.type === 'image' ? [leaf] : (leaf.content ?? [])))
     } else if (styledCode && lastStyledCode && lastLeaf && lastLeaf === parent.content!.at(-1)) {
       // a Word document's consecutive Code paragraphs are one fenced block
-      lastLeaf.content!.push({ type: 'text', text: '\n' }, ...leaf.content!)
+      const text = `${plain(lastLeaf)}\n${plain(leaf)}`
+      lastLeaf.content = [{ type: 'text', text }]
     } else {
       const next =
         metadata?.group && leaf.type === 'image'
@@ -854,8 +837,6 @@ export async function exportMarkdownFile(
       markdown,
       bytes: await encodeSource(markdown, source),
       diagnostics,
-      document: root,
-      notes,
     }
   } catch {
     return failed([...diagnostics, diagnostic('conversion-failed', '')])

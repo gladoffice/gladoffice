@@ -5,7 +5,6 @@ import { PluginKey } from '@tiptap/pm/state'
 import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view'
 import { rangeSlot } from '../../dom-range'
 import { decorationSetPlugin } from '../decoration-set-plugin'
-import { notExported } from '../not-exported'
 import { TopLevelPositions } from '../top-level-pos'
 import { sameGaps } from './sync'
 
@@ -218,7 +217,7 @@ export function setFloatVShifts(
           Decoration.widget(
             pos,
             () => {
-              const div = notExported(document.createElement('div'))
+              const div = document.createElement('div')
               div.className = 'page-float-carry'
               div.contentEditable = 'false'
               div.style.height = `${carry}px`

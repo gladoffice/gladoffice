@@ -274,7 +274,7 @@ reopen?}` with `reopen: true` its Reopen, through the host's comments store
   paragraph's text, and a cross-reference went blank when Word updated its fields. `docs
 check` finds a bookmark in a caption kept as a passthrough block by its original XML
   (it reported `broken_ref` for it). Acceptance
-  (`packages/docx-engine/tests/bookmark-range.test.ts`): `a bookmark encloses its
+  (`packages/docx-engine/tests/glad/caption-bookmarks.test.ts`): `a bookmark encloses its
 paragraph's runs`, `a caption's bookmark encloses its label and number`, `Word's _Toc
 bookmark encloses the whole caption`, `a hidden SEQ does not end a bookmark`, `a caption's
 bookmark ends inside its tracked move, which stays whole`, `a caption's bookmark ends inside
@@ -802,7 +802,7 @@ Acceptance (`packages/docs-core/tests/hf-font-parity.test.ts`):
 `unlinking copies the inherited header whole, logo included, and reads the last section's first-page flag`;
 and in `packages/docx-engine/tests/hf-unlink-copy.test.ts`,
 `a section unlinked from a header with a logo gets a copy with the picture's relationship`,
-`a section unlinked from a header with a picture watermark keeps, drops or replaces it in its copy only`,
+`a section unlinked from a header with a picture watermark keeps, drops or replaces it in both parts`,
 in `apps/docs/tests/hf-sections.test.ts`,
 `a strip edited after an unlink keeps naming the part it was copied from`,
 `a chained unlink copies the part the unsaved copy came from`,

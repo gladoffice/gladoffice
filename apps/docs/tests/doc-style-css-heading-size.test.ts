@@ -53,11 +53,10 @@ it('present empty run defaults keep the 10pt fallback', async () => {
         '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr/></w:rPrDefault></w:docDefaults></w:styles>',
     }),
   )
-  expect(parsed.docDefaults?.sizeHalfPoints).toBeUndefined()
   expect(docStyleCss(parsed)).toContain('font-size:10pt')
 })
 
-it('absent run properties use Word defaults without changing paragraph defaults', async () => {
+it('document defaults without run properties are Times New Roman 10pt, their paragraph defaults kept', async () => {
   const parsed = await parseDocx(
     await buildDocx({
       bodyXml: '<w:p><w:r><w:t>Text</w:t></w:r></w:p>',
@@ -66,9 +65,8 @@ it('absent run properties use Word defaults without changing paragraph defaults'
     }),
   )
   expect(parsed.docDefaults).toMatchObject({
-    sizeHalfPoints: 24,
-    asciiFont: 'Aptos',
-    eastAsiaFont: 'DengXian',
+    sizeHalfPoints: 20,
+    asciiFont: 'Times New Roman',
     spaceAfterTwips: 0,
   })
   expect(parsed.docDefaults?.lineRawTwips).toBeUndefined()

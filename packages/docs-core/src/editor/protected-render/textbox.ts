@@ -27,7 +27,6 @@ import { hfCellGeometry, hfCellParaStyle, hfRowStyle, wordArtSvgParts } from '..
 import { INLINE_RULE_CLASS, inlineRuleDecls } from '../inline-rule'
 import { leftOutSplitter } from '../left-out'
 import { safeLinkHref } from '../link-actions'
-import { NOT_EXPORTED } from '../not-exported'
 import { textColorDecls } from '../text-color'
 import { revisionDisplayState, runAsOriginal } from '../revision-view'
 import { textOutlineDecl } from '../text-outline'
@@ -38,7 +37,7 @@ import {
   positionDecl,
   textEffectDecls,
 } from '../text-effects'
-import type { Run, TextboxDisplay, TextboxParaDisplay } from '@gladoffice/docx-engine'
+import type { AutoSpace, Run, TextboxDisplay, TextboxParaDisplay } from '@gladoffice/docx-engine'
 import type { DomSpec } from '../extensions/block-attrs'
 import { floatZIndex } from '../extensions/pictures'
 
@@ -99,6 +98,10 @@ export function textboxIsFilled(box: TextboxDisplay): boolean {
   return Boolean(box.fill || box.fillImageDataUrl)
 }
 
+/** the box's authored X; a vertical line's band straddles its stroke */
+export const textboxLeftPx = (box: TextboxDisplay): number =>
+  (box.offsetXEmu ?? 0) / 9525 - (box.lineVert ? (box.widthPx ?? 0) / 2 : 0)
+
 export function textboxBoxStyle(box: TextboxDisplay, opts?: { inCell?: boolean }): string {
   const boxW = box.widthPx ?? 189
   const boxH = box.heightPx ?? 113
@@ -123,9 +126,10 @@ export function textboxBoxStyle(box: TextboxDisplay, opts?: { inCell?: boolean }
           box.borderColor,
           {
             diag: box.lineDiag,
+            vert: box.lineVert,
             flipH: box.flipH,
             flipV: box.flipV,
-            ...(box.lineWidthPx ? { widthPx: box.lineWidthPx } : {}),
+            ...(box.borderWidthPx ? { widthPx: box.borderWidthPx } : {}),
             ...(box.lineDash ? { dash: box.lineDash } : {}),
           },
           box.adjust,
@@ -152,7 +156,7 @@ export function textboxBoxStyle(box: TextboxDisplay, opts?: { inCell?: boolean }
   // Cell-anchored boxes resolve against the zero-width .doc-cell-boxes strut
   // (100% = 0px collapses the cap below the floor, pinning every in-cell
   // float at the page edge) and position from the cell anyway: no clamp.
-  const rawLeftPx = ((box.offsetXEmu ?? 0) / 9525).toFixed(1)
+  const rawLeftPx = textboxLeftPx(box).toFixed(1)
   const leftCss =
     box.widthPx && !box.pagePinned && !box.pageRelX && !opts?.inCell
       ? `clamp(calc(0px - var(--doc-margin-left,0px)), ${rawLeftPx}px, ` +
@@ -253,29 +257,20 @@ export function padSegments(
 /** Text an export leaves out: in view, what was deleted or moved away struck through. */
 const leftOutSpec = (hidden: boolean, content: unknown[]): DomSpec => {
   const style = hidden ? '' : 'text-decoration:line-through'
-  return ['span', { class: 'doc-left-out', style, ...NOT_EXPORTED }, ...content]
+  return ['span', { class: 'doc-left-out', style }, ...content]
 }
 
 /** Draws a kept block's texts in their order, given what an export leaves out of them. */
 export function textSpecs(pieces: unknown) {
   const split = leftOutSplitter(pieces)
-  return (value = '', text = true): unknown[] =>
-    split(value, text).map((p) => {
-      if (p.before === undefined) return p.text
-      return p.note ? ['span', noteMarkAttrs(p.note)] : leftOutSpec(p.hidden, [p.text])
-    })
+  return (value = ''): unknown[] =>
+    split(value).map((p) => (p.before === undefined ? p.text : leftOutSpec(p.hidden, [p.text])))
 }
-
-/** Tells an HTML export the note of a mark in a kept block (html-export.ts). */
-const noteMarkAttrs = (note: { kind: string; id: string }) => ({
-  'data-note-ref': note.id,
-  'data-note-kind': note.kind,
-})
 
 /** run → styled <span> (+ inline <img>) specs, shared by textbox and table-cell rendering */
 export function runSpanSpecs(
   run: Run,
-  autoSpace?: boolean,
+  autoSpace?: AutoSpace,
   leadPad = false,
   neighbours: RunNeighbours = {},
 ): DomSpec[] {
@@ -303,12 +298,12 @@ export function runSpanSpecs(
     if (styles.length) attrs.style = styles.join(';')
     out.push(['img', attrs])
   }
-  return run.del || run.vanish || run.noteRef?.hidden ? [leftOutSpec(!run.del, out)] : out
+  return run.del || run.vanish ? [leftOutSpec(!run.del, out)] : out
 }
 
 export function textSpanSpec(
   run: Run,
-  autoSpace?: boolean,
+  autoSpace?: AutoSpace,
   leadPad = false,
   neighbours: RunNeighbours = {},
 ): DomSpec {
@@ -350,7 +345,7 @@ export function textSpanSpec(
   // hyperlink runs keep the editable path's look (.doc-link) and, for an allowed
   // target only, a real href; App-level click handling prevents in-place
   // navigation (jump on mod+click). A refused target stays a link without href.
-  const attrs: Record<string, string> = run.noteRef ? noteMarkAttrs(run.noteRef) : {}
+  const attrs: Record<string, string> = {}
   if (runStyle) attrs.style = runStyle
   if (run.styleId) attrs['data-style'] = run.styleId
   if (run.link?.href) {
@@ -377,7 +372,7 @@ function adjacentRunText(runs: Run[], k: number, step: 1 | -1): string {
 }
 
 /** run spans with pads at run-boundary CJK-Latin seams (empty runs keep their span, no pad) */
-export function runSpansWithPads(runs: Run[], autoSpace?: boolean): DomSpec[] {
+export function runSpansWithPads(runs: Run[], autoSpace?: AutoSpace): DomSpec[] {
   const out: DomSpec[] = []
   let prevText = ''
   runs.forEach((run, k) => {

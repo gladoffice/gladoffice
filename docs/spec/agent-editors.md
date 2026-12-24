@@ -662,7 +662,7 @@ paragraph id (`w14:paraId`), and the docs ops take it as a target.
   (`OpContext.paraIdOf`, from the parsed blocks); a host without the file refuses an id
   target and says to use `blockIndexes`.
 - **Save.** A save that writes the body (any change; an unchanged document keeps its
-  bytes) gives every body paragraph without a `w14:paraId` one, as Word does on its first
+  bytes) in Docs, the CLI and the Markdown export (`SaveOptions.paraIds`) gives every body paragraph without a `w14:paraId` one, as Word does on its first
   save: 8 upper-case hex digits, above 0 and below 0x80000000, unique among the part's
   paragraph ids and the comments' ids. They are derived from the paragraph's place and
   XML (the same save gives the same bytes). The part's root declares `w14` (and `mc`,

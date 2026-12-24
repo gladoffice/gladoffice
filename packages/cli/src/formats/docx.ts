@@ -283,7 +283,7 @@ export async function openDocument(bytes: Uint8Array): Promise<OpenDocument> {
 }
 
 export async function blankDocument(): Promise<OpenDocument> {
-  return openDocument(await buildBlankDocx())
+  return openDocument(await buildBlankDocx({ wordDefaults: true }))
 }
 
 export async function saveDocument(doc: OpenDocument): Promise<Uint8Array> {
@@ -308,6 +308,7 @@ export async function saveDocument(doc: OpenDocument): Promise<Uint8Array> {
     sources: side.sourcesDirty ? side.sources : undefined,
     ...(await chartPartPatches(doc.parsed, plan.chartPatches)),
     documentPass: writeDataBindings,
+    paraIds: true,
   }
   const bytes = await saveDocx(doc.parsed, sectionEdits.saveBlocks, options)
   // a field the editor does not model, lost, refuses the save and nothing is written

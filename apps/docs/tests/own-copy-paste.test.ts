@@ -40,8 +40,6 @@ const EQUATION =
 const TEXT_BOX = `<w:p><w:r><w:pict xmlns:v="urn:schemas-microsoft-com:vml"><v:shape style="width:200pt;height:60pt"><v:textbox><w:txbxContent>${para(run('Box text'))}</w:txbxContent></v:textbox></v:shape></w:pict></w:r></w:p>`
 const CHART =
   '<w:p><w:r><w:drawing><wp:inline><wp:extent cx="3000000" cy="2000000"/><wp:docPr id="7" name="Chart 7"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" r:id="rId30"/></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>'
-const PAGE_SECTION =
-  '<w:p><w:pPr><w:sectPr><w:pgSz w:w="12240" w:h="15840"/></w:sectPr></w:pPr></w:p>'
 const TABLE =
   '<w:tbl><w:tblPr><w:tblW w:w="3000" w:type="dxa"/><w:tblBorders><w:top w:val="double" w:sz="12" w:space="0" w:color="FF0000"/></w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="1000"/><w:gridCol w:w="2000"/></w:tblGrid><w:tr>' +
   `<w:tc><w:tcPr><w:tcW w:w="1000" w:type="dxa"/></w:tcPr>${para(run('c1'))}</w:tc><w:tc><w:tcPr><w:tcW w:w="2000" w:type="dxa"/></w:tcPr>${para(run('c2'))}</w:tc></w:tr></w:tbl>`
@@ -612,28 +610,6 @@ describe('tokens of another copy', () => {
     toEnd(editor)
     paste(editor, held)
     expect((await saved(controller)).tail).toContain('secret')
-  })
-
-  it('Docs copy gives other programs nothing the editor draws of its own', async () => {
-    const controller = await open(EQUATION + TEXT_BOX + CHART + PAGE_SECTION)
-    const editor = controller.editor!
-    act(() => editor.commands.selectAll())
-    const { html, text } = take(editor, 'copy')
-    expect(html).not.toMatch(/data-not-exported|↕|⚓|Section break/)
-    expect(html).toContain('Box text')
-    // a section break is still pasted
-    const breaks = () =>
-      editor.state.doc.children.flatMap((node, i) =>
-        node.attrs.label === 'Section break paragraph' ? i : [],
-      )
-    expect(breaks()).toHaveLength(1)
-    selectNode(editor, breaks()[0]!)
-    const own = take(editor, 'copy')
-    expect(own.html).not.toContain('Section break')
-    toEnd(editor)
-    paste(editor, own)
-    expect(breaks()).toHaveLength(2)
-    expect(text).not.toMatch(/↕|⚓/)
   })
 
   it('Docs paste restores nothing from the document opened before', async () => {

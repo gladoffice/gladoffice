@@ -12,7 +12,6 @@ import type { Editor } from '@tiptap/core'
 import type { Mark, Node as PmNode } from '@tiptap/pm/model'
 import { Plugin, PluginKey, type EditorState, type Transaction } from '@tiptap/pm/state'
 import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view'
-import { notExported } from './not-exported'
 
 export interface FieldRange {
   from: number
@@ -134,7 +133,7 @@ function buildDecorations(doc: PmNode, all: boolean, toggled: Range[]): Decorati
       Decoration.widget(
         field.from,
         () => {
-          const el = notExported(document.createElement('span'))
+          const el = document.createElement('span')
           el.className = 'doc-field-code'
           el.textContent = code
           return el

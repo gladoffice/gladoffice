@@ -85,7 +85,7 @@ export function imageFromProtectedAttrs(node: PmNode): NewImage | null {
   if (node.attrs?.imageFlipV) image.flipV = true
   // an SVG picture keeps its SVG beside the PNG (docs-insert-ui.md, SVG pictures)
   const svg = /^data:image\/svg\+xml;base64,(.+)$/.exec(String(node.attrs?.imageSvg ?? ''))
-  if (svg) image.svg = svg[1]
+  if (svg) image.svgBase64 = svg[1]
   return image
 }
 

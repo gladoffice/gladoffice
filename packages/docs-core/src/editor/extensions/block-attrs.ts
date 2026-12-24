@@ -24,7 +24,7 @@ import {
 import { textAlignDecl } from '../text-effects'
 import { hexColor } from '../text-color'
 import { t } from '../../i18n/locale'
-import type { TabStop, ParaFrame, TextFlowDirection } from '@gladoffice/docx-engine'
+import type { AutoSpace, TabStop, ParaFrame, TextFlowDirection } from '@gladoffice/docx-engine'
 import { paraBorderCss, paraBorderPadding, paraBorderPaddingDecls } from '../hf-dom'
 import { paraFrameCss } from '../para-frame'
 import { DK_SIDE, dkBackground, dkBorder } from '../dark-page'
@@ -90,8 +90,9 @@ export const anchorAttrs = {
   /** render-only RTL inferred from run w:rtl / RTL script when w:bidi is absent
       (HTML-converted docs); align is the visual value as-is, never saved */
   bidiInferred: { default: false },
-  /** CJK-Latin/digit auto spacing (w:autoSpaceDE/DN); null = Word default on */
-  autoSpace: { default: null as boolean | null },
+  /** CJK-Latin/digit auto spacing (w:autoSpaceDE/DN); null = Word default on. One of the two
+      alone ('latin', 'digits') shows as on */
+  autoSpace: { default: null as AutoSpace | null },
   /** w:wordWrap; false = hangul words may break between syllables (Word's allow-word-split option) */
   wordWrap: { default: null as boolean | null },
   /** w:overflowPunct; false = a line-end CJK stop never hangs into the margin */

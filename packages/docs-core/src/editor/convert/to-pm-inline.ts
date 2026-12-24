@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { CITATION_FIELD_RE, type Run } from '@gladoffice/docx-engine'
+import { RUN_GROUP_FIELD_RE, type Run } from '@gladoffice/docx-engine'
 import { charScaleEm, textHasComplexScript, wordKerns } from '../../line-metrics'
 import { inlineMathML } from '../equation'
 import { charScaleXAttr } from '../text-effects'
 import type { PmMark, PmNode } from '../convert'
 import { symDisplayText } from './generated-blocks'
+import { keptOf, keptOfLink } from './run-kept'
 
 export function runsToInline(runs: Run[]): PmNode[] {
   const nodes: PmNode[] = []
@@ -24,7 +25,17 @@ export function runsToInline(runs: Run[]): PmNode[] {
           // a file's formula has its LaTeX read from the OMML on demand (equations.md, 2)
           latex: null,
           text: run.text,
+          // a MathType object read as an equation: its own markup, until the equation is edited
+          ...(run.math.oleXml ? keptOf(run, 'math') : {}),
         },
+      })
+      continue
+    }
+    if (run.eqLayout || run.mathTypeFieldXml !== undefined) {
+      nodes.push({
+        type: 'docEqLayout',
+        ...around,
+        attrs: { base: run.text, layout: run.eqLayout ?? null, ...keptOf(run, 'label') },
       })
       continue
     }
@@ -44,9 +55,11 @@ export function runsToInline(runs: Run[]): PmNode[] {
           kind: run.noteRef.kind,
           id: run.noteRef.id,
           num: parseInt(run.text, 10) || 1,
-          ...(run.noteRef.mark === undefined ? {} : { mark: run.noteRef.mark }),
-          ...(run.noteRef.hidden ? { hidden: true } : {}),
-          ...(run.noteRef.mark === undefined && /^\d+$/.test(run.text) ? {} : { label: run.text }),
+          ...(run.noteRef.customMark === undefined ? {} : { mark: run.noteRef.customMark }),
+          ...(run.noteRef.customMark === undefined && /^\d+$/.test(run.text)
+            ? {}
+            : { label: run.text }),
+          ...keptOf(run, 'noteRef'),
         },
       })
       continue
@@ -93,8 +106,8 @@ export function runsToInline(runs: Run[]): PmNode[] {
           rotDeg: run.image.rotDeg ?? null,
           flipH: run.image.flipH ?? false,
           flipV: run.image.flipV ?? false,
-          z: run.image.z ?? null,
-          zNormalized: run.image.zNormalized ?? null,
+          z: run.image.zOrder ?? null,
+          zNormalized: run.image.zOrderNormalized ?? null,
           rule: run.image.rule
             ? {
                 ...run.image.rule,
@@ -109,7 +122,11 @@ export function runsToInline(runs: Run[]): PmNode[] {
       nodes.push({
         type: 'docXeMark',
         ...around,
-        attrs: { term: run.xeTerm, ...(run.xeSwitches ? { switches: run.xeSwitches } : {}) },
+        attrs: {
+          term: run.xeTerm,
+          ...(run.xeSwitches ? { switches: run.xeSwitches } : {}),
+          ...keptOf(run, 'marker'),
+        },
       })
     }
   }
@@ -149,17 +166,23 @@ function runMarks(run: Run): PmMark[] {
         tooltip: run.link.tooltip ?? null,
         plain: run.link.plain === true,
         field: run.link.field === true,
+        ...keptOfLink(run.link),
       },
     })
   if (run.refField !== undefined)
     marks.push({
       type: 'refField',
-      attrs: { name: run.refField, instr: run.refInstr ?? null, dirty: run.fldDirty === true },
+      attrs: {
+        name: run.refField,
+        instr: run.refInstr ?? null,
+        dirty: run.fldDirty === true,
+        ...keptOf(run, 'field'),
+      },
     })
   if (run.sym) marks.push({ type: 'docSym', attrs: { font: run.sym.font, char: run.sym.char } })
   if (run.ptab) marks.push({ type: 'docPtab', attrs: { xml: run.ptab } })
   if (run.instrField !== undefined) {
-    const isZotero = CITATION_FIELD_RE.test(run.instrField)
+    const isZotero = RUN_GROUP_FIELD_RE.test(run.instrField)
     let fieldId: number | null = null
     if (isZotero) {
       if (Number.isSafeInteger(run.zoteroFieldId) && Number(run.zoteroFieldId) > 0) {
@@ -179,6 +202,7 @@ function runMarks(run: Run): PmMark[] {
         fieldPart: run.zoteroFieldPart ?? null,
         ...(run.fldCodeXml ? { code: run.fldCodeXml } : {}),
         ...(run.fldSimple !== undefined ? { simple: run.fldSimple } : {}),
+        ...keptOf(run, 'field'),
       },
     })
   }
@@ -205,6 +229,7 @@ function runMarks(run: Run): PmMark[] {
       attrs: {
         author: info.author,
         date: info.date ?? null,
+        dateUtc: info.dateUtc ?? null,
         id: info.id ?? null,
         move: info.move ?? null,
       },
@@ -216,6 +241,8 @@ function runMarks(run: Run): PmMark[] {
       attrs: {
         author: run.rPrChange.author,
         date: run.rPrChange.date ?? null,
+        dateUtc: run.rPrChange.dateUtc ?? null,
+        oldRPr: run.rPrChange.oldRPr ?? null,
         id: run.rPrChange.id ?? null,
         old: run.rPrChange.old ?? null,
       },

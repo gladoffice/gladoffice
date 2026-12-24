@@ -8,7 +8,6 @@ import { Plugin, PluginKey } from '@tiptap/pm/state'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
 import type { EditorView } from '@tiptap/pm/view'
 import type { LayoutFields, LayoutPara } from '../layout-fields'
-import { NOT_EXPORTED } from './not-exported'
 import type { LayoutBatch } from './pagination-gaps'
 
 const fieldKey = new PluginKey<{ set: DecorationSet; sig: string }>('layoutFieldResults')
@@ -104,7 +103,7 @@ export function setBodyFieldResults(
     const shown = fields.bodyField(r.instr)
     if (shown === null || shown === r.text) continue
     sig.push(`${r.from}:${shown}`)
-    decos.push(Decoration.inline(r.from, r.to, { class: 'doc-field-cached', ...NOT_EXPORTED }))
+    decos.push(Decoration.inline(r.from, r.to, { class: 'doc-field-cached' }))
     decos.push(
       Decoration.widget(
         r.from,
