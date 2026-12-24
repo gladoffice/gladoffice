@@ -15,7 +15,6 @@ import { applyRowVisibilityState } from '../gateway/xlsx-filter'
 import { StructuralShiftError } from '../gateway/xlsx-structure'
 import {
   cellMover,
-  holds,
   moveFormula,
   moveLocation,
   moveRange,
@@ -54,8 +53,9 @@ const CELLS = new Map<string, { at: string; move: MoveRef }>([
   ['table', { at: 'ref', move: (...args) => moveRange(...args) ?? args[0] }],
 ])
 
-/** What a block leaves where it is: the editor sends the merges, and keeps the page breaks. */
-const NOT_WITH_A_BLOCK = new Set(['mergeCells', 'dimension', 'rowBreaks', 'colBreaks'])
+/** What a block leaves where it is: the editor sends the merges and the sheet's own filter, and
+ *  keeps the page breaks. */
+const NOT_WITH_A_BLOCK = new Set('mergeCells autoFilter dimension rowBreaks colBreaks'.split(' '))
 
 /** A list the schema or Excel refuses empty goes with its last entry. */
 const LISTS = new Set([
@@ -152,10 +152,8 @@ export function moveSheetParts(worksheetXml: string, sheet: string, move: Move):
 function elementAfter(xml: string, node: Node, sheet: string, move: Move): string[] {
   const { local } = node
   const text = xml.slice(node.start, node.end)
-  if (move.kind === 'block') {
-    const filter = local === 'autoFilter' && areaOf(attributesOf(node.tag).get('ref') ?? '')
-    if (NOT_WITH_A_BLOCK.has(local) || (filter && !holds(move.from, filter))) return [text]
-  }
+  if (move.kind === 'block' && NOT_WITH_A_BLOCK.has(local) && node.parent?.local !== 'table')
+    return [text]
   const kind = RULES.get(local)
   if (kind) return rulesAfter(xml, node, kind, sheet, move)
   const tag = tagAfter(node, sheet, move)

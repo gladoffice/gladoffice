@@ -58,7 +58,7 @@ import {
   FILTER_MUTATIONS,
   NOTE_MUTATIONS,
 } from './app-constants'
-import type { UniverRuntime } from './univer-state'
+import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 
 /** The parameters of the mutations that only follow rows or columns: Undo and Redo run the
  *  same objects again. */
@@ -330,12 +330,27 @@ function moveTables(injector: Injector, unitId: string, subUnitId: string, move?
   })
 }
 
-/** Whether a dragged block would lay a table over another, which no file can hold. */
-export function laysTableOnTable(runtime: UniverRuntime, info: ICommandInfo, sheetId: string) {
-  const unitId = runtime.univerAPI.getActiveWorkbook()!.getId()
+/** Whether a filter on the sheet is its own; a table's goes along with its table, never edited. */
+export const ownsFilter = ({ filterOrigins }: LazyWorkbookState, sheetId: string): boolean =>
+  filterOrigins.get(sheetId)?.origin !== 'table'
+
+/** Whether a dragged block would lay a table over another or the sheet's own filter, which no file
+ *  can hold. */
+export function laysTableOnTable(
+  { univer, univerAPI }: UniverRuntime,
+  state: LazyWorkbookState,
+  info: ICommandInfo,
+  sheetId: string,
+) {
+  const workbook = univerAPI.getActiveWorkbook()!
   const move = moveOfCommand(info, sheetId, String)
-  const tables = moveTables(runtime.univer.__getInjector(), unitId, sheetId, move)
-  return tables.some((a, at) => tables.slice(at + 1).some((b) => areasOverlap(a.area, b.area)))
+  const tables = moveTables(univer.__getInjector(), workbook.getId(), sheetId, move)
+  if (!move || tables.length === 0) return false
+  const areas = tables.map(({ area }) => area)
+  const filter = workbook.getSheetBySheetId(sheetId)?.getFilter()?.getRange().getA1Notation()
+  if (filter && ownsFilter(state, sheetId))
+    areas.push(parseRange(moveRange(filter, sheetId, move) ?? filter))
+  return areas.some((a, at) => areas.slice(at + 1).some((b) => areasOverlap(a, b)))
 }
 
 const isRule = ({ id }: IMutationInfo): boolean => CF_MUTATIONS.has(id) || DV_MUTATIONS.has(id)
@@ -402,14 +417,15 @@ export function installLineMoves(runtime: UniverRuntime): { dispose(): void } {
       undos: [...others(result.undos), ...rules.undos],
     }
     // the save knows no sort, no inserted or deleted cells and no block that goes to another
-    // sheet: what those move is written
+    // sheet: what those move is written, and so is a filter after any block, for the rows it hides
     const saved =
       move?.kind === 'block'
         ? move.toSheet === move.sheet
         : move && ['insert', 'delete', 'reorder'].includes(move.kind)
     if (saved)
       for (const mutation of Object.values(all).flat())
-        if (isMark(mutation)) followers.add(mutation.params as object)
+        if (isMark(mutation) && !(move?.kind === 'block' && FILTER_MUTATIONS.has(mutation.id)))
+          followers.add(mutation.params as object)
     return all
   }
 

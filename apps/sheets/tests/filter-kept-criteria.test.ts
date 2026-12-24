@@ -130,6 +130,23 @@ it('kept criteria move with their columns', async () => {
   )
 })
 
+it('a dragged filter takes them along with the rows they hide, and Undo brings it all back', async () => {
+  const COLOUR = '<filterColumn colId="3"><colorFilter dxfId="0"/></filterColumn>'
+  const all = DATES + TOP + COLOUR
+  await open(all, 3, 4)
+  const cells = (ref: string) => f.worksheet.getRange(ref).getRange()
+  await f.command('sheet.command.move-range', {
+    fromRange: cells('A1:D10'),
+    toRange: cells('B13:E22'),
+  })
+  const moved = { filter: `<autoFilter ref="B13:E22">${all}</autoFilter>`, hidden: [15, 16] }
+  expect(await saved()).toEqual(moved)
+  await undo()
+  expect(await saved()).toEqual({ filter: filter(all), hidden: [3, 4] })
+  await f.command('univer.command.redo')
+  expect(await saved()).toEqual(moved)
+})
+
 it('a hidden button of a column stays hidden, filtered or not', async () => {
   await open('<filterColumn colId="0" hiddenButton="1"/><filterColumn colId="1" hiddenButton="1"/>')
   only('B', 21)

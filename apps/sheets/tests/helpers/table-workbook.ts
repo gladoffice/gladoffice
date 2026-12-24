@@ -34,7 +34,7 @@ export function withTable(before = '', names = ''): Uint8Array {
       xml.replace('</sheets>', (close) => `${close}<definedNames>${names}</definedNames>`),
     )
   files['xl/tables/table1.xml'] =
-    `<table xmlns="${MAIN}" id="1" name="Sales" displayName="Sales" ref="A1:B10" totalsRowShown="0"><autoFilter ref="A1:B10"/><tableColumns count="2"><tableColumn id="1" name="Item"/><tableColumn id="2" name="Amount"/></tableColumns></table>`
+    `<table xmlns="${MAIN}" id="1" name="Sales" displayName="Sales" ref="A1:B10" totalsRowShown="0"><autoFilter ref="A1:B10"><filterColumn colId="1"><top10 val="3"/></filterColumn></autoFilter><tableColumns count="2"><tableColumn id="1" name="Item"/><tableColumn id="2" name="Amount"/></tableColumns></table>`
   files['xl/worksheets/_rels/sheet1.xml.rels'] =
     `<Relationships xmlns="${PACKAGE}/relationships"><Relationship Id="rId1" Type="${OFFICE}/table" Target="../tables/table1.xml"/></Relationships>`
   edit('[Content_Types].xml', (xml) =>

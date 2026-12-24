@@ -21,7 +21,6 @@ import {
   pivotSourceSheetName,
 } from '../univer-state'
 import { recordRangeMove } from '../range-move'
-import { laysTableOnTable } from '../line-moves'
 import { renameChartRefsForSheet } from '../workbook-ops'
 import type { SheetsChrome } from '../../chrome/store.svelte'
 import {
@@ -99,7 +98,7 @@ import {
   BLOCKED_COMMAND_PATTERN,
 } from '../app-constants'
 import { cellMoveOf, recordCellMove } from '../cell-moves'
-import { onlyFollows } from '../line-moves'
+import { laysTableOnTable, onlyFollows, ownsFilter } from '../line-moves'
 import { sharedFormulaResolverFor } from '../shared-formula-journal'
 import { mapFilterRange, mapProtectedRanges } from '../moved-file-state'
 import { shiftPinnedCells } from '../formula-closure'
@@ -388,7 +387,8 @@ export function installJournalListener(deps: JournalListenerDeps) {
       return
     }
     if (FILTER_MUTATIONS.has(event.id)) {
-      if (!onlyFollows(params)) recordFilterChange(state.editJournal, params.subUnitId)
+      if (!onlyFollows(params) && ownsFilter(state, params.subUnitId))
+        recordFilterChange(state.editJournal, params.subUnitId)
       if (pageBreakLayersRef.current.has(params.subUnitId)) installPageBreakLayers(params.subUnitId)
       setPendingEdits(journalSize(state.editJournal))
       return
@@ -828,7 +828,10 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
         setMessage(t('appPivotSheetNoMove'))
         return
       }
-      if (event.id === MOVE_RANGE_COMMAND && laysTableOnTable(runtime, event, subUnitId ?? '')) {
+      if (
+        event.id === MOVE_RANGE_COMMAND &&
+        laysTableOnTable(runtime, state, event, subUnitId ?? '')
+      ) {
         event.cancel = true
         const locale = runtime.univer.__getInjector().get(LocaleService)
         setMessage(locale.t('sheets-table-ui.tableRangeWithOtherTableError'))

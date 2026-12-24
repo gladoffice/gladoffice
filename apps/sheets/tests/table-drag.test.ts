@@ -79,11 +79,13 @@ describe('a table dragged on its sheet', () => {
     expect((await saved()).tables).toEqual([['F1:G10', 'F1:G10', 'Item', 'Amount']])
   })
 
-  it('a part of a table leaves it where it is', async () => {
+  it('a part of a table leaves it where it is, with its filter', async () => {
     f = await editWorkbook(client, withTable())
     expect(await drag('B2:B10', 'F2:F10')).toBe(true)
+    expect(await drag('F2:F10', 'B2:B10')).toBe(true)
     expect(onScreen()).toEqual(['A1:B10 Item,Amount'])
     expect((await saved()).tables).toEqual([['A1:B10', 'A1:B10', 'Item', 'Amount']])
+    expect((await f.saved()).parts['xl/tables/table1.xml']).toContain('<top10 val="3"/>')
   })
 
   it('a table made in the same session goes along, and none lands on another', async () => {
@@ -140,31 +142,63 @@ describe('a table dragged on its sheet', () => {
 })
 
 describe('the filter of the sheet', () => {
-  const filter = (ref: string, sort: string, by: string) =>
-    `<autoFilter ref="${ref}"><filterColumn colId="1"><top10 val="3"/></filterColumn><sortState ref="${sort}"><sortCondition ref="${by}"/></sortState></autoFilter>`
-  const inFile = async () => /<autoFilter.*<\/autoFilter>/.exec((await saved()).sheet)?.[0]
-  const [whole, own] = ['A1:D10', filter('A1:D10', 'A2:D10', 'B2:B10')]
+  const history = (id: string) => f.runtime.univerAPI.executeCommand(`univer.command.${id}`)
+  const own = `<autoFilter ref="A1:D10"><filterColumn colId="0"><filters><filter val="30"/><filter val="50"/></filters></filterColumn></autoFilter>`
+  /** Data with that filter and the rows it hides. */
+  const filtered = () => {
+    const files = unzipSync(madeWorkbook(own))
+    const name = 'xl/worksheets/sheet1.xml'
+    const hidden = strFromU8(files[name]!).replace(/<row r="(?:[24]|[6-9]|10)"/g, '$& hidden="1"')
+    return zipSync({ ...files, [name]: strToU8(hidden) })
+  }
+  const inFile = async () => {
+    const { sheet } = await saved()
+    const rows = [...sheet.matchAll(/<row [^>]*?\br="(\d+)"[^>]*? hidden="1"/g)].map(
+      ([, row]) => row,
+    )
+    return `${/<autoFilter ref="([^"]+)"/.exec(sheet)?.[1]} ${rows.join()}`
+  }
+  const shown = () => {
+    const filter = f.worksheet.getFilter()!
+    const rows = Array.from({ length: 30 }, (_, row) => row + 1).filter(
+      (row) => !f.worksheet.getSheet().getRowVisible(row - 1),
+    )
+    return `${filter.getRange().getA1Notation()} ${rows.join()}`
+  }
 
   it.each([
-    [
-      'goes along with a block that holds it',
-      whole,
-      'F1:I10',
-      filter('F1:I10', 'F2:I10', 'G2:G10'),
-    ],
-    ['also over its own cells', whole, 'B3:E12', filter('B3:E12', 'B4:E12', 'C4:C12')],
-    ['stays when its header does', 'A2:D10', 'F2:I10', own],
-    ['stays when a block covers it', 'F1:I10', whole, own],
+    ['goes along with a block that holds it', 'A1:D10', 'A13:D22', 'A13:D22 14,16,18,19,20,21,22'],
+    ['also over its own cells', 'A1:D10', 'B3:E12', 'B3:E12 4,6,8,9,10,11,12'],
+    ['stays when its header does', 'A2:D10', 'F2:I10', 'A1:D10 2,4,6,7,8,9,10'],
+    ['takes in the rows of a block laid over its end', 'F1:F3', 'D9:D11', 'A1:D11 2,4,6,7,8,9,10'],
   ])('%s, on the screen and in the file', async (_title, from, to, expected) => {
-    f = await editWorkbook(client, madeWorkbook(own))
+    f = await editWorkbook(client, filtered(), 0, { rows: true })
+    const before = shown()
+    expect(await inFile()).toBe(before)
     await drag(from, to)
-    const history = (id: string) => f.runtime.univerAPI.executeCommand(`univer.command.${id}`)
-    const onScreen = () => f.worksheet.getFilter()!.getRange().getA1Notation()
+    expect([shown(), await inFile()]).toEqual([expected, expected])
     await history('undo')
-    expect(onScreen()).toBe(whole)
-    expect(await inFile()).toBe(own)
+    expect([shown(), await inFile()]).toEqual([before, before])
     await history('redo')
-    expect(expected).toContain(`<autoFilter ref="${onScreen()}">`)
-    expect(await inFile()).toBe(expected)
+    expect([shown(), await inFile()]).toEqual([expected, expected])
+  })
+
+  it('taken off after a drag shows every row in the file', async () => {
+    f = await editWorkbook(client, filtered(), 0, { rows: true })
+    await drag('A1:D10', 'A13:D22')
+    f.worksheet.getFilter()!.remove()
+    expect(await inFile()).toBe('undefined ')
+  })
+
+  it('and a table are not laid over each other, and go along together', async () => {
+    f = await editWorkbook(client, withTable('<autoFilter ref="F1:G10"/>'))
+    const before = f.messages.length
+    await drag('F1:G10', 'B3:C12')
+    await drag('A1:B10', 'G3:H12')
+    expect(f.messages.slice(before)).toHaveLength(2)
+    expect([shown(), ...onScreen()]).toEqual(['F1:G10 ', 'A1:B10 Item,Amount'])
+    await drag('A1:G10', 'B2:H11')
+    expect([shown(), ...onScreen()]).toEqual(['G2:H11 ', 'B2:C11 Item,Amount'])
+    expect([await inFile(), (await saved()).tables[0]![0]]).toEqual(['G2:H11 ', 'B2:C11'])
   })
 })
