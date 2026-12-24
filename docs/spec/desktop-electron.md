@@ -1106,8 +1106,8 @@ com.gladoffice.GladOffice.desktop`, the Linux app id: desktop.md, The Linux app 
   where that fails, as it does where user namespaces are off: an AppImage's `chrome-sandbox`
   cannot be setuid root, and Chromium would end at once. Tried by hand on 2026-12-24 in an
   Ubuntu 24.04 root without libfuse2 (404.3 MiB, stand-in web build). `verify-appimage.mjs`, which `package.mjs` runs, fails a build whose
-  runtime is not static. The licences of the runtime and of the libraries the toolset puts in
-  `usr/lib` are in `resources/licenses/APPIMAGE-NOTICES.txt` (in the `.deb` too, as both hold
+  runtime is not static. The licences of the runtime and of libnotify, the one library of the
+  toolset packed in `usr/lib` ([desktop-native-notices.md](desktop-native-notices.md)), are in `resources/licenses/APPIMAGE-NOTICES.txt` (in the `.deb` too, as both hold
   the same app). Acceptance (`verify-appimage.test.mjs`): `an AppImage with a static runtime
 passes`, `an AppImage whose runtime loads system libraries is refused`, `a file that is no
 type 2 AppImage is refused`, `the AppImage is built with the static runtime its notices
