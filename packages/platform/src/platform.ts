@@ -101,6 +101,7 @@ export function copyOfficeFile(file: OfficeFile): OfficeFile {
     ...(file.form === 'folder' ? { form: 'folder' as const } : {}),
     ...(file.saveAsFirst === true ? { saveAsFirst: true as const } : {}),
     ...(file.keepsTags === true ? { keepsTags: true as const } : {}),
+    ...(file.signedInside === true ? { signedInside: true as const } : {}),
     ...(file.base ? { base: file.base } : {}),
   }
 }

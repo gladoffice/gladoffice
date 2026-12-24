@@ -516,14 +516,14 @@ it('a file that carries the unsaved changes reopens the tab in its place without
   expect(f.files.save).not.toHaveBeenCalled()
 })
 
-it('an edit that lands while the recovery copy is removed keeps the tab open', async () => {
+it('an edit that lands while the recovery copy is replaced keeps the tab open', async () => {
   const { platform } = await import('@gladoffice/platform')
   const { reopenUnsaved } = await import('../src/lib/workspace/tabs')
   const tab = await mounted()
   tab.dirty = true
   tab.recoveryFile = { ...saved, id: 'recovery-report' }
   const rev = tab.editRev
-  vi.mocked(platform.autosave.remove).mockImplementationOnce(async () => {
+  vi.mocked(platform.autosave.put).mockImplementationOnce(async () => {
     tab.editRev = rev + 1
   })
   const next = await reopenUnsaved(
