@@ -2800,7 +2800,9 @@ saves its drawing and undoes`;
   file hides stand until a filter is set, cleared, applied again or moved; from then on each
   column's test is asked of the cell's present value, and a row is hidden when one says no
   (`file-criteria.ts`). A date group, a month and a quarter compare the parts of the date (from 1904
-  where the workbook counts so), and listed numbers are compared as numbers. Top 10, averages and
+  where the workbook counts so), and a listed number is found in the
+  notation of whoever saved the file (`4,00` is `4.00`). A condition such as greater than "Apple"
+  compares texts without regard to case; Univer lets none through. Top 10, averages and
   spans such as this week keep the limits the file holds: a changed cell or another column does not
   count them again, and neither does applying the filter again. Rows hidden by a colour, icon or
   unknown criterion are shown at that first change, while the criterion stays in the file, where

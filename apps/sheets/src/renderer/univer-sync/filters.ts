@@ -129,9 +129,8 @@ function restoreFilterCriteria(
     if (!filters && !customFilters) continue
     const criteria: FileFilterColumn = {
       colId: col,
-      ...(column.file === undefined
-        ? {}
-        : { file: column.file, date1904: state.file.date1904 === true }),
+      file: column.file,
+      date1904: state.file.date1904 === true,
       ...(filters === undefined ? {} : { filters }),
       ...(customFilters === undefined ? {} : { customFilters }),
     }

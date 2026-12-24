@@ -261,6 +261,27 @@ it('a date group reads times, blanks, texts and numbers as Excel does', async ()
   expect(onScreen()).toEqual([2, 4, 5, 6, 7, 8, 9, 10])
 })
 
+it('a list in the notation of another country and a text condition ask each cell', async () => {
+  const listed = (...vals: string[]) => vals.map((val) => `<filter val="${val}"/>`).join('')
+  const words = (rest: string) => `<customFilters ${rest}</customFilters>`
+  await open(
+    `<filterColumn colId="0"><filters>${listed('0,33', '10 000,00', '1.234,50')}</filters></filterColumn>` +
+      `<filterColumn colId="1">${words('and="1"><customFilter operator="greaterThan" val="Apple"/><customFilter operator="lessThanOrEqual" val="pear"/>')}</filterColumn>` +
+      `<filterColumn colId="2"><filters>${listed('2,50')}<dateGroupItem year="1900" month="2"/></filters></filterColumn>`,
+  )
+  const columns = [
+    [0.333, 10000, 1234.5, 33, 0.33, 0.33, 0.33, 0.33, 0.33],
+    ['Banana', 'PEAR', 'apples', 'Banana', 'Apple', 'Zebra', 5, 'fig', 'fig'],
+    [40, 2.5, 41, 40, 40, 40, 40, 25, 42],
+  ]
+  columns.forEach((values, column) =>
+    values.forEach((value, at) => f.worksheet.getRange(at + 1, column).setValue(value)),
+  )
+  f.worksheet.getRange('A2:A10').setNumberFormat('#,##0.00')
+  await f.command('sheet.command.re-calc-filter')
+  expect(onScreen()).toEqual([5, 6, 7, 8, 9])
+})
+
 it('a date group counts from 1904 in a workbook that does', async () => {
   const files = unzipSync(
     madeWorkbook(
