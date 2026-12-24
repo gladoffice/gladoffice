@@ -15,7 +15,9 @@ const STRING_CELL =
   /\st\s*=\s*["']s["'][^>]*>(?:\s*<(?:\w+:)?f\b(?:[^>]*\/>|[\s\S]*?<\/(?:\w+:)?f>))?\s*<(?:\w+:)?v\b[^>]*>\s*(\d+)/g
 const STRING_ITEM = /<!--[\s\S]*?-->|<((?:\w+:)?)si\b(?:[^>]*\/>|[^>]*>[\s\S]*?<\/\1si>)/g
 const PREFIXED_ATTRIBUTE = /\s[\w.-]+:[\w.-]+\s*=\s*["']([^"']*)/g
-const HEADER_PICTURE = /<headerFooter\b[\s\S]*&amp;G/i
+/** `&&` is a written ampersand, not the start of `&G`. */
+const HEADER_PICTURE =
+  /<headerFooter\b(?:&amp;&amp;|&amp;(?!G|&amp;)|(?!&amp;|<\/headerFooter)[\s\S])*&amp;G/i
 
 const relationshipsAt = async (reader: WorkbookReader, path?: string, known = reader) =>
   path === undefined ? [] : relationshipsOf(reader, path, known)

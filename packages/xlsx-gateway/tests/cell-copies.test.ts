@@ -297,6 +297,19 @@ describe('texts and attributes', () => {
     const hidden = await withText(bytes, TABLE, ' totalsRowCount="1"', '')
     expect(await after(hidden, { edits }, TABLE)).toContain('TKtotalKT')
   })
+
+  it('a footer that writes “R&G” does not keep the header’s picture', async () => {
+    const bytes = await withText(
+      MARKED,
+      SHEET,
+      '</oddHeader>',
+      '</oddHeader><oddFooter>&amp;L&amp;"Arial,Bold"R&amp;&amp;G</oddFooter>',
+    )
+    const pages = [{ sheetName: 'Main', header: null }]
+    expect(await words(await saved(bytes, { pages }))).not.toContain('TKheaderpicKT')
+    const footer = await withText(bytes, SHEET, 'R&amp;&amp;G', '&amp;&amp;&amp;G')
+    expect(await words(await saved(footer, { pages }))).toContain('TKheaderpicKT')
+  })
 })
 
 /** A source that, like the browser's, refuses one part as too large to read whole. */
