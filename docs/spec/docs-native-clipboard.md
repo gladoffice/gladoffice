@@ -116,6 +116,8 @@ Known limits:
 - controls around whole paragraphs in the cells of a copied table stay with the original; the copy
   has their text;
 - a copy made by dragging with Ctrl held shares the original's notes, comments and bookmarks;
+- Enter under Track Changes inside a control around a whole paragraph saves it without its data
+  binding; the text and the property's value are kept;
 - under Track Changes, the text alone of a bound paragraph cut and pasted leaves the control, no
   longer bound, around the deleted text, and the property keeps its value;
 - the copy of a table keeps its text, merged cells, column widths and its cells' own borders, but is
