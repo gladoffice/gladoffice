@@ -123,6 +123,7 @@ export function staticOutput(): Plugin {
               (source) => findSourceChunk(chunks, source)?.fileName ?? [],
             ),
           ),
+          (id) => !!this.getModuleInfo(id)?.dynamicImporters.length,
         )
         if (late.errors.length) this.error(late.errors.join('\n'))
         lateShellAssets = late.files

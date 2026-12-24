@@ -452,8 +452,11 @@ export function connect(tab: Tab): void {
   void agentParts(tab).then(
     (parts) => {
       if (tab.closed || tab.channel !== channel.port1) return
-      // the frame left the page meanwhile: its next load connects again
-      if (!tab.frame?.isConnected) return
+      if (!tab.frame?.isConnected) {
+        // the frame left the page meanwhile: back in it, it loads again and asks for a channel
+        tab.channel = undefined
+        return
+      }
       attachAgent(tab, parts)
       initialize(tab, channel.port2)
     },

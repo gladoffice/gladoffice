@@ -129,7 +129,7 @@ it("a frame taken out of the page while the tab's code loads is sent nothing", a
     const post = vi.fn()
     Object.defineProperty(tab.frame.contentWindow!, 'postMessage', { value: post })
     connect(tab)
-    return { frame: tab.frame, post }
+    return { tab, frame: tab.frame, post }
   }
   const gone = open()
   const kept = open()
@@ -137,6 +137,8 @@ it("a frame taken out of the page while the tab's code loads is sent nothing", a
   // asked for after the other's, so that one has had its answer too
   await vi.waitFor(() => expect(kept.post).toHaveBeenCalled(), { timeout: 10_000 })
   expect(gone.post).not.toHaveBeenCalled()
+  // its next load is given a channel
+  expect(gone.tab.channel).toBeUndefined()
 })
 
 it('a frame that says mounted without the focus is handed it', async () => {

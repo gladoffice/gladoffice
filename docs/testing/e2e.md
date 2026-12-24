@@ -145,7 +145,7 @@ each file under its name alone: once any spec of the run had compiled a file sta
 defined in ES module scope", "does not provide an export named …"). It showed only in runs of
 many spec files. `patches/playwright@1.62.1.patch` makes it remember the two forms apart, so a
 product module may load its parts lazily without a word in the specs; carry the patch over when
-Playwright is updated.
+Playwright is updated (`tools/tests/dependency-upgrades.test.mjs` fails until then).
 
 ## Timing in tests
 
