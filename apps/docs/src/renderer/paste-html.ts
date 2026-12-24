@@ -6,7 +6,7 @@
 import { linkRemotePictures } from '@gladoffice/ui/pasted-html'
 import { cleanPastedHtml, htmlFallbackText } from './paste-html-cleanup'
 import { pasteTextSlice, singleCellPasteText } from '@gladoffice/docs-core/editor/paste-text'
-import { pasteReader } from '@gladoffice/docs-core/editor/paste-source'
+import { noteMissingPictures, pasteReader } from '@gladoffice/docs-core/editor/paste-source'
 import { pastedCellBorders, withRtfPictures } from '@gladoffice/docs-core/editor/paste-word'
 import {
   beginForeignPaste,
@@ -302,8 +302,8 @@ export function createPasteHandling(panels: DocumentPanels, hold: Hold) {
         const picture = blobToDataUrl(imageFile)
           .then((dataUrl) => pictureAttrsOf(dataUrl, 'Image (pasted)'))
           .catch(() => null)
-        hold(view, picture, (attrs) => {
-          if (attrs && editorRef.current) placePicture(editorRef.current, attrs)
+        hold(view, picture, noteMissingPictures, (attrs) => {
+          if (attrs && editorRef.current) placePicture(editorRef.current, attrs, false)
         })
         return true
       }
@@ -320,7 +320,7 @@ export function createPasteHandling(panels: DocumentPanels, hold: Hold) {
         // parsed in a worker with a time limit (docs/spec/quality.md, Malformed
         // files), so the paste lands a moment later, where the selection is now; past a
         // limit the text pastes as it is
-        hold(view, markdownPasteHtmlOffThread(text), (markdownHtml) => {
+        hold(view, markdownPasteHtmlOffThread(text), null, (markdownHtml) => {
           if (markdownHtml !== null && insertMarkdownHtml(view, markdownHtml)) return
           const slice = pasteTextSlice(text, view.state.selection.$from, view)
           view.dispatch(view.state.tr.replaceSelection(slice).scrollIntoView())

@@ -23,19 +23,19 @@ export const pasteReader = {
 /** a picture named by an address no page can read (Word's `file:`) */
 const UNREAD = /<img\b[^>]*?\ssrc\s*=\s*(?!["']?\s*(?:https?:|data:|\/\/)|["']\s*["']|>)/i
 
-/** Says that pictures of a paste are missing; `offline` when its text cannot load either. */
-function noteMissingPictures(offline = () => {}): void {
+/** Says that pictures of a paste are missing. */
+export function noteMissingPictures(): void {
   void import('../i18n/strings-paste').then(
     ({ pasteStrings }) => showToast(pasteStrings[getLang()].missing, 'info'),
-    offline,
+    () => {},
   )
 }
 
 /** The text of a paste when the code that reads pastes cannot load; says what is left out. */
 export function textOnlyPaste(html: string, text: string, files: boolean): string {
-  const textOnly = () => showToast(t('appPasteTextOnly'), 'info')
-  if (files || /<img\b/i.test(html)) noteMissingPictures(textOnly)
-  else if (html) textOnly()
+  // the pictures' notice takes the place of this one, if its text can load
+  if (files || html) showToast(`${t('appPaste')}: ${t('appPasteTextOnly')}`, 'info')
+  if (files || /<img\b/i.test(html)) noteMissingPictures()
   const page = new window.DOMParser().parseFromString(trustedHtml(html), 'text/html')
   return text || (page.body.textContent ?? '')
 }

@@ -287,7 +287,9 @@ follows every change of the document. It lands there: before text typed since, a
 before it, as one Undo step, without moving a caret that has moved on, and also when the document
 became read-only since. Undo before it lands undoes the last edit. From the paste event on the
 document counts as unsaved, and everything that writes it (Save, Save As, autosave, the recovery
-copy, export, print) waits for it in `waitForFullContent`. When the code cannot load, the plain
+copy, export, print) waits for it in `waitForFullContent`, for at most 5 seconds in all (`HOLD_LIMIT_MS`): then the
+text goes in and is written, a picture still on its way is named as missing, and one that arrives
+later lands and is a change. When the code cannot load, the plain
 text goes in, and a notice says what is left out: the missing images, or the formatting. HTML
 dropped from another window in those seconds is read by ProseMirror alone. Unit:
 `apps/docs/tests/paste-queue.test.ts`; E2E: `Docs paste at once, save at once: the file holds the

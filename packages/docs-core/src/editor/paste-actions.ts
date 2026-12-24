@@ -17,7 +17,7 @@ import {
   stashPastePayload,
   type PasteMode,
 } from './paste-options'
-import { isForeignPasteHtml, pasteReader } from './paste-source'
+import { isForeignPasteHtml, pasteReader, textOnlyPaste } from './paste-source'
 
 export type ClipboardPayload = {
   html: string
@@ -51,7 +51,10 @@ export async function readClipboardPayload(): Promise<ClipboardPayload> {
       payload.refused = true
     }
   }
-  await ready
+  if ((await ready) === null && payload.html) {
+    payload.text = textOnlyPaste(payload.html, payload.text, !!payload.image)
+    payload.html = ''
+  }
   return payload
 }
 

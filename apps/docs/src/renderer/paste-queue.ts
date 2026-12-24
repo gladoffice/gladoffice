@@ -6,7 +6,7 @@
  * (docs/spec/docs-native-clipboard.md, Loading).
  */
 import { pasteReader, textOnlyPaste } from '@gladoffice/docs-core/editor/paste-source'
-import { holdContent } from '@gladoffice/docs-core/phased-content'
+import { holdContent, isContentHeld } from '@gladoffice/docs-core/phased-content'
 import { closeHistory } from '@tiptap/pm/history'
 import type { SelectionBookmark, Transaction } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
@@ -27,10 +27,17 @@ pasteReader.ready = () => pasteCode.load()
 interface Place {
   at: SelectionBookmark
   side: number
+  /** at the limit of a save that waits; null once it holds no save */
+  late?: (() => void) | null
 }
 
-/** Inserts `ready`'s value where the selection is now, once it is there. */
-export type Hold = <T>(view: EditorView, ready: Promise<T>, insert: (value: T) => void) => void
+/** Inserts `ready`'s value where the selection is now; without `late`, null at a save's limit. */
+export type Hold = <T>(
+  view: EditorView,
+  ready: Promise<T | null>,
+  late: (() => void) | null,
+  insert: (value: T | null) => void,
+) => void
 
 /** A place after a change; when its selection was typed over, before the new text. */
 function moved({ at, side }: Place, { before, mapping }: Transaction): SelectionBookmark {
@@ -65,13 +72,22 @@ export function createPasteQueue(panels: DocumentPanels) {
 
   function drop(...gone: Place[]): void {
     places = places.filter((place) => !gone.includes(place))
-    if (!places.length) release()
+    if (places.every(({ late }) => late === null)) release()
     panels.forceRender()
   }
 
-  const hold: Hold = (view, ready, insert) => {
-    const paste = { at: view.state.selection.getBookmark(), side: -1 }
-    if (!places.length) release = holdContent(view)
+  function giveUp(): void {
+    for (const place of places) {
+      place.late?.()
+      place.late = null
+    }
+    drop()
+  }
+
+  const hold: Hold = (view, ready, late, insert) => {
+    const paste: Place = { at: view.state.selection.getBookmark(), side: -1 }
+    paste.late = late ?? (() => land(view, paste, () => insert(null)))
+    if (!isContentHeld(view)) release = holdContent(view, giveUp)
     // what a landing paste still awaits stays before the pastes made after it
     places.splice(landing ? places.indexOf(landing) + 1 : places.length, 0, paste)
     panels.forceRender()
@@ -121,11 +137,10 @@ export function createPasteQueue(panels: DocumentPanels) {
       const { input } = view as unknown as { input: { shiftKey: boolean; lastKeyCode: number } }
       const plain = input.shiftKey && input.lastKeyCode !== 45
       // unlike the event sent again, these work in a document locked since the paste
-      hold(view, pasteCode.load(), () => {
+      hold(view, pasteCode.load(), null, (code) => {
         const html = data.getData('text/html')
         const text = data.getData('text/plain')
-        if (!pasteCode.now)
-          return view.pasteText(textOnlyPaste(html, text, data.items.length > 0), again)
+        if (!code) return view.pasteText(textOnlyPaste(html, text, data.items.length > 0), again)
         now()!.arrives(again)
         if (html && !plain) view.pasteHTML(html, again)
         else view.pasteText(text, again)

@@ -214,6 +214,71 @@ it('an early paste does not enter another document', async () => {
   expect(editor.state.doc.textContent).toBe('')
 })
 
+it('a load that never ends holds a save for five seconds; the text is written', async () => {
+  const { controller, paste, type, saved, said, editor } = await open('A')
+  await saved()
+  vi.mocked(pasteCode.load).mockImplementation(() => new Promise(() => {}))
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  try {
+    paste(b(' rich'), ' plain')
+    type(' typed')
+    let done = false
+    const written = saved().finally(() => (done = true))
+    await vi.advanceTimersByTimeAsync(4900)
+    expect(done).toBe(false)
+    expect(editor.state.doc.textContent).toBe('A typed')
+    await vi.advanceTimersByTimeAsync(100)
+    vi.useRealTimers()
+    expect(await written).toBe('A plain typed')
+    expect(said).toEqual(['Paste: Keep Text Only'])
+    expect(controller.hasUnsavedChanges).toBe(true)
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+it('a picture that is late holds one save for five seconds, is named, and still lands', async () => {
+  let shown = () => {}
+  vi.stubGlobal(
+    'Image',
+    class {
+      naturalWidth = 10
+      naturalHeight = 10
+      onload?: () => void
+      set src(_: string) {
+        shown = () => this.onload?.()
+      }
+    },
+  )
+  const { editor, paste, type, saved, said } = await open('A')
+  arrive()
+  await pasteCode.load()
+  await saved()
+  const pictures = () => {
+    let count = 0
+    editor.state.doc.descendants((node) => void (node.attrs.imageDataUrl && count++))
+    return count
+  }
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  try {
+    paste('', '', [png()])
+    type('x')
+    const first = saved()
+    await vi.advanceTimersByTimeAsync(5000)
+    vi.useRealTimers()
+    expect(await first).toBe('Ax')
+    await vi.waitFor(() => expect(said).toEqual([pasteStrings.en.missing]))
+    // a paste of later is waited for, the late picture is not
+    paste('', 'y')
+    expect(await saved()).toContain('y')
+    expect(pictures()).toBe(0)
+    shown()
+    await vi.waitFor(() => expect(pictures()).toBe(1))
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
 it('without the code a paste is its plain text, and says what is left out', async () => {
   const { paste, ready, said } = await open('A')
   fails = true
@@ -222,7 +287,7 @@ it('without the code a paste is its plain text, and says what is left out', asyn
   expect(said).toEqual([])
   paste(b('rich'), ' plain')
   await ready('A text plain')
-  expect(said).toEqual(['Keep Text Only'])
+  expect(said).toEqual(['Paste: Keep Text Only'])
   paste(b(' only'), '')
   await ready('A text plain only')
   paste('', '', [png()])

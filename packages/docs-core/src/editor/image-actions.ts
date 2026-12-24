@@ -237,11 +237,11 @@ export async function insertSvgPicture(
   }
 }
 
-/** a new picture block at the cursor, then a text caret after it */
-export function placePicture(editor: Editor, attrs: Record<string, unknown>) {
-  editor
-    .chain()
-    .focus()
+/** a new picture block at the cursor, then a text caret after it; `focus` moves to the document */
+export function placePicture(editor: Editor, attrs: Record<string, unknown>, focus = true) {
+  const chain = editor.chain()
+  if (focus) chain.focus()
+  chain
     .insertContent({
       type: 'docProtected',
       attrs: { docxIndex: null, blockType: 'image', ...attrs },
