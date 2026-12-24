@@ -777,7 +777,7 @@ function fillCollection(slot: Slot, item: ContentCollection, ctx: Context) {
     return Object.assign(copy, at)
   })
   const first = Math.min(...tpl.map((t) => group.children.indexOf(t)))
-  group.children = group.children.filter((c) => !tpl.includes(c as GroupElement))
+  for (const card of tpl) remove(group.children, card)
   group.children.splice(first, 0, ...made)
   const page = { x: 0, y: 0, ...ctx.page }
   made.forEach((g, i) => {
@@ -843,7 +843,10 @@ function fillLevel(
   for (const slot of slots) {
     if (used.has(slot) || ctx.samples) continue
     if (dropsWhenUnused(slot)) {
-      remove(slot.list, slot.el)
+      // the words beside a collection's cards may hold the user's
+      const { items, el } = slot
+      if (items && el.type === 'group') for (const card of items) remove(el.children, card)
+      else remove(slot.list, el)
       if (slot.el.type === 'text') {
         // its copies go with it, before its backing is looked for
         for (const f of ctx.copies.get(slot.el) ?? []) remove(f.list, f.copy)

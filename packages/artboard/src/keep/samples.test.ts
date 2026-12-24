@@ -240,6 +240,33 @@ describe("the person's own", () => {
     }
   })
 
+  it('words beside a collection’s cards travel, and come back beside the cards', () => {
+    const text = (role: 'heading' | 'body', words: string, y: number) =>
+      createText({ role, text: words, x: 0, y, width: 440, height: 60, fontSize: 30 })
+    const card = (x: number) =>
+      createGroup({
+        ...{ role: 'item', x, y: 100, width: 440, height: 160 },
+        children: [text('heading', 'Name', 0), text('body', 'What it is', 70)],
+      })
+    const t = structuredClone(bare)
+    t.pages[0]!.elements.push(
+      createGroup({
+        ...{ role: 'collection', x: 60, y: 300, width: 960, height: 260 },
+        children: [text('heading', 'Our things', 0), card(0), card(500)],
+      }),
+    )
+    let d = docFromTemplate(t)
+    const heading = textsOf(d.pages[0]!).find((el) => el.text === 'Our things')!
+    heading.text = 'My heading'
+    for (const to of [B, bare, t]) {
+      d = apply(d, to)
+      expect(words(d).filter((w) => w === 'My heading')).toHaveLength(1)
+      expect(words(d)).not.toContain('Our things')
+    }
+    const group = d.pages[0]!.elements.find((el) => el.type === 'group') as GroupElement
+    expect(group.children.map((el) => el.id)).toContain(heading.id)
+  })
+
   it('what has no room goes to one page after it, which the next template takes back', () => {
     const extra = Array.from({ length: 9 }, (_, i) =>
       createText({

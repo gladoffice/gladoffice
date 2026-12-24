@@ -280,6 +280,12 @@ function find(
     const thing = side === 'source' && isThing(el)
     if (thing) out.push({ ...at, thing })
     if (thing || el.hidden) continue
+    const collection = (g: GroupElement, items: GroupElement[]) => {
+      out.push({ ...at, role: 'collection', items })
+      // what lies beside its cards reads on its own; the cards are passed over, as copies are
+      const passed = new Map([...(copies ?? []), ...items.map((i) => [i, g] as const)])
+      find(g.children, box, side, own, page, out, passed, item)
+    }
     // the user's own box among the roles is content by what it is
     const mine = side === 'source' && !el.role && el.type !== 'group' && !isSample(el)
     if (own && !mine) {
@@ -292,7 +298,7 @@ function find(
         role === 'collection' && el.type === 'group'
           ? el.children.filter((c): c is GroupElement => c.type === 'group' && c.role === 'item')
           : []
-      if (items.length) out.push({ ...at, role, items })
+      if (items.length) collection(el as GroupElement, items)
       else if (
         role &&
         role !== 'section' &&
@@ -344,7 +350,7 @@ function find(
         break
       case 'group': {
         const items = repeatedGroups(el)
-        if (items) out.push({ ...at, role: 'collection', items })
+        if (items) collection(el, items)
         else find(el.children, box, side, own, page, out, copies)
         break
       }

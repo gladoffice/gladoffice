@@ -18,7 +18,7 @@ import type {
 } from '../types'
 import { cropGeometry } from '../utils/crop'
 import { isSample } from '../utils/sample'
-import { itemSlots, pageRoles, type Box, type Slot } from './infer'
+import { holdsOwn, itemSlots, pageRoles, type Box, type Slot } from './infer'
 
 /** the inline emphasis a run keeps on a new design */
 interface ContentRun {
@@ -177,7 +177,8 @@ function pictureZoom(el: ImageElement): number {
 
 function item(slot: Slot, page: Box, copies: Map<TextElement, TextElement>): ContentItem | null {
   const { el, role, box } = slot
-  if (slot.items) {
+  if (slot.items && el.type === 'group') {
+    const children = el.children.filter((c) => slot.items!.some((i) => i === c) || !holdsOwn(c))
     const items = slot.items.map((g: GroupElement) =>
       itemSlots(g, { x: box.x, y: box.y }, 'source', page, copies)
         .map((s) => item(s, page, copies))
@@ -188,7 +189,7 @@ function item(slot: Slot, page: Box, copies: Map<TextElement, TextElement>): Con
       kind: 'collection',
       role: 'collection',
       box,
-      el: { ...copy(el), x: box.x, y: box.y },
+      el: { ...copy({ ...el, children }), x: box.x, y: box.y },
       ...(motion ? { motion } : {}),
       items: items.filter((i) => i.length),
     }
