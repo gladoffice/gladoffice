@@ -506,6 +506,30 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   - `a new picture is stored under a name made from its bytes, and the same bytes once`
   - `two separate edits that add different pictures take different names and docPr ids`
 
+## What was deleted is gone
+
+What the edit took away is not in the saved file, in no part of it: the last step of a save
+(`packages/docx-engine/src/glad/unreachable.ts`) takes out what this save made unreachable, and
+nothing else. It compares the package as opened with the package as written:
+
+- **Notes and comments** whose last reference or range mark went from the body, headers, footers
+  and notes, with a comment's replies and its entries in `commentsExtended`, `commentsIds` and
+  `commentsExtensible`. An anchor inside a tracked deletion is still an anchor; accepting the
+  deletion takes it away.
+- **Relationships** their part names no more, in every part and not only the body: pictures, links,
+  charts, embedded files, inserted HTML (`w:altChunk`), headers and footers.
+- **Parts** nothing leads to any more, such as a header's picture or a chart's workbook. The data
+  store (`customXml`) stays, as in Word.
+- **People** (`people.xml`) whose last comment or tracked change went.
+
+What was unreachable when the file was opened stays, and so does what it leads to. Only the bytes
+written change, never the open document, so Undo after a save brings a comment or note back with
+its paragraph, and the next save has it again. A comment or note the caller lists without an anchor
+in the text is not written. Acceptance (`packages/docx-engine/tests/glad/unreachable.test.ts`):
+`a deleted paragraph takes with it`, `what stays`, `the open document is not changed: the next save with
+the paragraph has its comment again`; through the editor and the CLI's save
+(`packages/cli/tests/docx-deleted-content.test.ts`): `a comment follows its paragraph through save and undo`.
+
 ## Every field written once
 
 The Alpha Word save checks the writer's output (owner decision, 2026-12-07: the

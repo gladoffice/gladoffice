@@ -360,3 +360,13 @@ export async function cleanupDocxOwnedResources(
     zip.file(contentTypesPath, cleanedContentTypesXml, { date: contentTypesFile.date })
   }
 }
+
+export {
+  OVERRIDE_TAG_RE,
+  RELATIONSHIP_TAG_RE,
+  relationshipPartPath,
+  relationshipTypeName,
+  relationshipsOf,
+  resolveTargetPath,
+  xmlAttr,
+}
