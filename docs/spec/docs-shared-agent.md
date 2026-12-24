@@ -604,7 +604,7 @@ From the MCP test pass of 2026-10-28 (Docs and document conversions):
   equations as `$LaTeX$`, line breaks, a protected block's visible text (TOC lines,
   field results) and each list item's `list: {kind, level}`. `info` counts the same
   blocks. Tracked changes read as `[-deleted-]` and `[+inserted+]` (trial fix,
-  2026-12-11: the two ran together). `docs check` counts comment threads, so a reply
+  2026-12-11: the two ran together), a whole table or table row included. `docs check` counts comment threads, so a reply
   to a resolved thread leaves it resolved. Acceptance (`packages/cli/tests/docx.test.ts`):
   `docs read marks deleted and inserted text instead of running them together`,
   `check counts a resolved thread with a reply as resolved`.

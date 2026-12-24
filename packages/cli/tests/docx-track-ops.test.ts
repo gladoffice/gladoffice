@@ -114,6 +114,9 @@ describe('a tracked table', () => {
       expect(xml).not.toMatch(/<w:(?:ins|del)\b[^>]*><w:tbl>/)
       expect(xml.match(/<w:trPr>(?:(?!<\/w:trPr>).)*<w:del [^>]*w:author="Agent"/g)).toHaveLength(2)
       expect(xml.match(/<w:trPr>(?:(?!<\/w:trPr>).)*<w:ins [^>]*w:author="Agent"/g)).toHaveLength(1)
+      const read = (await blocks(docx)).map((b) => b.text)
+      expect(read).toContain('[-Party | City\nSeller | Berlin-]')
+      expect(read).toContain('[+New | Row+]')
     },
     T,
   )

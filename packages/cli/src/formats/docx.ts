@@ -397,23 +397,31 @@ type DocNode = PmNodeOf<Editor>
  * A block's text as a reader sees it: line breaks as \n, inline equations as $LaTeX$,
  * table cells separated by " | " and rows by \n, a protected block's visible text
  * (TOC lines, field results, a formula's LaTeX). ProseMirror's textContent drops all of
- * these, so tables ran together and equations vanished.
+ * these, so tables ran together and equations vanished. A whole block or table row tracked as
+ * inserted or deleted is marked once, not run by run (`within`).
  */
 function readableText(
   node: DocNode,
   xmlOf: (docxIndex: unknown) => string | null | undefined,
+  within = '',
 ): string {
+  const revision = (node.attrs.blockRevision ?? node.attrs.rowRevision) as { kind: string } | null
+  if (revision && !within) {
+    const rev = revision.kind === 'del' ? '-' : '+'
+    return `[${rev}${readableText(node, xmlOf, rev)}${rev}]`
+  }
+  if (node.type.name === 'docTableRow') {
+    const cells: string[] = []
+    node.forEach((cell) => {
+      const paras: string[] = []
+      cell.forEach((para) => paras.push(readableText(para, xmlOf, within)))
+      cells.push(paras.join(' ').trim())
+    })
+    return cells.join(' | ')
+  }
   if (node.type.name === 'docTable') {
     const rows: string[] = []
-    node.forEach((row) => {
-      const cells: string[] = []
-      row.forEach((cell) => {
-        const paras: string[] = []
-        cell.forEach((para) => paras.push(readableText(para, xmlOf)))
-        cells.push(paras.join(' ').trim())
-      })
-      rows.push(cells.join(' | '))
-    })
+    node.forEach((row) => rows.push(readableText(row, xmlOf, within)))
     return rows.join('\n')
   }
   if (node.type.name === 'docProtected') {
@@ -427,14 +435,14 @@ function readableText(
     if (formula?.tokens?.length) return formula.tokens.join(' ')
     const xml = xmlOf(node.attrs.docxIndex)
     // previewText drops deleted text: a field paragraph with tracked changes reads from its XML
-    if (xml && /<w:(?:ins|del)\b[^>]*(?<!\/)>/.test(xml)) return revisionText(xml)
+    if (!within && xml && /<w:(?:ins|del)\b[^>]*(?<!\/)>/.test(xml)) return revisionText(xml)
     return String(node.attrs.previewText ?? '').trim()
   }
   if (!node.isTextblock) return node.textContent
   const out = revisionMarked()
   node.forEach((child) => {
     const names = child.marks.map((m) => m.type.name)
-    const rev = names.includes('del') ? '-' : names.includes('ins') ? '+' : ''
+    const rev = within ? '' : names.includes('del') ? '-' : names.includes('ins') ? '+' : ''
     if (child.isText) out.add(rev, child.text ?? '')
     else if (child.type.name === 'hardBreak') out.add(rev, '\n')
     else if (child.type.name === 'docInlineMath') {
