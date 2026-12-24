@@ -86,7 +86,9 @@ describe('the side panels’ command list', () => {
       const markup = drawn.get(command.panel) ?? ''
       // a family's id is drawn by its template: `panel.draw.pen.{i}`
       const stem = command.id.replace(/\.[^.]*$/, '.')
-      return !markup.includes(command.id) && !markup.includes(stem)
+      // or by a part the panel gives the family's prefix
+      const prefix = `commandPrefix="${stem.slice(0, -1)}"`
+      return ![command.id, stem, prefix].some((id) => markup.includes(id))
     }).map((command) => command.id)
     expect(absent).toEqual([])
   })

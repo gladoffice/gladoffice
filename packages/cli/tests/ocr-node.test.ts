@@ -128,7 +128,7 @@ describe('OCR without the app', () => {
     const path = join(dir, 'scan.png')
     copyFileSync(resolve(__dirname, '../../pdf2docx/ocr-helper/fixtures/smoke-en.png'), path)
     const ops = join(dir, 'ops.json')
-    writeFileSync(ops, JSON.stringify([{ op: 'recognizeText' }, { op: 'fill', color: '#00ff00' }]))
+    writeFileSync(ops, JSON.stringify([{ op: 'fill', color: '#00ff00' }, { op: 'recognizeText' }]))
     const before = readFileSync(path)
     const env = noLanguageData()
     const strict = await run(['image', 'apply', path, '--ops', ops, '--json'], { env })
@@ -137,6 +137,7 @@ describe('OCR without the app', () => {
       suggestion: expect.stringContaining('GLADOFFICE_TESSDATA_DIR'),
     })
     expect(readFileSync(path).equals(before)).toBe(true)
+    // a picture's batch stops at the refused op: the ones before it are applied
     const best = await run(
       ['image', 'apply', path, '--ops', ops, '--mode', 'best-effort', '--json'],
       { env },
@@ -144,7 +145,7 @@ describe('OCR without the app', () => {
     expect(best.code, best.stdout + best.stderr).toBe(0)
     expect(best.json().detail).toMatchObject({
       batch: { total: 2, applied: 1, failed: 1 },
-      failures: [{ index: 0, op: 'recognizeText', code: 'unavailable' }],
+      failures: [{ index: 1, op: 'recognizeText', code: 'unavailable' }],
     })
   })
 

@@ -104,7 +104,7 @@ describe('gladoffice mcp --http', () => {
     expect(props.out?.description).toContain('download URL')
     const info = tools.find((t) => t.name === 'info')!
     const infoProps = info.inputSchema.properties as Record<string, { description?: string }>
-    expect(infoProps.file?.description).toContain('http(s) URL')
+    expect(infoProps.file?.description).toContain('or a URL')
     const apply = tools.find((t) => t.name === 'docs_apply')!
     const ops = (
       apply.inputSchema.properties as Record<string, { items?: { required?: string[] } }>

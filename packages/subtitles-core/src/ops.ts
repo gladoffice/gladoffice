@@ -31,11 +31,12 @@ import {
   sync,
 } from './edit'
 
-const id = z.number().int().describe('cue id from subtitles read')
-const seconds = z.number().min(0)
+const cueId = z.number().int().min(1)
+const id = cueId.describe('1-based cue id from subtitles read')
+const seconds = z.number().min(0).describe('seconds')
 const range = {
-  ids: z.array(z.number().int()).min(1).optional().describe('only these cues (default: all)'),
-  from: z.number().int().optional().describe('this cue and every one after it, instead of ids'),
+  ids: z.array(cueId).min(1).optional().describe('only these cues, 1-based ids (default: all)'),
+  from: cueId.optional().describe('1-based id: this cue and every one after it, instead of ids'),
 }
 
 const OP_SCHEMAS = {
@@ -54,17 +55,17 @@ const OP_SCHEMAS = {
       start: seconds,
       end: seconds,
       text: z.string(),
-      after: z.number().int().optional().describe('put it after this cue (default: by its time)'),
+      after: cueId.optional().describe('put it after this 1-based cue id (default: by its time)'),
     })
     .describe('Add a cue; the record gives its id'),
   deleteCues: z
-    .object({ op: z.literal('deleteCues'), ids: z.array(z.number().int()).min(1) })
+    .object({ op: z.literal('deleteCues'), ids: z.array(cueId).min(1).describe('1-based ids') })
     .describe('Delete cues'),
   splitCue: z
     .object({
       op: z.literal('splitCue'),
       id,
-      at: seconds.optional().describe('where the second cue starts'),
+      at: seconds.optional().describe('seconds: where the second cue starts'),
       first: z
         .string()
         .min(1)
@@ -75,7 +76,7 @@ const OP_SCHEMAS = {
       'Split a cue; without at the time follows the text, without first the text is cut near that time, at a line break or between words; the record gives the second cue its id',
     ),
   mergeCues: z
-    .object({ op: z.literal('mergeCues'), ids: z.array(z.number().int()).min(2) })
+    .object({ op: z.literal('mergeCues'), ids: z.array(cueId).min(2).describe('1-based ids') })
     .describe('Merge cues that follow each other into the first'),
   sortCues: z.object({ op: z.literal('sortCues') }).describe('Order the cues by start'),
   replaceText: z
@@ -94,14 +95,14 @@ const OP_SCHEMAS = {
   shift: z
     .object({
       op: z.literal('shift'),
-      seconds: z.number().describe('later, or sooner when negative'),
+      seconds: z.number().describe('seconds later, or sooner when negative'),
       ...range,
     })
     .describe('Move cues in time'),
   stretch: z
     .object({
       op: z.literal('stretch'),
-      factor: z.number().positive().describe('every time is multiplied by it'),
+      factor: z.number().positive().describe('multiplier of every time'),
       ...range,
     })
     .describe(
@@ -110,7 +111,9 @@ const OP_SCHEMAS = {
   sync: z
     .object({
       op: z.literal('sync'),
-      points: z.array(z.object({ id, start: seconds.describe('when it has to start') })).length(2),
+      points: z
+        .array(z.object({ id, start: seconds.describe('seconds: when it has to start') }))
+        .length(2),
       ...range,
     })
     .describe('Shift and stretch so that two cues start when they are heard'),

@@ -60,6 +60,7 @@ test('Home and every editor the default build ships are measured, each on its fi
     ['code', '/#/new/text'],
     ['music', '/#/new/music'],
     ['audio', '/#/new/audio'],
+    ['subtitles', '/#/new/subtitles'],
   ])
 })
 

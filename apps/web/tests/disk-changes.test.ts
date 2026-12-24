@@ -84,6 +84,8 @@ async function start() {
     tab.closed = true
     clearTimeout(tab.autosaveTimer)
   }
+  // a part the shell was still loading would go on in the new module graph
+  await vi.dynamicImportSettled()
   vi.resetModules()
   for (const key of Object.keys(f.platform)) delete f.platform[key]
   // of the shell's own module graph, so that both know one PlatformError

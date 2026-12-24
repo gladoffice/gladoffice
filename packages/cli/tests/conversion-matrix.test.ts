@@ -1080,7 +1080,7 @@ const ROWS: Row[] = [
     to: 'remotion',
     browser: true,
     check: (out, detail) => {
-      expect(detail.format).toBe('Remotion project (zip)')
+      expect(detail.format).toContain('Remotion project (zip)')
       const files = zip(out.replace(/\.remotion$/, '-remotion.zip'))
       expect(strFromU8(files['package.json']!)).toContain('"remotion"')
       expect(Object.keys(files)).toContain('README.md')
@@ -1247,9 +1247,9 @@ describe('conversion matrix (gladoffice convert)', () => {
     expect(new Set(ROWS.map(routeOf))).toEqual(new Set(all))
   })
 
-  it.each(ROWS.map((row) => [routeOf(row), row] as const))(
+  it.each(ROWS.map((row, i) => [routeOf(row), row, i] as const))(
     '%s',
-    async (route, row) => {
+    async (route, row, i) => {
       if (row.browser && !findBrowser()) return
       let source = row.source
       if (row.deckForm)
@@ -1258,7 +1258,8 @@ describe('conversion matrix (gladoffice convert)', () => {
         source = join(dir, `${route.replace('→', '-to-')}.${row.alias}`)
         copyFileSync(row.source, source)
       }
-      const out = join(dir, `${route.replace('→', '-to-')}-out.${row.to}`)
+      // two rows may take one route
+      const out = join(dir, `${route.replace('→', '-to-')}-${i}-out.${row.to}`)
       const r = await run(
         ['convert', source, '--to', row.to, '--out', out, ...(row.args ?? []), '--json'],
         { cwd: dir },
