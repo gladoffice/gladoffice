@@ -35461,6 +35461,7 @@
     "images_missing",
     "info_dropped",
     "info_not_kept",
+    "invalid_bytes",
     "lengthened",
     "link_dropped",
     "lottie_export",

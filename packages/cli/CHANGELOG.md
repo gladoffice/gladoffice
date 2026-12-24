@@ -52,6 +52,7 @@
 
 - `convert drawing.svg --to jpg|tif|bmp` (MCP `convert`, `export`): a frame in the picture formats Save As offers, with `--time`, `--width`, `--height`, `--scale`, `--background` and, for JPEG, `--quality`; a local Chrome draws it.
 - `slides read` (MCP `slides_read`) gives a shape's preset geometry as `kind` (`ellipse`, `roundRect`), the word `addElement` takes.
+- `convert`, `create` and `sheet read` (MCP `sheet_read`) of a CSV with bytes that are not valid in its encoding give the new warning `invalid_bytes`; each such byte becomes U+FFFD, as before. `sheet read` also gives `csv_truncated`, as `convert` does.
 - A cell's text over 32,767 characters, a CSV's field in `convert` or `create`, is cut there with the new warning `cell_text_cut`; the `.xlsx` held it whole, which Excel calls damaged.
 - `--password` for an encrypted file in `merge`, `inspect` and `clean`, and MCP `password` in `merge`, `inspect`, `clean` and `export`; what `merge` and `clean` write is encrypted under the same password. A workbook under Excel's own password, which Excel opens without asking, opens without `--password` in every command and keeps it.
 - `convert` of an encrypted file (and `export`, which runs it) says that what it wrote has no password: `detail.password_removed` and the warning `password_removed`. `export` without `--to` says `detail.encrypted` and puts `--password <pw>` in each command line.

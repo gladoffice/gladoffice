@@ -112,13 +112,19 @@ Save As's own-extension rule) take UTF-8 and UTF-16 with a BOM only.
   reader and write UTF-8 when the encoding cannot hold an edit.
 - `decodeTextAs(bytes, encoding)` reads the bytes in a named encoding (never fatal). A reading
   in which some bytes are not valid in the encoding is `lossy`: each shows as U+FFFD, and a
-  save of the edited text loses it. Code & Text (`invalidBytes`, in the status line) and Docs'
-  text formats (the `invalid-bytes` warning) then say so at opening, and the first Save is a
+  save of the edited text loses it. Code & Text (`invalidBytes`, in the status line), Docs'
+  text formats (the `invalid-bytes` warning) and Sheets' CSV, TSV and JSON (`invalidBytes` of the
+  opened workbook, in the opening notice) then say so at opening, and the first Save is a
   Save As (`onSaveAsFirst`; shell.md, A file that must not be saved over), so the original
-  stays. No byte is mapped to a private character. The CLI refuses such a file.
+  stays. No byte is mapped to a private character. The CLI's text commands refuse such a file;
+  `convert`, `create` and `sheet read` of a CSV, which leave the file as it is, warn
+  `invalid_bytes`.
 - `encodeText(text, encoding, bom)` writes every encoding. The legacy ones go through a
   reverse table built once per encoding from `TextDecoder` (no encoder library); it
-  returns `null` when the text has a character the encoding cannot hold. GB18030 also
+  returns `null` when the text has a character the encoding cannot hold. Of a character's two
+  codes it writes the one the WHATWG encoder does, so other programs' files come back unchanged
+  (GB18030's € is A2 E3, never 80; `every code an encoder of GBK, Big5, Shift-JIS or EUC-KR
+writes comes back unchanged`). GB18030 also
   writes its four-byte forms: those of the BMP come into the same table, those above it
   (emoji) are computed, so every character the browser's GB18030 decoder reads fits in it (a
   few private-use code points the decoder maps elsewhere do not). EUC-JP writes the rarer
@@ -1476,7 +1482,8 @@ and leading zeros, long IDs, quotes, a BOM, a `sep=` line, comma decimals, CRLF 
 quotes, prose with semicolons) both wrote the same cells. Two differences the user sees,
 where the app's behaviour is now the CLI's: an empty CSV becomes an empty sheet (it was
 refused with "The CSV file has no data rows"), and rows past row 1,048,576 or columns past
-XFD are left out with a `csv_truncated` warning (they were refused). A field over 32,767
+XFD are left out with a `csv_truncated` warning (they were refused), which `sheet read` of a CSV
+gives too. A field over 32,767
 characters, the most a cell holds, is cut there with a `cell_text_cut` warning. The other way,
 `convert book.xlsx --to csv` quotes its fields as Sheets' Export does (one writer,
 `csvField`; spreadsheet.md, CSV delimiter), so a text with a semicolon reopens in its column.

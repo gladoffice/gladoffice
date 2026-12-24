@@ -1303,6 +1303,12 @@ export const ms = {
     'Buku kerja yang hendak disimpan akan melebihi had 256 MiB bagi saiz selepas dinyahmampat dalam penyemak imbas dan tidak dapat dibuka semula.',
   appSaveOverPartLimit:
     'Buku kerja yang hendak disimpan akan melebihi had 10,000 bahagian dalam penyemak imbas dan tidak dapat dibuka semula.',
+  appCsvSavedUtf8:
+    'Disimpan sebagai UTF-8 kerana sesetengah aksara tidak dapat diwakili dalam pengekodan {encoding}.',
+  appInvalidBytes:
+    'Sesetengah bait bukan teks {encoding} dan dipaparkan sebagai �. Simpanan pertama akan bertanya lokasinya, jadi fail asal kekal seperti sedia ada.',
+  appRecoveryTextCut:
+    'Salinan pemulihan hanya menyimpan 32,767 aksara daripada satu sel. Simpan fail untuk mengekalkan seluruh teks.',
   appCsvOpenedDecimal: 'Fail dibuka dengan koma sebagai tanda perpuluhan.',
   appCsvOpenSeparators: 'Buka dengan koma sebagai pemisah',
   appCsvReopenAsk: 'Buka semula fail ini? Perubahan yang dibuat sejak fail dibuka akan hilang.',

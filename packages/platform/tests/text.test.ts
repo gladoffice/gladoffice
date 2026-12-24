@@ -223,6 +223,48 @@ describe('text files', () => {
     }
   })
 
+  it('every code an encoder of GBK, Big5, Shift-JIS or EUC-KR writes comes back unchanged', () => {
+    const range = (from: number, to: number) =>
+      Array.from({ length: to - from + 1 }, (_, index) => from + index)
+    // the second codes of a character, which are only read: checked against iconv's GB18030,
+    // CP932, CP949 and BIG5-HKSCS, and the WHATWG index rules, which take A27E and A2A1-A2A3
+    // for the four box corners as CP950 does
+    const readOnly: Partial<Record<TextEncodingName, (code: number) => boolean>> = {
+      gb18030: (code) => code === 0x80 || code === 0xa3a0,
+      big5: (code) =>
+        [0xa2cc, 0xa2ce, ...range(0xa2a4, 0xa2a7), ...range(0xf9fa, 0xf9fd)].includes(code),
+      shift_jis: (code) =>
+        // NEC's copy of IBM's characters, then NEC's and IBM's copies of the standard's signs
+        (code >= 0xed40 && code <= 0xeefc) ||
+        [0x8790, 0x8791, 0x8792, 0x8795, 0x8796, 0x8797, 0x879a, 0x879b, 0x879c].includes(code) ||
+        [...range(0xfa4a, 0xfa54), ...range(0xfa58, 0xfa5b)].includes(code),
+      'euc-kr': () => false,
+    }
+    const leads = range(0x81, 0xfe)
+    const trails = range(0x40, 0xfe).filter((trail) => trail !== 0x7f)
+    const codes = [
+      ...range(0x80, 0xff).map((byte) => [byte]),
+      ...leads.flatMap((lead) => trails.map((trail) => [lead, trail])),
+    ]
+    const hex = (code: Iterable<number>) =>
+      [...code].map((byte) => byte.toString(16).padStart(2, '0')).join('')
+    for (const [encoding, isReadOnly] of Object.entries(readOnly)) {
+      const name = encoding as TextEncodingName
+      const wrong: string[] = []
+      let written = 0
+      for (const code of codes) {
+        const { text } = decodeTextAs(Uint8Array.from(code), name)
+        if ([...text].length !== 1 || text === '\ufffd') continue
+        const back = hex(encodeText(text, name, false) ?? [])
+        const kept = !isReadOnly(parseInt(hex(code), 16))
+        if ((back === hex(code)) !== kept) wrong.push(`${text} ${hex(code)} ${back}`)
+        if (kept) written++
+      }
+      expect(wrong, name).toEqual([])
+      expect(written, name).toBeGreaterThan(8000)
+    }
+  })
+
   it('every encoding offered reads and writes back the text of its languages', () => {
     const texts: Partial<Record<TextEncodingName, string>> = {
       'windows-1250': 'Příliš žluťoučký kůň – „Zażółć gęślą jaźń”',
