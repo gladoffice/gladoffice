@@ -114,6 +114,24 @@ describe('desktop files', () => {
     ).rejects.toMatchObject({ code: 'file-in-use' })
   })
 
+  it('a save to a read-only file has its own code', async () => {
+    const { app } = fakeDesktop({ '/home/me/notes.md': '# Hello' }, { open: ['/home/me/notes.md'] })
+    const answer = app.answer
+    app.answer = (command, args, body) => {
+      if (command === 'write_file')
+        throw 'permission-denied: Cannot write /home/me/notes.md: Permission denied (os error 13)'
+      return answer(command, args, body)
+    }
+    const platform = createPlatform({
+      pickers: () => desktopPickers,
+      storage: pathHandleStorage(new MemoryStorage()),
+    })
+    const [opened] = await platform.files.open({ accept: ['.md'] })
+    await expect(
+      platform.files.save({ ...opened!, bytes: new TextEncoder().encode('# Changed') }),
+    ).rejects.toMatchObject({ code: 'permission-denied' })
+  })
+
   it('opens a native file and saves it back in place', async () => {
     const files = { '/home/me/notes.md': '# Hello' }
     fakeDesktop(files, { open: ['/home/me/notes.md'] })

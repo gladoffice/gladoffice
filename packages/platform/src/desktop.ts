@@ -12,10 +12,11 @@ import { appIpc } from './desktop-window'
 import { PlatformError, UnsupportedCapabilityError } from './errors'
 
 /** How the native save starts a refusal (apps/desktop/native/core/src/atomic_save.rs,
- * `PERMISSIONS_NOT_KEPT`, `FILE_IN_USE`), by the platform error code it is shown as. */
+ * `PERMISSIONS_NOT_KEPT`, `FILE_IN_USE`, `PERMISSION_DENIED`), by the platform error code it is shown as. */
 const SAVE_REFUSALS = [
   ['permissions-not-kept:', 'permissions-not-kept'],
   ['file-in-use:', 'file-in-use'],
+  ['permission-denied:', 'permission-denied'],
 ] as const
 import { IndexedDbStorage } from './storage'
 import type {
@@ -256,7 +257,7 @@ function pathHandle(path: string): PathHandle {
         },
         // The native side writes a sibling file and renames it, so a failed
         // save never truncates the original; one it refuses (Windows: the file's
-        // permissions cannot be kept, or another program holds it;
+        // permissions cannot be kept, or another program holds it; a read-only file or folder;
         // docs/spec/desktop-atomic-save.md) has its own code.
         close: () =>
           invoke<void>('write_file', { path }, pending).catch((error: unknown) => {
