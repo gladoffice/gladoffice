@@ -53,12 +53,14 @@ function makeHarness(options: {
         id: 'sheet1',
         rowCount: options.cells.length,
         columnCount: Math.max(...options.cells.map((row) => row.length)),
+        tables: [],
       },
     ],
   }
+  const editJournal = { tableAdds: [], pivotAdds: [] }
   const ctx = {
     univerRef: { current: { univerAPI: { getActiveWorkbook: () => workbook } } },
-    lazyWorkbookRef: { current: { file } },
+    lazyWorkbookRef: { current: { file, editJournal, uninstalledDefinedNames: [] } },
     setMessage: (message: string) => {
       messages.push(message)
     },

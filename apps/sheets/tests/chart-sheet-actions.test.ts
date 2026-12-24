@@ -67,10 +67,10 @@ async function savedChartWorkbook(book: ReturnType<typeof workbookFixture>, sour
   const data = (await readBasicWorkbook(saved.buffer)).snapshot.sheets.find(
     (sheet) => sheet.name === 'Data',
   )!
-  // the chart loses its copy of A1 (8 in the file) only when A1 changed
+  // the chart's copy of A1 (8 in the file) says what A1 says now (spreadsheet.md, Copies of cells)
   const chart = (zip: JSZip) => zip.file('xl/charts/chart1.xml')!.async('string')
-  const copy = data.cells.A1?.value === 8 ? '' : /<c:numCache>.*<\/c:numCache>/
-  expect(await chart(output)).toBe((await chart(input)).replace(copy, ''))
+  const copy = `<c:v>${data.cells.A1?.value}</c:v>`
+  expect(await chart(output)).toBe((await chart(input)).replace('<c:v>8</c:v>', copy))
   return data
 }
 

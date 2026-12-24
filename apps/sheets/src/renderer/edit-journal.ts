@@ -83,8 +83,18 @@ export interface JournalEntry {
   /// Clear Formats / Clear All: the cell returns to the default style before
   /// any remaining `style` delta applies.
   readonly styleReset?: boolean
-  /// The parameters of the mutations up to the one that gave the file's cell another value.
-  readonly by?: readonly unknown[]
+  /// The mutations up to the one that gave the file's cell another value (mutationNumber).
+  readonly by?: readonly number[]
+}
+
+const mutationNumbers = new WeakMap<object, number>()
+let lastMutation = 0
+/// Which mutation it is, by its parameters: Undo and Redo run the same object again. Never the
+/// object itself: it shares its cells with the grid, which goes on writing into them.
+export function mutationNumber(params: object): number {
+  const number = mutationNumbers.get(params) ?? (lastMutation += 1)
+  mutationNumbers.set(params, number)
+  return number
 }
 
 export interface JournalBulkConstantFill extends WorkbookBulkConstantFill {
@@ -196,8 +206,9 @@ export interface SheetJournal {
 }
 
 export interface EditJournal {
-  /// The mutation being recorded, and those of the step it takes back when it is an Undo's.
-  step?: { readonly params: unknown; readonly undone: readonly unknown[] }
+  /// The mutation being recorded, and those of the step it takes back when it is an Undo's
+  /// (mutationNumber).
+  step?: { readonly mutation: number; readonly undone: readonly number[] }
   readonly cells: Map<string, Map<string, JournalEntry>>
   /// Constant range fills stay declarative so whole-column AI operations do
   /// not allocate one JournalEntry (and one save object) per cell.
