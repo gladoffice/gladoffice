@@ -3158,7 +3158,8 @@ marks the tab saved, but not a document in no file` (`apps/web/tests/save-state.
       `.xls` file's `.xlsx`): the editor opened
       that format, so a plain Save of such a tab names the own file's format to the editor,
       marked `ownFormat`, as nobody chose it (so does a Save of a tab that was not restored, once
-      it has such a copy; `a restored tab whose recovery copy is in another format saves in its own file's
+      it has such a copy, but not for a copy marked `asNew`, which is no version of the file: `a copy
+that is a document of its own never chooses the format of a plain Save`; `a restored tab whose recovery copy is in another format saves in its own file's
 format`), and the tab keeps its file's name when that editor reports the copy's. In the
       browser: `a FLAC tab restored after a reload saves over the file with its cover and
 comments`, `a mono 22.05 kHz MP3 saves over its file as one, unasked, after a reload` and `… once it

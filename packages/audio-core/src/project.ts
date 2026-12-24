@@ -58,6 +58,7 @@ export { ProjectError, type ProjectJson, type ProjectMeta } from './project-json
 
 /** a package's entries by their `/` path */
 export type ProjectEntries = Map<string, Uint8Array>
+export { renderSourceBytes }
 
 export type ProjectWarningCode =
   | 'unused_source'
@@ -438,7 +439,11 @@ export async function decodeProject(
  * keep (`keepableSource`: an unknown format, a WAV or FLAC the reader would not read the same,
  * a video)
  */
-async function mediaFor(channels: Channels, rate: number): Promise<SourceMedia> {
+async function mediaFor(
+  channels: Channels,
+  rate: number,
+  render: typeof renderSourceBytes,
+): Promise<SourceMedia> {
   const known = sourceMediaOf(channels)
   // an opened project's source was read back already; a video among them is still left out, and
   // so is a sound of more channels than a source may have: the document holds it mixed down
@@ -450,7 +455,7 @@ async function mediaFor(channels: Channels, rate: number): Promise<SourceMedia> 
     return known
   // a render keeps the name and the extensions of the source it replaces
   const note: SourceMedia = {
-    bytes: await renderSourceBytes(channels, rate),
+    bytes: await render(channels, rate),
     rate,
     channels: channels.length,
     frames: channels[0]?.length ?? 0,
@@ -476,6 +481,7 @@ export async function writeProject(
   info: ProjectInfo,
   /** filled with the note of each source written, by its entry */
   notes?: Map<string, SourceMedia>,
+  render = renderSourceBytes,
 ): Promise<ProjectEntries> {
   // before its sounds are rendered, whose encoder would refuse them in words of its own
   if (doc.channelCount > LIMITS.channels)
@@ -490,7 +496,7 @@ export async function writeProject(
   const fileOf = async (channels: Channels): Promise<string> => {
     const known = files.get(channels)
     if (known) return known
-    const note = await mediaFor(channels, rate)
+    const note = await mediaFor(channels, rate, render)
     note.file ??= `media/${await mediaHash(note.bytes)}.${mediaExtOf(note.bytes)!}`
     if (!sources.has(note.file)) {
       sources.set(note.file, {
@@ -659,10 +665,16 @@ export function packProject(entries: ProjectEntries): Uint8Array {
 /**
  * A document's project as ZIP bytes. Each source written now reads its bytes from the new
  * file (a view into it), so the file it was opened from, or an earlier save, is not held.
+ * `render` and `pack`: the two long steps, for a page that runs them in a Worker.
  */
-export async function projectBytes(doc: AudioDoc, info: ProjectInfo): Promise<Uint8Array> {
+export async function projectBytes(
+  doc: AudioDoc,
+  info: ProjectInfo,
+  render = renderSourceBytes,
+  pack: (entries: ProjectEntries) => Uint8Array | Promise<Uint8Array> = packProject,
+): Promise<Uint8Array> {
   const notes = new Map<string, SourceMedia>()
-  const zip = packProject(await writeProject(doc, info, notes))
+  const zip = await pack(await writeProject(doc, info, notes, render))
   const views = unzipCapped(
     zip,
     {
