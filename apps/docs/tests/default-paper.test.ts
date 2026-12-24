@@ -6,12 +6,16 @@ import { readSections } from '@gladoffice/docx-engine'
 import { REGION_KEY } from '@gladoffice/platform/region'
 import { DEFAULT_PAPER_KEY } from '@gladoffice/platform/region-settings'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
-import { blankDocxBytes } from '../src/renderer/file-load'
-import { parseDocxOffThread, type ParseWorkerRequest } from '../src/renderer/parse-off-thread'
+import {
+  parseBlankOffThread,
+  parseDocxOffThread,
+  type ParseWorkerRequest,
+} from '../src/renderer/parse-off-thread'
 import { createParseWorkerHandler } from '../src/renderer/parse-worker'
 
-const pgSz = async (bytes: Uint8Array) =>
+const documentXml = async (bytes: Uint8Array) =>
   (await JSZip.loadAsync(bytes)).file('word/document.xml')!.async('string')
+const newDocument = async () => documentXml((await parseBlankOffThread()).internal.originalBytes)
 
 afterEach(() => {
   localStorage.clear()
@@ -20,9 +24,9 @@ afterEach(() => {
 
 it("a new document and a file without a page size take the Region's paper, in the worker too", async () => {
   localStorage.setItem(REGION_KEY, 'DE')
-  expect(await pgSz(await blankDocxBytes())).toContain('<w:pgSz w:w="11906" w:h="16838"/>')
+  expect(await newDocument()).toContain('<w:pgSz w:w="11906" w:h="16838"/>')
   localStorage.setItem(REGION_KEY, 'US')
-  expect(await pgSz(await blankDocxBytes())).toContain('<w:pgSz w:w="12240" w:h="15840"/>')
+  expect(await newDocument()).toContain('<w:pgSz w:w="12240" w:h="15840"/>')
 
   const zip = await JSZip.loadAsync(await buildDocx({ bodyXml: '<w:p/>' }))
   const xml = await zip.file('word/document.xml')!.async('string')
@@ -67,7 +71,7 @@ const withoutPageSize = async () => {
 it('a chosen default paper wins for a new document and a section without a size', async () => {
   localStorage.setItem(REGION_KEY, 'US')
   localStorage.setItem(DEFAULT_PAPER_KEY, 'a5')
-  expect(await pgSz(await blankDocxBytes())).toContain('<w:pgSz w:w="8391" w:h="11906"/>')
+  expect(await newDocument()).toContain('<w:pgSz w:w="8391" w:h="11906"/>')
   // a fresh module, with no worker the test before left: the page parses it
   vi.stubGlobal('Worker', undefined)
   vi.resetModules()
@@ -94,7 +98,7 @@ it('a Markdown or HTML table fits the text width of the default paper', async ()
     '<table><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table>',
   )
   for (const bytes of [markdown.docxBytes, html!]) {
-    const xml = await pgSz(bytes)
+    const xml = await documentXml(bytes)
     const grid = [...xml.matchAll(/<w:gridCol w:w="(\d+)"/g)].map((match) => Number(match[1]))
     expect(grid).toHaveLength(2)
     // A5 is 8391 twips wide, less two 1440-twip margins

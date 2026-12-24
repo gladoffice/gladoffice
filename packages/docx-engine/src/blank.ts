@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import JSZip from 'jszip'
 import {
   APP_PROPERTIES_CONTENT_TYPE,
   APP_PROPERTIES_PATH,
@@ -766,7 +765,7 @@ export interface BlankDocxOptions {
 
 /** Build a minimal valid .docx: one empty paragraph, portrait page, standard styles. */
 export async function buildBlankDocx(options?: BlankDocxOptions): Promise<Uint8Array> {
-  const zip = new JSZip()
+  const zip = new (await import('jszip')).default()
 
   zip.file(
     '[Content_Types].xml',

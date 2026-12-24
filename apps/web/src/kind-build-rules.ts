@@ -95,6 +95,10 @@ export const artboardWorkerParts: AfterOpenRule[] = [
 ]
 export const docsWorkers: WorkerOnUseRule[] = [
   { worker: /(?:^|\/)docx-build\.worker-[^/]+\.js$/, why: 'builds the .docx of a Save' },
+  {
+    worker: /(?:^|\/)(?:markup-worker|marked\.esm)-[^/]+\.js$/,
+    why: 'reads the Markdown or HTML of a paste, an opened or an inserted file',
+  },
 ]
 
 /** the .docx build worker's own lazy parts (`workerPartsOnUse`) */
