@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Move } from '../src/glad/move-references'
 import { moveSheetParts } from '../src/glad/move-sheet'
+import { shiftDefinedNames } from '../src/gateway/xlsx-structure'
 
 const sheet = (around: string, before = '') =>
   `<worksheet xmlns:x14="x">${before}<sheetData><row r="1"><c r="A1"><f>A9</f></c></row></sheetData>${around}</worksheet>`
@@ -36,7 +37,7 @@ const drag = (from: number, count: number, before: number): Move => ({
   count,
   before,
 })
-const block: Move = {
+const block: Extract<Move, { kind: 'block' }> = {
   kind: 'block',
   sheet: 'Data',
   from: { startRow: 1, endRow: 3, startColumn: 0, endColumn: 1 },
@@ -232,5 +233,19 @@ describe('a filter', () => {
     expect(after(filter('A2:B4', 1), block)).toBe(filter('E2:F4', 1))
     expect(after(filter('A1:B4', 1), block)).toBe(filter('A1:B4', 1))
     expect(after(filter('E2:F4', 1), block)).toBe(filter('E2:F4', 1))
+  })
+
+  it('and its hidden name agree on where it stands; the print area stays', () => {
+    const names = (filter: string) =>
+      `<workbook><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Data!${filter}</definedName><definedName name="_xlnm.Print_Area" localSheetId="0">Data!$A$2:$B$4</definedName></definedNames></workbook>`
+    const op = {
+      kind: 'move-range',
+      from: block.from,
+      to: { startRow: 1, endRow: 3, startColumn: 4, endColumn: 5 },
+    } as const
+    const moved = (filter: string) => shiftDefinedNames(names(filter), 'Data', [op])
+    expect(moved('$A$2:$B$4')).toBe(names('$E$2:$F$4'))
+    expect(moved('$A$1:$B$4')).toBe(names('$A$1:$B$4'))
+    expect(moved('$E$2:$F$4')).toBe(names('$E$2:$F$4'))
   })
 })

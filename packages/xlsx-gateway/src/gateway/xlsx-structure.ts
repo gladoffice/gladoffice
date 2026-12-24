@@ -690,8 +690,8 @@ export function shiftDefinedNames(
   for (const op of ops) {
     const move = moveOf(op, editedSheetName)
     if (!move) continue
-    // the editor keeps print areas, print titles and filters where they were
-    const stays = (name: string) => move.kind === 'block' && name.startsWith('_xlnm')
+    // the editor keeps print areas and print titles where they were
+    const stays = (name: string) => move.kind === 'block' && name.startsWith('_xlnm.Print')
     // formulas found by path, read as text and replaced by span (any prefix, CDATA read)
     xml = editDefinedNameBodies(xml, (formula, name) =>
       stays(name) ? formula : moveFormula(formula, '', move),
