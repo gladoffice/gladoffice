@@ -5,6 +5,8 @@ export const en = {
   'app.untitled': 'Untitled.pdf',
   'app.largeFile': '"{name}" is a large file ({size} MB). Opening and editing it may be slow.',
   'app.saveFailed': 'The PDF could not be saved. Your edits are still open.',
+  'app.signedSaveKeeps':
+    'A signed PDF is only added to: what you deleted since it was signed is still in the file.',
   'app.signedSaveUndo':
     'Saved as a new revision of the signed PDF. Text and image edits made before saving can no longer be undone.',
   'welcome.open': 'Open PDF',

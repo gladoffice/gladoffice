@@ -266,6 +266,15 @@
         "docs/spec/ai.md",
         "AGENTS.md › UI rules (AI controls hidden until a provider is configured)"
       ]
+    },
+    {
+      "q": "Does a GladOffice Audio Project still hold the parts I cut out?",
+      "a": "Yes. A .gladaudio project keeps in full every sound it still plays a part of, so the parts you cut out are in it too, and anyone you give the project to could get them back. To share only what is heard, choose **File › Save As** and WAV or MP3: that file holds the finished mix without them.",
+      "src": [
+        "docs/format/gladaudio.md (clips are slices of the sounds, which stay the bytes imported)",
+        "packages/audio-core/src/project.ts writeProject (each played sound's own bytes)",
+        "docs/spec/audio.md › Project file"
+      ]
     }
   ],
   "related": ["apps/music", "apps/video", "apps/movie"]

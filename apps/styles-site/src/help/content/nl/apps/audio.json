@@ -127,6 +127,10 @@
     {
       "q": "Heb ik voor Spraak invoegen een sleutel van een AI-aanbieder nodig?",
       "a": "Nee. Het spraakmodel hoort bij GladOffice en draait op je apparaat. Spraak invoegen verstuurt je tekst nergens naartoe. De functie staat los van de AI-assistent. Daarvoor heb je wel een sleutel van je eigen aanbieder nodig. De assistent blijft verborgen totdat je zo'n sleutel instelt."
+    },
+    {
+      "q": "Bevat een GladOffice-audioproject nog de stukken die ik eruit heb geknipt?",
+      "a": "Ja. Een .gladaudio-project bewaart elk geluid waarvan het nog een deel afspeelt in zijn geheel. De stukken die je eruit hebt geknipt zitten er dus ook in, en iedereen aan wie je het project geeft, kan ze terughalen. Wil je alleen delen wat te horen is, kies dan **Bestand › Opslaan als** en WAV of MP3: dat bestand bevat de uiteindelijke mix zonder die stukken."
     }
   ],
   "related": ["apps/music", "apps/video", "apps/movie"]
