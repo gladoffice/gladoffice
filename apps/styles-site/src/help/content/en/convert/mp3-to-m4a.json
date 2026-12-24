@@ -77,7 +77,8 @@
     {
       "h2": "Which browsers can save M4A",
       "paragraphs": [
-        "All current ones. The Audio app uses your browser's WebCodecs audio encoder for AAC or, in a browser without one, such as Firefox, the encoder that comes with GladOffice, and writes the M4A container itself."
+        "All current ones. The Audio app uses your browser's WebCodecs audio encoder for AAC or, in a browser without one, such as Firefox, the encoder that comes with GladOffice, and writes the M4A container itself.",
+        "That encoder is downloaded from GladOffice's own site when it is first needed; your sound stays on your device."
       ],
       "src": [
         "apps/audio/src/formats.ts availableFormats",
