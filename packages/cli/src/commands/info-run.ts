@@ -290,14 +290,17 @@ async function describeSound(path: string, ext: string): Promise<Description> {
       fields: { seconds, sample_rate: doc.sampleRate, channels: doc.channelCount, bits, next },
     }
   }
-  const codec = sniffCodec(bytes)
   const rate = sniffRate(bytes)
+  // an AAC of 24 kHz or less, whose header cannot tell whether it plays at twice that
+  const core = rate ? undefined : sniffRate(bytes, true)
+  const codec = sniffCodec(bytes) ?? (core ? 'AAC' : undefined)
   const bits = sniffBits(bytes)
   return {
-    headline: `sound${codec ? ` (${codec})` : ''}${rate ? `, ${rate} Hz` : ''}; its length and loudness: audio read`,
+    headline: `sound${codec ? ` (${codec})` : ''}${rate ? `, ${rate} Hz` : core ? `, ${core} Hz (${core * 2} Hz if HE-AAC)` : ''}; its length and loudness: audio read`,
     fields: {
       ...(codec ? { codec } : {}),
       ...(rate ? { sample_rate: rate } : {}),
+      ...(core ? { core_sample_rate: core } : {}),
       ...(bits ? { bits } : {}),
       next,
     },

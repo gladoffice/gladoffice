@@ -4,19 +4,24 @@
 // needs it.
 import { isEditableTarget } from '@gladoffice/ui/editable-target'
 import { inModal } from '@gladoffice/ui/modal'
+import { newCopy } from '../store/shared-copy'
 
-/** set on the system clipboard when elements are copied on the canvas */
+/** set on the system clipboard when elements are copied on the canvas: the copy's id */
 export const GLAD_CLIPBOARD = 'application/x-gladoffice-elements'
 
 /**
- * The canvas's copy and cut: elements copied on the canvas mark the system clipboard
- * (their content stays in the editor). Not in a field, a text selection or a modal dialog
- * over the editor (the template library), which keep their own.
+ * The canvas's copy and cut: elements just copied on the canvas mark the system clipboard and
+ * put their text there (their content stays in the app). Not in a field, a text selection or
+ * a modal dialog over the editor (the template library), which keep their own.
  */
 export function markCopy(e: ClipboardEvent): void {
   if (inModal(e) || isEditableTarget(e.target) || !e.clipboardData) return
   if (document.getSelection()?.toString()) return
-  e.clipboardData.setData(GLAD_CLIPBOARD, '1')
+  const copy = newCopy()
+  // nothing was selected: the clipboard keeps what it has
+  if (!copy) return
+  e.clipboardData.setData(GLAD_CLIPBOARD, copy.id)
+  if (copy.text) e.clipboardData.setData('text/plain', copy.text)
   e.preventDefault()
 }
 

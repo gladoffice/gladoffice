@@ -30,6 +30,7 @@ import type { SnapLine } from '../utils/snapping'
 import { clonePageWithNewIds, resizeDocument, resizePageContent } from '../utils/resize'
 import { stackAdded } from './stack'
 import { copiedSlides, copySlides, pastedLayout } from './slideClipboard'
+import { copiedElements, copyElements } from './shared-copy'
 import { applyStyle, extractStyle, type CopiedStyle } from '../utils/style'
 import { recordHandEdit } from '../utils/custom'
 import { findContainer, findElement, forEachElement, pageHeight, replacePage } from '../utils/pages'
@@ -122,8 +123,6 @@ function allIds(page: Page): Set<string> {
   return ids
 }
 
-// internal clipboard (module scope — survives doc switches, not reloads)
-let clipboard: CanvasElement[] = []
 let pasteCount = 0
 
 /**
@@ -969,8 +968,7 @@ class EditorStore {
   // ───────────────────────── clipboard
 
   copySelection() {
-    clipboard = this.selectedElements.map((e) => JSON.parse(JSON.stringify(e)))
-    pasteCount = 0
+    if (copyElements(this.selectedElements)) pasteCount = 0
   }
 
   cutSelection() {
@@ -978,11 +976,12 @@ class EditorStore {
     this.deleteElements(this.selection)
   }
 
-  /** returns false when the internal clipboard is empty */
-  paste(): boolean {
-    if (!clipboard.length) return false
+  /** paste the copied elements; false without any, or when `id` names another copy */
+  paste(id?: string): boolean {
+    const copy = copiedElements.get()
+    if (!copy || (id && id !== copy.id)) return false
     pasteCount++
-    const copies = cloneElements(clipboard, 16 * pasteCount)
+    const copies = cloneElements(copy.elements, 16 * pasteCount)
     this.addElements(renameInputCopies(this.doc, copies))
     return true
   }

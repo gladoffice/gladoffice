@@ -1855,8 +1855,8 @@ where the browser has it`, `yieldToMain falls back to a new task without schedul
   in 12 ms slices, each a task of its own, and `atOnce` where nothing waits (the CLI, a
   worker). Users: the first template search, the SVG import, 7z, zip and WOFF2 in the viewers, the WAV reader,
   the audio mix and the first waveform, the password hash of encrypted Word files, the pages of
-  an HTML export. The last step of a design's export is one long call, so it runs in the
-  `.glad` worker, or on the page where there is none: the zip of an HTML, Astro or SVG export
+  an HTML export, a sheet's CSV, TSV and JSON (spreadsheet.md). The last step of a design's
+  export is one long call, so it runs in the `.glad` worker, or on the page where there is none: the zip of an HTML, Astro or SVG export
   and the Office repair of a PowerPoint file (`packages/artboard/src/export/glad-package.ts`);
   a PowerPoint export yields after each slide. Acceptance: `an export's zip and the Office
 repair run in the .glad worker, byte for byte as on the page`, `an export whose worker stops is

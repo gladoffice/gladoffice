@@ -92,6 +92,26 @@ it("a scene played into sounds its transition, though the playhead's step lands 
   expect(played).toEqual(['coin'])
 })
 
+it("a clip at another speed plays with the speed's pitch, as the export writes it", () => {
+  const clip = {
+    ...{ id: 'clip', type: 'media', kind: 'video', src: '', mimeType: 'video/mp4' },
+    ...{ x: 0, y: 0, width: 100, height: 100, rotation: 0, opacity: 1, clip: { rate: 2 } },
+  } as MediaElement
+  const page = { ...createPage(), advanceAfter: 2000, elements: [clip] }
+  const doc = {
+    ...createDocument({ width: 1000, height: 500 }),
+    kind: 'video' as const,
+    pages: [page],
+  }
+  const root = document.createElement('div')
+  root.innerHTML = '<div data-el-id="clip"><video></video></div>'
+  const player = root.querySelector('video')!
+  vi.stubGlobal('CSS', { escape: (s: string) => s })
+  const scene = planVideo(doc, { pages: [0], perPage: 2000 }).pages[0]!.timeline
+  syncStageMedia(root, page, scene, 0, { playing: false, muted: false })
+  expect([player.playbackRate, player.preservesPitch]).toEqual([2, false])
+})
+
 it('a Voice recording plays the preview muted: no clips, effect sounds or media sound', async () => {
   const video = {
     id: 'clip',

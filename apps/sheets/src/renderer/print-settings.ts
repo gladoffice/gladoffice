@@ -52,6 +52,9 @@ export interface EffectivePageSetup {
   readonly printAreas: readonly string[]
   /// Rows repeated at the top of every page ("1:2"), or null.
   readonly printTitles: string | null
+  /// Manual page breaks: the 0-based row or column each new page starts with.
+  readonly rowBreaks?: readonly number[]
+  readonly colBreaks?: readonly number[]
   /// The odd-page (default) header/footer.
   readonly header: HeaderFooterParts | null
   readonly footer: HeaderFooterParts | null

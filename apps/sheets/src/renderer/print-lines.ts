@@ -1,0 +1,205 @@
+// SPDX-License-Identifier: Apache-2.0
+/// The rows and columns of a print area that go on paper: the hidden ones, and the rows a
+/// filter hides, stay out as in Excel (docs/spec/editors/spreadsheet.md, Hidden rows and
+/// columns on paper), so merges, pictures and manual page breaks close up over them.
+
+import type { PrintWorksheet } from './print-html'
+import type { PrintVisual } from './print-visuals'
+
+export interface PrintArea {
+  readonly startRow: number
+  readonly startColumn: number
+  readonly endRow: number
+  readonly endColumn: number
+}
+
+/**
+ * Univer dimension boundary: a corrupt workbook can report NaN/negative
+ * widths/heights, which previously flowed into colgroup styles, left/top
+ * accumulators, and scale math as NaNpt. Clamp to a finite positive value.
+ */
+export function finitePt(value: number, fallback: number): number {
+  if (!Number.isFinite(value) || value < 0) return fallback
+  return Math.min(value, 100000)
+}
+
+type Shown = (index: number) => boolean
+
+export interface ShownLines {
+  readonly row: Shown
+  readonly column: Shown
+}
+
+export function shownLines(worksheet: PrintWorksheet): ShownLines {
+  const sheet = worksheet.getSheet?.()
+  return {
+    row: (row) => sheet?.getRowVisible(row) ?? true,
+    column: (column) => sheet?.getColVisible(column) ?? true,
+  }
+}
+
+export function linesBetween(start: number, end: number, shown: Shown): number[] {
+  const lines: number[] = []
+  for (let index = start; index <= end; index += 1) if (shown(index)) lines.push(index)
+  return lines
+}
+
+/// The cells of `area` that print: what the layout's limit counts.
+export function printedCells(area: PrintArea, shown: ShownLines): number {
+  return (
+    linesBetween(area.startRow, area.endRow, shown.row).length *
+    linesBetween(area.startColumn, area.endColumn, shown.column).length
+  )
+}
+
+/// The texts and values of `area`, a row at a time as they are asked for: a hidden row, often
+/// one of very many under a filter, is not read.
+export function rowReader(worksheet: PrintWorksheet, area: PrintArea) {
+  const rows = new Map<number, { display: string[]; raw: unknown[] }>()
+  return (row: number) => {
+    let read = rows.get(row)
+    if (!read) {
+      const columns = area.endColumn - area.startColumn + 1
+      const range = worksheet.getRange(row, area.startColumn, 1, columns)
+      read = { display: range.getDisplayValues()[0] ?? [], raw: range.getValues()[0] ?? [] }
+      rows.set(row, read)
+    }
+    return read
+  }
+}
+
+/// The printed lines that start a page: for each manual break (the line after it), the first
+/// printed line from there on. A break before the first line or after the last adds no page.
+export function pageBreakLines(lines: readonly number[], breaks: readonly number[] = []) {
+  const starts = new Set<number>()
+  for (const at of breaks) {
+    const index = lines.findIndex((line) => line >= at)
+    if (index > 0) starts.add(lines[index]!)
+  }
+  return starts
+}
+
+/// Excel's default print range covers the cells and the drawings over them.
+export function usedArea(
+  worksheet: PrintWorksheet,
+  visuals: readonly PrintVisual[],
+  shown: ShownLines,
+): PrintArea {
+  return {
+    startRow: 0,
+    startColumn: 0,
+    endRow: Math.max(worksheet.getLastRow(), 0, ...visuals.map((visual) => visual.toRow)),
+    endColumn: Math.max(
+      worksheet.getLastColumn(),
+      0,
+      ...visuals.map((visual) => visualEndColumn(worksheet, visual, shown)),
+    ),
+  }
+}
+
+/// The last column a visual covers. An anchor that ends where a column starts names that
+/// column, which holds nothing of it: counted, it could print as a blank page across.
+function visualEndColumn(
+  worksheet: PrintWorksheet,
+  visual: PrintVisual,
+  shown: ShownLines,
+): number {
+  let reach = finitePt(visual.offsetXPx, 0) + finitePt(visual.widthPx, 1)
+  let column = visual.fromColumn
+  while (column < visual.toColumn) {
+    const width = shown.column(column) ? finitePt(worksheet.getColumnWidth(column), 64) : 0
+    if (reach <= width + 0.5) break
+    reach -= width
+    column += 1
+  }
+  return column
+}
+
+/// A merge as printed, on its first shown cell; `row` and `column` hold its text and style.
+interface PrintedMerge {
+  readonly row: number
+  readonly column: number
+  readonly endRow: number
+  readonly endColumn: number
+  readonly rowSpan: number
+  readonly columnSpan: number
+}
+
+export function mergeMaps(worksheet: PrintWorksheet, area: PrintArea, shown: ShownLines) {
+  const anchors = new Map<string, PrintedMerge>()
+  const covered = new Set<string>()
+  for (const merge of worksheet.getMergedRanges()) {
+    const row = merge.getRow()
+    const column = merge.getColumn()
+    const endRow = row + merge.getHeight() - 1
+    const endColumn = column + merge.getWidth() - 1
+    if (row > area.endRow || column > area.endColumn) continue
+    if (endRow < area.startRow || endColumn < area.startColumn) continue
+    const rows = linesBetween(row, endRow, shown.row)
+    const columns = linesBetween(column, endColumn, shown.column)
+    for (const r of rows) for (const c of columns) covered.add(`${r}:${c}`)
+    if (rows.length === 0 || columns.length === 0) continue
+    const key = `${rows[0]}:${columns[0]}`
+    covered.delete(key)
+    anchors.set(key, {
+      row,
+      column,
+      endRow,
+      endColumn,
+      rowSpan: rows.filter((r) => r <= area.endRow).length,
+      columnSpan: columns.filter((c) => c <= area.endColumn).length,
+    })
+  }
+  return { anchors, covered }
+}
+
+/// How much of a run of `size` px, from `offset` px inside line `from`, lies on shown lines.
+/// A frame counts a line as at least 1px (workbook-visuals/install.tsx).
+function shownPx(
+  run: { from: number; to: number; offset: number; size: number },
+  linePx: (index: number) => number,
+  shown: Shown,
+): number {
+  if (linesBetween(run.from, run.to, shown).length > run.to - run.from) return run.size
+  let { offset, size: left } = run
+  let hidden = 0
+  let any = false
+  for (let index = run.from; index <= run.to && left > 0.5; index += 1) {
+    const here = Math.min(left, Math.max(0, Math.max(linePx(index), 1) - offset))
+    if (!shown(index)) hidden += here
+    else if (here > 0) any = true
+    left -= here
+    offset = 0
+  }
+  return any ? run.size - hidden : 0
+}
+
+/// A chart or picture as printed: smaller by the hidden lines under it, as Excel's move and
+/// size with the cells; null with nothing but hidden lines under it.
+export function shownVisual(
+  visual: PrintVisual,
+  worksheet: PrintWorksheet,
+  shown: ShownLines,
+): PrintVisual | null {
+  const { fromRow, toRow, fromColumn, toColumn } = visual
+  const widthPx = shownPx(
+    { from: fromColumn, to: toColumn, offset: visual.offsetXPx, size: visual.widthPx },
+    (column) => worksheet.getColumnWidth(column),
+    shown.column,
+  )
+  const heightPx = shownPx(
+    { from: fromRow, to: toRow, offset: visual.offsetYPx, size: visual.heightPx },
+    (row) => worksheet.getRowHeight(row),
+    shown.row,
+  )
+  if (widthPx === visual.widthPx && heightPx === visual.heightPx) return visual
+  if (widthPx <= 0 || heightPx <= 0) return null
+  return {
+    ...visual,
+    offsetXPx: shown.column(fromColumn) ? visual.offsetXPx : 0,
+    offsetYPx: shown.row(fromRow) ? visual.offsetYPx : 0,
+    widthPx,
+    heightPx,
+    drawn: { widthPx: visual.widthPx, heightPx: visual.heightPx },
+  }
+}

@@ -119,6 +119,18 @@ describe('readSources', () => {
     expect(skipped).toEqual(['Broken'])
   })
 
+  it('a 5.1 sound is mixed down with its centre, usually the speech', async () => {
+    const quiet = () => new Float32Array(100)
+    // L R C LFE Ls Rs, as decodeAudioData hands them over
+    const channels = [quiet(), quiet(), new Float32Array(100).fill(0.5), quiet(), quiet(), quiet()]
+    const { sources } = await readSources([sound({ src: 'data:a' })], {
+      decode: async () => ({ sampleRate: RATE, channels }),
+      sfx: () => new Float32Array(0),
+    })
+    const heard = sources.get('data:a')!
+    expect(heard.map((c) => c[50]!.toFixed(3))).toEqual(['0.354', '0.354'])
+  })
+
   it('names a clip whose sound track cannot be decoded, not a clip without sound', async () => {
     const asked: string[] = []
     const { skipped } = await readSources(

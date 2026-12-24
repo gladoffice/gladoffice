@@ -467,8 +467,14 @@ it('the package kind: an AppImage by its variable, NSIS when packaged on Windows
   folders.push(resources)
   writeFileSync(join(resources, 'package-type'), 'deb\n')
   expect(packageKind('linux', true, {}, resources)).toBe('deb')
+})
 
-  // an AppImage runs from where its runtime put it, under whatever name a link gives that
+// links and paths as Linux has them
+it.skipIf(process.platform === 'win32')('an AppImage is the one the app runs from', () => {
+  const resources = mkdtempSync(join(tmpdir(), 'gladoffice-resources-'))
+  folders.push(resources)
+  writeFileSync(join(resources, 'package-type'), 'deb\n')
+  // it runs from where its runtime put it, under whatever name a link gives that
   const mount = join(resources, 'mount')
   mkdirSync(mount)
   const own = { APPIMAGE: '/a/G.AppImage', APPDIR: mount }
