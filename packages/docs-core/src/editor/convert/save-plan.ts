@@ -388,10 +388,10 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
           node.attrs?.originalStructure === tableStructureSignature(node)
         const formatting = tableFormattingSignature(node, node.attrs?.originalFormatting)
         const formattingUnchanged = node.attrs?.originalFormatting === formatting
-        // an accepted or rejected table revision drops its wrapper; edits patch the bare table
+        // edits patch the bare table; a revision it still has is written on it again
         const revisionCleared = !!original.blockRevision && !revision
         const baseXml =
-          revisionCleared && original.originalXml
+          original.blockRevision && original.originalXml
             ? unwrapBlockRevision(original.originalXml)
             : original.originalXml
         // only the cells' character formatting changed: the cell patch writes it

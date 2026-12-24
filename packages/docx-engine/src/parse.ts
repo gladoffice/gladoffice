@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import JSZip from 'jszip'
-import { readParagraphRevision } from './block-revision-xml'
+import { readParagraphRevision, readTableRevision } from './block-revision-xml'
 import type { JSZipObject } from 'jszip'
 import { LAZY_MEDIA_PLACEHOLDER_BYTES, lazyMediaHashOf, lazyMediaUrl } from './lazy-media'
 import { parseCustGeom } from '@gladoffice/pptx-engine/custgeom'
@@ -917,9 +917,9 @@ async function buildBlock(
     }
   }
 
-  if (el.name === 'w:p') {
-    // a whole paragraph inserted or deleted, Word's run-level form
-    const revised = readParagraphRevision(xml)
+  if (el.name === 'w:p' || el.name === 'w:tbl') {
+    // a whole paragraph or table inserted or deleted, in Word's form: its runs and rows marked
+    const revised = el.name === 'w:p' ? readParagraphRevision(xml) : readTableRevision(xml)
     if (revised) {
       const inner = await buildBlock(el, index, revised.plainXml, ctx, zoteroField)
       inner.originalXml = xml

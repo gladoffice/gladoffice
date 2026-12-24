@@ -562,7 +562,13 @@ From the MCP test pass of 2026-10-28 (Docs and document conversions):
   as Word writes it (each run in `w:ins` / `w:del`, deleted text as `w:delText`, the
   paragraph mark marked in `w:pPr/w:rPr`), never as a `w:del` around a `w:p`, which Word
   reports as damaged and LibreOffice drops. The parser reads that form back as one block
-  revision. Tables keep the block-level wrapper for now.
+  revision. A whole inserted or deleted table carries the mark on every row
+  (`w:trPr/w:ins`, `w:del`) and on its paragraphs and runs, which is Word's form; a wrapper
+  around `w:tbl` is only read, from older files. A table all of whose rows one author
+  inserted (or deleted) reads back as one block revision. Another reviewer's marks inside
+  the table stay. Acceptance (`packages/docx-engine/tests/block-revision-xml.test.ts`:
+  whole-table revisions in Word form; `packages/cli/tests/docx-track-ops.test.ts`):
+  `a table inserted or deleted with tracking is saved with marks on its rows`.
 - `findReplace` and `setMatchedFont` match text across formatting runs inside one
   paragraph, table cells included (each cell paragraph on its own); the replacement takes the formatting of the run the match starts in (Word's rule). A
   search that finds nothing says the text does not occur, not "No matching paragraphs".
