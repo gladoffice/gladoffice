@@ -682,6 +682,62 @@ test('Docs a page-relative run picture in the second text column is drawn from t
   await expect.poll(async () => Math.abs((await fromPage(again)) - 450)).toBeLessThan(1)
 })
 
+// a picture alone in a paragraph indented 1 in, in line with text, and one alone in its
+// paragraph, square-wrapped, 2 in from the page's edge
+async function pictureBlocksDocx(): Promise<Buffer> {
+  const zip = await JSZip.loadAsync(
+    await readFile(resolve(repoRoot, 'fixtures/docs', '07-images-floating.docx')),
+  )
+  const xml = await zip.file('word/document.xml')!.async('string')
+  const inLine = anchored(0, 'rId7', 0, 101)
+    .replace(/<wp:anchor[^>]*>/, '<wp:inline>')
+    .replace('</wp:anchor>', '</wp:inline>')
+    .replace(/<wp:simplePos[\s\S]*?(?=<wp:extent)/, '')
+    .replace('<wp:wrapNone/>', '')
+  const fromEdge = anchored(0, 'rId7', 1828800, 102)
+    .replace('<wp:wrapNone/>', '<wp:wrapSquare wrapText="bothSides"/>')
+    .replace('<wp:positionH relativeFrom="column">', '<wp:positionH relativeFrom="page">')
+  const text = `<w:p><w:r><w:t>${'The text round the picture. '.repeat(20)}</w:t></w:r></w:p>`
+  const body =
+    `<w:p><w:pPr><w:ind w:left="1440"/></w:pPr>${inLine}</w:p>${text}` +
+    `<w:p>${fromEdge}</w:p>${text}`
+  zip.file('word/document.xml', xml.replace(/<w:body>[\s\S]*?(?=<w:sectPr>)/, `<w:body>${body}`))
+  return zip.generateAsync({ type: 'nodebuffer' })
+}
+
+test('Docs a picture block dragged out of an indented paragraph lands where it is dropped, and saves and reopens there', async ({
+  page,
+}, testInfo) => {
+  const root = await open(page, 'Blocks.docx', await pictureBlocksDocx())
+  const pictures = root.locator('.tiptap img.doc-protected-img')
+  await expect(pictures).toHaveCount(2)
+  const near = (img: Locator, x: number) =>
+    expect.poll(async () => Math.abs((await fromPage(img)) - x)).toBeLessThan(1.5)
+  await near(pictures.nth(0), 192)
+  await near(pictures.nth(1), 192)
+  const at = await centre(pictures.nth(0))
+  await page.mouse.click(at.x, at.y)
+  await expectSelected(pictures.nth(0))
+  const scale = await pictures
+    .nth(0)
+    .evaluate((el) => el.closest('.page-wrap')!.getBoundingClientRect().width / (11906 / 15))
+  await page.mouse.move(at.x, at.y)
+  await page.mouse.down()
+  await page.mouse.move(at.x + 40 * scale, at.y, { steps: 5 })
+  await page.mouse.up()
+  await near(pictures.nth(0), 232)
+  const { bytes } = await saveDownload(page, testInfo, 'Blocks saved.docx', 'docx')
+  const xml = await (await JSZip.loadAsync(bytes)).file('word/document.xml')!.async('string')
+  // from the column, 96 px from the page's edge
+  const offset = /<wp:positionH relativeFrom="column"><wp:posOffset>(-?\d+)</.exec(xml)?.[1]
+  expect(Math.abs(Number(offset) - 136 * 9525)).toBeLessThan(15000)
+  await dropFile(page, 'Blocks saved.docx', bytes, DOCX)
+  const again = (await editor(page, 'docs')).locator('.tiptap img.doc-protected-img')
+  await expect(again).toHaveCount(2)
+  await near(again.nth(0), 232)
+  await near(again.nth(1), 192)
+})
+
 test('Docs a floating picture in a text box drags and aligns in its own editor, and saves and reopens there', async ({
   page,
 }, testInfo) => {

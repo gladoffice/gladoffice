@@ -37,11 +37,7 @@ import type {
 } from './desktop-api/save-schema'
 
 // limits shared with the xlsx gateway package; re-exported so consumers keep one import site
-export {
-  CHART_CATEGORY_WIRE_MAX,
-  CHART_TEXT_WIRE_MAX,
-  MAX_PATCH_ENTRY_BYTES,
-} from '@gladoffice/xlsx-gateway/shared/edit-schemas'
+export { MAX_PATCH_ENTRY_BYTES } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
 export type {
   WorkbookChartEdit,
   WorkbookRichRun,

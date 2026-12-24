@@ -275,8 +275,17 @@ export function warnSignatureRemoved(path: string): void {
   })
 }
 
+/** The workbook being written held a longer text, a CSV's field (docs/spec/conversions.md). */
+export function warnCellTextCut(path: string): void {
+  scope.getStore()?.warn({
+    code: 'cell_text_cut',
+    message: `${path}: a cell's text is cut at 32,767 characters, the most Excel holds in one`,
+  })
+}
+
 /** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
 export const OPEN_FILE_WARNING_CODES = [
+  'cell_text_cut',
   'open_check_unanswered',
   'open_in_app_unsaved',
   'open_in_office',

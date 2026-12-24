@@ -12,6 +12,7 @@ import {
   TEXT_ENCODING_LABELS,
   TEXT_ENCODINGS,
   mimeTypeForName,
+  type DecodedText,
   type EditorCapture,
   type EditorContext,
   type EditorHandle,
@@ -106,7 +107,7 @@ export async function mountEditor(
   const chosen = CHOSEN_ENCODING.exec(original?.mimeType ?? '')?.[1]
   const pending = TEXT_ENCODINGS.find((encoding) => encoding === chosen)
   // the UI language breaks ties between legacy encodings (docs/spec/conversions.md)
-  const decoded = !original
+  const decoded: DecodedText | null = !original
     ? { text: '', encoding: 'utf-8' as const, bom: false }
     : kept
       ? decodeTextAs(original.bytes, kept)
@@ -114,6 +115,12 @@ export async function mountEditor(
         (await legacyText()).decodeText(original.bytes, LEGACY_ENCODING_BY_LANG[context.lang]))
   if (!decoded) throw new Error(translate(strings, 'notText', { name }))
 
+  // a save would lose the bytes shown as U+FFFD, so it never goes over the file unasked
+  const lossNotice = (reading: DecodedText) => {
+    if (!reading.lossy) return null
+    context.onSaveAsFirst?.()
+    return translate(strings, 'invalidBytes', { encoding: TEXT_ENCODING_LABELS[reading.encoding] })
+  }
   let text = decoded.text
   // A keystroke only marks the text stale: copying a 100 MB log on each one makes typing lag.
   // It is read from the editor when a save, export or compare needs it.
@@ -164,8 +171,8 @@ export async function mountEditor(
     bom: decoded.bom,
     saveEncoding: write.encoding,
     canReopen: !!original,
-    /** what the last Save did differently from what was asked, until the next save */
-    notice: null as string | null,
+    /** bytes the reading lost, or what the last Save did differently, until the next save */
+    notice: lossNotice(decoded),
     lang: context.lang,
     strings,
     /** quick access's Save: an edit no save holds yet (docs/spec/shell.md, Quick access) */
@@ -194,6 +201,7 @@ export async function mountEditor(
       read = written = { encoding, bom: again.bom }
       // a chosen save encoding is what the next Save writes, whatever the text is read as
       if (!encodingChosen) write = defaultSave(read)
+      props.notice = lossNotice(again)
       props.encoding = encoding
       props.bom = again.bom
       props.saveEncoding = write.encoding

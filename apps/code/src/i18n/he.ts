@@ -54,6 +54,8 @@ export default {
   reopenWithEncoding: 'פתיחה מחדש עם קידוד',
   saveWithEncoding: 'שמירה עם קידוד',
   lineEndingPicker: 'סופי שורות',
+  invalidBytes:
+    'חלק מהבתים אינם טקסט בקידוד {encoding} ומוצגים כ-�. בשמירה הראשונה תישאלו היכן לשמור, כך שהמקור נשאר כפי שהוא.',
   notInEncoding:
     'הקובץ לא נשמר: חלק מהתווים אינם קיימים בקידוד {encoding}. יש לבחור קידוד אחר באפשרות „שמירה עם קידוד”.',
   convertFailed: 'לא נשמר כ-{format}: {reason}',

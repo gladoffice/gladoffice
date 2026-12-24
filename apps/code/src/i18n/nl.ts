@@ -55,6 +55,8 @@ export default {
   reopenWithEncoding: 'Opnieuw openen met codering',
   saveWithEncoding: 'Opslaan met codering',
   lineEndingPicker: 'Regeleinden',
+  invalidBytes:
+    'Sommige bytes zijn geen {encoding}-tekst en worden als � weergegeven. Bij de eerste keer opslaan wordt gevraagd waar, zodat het origineel blijft zoals het is.',
   notInEncoding:
     'Niet opgeslagen: sommige tekens komen niet voor in {encoding}. Kies een andere codering bij ‘Opslaan met codering’.',
   convertFailed: 'Niet opgeslagen als {format}: {reason}',

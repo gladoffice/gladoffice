@@ -7,7 +7,6 @@ import type { Step } from '@tiptap/pm/transform'
 import { recordedChanges, UNTRACKED_NOTE } from './held-marks'
 import { isTrackedDeleted } from './doc-utils'
 import { styleOpDefs, type AiStyleAccess } from './style-ops'
-import { fieldOpDefs } from './field-ops'
 import { tableOpDefs } from './table-ops'
 import { loadedPlace, moreOpDefs } from './more-op-catalog'
 import type { PendingNumberingPort } from '../editor/pending-numbering'
@@ -526,10 +525,6 @@ register({
   apply: runInsertToc,
 })
 
-for (const def of fieldOpDefs({ validateShape, matchTarget, markChanged })) {
-  register(def)
-}
-
 // 3D pictures (docs/spec/docs-model3d.md, AI and outside agents)
 for (const def of model3dOpDefs({
   validateShape,
@@ -550,7 +545,7 @@ for (const def of tableOpDefs({
   register(def)
 }
 
-// list levels and definitions, tab stops, row height: listed now, their code on use
+// fields, list levels and definitions, tab stops, row height: listed now, their code on use
 // (docs/spec/docs-shared-agent.md, List numbering)
 for (const def of moreOpDefs()) register(def)
 

@@ -282,6 +282,9 @@ doubles a song that keeps its sounds in a fresh session`; (`apps/music/tests/kee
   format itself defines later raises `minor` (or `schema`, when an older reader must not
   open it at all); it never goes into `extensions`.
 - A score has at most 4096 bars per section (the library's longest is 943), 64 sections and 256 form entries;
+  a track writes at most 1,024 events in a bar, all voices together (a voice of 64ths over the
+  longest bar; 256 until 2026-12-24, which refused real bars), and the refusal names the bar
+  (`music parse opens a bar of 1,024 events and names the bar of one more`);
   structural ops reject growth past these shared file limits atomically, including
   the form entry appended when a section is added or duplicated.
 
@@ -794,8 +797,9 @@ clamps them to 20-300`, `music ops setGlobal with keepTempos leaves the written 
     bars, cut or not, so its rate before the cut stays only when that bar halves alone); a
     mid-bar tempo that cuts it moves with the music; a bar
     left without a partner becomes a bar of the same length whose second half is rests,
-    except a bar a ramp ends in, which becomes a bar of half its length (no rests, so the
-    ramp ends with the music it slows), and a pickup becomes a pickup of half its length. A tempo change at
+    except a bar that playback spreads a ramp over, cut or not, which becomes a bar of half
+    its length (no rests, which would lengthen the ramp: `music ops stretchRhythm halves
+every bar a cut ramp is spread over`), and a pickup becomes a pickup of half its length. A tempo change at
     the start of a pair's second bar becomes a mid-bar tempo (`tempoAt`). Tied notes
     stay tied notes (a note that doubling split across a bar line comes back as tied
     halves, never merged).
@@ -822,7 +826,7 @@ clamps them to 20-300`, `music ops setGlobal with keepTempos leaves the written 
   - Nothing is silently lost, and the result always opens as a file: the op reads its
     own result with the file gate and is refused, with nothing changed, when it would
     not open ("the result would not open as a score (…)", such as a merged bar over the
-    file's 256 events or 64 mid-bar tempos). It is refused as well when halving a value
+    file's 1,024 events or 64 mid-bar tempos). It is refused as well when halving a value
     shorter than the shortest written one (a 64th, a dotted 32nd or a double-dotted
     16th: "… cannot be halved: the shortest value is a 64th"), when doubling a whole
     note inside a tuplet or a grace note, when a tuplet group or either note of a

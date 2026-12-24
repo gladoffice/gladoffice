@@ -19367,7 +19367,7 @@
                               },
                               "type": "object"
                             },
-                            "maxItems": 256,
+                            "maxItems": 1024,
                             "type": "array"
                           },
                           "required": true,
@@ -35430,6 +35430,7 @@
     "array_formulas_not_recomputed",
     "audio_opus",
     "audit_failed",
+    "cell_text_cut",
     "code_not_run",
     "colors_converted",
     "command_not_on_path",

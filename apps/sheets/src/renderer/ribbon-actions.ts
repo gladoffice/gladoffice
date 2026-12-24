@@ -6,6 +6,7 @@
  * go stale. Page-layout, export and save flows stay in App and arrive here
  * as callbacks. The later parts of the dispatcher live in ribbon-actions/.
  */
+import { LifecycleService, LifecycleStages } from '@univerjs/core'
 import { formatAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import type { ApplyOutcome } from '@gladoffice/xlsx-gateway/domain/workbook.types'
@@ -41,6 +42,21 @@ import type { VisualActionContext } from './visual-actions'
 import type { ChartEditData, ShapeEditChanges, ChartDialogKind } from './WorkbookVisuals'
 import { handleViewInsertCommand } from './ribbon-actions/view-insert-commands'
 import { openFind } from './find-loader'
+
+/**
+ * Opens a panel of Univer's. Univer registers their parts with the grid's first drawing: opened
+ * before, on a slow device, a panel shows its component's name and stays so.
+ */
+async function openPanel(runtime: UniverRuntime, id: string, params: object): Promise<void> {
+  const lifecycle = runtime.univer.__getInjector().get(LifecycleService)
+  try {
+    if (lifecycle.stage < LifecycleStages.Rendered)
+      await lifecycle.onStage(LifecycleStages.Rendered)
+  } catch {
+    return // the workbook closed before it was drawn
+  }
+  await runtime.univerAPI.executeCommand(id, params)
+}
 
 /** The App refs/state the ribbon dispatcher needs; built fresh per call. */
 export interface RibbonCommandContext {
@@ -274,13 +290,13 @@ export function handleRibbonCommand(ctx: RibbonCommandContext, command: string):
     }
     case 'cf-open':
       // value 2 = the manage-rules list; other values preseed a new rule.
-      void runtime.univerAPI.executeCommand('sheet.operation.open.conditional.formatting.panel', {
+      void openPanel(runtime, 'sheet.operation.open.conditional.formatting.panel', {
         value: 2,
       })
       return
     case 'dv-open':
       // Same trap as the CF panel: a missing params object silently no-ops.
-      void runtime.univerAPI.executeCommand('data-validation.operation.open-validation-panel', {})
+      void openPanel(runtime, 'data-validation.operation.open-validation-panel', {})
       return
     case 'sheet-protect': {
       const state = ctx.lazyWorkbookRef.current

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { RefObject, Dispatch, SetStateAction } from 'react'
+import { fitsFormula } from '@gladoffice/xlsx-gateway/glad/excel-limits'
 import { univerDefinedNames, workbookStructureLocked } from '../univer-sync'
 import type { UniverRuntime, LazyWorkbookState } from '../univer-state'
 import { allowEditRanges, setAllowEditRanges } from '../protection-actions'
@@ -51,6 +52,7 @@ export function namesProtection(deps: NamesProtectionDeps) {
     if (!workbook || !lazyWorkbookRef.current) {
       return t('appNamesNeedFile')
     }
+    if (action.kind !== 'remove' && !fitsFormula(action.ref)) return t('appFormulaTooLong')
     try {
       if (action.kind === 'add') {
         const wb = workbook as unknown as {
