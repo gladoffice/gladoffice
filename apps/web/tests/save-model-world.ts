@@ -75,7 +75,8 @@ function formatsOf(kind: EditorKind, own: string): SaveFormat[] {
     return [format('xlsx'), format('ods'), format('csv', own === 'csv' ? {} : { export: true })]
   if (kind === 'image') return [format('png'), format('jpg')]
   if (kind === 'code' || kind === 'svg') return [format(own)]
-  return [format('docx'), format('odt'), format('txt', own === 'txt' ? {} : { export: true })]
+  const odt = format('odt', { notice: 'converter' })
+  return [format('docx'), odt, format('txt', own === 'txt' ? {} : { export: true })]
 }
 
 /** An editor in the page: its document, its revision, and the name and id it saves under. */
@@ -150,6 +151,8 @@ export class PlayedEditor {
       if (!options?.background && process.world.take('capture')) throw new Error('capture failed')
       // an editor that does not answer: the shell gives up after 120 s
       if (!options?.background && process.world.take('hang')) await new Promise(() => {})
+      if (options?.ownFormat && this.tab.copy?.file.asNew)
+        process.world.fault('a copy that is a document of its own chose the type of a plain Save')
       const own = extensionOf(this.name)
       // Sheets keeps a CSV's recovery copy as a workbook (conversions.md, 6), Docs a text file's
       // as a Word document of its own (docs-markdown-ui.md)
@@ -647,7 +650,8 @@ export class Process {
         mountEditor: async (_container: HTMLElement, context: EditorContext) => {
           if (this.world.take('load')) throw new Error('the editor could not load')
           const editor = new PlayedEditor(this, tab, context)
-          // a newer GladOffice's file (shell.md, A file that must not be saved over)
+          // a newer GladOffice's file (shell.md, A file that must not be saved over), or an .odt
+          // that lost something on its way through Word (conversions.md)
           if (editor.doc.marks.includes('newer')) context.onSaveAsFirst?.()
           // a signed file behind a password, which the shell cannot see (conversions.md, 11)
           if (editor.doc.marks.includes('locked')) context.onSigned?.()
@@ -659,6 +663,16 @@ export class Process {
     for (const tab of this.editors.keys()) if (tab.closed) this.editors.delete(tab)
   }
 }
+
+const noAnswers = () => ({
+  picked: new Set<string>(),
+  saveAs: false,
+  type: false,
+  replace: false,
+  changed: 0,
+  // an AI's save, which is asked no type
+  agent: false,
+})
 
 export type Fault = 'capture' | 'hang' | 'write' | 'storage' | 'permission' | 'load'
 
@@ -694,7 +708,7 @@ export class World {
   private crashAt = Infinity
   private words = 0
   /** what the person answered in the step under way */
-  asked = { picked: new Set<string>(), saveAs: false, type: false, replace: false, changed: 0 }
+  asked = noAnswers()
   notices: { text: string; actions: { run(): void }[] }[] = []
 
   /** the words that survive a crash now, and the files another program wrote last */
@@ -749,7 +763,7 @@ export class World {
     this.random = step
     this.typing = { chance: typing, left: typing ? 2 : 0, closing }
     this.crashAt = crash
-    this.asked = { picked: new Set(), saveAs: false, type: false, replace: false, changed: 0 }
+    this.asked = noAnswers()
     this.notices = []
     this.safe = this.durable()
     this.typed = 0
@@ -867,6 +881,9 @@ export class World {
       if (!asked && !known) this.fault('a file was replaced unasked by a document not made from it')
       if (!asked && old.marks.length)
         this.fault(`a ${old.marks.join(' ')} file was replaced unasked`)
+      const { type, saveAs, agent } = this.asked
+      if (name.endsWith('.odt') && old.marks.length && !type && !saveAs && !agent)
+        this.fault('an .odt that lost something was replaced with no word about it')
       if (this.asked.replace) this.replaced.push(before)
       this.forgive(old.words.filter((word) => !doc.words.includes(word)))
     }

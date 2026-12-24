@@ -48,8 +48,10 @@ const OPS: Record<string, (world: World, process: Process, r: Random) => unknown
       process.shell.saveTab(tab, true, { ...agentError, format: r.pick(formats).id }),
     )
   },
-  agentSave: (_w, process, r) =>
-    saves(process, r, (tab) => process.shell.saveTab(tab, false, agentError)),
+  agentSave: (world, process, r) => {
+    world.asked.agent = true
+    return saves(process, r, (tab) => process.shell.saveTab(tab, false, agentError))
+  },
   failingSave: (world, process, r) => {
     world.fail(r.pick<Fault>(['capture', 'hang', 'write', 'storage', 'permission']))
     return saves(process, r, (tab) =>
@@ -295,7 +297,9 @@ async function play(steps: Step[], seed: number): Promise<World> {
     ['b.docx', `docx:${first.pick(['', 'signed', 'locked', 'newer'])}:b`],
     ['c.csv', 'csv::c'],
     ['d.png', 'png::d'],
-  ] as const) {
+    // not drawn, so that the seeds TODO.md names play as before
+    ...(seed % 11 ? [] : [['o.odt', 'odt:newer:o']]),
+  ] as [string, string][]) {
     world.disk.set(name, text)
     if (/signed|locked|newer/.test(text)) world.marked.add(name)
     world.seen.add(name[0]!)
