@@ -92,6 +92,66 @@ describe('form script sandbox', () => {
     expect(total('SUM', '12,34,567', '1.234.567')).toBe('2469134');
   });
 
+  it('an amount is read with its currency, percent sign, spaces, apostrophes and minus', () => {
+    const sum = (a: string, decimalComma?: true, type = 'text') =>
+      evaluateFormScript(
+        quickjs,
+        req('AFSimple_Calculate("SUM", new Array("a", "b"));', {
+          fields: {
+            t: { value: '', type: 'text' },
+            a: { value: a, type: type as 'text', decimalComma },
+            b: { value: '1', type: 'text' },
+          },
+        }),
+      ).value;
+    for (const [typed, total] of [
+      ["1'234.50", '1235.5'],
+      ['CHF 1\u2019234.50', '1235.5'],
+      ['12,50 €', '13.5'],
+      ['€\u00a012,50', '13.5'],
+      ['$1,234.50', '1235.5'],
+      ['$.50', '1.5'],
+      ['50 %', '51'],
+      ['1\u2009234,50 kr.', '1235.5'],
+      ['Rs.500', '501'],
+      // the minus sign, before the currency too, and one after the amount
+      ['\u221212,50', '-11.5'],
+      ['-€12,50', '-11.5'],
+      ['12,50-', '-11.5'],
+      ['50,- €', '51'],
+      ['1e-7', '1.0000001'],
+      // no digit counts as 0, as in PDF.js
+      ['', '1'],
+      ['none', '1'],
+      // digits that are no one amount leave the total empty
+      ['12.05.2024', ''],
+      ['3 x 4', ''],
+      ['(12,50)', ''],
+    ])
+      expect([typed, sum(typed!)]).toEqual([typed, total]);
+    expect(sum('1.234 €', true)).toBe('2.234');
+    // the name of a ticked box is no amount
+    expect(sum('Choice1', undefined, 'checkbox')).toBe('1');
+  });
+
+  it('event.value is a number in a field whose format has a decimal comma', () => {
+    const own = (script: string, value: string, event: 'Validate' | 'Calculate') =>
+      evaluateFormScript(
+        quickjs,
+        req(script, {
+          event,
+          value,
+          fields: { t: { value, type: 'text', decimalComma: true } },
+        }),
+      );
+    const limit = 'if (event.value > 100) event.rc = false;';
+    expect(own(limit, '150,50', 'Validate').rc).toBe(false);
+    expect(own(limit, '99,50', 'Validate').rc).toBe(true);
+    expect(own('event.value = event.value * 2;', '12,50', 'Calculate').value).toBe('25');
+    // a script that leaves it alone leaves the text alone
+    expect(own('', '12,50', 'Calculate').value).toBe('12,50');
+  });
+
   it('a script and a range check read a field whose format has a decimal comma', () => {
     const fields = {
       t: { value: '', type: 'text' as const, decimalComma: true as const },
