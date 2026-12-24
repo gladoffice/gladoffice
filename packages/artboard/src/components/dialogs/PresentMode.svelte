@@ -40,6 +40,7 @@
   import InkLayer from '../show/InkLayer.svelte'
   import { ShowTools, showMove } from '../show/tools.svelte'
   import { ShowWheel } from '../show/wheel'
+  import { keepAwake } from '../show/wake-lock'
   import { showSession, showSounds, showTimeline } from '../show/stage'
   import ShowToolButtons from '../show/ShowToolButtons.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
@@ -127,6 +128,7 @@
   let clickAt = 0
   let shownTimeline: Timeline | null = null
   $effect(() => () => sounds.close())
+  $effect(keepAwake)
   // the page shown and the next are readied in idle time, not the whole deck at the start
   // (docs/spec/sound-effects.md, Ready before they play)
   $effect(() => {
