@@ -213,10 +213,16 @@ fn previous_version(backup: &Path) -> String {
 }
 
 /// A refused save's error. A previous version the replace moved aside is never removed here (a
-/// sync client may have put a file back at the destination meanwhile): it is named.
+/// sync client may have put a file back at the destination meanwhile): it is named, and the
+/// refusal's code left out, as the app shows a coded one in its own words, without the name.
 #[cfg_attr(not(windows), allow(dead_code))]
 fn refusal(start: &str, error: &str, backup: &Path) -> String {
-    format!("{start} ({error}){}", previous_version(backup))
+    let previous = previous_version(backup);
+    let start = match start.split_once(": ") {
+        Some((_, text)) if !previous.is_empty() => text,
+        _ => start,
+    };
+    format!("{start} ({error}){previous}")
 }
 
 /// Removes the old file a complete replace moved aside: tried once more when something still
@@ -710,7 +716,8 @@ mod tests {
         assert_eq!(refusal(FILE_IN_USE, "denied", &backup), format!("{FILE_IN_USE} (denied)"));
         std::fs::write(&backup, b"previous").unwrap();
         let message = refusal(FILE_IN_USE, "denied", &backup);
-        assert!(message.starts_with(FILE_IN_USE), "{message}");
+        // without its code: the app shows a coded refusal in its own words, which name no file
+        assert!(message.starts_with("The file is in use by another program"), "{message}");
         assert!(message.contains(&backup.display().to_string()), "{message}");
         assert_eq!(std::fs::read(&backup).unwrap(), b"previous");
     }

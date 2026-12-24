@@ -72,7 +72,8 @@ moves it aside and fails). Once the save is in place the backup is removed; a re
 stopped by a program holding the old file is tried once more after 100 ms, then the file is
 left and logged. A refused save never removes a backup: if the replace moved the previous
 version there (a sync client may have put a file back at the destination meanwhile) it is
-kept and the error names it. When the temporary file cannot be renamed in after the
+kept and the error names it, without the refusal's code, as the app shows a coded refusal in its
+own words, which name no file. When the temporary file cannot be renamed in after the
 destination went, the error names the saved document and, if it exists, the previous
 version, and both are kept.
 
