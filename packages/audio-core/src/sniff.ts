@@ -10,6 +10,9 @@ const MP3_RATES = [
   [44100, 48000, 32000], // MPEG 1
 ]
 
+/** an ADTS header's rates above 24 kHz, by index */
+const ADTS_RATES = [96000, 88200, 64000, 48000, 44100, 32000]
+
 const text = (b: Uint8Array, at: number, n: number) =>
   String.fromCharCode(...b.subarray(at, at + n))
 
@@ -35,9 +38,13 @@ export function sniffRate(b: Uint8Array): number | undefined {
     const at = indexOf(b, entry, 4)
     if (at > 0 && at + 30 < b.length && text(b, 4, 4) === 'ftyp') return view.getUint16(at + 28)
   }
-  // MP3: past an ID3v2 tag, the first frame header
+  // past an ID3v2 tag
   let at = 0
   if (text(b, 0, 3) === 'ID3') at = 10 + ((b[6]! << 21) | (b[7]! << 14) | (b[8]! << 7) | b[9]!)
+  // AAC (ADTS, layer bits 0). An HE-AAC header names only its core's rate, half the sound's and
+  // at most 24 kHz, so a rate that low is not known: decoding at it could lose the treble
+  if (b[at] === 0xff && (b[at + 1]! & 0xf6) === 0xf0) return ADTS_RATES[(b[at + 2]! >> 2) & 15]
+  // MP3: the first frame header
   for (const end = Math.min(b.length - 4, at + 65536); at < end; at++)
     if (b[at] === 0xff && (b[at + 1]! & 0xe0) === 0xe0) {
       const version = (b[at + 1]! >> 3) & 3

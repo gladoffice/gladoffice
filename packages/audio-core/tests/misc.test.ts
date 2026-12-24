@@ -60,6 +60,21 @@ describe('peaks, resampling and the header sniffer', () => {
     expect(sniffRate(mp3)).toBe(48000)
     expect(sniffRate(new Uint8Array(64))).toBeUndefined()
   })
+  it('an AAC file (ADTS) gives its own rate, never a chance match further in', () => {
+    const adts = (index: number, id3 = false) => {
+      const b = new Uint8Array(64)
+      const at = id3 ? 12 : 0
+      if (id3) b.set([0x49, 0x44, 0x33, 4, 0, 0, 0, 0, 0, 2], 0)
+      b.set([0xff, 0xf1, 0x40 | (index << 2), 0x40, 0x28, 0x3f, 0xfc], at)
+      b.set([0xff, 0xf3, 0x80, 0xc0], 30) // reads as an MP3 frame of 22.05 kHz
+      return b
+    }
+    expect(sniffRate(adts(4))).toBe(44100)
+    expect(sniffRate(adts(3, true))).toBe(48000)
+    expect(sniffRate(adts(0))).toBe(96000)
+    // 24 kHz and less may be the core of an HE-AAC that plays at twice the rate
+    expect(sniffRate(adts(6))).toBeUndefined()
+  })
   it("an MP3's bitrate is its first frame's, or its Xing average", () => {
     const frame = (header: number[], at = 0) => {
       const b = new Uint8Array(512)
