@@ -5,17 +5,21 @@ import type { Editor } from '../store/editor.svelte'
 import {
   arrangeSelection,
   convertSelectionToPath,
-  copySelection,
-  cutSelection,
   deleteSelection,
   duplicateSelection,
   groupSelection,
   nudgeSelection,
-  hasClipboardContent,
-  pasteClipboard,
   selectAll,
   ungroupSelection,
 } from '../store/editor-actions'
+import {
+  copied,
+  copySelection,
+  cutSelection,
+  holdsLayers,
+  LAYERS_CLIPBOARD,
+  pasteClipboard,
+} from '../store/clipboard'
 import { toggleMode } from '../store/mode'
 import { pictureFileOf, placeDomFile } from '../store/place-image'
 import { isEditableTarget } from '@gladoffice/ui/editable-target'
@@ -159,8 +163,8 @@ function onKeyDown(editor: Editor, event: KeyboardEvent): void {
       selectAll(editor)
       return
     }
+    // the browser goes on to fire cut or copy, which marks the system clipboard, and paste
     if (!event.shiftKey && key === 'x') {
-      event.preventDefault()
       cutSelection(editor)
       return
     }
@@ -171,17 +175,10 @@ function onKeyDown(editor: Editor, event: KeyboardEvent): void {
     return
   }
   if (modifier && key === 'c') {
-    event.preventDefault()
     copySelection(editor)
     return
   }
-  // With no shapes copied the browser goes on to fire paste, which may hold a picture.
-  if (modifier && key === 'v') {
-    if (!hasClipboardContent(editor)) return
-    event.preventDefault()
-    pasteClipboard(editor)
-    return
-  }
+  if (modifier && key === 'v') return
   if (modifier && key === 'd') {
     event.preventDefault()
     duplicateSelection(editor)
@@ -232,9 +229,14 @@ function onKeyDown(editor: Editor, event: KeyboardEvent): void {
   if (key === 'b' && designMode && !modifier && !event.altKey) editor.tool.setTool('bone')
 }
 
-/** A picture on the system clipboard, pasted when no shapes are copied (Place image). */
+/** The copied layers while the system clipboard is still theirs, else a picture on it. */
 function onPaste(editor: Editor, event: ClipboardEvent): void {
-  if (isEditableTarget(event.target) || hasClipboardContent(editor)) return
+  if (isEditableTarget(event.target)) return
+  if (holdsLayers(event.clipboardData)) {
+    event.preventDefault()
+    pasteClipboard(editor)
+    return
+  }
   const file = pictureFileOf(event.clipboardData?.files)
   if (!file) return
   event.preventDefault()
@@ -301,7 +303,19 @@ export function useKeyboardShortcuts(editor: Editor): void {
     const offPaste = on(editor.keyTarget, 'paste', (event) =>
       onPaste(editor, event as ClipboardEvent),
     )
+    // fetched after the first open, as in the image editor
+    const offClipboard: (() => void)[] = []
+    let gone = false
+    void import('@gladoffice/ui/clipboard-target').then(({ clipboardTarget, markCopy }) => {
+      if (gone) return
+      const mark = markCopy.bind(null, LAYERS_CLIPBOARD, copied)
+      offClipboard.push(on(document, 'copy', mark), on(document, 'cut', mark))
+      if (editor.keyTarget instanceof HTMLElement)
+        offClipboard.push(clipboardTarget(editor.keyTarget))
+    })
     return () => {
+      gone = true
+      for (const off of offClipboard) off()
       offZoom()
       offSaveKey()
       offKeyDown()

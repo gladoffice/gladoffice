@@ -107,44 +107,6 @@ export function AddSnapshotCommand(
   }
 }
 
-export function hasClipboardContent(editor: Editor): boolean {
-  return editor.clipboard !== null && editor.clipboard.roots.length > 0
-}
-
-/** Copied nodes leave their bones behind: the clipboard may be pasted into another document. */
-function withoutBones(nodes: Record<NodeId, SceneNode>): Record<NodeId, SceneNode> {
-  for (const node of Object.values(nodes)) delete node.boneId
-  return nodes
-}
-
-export function copySelection(editor: Editor): void {
-  const project = editor.document.project
-  const roots = topLevelIds(project, editor.selection.selectedIds)
-  if (roots.length === 0) return
-  editor.clipboard = {
-    roots,
-    nodes: withoutBones(collectSubtrees(project, roots)),
-    parents: Object.fromEntries(roots.map((id) => [id, findParentId(project, id)])),
-  }
-  editor.pasteCount = 0
-}
-
-export function pasteClipboard(editor: Editor): void {
-  const clipboard = editor.clipboard
-  if (!clipboard) return
-  editor.pasteCount += 1
-  const cloned = cloneSnapshot(clipboard, 10 * editor.pasteCount)
-  const placements = new Map<NodeId, { parentId: NodeId | null; afterId: NodeId }>()
-  clipboard.roots.forEach((oldId, index) => {
-    placements.set(cloned.roots[index], {
-      parentId: clipboard.parents[oldId] ?? null,
-      afterId: oldId,
-    })
-  })
-  editor.document.execute(AddSnapshotCommand(cloned, placements))
-  editor.selection.select(cloned.roots)
-}
-
 /**
  * Copies the selected layers beside themselves and selects the copies. Alt-drag passes
  * `offset: 0` and its move's `mergeKey`, so the copy and the move are one undo step.
@@ -171,17 +133,6 @@ export function duplicateSelection(
   if (mergeKey) command.mergeKey = mergeKey
   editor.document.execute(command)
   editor.selection.select(cloned.roots)
-}
-
-/** Copy, then delete, as one undo step for the delete. */
-export function cutSelection(editor: Editor): void {
-  const ids = editor.selection.selectedIds
-  if (ids.length === 0) return
-  copySelection(editor)
-  const command = RemoveNodesCommand(ids)
-  command.label = ids.length === 1 ? 'Cut layer' : 'Cut layers'
-  editor.document.execute(command)
-  editor.selection.clear()
 }
 
 /** Every visible, unlocked top-level layer. */

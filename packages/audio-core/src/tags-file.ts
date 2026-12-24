@@ -468,7 +468,7 @@ function oggRead(b: Uint8Array): Read {
 
 // ── ID3 ────────────────────────────────────────────────────────────────
 
-/** an ID3v2.3 tag's date frames, read as one date */
+/** ID3v2.3's date frames, read as one date; some programs write them into ID3v2.4 too */
 const V23_DATE = ['TYER', 'TDAT', 'TIME']
 const ID3_IDS = [...TAG_IDS.id3.filter(Boolean), ...V23_DATE]
 /** ID3v2.3 frames ID3v2.4 dropped (ID3v2.4 changes, 3), never carried into one */
@@ -565,7 +565,7 @@ function id3Read(b: Uint8Array): Read {
       if (b[at + 9]! & (version === 4 ? 0x4f : 0xe0))
         fail(`its ${id} frame is compressed, encrypted or otherwise encoded`)
       text = id3Value(id, body)
-      if (version === 3 && V23_DATE.includes(id)) dates[id] ??= text ?? ''
+      if (V23_DATE.includes(id)) dates[id] ??= text ?? ''
       else if (text !== undefined) read.found.push([id, text])
     }
     // a frame we do not map (a COMM with a description too) goes into the new ID3v2.4 tag as
@@ -590,7 +590,8 @@ function id3Read(b: Uint8Array): Read {
   if (audio < b.length && !isMpegFrame(b, audio))
     fail('its ID3 tag is followed by something other than MPEG audio')
   const date = v23Date(dates)
-  if (date) read.found.push(['TDRC', date])
+  if (date && !read.found.some(([id, text]) => id === 'TDRC' && text))
+    read.found.push(['TDRC', date])
   return read
 }
 

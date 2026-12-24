@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Find and Replace (docs/spec/editors.md, Find and Replace): every text of the document,
 // text boxes, grouped text and table cells, in page order.
+import { composedText } from '@gladoffice/platform/composed-text'
 import { replaceRange } from '../text/runs'
 import type { ArtboardDocument, CanvasElement, TextElement } from '../types'
 import { cellBoxes, cellId, cellText, editCellText } from '../utils/table'
@@ -21,10 +22,18 @@ export interface Match {
 /** the search as a regular expression, or null for an empty one */
 function findPattern(query: string, o: FindOptions = {}): RegExp | null {
   if (!query) return null
-  const body = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const body = query.normalize('NFC').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   return new RegExp(
     o.wholeWords ? `(?<![\\p{L}\\p{N}_])${body}(?![\\p{L}\\p{N}_])` : body,
     `gu${o.matchCase ? '' : 'i'}`,
+  )
+}
+
+/** the places in `text`, first to last, where it matches however its accents are stored */
+function placesOf(text: string, pattern: RegExp): { start: number; end: number }[] {
+  const whole = composedText(text)
+  return [...whole.text.matchAll(pattern)].flatMap(
+    (m) => whole.range(m.index, m.index + m[0].length) ?? [],
   )
 }
 
@@ -45,12 +54,7 @@ export function findMatches(doc: ArtboardDocument, query: string, o: FindOptions
   if (!pattern) return []
   return doc.pages.flatMap((page, i) =>
     texts(page.elements).flatMap(({ id, el }) =>
-      [...el.text.matchAll(pattern)].map((m) => ({
-        page: i,
-        id,
-        start: m.index,
-        end: m.index + m[0].length,
-      })),
+      placesOf(el.text, pattern).map((place) => ({ page: i, id, ...place })),
     ),
   )
 }
@@ -83,8 +87,7 @@ export function replaceMatch(
   if (!pattern || !page) return false
   let done = false
   editText(page.elements, match.id, (el) => {
-    const found = [...el.text.matchAll(pattern)].find((m) => m.index === match.start)
-    if (!found) return
+    if (!placesOf(el.text, pattern).some(({ start }) => start === match.start)) return
     replaceRange(el, match.start, match.end, replacement)
     done = true
   })
@@ -104,11 +107,10 @@ export function replaceAll(
   doc.pages.forEach((page) => {
     for (const { id } of texts(page.elements))
       editText(page.elements, id, (el) => {
-        const found = [...el.text.matchAll(pattern)]
+        const found = placesOf(el.text, pattern)
         count += found.length
         // last first, so the earlier offsets still hold; each keeps its run's style
-        for (const m of found.reverse())
-          replaceRange(el, m.index, m.index + m[0].length, replacement)
+        for (const { start, end } of found.reverse()) replaceRange(el, start, end, replacement)
       })
   })
   return count

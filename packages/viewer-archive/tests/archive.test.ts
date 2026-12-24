@@ -5,6 +5,8 @@ import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, test } from 'vitest'
+import type { LegacyEncodingName } from '@gladoffice/platform/text'
+import { encodeText } from '@gladoffice/platform/text-legacy'
 import { applyLimits, ArchiveError, readArchive, safePath, type Entry } from '../src/archive'
 import { extractTo, saveAsZip, type Folder } from '../src/extract'
 import { buildTree, rows } from '../src/tree'
@@ -211,6 +213,28 @@ function encrypt(zip: Uint8Array): Uint8Array {
   }
   return out
 }
+
+test('names a Chinese Windows wrote in a zip are read, beside UTF-8 ones', async () => {
+  // a zip whose first name takes the bytes a legacy program writes, without the UTF-8 flag
+  const legacy = (name: string, encoding: LegacyEncodingName) => {
+    const bytes = encodeText(name, encoding, false)!
+    const stand = '#'.repeat(bytes.length)
+    const zip = zipSync({ [stand]: strToU8('ok'), 'notes.txt': strToU8('n') })
+    zip.set(bytes, Buffer.from(zip).indexOf(stand))
+    zip.set(bytes, Buffer.from(zip).indexOf(stand))
+    return zip
+  }
+  const cp = (...codes: number[]) => String.fromCodePoint(...codes)
+  const folder = cp(0x5de5, 0x4f5c)
+  const report = `${folder}/${cp(0x5e74, 0x5ea6, 0x62a5, 0x544a)}2026.txt`
+  const chinese = await readArchive('a.zip', legacy(report, 'gb18030'))
+  expect(chinese.entries.map((e) => e.path)).toEqual([report, 'notes.txt'])
+  expect(await read(chinese.entries, report)).toBe('ok')
+  const dir = await readArchive('d.zip', legacy(`${folder}/`, 'gb18030'))
+  expect(dir.entries[0]).toMatchObject({ path: folder, dir: true })
+  const german = await readArchive('g.zip', legacy('München.txt', 'windows-1252'))
+  expect(german.entries[0]!.path).toBe('München.txt')
+})
 
 test('an encrypted archive is refused', async () => {
   const reason = (promise: Promise<unknown>) =>

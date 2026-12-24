@@ -3232,7 +3232,7 @@ The rule: a core package's source (its `src/`, without tests, `.d.ts`, `vendor/`
 environment-free subpaths, whose own module (with the package's own files it imports) is
 checked by the same rule:
 `@gladoffice/platform/{op-catalog, agent-surface, base64, zip-parts, trusted-types,
-timed-worker, features, text, text-legacy, escape, part-path}` (base64's `blobToDataUrl`
+timed-worker, features, text, text-legacy, composed-text, escape, part-path}` (base64's `blobToDataUrl`
 alone uses the browser's `FileReader`) and the React-free `@gladoffice/ui` subpaths
 `font-list`, `pasted-html`, `safe-external-url`, `scroll-into-view`, `shape-clip`, `shape-paths`,
 `wordart-presets` and `toast-bus`, and the root of `@gladoffice/living-photo` (Living Photo's

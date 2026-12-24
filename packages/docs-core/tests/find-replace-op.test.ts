@@ -107,3 +107,36 @@ it('findReplace without a mode stays literal, and a bad pattern or a paragraph m
   expect(texts(editor)).toEqual(['X and axb'])
   editor.destroy()
 })
+
+it('findReplace takes an accent stored as its own character, and changes exactly the letters found', () => {
+  // the accent of the second word is in another run
+  const html = '<p>Le caf\u00e9, le <b>cafe</b>\u0301 et la cafe\u0301ine, cafe.</p>'
+  const run = (find: string, options: object) => {
+    const editor = editorWith(html)
+    const done = executeOps(editor, [{ op: 'findReplace', find, replace: 'th\u00e9', ...options }])
+    expect(done.ok, JSON.stringify(done)).toBe(true)
+    const [text] = texts(editor)
+    editor.destroy()
+    return text
+  }
+  const words = 'Le th\u00e9, le th\u00e9 et la cafe\u0301ine, cafe.'
+  expect(run('caf\u00e9', { wholeWord: true })).toBe(words)
+  expect(run('cafe\u0301', { wholeWord: true })).toBe(words)
+  expect(run('CAF\u00c9', { mode: 'literal', matchCase: false })).toBe(
+    'Le th\u00e9, le th\u00e9 et la th\u00e9ine, cafe.',
+  )
+  // the letter alone is not the accented letter
+  expect(run('cafe', { mode: 'literal' })).toBe(
+    'Le caf\u00e9, le cafe\u0301 et la cafe\u0301ine, th\u00e9.',
+  )
+  expect(run('l(?) caf\u00e9', { mode: 'wildcard' })).toBe(
+    'Le caf\u00e9, th\u00e9 et th\u00e9ine, cafe.',
+  )
+  // a pattern that names the characters finds them as they are stored
+  expect(run('e\\u0301', { mode: 'regex' })).toBe(
+    'Le caf\u00e9, le cafth\u00e9 et la cafth\u00e9ine, cafe.',
+  )
+  expect(run('^769', { mode: 'literal' })).toBe(
+    'Le caf\u00e9, le cafeth\u00e9 et la cafeth\u00e9ine, cafe.',
+  )
+})
