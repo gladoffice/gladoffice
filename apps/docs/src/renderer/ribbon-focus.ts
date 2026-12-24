@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Editor } from '@tiptap/core'
 import { isComposing } from '@gladoffice/ui/composing'
+import { tick } from 'svelte'
 
 /** Keep the selection, reclaiming focus only during an explicit ribbon press. */
 export function keepDocumentFocus(
@@ -31,6 +32,17 @@ export function keepDocumentFocus(
  */
 export function focusDocumentNow(editor: Editor): void {
   if (!editor.isDestroyed && !editor.view.hasFocus()) editor.view.focus()
+}
+
+/**
+ * A choice that closes its ribbon menu takes the focus out of the page with it; the document it
+ * acted on gets it then. A dialog the choice opened has taken it already.
+ */
+export async function leaveClosedMenu(editor: Editor, event: Event): Promise<void> {
+  const panel = (event.target as Element).closest('[data-rb-panel]')
+  if (!panel) return
+  await tick()
+  if (!panel.isConnected && document.activeElement === document.body) focusDocumentNow(editor)
 }
 
 /** Escape closes an open ribbon menu and returns focus to its opener; true when it did. */
