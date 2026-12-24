@@ -4011,6 +4011,8 @@ function extractRuns(
   let fieldSeparated = zoteroField !== undefined && zoteroField.part !== 'begin'
   let fieldCached = ''
   let fieldCachedRuns: Run[] = []
+  // the note marks in a field's result, a citation's for one: they follow it in the model
+  let fieldNoteMarks: [XNode, RevCtx | undefined][] = []
   let fieldBeginRun: XNode | null = null
   let fieldDirty = false
   // the runs of the open field's code, begin through separate (a citation keeps them as read)
@@ -4232,6 +4234,9 @@ function extractRuns(
           fieldCachedRuns = []
           fieldBeginRun = null
           fieldCode = null
+          const marks = fieldNoteMarks
+          fieldNoteMarks = []
+          for (const [mark, markRev] of marks) handleRun(mark, link, markRev)
         }
       }
       return
@@ -4239,6 +4244,11 @@ function extractRuns(
     if (fieldDepth > 0) {
       // keep the fragment index aligned even for ruby inside a field cache
       if (findChild(node, 'w:ruby')) rubyIndex++
+      if (
+        fieldSeparated &&
+        (findChild(node, 'w:footnoteReference') ?? findChild(node, 'w:endnoteReference'))
+      )
+        fieldNoteMarks.push([node, rev])
       const instr = findChild(node, 'w:instrText')
       if (instr) fieldInstr += textOf(instr)
       else if (fieldSeparated && fieldDepth === 1) {
