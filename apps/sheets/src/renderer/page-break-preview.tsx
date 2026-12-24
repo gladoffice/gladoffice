@@ -146,20 +146,25 @@ export function installPageBreakPreview(
     MAX_EXTENT_COLUMNS,
   )
   const page = printablePagePt(pageSetup)
+  // hidden lines, a filter's too, take no room on paper (print-lines.ts)
+  const grid = worksheet.getSheet()
+  const heightOf = (row: number) => (grid.getRowVisible(row) ? worksheet.getRowHeight(row) : 0)
+  const widthOf = (column: number) =>
+    grid.getColVisible(column) ? worksheet.getColumnWidth(column) : 0
   let contentWidthPt = 0
   for (let column = 0; column < columns; column += 1) {
-    contentWidthPt += worksheet.getColumnWidth(column) * 0.75
+    contentWidthPt += widthOf(column) * 0.75
   }
   const scale = effectiveScale(pageSetup, contentWidthPt, page.width)
   const rowBoundaries = computePageBoundaries(
-    (index) => worksheet.getRowHeight(index),
+    heightOf,
     rows,
     page.height,
     scale,
     breaks.rowBreaks,
   ).slice(0, MAX_BOUNDARY_LINES)
   const colBoundaries = computePageBoundaries(
-    (index) => worksheet.getColumnWidth(index),
+    widthOf,
     columns,
     page.width,
     scale,

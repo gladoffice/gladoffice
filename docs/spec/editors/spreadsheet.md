@@ -1520,7 +1520,9 @@ but not for ever`). A picture set to move but not size with the cells shrinks to
       `fit to page counts the rows and columns that print`,
       `only the cells that print count against the limit of 50,000`,
       `a chart shrinks by the hidden rows and columns under it and goes with them`,
-      `text in a hidden row or column adds no column for its run-on`.
+      `text in a hidden row or column adds no column for its run-on`,
+      `Page Break Preview gives hidden rows and columns no size` (they took their full size
+      there until 2026-12-24).
     - **A chart that is not ready.** Print, Export PDF and the AI's printed render wait 3
       seconds for the charts, pictures and shapes (15 for a picture's bytes) and then go on
       without the ones still missing. The status after the print or export says so, as do the
