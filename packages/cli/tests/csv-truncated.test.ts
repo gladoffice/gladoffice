@@ -56,6 +56,16 @@ it('a field over 32,767 characters is cut with a cell_text_cut warning, by conve
   }
 }, 120_000)
 
+it('sheet read of a CSV warns invalid_bytes and csv_truncated, once each', async () => {
+  const csv = join(tempDir(), 'wide.csv')
+  // a formula without a result opens the file a second time, to calculate it
+  const wide = `=1+2${','.repeat(16_384)}x\n`
+  writeFileSync(csv, Buffer.concat([Buffer.from(`\ufeff${wide}`), Buffer.from([0xff, 0x0a])]))
+  const r = await run(['sheet', 'read', csv, '--range', 'A1:B2', '--json'])
+  expect(r.code, r.stdout + r.stderr).toBe(0)
+  expect(warningsOf(r).map((w) => w.code)).toEqual(['invalid_bytes', 'csv_truncated'])
+}, 60_000)
+
 it('bytes that are no text give an invalid_bytes warning, by convert and create', async () => {
   const dir = tempDir()
   const csv = join(dir, 'bytes.csv')

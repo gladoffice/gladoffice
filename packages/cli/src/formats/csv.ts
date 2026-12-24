@@ -79,7 +79,7 @@ export async function csvToXlsx(
   if (lossy)
     warn({
       code: 'invalid_bytes',
-      message: `some bytes of the CSV are not ${TEXT_ENCODING_LABELS[encoding]} text; each is written as U+FFFD`,
+      message: `some bytes of the CSV are not ${TEXT_ENCODING_LABELS[encoding]} text; each becomes U+FFFD`,
     })
   try {
     const opened = await client.openCsv(

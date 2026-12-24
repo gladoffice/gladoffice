@@ -117,7 +117,8 @@ Save As's own-extension rule) take UTF-8 and UTF-16 with a BOM only.
   opened workbook, in the opening notice) then say so at opening, and the first Save is a
   Save As (`onSaveAsFirst`; shell.md, A file that must not be saved over), so the original
   stays. No byte is mapped to a private character. The CLI's text commands refuse such a file;
-  `convert` and `create` of a CSV, which write another file, warn `invalid_bytes`.
+  `convert`, `create` and `sheet read` of a CSV, which leave the file as it is, warn
+  `invalid_bytes`.
 - `encodeText(text, encoding, bom)` writes every encoding. The legacy ones go through a
   reverse table built once per encoding from `TextDecoder` (no encoder library); it
   returns `null` when the text has a character the encoding cannot hold. Of a character's two
@@ -1479,7 +1480,8 @@ and leading zeros, long IDs, quotes, a BOM, a `sep=` line, comma decimals, CRLF 
 quotes, prose with semicolons) both wrote the same cells. Two differences the user sees,
 where the app's behaviour is now the CLI's: an empty CSV becomes an empty sheet (it was
 refused with "The CSV file has no data rows"), and rows past row 1,048,576 or columns past
-XFD are left out with a `csv_truncated` warning (they were refused). A field over 32,767
+XFD are left out with a `csv_truncated` warning (they were refused), which `sheet read` of a CSV
+gives too. A field over 32,767
 characters, the most a cell holds, is cut there with a `cell_text_cut` warning. The other way,
 `convert book.xlsx --to csv` quotes its fields as Sheets' Export does (one writer,
 `csvField`; spreadsheet.md, CSV delimiter), so a text with a semicolon reopens in its column.
