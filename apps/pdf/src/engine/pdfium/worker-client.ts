@@ -4,6 +4,7 @@
  * bitmaps and pictures transferred back, every waiting call refused when the worker fails.
  * No timeout: a render or a search ends, and the page never waits on one.
  */
+import { PdfError } from '../errors';
 import type { MirrorRequest, MirrorResult } from './mirror';
 
 export interface PdfiumWorker {
@@ -26,11 +27,12 @@ export function createPdfiumWorker(): PdfiumWorker | null {
     for (const entry of waiting.values()) entry.reject(error);
     waiting.clear();
   };
-  worker.onmessage = ({ data }: MessageEvent<{ id: number; value?: unknown; error?: string }>) => {
+  type Answer = { id: number; value?: unknown; error?: string; code: PdfError['code'] };
+  worker.onmessage = ({ data }: MessageEvent<Answer>) => {
     const entry = waiting.get(data.id);
     if (!entry) return;
     waiting.delete(data.id);
-    if (data.error !== undefined) entry.reject(new Error(data.error));
+    if (data.error !== undefined) entry.reject(new PdfError(data.code, data.error));
     else entry.resolve(data.value ?? null);
   };
   worker.onerror = (event) => {

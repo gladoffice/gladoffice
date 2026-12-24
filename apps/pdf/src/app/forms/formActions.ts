@@ -6,7 +6,6 @@ import {
   createField,
   deleteField,
   FIELD,
-  flattenForms,
   readFields,
   resetFields,
   setFieldValue,
@@ -25,6 +24,7 @@ import {
   readDocument,
   runBytesOp,
   runDocumentOp,
+  runNamedOp,
   type DocumentOpGuard,
 } from '@/app/document/runDocumentOp';
 import { commitTyped, typedCommit, typedIn } from '@/app/document/turns';
@@ -445,7 +445,7 @@ export const formActions = {
     documentStore.getState().setFormScripts(on);
   },
   flatten(guard: DocumentOpGuard = {}): Promise<boolean> {
-    return runDocumentOp('flatten', (doc) => flattenForms(doc), guard);
+    return runNamedOp('flatten', [], guard);
   },
   async exportXfdf(): Promise<boolean> {
     if (typedCommit() && !(await typedIn())) return false;

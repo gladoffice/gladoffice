@@ -4,10 +4,16 @@
  * PDFium worker can do them as the page does (docs/spec/editors/pdf.md, PDFium off the page thread).
  */
 import { finishEdit } from '../../engine/pdfdoc/finish-save';
+import { createGridSplit, type GridCount } from '../../engine/pdfdoc/page-tools-grid';
+import type { NupOptions } from '../../engine/pdfdoc/page-tools-layout';
+import { createNup } from '../../engine/pdfdoc/page-tools-nup';
+import { scalePagesToPaper } from '../../engine/pdfdoc/page-tools-size';
 import { movePages, reorderPages } from '../../engine/pdfdoc/reorder';
 import { PdfDocument } from '../../engine/pdfium/document';
-import { rotatePages } from '../../engine/pdfium/pages';
+import { flattenForms } from '../../engine/pdfium/forms';
+import { clearCropBox, cropPages, duplicatePages, rotatePages } from '../../engine/pdfium/pages';
 import { drawUndrawnText } from '../../engine/pdfium/undrawn-text';
+import { insertPieces } from '../add-files/pieces';
 import { rawDocument } from './saveDocument';
 
 type Operation<Args extends unknown[]> = (
@@ -17,9 +23,7 @@ type Operation<Args extends unknown[]> = (
 ) => Promise<Uint8Array>;
 
 const onDocument =
-  <Args extends unknown[]>(
-    change: (doc: PdfDocument, ...args: Args) => void | Promise<void>,
-  ): Operation<Args> =>
+  <Args extends unknown[]>(change: (doc: PdfDocument, ...args: Args) => unknown): Operation<Args> =>
   async (bytes, password, ...args) => {
     const doc = await PdfDocument.open(bytes, password);
     try {
@@ -42,7 +46,25 @@ const reorder: Operation<[order: number[], encrypted: boolean]> = async (
   return order.some((from, to) => from !== to) ? move(bytes, password, order) : bytes;
 };
 
-const operations = { rotate: onDocument(rotatePages), reorder };
+const crop = (
+  doc: PdfDocument,
+  indices: number[],
+  margins: Parameters<typeof cropPages>[2] | null,
+) => (margins ? cropPages(doc, indices, margins) : clearCropBox(doc, indices));
+
+const operations = {
+  rotate: onDocument(rotatePages),
+  reorder,
+  crop: onDocument(crop),
+  duplicate: onDocument(duplicatePages),
+  insert: onDocument(insertPieces),
+  pageSize: onDocument(scalePagesToPaper),
+  flatten: onDocument(flattenForms),
+  nup: (bytes, password, options: NupOptions, signal?: AbortSignal) =>
+    createNup(bytes, options, password, signal),
+  splitGrid: (bytes, password, count: GridCount, signal?: AbortSignal) =>
+    createGridSplit(bytes, count, password, signal),
+} satisfies Record<string, Operation<never[]>>;
 
 export type OperationName = keyof typeof operations;
 export type OperationArgs<Name extends OperationName> =

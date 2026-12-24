@@ -7,26 +7,21 @@ import type { ActionMenuEntry } from '@/web-svelte/action-menu-entry';
 import { A4 } from '@/engine/pdfium/create';
 import {
   chunkRanges,
-  clearCropBox,
   deletePages,
-  cropPages,
-  duplicatePages,
   extractPageRanges,
   extractPages,
-  importFilePages,
   insertBlankPages,
   replacePages,
 } from '@/engine/pdfium/pages';
 import { notCopied, type NotCopied } from '@/engine/pdfium/not-copied';
-import { scalePagesToPaper, type PaperSize } from '@/engine/pdfdoc/page-tools-size';
+import type { PaperSize } from '@/engine/pdfdoc/page-tools-size';
 import {
   capturePageTool,
   openPageToolResult,
   type PageToolGuard,
 } from '@/app/pages/page-tools-actions';
-import { createNup } from '@/engine/pdfdoc/page-tools-nup';
 import type { NupOptions } from '@/engine/pdfdoc/page-tools-layout';
-import { createGridSplit, type GridCount } from '@/engine/pdfdoc/page-tools-grid';
+import type { GridCount } from '@/engine/pdfdoc/page-tools-grid';
 import { getPlatform, PDF_FILTER, type OpenedFile } from '@/platform';
 import { isEncrypted } from '@/engine/pdfium/security';
 import { documentStore } from '@/app/stores/documentStore';
@@ -150,13 +145,9 @@ export const pageActions = {
   ) {
     const picked = file ?? (await getPlatform().openFiles({ filters: [PDF_FILTER] }))[0];
     if (!picked) return false;
-    return runDocumentOp(
-      'insert',
-      async (doc) => {
-        await importFilePages(doc, picked.bytes, index, indices);
-      },
-      sourceGuard(guard),
-    );
+    const { name, bytes } = picked;
+    const piece = { type: 'pdf' as const, name, bytes, ...(indices ? { indices } : {}) };
+    return runNamedOp('insert', [[piece], index], sourceGuard(guard));
   },
 
   /** Replace Pages: `indices` give way to `sourceIndices` of `bytes` (all when omitted). */
@@ -179,27 +170,17 @@ export const pageActions = {
     margins: { top: number; right: number; bottom: number; left: number },
     guard: SourcePageGuard = {},
   ) {
-    return runDocumentOp(
-      'crop',
-      (doc) => cropPages(doc, indices, margins),
-      sourceGuard(guard, 'modify'),
-    );
+    return runNamedOp('crop', [indices, margins], sourceGuard(guard, 'modify'));
   },
 
   /** Restore the full page (crop box = media box). */
   clearCrop(indices: number[], guard: SourcePageGuard = {}) {
-    return runDocumentOp('crop', (doc) => clearCropBox(doc, indices), sourceGuard(guard, 'modify'));
+    return runNamedOp('crop', [indices, null], sourceGuard(guard, 'modify'));
   },
 
   duplicate(indices: number[], guard: SourcePageGuard = {}) {
     if (!indices.length) return Promise.resolve(false);
-    return runDocumentOp(
-      'duplicate',
-      async (doc) => {
-        await duplicatePages(doc, indices);
-      },
-      sourceGuard(guard),
-    );
+    return runNamedOp('duplicate', [indices], sourceGuard(guard));
   },
 
   async reorder(order: number[], guard: SourcePageGuard = {}) {
@@ -216,29 +197,15 @@ export const pageActions = {
   },
 
   scaleToPaper(size: PaperSize, guard: SourcePageGuard = {}) {
-    return runDocumentOp(
-      'pageSize',
-      (doc) => scalePagesToPaper(doc, size),
-      sourceGuard(guard, 'modify'),
-    );
+    return runNamedOp('pageSize', [size], sourceGuard(guard, 'modify'));
   },
 
   nup(options: NupOptions, guard: PageToolGuard = {}) {
-    return openPageToolResult(
-      'nup',
-      'nup',
-      (bytes, password, signal) => createNup(bytes, options, password, signal),
-      guard,
-    );
+    return openPageToolResult('nup', 'nup', [options], guard);
   },
 
   splitGrid(count: GridCount, guard: PageToolGuard = {}) {
-    return openPageToolResult(
-      'splitGrid',
-      'grid',
-      (bytes, password, signal) => createGridSplit(bytes, count, password, signal),
-      guard,
-    );
+    return openPageToolResult('splitGrid', 'grid', [count], guard);
   },
 
   /** Move the selected pages so they start at `dropIndex` (index in the current order). */

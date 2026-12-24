@@ -85,6 +85,13 @@ function start(): Promise<void> {
   return loading;
 }
 
+/** End what the worker is doing; a new one opens the document. */
+export function restartDocumentWorker(): void {
+  worker?.dispose();
+  worker = null;
+  void start();
+}
+
 /** Start the worker when the page is next idle: the opening's first pages need no wait. */
 function startWhenIdle(): void {
   if (starting || loading || worker || pageThreadOnly) return;

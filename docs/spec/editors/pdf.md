@@ -176,45 +176,54 @@ count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`
     - Recovery copies have a worker of their own, so a Save never waits behind one, and
       `stopRecoveryCopy` ends the one being made.
     - An undo that also keeps edits undone in edit mode writes those on the page.
-  - **Operations by name** (`app/document/operations.ts`, `runNamedOp`): Rotate, and Reorder with
-    Reverse, run whole in the PDFium worker for a document of 512 KB or more: bytes, password and
-    plain arguments in, finished bytes out. The page copies the document's bytes for it and opens the
-    result. The worker and the page run the same function, so the bytes are the same, but for the
-    half of the file ID and the ciphers' first blocks that every write draws anew.
+  - **Operations by name** (`app/document/operations.ts`, `workerOperation.ts`): Rotate, Reorder with
+    Reverse, Crop, Paper size, Duplicate, Flatten forms, N-up and the grid split run whole in the
+    PDFium worker for a document of 512 KB or more, and Insert from files for any, as what is
+    inserted can be large: bytes, password and plain arguments in, finished bytes out. The page
+    copies the document's bytes for it and opens the result. The worker and the page run the same
+    function, so the bytes are the same, but for what every write makes anew: half of the file ID,
+    the ciphers' first blocks and the date of a document that is created.
     - The operation holds the document as any other, is one step to undo, and what the worker sends
       is dropped when the document was closed or replaced meanwhile. Pages are drawn by the same
       worker, so a drawing asked for meanwhile waits for the operation, under its overlay.
     - What the worker refuses is done again on the page, which words the refusal. A worker that fails
       or gives no answer for 60 s leaves the operation to the page, which then draws and works alone
       until the file is closed.
-    - Memory for a 300 MB file: the worker's PDFium grows from 353 MB to 972 MB, as it holds the
-      copy it draws, the operation's and what it writes, until the document is closed; the page's
-      stays at 880 MB, where the same operation done there took it to 1,173 MB.
-  - **What stays on the page:** the other operations run on the page's engine: their working copy,
-    their change and PDFium's write. Thread time in ms in Node on a machine at load 30 to 50,
-    without the clean-up, for a 50 MB scan of 100 pages and for 2,000 pages of text (5 MB):
+    - N-up and the grid split have 5 minutes and Cancel. One that Cancel or the limit ends takes its
+      worker with it, and a new worker opens the document. After the limit, or an error in the
+      worker, they end with a message and are not begun again on the page, which they would freeze;
+      only a worker that fails leaves them to the page. An assistant's N-up still runs there.
+    - Memory for a 300 MB file: the worker's PDFium grows from 353 MB to 972 MB for Rotate, and to
+      1.5 GB for every page duplicated and as large a file inserted, as it holds the copy it draws,
+      the operation's and what it writes, until the document is closed; the page's stays at 880 MB,
+      where Rotate done there took it to 1,173 MB.
+  - **What stays on the page:** the other operations: their working copy, their change and PDFium's
+    write. Thread time of the page in ms, in Node on a machine at load 30 to 50, without the
+    clean-up, for a 50 MB scan of 100 pages and for 2,000 pages of text (5 MB):
 
-    | Operation                        | 50 MB | 2,000 pages |
-    | -------------------------------- | ----- | ----------- |
-    | Rotate all (now in the worker)   | 100   | 1,999       |
-    | Reorder, Reverse (now there too) | 1,372 | 201         |
-    | Pages on one sheet (N-up)        | 515   | 36,167      |
-    | Split pages into a grid          | 719   | 19,337      |
-    | Flatten forms                    | 250   | 1,808       |
-    | Paper size                       | 122   | 1,352       |
-    | Duplicate all pages              | 465   | 1,294       |
-    | Crop all pages                   | 110   | 1,161       |
-    | Insert a file as large as this   | 510   | 1,059       |
-    | Split into files of 10 pages     | 235   | 320         |
-    | Delete half of the pages         | 52    | 269         |
-    | One page: rotate, delete, crop   | 98    | 212         |
-    | One page: insert, replace        | 141   | 131         |
-    | Extract half of the pages        | 201   | 148         |
+    | Operation, now in the worker   | 50 MB: before, now | 2,000 pages: before, now |
+    | ------------------------------ | ------------------ | ------------------------ |
+    | N-up, two on a sheet           | 383, 47            | 60,141, 1                |
+    | Grid split into four           | 463, 36            | 17,431, 1                |
+    | Flatten forms                  | 296, 38            | 2,065, 64                |
+    | Paper size                     | 138, 40            | 1,935, 62                |
+    | Duplicate all pages            | 480, 127           | 1,771, 131               |
+    | Insert a file as large as this | 526, 105           | 1,746, 109               |
+    | Crop all pages                 | 141, 41            | 1,631, 51                |
+    | Rotate all pages               | 179, 58            | 1,339, 60                |
+    | Reorder, Reverse               | 913, 66            | 110, 54                  |
 
-    Of the two in the worker the page keeps the copy (at most 48 ms at 50 MB, 0.25 s at 300 MB) and
-    the opening of the result (at most 43 ms and 74 ms, 0.23 s at 300 MB). In Chromium the longest
-    task is 0.2 s at 50 MB; at 2,000 pages it is 0.4 to 0.8 s, nearly all of it the browser laying
-    out the 2,000 page frames again.
+    | Operation, on the page       | 50 MB | 2,000 pages |
+    | ---------------------------- | ----- | ----------- |
+    | Split into files of 10 pages | 235   | 320         |
+    | Delete half of the pages     | 52    | 269         |
+    | Extract half of the pages    | 201   | 148         |
+    | Replace a page               | 100   | 127         |
+
+    What the page keeps of an operation in the worker is the copy of the bytes and the opening of
+    the result: at 300 MB 0.3 s and 0.2 s, and 0.8 s to open twice the pages. In Chromium the longest
+    task is 0.2 s at 50 MB; at 2,000 pages it is 0.4 to 1.1 s, nearly all of it the browser laying
+    out the 2,000 page frames again. N-up of them took 79 s there, with no task over 0.1 s.
 
   - Acceptance: `a save takes the document again of PDFium memory, and a few times its largest
 stream`, `an object is read whole wherever the text read at first ends`
@@ -251,7 +260,12 @@ undos and redos have the bytes of the same done on the page`, `an operation in t
 step, and what is asked for meanwhile waits or is refused`, `pages in the order they have are no step,
 and a protected document keeps its password`, `a document closed while the worker has its bytes gets
 nothing of them`, `an operation the worker refuses says why, and changes nothing`, `a worker that dies
-leaves the operation to the page, and the next file has one again`.
+leaves the operation to the page, and the next file has one again`, `a large file inserted into a
+small document goes to the worker`, `nup in the worker opens the bytes of the page`, `nup has five
+minutes, then ends with a message and is not begun again; a cancelled one ends at once` (both for
+    the grid split too), `an N-up short of memory in the worker says so and is not begun again; one whose
+worker dies is done on the page`; `PDF operations on a large document run in the PDFium worker`
+    (`e2e/web/pdf-page-tools.spec.ts`).
   - Acceptance of the copy that is drawn: `the PDFium mirror renders, searches and rasterizes a copy opened from
 bytes` (`tests/engine/pdfium-mirror.test.ts`); `PDF pages are drawn on the page thread
 until the worker starts, then in the worker`, `a page changed in place is drawn on the
