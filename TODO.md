@@ -133,6 +133,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] `Regions[Sum]` stays in formulas and names once the table's header row, all its data or the column is deleted, where Excel writes `#REF!`: use the reader of `table-references.ts` as `forgetSheets` does (after alpha/sheets-formulas2-1224)
     - [ ] On screen a table is too short after a delete across its end, and stays in its place when whole rows are dragged; the file is right (Univer's own range change, `moveTables` in line-moves.ts knows only blocks)
     - [ ] A header cell of a new table dragged away in the same save as an inserted or deleted line keeps its column's old name in the file (`save-actions.ts`: the second phase does not know of the move)
+    - [ ] A note edited and moved in one save loses its box and picture, and a new note in a deleted note's cell gets that note's: the save knows a note by its words, else by its cell (`boxesOf` in move-notes.ts)
     - [ ] The assistant's set_cell texts are read as en-US in other regions: decide whether they count as typed
     - [ ] First open loads the save request schema and opentype.js before they are needed (about 3 KB)
     - [ ] Touch: no glide after a swipe and no pinch zoom (spec'd, spreadsheet.md)
