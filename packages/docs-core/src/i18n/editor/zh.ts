@@ -57,7 +57,4 @@ export const zh = {
   editorCoverBadge: '徽标',
   editorCoverFacet: '切面',
   editorCoverAnnual: '年度报告',
-  editorPastedRemotePictures: '其他网站的图片已粘贴为链接。',
-  editorPastedMissingPictures:
-    '部分图片缺失：剪贴板没有把它们提供给此页面。请用键盘粘贴、逐张复制图片，或打开原始文件。',
 }

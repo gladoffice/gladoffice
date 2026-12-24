@@ -2202,7 +2202,8 @@ drafts of its own.
 
 - **Recovery copies.** An edit reports `dirty`; once input has rested the shell asks the
   editor for a background capture, in idle time, and writes it to IndexedDB
-  (`gladoffice-browser-v1`, store `autosaves`), as the editor would save it, except a layered
+  (`gladoffice-browser-v1`, store `autosaves`), as the editor would save it, except where the
+  file's own format does not hold the document (What a copy holds, below) and a layered
   picture's (image-editor.md, Recovery copies). Input rests
   after 3 s with no key pressed and no pointer held down, in the shell page and in every
   editor frame (the shell listens on each same-origin frame's window; an edit report counts
@@ -2229,6 +2230,11 @@ drafts of its own.
   took longer than a second, the tab gets no other for three times as long, at most 20 s; a crash
   can then lose the edits of that pause too. A hidden page has no such pause, and when a copy was
   being made as it was hidden, another follows if something was edited since.
+- **What a copy holds.** The whole open document. Where the file's own format cannot hold it, the
+  copy never leads to less or something else being written over the file. A Docs .txt, .md or .html
+  then has a .docx copy marked `asNew` (docs-markdown-ui.md), restored as a new document of that
+  format (shell.md, Restore). A text file whose chosen encoding lacks a character has a copy in
+  UTF-8 marked `saveAsFirst` (conversions.md, section 1): the restored tab's first Save asks where.
 - **One file in two windows.** One recovery copy per file, whichever window wrote it last.
   Only one window edits a file at a time (shell.md, Same file in several windows): a window
   that loses editing to Edit here writes its unsaved edit to the copy at once, and a read-only

@@ -136,9 +136,11 @@ Code & Text (`apps/code`):
   (coordinator decision, 2026-12-07: a file is never rewritten in another encoding unasked):
   the save fails with "Not saved: some characters do not exist in {encoding}. Choose another
   encoding under Save with encoding." (`notInEncoding`), the status line shows the same, and
-  the tab stays unsaved. A background recovery capture is declined meanwhile (retried later,
-  never shown as an error): a UTF-8 recovery copy would let a restored tab save over the file
-  in another encoding.
+  the tab stays unsaved. The recovery copy is in UTF-8 meanwhile (quality.md, Recovery copies)
+  and names both encodings in its type
+  (`text/plain;x-save-encoding=utf-8;x-chosen-encoding=windows-1252`): the restored tab keeps
+  the chosen encoding, so its Save still writes that or nothing, and its first Save asks where
+  (`saveAsFirst`), so the file is never rewritten in another encoding unasked.
 - A capture written in an encoding other than UTF-8 (a recovery copy or a saved file) names
   it in its type (`text/plain;x-save-encoding=gb18030`); a tab restored from it after a
   reload reads it in that encoding and keeps it as the save encoding, so the next Save does
@@ -191,6 +193,7 @@ Acceptance (`apps/code/tests/encoding.test.ts`):
 - `the outline goes to a heading's own line in a mixed file` (`apps/code/tests/chrome.test.ts`)
 - `an unedited file is saved byte for byte`
 - `a recovery copy keeps the chosen save encoding after a reload`
+- `text the chosen encoding cannot hold is in a UTF-8 recovery copy, which keeps the choice`
 - `a file's own charset parameter is not a save encoding the user chose`
 
 Acceptance (`apps/sheets/tests/csv-import.test.ts`, existing tests keep passing):

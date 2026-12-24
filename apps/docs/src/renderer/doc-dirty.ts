@@ -112,3 +112,7 @@ export function resetCrossDocEditState(sink: CrossDocEditStateSink): void {
   sink.setStyleUpserts({})
   sink.setDefaultFonts?.(undefined)
 }
+
+/** An edit outside the text (page, header, notes, styles…), which a text file has no place for. */
+export const settingsEdited = (s: DocDirtyState): boolean =>
+  isDocDirty({ ...s, dirtyRef: { current: false }, numberingDirty: false })

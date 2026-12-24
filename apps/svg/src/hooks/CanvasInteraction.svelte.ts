@@ -820,8 +820,6 @@ export class CanvasInteraction {
     }
     if (this.nodeEditing.onPointerUp(event)) return
     const current = this.#gesture
-    // a second pointer may have taken over a rotate: its cursor goes with it
-    if (current?.kind !== 'rotate') this.isRotating = false
     if (!current || current.pointerId !== event.pointerId) return
     // Ctrl pressed after the last move still snaps the turn (svg-editor.md, Rotate handle)
     if (current.kind === 'rotate') this.onPointerMove(event)

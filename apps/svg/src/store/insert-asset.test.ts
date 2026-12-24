@@ -83,6 +83,39 @@ describe('insert an SVG asset', () => {
     )
   })
 
+  it('two inserted assets whose kept markup has the same ids keep their own', () => {
+    const editor = editorWith()
+    const asset = (color: string) =>
+      new TextEncoder().encode(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9">' +
+          `<switch><g><linearGradient id="g"><stop stop-color="${color}"/></linearGradient>` +
+          '<rect width="9" height="9" fill="url(#g)"/></g></switch>' +
+          '<circle id="c" r="2"><animate id="one" attributeName="r" to="3" dur="1s"/>' +
+          '<animate attributeName="r" to="1" begin="one.end" dur="1s"/></circle><use href="#c"/></svg>',
+      )
+    insertAsset(editor, { name: 'Red.svg', bytes: asset('red') })
+    insertAsset(editor, { name: 'Blue.svg', bytes: asset('blue') })
+    const written = new DOMParser().parseFromString(
+      exportStaticSvg(editor.document.project),
+      'image/svg+xml',
+    )
+    const ids = Array.from(written.querySelectorAll('[id]'), (element) => element.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    const colours = Array.from(written.querySelectorAll('switch rect'), (element) => {
+      const id = /#([^)]+)/.exec(element.getAttribute('fill')!)![1]!
+      return written.getElementById(id)!.firstElementChild!.getAttribute('stop-color')
+    })
+    expect(colours).toEqual(['red', 'blue'])
+    const circles = Array.from(written.querySelectorAll('circle'))
+    for (const circle of circles)
+      expect(circle.lastElementChild!.getAttribute('begin')).toBe(
+        `${circle.firstElementChild!.id}.end`,
+      )
+    expect(Array.from(written.querySelectorAll('use'), (use) => use.getAttribute('href'))).toEqual(
+      circles.map((circle) => `#${circle.id}`),
+    )
+  })
+
   it('an asset is inserted as one centred, selected group of editable shapes', () => {
     const editor = editorWith()
     const before = editor.document.project

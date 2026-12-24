@@ -30,7 +30,7 @@ import { closeHistory } from '@tiptap/pm/history'
 import type { EditorState, SelectionBookmark, Transaction } from '@tiptap/pm/state'
 import type { Step } from '@tiptap/pm/transform'
 import { PARA_FORMAT_ATTRS } from './caret-marks'
-import { isForeignPasteHtml } from './paste-web-html'
+import { isForeignPasteHtml } from './paste-source'
 import { TRACK_IGNORE } from './revisions'
 
 export type PasteMode = 'source' | 'merge' | 'text'

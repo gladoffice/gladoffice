@@ -7,9 +7,7 @@
 import { bytesToDataUrl } from '@gladoffice/platform/base64'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { formatColor, parseColor } from '@gladoffice/ui/color'
-import { showToast } from '@gladoffice/ui/toast-bus'
-import { t } from '../i18n/locale'
-import { isForeignPasteHtml } from './paste-web-html'
+import { isForeignPasteHtml } from './paste-source'
 
 interface RtfPicture {
   /** null for a kind no page shows (a metafile) or bytes that are none */
@@ -124,13 +122,6 @@ export function withRtfPictures(html: string, rtf: string): { html: string; miss
   return missing < unread.length
     ? { html: doc.documentElement.outerHTML, missing }
     : { html, missing }
-}
-
-/** transformPastedHTML of the header and text-box editors, which take no pictures from the RTF:
- *  they say so. */
-export function namePastedMissing(html: string): string {
-  if (withRtfPictures(html, '').missing) showToast(t('editorPastedMissingPictures'), 'info')
-  return html
 }
 
 const SIDES = ['top', 'right', 'bottom', 'left'] as const

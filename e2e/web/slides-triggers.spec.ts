@@ -180,9 +180,9 @@ test('a PowerPoint quiz keeps its trigger when edited, saved and opened again', 
   await present(again.frame)
   const shown = (text: string) =>
     again.frame.locator('.artboard-tr [data-el-type]').filter({ hasText: text }).last()
-  await expect(again.frame.locator('.present-mode .page-count')).toHaveText('5 / 5')
+  await expect(again.frame.locator('.present-mode .page-count')).toHaveText('5 / 6')
   await waits(shown('12,480'))
   await shown('Show answer').click()
   await shows(shown('12,480'))
-  await expect(again.frame.locator('.present-mode .page-count')).toHaveText('5 / 5')
+  await expect(again.frame.locator('.present-mode .page-count')).toHaveText('5 / 6')
 })
