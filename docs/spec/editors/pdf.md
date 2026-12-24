@@ -206,14 +206,16 @@ field`, `apps/pdf/tests/engine/formScripts.test.ts`). A
     this. When the form has it, all its text, drop-down and list fields are drawn as such a
     reader would, once, and the saved file no longer asks for it; an incremental save writes
     that as part of its new revision, so signatures stay valid.
-    Open: an amount a format script wrote (`$1,234.50`) then shows as its bare value (`1234.5`),
-    as PDFium shows it in any such form.
+    Open: an amount or a date a format script wrote (`$1,234.50`, `24 Dec 2026`) then shows as
+    its bare value (`1234.5`, `2026-12-24`). PDFium draws every field of such a form anew when
+    the page loads, so Flatten bakes the bare value in too; in a form without the entry Flatten
+    keeps the file's own drawing. The formats would have to run without the form's scripts.
   - A typed character that no font has refuses the change with the message that names the font
     problem (the CLI and MCP name the characters); text the file already had shows `?` for it.
   - A font that cannot be downloaded refuses the change with the connection message. The field
     is not left empty.
-  - Open: a field whose `/DA` names a font the form does not define stays empty in every script,
-    Latin too, because PDFium draws no text in it.
+  - In a form without font resources PDFium draws no text in a field; its font then becomes
+    Helvetica, in the size and colour it had.
   - Acceptance (`apps/pdf/tests/engine/form-text.test.ts`): `a Japanese value shows in a text
 field` (and Polish and Cyrillic, Arabic, Hebrew, Thai, Korean), `joined letters take their
 shapes and right-to-left text runs from the right`, `long text wraps in a multi-line field,
@@ -222,7 +224,7 @@ and an automatic size fits the box`, `alignment and comb cells are those of the 
 script`, `a syllable typed as separate Korean letters shows whole`, `a field whose own font is a
 subset shows the characters outside it`, `a form that has readers draw its fields again keeps
 the text drawn here`, `a field carries its own characters only, not those of the fields before
-it`, `a character no font has is refused by name, and shows as ? when the file already
+it`, `a field whose font the form does not define shows its text in any script`, `a character no font has is refused by name, and shows as ? when the file already
 had it`, `without a connection the fill fails with a message, not with an empty field`.
 - **Acceptance:**
   - `pdf opens, annotates, edits text and saves`
@@ -528,6 +530,7 @@ element took.
 - **Acceptance:**
   - `PDF add-files model mixes kinds, skips unsupported files and keeps the order` (unit)
   - `PDF add-files model reorders, removes and validates page ranges` (unit)
+  - `Create takes the open document as it is, without writing it again` (unit)
   - `PDF add-files model adds blank pages with their size` (unit)
   - `PDF add-files model resolves insert positions` (unit)
   - `PDF add-files build keeps the list order, ranges and blank pages in a new PDF` (unit)

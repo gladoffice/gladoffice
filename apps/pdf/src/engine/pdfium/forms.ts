@@ -454,6 +454,12 @@ function drawField(doc: PdfDocument, pageIndex: number, annot: number, typed: bo
   m.EPDFAnnot_GenerateFormFieldAP(annot);
   const field = readField(doc, annot, 0);
   const { type, flags, value, options = [], fontSize } = field;
+  // PDFium draws no text object in a font that neither the field nor the form defines
+  if (value && type !== FIELD.PUSHBUTTON && !/^BT$/m.test(appearanceOf(doc, annot))) {
+    const color = field.textColor ?? { r: 0, g: 0, b: 0 };
+    setDefaultAppearance(doc, annot, DA_FONT.Helvetica, fontSize ?? 0, color);
+    m.EPDFAnnot_GenerateFormFieldAP(annot);
+  }
   const note = { pageIndex, size: fontSize ?? 0, typed };
   const render = (target: number, text: string) => {
     setValue(doc, target, text);

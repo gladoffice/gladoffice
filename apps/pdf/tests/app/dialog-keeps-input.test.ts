@@ -266,3 +266,10 @@ it('PDF Remove security dialog stays open for another try after a wrong owner pa
   submit();
   await waitFor(() => expect(close).toHaveBeenCalledOnce());
 });
+
+it('Create takes the open document as it is, without writing it again', async () => {
+  const save = vi.spyOn(documentStore.getState().doc!, 'save');
+  setup(AddFilesDialog, { mode: 'create' });
+  await waitFor(() => expect(screen.getByText('This document')).toBeInTheDocument());
+  expect(save).not.toHaveBeenCalled();
+});
