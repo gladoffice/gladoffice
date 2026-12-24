@@ -484,6 +484,24 @@ describe("the person's own", () => {
     expect([ground.id, secret.id].map((id) => byId(d, id)[0]!.hidden)).toEqual([true, true])
   })
 
+  it('a style’s texture goes behind the new page; a frame drawn round the page stays in sight', () => {
+    const page = { x: 0, y: 0, width: 1080, height: 1350 }
+    const fillImage = { src: 'data:image/png;base64,AAAA', mode: 'tile' } as const
+    // from a file of before, without a print
+    const texture = box({
+      ...page,
+      id: 'p-texture',
+      deco: 'texture',
+      fill: 'transparent',
+      fillImage,
+    })
+    const title = createText({ text: 'My title', fontSize: 90 })
+    const d = apply(own([texture, title]), bare)
+    expect([d.pages.length, byId(d, texture.id)[0]!.hidden]).toEqual([1, true])
+    const frame = box({ ...page, fill: 'transparent', stroke: '#cc0000', strokeWidth: 8 })
+    expect(byId(apply(own([frame, title]), bare), frame.id)[0]!.hidden).toBeFalsy()
+  })
+
   it('a colour and font set by hand stay, unless the colour cannot be read there', () => {
     const custom = ['color', 'fontFamily']
     const title = (color: string) =>

@@ -77,8 +77,12 @@ const print = (of: CanvasElement | Page) =>
     .toString(36)
     .padStart(7, '0')
 
-/** the id of what the app puts on a page, with a template or a style: every way in gives it */
-export const sampleId = (of: CanvasElement | Page, id = uid()): string => `${id}_${print(of)}`
+/**
+ * the id of what the app puts on a page, with a template or a style: every way in gives it.
+ * `name`: what is made again each time, such as a page's texture, has the same id each time
+ */
+export const sampleId = (of: CanvasElement | Page, name?: string): string =>
+  `${name ? fnv1a(name).toString(36).padStart(10, '0') : uid()}_${print(of)}`
 
 /** as it came with its template; of a page, its notes. Any id not made here is the person's */
 export const isSample = (of: CanvasElement | Page): boolean =>

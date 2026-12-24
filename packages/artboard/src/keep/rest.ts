@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // What has no slot (docs/spec/template-semantics.md, Nothing is lost): content no slot took and
 // the user's drawings, on the page where all of it has room, else on one page after it.
-import type { CanvasElement, Page } from '../types'
+import type { CanvasElement, Page, ShapeElement } from '../types'
 import { contrastRatio, firstColour } from '../utils/color'
 import { clamp, elementAabb, rectsIntersect, unionRects, type Rect } from '../utils/geometry'
 import { placedElements } from '../utils/placed'
@@ -12,10 +12,10 @@ import { textLayout, type LineMeasurer } from './fit'
 type Size = { width: number; height: number }
 type Ground = Pick<Page, 'background' | 'elements'>
 
-/** a shape over the whole page */
-export const isGround = (el: CanvasElement, page: Size): boolean =>
+/** a shape or a style's texture over the whole page */
+export const isGround = (el: CanvasElement, page: Size): el is ShapeElement =>
   el.type === 'shape' &&
-  !el.fillImage &&
+  (el.deco === 'texture' || !el.fillImage) &&
   !el.hidden &&
   el.width >= page.width * 0.85 &&
   el.height >= page.height * 0.85
@@ -80,7 +80,9 @@ export function addRest(
   m: LineMeasurer,
 ): (Ground & Pick<Page, 'height'>) | null {
   const area = { width: size.width, height: page.height ?? size.height }
-  for (const el of things.flat()) if (isGround(el, area)) el.hidden = true
+  // the old background, not a frame drawn round the page
+  for (const el of things.flat())
+    if (isGround(el, area) && (el.fill !== 'transparent' || el.fillImage)) el.hidden = true
   page.elements.unshift(...things.flat().filter((el) => el.hidden))
   const parts = things.map((p) => p.filter((el) => !el.hidden)).filter((p) => p.length)
   if (!parts.length && !content.length) return null
@@ -115,9 +117,7 @@ export function addRest(
   }
 
   const taken = placedElements(page.elements).flatMap(({ el, x, y }) =>
-    el.type === 'group' || el.hidden || isGround(el, area) || el.deco === 'texture'
-      ? []
-      : [elementAabb({ ...el, x, y })],
+    el.type === 'group' || el.hidden || isGround(el, area) ? [] : [elementAabb({ ...el, x, y })],
   )
   // a page laid out automatically has no free place: its elements flow
   const here = stay && !page.autoLayout && settle(area, taken, 1, true)
@@ -126,9 +126,10 @@ export function addRest(
     ink(page, here)
     return null
   }
-  const ground = page.elements.filter((el) => isGround(el, area) && el.opacity === 1).at(-1)
-  const solid = ground?.type === 'shape' && /^#[0-9a-f]{6}$/i.test(firstColour(ground.fill))
-  const rest: Ground = { background: solid ? ground.fill : page.background, elements: [] }
+  const solid = page.elements
+    .filter((el) => isGround(el, area))
+    .filter((el) => el.opacity === 1 && /^#[0-9a-f]{6}$/i.test(firstColour(el.fill)))
+  const rest: Ground = { background: solid.at(-1)?.fill ?? page.background, elements: [] }
   const grows = page.height !== undefined
   // the content gives way first: things that shrank at each new template would vanish
   for (let k = 1; !rest.elements.length && k > 0.01; k *= 0.9) {

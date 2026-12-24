@@ -2050,7 +2050,8 @@ English fails and is never cached, so a later try loads French`
 - **Samples** (2026-12-24): what is the template's and what is the user's is written down
   when a template comes in, never guessed later. Every way in (New from template, "Use this
   template", "Replace the …" and "Add as new pages", Add this page, a kept page's own design,
-  the agent's and the CLI's calls) gives each element and page the id
+  the agent's and the CLI's calls), and what a style adds to a page (a texture, the ornaments
+  of Start blank), gives each element and page the id
   `<10 random characters>_<7 characters>` (`sampleId`, `packages/artboard/src/utils/sample.ts`).
   The last seven are a print of the element: of every field it has, in one order, but the look
   and place that a template, another page size, a style or the editor's drawing writes itself
@@ -2191,8 +2192,8 @@ on the page, the template keeps none`). Before (2026-11-05) an imported deck's f
     equations, sounds, fields, and groups with a turn, an opacity or an animation of their own
     or with nothing in them that has a role. Whole, with their look and animation, and with the
     words and pictures without a role that lie on them, in the same arrangement. A hidden element
-    stays hidden on the page. A shape over the whole page (the old background) is hidden:
-    the template's shows.
+    stays hidden on the page. A filled shape or a texture over the whole page (the old
+    background) is hidden: the template's shows. A frame drawn round the page is not.
   - **Content with no slot** is a text in the style of the template page's first body text
     (else its first text), or the picture, table, chart, video or collection as it was. A
     collection takes a slot only when every part of its cards finds a place in the new cards.
