@@ -9,6 +9,7 @@ import { withTextPage } from './text';
 import { renderPage } from './render';
 import { createImageObject, createRectObject, generateContent, insertObject } from './objects';
 import { visibleBox } from './pages';
+import { readPageImages } from './page-images';
 
 export const FPDF_ANNOT_REDACT = 28;
 
@@ -163,6 +164,13 @@ function intersects(a: Rect, b: Rect): boolean {
     Math.max(a.bottom, a.top) > Math.min(b.bottom, b.top)
   );
 }
+
+const grown = (r: Rect, by: number): Rect => ({
+  left: r.left - by,
+  bottom: r.bottom - by,
+  right: r.right + by,
+  top: r.top + by,
+});
 
 function redactionRegions(doc: PdfDocument, pageIndex: number): Rect[][] {
   const m = doc.m;
@@ -386,19 +394,26 @@ function removeSensitiveAnnotations(
 }
 
 /**
- * `doc` as every `applyRedactions` needs it, opened again if a marked page draws a form:
- * PDFium would take from other pages what they share with it (own-resources.ts).
+ * `doc` as every `applyRedactions` needs it, opened again if a marked page draws a form or a mark
+ * lies on a picture: PDFium would change what other pages share with it (own-resources.ts).
  */
 export async function withOwnResources(doc: PdfDocument, password?: string): Promise<PdfDocument> {
   const m = doc.m;
-  const pages = [...new Set(listRedactions(doc).map(({ pageIndex }) => pageIndex))].filter((p) =>
-    Array.from({ length: m.FPDFPage_CountObjects(doc.page(p)) }, (_, i) =>
-      m.FPDFPageObj_GetType(m.FPDFPage_GetObject(doc.page(p), i)),
-    ).includes(FORM),
-  );
-  if (!pages.length) return doc;
-  const numbers = pages.map((p) => m.EPDFDoc_GetPageObjectNumberByIndex(doc.handle, p));
-  return doc.withOwnResources(numbers, password);
+  const pages = new Map<number, Set<string>>();
+  for (const p of new Set(listRedactions(doc).map(({ pageIndex }) => pageIndex))) {
+    const page = doc.page(p);
+    const marks = redactionRegions(doc, p).flat();
+    const sizes = new Set<string>();
+    for (const { rect, pixels } of readPageImages(doc, p))
+      // a point more, for PDFium's rounding to whole pixels
+      if (pixels && marks.some((mark) => intersects(grown(mark, 1), rect)))
+        sizes.add(`${pixels.width} ${pixels.height}`);
+    let form = false;
+    for (let i = m.FPDFPage_CountObjects(page) - 1; i >= 0 && !form; i--)
+      form = m.FPDFPageObj_GetType(m.FPDFPage_GetObject(page, i)) === FORM;
+    if (form || sizes.size) pages.set(m.EPDFDoc_GetPageObjectNumberByIndex(doc.handle, p), sizes);
+  }
+  return pages.size ? doc.withOwnResources(pages, password) : doc;
 }
 
 /** Apply every pending redaction. Returns the number of pages touched. */

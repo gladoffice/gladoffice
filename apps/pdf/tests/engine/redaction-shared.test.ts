@@ -1,12 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // A redaction changes nothing on a page without a mark, whatever the pages share
 // (docs/spec/editors/pdf.md, What redaction and Remove metadata take out).
+import { readFileSync } from 'node:fs';
+import { unzlibSync } from 'fflate';
 import { expect, it } from 'vitest';
 import './helpers/pdfium';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { applyRedactions, markAreaRedaction, withOwnResources } from '@/engine/pdfium/redact';
 import { renderPage } from '@/engine/pdfium/render';
 import { encryptDocument } from '@/engine/pdfium/security';
+import { get, readCanonicalPdf, rewriteCanonicalPdf, set } from '@/engine/pdfdoc/compact';
+import { mover } from '@/engine/pdfdoc/stringSecurity';
+import { fromLatin1, toLatin1 } from '@/engine/text/pdfdoc/bytes';
 import { buildClassicPdf, streamBody } from './text/pdfFixtures';
 
 const TABLES: Record<string, string> = {
@@ -25,9 +30,10 @@ const DRAWING = [
   'q /G1 gs 0 0 1 rg 180 20 60 60 re f Q /OC /M1 BDC 0 1 0 rg 20 90 40 40 re f EMC',
   'q /C1 cs 1 sc 100 90 40 40 re f Q',
 ].join(' ');
+const PIXELS = 'abcdefghABCDEFGH'.repeat(4);
 const picture = streamBody(
   '/Type /XObject /Subtype /Image /Width 8 /Height 8 /ColorSpace /DeviceGray /BitsPerComponent 8',
-  'abcdefghABCDEFGH'.repeat(4),
+  PIXELS,
 );
 
 /** Two pages with one drawing; `shared` is what they have as one object, form 12 names its resources by `form`. */
@@ -91,34 +97,124 @@ function twoPages(shared: string, form: string): Uint8Array {
 const pixels = (doc: PdfDocument, page: number) =>
   Buffer.from(renderPage(doc, page, { scale: 1 }).data).toString('latin1');
 
-const TEXT = { left: 15, bottom: 145, right: 60, top: 165 };
+/** How many streams still hold every pixel of the picture. */
+function unredacted(doc: PdfDocument): number {
+  const pdf = readCanonicalPdf(doc.saveWithoutSecurity());
+  return pdf.numbers.filter((num) => {
+    const { value, stream } = pdf.object(num);
+    if (!stream) return false;
+    const data = get(value, 'Filter') ? unzlibSync(stream) : stream;
+    return toLatin1(data).includes(PIXELS);
+  }).length;
+}
+
+const PICTURE = { left: 210, bottom: 210, right: 230, top: 230 };
+const NESTED = { left: 210, bottom: 150, right: 220, top: 160 };
 
 it.each([
-  ...[...Object.keys(TABLES), 'inherited', 'Contents', 'Contents array', 'Annots'].map((shared) => [
-    shared,
-    '',
-  ]),
-  ['ColorSpace', 'owner'],
-] as const)(
-  'a redaction changes nothing on another page: shared %s%s',
-  async (shared, password) => {
-    for (const form of ['', '/Resources 31 0 R'])
-      for (const mark of [TEXT, { left: 0, bottom: 0, right: 100, top: 300 }]) {
-        let doc = await PdfDocument.open(twoPages(shared, form));
-        const before = pixels(doc, 1);
-        if (password) encryptDocument(doc, { userPassword: 'user', ownerPassword: password });
-        markAreaRedaction(doc, 0, mark);
-        const marked = doc.save();
-        doc.dispose();
-        doc = await withOwnResources(await PdfDocument.open(marked, password), password);
-        const first = pixels(doc, 0);
-        expect(applyRedactions(doc)).toBe(1);
-        const saved = doc.save();
-        doc.dispose();
-        doc = await PdfDocument.open(saved, password);
-        expect(pixels(doc, 1) === before).toBe(true);
-        expect(pixels(doc, 0) === first).toBe(false);
-        doc.dispose();
-      }
+  ['', PICTURE, ''],
+  [' in a form', NESTED, ''],
+  [' of a protected PDF', PICTURE, 'owner'],
+  [' in a form of a protected PDF', NESTED, 'owner'],
+])(
+  'a redaction blanks a picture that pages share only on the marked page%s',
+  async (_kind, mark, password) => {
+    let doc = await PdfDocument.open(twoPages('XObject', ''));
+    const whole = pixels(doc, 1);
+    if (password) encryptDocument(doc, { userPassword: 'user', ownerPassword: password });
+    let bytes = doc.save();
+    doc.dispose();
+    const redact = async (page: number) => {
+      doc = await PdfDocument.open(bytes, password);
+      markAreaRedaction(doc, page, mark);
+      doc = await withOwnResources(doc, password);
+      applyRedactions(doc);
+      bytes = doc.save();
+      doc.dispose();
+      doc = await PdfDocument.open(bytes, password);
+      const looks = [pixels(doc, 0), pixels(doc, 1)];
+      const originals = unredacted(doc);
+      doc.dispose();
+      return { looks, originals };
+    };
+    const first = await redact(0);
+    expect(first.looks[0] === whole).toBe(false);
+    expect(first.looks[1] === whole).toBe(true);
+    expect(first.originals).toBe(1);
+    // and the original goes with the last page that used it
+    const second = await redact(1);
+    expect(second.looks[0] === first.looks[0]).toBe(true);
+    expect(second.looks[1] === first.looks[0]).toBe(true);
+    expect(second.originals).toBe(0);
   },
 );
+
+it.each(['RC4-40', 'RC4-128', 'AES-128', 'AES-256-R5', 'AES-256'])(
+  'a copied picture stays readable in a PDF protected with %s',
+  async (algorithm) => {
+    const locked = readFileSync(`tests/fixtures/encryption/${algorithm}.pdf`);
+    let doc = await PdfDocument.open(new Uint8Array(locked), 'open');
+    const bytes = rewriteCanonicalPdf(doc.save(), {
+      mutate: (pdf) => {
+        const ref = pdf.add({ kind: 'dict', pairs: [] });
+        const copy = pdf.object(ref.num);
+        copy.stream = mover(pdf, ['open']).stream(fromLatin1(PIXELS), ref.num);
+        set(copy.value, 'Length', { kind: 'atom', raw: String(copy.stream.length) });
+        const root = get(pdf.trailer, 'Root')!;
+        if (root.kind === 'ref') set(pdf.object(root.num).value, 'Copy', ref);
+      },
+    });
+    doc.dispose();
+    doc = await PdfDocument.open(bytes, 'open');
+    expect(unredacted(doc)).toBe(1);
+    doc.dispose();
+  },
+);
+
+it('two marked pages each lose only what lies under their own mark of a shared picture', async () => {
+  let doc = await PdfDocument.open(twoPages('XObject', ''));
+  markAreaRedaction(doc, 0, PICTURE);
+  markAreaRedaction(doc, 1, { ...PICTURE, left: 240, right: 250 });
+  doc = await withOwnResources(doc);
+  applyRedactions(doc);
+  const bytes = doc.save();
+  doc.dispose();
+  doc = await PdfDocument.open(bytes);
+  expect(unredacted(doc)).toBe(0);
+  const at = (page: number, x: number) => {
+    const { data, width } = renderPage(doc, page, { scale: 1 });
+    return data[((300 - 220) * width + x) * 4];
+  };
+  expect([at(0, 220), at(1, 245)]).toEqual([0, 0]);
+  expect(at(0, 245)).toBeGreaterThan(50);
+  expect(at(1, 220)).toBeGreaterThan(50);
+  doc.dispose();
+});
+
+const TEXT = { left: 15, bottom: 145, right: 60, top: 165 };
+
+it.each<[string, string]>([
+  ...[...Object.keys(TABLES), 'inherited', 'Contents', 'Contents array', 'Annots'].map(
+    (shared): [string, string] => [shared, ''],
+  ),
+  ['ColorSpace', 'owner'],
+])('a redaction changes nothing on another page: shared %s%s', async (shared, password) => {
+  for (const form of ['', '/Resources 31 0 R'])
+    for (const mark of [TEXT, { left: 0, bottom: 0, right: 100, top: 300 }]) {
+      let doc = await PdfDocument.open(twoPages(shared, form));
+      const before = pixels(doc, 1);
+      if (password) encryptDocument(doc, { userPassword: 'user', ownerPassword: password });
+      markAreaRedaction(doc, 0, mark);
+      const marked = doc.save();
+      doc.dispose();
+      doc = await withOwnResources(await PdfDocument.open(marked, password), password);
+      const first = pixels(doc, 0);
+      expect(applyRedactions(doc)).toBe(1);
+      const saved = doc.save();
+      doc.dispose();
+      doc = await PdfDocument.open(saved, password);
+      expect(pixels(doc, 1) === before).toBe(true);
+      expect(pixels(doc, 0) === first).toBe(false);
+      doc.dispose();
+    }
+});

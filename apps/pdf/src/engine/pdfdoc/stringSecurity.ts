@@ -7,7 +7,7 @@
 import forge from 'node-forge';
 import { get, type CanonicalPdf, type Value } from './compact';
 import { PdfError } from '../errors';
-import { fromLatin1 } from '../text/pdfdoc/bytes';
+import { fromLatin1, toLatin1 } from '../text/pdfdoc/bytes';
 
 const padding = forge.util.hexToBytes(
   '28bf4e5e4e758a4164004e56fffa01082e2e00b6d0683e802f0ca9fe6453697a',
@@ -130,17 +130,20 @@ export function stringEncryptor(
   pdf: CanonicalPdf,
   passwords: readonly string[],
 ): (text: string, num: number, gen: number) => Value {
-  const encrypt = encryptor(pdf, passwords);
+  const encrypt = encryptor(pdf, passwords, 'StrF');
   return (text, num, gen) => hexString(encrypt(utf16(text), num, gen));
 }
 
-/** A value of the unprotected PDF, for object `num` of `pdf` to hold: its strings encrypted. */
-export function valueMover(
-  pdf: CanonicalPdf,
-  passwords: readonly string[],
-): (value: Value, num: number) => Value {
-  if (!get(pdf.trailer, 'Encrypt')) return (value) => value;
-  const encrypt = encryptor(pdf, passwords);
+/** Parts of the unprotected PDF, encrypted for object `num` of the protected one to hold. */
+export interface Mover {
+  value(value: Value, num: number): Value;
+  stream(bytes: Uint8Array, num: number): Uint8Array;
+}
+
+export function mover(pdf: CanonicalPdf, passwords: readonly string[]): Mover {
+  if (!get(pdf.trailer, 'Encrypt')) return { value: (value) => value, stream: (bytes) => bytes };
+  const encrypt = encryptor(pdf, passwords, 'StrF');
+  const encryptStream = encryptor(pdf, passwords, 'StmF');
   const move = (value: Value, num: number): Value => {
     if (value.kind === 'array')
       return { kind: 'array', items: value.items.map((item) => move(item, num)) };
@@ -151,13 +154,17 @@ export function valueMover(
       };
     return isText(value) ? hexString(encrypt(stringBytes(value), num, pdf.object(num).gen)) : value;
   };
-  return move;
+  return {
+    value: move,
+    stream: (bytes, num) => fromLatin1(encryptStream(toLatin1(bytes), num, pdf.object(num).gen)),
+  };
 }
 
-/** Encrypts the bytes of a string for the object that holds it. */
+/** Encrypts the bytes of a string or stream for the object that holds it. */
 function encryptor(
   pdf: CanonicalPdf,
   passwords: readonly string[],
+  filterOf: 'StrF' | 'StmF',
 ): (bytes: string, num: number, gen: number) => string {
   const reference = get(pdf.trailer, 'Encrypt');
   const identity = (bytes: string) => bytes;
@@ -172,7 +179,7 @@ function encryptor(
   if (![2, 3, 4, 5, 6].includes(revision)) return fail();
   let method = 'V2';
   if (Number(atom('V')) >= 4) {
-    const filter = atom('StrF', '/Identity').slice(1);
+    const filter = atom(filterOf, '/Identity').slice(1);
     if (filter === 'Identity') return identity;
     const cf = get(enc, 'CF');
     const named = cf && get(cf, filter);
