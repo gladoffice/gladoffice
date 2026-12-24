@@ -2,6 +2,7 @@
 /// A chart's series renamed, repointed, added or removed (docs/spec/sheets-agent.md, Chart
 /// series): the editor's Select Data dialog, its assistant's editChart.seriesData and the
 /// CLI build their chart edit here, from the chart's series and a range reader.
+import { cutText } from '@gladoffice/platform/cut-text'
 import {
   columnLabel,
   parseRange,
@@ -73,7 +74,7 @@ const numbers = (vector: readonly ChartGridValue[]) =>
     return Number.isFinite(numeric) ? numeric : 0
   })
 const labels = (vector: readonly ChartGridValue[]) =>
-  vector.map((value) => String(value ?? '').slice(0, 255))
+  vector.map((value) => cutText(String(value ?? ''), 255))
 
 /// The full new series set (Select Data): every kept series carries its data, refs and colour.
 export async function buildSeriesSet(
@@ -105,7 +106,7 @@ export async function buildSeriesSet(
       categoriesRef = got.ref
     }
     entries.push({
-      name: name.slice(0, 255),
+      name: cutText(name, 255),
       values,
       ...(categories === undefined ? {} : { categories }),
       ...(valuesRef === undefined ? {} : { valuesRef }),

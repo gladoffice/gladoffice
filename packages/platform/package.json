@@ -44,6 +44,7 @@
     "./canonical-json": "./src/canonical-json.ts",
     "./json-lines": "./src/json-lines.ts",
     "./escape": "./src/escape.ts",
+    "./cut-text": "./src/cut-text.ts",
     "./css-loads": "./src/css-loads.ts",
     "./font-loads": "./src/font-loads.ts",
     "./file-stem": "./src/file-stem.ts",

@@ -318,7 +318,7 @@ export function importMidi(bytes: Uint8Array, options: ImportOptions = {}): Impo
       })
     return {
       id,
-      name: name.slice(0, 80),
+      name: cut(name, 80),
       kind: 'notes',
       instrument: { preset, params: defaultParams(preset) },
       mix: defaultMix(),

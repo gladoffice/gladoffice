@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Calendar and contacts viewer (docs/spec/viewers.md, Calendar and contacts).
-import { unzipSync } from 'fflate'
+import { strFromU8, unzipSync } from 'fflate'
 import type { Platform } from '@gladoffice/platform'
 import { expect, test, vi } from 'vitest'
 import { mountEditor } from '../src/index'
@@ -397,6 +397,9 @@ test('contacts save as an XLSX that opens with the same rows', () => {
   const rows = contactRows(contacts, en)
   expect(rows).toHaveLength(3)
   expect(readXlsx(writeXlsx(rows, 'Contacts'))).toEqual(rows)
+  // a sheet name cut at Excel's 31 characters never ends in half an emoji
+  const parts = unzipSync(writeXlsx(rows, `${'a'.repeat(30)}🎂`))
+  expect(strFromU8(parts['xl/workbook.xml']!)).toContain(`name="${'a'.repeat(30)}"`)
 })
 
 test('XLSX holds 200,000 rows, past the argument limit of a spread', () => {

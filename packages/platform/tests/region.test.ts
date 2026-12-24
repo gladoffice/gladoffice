@@ -10,6 +10,7 @@ import {
   PAPER_SIZES,
   regionCodes,
 } from '../src/region-settings'
+import { cutText } from '../src/cut-text'
 
 let stored: Map<string, string>
 const browser = (languages: string[], uiLang = 'en') => {
@@ -26,6 +27,14 @@ beforeEach(() => {
   })
 })
 afterEach(() => vi.unstubAllGlobals())
+
+it('a cut text never ends in half an emoji', () => {
+  expect([cutText('ab🙂', 3), cutText('ab🙂', 4), cutText('ab🙂c', 4)]).toEqual([
+    'ab',
+    'ab🙂',
+    'ab🙂',
+  ])
+})
 
 it("the region follows the system, then the browser's languages, then the interface language", () => {
   browser(['en', 'de-DE', 'fr-FR'])
