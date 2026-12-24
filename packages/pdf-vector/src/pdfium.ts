@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { PdfiumModule } from '@gladoffice/pdf2docx'
+import type { Matrix } from './matrix'
 
 /**
  * The PDFium calls the vector reader needs beyond pdf2docx's surface (fpdf_edit.h,
@@ -29,6 +30,8 @@ export interface VectorPdfium extends PdfiumModule {
   _FPDFGlyphPath_CountGlyphSegments(path: number): number
   _FPDFGlyphPath_GetGlyphPathSegment(path: number, index: number): number
   _FPDFPageObj_SetMatrix(obj: number, matrix: number): number
+  /** moves the object's clip paths by a matrix of six doubles, given one by one */
+  _FPDFPageObj_TransformClipPath(obj: number, ...matrix: Matrix): void
   /** 1 when the font does not say which character a glyph is */
   _FPDFText_HasUnicodeMapError(textPage: number, index: number): number
   _FPDF_SaveAsCopy(doc: number, writer: number, flags: number): number

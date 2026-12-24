@@ -607,7 +607,9 @@ class PageWriter {
 
   /**
    * The picture at its own pixel size, its masks applied: PDFium renders it through its
-   * matrix, so the matrix is set to the plain pixel size for the render and put back.
+   * matrix, so the matrix is set to the plain pixel size for the render and put back. PDFium
+   * cuts a soft-masked picture by its clip, which it scales as the picture's bounds change, but
+   * does not turn: so the clip is first turned with the picture, within the old bounds.
    */
   private pictureRgba(obj: number): { rgba: Uint8Array; width: number; height: number } | null {
     const { m, f6 } = this
@@ -618,8 +620,12 @@ class PageWriter {
     const shrink = Math.min(1, Math.sqrt(PICTURE_PIXELS_MAX / (width * height)))
     width = Math.max(1, Math.round(width * shrink))
     height = Math.max(1, Math.round(height * shrink))
-    if (!m._FPDFPageObj_GetMatrix(obj, f6)) return null
-    const saved = Array.from(m.HEAPF32.subarray(f6 >> 2, (f6 >> 2) + 6))
+    if (!m._FPDFPageObj_GetBounds(obj, f6, f6 + 4, f6 + 8, f6 + 12)) return null
+    const [left, bottom, right, top] = m.HEAPF32.slice(f6 >> 2, (f6 >> 2) + 4)
+    const bounds: Matrix = [right! - left!, 0, 0, top! - bottom!, left!, bottom!]
+    const saved = this.matrixOf(obj)
+    const [turn, turnBack] = [invert(saved), invert(bounds)]
+    if (turn) m._FPDFPageObj_TransformClipPath(obj, ...compose(bounds, turn))
     m.HEAPF32.set([width, 0, 0, height, 0, 0], f6 >> 2)
     m._FPDFPageObj_SetMatrix(obj, f6)
     try {
@@ -633,6 +639,7 @@ class PageWriter {
     } finally {
       m.HEAPF32.set(saved, f6 >> 2)
       m._FPDFPageObj_SetMatrix(obj, f6)
+      if (turnBack) m._FPDFPageObj_TransformClipPath(obj, ...compose(saved, turnBack))
     }
   }
 }

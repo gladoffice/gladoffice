@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/svg-editor.md, Import of .ai and PDF: every painting operator is drawn right or
 // leaves a note.
+import { inflateSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 import type { PDFDocument, PDFPage } from 'pdf-lib'
 import { pdfToSvg, type PdfToSvgOptions, type SvgPage } from '../src'
@@ -269,6 +270,32 @@ describe('text', () => {
     const after = await draw('q BT /F1 60 Tf 7 Tr (HI) Tj ET Q 0 0 9 9 re f')
     expect(after.warnings).toEqual([])
   })
+})
+
+it('a soft-masked picture under a slanted clip keeps its pixels', async () => {
+  const picture = ({ doc, put }: Kit) => {
+    const image = { Type: 'XObject', Subtype: 'Image', Width: 40, Height: 10, BitsPerComponent: 8 }
+    const grey = new Uint8Array(400).fill(255)
+    const mask = doc.context.register(
+      doc.context.stream(grey, { ...image, ColorSpace: 'DeviceGray' } as never),
+    )
+    const dict = { ...image, ColorSpace: 'DeviceGray', SMask: mask }
+    put('XObject', 'Im', doc.context.register(doc.context.stream(grey, dict as never)))
+  }
+  const alphas = async (clip: string) => {
+    const page = await draw(`q ${clip} W n 60 60 -15 15 60 10 cm /Im Do Q`, picture)
+    const png = Buffer.from(/base64,([^"]+)/.exec(page.svg)![1]!, 'base64')
+    const at = png.indexOf('IDAT')
+    const rows = inflateSync(png.subarray(at + 4, at + 4 + png.readUInt32BE(at - 4)))
+    // a filter byte, then 40 pixels
+    return Array.from({ length: 400 }, (_, i) => rows[Math.floor(i / 40) * 161 + 4 + (i % 40) * 4]!)
+  }
+  // the picture's own outline, a little wider
+  const whole = await alphas('60 8 m 122 70 l 105 87 l 43 25 l h')
+  expect(whole.filter((alpha) => alpha < 250)).toHaveLength(0)
+  // its lower left half
+  const half = await alphas('60 8 m 90 38 l 73 55 l 43 25 l h')
+  expect([half[5 * 40 + 5], half[5 * 40 + 35]]).toEqual([255, 0])
 })
 
 describe('gradients', () => {
