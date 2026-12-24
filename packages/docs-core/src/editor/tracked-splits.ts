@@ -28,7 +28,7 @@ const isParagraph = (node: PmNode | null | undefined): node is PmNode =>
   !!node && PARAGRAPH_NODE_TYPES.has(node.type.name)
 
 /** what a deletion from inside one paragraph into another beside it took */
-function joinedSlice({ step, docBefore }: TrackedStep): Slice | null {
+export function joinedSlice({ step, docBefore }: TrackedStep): Slice | null {
   if (!(step instanceof ReplaceStep) || step.from === step.to) return null
   const slice = docBefore.slice(step.from, step.to)
   const { content, openStart, openEnd } = slice
@@ -62,9 +62,11 @@ export function splitsAndJoins(steps: TrackedStep[], mapping: Mapping, doc: PmNo
     const { content, openStart, openEnd } = step.slice
     if (openStart !== 1 || openEnd !== 1 || content.childCount < 2) return
     if (!isParagraph($from.parent) || !isParagraph($to.parent)) return
-    // the old text all on one side: the other side is a new paragraph
+    // the old text all on one side: the other side is a new paragraph; one after a section
+    // break would hold the break, which Reject must not take out
     const before = $from.parentOffset === 0
-    const after = !before && $to.parentOffset === $to.parent.content.size
+    const after =
+      !before && !$to.parent.attrs.sectionBreak && $to.parentOffset === $to.parent.content.size
     if (before) originalAfter.set($first.before(1), $last.before(1))
     kept.set($first.before(1), !before)
     doc.nodesBetween($first.after(1), $last.before(1), (_node, pos) => {

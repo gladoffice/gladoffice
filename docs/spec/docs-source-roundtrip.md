@@ -371,6 +371,19 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
     `moved stays`, `comment stays`, `content control stays`, `link stays`,
     `a comment on it is found, answered, extended and deleted`, `Accept and Reject act on it`
   - `packages/cli/tests/docx-atom-wrappers.test.ts`: `a tracked change and a content control stay, and acceptChanges and rejectChanges act on the equation`
+- **Section breaks stay.** Word keeps a section's end (`w:sectPr`) in the mark of its last
+  paragraph. When that paragraph holds text, the break stays whatever becomes of the paragraph
+  but its deletion as a whole: rebuilt properties (a style, a bullet, a list level) take the
+  break over, with a page setup changed in the same session; Enter leaves it on the last half;
+  joined to the paragraph before, the joined paragraph ends the section.
+  (`apps/docs/tests/section-break-edits.test.ts`, `section-layout-edited-block-save.test.ts`)
+  - `stays when the paragraph becomes a heading, a list item or plain text again`
+  - `goes with the last half of a split`
+  - `stays when the paragraph is joined to the one before`
+  - `is back in its own paragraph when the join is undone`
+  - `goes with the whole paragraph when that is deleted`
+  - `outlives Reject All of what was tracked around it`
+  - `reaches a paragraph restyled in the same session`
 - **Fields and comment ranges stay** (owner decision, 2026-12-08; the round trip found them
   lost, so the field guard refused the save). A field in a table cell or text box that the
   editor does not model (MERGEFIELD, SEQ, a formula, IF with the fields nested in its code,
