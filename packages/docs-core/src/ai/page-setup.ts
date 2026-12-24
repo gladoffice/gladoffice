@@ -4,6 +4,7 @@ import {
   applyPageNumType,
   applySectionSettings,
   applyTitlePg,
+  lineUnitTwips,
   type SectionInfo,
   type SectionSettings,
 } from '@gladoffice/docx-engine'
@@ -45,6 +46,8 @@ export interface AiSectionState {
   startType: SectionStartType
   pageNumberStart?: number
   pageNumberFormat?: string
+  /** twips of one line for w:beforeLines when the section has a line grid (else 240) */
+  lineUnit?: number
 }
 
 /** What a set_page_setup call resolved to for one section; only present fields change. */
@@ -147,6 +150,7 @@ export function describeSection(
     startType: info.startType,
     ...(info.pageNumberStart !== undefined ? { pageNumberStart: info.pageNumberStart } : {}),
     ...(info.pageNumberFmt !== undefined ? { pageNumberFormat: info.pageNumberFmt } : {}),
+    ...(lineUnitTwips(s.docGrid) !== 240 ? { lineUnit: lineUnitTwips(s.docGrid) } : {}),
   }
 }
 
@@ -259,7 +263,12 @@ export const PAGE_SETUP_TOOL: AgentToolDef = {
         type: 'object',
         description: 'text columns of the section',
         properties: {
-          count: { type: 'integer', minimum: 1, maximum: 12, description: 'number of columns, 1-12' },
+          count: {
+            type: 'integer',
+            minimum: 1,
+            maximum: 12,
+            description: 'number of columns, 1-12',
+          },
           spacing: {
             type: ['string', 'number'],
             description: `gap between columns, ${LENGTH_HINT}`,

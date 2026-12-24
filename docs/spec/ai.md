@@ -2210,7 +2210,7 @@ command-line mistakes`, `packages/cli/tests/errors.test.ts`).
 - **Files open in the app.** A write to a file a running GladOffice tab has open is
   refused with `file_open_in_app` ([agent-connector.md](agent-connector.md#open-files)).
 - **Spreadsheet caches (Codex review 9, 2026-12-05).** `sheet apply`, `create` and
-  `convert` to .xlsx never write an engine-computed value into a cell's `<v>`: a batch
+  `convert` to .xlsx leave no stale value in a cell's `<v>`: a batch
   that changes anything formulas may read leaves every formula cell of the workbook
   without its cached value and sets fullCalcOnLoad, through the same gateway function
   as the editor's save (docs/spec/editors/spreadsheet.md, Formula results in the saved
@@ -2218,7 +2218,9 @@ command-line mistakes`, `packages/cli/tests/errors.test.ts`).
   `cached_values` is true only when every stored value was kept. The engine still
   evaluates the formulas the batch wrote, to report them (`uncached`, `unparsed`,
   `formula_error`), and `sheet read` still computes results for display; neither is
-  written into the file. A workbook calculated by hand (`calcMode="manual"`) gets a
+  written into the file. Only a brand-new workbook (`create`, or a conversion from another
+  format) stores the engine's values, counted in `engine_values` (spreadsheet.md, A
+  brand-new CLI workbook gets the engine's values). A workbook calculated by hand (`calcMode="manual"`) gets a
   `manual_calculation` note.
   `sheet check` reads stored results, and has the engine compute formulas the file
   stores none for, reading only those cells (runs of adjacent cells in a row, never the

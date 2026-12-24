@@ -420,6 +420,8 @@ export default {
   fontNoticeSameWidths: '{family} → {face} (mêmes largeurs de caractères)',
   fontNoticeOtherLook: '{family} → {face} (aspect différent)',
   fontNoticeSimilarFont: 'une police similaire',
+  fontsReplacedAsk: 'Ces polices ne sont pas disponibles ici et seront remplacées : {fonts}',
+  fontsReplacedContinue: 'Continuer',
   editorChoiceLabel: 'Éditeur de ce fichier',
   openWithEditor: 'Ouvrir avec {editor}',
   markdownAsSource: 'Modification de la source Markdown.',
@@ -485,6 +487,8 @@ export default {
   errorFileInUse: 'Un autre programme utilise ce fichier. Réessayez.',
   errorFolderMissing:
     'Le lecteur ou le dossier du fichier est introuvable. Connectez-le et réessayez, ou enregistrez un document ouvert ailleurs avec Enregistrer sous.',
+  replaceFolderConfirm: '{name} existe déjà dans ce dossier. Le remplacer ?',
+  replaceFolder: 'Remplacer',
   errorNotAPackage: '« {name} » n’est pas un dossier de document GladOffice.',
   starFile: 'Marquer « {name} » d’une étoile',
   unstarFile: 'Retirer l’étoile de « {name} »',

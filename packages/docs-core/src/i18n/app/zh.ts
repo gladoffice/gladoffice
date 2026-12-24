@@ -588,4 +588,7 @@ export const zh = {
   appDocInfoKeywords: '关键字',
   appDocInfoCategory: '类别',
   appDocInfoCompany: '公司',
+  appFontsReplacedAsk: '以下字体在此设备上不可用，将被替换：{fonts}',
+  appFontsSimilar: '相似字体',
+  appFontsReplacedContinue: '继续',
 }

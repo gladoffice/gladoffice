@@ -3405,4 +3405,7 @@ export default {
     'Replace the captions of this video with the transcript?',
   '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}':
     '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}',
+  'These fonts aren’t available here and will be replaced: {fonts}':
+    'แบบอักษรเหล่านี้ไม่มีให้ใช้ที่นี่และจะถูกแทนที่: {fonts}',
+  'a similar font': 'แบบอักษรที่คล้ายกัน',
 } satisfies Record<keyof typeof en, string>

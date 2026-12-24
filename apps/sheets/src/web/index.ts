@@ -112,6 +112,8 @@ export async function mountEditor(
     },
     save: bridge.save,
     saveFormats: bridge.saveFormats,
+    // the cell fonts an export draws in another face (docs/spec/font-embedding.md, 10)
+    fontEmbedding: bridge.fontEmbedding,
     // Inspect document's Edit… (docs/spec/document-info.md, Editors)
     documentProperties: () => frame.chrome.openDialog({ kind: 'document-properties' }),
     // the workspace control's history and exports, as the QAT and File › Export run them

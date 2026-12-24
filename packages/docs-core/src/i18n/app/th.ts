@@ -580,4 +580,7 @@ export const th = {
   appDocInfoKeywords: 'คำสำคัญ',
   appDocInfoCategory: 'ประเภท',
   appDocInfoCompany: 'บริษัท',
+  appFontsReplacedAsk: 'แบบอักษรเหล่านี้ไม่มีให้ใช้ที่นี่และจะถูกแทนที่: {fonts}',
+  appFontsSimilar: 'แบบอักษรที่คล้ายกัน',
+  appFontsReplacedContinue: 'ดำเนินการต่อ',
 } satisfies Record<keyof typeof zh, string>

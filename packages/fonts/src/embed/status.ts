@@ -5,6 +5,7 @@ import type {
   FaceStyle,
   FontEmbedSetting,
   FontUse,
+  ReplacedFont,
   StoredFace,
 } from '@gladoffice/platform/font-embed'
 import {
@@ -14,7 +15,7 @@ import {
   probeDeviceFonts,
 } from '../device'
 import { HOSTED, MATH_FAMILY } from '../hosted'
-import { substituteFor } from '../substitution'
+import { replacedFonts, substituteFor } from '../substitution'
 import { isGenericFamily } from '../picker'
 
 /**
@@ -143,4 +144,19 @@ export function chosenFamilies(rows: readonly EmbedFontRow[], setting: FontEmbed
   if (setting.families === null) return rows.filter((row) => row.checked).map((row) => row.family)
   const wanted = new Set(setting.families.map(normaliseName))
   return rows.filter((row) => wanted.has(normaliseName(row.family))).map((row) => row.family)
+}
+
+/**
+ * `replacedFonts` of a document's uses (docs/spec/font-embedding.md, section 10); `standIn`
+ * names the face its editor draws instead.
+ */
+export async function unavailableFonts(
+  uses: readonly FontUse[],
+  stored: readonly StoredFace[] = [],
+  standIn?: (family: string) => string | null | undefined,
+): Promise<ReplacedFont[]> {
+  return replacedFonts(await fontEmbedRows(uses, stored)).map((font) => ({
+    ...font,
+    face: standIn?.(font.family) ?? font.face,
+  }))
 }

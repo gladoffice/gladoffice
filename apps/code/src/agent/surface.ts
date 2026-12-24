@@ -13,6 +13,7 @@ import type { Params } from '@gladoffice/i18n'
 import { en, translate, type CodeKey } from '../strings'
 import { applyTextOps, namesLines, type TextFile } from './text-ops'
 import { textTools } from './tools'
+import { PROJECT_TOOL_NAMES, runProjectTool, type ProjectHost } from '../project/agent'
 
 /** Deleting this many lines in one batch is confirmed. */
 const LARGE_LINE_DELETION = 50
@@ -100,6 +101,8 @@ interface TextAgentOptions {
   say?: (key: CodeKey, params?: Params) => string
   /** A reader of the file's text on disk now, for text_diff; undefined when it has none. */
   disk?: () => (() => Promise<string>) | undefined
+  /** the Project panel's folder, once the panel has opened (editors/code-text.md, Project folder) */
+  project?: () => ProjectHost | undefined
 }
 
 /** What one edit did, for the dock: lines inserted, deleted or changed, from which line. */
@@ -322,6 +325,7 @@ export function createTextAgentSurface(
     execute(call, run) {
       if (call.name === TEXT_RENDER.tool.name)
         return renderPreview(options.preview?.() ?? null, call.input, say('aiRenderedPreview'))
+      if (PROJECT_TOOL_NAMES.includes(call.name)) return runProjectTool(options.project?.(), call)
       const live = view()
       if (call.name === 'text_diff') return diskDiff(live.state.doc.toString())
       if (call.name === 'text_read') {

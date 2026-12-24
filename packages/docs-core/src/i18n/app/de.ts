@@ -605,4 +605,7 @@ export const de = {
   appDocInfoKeywords: 'Stichwörter',
   appDocInfoCategory: 'Kategorie',
   appDocInfoCompany: 'Firma',
+  appFontsReplacedAsk: 'Diese Schriftarten sind hier nicht verfügbar und werden ersetzt: {fonts}',
+  appFontsSimilar: 'eine ähnliche Schriftart',
+  appFontsReplacedContinue: 'Weiter',
 } satisfies Record<keyof typeof zh, string>

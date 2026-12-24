@@ -14,6 +14,8 @@ import type {
 } from '@gladoffice/platform/font-embed'
 import { embedDocxFonts, readDocxFontEmbedding } from '@gladoffice/docs-core/font-embed/docx'
 import { docxFontScan } from '@gladoffice/docs-core/font-embed/docx-font-uses'
+import { docxFontUses } from '@gladoffice/docs-core/font-embed/docx-font-uses'
+import { checkMissingFonts } from '@gladoffice/docs-core/font-check'
 import { unzipSync } from 'fflate'
 
 export interface OpenedFontEmbedding {
@@ -50,8 +52,20 @@ export async function docsFontEmbedState(
 ): Promise<FontEmbedState> {
   const { setting, stored } = openedFontEmbedding(parsed)
   const { fontEmbedRows } = await fontCode()
+  const rows = await fontEmbedRows(scanOf(docx, stored).uses, stored)
+  // a family drawn in another face names the face Docs' fallback chain finds (section 10)
+  const standIns = new Map(
+    checkMissingFonts(
+      rows
+        .filter((row) => row.status === 'missing' || row.status === 'metric-only')
+        .map((row) => row.family),
+    ).map((font) => [font.name, font.substitute]),
+  )
   return {
-    rows: await fontEmbedRows(scanOf(docx, stored).uses, stored),
+    rows: rows.map((row) => {
+      const standIn = standIns.get(row.family)
+      return standIn ? { ...row, standIn } : row
+    }),
     setting: chosen ?? setting,
   }
 }

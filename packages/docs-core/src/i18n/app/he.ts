@@ -572,4 +572,7 @@ export const he = {
   appDocInfoKeywords: 'מילות מפתח',
   appDocInfoCategory: 'קטגוריה',
   appDocInfoCompany: 'חברה',
+  appFontsReplacedAsk: 'הגופנים האלה אינם זמינים כאן, ויוחלפו: {fonts}',
+  appFontsSimilar: 'גופן דומה',
+  appFontsReplacedContinue: 'המשך',
 } satisfies Record<keyof typeof zh, string>

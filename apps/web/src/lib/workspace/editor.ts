@@ -196,10 +196,10 @@ function receive(tab: Tab, data: EditorToShell): void {
   } else if (data.type === 'export') {
     void exportForTab(tab, data.requestId, data.file)
   } else if (data.type === 'confirm') {
-    const { requestId, message, alone, title } = data
+    const { requestId, message, alone, title, button } = data
     void askConfirm({
       message,
-      confirm: t('ok'),
+      confirm: typeof button === 'string' && button ? button : t('ok'),
       ...(alone ? { alone } : {}),
       ...(typeof title === 'string' ? { title } : {}),
     }).then((yes) => tab.send({ type: 'confirmed', requestId, yes }))
@@ -561,6 +561,7 @@ export async function mountInPage(
       if (message.type === 'front') return front.set(message.front)
       if (message.type === 'linked-save' || message.type === 'linked-undo')
         void linkBridge().then((bridge) => bridge.receive(message))
+      else if (message.type === 'detached') handle?.detached?.()
       else if (message.type === 'capture-dropped') captures.drop(message.requestId)
       else if (message.type === 'stop-recovery-copy') handle?.stopRecoveryCopy?.()
       else if (message.type === 'serialize') {

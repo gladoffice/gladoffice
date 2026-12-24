@@ -73,6 +73,15 @@ export interface EmbedFontRow {
   star: boolean
   /** the styles the document uses */
   styles: FaceStyle[]
+  /** the face the editor draws a replaced family with (section 10); absent: the browser picks */
+  standIn?: string
+}
+
+/** A family drawn here in another face: Save As and Export warn first (section 10). */
+export interface ReplacedFont {
+  family: string
+  /** null: the browser picks the face */
+  face: string | null
 }
 
 /** A face to write: one static, single-face TrueType or OpenType file. */

@@ -404,6 +404,8 @@ export default {
   fontNoticeSameWidths: '{family} → {face} (רוחבי תווים זהים)',
   fontNoticeOtherLook: '{family} → {face} (מראה שונה)',
   fontNoticeSimilarFont: 'גופן דומה',
+  fontsReplacedAsk: 'הגופנים האלה אינם זמינים כאן, ויוחלפו: {fonts}',
+  fontsReplacedContinue: 'המשך',
   editorChoiceLabel: 'עורך עבור קובץ זה',
   openWithEditor: 'פתח באמצעות {editor}',
   markdownAsSource: 'עריכת מקור Markdown.',
@@ -467,6 +469,8 @@ export default {
   errorFileInUse: 'הקובץ נמצא בשימוש של תוכנה אחרת. יש לנסות שוב.',
   errorFolderMissing:
     'לא ניתן למצוא את הכונן או את התיקייה של הקובץ. יש לחבר אותם ולנסות שוב, או לשמור מסמך פתוח במקום אחר באמצעות ״שמירה בשם״.',
+  replaceFolderConfirm: '״{name}״ כבר קיים בתיקייה זו. להחליף אותו?',
+  replaceFolder: 'החלפה',
   starFile: 'סימון „{name}” בכוכב',
   unstarFile: 'הסרת הכוכב מ-„{name}”',
   removeRecent: 'הסרת „{name}” מהרשימה',

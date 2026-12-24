@@ -2,6 +2,9 @@
 import type { en } from './en';
 
 export default {
+  'app.fontsReplacedAsk': 'Эти шрифты здесь недоступны и будут заменены: {fonts}',
+  'app.fontsSimilar': 'похожий шрифт',
+  'app.fontsReplacedContinue': 'Продолжить',
   'app.untitled': 'Без названия.pdf',
   'app.largeFile':
     '«{name}» — большой файл ({size} МБ). Его открытие и редактирование могут быть медленными.',

@@ -416,6 +416,8 @@ export default {
   fontNoticeSameWidths: '{family} → {face} (lebar karakter sama)',
   fontNoticeOtherLook: '{family} → {face} (tampilan berbeda)',
   fontNoticeSimilarFont: 'font serupa',
+  fontsReplacedAsk: 'Font berikut tidak tersedia di sini dan akan diganti: {fonts}',
+  fontsReplacedContinue: 'Lanjutkan',
   editorChoiceLabel: 'Editor untuk file ini',
   openWithEditor: 'Buka dengan {editor}',
   markdownAsSource: 'Mengedit sumber Markdown.',
@@ -480,6 +482,8 @@ export default {
   errorFileInUse: 'File sedang digunakan oleh program lain — coba lagi.',
   errorFolderMissing:
     'Drive atau foldernya tidak dapat ditemukan. Sambungkan lalu coba lagi, atau simpan dokumen yang terbuka di tempat lain dengan Simpan Sebagai.',
+  replaceFolderConfirm: '{name} sudah ada dalam folder ini. Ganti?',
+  replaceFolder: 'Ganti',
   starFile: 'Beri bintang pada “{name}”',
   unstarFile: 'Hapus bintang dari “{name}”',
   removeRecent: 'Hapus “{name}” dari daftar',

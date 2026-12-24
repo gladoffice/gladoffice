@@ -586,4 +586,7 @@ export const cs = {
   appDocInfoKeywords: 'Klíčová slova',
   appDocInfoCategory: 'Kategorie',
   appDocInfoCompany: 'Společnost',
+  appFontsReplacedAsk: 'Tato písma zde nejsou dostupná a budou nahrazena: {fonts}',
+  appFontsSimilar: 'podobné písmo',
+  appFontsReplacedContinue: 'Pokračovat',
 } satisfies Record<keyof typeof zh, string>

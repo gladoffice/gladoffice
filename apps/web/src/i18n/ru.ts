@@ -417,6 +417,8 @@ export default {
   fontNoticeSameWidths: '{family} → {face} (та же ширина символов)',
   fontNoticeOtherLook: '{family} → {face} (выглядит иначе)',
   fontNoticeSimilarFont: 'похожий шрифт',
+  fontsReplacedAsk: 'Эти шрифты здесь недоступны и будут заменены: {fonts}',
+  fontsReplacedContinue: 'Продолжить',
   editorChoiceLabel: 'Редактор для этого файла',
   openWithEditor: 'Открыть в: {editor}',
   markdownAsSource: 'Редактирование исходного кода Markdown.',
@@ -482,6 +484,8 @@ export default {
   errorFileInUse: 'Файл используется другой программой — повторите попытку.',
   errorFolderMissing:
     'Не удаётся найти диск или папку этого файла. Подключите их и повторите попытку или сохраните открытый документ в другом месте с помощью команды «Сохранить как».',
+  replaceFolderConfirm: 'В этой папке уже есть «{name}». Заменить?',
+  replaceFolder: 'Заменить',
   starFile: 'Отметить «{name}» звёздочкой',
   unstarFile: 'Убрать звёздочку у «{name}»',
   removeRecent: 'Убрать «{name}» из списка',

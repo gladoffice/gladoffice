@@ -19,6 +19,7 @@ import {
   autoSpaceOf,
   cellMarginsOf,
   charIndentsOf,
+  spacingLinesOf,
   indentTwipsOf,
   mergeCharIndents,
   mergedBorderLinesOf,
@@ -275,6 +276,9 @@ export async function parseStyles(
       // w:ind keeps the parent's *Chars, a child's explicit zero cancels it
       if (parent.display.indentChars && own?.indentChars) {
         info.display.indentChars = mergeCharIndents(parent.display.indentChars, own.indentChars)
+      }
+      if (parent.display.spacingLines && own?.spacingLines) {
+        info.display.spacingLines = { ...parent.display.spacingLines, ...own.spacingLines }
       }
       // pBdr merges per side too: a child's explicit none cancels one parent side only
       if (parent.display.borderSides && own?.borderSides) {
@@ -587,6 +591,9 @@ function styleDisplayOf(
     if (spacing['w:after'] !== undefined) {
       display.spaceAfterTwips = parseInt(spacing['w:after'], 10) || 0
     }
+    // like indentChars: the twips value depends on the section grid, so the parser resolves it
+    const lines = spacingLinesOf(findChild(pPr, 'w:spacing'))
+    if (lines) display.spacingLines = lines
     // tri-state so a child style's explicit "0" overrides the basedOn chain's auto
     if (spacing['w:beforeAutospacing'] !== undefined)
       display.spaceBeforeAuto =

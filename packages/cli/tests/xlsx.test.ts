@@ -29,14 +29,44 @@ describe('gladoffice create --type xlsx / sheet', () => {
     const r = await run(['create', '--type', 'xlsx', '--from', table, '--out', out, '--json'])
     expect(r.code).toBe(0)
     expect(r.json().detail).toMatchObject({ sheets: 1, cells: 8, formulas: 1 })
-    // no engine result is written (spreadsheet.md, Formula results in the saved file)
-    expect(r.json().detail.cached_values).toBe(false)
+    // a created workbook stores the engine's formula values (spreadsheet.md, A brand-new
+    // CLI workbook gets the engine's values), and Excel still computes on open
+    expect(r.json().detail).toMatchObject({ cached_values: false, engine_values: 1 })
     const sheet = await part(out, 'xl/worksheets/sheet1.xml')
-    expect(sheet).toContain('<f>SUM(B2:B3)</f>')
+    expect(sheet).toMatch(/<f>SUM\(B2:B3\)<\/f><v>5<\/v>/)
     expect(sheet).toContain('Apple')
-    expect(sheet).not.toContain('<v>5</v>')
     expect(await part(out, 'xl/workbook.xml')).toMatch(/<calcPr\b[^>]*\bfullCalcOnLoad="1"/)
     expect(await part(out, 'xl/styles.xml')).toContain('<cellXfs')
+  })
+
+  it('a created workbook with --header counts its engine values; an escaped formula gets none', async () => {
+    const dir = tempDir()
+    const table = join(dir, 'table.json')
+    writeFileSync(
+      table,
+      JSON.stringify([
+        ['n', 'twice', 'literal'],
+        [4, '=A2*2', '="_x0041_"'],
+      ]),
+    )
+    const out = join(dir, 'made.xlsx')
+    const r = await run([
+      'create',
+      '--type',
+      'xlsx',
+      '--from',
+      table,
+      '--out',
+      out,
+      '--header',
+      '--json',
+    ])
+    expect(r.code, r.stdout).toBe(0)
+    expect(r.json().detail).toMatchObject({ formulas: 2, engine_values: 1 })
+    const sheet = await part(out, 'xl/worksheets/sheet1.xml')
+    expect(sheet).toMatch(/<f>A2\*2<\/f><v>8<\/v>/)
+    // the vendored engine would compute "_x005F_x0041_"
+    expect(sheet).toContain('<f>"_x005F_x0041_"</f></c>')
   })
 
   it('reads back values, formulas and evaluated results', async () => {

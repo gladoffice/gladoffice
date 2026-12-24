@@ -3516,4 +3516,7 @@ export default {
     'Replace the captions of this video with the transcript?',
   '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}':
     '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}',
+  'These fonts aren’t available here and will be replaced: {fonts}':
+    'Ces polices ne sont pas disponibles ici et seront remplacées : {fonts}',
+  'a similar font': 'une police similaire',
 } satisfies Record<keyof typeof en, string>

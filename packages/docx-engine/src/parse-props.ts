@@ -21,9 +21,11 @@ import type {
   CharIndents,
   ParaBorderLine,
   ParaBorderSides,
+  DocGrid,
   ParaFormat,
   RevisionInfo,
   Run,
+  SpacingLines,
   TableBorders,
   TableModel,
   ThemeColors,
@@ -582,6 +584,46 @@ export function resolveCharIndents(
   else if (f.indentFirstLine) delete f.indentFirstLine
   if (chars.right !== undefined) f.indentRight = twips(chars.right, units.normal)
   return f
+}
+
+/** twips of one "line" for w:beforeLines / w:afterLines (docs-format-dialogs-ui.md, Indents in characters, spacing in lines) */
+export function lineUnitTwips(grid: DocGrid | undefined): number {
+  const lineGrid = grid?.type === 'lines' || grid?.type === 'linesAndChars'
+  return lineGrid && grid.linePitch && grid.linePitch > 0 ? grid.linePitch : 240
+}
+
+/** the line-unit spacing of a w:spacing node, zeros kept (Word's "not in lines" marker) */
+export function spacingLinesOf(spacing: XNode | undefined): SpacingLines | undefined {
+  const a = attrsOf(spacing ?? {})
+  const before = parseInt(a['w:beforeLines'] ?? '', 10)
+  const after = parseInt(a['w:afterLines'] ?? '', 10)
+  if (!(before >= 0 || after >= 0)) return undefined
+  return { ...(before >= 0 ? { before } : {}), ...(after >= 0 ? { after } : {}) }
+}
+
+/**
+ * Fold w:beforeLines / w:afterLines into the twips spacing. ECMA-376 Part 1,
+ * 17.3.1.33: a line-unit value overrides its twips twin; a zero is Word's
+ * marker for "not in lines" and leaves the twips value in force. Auto spacing
+ * still wins over both.
+ */
+export function resolveLineSpacing(
+  format: ParaFormat | undefined,
+  lines: SpacingLines | undefined,
+  grid: DocGrid | undefined,
+): ParaFormat | undefined {
+  if (!lines?.before && !lines?.after) return format
+  const twips = (hundredths: number) => Math.round((hundredths / 100) * lineUnitTwips(grid))
+  return {
+    ...format,
+    ...(lines.before ? { spaceBefore: twips(lines.before) } : {}),
+    ...(lines.after ? { spaceAfter: twips(lines.after) } : {}),
+    // the save path keeps or cancels these when it rebuilds w:spacing
+    linesInForce: {
+      ...(lines.before ? { before: lines.before } : {}),
+      ...(lines.after ? { after: lines.after } : {}),
+    },
+  }
 }
 
 /**

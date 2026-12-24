@@ -14,8 +14,10 @@
     applyParagraphDraft,
     type AlignValue,
     type FlagKey,
+    type ParagraphDraft,
     type ParagraphField,
   } from '../renderer/paragraph-dialog-model'
+  import { convertUnit, type Unit } from '@gladoffice/ui/units'
   import { pickSpecial, type SpecialIndent } from '../renderer/components/paragraph-special-indent'
   import {
     pickLineSpacing,
@@ -97,7 +99,37 @@
     draft[key] = pt
     touched.add(key)
   }
+  type CharsKey = keyof ParagraphDraft['chars']
+  function setChars(key: CharsKey, chars: number) {
+    draft.chars[key] = Math.min(100, Math.max(-100, chars))
+    touched.add(key)
+  }
+  /** a length typed into a field in characters: back to the length field, in twips */
+  function fromLength(key: CharsKey, value: number, unit: Unit, set: (twips: number) => void) {
+    const inches = convertUnit(value, unit, 'in')
+    if (inches === null) return
+    delete draft.chars[key]
+    set(Math.round(inches * 1440))
+    touched.add(key)
+  }
 </script>
+
+{#snippet charsField(key: CharsKey, label: StringKey, set: (twips: number) => void)}
+  <UnitField
+    value={draft.chars[key] ?? 0}
+    unit="ch"
+    switchTo={['pt', 'cm', 'mm', 'in']}
+    {lang}
+    onSwitch={(value, unit) => fromLength(key, value, unit, set)}
+    min={key === 'special' ? 0 : -100}
+    max={100}
+    decimals={2}
+    {disabled}
+    label={t(label)}
+    onCommit={(value) => setChars(key, value ?? 0)}
+    onEnter={apply}
+  />
+{/snippet}
 
 <Dialog
   {lang}
@@ -217,19 +249,22 @@
         {#each indents as [key, label]}
           <label
             >{t(label)}<span class="para-num" oninput={() => touched.add(key)}
-              ><LengthInput
-                value={draft[key]}
-                min={-pageWidth}
-                max={pageWidth}
-                {disabled}
-                ariaLabel={t(label)}
-                live
-                onCommit={(value) => {
-                  draft[key] = value ?? 0
-                  touched.add(key)
-                }}
-                onEnter={apply}
-              /></span
+              >{#if draft.chars[key] !== undefined}{@render charsField(key, label, (twips) => {
+                  draft[key] = twips
+                })}{:else}<LengthInput
+                  value={draft[key]}
+                  min={-pageWidth}
+                  max={pageWidth}
+                  {disabled}
+                  ariaLabel={t(label)}
+                  live
+                  onCommit={(value) => {
+                    draft[key] = value ?? 0
+                    touched.add(key)
+                  }}
+                  onChars={(chars) => setChars(key, chars)}
+                  onEnter={apply}
+                />{/if}</span
             ></label
           >
         {/each}
@@ -249,19 +284,26 @@
         >
         <label
           >{t('appParaBy')}<span class="para-num" oninput={() => touched.add('special')}
-            ><LengthInput
-              value={draft.special.special === 'none' ? null : draft.special.by}
-              min={0}
-              max={pageWidth}
-              disabled={disabled || draft.special.special === 'none'}
-              ariaLabel={t('appParaBy')}
-              live
-              onCommit={(value) => {
-                draft.special.by = value ?? 0
-                touched.add('special')
-              }}
-              onEnter={apply}
-            /></span
+            >{#if draft.chars.special !== undefined && draft.special.special !== 'none'}{@render charsField(
+                'special',
+                'appParaBy',
+                (twips) => {
+                  draft.special.by = twips
+                },
+              )}{:else}<LengthInput
+                value={draft.special.special === 'none' ? null : draft.special.by}
+                min={0}
+                max={pageWidth}
+                disabled={disabled || draft.special.special === 'none'}
+                ariaLabel={t('appParaBy')}
+                live
+                onCommit={(value) => {
+                  draft.special.by = value ?? 0
+                  touched.add('special')
+                }}
+                onChars={(chars) => setChars('special', Math.abs(chars))}
+                onEnter={apply}
+              />{/if}</span
           ></label
         >
       </div>
@@ -271,10 +313,16 @@
             >{t(label)}<span class="para-num"
               ><UnitField
                 value={draft[key]}
-                unit="pt"
+                unit={draft.spaceUnits[key]}
+                switchTo={draft.spaceUnits[key] === 'pt' ? ['line'] : ['pt']}
+                {lang}
+                onSwitch={(value, unit) => {
+                  draft.spaceUnits[key] = unit === 'line' ? 'line' : 'pt'
+                  setSpace(key, Math.min(unit === 'line' ? 100 : 400, Math.max(0, value)))
+                }}
                 min={0}
-                max={400}
-                decimals={1}
+                max={draft.spaceUnits[key] === 'line' ? 100 : 400}
+                decimals={draft.spaceUnits[key] === 'line' ? 2 : 1}
                 {disabled}
                 label={t(label)}
                 oninput={(value) => setSpace(key, value)}

@@ -596,4 +596,7 @@ export const it = {
   appDocInfoKeywords: 'Parole chiave',
   appDocInfoCategory: 'Categoria',
   appDocInfoCompany: 'Azienda',
+  appFontsReplacedAsk: 'Questi caratteri non sono disponibili qui e verranno sostituiti: {fonts}',
+  appFontsSimilar: 'un carattere simile',
+  appFontsReplacedContinue: 'Continua',
 } satisfies Record<keyof typeof zh, string>

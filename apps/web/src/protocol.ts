@@ -130,6 +130,8 @@ export type ShellToEditor =
   | { type: 'linked-save'; requestId: string; linkId: string; file: OfficeFile }
   /** Undo in the notice after a linked tab's save: the editor's own Undo */
   | { type: 'linked-undo' }
+  /** the host of this linked tab closed (`EditorHandle.detached`) */
+  | { type: 'detached' }
   | { type: 'focus' }
   /** the user renamed the tab: the name's stem (docs/spec/shell.md, Header › Tabs › Names) */
   | { type: 'rename'; name: string }
@@ -257,8 +259,15 @@ export type EditorToShell =
   | { type: 'dropped-files'; files: File[] }
   /** save an export (a PNG, a zip…) through the shell's platform */
   | { type: 'export'; requestId: string; file: OfficeFile }
-  /** the platform's `dialogs` in a frame: the shell's own dialog (`alone`: an alert) */
-  | { type: 'confirm'; requestId: string; message: string; alone?: boolean; title?: string }
+  /** the platform's `dialogs` in a frame: the shell's own dialog (`alone`: an alert; `button`: the go-on label) */
+  | {
+      type: 'confirm'
+      requestId: string
+      message: string
+      alone?: boolean
+      title?: string
+      button?: string
+    }
   /**
    * a blank document of a kind, or an unsaved one the editor derived (`file`); `untitled`: it
    * keeps the "Untitled …" of its kind, not the file's name (a template's New file)

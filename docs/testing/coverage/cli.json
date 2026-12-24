@@ -2082,6 +2082,21 @@
         "packages/cli/tests/subtitles.test.ts › subtitles_apply, subtitles_read and subtitles_check run the command"
       ],
       "status": "covered"
+    },
+    {
+      "id": "cli.text.list",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/text-run.ts",
+      "tests": ["packages/cli/tests/text-list.test.ts › text list shows a folder like the editor"],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.text_list",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-design.ts",
+      "tests": ["packages/cli/tests/text-list.test.ts › text list shows a folder like the editor"],
+      "status": "covered",
+      "note": "through cli.text.list, which this tool runs"
     }
   ]
 }

@@ -1055,6 +1055,9 @@ Tests:
 
 - `packages/docx-engine/tests/blank-template.test.ts`:
   `a blank docx is a Word 2013 document (compatibilityMode 15)`
+- `packages/docs-core/tests/font-embed-docx.test.ts`:
+  `a new docx saved with Used slices and Mirror margins keeps mode 15 and one settings part`
+  (the settings writer and the font embedder both reuse the blank document's part)
 
 ## Harness results
 

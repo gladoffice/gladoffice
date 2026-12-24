@@ -416,6 +416,8 @@ export default {
   fontNoticeSameWidths: '{family} → {face} (stejné šířky znaků)',
   fontNoticeOtherLook: '{family} → {face} (jiný vzhled)',
   fontNoticeSimilarFont: 'podobné písmo',
+  fontsReplacedAsk: 'Tato písma zde nejsou dostupná a budou nahrazena: {fonts}',
+  fontsReplacedContinue: 'Pokračovat',
   editorChoiceLabel: 'Editor pro tento soubor',
   openWithEditor: 'Otevřít v: {editor}',
   markdownAsSource: 'Úprava zdroje Markdownu.',
@@ -480,6 +482,8 @@ export default {
   errorFileInUse: 'Soubor používá jiný program – zkuste to znovu.',
   errorFolderMissing:
     'Jeho jednotku nebo složku nelze najít. Připojte ji a zkuste to znovu, nebo otevřený dokument uložte jinam pomocí Uložit jako.',
+  replaceFolderConfirm: '„{name}“ už v této složce existuje. Nahradit?',
+  replaceFolder: 'Nahradit',
   starFile: 'Označit „{name}“ hvězdičkou',
   unstarFile: 'Odebrat hvězdičku u „{name}“',
   removeRecent: 'Odebrat „{name}“ ze seznamu',

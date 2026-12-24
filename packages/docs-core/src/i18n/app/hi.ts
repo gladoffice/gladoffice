@@ -587,4 +587,7 @@ export const hi = {
   appDocInfoKeywords: 'कीवर्ड',
   appDocInfoCategory: 'श्रेणी',
   appDocInfoCompany: 'कंपनी',
+  appFontsReplacedAsk: 'ये फ़ॉन्ट यहाँ उपलब्ध नहीं हैं, इसलिए इन्हें बदला जाएगा: {fonts}',
+  appFontsSimilar: 'मिलता-जुलता फ़ॉन्ट',
+  appFontsReplacedContinue: 'जारी रखें',
 } satisfies Record<keyof typeof zh, string>

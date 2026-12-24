@@ -592,4 +592,7 @@ export const ms = {
   appDocInfoKeywords: 'Kata kunci',
   appDocInfoCategory: 'Kategori',
   appDocInfoCompany: 'Syarikat',
+  appFontsReplacedAsk: 'Fon ini tidak tersedia di sini dan akan diganti: {fonts}',
+  appFontsSimilar: 'fon yang serupa',
+  appFontsReplacedContinue: 'Teruskan',
 } satisfies Record<keyof typeof zh, string>

@@ -397,6 +397,8 @@ export default {
   fontNoticeSameWidths: '{family} → {face}（字符宽度相同）',
   fontNoticeOtherLook: '{family} → {face}（外观不同）',
   fontNoticeSimilarFont: '相似字体',
+  fontsReplacedAsk: '以下字体在此设备上不可用，将被替换：{fonts}',
+  fontsReplacedContinue: '继续',
   editorChoiceLabel: '此文件的编辑器',
   openWithEditor: '使用{editor}打开',
   markdownAsSource: '正在编辑Markdown源码。',
@@ -456,6 +458,8 @@ export default {
   errorFileInUse: '其他程序正在使用此文件。请重试。',
   errorFolderMissing:
     '找不到文件所在的磁盘或文件夹。请接好后重试，或用“另存为”将打开的文档保存到其他位置。',
+  replaceFolderConfirm: '此文件夹中已存在{name}。要替换吗？',
+  replaceFolder: '替换',
   starFile: '为“{name}”加星标',
   unstarFile: '移除“{name}”的星标',
   removeRecent: '从列表中移除“{name}”',

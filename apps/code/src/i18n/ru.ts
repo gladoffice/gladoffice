@@ -91,4 +91,32 @@ export default {
   versionReadFailed: 'Не удалось прочитать эту версию: {error}',
   aiComparedDisk: 'Выполнено сравнение с файлом на диске',
   aiNoDiskFile: 'На диске нет файла для сравнения',
+  projectPanel: 'Проект',
+  projectOpenFolder: 'Открыть папку…',
+  projectRefresh: 'Обновить',
+  projectReopen: 'Снова открыть {name}',
+  projectNewFile: 'Новый файл…',
+  projectRename: 'Переименовать…',
+  projectDelete: 'Удалить…',
+  projectSave: 'Сохранить',
+  projectCloseTab: 'Закрыть {name}',
+  projectUnsaved: 'Несохранённые изменения',
+  projectUnsavedFiles:
+    'Число файлов проекта с несохранёнными изменениями: {count}. При закрытии эти изменения будут потеряны.',
+  projectNoPicker:
+    'Этот браузер не может открыть папку. Используйте Chrome, Edge или приложение GladOffice для компьютера.',
+  projectEmpty: 'Откройте папку, чтобы увидеть здесь её файлы.',
+  projectMoreHidden: 'Число остальных скрытых элементов: {count}',
+  projectNamePrompt: 'Имя файла',
+  projectConfirmDelete: 'Удалить «{name}» из папки? Это действие нельзя отменить.',
+  projectConfirmClose: 'В файле «{name}» есть несохранённые изменения. Всё равно закрыть его?',
+  projectErrorExists: '«{name}» уже существует.',
+  projectErrorBadName: '«{name}» — недопустимое имя файла.',
+  projectErrorTooLarge: 'Не удалось открыть «{name}»: размер файла превышает 5 MB.',
+  projectErrorNotText:
+    '«{name}» не является текстовым файлом, поэтому его нельзя редактировать здесь.',
+  projectErrorMissing: 'Файла «{name}» больше нет в папке.',
+  projectErrorOther: 'Не удалось выполнить операцию: {error}',
+  // English until translated (the shell's errorChangedOnDisk)
+  projectChangedOnDisk: '“{name}” was changed on disk by another program since it was opened here.',
 } satisfies CodeStrings

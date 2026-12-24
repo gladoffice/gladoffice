@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 // Formulas: stored formula cells, evaluating them and recalculating ranges (xlsx.ts).
+import { writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import {
   applyCellEditsToXlsx,
   type SheetFormulaValues,
@@ -27,6 +29,17 @@ import {
 const UNKNOWN_FUNCTION_RESULT = '#NAME?'
 /** The engine could not parse the formula at all — a reference it cannot read, not a missing function. */
 const UNPARSED_RESULT = '#ERROR!'
+/** Any other error result is the engine's own: a part of a function it does not implement. */
+const EXCEL_ERRORS = new Set([
+  '#NULL!',
+  '#DIV/0!',
+  '#VALUE!',
+  '#REF!',
+  '#NUM!',
+  '#N/A',
+  '#SPILL!',
+  '#CALC!',
+])
 export const list = (cells: readonly string[]) =>
   cells.slice(0, 3).join(', ') + (cells.length > 3 ? ', …' : '')
 
@@ -191,21 +204,58 @@ export async function evaluateFormulas(
  * shows what the file stores).
  */
 export async function withEngineValues(path: string, bytes: Uint8Array): Promise<Uint8Array> {
+  return (await engineValuesFor(path, bytes)).bytes
+}
+
+/**
+ * A brand-new workbook with the engine's values (spreadsheet.md, A brand-new CLI workbook
+ * gets the engine's values): the engine reads a file, so it gets a temporary copy, never
+ * the destination.
+ */
+export async function newWorkbookValues(bytes: Uint8Array) {
+  const { withTempDir } = await import('./gladsheet')
+  return withTempDir(async (dir) => {
+    const copy = join(dir, 'new.xlsx')
+    writeFileSync(copy, bytes)
+    return engineValuesFor(copy, bytes)
+  })
+}
+
+/** `withEngineValues`, with how many formulas got a value. */
+async function engineValuesFor(
+  path: string,
+  bytes: Uint8Array,
+): Promise<{ bytes: Uint8Array; count: number }> {
+  const unchanged = { bytes, count: 0 }
   let values: SheetFormulaValues[]
   try {
     values = await withOpenWorkbook(path, async (client, wb) => {
       const out: SheetFormulaValues[] = []
       if ((await arrayFormulaCells(client, wb)).length) return out
-      for (const sheet of wb.sheets) {
-        const missing = (await sheetFormulaCells(client, wb.sessionId, sheet)).filter(
-          (cell) => cell.formula !== undefined && cell.value == null,
-        )
-        if (!missing.length) continue
-        const cells = (await recalcCellsAt(client, path, sheet.name, missing))
-          .filter(
-            (cell) =>
-              cell.formatted !== UNKNOWN_FUNCTION_RESULT && cell.formatted !== UNPARSED_RESULT,
-          )
+      const formulas: (FormulaCell & { value?: Scalar })[] = []
+      for (const sheet of wb.sheets)
+        for (const { formula, ...cell } of await sheetFormulaCells(client, wb.sessionId, sheet))
+          if (formula !== undefined) formulas.push({ ...cell, formula, sheetName: sheet.name })
+      const isMissing = (cell: { value?: Scalar }) => cell.value == null
+      if (!formulas.some(isMissing)) return out
+      const results: (RecalcResult['cells'][number] & SheetCell)[] = []
+      for (const { name } of wb.sheets) {
+        const cells = formulas.filter((cell) => cell.sheetName === name)
+        for (const cell of await recalcCellsAt(client, path, name, cells))
+          results.push({ ...cell, sheetName: name })
+      }
+      const failed = results.filter(
+        (cell) =>
+          (cell.isError && !EXCEL_ERRORS.has(cell.formatted)) ||
+          cell.formatted === UNKNOWN_FUNCTION_RESULT,
+      )
+      const { engineGaps, gapKey } = await import('./xlsx-engine-gaps')
+      const gaps = await engineGaps(client, path, formulas, wb.definedNames ?? [], failed)
+      const missing = new Set(formulas.filter(isMissing).map(gapKey))
+      for (const { name } of wb.sheets) {
+        const cells = results
+          .filter((cell) => cell.sheetName === name)
+          .filter((cell) => missing.has(gapKey(cell)) && !gaps.has(gapKey(cell)))
           .map((cell) => ({
             row: cell.row,
             column: cell.column,
@@ -215,11 +265,11 @@ export async function withEngineValues(path: string, bytes: Uint8Array): Promise
                   cell.number ??
                   (cell.formatted === '' ? null : cell.formatted)) as Scalar),
           }))
-        if (cells.length) out.push({ sheetName: sheet.name, cells })
+        if (cells.length) out.push({ sheetName: name, cells })
       }
       return out
     })
-    if (!values.length) return bytes
+    if (!values.length) return unchanged
     // the planner loads the sheets an edit or a structural journal names: an empty journal
     // loads each sheet that takes values
     const written = await applyCellEditsToXlsx(
@@ -238,9 +288,10 @@ export async function withEngineValues(path: string, bytes: Uint8Array): Promise
       [],
       values,
     )
-    return written.buffer
+    const count = values.reduce((sum, sheet) => sum + sheet.cells.length, 0)
+    return { bytes: written.buffer, count }
   } catch {
-    return bytes
+    return unchanged
   }
 }
 

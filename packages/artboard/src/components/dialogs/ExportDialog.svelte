@@ -37,7 +37,7 @@
   import { isVideo } from '../../video/model'
   import type { DocKind } from '../../types'
   import { getEditorConfig } from '../config'
-  import { confirmExportFonts, errorToast, toast } from '../overlays.svelte'
+  import { confirmExportFonts, confirmReplacedFonts, errorToast, toast } from '../overlays.svelte'
   import { pptxLossNotice } from '../../export/pptx-notice'
   import { copyEditorError } from '@gladoffice/platform/error-report'
   import { nextPaint } from '@gladoffice/platform/yield-to-main'
@@ -349,6 +349,7 @@
       await templateMusicReady()
       if (['pdf', 'png', 'jpeg', 'handouts'].includes(format) && !(await confirmExportFonts(doc)))
         return
+      if (!(await confirmReplacedFonts(doc, format))) return
       const name = fileStem()
       const pageIndex = currentIndex
       if (format === 'pptx') {

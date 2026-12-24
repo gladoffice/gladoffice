@@ -18,6 +18,7 @@ import { officePdf } from '../src/exports/office'
 import { withEngineValues } from '../src/formats/xlsx-formulas'
 import { CliError, EXIT } from '../src/result'
 import { makeWorkbook, run, tempDir } from './helpers'
+import { withoutStoredResults } from './xlsx-helpers'
 
 const browser = !!findBrowser()
 /** the editor loads and lays the file out: well over the default 5 s */
@@ -734,6 +735,7 @@ describe('Word and Excel to PDF', () => {
   it('a workbook saved without formula values goes to the editor with the engine values', async () => {
     const dir = tempDir()
     const book = await makeWorkbook(dir)
+    await withoutStoredResults(book)
     const sheet = async (bytes: Uint8Array) =>
       (await JSZip.loadAsync(bytes)).file('xl/worksheets/sheet1.xml')!.async('string')
     const stored = readFileSync(book)

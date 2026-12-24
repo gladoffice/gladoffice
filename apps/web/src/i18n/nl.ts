@@ -421,6 +421,8 @@ export default {
   fontNoticeSameWidths: '{family} → {face} (dezelfde tekenbreedtes)',
   fontNoticeOtherLook: '{family} → {face} (ander uiterlijk)',
   fontNoticeSimilarFont: 'een vergelijkbaar lettertype',
+  fontsReplacedAsk: 'Deze lettertypen zijn hier niet beschikbaar en worden vervangen: {fonts}',
+  fontsReplacedContinue: 'Doorgaan',
   editorChoiceLabel: 'Editor voor dit bestand',
   openWithEditor: 'Openen met {editor}',
   markdownAsSource: 'De Markdown-bron wordt bewerkt.',
@@ -487,6 +489,8 @@ export default {
   errorFileInUse: 'Een ander programma gebruikt dit bestand. Probeer het opnieuw.',
   errorFolderMissing:
     'Het station of de map van het bestand is niet gevonden. Sluit het aan en probeer het opnieuw, of sla een geopend document elders op met Opslaan als.',
+  replaceFolderConfirm: '{name} bestaat al in deze map. Vervangen?',
+  replaceFolder: 'Vervangen',
   starFile: '‘{name}’ een ster geven',
   unstarFile: 'De ster van ‘{name}’ verwijderen',
   removeRecent: '‘{name}’ uit de lijst verwijderen',

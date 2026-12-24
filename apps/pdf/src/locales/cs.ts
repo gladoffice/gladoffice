@@ -2,6 +2,9 @@
 import type { en } from './en';
 
 export default {
+  'app.fontsReplacedAsk': 'Tato písma zde nejsou dostupná a budou nahrazena: {fonts}',
+  'app.fontsSimilar': 'podobné písmo',
+  'app.fontsReplacedContinue': 'Pokračovat',
   'app.untitled': 'Bez názvu.pdf',
   'app.largeFile': '„{name}“ je velký soubor ({size} MB). Otevření a úpravy mohou být pomalé.',
   'app.saveFailed': 'Soubor PDF se nepodařilo uložit. Vaše úpravy zůstávají otevřené.',

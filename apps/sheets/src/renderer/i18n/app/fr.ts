@@ -1345,6 +1345,9 @@ export const fr = {
     'Le classeur enregistré dépasserait la limite de 10 000 parties du navigateur et ne pourrait pas être rouvert.',
   appCsvOpenedDecimal: 'Fichier ouvert avec la virgule comme séparateur décimal.',
   appCsvOpenSeparators: 'Rouvrir avec la virgule comme séparateur de colonnes',
+  appFontsReplacedAsk: 'Ces polices ne sont pas disponibles ici et seront remplacées : {fonts}',
+  appFontsSimilar: 'une police similaire',
+  appFontsReplacedContinue: 'Continuer',
   appCsvReopenAsk:
     'Rouvrir le fichier ? Les modifications apportées depuis son ouverture seront perdues.',
   appCsvDelimiter: 'Séparateur',

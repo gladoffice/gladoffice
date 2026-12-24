@@ -411,6 +411,8 @@ export default {
   fontNoticeSameWidths: '{family} → {face} (문자 너비가 같음)',
   fontNoticeOtherLook: '{family} → {face} (모양이 다름)',
   fontNoticeSimilarFont: '비슷한 글꼴',
+  fontsReplacedAsk: '다음 글꼴은 여기에서 사용할 수 없어 대체됩니다: {fonts}',
+  fontsReplacedContinue: '계속',
   editorChoiceLabel: '이 파일의 편집기',
   openWithEditor: '{editor}(으)로 열기',
   markdownAsSource: 'Markdown 소스를 편집하고 있습니다.',
@@ -475,6 +477,8 @@ export default {
   errorFileInUse: '다른 프로그램에서 파일을 사용 중입니다. 다시 시도하세요.',
   errorFolderMissing:
     '파일이 있는 드라이브나 폴더를 찾을 수 없습니다. 연결한 다음 다시 시도하거나, 열려 있는 문서를 다른 이름으로 저장을 사용해 다른 곳에 저장하세요.',
+  replaceFolderConfirm: '이 폴더에 {name}이(가) 이미 있습니다. 바꾸시겠습니까?',
+  replaceFolder: '바꾸기',
   starFile: '“{name}”에 별표 표시',
   unstarFile: '“{name}”의 별표 해제',
   removeRecent: '목록에서 “{name}” 제거',

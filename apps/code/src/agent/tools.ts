@@ -2,6 +2,7 @@
 import type { AgentToolCapability } from '@gladoffice/platform'
 import { schemaOpsArray } from '@gladoffice/platform/op-catalog'
 import { textOpCatalogBody } from './text-ops'
+import { projectTools } from '../project/agent'
 
 /**
  * The Code & Text agent's tools (docs/spec/agent-editors.md): `text_read` and
@@ -53,6 +54,7 @@ export function textTools(): AgentToolCapability[] {
       },
       effect: 'read',
     },
+    ...projectTools(),
   ]
   return cache
 }

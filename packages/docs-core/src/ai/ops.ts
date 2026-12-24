@@ -168,6 +168,10 @@ export interface OpContext {
   paraIdOf?: ParaIdLookup
   /** headers, footers, notes and comments, for findReplace over the whole document */
   outsideBody?: () => FindPlace[]
+  /** twips of one line for "1line" in the section holding a top-level block (default 240) */
+  lineUnitTwips?: (blockIndex: number) => number | null
+  /** the Normal style's size, the unit of left and right characters (default: the run's) */
+  normalSizeHalfPoints?: number
 }
 
 export interface OpResult {
@@ -375,7 +379,7 @@ register({
 register({
   name: 'setParagraphFormat',
   signature:
-    '{ op: "setParagraphFormat", target, align?: "left"|"center"|"right"|"justify"|null, lineSpacing?: n(multiple of single, >0), indentLeft?, indentRight?, indentFirstLine?: twips(any)|"1cm"|null, spaceBefore?, spaceAfter?: twips(≥0)|"12pt"|null, pageBreakBefore?: boolean, shadingFill?: "#RRGGBB"|null, borders?: subset of "tblr"|null, dropCap?: { type: "drop"|"margin", lines?: n(1-10 lines) }|null, direction?: "ltr"|"rtl", lineExact?, lineAtLeast?: twips(20-31680)|"18pt", keepNext?, keepLines?, widowControl?, suppressLineNumbers?: boolean|null, outlineLevel?: n(0-9 level) }  // paragraph format of the targeted blocks (whole blocks, even for a partial selection); lengths are twips (1440 = 1 in) or a string with a unit ("12pt", "0.5cm", "0.25in", "16px"), lineSpacing a multiple, lineExact / lineAtLeast a fixed or minimum line height (one of the three); direction rtl = right-to-left paragraph (Arabic, Hebrew), left/right alignment swaps sides as the ribbon does; keepNext = keep with next, keepLines = keep lines together, null = the style\'s value; outlineLevel 1-9 makes a body paragraph an outline level for the navigation pane and table of contents without a heading style, 0 = body text (a styled heading\'s level is setHeadingLevel); indentFirstLine positive = first-line indent, negative = hanging; a two-character CJK indent ≈ font size in pt × 40 twips',
+    '{ op: "setParagraphFormat", target, align?: "left"|"center"|"right"|"justify"|null, lineSpacing?: n(multiple of single, >0), indentLeft?, indentRight?, indentFirstLine?: twips(any)|"1cm"|null, spaceBefore?, spaceAfter?: twips(≥0)|"12pt"|null, pageBreakBefore?: boolean, shadingFill?: "#RRGGBB"|null, borders?: subset of "tblr"|null, dropCap?: { type: "drop"|"margin", lines?: n(1-10 lines) }|null, direction?: "ltr"|"rtl", lineExact?, lineAtLeast?: twips(20-31680)|"18pt", keepNext?, keepLines?, widowControl?, suppressLineNumbers?: boolean|null, outlineLevel?: n(0-9 level) }  // paragraph format of the targeted blocks (whole blocks, even for a partial selection); lengths are twips (1440 = 1 in) or a string with a unit ("12pt", "0.5cm", "0.25in", "16px"), lineSpacing a multiple, lineExact / lineAtLeast a fixed or minimum line height (one of the three); direction rtl = right-to-left paragraph (Arabic, Hebrew), left/right alignment swaps sides as the ribbon does; keepNext = keep with next, keepLines = keep lines together, null = the style\'s value; outlineLevel 1-9 makes a body paragraph an outline level for the navigation pane and table of contents without a heading style, 0 = body text (a styled heading\'s level is setHeadingLevel); indentFirstLine positive = first-line indent, negative = hanging; indents also take characters ("2ch", the CJK "first line 2 characters", saved as w:firstLineChars) and spaceBefore / spaceAfter lines ("0.5line", saved as w:beforeLines)',
   keys: PARA_KEYS,
   target: 'required',
   // defineStyle's spelling of the same field

@@ -42,7 +42,27 @@ export async function book(dir: string, rows: unknown[][]): Promise<string> {
   writeFileSync(table, JSON.stringify(rows))
   const out = join(dir, 'book.xlsx')
   expect((await run(['create', '--type', 'xlsx', '--from', table, '--out', out])).code).toBe(0)
+  await withoutStoredResults(out)
   return out
+}
+
+/**
+ * The created workbook's formulas without the engine's values `create` stores (spreadsheet.md,
+ * A brand-new CLI workbook gets the engine's values): the fixtures that store results of
+ * their own start from formulas without any.
+ */
+export async function withoutStoredResults(path: string): Promise<void> {
+  const zip = await JSZip.loadAsync(readFileSync(path))
+  for (const name of Object.keys(zip.files).filter((n) => /^xl\/worksheets\/[^/]+\.xml$/.test(n))) {
+    const xml = await zip.file(name)!.async('string')
+    zip.file(
+      name,
+      xml.replace(/<c\b[^>]*>(?:(?!<\/c>)[\s\S])*?<f[\s/>][\s\S]*?<\/c>/g, (cell) =>
+        cell.replace(/ t="(?:str|e|b|n)"/, '').replace(/<v>[^<]*<\/v>/, ''),
+      ),
+    )
+  }
+  writeFileSync(path, await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }))
 }
 
 export async function part(path: string, name: string): Promise<string> {

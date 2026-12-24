@@ -407,6 +407,8 @@ export default {
   fontNoticeSameWidths: '{family} → {face} (عرض الأحرف نفسه)',
   fontNoticeOtherLook: '{family} → {face} (مظهر مختلف)',
   fontNoticeSimilarFont: 'خط مشابه',
+  fontsReplacedAsk: 'هذه الخطوط غير متاحة هنا وسيتم استبدالها: {fonts}',
+  fontsReplacedContinue: 'متابعة',
   editorChoiceLabel: 'محرر هذا الملف',
   openWithEditor: 'فتح باستخدام {editor}',
   markdownAsSource: 'تحرير مصدر Markdown.',
@@ -470,6 +472,8 @@ export default {
   errorFileInUse: 'الملف قيد الاستخدام في برنامج آخر. حاول مجددًا.',
   errorFolderMissing:
     'تعذّر العثور على محرك الأقراص أو المجلد الذي يوجد فيه. وصّله وحاول مجددًا، أو احفظ المستند المفتوح في مكان آخر باستخدام «حفظ باسم».',
+  replaceFolderConfirm: 'يوجد «{name}» بالفعل في هذا المجلد. هل تريد استبداله؟',
+  replaceFolder: 'استبدال',
   starFile: 'تمييز «{name}» بنجمة',
   unstarFile: 'إزالة النجمة من «{name}»',
   removeRecent: 'إزالة «{name}» من القائمة',

@@ -132,6 +132,7 @@ export function hostClosed(host: Tab): void {
     tab.dirty = true
     // Save asks where: its file exists nowhere yet
     tab.seedFromFile()
+    tab.send({ type: 'detached' })
   }
   const name = host.title
   if (linked.length) notify(() => t('linkedHostClosed', { document: name }))

@@ -412,6 +412,11 @@ export async function mountEditor(
         };
       }
     },
+    // the fonts Save As names as replaced (docs/spec/font-embedding.md, 10)
+    fontEmbedding: () =>
+      import('@/app/convert/replacedFonts').then(({ pdfFontState }) =>
+        pdfFontState(editorStore.getState().pages),
+      ),
     // Version history's Compare with current (docs/spec/version-history.md): the Compare
     // dialog with the version chosen in place of a picked file
     compareExtensions: () => ['pdf'],

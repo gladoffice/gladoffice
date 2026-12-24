@@ -2,6 +2,9 @@
 import type { en } from './en';
 
 export default {
+  'app.fontsReplacedAsk': 'แบบอักษรเหล่านี้ไม่มีให้ใช้ที่นี่และจะถูกแทนที่: {fonts}',
+  'app.fontsSimilar': 'แบบอักษรที่คล้ายกัน',
+  'app.fontsReplacedContinue': 'ดำเนินการต่อ',
   'app.untitled': 'ไม่มีชื่อ.pdf',
   'app.largeFile': '"{name}" เป็นไฟล์ขนาดใหญ่ ({size} MB) การเปิดและแก้ไขอาจช้า',
   'app.saveFailed': 'ไม่สามารถบันทึก PDF ได้ การแก้ไขของคุณยังเปิดอยู่',

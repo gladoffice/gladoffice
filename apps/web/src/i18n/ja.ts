@@ -417,6 +417,8 @@ export default {
   fontNoticeSameWidths: '{family} → {face}（文字幅が同じ）',
   fontNoticeOtherLook: '{family} → {face}（見た目が異なる）',
   fontNoticeSimilarFont: '似たフォント',
+  fontsReplacedAsk: '次のフォントはここでは使用できないため、置き換えられます：{fonts}',
+  fontsReplacedContinue: '続行',
   editorChoiceLabel: 'このファイルのエディター',
   openWithEditor: '{editor}で開く',
   markdownAsSource: 'Markdownのソースを編集しています。',
@@ -482,6 +484,8 @@ export default {
   errorFileInUse: '別のプログラムがこのファイルを使用しています。もう一度お試しください。',
   errorFolderMissing:
     'ファイルのあるドライブまたはフォルダーが見つかりません。接続してもう一度試すか、開いているドキュメントを「名前を付けて保存」で別の場所に保存してください。',
+  replaceFolderConfirm: 'このフォルダーにはすでに{name}があります。置き換えますか？',
+  replaceFolder: '置き換える',
   starFile: '「{name}」にスターを付ける',
   unstarFile: '「{name}」のスターを外す',
   removeRecent: '「{name}」をリストから削除',

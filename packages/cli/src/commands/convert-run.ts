@@ -54,7 +54,7 @@ import { gladdocDocx, previousGladdoc, readGladdoc, writeGladdoc } from '../form
 import { outputForm } from '../package-folder'
 import { withOfficePassword } from '../formats/docx-password'
 import { embedFontsFlag } from '../embed-fonts'
-import { embedFontsInto, fontTarget } from '../formats/font-embed'
+import { embedFontsInto, fontTarget, fontsReplacedWarning } from '../formats/font-embed'
 
 /**
  * `convert <file> <output>`: two paths, no --to and no glob; the output's extension is
@@ -173,6 +173,10 @@ async function convertFile(
       fonts: { embedded: embedded.embedded, kept: embedded.kept },
     }
   }
+  // the fonts drawn in another face are named, never asked about (font-embedding.md, 10)
+  const source = fontTarget(from)
+  const replaced = source && (await fontsReplacedWarning(() => readInput(input), source, to))
+  if (replaced) ctx.warn(replaced)
   if (bytes) await writeChecked(written, bytes)
   return { output: written, detail: result.detail }
 }
@@ -398,6 +402,7 @@ async function fromGladsheet(
     return {
       detail: {
         cached_values: w.cachedValues,
+        ...(w.engineValues !== undefined ? { engine_values: w.engineValues } : {}),
         ...(to === 'xlsx' && macros ? { macros_removed: true } : {}),
         ...(w.warning ? { warning: w.warning } : {}),
       },
@@ -570,7 +575,13 @@ async function produce(
   }
   const r = await convertLegacyWorkbook(input, output)
   const macros = hasLegacyMacros(readInput(input))
-  return { detail: { sheets: r.sheets, ...(macros ? { macros_removed: true } : {}) } }
+  return {
+    detail: {
+      sheets: r.sheets,
+      engine_values: r.engineValues,
+      ...(macros ? { macros_removed: true } : {}),
+    },
+  }
 }
 
 /** MusicXML and MIDI both ways; what the conversion dropped or approximated is detail.report. */

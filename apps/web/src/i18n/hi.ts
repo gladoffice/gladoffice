@@ -411,6 +411,8 @@ export default {
   fontNoticeSameWidths: '{family} → {face} (अक्षरों की चौड़ाई समान)',
   fontNoticeOtherLook: '{family} → {face} (दिखने में अलग)',
   fontNoticeSimilarFont: 'मिलता-जुलता फ़ॉन्ट',
+  fontsReplacedAsk: 'ये फ़ॉन्ट यहाँ उपलब्ध नहीं हैं, इसलिए इन्हें बदला जाएगा: {fonts}',
+  fontsReplacedContinue: 'जारी रखें',
   editorChoiceLabel: 'इस फ़ाइल का संपादक',
   openWithEditor: '{editor} के साथ खोलें',
   markdownAsSource: 'Markdown स्रोत संपादित किया जा रहा है।',
@@ -476,6 +478,8 @@ export default {
   errorFileInUse: 'कोई दूसरा प्रोग्राम इस फ़ाइल का उपयोग कर रहा है। फिर कोशिश करें।',
   errorFolderMissing:
     'इसकी ड्राइव या फ़ोल्डर नहीं मिल रहा है। उसे कनेक्ट करके फिर कोशिश करें, या खुले दस्तावेज़ को “इस रूप में सहेजें” से कहीं और सहेजें।',
+  replaceFolderConfirm: 'इस फ़ोल्डर में {name} पहले से मौजूद है। इसे बदलें?',
+  replaceFolder: 'बदलें',
   starFile: '“{name}” पर स्टार लगाएँ',
   unstarFile: '“{name}” से स्टार हटाएँ',
   removeRecent: '“{name}” को सूची से हटाएँ',

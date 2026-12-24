@@ -26,6 +26,7 @@ export {
   saveTab,
   saveAsReopens,
   captureTab,
+  replacedFontsOf,
   markTabSaved,
   markSaved,
   captureRev,

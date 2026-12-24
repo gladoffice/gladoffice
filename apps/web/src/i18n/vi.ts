@@ -413,6 +413,8 @@ export default {
   fontNoticeSameWidths: '{family} → {face} (độ rộng ký tự giữ nguyên)',
   fontNoticeOtherLook: '{family} → {face} (trông khác)',
   fontNoticeSimilarFont: 'một phông chữ tương tự',
+  fontsReplacedAsk: 'Các phông chữ này không có ở đây và sẽ được thay thế: {fonts}',
+  fontsReplacedContinue: 'Tiếp tục',
   editorChoiceLabel: 'Trình chỉnh sửa cho tệp này',
   openWithEditor: 'Mở bằng {editor}',
   markdownAsSource: 'Đang chỉnh sửa nguồn Markdown.',
@@ -477,6 +479,8 @@ export default {
   errorFileInUse: 'Tệp đang được chương trình khác sử dụng. Hãy thử lại.',
   errorFolderMissing:
     'Không tìm thấy ổ đĩa hoặc thư mục chứa tệp. Hãy kết nối rồi thử lại, hoặc lưu tài liệu đang mở ở nơi khác bằng Lưu dưới dạng.',
+  replaceFolderConfirm: '{name} đã tồn tại trong thư mục này. Thay thế mục đó?',
+  replaceFolder: 'Thay thế',
   starFile: 'Gắn dấu sao cho “{name}”',
   unstarFile: 'Bỏ dấu sao khỏi “{name}”',
   removeRecent: 'Xóa “{name}” khỏi danh sách',

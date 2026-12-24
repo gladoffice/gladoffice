@@ -483,7 +483,8 @@ describe('character-unit indents: saving', () => {
     })
     expect(
       mergePPrFormat(withLeft.rawPPr!, { indentLeft: 1440, indentFirstLine: 480 }, withLeft.format),
-    ).toBe('<w:pPr><w:ind w:left="1440" w:firstLine="480" w:firstLineChars="0"/></w:pPr>')
+      // the first line, unchanged, stays in characters (Indents in characters, spacing in lines)
+    ).toBe('<w:pPr><w:ind w:left="1440" w:firstLine="480" w:firstLineChars="200"/></w:pPr>')
 
     expect(hanging.format).toEqual({
       indentLeft: 1320,

@@ -821,6 +821,48 @@ describe('workspace control', () => {
     })
   })
 
+  it('an AI export or save as names the fonts that will be replaced, never asking', async () => {
+    // docs/spec/font-embedding.md, 10
+    const { host } = setup()
+    const replaced = [{ family: 'Foo Sans', face: null }]
+    const withFonts = {
+      ...host,
+      fontsReplaced: vi.fn(async (): Promise<{ fontsReplaced?: typeof replaced }> => ({
+        fontsReplaced: replaced,
+      })),
+    }
+    const bridge = createWorkspaceControl(withFonts, { caller: 'bridge' })
+    expect(value(await bridge.call('document_export', { format: 'pdf' }))).toEqual({
+      exported: true,
+      name: 'a.pdf',
+      fontsReplaced: replaced,
+    })
+    expect(withFonts.fontsReplaced).toHaveBeenLastCalledWith('a', 'pdf')
+    expect(value(await bridge.call('document_save_as', { format: 'odt' }))).toMatchObject({
+      saved: true,
+      fontsReplaced: replaced,
+    })
+    // the list is read before the save: a Save As in another format closes the tab
+    expect(withFonts.fontsReplaced.mock.invocationCallOrder.at(-1)).toBeLessThan(
+      host.save.mock.invocationCallOrder.at(-1)!,
+    )
+    // every font available: no field
+    withFonts.fontsReplaced.mockResolvedValue({})
+    expect(value(await bridge.call('document_export', { format: 'pdf' }))).toEqual({
+      exported: true,
+      name: 'a.pdf',
+    })
+    // a failing check never stops the export or the save
+    withFonts.fontsReplaced.mockRejectedValue(new Error('chunk failed'))
+    expect(value(await bridge.call('document_export', { format: 'pdf' }))).toEqual({
+      exported: true,
+      name: 'a.pdf',
+    })
+    expect(value(await bridge.call('document_save_as', { format: 'odt' }))).toMatchObject({
+      saved: true,
+    })
+  })
+
   it("control runs the editor's own undo and refuses it during a dock run", async () => {
     const { host, editors, conversing, surfaces } = setup()
     const dock = createWorkspaceControl(host, { caller: 'dock', tabId: 'a' })

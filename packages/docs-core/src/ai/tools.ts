@@ -77,6 +77,8 @@ export interface AiDocExtras {
   info?: AiInfoAccess
   /** the opened file's paragraph ids, for apply_ops { id } targets (docs/spec/agent-editors.md, Docs block ids) */
   paraIdOf?: ParaIdLookup
+  /** the Normal style's size: the unit of an indent's left and right characters */
+  normalSizeHalfPoints?: number
 }
 
 export interface AiCommentsAccess {

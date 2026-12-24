@@ -613,4 +613,7 @@ export const ja = {
   appDocInfoKeywords: 'キーワード',
   appDocInfoCategory: '分類',
   appDocInfoCompany: '会社名',
+  appFontsReplacedAsk: '次のフォントはここでは使用できないため、置き換えられます：{fonts}',
+  appFontsSimilar: '似たフォント',
+  appFontsReplacedContinue: '続行',
 } satisfies Record<keyof typeof zh, string>

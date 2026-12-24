@@ -636,6 +636,7 @@ export function docExtras(doc: OpenDocument): DocExtras {
       },
     },
     paraIdOf: doc.mods.blockIds.paraIdLookup(doc.parsed.blocks),
+    normalSizeHalfPoints: doc.mods.paraUnits.normalSizeOf(doc.parsed),
     // the save writes what is used (docs/spec/docs-shared-agent.md, List numbering)
     lists: {
       parsed: () => doc.parsed.numbering,

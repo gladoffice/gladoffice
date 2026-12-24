@@ -589,4 +589,7 @@ export const id = {
   appDocInfoKeywords: 'Kata Kunci',
   appDocInfoCategory: 'Kategori',
   appDocInfoCompany: 'Perusahaan',
+  appFontsReplacedAsk: 'Font berikut tidak tersedia di sini dan akan diganti: {fonts}',
+  appFontsSimilar: 'font serupa',
+  appFontsReplacedContinue: 'Lanjutkan',
 } satisfies Record<keyof typeof zh, string>

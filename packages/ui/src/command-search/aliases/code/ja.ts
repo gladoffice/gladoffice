@@ -29,4 +29,6 @@ export default {
   'file.exportWord': 'Wordに変換, Word文書で保存, DOCX',
   'file.exportEpub': 'EPUBに変換, 電子書籍に書き出し, ePub',
   'file.print': '印刷, プリンター, PDFとして印刷',
+  'toolbar.project':
+    'フォルダーを開く, ファイルツリー, エクスプローラー, ワークスペース, プロジェクトファイル, サイドバー',
 }

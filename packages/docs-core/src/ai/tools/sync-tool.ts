@@ -937,7 +937,14 @@ export function executeSyncTool(
                   ? (s.width - s.margins.left - s.margins.right - s.margins.gutter) / 15
                   : null
               },
+              lineUnitTwips: (blockIndex: number) => {
+                const sections = pageSetup.list()
+                return sections[sectionIndexOfBlock(sections, blockIndex)]?.lineUnit ?? null
+              },
             }
+          : {}),
+        ...(extras?.normalSizeHalfPoints
+          ? { normalSizeHalfPoints: extras.normalSizeHalfPoints }
           : {}),
       })
       if (!outcome.ok) return fail(t('aiSumApplyCommands'), outcome.error ?? 'op execution failed')

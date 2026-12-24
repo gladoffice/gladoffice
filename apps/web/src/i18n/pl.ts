@@ -416,6 +416,8 @@ export default {
   fontNoticeSameWidths: '{family} → {face} (te same szerokości znaków)',
   fontNoticeOtherLook: '{family} → {face} (inny wygląd)',
   fontNoticeSimilarFont: 'podobna czcionka',
+  fontsReplacedAsk: 'Te czcionki nie są tu dostępne i zostaną zastąpione: {fonts}',
+  fontsReplacedContinue: 'Kontynuuj',
   editorChoiceLabel: 'Edytor tego pliku',
   openWithEditor: 'Otwórz w: {editor}',
   markdownAsSource: 'Edycja źródła Markdown.',
@@ -480,6 +482,8 @@ export default {
   errorFileInUse: 'Inny program używa tego pliku. Spróbuj ponownie.',
   errorFolderMissing:
     'Nie można znaleźć dysku lub folderu tego pliku. Podłącz go i spróbuj ponownie albo zapisz otwarty dokument w innym miejscu za pomocą opcji Zapisz jako.',
+  replaceFolderConfirm: '„{name}” już istnieje w tym folderze. Czy go zastąpić?',
+  replaceFolder: 'Zastąp',
   starFile: 'Oznacz „{name}” gwiazdką',
   unstarFile: 'Usuń gwiazdkę z „{name}”',
   removeRecent: 'Usuń „{name}” z listy',

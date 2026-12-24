@@ -5,7 +5,7 @@ import JSZip from 'jszip'
 import { expect, it } from 'vitest'
 import { run, tempDir } from './helpers'
 import { startFakeApp } from './live-helpers'
-import { book, cells, part } from './xlsx-helpers'
+import { book, cells, part, withoutStoredResults } from './xlsx-helpers'
 
 async function apply(file: string, ops: unknown[]) {
   const path = join(tempDir(), 'ops.json')
@@ -51,8 +51,16 @@ it('sheet apply leaves every formula without a value and sets fullCalcOnLoad', a
     }),
   )
   expect((await run(['create', '--type', 'xlsx', '--from', input, '--out', file])).code).toBe(0)
+  // the created workbook stores the engine's values; a value-changing apply to it, now an
+  // existing workbook, removes them and adds none (A brand-new CLI workbook gets the
+  // engine's values)
+  expect((await cells(file, 'xl/worksheets/sheet2.xml')).get('B1')).toEqual({
+    formula: 'A1+1',
+    value: 17,
+  })
   const detail = await apply(file, [{ op: 'setCell', sheet: 'Sales', address: 'B2', value: 10 }])
   expect(detail).toMatchObject({ formulas: 0, cached_values: false })
+  expect(detail.engine_values).toBeUndefined()
   expect((await cells(file, 'xl/worksheets/sheet1.xml')).get('B4')).toEqual({
     formula: 'SUM(B2:B3)',
     value: null,
@@ -414,6 +422,7 @@ it('a read of one sheet warns when any sheet holds an array formula, its cached 
     }),
   )
   expect((await run(['create', '--type', 'xlsx', '--from', input, '--out', file])).code).toBe(0)
+  await withoutStoredResults(file)
   await rewritePart(file, 'xl/worksheets/sheet2.xml', (xml) =>
     xml.replace(
       /<c r="B1"[^>]*?(?:\/>|>[\s\S]*?<\/c>)/,
@@ -734,17 +743,50 @@ async function staleOds(file: string) {
   writeFileSync(file, await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }))
 }
 
-it('an ODS converted to xlsx keeps no converted value', async () => {
+it("an ODS converted to xlsx has the engine's values, not the converted ones", async () => {
   const dir = tempDir()
   const ods = join(dir, 'old.ods')
   const out = join(dir, 'old.xlsx')
   await staleOds(ods)
   const result = await run(['convert', ods, out, '--json'])
   expect(result.code, result.stdout).toBe(0)
+  expect(result.json().detail.engine_values).toBe(1)
   const grid = await cells(out, 'xl/worksheets/sheet1.xml')
   expect(grid.get('A1')).toEqual({ value: 5 })
-  expect(grid.get('B1')).toEqual({ formula: 'A1*2', value: null })
+  expect(grid.get('B1')).toEqual({ formula: 'A1*2', value: 10 })
   expect(await part(out, 'xl/workbook.xml')).toMatch(FULL_CALC)
+})
+
+it('a formula that hides an engine gap, or reads one that does, gets no value', async () => {
+  const dir = tempDir()
+  const rows = [
+    [
+      1,
+      '=IFERROR(AGGREGATE(9,6,A1:A1),"none")',
+      '=B1&"!"',
+      '=IF(COUNTA(B:C)>0,1,2)',
+      '=IFERROR(LEN("_x0041_"),0)',
+      '=E1+1',
+    ],
+    [
+      2,
+      '=SUM(A1:A2)',
+      '=IFERROR(1/0,B2)',
+      '=SUM(INDIRECT("B1"),1)',
+      '=IFERROR(CELL("filename"),"x")',
+      '=1/0',
+    ],
+  ]
+  const spec = join(dir, 'rows.json')
+  writeFileSync(spec, JSON.stringify(rows))
+  const file = join(dir, 'gaps.xlsx')
+  const made = await run(['create', '--type', 'xlsx', '--from', spec, '--out', file, '--json'])
+  expect(made.code, made.stdout).toBe(0)
+  const grid = await cells(file, 'xl/worksheets/sheet1.xml')
+  for (const ref of ['B1', 'C1', 'D1', 'E1', 'F1', 'D2', 'E2'])
+    expect(grid.get(ref), ref).toMatchObject({ value: null })
+  expect(grid.get('B2')).toMatchObject({ value: 3 })
+  expect(grid.get('C2')).toMatchObject({ value: 3 })
 })
 
 // Codex review 12: the legacy converter writes through the open-file guard
@@ -768,10 +810,11 @@ it('an ODS converted over a workbook open in the app is refused and writes nothi
   }
 })
 
-it('a gladsheet with a stale cache sidecar converts without values', async () => {
+it("a gladsheet with a stale cache sidecar converts with the engine's values", async () => {
   const dir = tempDir()
   const file = await book(dir, [[5, '=A1*2']])
-  await storeResults(file, 'xl/worksheets/sheet1.xml', { B1: 10 })
+  // stale: the sidecar's result is not what the cells give
+  await storeResults(file, 'xl/worksheets/sheet1.xml', { B1: 99 })
   const { xlsxToGladsheet, packGladsheet } = await import('@gladoffice/gladsheet')
   const files = xlsxToGladsheet(new Uint8Array(readFileSync(file)), { cache: true })
   expect([...files.keys()].some((name) => name.startsWith('cache/'))).toBe(true)
@@ -780,10 +823,10 @@ it('a gladsheet with a stale cache sidecar converts without values', async () =>
   const out = join(dir, 'back.xlsx')
   const result = await run(['convert', glad, '--to', 'xlsx', '--out', out, '--json'])
   expect(result.code, result.stdout).toBe(0)
-  expect(result.json().detail.cached_values).toBe(false)
+  expect(result.json().detail).toMatchObject({ cached_values: false, engine_values: 1 })
   expect((await cells(out, 'xl/worksheets/sheet1.xml')).get('B1')).toEqual({
     formula: 'A1*2',
-    value: null,
+    value: 10,
   })
   // a style-only apply to an xlsx: the source is converted, whatever the ops (Codex review 11)
   const ops = join(dir, 'ops.json')
@@ -794,9 +837,9 @@ it('a gladsheet with a stale cache sidecar converts without values', async () =>
   const styled = join(dir, 'styled.xlsx')
   const applied = await run(['sheet', 'apply', glad, '--ops', ops, '--out', styled, '--json'])
   expect(applied.code, applied.stdout).toBe(0)
-  expect(applied.json().detail.cached_values).toBe(false)
+  expect(applied.json().detail).toMatchObject({ cached_values: false, engine_values: 1 })
   expect((await cells(styled, 'xl/worksheets/sheet1.xml')).get('B1')).toEqual({
     formula: 'A1*2',
-    value: null,
+    value: 10,
   })
 })

@@ -20,6 +20,7 @@ use crate::SidecarError;
 #[cfg(test)]
 use crate::convert_formula::xls_formula;
 use crate::convert_formula::{FormulaSource, duration_days, excel_formula, iso_serial};
+use crate::xml_util::decode_xlsx_escapes;
 
 pub fn convert_to_xlsx_bytes(source: &[u8]) -> Result<Vec<u8>, SidecarError> {
     if source.len() > crate::browser::MAX_WORKBOOK_BYTES {
@@ -255,7 +256,16 @@ fn sheet_cells<R: Read + Seek>(workbook: &mut Sheets<R>, name: &str) -> Result<S
             if chart {
                 return Ok((Vec::new(), Vec::new()));
             }
-            streamed!(book)
+            let sheet: Result<SheetCells, String> = streamed!(book);
+            // calamine decodes the escapes of an xlsx's text, not of its formulas
+            sheet.map(|(values, mut formulas)| {
+                for (_, formula) in &mut formulas {
+                    if let Cow::Owned(decoded) = decode_xlsx_escapes(formula) {
+                        *formula = decoded;
+                    }
+                }
+                (values, formulas)
+            })
         }
         Sheets::Xlsb(book) => streamed!(book),
         _ => {
@@ -286,8 +296,11 @@ fn worksheet_xml(
     array_refs: &HashMap<(u32, u32), String>,
 ) -> String {
     let formula_xml = |position: &(u32, u32), text: &str| match array_refs.get(position) {
-        Some(range) => format!(r#"<f t="array" ref="{range}">{}</f>"#, escape_xml(text)),
-        None => format!("<f>{}</f>", escape_xml(text)),
+        Some(range) => format!(
+            r#"<f t="array" ref="{range}">{}</f>"#,
+            escape_cell_text(text)
+        ),
+        None => format!("<f>{}</f>", escape_cell_text(text)),
     };
     // Rows carrying values plus rows carrying only formulas.
     let mut rows: HashMap<u32, Vec<(u32, String)>> = HashMap::new();
@@ -361,7 +374,7 @@ fn cell_xml(position: (u32, u32), value: &Data, formula: Option<&str>) -> Option
         }
         Data::String(text) => format!(
             r#"<c r="{reference}" t="inlineStr">{formula_xml}<is><t xml:space="preserve">{}</t></is></c>"#,
-            escape_xml(text),
+            escape_cell_text(text),
         ),
         Data::Float(number) => format!(r#"<c r="{reference}">{formula_xml}<v>{number}</v></c>"#),
         Data::Int(number) => format!(r#"<c r="{reference}">{formula_xml}<v>{number}</v></c>"#),
@@ -386,7 +399,7 @@ fn cell_xml(position: (u32, u32), value: &Data, formula: Option<&str>) -> Option
         }
         Data::DateTimeIso(text) | Data::DurationIso(text) => format!(
             r#"<c r="{reference}" t="inlineStr">{formula_xml}<is><t xml:space="preserve">{}</t></is></c>"#,
-            escape_xml(text),
+            escape_cell_text(text),
         ),
     };
     Some(cell)
@@ -409,6 +422,14 @@ fn cell_reference(row: u32, column: u32) -> String {
         remaining /= 26;
     }
     format!("{letters}{}", row + 1)
+}
+
+/// Cell text and formula text with the OOXML escapes too, so a literal `_xHHHH_` reads back
+/// as written (spreadsheet.md, Escapes in formula text).
+fn escape_cell_text(text: &str) -> String {
+    let mut out = Vec::with_capacity(text.len());
+    crate::csv_import::push_cell_text(&mut out, text);
+    String::from_utf8(out).expect("built from a str")
 }
 
 fn escape_xml(text: &str) -> String {
@@ -476,6 +497,30 @@ const STYLES_XML: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn converted_formulas_and_text_keep_a_literal_escape() {
+        let target = convert_to_xlsx_bytes(&xlsx_fixture(
+            r#"<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>_x005F_x0041_</t></is></c><c r="B1"><f>"_x005F_x0041_"&amp;"_x000D_"</f></c></row></sheetData></worksheet>"#,
+        ))
+        .unwrap();
+        let sheet = read_entry(&target, "xl/worksheets/sheet1.xml");
+        assert!(sheet.contains(">_x005F_x0041_</t>"), "{sheet}");
+        assert!(
+            sheet.contains("<f>&quot;_x005F_x0041_&quot;&amp;&quot;_x000D_&quot;</f>"),
+            "{sheet}"
+        );
+        // an array formula's text is written the same way
+        let array = worksheet_xml(
+            &[],
+            &HashMap::from([((0, 0), "\"_x0041_\"".to_owned())]),
+            &HashMap::from([((0, 0), "A1:A2".to_owned())]),
+        );
+        assert!(
+            array.contains(r#"<f t="array" ref="A1:A2">&quot;_x005F_x0041_&quot;</f>"#),
+            "{array}"
+        );
+    }
 
     fn read_entry(bytes: &[u8], name: &str) -> String {
         let mut archive = zip::ZipArchive::new(Cursor::new(bytes)).unwrap();

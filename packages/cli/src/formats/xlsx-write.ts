@@ -48,7 +48,7 @@ import {
   styleHasThemeColor,
   flattenThemeColors,
 } from './xlsx-read'
-import { cellKey, list, evaluateFormulas, type SheetCell } from './xlsx-formulas'
+import { cellKey, list, evaluateFormulas, newWorkbookValues, type SheetCell } from './xlsx-formulas'
 
 // ── writing ────────────────────────────────────────────────────────────
 
@@ -297,6 +297,8 @@ interface WriteOutcome {
   formulas: number
   /** true when every formula keeps the value the file stored (a style- or metadata-only batch) */
   cachedValues: boolean
+  /** formulas of a brand-new workbook that got the engine's value */
+  engineValues?: number
   /** `Sheet!A1` of formulas left without a cached value on purpose */
   uncached?: string[]
   /** `Sheet!A1` of formulas the engine could not parse (a reference it cannot read) */
@@ -310,8 +312,8 @@ interface WriteOutcome {
 
 /**
  * Writes the edits. A batch that changes what formulas may read then leaves every formula
- * without its cached value and asks Excel to recalculate on open: no engine value is ever
- * written into <v> (docs/spec/editors/spreadsheet.md, Formula results in the saved file).
+ * without its cached value and asks Excel to recalculate on open: only a brand-new workbook
+ * gets engine values (docs/spec/editors/spreadsheet.md, Formula results in the saved file).
  * The formulas the batch wrote are checked with the local engine for the report only.
  */
 export async function writeWorkbook(
@@ -325,6 +327,8 @@ export async function writeWorkbook(
     gateway?: GatewayPayloads
     /** the workbook was converted from another format: its stored values are not Excel's */
     converted?: boolean
+    /** a workbook the CLI makes from nothing: it gets the engine's values, as a converted one */
+    created?: boolean
     /** a last step over the finished bytes (document properties), before the one write */
     finish?: (bytes: Buffer) => Promise<Uint8Array>
   } = {},
@@ -387,17 +391,18 @@ export async function writeWorkbook(
       { reason: 'op_rejected' },
     )
   }
-  const base: Pick<WriteOutcome, 'cells' | 'formulas' | 'notes' | 'cachedValues'> = {
-    cells: edits.length,
-    cachedValues: true,
-    formulas: edits.filter((e) => e.cell.formula).length,
-    ...(notes.length ? { notes } : {}),
-  }
-  // No engine value is ever written into <v>: a batch that changes what formulas may read,
-  // or a conversion from another format, leaves every formula without one and sets
-  // fullCalcOnLoad (docs/spec/editors/spreadsheet.md, Formula results in the saved file);
-  // formatting and metadata alone keep them. The whole output is built in memory and
-  // written once.
+  const base: Pick<WriteOutcome, 'cells' | 'formulas' | 'notes' | 'cachedValues' | 'engineValues'> =
+    {
+      cells: edits.length,
+      cachedValues: true,
+      formulas: edits.filter((e) => e.cell.formula).length,
+      ...(notes.length ? { notes } : {}),
+    }
+  // A batch that changes what formulas may read, or a conversion from another format,
+  // leaves every formula without a stored value and sets fullCalcOnLoad
+  // (docs/spec/editors/spreadsheet.md, Formula results in the saved file); formatting and
+  // metadata alone keep them. Only a brand-new workbook then gets the engine's values. The
+  // whole output is built in memory and written once.
   let output = first.buffer
   if (opts.converted || batchChangesValues(edits, structuralOps, plan, gateway)) {
     const removed = await withoutFormulaValues(output, {
@@ -413,6 +418,11 @@ export async function writeWorkbook(
           'the workbook calculates manually (calcMode="manual"): its formulas are saved without values, which appear once the workbook is recalculated (F9, or Ctrl+Alt+F9 for every formula)',
       })
     if (notes.length) base.notes = notes
+  }
+  if ((opts.converted || opts.created) && xlsxWasmPath()) {
+    const filled = await newWorkbookValues(output)
+    output = Buffer.from(filled.bytes)
+    base.engineValues = filled.count
   }
   if (opts.finish) output = Buffer.from(await opts.finish(output))
   await writeChecked(outputPath, output)

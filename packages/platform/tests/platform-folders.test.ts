@@ -217,3 +217,46 @@ describe('package folders in the platform', () => {
     expect(later.files.path?.(opened!.id)).toBe('/w/Report.gladdoc')
   })
 })
+
+describe('the project folder kept across visits', () => {
+  it('a project folder is remembered, recalled with its permission state, and forgotten', async () => {
+    const storage = new MemoryStorage()
+    const picked = fsaHandle('project')
+    const platform = createPlatform({
+      storage,
+      pickers: () => ({ showDirectoryPicker: async () => picked }),
+    })
+    expect(await platform.files.recallProjectFolder?.()).toBeNull()
+    const handle = await platform.files.pickProjectFolder?.()
+    await platform.files.rememberProjectFolder?.(handle!)
+    const later = createPlatform({ storage })
+    expect(await later.files.recallProjectFolder?.()).toEqual({ handle: picked, granted: true })
+    const asking = Object.assign(fsaHandle('asking'), {
+      queryPermission: async () => 'prompt' as PermissionState,
+    })
+    await later.files.rememberProjectFolder?.(asking)
+    expect((await later.files.recallProjectFolder?.())?.granted).toBe(false)
+    await later.files.rememberProjectFolder?.(null)
+    expect(await later.files.recallProjectFolder?.()).toBeNull()
+  })
+
+  it('a package folder opened as the project and as a document keeps an id of its own', async () => {
+    const report = fsaHandle('Report.gladdoc')
+    report.isSameEntry = async (other) => other === report
+    const entries = { mimetype: DOC, ...MANIFEST, 'body.gdt': 'one\n' }
+    await writePackageFolder(fsaDirectory(report), unpackPackage(zip(entries)))
+    const storage = new MemoryStorage()
+    const platform = createPlatform({ storage })
+    await platform.files.rememberProjectFolder?.(report)
+    const [opened] = await platform.files.openHandles([report])
+    const other = fsaHandle('source')
+    await platform.files.rememberProjectFolder?.(other)
+    await createPlatform({ storage }).files.save({
+      ...opened!,
+      bytes: zip({ ...entries, 'body.gdt': 'two\n' }),
+    })
+    expect(await fsaDirectory(other).list()).toEqual([])
+    expect(strFromU8(await fsaDirectory(report).read('body.gdt'))).toBe('two\n')
+    expect((await platform.files.recallProjectFolder?.())?.handle).toBe(other)
+  })
+})

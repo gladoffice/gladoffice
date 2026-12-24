@@ -102,6 +102,10 @@ export function normalizedFormat(format: ParaFormat | undefined): unknown {
     format.wordWrap ?? null,
     format.overflowPunct ?? null,
     format.emptyRunSizeHalfPoints ?? null,
+    // set in characters or lines, never by the parser: an edit even where the twips are the same
+    format.indentChars || format.spacingLines
+      ? JSON.stringify([format.indentChars, format.spacingLines])
+      : null,
   ]
   // a format with only display-only fields (borderReset...) saves as none: the editor
   // hands back no format for it, which must not read as an edit

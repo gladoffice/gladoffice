@@ -213,6 +213,17 @@ it('an undo back to the saved state while a save writes keeps the tab unsaved', 
   expect(workspace.hasUnsavedWork()).toBe(true)
 })
 
+it('a tab whose closing would lose work it reports as busy counts as unsaved work', async () => {
+  // Code & Text's edited project files (editors/code-text.md, Project folder): the window and
+  // the app ask before closing, as they do for a dirty tab
+  const { tab } = await mounted(file('report', 'Report.docx'))
+  expect(workspace.hasUnsavedWork()).toBe(false)
+  tab.busy = '1 project file has unsaved changes.'
+  expect(workspace.hasUnsavedWork()).toBe(true)
+  tab.busy = null
+  expect(workspace.hasUnsavedWork()).toBe(false)
+})
+
 it('a save marks saved only the revision its capture holds', async () => {
   const { tab, editor } = await mounted(file('report', 'Report.docx'))
   editor.edit()

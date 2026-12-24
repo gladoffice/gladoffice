@@ -6,6 +6,7 @@ import { URL as NodeURL } from 'node:url'
 import { flushSync } from 'svelte'
 import type { Editor } from '@tiptap/core'
 import { closeHistory } from '@tiptap/pm/history'
+import { deleteColumn } from '@tiptap/pm/tables'
 import JSZip from 'jszip'
 import { buildBlankDocx } from '@gladoffice/docx-engine'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
@@ -402,6 +403,46 @@ it('a Word recovery copy, unchecked by the field guard, is marked to save as a n
   await view.api.openCopy()
   expect(copied(view).saveAsFirst).toBeUndefined()
   expect((await view.handle.save()).saveAsFirst).toBeUndefined()
+})
+
+it('a formula column deleted in the editor: Save refuses, the recovery copy keeps the edit', async () => {
+  // the edit the field guard refuses goes through the mounted editor, so the recovery capture
+  // must reach the writer as one (Codex review of fix/recovery-guard-saveas r2, P3)
+  const run = (text: string) => `<w:r><w:t xml:space="preserve">${text}</w:t></w:r>`
+  const field = (instr: string, result: string) =>
+    `<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> ${instr} </w:instrText></w:r>` +
+    `<w:r><w:fldChar w:fldCharType="separate"/></w:r>${run(result)}<w:r><w:fldChar w:fldCharType="end"/></w:r>`
+  const cell = (inner: string) =>
+    `<w:tc><w:tcPr><w:tcW w:w="2000" w:type="dxa"/></w:tcPr><w:p>${inner}</w:p></w:tc>`
+  const zip = await JSZip.loadAsync(await buildBlankDocx())
+  const xml = await zip.file('word/document.xml')!.async('string')
+  zip.file(
+    'word/document.xml',
+    xml.replace(
+      '<w:p/>',
+      `<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="2000"/><w:gridCol w:w="2000"/></w:tblGrid>` +
+        `<w:tr>${cell(field('=SUM(ABOVE)', '41'))}${cell(field('DATE', '2026'))}</w:tr></w:tbl>` +
+        `<w:p>${run('After')}</w:p>`,
+    ),
+  )
+  const file = { ...(await source()), bytes: await zip.generateAsync({ type: 'uint8array' }) }
+  const view = await open({ file })
+  const { editor } = await ready(view)
+  let at = -1
+  editor.state.doc.descendants((node, pos) => {
+    if (at < 0 && node.isText && node.text!.includes('41')) at = pos + node.text!.indexOf('41')
+  })
+  expect(at).toBeGreaterThan(0)
+  flushSync(() => {
+    editor.commands.setTextSelection(at)
+    deleteColumn(editor.state, editor.view.dispatch)
+  })
+  await expect(view.handle.save()).rejects.toThrow(/Saving would lose a field/)
+  const copy = await view.handle.save({ background: true })
+  expect(copy.saveAsFirst).toBe(true)
+  const written = await documentXml(copy)
+  expect(written).not.toMatch(/=SUM\(ABOVE\)/)
+  expect(written).toMatch(/DATE/)
 })
 
 it('a Markdown undo back to the opened text reports a revision', async () => {

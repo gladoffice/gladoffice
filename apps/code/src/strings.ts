@@ -79,6 +79,32 @@ export const english = {
   versionReadFailed: 'Could not read this version: {error}',
   aiComparedDisk: 'Compared with the file on disk',
   aiNoDiskFile: 'No file on disk to compare with',
+  // the Project panel (docs/spec/editors/code-text.md, Project folder)
+  projectPanel: 'Project',
+  projectOpenFolder: 'Open folder…',
+  projectRefresh: 'Refresh',
+  projectReopen: 'Reopen {name}',
+  projectNewFile: 'New file…',
+  projectRename: 'Rename…',
+  projectDelete: 'Delete…',
+  projectSave: 'Save',
+  projectCloseTab: 'Close {name}',
+  projectUnsaved: 'Unsaved changes',
+  projectUnsavedFiles: 'Project files with unsaved changes: {count}. Closing loses them.',
+  projectNoPicker:
+    'This browser cannot open a folder. Use Chrome or Edge, or the GladOffice desktop app.',
+  projectEmpty: 'Open a folder to see its files here.',
+  projectMoreHidden: '{count} more not shown',
+  projectNamePrompt: 'File name',
+  projectConfirmDelete: 'Delete “{name}” from the folder? This cannot be undone.',
+  projectConfirmClose: '“{name}” has unsaved changes. Close it anyway?',
+  projectErrorExists: '“{name}” already exists.',
+  projectErrorBadName: '“{name}” is not a usable file name.',
+  projectErrorTooLarge: '“{name}” is too large to open here (the limit is 5 MB).',
+  projectErrorNotText: '“{name}” is not a text file, so it cannot be edited here.',
+  projectErrorMissing: '“{name}” is no longer in the folder.',
+  projectErrorOther: 'That did not work: {error}',
+  projectChangedOnDisk: '“{name}” was changed on disk by another program since it was opened here.',
 }
 // The list's row labels are keys too, but their English is in shortcut-rows.ts, which loads with
 // the list and the command search: here it would be in Code's first open (build 35 budget).

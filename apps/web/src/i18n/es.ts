@@ -420,6 +420,8 @@ export default {
   fontNoticeSameWidths: '{family} → {face} (mismo ancho por carácter)',
   fontNoticeOtherLook: '{family} → {face} (aspecto diferente)',
   fontNoticeSimilarFont: 'una fuente similar',
+  fontsReplacedAsk: 'Estas fuentes no están disponibles aquí y se sustituirán: {fonts}',
+  fontsReplacedContinue: 'Continuar',
   editorChoiceLabel: 'Editor de este archivo',
   openWithEditor: 'Abrir con {editor}',
   markdownAsSource: 'Editando el código fuente de Markdown.',
@@ -485,6 +487,8 @@ export default {
   errorFileInUse: 'Otro programa está usando el archivo. Inténtalo de nuevo.',
   errorFolderMissing:
     'No se encuentra su unidad o carpeta. Conéctala e inténtalo de nuevo, o guarda un documento abierto en otro lugar con Guardar como.',
+  replaceFolderConfirm: '{name} ya existe en esta carpeta. ¿Quieres reemplazarlo?',
+  replaceFolder: 'Reemplazar',
   starFile: 'Marcar «{name}» con una estrella',
   unstarFile: 'Quitar la estrella de «{name}»',
   removeRecent: 'Quitar «{name}» de la lista',

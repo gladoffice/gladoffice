@@ -2,6 +2,9 @@
 import type { en } from './en';
 
 export default {
+  'app.fontsReplacedAsk': '以下字体在此设备上不可用，将被替换：{fonts}',
+  'app.fontsSimilar': '相似字体',
+  'app.fontsReplacedContinue': '继续',
   'app.untitled': '未命名.pdf',
   'app.largeFile': '“{name}”是大文件（{size} MB），打开和编辑可能较慢。',
   'app.saveFailed': '无法保存PDF。你的编辑仍保留在当前文档中。',

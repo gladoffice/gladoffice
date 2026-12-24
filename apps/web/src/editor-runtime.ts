@@ -194,7 +194,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
   files = createEditorFileBridge({ kind: message.kind, send })
   const asks = files
   setDialogHost({
-    confirm: (text) => asks.ask(text),
+    confirm: (text, labels) => asks.ask(text, false, labels?.title, labels?.confirm),
     alert: async (text, title) => void (await asks.ask(text, true, title)),
   })
   let currentTheme = message.theme
@@ -241,6 +241,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       void linkBridge().then((bridge) => bridge.receive(data))
       return
     }
+    if (data.type === 'detached') return handle?.detached?.()
     if (
       files?.receive(data) ||
       agentHost?.receive(data) ||

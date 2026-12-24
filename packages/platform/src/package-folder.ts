@@ -13,11 +13,11 @@
 import { zipSync, type Zippable } from 'fflate'
 import { readAudioFolder, writeAudioEntries } from './audio-folder'
 import { unzipAudioPackage } from './audio-package'
-import { PlatformError } from './errors'
+import { PlatformCancelledError, PlatformError } from './errors'
 import { sameBytes } from './same-bytes'
 import { unzipCapped } from './unzip-capped'
 import { assertWritableTarget } from './write-guard'
-import type { DirectoryHandleLike } from './directory-handle'
+import type { DirectoryHandleLike, PackageDirectory, PackageEntry } from './directory-handle'
 import {
   classifyListing,
   entryCount,
@@ -42,36 +42,12 @@ import {
 /** A package's entries by their `/` path, `mimetype` first. */
 export type PackageFiles = Map<string, Uint8Array>
 
-/**
- * A folder's entry. `other` is one the package code never reads, writes or removes: a link,
- * a device, or (desktop) a name that is not UTF-8, by its lossy name. `size`: a file's bytes,
- * when the listing knows them without reading the file.
- */
-export interface PackageEntry {
-  name: string
-  kind: 'file' | 'directory' | 'other'
-  size?: number
-}
-
-/** A folder, as small as reading and writing a package needs. */
-export interface PackageDirectory {
-  readonly name: string
-  /** the File System Access (or desktop) handle behind it, kept for the next save */
-  readonly handle?: DirectoryHandleLike
-  /** refused past `limit` entries while it is read: a package folder is listed with one */
-  list(limit?: number): Promise<PackageEntry[]>
-  /** a file's bytes without reading them (a browser's `File` is read only when asked) */
-  size?(name: string): Promise<number>
-  /** a file's bytes, refused past `max` on the file as opened */
-  read(name: string, max?: number): Promise<Uint8Array>
-  write(name: string, bytes: Uint8Array): Promise<void>
-  /** the entry looked at again and removed only when it is still of `kind`: a regular file,
-   * or a folder only when it is empty; never recursive, anything else is left as it is */
-  remove(name: string, kind: 'file' | 'directory'): Promise<void>
-  directory(name: string, create?: boolean): Promise<PackageDirectory>
-}
-
-export { isDirectoryHandle, type DirectoryHandleLike } from './directory-handle'
+export {
+  isDirectoryHandle,
+  type DirectoryHandleLike,
+  type PackageDirectory,
+  type PackageEntry,
+} from './directory-handle'
 
 /** A File System Access directory handle (or the desktop app's) as a package directory. */
 export function fsaDirectory(handle: DirectoryHandleLike): PackageDirectory {
@@ -865,17 +841,25 @@ const notAPackage = (name: string) =>
  * holds a package of this media type, or is empty and named like the file (`*.gladdoc`);
  * else a subfolder `name` in it, refused when one of that name in any letter case exists and
  * is neither empty nor such a package. A save never removes a file it did not write, nor
- * writes over a newer audio project (`assertWritableTarget`).
+ * writes over a newer audio project (`assertWritableTarget`). A subfolder that already holds
+ * such a package was not picked by the user: `replace` is asked first, as a file picker asks,
+ * and without a yes the save is cancelled.
  */
 export async function prepareSaveFolder(
   picked: PackageDirectory,
   name: string,
   mimetype: string,
+  replace?: (name: string) => Promise<boolean>,
 ): Promise<PackageDirectory> {
   const dir = await saveFolder(picked, name, mimetype)
   await assertWritableTarget({ kind: 'folder', name: dir.name, dir })
+  // asked last: never for a folder the save would refuse anyway
+  if (dir !== picked && !empty(await dir.list(LISTED)) && !(await replace?.(dir.name)))
+    throw new PlatformCancelledError('Save file')
   return dir
 }
+
+const empty = (listed: PackageEntry[]) => !listed.some((entry) => !isDotName(entry.name))
 
 async function saveFolder(
   picked: PackageDirectory,
@@ -883,7 +867,6 @@ async function saveFolder(
   mimetype: string,
 ): Promise<PackageDirectory> {
   const extension = /\.[^.]+$/.exec(name)?.[0].toLowerCase() ?? ''
-  const empty = (listed: PackageEntry[]) => !listed.some((entry) => !isDotName(entry.name))
   // the folder picked is the user's, not a package: listed once, without the package limit
   const listed = await picked.list()
   if (
@@ -991,7 +974,8 @@ export async function saveFolderHandle(
   picked: DirectoryHandleLike,
   name: string,
   bytes: Uint8Array,
+  replace?: (name: string) => Promise<boolean>,
 ): Promise<DirectoryHandleLike> {
   const mimetype = packageMimetype(unpackPackage(bytes)) ?? ''
-  return (await prepareSaveFolder(fsaDirectory(picked), name, mimetype)).handle!
+  return (await prepareSaveFolder(fsaDirectory(picked), name, mimetype, replace)).handle!
 }

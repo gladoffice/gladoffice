@@ -92,4 +92,33 @@ export default {
   versionReadFailed: 'Impossible de lire cette version : {error}',
   aiComparedDisk: 'Comparaison effectuée avec le fichier sur le disque',
   aiNoDiskFile: 'Aucun fichier sur le disque à comparer',
+  projectPanel: 'Projet',
+  projectOpenFolder: 'Ouvrir un dossier…',
+  projectRefresh: 'Actualiser',
+  projectReopen: 'Rouvrir {name}',
+  projectNewFile: 'Nouveau fichier…',
+  projectRename: 'Renommer…',
+  projectDelete: 'Supprimer…',
+  projectSave: 'Enregistrer',
+  projectCloseTab: 'Fermer {name}',
+  projectUnsaved: 'Modifications non enregistrées',
+  projectUnsavedFiles:
+    'Fichiers du projet avec des modifications non enregistrées : {count}. Si vous fermez le projet, ces modifications seront perdues.',
+  projectNoPicker:
+    'Ce navigateur ne peut pas ouvrir de dossier. Utilisez Chrome, Edge ou l’application de bureau GladOffice.',
+  projectEmpty: 'Ouvrez un dossier pour voir ses fichiers ici.',
+  projectMoreHidden: '{count} autres non affichés',
+  projectNamePrompt: 'Nom du fichier',
+  projectConfirmDelete: 'Supprimer « {name} » du dossier ? Cette action est irréversible.',
+  projectConfirmClose:
+    '« {name} » contient des modifications non enregistrées. Le fermer quand même ?',
+  projectErrorExists: '« {name} » existe déjà.',
+  projectErrorBadName: '« {name} » n’est pas un nom de fichier valide.',
+  projectErrorTooLarge: '« {name} » est trop volumineux pour être ouvert ici (limite de 5 MB).',
+  projectErrorNotText:
+    '« {name} » n’est pas un fichier texte et ne peut donc pas être modifié ici.',
+  projectErrorMissing: '« {name} » n’est plus dans le dossier.',
+  projectErrorOther: 'Échec de l’opération : {error}',
+  // English until translated (the shell's errorChangedOnDisk)
+  projectChangedOnDisk: '“{name}” was changed on disk by another program since it was opened here.',
 } satisfies CodeStrings

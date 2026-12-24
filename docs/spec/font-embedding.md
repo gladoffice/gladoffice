@@ -423,7 +423,113 @@ The list, the status logic, the subsetter, the slice merger and the writers load
 (`onUseAfterOpen` chunks); none is in a first open. `node tools/check-web-build.mjs` passes
 with the existing budgets.
 
+## 10. Fonts that will be replaced (Beta)
+
+Decision 2026-11-24 (Beta). When a document names a font that is not available here,
+Save As and Export say so before the file is written, and name the face that stands in.
+
+- **Which fonts.** A family is replaced when the list (section 3) gives it the status
+  `missing` (not hosted, not stored in the file, not on the device), or `metric-only`
+  without a metric-compatible face (Aptos, Verdana, Georgia…: a stand-in with a different
+  look). Families drawn in a metric-compatible face (Calibri → Carlito…) keep their layout
+  and are left out, as in the open-time notice (fonts.md, Font substitution notice). Installed
+  fonts this browser cannot read (`no-access`, `no-browser-access`) draw themselves and are
+  left out too, except from a Docs or Sheets PDF: that writer needs each font's bytes and
+  draws one it cannot read in a similar face (fonts.md, Exports), so there they are replaced
+  (`replacedFonts(rows, { unreadable: true })`); the artboard editors draw such a font into
+  the page picture and keep it. One function answers it for every caller: `replacedFonts(rows)` in
+  `@gladoffice/fonts/substitution` (pure, light enough for the shell), and
+  `unavailableFonts(uses, stored, standIn?)` in `@gladoffice/fonts/embed`, which works out
+  the rows first; each family once with the face that stands in (`face`; null when the
+  browser picks it). `replacedFontsList` writes the list ("Foo Sans → Noto Serif, …").
+- **The face that stands in.** An editor that knows its fallback names it on the row
+  (`EmbedFontRow.standIn`): Docs its fallback chain's first available face, Sheets the face
+  its cell alias table draws. Otherwise the line says "a similar font", as the open-time
+  notice does.
+- **Which formats.** Only formats whose writer draws the text or carries its font files, where
+  a font missing here changes the file: PDF, pictures (PNG, JPEG, WebP, GIF, page images,
+  handouts), SVG, video, HTML and EPUB (`drawsText(format)`). Documents that keep the font's
+  name (docx, pptx, xlsx, odt, .glad, .gladdoc, Markdown, txt, CSV, code projects) ask
+  nothing and read no font list (owner's coordinator, 2026-12-10).
+- **It never blocks.** A check that fails (a font chunk that will not load, a probe that
+  throws, an editor that sends a broken list) counts as "nothing replaced": the save or
+  export goes on.
+- **When it asks.** The user's Save As (after Save as type) and each editor's own
+  Export, before anything is written: the shell's confirm dialog says "These fonts aren't
+  available here and will be replaced: Foo Sans → a similar font, Bar Serif → Noto Serif."
+  with **Continue** (writes) and **Cancel** (writes nothing, the document is unchanged).
+  The shell asks for Save As from the editor's font list (`EditorHandle.fontEmbedding`, the
+  `font-embedding` message), so every editor that gives the list is covered: Docs, Design,
+  Slides, Website & App and Video; Sheets, whose list holds the families of the cells read
+  (not every style the workbook carries) only for this question (a workbook embeds none; its
+  formats show no Embed fonts row); and the PDF editor, whose list holds the families its new
+  or restyled text asked for but could not embed (such a run draws in a standard PDF font;
+  text the file already had keeps its embedded face). An editor's own Export asks through
+  its own confirm: the artboard editors' `choiceDialog` (beside the font download warning);
+  Docs (Export PDF, page images, HTML, EPUB), Sheets (Export PDF, Export HTML) and the PDF
+  editor (Convert › To Images) through the platform's `dialogs.confirm` with
+  `{ confirm: 'Continue' }`, which in a frame is the shell's own dialog with Continue and
+  Cancel (a second click in Docs while it is open joins the same question). The PDF editor's
+  plain Save asks too, since that is how a PDF is usually written, but once per set of
+  replaced fonts in the tab's session: a later Save with the same fonts writes at once, a
+  new font that falls back asks again. Its Convert to Word, Excel, PowerPoint and text keep
+  font names and ask nothing. Any other plain Save, a recovery copy, an AI's save or export
+  and a Batch convert never ask.
+- **Agents.** Agents never get the question. The CLI's `convert` (and its MCP tool) gives a
+  `fonts_replaced` warning ("fonts not available here, replaced: Foo Sans → a similar
+  font"); the CLI has no device fonts, so every family that is not hosted or stored and has no
+  metric-compatible face is listed. The workspace control's `document_export` and
+  `document_save_as` (the in-app assistant and outside agents, agent-rpc.md) add
+  `fontsReplaced: [{ family, face }]` to their result, from the same font list, read before
+  the save (a Save As in another format reopens, so closes, the tab). The same format rule
+  applies: a CLI convert to docx or txt gives no `fonts_replaced`.
+- Not in this step: a per-document "don't ask again" (owner's coordinator, 2026-12-10:
+  skipped).
+
 ## Acceptance
+
+Fonts that will be replaced (section 10):
+
+- `a missing family and a look-alike Office stand-in are replaced; metric-compatible and installed ones are not`
+  (`packages/fonts/tests/embed.test.ts`)
+- `unavailableFonts names the stand-in the editor gives, else none`
+  (`packages/fonts/tests/embed.test.ts`)
+- `Save As asks before writing when fonts will be replaced, and Cancel writes nothing`
+  (`apps/web/tests/save-fonts-replaced.test.ts`)
+- `Save As does not ask when every font is available, nor for a plain Save or an AI's save`
+  (`apps/web/tests/save-fonts-replaced.test.ts`)
+- `Save As to a format that keeps font names asks nothing and reads no font list`
+  (`apps/web/tests/save-fonts-replaced.test.ts`)
+- `a failing font check never stops the save` (`apps/web/tests/save-fonts-replaced.test.ts`)
+- `Export asks before writing when fonts will be replaced` (artboard,
+  `packages/artboard/src/fonts/replaced.test.ts`)
+- `Export to a format that keeps font names asks nothing, and a failing check never stops it`
+  (artboard, `packages/artboard/src/fonts/replaced.test.ts`)
+- `Docs' Export names the fonts that will be replaced with the face its chain draws`
+  (`apps/docs/tests/font-embedding.test.ts`; a PDF also names an installed font the browser
+  will not hand over, HTML does not; a second click joins; a failing check exports)
+- `Save As names the cell fonts that will be replaced with the face the alias table draws`
+  (`apps/sheets/tests/font-report.test.ts`)
+- `Sheets' Export PDF asks before writing when cell fonts will be replaced`
+  (`apps/sheets/tests/font-report.test.ts`; Export HTML too; a failing check exports)
+- `Sheets lists only the fonts its cells use, not every style the workbook carries`
+  (`apps/sheets/tests/range-fonts.test.ts`)
+- `the PDF editor names the families its new text could not embed, not the PDF’s own fonts`
+  (`apps/pdf/tests/engine/replaced-fonts.test.ts`)
+- `the PDF editor’s picture export asks when new text fell back, and a failing check exports`
+  (`apps/pdf/tests/engine/replaced-fonts.test.ts`)
+- `the PDF editor's plain Save asks once per set of replaced fonts`
+  (`apps/web/tests/save-fonts-replaced.test.ts`)
+- `a frame's question is the shell's dialog: the answer comes back, a closed frame says no`
+  (`apps/web/tests/editor-file-bridge.test.ts`: the title and the Continue button reach the shell)
+- `convert warns fonts_replaced with the families and their stand-ins`
+  (`packages/cli/tests/font-embed.test.ts`; to HTML, not to txt)
+- `an AI export or save as names the fonts that will be replaced, never asking`
+  (`apps/web/tests/control.test.ts`; read before the save, a failing check still saves)
+- E2E, Chromium (`e2e/web/font-replaced.spec.ts`): `Save As of a docx naming a missing font
+asks first and Cancel keeps the file unwritten`, `Save As to a format that keeps font names
+asks nothing`, `Docs' own Export PDF asks with Continue in the shell's dialog`, `a design's
+PDF export naming a missing font asks first`.
 
 Core (`packages/fonts/tests/embed.test.ts`):
 

@@ -281,3 +281,109 @@ price list in linear time`.
   - Unit (`apps/code/tests/mount.test.ts`): `an edit typed while a save is written is
 kept by the next save`, `a save that matches the text leaves the file unedited`,
     `an untitled file keeps one id across captures`.
+
+### Project folder (Beta)
+
+Owner decision, 2026-12-08: the first Beta item. Code & Text opens a folder as a project and
+shows it as a file tree beside the text.
+
+- **Opening:** the toolbar's Project button opens the panel; Open folder… asks for a folder
+  through the platform's folder picker (`BrowserPickers.showDirectoryPicker`): the File System
+  Access picker in Chromium, the desktop app's own folder dialog (the same grant package
+  folders use, docs/spec/gladdoc.md › Folder form). Where neither exists (Firefox, Safari,
+  phones) the panel says so and offers nothing else. The folder is read through
+  `fsaDirectory` (`@gladoffice/platform/package-folder`); the CLI reads the same model
+  through its `nodeDirectory`.
+- **Listing:** a folder is listed only when it is expanded. `.git` and `node_modules` are
+  hidden; folders come before files, each sorted by name. A folder of more than 2,000 entries
+  shows the first 2,000 and a line saying how many are hidden. Links and odd entries are not
+  shown. Refresh lists the expanded folders again and keeps those that still exist expanded.
+- **Next visit:** the opened folder is kept (`files.rememberProjectFolder`: the handle in the
+  handles store on the web, its path in the desktop app) and comes back when the panel next
+  opens (`files.recallProjectFolder`). It is never one of the documents' handles: a package
+  folder opened both ways keeps a document id of its own. Where the browser must ask for permission again, the
+  panel shows Reopen <name>, whose click asks; nothing is read before that.
+- **Keyboard:** the tree follows the ARIA tree pattern (`tree`, `treeitem` with level, expanded
+  and selected; one row in the tab order): Up and Down move, Home and End go to the first and
+  last row, Right expands a folder or goes into it, Left collapses it or goes to the parent,
+  Enter opens a file or toggles a folder, F2 renames a file and Delete deletes it (both asking
+  as the buttons do).
+- **Paths:** every path is relative to the project folder and `/`-separated; `..`, `.`, an
+  empty part, a backslash or a leading `/` is refused, so nothing outside the folder is reached.
+- **Files:** clicking a file opens it in the panel's own tab strip, where it is edited; a file
+  larger than 5 MB or not UTF-8 text is refused with a notice. A tab with edits not yet written
+  shows a dot; Save in the panel writes it back into the folder, with its line ending and
+  byte-order mark kept as in the document editor. As for any Save (shell.md, A file changed on
+  disk), a file whose text is neither what the tab last read or wrote nor what is being saved
+  is replaced only after a question (Replace or Cancel; Cancel keeps the edits in the tab); one
+  no longer there is written anew, its folder too. Opening a file again whose tab
+  holds no edits shows it as it is on disk now. Closing an edited tab asks
+  first. While any project tab holds unsaved edits the editor reports itself busy (`onBusy`,
+  naming how many), so closing the Code & Text tab asks first, and the window, the app and a
+  reload ask as for unsaved work (shell.md, Long actions).
+- **Open files:** one store per project (`apps/code/src/project/files.svelte.ts`,
+  `ProjectFiles`) holds the tabs; the panel and the assistant's tools change them only through
+  it. Its rules:
+  - A tab is one object for as long as it is open, whatever its path or text, so text typed
+    while anything else runs is never lost and a rename keeps the undo history.
+  - A tab holds the text on disk as last read or written (none for a new file) and its text
+    now; it is unsaved exactly while the two differ.
+  - Every task on the folder waits for the one before it to end: a file deleted during its save
+    stays deleted.
+  - A path belongs to one file: a new name is refused when a file on disk or another tab has it.
+  - The assistant may write only over what it has read: its write is refused unless the tab's
+    text, or without a tab the file's, is what it last read or wrote there, whoever changed it
+    since. Only a new file needs no read. A change by another program after the write is asked
+    about at the save.
+  - A first save that fails leaves no empty file, and the next one writes the file as a new one.
+- **Changes:** New file… asks for a name and refuses one that exists; Rename… asks for a new
+  name and refuses one that exists (the bytes are written under the new name, then the old file
+  is removed). A name "exists" when another entry has it in any case, since Windows and macOS
+  treat both as one file; a rename that changes only the case goes through a temporary name,
+  so the file is never removed under its new name. The desktop app grants no hidden file, so
+  names with a leading dot are neither shown nor made there; the assistant neither lists, reads nor
+  writes one in a browser either. Delete… asks for confirmation and removes only a regular file, never a folder.
+  Every question is the shell's own dialog, never a browser dialog.
+- **AI and CLI:** one core, `apps/code/src/project/project.ts` (`listProject`,
+  `readProjectFile`, `writeProjectFile`, `createProjectFile`, `renameProjectFile`,
+  `deleteProjectFile`) over a `PackageDirectory`. The CLI's `text list <folder>` (MCP
+  `text_list`) lists a folder the same way; files in it are read and written with `text read`
+  and `text apply` (MCP `text_read`, `text_apply`), which already work on any text file on disk.
+  The in-app assistant has `text_list` (the MCP tool's name, on the open project),
+  `text_project_read` (a file's open tab as it stands, unsaved edits included, else the file)
+  and `text_project_write` (`apps/code/src/project/agent.ts`); a write
+  goes into the file's tab as one undoable, unsaved edit, which the user saves, never straight
+  to disk; a new file is only a tab until its first Save makes it (refused if a file of that
+  name appeared meanwhile; folders on its way are made with it), so an abandoned run leaves nothing on disk. Its tabs' edits are undone in their tabs, not by
+  the dock's Undo of the run.
+- **Editing:** a project tab edits in CodeMirror with the document editor's own setup
+  (`apps/code/src/editor-setup.ts`) and the syntax its name gives; each open tab keeps its
+  view, so its undo history survives switching tabs; Ctrl+S in it saves that tab.
+- **Acceptance:**
+  - Unit (`apps/code/tests/project.test.ts`): `lists folders first and hides .git and
+node_modules`, `caps a large folder and says how many are hidden`, `refuses paths that leave
+the folder`, `reads, writes, creates, renames and deletes files`, `refuses to create or
+rename over an existing file`, `a case-only rename keeps the file on a case-insensitive file
+system`, `the tree expands lazily and keeps expanded folders on
+refresh`, `an open tab shows a dot until it is saved`, `arrow keys, Enter, F2 and Delete
+follow the tree pattern`, `the assistant lists, reads and stages writes in the open project`,
+    `a staged new file is a tab with nothing on disk until it is saved`, `text typed while the
+assistant opens another file stays unsaved`, `a change after the assistant’s write is asked
+about`, `the assistant’s write is refused over text it has not read`, `the assistant’s write is refused
+over what the user saved and closed, or another program wrote`, `the assistant writes again over
+its own text, until its tab closes unsaved`, `a failed
+first save leaves no file, and the next one writes it`, `a file deleted during its save stays
+deleted`, `a rename keeps the open file and refuses the name of a tab not on disk yet`.
+  - Unit (same file): `a file another program changed is found before a save, its own text and a
+missing file are not`, `a byte-order mark stays in the text`.
+  - Component (`apps/code/tests/project-panel.test.ts`): `a save asks before it replaces a
+project file changed on disk`, `an edited project file keeps its byte-order mark and CRLF`,
+    `a project file opened again shows what is on disk now`, `a rename keeps the undo history of
+the open file`, `a write the assistant stages is one undoable edit in the file’s own line
+ending`.
+  - CLI (`packages/cli/tests/text-list.test.ts`): `text list shows a folder like the editor`.
+  - Unit (`packages/platform/tests/platform-folders.test.ts`): `a project folder is
+remembered, recalled with its permission state, and forgotten`, `a package folder opened as the
+project and as a document keeps an id of its own`.
+  - E2E (`e2e/web/code-project-folder.spec.ts`): `a project folder opens, edits and saves a
+file in its tree`, `the project folder comes back after a reload`.

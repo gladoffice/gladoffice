@@ -16,6 +16,7 @@ import {
 import type {
   BrowserFileHandle,
   BrowserPickers,
+  ConfirmLabels,
   GitFolderHost,
   OfficeFile,
   PlatformApp,
@@ -38,6 +39,13 @@ import type {
  * (docs/spec/shell.md, Saving): no one reads and closes a save dialog in half a second.
  */
 const PICKER_FAILED_MS = 500
+/** Code & Text's project folder in the handles store; no file id has this form. */
+const PROJECT_FOLDER_KEY = 'code-project-folder'
+/** The documents' handles: the project folder is none, even when the same folder is opened as one. */
+const documentHandles = async (storage: PlatformStorage): Promise<StoredHandle[]> => {
+  const all = await storage.all<StoredHandle>('handles').catch((): StoredHandle[] => [])
+  return all.filter((entry) => entry.id !== PROJECT_FOLDER_KEY)
+}
 
 export interface PlatformOptions {
   storage?: PlatformStorage
@@ -46,7 +54,7 @@ export interface PlatformOptions {
   handleOf?: (file: File) => BrowserFileHandle | undefined
   inputFiles?: (options: OpenOptions) => Promise<File[]>
   download?: (file: OfficeFile) => Promise<void>
-  confirm?: (message: string) => boolean | Promise<boolean>
+  confirm?: (message: string, labels?: ConfirmLabels) => boolean | Promise<boolean>
   alert?: (message: string, title?: string) => void | Promise<void>
   now?: () => number
   createId?: () => string
@@ -413,7 +421,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     id: string,
   ): Promise<string[]> {
     if (!handle.isSameEntry) return []
-    const known = await storage.all<StoredHandle>('handles').catch(() => [])
+    const known = await documentHandles(storage)
     const same: string[] = []
     for (const entry of known)
       if (entry.id !== id && (await handle.isSameEntry(entry.handle).catch(() => false)))
@@ -425,7 +433,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     selected: (BrowserFileHandle | DirectoryHandleLike)[],
   ): Promise<OfficeFile[]> {
     if (!selected.length) return []
-    const known = await storage.all<StoredHandle>('handles').catch((): StoredHandle[] => [])
+    const known = await documentHandles(storage)
     // and the files open here whose handle storage had no room for either
     for (const id of unstoredHandles) {
       const handle = handles.get(id)
@@ -544,7 +552,10 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
   }
 
   /** Save As to a folder: the package goes in the picked folder or a folder of its own. */
-  async function chooseFolder(input: OfficeFile): Promise<DirectoryHandleLike> {
+  async function chooseFolder(
+    input: OfficeFile,
+    replace: SaveOptions['replaceFolder'],
+  ): Promise<DirectoryHandleLike> {
     let picked: DirectoryHandleLike
     try {
       picked = await pickers().showDirectoryPicker!.call(pickers(), { mode: 'readwrite' })
@@ -553,7 +564,12 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       throw error
     }
     await ensureWritable(picked)
-    return (await import('./package-folder')).saveFolderHandle(picked, input.name, input.bytes)
+    return (await import('./package-folder')).saveFolderHandle(
+      picked,
+      input.name,
+      input.bytes,
+      replace,
+    )
   }
 
   async function saveFile(input: OfficeFile, saveOptions: SaveOptions): Promise<OfficeFile> {
@@ -581,7 +597,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     // A new file or Save As must open the picker before any asynchronous storage access.
     if (saveOptions.saveAs && saveOptions.folder) {
       saveOptions.onPick?.()
-      handle = await chooseFolder(input)
+      handle = await chooseFolder(input, saveOptions.replaceFolder?.bind(saveOptions))
       picked = true
     } else if (saveOptions.saveAs && picker) {
       handle = await pick()
@@ -798,6 +814,43 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       fromFile: (file) => visible('Import file', () => importFile(file)),
       openHandles: (selected) => visible('Open files', () => importHandles(selected)),
       canSaveFolders: () => !!pickers().showDirectoryPicker,
+      rememberProjectFolder: (handle) =>
+        visible('Open files', () =>
+          storage.write([
+            handle
+              ? {
+                  store: 'handles',
+                  key: PROJECT_FOLDER_KEY,
+                  value: { id: PROJECT_FOLDER_KEY, handle } satisfies StoredHandle,
+                }
+              : { store: 'handles', key: PROJECT_FOLDER_KEY, delete: true },
+          ]),
+        ),
+      recallProjectFolder: async () => {
+        let handle: StoredHandle['handle'] | undefined
+        try {
+          handle = (await storage.get<StoredHandle>('handles', PROJECT_FOLDER_KEY))?.handle
+        } catch {
+          // a desktop folder that is gone, or storage that cannot be read: nothing to reopen
+          return null
+        }
+        if (!isDirectoryHandle(handle)) return null
+        const state = await handle.queryPermission?.({ mode: 'readwrite' })
+        return { handle, granted: state === undefined || state === 'granted' }
+      },
+      pickProjectFolder: () =>
+        visible('Open files', async () => {
+          try {
+            const picked = await pickers().showDirectoryPicker!.call(pickers(), {
+              mode: 'readwrite',
+            })
+            await ensureWritable(picked)
+            return picked
+          } catch (error) {
+            if (isPlatformCancellation(error)) return null
+            throw error
+          }
+        }),
       openFolder: () =>
         visible('Open files', async () => {
           let picked: DirectoryHandleLike
@@ -908,11 +961,11 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
         ),
     },
     dialogs: {
-      confirm: (message) =>
+      confirm: (message, labels) =>
         visible('Confirm', async () => {
           const confirm = options.confirm ?? dialogHost.confirm
           if (!confirm) throw new UnsupportedCapabilityError('Confirmation dialog')
-          return confirm(message)
+          return labels ? confirm(message, labels) : confirm(message)
         }),
       alert: (message, title) =>
         visible('Show alert', async () => {

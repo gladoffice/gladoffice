@@ -2,6 +2,9 @@
 import type { en } from './en';
 
 export default {
+  'app.fontsReplacedAsk': 'Fon ini tidak tersedia di sini dan akan diganti: {fonts}',
+  'app.fontsSimilar': 'fon yang serupa',
+  'app.fontsReplacedContinue': 'Teruskan',
   'app.untitled': 'Tanpa Tajuk.pdf',
   'app.largeFile':
     '"{name}" ialah fail besar ({size} MB). Membuka dan menyuntingnya mungkin perlahan.',

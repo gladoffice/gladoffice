@@ -75,6 +75,9 @@ describe('Code & Text agent surface', () => {
       'text_read',
       'text_apply',
       'text_diff',
+      'text_list',
+      'text_project_read',
+      'text_project_write',
     ])
     expect(context.document).toContain('long.txt (utf-8, LF line endings, 450 lines)')
     expect(context.document).toContain('200: line 200')

@@ -423,6 +423,8 @@ export const en = {
   // the drive is unplugged, the share offline, or the folder was renamed; follows "Could not save …:"
   errorFolderMissing:
     'Its drive or folder cannot be found. Connect it and try again, or save an open document elsewhere with Save As.',
+  replaceFolderConfirm: '{name} already exists in this folder. Replace it?',
+  replaceFolder: 'Replace',
   languageSaveFailed: 'This browser does not allow saving the language choice.',
   recoveryAvailable: 'A local recovery copy of “{name}” is available.',
   recoveryAvailableMany: 'Unsaved work from an earlier session: {n} documents.',
@@ -506,6 +508,9 @@ export const en = {
   fontNoticeSameWidths: '{family} → {face} (same widths)',
   fontNoticeOtherLook: '{family} → {face} (different look)',
   fontNoticeSimilarFont: 'a similar font',
+  // Save As names the fonts drawn here in another face (docs/spec/font-embedding.md, 10)
+  fontsReplacedAsk: 'These fonts aren’t available here and will be replaced: {fonts}',
+  fontsReplacedContinue: 'Continue',
   editorChoiceLabel: 'Editor for this file',
   openWithEditor: 'Open with {editor}',
   markdownAsSource: 'Editing the Markdown source.',

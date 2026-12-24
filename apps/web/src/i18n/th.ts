@@ -408,6 +408,8 @@ export default {
   fontNoticeSameWidths: '{family} → {face} (ความกว้างอักขระเท่าเดิม)',
   fontNoticeOtherLook: '{family} → {face} (หน้าตาต่างกัน)',
   fontNoticeSimilarFont: 'แบบอักษรที่คล้ายกัน',
+  fontsReplacedAsk: 'แบบอักษรเหล่านี้ไม่มีให้ใช้ที่นี่และจะถูกแทนที่: {fonts}',
+  fontsReplacedContinue: 'ดำเนินการต่อ',
   editorChoiceLabel: 'ตัวแก้ไขสำหรับไฟล์นี้',
   openWithEditor: 'เปิดด้วย {editor}',
   markdownAsSource: 'กำลังแก้ไขต้นฉบับ Markdown',
@@ -471,6 +473,8 @@ export default {
   errorFileInUse: 'โปรแกรมอื่นกำลังใช้ไฟล์นี้อยู่ — โปรดลองอีกครั้ง',
   errorFolderMissing:
     'ไม่พบไดรฟ์หรือโฟลเดอร์ของไฟล์นี้ โปรดเชื่อมต่อแล้วลองอีกครั้ง หรือบันทึกเอกสารที่เปิดอยู่ไว้ที่อื่นด้วย “บันทึกเป็น”',
+  replaceFolderConfirm: 'มี {name} อยู่ในโฟลเดอร์นี้แล้ว ต้องการแทนที่หรือไม่?',
+  replaceFolder: 'แทนที่',
   starFile: 'ติดดาว “{name}”',
   unstarFile: 'นำดาวออกจาก “{name}”',
   removeRecent: 'นำ “{name}” ออกจากรายการ',

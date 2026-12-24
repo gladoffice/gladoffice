@@ -2,6 +2,9 @@
 import type { en } from './en';
 
 export default {
+  'app.fontsReplacedAsk': '다음 글꼴은 여기에서 사용할 수 없어 대체됩니다: {fonts}',
+  'app.fontsSimilar': '비슷한 글꼴',
+  'app.fontsReplacedContinue': '계속',
   'app.untitled': '제목 없음.pdf',
   'app.largeFile':
     '"{name}" 파일은 용량이 큽니다({size} MB). 열거나 편집하는 데 시간이 오래 걸릴 수 있습니다.',

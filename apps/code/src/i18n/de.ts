@@ -92,4 +92,33 @@ export default {
   versionReadFailed: 'Diese Version konnte nicht gelesen werden: {error}',
   aiComparedDisk: 'Mit der Datei auf dem Datenträger verglichen',
   aiNoDiskFile: 'Keine Datei auf dem Datenträger zum Vergleichen',
+  projectPanel: 'Projekt',
+  projectOpenFolder: 'Ordner öffnen…',
+  projectRefresh: 'Aktualisieren',
+  projectReopen: '{name} erneut öffnen',
+  projectNewFile: 'Neue Datei…',
+  projectRename: 'Umbenennen…',
+  projectDelete: 'Löschen…',
+  projectSave: 'Speichern',
+  projectCloseTab: '{name} schließen',
+  projectUnsaved: 'Nicht gespeicherte Änderungen',
+  projectUnsavedFiles:
+    'Projektdateien mit nicht gespeicherten Änderungen: {count}. Beim Schließen gehen diese Änderungen verloren.',
+  projectNoPicker:
+    'Dieser Browser kann keine Ordner öffnen. Verwenden Sie Chrome, Edge oder die GladOffice-Desktop-App.',
+  projectEmpty: 'Öffnen Sie einen Ordner, um seine Dateien hier anzuzeigen.',
+  projectMoreHidden: '{count} weitere nicht angezeigt',
+  projectNamePrompt: 'Dateiname',
+  projectConfirmDelete:
+    '„{name}“ aus dem Ordner löschen? Dies kann nicht rückgängig gemacht werden.',
+  projectConfirmClose: '„{name}“ enthält nicht gespeicherte Änderungen. Trotzdem schließen?',
+  projectErrorExists: '„{name}“ ist bereits vorhanden.',
+  projectErrorBadName: '„{name}“ ist kein gültiger Dateiname.',
+  projectErrorTooLarge:
+    'Die Datei „{name}“ ist zu groß und kann hier nicht geöffnet werden (maximal 5 MB).',
+  projectErrorNotText: '„{name}“ ist keine Textdatei und kann daher hier nicht bearbeitet werden.',
+  projectErrorMissing: '„{name}“ befindet sich nicht mehr im Ordner.',
+  projectErrorOther: 'Vorgang fehlgeschlagen: {error}',
+  // English until translated (the shell's errorChangedOnDisk)
+  projectChangedOnDisk: '“{name}” was changed on disk by another program since it was opened here.',
 } satisfies CodeStrings

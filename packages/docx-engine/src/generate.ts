@@ -1747,6 +1747,8 @@ function paraSpacingXml(format: ParaFormat): string {
   if (format.spaceBefore && format.spaceBefore > 0) {
     attrs.push(`w:before="${Math.round(format.spaceBefore)}"`)
   }
+  const lines = format.spacingLines
+  if (lines?.before !== undefined) attrs.push(`w:beforeLines="${Math.round(lines.before)}"`)
   // explicit "0" must be written back: a bare literal would not override a
   // style-chain autospacing (Word resolves the attributes independently)
   if (format.spaceBeforeAuto !== undefined)
@@ -1755,6 +1757,7 @@ function paraSpacingXml(format: ParaFormat): string {
   if (format.spaceAfter !== undefined && format.spaceAfter >= 0) {
     attrs.push(`w:after="${Math.round(format.spaceAfter)}"`)
   }
+  if (lines?.after !== undefined) attrs.push(`w:afterLines="${Math.round(lines.after)}"`)
   if (format.spaceAfterAuto !== undefined)
     attrs.push(`w:afterAutospacing="${format.spaceAfterAuto ? 1 : 0}"`)
   if ((format.lineRule === 'exact' || format.lineRule === 'atLeast') && format.lineRawTwips) {
@@ -1822,6 +1825,7 @@ function formatPPrChildren(format: ParaFormat | undefined): PPrChild[] {
       indAttrs.push(`w:firstLine="${Math.round(format.indentFirstLine)}"`)
     else indAttrs.push(`w:hanging="${Math.round(-format.indentFirstLine)}"`)
   }
+  indAttrs.push(...charIndentAttrs(format.indentChars, undefined))
   if (indAttrs.length > 0) out.push({ name: 'w:ind', xml: `<w:ind ${indAttrs.join(' ')}/>` })
   if (format.align) {
     let jc: string = format.align === 'justify' ? 'both' : format.align
@@ -2116,21 +2120,85 @@ function sameIndent(a: ParaFormat, b: ParaFormat): boolean {
 }
 
 /**
- * Cancel attributes for the character-unit indents a paragraph was laid out
- * with. A rebuilt w:ind carries twips only, and Word keeps preferring a
+ * The character-unit attributes of a rebuilt w:ind: those of `write`, and a zero for each
+ * other one of `cancel`, the units the paragraph was laid out with. Word keeps preferring a
  * `*Chars` from the style chain over a twips twin (probed) — so an indent edit
  * on a paragraph in a CJK "first line 2 characters" style must write the
  * explicit `w:firstLineChars="0"` Word itself writes for pt indents, or the
  * style's character indent supersedes the edit on reload.
  */
-function charIndentCancelAttrs(chars: CharIndents | undefined): string[] {
-  if (!chars) return []
+function charIndentAttrs(
+  write: CharIndents | undefined,
+  cancel: CharIndents | undefined,
+): string[] {
   const out: string[] = []
-  if (chars.left) out.push('w:leftChars="0"')
-  if (chars.right) out.push('w:rightChars="0"')
-  if (chars.hanging) out.push('w:hangingChars="0"')
-  else if (chars.firstLine) out.push('w:firstLineChars="0"')
+  const attr = (name: string, w: number | undefined, c: number | undefined) => {
+    if (w) out.push(`w:${name}="${Math.round(w)}"`)
+    else if (c) out.push(`w:${name}="0"`)
+  }
+  attr('leftChars', write?.left, cancel?.left)
+  attr('rightChars', write?.right, cancel?.right)
+  if (write?.hanging) attr('hangingChars', write.hanging, undefined)
+  else if (write?.firstLine) attr('firstLineChars', write.firstLine, undefined)
+  else if (cancel?.hanging) attr('hangingChars', undefined, cancel.hanging)
+  else if (cancel?.firstLine) attr('firstLineChars', undefined, cancel.firstLine)
   return out
+}
+
+function sameSpacing(a: ParaFormat, b: ParaFormat): boolean {
+  const keys = [
+    'spaceBefore',
+    'spaceAfter',
+    'spaceBeforeAuto',
+    'spaceAfterAuto',
+    'lineSpacing',
+    'lineRule',
+    'lineRawTwips',
+  ] as const
+  return keys.every((k) => a[k] === b[k])
+}
+
+/**
+ * The line and character units of the parsed paragraph that an edit left
+ * alone: a side whose twips value is unchanged keeps its beforeLines, an
+ * indent component whose twips are unchanged keeps its *Chars, so a format
+ * edit elsewhere in the paragraph does not turn them into points.
+ */
+function withKeptUnits(format: ParaFormat, original: ParaFormat | undefined): ParaFormat {
+  if (!original) return format
+  const f: ParaFormat = { ...format }
+  const force = original.linesInForce
+  if (force) {
+    // a changed side is cancelled with a zero, or a style's line value would win on reload
+    const lines: NonNullable<ParaFormat['spacingLines']> = { ...f.spacingLines }
+    const side = (k: 'before' | 'after', twips: 'spaceBefore' | 'spaceAfter') => {
+      if (lines[k] || !force[k]) return
+      lines[k] = f[twips] === original[twips] ? force[k] : 0
+    }
+    side('before', 'spaceBefore')
+    side('after', 'spaceAfter')
+    if (lines.before !== undefined || lines.after !== undefined) f.spacingLines = lines
+  }
+  const oc = original.charIndents
+  if (oc) {
+    // side by side: a side the edit set keeps its own value, the others keep the file's
+    const chars: CharIndents = { ...f.indentChars }
+    const firstSame = f.indentFirstLine === original.indentFirstLine
+    const leftSame = f.indentLeft === original.indentLeft
+    const special = chars.firstLine !== undefined || chars.hanging !== undefined
+    // in Word's character mode the left edge counts the hanging indent: a new hanging
+    // indent moves the twips left, not the character one
+    const hangingNow = !!chars.hanging || (f.indentFirstLine ?? 0) < 0
+    const leftHeld = leftSame && (firstSame || (!oc.hanging && !hangingNow))
+    if (chars.right === undefined && oc.right && f.indentRight === original.indentRight)
+      chars.right = oc.right
+    if (chars.left === undefined && oc.left && (leftHeld || (special && hangingNow)))
+      chars.left = oc.left
+    if (!special && oc.hanging && firstSame && leftSame) chars.hanging = oc.hanging
+    else if (!special && oc.firstLine && firstSame) chars.firstLine = oc.firstLine
+    if (Object.keys(chars).length > 0) f.indentChars = chars
+  }
+  return f
 }
 
 function pprGroupUnchanged(
@@ -2164,8 +2232,14 @@ function pprGroupUnchanged(
       return rawAlign === f.align
     }
     case 'w:spacing':
+      // set in lines by this edit, also where the twips come out the same
+      if (f.spacingLines) return false
+      // laid out with line values (possibly from the style alone): unchanged twips mean
+      // an unedited group, whatever twins the raw bytes carry
+      if (original?.linesInForce && sameSpacing(original, f)) return true
       return rawSpacingUnchanged(raw, f)
     case 'w:ind':
+      if (f.indentChars) return false
       if (original !== undefined) {
         if (sameIndent(original, f)) return true
         // laid out with character-unit indents (possibly from the style alone, with no
@@ -2216,19 +2290,24 @@ export function mergePPrFormat(
   original?: ParaFormat,
 ): string {
   const open = /^<w:pPr(?: [^>]*)?>/.exec(rawPPr)?.[0]
-  const fresh = formatPPrChildren(format)
+  const edited = format
+  const fresh = formatPPrChildren(format && withKeptUnits(format, original))
   // an indent edit on a paragraph laid out with character-unit indents: the
-  // twips-only rebuild also cancels them (`w:firstLineChars="0"`…), or Word — and
-  // this parser — would keep resolving the character indent over the new value
+  // rebuild also cancels the ones it does not keep (`w:firstLineChars="0"`…), or
+  // Word — and this parser — would keep resolving them over the new twips value
   if (original?.charIndents && !sameIndent(original, format ?? {})) {
-    const cancel = charIndentCancelAttrs(original.charIndents)
+    const cancel = charIndentAttrs(undefined, original.charIndents).filter(
+      (a) => !fresh.some((c) => c.name === 'w:ind' && c.xml.includes(a.split('=')[0] + '=')),
+    )
     const at = fresh.findIndex((c) => c.name === 'w:ind')
-    const xml =
-      at === -1
-        ? `<w:ind ${cancel.join(' ')}/>`
-        : fresh[at].xml.replace(/\/>$/, ` ${cancel.join(' ')}/>`)
-    if (at === -1) fresh.push({ name: 'w:ind', xml })
-    else fresh[at] = { name: 'w:ind', xml }
+    if (cancel.length > 0) {
+      const xml =
+        at === -1
+          ? `<w:ind ${cancel.join(' ')}/>`
+          : fresh[at].xml.replace(/\/>$/, ` ${cancel.join(' ')}/>`)
+      if (at === -1) fresh.push({ name: 'w:ind', xml })
+      else fresh[at] = { name: 'w:ind', xml }
+    }
   }
   if (!open) {
     // '<w:pPr/>' or unrecognized: rebuild from the format model alone, in schema order
@@ -2253,7 +2332,7 @@ export function mergePPrFormat(
   const rawChildren = splitXmlChildren(inner)
   const rawOf = (tag: string) => rawChildren.find((c) => c.name === tag)?.xml
   const rebuilt = new Set(
-    [...managedTags].filter((tag) => !pprGroupUnchanged(tag, rawOf(tag), format ?? {}, original)),
+    [...managedTags].filter((tag) => !pprGroupUnchanged(tag, rawOf(tag), edited ?? {}, original)),
   )
   const rank = (n: string) => PPR_CHILD_ORDER.indexOf(n)
   // the interleave below walks freshOut once with a monotonic index, so it has to arrive in

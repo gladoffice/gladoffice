@@ -149,6 +149,8 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/ui/shape-paths',
   '@gladoffice/ui/wordart-presets',
   '@gladoffice/ui/toast-bus',
+  // a typed value's unit words: strings only
+  '@gladoffice/ui/units',
   // the artboard model's font fallbacks, script tables and hosted-font list, and the
   // yield helper
   '@gladoffice/fonts/fallback',

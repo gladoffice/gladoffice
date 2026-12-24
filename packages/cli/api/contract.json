@@ -652,9 +652,10 @@
         "mode": "value",
         "ops": "value",
         "out": "value",
+        "path": "value",
         "range": "value"
       },
-      "usage": "text read <file> [--range a-b] [--max-lines n] | text apply <file> --ops <file|-> [--dry-run] [--out <path>] [--force] | text diff <file> --from <older>"
+      "usage": "text read <file> [--range a-b] [--max-lines n] | text apply <file> --ops <file|-> [--dry-run] [--out <path>] [--force] | text diff <file> --from <older> | text list <folder> [--path <sub/folder>]"
     },
     "transcribe": {
       "options": {
@@ -35734,6 +35735,21 @@
         }
       }
     },
+    "text_list": {
+      "annotations": {
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "params": {
+        "folder": {
+          "required": true,
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        }
+      }
+    },
     "text_read": {
       "annotations": {
         "openWorldHint": false,
@@ -35855,6 +35871,7 @@
     "fonts_in_picture",
     "fonts_kept",
     "fonts_not_embedded",
+    "fonts_replaced",
     "form_fields_flattened",
     "form_scripts_not_run",
     "form_unsent",

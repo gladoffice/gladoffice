@@ -580,4 +580,8 @@ export const en = {
   appDocInfoKeywords: 'Keywords',
   appDocInfoCategory: 'Category',
   appDocInfoCompany: 'Company',
+  // Export names the fonts drawn here in another face (docs/spec/font-embedding.md, 10)
+  appFontsReplacedAsk: 'These fonts aren’t available here and will be replaced: {fonts}',
+  appFontsSimilar: 'a similar font',
+  appFontsReplacedContinue: 'Continue',
 } satisfies Record<keyof typeof zh, string>

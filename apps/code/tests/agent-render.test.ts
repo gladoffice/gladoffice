@@ -70,7 +70,14 @@ async function open(name: string, text: string) {
 
 describe('Code & Text render', () => {
   it('text render is offered only for a file type with a preview', async () => {
-    const text = ['text_read', 'text_apply', 'text_diff']
+    const text = [
+      'text_read',
+      'text_apply',
+      'text_diff',
+      'text_list',
+      'text_project_read',
+      'text_project_write',
+    ]
     expect((await open('main.ts', 'let a = 1\n')).tools).toEqual(text)
     expect((await open('notes.md', '# Hi\n')).tools).toEqual([...text, 'render'])
   })

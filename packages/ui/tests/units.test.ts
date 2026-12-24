@@ -1,6 +1,33 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, it } from 'vitest'
-import { convertUnit, formatUnitValue, parseUnitValue, unitOf } from '../src/units'
+import {
+  convertUnit,
+  formatUnitValue,
+  parseUnitChoice,
+  parseUnitValue,
+  unitLabel,
+  unitOf,
+} from '../src/units'
+
+it('characters and lines show as Word writes them in Chinese, Japanese and Korean only', () => {
+  expect(unitLabel('ch')).toBe('ch')
+  expect(unitLabel('line', 'de')).toBe('line')
+  expect(unitLabel('ch', 'zh')).toBe('字符')
+  expect(unitLabel('line', 'zh')).toBe('行')
+  expect(unitLabel('ch', 'zh-TW')).toBe('字元')
+  expect(unitLabel('ch', 'ja')).toBe('字')
+  expect(unitLabel('line', 'ko')).toBe('줄')
+  expect(unitLabel('pt', 'zh')).toBe('pt')
+})
+
+it('a field that can switch units keeps a typed character or line value in its unit', () => {
+  expect(parseUnitChoice('2 字符', 'pt', ['ch'])).toEqual({ value: 2, unit: 'ch' })
+  expect(parseUnitChoice('1line', 'pt', ['line'])).toEqual({ value: 1, unit: 'line' })
+  expect(parseUnitChoice('12pt', 'line', ['pt'])).toEqual({ value: 12, unit: 'pt' })
+  expect(parseUnitChoice('0.5cm', 'pt', ['ch'])?.unit).toBe('pt')
+  expect(parseUnitChoice('2ch', 'pt', [])).toBeNull()
+  expect(parseUnitValue('2ch', 'pt')).toBeNull()
+})
 
 // docs/spec/shell.md, UI consistency › Units inside number fields
 

@@ -416,6 +416,8 @@ export default {
   fontNoticeSameWidths: '{family} → {face} (lebar aksara sama)',
   fontNoticeOtherLook: '{family} → {face} (rupa berbeza)',
   fontNoticeSimilarFont: 'fon yang serupa',
+  fontsReplacedAsk: 'Fon ini tidak tersedia di sini dan akan diganti: {fonts}',
+  fontsReplacedContinue: 'Teruskan',
   editorChoiceLabel: 'Editor untuk fail ini',
   openWithEditor: 'Buka dengan {editor}',
   markdownAsSource: 'Mengedit sumber Markdown.',
@@ -480,6 +482,8 @@ export default {
   errorFileInUse: 'Fail sedang digunakan oleh program lain. Cuba lagi.',
   errorFolderMissing:
     'Pemacu atau foldernya tidak dapat ditemui. Sambungkannya dan cuba lagi, atau simpan dokumen yang terbuka di tempat lain dengan Simpan Sebagai.',
+  replaceFolderConfirm: '{name} sudah wujud dalam folder ini. Gantikan?',
+  replaceFolder: 'Gantikan',
   starFile: 'Tandakan “{name}” dengan bintang',
   unstarFile: 'Alih keluar bintang daripada “{name}”',
   removeRecent: 'Alih keluar “{name}” daripada senarai',
