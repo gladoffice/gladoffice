@@ -227,6 +227,18 @@ describe('timed worker', () => {
     expect(await worker.run(2, 100)).toBe(4)
   })
 
+  it('a worker that could not load a part of its code is replaced for the next call, as it keeps the failed import', async () => {
+    const offline = workers<number, number>(() =>
+      Promise.reject(new TypeError('Failed to fetch dynamically imported module: /assets/a.js')),
+    )
+    const online = workers<number, number>((n) => n * 2)
+    const create = vi.fn(online.create).mockImplementationOnce(offline.create)
+    const worker = createTimedWorker<number, number>({ create, inline: never })
+    await expect(worker.run(1, 100)).rejects.toThrow('dynamically imported module')
+    expect(offline.created[0]!.terminated).toBe(true)
+    expect(await worker.run(2, 100)).toBe(4)
+  })
+
   it('a call whose buffers went with a worker that never loaded is refused, not run inline', async () => {
     const unloaded = workers<Uint8Array, number>((bytes) => bytes.length, false)
     const inline = vi.fn((bytes: Uint8Array) => bytes.length)

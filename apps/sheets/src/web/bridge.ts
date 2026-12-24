@@ -14,6 +14,7 @@ import { createBrowserServices } from './browser-services'
 import { contentDigest } from '@gladoffice/platform/content-digest'
 import { region } from '@gladoffice/platform/region'
 import { regionFormats, useRegionFormats } from '@gladoffice/sheets-core/region-formats'
+import { engineApart } from './engine-apart'
 import type { Repaired, TextOpened } from './engine-tasks'
 import { importable, isGladsheet, MIME, type CsvSource, type Source } from './importable'
 import type { CsvChoice } from '@gladoffice/xlsx-gateway/glad/csv-import'
@@ -200,9 +201,10 @@ export async function createSheetsBridge(
       type: 'module',
       name: 'gladoffice-xlsx',
     })
+  // the engine with Sheets' own tasks (engine-tasks.ts)
+  const workerFactory = () => (nativeWorker ? nativeWorker(engineWorker) : engineWorker())
   const client = new XlsxWorkerClient({
-    // the engine with Sheets' own tasks (engine-tasks.ts)
-    workerFactory: () => (nativeWorker ? nativeWorker(engineWorker) : engineWorker()),
+    workerFactory,
     onFatalError: () => {
       for (const id of snapshotSessions) sessions.delete(id)
       snapshotSessions.clear()
@@ -211,6 +213,7 @@ export async function createSheetsBridge(
       services.emit('onSidecarCrashed')
     },
   })
+  const runApart = engineApart(client, workerFactory)
   let saveTail: Promise<unknown> = Promise.resolve()
   let useOriginal = false
   let queued = true
@@ -401,7 +404,7 @@ export async function createSheetsBridge(
     } else {
       // planned and written in the engine worker, against the archive it holds
       // (spreadsheet.md, Off the page); each step reports
-      bytes = await client.run<Uint8Array>(
+      bytes = await runApart<Uint8Array>(
         'planSave',
         [
           client.hold(from),
@@ -585,7 +588,7 @@ export async function createSheetsBridge(
     },
     readSheetCopyProblems: async (id: string) => {
       const { file, sheetNames, officeInput } = sessionFor(id)
-      return client.run<Map<string, string>>('copyProblems', [
+      return runApart<Map<string, string>>('copyProblems', [
         client.hold(file.bytes),
         [...sheetNames],
         officeInput === null,
@@ -865,7 +868,7 @@ export async function createSheetsBridge(
         // in the engine worker, on the bytes it already holds (spreadsheet.md, Off the page)
         lastRepair = {
           from,
-          changed: await client.run<Repaired | null>('repair', [
+          changed: await runApart<Repaired | null>('repair', [
             client.hold(from),
             current.officeInput ? client.hold(current.officeInput) : null,
           ]),
@@ -955,7 +958,7 @@ export async function createSheetsBridge(
         }
         const { readDocInfo } = await import('@gladoffice/ooxml-repair/doc-info')
         // in the engine worker, with the session's own limits (a large CSV's package)
-        const parts = await client.run<{ name: string; bytes: Uint8Array }[]>('docInfoParts', [
+        const parts = await runApart<{ name: string; bytes: Uint8Array }[]>('docInfoParts', [
           client.hold(current.file.bytes),
           current.officeInput === null,
         ])

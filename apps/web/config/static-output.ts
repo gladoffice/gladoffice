@@ -23,7 +23,7 @@ import {
   workerModuleImports,
   workerStaticImports,
 } from './capture-worker-graph'
-import { deadPreloadRules, editorPreload, missingSaveParts } from './editor-preload'
+import { deadPreloadRules, editorPreload, saveParts } from './editor-preload'
 import { lateShell } from './late-shell'
 import { writeAssetSites, writeLastFiles } from './asset-sites'
 import { writeLicenses } from './licenses-output'
@@ -106,7 +106,15 @@ export function staticOutput(): Plugin {
         }
         // each editor's files, editor-preload.json and each kind's opening list
         // (config/editor-preload.ts)
-        const preload = editorPreload(bundle, chunks, initialAssets, this.error.bind(this))
+        const imports = { ...workerModuleImports }
+        for (const id of chunks.flatMap((chunk) => Object.keys(chunk.modules)))
+          imports[moduleProvenance(id)] = lazyImports(this, id)
+        const saves = (kept: Record<string, string[]>) => {
+          const { files, missing } = saveParts(imports, moduleGraph, workerImportGraph, kept)
+          if (!missing.length) return files
+          this.error(`A save loads a part its offline copy leaves out:\n${missing.join('\n')}`)
+        }
+        const preload = editorPreload(bundle, chunks, initialAssets, this.error.bind(this), saves)
         const dead = deadPreloadRules(
           [
             ...chunks.flatMap((chunk) => Object.keys(chunk.modules)),
@@ -117,12 +125,6 @@ export function staticOutput(): Plugin {
         )
         if (dead.length) this.error(`Preload rules that match no module:\n${dead.join('\n')}`)
         editorAssets = preload.editorAssets
-        const imports = { ...workerModuleImports }
-        for (const id of chunks.flatMap((chunk) => Object.keys(chunk.modules)))
-          imports[moduleProvenance(id)] = lazyImports(this, id)
-        const missing = missingSaveParts(imports, moduleGraph, workerImportGraph, editorAssets)
-        if (missing.length)
-          this.error(`A save loads a part its offline copy leaves out:\n${missing.join('\n')}`)
         const late = lateShell(
           bundle,
           [shell.fileName, runtime.fileName],
