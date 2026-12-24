@@ -101,6 +101,14 @@ warnings. Input is parsed inertly; scripts and remote resources never execute or
 load. Clean HTML remains exact. Edited output is standalone semantic HTML, not a
 pixel-faithful page reproduction. Unsupported content must never disappear silently.
 
+The page's title, language and direction, its anchors (`id`, `<a name>`) and its pictures'
+`width` and `height` have no place in Markdown. They are kept beside the document and put back
+on save: an anchor on the paragraph that still has its text (the next paragraph, for the anchor
+of a section or one between paragraphs), a size on the picture with the same address. An anchor
+whose paragraph was changed or deleted is named in the save's notes (`html-anchor-removed`),
+never put on another paragraph. Subscripts, superscripts and the terms of a definition list
+become plain text; the notes name them as the page opens.
+
 Capturing bytes does not acknowledge saving. Matching exact-byte receipts adopt a
 baseline; cancellation leaves it alone, later edits remain dirty. Superseded opens,
 source changes, disposal and aborted conversion cannot publish output. Recovery
@@ -131,6 +139,20 @@ build." in the user's language: on open in the tab's failure panel, on save as t
 save failure. Runtime, deployment, fidelity corpus and licensing of the converter
 remain with its package.
 
+**OpenDocument text.** Word has no hidden sections or paragraphs, and LibreOffice writes theirs
+to `.docx` as text to read. The converter package therefore turns the text of a section that is
+hidden (`text:display="none"`, or a condition that held when the file was saved) and of a hidden
+paragraph into hidden text before it converts an `.odt`, for every caller: Docs does not show
+it, and a save writes hidden text back. The section itself goes, and with it the hiding of what
+is not text in it (a picture, a frame), so the section is named.
+
+What else the way through Word loses is named too, by its own name or text, in the format notes
+the editor shows as the file opens: section conditions, variables, conditional text,
+placeholders, reference marks, scripts, the source of a bibliography entry, table formulas and
+linked frames (`ConvertResult.notes`, codes `odt-*`). A file with such a loss is not saved over
+at once: its first Save is a Save As with the converter caution, which Save as type shows for a
+doc, odt or rtf file's own type as for the others. An AI's save asks only where.
+
 Acceptance criteria:
 
 - `Docs formats resolve source extensions and MIME types without guessing unknown files`
@@ -148,6 +170,7 @@ Acceptance criteria:
 - `Docs text sessions preserve literal text, encoding, empty lines and edited reopen`
 - `Docs text sessions refuse unrepresentable edits without replacement bytes`
 - `Docs HTML sessions preserve clean bytes and report semantic conversion limits`
+- `Docs HTML sessions keep the title, language, anchors and picture sizes of an edited page`
 - `Docs browser entry preserves source-format identity through save and copies`
 - `Docs legacy converter consumer refuses unavailable, invalid and aborted output`
 - `Docs legacy converter consumer retains diagnostics and guards source identity`
@@ -166,6 +189,10 @@ Acceptance criteria:
 - `Docs browser entry lists its save formats only once the converter has answered`
 - `Docs browser entry reports conversion progress to the saving shell`
 - `Docs browser entry reports an unavailable converter when opening odt, rtf and doc`
+- `the text of a hidden section and of a hidden paragraph stays hidden`
+- `what a conversion cannot carry is named`
+- `a first Save whose own type goes through the converter says so before it asks where`
+- `an .odt with a hidden section keeps its text hidden through an edit and a save` (E2E)
 
 ## Shell format routing
 

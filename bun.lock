@@ -1161,6 +1161,7 @@
       "dependencies": {
         "@gladoffice/platform": "*",
         "@gladoffice/ui": "*",
+        "fflate": "^0.8.3",
       },
       "devDependencies": {
         "typescript": "~6.0.3",
