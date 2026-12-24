@@ -607,7 +607,12 @@ Where a field begins and ends (`packages/docx-engine/src/glad/run-markup.ts`; de
   field stands wholly inside it, so accepting a deletion never leaves half a field. The reader
   keeps the revision of each run of such a result.
 - **A field that ends in a later paragraph** keeps its code as read on its first run and no end
-  there; the end is a mark of its own where the file has it (`linkEnd`).
+  there; the end is a mark of its own where the file has it (`linkEnd`), and Enter behind the
+  field's last word goes behind it. Where the code itself runs on into the next paragraph of a
+  cell, a note or a text box, its part here is one marker written as read (`asRead`); such a
+  paragraph of the body or of a header is not editable.
+- **Text typed behind a field is outside it**, and so is the line after Enter there: no mark of a
+  field is inclusive.
 - **Fast path.** A part whose text holds none of `fldChar`, `fldSimple` or `instrText` is not
   read further; a file with none of them is not compared at all, bytes written as read are
   not unpacked, and a part written byte for byte as read is passed over.
@@ -626,7 +631,10 @@ Known limits (accepted, 2026-12-07):
   bibliography into several fields, as the entry has an id of its own from then on.
 - A tracked deletion of the whole first paragraph, or of the whole result, of a field over several
   paragraphs takes the field's begin along; once accepted, the end is left alone, which Word and
-  the reader pass over.
+  the reader pass over. One of its last paragraph takes the end along; once accepted outside
+  GladOffice, the begin is left alone.
+- A field within the result of a link, or of a field over several paragraphs of a cell, is
+  written as its text once its paragraph is edited.
 - Text typed beside a field in a note or comment stands before it, and the field's own result is
   empty until Word updates it.
 

@@ -47,6 +47,7 @@ import {
 import { markerXml } from './glad/block-revision-xml'
 import { cellPlacement } from './glad/cell'
 import { soundFormat } from './glad/format-values'
+import { withStrayCode } from './glad/markers'
 import { newMarkRPr, ownNoteMarkXml } from './glad/note-marks'
 import { resizeVmlPicture } from './glad/picture-runs'
 import { effectExtentXml } from './glad/picture-turn'
@@ -1194,7 +1195,7 @@ function patchTxbxContent(
     }
     // no rel allocation inside textboxes: only links that already have an rId
     // survive re-generation, new links degrade to plain text
-    parts.push(`<w:p>${pPr}${runsXml(patch.runs, null)}</w:p>`)
+    parts.push(withStrayCode(originals[i] ?? '', `<w:p>${pPr}${runsXml(patch.runs, null)}</w:p>`))
   }
   return open + boxContent(segXml, parts) + '</w:txbxContent>'
 }
