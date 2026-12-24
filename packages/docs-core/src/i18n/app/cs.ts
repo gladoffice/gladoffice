@@ -141,6 +141,8 @@ export const cs = {
   appNoComments: 'Tento dokument neobsahuje žádné komentáře',
   appAllRevisionsAccepted: 'Všechny změny přijaty',
   appAllRevisionsRejected: 'Všechny změny odmítnuty',
+  appRevisionsLeft:
+    'Hotovo, ale některé sledované změny v souboru zůstávají, například změny značek odstavce nebo formátování tabulky. Přijmout nebo odmítnout je můžete ve Wordu.',
   appNoRevisionsToHandle: 'Žádné sledované změny ke zpracování',
   appProtectTitle: 'Zamknout dokument',
   appProtectSecurity: 'Zabezpečení',

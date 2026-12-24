@@ -144,6 +144,8 @@ export const zh = {
   // Revisions / protection
   appAllRevisionsAccepted: '已接受所有修订',
   appAllRevisionsRejected: '已拒绝所有修订',
+  appRevisionsLeft:
+    '已完成，但文件中仍保留部分修订，例如段落标记或表格格式的更改。你可以在Word中接受或拒绝它们。',
   appNoRevisionsToHandle: '没有可处理的修订',
   appProtectTitle: '保护文档',
   appProtectSecurity: '安全性',

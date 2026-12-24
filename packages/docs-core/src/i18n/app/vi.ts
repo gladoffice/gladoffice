@@ -140,6 +140,8 @@ export const vi = {
   appNoComments: 'Tài liệu này không có nhận xét nào',
   appAllRevisionsAccepted: 'Đã chấp nhận tất cả thay đổi',
   appAllRevisionsRejected: 'Đã từ chối tất cả thay đổi',
+  appRevisionsLeft:
+    'Đã xong, nhưng một số thay đổi được theo dõi vẫn còn trong tệp, chẳng hạn thay đổi ở dấu đoạn văn hoặc định dạng bảng. Bạn có thể chấp nhận hoặc từ chối chúng trong Word.',
   appNoRevisionsToHandle: 'Không có thay đổi nào cần xử lý',
   appProtectTitle: 'Bảo vệ tài liệu',
   appProtectSecurity: 'Bảo mật',

@@ -148,6 +148,8 @@ export const nl = {
   appNoComments: 'Dit document bevat geen opmerkingen',
   appAllRevisionsAccepted: 'Alle wijzigingen geaccepteerd',
   appAllRevisionsRejected: 'Alle wijzigingen geweigerd',
+  appRevisionsLeft:
+    'Klaar, maar sommige bijgehouden wijzigingen blijven in het bestand staan, zoals wijzigingen in alineamarkeringen of tabelopmaak. Je kunt ze in Word accepteren of weigeren.',
   appNoRevisionsToHandle: 'Geen bijgehouden wijzigingen om te verwerken',
   appProtectTitle: 'Document beveiligen',
   appProtectSecurity: 'Beveiliging',
