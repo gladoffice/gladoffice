@@ -1275,6 +1275,15 @@ exists, its install fails or it never takes over`.)
     is available. Reload to continue." with **Reload**, which keeps recovery copies and
     asks first when files have unsaved changes, as "Update ready · Reload" does. When
     that offer is already up, it stays instead (one release, one notice; shell.md, Notices).
+    **Reload** then writes the recovery copies and checks that each edit is in one. If a copy
+    could not be made, it asks once more, naming the documents ("No recovery copy of the latest
+    changes could be made in: …"); Cancel keeps the page and the notice. The reload also brings
+    back a new tab with nothing in it that had no recovery copy yet, which the session does
+    not hold otherwise: the shell reloads by itself only for such tabs
+    (`apps/web/tests/workspace-recovery.test.ts`: `a reload whose recovery copy fails stops and
+asks, and never leaves unasked`, `an empty new tab without a recovery copy comes back after a
+reload`; `e2e/web/stale-chunk.spec.ts`: `Reload with a recovery copy that cannot be made asks,
+and the work stays`).
   - **No HTML in place of a build file.** The service worker never stores, and answers
     404 for, an HTML response to a request for a build file that is not HTML (the host's
     fallback page), so no cache keeps a page in place of a chunk

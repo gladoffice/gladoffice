@@ -424,6 +424,8 @@ export const en = {
   newVersionReload: 'A new version of GladOffice is available. Reload to continue.',
   reload: 'Reload',
   reloadConfirm: 'Some files have unsaved changes. Save your work before reloading. Reload anyway?',
+  reloadLosesWork:
+    'No recovery copy of the latest changes could be made in: {names}. A reload would lose them. Reload anyway?',
   offlineCacheFull:
     'Offline caching is unavailable or full. You can keep working online; save important files to your device.',
   offlineCacheFailed: 'Offline caching is unavailable: {error}',

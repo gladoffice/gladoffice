@@ -62,8 +62,12 @@ export interface SessionTab {
   /** its next Save asks where (`Tab.saveAsFirst`): a newer file's tab opens its recovery copy */
   saveAsFirst?: boolean
 }
+/** A new tab with nothing in it and no recovery copy yet, made again after a reload. */
+type EmptyTab = Pick<Tab, 'id' | 'kind' | 'title' | 'blank' | 'template' | 'templateLang'>
 interface SavedSession {
   tabs: SessionTab[]
+  /** kept for the next load only, when the shell reloads the page itself */
+  empty?: EmptyTab[]
   active: string
 }
 
@@ -500,7 +504,7 @@ function lockFiles(): void {
   )
 }
 
-function saveSession(): Promise<void> {
+function saveSession(empty?: EmptyTab[]): Promise<void> {
   clearTimeout(sessionTimer)
   lockFiles()
   const session: SavedSession = {
@@ -518,6 +522,7 @@ function saveSession(): Promise<void> {
         ...(tab.saveAsFirst ? { saveAsFirst: true } : {}),
       })),
     active: workspace.active,
+    ...(empty?.length ? { empty } : {}),
   }
   return platform.settings
     .set('shell.session', session)
@@ -535,13 +540,46 @@ export function scheduleSession(): void {
 // Set once the reader has confirmed a reload and its recovery copies are written, so the
 // browser does not ask again for what those copies hold.
 let reloading = false
+/** the edits the reader agreed to lose with a reload: each tab's revision */
+const givenUp = new WeakMap<Tab, number>()
 
 /** Capture unsaved work before a reload the reader has confirmed. */
 export async function prepareReload(): Promise<void> {
   await Promise.allSettled(workspace.tabs.filter((tab) => tab.dirty).map(autosave))
   // A new document joins the session only once its first recovery copy exists.
-  if (restoreFinished) await saveSession()
+  if (restoreFinished)
+    await saveSession(
+      workspace.tabs
+        .filter((tab) => !tab.docId && !tab.dirty && !tab.sources)
+        .map(({ id, kind, title, blank, template, templateLang }) => ({
+          id,
+          kind,
+          title,
+          ...(blank ? { blank } : {}),
+          ...(template ? { template } : {}),
+          ...(templateLang ? { templateLang } : {}),
+        })),
+    )
   reloading = true
+}
+
+/**
+ * Prepare a reload and say whether it may go: an edit no recovery copy holds is lost only when
+ * the reader agrees (docs/spec/architecture.md, Unsaved work is never reloaded silently).
+ */
+export async function readyToReload(): Promise<boolean> {
+  await prepareReload()
+  const lost = workspace.tabs.filter(unsavedEdit)
+  if (!lost.length) return true
+  const revisions = lost.map((tab) => tab.editRev)
+  const agreed = await askConfirm({
+    title: t('reload'),
+    message: t('reloadLosesWork', { names: lost.map((tab) => tab.title).join(', ') }),
+    confirm: t('reload'),
+  })
+  if (agreed) lost.forEach((tab, i) => givenUp.set(tab, revisions[i]!))
+  else reloading = false
+  return agreed
 }
 
 export async function confirmReload(): Promise<boolean> {
@@ -562,7 +600,8 @@ export function startWorkspace(): void {
   window.addEventListener('beforeunload', (event) => {
     // after a confirmed reload only an edit no recovery copy holds still asks: the page can
     // stay editable while the reload waits (for the newest service worker)
-    if (reloading ? workspace.tabs.some(unsavedEdit) : hasUnsavedWork()) {
+    const asks = (tab: Tab) => unsavedEdit(tab) && givenUp.get(tab) !== tab.editRev
+    if (reloading ? workspace.tabs.some(asks) : hasUnsavedWork()) {
       event.preventDefault()
       event.returnValue = ''
     }
@@ -729,6 +768,17 @@ export async function restoreSession(startupRoute: string): Promise<void> {
       tab.restoredFrom = saved.restoredFrom
       if (dirty) recovered += 1
     }
+    for (const { blank, template, templateLang, ...tab } of session.empty ?? [])
+      if (editorKinds.includes(tab.kind))
+        createTab(
+          tab.kind,
+          undefined,
+          { ...tab, fileId: '', dirty: false },
+          false,
+          template,
+          blank,
+          templateLang,
+        )
     const unclaimed: Parameters<typeof offerRecovery>[0] = []
     for (const recovery of await platform.autosave.list()) {
       if (workspace.tabs.some((tab) => tab.docId === recovery.id)) continue

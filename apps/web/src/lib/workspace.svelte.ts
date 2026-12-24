@@ -67,6 +67,7 @@ export {
 } from './workspace/recent'
 export {
   prepareReload,
+  readyToReload,
   confirmReload,
   startWorkspace,
   restoreSession,

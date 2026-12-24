@@ -187,11 +187,14 @@ beforeEach(async () => {
 afterEach(() => {
   // A tab left open keeps its real timers (a recovery copy 3 s after the last input), and the
   // platform mock points at the next test's storage: closed, it writes nothing there.
-  for (const shell of loaded.splice(0))
+  for (const shell of loaded.splice(0)) {
     for (const tab of shell.workspace.tabs) {
       tab.closed = true
       clearTimeout(tab.autosaveTimer)
     }
+    // its listeners stay on the window: it has nothing left to ask about on leaving
+    shell.workspace.tabs = []
+  }
   // a test that failed between useFakeTimers and useRealTimers must not leave them to the next
   vi.useRealTimers()
   endShellTimers()
@@ -989,6 +992,83 @@ it('the leave-page warning stays on for an edit no recovery copy holds, also onc
   content = 'typed more'
   context.onDirty(true)
   expect(leave()).toBe(true)
+})
+
+it('a reload whose recovery copy fails stops and asks, and never leaves unasked', async () => {
+  const { askConfirm } = await import('../src/lib/dialogs.svelte')
+  const asked = vi.mocked(askConfirm)
+  workspace.startWorkspace()
+  const tab = workspace.createTab('docs', (await platform.files.get('report'))!)
+  let stored = false
+  const context = await mount(tab, () => {
+    if (!stored) throw new TypeError('Failed to fetch dynamically imported module')
+    return officeFile('report', 'Report.docx', 'typed')
+  })
+  context.onDirty(true)
+  asked.mockClear()
+  confirmAnswer = false
+  try {
+    expect(await workspace.readyToReload()).toBe(false)
+    expect(asked).toHaveBeenCalledOnce()
+    expect(asked.mock.calls[0]![0].message).toBe('reloadLosesWork Report.docx')
+    // the page stays, and leaving it still asks
+    const leave = () => {
+      const event = new Event('beforeunload', { cancelable: true })
+      window.dispatchEvent(event)
+      return event.defaultPrevented
+    }
+    expect(leave()).toBe(true)
+    // agreed to: the browser asks no second time, unless another edit came
+    confirmAnswer = true
+    expect(await workspace.readyToReload()).toBe(true)
+    expect(leave()).toBe(false)
+    context.onDirty(true)
+    expect(leave()).toBe(true)
+    // a copy that was written asks nothing
+    asked.mockClear()
+    stored = true
+    expect(await workspace.readyToReload()).toBe(true)
+    expect(asked).not.toHaveBeenCalled()
+  } finally {
+    confirmAnswer = true
+  }
+})
+
+it('an empty new tab without a recovery copy comes back after a reload', async () => {
+  await workspace.restoreSession('home')
+  const blank = { width: 1080, height: 1080, name: 'Untitled poster' }
+  const tab = workspace.createTab('design', undefined, undefined, true, undefined, blank)
+  expect(tab.docId).toBeUndefined()
+  expect(await workspace.readyToReload()).toBe(true)
+  await loadShell()
+  // the address names the tab that was in front
+  await workspace.restoreSession(tab.id)
+  const [back] = workspace.workspace.tabs
+  expect([back?.id, back?.kind, back?.title, back?.dirty]).toEqual([
+    tab.id,
+    'design',
+    'Untitled poster',
+    false,
+  ])
+  expect(back?.blank).toEqual(blank)
+  expect(workspace.workspace.active).toBe(tab.id)
+  // once: closed by the reader, it does not return with the next session
+  await new Promise((resolve) => setTimeout(resolve, 400))
+  await loadShell()
+  await workspace.restoreSession('home')
+  expect(workspace.workspace.tabs).toHaveLength(0)
+})
+
+it("a tab's first edit asks for its editor's save and recovery code, once", async () => {
+  const { prefetchEditor } = await import('../src/prefetch')
+  const forWork = () => vi.mocked(prefetchEditor).mock.calls.filter(([, part]) => part === 'work')
+  vi.mocked(prefetchEditor).mockClear()
+  const tab = workspace.createTab('docs', (await platform.files.get('report'))!)
+  const context = await mount(tab, () => officeFile('report', 'Report.docx', 'typed'))
+  expect(forWork()).toEqual([])
+  context.onDirty(true)
+  context.onDirty(true)
+  expect(forWork()).toEqual([['docs', 'work']])
 })
 
 it('typing keeps the recovery copy waiting', async () => {
