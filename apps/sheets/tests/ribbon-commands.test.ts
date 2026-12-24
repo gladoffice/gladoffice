@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { HorizontalAlign } from '@univerjs/core'
+import { HorizontalAlign, LifecycleService, LifecycleStages } from '@univerjs/core'
 
 import {
   handleRibbonCommand,
@@ -62,6 +62,28 @@ describe('parseStyleCommand', () => {
     })
   })
 })
+
+it.each(['dv-open', 'cf-open'])(
+  '%s, pressed before the grid has drawn, waits for the panel it opens',
+  async (command) => {
+    const lifecycle = new LifecycleService({ debug() {} } as never)
+    lifecycle.stage = LifecycleStages.Ready
+    const opened: string[] = []
+    const runtime = {
+      univer: { __getInjector: () => ({ get: () => lifecycle }) },
+      univerAPI: {
+        getActiveWorkbook: () => ({ getActiveSheet: () => ({}) }),
+        executeCommand: async (id: string) => opened.push(id),
+      },
+    }
+    const context = { univerRef: { current: runtime }, lazyWorkbookRef: { current: null } }
+    handleRibbonCommand(context as unknown as RibbonCommandContext, command)
+    await new Promise((resolve) => setTimeout(resolve))
+    expect(opened).toEqual([])
+    lifecycle.stage = LifecycleStages.Rendered
+    await expect.poll(() => opened).toHaveLength(1)
+  },
+)
 
 /// Mirrors transformFacadeHorizontalAlignment in @univerjs/sheets' facade:
 /// only these three values are accepted, and 'normal' means RIGHT — anything
