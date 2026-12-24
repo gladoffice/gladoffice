@@ -101,7 +101,7 @@ test('PDF operations on a large document run in the PDFium worker', async ({ pag
         this.addEventListener('message', ({ data }) => {
           if (data.id === message.id) runs.push(`${message.request.name}: ${data.error ?? 'done'}`)
         })
-      post.call(this, message, transfer as Transferable[])
+      post.call(this, message, transfer as StructuredSerializeOptions)
     }
   })
   const large = info.outputPath('large.pdf')
