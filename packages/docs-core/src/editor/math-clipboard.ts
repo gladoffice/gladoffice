@@ -12,6 +12,7 @@ import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { inlineMathLatex } from './equation'
 import { getText, getTextSerializersFromSchema } from '@tiptap/core'
 import { DOMSerializer, Fragment, Slice, type Mark, type Node as PmNode } from '@tiptap/pm/model'
+import type { Transaction } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
 
 const KEY = 'gladoffice-math-clipboard'
@@ -241,11 +242,47 @@ function renewed(node: PmNode, rename: Rename): PmNode {
   return node.type.create(id ? { ...attrs, id } : attrs, node.content, marks)
 }
 
+const BOOKMARKS = ['bookmarks', 'hiddenBookmarks'] as const
+
+/** The bookmarks on paragraphs that hold something. */
+function filledBookmarks(content: Fragment): Set<string> {
+  const names = new Set<string>()
+  content.descendants((node) => {
+    if (node.isTextblock && node.childCount)
+      for (const key of BOOKMARKS) for (const name of node.attrs[key] ?? []) names.add(name)
+  })
+  return names
+}
+
+/**
+ * The bookmarks a pasted copy brings follow it, as in Word: they go from the line that cutting
+ * the text left empty, and, when the text joined a paragraph (`at` is in it), onto that one.
+ */
+export function moveBookmarks(tr: Transaction, content: Fragment, at: number): void {
+  const moved = filledBookmarks(content)
+  if (!moved.size) return
+  for (const key of BOOKMARKS) {
+    const homeless = new Set<string>(content.firstChild!.attrs[key])
+    tr.doc.descendants((node, pos) => {
+      const names = node.attrs[key] as string[] | null | undefined
+      if (!names) return
+      if (node.childCount) names.forEach((name) => homeless.delete(name))
+      else if (names.some((name) => moved.has(name))) {
+        const rest = names.filter((name) => !moved.has(name))
+        tr.setNodeAttribute(pos, key, rest.length ? rest : null)
+      }
+    })
+    const $at = tr.doc.resolve(at)
+    if (homeless.size && $at.parent.isTextblock)
+      tr.setNodeAttribute($at.before(), key, [...($at.parent.attrs[key] ?? []), ...homeless])
+  }
+}
+
 /**
  * transformPasted: the editor's own latest copy when the pasted HTML names it and still has its
  * text, else null. Of what the document still holds, a note or comment gets the id `copyBody`
- * gives its copy, and a bookmark or content control stays with the original. A comment on
- * several paragraphs needs both its ends.
+ * gives its copy, and a bookmark or content control stays with the original, unless the
+ * bookmark's text was cut (moveBookmarks). A comment on several paragraphs needs both its ends.
  */
 export function ownCopy(
   view: EditorView,
@@ -263,8 +300,13 @@ export function ownCopy(
   })
   const names = new Map<string, string | null>()
   const held = new Set<string>()
+  const filled = filledBookmarks(content)
   view.state.doc.descendants((node) => {
-    renewed(node, (kind, name) => (held.add(kind + name), name))
+    renewed(node, (kind, name) => {
+      const cut = kind === 'bookmark' && !node.childCount && filled.has(name)
+      if (!cut) held.add(kind + name)
+      return name
+    })
   })
   const rename: Rename = (kind, name) => {
     if (kind === 'comment' && loneEnds.has(name)) return null
