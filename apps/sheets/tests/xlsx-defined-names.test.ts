@@ -22,7 +22,7 @@ describe('applyDefinedNamesState', () => {
         { name: 'Revenue', formula: 'Data!$B$2:$B$9' },
         { name: 'LocalTotal', formula: 'Data!$C$1', sheetIndex: 0 },
       ],
-      preserveNames: ['Unparseable'],
+      preserveNames: [{ name: 'Unparseable' }],
     })
     expect(xml).toContain('name="_xlnm._FilterDatabase"')
     expect(xml).toContain('<definedName name="Unparseable">EXOTIC(1)</definedName>')
@@ -117,7 +117,7 @@ describe('applyDefinedNamesState', () => {
     expect(() =>
       applyDefinedNamesState(WORKBOOK, {
         names: [{ name: 'Unparseable', formula: 'Data!$A$1' }],
-        preserveNames: ['Unparseable'],
+        preserveNames: [{ name: 'Unparseable' }],
       }),
     ).toThrow(/duplicate/)
   })

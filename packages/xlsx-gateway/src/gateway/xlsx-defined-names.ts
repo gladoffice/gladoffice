@@ -25,7 +25,7 @@ export interface DefinedNameEntry {
 
 export interface DefinedNamesState {
   readonly names: readonly DefinedNameEntry[]
-  readonly preserveNames: readonly string[]
+  readonly preserveNames: readonly Omit<DefinedNameEntry, 'formula'>[]
 }
 
 /// Excel name rules (simplified): starts with a letter, `_`, or `\`;
@@ -37,20 +37,15 @@ const NAME_PATTERN = /^[\p{L}_\\][\p{L}\p{N}_.\\]*$/u
 const CELL_REF_PATTERN = /^(?:[A-Za-z]{1,3}[0-9]+|[Rr][0-9]*[Cc][0-9]*)$/
 
 export function applyDefinedNamesState(workbookXml: string, state: DefinedNamesState): string {
-  const preserved = new Set(state.preserveNames)
-  // A name may repeat across scopes: resolve each preserved name to the
-  // scopes it occupies in the file so same-name entries elsewhere pass.
+  // Same name may repeat across different scopes, never within one.
+  const keyOf = (name: string, scope: number | undefined) => `${name}\u0000${scope ?? -1}`
+  const preserved = new Set(state.preserveNames.map((entry) => keyOf(entry.name, entry.sheetIndex)))
   const existing = definedNameSpans(workbookXml)
-  const preservedKeys = new Set<string>()
-  for (const { name, localSheetId } of existing) {
-    if (preserved.has(name)) preservedKeys.add(`${name}\u0000${localSheetId ?? -1}`)
-  }
   const seen = new Set<string>()
   for (const entry of state.names) {
     validateName(entry.name)
-    // Same name may repeat across different scopes, never within one.
-    const key = `${entry.name}\u0000${entry.sheetIndex ?? -1}`
-    if (preservedKeys.has(key)) {
+    const key = keyOf(entry.name, entry.sheetIndex)
+    if (preserved.has(key)) {
       throw new DefinedNameError(
         `The name "${entry.name}" also exists in a form the editor cannot model — ` +
           'saving would duplicate it.',
@@ -66,7 +61,11 @@ export function applyDefinedNamesState(workbookXml: string, state: DefinedNamesS
   // preserve-listed ones in place.
   let xml = withoutSpans(
     workbookXml,
-    existing.filter((element) => !isUnmodeledDefinedName(element) && !preserved.has(element.name)),
+    existing.filter(
+      (element) =>
+        !isUnmodeledDefinedName(element) &&
+        !preserved.has(keyOf(element.name, element.localSheetId)),
+    ),
   )
   // new names go inside the section with its prefix (the section is made in schema
   // order, after sheets, functionGroups and externalReferences, when there is none)

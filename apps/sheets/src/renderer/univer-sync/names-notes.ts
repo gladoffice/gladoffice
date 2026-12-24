@@ -60,7 +60,7 @@ export function applyDefinedNames(
         )
       } catch {
         // Names the engine can't model stay file-only; the save keeps them.
-        state.uninstalledDefinedNames.add(defined.name)
+        state.uninstalledDefinedNames.add(defined)
       }
     }
   } finally {
@@ -141,7 +141,7 @@ export function collectDefinedNamesState(
   state: LazyWorkbookState,
 ): {
   names: { name: string; formula: string; sheetIndex?: number }[]
-  preserveNames: string[]
+  preserveNames: { name: string; sheetIndex?: number }[]
 } | null {
   if (!state.editJournal.definedNames.dirty) return null
   const names: { name: string; formula: string; sheetIndex?: number }[] = []
@@ -159,7 +159,14 @@ export function collectDefinedNamesState(
       ...(scoped ? { sheetIndex } : {}),
     })
   }
-  return { names, preserveNames: [...state.uninstalledDefinedNames] }
+  const preserveNames = [...state.uninstalledDefinedNames].flatMap(({ name, sheetIndex }) => {
+    if (sheetIndex === undefined) return [{ name }]
+    const sheet = state.file.sheets[sheetIndex]
+    // a scope outside the file's sheets stays as the file has it
+    const at = sheet ? position(sheet.id) : sheetIndex
+    return at === -1 ? [] : [{ name, sheetIndex: at }]
+  })
+  return { names, preserveNames }
 }
 
 /// Snapshots the live note set of every note-dirty sheet. Notes installed
