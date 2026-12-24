@@ -34,13 +34,16 @@ function argumentsAt(text, from) {
     ts.ScriptTarget.Latest,
     true,
   )
-  let call
+  /** @type {string[]} */
+  let args = []
+  /** @param {ts.Node} node */
   const find = (node) => {
-    if (ts.isCallExpression(node) && node.expression.getStart(source) === 0) call = node
+    if (ts.isCallExpression(node) && node.expression.getStart(source) === 0)
+      args = node.arguments.map((arg) => arg.getText(source))
     ts.forEachChild(node, find)
   }
   find(source)
-  return call?.arguments.map((arg) => arg.getText(source)) ?? []
+  return args
 }
 
 /** the lines (1-based) of `text` with a call that leaves the locale to the computer */
