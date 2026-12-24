@@ -20,6 +20,7 @@ import {
   patchGroupChildXml,
   patchSlideXml,
   pruneTimingForSpids,
+  resolveTarget,
   setElementConnection,
   setElementLink,
   type GroupElement as PptxGroup,
@@ -47,8 +48,15 @@ export function canonical(value: unknown): string {
 
 export const same = (a: unknown, b: unknown) => canonical(a) === canonical(b)
 
-/** A picture changed only in its frame (position, size, rotation), or a group only moved
- * or turned: a resized group scales its children, which the group's frame cannot say;
+/** An element apart from its frame and its animations, which are the slide's timing: written
+ * again for them, a chart would lose its workbook. */
+const unframed = (el: CanvasElement) => ({
+  ...{ ...el, x: 0, y: 0, width: 0, height: 0, rotation: 0 },
+  ...{ animation: undefined, animations: undefined },
+})
+
+/** A picture or chart changed only in its frame (position, size, rotation) or animations, or
+ * a group only moved or turned: a resized group scales its children, which the group's frame cannot say;
  * nor can a resized picture cut to a shape say its outline at the new size (a pill's
  * or an arch's round ends stay round, docs/spec/editors.md, Pictures cut to a shape). */
 export const frameOnly = (el: CanvasElement, was: CanvasElement): boolean =>
@@ -56,12 +64,21 @@ export const frameOnly = (el: CanvasElement, was: CanvasElement): boolean =>
     was.type === 'image' &&
     !(el.mask && (el.width !== was.width || el.height !== was.height))) ||
     (el.type === 'group' && el.width === was.width && el.height === was.height) ||
+    (el.type === 'chart' && was.type === 'chart') ||
     // a 3D model's block takes the new frame in both branches (docs/spec/pptx-3d.md)
     (el.type === 'model3d' && was.type === 'model3d')) &&
-  same(
-    { ...el, x: 0, y: 0, width: 0, height: 0, rotation: 0 },
-    { ...was, x: 0, y: 0, width: 0, height: 0, rotation: 0 },
-  )
+  same(unframed(el), unframed(was))
+
+/** Whether a chart in `xml` on this slide has the workbook PowerPoint's Edit Data opens. */
+export function hasWorkbook({ archive }: OpenedPptx, slide: string, xml: string): boolean {
+  const rels = archive.readRels(slide)
+  return [...xml.matchAll(/<c\w*:chart\b[^>]*\br:id=["']([^"']+)["']/g)].some(([, id]) => {
+    const chart = rels.get(id!)
+    if (!chart) return false
+    const own = archive.readRels(resolveTarget(slide, chart.target)).values()
+    return [...own].some((rel) => /\/(?:package|oleObject)$/.test(rel.type))
+  })
+}
 
 export const hasMissingPicture = (el: CanvasElement): boolean =>
   el.type === 'group' ? el.children.some(hasMissingPicture) : el.type === 'image' && !el.src
@@ -400,6 +417,8 @@ export async function patchGroup(
     slide().structureDirty = true
     const removed = gone.map((s) => s.xml).join('')
     if (!removed) return
+    if (xml && hasWorkbook(opened, slide().path, removed))
+      notice.push({ page: index, kind: 'workbook', element: el.name ?? el.id })
     cleanupSupersededSlideResources(opened, slide(), removed, patchSlideXml(slide()))
     const ids = cNvPrIdsInXml(removed)
     // a clip's timing node is found by its exact spelling (as on the slide)

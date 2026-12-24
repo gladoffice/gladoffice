@@ -71,6 +71,7 @@ import {
   frameOnly,
   fromFrame,
   hasMissingPicture,
+  hasWorkbook,
   loadModel3dFrames,
   moveFrame,
   patchGroup,
@@ -200,8 +201,8 @@ export async function savePptxOnto(
       const mapped = from.elements[el.id]
       if (!stays(mapped)) continue
       if (was && mapped && same(el, was)) kept.add(el.id)
-      // a picture only moved, resized or turned, or a group only moved or turned, keeps
-      // its original (a chart, an OLE object, an SVG keep what they are): its frame is
+      // a picture or chart only moved, resized or turned, or a group only moved or turned,
+      // keeps its original (a chart's workbook, an OLE object, an SVG): its frame is
       // patched in place
       else if (was && Array.isArray(mapped) && mapped.length === 1 && frameOnly(el, was)) {
         const live = findBySpid(opened, index, mapped[0]!)
@@ -316,7 +317,13 @@ export async function savePptxOnto(
         below = mapped.at(-1) ?? below
         continue
       }
-      if (Array.isArray(mapped) && !kept.has(el.id)) remove(mapped)
+      if (Array.isArray(mapped) && !kept.has(el.id)) {
+        const { path, elements } = opened.deck.slides[index]!
+        const own = elements.filter((e) => mapped.includes(elementSpid(e) ?? -1))
+        if (written.length && own.some((e) => hasWorkbook(opened, path, e.anchor.originalXml)))
+          notice.push({ page: index, kind: 'workbook', element: el.name ?? el.id })
+        remove(mapped)
+      }
       writeLinks(opened, index, doc, written)
       for (const w of written) {
         placeAbove(opened, index, w.spid, below)

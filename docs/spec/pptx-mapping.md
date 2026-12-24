@@ -614,11 +614,16 @@ it`, `a macro-enabled deck with no slides keeps its VBA project when slides are 
      their stacking position (`reorderElement`). New shapes take the next free
      `p:cNvPr id` of the slide, group children included (`nextCNvPrId`; `an added
 table gets a shape id no shape on the slide has, group children included`). Background, notes, transition and
-     hidden are written only when they differ from the snapshot. A picture changed only
-     in its frame (moved, resized, turned) is not written again: its original shape's
-     `xfrm` moves by the change in place, so a chart, an OLE object or an SVG picture
-     stays what it is (`a moved or resized chart keeps its chart, only its frame
-changes`, `a moved object without a picture stays on its slide`). A text box on the
+     hidden are written only when they differ from the snapshot. A picture or a chart
+     changed only in its frame (moved, resized, turned) or its animations is not written
+     again: its original shape's `xfrm` moves by the change in place, so a chart keeps its
+     embedded workbook, style and colour parts, and an OLE object or an SVG picture stays
+     what it is (`a moved or resized chart keeps its chart, only its frame
+changes`, `a moved, resized or animated Office chart keeps its workbook and its chart part`,
+     `a moved object without a picture stays on its slide`). A chart changed in more (its
+     data, its look) is written again without a workbook: the old one would contradict it.
+     The save's notice says so when it had one (`a chart whose data changed is written without
+its old workbook, and the save says so`). A text box on the
      slide whose only change is typed text (the same paragraphs, each run formatted as
      before, in its frame) is not written again either, when its original shape's runs
      spell the text it had and the typing in each paragraph falls inside one of them, inside
@@ -1016,7 +1021,8 @@ file. The editor's toast (Export › PowerPoint, where it is the closing toast i
 "Exported", and a save onto a .pptx, the save worker's included) says both in one:
 `{count} elements could not be exported to PowerPoint` and `PowerPoint plays {count}
 animation effects as others or leaves them out` (each effect counted once, as
-`exportLosses` lists them; `export/pptx-notice.ts`). A recovery capture says nothing, and
+`exportLosses` lists them; `export/pptx-notice.ts`), and, on a save onto a .pptx,
+`Changed charts saved without their Excel data: {count}` (Saving onto the original). A recovery capture says nothing, and
 what it wrote is said at the next save, whose own notice no longer has it (the capture
 already wrote those slides): `saving onto a PowerPoint file says when it plays animations as
 others`, `mount.test.ts`. An element without a name of its own is written under PowerPoint's default name

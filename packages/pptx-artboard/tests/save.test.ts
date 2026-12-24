@@ -18,7 +18,7 @@ import {
   type TextElement as PptxShape,
 } from '@gladoffice/pptx-engine'
 import { resizePageContent } from '@gladoffice/artboard/utils/resize'
-import { exportPptx, importPptx, savePptxOnto, type PptxBase } from '../src/index'
+import { exportLosses, exportPptx, importPptx, savePptxOnto, type PptxBase } from '../src/index'
 
 const repo = resolve(import.meta.dirname, '../../..')
 const read = (path: string) => new Uint8Array(readFileSync(resolve(repo, path)))
@@ -202,6 +202,51 @@ describe('saving onto the original pptx', () => {
     // the chart's own parts are untouched
     for (const [name, bytes] of Object.entries(parts(original)))
       if (name.includes('/charts/')) expect(same(parts(saved.bytes)[name], bytes)).toBe(true)
+  })
+
+  it('a moved, resized or animated Office chart keeps its workbook and its chart part', async () => {
+    const original = read('fixtures/slides/05-charts.pptx')
+    const { doc, base } = await open(original)
+    // the first is shown as a picture, the second is an editable chart
+    const [, picture, chart] = doc.pages[0]!.elements
+    expect([picture!.type, chart!.type]).toEqual(['image', 'chart'])
+    chart!.x += 40
+    chart!.width -= 20
+    for (const [order, el] of [picture!, chart!].entries())
+      el.animation = { effect: 'fade', trigger: 'click', order, duration: 500, delay: 0 }
+    const saved = await savePptxOnto(doc, base)
+    expect(saved.notice).toEqual([])
+    const [before, after] = [parts(original), parts(saved.bytes)]
+    for (const name of Object.keys(before))
+      if (/^ppt\/(charts|embeddings)\//.test(name))
+        expect(same(after[name], before[name]), name).toBe(true)
+    expect(Object.keys(after).filter((n) => /^ppt\/charts\/chart/.test(n))).toHaveLength(8)
+    const slide = (await slideXml(saved.bytes))[0]!
+    expect(slide).toContain(`<a:off x="${6217920 + 40 * 6350}" y="1280160"/>`)
+    expect(slide).toMatch(/spid="3"[\s\S]*spid="4"/)
+  })
+
+  it('a chart whose data changed is written without its old workbook, and the save says so', async () => {
+    const original = read('fixtures/slides/05-charts.pptx')
+    const { doc, base } = await open(original)
+    const chart = doc.pages[0]!.elements.find((el) => el.type === 'chart')!
+    if (chart.type === 'chart') chart.chart.series[0]!.values[0] = 123
+    const saved = await savePptxOnto(doc, base)
+    expect(exportLosses(saved.notice)).toEqual({ lost: [], effects: [], workbooks: 1 })
+    const after = parts(saved.bytes)
+    // no workbook that contradicts the chart; the other chart keeps its own
+    expect(after['ppt/embeddings/Microsoft_Excel_Sheet2.xlsx']).toBeUndefined()
+    expect(after['ppt/embeddings/Microsoft_Excel_Sheet1.xlsx']).toBeDefined()
+    // saved again: that chart has no workbook left to lose
+    const again = structuredClone(doc)
+    const next = again.pages[0]!.elements.find((el) => el.type === 'chart')!
+    if (next.type === 'chart') next.chart.series[0]!.values[0] = 124
+    const second = await savePptxOnto(again, {
+      bytes: saved.bytes,
+      source: saved.source,
+      snapshot: doc,
+    })
+    expect(second.notice).toEqual([])
   })
 
   it('a moved or turned group keeps its children, only its frame changes', async () => {
