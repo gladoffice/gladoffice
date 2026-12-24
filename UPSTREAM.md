@@ -25,8 +25,8 @@ The commit above is the clone. The engine packages have moved on since; each has
 | docx-engine  | `6f20ab6380`    | 3068          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
-included. `bun run check:upstream` fails when an engine has more than its number, or when a
-changed file is not listed below. `open`: the engine is not split yet, so it is only reported.
+included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when
+a changed file is not listed below: fewer lines can be a call of ours that an update took away. `open`: the engine is not split yet, so it is only reported.
 
 ## Where a change of ours goes
 
@@ -80,16 +80,8 @@ conflict places. `git merge --abort` gives it up. Then:
    add it to NOTICE.md.
 3. `git add` the files and `git commit` (the message is ready). The checks below compare with the
    history, so they report false problems before it.
-4. Look for lines of ours that are gone (`<`), before another commit follows:
-
-   ```bash
-   E=packages/<engine>
-   diff <(git diff -U0 HEAD^2^ HEAD^1 -- $E | grep '^+') <(git diff -U0 HEAD^2 HEAD -- $E | grep '^+')
-   ```
-
-   Each needs a reason: upstream has it now, or it stands there in another form (`>`). No check
-   fails for a lost line.
-
+4. `node tools/upstream.mjs lost <engine> HEAD~1` lists the lines of ours that are gone. Each needs a
+   reason: upstream has it now, or it stands there in another form.
 5. `bun run --filter @gladoffice/<engine> typecheck`, and the same for what imports it, also where
    nothing conflicted: a name of upstream's that our files call or stand in for may have changed.
 
