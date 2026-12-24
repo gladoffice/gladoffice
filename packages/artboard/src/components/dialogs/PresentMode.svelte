@@ -498,7 +498,7 @@
     // a blanked screen comes back on a click; the pen and the laser never turn pages
     if (tools.screen !== 'none') return void (tools.screen = 'none')
     if (tools.tool !== 'arrow') return
-    const place = { pages: doc.pages, index, nextIndex, prevIndex, moves }
+    const place = { pages: doc.pages, index, nextIndex, prevIndex, lastViewed, moves }
     const follow = (i: number, how: Nav, linked?: Element) =>
       linked?.hasAttribute('data-zoom') ? zoomInto(i, linked) : go(i, how)
     if (followLink(e.target as Element, { ...place, go: follow })) return

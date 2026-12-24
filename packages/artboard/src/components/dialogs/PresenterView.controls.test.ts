@@ -269,6 +269,24 @@ describe('presenter view controls', () => {
     }
   })
 
+  it('Last Slide Viewed and End Show links work in the presenter window', async () => {
+    linked({ show: 'last-viewed' })
+    await start()
+    press(myLink())
+    expect(shownIndex()).toBe('0')
+    for (const k of ['End', 'Home']) window.dispatchEvent(new KeyboardEvent('keydown', { key: k }))
+    flushSync()
+    expect(shownIndex()).toBe('0')
+    press(myLink())
+    expect(shownIndex()).toBe('3')
+    void unmount(app!)
+    app = null
+    linked({ show: 'end' })
+    await start()
+    press(myLink())
+    expect(ui.presenter).toBe(false)
+  })
+
   it('a link on the audience page goes to its slide once it is full screen', async () => {
     linked({ show: 'last' })
     await start()

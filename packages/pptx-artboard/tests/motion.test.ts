@@ -749,6 +749,33 @@ describe('animations started by a click on an object (docs/spec/pptx-mapping.md,
   })
 })
 
+describe("PowerPoint's Zoom, preset 53 (docs/spec/pptx-mapping.md, Animations)", () => {
+  it('a Zoom stays a Zoom when another shape of its slide is written again', async () => {
+    const doc = createDocument({ width: 1920, height: 1080 })
+    const title = createText({ text: 'Title', x: 100, y: 100, width: 600, height: 100 })
+    title.animation = fx('fade', { trigger: 'click', order: 1 })
+    const shapes = ['zoom', 'zoom-out'].map((effect, i) => ({
+      ...createShape({ shapeId: 'rect', x: 300 * i, y: 500 }),
+      animation: fx(effect, { trigger: 'click', order: 2 + i }),
+    }))
+    doc.pages[0]!.elements.push(title, ...shapes)
+    const zip = unzipSync((await exportPptx(doc)).bytes)
+    const part = 'ppt/slides/slide1.xml'
+    // PowerPoint's gallery writes 53 for Zoom; 23 is its Basic Zoom
+    const xml = strFromU8(zip[part]!).replaceAll('presetID="23"', 'presetID="53"')
+    expect(xml.match(/presetID="53"/g)).toHaveLength(2)
+    zip[part] = strToU8(xml)
+    const bytes = zipSync(zip)
+    const { doc: opened, source } = await importPptx(bytes)
+    const effects = (d: typeof doc) => d.pages[0]!.elements.map((e) => e.animation?.effect)
+    expect(effects(opened)).toEqual(['fade', 'zoom', 'zoom-out'])
+    const base: PptxBase = { bytes, source, snapshot: structuredClone(opened) }
+    ;(opened.pages[0]!.elements[0] as TextElement).text = 'Another title'
+    const saved = await savePptxOnto(opened, base)
+    expect(effects((await importPptx(saved.bytes)).doc)).toEqual(['fade', 'zoom', 'zoom-out'])
+  })
+})
+
 describe('the motion policy in PowerPoint (docs/spec/motion.md, 9.27)', () => {
   const presProps = (bytes: Uint8Array) => {
     const part = unzipSync(bytes)['ppt/presProps.xml']

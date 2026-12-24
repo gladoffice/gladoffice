@@ -523,6 +523,7 @@ export const en = {
   importAnimations: 'Animations',
   importSlides: 'Transitions and slide settings',
   importObjects: 'Charts (now images) and unsupported objects',
+  importComments: 'Threaded comments (kept in the file, not shown)',
   starFile: 'Star “{name}”',
   unstarFile: 'Remove the star from “{name}”',
   removeRecent: 'Remove “{name}” from the list',

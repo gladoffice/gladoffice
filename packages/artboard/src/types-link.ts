@@ -13,9 +13,11 @@ export type ElementLink =
   /** a deck's slide step (docs/spec/editors/design-editing.md, Slide links) */
   | { show: SlideStep }
 
-/** where a slide-step link goes: PowerPoint's first, last, next and previous slide actions */
-export type SlideStep = 'first' | 'last' | 'next' | 'previous'
-export const SLIDE_STEPS: readonly SlideStep[] = ['first', 'last', 'next', 'previous']
+/** the slide steps the Link popover offers: PowerPoint's first, last, next and previous slide */
+export const SLIDE_STEPS = ['first', 'last', 'next', 'previous'] as const
+/** every slide step: also PowerPoint's Last Slide Viewed and End Show, which its files bring */
+export const SHOW_STEPS = [...SLIDE_STEPS, 'last-viewed', 'end'] as const
+export type SlideStep = (typeof SHOW_STEPS)[number]
 
 /**
  * The arrival a page link plays in an exported app (docs/spec/motion.md, 9.20): a page
