@@ -4,7 +4,8 @@
  * rewrite of a redaction or Remove metadata (docs/spec/editors/pdf.md, What redaction and
  * Remove metadata take out).
  */
-import { get, resolveValue, set, type CanonicalPdf, type Value } from './compact';
+import { decodeFormContent } from '../text/pdfdoc/formContent';
+import { get, name, resolveValue, set, type CanonicalPdf, type Value } from './compact';
 
 export interface Scrub {
   /** object numbers of the pages a redaction touched */
@@ -32,8 +33,69 @@ export function xmpStreams(pdf: CanonicalPdf): Set<number> {
   return found;
 }
 
-/** `removed` takes the objects the rewrite is to leave out. */
-export function scrubCopies(pdf: CanonicalPdf, scrub: Scrub, removed: Set<number>): void {
+/**
+ * The forms and pictures that resources name and nothing draws: PDFium redacts a new copy of
+ * one, and the original stays in the resources that other pages share.
+ */
+function undrawn(pdf: CanonicalPdf): number[] {
+  /** The names in a drawing; null for what may draw anything, a font or what cannot be read. */
+  const names = (num: number): string[] | null => {
+    const { value, stream } = pdf.object(num);
+    if (get(value, 'CharProcs')) return null;
+    if (!stream || get(value, 'Width')) return [];
+    try {
+      return (
+        decodeFormContent(pdf, pdf.object(num))
+          .match(/\/[^\s()<>[\]{}/%]+/g)
+          ?.map(name) ?? []
+      );
+    } catch {
+      return null;
+    }
+  };
+  const left = new Set<number>();
+  const reached = new Set<number>();
+  const todo: Value[] = [pdf.trailer];
+  for (let value = todo.pop(); value; value = todo.pop()) {
+    if (value.kind === 'array') for (const item of value.items) todo.push(item);
+    // the structure tree refers to what an element was drawn as
+    if (value.kind === 'dict')
+      for (const pair of value.pairs)
+        if (!/^(XObject|Stm|Obj)$/.test(name(pair.key))) todo.push(pair.value);
+    if (value.kind !== 'ref' || reached.has(value.num)) continue;
+    reached.add(value.num);
+    const object = pdf.object(value.num).value;
+    todo.push(object);
+    let holder: Value | undefined = object;
+    while (holder && !get(holder, 'Resources')) holder = resolveValue(pdf, get(holder, 'Parent'));
+    const resources = holder && resolveValue(pdf, get(holder, 'Resources'));
+    const table = resources && resolveValue(pdf, get(resources, 'XObject'));
+    if (table?.kind !== 'dict') continue;
+    const entries = new Map(table.pairs.map((pair) => [name(pair.key), pair.value]));
+    const contents = get(object, 'Contents') ?? value;
+    const parts = resolveValue(pdf, contents);
+    const drawings = parts?.kind === 'array' ? [...parts.items] : [contents];
+    for (const drawing of drawings)
+      for (const each of (drawing.kind === 'ref' && names(drawing.num)) || entries.keys()) {
+        const entry = entries.get(each);
+        if (entry?.kind !== 'ref') continue;
+        entries.delete(each);
+        todo.push(entry);
+        // a form without resources of its own draws from these
+        if (!get(pdf.object(entry.num).value, 'Resources')) drawings.push(entry);
+      }
+    for (const entry of entries.values()) if (entry.kind === 'ref') left.add(entry.num);
+  }
+  return [...left].filter((num) => !reached.has(num));
+}
+
+/** `removed` takes the objects the rewrite is to leave out, `readable` is `pdf` unprotected. */
+export function scrubCopies(
+  pdf: CanonicalPdf,
+  scrub: Scrub,
+  removed: Set<number>,
+  readable: () => CanonicalPdf,
+): void {
   if (scrub.xmp) for (const num of xmpStreams(pdf)) removed.add(num);
   const root = resolveValue(pdf, get(pdf.trailer, 'Root'));
   if (root?.kind !== 'dict') return;
@@ -45,6 +107,7 @@ export function scrubCopies(pdf: CanonicalPdf, scrub: Scrub, removed: Set<number
     set(root, 'NeedsRendering', undefined);
   }
   if (!scrub.pages.size) return;
+  for (const num of undrawn(get(pdf.trailer, 'Encrypt') ? readable() : pdf)) removed.add(num);
   const onPage = (value: Value | undefined) => value?.kind === 'ref' && scrub.pages.has(value.num);
   const seen = new Set<Value>();
   // an element touches a page through its own or an inherited /Pg, or any kid's

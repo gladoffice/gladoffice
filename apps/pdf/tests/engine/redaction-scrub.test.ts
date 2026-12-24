@@ -15,6 +15,8 @@ import { toLatin1 } from '@/engine/text/pdfdoc/bytes';
 import { get, readCanonicalPdf, type Value } from '@/engine/pdfdoc/compact';
 import { createSelfSignedId, signDocument, verifySignatures } from '@/engine/sign';
 import { addAttachment } from '@/engine/pdfium/attachments';
+import { encryptDocument } from '@/engine/pdfium/security';
+import { decodeFormContent } from '@/engine/text/pdfdoc/formContent';
 import { writeBookmarks } from '@/engine/pdfium/bookmarks';
 import { makeFixture } from './helpers/fixtures';
 import { applyPdfOps } from '@/headless/apply';
@@ -149,6 +151,60 @@ it('a batch that redacts and then copies a page keeps no thumbnail of it', async
   expect(result).toMatchObject({ ok: true });
   expect(thumbs((result as { bytes: Uint8Array }).bytes)).toEqual([false, false, true]);
 });
+
+it.each([
+  ['', false, ''],
+  [' made an image', true, ''],
+  [' of a protected PDF', false, 'owner'],
+])(
+  'no original of a redacted form stays in resources the pages share%s',
+  async (_kind, rasterizePages, password) => {
+    const form = (num: number, text: string) => ({
+      num,
+      body: streamBody(
+        `/Type /XObject /Subtype /Form /BBox [0 0 300 300] /Resources << /Font << /F1 6 0 R >> >>`,
+        `BT /F1 12 Tf 20 150 Td (${text}) Tj ET`,
+      ),
+    });
+    const page = '/Type /Page /Parent 2 0 R /Resources 4 0 R';
+    // as FPDI writes the pages it takes from another PDF; the structure tree names the form too
+    const stm = '<< /S /P /Pg 3 0 R /K << /Type /MCR /Stm 10 0 R /MCID 0 >> >>';
+    const source = buildClassicPdf(
+      [
+        { num: 1, body: `<< /Type /Catalog /Pages 2 0 R /StructTreeRoot << /K ${stm} >> >>` },
+        { num: 2, body: '<< /Type /Pages /Kids [3 0 R 5 0 R] /Count 2 /MediaBox [0 0 300 300] >>' },
+        { num: 3, body: `<< ${page} /Contents 7 0 R >>` },
+        { num: 4, body: '<< /XObject << /TPL0 10 0 R /TPL1 11 0 R >> >>' },
+        { num: 5, body: `<< ${page} /Contents 8 0 R >>` },
+        { num: 6, body: FONT },
+        { num: 7, body: streamBody('', 'q /TPL0 Do Q') },
+        { num: 8, body: streamBody('', 'q /TPL1 Do Q') },
+        form(10, 'Smith Case'),
+        form(11, 'General terms'),
+      ],
+      1,
+    );
+    const doc = await PdfDocument.open(source);
+    if (password) encryptDocument(doc, { userPassword: 'user', ownerPassword: password });
+    markAreaRedaction(doc, 0, { left: 10, right: 290, bottom: 140, top: 170 });
+    applyRedactions(doc, { rasterizePages });
+    const saved = doc.save();
+    doc.dispose();
+    const after = await PdfDocument.open(saved, password);
+    const pdf = readCanonicalPdf(after.saveWithoutSecurity());
+    const drawings = pdf.numbers.flatMap((num) => {
+      try {
+        return pdf.object(num).stream ? [decodeFormContent(pdf, pdf.object(num))] : [];
+      } catch {
+        return [];
+      }
+    });
+    expect(drawings.join()).not.toContain('Smith');
+    expect(drawings.join()).toContain('General terms');
+    expect(extractPageText(after, 1)).toContain('General terms');
+    after.dispose();
+  },
+);
 
 it('redaction drops hybrid XFA data', async () => {
   const source = buildClassicPdf(

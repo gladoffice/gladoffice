@@ -324,6 +324,11 @@ command line (pdf-agent.md).
   widget of a removed field): the page's embedded thumbnail (`/Thumb`), and the `/Alt`,
   `/ActualText` and `/E` of every structure element tied to that page (its own `/Pg`, else
   the one it inherits, or a marked-content or object reference on the page, at any depth).
+  **No original stays**: PDFium redacts a new copy of a form or picture, so the save also takes
+  out every form and picture that a page's or form's resources name and no drawing does (`undrawn`,
+  `scrub.ts`). Without it the original stays readable where pages share one table of resources, as
+  FPDI and other tools that merge PDFs write, also after "Convert affected pages to images". A
+  drawing that cannot be read counts as drawing all its resources name.
   Any applied redaction drops the form's XFA data (`/AcroForm /XFA`, with the catalog's
   `/NeedsRendering`), so a hybrid form keeps only its AcroForm fields, which redaction
   cleans. A command-line batch continues from that save after each redaction op, so a later

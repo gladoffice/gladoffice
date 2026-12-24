@@ -293,7 +293,8 @@ export class PdfDocument {
     return rewriteCanonicalPdf(bytes, {
       removed,
       mutate: (pdf) => {
-        scrubCopies(pdf, this.scrub, removed);
+        const readable = () => readCanonicalPdf(this.write(FPDF_REMOVE_SECURITY));
+        scrubCopies(pdf, this.scrub, removed, readable);
         if (!this.fieldTooltips.size) return;
         const encrypt = stringEncryptor(pdf, [...this.passwords]);
         const numbers = new Set(pdf.numbers);
