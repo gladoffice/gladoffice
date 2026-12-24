@@ -10,7 +10,7 @@ import {
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { WorkbookSnapshot } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { type RecalcResult, withOpenWorkbook } from './xlsx'
-import { arrayFormulaCells, recalcBands } from './xlsx-formulas'
+import { arrayFormulaCells, dropBeyondEngine, isEngineGap, recalcBands } from './xlsx-formulas'
 import { editedCells } from './xlsx-gateway-ops'
 
 interface BatchState {
@@ -54,14 +54,20 @@ export async function engineResults(
       const read = await client.recalcCells({ path: sourcePath!, edits, reads })
       cells.push(...(read as RecalcResult).cells)
     }
+    const written = current.sheets.find((s) => s.name === sheet)?.cells ?? {}
+    const read = cells.map((c, i) => ({
+      formula: written[formatAddress(c.row, c.column)]?.formula ?? '',
+      drop: () => (cells[i] = { ...c, isError: true, formatted: '#NAME?' }),
+    }))
+    await dropBeyondEngine(client, sourcePath!, sheet, read)
     return cells
   })
   return new Map(results.map((c) => [formatAddress(c.row, c.column), c]))
 }
 
 /**
- * The workbook with the results of the formulas in `areas` filled in. A stored result
- * counts until the batch edits a cell; a formula with no usable result refuses the op.
+ * The workbook with the engine's results of the formulas in `areas` filled in. A formula
+ * the engine cannot compute, or that gives an error, refuses the op.
  */
 export async function withFormulaValues(
   state: BatchState,
@@ -72,9 +78,8 @@ export async function withFormulaValues(
   const { before, current } = state
   const sheet = current.sheets.find((s) => s.id === sheetId)
   if (!sheet) return current
-  const edited = editedCells(before, current, (id) => id).length > 0
   const pending = Object.entries(sheet.cells).flatMap(([address, cell]) => {
-    if (!cell.formula || (cell.value !== null && !edited)) return []
+    if (!cell.formula) return []
     const { row, column } = parseAddress(address)
     const read = areas.some(
       (a) =>
@@ -100,15 +105,20 @@ export async function withFormulaValues(
   }
   const results = await engineResults(state, sheet.name, bounds, reject)
   const cells = { ...sheet.cells }
-  for (const { address } of pending) {
+  const unusable = pending.flatMap(({ address }) => {
     const result = results.get(address)
-    if (!result || result.isError)
-      return reject(
-        `the formula in ${address} gives ${result?.formatted || 'no result'} in the local engine, so this op cannot read its value; correct it, or leave it out of the range`,
-      )
-    const value = result.number ?? result.boolean ?? (result.formatted || null)
-    cells[address] = { ...cells[address], value }
-  }
+    const gap = !result || isEngineGap(result.formatted)
+    if (gap || result.isError) return [`${address} (${gap ? 'not computed' : result.formatted})`]
+    cells[address] = {
+      ...cells[address],
+      value: result.number ?? result.boolean ?? (result.formatted || null),
+    }
+    return []
+  })
+  if (unusable.length)
+    reject(
+      `the local engine gives no value this op can use for the formulas in ${unusable.slice(0, 5).join(', ')}${unusable.length > 5 ? ` and ${unusable.length - 5} more` : ''}; correct them, or leave them out of the range`,
+    )
   return {
     ...current,
     sheets: current.sheets.map((s) => (s === sheet ? { ...sheet, cells } : s)),

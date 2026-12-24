@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Ops that read a formula's value on a file without stored results, and the merge's cleared
 // cells (docs/spec/sheets-agent.md, Formula values headless).
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { expect, it } from 'vitest'
 import { run, tempDir } from './helpers'
 import { book, cells, part } from './xlsx-helpers'
@@ -84,7 +85,9 @@ it('an op that cannot have a value of a formula is refused and writes nothing', 
   const dedupe = { op: 'removeDuplicates', range: 'A1:C6', hasHeader: true }
   const error = await apply(file, [dedupe])
   expect(error.code).toBe(1)
-  expect(error.json().message).toMatch(/the formula in C6 gives #DIV\/0! in the local engine/)
+  expect(error.json().message).toMatch(
+    /no value this op can use for the formulas in C6 \(#DIV\/0!\)/,
+  )
   const moved = await apply(file, [{ op: 'insertRows', row: 1, count: 1 }, dedupe])
   expect(moved.code).toBe(1)
   expect(moved.json().message).toMatch(/send this op in a later batch/)
@@ -105,6 +108,45 @@ it('mergeCells keeps the first value, clears the others and names them', async (
   expect(one.sheet.get('A2')).toEqual({ value: 4 })
   expect(one.sheet.get('B2')?.value ?? null).toBeNull()
   expect(one.warnings).not.toContain('mergeCells')
+})
+
+// AGGREGATE is a function the local engine lacks: IFERROR makes 0 of it there, 1, 2 and 3 in Excel
+it('an op that decides by a formula the engine cannot compute is refused and names the cells', async () => {
+  const file = await book(tempDir(), [
+    ['k', 'n', 't'],
+    ...['a', 'b', 'c'].map((k, i) => [k, 3 - i, `=IFERROR(AGGREGATE(9,0,B${i + 2}:B${i + 2}),0)`]),
+  ])
+  // as Excel saves it: each formula with its result
+  const zip = unzipSync(readFileSync(file))
+  let n = 0
+  zip[SHEET] = strToU8(
+    strFromU8(zip[SHEET]!).replace(/(<\/f>)(<v>[^<]*<\/v>|<v\/>)?/g, () => `</f><v>${3 - n++}</v>`),
+  )
+  writeFileSync(file, zipSync(zip))
+  expect(n).toBe(3)
+  const range = 'A1:C4'
+  const condition = { filters: [{ operator: 'greaterThan', value: '1' }] }
+  const pivot = { rowFields: 'k', values: [{ field: 't', agg: 'sum' }] }
+  for (const ops of [
+    [{ op: 'removeDuplicates', range, hasHeader: true, columns: ['C'] }],
+    [{ op: 'sortRange', range, byColumn: 'C', order: 'asc', hasHeader: true }],
+    [{ op: 'copyRange', source: range, target: 'E1', filterColumn: 'C', filterValues: ['1'] }],
+    [{ op: 'subtotal', range, groupBy: 'C', columns: ['B'], function: 'sum' }],
+    [
+      { op: 'setFilter', range },
+      { op: 'setFilterCriteria', column: 'C', conditions: condition },
+    ],
+    [{ op: 'addPivot', sourceRange: range, targetCell: 'H1', ...pivot }],
+    [{ op: 'addChart', chartType: 'column', dataRange: range, anchorCell: 'H1' }],
+  ]) {
+    const r = await apply(file, ops)
+    expect(r.code, ops.at(-1)!.op).toBe(1)
+    expect(r.json().message, ops.at(-1)!.op).toMatch(/\bC[234]\b/)
+  }
+  // convertToValues keeps such a formula, with its warning
+  const kept = await applied(file, [{ op: 'convertToValues', range: 'C2:C4' }])
+  expect(kept.warnings).toContain('keep their formula (C2, C3, C4)')
+  expect(kept.sheet.get('C2')?.formula).toContain('AGGREGATE')
 })
 
 it('mergeCells clears a filled block of 3,000 cells in one step', async () => {

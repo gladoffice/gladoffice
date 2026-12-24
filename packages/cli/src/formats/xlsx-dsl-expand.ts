@@ -26,7 +26,7 @@ import { CliError, EXIT } from '../result'
 import { formulaSyntaxError } from './formula-syntax'
 import { didYouMean, sheetNotFoundHints } from '../suggest'
 import { computedValues } from './xlsx'
-import { computedForOp } from './xlsx-formulas'
+import { computedForOp, isEngineGap } from './xlsx-formulas'
 import { engineResults } from './xlsx-op-values'
 import { sortWithFormulas } from './xlsx-sort'
 import { unknownOpField } from './xlsx-catalog'
@@ -245,6 +245,8 @@ export async function expandFormulaSort(
       (address) => {
         const { row, column } = parseAddress(address)
         const v = values?.get(`${row}|${column}`)
+        if (v && isEngineGap(v.value))
+          throw new Error(`the local engine cannot compute the sort key in ${address}`)
         return v && !v.isError ? (v.value as string | number | boolean | null) : null
       },
     )

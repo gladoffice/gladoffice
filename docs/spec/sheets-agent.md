@@ -205,13 +205,16 @@ answer "not available headless … use the GladOffice app".
   algorithm (`dedupeRows`) runs on the CLI's snapshot.
 - **Formula values headless.** An op that reads the value of a formula cell
   (`removeDuplicates`, `copyRange` with `filterColumn`, `subtotal`'s `groupBy`,
-  `setFilterCriteria`) takes the stored result while the batch has edited no cell, else the
-  local engine's, the batch's edits applied (`withFormulaValues`). Where the engine gives an
-  error or the batch has moved rows, columns or sheets, the op is refused with the cell named;
-  it never reads an empty value. Acceptance (`packages/cli/tests/xlsx-op-values.test.ts`):
+  `setFilterCriteria`) takes the local engine's result, the batch's edits applied
+  (`withFormulaValues`); the file's stored results are not read. The op is refused, the cells
+  named, where the engine gives an error, where the formula holds what the engine cannot
+  compute, as `sheet check` finds it (`dropBeyondEngine`: `=IFERROR(AGGREGATE(…),0)` is 0 there),
+  or where the batch has moved rows, columns or sheets; it never reads an empty value. `sortRange` keys, pivots, charts and
+  `convertToValues` leave out the same formulas (`computedValues`). Acceptance (`packages/cli/tests/xlsx-op-values.test.ts`):
   `removeDuplicates compares and moves the results of formulas`, `a formula's value counts the
 batch's earlier edits`, `a filtered copy, a subtotal and a filter read the results of
-formulas`, `an op that cannot have a value of a formula is refused and writes nothing`.
+formulas`, `an op that cannot have a value of a formula is refused and writes nothing`, `an op that
+decides by a formula the engine cannot compute is refused and names the cells`.
 - **mergeCells** headless does what the grid's merge does: the merged cell takes the first value
   of the range and the other cells are cleared, as values left under a merge are out of sight
   and still count in sums. The answer warns with the cleared cells (`mergeCells keeps the first
