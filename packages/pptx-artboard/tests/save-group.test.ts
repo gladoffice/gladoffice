@@ -6,8 +6,10 @@ import { resolve } from 'node:path'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import {
+  createDocument,
   createImage,
   createShape,
+  createText,
   type CanvasElement,
   type GroupElement,
   type MediaElement,
@@ -16,13 +18,14 @@ import {
 import {
   addMedia,
   elementSpid,
+  getSlideAnimations,
   groupChildSlices,
   openPptx,
   savePptx,
 } from '@gladoffice/pptx-engine'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { scaleRunSizes } from '../../artboard/src/text/runs'
-import { importPptx, savePptxOnto, type PptxBase } from '../src/index'
+import { exportPptx, importPptx, savePptxOnto, type PptxBase } from '../src/index'
 import { patchMediaTimingXml } from '../src/media-timing'
 
 const repo = resolve(import.meta.dirname, '../../..')
@@ -644,6 +647,41 @@ describe('a changed group saved onto the original pptx', () => {
     expect([...again.children.values()].some((xml) => xml.includes('FFC000'))).toBe(true)
     expect([...again.children.values()].some((xml) => xml.includes('00B050'))).toBe(true)
     expect(again.children.has('23')).toBe(false)
+  })
+
+  it('a group written in one save keeps its own animation on every shape in the next', async () => {
+    const fade = { effect: 'fade' as const, trigger: 'click' as const, duration: 500, delay: 0 }
+    const doc = createDocument({ width: 1920, height: 1080 })
+    const title = createText({ text: 'Title' })
+    doc.pages[0]!.elements = [title]
+    const made = await exportPptx(doc)
+    const { doc: opened, source } = await importPptx(made.bytes)
+    const base = { bytes: made.bytes, source, snapshot: structuredClone(opened) }
+    const child = (x: number) => ({ ...createShape({ shapeId: 'rect' }), x, y: 0 })
+    const group: GroupElement = {
+      id: 'grp',
+      type: 'group',
+      x: 100,
+      y: 500,
+      width: 800,
+      height: 300,
+      rotation: 0,
+      opacity: 1,
+      children: [child(0), child(300), child(600)],
+      animation: { ...fade, order: 1 },
+    }
+    group.children[1]!.animation = { ...fade, effect: 'zoom', order: 2 }
+    opened.pages[0]!.elements.push(group)
+    const first = await savePptxOnto(opened, base)
+    const snapshot = structuredClone(opened)
+    opened.pages[0]!.elements[0]!.animation = { ...fade, order: 0 }
+    const second = await savePptxOnto(opened, { ...first, snapshot })
+    const played = async (bytes: Uint8Array) =>
+      getSlideAnimations((await openPptx(bytes)).deck.slides[0]!)
+        .map((a) => a.effect)
+        .sort()
+    expect(await played(first.bytes)).toEqual(['fade', 'fade', 'fade', 'zoom'])
+    expect(await played(second.bytes)).toEqual(['fade', 'fade', 'fade', 'fade', 'zoom'])
   })
 
   it('a child of a nested group keeps its animation when a sibling is changed', async () => {
