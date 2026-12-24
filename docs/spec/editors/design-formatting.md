@@ -48,6 +48,10 @@ deleted in the pane` (E2E), `a comment's time follows the app language, live`,
   the canvas searches every text of the document, text boxes, grouped text and table
   cells, page by page. Enter and Shift+Enter (or the arrows) go to the next and previous
   match: its page opens and its element is selected. Match case and Whole words only.
+- An accented letter is found however its accent is stored, in one character or in two
+  (`é`; macOS file names have two), here and in Docs (`composedText`,
+  `@gladoffice/platform/composed-text`). A match is a range of the text as stored, so Replace
+  changes exactly the letters found; a plain `e` is not found inside an `é`.
 - **Replace** changes the match shown, which takes the style of the run it starts in
   (a match across runs leaves the other runs' styles alone), and moves on to the first
   match after the new text; **Replace All** changes every match the same way, as one
@@ -55,7 +59,8 @@ deleted in the pane` (E2E), `a comment's time follows the app language, live`,
 - **Acceptance:** `finds in text boxes and table cells, with match case and whole words`,
   `replaces one match keeping its run style, or all of them`, `a match across runs keeps
 the style of every other run in the box`, `replace all across a run boundary keeps the
-styling`, `after Replace the next match shown is after the replacement`, `find and
+styling`, `an accent stored as its own character is found, and exactly it is replaced`,
+  `after Replace the next match shown is after the replacement`, `find and
 replace across the slides` (E2E).
 
 ### Context menus (Slides P2)

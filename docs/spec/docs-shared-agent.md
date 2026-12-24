@@ -173,12 +173,16 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
   `expandReplacement`, `editor/find.ts`), paragraph by paragraph: `wholeWord`, `mode`
   `literal` (Word's `^` codes), `wildcard` (Word wildcards, `\1` in the replacement) or
   `regex` (`$1`, `$&`). `matchCase` keeps the op's default, true. A pattern that does
-  not compile is refused with the engine's reason, and so is `^p` in the replacement
+  not compile is refused with the engine's reason. The engine finds an accented letter
+  however its accent is stored (editors/design-formatting.md, Find and Replace), except by
+  a regular expression, a `^` code by number and a lone accent, which name the characters
+  as stored. Also refused is `^p` in the replacement
   (a paragraph mark: the op edits within one paragraph). The replacement takes the
   formatting of the run the match starts in; tracked deletions are skipped.
   Acceptance (`packages/docs-core/tests/find-replace-op.test.ts`):
   `findReplace wholeWord replaces only whole words`,
   `findReplace runs Word wildcards and regular expressions with their groups`,
+  `findReplace takes an accent stored as its own character, and changes exactly the letters found`,
   `findReplace without a mode stays literal, and a bad pattern or a paragraph mark is refused`;
   (`packages/cli/tests/docx-dialog-ops.test.ts`):
   `docs apply findReplace takes whole words and regular expressions`.
