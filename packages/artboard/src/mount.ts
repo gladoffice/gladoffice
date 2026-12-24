@@ -425,29 +425,20 @@ export async function mountEditor(
   // Save onto the PowerPoint file: the VBA project stays until the chosen type drops it
   const savePptx = source ? withFontsAndInfo((doc) => source.save(doc), true) : undefined
   let unsaid = { skipped: 0, effects: new Set<string>(), workbooks: 0 }
-  /** a .glad file of `doc`; what it cannot hold is said, but for a recovery copy */
-  const gladFile = async (
-    doc: ArtboardDocument,
-    media?: GladMediaCache,
-    background = false,
-    say: (notice: string) => void = toast,
-  ) => {
+  type Say = (notice: string) => void
+  /** a .glad file of `doc`; what it cannot hold is said */
+  const gladFile = async (doc: ArtboardDocument, media?: GladMediaCache, say: Say = toast) => {
     const resets: string[] = []
     const { writeGlad } = await import('./export/glad-package')
     const bytes = await writeGlad(doc, media, { resets })
     const notice = gladLossNotice(resets)
-    if (notice && !background) say(notice)
+    if (notice) say(notice)
     return bytes
   }
   /** the document as a .glad file, with the faces its setting chooses */
-  const gladBytes = async (
-    doc: ArtboardDocument,
-    background = false,
-    say?: (notice: string) => void,
-  ) => {
+  const gladBytes = async (doc: ArtboardDocument, say?: Say) => {
     const embedding = doc.fonts ? await import('./fonts/embedding') : undefined
-    const written = embedding ? await embedding.gladWithFonts(doc) : doc
-    return gladFile(written, gladMedia, background, say)
+    return gladFile(embedding ? await embedding.gladWithFonts(doc) : doc, gladMedia, say)
   }
   // A new design keeps one ID for its whole life, like every other editor's documents.
   let fileId = opened?.id ?? context.file?.id ?? crypto.randomUUID()
@@ -713,7 +704,7 @@ export async function mountEditor(
           ...titled,
         }
       }
-      const bytes = await gladBytes(editor.documentNow, background)
+      const bytes = await gladBytes(editor.documentNow, background ? () => {} : toast)
       settle(captured, background)
       return {
         id: fileId,
@@ -897,7 +888,7 @@ export async function mountEditor(
             elements: left.join(', '),
           })
       } else if (format === 'glad' && source) {
-        const bytes = await gladBytes(doc, false, (notice) => (motionNotice = notice))
+        const bytes = await gladBytes(doc, (notice) => (motionNotice = notice))
         blob = new Blob([bytes as BlobPart], { type: GLADOFFICE_MIME })
       } else if (format === 'handouts' && kind === 'deck') {
         blob = await (

@@ -71,8 +71,7 @@ export interface EditorConfig {
   /**
    * a deck as PowerPoint (`@gladoffice/pptx-artboard`, loaded by the host on demand);
    * `skipped` counts the elements the file could not hold, `effects` names those whose
-   * animations it plays as others or leaves out, `scaled` says that the pages were scaled into
-   * PowerPoint's slide sizes. Hidden without it.
+   * animations it plays as others or leaves out. Hidden without it.
    */
   /** `flyThroughLosses`: what of a fly-through PowerPoint does not play, in words (fly-through.md, 5) */
   toPptx?: (doc: ArtboardDocument) => Promise<{

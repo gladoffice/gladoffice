@@ -53,9 +53,10 @@ it('a chart that is full says so, and keeps what it has over the limit', async (
 it("a chart in a PowerPoint deck has PowerPoint's limits", () => {
   const toast = vi.spyOn(overlays, 'toast').mockReturnValue(undefined as never)
   ui.pptx = true
-  expect(chartHolds({ categories: 1500 })).toBe(true)
+  const { chart } = createChart({ type: 'line' })
+  expect(chartHolds(chart, 1500, 3)).toBe(true)
   expect(toast).not.toHaveBeenCalled()
-  expect(chartHolds({ series: 256 })).toBe(false)
+  expect(chartHolds(chart, 4, 256)).toBe(false)
   expect(toast.mock.calls[0]![0]).toContain('A PowerPoint chart')
   ui.pptx = false
   toast.mockRestore()

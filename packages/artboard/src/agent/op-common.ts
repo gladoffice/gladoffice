@@ -2,7 +2,7 @@
 import { z } from 'zod'
 import { didYouMean, OpError } from '@gladoffice/platform/op-catalog'
 import { cleanVariation, STRETCH_MAX, STRETCH_MIN } from '../text/axes'
-import { firstFamily, FONT_FAMILY, isRunHref } from '../text/runs'
+import { firstFamily, isFontFamilyName, isRunHref } from '../text/runs'
 import {
   TEXTURE_KINDS,
   type ArtboardDocument,
@@ -63,10 +63,7 @@ export const elementIds = z.array(elementId).min(1).describe('element ids from `
 export const fontName = z
   .string()
   .transform(firstFamily)
-  .refine(
-    (name) => FONT_FAMILY.test(name),
-    'a font name has 1 to 100 characters and none of " \\ : ; { } < >',
-  )
+  .refine(isFontFamilyName, 'a font name has 1 to 100 characters and none of " \\ : ; { } < >')
 
 /** a font width and variable axes, checked as a file's are (text/axes.ts) */
 export const fontStretch = z.number().min(STRETCH_MIN).max(STRETCH_MAX).describe('%')

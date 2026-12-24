@@ -42,13 +42,8 @@
   const pie = $derived(isPie(draft.type))
 
   const parse = parseChartNumber
-  const addCategory = () => {
-    const categories = draft.categories.length + 1
-    if (chartHolds({ categories })) resizeChartData(draft, categories, draft.series.length)
-  }
-  const addSeries = () => {
-    const series = draft.series.length + 1
-    if (chartHolds({ series })) resizeChartData(draft, draft.categories.length, series)
+  const resize = (rows: number, cols: number) => {
+    if (chartHolds(draft, rows, cols)) resizeChartData(draft, rows, cols)
   }
   const removeRow = (i: number) => {
     draft.categories.splice(i, 1)
@@ -62,8 +57,8 @@
   const fillFrom = async (html: string, text: string) => {
     const { tableFromClipboard } = await import('../../slides/paste-table')
     const grid = tableFromClipboard(html, text)?.map((row) => row.map((c) => c.text))
-    const series = Math.max(0, ...(grid ?? []).map((row) => row.length - 1))
-    if (grid && !chartHolds({ categories: grid.length - 1, series })) return
+    const cols = Math.max(0, ...(grid ?? []).map((row) => row.length - 1))
+    if (grid && !chartHolds(draft, grid.length - 1, cols)) return
     if (!grid || !fillChartData(draft, grid)) toast(t('No table on the clipboard'))
   }
   const pasteData = async () => {
@@ -193,7 +188,8 @@
                 data-add-series
                 data-command="dialog.chart-data.Add series"
                 class="add-series"
-                onclick={addSeries}><Icon icon={Plus} size={12} />{t('Add series')}</button
+                onclick={() => resize(draft.categories.length, draft.series.length + 1)}
+                ><Icon icon={Plus} size={12} />{t('Add series')}</button
               >
             </th>
           {/if}
@@ -270,7 +266,8 @@
         data-add-category
         data-command="dialog.chart-data.Add category"
         class="add-category"
-        onclick={addCategory}><Icon icon={Plus} size={12} />{t('Add category')}</button
+        onclick={() => resize(draft.categories.length + 1, draft.series.length)}
+        ><Icon icon={Plus} size={12} />{t('Add category')}</button
       >
       <button
         type="button"

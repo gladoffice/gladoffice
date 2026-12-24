@@ -268,7 +268,7 @@ export function pptxLossWarnings({ lost, effects, scaled }: PptxLosses) {
   if (scaled)
     warnings.push({
       code: 'pages_scaled',
-      message: 'PowerPoint slides are 1 to 56 inches a side, so the pages were scaled to fit',
+      message: 'Pages scaled to fit slides of 1 to 56 inches',
       suggestion: 'set a page size between 1 and 56 inches to keep the measurements',
     })
   if (lost.length)

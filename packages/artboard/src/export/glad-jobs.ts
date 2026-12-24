@@ -24,10 +24,7 @@ export interface GladReadReply {
   notes?: GladReadNotes
 }
 
-export interface GladWriteReply {
-  bytes: Uint8Array
-  resets: string[]
-}
+export type GladWriteReply = { bytes: Uint8Array; resets: string[] }
 
 export type GladReply = Uint8Array | GladReadReply | GladWriteReply
 

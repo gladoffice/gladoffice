@@ -150,7 +150,7 @@
     label={t('Switch Row/Column')}
     data-command="toolbar.chart.Switch Row/Column"
     onclick={() => {
-      if (chartHolds({ series: chart.categories.length })) change(switchRowColumn)
+      if (chartHolds(chart, chart.series.length, chart.categories.length)) change(switchRowColumn)
     }}
   >
     <Icon icon={ArrowLeftRight} size={15} />

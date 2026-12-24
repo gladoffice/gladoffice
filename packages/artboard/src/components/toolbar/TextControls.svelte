@@ -53,6 +53,7 @@
   import { BULLETS, NUMBER_STYLES, formatNumber } from '../../text/list'
   import { resolveKind } from '../../export/html/kind'
   import { LIMITS } from '../../export/glad-limits'
+  import { clamp } from '../../utils/geometry'
   import {
     FONT_PX_MAX,
     FONT_PX_MIN,
@@ -649,10 +650,7 @@
             value={tx.numberStart ?? 1}
             onchange={(e) =>
               set({
-                numberStart: Math.min(
-                  Math.max(1, Math.round(Number(e.currentTarget.value) || 1)),
-                  LIMITS.numberStart,
-                ),
+                numberStart: clamp(Math.round(+e.currentTarget.value), 1, LIMITS.numberStart),
               })}
           /></label
         >

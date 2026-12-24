@@ -42,12 +42,13 @@ export interface PptxModule {
   exportPptx(
     doc: ArtboardDocument,
     options?: { loadImage?: PptxLoadImage },
-  ): Promise<{ bytes: Uint8Array; notice: unknown[]; scaled: boolean }>
+  ): Promise<{ bytes: Uint8Array; notice: unknown[] }>
   /** what a notice says: the elements left out by slide and kind, the effects played otherwise */
   exportLosses(notice: readonly unknown[]): {
     lost: { slide: number; kind: string }[]
     effects: string[]
     workbooks: number
+    scaled: boolean
   }
   loadDataUrl: PptxLoadImage
   /** starts the import worker the next `importPptxOffThread` uses, while the editor boots */

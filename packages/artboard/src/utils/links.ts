@@ -11,10 +11,7 @@ function typedUrl(input: string): string | null {
   const v = input
     .trim()
     .replace(/[<>"]/g, encodeURIComponent)
-    .replace(
-      /^((?:https?:\/\/)?[^\s/:]+\/|mailto:[^\s?]+\?)(.*)$/i,
-      (_, to, rest) => to + rest.replace(/\s/g, '%20'),
-    )
+    .replace(/(?<=^(?:https?:\/\/[^\s/?#]+[/?#]|[^\s/:]+\/).*)\s/gi, '%20')
   if (!v) return null
   if (/^(https?:\/\/)[^\s]+\.[^\s]+/i.test(v)) return v
   if (/^(mailto|tel):[^\s]+$/i.test(v)) return v

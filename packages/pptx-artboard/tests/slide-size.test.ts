@@ -9,7 +9,7 @@ import {
   type ShapeElement,
 } from '@gladoffice/artboard/model'
 import { openPptx } from '@gladoffice/pptx-engine'
-import { exportPptx, importPptx, savePptxOnto } from '../src/index'
+import { exportLosses, exportPptx, importPptx, savePptxOnto } from '../src/index'
 
 const IN = 914_400
 
@@ -44,8 +44,8 @@ describe('slide size', () => {
     async (name, width, height, cx, cy) => {
       const doc = sized(width, height)
       const as = structuredClone(doc)
-      const { bytes, scaled } = await exportPptx(doc)
-      expect(scaled).toBe(!['1 in', '56 in'].includes(name))
+      const { bytes, notice } = await exportPptx(doc)
+      expect(exportLosses(notice).scaled).toBe(!['1 in', '56 in'].includes(name))
       const { size, elements } = await slide(bytes)
       expect(doc).toEqual(as)
       expect(Math.abs(size.cx - cx)).toBeLessThanOrEqual(1)

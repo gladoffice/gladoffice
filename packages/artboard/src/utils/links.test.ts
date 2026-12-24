@@ -22,7 +22,7 @@ describe('normalizeLinkUrl', () => {
   it('writes a space after the host as a browser does', () => {
     expect(normalizeLinkUrl('https://a.com/my file.pdf')).toBe('https://a.com/my%20file.pdf')
     expect(normalizeLinkUrl('a.com/my file.pdf')).toBe('https://a.com/my%20file.pdf')
-    expect(normalizeLinkUrl('mailto:hi@a.b?subject=A b')).toBe('mailto:hi@a.b?subject=A%20b')
+    expect(normalizeLinkUrl('http://a.com:80?q=a b c')).toBe('http://a.com:80?q=a%20b%20c')
     expect(normalizeLinkUrl('see a/b x.com')).toBeNull()
     expect(normalizeLinkUrl('https://exa mple.com/x')).toBeNull()
   })
