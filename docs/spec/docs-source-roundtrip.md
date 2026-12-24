@@ -183,6 +183,7 @@ rules those cases hold:
   when its paragraph is edited, and takes no number. An index entry (`XE`) keeps its switches (bold,
   italic, a range, a "see" text) likewise. Acceptance (`apps/docs/tests/inline-kept.test.ts`):
   - `a custom footnote mark stays when its paragraph is edited, and takes no number`
+  - `a custom footnote mark is deleted text inside a tracked deletion only`
   - `an index entry keeps its switches when its paragraph is edited`
 - An inline content control (`w:sdt` inside a paragraph: a date picker, a plain or rich
   text control, a drop-down) stays around its text when the paragraph is edited. Its
