@@ -738,6 +738,7 @@ describe('mountEditor', () => {
       'apng',
       'webp',
       'hyperframes',
+      'remotion',
     ])
     const progress: unknown[] = []
     vi.mocked(exportPdf).mockImplementationOnce(async (_doc, options) => {

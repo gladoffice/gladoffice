@@ -593,7 +593,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     command: 'subtitles',
     verb: 'apply',
     description:
-      'Edit a subtitle file with a batch of ops (seconds), listed in guide("subtitles"). ' +
+      'Edit a subtitle file with a batch of ops (seconds), listed in guide("subtitles"): read guide("subtitles", <group>) for their fields first. ' +
       READ_THEN_APPLY +
       'What no op touches stays byte for byte; a new file starts with addCue.',
     positionals: [{ key: 'file', description: 'path' }],

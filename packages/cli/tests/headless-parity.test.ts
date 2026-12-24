@@ -251,12 +251,12 @@ function conversionGaps(): string[] {
     !!routes[from]?.includes(to) && (kind === 'code' || !DATA_EXPORTS.routes[from]?.includes(to))
   return conversions.flatMap(({ kind, opens, targets }) =>
     targets
-      .filter(({ id, ext }) => {
+      .filter(({ id, ext, from }) => {
         const owned = id !== ext && targets.some((t) => t.id === ext && t.ext === ext)
         const name = owned ? id : ext
         // a target in the kind's own format converts the other formats it opens (FB2 → EPUB)
-        const sources = own(opens).filter((from) => from !== ext)
-        return sources.length > 0 && !sources.some((from) => routed(kind, from, name))
+        const sources = (from ?? own(opens)).filter((source) => source !== ext)
+        return sources.length > 0 && !sources.some((source) => routed(kind, source, name))
       })
       .map(({ id }) => `convert:${kind}:${id}`),
   )

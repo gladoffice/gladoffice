@@ -1129,9 +1129,8 @@ const ROWS: Row[] = [
 const routeOf = (row: { source: string; alias?: string; to: string }) =>
   `${row.alias ?? /\.([^.]+)$/.exec(row.source)![1]!}→${row.to}`
 
-let dir: string
+const dir = tempDir()
 beforeAll(async () => {
-  dir = tempDir()
   const design = JSON.parse(text(fx('matrix.glad.json')))
   await writeGladFile(MATRIX_GLAD, design)
   await writeGladFile(MATRIX_DECK_GLAD, { ...design, kind: 'deck' })

@@ -336,8 +336,10 @@
       {@const { default: TranscribeDialog, transcribeInBackground } = transcribe}
       <TranscribeDialog
         onDone={(request) => {
+          // read before the dialog goes: the import it comes from is gone with it
+          const start = transcribeInBackground
           transcribe = null
-          if (request) void transcribeInBackground(request, config)
+          if (request) void start(request, config)
         }}
       />
     {/if}
