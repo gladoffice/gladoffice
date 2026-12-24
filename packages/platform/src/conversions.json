@@ -284,6 +284,13 @@
           "via": "export"
         },
         {
+          "id": "remotion",
+          "ext": "remotion",
+          "file": "zip",
+          "via": "export",
+          "docKind": ["deck"]
+        },
+        {
           "id": "glad",
           "ext": "glad",
           "via": "export"
@@ -474,6 +481,13 @@
           "docKind": ["deck", "design", "video"]
         },
         {
+          "id": "remotion",
+          "ext": "remotion",
+          "file": "zip",
+          "via": "export",
+          "docKind": ["deck", "video"]
+        },
+        {
           "id": "docx",
           "ext": "docx",
           "via": "export",
@@ -485,13 +499,6 @@
           "file": "zip",
           "via": "export",
           "docKind": ["site", "app"]
-        },
-        {
-          "id": "remotion",
-          "ext": "remotion",
-          "file": "zip",
-          "via": "export",
-          "docKind": ["video"]
         }
       ]
     },

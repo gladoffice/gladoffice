@@ -223,11 +223,17 @@ describe('the Export dialog without its dialog (conversions.md 10.7)', () => {
   it('lists the dialog exports per kind', () => {
     const dialog = ['jpeg', 'svg', 'html']
     const motion = ['mp4', 'webm', 'gif', 'apng', 'webp', 'hyperframes']
-    expect(ids('deck')).toEqual(['pdf', 'png', 'zip', 'handouts', 'pptx', ...dialog, ...motion])
+    expect(ids('deck')).toEqual([
+      ...['pdf', 'png', 'zip', 'handouts', 'pptx'],
+      ...dialog,
+      ...motion,
+      'remotion',
+    ])
     expect(ids('deck', true)).toEqual([
       ...['pdf', 'png', 'zip', 'handouts', 'pptx'],
       ...dialog,
       ...motion,
+      'remotion',
       'glad',
     ])
     expect(ids('design')).toEqual(['pdf', 'png', 'zip', 'pptx', 'docx', ...dialog, ...motion])
@@ -386,8 +392,10 @@ describe('the Export dialog without its dialog (conversions.md 10.7)', () => {
       expect.stringContaining('Lora'),
       'Exported. Some motion stays at its end state: Title',
     ])
-    // Remotion: a Video document's only
-    await expect(handle.exportAs!('remotion')).rejects.toThrow('Unknown export format: remotion')
+    // Remotion: a deck's too (docs/spec/video.md, 13)
+    const project = (await handle.exportAs!('remotion')) as OfficeFile
+    expect(project).toMatchObject({ name: 'Talk-remotion.zip', mimeType: 'application/zip' })
+    expect(calls.bundles.at(-1)).toEqual({ id: 'remotion' })
     handle.dispose()
     const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'video' as const }
     doc.name = 'Clip'

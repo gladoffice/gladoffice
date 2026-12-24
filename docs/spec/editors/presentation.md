@@ -26,6 +26,10 @@ Part of [editors.md](../editors.md).
     groups (flattened into their children), links, entrance animations (typewriter
     becomes a wipe), transitions and speaker notes. Anything it cannot write is
     counted in a notice, never dropped silently.
+  - **Remotion project (Beta):** Export › For developers › Remotion project (.zip), and
+    `convert deck.glad|deck.pptx --to remotion`, write the deck as a Remotion project: each
+    slide a scene for its timing, its builds, transitions, notes (as comments) and sounds
+    ([video.md](../video.md), 13, Decks).
 - **Resize by kind** (owner decisions, 2026-11-09 and 2026-11-17). Design's Resize (the top
   bar button, File › Resize design and the canvas menu) offers every
   design size, never a video size; in Slides it offers only slide sizes (16:9, 4:3 and a

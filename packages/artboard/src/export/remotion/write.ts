@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
-// The Remotion project export (docs/spec/video.md, 13): a video document as a small,
-// ready-to-run Remotion project the user installs and runs with Remotion themselves. Written
-// from Remotion's public documentation; nothing here runs or bundles Remotion. One
-// Composition, the scenes chained as Sequences, each scene the HTML export's markup as JSX
-// with its motion as interpolate() on the frame, the sounds as Html5Audio, the captions per
-// cue, the media and fonts in public/.
+// The Remotion project export (docs/spec/video.md, 13): a video document or a deck as a
+// small, ready-to-run Remotion project the user installs and runs with Remotion themselves.
+// Written from Remotion's public documentation; nothing here runs or bundles Remotion. One
+// Composition, the scenes chained as Sequences (a TransitionSeries when a scene enters with
+// a transition), each scene the HTML export's markup as JSX with its motion as interpolate()
+// on the frame, the sounds as Html5Audio, the captions per cue, the media and fonts in public/.
 import { strToU8, zipSync } from 'fflate'
 import type { ArtboardDocument, CanvasElement, Page } from '../../types'
-import { forEachElement } from '../../utils/pages'
-import { clipSettings } from '../../video/model'
+import { findElement, forEachElement } from '../../utils/pages'
+import { clipSettings, isVideo } from '../../video/model'
 import { extractAssets } from '../html/assets'
 import { planVideo, pageTexts, type PlannedPage } from '../video/plan'
 import { captionPage } from '../video/captions'
@@ -19,7 +19,11 @@ import { namesOf, timedOwners, timeWindow } from '../hyperframes/write'
 import type { Lossy } from '../hyperframes/motion'
 import type { LineMeasurer } from '../../keep/fit'
 import { cssExpr, markupJsx } from './jsx'
-import { CLAMP, FPS, frames, sceneStyles, transitionStyle } from './motion'
+import { CLAMP, FPS, frames, sceneStyles } from './motion'
+import { enterOf, noneEnter, overlapOf, type Enter } from './transitions'
+import { moveOverlap, planeStyles, revealStyles, sceneDrives, worldStyles } from './fly-through'
+import type { Mat } from '../video/scene'
+import type { PlaneShot } from '../../fly-through/kind'
 
 /** the versions the generated package.json pins (docs/spec/video.md, 13) */
 export const REMOTION_VERSION = '4.0.543'
@@ -33,7 +37,7 @@ export interface LeftOut {
   id: string
   /** the element's layer name, its type, or `Scene n` */
   name: string
-  what: Lossy | 'transition' | 'model3d' | 'lightfield'
+  what: Lossy | 'transition' | 'morph' | 'flythrough' | 'flyworld' | 'model3d' | 'lightfield'
 }
 
 const WHY: Record<LeftOut['what'], string> = {
@@ -43,6 +47,10 @@ const WHY: Record<LeftOut['what'], string> = {
   count: 'a counting number: shown at its final value',
   other: 'an effect beyond fade, move, scale and rotate: shown still',
   transition: 'a scene transition beyond fade, move, scale and rotate: the scene cuts in',
+  morph: 'a Morph transition: plays as a fade',
+  flythrough: 'a fly-through: the slides cut from one to the next',
+  flyworld:
+    "a fly-through's world that is not one flat picture: each slide shows its still behind it, moving with the slide, not the world between them",
   model3d: 'a moving 3D model: shows its poster picture',
   lightfield: 'a light field: shows its poster picture, still',
 }
@@ -58,6 +66,16 @@ interface ProjectOptions {
   caption?: { markup: (page: Page) => string; measurer?: LineMeasurer }
   /** font families the export does not carry (README) */
   missingFonts?: string[]
+  /** a fly-through deck's kind planes (`flyThroughPlanes`): its camera moves are written */
+  planes?: (t: number) => PlaneShot[]
+  /**
+   * a flat world (a 2D canvas fly-through): the camera, the world's matrix to the frame at
+   * driver t, and each page's still of it (`media/…`) by page id; drawn as one layer under the
+   * slides, not inside them
+   */
+  world?: { camera: (t: number) => Mat; stills: Map<string, string> }
+  /** more files for public/ by path (`media/…`: a fly-through's stills) */
+  media?: Map<string, Uint8Array>
 }
 
 interface Project {
@@ -75,6 +93,7 @@ function imports(body: string, extra: string[] = []): string {
   const names = new Set(extra)
   const uses: [string, RegExp][] = [
     ['AbsoluteFill', /<AbsoluteFill\b/],
+    ['Easing', /\bEasing\./],
     ['Html5Audio', /<Html5Audio\b/],
     ['Html5Video', /<Html5Video\b/],
     ['Img', /<Img\b/],
@@ -125,6 +144,9 @@ function sceneFile(
   markup: string,
   files: ReadonlySet<string>,
   leftOut: LeftOut[],
+  enter?: Record<string, string>,
+  /** zoom reveal's opacity share by element id */
+  reveal?: Map<string, string>,
 ): string {
   const page = doc.pages[p.index]!
   const times = p.timeline.times ?? {}
@@ -157,7 +179,14 @@ function sceneFile(
     markup,
     {
       files,
-      styleOf: (key) => motion.styles.get(key),
+      styleOf: (key) => {
+        const own = motion.styles.get(key)
+        const share = reveal?.get(key)
+        if (!share) return own
+        // of the element's own opacity, as the video export draws it (`revealPage`)
+        const base = own?.opacity ?? String(findElement(page, key)?.opacity ?? 1)
+        return { ...own, opacity: base === '1' ? share : `(${base}) * ${share}` }
+      },
       sequenceOf: (id) => {
         if (!(id in times)) return undefined
         // a timed element inside a timed group: its Sequence counts from the group's
@@ -204,21 +233,18 @@ function sceneFile(
     },
     6,
   )
-  // the transition this scene enters with plays on the scene; the scene before stays under it
-  let enter = ''
-  if (p.transition) {
-    const style = transitionStyle(p.transition)
-    if (style)
-      enter = Object.entries(style)
-        .map(([k, v]) => `, ${k}: ${v}`)
-        .join('')
-    else leftOut.push({ id: `scene-${n}`, name: `Scene ${n}`, what: 'transition' })
-  }
+  // a transition drawn as `none()` plays on the scene; the scene before stays under it
+  const style = Object.entries(enter ?? {})
+    .map(([k, v]) => `, ${k}: ${v}`)
+    .join('')
   const jsx =
-    `    <AbsoluteFill style={{ overflow: 'hidden'${enter} }}>\n` + body + '\n    </AbsoluteFill>'
+    `    <AbsoluteFill style={{ overflow: 'hidden'${style} }}>\n` + body + '\n    </AbsoluteFill>'
   const usesFrame = USES_FRAME.test(jsx)
   return (
-    `// Scene ${n}, written by GladOffice from the video's scene and its motion.\n` +
+    (isVideo(doc)
+      ? `// Scene ${n}, written by GladOffice from the video's scene and its motion.\n`
+      : `// Slide ${n}, written by GladOffice from the slide and its builds.\n`) +
+    notesComment(page.notes) +
     imports(jsx, usesFrame ? ['useCurrentFrame'] : []) +
     (/\bCLAMP\b/.test(jsx) ? '\n' + PRELUDE : '') +
     `\nexport const Scene${n} = () => {\n` +
@@ -238,6 +264,19 @@ function parentOf(page: Page, id: string): string | undefined {
   }
   visit(page.elements)
   return out
+}
+
+/** JavaScript's line terminators: Zl and Zp are U+2028 and U+2029 */
+const LINE_BREAK = /\r\n|[\n\r\p{Zl}\p{Zp}]/u
+
+/**
+ * A slide's speaker notes as line comments; every JS line terminator starts a new comment
+ * line, so no note can end a comment and become code
+ */
+function notesComment(notes: string | undefined): string {
+  const lines = (notes ?? '').trim().split(LINE_BREAK)
+  if (!lines.join('').trim()) return ''
+  return '//\n// Speaker notes:\n' + lines.map((l) => `//   ${l}`.trimEnd() + '\n').join('')
 }
 
 /** a package name from the document's name */
@@ -267,13 +306,21 @@ const TSCONFIG = {
   include: ['src'],
 }
 
-function readme(doc: ArtboardDocument, leftOut: LeftOut[], missingFonts: string[]): string {
-  const title = doc.name || 'Video'
+function readme(
+  doc: ArtboardDocument,
+  leftOut: LeftOut[],
+  missingFonts: string[],
+  series: boolean,
+): string {
+  const video = isVideo(doc)
+  const title = doc.name || (video ? 'Video' : 'Presentation')
   const lines = [
     `# ${title}`,
     '',
     'A [Remotion](https://www.remotion.dev) project exported from [GladOffice](https://gladoffice.com/):',
-    'the video as React components, one per scene, with its motion, sounds and captions. GladOffice wrote these',
+    video
+      ? 'the video as React components, one per scene, with its motion, sounds and captions. GladOffice wrote these'
+      : 'the presentation as React components, one per slide, with its transitions, builds and sounds. GladOffice wrote these',
     'files; it does not include or run Remotion.',
     '',
     '## Licence',
@@ -295,12 +342,24 @@ function readme(doc: ArtboardDocument, leftOut: LeftOut[], missingFonts: string[
     '## Files',
     '',
     '- `src/Root.tsx`: the composition; `src/Video.tsx`: the scenes in order, the sounds and the captions.',
-    '- `src/scenes/Scene<n>.tsx`: one scene each, its elements placed as in GladOffice.',
+    video
+      ? '- `src/scenes/Scene<n>.tsx`: one scene each, its elements placed as in GladOffice.'
+      : '- `src/scenes/Scene<n>.tsx`: one slide each, its elements placed as in GladOffice, its speaker notes as comments at the top.',
     '- `public/media/`: pictures, clips and sounds; `public/fonts/`: the fonts and their licences.',
     '',
     '## Approximated',
     '',
     '- Times are rounded to whole frames at 30 fps.',
+    ...(video
+      ? []
+      : [
+          `- Slides play on their own: a slide without its own timing stays ${PER_PAGE / 1000} seconds, or until 1.5 seconds after its last animation; each click build starts one second after the one before has ended, or at the slide's own timing.`,
+        ]),
+    ...(series
+      ? [
+          '- Transitions are `<TransitionSeries>` transitions from `@remotion/transitions`: fade, wipe and iris where they match, else the scene animates itself over `none()`.',
+        ]
+      : []),
     '- Motion is sampled at every frame and written as `interpolate()` on the frame (opacity, position, scale and rotation); eased motion keeps its curve as many points.',
     '- Text is laid out by the browser Remotion renders with, so a line may break a little differently from GladOffice.',
     '- 3D models show their poster picture.',
@@ -326,6 +385,7 @@ export function writeRemotion(doc: ArtboardDocument, opts: ProjectOptions): Proj
   for (const [path, bytes] of assets) media.set(path.replace(/^assets\//, 'media/'), bytes)
   const fileFor = (url: string) => assetFor(url).replace(/^assets\//, 'media/')
   const plan = planVideo(doc, { pages: doc.pages.map((_, i) => i), perPage: PER_PAGE })
+  for (const [path, bytes] of opts.media ?? []) media.set(path, bytes)
   const fileOfSound = soundFiles(media, fileFor)
   const sounds = compositionSounds(doc, plan).flatMap((s) => {
     const src = fileOfSound(s.src, s.synth)
@@ -337,26 +397,107 @@ export function writeRemotion(doc: ArtboardDocument, opts: ProjectOptions): Proj
   const out = new Map<string, Uint8Array>()
   const text = (path: string, s: string) => out.set(path, strToU8(s))
 
-  // the scenes, each from the sum of the frames before it
-  const sceneLengths = plan.pages.map((p) => frames(p.duration))
-  const total = sceneLengths.reduce((a, b) => a + b, 0)
+  // each scene starts at its own time's frame, so the sounds and captions (rounded the same
+  // way) stay on it; a slide shown for no time still gets a frame, as a Sequence must last
+  // at least one, and the slides after it catch up
+  const starts: number[] = []
+  plan.pages.forEach((p, k) => starts.push(Math.max(k ? starts[k - 1]! + 1 : 0, frames(p.start))))
+  const last = starts.at(-1)
+  const total = last === undefined ? 0 : Math.max(last + 1, frames(plan.duration))
+  const sceneLengths = starts.map((s, k) => (starts[k + 1] ?? total) - s)
+  const label = isVideo(doc) ? 'Scene' : 'Slide'
+  // a fly-through's move replaces the transitions (planVideo) and overlaps as one does; a
+  // transition never outlasts the scene it enters (TransitionSeries refuses that)
+  const moves = plan.flyThrough && opts.planes ? plan.flyThrough : undefined
+  const overlaps = plan.pages.map((p, k) =>
+    Math.min(sceneLengths[k]!, moves && p.move ? moveOverlap(p) : overlapOf(p.transition)),
+  )
+  const overlap = (k: number) => overlaps[k] ?? 0
+  const enters: (Enter | undefined)[] = plan.pages.map((p, k) => {
+    const n = overlap(k)
+    const name = `${label} ${k + 1}`
+    if (doc.pages[p.index]!.transition?.effect === 'morph' && p.transition)
+      leftOut.push({ id: `scene-${k + 1}`, name, what: 'morph' })
+    if (n < 1) return undefined
+    if (!p.transition) return noneEnter(n)
+    const enter = enterOf(p.transition, n, doc)
+    if (enter.cut) leftOut.push({ id: `scene-${k + 1}`, name, what: 'transition' })
+    return enter
+  })
+  const lengths = plan.pages.map((_, k) => sceneLengths[k]! + overlap(k + 1))
+  const drives = moves && sceneDrives(moves, plan.pages, lengths, overlaps)
+  const onPlanes = drives ? planeStyles(moves, opts.planes!, plan.pages, drives) : []
+  const reveals = drives ? revealStyles(moves, plan.pages, drives) : []
+  const world = drives && opts.world
+  // a world that is not one flat layer shows each slide's still, moving with its slide
+  if (plan.flyThrough && plan.pages.some((p) => p.move) && !world)
+    leftOut.push({
+      id: 'fly-through',
+      name: 'Fly-through',
+      what: moves ? 'flyworld' : 'flythrough',
+    })
+  const series = enters.some(Boolean)
   const sequences: string[] = []
-  let from = 0
+  // the flat world under the slides, each scene's still under the inverse camera
+  if (world) {
+    const styles = worldStyles(world.camera, plan.pages, drives, starts)
+    plan.pages.forEach((p, k) => {
+      const src = world.stills.get(doc.pages[p.index]!.id)
+      if (!src) return
+      const style = Object.entries({
+        position: "'absolute'",
+        left: '0',
+        top: '0',
+        width: String(doc.width),
+        height: String(doc.height),
+        ...styles[k],
+      })
+        .map(([key, v]) => `${key}: ${v}`)
+        .join(', ')
+      sequences.push(
+        `      <Sequence from={${starts[k]}} durationInFrames={${lengths[k]}} layout="none" name=${str(`World ${k + 1}`)}>\n` +
+          `        <Img src={staticFile(${str(src)})} style={{ ${style} }} />\n` +
+          '      </Sequence>',
+      )
+    })
+  }
+  const chain: string[] = []
   plan.pages.forEach((p, k) => {
     const n = k + 1
-    const next = plan.pages[k + 1]
-    const length = sceneLengths[k]! + (next?.transition ? frames(next.transition.duration) : 0)
+    const length = lengths[k]!
     text(
       `src/scenes/Scene${n}.tsx`,
-      sceneFile(doc, p, n, length, opts.scene(p.index, fileFor), publicFiles, leftOut),
+      sceneFile(
+        doc,
+        p,
+        n,
+        length,
+        opts.scene(p.index, fileFor),
+        publicFiles,
+        leftOut,
+        { ...enters[k]?.style, ...onPlanes[k] },
+        reveals[k],
+      ),
     )
-    sequences.push(
-      `      <Sequence from={${from}} durationInFrames={${length}} name=${str(`Scene ${n}`)}>\n` +
-        `        <Scene${n} />\n` +
-        '      </Sequence>',
-    )
-    from += sceneLengths[k]!
+    const name = str(`${label} ${n}`)
+    if (series) {
+      if (enters[k]) chain.push(`        ${enters[k]!.jsx}`)
+      chain.push(
+        `        <TransitionSeries.Sequence durationInFrames={${length}} name=${name}>\n` +
+          `          <Scene${n} />\n` +
+          '        </TransitionSeries.Sequence>',
+      )
+    } else
+      sequences.push(
+        `      <Sequence from={${starts[k]}} durationInFrames={${length}} name=${name}>\n` +
+          `        <Scene${n} />\n` +
+          '      </Sequence>',
+      )
   })
+  // a TransitionSeries overlaps each transition with the scene before, so the scenes start
+  // where the Sequences above would
+  if (series)
+    sequences.push(`      <TransitionSeries>\n${chain.join('\n')}\n      </TransitionSeries>`)
 
   // the sounds on the video's clock
   for (const s of sounds) {
@@ -414,6 +555,16 @@ export function writeRemotion(doc: ArtboardDocument, opts: ProjectOptions): Proj
   const sceneImports = plan.pages
     .map((_, k) => `import { Scene${k + 1} } from './scenes/Scene${k + 1}'\n`)
     .join('')
+  const fromTransitions = new Map<string, Set<string>>(
+    series ? [['@remotion/transitions', new Set(['TransitionSeries'])]] : [],
+  )
+  for (const e of enters)
+    for (const [mod, name] of e?.imports ?? [])
+      fromTransitions.set(mod, (fromTransitions.get(mod) ?? new Set()).add(name))
+  const transitionImports = [...fromTransitions.keys()]
+    .sort()
+    .map((mod) => `import { ${[...fromTransitions.get(mod)!].sort().join(', ')} } from '${mod}'\n`)
+    .join('')
   const waits = fontCss.length > 0
   text(
     'src/Video.tsx',
@@ -424,6 +575,7 @@ export function writeRemotion(doc: ArtboardDocument, opts: ProjectOptions): Proj
         ...(waits ? ['continueRender', 'delayRender'] : []),
         ...(USES_FRAME.test(videoBody) ? ['useCurrentFrame'] : []),
       ]) +
+      transitionImports +
       sceneImports +
       (/\bCLAMP\b/.test(videoBody) ? '\n' + PRELUDE : '') +
       `\nconst css = ${fontCss ? cssExpr(fontCss + '\n', publicFiles) + ' + ' : ''}${str(base)}\n` +
@@ -464,6 +616,7 @@ export function writeRemotion(doc: ArtboardDocument, opts: ProjectOptions): Proj
         },
         dependencies: {
           '@remotion/cli': REMOTION_VERSION,
+          ...(series ? { '@remotion/transitions': REMOTION_VERSION } : {}),
           react: REACT_VERSION,
           'react-dom': REACT_VERSION,
           remotion: REMOTION_VERSION,
@@ -474,7 +627,7 @@ export function writeRemotion(doc: ArtboardDocument, opts: ProjectOptions): Proj
     ) + '\n',
   )
   text('tsconfig.json', JSON.stringify(TSCONFIG, null, 2) + '\n')
-  text('README.md', readme(doc, leftOut, opts.missingFonts ?? []))
+  text('README.md', readme(doc, leftOut, opts.missingFonts ?? [], series))
   for (const [path, bytes] of media) out.set(`public/${path}`, bytes)
   for (const [path, bytes] of fonts) out.set(`public/${path}`, bytes)
   return { files: out, leftOut, durationInFrames: Math.max(1, total) }

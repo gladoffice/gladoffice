@@ -66,6 +66,7 @@ import {
   PPTX_MIME,
   ZIP_MIME,
   exportFormats,
+  exportsToRemotion,
   exportsToSlides,
   isCompositionFile,
   isPptx,
@@ -866,8 +867,7 @@ export async function mountEditor(
           motionNotice = t('Exported. Some motion stays at its end state: {elements}', {
             elements: kept.join(', '),
           })
-      } else if (format === 'remotion' && kind === 'video') {
-        // the Export dialog's Remotion project (docs/spec/video.md, 13)
+      } else if (format === 'remotion' && exportsToRemotion(kind)) {
         const out = await (await import('./export/remotion')).exportRemotion(doc)
         ;({ blob } = out)
         file = `${name}-remotion.zip`

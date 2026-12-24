@@ -38,6 +38,8 @@ export const extensionOf = (name: string) => /\.([^./\\]+)$/.exec(name)?.[1]?.to
 
 export function listFile(file: File, docKind?: string): Listed {
   const category = categoryOf(file.name)
+  // a PowerPoint file opens as a deck (its deck-only exports: Remotion)
+  if (!docKind && category === 'slides') docKind = 'deck'
   const choices = category ? targetsFor(file.name) : []
   return { file, ...(category && { category }), choices, ...(docKind && { docKind }) }
 }

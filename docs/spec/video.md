@@ -2923,20 +2923,23 @@ model after a seek`.
 ## 13. Remotion project export
 
 Owner request (TODO Beta, 2026-11-12); the decisions below are the implementer's. A video
-document exports as a ready-to-run [Remotion](https://www.remotion.dev) project: a zip the
+document or a deck exports as a ready-to-run [Remotion](https://www.remotion.dev) project: a zip the
 user unpacks, installs and runs with Remotion themselves. We never run Remotion, never
 depend on it and copy no Remotion code; the project is written from Remotion's public
 documentation (remotion.dev/docs: `brownfield`, `composition`, `sequence`, `absolute-fill`,
 `use-current-frame`, `interpolate`, `html5-audio`, `html5-video`, `img`, `static-file`,
-`register-root`, `delay-render`, `react-19`, read 2026-11-12). Remotion's licence
+`register-root`, `delay-render`, `react-19`, read 2026-11-12; `transitions/transitionseries`,
+`transitions/timings/lineartiming` and the `fade`, `wipe`, `iris` and `none` presentations,
+read 2026-12-10). Remotion's licence
 (remotion.dev/license) is free for individuals and companies of up to three people and
 needs a company licence otherwise; the generated README says so first.
 
-- **Where.** Export dialog, video documents only: "Remotion project (.zip)"
-  (`export/remotion/`, loaded with `import()` when chosen, as HyperFrames; nothing of it in
-  any first open). The CLI does not offer it yet: its `glad → zip` route is HyperFrames,
-  and a second `.glad` target needs a target name, an output name and a page-script entry,
-  more than a few lines.
+- **Where.** Export dialog, video documents and decks (`exportsToRemotion`): "Remotion
+  project (.zip)" (`export/remotion/`, loaded with `import()` when chosen, as HyperFrames;
+  nothing of it in any first open); the workspace control's `exportAs('remotion')` and Batch
+  convert likewise. The CLI and MCP `convert x.glad --to remotion` (a `.pptx`, `.pptm`, `.ppsx` or `.potx` deck too) run the same `exportRemotion` on the CLI's design page in the local
+  browser and write `<name>-remotion.zip`; a design, website or app refuses with
+  `unsupported`; what is left out is `detail.left_out` and a `motion_left_out` warning.
 - **Files.** `package.json` (scripts `studio` and `render`; dependencies of the generated
   project only, pinned exactly: `remotion` 4.0.543 and `@remotion/cli` 4.0.543 as the
   docs' brownfield page installs them, `react` and `react-dom` 19.0.0 as its React 19
@@ -2948,9 +2951,12 @@ needs a company licence otherwise; the generated README says so first.
   HTML export carries them, with their licences), `README.md` (what it is, `npm i`,
   `npx remotion studio`, `npx remotion render`, the licence note, what is approximated and
   what was left out).
-- **Frames.** A time `ms` is frame `round(ms · 30 / 1000)`. A scene starts at the sum of the
-  frames of the scenes before it; its `Sequence` lasts its own frames plus the next scene's
-  transition (it stays under it, as in HyperFrames).
+- **Frames.** A time `ms` is frame `round(ms · 30 / 1000)`. A scene starts at its own start's
+  frame, as the sounds and captions do, so rounding never drifts them apart; a scene shown
+  for no time still gets one frame (a `Sequence` lasts at least one) and the next starts a
+  frame later, catching up after. Its `Sequence` lasts its own frames plus the next scene's
+  transition (it stays under it, as in HyperFrames); a transition never lasts longer than
+  the scene it enters.
 - **Scenes.** Each scene is the HTML export's page markup (`renderPageMarkup`) turned into
   real JSX by walking the parsed markup (no `dangerouslySetInnerHTML`; the markup is parsed
   through the svelte-html Trusted Types policy): `style` strings become style objects,
@@ -2965,9 +2971,70 @@ needs a company licence otherwise; the generated README says so first.
   `rotate` properties the keyframes write. Anything else (clip paths, filters, turns in
   perspective, squash, text by segments, pieces, parts, count ups) shows the element
   statically for its window, as the markup draws it, and is listed as left out. A scene's
-  transition is interpolated on its scene the same way when it maps (fade, dissolve, push,
-  parallax push, cover, zoom, newsflash, shared axis, fade through),
-  else the scene cuts in and the transition is listed.
+  transition is drawn as below.
+- **Transitions.** Without any transition the scenes chain as `<Sequence from
+durationInFrames>`. When a scene enters with one (of at least one frame), the scenes chain
+  as `<TransitionSeries.Sequence durationInFrames>` in a `<TransitionSeries>` of
+  `@remotion/transitions` (added to the generated `package.json` at the same version as
+  `remotion`, never to ours), each transition a `<TransitionSeries.Transition>` of the
+  transition's frames before its scene; a scene's sequence still lasts its own frames plus
+  the next scene's transition, so the scenes start where the plain chain starts them and the
+  composition lasts the same. Presentations: fade (not through black) → `fade()`; wipe and
+  uncover from a side → `wipe({ direction: 'from-<side>' })`; circle → `iris({ width,
+height })`; each with `linearTiming({ durationInFrames, easing: Easing.bezier(…) })` of
+  the transition's own cubic curve. Any other transition is `presentation={none()}` with
+  `linearTiming` and the scene interpolates itself over it when it moves only opacity,
+  position, scale and rotation (dissolve, push, parallax push, cover, zoom, newsflash,
+  shared axis, fade through); else the scene cuts in and the transition is listed. A Morph
+  plays as a fade and is listed.
+- **Decks.** A deck plays as the video export plays it (`planVideo`): hidden slides
+  skipped; a slide with its own timing (`advanceAfter`) stays it, its click builds starting
+  as the show would play them; a slide without stays 5 s, or until 1.5 s after its last
+  animation, its builds one second after the one before has ended; a slide shown for no time
+  gets one frame. The builds are the scene's motion (above). Each `Scene<n>.tsx` starts with
+  `// Slide n` and the slide's speaker notes as `//` lines (every line terminator, U+2028
+  and U+2029 included, starts a new comment line, so no note can end the comment). Slides
+  are named `Slide n` in the sequences and the notice. The README says the slides play on
+  their own and how their times are chosen.
+- **Fly-through.** A deck or video with a fly-through that is not `flat`
+  (fly-through.md, 14) writes its camera as the slides' planes on one shared canvas, the
+  composition's frame (`export/remotion/fly-through.ts`). The export loads the kind's planes
+  (`flyThroughPlanes`, as the video export does). The move a slide enters with
+  (`PlannedPage.move`) overlaps the slide before as a transition does, as a
+  `<TransitionSeries.Transition presentation={none()}>` of the move's frames. At every frame
+  of the move, the driver the video export plays (`t = moveT(track, from, to, u · full)`,
+  `flyThroughDrive`) gives each stop's plane (`planes(t)`). Its transform is reduced to the
+  2D matrix the video export draws with (`planeMatrix`), and its opacity and stacking are
+  taken as they are. The arriving slide's scene writes them over its first frames and the
+  leaving slide's over its last. Each is written as `transform: matrix(a, b, c, d, e, f)`
+  with `transformOrigin: '0 0'`, `opacity` and `zIndex` (rounded), each part an
+  `interpolate()` of the scene's frame (points on a straight line dropped). At rest a
+  slide stays its full frame. On a 2D canvas (`slides: 'canvas'`) it stays its plane at its
+  own stop; a stop without a board there (a camera stop's overview) fills the frame, as the
+  video export draws it, and keeps that through a move it has no board in. A stop out of view at a frame is hidden where it next shows, so it never jumps
+  through the frame. Each slide's world is its still (`flyThroughStillsFor`, as the HTML
+  export draws it), a file `public/media/world-<n>.<ext>`.
+  - **A flat world** (the 2D canvas kind, no depth) is one picture under one camera, so the
+    world moves between the stops: each scene's still is an `<Img>` in a `<Sequence>` over
+    the scene's frames, under the slides, never inside them. Its transform is the camera at
+    the frame's driver times the inverse of the camera at its own stop (the still was taken
+    there): `matrix(camera(t) · camera(stop)⁻¹)`, `camera(t)` the world's 2D matrix to the
+    frame (`nodeMatrix(cameraAt(…, t))` at the world's origin, the code the stills and the
+    video draw with), written as `interpolate()` of the composition's frame. The arriving
+    still fades in over the move above the leaving one. Near a wide zoom-out the still's
+    edges show the black behind it.
+  - **Any other world** (strip, road, space, a 3D model, the fixed kind, a canvas with
+    depth) is drawn in layers or in depth, not one picture: each slide shows its still behind
+    it, moving with the slide, listed once as "Fly-through".
+  - **Zoom reveal** (fly-through.md, 11.3): a revealing stop's elements (`revealing`, the
+    ids `videoFlyThrough` gives) get `opacity` at `revealAt(track, t, stop)` of each frame's
+    driver, an `interpolate()` of the scene's frame, times their own build opacity: they fade
+    in as the camera arrives and out as it leaves, by the camera, as the video export draws
+    them. Zoom reveal changes only opacity, so no scale is written.
+
+  Without the kind's planes (a writer called without them), the slides cut and
+  "Fly-through" is listed.
+
 - **Sounds.** The HyperFrames writer's list (`compositionSounds`: audio clips, background
   music, effect and transition sounds, audio elements' plays) as `<Html5Audio>` (the
   documented name of what was `<Audio>`) in a `<Sequence>` at the sound's start for its
@@ -2993,9 +3060,26 @@ sequences`, `a fade and a move become interpolate ranges on the scene's frame`, 
 element's time becomes a sequence`, `audio clips become Html5Audio with trim, volume and
 fades`, `a video clip keeps its offset, rate and mute`, `captions show for their cue
 windows`, `what does not map is left out and listed`, `media and fonts are copied into
-public`, `the generated TSX parses`; E2E (`e2e/web/video-remotion.spec.ts`, Chromium): `the Export dialog downloads a
-Remotion project of a video` (its files, the composition's length, and the page root's size
-and background in the scene, which jsdom does not serialise).
+public`, `the generated TSX parses`, `scenes without transitions chain as plain sequences`;
+decks: `a deck exports a Remotion project: each slide a sequence for its timing`,
+`transitions become TransitionSeries presentations, or play on the slide over none()`, `a
+transition nothing draws cuts in over none() and is listed`, `click builds play as automatic
+steps on the slide's frame`, `speaker notes become comments that no line of them can end`,
+`slides start on their own time's frame, as the sounds do`, `a deck's sounds play on the
+deck's clock`, `the deck's TSX type-checks and its tree matches the
+snapshot`; fly-through: `a fly-through's move becomes the slides' interpolated planes on the
+shared canvas`, `a stop without a board fills the frame at rest`, `a flat world is one layer
+under the slides, moved by the camera's inverse`, `zoom reveal fades the stop’s elements in
+as the camera arrives`, `a fly-through deck's world stills land in public/media`, `a flat
+canvas deck's world stills are the layer under its slides`, `without the kind planes a
+fly-through deck cuts and is listed`; CLI and MCP
+(`packages/cli/tests/design-exports.test.ts`): `convert glad→remotion and pptx→remotion write
+a deck as a Remotion project` (a `.potx` too), `the MCP convert tool exports a deck as
+a Remotion project`, `convert refuses a Remotion project of a design`; E2E
+(`e2e/web/video-remotion.spec.ts`, Chromium): `the Export dialog downloads a Remotion project
+of a video` (its files, the composition's length, and the page root's size and background in
+the scene, which jsdom does not serialise), `the Export dialog downloads a Remotion project
+of a deck`.
 
 ## 14. Light fields
 
