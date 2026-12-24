@@ -1887,7 +1887,9 @@ still imports, without those.
   in SVG Vector (`.ai` is an open-only format of the SVG kind: the Home card lists it,
   nothing saves it). Its first page becomes the tab's drawing, the others open in tabs of
   their own as above; the tab is named and saves as a new `.svg`, never over the `.ai`.
-  Closing the tab stops the import. What the user draws in the tab while it runs stays: every
+  Save and export (also `exportAs`, for Batch convert and the CLI) wait for the import and
+  fail with its message when it fails, unless the user drew something since. Closing the tab
+  stops the import. What the user draws in the tab while it runs stays: every
   page then opens in a tab of its own. A PDF
   still opens in the PDF editor; File › Import Illustrator or PDF… reads one as art.
 - **Assistant:** svg_apply's `importVector` `{file: "attachment:<index>", page?}` (1-based,
@@ -1902,7 +1904,7 @@ still imports, without those.
   `an .ai the shell opens keeps what was drawn meanwhile and opens every page in a tab`
   (`utils/vector-import.test.ts`), `the pages asked for are the ones converted`
   (`io/vector-file.test.ts`), `an .ai opens as a new drawing that saves as .svg, never over
-the .ai` (`mount-ai.test.ts`), `routes Logo.ai to svg` (`apps/web/tests/file-kind.test.ts`);
+the .ai`, `Save and export wait for the import, and fail when it fails` (`mount-ai.test.ts`), `routes Logo.ai to svg` (`apps/web/tests/file-kind.test.ts`);
   assistant: `replaces the drawing with the page asked for, keeping its name; later ops edit
 it`, `a file it cannot read, a missing page or no reader is a message, and nothing
 changes` (`agent/vector-op.test.ts`), `importVector replaces the drawing with a page of an

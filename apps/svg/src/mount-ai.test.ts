@@ -13,6 +13,47 @@ vi.mock('./utils/file-operations', async (original) => ({
 }))
 
 describe('an .ai opened from Home or dropped', () => {
+  it('Save and export wait for the import, and fail when it fails', async () => {
+    const { ReplaceProjectCommand } = await import('./utils/file-operations')
+    const { createBlankProject } = await import('./model/factories')
+    const bytes = new TextEncoder().encode('%PDF-1.7 stand-in')
+    const open = async (outcome: 'done' | 'failed' | 'failed, then drawn') => {
+      let end!: () => void
+      vi.mocked(openVectorFile).mockImplementationOnce(async (editor) => {
+        await new Promise<void>((resolve) => (end = resolve))
+        if (outcome !== 'failed')
+          editor.document.execute(ReplaceProjectCommand({ ...createBlankProject(), width: 123 }))
+        return outcome === 'done' ? null : 'io.vector.locked'
+      })
+      const host = document.body.appendChild(document.createElement('div'))
+      const handle = await mountEditor(host, {
+        file: { id: 'a', name: 'logo.ai', bytes, mimeType: 'application/pdf', lastModified: 1 },
+        lang: 'en',
+        platform: {} as EditorContext['platform'],
+        onDirty: vi.fn(),
+        onTitle: vi.fn(),
+        request: vi.fn(),
+        exportFile: vi.fn(async () => true),
+      } satisfies EditorContext)
+      const results = Promise.allSettled([handle.save(), handle.exportAs!('optimized')])
+      let settled = false
+      void results.then(() => (settled = true))
+      await new Promise((resolve) => setTimeout(resolve, 20))
+      expect(settled).toBe(false)
+      end()
+      const files = await results
+      handle.dispose()
+      host.remove()
+      return files.map((r) =>
+        r.status === 'fulfilled' ? new TextDecoder().decode(r.value.bytes) : String(r.reason),
+      )
+    }
+    for (const svg of await open('done')) expect(svg).toContain('width="123"')
+    for (const error of await open('failed')) expect(error).toMatch(/password/)
+    // the import failed but the user drew something: that is theirs to save
+    for (const svg of await open('failed, then drawn')) expect(svg).toContain('width="123"')
+  })
+
   it('an .ai opens as a new drawing that saves as .svg, never over the .ai', async () => {
     const bytes = new TextEncoder().encode('%PDF-1.7 stand-in')
     const context = {
@@ -38,7 +79,7 @@ describe('an .ai opened from Home or dropped', () => {
       'logo.ai',
       expect.any(AbortSignal),
     )
-    const closed = vi.mocked(openVectorFile).mock.calls[0]![3]!
+    const closed = vi.mocked(openVectorFile).mock.lastCall![3]!
     const saved = await handle.save()
     expect(saved.name).toBe('logo.svg')
     expect(saved.mimeType).toBe('image/svg+xml')

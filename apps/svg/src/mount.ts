@@ -131,9 +131,18 @@ export async function mountEditor(
   })
   context.onTitle(name)
   const closed = new AbortController()
+  let importing: ReturnType<typeof openVectorFile> | undefined
   if (illustrator) {
     context.onSaveAsFirst?.()
-    void openVectorFile(editor, illustrator.bytes, illustrator.name, closed.signal)
+    importing = openVectorFile(editor, illustrator.bytes, illustrator.name, closed.signal)
+  }
+  /**
+   * A file written before the import ends, or after it failed, would be a blank drawing under
+   * the .ai's name; what the user drew instead is theirs to save.
+   */
+  const imported = async () => {
+    const failure = await importing
+    if (failure && !editor.document.isDirty()) throw new Error(editor.t(failure))
   }
 
   // The agent surface exists only for a shell-minted mount session; it loads when the dock
@@ -155,6 +164,7 @@ export async function mountEditor(
 
   return {
     async save(options?: { background?: boolean }): Promise<EditorCapture> {
+      if (importing) await imported()
       // the drawing and its revision in one synchronous step (docs/spec/shell.md, Save state)
       const rev = editor.document.edits
       // An unedited file goes back byte for byte.
@@ -218,6 +228,7 @@ export async function mountEditor(
     // the Export dialog's Lottie, dotLottie, video and GIF, written nowhere (conversions.md 10.7)
     exportFormats: () => SVG_EXPORT_FORMATS,
     async exportAs(format, options) {
+      if (importing) await imported()
       const { exportSvgAs } = await import('./io/headless-export')
       const file = await exportSvgAs(editor.document.project, format, {
         name: tabName,
