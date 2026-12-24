@@ -25,8 +25,9 @@ import { classifyOpError, RESEND } from '../op-errors'
 import { CliError, EXIT } from '../result'
 import { formulaSyntaxError } from './formula-syntax'
 import { didYouMean, sheetNotFoundHints } from '../suggest'
-import { computedValues, type RecalcResult, withOpenWorkbook } from './xlsx'
-import { arrayFormulaCells, computedForOp } from './xlsx-formulas'
+import { computedValues } from './xlsx'
+import { computedForOp } from './xlsx-formulas'
+import { engineResults } from './xlsx-op-values'
 import { sortWithFormulas } from './xlsx-sort'
 import { unknownOpField } from './xlsx-catalog'
 import { shiftBounds, shiftsAfter, type BatchOp } from './xlsx-batch-order'
@@ -500,43 +501,8 @@ export async function chartOverFormulas(
     reject(
       `${pending.slice(0, 3).join(', ')} hold formulas the engine cannot compute in this batch (it moves rows, columns or sheets); add the chart in a later batch`,
     )
-  const nameOf = (sheetId: string) => current.sheets.find((s) => s.id === sheetId)?.name ?? sheetId
-  const inFile = (ref: string) =>
-    before.sheets.some((s) => s.name === ref.slice(0, ref.lastIndexOf('!')))
-  const edits = editedCells(before, current, nameOf)
-    .filter(inFile)
-    .map((ref) => {
-      const at = ref.lastIndexOf('!')
-      const name = ref.slice(0, at)
-      const { row, column } = parseAddress(ref.slice(at + 1))
-      const cell = current.sheets.find((s) => s.name === name)?.cells[ref.slice(at + 1)]
-      const formula = cell?.formula
-      const input = formula
-        ? formula.startsWith('=')
-          ? formula
-          : `=${formula}`
-        : typeof cell?.value === 'boolean'
-          ? cell.value
-            ? 'TRUE'
-            : 'FALSE'
-          : String(cell?.value ?? '')
-      return { sheet: name, row, column, input }
-    })
-  const results = await withOpenWorkbook(sourcePath!, async (client, wb) => {
-    const arrays = await arrayFormulaCells(client, wb)
-    if (arrays.length)
-      reject(
-        `the workbook holds array formulas (${arrays.slice(0, 3).join(', ')}), which the local engine does not compute`,
-      )
-    return (
-      (await client.recalcCells({
-        path: sourcePath!,
-        edits,
-        reads: [{ sheet: sheet.name, range: bounds }],
-      })) as RecalcResult
-    ).cells
-  })
-  const byAddress = new Map(results.map((c) => [formatAddress(c.row, c.column), c]))
+  const state = { before, current, moved, sourcePath }
+  const byAddress = await engineResults(state, sheet.name, bounds, reject)
   const values = []
   for (let row = bounds.startRow; row <= bounds.endRow; row += 1) {
     const line: ChartGridValue[] = []
