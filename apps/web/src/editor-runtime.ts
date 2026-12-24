@@ -89,6 +89,7 @@ interface ProtectedModule {
     container: HTMLElement,
     context: EditorContext,
     mountEditor: EditorModule['mountEditor'],
+    asDocument: (bytes: Uint8Array) => Promise<Uint8Array>,
   ): Promise<EditorHandle>
 }
 /** the password prompt around Sheets and Slides (docs/spec/docs-encrypted-files.md) */

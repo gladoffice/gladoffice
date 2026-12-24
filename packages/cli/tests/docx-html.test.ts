@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { jpegMetadata } from '@gladoffice/ooxml-repair/jpeg'
+import { dataUrlBytes } from '@gladoffice/platform/base64'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { expect, it } from 'vitest'
 import { run, tempDir } from './helpers'
@@ -128,4 +130,13 @@ it('Word to EPUB writes its equations as MathML', async () => {
   // the text before the first Heading 1 is a chapter without equations
   expect(strFromU8(zip['OEBPS/chapter-2.xhtml']!)).toContain('<math')
   expect(strFromU8(zip['OEBPS/content.opf']!)).toMatch(/chapter-2\.xhtml"[^>]*properties="mathml"/)
+})
+
+it("a photo's camera data stays out of the HTML", async () => {
+  const input = join(__dirname, '../../ooxml-repair/tests/fixtures/hidden-data.docx')
+  const out = join(tempDir(), 'photo.html')
+  const result = await run(['convert', input, '--to', 'html', '--out', out, '--json'])
+  expect(result.code, result.stdout).toBe(0)
+  const url = /data:image\/jpeg;base64,[\w+/=]+/.exec(readFileSync(out, 'utf8'))![0]
+  expect(jpegMetadata(dataUrlBytes(url))).toBeNull()
 })

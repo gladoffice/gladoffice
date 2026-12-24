@@ -77,6 +77,9 @@ export default defineConfig({
         ),
         '@gladoffice/ooxml-repair/opc': local('../../packages/ooxml-repair/src/opc.ts'),
         '@gladoffice/ooxml-repair/xml': local('../../packages/ooxml-repair/src/xml.ts'),
+        '@gladoffice/ooxml-repair/picture': local(
+          '../../packages/ooxml-repair/src/hidden-data/picture.ts',
+        ),
         '@gladoffice/ooxml-repair/jpeg': local(
           '../../packages/ooxml-repair/src/hidden-data/jpeg.ts',
         ),

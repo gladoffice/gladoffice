@@ -7,6 +7,7 @@ import { unzipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import { jpegMetadata, jpegOrientation } from '@gladoffice/ooxml-repair/jpeg'
 import { dataUrlBytes, toBase64 } from '@gladoffice/platform/base64'
+import { createMedia } from '../media/media'
 import { createDocument, createImage, createPage } from '../utils/factory'
 import { exportHtml } from './html/bundle'
 import { stripPictures } from './picture-metadata'
@@ -47,6 +48,29 @@ describe('camera data in exports', () => {
       expect(JSON.stringify(doc)).toContain(SRC)
     },
   )
+
+  it("a website folder carries a video without its location, the document's own keeps it", async () => {
+    const box = (type: string, body: string) =>
+      `\0\0\0${String.fromCharCode(body.length + 8)}${type}${body}`
+    const mp4 = (moov: string) => box('ftyp', 'isom') + box('moov', moov) + box('mdat', 'FILM')
+    const place = '+48.8584+002.2945/'
+    const src = (type: string) =>
+      `data:${type};base64,${btoa(mp4(box('udta', box('\xa9xyz', `\0\x12\x15\xc7${place}`))))}`
+    for (const type of ['video/mp4', 'video/quicktime', 'video/mp4;codecs=avc1']) {
+      const doc = design()
+      doc.pages
+        .at(-1)!
+        .elements.push(
+          createMedia({ kind: 'video', src: src(type), mimeType: type, width: 90, height: 60 }),
+        )
+      const zip = await exportHtml(doc, 'site', { format: 'folder' })
+      const files = unzipSync(new Uint8Array(await zip.arrayBuffer()))
+      const film = Object.entries(files).find(([name]) => /\.(mp4|mov)$/.test(name))![1]
+      const free = box('free', '\0'.repeat(30))
+      expect(String.fromCharCode(...film)).toBe(mp4(free))
+      expect(JSON.stringify(doc)).toContain(src(type))
+    }
+  })
 
   it('a photo inside an SVG picture loses it too', async () => {
     const svg = `<svg xmlns="http://www.w3.org/2000/svg"><title>é</title><image href="${SRC}"/></svg>`

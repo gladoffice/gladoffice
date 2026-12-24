@@ -39,7 +39,7 @@ type Lib = typeof import('pdf-lib')
 
 interface DrawnImage {
   image: PDFImage
-  /** the turn a JPEG's Exif orientation gives it */
+  /** the turn its Exif orientation gives it: PDF viewers ignore Exif */
   turn?: { rotDeg: number; flipH: boolean; flipV: boolean } | undefined
 }
 
@@ -367,11 +367,13 @@ async function drawImage(
     if (match)
       try {
         const bytes = fromBase64(match[2]!.replace(/\s+/g, ''))
-        if (match[1]!.toLowerCase() === 'png') drawn = { image: await w.pdf.embedPng(bytes) }
-        else {
-          const { jpegUpright, stripJpegMetadata } = await import('@gladoffice/ooxml-repair/jpeg')
+        const { exifTurn, jpegUpright, stripJpegMetadata } =
+          await import('@gladoffice/ooxml-repair/jpeg')
+        if (match[1]!.toLowerCase() === 'png') {
+          const { pngOrientation } = await import('@gladoffice/ooxml-repair/png')
+          drawn = { image: await w.pdf.embedPng(bytes), turn: exifTurn(pngOrientation(bytes)) }
+        } else {
           const jpeg = stripJpegMetadata(bytes)
-          // PDF viewers ignore Exif: the page turns the picture itself
           const turn = jpegUpright(jpeg) ?? undefined
           drawn = { image: await w.pdf.embedJpg(turn?.bytes ?? jpeg), turn }
         }

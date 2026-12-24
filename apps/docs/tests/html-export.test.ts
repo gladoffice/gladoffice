@@ -6,6 +6,11 @@
  * output carries no app class names (jsdom resolves inline styles only, so
  * the cascade itself is exercised on the real app).
  */
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { dataUrlBytes, toBase64 } from '@gladoffice/platform/base64'
+import { jpegMetadata, jpegOrientation } from '@gladoffice/ooxml-repair/jpeg'
+import { unzipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import {
   buildBookHtml,
@@ -23,6 +28,22 @@ function mount(html: string): HTMLElement {
 }
 
 describe('buildStandaloneHtml', () => {
+  it("a photo's camera data stays out of the HTML file and the website folder", async () => {
+    const photo = unzipSync(
+      readFileSync(
+        resolve(__dirname, '../../../packages/ooxml-repair/tests/fixtures/hidden-data.docx'),
+      ),
+    )['word/media/photo.jpg']!
+    expect(jpegMetadata(photo)?.kinds).toContain('GPS')
+    const root = mount(`<p><img src="data:image/jpeg;base64,${toBase64(photo)}"></p>`)
+    for (const format of ['single', 'folder'] as const) {
+      const files = await htmlExportFiles(buildStandaloneHtml(root, { title: 'T' }), '', format)
+      const src = /<img[^>]*src="([^"]+)"/.exec(files.get('index.html') as string)![1]!
+      const jpeg = format === 'single' ? dataUrlBytes(src) : (files.get(src) as Uint8Array)
+      expect(jpegMetadata(jpeg)).toBeNull()
+      expect(jpegOrientation(jpeg)).toBe(jpegOrientation(photo))
+    }
+  })
   it('Docs HTML formats carry CSS and SVG picture resources', async () => {
     const image =
       'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg=='

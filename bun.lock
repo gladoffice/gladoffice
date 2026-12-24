@@ -829,6 +829,7 @@
         "@gladoffice/fonts": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/markdown-docx": "*",
+        "@gladoffice/ooxml-repair": "*",
         "@gladoffice/pdf-text": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/ui": "*",

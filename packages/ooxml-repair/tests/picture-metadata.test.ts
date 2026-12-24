@@ -4,6 +4,7 @@ import { expect, it } from 'vitest'
 import { concat, pngChunk, PNG_SIGNATURE } from '@gladoffice/platform/png'
 import { jpegMetadata, jpegOrientation, stripJpegMetadata } from '../src/hidden-data/jpeg'
 import { pngMetadata, stripPngMetadata } from '../src/hidden-data/png'
+import { stripWebpMetadata, webpMetadata } from '../src/hidden-data/webp'
 
 const bytes = (text: string) => new TextEncoder().encode(text)
 const segment = (marker: number, body: Uint8Array) =>
@@ -54,6 +55,29 @@ it('a PNG keeps the turn its Exif gives it and nothing else of it', () => {
   expect(pngMetadata(png(turned(6)))).toBeNull()
   more[19] = 1
   expect(stripPngMetadata(png(more))).toEqual(png())
+})
+
+it('a WebP keeps the turn its Exif gives it and nothing else of it', () => {
+  const chunk = (type: string, data: ArrayLike<number>) =>
+    concat([bytes(type), [data.length, 0, 0, 0], Array.from(data), data.length % 2 ? [0] : []])
+  const webp = (flags: number, ...extra: Uint8Array[]) => {
+    const picture = [chunk('VP8X', [flags, 0, 0, 0, 0, 0, 0, 0, 0, 0]), chunk('VP8L', [0x2f, 1, 2])]
+    const body = concat([bytes('WEBP'), ...picture, ...extra])
+    return concat([bytes('RIFF'), [body.length, 0, 0, 0], body])
+  }
+  const xmp = chunk('XMP ', bytes('<GPS>'))
+  const kept = webp(0x18, chunk('EXIF', turned(6)))
+  const more = concat([turned(6), bytes('CAMERA!')])
+  more[25] = 26 // another directory follows
+  for (const exif of [more, concat([bytes('Exif\0\0'), more])]) {
+    const photo = webp(0x1c, chunk('EXIF', exif), xmp)
+    expect(webpMetadata(photo)?.kinds).toEqual(['Exif', 'XMP'])
+    expect(stripWebpMetadata(photo)).toEqual(kept)
+  }
+  expect(webpMetadata(kept)).toBeNull()
+  expect(stripWebpMetadata(webp(0x14, xmp))).toEqual(webp(0x10))
+  more[19] = 1
+  expect(stripWebpMetadata(webp(0x1c, chunk('EXIF', more), xmp))).toEqual(webp(0x10))
 })
 
 it('a PNG ends with its last chunk', () => {

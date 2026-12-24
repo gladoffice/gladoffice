@@ -27,7 +27,9 @@ import {
 } from '../fs'
 import { runApplyBatch } from '../batch'
 import { opSuggestion, PAGE_IMAGE_SESSION } from '../op-errors'
+import { orient } from '@gladoffice/image-editor/formats/orient'
 import { jpegOrientation, stripJpegMetadata } from '@gladoffice/ooxml-repair/jpeg'
+import { pngOrientation } from '@gladoffice/ooxml-repair/png'
 import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import { previewChars } from '../preview'
 import type { CommandContext, CommandDef } from '../registry'
@@ -384,7 +386,11 @@ function pdfPictures(ctx: CommandContext) {
       const bytes = readInput(abs)
       if (kind === 'png') {
         const png = PNG.sync.read(Buffer.from(bytes))
-        return { rgba: new Uint8Array(png.data), width: png.width, height: png.height }
+        const { data, width, height } = orient(
+          { data: new Uint8ClampedArray(png.data), width: png.width, height: png.height },
+          pngOrientation(bytes),
+        )
+        return { rgba: new Uint8Array(data.buffer), width, height }
       }
       const pixels = await codec((b) => b.decode(bytes, basename(abs)))
       // a JPEG goes into the PDF as it is, as the app embeds it; one its Exif turns is coded

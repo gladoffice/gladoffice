@@ -33,8 +33,15 @@ and Slides and the CLI's `inspect` and `clean`
 flip that set it upright, with the bytes marked orientation 1 (Docs' `insert_picture`, the
 CLI).
 
+`./png` (`src/hidden-data/png.ts`): `pngOrientation`, with `exifTurn` of `./jpeg` for a PDF page
+that turns the picture itself.
+
 `./picture` (`src/hidden-data/picture.ts`): `stripPictureMetadata`, for a picture of any format
-the picture-metadata category reads (design and website exports).
+the picture-metadata category reads; `stripPictureUrl`, for its data URL (design and website
+exports), and `stripPicturesIn`, for every one in HTML or Markdown (Word to HTML, EPUB, Markdown).
+
+`./video` (`src/hidden-data/video.ts`): `stripVideoMetadata`, an MP4 or MOV without its user data
+and QuickTime keys (the location, the device), every byte in its place (design and website exports).
 
 `./old-content` (`src/old-content.ts`): `dropOldContent` and `dropOldContentFrom` (parts in a
 `Map`), which every save that changed something calls: the thumbnail, `app.xml`'s lists of

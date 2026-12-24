@@ -42,13 +42,6 @@ const [XMP_TAG, IPTC_TAG, ICC_TAG] = [700, 33723, 34675]
 /** Photoshop's image resources, in a PSD and in a JPEG's APP13 */
 const [RESOLUTION, IPTC, ICC, PSD_EXIF, PSD_XMP] = [1005, 1028, 1039, 1058, 1060]
 
-/** how a PNG's EXIF turns it, for a reader that hands on the samples as stored */
-export function pngOrientation(png: Uint8Array): number {
-  const { exif } = pngParts(png)
-  const head = exif && tiffAt(exif, 0)
-  return head?.tiff.nums(head.tiff.ifd(head.first)?.entries.get(0x112))[0] ?? 1
-}
-
 /**
  * the EXIF block for an upright picture, without its thumbnail (the picture before the edit);
  * `converted` samples are sRGB, whatever the camera wrote

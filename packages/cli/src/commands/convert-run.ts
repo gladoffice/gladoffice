@@ -496,7 +496,9 @@ async function produce(
       const exported = documentHtml(doc, { notes: 'html', images: true })
       warnHiddenText(doc, ctx.warn)
       const title = basename(input, extname(input))
-      const body = await renderMathInHtml(exported.html + notesHtml(exported.notes))
+      const { stripPicturesIn } = await import('@gladoffice/ooxml-repair/picture')
+      const pictures = stripPicturesIn(exported.html)
+      const body = await renderMathInHtml(pictures + notesHtml(exported.notes))
       const html =
         '<!doctype html>\n<html><head><meta charset="utf-8">' +
         `<title>${escapeMarkup(title)}</title></head>\n<body>\n${body}\n</body></html>\n`
