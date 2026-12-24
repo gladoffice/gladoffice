@@ -176,6 +176,25 @@ it('two filled copies of one form keep their own values, choices and calculation
   expect(text.includes(hex('app.alert("a_2, b_2"); f("a, c")'))).toBe(true);
 });
 
+it('pdf apply gives the fields of inserted and replacing pages their own names at once', async () => {
+  const result = await applyPdfOps(
+    filledForm('Alice', '5'),
+    [
+      { op: 'pdf_pages_insert_file', file: 'bob.pdf', after: 2 },
+      { op: 'pdf_fields_set', page: 3, fieldIndex: 3, name: 'a_2', value: '8' },
+      { op: 'pdf_pages_replace', file: 'bob.pdf', pages: [2], sourcePages: [2] },
+    ],
+    { readFile: () => filledForm('Bob', '7') },
+  );
+  if (!result.ok) throw new Error(JSON.stringify(result.failure));
+  await using(result.bytes!, (doc) => {
+    expect(list(doc)).toEqual(expect.arrayContaining(['0 a=5', '2 a_2=8', '1 Name_3=Bob']));
+    // the replaced page's own field went with it, so its name is free
+    expect(list(doc)).toContain('1 Secret=Hidden-Bob');
+  });
+  expect(toLatin1(result.bytes!).includes('Hidden-Alice')).toBe(false);
+});
+
 it('PDF merge into a protected PDF leaves no field pointing at an unrelated object', async () => {
   const target = await PdfDocument.open(
     await encryptFixture(await makeFixture('text'), 'user', 'owner'),
@@ -190,4 +209,55 @@ it('PDF merge into a protected PDF leaves no field pointing at an unrelated obje
     /\/Subtype ?\/Widget[^\n]*\/Parent|\/Parent \d+ 0 R[^\n]*\/Widget/,
   );
   doc.dispose();
+});
+
+it('deleted pages take the values of their form fields out of the file', async () => {
+  const doc = await PdfDocument.open(filledForm('Alice', '5', '/XFA (Hidden-Alice)'));
+  deletePages(doc, [1]);
+  const bytes = saveDocument(doc);
+  doc.dispose();
+  expect(toLatin1(bytes).includes('Hidden-Alice')).toBe(false);
+  await using(bytes, (back) => {
+    // Name still shows on page 1
+    expect(list(back)).toEqual(FIRST.slice(0, 7));
+    setFieldValue(back, 0, 0, 'Ann');
+    expect(list(back)[0]).toBe('0 Name=Ann');
+  });
+});
+
+it('a deleted page leaves the fields of its duplicate and of a protected PDF whole', async () => {
+  const doc = await PdfDocument.open(filledForm('Alice', '5'));
+  await duplicatePages(doc, [1]);
+  deletePages(doc, [1]);
+  const bytes = doc.save();
+  doc.dispose();
+  await using(bytes, (back) => {
+    expect(list(back).slice(7)).toEqual(['1 Name_2=Alice', '1 Secret_2=Hidden-Alice']);
+  });
+
+  const locked = await PdfDocument.open(filledForm('Alice', '5'));
+  encryptDocument(locked, { userPassword: 'user', ownerPassword: 'owner' });
+  const encrypted = locked.save();
+  locked.dispose();
+  const open = await PdfDocument.open(encrypted, 'owner');
+  deletePages(open, [1]);
+  const after = open.save();
+  open.dispose();
+  const back = await PdfDocument.open(after, 'user');
+  expect(list(back)).toEqual(FIRST.slice(0, 7));
+  back.dispose();
+  expect(toLatin1(after).match(/\/T\b/g)!.length).toBeLessThan(
+    toLatin1(encrypted).match(/\/T\b/g)!.length,
+  );
+});
+
+it('replacing a page of a form keeps the new field’s name when the old one is gone', async () => {
+  await using(filledForm('Alice', '5'), async (doc) => {
+    await replacePages(doc, [1], filledForm('Bob', '7'), [1]);
+    await using(doc.save(), (back) => {
+      expect(list(back)).toEqual([...FIRST.slice(0, 7), '1 Name_2=Bob', '1 Secret=Hidden-Bob']);
+      expect(readAnnotations(back, 0, true).some((a) => a.subtype === ANNOT.POPUP)).toBe(true);
+      expect(allFields(back)[0]!.field.type).toBe(FIELD.TEXTFIELD);
+    });
+  });
 });

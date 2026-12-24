@@ -13,6 +13,7 @@ import { stringEncryptor } from '../pdfdoc/stringSecurity';
 import { scrubCopies, type Scrub } from '../pdfdoc/scrub';
 import { withCopiedFields } from '../pdfdoc/form-copy';
 import { separateCopiedFields } from '../pdfdoc/form-duplicate';
+import { removeFields } from '../pdfdoc/form-remove';
 
 export type Rotation = 0 | 1 | 2 | 3;
 
@@ -48,6 +49,7 @@ export class PdfDocument {
   private scrub: Scrub = { pages: new Set(), xfa: false, xmp: false };
   private fieldTooltips = new Map<number, string>();
   private copiedFields = new Map<number, string>();
+  private deletedWidgets = new Set<number>();
   private sources: { doc: PdfDocument; pages: [number, number][] }[] = [];
   private passwords = new Set<string>();
   private disposed = false;
@@ -251,6 +253,11 @@ export class PdfDocument {
     for (const [num, name] of names) this.copiedFields.set(num, name);
   }
 
+  /** Drop the fields of deleted pages' `widgets`, with their values, at each full save. */
+  dropWidgets(widgets: Iterable<number>): void {
+    for (const num of widgets) if (num > 0) this.deletedWidgets.add(num);
+  }
+
   /**
    * Keep a PDF whose `pages` were copied into this one (each with its copy, by object number)
    * open until this one closes: PDFium's copies of fields and pop-ups still refer to its
@@ -264,6 +271,8 @@ export class PdfDocument {
     // a rewrite would break the signatures an incremental save keeps
     if (incremental) return bytes;
     if (this.copiedFields.size) bytes = separateCopiedFields(bytes, this.copiedFields);
+    // before added fields take their names, so a replaced page's names are free
+    if (this.deletedWidgets.size) bytes = removeFields(bytes, this.deletedWidgets);
     for (const { doc, pages } of this.sources)
       bytes = withCopiedFields(bytes, () => readCanonicalPdf(doc.saveWithoutSecurity()), pages);
     if (!this.redactedObjects && !this.fieldTooltips.size) return bytes;

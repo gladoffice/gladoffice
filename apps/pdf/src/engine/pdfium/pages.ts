@@ -5,6 +5,7 @@ import { PdfError } from '../errors';
 import { PdfDocument } from './document';
 import { readF32, withAlloc, writeI32 } from './memory';
 import { assertCopyAllowed, isEncrypted } from './security';
+import { ANNOT } from './annots';
 import { allFields, readFields } from './forms';
 import { readCanonicalPdf, type CanonicalPdf } from '../pdfdoc/compact';
 import { withCopiedFields } from '../pdfdoc/form-copy';
@@ -39,15 +40,26 @@ export function insertBlankPage(
   doc.invalidatePageInfo();
 }
 
-/** Delete pages; indices refer to the document before the call. */
+/** Delete pages, with the form fields only they show; indices refer to the document before the call. */
 export function deletePages(doc: PdfDocument, indices: number[]): void {
   const unique = [...new Set(indices)].sort((a, b) => b - a);
   for (const i of unique) assertIndex(doc, i);
   if (unique.length >= doc.pageCount) {
     throw new PdfError('INVALID_ARGUMENT', 'A document must keep at least one page');
   }
+  const m = doc.m;
+  const widgets: number[] = [];
+  for (const i of hasForm(doc) ? unique : [])
+    for (let k = m.EPDFPage_GetAnnotCountRaw(doc.handle, i) - 1; k >= 0; k--) {
+      const annot = m.EPDFPage_GetAnnotRaw(doc.handle, i, k);
+      if (!annot) continue;
+      if (m.FPDFAnnot_GetSubtype(annot) === ANNOT.WIDGET)
+        widgets.push(m.EPDFAnnot_GetObjectNumber(annot));
+      m.FPDFPage_CloseAnnot(annot);
+    }
+  doc.dropWidgets(widgets);
   doc.releaseAllPages();
-  for (const i of unique) doc.m.FPDFPage_Delete(doc.handle, i);
+  for (const i of unique) m.FPDFPage_Delete(doc.handle, i);
   doc.invalidatePageInfo();
 }
 

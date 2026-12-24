@@ -228,8 +228,19 @@ copy and closing stops the worker` (`tests/app/page-mirror.test.ts`).
 - **Added pages** (Insert, Combine, Replace) bring their form fields and comments whole. The
   fields of a second copy of a form get names of their own, so two filled copies keep two
   people's answers (pdf-page-tools.md, Form fields in added pages).
+- **Delete** (also Replace) takes the form fields only the deleted pages showed out of the
+  file, with what was typed in them (`form-remove.ts`); a field with a widget on another page
+  stays, and so does one that never had a widget. The save is a full rewrite that keeps only
+  what the file still refers to, so its bytes hold no deleted value; the form's XFA data,
+  which repeats every value, goes too. Undo brings the page and its fields back. A signed
+  PDF is saved as a new revision to keep its signatures, so its earlier revision still holds
+  the deleted pages and their values.
 - **Tests** (`apps/pdf/tests/engine/pages.test.ts`): `crops a rotated page that inherits its
-  boxes from the page tree`.
+  boxes from the page tree`; (`pages-merge-forms.test.ts`): `deleted pages take the values of
+their form fields out of the file`, `a deleted page leaves the fields of its duplicate and of a
+protected PDF whole`, `replacing a page of a form keeps the new field’s name when the old one is
+gone`; (`apps/pdf/tests/app/runDocumentOp.test.ts`): `a deleted page takes its form values out of
+the file, and Undo brings them back`.
 
 ### What redaction and Remove metadata take out (review, 2026-12-16)
 
