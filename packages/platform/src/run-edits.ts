@@ -60,8 +60,9 @@ export function createRunEdits<S>(history: RunHistory<S>) {
       const now = shown()
       const wanted = keep ? 'after' : show
       if (now && wanted && wanted !== now) history.step(wanted === 'before' ? 'undo' : 'redo')
-      if (keep) open = null
       const side = shown()
+      // still on Before when Redo is refused (the file is open in another window): nothing is kept
+      if (keep && side === 'after') open = null
       return open && side ? { runId: open.runId, shown: side } : null
     },
     undoRun(runId: string): UndoStatus {

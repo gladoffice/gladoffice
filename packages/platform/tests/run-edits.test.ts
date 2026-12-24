@@ -8,12 +8,14 @@ function history() {
   const undo: string[] = []
   let redo: string[] = []
   let now = ''
+  let locked = false
   const heard = (text: string) => text.replace(/[^A-Z]/g, '')
   const edits = createRunEdits<string>({
     latest: (count) => (undo.length ? [...undo.slice(1), now].slice(-count) : []),
     next: () => redo.at(-1),
     join: (count) => void undo.splice(undo.length - count + 1),
     step(to) {
+      if (locked) return
       if (to === 'undo') {
         redo.push(now)
         now = undo.pop()!
@@ -41,6 +43,7 @@ function history() {
       }
       edits.end(id, { outside: how.outside === true, continues: how.continues })
     },
+    lock: (on: boolean) => void (locked = on),
     get now() {
       return now
     },
@@ -114,6 +117,17 @@ describe('run edits', () => {
     expect(doc.edits.listen({})).toBeNull()
     expect(doc.edits.undoRun('r1')).toBe('undone')
     expect(doc.now).toBe('')
+  })
+
+  it('Keep on Before stays open while Redo is refused', () => {
+    const doc = history()
+    doc.run('r1', ['A'])
+    doc.edits.listen({ show: 'before' })
+    doc.lock(true)
+    expect(doc.edits.listen({ keep: true })).toEqual({ runId: 'r1', shown: 'before' })
+    doc.lock(false)
+    expect(doc.edits.listen({ keep: true })).toBeNull()
+    expect(doc.now).toBe('A')
   })
 
   it('Undo run on Before only closes the choice', () => {
