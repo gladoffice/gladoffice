@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** One texture element per page from the texture item (docs/spec/stylepick.md 5.8.7). */
 import type { ArtboardDocument, CanvasElement, Page } from '@gladoffice/artboard/model'
-import { sampleId } from '@gladoffice/artboard/utils/sample'
+import { sampleId } from '@gladoffice/artboard/model'
 import { fnv1a } from '../hash'
 import { textureTile } from '../items/texture'
 import type { WriteCtx } from './text'

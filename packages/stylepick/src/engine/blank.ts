@@ -11,7 +11,7 @@ import type {
   OrnamentKind,
   Page,
 } from '@gladoffice/artboard/model'
-import { sampleId } from '@gladoffice/artboard/utils/sample'
+import { sampleId } from '@gladoffice/artboard/model'
 import version from '../../data/items/version.json'
 import type { Item } from '../items/types'
 import { applyStyle } from './apply'
