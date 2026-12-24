@@ -255,15 +255,18 @@ export function installWorkbookVisuals(
         Math.abs(extWidth * Math.cos(radians)) + Math.abs(extHeight * Math.sin(radians))
       const aabbHeight =
         Math.abs(extWidth * Math.sin(radians)) + Math.abs(extHeight * Math.cos(radians))
+      // it keeps its size over hidden lines, so they count for its centre too
+      const all = { row: () => true, column: () => true }
+      const whole = anchorMarkers(worksheet, visual.anchor, all)
       const fromX = walkMarker(
         { index: fromColumn, offset: marginX },
-        (width - aabbWidth) / 2,
+        (markerSpan(whole.fromX, whole.toX, whole.columnWidth) - aabbWidth) / 2,
         columnWidth,
         maxColumns - 1,
       )
       const fromY = walkMarker(
         { index: fromRow, offset: marginY },
-        (height - aabbHeight) / 2,
+        (markerSpan(whole.fromY, whole.toY, whole.rowHeight) - aabbHeight) / 2,
         rowHeight,
         maxRows - 1,
       )
