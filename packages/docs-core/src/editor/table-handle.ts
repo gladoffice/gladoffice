@@ -5,6 +5,7 @@ import { Extension } from '@tiptap/core'
 import { NodeSelection, Plugin, PluginKey } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
 import { t } from '../i18n/locale'
+import { zoomOf } from './extensions/pictures'
 
 /**
  * Word-style table move handle: a small ⣿-cross button floating at the top-left
@@ -167,8 +168,7 @@ function tableHandlePlugin(): Plugin {
 
         const visual = view.nodeDOM(dragPos)
         if (!(visual instanceof HTMLElement)) return
-        const zoomEl = document.querySelector('.doc-zoom') as HTMLElement | null
-        const zoom = zoomEl ? parseFloat(getComputedStyle(zoomEl).zoom || '1') || 1 : 1
+        const zoom = zoomOf(visual)
         const startX = event.clientX
         const startY = event.clientY
         const initialX = Number(node.attrs.tblFloatXTwips) || 0

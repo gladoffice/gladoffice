@@ -1519,6 +1519,8 @@ export default {
   'The AI reply had no HTML file.': 'คำตอบจาก AI ไม่มีไฟล์ HTML',
   Gray: 'สีเทา',
   'Dark red': 'สีแดงเข้ม',
+  'The image could not be edited. Check your connection and try again.':
+    'แก้ไขรูปภาพไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง',
   'Could not draw the equation': 'ไม่สามารถวาดสมการได้',
   Hue: 'เฉดสี',
   'Saturation {s}%, brightness {v}%': 'ความอิ่มตัว {s}% ความสว่าง {v}%',
@@ -1567,11 +1569,8 @@ export default {
   'Keeps your content': 'คงเนื้อหาของคุณไว้',
   'Use the template’s sample content': 'ใช้เนื้อหาตัวอย่างของเทมเพลต',
   'Replaces every slide': 'แทนที่ทุกสไลด์',
-  'Template applied. Moved to the notes: {count}.': 'ใช้เทมเพลตแล้ว ย้ายไปยังบันทึกย่อ: {count}',
   'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'ใช้เทมเพลตแล้ว รูปภาพหรือวัตถุที่ไม่มีกรอบ คงขนาดเดิมไว้: {count}',
-  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
-    'ใช้เทมเพลตแล้ว ย้ายไปยังบันทึกย่อ: {notes} รูปภาพหรือวัตถุที่คงขนาดเดิมไว้: {placed}',
   'Apply to every page': 'ใช้กับทุกหน้า',
   'Apply to this page': 'ใช้กับหน้านี้',
   'Template applied. Text with no place in it is on new pages: {count}.':

@@ -27,13 +27,14 @@ async function flyThroughStills(doc: ArtboardDocument, sheets: number[][]) {
 
 /**
  * Render the sheets into a print root, wait for fonts, pictures and charts, print.
- * `beforePrint` runs once they are ready, and its change paints before the browser's print.
+ * `beforePrint` runs once they are ready, and its change paints before the browser's print;
+ * nothing prints when it answers false.
  */
 export async function printSheets(
   doc: ArtboardDocument,
   options: PrintOptions,
   sheets: number[][],
-  beforePrint?: () => void,
+  beforePrint?: () => boolean,
 ): Promise<void> {
   active?.()
   if (doc.pages.some((p) => hasChart(p.elements))) await loadChartRenderer()
@@ -66,6 +67,8 @@ export async function printSheets(
     root.remove()
     window.removeEventListener('afterprint', cleanup)
   }
+  // a print cancelled while it waited for its fonts can have come between
+  active?.()
   active = cleanup
 
   flushSync()
@@ -84,7 +87,7 @@ export async function printSheets(
   await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 50)))
   if (active !== cleanup) return
   if (beforePrint) {
-    beforePrint()
+    if (!beforePrint()) return cleanup()
     await nextPaint()
     if (active !== cleanup) return
   }

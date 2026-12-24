@@ -5,6 +5,7 @@ import type {
   Page,
   ShapeElement,
 } from '@gladoffice/artboard/model'
+import { isSample, sampleId } from '@gladoffice/artboard/utils/sample'
 import { describe, expect, it } from 'vitest'
 import { resolveStyle, type ResolvedStyle } from '../src/engine/resolve'
 import { rolesOf } from '../src/engine/scheme'
@@ -35,6 +36,7 @@ const el = (id: string, deco?: string, more = {}): CanvasElement =>
     ...(deco ? { deco } : {}),
     ...more,
   }) as CanvasElement
+const ID = sampleId(el('', 'texture'), 'p7-texture')
 const pageOf = (elements: CanvasElement[]): Page =>
   ({ id: 'p7', background: '#fff', elements }) as Page
 const run = (page: Page, style = withTexture(grain), master = false) => {
@@ -50,10 +52,12 @@ const run = (page: Page, style = withTexture(grain), master = false) => {
 }
 
 describe('texture', () => {
-  it('goes above the leading grounds with a fixed id, from the texture tile', () => {
+  it('goes above the leading grounds, a sample with a fixed id, from the texture tile', () => {
     const page = run(pageOf([el('g1', 'ground'), el('g2', 'ground'), el('a'), el('g3', 'ground')]))
-    expect(page.elements.map((e) => e.id)).toEqual(['g1', 'g2', 'p7-texture', 'a', 'g3'])
+    expect(page.elements.map((e) => e.id)).toEqual(['g1', 'g2', ID, 'a', 'g3'])
     const t = page.elements[2] as ShapeElement
+    // another template takes it away with the rest of the design
+    expect(isSample(t)).toBe(true)
     const tile = textureTile(grain, roles.text, 0)
     expect(t).toMatchObject({
       type: 'shape',
@@ -73,10 +77,10 @@ describe('texture', () => {
 
   it('replaces any texture, removes it for none, and is the same every time', () => {
     const page = run(pageOf([el('x', 'texture'), el('a'), el('y', 'texture')]))
-    expect(page.elements.map((e) => e.id)).toEqual(['p7-texture', 'a'])
+    expect(page.elements.map((e) => e.id)).toEqual([ID, 'a'])
     const src = (page.elements[0] as ShapeElement).fillImage!.src
     run(page)
-    expect(page.elements.map((e) => e.id)).toEqual(['p7-texture', 'a'])
+    expect(page.elements.map((e) => e.id)).toEqual([ID, 'a'])
     expect((page.elements[0] as ShapeElement).fillImage!.src).toBe(src)
     run(page, withTexture({ ...grain, kind: 'none' }))
     expect(page.elements.map((e) => e.id)).toEqual(['a'])

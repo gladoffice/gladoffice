@@ -121,7 +121,10 @@ describe('Markdown off the page', () => {
 
   it('normal Markdown parses to the same document off the page', async () => {
     const { parseMarkdownOffThread, lexMarkdownOffThread } = await offThread('answers')
-    expect(await parseMarkdownOffThread(SAMPLE)).toEqual(await parseMarkdown(SAMPLE))
+    const { source, ...document } = await parseMarkdownOffThread(SAMPLE)
+    expect(document).toEqual(await parseMarkdown(SAMPLE))
+    // with the text of each block beside it
+    expect(source?.content?.map(({ raw, gap }) => `${raw}${gap}`).join('')).toBe(SAMPLE)
     const tokens = await lexMarkdownOffThread(SAMPLE, { gfm: true, breaks: false })
     expect(new Marked().parser(tokens)).toBe(
       new Marked().parse(SAMPLE, { gfm: true, breaks: false, async: false }),
@@ -129,8 +132,8 @@ describe('Markdown off the page', () => {
     // text without a Markdown block, which Tiptap reads as HTML
     for (const text of ['', '  \n', '[a]: https://example.com\n'])
       expect(await parseMarkdownOffThread(text)).toEqual(await parseMarkdown(text))
-    // inline, where there is no Worker, it is the same again
+    // inline, where there is no Worker, it is the same again, the texts too
     const inline = await offThread()
-    expect(await inline.parseMarkdownOffThread(SAMPLE)).toEqual(await parseMarkdown(SAMPLE))
+    expect(await inline.parseMarkdownOffThread(SAMPLE)).toEqual({ ...document, source })
   })
 })

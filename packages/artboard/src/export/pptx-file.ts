@@ -19,13 +19,12 @@ let pictures = new Map<string, Promise<Picture>>()
 /**
  * A deck as PowerPoint, its pictures from the document itself (nothing is fetched). A
  * shader background goes as its still frame, rendered here in the browser
- * (docs/spec/motion.md, 9.14).
+ * (docs/spec/motion.md, 9.14). No picture keeps its camera data (office-hidden-data.md).
  */
-export async function toPptx(doc: ArtboardDocument) {
-  const [{ exportPptx, exportLosses }, { withShaderStills }] = await Promise.all([
-    pptx(),
-    import('../animation/shader-still'),
-  ])
+export async function toPptx(source: ArtboardDocument) {
+  const [{ exportPptx, exportLosses }, { withShaderStills }, { inlineBlobImages }] =
+    await Promise.all([pptx(), import('../animation/shader-still'), import('./html/bundle')])
+  const doc = await inlineBlobImages(source)
   const previous = pictures
   pictures = new Map()
   // a fly-through: each slide's still and the transition that maps, and what it loses
@@ -37,7 +36,7 @@ export async function toPptx(doc: ArtboardDocument) {
     : []
   const { bytes, notice } = await exportPptx(await withStills(withShaderStills(withFlyThrough)), {
     loadImage: (src) => {
-      const picture = previous.get(src) ?? pictures.get(src) ?? loadPicture(src)
+      const picture = previous.get(src) ?? pictures.get(src) ?? loadPicture(src).then(upright)
       pictures.set(src, picture)
       return picture
     },
@@ -50,6 +49,16 @@ export async function toPptx(doc: ArtboardDocument) {
     effects,
     flyThroughLosses,
   }
+}
+
+/** A photo the camera turned, drawn upright: not every reader applies its Exif orientation. */
+async function upright(picture: Picture): Promise<Picture> {
+  if (picture?.ext !== 'jpg') return picture
+  const { jpegOrientation } = await import('@gladoffice/ooxml-repair/jpeg')
+  if (jpegOrientation(picture.bytes) === 1) return picture
+  const { browserConvertPicture } = await import('@gladoffice/ooxml-repair')
+  const bytes = await browserConvertPicture()?.(picture.bytes, 'image/jpeg', 'jpg')
+  return bytes ? { bytes, ext: 'jpg' } : picture
 }
 
 /** Animated SVG pictures' still PNGs of earlier saves, by their still SVG. */
