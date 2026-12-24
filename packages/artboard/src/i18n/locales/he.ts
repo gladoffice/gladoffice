@@ -399,6 +399,7 @@ export default {
   Starts: 'התחלה',
   'With the page': 'עם העמוד',
   'On click': 'בלחיצה',
+  'On click of {name}': 'בלחיצה על {name}',
   Duration: 'משך',
   Delay: 'השהיה',
   Preview: 'תצוגה מקדימה',

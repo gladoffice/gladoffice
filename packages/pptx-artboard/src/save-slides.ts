@@ -18,7 +18,6 @@ import {
   listSlideLayouts,
   materializeSlide,
   moveSlide,
-  parseMasterPart,
   patchedElementXml,
   patchSlideXml,
   removeRelationshipAndCollectOwnedTarget,
@@ -42,6 +41,7 @@ import {
 import type { PptxSource } from './import'
 import { placeholderRoles } from './placeholder-roles'
 import { canonical, cxnRef, moveFrame, placementOf, same, unframed } from './save-elements'
+import { masterOfOwnIds } from './shape-ids'
 
 /** The package a deck was opened from, what each page came from, and the deck as loaded. */
 export interface PptxBase {
@@ -161,6 +161,7 @@ function copiedFrom(page: Page, base: PptxBase): Origin | null {
         slide: source.slide,
         elements: renamed(source.elements),
         ...(source.children ? { children: renamed(source.children) } : {}),
+        ...(source.triggers ? { triggers: source.triggers } : {}),
       },
       old: { ...old, id: page.id, notes: undefined, comments: undefined },
     }
@@ -561,7 +562,7 @@ export async function writeMasters(
       Object.assign(map, from.elements)
       continue
     }
-    const part = parseMasterPart(opened.archive, from.part)
+    const part = masterOfOwnIds(opened.archive, from.part)
     if (!part) continue
     const now = new Map(mp.page.elements.map((e) => [e.id, e]))
     for (const was of old.page.elements) {

@@ -167,7 +167,11 @@ test('an old file with a password says so', async ({ page, request }) => {
   }
 })
 
-/** `file` marked as encrypted where its format says so; its content is not, so it cannot open. */
+/**
+ * `file` marked as encrypted where its format says so, its content left as it was: LibreOffice
+ * believes an xls's and a doc's mark, but opens a ppt by its content, so that one's first record
+ * is made unreadable too, as encryption leaves it.
+ */
 function locked(file: Buffer): Buffer {
   for (let at = 512; at < file.length; at += 64) {
     // the record after an xls's BOF becomes FilePass
@@ -176,6 +180,8 @@ function locked(file: Buffer): Buffer {
     else if (file.readUInt16LE(at) === 0xa5ec) file[at + 11]! |= 1
     // a ppt's CurrentUserAtom headerToken
     else if (file.readUInt32LE(at) === 0x0ff60000) file.writeUInt32LE(0xf3d1c4df, at + 12)
+    // its DocumentContainer
+    else if (file.readUInt32LE(at) === 0x03e8000f) file.fill(0xa5, at, at + 64)
   }
   return file
 }

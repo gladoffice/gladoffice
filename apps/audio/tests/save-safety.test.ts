@@ -6,7 +6,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import type { OfficeFile } from '@gladoffice/platform'
-import { readWav } from '@gladoffice/audio-core'
+import { AudioDoc, readWav } from '@gladoffice/audio-core'
 import {
   RATE,
   click,
@@ -231,14 +231,48 @@ describe('saves that must not be lost', () => {
     expect(kept).toMatchObject({ name: 'Recording 1.wav', mimeType: 'audio/wav', bytes: take })
     expect(onBusy).toHaveBeenLastCalledWith(null)
     expect(ui.host.querySelectorAll('.au-track')).toHaveLength(1)
-    // the take is lost if it cannot be saved either: said, never silent
-    vi.mocked(ui.ctx.exportFile).mockRejectedValueOnce(new Error('The disk is full'))
+    expect(ui.host.textContent).not.toContain('not kept')
+  })
+
+  // the user's own No, or another save prompt, which takes the place of the offer
+  it.each([
+    ['is dismissed', async () => false, 'damaged'],
+    ['fails', () => Promise.reject(new Error('The disk is full')), 'The disk is full'],
+  ])('says that a take is not kept when its download %s', async (_, download, reason) => {
+    stubMicrophone(Uint8Array.of(1, 2, 3, 4, 5))
+    const onBusy = vi.fn()
+    await open(soundFile([ramp(1), ramp(1)]), { onBusy })
+    vi.mocked(ui.ctx.exportFile).mockImplementationOnce(download)
+    click('toolbar.record')
+    await vi.waitFor(() => expect(onBusy).toHaveBeenCalledWith('Recording…'))
+    click('toolbar.record')
+    await vi.waitFor(() => expect(onBusy).toHaveBeenLastCalledWith(null))
+    flushSync()
+    const said = ui.host.querySelector('[role="alert"]')?.textContent
+    expect(said).toContain('The recording was not kept.')
+    expect(said).toContain(reason)
+  })
+
+  it('a take that cannot be added is offered as a download, and Record works again', async () => {
+    stubMicrophone()
+    const onBusy = vi.fn()
+    await open(soundFile([ramp(1), ramp(1)]), { onBusy })
+    vi.spyOn(AudioDoc.prototype, 'commit').mockImplementationOnce(() => {
+      throw new RangeError('Array buffer allocation failed')
+    })
+    click('toolbar.record')
+    await vi.waitFor(() => expect(onBusy).toHaveBeenCalledWith('Recording…'))
+    click('toolbar.record')
+    const record = ui.host.querySelector('[data-command="toolbar.record"]')!
+    await vi.waitFor(() => expect(record.getAttribute('aria-disabled')).toBeNull())
+    expect(onBusy).toHaveBeenLastCalledWith(null)
+    expect(ui.ctx.exportFile).toHaveBeenCalledOnce()
+    expect(ui.host.querySelector('[role="alert"]')?.textContent).toContain('allocation failed')
+    // the next take is a track
     click('toolbar.record')
     await vi.waitFor(() => expect(onBusy).toHaveBeenLastCalledWith('Recording…'))
     click('toolbar.record')
-    await vi.waitFor(() =>
-      expect(ui.host.querySelector('[role="alert"]')?.textContent).toContain('The disk is full'),
-    )
+    await vi.waitFor(() => expect(ui.host.querySelectorAll('.au-track')).toHaveLength(2))
   })
 
   it('a file too long to decode in memory says so, never that it is damaged', async () => {

@@ -125,7 +125,7 @@ export function pictureGeometryXml(el: ImageElement, cx: number, cy: number): st
 }
 
 /** a colour as `<a:srgbClr>`, its alpha as `<a:alpha>` */
-function colorXml(css: string): string | null {
+export function colorXml(css: string): string | null {
   const c = hexColor(css)
   if (!c) return null
   const alpha = c.length === 9 ? Math.round((parseInt(c.slice(7), 16) / 255) * 100000) : 100000
@@ -471,8 +471,6 @@ export function flatten(group: Extract<CanvasElement, { type: 'group' }>): Canva
   const cy = group.y + group.height / 2
   const angle = (group.rotation * Math.PI) / 180
   return group.children.flatMap((child) => {
-    // a hidden group hides its children, which carry no hidden flag of their own
-    if (child.hidden) return []
     const ox = group.x + child.x + child.width / 2 - cx
     const oy = group.y + child.y + child.height / 2 - cy
     const px = cx + ox * Math.cos(angle) - oy * Math.sin(angle)
@@ -483,6 +481,8 @@ export function flatten(group: Extract<CanvasElement, { type: 'group' }>): Canva
       y: py - child.height / 2,
       rotation: child.rotation + group.rotation,
       opacity: child.opacity * group.opacity,
+      // a hidden group hides its children, which carry no hidden flag of their own
+      ...(group.hidden ? { hidden: true } : {}),
       // the group's link applies to each of its children, and its effects after their own
       // (an exit leaves every child, one with an entrance of its own too)
       ...(child.link || !group.link ? {} : { link: group.link }),

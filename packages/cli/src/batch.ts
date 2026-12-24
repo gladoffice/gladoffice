@@ -7,7 +7,8 @@ import { CliError, EXIT, type CommandResult } from './result'
 /**
  * strict (the default): any rejected op leaves the file untouched (exit 1).
  * best-effort: every op that can apply does and the file is written; the rest are reported
- * and the answer is `status: "partial"`.
+ * and the answer is `status: "partial"`. Where ops act on what the ones before them left
+ * (image, audio), it stops at the first rejected op instead.
  */
 export type BatchMode = 'strict' | 'best-effort'
 
@@ -28,7 +29,7 @@ export const BATCH_OPTIONS = [
     name: 'mode',
     value: 'strict|best-effort',
     description:
-      'apply: strict (default; a rejected op writes nothing) or best-effort (the valid ops apply and are written; status "partial")',
+      'apply: strict (default; a rejected op writes nothing) or best-effort (the valid ops apply and are written, in image and audio those before the first rejected one; status "partial")',
   },
 ]
 
@@ -72,6 +73,8 @@ function retryIndexes(failures: OpFailure[]): number[] {
 
 const RETRY_NOTE =
   'fix these ops and resend only them; the other ops were applied, so read the file again first when ids or indexes changed'
+const STOPPED_NOTE =
+  'the batch stopped at the first of these: the ops after it were not run; fix it and send it again with them. The ops before it were applied, so read the file again first when ids or indexes changed'
 const DRY_RUN_RETRY_NOTE = 'fix these ops before the real run; a dry run writes nothing'
 
 /** A result that ran as a batch: counts always, `partial` once any op was lost. */
@@ -80,13 +83,13 @@ export function batchResult(
   counts: BatchCounts,
   failures: OpFailure[],
   dryRun = false,
+  inOrder = false,
 ): CommandResult {
-  const lost = failures.length
-    ? {
-        failures,
-        retry: { indexes: retryIndexes(failures), note: dryRun ? DRY_RUN_RETRY_NOTE : RETRY_NOTE },
-      }
-    : {}
+  const note = dryRun ? DRY_RUN_RETRY_NOTE : inOrder ? STOPPED_NOTE : RETRY_NOTE
+  const indexes = inOrder
+    ? Array.from({ length: counts.total - counts.applied }, (_, i) => counts.applied + i)
+    : retryIndexes(failures)
+  const lost = failures.length ? { failures, retry: { indexes, note } } : {}
   const detail = { ...r.detail, batch: counts, ...lost }
   const noop = counts.noop ? `; ${counts.noop} changed nothing` : ''
   if (!failures.length) return { ...r, summary: `${r.summary}${noop}`, detail }
@@ -130,14 +133,15 @@ interface OpBatchRun<R> {
  * again from the start, so every later op is still validated in order against the state
  * the ops before it leave, ids created earlier in the batch included. Both modes collect
  * every rejection that way. `attempt` must start from the unchanged document each time it
- * is called.
+ * is called. With `stop`, only the ops before the first rejected one run.
  */
 async function runOpBatch<R>(
   ops: readonly unknown[],
   attempt: (ops: unknown[]) => Promise<OpAttempt<R>> | OpAttempt<R>,
+  stop: boolean,
 ): Promise<OpBatchRun<R>> {
   let pending = ops.map((_, index) => index)
-  const failures: OpFailure[] = []
+  let failures: OpFailure[] = []
   let outcome: R | undefined
   while (pending.length) {
     const r = await attempt(pending.map((i) => ops[i]))
@@ -150,8 +154,8 @@ async function runOpBatch<R>(
     const index = pending[at]
     // a rejection the executor could not pin to one of these ops ends the batch as it is
     if (index === undefined || !Number.isInteger(at)) throw unpinned(failure, ops.length)
-    failures.push(reindex(failure, at, index))
-    pending = pending.filter((_, i) => i !== at)
+    failures = [...(stop ? [] : failures), reindex(failure, at, index)]
+    pending = pending.filter((_, i) => (stop ? i < at : i !== at))
   }
   failures.sort((a, b) => a.index - b.index)
   const applied = outcome === undefined ? [] : pending
@@ -220,24 +224,27 @@ function settleBatch<R>(run: OpBatchRun<R>, mode: BatchMode, suggest: (f: OpFail
 /**
  * A `<domain> apply` in one call (docs/spec/agent-editors.md, Op batches): the mode from
  * the flags, every op through `attempt` (see runOpBatch), the refusal when nothing may be
- * written, and `done` to put the counts, failures and retry hint on the result.
+ * written, and `done` to put the counts, failures and retry hint on the result. `inOrder`:
+ * the domain's ops take the selection, a layer, times and the like from the ops before them,
+ * so best-effort stops at the first rejected op.
  */
 export async function runApplyBatch<R>(
   args: ParsedArgs,
   ops: readonly unknown[],
   attempt: (ops: unknown[]) => Promise<OpAttempt<R>> | OpAttempt<R>,
   suggest: (f: OpFailure) => string,
+  inOrder = false,
 ): Promise<{
   outcome: NonNullable<R>
   applied: number
   done: (r: CommandResult) => CommandResult
 }> {
   const mode = batchMode(args)
-  const run = await runOpBatch(ops, attempt)
+  const run = await runOpBatch(ops, attempt, inOrder && mode === 'best-effort')
   const outcome = settleBatch(run, mode, suggest) as NonNullable<R>
   return {
     outcome,
     applied: run.counts.applied,
-    done: (r) => batchResult(r, run.counts, run.failures, flagBool(args, 'dry-run')),
+    done: (r) => batchResult(r, run.counts, run.failures, flagBool(args, 'dry-run'), inOrder),
   }
 }

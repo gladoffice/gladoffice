@@ -35,6 +35,42 @@ export async function copiedText(page: Page): Promise<string | undefined> {
   return text.replaceAll('\r\n', '\n')
 }
 
+/**
+ * Headless Firefox's clipboard holds text and HTML only: a written PNG is dropped without an
+ * error, where Firefox with a window keeps it (docs/testing/e2e.md, Firefox under Playwright).
+ * There the page keeps the picture the browser accepted and gives it back to a read and to the
+ * paste event of the real key press.
+ */
+export async function carryPictures(page: Page): Promise<void> {
+  if (page.context().browser()?.browserType().name() !== 'firefox') return
+  await page.addInitScript(() => {
+    let picture: Blob | null = null
+    const { read, write, writeText } = Clipboard.prototype
+    Clipboard.prototype.write = async function (items) {
+      await write.call(this, items)
+      const item = items.find(({ types }) => types.includes('image/png'))
+      picture = item ? await item.getType('image/png') : null
+    }
+    Clipboard.prototype.writeText = async function (text) {
+      await writeText.call(this, text)
+      picture = null
+    }
+    Clipboard.prototype.read = async function () {
+      return picture ? [new ClipboardItem({ 'image/png': picture })] : read.call(this)
+    }
+    addEventListener(
+      'paste',
+      (event) => {
+        if (!picture) return
+        const data = new DataTransfer()
+        data.items.add(new File([picture], 'image.png', { type: 'image/png' }))
+        Object.defineProperty(event, 'clipboardData', { value: data })
+      },
+      true,
+    )
+  })
+}
+
 /** Whether this browser build's own clipboard carries HTML from a copy to a paste. */
 export async function clipboardCarriesHtml(page: Page): Promise<boolean> {
   const probe = await page.context().newPage()

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import test from 'node:test'
 
@@ -10,6 +11,16 @@ const viteRequire = createRequire(require.resolve('vite/package.json'))
 const postcss = viteRequire('postcss')
 const postcssRequire = createRequire(viteRequire.resolve('postcss/package.json'))
 const { SourceMapConsumer } = postcssRequire('source-map-js')
+
+test('every patch is for the installed version, as Bun skips another version without a word', () => {
+  const manifest = (path) => JSON.parse(readFileSync(new URL(`../../${path}`, import.meta.url)))
+  const patched = Object.keys(manifest('package.json').patchedDependencies)
+  const installed = patched.map((key) => {
+    const name = key.slice(0, key.lastIndexOf('@'))
+    return `${name}@${manifest(`node_modules/${name}/package.json`).version}`
+  })
+  assert.deepEqual(patched, installed)
+})
 
 test('math rendering ignores inherited trust settings', () => {
   const mermaidRequire = createRequire(require.resolve('mermaid'))

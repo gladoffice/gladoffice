@@ -116,6 +116,8 @@ bounding box. The loose box leaves out the letter spacing, so pdf2docx restores 
 character spacing. Family is the first family of the computed `font-family` (the
 design's family, e.g. "Source Sans 3"); weight, italic, size (× 0.75 pt), colour,
 underline, strike-through, highlight and link come from the computed style and the run.
+Letters are in the case `text-transform` shows (`the Word export writes text in the case the
+page shows, a word across two styles as one`, `docx-case.test.ts`).
 Explicit line breaks are newline characters; soft wraps are not.
 
 ## Fonts

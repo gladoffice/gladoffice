@@ -239,6 +239,8 @@ export async function mountEditor(
     },
     onCloseDiff() {
       props.diff = null
+      // the text is hidden until then, and takes no focus
+      flushSync()
       view?.focus()
     },
   })

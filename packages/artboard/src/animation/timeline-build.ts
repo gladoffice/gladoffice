@@ -86,9 +86,11 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
   const opacities = new Map<string, number | undefined>()
   /** a video's media elements, with where they show (docs/spec/video.md, 11) */
   const clips: { el: MediaElement; start: number; end?: number }[] = []
+  const shown = new Set<string>()
   const walk = (els: CanvasElement[], from = 0, until?: number) => {
     for (const el of els) {
       if (el.hidden) continue
+      shown.add(el.id)
       let start = from
       let end = until
       if (ctx.video && (el.time?.start !== undefined || el.time?.end !== undefined)) {
@@ -126,14 +128,12 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
   const source = new Map<Step, { el: CanvasElement; a: ElementAnimation }>()
   /** the children's steps of effects on groups (9.13), by the group's step */
   const members = new Map<Step, Step[]>()
-  /** By Paragraph builds wait for the end of the group their first paragraph plays in */
-  let pending: Step[] = []
-  const flushClicks = () => {
-    for (const step of pending) timeline.clicks.push([step])
-    pending = []
-  }
-  let lastClickOrder: number | null = null
+  const onClick = clickSequence(timeline.clicks)
+  /** the sequences of the elements that start their own */
+  const onElement = new Map<string, ReturnType<typeof clickSequence>>()
   for (const { id, a, n, el } of found) {
+    const on = a.trigger === 'click' && a.clickOn && shown.has(a.clickOn) ? a.clickOn : null
+    if (on && !ctx.triggers) continue
     const step: Step = { id, effect: a.effect, duration: a.duration, delay: a.delay }
     if (n > 0) step.index = n
     // a sound plays as an automatic or a click step starts (docs/spec/sound-effects.md)
@@ -182,14 +182,15 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
       for (const more of rest) timeline.auto.push(more)
       continue
     }
-    if (a.order !== lastClickOrder) {
-      flushClicks()
-      timeline.clicks.push([step, ...cats])
-      lastClickOrder = a.order
-    } else timeline.clicks[timeline.clicks.length - 1].push(step, ...cats)
-    pending.push(...rest)
+    let sequence = on ? onElement.get(on) : onClick
+    if (on && !sequence) {
+      const clicks: Step[][] = []
+      ;(timeline.triggers ??= []).push({ on, clicks })
+      onElement.set(on, (sequence = clickSequence(clicks)))
+    }
+    sequence!.add(a.order, [step, ...cats], rest)
   }
-  flushClicks()
+  for (const sequence of [onClick, ...onElement.values()]) sequence.end()
   timeline.auto = placeMembers(
     synced(autoInTurn(fromAt(timeline.auto, source)), source, page),
     members,
@@ -203,16 +204,19 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
       (s) => startAt(source.get(s)!.a) !== undefined,
     )
   if (Object.keys(times).length) timeline.times = times
-  timeline.clicks = timeline.clicks.map((group) =>
-    placeMembers(synced(group, source, page), members),
-  )
+  const placed = (group: Step[]) => placeMembers(synced(group, source, page), members)
+  timeline.clicks = timeline.clicks.map(placed)
+  for (const t of timeline.triggers ?? []) t.clicks = t.clicks.map(placed)
+  const clicked = [timeline, ...(timeline.triggers ?? [])].flatMap((t) => t.clicks)
 
-  // compiled in play order: a motion path starts where the element's earlier paths left it
+  // compiled in play order: a motion path starts where the element's earlier paths left it; one
+  // a click on an element starts comes at any time, so the player puts it where the element is
+  const anytime = new Set((timeline.triggers ?? []).flatMap((t) => t.clicks.flat()))
   const moved = new Map<string, { x: number; y: number }>()
   const compile = (step: Step) => {
     const { el, a } = source.get(step)!
     const key = step.paragraph === undefined ? step.id : `${step.id}#${step.paragraph}`
-    const at = moved.get(key)
+    const at = anytime.has(step) ? undefined : moved.get(key)
     // an effect played on each paragraph knows which one it is
     const parts = step.paragraph !== undefined && effectOf(a.effect).paragraphs
     const paras = parts ? paragraphBuild(el, a) : []
@@ -243,11 +247,11 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
     // colour keyframes paint the whole element, never one paragraph (custom-motion-extras.md 12.9)
     if (step.paragraph !== undefined && step.paint) unpainted(step)
     const end = step.effect === 'path' ? step.kf?.at(-1) : undefined
-    if (end) moved.set(key, { x: end.x ?? 0, y: end.y ?? 0 })
+    if (end && !anytime.has(step)) moved.set(key, { x: end.x ?? 0, y: end.y ?? 0 })
   }
-  for (const step of [...timeline.auto, ...timeline.clicks.flat()]) compile(step)
+  for (const step of [...timeline.auto, ...clicked.flat()]) compile(step)
   if (clips.length) timeline.auto = clipSteps(timeline, clips)
-  for (const group of [timeline.auto, ...timeline.clicks]) maskBudget(group)
+  for (const group of [timeline.auto, ...clicked]) maskBudget(group)
   const presses = own.hover ? pressSteps(page, own.hover, source, ctx) : null
   for (const group of ['loops', 'hover', 'scroll'] as const)
     if (own[group]?.length) {
@@ -269,12 +273,12 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
   if (plan.pins.length) timeline.pins = plan.pins
   // the elements whose own effects clip them: the camera's clip plays under those (9.26)
   const clipped = new Set(
-    [...timeline.auto, ...timeline.clicks.flat()]
+    [...timeline.auto, ...clicked.flat()]
       .filter((s) => s.kf?.some((f) => CLIPS.some((p) => f[p])))
       .map((s) => s.id),
   )
   // an effect sounds once: never again on its later paragraphs, members or chart parts
-  for (const s of [...timeline.auto, ...timeline.clicks.flat()])
+  for (const s of [...timeline.auto, ...clicked.flat()])
     if (s.more || s.member || s.chartPart) delete s.sound
   // keyframes in sequence on one element wait at the earlier step's frames (12.12)
   sequenceSteps(timeline.auto)
@@ -285,6 +289,28 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
   ]
   if (camera.length) timeline.camera = camera
   return timeline
+}
+
+/**
+ * Fills `clicks` with the groups of one sequence of clicks: effects of one order play on one
+ * click, and the later paragraphs of a By Paragraph build each on their own after its group
+ */
+function clickSequence(clicks: Step[][]) {
+  let waiting: Step[] = []
+  let last: number | null = null
+  const end = () => {
+    for (const step of waiting) clicks.push([step])
+    waiting = []
+  }
+  const add = (order: number, steps: Step[], paragraphs: Step[]) => {
+    if (order !== last) {
+      end()
+      clicks.push(steps)
+      last = order
+    } else clicks[clicks.length - 1]!.push(...steps)
+    waiting.push(...paragraphs)
+  }
+  return { add, end }
 }
 
 /**

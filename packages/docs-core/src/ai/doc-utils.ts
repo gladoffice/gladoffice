@@ -54,5 +54,5 @@ export function isTrackedDeleted(node: ProseMirrorNode): boolean {
       if (!hasDelMark(child)) hasLive = true
     }
   })
-  return hasContent && !hasLive
+  return !hasLive && (hasContent || !!node.attrs?.paraMarkDel)
 }

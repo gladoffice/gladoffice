@@ -689,7 +689,9 @@ surface does not ask about a rename that rewrites many lines but keeps them`); M
     kept (`music does not ask about rewriting bars it fills again, or keeping half of
 them`); Audio `audio_apply` taking more than half of a track's sound away (`delete-content`,
     tried on a copy: cut, delete, trim, silence, removing silence or the track)
-    (`deleting most of a track asks first`); the
+    (`deleting most of a track asks first`), whatever sound the same batch adds; where only
+    that sound could tell whether the batch works, the dock asks unchecked (`deleting most of
+a track asks first, whatever sound the batch adds`); the
     workspace's `tab_close` with
     `discard` on a tab with unsaved changes (`close-discard`) and `document_save` of a
     tab that has a file (`overwrite-file`). Smaller edits run at once: every AI run is

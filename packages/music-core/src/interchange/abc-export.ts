@@ -271,6 +271,8 @@ export function exportAbcText(score: MusicDoc): { text: string; report: Intercha
     ]),
   )
   let tempo = doc.global.bpm
+  /** the key written last, in any voice: abcjs takes it on into the next `V:` */
+  let lastKey = doc.global.key
   const withLyrics = new Set(
     tracks.filter((t) =>
       parts.some((p) =>
@@ -308,9 +310,9 @@ export function exportAbcText(score: MusicDoc): { text: string; report: Intercha
           const bar = entry.bar
           const prev = b > 0 ? part.bars[b - 1]!.bar : undefined
           text += opening(prev, bar)
-          if (entry.key !== st.key) {
+          if (entry.key !== st.key || entry.key !== lastKey) {
             text += `[K:${keyText(entry.key)}]`
-            st.key = entry.key
+            st.key = lastKey = entry.key
           }
           if (JSON.stringify(entry.timeSig) !== JSON.stringify(st.meter)) {
             text += `[M:${entry.timeSig[0]}/${entry.timeSig[1]}]`
@@ -339,10 +341,13 @@ export function exportAbcText(score: MusicDoc): { text: string; report: Intercha
           const events = barEvents(doc, bar, track.id, entry.ticks)
           const voices = voicesIn(events)
           const layers: string[] = []
+          const acc = new Map<string, number>()
           for (const voice of voices) {
             const ve = voiceEvents(events, voice)
             const timed = timeVoice(ve)
-            const acc = new Map<string, number>()
+            // our reader carries an accidental on into the bar's next overlay, other programs
+            // may not: what an earlier voice altered is unknown, so its next note writes its own
+            for (const where of acc.keys()) acc.set(where, NaN)
             const tokens: string[] = []
             if (voice > 1 && ve.some((e) => e.lyric)) lost(track.name, 'lyrics of a second voice')
             // chord symbols at onsets of this voice, else on spacers (below)
@@ -487,12 +492,16 @@ function pitchText(
 ): string {
   const s = spell(p, info)
   const where = `${s.letter}:${s.octave}`
-  const current = acc.get(where) ?? signatureAlt(info, s.letter)
+  // an accidental holds in its octave as we read it, in every octave by ABC 2.1's default
+  const anyOctave = `${s.letter}`
+  const signature = signatureAlt(info, s.letter)
+  const differs = [where, anyOctave].some((held) => s.alt !== (acc.get(held) ?? signature))
   let out = ''
   // a tie into this letter and octave would carry another pitch: write the accidental
-  if (s.alt !== current || (tied.has(where) && tied.get(where) !== p && !acc.has(where))) {
+  if (differs || (tied.has(where) && tied.get(where) !== p && !acc.has(where))) {
     out += ACCIDENTALS[s.alt]
     acc.set(where, s.alt)
+    acc.set(anyOctave, s.alt)
   }
   const letter = LETTERS[s.letter]!
   if (s.octave >= 5) out += letter.toLowerCase() + "'".repeat(s.octave - 5)
@@ -527,7 +536,9 @@ function tiedSpelling(e: NoteEvent, info: KeyInfo, acc: Map<string, number>): Ma
         if (((natural % 12) + 12) % 12 !== [0, 2, 4, 5, 7, 9, 11][letter]) continue
         const octave = Math.floor(natural / 12) - 1
         const where = `${letter}:${octave}`
-        if ((acc.get(where) ?? signatureAlt(info, letter)) === alt) out.set(where, p)
+        const held = acc.get(where) ?? signatureAlt(info, letter)
+        // an unknown one may be this one: one accidental too many is right, one too few is not
+        if (held === alt || Number.isNaN(held)) out.set(where, p)
       }
   }
   return out
