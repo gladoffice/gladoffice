@@ -4,7 +4,6 @@ import { MARKUP_AREA_W, type MarginHandlers } from '@gladoffice/docs-core/editor
 import { twipsToPx } from './units'
 import { type ZoomFitMode, clampDocsZoom } from './wheel-zoom'
 import { untrack } from 'svelte'
-import type { Node as PmNode } from '@tiptap/pm/model'
 import {
   resolveNoteStyle,
   noteRunStyle,
@@ -38,7 +37,6 @@ import {
   sectionVertical,
   type SectionGeom,
   measureBlocks,
-  footnoteMarks,
   hfVariantOf,
   offsetsInBlock,
   sectionFirstPages,
@@ -55,7 +53,7 @@ import { hfReservedHeightPx } from '@gladoffice/docs-core/editor/hf-dom'
 import { type HfSectionState, resolveHf } from './hf-sections'
 import type { HfView } from './doc-state'
 import { paraPaginationMeta, tableBreakBefore } from '@gladoffice/docs-core/editor/para-flags'
-import { noteAnchors } from '@gladoffice/docs-core/ai/note-ops'
+import { createNoteMarks } from './note-marks'
 import { collectHeadings } from '@gladoffice/docs-core/editor/headings'
 import type { PaginationContext } from './pagination-controller'
 import { sectionIndexAtBlock } from '@gladoffice/docs-core/ai/pending-sections'
@@ -65,21 +63,6 @@ import type { DocumentHf } from './document-hf.svelte'
 import type { DocumentEditor } from './document-editor.svelte'
 import type { DocumentActions } from './document-actions.svelte'
 import type { DocumentControllerOptions } from './document-controller.svelte'
-
-function blockNoteScanRuns(b: Block): NonNullable<Block['runs']> {
-  const out: NonNullable<Block['runs']> = []
-  if (b.runs) out.push(...b.runs)
-  const walkTable = (table: NonNullable<Block['table']> | undefined): void => {
-    for (const row of table?.rows ?? []) {
-      for (const cell of row) {
-        for (const p of cell.richParas ?? []) out.push(...p.runs)
-        for (const nested of cell.nestedTables ?? []) walkTable(nested)
-      }
-    }
-  }
-  if (b.table) walkTable(b.table)
-  return out
-}
 
 /** what this part reads from parts of the controller created after it, read on use */
 interface DocumentLayoutLate {
@@ -341,53 +324,32 @@ export function createDocumentLayout(
     })()
   })
 
-  let marks: { doc: PmNode; anchors: ReturnType<typeof noteAnchors> } | null = null
-  /** the note marks in the text now, in its order */
-  const noteMarks = (doc: PmNode) => {
-    if (marks?.doc !== doc) marks = { doc, anchors: noteAnchors(doc) }
-    return marks.anchors
-  }
+  const { marked, footnoteIdsOf, readIndexOf } = createNoteMarks(editor, () => blockByDocxIndex)
 
   const noteNo = $derived.by(() => {
     void [st.doc]
     return (kind: 'footnote' | 'endnote', id: string, index: number): number => {
-      const { doc } = editor.state
-      const at = noteMarks(doc).get(`${kind}:${id}`)
-      const mark = at && doc.nodeAt(at.pos)
+      const mark = marked().get(`${kind}:${id}`)
       return mark && mark.attrs.mark === null
         ? Number(mark.attrs.num)
         : (st.doc?.parsed.noteNumbers?.[`${kind}:${id}`] ?? index + 1)
     }
   })
 
-  /** the notes of a kind in the order of their marks; as listed while one has no mark in the text */
+  // text, so that a keystroke which leaves the marks alone redraws no note
+  const markedNotes = $derived.by(() => {
+    void st.docVersion
+    return [...marked().keys()].join(' ')
+  })
+  /** the notes of a kind that are marked in the text now, in its order */
   const notesInOrder = (kind: NoteKind): NoteInfo[] => {
-    const list = panels[`${kind}s`]
-    const anchors = noteMarks(editor.state.doc)
-    const at = (note: NoteInfo) => anchors.get(`${kind}:${note.id}`)?.pos ?? -1
-    return list.some((note) => at(note) < 0) ? list : [...list].sort((a, b) => at(a) - at(b))
+    const notes = new Map(panels[`${kind}s`].map((note) => [`${kind}:${note.id}`, note]))
+    return markedNotes.split(' ').flatMap((key) => notes.get(key) ?? [])
   }
 
-  /** the footnotes a block refers to: by the marks it draws now, a kept block's as read */
-  const footnoteIdsOf = (docxIndex: number | undefined, el: HTMLElement | undefined): string[] => {
-    const drawn = el ? footnoteMarks(el) : []
-    if (drawn.length || (el && !el.hasAttribute('data-doc-protected')))
-      return drawn.map((mark) => mark.dataset.noteRef!)
-    const b = docxIndex === undefined ? undefined : blockByDocxIndex.get(docxIndex)
-    return (b ? blockNoteScanRuns(b) : []).flatMap(({ noteRef }) =>
-      noteRef?.kind === 'footnote' ? [noteRef.id] : [],
-    )
-  }
-
-  /** a block's section; a block new since the file was read is in that of the one before it */
   const sectionSettingsOf = (docxIndex: number | undefined, el: HTMLElement | undefined) => {
-    let index = docxIndex
-    let before: Element | null | undefined = el
-    while (index === undefined && (before = before?.previousElementSibling)) {
-      const read = before.getAttribute('data-idx')
-      if (read) index = Number(read)
-    }
-    return st.sections.find((s) => (index ?? 0) <= s.lastBlockIndex)?.settings ?? st.section
+    const index = readIndexOf(docxIndex, el)
+    return st.sections.find((s) => index <= s.lastBlockIndex)?.settings ?? st.section
   }
 
   const footnoteBandsOf = $derived.by(() => {

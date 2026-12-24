@@ -308,7 +308,8 @@ document through its editor, which puts the selection back with it`
 - **Which notes.** A page carries the footnotes whose marks stand on it now, with the numbers
   the marks show: a note inserted, moved or deleted since the file was read counts at once, on
   the canvas, in Print Preview and in the PDF. The endnotes, and the notes at the last page's
-  bottom, follow the order of their marks.
+  bottom, are those whose marks stand in the text, in the order of the marks
+  (`renderer/note-marks.ts`).
 - **Separator line.** A page with footnotes reserves the separator entry's paragraph
   (`w:footnote w:type="separator"` in footnotes.xml) above them: one line in its style
   (Normal when it names none) with its spacing, its direct `w:spacing` winning. Word writes
@@ -357,7 +358,8 @@ paragraph: Normal with its spacing, or its direct spacing`
 document, not a fixed strip`, `consecutive empty body paragraphs move when the first
 cannot fit above footnotes`
 - `apps/docs/tests/document-runtime.test.ts`:
-  `the pages carry the footnotes whose marks stand in the text now`
+  `the pages carry the footnotes whose marks stand in the text now`,
+  `a <kind> leaves the foot of the page with its mark, and comes back with it`
 - `apps/docs/tests/note-indent.test.ts`: `a note entry draws its hanging indent`,
   `an empty note entry keeps its line`
 - `apps/docs/tests/last-page-footnotes.test.ts`:

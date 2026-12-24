@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import type { Editor } from '@tiptap/core'
+import { closeHistory } from '@tiptap/pm/history'
 import type { DocsHost } from '../src/web/host'
 import { docsOpened, testHost } from './helpers/docs-host'
 import { runtimeRoot } from './document-runtime-harness.svelte'
@@ -77,6 +78,45 @@ it('the pages carry the footnotes whose marks stand in the text now', async () =
   expect(pages().notes.map(([, text]) => text)).not.toContain(read[0]![1])
   expect(pages().bands).toHaveLength(21)
 })
+
+it.each(['footnote', 'endnote'] as const)(
+  'a %s leaves the foot of the page with its mark, and comes back with it',
+  async (kind) => {
+    const { controller } = await openWithFootnotes()
+    const { editor } = controller
+    // what the page draws: the endnotes' items follow the text by themselves
+    const drawn = () =>
+      (kind === 'endnote' ? controller.endnoteItems : controller.notesInOrder(kind)).map(
+        ({ text }) => text,
+      )
+    const read = drawn()
+    editor.commands.setTextSelection(3)
+    controller.setNotePrompt({ kind })
+    flushSync()
+    controller.submitNote('New note')
+    flushSync()
+    expect(drawn()).toEqual(['New note', ...read])
+    const { from } = editor.state.selection
+    editor.view.dispatch(closeHistory(editor.state.tr.delete(from - 1, from)))
+    flushSync()
+    expect(drawn()).toEqual(read)
+    editor.commands.undo()
+    flushSync()
+    expect(drawn()).toEqual(['New note', ...read])
+    // a second one before it, whose mark is then moved behind the first's
+    editor.commands.setTextSelection(1)
+    controller.setNotePrompt({ kind })
+    flushSync()
+    controller.submitNote('Moved')
+    flushSync()
+    expect(drawn().slice(0, 2)).toEqual(['Moved', 'New note'])
+    const mark = editor.state.doc.nodeAt(1)!
+    expect(mark.type.name).toBe('docNoteRef')
+    editor.view.dispatch(editor.state.tr.delete(1, 2).insert(4, mark))
+    flushSync()
+    expect(drawn().slice(0, 2)).toEqual(['New note', 'Moved'])
+  },
+)
 
 it('passes inherited corpus footnote spacing from the opened document to page notes', async () => {
   const { controller } = await openWithFootnotes()
