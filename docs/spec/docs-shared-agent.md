@@ -442,10 +442,53 @@ finds ink on a page with text (no blank note).
 
 ## Edits by block index
 
-The model addresses blocks by index, as it last saw them. An edit after the user changed the
+The model addresses blocks by their numbers (below). An edit after the user changed the
 document is refused with the changed blocks in words ([agent-rpc.md](agent-rpc.md), Places),
 whatever it addresses and however: a block, the selection or a document-wide setting. Layout
 results (contents page numbers) and a large file's streamed tail are no one's change.
+
+## Block numbers
+
+A `blockIndex` in the app is a block's name, not its place (2026-12-24;
+`packages/docs-core/src/ai/block-numbers.ts`). The first look at the document numbers its
+blocks 0, 1, 2…; from then on a number stays with its block, whoever types, adds, moves,
+deletes or undoes, and a new block gets a number no block ever had. So calls of one turn and
+the ops of one batch never shift each other, a `docnav://block/N` link leads to the block it
+was written for, and a number from any read means what was read. The block list keeps document
+order (`4, 57, 5`), a range `4-5` reads what stands between the two now, an edit's answer
+names the new blocks by their numbers, and a call that names a block that is gone is refused.
+Whether the model has seen what the block holds now is another question (above).
+
+After a change a block is found first as the same ProseMirror node (Undo brings the node
+back, so a move undone has its numbers back), then by where its content went, then by its
+words, then as the one written anew after the same block. Tracked changes (`r1`, `r2`…) keep
+their ids too: accepting one renames no other, and one that is gone or was edited since is
+refused by its id. Track Changes marks only the blocks a `moveBlocks` moves, and their numbers
+go with the inserted ones. A document nobody numbered counts from its top, so `docs apply` and
+its batches are as before (stable ids there: [agent-editors.md](agent-editors.md), Docs block
+ids). A `section` keeps its number by its last block, so a break added before it does not shift
+it; one whose break is gone is refused. Table rows and columns have no names: a call after one
+that adds a row counts the table as it then is. `replace_blocks` refuses a range when other blocks
+stand between its two now, or one it names stands elsewhere.
+
+Matches are counted by one function (`liveMatches`) for `find_text`, `setLink` and
+`add_comment`: in the text without tracked deletions, also across formatting.
+
+- `while the user types, adds, joins and moves blocks`
+- `when blocks are pasted at its start`
+- `when a move is undone and redone`
+- `and a deleted one has it again after Undo`
+- `and the ops of one batch and the calls of one turn never shift it`
+- `an index written as text is the number too, not a place`
+- `a moved paragraph without words keeps its number`
+- `a range whose blocks were moved apart is not replaced`
+- `a section keeps its number when a section break is added before it`
+- `the answer of setCoverPage gives the numbers its blocks have`
+- `a tracked move marks only the moved block, and its number goes with it`
+- `a tracked change keeps its id while others are accepted, a changed one is refused`
+- `find_text, setLink and add_comment count the same matches, without tracked deletions`
+- `random steps of a person and an agent, run %i`
+- `a cited block is found after the user added one before it, a deleted one leaves the view`
 
 Step summaries (the dock shows them as given) are in the interface language and never
 show block indexes: they count paragraphs and name the heading the range sits under
@@ -554,13 +597,11 @@ belongs to the shared panel. The factory supplies this behavior but is not mount
 
 From the MCP test pass of 2026-10-28 (Docs and document conversions):
 
-- A tracked whole-block deletion is a block deletion: the Track Changes recorder never
-  compares a deleted (or moved) block with the block that slid into its place, so no
-  formatting change is recorded instead. A whole inserted or deleted paragraph is saved
+- A tracked deletion of a whole paragraph or block is recorded as that, never as a formatting
+  change of the one that slid into its place (docs-word-fidelity.md, 10, Recording). A whole inserted or deleted paragraph is saved
   as Word writes it (each run in `w:ins` / `w:del`, deleted text as `w:delText`, the
   paragraph mark marked in `w:pPr/w:rPr`), never as a `w:del` around a `w:p`, which Word
-  reports as damaged and LibreOffice drops. The parser reads that form back as one block
-  revision. A whole inserted or deleted table carries the mark on every row
+  reports as damaged and LibreOffice drops. It reads back on the runs and the mark. A whole inserted or deleted table carries the mark on every row
   (`w:trPr/w:ins`, `w:del`) and on its paragraphs and runs, which is Word's form; a wrapper
   around `w:tbl` is only read, from older files. A table all of whose rows one author
   inserted (or deleted) reads back as one block revision. Another reviewer's marks inside
@@ -591,6 +632,9 @@ From the MCP test pass of 2026-10-28 (Docs and document conversions):
   Without tracking, `replace_blocks` refuses a range whose marks the new blocks do not
   carry, each tracked change counted; the refusal names the blocks, what they
   hold, and what to do instead (`findReplace` on the block, or remove the marks first).
+  `replace_selection` refuses in the same words; a comment that also covers words beside the
+  selection, or the first of the replaced ones, stays:
+  `replace_selection refuses to drop a note, a comment or a tracked change inside the selection, and names them`.
   With tracking the old blocks stay, struck through, with all they hold, and text another
   author deleted stays their deletion: `docs read names what a block holds`,
   `replaceBlocks refuses to drop a note, a comment or a tracked change, and names them`,

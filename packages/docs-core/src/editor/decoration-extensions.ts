@@ -29,7 +29,6 @@ export {
   EaHintQuotesExtension,
   ParaBorderMergeExtension,
   SdtExtension,
-  MoveRevisionExtension,
   ParaMarkDelExtension,
   PPrChangeExtension,
 } from './decoration-extensions/paragraph-marks'

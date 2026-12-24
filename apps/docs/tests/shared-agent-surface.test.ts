@@ -153,7 +153,7 @@ describe('Docs shared agent surface', () => {
     value(await f.replace(0, 'AI first.'))
     // the run's own edits never count as a change by the user
     value(await f.replace(1, 'AI second.'))
-    // the user inserts a paragraph at the top: block 1 is now another paragraph
+    // the user inserts a paragraph at the top: it gets a number of its own
     f.editor.commands.insertContentAt(0, paragraph('Typed by the user.'))
     const over = (index: number, html: string, turn: number) =>
       f.call(
@@ -164,11 +164,11 @@ describe('Docs shared agent surface', () => {
       )
     const refused = await over(1, '<p>Overwrites the wrong block.</p>', 3)
     expect(refused).toMatchObject({ ok: false, code: 'stale' })
-    expect(!refused.ok && refused.message).toContain('+ block 0: <p>Typed by the user.</p>')
+    expect(!refused.ok && refused.message).toContain('+ block 3: <p>Typed by the user.</p>')
     expect(f.text(1)).toBe('AI first.')
     // written before the refusal was read: it knows no more than the first
     expect(await over(1, '<p>Overwrites it too.</p>', 3)).toMatchObject({ code: 'stale' })
-    value(await over(2, '<p>AI second, again.</p>', 4))
+    value(await over(1, '<p>AI second, again.</p>', 4))
     expect(f.text(0)).toBe('Typed by the user.')
     expect(f.text(2)).toBe('AI second, again.')
   })
@@ -966,10 +966,10 @@ describe('library pictures and SVG assets (agent-editors.md)', () => {
     const f = fixture()
     await f.begin()
     value(await f.call('insert_picture', { name: 'lake.png', afterBlockIndex: 0, altText: 'A' }))
-    value(await f.call('insert_picture', { name: 'lake.png', afterBlockIndex: 1, altText: 'B' }))
+    value(await f.call('insert_picture', { name: 'lake.png', afterBlockIndex: 3, altText: 'B' }))
     let release!: () => void
     library.gate = new Promise((done) => (release = done))
-    const pending = f.call('replace_picture', { blockIndex: 1, name: 'lake.png' })
+    const pending = f.call('replace_picture', { blockIndex: 3, name: 'lake.png' })
     await Promise.resolve()
     // B moves before A
     const { doc } = f.editor.state

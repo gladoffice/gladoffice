@@ -5,6 +5,7 @@ import type { Node as PmNode } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
 import type { NoteInfo, NoteRun } from '@gladoffice/docx-engine'
 import { posAfterText } from './after-text'
+import { blockNumber } from './block-numbers'
 
 export type NoteKind = 'footnote' | 'endnote'
 
@@ -153,7 +154,9 @@ export function noteInsertPos(
     if (i === blockIndex) start = offset
   })
   if (block.type.name === 'docProtected') {
-    return { error: `block ${blockIndex} is protected content; a note mark cannot be placed in it` }
+    return {
+      error: `block ${blockNumber(doc, blockIndex)} is protected content; a note mark cannot be placed in it`,
+    }
   }
   if (afterText === undefined) {
     let end = start + block.nodeSize - 1
@@ -166,7 +169,7 @@ export function noteInsertPos(
     }
     return { pos: end }
   }
-  return posAfterText(block, start + 1, afterText, `block ${blockIndex}`)
+  return posAfterText(block, start + 1, afterText, `block ${blockNumber(doc, blockIndex)}`)
 }
 
 /** Rewrite every reference mark of `kind` in `tr` to its 1-based document-order number. */
@@ -254,9 +257,9 @@ export function buildNotesContext(
       const a = anchors.get(`${kind}:${note.id}`)
       const locked = a ? null : protectedBlockOf?.(kind, note.id)
       const where = a
-        ? `mark ${a.num} in block ${a.blockIndex}`
+        ? `mark ${a.num} in block ${blockNumber(doc, a.blockIndex)}`
         : locked !== null && locked !== undefined
-          ? `mark in protected block ${locked}, cannot be deleted here`
+          ? `mark in protected block ${blockNumber(doc, locked)}, cannot be deleted here`
           : 'no reference mark in the text'
       lines.push(`- id ${note.id} (${where}): ${clip(note.text.replace(/\s+/g, ' ').trim(), 300)}`)
     }

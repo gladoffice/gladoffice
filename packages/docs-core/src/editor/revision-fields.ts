@@ -1,10 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 // The fields tracked changes record and restore, and the snapshots of them
 // (revisions.ts re-exports what other modules import).
+import type { RevisionInfo } from '@gladoffice/docx-engine'
+import { escapeMarkup } from '@gladoffice/platform/escape'
 import type { Node as PmNode } from '@tiptap/pm/model'
+import type { Transaction } from '@tiptap/pm/state'
 
 /** transactions carrying this meta are never recorded as revisions */
 export const TRACK_IGNORE = 'trackIgnore'
+
+/** Undo, or an edit that records its own changes, and whatever a plugin appends to either */
+export const isIgnored = (tr: Transaction): boolean =>
+  [tr, tr.getMeta('appendedTransaction') as Transaction | undefined].some(
+    (from) => !!from?.getMeta(TRACK_IGNORE) || !!from?.getMeta('history$'),
+  )
 
 export interface RevisionRange {
   from: number
@@ -47,7 +56,15 @@ export const TEXT_STYLE_FIELDS = [
   'styleId',
 ] as const
 
+/** the font of Chinese, Japanese and Korean text, which `font` gives to a reader as well */
+export const EAST_ASIAN_FIELDS = ['eastAsiaFont', 'eaSlotEmpty'] as const
+
+/** text, or a line break, which has a run's format too */
+export const takesFormat = (node: PmNode): boolean => node.isText || node.type.name === 'hardBreak'
+
 export const PARAGRAPH_NODE_TYPES = new Set(['docParagraph', 'docHeading', 'docListItem'])
+export const isParagraph = (node: PmNode): boolean => PARAGRAPH_NODE_TYPES.has(node.type.name)
+
 export const PARAGRAPH_FORMAT_FIELDS = [
   'align',
   'lineSpacing',
@@ -59,13 +76,37 @@ export const PARAGRAPH_FORMAT_FIELDS = [
   'spaceBefore',
   'spaceAfter',
   'pageBreakBefore',
+  'keepNext',
+  'keepLines',
+  'widowControl',
+  'suppressLineNumbers',
+  'contextualSpacing',
   'shadingFill',
   'borders',
+  'borderLines',
   'tabStops',
   'dropCap',
   'bidi',
 ] as const
 export const PARAGRAPH_STRUCTURE_FIELDS = ['styleId', 'level', 'kind', 'numId', 'ilvl'] as const
+/** what stands at a paragraph's ends: a join keeps those of both */
+export const PARAGRAPH_ANCHORS = [
+  'bookmarks',
+  'hiddenBookmarks',
+  'commentStarts',
+  'commentEnds',
+] as const
+
+/** fields the editor holds as JSON text */
+const JSON_FIELDS = new Set<string>(['borderLines', 'tabStops', 'dropCap'])
+
+function parsed(json: string): unknown {
+  try {
+    return JSON.parse(json)
+  } catch {
+    return undefined
+  }
+}
 
 interface ParagraphSnapshot {
   type: string
@@ -77,9 +118,13 @@ interface ParagraphSnapshot {
   ilvl: unknown
 }
 
+/** as the file's own record gives them: what is not set is left out, lists are lists */
 export function paragraphSnapshot(node: PmNode): ParagraphSnapshot {
   const format: Record<string, unknown> = {}
-  for (const field of PARAGRAPH_FORMAT_FIELDS) format[field] = node.attrs[field] ?? null
+  for (const field of PARAGRAPH_FORMAT_FIELDS) {
+    const value = node.attrs[field]
+    if (value != null) format[field] = JSON_FIELDS.has(field) ? parsed(value) : value
+  }
   return {
     type: node.type.name,
     format,
@@ -98,6 +143,21 @@ export function paragraphPropertiesChanged(before: PmNode, after: PmNode): boole
   )
 }
 
+export function joinedAnchors(first: PmNode, last: PmNode): Record<string, string[] | null> {
+  return Object.fromEntries(
+    PARAGRAPH_ANCHORS.map((name) => {
+      const both = new Set<string>([...(first.attrs[name] ?? []), ...(last.attrs[name] ?? [])])
+      return [name, both.size ? [...both] : null]
+    }),
+  )
+}
+
+/** the marker of a tracked row, for its raw trPr */
+export const trackMarker = (
+  kind: 'ins' | 'del',
+  { author, date }: { author: string; date: string },
+): string => `<w:${kind} w:author="${escapeMarkup(author)}" w:date="${date}"/>`
+
 /** strip a tracked-change marker element from raw trPr/tcPr bytes; empty container → null */
 export function stripTrackMarker(
   raw: string | null,
@@ -112,27 +172,35 @@ export function stripTrackMarker(
   return out
 }
 
+/** the tracked insertion or deletion of the mark that ends the paragraph `node` */
+export function markRevision(
+  node: { attrs?: Record<string, unknown> | null },
+  kind: 'ins' | 'del',
+): RevisionInfo | null {
+  const raw = node.attrs?.[kind === 'ins' ? 'paraMarkIns' : 'paraMarkDel']
+  return raw ? (JSON.parse(String(raw)) as RevisionInfo) : null
+}
+
 /**
- * The paragraphs whose inserted mark (`paraMarkIns`) an accept takes in: those an accepted
- * insertion touches, or every one (Accept All). Original numbers them again (list-numbering.ts).
+ * The blocks of a copy or an export, whose deleted content is gone: a paragraph whose mark is
+ * deleted too goes on in the next one, whose properties stay (docs-word-fidelity.md, 10).
  */
-export function acceptedParagraphMarks(
-  doc: PmNode,
-  ranges: ReadonlyArray<{ from: number; to: number; kind: string }>,
-  mode: 'accept' | 'reject',
-  every: boolean,
-): number[] {
-  const out: number[] = []
-  if (mode !== 'accept') return out
-  const take = (node: PmNode, pos: number) => {
-    if (PARAGRAPH_NODE_TYPES.has(node.type.name) && node.attrs.paraMarkIns) out.push(pos)
+export function joinDeletedMarks<
+  T extends { attrs?: Record<string, unknown> | null; type?: unknown },
+>(blocks: readonly T[], isEmpty: (block: T) => boolean, join: (first: T, next: T) => T): T[] {
+  const nameOf = ({ type }: T) =>
+    typeof type === 'string' ? type : (type as { name: string }).name
+  const out: T[] = []
+  let open: T | null = null
+  for (const block of blocks) {
+    const paragraph = block.type != null && PARAGRAPH_NODE_TYPES.has(nameOf(block))
+    if (open && !paragraph && !isEmpty(open)) out.push(open)
+    const whole: T = open && paragraph ? join(open, block) : block
+    open = paragraph && block.attrs?.paraMarkDel ? whole : null
+    if (!open) out.push(whole)
   }
-  if (every) doc.descendants(take)
-  else
-    for (const r of ranges)
-      if (r.kind === 'ins' || r.kind === 'moveTo' || r.kind === 'blockIns')
-        doc.nodesBetween(r.from, r.to, take)
-  return [...new Set(out)]
+  if (open && !isEmpty(open)) out.push(open)
+  return out
 }
 
 export function formatSnapshot(node: PmNode): Record<string, unknown> {
@@ -143,7 +211,7 @@ export function formatSnapshot(node: PmNode): Record<string, unknown> {
     underline: node.marks.some((m) => m.type.name === 'underline'),
     strike: node.marks.some((m) => m.type.name === 'strike'),
   }
-  for (const field of TEXT_STYLE_FIELDS) {
+  for (const field of [...TEXT_STYLE_FIELDS, ...EAST_ASIAN_FIELDS]) {
     const value = textStyle?.attrs[field]
     if (value !== null && value !== undefined) snapshot[field] = value
   }

@@ -192,19 +192,19 @@ number is named anywhere:
   makes itself (`turn: 'app'`, the design review) shows the model nothing, and its answer names no
   change. A call that will be refused is not asked about (`assess` answers null).
 
-| Editor      | `now()`                                                             | Names the change by                                     |
-| ----------- | ------------------------------------------------------------------- | ------------------------------------------------------- |
-| Code & Text | the text                                                            | the changed lines (a diff)                              |
-| Artboard    | the document opened, the stamp of the last edit                     | page, element, field and its value                      |
-| Docs        | the body without layout-only updates, the document stores, the Info | block with its HTML; store or Info field and its value  |
-| Music       | the score                                                           | the changed text lines                                  |
-| Sheets      | the workbook, the last undo step, the Info                          | sheet, ranges, the kind of change, a range's first text |
-| PDF         | the file, the last history step, text typed in edit mode            | the step's name and the pages it wrote                  |
-| Audio       | tracks, labels and tags                                             | track, clip or label, field and its value               |
-| SVG         | the drawing                                                         | node, field and its value                               |
-| Image       | the picture, the last history step                                  | the step's name and layer                               |
-| 3D          | the scene, the last step                                            | the nodes' ids                                          |
-| Viewers     | never changes                                                       | nothing                                                 |
+| Editor      | `now()`                                                             | Names the change by                                                           |
+| ----------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Code & Text | the text                                                            | the changed lines (a diff)                                                    |
+| Artboard    | the document opened, the stamp of the last edit                     | page, element, field and its value                                            |
+| Docs        | the body without layout-only updates, the document stores, the Info | block by its lasting number, with its HTML; store or Info field and its value |
+| Music       | the score                                                           | the changed text lines                                                        |
+| Sheets      | the workbook, the last undo step, the Info                          | sheet, ranges, the kind of change, a range's first text                       |
+| PDF         | the file, the last history step, text typed in edit mode            | the step's name and the pages it wrote                                        |
+| Audio       | tracks, labels and tags                                             | track, clip or label, field and its value                                     |
+| SVG         | the drawing                                                         | node, field and its value                                                     |
+| Image       | the picture, the last history step                                  | the step's name and layer                                                     |
+| 3D          | the scene, the last step                                            | the nodes' ids                                                                |
+| Viewers     | never changes                                                       | nothing                                                                       |
 
 A sheet's page setup, theme and protection are not part of `now()`: they are no undo step there.
 Sheets, Image and 3D name the steps their history still holds (20 in Sheets).

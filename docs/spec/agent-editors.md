@@ -651,8 +651,8 @@ paragraph id (`w14:paraId`), and the docs ops take it as a target.
   `{ "id": ["1A2B3C4D", "…"] }`, 8 hex digits in either case, next to `blockIndexes`,
   `nodeType`, `headingLevel`, `containsText` and `scope`; conditions are ANDed as before.
   The ops catalogue is shared, so the CLI's `docs apply`, MCP `docs_apply` and the in-app
-  `apply_ops` all take it (the in-app block list stays by index: it is rebuilt for every
-  request). An id is looked up in the document as the ops before it left it, so it
+  `apply_ops` all take it (in the app a `blockIndex` stays with its block as well:
+  [docs-shared-agent.md](docs-shared-agent.md), Block numbers). An id is looked up in the document as the ops before it left it, so it
   survives an earlier op's added or removed blocks; an id no block has is refused
   (`target_not_found`, naming the id and `docs read`). Ids are read from the opened file
   (`OpContext.paraIdOf`, from the parsed blocks); a host without the file refuses an id

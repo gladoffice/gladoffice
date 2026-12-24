@@ -388,7 +388,7 @@ it('changedParts names what went and came, and lists moved or repeated parts who
     [],
     Array.from({ length: 300 }, (_, i) => i),
     long,
-    'block',
+    (at) => `block ${at}`,
   )
   expect(many).toMatch(/\+ block 299$/)
   expect(many.length).toBeLessThan(12_000)

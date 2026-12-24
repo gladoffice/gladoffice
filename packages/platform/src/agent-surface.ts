@@ -147,7 +147,7 @@ export function changedParts<T>(
   before: readonly T[],
   now: readonly T[],
   words: (part: T) => string,
-  noun = 'line',
+  name: (at: number, gone: boolean) => string = (at) => `line ${at}`,
 ): string {
   let head = 0
   while (head < before.length && head < now.length && before[head] === now[head]) head++
@@ -169,7 +169,7 @@ export function changedParts<T>(
     parts.flatMap((part, at) => {
       if (stays && other.has(part)) return []
       const said = size < MAX_WORDS ? `: ${words(part).slice(0, max)}` : ''
-      const line = `${sign} ${noun} ${at + head}${said}`
+      const line = `${sign} ${name(at + head, sign === '-')}${said}`
       size += line.length
       return [line]
     })

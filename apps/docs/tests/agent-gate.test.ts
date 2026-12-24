@@ -3,6 +3,7 @@ import { vi } from 'vitest'
 import { closeHistory } from '@tiptap/pm/history'
 import { addColumnAfter, addRowAfter } from '@tiptap/pm/tables'
 import { TextSelection } from '@tiptap/pm/state'
+import { blockNumber } from '@gladoffice/docs-core/ai/block-numbers'
 import { agentGateContract } from '../../../packages/platform/tests/agent-gate-contract'
 import { createDocsAgentSurface } from '../src/renderer/ai/agent-surface'
 import { currentDocGeneration } from '../src/renderer/file-actions'
@@ -56,6 +57,8 @@ agentGateContract('Docs', async () => {
     })
     return index
   }
+  /** a block's name for the AI, which no edit shifts (docs-shared-agent.md, Block numbers) */
+  const number = (index: number) => blockNumber(editor.state.doc, index)
   let n = 0
   return {
     surface,
@@ -69,17 +72,17 @@ agentGateContract('Docs', async () => {
       'an empty table row': () => {
         const table = at('docTable')
         addRowAfter(editor.state, dispatch)
-        return `+ block ${table}: <table`
+        return `+ block ${number(table)}: <table`
       },
       'an empty table column': () => {
         const table = at('docTable')
         addColumnAfter(editor.state, dispatch)
-        return `+ block ${table}: <table`
+        return `+ block ${number(table)}: <table`
       },
       'an empty paragraph': () => {
         const { doc, tr, schema } = editor.state
         dispatch(tr.insert(doc.content.size, schema.nodes.docParagraph!.create()))
-        return `+ block ${doc.childCount}: `
+        return `+ block ${number(doc.childCount)}: `
       },
       'a page break': () => {
         const { doc, tr } = editor.state
@@ -88,12 +91,13 @@ agentGateContract('Docs', async () => {
           pageBreakBefore: !doc.child(0).attrs.pageBreakBefore,
         }
         dispatch(tr.setNodeMarkup(0, undefined, attrs))
-        return '+ block 0: '
+        return `+ block ${number(0)}: `
       },
       'a paragraph taken out': () => {
         const { doc, tr } = editor.state
+        const last = number(doc.childCount - 1)
         dispatch(tr.delete(doc.content.size - doc.lastChild!.nodeSize, doc.content.size))
-        return `- block ${doc.childCount - 1}:`
+        return `- block ${last}:`
       },
       'the page colour': () => {
         stores.install({ ...stores.capture(), pageColor: ++n % 2 ? 'FFEE00' : '00EEFF' })

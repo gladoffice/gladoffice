@@ -22,6 +22,7 @@ import { canonicalDocOps } from './ops'
 import type { AiNotesAccess } from './note-ops'
 import type { HfRequest } from './hf-access'
 import type { ParaIdLookup } from './block-ids'
+import { atIndexes, isNumbered, sectionNumbers } from './block-numbers'
 import { DraftLanding, type AiDocWriter, type DocWriteResult } from './doc-writer'
 import {
   insertBlocksAfter,
@@ -47,8 +48,8 @@ export { sniffImageMime } from './tools/image-tools'
  */
 export interface AiHeaderFooterAccess {
   read(): AiHfState
-  /** every header and footer with its text (hf-access.ts hfTexts) */
-  texts?(): FindPlace[]
+  /** every header and footer with its text, its section named by `sections` (hf-access.ts hfTexts) */
+  texts?(sections?: readonly number[]): FindPlace[]
   /** returns an error message, or null on success (hf-access.ts setHf) */
   set(req: HfRequest): string | null
 }
@@ -210,6 +211,19 @@ export function executeTool(
         notes,
       ),
     )
+  if (call.name !== 'write_document')
+    try {
+      const { doc } = editor.state
+      call = { ...call, input: atIndexes(call.input, doc) }
+      if (pageSetup && isNumbered(doc) && Number.isInteger(call.input.section)) {
+        const numbers = sectionNumbers(doc, pageSetup.list())
+        const section = numbers.indexOf(Number(call.input.section))
+        if (section < 0) throw new Error(`section must be one of ${numbers.join(', ')}`)
+        call.input.section = section
+      }
+    } catch (error) {
+      return fail(call.name, (error as Error).message)
+    }
   const scope = frozen && frozen.doc === editor.state.doc ? frozen.scope : null
   // some edits have no revision form here (headers, notes, page setup…): the answer says so
   const tracked =
@@ -341,7 +355,7 @@ async function writeDocument(
     ? ' The stream ended early, so the content is INCOMPLETE (the user chose to keep it): the tail is missing. Say so and offer to finish the missing sections with write_document (afterBlockIndex at the end) or insert_content.'
     : ''
   return {
-    output: `Content written by the system (${nodes.length} block(s), ${result.html.length} chars). Block indexes have changed; use get_document_context if needed.${note}\nReply with one or two sentences describing what was written; do not paste the content.`,
+    output: `Content written by the system (${nodes.length} block(s), ${result.html.length} chars).${note}\nReply with one or two sentences describing what was written; do not paste the content.`,
     mutated: true,
     summary: result.truncated ? t('aiSumWriteDocumentPartial') : summary,
   }

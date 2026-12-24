@@ -57,6 +57,7 @@ import {
   runInsertToc,
 } from './ops/runners'
 import { frozenSelectionRange, summarize, receipt, changedBlocksLine, failure } from './ops/report'
+import { atIndexes, carryNumbers } from './block-numbers'
 import { idTargetError, withIdIndexes, type ParaIdLookup } from './block-ids'
 export { MIN_FONT_SIZE_PT, MAX_FONT_SIZE_PT } from './ops/validate'
 export type { TopBlock } from './ops/targets'
@@ -179,7 +180,7 @@ export interface OpResult {
   skippedDeleted?: number
   detail?: string
   /** for the model only (English): what an op without a target made, in place of the changed blocks */
-  report?: string
+  report?: string | (() => string)
 }
 
 export interface ExecuteOutcome {
@@ -644,7 +645,7 @@ export function deletedBlockCount(editor: Editor, given: unknown, paraIdOf?: Par
   for (const raw of ops) {
     if (!raw || typeof raw !== 'object' || (raw as Op).op !== 'deleteBlocks') continue
     try {
-      const op = withIdIndexes(raw as Op, editor.state.doc, paraIdOf)
+      const op = withIdIndexes(atIndexes(raw as Op, editor.state.doc), editor.state.doc, paraIdOf)
       for (const block of matchTarget(editor.state.doc, targetOf(op), { from, to }))
         if (!isTrackedDeleted(block.node)) deleted.add(block.index)
     } catch {
@@ -721,13 +722,16 @@ export function executeOps(editor: Editor, given: unknown, ctx: OpContext = {}):
       }
       const before = tr.doc
       const done = tr.steps.length
-      const resolved = withIdIndexes(op, tr.doc, ctx.paraIdOf)
+      const resolved = withIdIndexes(atIndexes(op, tr.doc), tr.doc, ctx.paraIdOf)
       const result = def.apply(resolved, { tr, schema, sel, ctx, editor })
+      carryNumbers(tr, done)
       results.push(result)
       if (tr.steps.length > done)
         edits.push({ name: `op #${ops.indexOf(op)} ${op.op}`, before, steps: tr.steps.slice(done) })
       if (result.report && ctx.source !== 'ui')
-        reports.push(`op #${ops.indexOf(op)} ${op.op}: ${result.report}`)
+        reports.push(
+          `op #${ops.indexOf(op)} ${op.op}: ${typeof result.report === 'string' ? result.report : result.report()}`,
+        )
       else if (op.target !== undefined && ctx.source !== 'ui') {
         const line = changedBlocksLine(before, tr.doc)
         if (line) reports.push(`op #${ops.indexOf(op)} ${op.op} changed blocks ${line}`)

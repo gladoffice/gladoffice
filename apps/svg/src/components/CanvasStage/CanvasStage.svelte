@@ -85,6 +85,11 @@
   // (docs/spec/svg-editor.md, Canvas focus).
   let pointerFocused = $state(false)
   let svg = $state<SVGSVGElement>()
+  /** the pointer that is down: a second finger starts nothing beside it */
+  let pressed: number | null = null
+  const release = (event: PointerEvent) => {
+    if (event.pointerId === pressed) pressed = null
+  }
   const interaction = new CanvasInteraction(
     editor,
     () => workspace,
@@ -264,7 +269,13 @@
     aria-label={t('canvas.viewport')}
     tabindex="0"
     data-file-drop
+    onpointerupcapture={release}
+    onpointercancelcapture={release}
     onpointerdowncapture={(event) => {
+      // a primary press always counts: the release of the one before may have been lost
+      if (pressed !== null && pressed !== event.pointerId && !event.isPrimary)
+        return event.stopPropagation()
+      pressed = event.pointerId
       // a press in the text editing box places its caret; the box keeps the focus
       if (event.target instanceof Element && event.target.closest('.canvas-text-box')) return
       pointerFocused = true

@@ -5,6 +5,7 @@ import type { Node as PmDocNode } from '@tiptap/pm/model'
 import type { FindPlace, Op, OpResult, RunEnv } from './ops'
 import type { MoreOpRun } from './more-op-catalog'
 import { t } from '../i18n/locale'
+import { blockNumber } from './block-numbers'
 import { isTrackedDeleted } from './doc-utils'
 import {
   compileFind,
@@ -102,8 +103,8 @@ function runFindReplace(op: Op, env: RunEnv): OpResult {
       (from >= scoped.from && to <= scoped.to))
   for (const b of blocks) {
     if (b.node.type.name === 'docProtected') {
-      if (!op.target)
-        places.push({ name: `block ${b.index}`, text: String(b.node.attrs.previewText ?? '') })
+      const name = `block ${blockNumber(tr.doc, b.index)}`
+      if (!op.target) places.push({ name, text: String(b.node.attrs.previewText ?? '') })
       if (blockText(b.node).includes(find)) skippedProtected++
       continue
     }

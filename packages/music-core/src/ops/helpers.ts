@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Shared helpers of the music ops (../ops.ts): finding targets, voice lists, durations, chords, paste.
 import { didYouMean, OpError } from '@gladoffice/platform/op-catalog'
-import { barMisfit, MAX_BARS, MAX_TEMPO_AT } from '../file'
+import { barMisfit, lonePairs, MAX_BARS, MAX_TEMPO_AT } from '../file'
 import {
   TICKS_PER_WHOLE,
   VOICE_NUMBERS,
@@ -492,8 +492,9 @@ const beatCount = (ticks: number, timeSig: BarContext['timeSig']) => {
  * and lose chords past their beats (docs/spec/music.md, Bar integrity). A mid-bar tempo
  * the new length leaves at or past the bar's end refuses the op: moving it would change
  * where the music speeds up or slows down, and the file cannot hold it (format-ops.md).
- * Then every bar is checked as the reader checks it (`barMisfit`): an op never leaves a
- * score that does not open again.
+ * A two-note tremolo that lost its second note goes on as a one-note tremolo. Then every bar
+ * is checked as the reader checks it (`barMisfit`): an op never leaves a score that does not
+ * open again.
  */
 export function refillChanged(doc: MusicDoc, before: Map<Bar, BarContext>): void {
   for (const section of doc.sections)
@@ -503,6 +504,10 @@ export function refillChanged(doc: MusicDoc, before: Map<Bar, BarContext>): void
       const where = `${section.name} bar ${b + 1}`
       if (old && (old.ticks !== context.ticks || old.timeSig[0] !== context.timeSig[0]))
         refill(where, bar, context)
+      for (const event of Object.values(bar.notes).flatMap(lonePairs)) {
+        const { pair: _pair, ...single } = event.trem!
+        event.trem = single
+      }
       if ((bar.tempoAt?.length ?? 0) > MAX_TEMPO_AT)
         throw new OpError(
           `${where}: a bar keeps at most ${MAX_TEMPO_AT} tempo changes`,

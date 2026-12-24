@@ -26,6 +26,7 @@ import {
   parseKey,
   pitchName,
 } from '../theory'
+import { lonePairs } from '../file'
 import type { MusicOp } from './schemas'
 import { rejected } from './catalog'
 import {
@@ -81,10 +82,7 @@ export function applyNoteOp(
         if (op.pitch === null) {
           if (event.grace)
             throw rejected('a grace note is not a rest; deleteNote removes it', op.op)
-          event.pitch = null
-          delete event.tie
-          // the note's kept MusicXML elements go with it (score-model.md, Kept MusicXML elements)
-          delete event.extra
+          toRest(event)
         } else {
           event.pitch = resolvePitch(op.pitch, op.op)
           checkMidi(event.pitch, op.op)
@@ -360,6 +358,8 @@ export function applyNoteOp(
         throw rejected('hairpinText needs a hairpin "cresc" or "dim" on the event', op.op)
       if (event.trem && (event.pitch === null || event.grace))
         throw rejected('a tremolo needs a note that takes time', op.op)
+      if (op.trem?.pair && lonePairs(list.events).includes(event))
+        throw rejected('a two-note tremolo needs a following note in its voice and bar', op.op)
       const set = (
         [
           'dyn',

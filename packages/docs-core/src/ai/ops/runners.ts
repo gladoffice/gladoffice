@@ -3,7 +3,7 @@
 import type { Node as PmDocNode } from '@tiptap/pm/model'
 import { generateTocFieldXml, type TocEntry } from '@gladoffice/docx-engine'
 import { isEastAsianFontName } from '../../font-list'
-import { isTrackedDeleted } from '../doc-utils'
+import { foldCase, isTrackedDeleted, liveMatches } from '../doc-utils'
 import { headingStyleIdFor } from '../heading-style'
 import { linkRangeAt, safeLinkHref } from '../../editor/link-actions'
 import { rewriteCase, type CaseMode } from '../../editor/case-transform'
@@ -410,14 +410,7 @@ export function textMatches(
       hay += '\u0000'.repeat(child.nodeSize)
     }
   })
-  // lower-case per character so offsets stay aligned (a few letters change length)
-  const fold = (text: string): string =>
-    matchCase
-      ? text
-      : Array.from(text, (ch) => {
-          const lower = ch.toLowerCase()
-          return lower.length === ch.length ? lower : ch
-        }).join('')
+  const fold = matchCase ? (text: string) => text : foldCase
   const source = fold(hay)
   const wanted = fold(needle)
   const out: Array<{ offset: number; marks: PmDocNode['marks']; struck: boolean }> = []
@@ -516,30 +509,22 @@ export function runSetLink(op: Op, env: RunEnv): OpResult {
           if (run && !found.some((r) => r.from === run.from)) found.push(run)
         })
       } else if (text !== null) {
-        const needle = matchCase ? text : text.toLowerCase()
-        p.node.forEach((child, offset) => {
-          if (!child.isText || !child.text) return
-          if (child.marks.some((m) => m.type.name === 'del')) return
-          const hay = matchCase ? child.text : child.text.toLowerCase()
-          for (
-            let at = hay.indexOf(needle);
-            at !== -1;
-            at = hay.indexOf(needle, at + needle.length)
-          ) {
-            const from = contentFrom + offset + at
-            if (inside(from, from + needle.length))
-              found.push({ from, to: from + needle.length, tooltip: null })
-          }
-        })
+        for (const hit of liveMatches(p.node, text, matchCase)) {
+          // one over an inline object is counted, never linked
+          if (hit.from < 0) found.push({ ...hit, tooltip: null })
+          else if (inside(contentFrom + hit.from, contentFrom + hit.to))
+            found.push({ from: contentFrom + hit.from, to: contentFrom + hit.to, tooltip: null })
+        }
       } else if (!scopedAll || scoped) {
         const from = Math.max(contentFrom, scoped?.from ?? contentFrom)
         const to = Math.min(contentFrom + p.node.content.size, scoped?.to ?? Infinity)
         if (from < to) found.push({ from, to, tooltip: null })
       }
-      const picked =
+      const picked = (
         op.occurrence === undefined
           ? found
           : found.slice(Number(op.occurrence) - 1, Number(op.occurrence))
+      ).filter((range) => range.from >= 0)
       if (picked.length) touched.add(b.index)
       ranges.push(...picked)
     }
@@ -642,17 +627,15 @@ export function runMoveBlocks(op: Op, env: RunEnv): OpResult {
       if (node.type.name === 'docProtected' || !wantsAiMark(ctx)) return node
       return node.type.create({ ...node.attrs, aiChanged: true }, node.content, node.marks)
     })
-  const rest = blocks.filter((b) => !movedSet.has(b.index))
-  let insertAt = 0
-  if (afterBlockIndex >= 0) {
-    insertAt = rest.findIndex((b) => b.index === afterBlockIndex) + 1
+  // only the moved blocks are touched, so Track Changes marks no other
+  const after = blocks[afterBlockIndex]
+  const done = tr.steps.length
+  tr.insert(after ? after.pos + after.node.nodeSize : 0, moved)
+  for (const { index, pos, node } of blocks) {
+    if (!movedSet.has(index)) continue
+    const from = tr.mapping.slice(done).map(pos, 1)
+    tr.delete(from, from + node.nodeSize)
   }
-  const children = [
-    ...rest.slice(0, insertAt).map((b) => b.node),
-    ...moved,
-    ...rest.slice(insertAt).map((b) => b.node),
-  ]
-  tr.replaceWith(0, tr.doc.content.size, children)
   return { op: 'moveBlocks', matched: moved.length, changed: moved.length, skippedProtected: 0 }
 }
 

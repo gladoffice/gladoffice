@@ -5,6 +5,7 @@ import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
 import { hostCapability } from '../../host'
 import type { AgentToolCall } from '../../shared/ipc'
 import { t } from '../../i18n/locale'
+import { blockNumber } from '../block-numbers'
 import { pictureBlock, resolveCrop } from '../picture-tools'
 import { cropImageDataUrl, loadImage, replacedPictureAttrs } from '../../editor/image-actions'
 import { setPictureAttrs } from '../../editor/run-picture'
@@ -227,7 +228,7 @@ async function insertPicture(
   if ('error' in pos) return fail(summary, pos.error)
   editor.chain().insertContentAt(pos.pos, built.node).run()
   return {
-    output: `Inserted the ${float ? 'floating ' : ''}picture (${built.widthPx}x${built.heightPx}px) after block ${at.after}.`,
+    output: `Inserted the ${float ? 'floating ' : ''}picture (${built.widthPx}x${built.heightPx}px) after block ${blockNumber(editor.state.doc, at.after)}.`,
     mutated: true,
     summary,
   }
@@ -265,7 +266,10 @@ async function cropPicture(
   if ('error' in resolved) return fail(summary, resolved.error)
   const source = target.attrs.imageDataUrl
   if (typeof source !== 'string' || !/^data:image\/(png|jpeg|gif);base64,/.test(source))
-    return fail(summary, `the image of block ${call.input.blockIndex} cannot be cropped here`)
+    return fail(
+      summary,
+      `the image of block ${blockNumber(editor.state.doc, Number(call.input.blockIndex))} cannot be cropped here`,
+    )
   let cropped: string
   try {
     cropped = cropImageDataUrl(await loadImage(source), resolved.crop, source)
@@ -292,7 +296,7 @@ function writePicture(
   const attrs = attrsOf(target.attrs)
   editor.view.dispatch(setPictureAttrs(editor.state.tr, target.pos, target.node, attrs))
   return {
-    output: `Updated the picture in block ${blockIndex} (now ${attrs.imageWidthPx}x${attrs.imageHeightPx}px).`,
+    output: `Updated the picture in block ${blockNumber(editor.state.doc, Number(blockIndex))} (now ${attrs.imageWidthPx}x${attrs.imageHeightPx}px).`,
     mutated: true,
     summary,
   }

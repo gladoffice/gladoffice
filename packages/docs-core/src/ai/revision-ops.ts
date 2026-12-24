@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
+import { changeIds } from './block-numbers'
 import {
   applyRevisions,
   collectRevisions,
@@ -20,7 +21,7 @@ export const REVISION_TYPES: readonly RevisionType[] = [
 ]
 
 export interface RevisionEntry {
-  /** positional id (r1 = first pending change in document order); renumbered after every edit */
+  /** r1 = the first pending change in document order; in the app a change keeps it (block-numbers.ts) */
   id: string
   type: RevisionType
   kind: RevisionRange['kind']
@@ -82,11 +83,13 @@ function diffPairs(
   fields: readonly string[],
 ): string[] {
   const out: string[] = []
-  const norm = (v: unknown) => (v === undefined || v === false ? null : v)
+  // the old value of a list is a list, the current one its JSON text
+  const norm = (v: unknown) =>
+    v === undefined || v === false ? null : typeof v === 'object' && v ? JSON.stringify(v) : v
   for (const f of fields) {
     const a = norm(old[f])
     const b = norm(cur[f])
-    if (JSON.stringify(a) !== JSON.stringify(b)) out.push(`${f}: ${show(a)} → ${show(b)}`)
+    if (a !== b) out.push(`${f}: ${show(a)} → ${show(b)}`)
   }
   return out
 }
@@ -127,9 +130,31 @@ function paragraphFormatChange(doc: PmNode, r: RevisionRange): string | undefine
   return pairs.length ? pairs.join('; ') : undefined
 }
 
+/** the text of a change, with ¶ for each paragraph mark it takes in */
+function textOf(doc: PmNode, r: RevisionRange): string {
+  let text = ''
+  doc.nodesBetween(r.from, r.to, (node, pos) => {
+    if (!node.isTextblock) return true
+    const end = pos + node.nodeSize - 1
+    const from = Math.max(r.from, pos + 1)
+    text += doc.textBetween(Math.min(from, end), Math.min(r.to, end), ' ', ' ')
+    text += doc.resolve(r.from).parent.isTextblock && r.to > end && from <= end ? '¶' : ' '
+    return false
+  })
+  return text.replace(/\s+/g, ' ').trim()
+}
+
 /** Every pending tracked change with a positional id and enough context to pick it. */
 export function listRevisionEntries(doc: PmNode): RevisionEntry[] {
-  return collectRevisions(doc).map((r, i) => {
+  const revisions = collectRevisions(doc)
+  const ids = changeIds(
+    doc,
+    revisions.map((r) => ({
+      ...r,
+      key: [r.kind, r.author, r.date, doc.textBetween(r.from, r.to, '\n', ' ')].join('|'),
+    })),
+  )
+  return revisions.map((r, i) => {
     const change =
       r.kind === 'rPrChange'
         ? runFormatChange(doc, r)
@@ -137,14 +162,14 @@ export function listRevisionEntries(doc: PmNode): RevisionEntry[] {
           ? paragraphFormatChange(doc, r)
           : undefined
     return {
-      id: `r${i + 1}`,
+      id: ids[i]!,
       type: TYPE_OF[r.kind],
       kind: r.kind,
       // moves and some importers leave no author; one spelling so `author: "unknown"` selects them
       author: r.author || 'unknown',
       ...(r.date ? { date: r.date } : {}),
       blockIndex: blockIndexOfPos(doc, r.from),
-      text: doc.textBetween(r.from, r.to, '\n', ' ').replace(/\s+/g, ' ').trim(),
+      text: textOf(doc, r),
       ...(change ? { change } : {}),
       from: r.from,
       to: r.to,
@@ -230,7 +255,7 @@ export function selectRevisions(
     const unknown = sel.ids.filter((id) => !known.has(id))
     if (unknown.length)
       return {
-        error: `unknown revision id(s) ${unknown.join(', ')}; valid ids are r1–r${all.length} (call read_revisions after every edit, ids are positional)`,
+        error: `unknown revision id(s) ${unknown.join(', ')}; call read_revisions for the ids there are now`,
       }
   }
   const beforeMs = sel.before ? Date.parse(sel.before) : null
