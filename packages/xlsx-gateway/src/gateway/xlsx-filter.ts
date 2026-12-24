@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { keepFilterParts } from '../glad/filter-parts'
 import { placeSheetChild } from '../glad/sheet-children'
 
 /// Writes a declarative filter snapshot into worksheet XML: the
@@ -41,6 +42,8 @@ export interface SheetFilterState {
   } | null
   readonly hiddenRows: readonly number[]
   readonly visibilityRange: CellArea
+  /// The snapshot comes from a grid that shows only values and conditions.
+  readonly keepsFileParts?: boolean
 }
 
 const CUSTOM_OPERATORS = new Set([
@@ -61,7 +64,7 @@ export function applyFilterState(worksheetXml: string, state: SheetFilterState):
   if (existing) {
     xml =
       worksheetXml.slice(0, existing.index) +
-      element +
+      (state.keepsFileParts && element !== '' ? keepFilterParts(existing[0], element) : element) +
       worksheetXml.slice(existing.index + existing[0].length)
   } else if (element !== '') {
     xml = placeSheetChild(worksheetXml, 'autoFilter', element)

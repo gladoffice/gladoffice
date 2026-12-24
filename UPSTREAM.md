@@ -21,7 +21,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `2490e20db8`    | open          |
 | pptx-ops     | `2490e20db8`    | open          |
 | pptx-render  | `2490e20db8`    | open          |
-| xlsx-gateway | `6f20ab6380`    | 6007          |
+| xlsx-gateway | `6f20ab6380`    | 6012          |
 | xlsx-engine  | `6f20ab6380`    | 7133          |
 | docx-engine  | `2490e20db8`    | open          |
 
@@ -201,6 +201,8 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   (`src/gateway/xlsx-filter.ts`), the dimension and `src/gateway/xlsx-sparkline.ts`: a new element is
   placed by `src/glad/sheet-children.ts`, not before the first tag of a list found anywhere in the text;
   `src/gateway/xlsx-table-add.ts` asks it for the sheet's own filter. Test: `tests/sheet-children.test.ts`.
+- `src/gateway/xlsx-filter.ts`: a filter written from the editor keeps what the grid does not show
+  (`src/glad/filter-parts.ts`). Test: `apps/sheets/tests/filter-kept-criteria.test.ts`.
 - `src/gateway/xlsx-gateway.ts`, `src/gateway/xlsx-structure.ts`: a written header cell renames its
   table column and the formulas that name it (`src/glad/table-headers.ts`). Test:
   `tests/table-headers.test.ts`.

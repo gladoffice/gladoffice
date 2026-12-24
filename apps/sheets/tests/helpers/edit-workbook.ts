@@ -23,6 +23,10 @@ import { applyDefinedNames, applyWorkbookNotes } from '../../src/renderer/univer
 import { applyConditionalRules } from '../../src/renderer/univer-sync/conditional-format'
 import { applyDataValidations } from '../../src/renderer/univer-sync/data-validation'
 import { applySheetFilter } from '../../src/renderer/univer-sync/filters'
+import {
+  applyRowProperties,
+  recordHiddenFileRows,
+} from '../../src/renderer/univer-sync/row-properties'
 import { journalSuppression } from '../../src/renderer/univer-state'
 import {
   workbookSaveRequestSchema,
@@ -150,6 +154,8 @@ export async function editWorkbook(client: XlsxWorkerClient, bytes: Uint8Array, 
   state.editJournal.cells.clear()
   for (const applied of [state.appliedCfSheets, state.appliedDvSheets, state.appliedFilterSheets])
     applied.delete('data')
+  recordHiddenFileRows(state, 'data', read.rows, range)
+  applyRowProperties(f.runtime, worksheet, state, 'data', read.rows)
   await applyConditionalRules(worksheet, state, 'data', read.conditionalRules)
   applyDataValidations(f.runtime, state, 'data', read.dataValidations)
   applySheetFilter(f.runtime, worksheet, state, 'data', read.autoFilter, read.autoFilterColumns)

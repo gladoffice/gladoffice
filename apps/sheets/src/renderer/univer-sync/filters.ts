@@ -288,10 +288,14 @@ export function collectFilterStates(
           endColumn: Math.max(range.endColumn, origin.range.endColumn),
         }
       : range
+    // rows hidden by a criterion the grid does not show are hidden on the screen all the same
+    const hidden = new Set(filter.getFilteredOutRows())
+    for (let row = range.startRow + 1; row <= range.endRow; row += 1)
+      if (!worksheet.getSheet().getRowRawVisible(row)) hidden.add(row)
     filterStates.push({
       sheetId,
       filter: { range: toCellArea(range), columns },
-      hiddenRows: filter.getFilteredOutRows(),
+      hiddenRows: [...hidden],
       visibilityRange: toCellArea(visibilityRange),
     })
   }

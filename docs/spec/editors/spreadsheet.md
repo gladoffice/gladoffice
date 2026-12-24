@@ -2739,6 +2739,13 @@ saves its drawing and undoes`;
   `a thread and its replies follow the cell of its note`,
   `notes that only moved keep their fonts, their box and that they are shown`,
   `a removed note goes with its box and leaves the other one as it was`.
+- **Filters.** The grid shows a filter's values and conditions. What a file's filter says beside
+  them stays when another column's filter changes: date groups, top 10, dynamic, colour and icon
+  criteria, hidden buttons and the sort (`keepFilterParts`). A criterion set on such a column takes
+  its place, and a filter taken off goes with all of them. A row the screen shows hidden is hidden
+  in the saved file too. When such a criterion and shown values hide rows together, a change of the
+  values shows them all until Excel applies the filter again. A table's filter cannot be changed in
+  the editor. Acceptance: `filter-kept-criteria.test.ts`.
 - **What moves with rows and columns.** A conditional format, validation, note, filter or
   name of the file stays the file's until the user edits it: rows or columns inserted, deleted
   or dragged are no edit of it. The save moves the file's own (its formulas, Excel 2010 rules,
