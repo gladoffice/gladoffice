@@ -9,7 +9,6 @@ import { withTextPage } from './text';
 import { renderPage } from './render';
 import { createImageObject, createRectObject, generateContent, insertObject } from './objects';
 import { visibleBox } from './pages';
-import { findTextPlaces, type TextPlace } from './text-places';
 
 export const FPDF_ANNOT_REDACT = 28;
 
@@ -118,8 +117,6 @@ interface ApplyOptions {
   rasterizePages?: boolean;
   /** Exact source-validated selected phrases, avoiding character-quad term expansion. */
   sensitiveTerms?: readonly string[];
-  /** Told where the redacted text still stands outside the pages, when it does. */
-  onElsewhere?: (places: TextPlace[]) => void;
   /** Resolution for rasterised pages. */
   dpi?: number;
 }
@@ -280,6 +277,15 @@ function selectedSensitiveTerms(doc: PdfDocument, regions: Map<number, Rect[]>):
   return terms;
 }
 
+/** The text under the pending marks, to look for it elsewhere once they are applied. */
+export function redactedText(doc: PdfDocument): Set<string> {
+  const marks = listRedactions(doc).map(({ pageIndex }) => pageIndex);
+  return selectedSensitiveTerms(
+    doc,
+    new Map(marks.map((page) => [page, redactionRegions(doc, page).flat()])),
+  );
+}
+
 /** Remove the entire affected annotation/field, including linked popups and replies. */
 function removeSensitiveAnnotations(
   doc: PdfDocument,
@@ -436,8 +442,6 @@ export function applyRedactions(doc: PdfDocument, opts: ApplyOptions = {}): numb
   if (opts.rasterizePages) {
     for (const p of touched) rasterizePage(doc, p, opts.dpi ?? 200);
   }
-  const places = opts.onElsewhere ? findTextPlaces(doc, terms) : [];
-  if (places.length) opts.onElsewhere!(places);
   return touched.length;
 }
 

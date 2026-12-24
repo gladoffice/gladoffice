@@ -48,6 +48,7 @@ import { writePdfInfo, type PdfInfo } from '../engine/pdfium/info';
 import { PDF_INFO_OP, pdfInfoPatch } from '../app/ai/info-op';
 import { pdfHeadlessOps, pdfOpUsage, type PdfHeadlessOp } from './catalog';
 import { FIRST_PAGE_OPS, reopenSaved, runEditOp, runPageTool } from './edit-ops';
+import { findTextPlaces, placesNote } from '../engine/pdfium/text-places';
 import { REDACTION_EXECUTORS } from './redact';
 import { openPdfForExport } from './convert';
 import { Rejected, plural } from './rejected';
@@ -167,6 +168,7 @@ export interface PdfApplyState {
   doc: PdfDocument;
   /** whether any op changed the PDF */
   edited: boolean;
+  redacted: Set<string>;
   decorationPagesLeft: number;
   /** the file as it was read; null for a new PDF */
   input: Uint8Array | null;
@@ -511,6 +513,7 @@ async function applyOps(
   const state: State = {
     doc: await PdfDocument.open(bytes ?? (await createBlankDocument(0)), env.password),
     edited: false,
+    redacted: new Set(),
     decorationPagesLeft: MAX_PAGE_ARGUMENTS,
     input: bytes,
   };
@@ -583,6 +586,10 @@ async function applyOps(
       const op = String((ops[last] as { op?: unknown } | undefined)?.op ?? '(none)');
       return { ok: false, failure: failure(last, op, new Rejected(NO_PAGES)) };
     }
+    // only now: a later op of the batch may have taken the text out there too
+    const places = findTextPlaces(state.doc, state.redacted);
+    if (places.length)
+      out.warnings.push({ code: 'redacted_text_elsewhere', message: placesNote(places) });
     return {
       ok: true,
       bytes: state.edited ? saveDocument(state.doc) : null,

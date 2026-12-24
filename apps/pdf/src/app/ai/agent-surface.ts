@@ -70,7 +70,7 @@ import {
 import { PDF_OP_TOPICS, PDF_OPS } from './op-catalog';
 import { checkOpInput, pdfOpContext, type PdfOpDefinition } from './ops';
 import { PDF_RENDER, renderPdfPages } from './render-executor';
-import { withPlaces, type TextPlace } from '@/engine/pdfium/text-places';
+import { withPlaces } from '@/engine/pdfium/text-places';
 import { PDF_REDACTION_TOOLS } from './redaction-tools';
 import { listPages } from './read-lists';
 import { pageList, pdfToolSummary, redactionAreas, redactionTargets } from './summaries';
@@ -450,15 +450,10 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
       const operation = redact
         ? preparePdfRedaction(call.input, pageCount, selection)[0]!
         : preparePdfTextOperation(call.input, pageCount, selection);
-      const places: TextPlace[] = [];
-      const result = edit(
-        await (redact
-          ? executePdfRedaction([operation], guard, (found) => places.push(...found))
-          : executePdfTextOperation(operation, guard)),
-        redact
-          ? withPlaces('Redacted the captured PDF text.', places)
-          : 'Replaced the captured PDF text.',
-      );
+      const places = redact ? await executePdfRedaction([operation], guard) : null;
+      const result = redact
+        ? edit(!!places, withPlaces('Redacted the captured PDF text.', places))
+        : edit(await executePdfTextOperation(operation, guard), 'Replaced the captured PDF text.');
       if (committed) {
         // The run keeps working on its own result.
         selection.text = operation.replacement;
@@ -500,13 +495,9 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
         'Applied the PDF text replacement.',
       );
     if (call.name === 'pdf_redact_text') {
-      const places: TextPlace[] = [];
-      return edit(
-        await executePdfRedaction(preparePdfRedaction(call.input, pageCount), guard, (found) =>
-          places.push(...found),
-        ),
-        withPlaces('Redacted the PDF text.', places),
-      );
+      const targets = preparePdfRedaction(call.input, pageCount);
+      const places = await executePdfRedaction(targets, guard);
+      return edit(!!places, withPlaces('Redacted the PDF text.', places));
     }
     if (PDF_IMAGE_TOOLS.some((tool) => tool.name === call.name)) {
       const operation = preparePdfImageOperation(call.name, call.input, pageCount);

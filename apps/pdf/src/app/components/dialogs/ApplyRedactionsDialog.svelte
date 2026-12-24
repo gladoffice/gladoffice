@@ -7,7 +7,7 @@
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
   import { protectActions } from '@/app/protect/protectActions';
-  import { placesText, type TextPlace } from '@/engine/pdfium/text-places';
+  import { placesText } from '@/engine/pdfium/text-places';
   const PLACES = {
     bookmarks: 'panels.bookmarks',
     properties: 'dialogs.properties.title',
@@ -18,17 +18,14 @@
   const count = protectActions.redactionCount();
   let rasterize = $state(false);
   const submit = async () => {
-    let left: TextPlace[] = [];
-    const ok = await protectActions.applyRedactions(rasterize, {}, (found) => (left = found));
-    if (!ok) return;
+    const places = await protectActions.applyRedactions(rasterize);
+    if (!places) return;
     const message = t('dialogs.applyRedactions.done', { count });
-    if (left.length) {
-      // a property's name comes in English: the dialog of that name shows which one it is
-      const named = left.map(({ place, name }) =>
-        place === 'attachments' ? { place, name } : { place },
+    if (places.length) {
+      const left = placesText(places, (place) =>
+        typeof place === 'number' ? t('view.pageLabel', { page: place }) : t(PLACES[place]),
       );
-      const places = placesText(named, (place) => t(PLACES[place]));
-      showToast(`${message} ${t('dialogs.applyRedactions.elsewhere', { places })}`, 'info');
+      showToast(`${message} ${t('dialogs.applyRedactions.elsewhere', { places: left })}`, 'info');
     } else showToast(message, 'success');
     done();
   };

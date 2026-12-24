@@ -5,18 +5,11 @@
  * committed with runBytesOp as one history entry.
  */
 import { isSigned } from '@/app/document/saveDocument';
-import { runBytesOp } from '@/app/document/runDocumentOp';
 import { protectActions } from '@/app/protect/protectActions';
 import { documentStore } from '@/app/stores/documentStore';
-import { PdfDocument } from '@/engine/pdfium/document';
 import type { Rect } from '@/engine/pdfium/links';
-import {
-  applyRedactions,
-  markAreaRedaction,
-  OFF_PAGE_AREA,
-  onVisiblePage,
-} from '@/engine/pdfium/redact';
-import { withPlaces, type TextPlace } from '@/engine/pdfium/text-places';
+import { OFF_PAGE_AREA, onVisiblePage } from '@/engine/pdfium/redact';
+import { withPlaces } from '@/engine/pdfium/text-places';
 import { edited, pageIndex, validRect, type PdfOpDefinition } from './ops';
 import { PdfAgentFailure } from './page-executor';
 import {
@@ -47,26 +40,9 @@ export const PDF_REDACTION_OPS: readonly PdfOpDefinition[] = [
       const open = documentStore.getState().doc;
       if (open && areas.some((area) => !onVisiblePage(open, area.index, area.rect)))
         throw new PdfAgentFailure('invalid', OFF_PAGE_AREA);
-      const { password } = documentStore.getState();
-      const places: TextPlace[] = [];
+      const places = await protectActions.applyRedactions(false, context.guard, areas);
       return edited(
-        await runBytesOp(
-          'redactApply',
-          async (bytes) => {
-            // A private document: a failed redaction cannot half-redact the viewer.
-            const doc = await PdfDocument.open(bytes, password);
-            try {
-              context.guard.assertCurrent();
-              for (const area of areas) markAreaRedaction(doc, area.index, area.rect);
-              if (!applyRedactions(doc, { onElsewhere: (found) => places.push(...found) }))
-                throw new PdfAgentFailure('unsupported', 'The areas could not be redacted.');
-              return doc.save();
-            } finally {
-              doc.dispose();
-            }
-          },
-          context.guard,
-        ),
+        !!places,
         withPlaces(`Redacted ${areas.length} area${areas.length === 1 ? '' : 's'}.`, places),
       );
     },
@@ -79,13 +55,12 @@ export const PDF_REDACTION_OPS: readonly PdfOpDefinition[] = [
       refuseSigned();
       const count = protectActions.redactionCount();
       if (!count) throw new PdfAgentFailure('invalid', 'There are no pending redaction marks.');
-      const places: TextPlace[] = [];
+      const places = await protectActions.applyRedactions(
+        input.rasterizePages === true,
+        context.guard,
+      );
       return edited(
-        await protectActions.applyRedactions(
-          input.rasterizePages === true,
-          context.guard,
-          (found) => places.push(...found),
-        ),
+        !!places,
         withPlaces(`Applied ${count} redaction mark${count === 1 ? '' : 's'}.`, places),
       );
     },

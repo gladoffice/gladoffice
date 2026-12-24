@@ -10,8 +10,9 @@ import {
   listRedactions,
   markAreaRedaction,
   markTextRedaction,
+  redactedText,
 } from '@/engine/pdfium/redact';
-import type { TextPlace } from '@/engine/pdfium/text-places';
+import { findTextPlaces, type TextPlace } from '@/engine/pdfium/text-places';
 import {
   encryptDocument,
   isEncrypted,
@@ -124,19 +125,23 @@ export const protectActions = {
     }
   },
 
-  applyRedactions(
+  /** Applies the marks, after marking `areas`; returns where the text still stands, null when not done. */
+  async applyRedactions(
     rasterizePages: boolean,
     guard: DocumentOpGuard = {},
-    onElsewhere?: (places: TextPlace[]) => void,
-  ): Promise<boolean> {
+    areas: { index: number; rect: Rect }[] = [],
+  ): Promise<TextPlace[] | null> {
     const password = documentStore.getState().password;
-    return runBytesOp(
+    let text = new Set<string>();
+    const ok = await runBytesOp(
       'redactApply',
       async (bytes) => {
         // Work on a private document: a failed sanitisation cannot half-redact the viewer.
         const doc = await PdfDocument.open(bytes, password);
         try {
-          if (!applyRedactions(doc, { rasterizePages, onElsewhere })) return bytes;
+          for (const area of areas) markAreaRedaction(doc, area.index, area.rect);
+          text = redactedText(doc);
+          if (!applyRedactions(doc, { rasterizePages })) return bytes;
           return doc.save();
         } finally {
           doc.dispose();
@@ -144,6 +149,7 @@ export const protectActions = {
       },
       guard,
     );
+    return ok ? findTextPlaces(documentStore.getState().doc!, text) : null;
   },
 
   // --- signatures -------------------------------------------------------

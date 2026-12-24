@@ -562,9 +562,9 @@ extract over its own input given as --out`), and returns its actual path as `out
   marks (apply them first), as the app refuses pending marks. Every applied redaction, in the
   app and in a batch, leaves the usual black box over each region it removed (trial,
   2026-12-11; `applyRedactions`), so a reader sees that something was taken out; there is no
-  option to leave the space blank. Text a redaction took off the page that still stands in the
-  bookmarks, the properties or an attached file is named, never removed: in the tool's answer,
-  and in a batch as the warning `redacted_text_elsewhere` (editors/pdf.md, What redaction and
+  option to leave the space blank. Redacted text that still stands in the bookmarks, the
+  properties, an attached file or on a page is named by its place, never removed: in the
+  tool's answer, and in a batch as the warning `redacted_text_elsewhere` (editors/pdf.md, What redaction and
   Remove metadata take out). A phrase `pdf_redact_text` cannot find names itself and
   the page and says why: not in the page's text, in the value of a named form field (a filled
   value is not page text: flatten the form first, `pdf_fields_flatten`, or redact the field's

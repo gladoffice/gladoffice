@@ -291,18 +291,22 @@ it('remove metadata drops the XMP stream', async () => {
   expect(saved).not.toMatch(/\/Metadata\b/);
 });
 
-it('a redaction names the places outside the pages that still hold the text', async () => {
+it('a redaction names every place that still holds the text', async () => {
   const doc = await PdfDocument.open(taggedPdf());
-  writeMetadata(doc, { title: 'About Secret one', author: 'Jane', custom: { Case: 'Secret one' } });
+  writeMetadata(doc, { title: 'About SECRET One' });
   writeBookmarks(doc, [
     {
       title: 'Part',
       pageIndex: 0,
-      children: [{ title: 'Secret one', pageIndex: 0, children: [] }],
+      children: [{ title: 'Secret', pageIndex: 0, children: [] }],
     },
   ]);
-  addAttachment(doc, 'salary.txt', new TextEncoder().encode('Secret one earns 5000'));
-  addAttachment(doc, 'menu.txt', new TextEncoder().encode('Soup'));
+  addAttachment(doc, 'Secret one.txt', new TextEncoder().encode('Soup'));
+  createAnnotation(doc, 1, {
+    subtype: ANNOT.TEXT,
+    rect: { left: 10, bottom: 10, right: 30, top: 30 },
+    contents: 'see secret  one',
+  });
   const source = doc.save();
   doc.dispose();
   const env = { readFile: () => new Uint8Array() };
@@ -317,16 +321,49 @@ it('a redaction names the places outside the pages that still hold the text', as
     expect(result.warnings).toEqual([
       {
         code: 'redacted_text_elsewhere',
-        message: expect.stringContaining(
-          'still in: bookmarks; properties (title, Case); attachments (salary.txt)',
-        ),
+        message: expect.stringContaining('still in: bookmarks, properties, attachments, page 2 ('),
       },
     ]);
+    // the warning does not repeat what was redacted
+    expect(result.warnings[0]!.message).not.toContain('Secret one');
     // named, not removed
     const back = await PdfDocument.open(result.bytes!);
-    expect(readMetadata(back).title).toBe('About Secret one');
+    expect(readMetadata(back).title).toBe('About SECRET One');
     back.dispose();
   }
-  const other = await applyPdfOps(source, [{ ...find, page: 2, find: 'Keep two' }], env);
-  expect(other).toMatchObject({ ok: true, warnings: [] });
+  const cleared = [
+    { op: 'pdf_metadata_set', title: '' },
+    { op: 'pdf_bookmarks_set', items: [] },
+    { op: 'pdf_attachment_remove', name: 'Secret one.txt' },
+    { op: 'pdf_pages_delete', pages: [2] },
+  ];
+  expect(await applyPdfOps(source, [find, ...cleared], env)).toMatchObject({
+    ok: true,
+    warnings: [],
+  });
+});
+
+it('an attachment without a file does not stop a redaction', async () => {
+  const source = buildClassicPdf(
+    [
+      {
+        num: 1,
+        body: '<< /Type /Catalog /Pages 2 0 R /Names << /EmbeddedFiles << /Names [(a.txt) 7 0 R] >> >> >>',
+      },
+      { num: 2, body: '<< /Type /Pages /Kids [3 0 R] /Count 1 /MediaBox [0 0 300 300] >>' },
+      {
+        num: 3,
+        body: '<< /Type /Page /Parent 2 0 R /Contents 5 0 R /Resources << /Font << /F1 6 0 R >> >> >>',
+      },
+      { num: 5, body: streamBody('', 'BT /F1 12 Tf 50 150 Td (Alice Smith) Tj ET') },
+      { num: 6, body: FONT },
+      { num: 7, body: '<< /Type /Filespec /F (a.txt) /UF (a.txt) >>' },
+    ],
+    1,
+  );
+  const op = { op: 'pdf_redact_text', page: 1, find: 'Alice Smith' };
+  expect(await applyPdfOps(source, [op], { readFile: () => source })).toMatchObject({
+    ok: true,
+    warnings: [],
+  });
 });

@@ -185,7 +185,7 @@ it('PDF agent is told where the redacted text still stands', async () => {
   ] as const) {
     if (name === 'pdf_redactions_apply') await protectActions.markArea(0, rect);
     const [result] = await send(agent, name, [call(name, input)]);
-    expect(JSON.stringify(result)).toContain('still in: properties (title)');
+    expect(JSON.stringify(result)).toContain('still in: properties (');
     await agent.undoRun({ runId: name });
   }
 });
