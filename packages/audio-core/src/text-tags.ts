@@ -3,8 +3,8 @@
 // one name for every kind of file (docs/format/gladaudio.md, The project's other tags). With the
 // tag reader and writer.
 import { id3Frame } from './chapters'
-import { LIMITS, TAG_NAME } from './project-fields'
-import { ascii, commentItem, concat, infoItem, TAG_IDS, utf8 } from './tags'
+import { LIMITS, OWN_TAG, TAG_NAME } from './project-fields'
+import { ascii, commentItem, concat, infoItem, utf8 } from './tags'
 import { flacCarried, id3Value, readSoundTags } from './tags-file'
 
 export type TextTags = Record<string, string>
@@ -24,21 +24,18 @@ const NAMES: [name: string, id3: string, wav?: string][] = [
   ['ISRC', 'TSRC'],
   ['PUBLISHER', 'TPUB'],
 ]
-const TEXT_FRAME = /^T(?!XXX)[A-Z0-9]{3}$/
-const INFO_ITEM = /^I[A-Z0-9]{3}$/
-/** a field of `meta`, which is written from there */
-const isMeta = (name: string) => name === 'LANGUAGE' || TAG_IDS.vorbis.includes(name)
-/** comments that are no text, or that the sound itself says */
-const NO_TEXT = /^(?:METADATA_BLOCK_PICTURE|COVERART|WAVEFORMATEXTENSIBLE_CHANNEL_MASK)$/
+/**
+ * the tags of a project that go into a file made from it, beside `meta`: they say what the piece is.
+ * Any other may say who made it, where or with what, and nothing in the app shows it.
+ */
+const EXPORTED =
+  /^(?:ALBUMARTIST|TRACKNUMBER|TRACKTOTAL|DISCNUMBER|DISCTOTAL|GENRE|YEAR|COPYRIGHT|TLAN)$/i
 const BLOCKS: Record<number, string> = { 2: 'APPLICATION', 5: 'CUESHEET', 6: 'PICTURE' }
 
 /** the name and text of a tag as the reader kept it; undefined for one that is no text */
 function textOf(kind: string, id: string, item: Uint8Array): [string, string] | undefined {
   const named = (at: 1 | 2) => NAMES.find((n) => n[at] === id)?.[0] ?? id
-  if (kind === 'vorbis')
-    return NO_TEXT.test(id)
-      ? undefined
-      : [id, new TextDecoder().decode(item.subarray(5 + id.length))]
+  if (kind === 'vorbis') return [id, new TextDecoder().decode(item.subarray(5 + id.length))]
   if (kind === 'wav')
     return [named(2), new TextDecoder().decode(item.subarray(8)).replace(/\0[^]*$/, '')]
   if (!id.startsWith('T')) return undefined
@@ -61,7 +58,7 @@ export function projectTags(source: Uint8Array): { tags?: TextTags; left: string
   const nameOnly = ids.length - items.length
   for (const [i, id] of ids.entries()) {
     const [name, text] = (i >= nameOnly && textOf(kind, id, items[i - nameOnly]!)) || []
-    if (name === undefined || !TAG_NAME.test(name) || isMeta(name.toUpperCase())) {
+    if (name === undefined || !TAG_NAME.test(name) || OWN_TAG.test(name)) {
       left.push(id)
       continue
     }
@@ -74,23 +71,22 @@ export function projectTags(source: Uint8Array): { tags?: TextTags; left: string
   return { ...(tags.size ? { tags: Object.fromEntries(tags) } : {}), left: [...new Set(left)] }
 }
 
-/** a project's tags as the items of a sound file made from it, and the names it has no tag for */
+/** the tags of a project that go into a sound file made from it, and the names of the others */
 export function writtenTags(tags: TextTags, kind: string): { items: Uint8Array[]; left: string[] } {
   const items: Uint8Array[] = []
   const left: string[] = []
   for (const [name, text] of Object.entries(tags)) {
     const known = NAMES.find((n) => n[0] === name.toUpperCase())
-    if (isMeta(name.toUpperCase())) left.push(name)
-    else if (kind === 'flac' || kind === 'ogg') items.push(commentItem(name, text))
+    // an MP3's language code, which no other kind has a tag for
+    const id3 = known?.[1] ?? (name === 'TLAN' ? name : undefined)
+    if (!EXPORTED.test(name)) left.push(name)
     else if (kind === 'mp3') {
-      const id = known?.[1] ?? (TEXT_FRAME.test(name) ? name : 'TXXX')
-      const body = id === 'TXXX' ? `${name}\0${text}` : text
-      items.push(id3Frame(id, concat([Uint8Array.of(3), utf8(body)])))
-    } else {
-      const id = known ? known[2] : INFO_ITEM.test(name) ? name : undefined
-      if (kind === 'wav' && id) items.push(infoItem(id, text))
-      else left.push(name)
-    }
+      const body = id3 ? text : `${name}\0${text}`
+      items.push(id3Frame(id3 ?? 'TXXX', concat([Uint8Array.of(3), utf8(body)])))
+    } else if ((kind === 'flac' || kind === 'ogg') && name !== 'TLAN')
+      items.push(commentItem(name, text))
+    else if (kind === 'wav' && known?.[2]) items.push(infoItem(known[2], text))
+    else left.push(name)
   }
   return { items, left }
 }

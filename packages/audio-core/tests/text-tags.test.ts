@@ -6,7 +6,7 @@ import { encodeFlacFile } from '../src/flac'
 import { decodeProject, projectBytes, readProject, writeProject } from '../src/project'
 import { parseProjectJson } from '../src/project-json'
 import { writeSoundInfo } from '../src/sound-write'
-import { commentItem, concat, infoItem, utf8, withTags } from '../src/tags'
+import { commentItem, concat, infoItem, TAG_IDS, utf8, withTags } from '../src/tags'
 import { projectTags } from '../src/text-tags'
 import { writeWav } from '../src/wav'
 import { twoTracks } from './project-helpers'
@@ -51,15 +51,29 @@ describe("a project's other tags", () => {
     expect(JSON.parse(new TextDecoder().decode(json))).toMatchObject({ minor: 1, tags: TAGS })
   })
 
-  it('a FLAC, an MP3 and a WAV made from the project have them again, or name them', () => {
-    const made = (bytes: Uint8Array) => {
-      const { dropped, ...out } = writeSoundInfo(bytes, {}, { toSource: false, tags: TAGS })
+  it('a FLAC, an MP3 and a WAV made from the project have only those that say what the piece is, and name the others', () => {
+    const made = (bytes: Uint8Array, tags: Record<string, string> = TAGS) => {
+      const { dropped, ...out } = writeSoundInfo(bytes, {}, { toSource: false, tags })
       return [dropped, projectTags(out.bytes).tags]
     }
-    expect(made(flac)).toEqual([[], TAGS])
-    expect(made(mp3)).toEqual([[], TAGS])
-    const { TRACKNUMBER, GENRE } = TAGS
+    const { TRACKNUMBER, GENRE, ALBUMARTIST } = TAGS
+    const piece = { TRACKNUMBER, GENRE, ALBUMARTIST }
+    expect(made(flac)).toEqual([['TOFN', 'MOOD'], piece])
+    expect(made(mp3)).toEqual([['TOFN', 'MOOD'], piece])
     expect(made(wav)).toEqual([['ALBUMARTIST', 'TOFN', 'MOOD'], { TRACKNUMBER, GENRE }])
+    const more = { DISCNUMBER: '1', YEAR: '2026', COPYRIGHT: 'P', TLAN: 'deu' }
+    expect(made(mp3, more)).toEqual([[], more])
+    // a person, a place, a program, a private field
+    const others = {
+      COMMENT: 'x',
+      LOCATION: 'x',
+      ENCODEDBY: 'x',
+      TENC: 'x',
+      ISRC: 'x',
+      PRIVATE: 'x',
+    }
+    for (const file of [flac, mp3, wav])
+      expect(made(file, others)).toEqual([Object.keys(others), undefined])
     // a sound file's own tags are carried as they are, and a project's do not come beside them
     const own = writeSoundInfo(mp3, {}, { toSource: false, source, tags: { GENRE: 'Rock' } })
     expect(projectTags(own.bytes).tags).toEqual(TAGS)
@@ -101,5 +115,11 @@ describe("a project's other tags", () => {
     expect(() => parse({ GENRE: 3 })).toThrow('tags.GENRE')
     expect(() => parse({ 'A=B': 'x' })).toThrow('tags.A=B')
     expect(parse({ GENRE: 'Jazz', BPM: 3 }, 2)).toEqual({ GENRE: 'Jazz' })
+    // what `meta` or the labels say has no second name here, by the ids the tag reader takes
+    const ids = [...TAG_IDS.wav, ...TAG_IDS.vorbis, ...TAG_IDS.id3, 'LANGUAGE', 'TYER']
+    for (const id of [...ids.filter(Boolean), 'title', 'CHAPTER001', 'CHAPTER001NAME']) {
+      expect(() => parse({ [id]: 'x' }), id).toThrow(`tags.${id}: said by meta`)
+      expect(parse({ [id]: 'x', GENRE: 'Jazz' }, 2)).toEqual({ GENRE: 'Jazz' })
+    }
   })
 })
