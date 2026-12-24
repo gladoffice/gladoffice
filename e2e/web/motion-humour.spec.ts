@@ -240,12 +240,12 @@ test('humour effects play in an exported website, and not under reduced motion',
       expect(await most()).toBeLessThanOrEqual(12)
     }
     // the title has landed: at rest and shown
-    await site.waitForTimeout(600)
-    const rest = await site.evaluate(() => {
-      const cs = getComputedStyle([...document.querySelectorAll<HTMLElement>('[data-el-id]')][0]!)
-      return { opacity: cs.opacity, translate: cs.translate, filter: cs.filter }
-    })
-    expect(rest).toEqual({ opacity: '1', translate: 'none', filter: 'none' })
+    const rest = () =>
+      site.evaluate(() => {
+        const cs = getComputedStyle([...document.querySelectorAll<HTMLElement>('[data-el-id]')][0]!)
+        return { opacity: cs.opacity, translate: cs.translate, filter: cs.filter }
+      })
+    await expect.poll(rest).toEqual({ opacity: '1', translate: 'none', filter: 'none' })
     await context.close()
   }
 })

@@ -530,9 +530,10 @@ describe('the exported website', () => {
       reveal,
     })
     // the page is 2000 px tall in an 800 px window, scrolled to its end (1200)
-    const { window, started } = run(html, { width: 1000, height: 2000, scroll: 1200 })
-    await new Promise((done) => window.setTimeout(done, 50))
-    expect(started.some((a) => a.target.getAttribute('data-el-id') === 'low')).toBe(true)
+    const { started } = run(html, { width: 1000, height: 2000, scroll: 1200 })
+    await vi.waitFor(() =>
+      expect(started.some((a) => a.target.getAttribute('data-el-id') === 'low')).toBe(true),
+    )
   })
 
   it('everything in the first viewport plays on load, also below the reveal line', async () => {
@@ -552,10 +553,9 @@ describe('the exported website', () => {
       ],
     })
     // an 800 px window at the top of the page: 720 is past its 85 % line (680)
-    const { window, started } = run(html, { width: 1000, height: 3000, scroll: 0 })
-    await new Promise((done) => window.setTimeout(done, 50))
+    const { started } = run(html, { width: 1000, height: 3000, scroll: 0 })
     const played = (id: string) => started.some((a) => a.target.getAttribute('data-el-id') === id)
-    expect(played('fold')).toBe(true)
+    await vi.waitFor(() => expect(played('fold')).toBe(true))
     // below the viewport it waits for the scroll
     expect(played('under')).toBe(false)
   })
@@ -647,13 +647,14 @@ describe('the page scale of a website or app export (docs/spec/editors.md, Expor
       reveal,
     })
     // the CSS made the frame 1000 px wide: 1500 page px are 750 on screen, in the first viewport
-    const { window, started } = run(html, { width: 1000, height: 2000, scroll: 0 }, (w) => {
+    const { started } = run(html, { width: 1000, height: 2000, scroll: 0 }, (w) => {
       w.Element.prototype.getBoundingClientRect = function (this: HTMLElement) {
         return { top: 0, width: this.classList.contains('artboard-frame') ? 1000 : 0 } as DOMRect
       }
     })
-    await new Promise((done) => window.setTimeout(done, 50))
-    expect(started.some((a) => a.target.getAttribute('data-el-id') === 'low')).toBe(true)
+    await vi.waitFor(() =>
+      expect(started.some((a) => a.target.getAttribute('data-el-id') === 'low')).toBe(true),
+    )
   })
 })
 
