@@ -168,6 +168,39 @@ test('over 1 GB the oldest copies go, and their files open from disk', async ({
   await expect.poll(() => storedCopies(page)).toContain('old.txt')
 })
 
+test('a file over 8 MiB is stored in parts and opens whole after a restart', async ({ page }) => {
+  await page.goto('/')
+  const line = `${'0123456789'.repeat(10)}\n`
+  const text = `${line.repeat(90_000)}the last line`
+  await dropFile(page, 'long.txt', new TextEncoder().encode(text), 'text/plain')
+  await editor(page, 'code')
+  const stored = () =>
+    page.evaluate(
+      () =>
+        new Promise<number[]>((resolve, reject) => {
+          const open = indexedDB.open('gladoffice-browser-v1')
+          open.onerror = () => reject(open.error)
+          open.onsuccess = () => {
+            const range = IDBKeyRange.lowerBound([])
+            const all = open.result.transaction('files').objectStore('files').getAll(range)
+            all.onsuccess = () => {
+              open.result.close()
+              resolve(all.result.map((part: Uint8Array) => part.length))
+            }
+          }
+        }),
+    )
+  await expect.poll(stored).toEqual([8 * 1024 ** 2, text.length - 8 * 1024 ** 2])
+  await page.reload()
+  await page.getByRole('button', { name: 'GladOffice home' }).click()
+  await expect(page.locator('.recent-file-name')).toHaveText(['long.txt'])
+  await page.locator('.recent-file', { hasText: 'long.txt' }).click()
+  const code = await editor(page, 'code')
+  await code.locator('.cm-content').click()
+  await page.keyboard.press('ControlOrMeta+End')
+  await expect(code.locator('.cm-content')).toContainText('the last line')
+})
+
 test('a viewer tells the other windows which file it shows until its tab closes', async ({
   page,
   context,
