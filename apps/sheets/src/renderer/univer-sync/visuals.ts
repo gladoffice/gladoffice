@@ -30,6 +30,7 @@ import type {
 import { isVisualDragActive, isChartEditorOpen, setInstalledVisualFrames } from '../visual-state'
 import { loadedWorkbookVisuals, loadWorkbookVisuals } from '../visuals-loader'
 import type { UniverRuntime, LazyWorkbookState } from '../univer-state'
+import { lazyRangeEditable } from './lazy-window'
 import { readSheetRangeMapped } from './sidecar-read'
 
 /// Reads a single-row/column vector for chart data-range edits. In lazy mode
@@ -459,6 +460,17 @@ export function resolveRenderedSheetId(runtime: UniverRuntime): string | undefin
   return sheetId
 }
 
+/// Whether the lines under an object are loaded and those its anchor was written for: the file's
+/// as nobody changed them, or for a move or resize of this session the present ones.
+export const linesAreItsOwn =
+  (state: LazyWorkbookState, sheetId: string) =>
+  ({ id, anchor }: WorkbookVisualObject, startRow: number, endRow: number, at: number): boolean => {
+    const { structuralOps, filterDirty, visualEdits } = state.editJournal
+    const changed = structuralOps.get(sheetId)?.length || filterDirty.has(sheetId)
+    if (changed && visualEdits.get(id)?.anchor !== anchor) return false
+    return lazyRangeEditable(state, sheetId, { startRow, endRow, startColumn: at, endColumn: at })
+  }
+
 export function queueVisualInstall(
   runtime: UniverRuntime,
   lazyWorkbookRef: { current: LazyWorkbookState | null },
@@ -571,6 +583,7 @@ export function queueVisualInstall(
       shapeEditRef
         ? { onEdit: (visualId, changes) => shapeEditRef.current(visualId, changes) }
         : undefined,
+      linesAreItsOwn(state, sheetId),
     )
   }, 100)
 }
