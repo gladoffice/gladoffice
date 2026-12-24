@@ -24,17 +24,18 @@ test('a swatch click is one undo step', async ({ page }) => {
   // nothing selected: the toolbar shows the page's controls
   await page.keyboard.press('Escape')
   const well = frame.locator('[data-command="picker.color.Page background color"]')
-  const before = await well.innerHTML()
+  await expect(well).toHaveCSS('background-color', 'rgb(255, 255, 255)')
   await well.click()
   await frame.locator('.picker .swatch').last().click()
-  await expect.poll(() => well.innerHTML()).not.toBe(before)
+  await expect(well).toHaveCSS('background-color', 'rgb(255, 145, 77)')
   await page.keyboard.press('Escape')
+  await expect(frame.locator('.picker')).toHaveCount(0)
   await frame
     .locator(canvas)
     .first()
     .click({ position: { x: 5, y: 5 } })
   await page.keyboard.press('Control+z')
-  await expect.poll(() => well.innerHTML()).toBe(before)
+  await expect(well).toHaveCSS('background-color', 'rgb(255, 255, 255)')
   await expect(shapes).toHaveCount(1)
 })
 
