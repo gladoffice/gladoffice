@@ -1187,7 +1187,8 @@ dialog stay out of the shell and the catalogue index`.
 preview worker, within its gzip budget`.
 - Sheets opens without the English function-description catalogue or AI planning and
   execution surface. The catalogue loads on first formula editing or browsing Insert
-  Function, including editing an existing formula in the grid or formula bar. Loading
+  Function, including editing an existing formula in the grid or formula bar, and when a panel's
+  formula field (data validation, conditional formatting) gets a formula. Loading
   refreshes Univer's registered descriptions and the current autocomplete/help popup.
   Live language changes keep translated descriptions, with English fallback for
   languages without Univer packs.
@@ -1195,6 +1196,7 @@ preview worker, within its gzip budget`.
   editing and undo helpers stay available independently. Acceptance:
   `Sheets first open excludes the function catalogue and AI surface`,
   `formula descriptions load on demand and follow every UI language`,
+  `a formula in a rule's field loads the descriptions, a selected cell's does not`,
   `first formula editing loads autocomplete without another keystroke`,
   `first formula editing loads parameter help without another keystroke`,
   `an existing formula opens help from the formula bar after language changes`, and
