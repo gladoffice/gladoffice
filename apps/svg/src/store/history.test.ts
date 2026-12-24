@@ -6,6 +6,12 @@ import { forAll, SetNodePropsCommand } from './commands'
 import { AddNodeCommand, RemoveNodesCommand } from './structure-commands'
 import type { Command } from './commands'
 import { Editor } from './editor.svelte'
+import {
+  deleteSelection,
+  duplicateSelection,
+  groupSelection,
+  ungroupSelection,
+} from './editor-actions'
 
 let editor = new Editor()
 beforeEach(() => {
@@ -85,6 +91,7 @@ describe('document command history', () => {
   it('undo and redo leave no layer selected that is gone', () => {
     const { document, selection } = editor
     const kept = initial.rootIds[0]!
+    selection.select([kept])
     document.execute(AddNodeCommand(createRect({ id: 'new' })))
     selection.select([kept, 'new'])
     document.undo()
@@ -98,6 +105,29 @@ describe('document command history', () => {
     selection.select(['new'])
     document.redo()
     expect(selection.selectedIds).toEqual([])
+  })
+
+  it('undo of a step that added or removed layers selects what was selected before it', () => {
+    const { document, selection } = editor
+    for (const id of ['a', 'b']) document.execute(AddNodeCommand(createRect({ id })))
+    const undone = (step: () => void, ids: string[]) => {
+      selection.select(ids)
+      step()
+      expect(selection.selectedIds).not.toEqual(ids)
+      document.undo()
+      expect(selection.selectedIds).toEqual(ids)
+    }
+    undone(() => groupSelection(editor), ['a', 'b'])
+    undone(() => deleteSelection(editor), ['a', 'b'])
+    undone(() => duplicateSelection(editor), ['a'])
+    groupSelection(editor)
+    undone(() => ungroupSelection(editor), selection.selectedIds)
+    // a step that kept the layers leaves the selection as it is now
+    selection.select(['a'])
+    document.execute(SetNodePropsCommand(['a'], forAll({ opacity: 0.5 })))
+    selection.select(['b'])
+    document.undo()
+    expect(selection.selectedIds).toEqual(['b'])
   })
 
   it('updates multiple nodes through SetNodePropsCommand', () => {
