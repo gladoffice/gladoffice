@@ -517,7 +517,7 @@ nothing else. It compares the package as opened with the package as written:
   `commentsExtensible`. An anchor inside a tracked deletion is still an anchor; accepting the
   deletion takes it away.
 - **Relationships** their part names no more, in every part and not only the body: pictures, links,
-  charts, embedded files, inserted HTML (`w:altChunk`), headers and footers.
+  charts, 3D models, embedded files, inserted HTML (`w:altChunk`), headers and footers.
 - **Parts** nothing leads to any more, such as a header's picture or a chart's workbook. The data
   store (`customXml`) stays, as in Word.
 - **People** (`people.xml`) whose last comment or tracked change went.
