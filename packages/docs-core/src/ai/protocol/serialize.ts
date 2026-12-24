@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
-import type { Run, TableModel } from '@gladoffice/docx-engine'
+import { effectiveCellFill, type Run, type TableModel } from '@gladoffice/docx-engine'
 import { pmTableToModel, type PmMark, type PmNode } from '../../editor/convert'
 import { safeLinkHref } from '../../editor/link-actions'
 import { blockRangePositions, isTrackedDeleted } from '../doc-utils'
@@ -42,7 +42,8 @@ function inlineAtomToHtml(node: PmNode): string {
     const source = inlineMathLatex(node.attrs) ?? String(node.attrs?.text ?? '')
     return source ? `<formula>${escapeHtml(source)}</formula>` : ''
   }
-  if (node.type === 'docRuby') return escapeHtml(String(node.attrs?.base ?? ''))
+  if (node.type === 'docRuby' || node.type === 'docEqLayout')
+    return escapeHtml(String(node.attrs?.base ?? ''))
   if (!inlineImageMarkup) return ''
   if (node.type === 'docInlineImage') return inlineImageMarkup(node.attrs ?? {})
   if (node.type === 'docNoteRef') return noteRefHtml(String(node.attrs?.label))
@@ -182,7 +183,8 @@ function withoutDeletions(node: PmNode): PmNode {
 /** table block -> restricted <table> HTML so the model can read and rewrite it */
 function tableToHtml(table: TableModel): string {
   const headerRow =
-    table.rows.length > 1 && table.rows[0].every((c) => c.bold || c.fill !== undefined)
+    table.rows.length > 1 &&
+    table.rows[0].every((c) => c.bold || effectiveCellFill(c) !== undefined)
   const rows = table.rows.map((row, r) => {
     const tag = headerRow && r === 0 ? 'th' : 'td'
     const cells = row

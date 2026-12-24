@@ -511,7 +511,7 @@ describe('kept fields stay one field', () => {
     expect(out.xml).toMatch(/<w:del\b.*2.*<\/w:del>.*\/15\/2008.*fldCharType="end"/)
   })
 
-  it('text in the run of a field without a result is not written back', async () => {
+  it('text in the run of a field character is read and written before the field', async () => {
     const outcome = await editAndSave(
       table([
         `${run('Name ')}<w:r><w:t>OLD</w:t><w:fldChar w:fldCharType="begin"/></w:r>` +
@@ -520,8 +520,9 @@ describe('kept fields stay one field', () => {
       ]),
       typeAt('Name'),
     )
-    // the field's run is not copied back with its text; the field guard refuses instead
-    expect(outcome.refused).toBe('word/document.xml: MERGEFIELD Name')
+    const { xml } = saved(outcome)
+    expect(xml).toMatch(/>typed Name OLD<.*fldCharType="begin"/)
+    expect(xml.match(/OLD|MERGEFIELD Name/g)).toHaveLength(2)
   })
 
   it('a field whose result holds a tracked change is not written as plain text', async () => {

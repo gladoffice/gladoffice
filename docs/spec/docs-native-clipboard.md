@@ -44,7 +44,8 @@ latest copy; any other token, or none, leaves it empty as above
 DATE, a Zotero or EndNote citation…) comes back the same way: its instruction, code and
 other saved attributes are never read from pasted HTML, and a field copied within
 GladOffice is restored from its token, so a pasted citation is a second citation of the
-same source (docs-citation-fields.md).
+same source (docs-citation-fields.md). A field without a result, which is no text, comes back
+by a token too (`data-marker-clip`); without a token of the latest copy it leaves nothing.
 
 Acceptance:
 

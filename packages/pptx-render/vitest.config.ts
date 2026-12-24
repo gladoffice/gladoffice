@@ -17,10 +17,12 @@ export default defineConfig({
         here,
         '../pptx-engine/src/background-promote.ts',
       ),
-      '@gladoffice/pptx-engine': resolve(here, '../pptx-engine/src/index.ts'),
+      '@gladoffice/pptx-engine/chart-subkind': resolve(here, '../pptx-engine/src/chart-subkind.ts'),
+      '@gladoffice/pptx-engine': resolve(here, '../pptx-engine/src/glad/index.ts'),
     },
   },
   test: {
+    globalSetup: ['../../tools/vitest-temp.mjs'],
     include: ['tests/**/*.test.ts'],
   },
 })

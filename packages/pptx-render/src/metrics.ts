@@ -29,6 +29,13 @@ export interface RunStyle {
    *  its name looks CJK (PowerPoint picks the substitute per character script — prod_026's
    *  "ISO 45001" in a missing NanumSquare face sets in Calibri, not Malgun) */
   latinOnly?: boolean
+  /**
+   * Withheld from the model: the label is all a model ever sees in place of the
+   * run's words. Carried on the style so every token a run splits into inherits
+   * it — a run is broken into words and glyphs for layout, and the tokens are
+   * the only thing the render tree keeps afterwards.
+   */
+  redact?: string
 }
 
 export interface FontMetrics {
@@ -41,6 +48,16 @@ export interface FontMetrics {
   /** External leading (hhea lineGap, px): advances the next line but sits outside the
    *  line box (CoreText/PowerPoint single-spacing = lineHeight + externalLeading) */
   externalLeading?: number
+}
+
+/** One glyph's outline at 1000 units per em, y down, origin on the baseline. */
+export interface GlyphOutline {
+  /** SVG path data; empty for a glyph with no ink */
+  d: string
+  advance: number
+  /** ink extent above and below the baseline (bottom is negative for ink that ends above it) */
+  top: number
+  bottom: number
 }
 
 export interface FontMetricsProvider {
@@ -64,6 +81,12 @@ export interface FontMetricsProvider {
    * substitutions — PowerPoint has those fonts and kerns them. Unimplemented = never.
    */
   substituted?(style: RunStyle): boolean
+  /**
+   * Outline of one character in the style's family, or in a math face when that
+   * family lacks it; null when no font at hand has the glyph. Equations are
+   * typeset from these, so a provider without it leaves them as text.
+   */
+  glyphOutline?(char: string, style: RunStyle): GlyphOutline | null
 }
 
 // ── Grapheme clusters ───────────────────────────────────────────────

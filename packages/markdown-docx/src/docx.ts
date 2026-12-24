@@ -398,5 +398,5 @@ export async function exportDocxBytes(
 ): Promise<Uint8Array> {
   const parsed = await parseDocx(await buildBlankDocx())
   const mapping = await mapDocToSaveBlocks(doc, parsed, loadImage, drawDiagram)
-  return saveDocx(parsed, mapping.blocks, mapping.options)
+  return saveDocx(parsed, mapping.blocks, { ...mapping.options, paraIds: true })
 }

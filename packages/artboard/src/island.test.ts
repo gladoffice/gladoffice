@@ -30,6 +30,7 @@ const boot = vi.hoisted(() => ({
   warmGladWorker: vi.fn(),
   warmPptxImport: vi.fn(),
   loadPptx: vi.fn(),
+  loadPptxOpen: vi.fn(),
   loadTemplates: vi.fn(),
   mountEditor: vi.fn(),
 }))
@@ -37,6 +38,7 @@ vi.mock('./export/glad-worker', () => ({ warmGladWorker: boot.warmGladWorker }))
 vi.mock('./host/capabilities', async (original) => ({
   ...(await original<object>()),
   pptx: boot.loadPptx,
+  pptxOpen: boot.loadPptxOpen,
   templates: boot.loadTemplates,
 }))
 vi.mock('./mount', () => ({
@@ -92,7 +94,7 @@ it('AI failures in Generate semantic code are told in the UI language, never the
 
 it("mountEditor warms the file's worker while the editor boots", async () => {
   const twoMiB = 2 * 1024 * 1024
-  boot.loadPptx.mockResolvedValue({ warmPptxImport: boot.warmPptxImport })
+  boot.loadPptxOpen.mockResolvedValue({ warmPptxImport: boot.warmPptxImport })
   for (const [name, size, mimeType, warm] of [
     ['Deck.PPTM', 100, '', boot.warmPptxImport],
     ['Design.GLAD', 100, '', boot.warmGladWorker],
@@ -114,7 +116,8 @@ it("mountEditor warms the file's worker while the editor boots", async () => {
     finishBoot({ templateLibrary: {} })
     await opened
     expect(boot.mountEditor).toHaveBeenCalledOnce()
-    expect(boot.loadPptx).toHaveBeenCalledTimes(warm === boot.warmPptxImport ? 1 : 0)
+    expect(boot.loadPptxOpen).toHaveBeenCalledTimes(warm === boot.warmPptxImport ? 1 : 0)
+    expect(boot.loadPptx).not.toHaveBeenCalled()
     expect(boot.warmPptxImport).toHaveBeenCalledTimes(warm === boot.warmPptxImport ? 1 : 0)
     expect(boot.warmGladWorker).toHaveBeenCalledTimes(warm === boot.warmGladWorker ? 1 : 0)
     vi.clearAllMocks()

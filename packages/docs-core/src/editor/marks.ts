@@ -38,8 +38,9 @@ import {
   positionDecl,
   textEffectDecls,
 } from './text-effects'
-import { CITATION_FIELD_RE, symbolGlyph, symbolPuaChar } from '@gladoffice/docx-engine'
+import { PLUGIN_CITATION_FIELD_RE, symbolGlyph, symbolPuaChar } from '@gladoffice/docx-engine'
 import { symbolFontCovers } from '../font-check'
+import { KEPT_ATTR } from './convert/run-kept'
 import { copiedText, copySerializer, heldField, notePastedCopy, tagCopied } from './math-clipboard'
 
 /**
@@ -135,6 +136,7 @@ export const LinkMark = Mark.create({
       tooltip: { default: null as string | null },
       plain: { default: false },
       field: { default: false },
+      kept: KEPT_ATTR,
     }
   },
   parseHTML() {
@@ -205,8 +207,9 @@ export const InsMark = Mark.create({
       author: { default: '' },
       date: { default: null as string | null },
       id: { default: null as string | null },
-      /** one side of a tracked move: its range markers (RevisionInfo.move); not rendered */
-      move: { default: null as { rangeStart?: string; rangeEnd?: string } | null, rendered: false },
+      dateUtc: { default: null as string | null, rendered: false },
+      /** one side of a tracked move: the name both sides share (RevisionInfo.move) */
+      move: { default: null as string | null, rendered: false },
     }
   },
   parseHTML() {
@@ -234,8 +237,9 @@ export const DelMark = Mark.create({
       author: { default: '' },
       date: { default: null as string | null },
       id: { default: null as string | null },
-      /** one side of a tracked move: its range markers (RevisionInfo.move); not rendered */
-      move: { default: null as { rangeStart?: string; rangeEnd?: string } | null, rendered: false },
+      dateUtc: { default: null as string | null, rendered: false },
+      /** one side of a tracked move: the name both sides share (RevisionInfo.move) */
+      move: { default: null as string | null, rendered: false },
     }
   },
   parseHTML() {
@@ -287,7 +291,9 @@ export const RefFieldMark = Mark.create({
   name: 'refField',
   addAttributes() {
     // instr: the original instruction with its switches (null = plain REF name \h); dirty: Word recomputes on open
-    return { name: { default: '' }, instr: { default: null }, dirty: { default: false } }
+    const instr = { default: null }
+    const fieldId = { default: null, rendered: false }
+    return { name: { default: '' }, instr, dirty: { default: false }, fieldId, kept: KEPT_ATTR }
   },
   parseHTML() {
     return [{ tag: 'span[data-ref-field]' }]
@@ -435,7 +441,10 @@ export const RprChangeMark = Mark.create({
       author: { default: '' },
       date: { default: null as string | null },
       id: { default: null as string | null },
+      dateUtc: { default: null as string | null, rendered: false },
       old: { default: null as Record<string, unknown> | null, rendered: false },
+      /** the previous w:rPr as recorded */
+      oldRPr: { default: null as string | null, rendered: false },
     }
   },
   parseHTML() {
@@ -477,6 +486,7 @@ export const InstrFieldMark = Mark.create({
       fieldPart: { default: null, rendered: false },
       code: { default: null, parseHTML: (el: HTMLElement) => heldField(el)?.code ?? null },
       simple: { default: null, parseHTML: (el: HTMLElement) => heldField(el)?.simple ?? null },
+      kept: { ...KEPT_ATTR, parseHTML: (el: HTMLElement) => heldField(el)?.kept ?? null },
       /** a copy's token, only in the copied HTML; never read back */
       clip: { default: null as string | null },
     }
@@ -499,7 +509,7 @@ export const InstrFieldMark = Mark.create({
   },
   renderHTML({ mark }) {
     const instruction = String(mark.attrs.instr)
-    const zoteroClass = CITATION_FIELD_RE.test(instruction) ? ' zotero-ref-field' : ''
+    const zoteroClass = PLUGIN_CITATION_FIELD_RE.test(instruction) ? ' zotero-ref-field' : ''
     return [
       'span',
       {

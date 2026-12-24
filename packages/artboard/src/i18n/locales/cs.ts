@@ -293,8 +293,8 @@ export default {
   'Editable slides (.pptx)': 'Upravitelné snímky (.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
     'Počet animačních efektů, které PowerPoint nahradí jinými nebo vynechá: {count}',
-  'Changed charts saved without their Excel data: {count}':
-    'Upravené grafy uložené bez dat z Excelu: {count}',
+  'Changed charts keep only their values in Excel, without formulas or other sheets: {count}':
+    'Změněné grafy si v Excelu ponechají jen hodnoty, bez vzorců a dalších listů: {count}',
   'Pictures without alt text: {list}': 'Obrázky bez alternativního textu: {list}',
   'Picture|missing alt text': 'Obrázek',
   '{count} more|missing alt text': 'a ještě {count}',
