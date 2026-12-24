@@ -4,12 +4,16 @@ import {
   addElement,
   createBlankPptx,
   groupElements,
+  elementDurableId,
   type GroupElement,
   openPptx,
   type OpenedPptx,
+  savePptx,
   setSlideNotes,
+  solidPng,
 } from '@gladoffice/pptx-engine'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { OP_DOCS, opGuide } from '../../src/op-docs'
 import { type Op, runTxn } from '../../src/ops'
 
 let opened: OpenedPptx
@@ -122,6 +126,15 @@ describe('our additions to the ops', () => {
     expect(venn(['A', 'B', 'C', 'D', 'E'])[0]!.error).toMatch(/venn.*2-4/)
   })
 
+  it('refuses setRedaction, which would leave the picture in the file, and offers it nowhere', () => {
+    run({ ...chart, kind: 'bar' })
+    const el = opened.deck.slides[0]!.elements.at(-1)!.id
+    const r = run({ op: 'setRedaction', target: { slide: 0, el }, label: 'logo' })
+    expect(r.failures![0]!.error).toMatch(/stays in the file/)
+    expect(OP_DOCS.setRedaction!.aiCallable).toBe(false)
+    expect(opGuide('element')).not.toMatch(/withh/i)
+  })
+
   it("a transition's duration becomes PowerPoint's speed", () => {
     run({ op: 'setTransition', target, kind: 'fade', duration: 700 })
     expect(opened.deck.slides[0]!.bodySuffix).toMatch(/<p:transition[^>]*\sspd="med"/)
@@ -142,6 +155,40 @@ describe('our additions to the ops', () => {
     const { records, failures } = run(only)
     expect(failures ?? []).toEqual([])
     expect(records![0]!.remaining).toHaveLength(2)
+  })
+
+  it('replaceFont holds when a later op edits the slide', async () => {
+    addElement(opened.deck.slides[0]!, {
+      kind: 'textbox',
+      offset,
+      paragraphs: [{ runs: [{ text: 'Hello', fontFamily: 'Georgia' }] }],
+    })
+    const el = elementDurableId(opened.deck.slides[0]!.elements.at(-1)!)!
+    const { failures } = run(
+      { op: 'replaceFont', from: 'Georgia', to: 'Arial' },
+      { op: 'setElementName', target: { slide: 0, el }, name: 'Greeting' },
+    )
+    expect(failures ?? []).toEqual([])
+    const saved = await openPptx(await savePptx(opened))
+    const xml = saved.archive.readText(saved.deck.slides[0]!.path)!
+    expect(xml).toContain('name="Greeting"')
+    expect(xml).toContain('typeface="Arial"')
+    expect(xml).not.toContain('Georgia')
+  })
+
+  it('setOleObjectData refuses bytes that are no Office file, and names every slide it changes', () => {
+    const b64 = (...bytes: number[]) => Buffer.from(bytes).toString('base64')
+    const bytes = b64(0x50, 0x4b, 3, 4, 1)
+    const icon = Buffer.from(solidPng(4, 2, [1, 2, 3])).toString('base64')
+    run({ op: 'addOleObject', target, bytes, ext: 'docx', icon, offset })
+    const el = elementDurableId(opened.deck.slides[0]!.elements.at(-1)!)!
+    const set = { op: 'setOleObjectData', target: { slide: 0, el } }
+    expect(run({ ...set, bytes: b64(1, 2, 3) }).failures![0]!.error).toMatch(/not an Office file/)
+    const alone = run({ ...set, bytes: b64(0x50, 0x4b, 3, 4, 2) })
+    expect(alone.records![0]!.warning).toBeUndefined()
+    run({ op: 'duplicateSlide', target })
+    const shared = run({ ...set, bytes: b64(0x50, 0x4b, 3, 4, 3) })
+    expect(shared.records![0]!.warning).toMatch(/^slides 0, 1 hold/)
   })
 
   it('the same header and footer settings again are refused', () => {

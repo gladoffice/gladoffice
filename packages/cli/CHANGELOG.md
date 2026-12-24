@@ -50,6 +50,7 @@
 
 ### Added
 
+- `slides apply` (MCP `slides_apply`) on a real SmartArt diagram: `convertToSmartArt` makes one of a text box, `editSmartArtNode` adds, moves, renames and deletes its items, `setSmartArtLayout`, `setSmartArtDirection`, `setSmartArtBranch`, `setSmartArtColors` and `setSmartArtStyle` change it, `resetSmartArt` takes its formatting off and `convertSmartArt` turns it into shapes or text; `addSmartArt` with `real: true` writes one. Also `rerouteConnectors`, `mergeShapes`, `setAction`, `setTableCellTextDirection` and `setTableCellMargins`.
 - `--password` for an encrypted file in `merge`, `inspect` and `clean`, and MCP `password` in `merge`, `inspect`, `clean` and `export`; what `merge` and `clean` write is encrypted under the same password. A workbook under Excel's own password, which Excel opens without asking, opens without `--password` in every command and keeps it.
 - `convert` of an encrypted file (and `export`, which runs it) says that what it wrote has no password: `detail.password_removed` and the warning `password_removed`. `export` without `--to` says `detail.encrypted` and puts `--password <pw>` in each command line.
 - `design apply` (MCP `design_apply`) `addAnimation` and `setAnimation` take `clickOn`: in a presentation, the element a click on which starts the effect (PowerPoint's Trigger › On Click of; `null`: any click). `design read` shows it in `animationSteps`, and a `.pptx` import and export keep it.
@@ -302,6 +303,7 @@
 
 ### Changed
 
+- `guide slides <group>` (MCP `guide`) shows the ops its catalogue lists and no other; it also showed `addModel3d`, `insertSlidePptx`, `pasteElements` and `setAnimations`, which only the app uses, marked `not-ai-callable`.
 - `docs read` (MCP `docs_read`) marks a tracked move in a caption or another field paragraph as it does elsewhere, `[-…-]` where the text was and `[+…+]` where it is; it ran the two together.
 - `setup` prints the file and the entry to add when an agent's config holds comments or an error, and with `--remove` the file to take it out of; the text said only `Cursor manual`.
 - `sheet read` (MCP `sheet_read`) without a range says when a sheet is wider than the 100 columns it reads: `detail.columnsShown`, `columnsTotal` and the `--range` of the rest in `detail.note`; the summary of `--where` and `--stats` says how many columns and rows its count covers (`0 error cells in 100 of 120 columns`). `--cols` reads as far as the last column it names.

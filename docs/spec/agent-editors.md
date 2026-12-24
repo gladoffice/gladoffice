@@ -150,6 +150,9 @@ budget, MCP coverage below).
   Music's reference mix, Code's encoding and line endings, the video viewer's Save frame and
   marks, Batch convert and hidden data in the in-app agent). Every key must name a command of
   its coverage map. The list only grows by an owner decision (Only shrinks, below).
+- **Not run** (`notRun`): an op of the PowerPoint engine that every surface refuses, with its
+  reason. `setRedaction` only marks a picture as hidden from GenOffice's assistant and leaves it
+  in the file, which people would take for a real redaction.
 - **Twins** (`same`): an in-app name mapped to the headless tool or op that does its job
   (`get_document_context` → `docs_read`), or `n/a: <why>` when the job has no meaning on a
   file (the user's selection, the editor's view, the app's web search). A twin that is an
@@ -180,6 +183,7 @@ Acceptance (`packages/cli/tests/headless-parity.test.ts`):
 `every conversion-table target has a CLI route or is a listed gap`,
 `every twin is a headless tool or op, and every listed gap is still a gap`,
 `every op an apply refuses is a listed gap, and every listed one is still refused`,
+`an engine op that no surface runs is in no catalogue, and its apply refuses it`,
 `every headless op is in the in-app assistant or a listed app gap`,
 `every command no AI surface offers names a command of the coverage map`,
 `a twin is one of the domain's own tools or a shared one`,

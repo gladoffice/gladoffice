@@ -3,6 +3,7 @@
 import {
   getSlideNotes,
   isChartexKind,
+  reparseDeck,
   replacedChartWorkbooks,
   type HeaderFooterOptions,
   type Slide,
@@ -79,6 +80,62 @@ extend('setChart', (theirs) => ({
     const record = { ...theirs.apply({ ...op, patch: chartPatch(op) }, ctx), op, after: op.patch }
     return replacedChartWorkbooks(ctx.opened) > before
       ? { ...record, warning: WORKBOOK_REPLACED }
+      : record
+  },
+}))
+
+// what a person would take for a redaction leaves the picture in the file
+extend('setRedaction', () => ({
+  validate() {
+    throw new GuidedError(
+      'op "setRedaction" is not offered: it would only mark the picture, which stays in the file. Remove it with deleteElement.',
+    )
+  },
+}))
+
+extend('replaceFont', (theirs) => ({
+  apply(op, ctx) {
+    const record = theirs.apply(op, ctx)
+    // the fonts change in the file alone: a later op on the slide would write the old ones back
+    ctx.opened.deck.slides = reparseDeck(ctx.opened).deck.slides
+    return record
+  },
+}))
+
+/** ZIP (the Office formats) and compound file (their older ones, and a Package object) */
+const DOCUMENT_MAGIC = [
+  [0x50, 0x4b, 3, 4],
+  [0xd0, 0xcf, 0x11, 0xe0],
+]
+
+extend('setOleObjectData', (theirs) => ({
+  validate(op, ctx) {
+    theirs.validate(op, ctx)
+    const bytes = op.bytes as Uint8Array
+    if (!DOCUMENT_MAGIC.some((magic) => magic.every((b, i) => bytes[i] === b)))
+      throw new GuidedError(
+        'op "setOleObjectData": "bytes" is not an Office file, and would replace the one the object holds.',
+      )
+  },
+  apply(op, ctx) {
+    const { archive, deck } = ctx.opened
+    const before = new Map(archive.entries)
+    const record = theirs.apply(op, ctx)
+    const part = [...archive.entries].find(
+      ([path, bytes]) => path.startsWith('ppt/embeddings/') && before.get(path) !== bytes,
+    )?.[0]
+    const name = part?.slice(part.lastIndexOf('/'))
+    // a duplicated slide holds the same file as the slide it was made from
+    const holders = deck.slides.flatMap((slide, i) =>
+      name && [...archive.readRels(slide.path).values()].some((rel) => rel.target.endsWith(name))
+        ? [i]
+        : [],
+    )
+    return holders.length > 1
+      ? {
+          ...record,
+          warning: `slides ${holders.join(', ')} hold this object's file together: it changed on each of them`,
+        }
       : record
   },
 }))

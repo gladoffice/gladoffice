@@ -32,6 +32,15 @@ const LINE_CHART = `\
 
 `
 
+const NO_REDACTION = `\
+### setRedaction (not-ai-callable)
+
+\`{}\`
+
+Refused: it would only mark the picture, which stays in the file for anyone to take
+out. Remove a picture with \`deleteElement\`.
+`
+
 const PICK_A_LAYOUT =
   "Pick the layout from what the content is: levels of a hierarchy (needs, tiers) → `pyramid`; reporting lines → `hierarchy`; a journey, steps or events in time → `process` (numbered nodes); a loop → `cycle`; two to four overlapping groups → `venn` (more is refused); two axes → `matrix`; parallel points → `list`. No layout draws a funnel (filtering, conversion: a bar chart sorted from the largest stage down, each bar with its count), a balance (a trade-off: two columns with the same rows) or an anatomy (the object's picture in the middle, a line from each label to its part). Put the numbers and formulas in the node text, not in a separate list; no decorative mascots or clip art in an explanatory diagram."
 
@@ -55,6 +64,19 @@ export const GUIDE_EDITS: [OpGroup, string | RegExp, string][] = [
     'element',
     "put the member's id in `target.el`.\n",
     "put the member's id in `target.el`.\nTo edit a slide master or layout, as Slide Master view does, give\n`target:{part, el}` instead of `slide`: `part` is a layout's `path` from\n`slides read --layouts` or a `ppt/slideMasters/slideMasterN.xml` path.\n",
+  ],
+  ['element', /### setRedaction\n[\s\S]*?(?=\n### )/, NO_REDACTION],
+  [
+    'element',
+    'Optional shade modifiers of the theme color',
+    'Optional shade modifiers of the theme color, in 1/1000 percent (60000 = 60%)',
+  ],
+  ['element', 'Gap between columns; kept', 'Gap between columns, ≥ 0; kept'],
+  ['insert', /integer >= 1 (?= *\| {3})/, 'integer 1..75, number of rows and of columns '],
+  [
+    'insert',
+    "| The item's place; required",
+    "| The item's place, 0-based indexes from the top; required",
   ],
   ['element', '1/60000 degree (90 deg', '1/60000 degree, 0 to 21600000 (90 deg'],
   [
