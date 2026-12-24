@@ -331,7 +331,7 @@ describe('browser storage is full', () => {
     expect((await platform.files.open())[0]!.id).toBe(first!.id)
     // Save still writes the file in place
     await platform.files
-      .save({ ...first!, bytes: new TextEncoder().encode('edited') })
+      .save({ ...first!, bytes: new TextEncoder().encode('edited') }, { base: first!.bytes })
       .catch((error: { result: { method: string } }) =>
         expect(error.result.method).toBe('file-system'),
       )
