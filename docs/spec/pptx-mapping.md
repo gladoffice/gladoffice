@@ -968,7 +968,8 @@ written again in the next`).
      ampersand that starts no reference (outside comments and CDATA). Acceptance:
      `a slide that would be written as malformed XML stops the save`, `a slide rewritten
 before the save as malformed XML stops the save`, `a slide pasted as malformed XML stops
-the save`, `a slide with a bare ampersand stops the save, a reference does not`.
+the save`, `a slide with a bare ampersand stops the save, a reference does not`, `a slide that
+lost an end tag is refused; the order of its parts is not looked for`.
   9. A part nobody edited is written from its original bytes, also one with another program's
      namespace prefixes, GenOffice's SmartArt names, or a content type for a part that is not
      there. The engine repairs those when it reads a part's text, so the repair reaches the

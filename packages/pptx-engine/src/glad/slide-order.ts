@@ -13,7 +13,7 @@ interface Part {
   own: boolean
 }
 
-/** p:sld's children, and those of the three that stand anywhere else */
+/** p:sld's children, and those of the three that stand anywhere else; none in damaged XML */
 function slideParts(xml: string): Part[] {
   const parts: Part[] = []
   const open: Array<{ name: string; start: number; part?: Part }> = []
@@ -22,7 +22,8 @@ function slideParts(xml: string): Part[] {
     const end = m.index + m[0].length
     if (m[1]) {
       const closed = open.pop()
-      if (closed?.part) closed.part.end = end
+      if (closed?.name !== m[2]) return []
+      if (closed.part) closed.part.end = end
       continue
     }
     const tag: (typeof open)[number] = { name: m[2], start: m.index }
@@ -30,17 +31,18 @@ function slideParts(xml: string): Part[] {
     const block = wrapper ?? tag
     const own = open.length === (wrapper ? 3 : 1)
     const rank = ORDER.indexOf(tag.name)
-    if (!block.part && rank >= 0 && (own || WRITTEN.test(m[0])))
+    if (open.length && !block.part && rank >= 0 && (own || WRITTEN.test(m[0])))
       parts.push((block.part = { rank, start: block.start, end, own }))
     if (!m[3]!.endsWith('/')) open.push(tag)
   }
-  return parts
+  return open.length ? [] : parts
 }
 
 /**
  * A changed slide with p:clrMapOvr, p:transition and p:timing where the schema has them.
  * Upstream finds their place by the first or last text that looks right, which can be inside
- * p:cSld or a transition, and PowerPoint repairs such a file.
+ * p:cSld or a transition, and PowerPoint repairs such a file. Damaged XML stays as it is: the
+ * save refuses it (./save-check).
  */
 export function slideInOrder(xml: string): string {
   while (WRITTEN.test(xml)) {

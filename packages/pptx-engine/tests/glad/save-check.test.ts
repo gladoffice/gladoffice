@@ -45,6 +45,15 @@ describe('the save check', () => {
     await expect(savePptx(reparseDeck(bad))).rejects.toThrow(/damaged XML/)
   })
 
+  it('a slide that lost an end tag is refused; the order of its parts is not looked for', async () => {
+    const bad = await deck()
+    const slide = bad.deck.slides[0]!
+    expect(slide.bodySuffix).toMatch(/<\/p:cSld>[\s\S]*<p:clrMapOvr/)
+    slide.bodySuffix = slide.bodySuffix.replace('</p:cSld>', '')
+    slide.structureDirty = true
+    await expect(savePptx(bad)).rejects.toThrow(/damaged XML in ppt\/slides\/slide1\.xml/)
+  })
+
   it('also when it is written to a file, which is then not touched', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'save-check-'))
     try {
