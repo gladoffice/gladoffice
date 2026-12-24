@@ -415,6 +415,10 @@ its m:oMathPara`, `an AI rewrite keeps the same equation inline and on a line of
 - `e2e/web/docs-display-equations.spec.ts`: `a display equation beside text takes a line of its own`,
   `an equation left alone in an indented paragraph is centred on one line`
 
+That paragraph is drawn without its first-line indent; the ruler still shows the one its style
+gives (`apps/docs/tests/ruler-indent.test.ts`: `the ruler shows the style’s first-line indent
+beside a lone equation`).
+
 ## 7. Drawing shapes
 
 DrawingML shapes, groups and canvases (`wp:anchor` / `wp:inline` with `wps`, `wpg`, `wpc`) and
