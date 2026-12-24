@@ -331,17 +331,19 @@ command line (pdf-agent.md).
 - **Elsewhere**: a redaction removes nothing from the bookmarks, the document properties
   (title, author, subject, keywords and custom ones), the XMP metadata, the attached files or
   other text on the pages, but says where the redacted text still stands (`findTextPlaces`): bookmarks,
-  properties (XMP metadata counts as these; `pdf_metadata_remove` drops it), attachments and the
-  pages by number, never the text itself. A page's own XMP counts as that page. A part
+  properties (XMP metadata counts as these; `pdf_metadata_remove` drops the document's own, not
+  that of a page or a picture), attachments and the pages by number, never the text itself. XMP
+  streams and files are taken from every object of the document, wherever they hang (catalogue,
+  page, picture, note, `/AF`), not from a list of known places. A part
   counts as searched only when it was surely decoded to its text; the same message names every
   other part as not searched. XMP: well-formed XML in UTF-8, or UTF-16 with its mark, plain or
   Flate-compressed; not in a protected PDF whose XMP is encrypted, which PDFium does not decrypt.
-  An attached file: `.txt`, `.csv`, `.tsv`, `.log` and `.xml` in those encodings, up to 32 MB;
-  any other kind (PDF, Office, HTML, RTF, mail) is named, as is the file of a file attachment
-  note. The app says it in
+  An attached file: `.txt`, `.csv`, `.tsv` and `.xml` in those encodings, up to 64 MB;
+  any other kind (PDF, Office, HTML, RTF, mail, logs) is named, with `…` for redacted words in its
+  name. XMP is not named as not searched when the properties are already named as holding the text. The app says it in
   the toast after Apply, the assistant in the tool's answer, the command line and MCP once for
   the finished batch as the warning `redacted_text_elsewhere`. It looks for each redacted run
-  of text from two characters on, whatever its case and spacing, and for a title or property of
+  of text from two characters on, whatever its case and spacing, and for a title or property (in XMP a Dublin Core value) of
   four characters or more that stands whole inside a longer redacted run. **No message does not
   prove the text is gone**: a part of a redacted line that stands elsewhere among other words
   and text in pictures are not found.
@@ -369,8 +371,9 @@ thumbnail of it`, `redaction drops hybrid XFA data`, `a redaction names every pl
 holds the text`, `a redaction names the plain XMP metadata that holds the text` (and the
   compressed), `a redaction finds the text in XMP with an entity, or says it was not
 searched`, `a redaction says that the XMP of a protected PDF was not searched`, `an attached file
-counts as searched only when its text is surely read`, `a redaction names the file of a note as
-not searched`, `a redaction names the attached files it could not search`, `an attachment without a file does not stop a redaction`, `rasterizing keeps
+counts as searched only when its text is surely read`, `a redaction searches or names a file
+associated with the document` (of a page, of a note), `a redaction finds the text in the XMP of a
+picture`, `a redaction names a file without the redacted words in its name`, `a redaction names the attached files it could not search`, `an attachment without a file does not stop a redaction`, `rasterizing keeps
 unrelated annotations and honours the crop box origin`, `an area outside the crop box is
 refused`, `remove metadata drops the XMP and rewrites a signed PDF so no revision keeps the
 old Info`, `remove metadata drops the XMP stream`; command line

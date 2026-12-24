@@ -3,15 +3,16 @@
  * Where redacted text still stands in the file (docs/spec/editors/pdf.md, What redaction and
  * Remove metadata take out): named after a redaction, never removed with it.
  */
-import { unzlibSync } from 'fflate';
 import { parseXml, type XNode } from '@gladoffice/gladformat';
-import { get, readCanonicalPdf, resolveValue, type CanonicalPdf } from '../pdfdoc/compact';
-import { ANNOT, readAnnotations, withAnnot } from './annots';
-import { listAttachments, readAttachment } from './attachments';
+import { get, readCanonicalPdf, resolveValue, set, type Value } from '../pdfdoc/compact';
+import { isText, readText } from '../pdfdoc/stringSecurity';
+import { fromLatin1 } from '../text/pdfdoc/bytes';
+import { decodeFormContent } from '../text/pdfdoc/formContent';
+import { readAnnotations } from './annots';
+import { listAttachments } from './attachments';
 import { readBookmarks, type Bookmark } from './bookmarks';
 import type { PdfDocument } from './document';
 import { readFields } from './forms';
-import { readUtf16 } from './memory';
 import { readMetadata } from './metadata';
 import { extractPageText } from './text';
 
@@ -22,12 +23,10 @@ import { extractPageText } from './text';
 export type TextPlace =
   'bookmarks' | 'properties' | 'attachments' | number | { unsearched: string | null };
 
-/** An attached file past this size is not searched. */
-const MAX_ATTACHMENT = 32 * 1024 * 1024;
 const MAX_NAMED = 8;
 
 export function findTextPlaces(doc: PdfDocument, terms: Iterable<string>): TextPlace[] {
-  const plain = (text: string) => text.replace(/\s+/g, ' ').trim().toLowerCase();
+  const plain = (text: string) => text.normalize().replace(/\s+/g, ' ').trim().toLowerCase();
   // a single letter or digit would be found everywhere
   const wanted = [...terms].map(plain).filter((term) => term.length > 1);
   if (!wanted.length) return [];
@@ -40,68 +39,116 @@ export function findTextPlaces(doc: PdfDocument, terms: Iterable<string>): TextP
   const places: TextPlace[] = [];
   if (titles(readBookmarks(doc)).some(names)) places.push('bookmarks');
   const { title, author, subject, keywords, custom } = readMetadata(doc);
-  const xmpOf = xmpReader(doc);
-  const xmp = xmpOf();
-  let xmpRead = xmp !== null;
-  if ([title, author, subject, keywords, ...Object.values(custom)].some(names) || holds(xmp ?? ''))
+  const { xmp, files } = carriedParts(doc);
+  const xmpTexts = xmp.map(xmlTexts);
+  if (
+    [title, author, subject, keywords, ...Object.values(custom)].some(names) ||
+    xmpTexts.some((texts) => texts && (holds(texts.all) || texts.titles.some(names)))
+  )
     places.push('properties');
   const unsearched: (string | null)[] = [];
-  let attached = false;
-  for (const { index, name, description, size } of listAttachments(doc)) {
-    // an attachment without a file has size 0 and cannot be read
-    const bytes = size > 0 && size <= MAX_ATTACHMENT ? readAttachment(doc, index) : null;
-    const text = bytes ? fileText(name, bytes) : size > 0 ? null : '';
-    const inside = holds(text ?? new TextDecoder().decode(bytes ?? undefined));
-    if (inside || holds(`${name}\n${description}`)) attached = true;
-    if (!inside && text === null) unsearched.push(name);
+  if (xmpTexts.includes(null) && !places.includes('properties')) unsearched.push(null);
+  for (const { name, description, contents } of files) {
+    const texts = contents.map((bytes) => fileText(name, bytes));
+    const inside = texts.some((text, i) =>
+      holds(text ?? new TextDecoder().decode(contents[i] ?? undefined)),
+    );
+    if ((inside || holds(`${name}\n${description}`)) && !places.includes('attachments'))
+      places.push('attachments');
+    if (!inside && texts.includes(null)) unsearched.push(withoutTerms(name, wanted));
   }
-  if (attached) places.push('attachments');
   for (let page = 0; page < doc.pageCount; page++) {
-    const annotations = readAnnotations(doc, page);
-    for (const { subtype, index } of annotations)
-      if (subtype === ANNOT.FILEATTACHMENT) unsearched.push(noteFile(doc, page, index));
-    const notes = annotations.map((note) => note.contents);
-    const pageXmp = xmpOf(doc.m.EPDFDoc_GetPageObjectNumberByIndex(doc.handle, page));
-    xmpRead &&= pageXmp !== null;
+    const notes = readAnnotations(doc, page).map((note) => note.contents);
     const answers = readFields(doc, page).map((field) => field.value);
-    if ([extractPageText(doc, page), pageXmp ?? '', ...notes, ...answers].some(holds))
-      places.push(page + 1);
+    if ([extractPageText(doc, page), ...notes, ...answers].some(holds)) places.push(page + 1);
   }
-  if (!xmpRead) unsearched.unshift(null);
   return [...places, ...unsearched.map((name) => ({ unsearched: name }))];
 }
 
-/** The name of the file a file attachment annotation holds. */
-const noteFile = (doc: PdfDocument, page: number, index: number): string =>
-  withAnnot(doc, page, index, (annot) => {
-    const file = doc.m.FPDFAnnot_GetFileAttachment(annot);
-    return file ? readUtf16(doc.m, (buf, len) => doc.m.FPDFAttachment_GetName(file, buf, len)) : '';
-  });
+const WORDS = /[\p{L}\p{M}\p{N}]+/gu;
+
+/** A file's name, with `…` for what it repeats of the redacted text. */
+function withoutTerms(name: string, terms: string[]): string {
+  const words = terms.map((term) => term.match(WORDS) ?? []).filter((list) => list.length);
+  if (!words.length) return name || '…';
+  const whole = words.map((list) => list.join('[^\\p{L}\\p{M}\\p{N}]+')).join('|');
+  const single = new Set(words.flat());
+  return (
+    name
+      .normalize()
+      .replace(new RegExp(whole, 'giu'), '…')
+      .replace(WORDS, (word) => (single.has(word.toLowerCase()) ? '…' : word)) || '…'
+  );
+}
+
+interface CarriedFile {
+  name: string;
+  description: string;
+  contents: (Uint8Array | null)[];
+}
 
 /**
- * Reads the XMP metadata of the document or, by its object number, of a page: its text, '' for
- * none, null when it is not surely read (still encrypted, in another filter, damaged).
+ * Every XMP stream and every file of the document, wherever they hang: each object is visited,
+ * so no kind of owner can be missed. Null for contents that cannot be decoded.
  */
-function xmpReader(doc: PdfDocument): (page?: number) => string | null {
-  let pdf: CanonicalPdf;
+function carriedParts(doc: PdfDocument): { xmp: (Uint8Array | null)[]; files: CarriedFile[] } {
   try {
-    pdf = readCanonicalPdf(doc.saveWithoutSecurity());
-  } catch {
-    return () => null;
-  }
-  return (page) => {
-    try {
-      const owner = page ? pdf.object(page).value : resolveValue(pdf, get(pdf.trailer, 'Root'))!;
-      const ref = get(owner, 'Metadata');
-      if (ref?.kind !== 'ref') return '';
-      const { stream } = pdf.object(ref.num);
-      if (!stream) return '';
-      // PDFium saves compressed XMP as it is, but without its /Filter
-      return xmlText(stream[0] === 0x78 ? unzlibSync(stream) : stream);
-    } catch {
-      return null;
+    const pdf = readCanonicalPdf(doc.saveWithoutSecurity());
+    const xmp = new Set<number>();
+    const files: CarriedFile[] = [];
+    const isType = (value: Value, type: string) => {
+      const named = get(value, 'Type');
+      return named?.kind === 'atom' && named.raw === type;
+    };
+    const textOf = (value: Value | undefined) => {
+      const text = resolveValue(pdf, value);
+      return text && isText(text) ? readText(text) : '';
+    };
+    const contentsOf = (nums: Iterable<number>) =>
+      [...nums].flatMap((num) => {
+        const object = pdf.object(num);
+        if (!object.stream) return [];
+        // PDFium saves compressed XMP as it is, but without its /Filter
+        if (isType(object.value, '/Metadata') && object.stream[0] === 0x78)
+          set(object.value, 'Filter', { kind: 'atom', raw: '/FlateDecode' });
+        try {
+          return [fromLatin1(decodeFormContent(pdf, object))];
+        } catch {
+          return [null];
+        }
+      });
+    const streams = (value: Value | undefined): number[] => {
+      if (value?.kind === 'ref' && pdf.object(value.num).stream) return [value.num];
+      const held = resolveValue(pdf, value);
+      if (held?.kind === 'array') return held.items.flatMap(streams);
+      return held?.kind === 'dict' ? held.pairs.flatMap((pair) => streams(pair.value)) : [];
+    };
+    const visit = (value: Value): void => {
+      if (value.kind === 'array') value.items.forEach(visit);
+      if (value.kind !== 'dict') return;
+      const metadata = get(value, 'Metadata');
+      if (metadata?.kind === 'ref') xmp.add(metadata.num);
+      if (get(value, 'EF') || isType(value, '/Filespec'))
+        files.push({
+          name: textOf(get(value, 'UF')) || textOf(get(value, 'F')),
+          description: textOf(get(value, 'Desc')),
+          contents: contentsOf(
+            new Set([...streams(get(value, 'EF')), ...streams(get(value, 'RF'))]),
+          ),
+        });
+      value.pairs.forEach((pair) => visit(pair.value));
+    };
+    for (const num of pdf.numbers) {
+      const { value } = pdf.object(num);
+      if (isType(value, '/Metadata')) xmp.add(num);
+      visit(value);
     }
-  };
+    files.sort((a, b) => (a.name < b.name ? -1 : 1));
+    return { xmp: contentsOf(xmp), files };
+  } catch {
+    const files = listAttachments(doc).map((file) => ({ ...file, contents: [null] }));
+    return { xmp: [null], files };
+  }
 }
 
 /** `bytes` as UTF-8, or as UTF-16 with its mark; throws for anything else. */
@@ -113,22 +160,37 @@ function strictText(bytes: Uint8Array): string {
   return text;
 }
 
-/** An XML file as written, and what its text and attributes say; throws for damaged XML. */
-function xmlText(bytes: Uint8Array): string {
-  const source = strictText(bytes);
-  const values = (node: XNode): string[] =>
-    node.t === 'tx'
-      ? [node.s]
-      : [...node.attrs.map(([, value]) => value), ...node.kids.flatMap(values)];
-  return [source, ...values(parseXml(source))].join('\n');
+/** An XML file as written with what its text and attributes say, and its Dublin Core values. */
+function xmlTexts(bytes: Uint8Array | null): { all: string; titles: string[] } | null {
+  if (!bytes) return null;
+  try {
+    const source = strictText(bytes);
+    const all = [source];
+    const titles: string[] = [];
+    const visit = (node: XNode, inTitle: boolean): void => {
+      const add = (text: string, title: boolean) => (title ? titles : all).push(text);
+      if (node.t === 'tx') return void add(node.s, inTitle);
+      for (const [name, value] of node.attrs) add(value, name.startsWith('dc:'));
+      for (const kid of node.kids) visit(kid, inTitle || node.name.startsWith('dc:'));
+    };
+    visit(parseXml(source), false);
+    return { all: all.join('\n'), titles };
+  } catch {
+    return null;
+  }
 }
 
 /** What a file says, or null for a kind that may write its text in another way than as it reads. */
-function fileText(name: string, bytes: Uint8Array): string | null {
+function fileText(name: string, bytes: Uint8Array | null): string | null {
+  if (/\.xml$/i.test(name)) {
+    const texts = xmlTexts(bytes);
+    return texts && [texts.all, ...texts.titles].join('\n');
+  }
+  if (!bytes || !/\.(txt|csv|tsv)$/i.test(name)) return null;
   try {
-    if (/\.xml$/i.test(name)) return xmlText(bytes);
-    if (/\.csv$/i.test(name)) return strictText(bytes).replaceAll('""', '"');
-    return /\.(txt|tsv|log)$/i.test(name) ? strictText(bytes) : null;
+    const text = strictText(bytes);
+    // a spreadsheet's export doubles the quotes of a cell
+    return `${text}\n${text.replaceAll('""', '"')}`;
   } catch {
     return null;
   }
@@ -151,7 +213,7 @@ export const placesNote = (places: readonly TextPlace[]): string => {
   return [
     ...(found.length
       ? [
-          `the redacted text is still in: ${placesText(found)} (pdf_bookmarks_set, pdf_metadata_set, pdf_metadata_remove and pdf_attachment_remove change what is not on a page)`,
+          `the redacted text is still in: ${placesText(found)} (pdf_bookmarks_set, pdf_metadata_set, pdf_metadata_remove and pdf_attachment_remove change what is not on a page, but not the XMP metadata of a page or a picture)`,
         ]
       : []),
     ...(unsearched.length

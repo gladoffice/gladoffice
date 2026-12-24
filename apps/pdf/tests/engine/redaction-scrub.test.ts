@@ -403,7 +403,10 @@ async function warned(
         body: `<< /Type /Page /Parent 2 0 R /Contents 5 0 R /Resources << /Font << /F1 6 0 R >> >> ${page} >>`,
       },
       { num: 5, body: streamBody('', `BT /F1 12 Tf 50 150 Td (${find}) Tj ET`) },
-      { num: 6, body: FONT },
+      {
+        num: 6,
+        body: '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+      },
       ...objects,
     ],
     1,
@@ -456,7 +459,7 @@ it.each([
   async (_kind, find, stream, said) => {
     expect(await warned(find, { root: '/Metadata 4 0 R', objects: [stream] })).toContain(said);
     const onPage = await warned(find, { page: '/Metadata 4 0 R', objects: [stream] });
-    expect(onPage).toContain(said.replace('properties', 'page 1'));
+    expect(onPage).toContain(said);
   },
 );
 
@@ -481,12 +484,13 @@ it('an attached file counts as searched only when its text is surely read', asyn
     ['f.txt', new TextEncoder().encode('Soup, soupe à l’oignon')],
     ['g.txt', bytes(utf16('Soup'))],
     ['h.xml', bytes('<a>Soup</a>')],
+    ['i.log', bytes('{"user":"M\\u00fcller"}')],
   ];
   const attach = (list: [string, Uint8Array][]) => (doc: PdfDocument) => {
     for (const [name, data] of list) addAttachment(doc, name, data);
   };
   expect(await warned('Smith Case', {}, attach(files))).toBe(
-    'these were not searched for the redacted text: "a.csv", "b.txt", "c.rtf", "d.eml", "e.html"',
+    'these were not searched for the redacted text: "a.csv", "b.txt", "c.rtf", "d.eml", "e.html", "i.log"',
   );
   for (const file of [
     ['g.txt', bytes(utf16('the Smith Case'))],
@@ -494,17 +498,89 @@ it('an attached file counts as searched only when its text is surely read', asyn
     ['i.html', bytes('<p>Smith Case</p>')],
   ] as [string, Uint8Array][])
     expect(await warned('Smith Case', {}, attach([file]))).toContain('still in: attachments (');
+  const accents = new TextEncoder().encode('Müller'.normalize('NFD'));
+  expect(await warned('M\xfcller', {}, attach([['k.txt', accents]]))).toContain('attachments (');
+  // a spreadsheet's export doubles the quotes of a cell
+  for (const name of ['j.txt', 'j.csv', 'j.tsv'])
+    expect(
+      await warned('The "Fox" deal', {}, attach([[name, bytes('Case\t"The ""Fox"" deal"')]])),
+    ).toContain('still in: attachments (');
+  const protect = (doc: PdfDocument) => {
+    attach([['Smith Case.txt', bytes('Soup')]])(doc);
+    encryptDocument(doc, { userPassword: 'u', ownerPassword: 'o' });
+  };
+  expect(await warned('Smith Case', {}, protect, 'o')).toContain('still in: attachments (');
 });
 
-it('a redaction names the file of a note as not searched', async () => {
-  const objects = [
-    { num: 10, body: '<< /Type /Annot /Subtype /FileAttachment /Rect [10 10 30 30] /FS 11 0 R >>' },
-    { num: 11, body: '<< /Type /Filespec /F (notes.txt) /UF (notes.txt) /EF << /F 12 0 R >> >>' },
-    { num: 12, body: streamBody('/Type /EmbeddedFile', 'About the Smith Case') },
+it.each([
+  [
+    'of a note',
+    {
+      page: '/Annots [<< /Type /Annot /Subtype /FileAttachment /Rect [10 10 30 30] /FS 11 0 R >>]',
+    },
+  ],
+  ['associated with the document', { root: '/AF [11 0 R]' }],
+  ['associated with a page', { page: '/AF 11 0 R' }],
+])('a redaction searches or names a file %s', async (_where, at) => {
+  const file = (name: string, text: string) => [
+    { num: 11, body: `<< /Type /Filespec /F (${name}) /EF << /F 12 0 R >> >>` },
+    { num: 12, body: streamBody('/Type /EmbeddedFile', text) },
   ];
-  expect(await warned('Smith Case', { page: '/Annots [10 0 R]', objects })).toBe(
-    'these were not searched for the redacted text: "notes.txt"',
+  const said = (name: string, text: string) =>
+    warned('Smith Case', { ...at, objects: file(name, text) });
+  expect(await said('a.txt', 'About the Smith Case')).toContain('still in: attachments (');
+  expect(await said('a.txt', 'Soup')).toBe('');
+  expect(await said('a.docx', 'PK')).toBe(
+    'these were not searched for the redacted text: "a.docx"',
   );
+});
+
+it('a redaction finds the text in the XMP of a picture', async () => {
+  const objects = [
+    {
+      num: 7,
+      body: streamBody(
+        '/Type /XObject /Subtype /Image /Width 1 /Height 1 /BitsPerComponent 8 /ColorSpace /DeviceGray /Metadata 4 0 R',
+        'x',
+      ),
+    },
+    xmpStream(xmp('Smith Case')),
+  ];
+  expect(await warned('Smith Case', { page: '/PieceInfo 7 0 R', objects })).toContain(
+    'still in: properties (',
+  );
+});
+
+it('a note without a file is not named by a redaction', async () => {
+  const page = '/Annots [<< /Type /Annot /Subtype /FileAttachment /Rect [10 10 30 30] >>]';
+  expect(await warned('Smith Case', { page })).toBe('');
+});
+
+it('a redaction finds an XMP title that is a part of the redacted line', async () => {
+  const objects = [xmpStream(xmp('John Smith'))];
+  const said = await warned('Contract with John Smith of May', {
+    root: '/Metadata 4 0 R',
+    objects,
+  });
+  expect(said).toContain('still in: properties (');
+});
+
+it('a redaction names a file without the redacted words in its name', async () => {
+  const said = await warned('Smith Case', {}, (doc) => {
+    addAttachment(doc, 'Smith case 2 (Smith).docx', new TextEncoder().encode('PK'));
+  });
+  expect(said).toContain('still in: attachments (');
+  expect(said).toMatch(/not searched for the redacted text: "… 2 \(…\)\.docx"$/);
+});
+
+it('properties that hold the text are not also listed as not searched', async () => {
+  const said = await warned(
+    'Smith Case',
+    { root: '/Metadata 4 0 R', objects: [xmpStream('<x')] },
+    (doc) => writeMetadata(doc, { title: 'Smith Case' }),
+  );
+  expect(said).toContain('still in: properties (');
+  expect(said).not.toContain('not searched');
 });
 
 it('a redaction names the attached files it could not search', async () => {
