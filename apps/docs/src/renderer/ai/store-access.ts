@@ -471,7 +471,7 @@ function accesses(
         let pos = 0
         for (let i = 0; i <= afterBlockIndex && i < doc.childCount; i++)
           pos += doc.child(i).nodeSize
-        editor.commands.insertContentAt(pos, {
+        const content = {
           type: 'docProtected',
           attrs: {
             blockType: 'passthrough',
@@ -479,7 +479,8 @@ function accesses(
             previewText: '',
             genXml: `<w:p><w:pPr>${xml}</w:pPr></w:p>`,
           },
-        })
+        }
+        editor.commands.insertContentAt(pos, content, { updateSelection: false })
         let last: number | null = null
         for (let i = Math.min(afterBlockIndex, doc.childCount - 1); i >= 0; i--)
           if (typeof doc.child(i).attrs.docxIndex === 'number') {

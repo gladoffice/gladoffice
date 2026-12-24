@@ -32,6 +32,7 @@ import {
 import { untrack } from 'svelte'
 import { dateLang } from '@gladoffice/docs-core/editor/hf-text'
 import { dateResult } from '@gladoffice/docs-core/editor/date-field'
+import { insertBlock } from '@gladoffice/docs-core/editor/place'
 import { insertInlineField } from './inline-field-actions'
 import type { Mark as PmMark } from '@tiptap/pm/model'
 import { getActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
@@ -136,17 +137,16 @@ export function createDocumentSections(
       const chain = editor.chain().focus()
       // the paragraph and the type written above are one undo step
       if (pendingXml) chain.setMeta('appendedTransaction', editor.state.tr)
-      chain
-        .insertContentAt(pos, {
-          type: 'docProtected',
-          attrs: {
-            blockType: 'passthrough',
-            label: 'Section break paragraph',
-            previewText: '',
-            genXml,
-          },
-        })
-        .run()
+      const content = {
+        type: 'docProtected',
+        attrs: {
+          blockType: 'passthrough',
+          label: 'Section break paragraph',
+          previewText: '',
+          genXml,
+        },
+      }
+      insertBlock(editor, content, pos, chain)
       // the section after the break is terminated by the "original current section sectPr",
       // whose w:type decides how the new section starts: always write the chosen type back
       // (including a nextPage reset, so a leftover continuous from the original section doesn't linger)

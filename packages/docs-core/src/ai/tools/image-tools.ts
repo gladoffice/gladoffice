@@ -6,7 +6,12 @@ import { hostCapability } from '../../host'
 import type { AgentToolCall } from '../../shared/ipc'
 import { t } from '../../i18n/locale'
 import { pictureBlock, resolveCrop } from '../picture-tools'
-import { cropImageDataUrl, loadImage, replacedPictureAttrs } from '../../editor/image-actions'
+import {
+  cropImageDataUrl,
+  loadImage,
+  placePicture,
+  replacedPictureAttrs,
+} from '../../editor/image-actions'
 import { setPictureAttrs } from '../../editor/run-picture'
 import {
   insertPosition,
@@ -226,7 +231,8 @@ async function insertPicture(
   if (editedExternally(editor)) return fail(summary, STALE_DOC_ERROR)
   const pos = insertPosition(editor, call.input.afterBlockIndex)
   if ('error' in pos) return fail(summary, pos.error)
-  editor.chain().insertContentAt(pos.pos, built.node).run()
+  // at the place asked for, the person's caret staying theirs (docs-insert-ui.md, Place)
+  editor.commands.insertContentAt(pos.pos, built.node, { updateSelection: false })
   markDocSeen(editor)
   return {
     output: `Inserted the ${float ? 'floating ' : ''}picture (${built.widthPx}x${built.heightPx}px) after block ${at.after}.`,
@@ -344,22 +350,13 @@ async function insertImageFromUrl(
     // freshness baseline stale, so only our own insertion may mark the doc
     // seen. Checked right before the write — there is no async gap after.
     const userEditedDuringFetch = editedExternally(editor)
-    editor
-      .chain()
-      .focus()
-      .insertContent({
-        type: 'docProtected',
-        attrs: {
-          docxIndex: null,
-          blockType: 'image',
-          label: labels.blockLabel,
-          imageDataUrl: dataUrl,
-          imageWidthPx: w,
-          imageHeightPx: h,
-          genImage: { base64: picture.base64, mime: picture.mime, widthPx: w, heightPx: h },
-        },
-      })
-      .run()
+    placePicture(editor, {
+      label: labels.blockLabel,
+      imageDataUrl: dataUrl,
+      imageWidthPx: w,
+      imageHeightPx: h,
+      genImage: { base64: picture.base64, mime: picture.mime, widthPx: w, heightPx: h },
+    })
     if (!userEditedDuringFetch) markDocSeen(editor)
     return {
       output: `Inserted the image (${w}×${h}px).`,

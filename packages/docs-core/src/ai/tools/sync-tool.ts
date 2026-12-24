@@ -8,6 +8,7 @@ import { t } from '../../i18n/locale'
 import { executeOps } from '../ops'
 import { validateFontFields } from '../ops/validate'
 import type { HfTextStyle } from '../../editor/hf-text'
+import { insertBlock } from '../../editor/place'
 import { hfPictureInput } from '../hf-access'
 import { findText, textOutsideBody } from '../find-tool'
 import { rewriteRefusal } from '../held-marks'
@@ -320,19 +321,19 @@ export function executeSyncTool(
           : Math.min(Math.max(Number(call.input.afterBlockIndex), -1), count - 1)
       if (!Number.isInteger(after)) return fail(t('aiSumInsertChart'), 'invalid afterBlockIndex')
       const { to } = blockRangePositions(editor, after, after)
-      editor
-        .chain()
-        .insertContentAt(to, {
-          type: 'docProtected',
-          attrs: {
-            docxIndex: null,
-            blockType: 'chart',
-            label: 'Chart',
-            genChart: spec,
-            chartDisplay: display,
-          },
-        })
-        .run()
+      const chart = {
+        type: 'docProtected',
+        attrs: {
+          docxIndex: null,
+          blockType: 'chart',
+          label: 'Chart',
+          genChart: spec,
+          chartDisplay: display,
+        },
+      }
+      // one inserted at the caret takes it along, so that the next goes after it
+      if (call.input.afterBlockIndex === undefined) insertBlock(editor, chart, to, editor.chain())
+      else editor.commands.insertContentAt(to, chart, { updateSelection: false })
       return {
         output: `Inserted a ${kind} chart "${title}" (${categories.length} categories × ${series.length} series).`,
         mutated: true,
@@ -903,7 +904,8 @@ export function executeSyncTool(
       if ('error' in at) return fail(summary, at.error)
       const built = textBoxNode(call.input)
       if ('error' in built) return fail(summary, built.error)
-      editor.chain().insertContentAt(at.pos, built.node).run()
+      // at the place asked for, the person's caret staying theirs (docs-insert-ui.md, Place)
+      editor.commands.insertContentAt(at.pos, built.node, { updateSelection: false })
       return {
         output: `Inserted a ${built.widthPx}x${built.heightPx}px text box after block ${at.after} (it is block ${at.after + 1}; later indexes shifted by one).`,
         mutated: true,

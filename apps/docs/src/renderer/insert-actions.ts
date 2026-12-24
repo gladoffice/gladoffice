@@ -16,6 +16,7 @@ import {
 } from '@gladoffice/docx-engine'
 import { tableModelToPmNode } from '@gladoffice/docs-core/editor/convert'
 import { insertPageBreak } from '@gladoffice/docs-core/editor/page-break'
+import { blockEnd, insertBlock } from '@gladoffice/docs-core/editor/place'
 import { isStraightLineKind } from '@gladoffice/docs-core/editor/shape-svg'
 import { t, type StringKey } from '@gladoffice/docs-core/i18n/locale'
 /** Word's Insert Table dialog column limit */
@@ -58,10 +59,11 @@ export function insertTableAt(editor: Editor, rows: number, cols: number): void 
   const node = tableModelToPmNode(table)
   // Word: an empty paragraph stays below the new table (insertContent would
   // swallow it); the caret lands in the first cell either way
-  const block = $from.depth > 0 ? $from.node(1) : null
-  const at = block?.isTextblock && block.content.size === 0 ? $from.before(1) : null
+  const { $to, to } = editor.state.selection
+  const block = $to.depth > 0 ? $to.node(1) : null
+  const at = block?.isTextblock && block.content.size === 0 ? $to.before(1) : null
   const chain = editor.chain().focus()
-  if (at == null) chain.insertContent(node).run()
+  if (at == null) chain.insertContentAt(to, node).run()
   else
     chain
       .insertContentAt(at, node)
@@ -130,11 +132,7 @@ export function insertTextboxAt(
       textboxes: [emptyTextboxDisplay(widthEmu, heightEmu)],
     },
   }
-  // top-level insert: a plain insertContent would replace a selected floating
-  // node and fails silently from inside a table cell
-  const { $from } = editor.state.selection
-  const position = opts?.atPos ?? ($from.depth > 0 ? $from.after(1) : editor.state.selection.to)
-  return editor.chain().focus().insertContentAt(position, content).run() ? position : null
+  return insertBlock(editor, content, opts?.atPos ?? blockEnd(editor.state))
 }
 
 /** Put the caret into the (first) text box of the floating node at `pos`. */
@@ -159,16 +157,10 @@ function shapeLabel(prst: string): string {
   return def ? t(def.labelKey as StringKey) : prst
 }
 
-/**
- * Insert a block beside the current top-level block. Ribbon actions can be
- * invoked while the caret is nested in a table cell, where inserting a block
- * directly at the selection is invalid and TipTap otherwise fails silently.
- */
+/** Insert a floating block or a chart after the current top-level block, which stays whole. */
 export function insertTopLevelBlockAtSelection(editor: Editor, content: JSONContent): boolean {
   if (editor.isDestroyed || !editor.isEditable) return false
-  const { $from } = editor.state.selection
-  const position = $from.depth > 0 ? $from.after(1) : editor.state.selection.to
-  return editor.chain().focus().insertContentAt(position, content).run()
+  return insertBlock(editor, content, blockEnd(editor.state)) !== null
 }
 
 /**
@@ -218,9 +210,7 @@ export function insertShapeAt(
       textboxes: [textbox],
     },
   }
-  const { $from } = editor.state.selection
-  const position = opts?.atPos ?? ($from.depth > 0 ? $from.after(1) : editor.state.selection.to)
-  return editor.chain().focus().insertContentAt(position, content).run() ? position : null
+  return insertBlock(editor, content, opts?.atPos ?? blockEnd(editor.state))
 }
 
 /** Word's horizontal-line extent (12 px grab band); straight lines always save this cy. */
@@ -271,9 +261,7 @@ function insertLineAt(
       textboxes: [textbox],
     },
   }
-  const { $from } = editor.state.selection
-  const position = opts?.atPos ?? ($from.depth > 0 ? $from.after(1) : editor.state.selection.to)
-  return editor.chain().focus().insertContentAt(position, content).run() ? position : null
+  return insertBlock(editor, content, opts?.atPos ?? blockEnd(editor.state))
 }
 
 /** ~7.5 cm × 2 cm default size for WordArt in EMU */
@@ -313,8 +301,6 @@ export function insertWordArtAt(editor: Editor, preset: WordArtPreset): void {
       },
     ],
   }
-  // top-level insert: a plain insertContent would replace a selected floating
-  // node and fails silently from inside a table cell
   insertTopLevelBlockAtSelection(editor, {
     type: 'docProtected',
     attrs: {
@@ -340,11 +326,7 @@ export function insertPageBreakAt(editor: Editor): void {
  */
 export function insertBlankPageAt(editor: Editor): void {
   if (editor.isDestroyed || !editor.isEditable) return
-  editor
-    .chain()
-    .focus()
-    .insertContent({ type: 'docParagraph', attrs: { pageBreakBefore: true } })
-    .run()
+  insertBlock(editor, { type: 'docParagraph', attrs: { pageBreakBefore: true } })
   // locate the paragraph just inserted: the caret block, or the block before
   // it when insertContent left the caret in the split-off remainder
   const { doc, selection } = editor.state

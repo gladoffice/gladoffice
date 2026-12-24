@@ -319,7 +319,8 @@ export function createPasteHandling(panels: DocumentPanels, hold: Hold) {
           .then((dataUrl) => pictureAttrsOf(dataUrl, 'Image (pasted)'))
           .catch(() => null)
         hold(view, picture, noteMissingPictures, (attrs) => {
-          if (attrs && editorRef.current) placePicture(editorRef.current, attrs, false)
+          if (attrs && editorRef.current)
+            placePicture(editorRef.current, attrs, { over: true, focus: false })
         })
         return true
       }
