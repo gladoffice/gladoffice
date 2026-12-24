@@ -353,6 +353,10 @@ export const fr = {
     "La modification de la validation des données nécessite que cette feuille soit d'abord entièrement indexée — réessayez dans un instant.",
   appPivotSheetNoDuplicate:
     "Cette feuille contient un tableau croisé dynamique — sa duplication n'est pas encore prise en charge.",
+  appDuplicateObjects:
+    'Cette feuille contient des segments, des contrôles de formulaire, des objets incorporés ou un tableau chargé à partir d’une requête — sa duplication n’est pas encore prise en charge.',
+  appDuplicateVisuals:
+    'La copie affichera ses graphiques, images et formes après l’enregistrement et la réouverture du classeur, tels qu’ils sont actuellement dans le fichier.',
   appDuplicateScopedNames:
     'Cette feuille contient des noms définis limités à la feuille — sa duplication n’est pas encore prise en charge.',
   appMoveRowsColsUnsaved:
@@ -360,6 +364,10 @@ export const fr = {
   appNoWorkbookOpen: "Aucun classeur n'est ouvert.",
   appDvListOptions: 'Liste : {items}',
   appDvListFromRange: 'Liste (depuis la plage {range})',
+  appDvListTooLong:
+    'Les choix dépassent {max} caractères au total, ce qu’Excel ne peut pas ouvrir. Placez-les dans des cellules et sélectionnez cette plage.',
+  appDvMessageTooLong:
+    'Le message peut contenir {max} caractères, comme dans Excel. Le reste n’est pas conservé.',
   appRuleBrokenRef: 'Référence rompue (#REF!) — cette règle ne peut jamais s’appliquer',
   appApplyTxFailed: "Impossible d'appliquer la transaction.",
   appPreviewOtherWorkbook: 'L’aperçu concernait un autre classeur — créez un nouvel aperçu.',
@@ -636,6 +644,8 @@ export const fr = {
   appSavingEdits: 'Enregistrement de {count} modification(s)…',
   appSaved: 'Enregistré.',
   appSavingAs: 'Enregistrement en {format}…',
+  appThreadsBecameNotes:
+    'Les fils de commentaires modifiés ont été enregistrés comme notes, sans les dates ni la marque « résolu » : {count}',
   appSaveFailed: "Impossible d'enregistrer le classeur.",
   appCfRuleUnsaveable:
     'Cette règle de mise en forme conditionnelle ne peut pas être enregistrée en xlsx — utilisez un autre type de règle.',

@@ -11,13 +11,13 @@ import { disposeGrids, openedCsv } from './helpers/live-grid'
 afterEach(disposeGrids)
 
 /** A cell being edited, whose rule gives `answer`; validated as Univer's own controller does. */
-async function edited(answer: Promise<boolean>) {
+async function edited(answer: () => Promise<boolean>) {
   const { runtime, sheet } = await openedCsv('5\r\n')
   const service = runtime.univer.__getInjector().get(SheetInterceptorService)
   service.writeCellInterceptor.intercept(VALIDATE_CELL, {
     handler: async (last, _cell, next) => {
       await last
-      return next(Promise.resolve(await answer))!
+      return next(Promise.resolve(await answer()))!
     },
   })
   let editing = true
@@ -32,14 +32,15 @@ async function edited(answer: Promise<boolean>) {
   }
   return { runtime, editor, commit: () => commitActiveCellEditor(editor, runtime) }
 }
-const late = (allowed: boolean) =>
+/** Its time starts when the value is validated, not while the workbook still opens. */
+const late = (allowed: boolean) => () =>
   new Promise<boolean>((resolve) => setTimeout(() => resolve(allowed), 50))
 
 it('a value its rule refuses late is not entered', async () => {
   expect(await (await edited(late(false))).commit()).toBe(false)
   expect(await (await edited(late(true))).commit()).toBe(true)
   // refused before the edit has ended, as by a rule of numbers alone
-  expect(await (await edited(Promise.resolve(false))).commit()).toBe(false)
+  expect(await (await edited(async () => false)).commit()).toBe(false)
 })
 
 it('a value entered with Enter and refused late stops a save at once after it, not a later one', async () => {
@@ -50,7 +51,7 @@ it('a value entered with Enter and refused late stops a save at once after it, n
 })
 
 it('in Manual calculation a rule that gets no result holds nothing up', async () => {
-  const { runtime, commit } = await edited(new Promise(() => {}))
+  const { runtime, commit } = await edited(() => new Promise(() => {}))
   setManualCalculation(runtime, true)
   expect(await commit()).toBe(true)
 })

@@ -393,6 +393,7 @@ export default {
   'toast.openFailed': '해당 파일을 열 수 없습니다.',
   'toast.importLottieFailed': '해당 Lottie 파일을 가져올 수 없습니다.',
   'toast.placeImageFailed': '해당 이미지를 배치할 수 없습니다.',
+  'toast.pressToPaste': '붙여넣으려면 {key} 키를 누르세요',
 
   'io.importedLottieName': '가져온 Lottie',
 
@@ -545,6 +546,8 @@ export default {
   'io.svg.definitionHoisted': '정의 {count}개를 <defs>로 옮겼습니다.',
   'io.svg.cssUnsupported': '지원되지 않는 CSS 규칙을 스타일시트로 유지했습니다: {selectors}.',
   'io.svg.scriptStripped': '가져온 마크업에서 스크립트와 이벤트 핸들러를 제거했습니다.',
+  'io.svg.linkedPictures':
+    '연결된 이미지 {count}개는 불러오지 않아 빈 상태로 표시됩니다. 주소는 파일에 남아 있습니다.',
   'io.svg.scriptPreserved':
     '루트 수준 <script> 요소를 문서 헤더에 유지했습니다. 편집기에서는 실행되지 않습니다.',
   'io.svg.scriptSaved': '파일 자체의 스크립트가 함께 저장됩니다.',

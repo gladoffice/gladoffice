@@ -307,6 +307,73 @@ describe('presenter view controls', () => {
     expect(shownIndex()).toBe('2')
   })
 
+  it('a followed zoom zooms into its slide in both windows, a plain link does not', async () => {
+    editor.mapDocument(
+      (d) => {
+        d.pages[2]!.transition = { effect: 'push', duration: 500 }
+        const link = { page: d.pages[2]!.id }
+        d.pages[0]!.elements = [
+          { ...createImage({ id: 'link' }), link, zoom: { kind: 'slide', return: true } },
+          { ...createShape({ id: 'plain' }), link },
+        ]
+      },
+      { noHistory: true },
+    )
+    await start()
+    const arrivals = () =>
+      [document.querySelector('[data-audience-slide]')!, console_()].map((at) =>
+        [...at.querySelectorAll<HTMLElement>('.artboard-tr')].map((n) => n.style.animation).join(),
+      )
+    press(myLink())
+    for (const animation of arrivals()) expect(animation).toContain('artboard-tr-zoom 700ms')
+    // back on the zoom's slide, a plain link comes in with the slide's own transition
+    press(byLabel('Next page'))
+    expect(shownIndex()).toBe('0')
+    press(console_().querySelector('[data-presenter-slide] [data-el-id="plain"]'))
+    for (const animation of arrivals()) {
+      expect(animation).toContain('500ms')
+      expect(animation).not.toContain('artboard-tr-zoom')
+    }
+  })
+
+  it('a click on an object plays its effect in both windows', async () => {
+    editor.mapDocument(
+      (d) => {
+        d.pages[0]!.elements = [
+          createShape({ id: 'question' }),
+          createShape({
+            id: 'answer',
+            animation: {
+              effect: 'fade',
+              duration: 0,
+              delay: 0,
+              trigger: 'click',
+              order: 1,
+              clickOn: 'question',
+            },
+          }),
+        ]
+      },
+      { noHistory: true },
+    )
+    await start()
+    const hidden = () =>
+      [document.querySelector('[data-audience-slide]')!, console_()].map((at) =>
+        at
+          .querySelector('[data-show-slide] [data-el-id="answer"]')!
+          .classList.contains('artboard-anim-hidden'),
+      )
+    expect(hidden()).toEqual([true, true])
+    press(console_().querySelector('[data-presenter-slide] [data-el-id="question"]'))
+    await vi.waitFor(() => expect(hidden()).toEqual([false, false]))
+    expect(shownIndex()).toBe('0')
+    // on the next visit it waits for its click again
+    press(byLabel('Next page'))
+    expect(shownIndex()).toBe('1')
+    press(byLabel('Previous page'))
+    expect(hidden()).toEqual([true, true])
+  })
+
   it('a section zoom comes back after the section’s last shown slide', async () => {
     editor.mapDocument(
       (d) => {

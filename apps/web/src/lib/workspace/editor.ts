@@ -55,7 +55,7 @@ import { currentLang, t } from '../../i18n/runtime.svelte'
 import { askConfirm } from '../dialogs.svelte'
 import { editorKinds, fileKind, isViewer, kindForFile, tileKind } from '../../file-kind'
 import type { ShellKey } from '../../i18n/en'
-import { errorDetails } from '@gladoffice/platform/error-report'
+import { errorDetails, isInputError } from '@gladoffice/platform/error-report'
 import { deliverLibraryItem } from '@gladoffice/platform/library-insert'
 import { errorDetailsCopied } from '../bug-report'
 import { messageForError } from '../error-message'
@@ -186,6 +186,7 @@ function receive(tab: Tab, data: EditorToShell): void {
       tab.failureMessage = notArrived ? data.message : undefined
       tab.failureStack = data.stack
       tab.failureLimit = data.limit === true
+      tab.failureInput = data.input === true
       tab.newerFormat = data.newer
       tab.mounted = false
       tab.saveOnMount = undefined
@@ -443,7 +444,7 @@ export function connect(tab: Tab): void {
       tab.sheetsEngines = pageSheetsEngines(tab.frame.contentWindow)
       watchActivity(tab.frame.contentWindow)
       // and a recovery copy waits for it to rest (docs/spec/quality.md, Recovery copies)
-      watchInput(tab.frame.contentWindow)
+      watchInput(tab.frame.contentWindow, () => (tab.touched = true))
     }
   } catch {
     /* a frame of another origin: its activity is not seen */
@@ -452,6 +453,11 @@ export function connect(tab: Tab): void {
   void agentParts(tab).then(
     (parts) => {
       if (tab.closed || tab.channel !== channel.port1) return
+      if (!tab.frame?.isConnected) {
+        // the frame left the page meanwhile: back in it, it loads again and asks for a channel
+        tab.channel = undefined
+        return
+      }
       attachAgent(tab, parts)
       initialize(tab, channel.port2)
     },
@@ -706,6 +712,7 @@ export async function mountInPage(
       message: messageForError(error),
       ...(stack ? { stack } : {}),
       ...(isBrowserLimit(error) ? { limit: true } : {}),
+      ...(isInputError(error) ? { input: true } : {}),
       ...(await newerField(error)),
     })
   }

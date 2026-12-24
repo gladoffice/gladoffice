@@ -77,7 +77,12 @@ describe('an imported SVG keeps no frame, script or remote load', () => {
         `<path d="M0 0" style="fill:url('https://x.example/p.png');stroke:red"/></g>` +
         `<foreignObject><div ${XHTML} onmouseover="alert(4)" style="background:url(https://x.example/b.png)">t</div></foreignObject></svg>`,
     )
-    expect(all).not.toMatch(/x\.example|onload|onclick|onmouseover|javascript|script:|xml:base/i)
+    // a picture's own address stays as data under a name nothing loads
+    const inert = 'data-gladoffice-href=\\"//x.example/i.png\\"'
+    expect(all).toContain(inert)
+    expect(all.replace(inert, '')).not.toMatch(
+      /x\.example|onload|onclick|onmouseover|javascript|script:|xml:base/i,
+    )
   })
 
   it('an embedded label picture keeps its own picture but no srcset', () => {

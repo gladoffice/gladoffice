@@ -24,7 +24,7 @@ import { historyStep } from '../history-queue'
 import { RecoveryQueue, hasRecoveryChanges } from '../../recovery'
 import type { EditorToShell, ShellToEditor } from '../../protocol'
 import type { WorkspaceAgentMount } from '../../workspace-agent'
-import { autosave, autosaveWhenIdle, restoredFrom, saveTab, unsavedEdit } from './save'
+import { autosave, autosaveWhenIdle, copyHidden, restoredFrom, saveTab, unsavedEdit } from './save'
 import { watchInput } from '../../idle'
 import { prefetchEditor } from '../../prefetch'
 import {
@@ -38,6 +38,7 @@ import {
 import { connect, dropAgentLaunch } from './editor'
 import { openFolder } from './open'
 import { currentKind } from '../../renamed-kinds'
+import { fileNameFor } from '../../doc-name'
 import { editorKinds, kindForFile, learnGladKind } from '../../file-kind'
 import { install } from '../install.svelte'
 import { messageForError } from '../error-message'
@@ -170,6 +171,8 @@ export class Tab {
   failureMessage?: string | undefined
   /** the failure is a known browser limit: no Try again or bug report (shell.md, Opening) */
   failureLimit = $state(false)
+  /** the failure is about the user's input or a missing connection: no bug report (quality.md) */
+  failureInput = $state(false)
   /**
    * The file was made with a newer GladOffice (docs/spec/shell.md, A file of a newer
    * version): with `failure`, it did not open; without, it opened read-only. The panel or
@@ -187,6 +190,10 @@ export class Tab {
   savedRev = $state(0)
   /** the revision the recovery copy holds: the 15 s capture skips a tab still at it */
   copiedRev = -1
+  /** pressed or typed in since that copy: an edit still open is in no revision yet */
+  touched = false
+  /** after a slow copy, no other before this time (`performance.now()`) */
+  copyRestsUntil = 0
   closed = false
   closing = false
   recovery = new RecoveryQueue(() => this.send({ type: 'stop-recovery-copy' }))
@@ -637,9 +644,12 @@ export function startWorkspace(): void {
     }
   })
   // Editors report each edit, so a tab with none since its last copy is not serialized
-  // again (docs/spec/quality.md, Data safety); a hidden page still captures every one.
+  // again (docs/spec/quality.md, Data safety); a hidden page also captures one touched since.
   // Each capture waits for input to rest, as an edit's does.
-  watchInput(window)
+  watchInput(window, () => {
+    const tab = activeTab()
+    if (tab && !tab.frame) tab.touched = true
+  })
   window.setInterval(() => {
     for (const tab of workspace.tabs)
       if (unsavedEdit(tab)) autosaveWhenIdle(tab, () => unsavedEdit(tab))
@@ -682,7 +692,7 @@ export function startWorkspace(): void {
     if (tab && kind) void openWith(tab, kind)
   })
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) for (const tab of workspace.tabs) if (tab.dirty) void autosave(tab)
+    if (document.hidden) for (const tab of workspace.tabs) void copyHidden(tab)
   })
 }
 
@@ -692,21 +702,34 @@ const withCopiesLimit = (text: string): string =>
 
 /**
  * A tab restored on its stored file, or seeded when it had none, showing its recovery copy:
- * that copy is never its own file (docs/spec/shell.md, Save state).
+ * that copy is never its own file (docs/spec/shell.md, Save state). One marked `asNew` is no
+ * version of the file: a document of its own, stored so before the old copy goes, in the editor
+ * of its format (Restore).
  */
-function restoredTab(
+export async function restoredTab(
   kind: EditorKind,
   original: OfficeFile | undefined,
   recovery: OfficeFile | undefined,
   saved: SessionTab,
-): Tab {
-  const tab = createTab(kind, (original ?? recovery)!, saved, false)
+  show = false,
+): Promise<Tab> {
+  const old = recovery?.asNew && recovery
+  if (old) {
+    recovery = { ...old, id: crypto.randomUUID(), asNew: undefined }
+    const stored = platform.autosave.put(recovery)
+    // not stored (no room): the old copy stays, and is offered again
+    await stored.then(() => platform.autosave.remove(old.id, old)).catch(() => {})
+    original = undefined
+    kind = kindForFile(old) ?? kind
+    saved = { ...saved, title: fileNameFor(saved.title, old.name, true) }
+  }
+  const tab = createTab(kind, (original ?? recovery)!, saved, show)
   if (!original) {
     tab.seedFromFile()
     tab.seedIsRecovery = true
   }
-  // a file of its own, not only a recovery copy (shell.md, Save as type)
-  else tab.named = true
+  // the name of a file, not only a recovery copy's (shell.md, Save as type)
+  tab.named = !!original || !!old
   if (recovery) restoredFrom(tab, recovery)
   return tab
 }
@@ -730,9 +753,9 @@ function offerRecovery(
     [
       {
         label: () => t('restore'),
-        run: () => {
+        run: async () => {
           for (const { recovery, kind, original } of unclaimed)
-            restoredTab(kind, original, recovery, {
+            await restoredTab(kind, original, recovery, {
               id: crypto.randomUUID(),
               kind,
               fileId: recovery.id,
@@ -806,7 +829,7 @@ export async function restoreSession(startupRoute: string): Promise<void> {
       }
       // a document that was never saved is unsaved work only if the session says so
       const dirty = saved.dirty || (!!original && hasRecoveryChanges(original, recovery))
-      const tab = restoredTab(saved.kind, original, recovery, { ...saved, dirty })
+      const tab = await restoredTab(saved.kind, original, recovery, { ...saved, dirty })
       tab.restoredFrom = saved.restoredFrom
       if (dirty) recovered += 1
     }

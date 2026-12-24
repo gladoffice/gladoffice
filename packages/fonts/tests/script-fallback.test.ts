@@ -34,6 +34,13 @@ describe('script fallback', () => {
     expect(fallbackRuns('Noto Sans Bengali', 'নমস্কার।')).toEqual([
       { text: 'নমস্কার।', family: 'Noto Sans Bengali' },
     ])
+    // digits, brackets and Latin words between a text and its sign change nothing
+    for (const text of ['شارع 12، الرياض', 'هل (نعم)؟', 'من ABC؟', '2024؟', '؟'])
+      expect(fallbackRuns('Inter', text).find((r) => /[،؟]/.test(r.text))?.family, text).toBe(
+        'Noto Sans Arabic',
+      )
+    expect(fallbackRuns('Inter', 'साल 2024।').at(-1)?.family).toBe('Noto Sans Devanagari')
+    expect(fallbackFamilies('Noto Sans Bengali', 'সাল (ABC) 2024।')).toEqual([])
     // neither sign makes a family lack a script (the templates' check)
     expect(coversText(['latin'], '฿500')).toBe(true)
     expect(coversText(['bengali'], 'নমস্কার।')).toBe(true)

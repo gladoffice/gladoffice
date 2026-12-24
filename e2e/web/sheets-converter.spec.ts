@@ -15,6 +15,7 @@ import {
   fallbackFileApis,
   repoRoot,
   saveDownload,
+  SAVE_ITEM,
 } from './helpers'
 
 // the first conversion on a page downloads the Calc module (about 29 MB compressed)
@@ -202,7 +203,7 @@ for (const format of ['xls', 'ods'] as const)
     // Save (not Save As): the file's own format, under its own name
     const next = page.waitForEvent('download')
     await frame.locator('.gladoffice-file-menu-trigger').click()
-    await frame.getByRole('menuitem', { name: /^Save(?! As)/ }).click()
+    await frame.getByRole('menuitem', { name: SAVE_ITEM }).click()
     const download = await next
     expect(download.suggestedFilename()).toBe(`styled-workbook.${format}`)
     const path = info.outputPath(`saved.${format}`)

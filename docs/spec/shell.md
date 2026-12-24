@@ -3010,7 +3010,8 @@ front tab only`, `a kept save is dropped when the editor could not open in time`
       differ only in their line ends are the same.
     - The question names the file, with **Replace**, **Save As** (the primary button, so Enter
       never replaces) and **Cancel**. Save As opens the picker on that button's own click; if
-      the browser no longer counts it, "ready to save" asks for another (above). After Replace
+      the browser no longer counts it, "ready to save" asks for another (above), and closes when
+      the AI run that waits for it is stopped (`dialog-frame.test.ts`). After Replace
       the version history also keeps what was replaced (version-history.md). An agent gets the
       error `stale` with the reason instead of a question, and nothing is written.
     - A file whose drive or folder is gone (unplugged, offline, renamed) is said to be so
@@ -3028,15 +3029,21 @@ folder that is gone says so`).
       the stored copy follows it. Where reading it would ask, the stored copy opens and the
       check above protects the file. So it does for a file that is gone or was emptied (a save
       picker empties the file it is given): the copy may be the only one left. A network drive or
-      a cloud folder that does not answer is given 3 s, then the stored copy opens too; the last
-      session's files are read together, so several such files are waited for once. Only the read
+      a cloud folder that does not answer is given 3 s, then the stored copy opens too. A file
+      the person opens from Recent files is read as it comes, and the 3 s count from the last part
+      that came (in the desktop app, parts of 1 MB), so a large one on a slow drive that does answer
+      opens as it is on disk, however long it takes. After 1 s a notice says that it is opening, with
+      Cancel; other work goes on, and whoever has gone to another tab stays there when it opens. The last
+      session's files (and a package folder) have 3 s in all, as the tabs wait for them; they are
+      read together, so several such files are waited for once. Only the read
       for the version Replace keeps has no limit. Opening a changed file that a tab already shows (a double
       click, a pick, Recent files) opens it again in that tab's place when the tab has no
       unsaved changes, and else keeps them and says so (`changedOnDiskOpen`). When storage refuses that
       look, the tab shows as it is (`a file opened again shows its tab when storage refuses the
 look for a change`).
     - Tests: `packages/platform/tests/disk-changes.test.ts` (`a file changed on disk`, `a package
-folder changed on disk`), `apps/web/tests/disk-changes.test.ts`, `shell: the question about a
+folder changed on disk`, `on a slow drive, opened from Recent files`), `a slow recent file says
+that it is opening, and can be given up or left to open` (`apps/web/tests/recent-open.test.ts`), `apps/web/tests/disk-changes.test.ts`, `shell: the question about a
 file changed on disk answers Replace, Save As or nothing`
       (`apps/web/tests/components/dialog-frame.test.ts`), `e2e/web/disk-changes.spec.ts`.
   - A save whose destination the user picked (Save As, or a Save the picker had to place: a
@@ -3155,7 +3162,17 @@ marks the tab saved, but not a document in no file` (`apps/web/tests/save-state.
 format`), and the tab keeps its file's name when that editor reports the copy's. In the
       browser: `a FLAC tab restored after a reload saves over the file with its cover and
 comments`, `a mono 22.05 kHz MP3 saves over its file as one, unasked, after a reload` and `… once it
-has a recovery copy` (`e2e/web/save-over-original.spec.ts`). A copy that lacks what the file holds makes that first Save a Save As
+has a recovery copy` (`e2e/web/save-over-original.spec.ts`). A copy marked `asNew` holds what
+      the file's own format cannot (a .md's .docx): a restore makes it the copy of a new,
+      unsaved document, stored under an id of its own before the old one goes (with no room for it
+      the old one stays, and is offered again). The document opens in the editor of the copy's
+      format, named as the tab was with the copy's extension, and has nothing in common with the
+      file from then on: opening the file opens the file, and a Save leaves it in Recent files. The
+      mark alone decides this, never the tab's name, a rename or the editor the file opens in
+      (`apps/web/tests/workspace-recovery.test.ts`: `a copy in another format is restored as a new
+document of that format, whatever its tab is named`, `a crash while a copy becomes a document of its
+own leaves one`, `a file opened again beside the document restored from its copy leaves that one
+alone`). A copy that lacks what the file holds makes that first Save a Save As
       (`saveAsFirst`): a sound's WAV copy without the tags of its MP3, FLAC or Opus (audio.md,
       Recovery; `a restored sound saves over its file only when its copy kept the tags`), or
       the workbook of a JSON, CSV or TSV file (conversions.md, 6; spreadsheet.md, CSV and TSV

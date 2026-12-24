@@ -170,7 +170,7 @@ it('an edited plain paragraph keeps its inserted paragraph mark on save', async 
   const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
   const reopened = await parseDocx(await saveDocx(parsed, plan.saveBlocks))
   expect(reopened.blocks[0].runs?.map((run) => run.text).join('')).toBe('Edited Plain')
-  expect(reopened.blocks[0].paraMarkIns).toBe(true)
+  expect(reopened.blocks[0].paraMarkIns).toMatchObject({ author: 'A' })
 })
 
 it('a list item in a table cell whose mark is inserted has no number in Original view', async () => {

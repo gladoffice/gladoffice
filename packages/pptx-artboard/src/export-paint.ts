@@ -20,7 +20,13 @@ export type LoadImage = (src: string) => Promise<{ bytes: Uint8Array; ext: strin
 
 export interface ExportNotice {
   page: number
-  kind: CanvasElement['type'] | 'image-source' | 'animation-effect' | 'workbook'
+  kind:
+    | CanvasElement['type']
+    | 'image-source'
+    | 'animation-effect'
+    | 'workbook'
+    | 'equation'
+    | 'smartart'
   /** the element's name or id */
   element: string
 }

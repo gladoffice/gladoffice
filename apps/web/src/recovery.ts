@@ -15,6 +15,11 @@ export class RecoveryQueue {
     this.stop = stop
   }
 
+  /** a snapshot is being taken: `run` joins it */
+  get running(): boolean {
+    return !!this.pending
+  }
+
   run(snapshot: () => Promise<void>): Promise<void> {
     if (this.closed || this.paused) return Promise.resolve()
     if (this.pending) return this.pending

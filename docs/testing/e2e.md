@@ -136,6 +136,17 @@ With a lane on 4704 the first two serve on 4724 and 4744. Lanes stay at least 10
 (a lane runs one worker, so one spec at a time) and joins the table.
 The template, picture and font sites keep the ports their build was made for.
 
+## Product code in a spec's Node process
+
+A spec may call product code in Node (`imagesToPdf`, `saveDocx`). Playwright compiles what a
+spec imports statically to CommonJS and what an `import()` loads to an ES module, but remembered
+each file under its name alone: once any spec of the run had compiled a file statically, an
+`import()` of it, or of a module that needs it, got the CommonJS code and failed ("exports is not
+defined in ES module scope", "does not provide an export named …"). It showed only in runs of
+many spec files. `patches/playwright@1.62.1.patch` makes it remember the two forms apart, so a
+product module may load its parts lazily without a word in the specs; carry the patch over when
+Playwright is updated (`tools/tests/dependency-upgrades.test.mjs` fails until then).
+
 ## Timing in tests
 
 A test that compares elapsed time with a fixed limit tests the machine as much as the code:
@@ -276,6 +287,11 @@ GLADOFFICE_HARNESS_CHECK=1 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
   and style site) turn Firefox's COOP handling off
   (`browser.tabs.remote.useCrossOriginOpenerPolicy`); no test there checks COOP, and
   `apps/styles-site/tests/site-headers.test.ts` checks the headers.
+
+- Headless Firefox's clipboard holds text and HTML only: `clipboard.write` of a PNG resolves,
+  and the read and the paste event then hold nothing. Firefox with a window keeps it: the Image
+  editor's Ctrl+C, Ctrl+X and Ctrl+V were pressed in one on a virtual display (2026-12-24). A
+  test that copies a picture calls `carryPictures` (`e2e/web/helpers/clipboard.ts`).
 
 - Playwright's Firefox keeps WebAssembly at its baseline compiler (its debugger is attached;
   turning the baseline compiler off leaves "no WebAssembly compiler available"), so long WASM

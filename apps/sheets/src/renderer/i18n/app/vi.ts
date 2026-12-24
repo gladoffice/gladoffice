@@ -316,6 +316,10 @@ export const vi = {
   appDvNeedsIndexed:
     'Chỉnh sửa xác thực dữ liệu yêu cầu trang tính này phải được lập chỉ mục đầy đủ trước — vui lòng thử lại sau giây lát.',
   appPivotSheetNoDuplicate: 'Trang tính này chứa PivotTable — chưa hỗ trợ nhân bản trang tính.',
+  appDuplicateObjects:
+    'Trang tính này chứa bộ cắt dữ liệu, điều khiển biểu mẫu, đối tượng nhúng hoặc bảng được tải từ truy vấn — chưa hỗ trợ nhân bản trang tính.',
+  appDuplicateVisuals:
+    'Bản sao sẽ hiển thị các biểu đồ, hình ảnh và hình dạng của nó sau khi sổ làm việc được lưu và mở lại, đúng như hiện có trong tệp.',
   appDuplicateScopedNames:
     'Trang tính này có các tên đã xác định trong phạm vi trang tính — chưa hỗ trợ nhân bản trang tính.',
   appMoveRowsColsUnsaved:
@@ -323,6 +327,10 @@ export const vi = {
   appNoWorkbookOpen: 'Không có sổ làm việc nào đang mở.',
   appDvListOptions: 'Danh sách: {items}',
   appDvListFromRange: 'Danh sách (từ vùng {range})',
+  appDvListTooLong:
+    'Các lựa chọn gộp lại dài hơn {max} ký tự, Excel không mở được. Hãy nhập chúng vào các ô rồi chọn vùng đó.',
+  appDvMessageTooLong:
+    'Thông báo có thể chứa {max} ký tự, như trong Excel. Phần còn lại không được giữ lại.',
   appRuleBrokenRef: 'Tham chiếu bị hỏng (#REF!) — quy tắc này không bao giờ có thể áp dụng',
   appApplyTxFailed: 'Không thể áp dụng nhóm thay đổi.',
   appPreviewOtherWorkbook: 'Bản xem trước thuộc về một sổ làm việc khác — hãy tạo bản mới.',
@@ -569,6 +577,8 @@ export const vi = {
   appSavingEdits: 'Đang lưu {count} chỉnh sửa…',
   appSaved: 'Đã lưu.',
   appSavingAs: 'Đang lưu dưới dạng {format}…',
+  appThreadsBecameNotes:
+    'Các chuỗi nhận xét đã sửa được lưu thành ghi chú, không kèm ngày và dấu “đã giải quyết”: {count}',
   appSaveFailed: 'Không thể lưu sổ làm việc.',
   appCfRuleUnsaveable:
     'Quy tắc định dạng có điều kiện này không thể lưu vào xlsx — hãy chuyển sang loại quy tắc khác.',

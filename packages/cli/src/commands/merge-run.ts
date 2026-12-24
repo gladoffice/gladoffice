@@ -632,7 +632,7 @@ async function mergeXlsx(
     before,
     write: async () => {
       if (!ops.length) return await writeChecked(output, readInput(path))
-      const source = readFileSync(path)
+      const source = Buffer.from(readInput(path))
       const r = await runWorkbookDsl(source, ops, undefined, ctx, { sourcePath: path })
       await writeWorkbook(source, r.edits, output, {
         plan: r.sheetPlan,

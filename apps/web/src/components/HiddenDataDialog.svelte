@@ -15,6 +15,7 @@
     type HiddenItem,
     type HiddenItemField,
   } from '@gladoffice/ooxml-repair/hidden-data'
+  import type { OfficeFile } from '@gladoffice/platform'
   import { isProtectedPackage } from '@gladoffice/platform/protected-package'
   import { openErrorText } from '@gladoffice/ui/open-errors'
   import { currentLang, t } from '../i18n/runtime.svelte'
@@ -101,9 +102,18 @@
     const kind = hiddenDataKind(open)
     if (!kind) return []
     const file = await captureTab(open)
-    if (isProtectedPackage(file))
-      throw new Error(await openErrorText(currentLang(), 'needsPassword'))
-    return inspectHiddenData(file.bytes, kind)
+    return inspectHiddenData((await unlocked(file)).plain, kind)
+  }
+
+  /** the package inside a workbook under Excel's own password, which nobody is asked for */
+  async function unlocked(
+    file: OfficeFile,
+  ): Promise<{ plain: Uint8Array; encrypt?: (next: Uint8Array) => Promise<Uint8Array> }> {
+    if (!isProtectedPackage(file)) return { plain: file.bytes }
+    const { decryptDocx, unaskedPassword } = await import('@gladoffice/docs-core/docx-crypto')
+    const opened = await decryptDocx(file.bytes, unaskedPassword(file.name)).catch(() => undefined)
+    if (!opened) throw new Error(await openErrorText(currentLang(), 'needsPassword'))
+    return opened
   }
 
   function close(): void {
@@ -125,8 +135,10 @@
     const file = await captureTab(open)
     const rev = captureRev(file) ?? open.editRev
     const current = () => !open.closed && open.editRev <= rev
-    const bytes = await removeHiddenData(file.bytes, kind, categories)
-    if (bytes === file.bytes) return
+    const { plain, encrypt } = await unlocked(file)
+    const cleaned = await removeHiddenData(plain, kind, categories)
+    if (cleaned === plain) return
+    const bytes = encrypt ? await encrypt(cleaned) : cleaned
     const next = await reopenUnsaved(
       open,
       { ...file, bytes, lastModified: Date.now() },

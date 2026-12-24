@@ -441,6 +441,7 @@ export const en = {
   'toast.openFailed': 'Unable to open that file.',
   'toast.importLottieFailed': 'Unable to import that Lottie file.',
   'toast.placeImageFailed': 'Unable to place that picture.',
+  'toast.pressToPaste': 'Press {key} to paste',
 
   'io.importedLottieName': 'Imported Lottie',
 
@@ -590,6 +591,8 @@ export const en = {
   'io.svg.definitionHoisted': '{count} definition(s) were moved into <defs>.',
   'io.svg.cssUnsupported': 'Unsupported CSS rules were kept as a stylesheet: {selectors}.',
   'io.svg.scriptStripped': 'Scripts and event handlers were removed from the imported markup.',
+  'io.svg.linkedPictures':
+    '{count} linked picture(s) are not loaded and show empty. Their addresses stay in the file.',
   'io.svg.scriptPreserved':
     'A root-level <script> element was kept in the document header; it is not run in the editor.',
   'io.svg.scriptSaved': "The file's own script is saved with it.",

@@ -6,7 +6,14 @@ import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import JSZip from 'jszip'
 import { resolve } from 'node:path'
-import { converterManifest, dropFile, fallbackFileApis, repoRoot, saveDownload } from './helpers'
+import {
+  converterManifest,
+  dropFile,
+  fallbackFileApis,
+  repoRoot,
+  saveDownload,
+  SAVE_ITEM,
+} from './helpers'
 
 // the first conversion on a page downloads the Impress module (about 29 MB compressed)
 test.setTimeout(180_000)
@@ -114,7 +121,7 @@ test('a .ppt edited and saved stays a .ppt and reopens with the edit', async ({
   // Save (not Save As): the file's own format, under its own name
   const next = page.waitForEvent('download')
   await frame.locator('.gladoffice-file-menu-trigger').click()
-  await frame.getByRole('menuitem', { name: /^Save(?! [Aa]s)/ }).click()
+  await frame.getByRole('menuitem', { name: SAVE_ITEM }).click()
   const download = await next
   expect(download.suggestedFilename()).toBe('legacy-sample.ppt')
   const path = testInfo.outputPath('saved.ppt')

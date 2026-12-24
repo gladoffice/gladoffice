@@ -6,7 +6,7 @@ import { expect, test } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
-import { dropFile, editor, fallbackFileApis, repoRoot } from './helpers'
+import { confirmHtmlExport, dropFile, editor, fallbackFileApis, repoRoot } from './helpers'
 
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 const occurrences = (text: string, part: string) => text.split(part).length - 1
@@ -43,6 +43,7 @@ for (const format of ['HTML (single file)', 'EPUB (.epub)'])
     await frame.locator('.gladoffice-file-menu-trigger').click()
     await frame.getByRole('menuitem', { name: 'Export', exact: true }).click()
     await frame.getByRole('menuitem', { name: format, exact: true }).click()
+    if (format.startsWith('HTML')) await confirmHtmlExport(frame)
     const bytes = await readFile((await (await next).path())!)
     const text = format.startsWith('HTML')
       ? bytes.toString('utf8')

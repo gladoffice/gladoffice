@@ -200,6 +200,16 @@ export async function openArtwork(
     if (!clock) continue
     // its text's fonts, which an image cannot see on the page, go into every frame
     const fonts = await artworkFontCss(text)
+    // the canvas's <img> fits the drawing into the picture's box by its viewBox, where
+    // drawImage would stretch it: a frame takes the box's own size. A file without a
+    // viewBox is stretched by an <img> too
+    const { imgW, imgH } = cropGeometry(el)
+    const fitted = /<svg\b[^>]*\sviewBox=/.test(text)
+    const frameAt = (ms: number) => {
+      const frame = clock.frameAt(ms)
+      if (!fitted) return frame
+      return frame.replace(/ width="[^"]*" height="[^"]*"/, ` width="${imgW}" height="${imgH}"`)
+    }
     out.push({
       clip: {
         id: el.id,
@@ -208,8 +218,7 @@ export async function openArtwork(
         artwork: { duration: clock.duration },
       },
       size,
-      draw: (ms) =>
-        paintSvg(artworkFrameWithFonts(clock.frameAt(ms), fonts), el, size).catch(() => null),
+      draw: (ms) => paintSvg(artworkFrameWithFonts(frameAt(ms), fonts), el, size).catch(() => null),
     })
   }
   return out

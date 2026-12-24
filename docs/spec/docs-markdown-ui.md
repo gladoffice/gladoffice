@@ -44,8 +44,19 @@ not read back bare (`[a]` or `&copy;` in it, inside bold text, more text right a
 inline code keep the shared converter's monospace run formatting in the canvas.
 External and
 relative image references remain inert and are never fetched. The editor shows
-their existing alt-text fallback; saving retains the authored reference. Embedded
+their existing alt-text fallback; saving retains the authored reference. A link around a
+picture (`[![Build](badge.svg)](https://…)`, most READMEs' badges) stays on the picture, as a mark
+of its node, in every conversion of the shared parser: a save writes it back, HTML has it, and in
+Word the alt text of a picture that is not embedded carries it. Text and a picture in one link
+save as links beside each other with the same address. Embedded
 PNG/JPEG/GIF images use a data-only loader. New image bytes export as data URLs.
+
+A line end inside a paragraph of the source (a wrapped line) shows as a line end in the canvas,
+where the lines stay as the file has them, but it is no break of the text: its `hardBreak` carries
+`markdownSoft`, and a save writes a plain line end back, where a forced break (two spaces, a
+backslash, Shift+Enter) saves as one. In a list item it is written under the item's text. A wrapped line the user empties is not written, since a blank
+line would end the paragraph, and a heading takes a space there, being one line. The space or line
+end between two pictures of a paragraph is kept too.
 
 YAML frontmatter stays outside the editing canvas and is retained verbatim,
 with the blank lines that follow it (a save adds none).
@@ -65,6 +76,10 @@ Acceptance criteria (test names):
 - `exposes the shared Markdown document without changing conversions`
 - `serializes shared Markdown documents without mounting authored images`
 - `Markdown files import editable headings and inline formatting and save edits`
+- `a picture keeps the link around it, to Markdown, HTML and Word`
+- `Markdown files keep the link around a picture, and refuse an unsafe one`
+- `Markdown files keep a wrapped line wrapped, and a forced break forced`
+- `a line emptied or a heading made of wrapped lines stays one block`
 - `Markdown files preserve nested loose lists, ordered starts and task state`
 - `Markdown files preserve quotes, code languages, dividers and formulas`
 - `prices stay text with their dollars, and text that would read as math saves with \$`
@@ -194,10 +209,18 @@ Recovery uses the same Markdown capture and reopens the resulting `.md` through
 the importer. Source metadata and enriched JSON remain available together through
 a copied session snapshot for callers that need to inspect the current state.
 The existing recovery pipeline only stores routed `OfficeFile` bytes, so this block
-does not invent an internal JSON envelope disguised as Markdown. Unsupported edits
-return diagnostics without bytes; the host must not acknowledge a recovery copy
-for that result. Durable recovery of such unsupported edits remains a host storage
-extension, separate from ordinary Markdown saving.
+does not invent an internal JSON envelope disguised as Markdown.
+
+What a text format (.txt, .md, .html) cannot hold is in a Word copy, `<name>.docx`, marked
+`asNew`: it comes back as a new Word document, whose Save never writes over the text file
+(shell.md, Restore). That is
+the case when the export is refused with diagnostics, when something outside the text was edited
+(page, header, notes, styles…), and when a kind of formatting the opened file had none of is lost
+by the export, as a paragraph centred in a .md is, with no diagnostic. A block with such a kind is
+exported and read again, once for each kind; the whole file never is, which takes seconds from
+about 100 KB on. This is asked before the copy is written, so a long document is not written twice. Typing alone, and any
+formatting the format has a form for, keep the copy in the file's own format. The Word copy does
+not hold a .md's frontmatter, which stays in the file itself.
 
 Opening a newer source or disposing invalidates pending conversion, initialization
 and serialization. Captures that overlap adoption also become stale, so background
@@ -213,6 +236,10 @@ Lifecycle acceptance criteria (test names):
 - `Markdown sessions restore original bytes after undo to the clean snapshot`
 - `Markdown sessions adopt saved identity without cleaning later edits`
 - `Markdown background captures preserve an earlier save receipt`
+- `a recovery copy of %s holds formatting its format cannot, as a Word document`, `a Markdown
+recovery copy stays Markdown while Markdown holds every edit`, `a page colour given to a Markdown
+document is in its recovery copy`, `formatting a Save as Markdown dropped is in the next recovery
+copy` (`native-derived-document.test.ts`)
 - `Markdown sessions reject mismatched, foreign and out-of-order save receipts`
 - `Markdown sessions refuse unsupported saves and recovery without changing the baseline`
 - `Markdown sessions ignore imports superseded before initialization`

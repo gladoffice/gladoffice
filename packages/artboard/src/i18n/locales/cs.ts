@@ -400,6 +400,7 @@ export default {
   Starts: 'Začátek',
   'With the page': 'Spolu se stránkou',
   'On click': 'Po kliknutí',
+  'On click of {name}': 'Po kliknutí na: {name}',
   Duration: 'Trvání',
   Delay: 'Zpoždění',
   Preview: 'Náhled',

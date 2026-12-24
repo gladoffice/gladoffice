@@ -402,6 +402,7 @@ export default {
   Starts: 'Inizio',
   'With the page': 'Con la pagina',
   'On click': 'Al clic',
+  'On click of {name}': 'Al clic su {name}',
   Duration: 'Durata',
   Delay: 'Ritardo',
   Preview: 'Anteprima',

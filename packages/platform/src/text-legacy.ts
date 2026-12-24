@@ -82,9 +82,48 @@ function sniffUtf16WithoutBom(bytes: Uint8Array): 'utf-16le' | 'utf-16be' | null
   return null
 }
 
-// The most frequent hangul syllables of Korean text. Chinese text read as EUC-KR also
-// turns into hangul (GB2312's first rows sit where EUC-KR keeps it), but spread over all
-// 2 350 syllables and mixed with hanja; real Korean is mostly these.
+type DoubleByteName = Exclude<LegacyEncodingName, 'windows-1252'>
+
+// Where each double-byte standard put its everyday characters: rows of signs, then the first
+// level of ideographs, or the syllables (lead bytes from-to, and the first trail byte). Other
+// text read in that encoding lands mostly outside these rows. Big5's third row is left out:
+// its bopomofo is what GBK's full-width punctuation reads as.
+const EVERYDAY_ROWS: Readonly<Record<DoubleByteName, readonly [number, number, number][]>> = {
+  gb18030: [
+    [0xa1, 0xa3, 0xa1],
+    [0xb0, 0xd7, 0xa1],
+  ],
+  shift_jis: [
+    [0x81, 0x83, 0x40],
+    [0x88, 0x98, 0x40],
+  ],
+  big5: [
+    [0xa1, 0xa2, 0x40],
+    [0xa4, 0xc6, 0x40],
+  ],
+  'euc-kr': [
+    [0xa1, 0xa3, 0xa1],
+    [0xb0, 0xc8, 0xa1],
+  ],
+}
+const everydayCharacters = new Map<TextEncodingName, Set<string>>()
+
+function everyday(encoding: DoubleByteName): Set<string> {
+  let characters = everydayCharacters.get(encoding)
+  if (!characters) {
+    const bytes: number[] = []
+    for (const [from, to, first] of EVERYDAY_ROWS[encoding])
+      for (let lead = from; lead <= to; lead++)
+        for (let trail = first; trail <= 0xfe; trail++) if (trail !== 0x7f) bytes.push(lead, trail)
+    characters = new Set(decode(new Uint8Array(bytes), encoding))
+    everydayCharacters.set(encoding, characters)
+  }
+  return characters
+}
+
+// The most frequent hangul syllables of Korean text. GBK's and EUC-KR's first rows are the
+// same bytes: Chinese read as Korean spreads over all 2 350 syllables, real Korean is mostly
+// these.
 const COMMON_HANGUL = new Set(
   '이다는의에가을를하고지서기사한로어수도인나자리게대해들으은적시그정있요것보일전부상주마비만우무과니면라여내제아오구소장동성신경중위원생방화문학연모때까던습데었았겠할했합입당저말같많알없되된될더또용점번째명년월간안업실결관계회국세거운발물체개공행미본분후각터반식단'.split(
     '',
@@ -92,83 +131,82 @@ const COMMON_HANGUL = new Set(
 )
 
 /**
- * How plausible a decoding is: CJK and ASCII good, replacement and control characters
- * bad. Kana and common hangul count more than an ideograph: GB18030 reads the bytes of
- * Shift-JIS and EUC-KR text as ideographs too, and without these the tie went to GBK
- * whatever the text was (docs/spec/conversions.md, Text encodings).
+ * How much of a reading is everyday text: a character of the encoding's everyday rows is
+ * worth the bytes it was written in, a rare one nothing, a broken or control one less.
+ * (docs/spec/conversions.md, Text encodings.)
  */
-function score(text: string): number {
+function score(text: string, encoding: TextEncodingName): number {
+  const rows = encoding in EVERYDAY_ROWS ? everyday(encoding as DoubleByteName) : undefined
   let value = 0
   let index = 0
   for (const character of text) {
-    const code = character.codePointAt(0) ?? 0
+    const code = character.codePointAt(0)!
     const at = index
     index += character.length
-    if (character === '\uFFFD') value -= 20
-    // an emoji or dingbat: GB18030 writes it in four bytes, which UTF-16 reads as two
-    // rare ideographs (at most 3 each); a file holding little else went to UTF-16
-    else if ((code >= 0x1f000 && code <= 0x1faff) || (code >= 0x2600 && code <= 0x27bf)) value += 7
-    else if (code < 0x20 && character !== '\n' && character !== '\r' && character !== '\t')
-      value -= 10
-    else if (code < 0x7f) value += 1
-    // an accented Latin letter inside a word (München, Fläche, Ação): the signature of
-    // Windows-1252 text. Its byte and the letter after it also form a valid GBK or Big5
-    // pair, which read as one ideograph would otherwise outscore it; double-byte text
-    // read as Windows-1252 seldom puts such a letter inside an ASCII word.
-    else if (isLatinLetter(code) && insideLatinWord(text, at)) value += 3
-    // half-width katakana is the signature of double-byte text misread as
-    // Shift_JIS, and near-absent from real text: never a good sign
-    else if (code >= 0xff61 && code <= 0xff9f) value -= 2
-    // bopomofo is how Big5 reads GBK's full-width punctuation (，：；), and rare in real
-    // text: without this GBK dialogue (“” —— ……) scored higher as Big5
-    else if (code >= 0x3105 && code <= 0x312f) value -= 2
-    // hiragana and katakana: Japanese text, which GB18030 reads as rare ideographs
-    else if (code >= 0x3041 && code <= 0x30ff) value += 3
-    else if (code >= 0xac00 && code <= 0xd7af) value += COMMON_HANGUL.has(character) ? 3 : 1
-    else if (
-      (code >= 0x3000 && code <= 0x9fff) || // CJK punctuation, unified ideographs
-      (code >= 0xff00 && code <= 0xffef) // full-width forms
-    )
-      value += 2
+    if ((code >= 0x20 && code < 0x7f) || code === 0x0a || code === 0x0d || code === 0x09) value += 1
+    else if (encoding === 'windows-1252' && code > 0x7f) value += westernPoints(text, at, code)
+    else if (code < 0xa0 || code === 0xfffd) value -= 10
+    // no other text makes a whole UTF-8 sequence but by rare chance: a file cut in one stays UTF-8
+    else if (encoding === 'utf-8') value += 4
+    else if (code >= 0x1f000 && code <= 0x1faff) value += 4
+    // GB18030 takes four bytes for a dingbat; in UTF-16 one is just an ASCII letter and & or '
+    else if (code >= 0x2600 && code <= 0x27bf && encoding === 'gb18030' && !rows!.has(character))
+      value += 4
+    else if (encoding === 'euc-kr' && code >= 0xac00 && rows!.has(character))
+      value += COMMON_HANGUL.has(character) ? 3 : 1.8
+    else if (rows ? rows.has(character) : isEastAsian(code)) value += 2
   }
   return value
+}
+
+/** The blocks UTF-16 text without one NUL byte (no space, no line end) is written in. */
+function isEastAsian(code: number): boolean {
+  return (
+    (code >= 0x3000 && code <= 0x30ff) ||
+    (code >= 0x4e00 && code <= 0x9fff) ||
+    (code >= 0xac00 && code <= 0xd7a3) ||
+    (code >= 0xff00 && code <= 0xffef)
+  )
+}
+
+// the signs Windows-1252 has in 0x80-0x9F, without the rare ones (ƒ is half of a katakana)
+const WESTERN_SIGNS = new Set('€„…Š‹ŒŽ‘’“”•–—™š›œžŸ')
+
+/**
+ * A Western character stands beside ASCII letters (Köln, d’onde, ¿Puedo); the halves of
+ * double-byte characters stand beside each other. Inside a word it is worth more than its
+ * byte: with the next letter it is also one everyday ideograph of Shift-JIS or Big5.
+ */
+function westernPoints(text: string, at: number, code: number): number {
+  if ((code < 0xa0 || code > 0xff) && !WESTERN_SIGNS.has(text[at]!)) return 0
+  const before = text.charCodeAt(at - 1)
+  const opensWord = (code === 0xa1 || code === 0xbf) && !(before > 0x7f)
+  const letters =
+    Number(opensWord || isAsciiLetter(before)) + Number(isAsciiLetter(text.charCodeAt(at + 1)))
+  return 0.5 + letters / 2
 }
 
 function isAsciiLetter(code: number): boolean {
   return (code >= 0x41 && code <= 0x5a) || (code >= 0x61 && code <= 0x7a)
 }
 
-/** À-ÿ without × and ÷: the accented letters of Windows-1252. */
-function isLatinLetter(code: number): boolean {
-  return code >= 0xc0 && code <= 0xff && code !== 0xd7 && code !== 0xf7
-}
-
-/** Letters on both sides of `at`, at least one of them ASCII. */
-function insideLatinWord(text: string, at: number): boolean {
-  const before = text.charCodeAt(at - 1)
-  const after = text.charCodeAt(at + 1)
-  const letter = (code: number) => isAsciiLetter(code) || isLatinLetter(code)
-  return letter(before) && letter(after) && (isAsciiLetter(before) || isAsciiLetter(after))
-}
-
 /**
- * The encoding that reads these (not UTF-8) bytes most plausibly, scored on the first
- * MiB only: scoring every candidate over a 40 MB file took seconds. UTF-16 is a
- * candidate too: text that is almost all non-ASCII carries almost no NUL bytes. Ties
- * go to `preferred`, then to the order of the candidates.
+ * The encoding that reads these (not UTF-8) bytes as the most everyday text, scored on the
+ * first MiB only: scoring every candidate over a 40 MB file took seconds. A tie goes to
+ * `preferred`, then to the order of the candidates; UTF-16 comes last, since any two ASCII
+ * letters are also one of its ideographs.
  */
 export function detectLegacyEncoding(bytes: Uint8Array, preferred?: string): TextEncodingName {
   const sample = bytes.subarray(0, SCORE_SAMPLE_BYTES)
   let best: TextEncodingName = 'utf-8'
-  let bestScore = score(decode(sample, 'utf-8') ?? '')
+  let bestScore = score(decode(sample, 'utf-8') ?? '', 'utf-8')
   const known = LEGACY_ENCODINGS.find((encoding) => encoding === preferred)
-  const candidates: TextEncodingName[] = ['utf-16le', 'utf-16be']
-  if (known) candidates.push(known)
-  candidates.push(...LEGACY_ENCODINGS)
+  const candidates: TextEncodingName[] = [...LEGACY_ENCODINGS, 'utf-16le', 'utf-16be']
+  if (known) candidates.unshift(known)
   for (const encoding of candidates) {
     const candidate = decode(sample, encoding)
     if (candidate === null) continue
-    const candidateScore = score(candidate)
+    const candidateScore = score(candidate, encoding)
     if (candidateScore > bestScore) {
       best = encoding
       bestScore = candidateScore

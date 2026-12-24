@@ -15,7 +15,7 @@ import {
 import { buildRenderSlide, type GroupRenderNode } from '@gladoffice/pptx-render'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
-import { compatReasons, exportPptx, importPptx, savePptxOnto } from '../src/index'
+import { compatReasons, exportLosses, exportPptx, importPptx, savePptxOnto } from '../src/index'
 import { openPptx } from '@gladoffice/pptx-engine'
 
 describe('SmartArt', () => {
@@ -89,6 +89,7 @@ describe('SmartArt', () => {
     people.paragraphs![1]!.runs = [{ ...people.paragraphs![1]!.runs[0]!, text: '130 drivers' }]
     people.text = 'People\n130 drivers\nTraining from 1 Nov'
     const saved = await savePptxOnto(opened.doc, { bytes, source: opened.source, snapshot })
+    expect(exportLosses(saved.notice).lost).toEqual([{ slide: 2, kind: 'smartart' }])
     const xml = strFromU8(unzipSync(saved.bytes)['ppt/slides/slide2.xml']!)
     expect(xml).toContain('<a:t>130 drivers</a:t>')
     expect(xml).not.toMatch(/<a:t>•/)

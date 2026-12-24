@@ -716,6 +716,7 @@ export const en = {
   'By paragraph': 'By paragraph',
   'With the page': 'With the page',
   'On click': 'On click',
+  'On click of {name}': 'On click of {name}',
   Duration: 'Duration',
   Delay: 'Delay',
   Preview: 'Preview',

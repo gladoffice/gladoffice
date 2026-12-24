@@ -398,6 +398,7 @@ export default {
   'toast.openFailed': 'Không thể mở tệp đó.',
   'toast.importLottieFailed': 'Không thể nhập tệp Lottie đó.',
   'toast.placeImageFailed': 'Không thể chèn hình ảnh đó.',
+  'toast.pressToPaste': 'Nhấn {key} để dán',
 
   'io.importedLottieName': 'Lottie đã nhập',
 
@@ -550,6 +551,8 @@ export default {
   'io.svg.cssUnsupported':
     'Các quy tắc CSS không được hỗ trợ đã được giữ lại dưới dạng stylesheet: {selectors}.',
   'io.svg.scriptStripped': 'Đã gỡ script và trình xử lý sự kiện khỏi markup được nhập.',
+  'io.svg.linkedPictures':
+    '{count} hình ảnh liên kết không được tải và hiển thị trống. Địa chỉ của chúng vẫn nằm trong tệp.',
   'io.svg.scriptPreserved':
     'Một phần tử <script> ở cấp gốc đã được giữ trong phần đầu tài liệu; nó không chạy trong trình chỉnh sửa.',
   'io.svg.scriptSaved': 'Script riêng của tệp được lưu cùng với tệp.',

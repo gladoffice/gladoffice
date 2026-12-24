@@ -66,6 +66,22 @@ describe('render-time ids', () => {
     expect(first.nodes.card!.id).toBe('card')
   })
 
+  it('every way to name an id is renamed, and nothing that only looks like one', () => {
+    const p = (markup: string) => scopeMarkupIds(markup, 'p_')
+    expect(p(`<rect fill="url('#My id')" style="mask:URL(&quot;#m&quot;)"/>`)).toBe(
+      `<rect fill="url('#p_My id')" style="mask:URL(&quot;#p_m&quot;)"/>`,
+    )
+    expect(p('<animate begin="0.5s;a-1.end+1s; b.click" end="indefinite"/>')).toBe(
+      '<animate begin="0.5s;p_a-1.end+1s; p_b.click" end="indefinite"/>',
+    )
+    expect(p('<g aria-labelledby="a b" fill="#abc" x:path-effect="#e1;#e2"/>')).toBe(
+      '<g aria-labelledby="p_a p_b" fill="#abc" x:path-effect="#p_e1;#p_e2"/>',
+    )
+    expect(p('<style>.a{fill:url(#g)}</style><text> id="x" url(#g)</text>')).toBe(
+      '<style>.a{fill:url(#p_g)}</style><text> id="x" url(#g)</text>',
+    )
+  })
+
   it('keeps saved and exported ids clean', () => {
     const source = project()
     createRenderIdScope('a-').project(source)

@@ -18,7 +18,6 @@ import {
   listSlideLayouts,
   model3dPartOf,
   openPptx,
-  parseMasterPart,
   savePptx,
   type LinkTarget,
   type OpenedPptx,
@@ -36,6 +35,7 @@ import {
   type Op,
   type TxnResult,
 } from '@gladoffice/pptx-ops'
+import { masterOfOwnIds, slideOfOwnIds } from '@gladoffice/pptx-artboard/shape-ids'
 import { isModel3d } from '@gladoffice/scene3d-core/am3d'
 import { parseOpsJson } from '../ops-input'
 import { CliError, EXIT } from '../result'
@@ -196,12 +196,27 @@ function setPath(obj: Record<string, unknown>, dotted: string, value: unknown): 
   cur[keys[keys.length - 1]!] = value
 }
 
+/** Shapes that share an id get one each: a list of ids then names every shape apart. */
+export function ownIds(opened: OpenedPptx): void {
+  for (const index of opened.deck.slides.keys()) slideOfOwnIds(opened, index)
+}
+
+/** The same ids on the slide, layout or master `op` targets, before the op looks for a shape. */
+function targetOwnIds(opened: OpenedPptx, { target }: Op): void {
+  if (target?.part) masterOfOwnIds(opened.archive, target.part)
+  const slide = target?.slide
+  if (slide === undefined) return
+  const index = opened.deck.slides.findIndex((s, i) => slide === i || slide === slideDurableId(s))
+  if (index >= 0) slideOfOwnIds(opened, index)
+}
+
 interface ApplyOptions {
   isolation?: 'atomic' | 'per_op'
   dryRun?: boolean
 }
 
 export function applyOps(opened: OpenedPptx, ops: Op[], opts: ApplyOptions): TxnResult {
+  for (const op of ops) targetOwnIds(opened, op)
   const r = runTxn(opened, { ops, isolation: opts.isolation, dryRun: opts.dryRun })
   return r.records ? { ...r, records: r.records.map((rec) => withDurableIds(opened, rec)) } : r
 }
@@ -321,6 +336,7 @@ export function describeDeck(
   layouts = false,
   unit: ReadUnit = 'emu',
 ): DeckSummary {
+  ownIds(opened)
   const { deck } = opened
   const pages = deck.slides
     .map((slide, index) => ({ slide, index }))
@@ -350,7 +366,7 @@ export function describeDeck(
 /** The layouts a slide op can name and the masters, with the elements `target.part` edits. */
 function describeLayouts(opened: OpenedPptx, full: boolean, maxChars: number) {
   const elements = (path: string) =>
-    (parseMasterPart(opened.archive, path)?.elements ?? []).map((el) =>
+    (masterOfOwnIds(opened.archive, path)?.elements ?? []).map((el) =>
       summarizeElement(el, full, maxChars, new Map()),
     )
   return {

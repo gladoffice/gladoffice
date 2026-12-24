@@ -67,8 +67,6 @@ const ROOT_ATTRIBUTES_MAPPED = new Set([
 // eslint-disable-next-line no-control-regex
 const CONTROL_CHARACTERS = /[\s\x00-\x1f]+/g
 
-const serializer = new XMLSerializer()
-
 export function isSvgElement(element: Element, name: string): boolean {
   return element.namespaceURI === SVG_NAMESPACE && element.localName === name
 }
@@ -113,7 +111,8 @@ function serializeElement(element: Element, root: Element): string {
     const value = root.getAttribute(declaration)
     if (value) element.setAttributeNS(XMLNS_NAMESPACE, declaration, value)
   }
-  const markup = serializer.serializeToString(element)
+  // made here, as the CLI loads this module before it has a DOM
+  const markup = new XMLSerializer().serializeToString(element)
   return element.namespaceURI === SVG_NAMESPACE
     ? markup.replace(` xmlns="${SVG_NAMESPACE}"`, '')
     : markup
@@ -299,11 +298,32 @@ function hasForeignObjectAncestor(element: Element): boolean {
   return false
 }
 
+const isPicture = (element: Element) =>
+  isSvgElement(element, 'image') || isSvgElement(element, 'feImage')
+
+const pictureAddress = (element: Element) =>
+  element.getAttribute('href') ?? element.getAttribute('xlink:href')
+
+/** A picture's address on another site goes under the name nothing loads (`WEB_ADDRESS`). */
+function keepWebAddress(element: Element): void {
+  const address = isPicture(element) ? pictureAddress(element) : null
+  if (address === null || !isWebAddress(address)) return
+  element.removeAttribute('href')
+  element.removeAttribute('xlink:href')
+  element.setAttribute(WEB_ADDRESS, address)
+}
+
 /** Whether `element` keeps attribute `attribute`. */
 function keepsAttribute(element: Element, attribute: Attr): boolean {
   const tag = element.localName
-  // the name of a modelled picture's address: a written file would have it as a second href
-  if (attribute.name.toLowerCase() === WEB_ADDRESS) return false
+  // a written file has it as the href: never a second one, nor another element's
+  if (attribute.name.toLowerCase() === WEB_ADDRESS)
+    return (
+      attribute.name === WEB_ADDRESS &&
+      isPicture(element) &&
+      pictureAddress(element) === null &&
+      isWebAddress(attribute.value)
+    )
   if (element.namespaceURI === XHTML_NAMESPACE) {
     const name = attribute.name.toLowerCase()
     const allowed =
@@ -330,12 +350,13 @@ function dropMarkupNodes(element: Element): void {
 
 /**
  * Keeps only what the allowlist allows (see `isAllowedElement`, `isUnsafeAttribute` and
- * `sanitizeCss`) and returns true when the tree changed. The document being imported is
+ * `sanitizeCss`) and returns true when something went. The document being imported is
  * a throwaway parse, so this mutates it. The caller has checked `element` itself.
  */
 function sanitizeElementTree(element: Element, inForeignObject = false): boolean {
   let changed = false
   dropMarkupNodes(element)
+  keepWebAddress(element)
   for (const attribute of Array.from(element.attributes)) {
     if (keepsAttribute(element, attribute)) continue
     element.removeAttributeNode(attribute)
@@ -408,6 +429,22 @@ const COMMON_PREFIXES = [
   'xmlns:dc="http://purl.org/dc/elements/1.1/"',
 ].join(' ')
 
+/** The markup in a wrapper `<svg>`, with the usual prefixes declared when it needs them. */
+const parseMarkup = (markup: string): Element | null =>
+  parseFragment(markup, '') ?? parseFragment(markup, ` ${COMMON_PREFIXES}`)
+
+/** Each definition of a drawing's kept `<defs>`, as markup of its own. */
+export function keptDefinitions(defs: string): string[] {
+  const root = defs ? parseMarkup(defs) : null
+  return root ? Array.from(root.children).map((child) => serializeElement(child, root)) : []
+}
+
+/** What the `url(#id)` or `<use>` of a written drawing shows, as a definition of its own. */
+export function drawnDefinition(drawing: Element, id: string): string | null {
+  const named = drawing.ownerDocument.getElementById(id)
+  return named && serializeElement(named.closest('svg > defs > *') ?? named, drawing)
+}
+
 function parseFragment(markup: string, declarations: string): Element | null {
   const parsed = new DOMParser().parseFromString(
     trustedHtml(`<svg xmlns="${SVG_NAMESPACE}"${declarations}>${markup}</svg>`),
@@ -423,13 +460,14 @@ function parseFragment(markup: string, declarations: string): Element | null {
  * with the usual prefixes declared — is dropped rather than injected as it is.
  */
 export function sanitizeMarkup(markup: string): { markup: string; stripped: boolean } {
-  const root = parseFragment(markup, '') ?? parseFragment(markup, ` ${COMMON_PREFIXES}`)
+  const root = parseMarkup(markup)
   if (!root) return { markup: '', stripped: true }
   // the fragment's own root is the wrapper `<svg>`: its children are checked like any
   const stripped = sanitizeElementTree(root)
   // XML has no other way to write a comment, processing instruction or CDATA, which the
   // walk drops without calling it stripped; untouched markup keeps its prefixes undeclared
-  if (!stripped && !/<!--|<\?|<!\[CDATA\[/i.test(markup)) return { markup, stripped }
+  const untouched = !/<!--|<\?|<!\[CDATA\[/i.test(markup) && !root.querySelector(`[${WEB_ADDRESS}]`)
+  if (!stripped && untouched) return { markup, stripped }
   return {
     markup: Array.from(root.children)
       .map((child) => serializeElement(child, root))

@@ -135,12 +135,12 @@ describe('text files', () => {
   })
 
   it('the preferred encoding breaks a tie between legacy encodings', () => {
-    // these bytes decode to plausible CJK in both GBK and Shift-JIS
-    const text = '都市,人口\n東京,37\n'
-    const encoded = encodeText(text, 'shift_jis', false)!
-    expect(detectLegacyEncoding(encoded)).not.toBe('shift_jis')
-    expect(detectLegacyEncoding(encoded, 'shift_jis')).toBe('shift_jis')
-    expect(decodeText(encoded, LEGACY_ENCODING_BY_LANG.ja)?.text).toBe(text)
+    // both characters are everyday ones in GBK and in Big5
+    const text = '东京,37\n'
+    const encoded = encodeText(text, 'gb18030', false)!
+    expect(detectLegacyEncoding(encoded, 'gb18030')).toBe('gb18030')
+    expect(detectLegacyEncoding(encoded, 'big5')).toBe('big5')
+    expect(decodeText(encoded, LEGACY_ENCODING_BY_LANG.zh)?.text).toBe(text)
     expect(LEGACY_ENCODING_BY_LANG).toMatchObject({
       zh: 'gb18030',
       'zh-TW': 'big5',
