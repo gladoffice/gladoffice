@@ -222,6 +222,9 @@ it('PDF merge into a protected PDF leaves no field pointing at an unrelated obje
   expect(toLatin1(bytes)).not.toMatch(
     /\/Subtype ?\/Widget[^\n]*\/Parent|\/Parent \d+ 0 R[^\n]*\/Widget/,
   );
+  // no box that looks like a field and takes nothing: the answers are text of the page
+  expect(allFields(doc)).toEqual([]);
+  expect(extractPageText(doc, 1)).toContain('Alice');
   doc.dispose();
 });
 

@@ -124,8 +124,9 @@ export async function importFilePages(
   let kept = false;
   try {
     assertCopyAllowed(src);
-    // a signed file only grows by a revision, which cannot take fields in: their answers stay as text
-    if (hasForm(src) && countSignatures(doc)) await flattenForms(src);
+    // a signed file grows by a revision, which cannot take fields in, and an encrypted one is not
+    // read for it: the answers stay as text
+    if (hasForm(src) && (countSignatures(doc) || isEncrypted(doc))) await flattenForms(src);
     const list = indices ?? Array.from({ length: src.pageCount }, (_, i) => i);
     const count = importPages(doc, src, insertIndex, list);
     const m = doc.m;
