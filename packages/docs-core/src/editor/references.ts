@@ -15,7 +15,7 @@ import {
 import { htmlLang } from '@gladoffice/i18n'
 import type { Lang } from '@gladoffice/i18n'
 import type { TFunc } from '../i18n/locale'
-import { collectHeadings } from './headings'
+import { collectHeadings, visibleText } from './headings'
 
 // The References tab's commands (the ribbon, the in-app agent's reference tools and the CLI's
 // docs apply ops share them). An insertion goes at the selection, or at `at` when given.
@@ -66,10 +66,11 @@ function collectTocEntries(
     const own = headings[index]?.level
     const style = styles?.get(String(node.attrs.styleId))?.name.toLowerCase() ?? ''
     const level = levelOf.get(style) ?? (own && (takes(own) || unnamed.has(own)) ? own : undefined)
-    if (level === undefined || !node.textContent.trim()) return
+    const text = visibleText(node)
+    if (level === undefined || !text.trim()) return
     entries.push({
       level,
-      text: node.textContent,
+      text,
       ...(paged && own ? { pageNo: pages![index] } : {}),
     })
   })

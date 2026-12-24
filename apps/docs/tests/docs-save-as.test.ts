@@ -112,7 +112,9 @@ it('Docs save formats list OOXML, text and converter formats with their notices'
   })
   expect(markdown.some((format) => format.id === 'doc' || format.id === 'rtf')).toBe(false)
   // an RTF session lists its own format even while the converter cannot write it
-  expect(docsSaveFormats('rtf', { macros: false }).map((format) => format.id)).toContain('rtf')
+  // with the caution: it goes through the converter there too
+  const rtf = docsSaveFormats('rtf', { macros: false }).find((format) => format.id === 'rtf')
+  expect(rtf?.notice).toBe('converter')
 })
 
 it('Docs save formats add the macros caution to the converter and text types of a document with macros', () => {
@@ -182,6 +184,10 @@ it('a legacy file with macros never saves over itself without the macros caution
   expect(plain.onSaveAsFirst).not.toHaveBeenCalled()
   // an .odt with a Basic module goes the same way
   const odt = doc([])
+  // so does one whose opening lost something, without the macros caution
+  expect(legacyMacrosFirst(odt as never, 'odt', true)).toBe(false)
+  expect(odt.onSaveAsFirst).toHaveBeenCalledOnce()
+  odt.onSaveAsFirst.mockClear()
   odt.file.bytes = zipSync({
     'Basic/Standard/Module1.xml': new Uint8Array([1]),
     'META-INF/manifest.xml': new Uint8Array([1]),
