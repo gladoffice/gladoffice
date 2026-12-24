@@ -314,7 +314,7 @@ export const it = {
   appMergeClearedNoUndo:
     'L’unione conserva solo il primo valore. {count, plural, one {# cella svuotata} many {# di celle svuotate} other {# celle svuotate}}. L’operazione è troppo grande per essere annullata.',
   appPivotSheetNoStructural:
-    'Questo foglio contiene una tabella pivot — le modifiche strutturali non sono ancora supportate.',
+    'Una tabella pivot di questo foglio non si sposterebbe insieme alle sue celle — qui non è possibile inserire o eliminare righe e colonne, né unire celle. Esegui la modifica in un foglio senza tabelle pivot, ad esempio in una copia dei dati.',
   appPivotSourceNoStructural:
     'Una tabella pivot legge i suoi dati da questo foglio — qui non è possibile inserire o eliminare righe, colonne e celle. Modifica i valori direttamente, oppure lavora su una copia in un altro foglio.',
   appSaveErrPivotSourceShift:

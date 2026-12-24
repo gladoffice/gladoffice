@@ -295,7 +295,8 @@ export const ko = {
     '병합하면 첫 번째 값만 유지됩니다. {count, plural, other {셀 #개}}를 지웠습니다. 실행 취소하면 값이 복원됩니다.',
   appMergeClearedNoUndo:
     '병합하면 첫 번째 값만 유지됩니다. {count, plural, other {셀 #개}}를 지웠습니다. 작업이 너무 커서 실행 취소할 수 없습니다.',
-  appPivotSheetNoStructural: '이 시트에는 피벗 테이블이 있어 아직 구조 변경을 지원하지 않습니다.',
+  appPivotSheetNoStructural:
+    '이 시트의 피벗 테이블은 셀과 함께 이동하지 않습니다 — 여기서는 행과 열을 삽입하거나 삭제할 수 없고, 셀을 병합할 수도 없습니다. 데이터 사본처럼 피벗 테이블이 없는 시트에서 변경하세요.',
   appPivotSourceNoStructural:
     '피벗 테이블은 이 시트에서 데이터를 가져옵니다 — 여기서는 행, 열, 셀을 삽입하거나 삭제할 수 없습니다. 값은 그 자리에서 변경하거나, 다른 시트에 복사본을 만들어 작업하세요.',
   appSaveErrPivotSourceShift:

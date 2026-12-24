@@ -311,7 +311,7 @@ export const es = {
   appMergeClearedNoUndo:
     'Al combinar solo se conserva el primer valor. {count, plural, one {Se borró # celda} many {Se borraron # de celdas} other {Se borraron # celdas}}. La operación es demasiado grande para deshacerla.',
   appPivotSheetNoStructural:
-    'Esta hoja contiene una tabla dinámica — los cambios estructurales aún no se admiten.',
+    'Una tabla dinámica de esta hoja no se movería con sus celdas — aquí no se pueden insertar ni eliminar filas y columnas, ni combinar celdas. Haz el cambio en una hoja sin tabla dinámica, por ejemplo en una copia de los datos.',
   appPivotSourceNoStructural:
     'Una tabla dinámica lee sus datos de esta hoja — aquí no se pueden insertar ni eliminar filas, columnas ni celdas. Cambia los valores directamente o trabaja con una copia en otra hoja.',
   appSaveErrPivotSourceShift:

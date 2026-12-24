@@ -297,7 +297,7 @@ export const cs = {
   appMergeClearedNoUndo:
     'Sloučením se zachová jen první hodnota. {count, plural, one {Vymazána # buňka} few {Vymazány # buňky} many {Vymazáno # buňky} other {Vymazáno # buněk}}. Tato operace je příliš velká na to, aby šla vrátit zpět.',
   appPivotSheetNoStructural:
-    'Tento list obsahuje kontingenční tabulku — strukturální změny zatím nejsou podporovány.',
+    'Kontingenční tabulka na tomto listu by se neposunula spolu se svými buňkami — řádky a sloupce zde nelze vkládat ani odstraňovat a buňky nelze slučovat. Změnu proveďte na listu bez kontingenční tabulky, například v kopii dat.',
   appPivotSourceNoStructural:
     'Kontingenční tabulka čte data z tohoto listu — řádky, sloupce a buňky zde nelze vkládat ani odstraňovat. Měňte hodnoty přímo, nebo pracujte s kopií na jiném listu.',
   appSaveErrPivotSourceShift:

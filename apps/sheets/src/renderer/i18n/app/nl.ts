@@ -307,7 +307,7 @@ export const nl = {
   appMergeClearedNoUndo:
     'Bij samenvoegen blijft alleen de eerste waarde behouden. {count, plural, one {# cel} other {# cellen}} gewist. Dit is te groot om ongedaan te maken.',
   appPivotSheetNoStructural:
-    'Dit werkblad bevat een draaitabel — structuurwijzigingen worden nog niet ondersteund.',
+    'Een draaitabel op dit werkblad zou niet met zijn cellen meeschuiven — rijen en kolommen kunnen hier niet worden ingevoegd of verwijderd en cellen niet worden samengevoegd. Breng de wijziging aan op een werkblad zonder draaitabel, bijvoorbeeld in een kopie van de gegevens.',
   appPivotSourceNoStructural:
     'Een draaitabel haalt zijn gegevens uit dit werkblad — rijen, kolommen en cellen kunnen hier niet worden ingevoegd of verwijderd. Wijzig waarden ter plekke, of werk met een kopie op een ander werkblad.',
   appSaveErrPivotSourceShift:

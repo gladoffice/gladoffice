@@ -324,7 +324,7 @@ export const fr = {
   appMergeClearedNoUndo:
     'La fusion ne conserve que la première valeur. {count, plural, one {# cellule effacée} many {# de cellules effacées} other {# cellules effacées}}. Cette opération est trop volumineuse pour être annulée.',
   appPivotSheetNoStructural:
-    'Cette feuille contient un tableau croisé dynamique — les modifications structurelles ne sont pas encore prises en charge.',
+    'Un tableau croisé dynamique de cette feuille ne se déplacerait pas avec ses cellules — il est impossible ici d’insérer ou de supprimer des lignes et des colonnes, ou de fusionner des cellules. Effectuez la modification sur une feuille sans tableau croisé dynamique, par exemple sur une copie des données.',
   appPivotSourceNoStructural:
     "Un tableau croisé dynamique lit ses données dans cette feuille — il est impossible d'y insérer ou d'y supprimer des lignes, des colonnes ou des cellules. Modifiez les valeurs sur place, ou travaillez sur une copie dans une autre feuille.",
   appSaveErrPivotSourceShift:

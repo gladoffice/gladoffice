@@ -294,7 +294,8 @@ export const id = {
     'Penggabungan hanya mempertahankan nilai pertama. {count, plural, other {# sel}} dikosongkan. Urungkan untuk mengembalikan nilainya.',
   appMergeClearedNoUndo:
     'Penggabungan hanya mempertahankan nilai pertama. {count, plural, other {# sel}} dikosongkan. Operasi ini terlalu besar untuk diurungkan.',
-  appPivotSheetNoStructural: 'Lembar ini berisi PivotTable — perubahan struktur belum didukung.',
+  appPivotSheetNoStructural:
+    'PivotTable di lembar ini tidak akan ikut berpindah bersama selnya — baris dan kolom tidak dapat disisipkan atau dihapus di sini, dan sel tidak dapat digabungkan. Lakukan perubahan di lembar tanpa PivotTable, misalnya pada salinan data.',
   appPivotSourceNoStructural:
     'PivotTable membaca datanya dari lembar ini — baris, kolom, dan sel tidak dapat disisipkan atau dihapus di sini. Ubah nilai langsung di tempat, atau kerjakan salinannya di lembar lain.',
   appSaveErrPivotSourceShift:

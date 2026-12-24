@@ -307,7 +307,7 @@ export const pl = {
   appMergeClearedNoUndo:
     'Scalanie zachowuje tylko pierwszą wartość. {count, plural, one {Wyczyszczono # komórkę} few {Wyczyszczono # komórki} many {Wyczyszczono # komórek} other {Wyczyszczono # komórki}}. Ta operacja jest zbyt duża, aby ją cofnąć.',
   appPivotSheetNoStructural:
-    'Ten arkusz zawiera tabelę przestawną — zmiany strukturalne nie są jeszcze obsługiwane.',
+    'Tabela przestawna w tym arkuszu nie przesunęłaby się razem ze swoimi komórkami — nie można tu wstawiać ani usuwać wierszy i kolumn ani scalać komórek. Wprowadź zmianę w arkuszu bez tabeli przestawnej, na przykład w kopii danych.',
   appPivotSourceNoStructural:
     'Tabela przestawna czyta dane z tego arkusza — nie można tu wstawiać ani usuwać wierszy, kolumn i komórek. Zmieniaj wartości w miejscu albo pracuj na kopii w innym arkuszu.',
   appSaveErrPivotSourceShift:

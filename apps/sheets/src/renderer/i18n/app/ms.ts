@@ -295,7 +295,7 @@ export const ms = {
   appMergeClearedNoUndo:
     'Penggabungan hanya mengekalkan nilai pertama. {count, plural, other {# sel}} dikosongkan. Operasi ini terlalu besar untuk dibuat asal.',
   appPivotSheetNoStructural:
-    'Helaian ini mengandungi Jadual Pangsi — perubahan struktur belum disokong.',
+    'Jadual Pangsi pada helaian ini tidak akan bergerak bersama selnya — baris dan lajur tidak boleh disisipkan atau dipadam di sini, dan sel tidak boleh dicantumkan. Buat perubahan pada helaian tanpa Jadual Pangsi, contohnya dalam salinan data.',
   appPivotSourceNoStructural:
     'Jadual Pangsi membaca datanya daripada helaian ini — baris, lajur dan sel tidak boleh disisipkan atau dipadam di sini. Ubah nilai di tempatnya, atau kerjakan salinannya di helaian lain.',
   appSaveErrPivotSourceShift:

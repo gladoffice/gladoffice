@@ -312,7 +312,7 @@ export const de = {
   appMergeClearedNoUndo:
     'Beim Verbinden bleibt nur der erste Wert erhalten. {count, plural, one {# Zelle} other {# Zellen}} geleert. Dieser Vorgang ist zu groß, um ihn rückgängig zu machen.',
   appPivotSheetNoStructural:
-    'Dieses Blatt enthält eine PivotTable — Strukturänderungen werden noch nicht unterstützt.',
+    'Eine PivotTable auf diesem Blatt würde nicht mit ihren Zellen mitwandern — hier können keine Zeilen und Spalten eingefügt oder gelöscht und keine Zellen verbunden werden. Nehmen Sie die Änderung auf einem Blatt ohne PivotTable vor, zum Beispiel in einer Kopie der Daten.',
   appPivotSourceNoStructural:
     'Eine PivotTable liest ihre Daten aus diesem Blatt — Zeilen, Spalten und Zellen können hier nicht eingefügt oder gelöscht werden. Ändern Sie Werte direkt oder arbeiten Sie mit einer Kopie auf einem anderen Blatt.',
   appSaveErrPivotSourceShift:

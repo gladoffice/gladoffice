@@ -264,7 +264,8 @@ export const zh = {
     '合并单元格时仅保留第一个值。已清除{count, plural, other {#个单元格}}。可通过撤销恢复这些值。',
   appMergeClearedNoUndo:
     '合并单元格时仅保留第一个值。已清除{count, plural, other {#个单元格}}。此操作规模过大，无法撤销。',
-  appPivotSheetNoStructural: '该工作表含数据透视表——暂不支持结构变更。',
+  appPivotSheetNoStructural:
+    '该工作表上的数据透视表不会随其单元格一起移动——这里不能插入或删除行和列，也不能合并单元格。请在没有数据透视表的工作表上进行更改，例如在数据的副本上。',
   appPivotSourceNoStructural:
     '数据透视表的数据来自该工作表——这里不能插入或删除行、列和单元格。请直接修改单元格里的值，或在另一个工作表里处理副本。',
   appSaveErrPivotSourceShift:
