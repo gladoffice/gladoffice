@@ -791,7 +791,8 @@ for a batch or a guide that needs it`.
   drawing goes on top of the root layers. The system clipboard gets the copy's id
   (`application/x-gladoffice-svg-layers`) through Design's own `markCopy`, and a paste takes the
   layers only while it holds that id or nothing; anything copied elsewhere since wins. Where the
-  clipboard could not be marked, or the menu's Paste may not read it, the layers paste.
+  clipboard could not be marked, the layers paste. The menu's Paste follows Design's rule where
+  it may not read the clipboard: it names the keys, and only the apps paste the layers.
   Acceptance (`store/clipboard.test.ts`): `layers cut in a
 drawing that is closed paste into another, 10 units further each time`, `a layer copied out
 of a group pastes on top of a drawing without that group`, `a pattern fill pastes into another
@@ -861,7 +862,8 @@ another drawing with their pattern`.
   - `a picture dropped on the canvas is placed at the drop point`
   - `Ctrl+V pastes a picture when no shapes are copied`
   - `a picture copied elsewhere after shapes pastes as the picture, also in another drawing`
-  - `shapes paste where the clipboard could not be marked or read`
+  - `shapes paste where the clipboard could not be marked, and in the desktop app from the menu`
+  - `Edit › Paste names the keys where the clipboard may not be read, and pastes no older shapes`
   - `a picture that cannot be read shows a toast`
 - **Context menu:** a right-click on a layer row or on a shape on the canvas opens the same
   menu (Duplicate, Delete, Group, Ungroup, the four stacking commands, the bone entries); a

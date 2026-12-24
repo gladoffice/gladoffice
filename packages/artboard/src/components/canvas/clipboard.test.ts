@@ -50,11 +50,13 @@ beforeEach(() => {
 afterEach(() => {
   closeEditor()
   systemClipboard(undefined)
+  vi.unstubAllGlobals()
 })
 
 describe('Copied elements and the clipboard', () => {
-  it('Paste in the menu names the keys when it may read nothing and nothing was copied here', async () => {
+  it('Paste in the menu names the keys where the clipboard may not be read, and pastes no older copy', async () => {
     await openEditor([box('a')])
+    copy('a')
     systemClipboard({ read: async () => Promise.reject(new Error('refused')) })
     menuPaste()
     await vi.waitFor(() => expect(lastToast()?.text).toMatch(/Press .+ to paste/))
@@ -96,7 +98,7 @@ describe('Copied elements and the clipboard', () => {
     expect(elements()).toHaveLength(2)
   })
 
-  it('Paste in the menu reads the system clipboard, and where it may not, takes our own copy', async () => {
+  it('Paste in the menu reads the system clipboard, and in the desktop app, which may not, takes our own copy', async () => {
     await openEditor([box('a')])
     copy('a')
     const blob = { text: async () => 'From Word' }
@@ -104,6 +106,7 @@ describe('Copied elements and the clipboard', () => {
     menuPaste()
     await vi.waitFor(() => expect(texts()).toEqual(['From Word']))
 
+    vi.stubGlobal('gladofficeDesktop', {})
     systemClipboard({ read: async () => Promise.reject(new Error('refused')) })
     menuPaste()
     await vi.waitFor(() => expect(elements()).toHaveLength(3))

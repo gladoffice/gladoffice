@@ -398,6 +398,7 @@ export default {
   'toast.openFailed': 'Tento soubor se nepodařilo otevřít.',
   'toast.importLottieFailed': 'Tento soubor Lottie se nepodařilo importovat.',
   'toast.placeImageFailed': 'Tento obrázek se nepodařilo vložit.',
+  'toast.pressToPaste': 'Vložte stisknutím {key}',
 
   'io.importedLottieName': 'Importované Lottie',
 

@@ -441,6 +441,7 @@ export const en = {
   'toast.openFailed': 'Unable to open that file.',
   'toast.importLottieFailed': 'Unable to import that Lottie file.',
   'toast.placeImageFailed': 'Unable to place that picture.',
+  'toast.pressToPaste': 'Press {key} to paste',
 
   'io.importedLottieName': 'Imported Lottie',
 
