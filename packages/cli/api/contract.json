@@ -3333,6 +3333,7 @@
             "items": {
               "type": "string"
             },
+            "maxItems": 1000,
             "minItems": 1,
             "required": true,
             "type": "array"
@@ -3487,6 +3488,7 @@
               },
               "type": "object"
             },
+            "maxItems": 255,
             "minItems": 1,
             "required": true,
             "type": "array"
@@ -3495,9 +3497,13 @@
             "type": "boolean"
           },
           "title": {
-            "type": [
-              "string",
-              "null"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "type": {
@@ -7490,6 +7496,7 @@
             "items": {
               "type": "string"
             },
+            "maxItems": 1000,
             "minItems": 1,
             "type": "array"
           },
@@ -7629,6 +7636,7 @@
               },
               "type": "object"
             },
+            "maxItems": 255,
             "minItems": 1,
             "type": "array"
           },
@@ -7642,9 +7650,13 @@
             "type": "boolean"
           },
           "title": {
-            "type": [
-              "string",
-              "null"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "type": {
@@ -7821,6 +7833,7 @@
                     "type": "number"
                   },
                   "size": {
+                    "maximum": 500,
                     "required": true,
                     "type": "number"
                   }
@@ -7842,6 +7855,7 @@
               {
                 "properties": {
                   "distance": {
+                    "maximum": 2000,
                     "minimum": 0,
                     "required": true,
                     "type": "number"
@@ -7925,6 +7939,7 @@
           "softEdge": {
             "anyOf": [
               {
+                "maximum": 500,
                 "type": "number"
               },
               {
@@ -19366,7 +19381,7 @@
                               },
                               "type": "object"
                             },
-                            "maxItems": 256,
+                            "maxItems": 1024,
                             "type": "array"
                           },
                           "required": true,
@@ -19792,7 +19807,7 @@
             "anyOf": [
               {
                 "maximum": 9007199254740991,
-                "minimum": 1,
+                "minimum": 3,
                 "type": "integer"
               },
               {
