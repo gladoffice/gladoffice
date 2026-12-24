@@ -1,25 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { Mark, Node as PmNode } from '@tiptap/pm/model'
-import type { Transaction } from '@tiptap/pm/state'
-import type { Op, OpDef, OpResult, RunEnv, Target, TopBlock } from './ops'
+import type { Op, OpResult, RunEnv, Target, TopBlock } from './ops'
+import type { MoreOpRun } from './more-op-catalog'
 import { toBase26Letters, toRoman } from '@gladoffice/i18n/numbering'
 import { fieldMarks } from '../editor/field-codes'
 import { posAfterText } from './after-text'
+import { validateShape } from './ops/validate'
+import { markChanged, matchTarget } from './ops/targets'
 
 /**
  * Word field ops: insert an inline field with a locally computed (or given)
  * result, bookmark a paragraph for REF / PAGEREF, and refresh the fields the
  * editor can compute. What only Word can compute (page numbers, document
  * properties) is written with the begin fldChar marked dirty, so Word
- * refreshes it on open.
+ * refreshes it on open. Loaded on use with the other more-ops (more-op-catalog.ts).
  */
-
-export interface FieldOpHelpers {
-  validateShape(op: Op, def: OpDef, where: string): string | null
-  matchTarget(doc: PmNode, target: Target, sel: RunEnv['sel']): TopBlock[]
-  markChanged(tr: Transaction, pos: number, ctx: RunEnv['ctx']): void
-}
 
 const TEXT_BLOCKS = new Set(['docParagraph', 'docHeading', 'docListItem'])
 const BLOCKED: Record<string, string> = {
@@ -418,8 +414,8 @@ function inheritedMarks(doc: PmNode, pos: number): readonly Mark[] {
   return neighbour.marks.filter((m) => !NO_INHERIT.has(m.type.name))
 }
 
-function singleTextBlock(op: Op, env: RunEnv, h: FieldOpHelpers, name: string): TopBlock {
-  const blocks = h.matchTarget(env.tr.doc, op.target as Target, env.sel)
+function singleTextBlock(op: Op, env: RunEnv, name: string): TopBlock {
+  const blocks = matchTarget(env.tr.doc, op.target as Target, env.sel)
   if (blocks.length !== 1) {
     throw new Error(
       `${name}: target must match exactly one paragraph (matched ${blocks.length}); use blockIndexes`,
@@ -434,9 +430,9 @@ function singleTextBlock(op: Op, env: RunEnv, h: FieldOpHelpers, name: string): 
   return b
 }
 
-function runInsertField(op: Op, env: RunEnv, h: FieldOpHelpers): OpResult {
+function runInsertField(op: Op, env: RunEnv): OpResult {
   const { tr, schema } = env
-  const b = singleTextBlock(op, env, h, 'insertField')
+  const b = singleTextBlock(op, env, 'insertField')
   const pos = insertionPos(b, op)
   const r = resolveField(op, tr.doc, pos)
   const fieldMark = r.refName
@@ -444,7 +440,7 @@ function runInsertField(op: Op, env: RunEnv, h: FieldOpHelpers): OpResult {
     : schema.marks.instrField!.create({ instr: r.instr, dirty: r.dirty })
   // an empty result is legal for a field but not for a text node: Word's own convention is a space
   tr.insert(pos, schema.text(r.result || ' ', [...inheritedMarks(tr.doc, pos), fieldMark]))
-  h.markChanged(tr, b.pos, env.ctx)
+  markChanged(tr, b.pos, env.ctx)
   return {
     op: 'insertField',
     matched: 1,
@@ -454,17 +450,17 @@ function runInsertField(op: Op, env: RunEnv, h: FieldOpHelpers): OpResult {
   }
 }
 
-function runInsertBookmark(op: Op, env: RunEnv, h: FieldOpHelpers): OpResult {
+function runInsertBookmark(op: Op, env: RunEnv): OpResult {
   const { tr } = env
   const name = String(op.name)
-  const b = singleTextBlock(op, env, h, 'insertBookmark')
+  const b = singleTextBlock(op, env, 'insertBookmark')
   if (findBookmark(tr.doc, name))
     throw new Error(`insertBookmark: bookmark "${name}" already exists`)
   tr.setNodeMarkup(b.pos, undefined, {
     ...b.node.attrs,
     bookmarks: [...bookmarkNames(b.node, 'bookmarks'), name],
   })
-  h.markChanged(tr, b.pos, env.ctx)
+  markChanged(tr, b.pos, env.ctx)
   return { op: 'insertBookmark', matched: 1, changed: 1, skippedProtected: 0, detail: name }
 }
 
@@ -511,8 +507,9 @@ function fieldRuns(doc: PmNode): FieldRun[] {
   return out
 }
 
-function runUpdateFields(op: Op, env: RunEnv, h: FieldOpHelpers, now = new Date()): OpResult {
+function runUpdateFields(op: Op, env: RunEnv): OpResult {
   const { tr, schema } = env
+  const now = new Date()
   const scope = (op.scope as (typeof SCOPES)[number] | undefined) ?? 'all'
   const runs = fieldRuns(tr.doc)
   const seq = new Map<string, number>()
@@ -543,7 +540,7 @@ function runUpdateFields(op: Op, env: RunEnv, h: FieldOpHelpers, now = new Date(
     } else {
       tr.replaceWith(from, to, schema.text(text, retag(run.marks, dirty)))
     }
-    h.markChanged(tr, tr.doc.resolve(from).before(1), env.ctx)
+    markChanged(tr, tr.doc.resolve(from).before(1), env.ctx)
   }
   for (const run of runs) {
     if (run.ref && !run.instr) {
@@ -611,15 +608,20 @@ function runUpdateFields(op: Op, env: RunEnv, h: FieldOpHelpers, now = new Date(
   }
 }
 
-export function fieldOpDefs(h: FieldOpHelpers): OpDef[] {
-  const insertField: OpDef = {
-    name: 'insertField',
-    signature:
-      '{ op: "insertField", target, type: "SEQ"|"REF"|"PAGEREF"|"DATE"|"TIME"|"MERGEFIELD"|"IF"|"PAGE"|"NUMPAGES"|"AUTHOR"|..., args?: string, result?: string, position?: "start"|"end", afterText?: string }  // insert a Word field into exactly one paragraph, at its end unless position or afterText says otherwise; args is the instruction after the keyword ({ SEQ Figure \\* ARABIC } = type "SEQ", args "Figure \\* ARABIC"). Computed here: SEQ (visible fields with that identifier so far + 1), REF/PAGEREF (the bookmarked paragraph; insertBookmark creates one), DATE/TIME (now, \\@ picture), MERGEFIELD («Name»), IF with literal operands; PAGE/NUMPAGES show "1"; anything else needs result, the text shown until Word updates it. Fields only Word can compute are marked dirty and refresh when the file opens in Word',
-    keys: ['type', 'args', 'result', 'position', 'afterText'],
-    target: 'required',
+export const FIELD_OP_SIGNATURES: Record<string, string> = {
+  insertField:
+    '{ op: "insertField", target, type: "SEQ"|"REF"|"PAGEREF"|"DATE"|"TIME"|"MERGEFIELD"|"IF"|"PAGE"|"NUMPAGES"|"AUTHOR"|..., args?: string, result?: string, position?: "start"|"end", afterText?: string }  // insert a Word field into exactly one paragraph, at its end unless position or afterText says otherwise; args is the instruction after the keyword ({ SEQ Figure \\* ARABIC } = type "SEQ", args "Figure \\* ARABIC"). Computed here: SEQ (visible fields with that identifier so far + 1), REF/PAGEREF (the bookmarked paragraph; insertBookmark creates one), DATE/TIME (now, \\@ picture), MERGEFIELD («Name»), IF with literal operands; PAGE/NUMPAGES show "1"; anything else needs result, the text shown until Word updates it. Fields only Word can compute are marked dirty and refresh when the file opens in Word',
+  insertBookmark:
+    '{ op: "insertBookmark", target, name }  // bookmark exactly one paragraph (name: letters, digits, underscore, up to 40 characters, unique) so REF / PAGEREF fields can point at it',
+  updateFields:
+    '{ op: "updateFields", scope?: "all"|"SEQ"|"REF"|"DATE" }  // recompute the inline fields the editor can: SEQ numbering in document order, REF results from their bookmarks, DATE/TIME to now; with scope "all" every other field (PAGE, NUMPAGES, AUTHOR...) is marked dirty so Word recomputes it on open. For an existing table of contents use the editor tool update_toc',
+}
+
+/** checks and changes of the field ops (their catalog entries: more-op-catalog.ts) */
+export const FIELD_OP_RUNS: Record<string, MoreOpRun> = {
+  insertField: {
     validate(op, where) {
-      const shape = h.validateShape(op, insertField, where)
+      const shape = validateShape(op, this, where)
       if (shape) return shape
       if (typeof op.type !== 'string' || !/^[A-Za-z]+$/.test(op.type))
         return `${where}: type must be a field keyword such as SEQ, REF or DATE`
@@ -638,37 +640,26 @@ export function fieldOpDefs(h: FieldOpHelpers): OpDef[] {
         return `${where}: give either position or afterText, not both`
       return null
     },
-    apply: (op, env) => runInsertField(op, env, h),
-  }
-  const insertBookmark: OpDef = {
-    name: 'insertBookmark',
-    signature:
-      '{ op: "insertBookmark", target, name }  // bookmark exactly one paragraph (name: letters, digits, underscore, up to 40 characters, unique) so REF / PAGEREF fields can point at it',
-    keys: ['name'],
-    target: 'required',
+    apply: runInsertField,
+  },
+  insertBookmark: {
     validate(op, where) {
-      const shape = h.validateShape(op, insertBookmark, where)
+      const shape = validateShape(op, this, where)
       if (shape) return shape
       if (typeof op.name !== 'string' || !BOOKMARK_NAME.test(op.name))
         return `${where}: name must start with a letter or underscore and use only letters, digits and underscores (max 40)`
       return null
     },
-    apply: (op, env) => runInsertBookmark(op, env, h),
-  }
-  const updateFields: OpDef = {
-    name: 'updateFields',
-    signature:
-      '{ op: "updateFields", scope?: "all"|"SEQ"|"REF"|"DATE" }  // recompute the inline fields the editor can: SEQ numbering in document order, REF results from their bookmarks, DATE/TIME to now; with scope "all" every other field (PAGE, NUMPAGES, AUTHOR...) is marked dirty so Word recomputes it on open. For an existing table of contents use the editor tool update_toc',
-    keys: ['scope'],
-    target: 'none',
+    apply: runInsertBookmark,
+  },
+  updateFields: {
     validate(op, where) {
-      const shape = h.validateShape(op, updateFields, where)
+      const shape = validateShape(op, this, where)
       if (shape) return shape
       if (op.scope !== undefined && !SCOPES.includes(op.scope as (typeof SCOPES)[number]))
         return `${where}: scope must be one of ${SCOPES.join(', ')}`
       return null
     },
-    apply: (op, env) => runUpdateFields(op, env, h),
-  }
-  return [insertField, insertBookmark, updateFields]
+    apply: runUpdateFields,
+  },
 }

@@ -965,6 +965,7 @@ worker refuses shows the worker's reason when the page's parser cannot load`
     (`apps/docs/tests/parse-off-thread.test.ts`);
   - the worker that reads Markdown and HTML (`markup-worker` with `marked`), which starts with
     a paste or such a file (`docsWorkers`, `apps/web/src/kind-build-rules.ts`);
+  - the agent's field ops (docs-shared-agent.md, List numbering, Laziness and budget);
   - the ribbon tabs but Home, the dialogs and the side panels but Find (editors.md, Docs,
     First open), which the idle preload fetches for an open Docs tab (shell.md);
   - React, which only the editors written in it load: its own chunk (`react` in

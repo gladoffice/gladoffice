@@ -8,9 +8,9 @@ import { NodeSelection } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
 import { drawingRunImage } from '@gladoffice/docx-engine'
 import { DISPLAY_FIELDS, PICTURE_MOVED, selectedPicture, type Attrs } from '../run-picture'
-import { EMU_PER_PX } from './pictures'
+import { EMU_PER_PX, zoomOf } from './pictures'
 import { floatFlowChangedMeta } from '../pagination-gaps/gap-plugins'
-import { floatingRunPicture, imgAt, zoomOf } from './run-picture-plugin'
+import { floatingRunPicture, imgAt } from './run-picture-plugin'
 
 export interface PictureAxis {
   relativeFrom: string
