@@ -391,7 +391,8 @@ command line (pdf-agent.md).
     `/Pattern`, `/ExtGState`, `/Shading`, `/Properties`) the names that no drawing of a page, form, pattern or Type 3 font says (`dropUndrawn`, `scrub.ts`), as pages may
     share one table (FPDI and other tools that merge PDFs write that), and then what nothing refers to. A drawing that cannot be
     read counts as drawing all its resources name. A logo that page 2 draws too stays there, and in the file.
-  - Not covered: the outlines and the letter table of an embedded font stay while other text uses the font.
+  - Not covered: the outlines and the letter table of an embedded font stay while other text uses the font, so a letter that only
+    the redacted words used can still be found there, though not the words. The help says so (apps/pdf, "Is redaction safe?").
 - **Elsewhere**: a redaction removes nothing outside the drawn content of the page but says
   where the redacted text still stands (`findTextPlaces`): bookmarks, document properties,
   attachments and the pages by number, never the text itself. **Every string and stream of the
