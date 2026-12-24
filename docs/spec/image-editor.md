@@ -1101,8 +1101,7 @@ independent of the canvas, and the canvas is a window onto the layers.
   cells on the canvas are the preview's (`gridBox`). What is laid out on the picture's frame
   (Vignette, a look with a vignette; `FilterDef.framed`), Blur Background, whose mask is the
   canvas's, and the models that see the canvas (Smart Denoise, Colorize) change the canvas
-  part only. The work grows with the layer's box: at most (width + 2,048) × (height + 2,048)
-  pixels. Acceptance: `Pixelate's cells on a layer with pixels outside the canvas start at the
+  part only. The work grows with the layer's box (Limit, below). Acceptance: `Pixelate's cells on a layer with pixels outside the canvas start at the
 canvas's corner, as the preview's`, `a look and Auto Enhance change the whole layer in the
 app’s worker too, a vignette its canvas part alone`. What lies past the edges is
   `Layer.outside`: a box in canvas pixels (it may start at negative x and y) and its pixels, the canvas part of the box unused. It is
@@ -1115,11 +1114,19 @@ app’s worker too, a vignette its canvas part alone`. What lies past the edges 
   waits for it, so nothing that left the canvas is lost. Offline before it was cached, a
   drag lands cut at the canvas's edge and a nudge, itself a long action, does nothing. Acceptance (`tests/outside-late.test.ts`): `a Move drag
 released before the code has loaded waits for it and keeps what left the canvas`.
-- **Limit** (memory): a step that moves, scales, turns or draws pixels keeps them at most
-  `OUTSIDE_REACH`, 1,024 px, beyond each canvas edge; what it puts further is dropped when the
-  step lands. Canvas size and Crop measure the reach from the old canvas as well as the new
-  one, so they never delete what the layer kept (owner, 2026-12-10): a layer's buffers stay
-  within the largest canvas it has had plus 1,024 px each side. Each step counts both outsides
+- **Limit** (memory): one rule, `keptBox` in `src/outside.ts`. A layer's box, the canvas
+  included, is kept whole up to twice the largest picture any engine edits: 16,384 px a side
+  and 100 megapixels (`LARGEST_LAYER`), on every device alike, as a file moves between them.
+  What a step puts past that is dropped when it lands, the room shared between the two ends.
+  Every step that sets an outside and every reader (PSD, `.gladimage`) cuts through it
+  (`splitWhole`) and no writer has a bound of its own, so what the editor holds, a file holds
+  and opens again. A crop or a smaller canvas never makes the box larger, so it never deletes
+  what the layer kept (owner, 2026-12-10). Acceptance (`tests/outside-kept.test.ts`): `a
+layer’s box is kept whole within twice the largest picture, else cut to it, the canvas always
+in it`, `random crops, moves and undo keep every pixel, and .gladimage and PSD open with the
+same`, `a large crop saves a .gladimage and a PSD that open with every cropped pixel`, `Move
+after a large crop moves the picture, not a cut of it stretched`, `a move past the limit cuts
+what lies past it alone, and the file opens with the rest`. Each step counts both outsides
   it holds, the one it replaces and the one it sets (the step that made the first may be gone,
   or it came with the file), so the history's memory limit (Document) covers them; an outside
   two steps hold is counted twice, an upper bound. Acceptance: `a crop keeps what the old
@@ -1192,7 +1199,7 @@ pixels`, `a move past the edge is one undo step that undo and redo restore with 
 `Reveal All grows the canvas to the union of the layer bounds`, `Reveal All with nothing
 outside records no step`, `Fit canvas to content grows to content outside the canvas`,
 `Canvas size keeps the pixels it cuts off`, `a crop keeps the pixels outside the frame unless
-Delete cropped pixels`, `a layer keeps no pixels further than the reach beyond the canvas`,
+Delete cropped pixels`,
 `Image size scales the outside with the picture`, `Rotate by angle turns the outside about the
 canvas centre`, `a straightened crop keeps the pixels outside the frame unless Delete cropped
 pixels`, `adjustments and filters change the pixels outside the canvas when nothing is

@@ -8,7 +8,14 @@ import { fontExtents } from '@gladoffice/ui/css-baseline'
 import type { Step, TileEdit } from '../history'
 import type { Layer, Pixels } from '../pixels'
 import { shapeMoves, withShape, type PictureDoc } from '../doc'
-import { contentBounds, OUTSIDE_REACH, splitWhole, withOutside, type Outside } from '../outside'
+import {
+  contentBounds,
+  keptBox,
+  quadBounds,
+  splitWhole,
+  withOutside,
+  type Outside,
+} from '../outside'
 import { contentBox } from '../transform'
 import type { ToolContext } from '../tools/context'
 import type { PenPath } from '../tools/pen/path'
@@ -133,7 +140,7 @@ function laidBox(spec: TextSpec, runs: readonly Run[], vertical: boolean): Box {
 
 /**
  * the box a text is drawn over: the canvas, and as far past it as the lettering may reach
- * within OUTSIDE_REACH (Pixels outside the canvas)
+ * within what a layer keeps (Pixels outside the canvas)
  */
 function drawBox(
   doc: PictureDoc,
@@ -159,16 +166,7 @@ function drawBox(
     [x1 + pad, y1 + pad],
     [x0 - pad, y1 + pad],
   ].map(([x, y]) => [m[0] * x! + m[2] * y! + m[4], m[1] * x! + m[3] * y! + m[5]] as const)
-  const r = OUTSIDE_REACH
-  return [
-    Math.max(-r, Math.min(0, Math.floor(Math.min(...corners.map((c) => c[0]))))),
-    Math.max(-r, Math.min(0, Math.floor(Math.min(...corners.map((c) => c[1]))))),
-    Math.min(doc.width + r, Math.max(doc.width, Math.ceil(Math.max(...corners.map((c) => c[0]))))),
-    Math.min(
-      doc.height + r,
-      Math.max(doc.height, Math.ceil(Math.max(...corners.map((c) => c[1])))),
-    ),
-  ]
+  return keptBox(quadBounds(corners), doc.width, doc.height)
 }
 
 /** a text layer's lettering as it stands, drawn without its warp (Warp Text's preview) */

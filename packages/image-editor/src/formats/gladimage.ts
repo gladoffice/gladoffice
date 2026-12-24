@@ -24,7 +24,7 @@ import type { ImageInfo } from '../agent/info'
 import { isPaperId, type PaperId } from '../brush/ids'
 import type { LayerData } from '../codec'
 import { layerKeys } from '../layer-keys'
-import { OUTSIDE_REACH, splitWhole, type Fill, type Outside } from '../outside'
+import { LARGEST, LARGEST_LAYER, splitWhole, type Fill, type Outside } from '../outside'
 import { blank, BLEND_MODES, type Pixels } from '../pixels'
 import { textBoxOf } from '../text/extra'
 import { onPathOf } from '../text/on-path'
@@ -32,8 +32,6 @@ import { onPathOf } from '../text/on-path'
 const MANIFEST = 'image.json'
 const VERSION = { format: 'gladimage', schema: 1, minor: 0 }
 
-/** the largest picture any engine edits (src/doc.ts, editorLimits): one larger than this device's opens scaled down */
-export const LARGEST = { side: 8192, area: 50_000_000 }
 /** the bytes of pixels a file's layers may hold in all once open */
 const MAX_PIXEL_BYTES = 4 * 1024 ** 3
 
@@ -183,6 +181,7 @@ function envelopeOf(files: Entries): { manifest: Record<string, unknown>; newer:
 export function readGladImage(files: Entries, decode = true): GladImage & { newer?: true } {
   const { manifest, newer } = envelopeOf(files)
   const [w, h] = [manifest.width as number, manifest.height as number]
+  // one larger than this device's opens scaled down
   const side = (n: number) => Number.isInteger(n) && n >= 1 && n <= LARGEST.side
   if (!side(w) || !side(h) || w * h > LARGEST.area)
     bad(`the size must be 1 to ${LARGEST.side} px a side, ${LARGEST.area} px in all`)
@@ -211,9 +210,10 @@ export function readGladImage(files: Entries, decode = true): GladImage & { newe
     return decodeRows(data, width, height, channels, path)
   }
   const canvas = (width: number, height: number) => width === w && height === h
-  const reach = 2 * OUTSIDE_REACH
-  const near = (width: number, height: number) => width <= w + reach && height <= h + reach
-  /** what lies past the canvas, cut to the editor's reach (image-editor.md, Pixels outside the canvas) */
+  const { side: most, area } = LARGEST_LAYER
+  const near = (width: number, height: number) =>
+    width <= most && height <= most && width * height <= area
+  /** what lies past the canvas, cut to what a layer keeps (image-editor.md, Pixels outside the canvas) */
   const outsideOf = (v: unknown, fill: Fill): { outside?: Outside } => {
     if (v === undefined) return {}
     if (!isObj(v) || !Number.isInteger(v.x) || !Number.isInteger(v.y))

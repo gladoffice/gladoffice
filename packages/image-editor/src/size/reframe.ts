@@ -7,7 +7,7 @@ import type { Key } from '../i18n'
 import type { Layer } from '../pixels'
 import {
   contentBounds,
-  OUTSIDE_REACH,
+  keptBox,
   placedWhole,
   splitWhole,
   wholeBox,
@@ -79,22 +79,13 @@ export function reframe(doc: PictureDoc, box: Box, label: Key, options: Reframe 
   const masks = new Set(doc.layers.flatMap((l) => (l.mask ? [l.mask] : [])))
   const bottom = doc.layers.find((l) => !l.kind)
   const { width, height } = doc
-  // the reach is measured from the old canvas too, so a smaller canvas never deletes what the
-  // old one kept
-  const r = OUTSIDE_REACH
-  const reach: Box = [
-    Math.min(-r, -x0 - r),
-    Math.min(-r, -y0 - r),
-    Math.max(w + r, width - x0 + r),
-    Math.max(h + r, height - y0 + r),
-  ]
   doc.resize(
     w,
     h,
     (p, layer: Layer) => {
       const fill: Fill = masks.has(layer) ? 255 : 0
       const whole = options.deleteCropped ? { x: 0, y: 0, pixels: p } : wholeLayer(layer, fill)
-      const split = splitWhole({ ...whole, x: whole.x - x0, y: whole.y - y0 }, w, h, fill, reach)
+      const split = splitWhole({ ...whole, x: whole.x - x0, y: whole.y - y0 }, w, h, fill)
       if (options.deleteCropped) delete split.outside
       if (options.fill && layer === bottom)
         under(split.pixels, [-x0, -y0, width - x0, height - y0], options.fill)
@@ -139,23 +130,9 @@ function layersBounds(doc: PictureDoc): Box | null {
   return found
 }
 
-/** one side [lo, hi) grown from the canvas side [0, size) no further than `most` in all */
-function capSide(lo: number, hi: number, size: number, most: number): [number, number] {
-  const room = Math.max(0, Math.min(MAX_SIDE, Math.floor(most)) - size)
-  const before = Math.max(0, -lo)
-  const after = Math.max(0, hi - size)
-  if (before + after <= room) return [lo, hi]
-  const b = Math.min(before, Math.max(Math.ceil(room / 2), room - after))
-  return [-b, size + Math.min(after, room - b)]
-}
-
 /** the canvas grown to hold `b`, within the editor's largest side and area */
-function revealed(doc: PictureDoc, b: Box): Box {
-  const { width: w, height: h } = doc
-  const [x0, x1] = capSide(Math.min(0, b[0]), Math.max(w, b[2]), w, MAX_AREA / h)
-  const [y0, y1] = capSide(Math.min(0, b[1]), Math.max(h, b[3]), h, MAX_AREA / (x1 - x0))
-  return [x0, y0, x1, y1]
-}
+const revealed = (doc: PictureDoc, b: Box): Box =>
+  keptBox(b, doc.width, doc.height, { side: MAX_SIDE, area: MAX_AREA })
 
 /** Image › Reveal All: the canvas grown to hold every layer's content; false when nothing lies outside */
 export function revealAll(doc: PictureDoc): boolean {

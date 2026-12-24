@@ -8,7 +8,7 @@ import { applyImageOps, imageOpCatalogBody } from '../src/agent'
 import type { ApplyEnv } from '../src/agent/apply'
 import { makeLayer, PictureDoc } from '../src/doc'
 import { decodePsd, encodePsd } from '../src/formats/psd'
-import { contentBounds, OUTSIDE_REACH } from '../src/outside'
+import { contentBounds } from '../src/outside'
 import { canvasSize } from '../src/size/canvas'
 import { fitCanvas } from '../src/size/fit'
 import { readImage } from '../src/agent/read'
@@ -124,20 +124,11 @@ describe('pixels outside the canvas', () => {
     expect(JSON.stringify(crop)).toContain('deleteCropped')
   })
 
-  it('a layer keeps no pixels further than the reach beyond the canvas', async () => {
-    const doc = picture()
-    await ok(doc, [{ op: 'move', dx: 40 + OUTSIDE_REACH }])
-    expect(contentBounds(red(doc))).toBeNull()
-    expect(red(doc).outside).toBeUndefined()
-  })
-
   it('a crop keeps what the old canvas kept, however far past the new edge', async () => {
     const doc = picture()
-    // the block at 4–10 × 4–8, 1,020 px past the right edge: inside the reach
-    await ok(doc, [{ op: 'move', dx: 30 + OUTSIDE_REACH - 10 }])
+    await ok(doc, [{ op: 'move', dx: 4000 }])
     const kept = contentBounds(red(doc))
-    expect(kept).not.toBeNull()
-    // a crop to the left 10 px puts it 1,050 px past the new edge: kept all the same
+    expect(kept).toEqual([4004, 4, 4010, 8])
     await ok(doc, [{ op: 'crop', x: 0, y: 0, width: 10, height: 30 }])
     expect(contentBounds(red(doc))).toEqual(kept)
     // and Canvas size back to 40 brings back the same layer

@@ -7,12 +7,11 @@ import { dec, enc } from '@gladoffice/gladformat'
 import { newerFormatOf } from '@gladoffice/platform/newer-format'
 import { listingOf } from '@gladoffice/platform/package-entries'
 import { editorLimits } from '../src/doc'
-import { OUTSIDE_REACH } from '../src/outside'
+import { LARGEST, LARGEST_LAYER } from '../src/outside'
 import type { LayerData } from '../src/codec'
 import {
   gladImageEntries,
   gladimageFolderFormat,
-  LARGEST,
   packGladImage,
   readGladImage,
   unpackGladImage,
@@ -204,7 +203,7 @@ const box = (x: number, y: number, width: number, height: number, grey = 0) => (
   },
 })
 
-it('pixels outside the canvas survive the round trip, a layer’s and a mask’s, cut to the reach', () => {
+it('pixels outside the canvas survive the round trip, a layer’s and a mask’s, cut to what a layer keeps', () => {
   const layer: LayerData = {
     name: 'Wide',
     visible: true,
@@ -217,9 +216,9 @@ it('pixels outside the canvas survive the round trip, a layer’s and a mask’s
   expect(back.outside).toEqual(layer.outside)
   expect(back.mask!.outside).toEqual(layer.mask!.outside)
   // a file from elsewhere that keeps more: only what the editor keeps comes in
-  const far = { ...layer, outside: box(-OUTSIDE_REACH - 5, 0, 6, 1, 9) }
+  const far = { ...layer, outside: box(W - LARGEST_LAYER.side - 5, 0, 6, 1, 9) }
   expect(readGladImage(entriesOf([far])).layers[0]!.outside).toMatchObject({
-    x: -OUTSIDE_REACH,
+    x: W - LARGEST_LAYER.side,
     pixels: { width: 1, height: 1 },
   })
 })

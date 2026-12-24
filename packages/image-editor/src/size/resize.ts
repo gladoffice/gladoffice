@@ -6,14 +6,7 @@
 import type { PictureDoc } from '../doc'
 import type { Key } from '../i18n'
 import { blank, sample, type Layer, type Pixels } from '../pixels'
-import {
-  OUTSIDE_REACH,
-  splitWhole,
-  wholeBox,
-  wholeLayer,
-  type Fill,
-  type Outside,
-} from '../outside'
+import { keptBox, splitWhole, wholeBox, wholeLayer, type Fill, type Outside } from '../outside'
 import { scaleShape, scaleSource } from './scale-sources'
 import { resizeNearest } from '../pixel/stroke'
 
@@ -129,7 +122,7 @@ export function resizeUniform(
 
 /**
  * a layer's pixels outside the canvas scaled with it by `kx`, `ky` onto the new `width` ×
- * `height` canvas, by the same resampler; only the part that lands within the reach is resampled
+ * `height` canvas, by the same resampler; only the part a layer keeps (`keptBox`) is resampled
  */
 function scaledOutside(
   layer: Layer,
@@ -141,11 +134,15 @@ function scaledOutside(
   resample: Resample,
 ): Outside | undefined {
   const [bx0, by0, bx1, by1] = wholeBox(layer)
-  const x0 = Math.max(bx0, Math.floor(-OUTSIDE_REACH / kx))
-  const y0 = Math.max(by0, Math.floor(-OUTSIDE_REACH / ky))
-  const x1 = Math.min(bx1, Math.ceil((width + OUTSIDE_REACH) / kx))
-  const y1 = Math.min(by1, Math.ceil((height + OUTSIDE_REACH) / ky))
-  if (x1 <= x0 || y1 <= y0) return undefined
+  const kept = keptBox(
+    [Math.round(bx0 * kx), Math.round(by0 * ky), Math.round(bx1 * kx), Math.round(by1 * ky)],
+    width,
+    height,
+  )
+  const x0 = Math.max(bx0, Math.floor(kept[0] / kx))
+  const y0 = Math.max(by0, Math.floor(kept[1] / ky))
+  const x1 = Math.min(bx1, Math.ceil(kept[2] / kx))
+  const y1 = Math.min(by1, Math.ceil(kept[3] / ky))
   // the box holds the canvas too, so the edge is resampled with its neighbours on both sides;
   // its ends are rounded as the canvas's are, so the result lines up with the canvas part
   const whole = wholeLayer(layer, fill, [x0, y0, x1, y1])

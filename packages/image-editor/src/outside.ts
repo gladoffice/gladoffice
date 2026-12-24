@@ -8,10 +8,12 @@ import type { FilterDef, FilterValues } from './filters/def'
 import type { TileEdit } from './history'
 import type { Key } from './i18n'
 import { beyond, blank, over, type Layer, type Pixels } from './pixels'
-import { placePixels, transformPixels, type Box, type Quad } from './transform'
+import { liftPixels, placePixels, transformPixels, type Box, type Quad } from './transform'
 
-/** how far past each canvas edge a layer keeps pixels; the rest is dropped (the memory limit) */
-export const OUTSIDE_REACH = 1024
+/** the largest picture any engine edits (src/doc.ts, editorLimits) */
+export const LARGEST = { side: 8192, area: 50_000_000 }
+/** the largest box a layer covers, the canvas included: the same on every device, as a file moves between them */
+export const LARGEST_LAYER = { side: 2 * LARGEST.side, area: 2 * LARGEST.area }
 
 /** a layer's pixels outside the canvas: a box at (x, y) in canvas pixels; its canvas part is unused */
 export interface Outside {
@@ -61,6 +63,39 @@ const union = (a: Box, b: Box): Box => [
   Math.max(a[3], b[3]),
 ]
 
+/** one side [lo, hi) grown from the canvas side [0, size) no further than `most` in all */
+function capSide(lo: number, hi: number, size: number, most: number): [number, number] {
+  const room = Math.max(0, Math.floor(most) - size)
+  const before = Math.max(0, -lo)
+  const after = Math.max(0, hi - size)
+  if (before + after <= room) return [Math.min(0, lo), Math.max(size, hi)]
+  const b = Math.min(before, Math.max(Math.ceil(room / 2), room - after))
+  return [-b, size + Math.min(after, room - b)]
+}
+
+/**
+ * The one rule for how far a layer reaches past its canvas: the box round the canvas and `box`,
+ * whole while it is within `most`, else cut to it. Every step that sets an outside, and every
+ * reader, goes through it (`splitWhole`), so what the editor holds opens again as it was.
+ */
+export function keptBox(box: Box, width: number, height: number, most = LARGEST_LAYER): Box {
+  const [x0, x1] = capSide(box[0], box[2], width, Math.min(most.side, most.area / height))
+  const [y0, y1] = capSide(box[1], box[3], height, Math.min(most.side, most.area / (x1 - x0)))
+  return [x0, y0, x1, y1]
+}
+
+/** the box round `quad` on whole pixels */
+export const quadBounds = (quad: readonly (readonly [number, number])[]): Box => {
+  const xs = quad.map((c) => c[0])
+  const ys = quad.map((c) => c[1])
+  return [
+    Math.floor(Math.min(...xs)),
+    Math.floor(Math.min(...ys)),
+    Math.ceil(Math.max(...xs)),
+    Math.ceil(Math.max(...ys)),
+  ]
+}
+
 /** the box a layer covers in canvas pixels: the canvas and its outside */
 export function wholeBox(layer: Holder): Box {
   const { width, height } = layer.pixels
@@ -91,19 +126,18 @@ const holds = (d: Uint8ClampedArray, i: number, fill: Fill) =>
 
 /**
  * `whole` cut to a `width` × `height` canvas: the canvas part, and what lies outside it within
- * `reach` (OUTSIDE_REACH round the canvas by default), kept only as far as it holds something
- * (none when nothing does)
+ * `keptBox`, kept only as far as it holds something (none when nothing does)
  */
 export function splitWhole(
   whole: Whole,
   width: number,
   height: number,
   fill: Fill = 0,
-  reach: Box = [-OUTSIDE_REACH, -OUTSIDE_REACH, width + OUTSIDE_REACH, height + OUTSIDE_REACH],
 ): { pixels: Pixels; outside?: Outside } {
   const pixels = filled(width, height, fill)
   copyOver(pixels, 0, 0, whole.pixels, whole.x, whole.y)
   const p = whole.pixels
+  const reach = keptBox([whole.x, whole.y, whole.x + p.width, whole.y + p.height], width, height)
   const rx0 = Math.max(whole.x, reach[0])
   const ry0 = Math.max(whole.y, reach[1])
   const rx1 = Math.min(whole.x + p.width, reach[2])
@@ -243,13 +277,7 @@ export function placedWhole(
   fill: Fill = 0,
 ): { pixels: Pixels; outside?: Outside } {
   const whole = wholeLayer(layer, fill)
-  const xs = quad.map((c) => c[0])
-  const ys = quad.map((c) => c[1])
-  const x0 = Math.max(-OUTSIDE_REACH, Math.floor(Math.min(...xs)))
-  const y0 = Math.max(-OUTSIDE_REACH, Math.floor(Math.min(...ys)))
-  const x1 = Math.min(width + OUTSIDE_REACH, Math.ceil(Math.max(...xs)))
-  const y1 = Math.min(height + OUTSIDE_REACH, Math.ceil(Math.max(...ys)))
-  if (x1 <= x0 || y1 <= y0) return { pixels: filled(width, height, fill) }
+  const [x0, y0, x1, y1] = keptBox(quadBounds(quad), width, height)
   const dst = blank(x1 - x0, y1 - y0)
   placePixels(dst, whole.pixels, quad.map(([x, y]) => [x - x0, y - y0]) as Quad)
   // a mask's corners the turn uncovers are white, as its canvas part's are
@@ -268,9 +296,8 @@ export function placedWhole(
  */
 function mergedOutside(below: Layer, top: Layer): Outside | undefined {
   if (!top.outside || !top.visible) return below.outside
-  const [bx0, by0, bx1, by1] = wholeBox(below)
-  const [tx0, ty0, tx1, ty1] = wholeBox(top)
-  const box: Box = [Math.min(bx0, tx0), Math.min(by0, ty0), Math.max(bx1, tx1), Math.max(by1, ty1)]
+  const { width, height } = below.pixels
+  const box = keptBox(union(wholeBox(below), wholeBox(top)), width, height)
   const whole = wholeLayer(below, 0, box)
   const upper = wholeLayer(top, 0, box).pixels
   // the upper layer's mask hides past the edge too (white where it keeps nothing there)
@@ -279,7 +306,7 @@ function mergedOutside(below: Layer, top: Layer): Outside | undefined {
     for (let i = 3; i < upper.data.length; i += 4)
       upper.data[i] = (upper.data[i]! * mask.data[i - 3]!) / 255
   over(whole.pixels, upper, top.opacity)
-  return splitWhole(whole, below.pixels.width, below.pixels.height).outside
+  return splitWhole(whole, width, height).outside
 }
 
 /** merging `top` down also merges the pixels outside the canvas, in `edit` of `below` */
@@ -338,39 +365,43 @@ function transformWhole(
   fill: Fill = 0,
 ): { outside?: Outside; moved: Uint8Array } {
   const { width, height } = p
-  const xs = quad.map((c) => c[0])
-  const ys = quad.map((c) => c[1])
-  const reach: Box = [-OUTSIDE_REACH, -OUTSIDE_REACH, width + OUTSIDE_REACH, height + OUTSIDE_REACH]
   const before = { pixels: { width, height, data: base }, ...(outside ? { outside } : {}) }
-  // every source pixel lies in the layer's whole box, inside the reach; the destination is cut to it
-  const to = union(wholeBox(before), [
-    Math.floor(Math.min(...xs)),
-    Math.floor(Math.min(...ys)),
-    Math.ceil(Math.max(...xs)),
-    Math.ceil(Math.max(...ys)),
-  ])
-  const work: Box = [
-    Math.max(to[0], reach[0]),
-    Math.max(to[1], reach[1]),
-    Math.min(to[2], reach[2]),
-    Math.min(to[3], reach[3]),
-  ]
-  const whole = wholeLayer(before, fill, work)
-  const w = whole.pixels.width
+  const from = wholeLayer(before, fill)
   let wideMask: Uint8Array | null = null
   if (mask) {
-    wideMask = new Uint8Array(w * whole.pixels.height)
+    wideMask = new Uint8Array(from.pixels.width * from.pixels.height)
     for (let y = 0; y < height; y++)
-      wideMask.set(mask.subarray(y * width, (y + 1) * width), (y - whole.y) * w - whole.x)
+      wideMask.set(
+        mask.subarray(y * width, (y + 1) * width),
+        (y - from.y) * from.pixels.width - from.x,
+      )
   }
-  const movedWide = transformPixels(
-    whole.pixels,
+  // lifted from the uncut layer: only where the pixels land is cut to what a layer keeps
+  const { lifted, liftedMask } = liftPixels(
+    from.pixels,
     wideMask,
-    [box[0] - whole.x, box[1] - whole.y, box[2] - whole.x, box[3] - whole.y],
-    quad.map(([x, y]) => [x - whole.x, y - whole.y]) as Quad,
+    [box[0] - from.x, box[1] - from.y, box[2] - from.x, box[3] - from.y],
     copy,
-    nearest,
   )
+  const to = quadBounds(quad)
+  // without a selection `box` holds all the layer has, so where it was takes no room
+  const rest = mask || fill ? union(wholeBox(before), to) : to
+  const work = keptBox(rest, width, height)
+  const whole: Whole = {
+    x: work[0],
+    y: work[1],
+    pixels: filled(work[2] - work[0], work[3] - work[1], fill),
+  }
+  copyOver(whole.pixels, whole.x, whole.y, from.pixels, from.x, from.y)
+  const w = whole.pixels.width
+  const movedWide = placePixels(
+    whole.pixels,
+    lifted,
+    quad.map(([x, y]) => [x - whole.x, y - whole.y]) as Quad,
+    liftedMask,
+    undefined,
+    nearest,
+  )!
   const split = splitWhole(whole, width, height, fill)
   p.data.set(split.pixels.data)
   const moved = new Uint8Array(width * height)

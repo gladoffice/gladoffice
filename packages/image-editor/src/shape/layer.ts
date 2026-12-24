@@ -6,9 +6,9 @@
 import { shapeMoves, withShape, type PictureDoc } from '../doc'
 import type { Step, TileEdit } from '../history'
 import type { Key } from '../i18n'
-import { OUTSIDE_REACH, splitWhole, withOutside, type Outside } from '../outside'
+import { keptBox, splitWhole, withOutside, type Outside } from '../outside'
 import type { Layer, Pixels } from '../pixels'
-import { boxQuad, type Box } from '../transform'
+import { boxQuad } from '../transform'
 import {
   drawShape,
   mapShape,
@@ -151,7 +151,7 @@ export function setShape(
 
 /**
  * `layer` redrawn from `shape` in `edit`: its canvas part, and what reaches past the canvas
- * within OUTSIDE_REACH as its outside (Pixels outside the canvas)
+ * as its outside (Pixels outside the canvas)
  */
 function redrawWhole(doc: PictureDoc, edit: TileEdit, layer: Layer, shape: ShapeSource) {
   const drawn = drawWhole(shape, doc.width, doc.height)
@@ -160,7 +160,7 @@ function redrawWhole(doc: PictureDoc, edit: TileEdit, layer: Layer, shape: Shape
   withShape(edit, layer, shape)
 }
 
-/** `shape` drawn over a `width` × `height` canvas and as far past it as it reaches, within OUTSIDE_REACH */
+/** `shape` drawn over a `width` × `height` canvas and as far past it as it reaches, within what a layer keeps */
 function drawWhole(
   shape: ShapeSource,
   width: number,
@@ -168,17 +168,14 @@ function drawWhole(
 ): { pixels: Pixels; outside?: Outside } {
   const pad = Math.ceil(shape.stroke?.width ?? 0) + 2
   const points = outlines(shape.geometry).flatMap((o) => o.points)
-  const r = OUTSIDE_REACH
-  const at = (v: number[], low: boolean, edge: number) =>
-    low
-      ? Math.max(-r, Math.min(0, Math.floor(Math.min(...v)) - pad))
-      : Math.min(edge + r, Math.max(edge, Math.ceil(Math.max(...v)) + pad))
-  const xs = points.map((p) => p[0])
-  const ys = points.map((p) => p[1])
-  const box: Box = points.length
-    ? [at(xs, true, 0), at(ys, true, 0), at(xs, false, width), at(ys, false, height)]
-    : [0, 0, width, height]
-  const [x0, y0, x1, y1] = box
+  let [bx0, by0, bx1, by1] = [0, 0, width, height]
+  for (const [x, y] of points) {
+    bx0 = Math.min(bx0, Math.floor(x) - pad)
+    by0 = Math.min(by0, Math.floor(y) - pad)
+    bx1 = Math.max(bx1, Math.ceil(x) + pad)
+    by1 = Math.max(by1, Math.ceil(y) + pad)
+  }
+  const [x0, y0, x1, y1] = keptBox([bx0, by0, bx1, by1], width, height)
   if (!x0 && !y0 && x1 === width && y1 === height)
     return { pixels: drawShape(shape, width, height) }
   const moved = mapShape(shape, [0, 0, 1, 1], boxQuad([-x0, -y0, 1 - x0, 1 - y0]))

@@ -63,7 +63,8 @@ scaled down, as a PSD does), a layer whose media entry is missing or is not
 `media/<16 hex>.png`, a field that holds the wrong kind of value or that this version does not
 know (a save would drop it), or a PNG it cannot read or of another size. A PNG is unpacked to at
 most the bytes its size needs, and all layers together to 4 GiB. Pixels outside the canvas
-are cut to the editor's reach. A text layer's box takes its CSS from our own code, never from
+follow the editor's own rule for how far a layer reaches (image-editor.md, Pixels outside the
+canvas › Limit), so a file the editor wrote opens with all of them. A text layer's box takes its CSS from our own code, never from
 the file.
 
 **Versions.** A newer major version is refused as every format's is ("made with a newer version
@@ -108,7 +109,7 @@ file and the bytes are the same on every save`, `image.json is stable pretty JSO
 first, groups nested`, `a .gladimage with a missing layer file is refused with its entry`,
 `a layer PNG saved by another program is read`, `a layer keeps its id across saves; a
 duplicate and a new layer get their own`, `pixels outside the canvas survive the round trip, a
-layer’s and a mask’s, cut to the reach`, `the paper and the Info survive the round trip`, `a newer
+layer’s and a mask’s, cut to what a layer keeps`, `the paper and the Info survive the round trip`, `a newer
 major version is refused as every format’s, a newer minor opens and is named`, `a folder of a
 newer version owns nothing, so no save writes over or removes its files`, `a file with a wrong
 size, value or layer file is refused before its pixels are read`, `a text box takes its CSS from
