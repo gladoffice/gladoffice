@@ -325,8 +325,9 @@ slide looks: it only adds `masters` and `layouts` and marks what the slides alre
 - **Deterministic and idempotent:** the same deck gives the same masters (ids
   `glad-master`, `glad-layout-<id>`, placeholder ids from them), and a deck that has
   masters is not derived again. Opening Slide Master view and closing it without an edit
-  leaves the deck as it was (the derived masters are not kept, and there is no undo
-  step); after an edit the masters, layouts and the slides' links and marks are kept, and
+  leaves the deck as it was (the derived masters are not kept, there is no undo
+  step and Redo is still there: `closing master view without a change keeps Redo, an edit in
+it does not`, `masters/masters.test.ts`); after an edit the masters, layouts and the slides' links and marks are kept, and
   closing propagates the edit as above.
 - **Acceptance** (`packages/artboard/src/masters/derive.test.ts`, on the templates
   `presentation-nderuva-judo-beginners-g34251`, `presentation-neighbour-paws-g31352`,
