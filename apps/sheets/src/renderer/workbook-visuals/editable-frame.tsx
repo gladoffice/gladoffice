@@ -184,9 +184,12 @@ export function anchorMarkers(worksheet: UniverWorksheet, anchor: Anchor) {
     if (size === undefined || Math.abs(markerSpan(from, to, px) - size) < 0.5) return to
     return walkMarker(from, size, px, px === rowHeight ? XLSX_MAX_ROW : XLSX_MAX_COLUMN)
   }
+  // an offset in a hidden line is nothing either, in both markers of Excel's own files
+  const start = (index: number, offset: number, px: typeof rowHeight) =>
+    clampExplicitTo(markerFrom(index, Math.max(0, offset)), explicitTo && Boolean(editAs), px)
   const kept = keptSizes.get(anchor)
-  const fromX = markerFrom(anchor.fromColumn, Math.max(0, anchor.fromColumnOffset))
-  const fromY = markerFrom(anchor.fromRow, Math.max(0, anchor.fromRowOffset))
+  const fromX = start(anchor.fromColumn, anchor.fromColumnOffset, columnWidth)
+  const fromY = start(anchor.fromRow, anchor.fromRowOffset, rowHeight)
   const ownX = markerFrom(anchor.toColumn, anchor.toColumnOffset)
   const ownY = markerFrom(anchor.toRow, anchor.toRowOffset)
   const toX = end(fromX, ownX, columnWidth, kept?.width)

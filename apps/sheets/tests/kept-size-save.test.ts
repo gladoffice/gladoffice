@@ -8,13 +8,14 @@ import { FUniver } from '@univerjs/core/lib/facade'
 import { UniverSheetsFilterPlugin } from '@univerjs/sheets-filter'
 import '@univerjs/sheets-filter/facade'
 import { UniverSheetsNumfmtPlugin } from '@univerjs/sheets-numfmt'
-import { strToU8, zipSync } from 'fflate'
+import { strFromU8, strToU8, zipSync } from 'fflate'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { sheetPrintPayload } from '../src/renderer/page-layout-actions'
 import { handleSave } from '../src/renderer/save-actions'
 import { loadWorkbookSkeleton } from '../src/renderer/univer-sync'
 import { applyRowProperties } from '../src/renderer/univer-sync/row-properties'
-import { installedVisualFrames } from '../src/renderer/visual-state'
+import { linesAreItsOwn } from '../src/renderer/univer-sync/visuals'
+import { EMU_PER_PIXEL, installedVisualFrames } from '../src/renderer/visual-state'
 import { loadWorkbookVisuals } from '../src/renderer/visuals-loader'
 import {
   workbookFileSchema,
@@ -36,9 +37,9 @@ const PNG =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='
 
 /** Rows of 20px with a picture over rows 2 to 5: 80px, 60pt. */
-function workbook(editAs: string, hiddenRow = 0): Uint8Array {
+function workbook(editAs: string, hiddenRow = 0, offset = 0): Uint8Array {
   const marker = (column: number, row: number) =>
-    `<xdr:col>${column}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${row}</xdr:row><xdr:rowOff>0</xdr:rowOff>`
+    `<xdr:col>${column}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${row}</xdr:row><xdr:rowOff>${offset * EMU_PER_PIXEL}</xdr:rowOff>`
   const xml: Record<string, string> = {
     '[Content_Types].xml': `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/${DRAWING}" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/></Types>`,
     '_rels/.rels': rels('rId1', 'officeDocument', 'xl/workbook.xml'),
@@ -102,7 +103,14 @@ async function open(bytes: Uint8Array) {
   Object.assign(runtime.univerAPI, { registerComponent: () => ({ dispose() {} }) })
   const id = file.visuals[0]!.id
   document.body.innerHTML = `<div data-print-visual="${id}"><i>picture</i></div>`
-  const requestVisualInstall = () => void installWorkbookVisuals(runtime, file, meta.id)
+  state.flags.preloadComplete = true
+  const measurable = linesAreItsOwn(state, meta.id)
+  const requestVisualInstall = () =>
+    void installWorkbookVisuals(runtime, file, meta.id, undefined, undefined, measurable)
+  const undo = async () => {
+    await FUniver.newAPI(runtime.univer).undo()
+    await settle()
+  }
   /** Its height on screen in px and on paper. */
   const height = async () => {
     const { html } = await sheetPrintPayload({ requestVisualInstall }, sheet as never, state)
@@ -120,7 +128,7 @@ async function open(bytes: Uint8Array) {
     const client = await new XlsxTestEngine().archive()
     return (await save(client as never, bytes, file, request)).saved
   }
-  return { sheet, height, saved }
+  return { sheet, height, saved, undo }
 }
 
 const KEPT = [80, '60pt']
@@ -156,8 +164,44 @@ it('a row the file hides, shown and saved, leaves the size', async () => {
   expect(await (await open(await f.saved())).height()).toEqual(KEPT)
 }, 60_000)
 
+const drawing = (bytes: Uint8Array) => parts(bytes)[DRAWING]
+
+it('rows the assistant hid before the sheet was shown are not measured', async () => {
+  for (const undone of [true, false]) {
+    const bytes = workbook('oneCell')
+    const f = await open(bytes)
+    f.sheet.hideRows(2, 2)
+    await settle()
+    await f.height()
+    if (undone) {
+      await f.undo()
+      expect(f.sheet.getSheet().getRowVisible(2)).toBe(true)
+      expect(await f.height()).toEqual(KEPT)
+    }
+    f.sheet.getRange('A8').setValue(9)
+    expect(drawing(await f.saved())).toEqual(drawing(bytes))
+  }
+}, 60_000)
+
+it('a picture that starts in a hidden row starts at its edge in the file, as in those of Excel', async () => {
+  const f = await open(workbook('oneCell', 0, 5))
+  expect(await f.height()).toEqual(KEPT)
+  f.sheet.hideRows(1, 1)
+  await settle()
+  const bytes = await f.saved()
+  const xml = strFromU8(drawing(bytes)!)
+  const marker = (name: string) =>
+    new RegExp(`<xdr:row>(\\d+)</xdr:row><xdr:rowOff>(\\d+)</xdr:rowOff></xdr:${name}>`)
+      .exec(xml)!
+      .slice(1)
+      .map(Number)
+  expect(marker('from')).toEqual([1, 0])
+  // rows 3 to 6, and nothing of the hidden row 2
+  expect(marker('to')).toEqual([6, 0])
+  expect(await (await open(bytes)).height()).toEqual(KEPT)
+}, 60_000)
+
 it('a save leaves the drawing of a picture whose lines nobody changed as it is', async () => {
-  const drawing = (bytes: Uint8Array) => parts(bytes)[DRAWING]
   const touched = async (editAs: string, change: (f: Awaited<ReturnType<typeof open>>) => void) => {
     const bytes = workbook(editAs)
     const f = await open(bytes)

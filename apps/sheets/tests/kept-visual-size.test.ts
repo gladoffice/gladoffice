@@ -158,10 +158,10 @@ it('lines the file hides are no part of the size, as Excel saves the end marker'
     sheet.hideColumns(2, 1)
   }
   const f = await open({ ...over, fromRowOffset: 5 * EMU_PER_PIXEL }, hide)
-  expect(f.size()).toEqual([100, 55])
+  expect(f.size()).toEqual([100, 60])
   f.sheet.showRows(1, 1)
   f.sheet.showColumns(2, 1)
-  expect(f.size()).toEqual([100, 55])
+  expect(f.size()).toEqual([100, 60])
   // a size the file states is no span of cells
   const stated = { toRow: 1, toColumn: 1, toRowOffset: 80 * EMU_PER_PIXEL }
   const g = await open(

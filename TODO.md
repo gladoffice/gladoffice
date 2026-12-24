@@ -126,7 +126,9 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] The desktop CSV reader takes Indian grouping (1,23,456) as text: it accepts groups of three only (csv_import.rs)
     - [ ] Typing under a table does not extend it
     - [ ] Print: a picture set to move but not size still changes size over hidden rows; editAs is not read
-    - [ ] A picture set to move but not size reopens smaller when the assistant hid rows under it on a sheet not shown since the file was opened: the save knows no size for it and keeps the old end marker (save-actions.ts, withKeptSizes)
+    - [ ] A picture set to move but not size shows and reopens smaller when the assistant hid rows under it before the sheet was shown: its size is not known, and the save keeps the old end marker (univer-sync/visuals.ts, linesAreItsOwn)
+    - [ ] Pictures set to move but not size: 2,000 of them with a filter cost 1.8 s per install, and each scroll installs; sum the lines once per install (editable-frame.tsx, anchorMarkers)
+    - [ ] Pictures set to move but not size: a merge or hidden line elsewhere rewrites the end marker over a row grown by auto height, and one whose offset passes its line; groups and slicers keep the old one (save-actions.ts, withKeptSizes)
     - [ ] Blank or text cells in a chart series are cached as 0, so the line drops where Excel leaves a gap (chart-series.ts)
     - [ ] Add or remove series, and Switch Row/Column, in a combo chart: refused; the engine can rebuild a bar and line combo once the chart's reader says which axis each series is on (chart-series.ts, seriesReplaceable)
     - [ ] The data validation panel accepts a list over 255 characters, a prompt of 300 or a title of 40, which the assistant refuses

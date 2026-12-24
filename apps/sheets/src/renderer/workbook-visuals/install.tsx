@@ -17,7 +17,6 @@ import {
 } from '../visual-state'
 import {
   markerSpan,
-  clampExplicitTo,
   anchorMarkers,
   floatDomLayout,
   EditableShapeVisual,
@@ -165,7 +164,12 @@ export function installWorkbookVisuals(
   sheetId: string,
   chartEditing?: ChartEditing,
   shapeEditing?: ShapeEditing,
-  rowsLoaded: (from: number, to: number, column: number) => boolean = () => true,
+  measurable: (
+    visual: WorkbookVisualObject,
+    from: number,
+    to: number,
+    column: number,
+  ) => boolean = () => true,
 ): Disposable[] {
   const workbook = runtime.univerAPI.getActiveWorkbook()
   if (!workbook) return []
@@ -206,12 +210,9 @@ export function installWorkbookVisuals(
     let marginY = at.fromY.offset
     let width = markerSpan(at.fromX, at.toX, columnWidth)
     let height = markerSpan(at.fromY, at.toY, rowHeight)
-    const { editAs, explicitTo = false } = visual.anchor
-    if (editAs) {
-      if (!keptSizes.has(visual.anchor) && rowsLoaded(fromRow, toRow, fromColumn))
+    if (visual.anchor.editAs) {
+      if (!keptSizes.has(visual.anchor) && measurable(visual, fromRow, toRow, fromColumn))
         keptSizes.set(visual.anchor, { width, height })
-      marginX = clampExplicitTo(at.fromX, explicitTo, columnWidth).offset
-      marginY = clampExplicitTo(at.fromY, explicitTo, rowHeight).offset
       toColumn = walkMarker(at.toX, 0, columnWidth, maxColumns - 1).index
       toRow = walkMarker(at.toY, 0, rowHeight, maxRows - 1).index
     }

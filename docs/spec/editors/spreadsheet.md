@@ -1632,7 +1632,9 @@ but not for ever`). One set not to size with the cells (`editAs` `oneCell` or `a
       keeps its size, starts at the next line that prints when its own is hidden, and the paper
       reaches as far as it does. Its size, on screen too, is measured once, when its rows are
       loaded: what the file's markers span without the lines the file hides, as Excel saves the
-      end marker with those counted as nothing. Lines hidden, filtered out, inserted or given
+      end marker with those counted as nothing. An offset inside a hidden line is nothing too, and
+      a save writes it as 0. On a sheet whose lines were changed before it was first shown nothing
+      is measured until those changes are undone. Lines hidden, filtered out, inserted or given
       another size later leave it, and a move or resize by hand writes markers that give it back
       (`kept-visual-size.test.ts`). A save does the same for one nobody moved when its lines were
       hidden, shown, filtered or resized, and leaves every other drawing as it is
