@@ -820,8 +820,10 @@ by the Region` (`text-to-columns.test.ts`), `an unloaded cell is read by the Reg
   `letters that grow in lower case do not shift the replacement` (`lazy-find.test.ts`),
   `the assistant's replace reads 1,5 as the Region does` (`editor-ops-data.test.ts`).
 
-  CSV (the engine's `open_csv`, the app and `convert` alike; not in en-US): the delimiter is
-  found by the CSV delimiter rule below. Each field, quoted or not (a comma CSV quotes
+  CSV (the engine's `open_csv`, the app and `convert` alike). A region the caller names is
+  honoured, US too: with `convert --region US` (MCP `convert`'s `region`) `12/31/2026` is a
+  date and `"1,234.56"` a number. Without a region, and in the app with the Region at United
+  States, both stay text. With any other region, or US named, the delimiter is found by the CSV delimiter rule below. Each field, quoted or not (a comma CSV quotes
   `"1,5"`, as Excel does), is then read by the region's reader (the engine's
   `CsvRegion`, the same rules without `%` or a missing year); everything else stays text.
   Dates take format 14 (the CSV
@@ -954,7 +956,8 @@ Save`; (Rust,
   `csv_import_tests.rs`) `region_csv_reads_numbers_and_dates_and_keeps_the_rest_text`,
   `region_csv_does_not_split_at_a_decimal_comma`;
   (`packages/cli/tests/convert-region.test.ts`) `convert --region reads a CSV as that region
-writes it`; E2E `e2e/web/sheets-region.spec.ts`.
+writes it`, `--region US reads a CSV as the United States write it, no region reads it as
+before`; E2E `e2e/web/sheets-region.spec.ts`.
   Acceptance (unit, `packages/sheets-core/tests/region-formats.test.ts`):
   `a region brings its long date, time and separators`, `en-US stays the default`,
   `a region numfmt does not know takes its names from Intl`, `a/p shows a or p in every

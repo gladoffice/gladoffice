@@ -207,7 +207,7 @@ let regionTurn: Promise<unknown> = Promise.resolve()
  */
 function inRegion<T>(region: string | undefined, work: () => Promise<T>): Promise<T> {
   const turn = regionTurn.then(async () => {
-    useRegionFormats(region)
+    useRegionFormats(region, true)
     try {
       return await work()
     } finally {
@@ -218,7 +218,7 @@ function inRegion<T>(region: string | undefined, work: () => Promise<T>): Promis
   return turn
 }
 
-/** `--region XX` (spreadsheet.md, Region formats); none means en-US */
+/** `--region XX` (spreadsheet.md, Region formats); none shows en-US and reads a CSV by no region */
 function regionFlag(args: ParsedArgs): string | undefined {
   const code = flagString(args, 'region')?.toUpperCase()
   if (code !== undefined && !isRegion(code))
