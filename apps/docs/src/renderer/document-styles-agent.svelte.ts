@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { type ParsedDocFull, type StyleInfo, type StyleUpsert } from '@gladoffice/docx-engine'
+import type { ParsedDocFull, StyleInfo, StyleUpsert } from '@gladoffice/docx-engine'
 import { untrack } from 'svelte'
 import { docStyleCss } from './doc-style-css'
 import { computeFormatState } from './components/ribbon-format-state'
