@@ -290,7 +290,7 @@ export const en = {
   appMergeClearedNoUndo:
     'Merging keeps only the first value. {count, plural, one {# cell} other {# cells}} cleared. This is too large to undo.',
   appPivotSheetNoStructural:
-    'This sheet contains a PivotTable — structural changes are not supported yet.',
+    'A PivotTable on this sheet would not move with its cells — rows and columns cannot be inserted or deleted here, nor cells merged. Make the change on a sheet without a PivotTable, for example in a copy of the data.',
   appPivotSourceNoStructural:
     'A PivotTable reads its data from this sheet — rows, columns and cells cannot be inserted or deleted here. Change values in place, or work on a copy on another sheet.',
   appSaveErrPivotSourceShift:

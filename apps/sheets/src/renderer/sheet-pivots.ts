@@ -46,3 +46,7 @@ export function pivotDefinition(
   if (!add) return state.pivotDefinitions.get(path)
   return newPivotDefinition(add, sheetOf(state, add.sourceSheetId)?.name ?? '')
 }
+
+/** The definitions of a sheet's PivotTables that are loaded, for GETPIVOTDATA. */
+export const pivotDefinitionsOf = (state: LazyWorkbookState | null, sheetId: string) =>
+  state ? sheetPivots(state, sheetId).flatMap(({ path }) => pivotDefinition(state, path) ?? []) : []

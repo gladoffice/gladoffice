@@ -136,7 +136,7 @@ import { installSheetRangeReferences } from '../formula-3d-reference'
 import { installFormulaExcelFixes } from '../formula-excel-fixes'
 import { installExtraFunctions } from '../formula-extra-functions'
 import { cellEditRefusal } from '../sheet-edit-guard'
-import { pivotAreas, pivotDefinition, sheetPivots } from '../sheet-pivots'
+import { pivotAreas, pivotDefinitionsOf } from '../sheet-pivots'
 import { flushPendingChartDataSync } from '../visual-edit-sync'
 import { hyperlinkEditAt } from '../edit-journal'
 import { getLang, t } from '../i18n/locale'
@@ -447,11 +447,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   // GETPIVOTDATA from the PivotTables, INFO's offline answers, REGEXTEST.
   const extraFunctionsDisposable = installExtraFunctions(runtime, {
     path: () => lazyWorkbookRef.current?.file.path ?? null,
-    pivots: (sheetId) => {
-      const state = lazyWorkbookRef.current
-      if (!state) return []
-      return sheetPivots(state, sheetId).flatMap(({ path }) => pivotDefinition(state, path) ?? [])
-    },
+    pivots: (sheetId) => pivotDefinitionsOf(lazyWorkbookRef.current, sheetId),
     manual: () => isManualCalculation(runtime),
   })
   // MINIFS/MAXIFS over zero matching cells return 0, not blank.

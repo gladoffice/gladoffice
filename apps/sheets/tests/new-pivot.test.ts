@@ -4,6 +4,8 @@
 import { parsePivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { readSheetFeatures } from '../src/renderer/ai/workbook-readers'
+import { installExtraFunctions } from '../src/renderer/formula-extra-functions'
 import { t } from '../src/renderer/i18n/locale'
 import type { PivotFieldPicker, SlicerUiState } from '../src/renderer/panel-models'
 import {
@@ -15,8 +17,10 @@ import {
   pivotEditInitial,
   type PivotActionContext,
 } from '../src/renderer/pivot-actions'
+import { pivotDefinitionsOf } from '../src/renderer/sheet-pivots'
 import { editWorkbook, madeWorkbook } from './helpers/edit-workbook'
 import { InProcessWorker } from './helpers/in-process-worker'
+import { computeWorkbook } from './helpers/univer-formulas'
 import { settle } from './ribbon-ops-harness'
 
 const client = new XlsxWorkerClient({
@@ -163,6 +167,36 @@ describe.each([
     expect(pivotEditInitial(ctx)).toBeNull()
     await f.command('univer.command.redo')
     expect(pivotEditInitial(ctx)).not.toBeNull()
+  })
+
+  it('GETPIVOTDATA reads a new PivotTable', async () => {
+    const output = Object.fromEntries(
+      cells('F1:G4').flatMap(([label, value], row) => [
+        [`F${row + 1}`, label],
+        [`G${row + 1}`, value],
+      ]),
+    )
+    const formulas = {
+      J1: '=GETPIVOTDATA("Sales",F1,"Region","West")',
+      J2: '=GETPIVOTDATA("Sales",J9)',
+    }
+    const book = await computeWorkbook(
+      { data: { cells: { ...output, ...formulas } } },
+      (runtime) => [
+        installExtraFunctions(runtime, {
+          path: () => null,
+          pivots: (sheetId) => pivotDefinitionsOf(f.state, sheetId),
+        }),
+      ],
+    )
+    expect([book.value('data', 'J1'), book.value('data', 'J2')]).toEqual([12, '#REF!'])
+    book.dispose()
+  })
+
+  it('the assistant is told of a new PivotTable', () => {
+    expect(readSheetFeatures(f.refs, 'data')).toContain(
+      '- F1:G4: rows[Region] cols[] values[Sum of Sales] source=Data!A1:C5 (recomputable)',
+    )
   })
 
   it("rows do not move and the sheet is not copied under a new PivotTable, as under a file's", async () => {

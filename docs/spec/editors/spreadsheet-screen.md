@@ -104,14 +104,16 @@ statistics, whichever they are`.
   the save writes it once and Undo takes the change and then the PivotTable back. Until 2026-12-24
   they needed the workbook saved and opened again.
 - The same limits hold: its cells are not edited, and on its sheet and the sheet of its source no
-  row, column or cell is inserted or deleted. Until then a row inserted above it was accepted, and
-  the save wrote the PivotTable at its old cells.
+  row, column or cell is inserted or deleted. The refusal says why and what helps: another sheet or
+  a copy of the data. Until then a row inserted above it was accepted, and the save wrote the
+  PivotTable at its old cells.
 - Not offered until the file is opened again: a slicer or timeline on one of its report filters.
 - Acceptance (unit): `a new PivotTable reads as its file will`, `what a refresh finds is kept by a
 new PivotTable` (`packages/xlsx-gateway/tests/pivot-definition.test.ts`); `a slicer on a new
 PivotTable filters it, on screen and in the file`, `Edit PivotTable lays a new PivotTable out anew,
 and the file has it once`, `Refresh of a new PivotTable takes a region its source has since`, `Undo
-takes the slicer back, then the PivotTable, which no command finds any more`, `rows do not move and
+takes the slicer back, then the PivotTable, which no command finds any more`, `GETPIVOTDATA reads a
+new PivotTable`, `the assistant is told of a new PivotTable`, `rows do not move and
 the sheet is not copied under a new PivotTable, as under a file's`
   (`apps/sheets/tests/new-pivot.test.ts`).
 
