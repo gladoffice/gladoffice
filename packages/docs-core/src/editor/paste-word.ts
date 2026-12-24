@@ -58,7 +58,7 @@ function rtfPictures(rtf: string): RtfPicture[] {
           const twips = shape
             ? (shape.words.get(`shp${to}`) ?? 0) - (shape.words.get(`shp${from}`) ?? 0)
             : (left * percent) / 100
-          return { shown: twips / 15, scale: goal / left }
+          return { shown: twips / 15, scale: goal / left || 1 }
         }
         const mime = words.has('pngblip') ? 'png' : words.has('jpegblip') ? 'jpeg' : null
         const bytes = mime && hexBytes(rtf.slice(bytesFrom, index))
