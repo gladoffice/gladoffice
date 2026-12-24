@@ -23,7 +23,7 @@ const f = vi.hoisted(() => ({
   autosave: {
     put: vi.fn(async () => {}),
     remove: vi.fn(async () => {}),
-    get: vi.fn(),
+    get: vi.fn(async (): Promise<unknown> => undefined),
     list: vi.fn(async () => []),
   },
   files: {
