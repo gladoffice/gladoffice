@@ -181,17 +181,31 @@ export async function recalculate({
 
     // the builtins land in the registry when the engine plugin is ready, which Univer reaches once a
     // unit exists: an empty one stands in while the data is prepared
+    const sheetOrder = sheets.map((_, index) => `sheet-${run}-${index}`)
     univer.createUnit(UniverInstanceType.UNIVER_SHEET, {
       id: `registry-${run}`,
       name: 'registry',
-      sheetOrder: ['s'],
+      sheetOrder,
       styles: {},
-      sheets: { s: { id: 's', name: 's', rowCount: 1, columnCount: 1, cellData: {} } },
+      sheets: Object.fromEntries(
+        sheets.map(({ name }, index) => [
+          sheetOrder[index],
+          { id: sheetOrder[index], name, rowCount: 1, columnCount: 1, cellData: {} },
+        ]),
+      ),
     })
     for (let waited = 0; !functions.hasExecutor('SUM'); waited += 20) {
       if (waited > 5000) throw new Error("Univer's function registry did not fill")
       await new Promise((resolve) => setTimeout(resolve, 20))
     }
+    const installNames = () =>
+      applyDefinedNames(
+        runtime,
+        { definedNames, sheets: sheetOrder.map((id) => ({ id })) },
+        { uninstalledDefinedNames: new Set() },
+      )
+    // which formulas are kept depends on the names
+    installNames()
     injector.get(IUniverInstanceService).disposeUnit(`registry-${run}`)
 
     const cached = new Map()
@@ -199,10 +213,8 @@ export async function recalculate({
     const keptFormulas = new Map()
     const pivots = new Map()
     const sheetData = {}
-    const sheetOrder = []
     sheets.forEach((sheet, index) => {
-      const id = `sheet-${run}-${index}`
-      sheetOrder.push(id)
+      const id = sheetOrder[index]
       pivots.set(
         id,
         (sheet.pivots ?? []).flatMap(({ table, cache }) => {
@@ -251,11 +263,7 @@ export async function recalculate({
       styles: {},
       sheets: sheetData,
     })
-    applyDefinedNames(
-      runtime,
-      { definedNames, sheets: sheetOrder.map((id) => ({ id })) },
-      { uninstalledDefinedNames: new Set() },
-    )
+    installNames()
     const commandService = injector.get(ICommandService)
     const finished = waitForCalculation(commandService, timeoutMs)
     await commandService.executeCommand(
@@ -281,6 +289,7 @@ export async function recalculate({
         const fallsBack =
           raw.isError &&
           hasUsableCachedValue(expected) &&
+          expected !== raw.formatted &&
           !(raw.formatted === '#VALUE!' && isPlainArithmeticFormula(cell.formula))
         results.set(id, { kind: fallsBack ? 'fallback' : 'computed', raw })
       }

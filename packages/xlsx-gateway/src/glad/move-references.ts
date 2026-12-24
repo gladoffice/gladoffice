@@ -78,7 +78,7 @@ export type Move =
       readonly lambda?: boolean | undefined
     }
 
-const LIMIT = { row: 1_048_576, column: 16_384 }
+export const LIMIT = { row: 1_048_576, column: 16_384 }
 const AXES = ['row', 'column'] as const
 type Span = readonly [start: number, end: number]
 type Lines =
@@ -409,12 +409,42 @@ export interface Rule {
  * ranges of a format, also when it lies in none of them: B1 for `B3:C6 F1:G2`. No workbook we have
  * tells which cell it takes for a validation of several ranges; the grid takes the first range's.
  */
-function ownCell(kind: Rule['kind'], areas: readonly Area[]): Area {
+export function ownCell(kind: Rule['kind'], areas: readonly Area[]): Area {
   const counted = kind === 'format' ? areas : areas.slice(0, 1)
   return cellAt(
     counted.reduce((row, { startRow }) => Math.min(row, startRow), LIMIT.row),
     counted.reduce((column, { startColumn }) => Math.min(column, startColumn), LIMIT.column),
   )
+}
+
+/** `area` in rectangles that lie inside `block` or outside it. */
+function cutOut(area: Area, block: Area): Area[] {
+  const apart = AXES.some((axis) => {
+    const [[start, end], [from, to]] = [spanOf(area, axis), spanOf(block, axis)]
+    return start > to || end < from
+  })
+  if (apart) return [area]
+  return cutSpan(spanOf(area, 'row'), [block.startRow, block.endRow + 1]).flatMap((rows) => {
+    const lines = within(rows, spanOf(block, 'row')) ? [block.startColumn, block.endColumn + 1] : []
+    const strip = withSpan(area, 'row', rows)
+    return cutSpan(spanOf(area, 'column'), lines).map((span) => withSpan(strip, 'column', span))
+  })
+}
+
+/** A rule belongs to its cells: its ranges, cut where a move takes or covers only some of them. */
+function cutForMove(areas: readonly Area[], sheet: string, move: Move): readonly Area[] {
+  const here = sameSheetName(sheet, move.sheet)
+  if (move.kind === 'block') {
+    const parts = here ? areas.flatMap((area) => cutOut(area, move.from)) : areas
+    if (!sameSheetName(sheet, move.toSheet)) return parts
+    const goes = (area: Area) => here && holds(move.from, area)
+    return parts.flatMap((area) => (goes(area) ? [area] : cutOut(area, landing(move))))
+  }
+  if (!here || (move.kind !== 'insert-cells' && move.kind !== 'delete-cells')) return areas
+  const { area: cells, axis } = move
+  const band = withSpan(cells, axis, [0, LIMIT[axis] - 1])
+  const before = (area: Area) => spanOf(area, axis)[1] < spanOf(cells, axis)[0]
+  return areas.flatMap((area) => (before(area) ? [area] : cutOut(area, band)))
 }
 
 /**
@@ -431,11 +461,14 @@ export function moveRule(rule: Rule, sheet: string, move: Move): Rule[] {
   // a sort leaves the rules where they are
   if (move.kind === 'sort' || move.kind === 'rename' || move.kind === 'rename-name')
     return [{ ...rule, formulas: moved(rule.formulas) }]
-  const ranges = moveRanges(rule.ranges, sheet, move)
+  const own = areasOf(rule.ranges)
+  const old = cutForMove(own, sheet, move)
+  const cut = old.length === own.length ? rule.ranges : old.map(areaText).join(' ')
+  const ranges = moveRanges(cut, sheet, move)
   if (ranges === null) return []
-  const [old, now] = [areasOf(rule.ranges), areasOf(ranges)]
+  const now = areasOf(ranges)
   if (old.length === 0) return [{ ...rule, ranges }]
-  const base = ownCell(rule.kind, old)
+  const base = ownCell(rule.kind, own)
   const go = cellMover(sheet, move)
   const inCell = (row: number, column: number) =>
     rule.formulas.map((formula) =>
@@ -529,10 +562,10 @@ function relativeTo({ row, column }: Part, formula: string): string {
   })
 }
 
-const areasOf = (ranges: string): Area[] =>
+export const areasOf = (ranges: string): Area[] =>
   ranges.split(/\s+/).flatMap((ref) => readAddress(ref)?.area ?? [])
 
-const areaText = ({ startRow, endRow, startColumn, endColumn }: Area): string => {
+export const areaText = ({ startRow, endRow, startColumn, endColumn }: Area): string => {
   const first = columnLabel(startColumn) + String(startRow + 1)
   const last = columnLabel(endColumn) + String(endRow + 1)
   return first === last ? first : `${first}:${last}`
@@ -740,7 +773,7 @@ export function offsetSharedFormula(formula: string, rows: number, columns: numb
 }
 
 /** The same in a rule, where the sheet goes round. */
-const offsetInRule = (formula: string, rows: number, columns: number): string =>
+export const offsetInRule = (formula: string, rows: number, columns: number): string =>
   offsetReferences(formula, (token) => offsetAddress(token, rows, columns, false, true))
 
 // a copy moves references into other workbooks and sheet spans too

@@ -203,20 +203,23 @@ export function collectCellFormulaTexts(payload: unknown, out: string[] = []): s
 }
 
 /// File-open degradation: cells whose formula is over the quadratic budget
-/// keep only their cached value (like cache-only defined-name cells) so the
-/// engine never evaluates them. Returns the input array when nothing
-/// degrades. Display-side only — the unedited file formula survives saves.
+/// are held with their cached value (held-cells.ts), so the engine never
+/// evaluates them. Returns the input array when nothing degrades.
 export function degradeQuadraticFormulaCells<
   T extends { readonly formula?: string | undefined; readonly arrayRef?: string | undefined },
->(cells: T[], hostSheet: string, sheets: readonly FormulaCostSheet[]): T[] {
-  let degraded: T[] | null = null
+>(
+  cells: T[],
+  hostSheet: string,
+  sheets: readonly FormulaCostSheet[],
+): (T & { readonly held?: true })[] {
+  let degraded: (T & { readonly held?: true })[] | null = null
   for (let index = 0; index < cells.length; index += 1) {
     const cell = cells[index]
     if (!cell?.formula) continue
     if (estimateQuadraticCost(cell.formula, hostSheet, sheets) <= MAX_QUADRATIC_COST) continue
     degraded ??= [...cells]
-    const { formula: _formula, arrayRef: _arrayRef, ...kept } = cell
-    degraded[index] = kept as unknown as T
+    const { formula: _formula, ...kept } = cell
+    degraded[index] = { ...(kept as T), held: true }
   }
   return degraded ?? cells
 }

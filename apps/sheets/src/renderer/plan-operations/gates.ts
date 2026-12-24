@@ -17,7 +17,12 @@ import {
 import { MAX_PATCH_ENTRY_BYTES } from '../../shared/desktop-api'
 import { type StringKey, t } from '../i18n/locale'
 import { type PivotEditContext, findPivotAt, pivotEditTarget } from '../pivot-actions'
-import { type LazyWorkbookState, pivotSourceSheetName, type UniverRuntime } from '../univer-state'
+import {
+  isWholeInGrid,
+  type LazyWorkbookState,
+  pivotSourceSheetName,
+  type UniverRuntime,
+} from '../univer-state'
 
 /** A find_replace over cells an earlier op in the batch writes. Its per-cell
  * expansion reads the grid before the batch, so it would overwrite that
@@ -162,8 +167,7 @@ export function lazyGateFailure(
       operation.op === 'delete_cells' ||
       operation.op === 'subtotal' ||
       operation.op === 'goal_seek') &&
-    !isAddedSheet &&
-    (!state.formulaMode || !state.flags.preloadComplete)
+    !isWholeInGrid(state, sheetId)
   ) {
     return {
       reason: `${operation.op} needs the whole workbook loaded with live formulas — retry after loading completes; a workbook too large to load fully cannot do this.`,
@@ -216,7 +220,7 @@ export function lazyGateFailure(
     return null
   }
   if (FILTER_GATED_OPS.has(operation.op)) {
-    if (!isAddedSheet && (!state.formulaMode || !state.flags.preloadComplete)) {
+    if (!isWholeInGrid(state, sheetId)) {
       return state.formulaMode
         ? {
             reason:
@@ -250,25 +254,30 @@ export function lazyGateFailure(
   }
   // Same data-dependency gate as the ribbon's Remove Duplicates: partially
   // streamed rows would dedupe against data that is not in the grid.
-  if (
-    operation.op === 'remove_duplicates' &&
-    !isAddedSheet &&
-    (!state.formulaMode || !state.flags.preloadComplete)
-  ) {
+  if (operation.op === 'remove_duplicates' && !isWholeInGrid(state, sheetId)) {
     return {
       reason:
         'Remove Duplicates needs the whole workbook loaded — retry after loading completes; a workbook too large to load fully cannot remove duplicates.',
       messageKey: 'appDedupeNeedsFullLoad',
     }
   }
-  if (
-    operation.op === 'set_data_validation' &&
-    !isAddedSheet &&
-    !state.appliedDvSheets.has(sheetId)
-  ) {
+  // while a smaller workbook loads, the copy waits
+  if (operation.op === 'duplicate_sheet' && !isAddedSheet && !state.formulaMode) {
     return {
       reason:
-        "This sheet's data-validation rules are still being indexed — retry after workbook indexing completes.",
+        'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
+      messageKey: 'appDuplicateNeedsFullLoad',
+    }
+  }
+  const formats =
+    operation.op === 'add_conditional_format' || operation.op === 'clear_conditional_formats'
+  if (
+    (formats || operation.op === 'set_data_validation') &&
+    !isAddedSheet &&
+    !(formats ? state.appliedCfSheets : state.appliedDvSheets).has(sheetId)
+  ) {
+    return {
+      reason: `This sheet's ${formats ? 'conditional-format' : 'data-validation'} rules are still being indexed — retry after workbook indexing completes.`,
       messageKey: 'appSheetStillIndexing',
     }
   }

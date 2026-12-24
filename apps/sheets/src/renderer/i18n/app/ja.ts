@@ -344,6 +344,8 @@ export const ja = {
     'コピーのグラフ、画像、図形は、ブックを保存して開き直すと、現在ファイルにある状態で表示されます。',
   appDuplicateScopedNames:
     'このシートにはシート スコープの定義済み名前があるため、複製はまだサポートされていません。',
+  appDuplicateNeedsFullLoad:
+    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
   appMoveRowsColsUnsaved:
     '列全体の移動は、インポートしたブックには現時点では保存できません——行全体の移動には対応しています。',
   // Preview / apply / undo

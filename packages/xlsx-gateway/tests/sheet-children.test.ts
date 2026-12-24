@@ -7,7 +7,10 @@ import {
   createBufferEntrySource,
   planCellEditsToXlsx,
 } from '../src/gateway/xlsx-gateway'
-import { placeSheetChild, sheetChildren } from '../src/glad/sheet-children'
+import { applyChartEdit } from '../src/gateway/xlsx-chart'
+import { applyFilterState } from '../src/gateway/xlsx-filter'
+import { assertNoSheetConflicts } from '../src/gateway/xlsx-table-add'
+import { placeSheetChild, sheetChild, sheetChildren } from '../src/glad/sheet-children'
 
 const VIEW =
   '<customSheetViews><customSheetView guid="{0}"><pane ySplit="1" topLeftCell="A2" state="frozen"/>' +
@@ -177,6 +180,42 @@ describe("the order of a sheet's elements", () => {
       expect(xml).toContain(DATA_BAR)
     },
   )
+
+  it("a saved view's filter is not the sheet's: a table may stand there", () => {
+    expect(sheetChild(SHEET, 'autoFilter')).toBeUndefined()
+    expect(sheetChild(SHEET, 'conditionalFormatting')).toBe(DATA_BAR)
+    const area = { startRow: 0, endRow: 2, startColumn: 0, endColumn: 1 }
+    expect(() => assertNoSheetConflicts({ name: 'T', area }, SHEET)).not.toThrow()
+    const own = placeSheetChild(SHEET, 'autoFilter', '<autoFilter ref="A1:B3"/>')
+    expect(() => assertNoSheetConflicts({ name: 'T', area }, own)).toThrow('auto-filter')
+  })
+
+  it('a new filter goes after the scenarios and before what sorts by it', () => {
+    const range = { startRow: 0, endRow: 1, startColumn: 0, endColumn: 0 }
+    const state = {
+      sheetName,
+      filter: { range, columns: [] },
+      visibilityRange: range,
+      hiddenRows: [],
+    }
+    const sheet =
+      '<worksheet><sheetData/><scenarios><scenario/></scenarios><sortState ref="A2"/></worksheet>'
+    expect(applyFilterState(sheet, state)).toContain(
+      '</scenarios><autoFilter ref="A1:A2"/><sortState',
+    )
+  })
+
+  it("a doughnut's hole size goes after its series, whose own extension stays whole", () => {
+    const ext = '<c:extLst><c:ext uri="{1}"/></c:extLst>'
+    const series = `<c:ser><c:idx val="0"/>${ext}</c:ser>`
+    const size = (own: string) =>
+      applyChartEdit(
+        `<c:chart><c:plotArea><c:doughnutChart>${series}${own}</c:doughnutChart></c:plotArea></c:chart>`,
+        { chartPath: 'xl/charts/chart1.xml', holeSizePct: 40 },
+      )
+    expect(size('')).toContain(`${series}<c:holeSize val="40"/></c:doughnutChart>`)
+    expect(size(ext)).toContain(`${series}<c:holeSize val="40"/>${ext}</c:doughnutChart>`)
+  })
 
   it('an element goes before the form controls an AlternateContent holds, and after its like', () => {
     const controls =

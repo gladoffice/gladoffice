@@ -26,6 +26,9 @@ import { cellMover } from './move-references'
 import { moveOf } from './sheet-positions'
 import { sameWords, settleThreads } from './threads'
 
+/** A note and the cell its comment stands at in the file, where the save knows it. */
+type PlacedNote = SheetNote & { readonly from?: string }
+
 export const NOTE_SHAPES = /<v:shape\b(?![^>]*\/>)[\s\S]*?<\/v:shape>/g
 
 /// Upstream finds a sheet's notes, their threads and the threads' legacy entries by cell, so
@@ -34,7 +37,7 @@ export const NOTE_SHAPES = /<v:shape\b(?![^>]*\/>)[\s\S]*?<\/v:shape>/g
 export async function followNotes(
   pkg: MutableNotePackage,
   parts: { comments: string | null; vml: string | null; threads: string | null },
-  notes: readonly SheetNote[],
+  notes: readonly PlacedNote[],
   legacy: Map<string, LegacyCommentEntry>,
   touchedEntries: Set<string>,
 ): Promise<{ readonly notes: readonly SheetNote[]; readonly done: boolean }> {
@@ -52,8 +55,8 @@ export async function followNotes(
   return { notes, done: true }
 }
 
-/// The notes of a sheet whose rows, columns or cells moved in a save that says nothing of its
-/// notes (the CLI's): each goes with its cell, or with its deleted row.
+/// The notes of a sheet whose rows, columns or cells moved: each goes with its cell, or with its
+/// deleted row. The editor's own list of notes, where there is one, is written after it.
 export async function moveSheetNotes(
   pkg: MutableNotePackage,
   worksheetPath: string,
@@ -74,9 +77,13 @@ export async function moveSheetNotes(
   const notes = [...parseLegacyComments(await pkg.readText(path))].flatMap(([ref, entry]) => {
     const from = parseAddress(ref)
     let at: { row: number; column: number } | null = from
-    for (const mover of movers) at = at && mover(at.row, at.column)
+    for (const mover of movers) {
+      const to: ReturnType<typeof mover> = at && mover(at.row, at.column)
+      // a block takes no note to another sheet
+      if (!to || to.sheet === sheet) at = to
+    }
     changed ||= at?.row !== from.row || at.column !== from.column
-    return at ? [{ ...entry, row: at.row, column: at.column }] : []
+    return at ? [{ ...entry, row: at.row, column: at.column, from: ref }] : []
   })
   if (changed) await applySheetNotes(pkg, worksheetPath, notes, touchedEntries)
 }
@@ -105,12 +112,13 @@ export const asBefore = (old: string, xml: string) => {
 }
 
 /// Notes that only moved or went (a sort, an inserted row) keep their fonts and boxes: their
-/// comments and shapes change cell in place. False, nothing written, when a note is new or edited.
+/// comments and shapes change cell in place. Of notes with the same words the one of the
+/// comment's own cell is taken, before any other. False, nothing written, when a note is new or edited.
 async function moveNotes(
   pkg: MutableNotePackage,
   commentsPath: string,
   vmlPath: string,
-  notes: readonly SheetNote[],
+  notes: readonly PlacedNote[],
 ): Promise<boolean> {
   const xml = await pkg.readText(commentsPath)
   const under = (...path: string[]) =>
@@ -118,19 +126,30 @@ async function moveNotes(
   const writers = under('authors', 'author')
   const authors = writers.map((author) => decodeXlsxEscapes(author.text))
   const signed = new Set<string>()
-  const left = [...notes]
   // a comment holds more than its text in a strict file: where its box stands
   const texts = under('commentList', 'comment', 'text')
   const moved = new Map<string, SheetNote>()
-  const comments = under('commentList', 'comment').map((comment) => {
-    const { start, end, contentStart, attributes } = comment
-    const text = (texts[0]?.start ?? end) < end ? texts.shift()!.text : ''
-    const author = authors[Number(attributes.get('authorId'))] ?? ''
-    const note = left.find((one) => one.author === author && sameWords(one.text, text))
+  const written = under('commentList', 'comment').map((comment) => ({
+    ...comment,
+    ref: comment.attributes.get('ref') ?? '',
+    author: authors[Number(comment.attributes.get('authorId'))] ?? '',
+    text: (texts[0]?.start ?? comment.end) < comment.end ? texts.shift()!.text : '',
+  }))
+  const left = [...notes]
+  for (const own of [true, false])
+    for (const { ref, author, text } of written) {
+      const at = left.findIndex(
+        (note) =>
+          (!own || (note.from ?? cellRef(note)) === ref) &&
+          note.author === author &&
+          sameWords(note.text, text),
+      )
+      if (at >= 0 && !moved.has(ref)) moved.set(ref, left.splice(at, 1)[0]!)
+    }
+  const comments = written.map(({ start, end, contentStart, ref, author }) => {
+    const note = moved.get(ref)
     if (!note) return { start, end, text: '' }
-    left.splice(left.indexOf(note), 1)
     signed.add(author)
-    moved.set(attributes.get('ref') ?? '', note)
     const open = setAttribute(xml.slice(start, contentStart), 'ref', cellRef(note))
     return { start, end: contentStart, text: open }
   })

@@ -6,7 +6,6 @@ import { parseRange, formatAddress } from '@gladoffice/xlsx-gateway/domain/cell-
 import { computeSortedRowOrder } from '@gladoffice/xlsx-gateway/domain/sort-range'
 import { sortKeyOffsets, sortKeys } from '@gladoffice/xlsx-gateway/glad/sort-keys'
 import { replaceOccurrences } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
-import { changesStructure } from '../edit-journal'
 import { indexedFormulaText } from '../formula-view'
 import { typedCellAt } from '../text-to-columns'
 import { applyRangeInLoadedChunks } from '../univer-sync'
@@ -24,21 +23,9 @@ export async function executeConvertToValues(
   // only the formula cells, one command per chunk — non-formula
   // cells, including rich text, are never touched.
   const targetSheet = sheetById(op.sheetId)
-  // Value mode keeps file formulas in the harvested index, not the grid;
-  // after a row or column shift that index no longer matches the grid.
+  // Value mode keeps file formulas in the harvested index, not the grid.
   const lazy = lazyWorkbookRef.current
   const fileFormulasOutsideGrid = lazy !== null && !lazy.formulaMode
-  if (
-    fileFormulasOutsideGrid &&
-    changesStructure(lazy.editJournal.structuralOps.get(op.sheetId)) &&
-    (lazy.formulaText.get(op.sheetId)?.size ?? 0) > 0
-  ) {
-    throw new Error(
-      `convert_to_values on "${targetSheet.getSheetName()}": rows or columns were inserted or ` +
-        'deleted on this sheet this session, so its file formulas cannot be located while the ' +
-        'workbook is loaded with cached values. Ask the user to save and reopen it, then retry.',
-    )
-  }
   await awaitFormulaResults(state, targetSheet, parseRange(op.range))
   run.assertCurrent()
   await applyRangeInLoadedChunks(

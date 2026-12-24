@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { createEditJournal } from '../src/renderer/edit-journal'
 import { describe, expect, it, vi } from 'vitest'
 
 import {
@@ -31,6 +32,7 @@ function lazyState(overrides: Record<string, unknown> = {}): LazyWorkbookState {
       visuals: [],
     },
     editJournal: {
+      ...createEditJournal(),
       cells: new Map(),
       structuralOps: new Map(),
       sheets: { added: new Map(), removed: new Set() },
@@ -41,6 +43,7 @@ function lazyState(overrides: Record<string, unknown> = {}): LazyWorkbookState {
     formulaMode: true,
     flags: { preloadComplete: true },
     filterOrigins: new Map(),
+    appliedCfSheets: new Set(['sh1', 'sh2']),
     appliedDvSheets: new Set(['sh1', 'sh2']),
     ...overrides,
   } as unknown as LazyWorkbookState
@@ -140,6 +143,7 @@ describe('lazyGateError', () => {
   it('blocks merges over a table added this session', () => {
     const state = lazyState({
       editJournal: {
+        ...createEditJournal(),
         cells: new Map(),
         structuralOps: new Map(),
         sheets: { added: new Set(), removed: new Set() },
@@ -271,6 +275,7 @@ describe('lazyGateError', () => {
       formulaMode: false,
       flags: { preloadComplete: false },
       editJournal: {
+        ...createEditJournal(),
         cells: new Map(),
         structuralOps: new Map(),
         sheets: { added: new Set(['new1']), removed: new Set() },
@@ -318,6 +323,14 @@ describe('lazyGateError', () => {
         validation: null,
       }),
     ).toBeNull()
+  })
+
+  it('blocks changes of conditional formats until the file has given its own', () => {
+    const change = { op: 'clear_conditional_formats', sheetId: 'sh1' } as const
+    expect(lazyGateError(lazyState({ appliedCfSheets: new Set() }), change)).toContain(
+      'still being indexed',
+    )
+    expect(lazyGateError(lazyState(), change)).toBeNull()
   })
 })
 

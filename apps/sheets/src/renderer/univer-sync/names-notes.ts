@@ -3,6 +3,7 @@
 import type { WorkbookFile, WorkbookNoteState } from '../../shared/desktop-api'
 import { isSheetRemoved, resolveDuplicateSource } from '../edit-journal'
 import { type UniverRuntime, type LazyWorkbookState, journalSuppression } from '../univer-state'
+import { setNameDefinitions } from './formula-cache'
 
 /// Installs the file's defined names into Univer with their scope. Names the
 /// engine rejects go to `uninstalledDefinedNames`, which the declarative save
@@ -23,15 +24,15 @@ export function applyDefinedNames(
   // is a stopgap until the engine models (name, scope) pairs.
   const groups = new Map<string, typeof file.definedNames>()
   for (const defined of file.definedNames) {
-    const list = groups.get(defined.name) ?? []
-    list.push(defined)
-    groups.set(defined.name, list)
+    const name = defined.name.toLowerCase()
+    groups.set(name, [...(groups.get(name) ?? []), defined])
   }
   const rank = (defined: (typeof file.definedNames)[number]): number =>
     defined.formula.includes('#REF!') ? 2 : defined.sheetIndex === undefined ? 0 : 1
   const ordered = [...groups.values()].flatMap((list) =>
     [...list].sort((a, b) => rank(a) - rank(b)),
   )
+  const installed = new Map<string, string>()
   journalSuppression.active = true
   try {
     for (const defined of ordered) {
@@ -58,6 +59,7 @@ export function applyDefinedNames(
             })
             .build(),
         )
+        installed.set(defined.name.toLowerCase(), defined.formula)
       } catch {
         // Names the engine can't model stay file-only; the save keeps them.
         state.uninstalledDefinedNames.add(defined)
@@ -66,6 +68,9 @@ export function applyDefinedNames(
   } finally {
     journalSuppression.active = false
   }
+  // Univer has one definition for a name of two sheets
+  for (const [name, list] of groups) if (list.length > 1) installed.delete(name)
+  setNameDefinitions(installed)
 }
 
 /// How a comment's author and text are packed into the single note string
@@ -211,7 +216,11 @@ export function collectNoteStates(
       const comment =
         fromFile.get(note.id ?? '') ??
         byWords.get(note.note) ??
-        fromFile.get(fileNoteId(fileId, note.row, note.col))
+        fromFile.get(fileNoteId(fileId, note.row, note.col)) ??
+        // a thread's name is its own, so it tells an edited note of a copied sheet too
+        comments.find(
+          ({ author }) => author.startsWith('tc=') && note.note.startsWith(`${author}:\n`),
+        )
       // Untouched since the load: that IS the file comment, so take it exactly.
       if (comment && encodeNoteText(comment.author, comment.text) === note.note) {
         return { ...cell, author: comment.author, text: comment.text }

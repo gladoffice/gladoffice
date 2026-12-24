@@ -24,6 +24,9 @@ import {
   toSaveVisualAdds,
   toSaveVisualEdits,
 } from './edit-journal'
+import type { FormatFault } from './format-rules'
+import { fileFormulaAt } from './file-cells'
+import { heldFormulas } from './overtaken-values'
 import { t } from './i18n/locale'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import {
@@ -68,7 +71,13 @@ export async function handleSave(
     }
     return 'failed'
   }
-  const edits = toSaveEdits(state.editJournal)
+  const edits = toSaveEdits(state.editJournal).flatMap((edit) => {
+    const { formula, ...rest } = edit
+    if (!formula || formula !== fileFormulaAt(state, edit.sheetId, edit.row, edit.column))
+      return [edit]
+    // brought back by an undo: the file's own, with all the file has around it
+    return edit.style || edit.styleReset ? [{ ...rest, writeValue: false }] : []
+  })
   const bulkConstantFills = toSaveBulkConstantFills(state.editJournal)
   const structuralOps = toSaveStructuralOps(state.editJournal)
   const chartEdits = toSaveChartEdits(state.editJournal)
@@ -85,7 +94,10 @@ export async function handleSave(
   } catch (error: unknown) {
     return fail(error instanceof Error ? error.message : t('appFilterSnapshotFailed'))
   }
-  const cfStates = collectCfStates(ctx.univerRef.current, state)
+  const faults = new Map<FormatFault, string[]>()
+  const cfStates = collectCfStates(ctx.univerRef.current, state, (kind, place) =>
+    faults.set(kind, [...(faults.get(kind) ?? []), place]),
+  )
   const dvStates = collectDvStates(ctx.univerRef.current, state)
   const sheetProtections = [...state.editJournal.sheetProtection]
     .filter(([sheetId]) => !isSheetRemoved(state.editJournal, sheetId))
@@ -194,6 +206,7 @@ export async function handleSave(
       // the second phase needs the first phase's output as a session of its own
       ...(splitSave ? { reopen: true } : {}),
       edits,
+      heldCells: heldFormulas(ctx.univerRef.current, state).current,
       bulkConstantFills,
       structuralOps,
       chartEdits,
@@ -257,6 +270,7 @@ export async function handleSave(
       if (threads > (saidThreads.get(state) ?? 0))
         showToast(t('appThreadsBecameNotes', { count: threads }), 'info')
       saidThreads.set(state, threads)
+      for (const [kind, places] of faults) showToast(`${places.join(', ')}: ${t(kind)}`, 'info')
     }
     return 'saved'
   } catch (error: unknown) {
@@ -272,8 +286,6 @@ const SAVE_ERROR_PATTERNS = [
   ['cannot shift here', 'appStructuralShiftBlocked'],
   ['extended (x14) data validation', 'appSaveErrX14Dv'],
   ['Multi-select list rules', 'appSaveErrMultiSelectList'],
-  ['extended conditional formatting (x14)', 'appSaveErrX14Cf'],
-  ['data-bar extension format (x14)', 'appSaveErrX14Cf'],
   ['A new pivot cannot be saved together with sheet management', 'appSaveErrPivotWithSheetOps'],
   ['A new pivot cannot be saved together with row/column', 'appSaveErrPivotWithRowCol'],
   ['reads its source data from', 'appSaveErrPivotSourceShift'],

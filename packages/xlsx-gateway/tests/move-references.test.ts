@@ -314,6 +314,31 @@ describe('moveRange, moveRanges, moveRule and moveLocation', () => {
     ])
   })
 
+  it('takes along the part of a rule whose cells move, and drops the part a block covers', () => {
+    const rule = { ranges: 'B2:B9', formulas: ['B2>1'] }
+    expect(moveFormat(rule, S, block(area(3, 5, 1, 1), 3, 5))).toEqual([
+      { ranges: 'B2 F3:F5 B6:B9', formulas: ['B2>1'] },
+    ])
+    expect(moveFormat(rule, S, block(area(3, 5, 1, 1), 3, 5, 'Other'))).toEqual([
+      { ranges: 'B2 B6:B9', formulas: ['B2>1'] },
+    ])
+    expect(moveFormat(rule, S, block(area(20, 21, 1, 3), 4, 1))).toEqual([
+      { ranges: 'B2:B3 B6:B9', formulas: ['B2>1'] },
+    ])
+    expect(moveFormat({ ranges: 'A1:C9', formulas: [] }, S, block(area(4, 5, 2, 2), 4, 8))).toEqual(
+      [{ ranges: 'A1:C3 A4:B5 I4:I5 A6:C9', formulas: [] }],
+    )
+    const cells: Move = {
+      kind: 'insert-cells',
+      axis: 'row',
+      sheet: S,
+      area: area(4, 5, 2, 2),
+    }
+    expect(moveFormat({ ranges: 'A1:C9', formulas: [] }, S, cells)).toEqual([
+      { ranges: 'A1:B9 C1:C11', formulas: [] },
+    ])
+  })
+
   it('splits a rule where its cells come to read differently', () => {
     const above = { ranges: 'A2:A16', formulas: ['A2<>A1'] }
     expect(moveFormat(above, S, deleteRows(2))).toEqual([
@@ -331,11 +356,12 @@ describe('moveRange, moveRanges, moveRule and moveLocation', () => {
     ])
     const done = { ranges: 'A2:G16', formulas: ['$D2="Done"'] }
     expect(moveFormat(done, S, block(area(2, 2, 3, 3), 1, 8))).toEqual([
-      { ranges: 'A2:G2', formulas: ['$I1="Done"'] },
+      { ranges: 'A2:C2 E2:G2', formulas: ['$I1="Done"'] },
+      { ranges: 'I1', formulas: ['$I1="Done"'] },
       { ranges: 'A3:G16', formulas: ['$D3="Done"'] },
     ])
     expect(moveFormat(done, S, block(area(2, 16, 3, 3), 2, 8))).toEqual([
-      { ranges: 'A2:G16', formulas: ['$I2="Done"'] },
+      { ranges: 'A2:C16 I2:I16 E2:G16', formulas: ['$I2="Done"'] },
     ])
     expect(moveFormat({ ranges: 'A2:A16', formulas: ['Other!$A2'] }, S, insertRows(5))).toEqual([
       { ranges: 'A2:A5', formulas: ['Other!$A2'] },
@@ -753,11 +779,27 @@ describe('against a grid of labelled cells', () => {
           now.set(`${row}:${column}`, read)
         }
       }
-      const left = moveRanges(ranges, sheet, move)
-      const places = left === null ? [] : cellsIn(left).cells.map((cell) => cell.join(':'))
-      expect([...now.keys()].sort(), say).toEqual([...new Set(places)].sort())
-      if (next.length > 1) split++
       const go = cellMover(sheet, move)
+      const goesTo = own.cells.flatMap(([row, column]) => {
+        const to = go(row, column)
+        return to?.sheet === sheet ? `${to.row}:${to.column}` : []
+      })
+      if (move.kind === 'insert-cells' && sheet === move.sheet) {
+        // new cells inside a range belong to it too
+        const { startRow, endRow, startColumn, endColumn } = move.area
+        const isNew = (cell: string) => {
+          const [row, column] = cell.split(':').map(Number) as [number, number]
+          return row >= startRow && row <= endRow && column >= startColumn && column <= endColumn
+        }
+        expect([...now.keys()].filter((cell) => !isNew(cell)).sort(), say).toEqual(goesTo.sort())
+      } else if (move.kind === 'block' || move.kind === 'delete-cells')
+        expect([...now.keys()].sort(), say).toEqual([...new Set(goesTo)].sort())
+      else {
+        const left = moveRanges(ranges, sheet, move)
+        const places = left === null ? [] : cellsIn(left).cells.map((cell) => cell.join(':'))
+        expect([...now.keys()].sort(), say).toEqual([...new Set(places)].sort())
+      }
+      if (next.length > 1) split++
       for (const [row, column] of own.cells) {
         const to = move.kind === 'sort' ? { sheet, row, column } : go(row, column)
         const read = to?.sheet === sheet ? now.get(`${to.row}:${to.column}`) : undefined
