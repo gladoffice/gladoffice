@@ -72,7 +72,7 @@ function workerConnect(): Connect | null {
     try {
       worker = new Worker(new URL('./preview-worker.ts', import.meta.url), { type: 'module' })
     } catch {
-      return inThread(receive)
+      return inThread(receive, fail)
     }
     worker.addEventListener('message', (event: MessageEvent<PreviewReply>) => receive(event.data))
     worker.addEventListener('error', (event) => fail(event.message || 'The player did not load.'))
